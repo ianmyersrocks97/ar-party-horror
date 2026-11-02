@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+/host/node_modules/
+
+# Build outputs
+/host/dist/
+*.tsbuildinfo
+
+# Database
+/host/*.db
+/host/*.db-journal
+/host/backups/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Unity
+/phone/Library/
+/phone/obj/
+/phone/Logs/
+/phone/UserSettings/
+/phone/Packages/
+/phone/Assets/Plugins/
+*.csproj
+*.sln
+*.unitypackage
+
+# Environment
+.env
+.env.local

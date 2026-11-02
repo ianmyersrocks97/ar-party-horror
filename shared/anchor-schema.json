@@ -1,0 +1,89 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ar-party-horror.local/anchor-schema.json",
+  "title": "AR Party Horror Anchor Schema",
+  "type": "object",
+  "required": ["version", "anchors"],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Anchor map version, incremented on each update"
+    },
+    "anchors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "name", "position", "rotation"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unique anchor identifier (UUID v4)"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["door", "window", "mirror", "vent", "corner", "custom"],
+            "description": "Semantic anchor type for horror theming"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50,
+            "description": "Human-readable anchor name"
+          },
+          "position": {
+            "type": "object",
+            "required": ["x", "y", "z"],
+            "properties": {
+              "x": { "type": "number", "description": "World X position in meters" },
+              "y": { "type": "number", "description": "World Y position in meters" },
+              "z": { "type": "number", "description": "World Z position in meters" }
+            },
+            "description": "World-space position of anchor origin"
+          },
+          "rotation": {
+            "type": "object",
+            "required": ["x", "y", "z", "w"],
+            "properties": {
+              "x": { "type": "number" },
+              "y": { "type": "number" },
+              "z": { "type": "number" },
+              "w": { "type": "number" }
+            },
+            "description": "World-space rotation as quaternion (x, y, z, w)"
+          },
+          "scale": {
+            "type": "object",
+            "required": ["x", "y", "z"],
+            "properties": {
+              "x": { "type": "number", "default": 1 },
+              "y": { "type": "number", "default": 1 },
+              "z": { "type": "number", "default": 1 }
+            },
+            "default": { "x": 1, "y": 1, "z": 1 },
+            "description": "Local scale multiplier"
+          },
+          "trackableId": {
+            "type": "string",
+            "description": "ARFoundation trackable ID for relocalization"
+          }
+        }
+      },
+      "maxItems": 20,
+      "description": "Maximum 20 anchors per room (Phase 1: 5 anchors)"
+    },
+    "roomDimensions": {
+      "type": "object",
+      "required": ["width", "height", "depth"],
+      "properties": {
+        "width": { "type": "number", "minimum": 0.5, "maximum": 50 },
+        "height": { "type": "number", "minimum": 0.5, "maximum": 50 },
+        "depth": { "type": "number", "minimum": 0.5, "maximum": 50 }
+      },
+      "description": "Optional room bounding box for safety validation"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Anchor map contract shared between host (authoritative) and phones (clients). Phase 1 limits to 5 anchors."
+}
