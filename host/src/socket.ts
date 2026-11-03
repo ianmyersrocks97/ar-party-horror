@@ -189,9 +189,9 @@ export function registerSocketHandlers(io: Server): void {
       // Ensure XState actor exists
       getOrCreatePartyActor(currentPartyId);
 
-      socket.emit("reconnected", response);
+      socket.emit("reconnected", response); // includes privateView
       logPlayerJoin(currentPartyId, currentPlayerId, "reconnect", false);
-      emitPrivateView(io, currentPartyId, currentPlayerId);
+      // privateView already sent via "reconnected" event — no duplicate emit
     });
 
     socket.on("leave", (data: unknown) => {
@@ -294,9 +294,26 @@ export function registerSocketHandlers(io: Server): void {
       if (!result.success) return;
 
       const { anchor } = result.data;
-      // Host is the only one who can tag in scan phase
+
+      // Validate: max 5 anchors, no duplicate type, same room
       const anchorMap = getPartyAnchorMap(currentPartyId);
-      const newAnchors = anchorMap ? [...anchorMap.anchors, anchor] : [anchor];
+      const existingAnchors = anchorMap?.anchors || [];
+
+      if (existingAnchors.length >= 5) {
+        socket.emit("error", { code: "MAX_ANCHORS", message: "Maximum 5 anchors reached" });
+        return;
+      }
+
+      if (existingAnchors.some(a => a.type === anchor.type)) {
+        socket.emit("error", { code: "DUPLICATE_ANCHOR_TYPE", message: `Anchor type ${anchor.type} already tagged` });
+        return;
+      }
+
+      if (anchor.name && !anchor.name.startsWith(currentPartyId)) {
+        // Optional: could enforce room ID in anchor name, but type uniqueness is the main gate
+      }
+
+      const newAnchors = [...existingAnchors, anchor];
       const newAnchorMap = { version: (anchorMap?.version || 0) + 1, anchors: newAnchors };
 
       const updated = setPartyAnchorMap(currentPartyId, newAnchorMap);

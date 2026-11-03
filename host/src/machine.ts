@@ -90,8 +90,17 @@ export const partyMachine = setup({
         },
         ANCHOR_MAP_RECEIVED: {
           actions: assign({
-            anchorMap: ({ event }) => event.anchorMap,
-            anchorMapVersion: ({ event }) => event.anchorMap.version,
+            anchorMap: ({ event }) => {
+              const map = event.anchorMap;
+              if (!map || !Array.isArray(map.anchors) || typeof map.version !== "number") {
+                return null;
+              }
+              return map;
+            },
+            anchorMapVersion: ({ event }) => {
+              const map = event.anchorMap;
+              return (map && typeof map.version === "number") ? map.version : 0;
+            },
           }),
         },
         HOST_REQUESTS_PLAY: {
