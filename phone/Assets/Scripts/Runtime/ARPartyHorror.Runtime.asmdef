@@ -1,0 +1,20 @@
+{
+  "name": "ARPartyHorror.Runtime",
+  "rootNamespace": "ARPartyHorror",
+  "references": [
+    "SocketIOClient",
+    "NativeWebSocket",
+    "ZXing.Net",
+    "UnityEngine.CoreModule",
+    "UnityEngine.UIModule",
+    "UnityEngine.XR.ARFoundation",
+    "UnityEngine.XR.ARSubsystems"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": []
+}

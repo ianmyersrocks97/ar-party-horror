@@ -1,161 +1,281 @@
 import { Server, Socket } from "socket.io";
-import { PartyId, PlayerId, Room, Player, ClientToServerEventMap, ServerToClientEventMap, safeParse, JoinRequest, AllStop, PhaseChange, AnchorMap, Anchor } from "./events";
-import { joinParty, leaveParty, getParty, setPartyPhase, isHost, findPartyByPlayer } from "./rooms";
-import { appendAuditLog } from "./database";
-import { stripPrivateView } from "./views";
+import { z } from "zod";
+import {
+  PartyId,
+  PlayerId,
+  PlayerToken,
+  safeParse,
+  EventSchemas,
+  CreateRoomRequest,
+  JoinRequest,
+  ReconnectRequest,
+  ReadyRequest,
+  AllStop,
+} from "./events.js";
+import {
+  createParty,
+  joinParty,
+  reconnectParty,
+  leaveParty,
+  setPlayerReady,
+  getParty,
+  setPartyPhase,
+  isHost,
+  getPlayerToken,
+} from "./rooms.js";
+import { logRoomCreate, logPlayerJoin, logPlayerReady, logPlayerLeave, logAllStop, logPhaseChange } from "./audit.js";
+import { createPrivateView, createRoomStateSnapshot } from "./views.js";
 
-type TypedSocket = Socket<ClientToServerEventMap, ServerToClientEventMap>;
+type AnySocket = Socket<any, any>;
 
-const playerSockets = new Map<PlayerId, TypedSocket>();
+interface PlayerSocketEntry {
+  socket: AnySocket;
+  generation: number;
+}
 
-export function registerSocketHandlers(io: Server) {
-  io.on("connection", (socket: TypedSocket) => {
+const playerSockets = new Map<PlayerId, PlayerSocketEntry>();
+const partyActors = new Map<PartyId, { actor: unknown; generation: number }>();
+
+function emitToParty(io: Server, partyId: PartyId, event: string, payload: unknown): void {
+  io.to(`room:${partyId}`).emit(event, payload);
+}
+
+function emitPrivateView(io: Server, partyId: PartyId, playerId: PlayerId): void {
+  const room = getParty(partyId);
+  if (!room) return;
+  const privateView = createPrivateView(room, playerId);
+  const socketEntry = playerSockets.get(playerId);
+  if (socketEntry) {
+    socketEntry.socket.emit("privateView", privateView);
+  }
+}
+
+function broadcastRoomState(io: Server, partyId: PartyId): void {
+  const room = getParty(partyId);
+  if (!room) return;
+  const snapshot = createRoomStateSnapshot(room);
+  io.to(`room:${partyId}`).emit("roomState", snapshot);
+}
+
+function validateEvent<T>(socket: AnySocket, eventName: keyof typeof EventSchemas, data: unknown): { success: true; data: T } | { success: false; error: any } {
+  const schema = EventSchemas[eventName] as unknown as z.ZodSchema<T>;
+  const parsed = safeParse(schema, data);
+  if (!parsed.success) {
+    socket.emit("error", { code: "INVALID_REQUEST", message: `Invalid ${String(eventName)} request` });
+    return { success: false, error: parsed.error };
+  }
+  return { success: true, data: parsed.data as T };
+}
+
+export function registerSocketHandlers(io: Server): void {
+  io.on("connection", (socket: AnySocket) => {
     let currentPlayerId: PlayerId | null = null;
     let currentPartyId: PartyId | null = null;
+    let currentGeneration = 0;
 
-    socket.on("join", (data) => {
-      const parsed = safeParse(JoinRequest.shape, data);
-      if (!parsed.success) {
-        socket.emit("error", { code: "INVALID_REQUEST", message: "Invalid join request" });
+    socket.on("createRoom", (data: unknown) => {
+      const result = validateEvent<CreateRoomRequest>(socket, "createRoom", data);
+      if (!result.success) return;
+
+      const response = createParty(result.data.hostName, result.data.frontCameraOptIn);
+      if (!response.ok) {
+        socket.emit("roomCreated", response);
         return;
       }
 
-      const response = joinParty(parsed.data);
+      currentPlayerId = response.hostPlayer!.id;
+      currentPartyId = response.partyId!;
+      currentGeneration = 1;
+
+      const token = getPlayerToken(currentPlayerId);
+      playerSockets.set(currentPlayerId, { socket, generation: currentGeneration });
+      socket.join(`room:${currentPartyId}`);
+
+      socket.emit("roomCreated", response);
+      logRoomCreate(currentPartyId, currentPlayerId, result.data.hostName);
+      emitPrivateView(io, currentPartyId, currentPlayerId);
+    });
+
+    socket.on("join", (data: unknown) => {
+      const result = validateEvent<JoinRequest>(socket, "join", data);
+      if (!result.success) return;
+
+      const response = joinParty(result.data);
       if (!response.ok) {
         socket.emit("joined", response);
         return;
       }
 
       currentPlayerId = response.playerId!;
-      currentPartyId = parsed.data.partyId;
-      playerSockets.set(currentPlayerId, socket);
+      currentPartyId = result.data.partyId;
+      currentGeneration = 1;
 
+      playerSockets.set(currentPlayerId, { socket, generation: currentGeneration });
       socket.join(`room:${currentPartyId}`);
+
       socket.emit("joined", response);
-
       const room = response.room!;
-      socket.to(`room:${currentPartyId}`).emit("playerJoined", room.players.find((p) => p.id === currentPlayerId)!);
+      const joinedPlayer = room.players.find((p) => p.id === currentPlayerId)!;
+      socket.to(`room:${currentPartyId}`).emit("playerJoined", joinedPlayer);
+      broadcastRoomState(io, currentPartyId);
 
-      appendAuditLog(currentPartyId, "player_joined", { playerId: currentPlayerId, playerName: parsed.data.playerName });
+      logPlayerJoin(currentPartyId, currentPlayerId, result.data.playerName, result.data.frontCameraOptIn);
+      emitPrivateView(io, currentPartyId, currentPlayerId);
     });
 
-    socket.on("leave", (data) => {
+    socket.on("reconnect", (data: unknown) => {
+      const result = validateEvent<ReconnectRequest>(socket, "reconnect", data);
+      if (!result.success) return;
+
+      const response = reconnectParty(result.data);
+      if (!response.ok) {
+        socket.emit("reconnected", response);
+        return;
+      }
+
+      currentPlayerId = response.playerId!;
+      currentPartyId = result.data.partyId;
+      currentGeneration = (partyActors.get(currentPartyId)?.generation || 0) + 1;
+
+      playerSockets.set(currentPlayerId, { socket, generation: currentGeneration });
+      socket.join(`room:${currentPartyId}`);
+
+      socket.emit("reconnected", response);
+      logPlayerJoin(currentPartyId, currentPlayerId, "reconnect", false);
+      emitPrivateView(io, currentPartyId, currentPlayerId);
+    });
+
+    socket.on("leave", (data: unknown) => {
       if (!currentPartyId || !currentPlayerId) return;
 
-      leaveParty(currentPartyId, currentPlayerId);
+      const result = validateEvent<{ playerId: PlayerId; token: PlayerToken }>(socket, "leave", data);
+      if (!result.success) return;
+
+      const { playerId: validatedPlayerId, token } = result.data;
+
+      if (validatedPlayerId !== currentPlayerId) {
+        socket.emit("error", { code: "UNAUTHORIZED", message: "Player ID mismatch" });
+        return;
+      }
+
+      leaveParty(currentPartyId, currentPlayerId, token);
       playerSockets.delete(currentPlayerId);
       socket.leave(`room:${currentPartyId}`);
       socket.to(`room:${currentPartyId}`).emit("playerLeft", { playerId: currentPlayerId });
+      broadcastRoomState(io, currentPartyId);
 
-      appendAuditLog(currentPartyId, "player_left", { playerId: currentPlayerId });
+      logPlayerLeave(currentPartyId, currentPlayerId);
 
       currentPartyId = null;
       currentPlayerId = null;
     });
 
-    socket.on("ready", (data) => {
+    socket.on("ready", (data: unknown) => {
       if (!currentPartyId || !currentPlayerId) return;
-      const room = getParty(currentPartyId);
-      if (!room) return;
 
-      const allReady = room.players.every((p) => p.id === room.hostId || p.id === currentPlayerId);
-      if (allReady && room.phase === "lobby") {
+      const result = validateEvent<ReadyRequest>(socket, "ready", data);
+      if (!result.success) return;
+
+      const { playerId, token, ready } = result.data;
+      if (playerId !== currentPlayerId) {
+        socket.emit("error", { code: "UNAUTHORIZED", message: "Player ID mismatch" });
+        return;
+      }
+
+      const response = setPlayerReady(currentPartyId, playerId, token, ready);
+      if (!response.ok) {
+        socket.emit("readyUpdate", { playerId, ready, allReady: false, error: response.error });
+        return;
+      }
+
+      io.to(`room:${currentPartyId}`).emit("readyUpdate", { playerId, ready, allReady: response.allReady });
+      logPlayerReady(currentPartyId, playerId, ready);
+
+      const room = getParty(currentPartyId);
+      if (room && room.phase === "lobby" && response.allReady) {
         const updated = setPartyPhase(currentPartyId, "scan");
         if (updated) {
-          io.to(`room:${currentPartyId}`).emit("phaseChanged", {
+          emitToParty(io, currentPartyId, "phaseChanged", {
             from: "lobby",
             to: "scan",
             timestamp: Date.now(),
           });
-          appendAuditLog(currentPartyId, "phase_changed", { from: "lobby", to: "scan" });
+          logPhaseChange(currentPartyId, "lobby", "scan");
+          broadcastRoomState(io, currentPartyId);
         }
       }
     });
 
-    socket.on("anchorTagged", (data) => {
-      if (!currentPartyId || !currentPlayerId) return;
-      if (!isHost(currentPartyId, currentPlayerId)) return;
-
-      const room = getParty(currentPartyId);
-      if (!room || room.phase !== "scan") return;
-
-      // In Phase 0/1, anchor tagging is host-only during scan phase
-      // The host sends tagged anchors to all clients
-      io.to(`room:${currentPartyId}`).emit("anchorMapUpdate", {
-        version: room.anchorMapVersion + 1,
-        anchors: [data.anchor],
-        roomDimensions: undefined,
-      });
-
-      appendAuditLog(currentPartyId, "anchor_tagged", { anchor: data.anchor, taggedBy: data.taggedBy });
-    });
-
-    socket.on("allStop", (data) => {
+    socket.on("allStop", (data: unknown) => {
       if (!currentPartyId || !currentPlayerId) return;
 
-      const parsed = safeParse(AllStop.shape, data);
-      if (!parsed.success) return;
+      const result = validateEvent<AllStop>(socket, "allStop", data);
+      if (!result.success) return;
 
-      const allStopEvent = parsed.data;
+      const allStopEvent = result.data;
       allStopEvent.triggeredBy = currentPlayerId;
 
-      io.to(`room:${currentPartyId}`).emit("allStop", allStopEvent);
+      emitToParty(io, currentPartyId, "allStop", allStopEvent);
       setPartyPhase(currentPartyId, "ended");
-      io.to(`room:${currentPartyId}`).emit("phaseChanged", {
+      emitToParty(io, currentPartyId, "phaseChanged", {
         from: "scan",
         to: "ended",
         timestamp: Date.now(),
       });
 
-      appendAuditLog(currentPartyId, "all_stop", allStopEvent);
+      logAllStop(currentPartyId, allStopEvent.reason, allStopEvent.triggeredBy);
     });
 
-    socket.on("phaseRequest", (data) => {
+    socket.on("phaseRequest", (data: unknown) => {
       if (!currentPartyId || !currentPlayerId) return;
       if (!isHost(currentPartyId, currentPlayerId)) return;
+
+      const result = validateEvent<{ targetPhase: "scan" | "play"; requestedBy: PlayerId }>(socket, "phaseRequest", data);
+      if (!result.success) return;
 
       const room = getParty(currentPartyId);
       if (!room) return;
 
-      if (data.targetPhase === "play" && room.phase === "scan") {
+      if (result.data.targetPhase === "play" && room.phase === "scan") {
         const updated = setPartyPhase(currentPartyId, "play");
         if (updated) {
-          io.to(`room:${currentPartyId}`).emit("phaseChanged", {
+          emitToParty(io, currentPartyId, "phaseChanged", {
             from: "scan",
             to: "play",
             timestamp: Date.now(),
           });
-          appendAuditLog(currentPartyId, "phase_changed", { from: "scan", to: "play" });
+          logPhaseChange(currentPartyId, "scan", "play");
+          broadcastRoomState(io, currentPartyId);
         }
       }
     });
 
     socket.on("disconnect", () => {
       if (currentPartyId && currentPlayerId) {
-        leaveParty(currentPartyId, currentPlayerId);
+        const token = getPlayerToken(currentPlayerId);
+        if (token) {
+          leaveParty(currentPartyId, currentPlayerId, token);
+        }
         playerSockets.delete(currentPlayerId);
         io.to(`room:${currentPartyId}`).emit("playerLeft", { playerId: currentPlayerId });
-        appendAuditLog(currentPartyId, "player_disconnected", { playerId: currentPlayerId });
+        broadcastRoomState(io, currentPartyId);
+        logPlayerLeave(currentPartyId, currentPlayerId);
       }
     });
   });
 }
 
-export function broadcastToParty(partyId: PartyId, event: keyof ServerToClientEventMap, payload: ServerToClientEventMap[keyof ServerToClientEventMap]) {
-  // This would be used by the host to broadcast
+export function getPartyActor(partyId: PartyId): { actor: unknown; generation: number } | undefined {
+  return partyActors.get(partyId);
 }
 
-export function sendPrivateView(playerId: PlayerId, view: unknown) {
-  const socket = playerSockets.get(playerId);
-  if (socket) {
-    socket.emit("privateView", { playerId, view: stripPrivateView(view, playerId) });
+export function setPartyActor(partyId: PartyId, actor: unknown, generation: number): void {
+  partyActors.set(partyId, { actor, generation });
+}
+
+export function incrementPartyGeneration(partyId: PartyId): void {
+  const entry = partyActors.get(partyId);
+  if (entry) {
+    partyActors.set(partyId, { actor: entry.actor, generation: entry.generation + 1 });
   }
-}
-
-export function getConnectedPlayers(partyId: PartyId): PlayerId[] {
-  const room = getParty(partyId);
-  if (!room) return [];
-  return room.players
-    .filter((p) => playerSockets.has(p.id))
-    .map((p) => p.id);
 }

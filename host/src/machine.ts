@@ -1,25 +1,33 @@
-import { createMachine, assign, fromPromise } from "xstate";
+import { createMachine, assign, setup } from "xstate";
 
 export interface PartyContext {
   partyId: string;
   hostId: string;
-  players: Array<{ id: string; name: string; isHost: boolean }>;
+  players: Array<{ id: string; name: string; isHost: boolean; ready?: boolean; frontCameraOptIn?: boolean }>;
   anchorMapVersion: number;
   anchorMap: unknown | null;
   allStopTriggered: boolean;
   allStopReason: string | null;
+  socketGeneration: number;
 }
 
 export type PartyEvent =
-  | { type: "PLAYER_JOINED"; player: { id: string; name: string; isHost: boolean } }
+  | { type: "PLAYER_JOINED"; player: { id: string; name: string; isHost: boolean; frontCameraOptIn?: boolean } }
   | { type: "PLAYER_LEFT"; playerId: string }
+  | { type: "PLAYER_READY"; playerId: string; ready: boolean }
   | { type: "ALL_READY" }
   | { type: "ANCHOR_MAP_RECEIVED"; anchors: unknown[] }
   | { type: "HOST_REQUESTS_PLAY" }
   | { type: "ALL_STOP"; reason: string; triggeredBy: string }
-  | { type: "RESET" };
+  | { type: "RESET" }
+  | { type: "SOCKET_DISCONNECTED" };
 
-export const partyMachine = createMachine({
+export const partyMachine = setup({
+  types: {
+    context: {} as PartyContext,
+    events: {} as PartyEvent,
+  },
+}).createMachine({
   id: "party",
   initial: "lobby",
   context: {
@@ -30,13 +38,23 @@ export const partyMachine = createMachine({
     anchorMap: null,
     allStopTriggered: false,
     allStopReason: null,
+    socketGeneration: 0,
   } as PartyContext,
+  on: {
+    ALL_STOP: {
+      target: "ended",
+      actions: assign({
+        allStopTriggered: true,
+        allStopReason: ({ event }) => event.reason,
+      }),
+    },
+  },
   states: {
     lobby: {
       on: {
         PLAYER_JOINED: {
           actions: assign({
-            players: ({ context, event }) => [...context.players, event.player],
+            players: ({ context, event }) => [...context.players, { ...event.player, ready: false }],
           }),
         },
         PLAYER_LEFT: {
@@ -44,16 +62,17 @@ export const partyMachine = createMachine({
             players: ({ context, event }) => context.players.filter((p) => p.id !== event.playerId),
           }),
         },
+        PLAYER_READY: {
+          actions: assign({
+            players: ({ context, event }) =>
+              context.players.map((p) =>
+                p.id === event.playerId ? { ...p, ready: event.ready } : p
+              ),
+          }),
+        },
         ALL_READY: {
           target: "scan",
-          actions: assign({ allStopTriggered: false, allStopReason: null }),
-        },
-        ALL_STOP: {
-          target: "ended",
-          actions: assign({
-            allStopTriggered: true,
-            allStopReason: ({ event }) => event.reason,
-          }),
+          actions: assign({ allStopTriggered: false, allStopReason: null, socketGeneration: ({ context }) => context.socketGeneration + 1 }),
         },
       },
     },
@@ -61,7 +80,7 @@ export const partyMachine = createMachine({
       on: {
         PLAYER_JOINED: {
           actions: assign({
-            players: ({ context, event }) => [...context.players, event.player],
+            players: ({ context, event }) => [...context.players, { ...event.player, ready: false }],
           }),
         },
         PLAYER_LEFT: {
@@ -78,13 +97,6 @@ export const partyMachine = createMachine({
         HOST_REQUESTS_PLAY: {
           target: "play",
         },
-        ALL_STOP: {
-          target: "ended",
-          actions: assign({
-            allStopTriggered: true,
-            allStopReason: ({ event }) => event.reason,
-          }),
-        },
       },
     },
     play: {
@@ -92,13 +104,6 @@ export const partyMachine = createMachine({
         PLAYER_LEFT: {
           actions: assign({
             players: ({ context, event }) => context.players.filter((p) => p.id !== event.playerId),
-          }),
-        },
-        ALL_STOP: {
-          target: "ended",
-          actions: assign({
-            allStopTriggered: true,
-            allStopReason: ({ event }) => event.reason,
           }),
         },
       },
@@ -113,6 +118,7 @@ export const partyMachine = createMachine({
             allStopReason: null,
             anchorMapVersion: 0,
             anchorMap: null,
+            socketGeneration: ({ context }) => context.socketGeneration + 1,
           }),
         },
       },
@@ -120,16 +126,21 @@ export const partyMachine = createMachine({
   },
 });
 
-export function createPartyMachine(initialContext: Partial<PartyContext>) {
-  return partyMachine.provide({
-    context: {
-      partyId: initialContext.partyId || "",
-      hostId: initialContext.hostId || "",
-      players: initialContext.players || [],
-      anchorMapVersion: initialContext.anchorMapVersion || 0,
-      anchorMap: initialContext.anchorMap || null,
-      allStopTriggered: initialContext.allStopTriggered || false,
-      allStopReason: initialContext.allStopReason || null,
-    },
-  });
+export function getSnapshotForPlayer(actor: any, playerId: string): unknown {
+  const snapshot = actor.getSnapshot();
+  const context = snapshot.context as PartyContext;
+  const requestingPlayer = context.players.find((p) => p.id === playerId);
+  if (!requestingPlayer) return null;
+
+  return {
+    playerId,
+    visibleAnchors: context.anchorMap,
+    otherPlayers: context.players
+      .filter((p) => p.id !== playerId)
+      .map(({ ready, frontCameraOptIn, ...rest }) => rest),
+    phase: snapshot.value,
+    isHost: requestingPlayer.isHost,
+    anchorMapVersion: context.anchorMapVersion,
+    personalState: { ready: requestingPlayer.ready, frontCameraOptIn: requestingPlayer.frontCameraOptIn },
+  };
 }

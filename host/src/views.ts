@@ -1,18 +1,9 @@
-import { PlayerId, Player, Anchor, AnchorMap } from "./events";
+import { PlayerId, Player, Anchor, AnchorMap, PrivateView as PrivateViewType } from "./events.js";
 
-export interface PrivateView {
-  playerId: PlayerId;
-  visibleAnchors: Anchor[];
-  otherPlayers: Omit<Player, "frontCameraOptIn">[];
-  phase: "lobby" | "scan" | "play" | "ended";
-  isHost: boolean;
-  anchorMapVersion: number;
-  personalState: Record<string, unknown>;
-}
+export type PrivateView = PrivateViewType;
 
-export function stripPrivateView(fullState: { room: any; requestingPlayerId: PlayerId }): PrivateView {
-  const { room, requestingPlayerId } = fullState;
-  const requestingPlayer = room.players.find((p: Player) => p.id === requestingPlayerId);
+export function createPrivateView(room: { players: Player[]; phase: string; anchorMapVersion: number; anchorMap?: { anchors: Anchor[] } }, playerId: PlayerId): PrivateView {
+  const requestingPlayer = room.players.find((p: Player) => p.id === playerId);
 
   if (!requestingPlayer) {
     throw new Error("Player not found in room");
@@ -21,24 +12,30 @@ export function stripPrivateView(fullState: { room: any; requestingPlayerId: Pla
   const visibleAnchors = room.anchorMap?.anchors || [];
 
   return {
-    playerId: requestingPlayerId,
+    playerId,
     visibleAnchors,
     otherPlayers: room.players
-      .filter((p: Player) => p.id !== requestingPlayerId)
-      .map(({ frontCameraOptIn, ...rest }: Player) => rest),
-    phase: room.phase,
+      .filter((p: Player) => p.id !== playerId)
+      .map(({ frontCameraOptIn, token, ...rest }: Player) => rest),
+    phase: room.phase as "lobby" | "scan" | "play" | "ended",
     isHost: requestingPlayer.isHost,
     anchorMapVersion: room.anchorMapVersion,
     personalState: {},
   };
 }
 
-export function createPrivateView(room: any, playerId: PlayerId): PrivateView {
-  return stripPrivateView({ room, requestingPlayerId: playerId });
-}
-
 export function filterAnchorMapForPlayer(anchorMap: AnchorMap | null, playerId: PlayerId, isHost: boolean): Anchor[] {
   if (!anchorMap) return [];
-  if (isHost) return anchorMap.anchors;
   return anchorMap.anchors;
+}
+
+export function createRoomStateSnapshot(room: { players: Player[]; phase: string; anchorMapVersion: number; id: string; hostId: string; createdAt: number }): unknown {
+  return {
+    id: room.id,
+    hostId: room.hostId,
+    players: room.players.map(({ token, ...p }) => p), // Strip tokens from all players
+    phase: room.phase,
+    createdAt: room.createdAt,
+    anchorMapVersion: room.anchorMapVersion,
+  };
 }

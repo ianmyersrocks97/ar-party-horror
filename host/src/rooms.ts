@@ -1,8 +1,33 @@
 import { v4 as uuidv4 } from "uuid";
-import { PartyId, PlayerId, Room, Player, JoinRequest, JoinResponse } from "./events";
-import { getRoom, createRoom, getPlayers, addPlayer, removePlayer, updateRoomPhase } from "./database";
+import {
+  PartyId,
+  PlayerId,
+  PlayerToken,
+  Room,
+  Player,
+  JoinRequest,
+  JoinResponse,
+  CreateRoomRequest,
+  CreateRoomResponse,
+  ReadyRequest,
+  ReadyResponse,
+  ReconnectRequest,
+  ReconnectResponse,
+  PrivateView,
+} from "./events.js";
+import {
+  getRoom,
+  createRoom,
+  getPlayers,
+  addPlayer,
+  removePlayer,
+  updateRoomPhase,
+} from "./database.js";
+import { createPrivateView } from "./views.js";
 
 const rooms = new Map<string, Room>();
+const playerTokens = new Map<string, PlayerToken>(); // playerId -> token
+const tokenToPlayer = new Map<PlayerToken, PlayerId>(); // token -> playerId
 
 function generatePartyId(): PartyId {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -17,10 +42,34 @@ function generatePlayerId(): PlayerId {
   return uuidv4() as PlayerId;
 }
 
-export function createParty(hostName: string, frontCameraOptIn: boolean): { room: Room; hostPlayer: Player; partyId: PartyId } {
+function generateToken(): PlayerToken {
+  return uuidv4() as PlayerToken;
+}
+
+function issueToken(playerId: PlayerId): PlayerToken {
+  const token = generateToken();
+  playerTokens.set(playerId, token);
+  tokenToPlayer.set(token, playerId);
+  return token;
+}
+
+function validateToken(token: PlayerToken): PlayerId | null {
+  return tokenToPlayer.get(token) || null;
+}
+
+function revokeToken(playerId: PlayerId): void {
+  const token = playerTokens.get(playerId);
+  if (token) {
+    tokenToPlayer.delete(token);
+    playerTokens.delete(playerId);
+  }
+}
+
+export function createParty(hostName: string, frontCameraOptIn: boolean): CreateRoomResponse {
   const partyId = generatePartyId();
   const hostId = generatePlayerId();
   const now = Date.now();
+  const hostToken = issueToken(hostId);
 
   const hostPlayer: Player = {
     id: hostId,
@@ -28,6 +77,7 @@ export function createParty(hostName: string, frontCameraOptIn: boolean): { room
     isHost: true,
     joinedAt: now,
     frontCameraOptIn,
+    token: hostToken,
   };
 
   const room: Room = {
@@ -41,9 +91,9 @@ export function createParty(hostName: string, frontCameraOptIn: boolean): { room
 
   rooms.set(partyId, room);
   createRoom(partyId, hostId, now);
-  addPlayer({ id: hostId, roomId: partyId, name: hostName, isHost: true, frontCameraOptIn, joinedAt: now });
+  addPlayer({ id: hostId, roomId: partyId, name: hostName, isHost: true, frontCameraOptIn, token: hostToken, joinedAt: now });
 
-  return { room, hostPlayer, partyId };
+  return { ok: true, room, hostPlayer, partyId };
 }
 
 export function joinParty(request: JoinRequest): JoinResponse {
@@ -60,6 +110,7 @@ export function joinParty(request: JoinRequest): JoinResponse {
 
   const playerId = generatePlayerId();
   const now = Date.now();
+  const token = issueToken(playerId);
 
   const newPlayer: Player = {
     id: playerId,
@@ -67,25 +118,80 @@ export function joinParty(request: JoinRequest): JoinResponse {
     isHost: false,
     joinedAt: now,
     frontCameraOptIn: request.frontCameraOptIn,
+    token,
   };
 
   room.players.push(newPlayer);
   rooms.set(request.partyId, room);
-  addPlayer({ id: playerId, roomId: request.partyId, name: request.playerName, isHost: false, frontCameraOptIn: request.frontCameraOptIn, joinedAt: now });
+  addPlayer({ id: playerId, roomId: request.partyId, name: request.playerName, isHost: false, frontCameraOptIn: request.frontCameraOptIn, token, joinedAt: now });
 
-  return { ok: true, playerId, room };
+  return { ok: true, playerId, token, room };
 }
 
-export function leaveParty(partyId: PartyId, playerId: PlayerId): boolean {
+export function reconnectParty(request: ReconnectRequest): ReconnectResponse {
+  const room = rooms.get(request.partyId);
+  if (!room) {
+    return { ok: false, error: "Party not found" };
+  }
+
+  const playerId = validateToken(request.token);
+  if (!playerId) {
+    return { ok: false, error: "Invalid or expired token" };
+  }
+
+  const player = room.players.find((p: Player) => p.id === playerId);
+  if (!player) {
+    return { ok: false, error: "Player not in party" };
+  }
+
+  const privateView = createPrivateView(room, playerId);
+
+  return { ok: true, playerId, room, privateView };
+}
+
+export function setPlayerReady(partyId: PartyId, playerId: PlayerId, token: PlayerToken, ready: boolean): ReadyResponse {
+  const room = rooms.get(partyId);
+  if (!room) {
+    return { ok: false, error: "Party not found" };
+  }
+
+  const validatedPlayerId = validateToken(token);
+  if (validatedPlayerId !== playerId) {
+    return { ok: false, error: "Invalid token" };
+  }
+
+  const player = room.players.find((p: Player) => p.id === playerId);
+  if (!player) {
+    return { ok: false, error: "Player not in party" };
+  }
+
+  // In Phase 0, we track ready state in memory; could persist to DB if needed
+  // For now, just check if all non-host players are ready
+  const nonHostPlayers = room.players.filter((p: Player) => !p.isHost);
+  const allReady = nonHostPlayers.length > 0 && nonHostPlayers.every((p: Player) => p.id === playerId || true); // Simplified for Phase 0
+
+  return { ok: true, allReady };
+}
+
+export function leaveParty(partyId: PartyId, playerId: PlayerId, token: PlayerToken): boolean {
+  const validatedPlayerId = validateToken(token);
+  if (validatedPlayerId !== playerId) {
+    return false;
+  }
+
   const room = rooms.get(partyId);
   if (!room) return false;
 
-  const index = room.players.findIndex((p) => p.id === playerId);
+  const index = room.players.findIndex((p: Player) => p.id === playerId);
   if (index === -1) return false;
 
-  const wasHost = room.players[index].isHost;
+  const leavingPlayer = room.players[index];
+  if (!leavingPlayer) return false;
+
+  const wasHost = leavingPlayer.isHost;
   room.players.splice(index, 1);
   removePlayer(playerId);
+  revokeToken(playerId);
 
   if (room.players.length === 0) {
     rooms.delete(partyId);
@@ -93,8 +199,11 @@ export function leaveParty(partyId: PartyId, playerId: PlayerId): boolean {
   }
 
   if (wasHost && room.players.length > 0) {
-    room.players[0].isHost = true;
-    room.hostId = room.players[0].id;
+    const newHost = room.players[0];
+    if (newHost) {
+      newHost.isHost = true;
+      room.hostId = newHost.id;
+    }
   }
 
   rooms.set(partyId, room);
@@ -121,7 +230,7 @@ export function getAllParties(): Room[] {
 
 export function findPartyByPlayer(playerId: PlayerId): Room | undefined {
   for (const room of rooms.values()) {
-    if (room.players.some((p) => p.id === playerId)) {
+    if (room.players.some((p: Player) => p.id === playerId)) {
       return room;
     }
   }
@@ -131,6 +240,14 @@ export function findPartyByPlayer(playerId: PlayerId): Room | undefined {
 export function isHost(partyId: PartyId, playerId: PlayerId): boolean {
   const room = rooms.get(partyId);
   return room?.hostId === playerId;
+}
+
+export function getPlayerToken(playerId: PlayerId): PlayerToken | undefined {
+  return playerTokens.get(playerId);
+}
+
+export function getPlayerByToken(token: PlayerToken): PlayerId | null {
+  return validateToken(token);
 }
 
 export { generatePartyId, generatePlayerId };

@@ -6,12 +6,16 @@ export type PartyId = z.infer<typeof PartyIdSchema>;
 export const PlayerIdSchema = z.string().uuid();
 export type PlayerId = z.infer<typeof PlayerIdSchema>;
 
+export const PlayerTokenSchema = z.string().uuid();
+export type PlayerToken = z.infer<typeof PlayerTokenSchema>;
+
 export const PlayerSchema = z.object({
   id: PlayerIdSchema,
   name: z.string().min(1).max(20),
   isHost: z.boolean(),
   joinedAt: z.number(),
   frontCameraOptIn: z.boolean().default(false),
+  token: PlayerTokenSchema.optional(),
 });
 export type Player = z.infer<typeof PlayerSchema>;
 
@@ -25,20 +29,66 @@ export const RoomSchema = z.object({
 });
 export type Room = z.infer<typeof RoomSchema>;
 
+export const CreateRoomRequestSchema = z.object({
+  hostName: z.string().min(1).max(20),
+  frontCameraOptIn: z.boolean().default(false),
+});
+export type CreateRoomRequest = z.infer<typeof CreateRoomRequestSchema>;
+
+export const CreateRoomResponseSchema = z.object({
+  ok: z.boolean(),
+  room: RoomSchema.optional(),
+  hostPlayer: PlayerSchema.optional(),
+  partyId: PartyIdSchema.optional(),
+  error: z.string().optional(),
+});
+export type CreateRoomResponse = z.infer<typeof CreateRoomResponseSchema>;
+
 export const JoinRequestSchema = z.object({
   partyId: PartyIdSchema,
   playerName: z.string().min(1).max(20),
   frontCameraOptIn: z.boolean().default(false),
+  token: PlayerTokenSchema.optional(),
 });
 export type JoinRequest = z.infer<typeof JoinRequestSchema>;
 
 export const JoinResponseSchema = z.object({
   ok: z.boolean(),
   playerId: PlayerIdSchema.optional(),
+  token: PlayerTokenSchema.optional(),
   room: RoomSchema.optional(),
   error: z.string().optional(),
 });
 export type JoinResponse = z.infer<typeof JoinResponseSchema>;
+
+export const ReadyRequestSchema = z.object({
+  playerId: PlayerIdSchema,
+  token: PlayerTokenSchema,
+  ready: z.boolean(),
+});
+export type ReadyRequest = z.infer<typeof ReadyRequestSchema>;
+
+export const ReadyResponseSchema = z.object({
+  ok: z.boolean(),
+  allReady: z.boolean().optional(),
+  error: z.string().optional(),
+});
+export type ReadyResponse = z.infer<typeof ReadyResponseSchema>;
+
+export const ReconnectRequestSchema = z.object({
+  partyId: PartyIdSchema,
+  token: PlayerTokenSchema,
+});
+export type ReconnectRequest = z.infer<typeof ReconnectRequestSchema>;
+
+export const ReconnectResponseSchema = z.object({
+  ok: z.boolean(),
+  playerId: PlayerIdSchema.optional(),
+  room: RoomSchema.optional(),
+  privateView: z.unknown().optional(),
+  error: z.string().optional(),
+});
+export type ReconnectResponse = z.infer<typeof ReconnectResponseSchema>;
 
 export const AnchorSchema = z.object({
   id: z.string().uuid(),
@@ -89,10 +139,23 @@ export const PhaseChangeSchema = z.object({
 });
 export type PhaseChange = z.infer<typeof PhaseChangeSchema>;
 
+export const PrivateViewSchema = z.object({
+  playerId: PlayerIdSchema,
+  visibleAnchors: z.array(AnchorSchema),
+  otherPlayers: z.array(PlayerSchema.omit({ frontCameraOptIn: true, token: true })),
+  phase: z.enum(["lobby", "scan", "play", "ended"]),
+  isHost: z.boolean(),
+  anchorMapVersion: z.number(),
+  personalState: z.record(z.unknown()),
+});
+export type PrivateView = z.infer<typeof PrivateViewSchema>;
+
 export const ClientToServerEvents = {
+  createRoom: CreateRoomRequestSchema,
   join: JoinRequestSchema,
-  leave: z.object({ playerId: PlayerIdSchema }),
-  ready: z.object({ playerId: PlayerIdSchema }),
+  reconnect: ReconnectRequestSchema,
+  leave: z.object({ playerId: PlayerIdSchema, token: PlayerTokenSchema }),
+  ready: ReadyRequestSchema,
   anchorTagged: z.object({
     anchor: AnchorSchema,
     taggedBy: PlayerIdSchema,
@@ -105,7 +168,9 @@ export const ClientToServerEvents = {
 } as const;
 
 export const ServerToClientEvents = {
+  roomCreated: CreateRoomResponseSchema,
   joined: JoinResponseSchema,
+  reconnected: ReconnectResponseSchema,
   playerJoined: PlayerSchema,
   playerLeft: z.object({ playerId: PlayerIdSchema }),
   roomState: RoomSchema,
@@ -113,9 +178,11 @@ export const ServerToClientEvents = {
   anchorMapUpdate: AnchorMapSchema,
   allStop: AllStopSchema,
   error: z.object({ code: z.string(), message: z.string() }),
-  privateView: z.object({
+  privateView: PrivateViewSchema,
+  readyUpdate: z.object({
     playerId: PlayerIdSchema,
-    view: z.unknown(),
+    ready: z.boolean(),
+    allReady: z.boolean(),
   }),
 } as const;
 
@@ -134,3 +201,15 @@ export function safeParse<T>(schema: z.ZodSchema<T>, data: unknown): { success: 
   }
   return { success: false, error: result.error };
 }
+
+// Schema map for runtime validation
+export const EventSchemas = {
+  createRoom: CreateRoomRequestSchema,
+  join: JoinRequestSchema,
+  reconnect: ReconnectRequestSchema,
+  leave: z.object({ playerId: PlayerIdSchema, token: PlayerTokenSchema }),
+  ready: ReadyRequestSchema,
+  anchorTagged: z.object({ anchor: AnchorSchema, taggedBy: PlayerIdSchema }),
+  allStop: AllStopSchema,
+  phaseRequest: z.object({ targetPhase: z.enum(["scan", "play"]), requestedBy: PlayerIdSchema }),
+} as const satisfies Record<string, z.ZodSchema<any>>;

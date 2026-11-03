@@ -16,7 +16,7 @@ public class QRJoin : MonoBehaviour
     private bool isScanning = false;
     private Coroutine scanCoroutine;
 
-    public delegate void OnQRDecodedHandler(string partyId);
+    public delegate void OnQRDecodedHandler(string serverUrl, string partyId);
     public event OnQRDecodedHandler OnQRDecoded;
 
     public delegate void OnScanErrorHandler(string error);
@@ -106,10 +106,10 @@ public class QRJoin : MonoBehaviour
 
                 if (result != null && !string.IsNullOrEmpty(result.Text))
                 {
-                    var partyId = ParsePartyIdFromQR(result.Text);
+                    var (serverUrl, partyId) = ParseQRContent(result.Text);
                     if (!string.IsNullOrEmpty(partyId))
                     {
-                        OnQRDecoded?.Invoke(partyId);
+                        OnQRDecoded?.Invoke(serverUrl, partyId);
                         StopScanning();
                         yield break;
                     }
@@ -126,13 +126,13 @@ public class QRJoin : MonoBehaviour
         }
     }
 
-    private string ParsePartyIdFromQR(string qrText)
+    private (string serverUrl, string partyId) ParseQRContent(string qrText)
     {
         qrText = qrText.Trim();
 
         if (qrText.Length == 6 && System.Text.RegularExpressions.Regex.IsMatch(qrText, "^[A-Z0-9]{6}$"))
         {
-            return qrText;
+            return (null, qrText);
         }
 
         if (qrText.StartsWith("arparty://join/"))
@@ -140,22 +140,40 @@ public class QRJoin : MonoBehaviour
             var code = qrText.Substring("arparty://join/".Length);
             if (code.Length == 6 && System.Text.RegularExpressions.Regex.IsMatch(code, "^[A-Z0-9]{6}$"))
             {
-                return code;
+                return (null, code);
             }
         }
 
-        if (qrText.StartsWith("https://"))
+        if (qrText.StartsWith("http://") || qrText.StartsWith("https://"))
         {
-            var uri = new System.Uri(qrText);
-            var segments = uri.AbsolutePath.Split('/');
-            var code = segments.Length > 0 ? segments[segments.Length - 1] : "";
-            if (code.Length == 6 && System.Text.RegularExpressions.Regex.IsMatch(code, "^[A-Z0-9]{6}$"))
+            try
             {
-                return code;
+                var uri = new System.Uri(qrText);
+                var host = uri.Host;
+                var port = uri.Port > 0 ? uri.Port : (uri.Scheme == "https" ? 443 : 80);
+                var serverUrl = $"{uri.Scheme}://{host}:{port}";
+
+                var segments = uri.AbsolutePath.Split('/');
+                var code = segments.Length > 0 ? segments[segments.Length - 1] : "";
+                if (code.Length == 6 && System.Text.RegularExpressions.Regex.IsMatch(code, "^[A-Z0-9]{6}$"))
+                {
+                    return (serverUrl, code);
+                }
+
+                var query = System.Web.HttpUtility.ParseQueryString(uri.Query);
+                var partyIdFromQuery = query["partyId"];
+                if (!string.IsNullOrEmpty(partyIdFromQuery) && partyIdFromQuery.Length == 6 && System.Text.RegularExpressions.Regex.IsMatch(partyIdFromQuery, "^[A-Z0-9]{6}$"))
+                {
+                    return (serverUrl, partyIdFromQuery);
+                }
+            }
+            catch
+            {
+                // Invalid URI, fall through
             }
         }
 
-        return null;
+        return (null, null);
     }
 
     private void OnDestroy()

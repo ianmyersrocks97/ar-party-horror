@@ -1,7 +1,8 @@
 import Database from "better-sqlite3";
 import { join } from "path";
 import { mkdirSync, existsSync } from "fs";
-import { AnchorMap, Anchor } from "./events";
+import { createHash } from "crypto";
+import { AnchorMap } from "./events.js";
 
 const DB_DIR = join(process.cwd(), "data");
 const DB_PATH = join(DB_DIR, "ar-party-horror.db");
@@ -35,12 +36,14 @@ CREATE TABLE IF NOT EXISTS players (
   name TEXT NOT NULL,
   is_host INTEGER NOT NULL DEFAULT 0,
   front_camera_opt_in INTEGER NOT NULL DEFAULT 0,
+  token TEXT,
   joined_at INTEGER NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS audit_log (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   room_id TEXT NOT NULL REFERENCES rooms(id) ON DELETE CASCADE,
+  seq INTEGER NOT NULL,
   event_type TEXT NOT NULL,
   payload_json TEXT NOT NULL,
   prev_hash TEXT,
@@ -50,6 +53,7 @@ CREATE TABLE IF NOT EXISTS audit_log (
 
 CREATE INDEX IF NOT EXISTS idx_players_room ON players(room_id);
 CREATE INDEX IF NOT EXISTS idx_audit_room ON audit_log(room_id);
+CREATE INDEX IF NOT EXISTS idx_audit_room_seq ON audit_log(room_id, seq);
 `;
 
 db.exec(initSchema);
@@ -92,60 +96,150 @@ export function getPlayers(roomId: string) {
     name: string;
     is_host: number;
     front_camera_opt_in: number;
+    token: string | null;
     joined_at: number;
   }>;
 }
 
-export function addPlayer(player: { id: string; roomId: string; name: string; isHost: boolean; frontCameraOptIn: boolean; joinedAt: number }) {
+export function addPlayer(player: { id: string; roomId: string; name: string; isHost: boolean; frontCameraOptIn: boolean; token: string; joinedAt: number }) {
   db.prepare(
-    "INSERT INTO players (id, room_id, name, is_host, front_camera_opt_in, joined_at) VALUES (?, ?, ?, ?, ?, ?)"
-  ).run(player.id, player.roomId, player.name, player.isHost ? 1 : 0, player.frontCameraOptIn ? 1 : 0, player.joinedAt);
+    "INSERT INTO players (id, room_id, name, is_host, front_camera_opt_in, token, joined_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
+  ).run(player.id, player.roomId, player.name, player.isHost ? 1 : 0, player.frontCameraOptIn ? 1 : 0, player.token, player.joinedAt);
+}
+
+export function updatePlayerToken(playerId: string, token: string) {
+  db.prepare("UPDATE players SET token = ? WHERE id = ?").run(token, playerId);
 }
 
 export function removePlayer(playerId: string) {
   db.prepare("DELETE FROM players WHERE id = ?").run(playerId);
 }
 
-let lastHash = "";
+const roomSeq = new Map<string, number>();
+const roomLastHash = new Map<string, string>();
 
-function computeHash(input: string): string {
-  let hash = 0;
-  for (let i = 0; i < input.length; i++) {
-    const char = input.charCodeAt(i);
-    hash = ((hash << 5) - hash) + char;
-    hash = hash & hash;
-  }
-  return hash.toString(16).padStart(8, "0");
+function getNextSeq(roomId: string): number {
+  const seq = (roomSeq.get(roomId) || 0) + 1;
+  roomSeq.set(roomId, seq);
+  return seq;
 }
 
-export function appendAuditLog(roomId: string, eventType: string, payload: unknown) {
-  const timestamp = Date.now();
+function getLastHash(roomId: string): string {
+  return roomLastHash.get(roomId) || "";
+}
+
+function setLastHash(roomId: string, hash: string): void {
+  roomLastHash.set(roomId, hash);
+}
+
+function computeSHA256(input: string): string {
+  return createHash("sha256").update(input).digest("hex");
+}
+
+function canonicalizeForHash(seq: number, roomId: string, eventType: string, payload: unknown, prevHash: string, timestamp: number): string {
   const payloadJson = JSON.stringify(payload);
-  const prevHash = lastHash;
-  const combined = `${prevHash}${roomId}${eventType}${payloadJson}${timestamp}`;
-  const hash = computeHash(combined);
-  lastHash = hash;
+  return `${seq}|${roomId}|${eventType}|${payloadJson}|${prevHash}|${timestamp}`;
+}
+
+export interface AuditEntry {
+  id: number;
+  seq: number;
+  roomId: string;
+  eventType: string;
+  payload: unknown;
+  prevHash: string | null;
+  hash: string;
+  timestamp: number;
+}
+
+export function appendAuditLog(roomId: string, eventType: string, payload: unknown): { hash: string; timestamp: number; seq: number } {
+  const timestamp = Date.now();
+  const seq = getNextSeq(roomId);
+  const prevHash = getLastHash(roomId);
+  const canonical = canonicalizeForHash(seq, roomId, eventType, payload, prevHash, timestamp);
+  const hash = computeSHA256(canonical);
+  setLastHash(roomId, hash);
 
   db.prepare(
-    "INSERT INTO audit_log (room_id, event_type, payload_json, prev_hash, hash, timestamp) VALUES (?, ?, ?, ?, ?, ?)"
-  ).run(roomId, eventType, payloadJson, prevHash, hash, timestamp);
+    "INSERT INTO audit_log (room_id, seq, event_type, payload_json, prev_hash, hash, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?)"
+  ).run(roomId, seq, eventType, JSON.stringify(payload), prevHash || null, hash, timestamp);
 
-  return { hash, timestamp };
+  return { hash, timestamp, seq };
 }
 
-export function getAuditLog(roomId: string, limit = 100) {
-  return db.prepare("SELECT * FROM audit_log WHERE room_id = ? ORDER BY id DESC LIMIT ?").all(roomId, limit);
+export function getAuditLog(roomId: string, limit = 100): AuditEntry[] {
+  const rows = db.prepare("SELECT * FROM audit_log WHERE room_id = ? ORDER BY seq DESC LIMIT ?").all(roomId, limit) as Array<{
+    id: number;
+    seq: number;
+    room_id: string;
+    event_type: string;
+    payload_json: string;
+    prev_hash: string | null;
+    hash: string;
+    timestamp: number;
+  }>;
+
+  return rows.map((row) => ({
+    id: row.id,
+    seq: row.seq,
+    roomId: row.room_id,
+    eventType: row.event_type,
+    payload: JSON.parse(row.payload_json),
+    prevHash: row.prev_hash,
+    hash: row.hash,
+    timestamp: row.timestamp,
+  }));
 }
 
-export function backupDatabase() {
+export function verifyAuditChain(roomId: string): { valid: boolean; brokenAt: number | null; details: string } {
+  const entries = getAuditLog(roomId, 10000).reverse(); // Oldest first
+  let prevHash = "";
+
+  for (const entry of entries) {
+    if (entry.prevHash !== prevHash) {
+      return {
+        valid: false,
+        brokenAt: entry.seq,
+        details: `Hash chain broken at seq ${entry.seq}: expected prevHash ${prevHash}, got ${entry.prevHash}`,
+      };
+    }
+    // Recompute hash to verify integrity
+    const canonical = canonicalizeForHash(entry.seq, entry.roomId, entry.eventType, entry.payload, entry.prevHash || "", entry.timestamp);
+    const computedHash = computeSHA256(canonical);
+    if (computedHash !== entry.hash) {
+      return {
+        valid: false,
+        brokenAt: entry.seq,
+        details: `Hash mismatch at seq ${entry.seq}: stored ${entry.hash}, computed ${computedHash}`,
+      };
+    }
+    prevHash = entry.hash;
+  }
+
+  return { valid: true, brokenAt: null, details: "Chain intact" };
+}
+
+export function tamperAuditLogForTest(roomId: string, seq: number, newPayload: unknown): void {
+  const entry = db.prepare("SELECT * FROM audit_log WHERE room_id = ? AND seq = ?").get(roomId, seq) as
+    | { id: number; room_id: string; seq: number; event_type: string; payload_json: string; prev_hash: string | null; hash: string; timestamp: number }
+    | undefined;
+  if (!entry) return;
+
+  const canonical = canonicalizeForHash(entry.seq, entry.room_id, entry.event_type, newPayload, entry.prev_hash || "", entry.timestamp);
+  const newHash = computeSHA256(canonical);
+
+  db.prepare("UPDATE audit_log SET payload_json = ?, hash = ? WHERE id = ?").run(JSON.stringify(newPayload), newHash, entry.id);
+}
+
+export function backupDatabase(): string {
   const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
   const backupPath = join(BACKUP_DIR, `ar-party-horror-${timestamp}.db`);
   db.backup(backupPath);
   return backupPath;
 }
 
-export function closeDatabase() {
+export function closeDatabase(): void {
   db.close();
 }
 
-export { db };
+// db instance is not exported to avoid type issues with better-sqlite3 types
