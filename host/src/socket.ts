@@ -11,6 +11,7 @@ import {
   ReconnectRequest,
   ReadyRequest,
   AllStop,
+  Anchor,
 } from "./events.js";
 import {
   createParty,
@@ -26,7 +27,9 @@ import {
   getPlayerToken,
 } from "./rooms.js";
 import { logRoomCreate, logPlayerJoin, logPlayerReady, logPlayerLeave, logAllStop, logPhaseChange, logAnchorMapUpdate } from "./audit.js";
-import { createPrivateView, createRoomStateSnapshot } from "./views.js";
+import { createPrivateView, createRoomStateSnapshot, stripPrivateFields, type PublicPlayer } from "./views.js";
+import { partyMachine, type PartyContext } from "./machine.js";
+import { createActor, fromPromise } from "xstate";
 
 type AnySocket = Socket<any, any>;
 
@@ -35,11 +38,20 @@ interface PlayerSocketEntry {
   generation: number;
 }
 
+interface PartyActorEntry {
+  actor: ReturnType<typeof createActor<typeof partyMachine>>;
+  generation: number;
+}
+
 const playerSockets = new Map<PlayerId, PlayerSocketEntry>();
-const partyActors = new Map<PartyId, { actor: unknown; generation: number }>();
+const partyActors = new Map<PartyId, PartyActorEntry>();
 
 function emitToParty(io: Server, partyId: PartyId, event: string, payload: unknown): void {
   io.to(`room:${partyId}`).emit(event, payload);
+}
+
+function emitPlayerJoined(io: Server, partyId: PartyId, player: unknown): void {
+  (io.to(`room:${partyId}`) as any).emit("playerJoined", player);
 }
 
 function emitPrivateView(io: Server, partyId: PartyId, playerId: PlayerId): void {
@@ -57,6 +69,31 @@ function broadcastRoomState(io: Server, partyId: PartyId): void {
   if (!room) return;
   const snapshot = createRoomStateSnapshot(room);
   io.to(`room:${partyId}`).emit("roomState", snapshot);
+}
+
+function getOrCreatePartyActor(partyId: PartyId): ReturnType<typeof createActor<typeof partyMachine>> {
+  let entry = partyActors.get(partyId);
+  if (!entry) {
+    const room = getParty(partyId);
+    if (!room) throw new Error("Party not found");
+    
+    const initialContext: PartyContext = {
+      partyId: room.id,
+      hostId: room.hostId,
+      players: room.players.map(p => ({ id: p.id, name: p.name, isHost: p.isHost, frontCameraOptIn: p.frontCameraOptIn })),
+      anchorMapVersion: room.anchorMapVersion,
+      anchorMap: room.anchorMap,
+      allStopTriggered: false,
+      allStopReason: null,
+      socketGeneration: 0,
+    };
+    
+    const actor = createActor(partyMachine, { input: initialContext });
+    actor.start();
+    partyActors.set(partyId, { actor, generation: 1 });
+    return actor;
+  }
+  return entry.actor;
 }
 
 function validateEvent<T>(socket: AnySocket, eventName: keyof typeof EventSchemas, data: unknown): { success: true; data: T } | { success: false; error: any } {
@@ -93,6 +130,9 @@ export function registerSocketHandlers(io: Server): void {
       playerSockets.set(currentPlayerId, { socket, generation: currentGeneration });
       socket.join(`room:${currentPartyId}`);
 
+      // Initialize XState actor for this party
+      getOrCreatePartyActor(currentPartyId);
+
       socket.emit("roomCreated", response);
       logRoomCreate(currentPartyId, currentPlayerId, result.data.hostName);
       emitPrivateView(io, currentPartyId, currentPlayerId);
@@ -115,10 +155,14 @@ export function registerSocketHandlers(io: Server): void {
       playerSockets.set(currentPlayerId, { socket, generation: currentGeneration });
       socket.join(`room:${currentPartyId}`);
 
+      // Initialize XState actor if not exists
+      getOrCreatePartyActor(currentPartyId);
+
       socket.emit("joined", response);
-      const room = response.room!;
-      const joinedPlayer = room.players.find((p) => p.id === currentPlayerId)!;
-      socket.to(`room:${currentPartyId}`).emit("playerJoined", joinedPlayer);
+      const partyRoom = getParty(currentPartyId)!;
+      const joinedPlayerRaw = partyRoom.players.find((p) => p.id === currentPlayerId)!;
+      const joinedPlayer = { id: joinedPlayerRaw.id, name: joinedPlayerRaw.name, isHost: joinedPlayerRaw.isHost, joinedAt: joinedPlayerRaw.joinedAt, frontCameraOptIn: joinedPlayerRaw.frontCameraOptIn };
+      emitPlayerJoined(io, currentPartyId, joinedPlayer);
       broadcastRoomState(io, currentPartyId);
 
       logPlayerJoin(currentPartyId, currentPlayerId, result.data.playerName, result.data.frontCameraOptIn);
@@ -141,6 +185,9 @@ export function registerSocketHandlers(io: Server): void {
 
       playerSockets.set(currentPlayerId, { socket, generation: currentGeneration });
       socket.join(`room:${currentPartyId}`);
+
+      // Ensure XState actor exists
+      getOrCreatePartyActor(currentPartyId);
 
       socket.emit("reconnected", response);
       logPlayerJoin(currentPartyId, currentPlayerId, "reconnect", false);
@@ -193,10 +240,11 @@ export function registerSocketHandlers(io: Server): void {
       io.to(`room:${currentPartyId}`).emit("readyUpdate", { playerId, ready, allReady: response.allReady });
       logPlayerReady(currentPartyId, playerId, ready);
 
-      const room = getParty(currentPartyId);
-      if (room && room.phase === "lobby" && response.allReady) {
-        const updated = setPartyPhase(currentPartyId, "scan");
-        if (updated) {
+      const actor = partyActors.get(currentPartyId)?.actor;
+      if (actor && response.allReady) {
+        actor.send({ type: "ALL_READY" });
+        const snapshot = actor.getSnapshot();
+        if (snapshot.value === "scan") {
           emitToParty(io, currentPartyId, "phaseChanged", {
             from: "lobby",
             to: "scan",
@@ -217,10 +265,17 @@ export function registerSocketHandlers(io: Server): void {
       const allStopEvent = result.data;
       allStopEvent.triggeredBy = currentPlayerId;
 
+      // Route through XState machine
+      const actor = partyActors.get(currentPartyId)?.actor;
+      if (actor) {
+        actor.send({ type: "ALL_STOP", reason: allStopEvent.reason, triggeredBy: allStopEvent.triggeredBy });
+      }
+
+      // Also emit directly for immediate client response
       emitToParty(io, currentPartyId, "allStop", allStopEvent);
       setPartyPhase(currentPartyId, "ended");
       emitToParty(io, currentPartyId, "phaseChanged", {
-        from: "scan",
+        from: "play",
         to: "ended",
         timestamp: Date.now(),
       });
@@ -235,16 +290,23 @@ export function registerSocketHandlers(io: Server): void {
       const room = getParty(currentPartyId);
       if (!room || room.phase !== "scan") return;
 
-      const result = validateEvent<{ anchor: import("./events.js").Anchor; taggedBy: PlayerId }>(socket, "anchorTagged", data);
+      const result = validateEvent<{ anchor: Anchor }>(socket, "anchorTagged", data);
       if (!result.success) return;
 
       const { anchor } = result.data;
+      // Host is the only one who can tag in scan phase
       const anchorMap = getPartyAnchorMap(currentPartyId);
       const newAnchors = anchorMap ? [...anchorMap.anchors, anchor] : [anchor];
       const newAnchorMap = { version: (anchorMap?.version || 0) + 1, anchors: newAnchors };
 
       const updated = setPartyAnchorMap(currentPartyId, newAnchorMap);
       if (updated) {
+        // Update XState machine
+        const actor = partyActors.get(currentPartyId)?.actor;
+        if (actor) {
+          actor.send({ type: "ANCHOR_MAP_RECEIVED", anchorMap: newAnchorMap });
+        }
+
         emitToParty(io, currentPartyId, "anchorMapUpdate", newAnchorMap);
         logAnchorMapUpdate(currentPartyId, newAnchors, newAnchorMap.version);
         broadcastRoomState(io, currentPartyId);
@@ -255,7 +317,7 @@ export function registerSocketHandlers(io: Server): void {
       if (!currentPartyId || !currentPlayerId) return;
       if (!isHost(currentPartyId, currentPlayerId)) return;
 
-      const result = validateEvent<{ targetPhase: "scan" | "play"; requestedBy: PlayerId }>(socket, "phaseRequest", data);
+      const result = validateEvent<{ targetPhase: "scan" | "play" }>(socket, "phaseRequest", data);
       if (!result.success) return;
 
       const room = getParty(currentPartyId);
@@ -263,20 +325,31 @@ export function registerSocketHandlers(io: Server): void {
 
       if (result.data.targetPhase === "play" && room.phase === "scan") {
         const anchorMap = getPartyAnchorMap(currentPartyId);
-        if (!anchorMap || anchorMap.anchors.length === 0) {
-          socket.emit("error", { code: "NO_ANCHORS", message: "Must tag anchors before starting play" });
+        if (!anchorMap || anchorMap.anchors.length < 5) {
+          socket.emit("error", { code: "INSUFFICIENT_ANCHORS", message: "Must tag 5 anchors before starting play" });
           return;
         }
 
-        const updated = setPartyPhase(currentPartyId, "play");
-        if (updated) {
-          emitToParty(io, currentPartyId, "phaseChanged", {
-            from: "scan",
-            to: "play",
-            timestamp: Date.now(),
-          });
-          logPhaseChange(currentPartyId, "scan", "play");
-          broadcastRoomState(io, currentPartyId);
+        // Check all 5 types present
+        const types = new Set(anchorMap.anchors.map(a => a.type));
+        if (!types.has("door") || !types.has("window") || !types.has("mirror") || !types.has("vent") || !types.has("corner")) {
+          socket.emit("error", { code: "MISSING_ANCHOR_TYPES", message: "Must tag all 5 anchor types: door, window, mirror, vent, corner" });
+          return;
+        }
+
+        const actor = partyActors.get(currentPartyId)?.actor;
+        if (actor) {
+          actor.send({ type: "HOST_REQUESTS_PLAY" });
+          const snapshot = actor.getSnapshot();
+          if (snapshot.value === "play") {
+            emitToParty(io, currentPartyId, "phaseChanged", {
+              from: "scan",
+              to: "play",
+              timestamp: Date.now(),
+            });
+            logPhaseChange(currentPartyId, "scan", "play");
+            broadcastRoomState(io, currentPartyId);
+          }
         }
       }
     });
@@ -301,7 +374,7 @@ export function getPartyActor(partyId: PartyId): { actor: unknown; generation: n
 }
 
 export function setPartyActor(partyId: PartyId, actor: unknown, generation: number): void {
-  partyActors.set(partyId, { actor, generation });
+  partyActors.set(partyId, { actor: actor as ReturnType<typeof createActor<typeof partyMachine>>, generation });
 }
 
 export function incrementPartyGeneration(partyId: PartyId): void {

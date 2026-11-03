@@ -58,8 +58,6 @@ namespace ARPartyHorror
 
         private void OnAnchorMapUpdate(SocketClient.AnchorMapData anchorMapData)
         {
-            if (!isInPlay) return;
-
             anchorMap.LoadAnchorMap(anchorMapData);
             anchorMap.RelocalizeAnchors();
             SetStatus($"Anchor map v{anchorMapData.version} loaded, {anchorMapData.anchors.Length} anchors relocalized");

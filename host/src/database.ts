@@ -51,12 +51,33 @@ CREATE TABLE IF NOT EXISTS audit_log (
   timestamp INTEGER NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS audit_chain_head (
+  room_id TEXT PRIMARY KEY REFERENCES rooms(id) ON DELETE CASCADE,
+  last_seq INTEGER NOT NULL DEFAULT 0,
+  last_hash TEXT NOT NULL DEFAULT '',
+  updated_at INTEGER NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_players_room ON players(room_id);
 CREATE INDEX IF NOT EXISTS idx_audit_room ON audit_log(room_id);
 CREATE INDEX IF NOT EXISTS idx_audit_room_seq ON audit_log(room_id, seq);
 `;
 
 db.exec(initSchema);
+
+// Hydrate in-memory chain state from SQLite on startup
+const roomSeq = new Map<string, number>();
+const roomLastHash = new Map<string, string>();
+
+const chainHeads = db.prepare("SELECT room_id, last_seq, last_hash FROM audit_chain_head").all() as Array<{
+  room_id: string;
+  last_seq: number;
+  last_hash: string;
+}>;
+for (const head of chainHeads) {
+  roomSeq.set(head.room_id, head.last_seq);
+  roomLastHash.set(head.room_id, head.last_hash);
+}
 
 export function getRoom(roomId: string) {
   const row = db.prepare("SELECT * FROM rooms WHERE id = ?").get(roomId) as
@@ -115,9 +136,6 @@ export function removePlayer(playerId: string) {
   db.prepare("DELETE FROM players WHERE id = ?").run(playerId);
 }
 
-const roomSeq = new Map<string, number>();
-const roomLastHash = new Map<string, string>();
-
 function getNextSeq(roomId: string): number {
   const seq = (roomSeq.get(roomId) || 0) + 1;
   roomSeq.set(roomId, seq);
@@ -130,6 +148,12 @@ function getLastHash(roomId: string): string {
 
 function setLastHash(roomId: string, hash: string): void {
   roomLastHash.set(roomId, hash);
+  // Persist to SQLite
+  const seq = roomSeq.get(roomId) || 0;
+  db.prepare(
+    "INSERT INTO audit_chain_head (room_id, last_seq, last_hash, updated_at) VALUES (?, ?, ?, ?) " +
+    "ON CONFLICT(room_id) DO UPDATE SET last_seq = excluded.last_seq, last_hash = excluded.last_hash, updated_at = excluded.updated_at"
+  ).run(roomId, seq, hash, Date.now());
 }
 
 function computeSHA256(input: string): string {

@@ -26,7 +26,8 @@ import {
   updateRoomPhase,
   updateRoomAnchorMap,
 } from "./database.js";
-import { createPrivateView } from "./views.js";
+import { createPrivateView, stripPrivateFields } from "./views.js";
+import type { PublicRoom } from "./events.js";
 
 const rooms = new Map<string, Room>();
 const playerTokens = new Map<string, PlayerToken>(); // playerId -> token
@@ -97,7 +98,8 @@ export function createParty(hostName: string, frontCameraOptIn: boolean): Create
   createRoom(partyId, hostId, now);
   addPlayer({ id: hostId, roomId: partyId, name: hostName, isHost: true, frontCameraOptIn, token: hostToken, joinedAt: now });
 
-  return { ok: true, room, hostPlayer, partyId };
+  const publicRoom: PublicRoom = { ...room, players: room.players.map(stripPrivateFields) };
+  return { ok: true, room: publicRoom, hostPlayer, partyId };
 }
 
 export function joinParty(request: JoinRequest): JoinResponse {
@@ -129,7 +131,8 @@ export function joinParty(request: JoinRequest): JoinResponse {
   rooms.set(request.partyId, room);
   addPlayer({ id: playerId, roomId: request.partyId, name: request.playerName, isHost: false, frontCameraOptIn: request.frontCameraOptIn, token, joinedAt: now });
 
-  return { ok: true, playerId, token, room };
+  const publicRoom: PublicRoom = { ...room, players: room.players.map(stripPrivateFields) };
+  return { ok: true, playerId, token, room: publicRoom };
 }
 
 export function reconnectParty(request: ReconnectRequest): ReconnectResponse {
@@ -149,8 +152,9 @@ export function reconnectParty(request: ReconnectRequest): ReconnectResponse {
   }
 
   const privateView = createPrivateView(room, playerId);
+  const publicRoom: PublicRoom = { ...room, players: room.players.map(stripPrivateFields) };
 
-  return { ok: true, playerId, room, privateView };
+  return { ok: true, playerId, room: publicRoom, privateView };
 }
 
 export function setPlayerReady(partyId: PartyId, playerId: PlayerId, token: PlayerToken, ready: boolean): ReadyResponse {

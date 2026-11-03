@@ -44,11 +44,16 @@ namespace ARPartyHorror
             CreateAnchorTypeButtons();
 
             arPlaneManager.planesChanged += OnPlanesChanged;
+
+            socketClient.OnAnchorMapUpdate += OnAnchorMapUpdateReceived;
+            socketClient.OnPhaseChanged += OnPhaseChangedReceived;
         }
 
         private void OnDestroy()
         {
             arPlaneManager.planesChanged -= OnPlanesChanged;
+            socketClient.OnAnchorMapUpdate -= OnAnchorMapUpdateReceived;
+            socketClient.OnPhaseChanged -= OnPhaseChangedReceived;
         }
 
         private void CreateAnchorTypeButtons()
@@ -151,7 +156,8 @@ namespace ARPartyHorror
                     z = hit.pose.rotation.z,
                     w = hit.pose.rotation.w
                 },
-                scale = new SocketClient.Vector3Data { x = 1, y = 1, z = 1 }
+                scale = new SocketClient.Vector3Data { x = 1, y = 1, z = 1 },
+                trackableId = plane.trackableId.ToString()
             };
 
             socketClient.SendAnchorTagged(anchorData);
@@ -173,6 +179,31 @@ namespace ARPartyHorror
             doneTaggingButton.gameObject.SetActive(true);
             SelectAnchorType("door");
             SetStatus("Tap surfaces to tag anchors. Start with DOOR.");
+        }
+
+        private void OnAnchorMapUpdateReceived(SocketClient.AnchorMapData anchorMapData)
+        {
+            anchorMap.LoadAnchorMap(anchorMapData);
+            SetStatus($"Anchor map v{anchorMapData.version} received: {anchorMapData.anchors.Length} anchors");
+
+            // Update local UI with confirmed anchors
+            var taggedTypes = anchorMap.Anchors.Values.Select(e => e.type).Distinct().ToList();
+            if (taggedTypes.Count >= 5)
+            {
+                doneTaggingButton.interactable = true;
+                SetStatus("All 5 anchor types confirmed! Press Done to start play.");
+            }
+        }
+
+        private void OnPhaseChangedReceived(string from, string to)
+        {
+            if (from == "scan" && to == "play")
+            {
+                isTagging = false;
+                anchorTypePanel.SetActive(false);
+                doneTaggingButton.gameObject.SetActive(false);
+                SetStatus("Entering PLAY mode...");
+            }
         }
 
         private void OnDoneTaggingClicked()
