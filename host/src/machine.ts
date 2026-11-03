@@ -16,7 +16,7 @@ export type PartyEvent =
   | { type: "PLAYER_LEFT"; playerId: string }
   | { type: "PLAYER_READY"; playerId: string; ready: boolean }
   | { type: "ALL_READY" }
-  | { type: "ANCHOR_MAP_RECEIVED"; anchors: unknown[] }
+  | { type: "ANCHOR_MAP_RECEIVED"; anchorMap: { version: number; anchors: unknown[] } }
   | { type: "HOST_REQUESTS_PLAY" }
   | { type: "ALL_STOP"; reason: string; triggeredBy: string }
   | { type: "RESET" }
@@ -90,8 +90,8 @@ export const partyMachine = setup({
         },
         ANCHOR_MAP_RECEIVED: {
           actions: assign({
-            anchorMap: ({ event }) => event.anchors,
-            anchorMapVersion: ({ context }) => context.anchorMapVersion + 1,
+            anchorMap: ({ event }) => event.anchorMap,
+            anchorMapVersion: ({ event }) => event.anchorMap.version,
           }),
         },
         HOST_REQUESTS_PLAY: {

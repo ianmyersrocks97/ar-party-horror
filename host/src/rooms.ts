@@ -14,6 +14,8 @@ import {
   ReconnectRequest,
   ReconnectResponse,
   PrivateView,
+  Anchor,
+  AnchorMap,
 } from "./events.js";
 import {
   getRoom,
@@ -22,6 +24,7 @@ import {
   addPlayer,
   removePlayer,
   updateRoomPhase,
+  updateRoomAnchorMap,
 } from "./database.js";
 import { createPrivateView } from "./views.js";
 
@@ -87,6 +90,7 @@ export function createParty(hostName: string, frontCameraOptIn: boolean): Create
     phase: "lobby",
     createdAt: now,
     anchorMapVersion: 0,
+    anchorMap: { version: 0, anchors: [] },
   };
 
   rooms.set(partyId, room);
@@ -222,6 +226,22 @@ export function setPartyPhase(partyId: PartyId, phase: Room["phase"]): Room | nu
   updateRoomPhase(partyId, phase, Date.now());
   rooms.set(partyId, room);
   return room;
+}
+
+export function setPartyAnchorMap(partyId: PartyId, anchorMap: AnchorMap): Room | null {
+  const room = rooms.get(partyId);
+  if (!room) return null;
+
+  room.anchorMap = anchorMap;
+  room.anchorMapVersion = anchorMap.version;
+  updateRoomAnchorMap(partyId, anchorMap, anchorMap.version, Date.now());
+  rooms.set(partyId, room);
+  return room;
+}
+
+export function getPartyAnchorMap(partyId: PartyId): AnchorMap | null {
+  const room = rooms.get(partyId);
+  return room?.anchorMap || null;
 }
 
 export function getAllParties(): Room[] {

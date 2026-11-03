@@ -19,6 +19,41 @@ export const PlayerSchema = z.object({
 });
 export type Player = z.infer<typeof PlayerSchema>;
 
+export const AnchorSchema = z.object({
+  id: z.string().uuid(),
+  type: z.enum(["door", "window", "mirror", "vent", "corner", "custom"]),
+  name: z.string().min(1).max(50),
+  position: z.object({
+    x: z.number(),
+    y: z.number(),
+    z: z.number(),
+  }),
+  rotation: z.object({
+    x: z.number(),
+    y: z.number(),
+    z: z.number(),
+    w: z.number(),
+  }),
+  scale: z.object({
+    x: z.number(),
+    y: z.number(),
+    z: z.number(),
+  }).default({ x: 1, y: 1, z: 1 }),
+  trackableId: z.string().optional(),
+});
+export type Anchor = z.infer<typeof AnchorSchema>;
+
+export const AnchorMapSchema = z.object({
+  version: z.number(),
+  anchors: z.array(AnchorSchema),
+  roomDimensions: z.object({
+    width: z.number(),
+    height: z.number(),
+    depth: z.number(),
+  }).optional(),
+});
+export type AnchorMap = z.infer<typeof AnchorMapSchema>;
+
 export const RoomSchema = z.object({
   id: PartyIdSchema,
   hostId: PlayerIdSchema,
@@ -26,6 +61,7 @@ export const RoomSchema = z.object({
   phase: z.enum(["lobby", "scan", "play", "ended"]),
   createdAt: z.number(),
   anchorMapVersion: z.number().default(0),
+  anchorMap: AnchorMapSchema.optional(),
 });
 export type Room = z.infer<typeof RoomSchema>;
 
@@ -89,41 +125,6 @@ export const ReconnectResponseSchema = z.object({
   error: z.string().optional(),
 });
 export type ReconnectResponse = z.infer<typeof ReconnectResponseSchema>;
-
-export const AnchorSchema = z.object({
-  id: z.string().uuid(),
-  type: z.enum(["door", "window", "mirror", "vent", "corner", "custom"]),
-  name: z.string().min(1).max(50),
-  position: z.object({
-    x: z.number(),
-    y: z.number(),
-    z: z.number(),
-  }),
-  rotation: z.object({
-    x: z.number(),
-    y: z.number(),
-    z: z.number(),
-    w: z.number(),
-  }),
-  scale: z.object({
-    x: z.number(),
-    y: z.number(),
-    z: z.number(),
-  }).default({ x: 1, y: 1, z: 1 }),
-  trackableId: z.string().optional(),
-});
-export type Anchor = z.infer<typeof AnchorSchema>;
-
-export const AnchorMapSchema = z.object({
-  version: z.number(),
-  anchors: z.array(AnchorSchema),
-  roomDimensions: z.object({
-    width: z.number(),
-    height: z.number(),
-    depth: z.number(),
-  }).optional(),
-});
-export type AnchorMap = z.infer<typeof AnchorMapSchema>;
 
 export const AllStopSchema = z.object({
   reason: z.string().min(1).max(200),

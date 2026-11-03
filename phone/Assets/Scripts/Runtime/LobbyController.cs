@@ -18,10 +18,12 @@ namespace ARPartyHorror
         [SerializeField] private RawImage qrCameraPreview;
         [SerializeField] private TMP_InputField manualCodeInput;
         [SerializeField] private Button manualJoinButton;
+        [SerializeField] private Button readyButton;
 
         [Header("Components")]
         [SerializeField] private SocketClient socketClient;
         [SerializeField] private QRJoin qrJoin;
+        [SerializeField] private ScanController scanController;
 
         private string pendingPartyId;
         private string pendingServerUrl;
@@ -31,11 +33,13 @@ namespace ARPartyHorror
         {
             if (socketClient == null) socketClient = FindObjectOfType<SocketClient>();
             if (qrJoin == null) qrJoin = FindObjectOfType<QRJoin>();
+            if (scanController == null) scanController = FindObjectOfType<ScanController>();
 
             joinButton.onClick.AddListener(OnJoinClicked);
             createPartyButton.onClick.AddListener(OnCreatePartyClicked);
             scanQRButton.onClick.AddListener(OnScanQRClicked);
             manualJoinButton.onClick.AddListener(OnManualJoinClicked);
+            readyButton.onClick.AddListener(OnReadyClicked);
 
             qrJoin.OnQRDecoded += OnQRDecoded;
             qrJoin.OnScanError += OnScanError;
@@ -46,6 +50,8 @@ namespace ARPartyHorror
             socketClient.OnError += OnError;
             socketClient.OnAllStop += OnAllStop;
             socketClient.OnPrivateView += OnPrivateView;
+            socketClient.OnPhaseChanged += OnPhaseChanged;
+            socketClient.OnReadyUpdate += OnReadyUpdate;
         }
 
         private void OnDestroy()
@@ -59,6 +65,8 @@ namespace ARPartyHorror
             socketClient.OnError -= OnError;
             socketClient.OnAllStop -= OnAllStop;
             socketClient.OnPrivateView -= OnPrivateView;
+            socketClient.OnPhaseChanged -= OnPhaseChanged;
+            socketClient.OnReadyUpdate -= OnReadyUpdate;
         }
 
         public void SetServerUrl(string url)
@@ -98,6 +106,12 @@ namespace ARPartyHorror
             isHost = false;
             SetStatus("Joining party...");
             socketClient.JoinParty(pendingPartyId, name, frontCameraToggle.isOn);
+        }
+
+        private void OnReadyClicked()
+        {
+            SetStatus("Marking ready...");
+            socketClient.SendReady(true);
         }
 
         private void OnScanQRClicked()
@@ -148,6 +162,7 @@ namespace ARPartyHorror
             {
                 SetStatus($"Party created! Code: {room.id} - Share QR or code with others");
                 // TODO: Display QR code (qrSvg) on screen for others to scan
+                readyButton.gameObject.SetActive(true);
             }
             else
             {
@@ -160,7 +175,7 @@ namespace ARPartyHorror
             if (success)
             {
                 SetStatus($"Joined party {room.id} as {playerNameInput.text} - Waiting for host to start...");
-                // TODO: Transition to ready state UI
+                readyButton.gameObject.SetActive(true);
             }
             else
             {
@@ -173,11 +188,38 @@ namespace ARPartyHorror
             if (success)
             {
                 SetStatus($"Reconnected to party {room.id}");
-                // TODO: Restore UI state from privateView
+                if (privateView != null && privateView.phase == "scan")
+                {
+                    scanController.StartTagging();
+                }
             }
             else
             {
                 SetStatus($"Reconnect failed: {error}");
+            }
+        }
+
+        private void OnPhaseChanged(string from, string to)
+        {
+            if (from == "lobby" && to == "scan")
+            {
+                if (isHost)
+                {
+                    scanController.StartTagging();
+                }
+                else
+                {
+                    SetStatus("Host is tagging anchors... please wait");
+                }
+            }
+        }
+
+        private void OnReadyUpdate(string playerId, bool ready, bool allReady)
+        {
+            SetStatus($"Player ready: {ready}, All ready: {allReady}");
+            if (allReady && isHost)
+            {
+                SetStatus("All players ready! Starting scan phase...");
             }
         }
 
@@ -189,12 +231,10 @@ namespace ARPartyHorror
         private void OnAllStop(string reason, string triggeredBy)
         {
             SetStatus($"ALL STOP triggered by {triggeredBy}: {reason}");
-            // TODO: Show ALL STOP UI, stop all gameplay
         }
 
         private void OnPrivateView(SocketClient.PrivateViewData view)
         {
-            // TODO: Update UI with private view data
             Debug.Log($"[LobbyController] Private view received: phase={view.phase}, isHost={view.isHost}");
         }
 

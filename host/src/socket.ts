@@ -20,10 +20,12 @@ import {
   setPlayerReady,
   getParty,
   setPartyPhase,
+  setPartyAnchorMap,
+  getPartyAnchorMap,
   isHost,
   getPlayerToken,
 } from "./rooms.js";
-import { logRoomCreate, logPlayerJoin, logPlayerReady, logPlayerLeave, logAllStop, logPhaseChange } from "./audit.js";
+import { logRoomCreate, logPlayerJoin, logPlayerReady, logPlayerLeave, logAllStop, logPhaseChange, logAnchorMapUpdate } from "./audit.js";
 import { createPrivateView, createRoomStateSnapshot } from "./views.js";
 
 type AnySocket = Socket<any, any>;
@@ -226,6 +228,29 @@ export function registerSocketHandlers(io: Server): void {
       logAllStop(currentPartyId, allStopEvent.reason, allStopEvent.triggeredBy);
     });
 
+    socket.on("anchorTagged", (data: unknown) => {
+      if (!currentPartyId || !currentPlayerId) return;
+      if (!isHost(currentPartyId, currentPlayerId)) return;
+
+      const room = getParty(currentPartyId);
+      if (!room || room.phase !== "scan") return;
+
+      const result = validateEvent<{ anchor: import("./events.js").Anchor; taggedBy: PlayerId }>(socket, "anchorTagged", data);
+      if (!result.success) return;
+
+      const { anchor } = result.data;
+      const anchorMap = getPartyAnchorMap(currentPartyId);
+      const newAnchors = anchorMap ? [...anchorMap.anchors, anchor] : [anchor];
+      const newAnchorMap = { version: (anchorMap?.version || 0) + 1, anchors: newAnchors };
+
+      const updated = setPartyAnchorMap(currentPartyId, newAnchorMap);
+      if (updated) {
+        emitToParty(io, currentPartyId, "anchorMapUpdate", newAnchorMap);
+        logAnchorMapUpdate(currentPartyId, newAnchors, newAnchorMap.version);
+        broadcastRoomState(io, currentPartyId);
+      }
+    });
+
     socket.on("phaseRequest", (data: unknown) => {
       if (!currentPartyId || !currentPlayerId) return;
       if (!isHost(currentPartyId, currentPlayerId)) return;
@@ -237,6 +262,12 @@ export function registerSocketHandlers(io: Server): void {
       if (!room) return;
 
       if (result.data.targetPhase === "play" && room.phase === "scan") {
+        const anchorMap = getPartyAnchorMap(currentPartyId);
+        if (!anchorMap || anchorMap.anchors.length === 0) {
+          socket.emit("error", { code: "NO_ANCHORS", message: "Must tag anchors before starting play" });
+          return;
+        }
+
         const updated = setPartyPhase(currentPartyId, "play");
         if (updated) {
           emitToParty(io, currentPartyId, "phaseChanged", {

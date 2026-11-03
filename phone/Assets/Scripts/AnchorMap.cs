@@ -131,6 +131,26 @@ public class AnchorMap : MonoBehaviour
         anchors.Clear();
     }
 
+    public async void RelocalizeAnchors()
+    {
+        if (anchorManager == null) return;
+
+        foreach (var entry in anchors.Values)
+        {
+            if (!string.IsNullOrEmpty(entry.trackableId))
+            {
+                var trackableId = new TrackableId(entry.trackableId);
+                var existingTrackable = anchorManager.GetAnchor(trackableId);
+                if (existingTrackable != null)
+                {
+                    entry.arAnchor = existingTrackable;
+                    entry.trackableId = existingTrackable.trackableId.ToString();
+                    Debug.Log($"[AnchorMap] Relocalized anchor {entry.id} using trackableId {entry.trackableId}");
+                }
+            }
+        }
+    }
+
     public void UpdateAnchorTransform(string id, Pose newPose)
     {
         if (anchors.TryGetValue(id, out var entry) && entry.arAnchor != null)
