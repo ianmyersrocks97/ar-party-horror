@@ -1,0 +1,32 @@
+{
+  "at": "2026-11-22T05:48:26.349Z",
+  "task": "Write and execute I007 spatial items actual emulated390x844 both-room browser journeys with private/party results, map markers, use and expiry, wards, checkpoint/reload/STOP. Existing authorized Terra, exclusive new browser test and evidence, existing Playwright. Root owns shared runtime/UI.",
+  "routing": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Write and execute I007 spatial items actual emulated390x844 both-room browser journeys with private/party results, map markers, use and expiry, wards, checkpoint/reload/STOP. Existing authorized Terra, exclusive new browser test and evidence, existing Playwright. Root owns shared runtime/UI.\",\n  \"routing\": {\n    \"method\": \"semantic-pure-js\",\n    \"backend\": \"pure JS (cosine similarity)\",\n    \"latencyMs\": 0.21319999918341637,\n    \"throughput\": \"4690 routes/s\"\n  },\n  \"matchedPattern\": \"api-task\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"api-task\",\n      \"score\": 0.44\n    },\n    {\n      \"pattern\": \"devops-task\",\n      \"score\": 0.35\n    },\n    {\n      \"pattern\": \"testing-task\",\n      \"score\": 0.35\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"architect\",\n    \"confidence\": 0.44,\n    \"reason\": \"Semantic similarity to \\\"api-task\\\" pattern (44%)\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"coder\",\n      \"confidence\": 0.34,\n      \"reason\": \"Alternative agent for coder capabilities\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.24,\n      \"reason\": \"Alternative agent for tester capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.44,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"architect\",\n      \"coder\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"opus\",\n  \"confidence\": 0.6344103004985977,\n  \"uncertainty\": 0.4801712584577412,\n  \"complexity\": 0.41355238095238095,\n  \"reasoning\": \"Complexity: 41% | Confidence: 63% | Model: opus - Most capable for complex reasoning | Cost: 1x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 1.4887885714285714\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.1728952380952381\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 147.59999886155128,\n  \"costMultiplier\": 1,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "actualChoice": "Existing authorized subscription Terra /root/robot_repair; existing phone-browser harness, no new provider spend or framework.",
+  "reason": "Ruflo heuristic recommendation is advisory; use confirmed available authorized existing worker for bounded scope."
+}

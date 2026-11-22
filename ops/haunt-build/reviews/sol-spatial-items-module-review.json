@@ -1,0 +1,404 @@
+{
+  "schema": "sol-spatial-items-module-review/v1",
+  "at": "2026-11-22T05:09:45.693701+00:00",
+  "reviewer": "Sol independent source/module reviewer",
+  "workspace": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "36a00a96f386b9c1a0a02fbbbf8308a95b68236f",
+  "verdict": "CHANGES_REQUESTED_I007_MODULE",
+  "candidate": {
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.cjs": "91619ba4fce8f7235d549cfa7b5d366c00db87192c38f3d6c5ffd32ffb28fb16",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.test.cjs": "7649c32ce0babf0277f690d3f3d5a8f093ddb283aedd7271e48e19894f1d3a24"
+  },
+  "sources": {
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": {
+      "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "rows": {
+        "D113": {
+          "line": 170,
+          "rowSha256": "033caf078dc3241f51731feb005989961d03eced1ff374432baa8c3c9f14bef5",
+          "text": "| D113 | Black Candle | Satanism | Reveal: light the candle \u2014 its flame bends toward the real monster's room and burns down over one phase | 2 | 1 phase; CD 15s | 10 | Lovecraft / Ghost Curse, A4 | Hidden monster | Unique \u2014 reveal | A black candle's flame pointing at what is really there is the ritual image everyone knows, so following the flame is obvious. |"
+        },
+        "D123": {
+          "line": 180,
+          "rowSha256": "80856997ea9712c732cbce7d383e1b0e7a1e26dc6d259f3e3c3636c57c91ccb1",
+          "text": "| D123 | Crystal Ball | Astrology | Reveal spell: gaze into the ball and see the monster's current node on the map for 8\u201310s. | 2 | Reveal 8\u201310s / 15s cooldown | 10 | Lovecraft, A4 Possessor | Hidden monster | Unique | A crystal ball is the classic fortune-telling tool for seeing what you cannot see. |"
+        },
+        "D126": {
+          "line": 183,
+          "rowSha256": "bc545d1e1de1fa07553a6a198906cc9e9667ca8ba4e38955c4eb26c269344766",
+          "text": "| D126 | Tarot Card Token | Astrology | Reveal spell: draw a card to predict the monster's next node \u2014 the prediction is true OR false, and the player must judge which. **Preserved from C4 \u00a72.1 starter table (D138* corrected to D126).** | 3 | Instant / 15s cooldown | 10 | Lovecraft / Ghost Curse, A4 Possessor | Hidden monster / fake view | Unique \u2014 the gamble reveal; Equation Notebook D136 is the certain version, Tarot is the risky one | Tarot is read for guidance through archetypal images, so players know a draw gives a clue they have to interpret. |"
+        },
+        "D127": {
+          "line": 184,
+          "rowSha256": "9ba7a9fe4e8aa4e63b11cc0355e5a35844b1aa87c3bd91dd3d9d8c13da94022c",
+          "text": "| D127 | Star Map | Astrology | Reveal spell: the map shows which rooms the monster has already visited, drawn as a constellation path. | 2 | Instant / 15s cooldown | 10 | Lovecraft, A11 Living House | Living house / hidden monster | Unique | A star map links stars to signs and houses, so players read it as a map of where something has been. |"
+        },
+        "D131": {
+          "line": 188,
+          "rowSha256": "75600cc1ad55d4d778f69499dd5db96616c19c2ed3357d9ee0bab3f40034017c",
+          "text": "| D131 | Telescope | Atheism / Science | Reveal spell: from the Starting Hall, see a distant anchor's hidden item or monster without going there. **Preserved from C4 \u00a72.2 defining item (D141* corrected to D131).** | 2 | Reveal 8\u201310s / 15s cooldown | 10 | Alien, A12 Hive Mind | Hidden monster / hidden item | Unique | A telescope reveals distant things, so players know to point it at what is far away to see it. |"
+        },
+        "D136": {
+          "line": 193,
+          "rowSha256": "78f3fb263629f6268ab3b7bdd25989ea2a90e0677171925d98e58bbd70063334",
+          "text": "| D136 | Equation Notebook | Atheism / Science | Calculate the monster's next node with certainty \u2014 a true prediction, once per haunt. | 1 | Instant / \u2014 | 15 | Lovecraft, A4 Possessor | Roaming monster | Unique \u2014 the certain prediction; Tarot D126 is the gamble version with 3 uses | Written equations model how the world works, so players trust a worked-out answer over a guess. |"
+        },
+        "D152": {
+          "line": 209,
+          "rowSha256": "3a0e6860b770f7d2c6ae01df783ed9d80ac39f35c1ddc269256ff389f6668d2f",
+          "text": "| D152 | Red String Board | Conspiracy Theorist | Pin the board at a table anchor and it shows which rooms the monster has already visited. | 2 | Instant / 15s cooldown | 10 | Lovecraft, A11 Living House | Hidden monster path | Unique | A board linking photos with red string maps a hidden conspiracy, so players know it shows the pattern of where something has been. |"
+        },
+        "D153": {
+          "line": 210,
+          "rowSha256": "c900db101f0bf00e15f4542bc451eca576decfa3dfa0fef23f1905dc1f788bcc",
+          "text": "| D153 | Black Helicopter Token | Conspiracy Theorist | Call in the helicopter: see the monster's current node from above, from anywhere in the house, for 8s. | 2 | Reveal 8s / 15s cooldown | 10 | Slasher Killer, A1 Powerful Roamer | Roaming monster | Unique | Black helicopters mean secret government surveillance from above, so players know it watches from the sky. |"
+        },
+        "D159": {
+          "line": 216,
+          "rowSha256": "090e166ace21f3840d289bed150aaebba25e606f185d609de202d18d92f56c1e",
+          "text": "| D159 | Deep State Badge | Conspiracy Theorist | Flash the badge: one supporting monster or servant stands down and does nothing for 10s. | 2 | 10s / 20s cooldown | 15 | Any, A7 Hidden Traitor | Supporting monster / traitor's servant | Unique | A shadow government is supposed to give orders from behind the scenes, so players know flashing the badge pulls rank. |"
+        },
+        "D168": {
+          "line": 225,
+          "rowSha256": "a71c61d353ecb41ce0d116de7d6ebc616a805180da8b4db013ec89ea54a39b95",
+          "text": "| D168 | Quarterly Earnings Report | BAAL-lance | Reveal (Forecast): read the report to predict the monster's next node, shown in AR for 10s. | 2 | 10s / 15s cooldown | 10 | Ghost Curse / A4 Possessor | Hidden monster | Same job as Tarot D138 (Reveal), different visual \u2014 build Tarot first | Everyone knows an earnings report is a forecast of where things are heading, so it forecasts where the monster is heading. |"
+        },
+        "D170": {
+          "line": 227,
+          "rowSha256": "e29dbf780e70eaaf34fb6d250ae27a1ddab47ea09fa4282d06b8491f1f5e53dd",
+          "text": "| D170 | Stock Ticker Tape | BAAL-lance | Reveal: the tape shows who the monster is currently hunting, visible to the whole party for 10s. | 2 | 10s / 15s cooldown | 10 | Slasher Killer / A2 Returning Killer | Returning killer, hidden target | Unique | Everyone knows a ticker tells you what the market is chasing, so it tells you who the monster is chasing. |"
+        }
+      }
+    },
+    "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": {
+      "sha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+      "rows": {
+        "D208": {
+          "line": 67,
+          "rowSha256": "04ba68fd38c79aef5cd654051612245a913fa1b6da72d3e2ae6f685abe46f5d9",
+          "text": "| D208 | Tag Spray | Cartel / Hood Brotherhood | Tag a door anchor as YOUR turf \u2014 monsters cannot pass it for 30s. | 2 | 30s / 30s | 10 | Any / A5, A9 | Monster entry, roamer path | Ward family (shared with D61/D81) | A tag claims a wall and everybody knows whose it is, so spraying a door to claim it from the dead is the same claim. | new-beliefs-master L55 |"
+        },
+        "D212": {
+          "line": 80,
+          "rowSha256": "fe75a23c08a209d7e8de073c0a152151fdb5a2b62e68962d2de3a14a2b4799ba",
+          "text": "| D212 | Shopping Cart | Homeless / Addict | Push it across a doorway anchor: barricade that anchor for 20s. Monsters cannot pass; players can. | 2 | 20s / 30s | 10 | Zombies / A3 Swarm | Shambler wave at a door | Unique | A cart is your house, your wall, and your getaway \u2014 anyone who has pushed one knows it stops a door. | new-beliefs-master L115 |"
+        }
+      }
+    }
+  },
+  "sourceStatusNotes": [
+    "D170 GENUINE_GUESS retained; master line261 names D170 in the genuine-guess list.",
+    "D208/D212 are L14 DRAFT proposals, not user-locked.",
+    "D168 says build Tarot first; corrected D126 genuine true/false provider remains pending."
+  ],
+  "findings": [
+    {
+      "id": "I007-CHECKPOINT-TIME",
+      "severity": "P2",
+      "locations": [
+        "spatial-items.cjs:validateValue",
+        "spatial-items.cjs:validateState"
+      ],
+      "problem": "Restore validation checks duration differences but not source-time validity against a pure validation instant. D153/D170 additionally allow negative at timestamps.",
+      "actual": {
+        "name": "future and negative exact-duration restored timestamps accepted",
+        "passed": true,
+        "finding": "I007-CHECKPOINT-TIME",
+        "futureRearmedRevealAt50000": true,
+        "negativeTimestampAccepted": true
+      },
+      "reproduction": "Use D153 at1000, clone checkpoint, replace at/expiresAt with50000/58000. validateState returns true at1000; restoring then advancing to50000 reveals a new8s window with no new item transaction. D170 at=-1000/expiresAt=9000 also validates and projects.",
+      "minimalCorrection": "Require nonnegative safe at/expiresAt, exact source durations and at<=validated saved/current time for all three live result shapes. Obtain a pure validation instant without changing operational CLOCKS; preserve absolute expiry on legitimate restore and do not require literal clock equality."
+    },
+    {
+      "id": "I007-CHECKPOINT-ONCE-CONSISTENCY",
+      "severity": "P2",
+      "locations": [
+        "spatial-items.cjs:validateValue",
+        "spatial-items.cjs:inspect"
+      ],
+      "problem": "A restored D136 private result can coexist with an empty oncePerHaunt map; it validates and permits another owned copy in the same haunt.",
+      "actual": {
+        "name": "D136 restored private result without once counter allows second copy same haunt",
+        "passed": true,
+        "finding": "I007-CHECKPOINT-ONCE-CONSISTENCY",
+        "secondUseAccepted": true
+      },
+      "reproduction": "Use D136, remove oncePerHaunt keys while keeping private D136 result. validateState true. Add second owned copy and use successfully; Sanity100->85->70 in same haunt.",
+      "minimalCorrection": "Validate consistency: each stored D136 result must have the corresponding actor/haunt consumed counter. Reject inconsistent checkpoint data rather than silently healing it or authorizing a second use. Do not demand a result for every consumed counter because later private reads may replace the display."
+    },
+    {
+      "id": "I007-ONCE-KEY-IDENTITY",
+      "severity": "P2",
+      "locations": [
+        "spatial-items.cjs:validateValue",
+        "spatial-items.cjs:inspect"
+      ],
+      "problem": "Identity accepts colon-containing run IDs, but oncePerHaunt parser assumes no colons. Valid context can charge successfully and commit a checkpoint that its own validator rejects.",
+      "actual": {
+        "name": "valid colon-containing run identity causes successful use to commit invalid state",
+        "passed": true,
+        "finding": "I007-ONCE-KEY-IDENTITY",
+        "successfulUseMadeInvalidCheckpoint": true
+      },
+      "reproduction": "Set valid campaign.runId to run:with:colons, reset, use D136. Sanity85 and stock spent, but validateState false and snapshot hides answer.",
+      "minimalCorrection": "Use unambiguous structured/escaped identity keys or validate the full derived prefix and actor suffix consistently. Do not narrow generic run identity silently or leave a charged transaction with invalid internal state."
+    },
+    {
+      "id": "I007-GRAPH-CONTEXT",
+      "severity": "P2",
+      "locations": [
+        "spatial-items.cjs:context",
+        "spatial-items.cjs:targetFor"
+      ],
+      "problem": "D136 trusts any rt.room graph edge while claiming canonical graph authority; context does not verify approved graph/frame/revision identity.",
+      "actual": {
+        "name": "unapproved graph shortcut can fabricate source certain adjacency",
+        "passed": true,
+        "finding": "I007-GRAPH-CONTEXT",
+        "rogueEdgeAccepted": true
+      },
+      "reproduction": "Clone canonical room, append forbidden hall->mouth shortcut, set monster current hall/next mouth. D136 charges15 and reveals mouth as valid certainty.",
+      "minimalCorrection": "Validate approved room schema/frame/graph and state/room identity before prepare/apply/read; bind graph fingerprint/identity through plans and restored spatial state where required. Preserve legitimate graph-preserving checkpoint clones."
+    },
+    {
+      "id": "I007-ACTOR-ROOM-ALIASES",
+      "severity": "P2",
+      "locations": [
+        "spatial-items.cjs:actorFor"
+      ],
+      "problem": "roomId||physicalRoomId chooses the first alias instead of rejecting conflicting explicit identities.",
+      "actual": {
+        "name": "conflicting actor room aliases accepted before charge",
+        "passed": true,
+        "finding": "I007-ACTOR-ROOM-ALIASES",
+        "conflictingAliasesChargedAndRevealed": true
+      },
+      "reproduction": "Actor roomId=current room and physicalRoomId=foreign-room; D153 use charges10 and reveals current node.",
+      "minimalCorrection": "Require all explicitly present room aliases be valid and agree; actor use must match active physical room. Do not treat a conflict as absent mapping."
+    }
+  ],
+  "currentnessObservation": {
+    "status": "CONTRACT_OR_HARDENING_FOLLOWUP;NOT_A_PUBLIC_INTEGRATED_DEFECT_CLAIM",
+    "actual": {
+      "name": "D136 origin/intent change through real crossings can resurrect old prediction without cleanup tick",
+      "passed": true,
+      "observation": "D136_CURRENTNESS_REQUIRES_CLEANUP_TICK",
+      "oldPredictionReappears": true,
+      "currentOrigin": "hall-fork",
+      "storedOrigin": "mouth",
+      "conditionalOnTickNotCalled": true
+    },
+    "sourceAssessment": "D136 source is an instant true next-node prediction with no timed display duration. Candidate advertises invalidation when intent changes. Snapshot currently tests only nextNode equality, so an old result can reappear when nextNode returns unless tick removed it during the intervening change.",
+    "actualProducerTrace": "Use at mouth(next spine); actual World.crossMonster tospine(next hall-fork) hides result; actual crossing tohall-fork(next spine) makes stored mouth-origin result reappear if Spatial.tick was omitted between.",
+    "recommendation": "Either enforce sticky invalidation/current origin+monster identity inside read/tick consistently, or make mandatory cleanup on every authoritative intent/origin update an explicit tested adapter contract. Root must not advertise a continuously current certainty result from stale origin metadata."
+  },
+  "acceptedObservations": [
+    "Both layouts: D136 actual next node read and15Sanity/1use;7ms prepare->apply advancement accepted; no invented display duration.",
+    "D153 live current-node read follows actual World crossing, stays requester-only and expires exactly after8s;10Sanity/2uses/15sCD semantics match source.",
+    "D170 follows same server monster current target across valid changes/absence/return within original10s, whole connected party only; event log rollover does not erase active effect and use event has no answer fields.",
+    "Opaque clone, reset, stale state/phase/scenario/room and backward-clock plans reject without charge; duplicate prepared plans cannot spend twice. Logger-throw rollback restores Sanity, uses, cooldown and effect state.",
+    "D136 normal phase reset preserves once counter; terminal outputs hidden; no missing-viewer answer. Module API does not authenticate epochs and requires root current-viewer adapter.",
+    "D20830s/D21220s definitions validate existing timed_door_ward engine with2uses/10Sanity/30sCD; adapter-only metadata, not executable ward acceptance."
+  ],
+  "pendingEntries": {
+    "D113": "PENDING_DEPENDENCY: authoritative real-monster physical-room projection; anchor roles are not rooms.",
+    "D123": "SPEC_BLOCKED: source8-10s duration range has no selected value.",
+    "D126": "PENDING_DEPENDENCY: trusted genuine true-or-false next-node provider.",
+    "D127": "PENDING_DEPENDENCY: ordered trusted visit history and physical-room mapping; latest Hunter mark is not a history.",
+    "D131": "SPEC_BLOCKED duration8-10s plus PENDING trusted distant hidden-target provider.",
+    "D152": "PENDING_DEPENDENCY: visit history and table anchor identity.",
+    "D159": "PENDING_DEPENDENCY: supporting/servant classification plus attack/movement consumers.",
+    "D168": "PENDING_DEPENDENCY: source says build Tarot first.",
+    "D208_D212": "ADAPTER_ONLY: root must enforce actual tribute-door binding through existing ward engine/transactions; no parallel Spatial.use implementation."
+  },
+  "validation": {
+    "moduleTests": {
+      "executedBy": "Sol",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "exit": 0,
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.test.cjs"
+      ]
+    },
+    "independent": {
+      "executedBy": "Sol",
+      "groups": 9,
+      "positiveGroups": 3,
+      "defectConfirmationGroups": 5,
+      "conditionalCurrentnessGroups": 1,
+      "exit": 0,
+      "candidateAccepted": false,
+      "results": [
+        {
+          "name": "both-room exact live source clauses and private versus party views",
+          "passed": true,
+          "bothRooms": true,
+          "ordinary7msAdvance": true,
+          "D153Exact8s": true,
+          "D170Original10s": true,
+          "noAnonymous": true
+        },
+        {
+          "name": "plans are opaque, duplicate/reset/stale reject, rollback refunds complete transaction",
+          "passed": true,
+          "rejectedKinds": 7,
+          "duplicateRejected": true,
+          "rollbackComplete": true
+        },
+        {
+          "name": "unapproved graph shortcut can fabricate source certain adjacency",
+          "passed": true,
+          "finding": "I007-GRAPH-CONTEXT",
+          "rogueEdgeAccepted": true
+        },
+        {
+          "name": "conflicting actor room aliases accepted before charge",
+          "passed": true,
+          "finding": "I007-ACTOR-ROOM-ALIASES",
+          "conflictingAliasesChargedAndRevealed": true
+        },
+        {
+          "name": "valid colon-containing run identity causes successful use to commit invalid state",
+          "passed": true,
+          "finding": "I007-ONCE-KEY-IDENTITY",
+          "successfulUseMadeInvalidCheckpoint": true
+        },
+        {
+          "name": "future and negative exact-duration restored timestamps accepted",
+          "passed": true,
+          "finding": "I007-CHECKPOINT-TIME",
+          "futureRearmedRevealAt50000": true,
+          "negativeTimestampAccepted": true
+        },
+        {
+          "name": "D136 restored private result without once counter allows second copy same haunt",
+          "passed": true,
+          "finding": "I007-CHECKPOINT-ONCE-CONSISTENCY",
+          "secondUseAccepted": true
+        },
+        {
+          "name": "source counters, STOP and adapter-only wards retain their intended boundaries",
+          "passed": true,
+          "phaseResetKeepsOnce": true,
+          "terminalNoRead": true,
+          "wardDefinitionsOnly": true
+        },
+        {
+          "name": "D136 origin/intent change through real crossings can resurrect old prediction without cleanup tick",
+          "passed": true,
+          "observation": "D136_CURRENTNESS_REQUIRES_CLEANUP_TICK",
+          "oldPredictionReappears": true,
+          "currentOrigin": "hall-fork",
+          "storedOrigin": "mouth",
+          "conditionalOnTickNotCalled": true
+        }
+      ],
+      "note": "Defect groups intentionally assert reproduced failures; exit0 proves reproducibility, not candidate acceptance. No harness errors."
+    }
+  },
+  "freeze": {
+    "watchedCount": 35,
+    "before": {
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "dc682abd727cdfa5bdb4bc2886c6d77f1b51bcfbb3b97e12d35a6bba75b23472",
+      "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+      "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e",
+      "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+      "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053",
+      "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "d92fad2ebfe859cb4be583e1c4b0275d3d211fbb853f8645be8f32f5a0646355",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.cjs": "99afd18a203d74c45c9f09787b305de64026a34381220ddb539e3e3451c82335",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f",
+      "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+      "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "4842b3bb7b6ce3e5483bef20b6e5493ba344f34db675baf1a501df8e704bc094",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.cjs": "d4cf9830ede23402db448511110f610c46c2688a25d3a51a2e7cf5b3b1486fcd",
+      "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.cjs": "91619ba4fce8f7235d549cfa7b5d366c00db87192c38f3d6c5ffd32ffb28fb16",
+      "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc",
+      "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.test.cjs": "7649c32ce0babf0277f690d3f3d5a8f093ddb283aedd7271e48e19894f1d3a24",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "3d3da0701039426e322a35653115386ee2deeec9be0967b5d243accd14e454b9",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7",
+      "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs": "7310e19c7039a5f9c56e16bedd2f56b18a310675814abd1f257cebc912faa528",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb",
+      "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da",
+      "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "8e7ce53fdb1575b21b09826060cda74d7966dff7bcdec0eea457021e2ff31bcc",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "c10e3f7b3fc0d1b9d976c945b0e513cb9d8acc49129e1abd8c9e2845e8d707ff",
+      "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+      "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+      "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+    },
+    "after": {
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "dc682abd727cdfa5bdb4bc2886c6d77f1b51bcfbb3b97e12d35a6bba75b23472",
+      "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+      "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e",
+      "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+      "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053",
+      "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "d92fad2ebfe859cb4be583e1c4b0275d3d211fbb853f8645be8f32f5a0646355",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.cjs": "99afd18a203d74c45c9f09787b305de64026a34381220ddb539e3e3451c82335",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f",
+      "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+      "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "4842b3bb7b6ce3e5483bef20b6e5493ba344f34db675baf1a501df8e704bc094",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.cjs": "d4cf9830ede23402db448511110f610c46c2688a25d3a51a2e7cf5b3b1486fcd",
+      "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.cjs": "91619ba4fce8f7235d549cfa7b5d366c00db87192c38f3d6c5ffd32ffb28fb16",
+      "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc",
+      "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.test.cjs": "7649c32ce0babf0277f690d3f3d5a8f093ddb283aedd7271e48e19894f1d3a24",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "3d3da0701039426e322a35653115386ee2deeec9be0967b5d243accd14e454b9",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7",
+      "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs": "7310e19c7039a5f9c56e16bedd2f56b18a310675814abd1f257cebc912faa528",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb",
+      "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da",
+      "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "8e7ce53fdb1575b21b09826060cda74d7966dff7bcdec0eea457021e2ff31bcc",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "c10e3f7b3fc0d1b9d976c945b0e513cb9d8acc49129e1abd8c9e2845e8d707ff",
+      "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+      "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+      "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+    },
+    "sourceChanges": [],
+    "excluded": "Unimported lanes and root commit metadata changes excluded; all imported content/source bytes stable."
+  },
+  "evidence": {
+    "probe": "ops/haunt-build/reviews/sol-spatial-items-module-probe.cjs",
+    "probeSha256": "ebd13171a1c340a5c550acad492f9dda5c1d805f8ea5a3f02e730a6f15dbd9b3",
+    "commandLog": "ops/haunt-build/reviews/sol-spatial-items-module-command.log",
+    "commandLogSha256": "d05d53dd7de383f50f2d7f5e07c2f8f04bcf9db2ee499d4dd47f1e0eeb351659",
+    "authorLedger": "ops/haunt-build/items-spatial-lane.json",
+    "authorLedgerSha256": "0f7d68ab9817d9aa970fa43222652fcce980f0732f12665a03b5a15b93a2db76",
+    "selection": "ops/haunt-build/reviews/terra-i007-selection.json",
+    "selectionSha256": "e43a6a16cb4711ab8d46a3589efb81d7e35cfa39d993e8a4d14ff92c10b85fb5",
+    "routing": "ops/haunt-build/reviews/spatial-items-review-routing-20261122.json"
+  },
+  "limits": [
+    "Module unregistered/unwired. No runtime/current-epoch HTTP/UI/phone acceptance, despite internal missing-viewer/connected-player projection tests.",
+    "Root must route full atomic Spatial transaction before generic charge, never precharge. D208/D212 use existing World transaction route instead.",
+    "No physical AR, whole source item/haunt/roster or earned progression claim. Grok ENV_BLOCKED; no SYSTEM_VERIFIED.",
+    "No gameplay edits, services/deploy, queue or original evidence mutation."
+  ]
+}

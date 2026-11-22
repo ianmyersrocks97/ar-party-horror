@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: Programmer T1/T2 phone and Night Owl compatibility: minotaur-room-a
+ok 1 - Programmer T1/T2 phone and Night Owl compatibility: minotaur-room-a
+  ---
+  duration_ms: 5439.1769
+  type: 'test'
+  ...
+# Subtest: Programmer T1/T2 phone and Night Owl compatibility: minotaur-room-b
+ok 2 - Programmer T1/T2 phone and Night Owl compatibility: minotaur-room-b
+  ---
+  duration_ms: 5639.11
+  type: 'test'
+  ...
+# Subtest: Hunter tier 1 phone lifecycle: minotaur-room-a
+ok 3 - Hunter tier 1 phone lifecycle: minotaur-room-a
+  ---
+  duration_ms: 4794.315
+  type: 'test'
+  ...
+# Subtest: Hunter tier 2 phone lifecycle: minotaur-room-a
+ok 4 - Hunter tier 2 phone lifecycle: minotaur-room-a
+  ---
+  duration_ms: 4782.4824
+  type: 'test'
+  ...
+# Subtest: Hunter tier 1 phone lifecycle: minotaur-room-b
+ok 5 - Hunter tier 1 phone lifecycle: minotaur-room-b
+  ---
+  duration_ms: 4798.5406
+  type: 'test'
+  ...
+# Subtest: Hunter tier 2 phone lifecycle: minotaur-room-b
+ok 6 - Hunter tier 2 phone lifecycle: minotaur-room-b
+  ---
+  duration_ms: 4874.6316
+  type: 'test'
+  ...
+# Subtest: Thick Skin warning remains private through phone lifecycle: minotaur-room-a
+ok 7 - Thick Skin warning remains private through phone lifecycle: minotaur-room-a
+  ---
+  duration_ms: 5115.0158
+  type: 'test'
+  ...
+# Subtest: Thick Skin warning remains private through phone lifecycle: minotaur-room-b
+ok 8 - Thick Skin warning remains private through phone lifecycle: minotaur-room-b
+  ---
+  duration_ms: 4420.9179
+  type: 'test'
+  ...
+# Subtest: Scenario limits and ordinary Moult start: minotaur-room-a
+ok 9 - Scenario limits and ordinary Moult start: minotaur-room-a
+  ---
+  duration_ms: 1463.1999
+  type: 'test'
+  ...
+# Subtest: Scenario limits and ordinary Moult start: minotaur-room-b
+ok 10 - Scenario limits and ordinary Moult start: minotaur-room-b
+  ---
+  duration_ms: 1508.9791
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44228.0434

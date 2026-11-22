@@ -1,0 +1,145 @@
+{
+  "schema": "haunt-build/root-spatial-items-integration/1",
+  "at": "2026-11-22T05:46:30.047143+00:00",
+  "branch": "build/haunt-full-roster-20261121",
+  "baseCommit": "7bd0d39077c5da0e405d5db3e30dd7509b1779c6",
+  "status": "SCOPED_DEV_ACCEPTED_PENDING_LOCAL_COMMIT",
+  "moduleAcceptance": "ops/haunt-build/reviews/sol-spatial-items-module-final-review.json",
+  "moduleAcceptanceSha256": "b91e3732694d36b3acb1fc73bcf81966b1d09da9f4b32bde93d00655387f951f",
+  "beforeSources": {
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "66ad4a82cb4552e05248c12ce1c6981450800886a261bf0b508cbf1643416984",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "738169b9f2145dde5785223b1f656c8582b3aad0fc6967c58be6cbe40f68a4f4",
+    "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "ea012a12991aa2948f2ca1c441f7f6d652613bd0af90b533d944d26696b757ff",
+    "gameplay-dev/minotaur-scene/sandbox/content/index.html": "0756d08b31d30f505f8c1f3b4a266c2ee1f6c4d4cec7218904f4ea8385e30e29",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "1e03fa2c75fea10c8f7a8bedeae639227646002c0119290f30c1fc5076066abb",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "e107a4fe5e60c86391c735664e730ea8fab121a6e9ba678702af426063f2f108",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "e6318a93f72c90795130f1444721b2c4dd08ddad2fbd48103556bb4e0c8245b0",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs": "d3822f9db35ff67116c08d8502077124b202264298d7bb504b76062ce198cade",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "8311d199c41bf74ee4533022f01356b308934966c22c1d06943c5b4f6e68ce00",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "ccbd16fadb0eb371d16da934d2045416b2aa7cc33d877cbb82e83fec6aeffd87",
+    "gameplay-dev/minotaur-scene/sandbox/content/style.css": "3b857d0a546c8070bfd7a0b191aba57018f3f109702e1ea7dfc85beeb6efb83c",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-runtime.test.cjs": "56b90219544bf0e4f46a1e9961fad1131c5b50ce98f3b240fe89dbcf56fed8b9",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "8e7ce53fdb1575b21b09826060cda74d7966dff7bcdec0eea457021e2ff31bcc",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "c10e3f7b3fc0d1b9d976c945b0e513cb9d8acc49129e1abd8c9e2845e8d707ff",
+    "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "52c4a0f947a4c70a829d5d80a6ac9d95aa9237f3a9f975cb386684cc73685c9c",
+    "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "46247c8b6850ae5f8be4b651b6ef6603cc8a67e7116c1539aa5a60057ac7e36e"
+  },
+  "scope": "Five source-backed I007 DEV consumers: private certain next node once per haunt, private live current node8s, authenticated party live hunt target10s, mapped door wards30s/20s. No physical AR or autonomous monster producer claim.",
+  "limits": [
+    "Eight I007 rows remain source/dependency blocked",
+    "D170 GENUINE_GUESS source status retained",
+    "Grok ENV_BLOCKED;0 SYSTEM_VERIFIED",
+    "No persistent restart or public release"
+  ],
+  "initialVerification": {
+    "tests": 34,
+    "passed": 33,
+    "failed": 1,
+    "failure": "spatial-items.test.cjs manual second cleanup expected1; newly wired World crossing already cleared it, observed0. Accepted module source unchanged. Test adapted to require automatic cleanup.",
+    "originalModuleTest": "ops/haunt-build/test_runs/i007-frozen-module-test-before-consumer-20261122/spatial-items.test.cjs",
+    "originalModuleTestSha256": "358096172aa5bb48e38aa141bd8350c8d7eb8e0ad3f3aa20444395e1eaa173db",
+    "worldCountFixture": "Two appended sourced door definitions require20 to22; their sourceHash uses whole L14 file, rowHash retained separately."
+  },
+  "sourceHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.cjs": "a08389f0ecd8b38986c4b99e806c520c65d88c739473d5fb4d2c4fa5ad375a0e",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.test.cjs": "f07868c09a37c5a5be90aa12e280ee841394a43774248fbf3cd31106f766fc71",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "fc00ce6ffd514b1e2e0529816b2058330058dae12e038f95e5d9e6ae9512b23b",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "84a302420c0f252c04f820fd7df85b044a0d304dc5049c055a4e78cd251786b9",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "79ab1783a2308de2633afcd955514892c44c108f3caa7e0c69671d9d27f0a1a9",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "36fdc913a7b24d21c058adaa295a0f98367adb3fe374eefcceac50ed01c09641",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "9c3301a703cc3b183051d13aed52159497f0015cb955bdd751757c24b2f8ffed",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "e2f6034440e67d68ef11fa749534092d9167fd10e5352c56c8b173b8ba26fcde",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "1b5daecc9d5e4459cb39dd38af44b410fb443b6dcad0a3fc1c5b02e086502850",
+    "gameplay-dev/minotaur-scene/sandbox/content/index.html": "6b50e422c7f2d64903d4863e3e21704c7fe6adeba80d9b12dcd26f2cba41e985",
+    "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "b8f842a3279be81fa2e5fcf5425c70cee0fa493b843fc864a344cfb381192cf3",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "0fe5609c53164631bf72ec198c2c35dfe05f45fd6844dbd95847dcfaf02a325b",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "1b6d2d71d8aa37e800c7fe80fe751d4848134fda53ee238aab76b7c3ee440014",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs": "4e856fa9e0d4074ff322815849713e71da17a4f0e93df2ee36c1c78f2b1d302f",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-runtime.test.cjs": "6241f50649cdfa48fddf906738203d5be2cdd0f5f9060b4c0e0a37c5517c0ef5",
+    "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "98020694ee59bea30124980d4be7e0544fbd3521fb780cf20d3c7310cef3f368",
+    "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "e15964a0d70322970d61e991e4955e4f8e3dfcb1928ee7b0ae847a8769f88413",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.test.cjs": "fae6fe05a0c1217f170075d067b137bbd6e233eff0c2cc2595923ac6abcd1181",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items-runtime.test.cjs": "26502adf097dd44e0a13a1bd1405faf434fd20090c69ac3aee4eadfe67160f7c",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.browser.test.cjs": "4a824bda78e9b63259e34d5d45f0d76a0b8cbe64f04fb88900f567889ecd9d4a"
+  },
+  "updatedAt": "2026-11-22T06:04:32.451676+00:00",
+  "focused": {
+    "command": [
+      "node",
+      "--test",
+      "--test-concurrency=1",
+      "--test-reporter=tap",
+      "gameplay-dev/minotaur-scene/sandbox/content/spatial-items-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-effects.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/ward-integration.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs"
+    ],
+    "tests": 150,
+    "passed": 150,
+    "failed": 0,
+    "exitCode": 0,
+    "log": "ops/haunt-build/reviews/root-spatial-items-focused.tap",
+    "logSha256": "c08b98d5cc3c3cc841859ddb5892318d2dac5aaccd27cf1099b7eca35e25a824"
+  },
+  "harnessCorrections": [
+    {
+      "evidence": "ops/haunt-build/reviews/root-spatial-items-first-runtime.tap",
+      "tests": 18,
+      "passed": 10,
+      "failed": 8,
+      "reason": "New harness omitted strict monsterId command field; added canonical field. No gameplay change."
+    },
+    {
+      "evidence": "ops/haunt-build/reviews/root-spatial-items-second-runtime.tap",
+      "tests": 18,
+      "passed": 17,
+      "failed": 1,
+      "reason": "New investigation test selected P9T2; existing investigation only atT3/30s. Corrected fixture toT3 and31000. No gameplay change."
+    }
+  ],
+  "integrationContract": [
+    "Spatial.use owns full transaction on the actual runtime identity.",
+    "World cross/distraction/fixture and profession activate/tick clean predictions immediately after monster mutations and before events.",
+    "World temporaryClear invokes module reset; it preserves validated same-haunt once budget. Existing DEV has no autonomous multi-phase campaign consumer; any later phase producer must call this cleanup/reset hook.",
+    "Private and party results projected only to authenticated current-epoch viewer; raw state and forged actor fields stripped.",
+    "D208/D212 reuse timed_door_ward with origin/destination blocking; players retain passage.",
+    "Old97 layout migrated in memory, preserving exact legacy roster sets and saved bytes/revision until explicit save."
+  ],
+  "browser": {
+    "evidence": "ops/haunt-build/reviews/terra-spatial-items-browser.json",
+    "sha256": "63d10411499f239cf269c09c952d82441cc0437a52b64ca0edf70d8ab4e39b75",
+    "tests": 2,
+    "passed": 2,
+    "failed": 0,
+    "physicalDevice": false,
+    "sourceUnchanged": true
+  },
+  "rootVisualInspection": [
+    "ops/haunt-build/test_runs/browser-spatial-items/minotaur-room-a-prediction-scene.png",
+    "ops/haunt-build/test_runs/browser-spatial-items/minotaur-room-b-party-phone.png"
+  ],
+  "independentReview": {
+    "path": "ops/haunt-build/reviews/sol-spatial-items-consumer-review.json",
+    "sha256": "4d235d4757f04cb90caf181435725c8ddeaa51371a622af361ba866fa2e62a13",
+    "focusedTests": 150,
+    "independentGroups": 9,
+    "findings": 0,
+    "watchedFiles": 108
+  },
+  "commitValidation": {
+    "sourceHashesMatched": 21,
+    "whitespaceCheck": "PASS for production source; two trailing blank diagnostic lines in immutable raw failed TAP are retained.",
+    "preservedRawLog": "ops/haunt-build/reviews/root-spatial-items-second-runtime.tap"
+  }
+}

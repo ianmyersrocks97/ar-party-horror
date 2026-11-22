@@ -1,0 +1,23 @@
+{
+  "at": "2026-11-22T05:19:20.964Z",
+  "task": "Bounded repair I007 D136 reset budget: same authoritative campaign run/haunt identity across scenario and phase transitions must preserve once-per-haunt consumption while clearing private results. One reproduced residual in Sol retest; modify spatial-items.cjs/test only, preserve all sealed evidence, run focused actual regression.",
+  "route": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"task\": \"Bounded repair I007 D136 reset budget: same authoritative campaign run/haunt identity across scenario and phase transitions must preserve once-per-haunt consumption while clearing private results. One reproduced residual in Sol retest; modify spatial-items.cjs/test only, preserve all sealed evidence, run focused actual regression.\",\n  \"routing\": {\n    \"method\": \"semantic-pure-js\",\n    \"backend\": \"pure JS (cosine similarity)\",\n    \"latencyMs\": 0.2094000019133091,\n    \"throughput\": \"4776 routes/s\"\n  },\n  \"matchedPattern\": \"frontend-task\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"frontend-task\",\n      \"score\": 0.41\n    },\n    {\n      \"pattern\": \"feature-task\",\n      \"score\": 0.39\n    },\n    {\n      \"pattern\": \"performance-task\",\n      \"score\": 0.35\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"coder\",\n    \"confidence\": 0.41,\n    \"reason\": \"Semantic similarity to \\\"frontend-task\\\" pattern (41%)\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"reviewer\",\n      \"confidence\": 0.31,\n      \"reason\": \"Alternative agent for reviewer capabilities\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.21,\n      \"reason\": \"Alternative agent for tester capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.41,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"coder\",\n      \"reviewer\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+      }
+    ],
+    "isError": false
+  },
+  "model": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"model\": \"sonnet\",\n  \"confidence\": 0.8968150536095418,\n  \"uncertainty\": 0,\n  \"complexity\": 0.4212620209059234,\n  \"reasoning\": \"Complexity: 42% | Confidence: 90% | Model: sonnet - Balanced capability and cost | Cost: 0.2x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"opus\",\n      \"score\": 0.6318930313588851\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.1574759581881532\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 123.09999763965607,\n  \"costMultiplier\": 0.2,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+      }
+    ],
+    "isError": false
+  },
+  "actual": "Existing Terra /root/robot_repair for bounded proven residual repair."
+}

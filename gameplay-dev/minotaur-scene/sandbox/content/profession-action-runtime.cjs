@@ -5,6 +5,7 @@
 const A=require('./profession-actions.cjs');
 const C=require('./catalog.cjs');
 const Programmer=require('./profession-programmer.cjs');
+const Spatial=require('./spatial-items.cjs');
 const ACTIONS={
   'profession-3':{action:'vanish',uses:[1,2,3],targets:['self']},
   'profession-7':{action:'scold',uses:[1,2,3],targets:['monster']},
@@ -22,7 +23,7 @@ function context(rt){
   return {state:rt.state,room:rt.room,graph:rt.room?.graph,nowMs,areAdjacent:(a,b)=>rt.room?.graph?.edges?.some(e=>(e[0]===a&&e[1]===b)||(e[0]===b&&e[1]===a))===true};
 }
 function setup(rt){A.clearProfessionActions(rt.state);return rt.state.professionActions;}
-function tick(rt){const ctx=context(rt);emit(rt,A.tickProfessionActions(ctx,ctx.nowMs));}
+function tick(rt){const ctx=context(rt),events=A.tickProfessionActions(ctx,ctx.nowMs);Spatial.tick(rt);emit(rt,events);}
 function temporaryClear(rt){A.clearTemporaryProfessionActions(rt.state);}
 function interrupt(rt,id,reason){const ctx=context(rt);emit(rt,A.interruptProfessionActions(ctx,{actorId:id,reason,nowMs:ctx.nowMs}));}
 function abilitySpec(p){
@@ -36,7 +37,7 @@ function ability(rt,id,target){
   let targetId;
   if(spec.targets.includes('self')){if(targetText!=='self')throw Error('Invalid profession action target');}
   else if(spec.targets.includes('monster')){if(!targetText.startsWith('monster:')||targetText.length<=8)throw Error('Target must be monster:<id>');targetId=targetText.slice(8);}
-  const ctx=context(rt),result=A.activateProfessionAction(ctx,{actorId:id,professionId,tier,action:spec.action,targetId}); emit(rt,result.events); return rt.snapshot();
+  const ctx=context(rt),result=A.activateProfessionAction(ctx,{actorId:id,professionId,tier,action:spec.action,targetId}); Spatial.tick(rt);emit(rt,result.events); return rt.snapshot();
 }
 function modifySanityDamage(rt,p,amount,cause){
   if(!Number.isFinite(amount)||amount<0)throw Error('Sanity damage must be a nonnegative number');

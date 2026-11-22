@@ -1,9 +1,9 @@
 {
   "schema": "haunt-build/1",
-  "at": 1795325819.1043956,
+  "at": 1795327475.0246263,
   "root": "D:\\AR-Party-Horror",
   "branch": "build/haunt-full-roster-20261121",
-  "commit": "36a00a96f386b9c1a0a02fbbbf8308a95b68236f",
+  "commit": "7bd0d39077c5da0e405d5db3e30dd7509b1779c6",
   "entries": [
     {
       "id": "D01",
@@ -12332,7 +12332,7 @@
         },
         "status": "DRAFT proposal"
       },
-      "implementation_ref": null,
+      "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D136",
       "runtime_id": "D136",
       "status": "DISCOVERED",
       "requirement_tests": [],
@@ -13879,7 +13879,7 @@
         },
         "status": "DRAFT proposal"
       },
-      "implementation_ref": null,
+      "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D153",
       "runtime_id": "D153",
       "status": "DISCOVERED",
       "requirement_tests": [],
@@ -15426,7 +15426,7 @@
         },
         "status": "DRAFT proposal"
       },
-      "implementation_ref": null,
+      "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D170",
       "runtime_id": "D170",
       "status": "DISCOVERED",
       "requirement_tests": [],
@@ -18999,7 +18999,7 @@
         },
         "status": "DRAFT"
       },
-      "implementation_ref": null,
+      "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D208",
       "runtime_id": "D208",
       "status": "DISCOVERED",
       "requirement_tests": [],
@@ -19423,7 +19423,7 @@
         },
         "status": "DRAFT"
       },
-      "implementation_ref": null,
+      "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D212",
       "runtime_id": "D212",
       "status": "DISCOVERED",
       "requirement_tests": [],

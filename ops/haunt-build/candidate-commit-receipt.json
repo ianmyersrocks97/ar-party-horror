@@ -1,48 +1,46 @@
 {
   "schema": "haunt-candidate-commit-receipt/1",
-  "at": "2026-11-22T05:09:16.161546+00:00",
-  "commit": "36a00a96f386b9c1a0a02fbbbf8308a95b68236f",
+  "at": "2026-11-22T05:43:31.760348+00:00",
+  "commit": "7bd0d39077c5da0e405d5db3e30dd7509b1779c6",
   "branch": "build/haunt-full-roster-20261121",
-  "previousCommit": "283f0286e500b5cb82b0fdcbd11db820608125b1",
-  "batch": "P006 Hunter T1/T2 committed DEV consumer",
+  "previousCommit": "36a00a96f386b9c1a0a02fbbbf8308a95b68236f",
+  "batch": "P007 Programmer T1/T2 committed DEV consumer",
   "registry": {
     "types": 70,
     "placements": 97,
-    "classes": 36,
+    "classes": 37,
     "finales": 11
   },
   "tests": [
     {
-      "scope": "All committed tracked content nonbrowser tests; unimported I007 excluded",
-      "tests": 514,
-      "passed": 514,
+      "scope": "All committed tracked content nonbrowser tests; unimported isolated modules excluded",
+      "tests": 527,
+      "passed": 527,
       "failed": 0,
-      "evidence": "ops/haunt-build/test_runs/hunter-commit-semantic-CreYNu/result.json",
-      "sha256": "441ba7740c2a2fbcd6af4ac9c74932dd5be4ef81113b99220bc72cb77b61ca96",
+      "evidence": "ops/haunt-build/test_runs/programmer-commit-semantic-Bw9Avu/result.json",
+      "sha256": "9dceb51908b49c13c972420938a25c41e6c860259bfa0ab60a91b1f85c5ef37b",
       "sourceChanges": [],
-      "commit": "36a00a96f386b9c1a0a02fbbbf8308a95b68236f"
+      "commit": "7bd0d39077c5da0e405d5db3e30dd7509b1779c6"
     },
     {
-      "scope": "Emulated390px both rooms: Hunter T1/T2, existing Tattoo warning and exact scenario limits/ordinary Moult start",
-      "tests": 8,
-      "passed": 8,
+      "scope": "Emulated 390px both rooms: Programmer, Hunter, Tattoo warning, scenario limits and ordinary Moult start",
+      "tests": 10,
+      "passed": 10,
       "failed": 0,
-      "evidence": "ops/haunt-build/test_runs/hunter-commit-phone-qQDNCN/result.json",
-      "sha256": "53866551df7d9329743c7ba9507b6066ed7c12e69dca8446ffbd844d909765b5",
+      "evidence": "ops/haunt-build/test_runs/programmer-commit-phone-n95Wwl/result.json",
+      "sha256": "d1d33fb47f013316b22a0e14d6f7cd27b4d43e2b68417c9e8645ccf172320f4f",
       "sourceChanges": [],
-      "commit": "36a00a96f386b9c1a0a02fbbbf8308a95b68236f"
+      "commit": "7bd0d39077c5da0e405d5db3e30dd7509b1779c6"
     }
   ],
   "reviews": [
-    "ops/haunt-build/reviews/sol-profession-tracking-module-retest.json",
-    "ops/haunt-build/reviews/sol-profession-tracking-consumer-review.json",
-    "ops/haunt-build/reviews/terra-profession-tracking-browser.json"
+    "ops/haunt-build/reviews/sol-profession-programmer-consumer-review.json",
+    "ops/haunt-build/reviews/terra-profession-programmer-browser.json"
   ],
   "evidencePreservation": [
-    "ops/haunt-build/test_runs/p006-postcommit-phone-preservation-20261122/preservation.json"
+    "ops/haunt-build/test_runs/p007-postcommit-phone-preservation-20261122/preservation.json"
   ],
-  "scope": "Private T1 departed-node10s and T2 20s incoming direction from actual accepted DEV core crossing, checkpoint absolute expiry and phone consumer. T3 gait, physical AR and full-haunt/roster acceptance pending.",
-  "displayWrapperNote": "Both actual node runner results/logs sealed PASS/exit0; outer Python console print then hit cp1252 UnicodeEncodeError on checkmark characters. Inspected sealed results and restored54 historical files without rerunning successful tests.",
+  "scope": "P56T1/T2 exact darkness-only Sanity damage modifier on existing labeled DEV damage-cause producer, tier registry and source phone text. T3 battery and natural darkness drain are not implemented.",
   "systemVerified": 0,
   "grok": "ENV_BLOCKED",
   "live": false,

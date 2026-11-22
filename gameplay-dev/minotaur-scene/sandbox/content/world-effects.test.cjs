@@ -27,8 +27,8 @@ function use(rt,bySource,id,target){
   return item;
 }
 function status(rt,subjectType,subjectId,type,sourceId='D242',extra={}){return W.applyStatus(rt,{subjectType,subjectId,type,sourceId,...extra});}
-test('all 20 definitions have verified source hashes/lines and unknown operations are rejected',()=>{
-  assert.equal(W.DATA.items.length,20);assert.equal(W.OPERATIONS.size,16);
+test('all 22 definitions have verified source hashes/lines and unknown operations are rejected',()=>{
+  assert.equal(W.DATA.items.length,22);assert.equal(W.OPERATIONS.size,16);
   const root=path.resolve(__dirname,'../../../..');
   for(const row of W.DATA.items){
     assert.equal(W.validateWorldEffectDefinition(row),true);

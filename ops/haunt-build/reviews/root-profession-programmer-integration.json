@@ -3,7 +3,7 @@
   "at": "2026-11-22T05:16:54.173687+00:00",
   "branch": "build/haunt-full-roster-20261121",
   "baseCommit": "36a00a96f386b9c1a0a02fbbbf8308a95b68236f",
-  "status": "SCOPED_DEV_ACCEPTED_LOCAL_COMMIT_PENDING",
+  "status": "SCOPED_DEV_ACCEPTED_LOCAL_COMMITTED",
   "moduleAcceptance": "ops/haunt-build/reviews/sol-profession-programmer-module-review.json",
   "moduleAcceptanceSha256": "6553059ff1e4bea1e240b7e0fcc5647050fccc60777015a80672be2c8e0e9ed3",
   "beforeSources": {
@@ -31,7 +31,7 @@
     "GrokENV_BLOCKED;0SYSTEM_VERIFIED",
     "No persistent restart/publicrelease"
   ],
-  "updatedAt": "2026-11-22T05:36:56.543782+00:00",
+  "updatedAt": "2026-11-22T05:43:31.760348+00:00",
   "sourceHashes": {
     "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "66ad4a82cb4552e05248c12ce1c6981450800886a261bf0b508cbf1643416984",
     "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "738169b9f2145dde5785223b1f656c8582b3aad0fc6967c58be6cbe40f68a4f4",
@@ -105,5 +105,29 @@
       "ops/haunt-build/reviews/root-profession-programmer-http-harness-before.tap": "90fa0f4aec12c05150dde9de7d70f06f4308e5de91fd86d04a95498a3ae8bfc1",
       "ops/haunt-build/reviews/sol-profession-programmer-consumer-command.log": "8b3dc696eaa3e010b2742782ea4221c1237f3b76b46b05a08095743b726c9b6d"
     }
-  }
+  },
+  "commit": "7bd0d39077c5da0e405d5db3e30dd7509b1779c6",
+  "postcommit": [
+    {
+      "scope": "All committed tracked content nonbrowser tests; unimported isolated modules excluded",
+      "tests": 527,
+      "passed": 527,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/programmer-commit-semantic-Bw9Avu/result.json",
+      "sha256": "9dceb51908b49c13c972420938a25c41e6c860259bfa0ab60a91b1f85c5ef37b",
+      "sourceChanges": [],
+      "commit": "7bd0d39077c5da0e405d5db3e30dd7509b1779c6"
+    },
+    {
+      "scope": "Emulated 390px both rooms: Programmer, Hunter, Tattoo warning, scenario limits and ordinary Moult start",
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/programmer-commit-phone-n95Wwl/result.json",
+      "sha256": "d1d33fb47f013316b22a0e14d6f7cd27b4d43e2b68417c9e8645ccf172320f4f",
+      "sourceChanges": [],
+      "commit": "7bd0d39077c5da0e405d5db3e30dd7509b1779c6"
+    }
+  ],
+  "evidencePreservation": "ops/haunt-build/test_runs/p007-postcommit-phone-preservation-20261122/preservation.json"
 }

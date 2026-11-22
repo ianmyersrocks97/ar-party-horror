@@ -1,0 +1,30 @@
+{
+  "at": "2026-11-22T05:26:35.338Z",
+  "task": "Independent final I007 spatial reset repair retest: all five original input/state defects plus same-haunt scenario/phase D136 budget reset. Validate83tests, independent probes and frozen dependencies, no gameplay edits.",
+  "route": {
+    "status": "fulfilled",
+    "value": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"task\": \"Independent final I007 spatial reset repair retest: all five original input/state defects plus same-haunt scenario/phase D136 budget reset. Validate83tests, independent probes and frozen dependencies, no gameplay edits.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching (no match)\",\n    \"latencyMs\": 0.22280000150203705,\n    \"throughput\": \"4488 routes/s\"\n  },\n  \"matchedPattern\": \"no-match-default\",\n  \"matched\": false,\n  \"reason\": \"no-match-default\",\n  \"note\": \"No keyword or learned pattern matched.\",\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"api-task\",\n      \"score\": 0.28\n    },\n    {\n      \"pattern\": \"performance-task\",\n      \"score\": 0.25\n    },\n    {\n      \"pattern\": \"swarm-task\",\n      \"score\": 0.22\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"coder\",\n    \"confidence\": 0.3,\n    \"reason\": \"Nothing matched; default suggestion only. No keyword or learned pattern matched.\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"researcher\",\n      \"confidence\": 0.2,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.1,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": null,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"coder\",\n      \"researcher\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  "model": {
+    "status": "fulfilled",
+    "value": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"model\": \"sonnet\",\n  \"confidence\": 0.5054861291104034,\n  \"uncertainty\": 0.7293174150965133,\n  \"complexity\": 0.3918111111111111,\n  \"reasoning\": \"Complexity: 39% | Confidence: 51% | Model: sonnet - Balanced capability and cost | Cost: 0.2x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"opus\",\n      \"score\": 0.5877166666666667\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.42410044444444445\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 116.69999733567238,\n  \"costMultiplier\": 0.2,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  "actual": "Existing Sol /root/sol_contracts for independent final I007 retest; reuse substantive repro evidence and subscription authority.",
+  "fallbackReason": "Weak no-match/default route; existing independent Sol has the relevant verified reproductions and is authorized without extra spend."
+}

@@ -5,6 +5,12 @@ const path = require('node:path');
 const { currentPhaseId } = require('./phase-identity.cjs');
 const raw = fs.readFileSync(path.join(__dirname, 'item-effects-batch2.json'), 'utf8').replace(/^\uFEFF/, '');
 const DATA = JSON.parse(raw);
+// I007 door rows reuse this engine; catalog appends them after the legacy roster.
+const SpatialData = require('./spatial-items.json');
+for (const row of SpatialData.items.filter(row => ['D208','D212'].includes(row.id))) {
+  DATA.items.push({ ...row, status: row.sourceStatus, target: 'anchor:<id>',
+    source: { file: row.source.file, line: row.source.line, sourceHash: SpatialData.sources.l14.sha256.toUpperCase(), rowHash: row.source.rowSha256 } });
+}
 const byId = new Map(DATA.items.map(row => [row.id, Object.freeze(row)]));
 const OPERATIONS = new Set([
   'rosary_decade','calm_walk_sanity','first_dread_hit_half','cleanse_one_status_and_sanity','phase_dread_half',
@@ -275,10 +281,10 @@ function monsterTrackNode(rt, actorId) {
 function monsterCanTarget(rt, actorId) {
   return !activeStatus(rt, 'player', actorId, 'unnoticed');
 }
-function monsterCanCross(rt, anchorId) {
+function monsterCanCross(rt, anchorId, fromAnchorId) {
   const world = ensureWorldEffects(rt);
   for (const ward of world.wards) {
-    if (ward.anchorId !== anchorId || (Number.isFinite(ward.expiresAt) && rt.now() >= ward.expiresAt)) continue;
+    if ((ward.anchorId !== anchorId && !(['D208','D212'].includes(ward.sourceId) && ward.anchorId === fromAnchorId)) || (Number.isFinite(ward.expiresAt) && rt.now() >= ward.expiresAt)) continue;
     if (ward.entriesRemaining === 1) world.wards.splice(world.wards.indexOf(ward), 1);
     rt.event('monster-ward-blocked', null, { sourceId: ward.sourceId, anchorId });
     return false;

@@ -1,0 +1,34 @@
+{
+  "schema": "haunt-build/spatial-items-reset-repair/1",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "36a00a96f386b9c1a0a02fbbbf8308a95b68236f",
+  "status": "FROZEN_PENDING_SOL_RETEST",
+  "before_archive": {
+    "ops/haunt-build/test_runs/i007-reset-repair-before-20261122/spatial-items.cjs": "0329ccb0da9ae4a2e5e424233694a86ead9ccdcadd5b22c3f9ca0277ad4f408f",
+    "ops/haunt-build/test_runs/i007-reset-repair-before-20261122/spatial-items.test.cjs": "28f02f16c5aa818758c4f5389d612b59c51599b9265ed39a2b77cf93ebe3e52b"
+  },
+  "after": {
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.cjs": "a08389f0ecd8b38986c4b99e806c520c65d88c739473d5fb4d2c4fa5ad375a0e",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.test.cjs": "358096172aa5bb48e38aa141bd8350c8d7eb8e0ad3f3aa20444395e1eaa173db",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc"
+  },
+  "original_evidence": {
+    "ops/haunt-build/reviews/sol-spatial-items-module-retest.json": "86b760f160b6eb95a04592b6b5fadebc0c9abf678664b343bf624170b3006998",
+    "ops/haunt-build/reviews/sol-spatial-items-module-retest-probe.cjs": "c0e0829b26d7a3106cca0be10f2d5ab39e7b6234c4a08b34b3f6bee0aecaea5a",
+    "ops/haunt-build/reviews/sol-spatial-items-module-retest-command.log": "eef67f8473f10037744f1ae4fb5886ce95d8124b1e6fea4cf691690274072b47",
+    "ops/haunt-build/reviews/terra-spatial-items-repair.json": "ace85048222b8fcc12646477bb860f3edb0b8372061b0d5d5db359ce4b24d15e",
+    "ops/haunt-build/reviews/sol-spatial-items-module-review.json": "81d261080966e5b44845003e05dfa1ca7532b6353ce5b0f2312449c15aa3d547",
+    "ops/haunt-build/items-spatial-lane.json": "0f7d68ab9817d9aa970fa43222652fcce980f0732f12665a03b5a15b93a2db76"
+  },
+  "logs": {
+    "ops/haunt-build/reviews/terra-spatial-reset-baseline.log": "d399e1c3d57cb13bb35bd510502d4ff4f85050711f9a9042c803eccd2f6d1634",
+    "ops/haunt-build/reviews/terra-spatial-reset-focused.tap": "9bfb2b98e5fc2aba62f5f0f4cd1235ca3e9266afea01071d4261c94f21621423"
+  },
+  "baseline_command": "node ops/haunt-build/reviews/sol-spatial-items-module-retest-probe.cjs",
+  "baseline_result": "Original independent probe confirms same-haunt scenario reset incorrectly permits second D136 use.",
+  "change": "Keep a validated once-per-haunt actor counter when authoritative run/haunt, session, generation and room stay identical even if scenario/phase changes. Reset continues to remove private displays and revoke prepared plans; new haunt, generation, session or room clears old budget.",
+  "tests": "Both rooms: scenario/phase transition, failed second use without charge, plan revocation, repeated reset and restored checkpoint; separate new haunt, generation, session and room checks. Existing absolute expiry and source predicates preserved.",
+  "focused_command": "node --test --test-concurrency=1 --test-reporter=tap gameplay-dev/minotaur-scene/sandbox/content/spatial-items.test.cjs gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs gameplay-dev/minotaur-scene/sandbox/content/world-effects.test.cjs gameplay-dev/minotaur-scene/sandbox/content/world-integration.test.cjs gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.test.cjs",
+  "focused_result": "83 passed, 0 failed",
+  "integration_boundary": "No shared consumers edited. Root must still call Spatial.tick immediately after authoritative monster intent/origin mutations as documented in first repair."
+}

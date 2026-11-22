@@ -1,0 +1,83 @@
+{
+  "schema": "haunt-items-spatial-lane/1",
+  "job": "I-007-spatial-threshold",
+  "revision": "e515a45326283dc3edd4bcdb69dcd755075a713e840da43fb67a076ab2db6a60",
+  "status": "CANDIDATE_FROZEN_FOR_INDEPENDENT_REVIEW",
+  "workspace": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "headAtFreeze": "283f0286e500b5cb82b0fdcbd11db820608125b1",
+  "ownership": [
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.test.cjs",
+    "ops/haunt-build/items-spatial-lane.json"
+  ],
+  "sources": {
+    "master": {
+      "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "rows": {
+        "D113": { "line": 170, "rowSha256": "033caf078dc3241f51731feb005989961d03eced1ff374432baa8c3c9f14bef5" },
+        "D123": { "line": 180, "rowSha256": "80856997ea9712c732cbce7d383e1b0e7a1e26dc6d259f3e3c3636c57c91ccb1" },
+        "D126": { "line": 183, "rowSha256": "bc545d1e1de1fa07553a6a198906cc9e9667ca8ba4e38955c4eb26c269344766" },
+        "D127": { "line": 184, "rowSha256": "9ba7a9fe4e8aa4e63b11cc0355e5a35844b1aa87c3bd91dd3d9d8c13da94022c" },
+        "D131": { "line": 188, "rowSha256": "75600cc1ad55d4d778f69499dd5db96616c19c2ed3357d9ee0bab3f40034017c" },
+        "D136": { "line": 193, "rowSha256": "78f3fb263629f6268ab3b7bdd25989ea2a90e0677171925d98e58bbd70063334" },
+        "D152": { "line": 209, "rowSha256": "3a0e6860b770f7d2c6ae01df783ed9d80ac39f35c1ddc269256ff389f6668d2f" },
+        "D153": { "line": 210, "rowSha256": "c900db101f0bf00e15f4542bc451eca576decfa3dfa0fef23f1905dc1f788bcc" },
+        "D159": { "line": 216, "rowSha256": "090e166ace21f3840d289bed150aaebba25e606f185d609de202d18d92f56c1e" },
+        "D168": { "line": 225, "rowSha256": "a71c61d353ecb41ce0d116de7d6ebc616a805180da8b4db013ec89ea54a39b95" },
+        "D170": { "line": 227, "rowSha256": "e29dbf780e70eaaf34fb6d250ae27a1ddab47ea09fa4282d06b8491f1f5e53dd" }
+      }
+    },
+    "l14": {
+      "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+      "sha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+      "sourceStatus": "DRAFT proposal; not user-locked",
+      "rows": {
+        "D208": { "line": 67, "rowSha256": "04ba68fd38c79aef5cd654051612245a913fa1b6da72d3e2ae6f685abe46f5d9" },
+        "D212": { "line": 80, "rowSha256": "fe75a23c08a209d7e8de073c0a152151fdb5a2b62e68962d2de3a14a2b4799ba" }
+      }
+    }
+  },
+  "implementation": {
+    "sourceCompleteCandidates": [
+      { "id": "D136", "behavior": "Private certain next-node prediction; invalidated when authoritative nextNode, phase, or haunt changes; once per actor per haunt across copies; no invented display duration." },
+      { "id": "D153", "behavior": "Private live current-node projection for 8 seconds; node is read from current authoritative monster position; expires inclusively at now >= expiresAt." },
+      { "id": "D170", "sourceStatus": "GENUINE_GUESS retained", "behavior": "Authenticated party projection follows the same monster's current valid target for the original 10-second window; missing/disconnected/dead target hides the answer but does not end/refresh the window; no target data in public use events." }
+    ],
+    "adapterOnly": [
+      { "id": "D208", "behavior": "Exact 30-second timed_door_ward definition for existing WorldEffects/World crossing consumer; maps only to existing tribute-door binding; players pass." },
+      { "id": "D212", "behavior": "Exact 20-second timed_door_ward definition for existing WorldEffects/World crossing consumer; maps only to existing tribute-door binding; players pass." }
+    ],
+    "pending": [
+      { "id": "D113", "reason": "Needs authoritative monster-to-physical-room mapping and phase-scoped room projection." },
+      { "id": "D123", "reason": "Source specifies a duration range of 8-10 seconds without selecting one." },
+      { "id": "D126", "reason": "Needs trusted genuine true-or-false next-node outcome provider." },
+      { "id": "D127", "reason": "Needs trusted ordered monster visit history and physical-room mapping." },
+      { "id": "D131", "reason": "Source duration is 8-10 seconds and authoritative remote hidden-target data is not exposed." },
+      { "id": "D152", "reason": "Needs trusted ordered visit history and authoritative table-anchor mapping." },
+      { "id": "D159", "reason": "Needs authoritative supporting-monster/servant classification and attack/movement disable consumers." },
+      { "id": "D168", "reason": "Source explicitly depends on building Tarot first; D126's trusted outcome provider is absent." }
+    ]
+  },
+  "api": {
+    "exports": ["DATA", "LIVE", "WARDS", "definition(id)", "wardDefinition(id)", "setup(rt)", "reset(rt)", "validateState(rt, detachedValue?)", "prepare(rt, request)", "apply(rt, opaquePlan)", "use(rt, request)", "snapshot(rt, viewerId)", "tick(rt)"],
+    "atomicCharge": "Spatial.use performs source validation, sanity deduction, item use/cooldown update, effect-state write, and a target-free global event atomically. Root should route it like World/Truth use before the generic runtime charge path. prepare/apply is the same complete transaction; do not pre-deduct Sanity or stock outside it.",
+    "runtimeRequirements": ["RUNNING lifecycle for prepare/apply/snapshot/tick", "state players/items/monsters and authoritative state.monsters targetId", "canonical room graph for D136 adjacency", "injected monotonic rt.now", "rt.event callback", "explicit campaign runId/phaseId when available"],
+    "privacy": "D136/D153 results are viewer-private. D170 returns target only in authenticated party snapshot. spatial-item-used events do not carry target or node answers.",
+    "wardIntegration": "For D208/D212, root routes existing timed_door_ward through WorldEffects and World.monsterCanCross; use the existing ward-items.cjs DOOR_ANCHORS binding (tribute-door). Do not expose arbitrary anchors or duplicate crossing logic."
+  },
+  "verification": {
+    "command": "node --test gameplay-dev/minotaur-scene/sandbox/content/spatial-items.test.cjs",
+    "result": { "tests": 11, "passed": 11, "failed": 0 },
+    "covered": ["all 13 source-row locators/hashes and source file hashes", "D136/D153 actual authoritative state reads", "D170 current-target switches, absent/disconnected target, bounded event-log rollover, and exact 10s expiry", "both canonical room layouts", "cost/uses/cooldown atomicity", "opaque-plan forgery/replay/duplicate/reset/stale checks", "scenario/state/run/phase/room/generation binding", "checkpoint and terminal behavior", "adapter definitions validated by existing WorldEffects", "pending entries reject without charge"],
+    "additional": "spatial-items.json parsed successfully with JSON.parse. No runtime/catalog/UI registration or browser integration was changed or claimed."
+  },
+  "fileSha256": {
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.cjs": "91619ba4fce8f7235d549cfa7b5d366c00db87192c38f3d6c5ffd32ffb28fb16",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.test.cjs": "7649c32ce0babf0277f690d3f3d5a8f093ddb283aedd7271e48e19894f1d3a24"
+  },
+  "integrationState": "Not registered or wired; awaiting independent Sol review and root-owned runtime/catalog/consumer integration."
+}

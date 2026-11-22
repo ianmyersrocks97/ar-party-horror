@@ -46,6 +46,7 @@ for(const row of Effects.EFFECTS.values()){
 }
 const SECOND_ROSTER_TYPES=itemTypes.map(t=>t.id);
 for(const row of require('./world-effects.cjs').ITEMS.values()){
+  if(['D208','D212'].includes(row.id))continue;
   if(itemTypes.some(t=>t.id===row.id))throw Error(`Duplicate world item ${row.id}`);
   itemTypes.push({id:row.id,name:row.name,status:row.status,uses:row.uses,cooldownMs:row.cooldownMs??0,cost:row.sanityCost,targets:[row.target],eligibleScenarios:'any',source:`${row.source.file}:${row.source.line}`,effect:row.labEffect||row.sourceText,blockedClauses:row.blockedClauses||[],effectKey:row.operation,worldEffect:true,tags:row.tags||(row.id==='D246'?['food']:[]),allowedStatuses:row.allowedStatuses});
 }
@@ -72,6 +73,12 @@ for(const row of TruthData.items.filter(row=>['D48','D52'].includes(row.id))){
   if(itemTypes.some(t=>t.id===row.id))throw Error(`Duplicate truth/reveal item ${row.id}`);
   itemTypes.push({id:row.id,name:row.name,status:row.status,uses:row.uses,cooldownMs:row.cooldownMs,cost:row.sanityCost,targets:[row.target==='monster'?'monster:<id>':row.target],eligibleScenarios:'any',source:`${row.source.file}:${row.source.line}`,effect:row.sourceText,effectKey:row.operation,truthRevealEffect:true,blockedClauses:row.partialSourceClause?[row.partialSourceClause]:[]});
 }
+const SEVENTH_ROSTER_TYPES=itemTypes.map(t=>t.id);
+for(const row of require('./spatial-items.json').items.filter(row=>['D136','D153','D170','D208','D212'].includes(row.id))){
+  if(itemTypes.some(t=>t.id===row.id))throw Error(`Duplicate spatial item ${row.id}`);
+  const ward=['D208','D212'].includes(row.id);
+  itemTypes.push({id:row.id,name:row.name,status:row.sourceStatus,uses:row.uses,cooldownMs:row.cooldownMs,cost:row.sanityCost,targets:[ward?'door:self':row.id==='D170'?'current-hunt':'monster:<id>'],eligibleScenarios:'any',source:`${row.source.file}:${row.source.line}`,effect:row.sourceText,effectKey:row.operation,...(ward?{worldEffect:true}:{spatialEffect:true}),blockedClauses:[]});
+}
 const TierRuntime=require('./tier-runtime.cjs'),TierData=require('./profession-registry.cjs');
 for(const row of TierData.professions)if(TierRuntime.actionTiers.has(row.id))professions.push({id:row.id,sourceId:Number(row.id.split('-')[1]),name:row.name,status:'DEV action slice; source acceptance pending',effect:row.tiers[0].sourceText});
 for(const p of professions){p.availableTiers=TierRuntime.available(p.id);p.tiers=TierData.professions.find(x=>x.id===p.id)?.tiers||[];}
@@ -83,5 +90,6 @@ const THIRD_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>THIRD_ROSTER_TYPES.include
 const FOURTH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>FOURTH_ROSTER_TYPES.includes(i.typeId));
 const FIFTH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>FIFTH_ROSTER_TYPES.includes(i.typeId));
 const SIXTH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>SIXTH_ROSTER_TYPES.includes(i.typeId));
+const SEVENTH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>SEVENTH_ROSTER_TYPES.includes(i.typeId));
 const itemDefinition = id => itemTypes.find(t=>t.id===id);
-module.exports={VERSION:'horror-content/1',scenarios,professions,itemTypes,itemDefinition,LEGACY_INSTANCE_IDS,FIRST_ROSTER_INSTANCE_IDS,SECOND_ROSTER_INSTANCE_IDS,THIRD_ROSTER_INSTANCE_IDS,FOURTH_ROSTER_INSTANCE_IDS,FIFTH_ROSTER_INSTANCE_IDS,SIXTH_ROSTER_INSTANCE_IDS,instanceIds,roles:['hall','hall-fork','tribute-door','spine','corner-a','corner-b','mouth']};
+module.exports={VERSION:'horror-content/1',scenarios,professions,itemTypes,itemDefinition,LEGACY_INSTANCE_IDS,FIRST_ROSTER_INSTANCE_IDS,SECOND_ROSTER_INSTANCE_IDS,THIRD_ROSTER_INSTANCE_IDS,FOURTH_ROSTER_INSTANCE_IDS,FIFTH_ROSTER_INSTANCE_IDS,SIXTH_ROSTER_INSTANCE_IDS,SEVENTH_ROSTER_INSTANCE_IDS,instanceIds,roles:['hall','hall-fork','tribute-door','spine','corner-a','corner-b','mouth']};

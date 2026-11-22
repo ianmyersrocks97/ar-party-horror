@@ -7,6 +7,7 @@ const Professions = require('./professions.cjs');
 const Wards = require('./ward-items.cjs');
 const Robots = require('./robot-runtime.cjs');
 const Truth = require('./truth-reveal-items.cjs');
+const Spatial = require('./spatial-items.cjs');
 const TattooWarning = require('./profession-warning.cjs');
 const Tracking = require('./profession-tracking.cjs');
 const Cleanse = require('./status-cleanse-items.cjs');
@@ -98,7 +99,7 @@ function setup(rt) {
 }
 function tick(rt) {
   if (!rt?.state || rt.state.lifecycle !== 'RUNNING') return 0;
-  const worldRemoved = W.tickWorldEffects(rt) + Wards.tick(rt) + Cleanse.tick(rt) + Truth.tick(rt);
+  const worldRemoved = W.tickWorldEffects(rt) + Wards.tick(rt) + Cleanse.tick(rt) + Truth.tick(rt) + Spatial.tick(rt);
   const state = config(rt), before = state.externalStatuses.length;
   state.externalStatuses = state.externalStatuses.filter(x => !Number.isFinite(x.expiresAt) || rt.now() < x.expiresAt);
   return worldRemoved + before - state.externalStatuses.length;
@@ -110,6 +111,7 @@ function temporaryClear(rt) {
   if (rt.state.wardItemsI004) rt.state.wardItemsI004.effects = [];
   Cleanse.reset(rt);
   if (rt.state.truthRevealItems) Truth.reset(rt);
+  if (rt.state.spatialItemsI007) Spatial.reset(rt);
   if (rt.state.professionTracking) Tracking.reset(rt);
   for (const [id, state] of Object.entries(progress)) rt.state.items[id].worldEffectState = state;
   const state = config(rt);
@@ -158,9 +160,10 @@ function crossMonster(rt, monsterId, anchorId, nodeRole, nextNode) {
     const active = distraction(rt, monsterId);
     monster.targetId = null;
     monster.nextNode = active.phoneNode;
+    Spatial.tick(rt);
     return { crossed: false, reason: 'distracted', monsterId, anchorId, nextNode: active.phoneNode };
   }
-  if (!Wards.canCross(rt, monsterId, anchorId) || !W.monsterCanCross(rt, anchorId)) return { crossed: false, reason: 'warded', monsterId, anchorId };
+  if (!Wards.canCross(rt, monsterId, anchorId) || !W.monsterCanCross(rt, anchorId, monster.nodeRole)) return { crossed: false, reason: 'warded', monsterId, anchorId };
   // Record only this accepted crossing; blocked moves and fixture placement leave no new trail.
   const departure = Tracking.prepareDeparture(rt, monsterId, nodeRole);
   const previousNode = monster.nodeRole;
@@ -169,6 +172,7 @@ function crossMonster(rt, monsterId, anchorId, nodeRole, nextNode) {
   if (nextNode !== undefined) {
     monster.nextNode = nextNode;
   }
+  Spatial.tick(rt);
   if (departure) Tracking.commitDeparture(rt, departure);
   const alarms = W.onMonsterCross(rt, { monsterId, anchorId, nodeRole });
   return { crossed: true, monsterId, anchorId, previousNode, nodeRole, alarms };
@@ -199,6 +203,10 @@ function use(rt, id, itemId, target) {
   running(rt);
   const actor = player(rt, id), item = rt.state.items?.[itemId];
   if (!item || item.id !== itemId || item.owner !== id || !Array.isArray(actor.inventory) || !actor.inventory.includes(itemId)) fail('Item not owned');
+  if (C.itemDefinition(item.typeId)?.spatialEffect) {
+    Spatial.use(rt, { actorId: id, itemId, target });
+    return true;
+  }
   if (C.itemDefinition(item.typeId)?.truthRevealEffect) {
     Truth.use(rt, id, itemId, target);
     return true;
@@ -223,7 +231,7 @@ function use(rt, id, itemId, target) {
   if (definition.target.startsWith('anchor:')) {
     const targetAnchor = typeof target === 'string' && target.startsWith('anchor:') ? target.slice(7) : null;
     if (!targetAnchor || targetAnchor !== actor.nodeRole) fail('Stand at the selected anchor before using this item');
-    if (['D238','D249'].includes(definition.id) && targetAnchor !== 'tribute-door') fail('Door wards must be placed at the tribute-door anchor');
+    if (['D238','D249','D208','D212'].includes(definition.id) && targetAnchor !== 'tribute-door') fail('Door wards must be placed at the tribute-door anchor');
   }
   // A synchronous transaction uses one instant without changing the shared runtime clock.
   const transactionAt = rt.now();
@@ -342,6 +350,7 @@ function stimulus(rt, id, action, payload = {}) {
       const { monsterId = DEV_MONSTER_ID, kind = 'normal', species = 'minotaur', nodeRole, previousNode, nextNode } = payload;
       if (monsterId !== DEV_MONSTER_ID || !DEV_MONSTER_KIND.includes(kind) || !DEV_MONSTER_SPECIES.includes(species) || ![nodeRole, previousNode, nextNode].every(x => C.roles.includes(x)) || !isAdjacent(rt, previousNode, nodeRole) || !isAdjacent(rt, nodeRole, nextNode)) fail('Invalid DEV monster fixture');
       Object.assign(rt.state.monsters[DEV_MONSTER_ID], { kind, species, nodeRole, previousNode, nextNode, targetId: null });
+      Spatial.tick(rt);
       rt.event('dev-world-stimulus', id, { action, monsterId, kind, species, nodeRole, previousNode, nextNode, simulated: true });
       return { action, monster: rt.state.monsters[DEV_MONSTER_ID] };
     }
@@ -369,12 +378,14 @@ function glowing(rt, actorId) {
 function publicSnapshot(rt, state, viewerId) {
   delete state.statusCleanseItems;
   delete state.truthRevealItems;
+  delete state.spatialItemsI007;
   delete state.professionTracking;
   delete state.overlayTruth;
   if (state.worldEffects) delete state.worldEffects.overlayTruth;
   for (const actor of Object.values(state.players || {})) {
     delete actor.cleanse;
     delete actor.truthReveal;
+    delete actor.spatialReveal;
     delete actor.tattooWarning;
     delete actor.hunterTrail;
     if (actor.id !== viewerId && actor.world) {
@@ -396,6 +407,7 @@ function publicSnapshot(rt, state, viewerId) {
     state.players[viewerId].truthReveal = { lastResult: Truth.snapshot(rt, viewerId).lastResult };
     state.players[viewerId].tattooWarning = TattooWarning.snapshot(rt, viewerId);
     state.players[viewerId].hunterTrail = Tracking.snapshot(rt, viewerId);
+    state.players[viewerId].spatialReveal = Spatial.snapshot(rt, viewerId);
   }
   return state;
 }

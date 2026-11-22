@@ -1,0 +1,312 @@
+{
+  "schema": "sol-spatial-items-module-retest/v1",
+  "at": "2026-11-22T05:17:47.480252+00:00",
+  "reviewer": "Sol independent source/module reviewer",
+  "workspace": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "36a00a96f386b9c1a0a02fbbbf8308a95b68236f",
+  "verdict": "CHANGES_REQUESTED_I007_RESIDUAL_ONCE_BUDGET",
+  "candidate": {
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.cjs": "0329ccb0da9ae4a2e5e424233694a86ead9ccdcadd5b22c3f9ca0277ad4f408f",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.test.cjs": "28f02f16c5aa818758c4f5389d612b59c51599b9265ed39a2b77cf93ebe3e52b"
+  },
+  "resolvedFindings": [
+    {
+      "id": "I007-GRAPH-CONTEXT",
+      "status": "INDEPENDENTLY_RESOLVED",
+      "evidence": {
+        "name": "canonical graph/frame/revision and conflicting actor aliases reject without charge",
+        "passed": true,
+        "resolved": [
+          "I007-GRAPH-CONTEXT",
+          "I007-ACTOR-ROOM-ALIASES"
+        ],
+        "cases": 4
+      }
+    },
+    {
+      "id": "I007-ACTOR-ROOM-ALIASES",
+      "status": "INDEPENDENTLY_RESOLVED",
+      "evidence": {
+        "name": "canonical graph/frame/revision and conflicting actor aliases reject without charge",
+        "passed": true,
+        "resolved": [
+          "I007-GRAPH-CONTEXT",
+          "I007-ACTOR-ROOM-ALIASES"
+        ],
+        "cases": 4
+      }
+    },
+    {
+      "id": "I007-ONCE-KEY-IDENTITY",
+      "status": "INDEPENDENTLY_RESOLVED",
+      "evidence": {
+        "name": "colon run identity commits valid once-per-haunt state",
+        "passed": true,
+        "resolved": "I007-ONCE-KEY-IDENTITY",
+        "onceEnforced": true
+      }
+    },
+    {
+      "id": "I007-CHECKPOINT-TIME",
+      "status": "INDEPENDENTLY_RESOLVED",
+      "evidence": {
+        "name": "all future result timestamps and negative timed timestamps reject pure validation",
+        "passed": true,
+        "resolved": "I007-CHECKPOINT-TIME",
+        "cases": 6,
+        "noMutation": true
+      }
+    },
+    {
+      "id": "I007-CHECKPOINT-ONCE-CONSISTENCY",
+      "status": "INDEPENDENTLY_RESOLVED",
+      "evidence": {
+        "name": "D136 result without consumed counter rejects second copy instead of charging",
+        "passed": true,
+        "resolved": "I007-CHECKPOINT-ONCE-CONSISTENCY",
+        "noSecondCharge": true
+      }
+    }
+  ],
+  "findings": [
+    {
+      "id": "I007-ONCE-RESET-SCENARIO",
+      "severity": "P2",
+      "location": "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.cjs:reset",
+      "source": "Master D136 line193: once per haunt. Module currentIdentity maps hauntId to authoritative campaign.runId.",
+      "problem": "reset preserves per-haunt D136 use only if scenario identity also matches. Same authoritative haunt can therefore renew its source once budget when scenario changes.",
+      "reproduction": "In valid RUNNING campaign runId=spatial-haunt/phase1 use D136:Sanity100->85. Keep campaign.runId and state/session/generation/room, change scenarioId and phaseId, call reset. uses.D136.used becomes0. A second owned copy succeeds:Sanity85->70, while module hauntId remains spatial-haunt.",
+      "actual": {
+        "name": "same campaign haunt scenario transition reset can restore spent D136 budget",
+        "passed": true,
+        "finding": "I007-ONCE-RESET-SCENARIO",
+        "sameAuthoritativeHauntSecondUseAccepted": true
+      },
+      "minimalCorrection": "Keep private results and prepared plans bound to their concrete scenario/phase as now, but preserve validated once-per-haunt actor counters across a scenario/phase transition while the authoritative haunt identity stays the same. New authoritative haunt may clear the counter. Do not restore expired results or recreate old capabilities."
+    }
+  ],
+  "source": {
+    "master": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "masterSha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "l14": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+    "l14Sha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+    "unchangedJsonSourceStatus": "D170GENUINE_GUESS and L14DRAFT preserved; no row/source edits."
+  },
+  "acceptedObservations": [
+    "All five original defects now reject or behave correctly under fresh independent assertions: canonical graph/frame/revision, actor aliases, colon haunt keys, checkpoint time and once coherence.",
+    "Pure detached valid/invalid validation leaves operational CLOCKS uncontaminated; snapshot at an earlier-than-validation but forward-from-operation clock still works. Legitimate graph-preserving clones keep absolute D1539000 expiry.",
+    "Exact D1538s and D170 original10s live-target windows, both rooms, correct private/party scopes and no anonymous view.7ms prepare/apply clock advance works.",
+    "Opaque plans, clone/reset/state/scenario/room/phase/backward-time rejects; duplicate plans cannot spend twice and event-throw rollback fully restores resources/effect state.",
+    "Same-scenario phase reset keeps consumed D136 counter; terminal read hidden. D208/D212 remain adapter-only definitions with exact source values."
+  ],
+  "requiredMutationContract": {
+    "status": "INDEPENDENTLY_VALIDATED_AS_MODULE_CONTRACT;ROOT_CONSUMER_NOT_PRESENT",
+    "rule": "Spatial.tick must run immediately after every accepted core monster crossing or fixture/origin/nextNode mutation, including blocked distraction intent changes and profession repel/investigation, before another mutation or snapshot.",
+    "test": "In each room, four actual World.crossMonster steps return the monster to original mouth/nextspine. Calling Spatial.tick after each deletes old prediction at first mismatch; result never reappears and once budget remains spent.",
+    "limit": "State-only module cannot observe an unreported change-and-return. Root explicitly accepted this integration responsibility; this report does not claim that those hooks are wired."
+  },
+  "validation": {
+    "focused": {
+      "executedBy": "Sol",
+      "tests": 81,
+      "pass": 81,
+      "fail": 0,
+      "exit": 0,
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-effects.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-integration.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.test.cjs"
+      ]
+    },
+    "independent": {
+      "executedBy": "Sol",
+      "groups": 10,
+      "positiveGroups": 9,
+      "residualDefectConfirmationGroups": 1,
+      "exit": 0,
+      "candidateAccepted": false,
+      "results": [
+        {
+          "name": "both-room exact live source clauses and private versus party views",
+          "passed": true,
+          "bothRooms": true,
+          "ordinary7msAdvance": true,
+          "D153Exact8s": true,
+          "D170Original10s": true,
+          "noAnonymous": true
+        },
+        {
+          "name": "plans are opaque, duplicate/reset/stale reject, rollback refunds complete transaction",
+          "passed": true,
+          "rejectedKinds": 7,
+          "duplicateRejected": true,
+          "rollbackComplete": true
+        },
+        {
+          "name": "canonical graph/frame/revision and conflicting actor aliases reject without charge",
+          "passed": true,
+          "resolved": [
+            "I007-GRAPH-CONTEXT",
+            "I007-ACTOR-ROOM-ALIASES"
+          ],
+          "cases": 4
+        },
+        {
+          "name": "colon run identity commits valid once-per-haunt state",
+          "passed": true,
+          "resolved": "I007-ONCE-KEY-IDENTITY",
+          "onceEnforced": true
+        },
+        {
+          "name": "all future result timestamps and negative timed timestamps reject pure validation",
+          "passed": true,
+          "resolved": "I007-CHECKPOINT-TIME",
+          "cases": 6,
+          "noMutation": true
+        },
+        {
+          "name": "D136 result without consumed counter rejects second copy instead of charging",
+          "passed": true,
+          "resolved": "I007-CHECKPOINT-ONCE-CONSISTENCY",
+          "noSecondCharge": true
+        },
+        {
+          "name": "source counters, STOP and adapter-only wards retain their intended boundaries",
+          "passed": true,
+          "phaseResetKeepsOnce": true,
+          "terminalNoRead": true,
+          "wardDefinitionsOnly": true
+        },
+        {
+          "name": "required immediate cleanup after every accepted crossing permanently invalidates old D136 result",
+          "passed": true,
+          "bothRooms": true,
+          "sourceOriginIntentReturnDoesNotResurrect": true,
+          "requiresRootMutationTickWiring": true
+        },
+        {
+          "name": "pure valid/invalid validation never contaminates operational clock; absolute clone expiry preserved",
+          "passed": true,
+          "pureValidInvalid": true,
+          "absoluteExpiry9000": true,
+          "bothRoomClones": true
+        },
+        {
+          "name": "same campaign haunt scenario transition reset can restore spent D136 budget",
+          "passed": true,
+          "finding": "I007-ONCE-RESET-SCENARIO",
+          "sameAuthoritativeHauntSecondUseAccepted": true
+        }
+      ],
+      "note": "Residual group intentionally asserts the reproduced wrong behavior; exit0 confirms reproducibility, not acceptance. No harness errors."
+    }
+  },
+  "freeze": {
+    "watchedCount": 35,
+    "before": {
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "dc682abd727cdfa5bdb4bc2886c6d77f1b51bcfbb3b97e12d35a6bba75b23472",
+      "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+      "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e",
+      "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+      "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053",
+      "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "d92fad2ebfe859cb4be583e1c4b0275d3d211fbb853f8645be8f32f5a0646355",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.cjs": "99afd18a203d74c45c9f09787b305de64026a34381220ddb539e3e3451c82335",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f",
+      "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+      "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "4842b3bb7b6ce3e5483bef20b6e5493ba344f34db675baf1a501df8e704bc094",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.cjs": "d4cf9830ede23402db448511110f610c46c2688a25d3a51a2e7cf5b3b1486fcd",
+      "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.cjs": "0329ccb0da9ae4a2e5e424233694a86ead9ccdcadd5b22c3f9ca0277ad4f408f",
+      "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc",
+      "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.test.cjs": "28f02f16c5aa818758c4f5389d612b59c51599b9265ed39a2b77cf93ebe3e52b",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "3d3da0701039426e322a35653115386ee2deeec9be0967b5d243accd14e454b9",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7",
+      "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs": "7310e19c7039a5f9c56e16bedd2f56b18a310675814abd1f257cebc912faa528",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb",
+      "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da",
+      "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "8e7ce53fdb1575b21b09826060cda74d7966dff7bcdec0eea457021e2ff31bcc",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "c10e3f7b3fc0d1b9d976c945b0e513cb9d8acc49129e1abd8c9e2845e8d707ff",
+      "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+      "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+      "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+    },
+    "after": {
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "dc682abd727cdfa5bdb4bc2886c6d77f1b51bcfbb3b97e12d35a6bba75b23472",
+      "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+      "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e",
+      "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+      "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053",
+      "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "d92fad2ebfe859cb4be583e1c4b0275d3d211fbb853f8645be8f32f5a0646355",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.cjs": "99afd18a203d74c45c9f09787b305de64026a34381220ddb539e3e3451c82335",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f",
+      "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+      "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "4842b3bb7b6ce3e5483bef20b6e5493ba344f34db675baf1a501df8e704bc094",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.cjs": "d4cf9830ede23402db448511110f610c46c2688a25d3a51a2e7cf5b3b1486fcd",
+      "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.cjs": "0329ccb0da9ae4a2e5e424233694a86ead9ccdcadd5b22c3f9ca0277ad4f408f",
+      "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc",
+      "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.test.cjs": "28f02f16c5aa818758c4f5389d612b59c51599b9265ed39a2b77cf93ebe3e52b",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "3d3da0701039426e322a35653115386ee2deeec9be0967b5d243accd14e454b9",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7",
+      "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs": "7310e19c7039a5f9c56e16bedd2f56b18a310675814abd1f257cebc912faa528",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb",
+      "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da",
+      "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "8e7ce53fdb1575b21b09826060cda74d7966dff7bcdec0eea457021e2ff31bcc",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "c10e3f7b3fc0d1b9d976c945b0e513cb9d8acc49129e1abd8c9e2845e8d707ff",
+      "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+      "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+      "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+    },
+    "sourceChanges": [],
+    "originalEvidenceUnchanged": true,
+    "originalEvidenceHashes": {
+      "ops/haunt-build/reviews/sol-spatial-items-module-review.json": "81d261080966e5b44845003e05dfa1ca7532b6353ce5b0f2312449c15aa3d547",
+      "ops/haunt-build/reviews/sol-spatial-items-module-probe.cjs": "ebd13171a1c340a5c550acad492f9dda5c1d805f8ea5a3f02e730a6f15dbd9b3",
+      "ops/haunt-build/reviews/sol-spatial-items-module-command.log": "d05d53dd7de383f50f2d7f5e07c2f8f04bcf9db2ee499d4dd47f1e0eeb351659",
+      "ops/haunt-build/items-spatial-lane.json": "0f7d68ab9817d9aa970fa43222652fcce980f0732f12665a03b5a15b93a2db76"
+    },
+    "excluded": "Unimported P007/H009 authored files excluded; all relevant imported dependencies stable."
+  },
+  "evidence": {
+    "probe": "ops/haunt-build/reviews/sol-spatial-items-module-retest-probe.cjs",
+    "probeSha256": "c0e0829b26d7a3106cca0be10f2d5ab39e7b6234c4a08b34b3f6bee0aecaea5a",
+    "commandLog": "ops/haunt-build/reviews/sol-spatial-items-module-retest-command.log",
+    "commandLogSha256": "eef67f8473f10037744f1ae4fb5886ce95d8124b1e6fea4cf691690274072b47",
+    "repairInput": "ops/haunt-build/reviews/terra-spatial-items-repair.json",
+    "repairInputSha256": "ace85048222b8fcc12646477bb860f3edb0b8372061b0d5d5db359ce4b24d15e",
+    "routing": "ops/haunt-build/reviews/spatial-items-retest-routing-20261122.json"
+  },
+  "limits": [
+    "Module only, not registered or integrated. No authenticated epoch/HTTP/UI/phone or full-item/full-haunt acceptance.",
+    "Root must route whole Spatial transaction without generic precharge; ward-only rows remain existing World engine adapter dependencies.",
+    "No physical AR, SYSTEM_VERIFIED or Grok claim. No gameplay/source/queue/services/deployment edits."
+  ]
+}
