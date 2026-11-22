@@ -92,9 +92,8 @@
     "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.test.cjs": "d0fe8bf1d82f09356a9f7f90f3d2f2c4c8c0460b4051c32d39d6b95881645e0c"
   },
   "pending": [
-    "Postcommit scoped regression and adjacent phone checks",
-    "Grok ENV_BLOCKED after three actual failed attempts",
-    "Physical phone/AR and persistent preview/public release not attempted"
+    "Grok ENV_BLOCKED",
+    "Physical phone/AR and persistent preview/public release unverified"
   ],
   "live": false,
   "systemVerified": false,
@@ -138,5 +137,25 @@
     "normalizedBytesEqual": true,
     "independentlyConfirmedBy": "Sol final consumer retest"
   },
-  "historicalAuthorLedger": "items-cleanse-lane.json reflects the initial13-clause module; final module12 and registry10 are established by final Sol/root receipts."
+  "historicalAuthorLedger": "items-cleanse-lane.json reflects the initial13-clause module; final module12 and registry10 are established by final Sol/root receipts.",
+  "commit": "23e534243d436a959dfabee986e788dc859901f6",
+  "postCommitChecks": [
+    {
+      "evidence": "ops/haunt-build/test_runs/cleanse-commit-semantic-QPshaE/result.json",
+      "sha256": "af8a985018697fa8013390b669deb4581e3204352e4041b5ec72059017210764",
+      "passed": 435,
+      "failed": 0,
+      "status": "PASS",
+      "scope": "All committed nonbrowser content tests, excluding unregistered I006"
+    },
+    {
+      "evidence": "ops/haunt-build/test_runs/cleanse-commit-phone-xsrS3o/result.json",
+      "sha256": "c78abc97a9eca2143723dea80989e5d122549b38237d4af08508fa2e049276df",
+      "passed": 9,
+      "failed": 0,
+      "status": "PASS",
+      "scope": "Two390px rooms each cleanse, robot, profession, ward plus two-participant world alarm; emulated, not physical"
+    }
+  ],
+  "evidencePreservation": "ops/haunt-build/test_runs/cleanse-phone-evidence-20261122/summary.json"
 }

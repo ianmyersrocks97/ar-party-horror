@@ -1,0 +1,211 @@
+{
+  "schema": "haunt-build/profession-batch-selection/2",
+  "selection": "NO_COHESIVE_BATCH_CURRENTLY_CONSUMABLE",
+  "workspace": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "selectionBaseHead": "cc96384441f6d815d166b15b69fe8a19e8ee5bb5",
+  "headAtInspection": "23e534243d436a959dfabee986e788dc859901f6",
+  "sourceFile": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+  "sourceFileSha256": "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779",
+  "selectionFinding": "P-002 through P-012 READY reservations are not external blockers: their source rows can be investigated and implemented under those job identities or a coordinator-approved split. After checking the source clauses against current runtime consumers, however, no 10-30-tier source-complete cohort is consumable as-is. Several best candidates need authoritative producers absent from the lab. The tracking/information group below is the smallest concrete shared producer that would unlock a meaningful cohort without inventing source facts.",
+  "candidateCohort": {
+    "name": "authoritative monster and heard-noise history",
+    "tierCount": 9,
+    "records": [
+      {
+        "tier": "profession-27:T1",
+        "profession": "Security Guard",
+        "job": "P-004-source-batch",
+        "jobState": "READY",
+        "line": 540,
+        "rowSha256": "ED889C4873FFEA97A0D6C21EC26758EBF0B18CD73FA5F5CC12B9B053B8DB0718",
+        "status": "No tier status marker in this source heading/row",
+        "text": "| T1 | Watch the Monitors | A monster noise ping stays on your phone's map 10s after it fades for everyone else. |",
+        "effect": "Retain the authoritative monster noise ping on this actor's map until 10 seconds after its normal fade instant."
+      },
+      {
+        "tier": "profession-27:T2",
+        "profession": "Security Guard",
+        "job": "P-004-source-batch",
+        "jobState": "READY",
+        "line": 541,
+        "rowSha256": "BA5F240B01988EFB305465AF4BFEE265E4474AD3F8A8B6C7DBD1A88BD912BDED",
+        "status": "No tier status marker in this source heading/row",
+        "text": "| T2 | Watch the Monitors | The ping stays 20s longer, and shows the monster's speed (walking / running). |",
+        "effect": "Retain the ping for the source's 20-second extension and show authoritative walking/running speed."
+      },
+      {
+        "tier": "profession-27:T3",
+        "profession": "Security Guard",
+        "job": "P-004-source-batch",
+        "jobState": "READY",
+        "line": 542,
+        "rowSha256": "EAD121337E8B6E49251456EE53EB911EA0B3A45193B228C7BCD52D09C8C587D9",
+        "status": "No tier status marker in this source heading/row",
+        "text": "| T3 | Watch the Monitors | The ping stays 30s longer, shows speed, and shows which direction the monster left in. |",
+        "effect": "Retain the ping for the source's 30-second extension, show walking/running speed, and show its recorded departure direction."
+      },
+      {
+        "tier": "profession-39:T1",
+        "profession": "Hunter",
+        "job": "P-005-source-batch",
+        "jobState": "READY",
+        "line": 668,
+        "rowSha256": "BF846D1F177AD86C819665054C8BD19EE006D2172EEB7AC462C07E0B1EAF9B18",
+        "status": "No tier status marker in this source heading/row",
+        "text": "| T1 | Track It | The monster's last node stays marked on your phone for 10s after it leaves. |",
+        "effect": "Mark the authoritative departure node for 10 seconds after movement."
+      },
+      {
+        "tier": "profession-39:T2",
+        "profession": "Hunter",
+        "job": "P-005-source-batch",
+        "jobState": "READY",
+        "line": 669,
+        "rowSha256": "22865B9EFD86E6A66C350CB81C2E27DBA9692EF9881A9C60BD346B940B6B8941",
+        "status": "No tier status marker in this source heading/row",
+        "text": "| T2 | Track It | The mark lasts 20s and shows which node it came from. |",
+        "effect": "Mark the departure node for 20 seconds and show the authoritative from-node."
+      },
+      {
+        "tier": "profession-39:T3",
+        "profession": "Hunter",
+        "job": "P-005-source-batch",
+        "jobState": "READY",
+        "line": 670,
+        "rowSha256": "EA2463DDE5333BF3064C2953D8AD70220EDA88069F4EED18B5FE6F8DB253D422",
+        "status": "No tier status marker in this source heading/row",
+        "text": "| T3 | Track It | The mark lasts 30s, shows where it came from, and shows whether it is walking, running, or hunting. |",
+        "effect": "Mark the departure node for 30 seconds, show the from-node, and show one authoritative walking/running/hunting state."
+      },
+      {
+        "tier": "profession-45:T1",
+        "profession": "Police Officer",
+        "job": "P-006-source-batch",
+        "jobState": "READY",
+        "line": 734,
+        "rowSha256": "ACDDC1297751952B5A7E9CE959FB1885A4F76A94CC27194FEA5F34AAEB46EBAA",
+        "status": "No tier status marker in this source heading/row",
+        "text": "| T1 | Detective's Eye | Once per round, ask the Director: was the last noise you heard real or fake? You get a true answer. |",
+        "effect": "Once per authoritative round, privately answer whether the actor's most recent heard noise was real or fake."
+      },
+      {
+        "tier": "profession-45:T2",
+        "profession": "Police Officer",
+        "job": "P-006-source-batch",
+        "jobState": "READY",
+        "line": 735,
+        "rowSha256": "5AD4FA17B48016C88CA1800405467755CBDF1F23D5CEF03690AEA219E6249126",
+        "status": "No tier status marker in this source heading/row",
+        "text": "| T2 | Detective's Eye | Twice per round, real-or-fake check on the last noise. |",
+        "effect": "Two private real-or-fake queries per authoritative round."
+      },
+      {
+        "tier": "profession-45:T3",
+        "profession": "Police Officer",
+        "job": "P-006-source-batch",
+        "jobState": "READY",
+        "line": 736,
+        "rowSha256": "8226F76A84CF380BC04389CD942E630F4F9FE0F50C554ECB359F89437DCD2EB4",
+        "status": "No tier status marker in this source heading/row",
+        "text": "| T3 | Detective's Eye | Three times per round, and the check also tells you which node the fake noise was trying to lure you to. |",
+        "effect": "Three private real-or-fake queries per authoritative round; when fake, include its authoritative lure node."
+      }
+    ],
+    "currentConsumers": [
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs",
+        "api": "trackNode(rt, monsterId, actorId), crossMonster(...), snapshot(rt, participant)",
+        "evidence": "Current snapshot contains the simulated monster node/nextNode and a knownNode value; monster crossing is adjacency-validated."
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs",
+        "api": "emitMovementNoise(rt,...), recordPlayerMovement(rt,...), monsterTrackNode(rt, actorId)",
+        "evidence": "These currently record player movement noise and player last-known positions only; they do not produce monster-noise pings or monster departure history."
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs",
+        "api": "snapshot(viewerId), world snapshot and publicSnapshot pipeline",
+        "evidence": "An authenticated private snapshot path exists, but no profession-27/39/45 private history result is wired."
+      }
+    ],
+    "missingAuthoritativeProducer": {
+      "need": "Server-internal per-monster movement and per-listener audible-noise history. Do not accept client-supplied monster speed, path, truth classification, fade time, or lure node.",
+      "proposedTypedRecords": {
+        "monsterMove": ["monsterId", "fromNode", "toNode", "at", "mode"],
+        "heardNoise": ["noiseId", "listenerId", "at", "kind", "nodeRole", "normalFadeAt", "lureNodeWhenFake"]
+      },
+      "allowedSourceValues": {
+        "profession-27-speed": ["walking", "running"],
+        "profession-39-state": ["walking", "running", "hunting"],
+        "profession-45-kind": ["real", "fake"]
+      },
+      "consumerRequirements": [
+        "Record from/to node and timestamp at the authoritative monster movement/crossing producer; the DEV fixture command is not production AI evidence.",
+        "Record a monster noise's normal fade time and the listener actually hearing it; do not infer or synthesize pings from current monster position.",
+        "For P45, bind truth classification and lureNode to the same server-authored fake-noise record; absent classification or last-heard record rejects without consuming that round's ability use.",
+        "Use state.extensions.campaign.roundKey (presence-aware; null means no active round) for P45 round budgets; no state.id or round-3 fallback.",
+        "Expose results only to the requesting actor's authenticated snapshot; no public event may contain private node, speed, truth, or lure answers.",
+        "On vanish/hidden-state rules, suppress tracked information whenever the source runtime says the actor cannot perceive it; do not restore stale tracking on expiry or reset."
+      ]
+    },
+    "candidateImplementationOwnership": {
+      "existingJobs": ["P-004-source-batch", "P-005-source-batch", "P-006-source-batch"],
+      "assignmentRule": "Implement each tier under its current job owner, or have root formally split/reassign those entries before authoring. Do not create overlapping entry claims or mutate locks in this proposal.",
+      "newModuleProposal": [
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.test.cjs"
+      ],
+      "integrationChanges": [
+        "Call the server producer from actual monster movement and delivered-audio/noise event paths, not from a client command.",
+        "Call tracking private snapshot in authenticated `runtime.cjs`/`world-runtime.cjs` projection and redact all tracking answers from shared snapshots/events.",
+        "Add P45 ability/use-budget dispatch after round-key and last-heard-noise validation; preserve no-charge failure semantics."
+      ],
+      "meaningfulTests": [
+        "P27 each tier retains the exact source extension after normal ping fade, and T2/T3 expose only specified movement fields.",
+        "P39 each tier marks the actual from-node for exactly 10/20/30 seconds and T3 distinguishes walking/running/hunting only from producer-authored state.",
+        "P45 each tier enforces 1/2/3 uses in a caller-authoritative round; fake lure node appears only on an authoritative fake record.",
+        "Unknown actor, no last heard noise, stale movement, null round authority, wrong tier, terminal state, absent history, and forged client fields reject with no use charged.",
+        "Save/restore retains only JSON-safe internal history; querying any participant's snapshot proves answers are private."
+      ]
+    }
+  },
+  "otherCandidatesInspected": [
+    {
+      "tier": "profession-5:T3",
+      "job": "P-001-tiers",
+      "jobState": "REVIEW",
+      "sourceLine": 351,
+      "sourceRowSha256": "07CF80974FB76317EC6AFBA09855A794CD1B575A783636587B97CEE0F5ED850B",
+      "sourceText": "| T3 | Thick Skin | The first 30 damage you take in a haunt is absorbed by your ink, and your tattoos glow when the monster is within one node (warning). |",
+      "engineFinding": "The 30-point per-haunt damage pool has actual consumers; actor/monster node roles and room.graph.edges provide a narrow path to a private adjacency warning. This is the smallest immediate one-tier follow-up but is reserved by REVIEW and does not make a 10-30-tier batch. Clarify whether exact same-node counts as 'within one node'."
+    },
+    {
+      "tiers": ["profession-4:T1-T3"],
+      "job": "P-001-tiers",
+      "jobState": "REVIEW",
+      "sourceLines": [337, 338, 339],
+      "engineFinding": "The rows require all Hold actions (pickup/open doors/barricade/revive) and T3 also needs a locked-door consumer. Current duration hooks cover only selected objective holds; Bag-open/revive/locked-door actions are absent. Existing individualHoldDuration use does not satisfy the whole source clause."
+    },
+    {
+      "tiers": ["profession-12:T1-T3"],
+      "jobs": ["P-002-source-batch", "P-003-source-batch"],
+      "engineFinding": "The source requires rescuing/reviving a downed teammate; runtime has health/downed state but no actual revive action consumer. Do not expose the bonuses as playable until a revive action exists."
+    },
+    {
+      "tiers": ["profession-16:T1-T3", "profession-26:T1-T3"],
+      "job": "P-004 information work",
+      "engineFinding": "Excluded by instruction; do not count existing P004 information module work as a new cohort."
+    }
+  ],
+  "verification": {
+    "branch": "build/haunt-full-roster-20261121",
+    "initialHead": "cc96384441f6d815d166b15b69fe8a19e8ee5bb5",
+    "headAtInspection": "23e534243d436a959dfabee986e788dc859901f6",
+    "sourceRowsAndConsumersInspected": true,
+    "implementationOrTestsRun": false,
+    "otherFilesModified": false,
+    "note": "Selection only. The candidate is a producer-backed future cohort, not a claim that these tiers currently execute; use existing P-004/P-005/P-006 job reservations or coordinator-approved splits."
+  }
+}

@@ -65,8 +65,8 @@ for(const room of layouts){
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'cleanse-migrate-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   const layout=S.fixture(room);layout.revision=9;layout.instances=layout.instances.filter(x=>C.FIFTH_ROSTER_INSTANCE_IDS.some(old=>old.id===x.id));assert.equal(layout.instances.length,85);
   const dir=path.join(root,'content');fs.mkdirSync(dir);const file=path.join(dir,room.roomId+'.json'),bytes=JSON.stringify(layout);fs.writeFileSync(file,bytes);
-  const migrated=S.readLayout(root,room.roomId,room);assert.equal(migrated.instances.length,95);assert.equal(migrated.revision,9);assert.equal(fs.readFileSync(file,'utf8'),bytes);assert.deepEqual(migrated.instances.slice(0,85),layout.instances);
-  const saved=S.saveLayout(root,room.roomId,migrated,room);assert.equal(saved.revision,10);assert.equal(S.readLayout(root,room.roomId,room).instances.length,95);
+  const migrated=S.readLayout(root,room.roomId,room);assert.equal(migrated.instances.length,97);assert.equal(migrated.revision,9);assert.equal(fs.readFileSync(file,'utf8'),bytes);assert.deepEqual(migrated.instances.slice(0,85),layout.instances);
+  const saved=S.saveLayout(root,room.roomId,migrated,room);assert.equal(saved.revision,10);assert.equal(S.readLayout(root,room.roomId,room).instances.length,97);
  });
 }
 test('catalog keeps five source/consumer-blocked entries unavailable',()=>{assert.equal(C.itemTypes.filter(x=>x.cleanseEffect).length,10);for(const id of ['D98','D117','D120','D139','D146'])assert.equal(C.itemDefinition(id),undefined,id);});

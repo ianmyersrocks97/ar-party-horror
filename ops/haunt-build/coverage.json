@@ -1,5 +1,5 @@
 {
-  "commit": "cc96384441f6d815d166b15b69fe8a19e8ee5bb5",
+  "commit": "23e534243d436a959dfabee986e788dc859901f6",
   "coverage": {
     "asset": {
       "source_records": 647,
@@ -29,7 +29,7 @@
       "source_records": 574,
       "expected_active": 564,
       "explicitly_dropped_or_superseded": 10,
-      "implementation_present_unverified": 68,
+      "implementation_present_unverified": 70,
       "system_verified": 0,
       "spec_blocked": 280
     },

@@ -1,0 +1,23 @@
+{
+  "schema": "haunt-candidate-commit/1",
+  "at": "2026-11-22T03:23:05.018622+00:00",
+  "commit": "cc96384441f6d815d166b15b69fe8a19e8ee5bb5",
+  "scope": "PARTIAL_LOCAL_H022_C006_CANDIDATE",
+  "live": false,
+  "previousCandidate": "206d1f1588897f98cced20a0de2bc1780d013f91",
+  "postCommitSmoke": {
+    "evidence": "ops/haunt-build/test_runs/robot-commit-smoke-JS9OHt/result.json",
+    "sha256": "509b5a505974ccfa0eebd0de408cf63510a829875ad9db8c9e642bee6b341a4c",
+    "status": "PASS",
+    "passed": 46,
+    "failed": 0,
+    "scope": "Robot source module, actual command runtime and both emulated 390px phone layouts at committed candidate."
+  },
+  "review": {
+    "evidence": "ops/haunt-build/reviews/sol-robot-runtime-retest.json",
+    "sha256": "c23ae11463c344a21c8305da7b59e06311261fdee3a644c370c2bbcf0c6f363d",
+    "verdict": "ACCEPTED_SCOPED_C006_DEV_CONSUMER_REPAIR",
+    "grok": "ENV_BLOCKED"
+  },
+  "fullRosterPromotion": false
+}

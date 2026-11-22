@@ -1,0 +1,104 @@
+{
+  "schema": "haunt-items-truth-reveal-integration/1",
+  "at": "2026-11-22T04:00:49.466977+00:00",
+  "status": "SCOPED_SOL_ACCEPTED_LOCAL_CANDIDATE",
+  "branch": "build/haunt-full-roster-20261121",
+  "baseCommit": "23e534243d436a959dfabee986e788dc859901f6",
+  "registeredIds": [
+    "D48",
+    "D52"
+  ],
+  "unregisteredProviderIds": [
+    "D44",
+    "D54",
+    "D158",
+    "D167",
+    "D178",
+    "D185",
+    "D195"
+  ],
+  "sourceStatus": "DRAFT proposal",
+  "moduleReview": {
+    "artifact": "ops/haunt-build/reviews/sol-items-truth-reveal-retest.json",
+    "sha256": "af6af7a4663d9b110d2d3b44e5a379c57bc50a103c2d7e53f8d3f044c9d6a35b",
+    "tests": 44,
+    "independentGroups": 10,
+    "verdict": "ACCEPTED_SCOPED_I006_MODULE_FOR_CONSUMER_INTEGRATION"
+  },
+  "scope": [
+    "D48 reveals the actual named monster nextNode privately in the item result; no invented lifetime. Node/phase changes invalidate.",
+    "D52 reads existing factual objectiveHint, spends10Sanity then restores10 cappedSanity with eligible profession hook; no damage or invented calm mechanic.",
+    "World adapter calls Truth.use on the real runtime identity, preserving provider capability contract. No provider authority is bound by this integration.",
+    "Private item result removed from all other, anonymous and stale-epoch HTTP snapshots. Public usage event omits result payload. Existing DEV world configuration still exposes simulated monster data; no complete hidden-information game claim.",
+    "Typed checkpoint validation invoked on restore; retry ledger and item resources preserved. Terminal lifecycle removes results, fresh session renews source stock.",
+    "Only two source-ready rows registered,97placements/70types. Exact95legacy layout migrates in memory with saved bytes/revision preserved until save."
+  ],
+  "observedChecks": [
+    {
+      "scope": "Initial root10integration tests",
+      "passed": 7,
+      "failed": 3,
+      "reason": "Two retry test commands changed JSON property order and one HTTP assertion omitted existing response.state wrapper; test harness corrected, no gameplay code changed."
+    },
+    {
+      "scope": "Root actualcommand/checkpoint/HTTP/currentfixtures integration",
+      "passed": 54,
+      "failed": 0,
+      "command": "node --test truth-reveal-runtime.test.cjs status-cleanse-runtime.test.cjs checkpoints.test.cjs runtime.test.cjs support-items.test.cjs (content-relative paths)"
+    }
+  ],
+  "browserReview": {
+    "artifact": "ops/haunt-build/reviews/terra-items-truth-reveal-browser.json",
+    "sha256": "533e8ffb516072140b1e6b1e2ad3f8e1a710846777420370a8eb2bd9550a4365",
+    "passed": 2,
+    "failed": 0,
+    "scope": "Actual controls in two390px emulated rooms, no physical-phone claim"
+  },
+  "hashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "c908e60f8f76d08af381459e8a04137487633f3c8f451d0ed14bb1c5d71f6058",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "0c4abbfa354fc509819c44a87d28d5e18acef01798ecd02303de61fb37b921cf",
+    "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "0a31c68ec742eb5541aadef8d1bf02ce5e4c1f7823fe4fbe18661539217e98a6",
+    "gameplay-dev/minotaur-scene/sandbox/content/index.html": "b058426c65785b2266e8a0de2a16fe3477a97414a27518e5deb10efe3fbf664e",
+    "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "068e65b015596e13d080e513353eaf0eea1849e654f4a1ecfa1e30fd76daedad",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "5fa4c3ea4aed0f5847df5cb25efd7ec3ff618cfd4c6206207a6a94359dc25b45",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "c275e47cc17b3f4075710aa2459549ee64490c12d9562baccb8ea1513f01a6fd",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs": "d3822f9db35ff67116c08d8502077124b202264298d7bb504b76062ce198cade",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "8311d199c41bf74ee4533022f01356b308934966c22c1d06943c5b4f6e68ce00",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "ccbd16fadb0eb371d16da934d2045416b2aa7cc33d877cbb82e83fec6aeffd87",
+    "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "46247c8b6850ae5f8be4b651b6ef6603cc8a67e7116c1539aa5a60057ac7e36e",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs": "7310e19c7039a5f9c56e16bedd2f56b18a310675814abd1f257cebc912faa528",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.test.cjs": "f5cad1a8de34815267ed926de7edb9d5bcdf349ccb57491a021343b6adf50e35",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-runtime.test.cjs": "56b90219544bf0e4f46a1e9961fad1131c5b50ce98f3b240fe89dbcf56fed8b9",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal.browser.test.cjs": "77d4d6bd2816ed4edaad36c9328b2bc3c1b6c2c436c83fea2b329c553dedcd96",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "31fd4fe8847de80929ab2f4e500f672a4e55184a45c1972797ea3303055c4395"
+  },
+  "historicalAuthorLedger": "items-truth-reveal-lane.json remains the initial Luna frozen artifact. Final module/reset/hash semantics follow Terra and Sol retest receipts.",
+  "pending": [
+    "Postcommit committed semantic and phone smoke",
+    "Seven actual authority providers/render consumers absent",
+    "Grok ENV_BLOCKED; no SYSTEM_VERIFIED or physical AR/live promotion"
+  ],
+  "live": false,
+  "systemVerified": false,
+  "broadRegression": {
+    "evidence": "ops/haunt-build/test_runs/truth-semantic-pjtpa7/result.json",
+    "sha256": "da9ed8485fe8453ef4cfc2e25f0e16900b2eec5e81c23fd93db8a3be585791f1",
+    "passed": 463,
+    "failed": 0,
+    "sourceChanges": []
+  },
+  "independentConsumerReview": {
+    "artifact": "ops/haunt-build/reviews/sol-items-truth-reveal-consumer-review.json",
+    "sha256": "e9a807f5d2e03448c7d4e914762ad9bdaf840bb646e563817d9881fd6fd54835",
+    "verdict": "ACCEPTED_SCOPED_D48_D52_DEV_CONSUMERS",
+    "passed": 54,
+    "failed": 0,
+    "independentGroups": 6,
+    "watchedFiles": 24,
+    "changed": []
+  },
+  "rootVisualReview": [
+    "browser-truth-reveal/minotaur-room-a-hint.png"
+  ]
+}

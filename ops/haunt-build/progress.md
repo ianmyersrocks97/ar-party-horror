@@ -21,3 +21,5 @@ I006:9source rows; three independently reproduced callback/reset/checkpoint defe
 Robot candidate cc96384 passed46postcommit module/runtime/emulated-phone tests. Earlier robot100tests+13independent Sol groups accepted the scoped consumer; unresolved H10 timing/capture source gaps remain visible.
 
 Grok ENV_BLOCKED after3actual attempts;0SYSTEM_VERIFIED promotions. Persistent preview/public release unchanged; physical phone/AR unverified. Actual T3 continuation scheduler enabled every20minutes, last observed nextRunAt2026-11-22T03:53:47.223Z. No user switching required.
+
+I005 committed23e5342:435/435committed semantic tests and9/9emulated phonejourneys pass,23priorcaptures byte-preserved. I006 candidate70types/97placements;actual463stable regression plusSol54tests/6groups andTerra2phones accepted scopedD48/D52 consumers. Sevenproviderrows remain unregistered. NextP5T3warning canconsume existingmonsterpositions;Lunahelper builds innewfiles. NoSYSTEM_VERIFIED orreleaseclaim.

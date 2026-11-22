@@ -1,0 +1,17 @@
+✔ phone information abilities keep private results and separate budgets after reload: minotaur-room-a (3129.3237ms)
+✔ phone information abilities keep private results and separate budgets after reload: minotaur-room-b (3127.0709ms)
+✔ phone uses real scroll resources and cooperative mech defuse: minotaur-room-a (8119.0036ms)
+✔ phone uses real scroll resources and cooperative mech defuse: minotaur-room-b (8004.1562ms)
+✔ cleanse effects through phone controls: minotaur-room-a (5711.3869ms)
+✔ cleanse effects through phone controls: minotaur-room-b (5676.9454ms)
+✔ phone ward controls render light and checked anchors, block fake audio, and resume: minotaur-room-a (4805.789ms)
+✔ phone ward controls render light and checked anchors, block fake audio, and resume: minotaur-room-b (4403.614ms)
+✔ two mobile participants use world effects and hear a real alarm once without replay on reload (5532.4381ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 50210.9841

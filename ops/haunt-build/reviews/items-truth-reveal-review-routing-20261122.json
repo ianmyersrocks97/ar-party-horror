@@ -1,0 +1,35 @@
+{
+  "at": "2026-11-22T03:36:59.084Z",
+  "task": "Independent Sol source and opaque authority review of I006 nine truth/reveal items: private results, actor scoped per-haunt D158, D54 table prerequisite, real provider dependency blockers, D48 next-node and D52 source hint with costs, snapshots and restore. No shared gameplay integration.",
+  "routes": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Independent Sol source and opaque authority review of I006 nine truth/reveal items: private results, actor scoped per-haunt D158, D54 table prerequisite, real provider dependency blockers, D48 next-node and D52 source hint with costs, snapshots and restore. No shared gameplay integration.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching (no match)\",\n    \"latencyMs\": 0.20410000160336494,\n    \"throughput\": \"4900 routes/s\"\n  },\n  \"matchedPattern\": \"no-match-default\",\n  \"matched\": false,\n  \"reason\": \"no-match-default\",\n  \"note\": \"No keyword or learned pattern matched.\",\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"memory-task\",\n      \"score\": 0.39\n    },\n    {\n      \"pattern\": \"security-task\",\n      \"score\": 0.3\n    },\n    {\n      \"pattern\": \"devops-task\",\n      \"score\": 0.3\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"coder\",\n    \"confidence\": 0.3,\n    \"reason\": \"Nothing matched; default suggestion only. No keyword or learned pattern matched.\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"researcher\",\n      \"confidence\": 0.2,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.1,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": null,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"coder\",\n      \"researcher\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"opus\",\n  \"confidence\": 0.62581891389316,\n  \"uncertainty\": 0.3292622054170177,\n  \"complexity\": 0.4572142857142857,\n  \"reasoning\": \"Complexity: 46% | High-complexity indicators: integration | Confidence: 63% | Model: opus - Most capable for complex reasoning | Cost: 1x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 1.6459714285714284\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.08557142857142863\n    }\n  ],\n  \"inferenceTimeUs\": 113.79999853670597,\n  \"costMultiplier\": 1,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "actual": {
+    "agent": "/root/sol_contracts",
+    "model": "gpt-6.1-sol",
+    "reason": "Existing required independent Sol reviewer, advisory route does not replace named review identity."
+  }
+}

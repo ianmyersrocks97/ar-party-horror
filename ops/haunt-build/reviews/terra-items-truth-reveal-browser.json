@@ -1,0 +1,30 @@
+{
+  "schema": "terra-items-truth-reveal-browser/1",
+  "status": "PASS",
+  "branch": "build/haunt-full-roster-20261121",
+  "observed_head": "23e534243d436a959dfabee986e788dc859901f6",
+  "coverage": [
+    "390px phone UI in both rooms, real item acquire/use",
+    "D48 actual next node and invalidation after monster cross, cost and stock",
+    "D52 current factual objective hint, 10 Sanity restoration and cost",
+    "peer UI and anonymous/peer snapshots do not expose owner clue",
+    "checkpoint reload restores private clue and costs; STOP clears and disables",
+    "no horizontal overflow or pageerrors"
+  ],
+  "validation": {
+    "command": "node --test --test-concurrency=1 --test-reporter=tap gameplay-dev\\minotaur-scene\\sandbox\\content\\truth-reveal.browser.test.cjs",
+    "exit": 0,
+    "raw_log": "TAP version 13\n# Subtest: truth clues are private and survive checkpoint: minotaur-room-a\nok 1 - truth clues are private and survive checkpoint: minotaur-room-a\n  ---\n  duration_ms: 4174.0194\n  type: 'test'\n  ...\n# Subtest: truth clues are private and survive checkpoint: minotaur-room-b\nok 2 - truth clues are private and survive checkpoint: minotaur-room-b\n  ---\n  duration_ms: 4430.2806\n  type: 'test'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 8950.9174\n",
+    "stderr": "",
+    "sha256": "4155ecec9c9c4e224c517670a2611fde2ae7c4ead94d7c16c55cfb5e29de9771"
+  },
+  "test_sha256": "77d4d6bd2816ed4edaad36c9328b2bc3c1b6c2c436c83fea2b329c553dedcd96",
+  "screenshots_sha256": {
+    "ops\\haunt-build\\test_runs\\browser-truth-reveal\\minotaur-room-a-hint.png": "5ee065fd0d9cca93444de32e7c3db841b55abf79fb9bd99071da56f9a3056874",
+    "ops\\haunt-build\\test_runs\\browser-truth-reveal\\minotaur-room-a-next-node.png": "c759d11cf603b16d8650891d8a874c3ff4795831eeaf3a7c577c950ad3444a8e",
+    "ops\\haunt-build\\test_runs\\browser-truth-reveal\\minotaur-room-b-hint.png": "5ee065fd0d9cca93444de32e7c3db841b55abf79fb9bd99071da56f9a3056874",
+    "ops\\haunt-build\\test_runs\\browser-truth-reveal\\minotaur-room-b-next-node.png": "c759d11cf603b16d8650891d8a874c3ff4795831eeaf3a7c577c950ad3444a8e"
+  },
+  "scope": "Ephemeral local Chromium and simulated DEV world; not physical AR, live deployment or full item roster.",
+  "at_utc": "2026-11-22T03:54:51.628907+00:00"
+}

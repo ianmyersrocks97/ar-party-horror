@@ -1,0 +1,115 @@
+{
+  "schema": "haunt-build/item-batch-selection/1",
+  "selection": "NO_NEW_COHESIVE_BATCH",
+  "workspace": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "cc96384441f6d815d166b15b69fe8a19e8ee5bb5",
+  "catalogItemCount": 68,
+  "reason": "The unregistered, unlocked source rows inspected do not form a 4-10 item set that is source-complete and consumable through existing runtime actions. Near candidates require new group-meal coordination (D27/D37), combat stat application (D90), movement-crossing effect storage/consumption (D191), or unregistered source/provider behavior. D48 and D52 are already implemented in frozen I-006 and locked there; they are the smallest concrete integration target, not new batch coverage.",
+  "recommendedSmallestConsumer": {
+    "module": "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs",
+    "moduleData": "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json",
+    "stateKey": "state.truthRevealItems",
+    "status": "I-006 active/review; D48 and D52 must remain assigned to that lane",
+    "sourceFile": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "sourceFileSha256": "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779",
+    "items": [
+      {
+        "id": "D48",
+        "name": "Sermon Series Booklet",
+        "sourceLocator": 105,
+        "sourceRowSha256": "DAFFE786660E6D7CCF1D8323D0A2E05A1CA96E9B04894097C4432E546C0963F9",
+        "sourceStatus": "DRAFT proposal",
+        "sourceText": "Read the booklet: its theme matches the haunt, reveal the monster's next node",
+        "sourceValues": {
+          "uses": 1,
+          "cooldown": "Instant / 15s cooldown",
+          "sanityCost": 10,
+          "target": "named monster",
+          "effect": "reveal that monster's authoritative next node",
+          "primaryHaunt": "Alien / A12 Hive Mind",
+          "counterTarget": "Hidden monster movement"
+        },
+        "existingConsumer": "world-runtime.cjs use(rt,id,itemId,target) delegates through Truth.use; ContentRuntime.use must route this before generic item effects and invoke afterItemUse once.",
+        "requiredInput": "Server-owned state.monsters[targetId].nextNode; no client-supplied node value.",
+        "meaningfulChecks": [
+          "Valid owned item and existing monster with canonical nextNode returns that exact node in the actor-private result.",
+          "Unknown monster or missing/invalid nextNode rejects without Sanity, stock, or cooldown mutation.",
+          "A nextNode change invalidates the prior result; STOP/READY, stale, forged, and replayed plans reject without charge.",
+          "Hint is visible only in the authenticated actor's snapshot and never in public events or another participant's snapshot."
+        ]
+      },
+      {
+        "id": "D52",
+        "name": "Book of Mormon Token",
+        "sourceLocator": 109,
+        "sourceRowSha256": "8033F2638ECC3EDBB32F67F67EC00E0ED64FA18C0461DD0A25FCE7B78E7BAEF3",
+        "sourceStatus": "DRAFT proposal",
+        "sourceText": "Read the token: reveal one true hint and calm the haunting (+10 Sanity) — reading only, never a weapon",
+        "sourceValues": {
+          "uses": 2,
+          "cooldown": "Instant / 15s cooldown",
+          "sanityCost": 10,
+          "target": "self",
+          "effect": "one authoritative objective hint and +10 Sanity, capped by the runtime maximum",
+          "primaryHaunt": "Ghost Curse / A6 Ritual/Banish/Proof",
+          "counterTarget": "Fake view, panic"
+        },
+        "partialClause": "The source's phrase 'calm the haunting' has no separately quantified mechanic in this row; only its explicit true hint and +10 Sanity are represented.",
+        "existingConsumer": "world-runtime.cjs use(rt,id,itemId,target) delegates through Truth.use; Truth uses Professions.objectiveHint(rt). ContentRuntime.use must call afterItemUse once.",
+        "requiredInput": "Professions.objectiveHint(rt) must produce a source-authoritative nonempty hint for the current scenario; unsupported scenarios reject before charge.",
+        "meaningfulChecks": [
+          "Valid current objective hint is private to the user; Sanity gains exactly 10 up to cap, with exact 10 cost and two-use stock.",
+          "Unavailable/placeholder hint, insufficient Sanity, invalid target, STOP/READY, stale, forged, or replayed plan rejects without partial cost/use mutation.",
+          "No public event or another actor's snapshot exposes the hint; verify both uncapped and near-cap Sanity outcomes."
+        ]
+      }
+    ],
+    "integrationTouchpoints": [
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs",
+        "work": "Register exact D48/D52 definitions and instance types from source fields; preserve DRAFT status and I-006 provenance."
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs",
+        "work": "Route canonical D48/D52 uses to Truth.use; include Truth.snapshot(rt, actorId) only in that actor's world projection; strip state.truthRevealItems and all other actors' truth projection from publicSnapshot."
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs",
+        "work": "Ensure World.use success follows existing single afterItemUse/cooldown path; snapshot uses authenticated viewer redaction."
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/app.mjs",
+        "work": "Expose only the user's world.truthReveal result and valid source targets (monster:<id>, self); do not render a global truth answer or allow client target data to assert truth."
+      }
+    ],
+    "newItemModuleFiles": [],
+    "integrationTests": "Use existing runtime HTTP/runtime suites and browser scenarios after the root claims integration; no new independent item module is warranted for these already-implemented records."
+  },
+  "excludedNearCandidates": [
+    {
+      "id": "D27/D37",
+      "reason": "Shared food benefits require an actual synchronized group meal/sitting action; existing individual item use cannot certify the source conditions."
+    },
+    {
+      "id": "D90",
+      "reason": "The source grants +1 Might for a phase, but no current verified Might stat/combat consumer was identified in this read-only selection."
+    },
+    {
+      "id": "D191",
+      "reason": "The source suppresses noise on the next crossing; it needs an armed one-shot effect consumed by the authoritative crossing action."
+    },
+    {
+      "id": "D54",
+      "reason": "Although in I-006, the source explicitly requires unrolling over a table. Its trusted history result must certify actual table placement; room identity/history alone is insufficient."
+    }
+  ],
+  "verification": {
+    "branchAndHeadVerified": true,
+    "catalogAndLocksInspected": true,
+    "sourceManifestSha256": "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779",
+    "implementationOrIntegrationPerformed": false,
+    "existingTestsRun": false,
+    "note": "Read-only selection only. I-006 files were not modified. Root should verify current I-006 review status before any integration assignment."
+  }
+}

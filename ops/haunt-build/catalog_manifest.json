@@ -1,9 +1,9 @@
 {
   "schema": "haunt-build/1",
-  "at": 1795319231.6340387,
+  "at": 1795320051.8070204,
   "root": "D:\\AR-Party-Horror",
   "branch": "build/haunt-full-roster-20261121",
-  "commit": "cc96384441f6d815d166b15b69fe8a19e8ee5bb5",
+  "commit": "23e534243d436a959dfabee986e788dc859901f6",
   "entries": [
     {
       "id": "D01",
@@ -4324,7 +4324,7 @@
         },
         "status": "DRAFT proposal"
       },
-      "implementation_ref": null,
+      "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D48",
       "runtime_id": "D48",
       "status": "DISCOVERED",
       "requirement_tests": [],
@@ -4688,7 +4688,7 @@
         },
         "status": "DRAFT proposal"
       },
-      "implementation_ref": null,
+      "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D52",
       "runtime_id": "D52",
       "status": "DISCOVERED",
       "requirement_tests": [],

@@ -1,0 +1,81 @@
+{
+  "schema": "haunt-build/item-lane/1",
+  "lane": "I-006-truth-reveal",
+  "state": "IMPLEMENTED_MODULE_PENDING_ROOT_CONSUMERS_AND_SOURCE_REVIEW",
+  "workspace": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "verifiedHeadAtStart": "cc96384441f6d815d166b15b69fe8a19e8ee5bb5",
+  "ownedFiles": [
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.test.cjs",
+    "ops/haunt-build/items-truth-reveal-lane.json"
+  ],
+  "scope": "Nine DRAFT truth/inspection/reveal items. This lane adds module/data/tests only; the item catalog, root runtime, UI, real providers, and snapshot redaction still need root integration.",
+  "source": {
+    "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "sha256": "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779",
+    "validatedRows": 9,
+    "status": "All nine full-roster entries remain DRAFT proposal; this lane does not promote source status."
+  },
+  "itemStatus": [
+    { "id": "D44", "sourceLine": 101, "sourceRowSha256": "A908F5903E61A52AE848EBFB1CBF6CC9164040423BB5E71C1014878891CC121A", "moduleBehavior": "Typed evidence target; only a trusted provider can certify the paired true statement and false evidence result.", "productionStatus": "PENDING_DEPENDENCY", "dependency": "Server truth-evidence registry and private result consumer." },
+    { "id": "D48", "sourceLine": 105, "sourceRowSha256": "DAFFE786660E6D7CCF1D8323D0A2E05A1CA96E9B04894097C4432E546C0963F9", "moduleBehavior": "Uses the runtime monster's authoritative nextNode; actor-private result invalidates when that node changes, with no invented duration.", "productionStatus": "MODULE_READY_PENDING_ROOT_USE_HOOK", "dependency": "Register item and call this module from the root use path; snapshot must redact private state." },
+    { "id": "D52", "sourceLine": 109, "sourceRowSha256": "8033F2638ECC3EDBB32F67F67EC00E0ED64FA18C0461DD0A25FCE7B78E7BAEF3", "moduleBehavior": "Calls existing Professions.objectiveHint, charges 10 Sanity first, then applies the source +10 Sanity capped at 100, with eligible profession restoration bonus.", "productionStatus": "MODULE_READY_PENDING_ROOT_USE_HOOK", "dependency": "Register item and call this module from root use path; scenario with no factual objective hint rejects without charge. 'Calm the haunting' has no quantified extra mechanic and is left partial." },
+    { "id": "D54", "sourceLine": 111, "sourceRowSha256": "A82F9EE48283A340FB9E7CB97964AE01CB9E9C318F79789034C60ABF9F95B4CA", "moduleBehavior": "Private result only when a trusted provider certifies actor-at-table and table identity, plus same-room actual monster visit history and one dead clue.", "productionStatus": "PENDING_DEPENDENCY", "dependency": "No real table/placement, full room-history, or dead-clue provider exists in this lane; absence rejects without charge." },
+    { "id": "D158", "sourceLine": 215, "sourceRowSha256": "09C86AEE161989E3631EBC9856C7477220573DF346FAE6AD9A890C4B1FF71134", "moduleBehavior": "Trusted real/fake classification only. Once per haunt per owner across that owner's copies; a different owner with a separate copy retains their own use.", "productionStatus": "PENDING_DEPENDENCY", "dependency": "Trusted Director-fake classification producer. Source says once per haunt but does not specify a party-wide budget; implementation uses owner scope to avoid consuming another owner's copy." },
+    { "id": "D167", "sourceLine": 224, "sourceRowSha256": "1027417EC20749DA1BA3E0140535D711A035A95DBC0C187415F68F97CADAA215", "moduleBehavior": "Trusted real/fake classification plus provider-certified visible target.", "productionStatus": "PENDING_DEPENDENCY", "dependency": "Trusted classification and actual view/visibility provider." },
+    { "id": "D178", "sourceLine": 235, "sourceRowSha256": "722A32BDDDFFA933A6DB9AAF47A7DCB08BB218EB90EAB253D86481FDEF3319CC", "moduleBehavior": "Provider must certify the selected view is fake and supply its true projection; actor-private projection lasts exactly 10,000 ms.", "productionStatus": "PENDING_DEPENDENCY", "dependency": "Trusted fake-view/true-projection provider and private visual consumer." },
+    { "id": "D185", "sourceLine": 242, "sourceRowSha256": "052F44B8A8BF23F7413E1E02063895FC2688A75244125ABA14A24CACF218FF19", "moduleBehavior": "Trusted real/fake classification for a visible monster or view; no damage is added because the source defines none.", "productionStatus": "PENDING_DEPENDENCY", "dependency": "Trusted classification and actual view/visibility provider." },
+    { "id": "D195", "sourceLine": 252, "sourceRowSha256": "490F651DAA5A99825E5CF4F6F1635E8B770295AAF20EBF196F164A8E6960D056", "moduleBehavior": "Actor must stand at the selected current anchor; provider must certify mirror mapping and supply true reflection, private for exactly 10,000 ms. No deflect effect.", "productionStatus": "PENDING_DEPENDENCY", "dependency": "No authoritative mirror-anchor mapping or reflection producer. Source notes partial Bagua Mirror D81 overlap; resolve before promotion." }
+  ],
+  "api": {
+    "hasItem(id)": "Read-only registered-ID predicate.",
+    "itemDefinition(id)": "Returns the frozen source definition or null.",
+    "bindAuthority(rt, providers)": "Server-only, once per runtime; accepts only evidence, monsterHistory, truthTest, trueView, trueReflection callbacks and stores them in WeakMap authority, not checkpoint state.",
+    "prepare(rt, {actorId,itemId,target})": "Validates RUNNING, connected/living actor, owned inventory item, stock, cooldown, cost, target, phase/haunt and trusted source result without mutation; returns an opaque WeakMap-bound plan.",
+    "apply(rt, plan)": "Revalidates phase/generation/state and provider result; atomically charges Sanity, decrements stock, sets source cooldown, and stores only actor-private result. No exact clock equality is required.",
+    "use(rt, actorId, itemId, target)": "Synchronous prepare/apply wrapper. It owns item resource changes; root must not also charge cost or decrement uses.",
+    "snapshot(rt, viewerId)": "Authenticated actor-private lastResult plus D158 per-actor haunt budget; READY/STOP returns inert redacted data.",
+    "tick(rt) / reset(rt)": "Tick expires source-timed/private-invalid results only while RUNNING. Reset clears this module's state and must only be called at actual haunt reset, not every phase."
+  },
+  "targetSyntax": {
+    "D44": "evidence:<server evidence id>",
+    "D48": "monster:<runtime monster id>",
+    "D52": "self",
+    "D54": "room",
+    "D158": "monster:<runtime monster id>",
+    "D167": "monster:<runtime monster id>",
+    "D178": "view:<authoritative view id>",
+    "D185": "monster:<runtime monster id> or view:<authoritative view id>",
+    "D195": "anchor:<current anchor id>"
+  },
+  "providerContracts": {
+    "evidence": "Returns {evidenceId, kind:'lie'|'fake-noise'|'false-director-message', truth:true, spokenTruth:string, text:string}; both truth and false-evidence linkage come from server authority.",
+    "monsterHistory": "Returns {roomId, tableId:string, actorAtTable:true, visitedRooms:string[], deadClue:{id,text}} for the authenticated actor and current physical room.",
+    "truthTest": "Returns {targetType,targetId,isFake:boolean}; D167/D185 additionally require visible:true. Server provider validates target authority; client target names are selectors only.",
+    "trueView": "Returns {viewId,isFake:true,trueView:JSON-safe object}.",
+    "trueReflection": "Returns {anchorId,isMirrorAnchor:true,trueReflection:JSON-safe object}.",
+    "privacy": "Provider callbacks are server-side only and must not be exposed in client commands. WeakMap bindings are not saved; root must rebind after restore. Remove truthRevealItems from global/public snapshots; only snapshot(rt,authenticatedViewerId) may expose that viewer's result."
+  },
+  "tests": {
+    "command": "node --test gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.test.cjs",
+    "exitCode": 0,
+    "tests": 12,
+    "passed": 12,
+    "failed": 0,
+    "coverage": ["source rows/parameters", "D48 next-node authority and stale plans", "D52 true hint, cost-before-capped-heal", "D44 and D54 provider outcomes and no-charge missing evidence/table", "D158 owner-scoped per-haunt copy enforcement", "D167/D185 visible truth tests", "D178/D195 exact 10s expiry and authority", "privacy/no public event result", "provider change, phase, forged/replayed plans", "READY/STOP, JSON checkpoint, reset"]
+  },
+  "hashes": {
+    "truth-reveal-items.json": "ABA91AAC4B74394C913818C1A2D766DD6E864AC6F77F3D2AB713F39E1B4C2BCB",
+    "truth-reveal-items.cjs": "1F0C9E3D49C6AB98EB3A0F6AF7BA45EFB6CCDA92FE040BB411087B7041DAA070",
+    "truth-reveal-items.test.cjs": "8F32B69ABBD3C6218CAB063884BFFAD24E644FCFC72B014EEE35D89F5FD7BB5A"
+  },
+  "integrationLimitations": [
+    "Unit tests use explicitly injected trusted-provider fixtures for provider-backed positive paths; no production provider is bound by this lane.",
+    "D44, D54, D158, D167, D178, D185, and D195 remain PENDING_DEPENDENCY and must not be presented as playable until real trusted consumers exist.",
+    "No catalog/runtime/UI/checkpoint integration or phone/browser path was changed or tested here.",
+    "Because truthRevealItems stores private values in serializable runtime state, root's public snapshot path must explicitly redact that state key before any global snapshot is returned."
+  ],
+  "mutations": { "gameplayOutsideOwnedModule": false, "catalogRuntimeUi": false, "queue": false, "servicesOrDeployment": false }
+}

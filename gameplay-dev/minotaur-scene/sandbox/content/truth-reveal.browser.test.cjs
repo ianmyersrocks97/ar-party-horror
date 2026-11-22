@@ -1,0 +1,30 @@
+﻿'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {chromium}=require('D:/coach-live/node_modules/playwright'),{createSceneServer}=require('../../server.cjs');
+for(const roomId of ['minotaur-room-a','minotaur-room-b'])test(`truth clues are private and survive checkpoint: ${roomId}`,async t=>{
+ const temp=fs.mkdtempSync(path.join(os.tmpdir(),'haunt-truth-phone-')),server=createSceneServer({port:0,sandboxDataRoot:temp}),browser=await chromium.launch({headless:true});
+ t.after(async()=>{await browser.close();await server.close();fs.rmSync(temp,{recursive:true,force:true});});
+ const ctx=await browser.newContext({viewport:{width:390,height:844}}),peerCtx=await browser.newContext({viewport:{width:390,height:844}}),page=await ctx.newPage(),peer=await peerCtx.newPage(),errors=[];
+ for(const p of [page,peer])p.on('pageerror',e=>errors.push(e.message));const base=`http://127.0.0.1:${(await server.whenReady).port}`;
+ await page.goto(`${base}/sandbox/content/?room=${roomId}`);await page.waitForFunction(()=>document.querySelector('#status')?.textContent.startsWith('READY'));
+ await page.locator('#name').fill('Truth Reader');const [join]=await Promise.all([page.waitForResponse(r=>r.url().endsWith('/join')),page.locator('#join').click()]);const owner=await join.json();assert.equal(join.status(),201);
+ await page.locator('#profession').selectOption('profession-26');await page.locator('#selectClass').click();await page.waitForFunction(()=>document.querySelector('#participantInfo').dataset.classId==='profession-26');
+ await peer.goto(page.url());await peer.waitForFunction(()=>document.querySelector('#status')?.textContent.startsWith('READY'));await peer.locator('#name').fill('Other Reader');const [joinPeer]=await Promise.all([peer.waitForResponse(r=>r.url().endsWith('/join')),peer.locator('#join').click()]);const other=await joinPeer.json();assert.equal(joinPeer.status(),201);
+ await page.locator('#scenario').selectOption('H1-01.burn-the-darkness');await page.locator('#start').click();await page.waitForFunction(()=>document.querySelector('#status').textContent.startsWith('RUNNING'));
+ const run=new URL(page.url()).searchParams.get('run'),rt=server.contentManager.runs.get(run).runtime,actor=owner.actor;
+ async function tap(selector){const [r]=await Promise.all([page.waitForResponse(x=>x.request().method()==='POST'&&x.url().endsWith('/command')),page.locator(selector).click()]);assert.equal(r.status(),200,await r.text());}
+ async function move(to){const q=[[rt.state.players[actor].nodeRole,[]]],seen=new Set();let route;while(q.length){const [at,steps]=q.shift();if(seen.has(at))continue;seen.add(at);if(at===to){route=steps;break;}for(const[a,b]of rt.room.graph.edges){const next=a===at?b:b===at?a:null;if(next)q.push([next,[...steps,next]]);}}assert.ok(route);for(const node of route){await page.locator('#movement').selectOption(node);await tap('#move');}}
+ async function acquire(type){const item=Object.values(rt.state.items).find(x=>x.typeId===type);assert.ok(item);await move(item.nodeRole);await page.locator('#item').selectOption(item.id);await tap('#acquire');return item;}
+ async function selectUse(item,target){await page.locator('#item').selectOption(item.id);await page.locator('#target').selectOption(target);await tap('#use');}
+ async function snapshot(headers={}){const res=await fetch(`${base}/sandbox/content/api/run/${run}/state`,{headers});assert.equal(res.status,200);return (await res.json()).state;}
+ const headers={authorization:`Bearer ${other.token}`,'x-connection-epoch':String(other.epoch)};
+ const book=await acquire('D48'),next=rt.state.monsters['dev-haunt'].nextNode;await selectUse(book,'monster:dev-haunt');assert.equal(book.uses,0);assert.equal(rt.state.players[actor].sanity,90);
+ await page.waitForFunction(node=>document.querySelector('#itemReveal').textContent.includes(`will move to ${node}`),next);await peer.waitForFunction(()=>document.querySelector('#status').textContent.startsWith('RUNNING'));assert.equal(await peer.locator('#itemReveal').textContent(),'');
+ for(const state of [await snapshot(),await snapshot(headers)]){assert.equal(state.truthRevealItems,undefined);assert.equal(state.players[actor].truthReveal,undefined);}
+ const evidence=path.resolve(__dirname,'../../../../ops/haunt-build/test_runs/browser-truth-reveal');fs.mkdirSync(evidence,{recursive:true});await page.locator('#itemReveal').locator('..').screenshot({path:path.join(evidence,roomId+'-next-node.png')});
+ await tap('#monsterCross');await page.waitForFunction(()=>document.querySelector('#itemReveal').textContent==='');assert.notEqual(rt.state.monsters['dev-haunt'].nextNode,next);
+ await page.locator('#item').selectOption(book.id);await tap('#drop');const token=await acquire('D52');await selectUse(token,'self');assert.equal(token.uses,1);assert.equal(rt.state.players[actor].sanity,90);
+ await page.waitForFunction(()=>document.querySelector('#itemReveal').textContent.includes('Next objective step:'));const hint=await page.locator('#itemReveal').textContent();assert.match(hint,/Restored 10 Sanity/);assert.equal(await peer.locator('#itemReveal').textContent(),'');await page.locator('#itemReveal').locator('..').screenshot({path:path.join(evidence,roomId+'-hint.png')});
+ await page.locator('#checkpoint').click();await page.waitForFunction(()=>document.querySelector('#checkpointInfo').textContent.includes('Saved checkpoint'));await page.reload();await page.waitForFunction(()=>document.querySelector('#itemReveal').textContent.includes('Next objective step:'));assert.equal(await page.locator('#itemReveal').textContent(),hint);assert.equal(token.uses,1);assert.equal(rt.state.players[actor].sanity,90);
+ await tap('#stop');await page.waitForFunction(()=>document.querySelector('#itemReveal').textContent==='');assert.equal(await page.locator('#use').isDisabled(),true);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.deepEqual(errors,[]);
+});

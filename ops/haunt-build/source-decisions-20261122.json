@@ -32,7 +32,7 @@
     },
     {
       "id": "registration-and-proof",
-      "behavior": "Current uncommitted candidate registers68 lab item types (95placements),35 class choices and11 finale slices. Last committed cc96384 has58types/85placements. Presence is not full source, whole-haunt or SYSTEM_VERIFIED acceptance.",
+      "behavior": "CurrentI006candidate70labitemtypes/97placements,35classes,11finales;lastcommitted23e5342has68/95. Presence is not fullsource,wholehaunt orSYSTEM_VERIFIED acceptance.",
       "evidence": "ops/haunt-build/coverage.json"
     },
     {
@@ -80,6 +80,12 @@
       "behavior": "Fifteen DRAFT source rows preserved. Final module has twelve executable partial clauses after independent41/41+14group acceptance. Root candidate registers ten typed DEV consumers. Room is the physical RoomPackage, not an anchor; rally is a cue, not teleportation.",
       "evidence": "ops/haunt-build/reviews/root-items-cleanse-integration.json",
       "scope": "D117 source conflict, D139 missing pending event, D146 missing wear/formation authority blocked. D98 true-overlay and D120 Knowledge consumers absent, both unregistered. Consumer privacy repaired and independently accepted69/69+7probe groups,28stable hashes; shared party curse/panic retained. Actual root447 working-tree regression passes, no Grok/full-item acceptance."
+    },
+    {
+      "id": "I006-truth-consumer-scope",
+      "behavior": "D48 reads actualmonster nextNode untilit changes;D52readsactualcurrent objectivehint andpays10thenrestores10cappedSanity with eligibleprofession hook. Bothuseexactruntimeidentity;private result onlycurrentviewer, strictcheckpointvalidation, STOPcleanup;95-layoutmigrates97.",
+      "evidence": "ops/haunt-build/reviews/sol-items-truth-reveal-consumer-review.json",
+      "scope": "Nine sourcerows preserved;7provider-dependentrows unregistered. ExistingDEVmonsterdata remains shared fortestcontrols;no fullhidden-information/physicalAR/Grokacceptance."
     }
   ],
   "unresolvedConsumers": [
@@ -89,5 +95,5 @@
     "D78 actual external physical-room entry and D163 canonical mirror/window thresholds remain pending.",
     "P004 search history, authoritative round/monster Health and information UI consumers are the next bounded integration batch."
   ],
-  "updatedAt": "2026-11-22T03:48:01.625949+00:00"
+  "updatedAt": "2026-11-22T04:00:49.466977+00:00"
 }

@@ -6,6 +6,7 @@ const P = require('./profession-actions.cjs');
 const Professions = require('./professions.cjs');
 const Wards = require('./ward-items.cjs');
 const Robots = require('./robot-runtime.cjs');
+const Truth = require('./truth-reveal-items.cjs');
 const Cleanse = require('./status-cleanse-items.cjs');
 
 const DEV_MONSTER_ID = 'dev-haunt';
@@ -95,7 +96,7 @@ function setup(rt) {
 }
 function tick(rt) {
   if (!rt?.state || rt.state.lifecycle !== 'RUNNING') return 0;
-  const worldRemoved = W.tickWorldEffects(rt) + Wards.tick(rt) + Cleanse.tick(rt);
+  const worldRemoved = W.tickWorldEffects(rt) + Wards.tick(rt) + Cleanse.tick(rt) + Truth.tick(rt);
   const state = config(rt), before = state.externalStatuses.length;
   state.externalStatuses = state.externalStatuses.filter(x => !Number.isFinite(x.expiresAt) || rt.now() < x.expiresAt);
   return worldRemoved + before - state.externalStatuses.length;
@@ -106,6 +107,7 @@ function temporaryClear(rt) {
   W.resetWorldEffects(rt);
   if (rt.state.wardItemsI004) rt.state.wardItemsI004.effects = [];
   Cleanse.reset(rt);
+  if (rt.state.truthRevealItems) Truth.reset(rt);
   for (const [id, state] of Object.entries(progress)) rt.state.items[id].worldEffectState = state;
   const state = config(rt);
   state.darkness = false;
@@ -191,6 +193,10 @@ function use(rt, id, itemId, target) {
   running(rt);
   const actor = player(rt, id), item = rt.state.items?.[itemId];
   if (!item || item.id !== itemId || item.owner !== id || !Array.isArray(actor.inventory) || !actor.inventory.includes(itemId)) fail('Item not owned');
+  if (C.itemDefinition(item.typeId)?.truthRevealEffect) {
+    Truth.use(rt, id, itemId, target);
+    return true;
+  }
   if (C.itemDefinition(item.typeId)?.cleanseEffect) {
     const transactionAt = rt.now(), transaction = Object.create(rt);
     transaction.now = () => transactionAt;
@@ -350,10 +356,12 @@ function glowing(rt, actorId) {
 }
 function publicSnapshot(rt, state, viewerId) {
   delete state.statusCleanseItems;
+  delete state.truthRevealItems;
   delete state.overlayTruth;
   if (state.worldEffects) delete state.worldEffects.overlayTruth;
   for (const actor of Object.values(state.players || {})) {
     delete actor.cleanse;
+    delete actor.truthReveal;
     if (actor.id !== viewerId && actor.world) {
       delete actor.world.directorMessage;
       delete actor.world.devStatuses;
@@ -368,7 +376,10 @@ function publicSnapshot(rt, state, viewerId) {
     }
     return true;
   });
-  if (viewerId && state.players?.[viewerId]) state.players[viewerId].cleanse = Cleanse.snapshot(rt, viewerId);
+  if (viewerId && state.players?.[viewerId]) {
+    state.players[viewerId].cleanse = Cleanse.snapshot(rt, viewerId);
+    state.players[viewerId].truthReveal = { lastResult: Truth.snapshot(rt, viewerId).lastResult };
+  }
   return state;
 }
 function snapshot(rt, participant) {

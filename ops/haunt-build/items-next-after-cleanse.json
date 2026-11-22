@@ -1,0 +1,190 @@
+{
+  "schema": "haunt-build/item-batch-proposal/1",
+  "proposalId": "I-006-truth-reveal",
+  "status": "PROPOSED_READ_ONLY",
+  "workspace": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "verifiedHead": "206d1f1588897f98cced20a0de2bc1780d013f91",
+  "scope": "A source-backed truth, inspection, and reveal batch. No gameplay code or queue state changed.",
+  "source": {
+    "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "sha256": "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779",
+    "statusRule": "The canonical full-roster item records mark these rows DRAFT proposal. Do not promote them to locked/playable based on this proposal."
+  },
+  "inventory": {
+    "registeredItemCount": 58,
+    "registeredIdsReadFrom": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs:itemTypes",
+    "excludedI005Ids": ["D08", "D117", "D120", "D139", "D146", "D147", "D149", "D150", "D179", "D33", "D72", "D86", "D88", "D92", "D98"],
+    "activeOrReviewQueueLocksChecked": ["I-001-support", "I-002-world", "I-004-wards-cleanse", "I-005-typed-cleanse-protection"],
+    "queueNote": "No proposed ID overlaps the current active/review item IDs. The old generic I-006-source-batch is READY with D87-D107; it does not overlap this proposal, but root should reconcile its generic reservation before dispatch."
+  },
+  "proposedModuleFiles": [
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.test.cjs"
+  ],
+  "existingConsumerPath": [
+    "D48 can consume the existing monster.nextNode authority and the established private reveal/vision path in world-effects.cjs; its result should expire when that authoritative next-node value changes, not after an invented timer.",
+    "D52 can reuse profession-information.cjs objectiveHint(rt) plus the existing Sanity restoration path. Keep hint private to the user; the +10 Sanity is directly testable.",
+    "D158/D167/D185 can use one strict authoritative truth-test provider for real-versus-Director-fake results. The provider must reject targets without an explicit real/fake classification; never infer authenticity from species or node.",
+    "D178/D195 can use the true-view/reflection authority introduced by I-005 D98, with the source-defined 10-second projection and existing private vision/snapshot path. D195 requires a mirror anchor.",
+    "D44/D54 require explicit typed truth-evidence and monster-history/clue providers before their named results can be consumed. Do not emit a plausible-looking but unsupported answer."
+  ],
+  "records": [
+    {
+      "id": "D44",
+      "name": "Testimony Mic",
+      "status": "DRAFT proposal",
+      "sourceLocator": "Item Buff Table and Profession Passives.md:101",
+      "sourceRowSha256": "A908F5903E61A52AE848EBFB1CBF6CC9164040423BB5E71C1014878891CC121A",
+      "sourceRow": "| D44 | Testimony Mic | Mega Church | Speak one true statement into the mic: reveal one lie, fake noise, or false Director message | 2 | Instant / 20s cooldown | 15 | Ghost Curse / A4 Possessor | Fake view, fake teammate | Unique | A testimony is telling the truth out loud in front of everyone, so the truth it speaks exposes a lie. |",
+      "belief": "Mega Church",
+      "primaryHaunt": "Ghost Curse / A4 Possessor",
+      "counterTarget": "Fake view, fake teammate",
+      "operation": "Use an explicit true-statement/evidence target; reveal exactly one authoritative lie, fake-noise source, or false Director message. No arbitrary player-entered statement should certify truth.",
+      "parameters": {"uses": 2, "durationMs": 0, "cooldownMs": 20000, "sanityCost": 15},
+      "partialOrDependency": "Source does not specify how the user selects among lie, fake noise, or false Director message, or the scope of the revealed result. Needs typed evidence IDs and a private reveal consumer."
+    },
+    {
+      "id": "D48",
+      "name": "Sermon Series Booklet",
+      "status": "DRAFT proposal",
+      "sourceLocator": "Item Buff Table and Profession Passives.md:105",
+      "sourceRowSha256": "DAFFE786660E6D7CCF1D8323D0A2E05A1CA96E9B04894097C4432E546C0963F9",
+      "sourceRow": "| D48 | Sermon Series Booklet | Mega Church | Read the booklet: its theme matches the haunt, reveal the monster's next node | 1 | Instant / 15s cooldown | 10 | Alien / A12 Hive Mind | Hidden monster movement | Unique | A sermon series teaches one theme for weeks until you know it by heart, so the booklet tells you what the monster does next. |",
+      "belief": "Mega Church",
+      "primaryHaunt": "Alien / A12 Hive Mind",
+      "counterTarget": "Hidden monster movement",
+      "operation": "Private instant reveal of the authoritative monster nextNode for the actor's current haunt. The reveal remains valid only while that nextNode is unchanged.",
+      "parameters": {"uses": 1, "durationMs": 0, "cooldownMs": 15000, "sanityCost": 10},
+      "partialOrDependency": "Requires an active monster with a finite authoritative nextNode. Source gives no independent reveal timeout; invalidate on node update rather than inventing one."
+    },
+    {
+      "id": "D52",
+      "name": "Book of Mormon Token",
+      "status": "DRAFT proposal",
+      "sourceLocator": "Item Buff Table and Profession Passives.md:109",
+      "sourceRowSha256": "8033F2638ECC3EDBB32F67F67EC00E0ED64FA18C0461DD0A25FCE7B78E7BAEF3",
+      "sourceRow": "| D52 | Book of Mormon Token | Mormon | Read the token: reveal one true hint and calm the haunting (+10 Sanity) — reading only, never a weapon | 2 | Instant / 15s cooldown | 10 | Ghost Curse / A6 Ritual/Banish/Proof | Fake view, panic | Unique | Scripture is read for guidance and comfort, so reading it gives you a true hint and steadies you. |",
+      "belief": "Mormon",
+      "primaryHaunt": "Ghost Curse / A6 Ritual/Banish/Proof",
+      "counterTarget": "Fake view, panic",
+      "operation": "Private true objective hint to the actor, plus exactly +10 Sanity; this is a read action and has no attack target or damage operation.",
+      "parameters": {"uses": 2, "durationMs": 0, "cooldownMs": 15000, "sanityCost": 10, "sanityDelta": 10},
+      "partialOrDependency": "The phrase 'calm the haunting' has no quantified effect in this row; implement only the explicit true hint and +10 Sanity unless another locked source defines the additional effect."
+    },
+    {
+      "id": "D54",
+      "name": "Family History Chart",
+      "status": "DRAFT proposal",
+      "sourceLocator": "Item Buff Table and Profession Passives.md:111",
+      "sourceRowSha256": "A82F9EE48283A340FB9E7CB97964AE01CB9E9C318F79789034C60ABF9F95B4CA",
+      "sourceRow": "| D54 | Family History Chart | Mormon | Unroll the chart over a table: show which rooms the monster visited and one clue left by the dead | 1 | Instant / 15s cooldown | 10 | Lovecraft / A6 Ritual/Banish/Proof | Hidden monster path | Unique | Family history traces where your people have been, so the chart traces where the monster has been. |",
+      "belief": "Mormon",
+      "primaryHaunt": "Lovecraft / A6 Ritual/Banish/Proof",
+      "counterTarget": "Hidden monster path",
+      "operation": "Private inspection result containing the actual monster-visited room history and one source-authored clue left by the dead.",
+      "parameters": {"uses": 1, "durationMs": 0, "cooldownMs": 15000, "sanityCost": 10},
+      "partialOrDependency": "Current world runtime exposes current/previous/next nodes but no authoritative full room-visit history or dead-clue source. Both providers are required; do not synthesize a path or clue."
+    },
+    {
+      "id": "D158",
+      "name": "Chemtrail Sample",
+      "status": "DRAFT proposal; preserved C4 defining-item correction D168* -> D158",
+      "sourceLocator": "Item Buff Table and Profession Passives.md:215",
+      "sourceRowSha256": "09C86AEE161989E3631EBC9856C7477220573DF346FAE6AD9A890C4B1FF71134",
+      "sourceRow": "| D158 | Chemtrail Sample | Conspiracy Theorist | Throw the sample at a monster to reveal whether it is real or a Director fake, once per haunt. **Preserved from C4 §2.2 defining item (D168* corrected to D158).** | 1 | Instant / — | 10 | Alien, A12 Hive Mind | Fake / hive mimic | Unique | A chemtrail sample is supposed residue of secret spraying, so players know throwing it tests what the thing really is. |",
+      "belief": "Conspiracy Theorist",
+      "primaryHaunt": "Alien, A12 Hive Mind",
+      "counterTarget": "Fake / hive mimic",
+      "operation": "Instant private true/fake result for an explicitly classified monster; enforce one use per haunt.",
+      "parameters": {"uses": 1, "durationMs": 0, "cooldownMs": 0, "sanityCost": 10, "perHauntLimit": 1},
+      "partialOrDependency": "Needs authoritative Director-fake classification and stable haunt identity. Do not infer a fake from monster species or appearance."
+    },
+    {
+      "id": "D167",
+      "name": "Profit Scale",
+      "status": "DRAFT proposal",
+      "sourceLocator": "Item Buff Table and Profession Passives.md:224",
+      "sourceRowSha256": "1027417EC20749DA1BA3E0140535D711A035A95DBC0C187415F68F97CADAA215",
+      "sourceRow": "| D167 | Profit Scale | BAAL-lance | Reveal (Truth test): weigh the monster in view — the scale tips to show whether it is real or a Director fake. | 2 | Instant reveal / 15s cooldown | 10 | Ghost Curse / A4 Possessor | Fake monster / fake view | Unique | Everyone knows scales weigh what is real against what is not, so a profit scale weighs a monster the same way. |",
+      "belief": "BAAL-lance",
+      "primaryHaunt": "Ghost Curse / A4 Possessor",
+      "counterTarget": "Fake monster / fake view",
+      "operation": "Instant private true/fake result for an explicitly classified monster currently in the actor's view.",
+      "parameters": {"uses": 2, "durationMs": 0, "cooldownMs": 15000, "sanityCost": 10},
+      "partialOrDependency": "Needs authoritative classification plus actual view/visibility validation; no result when the target is absent or not in view."
+    },
+    {
+      "id": "D178",
+      "name": "Fake News Stamp",
+      "status": "DRAFT proposal",
+      "sourceLocator": "Item Buff Table and Profession Passives.md:235",
+      "sourceRowSha256": "722A32BDDDFFA933A6DB9AAF47A7DCB08BB218EB90EAB253D86481FDEF3319CC",
+      "sourceRow": "| D178 | Fake News Stamp | MAGA | Reveal: stamp one AR view as fake — the true view shows for 10s, countering a fake monster or fake wall. | 2 | 10s / 15s cooldown | 10 | Lovecraft / A4 Possessor | Fake view / fake wall | Unique | Everyone knows \"fake news\" means calling out something false, so the stamp calls out a false view. |",
+      "belief": "MAGA",
+      "primaryHaunt": "Lovecraft / A4 Possessor",
+      "counterTarget": "Fake view / fake wall",
+      "operation": "Select one active fake AR view and show its authoritative true view to the actor for 10 seconds.",
+      "parameters": {"uses": 2, "durationMs": 10000, "cooldownMs": 15000, "sanityCost": 10},
+      "partialOrDependency": "Needs a fake-view record with an authoritative true-view projection and a private vision consumer. The action must reject when the supplied view is not fake."
+    },
+    {
+      "id": "D185",
+      "name": "Stonewall Brick Token",
+      "status": "DRAFT proposal",
+      "sourceLocator": "Item Buff Table and Profession Passives.md:242",
+      "sourceRowSha256": "052F44B8A8BF23F7413E1E02063895FC2688A75244125ABA14A24CACF218FF19",
+      "sourceRow": "| D185 | Stonewall Brick Token | LGBTQ+ | Reveal (Truth test): throw the brick at a monster or view — it reveals whether it is real or a Director fake. | 2 | Instant / 15s cooldown | 10 | Lovecraft / A4 Possessor | Fake monster / fake view | Unique | Everyone knows the Stonewall brick was thrown back at what was attacking the community, so throwing it tests what is really attacking you. |",
+      "belief": "LGBTQ+",
+      "primaryHaunt": "Lovecraft / A4 Possessor",
+      "counterTarget": "Fake monster / fake view",
+      "operation": "Instant private true/fake result for an explicitly classified visible monster or AR view.",
+      "parameters": {"uses": 2, "durationMs": 0, "cooldownMs": 15000, "sanityCost": 10},
+      "partialOrDependency": "Needs authoritative monster/view classification and current visibility. The row says 'throw' but defines no damage; do not add damage."
+    },
+    {
+      "id": "D195",
+      "name": "Mirror Selfie Token",
+      "status": "DRAFT proposal",
+      "sourceLocator": "Item Buff Table and Profession Passives.md:252",
+      "sourceRowSha256": "490F651DAA5A99825E5CF4F6F1635E8B770295AAF20EBF196F164A8E6960D056",
+      "sourceRow": "| D195 | Mirror Selfie Token | Gymbro | Reveal: take the selfie at a mirror anchor — the true reflection shows for 10s. | 2 | 10s / 15s cooldown | 10 | Lovecraft / A4 Possessor | Mirror monster | Partial overlap with Bagua Mirror D81 (reveal true reflection, no deflect) — see open locks | Everyone knows a mirror selfie is how you check how you really look, so it checks how the mirror really looks. |",
+      "belief": "Gymbro",
+      "primaryHaunt": "Lovecraft / A4 Possessor",
+      "counterTarget": "Mirror monster",
+      "reskinOrOverlap": "Partial overlap with Bagua Mirror D81; source explicitly says true reflection, no deflect. Reconcile D81 before promotion.",
+      "operation": "At a valid mirror anchor, show the authoritative true reflection privately to the actor for exactly 10 seconds.",
+      "parameters": {"uses": 2, "durationMs": 10000, "cooldownMs": 15000, "sanityCost": 10},
+      "partialOrDependency": "Source explicitly excludes deflection. Requires authoritative mirror-anchor classification and a true-reflection provider; Bagua Mirror D81 overlap should be reconciled before promotion."
+    }
+  ],
+  "deferredCandidates": [
+    {"id": "D38", "reason": "Its source says 'once' while the row lists two uses, and its door/clue/claim truth targets plus safe-threshold behavior need source/consumer decisions."},
+    {"id": "D169", "reason": "Already registered in I-001."},
+    {"id": "D81", "reason": "Referenced as an overlap by D195 but not a source-complete truth/reveal candidate in this proposed batch; reconcile the D81 lock first."}
+  ],
+  "proposedMeaningfulTests": [
+    "D48 reveals only the active monster's authoritative nextNode; absent monster or missing nextNode rejects with no charge; changing nextNode invalidates the prior result.",
+    "D52 returns actor-private true hint and applies exactly +10 Sanity; hint absence or invalid actor rejects before cost/use; verify read-only and non-weapon behavior.",
+    "D54 displays only recorded visited rooms and one recorded dead clue; absent history/clue provider rejects without fabricated output.",
+    "D158 enforces one per haunt across duplicate copies and rejects unclassified monsters without cost/use mutation.",
+    "D167/D185 distinguish authoritative real vs fake values and reject wrong visibility/target-kind without charging.",
+    "D178/D195 expose only the authoritative true view/reflection until exactly 10,000 ms; reject non-fake views, non-mirror anchors, and stale/forged authority without charge.",
+    "D44 reveals only one matching authoritative evidence record; wrong evidence category or arbitrary user text rejects with cost/uses unchanged.",
+    "For every action, verify STOP/READY rejection, cooldown boundary, exhausted stock, JSON save/restore, and private-result redaction from other players and public events."
+  ],
+  "proposedNextOwnedFiles": [
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.test.cjs",
+    "ops/haunt-build/items-truth-reveal-lane.json"
+  ],
+  "verification": {
+    "branchAndHeadVerified": true,
+    "catalogIdsChecked": true,
+    "activeReviewQueueLocksChecked": true,
+    "sourceRowHashesCalculated": true,
+    "codeOrQueueMutated": false
+  }
+}

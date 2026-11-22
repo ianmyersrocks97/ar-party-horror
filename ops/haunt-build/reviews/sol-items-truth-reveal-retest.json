@@ -1,0 +1,336 @@
+{
+  "schema": "haunt-independent-source-module-retest/v1",
+  "status": "ACCEPTED_SCOPED_I006_MODULE_FOR_CONSUMER_INTEGRATION",
+  "sealedAt": "2026-11-22T03:51:00.499463+00:00",
+  "reviewer": {
+    "identity": "/root/sol_contracts",
+    "role": "independent source/API reviewer",
+    "model": "GPT-6.1 Sol",
+    "trustLimit": "Self-recorded reviewer/result. StrictJSONschema is not cryptographic author/truth provenance; no external reviewer verdict asserted."
+  },
+  "target": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "headAtStart": "cc96384441f6d815d166b15b69fe8a19e8ee5bb5",
+    "headAtSeal": "23e534243d436a959dfabee986e788dc859901f6"
+  },
+  "scope": "Nine sourceDRAFT rows module/data only. D48/D52 eligible for separate rootconsumer integration; sevenprovider rows remainpending. No publicplayability/fullitem/haunt/system promotion",
+  "reviewedFreeze": [
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs",
+      "sha256": "7310e19c7039a5f9c56e16bedd2f56b18a310675814abd1f257cebc912faa528"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json",
+      "sha256": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.test.cjs",
+      "sha256": "f5cad1a8de34815267ed926de7edb9d5bcdf349ccb57491a021343b6adf50e35"
+    }
+  ],
+  "originalEvidencePreserved": [
+    {
+      "path": "ops/haunt-build/reviews/sol-items-truth-reveal-review.json",
+      "sha256": "12c5c5a471eedd3d09b9afb88b4ae1692f77f2be89c96b78029618e23ba51189"
+    },
+    {
+      "path": "ops/haunt-build/reviews/sol-items-truth-reveal-probe.cjs",
+      "sha256": "7b4c16fd38e231a2fffa4f8e3baceb2471a28c1e1508920067ef818ea81ada95"
+    },
+    {
+      "path": "ops/haunt-build/reviews/sol-items-truth-reveal-command.log",
+      "sha256": "245a88a7924dd94bd48a9db5ba9ea2025a4fcb42e613580289047758d7d3f36a"
+    }
+  ],
+  "repairReceipt": {
+    "path": "ops/haunt-build/reviews/terra-items-truth-reveal-repair.json",
+    "sha256": "4ba7a3cccd7f783390231889a8d4374363b4a3e4ea52bd811b03d43c21977639"
+  },
+  "findings": [],
+  "repairAcceptance": [
+    {
+      "id": "I006-SOL-01",
+      "result": "RESOLVED",
+      "evidence": "Prepare/apply providers changing phase/STOP/disconnect/itemowner/stateidentity/actoridentity/itemidentity/reset reject beforepayment/event. External authoritativechanges remain. ObjectiveHint/healing callbacks also cannot invalidate finaltransaction unnoticed. Ordinaryproviderclock advances1ms/callback still accepted at1002."
+    },
+    {
+      "id": "I006-SOL-02",
+      "result": "RESOLVED",
+      "evidence": "resetepoch invalidates preparedD48plan, preserves itemstock/Sanity and D158owner-haunt usedcounter. Sameownerothercopy still denied; differentowner retainsindependentbudget."
+    },
+    {
+      "id": "I006-SOL-03",
+      "result": "RESOLVED",
+      "evidence": "Sourceoperation/type/value mismatch, unknownnode, nonbooleantruth, extraresultfield, missingexpiry,zero/extendedexpiry reject in validateState andsnapshot. All9legitimate source resultshapes restore; D178/D195at9999ms visible,at10000ms absent."
+    }
+  ],
+  "verification": {
+    "focused": {
+      "tests": 44,
+      "passed": 44,
+      "failed": 0,
+      "exitCode": 0,
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-information-integration.test.cjs"
+      ]
+    },
+    "independent": {
+      "groups": 10,
+      "passed": 10,
+      "exitCode": 0,
+      "results": [
+        {
+          "name": "ordinary provider clock advance, private results and unchanged source hashes",
+          "passed": true,
+          "rows": 9,
+          "resultAt": 1002
+        },
+        {
+          "name": "apply provider phase STOP actor item and runtime identity changes reject without payment",
+          "passed": true,
+          "resolved": "I006-SOL-01",
+          "rows": [
+            {
+              "change": "phase",
+              "unpaid": true,
+              "noItemUseEvent": true
+            },
+            {
+              "change": "STOP",
+              "unpaid": true,
+              "noItemUseEvent": true
+            },
+            {
+              "change": "disconnect",
+              "unpaid": true,
+              "noItemUseEvent": true
+            },
+            {
+              "change": "item-owner",
+              "unpaid": true,
+              "noItemUseEvent": true
+            },
+            {
+              "change": "state-object",
+              "unpaid": true,
+              "noItemUseEvent": true
+            },
+            {
+              "change": "actor-object",
+              "unpaid": true,
+              "noItemUseEvent": true
+            },
+            {
+              "change": "item-object",
+              "unpaid": true,
+              "noItemUseEvent": true
+            },
+            {
+              "change": "reset",
+              "unpaid": true,
+              "noItemUseEvent": true
+            }
+          ]
+        },
+        {
+          "name": "prepare provider changes authority before plan creation also reject",
+          "passed": true
+        },
+        {
+          "name": "reset invalidates old plan while preserving per-owner per-haunt resources and counters",
+          "passed": true,
+          "resolved": "I006-SOL-02",
+          "ownerBudgetPreserved": true,
+          "otherOwnerIndependent": true
+        },
+        {
+          "name": "malformed source-operation value and source10s lifetime rejected",
+          "passed": true,
+          "resolved": "I006-SOL-03",
+          "rejectedCases": 7
+        },
+        {
+          "name": "every valid source result JSON restores with exact10s projection bounds and private event",
+          "passed": true,
+          "validSourceShapes": 9
+        },
+        {
+          "name": "hint and healing callbacks cannot invalidate final transaction eligibility",
+          "passed": true
+        },
+        {
+          "name": "D48 and D52 ready clauses do not invent damage or source hint",
+          "passed": true
+        },
+        {
+          "name": "D54 table D167 visibility and missing provider are fail closed",
+          "passed": true
+        },
+        {
+          "name": "provider-free restore JSON cannot certify new use, STOP inert and event failure rolls back",
+          "passed": true
+        }
+      ],
+      "probe": {
+        "path": "ops/haunt-build/reviews/sol-items-truth-reveal-retest-probe.cjs",
+        "sha256": "b14687065f7ba3680cf2da903bcf1e5ea3fe4745abd0b725204973e55f5d7802"
+      }
+    },
+    "rawLog": {
+      "path": "ops/haunt-build/reviews/sol-items-truth-reveal-retest-command.log",
+      "sha256": "f7aa2137a4034b7cf05ba618ab5ed00e3577bfc8164306dd9fe006a44cd9381d"
+    },
+    "watchedBefore": {
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs": "7310e19c7039a5f9c56e16bedd2f56b18a310675814abd1f257cebc912faa528",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.test.cjs": "f5cad1a8de34815267ed926de7edb9d5bcdf349ccb57491a021343b6adf50e35",
+      "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "e8ac4fa3d2d61053094adf7a97007623cfc5d49c06c1393b1e95cab6a34ebfab",
+      "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+      "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+      "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-information.cjs": "c255f6a1e8e29ba987945289c746fca7bd7d949e15e9d1c975d61b8462937148",
+      "ops/haunt-build/items-truth-reveal-lane.json": "973ab172666af56d05f0864fe0e2d99bf5cacbfe6cc4aa7142aff23d5bd121fa",
+      "ops/haunt-build/items-next-after-cleanse.json": "444a01e33fcaf80fb1f04bf810fef56b91edb6ad5c1aa9c4b17cc1a2c9e0c262",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+    },
+    "watchedAtSeal": {
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs": "7310e19c7039a5f9c56e16bedd2f56b18a310675814abd1f257cebc912faa528",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.test.cjs": "f5cad1a8de34815267ed926de7edb9d5bcdf349ccb57491a021343b6adf50e35",
+      "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "e8ac4fa3d2d61053094adf7a97007623cfc5d49c06c1393b1e95cab6a34ebfab",
+      "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+      "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+      "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-information.cjs": "c255f6a1e8e29ba987945289c746fca7bd7d949e15e9d1c975d61b8462937148",
+      "ops/haunt-build/items-truth-reveal-lane.json": "973ab172666af56d05f0864fe0e2d99bf5cacbfe6cc4aa7142aff23d5bd121fa",
+      "ops/haunt-build/items-next-after-cleanse.json": "444a01e33fcaf80fb1f04bf810fef56b91edb6ad5c1aa9c4b17cc1a2c9e0c262",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+    },
+    "changed": [],
+    "watchScope": "11directmodule/source/catalog/profession/phase/declaration dependencies unchanged.44focusedtests include adjacentprofession/progression/information regressions; this scope is not a freeze/acceptance of all imported runtime/UI files. Active unrelatedI006/I005futurework excluded.",
+    "harnessErrors": []
+  },
+  "source": {
+    "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "rows": [
+      {
+        "id": "D44",
+        "line": 101,
+        "rowSha256": "a908f5903e61a52ae848ebfb1cbf6cc9164040423bb5e71c1014878891cc121a",
+        "literal": "| D44 | Testimony Mic | Mega Church | Speak one true statement into the mic: reveal one lie, fake noise, or false Director message | 2 | Instant / 20s cooldown | 15 | Ghost Curse / A4 Possessor | Fake view, fake teammate | Unique | A testimony is telling the truth out loud in front of everyone, so the truth it speaks exposes a lie. |",
+        "literalHashVerified": true
+      },
+      {
+        "id": "D48",
+        "line": 105,
+        "rowSha256": "daffe786660e6d7ccf1d8323d0a2e05a1ca96e9b04894097c4432e546c0963f9",
+        "literal": "| D48 | Sermon Series Booklet | Mega Church | Read the booklet: its theme matches the haunt, reveal the monster's next node | 1 | Instant / 15s cooldown | 10 | Alien / A12 Hive Mind | Hidden monster movement | Unique | A sermon series teaches one theme for weeks until you know it by heart, so the booklet tells you what the monster does next. |",
+        "literalHashVerified": true
+      },
+      {
+        "id": "D52",
+        "line": 109,
+        "rowSha256": "8033f2638ecc3edbb32f67f67ec00e0ed64fa18c0461dd0a25fce7b78e7baef3",
+        "literal": "| D52 | Book of Mormon Token | Mormon | Read the token: reveal one true hint and calm the haunting (+10 Sanity) â€” reading only, never a weapon | 2 | Instant / 15s cooldown | 10 | Ghost Curse / A6 Ritual/Banish/Proof | Fake view, panic | Unique | Scripture is read for guidance and comfort, so reading it gives you a true hint and steadies you. |",
+        "literalHashVerified": true
+      },
+      {
+        "id": "D54",
+        "line": 111,
+        "rowSha256": "a82f9ee48283a340fb9e7cb97964ae01cb9e9c318f79789034c60abf9f95b4ca",
+        "literal": "| D54 | Family History Chart | Mormon | Unroll the chart over a table: show which rooms the monster visited and one clue left by the dead | 1 | Instant / 15s cooldown | 10 | Lovecraft / A6 Ritual/Banish/Proof | Hidden monster path | Unique | Family history traces where your people have been, so the chart traces where the monster has been. |",
+        "literalHashVerified": true
+      },
+      {
+        "id": "D158",
+        "line": 215,
+        "rowSha256": "09c86aee161989e3631ebc9856c7477220573df346fae6ad9a890c4b1ff71134",
+        "literal": "| D158 | Chemtrail Sample | Conspiracy Theorist | Throw the sample at a monster to reveal whether it is real or a Director fake, once per haunt. **Preserved from C4 Â§2.2 defining item (D168* corrected to D158).** | 1 | Instant / â€” | 10 | Alien, A12 Hive Mind | Fake / hive mimic | Unique | A chemtrail sample is supposed residue of secret spraying, so players know throwing it tests what the thing really is. |",
+        "literalHashVerified": true
+      },
+      {
+        "id": "D167",
+        "line": 224,
+        "rowSha256": "1027417ec20749da1ba3e0140535d711a035a95dbc0c187415f68f97cadaa215",
+        "literal": "| D167 | Profit Scale | BAAL-lance | Reveal (Truth test): weigh the monster in view â€” the scale tips to show whether it is real or a Director fake. | 2 | Instant reveal / 15s cooldown | 10 | Ghost Curse / A4 Possessor | Fake monster / fake view | Unique | Everyone knows scales weigh what is real against what is not, so a profit scale weighs a monster the same way. |",
+        "literalHashVerified": true
+      },
+      {
+        "id": "D178",
+        "line": 235,
+        "rowSha256": "722a32bdddffa933a6db9aaf47a7dcb08bb218eb90eab253d86481fdef3319cc",
+        "literal": "| D178 | Fake News Stamp | MAGA | Reveal: stamp one AR view as fake â€” the true view shows for 10s, countering a fake monster or fake wall. | 2 | 10s / 15s cooldown | 10 | Lovecraft / A4 Possessor | Fake view / fake wall | Unique | Everyone knows \"fake news\" means calling out something false, so the stamp calls out a false view. |",
+        "literalHashVerified": true
+      },
+      {
+        "id": "D185",
+        "line": 242,
+        "rowSha256": "052f44b8a8bf23f7413e1e02063895fc2688a75244125aba14a24cacf218ff19",
+        "literal": "| D185 | Stonewall Brick Token | LGBTQ+ | Reveal (Truth test): throw the brick at a monster or view â€” it reveals whether it is real or a Director fake. | 2 | Instant / 15s cooldown | 10 | Lovecraft / A4 Possessor | Fake monster / fake view | Unique | Everyone knows the Stonewall brick was thrown back at what was attacking the community, so throwing it tests what is really attacking you. |",
+        "literalHashVerified": true
+      },
+      {
+        "id": "D195",
+        "line": 252,
+        "rowSha256": "490f651daa5a99825e5cf4f6f1635e8b770295aaf20ebf196f164a8e6960d056",
+        "literal": "| D195 | Mirror Selfie Token | Gymbro | Reveal: take the selfie at a mirror anchor â€” the true reflection shows for 10s. | 2 | 10s / 15s cooldown | 10 | Lovecraft / A4 Possessor | Mirror monster | Partial overlap with Bagua Mirror D81 (reveal true reflection, no deflect) â€” see open locks | Everyone knows a mirror selfie is how you check how you really look, so it checks how the mirror really looks. |",
+        "literalHashVerified": true
+      }
+    ]
+  },
+  "sourceClauses": [
+    {
+      "id": "D48",
+      "status": "MODULE_READY_PENDING_ROOT_CONSUMERS",
+      "clause": "Named authoritative monster.nextNode,1use/10Sanity/15sCD. Private result invalidates on nextNode orphasechange, no invented independent timeout."
+    },
+    {
+      "id": "D52",
+      "status": "MODULE_READY_PENDING_ROOT_CONSUMERS",
+      "clause": "One factual objectivehint,+10Sanity after10cost,2uses/15sCD, professionrestoration hook, no weapon/damage. Unquantified calmhauntingextra remainsunclaimed."
+    }
+  ],
+  "providerPendingIDs": [
+    "D44",
+    "D54",
+    "D158",
+    "D167",
+    "D178",
+    "D185",
+    "D195"
+  ],
+  "providerContracts": [
+    "D44trusted true spokenstatement/evidence pairing andactual trigger, not clientassertedtruth; no actualspeech/evidenceprovider integrated.",
+    "D54actualactor-at-table+tableidentity/currentphysicalroom, actualmonster-visitedrooms, oneauthoreddeadclue. No syntheticpath/clue andnoanchors-as-rooms.",
+    "D158perowner perhaunt acrosscopies;phasechange cannotrefreshbudget;campaignpresentnullauthority rejectsfallback. Differentowner separatecopy remainsavailable. Providerclassification absent.",
+    "D167visible classifiedmonster;D185classified monster/view. No truthinferencefromspecies/node; nodamage inferred fromBrickname.",
+    "D178trueprojection fromcertifiedfakeview10s;D195currentmappedmirroranchorreflection10s, no deflect. Private renderer/actualvisibility/reflectionproviders absent."
+  ],
+  "integrationContract": [
+    "Register D48/D52 only after rootactual use/UI/private-snapshot integration; sevenprovider rows remainPENDING_DEPENDENCY. SourceDRAFT labels preserved.",
+    "Module owns cost/uses/spent/cooldown, rootmustnotdoublecharge. CommandIDidempotence/reconnect/checkpointresourcepersistence still requires actual rootconsumer tests.",
+    "Opaque plans/runtime/reset epoch/providerauthority are process-localWeakMaps. Never recreate from clientJSON; providerbinding keyed to exactruntimeobject, not inherited by Object.create(rt).",
+    "Rootmuststrip rawtruthRevealItems globally and expose only snapshot(rt,authenticatedcurrentviewer); publicevents omit factpayload. NoHTTPprojection orbrowser integration reviewed here.",
+    "Valid recorded instantresults may persist in trusted checkpointJSON as historicalprivateknowledge; no providerbinding isrestored andnewprovider-backedusefailclosed. Schema validation proves shape/sourceconsistency only, notwhoauthored/arbitraryfacttruth.",
+    "resetclearsprivateresults, invalidatesplans andpreservesoncePerHauntcounter. Newauthoritativehauntkey enablesnewbudget; do notcallresetorrestoreasresourcefarming.",
+    "Authoritycallbacks must be server-owned freshfacts, sourcepredicates andcurrentphase/target checked. Provider maylegitimatelyadvanceclock; no literalclockequality. Callback-driven eligibilitychange nowrejects withoutcost whilekeepingexternalchange.",
+    "Original laneledger hashes/APIresetdescription are historical; rootshouldrefresh finalreceipt to newmodule/test hashes and counter-preserving reset semantics beforequeueproof."
+  ],
+  "limits": [
+    "No real trustedproviders, actualconsumer/catalog/UI/HTTP wiring, AR/media/table/reflectiontruth, phone/browser orfullhauntproof.",
+    "No new lore/timings/cues or hiddenclassification inferred. Genericcalmhaunting semantics unclaimed beyondsourceSanity.",
+    "Other source/module changes outside thismodule/sourcefreeze are not accepted bythisreview."
+  ],
+  "grok": "ENV_BLOCKED; no Grok/SYSTEM_VERIFIED/fullitem acceptance",
+  "systemVerified": false,
+  "writes": "Only new owned retestJSON/probe/log; historicalevidence preserved, no gameplay/DB/services/commits."
+}

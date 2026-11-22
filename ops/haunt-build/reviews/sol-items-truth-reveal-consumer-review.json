@@ -1,0 +1,228 @@
+{
+  "schema": "haunt-independent-consumer-review/v1",
+  "status": "ACCEPTED_SCOPED_D48_D52_DEV_CONSUMERS",
+  "sealedAt": "2026-11-22T03:59:46.343791+00:00",
+  "reviewer": {
+    "identity": "/root/sol_contracts",
+    "role": "independent source/API/consumer reviewer",
+    "model": "GPT-6.1 Sol",
+    "trustLimit": "Recorded reviewer identity/result, no cryptographic provider provenance or Grok verdict."
+  },
+  "target": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "23e534243d436a959dfabee986e788dc859901f6"
+  },
+  "scope": "Two sourceDRAFT item clauses through actual DEVcommands/HTTP/checkpoint/privateUI, in two named single-physical-room layouts. No wholehidden-informationgame/fullitem/haunt/systempromotion",
+  "registeredIds": [
+    "D48",
+    "D52"
+  ],
+  "unregisteredProviderIds": [
+    "D44",
+    "D54",
+    "D158",
+    "D167",
+    "D178",
+    "D185",
+    "D195"
+  ],
+  "findings": [],
+  "acceptedClauses": [
+    {
+      "id": "D48",
+      "sourceLine": 105,
+      "clause": "Booklet privately reveals named actualmonster.nextNode,1use/10Sanity/15sCD. Node/phase changes invalidate result, no invented timeout.",
+      "actualEvidence": "Bothroomcommands rejectwrongmonster/wrongowner withoutspend, normalmonotonicclockaccepted, duplicatecommandonecharge/use, exactspine nextnode becomesnull after actualmonstercross changesnextNode. Privateclue remainsreader-owned, usageevents omitfactualpayload."
+    },
+    {
+      "id": "D52",
+      "sourceLine": 109,
+      "clause": "Read one factual objectivehint and+10Sanity after10cost capped100,2uses/15sCD; no weapon/damage or addedunquantifiedcalm effect.",
+      "actualEvidence": "Bothrooms firstreadburn-1athall, actual5shold/confirm burnsanchor, secondread aftersourcecooldown revealsburn-2athall-fork. Sanity60unchangednet,uses2->1->0, damageWindowunchanged; Nurse70->80fromsingleeligiblebonus. Cachedread is recorded clue, not a freecontinuous objectivehint."
+    }
+  ],
+  "acceptedConsumerChecks": [
+    "World adapter calls Truth.use exactruntimeidentity, no Object.create transactionauthority bug andno doublecost/stockdecrement. No serverproviderbindings introduced for sevenpendingrows.",
+    "D52 transfer retainsremainingstock/cooldown, newowner getsno previousreader result, cannotreadbeforecooldown, priorreader canretain already-readknowledge. Newread belongsnewowner; no historytransfer throughitem.",
+    "Actual HTTP roomB usecommand+same-IDretry costsoneuse; currentowner getsresult, other/anonymous/stale-epoch responses omitowner.truthReveal/rawtruthRevealItems. Usageevents have no value/hint/nodeRole/result. Existing DEVmonstermetadata intentionallyshared, not a secrecygameclaim.",
+    "Checkpoint invokes strictTruth.validateState, malformedsourceoperation rejected. Paidstock/retryledger/result survivevalidatedrestore; STOPclearsprivateclue withoutrefund;freshnewSession renewsstock.",
+    "Focusedactual exact95->97 layoutmigration tests inbothrooms preserveoldbytes/revision/placements until explicitSave. Catalog70types/97placements, onlytwo truthIDsregistered; sevenproviderIDsundefined.",
+    "Actual app itemRule anditemReveal formatting evaluated withactualsnapshots: targetnamesvaliddevmonster, ownerseesnextnodeclue,peerempty. Two screenshotartifacts visuallychecked against theirdeclaredhashes: D48spine cluewithpaid90Sanity/spentuse, D52trueburn-1hint/10restoredSanity; labels showDRAFTproposal."
+  ],
+  "verification": {
+    "focused": {
+      "tests": 54,
+      "passed": 54,
+      "failed": 0,
+      "exitCode": 0,
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs"
+      ]
+    },
+    "independent": {
+      "groups": 6,
+      "passed": 6,
+      "exitCode": 0,
+      "results": [
+        {
+          "name": "actual D48 ordinary clock target ownership retry and node invalidation both rooms",
+          "passed": true,
+          "bothRooms": true
+        },
+        {
+          "name": "D52 actual objective progression gives fresh second read without damage or doublecost",
+          "passed": true,
+          "bothRooms": true,
+          "secondHintReflectsActualCompletedObjective": true
+        },
+        {
+          "name": "D52 transfer preserves remaining stock/cooldown and previous reader privacy; Nurse applies once",
+          "passed": true,
+          "bothRoomsTransfer": true,
+          "nurseNetBonus": 10
+        },
+        {
+          "name": "checkpoint resources retry strict validation STOP and fresh session plus excluded7",
+          "passed": true,
+          "bothRooms": true
+        },
+        {
+          "name": "actual HTTP commands private result current owner other anonymous stale epochs",
+          "passed": true,
+          "actualHttpCommandAndViews": true,
+          "room": "minotaur-room-b",
+          "oneUseCharged": true
+        },
+        {
+          "name": "actual app clue target and viewer result formatting are private projections",
+          "passed": true,
+          "realAppFunction": true,
+          "existingDevMonsterMetadataShared": true,
+          "newClueViewerOnly": true
+        }
+      ],
+      "probe": {
+        "path": "ops/haunt-build/reviews/sol-items-truth-reveal-consumer-probe.cjs",
+        "sha256": "60f3d5fb7610c9101e5b89701b7e608f32fa90af96746b1c8b3a9a7e9deffd0e"
+      }
+    },
+    "rawLog": {
+      "path": "ops/haunt-build/reviews/sol-items-truth-reveal-consumer-command.log",
+      "sha256": "890df6020cb4cda541ce993cc370b696978d46e7d5f64f2a96d777252a37ed44"
+    },
+    "watchedBefore": {
+      "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "c908e60f8f76d08af381459e8a04137487633f3c8f451d0ed14bb1c5d71f6058",
+      "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "0c4abbfa354fc509819c44a87d28d5e18acef01798ecd02303de61fb37b921cf",
+      "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "0a31c68ec742eb5541aadef8d1bf02ce5e4c1f7823fe4fbe18661539217e98a6",
+      "gameplay-dev/minotaur-scene/sandbox/content/index.html": "b058426c65785b2266e8a0de2a16fe3477a97414a27518e5deb10efe3fbf664e",
+      "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "068e65b015596e13d080e513353eaf0eea1849e654f4a1ecfa1e30fd76daedad",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "5fa4c3ea4aed0f5847df5cb25efd7ec3ff618cfd4c6206207a6a94359dc25b45",
+      "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "c275e47cc17b3f4075710aa2459549ee64490c12d9562baccb8ea1513f01a6fd",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs": "d3822f9db35ff67116c08d8502077124b202264298d7bb504b76062ce198cade",
+      "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "8311d199c41bf74ee4533022f01356b308934966c22c1d06943c5b4f6e68ce00",
+      "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "ccbd16fadb0eb371d16da934d2045416b2aa7cc33d877cbb82e83fec6aeffd87",
+      "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "46247c8b6850ae5f8be4b651b6ef6603cc8a67e7116c1539aa5a60057ac7e36e",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs": "7310e19c7039a5f9c56e16bedd2f56b18a310675814abd1f257cebc912faa528",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.test.cjs": "f5cad1a8de34815267ed926de7edb9d5bcdf349ccb57491a021343b6adf50e35",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-runtime.test.cjs": "56b90219544bf0e4f46a1e9961fad1131c5b50ce98f3b240fe89dbcf56fed8b9",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal.browser.test.cjs": "77d4d6bd2816ed4edaad36c9328b2bc3c1b6c2c436c83fea2b329c553dedcd96",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "31fd4fe8847de80929ab2f4e500f672a4e55184a45c1972797ea3303055c4395",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "dac6750af2413b50ce6496c34c72ac68c4151d14b38d744b085b88c604f583a3",
+      "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+      "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs": "8f4c6010f8fac5500680367a118199f988a3fad8813da141644289f9ed6cf319",
+      "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs": "990260648b704e4913c67dd61f2bd76ac2827ae5d86635ac2df0dfdbc0f4ef5f",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+    },
+    "watchedAtSeal": {
+      "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "c908e60f8f76d08af381459e8a04137487633f3c8f451d0ed14bb1c5d71f6058",
+      "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "0c4abbfa354fc509819c44a87d28d5e18acef01798ecd02303de61fb37b921cf",
+      "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "0a31c68ec742eb5541aadef8d1bf02ce5e4c1f7823fe4fbe18661539217e98a6",
+      "gameplay-dev/minotaur-scene/sandbox/content/index.html": "b058426c65785b2266e8a0de2a16fe3477a97414a27518e5deb10efe3fbf664e",
+      "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "068e65b015596e13d080e513353eaf0eea1849e654f4a1ecfa1e30fd76daedad",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "5fa4c3ea4aed0f5847df5cb25efd7ec3ff618cfd4c6206207a6a94359dc25b45",
+      "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "c275e47cc17b3f4075710aa2459549ee64490c12d9562baccb8ea1513f01a6fd",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs": "d3822f9db35ff67116c08d8502077124b202264298d7bb504b76062ce198cade",
+      "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "8311d199c41bf74ee4533022f01356b308934966c22c1d06943c5b4f6e68ce00",
+      "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "ccbd16fadb0eb371d16da934d2045416b2aa7cc33d877cbb82e83fec6aeffd87",
+      "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "46247c8b6850ae5f8be4b651b6ef6603cc8a67e7116c1539aa5a60057ac7e36e",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs": "7310e19c7039a5f9c56e16bedd2f56b18a310675814abd1f257cebc912faa528",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.test.cjs": "f5cad1a8de34815267ed926de7edb9d5bcdf349ccb57491a021343b6adf50e35",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-runtime.test.cjs": "56b90219544bf0e4f46a1e9961fad1131c5b50ce98f3b240fe89dbcf56fed8b9",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal.browser.test.cjs": "77d4d6bd2816ed4edaad36c9328b2bc3c1b6c2c436c83fea2b329c553dedcd96",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "31fd4fe8847de80929ab2f4e500f672a4e55184a45c1972797ea3303055c4395",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "dac6750af2413b50ce6496c34c72ac68c4151d14b38d744b085b88c604f583a3",
+      "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+      "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs": "8f4c6010f8fac5500680367a118199f988a3fad8813da141644289f9ed6cf319",
+      "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs": "990260648b704e4913c67dd61f2bd76ac2827ae5d86635ac2df0dfdbc0f4ef5f",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+    },
+    "changed": [],
+    "harnessErrors": [],
+    "browser": {
+      "receipt": "ops/haunt-build/reviews/terra-items-truth-reveal-browser.json",
+      "sha256": "533e8ffb516072140b1e6b1e2ad3f8e1a710846777420370a8eb2bd9550a4365",
+      "reportedPassed": 2,
+      "reportedFailed": 0,
+      "testSha256": "77d4d6bd2816ed4edaad36c9328b2bc3c1b6c2c436c83fea2b329c553dedcd96",
+      "attribution": "Terraexecuted actualephemeral390pxChromium controls inbothrooms. Sol inspectedreceipt/test andtwoexacthashscreenshots, butdidnot execute/browserorphysicalphoneactions here.",
+      "screenshotsViewed": [
+        {
+          "path": "ops/haunt-build/test_runs/browser-truth-reveal/minotaur-room-a-next-node.png",
+          "sha256": "c759d11cf603b16d8650891d8a874c3ff4795831eeaf3a7c577c950ad3444a8e"
+        },
+        {
+          "path": "ops/haunt-build/test_runs/browser-truth-reveal/minotaur-room-b-hint.png",
+          "sha256": "5ee065fd0d9cca93444de32e7c3db841b55abf79fb9bd99071da56f9a3056874"
+        }
+      ]
+    }
+  },
+  "source": {
+    "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "rows": [
+      {
+        "id": "D48",
+        "line": 105
+      },
+      {
+        "id": "D52",
+        "line": 109
+      }
+    ],
+    "status": "DRAFT proposal"
+  },
+  "moduleReview": {
+    "path": "ops/haunt-build/reviews/sol-items-truth-reveal-retest.json",
+    "sha256": "af6af7a4663d9b110d2d3b44e5a379c57bc50a103c2d7e53f8d3f044c9d6a35b"
+  },
+  "rootReceipt": {
+    "path": "ops/haunt-build/reviews/root-items-truth-reveal-integration.json",
+    "sha256": "f68737f92137616de5970a94e5ed45a332509722e5609fe2f4ee3d53b197b940"
+  },
+  "limits": [
+    "SevenD44/D54/D158/D167/D178/D185/D195 remainPENDING_DEPENDENCY/unregistered; no realtruthclassification/media/table/history/reflection/visualprovider proof.",
+    "D48/D52 sourceclauses acceptedonly currentDEVfixturemechanics, no inventedcalmhauntingeffect orcompletehaunt progression.",
+    "Existing shared DEVmonster configuration still reveals simulatednextnode andothermetadata; newreadresult privacy doesnotmake entiregamehiddeninformation.",
+    "Anchorsareonephysicalroom; namedA/B arelayouts, notmultiroomAR orphysicalphonemeasurements.",
+    "Rootbroadnonbrowser run notexecuted/claimed bythisreview; no livepublicrelease/services/deploy orGrok/systemacceptance."
+  ],
+  "grok": "ENV_BLOCKED; no Grok or SYSTEM_VERIFIED claim",
+  "systemVerified": false,
+  "writes": "Only new owned consumerreview/probe/rawlog; historicalevidence preserved; no gameplay/DB/services/queue/commits."
+}

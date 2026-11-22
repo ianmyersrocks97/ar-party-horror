@@ -1,0 +1,103 @@
+{
+  "schema": "haunt-build/profession-batch-selection/1",
+  "selection": "NO_UNLOCKED_10_TO_30_TIER_BATCH",
+  "workspace": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "selectionBaseHead": "cc96384441f6d815d166b15b69fe8a19e8ee5bb5",
+  "headAtOutputVerification": "23e534243d436a959dfabee986e788dc859901f6",
+  "source": {
+    "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "sha256": "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779"
+  },
+  "registryAndQueueFinding": {
+    "currentProfessionTierRegistry": "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs",
+    "currentProfessionHooks": [
+      "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-information.cjs"
+    ],
+    "queue": "ops/haunt-build/work_queue.jsonl",
+    "locks": [
+      {
+        "job": "P-001-tiers",
+        "state": "REVIEW",
+        "relevantEntries": ["tier:profession-5:3"]
+      },
+      {
+        "job": "P-004-source-batch",
+        "state": "READY",
+        "relevantEntries": ["tier:profession-27:1", "tier:profession-27:2", "tier:profession-27:3"]
+      },
+      {
+        "job": "P-005-source-batch",
+        "state": "READY",
+        "relevantEntries": ["tier:profession-39:1", "tier:profession-39:2", "tier:profession-39:3"]
+      }
+    ],
+    "reason": "The remaining source-covered tier records are either already implemented, are in P-001 REVIEW, or are reserved by P-002 through P-012 READY source batches. No additional 10-30-tier batch can be proposed without overlapping a reservation or counting already-implemented clauses. P-004 information records are deliberately excluded."
+  },
+  "smallestConcreteFollowup": {
+    "kind": "missing_consumer_for_existing_partial_tier",
+    "status": "not a new batch; candidate is locked in P-001 REVIEW and requires coordinator reconciliation before assignment",
+    "tier": "profession-5:T3",
+    "profession": "Tattoo Artist",
+    "sourceHeading": "## 5. Tattoo Artist — \"Thick Skin\" [PROPOSED]",
+    "sourceStatus": "PROPOSED",
+    "sourceLocator": 351,
+    "sourceRowSha256": "07CF80974FB76317EC6AFBA09855A794CD1B575A783636587B97CEE0F5ED850B",
+    "sourceText": "| T3 | Thick Skin | The first 30 damage you take in a haunt is absorbed by your ink, and your tattoos glow when the monster is within one node (warning). |",
+    "alreadySupportedClause": {
+      "sourceText": "The first 30 damage you take in a haunt is absorbed by your ink",
+      "consumer": "progression.cjs absorbHealthDamage; tier-runtime.cjs damageHealth; ContentRuntime.damage",
+      "currentRegistry": "profession-5 T3 has healthDamagePool:30 but remains partial because the warning clause is missing"
+    },
+    "missingClause": {
+      "sourceText": "your tattoos glow when the monster is within one node (warning)",
+      "availableAuthoritativeInputs": [
+        "actor nodeRole from runtime player state",
+        "monster nodeRole from runtime state.monsters",
+        "allowed node adjacency from room.graph.edges"
+      ],
+      "consumer": "private actor snapshot/projection; return a boolean warning only, with no monster identity or location beyond the source's warning",
+      "sourceAmbiguity": "The row does not define whether a monster on the actor's exact node counts as 'within one node'; use graph distance at most one only after that narrow interpretation is accepted."
+    },
+    "smallestOwnedCandidateFilesIfReleased": [
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-proximity.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-proximity.test.cjs"
+    ],
+    "integrationPaths": [
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs",
+        "work": "Add only the source-gated private warning to the requesting actor's profession/world snapshot; never put it in shared events or other players' snapshots."
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs",
+        "work": "Keep T3 unavailable until both the existing 30-point once-per-haunt absorption and the warning consumer are implemented and tested."
+      }
+    ],
+    "meaningfulTests": [
+      "T3 warning is true for an authoritative same/adjacent-node monster and false for a monster farther away; verify exact-node interpretation separately.",
+      "T1/T2 never receive the T3 warning; T3 actors receive no warning when there is no monster or monster position is missing/invalid.",
+      "Only the requesting actor's snapshot contains the warning; public events and another actor's snapshot contain neither warning nor monster identity/location.",
+      "A terminal or incomplete runtime snapshot is read-only and cannot initialize/alter profession counters; existing T3 30-point absorption still applies once per haunt after unlock."
+    ]
+  },
+  "candidateFilesForFutureImplementation": {
+    "newExclusiveFiles": [
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-proximity.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-proximity.test.cjs"
+    ],
+    "sharedIntegrationWouldRequireCoordinatorAssignment": true,
+    "noGameplayOrQueueChangesMade": true
+  },
+  "verification": {
+    "branchVerified": true,
+    "baseHeadVerifiedAtStart": true,
+    "headChangedDuringReadOnlyWork": "Root concurrently committed typed cleanse/protection integration; output was verified at 23e534243d436a959dfabee986e788dc859901f6.",
+    "queueAndReadyJobsInspected": true,
+    "implementationOrTestsRun": false,
+    "note": "Read-only selection. The one-tier follow-up is a concrete missing consumer, not a claimed 10-30-tier batch; it remains locked until P-001 review/reconciliation resolves."
+  }
+}

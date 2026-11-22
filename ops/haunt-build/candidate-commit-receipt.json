@@ -1,22 +1,32 @@
 {
   "schema": "haunt-candidate-commit/1",
-  "at": "2026-11-22T03:23:05.018622+00:00",
-  "commit": "cc96384441f6d815d166b15b69fe8a19e8ee5bb5",
-  "scope": "PARTIAL_LOCAL_H022_C006_CANDIDATE",
+  "at": "2026-11-22T03:50:45.929307+00:00",
+  "commit": "23e534243d436a959dfabee986e788dc859901f6",
+  "scope": "PARTIAL_LOCAL_I005_TEN_ID_DEV_CONSUMER_CANDIDATE",
   "live": false,
-  "previousCandidate": "206d1f1588897f98cced20a0de2bc1780d013f91",
-  "postCommitSmoke": {
-    "evidence": "ops/haunt-build/test_runs/robot-commit-smoke-JS9OHt/result.json",
-    "sha256": "509b5a505974ccfa0eebd0de408cf63510a829875ad9db8c9e642bee6b341a4c",
-    "status": "PASS",
-    "passed": 46,
-    "failed": 0,
-    "scope": "Robot source module, actual command runtime and both emulated 390px phone layouts at committed candidate."
-  },
+  "previousCandidate": "cc96384441f6d815d166b15b69fe8a19e8ee5bb5",
+  "postCommitChecks": [
+    {
+      "evidence": "ops/haunt-build/test_runs/cleanse-commit-semantic-QPshaE/result.json",
+      "sha256": "af8a985018697fa8013390b669deb4581e3204352e4041b5ec72059017210764",
+      "passed": 435,
+      "failed": 0,
+      "status": "PASS",
+      "scope": "All committed nonbrowser content tests, excluding unregistered I006"
+    },
+    {
+      "evidence": "ops/haunt-build/test_runs/cleanse-commit-phone-xsrS3o/result.json",
+      "sha256": "c78abc97a9eca2143723dea80989e5d122549b38237d4af08508fa2e049276df",
+      "passed": 9,
+      "failed": 0,
+      "status": "PASS",
+      "scope": "Two390px rooms each cleanse, robot, profession, ward plus two-participant world alarm; emulated, not physical"
+    }
+  ],
   "review": {
-    "evidence": "ops/haunt-build/reviews/sol-robot-runtime-retest.json",
-    "sha256": "c23ae11463c344a21c8305da7b59e06311261fdee3a644c370c2bbcf0c6f363d",
-    "verdict": "ACCEPTED_SCOPED_C006_DEV_CONSUMER_REPAIR",
+    "evidence": "ops/haunt-build/reviews/sol-items-cleanse-consumer-retest.json",
+    "sha256": "d6fccce2b601a0ab5aa9d2891c3fd808fc22b3428355deece37f55b70f7ff50b",
+    "verdict": "ACCEPTED_SCOPED_TEN_ID_DEV_CONSUMER_INTEGRATION",
     "grok": "ENV_BLOCKED"
   },
   "fullRosterPromotion": false
