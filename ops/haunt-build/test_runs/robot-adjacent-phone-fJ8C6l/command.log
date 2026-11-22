@@ -1,0 +1,11 @@
+✔ phone ward controls render light and checked anchors, block fake audio, and resume: minotaur-room-a (4440.2546ms)
+✔ phone ward controls render light and checked anchors, block fake audio, and resume: minotaur-room-b (4489.6683ms)
+✔ two mobile participants use world effects and hear a real alarm once without replay on reload (6051.8629ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15666.2921

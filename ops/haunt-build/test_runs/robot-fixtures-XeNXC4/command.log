@@ -1,0 +1,26 @@
+✔ content catalog, authenticated participant commands and editable room layouts are served over ephemeral HTTP (134.9112ms)
+✔ HTTP body limit and one-hour content-session pruning keep the DEV manager bounded (21.6005ms)
+✔ resume preserves actor, rejects stale connection and close clears only its manager (74.0383ms)
+✔ idle lease disconnects an actor and cancels its active hold (40.6946ms)
+✔ failed joins never allocate credentials and manager cap remains bounded (99.95ms)
+✔ unauthenticated STOP cannot bypass a full retry cache (1563.5757ms)
+✔ Light the Ritual: every selectable class can use support items, retain state on reconnect, and stop safely (474.1499ms)
+✔ Three Seals: every selectable class can use support items, retain state on reconnect, and stop safely (451.952ms)
+✔ Name and Wards: every selectable class can use support items, retain state on reconnect, and stop safely (417.9449ms)
+✔ No More Hiding: every selectable class can use support items, retain state on reconnect, and stop safely (420.6408ms)
+✔ The Flood: every selectable class can use support items, retain state on reconnect, and stop safely (452.3884ms)
+✔ Burn the Darkness: every selectable class can use support items, retain state on reconnect, and stop safely (413.6602ms)
+✔ Talos Defuse (DEV): every selectable class can use support items, retain state on reconnect, and stop safely (487.1773ms)
+✔ Mech Core Word Defuse (DEV): every selectable class can use support items, retain state on reconnect, and stop safely (687.3521ms)
+✔ The Moult: every selectable class can use support items, retain state on reconnect, and stop safely (507.6609ms)
+✔ Seance Banish: every selectable class can use support items, retain state on reconnect, and stop safely (511.8274ms)
+✔ Cut the Noose: every selectable class can use support items, retain state on reconnect, and stop safely (521.7556ms)
+✔ full roster API separates source entries from executable item and profession definitions (102.4324ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7704.7483

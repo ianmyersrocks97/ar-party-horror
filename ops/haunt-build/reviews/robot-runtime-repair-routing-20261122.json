@@ -1,0 +1,27 @@
+{
+  "schema": "haunt-routing/1",
+  "at": "2026-11-22T03:04:33.968701+00:00",
+  "hooks_route": {
+    "pattern": "no-match-default",
+    "confidence": 0.3
+  },
+  "hooks_model_route": {
+    "model": "opus",
+    "confidence": 0.6626027194666096,
+    "advisory": true
+  },
+  "actual": {
+    "agent": "/root/robot_repair",
+    "model": "gpt-6.1-terra",
+    "reason": "Existing explicitly authorized Terra repair worker. Four exclusive module/runtime files; Sol independently retests."
+  },
+  "ownership": {
+    "Terra": [
+      "robot-haunts.cjs",
+      "robot-haunts.test.cjs",
+      "robot-runtime.cjs",
+      "robot-runtime.test.cjs"
+    ],
+    "root": "Other C006 paths, fixture corrections and integration metadata"
+  }
+}

@@ -694,7 +694,7 @@ def audit(db=None):
     runtime = json.loads(subprocess.check_output(["node", "-e", node], cwd=ROOT, text=True, encoding="utf-8"))
     item_ids = {x["id"] for x in runtime["items"]}
     profession_ids = {x["id"] for x in runtime["professions"]}
-    finale_ids = {x["id"].split(".")[0]: x["id"] for x in runtime["scenarios"]}
+    finale_ids = {x.get("sourceHauntId") or x["id"].removeprefix("finale:").split(".")[0]: x["id"] for x in runtime["scenarios"]}
     for item in roster["items"]:
         scope = item.get("scope", "active")
         add("item", item["id"], item["name"], item["sources"], "I", item["designStatus"],

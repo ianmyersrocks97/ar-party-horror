@@ -1,0 +1,44 @@
+{
+  "schema": "haunt-routing-decision/1",
+  "timestamp": "2026-11-22T02:41:01.969Z",
+  "task": "Independent H022 frozen module review",
+  "recommendations": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Independent final H022 module review: trusted third-call/copy/arrival/capture/core shutdown predicates, optionalD261 opaque item transaction, two-stunner identities and no pre-core defuse credit.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching (no match)\",\n    \"latencyMs\": 0.25219999998807907,\n    \"throughput\": \"3965 routes/s\"\n  },\n  \"matchedPattern\": \"no-match-default\",\n  \"matched\": false,\n  \"reason\": \"no-match-default\",\n  \"note\": \"No keyword or learned pattern matched.\",\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"feature-task\",\n      \"score\": 0.38\n    },\n    {\n      \"pattern\": \"testing-task\",\n      \"score\": 0.38\n    },\n    {\n      \"pattern\": \"frontend-task\",\n      \"score\": 0.33\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"coder\",\n    \"confidence\": 0.3,\n    \"reason\": \"Nothing matched; default suggestion only. No keyword or learned pattern matched.\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"researcher\",\n      \"confidence\": 0.2,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.1,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": null,\n    \"estimatedDuration\": \"30-60 min\",\n    \"complexity\": \"medium\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"coder\",\n      \"researcher\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"opus\",\n  \"confidence\": 0.7050941054468131,\n  \"uncertainty\": 0.24299496320875463,\n  \"complexity\": 0.310347619047619,\n  \"reasoning\": \"Complexity: 31% | Confidence: 71% | Model: opus - Most capable for complex reasoning | Cost: 1x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 1.1172514285714283\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.7434373333333336\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 151.70000027865171,\n  \"costMultiplier\": 1,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "actual": {
+    "worker": "/root/sol_contracts",
+    "model": "gpt-6.1-sol",
+    "choice": "Retain existing explicitly authorized subscription reviewer. Weak route default and advisory Opus do not authorize new API spending.",
+    "ownership": [
+      "ops/haunt-build/reviews/sol-robot-followup-review.json",
+      "ops/haunt-build/reviews/sol-robot-followup-probe.cjs",
+      "ops/haunt-build/reviews/sol-robot-followup-command.log"
+    ],
+    "workspace": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "capacity": "Root, items selection and Sol review; haunts author completed/frozen"
+  }
+}

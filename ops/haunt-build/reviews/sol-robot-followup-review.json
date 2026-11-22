@@ -1,0 +1,564 @@
+{
+  "schema": "sol-robot-followup-requirements-review/1",
+  "status": "REPAIRED_MODULE_SCOPED_ACCEPTANCE_CONSUMERS_PENDING",
+  "target": {
+    "repo": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "206d1f1588897f98cced20a0de2bc1780d013f91"
+  },
+  "frozen_digests": {
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "69c46ec56ff6995dc5d80d1449327cf8911183c3f80dc115b870aae7fa4ad02a",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs": "1835c6a817ae2b70c5516b39c2786d2aa6429bf34d0c9cc658497a463d121d04",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "d8048337ca51f506523531ce868de15346e2c32a8dc6966452b55631a27c943e",
+    "ops/haunt-build/haunts-robot-followup-lane.json": "94038f54e209da358db9b0efe23a7671cd2eba6ee4cedeccff3d2b35433986e8",
+    "ops/haunt-build/reviews/sol-robot-followup-contract.json": "432cdaba3e58173b70aa2c5e2c7a1f6f6a378e56af8fa78aed55e3afe6a2f06b",
+    "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+    "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+    "sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md": "64a37f2fa2914f2d6c8c39df0be6ddf755ea9d1fbda8ea57b2ff75b01564806a"
+  },
+  "test_runs": [
+    {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs"
+      ],
+      "executed_at_utc": "2026-11-22T02:42:45.812540+00:00",
+      "exit_code": 0,
+      "raw_log": "TAP version 13\n# Subtest: definitions are source-hashed and preserve source blockers\nok 1 - definitions are source-hashed and preserve source blockers\n  ---\n  duration_ms: 3.2842\n  type: 'test'\n  ...\n# Subtest: H10-01 requires real suppression, then all living participants hold defuse for five seconds in each named layout\nok 2 - H10-01 requires real suppression, then all living participants hold defuse for five seconds in each named layout\n  ---\n  duration_ms: 13.0271\n  type: 'test'\n  ...\n# Subtest: H10-01 pauses on disconnect and cancellation, then excludes a dead participant as a survivor\nok 3 - H10-01 pauses on disconnect and cancellation, then excludes a dead participant as a survivor\n  ---\n  duration_ms: 5.966\n  type: 'test'\n  ...\n# Subtest: expired hold identity cannot advance the simultaneous defuse\nok 4 - expired hold identity cannot advance the simultaneous defuse\n  ---\n  duration_ms: 3.2407\n  type: 'test'\n  ...\n# Subtest: late-created holds do not inherit idle time; progress begins at the latest actual hold start\nok 5 - late-created holds do not inherit idle time; progress begins at the latest actual hold start\n  ---\n  duration_ms: 3.6098\n  type: 'test'\n  ...\n# Subtest: damage dealt before the H10 phase cannot satisfy the phase stun gate\nok 6 - damage dealt before the H10 phase cannot satisfy the phase stun gate\n  ---\n  duration_ms: 3.8133\n  type: 'test'\n  ...\n# Subtest: same-millisecond pre-start hits stay excluded even when the 500-event log rotates\nok 7 - same-millisecond pre-start hits stay excluded even when the 500-event log rotates\n  ---\n  duration_ms: 4.3036\n  type: 'test'\n  ...\n# Subtest: a disconnected living party member blocks solo declaration and blocks party defuse until reconnect\nok 8 - a disconnected living party member blocks solo declaration and blocks party defuse until reconnect\n  ---\n  duration_ms: 12.8651\n  type: 'test'\n  ...\n# Subtest: defuse holds renewed before the fall gain zero credit until fellAt, then exactly five seconds\nok 9 - defuse holds renewed before the fall gain zero credit until fellAt, then exactly five seconds\n  ---\n  duration_ms: 13.799\n  type: 'test'\n  ...\n# Subtest: H10-03 requires distinct stunners, core remover and watcher on start and replacement\nok 10 - H10-03 requires distinct stunners, core remover and watcher on start and replacement\n  ---\n  duration_ms: 9.3476\n  type: 'test'\n  ...\n# Subtest: solo declaration and H10-03 four-player guard are checked before module mutation\nok 11 - solo declaration and H10-03 four-player guard are checked before module mutation\n  ---\n  duration_ms: 15.652\n  type: 'test'\n  ...\n# Subtest: H10-03 authenticates pooled hits from two actors but blocks the 3s core hold at the real 2s suppression boundary\nok 12 - H10-03 authenticates pooled hits from two actors but blocks the 3s core hold at the real 2s suppression boundary\n  ---\n  duration_ms: 8.0923\n  type: 'test'\n  ...\n# Subtest: H10-03 replacement watcher cannot continue a continuous core hold\nok 13 - H10-03 replacement watcher cannot continue a continuous core hold\n  ---\n  duration_ms: 8.0926\n  type: 'test'\n  ...\n# Subtest: H10-02 records trusted third-call copy, arrival/live vent, Volume DOWN proof and core pull without public win\nok 14 - H10-02 records trusted third-call copy, arrival/live vent, Volume DOWN proof and core pull without public win\n  ---\n  duration_ms: 14.3539\n  type: 'test'\n  ...\n# Subtest: H10-02 requires same arrival instant, current hold identity and trusted capture data\nok 15 - H10-02 requires same arrival instant, current hold identity and trusted capture data\n  ---\n  duration_ms: 7.5016\n  type: 'test'\n  ...\n# Subtest: H10-02 rejects producer use after stop, lost phase authority, one/two-player branches, and client-created prior events\nok 16 - H10-02 rejects producer use after stop, lost phase authority, one/two-player branches, and client-created prior events\n  ---\n  duration_ms: 12.8711\n  type: 'test'\n  ...\n# Subtest: D261 optional shortcut uses opaque server target proof and leaves plan retryable when resource callback throws\nok 17 - D261 optional shortcut uses opaque server target proof and leaves plan retryable when resource callback throws\n  ---\n  duration_ms: 7.5624\n  type: 'test'\n  ...\n# Subtest: D261 rejects client target claims and stale or replaced role leases without charging, in both layouts\nok 18 - D261 rejects client target claims and stale or replaced role leases without charging, in both layouts\n  ---\n  duration_ms: 11.158\n  type: 'test'\n  ...\n# Subtest: D261 rejects a stunner, missing transaction and invalid receipts without changing state or global stun rules\nok 19 - D261 rejects a stunner, missing transaction and invalid receipts without changing state or global stun rules\n  ---\n  duration_ms: 5.9737\n  type: 'test'\n  ...\n# Subtest: restored state without process-local phase authority is inert for tick and fails closed for mutation\nok 20 - restored state without process-local phase authority is inert for tick and fails closed for mutation\n  ---\n  duration_ms: 2.3474\n  type: 'test'\n  ...\n# Subtest: D261 final defuse excludes pre-core time and completes only at five seconds of simultaneous survivor holds\nok 21 - D261 final defuse excludes pre-core time and completes only at five seconds of simultaneous survivor holds\n  ---\n  duration_ms: 5.2961\n  type: 'test'\n  ...\n# Subtest: stale confirmations, stop, reset, serialization and replay never create a public win\nok 22 - stale confirmations, stop, reset, serialization and replay never create a public win\n  ---\n  duration_ms: 3.7703\n  type: 'test'\n  ...\n# Subtest: terminal runtime lifecycle makes robot tick and mutation adapters inert\nok 23 - terminal runtime lifecycle makes robot tick and mutation adapters inert\n  ---\n  duration_ms: 3.367\n  type: 'test'\n  ...\n# Subtest: same source events and clock produce an identical serialized H10-01 receipt\nok 24 - same source events and clock produce an identical serialized H10-01 receipt\n  ---\n  duration_ms: 5.8459\n  type: 'test'\n  ...\n# Subtest: declared solo and party expose their exact source boss Health\nok 25 - declared solo and party expose their exact source boss Health\n  ---\n  duration_ms: 3.747\n  type: 'test'\n  ...\n1..25\n# tests 25\n# suites 0\n# pass 25\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 294.6791\n",
+      "log_sha256": "3fb7c48dcd15d6228daf80b7e3af79487e850a3004030a65a468c3e57ae4474a",
+      "log_path": "ops\\haunt-build\\reviews\\sol-robot-followup-command.log",
+      "files_before": {
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "69c46ec56ff6995dc5d80d1449327cf8911183c3f80dc115b870aae7fa4ad02a",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs": "1835c6a817ae2b70c5516b39c2786d2aa6429bf34d0c9cc658497a463d121d04",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "d8048337ca51f506523531ce868de15346e2c32a8dc6966452b55631a27c943e",
+        "ops/haunt-build/haunts-robot-followup-lane.json": "94038f54e209da358db9b0efe23a7671cd2eba6ee4cedeccff3d2b35433986e8",
+        "ops/haunt-build/reviews/sol-robot-followup-contract.json": "432cdaba3e58173b70aa2c5e2c7a1f6f6a378e56af8fa78aed55e3afe6a2f06b",
+        "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+        "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+        "sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md": "64a37f2fa2914f2d6c8c39df0be6ddf755ea9d1fbda8ea57b2ff75b01564806a"
+      },
+      "files_after": {
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "69c46ec56ff6995dc5d80d1449327cf8911183c3f80dc115b870aae7fa4ad02a",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs": "1835c6a817ae2b70c5516b39c2786d2aa6429bf34d0c9cc658497a463d121d04",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "d8048337ca51f506523531ce868de15346e2c32a8dc6966452b55631a27c943e",
+        "ops/haunt-build/haunts-robot-followup-lane.json": "94038f54e209da358db9b0efe23a7671cd2eba6ee4cedeccff3d2b35433986e8",
+        "ops/haunt-build/reviews/sol-robot-followup-contract.json": "432cdaba3e58173b70aa2c5e2c7a1f6f6a378e56af8fa78aed55e3afe6a2f06b",
+        "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+        "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+        "sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md": "64a37f2fa2914f2d6c8c39df0be6ddf755ea9d1fbda8ea57b2ff75b01564806a"
+      }
+    }
+  ],
+  "independent_probes": [
+    {
+      "command": [
+        "node",
+        "ops/haunt-build/reviews/sol-robot-followup-probe.cjs"
+      ],
+      "executed_at_utc": "2026-11-22T02:44:07.884024+00:00",
+      "exit_code": 0,
+      "raw_log": "[{\"name\":\"positive-optional-D261-10s-target-effect-2s-global-stun-and-replay\",\"executed\":true,\"passed\":true,\"bothLayouts\":true},{\"name\":\"D261-opaque-forgery-restore-wrong-target-and-replaced-watcher\",\"executed\":true,\"passed\":true,\"bothLayouts\":true},{\"name\":\"D261-callback-exception-invalid-receipt-retry-same-operation-once\",\"executed\":true,\"passed\":true,\"resourceCallerOwnsIdempotence\":true},{\"name\":\"H1002-wrong-copy-arrival-serialized-provenance-and-live-roles\",\"executed\":true,\"passed\":true},{\"name\":\"H1002-trusted-callback-reference-is-captured-not-mutable-adapter-property\",\"executed\":true,\"passed\":true,\"scope\":\"Captures original server callbacks at bind; mutating adapter object does not replace them\"},{\"name\":\"H1002-forged-first-two-calls-skip-real-ordinal-sequence\",\"executed\":true,\"observedDefect\":true,\"actualTrustedPlayerCalls\":1,\"status\":\"SHUTDOWN_STEP_RECORDED\"},{\"name\":\"H1002-one-ms-ordinary-arrival-clock-advance-rejected\",\"executed\":true,\"observedDefect\":true,\"error\":\"Vent cut must be recorded as the Android arrives; no timing window is inferred\",\"arrivalAt\":1000,\"ventAt\":1001,\"allHoldsStillValid\":true},{\"name\":\"D261-ordinary-ms-observer-clock-advance-rejected\",\"executed\":true,\"observedDefect\":true,\"error\":\"Server-observed exact glowing mech core is required\"},{\"name\":\"H1002-pre-arrival-photo-receipt-is-accepted\",\"executed\":true,\"observedDefect\":true,\"captureAt\":1000,\"thirdCallArrivalAt\":1200,\"status\":\"SHUTDOWN_STEP_RECORDED\"},{\"name\":\"H1002-repeated-shutdown-commit-mints-new-receipt-event\",\"executed\":true,\"observedDefect\":true,\"firstAt\":1000,\"secondAt\":1001,\"eventCount\":2},{\"name\":\"H1002-fresh-phase-cannot-rebind-producer-after-reset\",\"executed\":true,\"observedDefect\":true,\"error\":\"A trusted producer is already bound for this H10-02 phase\"},{\"name\":\"D261-resource-callback-can-cross-terminal-state-before-commit\",\"executed\":true,\"observedDefect\":true,\"lifecycle\":\"STOPPED\",\"status\":\"READY_TO_DEFUSE\"},{\"name\":\"D261-resource-callback-can-pass-stun-expiry-before-commit\",\"executed\":true,\"observedDefect\":true,\"coreRemovedAt\":3001,\"suppressionUntil\":3000,\"status\":\"READY_TO_DEFUSE\"},{\"name\":\"D261-STOP-leaves-target-query-active\",\"executed\":true,\"observedDefect\":true,\"status\":\"STOPPED\"},{\"name\":\"D261-coreRemovedAt-and-exact-native-defuse-boundary\",\"executed\":true,\"passed\":true,\"coreRemovedAt\":1500,\"completedAt\":6500,\"preCoreTimeExcluded\":true}]\n",
+      "log_sha256": "ca14f5329638d686eecbb7dc04704d20226d5a20df8bfb135c90a2044b13143e",
+      "harness_sha256": "3fbd3b067a6e096770ccf38c1d49363c5543c66839e15beb192f5f0029f36633"
+    },
+    {
+      "command": [
+        "node",
+        "ops/haunt-build/reviews/sol-robot-followup-probe.cjs"
+      ],
+      "executed_at_utc": "2026-11-22T02:45:36.266538+00:00",
+      "exit_code": 0,
+      "raw_log": "[{\"name\":\"positive-optional-D261-10s-target-effect-2s-global-stun-and-replay\",\"executed\":true,\"passed\":true,\"bothLayouts\":true},{\"name\":\"D261-opaque-forgery-restore-wrong-target-and-replaced-watcher\",\"executed\":true,\"passed\":true,\"bothLayouts\":true},{\"name\":\"D261-callback-exception-invalid-receipt-retry-same-operation-once\",\"executed\":true,\"passed\":true,\"resourceCallerOwnsIdempotence\":true},{\"name\":\"H1002-wrong-copy-arrival-serialized-provenance-and-live-roles\",\"executed\":true,\"passed\":true},{\"name\":\"H1002-trusted-callback-reference-is-captured-not-mutable-adapter-property\",\"executed\":true,\"passed\":true,\"scope\":\"Captures original server callbacks at bind; mutating adapter object does not replace them\"},{\"name\":\"H1002-forged-first-two-calls-skip-real-ordinal-sequence\",\"executed\":true,\"observedDefect\":true,\"actualTrustedPlayerCalls\":1,\"status\":\"SHUTDOWN_STEP_RECORDED\"},{\"name\":\"H1002-one-ms-ordinary-arrival-clock-advance-rejected\",\"executed\":true,\"observedDefect\":true,\"error\":\"Vent cut must be recorded as the Android arrives; no timing window is inferred\",\"arrivalAt\":1000,\"ventAt\":1001,\"allHoldsStillValid\":true},{\"name\":\"D261-ordinary-ms-observer-clock-advance-rejected\",\"executed\":true,\"observedDefect\":true,\"error\":\"Server-observed exact glowing mech core is required\"},{\"name\":\"H1002-pre-arrival-photo-receipt-is-accepted\",\"executed\":true,\"observedDefect\":true,\"captureAt\":1000,\"thirdCallArrivalAt\":1200,\"status\":\"SHUTDOWN_STEP_RECORDED\"},{\"name\":\"H1002-repeated-shutdown-commit-mints-new-receipt-event\",\"executed\":true,\"observedDefect\":true,\"firstAt\":1000,\"secondAt\":1001,\"eventCount\":2},{\"name\":\"H1002-fresh-phase-cannot-rebind-producer-after-reset\",\"executed\":true,\"observedDefect\":true,\"error\":\"A trusted producer is already bound for this H10-02 phase\"},{\"name\":\"D261-resource-callback-can-cross-terminal-state-before-commit\",\"executed\":true,\"observedDefect\":true,\"lifecycle\":\"STOPPED\",\"status\":\"READY_TO_DEFUSE\"},{\"name\":\"D261-resource-callback-can-pass-stun-expiry-before-commit\",\"executed\":true,\"observedDefect\":true,\"coreRemovedAt\":3001,\"suppressionUntil\":3000,\"status\":\"READY_TO_DEFUSE\"},{\"name\":\"D261-STOP-leaves-target-query-active\",\"executed\":true,\"observedDefect\":true,\"status\":\"STOPPED\"},{\"name\":\"D261-coreRemovedAt-and-exact-native-defuse-boundary\",\"executed\":true,\"passed\":true,\"coreRemovedAt\":1500,\"completedAt\":6500,\"preCoreTimeExcluded\":true},{\"name\":\"D261-resource-operation-id-collides-across-distinct-run-identities\",\"executed\":true,\"observedDefect\":true,\"distinctRuns\":2,\"coreRemovals\":2,\"resourceCharges\":1,\"operationIds\":[\"finale:H10-03:run-1:finale:H10-03:attempt-1:D261:core:robot-glowing-core-fixture-a\",\"finale:H10-03:run-1:finale:H10-03:attempt-1:D261:core:robot-glowing-core-fixture-a\"]},{\"name\":\"D261-current-distinct-role-and-no-vacuous-survivor-completion\",\"executed\":true,\"passed\":true}]\n",
+      "log_sha256": "8cb3d9254e0e09ef998f5106f37d2f3b81d0ab194011318359323a846679ea77",
+      "harness_sha256": "c5df900e5e6db300049b03b354f9747b654167eba3353286b9b4d2d13c63a6f3"
+    }
+  ],
+  "reviewer": {
+    "identity": "Sol / sol_contracts",
+    "role": "independent original-source/API reviewer",
+    "trust_limit": "Native logs and exact digests document tested bytes; JSON cannot cryptographically attest reviewer authorship. No Grok verdict or whole-H10 acceptance."
+  },
+  "findings": [
+    {
+      "id": "H022-R2-SOL-01",
+      "priority": "P1",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs",
+      "line": 233,
+      "title": "D261 rejects valid observations under normal clock advancement",
+      "reproduction": "With now()=>t++, observer returns provided context.at and exact glowing-core fields; recordTargetView rejects because it compares a new now() read for equality.",
+      "required_change": "Use one captured trusted observation instant or finite nonfuture source time; do not compare separate now() calls for equality.",
+      "candidate_sha256": "69c46ec56ff6995dc5d80d1449327cf8911183c3f80dc115b870aae7fa4ad02a"
+    },
+    {
+      "id": "H022-R2-SOL-02",
+      "priority": "P1",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs",
+      "line": 282,
+      "title": "D261 mutates after resource callback invalidates eligibility",
+      "reproduction": "A valid callback receipt after setting lifecycle STOPPED still produces READY_TO_DEFUSE/coreRemoved. Advancing to3001 with suppressionUntil3000 also removes core after the stun has ended.",
+      "required_change": "Reserve/finalize/rollback resource protocol plus post-callback lifecycle, phase, generation, roles, target and stun revalidation; no charged-but-unapplied use and no callback reentry.",
+      "candidate_sha256": "69c46ec56ff6995dc5d80d1449327cf8911183c3f80dc115b870aae7fa4ad02a"
+    },
+    {
+      "id": "H022-R2-SOL-03",
+      "priority": "P1",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs",
+      "line": 280,
+      "title": "D261 resource operation IDs collide across runs",
+      "reproduction": "Two distinct state.id values with same actor/core generate identical operationId; one normal shared idempotent resource ledger charges once while module removes two cores.",
+      "required_change": "Include actual run and unique authoritative phase/attempt identity in operation key, stable across retry but unique for genuinely new use. Alternatively document mandatory external ledger scope.",
+      "candidate_sha256": "69c46ec56ff6995dc5d80d1449327cf8911183c3f80dc115b870aae7fa4ad02a"
+    },
+    {
+      "id": "H022-R2-SOL-04",
+      "priority": "P2",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs",
+      "line": 151,
+      "title": "Plain JSON rows can supply the first two calls",
+      "reproduction": "Two fake player-call rows appended to producerEvents let one actual trusted call become ordinal3; remaining trusted sequence commits SHUTDOWN_STEP_RECORDED.",
+      "required_change": "Derive all three ordered ordinals from private trusted provenance/counter, not mutable serialized rows. This is a module provenance defect, not a claimed public state-edit endpoint.",
+      "candidate_sha256": "69c46ec56ff6995dc5d80d1449327cf8911183c3f80dc115b870aae7fa4ad02a"
+    },
+    {
+      "id": "H022-R2-SOL-05",
+      "priority": "P2",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs",
+      "line": 181,
+      "title": "Photo from before arrival qualifies as current proof",
+      "reproduction": "PHOTO capturedAt1000 is accepted with third call/arrival at1200; phase-start bound alone does not prove capture during the relevant down interaction.",
+      "required_change": "Bind receipt to current attempt, arrival/target/down state and actual valid proof hold. Reject stale pre-arrival/pre-down capture.",
+      "candidate_sha256": "69c46ec56ff6995dc5d80d1449327cf8911183c3f80dc115b870aae7fa4ad02a"
+    },
+    {
+      "id": "H022-R2-SOL-06",
+      "priority": "P2",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs",
+      "line": 199,
+      "title": "Repeated shutdown commit creates fresh receipts/events",
+      "reproduction": "Valid commit at1000 followed by repeated commit at1001 creates two shutdown events and changes completedAt.",
+      "required_change": "One-shot transition guard or immutable existing receipt returned idempotently; no duplicate outcome on retry.",
+      "candidate_sha256": "69c46ec56ff6995dc5d80d1449327cf8911183c3f80dc115b870aae7fa4ad02a"
+    },
+    {
+      "id": "H022-R2-SOL-07",
+      "priority": "P2",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs",
+      "line": 143,
+      "title": "Reset prevents a fresh phase producer binding",
+      "reproduction": "After bind, reset and fresh H10-02 start on same runtime, createTrustedProducer rejects because old producerAuth remains.",
+      "required_change": "Revoke/clear old binding on reset/stop or replace only after exact phase identity changes; old capabilities must not authorize the new phase.",
+      "candidate_sha256": "69c46ec56ff6995dc5d80d1449327cf8911183c3f80dc115b870aae7fa4ad02a"
+    },
+    {
+      "id": "H022-R2-SOL-08",
+      "priority": "P2",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs",
+      "line": 296,
+      "title": "Target-disable query stays active after module STOP",
+      "reproduction": "Successful D261 then R.stop leaves isMachineDisabled true until original10second expiry.",
+      "required_change": "Gate effect query to live owning phase/lifecycle and clear module-owned effects during STOP/reset/terminal cleanup. Root global cleanup may also help but module stop/query currently leaks effect.",
+      "candidate_sha256": "69c46ec56ff6995dc5d80d1449327cf8911183c3f80dc115b870aae7fa4ad02a"
+    }
+  ],
+  "interface_concerns": [
+    {
+      "id": "H022-R2-SOL-ARRIVAL",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs",
+      "line": 209,
+      "observation": "Arrival1000 then vent1001 is rejected with all three holds current and Android-down true.",
+      "classification": "Separate-method API timing concern; source as-it-arrives can be represented atomically. Do not infer a numeric grace duration.",
+      "required_change": "Single trusted atomic arrival-and-cut/captured instant, or authoritative active-arrival semantics. This is not a separate alleged source timing invention."
+    }
+  ],
+  "source_contract_corrections": [
+    "Third-call lore is presentation data; source requires no secret phrase. Do not keep it as a mechanical blocker.",
+    "Generic3second core hold is explicit. Requiring the entire hold inside one2second stun is an implementation interpretation, not stated literally by L02H10; keep precise ambiguity and never makeD261mandatory.",
+    "H10-02proof/core slash and generic arena five-seconddefuse require explicit interpretation before adding a separate finisher; bounded shutdown step correctly never finishes the whole haunt.",
+    "45seconds is an explicit DRAFT schedule value, not user-locked. Missing route/expiry/segment consumers do not block untimed source predicates.",
+    "L10line398records shortcut-not-required open question. Exact D261effect is also atL10line262andL14line210; retain both. No source item/duration/cost/tier fiction added."
+  ],
+  "accepted_scoped_checks": [
+    "25/25 authored tests executed successfully on original frozen module69c46ec56ff6995dc5d80d1449327cf8911183c3f80dc115b870aae7fa4ad02a.",
+    "Opaque fake/serialized target tokens and copied plans reject; wrong exact core, replaced/disconnected watcher and serialized restored phase reject before cost.",
+    "Current distinct role identities and wrong third-copy/arrival IDs reject in ordinary trusted event path. Mutating original callback adapter properties does not replace captured callback functions.",
+    "Callback exception/invalid receipt leave module core/evidence/plan unchanged, and an ordinary same-run idempotent resource callback safely retries one operation.",
+    "Successful D261 target query lasts exactly10seconds for intended target only; global locked2second suppression remains unchanged.",
+    "coreRemovedAt lower bound excludes pre-core time; independent delayed1500core removal finishes at6500after5000eligiblems, staysRUNNINGat4999ms. All-dead survivor set never vacuously finishes.",
+    "Successful H10-02receipt is a bounded shutdown step and never full-haunt finish."
+  ],
+  "pending_dependencies": [
+    {
+      "ids": [
+        "H10-01",
+        "H10-03"
+      ],
+      "status": "PENDING_DEPENDENCY",
+      "requirement": "Root private runtime/catalog/UI/storage/checkpoint integration and exact simulated controller start/tick/hold/stop/reset; module probes do not accept those not-yet-reviewed consumers."
+    },
+    {
+      "ids": [
+        "H10-03:D261"
+      ],
+      "status": "PENDING_DEPENDENCY",
+      "requirement": "Actual owned item instance, stock, Sanity and cooldown transaction, source-aware view/gesture and target-to-machine disable consumer. Cost callback request alone is not resource payment proof."
+    },
+    {
+      "ids": [
+        "H10-02"
+      ],
+      "status": "PENDING_DEPENDENCY",
+      "requirement": "Actual Android arrival/down and VolumeDOWNPHOTO/SOUNDcapture producers, authenticated attempt-bound receipts, mimic/private-view consumers; no public success payload while missing."
+    },
+    {
+      "ids": [
+        "H10-01",
+        "H10-02",
+        "H10-03"
+      ],
+      "status": "PENDING_DEPENDENCY",
+      "requirement": "Source TV/final-anchor, chest/vent and three actual physical room geometry, sentry sweeps/audio, campaign/earned outcomes. One named layout is one physical room; anchors are not rooms."
+    },
+    {
+      "ids": [
+        "H10-03:generic-core"
+      ],
+      "status": "NARROW_SOURCE_INTERPRETATION_UNRESOLVED",
+      "requirement": "Down-at-start vs down-throughout for3second generic core hold; no invented stun extension, shortening or cross-fall carry. D261remainsoptional."
+    },
+    {
+      "ids": [
+        "H10-02:A2",
+        "H10-02:solo",
+        "H10-03:traitor"
+      ],
+      "status": "PENDING_DEPENDENCY_AND_NARROW_PARAMETERS",
+      "requirement": "Unquantified faster-return rate, source-possible solo choreography, actual traitor/seal/sabotage/vote/debrief. Missing systems do not block independent source mechanics."
+    }
+  ],
+  "verification_summary": {
+    "authored_suite": {
+      "passed": 25,
+      "failed": 0,
+      "log_sha256": "3fb7c48dcd15d6228daf80b7e3af79487e850a3004030a65a468c3e57ae4474a"
+    },
+    "independent": {
+      "executed_groups": 17,
+      "harness_errors": 0,
+      "positive_or_negative_guard_groups_passed": 7,
+      "observations_requiring_changes_or_interface_resolution": 10,
+      "interpretation": "Eight grouped findings plus one arrival API concern; terminal and expired-stun callback observations share one finding. Observed defects are intentionally recorded as observations, so harness exit0 does not mean gameplay acceptance.",
+      "log_sha256": "8cb3d9254e0e09ef998f5106f37d2f3b81d0ab194011318359323a846679ea77",
+      "harness_path": "ops/haunt-build/reviews/sol-robot-followup-probe.cjs",
+      "harness_sha256": "c5df900e5e6db300049b03b354f9747b654167eba3353286b9b4d2d13c63a6f3"
+    },
+    "scope": "Actual ContentRuntime instances with manually installed module phase/hold/observation/resource fixtures; no physical AR or runtime/UI integration claim."
+  },
+  "source_refs": [
+    {
+      "path": "ops/haunt-build/reviews/sol-robot-followup-contract.json",
+      "sha256": "432cdaba3e58173b70aa2c5e2c7a1f6f6a378e56af8fa78aed55e3afe6a2f06b"
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+      "sha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb"
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+      "sha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md",
+      "sha256": "64a37f2fa2914f2d6c8c39df0be6ddf755ea9d1fbda8ea57b2ff75b01564806a"
+    }
+  ],
+  "files_at_completion": {
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "0a42d869ee75ac6cf912915f62fc7bd0be199914a77f715c2f2681a2f835d90d",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs": "8b3547726f8a69466d228684b7e8dedc2546202b4e29dbd8165b3feafdb35efd",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "d8048337ca51f506523531ce868de15346e2c32a8dc6966452b55631a27c943e",
+    "ops/haunt-build/haunts-robot-followup-lane.json": "94038f54e209da358db9b0efe23a7671cd2eba6ee4cedeccff3d2b35433986e8",
+    "ops/haunt-build/reviews/sol-robot-followup-contract.json": "432cdaba3e58173b70aa2c5e2c7a1f6f6a378e56af8fa78aed55e3afe6a2f06b",
+    "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+    "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+    "sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md": "64a37f2fa2914f2d6c8c39df0be6ddf755ea9d1fbda8ea57b2ff75b01564806a"
+  },
+  "changed_since_original_freeze": {
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": {
+      "frozen": "69c46ec56ff6995dc5d80d1449327cf8911183c3f80dc115b870aae7fa4ad02a",
+      "current": "0a42d869ee75ac6cf912915f62fc7bd0be199914a77f715c2f2681a2f835d90d"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs": {
+      "frozen": "1835c6a817ae2b70c5516b39c2786d2aa6429bf34d0c9cc658497a463d121d04",
+      "current": "8b3547726f8a69466d228684b7e8dedc2546202b4e29dbd8165b3feafdb35efd"
+    }
+  },
+  "repair_handoff": "Root assigned robot_repair concurrently; new API reported while sealing. Final hash assertion caught changed original module. Findings/logs remain tied to original frozen hashes. This artifact does not accept the repaired revision; await explicit repair freeze then append a separately hashed retest.",
+  "head_at_completion": "206d1f1588897f98cced20a0de2bc1780d013f91",
+  "completed_at_utc": "2026-11-22T02:48:18.397208+00:00",
+  "original_probe_harness": "'use strict';\nconst assert=require('node:assert/strict'),path=require('node:path');\nconst dir=path.join(process.cwd(),'gameplay-dev/minotaur-scene/sandbox/content');\nconst {ContentRuntime}=require(path.join(dir,'runtime.cjs')),S=require(path.join(dir,'storage.cjs')),R=require(path.join(dir,'robot-haunts.cjs')),{layouts}=require(path.join(dir,'../contract.cjs'));\nfunction rig(index=0,ids=['a','b','core','watch']){let t=1000,n=0;const room=layouts[index],rt=new ContentRuntime({room,layout:S.fixture(room),now:()=>t,id:()=>`sol-robot-${++n}`});ids.forEach(id=>rt.join(id));rt.state.lifecycle='RUNNING';return{rt,index,now:()=>t,set:x=>t=x,start(id='finale:H10-03'){rt.state.scenarioId=id;R.start(rt,id,{fixtureId:index?'robot-dev-room-b-v1':'robot-dev-room-a-v1',...(id==='finale:H10-03'?{impossibleSoloDeclared:true}:{})});}};}\nfunction hold(r,id,role,seq=1){const nodeRole=r.rt.state.objective.roles[role];r.rt.state.players[id].nodeRole=nodeRole;const h={actor:id,role,nodeRole,holdId:`sol-${id}-${seq}`,seq,startedAt:r.rt.now(),lastAt:r.rt.now(),elapsed:0};r.rt.state.objective.holds[id]=h;return h;}\nfunction stun(r){for(const a of ['a','b'])r.rt.applyCreatureDamage(a,'dev',{id:'D209',attackKind:'ranged',damage:30},'boss');const keys=r.rt.state.events.filter(e=>e.type==='brick-hit').map(e=>`${e.type}:${e.actor}:${e.at}:${e.damage}`);R.reportStun(r.rt,keys);}\nfunction core(index=0){const r=rig(index);r.start();stun(r);hold(r,'core','core-word');hold(r,'watch','watcher');return r;}\nfunction d261(r){const target=`robot-glowing-core-fixture-${r.index?'b':'a'}`,D=R.createD261Producer(r.rt,(actor,ctx)=>({actorId:actor,targetId:target,kind:'glowing-mech-core',visible:true,at:ctx.at}));return{D,target,plan:R.prepareD261Use(r.rt,'core',D.recordTargetView('core'))};}\nfunction android(index=0){const r=rig(index,['call','vent','proof']);r.start('finale:H10-02');hold(r,'call','call-bait');hold(r,'vent','vent-cut');hold(r,'proof','proof-capture');let captureAt=null;const adapters={isAndroidDown:()=>true,getCaptureReceipt:actor=>({actorId:actor,targetId:'android-proof',captureType:'PHOTO',volumeDown:true,capturedAt:captureAt??r.now(),receiptId:'photo-receipt'})};const P=R.createTrustedProducer(r.rt,adapters);return{...r,P,adapters,setCaptureAt:x=>captureAt=x};}\nfunction calls(r){const c1=r.P.recordPlayerCall('call'),c2=r.P.recordPlayerCall('call'),c3=r.P.recordPlayerCall('call');r.P.recordMimicCopy(c3);return{c1,c2,c3,arrival:r.P.recordAndroidArrival()};}\nfunction rest(r,arrival){r.P.recordVentCut('vent',arrival);r.P.recordProofCapture('proof',arrival);r.P.recordCorePull('proof',arrival);}\nconst out=[];function probe(name,fn){try{out.push({name,executed:true,...fn()});}catch(e){out.push({name,executed:false,error:e.stack});}}\nprobe('positive-optional-D261-10s-target-effect-2s-global-stun-and-replay',()=>{for(const index of [0,1]){const r=core(index),x=d261(r);let charges=0;const prior=r.rt.state.effects.suppressionUntil;const result=R.commitD261Use(r.rt,x.plan,q=>{charges++;return{operationId:q.operationId,receiptId:'cost-1'};});assert.equal(charges,1);assert.equal(result.disabledUntil,11000);assert.equal(r.rt.state.effects.suppressionUntil,prior);assert.equal(R.isMachineDisabled(r.rt,x.target,10999),true);assert.equal(R.isMachineDisabled(r.rt,x.target,11000),false);assert.equal(R.isMachineDisabled(r.rt,'other-machine',1000),false);assert.throws(()=>R.commitD261Use(r.rt,x.plan,()=>{charges++;}),/unconsumed/);assert.equal(charges,1);}return{passed:true,bothLayouts:true};});\nprobe('D261-opaque-forgery-restore-wrong-target-and-replaced-watcher',()=>{for(const index of [0,1]){const r=core(index),x=d261(r);assert.throws(()=>R.prepareD261Use(r.rt,'core',{}),/opaque/);assert.throws(()=>R.commitD261Use(r.rt,JSON.parse(JSON.stringify(x.plan)),()=>({})),/unconsumed/);const bad=R.createD261Producer(r.rt,(actor,ctx)=>({actorId:actor,targetId:'other-core',kind:'glowing-mech-core',visible:true,at:ctx.at}));assert.throws(()=>bad.recordTargetView('core'),/exact/);hold(r,'watch','watcher',2);let charges=0;assert.throws(()=>R.commitD261Use(r.rt,x.plan,()=>{charges++;return{};}),/no longer valid/);assert.equal(charges,0);r.rt.state.extensions.robotHaunts=R.loadState(JSON.stringify(r.rt.state.extensions.robotHaunts));assert.throws(()=>x.D.recordTargetView('core'),/authority/);assert.throws(()=>R.commitD261Use(r.rt,x.plan,()=>({})),/authority/);}return{passed:true,bothLayouts:true};});\nprobe('D261-callback-exception-invalid-receipt-retry-same-operation-once',()=>{const r=core(),x=d261(r),s=r.rt.state.extensions.robotHaunts,before=JSON.stringify(s),requests=[],seen=new Map();const resource=q=>{requests.push(q.operationId);if(!seen.has(q.operationId))seen.set(q.operationId,{operationId:q.operationId,receiptId:'charged-once'});if(requests.length===1)throw Error('temporary after reserve');if(requests.length===2)return{operationId:'wrong',receiptId:'invalid'};return seen.get(q.operationId);};assert.throws(()=>R.commitD261Use(r.rt,x.plan,resource),/temporary/);assert.equal(JSON.stringify(s),before);assert.throws(()=>R.commitD261Use(r.rt,x.plan,resource),/matching/);assert.equal(JSON.stringify(s),before);R.commitD261Use(r.rt,x.plan,resource);assert.equal(seen.size,1);assert.equal(new Set(requests).size,1);return{passed:true,resourceCallerOwnsIdempotence:true};});\nprobe('H1002-wrong-copy-arrival-serialized-provenance-and-live-roles',()=>{const r=android();const one=r.P.recordPlayerCall('call');assert.throws(()=>r.P.recordMimicCopy(one),/third/);r.P.recordPlayerCall('call');const three=r.P.recordPlayerCall('call');assert.throws(()=>r.P.recordMimicCopy('fake'),/third/);r.P.recordMimicCopy(three);const arrival=r.P.recordAndroidArrival();assert.throws(()=>r.P.recordVentCut('vent','fake-arrival'),/trusted Android arrival/);rest(r,arrival);hold(r,'vent','vent-cut',2);assert.throws(()=>R.commitH1002Shutdown(r.rt),/identity/);r.rt.state.extensions.robotHaunts=R.loadState(JSON.stringify(r.rt.state.extensions.robotHaunts));assert.throws(()=>R.commitH1002Shutdown(r.rt),/authority/);assert.throws(()=>r.P.recordPlayerCall('call'),/authority/);return{passed:true};});\nprobe('H1002-trusted-callback-reference-is-captured-not-mutable-adapter-property',()=>{const r=android();r.adapters.isAndroidDown=()=>false;r.adapters.getCaptureReceipt=()=>null;const c=calls(r);rest(r,c.arrival);const done=R.commitH1002Shutdown(r.rt);assert.equal(done.status,'SHUTDOWN_STEP_RECORDED');assert.equal(r.rt.state.lifecycle,'RUNNING');return{passed:true,scope:'Captures original server callbacks at bind; mutating adapter object does not replace them'};});\nprobe('H1002-forged-first-two-calls-skip-real-ordinal-sequence',()=>{const r=android(),s=r.rt.state.extensions.robotHaunts;s.producerEvents.push({id:'fake-1',kind:'player-call',ordinal:1},{id:'fake-2',kind:'player-call',ordinal:2});const c3=r.P.recordPlayerCall('call');r.P.recordMimicCopy(c3);const arrival=r.P.recordAndroidArrival();rest(r,arrival);const done=R.commitH1002Shutdown(r.rt);return{observedDefect:done.status==='SHUTDOWN_STEP_RECORDED',actualTrustedPlayerCalls:s.evidence.filter(e=>e.kind==='player-call').length,status:done.status};});\nprobe('H1002-one-ms-ordinary-arrival-clock-advance-rejected',()=>{const r=android(),c=calls(r);r.set(r.now()+1);rest(r,c.arrival);let error;try{R.commitH1002Shutdown(r.rt);}catch(e){error=e.message;}return{observedDefect:!!error,error,arrivalAt:1000,ventAt:1001,allHoldsStillValid:true};});\nprobe('D261-ordinary-ms-observer-clock-advance-rejected',()=>{const r=core();let t=1000;r.rt.now=()=>t++;const D=R.createD261Producer(r.rt,(actor,ctx)=>({actorId:actor,targetId:'robot-glowing-core-fixture-a',kind:'glowing-mech-core',visible:true,at:ctx.at}));let error;try{D.recordTargetView('core');}catch(e){error=e.message;}return{observedDefect:!!error,error};});\nprobe('H1002-pre-arrival-photo-receipt-is-accepted',()=>{const r=android();r.setCaptureAt(1000);r.set(1200);const c=calls(r);rest(r,c.arrival);const done=R.commitH1002Shutdown(r.rt);return{observedDefect:done.status==='SHUTDOWN_STEP_RECORDED',captureAt:1000,thirdCallArrivalAt:1200,status:done.status};});\nprobe('H1002-repeated-shutdown-commit-mints-new-receipt-event',()=>{const r=android(),c=calls(r);rest(r,c.arrival);const a=R.commitH1002Shutdown(r.rt);r.set(1001);const b=R.commitH1002Shutdown(r.rt);return{observedDefect:true,firstAt:a.receipt.completedAt,secondAt:b.receipt.completedAt,eventCount:r.rt.state.events.filter(e=>e.type==='robot-haunt:h10-02-shutdown-step').length};});\nprobe('H1002-fresh-phase-cannot-rebind-producer-after-reset',()=>{const r=android();R.reset(r.rt);r.start('finale:H10-02');let error;try{R.createTrustedProducer(r.rt,{isAndroidDown:()=>true,getCaptureReceipt:()=>null});}catch(e){error=e.message;}return{observedDefect:!!error,error};});\nprobe('D261-resource-callback-can-cross-terminal-state-before-commit',()=>{const r=core(),x=d261(r);const done=R.commitD261Use(r.rt,x.plan,q=>{r.rt.state.lifecycle='STOPPED';return{operationId:q.operationId,receiptId:'cost'};});return{observedDefect:r.rt.state.extensions.robotHaunts.coreRemoved,lifecycle:r.rt.state.lifecycle,status:done.status};});\nprobe('D261-resource-callback-can-pass-stun-expiry-before-commit',()=>{const r=core(),x=d261(r);const done=R.commitD261Use(r.rt,x.plan,q=>{r.set(3001);return{operationId:q.operationId,receiptId:'cost'};});return{observedDefect:r.rt.state.extensions.robotHaunts.coreRemoved,coreRemovedAt:r.rt.state.extensions.robotHaunts.coreRemovedAt,suppressionUntil:r.rt.state.effects.suppressionUntil,status:done.status};});\nprobe('D261-STOP-leaves-target-query-active',()=>{const r=core(),x=d261(r);R.commitD261Use(r.rt,x.plan,q=>({operationId:q.operationId,receiptId:'cost'}));R.stop(r.rt,'core');return{observedDefect:R.isMachineDisabled(r.rt,x.target),status:r.rt.state.extensions.robotHaunts.status};});\nprobe('D261-coreRemovedAt-and-exact-native-defuse-boundary',()=>{const r=core();hold(r,'a','defuse');hold(r,'b','defuse');r.set(1500);for(const h of Object.values(r.rt.state.objective.holds))h.lastAt=1500;const x=d261(r);R.commitD261Use(r.rt,x.plan,q=>({operationId:q.operationId,receiptId:'cost'}));for(const id of ['a','b','core','watch'])hold(r,id,'defuse',2);for(let t=2000;t<=6000;t+=500){r.set(t);for(const h of Object.values(r.rt.state.objective.holds))h.lastAt=t;R.tick(r.rt,t);}r.set(6499);for(const h of Object.values(r.rt.state.objective.holds))h.lastAt=6499;R.tick(r.rt);assert.equal(r.rt.state.extensions.robotHaunts.defuseMs,4999);assert.equal(r.rt.state.lifecycle,'RUNNING');r.set(6500);for(const h of Object.values(r.rt.state.objective.holds))h.lastAt=6500;R.tick(r.rt);assert.equal(r.rt.state.lifecycle,'COMPLETE');return{passed:true,coreRemovedAt:1500,completedAt:6500,preCoreTimeExcluded:true};});\n\nprobe('D261-resource-operation-id-collides-across-distinct-run-identities',()=>{const ledger=new Map();let charges=0;const resource=q=>{if(!ledger.has(q.operationId)){charges++;ledger.set(q.operationId,{operationId:q.operationId,receiptId:`resource-${charges}`});}return ledger.get(q.operationId);};const operationIds=[];for(const run of ['actual-run-one','actual-run-two']){const r=rig();r.rt.state.id=run;r.start();stun(r);hold(r,'core','core-word');hold(r,'watch','watcher');const x=d261(r);R.commitD261Use(r.rt,x.plan,q=>{operationIds.push(q.operationId);return resource(q);});assert.equal(r.rt.state.extensions.robotHaunts.coreRemoved,true);}return{observedDefect:charges!==2,distinctRuns:2,coreRemovals:2,resourceCharges:charges,operationIds};});\nprobe('D261-current-distinct-role-and-no-vacuous-survivor-completion',()=>{const r=core(),x=d261(r);r.rt.state.players.watch.connected=false;let charges=0;assert.throws(()=>R.commitD261Use(r.rt,x.plan,()=>{charges++;return{};}),/no longer valid/);assert.equal(charges,0);r.rt.state.players.watch.connected=true;R.commitD261Use(r.rt,x.plan,q=>({operationId:q.operationId,receiptId:'cost'}));for(const p of Object.values(r.rt.state.players))p.health=0;r.set(10000);R.tick(r.rt);assert.equal(r.rt.state.lifecycle,'RUNNING');assert.equal(r.rt.state.extensions.robotHaunts.defuseMs,0);return{passed:true};});\nconsole.log(JSON.stringify(out));if(out.some(x=>!x.executed))process.exitCode=1;\n",
+  "repair_retests": [
+    {
+      "candidate_digests": {
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "23047fd859a4f770ae1b31d89fe7df98083da06cae2afb12265598dd8d1f67cf",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs": "4bc313ba34c6f0cad0c4f9594459350175497b765727ab8a71391f46ceac8f45",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "e820edf41ca8101d9940e966afb09908a2a8f0ee149f65f1d52c3b551c6ee945",
+        "ops/haunt-build/haunts-robot-followup-lane.json": "94038f54e209da358db9b0efe23a7671cd2eba6ee4cedeccff3d2b35433986e8",
+        "ops/haunt-build/reviews/sol-robot-followup-contract.json": "432cdaba3e58173b70aa2c5e2c7a1f6f6a378e56af8fa78aed55e3afe6a2f06b",
+        "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+        "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+        "sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md": "64a37f2fa2914f2d6c8c39df0be6ddf755ea9d1fbda8ea57b2ff75b01564806a"
+      },
+      "test": {
+        "command": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs"
+        ],
+        "executed_at_utc": "2026-11-22T02:50:21.908125+00:00",
+        "exit_code": 0,
+        "raw_log": "TAP version 13\n# Subtest: definitions are source-hashed and preserve source blockers\nok 1 - definitions are source-hashed and preserve source blockers\n  ---\n  duration_ms: 2.5402\n  type: 'test'\n  ...\n# Subtest: H10-01 requires real suppression, then all living participants hold defuse for five seconds in each named layout\nok 2 - H10-01 requires real suppression, then all living participants hold defuse for five seconds in each named layout\n  ---\n  duration_ms: 12.1395\n  type: 'test'\n  ...\n# Subtest: H10-01 pauses on disconnect and cancellation, then excludes a dead participant as a survivor\nok 3 - H10-01 pauses on disconnect and cancellation, then excludes a dead participant as a survivor\n  ---\n  duration_ms: 5.0178\n  type: 'test'\n  ...\n# Subtest: expired hold identity cannot advance the simultaneous defuse\nok 4 - expired hold identity cannot advance the simultaneous defuse\n  ---\n  duration_ms: 2.77\n  type: 'test'\n  ...\n# Subtest: late-created holds do not inherit idle time; progress begins at the latest actual hold start\nok 5 - late-created holds do not inherit idle time; progress begins at the latest actual hold start\n  ---\n  duration_ms: 3.0465\n  type: 'test'\n  ...\n# Subtest: damage dealt before the H10 phase cannot satisfy the phase stun gate\nok 6 - damage dealt before the H10 phase cannot satisfy the phase stun gate\n  ---\n  duration_ms: 2.7252\n  type: 'test'\n  ...\n# Subtest: same-millisecond pre-start hits stay excluded even when the 500-event log rotates\nok 7 - same-millisecond pre-start hits stay excluded even when the 500-event log rotates\n  ---\n  duration_ms: 3.4109\n  type: 'test'\n  ...\n# Subtest: a disconnected living party member blocks solo declaration and blocks party defuse until reconnect\nok 8 - a disconnected living party member blocks solo declaration and blocks party defuse until reconnect\n  ---\n  duration_ms: 10.722\n  type: 'test'\n  ...\n# Subtest: defuse holds renewed before the fall gain zero credit until fellAt, then exactly five seconds\nok 9 - defuse holds renewed before the fall gain zero credit until fellAt, then exactly five seconds\n  ---\n  duration_ms: 11.3993\n  type: 'test'\n  ...\n# Subtest: H10-03 requires distinct stunners, core remover and watcher on start and replacement\nok 10 - H10-03 requires distinct stunners, core remover and watcher on start and replacement\n  ---\n  duration_ms: 6.999\n  type: 'test'\n  ...\n# Subtest: solo declaration and H10-03 four-player guard are checked before module mutation\nok 11 - solo declaration and H10-03 four-player guard are checked before module mutation\n  ---\n  duration_ms: 10.0406\n  type: 'test'\n  ...\n# Subtest: H10-03 authenticates pooled hits from two actors but blocks the 3s core hold at the real 2s suppression boundary\nok 12 - H10-03 authenticates pooled hits from two actors but blocks the 3s core hold at the real 2s suppression boundary\n  ---\n  duration_ms: 4.4458\n  type: 'test'\n  ...\n# Subtest: H10-03 replacement watcher cannot continue a continuous core hold\nok 13 - H10-03 replacement watcher cannot continue a continuous core hold\n  ---\n  duration_ms: 3.9975\n  type: 'test'\n  ...\n# Subtest: H10-02 records trusted third-call copy, arrival/live vent, Volume DOWN proof and core pull without public win\nok 14 - H10-02 records trusted third-call copy, arrival/live vent, Volume DOWN proof and core pull without public win\n  ---\n  duration_ms: 7.6428\n  type: 'test'\n  ...\n# Subtest: H10-02 requires same arrival instant, current hold identity and trusted capture data\nok 15 - H10-02 requires same arrival instant, current hold identity and trusted capture data\n  ---\n  duration_ms: 4.2534\n  type: 'test'\n  ...\n# Subtest: H10-02 rejects producer use after stop, lost phase authority, one/two-player branches, and client-created prior events\nok 16 - H10-02 rejects producer use after stop, lost phase authority, one/two-player branches, and client-created prior events\n  ---\n  duration_ms: 7.0713\n  type: 'test'\n  ...\n# Subtest: D261 optional shortcut uses opaque server target proof and leaves plan retryable when resource callback throws\nok 17 - D261 optional shortcut uses opaque server target proof and leaves plan retryable when resource callback throws\n  ---\n  duration_ms: 6.0234\n  type: 'test'\n  ...\n# Subtest: D261 rejects client target claims and stale or replaced role leases without charging, in both layouts\nok 18 - D261 rejects client target claims and stale or replaced role leases without charging, in both layouts\n  ---\n  duration_ms: 9.0928\n  type: 'test'\n  ...\n# Subtest: D261 rejects a stunner, missing transaction and invalid receipts without changing state or global stun rules\nok 19 - D261 rejects a stunner, missing transaction and invalid receipts without changing state or global stun rules\n  ---\n  duration_ms: 4.3123\n  type: 'test'\n  ...\n# Subtest: restored state without process-local phase authority is inert for tick and fails closed for mutation\nok 20 - restored state without process-local phase authority is inert for tick and fails closed for mutation\n  ---\n  duration_ms: 2.3974\n  type: 'test'\n  ...\n# Subtest: D261 final defuse excludes pre-core time and completes only at five seconds of simultaneous survivor holds\nok 21 - D261 final defuse excludes pre-core time and completes only at five seconds of simultaneous survivor holds\n  ---\n  duration_ms: 4.5369\n  type: 'test'\n  ...\n# Subtest: stale confirmations, stop, reset, serialization and replay never create a public win\nok 22 - stale confirmations, stop, reset, serialization and replay never create a public win\n  ---\n  duration_ms: 2.2413\n  type: 'test'\n  ...\n# Subtest: terminal runtime lifecycle makes robot tick and mutation adapters inert\nok 23 - terminal runtime lifecycle makes robot tick and mutation adapters inert\n  ---\n  duration_ms: 2.4308\n  type: 'test'\n  ...\n# Subtest: same source events and clock produce an identical serialized H10-01 receipt\nok 24 - same source events and clock produce an identical serialized H10-01 receipt\n  ---\n  duration_ms: 4.4879\n  type: 'test'\n  ...\n# Subtest: declared solo and party expose their exact source boss Health\nok 25 - declared solo and party expose their exact source boss Health\n  ---\n  duration_ms: 3.6363\n  type: 'test'\n  ...\n# Subtest: H10-02 private sequence, atomic arrival, fresh capture, idempotent commit and reset\nok 26 - H10-02 private sequence, atomic arrival, fresh capture, idempotent commit and reset\n  ---\n  duration_ms: 3.9283\n  type: 'test'\n  ...\n# Subtest: D261 observer clock advance and staged transaction revalidation roll back costs\nok 27 - D261 observer clock advance and staged transaction revalidation roll back costs\n  ---\n  duration_ms: 14.3869\n  type: 'test'\n  ...\n# Subtest: D261 operation namespace is unique per phase and STOP gates active effect\nok 28 - D261 operation namespace is unique per phase and STOP gates active effect\n  ---\n  duration_ms: 9.564\n  type: 'test'\n  ...\n1..28\n# tests 28\n# suites 0\n# pass 28\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 261.7943\n",
+        "log_sha256": "56d6ce99f11e71764d5d51fdf73ac2d3f151910cccfb7e87e5d880ab0b49b7fe"
+      },
+      "probe": {
+        "command": [
+          "node",
+          "ops/haunt-build/reviews/sol-robot-followup-probe.cjs"
+        ],
+        "executed_at_utc": "2026-11-22T02:50:22.090017+00:00",
+        "exit_code": 1,
+        "raw_log": "[{\"name\":\"atomic-arrival-mimic-proof-context-and-idempotent-step-both-layouts\",\"executed\":true,\"passed\":true},{\"name\":\"fake-first-calls-wrong-copy-arrival-and-JSON-provenance\",\"executed\":true,\"passed\":true},{\"name\":\"reset-rebind-revokes-old-capability\",\"executed\":true,\"passed\":true},{\"name\":\"old-photo-context-even-equal-ms-rejected\",\"executed\":true,\"passed\":true},{\"name\":\"D261-advancing-clock-exact-target-disable-and-replay-both-layouts\",\"executed\":true,\"passed\":true},{\"name\":\"D261-reservation-finalization-invalidation-rolls-back\",\"executed\":true,\"passed\":true,\"cases\":6},{\"name\":\"D261-invalid-receipt-reentrant-reservation-and-retry\",\"executed\":true,\"passed\":true},{\"name\":\"D261-operation-id-distinct-runs-and-phases\",\"executed\":false,\"error\":\"Error: Stun evidence must name existing runtime hit events\\n    at fail (D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\robot-haunts.cjs:29:32)\\n    at Object.reportStun (D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\robot-haunts.cjs:98:70)\\n    at stun (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-robot-followup-probe.cjs:6:128)\\n    at D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-robot-followup-probe.cjs:21:348\\n    at probe (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-robot-followup-probe.cjs:13:74)\\n    at Object.<anonymous> (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-robot-followup-probe.cjs:21:1)\\n    at Module._compile (node:internal/modules/cjs/loader:1872:14)\\n    at Object..js (node:internal/modules/cjs/loader:2003:10)\\n    at Module.load (node:internal/modules/cjs/loader:1594:32)\\n    at Module._load (node:internal/modules/cjs/loader:1396:12)\"},{\"name\":\"D261-fake-stale-serialized-view-and-role-replacement-no-cost\",\"executed\":true,\"passed\":true},{\"name\":\"D261-coreRemovedAt-defuse-boundary-and-no-vacuous-win\",\"executed\":true,\"passed\":true},{\"name\":\"D261-final-validation-to-effect-clock-crosses-stun-boundary\",\"executed\":true,\"observedDefect\":true,\"coreRemoved\":true,\"coreRemovedAt\":3000,\"suppressionUntil\":3000,\"cost\":{\"charges\":1,\"reserves\":1,\"rollbacks\":0,\"operations\":[\"323c53e3-647c-4e41-ad68-e025e215befb:finale:H10-03:run-1:finale:H10-03:attempt-1:D261:core:robot-glowing-core-fixture-a\"]}}]\n",
+        "log_sha256": "117de97754133fb5c096fa825d8aee38194a34a2968239f97bd18fd94123dc16",
+        "harness_sha256": "bd2cf89397f8486a989af4139b1211f8e5a827d9f09630fde5bec75a6229c9d5"
+      },
+      "files_after": {
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "23047fd859a4f770ae1b31d89fe7df98083da06cae2afb12265598dd8d1f67cf",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs": "4bc313ba34c6f0cad0c4f9594459350175497b765727ab8a71391f46ceac8f45",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "e820edf41ca8101d9940e966afb09908a2a8f0ee149f65f1d52c3b551c6ee945",
+        "ops/haunt-build/haunts-robot-followup-lane.json": "94038f54e209da358db9b0efe23a7671cd2eba6ee4cedeccff3d2b35433986e8",
+        "ops/haunt-build/reviews/sol-robot-followup-contract.json": "432cdaba3e58173b70aa2c5e2c7a1f6f6a378e56af8fa78aed55e3afe6a2f06b",
+        "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+        "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+        "sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md": "64a37f2fa2914f2d6c8c39df0be6ddf755ea9d1fbda8ea57b2ff75b01564806a"
+      }
+    },
+    {
+      "candidate_digests": {
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "962ea32586e7d90cb4af0ffb7010a9e63ae3728f2ca105040a5812889d34ce9a",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs": "c138b64d6bb3969b52d2ae1a2e35894c0fa7fa6b3259d6f751f05be4c79ea6fb",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "e820edf41ca8101d9940e966afb09908a2a8f0ee149f65f1d52c3b551c6ee945",
+        "ops/haunt-build/haunts-robot-followup-lane.json": "94038f54e209da358db9b0efe23a7671cd2eba6ee4cedeccff3d2b35433986e8",
+        "ops/haunt-build/reviews/sol-robot-followup-contract.json": "432cdaba3e58173b70aa2c5e2c7a1f6f6a378e56af8fa78aed55e3afe6a2f06b",
+        "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+        "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+        "sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md": "64a37f2fa2914f2d6c8c39df0be6ddf755ea9d1fbda8ea57b2ff75b01564806a"
+      },
+      "test": {
+        "command": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs"
+        ],
+        "executed_at_utc": "2026-11-22T02:54:09.480247+00:00",
+        "exit_code": 0,
+        "raw_log": "TAP version 13\n# Subtest: definitions are source-hashed and preserve source blockers\nok 1 - definitions are source-hashed and preserve source blockers\n  ---\n  duration_ms: 2.5502\n  type: 'test'\n  ...\n# Subtest: H10-01 requires real suppression, then all living participants hold defuse for five seconds in each named layout\nok 2 - H10-01 requires real suppression, then all living participants hold defuse for five seconds in each named layout\n  ---\n  duration_ms: 11.7874\n  type: 'test'\n  ...\n# Subtest: H10-01 pauses on disconnect and cancellation, then excludes a dead participant as a survivor\nok 3 - H10-01 pauses on disconnect and cancellation, then excludes a dead participant as a survivor\n  ---\n  duration_ms: 5.5812\n  type: 'test'\n  ...\n# Subtest: expired hold identity cannot advance the simultaneous defuse\nok 4 - expired hold identity cannot advance the simultaneous defuse\n  ---\n  duration_ms: 2.7356\n  type: 'test'\n  ...\n# Subtest: late-created holds do not inherit idle time; progress begins at the latest actual hold start\nok 5 - late-created holds do not inherit idle time; progress begins at the latest actual hold start\n  ---\n  duration_ms: 2.9694\n  type: 'test'\n  ...\n# Subtest: damage dealt before the H10 phase cannot satisfy the phase stun gate\nok 6 - damage dealt before the H10 phase cannot satisfy the phase stun gate\n  ---\n  duration_ms: 2.917\n  type: 'test'\n  ...\n# Subtest: same-millisecond pre-start hits stay excluded even when the 500-event log rotates\nok 7 - same-millisecond pre-start hits stay excluded even when the 500-event log rotates\n  ---\n  duration_ms: 3.5482\n  type: 'test'\n  ...\n# Subtest: a disconnected living party member blocks solo declaration and blocks party defuse until reconnect\nok 8 - a disconnected living party member blocks solo declaration and blocks party defuse until reconnect\n  ---\n  duration_ms: 9.4132\n  type: 'test'\n  ...\n# Subtest: defuse holds renewed before the fall gain zero credit until fellAt, then exactly five seconds\nok 9 - defuse holds renewed before the fall gain zero credit until fellAt, then exactly five seconds\n  ---\n  duration_ms: 10.3841\n  type: 'test'\n  ...\n# Subtest: H10-03 requires distinct stunners, core remover and watcher on start and replacement\nok 10 - H10-03 requires distinct stunners, core remover and watcher on start and replacement\n  ---\n  duration_ms: 6.7384\n  type: 'test'\n  ...\n# Subtest: solo declaration and H10-03 four-player guard are checked before module mutation\nok 11 - solo declaration and H10-03 four-player guard are checked before module mutation\n  ---\n  duration_ms: 8.9182\n  type: 'test'\n  ...\n# Subtest: H10-03 authenticates pooled hits from two actors but blocks the 3s core hold at the real 2s suppression boundary\nok 12 - H10-03 authenticates pooled hits from two actors but blocks the 3s core hold at the real 2s suppression boundary\n  ---\n  duration_ms: 4.3066\n  type: 'test'\n  ...\n# Subtest: H10-03 replacement watcher cannot continue a continuous core hold\nok 13 - H10-03 replacement watcher cannot continue a continuous core hold\n  ---\n  duration_ms: 4.1129\n  type: 'test'\n  ...\n# Subtest: H10-02 records trusted third-call copy, arrival/live vent, Volume DOWN proof and core pull without public win\nok 14 - H10-02 records trusted third-call copy, arrival/live vent, Volume DOWN proof and core pull without public win\n  ---\n  duration_ms: 7.6125\n  type: 'test'\n  ...\n# Subtest: H10-02 requires same arrival instant, current hold identity and trusted capture data\nok 15 - H10-02 requires same arrival instant, current hold identity and trusted capture data\n  ---\n  duration_ms: 3.9634\n  type: 'test'\n  ...\n# Subtest: H10-02 rejects producer use after stop, lost phase authority, one/two-player branches, and client-created prior events\nok 16 - H10-02 rejects producer use after stop, lost phase authority, one/two-player branches, and client-created prior events\n  ---\n  duration_ms: 8.6147\n  type: 'test'\n  ...\n# Subtest: D261 optional shortcut uses opaque server target proof and leaves plan retryable when resource callback throws\nok 17 - D261 optional shortcut uses opaque server target proof and leaves plan retryable when resource callback throws\n  ---\n  duration_ms: 5.5562\n  type: 'test'\n  ...\n# Subtest: D261 rejects client target claims and stale or replaced role leases without charging, in both layouts\nok 18 - D261 rejects client target claims and stale or replaced role leases without charging, in both layouts\n  ---\n  duration_ms: 8.5182\n  type: 'test'\n  ...\n# Subtest: D261 rejects a stunner, missing transaction and invalid receipts without changing state or global stun rules\nok 19 - D261 rejects a stunner, missing transaction and invalid receipts without changing state or global stun rules\n  ---\n  duration_ms: 4.2568\n  type: 'test'\n  ...\n# Subtest: restored state without process-local phase authority is inert for tick and fails closed for mutation\nok 20 - restored state without process-local phase authority is inert for tick and fails closed for mutation\n  ---\n  duration_ms: 2.3723\n  type: 'test'\n  ...\n# Subtest: D261 final defuse excludes pre-core time and completes only at five seconds of simultaneous survivor holds\nok 21 - D261 final defuse excludes pre-core time and completes only at five seconds of simultaneous survivor holds\n  ---\n  duration_ms: 4.6023\n  type: 'test'\n  ...\n# Subtest: stale confirmations, stop, reset, serialization and replay never create a public win\nok 22 - stale confirmations, stop, reset, serialization and replay never create a public win\n  ---\n  duration_ms: 2.496\n  type: 'test'\n  ...\n# Subtest: terminal runtime lifecycle makes robot tick and mutation adapters inert\nok 23 - terminal runtime lifecycle makes robot tick and mutation adapters inert\n  ---\n  duration_ms: 2.5003\n  type: 'test'\n  ...\n# Subtest: same source events and clock produce an identical serialized H10-01 receipt\nok 24 - same source events and clock produce an identical serialized H10-01 receipt\n  ---\n  duration_ms: 4.4587\n  type: 'test'\n  ...\n# Subtest: declared solo and party expose their exact source boss Health\nok 25 - declared solo and party expose their exact source boss Health\n  ---\n  duration_ms: 3.286\n  type: 'test'\n  ...\n# Subtest: H10-02 private sequence, atomic arrival, fresh capture, idempotent commit and reset\nok 26 - H10-02 private sequence, atomic arrival, fresh capture, idempotent commit and reset\n  ---\n  duration_ms: 4.0287\n  type: 'test'\n  ...\n# Subtest: D261 observer clock advance and staged transaction revalidation roll back costs\nok 27 - D261 observer clock advance and staged transaction revalidation roll back costs\n  ---\n  duration_ms: 12.3481\n  type: 'test'\n  ...\n# Subtest: D261 operation namespace is unique per phase and STOP gates active effect\nok 28 - D261 operation namespace is unique per phase and STOP gates active effect\n  ---\n  duration_ms: 10.2646\n  type: 'test'\n  ...\n# Subtest: D261 advancing clock cannot charge and apply at or after stun expiry\nok 29 - D261 advancing clock cannot charge and apply at or after stun expiry\n  ---\n  duration_ms: 4.1645\n  type: 'test'\n  ...\n# Subtest: D261 finalization at exact exclusive stun boundary rolls back reservation\nok 30 - D261 finalization at exact exclusive stun boundary rolls back reservation\n  ---\n  duration_ms: 4.4386\n  type: 'test'\n  ...\n1..30\n# tests 30\n# suites 0\n# pass 30\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 264.5722\n",
+        "log_sha256": "93d9a05a61afb9ba8c38689b67acdcdff7971a768cc4fb3e7c90e95c4ed3ff6c"
+      },
+      "probe": {
+        "command": [
+          "node",
+          "ops/haunt-build/reviews/sol-robot-followup-probe.cjs"
+        ],
+        "executed_at_utc": "2026-11-22T02:54:09.657483+00:00",
+        "exit_code": 0,
+        "raw_log": "[{\"name\":\"atomic-arrival-mimic-proof-context-and-idempotent-step-both-layouts\",\"executed\":true,\"passed\":true},{\"name\":\"fake-first-calls-wrong-copy-arrival-and-JSON-provenance\",\"executed\":true,\"passed\":true},{\"name\":\"reset-rebind-revokes-old-capability\",\"executed\":true,\"passed\":true},{\"name\":\"old-photo-context-even-equal-ms-rejected\",\"executed\":true,\"passed\":true},{\"name\":\"D261-advancing-clock-exact-target-disable-and-replay-both-layouts\",\"executed\":true,\"passed\":true},{\"name\":\"D261-reservation-finalization-invalidation-rolls-back\",\"executed\":true,\"passed\":true,\"cases\":6},{\"name\":\"D261-invalid-receipt-reentrant-reservation-and-retry\",\"executed\":true,\"passed\":true},{\"name\":\"D261-operation-id-distinct-runs-and-phases\",\"executed\":true,\"passed\":true},{\"name\":\"D261-fake-stale-serialized-view-and-role-replacement-no-cost\",\"executed\":true,\"passed\":true},{\"name\":\"D261-coreRemovedAt-defuse-boundary-and-no-vacuous-win\",\"executed\":true,\"passed\":true},{\"name\":\"D261-final-validation-to-effect-clock-crosses-stun-boundary\",\"executed\":true,\"passed\":true,\"coreRemoved\":true,\"coreRemovedAt\":2993,\"suppressionUntil\":3000,\"cost\":{\"charges\":1,\"reserves\":1,\"rollbacks\":0,\"operations\":[\"a008ee66-9388-465a-9c77-7b61858364e5:finale:H10-03:run-1:finale:H10-03:attempt-1:D261:core:robot-glowing-core-fixture-a\"]}},{\"name\":\"D261-exact-expiry-after-finalize-rolls-back\",\"executed\":true,\"passed\":true}]\n",
+        "log_sha256": "c22edea63b36c8a0563f27ba808caf1b2c58ffab8737896c347985a1fc0b43f5",
+        "harness_sha256": "81e430e6adfbac861db6e71dfd40171173a9d286878ec3126e3d5a45d63b218b"
+      },
+      "files_after": {
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "962ea32586e7d90cb4af0ffb7010a9e63ae3728f2ca105040a5812889d34ce9a",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs": "c138b64d6bb3969b52d2ae1a2e35894c0fa7fa6b3259d6f751f05be4c79ea6fb",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "e820edf41ca8101d9940e966afb09908a2a8f0ee149f65f1d52c3b551c6ee945",
+        "ops/haunt-build/haunts-robot-followup-lane.json": "94038f54e209da358db9b0efe23a7671cd2eba6ee4cedeccff3d2b35433986e8",
+        "ops/haunt-build/reviews/sol-robot-followup-contract.json": "432cdaba3e58173b70aa2c5e2c7a1f6f6a378e56af8fa78aed55e3afe6a2f06b",
+        "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+        "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+        "sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md": "64a37f2fa2914f2d6c8c39df0be6ddf755ea9d1fbda8ea57b2ff75b01564806a"
+      },
+      "changes_during_execution": {}
+    }
+  ],
+  "repair_probe_followups": [
+    {
+      "command": [
+        "node",
+        "ops\\haunt-build\\reviews\\sol-robot-followup-probe.cjs"
+      ],
+      "executed_at_utc": "2026-11-22T02:50:56.665576+00:00",
+      "exit_code": 0,
+      "raw_log": "[{\"name\":\"atomic-arrival-mimic-proof-context-and-idempotent-step-both-layouts\",\"executed\":true,\"passed\":true},{\"name\":\"fake-first-calls-wrong-copy-arrival-and-JSON-provenance\",\"executed\":true,\"passed\":true},{\"name\":\"reset-rebind-revokes-old-capability\",\"executed\":true,\"passed\":true},{\"name\":\"old-photo-context-even-equal-ms-rejected\",\"executed\":true,\"passed\":true},{\"name\":\"D261-advancing-clock-exact-target-disable-and-replay-both-layouts\",\"executed\":true,\"passed\":true},{\"name\":\"D261-reservation-finalization-invalidation-rolls-back\",\"executed\":true,\"passed\":true,\"cases\":6},{\"name\":\"D261-invalid-receipt-reentrant-reservation-and-retry\",\"executed\":true,\"passed\":true},{\"name\":\"D261-operation-id-distinct-runs-and-phases\",\"executed\":true,\"passed\":true},{\"name\":\"D261-fake-stale-serialized-view-and-role-replacement-no-cost\",\"executed\":true,\"passed\":true},{\"name\":\"D261-coreRemovedAt-defuse-boundary-and-no-vacuous-win\",\"executed\":true,\"passed\":true},{\"name\":\"D261-final-validation-to-effect-clock-crosses-stun-boundary\",\"executed\":true,\"observedDefect\":true,\"coreRemoved\":true,\"coreRemovedAt\":3000,\"suppressionUntil\":3000,\"cost\":{\"charges\":1,\"reserves\":1,\"rollbacks\":0,\"operations\":[\"efe272f5-94ab-4adb-b354-3671f3019fe6:finale:H10-03:run-1:finale:H10-03:attempt-1:D261:core:robot-glowing-core-fixture-a\"]}}]\n",
+      "log_sha256": "06b832dcab56c138ee4ced195c94599d20dfe6e83f2714d25ce983b95bba868f",
+      "harness_sha256": "a8c809ad3b36ae85b711d4beadd4e908eba12dcbce969c03821413b689a35e6b",
+      "note": "Corrected fresh-phase helper to supply only current-time runtime hit event keys; prior helper included old phase keys and was correctly rejected. Original raw log retained.",
+      "module_sha256": "23047fd859a4f770ae1b31d89fe7df98083da06cae2afb12265598dd8d1f67cf"
+    }
+  ],
+  "current_repair_status": {
+    "status": "SCOPED_MODULE_ACCEPTED",
+    "candidate_module_sha256": "962ea32586e7d90cb4af0ffb7010a9e63ae3728f2ca105040a5812889d34ce9a",
+    "current_findings": [],
+    "acceptance_scope": "Source-limited mechanics and private module API, with real public resource/input/capture/lifecycle consumers still pending."
+  },
+  "pre_boundary_repair_probe_harness": "'use strict';\nconst assert=require('node:assert/strict'),path=require('node:path'),dir=path.join(process.cwd(),'gameplay-dev/minotaur-scene/sandbox/content');\nconst {ContentRuntime}=require(path.join(dir,'runtime.cjs')),S=require(path.join(dir,'storage.cjs')),R=require(path.join(dir,'robot-haunts.cjs')),{layouts}=require(path.join(dir,'../contract.cjs'));\nfunction rig(index=0,ids=['a','b','core','watch']){let t=1000,n=0;const room=layouts[index],rt=new ContentRuntime({room,layout:S.fixture(room),now:()=>t,id:()=>`sol-robot-${++n}`});ids.forEach(id=>rt.join(id));rt.state.lifecycle='RUNNING';return{rt,index,now:()=>t,set:x=>t=x,start(id='finale:H10-03'){rt.state.scenarioId=id;R.start(rt,id,{fixtureId:index?'robot-dev-room-b-v1':'robot-dev-room-a-v1',...(id==='finale:H10-03'?{impossibleSoloDeclared:true}:{})});}};}\nfunction hold(r,id,role,seq=1){const nodeRole=r.rt.state.objective.roles[role];r.rt.state.players[id].nodeRole=nodeRole;const h={actor:id,role,nodeRole,holdId:`sol-${id}-${seq}`,seq,startedAt:r.rt.now(),lastAt:r.rt.now(),elapsed:0};r.rt.state.objective.holds[id]=h;return h;}\nfunction stun(r){for(const a of ['a','b'])r.rt.applyCreatureDamage(a,'dev',{id:'D209',attackKind:'ranged',damage:30},'boss');R.reportStun(r.rt,r.rt.state.events.filter(e=>e.type==='brick-hit'&&e.at===r.now()).map(e=>`${e.type}:${e.actor}:${e.at}:${e.damage}`));}\nfunction core(index=0){const r=rig(index);r.start();stun(r);hold(r,'core','core-word');hold(r,'watch','watcher');return r;}\nfunction d261(r){const target=`robot-glowing-core-fixture-${r.index?'b':'a'}`,D=R.createD261Producer(r.rt,(actor,ctx)=>({actorId:actor,targetId:target,kind:'glowing-mech-core',visible:true,at:ctx.at}));return{D,target,plan:R.prepareD261Use(r.rt,'core',D.recordTargetView('core'))};}\nfunction resource(hook={}){const state={charges:0,reserves:0,rollbacks:0,operations:[]};const adapter={reserve(q){state.reserves++;state.operations.push(q.operationId);hook.reserve?.();return{operationId:q.operationId,receiptId:'resource',finalize(){state.charges++;hook.finalize?.();return hook.finalizeResult??true;},rollback(){state.rollbacks++;state.charges=0;hook.rollback?.();}};}};return{adapter,state};}\nfunction android(index=0){const r=rig(index,['call','vent','proof']);r.start('finale:H10-02');hold(r,'call','call-bait');hold(r,'vent','vent-cut');hold(r,'proof','proof-capture');const adapter={isAndroidDown:()=>true,getCaptureReceipt:(actor,ctx)=>({actorId:actor,targetId:'android-proof',captureType:index?'SOUND':'PHOTO',volumeDown:true,capturedAt:ctx.at,receiptId:'photo',captureContext:ctx})};const P=R.createTrustedProducer(r.rt,adapter);return{...r,P,adapter};}\nfunction calls(r){const c1=r.P.recordPlayerCall('call'),c2=r.P.recordPlayerCall('call'),c3=r.P.recordPlayerCall('call');r.P.recordMimicCopy(c3);return{c1,c2,c3};}\nfunction finishAndroid(r){r.P.recordProofCapture('proof',r.arrival);r.P.recordCorePull('proof',r.arrival);return R.commitH1002Shutdown(r.rt);}\nconst out=[];function probe(name,fn){try{out.push({name,executed:true,...fn()});}catch(e){out.push({name,executed:false,error:e.stack});}}\nprobe('atomic-arrival-mimic-proof-context-and-idempotent-step-both-layouts',()=>{for(const index of [0,1]){const r=android(index);calls(r);let t=1000;r.rt.now=()=>t++;const pair=r.P.recordAndroidArrivalAndVentCut('vent');r.arrival=pair.arrivalId;const a=finishAndroid(r),b=R.commitH1002Shutdown(r.rt);assert.deepEqual(a.receipt,b.receipt);assert.equal(r.rt.state.events.filter(e=>e.type==='robot-haunt:h10-02-shutdown-step').length,1);assert.equal(r.rt.state.lifecycle,'RUNNING');}return{passed:true};});\nprobe('fake-first-calls-wrong-copy-arrival-and-JSON-provenance',()=>{const r=android();r.rt.state.extensions.robotHaunts.producerEvents.push({id:'fake1',kind:'player-call',ordinal:1},{id:'fake2',kind:'player-call',ordinal:2});const c1=r.P.recordPlayerCall('call');assert.throws(()=>r.P.recordMimicCopy(c1),/third/);r.P.recordPlayerCall('call');const c3=r.P.recordPlayerCall('call');r.P.recordMimicCopy(c3);assert.throws(()=>r.P.recordVentCut('vent','fake'),/arrival/);r.arrival=r.P.recordAndroidArrivalAndVentCut('vent').arrivalId;finishAndroid(r);assert.equal(r.rt.state.extensions.robotHaunts.evidence.filter(e=>e.kind==='player-call').length,3);r.rt.state.extensions.robotHaunts=R.loadState(JSON.stringify(r.rt.state.extensions.robotHaunts));assert.throws(()=>R.commitH1002Shutdown(r.rt),/authority/);return{passed:true};});\nprobe('reset-rebind-revokes-old-capability',()=>{const r=android(),old=r.P;R.reset(r.rt);r.start('finale:H10-02');const fresh=R.createTrustedProducer(r.rt,{isAndroidDown:()=>true,getCaptureReceipt:()=>null});assert.throws(()=>old.recordPlayerCall('call'),/unavailable/);fresh.recordPlayerCall('call');return{passed:true};});\nprobe('old-photo-context-even-equal-ms-rejected',()=>{let prior;const r=rig(0,['call','vent','proof']);r.start('finale:H10-02');for(const [a,b]of [['call','call-bait'],['vent','vent-cut'],['proof','proof-capture']])hold(r,a,b);const P=R.createTrustedProducer(r.rt,{isAndroidDown:()=>true,getCaptureReceipt:(actor,ctx)=>prior||=( {actorId:actor,targetId:'android-proof',captureType:'PHOTO',volumeDown:true,capturedAt:ctx.at,receiptId:'photo',captureContext:{...ctx}})});r.P=P;calls(r);r.arrival=P.recordAndroidArrivalAndVentCut('vent').arrivalId;assert.throws(()=>P.recordProofCapture('proof',r.arrival),/receipt/);return{passed:true};});\nprobe('D261-advancing-clock-exact-target-disable-and-replay-both-layouts',()=>{for(const index of [0,1]){const r=core(index);let t=1000;r.rt.now=()=>t++;const x=d261(r),cost=resource();const done=R.commitD261Use(r.rt,x.plan,cost.adapter);assert.equal(cost.state.charges,1);assert.equal(R.isMachineDisabled(r.rt,x.target,done.disabledUntil-1),true);assert.equal(R.isMachineDisabled(r.rt,x.target,done.disabledUntil),false);assert.equal(R.isMachineDisabled(r.rt,'other',1000),false);assert.equal(r.rt.state.effects.suppressionUntil,3000);assert.throws(()=>R.commitD261Use(r.rt,x.plan,cost.adapter),/unconsumed/);assert.equal(cost.state.charges,1);R.stop(r.rt,'core');assert.equal(R.isMachineDisabled(r.rt,x.target),false);}return{passed:true};});\nprobe('D261-reservation-finalization-invalidation-rolls-back',()=>{for(const stage of ['reserve','finalize'])for(const cause of ['terminal','expired','role']){const r=core(),x=d261(r);const invalidate=()=>{if(cause==='terminal')r.rt.state.lifecycle='STOPPED';if(cause==='expired')r.set(3001);if(cause==='role')hold(r,'watch','watcher',2);};const cost=resource({[stage]:invalidate});assert.throws(()=>R.commitD261Use(r.rt,x.plan,cost.adapter));assert.equal(r.rt.state.extensions.robotHaunts.coreRemoved,false);assert.equal(cost.state.charges,0);assert.equal(cost.state.rollbacks,1);}return{passed:true,cases:6};});\nprobe('D261-invalid-receipt-reentrant-reservation-and-retry',()=>{const r=core(),x=d261(r);let callback=0;assert.throws(()=>R.commitD261Use(r.rt,x.plan,{reserve(){callback++;throw Error('temporary');}}),/temporary/);let rolled=0;assert.throws(()=>R.commitD261Use(r.rt,x.plan,{reserve:q=>({operationId:'wrong',receiptId:'bad',finalize:()=>true,rollback:()=>rolled++})}),/matching/);assert.equal(rolled,1);const cost=resource({reserve(){assert.throws(()=>R.commitD261Use(r.rt,x.plan,resource().adapter),/already in progress/);}});R.commitD261Use(r.rt,x.plan,cost.adapter);assert.equal(cost.state.charges,1);return{passed:true};});\nprobe('D261-operation-id-distinct-runs-and-phases',()=>{const ids=[];for(const run of ['run-one','run-two']){const r=core();r.rt.state.id=run;const x=d261(r),cost=resource();R.commitD261Use(r.rt,x.plan,cost.adapter);ids.push(cost.state.operations[0]);}assert.equal(new Set(ids).size,2);const r=core(),x=d261(r);R.reset(r.rt);r.set(6001);r.start();stun(r);hold(r,'core','core-word',2);hold(r,'watch','watcher',2);assert.throws(()=>x.D.recordTargetView('core'),/different phase/);return{passed:true};});\nprobe('D261-fake-stale-serialized-view-and-role-replacement-no-cost',()=>{for(const index of [0,1]){const r=core(index),x=d261(r);assert.throws(()=>R.prepareD261Use(r.rt,'core',{}),/opaque/);assert.throws(()=>R.commitD261Use(r.rt,JSON.parse(JSON.stringify(x.plan)),resource().adapter),/unconsumed/);hold(r,'watch','watcher',2);const cost=resource();assert.throws(()=>R.commitD261Use(r.rt,x.plan,cost.adapter),/no longer valid/);assert.equal(cost.state.reserves,0);r.rt.state.extensions.robotHaunts=R.loadState(JSON.stringify(r.rt.state.extensions.robotHaunts));assert.throws(()=>R.commitD261Use(r.rt,x.plan,cost.adapter),/authority/);}return{passed:true};});\nprobe('D261-coreRemovedAt-defuse-boundary-and-no-vacuous-win',()=>{const r=core();r.set(1500);for(const h of Object.values(r.rt.state.objective.holds))h.lastAt=1500;const x=d261(r);R.commitD261Use(r.rt,x.plan,resource().adapter);for(const id of ['a','b','core','watch'])hold(r,id,'defuse',2);for(let t=2000;t<=6000;t+=500){r.set(t);for(const h of Object.values(r.rt.state.objective.holds))h.lastAt=t;R.tick(r.rt);}r.set(6499);for(const h of Object.values(r.rt.state.objective.holds))h.lastAt=6499;R.tick(r.rt);assert.equal(r.rt.state.extensions.robotHaunts.defuseMs,4999);r.set(6500);for(const h of Object.values(r.rt.state.objective.holds))h.lastAt=6500;R.tick(r.rt);assert.equal(r.rt.state.lifecycle,'COMPLETE');const n=core(),y=d261(n);R.commitD261Use(n.rt,y.plan,resource().adapter);Object.values(n.rt.state.players).forEach(p=>p.health=0);n.set(10000);R.tick(n.rt);assert.equal(n.rt.state.lifecycle,'RUNNING');return{passed:true};});\nprobe('D261-final-validation-to-effect-clock-crosses-stun-boundary',()=>{const r=core(),x=d261(r);for(const h of Object.values(r.rt.state.objective.holds))h.lastAt=2900;let t=2991;r.rt.now=()=>t++;const cost=resource();let result,error;try{result=R.commitD261Use(r.rt,x.plan,cost.adapter);}catch(e){error=e.message;}const s=r.rt.state.extensions.robotHaunts;return{observedDefect:s.coreRemoved&&s.coreRemovedAt>=r.rt.state.effects.suppressionUntil,coreRemoved:s.coreRemoved,coreRemovedAt:s.coreRemovedAt,suppressionUntil:r.rt.state.effects.suppressionUntil,error,cost:cost.state};});\nconsole.log(JSON.stringify(out));if(out.some(x=>!x.executed))process.exitCode=1;\n",
+  "summary": "Final repaired module passes30/30authored tests and12/12independent boundary groups. Eight original findings, the atomic-arrival API concern and the follow-up exclusive-stun-boundary finding are resolved in the exact accepted module digest. Historical rejected-candidate findings/logs remain below unchanged. No public runtime/catalog/UI, full-H10 or Grok acceptance is claimed.",
+  "findings_scope": "Historical original69c46candidate rejection only; see current_findings and repair_acceptance for current verdict.",
+  "current_findings": [],
+  "repair_status_history": [
+    {
+      "status": "ONE_EXACT_BOUNDARY_FINDING_PENDING",
+      "candidate_module_sha256": "23047fd859a4f770ae1b31d89fe7df98083da06cae2afb12265598dd8d1f67cf",
+      "original_findings": "Eight original findings and atomic arrival concern pass the repaired independent checks; original rejection history retained unchanged.",
+      "new_findings": [
+        {
+          "id": "H022-R2-SOL-09",
+          "priority": "P1",
+          "file": "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs",
+          "line": 324,
+          "title": "Final clock read after validation can timestamp core removal at expired stun boundary",
+          "reproduction": "Prepare at1000 with suppressionUntil3000; retain renewed holds lastAt2900. Set now()=>t++ starting2991. Valid reserve/finalize/rollback adapter is called once.",
+          "observed": "Commit succeeds, charges1and removes core at3000 while suppressionUntil===3000, which is outside active stun.",
+          "required_change": "Capture and validate one final commit instant consistently and use it for coreRemovedAt/target effect timestamps; do not perform a new post-validation clock read."
+        }
+      ],
+      "latest_probe_log_sha256": "06b832dcab56c138ee4ced195c94599d20dfe6e83f2714d25ce983b95bba868f",
+      "recorded_at_utc": "2026-11-22T02:51:17.226451+00:00"
+    }
+  ],
+  "repair_acceptance": {
+    "candidate_digests": {
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "962ea32586e7d90cb4af0ffb7010a9e63ae3728f2ca105040a5812889d34ce9a",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs": "c138b64d6bb3969b52d2ae1a2e35894c0fa7fa6b3259d6f751f05be4c79ea6fb",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "e820edf41ca8101d9940e966afb09908a2a8f0ee149f65f1d52c3b551c6ee945",
+      "ops/haunt-build/haunts-robot-followup-lane.json": "94038f54e209da358db9b0efe23a7671cd2eba6ee4cedeccff3d2b35433986e8",
+      "ops/haunt-build/reviews/sol-robot-followup-contract.json": "432cdaba3e58173b70aa2c5e2c7a1f6f6a378e56af8fa78aed55e3afe6a2f06b",
+      "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+      "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+      "sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md": "64a37f2fa2914f2d6c8c39df0be6ddf755ea9d1fbda8ea57b2ff75b01564806a"
+    },
+    "resolution_by_finding": [
+      {
+        "id": "H022-R2-SOL-01",
+        "status": "RESOLVED",
+        "evidence": "D261observer uses one captured context.at; both-layout monotonic-clock observation/prepare/commit succeeds."
+      },
+      {
+        "id": "H022-R2-SOL-02",
+        "status": "RESOLVED",
+        "evidence": "reserve/finalize/rollback protocol revalidates after callbacks. Six reserve/finalize invalidation cases (STOP, expired stun, replaced watcher) leave core untouched and resources rolled back. Same-plan reentrant commit rejected."
+      },
+      {
+        "id": "H022-R2-SOL-03",
+        "status": "RESOLVED",
+        "evidence": "Private per-phase UUID namespaces resource operation IDs; independent distinct-run keys differ. Same plan retry key remains stable. Actual persistent resource ledger is still root-owned."
+      },
+      {
+        "id": "H022-R2-SOL-04",
+        "status": "RESOLVED",
+        "evidence": "Ordinal sequence derives from private trusted event registry; fake JSONfirsttwo do not count and exactlythree actual trustedcalls are required."
+      },
+      {
+        "id": "H022-R2-SOL-05",
+        "status": "RESOLVED",
+        "evidence": "Receipt must echo exact newly issued captureContext and fresh capturedAt>=arrival/context. Copied or cached same-time context fails. Actual media producer remains pending; it must carry the context across real capture, not re-date oldmedia."
+      },
+      {
+        "id": "H022-R2-SOL-06",
+        "status": "RESOLVED",
+        "evidence": "Repeated shutdown commit returns same immutable outcome; one shutdown event and stable completedAt."
+      },
+      {
+        "id": "H022-R2-SOL-07",
+        "status": "RESOLVED",
+        "evidence": "Reset permits fresh binding; old bound capabilities cannot act in new phase."
+      },
+      {
+        "id": "H022-R2-SOL-08",
+        "status": "RESOLVED",
+        "evidence": "STOP clears owned disable map and query gates live lifecycle/module status; query false afterSTOP."
+      },
+      {
+        "id": "H022-R2-SOL-ARRIVAL",
+        "status": "RESOLVED_FOR_ATOMIC_API",
+        "evidence": "recordAndroidArrivalAndVentCut captures one trusted instant for both events and works with advancing clock in bothlayouts. Old separate methods retain strictsame-instant contract; root must use atomic path rather than inventgrace duration."
+      },
+      {
+        "id": "H022-R2-SOL-09",
+        "status": "RESOLVED",
+        "evidence": "Final eligibility validation and mutation share captured commit timestamp. Original monotonic2991repro nowremovesat2993<3000; exactexpiry3000afterfinalize rejects and rolls back."
+      }
+    ],
+    "test_result": {
+      "passed": 30,
+      "failed": 0,
+      "log_sha256": "93d9a05a61afb9ba8c38689b67acdcdff7971a768cc4fb3e7c90e95c4ed3ff6c"
+    },
+    "independent_result": {
+      "passed_groups": 12,
+      "failed_groups": 0,
+      "additional_callback_invalidation_cases": 6,
+      "log_sha256": "c22edea63b36c8a0563f27ba808caf1b2c58ffab8737896c347985a1fc0b43f5",
+      "harness_path": "ops/haunt-build/reviews/sol-robot-followup-probe.cjs",
+      "harness_sha256": "81e430e6adfbac861db6e71dfd40171173a9d286878ec3126e3d5a45d63b218b"
+    },
+    "stability": "All candidate dependency hashes remained stable throughout final test/probe execution; frozen three module/test/definition files still match at sealing.",
+    "source_constraints": "D261 remains optional; its3uses/10Sanity/20secondCD/10secondshutdown are sourceDRAFT. Target-specific disable does not alter locked2secondthresholdstun. coreRemovedAtbounds defuse progress. H10-02is a source-scoped shutdown-step receipt, not fullhaunt completion. Generic3second core timing and missing real consumer/geometry/traitor systems retain narrow prior qualifications."
+  },
+  "final_verification_summary": {
+    "authored_pass": 30,
+    "independent_group_pass": 12,
+    "open_demonstrated_module_defects": 0,
+    "not_claimed": [
+      "Actual owned-item resource payment in root runtime",
+      "Actual PHOTO/SOUNDcapture or Android down producer",
+      "Public UI/catalog/runtime/checkpoint integration",
+      "Physical3-room arena or realgestureproof",
+      "CompleteH10/fullroster or Grok/SYSTEM_VERIFIED acceptance"
+    ]
+  },
+  "final_reviewed_digests": {
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "962ea32586e7d90cb4af0ffb7010a9e63ae3728f2ca105040a5812889d34ce9a",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs": "c138b64d6bb3969b52d2ae1a2e35894c0fa7fa6b3259d6f751f05be4c79ea6fb",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "e820edf41ca8101d9940e966afb09908a2a8f0ee149f65f1d52c3b551c6ee945",
+    "ops/haunt-build/haunts-robot-followup-lane.json": "94038f54e209da358db9b0efe23a7671cd2eba6ee4cedeccff3d2b35433986e8",
+    "ops/haunt-build/reviews/sol-robot-followup-contract.json": "432cdaba3e58173b70aa2c5e2c7a1f6f6a378e56af8fa78aed55e3afe6a2f06b",
+    "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+    "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+    "sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md": "64a37f2fa2914f2d6c8c39df0be6ddf755ea9d1fbda8ea57b2ff75b01564806a"
+  },
+  "final_files_at_completion": {
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "962ea32586e7d90cb4af0ffb7010a9e63ae3728f2ca105040a5812889d34ce9a",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs": "c138b64d6bb3969b52d2ae1a2e35894c0fa7fa6b3259d6f751f05be4c79ea6fb",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "e820edf41ca8101d9940e966afb09908a2a8f0ee149f65f1d52c3b551c6ee945",
+    "ops/haunt-build/haunts-robot-followup-lane.json": "94038f54e209da358db9b0efe23a7671cd2eba6ee4cedeccff3d2b35433986e8",
+    "ops/haunt-build/reviews/sol-robot-followup-contract.json": "432cdaba3e58173b70aa2c5e2c7a1f6f6a378e56af8fa78aed55e3afe6a2f06b",
+    "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+    "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+    "sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md": "64a37f2fa2914f2d6c8c39df0be6ddf755ea9d1fbda8ea57b2ff75b01564806a"
+  },
+  "final_changed_since_test": {},
+  "final_head": "206d1f1588897f98cced20a0de2bc1780d013f91",
+  "final_completed_at_utc": "2026-11-22T02:54:59.132780+00:00"
+}

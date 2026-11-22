@@ -1,0 +1,87 @@
+{
+  "schema": "haunt-root-robot-integration/1",
+  "status": "SCOPED_SOL_ACCEPTED_LOCAL_CANDIDATE",
+  "at": "2026-11-22T03:16:20.655881+00:00",
+  "target": {
+    "workspace": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "base": "206d1f1588897f98cced20a0de2bc1780d013f91",
+    "preview": "http://127.0.0.1:3222/sandbox/content/",
+    "public": "https://mominc.online/download/haunt/",
+    "promotion": "Not attempted"
+  },
+  "sourceHashes": {
+    "robotRuntime": "d4cf9830ede23402db448511110f610c46c2688a25d3a51a2e7cf5b3b1486fcd",
+    "robotHaunts": "4842b3bb7b6ce3e5483bef20b6e5493ba344f34db675baf1a501df8e704bc094",
+    "otherSources": "Full final87file freeze is recorded in the independent retest report."
+  },
+  "runs": [
+    {
+      "path": "ops/haunt-build/test_runs/robot-regression-QZg1p9/result.json",
+      "status": "FAIL",
+      "tests": 420,
+      "passed": 417,
+      "failed": 3,
+      "note": "Three old count/party fixtures, subsequently corrected. Original failure retained."
+    },
+    {
+      "path": "ops/haunt-build/test_runs/robot-fixtures-XeNXC4/result.json",
+      "status": "PASS",
+      "tests": 18,
+      "passed": 18
+    },
+    {
+      "path": "ops/haunt-build/test_runs/robot-repaired-phone-KhEJv6/result.json",
+      "sha256": "44f964c4663a20c62f8cf23959a1ee152002ad649e422993500659333b004b34",
+      "status": "PASS",
+      "tests": 4,
+      "passed": 4,
+      "note": "Robot and P004 journeys in both rooms. Two requested nonexistent test filename patterns matched no tests; those adjacent journeys were run explicitly next."
+    },
+    {
+      "path": "ops/haunt-build/test_runs/robot-adjacent-phone-fJ8C6l/result.json",
+      "sha256": "f151024861d060a711f6daa443fa5f1a59aeca8360f443c811d3386ffed990a5",
+      "status": "PASS",
+      "tests": 3,
+      "passed": 3,
+      "note": "Ward and world audio journeys."
+    }
+  ],
+  "repairEvidence": [
+    "ops/haunt-build/reviews/terra-robot-followup-repair.json",
+    "ops/haunt-build/reviews/sol-robot-followup-review.json",
+    "ops/haunt-build/reviews/sol-robot-runtime-review.json",
+    "ops/haunt-build/reviews/terra-robot-runtime-repair.json"
+  ],
+  "semantics": [
+    "Public start validates minimum participants before mutation; H10-02 remains absent from the public catalog.",
+    "Actual command damage supplies phase-local fall evidence. Current two-player suppression authorizes optional D261 only with distinct live holder and watcher; later solo suppression cannot reuse a prior fall.",
+    "Scroll stock, 10 Sanity, 20-second cooldown and 10-second target shutdown use idempotent reservation and rollback. Final removal and role validation use one instant.",
+    "Target shutdown reaches monster target, crossing and contact checks. Every survivor must hold defuse for five seconds after core removal.",
+    "Restore retains consumed resources and fails closed when in-memory phase authority is missing. Exact 84-placement migration preserves prior bytes and revision until save."
+  ],
+  "scopeLimits": [
+    "Named-anchor DEV simulation; physical AR target and gesture verification and full haunt progression remain pending.",
+    "H10-03 generic three-second core hold conflicts with the two-second stun. D261 is an optional shortcut.",
+    "H10-02 producer module records a shutdown step only; actual capture, down-state and later-phase consumers are absent.",
+    "D261 other drone/mech and H7 targets remain pending.",
+    "Grok is ENV_BLOCKED after three actual failures; no SYSTEM_VERIFIED promotion."
+  ],
+  "evidencePreservation": "ops/haunt-build/test_runs/robot-evidence-20261122/summary.json",
+  "catalogAudit": {
+    "items": 58,
+    "placements": 85,
+    "finaleSlices": 11,
+    "classes": 35,
+    "systemVerified": 0,
+    "normalization": "SourceHauntId or finale prefix maps registry rows to canonical IDs. Actual 26 queue tests pass."
+  },
+  "independentRetest": {
+    "path": "ops/haunt-build/reviews/sol-robot-runtime-retest.json",
+    "sha256": "c23ae11463c344a21c8305da7b59e06311261fdee3a644c370c2bbcf0c6f363d",
+    "tests": 100,
+    "passed": 100,
+    "independentProbeGroups": 13,
+    "watchedFilesStable": 87
+  }
+}

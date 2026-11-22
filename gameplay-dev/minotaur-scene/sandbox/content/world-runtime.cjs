@@ -5,6 +5,7 @@ const W = require('./world-effects.cjs');
 const P = require('./profession-actions.cjs');
 const Professions = require('./professions.cjs');
 const Wards = require('./ward-items.cjs');
+const Robots = require('./robot-runtime.cjs');
 
 const DEV_MONSTER_ID = 'dev-haunt';
 const DEV_MONSTER_KIND = Object.freeze(['swarm-weakling','normal','boss']);
@@ -125,7 +126,7 @@ function distraction(rt, monsterId) {
 }
 function canTarget(rt, monsterId, actorId) {
   if (!rt.state.monsters?.[monsterId]) fail('Unknown monster');
-  if (distraction(rt, monsterId)) return false;
+  if (Robots.machineDisabled(rt, monsterId) || distraction(rt, monsterId)) return false;
   return W.monsterCanTarget(rt, actorId) && !isVanished(rt, actorId) && (rt.state.lifecycle !== 'RUNNING' || Wards.canTarget(rt, actorId));
 }
 function trackNode(rt, monsterId, actorId) {
@@ -142,6 +143,7 @@ function crossMonster(rt, monsterId, anchorId, nodeRole, nextNode) {
   if (anchorId !== nodeRole) fail('Crossing anchor must match its destination');
   if (!isAdjacent(rt, monster.nodeRole, nodeRole)) fail('Monster crossing must follow an adjacent spatial role');
   if (nextNode !== undefined && !isAdjacent(rt, nodeRole, nextNode)) fail('Monster next node must be adjacent to its current node');
+  if (Robots.machineDisabled(rt, monsterId)) return { crossed: false, reason: 'machine-disabled', monsterId, anchorId };
   if (distraction(rt, monsterId)) {
     const active = distraction(rt, monsterId);
     monster.targetId = null;

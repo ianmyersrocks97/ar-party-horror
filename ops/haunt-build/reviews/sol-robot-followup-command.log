@@ -1,0 +1,160 @@
+TAP version 13
+# Subtest: definitions are source-hashed and preserve source blockers
+ok 1 - definitions are source-hashed and preserve source blockers
+  ---
+  duration_ms: 3.2842
+  type: 'test'
+  ...
+# Subtest: H10-01 requires real suppression, then all living participants hold defuse for five seconds in each named layout
+ok 2 - H10-01 requires real suppression, then all living participants hold defuse for five seconds in each named layout
+  ---
+  duration_ms: 13.0271
+  type: 'test'
+  ...
+# Subtest: H10-01 pauses on disconnect and cancellation, then excludes a dead participant as a survivor
+ok 3 - H10-01 pauses on disconnect and cancellation, then excludes a dead participant as a survivor
+  ---
+  duration_ms: 5.966
+  type: 'test'
+  ...
+# Subtest: expired hold identity cannot advance the simultaneous defuse
+ok 4 - expired hold identity cannot advance the simultaneous defuse
+  ---
+  duration_ms: 3.2407
+  type: 'test'
+  ...
+# Subtest: late-created holds do not inherit idle time; progress begins at the latest actual hold start
+ok 5 - late-created holds do not inherit idle time; progress begins at the latest actual hold start
+  ---
+  duration_ms: 3.6098
+  type: 'test'
+  ...
+# Subtest: damage dealt before the H10 phase cannot satisfy the phase stun gate
+ok 6 - damage dealt before the H10 phase cannot satisfy the phase stun gate
+  ---
+  duration_ms: 3.8133
+  type: 'test'
+  ...
+# Subtest: same-millisecond pre-start hits stay excluded even when the 500-event log rotates
+ok 7 - same-millisecond pre-start hits stay excluded even when the 500-event log rotates
+  ---
+  duration_ms: 4.3036
+  type: 'test'
+  ...
+# Subtest: a disconnected living party member blocks solo declaration and blocks party defuse until reconnect
+ok 8 - a disconnected living party member blocks solo declaration and blocks party defuse until reconnect
+  ---
+  duration_ms: 12.8651
+  type: 'test'
+  ...
+# Subtest: defuse holds renewed before the fall gain zero credit until fellAt, then exactly five seconds
+ok 9 - defuse holds renewed before the fall gain zero credit until fellAt, then exactly five seconds
+  ---
+  duration_ms: 13.799
+  type: 'test'
+  ...
+# Subtest: H10-03 requires distinct stunners, core remover and watcher on start and replacement
+ok 10 - H10-03 requires distinct stunners, core remover and watcher on start and replacement
+  ---
+  duration_ms: 9.3476
+  type: 'test'
+  ...
+# Subtest: solo declaration and H10-03 four-player guard are checked before module mutation
+ok 11 - solo declaration and H10-03 four-player guard are checked before module mutation
+  ---
+  duration_ms: 15.652
+  type: 'test'
+  ...
+# Subtest: H10-03 authenticates pooled hits from two actors but blocks the 3s core hold at the real 2s suppression boundary
+ok 12 - H10-03 authenticates pooled hits from two actors but blocks the 3s core hold at the real 2s suppression boundary
+  ---
+  duration_ms: 8.0923
+  type: 'test'
+  ...
+# Subtest: H10-03 replacement watcher cannot continue a continuous core hold
+ok 13 - H10-03 replacement watcher cannot continue a continuous core hold
+  ---
+  duration_ms: 8.0926
+  type: 'test'
+  ...
+# Subtest: H10-02 records trusted third-call copy, arrival/live vent, Volume DOWN proof and core pull without public win
+ok 14 - H10-02 records trusted third-call copy, arrival/live vent, Volume DOWN proof and core pull without public win
+  ---
+  duration_ms: 14.3539
+  type: 'test'
+  ...
+# Subtest: H10-02 requires same arrival instant, current hold identity and trusted capture data
+ok 15 - H10-02 requires same arrival instant, current hold identity and trusted capture data
+  ---
+  duration_ms: 7.5016
+  type: 'test'
+  ...
+# Subtest: H10-02 rejects producer use after stop, lost phase authority, one/two-player branches, and client-created prior events
+ok 16 - H10-02 rejects producer use after stop, lost phase authority, one/two-player branches, and client-created prior events
+  ---
+  duration_ms: 12.8711
+  type: 'test'
+  ...
+# Subtest: D261 optional shortcut uses opaque server target proof and leaves plan retryable when resource callback throws
+ok 17 - D261 optional shortcut uses opaque server target proof and leaves plan retryable when resource callback throws
+  ---
+  duration_ms: 7.5624
+  type: 'test'
+  ...
+# Subtest: D261 rejects client target claims and stale or replaced role leases without charging, in both layouts
+ok 18 - D261 rejects client target claims and stale or replaced role leases without charging, in both layouts
+  ---
+  duration_ms: 11.158
+  type: 'test'
+  ...
+# Subtest: D261 rejects a stunner, missing transaction and invalid receipts without changing state or global stun rules
+ok 19 - D261 rejects a stunner, missing transaction and invalid receipts without changing state or global stun rules
+  ---
+  duration_ms: 5.9737
+  type: 'test'
+  ...
+# Subtest: restored state without process-local phase authority is inert for tick and fails closed for mutation
+ok 20 - restored state without process-local phase authority is inert for tick and fails closed for mutation
+  ---
+  duration_ms: 2.3474
+  type: 'test'
+  ...
+# Subtest: D261 final defuse excludes pre-core time and completes only at five seconds of simultaneous survivor holds
+ok 21 - D261 final defuse excludes pre-core time and completes only at five seconds of simultaneous survivor holds
+  ---
+  duration_ms: 5.2961
+  type: 'test'
+  ...
+# Subtest: stale confirmations, stop, reset, serialization and replay never create a public win
+ok 22 - stale confirmations, stop, reset, serialization and replay never create a public win
+  ---
+  duration_ms: 3.7703
+  type: 'test'
+  ...
+# Subtest: terminal runtime lifecycle makes robot tick and mutation adapters inert
+ok 23 - terminal runtime lifecycle makes robot tick and mutation adapters inert
+  ---
+  duration_ms: 3.367
+  type: 'test'
+  ...
+# Subtest: same source events and clock produce an identical serialized H10-01 receipt
+ok 24 - same source events and clock produce an identical serialized H10-01 receipt
+  ---
+  duration_ms: 5.8459
+  type: 'test'
+  ...
+# Subtest: declared solo and party expose their exact source boss Health
+ok 25 - declared solo and party expose their exact source boss Health
+  ---
+  duration_ms: 3.747
+  type: 'test'
+  ...
+1..25
+# tests 25
+# suites 0
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 294.6791

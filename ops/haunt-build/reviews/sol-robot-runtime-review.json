@@ -1,0 +1,271 @@
+{
+  "schema": "sol-robot-runtime-requirements-review/1",
+  "status": "CHANGES_REQUESTED_ORIGINAL_RUNTIME_FREEZE",
+  "target": {
+    "repo": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "206d1f1588897f98cced20a0de2bc1780d013f91"
+  },
+  "frozen_digests": {
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.cjs": "4b681a564c6f6d933a857ad59ab720d03c70c0b3729fd8219ca635c12e49c7bf",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.test.cjs": "e1fe4a6adca7c8690b508a13de629cd3415e991ab9eb924fb73b261a1b5f4ae0",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.browser.test.cjs": "a14e615a38da02fe7b0fd12d3e1a6795900080d1931ce5d08b90d33bd4be4200",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "962ea32586e7d90cb4af0ffb7010a9e63ae3728f2ca105040a5812889d34ce9a",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs": "c138b64d6bb3969b52d2ae1a2e35894c0fa7fa6b3259d6f751f05be4c79ea6fb",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "e820edf41ca8101d9940e966afb09908a2a8f0ee149f65f1d52c3b551c6ee945",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "6dbabdf3133b95aac79c15ca903134c6666b2a8fa094176afb76bc3de9c19a1c",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "ef1f5c9a847dabe97ce82ae26bea1881a61987913c4649a62da0562f1298a830",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "e47a95d95b73ea6f335c99e390f5bf133d75f81bf9f5b805e8b0b41d91229c97",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "cef2d4bf374025adc048e3e34956b05ce41bdb304ccb672f3c85b85f86decf70",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "b2e29575137214b2bf3ffdab1159a9a9af81ae9cb56e8b95b91e8381a952b346",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "d9b27b3f5de3fb891ee5ce3a5bbb7e1ef88b9927e57615d5af5193fd9cdb54a5",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "9f730ab74bef80fa99a9b13f875113ead80c195ce3628167ebfcb5108eb62958",
+    "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "ec76e15873350e0ff1fdebfed04ffbebd7308daa84a799145115be5d21fb5a86",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs": "7a093b8b5baeab6584209d5190b6b7c81fa7aebf782aaa5d7b07c8e2de360ba7",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-information-integration.test.cjs": "001c38c2352f27a49b6a035720cf71d233998f8f0a088150aa48145f0f0238a9",
+    "gameplay-dev/minotaur-scene/sandbox/content/campaign-integration.test.cjs": "3ca1ecd8ad42dda1bc0758187e9d39e68a31805f4cf3fe58a7a347cc3e7dcee7",
+    "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs": "990260648b704e4913c67dd61f2bd76ac2827ae5d86635ac2df0dfdbc0f4ef5f",
+    "ops/haunt-build/reviews/sol-robot-followup-review.json": "312bff16c26bb8fbf6803a6dc1514e87fc54ca0545c68a0c39cd1aff77cd150c",
+    "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+    "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+    "sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md": "64a37f2fa2914f2d6c8c39df0be6ddf755ea9d1fbda8ea57b2ff75b01564806a"
+  },
+  "test_runs": [
+    {
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-information-integration.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/campaign-integration.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs"
+      ],
+      "cwd": "D:\\AR-Party-Horror",
+      "executed_at_utc": "2026-11-22T02:57:12.888020+00:00",
+      "exit_code": 0,
+      "raw_log": "✔ D100 room scope, D169 exact party mean, retries and costs on runtime: minotaur-room-a (28.6942ms)\n✔ D239 exact nap boundary, increased damage, STOP and fresh reset: minotaur-room-a (17.7868ms)\n✔ tiers unlock through commands, affect real item healing and retain use counts on reconnect: minotaur-room-a (15.2382ms)\n✔ 43-instance saves migrate exactly without modifying old bytes: minotaur-room-a (8.4285ms)\n✔ D100 room scope, D169 exact party mean, retries and costs on runtime: minotaur-room-b (9.4092ms)\n✔ D239 exact nap boundary, increased damage, STOP and fresh reset: minotaur-room-b (11.7388ms)\n✔ tiers unlock through commands, affect real item healing and retain use counts on reconnect: minotaur-room-b (27.6452ms)\n✔ 43-instance saves migrate exactly without modifying old bytes: minotaur-room-b (5.4289ms)\n✔ invalid lab level never mutates profile, partial expansion tiers never become selectable (5.0024ms)\n✔ checkpoint restores retries, consumed uses and absolute deadlines without held input (30.98ms)\n✔ real owned server restart resumes checkpoint with original credentials and no repeated payment (218.0341ms)\n✔ Librarian hint and three room silences have independent live budgets: minotaur-room-a (40.4828ms)\n✔ Retail hint is room-only, persists on restore and resets only on a new round: minotaur-room-a (19.4817ms)\n✔ Librarian hint and three room silences have independent live budgets: minotaur-room-b (11.3172ms)\n✔ Retail hint is room-only, persists on restore and resets only on a new round: minotaur-room-b (9.1439ms)\n✔ HTTP information is returned only to the authenticated current-epoch viewer (160.6998ms)\n✔ definitions are source-hashed and preserve source blockers (3.3732ms)\n✔ H10-01 requires real suppression, then all living participants hold defuse for five seconds in each named layout (14.7705ms)\n✔ H10-01 pauses on disconnect and cancellation, then excludes a dead participant as a survivor (7.216ms)\n✔ expired hold identity cannot advance the simultaneous defuse (3.7394ms)\n✔ late-created holds do not inherit idle time; progress begins at the latest actual hold start (3.1893ms)\n✔ damage dealt before the H10 phase cannot satisfy the phase stun gate (3.2492ms)\n✔ same-millisecond pre-start hits stay excluded even when the 500-event log rotates (4.1696ms)\n✔ a disconnected living party member blocks solo declaration and blocks party defuse until reconnect (13.4004ms)\n✔ defuse holds renewed before the fall gain zero credit until fellAt, then exactly five seconds (14.6022ms)\n✔ H10-03 requires distinct stunners, core remover and watcher on start and replacement (5.9975ms)\n✔ solo declaration and H10-03 four-player guard are checked before module mutation (10.9715ms)\n✔ H10-03 authenticates pooled hits from two actors but blocks the 3s core hold at the real 2s suppression boundary (5.1578ms)\n✔ H10-03 replacement watcher cannot continue a continuous core hold (5.2051ms)\n✔ H10-02 records trusted third-call copy, arrival/live vent, Volume DOWN proof and core pull without public win (9.8945ms)\n✔ H10-02 requires same arrival instant, current hold identity and trusted capture data (4.0551ms)\n✔ H10-02 rejects producer use after stop, lost phase authority, one/two-player branches, and client-created prior events (8.253ms)\n✔ D261 optional shortcut uses opaque server target proof and leaves plan retryable when resource callback throws (6.4301ms)\n✔ D261 rejects client target claims and stale or replaced role leases without charging, in both layouts (12.5974ms)\n✔ D261 rejects a stunner, missing transaction and invalid receipts without changing state or global stun rules (8.2562ms)\n✔ restored state without process-local phase authority is inert for tick and fails closed for mutation (3.6555ms)\n✔ D261 final defuse excludes pre-core time and completes only at five seconds of simultaneous survivor holds (8.6206ms)\n✔ stale confirmations, stop, reset, serialization and replay never create a public win (2.9392ms)\n✔ terminal runtime lifecycle makes robot tick and mutation adapters inert (2.2999ms)\n✔ same source events and clock produce an identical serialized H10-01 receipt (4.5541ms)\n✔ declared solo and party expose their exact source boss Health (3.9584ms)\n✔ H10-02 private sequence, atomic arrival, fresh capture, idempotent commit and reset (4.6304ms)\n✔ D261 observer clock advance and staged transaction revalidation roll back costs (16.9079ms)\n✔ D261 operation namespace is unique per phase and STOP gates active effect (10.1407ms)\n✔ D261 advancing clock cannot charge and apply at or after stun expiry (6.3955ms)\n✔ D261 finalization at exact exclusive stun boundary rolls back reservation (4.7382ms)\n✔ actual Talos commands use damage evidence and pause all-survivor defuse: minotaur-room-a (29.6542ms)\n✔ D261 command charges once, requires live distinct roles and completes only after defuse: minotaur-room-a (27.6904ms)\n✔ ten-second shutdown reaches real contact, target and crossing consumers: minotaur-room-a (15.295ms)\n✔ actual Talos commands use damage evidence and pause all-survivor defuse: minotaur-room-b (15.7612ms)\n✔ D261 command charges once, requires live distinct roles and completes only after defuse: minotaur-room-b (29.0659ms)\n✔ ten-second shutdown reaches real contact, target and crossing consumers: minotaur-room-b (14.1405ms)\n✔ robot start guards, partial catalog scope, old placement migration and restore fail closed (37.0042ms)\n✔ catalog has eleven source-defined mechanics slices, thirty-five professions and eighty-five stable instances (1.5191ms)\n✔ both room frame layouts retain the original 10/10/10 marker set plus fifty-five additions and validate (3.5371ms)\n✔ three-person light ritual needs live sustained input and scream resets (14.2403ms)\n✔ three seals require three distinct concurrent holders for full five seconds (18.4334ms)\n✔ profession reductions, discovery coins, investor dividend and Karen capacity/drop rule are authoritative (12.1113ms)\n✔ ordinary pickup is unique and STOP is terminal (4.5658ms)\n✔ name order increments tier; wards gate the Banish hold and Salt blocks only wizard crossing (19.3516ms)\n✔ Brick applies source 20 damage, five-second accumulation and exact two-second suppression in both frames (24.196ms)\n✔ Garlic and Salt consume sanity and charges, reject irrelevant targets, and block only sourced contact (20.2905ms)\n✔ fresh sessions replenish pools and dividends once; reconnect and layout edits do not pay again (15.1057ms)\n✔ duplicate command IDs are idempotent and stale generations cannot revive a terminal run (3.947ms)\n✔ Karen capacity four and Entrepreneur only pays on the first successful discovery (6.9001ms)\n✔ Locksmith shortens eligible H9 Banishing to exactly 1.8s while two distinct Wards stay held (17.1233ms)\n✔ all six selected profession effects are observable on both room frames (49.243ms)\n✔ Garlic Braid worn and hung forms both prevent vampire contacts in each room frame (21.3922ms)\n✔ separate per-room item layouts Save/Reload, revision pinning, frame and fixture validation are atomic (36.8228ms)\n✔ malformed persisted item data is not silently replaced with defaults (2.3382ms)\n✔ 46-instance saved layouts migrate without changing saved bytes, revision, or existing placements (15.9563ms)\n✔ 66-instance saved layouts migrate without changing saved bytes, revision, or existing placements (10.7908ms)\n✔ new source-backed items are DRAFT, use source base counts at L0, and append after the stable 30 IDs (1.4739ms)\n✔ Flask charges no sanity, loses health outside Tattoo absorption, caps sanity, and cannot be used once downed (22.3491ms)\n✔ Oat Milk pays sanity once, caps healing, and cooldown failures do not spend resources (6.4504ms)\n✔ Hummus resolves only a different connected living teammate at the same node before charging (4.9159ms)\n✔ Snack Pack supports self or teammate, with same-node and connected recipient checks (9.3249ms)\n✔ Black Hoodie halves Sanity damage after Mortician reduction, rejects duplicate active use, and expires (7.938ms)\n✔ Energy Drink and Thermos protect one positive post-Mortician Sanity hit, not item cost, and expire (13.3108ms)\n✔ stake and harpoon are scenario-gated, atomic on invalid targets, and share 50-in-5s suppression (29.7072ms)\n✔ temporary effects clear at STOP, completion, and failed terminal lifecycle (13.2088ms)\n✔ legacy layouts migrate in memory without writing, and saves persist all 85 exact instances (10.7544ms)\n✔ advancing clock uses one transaction instant for D216, cooldown and timed effects; retries charge once (14.9589ms)\n✔ world opaque plans continue to reject forgery, stale time and reuse (5.006ms)\n✔ world adapter wires runtime state and effects in minotaur-room-a (6.07ms)\n✔ world adapter wires runtime state and effects in minotaur-room-b (6.2323ms)\n✔ DEV command schema is explicit, typed, and validates subjects before mutation (4.3843ms)\n✔ D67 wear, monster targeting and crossing events consume only their typed hooks (4.8532ms)\n✔ anchor items validate the actor position and door wards before charging (4.1356ms)\n✔ profession vanish, room silence, and monster distraction are honored through expiry (11.7802ms)\n✔ temporary clear resets active world fixtures but preserves per-haunt item use progress (7.7303ms)\n✔ world restoration shares profession healing bonuses and leaves Barista trigger to runtime once (12.5374ms)\n✔ all world mutations reject terminal lifecycle and monster fixtures reject unknown nodes (3.509ms)\nℹ tests 93\nℹ suites 0\nℹ pass 93\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2470.117\n",
+      "log_path": "ops\\haunt-build\\reviews\\sol-robot-runtime-command.log",
+      "log_sha256": "a30778a3e324c2f2ed70c0651e36ecbff8aad45271e87af87c8f2181d1358762",
+      "files_before": {
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.cjs": "4b681a564c6f6d933a857ad59ab720d03c70c0b3729fd8219ca635c12e49c7bf",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.test.cjs": "e1fe4a6adca7c8690b508a13de629cd3415e991ab9eb924fb73b261a1b5f4ae0",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.browser.test.cjs": "a14e615a38da02fe7b0fd12d3e1a6795900080d1931ce5d08b90d33bd4be4200",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "962ea32586e7d90cb4af0ffb7010a9e63ae3728f2ca105040a5812889d34ce9a",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs": "c138b64d6bb3969b52d2ae1a2e35894c0fa7fa6b3259d6f751f05be4c79ea6fb",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "e820edf41ca8101d9940e966afb09908a2a8f0ee149f65f1d52c3b551c6ee945",
+        "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "6dbabdf3133b95aac79c15ca903134c6666b2a8fa094176afb76bc3de9c19a1c",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "ef1f5c9a847dabe97ce82ae26bea1881a61987913c4649a62da0562f1298a830",
+        "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "e47a95d95b73ea6f335c99e390f5bf133d75f81bf9f5b805e8b0b41d91229c97",
+        "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "cef2d4bf374025adc048e3e34956b05ce41bdb304ccb672f3c85b85f86decf70",
+        "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "b2e29575137214b2bf3ffdab1159a9a9af81ae9cb56e8b95b91e8381a952b346",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "d9b27b3f5de3fb891ee5ce3a5bbb7e1ef88b9927e57615d5af5193fd9cdb54a5",
+        "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "9f730ab74bef80fa99a9b13f875113ead80c195ce3628167ebfcb5108eb62958",
+        "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "ec76e15873350e0ff1fdebfed04ffbebd7308daa84a799145115be5d21fb5a86",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs": "7a093b8b5baeab6584209d5190b6b7c81fa7aebf782aaa5d7b07c8e2de360ba7",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-information-integration.test.cjs": "001c38c2352f27a49b6a035720cf71d233998f8f0a088150aa48145f0f0238a9",
+        "gameplay-dev/minotaur-scene/sandbox/content/campaign-integration.test.cjs": "3ca1ecd8ad42dda1bc0758187e9d39e68a31805f4cf3fe58a7a347cc3e7dcee7",
+        "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs": "990260648b704e4913c67dd61f2bd76ac2827ae5d86635ac2df0dfdbc0f4ef5f",
+        "ops/haunt-build/reviews/sol-robot-followup-review.json": "312bff16c26bb8fbf6803a6dc1514e87fc54ca0545c68a0c39cd1aff77cd150c",
+        "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+        "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+        "sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md": "64a37f2fa2914f2d6c8c39df0be6ddf755ea9d1fbda8ea57b2ff75b01564806a"
+      },
+      "files_after": {
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.cjs": "4b681a564c6f6d933a857ad59ab720d03c70c0b3729fd8219ca635c12e49c7bf",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.test.cjs": "e1fe4a6adca7c8690b508a13de629cd3415e991ab9eb924fb73b261a1b5f4ae0",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.browser.test.cjs": "a14e615a38da02fe7b0fd12d3e1a6795900080d1931ce5d08b90d33bd4be4200",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "962ea32586e7d90cb4af0ffb7010a9e63ae3728f2ca105040a5812889d34ce9a",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs": "c138b64d6bb3969b52d2ae1a2e35894c0fa7fa6b3259d6f751f05be4c79ea6fb",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "e820edf41ca8101d9940e966afb09908a2a8f0ee149f65f1d52c3b551c6ee945",
+        "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "6dbabdf3133b95aac79c15ca903134c6666b2a8fa094176afb76bc3de9c19a1c",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "ef1f5c9a847dabe97ce82ae26bea1881a61987913c4649a62da0562f1298a830",
+        "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "e47a95d95b73ea6f335c99e390f5bf133d75f81bf9f5b805e8b0b41d91229c97",
+        "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "cef2d4bf374025adc048e3e34956b05ce41bdb304ccb672f3c85b85f86decf70",
+        "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "b2e29575137214b2bf3ffdab1159a9a9af81ae9cb56e8b95b91e8381a952b346",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "d9b27b3f5de3fb891ee5ce3a5bbb7e1ef88b9927e57615d5af5193fd9cdb54a5",
+        "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "9f730ab74bef80fa99a9b13f875113ead80c195ce3628167ebfcb5108eb62958",
+        "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "ec76e15873350e0ff1fdebfed04ffbebd7308daa84a799145115be5d21fb5a86",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs": "7a093b8b5baeab6584209d5190b6b7c81fa7aebf782aaa5d7b07c8e2de360ba7",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-information-integration.test.cjs": "001c38c2352f27a49b6a035720cf71d233998f8f0a088150aa48145f0f0238a9",
+        "gameplay-dev/minotaur-scene/sandbox/content/campaign-integration.test.cjs": "3ca1ecd8ad42dda1bc0758187e9d39e68a31805f4cf3fe58a7a347cc3e7dcee7",
+        "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs": "990260648b704e4913c67dd61f2bd76ac2827ae5d86635ac2df0dfdbc0f4ef5f",
+        "ops/haunt-build/reviews/sol-robot-followup-review.json": "312bff16c26bb8fbf6803a6dc1514e87fc54ca0545c68a0c39cd1aff77cd150c",
+        "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+        "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+        "sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md": "64a37f2fa2914f2d6c8c39df0be6ddf755ea9d1fbda8ea57b2ff75b01564806a"
+      }
+    }
+  ],
+  "independent_probes": [
+    {
+      "command": [
+        "node",
+        "ops/haunt-build/reviews/sol-robot-runtime-probe.cjs"
+      ],
+      "executed_at_utc": "2026-11-22T02:59:08.233700+00:00",
+      "exit_code": 1,
+      "raw_log": "[{\"name\":\"real-command-invalid-target-location-watcher-wrong-actor-no-charge\",\"executed\":true,\"passed\":true,\"bothLayouts\":true},{\"name\":\"real-command-cost-cooldown-idempotence-and-target-disable-expiry\",\"executed\":false,\"error\":\"AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\\n+ actual - expected\\n\\n+ 'dev-monster-cross-blocked'\\n- 'world-monster-crossing'\\n\\n    at D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-robot-runtime-probe.cjs:12:799\\n    at probe (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-robot-runtime-probe.cjs:10:74)\\n    at Object.<anonymous> (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-robot-runtime-probe.cjs:12:1)\\n    at Module._compile (node:internal/modules/cjs/loader:1872:14)\\n    at Object..js (node:internal/modules/cjs/loader:2003:10)\\n    at Module.load (node:internal/modules/cjs/loader:1594:32)\\n    at Module._load (node:internal/modules/cjs/loader:1396:12)\\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\\n    at node:internal/main/run_main_module:33:47\"},{\"name\":\"actual-resource-finalization-expiry-rolls-back-no-event-or-gesture\",\"executed\":true,\"passed\":true},{\"name\":\"current-stun-expiry-rejects-no-charge-and-forged-success-not-public\",\"executed\":true,\"passed\":true,\"bothLayouts\":true},{\"name\":\"same-process-reconnect-and-process-restore-preserve-resources-fail-closed\",\"executed\":true,\"passed\":true,\"bothLayouts\":true},{\"name\":\"84-placement-migration-preserves-bytes-until-explicit-save-both-layouts\",\"executed\":true,\"passed\":true,\"bothLayouts\":true},{\"name\":\"H03-expired-original-fall-then-solo-current-stun-can-clear-core\",\"executed\":false,\"error\":\"Error: Inventory full\\n    at ContentRuntime.acquire (D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\runtime.cjs:47:377)\\n    at ContentRuntime.command (D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\runtime.cjs:78:3107)\\n    at Object.command (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-robot-runtime-probe.cjs:4:287)\\n    at acquire (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-robot-runtime-probe.cjs:6:76)\\n    at throwBricks (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-robot-runtime-probe.cjs:7:207)\\n    at D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-robot-runtime-probe.cjs:17:311\\n    at probe (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-robot-runtime-probe.cjs:10:74)\\n    at Object.<anonymous> (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-robot-runtime-probe.cjs:17:1)\\n    at Module._compile (node:internal/modules/cjs/loader:1872:14)\\n    at Object..js (node:internal/modules/cjs/loader:2003:10)\"},{\"name\":\"extra-stunner-watcher-hold-masks-valid-distinct-watcher\",\"executed\":true,\"observedDefect\":true,\"error\":\"Distinct non-stunner core holder and watcher are required\",\"validDistinctWatcher\":\"d\",\"additionalStunnerWatcher\":\"b\"}]\n",
+      "log_sha256": "99b3da27c10b5938aa862c59997ae88d585225359fb3629cc83992d52207a7bf",
+      "harness_sha256": "4c87567f036e46e7d96581e809a748d4b86df71a3071ef33e0fb5aa49df74174"
+    },
+    {
+      "command": [
+        "node",
+        "ops/haunt-build/reviews/sol-robot-runtime-probe.cjs"
+      ],
+      "executed_at_utc": "2026-11-22T03:00:09.608250+00:00",
+      "exit_code": 1,
+      "raw_log": "[{\"name\":\"real-command-invalid-target-location-watcher-wrong-actor-no-charge\",\"executed\":true,\"passed\":true,\"bothLayouts\":true},{\"name\":\"real-command-cost-cooldown-idempotence-and-target-disable-expiry\",\"executed\":true,\"passed\":true,\"bothLayouts\":true},{\"name\":\"actual-resource-finalization-expiry-rolls-back-no-event-or-gesture\",\"executed\":true,\"passed\":true},{\"name\":\"current-stun-expiry-rejects-no-charge-and-forged-success-not-public\",\"executed\":true,\"passed\":true,\"bothLayouts\":true},{\"name\":\"same-process-reconnect-and-process-restore-preserve-resources-fail-closed\",\"executed\":true,\"passed\":true,\"bothLayouts\":true},{\"name\":\"84-placement-migration-preserves-bytes-until-explicit-save-both-layouts\",\"executed\":true,\"passed\":true,\"bothLayouts\":true},{\"name\":\"H03-expired-original-fall-then-solo-current-stun-can-clear-core\",\"executed\":false,\"error\":\"Error: Karen cannot voluntarily drop an acquired item\\n    at ContentRuntime.drop (D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\runtime.cjs:48:211)\\n    at ContentRuntime.command (D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\runtime.cjs:78:3164)\\n    at Object.command (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-robot-runtime-probe.cjs:4:287)\\n    at D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-robot-runtime-probe.cjs:17:242\\n    at probe (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-robot-runtime-probe.cjs:10:74)\\n    at Object.<anonymous> (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-robot-runtime-probe.cjs:17:1)\\n    at Module._compile (node:internal/modules/cjs/loader:1872:14)\\n    at Object..js (node:internal/modules/cjs/loader:2003:10)\\n    at Module.load (node:internal/modules/cjs/loader:1594:32)\\n    at Module._load (node:internal/modules/cjs/loader:1396:12)\"},{\"name\":\"extra-stunner-watcher-hold-masks-valid-distinct-watcher\",\"executed\":true,\"observedDefect\":true,\"error\":\"Distinct non-stunner core holder and watcher are required\",\"validDistinctWatcher\":\"d\",\"additionalStunnerWatcher\":\"b\"},{\"name\":\"automatic-stun-rolling-window-clock-race-partially-applies-item\",\"executed\":true,\"observedDefect\":true,\"error\":\"return6000 is not defined\",\"hitCount\":2,\"stockBefore\":3,\"stockAfter\":3,\"phase\":\"AWAIT_STUN\",\"suppressionUntil\":0}]\n",
+      "log_sha256": "8fbee76317327596d504f34cf3231fd0bfd79b8ae355ad158ff6fadba2553fdb",
+      "harness_sha256": "881c9877a054e0753503a25e2fa647b73bff51d8bf4483f064875ff4fbb0ca2f",
+      "note": "Corrected expected blocked DEV crossing event name and made solo brick acquisition/use sequential within actual capacity; initial failed harness retained."
+    },
+    {
+      "command": [
+        "node",
+        "ops\\haunt-build\\reviews\\sol-robot-runtime-probe.cjs"
+      ],
+      "executed_at_utc": "2026-11-22T03:00:45.546183+00:00",
+      "exit_code": 0,
+      "raw_log": "[{\"name\":\"real-command-invalid-target-location-watcher-wrong-actor-no-charge\",\"executed\":true,\"passed\":true,\"bothLayouts\":true},{\"name\":\"real-command-cost-cooldown-idempotence-and-target-disable-expiry\",\"executed\":true,\"passed\":true,\"bothLayouts\":true},{\"name\":\"actual-resource-finalization-expiry-rolls-back-no-event-or-gesture\",\"executed\":true,\"passed\":true},{\"name\":\"current-stun-expiry-rejects-no-charge-and-forged-success-not-public\",\"executed\":true,\"passed\":true,\"bothLayouts\":true},{\"name\":\"same-process-reconnect-and-process-restore-preserve-resources-fail-closed\",\"executed\":true,\"passed\":true,\"bothLayouts\":true},{\"name\":\"84-placement-migration-preserves-bytes-until-explicit-save-both-layouts\",\"executed\":true,\"passed\":true,\"bothLayouts\":true},{\"name\":\"H03-expired-original-fall-then-solo-current-stun-can-clear-core\",\"executed\":true,\"observedDefect\":true,\"room\":\"minotaur-room-a\",\"sourceFallAt\":1000,\"currentStunUntil\":9001,\"currentStunActors\":[\"a\"],\"recordedStunners\":[\"a\",\"b\"],\"coreRemoved\":true},{\"name\":\"extra-stunner-watcher-hold-masks-valid-distinct-watcher\",\"executed\":true,\"observedDefect\":true,\"error\":\"Distinct non-stunner core holder and watcher are required\",\"validDistinctWatcher\":\"d\",\"additionalStunnerWatcher\":\"b\"},{\"name\":\"automatic-stun-rolling-window-clock-race-partially-applies-item\",\"executed\":true,\"observedDefect\":true,\"error\":\"Source-defined 50 damage in five seconds and active runtime suppression are required\",\"hitCount\":3,\"stockBefore\":3,\"stockAfter\":3,\"phase\":\"AWAIT_STUN\",\"suppressionUntil\":8000}]\n",
+      "log_sha256": "b2a3c2ebd4e28812814cf589efef2253b6a2653e0de0cfccb5fb4e5f935c26ac",
+      "harness_sha256": "e63c738373ed5dd966267a91097c01edc11771e3dc452c980f21902abf739830",
+      "note": "Corrected fixture to choose ordinary Retail participants before start (defaultKaren cannotdrop), exclude alreadycooling oldbricks from fresh acquisition, and fix return6000 typo. Initial attempt did not demonstrate clock-race defect; its ReferenceError retained as harness failure."
+    }
+  ],
+  "reviewer": {
+    "identity": "Sol / sol_contracts",
+    "role": "Independent original-source and live-command consumer reviewer",
+    "trust_limit": "Native command logs and exact digests recorded. This JSON does not cryptographically attest authorship; Grok remainsENV_BLOCKED, with no full-H10/SYSTEM_VERIFIED acceptance."
+  },
+  "findings": [
+    {
+      "id": "C006-SOL-01",
+      "priority": "P1",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.cjs",
+      "line": 47,
+      "title": "Original two-player fall authorizes D261 during a later solo stun",
+      "reproduction": "Through actual commands, two players trigger qualifying fall at1000. Let it expire, wait until7001 so old hits are outside5seconds, then a alone throws three fresh bricks. Watcher d is currently valid; c uses ownedD261 at exactmouthcore.",
+      "observed": "coreRemoved=true with fellAt1000 and recordedStunners[a,b], while actual current-stun hit actors are[a] and suppressionUntil9001. afterCreatureDamage skips all later falls because state remainsCORE_PENDING.",
+      "source": "L02H10requires two-player combined50in5seconds; D261on currently stunned core must use a current qualifying setup. Earlier qualifying stun is not permanent authorization for later solo damage.",
+      "required_change": "Expire/re-arm or refresh qualifying fall provenance when its actual suppression ends. Each D261eligible fall must be linked to its actual threshold event/window and current distinct contributors, with no stale first-fall authorization. Do not invent longer stun or carry a generic core hold across falls."
+    },
+    {
+      "id": "C006-SOL-02",
+      "priority": "P1",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.cjs",
+      "line": 52,
+      "title": "Automatic stun gate race records damage but aborts before item charge",
+      "reproduction": "First40damage at1000. Third20damage item hits at6000, exactly5seconds later. Inject ordinary advancing clock so afterCreatureDamage samples6000and reportStun samples6001.",
+      "observed": "Command throws Source-defined50damage... after thirdhit is recorded and suppressionUntil8000 set. Brickusesremain3 rather than2; phase staysAWAIT_STUN. Valid item use is partially applied without consuming stock.",
+      "source": "50in5seconds is a threshold setup; objective bookkeeping must not turn a valid dealt hit into a free or partially applied item action.",
+      "required_change": "Capture authoritative threshold instant/evidence consistently, or treat a now-expired automatic objective gate as no transition without aborting valid damage/resource application. Preserve exact source provenance and once-only stock/cost; avoid catch-all suppression of unrelated errors."
+    },
+    {
+      "id": "C006-SOL-03",
+      "priority": "P2",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs",
+      "line": 255,
+      "title": "Extra ineligible watcher masks a valid distinct watcher",
+      "reproduction": "After qualifying stun by a/b, let b holdwatcher before d also holdswatcher. c is valid separate core actor atmouth with ownedscroll.",
+      "observed": "D261rejects Distinctnon-stunnercoreholderandwatcherarerequired because first live watcher selected isb, even thoughd is a current valid distinct fourthparticipant. No charge occurs.",
+      "source": "Requires a distinct non-stunner watcher; does not forbid an additional ineligible participant from selecting the same role.",
+      "required_change": "Select a watcher that already satisfies the full distinct/alive/connected/current-role predicate, rather than selectfirst thenreject. Apply consistent selection to generic/core and D261paths; retain exact chosen identity across prepare/commit."
+    }
+  ],
+  "accepted_scoped_checks": [
+    "93/93 focused tests pass on original frozen bytes: robot/runtime/storage/support/world/information/campaign/checkpoint dependencies; no broad top-level suite claimed.",
+    "Both layouts: actual wrongactor/wrongcore/wrongposition/missingwatcher commands reject without stock/Sanity/transaction mutation; instantgesture lease cleans up after failure.",
+    "Both layouts: successful ownedD261charges10Sanity, consumes1of3uses, sets20secondcooldown; exactduplicatecommand addsnocharge/event, newcommandduringcooldown rejects.",
+    "Actual private resourcefinalization followedby stunexpiry rollsbackSanity/use/cooldown/transaction and leaves core/effect/event/gesture unchanged.",
+    "Both layouts:10secondtargetdisable reaches actual bosscontact, monstertarget and crossing consumers;9999msblocks,10000msexpires. Global2secondstun remainsseparate.",
+    "Explicit currentstun expiry rejects atboundary without charge; no public report-stun/successcommand and H10-02notregisteredplayable.",
+    "Same-process reconnect preserves private binding; actual checkpointrestore preservesSanity/use/CDbut marksRESTORE_REQUIRES_REPLAY, createsnofreshcapability/heldinput/finishreceipt and disables no target via lostauthority.",
+    "Both layouts: old84placementsreadas85inmemory, originalplacement/revision/diskbytespreserved; only explicitSave writes85and incrementsrevision."
+  ],
+  "source_limits": [
+    "H10-01/H10-03are explicit DEV finale slices only. Each layout is one physicalroom and namedanchors are notthreecanonicalrooms or realARcoregeometry.",
+    "D261here is optionalH10-03core alternate; otherdrone/mech and H7targets remainpending. Source3uses/10Sanity/20sCD/10sdisable areDRAFT; no utilitydurationtier multiplication.",
+    "Generic3second core hold versus down-at-start/down-throughout interpretation remainsnarrowlyunresolved; no invented2sstunextension or mandatoryD261fullhaunt claim.",
+    "H10-02has no actual Android-down/capture producer and remainsunregistered. No public fabricated successdata accepted.",
+    "Media/private-view/three-room-sentry/traitor/seal/actualcampaignprogression systems remainPENDING_DEPENDENCY. No Grok, earnedXP, completeH10orfullrosterpromotion."
+  ],
+  "verification_summary": {
+    "focused_tests": {
+      "passed": 93,
+      "failed": 0,
+      "log_sha256": "a30778a3e324c2f2ed70c0651e36ecbff8aad45271e87af87c8f2181d1358762",
+      "stable_during_run": true
+    },
+    "independent": {
+      "executed_groups": 9,
+      "harness_errors_final": 0,
+      "accepted_guard_groups": 6,
+      "demonstrated_findings": 3,
+      "log_sha256": "b2a3c2ebd4e28812814cf589efef2253b6a2653e0de0cfccb5fb4e5f935c26ac",
+      "harness_path": "ops/haunt-build/reviews/sol-robot-runtime-probe.cjs",
+      "harness_sha256": "e63c738373ed5dd966267a91097c01edc11771e3dc452c980f21902abf739830"
+    },
+    "retained_initial_harness_corrections": "Earlier probe expected wrong blocked-event name, attempted to drop with defaultKaren, exceededcapacity, and had return6000typo. These rawfailed logs are retained; only corrected finalrun demonstrates threefindings. No ReferenceError is counted as gameplayfailure."
+  },
+  "source_refs": [
+    {
+      "path": "ops/haunt-build/reviews/sol-robot-followup-review.json",
+      "sha256": "312bff16c26bb8fbf6803a6dc1514e87fc54ca0545c68a0c39cd1aff77cd150c"
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+      "sha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb"
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+      "sha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md",
+      "sha256": "64a37f2fa2914f2d6c8c39df0be6ddf755ea9d1fbda8ea57b2ff75b01564806a"
+    }
+  ],
+  "files_at_seal": {
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.cjs": "4b681a564c6f6d933a857ad59ab720d03c70c0b3729fd8219ca635c12e49c7bf",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.test.cjs": "e1fe4a6adca7c8690b508a13de629cd3415e991ab9eb924fb73b261a1b5f4ae0",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.browser.test.cjs": "a14e615a38da02fe7b0fd12d3e1a6795900080d1931ce5d08b90d33bd4be4200",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "962ea32586e7d90cb4af0ffb7010a9e63ae3728f2ca105040a5812889d34ce9a",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs": "c138b64d6bb3969b52d2ae1a2e35894c0fa7fa6b3259d6f751f05be4c79ea6fb",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "e820edf41ca8101d9940e966afb09908a2a8f0ee149f65f1d52c3b551c6ee945",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "6dbabdf3133b95aac79c15ca903134c6666b2a8fa094176afb76bc3de9c19a1c",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "ef1f5c9a847dabe97ce82ae26bea1881a61987913c4649a62da0562f1298a830",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "e47a95d95b73ea6f335c99e390f5bf133d75f81bf9f5b805e8b0b41d91229c97",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "cef2d4bf374025adc048e3e34956b05ce41bdb304ccb672f3c85b85f86decf70",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "b2e29575137214b2bf3ffdab1159a9a9af81ae9cb56e8b95b91e8381a952b346",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "d9b27b3f5de3fb891ee5ce3a5bbb7e1ef88b9927e57615d5af5193fd9cdb54a5",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "9f730ab74bef80fa99a9b13f875113ead80c195ce3628167ebfcb5108eb62958",
+    "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "ec76e15873350e0ff1fdebfed04ffbebd7308daa84a799145115be5d21fb5a86",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs": "7a093b8b5baeab6584209d5190b6b7c81fa7aebf782aaa5d7b07c8e2de360ba7",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-information-integration.test.cjs": "001c38c2352f27a49b6a035720cf71d233998f8f0a088150aa48145f0f0238a9",
+    "gameplay-dev/minotaur-scene/sandbox/content/campaign-integration.test.cjs": "3ca1ecd8ad42dda1bc0758187e9d39e68a31805f4cf3fe58a7a347cc3e7dcee7",
+    "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs": "990260648b704e4913c67dd61f2bd76ac2827ae5d86635ac2df0dfdbc0f4ef5f",
+    "ops/haunt-build/reviews/sol-robot-followup-review.json": "312bff16c26bb8fbf6803a6dc1514e87fc54ca0545c68a0c39cd1aff77cd150c",
+    "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+    "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+    "sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md": "64a37f2fa2914f2d6c8c39df0be6ddf755ea9d1fbda8ea57b2ff75b01564806a"
+  },
+  "changed_since_freeze": {},
+  "head_at_seal": "206d1f1588897f98cced20a0de2bc1780d013f91",
+  "sealed_at_utc": "2026-11-22T03:02:00.514416+00:00",
+  "browser_evidence": "Root browser evidence is separate; final integration acceptance is withheld for demonstrated command defects. No screenshots were personally viewed by this reviewer."
+}

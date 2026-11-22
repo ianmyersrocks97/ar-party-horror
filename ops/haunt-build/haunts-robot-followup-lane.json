@@ -1,0 +1,94 @@
+{
+  "schema": "haunt-lane-handoff/1",
+  "lane": "H-022-robot-finales-followup",
+  "branchExpected": "build/haunt-full-roster-20261121",
+  "baselineExpected": "760789867c3405e2da8aff6d44845235bb21faaf",
+  "claim": "Bounded source-linked H10 mechanics candidate only. H10-02 records a shutdown step without finishing the haunt; H10-03 supports optional D261 core removal and a generic hold route that remains blocked by the 2s/3s source conflict. This is not a complete H10 haunt or physical AR validation.",
+  "reviewContract": {
+    "path": "ops/haunt-build/reviews/sol-robot-followup-contract.json",
+    "sha256": "432CDABA3E58173B70AA2C5E2C7A1F6F6A378E56AF8FA78AED55E3AFE6A2F06B",
+    "queueRevision": "69922b8a2c5a1d1e3004d9873dd78f833862e6a5b08179ae43d387ebaf2c64e5"
+  },
+  "sources": [
+    {
+      "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+      "sha256": "BC5898E013E4C72B74BCC339CC4931FEE9F642A1657AFE6879C70ACACEB99AEB",
+      "lines": "78-87,378-387",
+      "status": "DESIGN DRAFT; retain clause labels from source"
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+      "sha256": "57B6E81F25E720A9E7D17FE9C9FCA53DA9D2324A989AE861E4236188FEC7184B",
+      "lines": "210",
+      "status": "D261 values are DRAFT; caller owns actual cost, stock and cooldown"
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md",
+      "sha256": "64A37F2FA2914F2D6C8C39DF0BE6DDF755EA9D1FBDA8EA57B2FF75B01564806A",
+      "lines": "398",
+      "status": "D261 is an optional shortcut; gesture fallback must remain available"
+    }
+  ],
+  "ownedFiles": [
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs",
+    "ops/haunt-build/haunts-robot-followup-lane.json"
+  ],
+  "preservedPriorRepairs": [
+    "H10-01/03 phase-local object-identity damage provenance, including capped event-log rotation and same-timestamp pre-phase exclusion",
+    "H10-03 distinct stunners, core actor, and watcher, with replacement identity checks",
+    "living disconnected captured participants remain in survivor set; solo declaration and H10-03 4+ guard are checked before mutation",
+    "H10-01/03 defuse accrual starts no earlier than fall and actual live hold starts; drops pause without auto-completion",
+    "source HP values remain 100 solo and 200 party where applicable"
+  ],
+  "api": {
+    "lifecycle": ["owns(id)", "start(rt,id,options)", "tick(rt,now)", "confirm(rt,actorId,hold)", "action(rt,actorId,actionName,payload)", "reportStun(rt,eventKeys)", "stop(rt,actorId)", "reset(rt)", "loadState(serialized)", "replay(rt,records)"],
+    "h1002TrustedServerOnly": {
+      "bind": "createTrustedProducer(rt,{getCaptureReceipt,isAndroidDown})",
+      "capabilityMethods": ["recordPlayerCall(actorId)", "recordMimicCopy(callId)", "recordAndroidArrival()", "recordVentCut(actorId,arrivalId)", "recordProofCapture(actorId,arrivalId)", "recordCorePull(actorId,arrivalId)"],
+      "commit": "commitH1002Shutdown(rt)",
+      "result": "Validates private phase/attempt event provenance, ordinal 3 plus mimic copy, vent event at Android-arrival timestamp, current distinct live call/vent/proof holds, trusted Volume DOWN PHOTO/SOUND receipt, live Android-down predicate, and proof actor core pull. Records SHUTDOWN_STEP_RECORDED only; does not call finish or defuse.",
+      "restore": "Process-local capability unavailable after load; fail closed until trusted adapter is rebound to a fresh phase."
+    },
+    "d261TrustedServerOnly": {
+      "bind": "createD261Producer(rt,getTargetObservation)",
+      "prepare": "producer.recordTargetView(actorId) -> opaque target-view token; prepareD261Use(rt,actorId,token) -> opaque single-phase plan",
+      "commit": "commitD261Use(rt,plan,resourceCommit)",
+      "resourceContract": "resourceCommit({operationId,itemId:'D261',targetId,sourceDraft}) must be caller-owned and idempotent; successful result echoes operationId and receiptId. Callback exceptions/invalid receipts do not mutate haunt core, shutdown effect, plan-consumed flag or evidence ledger.",
+      "effects": "D261 directly removes core word, starts 10s target-specific machine disable, then enters normal 5s all-survivor defuse; isMachineDisabled(rt,targetId,now) exposes the effect query. Does not change global suppression duration or require D261 for generic route."
+    },
+    "runtimeState": "JSON-safe state.extensions.robotHaunts; phase, producer and resource capabilities are process-local and fail closed after restore. Native holds and roles remain in state.objective.holds / state.objective.roles. Root owns server-only routing and UI action exposure."
+  },
+  "entries": [
+    {
+      "id": "finale:H10-01",
+      "status": "PARTIAL_CLAUSE_CANDIDATE",
+      "implementedClauses": ["50 damage in 5s consumes actual runtime suppression/fall evidence", "all living captured participants hold final anchor for 5s", "a dropped hold pauses; dead participants are excluded; disconnected living participants still block", "same behavior verified in both named layouts"],
+      "blockers": ["Final anchor remains a simulated spine role because source TV/final-anchor geometry is not mapped in either supplied fixture.", "Segment schedule remains 45s DRAFT and is not implemented."]
+    },
+    {
+      "id": "finale:H10-02",
+      "status": "PARTIAL_SHUTDOWN_STEP_CANDIDATE_NO_FULL_HAUNT_WIN",
+      "implementedClauses": ["solo declaration is pre-start; solo branch remains explicitly unimplemented", "trusted ordinal third call and trusted mimic copy", "vent cut recorded at trusted Android arrival time", "trusted Volume DOWN PHOTO/SOUND receipt and core pull while trusted Android-down predicate is live", "three distinct living participants occupy current named roles at shutdown commit", "no public success payload and no full-haunt finish"],
+      "blockers": ["Third-call phrase/lore is unspecified; derived ordinal cannot decide which phrase qualifies.", "Vent cut/proof-core pull overlap durations are unspecified; only current-role overlap is checked and no duration is inferred.", "45s-per-segment schedule is DRAFT; Android return speed is unquantified.", "Solo is source-possible but this module's three-role choreography is not implemented for solo.", "Physical vent, proof, TV/final-anchor geometry and later H10 progression are absent; shutdown receipt is not a full haunt completion."]
+    },
+    {
+      "id": "finale:H10-03",
+      "status": "PARTIAL_OPTIONAL_D261_ROUTE_AND_BLOCKED_GENERIC_HOLD",
+      "implementedClauses": ["4+ pre-start guard and explicit impossible-solo declaration", "pooled 50 damage in 5s with two distinct live runtime stunners", "distinct current non-stunner core actor and watcher", "optional D261 opaque exact glowing-core target proof, caller-owned idempotent cost transaction, direct core removal, target-scoped DRAFT 10s disable", "all-survivor final defuse requires 5s; accrual lower bound is coreRemovedAt after D261"],
+      "blockers": ["Generic gesture/core-word removal requires 3s while locked shared suppression is 2s; carry/extension is unresolved, so no generic route completion is claimed.", "D261 duration/uses/cost are DRAFT and resource catalog, charge, cooldown and input authority belong to root.", "Source-defined true word, chest/traitor/final-anchor placements are not mapped; fixture coordinates are simulated only.", "D261 shortcut routes to this objective's defuse step, not a complete H10 campaign or full source-resolved haunt."]
+    }
+  ],
+  "validation": {
+    "command": "node --test gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs",
+    "result": "25 tests passed; 0 failed in final local run",
+    "artifactSha256": {
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "69C46EC56FF6995DC5D80D1449327CF8911183C3F80DC115B870AAE7FA4AD02A",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs": "1835C6A817AE2B70C5516B39C2786D2AA6429BF34D0C9CC658497A463D121D04",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318FB80963BB14EEAA53CABEA3C5DEC04A41F7874B425BF988EBE5AAF3F4597B"
+    },
+    "covers": ["reviewed 18-test prior baseline retained", "both named layouts", "H10-02 third-call ordinal/copy, wrong ordinal, fake prior event, non-distinct/replaced live holds, stop, solo/2-player unstartable branches, trusted Android-down/photo-or-sound receipt, no completion", "D261 exact target observation, non-stunner roles, lease replacement, no-charge failures, callback exception retry, invalid transaction receipt, duplicate plan use, source DRAFT values, machine-disable expiry, global suppression unchanged", "D261 coreRemovedAt lower bound and exact 4999/5000ms all-survivor boundary", "serialization fails closed, terminal lifecycle inert, prior same-timestamp event provenance and log rotation probes"],
+    "physicalARClaim": false
+  }
+}

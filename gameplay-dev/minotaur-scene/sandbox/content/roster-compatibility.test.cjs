@@ -16,7 +16,7 @@ function move(rt,actor,destination){
 for(const scenario of C.scenarios)test(`${scenario.title}: every selectable class can use support items, retain state on reconnect, and stop safely`,()=>{
   for(const room of layouts)for(const profession of C.professions){
     let serial=0;const rt=new ContentRuntime({room,layout:S.fixture(room),now:()=>1000,id:()=>`matrix-${++serial}`});
-    for(const id of ['actor','friend','third'])rt.join(id);
+    for(const id of ['actor','friend','third','fourth'].slice(0,Math.max(3,scenario.minPlayers||0)))rt.join(id);
     rt.choose('actor',profession.id);rt.start('actor',scenario.id);
     const itemId='r2-d255-01';move(rt,'actor',rt.state.items[itemId].nodeRole);move(rt,'friend',rt.state.players.actor.nodeRole);
     rt.acquire('actor',itemId);rt.damage('friend','health',50);rt.damage('friend','sanity',50);

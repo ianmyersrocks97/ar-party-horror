@@ -32,7 +32,7 @@
     },
     {
       "id": "registration-and-proof",
-      "behavior": "57 registered lab item types (84 placements), 35 lab class choices and nine finale slices are implementation presence, not full source or full-haunt acceptance. Progression registry metadata alone does not enable a gameplay tier.",
+      "behavior": "58 registered lab item types (85 placements),35 class choices and11 finale slices indicate implementation presence only. They do not imply complete source or full-haunt acceptance; progression registry metadata alone never enables a gameplay tier.",
       "evidence": "ops/haunt-build/coverage.json"
     },
     {
@@ -57,13 +57,29 @@
         "ops/haunt-build/reviews/terra-robot-repair.json",
         "ops/haunt-build/reviews/robot-solo-hp-root-repair.json"
       ],
-      "scope": "Module repair only; H10-02 typed calls and D261 alternate pending; generic H10-03 2s stun/3s hold conflict retained."
+      "scope": "Superseded module changes by terra-robot-followup-repair and terra-robot-runtime-repair. H10-02 trusted step has no public consumer; generic2s/3s source conflict remains. Root H10-01/H10-03 and D261 public lab consumer under final independent retest."
     },
     {
       "id": "P004-private-information-consumers",
       "behavior": "LibrarianT3 has three30-second Shush uses and a separate once-per-haunt nearest-unfound hint. RetailT1 exposes only the room, once per explicit current round. Native campaign authority with null/invalid roundKey blocks; standalone lab uses explicit DEV_FINALE identity. Private results are returned only to an authenticated actor at its current connection epoch, never global snapshots/events. Checkpoint preserves counters.",
       "evidence": "ops/haunt-build/reviews/sol-profession-information-review.json",
       "scope": "Scoped source/consumer acceptance; P16search/ping/map, P17Healthproducer/sales and P26T2/T3anchor mapping/display remain pending. No whole-tier or Grok promotion."
+    },
+    {
+      "id": "C006-current-fall-and-costs",
+      "behavior": "A new suppression threshold invalidates old core authorization. A current two-actor fall is required for optional D261 core use; valid distinct watcher selection ignores extra ineligible holders. The automatic phase gate samples the actual threshold instant so normal item damage and stock remain consistent at the five-second boundary.",
+      "evidence": [
+        "ops/haunt-build/reviews/sol-robot-runtime-review.json",
+        "ops/haunt-build/reviews/terra-robot-runtime-repair.json",
+        "ops/haunt-build/reviews/sol-robot-runtime-retest.json"
+      ],
+      "scope": "Scoped Sol acceptance after100tests and13independent groups;87watchedfilesstable. Generic3s/2s conflict and whole-haunt/Grok acceptance remain unresolved."
+    },
+    {
+      "id": "I005-typed-cleanse-source-scope",
+      "behavior": "Fifteen source rows preserved; thirteen executable module clauses awaiting review and consumer integration. D117 remains blocked by uses2 versus burnout and missing referenced necklace rule; D139 needs a real pending pre-damage event. Room means the physical RoomPackage, not an anchor. Rally is a cue and does not teleport participants.",
+      "evidence": "ops/haunt-build/items-cleanse-lane.json",
+      "scope": "Original13executableclauses had4independentfindings. Terra repairs40/40checks and excludes D146activation pending formation authority; Sol retest active. Still unregistered, no full-item acceptance."
     }
   ],
   "unresolvedConsumers": [
@@ -73,5 +89,5 @@
     "D78 actual external physical-room entry and D163 canonical mirror/window thresholds remain pending.",
     "P004 search history, authoritative round/monster Health and information UI consumers are the next bounded integration batch."
   ],
-  "updatedAt": "2026-11-22T02:36:24.952901+00:00"
+  "updatedAt": "2026-11-22T03:16:20.655881+00:00"
 }

@@ -10,6 +10,8 @@ const { layouts } = require('../contract.cjs');
 const R = require('./robot-haunts.cjs');
 const Defs = require('./robot-haunt-definitions.json');
 const SOURCE = path.resolve(__dirname, '../../../../sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md');
+const D261SOURCE = path.resolve(__dirname, '../../../../sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md');
+const ITEMSOURCE = path.resolve(__dirname, '../../../../sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md');
 
 function makeRt(roomIndex = 0, ids = ['a', 'b']) {
   let now = 1000, n = 0;
@@ -40,6 +42,8 @@ function start(rt, id, roomIndex, options = {}) {
 test('definitions are source-hashed and preserve source blockers', () => {
   const hash = crypto.createHash('sha256').update(fs.readFileSync(SOURCE)).digest('hex').toUpperCase();
   assert.equal(hash, Defs.sourceRefs[0].sha256);
+  assert.equal(Defs.sourceRefs.find(x => x.path.includes('gap-lane-14')).sha256, crypto.createHash('sha256').update(fs.readFileSync(D261SOURCE)).digest('hex').toUpperCase());
+  assert.equal(Defs.sourceRefs.find(x => x.path.includes('gap-lane-10')).sha256, crypto.createHash('sha256').update(fs.readFileSync(ITEMSOURCE)).digest('hex').toUpperCase());
   assert.equal(Defs.scenarios.length, 3);
   assert.equal(Defs.scenarios.find(x => x.sourceHauntId === 'H10-02').parameters.callSequence.value, null);
   assert.equal(Defs.scenarios.find(x => x.sourceHauntId === 'H10-03').parameters.coreHoldAcrossFalls.value, null);
@@ -208,8 +212,7 @@ test('H10-03 authenticates pooled hits from two actors but blocks the 3s core ho
   hit(rt, 'a', 30); hit(rt, 'b', 20);
   assert.equal(R.reportStun(rt, eventKeys(rt)).status, 'CORE_PENDING');
   beginHold(rt, 'core', 'core-word', 1, 'mouth'); beginHold(rt, 'watch', 'watcher', 1, 'spine');
-  assert.throws(() => R.action(rt, 'core', 'remove-core-word', { coreWordId: 'wrong' }), /fixture core-word/);
-  assert.equal(R.action(rt, 'core', 'remove-core-word', { coreWordId: 'robot-core-word-fixture-b' }).status, 'CORE_HOLD');
+  assert.equal(R.action(rt, 'core', 'remove-core-word', { coreWordId: 'untrusted-client-claim' }).status, 'CORE_HOLD');
   setNow(now() + 2000); R.tick(rt, now());
   assert.equal(rt.state.extensions.robotHaunts.status, 'CORE_PENDING_BLOCKED');
   assert.equal(rt.state.extensions.robotHaunts.coreRemoved, false);
@@ -231,28 +234,126 @@ test('H10-03 replacement watcher cannot continue a continuous core hold', () => 
   assert.equal(rt.state.lifecycle, 'RUNNING');
 });
 
-test('H10-02 consumes typed runtime call/vent/proof events but remains blocked without source parameters', () => {
-  const { rt } = makeRt(0, ['a', 'b', 'c']);
-  start(rt, 'finale:H10-02', 0);
-  assert.equal(rt.state.extensions.robotHaunts.status, 'BLOCKED_SOURCE_PARAMETERS');
-  assert.equal(rt.state.lifecycle, 'RUNNING');
-  assert.throws(() => R.action(rt, 'a', 'report-evidence', { eventId: 'invented' }), /No authenticated runtime/);
-  const addEvent = (actor, role, type, fields) => {
-    rt.state.players[actor].nodeRole = role;
-    rt.state.events.push({ at: rt.now(), actor, nodeRole: role, type, simulated: true, ...fields });
-  };
-  addEvent('a', 'spine', 'android-final-call', { eventId: 'call-1', ordinal: 3, callId: 'typed-call-evidence', mimicCopyConfirmed: true, shutdownWindowId: 'window-1' });
-  assert.equal(R.action(rt, 'a', 'report-evidence', { eventId: 'call-1' }).recorded, 'call');
-  addEvent('b', 'corner-a', 'robot-vent-power-cut', { eventId: 'vent-wrong-window', powerCut: true, androidArrived: true, shutdownWindowId: 'window-2' });
-  assert.throws(() => R.action(rt, 'b', 'report-evidence', { eventId: 'vent-wrong-window' }), /share one shutdown window/);
-  addEvent('b', 'corner-a', 'robot-vent-power-cut', { eventId: 'vent-1', powerCut: true, androidArrived: true, shutdownWindowId: 'window-1' });
-  assert.equal(R.action(rt, 'b', 'report-evidence', { eventId: 'vent-1' }).recorded, 'vent');
-  addEvent('c', 'hall-fork', 'robot-proof-core-pull', { eventId: 'proof-1', captureType: 'PHOTO', volumeDown: true, proofCaptured: true, corePulled: true, androidDown: true, shutdownWindowId: 'window-1' });
-  assert.equal(R.action(rt, 'c', 'report-evidence', { eventId: 'proof-1' }).recorded, 'proof');
-  assert.deepEqual(rt.state.extensions.robotHaunts.evidence.map(x => x.kind), ['call', 'vent', 'proof']);
-  assert.equal(rt.state.extensions.robotHaunts.status, 'BLOCKED_SOURCE_PARAMETERS');
-  assert.equal(rt.state.extensions.robotHaunts.finishReceipt, undefined);
-  assert.equal(rt.state.lifecycle, 'RUNNING');
+test('H10-02 records trusted third-call copy, arrival/live vent, Volume DOWN proof and core pull without public win', () => {
+  for (const roomIndex of [0, 1]) {
+    const { rt, now } = makeRt(roomIndex, ['a', 'b', 'c']);
+    start(rt, 'finale:H10-02', roomIndex);
+    const P = R.createTrustedProducer(rt, { isAndroidDown: () => true,
+      getCaptureReceipt: (actor,ctx) => ({ captureContext:ctx, actorId: actor, targetId: 'android-proof', captureType: roomIndex ? 'SOUND' : 'PHOTO', volumeDown: true, capturedAt: now(), receiptId: `capture-${actor}` }) });
+    assert.throws(() => R.action(rt, 'a', 'report-evidence', { ordinal: 3, mimicCopyConfirmed: true }), /trusted producer capability/);
+    beginHold(rt, 'a', 'call-bait', 1, 'spine');
+    const c1 = P.recordPlayerCall('a'), c2 = P.recordPlayerCall('a'), c3 = P.recordPlayerCall('a');
+    assert.notEqual(c1, c2); assert.notEqual(c2, c3);
+    assert.throws(() => P.recordMimicCopy(c2), /third call/);
+    const copy = P.recordMimicCopy(c3); assert.throws(() => P.recordMimicCopy(c3), /exactly once/);
+    const arrival = P.recordAndroidArrival();
+    beginHold(rt, 'b', 'vent-cut', 1, 'corner-a'); P.recordVentCut('b', arrival);
+    beginHold(rt, 'c', 'proof-capture', 1, 'hall-fork'); P.recordProofCapture('c', arrival); P.recordCorePull('c', arrival);
+    const committed = R.commitH1002Shutdown(rt);
+    assert.equal(committed.status, 'SHUTDOWN_STEP_RECORDED');
+    assert.equal(rt.state.lifecycle, 'RUNNING');
+    assert.equal(rt.state.extensions.robotHaunts.finishReceipt, null);
+    assert.match(rt.state.extensions.robotHaunts.blockers.join(' '), /later H10-02 haunt progression/);
+    assert.deepEqual(committed.receipt.eventIds.slice(0, 3), [c3, copy, arrival]);
+  }
+});
+
+test('H10-02 requires same arrival instant, current hold identity and trusted capture data', () => {
+  const r = makeRt(0, ['a','b','c']); start(r.rt, 'finale:H10-02', 0);
+  const P = R.createTrustedProducer(r.rt, { isAndroidDown: () => true,
+    getCaptureReceipt: (actor,ctx) => ({ captureContext:ctx, actorId: actor, targetId: 'android-proof', captureType:'SOUND', volumeDown:true, capturedAt:r.now(), receiptId:`receipt-${actor}` }) });
+  beginHold(r.rt,'a','call-bait',1,'spine'); const c1=P.recordPlayerCall('a'),c2=P.recordPlayerCall('a'),c3=P.recordPlayerCall('a'); P.recordMimicCopy(c3);
+  const arrival=P.recordAndroidArrival(); beginHold(r.rt,'b','vent-cut',1,'corner-a'); P.recordVentCut('b',arrival);
+  beginHold(r.rt,'c','proof-capture',1,'hall-fork'); P.recordProofCapture('c',arrival); P.recordCorePull('c',arrival);
+  beginHold(r.rt,'b','vent-cut',2,'corner-a');
+  assert.throws(()=>R.commitH1002Shutdown(r.rt),/hold identity/);
+  assert.equal(r.rt.state.extensions.robotHaunts.status,'AWAIT_CALLS'); assert.equal(r.rt.state.lifecycle,'RUNNING');
+});
+
+test('H10-02 rejects producer use after stop, lost phase authority, one/two-player branches, and client-created prior events',()=>{
+  const solo=makeRt(0,['solo']); start(solo.rt,'finale:H10-02',0,{soloDeclared:true});
+  assert.equal(solo.rt.state.extensions.robotHaunts.status,'SOLO_PARTIAL_NOT_IMPLEMENTED');
+  assert.throws(()=>R.createTrustedProducer(solo.rt),/cooperative sequence is unstartable/);
+  const two=makeRt(0,['a','b']); start(two.rt,'finale:H10-02',0);
+  assert.equal(two.rt.state.extensions.robotHaunts.status,'COOP_WAITING_FOR_THREE');
+  assert.throws(()=>R.createTrustedProducer(two.rt),/cooperative sequence is unstartable/);
+  const r=makeRt(0,['a','b','c']); r.rt.state.events.push({at:r.now(),type:'android-final-call',actor:'a',ordinal:3,mimicCopyConfirmed:true});
+  start(r.rt,'finale:H10-02',0); assert.equal(r.rt.state.extensions.robotHaunts.status,'AWAIT_CALLS');
+  const producer=R.createTrustedProducer(r.rt); beginHold(r.rt,'a','call-bait',1,'spine'); producer.recordPlayerCall('a');
+  assert.equal(R.stop(r.rt,'a'),true);
+  assert.throws(()=>producer.recordPlayerCall('a'),/No active H10 phase/);
+  assert.throws(()=>R.commitH1002Shutdown(r.rt),/No active H10 phase/);
+});
+
+test('D261 optional shortcut uses opaque server target proof and leaves plan retryable when resource callback throws', () => {
+  const r=makeRt(1,['a','b','core','watch']); start(r.rt,'finale:H10-03',1,{impossibleSoloDeclared:true});
+  hit(r.rt,'a',30); hit(r.rt,'b',20); R.reportStun(r.rt,eventKeys(r.rt));
+  beginHold(r.rt,'core','core-word',1,'mouth'); beginHold(r.rt,'watch','watcher',1,'spine');
+  const D=R.createD261Producer(r.rt,(actor,ctx)=>({actorId:actor,targetId:'robot-glowing-core-fixture-b',kind:'glowing-mech-core',visible:true,at:ctx.at}));
+  const plan=R.prepareD261Use(r.rt,'core',D.recordTargetView('core'));
+  assert.throws(()=>R.commitD261Use(r.rt,plan,{reserve:()=>{throw Error('store unavailable');}}),/store unavailable/);
+  const s=r.rt.state.extensions.robotHaunts; assert.equal(s.status,'CORE_PENDING'); assert.equal(s.coreRemoved,false); assert.equal(s.coreRemovedAt,undefined);
+  const requests=[]; const done=R.commitD261Use(r.rt,plan,{reserve:request=>{requests.push(request);return{operationId:request.operationId,receiptId:'receipt-1',finalize:()=>true,rollback:()=>{}};}});
+  assert.equal(done.status,'READY_TO_DEFUSE'); assert.equal(s.coreRemovalSource,'D261'); assert.equal(s.coreRemovedAt,r.now());
+  assert.deepEqual(requests[0].sourceDraft,{sanityCost:10,uses:3,cooldownMs:20000,shutdownMs:10000});
+  assert.equal(R.isMachineDisabled(r.rt,'robot-glowing-core-fixture-b',r.now()),true);
+  assert.equal(R.isMachineDisabled(r.rt,'robot-glowing-core-fixture-b',r.now()+10000),false);
+  assert.throws(()=>R.commitD261Use(r.rt,plan,()=>{}),/unconsumed/);
+  assert.equal(r.rt.state.effects.suppressionUntil,r.now()+2000);
+});
+
+test('D261 rejects client target claims and stale or replaced role leases without charging, in both layouts',()=>{
+  for(const roomIndex of [0,1]){
+    const r=makeRt(roomIndex,['a','b','core','watch']); start(r.rt,'finale:H10-03',roomIndex,{impossibleSoloDeclared:true});
+    hit(r.rt,'a',30); hit(r.rt,'b',20); R.reportStun(r.rt,eventKeys(r.rt));
+    beginHold(r.rt,'core','core-word',1,'mouth'); beginHold(r.rt,'watch','watcher',1,'spine');
+    const bad=R.createD261Producer(r.rt,actor=>({actorId:actor,targetId:'client-claimed-core',kind:'glowing-mech-core',visible:true,at:r.now()}));
+    assert.throws(()=>bad.recordTargetView('core'),/exact glowing mech core/);
+    const target=`robot-glowing-core-fixture-${roomIndex?'b':'a'}`;
+    const good=R.createD261Producer(r.rt,(actor,ctx)=>({actorId:actor,targetId:target,kind:'glowing-mech-core',visible:true,at:ctx.at}));
+    const plan=R.prepareD261Use(r.rt,'core',good.recordTargetView('core')); beginHold(r.rt,'watch','watcher',2,'spine');
+    let charges=0; assert.throws(()=>R.commitD261Use(r.rt,plan,{reserve:()=>{charges++;return{};}}),/no longer valid/);
+    assert.equal(charges,0); assert.equal(r.rt.state.extensions.robotHaunts.coreRemoved,false);
+  }
+});
+
+test('D261 rejects a stunner, missing transaction and invalid receipts without changing state or global stun rules',()=>{
+  const r=makeRt(0,['a','b','core','watch']); start(r.rt,'finale:H10-03',0,{impossibleSoloDeclared:true});
+  hit(r.rt,'a',30);hit(r.rt,'b',20);R.reportStun(r.rt,eventKeys(r.rt));
+  beginHold(r.rt,'a','core-word',1,'mouth');beginHold(r.rt,'watch','watcher',1,'spine');
+  const D=R.createD261Producer(r.rt,(actor,ctx)=>({actorId:actor,targetId:'robot-glowing-core-fixture-a',kind:'glowing-mech-core',visible:true,at:ctx.at}));
+  assert.throws(()=>D.recordTargetView('a'),/non-stunner/);
+  beginHold(r.rt,'core','core-word',1,'mouth');
+  const plan=R.prepareD261Use(r.rt,'core',D.recordTargetView('core'));
+  const before=JSON.stringify({state:r.rt.state.extensions.robotHaunts,effects:r.rt.state.effects});
+  assert.throws(()=>R.commitD261Use(r.rt,plan,null),/idempotent D261/);
+  assert.throws(()=>R.commitD261Use(r.rt,plan,{reserve:req=>({operationId:'wrong',receiptId:'x',finalize:()=>true,rollback:()=>{}})}),/matching idempotent/);
+  assert.equal(JSON.stringify({state:r.rt.state.extensions.robotHaunts,effects:r.rt.state.effects}),before);
+  assert.equal(r.rt.state.effects.suppressionUntil,r.now()+2000);
+});
+
+test('restored state without process-local phase authority is inert for tick and fails closed for mutation',()=>{
+  const r=makeRt(0,['a','b']); start(r.rt,'finale:H10-01',0);
+  const restored=R.loadState(JSON.stringify(r.rt.state.extensions.robotHaunts));
+  r.rt.state.extensions.robotHaunts=restored;
+  const before=JSON.stringify(restored);
+  R.tick(r.rt,r.now()+10000); assert.equal(JSON.stringify(restored),before);
+  assert.throws(()=>R.action(r.rt,'a','report-stun',{sourceEventIds:[]}),/authority is unavailable after restore/);
+  assert.equal(r.rt.state.lifecycle,'RUNNING');
+});
+
+test('D261 final defuse excludes pre-core time and completes only at five seconds of simultaneous survivor holds',()=>{
+  const r=makeRt(0,['a','b','core','watch']); start(r.rt,'finale:H10-03',0,{impossibleSoloDeclared:true});
+  hit(r.rt,'a',30);hit(r.rt,'b',20);R.reportStun(r.rt,eventKeys(r.rt));
+  beginHold(r.rt,'a','defuse',1,'spine');beginHold(r.rt,'b','defuse',1,'spine');beginHold(r.rt,'core','defuse',1,'spine');beginHold(r.rt,'watch','defuse',1,'spine');
+  beginHold(r.rt,'core','core-word',2,'mouth');beginHold(r.rt,'watch','watcher',2,'spine');
+  const D=R.createD261Producer(r.rt,(actor,ctx)=>({actorId:actor,targetId:'robot-glowing-core-fixture-a',kind:'glowing-mech-core',visible:true,at:ctx.at}));
+  const plan=R.prepareD261Use(r.rt,'core',D.recordTargetView('core'));
+  R.commitD261Use(r.rt,plan,{reserve:req=>({operationId:req.operationId,receiptId:'ok',finalize:()=>true,rollback:()=>{}})});
+  for(const id of ['a','b','core','watch']) beginHold(r.rt,id,'defuse',2,'spine');
+  const step=t=>{r.setNow(t);for(const id of ['a','b','core','watch'])r.rt.state.objective.holds[id].lastAt=t;R.tick(r.rt,t);};
+  step(5999);assert.equal(r.rt.state.extensions.robotHaunts.defuseMs,4999);assert.equal(r.rt.state.lifecycle,'RUNNING');
+  step(6000);assert.equal(r.rt.state.extensions.robotHaunts.defuseMs,5000);assert.equal(r.rt.state.lifecycle,'COMPLETE');
 });
 
 test('stale confirmations, stop, reset, serialization and replay never create a public win', () => {
@@ -297,3 +398,86 @@ test('same source events and clock produce an identical serialized H10-01 receip
 });
 
 test('declared solo and party expose their exact source boss Health',()=>{for(const [ids,expected]of [[['a'],100],[['a','b'],200]]){const {rt}=makeRt(0,ids);start(rt,'finale:H10-01',0,{soloDeclared:ids.length===1});assert.equal(rt.state.extensions.robotHaunts.bossHpSourceValue,expected);}});
+
+test('H10-02 private sequence, atomic arrival, fresh capture, idempotent commit and reset',()=>{
+  const r=makeRt(0,['a','b','c']); start(r.rt,'finale:H10-02',0);
+  let capturedAt=999, cachedContext={};
+  const adapters={isAndroidDown:()=>true,getCaptureReceipt:(actor,ctx)=>({captureContext:cachedContext || ctx,actorId:actor,targetId:'android-proof',captureType:'PHOTO',volumeDown:true,capturedAt,receiptId:'capture'})};
+  const P=R.createTrustedProducer(r.rt,adapters); beginHold(r.rt,'a','call-bait',1,'spine');
+  r.rt.state.extensions.robotHaunts.producerEvents.push({kind:'player-call',ordinal:1},{kind:'player-call',ordinal:2});
+  const c1=P.recordPlayerCall('a'); assert.throws(()=>P.recordMimicCopy(c1),/third call/);
+  P.recordPlayerCall('a'); const c3=P.recordPlayerCall('a'); P.recordMimicCopy(c3);
+  beginHold(r.rt,'b','vent-cut',1,'corner-a'); r.setNow(1001);
+  const fixedNow=r.rt.now; let advancing=r.now(); r.rt.now=()=>advancing++;
+  const {arrivalId}=P.recordAndroidArrivalAndVentCut('b'); r.rt.now=fixedNow; r.setNow(advancing); beginHold(r.rt,'c','proof-capture',1,'hall-fork');
+  assert.throws(()=>P.recordProofCapture('c',arrivalId),/receipt/);
+  capturedAt=r.now(); assert.throws(()=>P.recordProofCapture('c',arrivalId),/receipt/);
+  cachedContext=null; P.recordProofCapture('c',arrivalId); P.recordCorePull('c',arrivalId);
+  const first=R.commitH1002Shutdown(r.rt), count=r.rt.state.events.length;
+  r.setNow(1002); assert.deepEqual(R.commitH1002Shutdown(r.rt),first); assert.equal(r.rt.state.events.length,count);
+  R.reset(r.rt); start(r.rt,'finale:H10-02',0); assert.doesNotThrow(()=>R.createTrustedProducer(r.rt,adapters));
+  assert.throws(()=>P.recordPlayerCall('a'),/capability is unavailable/);
+});
+
+test('D261 observer clock advance and staged transaction revalidation roll back costs',()=>{
+  for(const invalidation of ['expiry','stop','lease']) {
+    const r=makeRt(0,['a','b','core','watch']); start(r.rt,'finale:H10-03',0,{impossibleSoloDeclared:true});
+    hit(r.rt,'a',30);hit(r.rt,'b',20);R.reportStun(r.rt,eventKeys(r.rt));
+    beginHold(r.rt,'core','core-word',1,'mouth');beginHold(r.rt,'watch','watcher',1,'spine');
+    const D=R.createD261Producer(r.rt,(actor,ctx)=>{r.setNow(ctx.at+1);return {actorId:actor,targetId:'robot-glowing-core-fixture-a',kind:'glowing-mech-core',visible:true,at:ctx.at};});
+    const plan=R.prepareD261Use(r.rt,'core',D.recordTargetView('core'));
+    let cost=0, rolls=0;
+    const adapter={reserve:req=>({operationId:req.operationId,receiptId:'reserved',finalize(){cost++;if(invalidation==='expiry')r.setNow(3001);else if(invalidation==='stop')R.stop(r.rt,'core');else beginHold(r.rt,'watch','watcher',2,'spine');return true;},rollback(){cost=0;rolls++;}})};
+    assert.throws(()=>R.commitD261Use(r.rt,plan,adapter)); assert.equal(cost,0);assert.equal(rolls,1);
+    assert.equal(r.rt.state.extensions.robotHaunts.coreRemoved,false);
+    assert.equal(R.isMachineDisabled(r.rt,'robot-glowing-core-fixture-a'),false);
+  }
+});
+
+test('D261 operation namespace is unique per phase and STOP gates active effect',()=>{
+  const operations=[];
+  for(let i=0;i<2;i++) {
+    const r=makeRt(0,['a','b','core','watch']);start(r.rt,'finale:H10-03',0,{impossibleSoloDeclared:true});
+    hit(r.rt,'a',30);hit(r.rt,'b',20);R.reportStun(r.rt,eventKeys(r.rt));
+    beginHold(r.rt,'core','core-word',1,'mouth');beginHold(r.rt,'watch','watcher',1,'spine');
+    const D=R.createD261Producer(r.rt,(actor,ctx)=>({actorId:actor,targetId:'robot-glowing-core-fixture-a',kind:'glowing-mech-core',visible:true,at:ctx.at}));
+    const plan=R.prepareD261Use(r.rt,'core',D.recordTargetView('core'));
+    R.commitD261Use(r.rt,plan,{reserve:req=>{operations.push(req.operationId);return {operationId:req.operationId,receiptId:'ok',finalize:()=>true,rollback:()=>{}};}});
+    assert.equal(R.isMachineDisabled(r.rt,'robot-glowing-core-fixture-a'),true);R.stop(r.rt,'core');assert.equal(R.isMachineDisabled(r.rt,'robot-glowing-core-fixture-a'),false);
+  }
+  assert.notEqual(operations[0],operations[1]);
+});
+
+test('D261 advancing clock cannot charge and apply at or after stun expiry',()=>{
+  const r=makeRt(0,['a','b','core','watch']); start(r.rt,'finale:H10-03',0,{impossibleSoloDeclared:true});
+  hit(r.rt,'a',30);hit(r.rt,'b',20);R.reportStun(r.rt,eventKeys(r.rt));
+  beginHold(r.rt,'core','core-word',1,'mouth');beginHold(r.rt,'watch','watcher',1,'spine');
+  const D=R.createD261Producer(r.rt,(actor,ctx)=>({actorId:actor,targetId:'robot-glowing-core-fixture-a',kind:'glowing-mech-core',visible:true,at:ctx.at}));
+  const plan=R.prepareD261Use(r.rt,'core',D.recordTargetView('core'));
+  r.rt.state.objective.holds.core.lastAt=2900; r.rt.state.objective.holds.watch.lastAt=2900;
+  let t=2991, cost=0; r.rt.now=()=>t++;
+  const adapter={reserve:req=>({operationId:req.operationId,receiptId:'boundary',finalize(){cost++;return true;},rollback(){cost--;}})};
+  try { R.commitD261Use(r.rt,plan,adapter); } catch(e) { assert.match(e.message,/no longer valid/); }
+  const s=r.rt.state.extensions.robotHaunts;
+  if(s.coreRemoved) { assert.equal(cost,1); assert.ok(s.coreRemovedAt < r.rt.state.effects.suppressionUntil); }
+  else assert.equal(cost,0);
+});
+
+test('D261 finalization at exact exclusive stun boundary rolls back reservation',()=>{
+  const r=makeRt(0,['a','b','core','watch']); start(r.rt,'finale:H10-03',0,{impossibleSoloDeclared:true});
+  hit(r.rt,'a',30);hit(r.rt,'b',20);R.reportStun(r.rt,eventKeys(r.rt));
+  beginHold(r.rt,'core','core-word',1,'mouth');beginHold(r.rt,'watch','watcher',1,'spine');
+  const D=R.createD261Producer(r.rt,(actor,ctx)=>({actorId:actor,targetId:'robot-glowing-core-fixture-a',kind:'glowing-mech-core',visible:true,at:ctx.at}));
+  const plan=R.prepareD261Use(r.rt,'core',D.recordTargetView('core')); let cost=0;
+  const adapter={reserve:req=>({operationId:req.operationId,receiptId:'boundary',finalize(){cost++;r.setNow(3000);return true;},rollback(){cost--;}})};
+  assert.throws(()=>R.commitD261Use(r.rt,plan,adapter),/no longer valid/);
+  assert.equal(cost,0);assert.equal(r.rt.state.extensions.robotHaunts.coreRemoved,false);
+});
+
+test('generic core hold chooses an eligible watcher when a stunner also holds watcher',()=>{
+  const r=makeRt(0,['a','b','core','watch']);start(r.rt,'finale:H10-03',0,{impossibleSoloDeclared:true});
+  hit(r.rt,'a',30);hit(r.rt,'b',20);R.reportStun(r.rt,eventKeys(r.rt));
+  beginHold(r.rt,'core','core-word',1,'mouth');beginHold(r.rt,'b','watcher',1,'spine');beginHold(r.rt,'watch','watcher',1,'spine');
+  R.action(r.rt,'core','remove-core-word',{coreWordId:'robot-core-word-fixture-a'});
+  assert.equal(r.rt.state.extensions.robotHaunts.coreHold.watcherActor,'watch');
+});
