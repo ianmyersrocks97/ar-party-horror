@@ -1,0 +1,288 @@
+{
+  "schema": "haunt-build/sol-i010-crossing-ward-source-contract/1",
+  "at": "2026-11-22T08:26:53.333695+00:00",
+  "reviewer": "Existing authorized Sol source reviewer; i010 source-contract route, no new provider/spend",
+  "workspace": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "591ab7ae9226940f48780786426a901da78760bd"
+  },
+  "verdict": "AUTHOR_D203_D259_BOUNDED_CROSSING_WARDS; D27_SEPARATE_PARTIAL_OR_DEPENDENCY_WORK",
+  "scope": "Read-only source/API contract. No implementation or executed gameplay verification; committed Queen source freeze respected.",
+  "sourceRows": {
+    "D203": {
+      "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+      "line": 62,
+      "utf8RowSha256": "5e29ec82c9e9a8ee80699573cf9e1cad639fee617c8963236e3efae059b23d28",
+      "text": "| D203 | Vigil Candle | Cartel / Hood Brotherhood | Place at an anchor: the candlelight holds the spot for 30s — ghosts cannot cross the light. | 2 | 30s / 30s | 10 | Ghost, Demon / A5, A6 | Ghost entry, sanity drain | Light family (shared with D03/D65/D70/D95/D113) | A vigil candle marks a spot somebody is watching, so a light that holds a spot is what the candle already does on the corner. | new-beliefs-master L50 |",
+      "fileSha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+    },
+    "D259": {
+      "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+      "line": 187,
+      "utf8RowSha256": "3d4233ebe3b5a666918eda045bb62ef06e64ac244e0a0213f7c030f4ea396b47",
+      "text": "| D259 | Duct Tape Roll | Single Parent | Seal one door anchor shut for 30s (barricade-lite, monster cannot enter through it). | 2 | 30s / 20s | 0 | Zombies / A3 | Roamer entry, thresholds | Ward family (shared with D61/D81) | Duct tape fixes everything in a parent's house, so tape that holds a haunted door shut is the same fix. | new-beliefs-master L424 |",
+      "fileSha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+    },
+    "D27": {
+      "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "line": 84,
+      "utf8RowSha256": "d217c5a9561162574035fb7ce35dd298890bf56f867553f2234082401a6718ac",
+      "text": "| D27 | Date of Breaking Fast | Muslim | Shared food — heals the group +10 Health / +10 Sanity DRAFT each, only if eaten together in one room. | 2 | Instant / 20s | 0 | Any / A6 | Downed / panicked group | Unique (shared meal) | Dates break the Ramadan fast together at iftar, so food that only heals when shared is the fast-breaking itself. |",
+      "fileSha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+    }
+  },
+  "selectionAssessment": {
+    "path": "ops/haunt-build/reviews/luna-i010-item-batch-selection.json",
+    "sha256": "5a59a81d949886349f961f670bc2580af0d52a0fc612048e2f25c79f069f2154",
+    "accepted": "D203+D259 coherent bounded crossing-ward batch; exact source values and ghost-only versus any-monster distinction correct.",
+    "corrections": [
+      "UTF-8 source bytes are sound; garbled dash in selection text is display/encoding transcription, not canonical lore.",
+      "D203 place at anchor is implementable through local-authoritative-anchor DEV proxy, not a numeric light radius or actual AR gesture claim.",
+      "Do not inherit D259 directional semantics merely by routing to timed_door_ward: existing origin blocking is an explicit D208/D212 ID check. Record the new mapping deliberately.",
+      "D27 is not complete merely because connected room players and healing helpers exist; shared-eating condition and downed Health/revival separation must remain explicit."
+    ]
+  },
+  "sourceDecisions": [
+    {
+      "id": "D203",
+      "operation": "anchor_crossing_ward",
+      "parameters": {
+        "uses": 2,
+        "sanityCost": 10,
+        "cooldownMs": 30000,
+        "durationMs": 30000,
+        "blockedSpecies": [
+          "ghost"
+        ],
+        "emitsAnchorLight": true,
+        "doorOnly": false
+      },
+      "sourceStatus": "DRAFT",
+      "completeBoundary": "Place at an authoritative local anchor; that anchor is visibly lit for30s and ghost crossing through it is refused. Do not block demon/spirit/minotaur merely because Ghost,Demon appears in primary-haunt metadata. Counter target sanity drain and Light family do not independently grant drain reduction, revelation or fake-noise immunity.",
+      "lifetime": "Placed effect is independent of subsequent carrying/wearing/drop/transfer of source item; remains until absolute expiry or explicit lifecycle reset.",
+      "targeting": "anchor:<canonical-id>; actor must be at that anchor in the same authoritative physical room. Local placement is documented DEV interaction, not an additional claimed source distance rule."
+    },
+    {
+      "id": "D259",
+      "operation": "anchor_crossing_ward",
+      "parameters": {
+        "uses": 2,
+        "sanityCost": 0,
+        "cooldownMs": 20000,
+        "durationMs": 30000,
+        "blockedSpecies": "all authoritative monster species",
+        "emitsAnchorLight": false,
+        "doorOnly": true
+      },
+      "sourceStatus": "DRAFT",
+      "completeBoundary": "Seal one authoritative door anchor30s; monster passage blocked, other anchors unaffected. Zombies primary-haunt column does not narrow unqualified monster effect. No player-movement ban inferred.",
+      "targeting": "door anchor only: current DEV maps tribute-door, exactly matching existing door ward mapping; no anchor role treated as a separate physical room. No guessed window/mirror/extra-door geometry.",
+      "lifetime": "Placed door seal survives source-item drop/transfer until exact expiry or explicit lifecycle reset."
+    }
+  ],
+  "documentedImplementationChoices": [
+    {
+      "topic": "Crossing direction",
+      "choice": "For current DEV graph, treat crossing the protected spot/closed door as either endpoint of an adjacent move; parameterize direction as either-endpoint for these two rows, rather than source-ID lists.",
+      "reason": "D203 says cross the light; D259 seal shut/cannot enter through it supports a closed threshold. Source does not separately describe retreat from an already occupied anchor. This is a recorded graph mapping, not a missing numeric source parameter or SPEC_BLOCK. An entry-only alternative would need equally explicit UI/contract scope; do not accidentally choose from old engine defaults."
+    },
+    {
+      "topic": "Overlapping placements",
+      "choice": "Keep separate source-provenanced30s records; any matching live ward blocks. No bonus duration, charge on block, healing, attack suppression or arithmetic stacking. A second deliberate valid placement may consume a second use at its own cooldown; exact-command replay may not.",
+      "reason": "Source gives placement uses/lifetime, no one-entry limit or per-haunt charge."
+    },
+    {
+      "topic": "Visible scope",
+      "choice": "Anchor light/door-seal markers can be shared physical-room state. No new private monster intent/hidden information should be exposed.",
+      "reason": "These are placed visible effects, not private reveal abilities."
+    }
+  ],
+  "existingReusableConsumers": [
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs",
+      "lines": [
+        153,
+        157,
+        158,
+        168,
+        169,
+        178
+      ],
+      "observed": "Single accepted cross path enforces destination anchor==nodeRole, graph adjacency, machine/distraction guards then Ward/World gates before monster movement, tracking departure commit and alarm effects. New filter belongs before accepted movement/mark/alarm; no fake successful crossing descriptor."
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs",
+      "lines": [
+        224,
+        234,
+        285,
+        288,
+        289,
+        336,
+        339
+      ],
+      "observed": "Existing timed_door_ward already stores absolute expiration with unlimited entries. Origin handling currently hardcodes D208/D212, and function may consume one-entry ward or emit block event: it is not a pure generic admission query. New timed rows must not consume an old single-use ward accidentally or inherit wrong species/direction."
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs",
+      "lines": [
+        17,
+        247,
+        254,
+        257,
+        268
+      ],
+      "observed": "Authoritative ghost/demon species checks and explicit room-boundary-versus-anchor distinction exist. lightAt currently recognizes anchor_sanity_circle only; World.snapshot.litAnchors currently calls that helper, so D203 needs explicit integration into this real light projection and renderer."
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs",
+      "lines": [
+        204,
+        227,
+        237,
+        240,
+        243,
+        246,
+        251,
+        258,
+        261
+      ],
+      "observed": "Existing World item wrapper uses a one-instant transaction child runtime and owns debit/stock/CD/rollback for W interpreter. W apply still requires literal preparedAt equality internally; do not copy that restriction into a new ordinary advancing-clock API. Either keep that one wrapper transaction intact for existing rows or adopt explicit revalidation for new API, never precharge twice."
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs",
+      "lines": [
+        49,
+        51,
+        55,
+        62,
+        64,
+        71,
+        78,
+        84,
+        85
+      ],
+      "observed": "Historical roster sets are captured between append batches; D208/D212 skipped in earlier World loop and appended later. New D203/D259 must append only after current full roster, preserving every historical index/type/placement ID/order."
+    }
+  ],
+  "recommendedAuthorBatch": {
+    "newOwnedFiles": [
+      "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.json",
+      "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.test.cjs"
+    ],
+    "api": {
+      "prepare(rt,{actorId,itemId,target})": "Private WeakMap-backed opaque plan; no charge/effect. Binds exact source row, runtime,state,room,session/generation/phase/reset epoch, canonical target and current actor/item/map identities.",
+      "commit(rt,plan) / use(rt,args)": "Own whole atomic resource/effect transaction for both new rows. Root routes early and does not precharge. Revalidate after every external clock/callback and immediately before mutation. Mark consumed/paid exactly once, no arbitrary callbacks during debit+effect append. Return JSON-safe receipt metadata, not authority.",
+      "canCross(rt,{monsterId,fromAnchorId,toAnchorId,at?})": "Pure eligibility query from authoritative current monster species and validated canonical adjacency/room/context; no stock decrement, event, mutable setup or one-entry consumption. Trusted internally supplied at must be one captured valid current instant, not a client timestamp.",
+      "litAnchors(rt) / snapshot(rt,viewerId)": "Return only current same-room D203 light and public placed-ward descriptors needed by renderer; never private plan/capability or unrelated information.",
+      "tick/reset/validateState": "Expiry cleanup and explicit reset revoking plans; pure detached checkpoint validator. Absent state stays absent until relevant use. No implicit campaign phase advance."
+    },
+    "reusePolicy": "Normalize both rows through one timed anchor crossing-ward primitive with species/direction/light/doorOnly parameters; reuse current actual World crossing and light/renderer consumers. Existing World timed_door_ward representation can alternatively host D259 under root ownership, but exactly one layer must own cost/effect/uses/CD/retry. Do not maintain two live copies of a ward or author overlapping shared files before root assigns ownership."
+  },
+  "requiredIntegration": {
+    "paymentAndCallbacks": [
+      "Living connected FREE actor (where current active Web fixture requires FREE), canonical owned inventory item, source type/use/spent/CD/Sanity, local anchor/door authority and writable resources checked before charge. Zero-cost D259 still consumes one source use and starts20sCD.",
+      "Use exact source10/0 costs once with no affinity inventing new values. Safe integer nonnegative current time, no backward/future/overflow acceptance; cooldown expires when now>=readyAt, ward expires when now>=placedAt+30000.",
+      "Revalidate exact identities and complete eligibility after external clock/provider/event callbacks; do not keep aliases to mutable primitives. Ordinary advancing clocks must work; no public API requirement for equality between separate now() calls.",
+      "Root records command signature/result immediately on successful commit before fallible event/snapshot. Same actor+command retry returns prior result without charge or new expiry; failed validation leaves no ledger/cost/effect. Postcommit response failure is not a reason to duplicate/refund paid placement.",
+      "Do not use fragile rollback against replacement current state after a callback. Commit has no fallible external callback mid-write; if failure before authoritative commit, restore original bound resources/effect atomically, with no success event."
+    ],
+    "crossing": [
+      "Use server monster record/species, never user-supplied species as authority. Existing DEV species currently minotaur,ghost,demon,spirit; unknown production species do not silently become ghost. D259 unqualified all includes future authoritative monsters.",
+      "Enforce anchorId==destination and actual graph adjacency before gates. Check protected from/to endpoint under documented mapping. Blocked crossing must not mutate monster position/next target, tracking revision/trail, alarm trigger or usage; blocking event only after current context is valid.",
+      "Player movement remains allowed. Internal anchor transitions are not physical room entry; D203 applies at placed anchor, distinct from D78 whole-room ghost entry rule."
+    ],
+    "light": [
+      "Feed D203 into actual litAnchors world projection and checked geometry renderer for full30s, visible at placed anchor after owner moves/drops. No nonexistent actor light-only flag, fake placeholder or invented radius. Do not grant light to D259."
+    ],
+    "checkpointReset": [
+      "Persist sourceID,placementID,item/placer provenance,canonicalroom/scenario/session/generation/phase binding,anchor,species/direction metadata or source-derived parameters,placedAt/expiresAt. Validate strict source-matched typed shapes and exact30000ms duration; reject future placedAt relative to savedAt, foreign canonical room/graph or mixed identities, malformed values and unsafe timestamps.",
+      "Pure validation cannot seed live high-water clocks or setup state. Restore preserves absolute expiry and stock/CD/retry ledger, never refreshes30s. Opaque prepared plans do not survive JSON/restart or reset. Honest limit: JSON shape/hash proves consistency, not who authored a save; rely on existing trusted server checkpoint boundary.",
+      "STOP/terminal reset/new run clear deployed wards and light and invalidate plans. Existing World.temporaryClear is explicit cleanup. If used on phase transitions, document producer/reset hook; no autonomous campaign-phase consumer presently claimed. Within live run, reconnect must not erase or extend paid effect."
+    ],
+    "privacyAuthUI": [
+      "Use commands require current authenticated actor/epoch/generation; peer/anonymous/stale epoch cannot place or spend another actor item. Existing party-visible physical effects may remain shared; do not invent private ward knowledge or expose plan tokens.",
+      "Strip forged client/persisted projection fields and derive visible lights/remaining duration from authoritative source state. New event envelopes should keep type distinct from status/source fields; do not reproduce overwritten-type private receipt leaks.",
+      "Source DRAFT labels and DEV local placement/species controls remain clear; no physical AR or autonomous full-haunt claim."
+    ],
+    "catalogStorage": [
+      "Append two rows after existing77types/104instances, subject to root verifying frozen current counts. Never sort/reinsert into historical item type/instance arrays.",
+      "Exact104-layout migration preserves old placements/IDs/bytes until explicit save; preserve all earlier historical set migrations. Checkpoint rulesHash includes new source contract and rejects incompatible/forged old full state appropriately. Existing old layout load must not write on read."
+    ]
+  },
+  "semanticTestMatrix": [
+    "D203 bothrooms exact2uses10cost30CD; placed-anchor ghost blocked at29999ms and allowed30000ms, real light same interval. Demon/spirit/minotaur allowed; wrong/far/foreign/alias target rejected zero cost.",
+    "D259 bothrooms exact2uses0cost20CD, tribute-door only, every authoritative species blocked30s, both documented directions; non-door/other anchors/player movement unaffected.",
+    "Duplicate command and duplicate/forged/JSON/foreign runtime plan do not spend or extend; insufficient Sanity, exhausted/foreign/replaced item, disconnected/downed/FROZEN actor and STOP fail without mutation.",
+    "Advancing clock positive; backward/unsafe/future time and callback replacement of state/room/actor/item/status/phase/generation/reset before commit reject0cost. Actual after-commit event/snapshot throw preserves paid retry without duplicate.",
+    "Warded graph crossing leaves no monster move/trail/alarm; same crossing passes at exact expiry. Overlapping old one-entry and new timed wards preserve old charge semantics.",
+    "Drop/transfer owner movement does not remove deployed light/ward. Checkpoint clone/pure validation no clock contamination; restore absolute expiry/CD/uses/retry. Malformed/future/foreign source state rejected; STOP/replay clean.",
+    "Current owner/peer/anon/staleepoch HTTP projections/actions, actual light marker in both room views, save/reload and exact old104+earlier migrations. No broad historical screenshot overwrites."
+  ],
+  "D27SeparateAssessment": {
+    "source": {
+      "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "line": 84,
+      "utf8RowSha256": "d217c5a9561162574035fb7ce35dd298890bf56f867553f2234082401a6718ac",
+      "text": "| D27 | Date of Breaking Fast | Muslim | Shared food — heals the group +10 Health / +10 Sanity DRAFT each, only if eaten together in one room. | 2 | Instant / 20s | 0 | Any / A6 | Downed / panicked group | Unique (shared meal) | Dates break the Ramadan fast together at iftar, so food that only heals when shared is the fast-breaking itself. |",
+      "fileSha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+    },
+    "notInAuthorBatch": true,
+    "composable": "Existing per-recipient healing/profession/cap operations can supply exact+10Health/+10Sanity. Authoritative physical-room filter plus a trusted meal participation producer can compose shared eating, with actor and at least one other participant; distinct anchors within that room are permitted. No whole-session/whole-party-across-rooms quorum or numerical eating duration/synchrony window is stated.",
+    "ordinaryChoices": "A clearly labelled DEV shared-meal action/receipt may represent simultaneous living participation without inventing a timer or forcing separate item ownership per eater. Pure room co-location alone is not evidence they ate together; no solitary snack effect. Record participant/room identity and revalidate once before atomic group healing.",
+    "downedDependency": "Literal target column includes Downed/panicked group. Existing health>0 action gating conflates restored Health with revive, while reviewed source distinguishes Health recovery from leaving downed state. Full item needs separate authoritative downed state and feeding/meal delivery consumer; do not omit+10Health, silently exclude downed recipients, or revive them merely by setting Health10. Sanity recovery does not itself revive or clear panic.",
+    "preciseOmission": "No explicit D27 downed-eating/feeding procedure or instant revive exception. Keep this interpretation visible; not a reason to block the unrelated complete ward batch. Living-only partial could be separately authored with explicit pending downed clause.",
+    "reference": {
+      "path": "ops/haunt-build/reviews/sol-i009-source-contract.json",
+      "sha256": "649f303fa5cec51ad04b3800f201be4c63c8f2e4c96486dd03376cd7a458043a",
+      "clauses": "globalSourceInterpretation; D27Boundary"
+    }
+  },
+  "observedSourceHashes": {
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+    "ops/haunt-build/reviews/luna-i010-item-batch-selection.json": "5a59a81d949886349f961f670bc2580af0d52a0fc612048e2f25c79f069f2154",
+    "ops/haunt-build/reviews/sol-i009-source-contract.json": "649f303fa5cec51ad04b3800f201be4c63c8f2e4c96486dd03376cd7a458043a",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "29317a7aa036c028b58cc9dbc7960c7ede7593784e666e1dee3d51c1f60b31d2",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "8e22eeebccee8f0469ad66465c405cbac43de8c0a883121b1f5c91184e0c03b7",
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.cjs": "a08389f0ecd8b38986c4b99e806c520c65d88c739473d5fb4d2c4fa5ad375a0e",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "71fd830f5cc0a79332047c8a59c43cd685da09d9879b531d51731ba12e637901",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "76838d14262b16caeb77565c32d0808b1b0cb63e019e2d755d88e36808e715e1",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "f01935eac29b57c308089a126fd4af21a813d3e291a47f8869e13c4568c8b23d",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "dd61f05bbd536710f6fea85f3d704031ce774235c53a13044aff8ac67774d6bd",
+    "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053",
+    "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "e8e6fb6f2be087505dc8f9efb18574929d6c8d264a5a69f64f0973c626717814",
+    "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8"
+  },
+  "limits": [
+    "Source-contract judgment only, no gameplay modules/tests/catalog/queue/services/commits changed; no test or browser run claimed.",
+    "No new source SPEC_BLOCK for routine direction/placement/overlap implementation choices; document DEV mapping explicitly. Runtime consumers absent are PENDING_DEPENDENCY until actually wired and tested.",
+    "No Grok/system/fullitem/fullhaunt/physical AR acceptance. Existing committed Queen checks remain root responsibility."
+  ],
+  "readHistory": "First PowerShell command used unsupported brace filename expansion and failed parse before execution; corrected to explicit paths. No gameplay operations occurred.",
+  "sourceHashesAtSeal": {
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+    "ops/haunt-build/reviews/luna-i010-item-batch-selection.json": "5a59a81d949886349f961f670bc2580af0d52a0fc612048e2f25c79f069f2154",
+    "ops/haunt-build/reviews/sol-i009-source-contract.json": "649f303fa5cec51ad04b3800f201be4c63c8f2e4c96486dd03376cd7a458043a",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "29317a7aa036c028b58cc9dbc7960c7ede7593784e666e1dee3d51c1f60b31d2",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "8e22eeebccee8f0469ad66465c405cbac43de8c0a883121b1f5c91184e0c03b7",
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.cjs": "a08389f0ecd8b38986c4b99e806c520c65d88c739473d5fb4d2c4fa5ad375a0e",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "71fd830f5cc0a79332047c8a59c43cd685da09d9879b531d51731ba12e637901",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "76838d14262b16caeb77565c32d0808b1b0cb63e019e2d755d88e36808e715e1",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "f01935eac29b57c308089a126fd4af21a813d3e291a47f8869e13c4568c8b23d",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "dd61f05bbd536710f6fea85f3d704031ce774235c53a13044aff8ac67774d6bd",
+    "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053",
+    "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "e8e6fb6f2be087505dc8f9efb18574929d6c8d264a5a69f64f0973c626717814",
+    "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8"
+  },
+  "changedReadSources": []
+}

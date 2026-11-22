@@ -1,0 +1,64 @@
+{
+  "schema": "haunt-build/i010-crossing-ward-residual-repair/2",
+  "status": "FROZEN_FOR_INDEPENDENT_RETEST",
+  "workspace": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "headAtApply": "dd13aff5c5318c0aedabea64fe2bad7ed915edbb"
+  },
+  "reviewBasis": {
+    "path": "ops/haunt-build/reviews/sol-crossing-ward-retest.json",
+    "sha256": "766352ea67ce02b89fbe7edd5fd363bff8083959051728a574a6757fccc93090",
+    "findings": ["I010-PLACEMENT-PHASE-CONSISTENCY", "I010-PLACEMENT-COUNTER-ROLLOVER"]
+  },
+  "changes": [
+    {
+      "finding": "I010-PLACEMENT-PHASE-CONSISTENCY",
+      "fix": "validateValue now requires each placement.phaseId to equal both the current validated context phase and value.phaseId. A restored foreign-phase placement is rejected, while normal current-phase placements remain valid."
+    },
+    {
+      "finding": "I010-PLACEMENT-COUNTER-ROLLOVER",
+      "fix": "Before charge, commit requires a positive safe nextPlacement and a safe successor, constructs the incremented result in detached staged state, and validates the entire staged value. Only then can payment and state mutation occur."
+    }
+  ],
+  "sourceScopePreserved": {
+    "items": ["D203", "D259"],
+    "priorSourceRowsAndStatus": "Unchanged; D203 and D259 remain DRAFT with the original exact costs, uses, cooldowns, durations and effect scopes.",
+    "priorNineFamilyRepairs": "Preserved; no changes to the accepted repairs or the Room.validateRoom geometry policy."
+  },
+  "verification": {
+    "syntax": { "command": "node --check gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.cjs", "result": "PASS" },
+    "liveAuthorSuite": {
+      "command": "node --test --test-reporter=tap gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.test.cjs",
+      "result": "10 passed, 0 failed",
+      "log": "ops/haunt-build/test_runs/i010-residual-repair-20261122/author.tap",
+      "sha256": "7f604ee6ed58c79e8fe5a0382ce5a91d7a7153e534a4ae0b8d6480bffa64cd8f"
+    },
+    "qualifiedPriorProbe": {
+      "command": "node --test --test-reporter=tap ops/haunt-build/test_runs/i010-repair-20261122/corrected-probe.cjs",
+      "result": "23 passed, 0 failed",
+      "log": "ops/haunt-build/test_runs/i010-residual-repair-20261122/prior-qualified.tap",
+      "sha256": "25c52fd3cfb7e5419fa5d741dc45d23adabf20dd9e385f8f478536a56f9e0516"
+    },
+    "residualProbe": {
+      "command": "node --test --test-reporter=tap ops/haunt-build/test_runs/i010-residual-repair-20261122/residual-probe.cjs",
+      "result": "4 passed, 0 failed",
+      "log": "ops/haunt-build/test_runs/i010-residual-repair-20261122/residual.tap",
+      "sha256": "7abc6c7a9e74d1300f27142dd5d5727e6031f96008e1ab243c94568af97b49ac"
+    },
+    "immutableOriginalProbe": {
+      "command": "node --test --test-reporter=tap ops/haunt-build/test_runs/i010-independent-review/probe.cjs",
+      "result": "21 passed, 2 failed",
+      "log": "ops/haunt-build/test_runs/i010-residual-repair-20261122/immutable-original.tap",
+      "sha256": "cddb8cef618720b07118b3c80f56b2044717d6fbf96b116aa7e3f4d5c6c64ea3",
+      "qualification": "The same two grouped geometry subcases remain qualified from the sealed prior review: they require valid moved coordinates/Room-approved aliases to reject. The immutable probe remains unchanged; malformed geometry controls still reject."
+    },
+    "jsonParse": "Lane ledger, prior source data and new repair receipt parse as JSON."
+  },
+  "ownedFileSha256": {
+    "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.cjs": "cfe1813a6aa481c757368b4825c53bafae26185bd47a09eb10bcea13f1e6bda9",
+    "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.json": "48f521453ed5e7ccedbbf26cd4b590d27941b958743bdf2cc4e31bb4ebafd8c3",
+    "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.test.cjs": "4af91a4f12075575e2d4433eed90021d6cb66e6b3c48f730c30ad603d657b801"
+  },
+  "boundary": "Standalone module only. No shared runtime/catalog/renderer/checkpoint/UI files changed. Await independent Sol retest and root-owned production consumer integration; no full-haunt or live-phone integration claim."
+}

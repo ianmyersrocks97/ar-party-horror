@@ -1,0 +1,9 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "ops/haunt-build/test_runs/i010-independent-review/probe.cjs"
+  ],
+  "exit": 1
+}

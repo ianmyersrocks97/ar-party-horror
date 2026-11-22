@@ -1,0 +1,9 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.test.cjs"
+  ],
+  "exit": 0
+}

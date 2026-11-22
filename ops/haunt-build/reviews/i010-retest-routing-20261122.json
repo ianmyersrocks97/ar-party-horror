@@ -1,0 +1,29 @@
+{
+  "task": "Independent Sol retest of Luna I010 crossing ward all nine reproduced findings after repair; immutable original probe geometry expectations may conflict with source-approved Room.validateRoom. Review source contract qualification independently, no source writes. Save scoped verdict and real watched execution. Continue global freeze.",
+  "results": [
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"task\": \"Independent Sol retest of Luna I010 crossing ward all nine reproduced findings after repair; immutable original probe geometry expectations may conflict with source-approved Room.validateRoom. Review source contract qualification independently, no source writes. Save scoped verdict and real watched execution. Continue global freeze.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching (no match)\",\n    \"latencyMs\": 0.21539999917149544,\n    \"throughput\": \"4643 routes/s\"\n  },\n  \"matchedPattern\": \"no-match-default\",\n  \"matched\": false,\n  \"reason\": \"no-match-default\",\n  \"note\": \"No keyword or learned pattern matched.\",\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"frontend-task\",\n      \"score\": 0.27\n    },\n    {\n      \"pattern\": \"testing-task\",\n      \"score\": 0.25\n    },\n    {\n      \"pattern\": \"memory-task\",\n      \"score\": 0.22\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"coder\",\n    \"confidence\": 0.3,\n    \"reason\": \"Nothing matched; default suggestion only. No keyword or learned pattern matched.\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"researcher\",\n      \"confidence\": 0.2,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.1,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": null,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"coder\",\n      \"researcher\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+        }
+      ],
+      "isError": false
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"model\": \"sonnet\",\n  \"confidence\": 0.8268880482285569,\n  \"uncertainty\": 0,\n  \"complexity\": 0.4728632653061224,\n  \"reasoning\": \"Complexity: 47% | Confidence: 83% | Model: sonnet - Balanced capability and cost | Cost: 0.2x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"opus\",\n      \"score\": 0.7092948979591835\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.054273469387755235\n    }\n  ],\n  \"inferenceTimeUs\": 79.10000160336494,\n  \"costMultiplier\": 0.2,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+        }
+      ],
+      "isError": false
+    }
+  ],
+  "actualWorker": "/root/sol_contracts",
+  "actualModel": "existing inherited Sol",
+  "fallback": "Reuse existing authorized independent reviewer to preserve separation; no new provider or spend.",
+  "at": "2026-11-22T09:05:49.700Z",
+  "workspace": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121"
+}

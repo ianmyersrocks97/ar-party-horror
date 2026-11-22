@@ -1,0 +1,56 @@
+{
+  "schema": "haunt-build/terra-crossing-ward-consumer-review/1",
+  "verdict": "CHANGES_REQUESTED",
+  "workspace": {
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "dd13aff5c5318c0aedabea64fe2bad7ed915edbb"
+  },
+  "scope": "Independent root I010 consumer review, scoped DEV crossing and saved item paths. Existing accepted isolated module remains independently reviewed; no public or physical-phone acceptance.",
+  "rootReceipt": {
+    "path": "ops/haunt-build/reviews/root-crossing-ward-integration.json",
+    "sha256": "5a0fd6118176b345e592e2b7d1d94b4313bf78d6937212ded2ad7c408e4c8a8c"
+  },
+  "findings": [
+    {
+      "id": "I010-CROSSING-AUTHORITY-BOUNDARY",
+      "severity": "P2",
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs",
+      "function": "crossMonster",
+      "finding": "Captures the monster object before predicates that invoke external clock callbacks, then does not revalidate original state/room/phase, monster map/object/position, and ward store after those calls. On a 31000ms expired candle in both rooms, replacement of same-ID monster or map at clock reads 1, 2, 3 yields crossed:true while the authoritative replacement remains at the origin and the detached old object is advanced. State and room replacements at reads 1 or 3 and phase change at 3 also permit crossed:true under changed authority. On an active candle at 1000ms, deleting crossingWardItemsI010 at clock reads 1 or 2 lets a ghost cross where the initial ward blocked. Callback mutations are deliberately retained; these tests do not demand their rollback.",
+      "repairContract": "Bind and revalidate the whole relevant crossing authority before first fallible or clock-driven predicate, and after each such callback and immediately before decision, physical monster mutation, departure trail and alarm effects. Include exact runtime/state/room, generation/scenario/phase/room revision, monster map/reference/current origin/destination and source ward store/placement authority. Do not undo callback changes. Keep ordinary current legitimate moves, both endpoint and exact expiry behavior, machine disable/distraction, Hunter and alarm semantics; avoid generic global tick/transaction rewrites. Capture one valid commit context or otherwise keep every effect attached to it.",
+      "evidence": "ops/haunt-build/test_runs/i010-independent-consumer/probe-expanded.tap; both rooms, first 12 groups, 6 controls pass and 6 expected assertions fail. Initial solo monster replacement test has reads 1?3."
+    }
+  ],
+  "controls": [
+    "Independent both-room prepayment matrix for D203 and D259 covers equal-clone state/room/actor/item, phase, paired revision, position and clock replacement, no incorrect debit; ordinary clock replacement is preserved.",
+    "Focused accepted module/runtime/tracking/spatial/storage suites pass 54/54. Existing frozen root suites cover the exclusive 30-second ward expiry, both crossing directions, species, paid retry and deferred event/snapshot failure, disk coldload, transfer, STOP, current privacy and 105-to-107 migration.",
+    "Root reports an initial historical D56 test slice correction from open-ended [104,end) to exact [104,105); appended D203/D259 remain separately asserted and no underlying D56 mechanic assertion was removed.",
+    "Root phone evidence hashes were verified; browser screenshots/traces were not overwritten or re-executed by this review."
+  ],
+  "execution": {
+    "probeCommand": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "ops/haunt-build/test_runs/i010-independent-consumer/probe.cjs"
+    ],
+    "probe": "6 passed, 6 failing reproduction groups, process exit 1",
+    "probePath": "ops/haunt-build/test_runs/i010-independent-consumer/probe.cjs",
+    "probeSha256": "51cf67ae784e39bc19bc9183fcf90e7fb7a1db613b8015a0f69fa5a50af05ada",
+    "probeLog": "ops/haunt-build/test_runs/i010-independent-consumer/probe-expanded.tap",
+    "probeLogSha256": "1454445e1a921fe8e4674afd1325ec5bec9d5b989fdbcc383e997adf7ed28eb1",
+    "focused": "54/54 passed; command and hash in watch.json",
+    "watch": "ops/haunt-build/test_runs/i010-independent-consumer/watch.json",
+    "watchSha256": "9762b2c4b8cd234d44b2deb9f45907313e8c4c1236d5d0069429da8d97485b58",
+    "watchAfterExpanded": "ops/haunt-build/test_runs/i010-independent-consumer/watch-after-expanded.json",
+    "watchAfterExpandedSha256": "16d43a32d2bb4bdf0f4482b6b5de20ab64211b7e38e792ad3a9d570872d33a3b",
+    "sourceAndBrowserBaselineMismatch": [],
+    "changedBeforeToAfterExpanded": [],
+    "watchedCount": 80,
+    "finishedBeforeReport": true
+  },
+  "limits": [
+    "Finding reproduced in direct actual World.crossMonster path with injected synchronous clock callback; no public-device exploit or natural AI producer claim.",
+    "No gameplay fixes, queue changes, browser overwrites, persistent servers, commits, Grok or system acceptance."
+  ]
+}

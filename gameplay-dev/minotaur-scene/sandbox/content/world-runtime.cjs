@@ -5,6 +5,7 @@ const W = require('./world-effects.cjs');
 const P = require('./profession-actions.cjs');
 const Professions = require('./professions.cjs');
 const Wards = require('./ward-items.cjs');
+const Crossing = require('./crossing-ward-items.cjs');
 const Robots = require('./robot-runtime.cjs');
 const Truth = require('./truth-reveal-items.cjs');
 const Spatial = require('./spatial-items.cjs');
@@ -102,7 +103,7 @@ function setup(rt) {
 }
 function tick(rt) {
   if (!rt?.state || rt.state.lifecycle !== 'RUNNING') return 0;
-  const worldRemoved = W.tickWorldEffects(rt) + Wards.tick(rt) + Cleanse.tick(rt) + Truth.tick(rt) + Spatial.tick(rt) + (rt.state.playerSupportI008 ? PlayerSupport.tick(rt) : 0);
+  const worldRemoved = (rt.state.crossingWardItemsI010 ? Crossing.tick(rt) : 0) + W.tickWorldEffects(rt) + Wards.tick(rt) + Cleanse.tick(rt) + Truth.tick(rt) + Spatial.tick(rt) + (rt.state.playerSupportI008 ? PlayerSupport.tick(rt) : 0);
   const state = config(rt), before = state.externalStatuses.length;
   state.externalStatuses = state.externalStatuses.filter(x => !Number.isFinite(x.expiresAt) || rt.now() < x.expiresAt);
   return worldRemoved + before - state.externalStatuses.length;
@@ -117,6 +118,7 @@ function temporaryClear(rt) {
   if (rt.state.truthRevealItems) Truth.reset(rt);
   if (rt.state.spatialItemsI007) Spatial.reset(rt);
   if (rt.state.playerSupportI008) PlayerSupport.reset(rt);
+  if (rt.state.crossingWardItemsI010) Crossing.reset(rt);
   if (rt.state.professionTracking) Tracking.reset(rt);
   for (const [id, state] of Object.entries(progress)) rt.state.items[id].worldEffectState = state;
   const state = config(rt);
@@ -153,6 +155,52 @@ function trackNode(rt, monsterId, actorId) {
   if (isVanished(rt, actorId)) return null;
   return W.monsterTrackNode(rt, actorId);
 }
+// A crossing uses one checked clock sample. No observer can replace its
+// authority between the predicates, movement, trail and alarm writes.
+function crossingCommit(rt, monsterId, operation) {
+  const state = rt.state, room = rt.room, monsters = state.monsters, monster = monsters[monsterId];
+  const clock = rt.now, event = rt.event, ward = state.crossingWardItemsI010;
+  const placements = ward?.placements, records = placements?.slice();
+  const authority = () => JSON.stringify({ id: state.id, generation: state.generation,
+    lifecycle: state.lifecycle, scenarioId: state.scenarioId, phaseId: state.phaseId,
+    campaign: state.extensions?.campaign ?? state.campaign, roomId: state.roomId,
+    physicalRoomId: state.physicalRoomId, frameId: state.frameId,
+    roomRevision: state.roomRevision, anchorIds: state.anchorIds, room });
+  const bound = authority(), wardValue = JSON.stringify(ward);
+  let expectedMonster = JSON.stringify(monster), expectedClock = clock, expectedEvent = event;
+  const check = () => {
+    if (rt.state !== state || rt.room !== room || state.monsters !== monsters || monsters[monsterId] !== monster
+      || rt.now !== expectedClock || rt.event !== expectedEvent || authority() !== bound
+      || JSON.stringify(monster) !== expectedMonster || state.crossingWardItemsI010 !== ward
+      || ward?.placements !== placements || JSON.stringify(ward) !== wardValue
+      || records && (records.length !== placements.length || records.some((record, i) => placements[i] !== record))) {
+      fail('Monster crossing context changed');
+    }
+  };
+  // These predicate inputs may legitimately change during commit (one-use
+  // wards, for example), but never during the initial external clock callback.
+  const predicateInputs = () => JSON.stringify([state.worldEffects, state.wardItemsI004,
+    state.professionActions, state.extensions, state.effects, state.robotHaunt]);
+  const before = predicateInputs();
+  check();
+  const now = clock.call(rt);
+  check();
+  if (!Number.isSafeInteger(now) || now < 0 || predicateInputs() !== before) fail('Monster crossing clock or predicates changed');
+  const events = [], fixedClock = () => { check(); return now; };
+  const deferEvent = (...args) => { check(); events.push(args); };
+  rt.now = expectedClock = fixedClock;
+  rt.event = expectedEvent = deferEvent;
+  try {
+    const result = operation(() => { expectedMonster = JSON.stringify(monster); check(); });
+    check();
+    for (const args of events) { check(); event.apply(rt, args); check(); }
+    return result;
+  } finally {
+    // Preserve replacements made by an observer; never roll back its state.
+    if (rt.now === fixedClock) rt.now = clock;
+    if (rt.event === deferEvent) rt.event = event;
+  }
+}
 function crossMonster(rt, monsterId, anchorId, nodeRole, nextNode) {
   running(rt);
   const monster = rt.state.monsters?.[monsterId];
@@ -160,14 +208,17 @@ function crossMonster(rt, monsterId, anchorId, nodeRole, nextNode) {
   if (anchorId !== nodeRole) fail('Crossing anchor must match its destination');
   if (!isAdjacent(rt, monster.nodeRole, nodeRole)) fail('Monster crossing must follow an adjacent spatial role');
   if (nextNode !== undefined && !isAdjacent(rt, nodeRole, nextNode)) fail('Monster next node must be adjacent to its current node');
+  return crossingCommit(rt, monsterId, acceptMovement => {
   if (Robots.machineDisabled(rt, monsterId)) return { crossed: false, reason: 'machine-disabled', monsterId, anchorId };
-  if (distraction(rt, monsterId)) {
-    const active = distraction(rt, monsterId);
+  const active = distraction(rt, monsterId);
+  if (active) {
     monster.targetId = null;
     monster.nextNode = active.phoneNode;
+    acceptMovement();
     Spatial.tick(rt);
     return { crossed: false, reason: 'distracted', monsterId, anchorId, nextNode: active.phoneNode };
   }
+  if (rt.state.crossingWardItemsI010 && !Crossing.canCross(rt,{monsterId,fromAnchorId:monster.nodeRole,toAnchorId:nodeRole})) return {crossed:false,reason:'crossing-ward',monsterId,anchorId};
   if (!Wards.canCross(rt, monsterId, anchorId) || !W.monsterCanCross(rt, anchorId, monster.nodeRole)) return { crossed: false, reason: 'warded', monsterId, anchorId };
   // Record only this accepted crossing; blocked moves and fixture placement leave no new trail.
   const departure = Tracking.prepareDeparture(rt, monsterId, nodeRole);
@@ -177,10 +228,12 @@ function crossMonster(rt, monsterId, anchorId, nodeRole, nextNode) {
   if (nextNode !== undefined) {
     monster.nextNode = nextNode;
   }
+  acceptMovement();
   Spatial.tick(rt);
   if (departure) Tracking.commitDeparture(rt, departure);
   const alarms = W.onMonsterCross(rt, { monsterId, anchorId, nodeRole });
   return { crossed: true, monsterId, anchorId, previousNode, nodeRole, alarms };
+  });
 }
 function afterMove(rt, id, fromNodeRole, toNodeRole) {
   running(rt); player(rt, id);
@@ -204,10 +257,14 @@ function modifySanityDamage(rt, id, amount, cause) {
   player(rt, id);
   return Wards.modifySanityDamage(rt, id, W.modifyIncomingSanityDamage(rt, id, amount, cause).amount, cause).amount;
 }
-function use(rt, id, itemId, target) {
+function use(rt, id, itemId, target, onCommitted) {
   running(rt);
   const actor = player(rt, id), item = rt.state.items?.[itemId];
   if (!item || item.id !== itemId || item.owner !== id || !Array.isArray(actor.inventory) || !actor.inventory.includes(itemId)) fail('Item not owned');
+  if (C.itemDefinition(item.typeId)?.crossingWardEffect) {
+    require('./crossing-ward-runtime.cjs').apply(rt,{actorId:id,itemId,target},onCommitted);
+    return true;
+  }
   if (C.itemDefinition(item.typeId)?.playerSupportEffect) {
     PlayerSupport.use(rt, { actorId: id, itemId, target });
     return true;
@@ -404,6 +461,7 @@ function publicSnapshot(rt, state, viewerId) {
   delete state.spatialItemsI007;
   delete state.playerSupportI008;
   delete state.garmentWardItems;
+  delete state.crossingWardItemsI010;
   delete state.professionTracking;
   delete state.professionFisherman;
   delete state.queenVent;
@@ -464,7 +522,8 @@ function snapshot(rt, participant) {
     light: W.hasLight(rt, id),
     glowing: glowing(rt, id),
     directorMessage: Cleanse.snapshot(rt, id)?.statuses.some(x => x.type === 'garbled-director-message') ? '[garbled Director message]' : (C.scenarios.find(x => x.id === rt.state.scenarioId)?.instructions || C.scenarios.find(x => x.id === rt.state.scenarioId)?.title || ''),
-    litAnchors: C.roles.filter(anchor => Wards.lightAt(rt, anchor)),
+    litAnchors: C.roles.filter(anchor => Wards.lightAt(rt, anchor) || rt.state.crossingWardItemsI010 && Crossing.lightAt(rt,anchor)),
+    crossingWards: rt.state.crossingWardItemsI010 ? Crossing.snapshot(rt).placements : [],
     checkedAnchors: C.roles.filter(anchor => Wards.anchorChecked(rt, anchor)),
     fakeView: W.statusActive(rt, 'player', id, 'fake-view') && !Wards.blocksFakeView(rt, subject.nodeRole),
     audio: { whisperMuted: W.audioIsMuted(rt, id, 'whisper'), tauntMuted: W.audioIsMuted(rt, id, 'taunt') },

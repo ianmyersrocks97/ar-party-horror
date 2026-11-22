@@ -1,0 +1,22 @@
+[
+  {
+    "command": [
+      "node",
+      "--test",
+      "--test-concurrency=1",
+      "--test-reporter=tap",
+      "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.test.cjs",
+      "ops/haunt-build/test_runs/i010-repair-20261122/corrected-probe.cjs"
+    ],
+    "exit": 0
+  },
+  {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "ops/haunt-build/test_runs/i010-independent-review/probe.cjs"
+    ],
+    "exit": 1
+  }
+]

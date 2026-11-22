@@ -1,0 +1,60 @@
+{
+  "schema": "haunt-build/i010-crossing-ward-repair/1",
+  "status": "AUTHOR_FROZEN_FOR_INDEPENDENT_RETEST",
+  "workspace": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "headAtRepair": "d4fab8bbff010fd8074182df6075598e2ff3e230"
+  },
+  "reviewBasis": {
+    "path": "ops/haunt-build/reviews/sol-crossing-ward-review.json",
+    "sha256": "0b7942ea5ad32a9d2ca2dcc78634957a6e677389fdc72a173ee9ba210a0f30c3",
+    "sourceContract": "ops/haunt-build/reviews/sol-i010-crossing-ward-source-contract.json",
+    "sourceContractSha256": "21ccec38285ca9e6c20b8aa13a989ba0dae5c2c0e18566d7acd0b7dd5c7c932a"
+  },
+  "repairs": [
+    "Validate writable actor/item/effect data destinations before charge. Stage the new state and restore the previous resource, item, and effect values if a write unexpectedly fails.",
+    "Commit no longer dispatches event callbacks. It returns a committed receipt and event descriptor so the parent can persist retry identity before fallible delivery.",
+    "A matching active Web-haunt context permits placement only for FREE actors. No Web state, or an inactive Web context, does not create an extra restriction.",
+    "Validate placement geometry with the approved Room.validateRoom and resolve the selected canonical anchor with Room.resolvePlacement; accept valid moved coordinates and aliases while rejecting malformed frames, graphs, schemas, and missing anchors.",
+    "When campaign authority is present, require valid run and phase identities and bind placements to that phase. A phase change fails closed; root must clear/rebind at an authoritative phase transition.",
+    "Opaque plans bind the original detached-store signature. Commit validates current state and clones the current effect map, so an unchanged equivalent clone works while a modified detached prior map does not.",
+    "Checkpoint validation enforces source/status, monotone generated IDs, real actor/item identity, and valid placement provenance. It does not require the original actor to remain connected or own the item after placement.",
+    "The pure crossing query binds fromAnchorId to the monster's actual current node, verifies room identity when supplied, and requires an approved adjacent graph edge.",
+    "Validate exact item stock and safe cooldown data without defaults masking malformed values; reject before payment and keep zero-cost source use valid."
+  ],
+  "tests": {
+    "authorSuite": {
+      "command": "node --test gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.test.cjs",
+      "result": "8 passed, 0 failed",
+      "log": "ops/haunt-build/test_runs/i010-repair-20261122/repair-focused.tap",
+      "sha256": "71ed74faa165e2e25d0ddab3fcd7b55333cfdb24a0484c79cbe821b31915b8d9"
+    },
+    "immutableSolProbe": {
+      "command": "node --test ops/haunt-build/test_runs/i010-independent-review/probe.cjs",
+      "result": "21 passed, 2 failed",
+      "log": "ops/haunt-build/test_runs/i010-repair-20261122/immutable-probe.tap",
+      "sha256": "8a51ee557589f12899824727b50781c0586190bf04d9c0a2b8edaefb87d22702",
+      "qualification": "Both failures are grouped geometry assertions that insist valid moved coordinates and an approved alias reject. The source contract requires approved Room geometry/anchor authority, so these assertions conflict with the accepted policy. The immutable probe is untouched."
+    },
+    "correctedSolProbe": {
+      "command": "node --test ops/haunt-build/test_runs/i010-repair-20261122/corrected-probe.cjs",
+      "result": "23 passed, 0 failed",
+      "log": "ops/haunt-build/test_runs/i010-repair-20261122/corrected-probe.tap",
+      "sha256": "4582e6360cdb8cbb131df16b877858b4b7e58a2443a7b4fe658be666fda0aa6e",
+      "note": "The corrected copy preserves the probe's full control matrix and checks geometry acceptance/rejection against the approved room validator."
+    }
+  },
+  "source": {
+    "master": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+    "masterSha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+    "D203": { "line": 62, "rowSha256": "5e29ec82c9e9a8ee80699573cf9e1cad639fee617c8963236e3efae059b23d28", "status": "DRAFT" },
+    "D259": { "line": 187, "rowSha256": "3d4233ebe3b5a666918eda045bb62ef06e64ac244e0a0213f7c030f4ea396b47", "status": "DRAFT" }
+  },
+  "ownedFileSha256": {
+    "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.cjs": "00edbd5d377df22bff3cc930b8a4bd5916a43253b8550f4f30518955a8ee34fd",
+    "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.json": "48f521453ed5e7ccedbbf26cd4b590d27941b958743bdf2cc4e31bb4ebafd8c3",
+    "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.test.cjs": "bda475bd23389a58b0025235df07fab24328551fb109deafb202687048bd41cf"
+  },
+  "integrationBoundary": "No shared runtime/catalog/renderer/checkpoint/UI files were changed. The candidate remains standalone pending Sol retest and root-owned actual consumers; no production or full-haunt acceptance is claimed."
+}

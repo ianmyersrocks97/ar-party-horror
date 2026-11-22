@@ -1,0 +1,53 @@
+{
+  "version": "haunt-crossing-ward-items/1",
+  "sourceDocument": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+  "sourceHash": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+  "items": [
+    {
+      "id": "D203",
+      "name": "Vigil Candle",
+      "status": "DRAFT",
+      "uses": 2,
+      "sanityCost": 10,
+      "cooldownMs": 30000,
+      "durationMs": 30000,
+      "target": "anchor:self",
+      "operation": "timed_anchor_crossing_ward",
+      "blockedSpecies": ["ghost"],
+      "doorOnly": false,
+      "emitsAnchorLight": true,
+      "source": {
+        "file": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+        "line": 62,
+        "rowSha256": "5e29ec82c9e9a8ee80699573cf9e1cad639fee617c8963236e3efae059b23d28",
+        "text": "| D203 | Vigil Candle | Cartel / Hood Brotherhood | Place at an anchor: the candlelight holds the spot for 30s — ghosts cannot cross the light. | 2 | 30s / 30s | 10 | Ghost, Demon / A5, A6 | Ghost entry, sanity drain | Light family (shared with D03/D65/D70/D95/D113) | A vigil candle marks a spot somebody is watching, so a light that holds a spot is what the candle already does on the corner. | new-beliefs-master L50 |"
+      }
+    },
+    {
+      "id": "D259",
+      "name": "Duct Tape Roll",
+      "status": "DRAFT",
+      "uses": 2,
+      "sanityCost": 0,
+      "cooldownMs": 20000,
+      "durationMs": 30000,
+      "target": "door:self",
+      "operation": "timed_anchor_crossing_ward",
+      "blockedSpecies": "all",
+      "doorOnly": true,
+      "emitsAnchorLight": false,
+      "source": {
+        "file": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+        "line": 187,
+        "rowSha256": "3d4233ebe3b5a666918eda045bb62ef06e64ac244e0a0213f7c030f4ea396b47",
+        "text": "| D259 | Duct Tape Roll | Single Parent | Seal one door anchor shut for 30s (barricade-lite, monster cannot enter through it). | 2 | 30s / 20s | 0 | Zombies / A3 | Roamer entry, thresholds | Ward family (shared with D61/D81) | Duct tape fixes everything in a parent's house, so tape that holds a haunted door shut is the same fix. | new-beliefs-master L424 |"
+      }
+    }
+  ],
+  "sourceNotes": [
+    "D203 is ghost-only despite the primary-haunt metadata also naming Demon; the source effect clause names ghosts.",
+    "D259 is all authoritative monster species; Zombies is primary-haunt metadata, not an effect restriction.",
+    "DEV placement uses the actor's current canonical anchor; D259 maps door to tribute-door only.",
+    "Both wards cover an adjacent crossing touching their protected anchor in either direction, a documented graph mapping choice."
+  ]
+}

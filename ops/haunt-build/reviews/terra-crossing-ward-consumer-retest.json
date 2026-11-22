@@ -1,0 +1,78 @@
+{
+  "schema": "haunt-build/terra-crossing-ward-consumer-retest/1",
+  "verdict": "SCOPED_CONSUMER_ACCEPTED",
+  "workspace": {
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "dd13aff5c5318c0aedabea64fe2bad7ed915edbb"
+  },
+  "priorReview": {
+    "path": "ops/haunt-build/reviews/terra-crossing-ward-consumer-review.json",
+    "sha256": "6427bf75b969ecc023b9f9e663b0b28cdf9018838e27d258102e5d4e752c8470"
+  },
+  "rootRepair": {
+    "path": "ops/haunt-build/reviews/root-crossing-ward-crossing-repair.json",
+    "sha256": "a4a68b235e160dbf48dc36b1b60d7f3ea635bb46ff7a1bb901496c20a4fe7923"
+  },
+  "resolved": "Original 12-group independent probe passes unchanged: no detached monster movement or active ward bypass after callback mutation in either room. The crossing transaction captures authority before its single external clock and validates before predicates/movement/trail/alarm; callback replacement is preserved.",
+  "verification": {
+    "originalImmutableProbe": "12/12 passed",
+    "extendedProbe": "ops/haunt-build/test_runs/i010-independent-retest/extended.cjs",
+    "focusedSuites": "73/73 passed",
+    "runs": [
+      {
+        "command": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "ops/haunt-build/test_runs/i010-independent-consumer/probe.cjs"
+        ],
+        "exit": 0,
+        "log": "ops/haunt-build/test_runs/i010-independent-retest/original.tap",
+        "sha256": "dc72ac050d81abdd13badfc8ae350256e04ad795f10a9e7c55fe232671f116ed"
+      },
+      {
+        "command": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "ops/haunt-build/test_runs/i010-independent-retest/extended.cjs"
+        ],
+        "exit": 0,
+        "log": "ops/haunt-build/test_runs/i010-independent-retest/extended.tap",
+        "sha256": "b48dbe2eb2964649c9c0a29121d462143e5a85ced14b42e3b14cf84386283cbd"
+      },
+      {
+        "command": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/spatial-items-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs"
+        ],
+        "exit": 0,
+        "log": "ops/haunt-build/test_runs/i010-independent-retest/focused.tap",
+        "sha256": "0cde3790cde66faf2eccf053ef0de77656dfca9e7291317da942cef39d847f27"
+      }
+    ],
+    "extendedProbeSha256": "c2bbed484e119f6fb2a512ea87c9cdb7b5f08eabedd75fc7a782f89e42244e84",
+    "watch": "ops/haunt-build/test_runs/i010-independent-retest/watch.json",
+    "watchSha256": "7d563c83ee1dad1f0a66949a6233b39ca8ea8f8b410c97d06abdb6b6caeb84bd",
+    "watchedCount": 80,
+    "rootSourceBaselineMismatch": [],
+    "changedDuringExecution": [],
+    "watchFinished": true
+  },
+  "additionalChecks": [
+    "Both rooms: advancing clock straddles expiry, first 30999 sample blocks and next 31000 sample permits; each crossing reads external clock once.",
+    "After committed movement, Hunter trail and alarm writes, deferred observer clock replacement is preserved; crossing raises context error without rolling back the callback or already committed effects.",
+    "Focused regression includes crossing module/actual runtime, Hunter tracking, spatial, robot and storage. Root already ran fresh repaired two emulated phone journeys; 10 historical browser artifact hashes verified unchanged, not rerun here."
+  ],
+  "limits": [
+    "Scoped DEV consumer only; no natural full-haunt AI producer, physical phone, live deployment, Grok or SYSTEM_VERIFIED acceptance.",
+    "Per root policy, historical and independent review/probe artifacts preserved unchanged."
+  ]
+}

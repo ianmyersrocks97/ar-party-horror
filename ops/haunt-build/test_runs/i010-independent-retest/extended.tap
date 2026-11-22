@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: crossing clock replacement cannot report detached movement: minotaur-room-a
+ok 1 - crossing clock replacement cannot report detached movement: minotaur-room-a
+  ---
+  duration_ms: 240.3043
+  type: 'test'
+  ...
+# Subtest: crossing clock replacement cannot report detached movement: minotaur-room-b
+ok 2 - crossing clock replacement cannot report detached movement: minotaur-room-b
+  ---
+  duration_ms: 207.3046
+  type: 'test'
+  ...
+# Subtest: fresh valid command and no replay charge: minotaur-room-a
+ok 3 - fresh valid command and no replay charge: minotaur-room-a
+  ---
+  duration_ms: 20.7711
+  type: 'test'
+  ...
+# Subtest: fresh valid command and no replay charge: minotaur-room-b
+ok 4 - fresh valid command and no replay charge: minotaur-room-b
+  ---
+  duration_ms: 18.705
+  type: 'test'
+  ...
+# Subtest: prepayment mutations leave D203 unpaid: minotaur-room-a
+ok 5 - prepayment mutations leave D203 unpaid: minotaur-room-a
+  ---
+  duration_ms: 47.739
+  type: 'test'
+  ...
+# Subtest: prepayment mutations leave D259 unpaid: minotaur-room-a
+ok 6 - prepayment mutations leave D259 unpaid: minotaur-room-a
+  ---
+  duration_ms: 42.9826
+  type: 'test'
+  ...
+# Subtest: prepayment mutations leave D203 unpaid: minotaur-room-b
+ok 7 - prepayment mutations leave D203 unpaid: minotaur-room-b
+  ---
+  duration_ms: 43.0371
+  type: 'test'
+  ...
+# Subtest: prepayment mutations leave D259 unpaid: minotaur-room-b
+ok 8 - prepayment mutations leave D259 unpaid: minotaur-room-b
+  ---
+  duration_ms: 43.973
+  type: 'test'
+  ...
+# Subtest: map, state and identity mutation during crossing do not authorize detached movement: minotaur-room-a
+ok 9 - map, state and identity mutation during crossing do not authorize detached movement: minotaur-room-a
+  ---
+  duration_ms: 635.9053
+  type: 'test'
+  ...
+# Subtest: map, state and identity mutation during crossing do not authorize detached movement: minotaur-room-b
+ok 10 - map, state and identity mutation during crossing do not authorize detached movement: minotaur-room-b
+  ---
+  duration_ms: 633.3228
+  type: 'test'
+  ...
+# Subtest: crossing never bypasses active ward after callback deletes store: minotaur-room-a
+ok 11 - crossing never bypasses active ward after callback deletes store: minotaur-room-a
+  ---
+  duration_ms: 116.6764
+  type: 'test'
+  ...
+# Subtest: crossing never bypasses active ward after callback deletes store: minotaur-room-b
+ok 12 - crossing never bypasses active ward after callback deletes store: minotaur-room-b
+  ---
+  duration_ms: 116.0591
+  type: 'test'
+  ...
+# Subtest: one captured instant enforces exclusive expiry with advancing clock: minotaur-room-a
+ok 13 - one captured instant enforces exclusive expiry with advancing clock: minotaur-room-a
+  ---
+  duration_ms: 15.3198
+  type: 'test'
+  ...
+# Subtest: one captured instant enforces exclusive expiry with advancing clock: minotaur-room-b
+ok 14 - one captured instant enforces exclusive expiry with advancing clock: minotaur-room-b
+  ---
+  duration_ms: 14.9794
+  type: 'test'
+  ...
+# Subtest: deferred alarm observer replacement preserves hook after committed movement: minotaur-room-a
+ok 15 - deferred alarm observer replacement preserves hook after committed movement: minotaur-room-a
+  ---
+  duration_ms: 15.6568
+  type: 'test'
+  ...
+# Subtest: deferred alarm observer replacement preserves hook after committed movement: minotaur-room-b
+ok 16 - deferred alarm observer replacement preserves hook after committed movement: minotaur-room-b
+  ---
+  duration_ms: 14.9346
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2346.9425

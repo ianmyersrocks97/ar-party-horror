@@ -1,0 +1,47 @@
+{
+  "schema": "haunt-build/i010-residual-repair-candidate/1",
+  "status": "SCRATCH_ONLY_AWAITING_ROOT_FREEZE_RELEASE",
+  "workspace": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "headObserved": "dd13aff5c5318c0aedabea64fe2bad7ed915edbb"
+  },
+  "review": {
+    "path": "ops/haunt-build/reviews/sol-crossing-ward-retest.json",
+    "sha256": "766352ea67ce02b89fbe7edd5fd363bff8083959051728a574a6757fccc93090",
+    "findings": ["I010-PLACEMENT-PHASE-CONSISTENCY", "I010-PLACEMENT-COUNTER-ROLLOVER"]
+  },
+  "candidateChanges": [
+    "Checkpoint validation now requires every placement phaseId to equal both the current validated context phase and the enclosing store phase.",
+    "Commit preflights nextPlacement and its successor as safe integers before payment, stages/increments the new record, and validates the staged state before any mutation.",
+    "Add both-room regressions for foreign placement phase, MAX_SAFE_INTEGER no-charge rejection, and the last safe placement ID/resulting counter positive boundary."
+  ],
+  "candidateFiles": {
+    "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.cjs": "cfe1813a6aa481c757368b4825c53bafae26185bd47a09eb10bcea13f1e6bda9",
+    "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.test.cjs": "4af91a4f12075575e2d4433eed90021d6cb66e6b3c48f730c30ad603d657b801",
+    "ops/haunt-build/test_runs/i010-repair-20261122/candidate/ops/haunt-build/test_runs/i010-residual-repair-20261122/probe.cjs": "49795fa5a685d25b2e0ebc4d63e042223378b8e4a56624d8f163857c452ddb10"
+  },
+  "verification": {
+    "syntax": "node --check candidate crossing-ward-items.cjs: PASS",
+    "authorSuite": {
+      "command": "node --test --test-reporter=tap candidate/gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.test.cjs",
+      "result": "10 passed, 0 failed",
+      "log": "ops/haunt-build/test_runs/i010-repair-20261122/candidate-author.tap",
+      "sha256": "c1515d47b9ad0b9ad57aa17fa9b67f3ecc2de1b83802a950b8816c42bd7318af"
+    },
+    "solResidualProbe": {
+      "command": "node --test --test-reporter=tap candidate/ops/haunt-build/test_runs/i010-residual-repair-20261122/probe.cjs",
+      "result": "4 passed, 0 failed",
+      "log": "ops/haunt-build/test_runs/i010-repair-20261122/candidate-residual.tap",
+      "sha256": "cc074be638699769242c8208efd5562712e1f08225829a05c96fba34f23c00d6"
+    }
+  },
+  "liveFilesUnchangedFromPriorFreeze": {
+    "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.cjs": "00edbd5d377df22bff3cc930b8a4bd5916a43253b8550f4f30518955a8ee34fd",
+    "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.test.cjs": "bda475bd23389a58b0025235df07fab24328551fb109deafb202687048bd41cf"
+  },
+  "notes": [
+    "All candidate code/test changes are in the existing scratch snapshot under test_runs/i010-repair-20261122/candidate; live content remains unchanged pending explicit release.",
+    "The sealed prior 9-family review and valid editable-geometry qualification are preserved; only the two residual findings are addressed."
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "schema": "haunt-build/i010-crossing-ward-lane/1",
+  "status": "RESIDUAL_REPAIRED_FROZEN_FOR_INDEPENDENT_RETEST",
+  "workspace": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "headAtAuthoring": "591ab7ae9226940f48780786426a901da78760bd",
+    "headAtRepair": "d4fab8bbff010fd8074182df6075598e2ff3e230",
+    "headAtResidualRepair": "dd13aff5c5318c0aedabea64fe2bad7ed915edbb"
+  },
+  "sourceContract": {
+    "path": "ops/haunt-build/reviews/sol-i010-crossing-ward-source-contract.json",
+    "sha256": "21ccec38285ca9e6c20b8aa13a989ba0dae5c2c0e18566d7acd0b7dd5c7c932a"
+  },
+  "source": {
+    "file": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+    "sha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+    "items": [
+      { "id": "D203", "line": 62, "rowSha256": "5e29ec82c9e9a8ee80699573cf9e1cad639fee617c8963236e3efae059b23d28", "status": "DRAFT", "behavior": "2 uses, Sanity 10, 30s cooldown/duration; current-anchor placement, ghost-only crossing block, same-anchor visible light." },
+      { "id": "D259", "line": 187, "rowSha256": "3d4233ebe3b5a666918eda045bb62ef06e64ac244e0a0213f7c030f4ea396b47", "status": "DRAFT", "behavior": "2 uses, Sanity 0, 20s cooldown/30s duration; mapped door-only seal blocks all authoritative monster species." }
+    ]
+  },
+  "ownedFiles": {
+    "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.cjs": "cfe1813a6aa481c757368b4825c53bafae26185bd47a09eb10bcea13f1e6bda9",
+    "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.json": "48f521453ed5e7ccedbbf26cd4b590d27941b958743bdf2cc4e31bb4ebafd8c3",
+    "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.test.cjs": "4af91a4f12075575e2d4433eed90021d6cb66e6b3c48f730c30ad603d657b801",
+    "ops/haunt-build/test_runs/i010-author/crossing-ward-items.test.tap": "88ab54db1ce27ffb67e8d510660cb50dc9641eb90e1fed803b06b8c5479319ec",
+    "ops/haunt-build/reviews/luna-crossing-ward-repair.json": "7be1ab873510cc1ce37b84ab359719361462cd01ed50fcb1c0c111bb2483adeb",
+    "ops/haunt-build/reviews/luna-crossing-ward-repair-v2.json": "130af14637d55d494990736a7c15790a5ddebf1535c4e2c74e1bf850176ae51c"
+  },
+  "api": {
+    "prepare(rt,{actorId,itemId,target})": "Returns a private WeakMap-backed opaque plan. Target is anchor:<canonical-role>; no debit occurs during preparation.",
+    "commit(rt,plan) / use(rt,request)": "Owns the full Sanity/use/cooldown/placement commit for D203 and D259. Revalidates source item, actor, room, phase/run, generation, target and checkpoint after clock callbacks. Ordinary advancing clocks are allowed. Root must route these items before other interpreters and must not precharge.",
+    "canCross(rt,{monsterId,fromAnchorId,toAnchorId})": "Pure boolean query. Uses authoritative monster.species and approved graph adjacency. Either endpoint touching the protected anchor is covered by the documented DEV crossing mapping. Invalid/untrusted inputs fail closed.",
+    "lightAt(rt,anchorId), snapshot(rt)": "Expose active D203 light/visible placement descriptors only; D259 creates no light.",
+    "setup(rt), tick(rt), reset(rt), validateState(rt,value)": "Initialize explicit live state, prune expired placements, clear state/revoke plans, and pure-validate checkpoint records. Expiry is absolute and inclusive at now >= expiresAt."
+  },
+  "implementationNotes": [
+    "One parameterized timed anchor operation is shared by both source rows.",
+    "D203's Ghost/Demon metadata does not broaden the effect beyond literal ghost crossing; no sanity-drain reduction is implied.",
+    "D259's Zombies metadata does not narrow its literal unqualified monster restriction.",
+    "D259's current DEV door mapping is tribute-door only; internal anchors remain within one physical room.",
+    "Placed effects survive item transfer/drop and are independent of current item ownership after placement.",
+    "No shared World/runtime/catalog/checkpoint/UI/renderer files were edited. D27 remains outside this batch."
+  ],
+  "verification": {
+    "command": "node --test gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.test.cjs",
+    "result": "10 passed, 0 failed",
+    "log": "ops/haunt-build/test_runs/i010-residual-repair-20261122/author.tap",
+    "coverage": [
+      "Exact UTF-8 source row/hash/status validation",
+      "Both approved room layouts; D203 ghost-only/light and D259 all-species door behavior",
+      "Exact duration/cooldown boundary and resource outcomes",
+      "Invalid targets/actor/cost/cooldown reject without charge",
+      "Opaque plans, replay/forgery, callback mutation, reset, advancing clock",
+      "Transfer persistence, pure checkpoint validation, STOP/backwards clock behavior"
+    ]
+  },
+  "pendingIntegration": [
+    "Root must register new items after existing catalog history and route World.use to Crossing.use before existing interpreters.",
+    "Root must compose Crossing.canCross into accepted monster crossing before movement/trail/alarm mutation, preserving existing ward behavior.",
+    "Root must merge Crossing.lightAt into litAnchors and the actual renderer projection.",
+    "Root must add checkpoint migration/hash handling and authenticated UI placement targets.",
+    "No actual production renderer, phone, HTTP, catalog, checkpoint, or World crossing consumer was exercised by this isolated suite."
+  ],
+  "repair": {
+    "review": "ops/haunt-build/reviews/sol-crossing-ward-review.json",
+    "reviewSha256": "0b7942ea5ad32a9d2ca2dcc78634957a6e677389fdc72a173ee9ba210a0f30c3",
+    "applied": [
+      "Writable descriptor and target-store validation before charging, with staged rollback on failed write.",
+      "Paid commit returns a retry-safe event descriptor; no fallible event callback runs inside commit.",
+      "Active Web context requires FREE status for placement; absent Web context does not block.",
+      "Room validation uses approved geometry and anchor resolution, accepting legitimate moved placements and aliases.",
+      "Campaign run/phase identity is validated and bound; phase changes invalidate placements until root resets/rebinds at an authoritative transition.",
+      "Opaque plans bind the detached prior store signature while commit clones current validated state, permitting unchanged equivalent clones.",
+      "Checkpoint provenance validates source/status, monotone IDs, existing identities and placement without requiring current ownership or connectivity.",
+      "Pure crossing checks bind actual monster origin, physical room and canonical adjacent graph edge.",
+      "Source inventory stock and cooldown values are validated strictly, including malformed-value rejection and writable atomic payment."
+    ],
+    "immutableProbe": {
+      "command": "node --test ops/haunt-build/test_runs/i010-independent-review/probe.cjs",
+      "result": "21 passed, 2 failed",
+      "log": "ops/haunt-build/test_runs/i010-repair-20261122/immutable-probe.tap",
+      "qualification": "The two grouped geometry assertions require valid moved coordinates/aliases to reject. This conflicts with the source contract's approved Room.validateRoom geometry policy. The immutable probe is preserved byte-for-byte; corrected probe checks valid geometry through that authority and keeps malformed geometry/anchor/schema controls rejected."
+    },
+    "correctedProbe": {
+      "command": "node --test ops/haunt-build/test_runs/i010-repair-20261122/corrected-probe.cjs",
+      "result": "23 passed, 0 failed",
+      "log": "ops/haunt-build/test_runs/i010-repair-20261122/corrected-probe.tap",
+      "sha256": "4582e6360cdb8cbb131df16b877858b4b7e58a2443a7b4fe658be666fda0aa6e"
+    },
+    "focusedSuite": {
+      "command": "node --test gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.test.cjs",
+      "result": "10 passed, 0 failed",
+      "log": "ops/haunt-build/test_runs/i010-residual-repair-20261122/author.tap",
+      "sha256": "7f604ee6ed58c79e8fe5a0382ce5a91d7a7153e534a4ae0b8d6480bffa64cd8f"
+    },
+    "residualRepair": {
+      "review": "ops/haunt-build/reviews/sol-crossing-ward-retest.json",
+      "reviewSha256": "766352ea67ce02b89fbe7edd5fd363bff8083959051728a574a6757fccc93090",
+      "applied": [
+        "Every saved placement phaseId must equal both current validated phase and enclosing store phase.",
+        "Before payment, require a safe positive placement counter and safe successor; stage and validate the incremented placement record before writes."
+      ],
+      "priorQualifiedProbe": { "result": "23 passed, 0 failed", "log": "ops/haunt-build/test_runs/i010-residual-repair-20261122/prior-qualified.tap", "sha256": "25c52fd3cfb7e5419fa5d741dc45d23adabf20dd9e385f8f478536a56f9e0516" },
+      "residualProbe": { "result": "4 passed, 0 failed", "log": "ops/haunt-build/test_runs/i010-residual-repair-20261122/residual.tap", "sha256": "7abc6c7a9e74d1300f27142dd5d5727e6031f96008e1ab243c94568af97b49ac" },
+      "immutableOriginalProbe": { "result": "21 passed, 2 failed", "log": "ops/haunt-build/test_runs/i010-residual-repair-20261122/immutable-original.tap", "sha256": "cddb8cef618720b07118b3c80f56b2044717d6fbf96b116aa7e3f4d5c6c64ea3", "qualification": "Only the previously documented two grouped geometry subcases expect valid moved coordinates/Room-approved aliases to reject; all malformed geometry controls continue to reject. The immutable probe is unchanged." }
+    }
+  },
+  "acceptance": "Standalone author module only. Await independent Sol retest and root-owned consumer integration; no full-haunt or physical AR acceptance claimed."
+}

@@ -1,0 +1,310 @@
+TAP version 13
+# Subtest: D203 real crossing, light and exact expiry preserve movement trail: minotaur-room-a
+ok 1 - D203 real crossing, light and exact expiry preserve movement trail: minotaur-room-a
+  ---
+  duration_ms: 86.2218
+  type: 'test'
+  ...
+# Subtest: D259 actual door placement rejects other anchors and blocks every DEV species: minotaur-room-a
+ok 2 - D259 actual door placement rejects other anchors and blocks every DEV species: minotaur-room-a
+  ---
+  duration_ms: 65.3622
+  type: 'test'
+  ...
+# Subtest: paid placements survive drop, transfer, cold restore and exact command retry: minotaur-room-a
+ok 3 - paid placements survive drop, transfer, cold restore and exact command retry: minotaur-room-a
+  ---
+  duration_ms: 69.1977
+  type: 'test'
+  ...
+# Subtest: ledger records paid use before observer failure or state replacement: minotaur-room-a
+ok 4 - ledger records paid use before observer failure or state replacement: minotaur-room-a
+  ---
+  duration_ms: 31.0847
+  type: 'test'
+  ...
+# Subtest: pre-tick clock replacements cannot debit a different use context: minotaur-room-a
+ok 5 - pre-tick clock replacements cannot debit a different use context: minotaur-room-a
+  ---
+  duration_ms: 138.3592
+  type: 'test'
+  ...
+# Subtest: public views hide raw provenance and STOP/replay remove placements: minotaur-room-a
+ok 6 - public views hide raw provenance and STOP/replay remove placements: minotaur-room-a
+  ---
+  duration_ms: 26.7724
+  type: 'test'
+  ...
+# Subtest: 105 saved placements append two crossing items only on explicit save: minotaur-room-a
+ok 7 - 105 saved placements append two crossing items only on explicit save: minotaur-room-a
+  ---
+  duration_ms: 7.8478
+  type: 'test'
+  ...
+# Subtest: D203 real crossing, light and exact expiry preserve movement trail: minotaur-room-b
+ok 8 - D203 real crossing, light and exact expiry preserve movement trail: minotaur-room-b
+  ---
+  duration_ms: 53.5578
+  type: 'test'
+  ...
+# Subtest: D259 actual door placement rejects other anchors and blocks every DEV species: minotaur-room-b
+ok 9 - D259 actual door placement rejects other anchors and blocks every DEV species: minotaur-room-b
+  ---
+  duration_ms: 60.209
+  type: 'test'
+  ...
+# Subtest: paid placements survive drop, transfer, cold restore and exact command retry: minotaur-room-b
+ok 10 - paid placements survive drop, transfer, cold restore and exact command retry: minotaur-room-b
+  ---
+  duration_ms: 61.4389
+  type: 'test'
+  ...
+# Subtest: ledger records paid use before observer failure or state replacement: minotaur-room-b
+ok 11 - ledger records paid use before observer failure or state replacement: minotaur-room-b
+  ---
+  duration_ms: 27.0729
+  type: 'test'
+  ...
+# Subtest: pre-tick clock replacements cannot debit a different use context: minotaur-room-b
+ok 12 - pre-tick clock replacements cannot debit a different use context: minotaur-room-b
+  ---
+  duration_ms: 130.9129
+  type: 'test'
+  ...
+# Subtest: public views hide raw provenance and STOP/replay remove placements: minotaur-room-b
+ok 13 - public views hide raw provenance and STOP/replay remove placements: minotaur-room-b
+  ---
+  duration_ms: 24.1688
+  type: 'test'
+  ...
+# Subtest: 105 saved placements append two crossing items only on explicit save: minotaur-room-b
+ok 14 - 105 saved placements append two crossing items only on explicit save: minotaur-room-b
+  ---
+  duration_ms: 8.0453
+  type: 'test'
+  ...
+# Subtest: crossing catalog appends exactly two source rows to the105 prefix
+ok 15 - crossing catalog appends exactly two source rows to the105 prefix
+  ---
+  duration_ms: 0.2835
+  type: 'test'
+  ...
+# Subtest: crossing rejects changed authority before moving or recording effects: minotaur-room-a
+ok 16 - crossing rejects changed authority before moving or recording effects: minotaur-room-a
+  ---
+  duration_ms: 253.6133
+  type: 'test'
+  ...
+# Subtest: crossing uses one clock and finishes trail and alarms before observers: minotaur-room-a
+ok 17 - crossing uses one clock and finishes trail and alarms before observers: minotaur-room-a
+  ---
+  duration_ms: 16.5072
+  type: 'test'
+  ...
+# Subtest: crossing observer replacement preserves callback state and complete old effects: minotaur-room-a
+ok 18 - crossing observer replacement preserves callback state and complete old effects: minotaur-room-a
+  ---
+  duration_ms: 5.0091
+  type: 'test'
+  ...
+# Subtest: crossing rejects changed authority before moving or recording effects: minotaur-room-b
+ok 19 - crossing rejects changed authority before moving or recording effects: minotaur-room-b
+  ---
+  duration_ms: 228.4344
+  type: 'test'
+  ...
+# Subtest: crossing uses one clock and finishes trail and alarms before observers: minotaur-room-b
+ok 20 - crossing uses one clock and finishes trail and alarms before observers: minotaur-room-b
+  ---
+  duration_ms: 18.6289
+  type: 'test'
+  ...
+# Subtest: crossing observer replacement preserves callback state and complete old effects: minotaur-room-b
+ok 21 - crossing observer replacement preserves callback state and complete old effects: minotaur-room-b
+  ---
+  duration_ms: 4.7024
+  type: 'test'
+  ...
+# Subtest: source rows and module data preserve exact Hunter clauses and row hashes
+ok 22 - source rows and module data preserve exact Hunter clauses and row hashes
+  ---
+  duration_ms: 2.3265
+  type: 'test'
+  ...
+# Subtest: accepted server departure creates private tier marks with exact expiry in minotaur-room-a
+ok 23 - accepted server departure creates private tier marks with exact expiry in minotaur-room-a
+  ---
+  duration_ms: 3.0589
+  type: 'test'
+  ...
+# Subtest: accepted server departure creates private tier marks with exact expiry in minotaur-room-b
+ok 24 - accepted server departure creates private tier marks with exact expiry in minotaur-room-b
+  ---
+  duration_ms: 0.8029
+  type: 'test'
+  ...
+# Subtest: only a completed adjacent crossing commits; blocked, no-move, and malformed departures do not
+ok 25 - only a completed adjacent crossing commits; blocked, no-move, and malformed departures do not
+  ---
+  duration_ms: 0.5129
+  type: 'test'
+  ...
+# Subtest: plan authority is one-shot, bound to runtime/room/phase/identity, and tolerates advancing time
+ok 26 - plan authority is one-shot, bound to runtime/room/phase/identity, and tolerates advancing time
+  ---
+  duration_ms: 0.6659
+  type: 'test'
+  ...
+# Subtest: tier, lifecycle, participant, room and graph eligibility fail closed without state changes
+ok 27 - tier, lifecycle, participant, room and graph eligibility fail closed without state changes
+  ---
+  duration_ms: 1.0239
+  type: 'test'
+  ...
+# Subtest: T1/T2 exact expiration boundary and monotonic clock validation
+ok 28 - T1/T2 exact expiration boundary and monotonic clock validation
+  ---
+  duration_ms: 0.4402
+  type: 'test'
+  ...
+# Subtest: rollback never extends expiry; future-dated and overflowing records fail closed
+ok 29 - rollback never extends expiry; future-dated and overflowing records fail closed
+  ---
+  duration_ms: 1.2318
+  type: 'test'
+  ...
+# Subtest: checkpoint clone preserves absolute expiry and setup does not refresh; explicit reset clears marks
+ok 30 - checkpoint clone preserves absolute expiry and setup does not refresh; explicit reset clears marks
+  ---
+  duration_ms: 0.7872
+  type: 'test'
+  ...
+# Subtest: malformed and cross-phase checkpoint state is rejected without healing or mutation
+ok 31 - malformed and cross-phase checkpoint state is rejected without healing or mutation
+  ---
+  duration_ms: 0.5375
+  type: 'test'
+  ...
+# Subtest: tier 3 remains explicitly gated on the authoritative gait producer
+ok 32 - tier 3 remains explicitly gated on the authoritative gait producer
+  ---
+  duration_ms: 0.1834
+  type: 'test'
+  ...
+# Subtest: duplicate prepared plans cannot refresh one accepted crossing, but a later crossing can
+ok 33 - duplicate prepared plans cannot refresh one accepted crossing, but a later crossing can
+  ---
+  duration_ms: 0.2786
+  type: 'test'
+  ...
+# Subtest: reset revokes outstanding crossing capabilities in the same phase
+ok 34 - reset revokes outstanding crossing capabilities in the same phase
+  ---
+  duration_ms: 0.2507
+  type: 'test'
+  ...
+# Subtest: stored marks are bound to both session and scenario even with identical campaign identity
+ok 35 - stored marks are bound to both session and scenario even with identical campaign identity
+  ---
+  duration_ms: 0.7527
+  type: 'test'
+  ...
+# Subtest: commit rejects unsafe expiry arithmetic without altering an existing mark
+ok 36 - commit rejects unsafe expiry arithmetic without altering an existing mark
+  ---
+  duration_ms: 0.2295
+  type: 'test'
+  ...
+# Subtest: detached validation does not advance operational clock, whether valid or invalid
+ok 37 - detached validation does not advance operational clock, whether valid or invalid
+  ---
+  duration_ms: 0.5285
+  type: 'test'
+  ...
+# Subtest: actual Talos commands use damage evidence and pause all-survivor defuse: minotaur-room-a
+ok 38 - actual Talos commands use damage evidence and pause all-survivor defuse: minotaur-room-a
+  ---
+  duration_ms: 40.8666
+  type: 'test'
+  ...
+# Subtest: D261 command charges once, requires live distinct roles and completes only after defuse: minotaur-room-a
+ok 39 - D261 command charges once, requires live distinct roles and completes only after defuse: minotaur-room-a
+  ---
+  duration_ms: 32.9188
+  type: 'test'
+  ...
+# Subtest: ten-second shutdown reaches real contact, target and crossing consumers: minotaur-room-a
+ok 40 - ten-second shutdown reaches real contact, target and crossing consumers: minotaur-room-a
+  ---
+  duration_ms: 22.374
+  type: 'test'
+  ...
+# Subtest: actual Talos commands use damage evidence and pause all-survivor defuse: minotaur-room-b
+ok 41 - actual Talos commands use damage evidence and pause all-survivor defuse: minotaur-room-b
+  ---
+  duration_ms: 14.0286
+  type: 'test'
+  ...
+# Subtest: D261 command charges once, requires live distinct roles and completes only after defuse: minotaur-room-b
+ok 42 - D261 command charges once, requires live distinct roles and completes only after defuse: minotaur-room-b
+  ---
+  duration_ms: 30.3028
+  type: 'test'
+  ...
+# Subtest: ten-second shutdown reaches real contact, target and crossing consumers: minotaur-room-b
+ok 43 - ten-second shutdown reaches real contact, target and crossing consumers: minotaur-room-b
+  ---
+  duration_ms: 18.1171
+  type: 'test'
+  ...
+# Subtest: robot start guards, partial catalog scope, old placement migration and restore fail closed
+ok 44 - robot start guards, partial catalog scope, old placement migration and restore fail closed
+  ---
+  duration_ms: 34.3097
+  type: 'test'
+  ...
+# Subtest: current fall must have two stunners and a fresh qualifying fall can rearm: minotaur-room-a
+ok 45 - current fall must have two stunners and a fresh qualifying fall can rearm: minotaur-room-a
+  ---
+  duration_ms: 30.9865
+  type: 'test'
+  ...
+# Subtest: eligible watcher is selected despite another stunner holding role: minotaur-room-a
+ok 46 - eligible watcher is selected despite another stunner holding role: minotaur-room-a
+  ---
+  duration_ms: 15.9249
+  type: 'test'
+  ...
+# Subtest: five-second threshold remains atomic when clock advances after damage: minotaur-room-a
+ok 47 - five-second threshold remains atomic when clock advances after damage: minotaur-room-a
+  ---
+  duration_ms: 11.6741
+  type: 'test'
+  ...
+# Subtest: current fall must have two stunners and a fresh qualifying fall can rearm: minotaur-room-b
+ok 48 - current fall must have two stunners and a fresh qualifying fall can rearm: minotaur-room-b
+  ---
+  duration_ms: 27.5986
+  type: 'test'
+  ...
+# Subtest: eligible watcher is selected despite another stunner holding role: minotaur-room-b
+ok 49 - eligible watcher is selected despite another stunner holding role: minotaur-room-b
+  ---
+  duration_ms: 15.3535
+  type: 'test'
+  ...
+# Subtest: five-second threshold remains atomic when clock advances after damage: minotaur-room-b
+ok 50 - five-second threshold remains atomic when clock advances after damage: minotaur-room-b
+  ---
+  duration_ms: 9.7101
+  type: 'test'
+  ...
+1..50
+# tests 50
+# suites 0
+# pass 50
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1988.4649

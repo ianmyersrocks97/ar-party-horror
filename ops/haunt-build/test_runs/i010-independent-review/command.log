@@ -1,0 +1,517 @@
+AUTHOR_COMMAND ["node", "--test", "--test-reporter=tap", "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.test.cjs"]
+TAP version 13
+# Subtest: D203/D259 source rows, exact values, status, and UTF-8 hashes are preserved
+ok 1 - D203/D259 source rows, exact values, status, and UTF-8 hashes are preserved
+  ---
+  duration_ms: 2.5223
+  type: 'test'
+  ...
+# Subtest: D203 is a paid ghost-only light ward in both approved room layouts, inclusive at expiry
+ok 2 - D203 is a paid ghost-only light ward in both approved room layouts, inclusive at expiry
+  ---
+  duration_ms: 2.2875
+  type: 'test'
+  ...
+# Subtest: D259 is a zero-cost, door-only all-monster seal in both layouts
+ok 3 - D259 is a zero-cost, door-only all-monster seal in both layouts
+  ---
+  duration_ms: 1.2535
+  type: 'test'
+  ...
+# Subtest: invalid target, actor, ownership, stock, cost, and cooldown reject before charge
+ok 4 - invalid target, actor, ownership, stock, cost, and cooldown reject before charge
+  ---
+  duration_ms: 0.9214
+  type: 'test'
+  ...
+# Subtest: opaque plans allow ordinary clock advance but reject forgery, state mutation, replay, and reset
+ok 5 - opaque plans allow ordinary clock advance but reject forgery, state mutation, replay, and reset
+  ---
+  duration_ms: 0.8873
+  type: 'test'
+  ...
+# Subtest: deployed ward survives item transfer and checkpoint validation is pure and strict
+ok 6 - deployed ward survives item transfer and checkpoint validation is pure and strict
+  ---
+  duration_ms: 0.4007
+  type: 'test'
+  ...
+# Subtest: STOP and backward clock do not expose active wards or permit placements
+ok 7 - STOP and backward clock do not expose active wards or permit placements
+  ---
+  duration_ms: 0.4431
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 101.8081
+
+INDEPENDENT_COMMAND ["node", "--test", "--test-reporter=tap", "ops/haunt-build/test_runs/i010-independent-review/probe.cjs"]
+TAP version 13
+# Subtest: source values, normal advancing clocks, actual-origin crossing, expiry, transfer and drop: minotaur-room-a
+ok 1 - source values, normal advancing clocks, actual-origin crossing, expiry, transfer and drop: minotaur-room-a
+  ---
+  duration_ms: 2.8045
+  type: 'test'
+  ...
+# Subtest: nonwritable resource and effect destination reject without partial payment: minotaur-room-a
+not ok 2 - nonwritable resource and effect destination reject without partial payment: minotaur-room-a
+  ---
+  duration_ms: 1.778
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\i010-independent-review\\probe.cjs:10:2'
+  failureType: 'testCodeFailure'
+  error: `[{"property":"sanity","sanity":100,"uses":2,"spent":false,"readyAt":0,"placements":0,"error":"Cannot assign to read only property 'sanity' of object '#<Object>'"},{"property":"uses","sanity":90,"uses":2,"spent":false,"readyAt":0,"placements":0,"error":"Cannot assign to read only property 'uses' of object '#<Object>'"},{"property":"spent","sanity":90,"uses":1,"spent":false,"readyAt":0,"placements":0,"error":"Cannot assign to read only property 'spent' of object '#<Object>'"},{"property":"readyAt","sanity":90,"uses":1,"spent":false,"readyAt":0,"placements":0,"error":"Cannot assign to read only property 'readyAt' of object '#<Object>'"},{"property":"store","sanity":90,"uses":1,"spent":false,"readyAt":31000,"placements":0,"error":"Cannot assign to read only property 'crossingWardItemsI010' of object '#<Object>'"}]`
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\i010-independent-review\probe.cjs:11:597)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: paid commit must return before fallible event callback can replace current session: minotaur-room-a
+not ok 3 - paid commit must return before fallible event callback can replace current session: minotaur-room-a
+  ---
+  duration_ms: 0.6248
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\i010-independent-review\\probe.cjs:13:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"calls":1,"result":{"sourceId":"D203","placementId":"i010:run:1","anchorId":"hall","expiresAt":31000},"oldUses":1,"current":"new-ready","currentLifecycle":"READY","oldPlacementCount":1}
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\i010-independent-review\probe.cjs:14:193)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: active Web FROZEN/WEB_REELED prevents voluntary item placement, no-Web/FREE controls: minotaur-room-a
+not ok 4 - active Web FROZEN/WEB_REELED prevents voluntary item placement, no-Web/FREE controls: minotaur-room-a
+  ---
+  duration_ms: 1.1894
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\i010-independent-review\\probe.cjs:16:2'
+  failureType: 'testCodeFailure'
+  error: '[{"status":"FREE","accepted":true,"uses":1,"sanity":90},{"status":"FROZEN","accepted":true,"uses":1,"sanity":90},{"status":"WEB_REELED","accepted":true,"uses":1,"sanity":90}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\i010-independent-review\probe.cjs:17:487)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: canonical anchor existence/placement/position guarded before pay; schema/frame/graph controls: minotaur-room-a
+not ok 5 - canonical anchor existence/placement/position guarded before pay; schema/frame/graph controls: minotaur-room-a
+  ---
+  duration_ms: 0.9503
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\i010-independent-review\\probe.cjs:19:2'
+  failureType: 'testCodeFailure'
+  error: '[{"label":"missing-anchor","accepted":true,"uses":1,"sanity":90},{"label":"moved-anchor","accepted":true,"uses":1,"sanity":90},{"label":"alias-placement","accepted":true,"uses":1,"sanity":90},{"label":"bad-schemaVersion","accepted":false,"uses":2,"sanity":100},{"label":"bad-frame","accepted":false,"uses":2,"sanity":100},{"label":"bad-graph","accepted":false,"uses":2,"sanity":100}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\i010-independent-review\probe.cjs:20:588)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: missing campaign authority phase fails and stored placement binds original phase: minotaur-room-a
+not ok 6 - missing campaign authority phase fails and stored placement binds original phase: minotaur-room-a
+  ---
+  duration_ms: 0.726
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\i010-independent-review\\probe.cjs:22:2'
+  failureType: 'testCodeFailure'
+  error: '[{"phase":"missing/null","accepted":true},{"phase":"missing/null","accepted":true},{"phase":"saved-phase-return","accepted":true}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\i010-independent-review\probe.cjs:24:219)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: equal map clone itself harmless, detached prior-store mutation cannot enter commit: minotaur-room-a
+not ok 7 - equal map clone itself harmless, detached prior-store mutation cannot enter commit: minotaur-room-a
+  ---
+  duration_ms: 0.5037
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\i010-independent-review\\probe.cjs:26:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"placements":[{"sourceId":"D259","placementId":"i010:run:1","itemId":"unpaid-tape","actorId":"a","roomId":"minotaur-room-a","anchorId":"tribute-door","speciesFilter":"all","doorOnly":true,"emitsAnchorLight":false,"placedAt":1000,"expiresAt":31000},{"sourceId":"D203","placementId":"i010:run:2","itemId":"item","actorId":"a","roomId":"minotaur-room-a","anchorId":"hall","speciesFilter":["ghost"],"doorOnly":false,"emitsAnchorLight":true,"placedAt":1000,"expiresAt":31000}],"uses":1}
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\i010-independent-review\probe.cjs:28:459)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: restore source/item/actor/placement provenance strict with positive transfer controls: minotaur-room-a
+not ok 8 - restore source/item/actor/placement provenance strict with positive transfer controls: minotaur-room-a
+  ---
+  duration_ms: 0.5837
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\i010-independent-review\\probe.cjs:30:2'
+  failureType: 'testCodeFailure'
+  error: '[{"label":"unknown-actor","valid":true},{"label":"unknown-item","valid":true},{"label":"wrong-item-source","valid":true},{"label":"foreign-placement","valid":true},{"label":"negative-placement-counter","valid":true},{"label":"future-time","valid":false}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\i010-independent-review\probe.cjs:32:669)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: current authoritative monster origin and room enforced in pure crossing query: minotaur-room-a
+not ok 9 - current authoritative monster origin and room enforced in pure crossing query: minotaur-room-a
+  ---
+  duration_ms: 0.4649
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\i010-independent-review\\probe.cjs:34:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"wrongOrigin":true,"foreignRoom":true}
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\i010-independent-review\probe.cjs:35:310)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: malformed source stock/cooldown rejected, valid zero-cost and expiry controls: minotaur-room-a
+not ok 10 - malformed source stock/cooldown rejected, valid zero-cost and expiry controls: minotaur-room-a
+  ---
+  duration_ms: 1.0441
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\i010-independent-review\\probe.cjs:37:2'
+  failureType: 'testCodeFailure'
+  error: '[{"label":"uses-above-source","accepted":true},{"label":"NaN-readyAt","accepted":true},{"label":"undefined-spent","accepted":true},{"label":"negative-readyAt","accepted":false},{"label":"fractional-uses","accepted":false},{"label":"Infinity-readyAt","accepted":false}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\i010-independent-review\probe.cjs:38:403)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: opaque plans, clock callbacks/identity, reset/STOP and pure saved validation controls: minotaur-room-a
+ok 11 - opaque plans, clock callbacks/identity, reset/STOP and pure saved validation controls: minotaur-room-a
+  ---
+  duration_ms: 2.1926
+  type: 'test'
+  ...
+# Subtest: source values, normal advancing clocks, actual-origin crossing, expiry, transfer and drop: minotaur-room-b
+ok 12 - source values, normal advancing clocks, actual-origin crossing, expiry, transfer and drop: minotaur-room-b
+  ---
+  duration_ms: 0.538
+  type: 'test'
+  ...
+# Subtest: nonwritable resource and effect destination reject without partial payment: minotaur-room-b
+not ok 13 - nonwritable resource and effect destination reject without partial payment: minotaur-room-b
+  ---
+  duration_ms: 0.8418
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\i010-independent-review\\probe.cjs:10:2'
+  failureType: 'testCodeFailure'
+  error: `[{"property":"sanity","sanity":100,"uses":2,"spent":false,"readyAt":0,"placements":0,"error":"Cannot assign to read only property 'sanity' of object '#<Object>'"},{"property":"uses","sanity":90,"uses":2,"spent":false,"readyAt":0,"placements":0,"error":"Cannot assign to read only property 'uses' of object '#<Object>'"},{"property":"spent","sanity":90,"uses":1,"spent":false,"readyAt":0,"placements":0,"error":"Cannot assign to read only property 'spent' of object '#<Object>'"},{"property":"readyAt","sanity":90,"uses":1,"spent":false,"readyAt":0,"placements":0,"error":"Cannot assign to read only property 'readyAt' of object '#<Object>'"},{"property":"store","sanity":90,"uses":1,"spent":false,"readyAt":31000,"placements":0,"error":"Cannot assign to read only property 'crossingWardItemsI010' of object '#<Object>'"}]`
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\i010-independent-review\probe.cjs:11:597)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: paid commit must return before fallible event callback can replace current session: minotaur-room-b
+not ok 14 - paid commit must return before fallible event callback can replace current session: minotaur-room-b
+  ---
+  duration_ms: 0.2876
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\i010-independent-review\\probe.cjs:13:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"calls":1,"result":{"sourceId":"D203","placementId":"i010:run:1","anchorId":"hall","expiresAt":31000},"oldUses":1,"current":"new-ready","currentLifecycle":"READY","oldPlacementCount":1}
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\i010-independent-review\probe.cjs:14:193)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: active Web FROZEN/WEB_REELED prevents voluntary item placement, no-Web/FREE controls: minotaur-room-b
+not ok 15 - active Web FROZEN/WEB_REELED prevents voluntary item placement, no-Web/FREE controls: minotaur-room-b
+  ---
+  duration_ms: 0.4674
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\i010-independent-review\\probe.cjs:16:2'
+  failureType: 'testCodeFailure'
+  error: '[{"status":"FREE","accepted":true,"uses":1,"sanity":90},{"status":"FROZEN","accepted":true,"uses":1,"sanity":90},{"status":"WEB_REELED","accepted":true,"uses":1,"sanity":90}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\i010-independent-review\probe.cjs:17:487)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: canonical anchor existence/placement/position guarded before pay; schema/frame/graph controls: minotaur-room-b
+not ok 16 - canonical anchor existence/placement/position guarded before pay; schema/frame/graph controls: minotaur-room-b
+  ---
+  duration_ms: 0.6371
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\i010-independent-review\\probe.cjs:19:2'
+  failureType: 'testCodeFailure'
+  error: '[{"label":"missing-anchor","accepted":true,"uses":1,"sanity":90},{"label":"moved-anchor","accepted":true,"uses":1,"sanity":90},{"label":"alias-placement","accepted":true,"uses":1,"sanity":90},{"label":"bad-schemaVersion","accepted":false,"uses":2,"sanity":100},{"label":"bad-frame","accepted":false,"uses":2,"sanity":100},{"label":"bad-graph","accepted":false,"uses":2,"sanity":100}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\i010-independent-review\probe.cjs:20:588)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: missing campaign authority phase fails and stored placement binds original phase: minotaur-room-b
+not ok 17 - missing campaign authority phase fails and stored placement binds original phase: minotaur-room-b
+  ---
+  duration_ms: 0.4369
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\i010-independent-review\\probe.cjs:22:2'
+  failureType: 'testCodeFailure'
+  error: '[{"phase":"missing/null","accepted":true},{"phase":"missing/null","accepted":true},{"phase":"saved-phase-return","accepted":true}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\i010-independent-review\probe.cjs:24:219)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: equal map clone itself harmless, detached prior-store mutation cannot enter commit: minotaur-room-b
+not ok 18 - equal map clone itself harmless, detached prior-store mutation cannot enter commit: minotaur-room-b
+  ---
+  duration_ms: 0.3735
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\i010-independent-review\\probe.cjs:26:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"placements":[{"sourceId":"D259","placementId":"i010:run:1","itemId":"unpaid-tape","actorId":"a","roomId":"minotaur-room-b","anchorId":"tribute-door","speciesFilter":"all","doorOnly":true,"emitsAnchorLight":false,"placedAt":1000,"expiresAt":31000},{"sourceId":"D203","placementId":"i010:run:2","itemId":"item","actorId":"a","roomId":"minotaur-room-b","anchorId":"hall","speciesFilter":["ghost"],"doorOnly":false,"emitsAnchorLight":true,"placedAt":1000,"expiresAt":31000}],"uses":1}
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\i010-independent-review\probe.cjs:28:459)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: restore source/item/actor/placement provenance strict with positive transfer controls: minotaur-room-b
+not ok 19 - restore source/item/actor/placement provenance strict with positive transfer controls: minotaur-room-b
+  ---
+  duration_ms: 0.337
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\i010-independent-review\\probe.cjs:30:2'
+  failureType: 'testCodeFailure'
+  error: '[{"label":"unknown-actor","valid":true},{"label":"unknown-item","valid":true},{"label":"wrong-item-source","valid":true},{"label":"foreign-placement","valid":true},{"label":"negative-placement-counter","valid":true},{"label":"future-time","valid":false}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\i010-independent-review\probe.cjs:32:669)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: current authoritative monster origin and room enforced in pure crossing query: minotaur-room-b
+not ok 20 - current authoritative monster origin and room enforced in pure crossing query: minotaur-room-b
+  ---
+  duration_ms: 0.3218
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\i010-independent-review\\probe.cjs:34:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"wrongOrigin":true,"foreignRoom":true}
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\i010-independent-review\probe.cjs:35:310)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: malformed source stock/cooldown rejected, valid zero-cost and expiry controls: minotaur-room-b
+not ok 21 - malformed source stock/cooldown rejected, valid zero-cost and expiry controls: minotaur-room-b
+  ---
+  duration_ms: 0.6595
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\i010-independent-review\\probe.cjs:37:2'
+  failureType: 'testCodeFailure'
+  error: '[{"label":"uses-above-source","accepted":true},{"label":"NaN-readyAt","accepted":true},{"label":"undefined-spent","accepted":true},{"label":"negative-readyAt","accepted":false},{"label":"fractional-uses","accepted":false},{"label":"Infinity-readyAt","accepted":false}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\i010-independent-review\probe.cjs:38:403)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: opaque plans, clock callbacks/identity, reset/STOP and pure saved validation controls: minotaur-room-b
+ok 22 - opaque plans, clock callbacks/identity, reset/STOP and pure saved validation controls: minotaur-room-b
+  ---
+  duration_ms: 1.5711
+  type: 'test'
+  ...
+# Subtest: source text bytes match actual referenced UTF8 rows, not only recorded hash label
+ok 23 - source text bytes match actual referenced UTF8 rows, not only recorded hash label
+  ---
+  duration_ms: 1.0514
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 5
+# fail 18
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 118.8658
+
+WATCH_FINISHED {"at": "2026-11-22T08:49:09.329244+00:00", "head": "591ab7ae9226940f48780786426a901da78760bd", "changed": []}

@@ -1,0 +1,65 @@
+{
+  "schema": "haunt-build/luna-crossing-ward-author/1",
+  "at": "2026-11-22T08:36:33Z",
+  "author": "Luna bounded isolated implementation",
+  "route": "reviews/i010-author-routing.json; existing authorized Luna, no provider change or new spend",
+  "workspace": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "headAtStart": "591ab7ae9226940f48780786426a901da78760bd"
+  },
+  "scope": "Implemented only D203/D259 standalone timed anchor ward module, source data, focused tests, and this owned report/ledger. Shared production integration remains root-owned.",
+  "sourceContract": {
+    "path": "ops/haunt-build/reviews/sol-i010-crossing-ward-source-contract.json",
+    "sha256": "21ccec38285ca9e6c20b8aa13a989ba0dae5c2c0e18566d7acd0b7dd5c7c932a",
+    "master": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+    "masterSha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+  },
+  "sourceRows": [
+    { "id": "D203", "line": 62, "rowSha256": "5e29ec82c9e9a8ee80699573cf9e1cad639fee617c8963236e3efae059b23d28", "sourceStatus": "DRAFT", "verified": "2 uses; 10 Sanity; 30000ms cooldown and duration; ghost-only crossing block; emits anchor light." },
+    { "id": "D259", "line": 187, "rowSha256": "3d4233ebe3b5a666918eda045bb62ef06e64ac244e0a0213f7c030f4ea396b47", "sourceStatus": "DRAFT", "verified": "2 uses; 0 Sanity; 20000ms cooldown; 30000ms duration; unqualified monster passage block; DEV tribute-door mapping." }
+  ],
+  "exportedApi": [
+    "setup(rt)",
+    "reset(rt)",
+    "validateState(rt, value?)",
+    "prepare(rt, {actorId, itemId, target})",
+    "commit(rt, opaquePlan)",
+    "use(rt, {actorId, itemId, target})",
+    "canCross(rt, {monsterId, fromAnchorId, toAnchorId})",
+    "lightAt(rt, anchorId)",
+    "snapshot(rt)",
+    "tick(rt)",
+    "definition(id), ITEMS, DATA"
+  ],
+  "transactionContract": "The module owns both resource payment and effect placement. Root integration must not precharge. Plans are private WeakMap capabilities, ordinary advancing clocks are accepted, and validation runs again after clock callbacks. The effect and cost writes occur synchronously without external callbacks between them; the placed event occurs after the paid commit and event exceptions are swallowed so a response retry cannot roll back or reapply the effect.",
+  "documentedMapping": "A crossing touching either endpoint at the protected anchor is blocked; D259 is restricted to the existing tribute-door anchor. This is a graph-level DEV mapping, not a statement that each anchor is a separate physical room.",
+  "tests": {
+    "command": "node --test gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.test.cjs",
+    "result": "7/7 passed",
+    "log": "ops/haunt-build/test_runs/i010-author/crossing-ward-items.test.tap",
+    "cases": [
+      "Source master and row SHA/line/status verification",
+      "D203 ghost-only block, light projection and inclusive 30s expiry in both layouts",
+      "D259 door-only all-species block, zero-cost use, and exact expiry in both layouts",
+      "Bad target, non-door target, insufficient cost, disconnected actor, cooldown fail without payment",
+      "Opaque-plan forgery/replay, stale state, reset revocation, callback mutation and normal advancing time",
+      "Placement persistence through item owner transfer; strict pure checkpoint validation",
+      "STOP and backward clock checks"
+    ]
+  },
+  "sha256": {
+    "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.cjs": "7745b1f8bbc9c784073ea9a8bb3f78b9a3e47341daed2085453cf081f7eedf2e",
+    "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.json": "48f521453ed5e7ccedbbf26cd4b590d27941b958743bdf2cc4e31bb4ebafd8c3",
+    "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.test.cjs": "8f521a7bb575f786c884b7d2ba815487de957f39a7ae58e52dae1ebc8bd50201",
+    "ops/haunt-build/test_runs/i010-author/crossing-ward-items.test.tap": "88ab54db1ce27ffb67e8d510660cb50dc9641eb90e1fed803b06b8c5479319ec"
+  },
+  "limitations": [
+    "No World import/use/cross/light consumer, catalog registration, checkpoint migration, UI, HTTP, or renderer code was changed or tested.",
+    "D203's light is exposed via the isolated lightAt/snapshot API; production litAnchors and renderer integration remains pending.",
+    "D259's unqualified monster scope accepts any authoritative monster with a nonempty server species label; it does not trust request-supplied species.",
+    "The event-log failure case is handled as an already-paid commit; root's idempotent command ledger still owns network retry deduplication.",
+    "No D27 shared-eating effect, autonomous campaign phase behavior, full-haunt acceptance, Grok acceptance, or physical AR behavior is claimed."
+  ],
+  "verdict": "AUTHOR_MODULE_TESTS_PASS; FROZEN_FOR_SOL_REVIEW; ROOT_CONSUMER_INTEGRATION_PENDING"
+}

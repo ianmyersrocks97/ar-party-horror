@@ -1,7 +1,7 @@
 {
   "schema": "haunt-build/root-garment-repair-commit/1",
-  "at": "2026-11-22T09:07:12.910976+00:00",
-  "status": "SCOPED_ACCEPTED_COMMIT_PENDING",
+  "at": "2026-11-22T09:11:49.214684+00:00",
+  "status": "LOCALLY_COMMITTED_AND_REGRESSION_CHECKED",
   "base": "d4fab8bbff010fd8074182df6075598e2ff3e230",
   "candidateReceipt": {
     "path": "ops/haunt-build/reviews/root-garment-projection-repair.json",
@@ -43,9 +43,32 @@
     "Sol": 177,
     "failed": 0
   },
-  "actualCommittedChecks": "PENDING",
+  "actualCommittedChecks": [
+    {
+      "path": "ops/haunt-build/test_runs/garment-repair-commit-semantic-t4RlDX/result.json",
+      "sha256": "668eb85bef3c8635c6fcdd9d91039a3cb43e9d4f21f5b0805fd42093a7a8d3e3",
+      "passed": 749,
+      "failed": 0,
+      "sourceChanges": []
+    },
+    {
+      "path": "ops/haunt-build/test_runs/garment-repair-commit-phone-80AqV9/result.json",
+      "sha256": "515f0f355b33f056dba55555df5a39705b53c9e49b9f298e437f4a8a194fff7c",
+      "passed": 20,
+      "failed": 0,
+      "sourceChanges": []
+    }
+  ],
   "limits": [
     "Natural curse-grab producer pending; typed DEV incoming curse only.",
     "No persistent restart, push, physical-phone, Grok or SYSTEM_VERIFIED claim."
-  ]
+  ],
+  "commit": "dd13aff5c5318c0aedabea64fe2bad7ed915edbb",
+  "phoneEvidencePreservation": {
+    "path": "ops/haunt-build/test_runs/i009-postcommit-phone-preservation-20261122/garment-repair-commit-phone-preservation.json",
+    "sha256": "67c0393887ce8e10f3548605832ab8800e483f721ffe6508d9a91d85bb75ccea",
+    "restoredExactly": true,
+    "files": 242
+  },
+  "unrelatedPreserved": 21
 }

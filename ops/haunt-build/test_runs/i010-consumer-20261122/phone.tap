@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: Crossing wards actual phone use, rendered light and cold save: minotaur-room-a
+ok 1 - Crossing wards actual phone use, rendered light and cold save: minotaur-room-a
+  ---
+  duration_ms: 8101.9322
+  type: 'test'
+  ...
+# Subtest: Crossing wards actual phone use, rendered light and cold save: minotaur-room-b
+ok 2 - Crossing wards actual phone use, rendered light and cold save: minotaur-room-b
+  ---
+  duration_ms: 8104.402
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16549.2669

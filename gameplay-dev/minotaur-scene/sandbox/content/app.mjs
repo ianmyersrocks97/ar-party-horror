@@ -72,9 +72,9 @@ else{$('objectiveAnchors').hidden=true;$('objectiveAnchors').replaceChildren();$
 function appendContactFeedback(){if(['contact-blocked','boss-suppressed'].includes(state?.events?.at(-1)?.type))status.textContent+=' | Source effect blocked the contact';}
 function drawWardEffects(displayRoom,author){
   if(author)return;const p=state?.players?.[actor],view=p?.world;if(!view)return;
-  for(const anchor of new Set([...(view.litAnchors||[]),...(view.checkedAnchors||[])])){
+  for(const anchor of new Set([...(view.litAnchors||[]),...(view.checkedAnchors||[]),...(view.crossingWards||[]).map(x=>x.anchorId)])){
     const pos=roomPoint(anchor,displayRoom);if(!pos)continue;const lit=view.litAnchors.includes(anchor),checked=view.checkedAnchors.includes(anchor);
-    const ring=new THREE.Mesh(new THREE.TorusGeometry(.48,.06,8,24),new THREE.MeshStandardMaterial({color:checked?0x73e4a2:0xffcc66,emissive:checked?0x174c29:0x805511}));ring.rotation.x=Math.PI/2;ring.position.set(pos[0],pos[1]+.12,pos[2]);ring.userData.wardAnchor=anchor;ring.userData.checked=checked;ring.userData.lit=lit;world.add(ring);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.48,.06,8,24),new THREE.MeshStandardMaterial({color:checked?0x73e4a2:0xffcc66,emissive:checked?0x174c29:0x805511}));ring.rotation.x=Math.PI/2;ring.position.set(pos[0],pos[1]+.12,pos[2]);ring.userData.wardAnchor=anchor;ring.userData.checked=checked;ring.userData.lit=lit;ring.userData.crossingWards=(view.crossingWards||[]).filter(x=>x.anchorId===anchor).map(x=>x.sourceId);world.add(ring);
     if(lit){const light=new THREE.PointLight(0xffcc77,2,3);light.position.set(pos[0],pos[1]+.5,pos[2]);world.add(light);}
   }
   if(view.fakeView){const pos=roomPoint(p.nodeRole,displayRoom);if(pos){const cue=new THREE.Mesh(new THREE.IcosahedronGeometry(.55),new THREE.MeshStandardMaterial({color:0xe584f4,emissive:0x55004c,transparent:true,opacity:.6}));cue.position.set(pos[0],pos[1]+1.5,pos[2]);cue.userData.fakeCue=true;world.add(cue);}}

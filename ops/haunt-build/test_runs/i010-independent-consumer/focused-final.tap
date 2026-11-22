@@ -1,0 +1,334 @@
+TAP version 13
+# Subtest: D203/D259 source rows, exact values, status, and UTF-8 hashes are preserved
+ok 1 - D203/D259 source rows, exact values, status, and UTF-8 hashes are preserved
+  ---
+  duration_ms: 2.607
+  type: 'test'
+  ...
+# Subtest: D203 is a paid ghost-only light ward in both approved room layouts, inclusive at expiry
+ok 2 - D203 is a paid ghost-only light ward in both approved room layouts, inclusive at expiry
+  ---
+  duration_ms: 13.9967
+  type: 'test'
+  ...
+# Subtest: D259 is a zero-cost, door-only all-monster seal in both layouts
+ok 3 - D259 is a zero-cost, door-only all-monster seal in both layouts
+  ---
+  duration_ms: 7.9377
+  type: 'test'
+  ...
+# Subtest: invalid target, actor, ownership, stock, cost, and cooldown reject before charge
+ok 4 - invalid target, actor, ownership, stock, cost, and cooldown reject before charge
+  ---
+  duration_ms: 3.0504
+  type: 'test'
+  ...
+# Subtest: opaque plans allow ordinary clock advance but reject forgery, state mutation, replay, and reset
+ok 5 - opaque plans allow ordinary clock advance but reject forgery, state mutation, replay, and reset
+  ---
+  duration_ms: 4.4863
+  type: 'test'
+  ...
+# Subtest: deployed ward survives item transfer and checkpoint validation is pure and strict
+ok 6 - deployed ward survives item transfer and checkpoint validation is pure and strict
+  ---
+  duration_ms: 2.3006
+  type: 'test'
+  ...
+# Subtest: STOP and backward clock do not expose active wards or permit placements
+ok 7 - STOP and backward clock do not expose active wards or permit placements
+  ---
+  duration_ms: 1.9978
+  type: 'test'
+  ...
+# Subtest: room edits are judged by approved geometry validation, without inventing fixed coordinates
+ok 8 - room edits are judged by approved geometry validation, without inventing fixed coordinates
+  ---
+  duration_ms: 4.0686
+  type: 'test'
+  ...
+# Subtest: checkpoint placement phase must equal its bound store and current campaign phase
+ok 9 - checkpoint placement phase must equal its bound store and current campaign phase
+  ---
+  duration_ms: 2.7411
+  type: 'test'
+  ...
+# Subtest: exhausted safe placement counter rejects before payment and leaves checkpoint visible
+ok 10 - exhausted safe placement counter rejects before payment and leaves checkpoint visible
+  ---
+  duration_ms: 5.3976
+  type: 'test'
+  ...
+# Subtest: D203 real crossing, light and exact expiry preserve movement trail: minotaur-room-a
+ok 11 - D203 real crossing, light and exact expiry preserve movement trail: minotaur-room-a
+  ---
+  duration_ms: 119.6656
+  type: 'test'
+  ...
+# Subtest: D259 actual door placement rejects other anchors and blocks every DEV species: minotaur-room-a
+ok 12 - D259 actual door placement rejects other anchors and blocks every DEV species: minotaur-room-a
+  ---
+  duration_ms: 83.1987
+  type: 'test'
+  ...
+# Subtest: paid placements survive drop, transfer, cold restore and exact command retry: minotaur-room-a
+ok 13 - paid placements survive drop, transfer, cold restore and exact command retry: minotaur-room-a
+  ---
+  duration_ms: 86.3704
+  type: 'test'
+  ...
+# Subtest: ledger records paid use before observer failure or state replacement: minotaur-room-a
+ok 14 - ledger records paid use before observer failure or state replacement: minotaur-room-a
+  ---
+  duration_ms: 42.8072
+  type: 'test'
+  ...
+# Subtest: pre-tick clock replacements cannot debit a different use context: minotaur-room-a
+ok 15 - pre-tick clock replacements cannot debit a different use context: minotaur-room-a
+  ---
+  duration_ms: 170.7253
+  type: 'test'
+  ...
+# Subtest: public views hide raw provenance and STOP/replay remove placements: minotaur-room-a
+ok 16 - public views hide raw provenance and STOP/replay remove placements: minotaur-room-a
+  ---
+  duration_ms: 26.8471
+  type: 'test'
+  ...
+# Subtest: 105 saved placements append two crossing items only on explicit save: minotaur-room-a
+ok 17 - 105 saved placements append two crossing items only on explicit save: minotaur-room-a
+  ---
+  duration_ms: 11.1005
+  type: 'test'
+  ...
+# Subtest: D203 real crossing, light and exact expiry preserve movement trail: minotaur-room-b
+ok 18 - D203 real crossing, light and exact expiry preserve movement trail: minotaur-room-b
+  ---
+  duration_ms: 58.0308
+  type: 'test'
+  ...
+# Subtest: D259 actual door placement rejects other anchors and blocks every DEV species: minotaur-room-b
+ok 19 - D259 actual door placement rejects other anchors and blocks every DEV species: minotaur-room-b
+  ---
+  duration_ms: 58.0593
+  type: 'test'
+  ...
+# Subtest: paid placements survive drop, transfer, cold restore and exact command retry: minotaur-room-b
+ok 20 - paid placements survive drop, transfer, cold restore and exact command retry: minotaur-room-b
+  ---
+  duration_ms: 60.7993
+  type: 'test'
+  ...
+# Subtest: ledger records paid use before observer failure or state replacement: minotaur-room-b
+ok 21 - ledger records paid use before observer failure or state replacement: minotaur-room-b
+  ---
+  duration_ms: 28.6312
+  type: 'test'
+  ...
+# Subtest: pre-tick clock replacements cannot debit a different use context: minotaur-room-b
+ok 22 - pre-tick clock replacements cannot debit a different use context: minotaur-room-b
+  ---
+  duration_ms: 122.6168
+  type: 'test'
+  ...
+# Subtest: public views hide raw provenance and STOP/replay remove placements: minotaur-room-b
+ok 23 - public views hide raw provenance and STOP/replay remove placements: minotaur-room-b
+  ---
+  duration_ms: 23.0789
+  type: 'test'
+  ...
+# Subtest: 105 saved placements append two crossing items only on explicit save: minotaur-room-b
+ok 24 - 105 saved placements append two crossing items only on explicit save: minotaur-room-b
+  ---
+  duration_ms: 9.2043
+  type: 'test'
+  ...
+# Subtest: crossing catalog appends exactly two source rows to the105 prefix
+ok 25 - crossing catalog appends exactly two source rows to the105 prefix
+  ---
+  duration_ms: 0.3067
+  type: 'test'
+  ...
+# Subtest: Hunter actual accepted departures, incoming direction and exact T1/T2 expiry: minotaur-room-a
+ok 26 - Hunter actual accepted departures, incoming direction and exact T1/T2 expiry: minotaur-room-a
+  ---
+  duration_ms: 51.4637
+  type: 'test'
+  ...
+# Subtest: Hunter failed/warded crossings and public snapshots preserve private authority: minotaur-room-a
+ok 27 - Hunter failed/warded crossings and public snapshots preserve private authority: minotaur-room-a
+  ---
+  duration_ms: 15.5669
+  type: 'test'
+  ...
+# Subtest: Hunter checkpoint restores absolute expiry, rejects altered context and clears STOP: minotaur-room-a
+ok 28 - Hunter checkpoint restores absolute expiry, rejects altered context and clears STOP: minotaur-room-a
+  ---
+  duration_ms: 35.1487
+  type: 'test'
+  ...
+# Subtest: Hunter actual accepted departures, incoming direction and exact T1/T2 expiry: minotaur-room-b
+ok 29 - Hunter actual accepted departures, incoming direction and exact T1/T2 expiry: minotaur-room-b
+  ---
+  duration_ms: 21.1484
+  type: 'test'
+  ...
+# Subtest: Hunter failed/warded crossings and public snapshots preserve private authority: minotaur-room-b
+ok 30 - Hunter failed/warded crossings and public snapshots preserve private authority: minotaur-room-b
+  ---
+  duration_ms: 8.9722
+  type: 'test'
+  ...
+# Subtest: Hunter checkpoint restores absolute expiry, rejects altered context and clears STOP: minotaur-room-b
+ok 31 - Hunter checkpoint restores absolute expiry, rejects altered context and clears STOP: minotaur-room-b
+  ---
+  duration_ms: 24.694
+  type: 'test'
+  ...
+# Subtest: HTTP Hunter trail belongs only to the current authenticated viewer epoch
+ok 32 - HTTP Hunter trail belongs only to the current authenticated viewer epoch
+  ---
+  duration_ms: 165.2376
+  type: 'test'
+  ...
+# Subtest: five sourced spatial items append after the exact prior roster; blocked rows stay absent
+ok 33 - five sourced spatial items append after the exact prior roster; blocked rows stay absent
+  ---
+  duration_ms: 2.2858
+  type: 'test'
+  ...
+# Subtest: D136 real command pays once, stays private and never resurrects after crossing: minotaur-room-a
+ok 34 - D136 real command pays once, stays private and never resurrects after crossing: minotaur-room-a
+  ---
+  duration_ms: 34.6537
+  type: 'test'
+  ...
+# Subtest: D153 follows live current node for exactly eight seconds without cooldown refresh: minotaur-room-a
+ok 35 - D153 follows live current node for exactly eight seconds without cooldown refresh: minotaur-room-a
+  ---
+  duration_ms: 20.2563
+  type: 'test'
+  ...
+# Subtest: D170 party view follows current target and absence only within its original window: minotaur-room-a
+ok 36 - D170 party view follows current target and absence only within its original window: minotaur-room-a
+  ---
+  duration_ms: 15.696
+  type: 'test'
+  ...
+# Subtest: D208 paid door ward blocks both monster directions but permits players: minotaur-room-a
+ok 37 - D208 paid door ward blocks both monster directions but permits players: minotaur-room-a
+  ---
+  duration_ms: 11.657
+  type: 'test'
+  ...
+# Subtest: D212 paid door ward blocks both monster directions but permits players: minotaur-room-a
+ok 38 - D212 paid door ward blocks both monster directions but permits players: minotaur-room-a
+  ---
+  duration_ms: 11.1982
+  type: 'test'
+  ...
+# Subtest: spatial checkpoint preserves budget, absolute expiry and retry; malformed state rejects: minotaur-room-a
+ok 39 - spatial checkpoint preserves budget, absolute expiry and retry; malformed state rejects: minotaur-room-a
+  ---
+  duration_ms: 51.9162
+  type: 'test'
+  ...
+# Subtest: exact97 saved layout migrates in memory and preserves revision and placements: minotaur-room-a
+ok 40 - exact97 saved layout migrates in memory and preserves revision and placements: minotaur-room-a
+  ---
+  duration_ms: 12.8536
+  type: 'test'
+  ...
+# Subtest: D136 real command pays once, stays private and never resurrects after crossing: minotaur-room-b
+ok 41 - D136 real command pays once, stays private and never resurrects after crossing: minotaur-room-b
+  ---
+  duration_ms: 8.0723
+  type: 'test'
+  ...
+# Subtest: D153 follows live current node for exactly eight seconds without cooldown refresh: minotaur-room-b
+ok 42 - D153 follows live current node for exactly eight seconds without cooldown refresh: minotaur-room-b
+  ---
+  duration_ms: 18.231
+  type: 'test'
+  ...
+# Subtest: D170 party view follows current target and absence only within its original window: minotaur-room-b
+ok 43 - D170 party view follows current target and absence only within its original window: minotaur-room-b
+  ---
+  duration_ms: 12.4955
+  type: 'test'
+  ...
+# Subtest: D208 paid door ward blocks both monster directions but permits players: minotaur-room-b
+ok 44 - D208 paid door ward blocks both monster directions but permits players: minotaur-room-b
+  ---
+  duration_ms: 9.8139
+  type: 'test'
+  ...
+# Subtest: D212 paid door ward blocks both monster directions but permits players: minotaur-room-b
+ok 45 - D212 paid door ward blocks both monster directions but permits players: minotaur-room-b
+  ---
+  duration_ms: 11.9184
+  type: 'test'
+  ...
+# Subtest: spatial checkpoint preserves budget, absolute expiry and retry; malformed state rejects: minotaur-room-b
+ok 46 - spatial checkpoint preserves budget, absolute expiry and retry; malformed state rejects: minotaur-room-b
+  ---
+  duration_ms: 34.1802
+  type: 'test'
+  ...
+# Subtest: exact97 saved layout migrates in memory and preserves revision and placements: minotaur-room-b
+ok 47 - exact97 saved layout migrates in memory and preserves revision and placements: minotaur-room-b
+  ---
+  duration_ms: 8.8011
+  type: 'test'
+  ...
+# Subtest: all trusted monster mutation hooks invalidate a D136 answer before publishing their event
+ok 48 - all trusted monster mutation hooks invalidate a D136 answer before publishing their event
+  ---
+  duration_ms: 27.7481
+  type: 'test'
+  ...
+# Subtest: terminal cleanup and explicit campaign transition reset preserve the same-haunt budget
+ok 49 - terminal cleanup and explicit campaign transition reset preserve the same-haunt budget
+  ---
+  duration_ms: 16.8946
+  type: 'test'
+  ...
+# Subtest: HTTP spatial private and party projections require a current authenticated viewer epoch
+ok 50 - HTTP spatial private and party projections require a current authenticated viewer epoch
+  ---
+  duration_ms: 186.2417
+  type: 'test'
+  ...
+# Subtest: separate per-room item layouts Save/Reload, revision pinning, frame and fixture validation are atomic
+ok 51 - separate per-room item layouts Save/Reload, revision pinning, frame and fixture validation are atomic
+  ---
+  duration_ms: 44.4476
+  type: 'test'
+  ...
+# Subtest: malformed persisted item data is not silently replaced with defaults
+ok 52 - malformed persisted item data is not silently replaced with defaults
+  ---
+  duration_ms: 1.9165
+  type: 'test'
+  ...
+# Subtest: 46-instance saved layouts migrate without changing saved bytes, revision, or existing placements
+ok 53 - 46-instance saved layouts migrate without changing saved bytes, revision, or existing placements
+  ---
+  duration_ms: 14.9808
+  type: 'test'
+  ...
+# Subtest: 66-instance saved layouts migrate without changing saved bytes, revision, or existing placements
+ok 54 - 66-instance saved layouts migrate without changing saved bytes, revision, or existing placements
+  ---
+  duration_ms: 12.1875
+  type: 'test'
+  ...
+1..54
+# tests 54
+# suites 0
+# pass 54
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1037.0543

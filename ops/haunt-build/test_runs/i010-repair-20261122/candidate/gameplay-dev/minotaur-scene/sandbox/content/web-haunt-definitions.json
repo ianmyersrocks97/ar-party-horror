@@ -1,0 +1,109 @@
+{
+  "schema": "web-haunt-definitions/1",
+  "source": {
+    "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+    "sha256": "BC5898E013E4C72B74BCC339CC4931FEE9F642A1657AFE6879C70ACACEB99AEB",
+    "lines": "301-310"
+  },
+  "status": "DESIGN DRAFT",
+  "claim": "Source-linked H3 objective mechanics candidate. Scenario transitions, solo route integration and unresolved thaw timing prevent a full-haunt claim.",
+  "scenarios": [
+    {
+      "id": "H3-01.the-queen",
+      "sourceHauntId": "H3-01",
+      "sourceName": "The queen",
+      "branch": "MULTIPLAYER_QUEEN",
+      "minPlayers": 2,
+      "roles": { "vent-seal": "mouth", "mirror-caller": "spine", "webreel-free": "mouth" },
+      "phase": 1,
+      "sealDurationMs": 5000,
+      "evidenceCount": 3,
+      "parameters": {
+        "chainTagWindowMs": { "value": 5000, "status": "DRAFT" },
+        "webReelThawDurationMs": { "value": null, "status": "SPEC_BLOCKED_DRAFT_NO_DURATION" },
+        "freezeLockMs": { "value": 3000, "status": "DRAFT" },
+        "wrongTakenTierGain": { "value": 1, "status": "DRAFT" },
+        "phaseCompletionPredicates": { "value": null, "status": "PENDING_DEPENDENCY" }
+      }
+    },
+    {
+      "id": "H3-03.the-moult",
+      "sourceHauntId": "H3-03",
+      "sourceName": "The moult",
+      "branch": "MULTIPLAYER_MOULT",
+      "minPlayers": 2,
+      "roles": { "vent-seal": "mouth", "mirror-caller": "spine", "webreel-free": "mouth" },
+      "phase": 3,
+      "sealDurationMs": 5000,
+      "evidenceCount": 3,
+      "parameters": {
+        "webReelThawDurationMs": { "value": null, "status": "SPEC_BLOCKED_DRAFT_NO_DURATION" },
+        "freezeLockMs": { "value": 2000, "status": "DRAFT_POST_MOULT" },
+        "wrongTakenTierGain": { "value": 1, "status": "DRAFT" },
+        "phaseCompletionPredicates": { "value": null, "status": "PENDING_DEPENDENCY" }
+      }
+    },
+    {
+      "id": "H3-03.the-moult.solo-no-traitor",
+      "sourceHauntId": "H3-03",
+      "sourceName": "The moult",
+      "branch": "SOLO_NO_TRAITOR",
+      "minPlayers": 1,
+      "roles": { "vent-seal": "mouth", "mirror-caller": "spine", "webreel-free": "mouth" },
+      "phase": 3,
+      "sealDurationMs": 5000,
+      "evidenceCount": 3,
+      "parameters": {
+        "webReelThawDurationMs": { "value": null, "status": "SPEC_BLOCKED_DRAFT_NO_DURATION" },
+        "freezeLockMs": { "value": 2000, "status": "DRAFT_POST_MOULT" },
+        "wrongTakenTierGain": { "value": 1, "status": "DRAFT_NOT_USED_NO_TRAITOR" },
+        "soloDirectorCaller": { "value": true, "status": "SOURCE_DRAFT_EXPLICIT_BRANCH" },
+        "phaseCompletionPredicates": { "value": null, "status": "PENDING_DEPENDENCY" }
+      }
+    }
+  ],
+  "devFixtures": [
+    {
+      "fixtureId": "web-h3-dev-room-a-v1",
+      "roomId": "minotaur-room-a",
+      "layoutLabel": "Ash Hall",
+      "nodes": {
+        "hall": [2, 0, 2], "hall-fork": [5, 0, 2], "mouth": [8, 0, 5], "spine": [5, 0, 5],
+        "corner-a": [2, 0, 5], "corner-b": [2, 0, 8], "tribute-door": [8, 0, 2], "yard": [2, 0, 10], "sealed": [8, 0, 8]
+      },
+      "evidenceInstances": [
+        { "id": "web-evidence-a-1", "evidenceKey": "queen-trace-a", "roomId": "minotaur-room-a", "nodeRole": "hall", "position": [2, 0, 2] },
+        { "id": "web-evidence-a-2", "evidenceKey": "queen-trace-b", "roomId": "minotaur-room-a", "nodeRole": "corner-a", "position": [2, 0, 5] },
+        { "id": "web-evidence-a-3", "evidenceKey": "queen-trace-c", "roomId": "minotaur-room-a", "nodeRole": "corner-b", "position": [2, 0, 8] }
+      ],
+      "takenActorId": "p1",
+      "trueName": "Asterion",
+      "initialMonsterNodeRole": "mouth",
+      "nextMonsterNodeRole": "spine",
+      "directorId": "director-fixture",
+      "fixtureOnly": true,
+      "simulated": true
+    },
+    {
+      "fixtureId": "web-h3-dev-room-b-v1",
+      "roomId": "minotaur-room-b",
+      "layoutLabel": "Ritual Reversal",
+      "nodes": {
+        "hall": [2, 0, 10], "hall-fork": [5, 0, 10], "mouth": [8, 0, 7], "spine": [5, 0, 7],
+        "corner-a": [2, 0, 7], "corner-b": [2, 0, 4], "tribute-door": [8, 0, 10], "yard": [2, 0, 2], "sealed": [8, 0, 4]
+      },
+      "evidenceInstances": [
+        { "id": "web-evidence-b-1", "evidenceKey": "queen-trace-a", "roomId": "minotaur-room-b", "nodeRole": "hall", "position": [2, 0, 10] },
+        { "id": "web-evidence-b-2", "evidenceKey": "queen-trace-b", "roomId": "minotaur-room-b", "nodeRole": "corner-a", "position": [2, 0, 7] },
+        { "id": "web-evidence-b-3", "evidenceKey": "queen-trace-c", "roomId": "minotaur-room-b", "nodeRole": "corner-b", "position": [2, 0, 4] }
+      ],
+      "takenActorId": "p1",
+      "trueName": "Asterion",
+      "initialMonsterNodeRole": "mouth",
+      "nextMonsterNodeRole": "spine",
+      "directorId": "director-fixture",
+      "fixtureOnly": true,
+      "simulated": true
+    }
+  ]
+}

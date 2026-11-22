@@ -4,7 +4,7 @@ const C=require('./catalog.cjs'),S=require('./storage.cjs'),P=require('./progres
 const {ContentRuntime}=require('./runtime.cjs');
 const clone=x=>JSON.parse(JSON.stringify(x));
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
-function rulesHash(){return hash({catalog:{items:C.itemTypes,scenarios:C.scenarios},tiers:P.DATA,informationContract:'profession-information/1',truthRevealContract:require('./truth-reveal-items.json').version,trackingContract:require('./profession-tracking.json').schema,spatialContract:require('./spatial-items.json').schema,playerSupportContract:require('./player-support-items.json').schema,fishermanContract:require('./profession-fisherman.json').schema,queenVentContract:require('./queen-vent-ward.json').schema,garmentWardContract:require('./garment-ward-items.json').schema});}
+function rulesHash(){return hash({catalog:{items:C.itemTypes,scenarios:C.scenarios},tiers:P.DATA,informationContract:'profession-information/1',truthRevealContract:require('./truth-reveal-items.json').version,trackingContract:require('./profession-tracking.json').schema,spatialContract:require('./spatial-items.json').schema,playerSupportContract:require('./player-support-items.json').schema,fishermanContract:require('./profession-fisherman.json').schema,queenVentContract:require('./queen-vent-ward.json').schema,garmentWardContract:require('./garment-ward-items.json').schema,crossingWardContract:require('./crossing-ward-items.json').version});}
 function finiteJSON(value,depth=0){if(depth>35)throw Error('Checkpoint nesting limit');if(typeof value==='number'&&!Number.isFinite(value))throw Error('Non-finite checkpoint number');if(value&&typeof value==='object')for(const [key,v] of Object.entries(value)){if(['__proto__','prototype','constructor'].includes(key))throw Error('Forbidden checkpoint key');finiteJSON(v,depth+1);}}
 function pack(entry){
   const rt=entry.runtime;rt.tick();finiteJSON(rt.state);finiteJSON(rt.room);finiteJSON(rt.layout);
@@ -25,6 +25,7 @@ function validate(r){
   if(s.spatialItemsI007!==undefined&&!require('./spatial-items.cjs').validateState({state:s,room:r.room,now:()=>r.savedAt},s.spatialItemsI007))throw Error('Invalid spatial item checkpoint');
   if(s.playerSupportI008!==undefined&&!require('./player-support-items.cjs').validateState({state:s,room:r.room,now:()=>r.savedAt},s.playerSupportI008))throw Error('Invalid player support checkpoint');
   if(s.garmentWardItems!==undefined)require('./garment-ward-items.cjs').validateState({state:s,room:r.room,now:()=>r.savedAt},s.garmentWardItems);
+  if(s.crossingWardItemsI010!==undefined&&!require('./crossing-ward-items.cjs').validateState({state:s,room:r.room,now:()=>r.savedAt},s.crossingWardItemsI010))throw Error('Invalid crossing ward checkpoint');
   if(s.professionFisherman!==undefined){
     const F=require('./profession-fisherman.cjs');F.validateState(s,r.savedAt);
     for(const rest of Object.values(s.professionFisherman.rests)){const p=s.players?.[rest.actorId];if(!p||p.classId!=='profession-38'||p.professionTier!==rest.tier||p.nodeRole!==rest.nodeRole||rest.roundKey!==F.resolveRoundKey(s)||!p.connected||p.health<=0||s.lifecycle!=='RUNNING'||s.professionFisherman.completed.some(x=>x.actorId===p.id&&x.roundKey===rest.roundKey))throw Error('Invalid Fisherman checkpoint binding');}

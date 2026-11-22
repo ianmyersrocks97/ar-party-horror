@@ -1,0 +1,27 @@
+{
+  "at": "2026-11-22T09:08:03.947Z",
+  "task": "Luna bounded I010 residual repair after Sol retest: reject cross-phase stored placement provenance and unsafe nextPlacement increment before any debit. Preserve original nine families and geometry qualification. Scratch only during root source freeze; then owned module/test/receipt writes when released.",
+  "routes": [
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"task\": \"Luna bounded I010 residual repair after Sol retest: reject cross-phase stored placement provenance and unsafe nextPlacement increment before any debit. Preserve original nine families and geometry qualification. Scratch only during root source freeze; then owned module/test/receipt writes when released.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching\",\n    \"latencyMs\": 0.16249999776482582,\n    \"throughput\": \"6154 routes/s\"\n  },\n  \"matchedPattern\": \"keyword-fallback\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"bugfix-task\",\n      \"score\": 0.13\n    },\n    {\n      \"pattern\": \"api-task\",\n      \"score\": 0.12\n    },\n    {\n      \"pattern\": \"frontend-task\",\n      \"score\": 0.12\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"tester\",\n    \"confidence\": 0.95,\n    \"reason\": \"Task contains keywords matching tester specialization\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"reviewer\",\n      \"confidence\": 0.85,\n      \"reason\": \"Alternative agent for reviewer capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.95,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": null,\n  \"embedder\": \"hash\"\n}"
+        }
+      ],
+      "isError": false
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"model\": \"opus\",\n  \"confidence\": 0.5013320158960287,\n  \"uncertainty\": 0.7324311920982465,\n  \"complexity\": 0.3603945054945055,\n  \"reasoning\": \"Complexity: 36% | Confidence: 50% | Model: opus - Most capable for complex reasoning | Cost: 1x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 1.9461303296703298\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 1.641760615384615\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 99.70000013709068,\n  \"costMultiplier\": 1,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+        }
+      ],
+      "isError": false
+    }
+  ],
+  "actualWorker": "/root/items_lane",
+  "actualModel": "existing authorized Luna",
+  "fallback": "Reuse existing authorized role; router advisory only, no new provider/spend."
+}

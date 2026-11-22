@@ -1,0 +1,36 @@
+{
+  "at": "2026-11-22T08:23:42.733Z",
+  "task": "I010 crossing ward independent source contract",
+  "recommendations": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Independent read-only I010 item source contract for D203 Vigil Candle and D259 Duct Tape Roll, inspect existing crossing ward interpreters and Luna selection; select source-faithful minimal reuse, exact edge tests. No gameplay writes during Queen freeze.\",\n  \"routing\": {\n    \"method\": \"semantic-pure-js\",\n    \"backend\": \"pure JS (cosine similarity)\",\n    \"latencyMs\": 0.2313999980688095,\n    \"throughput\": \"4322 routes/s\"\n  },\n  \"matchedPattern\": \"performance-task\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"performance-task\",\n      \"score\": 0.46\n    },\n    {\n      \"pattern\": \"feature-task\",\n      \"score\": 0.45\n    },\n    {\n      \"pattern\": \"memory-task\",\n      \"score\": 0.42\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"performance-engineer\",\n    \"confidence\": 0.46,\n    \"reason\": \"Semantic similarity to \\\"performance-task\\\" pattern (46%)\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"coder\",\n      \"confidence\": 0.36,\n      \"reason\": \"Alternative agent for coder capabilities\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.26,\n      \"reason\": \"Alternative agent for tester capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.46,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"performance-engineer\",\n      \"coder\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"opus\",\n  \"confidence\": 0.5154980711095292,\n  \"uncertainty\": 0.6741340235811984,\n  \"complexity\": 0.30216691729323303,\n  \"reasoning\": \"Complexity: 30% | Confidence: 52% | Model: opus - Most capable for complex reasoning | Cost: 1x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"haiku\",\n      \"score\": 2.32651705263158\n    },\n    {\n      \"model\": \"sonnet\",\n      \"score\": 1.6317013533834586\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 109.20000076293945,\n  \"costMultiplier\": 1,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "actual": {
+    "agent": "/root/sol_contracts",
+    "model": "existing authorized Sol reviewer",
+    "reason": "Semantic route weak (46% performance match), model route heuristic. Reuse idle authorized source reviewer with repository context; no provider change or new spend.",
+    "writes": "ops/haunt-build/reviews/sol-i010-crossing-ward-source-contract.json only; no gameplay or queue writes."
+  }
+}

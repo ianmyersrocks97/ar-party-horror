@@ -1,0 +1,16 @@
+{
+  "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "1b5daecc9d5e4459cb39dd38af44b410fb443b6dcad0a3fc1c5b02e086502850",
+  "gameplay-dev/minotaur-scene/sandbox/content/index.html": "6b50e422c7f2d64903d4863e3e21704c7fe6adeba80d9b12dcd26f2cba41e985",
+  "gameplay-dev/minotaur-scene/sandbox/content/style.css": "3b857d0a546c8070bfd7a0b191aba57018f3f109702e1ea7dfc85beeb6efb83c",
+  "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "36fdc913a7b24d21c058adaa295a0f98367adb3fe374eefcceac50ed01c09641",
+  "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.cjs": "a08389f0ecd8b38986c4b99e806c520c65d88c739473d5fb4d2c4fa5ad375a0e",
+  "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc",
+  "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "fc00ce6ffd514b1e2e0529816b2058330058dae12e038f95e5d9e6ae9512b23b",
+  "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "84a302420c0f252c04f820fd7df85b044a0d304dc5049c055a4e78cd251786b9",
+  "gameplay-dev/minotaur-scene/sandbox/content/item-effects-batch2.json": "f3041bc1d378f8c211e6522adeb7feecdb209fb150c587afca0f7a9c7f422af7",
+  "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "10ab0a3b409b259bb8aefef5ce3d67e2b4e8247f4d156ea773bbb428d8851c57",
+  "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "e2f6034440e67d68ef11fa749534092d9167fd10e5352c56c8b173b8ba26fcde",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "79ab1783a2308de2633afcd955514892c44c108f3caa7e0c69671d9d27f0a1a9",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+  "gameplay-dev/minotaur-scene/server.cjs": "7991a5ea9ff3cf424109b314a28fe72ab18f9f57ef9ce6619dadef5d976bfac3"
+}

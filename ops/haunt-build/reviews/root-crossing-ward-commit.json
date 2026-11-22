@@ -1,0 +1,44 @@
+{
+  "schema": "haunt-build/root-crossing-ward-commit/1",
+  "at": "2026-11-22T09:33:55.567885+00:00",
+  "status": "SCOPED_ACCEPTED_COMMIT_PENDING",
+  "base": "dd13aff5c5318c0aedabea64fe2bad7ed915edbb",
+  "sourceHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "7b183abb0283ad4bd487ba9188503c03617688a8a9f98220424fa16e91246c11",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "8e20adf5516d5e62de64cd9f754ce3bfd1b41d3be671b3e6b49336446f5e07c4",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "96ccf7ab3bdeea3756e59e7372079509def57a2be8da1f8d5f5a4549a02c2f6a",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "63653b62e00f4398d530b23bb8770005deefd10af6e6b9efd0b4e7c1a1a13ebe",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "6371e707314b3634371d877b4e0b89e64ea5ed5425635ce7de377af7d2543e82",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "398aefb31f99593c98f34849c34e730892d2840a5e453a4c00e9acee5a60bf23",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs": "ded38427b17ce331e8fb524d6cf8ac8104240195cce4f8668c7c5773224d3578",
+    "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "85cdcf784762f65b15bd02bf82f804ff7a53a77cde30c294cfd452211fa630ff",
+    "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "cb36f242248c573b5d9f4e79eef5797831146429da2746fbe0a360e2e6d8867e",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "5d7abf3562c148114da09567cfc0e0dd7bd1f472c6079d6ece2574adb019e1c2",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "cd48ebb4ea3be698482bbd6c8cd620b88bc37ea447d05843e2288a3321dcc995",
+    "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "d650f1270a57190da09738c2bcb00161ac390ed76b835fa389a7e49e61de1fad",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-runtime.test.cjs": "ba90a474f9255c1a22054305f89fec65abb1ffeef6c6a40f50f46adfcac78a5c",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-runtime.test.cjs": "afe846d7a067c4a31e0fa29de44e2cfe19a127babaa6d0fe5612f79ea11cd25d",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items-runtime.test.cjs": "9b92055597cdb4dc35f3b7c3e3f53c726e66ed5bae4b3c7c55559d45eb2a1bd4",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs": "634c1518eeb6b61ad32b3ac4042916b64813f81699c2a49fc9dd592fdf3f816f",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-runtime.test.cjs": "1346e5126b98dc7628884fe9a75f2c1936d0b305ad42327fff2f16f3e25c6246",
+    "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.cjs": "cfe1813a6aa481c757368b4825c53bafae26185bd47a09eb10bcea13f1e6bda9",
+    "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.json": "48f521453ed5e7ccedbbf26cd4b590d27941b958743bdf2cc4e31bb4ebafd8c3",
+    "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.test.cjs": "4af91a4f12075575e2d4433eed90021d6cb66e6b3c48f730c30ad603d657b801",
+    "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-runtime.cjs": "1c1b722e5e4f899e44ff913afdd7549ed8ebab767d6ecca9c98e9d54305ffef3",
+    "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-runtime.test.cjs": "1df665de08f92922dd24493c35c239173da20ee39368cc5b1381dc20294cd8c4",
+    "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward.browser.test.cjs": "a1ab29c044b67b0de61c635168ff6b0396df98af903126207d094d53dfb3425a"
+  },
+  "candidate": {
+    "path": "ops/haunt-build/reviews/root-crossing-ward-crossing-repair.json",
+    "sha256": "a4a68b235e160dbf48dc36b1b60d7f3ea635bb46ff7a1bb901496c20a4fe7923"
+  },
+  "independentReview": {
+    "path": "ops/haunt-build/reviews/terra-crossing-ward-consumer-retest.json",
+    "sha256": "26baa2b8d074862b5148b67ad55dfba6cfb81b546833380c05f6022917599539"
+  },
+  "actualCommittedChecks": "PENDING",
+  "freshPhoneVisualCheck": "Root inspected repaired minotaur-room-a-candle-phone.png:390px controls readable, candle anchor reported.",
+  "limits": [
+    "DEV consumer only. No persistent restart, push, physical-phone, Grok or SYSTEM_VERIFIED claim."
+  ]
+}

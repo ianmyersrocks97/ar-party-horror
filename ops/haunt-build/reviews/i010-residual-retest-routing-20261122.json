@@ -1,0 +1,27 @@
+{
+  "at": "2026-11-22T09:13:58.569Z",
+  "task": "Sol independently retest I010 two saved-state residual guards after Luna live candidate seals, preserving all nine prior predicate families and accepted geometry policy. Then review root I010 consumer plan for use/retry context, authoritative monster crossing and light, checkpoint privacy and migrations. No content writes.",
+  "routes": [
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"task\": \"Sol independently retest I010 two saved-state residual guards after Luna live candidate seals, preserving all nine prior predicate families and accepted geometry policy. Then review root I010 consumer plan for use/retry context, authoritative monster crossing and light, checkpoint privacy and migrations. No content writes.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching (no match)\",\n    \"latencyMs\": 0.21480000019073486,\n    \"throughput\": \"4655 routes/s\"\n  },\n  \"matchedPattern\": \"no-match-default\",\n  \"matched\": false,\n  \"reason\": \"no-match-default\",\n  \"note\": \"No keyword or learned pattern matched.\",\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"performance-task\",\n      \"score\": 0.22\n    },\n    {\n      \"pattern\": \"refactor-task\",\n      \"score\": 0.12\n    },\n    {\n      \"pattern\": \"memory-task\",\n      \"score\": 0.1\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"coder\",\n    \"confidence\": 0.3,\n    \"reason\": \"Nothing matched; default suggestion only. No keyword or learned pattern matched.\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"researcher\",\n      \"confidence\": 0.2,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.1,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": null,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"coder\",\n      \"researcher\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+        }
+      ],
+      "isError": false
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"model\": \"opus\",\n  \"confidence\": 0.6936266440954348,\n  \"uncertainty\": 0.3231613701527132,\n  \"complexity\": 0.465951948051948,\n  \"reasoning\": \"Complexity: 47% | Confidence: 69% | Model: opus - Most capable for complex reasoning | Cost: 1x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 2.516140519480519\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.06809610389610399\n    }\n  ],\n  \"inferenceTimeUs\": 98.2000008225441,\n  \"costMultiplier\": 1,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+        }
+      ],
+      "isError": false
+    }
+  ],
+  "actualWorker": "/root/sol_contracts",
+  "actualModel": "existing authorized Sol",
+  "fallback": "Retain existing independent reviewer, no provider/spend change."
+}

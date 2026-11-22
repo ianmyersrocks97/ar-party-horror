@@ -1,0 +1,126 @@
+{
+  "schema": "haunt-build/root-crossing-ward-crossing-repair/1",
+  "at": "2026-11-22T09:30:27.650060+00:00",
+  "status": "FROZEN_FOR_INDEPENDENT_RETEST",
+  "baseCommit": "dd13aff5c5318c0aedabea64fe2bad7ed915edbb",
+  "sourceHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "7b183abb0283ad4bd487ba9188503c03617688a8a9f98220424fa16e91246c11",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "8e20adf5516d5e62de64cd9f754ce3bfd1b41d3be671b3e6b49336446f5e07c4",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "96ccf7ab3bdeea3756e59e7372079509def57a2be8da1f8d5f5a4549a02c2f6a",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "63653b62e00f4398d530b23bb8770005deefd10af6e6b9efd0b4e7c1a1a13ebe",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "6371e707314b3634371d877b4e0b89e64ea5ed5425635ce7de377af7d2543e82",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "398aefb31f99593c98f34849c34e730892d2840a5e453a4c00e9acee5a60bf23",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs": "ded38427b17ce331e8fb524d6cf8ac8104240195cce4f8668c7c5773224d3578",
+    "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "85cdcf784762f65b15bd02bf82f804ff7a53a77cde30c294cfd452211fa630ff",
+    "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "cb36f242248c573b5d9f4e79eef5797831146429da2746fbe0a360e2e6d8867e",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "5d7abf3562c148114da09567cfc0e0dd7bd1f472c6079d6ece2574adb019e1c2",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "cd48ebb4ea3be698482bbd6c8cd620b88bc37ea447d05843e2288a3321dcc995",
+    "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "d650f1270a57190da09738c2bcb00161ac390ed76b835fa389a7e49e61de1fad",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-runtime.test.cjs": "ba90a474f9255c1a22054305f89fec65abb1ffeef6c6a40f50f46adfcac78a5c",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-runtime.test.cjs": "afe846d7a067c4a31e0fa29de44e2cfe19a127babaa6d0fe5612f79ea11cd25d",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items-runtime.test.cjs": "9b92055597cdb4dc35f3b7c3e3f53c726e66ed5bae4b3c7c55559d45eb2a1bd4",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs": "634c1518eeb6b61ad32b3ac4042916b64813f81699c2a49fc9dd592fdf3f816f",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-runtime.test.cjs": "1346e5126b98dc7628884fe9a75f2c1936d0b305ad42327fff2f16f3e25c6246",
+    "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.cjs": "cfe1813a6aa481c757368b4825c53bafae26185bd47a09eb10bcea13f1e6bda9",
+    "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.json": "48f521453ed5e7ccedbbf26cd4b590d27941b958743bdf2cc4e31bb4ebafd8c3",
+    "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.test.cjs": "4af91a4f12075575e2d4433eed90021d6cb66e6b3c48f730c30ad603d657b801",
+    "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-runtime.cjs": "1c1b722e5e4f899e44ff913afdd7549ed8ebab767d6ecca9c98e9d54305ffef3",
+    "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-runtime.test.cjs": "1df665de08f92922dd24493c35c239173da20ee39368cc5b1381dc20294cd8c4",
+    "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward.browser.test.cjs": "a1ab29c044b67b0de61c635168ff6b0396df98af903126207d094d53dfb3425a"
+  },
+  "finding": {
+    "path": "ops/haunt-build/reviews/terra-crossing-ward-consumer-review.json",
+    "sha256": "6427bf75b969ecc023b9f9e663b0b28cdf9018838e27d258102e5d4e752c8470",
+    "id": "I010-CROSSING-AUTHORITY-BOUNDARY"
+  },
+  "repair": [
+    "Capture exact state/room/monster map/object and semantic authority plus crossing ward store/placements before first clock; validate after that callback. Preserve all callback changes without applying movement.",
+    "Use one validated timestamp for every predicate and movement/trail/alarm commit on the actual runtime, retaining identity-sensitive module authority. Defer observer events until completion; restore hooks only if still owned.",
+    "Retain machine disable/distraction, expiry, both directions/species, one-use world wards, Hunter trail and alarm semantics. No generic tick or transaction rewrite."
+  ],
+  "checks": [
+    {
+      "label": "probe",
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "ops/haunt-build/test_runs/i010-independent-consumer/probe.cjs"
+      ],
+      "exitCode": 0,
+      "sourceChanges": [],
+      "log": "ops\\haunt-build\\test_runs\\i010-crossing-repair-20261122\\probe.tap",
+      "logSha256": "ddaf71c8d0f41c0746e27e056b366159b5921dcb2c3215301b992e1075c08837",
+      "phoneBefore": {},
+      "phoneAfter": {},
+      "historicalPhoneRestoredExactly": true
+    },
+    {
+      "label": "regression",
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.test.cjs"
+      ],
+      "exitCode": 0,
+      "sourceChanges": [],
+      "log": "ops\\haunt-build\\test_runs\\i010-crossing-repair-20261122\\regression.tap",
+      "logSha256": "c24251d0c0a6f01317a9fdfc1792cb8facb0035d858ca6307f9104906a47cdb7",
+      "phoneBefore": {},
+      "phoneAfter": {},
+      "historicalPhoneRestoredExactly": true
+    },
+    {
+      "label": "phone",
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward.browser.test.cjs"
+      ],
+      "exitCode": 0,
+      "sourceChanges": [],
+      "log": "ops\\haunt-build\\test_runs\\i010-crossing-repair-20261122\\phone.tap",
+      "logSha256": "faa76726feb3d517924ce97ab1fe02213fc25caa2d32d8697daa749edec6db17",
+      "phoneBefore": {
+        "ops/haunt-build/test_runs/browser-crossing-ward/minotaur-room-a-candle-phone.png": "560e1b8638624bb6d0a83fdbb31ff11ae1ac78a4b3706072eff24c74ad8c8233",
+        "ops/haunt-build/test_runs/browser-crossing-ward/minotaur-room-a-candle-scene.png": "e983b3bf42da19ee9f42b687882a19ec59ce9bdc5a9fdd928ce481b3fe9a8191",
+        "ops/haunt-build/test_runs/browser-crossing-ward/minotaur-room-a-tape-phone.png": "4147e5d63c9d8b32c8f8a89e228332160be2efc2b4ba4a179dc9aede3ac0b297",
+        "ops/haunt-build/test_runs/browser-crossing-ward/minotaur-room-a-tape-scene.png": "1d6e0c82375acf40874f0f8cc2c05004d423e5f86f6a18406db03b0c48ffc15e",
+        "ops/haunt-build/test_runs/browser-crossing-ward/minotaur-room-a-trace.zip": "b669fd432b4086e6f06b282f7307f80a53b2af3fe780b6663a1263520aeb2f10",
+        "ops/haunt-build/test_runs/browser-crossing-ward/minotaur-room-b-candle-phone.png": "2c180133196e6293a4b72cc45833f12863865a85fa819e39a901f1a27e9565ea",
+        "ops/haunt-build/test_runs/browser-crossing-ward/minotaur-room-b-candle-scene.png": "5f769eb8b70659950888ade58425b6681bcbcbd948e44502230a3e7f5f1be90c",
+        "ops/haunt-build/test_runs/browser-crossing-ward/minotaur-room-b-tape-phone.png": "24fc2f02620ea74db8498c73253d00adf1ad20e8e4299043bac63014a7da8f7e",
+        "ops/haunt-build/test_runs/browser-crossing-ward/minotaur-room-b-tape-scene.png": "d10586cd3cef0af1d362821f275a371b1c0e89fb8355facd53698cf748e96e5c",
+        "ops/haunt-build/test_runs/browser-crossing-ward/minotaur-room-b-trace.zip": "38d86973a1f7cffb5e28e6c7111f5af0883f1e71b4c7135f5e0965e39a13955e"
+      },
+      "phoneAfter": {
+        "ops/haunt-build/test_runs/browser-crossing-ward/minotaur-room-a-candle-phone.png": "1eb5a74bb4352e63fd570865bec248550398d5a48fe0cb50ec73cdde33b1262f",
+        "ops/haunt-build/test_runs/browser-crossing-ward/minotaur-room-a-candle-scene.png": "e983b3bf42da19ee9f42b687882a19ec59ce9bdc5a9fdd928ce481b3fe9a8191",
+        "ops/haunt-build/test_runs/browser-crossing-ward/minotaur-room-a-tape-phone.png": "4147e5d63c9d8b32c8f8a89e228332160be2efc2b4ba4a179dc9aede3ac0b297",
+        "ops/haunt-build/test_runs/browser-crossing-ward/minotaur-room-a-tape-scene.png": "1d6e0c82375acf40874f0f8cc2c05004d423e5f86f6a18406db03b0c48ffc15e",
+        "ops/haunt-build/test_runs/browser-crossing-ward/minotaur-room-a-trace.zip": "e34595de89259b2dabf48362ba795fa0214be54626fd0162a46977f23dfffdcb",
+        "ops/haunt-build/test_runs/browser-crossing-ward/minotaur-room-b-candle-phone.png": "1cc15cfa1b381226f823cf15d11d3d53ec02368c03ab46b7470a12326a813987",
+        "ops/haunt-build/test_runs/browser-crossing-ward/minotaur-room-b-candle-scene.png": "5f769eb8b70659950888ade58425b6681bcbcbd948e44502230a3e7f5f1be90c",
+        "ops/haunt-build/test_runs/browser-crossing-ward/minotaur-room-b-tape-phone.png": "24fc2f02620ea74db8498c73253d00adf1ad20e8e4299043bac63014a7da8f7e",
+        "ops/haunt-build/test_runs/browser-crossing-ward/minotaur-room-b-tape-scene.png": "d10586cd3cef0af1d362821f275a371b1c0e89fb8355facd53698cf748e96e5c",
+        "ops/haunt-build/test_runs/browser-crossing-ward/minotaur-room-b-trace.zip": "2e438bf4695e4954b57836cfbf3d15e0e4e8e2057a9faa01f75719f17113d5ac"
+      },
+      "historicalPhoneRestoredExactly": true
+    }
+  ],
+  "focused": {
+    "path": "ops/haunt-build/test_runs/i010-consumer-20261122/focused-repair-v1-result.json",
+    "sha256": "527b234545f48a6518cf37aa7ddea1fe0d02b700799a262a507a7d1daf9cf512",
+    "result": "188 passed, 0 failed; test alarm fixture label corrected to canonical D216 afterwards; fresh regression run binds final test bytes."
+  },
+  "limits": [
+    "Local DEV consumer only; no physical phone, Grok, SYSTEM_VERIFIED or public release claim."
+  ]
+}

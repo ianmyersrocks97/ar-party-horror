@@ -1,0 +1,104 @@
+{
+  "schema": "robot-haunt-definitions/1",
+  "sourceRefs": [
+    {
+      "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+      "sha256": "BC5898E013E4C72B74BCC339CC4931FEE9F642A1657AFE6879C70ACACEB99AEB",
+      "lines": "78-87,378-387"
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+      "sha256": "57B6E81F25E720A9E7D17FE9C9FCA53DA9D2324A989AE861E4236188FEC7184B",
+      "lines": "210"
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md",
+      "sha256": "64A37F2FA2914F2D6C8C39DF0BE6DDF755EA9D1FBDA8EA57B2FF75B01564806A",
+      "lines": "398"
+    }
+  ],
+  "status": "DESIGN DRAFT",
+  "claim": "Three source-linked H10 finale mechanics candidates. H10-02 has an evidence-only trusted producer with unresolved narrative/time inputs; H10-03 has an optional D261 shortcut and unresolved generic hold timing. This is not a complete playable haunt.",
+  "scenarios": [
+    {
+      "id": "finale:H10-01",
+      "sourceHauntId": "H10-01",
+      "name": "Talos Defuse",
+      "placementStatus": "SIMULATED_NAMED_ROLE_ONLY_FINAL_ANCHOR_NOT_SOURCE_MAPPED",
+      "minimumPlayers": 1,
+      "soloPolicy": "SOLO_HARD_MUST_BE_DECLARED_BEFORE_START",
+      "bossHp": { "party": 200, "solo": 100, "status": "R3_H10_SOURCE_VALUE_STATUS_UNSPECIFIED" },
+      "roles": { "defuse": "spine", "ankle": "tribute-door" },
+      "parameters": {
+        "stunDamage": { "value": 50, "windowMs": 5000, "stunDurationMs": 2000, "status": "LOCKED_SHARED_THRESHOLD" },
+        "fellGate": { "value": "actual-runtime-suppression-event", "status": "SOURCE_PHASE_GATE" },
+        "defuseDurationMs": { "value": 5000, "status": "SOURCE_EXPLICIT_H10_5S" },
+        "segmentDurationMs": { "value": null, "sourceValueMs": 45000, "status": "DRAFT_SCHEDULE_BLOCKED" }
+      }
+    },
+    {
+      "id": "finale:H10-02",
+      "sourceHauntId": "H10-02",
+      "name": "Android Third Call Shutdown",
+      "placementStatus": "SIMULATED_NAMED_ROLE_ONLY_VENT_CALL_PROOF_AND_FINAL_ANCHOR_NOT_SOURCE_MAPPED",
+      "minimumPlayers": 1,
+      "soloPolicy": "SOLO_HARD_MUST_BE_DECLARED_BEFORE_START",
+      "bossHp": { "party": 200, "solo": 100, "status": "R3_H10_SOURCE_VALUE_STATUS_UNSPECIFIED" },
+      "roles": { "call-bait": "spine", "vent-cut": "corner-a", "proof-capture": "hall-fork", "defuse": "spine" },
+      "parameters": {
+        "callSequence": { "value": null, "status": "TRUSTED_ORDINAL_DERIVED_CALL_LORE_STILL_UNSPECIFIED" },
+        "segmentDurationMs": { "value": null, "sourceValueMs": 45000, "status": "DRAFT_SCHEDULE_BLOCKED" },
+        "ventCutDurationMs": { "value": null, "status": "NO_SOURCE_DURATION" },
+        "shutdownOverlapDurationMs": { "value": null, "status": "NO_SOURCE_DURATION" },
+        "defuseDurationMs": { "value": 5000, "status": "SOURCE_EXPLICIT_H10_5S" },
+        "androidReturnSpeed": { "value": null, "status": "PROPOSED_UNQUANTIFIED" },
+        "thirdCallShutdownStep": { "value": "three distinct roles: third call/mimic copy, vent cut as Android arrives, Volume DOWN photo-or-sound proof plus core pull while down", "status": "SOURCE_SEQUENCE_NO_DURATION_NO_FULL_HAUNT_WIN" }
+      }
+    },
+    {
+      "id": "finale:H10-03",
+      "sourceHauntId": "H10-03",
+      "name": "Mech Core Word Defuse",
+      "placementStatus": "SIMULATED_NAMED_ROLE_ONLY_CHEST_CORE_TRAITOR_AND_FINAL_ANCHOR_NOT_SOURCE_MAPPED",
+      "minimumPlayers": 4,
+      "soloPolicy": "IMPOSSIBLE_SOLO_DECLARE_BEFORE_START",
+      "bossHp": { "party": 200, "solo": null, "status": "SOURCE_SAYS_200_NOT_SOLOABLE" },
+      "roles": { "core-word": "mouth", "watcher": "spine", "defuse": "spine" },
+      "parameters": {
+        "stunDamage": { "value": 50, "windowMs": 5000, "minimumDistinctStunners": 2, "stunDurationMs": 2000, "status": "LOCKED_SHARED_THRESHOLD_PLUS_H10_03_SOURCE" },
+        "coreHoldMs": { "value": 3000, "status": "SOURCE_EXPLICIT_H10_3S" },
+        "defuseDurationMs": { "value": 5000, "status": "SOURCE_EXPLICIT_H10_5S" },
+        "coreWordId": { "value": null, "status": "REQUIRED_TYPED_INPUT_SOURCE_WORD_UNSPECIFIED" },
+        "coreHoldAcrossFalls": { "value": null, "status": "SPEC_BLOCKED_2S_STUN_VS_3S_CORE_HOLD" },
+        "D261Shortcut": { "itemId": "D261", "sanity": 10, "uses": 3, "cooldownMs": 20000, "shutdownMs": 10000, "status": "DRAFT_OPTIONAL_SHORTCUT_CALLER_OWNS_COST_AND_STOCK" },
+        "segmentDurationMs": { "value": null, "sourceValueMs": 45000, "status": "DRAFT_SCHEDULE_BLOCKED" }
+      }
+    }
+  ],
+  "devFixtures": [
+    {
+      "fixtureId": "robot-dev-room-a-v1",
+      "roomId": "minotaur-room-a",
+      "layoutLabel": "Ash Hall",
+      "anchors": {
+        "hall": [2, 0, 2], "hall-fork": [5, 0, 2], "tribute-door": [8, 0, 2],
+        "spine": [5, 0, 5], "corner-a": [2, 0, 5], "corner-b": [2, 0, 8], "mouth": [8, 0, 5]
+      },
+      "devCoreWordId": "robot-core-word-fixture-a",
+      "devCoreTargetId": "robot-glowing-core-fixture-a",
+      "simulated": true
+    },
+    {
+      "fixtureId": "robot-dev-room-b-v1",
+      "roomId": "minotaur-room-b",
+      "layoutLabel": "Ritual Reversal",
+      "anchors": {
+        "hall": [2, 0, 10], "hall-fork": [5, 0, 10], "tribute-door": [8, 0, 10],
+        "spine": [5, 0, 7], "corner-a": [2, 0, 7], "corner-b": [2, 0, 4], "mouth": [8, 0, 7]
+      },
+      "devCoreWordId": "robot-core-word-fixture-b",
+      "devCoreTargetId": "robot-glowing-core-fixture-b",
+      "simulated": true
+    }
+  ]
+}

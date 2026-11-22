@@ -1,0 +1,37 @@
+{
+  "version": "haunt-ward-items/1",
+  "sourceDocument": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+  "sourceHash": "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779",
+  "l14OverrideDocument": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+  "l14OverrideHash": "57B6E81F25E720A9E7D17FE9C9FCA53DA9D2324A989AE861E4236188FEC7184B",
+  "items": [
+    {"id":"D02","name":"Holy Water","status":"DRAFT","uses":2,"cooldownMs":20000,"sanityCost":10,"target":"anchor:self","operation":"cleanse_anchor_curse","sourceLine":59,"sourceText":"Splash purify one anchor, clear a curse on it."},
+    {"id":"D19","name":"Tulsi Leaf","status":"DRAFT","uses":2,"cooldownMs":20000,"sanityCost":10,"target":"anchor:self","operation":"cleanse_anchor_curse","reskinOf":"D02","sourceLine":76,"sourceText":"Tulsi water — purify one anchor / clear a curse, same as Holy Water."},
+    {"id":"D23","name":"Zamzam Water","status":"DRAFT","uses":2,"cooldownMs":20000,"sanityCost":10,"target":"anchor:self","operation":"cleanse_anchor_curse","reskinOf":"D02","sourceLine":80,"sourceText":"Purify one anchor / clear a curse, same as Holy Water."},
+    {"id":"D46","name":"Baptism Towel","status":"DRAFT","uses":1,"cooldownMs":20000,"sanityCost":10,"target":"curse:anchor-or-player-at-self","operation":"cleanse_one_curse","sourceLine":103,"sourceText":"Wrap a cursed anchor or a cursed player: cleanse it, clear one curse"},
+    {"id":"D77","name":"Zen Garden Rake","status":"DRAFT","uses":2,"cooldownMs":20000,"sanityCost":10,"target":"self","operation":"cleanse_self_curse","sourceLine":134,"sourceText":"Rake a small circle in the sand at an anchor: let go of one curse or affliction clinging to you (clear one curse on yourself)"},
+    {"id":"D93","name":"Herbal Bundle","status":"DRAFT","uses":2,"cooldownMs":20000,"sanityCost":10,"target":"curse:anchor-or-player-at-self","operation":"cleanse_one_curse","sourceLine":150,"sourceText":"Cleanse: wash one anchor with the herbs — purify it, or clear one curse from a player standing at it"},
+    {"id":"D18","name":"Om Pendant","status":"DRAFT","uses":2,"cooldownMs":20000,"sanityCost":10,"target":"room","operation":"silence_fake_whispers","durationMs":20000,"sourceLine":75,"sourceText":"Chant Om — steady the room and silence fake whispers for 20s."},
+    {"id":"D25","name":"Calligraphy Plaque","status":"DRAFT","uses":2,"cooldownMs":20000,"sanityCost":10,"target":"door:self","operation":"ward_demon_entry_for_phase","sourceLine":82,"sourceText":"Plaque on a door seals that anchor against demon entry for one phase (Ward)."},
+    {"id":"D70","name":"Shabbat Candles","status":"DRAFT","uses":2,"cooldownMs":20000,"sanityCost":10,"target":"anchor:self","operation":"anchor_sanity_circle","sanityPerPulse":10,"pulseMs":10000,"lifetime":"phase","sourceLine":127,"sourceText":"Light at an anchor: create a safe light circle where sanity recovers (+10 Sanity per 10s inside) for one phase"},
+    {"id":"D78","name":"Buddha Statue Token","status":"DRAFT","uses":1,"cooldownMs":20000,"sanityCost":10,"target":"room","operation":"room_calm_ghost_ward","sanityPerPulse":10,"pulseMs":10000,"lifetime":"phase","sourceLine":135,"sourceText":"Place the statue: create a calm zone where sanity recovers (+10 per 10s) and ghosts cannot enter for one phase"},
+    {"id":"D95","name":"Ancestor Candle","status":"DRAFT","uses":2,"cooldownMs":10000,"sanityCost":10,"target":"anchor:self","operation":"anchor_fake_noise_ward","lifetime":"phase","sourceLine":152,"sourceText":"Ward: light the candle at an anchor — that anchor is watched by the ancestors, and fake noises fail there for one phase"},
+    {"id":"D110","name":"Truth Seeker Notebook","status":"DRAFT","uses":2,"cooldownMs":20000,"sanityCost":10,"target":"anchor:self","operation":"anchor_truth_ward","lifetime":"phase","sourceLine":167,"sourceText":"Ward: write down what you saw — mark one anchor as checked, and fake noises and fake views fail at that anchor for one phase"},
+    {"id":"D163","name":"Baal Altar Token","status":"DRAFT","uses":2,"cooldownMs":10000,"sanityCost":10,"target":"threshold:self","operation":"threshold_monster_ward","lifetime":"phase","sourceLine":220,"sourceText":"Ward: set the altar at a door/mirror/window anchor — no monster can pass that anchor for 1 phase."},
+    {"id":"D175","name":"Border Wall Brick","status":"DRAFT","uses":2,"cooldownMs":10000,"sanityCost":10,"target":"door:self","operation":"threshold_monster_ward","lifetime":"phase","sourceLine":232,"sourceText":"Ward: raise a wall at a door anchor — no monster can pass that door for 1 phase."},
+    {"id":"D129","name":"House Token","status":"DRAFT","uses":2,"cooldownMs":10000,"sanityCost":10,"target":"anchor:self","operation":"anchor_monster_ward","durationMs":30000,"sourceLine":186,"sourceText":"Ward spell: claim one room as yours — the monster cannot enter that room's anchor for 30s."},
+    {"id":"D181","name":"Rainbow Flag","status":"DRAFT","uses":2,"cooldownMs":10000,"sanityCost":10,"target":"anchor:self","operation":"room_untargetable_for_phase","lifetime":"phase","sourceLine":238,"sourceText":"Ward: plant the flag at an anchor — no player in that room is targeted by the monster for 1 phase."},
+    {"id":"D187","name":"Safe Space Sign","status":"DRAFT","uses":2,"cooldownMs":10000,"sanityCost":10,"target":"door:self","operation":"room_sanity_regen","sanityPerPulse":2,"pulseMs":10000,"lifetime":"phase","sourceLine":244,"sourceText":"Ward: hang the sign on a door — that room is a safe room, and Sanity recovers +2 per 10s for everyone inside for 1 phase."},
+    {"id":"D05","name":"Scapular","status":"DRAFT","uses":1,"cooldownMs":null,"sanityCost":0,"target":"passive","operation":"first_dread_or_curse_half","multiplier":0.5,"lifetime":"haunt","sourceLine":62,"sourceText":"Passive ward — the first dread/curse hit each haunt deals −50% sanity damage."}
+  ],
+  "sourceNotes": [
+    "D02/D19/D23 are one canonical Holy Water effect with source-preserved names and costs.",
+    "D18's fake-whisper silence is implemented; the source also says 'steady the room' without specifying a measurable effect, so that clause remains blocked.",
+    "D77 is limited to the explicit 'clear one curse on yourself' clause; 'affliction' is undefined by the source.",
+    "D163 is implemented on the mapped tribute-door anchor; this lab has no source-backed mirror/window role mapping, so those placement alternatives remain blocked.",
+    "D175's only L14 mention proposes a secondary door-bar for another item and does not alter D175's source effect. L14 groups D70/D95 in a shared light family but supplies no effect override for either row.",
+    "D129's row says room, while its source reskin note distinguishes its one-anchor ward from the whole-room Bunker Key; this module applies the ward to the selected anchor.",
+    "D187 recovery is implemented; the source does not specify whether 'safe room' blocks monster entry, so no enemy exclusion is added.",
+    "D05's partial reduction supports explicit incoming cause dread or curse only. Scapular consumption is tracked once per haunt by the caller-provided haunt ID."
+  ]
+}

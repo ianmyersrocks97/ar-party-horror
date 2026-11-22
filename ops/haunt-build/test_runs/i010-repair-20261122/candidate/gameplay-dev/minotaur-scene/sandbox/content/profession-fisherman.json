@@ -1,0 +1,40 @@
+{
+  "schema": "profession-fisherman-p008/1",
+  "professionId": "profession-38",
+  "name": "Fisherman",
+  "status": "DRAFT",
+  "sourceStatus": "Canonical source rows; implementation remains a DRAFT candidate and does not promote tier availability.",
+  "source": {
+    "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "headingLine": 651,
+    "masterSha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "tiers": [
+      {
+        "tier": 1,
+        "line": 657,
+        "rowSha256": "b9f406a12a05ec7ca8bc83316408095c8bf3576eca0ec88bf9b6cd6485b66315",
+        "rowText": "| T1 | Patience | Stand still and quiet for 10s: restore 10 Sanity. (Once per round.) |"
+      },
+      {
+        "tier": 2,
+        "line": 658,
+        "rowSha256": "76cea7960c8d58c33254fcfcf1442000c6320db60858d45d28a43da444bed904",
+        "rowText": "| T2 | Patience | Stand still and quiet for 10s: restore 20 Sanity. (Once per round.) |"
+      },
+      {
+        "tier": 3,
+        "line": 659,
+        "rowSha256": "2de86222f877fe88fa2f76d9748bda74278881dd558c0bacb19aecb2b068e9bf",
+        "rowText": "| T3 | Patience | Stand still and quiet for 10s: restore 30 Sanity, and the monster cannot hear your heartbeat while you wait. (Once per round.) |"
+      }
+    ]
+  },
+  "candidateTiers": [1, 2],
+  "availableTiers": [],
+  "tiers": [
+    { "tier": 1, "status": "CANDIDATE_SOURCE_COMPLETE", "durationMs": 10000, "sanity": 10, "usesPerRound": 1 },
+    { "tier": 2, "status": "CANDIDATE_SOURCE_COMPLETE", "durationMs": 10000, "sanity": 20, "usesPerRound": 1 },
+    { "tier": 3, "status": "PENDING_DEPENDENCY", "available": false, "durationMs": 10000, "sanity": 30, "usesPerRound": 1, "blocker": "No authoritative heartbeat-noise producer and monster-hearing consumer exist; do not claim the heartbeat clause." }
+  ],
+  "integrationLimit": "This module exposes isolated runtime hooks only. Root must route real movement and scream interruption, round identity, ticking, state validation/reset, event publication, and UI/private snapshot before any tier is considered registered or playable."
+}

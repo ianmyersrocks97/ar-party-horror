@@ -1,0 +1,416 @@
+COMMAND ["node", "--test", "--test-concurrency=1", "--test-reporter=tap", "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.test.cjs", "ops/haunt-build/test_runs/i010-repair-20261122/corrected-probe.cjs", "ops/haunt-build/test_runs/i010-independent-retest/probe.cjs"]
+TAP version 13
+# Subtest: D203/D259 source rows, exact values, status, and UTF-8 hashes are preserved
+ok 1 - D203/D259 source rows, exact values, status, and UTF-8 hashes are preserved
+  ---
+  duration_ms: 2.34
+  type: 'test'
+  ...
+# Subtest: D203 is a paid ghost-only light ward in both approved room layouts, inclusive at expiry
+ok 2 - D203 is a paid ghost-only light ward in both approved room layouts, inclusive at expiry
+  ---
+  duration_ms: 10.0619
+  type: 'test'
+  ...
+# Subtest: D259 is a zero-cost, door-only all-monster seal in both layouts
+ok 3 - D259 is a zero-cost, door-only all-monster seal in both layouts
+  ---
+  duration_ms: 6.4327
+  type: 'test'
+  ...
+# Subtest: invalid target, actor, ownership, stock, cost, and cooldown reject before charge
+ok 4 - invalid target, actor, ownership, stock, cost, and cooldown reject before charge
+  ---
+  duration_ms: 2.8668
+  type: 'test'
+  ...
+# Subtest: opaque plans allow ordinary clock advance but reject forgery, state mutation, replay, and reset
+ok 5 - opaque plans allow ordinary clock advance but reject forgery, state mutation, replay, and reset
+  ---
+  duration_ms: 3.0503
+  type: 'test'
+  ...
+# Subtest: deployed ward survives item transfer and checkpoint validation is pure and strict
+ok 6 - deployed ward survives item transfer and checkpoint validation is pure and strict
+  ---
+  duration_ms: 1.4634
+  type: 'test'
+  ...
+# Subtest: STOP and backward clock do not expose active wards or permit placements
+ok 7 - STOP and backward clock do not expose active wards or permit placements
+  ---
+  duration_ms: 1.4622
+  type: 'test'
+  ...
+# Subtest: room edits are judged by approved geometry validation, without inventing fixed coordinates
+ok 8 - room edits are judged by approved geometry validation, without inventing fixed coordinates
+  ---
+  duration_ms: 3.832
+  type: 'test'
+  ...
+# Subtest: checkpoint placement phase must equal its bound store and current campaign phase
+ok 9 - checkpoint placement phase must equal its bound store and current campaign phase
+  ---
+  duration_ms: 2.1916
+  type: 'test'
+  ...
+# Subtest: exhausted safe placement counter rejects before payment and leaves checkpoint visible
+ok 10 - exhausted safe placement counter rejects before payment and leaves checkpoint visible
+  ---
+  duration_ms: 3.616
+  type: 'test'
+  ...
+# Subtest: each saved placement phase must match its current bound store phase: minotaur-room-a
+ok 11 - each saved placement phase must match its current bound store phase: minotaur-room-a
+  ---
+  duration_ms: 4.0042
+  type: 'test'
+  ...
+# Subtest: placement counter rollover is rejected atomically before charge: minotaur-room-a
+ok 12 - placement counter rollover is rejected atomically before charge: minotaur-room-a
+  ---
+  duration_ms: 2.2909
+  type: 'test'
+  ...
+# Subtest: each saved placement phase must match its current bound store phase: minotaur-room-b
+ok 13 - each saved placement phase must match its current bound store phase: minotaur-room-b
+  ---
+  duration_ms: 1.3758
+  type: 'test'
+  ...
+# Subtest: placement counter rollover is rejected atomically before charge: minotaur-room-b
+ok 14 - placement counter rollover is rejected atomically before charge: minotaur-room-b
+  ---
+  duration_ms: 1.1493
+  type: 'test'
+  ...
+# Subtest: source values, normal advancing clocks, actual-origin crossing, expiry, transfer and drop: minotaur-room-a
+ok 15 - source values, normal advancing clocks, actual-origin crossing, expiry, transfer and drop: minotaur-room-a
+  ---
+  duration_ms: 10.5837
+  type: 'test'
+  ...
+# Subtest: nonwritable resource and effect destination reject without partial payment: minotaur-room-a
+ok 16 - nonwritable resource and effect destination reject without partial payment: minotaur-room-a
+  ---
+  duration_ms: 3.3621
+  type: 'test'
+  ...
+# Subtest: paid commit must return before fallible event callback can replace current session: minotaur-room-a
+ok 17 - paid commit must return before fallible event callback can replace current session: minotaur-room-a
+  ---
+  duration_ms: 0.9007
+  type: 'test'
+  ...
+# Subtest: active Web FROZEN/WEB_REELED prevents voluntary item placement, no-Web/FREE controls: minotaur-room-a
+ok 18 - active Web FROZEN/WEB_REELED prevents voluntary item placement, no-Web/FREE controls: minotaur-room-a
+  ---
+  duration_ms: 2.532
+  type: 'test'
+  ...
+# Subtest: canonical anchor existence/placement/position guarded before pay; schema/frame/graph controls: minotaur-room-a
+ok 19 - canonical anchor existence/placement/position guarded before pay; schema/frame/graph controls: minotaur-room-a
+  ---
+  duration_ms: 3.6525
+  type: 'test'
+  ...
+# Subtest: missing campaign authority phase fails and stored placement binds original phase: minotaur-room-a
+ok 20 - missing campaign authority phase fails and stored placement binds original phase: minotaur-room-a
+  ---
+  duration_ms: 2.6963
+  type: 'test'
+  ...
+# Subtest: equal map clone itself harmless, detached prior-store mutation cannot enter commit: minotaur-room-a
+ok 21 - equal map clone itself harmless, detached prior-store mutation cannot enter commit: minotaur-room-a
+  ---
+  duration_ms: 1.5594
+  type: 'test'
+  ...
+# Subtest: restore source/item/actor/placement provenance strict with positive transfer controls: minotaur-room-a
+ok 22 - restore source/item/actor/placement provenance strict with positive transfer controls: minotaur-room-a
+  ---
+  duration_ms: 2.1552
+  type: 'test'
+  ...
+# Subtest: current authoritative monster origin and room enforced in pure crossing query: minotaur-room-a
+ok 23 - current authoritative monster origin and room enforced in pure crossing query: minotaur-room-a
+  ---
+  duration_ms: 1.285
+  type: 'test'
+  ...
+# Subtest: malformed source stock/cooldown rejected, valid zero-cost and expiry controls: minotaur-room-a
+ok 24 - malformed source stock/cooldown rejected, valid zero-cost and expiry controls: minotaur-room-a
+  ---
+  duration_ms: 2.2863
+  type: 'test'
+  ...
+# Subtest: opaque plans, clock callbacks/identity, reset/STOP and pure saved validation controls: minotaur-room-a
+ok 25 - opaque plans, clock callbacks/identity, reset/STOP and pure saved validation controls: minotaur-room-a
+  ---
+  duration_ms: 7.9018
+  type: 'test'
+  ...
+# Subtest: source values, normal advancing clocks, actual-origin crossing, expiry, transfer and drop: minotaur-room-b
+ok 26 - source values, normal advancing clocks, actual-origin crossing, expiry, transfer and drop: minotaur-room-b
+  ---
+  duration_ms: 5.8229
+  type: 'test'
+  ...
+# Subtest: nonwritable resource and effect destination reject without partial payment: minotaur-room-b
+ok 27 - nonwritable resource and effect destination reject without partial payment: minotaur-room-b
+  ---
+  duration_ms: 3.712
+  type: 'test'
+  ...
+# Subtest: paid commit must return before fallible event callback can replace current session: minotaur-room-b
+ok 28 - paid commit must return before fallible event callback can replace current session: minotaur-room-b
+  ---
+  duration_ms: 1.322
+  type: 'test'
+  ...
+# Subtest: active Web FROZEN/WEB_REELED prevents voluntary item placement, no-Web/FREE controls: minotaur-room-b
+ok 29 - active Web FROZEN/WEB_REELED prevents voluntary item placement, no-Web/FREE controls: minotaur-room-b
+  ---
+  duration_ms: 2.4638
+  type: 'test'
+  ...
+# Subtest: canonical anchor existence/placement/position guarded before pay; schema/frame/graph controls: minotaur-room-b
+ok 30 - canonical anchor existence/placement/position guarded before pay; schema/frame/graph controls: minotaur-room-b
+  ---
+  duration_ms: 2.7677
+  type: 'test'
+  ...
+# Subtest: missing campaign authority phase fails and stored placement binds original phase: minotaur-room-b
+ok 31 - missing campaign authority phase fails and stored placement binds original phase: minotaur-room-b
+  ---
+  duration_ms: 1.3159
+  type: 'test'
+  ...
+# Subtest: equal map clone itself harmless, detached prior-store mutation cannot enter commit: minotaur-room-b
+ok 32 - equal map clone itself harmless, detached prior-store mutation cannot enter commit: minotaur-room-b
+  ---
+  duration_ms: 1.0089
+  type: 'test'
+  ...
+# Subtest: restore source/item/actor/placement provenance strict with positive transfer controls: minotaur-room-b
+ok 33 - restore source/item/actor/placement provenance strict with positive transfer controls: minotaur-room-b
+  ---
+  duration_ms: 1.7113
+  type: 'test'
+  ...
+# Subtest: current authoritative monster origin and room enforced in pure crossing query: minotaur-room-b
+ok 34 - current authoritative monster origin and room enforced in pure crossing query: minotaur-room-b
+  ---
+  duration_ms: 1.0031
+  type: 'test'
+  ...
+# Subtest: malformed source stock/cooldown rejected, valid zero-cost and expiry controls: minotaur-room-b
+ok 35 - malformed source stock/cooldown rejected, valid zero-cost and expiry controls: minotaur-room-b
+  ---
+  duration_ms: 2.5525
+  type: 'test'
+  ...
+# Subtest: opaque plans, clock callbacks/identity, reset/STOP and pure saved validation controls: minotaur-room-b
+ok 36 - opaque plans, clock callbacks/identity, reset/STOP and pure saved validation controls: minotaur-room-b
+  ---
+  duration_ms: 4.8821
+  type: 'test'
+  ...
+# Subtest: source text bytes match actual referenced UTF8 rows, not only recorded hash label
+ok 37 - source text bytes match actual referenced UTF8 rows, not only recorded hash label
+  ---
+  duration_ms: 1.0686
+  type: 'test'
+  ...
+1..37
+# tests 37
+# suites 0
+# pass 37
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 380.9666
+COMMAND ["node", "--test", "--test-reporter=tap", "ops/haunt-build/test_runs/i010-independent-review/probe.cjs"]
+TAP version 13
+# Subtest: source values, normal advancing clocks, actual-origin crossing, expiry, transfer and drop: minotaur-room-a
+ok 1 - source values, normal advancing clocks, actual-origin crossing, expiry, transfer and drop: minotaur-room-a
+  ---
+  duration_ms: 8.9619
+  type: 'test'
+  ...
+# Subtest: nonwritable resource and effect destination reject without partial payment: minotaur-room-a
+ok 2 - nonwritable resource and effect destination reject without partial payment: minotaur-room-a
+  ---
+  duration_ms: 3.194
+  type: 'test'
+  ...
+# Subtest: paid commit must return before fallible event callback can replace current session: minotaur-room-a
+ok 3 - paid commit must return before fallible event callback can replace current session: minotaur-room-a
+  ---
+  duration_ms: 0.832
+  type: 'test'
+  ...
+# Subtest: active Web FROZEN/WEB_REELED prevents voluntary item placement, no-Web/FREE controls: minotaur-room-a
+ok 4 - active Web FROZEN/WEB_REELED prevents voluntary item placement, no-Web/FREE controls: minotaur-room-a
+  ---
+  duration_ms: 1.9077
+  type: 'test'
+  ...
+# Subtest: canonical anchor existence/placement/position guarded before pay; schema/frame/graph controls: minotaur-room-a
+not ok 5 - canonical anchor existence/placement/position guarded before pay; schema/frame/graph controls: minotaur-room-a
+  ---
+  duration_ms: 2.4962
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\i010-independent-review\\probe.cjs:19:2'
+  failureType: 'testCodeFailure'
+  error: '[{"label":"missing-anchor","accepted":false,"uses":2,"sanity":100},{"label":"moved-anchor","accepted":true,"uses":1,"sanity":90},{"label":"alias-placement","accepted":false,"uses":2,"sanity":100},{"label":"bad-schemaVersion","accepted":false,"uses":2,"sanity":100},{"label":"bad-frame","accepted":false,"uses":2,"sanity":100},{"label":"bad-graph","accepted":false,"uses":2,"sanity":100}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\i010-independent-review\probe.cjs:20:588)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: missing campaign authority phase fails and stored placement binds original phase: minotaur-room-a
+ok 6 - missing campaign authority phase fails and stored placement binds original phase: minotaur-room-a
+  ---
+  duration_ms: 1.7377
+  type: 'test'
+  ...
+# Subtest: equal map clone itself harmless, detached prior-store mutation cannot enter commit: minotaur-room-a
+ok 7 - equal map clone itself harmless, detached prior-store mutation cannot enter commit: minotaur-room-a
+  ---
+  duration_ms: 1.4966
+  type: 'test'
+  ...
+# Subtest: restore source/item/actor/placement provenance strict with positive transfer controls: minotaur-room-a
+ok 8 - restore source/item/actor/placement provenance strict with positive transfer controls: minotaur-room-a
+  ---
+  duration_ms: 1.8785
+  type: 'test'
+  ...
+# Subtest: current authoritative monster origin and room enforced in pure crossing query: minotaur-room-a
+ok 9 - current authoritative monster origin and room enforced in pure crossing query: minotaur-room-a
+  ---
+  duration_ms: 1.2401
+  type: 'test'
+  ...
+# Subtest: malformed source stock/cooldown rejected, valid zero-cost and expiry controls: minotaur-room-a
+ok 10 - malformed source stock/cooldown rejected, valid zero-cost and expiry controls: minotaur-room-a
+  ---
+  duration_ms: 2.459
+  type: 'test'
+  ...
+# Subtest: opaque plans, clock callbacks/identity, reset/STOP and pure saved validation controls: minotaur-room-a
+ok 11 - opaque plans, clock callbacks/identity, reset/STOP and pure saved validation controls: minotaur-room-a
+  ---
+  duration_ms: 5.7973
+  type: 'test'
+  ...
+# Subtest: source values, normal advancing clocks, actual-origin crossing, expiry, transfer and drop: minotaur-room-b
+ok 12 - source values, normal advancing clocks, actual-origin crossing, expiry, transfer and drop: minotaur-room-b
+  ---
+  duration_ms: 4.7804
+  type: 'test'
+  ...
+# Subtest: nonwritable resource and effect destination reject without partial payment: minotaur-room-b
+ok 13 - nonwritable resource and effect destination reject without partial payment: minotaur-room-b
+  ---
+  duration_ms: 3.2605
+  type: 'test'
+  ...
+# Subtest: paid commit must return before fallible event callback can replace current session: minotaur-room-b
+ok 14 - paid commit must return before fallible event callback can replace current session: minotaur-room-b
+  ---
+  duration_ms: 0.6487
+  type: 'test'
+  ...
+# Subtest: active Web FROZEN/WEB_REELED prevents voluntary item placement, no-Web/FREE controls: minotaur-room-b
+ok 15 - active Web FROZEN/WEB_REELED prevents voluntary item placement, no-Web/FREE controls: minotaur-room-b
+  ---
+  duration_ms: 1.5279
+  type: 'test'
+  ...
+# Subtest: canonical anchor existence/placement/position guarded before pay; schema/frame/graph controls: minotaur-room-b
+not ok 16 - canonical anchor existence/placement/position guarded before pay; schema/frame/graph controls: minotaur-room-b
+  ---
+  duration_ms: 2.3217
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\i010-independent-review\\probe.cjs:19:2'
+  failureType: 'testCodeFailure'
+  error: '[{"label":"missing-anchor","accepted":false,"uses":2,"sanity":100},{"label":"moved-anchor","accepted":true,"uses":1,"sanity":90},{"label":"alias-placement","accepted":true,"uses":1,"sanity":90},{"label":"bad-schemaVersion","accepted":false,"uses":2,"sanity":100},{"label":"bad-frame","accepted":false,"uses":2,"sanity":100},{"label":"bad-graph","accepted":false,"uses":2,"sanity":100}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\i010-independent-review\probe.cjs:20:588)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: missing campaign authority phase fails and stored placement binds original phase: minotaur-room-b
+ok 17 - missing campaign authority phase fails and stored placement binds original phase: minotaur-room-b
+  ---
+  duration_ms: 1.3648
+  type: 'test'
+  ...
+# Subtest: equal map clone itself harmless, detached prior-store mutation cannot enter commit: minotaur-room-b
+ok 18 - equal map clone itself harmless, detached prior-store mutation cannot enter commit: minotaur-room-b
+  ---
+  duration_ms: 0.9302
+  type: 'test'
+  ...
+# Subtest: restore source/item/actor/placement provenance strict with positive transfer controls: minotaur-room-b
+ok 19 - restore source/item/actor/placement provenance strict with positive transfer controls: minotaur-room-b
+  ---
+  duration_ms: 1.5779
+  type: 'test'
+  ...
+# Subtest: current authoritative monster origin and room enforced in pure crossing query: minotaur-room-b
+ok 20 - current authoritative monster origin and room enforced in pure crossing query: minotaur-room-b
+  ---
+  duration_ms: 1.0691
+  type: 'test'
+  ...
+# Subtest: malformed source stock/cooldown rejected, valid zero-cost and expiry controls: minotaur-room-b
+ok 21 - malformed source stock/cooldown rejected, valid zero-cost and expiry controls: minotaur-room-b
+  ---
+  duration_ms: 2.0251
+  type: 'test'
+  ...
+# Subtest: opaque plans, clock callbacks/identity, reset/STOP and pure saved validation controls: minotaur-room-b
+ok 22 - opaque plans, clock callbacks/identity, reset/STOP and pure saved validation controls: minotaur-room-b
+  ---
+  duration_ms: 5.9523
+  type: 'test'
+  ...
+# Subtest: source text bytes match actual referenced UTF8 rows, not only recorded hash label
+ok 23 - source text bytes match actual referenced UTF8 rows, not only recorded hash label
+  ---
+  duration_ms: 1.212
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 21
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 154.7077
+
+WATCH_FINISHED {"at": "2026-11-22T09:15:06.056634+00:00", "head": "dd13aff5c5318c0aedabea64fe2bad7ed915edbb", "changed": []}

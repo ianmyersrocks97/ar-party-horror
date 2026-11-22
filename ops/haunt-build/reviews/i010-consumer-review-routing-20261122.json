@@ -1,0 +1,27 @@
+{
+  "at": "2026-11-22T09:22:29.618Z",
+  "task": "Terra independently review root I010 real crossing-ward consumer integrated runtime/use retry callback boundaries, actual movement/light/render,105->107 layout migration, checkpoint coldload and privacy. Frozen root182semantic+2actualemulatedphone, acceptedisolatedmodule unchanged; execute fresh targeted checks and preserve complete inventory.",
+  "routes": [
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"task\": \"Terra independently review root I010 real crossing-ward consumer integrated runtime/use retry callback boundaries, actual movement/light/render,105->107 layout migration, checkpoint coldload and privacy. Frozen root182semantic+2actualemulatedphone, acceptedisolatedmodule unchanged; execute fresh targeted checks and preserve complete inventory.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching (no match)\",\n    \"latencyMs\": 0.22120000049471855,\n    \"throughput\": \"4521 routes/s\"\n  },\n  \"matchedPattern\": \"no-match-default\",\n  \"matched\": false,\n  \"reason\": \"no-match-default\",\n  \"note\": \"No keyword or learned pattern matched.\",\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"devops-task\",\n      \"score\": 0.38\n    },\n    {\n      \"pattern\": \"swarm-task\",\n      \"score\": 0.35\n    },\n    {\n      \"pattern\": \"api-task\",\n      \"score\": 0.3\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"coder\",\n    \"confidence\": 0.3,\n    \"reason\": \"Nothing matched; default suggestion only. No keyword or learned pattern matched.\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"researcher\",\n      \"confidence\": 0.2,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.1,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": null,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"coder\",\n      \"researcher\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+        }
+      ],
+      "isError": false
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"model\": \"sonnet\",\n  \"confidence\": 0.8204696519695684,\n  \"uncertainty\": 0,\n  \"complexity\": 0.41396883116883115,\n  \"reasoning\": \"Complexity: 41% | Confidence: 82% | Model: sonnet - Balanced capability and cost | Cost: 0.2x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"opus\",\n      \"score\": 0.6209532467532467\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.1720623376623377\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 169.30000111460686,\n  \"costMultiplier\": 0.2,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+        }
+      ],
+      "isError": false
+    }
+  ],
+  "actualWorker": "/root/robot_repair",
+  "actualModel": "existing authorized Terra",
+  "fallback": "Existing independent worker for root I010 implementation; no provider or spend change."
+}
