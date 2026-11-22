@@ -1,0 +1,934 @@
+{
+  "at": "2026-11-22T06:10:42.981779+00:00",
+  "root": "D:\\AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "ea63016e2c5111b54643fd59a84c155520447317",
+  "hashesBefore": {
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "36fdc913a7b24d21c058adaa295a0f98367adb3fe374eefcceac50ed01c09641",
+    "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+    "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e",
+    "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+    "gameplay-dev/minotaur-scene/sandbox/content/item-effects-batch2.json": "f3041bc1d378f8c211e6522adeb7feecdb209fb150c587afca0f7a9c7f422af7",
+    "gameplay-dev/minotaur-scene/sandbox/content/item-effects-data.json": "3e845159f87ea64e063b9c400a9ca03aedbcdd46b4540f7a4ee6150838af9924",
+    "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053",
+    "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "79ab1783a2308de2633afcd955514892c44c108f3caa7e0c69671d9d27f0a1a9",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.test.cjs": "924fa24e16b6a816f60aa8bcdd021ed2ed0ba43e3d55add01b85d06a68a40448",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.test.cjs": "66185ccbbd8b068395f5227b332e424def7fa7de336131a3be83d3221bfc7e4f",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.cjs": "b9018b8ae7997df426d02321115a9a4d4ce6175dcc207fe515acc2d8f841762c",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.json": "6390face1bdb3fb4e6708b7b0c1afba4bcd548f6b2fdd5c901d8f3e338f4ce53",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs": "8054c3a6d9659e3d26cfdeec96c1326636cb3e69b01df02fe9a444d67400acd0",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-information.cjs": "c255f6a1e8e29ba987945289c746fca7bd7d949e15e9d1c975d61b8462937148",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.cjs": "49ecf01b8a13e99008ffdffab0d16df5d2af5c9a9588fa7260f4cce16044d0e4",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.json": "e592cd7105a03238c41dd8ceaf10884677f16cb050090220a404ce410959f44a",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "f554852533ce51d87260c91fd13cbcd93d9cb162b4d56487dbc9aaa4671bb4a5",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db",
+    "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+    "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+    "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs": "6bcb8ffdef0bcaeab7157110e40b728c76f8653077274b2f0fe4e6cc6a9e1e1e",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.cjs": "a08389f0ecd8b38986c4b99e806c520c65d88c739473d5fb4d2c4fa5ad375a0e",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7",
+    "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb",
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "84a302420c0f252c04f820fd7df85b044a0d304dc5049c055a4e78cd251786b9",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "ops/haunt-build/profession-fisherman-lane.json": "a8b66651d1509075ed51a6f8acc5ce83956be2cbd74d874da4ab48287dabcc7c",
+    "ops/haunt-build/reviews/root-fisherman-module-diagnosis.json": "01e9fe8c8ffc3dbbc9550a9199247c85681efc4d17da5e623d6975198a091af6",
+    "ops/haunt-build/reviews/root-fisherman-module-probe.cjs": "f64ca0d8280ee6e3f5c07d0ba723f0588bf22412516b026daf71e16a171d397e",
+    "ops/haunt-build/reviews/root-fisherman-module-probe.log": "a38c7e1902f39a7accad3250acc064fc780a40bfd1fa135cdc0175ecc52bed7a",
+    "ops/haunt-build/reviews/sol-fisherman-module-probe.cjs": "42de9fda55c2ad2cdf2fcfc57dde79c4f04de8834186e542c327a09b3aec0451",
+    "ops/haunt-build/reviews/terra-fisherman-repair.json": "8e75728cb652e25d4893cd119901d18dd54d8fc05e061ab2152ed9133b2618e7",
+    "ops/haunt-build/test_runs/fisherman-before-repair-20261122/profession-fisherman.cjs": "af9d710fba4416c01e57048ca469d8d3c0c58307e5a411e6129f1c6ac09a5e7d",
+    "ops/haunt-build/test_runs/fisherman-before-repair-20261122/profession-fisherman.test.cjs": "804ac05e0f1eda8ec9dded09ef72b6f4a25c9022f6c5d104cf145e341ea2931f"
+  }
+}
+
+COMMAND ["node", "--test", "--test-concurrency=1", "--test-reporter=tap", "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs"]
+EXIT 0
+TAP version 13
+# Subtest: source rows, locators, and draft tiers match the sealed master
+ok 1 - source rows, locators, and draft tiers match the sealed master
+  ---
+  duration_ms: 2.8444
+  type: 'test'
+  ...
+# Subtest: T1 and T2 complete only at ten seconds and grant their exact capped Sanity
+ok 2 - T1 and T2 complete only at ten seconds and grant their exact capped Sanity
+  ---
+  duration_ms: 1.4163
+  type: 'test'
+  ...
+# Subtest: profile, actor, lifecycle and missing or null campaign authority fail before rest mutation
+ok 3 - profile, actor, lifecycle and missing or null campaign authority fail before rest mutation
+  ---
+  duration_ms: 1.2856
+  type: 'test'
+  ...
+# Subtest: quiet interruptions including movement and scream cancel without consuming the round
+ok 4 - quiet interruptions including movement and scream cancel without consuming the round
+  ---
+  duration_ms: 0.6138
+  type: 'test'
+  ...
+# Subtest: movement, round change, death and reconnect invalidate an active rest; reconnect does not erase completed round use
+ok 5 - movement, round change, death and reconnect invalidate an active rest; reconnect does not erase completed round use
+  ---
+  duration_ms: 0.321
+  type: 'test'
+  ...
+# Subtest: completed budget is actor-and-round scoped and survives phase reset/checkpoint round trip
+ok 6 - completed budget is actor-and-round scoped and survives phase reset/checkpoint round trip
+  ---
+  duration_ms: 0.3437
+  type: 'test'
+  ...
+# Subtest: clock rollback cancels, unsafe expiry is rejected, and terminal tick clears active state
+ok 7 - clock rollback cancels, unsafe expiry is rejected, and terminal tick clears active state
+  ---
+  duration_ms: 0.3834
+  type: 'test'
+  ...
+# Subtest: state validation rejects malformed checkpoints and snapshots do not mutate state
+ok 8 - state validation rejects malformed checkpoints and snapshots do not mutate state
+  ---
+  duration_ms: 0.3097
+  type: 'test'
+  ...
+# Subtest: checkpoint rejects negative/future starts and needs trusted savedAt for active rest
+ok 9 - checkpoint rejects negative/future starts and needs trusted savedAt for active rest
+  ---
+  duration_ms: 0.2795
+  type: 'test'
+  ...
+# Subtest: observed rollback after a later tick cancels rest and cannot award credit later
+ok 10 - observed rollback after a later tick cancels rest and cannot award credit later
+  ---
+  duration_ms: 0.2179
+  type: 'test'
+  ...
+# Subtest: missing connected flag cannot begin, complete or display active status
+ok 11 - missing connected flag cannot begin, complete or display active status
+  ---
+  duration_ms: 0.2032
+  type: 'test'
+  ...
+# Subtest: trusted checkpoint setup binds restored active rest and never extends absolute deadline
+ok 12 - trusted checkpoint setup binds restored active rest and never extends absolute deadline
+  ---
+  duration_ms: 0.2873
+  type: 'test'
+  ...
+# Subtest: actor and session context replacement cancel without using round budget
+ok 13 - actor and session context replacement cancel without using round budget
+  ---
+  duration_ms: 0.2025
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 101.8212
+
+COMMAND ["node", "--test", "--test-concurrency=1", "--test-reporter=tap", "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs"]
+EXIT 0
+TAP version 13
+# Subtest: adapter only advertises mapped active abilities and enforces canonical actor profile
+ok 1 - adapter only advertises mapped active abilities and enforces canonical actor profile
+  ---
+  duration_ms: 3.1463
+  type: 'test'
+  ...
+# Subtest: anchor vision resolves exact positions in both approved room layouts
+ok 2 - anchor vision resolves exact positions in both approved room layouts
+  ---
+  duration_ms: 0.4074
+  type: 'test'
+  ...
+# Subtest: adapter abilities consume source uses, emit events, and temporary clearing retains per-haunt use
+ok 3 - adapter abilities consume source uses, emit events, and temporary clearing retains per-haunt use
+  ---
+  duration_ms: 0.8314
+  type: 'test'
+  ...
+# Subtest: scold uses the room graph and supplied adjacent previous node
+ok 4 - scold uses the room graph and supplied adjacent previous node
+  ---
+  duration_ms: 0.3891
+  type: 'test'
+  ...
+# Subtest: item adapters preserve food, drink and battery source behavior
+ok 5 - item adapters preserve food, drink and battery source behavior
+  ---
+  duration_ms: 0.6408
+  type: 'test'
+  ...
+# Subtest: terminal ticks cannot complete rests and temporary clear leaves spent uses intact
+ok 6 - terminal ticks cannot complete rests and temporary clear leaves spent uses intact
+  ---
+  duration_ms: 0.3382
+  type: 'test'
+  ...
+# Subtest: vanish hooks affect targetability and T3 movement noise radius only while active
+ok 7 - vanish hooks affect targetability and T3 movement noise radius only while active
+  ---
+  duration_ms: 0.341
+  type: 'test'
+  ...
+# Subtest: literal source-tier values drive darkness, item restoration, food gift, and channel hooks
+ok 8 - literal source-tier values drive darkness, item restoration, food gift, and channel hooks
+  ---
+  duration_ms: 3.6087
+  type: 'test'
+  ...
+# Subtest: vanish consumes per-haunt uses, clears LKP, expires at boundary, and applies T3 noise radius
+ok 9 - vanish consumes per-haunt uses, clears LKP, expires at boundary, and applies T3 noise radius
+  ---
+  duration_ms: 1.4922
+  type: 'test'
+  ...
+# Subtest: scold validates class and supplied adjacent previous node before debiting uses
+ok 10 - scold validates class and supplied adjacent previous node before debiting uses
+  ---
+  duration_ms: 0.4875
+  type: 'test'
+  ...
+# Subtest: T3 scold is tier-gated and room sanity reaches downed participants without revival
+ok 11 - T3 scold is tier-gated and room sanity reaches downed participants without revival
+  ---
+  duration_ms: 0.2611
+  type: 'test'
+  ...
+# Subtest: rest completes at fake-clock boundary and interrupts on movement, attack, damage, death, stop, reset
+ok 12 - rest completes at fake-clock boundary and interrupts on movement, attack, damage, death, stop, reset
+  ---
+  duration_ms: 0.718
+  type: 'test'
+  ...
+# Subtest: rest invalidated by death and terminal lifecycle cannot grant healing
+ok 13 - rest invalidated by death and terminal lifecycle cannot grant healing
+  ---
+  duration_ms: 0.2106
+  type: 'test'
+  ...
+# Subtest: distraction expiry sends T3 monster to supplied phone node and lower tiers only expire
+ok 14 - distraction expiry sends T3 monster to supplied phone node and lower tiers only expire
+  ---
+  duration_ms: 0.2796
+  type: 'test'
+  ...
+# Subtest: room silence and barista channel effects use exact expiry and preserve fixed action timing
+ok 15 - room silence and barista channel effects use exact expiry and preserve fixed action timing
+  ---
+  duration_ms: 0.3311
+  type: 'test'
+  ...
+# Subtest: Ramen is T3 only, uses are phase-scoped, unknown ops and malformed state fail closed
+ok 16 - Ramen is T3 only, uses are phase-scoped, unknown ops and malformed state fail closed
+  ---
+  duration_ms: 0.3307
+  type: 'test'
+  ...
+# Subtest: activation requires an explicit finite clock and profile-matching profession tier before use
+ok 17 - activation requires an explicit finite clock and profile-matching profession tier before use
+  ---
+  duration_ms: 0.2711
+  type: 'test'
+  ...
+# Subtest: clear resets all temporary and per-haunt action state
+ok 18 - clear resets all temporary and per-haunt action state
+  ---
+  duration_ms: 0.2486
+  type: 'test'
+  ...
+# Subtest: each implemented action tier preserves its literal duration and healing values
+ok 19 - each implemented action tier preserves its literal duration and healing values
+  ---
+  duration_ms: 0.9934
+  type: 'test'
+  ...
+# Subtest: source rows, locators, and draft tiers match the sealed master
+ok 20 - source rows, locators, and draft tiers match the sealed master
+  ---
+  duration_ms: 2.5331
+  type: 'test'
+  ...
+# Subtest: T1 and T2 complete only at ten seconds and grant their exact capped Sanity
+ok 21 - T1 and T2 complete only at ten seconds and grant their exact capped Sanity
+  ---
+  duration_ms: 1.36
+  type: 'test'
+  ...
+# Subtest: profile, actor, lifecycle and missing or null campaign authority fail before rest mutation
+ok 22 - profile, actor, lifecycle and missing or null campaign authority fail before rest mutation
+  ---
+  duration_ms: 1.1102
+  type: 'test'
+  ...
+# Subtest: quiet interruptions including movement and scream cancel without consuming the round
+ok 23 - quiet interruptions including movement and scream cancel without consuming the round
+  ---
+  duration_ms: 0.6307
+  type: 'test'
+  ...
+# Subtest: movement, round change, death and reconnect invalidate an active rest; reconnect does not erase completed round use
+ok 24 - movement, round change, death and reconnect invalidate an active rest; reconnect does not erase completed round use
+  ---
+  duration_ms: 0.3055
+  type: 'test'
+  ...
+# Subtest: completed budget is actor-and-round scoped and survives phase reset/checkpoint round trip
+ok 25 - completed budget is actor-and-round scoped and survives phase reset/checkpoint round trip
+  ---
+  duration_ms: 0.3087
+  type: 'test'
+  ...
+# Subtest: clock rollback cancels, unsafe expiry is rejected, and terminal tick clears active state
+ok 26 - clock rollback cancels, unsafe expiry is rejected, and terminal tick clears active state
+  ---
+  duration_ms: 0.4274
+  type: 'test'
+  ...
+# Subtest: state validation rejects malformed checkpoints and snapshots do not mutate state
+ok 27 - state validation rejects malformed checkpoints and snapshots do not mutate state
+  ---
+  duration_ms: 0.3009
+  type: 'test'
+  ...
+# Subtest: checkpoint rejects negative/future starts and needs trusted savedAt for active rest
+ok 28 - checkpoint rejects negative/future starts and needs trusted savedAt for active rest
+  ---
+  duration_ms: 0.4343
+  type: 'test'
+  ...
+# Subtest: observed rollback after a later tick cancels rest and cannot award credit later
+ok 29 - observed rollback after a later tick cancels rest and cannot award credit later
+  ---
+  duration_ms: 0.2921
+  type: 'test'
+  ...
+# Subtest: missing connected flag cannot begin, complete or display active status
+ok 30 - missing connected flag cannot begin, complete or display active status
+  ---
+  duration_ms: 0.3345
+  type: 'test'
+  ...
+# Subtest: trusted checkpoint setup binds restored active rest and never extends absolute deadline
+ok 31 - trusted checkpoint setup binds restored active rest and never extends absolute deadline
+  ---
+  duration_ms: 0.4925
+  type: 'test'
+  ...
+# Subtest: actor and session context replacement cancel without using round budget
+ok 32 - actor and session context replacement cancel without using round budget
+  ---
+  duration_ms: 0.3868
+  type: 'test'
+  ...
+# Subtest: source roster tiers keep exact values for implemented gameplay hooks
+ok 33 - source roster tiers keep exact values for implemented gameplay hooks
+  ---
+  duration_ms: 1.5341
+  type: 'test'
+  ...
+# Subtest: P62 T3 gift adds sanity to positive Health-only food or medicine, without self or non-healing bonuses
+ok 34 - P62 T3 gift adds sanity to positive Health-only food or medicine, without self or non-healing bonuses
+  ---
+  duration_ms: 0.2013
+  type: 'test'
+  ...
+# Subtest: zero unrelated round reward does not consume later positive reward
+ok 35 - zero unrelated round reward does not consume later positive reward
+  ---
+  duration_ms: 0.2205
+  type: 'test'
+  ...
+# Subtest: damage, lethal saves, and ability uses consume bounded per-run state
+ok 36 - damage, lethal saves, and ability uses consume bounded per-run state
+  ---
+  duration_ms: 0.547
+  type: 'test'
+  ...
+# Subtest: Grandfather rests stay repeatable through the canonical registry and progression consumer
+ok 37 - Grandfather rests stay repeatable through the canonical registry and progression consumer
+  ---
+  duration_ms: 0.2294
+  type: 'test'
+  ...
+# Subtest: passive tier unlocks use player levels, sequential order, and zero EC
+ok 38 - passive tier unlocks use player levels, sequential order, and zero EC
+  ---
+  duration_ms: 0.6875
+  type: 'test'
+  ...
+# Subtest: serialization preserves permanent progression and run resets cannot farm tiers
+ok 39 - serialization preserves permanent progression and run resets cannot farm tiers
+  ---
+  duration_ms: 0.2562
+  type: 'test'
+  ...
+# Subtest: round-limited rewards and abilities grant once per distinct round
+ok 40 - round-limited rewards and abilities grant once per distinct round
+  ---
+  duration_ms: 0.2534
+  type: 'test'
+  ...
+# Subtest: expansion specs remain represented as blocked until consuming gameplay exists
+ok 41 - expansion specs remain represented as blocked until consuming gameplay exists
+  ---
+  duration_ms: 0.3361
+  type: 'test'
+  ...
+# Subtest: tampered saves cannot skip prerequisites, ownership, play, or level gates
+ok 42 - tampered saves cannot skip prerequisites, ownership, play, or level gates
+  ---
+  duration_ms: 0.2947
+  type: 'test'
+  ...
+1..42
+# tests 42
+# suites 0
+# pass 42
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 434.6248
+
+COMMAND ["node", "--test", "--test-concurrency=1", "--test-reporter=tap", "ops/haunt-build/reviews/sol-fisherman-module-probe.cjs"]
+EXIT 0
+TAP version 13
+# BOUNDARY_CASES 16
+# FISHERMAN_STALE_ITERATION {"action":"interrupt","sanityA":60,"sanityB":60,"currentCompleted":[{"actorId":"a","roundKey":"round:one"},{"actorId":"b","roundKey":"round:one"}],"events":[{"type":"profession-fisherman-rest-completed","actorId":"a","amount":10,"tier":1},{"type":"profession-fisherman-rest-completed","actorId":"b","amount":10,"tier":1}]}
+# FISHERMAN_STALE_ITERATION {"action":"stop","sanityA":60,"sanityB":60,"currentCompleted":[{"actorId":"a","roundKey":"round:one"},{"actorId":"b","roundKey":"round:one"}],"events":[{"type":"profession-fisherman-rest-completed","actorId":"a","amount":10,"tier":1},{"type":"profession-fisherman-rest-completed","actorId":"b","amount":10,"tier":1}]}
+# FISHERMAN_STALE_ITERATION {"action":"reset","sanityA":60,"sanityB":60,"currentCompleted":[],"events":[{"type":"profession-fisherman-rest-completed","actorId":"a","amount":10,"tier":1},{"type":"profession-fisherman-rest-completed","actorId":"b","amount":10,"tier":1}]}
+# Subtest: exact UTF8 source rows and complete T1/T2 contract; T3 remains pending
+ok 1 - exact UTF8 source rows and complete T1/T2 contract; T3 remains pending
+  ---
+  duration_ms: 2.4321
+  type: 'test'
+  ...
+# Subtest: both-room T1/T2 exact9999/10000 boundaries, cap, no early charge and no double credit
+ok 2 - both-room T1/T2 exact9999/10000 boundaries, cap, no early charge and no double credit
+  ---
+  duration_ms: 3.2423
+  type: 'test'
+  ...
+# Subtest: three original root findings now reject negative/future, cancel observed rollback and require explicit connected
+ok 3 - three original root findings now reject negative/future, cancel observed rollback and require explicit connected
+  ---
+  duration_ms: 0.5016
+  type: 'test'
+  ...
+# Subtest: all quiet interruption hooks revoke interval without spending round; replacement/context invalidates
+ok 4 - all quiet interruption hooks revoke interval without spending round; replacement/context invalidates
+  ---
+  duration_ms: 0.527
+  type: 'test'
+  ...
+# Subtest: round authority is presence-aware and actor-round once survives phase/restore/reconnect
+ok 5 - round authority is presence-aware and actor-round once survives phase/restore/reconnect
+  ---
+  duration_ms: 0.4272
+  type: 'test'
+  ...
+# Subtest: trusted checkpoint binding preserves absolute deadline; unbound clone cannot heal; pure validation does not advance clock
+ok 6 - trusted checkpoint binding preserves absolute deadline; unbound clone cannot heal; pure validation does not advance clock
+  ---
+  duration_ms: 0.5496
+  type: 'test'
+  ...
+# Subtest: snapshot is pure/private-hook only, STOP cancels and invalid clocks overflow fail before begin
+ok 7 - snapshot is pure/private-hook only, STOP cancels and invalid clocks overflow fail before begin
+  ---
+  duration_ms: 0.3364
+  type: 'test'
+  ...
+# Subtest: completion emitter throwing cannot cause duplicate credit on retry
+ok 8 - completion emitter throwing cannot cause duplicate credit on retry
+  ---
+  duration_ms: 0.4708
+  type: 'test'
+  ...
+# Subtest: REPRO completion callback interruption or STOP of another rest is ignored by stale tick iteration
+ok 9 - REPRO completion callback interruption or STOP of another rest is ignored by stale tick iteration
+  ---
+  duration_ms: 0.4296
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 90.3521
+
+HASHES_AFTER {
+  "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+  "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+  "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "36fdc913a7b24d21c058adaa295a0f98367adb3fe374eefcceac50ed01c09641",
+  "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+  "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e",
+  "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+  "gameplay-dev/minotaur-scene/sandbox/content/item-effects-batch2.json": "f3041bc1d378f8c211e6522adeb7feecdb209fb150c587afca0f7a9c7f422af7",
+  "gameplay-dev/minotaur-scene/sandbox/content/item-effects-data.json": "3e845159f87ea64e063b9c400a9ca03aedbcdd46b4540f7a4ee6150838af9924",
+  "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053",
+  "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "79ab1783a2308de2633afcd955514892c44c108f3caa7e0c69671d9d27f0a1a9",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.test.cjs": "924fa24e16b6a816f60aa8bcdd021ed2ed0ba43e3d55add01b85d06a68a40448",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.test.cjs": "66185ccbbd8b068395f5227b332e424def7fa7de336131a3be83d3221bfc7e4f",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.cjs": "b9018b8ae7997df426d02321115a9a4d4ce6175dcc207fe515acc2d8f841762c",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.json": "6390face1bdb3fb4e6708b7b0c1afba4bcd548f6b2fdd5c901d8f3e338f4ce53",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs": "8054c3a6d9659e3d26cfdeec96c1326636cb3e69b01df02fe9a444d67400acd0",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-information.cjs": "c255f6a1e8e29ba987945289c746fca7bd7d949e15e9d1c975d61b8462937148",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.cjs": "49ecf01b8a13e99008ffdffab0d16df5d2af5c9a9588fa7260f4cce16044d0e4",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.json": "e592cd7105a03238c41dd8ceaf10884677f16cb050090220a404ce410959f44a",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "f554852533ce51d87260c91fd13cbcd93d9cb162b4d56487dbc9aaa4671bb4a5",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db",
+  "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+  "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+  "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs": "6bcb8ffdef0bcaeab7157110e40b728c76f8653077274b2f0fe4e6cc6a9e1e1e",
+  "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a",
+  "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+  "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.cjs": "a08389f0ecd8b38986c4b99e806c520c65d88c739473d5fb4d2c4fa5ad375a0e",
+  "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc",
+  "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7",
+  "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+  "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb",
+  "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+  "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "84a302420c0f252c04f820fd7df85b044a0d304dc5049c055a4e78cd251786b9",
+  "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+  "ops/haunt-build/profession-fisherman-lane.json": "a8b66651d1509075ed51a6f8acc5ce83956be2cbd74d874da4ab48287dabcc7c",
+  "ops/haunt-build/reviews/root-fisherman-module-diagnosis.json": "01e9fe8c8ffc3dbbc9550a9199247c85681efc4d17da5e623d6975198a091af6",
+  "ops/haunt-build/reviews/root-fisherman-module-probe.cjs": "f64ca0d8280ee6e3f5c07d0ba723f0588bf22412516b026daf71e16a171d397e",
+  "ops/haunt-build/reviews/root-fisherman-module-probe.log": "a38c7e1902f39a7accad3250acc064fc780a40bfd1fa135cdc0175ecc52bed7a",
+  "ops/haunt-build/reviews/sol-fisherman-module-probe.cjs": "42de9fda55c2ad2cdf2fcfc57dde79c4f04de8834186e542c327a09b3aec0451",
+  "ops/haunt-build/reviews/terra-fisherman-repair.json": "8e75728cb652e25d4893cd119901d18dd54d8fc05e061ab2152ed9133b2618e7",
+  "ops/haunt-build/test_runs/fisherman-before-repair-20261122/profession-fisherman.cjs": "af9d710fba4416c01e57048ca469d8d3c0c58307e5a411e6129f1c6ac09a5e7d",
+  "ops/haunt-build/test_runs/fisherman-before-repair-20261122/profession-fisherman.test.cjs": "804ac05e0f1eda8ec9dded09ef72b6f4a25c9022f6c5d104cf145e341ea2931f"
+}
+SOURCE_CHANGES []
+HEAD_AFTER ea63016e2c5111b54643fd59a84c155520447317
+
+PROBE_EXPANSION Added public interrupt+begin replacement-rest variant of the same reentrant callback finding; initial9group probe follows:
+'use strict';
+const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const F=require('../../../gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.cjs');
+function rig(tier=1,room='minotaur-room-a'){return{nowMs:1000,state:{id:'fisher-session',scenarioId:'DEV-source-fixture',generation:1,roomId:room,lifecycle:'RUNNING',roundMode:'DEV_FINALE',roundKey:'round:one',players:{a:{id:'a',classId:'profession-38',professionTier:tier,connected:true,health:100,sanity:50,nodeRole:'hall',inventory:[]},b:{id:'b',classId:'profession-38',professionTier:1,connected:true,health:100,sanity:50,nodeRole:'hall',inventory:[]}}}}}
+function at(c,n){c.nowMs=n;return F.tick(c)}
+test('exact UTF8 source rows and complete T1/T2 contract; T3 remains pending',()=>{const repo=path.resolve(__dirname,'../../..'),src=F.definition.source,buf=fs.readFileSync(path.join(repo,src.file)),sha=x=>crypto.createHash('sha256').update(x).digest('hex');A.equal(sha(buf),src.masterSha256);const rows=buf.toString('utf8').split(/\r?\n/);for(const t of src.tiers){A.equal(rows[t.line-1],t.rowText);A.equal(sha(Buffer.from(t.rowText)),t.rowSha256)}A.deepEqual(F.definition.candidateTiers,[1,2]);A.deepEqual(F.definition.availableTiers,[]);A.equal(F.definition.tiers[2].status,'PENDING_DEPENDENCY');A.equal(F.definition.status,'DRAFT')});
+test('both-room T1/T2 exact9999/10000 boundaries, cap, no early charge and no double credit',()=>{let cases=0;for(const room of ['minotaur-room-a','minotaur-room-b'])for(const tier of [1,2])for(const sanity of [0,50,95,100]){const c=rig(tier,room);c.state.players.a.sanity=sanity;F.begin(c,'a');A.equal(c.state.players.a.sanity,sanity);A.deepEqual(at(c,10999),[]);A.equal(c.state.professionFisherman.completed.length,0);const done=at(c,11000);A.equal(done.length,1);A.equal(done[0].amount,tier*10);A.equal(c.state.players.a.sanity,Math.min(100,sanity+tier*10));A.deepEqual(at(c,12000),[]);A.throws(()=>F.begin(c,'a'),/already used/);A.equal(c.state.professionFisherman.completed.length,1);A.deepEqual(c.state.players.a.inventory,[]);cases++}console.log('BOUNDARY_CASES',cases)});
+test('three original root findings now reject negative/future, cancel observed rollback and require explicit connected',()=>{for(const [start,end]of [[-9999,1],[50000,60000]]){const c=rig();c.state.professionFisherman={version:1,completed:[],rests:{a:{actorId:'a',tier:1,roundKey:'round:one',startedAt:start,completeAt:end,nodeRole:'hall'}}};A.throws(()=>F.validateState(c.state,1000));A.equal(c.state.players.a.sanity,50)}const c=rig();F.begin(c,'a');at(c,9000);A.equal(at(c,5000)[0].type,'profession-fisherman-rest-interrupted');A.equal(c.state.professionFisherman.rests.a,undefined);A.deepEqual(at(c,11000),[]);A.equal(c.state.players.a.sanity,50);A.equal(c.state.professionFisherman.completed.length,0);for(const connected of [undefined,null,false,0,1,'true']){const x=rig();x.state.players.a.connected=connected;A.throws(()=>F.begin(x,'a'),/connected/);A.equal(F.snapshot(x,'a').available,false)}const x=rig();F.begin(x,'a');delete x.state.players.a.connected;A.equal(F.snapshot(x,'a').active,false);A.equal(at(x,11000)[0].type,'profession-fisherman-rest-interrupted');A.equal(x.state.players.a.sanity,50)});
+test('all quiet interruption hooks revoke interval without spending round; replacement/context invalidates',()=>{for(const reason of ['movement','scream','attack','damage','death','disconnect','stop','reset','action']){const c=rig();F.begin(c,'a');F.interrupt(c,'a',reason,4000);A.deepEqual(at(c,11000),[]);A.equal(c.state.players.a.sanity,50);A.equal(c.state.professionFisherman.completed.length,0);c.nowMs=11001;F.begin(c,'a');A.equal(at(c,21001)[0].amount,10)}for(const change of [c=>c.state.players.a={...c.state.players.a},c=>c.state.id='replacement',c=>c.state.scenarioId='other',c=>c.state.roomId='other',c=>c.state.generation++,c=>c.state.players.a.nodeRole='spine',c=>c.state.players.a.professionTier=2,c=>c.state.players.a.health=0]){const c=rig();F.begin(c,'a');change(c);A.equal(at(c,11000)[0].type,'profession-fisherman-rest-interrupted');A.equal(c.state.players.a.sanity,50);A.equal(c.state.professionFisherman.completed.length,0)}});
+test('round authority is presence-aware and actor-round once survives phase/restore/reconnect',()=>{for(const bad of [undefined,null,{},[],{roundKey:null},{roundKey:''}]){const c=rig();c.state.extensions={campaign:bad};c.state.campaign={roundKey:'legacy'};A.throws(()=>F.resolveRoundKey(c.state));A.throws(()=>F.begin(c,'a'))}const c=rig();c.state.extensions={campaign:{roundKey:'authoritative'}};c.state.campaign={roundKey:'older'};A.equal(F.resolveRoundKey(c.state),'authoritative');F.begin(c,'a');at(c,11000);c.state.extensions.campaign.phaseId='another-phase';F.temporaryClear(c.state);c.state.players.a.connected=false;c.state.players.a.connected=true;c.nowMs=12000;A.throws(()=>F.begin(c,'a'),/already used/);const saved=JSON.parse(JSON.stringify(c.state));A.equal(F.validateState(saved),true);A.throws(()=>F.begin({state:saved,nowMs:12000},'a'),/already used/);c.state.extensions.campaign.roundKey='next';F.begin(c,'a');F.interrupt(c,'a','movement',12001);c.nowMs=12002;F.begin(c,'b');A.equal(c.state.professionFisherman.completed.length,1);c.state.extensions.campaign.roundKey='authoritative';A.throws(()=>F.begin(c,'a'),/already used/)});
+test('trusted checkpoint binding preserves absolute deadline; unbound clone cannot heal; pure validation does not advance clock',()=>{for(const room of ['minotaur-room-a','minotaur-room-b']){const c=rig(2,room);F.begin(c,'a');at(c,5000);const saved=JSON.parse(JSON.stringify(c.state)),bytes=JSON.stringify(saved);A.throws(()=>F.validateState(saved),/Saved-at/);A.throws(()=>F.validateState(saved,999),/after checkpoint/);A.equal(F.validateState(saved,5000),true);A.equal(JSON.stringify(saved),bytes);const unbound={state:JSON.parse(bytes),nowMs:11000};A.equal(F.snapshot(unbound,'a').active,false);A.equal(F.tick(unbound)[0].type,'profession-fisherman-rest-interrupted');A.equal(unbound.state.players.a.sanity,50);F.setup(saved,5000);A.throws(()=>F.setup(saved,4999),/backwards/);const restored={state:saved,nowMs:10999};A.equal(F.snapshot(restored,'a').remainingMs,1);A.deepEqual(F.tick(restored),[]);restored.nowMs=11000;A.equal(F.tick(restored)[0].amount,20);A.equal(saved.players.a.sanity,70);A.deepEqual(F.tick(restored),[])}const c=rig();F.begin(c,'a');const bytes=JSON.stringify(c.state);A.equal(F.validateState(c.state,9000),true);A.equal(JSON.stringify(c.state),bytes);A.deepEqual(at(c,5000),[]);A.equal(F.snapshot(c,'a').active,true);});
+test('snapshot is pure/private-hook only, STOP cancels and invalid clocks overflow fail before begin',()=>{const c=rig();const before=JSON.stringify(c.state);A.equal(F.snapshot(c,'a').available,true);A.equal(JSON.stringify(c.state),before);A.equal(F.snapshot(c,'missing').available,false);for(const value of [-1,.5,NaN,Infinity,Number.MAX_SAFE_INTEGER]){const x=rig();x.nowMs=value;A.throws(()=>F.begin(x,'a'));A.equal(x.state.professionFisherman,undefined)}F.begin(c,'a');c.state.lifecycle='STOPPED';A.equal(F.snapshot(c,'a').active,false);A.equal(at(c,11000)[0].reason,'stop');A.equal(c.state.players.a.sanity,50);F.reset(c.state);A.deepEqual(c.state.professionFisherman,{version:1,rests:{},completed:[]})});
+test('completion emitter throwing cannot cause duplicate credit on retry',()=>{const c=rig();F.begin(c,'a');c.emit=e=>{if(e.type==='profession-fisherman-rest-completed')throw Error('sink failed')};c.nowMs=11000;A.throws(()=>F.tick(c),/sink failed/);A.equal(c.state.players.a.sanity,60);A.equal(c.state.professionFisherman.completed.length,1);A.deepEqual(F.tick(c),[]);A.equal(c.state.players.a.sanity,60)});
+test('REPRO completion callback interruption or STOP of another rest is ignored by stale tick iteration',()=>{for(const action of ['interrupt','stop','reset']){const c=rig();F.begin(c,'a');F.begin(c,'b');let called=false;c.emit=e=>{if(!called&&e.type==='profession-fisherman-rest-completed'&&e.actorId==='a'){called=true;if(action==='interrupt')F.interrupt(c,'b','scream',11000);if(action==='stop')c.state.lifecycle='STOPPED';if(action==='reset')F.reset(c.state)}};c.nowMs=11000;const events=F.tick(c);A.equal(c.state.players.a.sanity,60);A.equal(c.state.players.b.sanity,60,'DEFECT: b heals after synchronous cancellation/STOP/reset');console.log('FISHERMAN_STALE_ITERATION',JSON.stringify({action,sanityA:c.state.players.a.sanity,sanityB:c.state.players.b.sanity,currentCompleted:c.state.professionFisherman.completed,events}));}});
+
+END_INITIAL_PROBE
+
+FINAL_COMMAND ["node", "--test", "--test-concurrency=1", "--test-reporter=tap", "ops/haunt-build/reviews/sol-fisherman-module-probe.cjs"]
+EXIT 0
+TAP version 13
+# BOUNDARY_CASES 16
+# FISHERMAN_STALE_ITERATION {"action":"interrupt","sanityA":60,"sanityB":60,"currentCompleted":[{"actorId":"a","roundKey":"round:one"},{"actorId":"b","roundKey":"round:one"}],"replacementCompleteAt":null,"currentRests":{},"events":[{"type":"profession-fisherman-rest-completed","actorId":"a","amount":10,"tier":1},{"type":"profession-fisherman-rest-completed","actorId":"b","amount":10,"tier":1}]}
+# FISHERMAN_STALE_ITERATION {"action":"stop","sanityA":60,"sanityB":60,"currentCompleted":[{"actorId":"a","roundKey":"round:one"},{"actorId":"b","roundKey":"round:one"}],"replacementCompleteAt":null,"currentRests":{},"events":[{"type":"profession-fisherman-rest-completed","actorId":"a","amount":10,"tier":1},{"type":"profession-fisherman-rest-completed","actorId":"b","amount":10,"tier":1}]}
+# FISHERMAN_STALE_ITERATION {"action":"reset","sanityA":60,"sanityB":60,"currentCompleted":[],"replacementCompleteAt":null,"currentRests":{},"events":[{"type":"profession-fisherman-rest-completed","actorId":"a","amount":10,"tier":1},{"type":"profession-fisherman-rest-completed","actorId":"b","amount":10,"tier":1}]}
+# FISHERMAN_STALE_ITERATION {"action":"restart","sanityA":60,"sanityB":60,"currentCompleted":[{"actorId":"a","roundKey":"round:one"},{"actorId":"b","roundKey":"round:one"}],"replacementCompleteAt":21000,"currentRests":{},"events":[{"type":"profession-fisherman-rest-completed","actorId":"a","amount":10,"tier":1},{"type":"profession-fisherman-rest-completed","actorId":"b","amount":10,"tier":1}]}
+# Subtest: exact UTF8 source rows and complete T1/T2 contract; T3 remains pending
+ok 1 - exact UTF8 source rows and complete T1/T2 contract; T3 remains pending
+  ---
+  duration_ms: 2.7749
+  type: 'test'
+  ...
+# Subtest: both-room T1/T2 exact9999/10000 boundaries, cap, no early charge and no double credit
+ok 2 - both-room T1/T2 exact9999/10000 boundaries, cap, no early charge and no double credit
+  ---
+  duration_ms: 2.9953
+  type: 'test'
+  ...
+# Subtest: three original root findings now reject negative/future, cancel observed rollback and require explicit connected
+ok 3 - three original root findings now reject negative/future, cancel observed rollback and require explicit connected
+  ---
+  duration_ms: 0.693
+  type: 'test'
+  ...
+# Subtest: all quiet interruption hooks revoke interval without spending round; replacement/context invalidates
+ok 4 - all quiet interruption hooks revoke interval without spending round; replacement/context invalidates
+  ---
+  duration_ms: 0.4767
+  type: 'test'
+  ...
+# Subtest: round authority is presence-aware and actor-round once survives phase/restore/reconnect
+ok 5 - round authority is presence-aware and actor-round once survives phase/restore/reconnect
+  ---
+  duration_ms: 0.4394
+  type: 'test'
+  ...
+# Subtest: trusted checkpoint binding preserves absolute deadline; unbound clone cannot heal; pure validation does not advance clock
+ok 6 - trusted checkpoint binding preserves absolute deadline; unbound clone cannot heal; pure validation does not advance clock
+  ---
+  duration_ms: 0.5001
+  type: 'test'
+  ...
+# Subtest: snapshot is pure/private-hook only, STOP cancels and invalid clocks overflow fail before begin
+ok 7 - snapshot is pure/private-hook only, STOP cancels and invalid clocks overflow fail before begin
+  ---
+  duration_ms: 0.3458
+  type: 'test'
+  ...
+# Subtest: completion emitter throwing cannot cause duplicate credit on retry
+ok 8 - completion emitter throwing cannot cause duplicate credit on retry
+  ---
+  duration_ms: 0.2046
+  type: 'test'
+  ...
+# Subtest: REPRO completion callback interruption or STOP of another rest is ignored by stale tick iteration
+ok 9 - REPRO completion callback interruption or STOP of another rest is ignored by stale tick iteration
+  ---
+  duration_ms: 0.4461
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 86.7527
+
+FINAL_HASHES_AFTER {
+  "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+  "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+  "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "36fdc913a7b24d21c058adaa295a0f98367adb3fe374eefcceac50ed01c09641",
+  "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+  "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e",
+  "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+  "gameplay-dev/minotaur-scene/sandbox/content/item-effects-batch2.json": "f3041bc1d378f8c211e6522adeb7feecdb209fb150c587afca0f7a9c7f422af7",
+  "gameplay-dev/minotaur-scene/sandbox/content/item-effects-data.json": "3e845159f87ea64e063b9c400a9ca03aedbcdd46b4540f7a4ee6150838af9924",
+  "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053",
+  "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "79ab1783a2308de2633afcd955514892c44c108f3caa7e0c69671d9d27f0a1a9",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.test.cjs": "924fa24e16b6a816f60aa8bcdd021ed2ed0ba43e3d55add01b85d06a68a40448",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.test.cjs": "66185ccbbd8b068395f5227b332e424def7fa7de336131a3be83d3221bfc7e4f",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.cjs": "b9018b8ae7997df426d02321115a9a4d4ce6175dcc207fe515acc2d8f841762c",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.json": "6390face1bdb3fb4e6708b7b0c1afba4bcd548f6b2fdd5c901d8f3e338f4ce53",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs": "8054c3a6d9659e3d26cfdeec96c1326636cb3e69b01df02fe9a444d67400acd0",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-information.cjs": "c255f6a1e8e29ba987945289c746fca7bd7d949e15e9d1c975d61b8462937148",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.cjs": "49ecf01b8a13e99008ffdffab0d16df5d2af5c9a9588fa7260f4cce16044d0e4",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.json": "e592cd7105a03238c41dd8ceaf10884677f16cb050090220a404ce410959f44a",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "f554852533ce51d87260c91fd13cbcd93d9cb162b4d56487dbc9aaa4671bb4a5",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db",
+  "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+  "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+  "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs": "6bcb8ffdef0bcaeab7157110e40b728c76f8653077274b2f0fe4e6cc6a9e1e1e",
+  "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a",
+  "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+  "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.cjs": "a08389f0ecd8b38986c4b99e806c520c65d88c739473d5fb4d2c4fa5ad375a0e",
+  "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc",
+  "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7",
+  "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+  "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb",
+  "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+  "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "84a302420c0f252c04f820fd7df85b044a0d304dc5049c055a4e78cd251786b9",
+  "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+  "ops/haunt-build/profession-fisherman-lane.json": "a8b66651d1509075ed51a6f8acc5ce83956be2cbd74d874da4ab48287dabcc7c",
+  "ops/haunt-build/reviews/root-fisherman-module-diagnosis.json": "01e9fe8c8ffc3dbbc9550a9199247c85681efc4d17da5e623d6975198a091af6",
+  "ops/haunt-build/reviews/root-fisherman-module-probe.cjs": "f64ca0d8280ee6e3f5c07d0ba723f0588bf22412516b026daf71e16a171d397e",
+  "ops/haunt-build/reviews/root-fisherman-module-probe.log": "a38c7e1902f39a7accad3250acc064fc780a40bfd1fa135cdc0175ecc52bed7a",
+  "ops/haunt-build/reviews/sol-fisherman-module-probe.cjs": "84b8d2cb9a2a9dc1b375f626a06c8d2a3c32a637a5e82873584d0ec7387531d4",
+  "ops/haunt-build/reviews/terra-fisherman-repair.json": "8e75728cb652e25d4893cd119901d18dd54d8fc05e061ab2152ed9133b2618e7",
+  "ops/haunt-build/test_runs/fisherman-before-repair-20261122/profession-fisherman.cjs": "af9d710fba4416c01e57048ca469d8d3c0c58307e5a411e6129f1c6ac09a5e7d",
+  "ops/haunt-build/test_runs/fisherman-before-repair-20261122/profession-fisherman.test.cjs": "804ac05e0f1eda8ec9dded09ef72b6f4a25c9022f6c5d104cf145e341ea2931f"
+}
+CHANGES_INCLUDING_OWN_PROBE ["ops/haunt-build/reviews/sol-fisherman-module-probe.cjs"]
+
+AUTHOR_TEST_REPAIR_DIFF
+diff --git "a/ops\\haunt-build\\test_runs\\fisherman-before-repair-20261122\\profession-fisherman.test.cjs" "b/gameplay-dev\\minotaur-scene\\sandbox\\content\\profession-fisherman.test.cjs"
+index bfe7d29..ec698d4 100644
+--- "a/ops\\haunt-build\\test_runs\\fisherman-before-repair-20261122\\profession-fisherman.test.cjs"
++++ "b/gameplay-dev\\minotaur-scene\\sandbox\\content\\profession-fisherman.test.cjs"
+@@ -84,8 +84,8 @@ test('quiet interruptions including movement and scream cancel without consuming
+     assert.equal(Fisherman.interrupt(ctx,'fisher',reason,ctx.nowMs+100).length,1,reason);
+     assert.deepEqual(Fisherman.tick(ctx,ctx.nowMs+10_000),[]);
+     assert.equal(ctx.state.players.fisher.sanity,40);
+-    assert.equal(Fisherman.snapshot({...ctx,nowMs:ctx.nowMs+100},'fisher').completedThisRound,false);
+-    begin({...ctx,nowMs:ctx.nowMs+200});
++    assert.equal(Fisherman.snapshot({...ctx,nowMs:ctx.nowMs+10_000},'fisher').completedThisRound,false);
++    begin({...ctx,nowMs:ctx.nowMs+10_001});
+   }
+ });
+ 
+@@ -154,3 +154,23 @@ test('state validation rejects malformed checkpoints and snapshots do not mutate
+   const dup=fixture();dup.state.professionFisherman={version:1,rests:{},completed:[{actorId:'fisher',roundKey:'r'},{actorId:'fisher',roundKey:'r'}]};
+   assert.throws(()=>Fisherman.validateState(dup.state),/Duplicate/);
+ });
++
++test('checkpoint rejects negative/future starts and needs trusted savedAt for active rest',()=>{
++ const x=fixture();begin(x);const saved=JSON.parse(JSON.stringify(x.state));
++ assert.throws(()=>Fisherman.validateState(saved),/Saved-at/);assert.throws(()=>Fisherman.validateState(saved,999),/after checkpoint/);assert.equal(Fisherman.validateState(saved,1000),true);
++ saved.professionFisherman.rests.fisher.startedAt=-9999;saved.professionFisherman.rests.fisher.completeAt=1;assert.throws(()=>Fisherman.validateState(saved,1000),/Invalid Fisherman rest/);
++ assert.equal(Fisherman.validateState(x.state,9000),true);assert.deepEqual(Fisherman.tick(x,5000),[],'pure validation does not advance clock');
++});
++test('observed rollback after a later tick cancels rest and cannot award credit later',()=>{
++ const x=fixture();begin(x);assert.deepEqual(Fisherman.tick(x,9000),[]);assert.equal(Fisherman.tick(x,5000)[0].type,'profession-fisherman-rest-interrupted');assert.deepEqual(Fisherman.tick(x,11000),[]);assert.equal(x.state.players.fisher.sanity,40);assert.equal(x.state.professionFisherman.completed.length,0);
++});
++test('missing connected flag cannot begin, complete or display active status',()=>{
++ const x=fixture();delete x.state.players.fisher.connected;assert.throws(()=>begin(x),/connected/);assert.equal(Fisherman.snapshot(x,'fisher').available,false);
++ const y=fixture();begin(y);delete y.state.players.fisher.connected;assert.equal(Fisherman.snapshot(y,'fisher').active,false);assert.equal(Fisherman.snapshot(y,'fisher').remainingMs,null);assert.equal(Fisherman.tick(y,11000)[0].type,'profession-fisherman-rest-interrupted');assert.equal(y.state.players.fisher.sanity,40);
++});
++test('trusted checkpoint setup binds restored active rest and never extends absolute deadline',()=>{
++ const x=fixture();begin(x);Fisherman.tick(x,5000);const saved=JSON.parse(JSON.stringify(x.state));assert.equal(Fisherman.validateState(saved,5000),true);const y={state:saved,nowMs:5000};assert.throws(()=>Fisherman.setup(saved),/Saved-at/);Fisherman.setup(saved,5000);assert.throws(()=>Fisherman.setup(saved,4999),/backwards/);assert.equal(Fisherman.snapshot(y,'fisher').remainingMs,6000);assert.deepEqual(Fisherman.tick(y,10999),[]);assert.equal(Fisherman.tick(y,11000)[0].amount,10);assert.deepEqual(Fisherman.tick(y,11001),[]);assert.equal(saved.players.fisher.sanity,50);
++});
++test('actor and session context replacement cancel without using round budget',()=>{
++ for(const mutate of [x=>{x.state.players.fisher={...x.state.players.fisher};},x=>{x.state.id='other';},x=>{x.state.scenarioId='other';},x=>{x.state.roomId='other';},x=>{x.state.generation=2;}]){const x=fixture();begin(x);mutate(x);assert.equal(Fisherman.tick(x,11000)[0].type,'profession-fisherman-rest-interrupted');assert.equal(x.state.players.fisher.sanity,40);assert.equal(x.state.professionFisherman.completed.length,0);}
++});
+
+
+FINAL_SCOPE_QUALIFICATION: Root confirms I008 shared integration began after initial stable execution. P008 imports only its frozen JSON. Adjacent suite evidence belongs to its earlier logged source hashes.
+
+FINAL_NARROW_COMMAND ["node", "--test", "--test-concurrency=1", "--test-reporter=tap", "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs"]
+EXIT 0
+TAP version 13
+# Subtest: source rows, locators, and draft tiers match the sealed master
+ok 1 - source rows, locators, and draft tiers match the sealed master
+  ---
+  duration_ms: 2.7251
+  type: 'test'
+  ...
+# Subtest: T1 and T2 complete only at ten seconds and grant their exact capped Sanity
+ok 2 - T1 and T2 complete only at ten seconds and grant their exact capped Sanity
+  ---
+  duration_ms: 1.3003
+  type: 'test'
+  ...
+# Subtest: profile, actor, lifecycle and missing or null campaign authority fail before rest mutation
+ok 3 - profile, actor, lifecycle and missing or null campaign authority fail before rest mutation
+  ---
+  duration_ms: 0.4228
+  type: 'test'
+  ...
+# Subtest: quiet interruptions including movement and scream cancel without consuming the round
+ok 4 - quiet interruptions including movement and scream cancel without consuming the round
+  ---
+  duration_ms: 1.6742
+  type: 'test'
+  ...
+# Subtest: movement, round change, death and reconnect invalidate an active rest; reconnect does not erase completed round use
+ok 5 - movement, round change, death and reconnect invalidate an active rest; reconnect does not erase completed round use
+  ---
+  duration_ms: 0.6358
+  type: 'test'
+  ...
+# Subtest: completed budget is actor-and-round scoped and survives phase reset/checkpoint round trip
+ok 6 - completed budget is actor-and-round scoped and survives phase reset/checkpoint round trip
+  ---
+  duration_ms: 0.4567
+  type: 'test'
+  ...
+# Subtest: clock rollback cancels, unsafe expiry is rejected, and terminal tick clears active state
+ok 7 - clock rollback cancels, unsafe expiry is rejected, and terminal tick clears active state
+  ---
+  duration_ms: 0.4762
+  type: 'test'
+  ...
+# Subtest: state validation rejects malformed checkpoints and snapshots do not mutate state
+ok 8 - state validation rejects malformed checkpoints and snapshots do not mutate state
+  ---
+  duration_ms: 0.2489
+  type: 'test'
+  ...
+# Subtest: checkpoint rejects negative/future starts and needs trusted savedAt for active rest
+ok 9 - checkpoint rejects negative/future starts and needs trusted savedAt for active rest
+  ---
+  duration_ms: 0.391
+  type: 'test'
+  ...
+# Subtest: observed rollback after a later tick cancels rest and cannot award credit later
+ok 10 - observed rollback after a later tick cancels rest and cannot award credit later
+  ---
+  duration_ms: 0.2687
+  type: 'test'
+  ...
+# Subtest: missing connected flag cannot begin, complete or display active status
+ok 11 - missing connected flag cannot begin, complete or display active status
+  ---
+  duration_ms: 0.2267
+  type: 'test'
+  ...
+# Subtest: trusted checkpoint setup binds restored active rest and never extends absolute deadline
+ok 12 - trusted checkpoint setup binds restored active rest and never extends absolute deadline
+  ---
+  duration_ms: 0.3718
+  type: 'test'
+  ...
+# Subtest: actor and session context replacement cancel without using round budget
+ok 13 - actor and session context replacement cancel without using round budget
+  ---
+  duration_ms: 0.2733
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 95.3886
+
+FINAL_NARROW_COMMAND ["node", "--test", "--test-concurrency=1", "--test-reporter=tap", "ops/haunt-build/reviews/sol-fisherman-module-probe.cjs"]
+EXIT 0
+TAP version 13
+# BOUNDARY_CASES 16
+# FISHERMAN_STALE_ITERATION {"action":"interrupt","sanityA":60,"sanityB":60,"currentCompleted":[{"actorId":"a","roundKey":"round:one"},{"actorId":"b","roundKey":"round:one"}],"replacementCompleteAt":null,"currentRests":{},"events":[{"type":"profession-fisherman-rest-completed","actorId":"a","amount":10,"tier":1},{"type":"profession-fisherman-rest-completed","actorId":"b","amount":10,"tier":1}]}
+# FISHERMAN_STALE_ITERATION {"action":"stop","sanityA":60,"sanityB":60,"currentCompleted":[{"actorId":"a","roundKey":"round:one"},{"actorId":"b","roundKey":"round:one"}],"replacementCompleteAt":null,"currentRests":{},"events":[{"type":"profession-fisherman-rest-completed","actorId":"a","amount":10,"tier":1},{"type":"profession-fisherman-rest-completed","actorId":"b","amount":10,"tier":1}]}
+# FISHERMAN_STALE_ITERATION {"action":"reset","sanityA":60,"sanityB":60,"currentCompleted":[],"replacementCompleteAt":null,"currentRests":{},"events":[{"type":"profession-fisherman-rest-completed","actorId":"a","amount":10,"tier":1},{"type":"profession-fisherman-rest-completed","actorId":"b","amount":10,"tier":1}]}
+# FISHERMAN_STALE_ITERATION {"action":"restart","sanityA":60,"sanityB":60,"currentCompleted":[{"actorId":"a","roundKey":"round:one"},{"actorId":"b","roundKey":"round:one"}],"replacementCompleteAt":21000,"currentRests":{},"events":[{"type":"profession-fisherman-rest-completed","actorId":"a","amount":10,"tier":1},{"type":"profession-fisherman-rest-completed","actorId":"b","amount":10,"tier":1}]}
+# Subtest: exact UTF8 source rows and complete T1/T2 contract; T3 remains pending
+ok 1 - exact UTF8 source rows and complete T1/T2 contract; T3 remains pending
+  ---
+  duration_ms: 3.1183
+  type: 'test'
+  ...
+# Subtest: both-room T1/T2 exact9999/10000 boundaries, cap, no early charge and no double credit
+ok 2 - both-room T1/T2 exact9999/10000 boundaries, cap, no early charge and no double credit
+  ---
+  duration_ms: 3.4072
+  type: 'test'
+  ...
+# Subtest: three original root findings now reject negative/future, cancel observed rollback and require explicit connected
+ok 3 - three original root findings now reject negative/future, cancel observed rollback and require explicit connected
+  ---
+  duration_ms: 0.9905
+  type: 'test'
+  ...
+# Subtest: all quiet interruption hooks revoke interval without spending round; replacement/context invalidates
+ok 4 - all quiet interruption hooks revoke interval without spending round; replacement/context invalidates
+  ---
+  duration_ms: 0.5438
+  type: 'test'
+  ...
+# Subtest: round authority is presence-aware and actor-round once survives phase/restore/reconnect
+ok 5 - round authority is presence-aware and actor-round once survives phase/restore/reconnect
+  ---
+  duration_ms: 0.6188
+  type: 'test'
+  ...
+# Subtest: trusted checkpoint binding preserves absolute deadline; unbound clone cannot heal; pure validation does not advance clock
+ok 6 - trusted checkpoint binding preserves absolute deadline; unbound clone cannot heal; pure validation does not advance clock
+  ---
+  duration_ms: 0.7247
+  type: 'test'
+  ...
+# Subtest: snapshot is pure/private-hook only, STOP cancels and invalid clocks overflow fail before begin
+ok 7 - snapshot is pure/private-hook only, STOP cancels and invalid clocks overflow fail before begin
+  ---
+  duration_ms: 0.4799
+  type: 'test'
+  ...
+# Subtest: completion emitter throwing cannot cause duplicate credit on retry
+ok 8 - completion emitter throwing cannot cause duplicate credit on retry
+  ---
+  duration_ms: 0.2855
+  type: 'test'
+  ...
+# Subtest: REPRO completion callback interruption or STOP of another rest is ignored by stale tick iteration
+ok 9 - REPRO completion callback interruption or STOP of another rest is ignored by stale tick iteration
+  ---
+  duration_ms: 0.8064
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 104.5913
+
+FINAL_HASH_INVENTORY {
+  "head": "ea63016e2c5111b54643fd59a84c155520447317",
+  "hashesAfter": {
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "bb12bcd663786668f7587ef6fcd9a48a159fa0c0c56a13f774ebced70bcdcf6c",
+    "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+    "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e",
+    "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+    "gameplay-dev/minotaur-scene/sandbox/content/item-effects-batch2.json": "f3041bc1d378f8c211e6522adeb7feecdb209fb150c587afca0f7a9c7f422af7",
+    "gameplay-dev/minotaur-scene/sandbox/content/item-effects-data.json": "3e845159f87ea64e063b9c400a9ca03aedbcdd46b4540f7a4ee6150838af9924",
+    "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053",
+    "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "79ab1783a2308de2633afcd955514892c44c108f3caa7e0c69671d9d27f0a1a9",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.test.cjs": "924fa24e16b6a816f60aa8bcdd021ed2ed0ba43e3d55add01b85d06a68a40448",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.test.cjs": "66185ccbbd8b068395f5227b332e424def7fa7de336131a3be83d3221bfc7e4f",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.cjs": "b9018b8ae7997df426d02321115a9a4d4ce6175dcc207fe515acc2d8f841762c",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.json": "6390face1bdb3fb4e6708b7b0c1afba4bcd548f6b2fdd5c901d8f3e338f4ce53",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs": "8054c3a6d9659e3d26cfdeec96c1326636cb3e69b01df02fe9a444d67400acd0",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-information.cjs": "c255f6a1e8e29ba987945289c746fca7bd7d949e15e9d1c975d61b8462937148",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.cjs": "49ecf01b8a13e99008ffdffab0d16df5d2af5c9a9588fa7260f4cce16044d0e4",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.json": "e592cd7105a03238c41dd8ceaf10884677f16cb050090220a404ce410959f44a",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "f554852533ce51d87260c91fd13cbcd93d9cb162b4d56487dbc9aaa4671bb4a5",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db",
+    "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+    "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+    "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs": "6bcb8ffdef0bcaeab7157110e40b728c76f8653077274b2f0fe4e6cc6a9e1e1e",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.cjs": "a08389f0ecd8b38986c4b99e806c520c65d88c739473d5fb4d2c4fa5ad375a0e",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7",
+    "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb",
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "29317a7aa036c028b58cc9dbc7960c7ede7593784e666e1dee3d51c1f60b31d2",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "ops/haunt-build/profession-fisherman-lane.json": "a8b66651d1509075ed51a6f8acc5ce83956be2cbd74d874da4ab48287dabcc7c",
+    "ops/haunt-build/reviews/root-fisherman-module-diagnosis.json": "01e9fe8c8ffc3dbbc9550a9199247c85681efc4d17da5e623d6975198a091af6",
+    "ops/haunt-build/reviews/root-fisherman-module-probe.cjs": "f64ca0d8280ee6e3f5c07d0ba723f0588bf22412516b026daf71e16a171d397e",
+    "ops/haunt-build/reviews/root-fisherman-module-probe.log": "a38c7e1902f39a7accad3250acc064fc780a40bfd1fa135cdc0175ecc52bed7a",
+    "ops/haunt-build/reviews/terra-fisherman-repair.json": "8e75728cb652e25d4893cd119901d18dd54d8fc05e061ab2152ed9133b2618e7",
+    "ops/haunt-build/test_runs/fisherman-before-repair-20261122/profession-fisherman.cjs": "af9d710fba4416c01e57048ca469d8d3c0c58307e5a411e6129f1c6ac09a5e7d",
+    "ops/haunt-build/test_runs/fisherman-before-repair-20261122/profession-fisherman.test.cjs": "804ac05e0f1eda8ec9dded09ef72b6f4a25c9022f6c5d104cf145e341ea2931f"
+  },
+  "changes": [
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs"
+  ]
+}

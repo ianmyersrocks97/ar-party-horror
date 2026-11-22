@@ -1,0 +1,258 @@
+{
+  "at": "2026-11-22T06:27:24.805242+00:00",
+  "root": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "ea63016e2c5111b54643fd59a84c155520447317",
+  "hashesBefore": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.cjs": "079f3b64b91b1b57908d47916c4e71913ed653bf03742a26222bcb6cf9c72aad",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs": "75e4206e6fc149de0eecac406e249a11d1abcd3c9f1e02f9cbd783326ba586df",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.json": "6390face1bdb3fb4e6708b7b0c1afba4bcd548f6b2fdd5c901d8f3e338f4ce53",
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+    "ops/haunt-build/reviews/sol-fisherman-module-review.json": "20bfa5ae6c94d75272c918e327f63df1837d2a5459d05ed6d253810a43b7a58b",
+    "ops/haunt-build/reviews/sol-fisherman-module-probe.cjs": "84b8d2cb9a2a9dc1b375f626a06c8d2a3c32a637a5e82873584d0ec7387531d4",
+    "ops/haunt-build/reviews/sol-fisherman-module-command.log": "2ac389f87eba8037401fee8faf2a1f9ca5cedf91db71bf046a6db53bdf48ab06",
+    "ops/haunt-build/reviews/terra-fisherman-callback-repair.json": "db1125226829fc6c5b3da0a95cb478251835f20f5f188e0c78cc48e620cb3177"
+  }
+}
+
+COMMAND ["node", "--test", "--test-concurrency=1", "--test-reporter=tap", "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs"]
+EXIT 0
+TAP version 13
+# Subtest: source rows, locators, and draft tiers match the sealed master
+ok 1 - source rows, locators, and draft tiers match the sealed master
+  ---
+  duration_ms: 2.3718
+  type: 'test'
+  ...
+# Subtest: T1 and T2 complete only at ten seconds and grant their exact capped Sanity
+ok 2 - T1 and T2 complete only at ten seconds and grant their exact capped Sanity
+  ---
+  duration_ms: 1.2135
+  type: 'test'
+  ...
+# Subtest: profile, actor, lifecycle and missing or null campaign authority fail before rest mutation
+ok 3 - profile, actor, lifecycle and missing or null campaign authority fail before rest mutation
+  ---
+  duration_ms: 1.0299
+  type: 'test'
+  ...
+# Subtest: quiet interruptions including movement and scream cancel without consuming the round
+ok 4 - quiet interruptions including movement and scream cancel without consuming the round
+  ---
+  duration_ms: 0.4709
+  type: 'test'
+  ...
+# Subtest: movement, round change, death and reconnect invalidate an active rest; reconnect does not erase completed round use
+ok 5 - movement, round change, death and reconnect invalidate an active rest; reconnect does not erase completed round use
+  ---
+  duration_ms: 0.2916
+  type: 'test'
+  ...
+# Subtest: completed budget is actor-and-round scoped and survives phase reset/checkpoint round trip
+ok 6 - completed budget is actor-and-round scoped and survives phase reset/checkpoint round trip
+  ---
+  duration_ms: 0.2813
+  type: 'test'
+  ...
+# Subtest: clock rollback cancels, unsafe expiry is rejected, and terminal tick clears active state
+ok 7 - clock rollback cancels, unsafe expiry is rejected, and terminal tick clears active state
+  ---
+  duration_ms: 0.372
+  type: 'test'
+  ...
+# Subtest: state validation rejects malformed checkpoints and snapshots do not mutate state
+ok 8 - state validation rejects malformed checkpoints and snapshots do not mutate state
+  ---
+  duration_ms: 0.2062
+  type: 'test'
+  ...
+# Subtest: checkpoint rejects negative/future starts and needs trusted savedAt for active rest
+ok 9 - checkpoint rejects negative/future starts and needs trusted savedAt for active rest
+  ---
+  duration_ms: 0.2527
+  type: 'test'
+  ...
+# Subtest: observed rollback after a later tick cancels rest and cannot award credit later
+ok 10 - observed rollback after a later tick cancels rest and cannot award credit later
+  ---
+  duration_ms: 0.1909
+  type: 'test'
+  ...
+# Subtest: missing connected flag cannot begin, complete or display active status
+ok 11 - missing connected flag cannot begin, complete or display active status
+  ---
+  duration_ms: 0.1699
+  type: 'test'
+  ...
+# Subtest: trusted checkpoint setup binds restored active rest and never extends absolute deadline
+ok 12 - trusted checkpoint setup binds restored active rest and never extends absolute deadline
+  ---
+  duration_ms: 0.3206
+  type: 'test'
+  ...
+# Subtest: actor and session context replacement cancel without using round budget
+ok 13 - actor and session context replacement cancel without using round budget
+  ---
+  duration_ms: 0.2063
+  type: 'test'
+  ...
+# Subtest: callbacks cannot complete stale rests after interruption, stop, reset, replacement, or state swap
+ok 14 - callbacks cannot complete stale rests after interruption, stop, reset, replacement, or state swap
+  ---
+  duration_ms: 0.3838
+  type: 'test'
+  ...
+# Subtest: interruption callback and reentrant later tick cannot apply stale iterations
+ok 15 - interruption callback and reentrant later tick cannot apply stale iterations
+  ---
+  duration_ms: 0.1985
+  type: 'test'
+  ...
+# Subtest: simultaneous rests normally complete once each
+ok 16 - simultaneous rests normally complete once each
+  ---
+  duration_ms: 0.1224
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 87.7288
+
+COMMAND ["node", "--test", "--test-concurrency=1", "--test-reporter=tap", "ops/haunt-build/reviews/sol-fisherman-callback-retest-probe.cjs"]
+EXIT 0
+TAP version 13
+# BOUNDARY_CASES 16
+# FIXED_CALLBACK_CASES 8
+# Subtest: exact UTF8 source rows and complete T1/T2 contract; T3 remains pending
+ok 1 - exact UTF8 source rows and complete T1/T2 contract; T3 remains pending
+  ---
+  duration_ms: 2.4034
+  type: 'test'
+  ...
+# Subtest: both-room T1/T2 exact9999/10000 boundaries, cap, no early charge and no double credit
+ok 2 - both-room T1/T2 exact9999/10000 boundaries, cap, no early charge and no double credit
+  ---
+  duration_ms: 2.7188
+  type: 'test'
+  ...
+# Subtest: three original root findings now reject negative/future, cancel observed rollback and require explicit connected
+ok 3 - three original root findings now reject negative/future, cancel observed rollback and require explicit connected
+  ---
+  duration_ms: 0.482
+  type: 'test'
+  ...
+# Subtest: all quiet interruption hooks revoke interval without spending round; replacement/context invalidates
+ok 4 - all quiet interruption hooks revoke interval without spending round; replacement/context invalidates
+  ---
+  duration_ms: 0.5453
+  type: 'test'
+  ...
+# Subtest: round authority is presence-aware and actor-round once survives phase/restore/reconnect
+ok 5 - round authority is presence-aware and actor-round once survives phase/restore/reconnect
+  ---
+  duration_ms: 0.4241
+  type: 'test'
+  ...
+# Subtest: trusted checkpoint binding preserves absolute deadline; unbound clone cannot heal; pure validation does not advance clock
+ok 6 - trusted checkpoint binding preserves absolute deadline; unbound clone cannot heal; pure validation does not advance clock
+  ---
+  duration_ms: 0.5182
+  type: 'test'
+  ...
+# Subtest: snapshot is pure/private-hook only, STOP cancels and invalid clocks overflow fail before begin
+ok 7 - snapshot is pure/private-hook only, STOP cancels and invalid clocks overflow fail before begin
+  ---
+  duration_ms: 0.3301
+  type: 'test'
+  ...
+# Subtest: completion emitter throwing cannot cause duplicate credit on retry
+ok 8 - completion emitter throwing cannot cause duplicate credit on retry
+  ---
+  duration_ms: 0.2177
+  type: 'test'
+  ...
+# Subtest: FIXED all four stale-rest callback variants both rooms preserve valid A without stale B credit
+ok 9 - FIXED all four stale-rest callback variants both rooms preserve valid A without stale B credit
+  ---
+  duration_ms: 0.5978
+  type: 'test'
+  ...
+# Subtest: callback context/actor/rest/module-data replacement invalidates captured identity
+ok 10 - callback context/actor/rest/module-data replacement invalidates captured identity
+  ---
+  duration_ms: 0.7051
+  type: 'test'
+  ...
+# Subtest: nested same/later tick credits each eligible actor exactly once and outer skips stale entries
+ok 11 - nested same/later tick credits each eligible actor exactly once and outer skips stale entries
+  ---
+  duration_ms: 0.2504
+  type: 'test'
+  ...
+# Subtest: nested observed backward clock cancels pending rest, later tick never resurrects credit
+ok 12 - nested observed backward clock cancels pending rest, later tick never resurrects credit
+  ---
+  duration_ms: 0.1706
+  type: 'test'
+  ...
+# Subtest: interruption event callback replacing a later rest cannot be awarded or removed by outer stale iteration
+ok 13 - interruption event callback replacing a later rest cannot be awarded or removed by outer stale iteration
+  ---
+  duration_ms: 0.1753
+  type: 'test'
+  ...
+# Subtest: ordinary simultaneous completions and pure checkpoint validation from callback remain valid
+ok 14 - ordinary simultaneous completions and pure checkpoint validation from callback remain valid
+  ---
+  duration_ms: 0.2204
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 88.9429
+
+AFTER {
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.cjs": "079f3b64b91b1b57908d47916c4e71913ed653bf03742a26222bcb6cf9c72aad",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs": "75e4206e6fc149de0eecac406e249a11d1abcd3c9f1e02f9cbd783326ba586df",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.json": "6390face1bdb3fb4e6708b7b0c1afba4bcd548f6b2fdd5c901d8f3e338f4ce53",
+  "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+  "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+  "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+  "ops/haunt-build/reviews/sol-fisherman-module-review.json": "20bfa5ae6c94d75272c918e327f63df1837d2a5459d05ed6d253810a43b7a58b",
+  "ops/haunt-build/reviews/sol-fisherman-module-probe.cjs": "84b8d2cb9a2a9dc1b375f626a06c8d2a3c32a637a5e82873584d0ec7387531d4",
+  "ops/haunt-build/reviews/sol-fisherman-module-command.log": "2ac389f87eba8037401fee8faf2a1f9ca5cedf91db71bf046a6db53bdf48ab06",
+  "ops/haunt-build/reviews/terra-fisherman-callback-repair.json": "db1125226829fc6c5b3da0a95cb478251835f20f5f188e0c78cc48e620cb3177"
+}
+CHANGES []
+
+SEALED {
+  "at": "2026-11-22T06:28:09.177440+00:00",
+  "head": "ea63016e2c5111b54643fd59a84c155520447317",
+  "changes": [],
+  "afterSha256": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.cjs": "079f3b64b91b1b57908d47916c4e71913ed653bf03742a26222bcb6cf9c72aad",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs": "75e4206e6fc149de0eecac406e249a11d1abcd3c9f1e02f9cbd783326ba586df",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.json": "6390face1bdb3fb4e6708b7b0c1afba4bcd548f6b2fdd5c901d8f3e338f4ce53",
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+    "ops/haunt-build/reviews/sol-fisherman-module-review.json": "20bfa5ae6c94d75272c918e327f63df1837d2a5459d05ed6d253810a43b7a58b",
+    "ops/haunt-build/reviews/sol-fisherman-module-probe.cjs": "84b8d2cb9a2a9dc1b375f626a06c8d2a3c32a637a5e82873584d0ec7387531d4",
+    "ops/haunt-build/reviews/sol-fisherman-module-command.log": "2ac389f87eba8037401fee8faf2a1f9ca5cedf91db71bf046a6db53bdf48ab06",
+    "ops/haunt-build/reviews/terra-fisherman-callback-repair.json": "db1125226829fc6c5b3da0a95cb478251835f20f5f188e0c78cc48e620cb3177"
+  }
+}

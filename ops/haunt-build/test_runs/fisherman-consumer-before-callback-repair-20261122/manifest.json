@@ -1,0 +1,21 @@
+{
+  "at": "2026-11-22T07:05:04.587918+00:00",
+  "reason": "Sol reproduced event batch callback gap; original frozen consumer preserved before any repair",
+  "files": [
+    {
+      "source": "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs",
+      "archive": "ops/haunt-build/test_runs/fisherman-consumer-before-callback-repair-20261122/profession-action-runtime.cjs",
+      "sha256": "1f95d158582fad2557a28cbcaa90b1424b3a042aca08fff3ddf669357a6b1049"
+    },
+    {
+      "source": "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman-runtime.test.cjs",
+      "archive": "ops/haunt-build/test_runs/fisherman-consumer-before-callback-repair-20261122/profession-fisherman-runtime.test.cjs",
+      "sha256": "3735a03129a8026f9a4c3c7434fcd6536f0607a6c1ea696e851c9997a7078285"
+    },
+    {
+      "source": "ops/haunt-build/reviews/root-fisherman-integration.json",
+      "archive": "ops/haunt-build/test_runs/fisherman-consumer-before-callback-repair-20261122/root-fisherman-integration.json",
+      "sha256": "c6401e17e7eed82764017fe56a8ef103003d456e18f5b34051749e36a2cf7207"
+    }
+  ]
+}

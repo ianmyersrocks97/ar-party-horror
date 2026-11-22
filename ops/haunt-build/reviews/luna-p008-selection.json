@@ -1,0 +1,67 @@
+{
+  "schema": "haunt-build/luna-p008-selection/1",
+  "workspace": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "36a00a96f386b9c1a0a02fbbbf8308a95b68236f",
+  "task": "Read-only next profession source selection after P56, P39, and P5.",
+  "recommendation": {
+    "id": "profession-58",
+    "name": "Lab Technician",
+    "effect": "Follow Protocol",
+    "fit": "Smallest actionable damage-resistance cohort: source gives exact flat amounts for both Health and Sanity, and the runtime already has a split damage pipeline. Do not implement until typed trap/curse-grab damage causes have an authoritative producer.",
+    "source": {
+      "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "masterSha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "line": 843,
+      "rowSha256": "fb0b21ac2343e86b0b6d3e30c089a3fb943162a72ad8a5ff4e10807c071c8fb4",
+      "status": "Canonical profession-passive source; implementation remains unregistered/unimplemented.",
+      "text": "| Lab Technician | **Follow Protocol** — Traps and curse grabs deal 10 less damage to you (Sanity or Health, whichever the trap hits). | **Follow Protocol** — Traps and curse grabs deal 20 less damage to you. | **Follow Protocol** — Traps and curse grabs deal 20 less damage to you, and once per haunt you can disarm one trap by holding on it for 10s (it never fires). | A lab tech follows protocol so nothing blows up in their face — traps hurt less, and at T3 you can safely disarm one. |"
+    },
+    "tiers": [
+      { "tier": 1, "clause": "Traps and curse grabs deal 10 less damage to you (Sanity or Health, whichever the trap hits).", "candidateValue": "flat reduction 10 for typed trap/curse-grab events" },
+      { "tier": 2, "clause": "Traps and curse grabs deal 20 less damage to you.", "candidateValue": "flat reduction 20 for typed trap/curse-grab events" },
+      { "tier": 3, "clause": "Traps and curse grabs deal 20 less damage to you, and once per haunt you can disarm one trap by holding on it for 10s (it never fires).", "candidateValue": "flat reduction 20 plus a single 10-second trap-disarm hold per haunt", "blocker": "No authoritative trap instance, trap-target interaction, or disarm/never-fires consumer exists. Do not mark T3 fully implemented from the resistance clause alone." }
+    ],
+    "blockers": [
+      "runtime.cjs.damage accepts a cause string but currently exposes a generic damage stimulus; no trusted trap-hit or curse-grab producer was found. Caller-selected cause text is not sufficient provenance for this passive.",
+      "Health and Sanity follow different existing defense stacks (P5 Health pool, P6 flat Sanity reduction, P2 percentage reduction, item/status modifiers). The source does not define ordering for Lab Technician reduction relative to those layers; retain the accepted runtime layer policy rather than inventing stacking semantics."
+    ],
+    "existingConsumer": {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs",
+      "entry": "damage(id, kind, amount, cause=kind)",
+      "sanityPath": ["profession-action-runtime.modifySanityDamage", "tier-runtime.damageSanity", "world-runtime.modifySanityDamage", "item-effects.modifyIncomingSanityDamage"],
+      "healthPath": ["item-effects.modifyIncomingHealthDamage", "tier-runtime.damageHealth"],
+      "gap": "No trap/curse-grab producer supplies a trusted source-kind to either path."
+    },
+    "proposedBoundedImplementation": {
+      "ownership": [
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-lab-technician.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-lab-technician.json",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-lab-technician.test.cjs",
+        "ops/haunt-build/profession-lab-technician-lane.json"
+      ],
+      "api": "modifyDamage({ actor, kind, amount, trustedCause }) -> amount; only Lab Technician T1/T2 and trusted trap/curse-grab causes apply 10/20 flat reduction; other damage is unchanged. T3 disarm remains unavailable until a real trap producer/target/hold consumer exists.",
+      "tests": ["Health and Sanity reduce by exact 10/20 with zero floor", "untyped/generic, dread, ordinary monster damage, and other classes unchanged", "invalid tier fails closed", "clamp and order against P5/P6 layers follow existing runtime policy", "no trap producer means no untrusted cause string can activate the passive"]
+    }
+  },
+  "alternatives_checked": [
+    { "id": "profession-57", "name": "Data Analyst", "sourceLine": 837, "reason": "T1 asks for a monster last-known-node projection. Current worldEffects.lastKnownNodes track the participant node used by monster targeting, not an authoritative monster last-known-node value; hidden-item and next-node clauses also need private projections and per-round/haunt counters." },
+    { "id": "profession-60", "name": "Judge", "sourceLine": 857, "reason": "A 10-second monster stun and T3 pushback need stun expiry and movement/attack consumers not present in the current world effects." },
+    { "id": "profession-63", "name": "Manager", "sourceLine": 877, "reason": "Grouped noise reductions require a real noise-radius consumer. Current movement-noise events carry node and a Vanish multiplier field, but do not calculate a radius." }
+  ],
+  "reservation": {
+    "job": "P-008-source-batch",
+    "state": "READY",
+    "owner": null,
+    "revision": "6a0eedd6fad920909a1e340d68fcf7af29c8f2eb52867928b66a495688ecf6e8",
+    "reservedEntries": ["tier:profession-58:1", "tier:profession-58:2", "tier:profession-58:3"],
+    "instruction": "Coordinate implementation under the existing P-008 reservation or have root split it explicitly; do not overlap or mutate the queue in this selection task."
+  },
+  "eligibilityEvidence": {
+    "catalogRegistered": false,
+    "professionRegistryPresent": false,
+    "queueInspection": "P-008 is the sole inspected READY reservation for profession-58; no separate claimed implementation job was found.",
+    "registeredAndAcceptedExclusions": ["P56 Programmer implementation is in REVIEW", "P39 Hunter T1/T2 accepted", "P5 Tattoo Artist accepted"]
+  },
+  "selectionLimit": "This is a source/consumer proposal only; no gameplay, registry, catalog, or queue edits were made and no module is claimed playable."
+}

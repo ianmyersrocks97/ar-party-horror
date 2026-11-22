@@ -1,0 +1,36 @@
+{
+  "task": "P008 completion callback stale iteration repair",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "ea63016e2c5111b54643fd59a84c155520447317",
+  "scope": "isolated Fisherman module and tests; independent review required",
+  "change": "Before each captured rest entry, check current context state, module data identity, RUNNING lifecycle, clock high-water, and exact rest identity. Callback changes cannot award or delete an obsolete rest. Existing completion mutations precede event delivery.",
+  "regressions": [
+    "interrupt, STOP, reset, interrupt and restart, context state replacement",
+    "interruption callback rest replacement",
+    "reentrant later tick and simultaneous normal completions",
+    "existing checkpoint, connectivity and clock tests"
+  ],
+  "commands": [
+    {
+      "command": "node --test --test-concurrency=1 --test-reporter=tap ops/haunt-build/reviews/sol-fisherman-module-probe.cjs",
+      "result": "9/9 pass on original bytes; probe asserts reproduced defect"
+    },
+    {
+      "command": "node --test --test-reporter=tap gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs",
+      "result": "corrected pre-repair 14/16, post-repair 16/16"
+    }
+  ],
+  "note": "First added regression run used a helper that ignores actor argument; corrected to call Fisherman.begin directly. Both raw outputs preserved. Shared I008 sources were changing; no adjacent-source stability claim.",
+  "sha256": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.cjs": "079f3b64b91b1b57908d47916c4e71913ed653bf03742a26222bcb6cf9c72aad",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs": "75e4206e6fc149de0eecac406e249a11d1abcd3c9f1e02f9cbd783326ba586df",
+    "ops/haunt-build/reviews/sol-fisherman-module-review.json": "20bfa5ae6c94d75272c918e327f63df1837d2a5459d05ed6d253810a43b7a58b",
+    "ops/haunt-build/reviews/sol-fisherman-module-probe.cjs": "84b8d2cb9a2a9dc1b375f626a06c8d2a3c32a637a5e82873584d0ec7387531d4",
+    "ops/haunt-build/test_runs/fisherman-callback-before-20261122/profession-fisherman.cjs": "b9018b8ae7997df426d02321115a9a4d4ce6175dcc207fe515acc2d8f841762c",
+    "ops/haunt-build/test_runs/fisherman-callback-before-20261122/profession-fisherman.test.cjs": "8054c3a6d9659e3d26cfdeec96c1326636cb3e69b01df02fe9a444d67400acd0",
+    "ops/haunt-build/test_runs/fisherman-callback-before-20261122/baseline.tap": "8a2297361148ae0fb417278c83e9052b499a01a1b7a4ba01493ce9ee800c4771",
+    "ops/haunt-build/test_runs/fisherman-callback-before-20261122/regression-before.tap": "cd3336158bbb6d566c38cff7086c28dcb655b47cd9bdb6a0bdae5cb93832fc55",
+    "ops/haunt-build/test_runs/fisherman-callback-before-20261122/regression-corrected-before.tap": "b7fb8a2f680ff0f6482f4d0b4b3cc79c3735bb980878a8732eb70fca50d245d2",
+    "ops/haunt-build/test_runs/fisherman-callback-before-20261122/regression-after.tap": "c0efae48a720bf3374fc71c4b7d2309c010b4129891d50b691abe7b05e313790"
+  }
+}

@@ -1,0 +1,156 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const crypto = require('node:crypto');
+const Fisherman = require('./profession-fisherman.cjs');
+
+const SOURCE = '../../../full-roster-20261121/Item Buff Table and Profession Passives.md';
+const EXPECTED = [
+  ['| T1 | Patience | Stand still and quiet for 10s: restore 10 Sanity. (Once per round.) |', 'b9f406a12a05ec7ca8bc83316408095c8bf3576eca0ec88bf9b6cd6485b66315'],
+  ['| T2 | Patience | Stand still and quiet for 10s: restore 20 Sanity. (Once per round.) |', '76cea7960c8d58c33254fcfcf1442000c6320db60858d45d28a43da444bed904'],
+  ['| T3 | Patience | Stand still and quiet for 10s: restore 30 Sanity, and the monster cannot hear your heartbeat while you wait. (Once per round.) |', '2de86222f877fe88fa2f76d9748bda74278881dd558c0bacb19aecb2b068e9bf']
+];
+
+function fixture({tier=1,roundKey='run:R1',roundMode='PROGRESSIVE',nowMs=1000}={}) {
+  const state = {
+    id: 'session-fixed', scenarioId: 'haunt-test', lifecycle: 'RUNNING', roomId: 'shared-room',
+    roundMode, extensions: { campaign: { mode: roundMode, roundKey } },
+    players: {
+      fisher: { id: 'fisher', classId: 'profession-38', professionTier: tier, connected: true, health: 100, sanity: 40, nodeRole: 'hall' },
+      other: { id: 'other', classId: 'profession-2', professionTier: 1, connected: true, health: 100, sanity: 30, nodeRole: 'corner-a' }
+    }
+  };
+  return { state, nowMs, emit(e) { (this.events ||= []).push(e); } };
+}
+
+function begin(ctx) { return Fisherman.begin(ctx, 'fisher'); }
+
+test('source rows, locators, and draft tiers match the sealed master', () => {
+  const lines = fs.readFileSync(require('node:path').resolve(__dirname, SOURCE), 'utf8').split(/\r?\n/);
+  for (let i=0;i<3;i++) {
+    const row = Fisherman.definition.source.tiers[i];
+    assert.equal(row.rowText, EXPECTED[i][0]);
+    assert.equal(row.rowSha256, EXPECTED[i][1]);
+    assert.equal(lines[row.line-1].trim(), EXPECTED[i][0]);
+    assert.equal(crypto.createHash('sha256').update(row.rowText).digest('hex'), row.rowSha256);
+  }
+  assert.equal(Fisherman.definition.status, 'DRAFT');
+  assert.deepEqual(Fisherman.definition.candidateTiers, [1,2]);
+  assert.deepEqual(Fisherman.definition.availableTiers, []);
+  assert.equal(Fisherman.definition.tiers[2].status, 'PENDING_DEPENDENCY');
+});
+
+test('T1 and T2 complete only at ten seconds and grant their exact capped Sanity', () => {
+  for (const [tier, amount] of [[1,10],[2,20]]) {
+    const ctx=fixture({tier}); begin(ctx);
+    assert.equal(ctx.state.players.fisher.sanity,40);
+    assert.deepEqual(Fisherman.tick(ctx, ctx.nowMs+9_999), []);
+    assert.equal(ctx.state.players.fisher.sanity,40);
+    const events=Fisherman.tick(ctx, ctx.nowMs+10_000);
+    assert.equal(ctx.state.players.fisher.sanity,40+amount);
+    assert.equal(events[0].amount,amount);
+    assert.equal(Fisherman.snapshot({...ctx,nowMs:ctx.nowMs+10_000},'fisher').completedThisRound,true);
+    assert.throws(()=>Fisherman.begin({...ctx,nowMs:ctx.nowMs+10_000},'fisher'),/already used/);
+  }
+  const capped=fixture({tier:2});capped.state.players.fisher.sanity=95;begin(capped);Fisherman.tick(capped,11_000);
+  assert.equal(capped.state.players.fisher.sanity,100);
+});
+
+test('profile, actor, lifecycle and missing or null campaign authority fail before rest mutation', () => {
+  for (const alter of [
+    s=>{s.players.fisher.classId='profession-2';},
+    s=>{s.players.fisher.professionTier=3;},
+    s=>{s.players.fisher.connected=false;},
+    s=>{s.players.fisher.health=0;},
+    s=>{s.lifecycle='STOPPED';},
+    s=>{s.extensions.campaign.roundKey=null;s.roundKey='old:DEV_FINALE';s.roundMode='DEV_FINALE';},
+    s=>{s.extensions.campaign.roundKey=undefined;s.roundKey='old:DEV_FINALE';s.roundMode='DEV_FINALE';}
+  ]) {
+    const ctx=fixture();alter(ctx.state);
+    assert.throws(()=>begin(ctx));
+    assert.equal(ctx.state.professionFisherman,undefined);
+  }
+  const dev={state:{id:'dev',lifecycle:'RUNNING',roundMode:'DEV_FINALE',roundKey:'dev:DEV_FINALE',players:{fisher:{id:'fisher',classId:'profession-38',professionTier:1,connected:true,health:10,sanity:1,nodeRole:'hall'}}},nowMs:10};
+  assert.equal(Fisherman.resolveRoundKey(dev.state),'dev:DEV_FINALE');
+  const noAuthority=fixture();delete noAuthority.state.extensions;delete noAuthority.state.roundMode;
+  assert.throws(()=>Fisherman.resolveRoundKey(noAuthority.state),/DEV_FINALE/);
+});
+
+test('quiet interruptions including movement and scream cancel without consuming the round', () => {
+  for(const reason of ['movement','scream','attack','damage','action','death','disconnect','stop','reset']) {
+    const ctx=fixture();begin(ctx);
+    assert.equal(Fisherman.interrupt(ctx,'fisher',reason,ctx.nowMs+100).length,1,reason);
+    assert.deepEqual(Fisherman.tick(ctx,ctx.nowMs+10_000),[]);
+    assert.equal(ctx.state.players.fisher.sanity,40);
+    assert.equal(Fisherman.snapshot({...ctx,nowMs:ctx.nowMs+100},'fisher').completedThisRound,false);
+    begin({...ctx,nowMs:ctx.nowMs+200});
+  }
+});
+
+test('movement, round change, death and reconnect invalidate an active rest; reconnect does not erase completed round use', () => {
+  const moved=fixture();begin(moved);moved.state.players.fisher.nodeRole='corner-b';
+  assert.equal(Fisherman.tick(moved,11_000)[0].type,'profession-fisherman-rest-interrupted');
+  assert.equal(moved.state.players.fisher.sanity,40);
+
+  const changed=fixture();begin(changed);changed.state.extensions.campaign.roundKey='run:R2';
+  assert.equal(Fisherman.tick(changed,11_000)[0].type,'profession-fisherman-rest-interrupted');
+  assert.equal(changed.state.players.fisher.sanity,40);
+
+  const dead=fixture();begin(dead);dead.state.players.fisher.health=0;
+  assert.equal(Fisherman.tick(dead,11_000)[0].type,'profession-fisherman-rest-interrupted');
+
+  const sameRound=fixture();begin(sameRound);Fisherman.tick(sameRound,11_000);
+  sameRound.state.players.fisher.connected=false;
+  assert.throws(()=>begin({...sameRound,nowMs:12_000},'fisher'),/connected and living/);
+  sameRound.state.players.fisher.connected=true;
+  assert.throws(()=>begin({...sameRound,nowMs:12_000},'fisher'),/already used/);
+  sameRound.state.extensions.campaign.roundKey='run:R2';
+  assert.equal(begin({...sameRound,nowMs:12_000}).event.type,'profession-fisherman-rest-started');
+});
+
+test('completed budget is actor-and-round scoped and survives phase reset/checkpoint round trip', () => {
+  const ctx=fixture();begin(ctx);Fisherman.tick(ctx,11_000);
+  const stored=JSON.parse(JSON.stringify(ctx.state.professionFisherman));
+  const restored=fixture();restored.state.professionFisherman=stored;
+  assert.equal(Fisherman.validateState(restored.state),true);
+  assert.throws(()=>begin({...restored,nowMs:12_000},'fisher'),/already used/);
+  restored.state.extensions.campaign.phase='R2';
+  assert.throws(()=>begin({...restored,nowMs:12_000},'fisher'),/already used/);
+  restored.state.extensions.campaign.roundKey='run:R2';
+  begin({...restored,nowMs:12_000});
+  Fisherman.interrupt({...restored,nowMs:12_001},'fisher','reset',12_001);
+  restored.state.players.fisher.id='fisher';
+  restored.state.players.other.classId='profession-38';restored.state.players.other.professionTier=1;
+  begin({...restored,nowMs:12_000},'other');
+  assert.equal(restored.state.professionFisherman.completed.length,1);
+});
+
+test('clock rollback cancels, unsafe expiry is rejected, and terminal tick clears active state', () => {
+  const rollback=fixture({nowMs:50_000});begin(rollback);
+  assert.equal(Fisherman.tick(rollback,49_999)[0].type,'profession-fisherman-rest-interrupted');
+  assert.equal(rollback.state.players.fisher.sanity,40);
+  const overflow=fixture({nowMs:Number.MAX_SAFE_INTEGER-5});
+  assert.throws(()=>begin(overflow),/safe clock range/);
+  assert.equal(overflow.state.professionFisherman,undefined);
+  const stopped=fixture();begin(stopped);stopped.state.lifecycle='STOPPED';
+  assert.equal(Fisherman.snapshot(stopped,'fisher').active,false);
+  assert.equal(Fisherman.tick(stopped,11_000)[0].type,'profession-fisherman-rest-interrupted');
+  assert.deepEqual(stopped.state.professionFisherman.rests,{});
+  assert.equal(stopped.state.players.fisher.sanity,40);
+  const reset=fixture();begin(reset);Fisherman.tick(reset,11_000);Fisherman.reset(reset.state);
+  assert.deepEqual(reset.state.professionFisherman,{version:1,rests:{},completed:[]});
+  assert.equal(Fisherman.snapshot({...reset,nowMs:12_000},'fisher').completedThisRound,false);
+});
+
+test('state validation rejects malformed checkpoints and snapshots do not mutate state', () => {
+  const ctx=fixture();
+  const before=JSON.stringify(ctx.state);
+  assert.equal(Fisherman.snapshot(ctx,'fisher').available,true);
+  assert.equal(JSON.stringify(ctx.state),before);
+  const bad=fixture();bad.state.professionFisherman={version:1,rests:{fisher:{actorId:'fisher',tier:1,roundKey:'r',startedAt:10,completeAt:10,nodeRole:'hall'}},completed:[]};
+  assert.throws(()=>Fisherman.validateState(bad.state),/Invalid Fisherman rest/);
+  const dup=fixture();dup.state.professionFisherman={version:1,rests:{},completed:[{actorId:'fisher',roundKey:'r'},{actorId:'fisher',roundKey:'r'}]};
+  assert.throws(()=>Fisherman.validateState(dup.state),/Duplicate/);
+});

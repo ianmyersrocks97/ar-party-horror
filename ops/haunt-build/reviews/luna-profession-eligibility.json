@@ -1,0 +1,2863 @@
+{
+  "schema": "profession-eligibility-audit/1",
+  "createdAt": "2026-11-21",
+  "workspace": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "7bd0d39077c5da0e405d5db3e30dd7509b1779c6",
+  "readOnly": true,
+  "ownedOutput": "ops/haunt-build/reviews/luna-profession-eligibility.json",
+  "source": {
+    "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+  },
+  "verdict": "No roster-wide source-complete batch is ready to mark implemented without a missing consumer. P38 T1/T2 is the next bounded source-ready implementation candidate when claimed under its existing P-005-source-batch reservation; P51 is a separate campaign-to-player integration task. Preserve all source/DRAFT statuses until root review.",
+  "bestNext": {
+    "professionId": "profession-38",
+    "name": "Fisherman ? Patience",
+    "sourceHeadingLine": 651,
+    "queueReservation": "P-005-source-batch:READY",
+    "sourceMasterSha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "sourceRows": [
+      {
+        "line": 657,
+        "rowSha256": "b9f406a12a05ec7ca8bc83316408095c8bf3576eca0ec88bf9b6cd6485b66315",
+        "text": "| T1 | Patience | Stand still and quiet for 10s: restore 10 Sanity. (Once per round.) |"
+      },
+      {
+        "line": 658,
+        "rowSha256": "76cea7960c8d58c33254fcfcf1442000c6320db60858d45d28a43da444bed904",
+        "text": "| T2 | Patience | Stand still and quiet for 10s: restore 20 Sanity. (Once per round.) |"
+      },
+      {
+        "line": 659,
+        "rowSha256": "2de86222f877fe88fa2f76d9748bda74278881dd558c0bacb19aecb2b068e9bf",
+        "text": "| T3 | Patience | Stand still and quiet for 10s: restore 30 Sanity, and the monster cannot hear your heartbeat while you wait. (Once per round.) |"
+      }
+    ],
+    "availableScope": {
+      "tiers": [
+        1,
+        2
+      ],
+      "effect": "After 10s of valid stand-still/quiet rest, restore 10/20 Sanity once per authoritative round."
+    },
+    "existingConsumer": {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs",
+      "api": [
+        "activateProfessionAction(action=rest)",
+        "tickProfessionActions",
+        "interruptProfessionActions"
+      ],
+      "runtimeAdapter": "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs",
+      "callSites": [
+        "runtime.start ? Actions.setup",
+        "runtime.tick ? Actions.tick",
+        "runtime.move ? Actions.interrupt(movement)",
+        "runtime.disconnect ? Actions.interrupt(movement)",
+        "runtime.applyCreatureDamage ? Actions.interrupt(attack)",
+        "runtime.damage ? Actions.interrupt(damage/death)"
+      ],
+      "verifiedSemantics": "Existing P8 rest waits a fake-clock 10s and heals Sanity; movement, attack, positive damage, death/disconnect and terminal lifecycle cancel it."
+    },
+    "requiredWork": [
+      "Add P38 T1/T2 action route and source data, reusing the real rest completion consumer.",
+      "Use a presence-aware authoritative round key: extensions.campaign.roundKey, then campaign.roundKey; only use explicit state.roundKey DEV identity when no campaign authority exists. Reject null PREP round. Do not use tier-runtime synthetic state.id/round defaults; profession-information-runtime.roundKey is an existing resolver candidate.",
+      "Enforce once per round on successful rest completion; invalid/canceled rest consumes no use.",
+      "Honor quiet: movement already interrupts, but runtime.scream emits scream-reset without Actions.interrupt, so add an explicit quiet interruption. Audit every actual emitted-noise path; movement-noise currently follows movement. Do not infer actor noise from DEV fake cues."
+    ],
+    "t3": "Keep T3 PENDING_DEPENDENCY until an authoritative heartbeat/noise producer and monster-hearing filter exists; do not infer it from movement-noise."
+  },
+  "otherCandidate": {
+    "professionId": "profession-51",
+    "name": "Therapist",
+    "sourceLine": 801,
+    "rowSha256": "b7a26df02242b0a68a781d9f910045808fd31fd4026d78f0dd8857b21139391e",
+    "sourceText": "At each breather, every player in your room recovers +10/+20/+30 Sanity; T3 sets one Panicked player in the room to 20 Sanity.",
+    "queueReservation": "P-007-source-batch:READY",
+    "readiness": "Future campaign integration only: campaign-lifecycle.advanceBreather exists and typed panic/Sanity state exists, but this transition has no live runtime player consumer; source gives no tie-break if multiple Panicked players are present."
+  },
+  "completedOrNearReady": {
+    "professionId": "profession-10",
+    "name": "College Student",
+    "sourceLine": 397,
+    "rowSha256": "71ffadda04dd4a8b41f45b7949b9b483536426aa11f960d5336816ef642bee5a",
+    "finding": "Already registered and available T1?T3. Runtime item use routes restoration through ProfessionRuntime.healingBonuses ? profession-action-runtime.modifyItemRestoration ? profession-actions.modifyGenericItemRestoration for positive Health/Sanity/Battery fields with food/medicine/battery tags; T3 eatRamen is routed through the action runtime. Catalog has food restorers but no medicine- or battery-tagged item, so do not count those categories as live coverage.",
+    "callSites": [
+      "runtime.use ? item-effects.applyItemEffect ? professions.healingBonuses",
+      "professions.healingBonuses ? progression.healingBonuses + profession-action-runtime.modifyItemRestoration",
+      "profession-action-runtime.ability ? profession-actions.activateProfessionAction(eatRamen)"
+    ],
+    "runtimeProbe": {
+      "command": "inline Node ContentRuntime probe with D221",
+      "result": "P10 T1 used D221 at Health 50/Sanity 50; after source cost 10 and +30 base Health plus +10 bonus, Health=90, Sanity=40; item uses decreased once."
+    }
+  },
+  "auditTests": {
+    "command": "node --test gameplay-dev/minotaur-scene/sandbox/content/campaign-lifecycle.test.cjs gameplay-dev/minotaur-scene/sandbox/content/world-effects.test.cjs gameplay-dev/minotaur-scene/sandbox/content/profession-actions.test.cjs",
+    "result": "41 passed, 0 failed at HEAD 7bd0d39077c5da0e405d5db3e30dd7509b1779c6; verifies existing breather, typed panic/status, and rest primitives, not P51/P38 integration."
+  },
+  "registeredIncompleteTiers": [
+    {
+      "professionId": "profession-1",
+      "name": "Karen",
+      "tier": 2,
+      "status": "partial",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Instant equip requires the absent equip action; bag-open timing remains fixed."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-1",
+      "name": "Karen",
+      "tier": 3,
+      "status": "partial",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Monster-hit event is absent from the lab runtime."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-4",
+      "name": "Locksmith",
+      "tier": 1,
+      "status": "partial",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Bag-open and revive timings are fixed; no hold-duration consumer exists for other hold actions."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-4",
+      "name": "Locksmith",
+      "tier": 2,
+      "status": "partial",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Bag-open and revive timings are fixed; no hold-duration consumer exists for other hold actions."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-4",
+      "name": "Locksmith",
+      "tier": 3,
+      "status": "partial",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Bag-open and revive timings are fixed; no hold-duration or locked-door consumer exists."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-11",
+      "name": "Retiree",
+      "tier": 3,
+      "status": "partial",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "TV shop purchase flow is absent."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-14",
+      "name": "Bud Tender",
+      "tier": 3,
+      "status": "partial",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Monster weakness data is absent."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-23",
+      "name": "Butcher",
+      "tier": 3,
+      "status": "partial",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Runtime does not distinguish scare damage from other Sanity damage."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-24",
+      "name": "Florist",
+      "tier": 3,
+      "status": "partial",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Flower-arranging action and room-wide recovery trigger are absent."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-26",
+      "name": "Retail Worker",
+      "tier": 1,
+      "status": "partial",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Lab exposes a finale-scoped ability but no round boundary."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-26",
+      "name": "Retail Worker",
+      "tier": 2,
+      "status": "partial",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Lab exposes a finale-scoped ability but no round boundary or anchor type details."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-26",
+      "name": "Retail Worker",
+      "tier": 3,
+      "status": "partial",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Lab exposes a finale-scoped ability but no round boundary or full room-item query."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-37",
+      "name": "Farmer",
+      "tier": 3,
+      "status": "partial",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Inventory spoilage is not modeled."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-46",
+      "name": "Doctor",
+      "tier": 3,
+      "status": "partial",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Monster weakness data is absent."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-47",
+      "name": "Nurse",
+      "tier": 3,
+      "status": "partial",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Panic recovery timers are absent."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-52",
+      "name": "Pharmacist",
+      "tier": 3,
+      "status": "partial",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Curse/affliction state is absent."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-71",
+      "name": "HR Manager",
+      "tier": 3,
+      "status": "partial",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Current ability implementation supports one use per finale and has no false-view state."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-95",
+      "name": "Personal Trainer",
+      "tier": 3,
+      "status": "partial",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Grab/capture event is absent."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-99",
+      "name": "Retired Teacher",
+      "tier": 3,
+      "status": "partial",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Weak-point data is absent."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-100",
+      "name": "Stay-at-Home Parent",
+      "tier": 3,
+      "status": "partial",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Instant equip requires the absent equip action; bag-open timing remains fixed."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-101",
+      "name": "Exterminator",
+      "tier": 1,
+      "status": "blocked",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Swarm state/room and spray action are absent."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-101",
+      "name": "Exterminator",
+      "tier": 2,
+      "status": "blocked",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Swarm state/room and spray action are absent."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-101",
+      "name": "Exterminator",
+      "tier": 3,
+      "status": "blocked",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Swarm state, nest anchors, and spray action are absent."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-102",
+      "name": "Lifeguard",
+      "tier": 1,
+      "status": "blocked",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Monster chase target/retarget state is absent."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-102",
+      "name": "Lifeguard",
+      "tier": 2,
+      "status": "blocked",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Monster chase target/retarget state is absent."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-102",
+      "name": "Lifeguard",
+      "tier": 3,
+      "status": "blocked",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Monster chase target/retarget state and rescue event are absent."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-103",
+      "name": "Zookeeper",
+      "tier": 1,
+      "status": "blocked",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Supporting monster room/door containment state is absent."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-103",
+      "name": "Zookeeper",
+      "tier": 2,
+      "status": "blocked",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Supporting monster room/door containment state is absent."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-103",
+      "name": "Zookeeper",
+      "tier": 3,
+      "status": "blocked",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Supporting monster containment and noise state are absent."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-104",
+      "name": "Park Ranger",
+      "tier": 1,
+      "status": "blocked",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Director monster next-room prediction and round boundaries are absent."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-104",
+      "name": "Park Ranger",
+      "tier": 2,
+      "status": "blocked",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Director monster next-room prediction, round boundaries, and pace state are absent."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-104",
+      "name": "Park Ranger",
+      "tier": 3,
+      "status": "blocked",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "Director monster next-room prediction, round boundaries, and warning event are absent."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-105",
+      "name": "Pawn Shop Owner",
+      "tier": 1,
+      "status": "blocked",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "TV shop pawning transaction is absent."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-105",
+      "name": "Pawn Shop Owner",
+      "tier": 2,
+      "status": "blocked",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "TV shop pawning transaction is absent."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-105",
+      "name": "Pawn Shop Owner",
+      "tier": 3,
+      "status": "blocked",
+      "sourceText": null,
+      "sourceRowSha256": null,
+      "blocked": [
+        "TV shop pawning transaction is absent; rider interaction with locked spent-item pawn formula needs source reconciliation."
+      ],
+      "requires": []
+    },
+    {
+      "professionId": "profession-2",
+      "name": "Basement Boy",
+      "tier": 1,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "Sanity drain in darkness is 10% slower, and you can see item anchors in the dark within 10m without a flashlight.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "darkness-specific sanity-damage hook",
+        "anchor visibility/map query"
+      ]
+    },
+    {
+      "professionId": "profession-2",
+      "name": "Basement Boy",
+      "tier": 2,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "Sanity drain in darkness is 20% slower, and you can see item anchors in the dark within 20m without a flashlight.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "darkness-specific sanity-damage hook",
+        "anchor visibility/map query"
+      ]
+    },
+    {
+      "professionId": "profession-2",
+      "name": "Basement Boy",
+      "tier": 3,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "Sanity drain in darkness is 30% slower, you can see item anchors in the dark within 30m without a flashlight, and the house map shows every anchor location (he knows every Wi-Fi password — the house network is his map).",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "darkness-specific sanity-damage hook",
+        "anchor visibility/map query",
+        "house-map anchor reveal"
+      ]
+    },
+    {
+      "professionId": "profession-3",
+      "name": "Absent Father",
+      "tier": 1,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "once per haunt, vanish: the monster loses your last-known-position ping and cannot track you for 10s.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "monster target tracking/last-known-position state",
+        "timed vanish effect"
+      ]
+    },
+    {
+      "professionId": "profession-3",
+      "name": "Absent Father",
+      "tier": 2,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "twice per haunt, vanish for 20s each time.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "monster target tracking/last-known-position state",
+        "timed vanish effect"
+      ]
+    },
+    {
+      "professionId": "profession-3",
+      "name": "Absent Father",
+      "tier": 3,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "three times per haunt, vanish for 30s each time, and while vanished your noise radius is halved.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "monster target tracking/last-known-position state",
+        "timed vanish effect",
+        "noise-radius modifier"
+      ]
+    },
+    {
+      "professionId": "profession-7",
+      "name": "Grandmother",
+      "tier": 1,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "food you share heals +10 Health.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "scold ability target and monster pushback event"
+      ]
+    },
+    {
+      "professionId": "profession-7",
+      "name": "Grandmother",
+      "tier": 2,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "food you share heals +20 Health.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "scold ability target and monster pushback event"
+      ]
+    },
+    {
+      "professionId": "profession-7",
+      "name": "Grandmother",
+      "tier": 3,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "food you share heals +30 Health.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "scold ability and monster pushback event",
+        "room-wide Sanity recovery action"
+      ]
+    },
+    {
+      "professionId": "profession-8",
+      "name": "Grandfather",
+      "tier": 1,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "sit and rest for 10s (hold still, no attack): recover 10 Sanity.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "interruptible 10-second rest action",
+        "activity validation",
+        "self Sanity recovery"
+      ]
+    },
+    {
+      "professionId": "profession-8",
+      "name": "Grandfather",
+      "tier": 2,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "sit and rest for 10s: recover 20 Sanity for yourself and 10 Sanity for everyone in the room.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "interruptible 10-second rest action",
+        "activity validation",
+        "room-wide Sanity recovery"
+      ]
+    },
+    {
+      "professionId": "profession-8",
+      "name": "Grandfather",
+      "tier": 3,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "sit and rest for 10s: recover 30 Sanity for yourself and 20 Sanity for everyone in the room.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "interruptible 10-second rest action",
+        "activity validation",
+        "room-wide Sanity recovery"
+      ]
+    },
+    {
+      "professionId": "profession-9",
+      "name": "Teenager",
+      "tier": 1,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "once per haunt, show the monster your phone: it stops and stares for 10s (distracted, does not chase).",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "monster chase/attention state",
+        "timed distraction action"
+      ]
+    },
+    {
+      "professionId": "profession-9",
+      "name": "Teenager",
+      "tier": 2,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "twice per haunt, the monster stares for 20s each time.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "monster chase/attention state",
+        "timed distraction action"
+      ]
+    },
+    {
+      "professionId": "profession-9",
+      "name": "Teenager",
+      "tier": 3,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "three times per haunt, the monster stares for 30s, then investigates your phone's node (lured away from the team).",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "monster chase/attention state",
+        "timed distraction and lure action"
+      ]
+    },
+    {
+      "professionId": "profession-10",
+      "name": "College Student",
+      "tier": 1,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "generic items (food, medicine, batteries) heal or restore +10 more when you use them.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "generic item restoration hook covering food, medicine, and battery effects"
+      ]
+    },
+    {
+      "professionId": "profession-10",
+      "name": "College Student",
+      "tier": 2,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "generic items heal or restore +20 more when you use them.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "generic item restoration hook covering food, medicine, and battery effects"
+      ]
+    },
+    {
+      "professionId": "profession-10",
+      "name": "College Student",
+      "tier": 3,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "generic items heal or restore +30 more when you use them, and once per haunt you can eat ramen to recover 30 Sanity on the spot.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "generic item restoration hook covering food, medicine, and battery effects",
+        "ramen active ability"
+      ]
+    },
+    {
+      "professionId": "profession-12",
+      "name": "Foster Parent",
+      "tier": 1,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "reviving a downed teammate restores 50 Health + 10 Sanity (base revive is 50 Health, 0 Sanity).",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "revive-completion modifier hook"
+      ]
+    },
+    {
+      "professionId": "profession-12",
+      "name": "Foster Parent",
+      "tier": 2,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "reviving restores 50 Health + 20 Sanity, and you can carry a downed teammate with no extra channel time while carrying (carrying normally adds 50% to channel times — see combat file §6.5).",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "revive-completion modifier hook",
+        "downed-player carry state and channel penalty adapter"
+      ]
+    },
+    {
+      "professionId": "profession-12",
+      "name": "Foster Parent",
+      "tier": 3,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "reviving restores 50 Health + 30 Sanity, you can carry a downed teammate, and once per haunt a downed teammate within 10m stands up with 30 Health without a Hold.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "revive-completion modifier hook",
+        "downed-player carry state",
+        "range-checked stand-up action"
+      ]
+    },
+    {
+      "professionId": "profession-13",
+      "name": "Barista",
+      "tier": 1,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "after using any drink or food item, your channels complete 10% faster for 10s.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "item-use trigger",
+        "timed channel-duration modifier"
+      ]
+    },
+    {
+      "professionId": "profession-13",
+      "name": "Barista",
+      "tier": 2,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "after using any drink or food item, your channels complete 20% faster for 20s.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "item-use trigger",
+        "timed channel-duration modifier"
+      ]
+    },
+    {
+      "professionId": "profession-13",
+      "name": "Barista",
+      "tier": 3,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "after using any drink or food item, your channels complete 30% faster for 30s, and the rush also gives you 10 Sanity.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "item-use trigger",
+        "timed channel-duration modifier",
+        "triggered Sanity award"
+      ]
+    },
+    {
+      "professionId": "profession-15",
+      "name": "Bar Tender",
+      "tier": 1,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "once per haunt, ask the Director one yes/no question about another player (are they the traitor? are they possessed?) and get a true answer.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "authoritative player-truth query"
+      ]
+    },
+    {
+      "professionId": "profession-15",
+      "name": "Bar Tender",
+      "tier": 2,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "twice per haunt, one true yes/no answer about another player each time.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "authoritative player-truth query"
+      ]
+    },
+    {
+      "professionId": "profession-15",
+      "name": "Bar Tender",
+      "tier": 3,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "three times per haunt, one true yes/no answer each time, and any drink item heals +10 more when you serve it.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "authoritative player-truth query",
+        "drink-specific healing hook"
+      ]
+    },
+    {
+      "professionId": "profession-16",
+      "name": "Waiter / Waitress",
+      "tier": 1,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "rooms you have already searched are marked on your map, so you never re-search an empty room.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "per-player search history and map marker"
+      ]
+    },
+    {
+      "professionId": "profession-16",
+      "name": "Waiter / Waitress",
+      "tier": 2,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "searched rooms are marked, and anchors where you already found an item are marked too.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "per-player search history",
+        "item-anchor discovery history and map markers"
+      ]
+    },
+    {
+      "professionId": "profession-16",
+      "name": "Waiter / Waitress",
+      "tier": 3,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "searched rooms and found-item anchors are marked, and the monster's last-known-position ping stays visible on your map for 30s instead of fading.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "per-player search history",
+        "item-anchor discovery history",
+        "monster ping map state"
+      ]
+    },
+    {
+      "professionId": "profession-17",
+      "name": "Cashier",
+      "tier": 1,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "whenever you sell an item to the TV merchant, you get +10 coins on top of the price.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "TV item-sale transaction hook"
+      ]
+    },
+    {
+      "professionId": "profession-17",
+      "name": "Cashier",
+      "tier": 2,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "whenever you sell an item to the merchant, you get +20 coins on top.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "TV item-sale transaction hook"
+      ]
+    },
+    {
+      "professionId": "profession-17",
+      "name": "Cashier",
+      "tier": 3,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "whenever you sell an item to the merchant, you get +30 coins on top, and once per haunt you can scan a monster to reveal its Health number.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "TV item-sale transaction hook",
+        "monster health query"
+      ]
+    },
+    {
+      "professionId": "profession-18",
+      "name": "Mailman",
+      "tier": 1,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "your channels complete 10% faster in rooms you have already visited.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "visited-room channel-duration hook"
+      ]
+    },
+    {
+      "professionId": "profession-18",
+      "name": "Mailman",
+      "tier": 2,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "your channels complete 20% faster in rooms you have already visited.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "visited-room channel-duration hook"
+      ]
+    },
+    {
+      "professionId": "profession-18",
+      "name": "Mailman",
+      "tier": 3,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "your channels complete 30% faster in rooms you have already visited, and house events add no extra channel time for you.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "visited-room channel-duration hook",
+        "event channel-penalty modifier"
+      ]
+    },
+    {
+      "professionId": "profession-19",
+      "name": "Delivery Driver",
+      "tier": 1,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "once per haunt, move instantly to any adjacent room (no walking, no noise ping for the move).",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "special move action and movement noise suppression"
+      ]
+    },
+    {
+      "professionId": "profession-19",
+      "name": "Delivery Driver",
+      "tier": 2,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "twice per haunt, move instantly to any adjacent room.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "special move action and movement noise suppression"
+      ]
+    },
+    {
+      "professionId": "profession-19",
+      "name": "Delivery Driver",
+      "tier": 3,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "three times per haunt, move instantly to any adjacent room, and your map shows the fastest route to the nearest objective.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "special move action and movement noise suppression",
+        "objective route query and map display"
+      ]
+    },
+    {
+      "professionId": "profession-20",
+      "name": "Hairdresser",
+      "tier": 1,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "hit chance +10% on all attacks.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "attack hit-resolution modifier"
+      ]
+    },
+    {
+      "professionId": "profession-20",
+      "name": "Hairdresser",
+      "tier": 2,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "hit chance +20% on all attacks.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "attack hit-resolution modifier"
+      ]
+    },
+    {
+      "professionId": "profession-20",
+      "name": "Hairdresser",
+      "tier": 3,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "hit chance +30% on all attacks, and once per haunt the Director tells you one true thing about the haunt (gossip, while cutting).",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "attack hit-resolution modifier",
+        "authoritative true-haunt hint"
+      ]
+    },
+    {
+      "professionId": "profession-25",
+      "name": "Librarian",
+      "tier": 1,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "once per haunt, silence all noise in your room for 10s: the monster gets no ping from your room while it lasts.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "room noise event and monster ping filter"
+      ]
+    },
+    {
+      "professionId": "profession-25",
+      "name": "Librarian",
+      "tier": 2,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "twice per haunt, silence your room for 20s each time.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "room noise event and monster ping filter"
+      ]
+    },
+    {
+      "professionId": "profession-25",
+      "name": "Librarian",
+      "tier": 3,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "three times per haunt, silence your room for 30s each time, and once per haunt the Director tells you where the nearest unfound item is.",
+      "sourceRowSha256": null,
+      "blocked": [],
+      "requires": [
+        "room noise event and monster ping filter",
+        "nearest-unfound-item query"
+      ]
+    },
+    {
+      "professionId": "profession-39",
+      "name": "Hunter",
+      "tier": 3,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "The mark lasts 30s, shows where it came from, and shows whether it is walking, running, or hunting.",
+      "sourceRowSha256": "ea2463dde5333bf3064c2953d8ad70220eda88069f4eed18b5fe6f8db253d422",
+      "blocked": [],
+      "requires": [
+        "authoritative monster walking/running/hunting gait producer"
+      ]
+    },
+    {
+      "professionId": "profession-56",
+      "name": "Programmer",
+      "tier": 3,
+      "status": "PENDING_DEPENDENCY",
+      "sourceText": "Your Sanity drain in darkness is reduced by 30%, and your flashlight battery lasts 10s longer per battery.",
+      "sourceRowSha256": "6a023b6cf9e9c94e4f990b1409e8adb5530ff7245a72fb5b3b563fea6fddc58d",
+      "blocked": [
+        "No authoritative flashlight battery lifetime/expiry consumer is available; do not unlock or advertise T3 based on the damage clause alone."
+      ],
+      "requires": []
+    }
+  ],
+  "unregisteredSourceRows": [
+    {
+      "professionId": "profession-12",
+      "sourceId": 12,
+      "name": "Foster Parent",
+      "sourceHeadingLine": 407,
+      "sourceRows": [
+        {
+          "line": 413,
+          "rowSha256": "9f2e473ba7c9e385b2699ad39ba2c867ce61ace9a4cd1cadc0c1d6d45404d07b",
+          "text": "| **12. Foster Parent** | **Nobody Gets Left Behind** — reviving a downed teammate restores 50 Health + 10 Sanity (base revive is 50 Health, 0 Sanity). | **Nobody Gets Left Behind** — reviving restores 50 Health + 20 Sanity, and you can carry a downed teammate with no extra channel time while carrying (carrying normally adds 50% to channel times — see combat file §6.5). | **Nobody Gets Left Behind** — reviving restores 50 Health + 30 Sanity, you can carry a downed teammate, and once per haunt a downed teammate within 10m stands up with 30 Health without a Hold. | Downed players normally wake up panicked (0 Sanity). His revives bring them back calm, and at T3 he can rescue from across the room. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-002-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        },
+        {
+          "job": "P-003-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No revive completion action exists; downed-player carry/channel penalty and range-checked stand-up are absent."
+    },
+    {
+      "professionId": "profession-15",
+      "sourceId": 15,
+      "name": "Bar Tender",
+      "sourceHeadingLine": 431,
+      "sourceRows": [
+        {
+          "line": 437,
+          "rowSha256": "5bbc9cea9e6ae916ee2286f9acb624c5a5dc842a7d4f54983eca9c4f43871bec",
+          "text": "| **15. Bar Tender** | **Tell Me Your Problems** — once per haunt, ask the Director one yes/no question about another player (are they the traitor? are they possessed?) and get a true answer. | **Tell Me Your Problems** — twice per haunt, one true yes/no answer about another player each time. | **Tell Me Your Problems** — three times per haunt, one true yes/no answer each time, and any drink item heals +10 more when you serve it. | In Mafia / Hidden Traitor haunts, one true answer about a teammate is the whole game. He listens, and the Director talks back. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-003-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No authoritative Director yes/no truth provider for traitor/possession. T3 drink bonus can reuse restoration but is not separable from the truth action as a complete profession."
+    },
+    {
+      "professionId": "profession-16",
+      "sourceId": 16,
+      "name": "Waiter / Waitress",
+      "sourceHeadingLine": 439,
+      "sourceRows": [
+        {
+          "line": 445,
+          "rowSha256": "929378645570eec39403fe2fe68330edc9ed3c490982267f1135621d3ecc83eb",
+          "text": "| **16. Waiter / Waitress** | **Remembers Every Table** — rooms you have already searched are marked on your map, so you never re-search an empty room. | **Remembers Every Table** — searched rooms are marked, and anchors where you already found an item are marked too. | **Remembers Every Table** — searched rooms and found-item anchors are marked, and the monster's last-known-position ping stays visible on your map for 30s instead of fading. | Scavenger Hunt and proof haunts are a race against the monster. She never wastes a minute searching a room that is already empty. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-003-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        },
+        {
+          "job": "P-004-information-search",
+          "state": "REVIEW",
+          "owner": null,
+          "reason": "Author frozen c255f6 module/b49fa04 tests;14/14pass. Root privacy/P25/P26 consumers authored, finalSolreviewandbrowser/regressionpending. Grok ENV_BLOCKED."
+        }
+      ],
+      "auditBlocker": "No room-search completion producer or multi-room map. Acquisition history exists (Runtime.acquire ? Information.acquired), but it does not mark searched rooms; T3 ping visibility requires tracking producer/phone projection."
+    },
+    {
+      "professionId": "profession-17",
+      "sourceId": 17,
+      "name": "Cashier",
+      "sourceHeadingLine": 447,
+      "sourceRows": [
+        {
+          "line": 453,
+          "rowSha256": "933ed6406504c2a5c78993355afce0db3317e53891aa175302e9fefa434946dc",
+          "text": "| **17. Cashier** | **Exact Change** — whenever you sell an item to the TV merchant, you get +10 coins on top of the price. | **Exact Change** — whenever you sell an item to the merchant, you get +20 coins on top. | **Exact Change** — whenever you sell an item to the merchant, you get +30 coins on top, and once per haunt you can scan a monster to reveal its Health number. | The in-night economy runs on coins. He makes every sale worth more, so the party can afford the good items between rounds. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-003-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        },
+        {
+          "job": "P-004-information-search",
+          "state": "REVIEW",
+          "owner": null,
+          "reason": "Author frozen c255f6 module/b49fa04 tests;14/14pass. Root privacy/P25/P26 consumers authored, finalSolreviewandbrowser/regressionpending. Grok ENV_BLOCKED."
+        }
+      ],
+      "auditBlocker": "No TV merchant item-sale transaction exists. T3 scan has a finite-Health query helper, but Cashier action/registry integration is separate and currently reserved in P-004 review."
+    },
+    {
+      "professionId": "profession-18",
+      "sourceId": 18,
+      "name": "Mailman",
+      "sourceHeadingLine": 455,
+      "sourceRows": [
+        {
+          "line": 461,
+          "rowSha256": "2e1589c1da18691b17edb5e57617bafbf6de2a1d896be211486765c3de3d47fb",
+          "text": "| **18. Mailman** | **Knows Every Route** — your channels complete 10% faster in rooms you have already visited. | **Knows Every Route** — your channels complete 20% faster in rooms you have already visited. | **Knows Every Route** — your channels complete 30% faster in rooms you have already visited, and house events add no extra channel time for you. | His hands get faster as the haunt goes on, because he learns the house. At T3 the house itself barely delays him. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-003-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No room-visit history across the three-room source map; current anchor graph is one physical room. Generic channel scaling exists only for selected action types; house-event channel delay is absent."
+    },
+    {
+      "professionId": "profession-19",
+      "sourceId": 19,
+      "name": "Delivery Driver",
+      "sourceHeadingLine": 463,
+      "sourceRows": [
+        {
+          "line": 469,
+          "rowSha256": "edc8a4a1b5186dd77c87f98dcc087c904702e1699989f58699674887ce020eb3",
+          "text": "| **19. Delivery Driver** | **Shortcut** — once per haunt, move instantly to any adjacent room (no walking, no noise ping for the move). | **Shortcut** — twice per haunt, move instantly to any adjacent room. | **Shortcut** — three times per haunt, move instantly to any adjacent room, and your map shows the fastest route to the nearest objective. | A free silent escape from a room the monster just entered, or a free silent jump to the ritual anchor. At T3 he also always knows the fastest way there. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-003-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "Current graph only moves between anchors within one physical room; there is no adjacent-room teleport/room topology or objective-path query."
+    },
+    {
+      "professionId": "profession-20",
+      "sourceId": 20,
+      "name": "Hairdresser",
+      "sourceHeadingLine": 471,
+      "sourceRows": [
+        {
+          "line": 477,
+          "rowSha256": "5552bd9e89b415c4a31df5bac1ffdfbe71f62f76c6be4c2368a7ad8c25973f54",
+          "text": "| **20. Hairdresser** | **Steady Hands** — hit chance +10% on all attacks. | **Steady Hands** — hit chance +20% on all attacks. | **Steady Hands** — hit chance +30% on all attacks, and once per haunt the Director tells you one true thing about the haunt (gossip, while cutting). | Hit chance is the difference between a stun and a miss in front of a charging monster. She simply does not miss. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-003-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        },
+        {
+          "job": "P-004-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No authoritative attack hit-chance/roll resolver. T3 also requires a true Director clue provider."
+    },
+    {
+      "professionId": "profession-27",
+      "sourceId": 27,
+      "name": "Security Guard — \"Watch the Monitors\"",
+      "sourceHeadingLine": 534,
+      "sourceRows": [
+        {
+          "line": 540,
+          "rowSha256": "ed889c4873ffea97a0d6c21ec26758ebf0b18cd73fa5f5cc12b9b053b8db0718",
+          "text": "| T1 | Watch the Monitors | A monster noise ping stays on your phone's map 10s after it fades for everyone else. |"
+        },
+        {
+          "line": 541,
+          "rowSha256": "ba5f240b01988efb305465af4bfee265e4474ad3f8a8b6c7dbd1a88bd912bded",
+          "text": "| T2 | Watch the Monitors | The ping stays 20s longer, and shows the monster's speed (walking / running). |"
+        },
+        {
+          "line": 542,
+          "rowSha256": "ead121337e8b6e49251456ee53eb911ea0b3a45193b228c7bcd52d09c8c587d9",
+          "text": "| T3 | Watch the Monitors | The ping stays 30s longer, shows speed, and shows which direction the monster left in. |"
+        },
+        {
+          "line": 543,
+          "rowSha256": "3c2c514921cc43067877ec4cf95d8509e3e9e68ad0c5ab58aa1b1292a6f85ac9",
+          "text": "| **How it helps** | You track the monster after everyone else has lost it. | |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-004-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No real monster noise-ping fade lifecycle, running-speed source, or departure-direction producer. DEV monster fixtures do not simulate those signals."
+    },
+    {
+      "professionId": "profession-28",
+      "sourceId": 28,
+      "name": "Janitor — \"Keys to Everything\"",
+      "sourceHeadingLine": 545,
+      "sourceRows": [
+        {
+          "line": 550,
+          "rowSha256": "4acca3f56e6067ababc1ad544ffaf242d5127084db5a22f56804c96c9806a964",
+          "text": "| T1 | Keys to Everything | Open 1 locked door per haunt for free — no key item needed. The door stays open. |"
+        },
+        {
+          "line": 551,
+          "rowSha256": "702593faa4a80e5e642269a1415ffd6896e1114c3260bbb362d0af1e1c1a49ec",
+          "text": "| T2 | Keys to Everything | Open 2 locked doors per haunt for free. |"
+        },
+        {
+          "line": 552,
+          "rowSha256": "a626a6f137f218f3601853c2172264cb2e6532e4ed6e834a8edfeafa86ec765e",
+          "text": "| T3 | Keys to Everything | Open 3 locked doors per haunt for free, and each door you open cannot be locked again by the haunt. |"
+        },
+        {
+          "line": 553,
+          "rowSha256": "c676e29047b0143d14d2978e61ede638456a3e93944b827ebecc83e17374607f",
+          "text": "| **How it helps** | Locked doors never stop your team — you are the key. | |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-004-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No locked-door/open-state model or persistent door-opening action."
+    },
+    {
+      "professionId": "profession-29",
+      "sourceId": 29,
+      "name": "House Cleaner — \"Finds Lost Things\"",
+      "sourceHeadingLine": 555,
+      "sourceRows": [
+        {
+          "line": 561,
+          "rowSha256": "8590a6af119ead3397af3c93bf4e4994c0d88722144189d88257014372ddca61",
+          "text": "| T1 | Finds Lost Things | Once per haunt, when you search a drawer or table anchor, the Director reveals 1 extra hidden item there. |"
+        },
+        {
+          "line": 562,
+          "rowSha256": "956336ab78a159fb3ed945c1e4dcb764049c866083a4ef4916760262b39a5ca0",
+          "text": "| T2 | Finds Lost Things | Twice per haunt, searching a drawer or table reveals 1 extra hidden item each time. |"
+        },
+        {
+          "line": 563,
+          "rowSha256": "654bd07525918b5fa0700cf38dac678fcbe29b554363c7a8d9cad265f20762cd",
+          "text": "| T3 | Finds Lost Things | Three times per haunt, searching a drawer or table reveals 1 extra hidden item each time, and the item is always a belief or pantheon item (never generic). |"
+        },
+        {
+          "line": 564,
+          "rowSha256": "6b4f5e9480fa5432ea2f1b9569ff6c9b482b6c2845d1ae0df4a7bd7f2329edc6",
+          "text": "| **How it helps** | Your team gets more items per haunt than any other team — you find what the house hid. | |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-004-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No drawer/table search action, hidden-item inventory, or extra-item spawn transaction."
+    },
+    {
+      "professionId": "profession-30",
+      "sourceId": 30,
+      "name": "Pet Sitter — \"Treats in the Pocket\"",
+      "sourceHeadingLine": 566,
+      "sourceRows": [
+        {
+          "line": 572,
+          "rowSha256": "94b42563654fd961b07eb60001089f7b876a41a94d461b9710ff0395ab509607",
+          "text": "| T1 | Treats in the Pocket | Once per round, feed a supporting monster a treat: it follows you and makes noise at a node you pick for 10s, drawing the main monster there. |"
+        },
+        {
+          "line": 573,
+          "rowSha256": "46407ac06ea8b5b6ac4c2d635b31838768695425bd538ab11bbb34c253e4b177",
+          "text": "| T2 | Treats in the Pocket | The decoy lasts 20s, and the supporting monster will not attack anyone while it is your decoy. |"
+        },
+        {
+          "line": 574,
+          "rowSha256": "6d7e09d3fde87daa941f0ac057ee0951ad241d18712c093f14e54f6d7b8c49c4",
+          "text": "| T3 | Treats in the Pocket | The decoy lasts 30s, will not attack anyone, and carries 1 item for you while it follows. |"
+        },
+        {
+          "line": 575,
+          "rowSha256": "9ec2aaedf10ae07cbdb8ac6bed728411822c6351acb21aedefd6e1ee0b977a62",
+          "text": "| **How it helps** | You turn the small monsters into a remote-control noise trap. | |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-004-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No supporting-monster/treat/follow/decoy AI; current monster fixtures model a single DEV monster and do not implement the source follower."
+    },
+    {
+      "professionId": "profession-31",
+      "sourceId": 31,
+      "name": "Plumber — \"Through the Pipes\"",
+      "sourceHeadingLine": 577,
+      "sourceRows": [
+        {
+          "line": 583,
+          "rowSha256": "185f82caa89a8a7dbedd11f4857a81e0053f24faf7a77cc2ae80be8c18656a30",
+          "text": "| T1 | Through the Pipes | Once per haunt, use a vent anchor to move to a connected room's node silently — no noise ping. |"
+        },
+        {
+          "line": 584,
+          "rowSha256": "2aef7e49ccf42dad851e9596471a4d0f6a6591c6d42b81ad8f6057b33fa8bbc3",
+          "text": "| T2 | Through the Pipes | Twice per haunt, silent vent travel. |"
+        },
+        {
+          "line": 585,
+          "rowSha256": "20c5d0d68168e68bb3d507e5a6c2d99557d1664157728c18618f8ef9e3cba3f0",
+          "text": "| T3 | Through the Pipes | Three times per haunt, silent vent travel, and you may bring 1 teammate with you. |"
+        },
+        {
+          "line": 586,
+          "rowSha256": "23f69a542324330d33b84c6fbae635c289f303482512c265e78a6f68bc73c60d",
+          "text": "| **How it helps** | You cross the house without the monster ever hearing you move. | |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-004-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No multi-room topology or vent travel/teammate transport. Existing graph edges are anchors in one physical room."
+    },
+    {
+      "professionId": "profession-32",
+      "sourceId": 32,
+      "name": "Electrician — \"Rewire\"",
+      "sourceHeadingLine": 588,
+      "sourceRows": [
+        {
+          "line": 594,
+          "rowSha256": "96490bd6af0632b564e5679914ed66b651d72f1f01b3cf69fa661e9aa51ae2a2",
+          "text": "| T1 | Rewire | Every battery you swap in lasts 10s longer than a normal battery. |"
+        },
+        {
+          "line": 595,
+          "rowSha256": "fea36b765bcf3731cc30ecefc089d444014778fcca3a14b5b1e73fb98cc6aa12",
+          "text": "| T2 | Rewire | Every battery you swap in lasts 20s longer. |"
+        },
+        {
+          "line": 596,
+          "rowSha256": "7547c49db338957d6c6dd36978217c2af3cc05c0c3409717e062a25a3cea5d91",
+          "text": "| T3 | Rewire | Every battery you swap in lasts 30s longer, and a dead battery you swap out still gives 10s of dim light while you change it. |"
+        },
+        {
+          "line": 597,
+          "rowSha256": "d90985bde908a14bb156c5279938bcca73b06cb92cf44c873c9f2999422cb328",
+          "text": "| **How it helps** | Your team stays in the light — and in Sanity — longer than anyone else. | |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-005-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No battery swap, battery lifetime, or dim-light replacement lifecycle."
+    },
+    {
+      "professionId": "profession-33",
+      "sourceId": 33,
+      "name": "Carpenter — \"Measure Twice\"",
+      "sourceHeadingLine": 599,
+      "sourceRows": [
+        {
+          "line": 604,
+          "rowSha256": "2790e372c7d9e6ef7c049d03e4b6824c8e78cf96486013cc918c6127f12aec98",
+          "text": "| T1 | Measure Twice | Barricades you build have +10 HP (60 total instead of 50). |"
+        },
+        {
+          "line": 605,
+          "rowSha256": "9d68f9c57d78985c7c5fe6a722478e4fb21c327eb06f663a98746430800d6363",
+          "text": "| T2 | Measure Twice | Barricades you build have +20 HP (70 total). |"
+        },
+        {
+          "line": 606,
+          "rowSha256": "95e71565e190faa125d1f6414b703b3ac454dafd643a14e5c14165f8bdee44f4",
+          "text": "| T3 | Measure Twice | Barricades you build have +30 HP (80 total), and a monster breaking one makes whole-house noise for 10s, warning the team. |"
+        },
+        {
+          "line": 607,
+          "rowSha256": "9bd2997023b8218e0e876eb5d2b580d8aa4d6d90a43012f9d17d942d4f223619",
+          "text": "| **How it helps** | Your board-ups actually hold — the zombie wave breaks on your door, not through it. | |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-005-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No barricade construction, HP state, break event, or whole-house noise consumer."
+    },
+    {
+      "professionId": "profession-34",
+      "sourceId": 34,
+      "name": "Mechanic — \"Engine Trouble\"",
+      "sourceHeadingLine": 609,
+      "sourceRows": [
+        {
+          "line": 615,
+          "rowSha256": "ad4ef1fe4ba927b771fe70770b1af1f91e07dfddc7be9375e9e4fd953b91b02b",
+          "text": "| T1 | Engine Trouble | When you hit a robot or mechanical monster, its next move is delayed 10s. |"
+        },
+        {
+          "line": 616,
+          "rowSha256": "bffbeb34cf9b8c1ffde6aff1c35acd98217b82a4aa1115fb9ff8445e44bb5c5d",
+          "text": "| T2 | Engine Trouble | The delay is 20s, and its next attack deals 10 less damage. |"
+        },
+        {
+          "line": 617,
+          "rowSha256": "00eef36d55b86e19d1c9351a179d8d6a9edfc69703858608f7858253eb773993",
+          "text": "| T3 | Engine Trouble | The delay is 30s, its next attack deals 10 less damage, and it cannot use its special power on its next move. |"
+        },
+        {
+          "line": 618,
+          "rowSha256": "c04f65cf693ce6fa3dafc0c0226ab2baaf21648eb041fdf51f0be407b035c6b3",
+          "text": "| **How it helps** | Robots are the scariest thing in the house — you turn them off for a while. | |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-005-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No accepted robot/mechanical-monster hit?next-move scheduling path; current robot finale state is not a general mechanical-monster scheduler."
+    },
+    {
+      "professionId": "profession-35",
+      "sourceId": 35,
+      "name": "Welder — \"Seal It Shut\"",
+      "sourceHeadingLine": 620,
+      "sourceRows": [
+        {
+          "line": 625,
+          "rowSha256": "127b803450b42839e158f30703cf28e41798672d98429d9f47c89516d1d53f70",
+          "text": "| T1 | Seal It Shut | Once per haunt, seal a door shut for 10s — no monster can pass it, and it cannot be opened from the other side. |"
+        },
+        {
+          "line": 626,
+          "rowSha256": "0fef7e4d1ac4c2c8b9c9a1dcc18a56d1cf24d4849eb757ed8d9462a3a6e1bc6c",
+          "text": "| T2 | Seal It Shut | Twice per haunt, seal a door for 20s each. |"
+        },
+        {
+          "line": 627,
+          "rowSha256": "0dd3e18029af98e5eb1c0cff4af601a3e570a1f457d865d1100b1b7e9eced9e4",
+          "text": "| T3 | Seal It Shut | Three times per haunt, seal a door for 30s each, and sealing a door makes a spark flash that lights the room for the duration. |"
+        },
+        {
+          "line": 628,
+          "rowSha256": "4d5a1f033995f8a9c7f6f6d54c908da9881ab2995d041ca9ebd5666652902b9d",
+          "text": "| **How it helps** | You delete a door from the monster's map — it has to walk around. | |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-005-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No persistent door-open/closed state or door-side interaction; existing timed wards only block monster crossing and do not satisfy door sealing/open-side clauses."
+    },
+    {
+      "professionId": "profession-36",
+      "sourceId": 36,
+      "name": "Roofer — \"Steady on the Roof\"",
+      "sourceHeadingLine": 630,
+      "sourceRows": [
+        {
+          "line": 636,
+          "rowSha256": "43763e66c92f41d6b3172834e2c2369836e0212c1111b8a0e1cc1700a96b2bbe",
+          "text": "| T1 | Steady on the Roof | While you stand still, your dodge chance is +10. |"
+        },
+        {
+          "line": 637,
+          "rowSha256": "06fc2352c139529c1f9f6640c2b641b04eec94c637941e26f73d075b7bcba75e",
+          "text": "| T2 | Steady on the Roof | While you stand still, your dodge chance is +20. |"
+        },
+        {
+          "line": 638,
+          "rowSha256": "6760510bc672e10b7325eac120a0124b2a78238b03a7c997dd38e9ed68d8774b",
+          "text": "| T3 | Steady on the Roof | While you stand still, your dodge chance is +30, and the first hit that would land on you while still misses outright. |"
+        },
+        {
+          "line": 639,
+          "rowSha256": "09d18473a5535fedd02d25fd4b04d436ca5f25eab1704241e32a752c9567ac64",
+          "text": "| **How it helps** | The monster swings at you and hits air — because you did not move. | |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-005-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No authoritative dodge roll or incoming monster-attack event; cannot treat generic damage as a dodgeable attack."
+    },
+    {
+      "professionId": "profession-38",
+      "sourceId": 38,
+      "name": "Fisherman — \"Patience\"",
+      "sourceHeadingLine": 651,
+      "sourceRows": [
+        {
+          "line": 657,
+          "rowSha256": "b9f406a12a05ec7ca8bc83316408095c8bf3576eca0ec88bf9b6cd6485b66315",
+          "text": "| T1 | Patience | Stand still and quiet for 10s: restore 10 Sanity. (Once per round.) |"
+        },
+        {
+          "line": 658,
+          "rowSha256": "76cea7960c8d58c33254fcfcf1442000c6320db60858d45d28a43da444bed904",
+          "text": "| T2 | Patience | Stand still and quiet for 10s: restore 20 Sanity. (Once per round.) |"
+        },
+        {
+          "line": 659,
+          "rowSha256": "2de86222f877fe88fa2f76d9748bda74278881dd558c0bacb19aecb2b068e9bf",
+          "text": "| T3 | Patience | Stand still and quiet for 10s: restore 30 Sanity, and the monster cannot hear your heartbeat while you wait. (Once per round.) |"
+        },
+        {
+          "line": 660,
+          "rowSha256": "8a19aadbfe6767570cd1d7d6c377aa9ec1b10ae05e9325514ea35c7e7905f74b",
+          "text": "| **How it helps** | You heal Sanity for free — by doing nothing, in the dark, while the monster walks past. | |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-005-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "P8 timed rest is real, but P38 needs a distinct once-per-authoritative-round cap and quiet-interruption hook: Runtime.scream emits scream-reset without Actions.interrupt, so it currently can occur during a P8 rest. roundKey must be resolved presence-aware from extensions.campaign/campaign then the explicit lab DEV key; tier-runtime synthetic session/round key is not authority. T3 additionally needs a real heartbeat-noise detection consumer."
+    },
+    {
+      "professionId": "profession-40",
+      "sourceId": 40,
+      "name": "Truck Driver — \"Breaker, Breaker\"",
+      "sourceHeadingLine": 673,
+      "sourceRows": [
+        {
+          "line": 679,
+          "rowSha256": "f6426302332edacc64490ec8530b21d250ed645141ed1d44fbe5788dcc6ee767",
+          "text": "| T1 | Breaker, Breaker | Once per round, speak to your teammates over the radio — they hear you at any distance, and the monster hears nothing. |"
+        },
+        {
+          "line": 680,
+          "rowSha256": "94e19247a81fc4f2fe935ebf444c1c81caaba37c885a7ec4c90daa891a74fb8c",
+          "text": "| T2 | Breaker, Breaker | Twice per round, radio call with no noise ping. |"
+        },
+        {
+          "line": 681,
+          "rowSha256": "d57a27fe51d015ae5af3962c4a604f5d37ece99a385b1a8f24faa2b208f18036",
+          "text": "| T3 | Breaker, Breaker | Three times per round, radio call with no noise ping, and teammates who hear it gain 10 Sanity (someone is out there). |"
+        },
+        {
+          "line": 682,
+          "rowSha256": "2d575562aed0012167e16929503da21f0afe553e5e8bc9ab538f07f100ce0357",
+          "text": "| **How it helps** | Your team can plan out loud while the monster hears silence. | |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-006-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No radio speech/audio delivery event or authoritative monster-hearing filter; current movement-noise emits movement only."
+    },
+    {
+      "professionId": "profession-41",
+      "sourceId": 41,
+      "name": "Bus Driver — \"Route Map\"",
+      "sourceHeadingLine": 684,
+      "sourceRows": [
+        {
+          "line": 690,
+          "rowSha256": "76377036e1904c22ae6a98b2c9fea3b188f52253fb093c2009f957d2c6761622",
+          "text": "| T1 | Route Map | Once per haunt, the Director shows you the monster-free path to any room you pick. |"
+        },
+        {
+          "line": 691,
+          "rowSha256": "f2c787f191c7315801bf02807a4eb2ab1ea78e1069342b50fa2c60015e63ce1d",
+          "text": "| T2 | Route Map | Twice per haunt, the Director shows you the monster-free path to any room. |"
+        },
+        {
+          "line": 692,
+          "rowSha256": "dd0fdac33f7a103a5b3eaa31e7fd99e70c3d6656ac7ba34b521a24bd08d7bb3e",
+          "text": "| T3 | Route Map | Three times per haunt, and the path also shows the nearest unclaimed item on the way. |"
+        },
+        {
+          "line": 693,
+          "rowSha256": "75bb9b1360d6abe2b2f6c07e4c84157dc8e9bb9892d172b2d0619dde4046a6ca",
+          "text": "| **How it helps** | You never walk into the monster by accident — you take the safe road. | |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-006-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No multi-room monster-free path graph/route safety solver; current anchor graph is a single physical room."
+    },
+    {
+      "professionId": "profession-42",
+      "sourceId": 42,
+      "name": "Pilot — \"Calm in Crisis\"",
+      "sourceHeadingLine": 695,
+      "sourceRows": [
+        {
+          "line": 701,
+          "rowSha256": "4a7e684f73b7762453a1c290937c8880421f32a4e5feec492b9c621efbd94698",
+          "text": "| T1 | Calm in Crisis | When you revive a downed teammate, they wake with +10 extra Health (60 total instead of 50). |"
+        },
+        {
+          "line": 702,
+          "rowSha256": "d719c21119d3054cd7391ccce4b45966511c430f3f63afd9a50a9e237a6c298e",
+          "text": "| T2 | Calm in Crisis | Your revives restore +20 extra Health (70 total). |"
+        },
+        {
+          "line": 703,
+          "rowSha256": "9f1140ff6135e8c567ff4efd3976f7110587b139a9ebf56dcc420f28abcd5085",
+          "text": "| T3 | Calm in Crisis | Your revives restore +30 extra Health (80 total), and the revived player cannot be downed again for 10s. |"
+        },
+        {
+          "line": 704,
+          "rowSha256": "8c5e4cf36d61f42fcce7e23b7ac76225e6a015fa4c6005795bb5688599f520ac",
+          "text": "| **How it helps** | Your teammates get up and stay up — your revive is a real second chance. | |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-006-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No revive completion action; T3 additionally needs a timed post-revive protection state and incoming-attack consumer."
+    },
+    {
+      "professionId": "profession-43",
+      "sourceId": 43,
+      "name": "Sailor — \"Weather Eye\"",
+      "sourceHeadingLine": 706,
+      "sourceRows": [
+        {
+          "line": 713,
+          "rowSha256": "29ec1a95b1b58afbb5b94a1d741596dac7c7b13c9ab9cb696f782827cff7a94a",
+          "text": "| T1 | Weather Eye | The Director warns you 10s before a House Event (flood / fire / freeze) hits the room you are in. |"
+        },
+        {
+          "line": 714,
+          "rowSha256": "18c430bfc5e273d5e8f1922f4a86899bb4053319013901eb4aa614add4a5e6e9",
+          "text": "| T2 | Weather Eye | The warning comes 20s early, and tells you which room the event will hit. |"
+        },
+        {
+          "line": 715,
+          "rowSha256": "242db21c92837757133d50161d8ae07d408f87babdddf5c9b56ecd8e88297e52",
+          "text": "| T3 | Weather Eye | The warning comes 30s early, names the room, and names what the event will do (flood / fire / freeze). |"
+        },
+        {
+          "line": 716,
+          "rowSha256": "99f0823170854a89fb59c0a022086f960bcf1248a0c31186c5aa68ba3d09d25d",
+          "text": "| **How it helps** | The house never surprises you — you are out of the room before the water rises. | |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-006-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No scheduled House Event producer with an authoritative target room/time to warn about."
+    },
+    {
+      "professionId": "profession-44",
+      "sourceId": 44,
+      "name": "Firefighter — \"Carry Them Out\"",
+      "sourceHeadingLine": 718,
+      "sourceRows": [
+        {
+          "line": 723,
+          "rowSha256": "ea8f775c5e1195830967804e9c20c3b568ce36e81c1f27210edcc763e4cd9d39",
+          "text": "| T1 | Carry Them Out | Once per haunt, pick up a downed teammate and carry them 1 node to a safer room (they stay downed, but out of the monster's room). |"
+        },
+        {
+          "line": 724,
+          "rowSha256": "00c2472cbfe4001842aa1d59d6abdac324c3f126703c222e654b623fafe40bf1",
+          "text": "| T2 | Carry Them Out | Twice per haunt, carry a downed teammate 1 node. |"
+        },
+        {
+          "line": 725,
+          "rowSha256": "a4ffad118f45022d303280b53bdc79407b0445b0517dd1015a15af19cb49c2fd",
+          "text": "| T3 | Carry Them Out | Three times per haunt, carry a downed teammate 2 nodes, and while you carry them the monster cannot target either of you. |"
+        },
+        {
+          "line": 726,
+          "rowSha256": "dfb954952eaae50514e5d79928064809f1164ca49bf1bf0e1c2e5b3c047ec7e9",
+          "text": "| **How it helps** | A downed teammate in the monster's room is dead — you move them before the monster finishes the job. | |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-006-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No downed carry state, safe-room classifier, or carry movement consumer."
+    },
+    {
+      "professionId": "profession-45",
+      "sourceId": 45,
+      "name": "Police Officer — \"Detective's Eye\"",
+      "sourceHeadingLine": 728,
+      "sourceRows": [
+        {
+          "line": 734,
+          "rowSha256": "acddc1297751952b5a7e9ce959fb1885a4f76a94cc27194fea5f34aaeb46ebaa",
+          "text": "| T1 | Detective's Eye | Once per round, ask the Director: was the last noise you heard real or fake? You get a true answer. |"
+        },
+        {
+          "line": 735,
+          "rowSha256": "5ad4fa17b48016c88ca1800405467755cbdf1f23d5cef03690aea219e6249126",
+          "text": "| T2 | Detective's Eye | Twice per round, real-or-fake check on the last noise. |"
+        },
+        {
+          "line": 736,
+          "rowSha256": "8226f76a84cf380bc04389cd942e630f4f9fe0f50c554ecb359f89437dcd2eb4",
+          "text": "| T3 | Detective's Eye | Three times per round, and the check also tells you which node the fake noise was trying to lure you to. |"
+        },
+        {
+          "line": 737,
+          "rowSha256": "3457de1f8149157d32bfc9bf581a6da85c6b7f1f342ca0522cbfd9b743b6519f",
+          "text": "| **How it helps** | Fake noises are the Director's best trap — you never fall for one. | |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-006-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No typed real/fake-noise provenance on the last heard cue. Do not infer truth from generic damage causes or DEV labels."
+    },
+    {
+      "professionId": "profession-48",
+      "sourceId": 48,
+      "name": "Paramedic — \"First on Scene\"",
+      "sourceHeadingLine": 760,
+      "sourceRows": [
+        {
+          "line": 766,
+          "rowSha256": "fa74428305def56be82dfa4d52038a9ef34b9caba04774c0c510a537518006e3",
+          "text": "| T1 | First on Scene | When you revive a downed teammate, they also wake with 10 Sanity (normally 0). |"
+        },
+        {
+          "line": 767,
+          "rowSha256": "6039794a8fd147ee552fe13b3f92f1a2623251f3d003dc336f4549e5dc6f5fd8",
+          "text": "| T2 | First on Scene | Your revives restore 20 Sanity as well as 50 Health. |"
+        },
+        {
+          "line": 768,
+          "rowSha256": "0e5faa8c4d8ae9f1a298cdf20dbda1ed58a2aceff94b8384657414f71f0c2aae",
+          "text": "| T3 | First on Scene | Your revives restore 30 Sanity as well as 50 Health, and the revived player can act immediately (no 10s groggy window). |"
+        },
+        {
+          "line": 769,
+          "rowSha256": "a12fdabc55125a8b0cf58e802baba26b5f98f3641e63bae254efe02331cee98e",
+          "text": "| **How it helps** | Normal revives wake people up panicked — yours wake them up ready to fight. | |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-006-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        },
+        {
+          "job": "P-007-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No revive completion action; T3 additionally requires a groggy-window/action-lock state."
+    },
+    {
+      "professionId": "profession-49",
+      "sourceId": 49,
+      "name": "Dentist — \"Steady Hands\"",
+      "sourceHeadingLine": 771,
+      "sourceRows": [
+        {
+          "line": 777,
+          "rowSha256": "a468bd52cef8dbb670f258e61bffc039e99347a1524eba0934acbc0353ca4fc8",
+          "text": "| T1 | Steady Hands | Your hit chance on a monster's weak point is +10. |"
+        },
+        {
+          "line": 778,
+          "rowSha256": "dc16887555bf6ba522d0c3df5691451ce20e0d1fa0aa6a772d99132844afbd7d",
+          "text": "| T2 | Steady Hands | Your hit chance on a monster's weak point is +20. |"
+        },
+        {
+          "line": 779,
+          "rowSha256": "9e686c6d77b85195369144c3ad913b1ab8ea60fcfebdb78f067716b5884b4e4a",
+          "text": "| T3 | Steady Hands | Your hit chance on a monster's weak point is +30, and a weak-point hit deals +10 damage. |"
+        },
+        {
+          "line": 780,
+          "rowSha256": "1289cd41e3e8badc3b072959d705222cca15710a083d7d63c8acbaec6c21ad6f",
+          "text": "| **How it helps** | Weak points are how bosses die — you are the one who actually hits them. | |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-007-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No weak-point metadata and no authoritative hit-chance/weak-point attack resolution."
+    },
+    {
+      "professionId": "profession-50",
+      "sourceId": 50,
+      "name": "Veterinarian — \"Animal Calm\"",
+      "sourceHeadingLine": 782,
+      "sourceRows": [
+        {
+          "line": 788,
+          "rowSha256": "61c98f6d25afffe7d69a691a2c62dddc8ed86828211e84d1f925273a745d209e",
+          "text": "| T1 | Animal Calm | Supporting monsters ignore you for 10s per round — they walk past you to another player. |"
+        },
+        {
+          "line": 789,
+          "rowSha256": "5b92d25b879101c64d308aa52b9ca3fd0638bff7172aa27272ea1a2ca472ef2f",
+          "text": "| T2 | Animal Calm | Supporting monsters ignore you for 20s per round. |"
+        },
+        {
+          "line": 790,
+          "rowSha256": "62c25277f9197d26b7ea531527119dd9cc557d24b49ddb9720681468b9514065",
+          "text": "| T3 | Animal Calm | Supporting monsters ignore you for 30s per round, and one per haunt will follow you instead of hunting (a tame follower). |"
+        },
+        {
+          "line": 791,
+          "rowSha256": "4030146644d1985d2ee4308a469977f9427567a8b16a604d4f2faf2f97ab10ab",
+          "text": "| **How it helps** | The swarm never touches you — you walk through the small monsters like they are not there. | |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-007-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No supporting-monster AI/targeting layer; T3 follower behavior is absent."
+    },
+    {
+      "professionId": "profession-51",
+      "sourceId": 51,
+      "name": "Therapist — Listens deeply; asks how that feels; calm voice",
+      "sourceHeadingLine": 797,
+      "sourceRows": [
+        {
+          "line": 801,
+          "rowSha256": "b7a26df02242b0a68a781d9f910045808fd31fd4026d78f0dd8857b21139391e",
+          "text": "| Therapist | **Talk It Through** — At the start of each breather, every player in your room recovers +10 Sanity. | **Talk It Through** — +20 Sanity to every player in your room at each breather. | **Talk It Through** — +30 Sanity to every player in your room at each breather, and one Panicked player in your room is calmed (Sanity set to 20) instead of waiting for light or medicine. | A therapist calms people down after a scare — the breather is the therapy session, and the whole room leaves it steadier. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-007-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "Campaign lifecycle has an explicit advanceBreather producer, but no adapter applies that accepted transition to runtime players. Room recipient policy and T3 choice when multiple players have typed panic must be defined at integration; source gives no tie-break."
+    },
+    {
+      "professionId": "profession-53",
+      "sourceId": 53,
+      "name": "Physical Therapist — Stretches people; knows muscles; patient coach",
+      "sourceHeadingLine": 809,
+      "sourceRows": [
+        {
+          "line": 813,
+          "rowSha256": "d3d60ca00501ad738c88f5086acd903cc28373abfe75749088654d68f1f6745c",
+          "text": "| Physical Therapist | **Loosened Up** — Your dodge chance is +10 (you move like someone who stretches). | **Loosened Up** — Your dodge chance is +20. | **Loosened Up** — Your dodge chance is +20, and once per haunt you break a monster's grapple or grab automatically, no Might check, no Health cost. | A physical therapist knows how bodies move — you dodge the hit and slip the grab, because that is literally the job. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-007-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No authoritative dodge check or monster grapple/grab event/Might check."
+    },
+    {
+      "professionId": "profession-54",
+      "sourceId": 54,
+      "name": "Scientist — Tests hypotheses; loves data; lab notebook",
+      "sourceHeadingLine": 815,
+      "sourceRows": [
+        {
+          "line": 819,
+          "rowSha256": "d7ef967c21401de25c251e67c48d640fa805f0738afd504206434210981c53c2",
+          "text": "| Scientist | **Control Group** — Once per haunt, test one clue, item, or noise: the Director tells you true or false (real or fake). | **Control Group** — Twice per haunt, test one clue, item, or noise: true or false. | **Control Group** — Three times per haunt, and one test per haunt also reveals the monster's weakness in one word. | A scientist tests before trusting — one true/false answer per test stops the party chasing a fake noise or a fake clue. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-007-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No trusted real/false truth provider for clues/items/noise; no supported monster-weakness field."
+    },
+    {
+      "professionId": "profession-55",
+      "sourceId": 55,
+      "name": "Engineer — Builds to spec; math brain; fixes with calculations",
+      "sourceHeadingLine": 821,
+      "sourceRows": [
+        {
+          "line": 825,
+          "rowSha256": "0b51d5500da0b4e2808ba217330df990a088a3e2ed57b2c58b6e6bf640563ebd",
+          "text": "| Engineer | **Built to Spec** — Barricades you build (hold on a door, 2s) have +10 HP (60 instead of 50). | **Built to Spec** — Your barricades have +20 HP (70 instead of 50). | **Built to Spec** — Your barricades have +30 HP (80 instead of 50), and your barricade hold takes 1s instead of 2s. | An engineer builds things properly — the door you board up actually holds, so the monster has to spend longer breaking in. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-007-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No barricade hold/construction/HP consumer."
+    },
+    {
+      "professionId": "profession-57",
+      "sourceId": 57,
+      "name": "Data Analyst — Spreadsheets; finds patterns; loves charts",
+      "sourceHeadingLine": 833,
+      "sourceRows": [
+        {
+          "line": 837,
+          "rowSha256": "10e16d998948428a7fa8e0471a95d81dd3cac6db45376c747f252ddd189a7cfa",
+          "text": "| Data Analyst | **Spot the Pattern** — Once per round, the Director shows you the monster's last-known node on the TV map (the same ping the monster got from noise, shown to you). | **Spot the Pattern** — Once per round, the Director shows you the monster's last-known node, and once per haunt it also shows you one hidden item's anchor. | **Spot the Pattern** — Once per round the last-known node, once per haunt a hidden item's anchor, and once per haunt the monster's next node (where it is going, not where it was). | A data analyst reads the pattern — you see where the monster has been and where it is going, instead of guessing. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-008-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "P56 three tiers moved to explicit P007 source-backed module lane; other source rows remain queued."
+        }
+      ],
+      "auditBlocker": "No TV-map private consumer for the monster?s noise-derived last-known node; T2 hidden-item discovery and T3 next-node require trusted hidden-item/monster-intent providers. Do not use client-supplied or stale position data."
+    },
+    {
+      "professionId": "profession-58",
+      "sourceId": 58,
+      "name": "Lab Technician — Precise samples; gloves on; follows protocol",
+      "sourceHeadingLine": 839,
+      "sourceRows": [
+        {
+          "line": 843,
+          "rowSha256": "fb0b21ac2343e86b0b6d3e30c089a3fb943162a72ad8a5ff4e10807c071c8fb4",
+          "text": "| Lab Technician | **Follow Protocol** — Traps and curse grabs deal 10 less damage to you (Sanity or Health, whichever the trap hits). | **Follow Protocol** — Traps and curse grabs deal 20 less damage to you. | **Follow Protocol** — Traps and curse grabs deal 20 less damage to you, and once per haunt you can disarm one trap by holding on it for 10s (it never fires). | A lab tech follows protocol so nothing blows up in their face — traps hurt you less, and at T3 you can safely disarm one. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-008-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "P56 three tiers moved to explicit P007 source-backed module lane; other source rows remain queued."
+        }
+      ],
+      "auditBlocker": "No typed trap/curse-grab damage provenance. Existing Runtime.damage causes are not source-authenticated trap origins, so generic cause labels cannot safely enable reduction. T3 also lacks a trap disarm/hold target consumer."
+    },
+    {
+      "professionId": "profession-59",
+      "sourceId": 59,
+      "name": "Lawyer — Argues everything; knows loopholes; objections on point",
+      "sourceHeadingLine": 845,
+      "sourceRows": [
+        {
+          "line": 849,
+          "rowSha256": "ca9527ce5c6c1e2082d26ac89472b409d2f58be63ee8cf7fa40a2182803fa297",
+          "text": "| Lawyer | **Objection** — Once per haunt, object to a locked or closed door: it reopens and the monster cannot re-lock it for 10s. | **Loophole** — Twice per haunt, object to a locked or closed door (reopens, cannot re-lock for 20s), and one objection per haunt also opens a barricaded door. | **Cross-Examine** — Three objections per haunt (reopens, cannot re-lock for 30s, one opens a barricaded door), and once per haunt you may ask the Director one yes/no question about the haunt and get a true answer. | A lawyer argues with the house itself — a door that should be shut gets reopened, and at T3 you cross-examine the Director for one true answer. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-008-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "P56 three tiers moved to explicit P007 source-backed module lane; other source rows remain queued."
+        }
+      ],
+      "auditBlocker": "No door open/locked/barricaded state or anti-relock timer; T3 true Director answer provider is absent."
+    },
+    {
+      "professionId": "profession-60",
+      "sourceId": 60,
+      "name": "Judge — Decides fairly; gavel; reads fine print",
+      "sourceHeadingLine": 853,
+      "sourceRows": [
+        {
+          "line": 857,
+          "rowSha256": "e92f02832b882a81b5591833142605476c18ee24d0110cade4a9d062a9119674",
+          "text": "| Judge | **Order in the Court** — Once per haunt, bang the gavel (hold 2s): a monster in your room is stunned for 10s. | **Order in the Court** — Twice per haunt, gavel-stun a monster in your room for 10s. | **Order in the Court** — Three times per haunt, gavel-stun for 10s, and the stunned monster is also driven one node away when the stun ends. | A judge brings order — the gavel stops the monster mid-charge, and at T3 it also sends it to another room. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-008-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "P56 three tiers moved to explicit P007 source-backed module lane; other source rows remain queued."
+        }
+      ],
+      "auditBlocker": "No authoritative monster stun state/expiry or post-stun pushback transition."
+    },
+    {
+      "professionId": "profession-61",
+      "sourceId": 61,
+      "name": "CEO — Delegates everything; talks vision; corner office",
+      "sourceHeadingLine": 859,
+      "sourceRows": [
+        {
+          "line": 863,
+          "rowSha256": "a520d8d8ac327fa09fca1aad94fadeafd04d808e4205bf706d7d0820b0a4d4b8",
+          "text": "| CEO | **Eats From All Other Professions** — USER-LOCKED 2026-11-11 (user's words, verbatim: \"CEO steals a single money denomination per minute automatically from others and makes 20% interest on their own money\"). This supersedes the Executive Cut proposal (gap-lane-17 §1) and the sim/ceo-steal behaviour (takes ALL money other living players hold). OPEN DETAILS (proposed, not locked): denomination = 10 coins; steal one denomination per minute from EACH other living player; 20% interest per minute on the CEO's own held money. | **Eats From All Other Professions** — same mechanic as T1; tier scaling OPEN (the user's line does not say whether T1/T2/T3 scale the denomination and interest — user to specify; do not invent it). | **Eats From All Other Professions** — same mechanic as T1; tier scaling OPEN (see T2). | The CEO eats from all other professions. The old salary-list version (gain every minute / take every third minute from sub-$50k professions, 10/20/30 coins) is SUPERSEDED 2026-11-10 and no longer stands. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-008-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "P56 three tiers moved to explicit P007 source-backed module lane; other source rows remain queued."
+        }
+      ],
+      "auditBlocker": "T1 denomination/interest values are explicitly open details in the source row; T2/T3 scaling is explicitly unspecified. Preserve the user-locked mechanic and do not invent amounts."
+    },
+    {
+      "professionId": "profession-63",
+      "sourceId": 63,
+      "name": "Manager — Schedules meetings; motivates team; spreadsheet boss",
+      "sourceHeadingLine": 873,
+      "sourceRows": [
+        {
+          "line": 877,
+          "rowSha256": "9e11c51712d320fa2de96f750b6d5f7be3fef3afdb590d34e45d712d27768e86",
+          "text": "| Manager | **Quiet Coordination** — While you are in a room with at least one teammate, everyone's noise radius is 10% smaller (you move as a coordinated team). | **Quiet Coordination** — Noise radius 20% smaller while you are grouped with a teammate. | **Quiet Coordination** — Noise radius 30% smaller while grouped, and once per haunt you may open or close one door silently (no door noise ping). | A manager coordinates the team — grouped players move quieter together, so the monster gets fewer pings from the party. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-008-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "P56 three tiers moved to explicit P007 source-backed module lane; other source rows remain queued."
+        },
+        {
+          "job": "P-009-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "Movement-noise is currently an event with a diagnostic radiusMultiplier, but there is no AI ping-radius consumer. Room membership is also one physical room. T3 additionally needs a persistent door state and silent door action."
+    },
+    {
+      "professionId": "profession-64",
+      "sourceId": 64,
+      "name": "Accountant — Balances books; tax season stress; calculator brain",
+      "sourceHeadingLine": 879,
+      "sourceRows": [
+        {
+          "line": 883,
+          "rowSha256": "2675d846e0c5181b700670e3e7d8c8f06d7b3637dcf82aa45b8dc269d9bb8ca8",
+          "text": "| Accountant | **Balanced Books** — Shop prices are 10 coins cheaper for you, one item per round. | **Balanced Books** — Shop prices are 20 coins cheaper for you, one item per round. | **Balanced Books** — Shop prices are 20 coins cheaper for you, one item per round, and you start each party night with +10 coins. | An accountant finds the money — the merchant's prices come down for you, so the party's coins buy more. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-009-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No TV-shop price quote/purchase transaction or round-level per-item purchase counter."
+    },
+    {
+      "professionId": "profession-65",
+      "sourceId": 65,
+      "name": "Banker — Suits; loans; risk assessment",
+      "sourceHeadingLine": 885,
+      "sourceRows": [
+        {
+          "line": 889,
+          "rowSha256": "43094b5bd82fefc7b31fd87f4da138dcca59aa2d0c5351a48d2fdabb700afc95",
+          "text": "| Banker | **Line of Credit** — Once per round, borrow 10 coins from the TV merchant. Repay by the end of the round or take 10 Sanity damage. | **Line of Credit** — Borrow 20 coins per round, same repayment rule. | **Line of Credit** — Borrow 30 coins per round, same repayment rule, and if you repay on time you gain +10 coins (interest paid to you). | A banker borrows — you can buy the item you need right now and pay for it later, which is exactly what a loan is for. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-009-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No merchant credit balance/loan/repayment/round-end settlement consumer."
+    },
+    {
+      "professionId": "profession-66",
+      "sourceId": 66,
+      "name": "Real Estate Agent — Knows every house; staged rooms; open house smile",
+      "sourceHeadingLine": 891,
+      "sourceRows": [
+        {
+          "line": 895,
+          "rowSha256": "aeed82481d4885211380424a7f308343b1044a254e2c6315f9eaf40eb0d29ad4",
+          "text": "| Real Estate Agent | **Open House** — At Haunt start, the Director reveals one hidden anchor (a door, mirror, vent, or corner the house has but the party has not scanned yet) on the TV map. | **Open House** — At Haunt start, two hidden anchors are revealed on the TV map. | **Open House** — At Haunt start, three hidden anchors are revealed, and one hidden item's location is also revealed. | A real estate agent knows every house — you start the haunt already knowing where the rooms and hiding places are. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-009-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No 3-room hidden-anchor scan/map state; current DEV anchor list is already known, not a hidden/party-unscanned truth set. T3 hidden-item reveal also lacks a hidden item producer."
+    },
+    {
+      "professionId": "profession-68",
+      "sourceId": 68,
+      "name": "Salesperson — Talks fast; closes deals; always smiling",
+      "sourceHeadingLine": 903,
+      "sourceRows": [
+        {
+          "line": 907,
+          "rowSha256": "65ebf61bc39147b0785ce5a4b1e36f5184755088bff996a4a426f966e419e6cd",
+          "text": "| Salesperson | **Close the Deal** — Once per haunt, talk a roamer in your room down: it returns to Patrol for 10s (it stops chasing and goes back to its loop). | **Close the Deal** — Twice per haunt, talk a roamer back to Patrol for 20s. | **Close the Deal** — Three times per haunt, talk a roamer back to Patrol for 30s, and it also drops its current target (it forgets who it was chasing). | A salesperson can talk anyone into anything — including a monster, which goes back to patrolling instead of chasing you. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-009-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No real roamer patrol AI/room matching or target-drop/patrol-state consumer."
+    },
+    {
+      "professionId": "profession-72",
+      "sourceId": 72,
+      "name": "Consultant — Slides; frameworks; bills by hour",
+      "sourceHeadingLine": 927,
+      "sourceRows": [
+        {
+          "line": 931,
+          "rowSha256": "8508a0f603f468babb28b55aab7e6496e0c4fc9941f5f8741f39728c5f965421",
+          "text": "| Consultant | **Outside Perspective** — Once per haunt, ask the Director which of your two equipped items is more useful for this haunt (it answers truthfully). | **Outside Perspective** — Twice per haunt, and the Director also tells you the best room to search next. | **Outside Perspective** — Three times per haunt, and the Director also reveals one hidden item's anchor. | A consultant is the outside expert — you ask which tool fits the job and where to look next, instead of guessing. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-009-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No trusted item usefulness/Director truth provider or best-room search query; T3 hidden-item placement absent."
+    },
+    {
+      "professionId": "profession-73",
+      "sourceId": 73,
+      "name": "Influencer Under 10k Followers — Posts daily; small loyal audience; brand deals tiny",
+      "sourceHeadingLine": 933,
+      "sourceRows": [
+        {
+          "line": 937,
+          "rowSha256": "d74940599662decd30f79ccbbb686d3ce3c393d5ea54137339b1116769ea9dea",
+          "text": "| Influencer Under 10k | **Loyal Followers** — Once per haunt, your followers warn you: the Director tells you the monster's node 10s before it enters your room. | **Loyal Followers** — Twice per haunt, and your followers also warn you when a teammate is about to be targeted. | **Loyal Followers** — Three times per haunt, and once per haunt your post also distracts the monster to a decoy node for 10s. | A small audience is a loyal audience — your followers watch the house for you and warn you before the monster walks in. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-009-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No monster target-intent/room-entry warning producer; T3 decoy-node distraction requires a running AI consumer."
+    },
+    {
+      "professionId": "profession-74",
+      "sourceId": 74,
+      "name": "Influencer Over 100k Followers — Big audience; sponsorships; always filming",
+      "sourceHeadingLine": 939,
+      "sourceRows": [
+        {
+          "line": 943,
+          "rowSha256": "6b00a755064f5dd4b4db988f9d3a911929499e17264ffc46b9fa8f0668ab3a45",
+          "text": "| Influencer Over 100k | **Going Live** — Once per haunt, go live: your audience noise draws the monster to a decoy node 10s away from the party. | **Going Live** — Twice per haunt, the monster is drawn to a decoy node for 20s. | **Going Live** — Three times per haunt, the monster is drawn to a decoy node for 30s, and it loses the party's trail (returns to Patrol). | A big audience is a big distraction — a hundred thousand people shouting at once pulls the monster somewhere that isn't you. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-009-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        },
+        {
+          "job": "P-010-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No running monster AI that can be redirected to a distant decoy node and lose the party trail."
+    },
+    {
+      "professionId": "profession-76",
+      "sourceId": 76,
+      "name": "YouTuber",
+      "sourceHeadingLine": 955,
+      "sourceRows": [
+        {
+          "line": 961,
+          "rowSha256": "ff351fde1ccc15750bb5b89651b8b4bedb1a079727b36bc30e6068a99a6ec91c",
+          "text": "| 76. YouTuber | **Thumbnail Reaction** — every time you Capture (Volume DOWN) a monster, you gain +10 Sanity (the clip is that good). | **Thumbnail Reaction** — every Capture gains +20 Sanity for everyone in your room. | **Thumbnail Reaction** — every Capture gains +30 Sanity for everyone in your room, and the captured monster's node is marked for 10s. | Turns the Capture button into a Sanity engine: the YouTuber films the scare instead of just surviving it. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-010-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No Capture command/event producer; current runtimes do not model the source capture action."
+    },
+    {
+      "professionId": "profession-77",
+      "sourceId": 77,
+      "name": "Podcaster",
+      "sourceHeadingLine": 963,
+      "sourceRows": [
+        {
+          "line": 969,
+          "rowSha256": "c1ad89006ea0f23b3290190eef8ffbebbc550e2d1114a337e0dd81979cac6520",
+          "text": "| 77. Podcaster | **Talk It Out** — whispers and taunts deal 10 less Sanity damage to you (you narrate over them). | **Talk It Out** — whispers and taunts deal 20 less Sanity damage to you, and you gain +10 Sanity when a whisper ends. | **Talk It Out** — whispers and taunts deal 0 Sanity damage to you, and each whisper reveals the monster's current node for 10s (you interview the ghost). | Converts the game's audio attacks into information: the Podcaster is the one player whispers can't hurt. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-010-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No typed whisper/taunt damage-origin producer connected to the Sanity pipeline. World status names alone do not authenticate a damage cause; T2 whisper-end and T3 node-reveal consumers also absent."
+    },
+    {
+      "professionId": "profession-78",
+      "sourceId": 78,
+      "name": "Journalist",
+      "sourceHeadingLine": 971,
+      "sourceRows": [
+        {
+          "line": 977,
+          "rowSha256": "401da54170f0657b5de9d828ed37da9669d71c50087ad6824080b8662e752387",
+          "text": "| 78. Journalist | **Deadline Question** — once per round, ask the Director one yes/no question and get a true answer. | **Deadline Question** — once per round, ask the Director one question and get a true one-word answer (a node name, an item name, a monster name). | **Deadline Question** — once per round, ask the Director one question and get a true full-sentence clue. | Buys certainty in a game built on asymmetric info: the Journalist can fact-check the haunt itself. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-010-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No question schema/authoritative Director truth provider or source answer vocabulary."
+    },
+    {
+      "professionId": "profession-79",
+      "sourceId": 79,
+      "name": "Photographer",
+      "sourceHeadingLine": 979,
+      "sourceRows": [
+        {
+          "line": 985,
+          "rowSha256": "395d4c2273921eaf02eb28cfe3bc89908eb0d127add29d9b16210b6c22fc43fb",
+          "text": "| 79. Photographer | **Framed Shot** — every Capture (Volume DOWN) shows whether the monster in frame is real or a fake, for 10s. | **Framed Shot** — every Capture shows real vs fake for 20s, and your room gains +10 Sanity. | **Framed Shot** — every Capture shows real vs fake for 30s, your room gains +10 Sanity, and the Capture counts as one piece of Proof for ritual/banish haunts. | Turns the camera into a truth test: the Photographer is the counter to fake monsters and fake views. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-010-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No Capture event, real/fake monster-view authority, or proof-credit consumer."
+    },
+    {
+      "professionId": "profession-80",
+      "sourceId": 80,
+      "name": "Filmmaker",
+      "sourceHeadingLine": 987,
+      "sourceRows": [
+        {
+          "line": 993,
+          "rowSha256": "46e14b79e3133e501f3611a7be61000f80ee63a39f0e9f0b0e0b0c05b460ac00",
+          "text": "| 80. Filmmaker | **Storyboard the Haunt** — at Haunt start, the Director shows you the anchor types in all 3 rooms (your shot list). | **Storyboard the Haunt** — at Haunt start you see the rooms' anchors, and the monster's next patrol node is shown to you 10s before it moves there. | **Storyboard the Haunt** — at Haunt start you see the rooms' anchors and the monster's next patrol node 10s ahead, and the haunt's win-condition steps are listed on your phone. | Gives the party a plan before the scare starts: the Filmmaker knows the set before anyone else does. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-010-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No three-room map (current lab is one physical room), next-patrol intent stream, or phone win-condition-step projection."
+    },
+    {
+      "professionId": "profession-81",
+      "sourceId": 81,
+      "name": "Musician",
+      "sourceHeadingLine": 995,
+      "sourceRows": [
+        {
+          "line": 1001,
+          "rowSha256": "88adf27bd2dee12b84a4468b09ab9ac2b3ef021033ec5a0b0b223bd538548b6c",
+          "text": "| 81. Musician | **Encore** — any sound instrument you use (bell, horn, drum, whistle) lasts 10s longer. | **Encore** — any sound instrument you use lasts 20s longer. | **Encore** — any sound instrument you use lasts 30s longer, and your room gains +10 Sanity when you play one. | Makes the shop's sound slot — the one item every belief carries — hit harder and longer. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-010-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No sound-instrument item use/duration consumer or source instrument registry."
+    },
+    {
+      "professionId": "profession-82",
+      "sourceId": 82,
+      "name": "Actor",
+      "sourceHeadingLine": 1003,
+      "sourceRows": [
+        {
+          "line": 1009,
+          "rowSha256": "06f2285529376bf3a6acfc6d76de933922e293c2c369f015474381d1d505a8a0",
+          "text": "| 82. Actor | **Method Acting** — once per haunt, play a prop: the monster ignores you completely for 10s. | **Method Acting** — once per haunt, the monster ignores you for 20s, and your channels cannot be interrupted by the monster while ignored. | **Method Acting** — once per haunt, the monster ignores you for 30s, your channels complete 30% faster while ignored, and the monster investigates a different player's node instead. | A get-out-of-chase-free card: the Actor hides in plain sight by becoming part of the set. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-011-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No prop-use action and no authoritative monster ignore/channel-protection/redirect consumer."
+    },
+    {
+      "professionId": "profession-83",
+      "sourceId": 83,
+      "name": "Writer",
+      "sourceHeadingLine": 1011,
+      "sourceRows": [
+        {
+          "line": 1017,
+          "rowSha256": "2487cbed3ace107d989d1a73f3346204736edfc6ed7357d71068c2d53fd67bfa",
+          "text": "| 83. Writer | **Plot Twist** — you spot one false view, fake noise, or fake clue per round (the Director marks it \"draft\" for you). | **Plot Twist** — you spot two false views, fake noises, or fake clues per round. | **Plot Twist** — you spot three per round, and the Director also reveals one true clue per round. | Counters the Director's lies directly: the Writer reads the haunt like a draft and sees what's been rewritten. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-011-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No typed fake-view/fake-noise/fake-clue source producer with authenticated truth labels or private draft projection."
+    },
+    {
+      "professionId": "profession-84",
+      "sourceId": 84,
+      "name": "Artist",
+      "sourceHeadingLine": 1019,
+      "sourceRows": [
+        {
+          "line": 1025,
+          "rowSha256": "e00c3f87f731a8620a385c8c2db09e2e23e549aa97753dc0c001719316b5865f",
+          "text": "| 84. Artist | **Color Code** — fake anchors (fake doors, fake walls, fake mirrors) show a red outline to you. | **Color Code** — fake anchors show red to you, and real items glow for 10s when you enter a room. | **Color Code** — fake anchors show red, real items glow for 10s, and the monster's weak point is marked in gold for your whole party. | Turns visual information into a mechanic: the Artist sees what is real and what is painted on. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-011-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No fake-anchor registry/geometry or weak-point source; current item glow does not define fake vs real anchors."
+    },
+    {
+      "professionId": "profession-85",
+      "sourceId": 85,
+      "name": "Graphic Designer",
+      "sourceHeadingLine": 1027,
+      "sourceRows": [
+        {
+          "line": 1033,
+          "rowSha256": "f8ed085a47724042a6ec4843ddcd7e2b822dc71e3be123f98d05223ab426a81d",
+          "text": "| 85. Graphic Designer | **Client Revisions** — once per haunt, re-roll one failed attack or hold (same target, new roll). | **Client Revisions** — twice per haunt, re-roll one failed attack or hold. | **Client Revisions** — three times per haunt, re-roll one failed attack or hold. | Erases the worst miss of the haunt: the Designer gets a revision pass on bad luck. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-011-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No failed attack/hold roll receipt or rerollable RNG transaction; continuous holds are deterministic."
+    },
+    {
+      "professionId": "profession-86",
+      "sourceId": 86,
+      "name": "Comedian",
+      "sourceHeadingLine": 1035,
+      "sourceRows": [
+        {
+          "line": 1041,
+          "rowSha256": "ac9a6d7b4d5c7d3573bef8f7807d4dc43a88e0b812526bed12ca044aa1e01a3c",
+          "text": "| 86. Comedian | **Punchline** — after any scare in your room, everyone in the room recovers +10 Sanity (you crack the joke that breaks the tension). | **Punchline** — after any scare in your room, everyone recovers +20 Sanity. | **Punchline** — after any scare in your room, everyone recovers +30 Sanity, and the monster's next taunt fails outright. | Turns every scare into a partial refund: the Comedian is the party's Sanity recovery system. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-011-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No typed scare event distinct from generic Sanity damage and no taunt-failure consumer. Generic damage cause is not source-backed scare provenance."
+    },
+    {
+      "professionId": "profession-87",
+      "sourceId": 87,
+      "name": "Magician",
+      "sourceHeadingLine": 1043,
+      "sourceRows": [
+        {
+          "line": 1049,
+          "rowSha256": "2e35c803bc2a64faa69076a43a60abc5435a42c6a90428ffb357a1ae956112ad",
+          "text": "| 87. Magician | **Misdirection** — once per round, send a fake noise ping to a distant node (the monster investigates the wrong room). | **Misdirection** — twice per round, send a fake noise ping to a distant node. | **Misdirection** — three times per round, send a fake noise ping to a distant node. | Gives the party a decoy on demand: the Magician moves the monster with a trick instead of a fight. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-011-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "DEV fake-noise stimuli are not a player-owned lure action and there is no monster AI investigation consumer."
+    },
+    {
+      "professionId": "profession-88",
+      "sourceId": 88,
+      "name": "DJ",
+      "sourceHeadingLine": 1051,
+      "sourceRows": [
+        {
+          "line": 1057,
+          "rowSha256": "b5952af6323a6328d4cc70b294466fa36d207c7d30e13265817b8ad85fafe3b9",
+          "text": "| 88. DJ | **Tempo** — your spell, sound-instrument, and catchphrase cooldowns are 10s shorter (never below 10s). | **Tempo** — your spell, sound-instrument, and catchphrase cooldowns are 20s shorter (never below 10s). | **Tempo** — your spell, sound-instrument, and catchphrase cooldowns are 30s shorter (never below 10s). | Lets the DJ use the party's best abilities more often: the beat keeps the cooldowns short. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-011-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        },
+        {
+          "job": "P-012-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No spell/sound-instrument/catchphrase cooldown registries or cooldown consumers."
+    },
+    {
+      "professionId": "profession-89",
+      "sourceId": 89,
+      "name": "Teacher",
+      "sourceHeadingLine": 1059,
+      "sourceRows": [
+        {
+          "line": 1065,
+          "rowSha256": "65524983e479f7f1e3dea65c3c7ac350b3f7b8a8e3cdbee65dc688f2abe6109c",
+          "text": "| 89. Teacher | **Class Is In Session** — every time you complete a ritual or proof step, every teammate in your room gains +10 Sanity (they learned something). | **Class Is In Session** — every ritual or proof step you complete gives every teammate in your room +20 Sanity. | **Class Is In Session** — every ritual or proof step you complete gives every teammate in your room +30 Sanity and +10 Health. | Rewards doing the haunt's objective: the Teacher turns progress into healing for the whole class. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-012-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "Existing success events exist (light-complete, seals-complete, proof/banish events in haunt handlers), and Health/Sanity restoration is available, but there is no normalized ritual/proof-step completion hook. Collective seals-complete also has no single actor; source says ?you complete? so credit scope needs a producer contract."
+    },
+    {
+      "professionId": "profession-91",
+      "sourceId": 91,
+      "name": "Pastor / Priest / Rabbi / Imam (faith leader, generic)",
+      "sourceHeadingLine": 1075,
+      "sourceRows": [
+        {
+          "line": 1081,
+          "rowSha256": "73bf77df239d2fbfea5aff8e7aacf4df99920006356dd4f676f34efb941bb7ae",
+          "text": "| 91. Faith Leader | **Pastoral Care** — hold on a teammate for 3s to restore +10 Sanity to them (you counsel them through the fear). | **Pastoral Care** — hold on a teammate for 3s to restore +20 Sanity to them. | **Pastoral Care** — hold on a teammate for 3s to restore +30 Sanity and clear one fear or curse on them. | A Sanity healer with hands, not items: the Faith Leader is the party's walking medicine cabinet for fear. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-012-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No hold-on-teammate interaction target/renewal/confirm route. Typed fear/curse status exists for T3, but no player-target hold completion consumer."
+    },
+    {
+      "professionId": "profession-92",
+      "sourceId": 92,
+      "name": "Social Worker",
+      "sourceHeadingLine": 1083,
+      "sourceRows": [
+        {
+          "line": 1089,
+          "rowSha256": "b1b94eba873ad34cd85988aa032a42ad79eb2cdb2c42411acdbc706380252786",
+          "text": "| 92. Social Worker | **Safety Net** — any downed teammate in your room recovers +10 Health every 10s until revived. | **Safety Net** — any downed teammate in your room recovers +20 Health every 10s until revived. | **Safety Net** — any downed teammate in your room recovers +30 Health every 10s until revived, and wakes with +10 Sanity. | Keeps downed players alive long enough to be revived: the Social Worker makes a downed teammate a waiting patient, not a lost one. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-012-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No downed-player status/recovery interval scheduler or revive transition; health-at-zero is not enough to infer a reviveable downed state."
+    },
+    {
+      "professionId": "profession-93",
+      "sourceId": 93,
+      "name": "Soldier / Veteran",
+      "sourceHeadingLine": 1091,
+      "sourceRows": [
+        {
+          "line": 1097,
+          "rowSha256": "ad0488d491cab28a08f41b9289f90ed645e0deec8eb478c69521937971c568d8",
+          "text": "| 93. Soldier / Veteran | **Stand Your Ground** — any barricade you hold lasts 10s longer. | **Stand Your Ground** — any barricade you hold lasts 20s longer. | **Stand Your Ground** — any barricade you hold lasts 30s longer, and the first monster that breaks it takes 10 damage. | Makes the zombie/board-up game survivable: the Soldier's door holds when everyone else's gives way. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-012-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No barricade hold/expiry/break event or monster damage-on-break consumer."
+    },
+    {
+      "professionId": "profession-96",
+      "sourceId": 96,
+      "name": "Gamer (pro / hardcore)",
+      "sourceHeadingLine": 1115,
+      "sourceRows": [
+        {
+          "line": 1121,
+          "rowSha256": "d5a84274f396cecd65a62dd3e092031da05d8e39d76a1aa61d7af7fe5fa93e9c",
+          "text": "| 96. Gamer | **Quick Time** — your dodge chance is +10% (fast reflexes, you saw the telegraph). | **Quick Time** — your dodge chance is +20%. | **Quick Time** — your dodge chance is +30%, and the first monster attack that would hit you each haunt misses outright. | The reflex passive: the Gamer dodges what everyone else has to tank. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-012-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No authoritative dodge chance resolver or monster attack receipt; generic Health damage must not count as a monster attack."
+    },
+    {
+      "professionId": "profession-98",
+      "sourceId": 98,
+      "name": "Unemployed",
+      "sourceHeadingLine": 1131,
+      "sourceRows": [
+        {
+          "line": 1137,
+          "rowSha256": "67f67bb2de012f7619f8ee99de5fc984765ed638da4462d9392f823c3f912b03",
+          "text": "| 98. Unemployed | **Free Time** — every room you search gives you +10 coins (you had time to look properly). | **Free Time** — every room you search gives you +20 coins. | **Free Time** — every room you search gives you +30 coins, and one extra item spawns for you per haunt. | Turns spare time into the party's economy: the Unemployed funds the shop for everyone else. |"
+        }
+      ],
+      "queueReservations": [
+        {
+          "job": "P-012-source-batch",
+          "state": "READY",
+          "owner": null,
+          "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion"
+        }
+      ],
+      "auditBlocker": "No room-search-completed event or per-room search/economy payout consumer; extra-item spawn is also absent."
+    }
+  ],
+  "notes": [
+    "P58 is blocked by absent typed trap/curse-grab provenance; generic damage causes are not authoritative.",
+    "P61 CEO source contains an explicit user lock and open values; do not resolve by invention.",
+    "P16/P17 overlap P-004-information-search REVIEW; avoid duplicate implementation.",
+    "All output is an eligibility audit only: no progression, catalog, module, runtime or queue files were changed.",
+    "Post-audit commit 7bd0d39 adds the P56 Programmer T1/T2 darkness resolver and keeps T3 pending the flashlight-battery consumer; P56 remains excluded from unregistered rows and its unresolved T3 remains in registeredIncompleteTiers."
+  ]
+}

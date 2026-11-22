@@ -1,0 +1,97 @@
+{
+  "schema": "haunt-build/terra-fisherman-consumer-contract/1",
+  "workspace": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "observedHead": "ea63016e2c5111b54643fd59a84c155520447317",
+    "qualification": "Read-only contract; I008 shared integration or commit may change source after observation; recheck hashes before edits."
+  },
+  "accepted": "Sol scoped standalone T1/T2; integration not yet accepted.",
+  "source": {
+    "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "lines": {
+      "657": "T1: stand still and quiet for 10s, restore 10 Sanity once per round.",
+      "658": "T2: stand still and quiet for 10s, restore 20 Sanity once per round.",
+      "659": "T3 adds 30 Sanity and heartbeat inaudibility while waiting."
+    },
+    "status": "DRAFT"
+  },
+  "callSites": [
+    {
+      "file": "profession-action-runtime.cjs",
+      "lines": "20-41,68",
+      "change": "Reuse adapter: context and emit bridge; Fisherman.begin for explicit self ability; tick via runtime clock; interrupt bridge; temporaryClear; expose only viewer-private Fisherman snapshot. Do not route it to existing profession-8 rest implementation or count it per-haunt."
+    },
+    {
+      "file": "runtime.cjs",
+      "lines": "11-17,25-29,35,47,49,52,80-81",
+      "change": "Create explicit authoritative DEV_FINALE roundMode and roundKey for a new standalone finale (unique per state.id/generation), never infer a campaign round. Where extensions.campaign exists its roundKey is authoritative and missing/null fails closed. Wire real tick, accepted move, scream, damage/death, attack, disconnect, STOP and action interruptions at validated mutation sites. Invalid/rejected or duplicate commands must not cancel or restart rest. Exact threshold uses one trusted clock and intentional event ordering."
+    },
+    {
+      "file": "web-haunts.cjs",
+      "lines": "165-173,240-246,251-256",
+      "change": "Before granting ability require runtime requireWebFree. Actual freeze transition and web-reel capture interrupt the target rest; rt.cancel cancels objective holds only. Capture even at same node or capture then release cannot resurrect rest. Ensure ordering: a freeze/capture already effective at a tick cannot be credited as free merely because generic Actions.tick runs before Web.tick. No invented thaw duration."
+    },
+    {
+      "file": "world-runtime.cjs",
+      "lines": "125-182,280-336,397-431",
+      "change": "Classify accepted player-origin actions based on actual explicit noise/movement producers. movement-mode alone does not move; do not invent noise for wear, ambient monster or DEV inbound statuses. Remove global professionFisherman state and any forged per-player Fisherman fields in publicSnapshot; add snapshot only for authenticated current viewer; sanitize player-scoped rest receipts for anonymous, stale epoch and peers. Preserve existing shared party worldEffects."
+    },
+    {
+      "file": "session-checkpoints.cjs",
+      "lines": "7-11,14-25,45-52",
+      "change": "Pack trusted savedAt; pure Fisherman.validateState(state,savedAt) before accepting; add rules identity. Completed actor/round budget persists. Unpack disconnects everyone and cancels holds: clear active rest on process restore before any completion tick; no fabricated restart or timer. Do not use reset for phase cleanup; temporaryClear preserves completed."
+    },
+    {
+      "file": "profession-registry.cjs; catalog.cjs; tier-runtime.cjs",
+      "lines": "registry 4-10; catalog 19,89; tier-runtime 6-13",
+      "change": "Register Fisherman definition in merged registry and catalog as actual T1/T2 support only after hooks work; mark T3 PENDING_DEPENDENCY for missing heartbeat/hearing producer. Current Fisherman JSON availableTiers is empty and catalogue has no profession-38 entry; preserve progression gates."
+    },
+    {
+      "file": "app.mjs; index.html",
+      "lines": "app 46-58,109-118; index Live actions",
+      "change": "Reuse self-target ability selector and use control; show source 10s and T1/T2 10/20 Sanity once per round, active countdown and completed/unavailable state from private projection. Label quiet/stillness as in-app simulated actions only. No microphone or physical sensor claim."
+    }
+  ],
+  "roundAuthority": {
+    "current": "Standalone ContentRuntime.newSession creates id/generation but no roundMode or roundKey. tier-runtime.cjs:51 manufactures a legacy fallback from state.round or 3; do not use it for Fisherman.",
+    "campaign": "campaign-lifecycle.cjs:43-65,105-110,119-121 owns runId and roundKey per R1/R2/R3; present campaign authority wins; missing key blocks rest. Mode DEV_FINALE explicitly distinct and not proof of complete campaign."
+  },
+  "producers": {
+    "mandatory": "Accepted actual movement, scream, attacks, positive damage/death, disconnect, STOP, freeze/reel and any explicit self action classified noisy or physically incompatible must interrupt before credit; terminal transitions clear temporary rests. Causality and ordering matter: tick after validated interruption cannot award expired rest retrospectively.",
+    "notEvidence": "Incoming monster/DEV status, passive audio, another player noise, wear/movement-mode setting alone, and objective cancellation are not inherently the resting player moving or vocalizing. No implemented microphone/physical gait sensing or authoritative real ambient quiet detector. Do not fabricate input or block inbound events.",
+    "audit": "Inspect every accepted producer that moves actor or produces that actor scream/attack/damage outside runtime methods and interruption of death from item/haunt paths; guards belong at actual effect transition, not all rt.cancel calls."
+  },
+  "tests": [
+    "Both layouts: select P38 T1/T2, self rest, 9999 vs 10000 ms, correct +10/+20 capped, exactly once same round; tier3 disabled.",
+    "Actual accepted movement/scream/attack/damage/death/disconnect/STOP and freeze/reel each cancel before completion, including same node and release before deadline; rejected actions and unrelated inbound DEV status do not cancel. Same-tick boundary and replay/duplicate command.",
+    "DEV_FINALE unique run key; campaign R1/R2 same/different key; present malformed authority fails closed; phase temporary cleanup keeps spent ledger.",
+    "Checkpoint validated savedAt rejects forged/future records, completed ledger persists, active rest interrupted on disconnect/process restore; no offline completion, reconnect requires new rest.",
+    "Viewer own/other/anonymous/stale epoch and forged fields; event privacy and UI target/disabled state; both 390px rooms, no overflow/page errors.",
+    "Reentrant emit and backward-clock guards retain accepted standalone regression; normal simultaneous completion, existing P8/action tiers and Web inbound paths remain working."
+  ],
+  "sourceHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.cjs": "079f3b64b91b1b57908d47916c4e71913ed653bf03742a26222bcb6cf9c72aad",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs": "75e4206e6fc149de0eecac406e249a11d1abcd3c9f1e02f9cbd783326ba586df",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.json": "6390face1bdb3fb4e6708b7b0c1afba4bcd548f6b2fdd5c901d8f3e338f4ce53",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "79ab1783a2308de2633afcd955514892c44c108f3caa7e0c69671d9d27f0a1a9",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "b38e17f8cf8edb75e8152a989e710436ed2cfb282c749592ee965a489553e125",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "791d752e779acc4a8ba2b442adb9d4cd30eb74edbed22e7309789a2e382f054d",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "f16ac0734e24163e676927ea0993ea6d2f992be138ef50b7a9537442da3c35da",
+    "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "f554852533ce51d87260c91fd13cbcd93d9cb162b4d56487dbc9aaa4671bb4a5",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "11df1bd020c94522a95448f33e6dc83eec19063b22e7e380d7c27fb664f92602",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "2169fcc639fd4cedc811aedbd5f0ab99ca98b0c0ebb5b67caf065139a3743bd6",
+    "gameplay-dev/minotaur-scene/sandbox/content/campaign-lifecycle.cjs": "53ba4555d9a6164f65ddfc5ebb9796d17445df4c38438fabf611d8e0df7f72e6",
+    "gameplay-dev/minotaur-scene/sandbox/content/campaign-integration.test.cjs": "3ca1ecd8ad42dda1bc0758187e9d39e68a31805f4cf3fe58a7a347cc3e7dcee7",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "15f33080f009583a3030b9b1935ead9506fbf5b369fc7e6b4668ffdf66fe28fe",
+    "gameplay-dev/minotaur-scene/sandbox/content/index.html": "b286f01c1a32458d7da114c5ac4d11747c2f22bf9589f967d977622b475070fa",
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "ops/haunt-build/reviews/sol-fisherman-callback-retest.json": "f485dfe00c2548dfb613ae7be9e7b22689aa5f959fc1cf0250d727c7d3abe40a"
+  },
+  "notes": [
+    "No production, queue, service or test edits by this contract task.",
+    "Missing producer integration is implementation work; T3 heartbeat detection is a real pending dependency, not a guessed value."
+  ]
+}

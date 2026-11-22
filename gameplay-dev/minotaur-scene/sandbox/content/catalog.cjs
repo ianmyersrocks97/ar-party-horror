@@ -15,6 +15,7 @@ const professions = [
   {id:'profession-6',sourceId:6,name:'Mortician',status:'PROPOSED',effect:'Reduces self Sanity damage by 10.'},
   {id:'profession-69',sourceId:69,name:'Entrepreneur',status:'LOCKED T1',effect:'+10 coins on first successful discovery of each item.'},
   {id:'profession-70',sourceId:70,name:'Investor',status:'LOCKED T1',effect:'+10 coins once when a session starts.'},
+  {id:'profession-38',sourceId:38,name:'Fisherman',status:'DEV rest slice; T3 heartbeat pending',effect:'Stand still and quiet for 10s to restore 10 Sanity, once per round. In-app actions simulate stillness and quiet.'},
   {id:'profession-39',sourceId:39,name:'Hunter',status:'DEV tracking slice; T3 gait pending',effect:"The monster's last node stays marked on your phone for 10s after it leaves."},
   {id:'profession-56',sourceId:56,name:'Programmer',status:'DEV darkness drain slice; T3 battery pending',effect:'Your Sanity drain in darkness is reduced by 10%.'},
   ...ProfessionRuntime.professions

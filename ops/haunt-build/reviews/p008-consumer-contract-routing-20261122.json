@@ -1,0 +1,31 @@
+{
+  "task": "Read-only P008 Fisherman actual consumer integration contract: map every existing quiet/stillness interruption, health/FREE-state, round identity, private UI/checkpoint/profile gate, and smallest root edit set. No production edits or further test reruns. Existing Terra worker after I008 browser seal.",
+  "at": "2026-11-22T06:35:13.673Z",
+  "routes": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Read-only P008 Fisherman actual consumer integration contract: map every existing quiet/stillness interruption, health/FREE-state, round identity, private UI/checkpoint/profile gate, and smallest root edit set. No production edits or further test reruns. Existing Terra worker after I008 browser seal.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching\",\n    \"latencyMs\": 0.1575000025331974,\n    \"throughput\": \"6349 routes/s\"\n  },\n  \"matchedPattern\": \"keyword-fallback\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"bugfix-task\",\n      \"score\": 0.29\n    },\n    {\n      \"pattern\": \"testing-task\",\n      \"score\": 0.29\n    },\n    {\n      \"pattern\": \"frontend-task\",\n      \"score\": 0.27\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"tester\",\n    \"confidence\": 0.95,\n    \"reason\": \"Task contains keywords matching tester specialization\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"reviewer\",\n      \"confidence\": 0.85,\n      \"reason\": \"Alternative agent for reviewer capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.95,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": null,\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"sonnet\",\n  \"confidence\": 0.8694248221407295,\n  \"uncertainty\": 0,\n  \"complexity\": 0.5205513513513512,\n  \"reasoning\": \"Complexity: 52% | High-complexity indicators: integration | Confidence: 87% | Model: sonnet - Balanced capability and cost | Cost: 0.2x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"opus\",\n      \"score\": 0.7808270270270268\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0\n    }\n  ],\n  \"inferenceTimeUs\": 114.99999836087227,\n  \"costMultiplier\": 0.2,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "actual": "Existing authorized Terra /root/robot_repair; bounded contract review, no new provider/spend."
+}

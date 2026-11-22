@@ -1,0 +1,57 @@
+{
+  "schema": "haunt-build/terra-fisherman-browser/1",
+  "status": "PHONE_EMULATION_PASS_INDEPENDENT_REVIEW_PENDING",
+  "execution": "FINISHED",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "1925aef6dbd7154d79070fe49889888c25883c72",
+  "command": "node --test --test-concurrency=1 --test-reporter=tap gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.browser.test.cjs",
+  "result": "2/2 tests pass: T1 room-a and T2 room-b at 390x844",
+  "coverage": [
+    "UI select P38, testing level and unlock T2; T3 disabled",
+    "10/20 Sanity at exactly 10000ms after 9999ms without credit",
+    "actual movement and scream cancel rest, subsequent rest gets fresh 10s",
+    "active and completed ability disabled; UI countdown and simulated stillness wording visible",
+    "own/peer/anonymous/stale-epoch projections",
+    "completed round survives checkpoint and reload in same live runtime",
+    "STOP clears a second actor active rest and fresh isolated replay has no rest state",
+    "both pages no overflow or page errors"
+  ],
+  "limits": [
+    "Headless emulation, not a physical phone or AR/quiet sensor validation",
+    "Checkpoint/reload here uses running server; process restore is covered by separate runtime tests",
+    "No full profession acceptance or deployment claim"
+  ],
+  "visual": "Inspected room-b T2 active screenshot; source text, simulated-action label, 10s countdown and disabled button are legible.",
+  "test": {
+    "path": "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.browser.test.cjs",
+    "sha256": "4a1fda190f2e32ded31035aa2bd3030f79b2787c64c5297e9f2ac8f66261d10d"
+  },
+  "watchedSourceCount": 19,
+  "sourceChanges": [],
+  "artifacts": {
+    "ops/haunt-build/test_runs/browser-profession-fisherman/minotaur-room-a-owner-trace.zip": "9349dc0ccf067b413cd863d2f612610a7be663e90b8e75309cfeaa608fb009e7",
+    "ops/haunt-build/test_runs/browser-profession-fisherman/minotaur-room-a-peer-trace.zip": "84efff2f148c44409393e482010c64198d54212c4d18b00c9be52068b086d42b",
+    "ops/haunt-build/test_runs/browser-profession-fisherman/minotaur-room-a-t1-active.png": "3c767127a5b4ef29d7cc691d52b6eb167ed51f99ff27d3f4066ded73e4abf3fd",
+    "ops/haunt-build/test_runs/browser-profession-fisherman/minotaur-room-a-t1-completed.png": "9bab1225423369c2743b65ebe55ee3c483dfb62da888ebac84ba31729c770584",
+    "ops/haunt-build/test_runs/browser-profession-fisherman/minotaur-room-a-t1-stopped.png": "ca787b46176bcd22c42694903a9244278f771656313029887ba2451eb4204c9f",
+    "ops/haunt-build/test_runs/browser-profession-fisherman/minotaur-room-b-owner-trace.zip": "5eabce8fcc5eeeb2939ace3e9e06e99a543b3e71296d9e421a85a01333845ed0",
+    "ops/haunt-build/test_runs/browser-profession-fisherman/minotaur-room-b-peer-trace.zip": "b69e85dae6f170fd38f0bbe3dbd597c9d027eaefea71a95aaabd640449e15d87",
+    "ops/haunt-build/test_runs/browser-profession-fisherman/minotaur-room-b-t2-active.png": "088f6de7e023b073524ad408b9432344a69e4f99039d4d21e582ab568446891b",
+    "ops/haunt-build/test_runs/browser-profession-fisherman/minotaur-room-b-t2-completed.png": "e69f085be8c6e52f52bfb71c29feebd959c6bbeb2d85772e1c74d5059f18ee61",
+    "ops/haunt-build/test_runs/browser-profession-fisherman/minotaur-room-b-t2-stopped.png": "da1c4f26069e0575d966bc80f346d9acfcc20ffb8b52ad1810a9147cd6b7bfd1",
+    "ops/haunt-build/test_runs/browser-profession-fisherman/run-01-captures/minotaur-room-a-owner-trace.zip": "cee3ad0e12d3c132606737d6e538a4aec6cc70c0c0bb3ed571b6e3c37e0cdb08",
+    "ops/haunt-build/test_runs/browser-profession-fisherman/run-01-captures/minotaur-room-a-peer-trace.zip": "3f2fb36dec805d7caae1cc7968812abdbee1008933f1646a671025d726a1f51a",
+    "ops/haunt-build/test_runs/browser-profession-fisherman/run-01-captures/minotaur-room-a-t1-active.png": "3c767127a5b4ef29d7cc691d52b6eb167ed51f99ff27d3f4066ded73e4abf3fd",
+    "ops/haunt-build/test_runs/browser-profession-fisherman/run-01-captures/minotaur-room-a-t1-completed.png": "def0cfd5491ab88392c9f28cc55828641db2ed65e512a7a82ea440a54c2b5ec5",
+    "ops/haunt-build/test_runs/browser-profession-fisherman/run-01-captures/minotaur-room-a-t1-stopped.png": "ca787b46176bcd22c42694903a9244278f771656313029887ba2451eb4204c9f",
+    "ops/haunt-build/test_runs/browser-profession-fisherman/run-01-captures/minotaur-room-b-owner-trace.zip": "9b5d728b84cc147a5efa3b49ea48dbfda9436c06b29ef4f24e7d3ae59d701ac8",
+    "ops/haunt-build/test_runs/browser-profession-fisherman/run-01-captures/minotaur-room-b-peer-trace.zip": "948a37d5fc8a4cc42bc23da6daedcc71b7a63634036e3d733581f89cbc72a104",
+    "ops/haunt-build/test_runs/browser-profession-fisherman/run-01-captures/minotaur-room-b-t2-active.png": "088f6de7e023b073524ad408b9432344a69e4f99039d4d21e582ab568446891b",
+    "ops/haunt-build/test_runs/browser-profession-fisherman/run-01-captures/minotaur-room-b-t2-completed.png": "9ad6c7e6f5424645c141ece685b2c514ce53f1109a42f89d7755c853f4de9f8d",
+    "ops/haunt-build/test_runs/browser-profession-fisherman/run-01-captures/minotaur-room-b-t2-stopped.png": "da1c4f26069e0575d966bc80f346d9acfcc20ffb8b52ad1810a9147cd6b7bfd1",
+    "ops/haunt-build/test_runs/browser-profession-fisherman/run-01.tap": "6f66042556002c7d2d44b19c7d1818c2a377a811b081fa4f13d04e60f76eed41",
+    "ops/haunt-build/test_runs/browser-profession-fisherman/run-02.tap": "5c43da556633f75cbb87b8876c9f0233ce9d3fd2e799c463c496ea8256a7b404",
+    "ops/haunt-build/test_runs/browser-profession-fisherman/sources-after.json": "88405d7803abb04089ec34a02339956af664926d242ac3d49e88cd86a0e3a177",
+    "ops/haunt-build/test_runs/browser-profession-fisherman/sources-before.json": "88405d7803abb04089ec34a02339956af664926d242ac3d49e88cd86a0e3a177"
+  }
+}

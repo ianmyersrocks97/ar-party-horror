@@ -1,0 +1,13 @@
+{
+  "commit": "1925aef6dbd7154d79070fe49889888c25883c72",
+  "filterRule": "Exclude any tracked test basename containing browser, including bare browser.test.cjs, for pure semantic selection. Dedicated browser selection is explicit.",
+  "observedSelectionMistake": "player-support-commit-semantic-ZN4NBU included bare browser.test.cjs via too-narrow .browser. filter. Preserve actual mixed29legacybrowser plus semantic results; archive fresh legacy captures and restore10originals from verified baseline after ownedrun finishes.",
+  "phoneDirectories": [
+    "browser-profession-programmer",
+    "browser-profession-tracking",
+    "browser-profession-warning",
+    "browser-scenario-limits",
+    "browser-spatial-items",
+    "browser-player-support"
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "schema": "haunt-build/root-fisherman-module-diagnosis/1",
+  "at": "2026-11-22T05:56:13.600251+00:00",
+  "status": "CHANGES_REQUIRED_BEFORE_CONSUMER",
+  "baseCommit": "7bd0d39077c5da0e405d5db3e30dd7509b1779c6",
+  "scope": "Independent root diagnostic execution of unregistered P008 module; not Sol acceptance or live consumer exploit.",
+  "command": [
+    "node",
+    "ops/haunt-build/reviews/root-fisherman-module-probe.cjs"
+  ],
+  "sourceHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.cjs": "af9d710fba4416c01e57048ca469d8d3c0c58307e5a411e6129f1c6ac09a5e7d",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.json": "6390face1bdb3fb4e6708b7b0c1afba4bcd548f6b2fdd5c901d8f3e338f4ce53",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs": "804ac05e0f1eda8ec9dded09ef72b6f4a25c9022f6c5d104cf145e341ea2931f"
+  },
+  "rawLog": "ops/haunt-build/reviews/root-fisherman-module-probe.log",
+  "rawLogSha256": "a38c7e1902f39a7accad3250acc064fc780a40bfd1fa135cdc0175ecc52bed7a",
+  "observations": [
+    {
+      "id": "P008-NEGATIVE-SAVED-TIME",
+      "confirmed": true,
+      "validationAccepted": true,
+      "sanityAfter": 60,
+      "events": [
+        {
+          "type": "profession-fisherman-rest-completed",
+          "actorId": "a",
+          "amount": 10,
+          "tier": 1
+        }
+      ],
+      "required": "Reject negative and future checkpoint rest timestamps using savedAt context before restore; no immediate healing from forged elapsed time."
+    },
+    {
+      "id": "P008-CLOCK-REGRESSION",
+      "confirmed": true,
+      "restSurvivedBackwardClock": true,
+      "sanityAfter": 60,
+      "events": [
+        {
+          "type": "profession-fisherman-rest-completed",
+          "actorId": "a",
+          "amount": 10,
+          "tier": 1
+        }
+      ],
+      "required": "An observed backward clock during an armed rest must cancel/reject its continuity, even if the regressed time remains after startedAt."
+    },
+    {
+      "id": "P008-CONNECTED-BOOLEAN",
+      "confirmed": true,
+      "connectedFieldPresent": false,
+      "sanityAfter": 60,
+      "events": [
+        {
+          "type": "profession-fisherman-rest-completed",
+          "actorId": "a",
+          "amount": 10,
+          "tier": 1
+        }
+      ],
+      "required": "Require explicit connected===true when beginning and completing a connected-player action; malformed checkpoint participant data must not earn credit."
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "schema": "haunt-build/root-fisherman-integration/1",
+  "at": "2026-11-22T06:45:27.333972+00:00",
+  "baseCommit": "1925aef6dbd7154d79070fe49889888c25883c72",
+  "branch": "build/haunt-full-roster-20261121",
+  "status": "FROZEN_FOR_SCOPED_CONSUMER_REVIEW",
+  "moduleReview": "ops/haunt-build/reviews/sol-fisherman-callback-retest.json",
+  "moduleReviewSha256": "f485dfe00c2548dfb613ae7be9e7b22689aa5f959fc1cf0250d727c7d3abe40a",
+  "consumerContract": "ops/haunt-build/reviews/terra-fisherman-consumer-contract.json",
+  "consumerContractSha256": "224945616a323d7e442b31a8a7dd5bb74badaab9f4a464dd5fc80037fdc7caf3",
+  "beforeSources": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.cjs": "079f3b64b91b1b57908d47916c4e71913ed653bf03742a26222bcb6cf9c72aad",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.json": "6390face1bdb3fb4e6708b7b0c1afba4bcd548f6b2fdd5c901d8f3e338f4ce53",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs": "75e4206e6fc149de0eecac406e249a11d1abcd3c9f1e02f9cbd783326ba586df",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "f554852533ce51d87260c91fd13cbcd93d9cb162b4d56487dbc9aaa4671bb4a5",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "79ab1783a2308de2633afcd955514892c44c108f3caa7e0c69671d9d27f0a1a9",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "b38e17f8cf8edb75e8152a989e710436ed2cfb282c749592ee965a489553e125",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "f16ac0734e24163e676927ea0993ea6d2f992be138ef50b7a9537442da3c35da",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "791d752e779acc4a8ba2b442adb9d4cd30eb74edbed22e7309789a2e382f054d",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "2169fcc639fd4cedc811aedbd5f0ab99ca98b0c0ebb5b67caf065139a3743bd6",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "11df1bd020c94522a95448f33e6dc83eec19063b22e7e380d7c27fb664f92602",
+    "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "15f33080f009583a3030b9b1935ead9506fbf5b369fc7e6b4668ffdf66fe28fe",
+    "gameplay-dev/minotaur-scene/sandbox/content/index.html": "b286f01c1a32458d7da114c5ac4d11747c2f22bf9589f967d977622b475070fa",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "3531574e8be8e8494b0a7ae4b725f93ab737db740d875ec244d5da68c1cca4f1",
+    "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "42cc1ff4214a59a0ea9241540fba45b9e8c439d4a9c0ab779f68fd91c8df1eca",
+    "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "b22bb8dd6bb07bd3df325d894b160817d97f278901156dba484a4f237b89cb2e",
+    "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs": "6bcb8ffdef0bcaeab7157110e40b728c76f8653077274b2f0fe4e6cc6a9e1e1e",
+    "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs": "c738c18de60153b349fe820bac6a62d40711f09c5afeaa58114de1ac5351b2a6"
+  },
+  "limits": [
+    "T1/T2 only; heartbeat/noiseT3pending",
+    "Explicit DEV_FINALE round authority; no guessedcampaignround",
+    "In-app actions only; no physicalquietsensor claim",
+    "GrokENV_BLOCKED;0SYSTEM_VERIFIED;no persistentactivation/push"
+  ],
+  "updatedAt": "2026-11-22T07:00:29.578026+00:00",
+  "focusedFailureResolution": [
+    {
+      "log": "ops/haunt-build/reviews/root-fisherman-first-focused.tap",
+      "actual": "30/32; two harness expectations asked for invalid Brick target but actual earlier cooldown guard correctly rejected",
+      "correction": "Expect actual cooldown rejection; preserves no rest cancellation."
+    },
+    {
+      "log": "ops/haunt-build/reviews/root-fisherman-focused-v2.tap",
+      "actual": "136/137; merged source registry49count is now50 after P38 registration",
+      "correction": "Update current-countfixture only."
+    },
+    {
+      "log": "ops/haunt-build/reviews/root-fisherman-focused-v3.tap",
+      "actual": "136/137; second mergedregistry totaltier assertion147?150 including blockedT3",
+      "correction": "Update currenttiercount and remaining catalogprofessioncount; tier3 still unavailable."
+    }
+  ],
+  "focused": {
+    "command": [
+      "node",
+      "--test",
+      "--test-concurrency=1",
+      "--test-reporter=tap",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/player-support-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/progression-batch2.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs"
+    ],
+    "exitCode": 0,
+    "log": "ops/haunt-build/reviews/root-fisherman-focused-v4.tap",
+    "sha256": "f1b20226956251deb4a145bf535ec5794ee5c2fedd8c7978bc5cead66b4cfe3c",
+    "tests": 148,
+    "passed": 148,
+    "failed": 0
+  },
+  "sourceHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs": "75e4206e6fc149de0eecac406e249a11d1abcd3c9f1e02f9cbd783326ba586df",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "0f0e8152f351021e393f449dc59edc0c86d937bc3218e172d54a92fe1b75cc4e",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "1f95d158582fad2557a28cbcaa90b1424b3a042aca08fff3ddf669357a6b1049",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman-runtime.test.cjs": "3735a03129a8026f9a4c3c7434fcd6536f0607a6c1ea696e851c9997a7078285",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.cjs": "079f3b64b91b1b57908d47916c4e71913ed653bf03742a26222bcb6cf9c72aad",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "be5e433eb51d51a8d08a8a8e1b2c1256b7d62aea114c4e2ccf83b02b0bebdd60",
+    "gameplay-dev/minotaur-scene/sandbox/content/index.html": "b286f01c1a32458d7da114c5ac4d11747c2f22bf9589f967d977622b475070fa",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "79bddea300f053a14b89dfc121e1bc15211b190d49a2a574fc38cab53cbcfa97",
+    "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs": "6a06f5bdda089acc607e45f6d7018ed0905f49e141fa519e031c09785fffa759",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.json": "6390face1bdb3fb4e6708b7b0c1afba4bcd548f6b2fdd5c901d8f3e338f4ce53",
+    "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "e0ac948520739c983ddf7b23fe89bcce32418c82fa86e4d0f570c7b9cc0e3c15",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "3489c8ba6cf3756bf14e34702a5aea9466819227d7acd7f74219892f281de356",
+    "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "2835d7b22bb850145e9cc40b3882747ce8abbfc909aafae36354ea8277b6356d",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "160f329214072208913e92f15538b6b2981347b1d3e61be8334cb125c25c97b7",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "f64420ccf5b106f6d7ecb63288a441cec8d5a80c29a78230107684897f47e4dd",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "776d6a69d3adcbab3cf37cb51156072f82d70abe98d0412b7015593ae5113164",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "35a5ec75532073ecb3bdd540d493b5a4b58dc75026520ab52720d3dc21dff3dd",
+    "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs": "b67592b75b9e48d826b3fee872a51bf19e20f924d9646df1492cdbf939e5e194",
+    "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.browser.test.cjs": "4a1fda190f2e32ded31035aa2bd3030f79b2787c64c5297e9f2ac8f66261d10d"
+  },
+  "browser": {
+    "path": "ops/haunt-build/reviews/terra-fisherman-browser.json",
+    "sha256": "5019fe4364239411af13668c2fc4efc010cd2915b4227c095a8f9a6598dca0eb",
+    "passed": 2,
+    "failed": 0,
+    "physicalPhone": false,
+    "artifactsVerified": 24
+  },
+  "rootVisualCheck": {
+    "screenshots": [
+      "minotaur-room-a-t1-active.png",
+      "minotaur-room-b-t2-completed.png"
+    ],
+    "observed": "10s countdown withdisabledability in roomA; roomB completed1/1round anddisabledability; source10/20effect andin-appsimulation labels readable."
+  }
+}

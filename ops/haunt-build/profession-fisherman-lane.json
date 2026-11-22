@@ -1,0 +1,53 @@
+{
+  "schema": "profession-fisherman-lane/1",
+  "job": "P-008-fisherman",
+  "branch": "build/haunt-full-roster-20261121",
+  "baseHead": "7bd0d39077c5da0e405d5db3e30dd7509b1779c6",
+  "status": "FROZEN_FOR_REVIEW",
+  "source": {
+    "master": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "masterSha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "professionId": "profession-38",
+    "sourceRows": [
+      { "tier": 1, "line": 657, "sha256": "b9f406a12a05ec7ca8bc83316408095c8bf3576eca0ec88bf9b6cd6485b66315", "text": "| T1 | Patience | Stand still and quiet for 10s: restore 10 Sanity. (Once per round.) |" },
+      { "tier": 2, "line": 658, "sha256": "76cea7960c8d58c33254fcfcf1442000c6320db60858d45d28a43da444bed904", "text": "| T2 | Patience | Stand still and quiet for 10s: restore 20 Sanity. (Once per round.) |" },
+      { "tier": 3, "line": 659, "sha256": "2de86222f877fe88fa2f76d9748bda74278881dd558c0bacb19aecb2b068e9bf", "text": "| T3 | Patience | Stand still and quiet for 10s: restore 30 Sanity, and the monster cannot hear your heartbeat while you wait. (Once per round.) |" }
+    ]
+  },
+  "implementedScope": {
+    "tiers": [1, 2],
+    "behavior": "Connected living profession-38 actor may begin one stationary rest for the active authoritative round. After 10,000ms, if still alive, connected, at the same node and in the same round, T1/T2 restores 10/20 Sanity capped at 100 and records that actor-round use. An interrupted or invalid rest does not consume the budget.",
+    "roundResolution": "Presence-aware extensions.campaign.roundKey, then campaign.roundKey. Present malformed/null authority rejects; no fallback to an older DEV key. Without campaign authority, only explicit state.roundKey with roundMode/mode DEV_FINALE is accepted.",
+    "stateKey": "state.professionFisherman = {version:1, rests:{actorId:{actorId,tier,roundKey,startedAt,completeAt,nodeRole}}, completed:[{actorId,roundKey}]}",
+    "resetPolicy": "temporaryClear cancels active rests only. reset clears per-run counters and rests for an explicit new-run reset. Completed actor-round uses survive phase reset and reconnect through JSON checkpoint state.",
+    "quietInterruptAllowlist": ["movement", "scream", "attack", "damage", "death", "disconnect", "stop", "reset", "action"],
+    "partial": "T3 remains PENDING_DEPENDENCY: no authoritative heartbeat-noise producer and monster hearing consumer. This module is not registered or playable until root wires the hooks."
+  },
+  "rootConsumerContract": {
+    "path": "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.cjs",
+    "exports": ["setup(state)", "validateState(state)", "resolveRoundKey(state)", "begin(ctx, actorId)", "tick(ctx, nowMs)", "interrupt(ctx, actorId, reason, nowMs)", "temporaryClear(state)", "reset(state)", "snapshot(ctx, actorId)"],
+    "context": "ctx = { state, nowMs, emit? }; calls require the trusted server runtime, injected safe integer clock, and validated actor profile. Events contain only action type, actor, tier/duration or Sanity amount.",
+    "requiredCallSites": [
+      "Tick after runtime clock updates and before snapshot; validate checkpoint state on restore.",
+      "Call interrupt(actorId,'movement') on accepted movement, and interrupt(actorId,'scream') on actual scream/noise stimulus. Existing P8-defined attack/damage/death/disconnect/terminal interruption routes should also cancel the rest.",
+      "For any other action, interrupt only when its trusted runtime callsite classifies it as breaking the source's quiet condition; do not infer from client metadata.",
+      "Include state.professionFisherman in save/restore/reset lifecycle and expose snapshot only to the owning actor."
+    ]
+  },
+  "verification": {
+    "command": "node --test gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs",
+    "result": "8 passed, 0 failed",
+    "cases": ["canonical source locators and hashes", "10-second boundary and exact tier heal/cap", "class/tier/lifecycle/connected/living checks", "null PREP authority and DEV fallback", "movement/scream/action/damage/terminal interruption with no use charge", "movement/round/death invalidation", "same-round reconnect/phase persistence and next-round/other-actor budgets", "checkpoint JSON validation", "clock rollback/overflow", "STOP cleanup", "snapshot immutability"]
+  },
+  "ownedFileDigests": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.cjs": "af9d710fba4416c01e57048ca469d8d3c0c58307e5a411e6129f1c6ac09a5e7d",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.json": "6390face1bdb3fb4e6708b7b0c1afba4bcd548f6b2fdd5c901d8f3e338f4ce53",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs": "804ac05e0f1eda8ec9dded09ef72b6f4a25c9022f6c5d104cf145e341ea2931f"
+  },
+  "limitations": [
+    "No shared runtime, catalog, registry, UI, campaign, world, or queue files were modified.",
+    "No ContentRuntime consumer or browser/phone integration test was run; root integration remains necessary.",
+    "No human or independent Sol/Grok acceptance is claimed."
+  ],
+  "queueTransition": "Author requests root-owned queue transition from CLAIMED to REVIEW after this freeze; queue file was not modified in this exclusive lane."
+}

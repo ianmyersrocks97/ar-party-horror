@@ -1,6 +1,6 @@
 # HAUNT full-roster local build
 
-Current 2026-11-22T06:31:51.590862+00:00: committed candidate ea63016 passed564 semantic and12 emulatedphone checks. Working I008 has77itemtypes/104placements/37classes/11finales,191focusedpass; production frozen for Terra browser and Sol independentconsumer review. P008 repaired module accepted16+14; H009isolatedadapter accepted24+14. Queen actualHTTP start has catalog and fixedTakenidentity gaps reproduced in bothrooms.
+Current 2026-11-22T07:14:38.110055+00:00: local base1925aef; P008 Fisherman T1/T2 passes151 focused tests,13 independent groups and635 broad nonbrowser checks with unchanged source. Sol repair retest accepted; final committed phone proof pending. Registry77types/104placements/38professions/11finales. H009 Queen consumer next; I009 D56 review requests repair.
 
 0 SYSTEM_VERIFIED. Grok ENV_BLOCKED; no push, persistent activation or physical-phone claim.
 

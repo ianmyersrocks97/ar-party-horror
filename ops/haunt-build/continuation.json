@@ -11,7 +11,8 @@
     "enabled": true,
     "everyMs": 1200000,
     "firstNextRunAt": "2026-11-22T01:33:36.028Z",
-    "nextRunAt": "2026-11-22T05:53:58.155Z"
+    "nextRunAt": "2026-11-22T07:14:05.473Z",
+    "observedLastRunStatus": "succeeded"
   },
   "targets": {
     "preview": "http://127.0.0.1:3222/sandbox/content/",
@@ -27,11 +28,11 @@
     "evidence": "ops/haunt-build/test_runs/baseline-MCiRgE/summary.json",
     "scope": "Frozen previous engine/scene/sandbox/content regression; not full roster coverage"
   },
-  "lastBrowserEvidence": "ops/haunt-build/test_runs/spatial-final-commit-phone-UO3zKB/result.json",
+  "lastBrowserEvidence": "ops/haunt-build/test_runs/player-support-commit-phone-SUMVZf/result.json",
   "next": [
-    "Complete I008 actualmobilebrowser and independentconsumerreview; preserve and commit scoped source/evidence.",
-    "Integrate accepted P008 Fisherman T1/T2 consumers and H009 Queen vent/door attempt; realHTTP identity handoff must support actualphone users.",
-    "Continue eligible source-backed remaining roster; retain precise source/Grok/persistentactivation blockers."
+    "Commit accepted P008 Fisherman T1/T2 consumers and run actual committed semantic/phone checks.",
+    "Integrate H009 Queen vent/door attempt with actual HTTP identities.",
+    "Repair independently reproduced I009 D56 module defects, then independent retest and serialized consumer integration."
   ],
   "reviewBlocker": "ENV_BLOCKED: all three bounded Grok attempts produced no usable review, including no-tools inline retry. See reviews/grok-environment-blocker.json. Fix provider before retry; no invented reviewer acceptance.",
   "preciseSourceBlockers": [
@@ -45,7 +46,7 @@
     "Full haunt progression, physical AR alignment, public deployment and Grok acceptance are not verified."
   ],
   "safety": "Preserve unrelated dirty host/phone/mapper/reconstruction files. No git add -A. Reconcile lease owner/task identity before recovery; do not cancel productive workers or unknown processes. Stop this scheduler when no independent eligible work remains and every remaining ID has a precise escalated blocker.",
-  "updatedAt": "2026-11-22T06:38:15.863777+00:00",
+  "updatedAt": "2026-11-22T07:14:38.110055+00:00",
   "queue": {
     "schema": "haunt-promotion/2",
     "migrationBackup": "ops/haunt-build/queue-before-v2-20261122T012753Z.sqlite3",
@@ -167,6 +168,26 @@
       "sha256": "ac1b48e8a2c2e2989e633fc06880c845497141535dbed64270fd1f14257b416e",
       "sourceChanges": [],
       "commit": "ea63016e2c5111b54643fd59a84c155520447317"
+    },
+    {
+      "scope": "600 nonbrowser and29 legacy browser checks",
+      "tests": 629,
+      "passed": 629,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/player-support-commit-semantic-ZN4NBU/result.json",
+      "sha256": "15658b831138a68b685e9eaa985b35ac7afa31cef9ed1e1128b45f88011624ae",
+      "sourceChanges": [],
+      "commit": "1925aef6dbd7154d79070fe49889888c25883c72"
+    },
+    {
+      "scope": "14 emulated390px phone checks across both room layouts; not physicalphone",
+      "tests": 14,
+      "passed": 14,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/player-support-commit-phone-SUMVZf/result.json",
+      "sha256": "07d8a2a15f2a62ed173a96d4e4bb3b1ea4306d20b5a99db4bfad1e45bccf2426",
+      "sourceChanges": [],
+      "commit": "1925aef6dbd7154d79070fe49889888c25883c72"
     }
   ],
   "observedRuns": [
@@ -198,24 +219,21 @@
   ],
   "diagnosisNote": "Nemotron world/web harness output remains incomplete/unvalidated; see reviews/nemotron-world-web-harness-status.json. Root and Sol actual reproductions plus Terra repairs are trusted separately; no fabricated Nemotron acceptance.",
   "activeWorkers": {
-    "root": "I008 frozen integration; H009 actualstart diagnosis confirmed with realHTTP participants in bothrooms",
-    "Terra": "P008 consumercontract sealed; available",
-    "Sol": "I008 review sealed; available",
-    "Luna": "Read-only I009 source-backed selection"
+    "root": "P008 local commit and actual committed semantic/phone proofs, then Queen consumer",
+    "Sol": "P009 Therapist read-only source and consumer contract",
+    "Terra": "D56 independent review sealed changes requested; module frozen through P008 proof",
+    "Luna": "P009 selection sealed; available for isolated author after source contract"
   },
   "evidencePreservation": "ops/haunt-build/test_runs/robot-evidence-20261122/summary.json",
-  "lastCommittedCandidate": "ea63016e2c5111b54643fd59a84c155520447317",
+  "lastCommittedCandidate": "1925aef6dbd7154d79070fe49889888c25883c72",
   "workingBatch": {
-    "id": "I008",
-    "state": "SCOPED_ACCEPTED_COMMIT_PREPARING",
-    "itemTypes": 77,
-    "placements": 104,
-    "professions": 37,
-    "finales": 11,
-    "evidence": "ops/haunt-build/reviews/root-player-support-focused-v2-command.json",
-    "tests": 191,
-    "passed": 191,
-    "independentGroups": 12,
-    "phoneJourneys": 2
+    "id": "P008",
+    "state": "SCOPED_SEMANTIC_ACCEPTED_PENDING_COMMITTED_PHONE",
+    "evidence": "ops/haunt-build/reviews/root-fisherman-integration.json",
+    "focusedTests": 151,
+    "candidateRegressionTests": 635,
+    "independentGroups": 13,
+    "priorPhoneJourneys": 2,
+    "phoneQualification": "Prior phone proof predates final callback repair; committed rerun pending."
   }
 }

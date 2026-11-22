@@ -3,7 +3,7 @@
   "at": "2026-11-22T06:14:09.538327+00:00",
   "branch": "build/haunt-full-roster-20261121",
   "baseCommit": "ea63016e2c5111b54643fd59a84c155520447317",
-  "status": "SCOPED_CONSUMER_ACCEPTED_LOCAL_COMMIT_READY",
+  "status": "SCOPED_LOCAL_CANDIDATE_VERIFIED",
   "moduleAcceptance": "ops/haunt-build/reviews/sol-player-support-module-retest.json",
   "moduleAcceptanceSha256": "4c6a76261473bc8d310668ef4f7d999efc995e532df04a8c8a57be94270f473a",
   "beforeSources": {
@@ -78,7 +78,7 @@
     "root": "All production I008 source files, now frozen pending browser/review",
     "Terra": "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.browser.test.cjs; reviews/terra-player-support-browser.json and unique browser-player-support artifacts; no production edits"
   },
-  "updatedAt": "2026-11-22T06:38:15.770325+00:00",
+  "updatedAt": "2026-11-22T06:51:09.072579+00:00",
   "independentConsumerAcceptance": {
     "path": "ops/haunt-build/reviews/sol-player-support-consumer-review.json",
     "sha256": "0de2d07bcfca0a447c32404384359970e6d1ea813d00427438f489dc93a61a66",
@@ -106,5 +106,32 @@
     "placements": 104,
     "professions": 37,
     "finaleSlices": 11
-  }
+  },
+  "commit": "1925aef6dbd7154d79070fe49889888c25883c72",
+  "postCommit": [
+    {
+      "scope": "600 nonbrowser and29 legacy browser checks",
+      "tests": 629,
+      "passed": 629,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/player-support-commit-semantic-ZN4NBU/result.json",
+      "sha256": "15658b831138a68b685e9eaa985b35ac7afa31cef9ed1e1128b45f88011624ae",
+      "sourceChanges": [],
+      "commit": "1925aef6dbd7154d79070fe49889888c25883c72"
+    },
+    {
+      "scope": "14 emulated390px phone checks across both room layouts; not physicalphone",
+      "tests": 14,
+      "passed": 14,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/player-support-commit-phone-SUMVZf/result.json",
+      "sha256": "07d8a2a15f2a62ed173a96d4e4bb3b1ea4306d20b5a99db4bfad1e45bccf2426",
+      "sourceChanges": [],
+      "commit": "1925aef6dbd7154d79070fe49889888c25883c72"
+    }
+  ],
+  "evidencePreservation": [
+    "ops/haunt-build/test_runs/i008-postcommit-phone-preservation-20261122/preservation.json",
+    "ops/haunt-build/test_runs/i008-legacy-browser-preservation-20261122/summary.json"
+  ]
 }

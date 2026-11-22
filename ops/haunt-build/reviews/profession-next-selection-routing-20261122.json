@@ -1,0 +1,26 @@
+{
+  "at": "2026-11-22T05:04:36.862Z",
+  "k": "selection",
+  "task": "Choose next bounded source-backed profession batch after Hunter P39 and Tattoo P5 from HAUNT source master. Read-only source selection with exact IDs clauses hashes, current gaps and feasible existing trusted producers. Smallest source-faithful module and narrow blockers; exclude already claimed or accepted professions. Own one selection artifact, no gameplay edits.",
+  "route": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"task\": \"Choose next bounded source-backed profession batch after Hunter P39 and Tattoo P5 from HAUNT source master. Read-only source selection with exact IDs clauses hashes, current gaps and feasible existing trusted producers. Smallest source-faithful module and narrow blockers; exclude already claimed or accepted professions. Own one selection artifact, no gameplay edits.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching (no match)\",\n    \"latencyMs\": 0.22360000014305115,\n    \"throughput\": \"4472 routes/s\"\n  },\n  \"matchedPattern\": \"no-match-default\",\n  \"matched\": false,\n  \"reason\": \"no-match-default\",\n  \"note\": \"No keyword or learned pattern matched.\",\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"api-task\",\n      \"score\": 0.25\n    },\n    {\n      \"pattern\": \"feature-task\",\n      \"score\": 0.22\n    },\n    {\n      \"pattern\": \"database-task\",\n      \"score\": 0.22\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"coder\",\n    \"confidence\": 0.3,\n    \"reason\": \"Nothing matched; default suggestion only. No keyword or learned pattern matched.\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"researcher\",\n      \"confidence\": 0.2,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.1,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": null,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"coder\",\n      \"researcher\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+      }
+    ],
+    "isError": false
+  },
+  "model": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"model\": \"opus\",\n  \"confidence\": 0.6437359257280012,\n  \"uncertainty\": 0.21023766634008073,\n  \"complexity\": 0.31794285714285714,\n  \"reasoning\": \"Complexity: 32% | Confidence: 64% | Model: opus - Most capable for complex reasoning | Cost: 1x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 1.1445942857142857\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.713664\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 122.6000003516674,\n  \"costMultiplier\": 1,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+      }
+    ],
+    "isError": false
+  },
+  "actual": "Existing authorized subscription Terra /root/robot_repair; bounded source selection, no gameplay writes. Weak/default route fallback explicitly recorded.",
+  "workspace": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121"
+}

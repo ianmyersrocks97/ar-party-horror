@@ -400,6 +400,7 @@ function publicSnapshot(rt, state, viewerId) {
   delete state.spatialItemsI007;
   delete state.playerSupportI008;
   delete state.professionTracking;
+  delete state.professionFisherman;
   delete state.overlayTruth;
   if (state.worldEffects) delete state.worldEffects.overlayTruth;
   for (const actor of Object.values(state.players || {})) {
@@ -409,6 +410,7 @@ function publicSnapshot(rt, state, viewerId) {
     delete actor.playerSupport;
     delete actor.tattooWarning;
     delete actor.hunterTrail;
+    delete actor.fisherman;
     if (actor.id !== viewerId && actor.world) {
       delete actor.world.directorMessage;
       delete actor.world.devStatuses;
@@ -416,6 +418,7 @@ function publicSnapshot(rt, state, viewerId) {
   }
   if (state.events) state.events = state.events.filter(event => {
     if (event.action === 'apply-status' && event.subjectType === 'player') return event.subjectId === viewerId;
+    if (event.type?.startsWith('profession-fisherman-')) return event.actor === viewerId;
     if (event.type === 'status-cleanse-passive-consumed') return event.actor === viewerId;
     // world-effects previously overwrote the envelope with the status type. Its actor is the subject.
     if (event.type === 'world-status-applied' || (W.STATUS_TYPES.has(event.type) && event.sourceId)) {
@@ -430,6 +433,7 @@ function publicSnapshot(rt, state, viewerId) {
     state.players[viewerId].hunterTrail = Tracking.snapshot(rt, viewerId);
     state.players[viewerId].spatialReveal = Spatial.snapshot(rt, viewerId);
     state.players[viewerId].playerSupport = playerSupportSnapshot(rt, viewerId);
+    if(rt.state.players[viewerId]?.classId==='profession-38')state.players[viewerId].fisherman = require('./profession-action-runtime.cjs').fishermanSnapshot(rt, viewerId);
   }
   return state;
 }

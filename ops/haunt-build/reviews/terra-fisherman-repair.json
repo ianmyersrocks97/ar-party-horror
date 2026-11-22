@@ -1,0 +1,44 @@
+{
+  "schema": "haunt-build/fisherman-repair/1",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "7bd0d39077c5da0e405d5db3e30dd7509b1779c6",
+  "status": "FROZEN_PENDING_INDEPENDENT_REVIEW",
+  "before_archive": {
+    "ops/haunt-build/test_runs/fisherman-before-repair-20261122/profession-fisherman.cjs": "af9d710fba4416c01e57048ca469d8d3c0c58307e5a411e6129f1c6ac09a5e7d",
+    "ops/haunt-build/test_runs/fisherman-before-repair-20261122/profession-fisherman.test.cjs": "804ac05e0f1eda8ec9dded09ef72b6f4a25c9022f6c5d104cf145e341ea2931f"
+  },
+  "after": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.cjs": "b9018b8ae7997df426d02321115a9a4d4ce6175dcc207fe515acc2d8f841762c",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs": "8054c3a6d9659e3d26cfdeec96c1326636cb3e69b01df02fe9a444d67400acd0",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.json": "6390face1bdb3fb4e6708b7b0c1afba4bcd548f6b2fdd5c901d8f3e338f4ce53"
+  },
+  "original_evidence": {
+    "ops/haunt-build/reviews/root-fisherman-module-diagnosis.json": "01e9fe8c8ffc3dbbc9550a9199247c85681efc4d17da5e623d6975198a091af6",
+    "ops/haunt-build/reviews/root-fisherman-module-probe.cjs": "f64ca0d8280ee6e3f5c07d0ba723f0588bf22412516b026daf71e16a171d397e",
+    "ops/haunt-build/reviews/root-fisherman-module-probe.log": "a38c7e1902f39a7accad3250acc064fc780a40bfd1fa135cdc0175ecc52bed7a",
+    "ops/haunt-build/profession-fisherman-lane.json": "a8b66651d1509075ed51a6f8acc5ce83956be2cbd74d874da4ab48287dabcc7c"
+  },
+  "logs": {
+    "ops/haunt-build/reviews/terra-fisherman-baseline.log": "8b7a0de3b512cea318b32c872cfa5cc6310e6de0b8a45aaf3e13ad6a37f7bce1",
+    "ops/haunt-build/reviews/terra-fisherman-repair-focused.tap": "713b3b967915b67cc5ce1850f9b355072c52e911908fab65ecdc66531023d534",
+    "ops/haunt-build/reviews/terra-fisherman-repair-adjacent.tap": "8ec9c587eb988134f36314b26ef79f29e1daf69cb6b331b8e88f54cd02a57381"
+  },
+  "source_sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+  "baseline_command": "node ops/haunt-build/reviews/root-fisherman-module-probe.cjs",
+  "baseline_result": "Three root diagnostic failures reproduced against original bytes.",
+  "repair": [
+    "Rest timestamps must be nonnegative safe integers; validateState(state,savedAtMs) is pure and requires trusted savedAt for active rests, rejecting future starts.",
+    "Private per-state operational high-water cancels all active rests on observed backward tick; no later healing from the interrupted interval.",
+    "Actor must have connected===true at begin, tick and snapshot. Live rest binds actor and session/scenario/room/generation identity."
+  ],
+  "checkpoint_contract": "Validate active checkpoint with validateState(state,savedAtMs), then setup(state,savedAtMs) binds active rests and seeds high-water at trusted savedAt. A tick earlier than savedAt cancels. Unbound restored active rests fail closed; no-active-rest setup/validation need no timestamp. No automatic public checkpoint integration is claimed.",
+  "test_commands": [
+    "node --test --test-concurrency=1 --test-reporter=tap gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs",
+    "node --test --test-concurrency=1 --test-reporter=tap gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs gameplay-dev/minotaur-scene/sandbox/content/profession-actions.test.cjs gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.test.cjs gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs"
+  ],
+  "results": "13/13 focused and 42/42 adjacent pass. Original interruption fixture updated to start its next rest after its simulated 11000ms tick rather than rolling back to 1200ms; old bytes preserved in archive.",
+  "limits": [
+    "T1/T2 standalone, explicit DEV_FINALE fallback and authoritative campaign round remain; T3 stays pending.",
+    "No runtime/catalog/shared source wiring or independent acceptance."
+  ]
+}

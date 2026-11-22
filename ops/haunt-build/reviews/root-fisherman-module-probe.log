@@ -1,0 +1,50 @@
+{
+  "kind": "REPRODUCED_DEFECTS_NOT_ACCEPTANCE",
+  "observations": [
+    {
+      "id": "P008-NEGATIVE-SAVED-TIME",
+      "confirmed": true,
+      "validationAccepted": true,
+      "sanityAfter": 60,
+      "events": [
+        {
+          "type": "profession-fisherman-rest-completed",
+          "actorId": "a",
+          "amount": 10,
+          "tier": 1
+        }
+      ],
+      "required": "Reject negative and future checkpoint rest timestamps using savedAt context before restore; no immediate healing from forged elapsed time."
+    },
+    {
+      "id": "P008-CLOCK-REGRESSION",
+      "confirmed": true,
+      "restSurvivedBackwardClock": true,
+      "sanityAfter": 60,
+      "events": [
+        {
+          "type": "profession-fisherman-rest-completed",
+          "actorId": "a",
+          "amount": 10,
+          "tier": 1
+        }
+      ],
+      "required": "An observed backward clock during an armed rest must cancel/reject its continuity, even if the regressed time remains after startedAt."
+    },
+    {
+      "id": "P008-CONNECTED-BOOLEAN",
+      "confirmed": true,
+      "connectedFieldPresent": false,
+      "sanityAfter": 60,
+      "events": [
+        {
+          "type": "profession-fisherman-rest-completed",
+          "actorId": "a",
+          "amount": 10,
+          "tier": 1
+        }
+      ],
+      "required": "Require explicit connected===true when beginning and completing a connected-player action; malformed checkpoint participant data must not earn credit."
+    }
+  ]
+}

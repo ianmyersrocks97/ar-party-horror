@@ -1,0 +1,145 @@
+{
+  "schema": "sol-fisherman-callback-retest/v1",
+  "at": "2026-11-22T06:28:09.177440+00:00",
+  "reviewer": "Sol independent requirements/API reviewer; existing authorized lane",
+  "verdict": "ACCEPTED_SCOPED_STANDALONE_T1_T2_MODULE",
+  "findings": [],
+  "workspace": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "headBefore": "ea63016e2c5111b54643fd59a84c155520447317",
+    "headAfter": "ea63016e2c5111b54643fd59a84c155520447317"
+  },
+  "candidate": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.cjs": "079f3b64b91b1b57908d47916c4e71913ed653bf03742a26222bcb6cf9c72aad",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs": "75e4206e6fc149de0eecac406e249a11d1abcd3c9f1e02f9cbd783326ba586df",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.json": "6390face1bdb3fb4e6708b7b0c1afba4bcd548f6b2fdd5c901d8f3e338f4ce53"
+  },
+  "repairInput": {
+    "path": "ops/haunt-build/reviews/terra-fisherman-callback-repair.json",
+    "sha256": "db1125226829fc6c5b3da0a95cb478251835f20f5f188e0c78cc48e620cb3177"
+  },
+  "resolvedFinding": {
+    "id": "P008-REENTRANT-TICK-STALE-REST",
+    "status": "INDEPENDENTLY_RESOLVED",
+    "location": "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.cjs:127",
+    "change": "Each captured rest entry checks live ctx.state, module data identity, RUNNING lifecycle, same high-water clock, and exact current rest identity before mutation. Context, actor and source predicates are then freshly validated.",
+    "evidence": "Four original callback actions in both rooms: interrupt, STOP, reset, interrupt-and-restart; no stale second-player healing. Restart at11000 retains absolute deadline21000, rejects20999, heals once at21000. Valid first-player completion remains.",
+    "additionalCases": [
+      "20 both-room context/actor/rest/module/session/scenario/room/generation/node/round replacements cannot credit captured stale rest",
+      "Same/later nested ticks11000/11001/12000 credit each legitimately eligible rest only once",
+      "Backward nested10999 tick cancels second rest permanently without disturbing first completed budget",
+      "Interruption callback replaces later rest; outer stale iteration neither awards nor removes new rest",
+      "Ordinary simultaneous completions and pure savedAt validation callback continue to work"
+    ]
+  },
+  "priorFindingsStillFixed": [
+    "P008-NEGATIVE-SAVED-TIME",
+    "P008-CLOCK-REGRESSION",
+    "P008-CONNECTED-BOOLEAN"
+  ],
+  "source": {
+    "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "lines": {
+      "657": "P38T1: still and quiet10s, restore10Sanity once per round",
+      "658": "P38T2: still and quiet10s, restore20Sanity once per round",
+      "659": "P38T3: restore30 and heartbeat inaudible while waiting; heartbeat producer/hearing dependency remains gated"
+    },
+    "status": "DRAFT",
+    "sourceRowHashes": "Independent probe checks exact UTF8 row bytes and every per-tier row hash against frozen data; availableTiers remains empty until consumer integration."
+  },
+  "execution": {
+    "focused": {
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs"
+      ],
+      "passed": 16,
+      "failed": 0,
+      "exitCode": 0
+    },
+    "independent": {
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "ops/haunt-build/reviews/sol-fisherman-callback-retest-probe.cjs"
+      ],
+      "groups": 14,
+      "passed": 14,
+      "failed": 0,
+      "exitCode": 0,
+      "counts": {
+        "originalCallbackFixCases": 8,
+        "callbackContextReplacementCases": 20,
+        "exactSourceTierCapClockCases": 16,
+        "nestedSameOrLaterTickCases": 3
+      }
+    },
+    "harnessHistory": "New independent probe retains eight original positive groups and replaces original wrong-behavior assertion with repaired expectations plus six callback/clock groups. No failed executed retest or weakened source expectation. Original failed-candidate probe/report/log unchanged.",
+    "otherPositiveCoverage": [
+      "Nine interruption reasons and context replacements",
+      "Presence-aware campaign authority, actor/round once budget and phase/reconnect persistence",
+      "Trusted savedAt pure validation then setup binds active restore; expiry remains11000, unbound restore fails closed",
+      "Exact9999/10000ms caps in both rooms; no extra inventory cost or duplicate credit",
+      "Negative/future/overflow clocks, STOP, pure snapshots and emission-throw retry"
+    ]
+  },
+  "requiredConsumerContract": [
+    "No public/registry/runtime/UI consumer accepted by this review",
+    "Root must supply trusted roundKey and tick before projection/actions, feed actual movement/scream/attack/damage/death/disconnect/STOP/action interruptions",
+    "Standalone private snapshot helper is not current-epoch authentication; root owns viewer-specific projection",
+    "For active restore call pure validateState(state,savedAtMs), then setup(state,savedAtMs); preserve absolute deadlines and completed actor/round budget",
+    "Root must map temporary phase cleanup to temporaryClear without losing completed once-per-round budget; terminal/new-session reset is separate",
+    "No physical quiet/stillness sensor proof, heartbeat consumer or inferred T3 availability"
+  ],
+  "freeze": {
+    "watchedFiles": 10,
+    "beforeSha256": {
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.cjs": "079f3b64b91b1b57908d47916c4e71913ed653bf03742a26222bcb6cf9c72aad",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs": "75e4206e6fc149de0eecac406e249a11d1abcd3c9f1e02f9cbd783326ba586df",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.json": "6390face1bdb3fb4e6708b7b0c1afba4bcd548f6b2fdd5c901d8f3e338f4ce53",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+      "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+      "ops/haunt-build/reviews/sol-fisherman-module-review.json": "20bfa5ae6c94d75272c918e327f63df1837d2a5459d05ed6d253810a43b7a58b",
+      "ops/haunt-build/reviews/sol-fisherman-module-probe.cjs": "84b8d2cb9a2a9dc1b375f626a06c8d2a3c32a637a5e82873584d0ec7387531d4",
+      "ops/haunt-build/reviews/sol-fisherman-module-command.log": "2ac389f87eba8037401fee8faf2a1f9ca5cedf91db71bf046a6db53bdf48ab06",
+      "ops/haunt-build/reviews/terra-fisherman-callback-repair.json": "db1125226829fc6c5b3da0a95cb478251835f20f5f188e0c78cc48e620cb3177"
+    },
+    "afterSha256": {
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.cjs": "079f3b64b91b1b57908d47916c4e71913ed653bf03742a26222bcb6cf9c72aad",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs": "75e4206e6fc149de0eecac406e249a11d1abcd3c9f1e02f9cbd783326ba586df",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.json": "6390face1bdb3fb4e6708b7b0c1afba4bcd548f6b2fdd5c901d8f3e338f4ce53",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+      "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+      "ops/haunt-build/reviews/sol-fisherman-module-review.json": "20bfa5ae6c94d75272c918e327f63df1837d2a5459d05ed6d253810a43b7a58b",
+      "ops/haunt-build/reviews/sol-fisherman-module-probe.cjs": "84b8d2cb9a2a9dc1b375f626a06c8d2a3c32a637a5e82873584d0ec7387531d4",
+      "ops/haunt-build/reviews/sol-fisherman-module-command.log": "2ac389f87eba8037401fee8faf2a1f9ca5cedf91db71bf046a6db53bdf48ab06",
+      "ops/haunt-build/reviews/terra-fisherman-callback-repair.json": "db1125226829fc6c5b3da0a95cb478251835f20f5f188e0c78cc48e620cb3177"
+    },
+    "changes": [],
+    "scopeNote": "Isolated Fisherman imports only its JSON. Tests/source/contract and original historical evidence watched; concurrent root I008 shared integration and Queen files excluded. No adjacent shared consumer suite executed or claimed.",
+    "watchFinishedNotifiedBeforeSeal": true
+  },
+  "evidence": {
+    "probe": {
+      "path": "ops/haunt-build/reviews/sol-fisherman-callback-retest-probe.cjs",
+      "sha256": "25b7b0676098244b2d82c7a8989adde7466b7c4527e0b4299b501b9152b6ba2d"
+    },
+    "rawCommandLog": {
+      "path": "ops/haunt-build/reviews/sol-fisherman-callback-retest-command.log",
+      "sha256": "64f3f28966e979846ab3d6e5e2d4778847b298a118b6c1c647cf517fa2ef3636"
+    }
+  },
+  "limits": [
+    "Grok ENV_BLOCKED; no SYSTEM_VERIFIED/full-profession/full-haunt/physical-AR promotion",
+    "No gameplay/test/queue/service or historical artifact edits by reviewer"
+  ]
+}

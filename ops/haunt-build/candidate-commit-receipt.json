@@ -1,47 +1,46 @@
 {
-  "schema": "haunt-candidate-commit-receipt/1",
-  "at": "2026-11-22T06:12:43.257673+00:00",
-  "commit": "ea63016e2c5111b54643fd59a84c155520447317",
-  "implementationCommit": "7192fc6e989a9341535412c5de4812eee371570c",
+  "schema": "haunt-build/local-candidate-receipt/1",
+  "at": "2026-11-22T06:51:09.072579+00:00",
   "branch": "build/haunt-full-roster-20261121",
-  "previousCommit": "7bd0d39077c5da0e405d5db3e30dd7509b1779c6",
-  "batch": "I007 five spatial DEV item consumers",
+  "commit": "1925aef6dbd7154d79070fe49889888c25883c72",
+  "batch": "I008",
   "registry": {
-    "types": 75,
-    "placements": 102,
-    "classes": 37,
-    "finales": 11
+    "itemTypes": 77,
+    "placements": 104,
+    "professions": 37,
+    "finaleSlices": 11
   },
-  "tests": [
+  "checks": [
     {
-      "scope": "All committed tracked content nonbrowser tests; unimported isolated modules excluded",
-      "tests": 564,
-      "passed": 564,
+      "scope": "600 nonbrowser and29 legacy browser checks",
+      "tests": 629,
+      "passed": 629,
       "failed": 0,
-      "evidence": "ops/haunt-build/test_runs/spatial-final-commit-semantic-PrFz84/result.json",
-      "sha256": "dec3bb87cb24c702bbbcfa74a29dbf9c5478461aa176d6ad81be2158172fd677",
+      "evidence": "ops/haunt-build/test_runs/player-support-commit-semantic-ZN4NBU/result.json",
+      "sha256": "15658b831138a68b685e9eaa985b35ac7afa31cef9ed1e1128b45f88011624ae",
       "sourceChanges": [],
-      "commit": "ea63016e2c5111b54643fd59a84c155520447317"
+      "commit": "1925aef6dbd7154d79070fe49889888c25883c72"
     },
     {
-      "scope": "Both390px rooms: spatial items, Programmer, Hunter, Tattoo warning and scenario limits",
-      "tests": 12,
-      "passed": 12,
+      "scope": "14 emulated390px phone checks across both room layouts; not physicalphone",
+      "tests": 14,
+      "passed": 14,
       "failed": 0,
-      "evidence": "ops/haunt-build/test_runs/spatial-final-commit-phone-UO3zKB/result.json",
-      "sha256": "ac1b48e8a2c2e2989e633fc06880c845497141535dbed64270fd1f14257b416e",
+      "evidence": "ops/haunt-build/test_runs/player-support-commit-phone-SUMVZf/result.json",
+      "sha256": "07d8a2a15f2a62ed173a96d4e4bb3b1ea4306d20b5a99db4bfad1e45bccf2426",
       "sourceChanges": [],
-      "commit": "ea63016e2c5111b54643fd59a84c155520447317"
+      "commit": "1925aef6dbd7154d79070fe49889888c25883c72"
     }
   ],
   "reviews": [
-    "ops/haunt-build/reviews/sol-spatial-items-consumer-review.json",
-    "ops/haunt-build/reviews/terra-spatial-items-browser.json"
+    "ops/haunt-build/reviews/sol-player-support-consumer-review.json",
+    "ops/haunt-build/reviews/terra-player-support-browser.json"
   ],
   "evidencePreservation": [
-    "ops/haunt-build/test_runs/i007-postcommit-phone-preservation-20261122/preservation.json"
+    "ops/haunt-build/test_runs/i008-postcommit-phone-preservation-20261122/preservation.json",
+    "ops/haunt-build/test_runs/i008-legacy-browser-preservation-20261122/summary.json"
   ],
-  "scope": "Five source-backed items: private next/current node, party hunt target and two timed door wards. Eight other spatial rows remain blocked; no autonomous phase or physical AR claim.",
+  "scope": "D202 teammate Sanity/rally panic guard; D245 exactly one self curse removal.",
   "systemVerified": 0,
   "grok": "ENV_BLOCKED",
   "live": false,

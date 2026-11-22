@@ -169,6 +169,7 @@ function tick(rt, now = rt.now()) {
       emit(rt, 'h3-freeze-beam-cancelled', attempt.targetId, { reason: !los ? 'line of sight broken' : 'target moved, disconnected, downed, or changed state' });
     } else if (now - attempt.startedAt >= attempt.durationMs) {
       record.status = 'FROZEN'; record.frozenAt = now; o.freezeAttempt = null;
+      require('./profession-action-runtime.cjs').interruptFisherman(rt, attempt.targetId, 'action', now);
       rt.cancel(attempt.targetId);
       emit(rt, 'h3-player-frozen', attempt.targetId, { durationMs: attempt.durationMs, phase: o.phase });
     }
@@ -242,6 +243,7 @@ function action(rt, actorId, actionName) {
     if (actorId === targetId || target.health <= 0 || !status || status.status !== 'FREE') failure('Web Reel requires a different living free target');
     const monsterNode = o.currentMonsterNodeRole;
     if (!Catalog.roles.includes(monsterNode) || !fixture.nodes[monsterNode]) failure('Monster has no valid named node');
+    require('./profession-action-runtime.cjs').interruptFisherman(rt, targetId, 'action', now);
     rt.cancel(targetId); target.nodeRole = monsterNode; status.status = 'WEB_REELED'; status.webReeledAt = now; status.webReeledFrom = fromNodeRole;
     emit(rt, 'h3-web-reel-captured', targetId, { by: actorId, currentMonsterNodeRole: monsterNode, fromNodeRole: status.webReeledFrom });
     return rt.snapshot();
