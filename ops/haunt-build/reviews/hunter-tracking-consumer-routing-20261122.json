@@ -1,0 +1,23 @@
+{
+  "schema": "haunt-route/1",
+  "route": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"task\": \"Sol independent P006 root consumer review: core accepted World.crossMonster tracking, private authenticated projection, registryT1/T2 and T3gate, checkpoint state and source clocks, phone rendering contract. Run actual focused regression and adversarial probes, preserve module review and no shared edits.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching (no match)\",\n    \"latencyMs\": 0.22620000131428242,\n    \"throughput\": \"4421 routes/s\"\n  },\n  \"matchedPattern\": \"no-match-default\",\n  \"matched\": false,\n  \"reason\": \"no-match-default\",\n  \"note\": \"No keyword or learned pattern matched.\",\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"feature-task\",\n      \"score\": 0.29\n    },\n    {\n      \"pattern\": \"devops-task\",\n      \"score\": 0.28\n    },\n    {\n      \"pattern\": \"performance-task\",\n      \"score\": 0.25\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"coder\",\n    \"confidence\": 0.3,\n    \"reason\": \"Nothing matched; default suggestion only. No keyword or learned pattern matched.\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"researcher\",\n      \"confidence\": 0.2,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.1,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": null,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"coder\",\n      \"researcher\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+      }
+    ],
+    "isError": false
+  },
+  "model": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"model\": \"sonnet\",\n  \"confidence\": 0.7959401796654569,\n  \"uncertainty\": 0,\n  \"complexity\": 0.4152736842105263,\n  \"reasoning\": \"Complexity: 42% | Confidence: 80% | Model: sonnet - Balanced capability and cost | Cost: 0.2x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"opus\",\n      \"score\": 0.6229105263157895\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.1694526315789474\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 104.59999926388264,\n  \"costMultiplier\": 0.2,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+      }
+    ],
+    "isError": false
+  },
+  "actual": "/root/sol_contracts existing authorized independent Sol",
+  "fallback": "Ruflo advisory only; use existing authorized bounded worker. Independent verification with no added paid provider."
+}

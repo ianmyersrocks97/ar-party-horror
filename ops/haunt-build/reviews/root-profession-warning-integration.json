@@ -1,7 +1,7 @@
 {
   "schema": "haunt-profession-warning-consumer/1",
   "at": "2026-11-22T04:27:05.766785+00:00",
-  "status": "SCOPED_DEV_ACCEPTED_PENDING_COMBINED_COMMIT_REGRESSION",
+  "status": "SCOPED_DEV_ACCEPTED_POSTCOMMIT_REGRESSION_PASS",
   "baseCommit": "1aad7c0",
   "source": "profession-warning-lane.json",
   "scope": "P5T3 private stateless warning projection and visible tattoo ring plus existing30damage pool; tier selectable in DEV lab. P001 reservations/proofs unchanged.",
@@ -99,5 +99,28 @@
     "reason": "Preserve exact independently reviewed and executed test bytes. No gameplay change.",
     "path": "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.browser.test.cjs",
     "line": 13
-  }
+  },
+  "postCommit": "283f0286e500b5cb82b0fdcbd11db820608125b1",
+  "postCommitRuns": [
+    {
+      "scope": "All tracked committed content nonbrowser tests; unimported in-progress P006 and I007 excluded",
+      "tests": 491,
+      "passed": 491,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/web-tattoo-commit-semantic-dYmwSz/result.json",
+      "sha256": "aaa8ccc037e79cd8565d2a2bd1935cbafb12fcc28e1e0089c12acc393a0c3df2",
+      "sourceChanges": []
+    },
+    {
+      "scope": "Both390px room layouts: private P005 warning and exact legacyH3/H4 limits plus ordinaryH3-03 start",
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/web-tattoo-commit-phone-PzQhbN/result.json",
+      "sha256": "2f89e4bed8597c82437c19d34ca9b9f9bfe341e7b1f614dc1fed7a51b268053b",
+      "sourceChanges": []
+    }
+  ],
+  "postCommitAt": "2026-11-22T04:47:40.774763+00:00",
+  "evidencePreservation": "ops/haunt-build/test_runs/h008-postcommit-phone-preservation-20261122/preservation.json"
 }

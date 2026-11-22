@@ -1,0 +1,58 @@
+{
+  "schema": "profession-tracking/1",
+  "source": {
+    "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "sectionSha256": "8a10b73b620e38b7fa95ba98098d9160db1a2cabdd9d0588cab94772635c7327",
+    "lines": "662-670"
+  },
+  "professions": [
+    {
+      "id": "profession-39",
+      "name": "Hunter",
+      "source": {
+        "heading": "## 39. Hunter",
+        "sha256": "8a10b73b620e38b7fa95ba98098d9160db1a2cabdd9d0588cab94772635c7327"
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "name": "Track It",
+          "effectName": "Track It",
+          "sourceText": "The monster's last node stays marked on your phone for 10s after it leaves.",
+          "sourceLine": 668,
+          "rowSha256": "bf846d1f177ad86c819665054c8bd19ee006d2172eeb7ac462c07e0b1eaf9b18",
+          "effects": { "monsterDepartureMarkDurationMs": 10000, "showsPreviousNode": false },
+          "status": "PENDING_CONSUMER"
+        },
+        {
+          "tier": 2,
+          "name": "Track It",
+          "effectName": "Track It",
+          "sourceText": "The mark lasts 20s and shows which node it came from.",
+          "sourceLine": 669,
+          "rowSha256": "22865b9efd86e6a66c350cb81c2e27dba9692ef9881a9c60bd346b940b6b8941",
+          "effects": { "monsterDepartureMarkDurationMs": 20000, "showsPreviousNode": true },
+          "status": "PENDING_CONSUMER"
+        },
+        {
+          "tier": 3,
+          "name": "Track It",
+          "effectName": "Track It",
+          "sourceText": "The mark lasts 30s, shows where it came from, and shows whether it is walking, running, or hunting.",
+          "sourceLine": 670,
+          "rowSha256": "ea2463dde5333bf3064c2953d8ad70220eda88069f4eed18b5fe6f8db253d422",
+          "effects": { "monsterDepartureMarkDurationMs": 30000, "showsPreviousNode": true, "showsGait": true },
+          "status": "PENDING_DEPENDENCY",
+          "requires": ["authoritative monster walking/running/hunting gait producer"]
+        }
+      ]
+    }
+  ],
+  "implementation": {
+    "status": "SOURCE_DEFINED_T1_T2_MODULE_READY",
+    "scope": "Most recent accepted departure per monster in the current run phase and physical room; no reconstructed path.",
+    "checkpoint": "Absolute expiry timestamps are persisted and validated; setup preserves existing valid marks and never refreshes them.",
+    "consumer": "Root must call prepareDeparture before a server cross and commitDeparture only after World.crossMonster returns crossed:true; then provide snapshot only to its requesting Hunter."
+  }
+}

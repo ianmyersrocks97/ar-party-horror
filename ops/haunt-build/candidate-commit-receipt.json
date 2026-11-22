@@ -1,33 +1,48 @@
 {
-  "schema": "haunt-candidate-commit/1",
-  "at": "2026-11-22T03:50:45.929307+00:00",
-  "commit": "23e534243d436a959dfabee986e788dc859901f6",
-  "scope": "PARTIAL_LOCAL_I005_TEN_ID_DEV_CONSUMER_CANDIDATE",
-  "live": false,
-  "previousCandidate": "cc96384441f6d815d166b15b69fe8a19e8ee5bb5",
-  "postCommitChecks": [
+  "schema": "haunt-candidate-commit-receipt/1",
+  "at": "2026-11-22T04:47:40.774763+00:00",
+  "commit": "283f0286e500b5cb82b0fdcbd11db820608125b1",
+  "branch": "build/haunt-full-roster-20261121",
+  "previousCommit": "c04348a9434ab45608032b71b1678783b1fe7a4c",
+  "batch": "P005+H008 combined committed validation",
+  "registry": {
+    "types": 70,
+    "placements": 97,
+    "classes": 35,
+    "finales": 11
+  },
+  "tests": [
     {
-      "evidence": "ops/haunt-build/test_runs/cleanse-commit-semantic-QPshaE/result.json",
-      "sha256": "af8a985018697fa8013390b669deb4581e3204352e4041b5ec72059017210764",
-      "passed": 435,
+      "scope": "All tracked committed content nonbrowser tests; unimported in-progress P006 and I007 excluded",
+      "tests": 491,
+      "passed": 491,
       "failed": 0,
-      "status": "PASS",
-      "scope": "All committed nonbrowser content tests, excluding unregistered I006"
+      "evidence": "ops/haunt-build/test_runs/web-tattoo-commit-semantic-dYmwSz/result.json",
+      "sha256": "aaa8ccc037e79cd8565d2a2bd1935cbafb12fcc28e1e0089c12acc393a0c3df2",
+      "sourceChanges": []
     },
     {
-      "evidence": "ops/haunt-build/test_runs/cleanse-commit-phone-xsrS3o/result.json",
-      "sha256": "c78abc97a9eca2143723dea80989e5d122549b38237d4af08508fa2e049276df",
-      "passed": 9,
+      "scope": "Both390px room layouts: private P005 warning and exact legacyH3/H4 limits plus ordinaryH3-03 start",
+      "tests": 4,
+      "passed": 4,
       "failed": 0,
-      "status": "PASS",
-      "scope": "Two390px rooms each cleanse, robot, profession, ward plus two-participant world alarm; emulated, not physical"
+      "evidence": "ops/haunt-build/test_runs/web-tattoo-commit-phone-PzQhbN/result.json",
+      "sha256": "2f89e4bed8597c82437c19d34ca9b9f9bfe341e7b1f614dc1fed7a51b268053b",
+      "sourceChanges": []
     }
   ],
-  "review": {
-    "evidence": "ops/haunt-build/reviews/sol-items-cleanse-consumer-retest.json",
-    "sha256": "d6fccce2b601a0ab5aa9d2891c3fd808fc22b3428355deece37f55b70f7ff50b",
-    "verdict": "ACCEPTED_SCOPED_TEN_ID_DEV_CONSUMER_INTEGRATION",
-    "grok": "ENV_BLOCKED"
-  },
-  "fullRosterPromotion": false
+  "reviews": [
+    "ops/haunt-build/reviews/sol-web-runtime-retest.json",
+    "ops/haunt-build/reviews/terra-scenario-limits-browser.json",
+    "ops/haunt-build/reviews/sol-profession-warning-consumer-review.json",
+    "ops/haunt-build/reviews/terra-profession-warning-browser-retest.json"
+  ],
+  "evidencePreservation": [
+    "ops/haunt-build/test_runs/h008-postcommit-phone-preservation-20261122/preservation.json"
+  ],
+  "scope": "Local DEV candidate. Fixture web guards and exact hold lease, ordinary legacyH3-03 start, source scenario limits and privateP005 warning verified. Uncommitted P006/I007 modules not imported or accepted. Physical AR and whole haunt/roster acceptance are pending.",
+  "systemVerified": 0,
+  "grok": "ENV_BLOCKED",
+  "live": false,
+  "preview": "APPROVAL_BLOCKED; persistent preview/public unchanged"
 }

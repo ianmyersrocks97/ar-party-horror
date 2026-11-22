@@ -1,0 +1,74 @@
+{
+  "job": "P-006-hunter-trails",
+  "owner": "luna:P006-tracking",
+  "branch": "build/haunt-full-roster-20261121",
+  "assignedBaseHead": "1aad7c0d532afaec808b902a43a5ab62d338fc38",
+  "observedHeadDuringAuthoring": "c04348a9434ab45608032b71b1678783b1fe7a4c",
+  "scope": {
+    "professionId": "profession-39",
+    "profession": "Hunter",
+    "implementedTiers": [1, 2],
+    "tier3Status": "PENDING_DEPENDENCY",
+    "source": {
+      "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "masterSha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "sectionSha256": "8a10b73b620e38b7fa95ba98098d9160db1a2cabdd9d0588cab94772635c7327",
+      "lines": "662-670",
+      "tiers": [
+        { "tier": 1, "line": 668, "rowSha256": "bf846d1f177ad86c819665054c8bd19ee006d2172eeb7ac462c07e0b1eaf9b18", "durationMs": 10000 },
+        { "tier": 2, "line": 669, "rowSha256": "22865b9efd86e6a66c350cb81c2e27dba9692ef9881a9c60bd346b940b6b8941", "durationMs": 20000 },
+        { "tier": 3, "line": 670, "rowSha256": "ea2463dde5333bf3064c2953d8ad70220eda88069f4eed18b5fe6f8db253d422", "durationMs": 30000 }
+      ]
+    }
+  },
+  "api": {
+    "setup": "setup(rt): initialize absent per-run tracking storage or preserve an already-valid checkpoint; never refresh expiry.",
+    "reset": "reset(rt): clear run/phase tracking storage explicitly; works in READY/RUNNING/terminal state only with a valid approved context.",
+    "validateState": "validateState(rt, optionalValue): pure boolean validation for live or detached checkpoint state.",
+    "prepareDeparture": "prepareDeparture(rt, monsterId, destinationNode): issue one-shot opaque authority only for an adjacent server-known destination.",
+    "commitDeparture": "commitDeparture(rt, plan): call only after World.crossMonster reports crossed:true; checks the same monster actually moved and records commit-time absolute expiries.",
+    "snapshot": "snapshot(rt, actorId): private requester-scoped projection; T1 node, T2 node plus captured previousNode, T3 unavailable until an authoritative gait producer exists."
+  },
+  "integration": {
+    "rootConsumer": "Wrap the accepted World.crossMonster call: prepare before it; commit only for crossed:true; add Tracking.setup/reset/validateState to world lifecycle and checkpoint pack/validate/unpack hooks; place snapshot only in the authenticated requesting Hunter view.",
+    "persistence": "Serialized entries carry absolute T1/T2 expiry timestamps, run/phase/room identity and graph fingerprint. Valid graph-preserving clones keep their original expiry. Clock rollback, future timestamps, overflow, malformed or mismatched identity fail closed.",
+    "nonClaims": [
+      "Module candidate only; it is not registered or phone/scene playable until root integrates and verifies consumer privacy.",
+      "T3 remains pending because no authoritative walking/running/hunting producer is present.",
+      "Only the most recent accepted departure is retained per monster; no path history or next-node prediction is added."
+    ]
+  },
+  "tests": {
+    "command": "node --test gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.test.cjs",
+    "exitCode": 0,
+    "result": "11 passed, 0 failed",
+    "log": [
+      "source rows and module data preserve exact Hunter clauses and row hashes — passed",
+      "accepted server departure creates private tier marks with exact expiry in minotaur-room-a — passed",
+      "accepted server departure creates private tier marks with exact expiry in minotaur-room-b — passed",
+      "only a completed adjacent crossing commits; blocked, no-move, and malformed departures do not — passed",
+      "plan authority is one-shot, bound to runtime/room/phase/identity, and tolerates advancing time — passed",
+      "tier, lifecycle, participant, room and graph eligibility fail closed without state changes — passed",
+      "T1/T2 exact expiration boundary and monotonic clock validation — passed",
+      "rollback never extends expiry; future-dated and overflowing records fail closed — passed",
+      "checkpoint clone preserves absolute expiry and setup does not refresh; explicit reset clears marks — passed",
+      "malformed and cross-phase checkpoint state is rejected without healing or mutation — passed",
+      "tier 3 remains explicitly gated on the authoritative gait producer — passed"
+    ],
+    "coverage": [
+      "Exact source section and row hashes",
+      "Actual World.crossMonster accepted and ward-blocked outcomes in both approved rooms",
+      "T1/T2 private projections and 10s/20s expiry boundaries",
+      "One-shot opaque plans, replay/forgery/foreign runtime, phase change, and ordinary clock advance",
+      "Disconnected/downed/wrong tier/wrong class/terminal/malformed graph rejection",
+      "Checkpoint clone preserves absolute expiry; setup does not refresh; pure validation and explicit reset",
+      "Clock rollback, future-dated marks, safe-integer expiry bounds, malformed state, and T3 gait dependency"
+    ]
+  },
+  "candidateHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.cjs": "23b0b55ea08ffac149e95fae6bfff5bd7d6bfadc0f809c20c55e088bece0378c",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.test.cjs": "f86ff7816c9271512a466cd2e4d117bb3297e28739b289207c708e209bebc153"
+  },
+  "review": "Awaiting independent Sol review and root consumer integration; no commit or deployment performed."
+}

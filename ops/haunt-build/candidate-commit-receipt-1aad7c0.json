@@ -1,0 +1,53 @@
+{
+  "schema": "haunt-candidate-commit-receipt/1",
+  "at": "2026-11-22T04:13:31.099369+00:00",
+  "commit": "1aad7c0d532afaec808b902a43a5ab62d338fc38",
+  "branch": "build/haunt-full-roster-20261121",
+  "previousCommit": "23e534243d436a959dfabee986e788dc859901f6",
+  "batch": "I006 D48/D52 truth consumer integration",
+  "registry": {
+    "types": 70,
+    "placements": 97,
+    "classes": 35,
+    "finales": 11
+  },
+  "tests": [
+    {
+      "scope": "Committed nonbrowser semantic regression",
+      "tests": 463,
+      "passed": 463,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/truth-commit-semantic-only-Gpn1N0/result.json",
+      "sha256": "a7cdcd998eba63f4dcf6df5dc5ec047606986ad0f97ac8d8348abb5fd386d328",
+      "sourceChanges": []
+    },
+    {
+      "scope": "Committed semantic463 plus legacy browser29",
+      "tests": 492,
+      "passed": 492,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/truth-commit-semantic-2kRAcm/result.json",
+      "sha256": "ab506b9b30051b654b0ff62f6e5d2174528a3cd526b1f4aaab39af9bc86624c1",
+      "sourceChanges": []
+    },
+    {
+      "scope": "Two-room truth/cleanse/information390px phone flows",
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/truth-commit-phone-UtUazX/result.json",
+      "sha256": "7e322de662063efed89dcd09a729e5c7010809b8e8aad4408e7e7da09c490d4b",
+      "sourceChanges": []
+    }
+  ],
+  "review": "ops/haunt-build/reviews/sol-items-truth-reveal-consumer-review.json",
+  "evidencePreservation": [
+    "ops/haunt-build/test_runs/truth-phone-evidence-20261122/summary.json",
+    "ops/haunt-build/test_runs/truth-legacy-browser-evidence-20261122/summary.json"
+  ],
+  "scope": "Local DEV candidate. Seven provider-bound truth items remain unregistered. Registry presence is not whole-roster proof.",
+  "systemVerified": 0,
+  "grok": "ENV_BLOCKED",
+  "live": false,
+  "preview": "APPROVAL_BLOCKED; persistent preview/public unchanged"
+}

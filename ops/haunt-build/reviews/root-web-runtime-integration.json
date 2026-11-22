@@ -3,7 +3,7 @@
   "at": "2026-11-22T04:42:00.179949+00:00",
   "branch": "build/haunt-full-roster-20261121",
   "baseCommit": "c04348a9434ab45608032b71b1678783b1fe7a4c",
-  "status": "SCOPED_DEV_ACCEPTED_PENDING_POSTCOMMIT_REGRESSION",
+  "status": "SCOPED_DEV_ACCEPTED_POSTCOMMIT_REGRESSION_PASS",
   "independentSemanticAcceptance": "ops/haunt-build/reviews/sol-web-runtime-retest.json",
   "normalization": [
     {
@@ -58,5 +58,28 @@
     "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs": "ffe79f03eb3c4ee2eacdf7b6eee9d4e15eae1e104fa02042ef630ed9b2a0e3a9",
     "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs": "bbb16a376b8e1ed0dd0481e01f1c5b900a323d01ac36a7474c24fb36ffd3c8a4",
     "gameplay-dev/minotaur-scene/sandbox/content/scenario-limits.browser.test.cjs": "e4edf2218c9361888062fb3570fd744969233686c45a4b6bfcbf7a1d527344ac"
-  }
+  },
+  "postCommit": "283f0286e500b5cb82b0fdcbd11db820608125b1",
+  "postCommitRuns": [
+    {
+      "scope": "All tracked committed content nonbrowser tests; unimported in-progress P006 and I007 excluded",
+      "tests": 491,
+      "passed": 491,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/web-tattoo-commit-semantic-dYmwSz/result.json",
+      "sha256": "aaa8ccc037e79cd8565d2a2bd1935cbafb12fcc28e1e0089c12acc393a0c3df2",
+      "sourceChanges": []
+    },
+    {
+      "scope": "Both390px room layouts: private P005 warning and exact legacyH3/H4 limits plus ordinaryH3-03 start",
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/web-tattoo-commit-phone-PzQhbN/result.json",
+      "sha256": "2f89e4bed8597c82437c19d34ca9b9f9bfe341e7b1f614dc1fed7a51b268053b",
+      "sourceChanges": []
+    }
+  ],
+  "postCommitAt": "2026-11-22T04:47:40.774763+00:00",
+  "evidencePreservation": "ops/haunt-build/test_runs/h008-postcommit-phone-preservation-20261122/preservation.json"
 }

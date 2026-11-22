@@ -99,8 +99,8 @@ test('serialization preserves permanent progression and run resets cannot farm t
   const runB = P.resetRunState(id, 2);
   assert.equal(runB.coinsAwardedThisRun, 0);
   assert.equal(P.effectTier(restored, id), 2);
-  assert.equal(P.DATA.professions.length, 47);
-  assert.equal(P.DATA.professions.reduce((n, p) => n + p.tiers.length, 0), 141);
+  assert.equal(P.DATA.professions.length, 48);
+  assert.equal(P.DATA.professions.reduce((n, p) => n + p.tiers.length, 0), 144);
 });
 
 test('round-limited rewards and abilities grant once per distinct round', () => {

@@ -1,0 +1,296 @@
+{
+  "schema": "sol-profession-tracking-consumer-review/v1",
+  "at": "2026-11-22T05:00:14.404645+00:00",
+  "reviewer": "Sol independent source/consumer reviewer",
+  "workspace": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "283f0286e500b5cb82b0fdcbd11db820608125b1",
+  "verdict": "ACCEPTED_SCOPED_P006_T1_T2_DEV_CONSUMER",
+  "findings": [],
+  "source": {
+    "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "sectionLines": "662-670",
+    "rows": {
+      "668": {
+        "text": "| T1 | Track It | The monster's last node stays marked on your phone for 10s after it leaves. |",
+        "sha256": "bf846d1f177ad86c819665054c8bd19ee006d2172eeb7ac462c07e0b1eaf9b18"
+      },
+      "669": {
+        "text": "| T2 | Track It | The mark lasts 20s and shows which node it came from. |",
+        "sha256": "22865b9efd86e6a66c350cb81c2e27dba9692ef9881a9c60bd346b940b6b8941"
+      },
+      "670": {
+        "text": "| T3 | Track It | The mark lasts 30s, shows where it came from, and shows whether it is walking, running, or hunting. |",
+        "sha256": "ea2463dde5333bf3064c2953d8ad70220eda88069f4eed18b5fe6f8db253d422"
+      }
+    }
+  },
+  "acceptedClauses": [
+    "Actual authenticated source Hunter T1/T2 DEV selection and T2 level unlock; T3 cannot unlock and returns gait pending. Registry override does not rewrite original source JSON.",
+    "Only core accepted World.crossMonster mutation records a departure. Preparation occurs after spatial/ward/disable/distraction gates; immediate commit occurs before alarm callbacks. Real direct and command crossings covered. Fixture placement alone records nothing.",
+    "T1 private departed node10s; T2 departed node20s with incoming node captured before crossing. Latest per monster only; no destination/future cue or inferred gait.",
+    "Real D129 ward use, phone-distraction ability and D261 machine-disable transactions block movement without marks. Actual expiry of each gate permits fresh accepted departure in both rooms. Invalid anchor/destination and extra forged payload reject before state mutation.",
+    "Duplicate accepted command does not refresh mark or charge Sanity/items. Cloned/forged player projections cannot change authoritative tracking. Shared events contain no new Hunter private result.",
+    "HTTP owner/current epoch receives own trail; peer, anonymous and stale epoch lack it and raw state; actor query cannot override viewer. Newly derived player trail always recomputed and other players forged fields stripped.",
+    "Checkpoint validates stored identity and exact times at savedAt; context/timing/incoming-node tampering rejects. Reload/reconnect preserve original expiry, exact expiry clears mark, STOP clears existing tracking, fresh session keeps absent tracking lazy.",
+    "Actual green departed ring, T2 incoming line/arrow toward departed node and source text wired to owner state; expired/STOP removes markers. P5 peer warning remains separate."
+  ],
+  "validation": {
+    "focused": {
+      "executedBy": "Sol",
+      "tests": 122,
+      "pass": 122,
+      "fail": 0,
+      "exit": 0,
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-warning-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-effects.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-integration.test.cjs"
+      ]
+    },
+    "independent": {
+      "executedBy": "Sol",
+      "groups": 8,
+      "pass": 8,
+      "exit": 0,
+      "results": [
+        {
+          "name": "both-room source input direction, direct accepted producer and duplicate/no-charge retry",
+          "passed": true,
+          "bothRooms": true,
+          "noFutureNode": true,
+          "noResourcesCharged": true
+        },
+        {
+          "name": "actual D129 use and expired ward gate accepted versus blocked crossings in both rooms",
+          "passed": true,
+          "actualSourceWardUse": true,
+          "blockedNoMark": true,
+          "expiryAllowsFreshCross": true,
+          "bothRooms": true
+        },
+        {
+          "name": "clone/forged player projections and terminal lazy state remain private",
+          "passed": true,
+          "noGlobalOrPeerProjection": true,
+          "cloneCannotMutateAuthority": true,
+          "stopClearsAndFreshStateLazy": true
+        },
+        {
+          "name": "checkpoint absolute expiry and tampered/new context rejection in both rooms",
+          "passed": true,
+          "bothRooms": true,
+          "noRestoreOrReconnectRefresh": true,
+          "exactExpiry": true
+        },
+        {
+          "name": "ordinary advancing clock accepted and exact T1/T2 boundaries plus T3 fail closed",
+          "passed": true,
+          "advancingClock": true,
+          "exactExpiry": true,
+          "noGait": true
+        },
+        {
+          "name": "actual HTTP owner/peer/anonymous/stale credentials and actor-query/command tamper",
+          "passed": true,
+          "actualHttp": true,
+          "roomB": true,
+          "currentOwnerOnly": true,
+          "queryCannotChangeViewer": true,
+          "noMutationOnExtraPayload": true
+        },
+        {
+          "name": "real phone-distraction gate creates no trail until source10s expires",
+          "passed": true,
+          "bothRooms": true,
+          "actualAbility": true,
+          "blockedNoMark": true
+        },
+        {
+          "name": "actual D261 machine-disable crossing gate cannot mint Hunter trail",
+          "passed": true,
+          "bothRooms": true,
+          "actualD261Transaction": true,
+          "blockedNoMark": true
+        }
+      ]
+    },
+    "harnessCorrection": "Initial own HTTP helper wrongly demanded200 for run creation; legitimate201 correctly returned. Changed only owned helper to accept successful2xx. Historical failed harness output preserved, no candidate failure.",
+    "browser": {
+      "executedBy": "Terra, attributed; not rerun by Sol",
+      "journeys": 4,
+      "pass": 4,
+      "fail": 0,
+      "viewport": "390x844 headless Chromium, T1/T2 both rooms",
+      "artifact": "ops/haunt-build/reviews/terra-profession-tracking-browser.json",
+      "artifactSha256": "b8fd440c432964c48cbd13dbb40af0362773c41ac78d87b24cd2db5557511522",
+      "testSha256": "85a216732fc48421f835b977d03de2df87590b46478a1a09b54f07a0dfc6d207",
+      "rawLog": "ops/haunt-build/test_runs/browser-profession-tracking/final-verified.tap",
+      "rawLogSha256": "e4a25c9f29da602a64824d24a39d5385f1b76ae0a6406ee747026076438c4426",
+      "all24CaptureHashesVerified": true,
+      "personallyViewed": [
+        "minotaur-room-a-t1-track-phone.png",
+        "minotaur-room-a-t2-track-scene.png",
+        "minotaur-room-b-t2-track-phone.png",
+        "minotaur-room-b-t2-track-scene.png",
+        "minotaur-room-b-t2-expired-scene.png"
+      ],
+      "observation": "10s T1 and20s T2 wording is visible. Green departed ring and incoming line/arrow visible in both T2 scenes; expired scene has no green trail."
+    }
+  },
+  "freeze": {
+    "uniqueWatchedFileCount": 51,
+    "rawWatchedPathCount": 56,
+    "before": {
+      "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "dc682abd727cdfa5bdb4bc2886c6d77f1b51bcfbb3b97e12d35a6bba75b23472",
+      "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+      "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e",
+      "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+      "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053",
+      "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "5bd41f0e664ae0d7d4479d13b7515a3402b90416b0dfe819c1f52aed4357c88b",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-information.cjs": "c255f6a1e8e29ba987945289c746fca7bd7d949e15e9d1c975d61b8462937148",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "d92fad2ebfe859cb4be583e1c4b0275d3d211fbb853f8645be8f32f5a0646355",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.cjs": "99afd18a203d74c45c9f09787b305de64026a34381220ddb539e3e3451c82335",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f",
+      "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+      "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "4842b3bb7b6ce3e5483bef20b6e5493ba344f34db675baf1a501df8e704bc094",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.cjs": "d4cf9830ede23402db448511110f610c46c2688a25d3a51a2e7cf5b3b1486fcd",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "10ab0a3b409b259bb8aefef5ce3d67e2b4e8247f4d156ea773bbb428d8851c57",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "3d3da0701039426e322a35653115386ee2deeec9be0967b5d243accd14e454b9",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7",
+      "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs": "7310e19c7039a5f9c56e16bedd2f56b18a310675814abd1f257cebc912faa528",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb",
+      "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da",
+      "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "f16ac0734e24163e676927ea0993ea6d2f992be138ef50b7a9537442da3c35da",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "8e7ce53fdb1575b21b09826060cda74d7966dff7bcdec0eea457021e2ff31bcc",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "c10e3f7b3fc0d1b9d976c945b0e513cb9d8acc49129e1abd8c9e2845e8d707ff",
+      "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+      "gameplay-dev/minotaur-scene/server.cjs": "7991a5ea9ff3cf424109b314a28fe72ab18f9f57ef9ce6619dadef5d976bfac3",
+      "gameplay-dev/minotaur/engine.js": "dc26a96a1752dc142068105e9a50507770ccf06c79a1f33310939f10cc2afd11",
+      "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+      "gameplay-dev/minotaur/server.js": "5f85c6165e5881164ae4e7937ea49c410469944e45b4c3c7465d474e9d5498c2",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "03e6930cdb321c0eac2981cfe3486713102d062ab06e3a9f19631639a0d488cd",
+      "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "553641f9dfe848858093d382b867740d72de9dbef3ad110edffa799c7b8508c0",
+      "gameplay-dev/minotaur-scene/sandbox/content/index.html": "0756d08b31d30f505f8c1f3b4a266c2ee1f6c4d4cec7218904f4ea8385e30e29",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking-runtime.test.cjs": "bf65f7c60dd256bc818bc757a052154567ff1c347b3d8e87cd090bf14974b20e",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.test.cjs": "5acd921178e86c3ba0b44961428de09943b1ce6ee3c39cc288e4b72e2c91122b",
+      "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs": "2db3ef1f8d33d70e36e1185228081404f8281487dde7474fde2738b0973a1bdf",
+      "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs": "c8e1b948b2ef5a7b110e859c0393a5680bd8e99ff517b8adf1efbf6a139a673a",
+      "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "d93010e5b86869b0cfab2186f22a1074174114b1e3fd1fb45cdb0d43a1f46925",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "4343e5b540384ce0e4c1c530e3049f15f064c8aa61a86b8b45f5a2f20b004fa7",
+      "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "b937b1825f667cb2717714d9f0e9b24e230a850a923fbcece9d5da30f0af6304",
+      "gameplay-dev/minotaur-scene/sandbox/content/style.css": "3b857d0a546c8070bfd7a0b191aba57018f3f109702e1ea7dfc85beeb6efb83c"
+    },
+    "after": {
+      "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "dc682abd727cdfa5bdb4bc2886c6d77f1b51bcfbb3b97e12d35a6bba75b23472",
+      "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+      "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e",
+      "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+      "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053",
+      "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "5bd41f0e664ae0d7d4479d13b7515a3402b90416b0dfe819c1f52aed4357c88b",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-information.cjs": "c255f6a1e8e29ba987945289c746fca7bd7d949e15e9d1c975d61b8462937148",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "d92fad2ebfe859cb4be583e1c4b0275d3d211fbb853f8645be8f32f5a0646355",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.cjs": "99afd18a203d74c45c9f09787b305de64026a34381220ddb539e3e3451c82335",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f",
+      "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+      "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "4842b3bb7b6ce3e5483bef20b6e5493ba344f34db675baf1a501df8e704bc094",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.cjs": "d4cf9830ede23402db448511110f610c46c2688a25d3a51a2e7cf5b3b1486fcd",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "10ab0a3b409b259bb8aefef5ce3d67e2b4e8247f4d156ea773bbb428d8851c57",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "3d3da0701039426e322a35653115386ee2deeec9be0967b5d243accd14e454b9",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7",
+      "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs": "7310e19c7039a5f9c56e16bedd2f56b18a310675814abd1f257cebc912faa528",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb",
+      "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da",
+      "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "f16ac0734e24163e676927ea0993ea6d2f992be138ef50b7a9537442da3c35da",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "8e7ce53fdb1575b21b09826060cda74d7966dff7bcdec0eea457021e2ff31bcc",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "c10e3f7b3fc0d1b9d976c945b0e513cb9d8acc49129e1abd8c9e2845e8d707ff",
+      "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+      "gameplay-dev/minotaur-scene/server.cjs": "7991a5ea9ff3cf424109b314a28fe72ab18f9f57ef9ce6619dadef5d976bfac3",
+      "gameplay-dev/minotaur/engine.js": "dc26a96a1752dc142068105e9a50507770ccf06c79a1f33310939f10cc2afd11",
+      "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+      "gameplay-dev/minotaur/server.js": "5f85c6165e5881164ae4e7937ea49c410469944e45b4c3c7465d474e9d5498c2",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "03e6930cdb321c0eac2981cfe3486713102d062ab06e3a9f19631639a0d488cd",
+      "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "553641f9dfe848858093d382b867740d72de9dbef3ad110edffa799c7b8508c0",
+      "gameplay-dev/minotaur-scene/sandbox/content/index.html": "0756d08b31d30f505f8c1f3b4a266c2ee1f6c4d4cec7218904f4ea8385e30e29",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking-runtime.test.cjs": "bf65f7c60dd256bc818bc757a052154567ff1c347b3d8e87cd090bf14974b20e",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.test.cjs": "5acd921178e86c3ba0b44961428de09943b1ce6ee3c39cc288e4b72e2c91122b",
+      "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs": "2db3ef1f8d33d70e36e1185228081404f8281487dde7474fde2738b0973a1bdf",
+      "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs": "c8e1b948b2ef5a7b110e859c0393a5680bd8e99ff517b8adf1efbf6a139a673a",
+      "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "d93010e5b86869b0cfab2186f22a1074174114b1e3fd1fb45cdb0d43a1f46925",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "4343e5b540384ce0e4c1c530e3049f15f064c8aa61a86b8b45f5a2f20b004fa7",
+      "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "b937b1825f667cb2717714d9f0e9b24e230a850a923fbcece9d5da30f0af6304",
+      "gameplay-dev/minotaur-scene/sandbox/content/style.css": "3b857d0a546c8070bfd7a0b191aba57018f3f109702e1ea7dfc85beeb6efb83c"
+    },
+    "sourceChanges": [],
+    "root16HashesMatched": true,
+    "browserTest": "Final newly authored browser file verified separately; it was not present in initial imported dependency inventory.",
+    "excluded": "Unimported I007 spatial module lane and unrelated files not in watch scope."
+  },
+  "preservation": {
+    "acceptedModuleArchive": "ops/haunt-build/test_runs/p006-module-accepted-before-integration-20261122/",
+    "hashes": {
+      "profession-tracking.cjs": "99afd18a203d74c45c9f09787b305de64026a34381220ddb539e3e3451c82335",
+      "profession-tracking.test.cjs": "f01df563e5cee079b49227c7454eb044f8a0351351a7b3f7248426ea5dfcb996",
+      "profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db"
+    },
+    "testAdaptation": "Compared archived/current tests. Changes correctly expect outer plan rejection after core auto-commit; isolated authority tests use explicit trusted state mutation. New consumer tests and independent actual crossing probes exercise integrated path; original accepted bytes remain archived."
+  },
+  "evidence": {
+    "probe": "ops/haunt-build/reviews/sol-profession-tracking-consumer-probe.cjs",
+    "probeSha256": "f9db3d4f2e340adec832cf7e3b29a41410e498c2ba41314cbc7010770c88379f",
+    "commandLog": "ops/haunt-build/reviews/sol-profession-tracking-consumer-command.log",
+    "commandLogSha256": "686ba256c89a7d20c1a4796095bb9013ccb84cf52ac08f50add479ad1d22dd22",
+    "rootReceipt": "ops/haunt-build/reviews/root-profession-tracking-integration.json",
+    "rootReceiptSha256": "dcfe3b2b59dd37ac9b0477458fdbc68756e7443f2c5617183c419133114effd1",
+    "moduleAcceptance": "ops/haunt-build/reviews/sol-profession-tracking-module-retest.json",
+    "moduleAcceptanceSha256": "e1815c507b4dc65b38363f06b6561ac74183a28fdfe4697308ae5ed622c64b5f",
+    "routing": "ops/haunt-build/reviews/hunter-tracking-consumer-routing-20261122.json"
+  },
+  "limits": [
+    "Scoped standalone DEV T1/T2 consumer only, source still draft. Public DEV monster metadata remains shared for controls; no complete hidden-information gameplay claim.",
+    "T3 walking/running/hunting producer remains PENDING_DEPENDENCY, no T3 or whole-profession promotion.",
+    "Actual campaign phase producer integration is not exercised here; per-phase context remains fail-closed and future lifecycle must issue explicit reset at trusted phase transitions.",
+    "No physical phone/AR, full-haunt earned completion, XP or full-roster proof. Browser evidence is emulated.",
+    "Grok ENV_BLOCKED; no SYSTEM_VERIFIED, services/deployment, gameplay/shared-ledger/queue edits."
+  ]
+}

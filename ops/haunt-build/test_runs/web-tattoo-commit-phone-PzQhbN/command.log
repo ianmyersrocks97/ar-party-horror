@@ -1,0 +1,12 @@
+✔ Thick Skin warning remains private through phone lifecycle: minotaur-room-a (4470.9855ms)
+✔ Thick Skin warning remains private through phone lifecycle: minotaur-room-b (4439.9512ms)
+✔ Scenario limits and ordinary Moult start: minotaur-room-a (1370.7851ms)
+✔ Scenario limits and ordinary Moult start: minotaur-room-b (1373.0948ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12360.0805

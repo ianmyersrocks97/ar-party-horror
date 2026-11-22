@@ -1,0 +1,86 @@
+﻿[
+  {
+    "name": "minotaur-room-a actual accepted crossings preserve incoming-before-departure and latest only",
+    "passed": true,
+    "sourceIncomingNodeCorrect": true,
+    "latestOnly": true,
+    "exactExpiry": true
+  },
+  {
+    "name": "minotaur-room-b actual accepted crossings preserve incoming-before-departure and latest only",
+    "passed": true,
+    "sourceIncomingNodeCorrect": true,
+    "latestOnly": true,
+    "exactExpiry": true
+  },
+  {
+    "name": "warded/invalid/nonadjacent crossing and opaque copied/foreign/replay plans grant no mark",
+    "passed": true,
+    "noBlockedMark": true
+  },
+  {
+    "name": "two independently prepared plans can refresh one accepted crossing later",
+    "passed": true,
+    "finding": "P006-STALE-CROSSING-PLAN",
+    "acceptedSameCrossingAgain": true,
+    "originalExpiry": 21000,
+    "refreshedExpiry": 30000
+  },
+  {
+    "name": "explicit reset fails to invalidate already issued capability",
+    "passed": true,
+    "finding": "P006-RESET-CAPABILITY",
+    "oldPlanAfterResetAccepted": true
+  },
+  {
+    "name": "persisted marks accepted after scenario or state session identity changes under same campaign phase",
+    "passed": true,
+    "finding": "P006-PERSISTED-CONTEXT",
+    "outcomes": [
+      {
+        "change": "scenario",
+        "accepted": true
+      },
+      {
+        "change": "session",
+        "accepted": true
+      }
+    ]
+  },
+  {
+    "name": "commit-time overflow accepted after safe prepare",
+    "passed": true,
+    "finding": "P006-COMMIT-OVERFLOW",
+    "unsafeExpiry": 9007199254760990
+  },
+  {
+    "name": "detached validation mutates private operational clock high-water",
+    "passed": true,
+    "finding": "P006-VALIDATION-PURITY",
+    "invalidDetachedValidationChangedSubsequentResult": true,
+    "jsonStateUnchanged": true
+  },
+  {
+    "name": "checkpoint absolute expiries, malformed shape, actor and T3 fail closed",
+    "passed": true,
+    "absoluteExpiryUnchanged": true,
+    "noGaitInferred": true
+  },
+  {
+    "name": "in-flight actor and authoritative context changes fail closed without marks",
+    "passed": true,
+    "rejected": [
+      "state",
+      "scenario",
+      "generation",
+      "phase",
+      "room",
+      "monster",
+      "monsters",
+      "graph",
+      "room-alias",
+      "campaign-null",
+      "backward"
+    ]
+  }
+]

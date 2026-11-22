@@ -1,0 +1,109 @@
+{
+  "schema": "sol-profession-tracking-module-commands/v1",
+  "before": {
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "0c4abbfa354fc509819c44a87d28d5e18acef01798ecd02303de61fb37b921cf",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "d29034d77ff424698880f9b0e631baefffead17b3d4d522b0145f674d2558305",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.cjs": "23b0b55ea08ffac149e95fae6bfff5bd7d6bfadc0f809c20c55e088bece0378c",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "4842b3bb7b6ce3e5483bef20b6e5493ba344f34db675baf1a501df8e704bc094",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.cjs": "d4cf9830ede23402db448511110f610c46c2688a25d3a51a2e7cf5b3b1486fcd",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "3d3da0701039426e322a35653115386ee2deeec9be0967b5d243accd14e454b9",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs": "7310e19c7039a5f9c56e16bedd2f56b18a310675814abd1f257cebc912faa528",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "8e7ce53fdb1575b21b09826060cda74d7966dff7bcdec0eea457021e2ff31bcc",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "e60a1ba26963fae6a1d44c0df27fdbd1a902172522a19e9efa0db8c35d3675a0",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.test.cjs": "f86ff7816c9271512a466cd2e4d117bb3297e28739b289207c708e209bebc153",
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+  },
+  "records": [
+    {
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.test.cjs"
+      ],
+      "exit": 0,
+      "stdout": "TAP version 13\n# Subtest: source rows and module data preserve exact Hunter clauses and row hashes\nok 1 - source rows and module data preserve exact Hunter clauses and row hashes\n  ---\n  duration_ms: 2.9084\n  type: 'test'\n  ...\n# Subtest: accepted server departure creates private tier marks with exact expiry in minotaur-room-a\nok 2 - accepted server departure creates private tier marks with exact expiry in minotaur-room-a\n  ---\n  duration_ms: 2.3053\n  type: 'test'\n  ...\n# Subtest: accepted server departure creates private tier marks with exact expiry in minotaur-room-b\nok 3 - accepted server departure creates private tier marks with exact expiry in minotaur-room-b\n  ---\n  duration_ms: 0.591\n  type: 'test'\n  ...\n# Subtest: only a completed adjacent crossing commits; blocked, no-move, and malformed departures do not\nok 4 - only a completed adjacent crossing commits; blocked, no-move, and malformed departures do not\n  ---\n  duration_ms: 0.3718\n  type: 'test'\n  ...\n# Subtest: plan authority is one-shot, bound to runtime/room/phase/identity, and tolerates advancing time\nok 5 - plan authority is one-shot, bound to runtime/room/phase/identity, and tolerates advancing time\n  ---\n  duration_ms: 1.1388\n  type: 'test'\n  ...\n# Subtest: tier, lifecycle, participant, room and graph eligibility fail closed without state changes\nok 6 - tier, lifecycle, participant, room and graph eligibility fail closed without state changes\n  ---\n  duration_ms: 0.8122\n  type: 'test'\n  ...\n# Subtest: T1/T2 exact expiration boundary and monotonic clock validation\nok 7 - T1/T2 exact expiration boundary and monotonic clock validation\n  ---\n  duration_ms: 0.3991\n  type: 'test'\n  ...\n# Subtest: rollback never extends expiry; future-dated and overflowing records fail closed\nok 8 - rollback never extends expiry; future-dated and overflowing records fail closed\n  ---\n  duration_ms: 0.4243\n  type: 'test'\n  ...\n# Subtest: checkpoint clone preserves absolute expiry and setup does not refresh; explicit reset clears marks\nok 9 - checkpoint clone preserves absolute expiry and setup does not refresh; explicit reset clears marks\n  ---\n  duration_ms: 0.8372\n  type: 'test'\n  ...\n# Subtest: malformed and cross-phase checkpoint state is rejected without healing or mutation\nok 10 - malformed and cross-phase checkpoint state is rejected without healing or mutation\n  ---\n  duration_ms: 0.6195\n  type: 'test'\n  ...\n# Subtest: tier 3 remains explicitly gated on the authoritative gait producer\nok 11 - tier 3 remains explicitly gated on the authoritative gait producer\n  ---\n  duration_ms: 0.2027\n  type: 'test'\n  ...\n1..11\n# tests 11\n# suites 0\n# pass 11\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 111.6261\n",
+      "stderr": "",
+      "at": "2026-11-22T04:44:26.243690+00:00"
+    },
+    {
+      "command": [
+        "node",
+        "ops/haunt-build/reviews/sol-profession-tracking-module-probe.cjs"
+      ],
+      "exit": 0,
+      "stdout": "[\n  {\n    \"name\": \"minotaur-room-a actual accepted crossings preserve incoming-before-departure and latest only\",\n    \"passed\": true,\n    \"sourceIncomingNodeCorrect\": true,\n    \"latestOnly\": true,\n    \"exactExpiry\": true\n  },\n  {\n    \"name\": \"minotaur-room-b actual accepted crossings preserve incoming-before-departure and latest only\",\n    \"passed\": true,\n    \"sourceIncomingNodeCorrect\": true,\n    \"latestOnly\": true,\n    \"exactExpiry\": true\n  },\n  {\n    \"name\": \"warded/invalid/nonadjacent crossing and opaque copied/foreign/replay plans grant no mark\",\n    \"passed\": true,\n    \"noBlockedMark\": true\n  },\n  {\n    \"name\": \"two independently prepared plans can refresh one accepted crossing later\",\n    \"passed\": true,\n    \"finding\": \"P006-STALE-CROSSING-PLAN\",\n    \"acceptedSameCrossingAgain\": true,\n    \"originalExpiry\": 21000,\n    \"refreshedExpiry\": 30000\n  },\n  {\n    \"name\": \"explicit reset fails to invalidate already issued capability\",\n    \"passed\": true,\n    \"finding\": \"P006-RESET-CAPABILITY\",\n    \"oldPlanAfterResetAccepted\": true\n  },\n  {\n    \"name\": \"persisted marks accepted after scenario or state session identity changes under same campaign phase\",\n    \"passed\": true,\n    \"finding\": \"P006-PERSISTED-CONTEXT\",\n    \"outcomes\": [\n      {\n        \"change\": \"scenario\",\n        \"accepted\": true\n      },\n      {\n        \"change\": \"session\",\n        \"accepted\": true\n      }\n    ]\n  },\n  {\n    \"name\": \"commit-time overflow accepted after safe prepare\",\n    \"passed\": true,\n    \"finding\": \"P006-COMMIT-OVERFLOW\",\n    \"unsafeExpiry\": 9007199254760990\n  },\n  {\n    \"name\": \"detached validation mutates private operational clock high-water\",\n    \"passed\": true,\n    \"finding\": \"P006-VALIDATION-PURITY\",\n    \"invalidDetachedValidationChangedSubsequentResult\": true,\n    \"jsonStateUnchanged\": true\n  },\n  {\n    \"name\": \"checkpoint absolute expiries, malformed shape, actor and T3 fail closed\",\n    \"passed\": true,\n    \"absoluteExpiryUnchanged\": true,\n    \"noGaitInferred\": true\n  }\n]\n",
+      "stderr": "",
+      "at": "2026-11-22T04:44:26.325488+00:00"
+    },
+    {
+      "command": [
+        "node",
+        "ops/haunt-build/reviews/sol-profession-tracking-module-probe.cjs"
+      ],
+      "exit": 0,
+      "stdout": "[\n  {\n    \"name\": \"minotaur-room-a actual accepted crossings preserve incoming-before-departure and latest only\",\n    \"passed\": true,\n    \"sourceIncomingNodeCorrect\": true,\n    \"latestOnly\": true,\n    \"exactExpiry\": true\n  },\n  {\n    \"name\": \"minotaur-room-b actual accepted crossings preserve incoming-before-departure and latest only\",\n    \"passed\": true,\n    \"sourceIncomingNodeCorrect\": true,\n    \"latestOnly\": true,\n    \"exactExpiry\": true\n  },\n  {\n    \"name\": \"warded/invalid/nonadjacent crossing and opaque copied/foreign/replay plans grant no mark\",\n    \"passed\": true,\n    \"noBlockedMark\": true\n  },\n  {\n    \"name\": \"two independently prepared plans can refresh one accepted crossing later\",\n    \"passed\": true,\n    \"finding\": \"P006-STALE-CROSSING-PLAN\",\n    \"acceptedSameCrossingAgain\": true,\n    \"originalExpiry\": 21000,\n    \"refreshedExpiry\": 30000\n  },\n  {\n    \"name\": \"explicit reset fails to invalidate already issued capability\",\n    \"passed\": true,\n    \"finding\": \"P006-RESET-CAPABILITY\",\n    \"oldPlanAfterResetAccepted\": true\n  },\n  {\n    \"name\": \"persisted marks accepted after scenario or state session identity changes under same campaign phase\",\n    \"passed\": true,\n    \"finding\": \"P006-PERSISTED-CONTEXT\",\n    \"outcomes\": [\n      {\n        \"change\": \"scenario\",\n        \"accepted\": true\n      },\n      {\n        \"change\": \"session\",\n        \"accepted\": true\n      }\n    ]\n  },\n  {\n    \"name\": \"commit-time overflow accepted after safe prepare\",\n    \"passed\": true,\n    \"finding\": \"P006-COMMIT-OVERFLOW\",\n    \"unsafeExpiry\": 9007199254760990\n  },\n  {\n    \"name\": \"detached validation mutates private operational clock high-water\",\n    \"passed\": true,\n    \"finding\": \"P006-VALIDATION-PURITY\",\n    \"invalidDetachedValidationChangedSubsequentResult\": true,\n    \"jsonStateUnchanged\": true\n  },\n  {\n    \"name\": \"checkpoint absolute expiries, malformed shape, actor and T3 fail closed\",\n    \"passed\": true,\n    \"absoluteExpiryUnchanged\": true,\n    \"noGaitInferred\": true\n  },\n  {\n    \"name\": \"in-flight actor and authoritative context changes fail closed without marks\",\n    \"passed\": true,\n    \"rejected\": [\n      \"state\",\n      \"scenario\",\n      \"generation\",\n      \"phase\",\n      \"room\",\n      \"monster\",\n      \"monsters\",\n      \"graph\",\n      \"room-alias\",\n      \"campaign-null\",\n      \"backward\"\n    ]\n  }\n]\n",
+      "stderr": "",
+      "at": "2026-11-22T04:44:55.502124+00:00",
+      "note": "Added independent11-case in-flight context matrix; five defect groups intentionally assert current reproduced behavior, not acceptance."
+    }
+  ],
+  "after": {
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "0c4abbfa354fc509819c44a87d28d5e18acef01798ecd02303de61fb37b921cf",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "d29034d77ff424698880f9b0e631baefffead17b3d4d522b0145f674d2558305",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.cjs": "23b0b55ea08ffac149e95fae6bfff5bd7d6bfadc0f809c20c55e088bece0378c",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "4842b3bb7b6ce3e5483bef20b6e5493ba344f34db675baf1a501df8e704bc094",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.cjs": "d4cf9830ede23402db448511110f610c46c2688a25d3a51a2e7cf5b3b1486fcd",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "3d3da0701039426e322a35653115386ee2deeec9be0967b5d243accd14e454b9",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs": "7310e19c7039a5f9c56e16bedd2f56b18a310675814abd1f257cebc912faa528",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "8e7ce53fdb1575b21b09826060cda74d7966dff7bcdec0eea457021e2ff31bcc",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "e60a1ba26963fae6a1d44c0df27fdbd1a902172522a19e9efa0db8c35d3675a0",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "D:/AR-Party-Horror/gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.test.cjs": "f86ff7816c9271512a466cd2e4d117bb3297e28739b289207c708e209bebc153",
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+  },
+  "sourceChanges": [],
+  "completedAt": "2026-11-22T04:45:48.133729+00:00"
+}

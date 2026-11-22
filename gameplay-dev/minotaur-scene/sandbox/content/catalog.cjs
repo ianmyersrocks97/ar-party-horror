@@ -15,6 +15,7 @@ const professions = [
   {id:'profession-6',sourceId:6,name:'Mortician',status:'PROPOSED',effect:'Reduces self Sanity damage by 10.'},
   {id:'profession-69',sourceId:69,name:'Entrepreneur',status:'LOCKED T1',effect:'+10 coins on first successful discovery of each item.'},
   {id:'profession-70',sourceId:70,name:'Investor',status:'LOCKED T1',effect:'+10 coins once when a session starts.'},
+  {id:'profession-39',sourceId:39,name:'Hunter',status:'DEV tracking slice; T3 gait pending',effect:"The monster's last node stays marked on your phone for 10s after it leaves."},
   ...ProfessionRuntime.professions
 ];
 const itemTypes = [

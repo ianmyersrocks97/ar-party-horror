@@ -1,9 +1,9 @@
 {
   "schema": "haunt-build/1",
-  "at": 1795320051.8070204,
+  "at": 1795323957.391414,
   "root": "D:\\AR-Party-Horror",
   "branch": "build/haunt-full-roster-20261121",
-  "commit": "23e534243d436a959dfabee986e788dc859901f6",
+  "commit": "283f0286e500b5cb82b0fdcbd11db820608125b1",
   "entries": [
     {
       "id": "D01",
@@ -40537,7 +40537,7 @@
       "design_status": "IDENTITY NAMED; PASSIVE USER-LOCKED (CONDITIONAL ON NO MOVEMENT-SPEED BUFFS)",
       "scope": "active",
       "requirements": {},
-      "implementation_ref": null,
+      "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs#profession-39",
       "runtime_id": "profession-39",
       "status": "DISCOVERED",
       "requirement_tests": [],

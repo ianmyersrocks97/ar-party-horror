@@ -8,6 +8,7 @@ const Wards = require('./ward-items.cjs');
 const Robots = require('./robot-runtime.cjs');
 const Truth = require('./truth-reveal-items.cjs');
 const TattooWarning = require('./profession-warning.cjs');
+const Tracking = require('./profession-tracking.cjs');
 const Cleanse = require('./status-cleanse-items.cjs');
 
 const DEV_MONSTER_ID = 'dev-haunt';
@@ -109,6 +110,7 @@ function temporaryClear(rt) {
   if (rt.state.wardItemsI004) rt.state.wardItemsI004.effects = [];
   Cleanse.reset(rt);
   if (rt.state.truthRevealItems) Truth.reset(rt);
+  if (rt.state.professionTracking) Tracking.reset(rt);
   for (const [id, state] of Object.entries(progress)) rt.state.items[id].worldEffectState = state;
   const state = config(rt);
   state.darkness = false;
@@ -159,12 +161,15 @@ function crossMonster(rt, monsterId, anchorId, nodeRole, nextNode) {
     return { crossed: false, reason: 'distracted', monsterId, anchorId, nextNode: active.phoneNode };
   }
   if (!Wards.canCross(rt, monsterId, anchorId) || !W.monsterCanCross(rt, anchorId)) return { crossed: false, reason: 'warded', monsterId, anchorId };
+  // Record only this accepted crossing; blocked moves and fixture placement leave no new trail.
+  const departure = Tracking.prepareDeparture(rt, monsterId, nodeRole);
   const previousNode = monster.nodeRole;
   monster.previousNode = previousNode;
   monster.nodeRole = nodeRole;
   if (nextNode !== undefined) {
     monster.nextNode = nextNode;
   }
+  if (departure) Tracking.commitDeparture(rt, departure);
   const alarms = W.onMonsterCross(rt, { monsterId, anchorId, nodeRole });
   return { crossed: true, monsterId, anchorId, previousNode, nodeRole, alarms };
 }
@@ -364,12 +369,14 @@ function glowing(rt, actorId) {
 function publicSnapshot(rt, state, viewerId) {
   delete state.statusCleanseItems;
   delete state.truthRevealItems;
+  delete state.professionTracking;
   delete state.overlayTruth;
   if (state.worldEffects) delete state.worldEffects.overlayTruth;
   for (const actor of Object.values(state.players || {})) {
     delete actor.cleanse;
     delete actor.truthReveal;
     delete actor.tattooWarning;
+    delete actor.hunterTrail;
     if (actor.id !== viewerId && actor.world) {
       delete actor.world.directorMessage;
       delete actor.world.devStatuses;
@@ -388,6 +395,7 @@ function publicSnapshot(rt, state, viewerId) {
     state.players[viewerId].cleanse = Cleanse.snapshot(rt, viewerId);
     state.players[viewerId].truthReveal = { lastResult: Truth.snapshot(rt, viewerId).lastResult };
     state.players[viewerId].tattooWarning = TattooWarning.snapshot(rt, viewerId);
+    state.players[viewerId].hunterTrail = Tracking.snapshot(rt, viewerId);
   }
   return state;
 }

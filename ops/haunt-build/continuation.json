@@ -11,7 +11,7 @@
     "enabled": true,
     "everyMs": 1200000,
     "firstNextRunAt": "2026-11-22T01:33:36.028Z",
-    "nextRunAt": "2026-11-22T03:53:47.223Z"
+    "nextRunAt": "2026-11-22T05:13:54.590Z"
   },
   "targets": {
     "preview": "http://127.0.0.1:3222/sandbox/content/",
@@ -27,26 +27,27 @@
     "evidence": "ops/haunt-build/test_runs/baseline-MCiRgE/summary.json",
     "scope": "Frozen previous engine/scene/sandbox/content regression; not full roster coverage"
   },
-  "lastBrowserEvidence": "ops/haunt-build/test_runs/cleanse-commit-phone-xsrS3o/result.json",
+  "lastBrowserEvidence": "ops/haunt-build/test_runs/web-tattoo-commit-phone-PzQhbN/result.json",
   "next": [
-    "Root commitI006 scopedmodule/consumers then committed semantic/phone checks.",
-    "ReviewLuna P5T3warning helper, wire actualprivatephone/visual cue, onlythenenabletier3; preserveP001tierreservations.",
-    "P27/P39/P45nine-tier tracking cohort needs authoritativepingfade/speed/history/listener-noise producers;next-profession-batch-v2.json retains exactsource.",
-    "Keep strict per-IDproof, GrokENV_BLOCKED and unchangedpersistentpreview/publicrelease."
+    "Commit accepted P006 T1/T2 and run committed nonbrowser regression plus8 phone journeys with historical screenshot preservation.",
+    "Review I007 module, fix any proven defects, then integrate trusted consumers and exact source timers.",
+    "P007 source selection by Terra; next exclusive author lane after review/ownership.",
+    "H3 queen D02/D23 receipt plus distinct door holder5s contract available; no invented thaw duration or automatic phase transition.",
+    "Keep0 SYSTEM_VERIFIED, Grok ENV_BLOCKED, no persistent restart/deploy."
   ],
   "reviewBlocker": "ENV_BLOCKED: all three bounded Grok attempts produced no usable review, including no-tools inline retry. See reviews/grok-environment-blocker.json. Fix provider before retry; no invented reviewer acceptance.",
   "preciseSourceBlockers": [
     "280 active S/E/COM item IDs lack detailed effects in available source masters.",
     "D04 full-rosary completion count undefined; per-decade behavior exists.",
     "P10 battery consumer absent; P9 investigation and D211 patrol require autonomous route consumer.",
-    "H3 module repairs passed; actual phase reporters, canonical ward mapping and FREE-state/per-helper thaw integration pending. Thaw numeric duration is source-unset.",
+    "H3 fixture FREE-state/per-helper thaw guards repaired and committed283f028; source-backed phase/vent/door producers remain pending. Thaw numeric duration is source-unset.",
     "Tribute R1/R2 clear predicates,30-60s breather endpoint, false-offering replacement sourcing and2s-vs-10s fell conflict unresolved.",
     "H10-03 generic2s stun vs3s continuous core hold conflict remains. H10-02 typed source predicates are implemented and independently reviewed, but actual capture/down producers remain pending. The optional D261 H10-03 lab consumer has scoped Sol acceptance and is committed; physical AR remains pending.",
     "D78 actual external physical-room entry and D163 mirror/window geometry are pending consumers. Unquantified secondary ward effects remain narrowly source-blocked.",
     "Full haunt progression, physical AR alignment, public deployment and Grok acceptance are not verified."
   ],
   "safety": "Preserve unrelated dirty host/phone/mapper/reconstruction files. No git add -A. Reconcile lease owner/task identity before recovery; do not cancel productive workers or unknown processes. Stop this scheduler when no independent eligible work remains and every remaining ID has a precise escalated blocker.",
-  "updatedAt": "2026-11-22T04:00:49.466977+00:00",
+  "updatedAt": "2026-11-22T05:05:55.054221+00:00",
   "queue": {
     "schema": "haunt-promotion/2",
     "migrationBackup": "ops/haunt-build/queue-before-v2-20261122T012753Z.sqlite3",
@@ -90,6 +91,24 @@
       "passed": 46,
       "evidence": "ops/haunt-build/test_runs/robot-commit-smoke-JS9OHt/result.json",
       "commit": "cc96384441f6d815d166b15b69fe8a19e8ee5bb5"
+    },
+    {
+      "scope": "All tracked committed content nonbrowser tests; unimported in-progress P006 and I007 excluded",
+      "tests": 491,
+      "passed": 491,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/web-tattoo-commit-semantic-dYmwSz/result.json",
+      "sha256": "aaa8ccc037e79cd8565d2a2bd1935cbafb12fcc28e1e0089c12acc393a0c3df2",
+      "sourceChanges": []
+    },
+    {
+      "scope": "Both390px room layouts: private P005 warning and exact legacyH3/H4 limits plus ordinaryH3-03 start",
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/web-tattoo-commit-phone-PzQhbN/result.json",
+      "sha256": "2f89e4bed8597c82437c19d34ca9b9f9bfe341e7b1f614dc1fed7a51b268053b",
+      "sourceChanges": []
     }
   ],
   "observedRuns": [
@@ -122,17 +141,21 @@
   "diagnosisNote": "Nemotron world/web harness output remains incomplete/unvalidated; see reviews/nemotron-world-web-harness-status.json. Root and Sol actual reproductions plus Terra repairs are trusted separately; no fabricated Nemotron acceptance.",
   "activeWorkers": [
     {
-      "name": "/root/items_lane",
-      "task": "P005 scoped newclasswarning helper/test, no sharedfile writes"
+      "name": "/root/sol_contracts",
+      "task": "I007 frozen spatial module independent review; read-only gameplay."
+    },
+    {
+      "name": "/root/robot_repair",
+      "task": "P007 next profession source selection; read-only gameplay."
     }
   ],
   "evidencePreservation": "ops/haunt-build/test_runs/robot-evidence-20261122/summary.json",
-  "lastCommittedCandidate": "23e534243d436a959dfabee986e788dc859901f6",
+  "lastCommittedCandidate": "283f0286e500b5cb82b0fdcbd11db820608125b1",
   "workingBatch": {
     "ids": [
-      "I006truth",
-      "P005warning"
+      "P006tracking",
+      "I007spatial"
     ],
-    "root": "I005 committed23e5342 with435semantic+9emulatedphonePASS. I006 D48/D52 candidate accepted by Sol54/54+6groups;root463stable+Terra2phonePASS, scopedcommit next. Luna P5T3stateless warning helper developing from existing actualmonster nodes."
+    "root": "P006 accepted consumer: root122, Sol122+8 independent groups, Terra4 browser journeys. Preparing local commit and postcommit proof. I007 frozen11/11 with independent module review active."
   }
 }

@@ -1,0 +1,39 @@
+{
+  "schema": "haunt-build/profession-tracking-repair/1",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "283f0286e500b5cb82b0fdcbd11db820608125b1",
+  "baseline_sha256": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.cjs": "23b0b55ea08ffac149e95fae6bfff5bd7d6bfadc0f809c20c55e088bece0378c",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.test.cjs": "f86ff7816c9271512a466cd2e4d117bb3297e28739b289207c708e209bebc153"
+  },
+  "final_sha256": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.cjs": "99afd18a203d74c45c9f09787b305de64026a34381220ddb539e3e3451c82335",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.test.cjs": "f01df563e5cee079b49227c7454eb044f8a0351351a7b3f7248426ea5dfcb996",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db"
+  },
+  "original_artifact_sha256": {
+    "ops/haunt-build/reviews/sol-profession-tracking-module-review.json": "6711e86398e89aefaff02a649a143b15cdfef89a9176ad94a0b1523027325501",
+    "ops/haunt-build/reviews/sol-profession-tracking-module-probe.cjs": "dc3bb16745ec041deb3068e4258a8fcbd380f28ab0bf0a4fcb57892c55e4243a",
+    "ops/haunt-build/reviews/sol-profession-tracking-module-command.log": "0df23c73d55a173d2b20baa32ba21b5f4c4e40e489908c808ab115324819221c",
+    "ops/haunt-build/profession-tracking-lane.json": "8565564d13c1493466c06498d411df9feae356c5f601da85aef09b5c05403473"
+  },
+  "evidence_sha256": {
+    "ops/haunt-build/reviews/terra-profession-tracking-baseline-probe.log": "2598d24e63f401b13fc1690d3607f1768c56c084a972c0e14e6e25c82e0e4b1e",
+    "ops/haunt-build/reviews/terra-profession-tracking-baseline-test.log": "d24bb35f544b3c666c86747b88269c9c6cfeecb7a94b07245638f0a5498dccae",
+    "ops/haunt-build/reviews/terra-profession-tracking-focused.tap": "5ae37a0702858dce19645d43c074ca5316bfdca33ecbb5e68de45b61ff194b4f"
+  },
+  "baseline_commands": [
+    "node ops/haunt-build/reviews/sol-profession-tracking-module-probe.cjs",
+    "node --test --test-concurrency=1 --test-reporter=tap gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.test.cjs"
+  ],
+  "baseline_result": "Original probe reproduced all five defects (10/10 groups); original focused module tests 11/11 passed.",
+  "repair": [
+    "Per-runtime, per-monster accepted-commit revision invalidates concurrent duplicate departure plans without preventing later real crossings; explicit reset increments a capability epoch.",
+    "Stored tracking binds state.id and scenarioId in addition to run, phase, generation and room; old shapes fail closed.",
+    "Both expiry sums rechecked before any commit state write; validation checks clock without advancing operational high-water."
+  ],
+  "focused_command": "node --test --test-concurrency=1 --test-reporter=tap gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.test.cjs gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs gameplay-dev/minotaur-scene/sandbox/content/world-effects.test.cjs gameplay-dev/minotaur-scene/sandbox/content/world-integration.test.cjs",
+  "focused_result": "64 passed, 0 failed; includes 16 tracking tests.",
+  "integration_boundary": "Prepare immediately before trusted World.crossMonster; commit only crossed:true. Module alone does not authenticate a crossing. Root consumer must preserve private projection. T3 remains pending authoritative gait; no source timing or gait invented. Independent Sol retest required."
+}
