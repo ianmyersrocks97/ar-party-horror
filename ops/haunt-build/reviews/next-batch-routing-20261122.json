@@ -1,0 +1,60 @@
+{
+  "at": "2026-11-22T02:17:17.824Z",
+  "purpose": "P004 implementation and Sol H022 source followup",
+  "recommendations": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Next HAUNT P004: implement ten source-defined map and information profession clauses in an isolated module/tests; existing Luna lane, parent owns runtime consumers.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching\",\n    \"latencyMs\": 0.226800000295043,\n    \"throughput\": \"4409 routes/s\"\n  },\n  \"matchedPattern\": \"keyword-fallback\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"testing-task\",\n      \"score\": 0.18\n    },\n    {\n      \"pattern\": \"database-task\",\n      \"score\": 0.14\n    },\n    {\n      \"pattern\": \"security-task\",\n      \"score\": 0.14\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"tester\",\n    \"confidence\": 0.95,\n    \"reason\": \"Task contains keywords matching tester specialization\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"reviewer\",\n      \"confidence\": 0.85,\n      \"reason\": \"Alternative agent for reviewer capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.95,\n    \"estimatedDuration\": \"30-60 min\",\n    \"complexity\": \"medium\"\n  },\n  \"swarmRecommendation\": null,\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"sonnet\",\n  \"confidence\": 0.7771202865847651,\n  \"uncertainty\": 0,\n  \"complexity\": 0.422,\n  \"reasoning\": \"Complexity: 42% | High-complexity indicators: integration | Confidence: 78% | Model: sonnet - Balanced capability and cost | Cost: 0.2x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"opus\",\n      \"score\": 0.633\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.15600000000000003\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 130.9000002220273,\n  \"costMultiplier\": 0.2,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Read-only Sol contract review H10 robot source events, forty-five-second shutdown, and D261 alternative; no code changes.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching (no match)\",\n    \"latencyMs\": 0.17310000024735928,\n    \"throughput\": \"5777 routes/s\"\n  },\n  \"matchedPattern\": \"no-match-default\",\n  \"matched\": false,\n  \"reason\": \"no-match-default\",\n  \"note\": \"No keyword or learned pattern matched.\",\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"bugfix-task\",\n      \"score\": 0.06\n    },\n    {\n      \"pattern\": \"swarm-task\",\n      \"score\": 0.06\n    },\n    {\n      \"pattern\": \"frontend-task\",\n      \"score\": 0.05\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"coder\",\n    \"confidence\": 0.3,\n    \"reason\": \"Nothing matched; default suggestion only. No keyword or learned pattern matched.\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"researcher\",\n      \"confidence\": 0.2,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.1,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": null,\n    \"estimatedDuration\": \"30-60 min\",\n    \"complexity\": \"medium\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"coder\",\n      \"researcher\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"opus\",\n  \"confidence\": 0.7077554079531896,\n  \"uncertainty\": 0.33433033340619045,\n  \"complexity\": 0.2897210084033613,\n  \"reasoning\": \"Complexity: 29% | Confidence: 71% | Model: opus - Most capable for complex reasoning | Cost: 1x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 1.0429956302521006\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.8242936470588237\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 162.50000055879354,\n  \"costMultiplier\": 1,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "actual": {
+    "P004": "Existing authorized Luna subscription lane /root/items_lane. Root integration plus independent Sol review.",
+    "H022Contract": "Existing authorized Sol subscription lane /root/sol_contracts. Same reviewer kept; no new paid provider."
+  },
+  "fallback": "Router keyword matches are advisory; H022 routing was no-match-default (0.3). Laya unavailable. Existing source-aware, authorized workers retained; no API spend or model switching.",
+  "orderingNote": "Sol followup was sent just before recording this routing call; future dispatches must route first."
+}

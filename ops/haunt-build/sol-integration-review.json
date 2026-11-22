@@ -1,0 +1,525 @@
+{
+  "schema": "sol-integration-review/1",
+  "generatedAt": "2026-11-22T00:53:37.167Z",
+  "base": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "preservedBaseline": "7ff83304edc7cfbc281e8ab06ee69d9b820bee9c"
+  },
+  "verdict": "FINDINGS_AND_CANDIDATE_CONTRACT_ONLY",
+  "independentReview": "Actual Grok I/queue review in progress per root; P/H later. No Grok verdict or final Sol section acceptance asserted.",
+  "verification": "Read source and modules; executed bounded pure-node reproduction probes. No gameplay edits/services/browser tests/full regression or deploy executed by Sol in this subtask.",
+  "reviewedSnapshot": [
+    {
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs",
+      "sha256": "f0425a1454322c9f5804630a1da2f53b725bf31e24203958aa867a77ad85fbf0",
+      "note": "Root may have applied repairs after the earlier finding; statuses below distinguish repro and recheck."
+    },
+    {
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs",
+      "sha256": "87ad199f71402ab772ff685de785cbd9a880571254e61acad7158ae58e5f878d",
+      "note": "Root may have applied repairs after the earlier finding; statuses below distinguish repro and recheck."
+    },
+    {
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json",
+      "sha256": "e6607af216eb5aa3f48cb4a45182af668286bfb8bbd746888ceb1e81ab2addfc",
+      "note": "Root may have applied repairs after the earlier finding; statuses below distinguish repro and recheck."
+    },
+    {
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json",
+      "sha256": "cc709f3de177d40b6ab33b8d75a52fe8c43fea1a29ec3e5f024590fc49f257ea",
+      "note": "Root may have applied repairs after the earlier finding; statuses below distinguish repro and recheck."
+    },
+    {
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs",
+      "sha256": "20721f02e8094e17164c633c5743809d0753542d92282157de336350517673ed",
+      "note": "Root may have applied repairs after the earlier finding; statuses below distinguish repro and recheck."
+    },
+    {
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json",
+      "sha256": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e",
+      "note": "Root may have applied repairs after the earlier finding; statuses below distinguish repro and recheck."
+    },
+    {
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs",
+      "sha256": "6df491ef7f9fd91f52608f612f24b22042d031487f607ba2fb4b565e1e6a429f",
+      "note": "Root may have applied repairs after the earlier finding; statuses below distinguish repro and recheck."
+    },
+    {
+      "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "note": "Root may have applied repairs after the earlier finding; statuses below distinguish repro and recheck."
+    },
+    {
+      "file": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+      "sha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+      "note": "Root may have applied repairs after the earlier finding; statuses below distinguish repro and recheck."
+    },
+    {
+      "file": "sim/part2/hidden_files/gap-lane-07-haunt-recipe-minotaur-fleshed-20261110.md",
+      "sha256": "9c2f5afa1502c37cb264eacd75da6ca94f0549dd3d5938292510a3dcfed99052",
+      "note": "Root may have applied repairs after the earlier finding; statuses below distinguish repro and recheck."
+    },
+    {
+      "file": "sim/part2/hidden_files/gap-lane-01-roguelite-fleshed-20261110.md",
+      "sha256": "4b5a0d09014e98151d45c0cdfebadca5c19d93a03e8856bccac917184be341fb",
+      "note": "Root may have applied repairs after the earlier finding; statuses below distinguish repro and recheck."
+    }
+  ],
+  "findings": [
+    {
+      "id": "SOL-INT-001",
+      "severity": "high",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs",
+      "line": 10,
+      "kind": "exposure",
+      "observed": "Original available admitted every T1 including blocked expansions and a partial Locksmith T2 override.",
+      "reproduction": {
+        "before": {
+          "expansion101": [
+            1
+          ],
+          "locksmith4": [
+            1,
+            2
+          ]
+        },
+        "rechecked": {
+          "expansion101": [],
+          "locksmith4": [
+            1
+          ]
+        }
+      },
+      "status": "ROOT_REPAIR_OBSERVED_NOT_FINAL_ACCEPTED",
+      "required": "Keep original legacy27 T1 compatibility separately labeled. Source-only rows remain read-only. Higher-tier exposure needs wired-complete behavior and actual review/test evidence."
+    },
+    {
+      "id": "SOL-INT-002",
+      "severity": "high",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs",
+      "line": 119,
+      "kind": "source-effect",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 871
+      },
+      "observed": "P62 T3 Health-only food gift returns {health:20,sanity:0}; source explicitly says teammate ALSO recovers +10 Sanity.",
+      "reproduction": {
+        "input": {
+          "classId": "profession-62",
+          "tier": 3,
+          "self": false,
+          "type": {
+            "tags": [
+              "food"
+            ]
+          },
+          "health": 30,
+          "sanity": 0
+        },
+        "actual": {
+          "health": 20,
+          "sanity": 0
+        },
+        "expectedUnderRootHealthInterpretation": {
+          "health": 20,
+          "sanity": 10
+        }
+      },
+      "status": "OPEN_AT_LAST_PROBE",
+      "required": "Produce T3 Sanity bonus independent of base sanity >0 AND apply bonus when base sanity is zero. Root accepts Health-only interpretation for T1/T2 extra heal, to be recorded as interpretation not literal source wording."
+    },
+    {
+      "id": "SOL-INT-003",
+      "severity": "high",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs",
+      "line": 83,
+      "kind": "integration-hook",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 871
+      },
+      "observed": "Item module calls existing professions.healingBonuses, so higher tier effects require that delegated function to become tier-aware; simply wiring damage/melee through tier-runtime is insufficient.",
+      "status": "ROOT_REPAIR_PLANNED_NOT_RECHECKED",
+      "required": "One authoritative healing delegate using actor.professionTier, canonical item tags and zero-base-stat riders; test Tier2/3 via actual item use command, not only P helper."
+    },
+    {
+      "id": "SOL-INT-004",
+      "severity": "high",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs",
+      "line": 19,
+      "kind": "atomicity",
+      "observed": "Original configure level2 throws after mutating progression level to2.",
+      "reproduction": {
+        "before": {
+          "error": "Lab profile level must be 1, 5 or 10",
+          "levelAfter": 2
+        },
+        "rechecked": {
+          "error": "Lab profile level must be 1, 5 or 10",
+          "levelAfter": 1
+        }
+      },
+      "status": "ROOT_REPAIR_OBSERVED_NOT_FINAL_ACCEPTED",
+      "required": "Retain validate-before-mutation and run equivalent command/profile-store regression."
+    },
+    {
+      "id": "SOL-INT-005",
+      "severity": "high",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs",
+      "line": 149,
+      "kind": "ordering-and-real-input",
+      "source": {
+        "file": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+        "line": 314
+      },
+      "observed": "speak true name assigns validSince then snapshot tick can reset stage2 if role holds are not already present. This couples a valid name intent to premature overlap measurement and makes same-phone pointer-hold + button-click flow impractical.",
+      "status": "OPEN_REPAIR_PIPELINE",
+      "required": "Separate name intent from started-overlap clock; only set validSince once full valid roles exist. Preserve genuine started-attempt break reset. Verify actual browser flow present/name -> caller hold while other player circles."
+    },
+    {
+      "id": "SOL-INT-006",
+      "severity": "high",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs",
+      "line": 92,
+      "kind": "simultaneous-hold",
+      "source": {
+        "file": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+        "line": 314
+      },
+      "observed": "Cut timer uses individual startedAt before light begins. Cut held3s alone, light begins at3000ms, cut confirms immediately with zero lit cut time; light5s later completes.",
+      "reproduction": {
+        "cutStartMs": 0,
+        "lightStartMs": 3000,
+        "cutConfirmMs": 3000,
+        "cutComplete": true,
+        "lightConfirmMs": 8000,
+        "lifecycle": "COMPLETE"
+      },
+      "status": "OPEN_REPAIR_PIPELINE",
+      "required": "Entire cut3s must accrue under live light, with attempt actor/holdId/seq identity. Light must remain continuous through cut and required5s. Source does not require all light time to begin simultaneously; do not overconstrain it unnecessarily."
+    },
+    {
+      "id": "SOL-INT-007",
+      "severity": "high",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs",
+      "line": 121,
+      "kind": "partial-source-route",
+      "source": {
+        "file": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+        "line": 303
+      },
+      "observed": "h3-name-taken has no candidate payload/correctness and always sets takenNamed=true. Evidence actions lack anchor-instance conditions. Capture/free/freeze/solo setup absent; H3-01 not represented.",
+      "status": "PARTIAL_SLICE_ONLY",
+      "required": "Keep DEV correct-answer/no-capture label and no complete H3-03 coverage claim. Next dependency batch supplies typed states, evidence instances, Taken correctness, wrong-name tier, and source solo No-Traitor configuration."
+    },
+    {
+      "id": "SOL-INT-008",
+      "severity": "high",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs",
+      "line": 44,
+      "kind": "future-full-haunt-boundary",
+      "source": {
+        "file": "sim/part2/hidden_files/gap-lane-01-roguelite-fleshed-20261110.md",
+        "line": 389
+      },
+      "observed": "setup resets per-haunt pools and counters. Calling start for each round would refill Tattoo/Insurance/athlete/abilities, contrary to per-haunt source.",
+      "status": "CONTRACT_REQUIRED_BEFORE_CAMPAIGN",
+      "required": "Haunt-start setup once; separate round-start function with new roundKey for per-round Investor/Streamer/Coach/Retail windows only."
+    },
+    {
+      "id": "SOL-INT-009",
+      "severity": "medium",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs",
+      "line": 14,
+      "kind": "fixture-versus-earned-profile",
+      "source": {
+        "file": "sim/part2/hidden_files/gap-lane-01-roguelite-fleshed-20261110.md",
+        "line": 389
+      },
+      "observed": "fixture marks all owned professions played with production-shaped profile. It is acceptable only as explicit DEV simulation stored separately from earned progression.",
+      "status": "ROOT_FIXTURE_STORE_PLANNED",
+      "required": "DEV_FIXTURE kind/schema and distinct authoritative store namespace; no XP, real played receipt or full-haunt earned claim from finale fixtures."
+    },
+    {
+      "id": "SOL-INT-010",
+      "severity": "medium",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json",
+      "line": 1,
+      "kind": "coverage",
+      "observed": "45 newly sourced tier records all PENDING_DEPENDENCY; source presence is useful progress but no runtime consuming hooks exist.",
+      "status": "READ_ONLY_SOURCE",
+      "required": "Import into ledger/source browser without adding selectable playable professions until hooks exist."
+    }
+  ],
+  "exposure": {
+    "legacyTier1Compatibility": [
+      "profession-1:T1",
+      "profession-4:T1",
+      "profession-5:T1",
+      "profession-6:T1",
+      "profession-11:T1",
+      "profession-14:T1",
+      "profession-21:T1",
+      "profession-22:T1",
+      "profession-23:T1",
+      "profession-24:T1",
+      "profession-26:T1",
+      "profession-37:T1",
+      "profession-46:T1",
+      "profession-47:T1",
+      "profession-52:T1",
+      "profession-62:T1",
+      "profession-67:T1",
+      "profession-69:T1",
+      "profession-70:T1",
+      "profession-71:T1",
+      "profession-75:T1",
+      "profession-90:T1",
+      "profession-94:T1",
+      "profession-95:T1",
+      "profession-97:T1",
+      "profession-99:T1",
+      "profession-100:T1"
+    ],
+    "higherTierCandidates": {
+      "T2": [
+        "profession-5:T2",
+        "profession-6:T2",
+        "profession-11:T2",
+        "profession-14:T2",
+        "profession-21:T2",
+        "profession-22:T2",
+        "profession-23:T2",
+        "profession-24:T2",
+        "profession-37:T2",
+        "profession-46:T2",
+        "profession-47:T2",
+        "profession-52:T2",
+        "profession-62:T2",
+        "profession-67:T2",
+        "profession-69:T2",
+        "profession-70:T2",
+        "profession-71:T2",
+        "profession-75:T2",
+        "profession-90:T2",
+        "profession-94:T2",
+        "profession-95:T2",
+        "profession-97:T2",
+        "profession-99:T2",
+        "profession-100:T2"
+      ],
+      "T3": [
+        "profession-6:T3",
+        "profession-21:T3",
+        "profession-22:T3",
+        "profession-62:T3",
+        "profession-67:T3",
+        "profession-69:T3",
+        "profession-70:T3",
+        "profession-75:T3",
+        "profession-90:T3",
+        "profession-94:T3",
+        "profession-97:T3"
+      ]
+    },
+    "higherTierCandidateCount": 35,
+    "gate": "Every effect wired, original-source assertion and negative path through real lab command, actual independent review verdict and root integration evidence. Candidate is not verified count.",
+    "locksmithT2": "Only a separately labeled C-supported DEV hold modifier after root consumer tests; full source tier remains partial.",
+    "sourceOnly": [
+      "profession-101:T1-T3",
+      "profession-102:T1-T3",
+      "profession-103:T1-T3",
+      "profession-104:T1-T3",
+      "profession-105:T1-T3",
+      "all45-profession-tiers-batch2"
+    ]
+  },
+  "profileContract": {
+    "fixtureKind": "DEV_FIXTURE",
+    "fixtureSchema": "haunt-lab-profile/1-candidate",
+    "separateFromEarned": true,
+    "levels": [
+      1,
+      5,
+      10
+    ],
+    "passiveTierEcCost": 0,
+    "authoritativePlayedEvent": "future full-haunt Debrief receipt only, never finale completion",
+    "noGeneratedXp": true
+  },
+  "lifecycle": {
+    "version": "full-haunt-lifecycle/1-candidate",
+    "statePath": "state.extensions.campaign",
+    "phases": [
+      "PREP",
+      "R1",
+      "BREATHER_1",
+      "R2",
+      "BREATHER_2",
+      "R3",
+      "DEBRIEF",
+      "COMPLETE"
+    ],
+    "terminalAlternatives": [
+      "FAILED",
+      "STOPPED"
+    ],
+    "fields": [
+      "schema",
+      "runId",
+      "generation",
+      "mode",
+      "sourceHauntId",
+      "phase",
+      "round",
+      "roundKey",
+      "partyAtStart",
+      "completedRounds",
+      "seedState",
+      "pendingOutcome",
+      "receiptIds"
+    ],
+    "commands": [
+      "startCampaign",
+      "existing-source-actions",
+      "advanceBreather-host-only",
+      "all-stop",
+      "validated-resume"
+    ],
+    "completionGuard": "Only source-handler outcomes in ordered R1/R2/R3 then Debrief can emit fullHauntCompleted/played receipt; DEV_FINALE or DEV director stimulus cannot mint earned profile progress.",
+    "counterScopes": {
+      "haunt": [
+        "Tattoo pool",
+        "Insurance saves",
+        "athlete recovery",
+        "per-haunt abilities",
+        "first-discovery anti-farm"
+      ],
+      "round": [
+        "Investor start coins",
+        "Streamer first Sanity damage",
+        "Coach rally",
+        "Retail hint uses"
+      ],
+      "phase": [
+        "source-defined one-phase items only"
+      ]
+    },
+    "timingPolicy": "No invented round durations, wave intervals or breather endpoint; retain exact DRAFT/PROPOSED source numbers and explicitly missing parameters.",
+    "sourceRefs": [
+      {
+        "file": "sim/part2/hidden_files/gap-lane-01-roguelite-fleshed-20261110.md",
+        "lines": [
+          11,
+          25,
+          40,
+          80,
+          133,
+          389
+        ]
+      },
+      {
+        "file": "sim/part2/hidden_files/gap-lane-07-haunt-recipe-minotaur-fleshed-20261110.md",
+        "lines": [
+          514,
+          517,
+          522,
+          550,
+          580,
+          607
+        ]
+      }
+    ],
+    "nextFiles": [
+      "gameplay-dev/minotaur-scene/sandbox/content/campaign-lifecycle.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/campaign-lifecycle.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/campaign-definitions.json"
+    ]
+  },
+  "h3Dependencies": [
+    {
+      "id": "H3-source-evidence-v1",
+      "status": "PENDING_DEPENDENCY",
+      "requires": "Three authoritative evidence instances with named placement, collected once by actor at instance; no invented H9-fragment semantics."
+    },
+    {
+      "id": "H3-taken-identity-v1",
+      "status": "PENDING_DEPENDENCY",
+      "requires": "Candidate identity command evaluated against authoritative Taken state; wrong name tier gain; no always-correct production action."
+    },
+    {
+      "id": "H3-seal-vent-v1",
+      "status": "PENDING_DEPENDENCY",
+      "requires": "H3-01 descriptor; named vent5s Hold, ward-equipped actor, source simultaneous mirror/name/free prerequisites; vent not boardable by hand."
+    },
+    {
+      "id": "H3-web-reel-free-v1",
+      "status": "PENDING_DEPENDENCY",
+      "requires": "Typed pulled player/monster node; different free teammate tap frees; suppression never auto-frees."
+    },
+    {
+      "id": "H3-freeze-los-v1",
+      "status": "PENDING_DEPENDENCY",
+      "requires": "LOS+stillness3s beam, shortened2s after moult; break LOS prevents freeze; typed frozen state."
+    },
+    {
+      "id": "H3-thaw-duration",
+      "status": "SPEC_BLOCKED_PARAMETER",
+      "requires": "Supplied L02 extract says DRAFT hold-tap/simultaneous touch with no numeric duration. Do not invent one; keep teammate tap-free Web Reel independent."
+    },
+    {
+      "id": "H3-free-party-v1",
+      "status": "PENDING_DEPENDENCY",
+      "requires": "Final source predicate counts all free players at mirror, not all living once capture states exist."
+    },
+    {
+      "id": "H3-solo-no-traitor-v1",
+      "status": "PENDING_DEPENDENCY",
+      "requires": "Declare before start: Director caller, no Hidden Traitor vote, proof+banish only; fixture state no new lore."
+    }
+  ],
+  "nextSourceGroup": {
+    "name": "The Tribute Is Due",
+    "source": "sim/part2/hidden_files/gap-lane-07-haunt-recipe-minotaur-fleshed-20261110.md",
+    "readiness": "Most detailed local R1/R2/R3 source group, NOT fully parameter-resolved; implement lifecycle and unblocked mechanics now.",
+    "readyDependencies": [
+      "R1 calf entities counts2/player,5solo,20HP/10damage",
+      "straight charge/sidestep2s-stumble",
+      "thread/Ganesh blocked-path lesson",
+      "R2 waves6/player grouped10,15solo=10+5",
+      "single Minotaur pass per wave",
+      "board/reboard2s50HP",
+      "carry3s delivery with same-node witness",
+      "named thread path"
+    ],
+    "scopedSpecBlockers": [
+      {
+        "id": "L07-fall-window",
+        "ref": "178-202",
+        "question": "10s proposed down versus locked2s generic stun; sim b2-09 blocked note mentions1s but detailed source conflict is2s."
+      },
+      {
+        "id": "L07-breather-endpoint",
+        "ref": "522",
+        "question": "30-60s range, no selected endpoint."
+      },
+      {
+        "id": "L07-round-end-predicates",
+        "ref": "550-606",
+        "question": "Counts and teaching/pacing targets alone do not completely specify end predicate; do not convert R1 target2 deliveries into a mandatory cap/end gate."
+      },
+      {
+        "id": "L07-false-offering-supply",
+        "ref": "100-113",
+        "question": "2of10 false while10 true still required; replacement/extra spawn supply unspecified."
+      }
+    ],
+    "distinction": "Do not substitute H0-01 3falls win; source L07:466-509 distinguishes same-monster haunts."
+  },
+  "ownedFiles": [
+    "ops/haunt-build/sol-integration-review.json",
+    "ops/haunt-build/contracts-v2.md"
+  ]
+}

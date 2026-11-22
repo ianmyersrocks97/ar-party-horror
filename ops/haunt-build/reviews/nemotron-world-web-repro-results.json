@@ -1,0 +1,229 @@
+{
+  "artifact": "nemotron-world-web-repro",
+  "model": "NVIDIA Nemotron Super",
+  "workdir": "D:/AR-Party-Horror",
+  "checkedFiles": [
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs:131-172,176-235",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs:179-216",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs:60-318",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs:1-79",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs:1-46",
+    "gameplay-dev/minotaur-scene/sandbox/content/item-effects-batch2.json"
+  ],
+  "sourceHashes": {
+    "world-effects.cjs": "6bd5a88fc59a818f11f7edc5f095ff86f1694e953f480dd4a892a0a66c78bbd6",
+    "world-runtime.cjs": "7a5517eb49434d1fe6c6d526dc639ff5615790bb5cea95ef078f521aba9b8f22",
+    "web-haunts.cjs": "8c71fc2ca13393ab711b06dcb8f36e4ad504b8708a0f66cd1e5f0804a287b7b6",
+    "web-haunts.test.cjs": "49a1a182cdf1c67473717adb7fb7060c72b281d3b9e57770128695f46f591a14",
+    "web-haunt-definitions.json": "860fd28ecccf68b832734c070f939aec31557d72e517c358eb4cb27e2fbb5a9e",
+    "runtime.cjs": "846bc517d74d3dbe73f348e19f17ff3d93ce3d35d996932762732d6c837d6389",
+    "contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "item-effects-batch2.json": "f3041bc1d378f8c211e6522adeb7feecdb209fb150c587afca0f7a9c7f422af7"
+  },
+  "probes": [
+    {
+      "id": "NEM-WWW-01",
+      "defect": "world-clock race: preparedAt exact equality check too strict",
+      "source": "world-effects.cjs:168,183"
+    },
+    {
+      "id": "NEM-WWW-02",
+      "defect": "H3-01 phase1 completes without phase reporters",
+      "source": "web-haunts.cjs:60-89"
+    },
+    {
+      "id": "NEM-WWW-03",
+      "defect": "h3-web-reel available in phase 1 (before hunter phase)",
+      "source": "web-haunts.cjs:231-240"
+    },
+    {
+      "id": "NEM-WWW-04",
+      "defect": "monster move mouth->spine leaves captive WEB_REELED at mouth",
+      "source": "web-haunts.cjs:303-311"
+    },
+    {
+      "id": "NEM-WWW-05",
+      "defect": "tap-free requires helper at monster node (impossible if helper elsewhere)",
+      "source": "web-haunts.cjs:242-250"
+    },
+    {
+      "id": "NEM-WWW-06",
+      "defect": "thaw records null duration, no invented timer",
+      "source": "web-haunts.cjs:264-272"
+    },
+    {
+      "id": "NEM-WWW-07",
+      "defect": "confirm tick freezes holder before hold validation",
+      "source": "web-haunts.cjs:141-205"
+    }
+  ],
+  "results": {
+    "checks": [
+      {
+        "name": "NEM-WWW-01 plan captured at now=0",
+        "pass": true,
+        "extra": {
+          "plan": {
+            "sourceId": "D04",
+            "actorId": "a",
+            "itemId": "r2-d04-01",
+            "target": "self",
+            "targetId": null,
+            "phaseId": "world-session",
+            "generation": 1,
+            "source": {
+              "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+              "line": 61,
+              "sourceHash": "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779"
+            }
+          }
+        }
+      },
+      {
+        "name": "NEM-WWW-01 apply fails after clock advance",
+        "pass": true,
+        "extra": {
+          "message": "World item state changed after preparation"
+        }
+      },
+      {
+        "name": "NEM-WWW-01 apply threw",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "NEM-WWW-01 apply succeeds when clock stable between prepare and apply",
+        "pass": false,
+        "extra": {}
+      },
+      {
+        "name": "NEM-WWW-02 vent seal completed",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "NEM-WWW-02 all 3 evidence collected",
+        "pass": true,
+        "extra": {
+          "count": 3
+        }
+      },
+      {
+        "name": "NEM-WWW-02 correct Taken named",
+        "pass": true,
+        "extra": {
+          "nameCorrect": true
+        }
+      },
+      {
+        "name": "NEM-WWW-02 H3-01 phase1 banishes WITHOUT any phase reporter",
+        "pass": true,
+        "extra": {
+          "lifecycle": "COMPLETE"
+        }
+      },
+      {
+        "name": "NEM-WWW-02 status BANISHED without reporter",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "NEM-WWW-02 no enterHunter/enterMoult was called",
+        "pass": true,
+        "extra": {
+          "note": "phase reporter capability never created or passed"
+        }
+      },
+      {
+        "name": "NEM-WWW-03 Web Reel works in phase 1",
+        "pass": true,
+        "extra": {
+          "status": "WEB_REELED"
+        }
+      },
+      {
+        "name": "NEM-WWW-03 p1 moved to monster node mouth",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "NEM-WWW-04 p1 WEB_REELED at mouth",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "NEM-WWW-04 monster now at spine",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "NEM-WWW-04 p1 still WEB_REELED at mouth (captive left behind)",
+        "pass": true,
+        "extra": {
+          "status": "WEB_REELED",
+          "nodeRole": "mouth"
+        }
+      },
+      {
+        "name": "NEM-WWW-05 tap-free blocked when helper not at monster node",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "NEM-WWW-06 phase is now 2",
+        "pass": true,
+        "extra": {
+          "phase": 2
+        }
+      },
+      {
+        "name": "NEM-WWW-06 p1 FROZEN",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "NEM-WWW-06 thaw pending recorded",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "NEM-WWW-06 thaw duration is null (source blocker, not defect)",
+        "pass": true,
+        "extra": {
+          "durationMs": null
+        }
+      },
+      {
+        "name": "NEM-WWW-06 thaw durationStatus SOURCE_DRAFT_UNSET",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "NEM-WWW-06 thaw confirm frees p1",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "NEM-WWW-07 p1 FROZEN",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "NEM-WWW-07 thaw hold exists before confirm",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "NEM-WWW-07 thaw confirm succeeds (p0 still FREE at confirm time)",
+        "pass": true,
+        "extra": {}
+      }
+    ],
+    "failures": [
+      {
+        "name": "NEM-WWW-01 apply succeeds when clock stable between prepare and apply",
+        "extra": {}
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+    "artifact":  "terra-haunt-repair",
+    "workdir":  "D:/AR-Party-Horror",
+    "scope":  "H4-01 and unpossessed H4-02 timing; not full haunts",
+    "review":  "Grok acceptance not assumed",
+    "behavior":  [
+                     "Seance intent precedes valid overlap",
+                     "Cut requires three seconds of live light overlap; earlier continuous light counts toward five seconds",
+                     "Successful cutter may release; light interruption resets"
+                 ],
+    "files":  {
+                  "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs":  "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+                  "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.test.cjs":  "fc87ed7081a122915f8e79db8d451341fade91a478a76df2a9c07a8447edde3c"
+              },
+    "tests":  [
+                  {
+                      "exitCode":  0,
+                      "command":  "node --test gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.test.cjs gameplay-dev/minotaur-scene/sandbox/content/campaign-integration.test.cjs",
+                      "logSha256":  "a570b292ccd6652df084142a87bffc2df5874ee46ba77022bbffe06eaf24bb3f",
+                      "log":  "✔ D100 room scope, D169 exact party mean, retries and costs on runtime: minotaur-room-a (10.6508ms)\r\n✔ D239 exact nap boundary, increased damage, STOP and fresh reset: minotaur-room-a (5.6406ms)\r\n✔ tiers unlock through commands, affect real item healing and retain use counts on reconnect: minotaur-room-a (7.3676ms)\r\n✔ 43-instance saves migrate exactly without modifying old bytes: minotaur-room-a (6.1028ms)\r\n✔ D100 room scope, D169 exact party mean, retries and costs on runtime: minotaur-room-b (4.5423ms)\r\n✔ D239 exact nap boundary, increased damage, STOP and fresh reset: minotaur-room-b (4.7567ms)\r\n✔ tiers unlock through commands, affect real item healing and retain use counts on reconnect: minotaur-room-b (6.2076ms)\r\n✔ 43-instance saves migrate exactly without modifying old bytes: minotaur-room-b (5.3594ms)\r\n✔ invalid lab level never mutates profile, partial expansion tiers never become selectable (2.4541ms)\r\n✔ H4-01 phone order preserves intent until full coverage and counts exactly five seconds (17.8938ms)\r\n✔ H4-02 pre-light cut earns no overlap; exact boundaries and early cutter release (8.0174ms)\r\n✔ H4-02 earlier continuous light counts, but cut still needs three lit seconds (3.4859ms)\r\n✔ H4-02 light release after cut resets progress and a retry requires fresh holds (7.4961ms)\r\n✔ H4-02 identity replacement and disconnect/reconnect cannot inherit progress (3.4046ms)\r\n✔ H4-01 interrupted valid attempt resets on timeout, reconnect requires new intent and STOP is terminal (9.8812ms)\r\n✔ H4-01 replacing a live circle hold resets the started attempt (2.3339ms)\r\n✔ H4-02 timeout and STOP clear live holds and never complete (3.1245ms)\r\n✔ H3-03 requires proof, correct naming, the whole party at the mirror and active beast suppression minotaur-room-a (3.5124ms)\r\n✔ H4-01 reaches banish only after carrier, true name, circle and mirror light minotaur-room-a (7.0118ms)\r\n✔ H4-01 circle interruption returns to Stage 2 and requires a fresh attempt minotaur-room-a (2.5417ms)\r\n✔ H4-02 completes only the concurrent 3s cut and 5s light route minotaur-room-a (3.7657ms)\r\n✔ H4-02 interruption, stale input and disconnect reset the active attempt minotaur-room-a (2.8472ms)\r\n✔ H3-03 requires proof, correct naming, the whole party at the mirror and active beast suppression minotaur-room-b (2.1735ms)\r\n✔ H4-01 reaches banish only after carrier, true name, circle and mirror light minotaur-room-b (4.9238ms)\r\n✔ H4-01 circle interruption returns to Stage 2 and requires a fresh attempt minotaur-room-b (2.4201ms)\r\n✔ H4-02 completes only the concurrent 3s cut and 5s light route minotaur-room-b (3.3805ms)\r\n✔ H4-02 interruption, stale input and disconnect reset the active attempt minotaur-room-b (1.9702ms)\r\n✔ H4-02 deterministic replay produces the same terminal events (8.2291ms)\r\n✔ H4-01 deterministic replay produces the same terminal events (6.4071ms)\r\n✔ H3-03 deterministic replay produces the same terminal events (4.3607ms)\r\nℹ tests 30\r\nℹ suites 0\r\nℹ pass 30\r\nℹ fail 0\r\nℹ cancelled 0\r\nℹ skipped 0\r\nℹ todo 0\r\nℹ duration_ms 204.2684\r\n"
+                  }
+              ]
+}

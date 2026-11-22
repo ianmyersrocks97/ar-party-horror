@@ -1,0 +1,30 @@
+{
+  "schema": "haunt-campaign-definitions/1",
+  "phases": ["PREP", "R1", "BREATHER_1", "R2", "BREATHER_2", "R3", "DEBRIEF", "COMPLETE", "FAILED", "STOPPED", "DEV_FINALE"],
+  "definitions": [
+    {
+      "id": "campaign.tribute-is-due.draft",
+      "sourceHauntId": null,
+      "sourceHauntName": "The Tribute Is Due",
+      "status": "DESIGN DRAFT",
+      "sourceRefs": [
+        { "path": "sim/part2/hidden_files/gap-lane-01-roguelite-fleshed-20261110.md", "sha256": "4B5A0D09014E98151D45C0DFEBA6DAC5C19D93A03E8856BCCAC917184BE341FB", "lines": "11,25-46,80,133" },
+        { "path": "sim/part2/hidden_files/gap-lane-07-haunt-recipe-minotaur-fleshed-20261110.md", "sha256": "9C2F5AFA1502C37CB264EACD75DA6CA94F0549DD3D5938292510A3DCFED99052", "lines": "514-644" }
+      ],
+      "roundSourceRefs": {
+        "R1": [{ "path": "sim/part2/hidden_files/gap-lane-07-haunt-recipe-minotaur-fleshed-20261110.md", "sha256": "9C2F5AFA1502C37CB264EACD75DA6CA94F0549DD3D5938292510A3DCFED99052", "lines": "550-570" }],
+        "R2": [{ "path": "sim/part2/hidden_files/gap-lane-07-haunt-recipe-minotaur-fleshed-20261110.md", "sha256": "9C2F5AFA1502C37CB264EACD75DA6CA94F0549DD3D5938292510A3DCFED99052", "lines": "571-590" }],
+        "R3": [{ "path": "sim/part2/hidden_files/gap-lane-07-haunt-recipe-minotaur-fleshed-20261110.md", "sha256": "9C2F5AFA1502C37CB264EACD75DA6CA94F0549DD3D5938292510A3DCFED99052", "lines": "62-65,178-202,591-644" }]
+      },
+      "parameters": {
+        "breatherDurationMs": { "value": null, "status": "SPEC_BLOCKED_RANGE", "source": "L07:522 gives 30-60 seconds; endpoint is not selected." },
+        "R1CompletionPredicate": { "value": null, "status": "PENDING_DEPENDENCY", "source": "L07:550-570 describes learning beats but does not lock a round-clear predicate." },
+        "R2CompletionPredicate": { "value": null, "status": "PENDING_DEPENDENCY", "source": "L07:571-590 describes wave pressure but does not lock a round-clear predicate." },
+        "R3CompletionPredicate": { "value": null, "status": "SPEC_BLOCKED_ROUTES", "source": "L07:98-113 conflict: two false offerings in a ten-item pool while the main win requires ten true offerings; replacement sourcing is unresolved. Fell window also conflicts with the locked stun; see L07:178-202." },
+        "xpFormula": { "value": null, "status": "OUT_OF_SCOPE_NO_FORMULA" }
+      },
+      "progressionReceiptEligible": true,
+      "claim": "Lifecycle infrastructure only. A complete source-matched playable haunt is not established by this definition."
+    }
+  ]
+}

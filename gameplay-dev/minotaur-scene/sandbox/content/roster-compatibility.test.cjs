@@ -22,8 +22,8 @@ for(const scenario of C.scenarios)test(`${scenario.title}: every selectable clas
     rt.acquire('actor',itemId);rt.damage('friend','health',50);rt.damage('friend','sanity',50);
     const before={health:rt.state.players.friend.health,sanity:rt.state.players.friend.sanity};
     rt.use('actor',itemId,'player:friend');
-    const boostedHealth=['profession-46','profession-52','profession-62'].includes(profession.id)?10:0;
-    const boostedSanity=['profession-47','profession-52','profession-62'].includes(profession.id)?10:0;
+    const boostedHealth=['profession-7','profession-10','profession-46','profession-52','profession-62'].includes(profession.id)?10:0;
+    const boostedSanity=['profession-10','profession-47','profession-52'].includes(profession.id)?10:0;
     assert.equal(rt.state.players.friend.health,before.health+20+boostedHealth,`${profession.name}: Health`);
     assert.equal(rt.state.players.friend.sanity,before.sanity+10+boostedSanity,`${profession.name}: Sanity`);
     const held=JSON.stringify(rt.state.players.actor.inventory),uses=rt.state.items[itemId].uses;

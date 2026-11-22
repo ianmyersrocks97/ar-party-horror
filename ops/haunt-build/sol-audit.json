@@ -1,0 +1,975 @@
+{
+  "version": "sol-audit/1",
+  "generatedAt": "2026-11-22T00:36:39.299Z",
+  "base": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "master",
+    "head": "4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76"
+  },
+  "verification": "Read-only source/runtime audit; no gameplay test, browser, service, deploy, commit or review pass claimed by Sol.",
+  "sources": [
+    {
+      "file": "HAUNT-DEVELOPMENT.md",
+      "sha256": "d7338e651236c7267a96b4e4a53871184ca09791ee328d10677fb21dc9fc36ae"
+    },
+    {
+      "file": "gameplay-dev/full-roster-20261121/Horror Assets Full List.md",
+      "sha256": "fd255894ee376fda6a69d94927a91e7e6d4d41ffc4da36f941c9123a094d95cf"
+    },
+    {
+      "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+    },
+    {
+      "file": "gameplay-dev/full-roster-20261121/build-roster.cjs",
+      "sha256": "45b206c6e85575ead9bab0679380ba974e1311b45e503aef8ceafe696c8b07f6"
+    },
+    {
+      "file": "gameplay-dev/full-roster-20261121/integration-decisions.json",
+      "sha256": "58b1746630ce48ae2589d45ca118f4518ed9ffdf423370990e6a556570c40c25"
+    },
+    {
+      "file": "gameplay-dev/full-roster-20261121/roster-audit.json",
+      "sha256": "f2f4a426e69bc713e3754890042a649d90684497d089bb1f2da2caca9aed79c2"
+    },
+    {
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/full-roster.json",
+      "sha256": "f1a244ab511a9985d226132de153e4e1b80b7f0cf12a8b28c87f3fed72b05235"
+    },
+    {
+      "file": "sim/part2/Build-Plan-Professions-Bodycam-Filter-20261111.md",
+      "sha256": "012695ad2fb971e854662e072aa39c8beb8487120d556eee5cbde8aed29bac16"
+    },
+    {
+      "file": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+      "sha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb"
+    },
+    {
+      "file": "sim/part2/hidden_files/gap-lane-07-haunt-recipe-minotaur-fleshed-20261110.md",
+      "sha256": "9c2f5afa1502c37cb264eacd75da6ca94f0549dd3d5938292510a3dcfed99052"
+    },
+    {
+      "file": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+      "sha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+    },
+    {
+      "file": "sim/part2/hidden_files/gap-lane-20-economy-progression-20261110.md",
+      "sha256": "d3c2d1acdd1db346d612a02c47afe4e6003d9d4f0d44b9da0d2cfe6bc494f353"
+    },
+    {
+      "file": "sim/part2/hidden_files/gap-lane-01-roguelite-fleshed-20261110.md",
+      "sha256": "4b5a0d09014e98151d45c0cdfebadca5c19d93a03e8856bccac917184be341fb"
+    }
+  ],
+  "counts": {
+    "rosterItemRows": 574,
+    "headlineItemRows": 546,
+    "activeItemRows": 564,
+    "detailedRuleRows": 294,
+    "activeDetailedRuleRows": 284,
+    "activeRowsWithoutRosterRules": 280,
+    "coreProfessions": 100,
+    "expansionProfessions": 5,
+    "importedProfessionTiers": 300,
+    "sourceExpansionTiers": 15,
+    "totalSourceProfessionTiers": 315,
+    "runtimeItemTypes": 16,
+    "runtimeTier1Professions": 27,
+    "runtimeFinaleObjectives": 6,
+    "sourceHauntVariationIds": 34
+  },
+  "runtimeScenarios": [
+    {
+      "id": "H6-02.light-ritual",
+      "source": "S-BOSS H6",
+      "status": "DESIGN DRAFT"
+    },
+    {
+      "id": "H7-01.three-seals",
+      "source": "S-BOSS H7",
+      "status": "DESIGN DRAFT"
+    },
+    {
+      "id": "H9-01.name-and-wards",
+      "source": "S-BOSS H9",
+      "status": "DESIGN DRAFT"
+    },
+    {
+      "id": "H3-02.no-more-hiding",
+      "source": "S-BOSS H3-02",
+      "status": "DESIGN DRAFT"
+    },
+    {
+      "id": "H8-03.high-water",
+      "source": "S-BOSS H8-03",
+      "status": "DESIGN DRAFT"
+    },
+    {
+      "id": "H1-01.burn-the-darkness",
+      "source": "S-BOSS H1-01",
+      "status": "DESIGN DRAFT"
+    }
+  ],
+  "hauntSourceIds": [
+    "H0-01",
+    "H0-02",
+    "H0-03",
+    "H0-04",
+    "H1-01",
+    "H1-02",
+    "H1-03",
+    "H10-01",
+    "H10-02",
+    "H10-03",
+    "H2-01",
+    "H2-02",
+    "H2-03",
+    "H3-01",
+    "H3-02",
+    "H3-03",
+    "H4-01",
+    "H4-02",
+    "H4-03",
+    "H5-01",
+    "H5-02",
+    "H5-03",
+    "H6-01",
+    "H6-02",
+    "H6-03",
+    "H7-01",
+    "H7-02",
+    "H7-03",
+    "H8-01",
+    "H8-02",
+    "H8-03",
+    "H9-01",
+    "H9-02",
+    "H9-03"
+  ],
+  "missingRosterRuleFieldsByFamily": [
+    {
+      "family": "E",
+      "ids": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E05",
+        "E06",
+        "E07",
+        "E08",
+        "E09",
+        "E10",
+        "E11",
+        "E12",
+        "E13",
+        "E14",
+        "E15",
+        "E16",
+        "E17",
+        "E18",
+        "E19",
+        "E20",
+        "E21",
+        "E22",
+        "E23",
+        "E24",
+        "E25",
+        "E26",
+        "E27",
+        "E28",
+        "E29",
+        "E30",
+        "E31",
+        "E32",
+        "E33",
+        "E34",
+        "E35",
+        "E36",
+        "E37",
+        "E38",
+        "E39",
+        "E40",
+        "E41",
+        "E42",
+        "E43",
+        "E44",
+        "E45",
+        "E46",
+        "E47",
+        "E48",
+        "E49",
+        "E50",
+        "E51",
+        "E52",
+        "E53",
+        "E54",
+        "E55",
+        "E56",
+        "E57",
+        "E58",
+        "E59",
+        "E60",
+        "E61",
+        "E62",
+        "E63",
+        "E64",
+        "E65",
+        "E66"
+      ],
+      "classification": "SOURCE_RECOVERY_REQUIRED",
+      "note": "No complete per-ID rules in roster; source cross-references may contain contextual effects. Do not label all missing source without targeted audit. E07 and COM-08/COM-34 have partial contextual semantics elsewhere."
+    },
+    {
+      "family": "COM",
+      "ids": [
+        "COM-01",
+        "COM-02",
+        "COM-03",
+        "COM-04",
+        "COM-05",
+        "COM-06",
+        "COM-07",
+        "COM-08",
+        "COM-09",
+        "COM-10",
+        "COM-11",
+        "COM-12",
+        "COM-13",
+        "COM-14",
+        "COM-15",
+        "COM-16",
+        "COM-17",
+        "COM-18",
+        "COM-19",
+        "COM-20",
+        "COM-21",
+        "COM-22",
+        "COM-23",
+        "COM-24",
+        "COM-25",
+        "COM-26",
+        "COM-27",
+        "COM-28",
+        "COM-29",
+        "COM-30",
+        "COM-31",
+        "COM-32",
+        "COM-33",
+        "COM-34",
+        "COM-35",
+        "COM-36",
+        "COM-37",
+        "COM-38",
+        "COM-39",
+        "COM-40",
+        "COM-41",
+        "COM-42",
+        "COM-43",
+        "COM-44",
+        "COM-45",
+        "COM-46",
+        "COM-47",
+        "COM-48",
+        "COM-49",
+        "COM-50",
+        "COM-51",
+        "COM-52",
+        "COM-53",
+        "COM-54",
+        "COM-55",
+        "COM-56",
+        "COM-57",
+        "COM-58",
+        "COM-59",
+        "COM-60",
+        "COM-61",
+        "COM-62",
+        "COM-63",
+        "COM-64",
+        "COM-65",
+        "COM-66",
+        "COM-67",
+        "COM-68",
+        "COM-69",
+        "COM-70",
+        "COM-71",
+        "COM-72",
+        "COM-73",
+        "COM-74",
+        "COM-75",
+        "COM-76",
+        "COM-77",
+        "COM-78",
+        "COM-79",
+        "COM-80",
+        "COM-81",
+        "COM-82",
+        "COM-83",
+        "COM-84"
+      ],
+      "classification": "SOURCE_RECOVERY_REQUIRED",
+      "note": "No complete per-ID rules in roster; source cross-references may contain contextual effects. Do not label all missing source without targeted audit. E07 and COM-08/COM-34 have partial contextual semantics elsewhere."
+    },
+    {
+      "family": "S",
+      "ids": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S11",
+        "S12",
+        "S13",
+        "S14",
+        "S15",
+        "S16",
+        "S17",
+        "S18",
+        "S19",
+        "S20",
+        "S21",
+        "S22",
+        "S23",
+        "S24",
+        "S25",
+        "S26",
+        "S27",
+        "S28",
+        "S29",
+        "S30",
+        "S31",
+        "S32",
+        "S33",
+        "S34",
+        "S35",
+        "S36",
+        "S37",
+        "S38",
+        "S39",
+        "S40",
+        "S41",
+        "S42",
+        "S43",
+        "S44",
+        "S45",
+        "S46",
+        "S47",
+        "S48",
+        "S49",
+        "S50",
+        "S51",
+        "S52",
+        "S53",
+        "S54",
+        "S55",
+        "S56",
+        "S57",
+        "S58",
+        "S59",
+        "S60",
+        "S61",
+        "S62",
+        "S63",
+        "S64",
+        "S65",
+        "S66",
+        "S67",
+        "S68",
+        "S69",
+        "S70",
+        "S71",
+        "S72",
+        "S73",
+        "S74",
+        "S75",
+        "S76",
+        "S77",
+        "S78",
+        "S79",
+        "S80",
+        "S81",
+        "S82",
+        "S83",
+        "S84",
+        "S85",
+        "S86",
+        "S87",
+        "S88",
+        "S89",
+        "S90",
+        "S91",
+        "S92",
+        "S93",
+        "S94",
+        "S95",
+        "S96",
+        "S97",
+        "S98",
+        "S99",
+        "S100",
+        "S101",
+        "S102",
+        "S103",
+        "S104",
+        "S105",
+        "S106",
+        "S107",
+        "S108",
+        "S109",
+        "S110",
+        "S111",
+        "S112",
+        "S113",
+        "S114",
+        "S115",
+        "S116",
+        "S117",
+        "S118",
+        "S119",
+        "S120",
+        "S121",
+        "S122",
+        "S123",
+        "S124",
+        "S125",
+        "S126",
+        "S127",
+        "S128",
+        "S129",
+        "S130"
+      ],
+      "classification": "SOURCE_RECOVERY_REQUIRED",
+      "note": "No complete per-ID rules in roster; source cross-references may contain contextual effects. Do not label all missing source without targeted audit. E07 and COM-08/COM-34 have partial contextual semantics elsewhere."
+    }
+  ],
+  "expansion": [
+    {
+      "sourceId": 101,
+      "name": "Exterminator",
+      "line": 46,
+      "effect": "Bug Spray",
+      "tiers": [
+        {
+          "tier": 1,
+          "durationMs": 10000,
+          "uses": 1
+        },
+        {
+          "tier": 2,
+          "durationMs": 20000,
+          "uses": 2
+        },
+        {
+          "tier": 3,
+          "durationMs": 30000,
+          "uses": 3,
+          "rider": "Destroy one nest if its anchor is in current room; otherwise clear only"
+        }
+      ],
+      "semantics": "Tap, no hold; current-room swarm flees; T3 nest conditional, not required",
+      "dependencies": [
+        "swarm-entities",
+        "monster-room-occupancy",
+        "nest-anchors"
+      ],
+      "id": "profession-101",
+      "status": "PROPOSED",
+      "source": {
+        "file": "sim/part2/Build-Plan-Professions-Bodycam-Filter-20261111.md",
+        "line": 46
+      },
+      "usesScope": "haunt"
+    },
+    {
+      "sourceId": 102,
+      "name": "Lifeguard",
+      "line": 72,
+      "effect": "Whistle Stop",
+      "tiers": [
+        {
+          "tier": 1,
+          "durationMs": 10000,
+          "uses": 1
+        },
+        {
+          "tier": 2,
+          "durationMs": 20000,
+          "uses": 2
+        },
+        {
+          "tier": 3,
+          "durationMs": 30000,
+          "uses": 3,
+          "rider": "Rescued teammate gains 10 Sanity"
+        }
+      ],
+      "semantics": "Only while a monster chases a teammate; retarget to Lifeguard and clear teammate ping; taunt not stun",
+      "dependencies": [
+        "monster-chase-target",
+        "last-known-position-pings"
+      ],
+      "id": "profession-102",
+      "status": "PROPOSED",
+      "source": {
+        "file": "sim/part2/Build-Plan-Professions-Bodycam-Filter-20261111.md",
+        "line": 72
+      },
+      "usesScope": "haunt"
+    },
+    {
+      "sourceId": 103,
+      "name": "Zookeeper",
+      "line": 98,
+      "effect": "Enclosure",
+      "tiers": [
+        {
+          "tier": 1,
+          "durationMs": 10000,
+          "uses": 1
+        },
+        {
+          "tier": 2,
+          "durationMs": 20000,
+          "uses": 2
+        },
+        {
+          "tier": 3,
+          "durationMs": 30000,
+          "uses": 3,
+          "rider": "Contained supporting monster cannot make noise"
+        }
+      ],
+      "semantics": "Tap current room door anchor; supporting monster cannot leave room",
+      "dependencies": [
+        "supporting-monster-entities",
+        "door-containment",
+        "monster-noise"
+      ],
+      "id": "profession-103",
+      "status": "PROPOSED",
+      "source": {
+        "file": "sim/part2/Build-Plan-Professions-Bodycam-Filter-20261111.md",
+        "line": 98
+      },
+      "usesScope": "haunt"
+    },
+    {
+      "sourceId": 104,
+      "name": "Park Ranger",
+      "line": 125,
+      "effect": "Trail Signs",
+      "tiers": [
+        {
+          "tier": 1,
+          "uses": 1
+        },
+        {
+          "tier": 2,
+          "uses": 2,
+          "rider": "Prediction also gives pace"
+        },
+        {
+          "tier": 3,
+          "uses": 3,
+          "rider": "Prediction gives pace and 10s early warning"
+        }
+      ],
+      "semantics": "Director next-room prediction; uses reset per ROUND, not haunt; phone room name/trail arrow, no TV/private leak",
+      "dependencies": [
+        "deterministic-monster-route",
+        "round-boundaries",
+        "director-answer"
+      ],
+      "id": "profession-104",
+      "status": "PROPOSED",
+      "source": {
+        "file": "sim/part2/Build-Plan-Professions-Bodycam-Filter-20261111.md",
+        "line": 125
+      },
+      "usesScope": "round"
+    },
+    {
+      "sourceId": 105,
+      "name": "Pawn Shop Owner",
+      "line": 152,
+      "effect": "We Buy Anything",
+      "tiers": [
+        {
+          "tier": 1,
+          "bonusCoins": 10
+        },
+        {
+          "tier": 2,
+          "bonusCoins": 20
+        },
+        {
+          "tier": 3,
+          "bonusCoins": 30,
+          "rider": "One spent item pawned for 10 coins; relation to universal spent-flat-10 unresolved"
+        }
+      ],
+      "semantics": "Sell-side only, between rounds TV merchant; no in-round merchant access",
+      "dependencies": [
+        "pawn-transaction",
+        "between-rounds-shop"
+      ],
+      "ambiguity": "T3 spent rider duplicates already locked universal spent-flat-10; stacking/bonus for spent item not specified",
+      "id": "profession-105",
+      "status": "PROPOSED",
+      "source": {
+        "file": "sim/part2/Build-Plan-Professions-Bodycam-Filter-20261111.md",
+        "line": 152
+      },
+      "usesScope": "transaction"
+    }
+  ],
+  "ambiguities": [
+    {
+      "ids": [
+        "E28",
+        "E29",
+        "E30"
+      ],
+      "classification": "SPEC_BLOCKED",
+      "question": "No proven mapping of Laurel/Pyramid/Rune Stone names to these three IDs.",
+      "source": "gameplay-dev/full-roster-20261121/roster-audit.json"
+    },
+    {
+      "ids": [
+        "profession-61:T1",
+        "profession-61:T2",
+        "profession-61:T3"
+      ],
+      "classification": "SPEC_BLOCKED_PARAMETER",
+      "question": "2026-11-11 user line locks one denomination per minute and 20% own-money interest, but denomination amount, steal-from-each versus selection, interest frequency and tier scaling remain proposed/open. Earlier salary, Executive Cut and sim/ceo-steal take-all mechanics are superseded.",
+      "source": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md:863"
+    },
+    {
+      "ids": [
+        "profession-105:T3"
+      ],
+      "classification": "SPEC_BLOCKED_RIDER",
+      "question": "One spent pawn for 10 coins duplicates the universal locked spent pawn 10; price/uses relation unclear. T1/T2 and T3 +30 nonspent bonus source-complete.",
+      "source": "sim/part2/Build-Plan-Professions-Bodycam-Filter-20261111.md:152"
+    },
+    {
+      "ids": [
+        "D124"
+      ],
+      "classification": "SPEC_BLOCKED_PARAMETER",
+      "question": "Moon phase changes unspecified monster power set; no phase-to-power table supplied.",
+      "source": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md:181"
+    },
+    {
+      "ids": [
+        "D130"
+      ],
+      "classification": "PENDING_DEPENDENCY",
+      "question": "Needs deterministic next-event schedule/round lookahead; effect semantics supplied, not absent.",
+      "source": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md:187"
+    },
+    {
+      "ids": [
+        "H1-02"
+      ],
+      "classification": "SPEC_BLOCKED_PARAMETER",
+      "question": "3s wipe must run inside fall; shared threshold stun lasts 2s. No compatible fall-duration rule established by this audit.",
+      "source": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md:281-282"
+    },
+    {
+      "ids": [
+        "H7-01",
+        "H9-03",
+        "H4-03"
+      ],
+      "classification": "SPEC_BLOCKED_SOLO_PARAMETER",
+      "question": "Solo sequential adaptation/longer timer proposed without fully specified per-haunt timer; multiplayer branches can proceed.",
+      "source": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md:181"
+    },
+    {
+      "ids": [
+        "H5-01",
+        "H5-02",
+        "H5-03"
+      ],
+      "classification": "SPEC_BLOCKED_SOLO_BRANCH",
+      "question": "Majority-sign loss has no solo analogue; do not block multiplayer ritual/tribute branches.",
+      "source": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md:B2-04-OQ-12"
+    },
+    {
+      "ids": [
+        "H6-03",
+        "D272"
+      ],
+      "classification": "SPEC_BLOCKED_PARAMETER",
+      "question": "Silver damage/stake material and restraint counting details unresolved; locked threshold arithmetic can still be implemented.",
+      "source": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md:B2-04-OQ-13"
+    },
+    {
+      "ids": [
+        "H9-02"
+      ],
+      "classification": "SPEC_BLOCKED_LOSS_BRANCH",
+      "question": "Wrong Circle Vote fairy takes voted player: downed, possessed or removed not specified.",
+      "source": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md:B2-04-OQ-15"
+    },
+    {
+      "ids": [
+        "H8-01"
+      ],
+      "classification": "SPEC_BLOCKED_TRIGGER",
+      "question": "Cursed-item, Director story-word or hybrid Golem trigger undecided; triggered fight objective can be built separately.",
+      "source": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md:221-261"
+    },
+    {
+      "ids": [
+        "D164",
+        "D176"
+      ],
+      "classification": "SPEC_BLOCKED_BOSS_OVERRIDE",
+      "question": "User locked long item stuns conflict with proposed 1s boss cap; roamer effects clear, boss override unsettled.",
+      "source": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md:185-217"
+    },
+    {
+      "ids": [
+        "D169"
+      ],
+      "classification": "SPEC_SELECTION_AMBIGUITY",
+      "question": "Every player party average: source does not specify downed/disconnected selection. Exact arithmetic can be preserved with literal all-session-participants or an explicitly labeled integration choice.",
+      "source": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md:226"
+    }
+  ],
+  "dependencyTasks": [
+    {
+      "id": "C-status-v1",
+      "scope": "Typed fear, curse, panic, infection, possession with cleanse and immunity hooks",
+      "unblocks": [
+        "D02",
+        "D08",
+        "D19",
+        "D23",
+        "D46",
+        "D74",
+        "D77",
+        "D86",
+        "D87",
+        "D93",
+        "D145",
+        "D149",
+        "D179",
+        "D240",
+        "D242",
+        "D245",
+        "D246",
+        "D248"
+      ],
+      "status": "PENDING_DEPENDENCY"
+    },
+    {
+      "id": "C-monster-v1",
+      "scope": "Named monster entities, current/next room, kind, visibility, movement/containment, chase target and pings",
+      "unblocks": [
+        "profession-101",
+        "profession-102",
+        "profession-103",
+        "profession-104",
+        "D103",
+        "D107",
+        "D129",
+        "D159",
+        "D208",
+        "D211",
+        "D212",
+        "D216",
+        "D223",
+        "D225",
+        "D227",
+        "D249",
+        "D254",
+        "D259"
+      ],
+      "status": "PENDING_DEPENDENCY"
+    },
+    {
+      "id": "C-phase-v1",
+      "scope": "Explicit round/phase IDs and phase cleanup; separate per-round and per-haunt counters",
+      "unblocks": [
+        "profession-104",
+        "D96",
+        "D128",
+        "D194",
+        "D230",
+        "D253"
+      ],
+      "status": "PENDING_DEPENDENCY"
+    },
+    {
+      "id": "C-transaction-v1",
+      "scope": "Between-rounds shop and atomic pawn transaction; deterministic price quote then sale",
+      "unblocks": [
+        "profession-105:T1",
+        "profession-105:T2",
+        "profession-64",
+        "profession-65"
+      ],
+      "status": "PENDING_DEPENDENCY"
+    },
+    {
+      "id": "C-light-noise-v1",
+      "scope": "Light/darkness and real/fake noise simulation with event provenance; never physical AR claim",
+      "unblocks": [
+        "D03",
+        "D18",
+        "D65",
+        "D70",
+        "D71",
+        "D76",
+        "D95",
+        "D250"
+      ],
+      "status": "PENDING_DEPENDENCY"
+    },
+    {
+      "id": "C-session-replay-v1",
+      "scope": "Versioned validated session restore plus deterministic command/time replay; current storage is only layouts",
+      "unblocks": [
+        "full-haunt-recovery",
+        "cross-haunt-transitions"
+      ],
+      "status": "PENDING_DEPENDENCY"
+    },
+    {
+      "id": "C-loot-v1",
+      "scope": "Deterministic inventory item draw with source-bounded battery/bandage/food pool, capacity and acquire checks",
+      "unblocks": [
+        "D214"
+      ],
+      "status": "PENDING_DEPENDENCY"
+    }
+  ],
+  "reusableModules": [
+    {
+      "file": "gameplay-dev/minotaur-scene/sandbox/contract.cjs",
+      "exports": [
+        "resolvePlacement",
+        "lineOfSight",
+        "validateRoom"
+      ],
+      "reuse": "Use existing named placement/metric geometry boundary directly"
+    },
+    {
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs",
+      "exports": [
+        "ContentRuntime"
+      ],
+      "reuse": "Command validation/dedup, holds, injected clock, effect and terminal lifecycle"
+    },
+    {
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs",
+      "exports": [
+        "healingBonuses",
+        "sanityReduction",
+        "healthDamage",
+        "objectiveHint",
+        "nearestItem"
+      ],
+      "reuse": "Existing T1 behavior; avoid double-running hooks after migration"
+    },
+    {
+      "file": "sim/weapon-tier/tierMultiplier.js",
+      "exports": [
+        "tierMultiplier"
+      ],
+      "reuse": "Pure weapon tier factors 1/1.3/1.5/1.8; affinity separate and exact"
+    },
+    {
+      "file": "sim/class-locks/index.js",
+      "exports": [
+        "isMovementSpeedBuff",
+        "getReviveChannelDuration",
+        "getLockLevel"
+      ],
+      "reuse": "Guard no movement-speed buffs; revive 3 seconds; affinity uses integers"
+    },
+    {
+      "file": "sim/haunt-math/hauntMath.js",
+      "exports": [
+        "hauntMath",
+        "isGameLegal"
+      ],
+      "reuse": "Pure V2 math/game player-count walking; archetype name offset explicitly UNVERIFIED; not a complete encounter scheduler"
+    },
+    {
+      "file": "sim/channel-progress/index.js",
+      "exports": [
+        "progress",
+        "lockedDuration"
+      ],
+      "reuse": "Cue calculation/3000ms revive and bag constraints; module format adapter needed"
+    },
+    {
+      "file": "sim/part2/b2-18-professions/index.js",
+      "exports": [
+        "professions"
+      ],
+      "reuse": "101-105 proposed tier descriptions, asset restrictions; data, not executable ability system"
+    },
+    {
+      "file": "sim/part2/b2-04-bosses/index.js",
+      "exports": [],
+      "reuse": "Locked baseline constants/source pointers; phases empty, unresolved values null, not a working boss engine"
+    },
+    {
+      "file": "sim/downed-rules/index.js",
+      "exports": [
+        "evaluateParty",
+        "revive"
+      ],
+      "reuse": "Candidate party state evaluator only; revive retains sanity versus authoritative source restore 0; status DRAFT, root must reconcile before reuse"
+    },
+    {
+      "file": "sim/party-economy/index.js",
+      "exports": [
+        "carry",
+        "price"
+      ],
+      "reuse": "Pure carry/locked shop price constants; no full shop or pawn"
+    },
+    {
+      "file": "sim/part2/b2-15-buff-fold/index.js",
+      "exports": [
+        "fold"
+      ],
+      "reuse": "Not reusable gameplay; missing-master guard/no-op fold. Do not confuse its old MISSING_MASTERS with 93 available L14 copied rule rows"
+    }
+  ],
+  "corrections": [
+    {
+      "id": "D231",
+      "finding": "Actual detailed source row L14:128 gives 3 hood up/down uses; current catalog gives 2. Needs documented source correction, not silent refactor."
+    },
+    {
+      "id": "profession-tier-economy",
+      "finding": "L20:325-326 passive T2/T3 are 0 EC at L5/L10. Rarity purchase ladder differs."
+    },
+    {
+      "id": "D100",
+      "finding": "Source line157 says whole room; old integration decisions define all lab anchors as one physical room. Do not use D172 anchor-group filter."
+    },
+    {
+      "id": "counts",
+      "finding": "294 detailed rule rows are not unique playable items; 300 is only imported core tiers and omits 15 source-present proposed expansion tiers."
+    }
+  ],
+  "filesOwned": [
+    "ops/haunt-build/contracts.md",
+    "ops/haunt-build/sol-audit.json"
+  ]
+}

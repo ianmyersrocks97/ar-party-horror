@@ -1,0 +1,78 @@
+{
+  "lane": "I-004-wards-cleanse",
+  "status": "candidate-ready-for-independent-review",
+  "branch": "build/haunt-full-roster-20261121",
+  "baselineHead": "7ff83304edc7cfbc281e8ab06ee69d9b820bee9c",
+  "ownedFiles": [
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json",
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-items.test.cjs",
+    "ops/haunt-build/items-ward-lane.json"
+  ],
+  "source": {
+    "document": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "sha256": "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779",
+    "l14Override": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+    "l14Sha256": "57B6E81F25E720A9E7D17FE9C9FCA53DA9D2324A989AE861E4236188FEC7184B",
+    "l14Note": "L14 has no effect override for these item rows."
+  },
+  "sourceRows": [
+    {"id":"D02","sourceLine":59,"implemented":"one active anchor curse is cleared"},
+    {"id":"D19","sourceLine":76,"implemented":"same effect as D02; reskin retained"},
+    {"id":"D23","sourceLine":80,"implemented":"same effect as D02; reskin retained"},
+    {"id":"D46","sourceLine":103,"implemented":"one curse on selected anchor or co-located connected player is cleared"},
+    {"id":"D77","sourceLine":134,"implemented":"one self curse is cleared"},
+    {"id":"D93","sourceLine":150,"implemented":"one curse on selected anchor or player standing there is cleared"},
+    {"id":"D18","sourceLine":75,"implemented":"fake whispers silenced room-wide for exactly 20 seconds"},
+    {"id":"D25","sourceLine":82,"implemented":"demon entry blocked at placed door for current campaign phase"},
+    {"id":"D70","sourceLine":127,"implemented":"light query at placed anchor; +10 Sanity per full 10 seconds there, phase scoped"},
+    {"id":"D78","sourceLine":135,"implemented":"ghost room-entry block and +10 Sanity pulse per 10 seconds, phase scoped"},
+    {"id":"D95","sourceLine":152,"implemented":"fake noise fails at watched anchor for current campaign phase"},
+    {"id":"D110","sourceLine":167,"implemented":"anchor check marker plus fake noise/view failures at watched anchor for current campaign phase"},
+    {"id":"D163","sourceLine":220,"implemented":"all monster crossings blocked at mapped tribute-door for current campaign phase"},
+    {"id":"D175","sourceLine":232,"implemented":"all monster crossings blocked at placed door for current campaign phase"},
+    {"id":"D129","sourceLine":186,"implemented":"all monster crossings blocked at the selected anchor for 30 seconds"},
+    {"id":"D181","sourceLine":238,"implemented":"player target selection denied room-wide for current campaign phase"},
+    {"id":"D187","sourceLine":244,"implemented":"+2 Sanity per 10 seconds for connected in-room players, including downed players, phase scoped"},
+    {"id":"D05","sourceLine":62,"implemented":"first positive dread-or-curse Sanity hit halved exactly once per actor per haunt, across copies"}
+  ],
+  "api": {
+    "exports": ["setup(rt)","prepare(rt,{actorId,itemId,target})","commit(rt,opaquePlan)","use(rt,actorId,itemId,target)","tick(rt)","blocksFakeNoise(rt,{anchorId,kind})","blocksFakeView(rt,anchorId)","anchorChecked(rt,anchorId)","canCross(rt,monsterId,anchorId,context?)","canTarget(rt,actorId)","lightAt(rt,anchorId)","startHaunt(rt,hauntId)","modifySanityDamage(rt,actorId,amount,cause,hauntId)","reset(rt)"],
+    "phaseIdentity": "Uses rt.state.phaseId, then rt.state.campaign.phaseId, then rt.state.id fallback. Tests keep session id stable while campaign phase changes.",
+    "planSafety": "Opaque WeakMap-bound plan; single-use, bound to runtime/phase/generation/actor/item/room/target/status fingerprint; validates before any cost, use, or effect change. Synchronous clock advancement is allowed; expired target status is revalidated.",
+    "serializedState": "All persisted effect state is JSON-safe under rt.state.wardItemsI004."
+  },
+  "rootIntegration": [
+    "Call setup once at RUNNING initialization, tick on each active runtime tick, and reset on STOP/cleanup.",
+    "Use prepare/commit or use from the item transaction after canonical ownership/target checks; do not apply item cost or uses a second time.",
+    "Call blocksFakeNoise with explicit event kind at the anchor before emitting fake events; D18 only suppresses fake-whisper, while D95/D110 affect their placed anchors.",
+    "Call blocksFakeView before creating a fake view and anchorChecked to surface D110's checked marker.",
+    "Call lightAt in the renderer/light consumer; D70 light is only queryable in this module until the renderer consumes it.",
+    "Call canCross before anchor-edge crossing for D25/D129/D163/D175. For D78, pass actual room-boundary context {fromRoomId,toRoomId}; anchor-to-anchor movement inside one physical room must not count as entry.",
+    "Call canTarget from monster target selection for D181.",
+    "Call modifySanityDamage for incoming Sanity loss and pass explicit cause dread or curse plus current hauntId; call startHaunt when that identity changes for D05 reset semantics.",
+    "For recovery, Professions.healingBonuses uses the item placer as giver and each eligible recipient; connected downed players may recover Sanity but are never revived."
+  ],
+  "sourceLimitations": [
+    "D18 also says 'steady the room' but defines no measurable effect; only the explicit fake-whisper clause is implemented.",
+    "D77 mentions affliction but explicitly clarifies clear-one-curse; undefined affliction types are not guessed or cleared.",
+    "D163 names door/mirror/window; this room map verifies tribute-door only. Mirror/window placement remains unsupported until the source roles map to anchors.",
+    "D129's source row says room; its source reskin distinction specifies one anchor versus whole-room Bunker Key, so this item guards the selected anchor.",
+    "D187 says safe room but does not define monster-entry prevention; only the stated Sanity recovery is implemented."
+  ],
+  "runtimeDependencies": [
+    "Root must pass physical room-boundary context for D78; without it the anchor-only crossing hook intentionally does not block same-room travel.",
+    "The current world-effects status producer/consumer compares status.phaseId with state.id. Root should align that provider to the campaign phase resolver so phase-bound curses and item status lifetimes match this lane's state.phaseId/campaign.phaseId behavior.",
+    "Root must consume lightAt and anchorChecked in renderer/UI-facing behavior; these queries do not draw a light or alter the view themselves.",
+    "Root must supply explicit dread/curse cause and hauntId to the D05 damage hook; unlabeled incoming damage is not guessed."
+  ],
+  "validation": {
+    "command": "node --test gameplay-dev/minotaur-scene/sandbox/content/ward-items.test.cjs",
+    "result": "29 tests passed, 0 failed; two named room layouts; every source row checked against source hash and line; real state mutation, negative scope, costs/use/cooldown, phase and duration expiry, downed recipient cap/no revive, giver profession bonus, one-curse cleanse, D05 first-hit across copies, STOP/reset, advancing clock, forgery/replay/staleness verified."
+  },
+  "artifactSha256": {
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4E527C08A681D73321BB87D794C58846D986FC24B08D216AD4E7638E24AFF3FB",
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "74072EF4082300D5654C4D1287A51AA212CA138848D24951704C98E7058B3A5E",
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-items.test.cjs": "DE3D01C82203C686A0AA840B3497146E4A72816C6721A224E1573E979F5B85AB"
+  }
+}

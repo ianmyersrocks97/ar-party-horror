@@ -1,0 +1,12 @@
+{
+  "status": "LOCAL_TEST_PASS_NOT_INDEPENDENT_ACCEPTANCE",
+  "recordedAt": "2026-11-22T02:08:24.255825+00:00",
+  "finding": "Sol P2 soloHP metadata defaulted to party200; sourceexplicit solo100 now selected for declaredsolo, noHPcombatconsumerclaim.",
+  "parent": "ops/haunt-build/reviews/terra-robot-repair.json",
+  "files": {
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "6b123ca823ed7f2c5bd676af6961f1e653738dd98c85076a7cfbc383101f6538",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs": "0bee56f7412c6e61c0d19fa125b6b5bf881dc2307c03693c9bd4faf0ad41ce73"
+  },
+  "run": "ops/haunt-build/test_runs/candidate-semantic-Ltuu38/result.json",
+  "result": "Source solo100/party200 test included in 356/356 semantic suite; source digest stable."
+}

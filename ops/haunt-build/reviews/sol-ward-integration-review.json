@@ -1,0 +1,604 @@
+{
+  "schema": "sol-ward-integration-requirements-review/1",
+  "status": "SCOPED_INTEGRATION_ACCEPTED",
+  "target": {
+    "repo": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "7ff83304edc7cfbc281e8ab06ee69d9b820bee9c"
+  },
+  "freeze": "Root ready after fake-view mask, D234 fake-audio mute, feedback and crossing equality fixes. Browser file excluded from this freeze because root writes it independently.",
+  "frozen_digests": {
+    "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da",
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "8e7ce53fdb1575b21b09826060cda74d7966dff7bcdec0eea457021e2ff31bcc",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "89545dc334773d886f29636c11119b06500cc758d5aef4f74ed1017972f5c277",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "dbdbef0ca1d38aad595be5010b2e9bb096c78248744c9e250e9a35f6a08c3ee9",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "beb1b572ed26f444441626158be551270b76fbced20ce41def467bd1262bdf6d",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "52d42f7df7e3febe9f76b0d2faa2e205ada9d59653cfb7247162890c8df02991",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "941967dee0e6b158a807ec53bf5bd1bf28d6b0d05424d37b87f1ebaebe1d8945",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs": "b0c4301c211e8ce4a9b8b9efa12d08634287266ecb417b3c81a5494f402883d3",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "ab8214746af5503fcdec2f529f98521733f2c3b0fffc05d57bcb239f11ebfe56",
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-integration.test.cjs": "9eb7e8f9fbe1d91d83a3f2225cab61650f64113bd17d9f0fa9a541eb2b9ffa40",
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-items.test.cjs": "de3d01c82203c686a0aa840b3497146e4a72816c6721a224e1573e979f5b85ab",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs": "5fa59c607232eacbfd997dda5848c0ea2a41a759120f9dcd69dffb5641e37120",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "c87e7c92e319b3832e771e1a230b7afc9dd649db90f29e83c8aa7d7b21f8c23a",
+    "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "88b3694c702d2d3d3915ecbfac9fc26c6b78ab7a44825c3aca0318e66a152edc",
+    "gameplay-dev/minotaur-scene/sandbox/content/campaign-integration.test.cjs": "3ca1ecd8ad42dda1bc0758187e9d39e68a31805f4cf3fe58a7a347cc3e7dcee7",
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+  },
+  "test_runs": [
+    {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-integration.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs"
+      ],
+      "cwd": "D:\\AR-Party-Horror",
+      "executed_at_utc": "2026-11-22T02:05:21.888913+00:00",
+      "elapsed_seconds": 0.578,
+      "exit_code": 1,
+      "log_sha256": "8de8bc70837e5e190740b4ca614711675cd51a2b8df6e535e5f307e1b41f0827",
+      "raw_log": "TAP version 13\n# Subtest: separate per-room item layouts Save/Reload, revision pinning, frame and fixture validation are atomic\nok 1 - separate per-room item layouts Save/Reload, revision pinning, frame and fixture validation are atomic\n  ---\n  duration_ms: 70.6395\n  type: 'test'\n  ...\n# Subtest: malformed persisted item data is not silently replaced with defaults\nok 2 - malformed persisted item data is not silently replaced with defaults\n  ---\n  duration_ms: 7.2407\n  type: 'test'\n  ...\n# Subtest: 46-instance saved layouts migrate without changing saved bytes, revision, or existing placements\nok 3 - 46-instance saved layouts migrate without changing saved bytes, revision, or existing placements\n  ---\n  duration_ms: 19.8701\n  type: 'test'\n  ...\n# Subtest: 66-instance saved layouts migrate without changing saved bytes, revision, or existing placements\nok 4 - 66-instance saved layouts migrate without changing saved bytes, revision, or existing placements\n  ---\n  duration_ms: 19.3059\n  type: 'test'\n  ...\n# Subtest: 18 ward items execute through canonical commands with source costs and retry identity: minotaur-room-a\nok 5 - 18 ward items execute through canonical commands with source costs and retry identity: minotaur-room-a\n  ---\n  duration_ms: 186.2507\n  type: 'test'\n  ...\n# Subtest: phase identity drives both status providers, light pulses and cleanup: minotaur-room-a\nok 6 - phase identity drives both status providers, light pulses and cleanup: minotaur-room-a\n  ---\n  duration_ms: 14.745\n  type: 'test'\n  ...\n# Subtest: wards affect real monster and fake-cue consumers: minotaur-room-a\nok 7 - wards affect real monster and fake-cue consumers: minotaur-room-a\n  ---\n  duration_ms: 14.2737\n  type: 'test'\n  ...\n# Subtest: demon door ward permits internal ghosts and rejects demons through routed crossing: minotaur-room-a\nok 8 - demon door ward permits internal ghosts and rejects demons through routed crossing: minotaur-room-a\n  ---\n  duration_ms: 8.5786\n  type: 'test'\n  ...\n# Subtest: 18 ward items execute through canonical commands with source costs and retry identity: minotaur-room-b\nok 9 - 18 ward items execute through canonical commands with source costs and retry identity: minotaur-room-b\n  ---\n  duration_ms: 83.2728\n  type: 'test'\n  ...\n# Subtest: phase identity drives both status providers, light pulses and cleanup: minotaur-room-b\nok 10 - phase identity drives both status providers, light pulses and cleanup: minotaur-room-b\n  ---\n  duration_ms: 8.8154\n  type: 'test'\n  ...\n# Subtest: wards affect real monster and fake-cue consumers: minotaur-room-b\nok 11 - wards affect real monster and fake-cue consumers: minotaur-room-b\n  ---\n  duration_ms: 10.64\n  type: 'test'\n  ...\n# Subtest: demon door ward permits internal ghosts and rejects demons through routed crossing: minotaur-room-b\nok 12 - demon door ward permits internal ghosts and rejects demons through routed crossing: minotaur-room-b\n  ---\n  duration_ms: 6.0107\n  type: 'test'\n  ...\n# Subtest: world preparation cannot survive a campaign phase change with stable session and clock\nok 13 - world preparation cannot survive a campaign phase change with stable session and clock\n  ---\n  duration_ms: 4.2806\n  type: 'test'\n  ...\n# Subtest: all 18 source rows preserve exact provenance/status and operation registry is explicit\nok 14 - all 18 source rows preserve exact provenance/status and operation registry is explicit\n  ---\n  duration_ms: 9.3115\n  type: 'test'\n  ...\n# Subtest: cleanse items remove exactly one source curse and reject wrong or empty targets in minotaur-room-a\nok 15 - cleanse items remove exactly one source curse and reject wrong or empty targets in minotaur-room-a\n  ---\n  duration_ms: 3.1921\n  type: 'test'\n  ...\n# Subtest: D46 and D93 cleanse one cursed anchor or co-located player only in minotaur-room-a\nok 16 - D46 and D93 cleanse one cursed anchor or co-located player only in minotaur-room-a\n  ---\n  duration_ms: 1.5102\n  type: 'test'\n  ...\n# Subtest: D77 clears one active self curse at an anchor and does not guess affliction meanings in minotaur-room-a\nok 17 - D77 clears one active self curse at an anchor and does not guess affliction meanings in minotaur-room-a\n  ---\n  duration_ms: 0.4968\n  type: 'test'\n  ...\n# Subtest: D18 silences fake whispers room-wide for 20s, not ordinary fake audio, in minotaur-room-a\nok 18 - D18 silences fake whispers room-wide for 20s, not ordinary fake audio, in minotaur-room-a\n  ---\n  duration_ms: 0.8601\n  type: 'test'\n  ...\n# Subtest: D25 blocks demon entry only at the current door for one phase in minotaur-room-a\nok 19 - D25 blocks demon entry only at the current door for one phase in minotaur-room-a\n  ---\n  duration_ms: 1.0752\n  type: 'test'\n  ...\n# Subtest: D70 candle circle grants +10 per full 10s only at its anchor and expires with phase in minotaur-room-a\nok 20 - D70 candle circle grants +10 per full 10s only at its anchor and expires with phase in minotaur-room-a\n  ---\n  duration_ms: 1.0178\n  type: 'test'\n  ...\n# Subtest: D78 blocks ghost room entry without blocking internal anchor travel and heals with giver bonuses in minotaur-room-a\nok 21 - D78 blocks ghost room entry without blocking internal anchor travel and heals with giver bonuses in minotaur-room-a\n  ---\n  duration_ms: 0.542\n  type: 'test'\n  ...\n# Subtest: D95 and D110 block only sourced fake events at their watched anchor in minotaur-room-a\nok 22 - D95 and D110 block only sourced fake events at their watched anchor in minotaur-room-a\n  ---\n  duration_ms: 0.6292\n  type: 'test'\n  ...\n# Subtest: D163 and D175 block monster crossing at the source-supported door only in minotaur-room-a\nok 23 - D163 and D175 block monster crossing at the source-supported door only in minotaur-room-a\n  ---\n  duration_ms: 0.6168\n  type: 'test'\n  ...\n# Subtest: D129 wards one anchor for 30s, while D181 prevents targeting throughout the room for one phase in minotaur-room-a\nok 24 - D129 wards one anchor for 30s, while D181 prevents targeting throughout the room for one phase in minotaur-room-a\n  ---\n  duration_ms: 0.456\n  type: 'test'\n  ...\n# Subtest: D187 gives +2 Sanity per 10s to everyone in the room without inventing a monster ward in minotaur-room-a\nok 25 - D187 gives +2 Sanity per 10s to everyone in the room without inventing a monster ward in minotaur-room-a\n  ---\n  duration_ms: 0.4048\n  type: 'test'\n  ...\n# Subtest: D05 halves only the first positive dread or curse Sanity hit each haunt in minotaur-room-a\nok 26 - D05 halves only the first positive dread or curse Sanity hit each haunt in minotaur-room-a\n  ---\n  duration_ms: 1.6782\n  type: 'test'\n  ...\n# Subtest: cleanse items remove exactly one source curse and reject wrong or empty targets in minotaur-room-b\nok 27 - cleanse items remove exactly one source curse and reject wrong or empty targets in minotaur-room-b\n  ---\n  duration_ms: 2.7374\n  type: 'test'\n  ...\n# Subtest: D46 and D93 cleanse one cursed anchor or co-located player only in minotaur-room-b\nok 28 - D46 and D93 cleanse one cursed anchor or co-located player only in minotaur-room-b\n  ---\n  duration_ms: 0.9747\n  type: 'test'\n  ...\n# Subtest: D77 clears one active self curse at an anchor and does not guess affliction meanings in minotaur-room-b\nok 29 - D77 clears one active self curse at an anchor and does not guess affliction meanings in minotaur-room-b\n  ---\n  duration_ms: 2.4198\n  type: 'test'\n  ...\n# Subtest: D18 silences fake whispers room-wide for 20s, not ordinary fake audio, in minotaur-room-b\nok 30 - D18 silences fake whispers room-wide for 20s, not ordinary fake audio, in minotaur-room-b\n  ---\n  duration_ms: 0.199\n  type: 'test'\n  ...\n# Subtest: D25 blocks demon entry only at the current door for one phase in minotaur-room-b\nok 31 - D25 blocks demon entry only at the current door for one phase in minotaur-room-b\n  ---\n  duration_ms: 0.5303\n  type: 'test'\n  ...\n# Subtest: D70 candle circle grants +10 per full 10s only at its anchor and expires with phase in minotaur-room-b\nok 32 - D70 candle circle grants +10 per full 10s only at its anchor and expires with phase in minotaur-room-b\n  ---\n  duration_ms: 0.6036\n  type: 'test'\n  ...\n# Subtest: D78 blocks ghost room entry without blocking internal anchor travel and heals with giver bonuses in minotaur-room-b\nok 33 - D78 blocks ghost room entry without blocking internal anchor travel and heals with giver bonuses in minotaur-room-b\n  ---\n  duration_ms: 1.485\n  type: 'test'\n  ...\n# Subtest: D95 and D110 block only sourced fake events at their watched anchor in minotaur-room-b\nok 34 - D95 and D110 block only sourced fake events at their watched anchor in minotaur-room-b\n  ---\n  duration_ms: 0.2545\n  type: 'test'\n  ...\n# Subtest: D163 and D175 block monster crossing at the source-supported door only in minotaur-room-b\nok 35 - D163 and D175 block monster crossing at the source-supported door only in minotaur-room-b\n  ---\n  duration_ms: 0.2994\n  type: 'test'\n  ...\n# Subtest: D129 wards one anchor for 30s, while D181 prevents targeting throughout the room for one phase in minotaur-room-b\nok 36 - D129 wards one anchor for 30s, while D181 prevents targeting throughout the room for one phase in minotaur-room-b\n  ---\n  duration_ms: 0.2387\n  type: 'test'\n  ...\n# Subtest: D187 gives +2 Sanity per 10s to everyone in the room without inventing a monster ward in minotaur-room-b\nok 37 - D187 gives +2 Sanity per 10s to everyone in the room without inventing a monster ward in minotaur-room-b\n  ---\n  duration_ms: 0.8749\n  type: 'test'\n  ...\n# Subtest: D05 halves only the first positive dread or curse Sanity hit each haunt in minotaur-room-b\nok 38 - D05 halves only the first positive dread or curse Sanity hit each haunt in minotaur-room-b\n  ---\n  duration_ms: 0.4322\n  type: 'test'\n  ...\n# Subtest: plans reject forgery, mutation, replay, stale state, STOP, and invalid targets before charging\nok 39 - plans reject forgery, mutation, replay, stale state, STOP, and invalid targets before charging\n  ---\n  duration_ms: 0.7273\n  type: 'test'\n  ...\n# Subtest: every active source row spends its listed cost/use and sets the listed cooldown exactly once\nok 40 - every active source row spends its listed cost/use and sets the listed cooldown exactly once\n  ---\n  duration_ms: 0.8405\n  type: 'test'\n  ...\n# Subtest: plans allow advancing synchronous clocks and reject a curse that expires before commit\nok 41 - plans allow advancing synchronous clocks and reject a curse that expires before commit\n  ---\n  duration_ms: 0.4248\n  type: 'test'\n  ...\n# Subtest: phase-scoped wards follow campaign phaseId while session id remains stable\nok 42 - phase-scoped wards follow campaign phaseId while session id remains stable\n  ---\n  duration_ms: 0.1646\n  type: 'test'\n  ...\n# Subtest: advancing clock uses one transaction instant for D216, cooldown and timed effects; retries charge once\nok 43 - advancing clock uses one transaction instant for D216, cooldown and timed effects; retries charge once\n  ---\n  duration_ms: 31.7389\n  type: 'test'\n  ...\n# Subtest: world opaque plans continue to reject forgery, stale time and reuse\nok 44 - world opaque plans continue to reject forgery, stale time and reuse\n  ---\n  duration_ms: 8.2144\n  type: 'test'\n  ...\n# Subtest: world adapter wires runtime state and effects in minotaur-room-a\nok 45 - world adapter wires runtime state and effects in minotaur-room-a\n  ---\n  duration_ms: 10.6394\n  type: 'test'\n  ...\n# Subtest: world adapter wires runtime state and effects in minotaur-room-b\nok 46 - world adapter wires runtime state and effects in minotaur-room-b\n  ---\n  duration_ms: 7.802\n  type: 'test'\n  ...\n# Subtest: DEV command schema is explicit, typed, and validates subjects before mutation\nok 47 - DEV command schema is explicit, typed, and validates subjects before mutation\n  ---\n  duration_ms: 7.2534\n  type: 'test'\n  ...\n# Subtest: D67 wear, monster targeting and crossing events consume only their typed hooks\nok 48 - D67 wear, monster targeting and crossing events consume only their typed hooks\n  ---\n  duration_ms: 15.6537\n  type: 'test'\n  ...\n# Subtest: anchor items validate the actor position and door wards before charging\nok 49 - anchor items validate the actor position and door wards before charging\n  ---\n  duration_ms: 8.1834\n  type: 'test'\n  ...\n# Subtest: profession vanish, room silence, and monster distraction are honored through expiry\nnot ok 50 - profession vanish, room silence, and monster distraction are honored through expiry\n  ---\n  duration_ms: 9.7143\n  type: 'test'\n  location: 'D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\world-runtime.test.cjs:196:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly deep-equal:\n    + actual - expected\n    \n      {\n    +   anchorId: 'spine',\n    -   anchorId: 'hall-fork',\n        crossed: false,\n        monsterId: 'dev-haunt',\n        nextNode: 'tribute-door',\n        reason: 'distracted'\n      }\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected:\n    crossed: false\n    reason: 'distracted'\n    monsterId: 'dev-haunt'\n    anchorId: 'hall-fork'\n    nextNode: 'tribute-door'\n  actual:\n    crossed: false\n    reason: 'distracted'\n    monsterId: 'dev-haunt'\n    anchorId: 'spine'\n    nextNode: 'tribute-door'\n  operator: 'deepStrictEqual'\n  stack: |-\n    TestContext.<anonymous> (D:\\AR-Party-Horror\\gameplay-dev\\minotaur-scene\\sandbox\\content\\world-runtime.test.cjs:221:10)\n    Test.runInAsyncScope (node:async_hooks:227:14)\n    Test.run (node:internal/test_runner/test:1382:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n    Test.postRun (node:internal/test_runner/test:1522:19)\n    Test.run (node:internal/test_runner/test:1447:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n  ...\n# Subtest: temporary clear resets active world fixtures but preserves per-haunt item use progress\nok 51 - temporary clear resets active world fixtures but preserves per-haunt item use progress\n  ---\n  duration_ms: 5.4178\n  type: 'test'\n  ...\n# Subtest: world restoration shares profession healing bonuses and leaves Barista trigger to runtime once\nok 52 - world restoration shares profession healing bonuses and leaves Barista trigger to runtime once\n  ---\n  duration_ms: 19.3078\n  type: 'test'\n  ...\n# Subtest: all world mutations reject terminal lifecycle and monster fixtures reject unknown nodes\nok 53 - all world mutations reject terminal lifecycle and monster fixtures reject unknown nodes\n  ---\n  duration_ms: 5.2879\n  type: 'test'\n  ...\n1..53\n# tests 53\n# suites 0\n# pass 52\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 503.1054\n",
+      "files_before": {
+        "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "8e7ce53fdb1575b21b09826060cda74d7966dff7bcdec0eea457021e2ff31bcc",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "89545dc334773d886f29636c11119b06500cc758d5aef4f74ed1017972f5c277",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "dbdbef0ca1d38aad595be5010b2e9bb096c78248744c9e250e9a35f6a08c3ee9",
+        "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "beb1b572ed26f444441626158be551270b76fbced20ce41def467bd1262bdf6d",
+        "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "52d42f7df7e3febe9f76b0d2faa2e205ada9d59653cfb7247162890c8df02991",
+        "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "941967dee0e6b158a807ec53bf5bd1bf28d6b0d05424d37b87f1ebaebe1d8945",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs": "b0c4301c211e8ce4a9b8b9efa12d08634287266ecb417b3c81a5494f402883d3",
+        "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "ab8214746af5503fcdec2f529f98521733f2c3b0fffc05d57bcb239f11ebfe56",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-integration.test.cjs": "9eb7e8f9fbe1d91d83a3f2225cab61650f64113bd17d9f0fa9a541eb2b9ffa40",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.test.cjs": "de3d01c82203c686a0aa840b3497146e4a72816c6721a224e1573e979f5b85ab",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs": "5fa59c607232eacbfd997dda5848c0ea2a41a759120f9dcd69dffb5641e37120",
+        "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "c87e7c92e319b3832e771e1a230b7afc9dd649db90f29e83c8aa7d7b21f8c23a",
+        "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "88b3694c702d2d3d3915ecbfac9fc26c6b78ab7a44825c3aca0318e66a152edc",
+        "gameplay-dev/minotaur-scene/sandbox/content/campaign-integration.test.cjs": "3ca1ecd8ad42dda1bc0758187e9d39e68a31805f4cf3fe58a7a347cc3e7dcee7",
+        "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+        "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+      },
+      "files_after": {
+        "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "8e7ce53fdb1575b21b09826060cda74d7966dff7bcdec0eea457021e2ff31bcc",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "89545dc334773d886f29636c11119b06500cc758d5aef4f74ed1017972f5c277",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "dbdbef0ca1d38aad595be5010b2e9bb096c78248744c9e250e9a35f6a08c3ee9",
+        "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "beb1b572ed26f444441626158be551270b76fbced20ce41def467bd1262bdf6d",
+        "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "52d42f7df7e3febe9f76b0d2faa2e205ada9d59653cfb7247162890c8df02991",
+        "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "941967dee0e6b158a807ec53bf5bd1bf28d6b0d05424d37b87f1ebaebe1d8945",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs": "b0c4301c211e8ce4a9b8b9efa12d08634287266ecb417b3c81a5494f402883d3",
+        "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "ab8214746af5503fcdec2f529f98521733f2c3b0fffc05d57bcb239f11ebfe56",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-integration.test.cjs": "9eb7e8f9fbe1d91d83a3f2225cab61650f64113bd17d9f0fa9a541eb2b9ffa40",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.test.cjs": "de3d01c82203c686a0aa840b3497146e4a72816c6721a224e1573e979f5b85ab",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs": "5fa59c607232eacbfd997dda5848c0ea2a41a759120f9dcd69dffb5641e37120",
+        "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "c87e7c92e319b3832e771e1a230b7afc9dd649db90f29e83c8aa7d7b21f8c23a",
+        "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "88b3694c702d2d3d3915ecbfac9fc26c6b78ab7a44825c3aca0318e66a152edc",
+        "gameplay-dev/minotaur-scene/sandbox/content/campaign-integration.test.cjs": "3ca1ecd8ad42dda1bc0758187e9d39e68a31805f4cf3fe58a7a347cc3e7dcee7",
+        "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+        "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+      }
+    },
+    {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-name-pattern=43-instance|legacy layouts",
+        "gameplay-dev/minotaur-scene/sandbox/content/campaign-integration.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs"
+      ],
+      "cwd": "D:\\AR-Party-Horror",
+      "executed_at_utc": "2026-11-22T02:05:22.160507+00:00",
+      "elapsed_seconds": 0.265,
+      "exit_code": 0,
+      "log_sha256": "62632466c721fa134abcb19c5659580f1a547efa597d6c98b4e2522672c11350",
+      "raw_log": "TAP version 13\n# Subtest: 43-instance saves migrate exactly without modifying old bytes: minotaur-room-a\nok 1 - 43-instance saves migrate exactly without modifying old bytes: minotaur-room-a\n  ---\n  duration_ms: 9.239\n  type: 'test'\n  ...\n# Subtest: 43-instance saves migrate exactly without modifying old bytes: minotaur-room-b\nok 2 - 43-instance saves migrate exactly without modifying old bytes: minotaur-room-b\n  ---\n  duration_ms: 5.4487\n  type: 'test'\n  ...\n# Subtest: legacy layouts migrate in memory without writing, and saves persist all 84 exact instances\nok 3 - legacy layouts migrate in memory without writing, and saves persist all 84 exact instances\n  ---\n  duration_ms: 14.2464\n  type: 'test'\n  ...\n1..3\n# tests 3\n# suites 0\n# pass 3\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 177.5574\n",
+      "files_before": {
+        "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "8e7ce53fdb1575b21b09826060cda74d7966dff7bcdec0eea457021e2ff31bcc",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "89545dc334773d886f29636c11119b06500cc758d5aef4f74ed1017972f5c277",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "dbdbef0ca1d38aad595be5010b2e9bb096c78248744c9e250e9a35f6a08c3ee9",
+        "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "beb1b572ed26f444441626158be551270b76fbced20ce41def467bd1262bdf6d",
+        "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "52d42f7df7e3febe9f76b0d2faa2e205ada9d59653cfb7247162890c8df02991",
+        "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "941967dee0e6b158a807ec53bf5bd1bf28d6b0d05424d37b87f1ebaebe1d8945",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs": "b0c4301c211e8ce4a9b8b9efa12d08634287266ecb417b3c81a5494f402883d3",
+        "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "ab8214746af5503fcdec2f529f98521733f2c3b0fffc05d57bcb239f11ebfe56",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-integration.test.cjs": "9eb7e8f9fbe1d91d83a3f2225cab61650f64113bd17d9f0fa9a541eb2b9ffa40",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.test.cjs": "de3d01c82203c686a0aa840b3497146e4a72816c6721a224e1573e979f5b85ab",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs": "5fa59c607232eacbfd997dda5848c0ea2a41a759120f9dcd69dffb5641e37120",
+        "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "c87e7c92e319b3832e771e1a230b7afc9dd649db90f29e83c8aa7d7b21f8c23a",
+        "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "88b3694c702d2d3d3915ecbfac9fc26c6b78ab7a44825c3aca0318e66a152edc",
+        "gameplay-dev/minotaur-scene/sandbox/content/campaign-integration.test.cjs": "3ca1ecd8ad42dda1bc0758187e9d39e68a31805f4cf3fe58a7a347cc3e7dcee7",
+        "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+        "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+      },
+      "files_after": {
+        "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "8e7ce53fdb1575b21b09826060cda74d7966dff7bcdec0eea457021e2ff31bcc",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "89545dc334773d886f29636c11119b06500cc758d5aef4f74ed1017972f5c277",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "dbdbef0ca1d38aad595be5010b2e9bb096c78248744c9e250e9a35f6a08c3ee9",
+        "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "beb1b572ed26f444441626158be551270b76fbced20ce41def467bd1262bdf6d",
+        "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "52d42f7df7e3febe9f76b0d2faa2e205ada9d59653cfb7247162890c8df02991",
+        "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "941967dee0e6b158a807ec53bf5bd1bf28d6b0d05424d37b87f1ebaebe1d8945",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs": "b0c4301c211e8ce4a9b8b9efa12d08634287266ecb417b3c81a5494f402883d3",
+        "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "ab8214746af5503fcdec2f529f98521733f2c3b0fffc05d57bcb239f11ebfe56",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-integration.test.cjs": "9eb7e8f9fbe1d91d83a3f2225cab61650f64113bd17d9f0fa9a541eb2b9ffa40",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.test.cjs": "de3d01c82203c686a0aa840b3497146e4a72816c6721a224e1573e979f5b85ab",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs": "5fa59c607232eacbfd997dda5848c0ea2a41a759120f9dcd69dffb5641e37120",
+        "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "c87e7c92e319b3832e771e1a230b7afc9dd649db90f29e83c8aa7d7b21f8c23a",
+        "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "88b3694c702d2d3d3915ecbfac9fc26c6b78ab7a44825c3aca0318e66a152edc",
+        "gameplay-dev/minotaur-scene/sandbox/content/campaign-integration.test.cjs": "3ca1ecd8ad42dda1bc0758187e9d39e68a31805f4cf3fe58a7a347cc3e7dcee7",
+        "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+        "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+      }
+    },
+    {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-integration.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs"
+      ],
+      "cwd": "D:\\AR-Party-Horror",
+      "executed_at_utc": "2026-11-22T02:08:53.920468+00:00",
+      "elapsed_seconds": 0.484,
+      "exit_code": 0,
+      "log_sha256": "590c9674ef4fa23dbdbef94d6630443bef1dd31b8fb5e1d7d05062fff8e0d984",
+      "raw_log": "TAP version 13\n# Subtest: separate per-room item layouts Save/Reload, revision pinning, frame and fixture validation are atomic\nok 1 - separate per-room item layouts Save/Reload, revision pinning, frame and fixture validation are atomic\n  ---\n  duration_ms: 35.7289\n  type: 'test'\n  ...\n# Subtest: malformed persisted item data is not silently replaced with defaults\nok 2 - malformed persisted item data is not silently replaced with defaults\n  ---\n  duration_ms: 2.3569\n  type: 'test'\n  ...\n# Subtest: 46-instance saved layouts migrate without changing saved bytes, revision, or existing placements\nok 3 - 46-instance saved layouts migrate without changing saved bytes, revision, or existing placements\n  ---\n  duration_ms: 15.238\n  type: 'test'\n  ...\n# Subtest: 66-instance saved layouts migrate without changing saved bytes, revision, or existing placements\nok 4 - 66-instance saved layouts migrate without changing saved bytes, revision, or existing placements\n  ---\n  duration_ms: 18.4547\n  type: 'test'\n  ...\n# Subtest: 18 ward items execute through canonical commands with source costs and retry identity: minotaur-room-a\nok 5 - 18 ward items execute through canonical commands with source costs and retry identity: minotaur-room-a\n  ---\n  duration_ms: 150.818\n  type: 'test'\n  ...\n# Subtest: phase identity drives both status providers, light pulses and cleanup: minotaur-room-a\nok 6 - phase identity drives both status providers, light pulses and cleanup: minotaur-room-a\n  ---\n  duration_ms: 10.9496\n  type: 'test'\n  ...\n# Subtest: wards affect real monster and fake-cue consumers: minotaur-room-a\nok 7 - wards affect real monster and fake-cue consumers: minotaur-room-a\n  ---\n  duration_ms: 11.0746\n  type: 'test'\n  ...\n# Subtest: demon door ward permits internal ghosts and rejects demons through routed crossing: minotaur-room-a\nok 8 - demon door ward permits internal ghosts and rejects demons through routed crossing: minotaur-room-a\n  ---\n  duration_ms: 5.8435\n  type: 'test'\n  ...\n# Subtest: 18 ward items execute through canonical commands with source costs and retry identity: minotaur-room-b\nok 9 - 18 ward items execute through canonical commands with source costs and retry identity: minotaur-room-b\n  ---\n  duration_ms: 82.3174\n  type: 'test'\n  ...\n# Subtest: phase identity drives both status providers, light pulses and cleanup: minotaur-room-b\nok 10 - phase identity drives both status providers, light pulses and cleanup: minotaur-room-b\n  ---\n  duration_ms: 10.7224\n  type: 'test'\n  ...\n# Subtest: wards affect real monster and fake-cue consumers: minotaur-room-b\nok 11 - wards affect real monster and fake-cue consumers: minotaur-room-b\n  ---\n  duration_ms: 8.3632\n  type: 'test'\n  ...\n# Subtest: demon door ward permits internal ghosts and rejects demons through routed crossing: minotaur-room-b\nok 12 - demon door ward permits internal ghosts and rejects demons through routed crossing: minotaur-room-b\n  ---\n  duration_ms: 5.8299\n  type: 'test'\n  ...\n# Subtest: world preparation cannot survive a campaign phase change with stable session and clock\nok 13 - world preparation cannot survive a campaign phase change with stable session and clock\n  ---\n  duration_ms: 3.6028\n  type: 'test'\n  ...\n# Subtest: all 18 source rows preserve exact provenance/status and operation registry is explicit\nok 14 - all 18 source rows preserve exact provenance/status and operation registry is explicit\n  ---\n  duration_ms: 4.2332\n  type: 'test'\n  ...\n# Subtest: cleanse items remove exactly one source curse and reject wrong or empty targets in minotaur-room-a\nok 15 - cleanse items remove exactly one source curse and reject wrong or empty targets in minotaur-room-a\n  ---\n  duration_ms: 1.8668\n  type: 'test'\n  ...\n# Subtest: D46 and D93 cleanse one cursed anchor or co-located player only in minotaur-room-a\nok 16 - D46 and D93 cleanse one cursed anchor or co-located player only in minotaur-room-a\n  ---\n  duration_ms: 0.6757\n  type: 'test'\n  ...\n# Subtest: D77 clears one active self curse at an anchor and does not guess affliction meanings in minotaur-room-a\nok 17 - D77 clears one active self curse at an anchor and does not guess affliction meanings in minotaur-room-a\n  ---\n  duration_ms: 0.2751\n  type: 'test'\n  ...\n# Subtest: D18 silences fake whispers room-wide for 20s, not ordinary fake audio, in minotaur-room-a\nok 18 - D18 silences fake whispers room-wide for 20s, not ordinary fake audio, in minotaur-room-a\n  ---\n  duration_ms: 0.4646\n  type: 'test'\n  ...\n# Subtest: D25 blocks demon entry only at the current door for one phase in minotaur-room-a\nok 19 - D25 blocks demon entry only at the current door for one phase in minotaur-room-a\n  ---\n  duration_ms: 0.3218\n  type: 'test'\n  ...\n# Subtest: D70 candle circle grants +10 per full 10s only at its anchor and expires with phase in minotaur-room-a\nok 20 - D70 candle circle grants +10 per full 10s only at its anchor and expires with phase in minotaur-room-a\n  ---\n  duration_ms: 0.6132\n  type: 'test'\n  ...\n# Subtest: D78 blocks ghost room entry without blocking internal anchor travel and heals with giver bonuses in minotaur-room-a\nok 21 - D78 blocks ghost room entry without blocking internal anchor travel and heals with giver bonuses in minotaur-room-a\n  ---\n  duration_ms: 0.3324\n  type: 'test'\n  ...\n# Subtest: D95 and D110 block only sourced fake events at their watched anchor in minotaur-room-a\nok 22 - D95 and D110 block only sourced fake events at their watched anchor in minotaur-room-a\n  ---\n  duration_ms: 0.376\n  type: 'test'\n  ...\n# Subtest: D163 and D175 block monster crossing at the source-supported door only in minotaur-room-a\nok 23 - D163 and D175 block monster crossing at the source-supported door only in minotaur-room-a\n  ---\n  duration_ms: 0.3936\n  type: 'test'\n  ...\n# Subtest: D129 wards one anchor for 30s, while D181 prevents targeting throughout the room for one phase in minotaur-room-a\nok 24 - D129 wards one anchor for 30s, while D181 prevents targeting throughout the room for one phase in minotaur-room-a\n  ---\n  duration_ms: 0.3925\n  type: 'test'\n  ...\n# Subtest: D187 gives +2 Sanity per 10s to everyone in the room without inventing a monster ward in minotaur-room-a\nok 25 - D187 gives +2 Sanity per 10s to everyone in the room without inventing a monster ward in minotaur-room-a\n  ---\n  duration_ms: 0.2988\n  type: 'test'\n  ...\n# Subtest: D05 halves only the first positive dread or curse Sanity hit each haunt in minotaur-room-a\nok 26 - D05 halves only the first positive dread or curse Sanity hit each haunt in minotaur-room-a\n  ---\n  duration_ms: 1.0989\n  type: 'test'\n  ...\n# Subtest: cleanse items remove exactly one source curse and reject wrong or empty targets in minotaur-room-b\nok 27 - cleanse items remove exactly one source curse and reject wrong or empty targets in minotaur-room-b\n  ---\n  duration_ms: 0.6577\n  type: 'test'\n  ...\n# Subtest: D46 and D93 cleanse one cursed anchor or co-located player only in minotaur-room-b\nok 28 - D46 and D93 cleanse one cursed anchor or co-located player only in minotaur-room-b\n  ---\n  duration_ms: 0.2756\n  type: 'test'\n  ...\n# Subtest: D77 clears one active self curse at an anchor and does not guess affliction meanings in minotaur-room-b\nok 29 - D77 clears one active self curse at an anchor and does not guess affliction meanings in minotaur-room-b\n  ---\n  duration_ms: 0.9177\n  type: 'test'\n  ...\n# Subtest: D18 silences fake whispers room-wide for 20s, not ordinary fake audio, in minotaur-room-b\nok 30 - D18 silences fake whispers room-wide for 20s, not ordinary fake audio, in minotaur-room-b\n  ---\n  duration_ms: 0.2104\n  type: 'test'\n  ...\n# Subtest: D25 blocks demon entry only at the current door for one phase in minotaur-room-b\nok 31 - D25 blocks demon entry only at the current door for one phase in minotaur-room-b\n  ---\n  duration_ms: 0.172\n  type: 'test'\n  ...\n# Subtest: D70 candle circle grants +10 per full 10s only at its anchor and expires with phase in minotaur-room-b\nok 32 - D70 candle circle grants +10 per full 10s only at its anchor and expires with phase in minotaur-room-b\n  ---\n  duration_ms: 0.1836\n  type: 'test'\n  ...\n# Subtest: D78 blocks ghost room entry without blocking internal anchor travel and heals with giver bonuses in minotaur-room-b\nok 33 - D78 blocks ghost room entry without blocking internal anchor travel and heals with giver bonuses in minotaur-room-b\n  ---\n  duration_ms: 0.2933\n  type: 'test'\n  ...\n# Subtest: D95 and D110 block only sourced fake events at their watched anchor in minotaur-room-b\nok 34 - D95 and D110 block only sourced fake events at their watched anchor in minotaur-room-b\n  ---\n  duration_ms: 0.203\n  type: 'test'\n  ...\n# Subtest: D163 and D175 block monster crossing at the source-supported door only in minotaur-room-b\nok 35 - D163 and D175 block monster crossing at the source-supported door only in minotaur-room-b\n  ---\n  duration_ms: 0.2172\n  type: 'test'\n  ...\n# Subtest: D129 wards one anchor for 30s, while D181 prevents targeting throughout the room for one phase in minotaur-room-b\nok 36 - D129 wards one anchor for 30s, while D181 prevents targeting throughout the room for one phase in minotaur-room-b\n  ---\n  duration_ms: 0.2038\n  type: 'test'\n  ...\n# Subtest: D187 gives +2 Sanity per 10s to everyone in the room without inventing a monster ward in minotaur-room-b\nok 37 - D187 gives +2 Sanity per 10s to everyone in the room without inventing a monster ward in minotaur-room-b\n  ---\n  duration_ms: 0.1604\n  type: 'test'\n  ...\n# Subtest: D05 halves only the first positive dread or curse Sanity hit each haunt in minotaur-room-b\nok 38 - D05 halves only the first positive dread or curse Sanity hit each haunt in minotaur-room-b\n  ---\n  duration_ms: 0.2317\n  type: 'test'\n  ...\n# Subtest: plans reject forgery, mutation, replay, stale state, STOP, and invalid targets before charging\nok 39 - plans reject forgery, mutation, replay, stale state, STOP, and invalid targets before charging\n  ---\n  duration_ms: 0.7579\n  type: 'test'\n  ...\n# Subtest: every active source row spends its listed cost/use and sets the listed cooldown exactly once\nok 40 - every active source row spends its listed cost/use and sets the listed cooldown exactly once\n  ---\n  duration_ms: 0.9628\n  type: 'test'\n  ...\n# Subtest: plans allow advancing synchronous clocks and reject a curse that expires before commit\nok 41 - plans allow advancing synchronous clocks and reject a curse that expires before commit\n  ---\n  duration_ms: 0.4028\n  type: 'test'\n  ...\n# Subtest: phase-scoped wards follow campaign phaseId while session id remains stable\nok 42 - phase-scoped wards follow campaign phaseId while session id remains stable\n  ---\n  duration_ms: 0.1709\n  type: 'test'\n  ...\n# Subtest: advancing clock uses one transaction instant for D216, cooldown and timed effects; retries charge once\nok 43 - advancing clock uses one transaction instant for D216, cooldown and timed effects; retries charge once\n  ---\n  duration_ms: 23.1195\n  type: 'test'\n  ...\n# Subtest: world opaque plans continue to reject forgery, stale time and reuse\nok 44 - world opaque plans continue to reject forgery, stale time and reuse\n  ---\n  duration_ms: 7.7291\n  type: 'test'\n  ...\n# Subtest: world adapter wires runtime state and effects in minotaur-room-a\nok 45 - world adapter wires runtime state and effects in minotaur-room-a\n  ---\n  duration_ms: 12.6126\n  type: 'test'\n  ...\n# Subtest: world adapter wires runtime state and effects in minotaur-room-b\nok 46 - world adapter wires runtime state and effects in minotaur-room-b\n  ---\n  duration_ms: 6.6887\n  type: 'test'\n  ...\n# Subtest: DEV command schema is explicit, typed, and validates subjects before mutation\nok 47 - DEV command schema is explicit, typed, and validates subjects before mutation\n  ---\n  duration_ms: 8.2729\n  type: 'test'\n  ...\n# Subtest: D67 wear, monster targeting and crossing events consume only their typed hooks\nok 48 - D67 wear, monster targeting and crossing events consume only their typed hooks\n  ---\n  duration_ms: 8.2909\n  type: 'test'\n  ...\n# Subtest: anchor items validate the actor position and door wards before charging\nok 49 - anchor items validate the actor position and door wards before charging\n  ---\n  duration_ms: 5.5257\n  type: 'test'\n  ...\n# Subtest: profession vanish, room silence, and monster distraction are honored through expiry\nok 50 - profession vanish, room silence, and monster distraction are honored through expiry\n  ---\n  duration_ms: 6.5741\n  type: 'test'\n  ...\n# Subtest: temporary clear resets active world fixtures but preserves per-haunt item use progress\nok 51 - temporary clear resets active world fixtures but preserves per-haunt item use progress\n  ---\n  duration_ms: 5.4543\n  type: 'test'\n  ...\n# Subtest: world restoration shares profession healing bonuses and leaves Barista trigger to runtime once\nok 52 - world restoration shares profession healing bonuses and leaves Barista trigger to runtime once\n  ---\n  duration_ms: 13.6871\n  type: 'test'\n  ...\n# Subtest: all world mutations reject terminal lifecycle and monster fixtures reject unknown nodes\nok 53 - all world mutations reject terminal lifecycle and monster fixtures reject unknown nodes\n  ---\n  duration_ms: 3.7594\n  type: 'test'\n  ...\n1..53\n# tests 53\n# suites 0\n# pass 53\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 417.8597\n",
+      "files_before": {
+        "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "8e7ce53fdb1575b21b09826060cda74d7966dff7bcdec0eea457021e2ff31bcc",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "89545dc334773d886f29636c11119b06500cc758d5aef4f74ed1017972f5c277",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "dbdbef0ca1d38aad595be5010b2e9bb096c78248744c9e250e9a35f6a08c3ee9",
+        "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "beb1b572ed26f444441626158be551270b76fbced20ce41def467bd1262bdf6d",
+        "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "52d42f7df7e3febe9f76b0d2faa2e205ada9d59653cfb7247162890c8df02991",
+        "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "941967dee0e6b158a807ec53bf5bd1bf28d6b0d05424d37b87f1ebaebe1d8945",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs": "b0c4301c211e8ce4a9b8b9efa12d08634287266ecb417b3c81a5494f402883d3",
+        "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "ab8214746af5503fcdec2f529f98521733f2c3b0fffc05d57bcb239f11ebfe56",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-integration.test.cjs": "9eb7e8f9fbe1d91d83a3f2225cab61650f64113bd17d9f0fa9a541eb2b9ffa40",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.test.cjs": "de3d01c82203c686a0aa840b3497146e4a72816c6721a224e1573e979f5b85ab",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs": "7a093b8b5baeab6584209d5190b6b7c81fa7aebf782aaa5d7b07c8e2de360ba7",
+        "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "c87e7c92e319b3832e771e1a230b7afc9dd649db90f29e83c8aa7d7b21f8c23a",
+        "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "88b3694c702d2d3d3915ecbfac9fc26c6b78ab7a44825c3aca0318e66a152edc",
+        "gameplay-dev/minotaur-scene/sandbox/content/campaign-integration.test.cjs": "3ca1ecd8ad42dda1bc0758187e9d39e68a31805f4cf3fe58a7a347cc3e7dcee7",
+        "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+        "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+      },
+      "files_after": {
+        "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "8e7ce53fdb1575b21b09826060cda74d7966dff7bcdec0eea457021e2ff31bcc",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "89545dc334773d886f29636c11119b06500cc758d5aef4f74ed1017972f5c277",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "dbdbef0ca1d38aad595be5010b2e9bb096c78248744c9e250e9a35f6a08c3ee9",
+        "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "beb1b572ed26f444441626158be551270b76fbced20ce41def467bd1262bdf6d",
+        "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "52d42f7df7e3febe9f76b0d2faa2e205ada9d59653cfb7247162890c8df02991",
+        "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "941967dee0e6b158a807ec53bf5bd1bf28d6b0d05424d37b87f1ebaebe1d8945",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs": "b0c4301c211e8ce4a9b8b9efa12d08634287266ecb417b3c81a5494f402883d3",
+        "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "ab8214746af5503fcdec2f529f98521733f2c3b0fffc05d57bcb239f11ebfe56",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-integration.test.cjs": "9eb7e8f9fbe1d91d83a3f2225cab61650f64113bd17d9f0fa9a541eb2b9ffa40",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.test.cjs": "de3d01c82203c686a0aa840b3497146e4a72816c6721a224e1573e979f5b85ab",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs": "7a093b8b5baeab6584209d5190b6b7c81fa7aebf782aaa5d7b07c8e2de360ba7",
+        "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "c87e7c92e319b3832e771e1a230b7afc9dd649db90f29e83c8aa7d7b21f8c23a",
+        "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "88b3694c702d2d3d3915ecbfac9fc26c6b78ab7a44825c3aca0318e66a152edc",
+        "gameplay-dev/minotaur-scene/sandbox/content/campaign-integration.test.cjs": "3ca1ecd8ad42dda1bc0758187e9d39e68a31805f4cf3fe58a7a347cc3e7dcee7",
+        "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+        "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+      },
+      "note": "Rerun after root corrected stale expected distraction anchor; earlier52/53failure retained."
+    }
+  ],
+  "probes": [
+    {
+      "command": [
+        "node",
+        "-e",
+        "'use strict';\nconst test=require('node:test'),assert=require('node:assert/strict');\nconst {ContentRuntime}=require('./gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs'),C=require('./gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs'),S=require('./gameplay-dev/minotaur-scene/sandbox/content/storage.cjs');\nconst W=require('./gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs'),A=require('./gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs'),Ward=require('./gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs');\nconst {layouts}=require('./gameplay-dev/minotaur-scene/sandbox/contract.cjs');\nfunction rig(room){let time=1000,seq=0;const rt=new ContentRuntime({room,layout:S.fixture(room),now:()=>time,id:()=>`ward-${++seq}`});rt.join('a');rt.join('b');rt.choose('a','profession-26');rt.choose('b','profession-26');rt.start('a');return{rt,advance(ms){time+=ms;rt.tick();},command(type,payload,actor='a',commandId=`c-${++seq}`){return rt.command({actor,commandId,generation:rt.state.generation,type,payload});}};}\nfunction move(r,to,id='a'){const rt=r.rt,queue=[[rt.state.players[id].nodeRole,[]]],seen=new Set();while(queue.length){const[at,path]=queue.shift();if(seen.has(at))continue;seen.add(at);if(at===to){for(const nodeRole of path)r.command('move',{nodeRole},id);return;}for(const[a,b]of rt.room.graph.edges){const next=a===at?b:b===at?a:null;if(next)queue.push([next,[...path,next]]);}}throw Error('Unreachable anchor');}\nfunction acquire(r,type){const item=Object.values(r.rt.state.items).find(i=>i.typeId===type);move(r,item.nodeRole);r.command('acquire',{itemId:item.id});return item;}\nfunction status(r,type,subjectType='player',subjectId='a'){return r.command('world',{action:'apply-status',data:{subjectType,subjectId,type,durationMs:30000}});}\n\nconst out=[];function probe(label,fn){try{out.push({label,pass:true,details:fn()});}catch(e){out.push({label,pass:false,error:e.stack});}}\nconst itemState=(r,item)=>JSON.stringify({sanity:r.rt.state.players.a.sanity,uses:item.uses,readyAt:item.readyAt,effects:r.rt.state.wardItemsI004.effects,statuses:r.rt.state.worldEffects.statuses});\nprobe('command-wrong-actor-invalid-target-and-retry',()=>{for(const room of layouts){const r=rig(room),it=acquire(r,'D25');move(r,'tribute-door');const before=itemState(r,it);assert.throws(()=>r.command('use',{itemId:it.id,target:'anchor:tribute-door'},'b'),/owned/);assert.throws(()=>r.command('use',{itemId:it.id,target:'anchor:spine'}),/tribute-door/);assert.equal(itemState(r,it),before);r.command('use',{itemId:it.id,target:'anchor:tribute-door'},'a','dedup-use');r.command('use',{itemId:it.id,target:'anchor:tribute-door'},'a','dedup-use');assert.equal(it.uses,1);assert.equal(r.rt.state.events.filter(e=>e.type==='ward-item-used').length,1);}return {bothRooms:true};});\nprobe('shared-phase-priority-and-stable-session-expiry',()=>{const {currentPhaseId}=require('./gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs');assert.equal(currentPhaseId({id:'session',phaseId:'explicit',campaign:{phaseId:'legacy'},extensions:{campaign:{phaseId:'native'}}}),'native');for(const room of layouts){const r=rig(room),it=acquire(r,'D25');r.rt.state.phaseId='explicit';r.rt.state.campaign={phaseId:'legacy'};r.rt.state.extensions={campaign:{phaseId:'native-1'}};move(r,'tribute-door');r.command('use',{itemId:it.id,target:'anchor:tribute-door'});const id=r.rt.state.id;assert.equal(Ward.canCross(r.rt,'dev-haunt','tribute-door'),true);r.rt.state.monsters['dev-haunt'].species='demon';assert.equal(Ward.canCross(r.rt,'dev-haunt','tribute-door'),false);r.rt.state.phaseId='explicit-2';assert.equal(Ward.canCross(r.rt,'dev-haunt','tribute-door'),false);r.rt.state.extensions.campaign.phaseId='native-2';r.rt.tick();assert.equal(Ward.canCross(r.rt,'dev-haunt','tribute-door'),true);assert.equal(r.rt.state.id,id);}return {nativePriority:true,bothRooms:true};});\nprobe('existing-fake-view-enter-leave-and-placement',()=>{for(const room of layouts){const r=rig(room),it=acquire(r,'D110');move(r,'spine');status(r,'fake-view');assert.equal(r.rt.snapshot().players.a.world.fakeView,true);r.command('use',{itemId:it.id,target:'anchor:spine'});assert.equal(r.rt.snapshot().players.a.world.fakeView,false);assert.equal(W.statusActive(r.rt,'player','a','fake-view'),true);move(r,'mouth');assert.equal(r.rt.snapshot().players.a.world.fakeView,true);move(r,'spine');assert.equal(r.rt.snapshot().players.a.world.fakeView,false);r.advance(30000);move(r,'mouth');assert.equal(r.rt.snapshot().players.a.world.fakeView,false);}return {maskWithoutDestructiveClear:true,exactExpiryPreserved:true};});\nprobe('crossing-anchor-spoof-rejected-real-door-guarded',()=>{for(const room of layouts){const r=rig(room),it=acquire(r,'D25');move(r,'tribute-door');r.command('use',{itemId:it.id,target:'anchor:tribute-door'});const from=room.graph.edges.flatMap(([a,b])=>a==='tribute-door'?[b]:b==='tribute-door'?[a]:[])[0];r.command('world',{action:'monster-fixture',data:{monsterId:'dev-haunt',kind:'normal',species:'demon',nodeRole:from,previousNode:'tribute-door',nextNode:'tribute-door'}});const before=JSON.stringify(r.rt.state.monsters);assert.throws(()=>r.command('world',{action:'monster-cross',data:{monsterId:'dev-haunt',anchorId:'hall',nodeRole:'tribute-door',nextNode:from}}),/match/);assert.equal(JSON.stringify(r.rt.state.monsters),before);r.command('world',{action:'monster-cross',data:{monsterId:'dev-haunt',anchorId:'tribute-door',nodeRole:'tribute-door',nextNode:from}});assert.equal(r.rt.state.events.at(-1).crossed,false);}return {bothRooms:true};});\nprobe('native-clock-advances-during-use-without-false-staleness',()=>{const r=rig(layouts[0]),it=acquire(r,'D95');let t=1000;r.rt.now=()=>t++;r.command('use',{itemId:it.id,target:`anchor:${r.rt.state.players.a.nodeRole}`});assert.equal(it.uses,1);assert.equal(r.rt.state.events.filter(e=>e.type==='ward-item-used'&&e.sourceId==='D95').length,1);return {noLiteralClockEquality:true};});\nprobe('checkpoint-real-pack-unpack-retains-charge-dedup-and-expiry',()=>{const CP=require('./gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs');const r=rig(layouts[0]),om=acquire(r,'D18'),scap=acquire(r,'D05');r.command('use',{itemId:om.id,target:'room'},'a','om-use');r.command('damage-cause',{cause:'curse',amount:20},'a','first-curse');const prior=r.rt.state.players.a.sanity;const tokens=new Map([['a'.repeat(48),{actor:'a',epoch:1}],['b'.repeat(48),{actor:'b',epoch:1}]]);const record=CP.pack({runtime:r.rt,tokens,opened:1000});const restored=CP.unpack(record,{now:()=>22000});const rt=restored.runtime;assert.equal(rt.state.items[scap.id].uses,0);assert.equal(rt.state.wardItemsI004.effects.length,0);rt.join('a');let seq=0;const cmd=(type,payload,id)=>rt.command({actor:'a',type,payload,commandId:id||`restore-${++seq}`,generation:rt.state.generation});cmd('damage-cause',{cause:'dread',amount:20});assert.equal(rt.state.players.a.sanity,prior-20);cmd('damage-cause',{cause:'curse',amount:20},'first-curse');assert.equal(rt.state.players.a.sanity,prior-20);return {stockPreserved:true,expiredRoomEffectGone:true,firstHitGuardPreserved:true,retryLedgerPreserved:true};});\nconsole.log(JSON.stringify(out));if(out.some(x=>!x.pass))process.exitCode=1;\n"
+      ],
+      "exit_code": 1,
+      "executed_at_utc": "2026-11-22T02:06:44.131953+00:00",
+      "raw_log": "[{\"label\":\"command-wrong-actor-invalid-target-and-retry\",\"pass\":true,\"details\":{\"bothRooms\":true}},{\"label\":\"shared-phase-priority-and-stable-session-expiry\",\"pass\":true,\"details\":{\"nativePriority\":true,\"bothRooms\":true}},{\"label\":\"existing-fake-view-enter-leave-and-placement\",\"pass\":true,\"details\":{\"maskWithoutDestructiveClear\":true,\"exactExpiryPreserved\":true}},{\"label\":\"crossing-anchor-spoof-rejected-real-door-guarded\",\"pass\":true,\"details\":{\"bothRooms\":true}},{\"label\":\"native-clock-advances-during-use-without-false-staleness\",\"pass\":true,\"details\":{\"noLiteralClockEquality\":true}},{\"label\":\"checkpoint-real-pack-unpack-retains-charge-dedup-and-expiry\",\"pass\":false,\"error\":\"Error: Duplicate command mismatch\\n    at ContentRuntime.command (D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\runtime.cjs:77:1874)\\n    at cmd ([eval]:18:782)\\n    at [eval]:18:975\\n    at probe ([eval]:11:77)\\n    at [eval]:18:1\\n    at runScriptInThisContext (node:internal/vm:219:10)\\n    at node:internal/process/execution:451:12\\n    at [eval]-wrapper:6:24\\n    at runScriptInContext (node:internal/process/execution:449:60)\\n    at evalFunction (node:internal/process/execution:283:30)\"}]\n",
+      "log_sha256": "c9450b55473ed1e97dab402b65d2706eed82dd5a417dade8c17d43ad6a2aae3e",
+      "harness": "Actual canonical ContentRuntime commands in both layouts, plus real in-memory checkpoint pack/unpack. Native-campaign phase metadata injected as explicit DEV test input; physical AR not claimed."
+    },
+    {
+      "command": [
+        "node",
+        "-e",
+        "'use strict';\nconst test=require('node:test'),assert=require('node:assert/strict');\nconst {ContentRuntime}=require('./gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs'),C=require('./gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs'),S=require('./gameplay-dev/minotaur-scene/sandbox/content/storage.cjs');\nconst W=require('./gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs'),A=require('./gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs'),Ward=require('./gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs');\nconst {layouts}=require('./gameplay-dev/minotaur-scene/sandbox/contract.cjs');\nfunction rig(room){let time=1000,seq=0;const rt=new ContentRuntime({room,layout:S.fixture(room),now:()=>time,id:()=>`ward-${++seq}`});rt.join('a');rt.join('b');rt.choose('a','profession-26');rt.choose('b','profession-26');rt.start('a');return{rt,advance(ms){time+=ms;rt.tick();},command(type,payload,actor='a',commandId=`c-${++seq}`){return rt.command({actor,commandId,generation:rt.state.generation,type,payload});}};}\nfunction move(r,to,id='a'){const rt=r.rt,queue=[[rt.state.players[id].nodeRole,[]]],seen=new Set();while(queue.length){const[at,path]=queue.shift();if(seen.has(at))continue;seen.add(at);if(at===to){for(const nodeRole of path)r.command('move',{nodeRole},id);return;}for(const[a,b]of rt.room.graph.edges){const next=a===at?b:b===at?a:null;if(next)queue.push([next,[...path,next]]);}}throw Error('Unreachable anchor');}\nfunction acquire(r,type){const item=Object.values(r.rt.state.items).find(i=>i.typeId===type);move(r,item.nodeRole);r.command('acquire',{itemId:item.id});return item;}\nfunction status(r,type,subjectType='player',subjectId='a'){return r.command('world',{action:'apply-status',data:{subjectType,subjectId,type,durationMs:30000}});}\n\nconst out=[];function probe(label,fn){try{out.push({label,pass:true,details:fn()});}catch(e){out.push({label,pass:false,error:e.stack});}}\nprobe('checkpoint-real-pack-unpack-retains-charge-dedup-and-expiry',()=>{const CP=require('./gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs');const r=rig(layouts[0]),om=acquire(r,'D18'),scap=acquire(r,'D05');r.command('use',{itemId:om.id,target:'room'},'a','om-use');r.command('damage-cause',{cause:'curse',amount:20},'a','first-curse');const prior=r.rt.state.players.a.sanity;const tokens=new Map([['a'.repeat(48),{actor:'a',epoch:1}],['b'.repeat(48),{actor:'b',epoch:1}]]);const record=CP.pack({runtime:r.rt,tokens,opened:1000});const restored=CP.unpack(record,{now:()=>22000});const rt=restored.runtime;assert.equal(rt.state.items[scap.id].uses,0);assert.equal(rt.state.wardItemsI004.effects.length,0);rt.join('a');let seq=0;const cmd=(type,payload,id)=>rt.command({actor:'a',type,payload,commandId:id||`restore-${++seq}`,generation:rt.state.generation});cmd('damage-cause',{cause:'dread',amount:20});assert.equal(rt.state.players.a.sanity,prior-20);rt.command(JSON.parse(rt.seen.get('a:first-curse')));assert.equal(rt.state.players.a.sanity,prior-20);return {stockPreserved:true,expiredRoomEffectGone:true,firstHitGuardPreserved:true,retryLedgerPreserved:true};});\nconsole.log(JSON.stringify(out));if(out.some(x=>!x.pass))process.exitCode=1;"
+      ],
+      "exit_code": 0,
+      "executed_at_utc": "2026-11-22T02:07:04.345488+00:00",
+      "raw_log": "[{\"label\":\"checkpoint-real-pack-unpack-retains-charge-dedup-and-expiry\",\"pass\":true,\"details\":{\"stockPreserved\":true,\"expiredRoomEffectGone\":true,\"firstHitGuardPreserved\":true,\"retryLedgerPreserved\":true}}]\n",
+      "log_sha256": "f93d8115d2d7d15cd8f077397d086d15d5ec37e79f3bedd6ae91eda07e928e55",
+      "note": "Corrected checkpoint probe retries exact stored command signature. Initial helper reconstructed object in different key order, which existing native dedup treats as mismatch; initial failed harness retained, not claimed as new ward regression."
+    },
+    {
+      "command": [
+        "node",
+        "-e",
+        "\n(async()=>{const assert=require('node:assert/strict');const {pathToFileURL}=require('node:url');const {createWorldControls}=await import(pathToFileURL(process.cwd()+'/gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs').href);const out=[];\nfor(const [name,kind,mutes,blocked,expected]of [['earbuds-fake-whisper','fake-whisper',{whisperMuted:true,tauntMuted:true},false,0],['earbuds-fake-noise','fake-noise',{whisperMuted:true,tauntMuted:true},false,0],['per-kind-negative','fake-noise',{whisperMuted:true,tauntMuted:false},false,1],['unmuted-positive','fake-whisper',{whisperMuted:false,tauntMuted:false},false,1],['room-ward-block','fake-whisper',{whisperMuted:false,tauntMuted:false},true,0]]){\n let nodes=0;const els=new Map();const el=id=>{if(!els.has(id))els.set(id,{value:'none',textContent:'',disabled:false,dataset:{},options:[],replaceChildren(...x){this.options=x;}});return els.get(id);};global.document={getElementById:el,addEventListener(){},querySelectorAll(){return[];}};\n global.window={AudioContext:class{constructor(){this.state='running';this.currentTime=0;}resume(){return Promise.resolve();}createOscillator(){nodes++;return {frequency:{value:0},connect(){},start(){},stop(){},disconnect(){}};}createGain(){return{gain:{value:0},connect(){},disconnect(){}};}}};\n const state={id:name,lifecycle:'RUNNING',players:{a:{id:'a',connected:true,health:100,nodeRole:'hall',world:{audio:mutes,darkness:false,light:false,movementMode:'standing',targetable:true,knownNode:'hall',litAnchors:[],checkedAnchors:[],revealed:[]}}},items:{},events:[],worldEffectsDev:{statusTypes:[]}};\n const controls=createWorldControls({getState:()=>state,getActor:()=> 'a',command:async()=>{}});controls.refresh();state.events.push({type:'dev-fake-cue',actor:'a',kind,anchorId:'hall',blocked,at:1,stimulusId:'cue-1'});controls.refresh();await new Promise(resolve=>setImmediate(resolve));assert.equal(nodes,expected,name);out.push({name,audioOscillatorsCreated:nodes,expected,feedback:el('worldFeedback').textContent});\n}console.log(JSON.stringify(out));})().catch(e=>{console.error(e.stack);process.exitCode=1;});\n"
+      ],
+      "exit_code": 0,
+      "executed_at_utc": "2026-11-22T02:07:24.477269+00:00",
+      "raw_log": "[{\"name\":\"earbuds-fake-whisper\",\"audioOscillatorsCreated\":0,\"expected\":0,\"feedback\":\"fake-whisper blocked at hall.\"},{\"name\":\"earbuds-fake-noise\",\"audioOscillatorsCreated\":0,\"expected\":0,\"feedback\":\"fake-noise blocked at hall.\"},{\"name\":\"per-kind-negative\",\"audioOscillatorsCreated\":1,\"expected\":1,\"feedback\":\"Played DEV fake-noise at hall.\"},{\"name\":\"unmuted-positive\",\"audioOscillatorsCreated\":1,\"expected\":1,\"feedback\":\"Played DEV fake-whisper at hall.\"},{\"name\":\"room-ward-block\",\"audioOscillatorsCreated\":0,\"expected\":0,\"feedback\":\"fake-whisper blocked at hall.\"}]\n",
+      "log_sha256": "784a77ebb5edde5c7c68aed8a4267faf9b4272f98bba2e05f399991466f36be0",
+      "harness": "Imports actual world-controls.mjs and executes its refresh/audio consumer against minimal DOM+AudioContext doubles. Counts real consumer oscillator calls; does not claim physical sound or browser execution."
+    },
+    {
+      "command": [
+        "node",
+        "-e",
+        "'use strict';\nconst test=require('node:test'),assert=require('node:assert/strict');\nconst {ContentRuntime}=require('./gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs'),C=require('./gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs'),S=require('./gameplay-dev/minotaur-scene/sandbox/content/storage.cjs');\nconst W=require('./gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs'),A=require('./gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs'),Ward=require('./gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs');\nconst {layouts}=require('./gameplay-dev/minotaur-scene/sandbox/contract.cjs');\nfunction rig(room){let time=1000,seq=0;const rt=new ContentRuntime({room,layout:S.fixture(room),now:()=>time,id:()=>`ward-${++seq}`});rt.join('a');rt.join('b');rt.choose('a','profession-47');rt.choose('b','profession-26');rt.start('a');return{rt,advance(ms){time+=ms;rt.tick();},command(type,payload,actor='a',commandId=`c-${++seq}`){return rt.command({actor,commandId,generation:rt.state.generation,type,payload});}};}\nfunction move(r,to,id='a'){const rt=r.rt,queue=[[rt.state.players[id].nodeRole,[]]],seen=new Set();while(queue.length){const[at,path]=queue.shift();if(seen.has(at))continue;seen.add(at);if(at===to){for(const nodeRole of path)r.command('move',{nodeRole},id);return;}for(const[a,b]of rt.room.graph.edges){const next=a===at?b:b===at?a:null;if(next)queue.push([next,[...path,next]]);}}throw Error('Unreachable anchor');}\nfunction acquire(r,type){const item=Object.values(r.rt.state.items).find(i=>i.typeId===type);move(r,item.nodeRole);r.command('acquire',{itemId:item.id});return item;}\nfunction status(r,type,subjectType='player',subjectId='a'){return r.command('world',{action:'apply-status',data:{subjectType,subjectId,type,durationMs:30000}});}\n\n\nconst out=[];for(const room of layouts){const r=rig(room),it=acquire(r,'D187');move(r,'tribute-door');for(let n=0;n<3;n++){r.command('damage-cause',{cause:'curse',amount:20},'a');r.command('damage-cause',{cause:'curse',amount:20},'b');}for(let n=0;n<5;n++)r.command('damage',{kind:'health',amount:20},'b');assert.equal(r.rt.state.players.b.health,0);r.command('use',{itemId:it.id,target:'anchor:tribute-door'});r.advance(9999);assert.equal(r.rt.state.players.b.sanity,40);r.advance(1);assert.equal(r.rt.state.players.b.sanity,52);assert.equal(r.rt.state.players.b.health,0);assert.equal(r.rt.state.players.a.sanity,42);out.push({room:room.roomId,sourcePulse:2,giverNurseBonus:10,downedRecipientSanity:52,downedRecipientHealth:0});}console.log(JSON.stringify(out));\n"
+      ],
+      "exit_code": 0,
+      "executed_at_utc": "2026-11-22T02:09:34.229880+00:00",
+      "raw_log": "[{\"room\":\"minotaur-room-a\",\"sourcePulse\":2,\"giverNurseBonus\":10,\"downedRecipientSanity\":52,\"downedRecipientHealth\":0},{\"room\":\"minotaur-room-b\",\"sourcePulse\":2,\"giverNurseBonus\":10,\"downedRecipientSanity\":52,\"downedRecipientHealth\":0}]\n",
+      "log_sha256": "8eea28a28dda93c14ea3a2ac923c2be5beeca8add9640872a385904e01516352",
+      "harness": "Actual commands choose Nurse before start, damage stats/down recipient, acquire/use ward, injected tick at9999/10000ms in both rooms; verifies live giver bonus+Sanity-only recovery."
+    }
+  ],
+  "final_reviewed_digests": {
+    "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da",
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "8e7ce53fdb1575b21b09826060cda74d7966dff7bcdec0eea457021e2ff31bcc",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "89545dc334773d886f29636c11119b06500cc758d5aef4f74ed1017972f5c277",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "dbdbef0ca1d38aad595be5010b2e9bb096c78248744c9e250e9a35f6a08c3ee9",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "beb1b572ed26f444441626158be551270b76fbced20ce41def467bd1262bdf6d",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "52d42f7df7e3febe9f76b0d2faa2e205ada9d59653cfb7247162890c8df02991",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "941967dee0e6b158a807ec53bf5bd1bf28d6b0d05424d37b87f1ebaebe1d8945",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs": "b0c4301c211e8ce4a9b8b9efa12d08634287266ecb417b3c81a5494f402883d3",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "ab8214746af5503fcdec2f529f98521733f2c3b0fffc05d57bcb239f11ebfe56",
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-integration.test.cjs": "9eb7e8f9fbe1d91d83a3f2225cab61650f64113bd17d9f0fa9a541eb2b9ffa40",
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-items.test.cjs": "de3d01c82203c686a0aa840b3497146e4a72816c6721a224e1573e979f5b85ab",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs": "7a093b8b5baeab6584209d5190b6b7c81fa7aebf782aaa5d7b07c8e2de360ba7",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "c87e7c92e319b3832e771e1a230b7afc9dd649db90f29e83c8aa7d7b21f8c23a",
+    "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "88b3694c702d2d3d3915ecbfac9fc26c6b78ab7a44825c3aca0318e66a152edc",
+    "gameplay-dev/minotaur-scene/sandbox/content/campaign-integration.test.cjs": "3ca1ecd8ad42dda1bc0758187e9d39e68a31805f4cf3fe58a7a347cc3e7dcee7",
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+  },
+  "reviewer": {
+    "identity": "Sol / sol_contracts",
+    "role": "independent source-requirements reviewer",
+    "execution": "This reviewer executed the embedded focused tests and raw probes; root executed the separately attributed browser run.",
+    "trust_limit": "Recorded JSON, digests and runtime outputs do not cryptographically attest author identity. No Grok verdict exists; Grok remains ENV_BLOCKED."
+  },
+  "findings": [],
+  "assessment": "No remaining demonstrated defect in the reviewed I004 source clauses and current DEV runtime consumers. This accepts the explicit integrated clauses below, not full items, full haunts, physical gesture proof, earned progression or full-roster SYSTEM_VERIFIED promotion.",
+  "source_files": {
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+  },
+  "source_trace_reference": {
+    "path": "ops/haunt-build/reviews/sol-ward-items-review.json",
+    "sha256": "3aa2e8f4b5bd43a66e7cb222a9cf2df10e4913c5514dae196acb6000520099b1",
+    "contains": "Literal18source rows, exact source line numbers/scalars, family and secondary-clause matrix, author-module plan safety probes."
+  },
+  "accepted_source_clauses": [
+    {
+      "id": "D02",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 59,
+      "clauses": "Same-node active anchor curse: remove exactly one;2uses,20sCD,cost10; canonical BlessingWater identity.",
+      "scope": "Current DEV runtime consumers and source-limited mappings; remaining dependencies override any broad wording in prior module acceptance."
+    },
+    {
+      "id": "D19",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 76,
+      "clauses": "Same precise effect/scalars as D02; Tulsi identity and reskin relationship retained.",
+      "scope": "Current DEV runtime consumers and source-limited mappings; remaining dependencies override any broad wording in prior module acceptance."
+    },
+    {
+      "id": "D23",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 80,
+      "clauses": "Same precise effect/scalars as D02; Zamzam identity and reskin relationship retained.",
+      "scope": "Current DEV runtime consumers and source-limited mappings; remaining dependencies override any broad wording in prior module acceptance."
+    },
+    {
+      "id": "D46",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 103,
+      "clauses": "Clear one curse on selected anchor or co-located connected player;1use,20sCD,cost10. Recipient need not be living; cleanse never revives.",
+      "scope": "Current DEV runtime consumers and source-limited mappings; remaining dependencies override any broad wording in prior module acceptance."
+    },
+    {
+      "id": "D77",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 134,
+      "clauses": "Clear one explicit self curse;2uses,20sCD,cost10. Empty curse rejected during prepare.",
+      "scope": "Current DEV runtime consumers and source-limited mappings; remaining dependencies override any broad wording in prior module acceptance."
+    },
+    {
+      "id": "D93",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 150,
+      "clauses": "Purify selected anchor/clear one curse OR clear one curse from co-located connected player;2uses,20sCD,cost10.",
+      "scope": "Current DEV runtime consumers and source-limited mappings; remaining dependencies override any broad wording in prior module acceptance."
+    },
+    {
+      "id": "D18",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 75,
+      "clauses": "Fake whispers silenced throughout the one physical room for20s;2uses,20sCD,cost10. Generic fake noise/taunt not globally muted by this item.",
+      "scope": "Current DEV runtime consumers and source-limited mappings; remaining dependencies override any broad wording in prior module acceptance."
+    },
+    {
+      "id": "D25",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 82,
+      "clauses": "Place at door; only demon species denied crossing that door for one actual phase;2uses,20sCD,cost10. Ghost/other species allowed.",
+      "scope": "Current DEV runtime consumers and source-limited mappings; remaining dependencies override any broad wording in prior module acceptance."
+    },
+    {
+      "id": "D70",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 127,
+      "clauses": "Placed anchor light query and +10Sanity per10s pulse for connected occupants at that anchor, phase scoped;2uses,20sCD,cost10. No invented enemy immunity.",
+      "scope": "Current DEV runtime consumers and source-limited mappings; remaining dependencies override any broad wording in prior module acceptance."
+    },
+    {
+      "id": "D78",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 135,
+      "clauses": "Room calm-zone recovery+10Sanity/10s and ghost room-entry block for one phase;1use,20sCD,cost10. Includes connected downed Sanity, no revival. Internal anchor travel allowed and demons/other species not blocked by ghost clause.",
+      "scope": "Current DEV runtime consumers and source-limited mappings; remaining dependencies override any broad wording in prior module acceptance."
+    },
+    {
+      "id": "D95",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 152,
+      "clauses": "Only selected anchor fake-noise suppression for one phase;2uses,10sCD,cost10. No fake-view immunity inferred.",
+      "scope": "Current DEV runtime consumers and source-limited mappings; remaining dependencies override any broad wording in prior module acceptance."
+    },
+    {
+      "id": "D110",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 167,
+      "clauses": "Selected anchorChecked query plus fake-noise AND fake-view suppression for one phase;2uses,20sCD,cost10. Other anchors unaffected.",
+      "scope": "Current DEV runtime consumers and source-limited mappings; remaining dependencies override any broad wording in prior module acceptance."
+    },
+    {
+      "id": "D163",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 220,
+      "clauses": "Mapped door threshold blocks every monster crossing there for one phase;2uses,10sCD,cost10.",
+      "scope": "Current DEV runtime consumers and source-limited mappings; remaining dependencies override any broad wording in prior module acceptance."
+    },
+    {
+      "id": "D175",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 232,
+      "clauses": "Door threshold blocks every monster crossing for one phase;2uses,10sCD,cost10.",
+      "scope": "Current DEV runtime consumers and source-limited mappings; remaining dependencies override any broad wording in prior module acceptance."
+    },
+    {
+      "id": "D129",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 186,
+      "clauses": "One selected anchor ward blocks all monsters30s;2uses,10sCD,cost10. Source family note explicitly distinguishes one anchor from BunkerKey whole-room lock.",
+      "scope": "Current DEV runtime consumers and source-limited mappings; remaining dependencies override any broad wording in prior module acceptance."
+    },
+    {
+      "id": "D181",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 238,
+      "clauses": "No players throughout physical room targetable for one phase, across all named anchors;2uses,10sCD,cost10.",
+      "scope": "Current DEV runtime consumers and source-limited mappings; remaining dependencies override any broad wording in prior module acceptance."
+    },
+    {
+      "id": "D187",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 244,
+      "clauses": "Door placement grants connected room occupants+2Sanity/10s for one phase, including downed/no revive;2uses,10sCD,cost10.",
+      "scope": "Current DEV runtime consumers and source-limited mappings; remaining dependencies override any broad wording in prior module acceptance."
+    },
+    {
+      "id": "D05",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 62,
+      "clauses": "Passive first positive dread OR curse Sanity hit halves damage once per actor per supplied haunt identity across copies. Odd damage remains fractional; panic/darkness/unlabelled/zero hits do not consume. New haunt explicitly refreshes charge.0cost,unspecified cooldown remains null.",
+      "scope": "Current DEV runtime consumers and source-limited mappings; remaining dependencies override any broad wording in prior module acceptance."
+    }
+  ],
+  "integration_acceptance": [
+    {
+      "area": "shared phase identity",
+      "locations": [
+        "phase-identity.cjs:4",
+        "world-effects.cjs",
+        "ward-items.cjs:56"
+      ],
+      "result": "World statuses, Ward effects and plan signatures use extensions.campaign.phaseId first, then state.phaseId, legacy state.campaign.phaseId, finally state.id. Changing the actual native phase expires effects with stable session ID; changing lower-priority fields cannot prematurely expire them."
+    },
+    {
+      "area": "authority and charging",
+      "locations": [
+        "world-runtime.cjs:187",
+        "ward-items.cjs:179"
+      ],
+      "result": "Actual generic ownership checks route all18 through one captured transaction clock, prepare/commit charges once, invalid owner/target leaves stock/cost/effects unchanged, successful retry is deduplicated. Native advancing clock succeeds. Frozen author token/forgery/revalidation tests continue passing."
+    },
+    {
+      "area": "crossing and target consumers",
+      "locations": [
+        "world-runtime.cjs:142",
+        "world-runtime.cjs:151",
+        "world-runtime.cjs:191"
+      ],
+      "result": "Anchor must match destination; malformed crossing cannot bypass Ward. Authoritative DEV species selects demon/ghost/other rules. D181 suppresses target selection and existing monster targets. Internal anchor travel remains permitted by D78."
+    },
+    {
+      "area": "fake audio and view",
+      "locations": [
+        "world-runtime.cjs:268",
+        "world-runtime.cjs:286",
+        "world-runtime.cjs:332",
+        "world-controls.mjs:10",
+        "world-controls.mjs:41"
+      ],
+      "result": "New fake-view creation and already active fake-view visibility consult D110 at current anchor. Masking preserves timed source status: leave restores visibility only until original expiry. Fake cue kind and anchor route through source Ward hooks and actual audio consumer; existing D234 per-kind mute still applies. Typed fixture commands are explicit DEV stimuli."
+    },
+    {
+      "area": "light, checked anchors and healing",
+      "locations": [
+        "world-runtime.cjs:330",
+        "ward-items.cjs:216",
+        "app.mjs"
+      ],
+      "result": "Light/checked queries reach renderer. Pulse recipients remain in exact physical room, with connected downed Sanity/no revival. Original placer is healing giver. Actual Nurse command trace confirms giver bonus and10s boundary in both layouts."
+    },
+    {
+      "area": "catalog, layout save, checkpoint and STOP",
+      "locations": [
+        "catalog.cjs:50",
+        "storage.cjs:19",
+        "storage.cjs:20",
+        "session-checkpoints.cjs"
+      ],
+      "result": "57types/84instances with known30/43/46/66prefix migrations; read preserves disk bytes until explicit Save. Checkpoint pack/unpack preserves charge and exact retry signature, expires elapsed effects without replayed damage/audio. STOP cleanup covered by focused suite and separately attributed root browser run."
+    }
+  ],
+  "resolved_findings": [
+    {
+      "id": "WI-01",
+      "problem": "Pre-existing fake-view could remain visible at D110 protected anchor.",
+      "resolution": "Snapshot current-anchor mask added without deleting underlying timed status.",
+      "verification": "Both-layout placement/entry/leave/exact-expiry command probe; root browser UI path."
+    },
+    {
+      "id": "WI-02",
+      "problem": "New fake-cue audio path could bypass existing D234 per-kind mute.",
+      "resolution": "Actual world-controls consumer checks whisperMuted or tauntMuted by typed cue kind.",
+      "verification": "Five consumer cases with actual imported module; two muted, per-kind negative control, unmuted positive, Ward block."
+    },
+    {
+      "id": "WI-03",
+      "problem": "Generic send success overwrote blocked fake-cue feedback.",
+      "resolution": "fake-cue retains consumer-specific feedback.",
+      "verification": "Imported real consumer feedback assertions plus browser path."
+    },
+    {
+      "id": "WI-ROOT-01",
+      "problem": "Crossing accepted inconsistent anchorId and destination nodeRole.",
+      "resolution": "Require exact equality before mutation/ward check.",
+      "verification": "Both-layout actual malformed command rejected with monster unchanged; legitimate ward blocks."
+    },
+    {
+      "id": "WI-TEST-01",
+      "problem": "Legacy distraction test expectation still named hall-fork after canonical crossing call/result changed to spine.",
+      "resolution": "Root corrected expected anchor only; no gameplay change.",
+      "verification": "Initial52/53failure retained; final53/53passes with stable watched bytes."
+    }
+  ],
+  "remaining_dependencies": [
+    {
+      "id": "D78:external-physical-room-entry",
+      "status": "PENDING_DEPENDENCY",
+      "reason": "Current monster-cross command represents internal anchor travel in one physical room and intentionally supplies no external boundary. Wire real {fromRoomId,toRoomId} events before claiming ghost room-entry exclusion. No internal anchors may be relabeled rooms."
+    },
+    {
+      "id": "D163:mirror/window-thresholds",
+      "status": "PENDING_DEPENDENCY",
+      "reason": "Door path is exercised; canonical mirror/window geometry is not present/mapped in these fixtures. Do not invent mirror/window anchors."
+    },
+    {
+      "id": "physical-wearing/placement/continuous-gesture",
+      "status": "PENDING_DEPENDENCY",
+      "reason": "Carried item, named-anchor presence and buttons are explicit DEV proxies. Tests provide no physical sensor/continuous-gesture proof."
+    },
+    {
+      "id": "campaign-haunt-identity-and-earned-outcomes",
+      "status": "PENDING_DEPENDENCY",
+      "reason": "D05 reset requires unique authoritative actual new-haunt run identity. Reviewed standalone first-hit persistence/reset and native phase field compatibility do not prove a complete campaign lifecycle, full-haunt completion or XP receipts."
+    }
+  ],
+  "source_blocked_clauses": [
+    {
+      "id": "D18:steady-the-room",
+      "status": "SPEC_BLOCKED",
+      "reason": "No measurable secondary effect, value or status is given."
+    },
+    {
+      "id": "D77:affliction-beyond-explicit-curse",
+      "status": "SPEC_BLOCKED_IF_REQUESTED",
+      "reason": "Parenthetical explicitly specifies clear one self curse; a broader affliction taxonomy/effect is not supplied."
+    },
+    {
+      "id": "D187:safe-room-extra-enemy-immunity",
+      "status": "SPEC_BLOCKED_IF_REQUESTED",
+      "reason": "The precise specified effect is Sanity recovery; no entry/target immunity is defined by the safe-room label."
+    },
+    {
+      "id": "D70:safe-circle-extra-enemy-immunity",
+      "status": "SPEC_BLOCKED_IF_REQUESTED",
+      "reason": "Safe light circle has explicit light/recovery; no enemy exclusion value is supplied."
+    }
+  ],
+  "physical_scope": "Each lab layout is one physical room. Named roles such as hall, corner-a, mouth and spine are anchors within that room. D78 room-entry blocking requires explicit actual room-boundary context; ordinary internal anchor movement remains allowed. outside-dev-fixture in probes is an artificial event origin, not an invented canonical room.",
+  "verification_summary": {
+    "focused_tests": {
+      "passed": 53,
+      "failed": 0,
+      "log_sha256": "590c9674ef4fa23dbdbef94d6630443bef1dd31b8fb5e1d7d05062fff8e0d984",
+      "stable_during_run": true
+    },
+    "additional_known_prefix_migrations": {
+      "passed": 3,
+      "failed": 0,
+      "log_sha256": "62632466c721fa134abcb19c5659580f1a547efa597d6c98b4e2522672c11350",
+      "note": "43-instance both layouts plus30-instance legacy;46/66covered by main storage tests."
+    },
+    "command_checkpoint_scenarios": "Five initial command scenarios passed; corrected exact-signature checkpoint scenario separately passed. Initial checkpoint harness failure retained, caused by rebuilding object key order instead of exact native stored command signature.",
+    "actual_audio_consumer_cases": 5,
+    "actual_nurse_pulse_boundary_traces": "PASS both physical room layouts; b remains40Sanity at9999ms then52at10000ms (2base+10giverbonus), Health remains0; a30then42.",
+    "raw_probe_log_sha256": [
+      "c9450b55473ed1e97dab402b65d2706eed82dd5a417dade8c17d43ad6a2aae3e",
+      "f93d8115d2d7d15cd8f077397d086d15d5ec37e79f3bedd6ae91eda07e928e55",
+      "784a77ebb5edde5c7c68aed8a4267faf9b4272f98bba2e05f399991466f36be0",
+      "8eea28a28dda93c14ea3a2ac923c2be5beeca8add9640872a385904e01516352"
+    ],
+    "earlier_failed_suite": "Initial52/53failure was stale expected anchor in existing test; raw evidence retained, final rerun is53/53."
+  },
+  "root_browser_evidence": {
+    "executor": "root, separately executed; this reviewer read actual result and browser source, did not run it or personally view screenshots",
+    "result_path": "ops/haunt-build/test_runs/ward-phone-gJpUc1/result.json",
+    "result_sha256": "0e31717bbbbe0cec39b52d19651ba1d29ba68b57325f6bd50c6a3ce63f307793",
+    "status": "PASS",
+    "exit_code": 0,
+    "log_sha256": "b6344480822741671377882dbffc0a6438060bd8d61d868ebe8b73bab7e29e9c",
+    "source_changes": [],
+    "reported_tests": "3/3 PASS; parent reports screenshots viewed",
+    "scope": "390x844 Playwright Chromium emulated phone, both layouts, actual controls/render/audio, checkpoint reload, STOP; not a physical phone claim."
+  },
+  "excluded_acceptance": [
+    "No Grok verdict or SYSTEM_VERIFIED promotion.",
+    "No complete18-item or full-roster promotion where source secondary clauses or actual geometry/room-entry consumers remain absent.",
+    "Broad383test SOURCE_CHANGED run and root356semantic regression are parent-owned evidence, not independently adopted as this review result.",
+    "No release/deploy/services changed by this reviewer."
+  ],
+  "changed_since_final_focused_run": {},
+  "completed_at_utc": "2026-11-22T02:12:48.960503+00:00"
+}

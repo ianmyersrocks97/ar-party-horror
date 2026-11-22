@@ -1,0 +1,140 @@
+{
+  "version": "profession-tiers/1",
+  "provenance": {
+    "passives": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md#Part 2",
+    "gates": "sim/part2/hidden_files/gap-lane-01-roguelite-fleshed-20261110.md#3.4; sim/part2/hidden_files/gap-lane-20-economy-progression-20261110.md#3.3",
+    "expansions": "sim/part2/Build-Plan-Professions-Bodycam-Filter-20261111.md#B2-18"
+  },
+  "gates": {"T1":{"playerLevel":1,"ecCost":0},"T2":{"playerLevel":5,"ecCost":0},"T3":{"playerLevel":10,"ecCost":0}},
+  "rarityUnlocks": {"T1":{"playerLevel":1,"ecCost":500},"T2":{"playerLevel":5,"ecCost":1500},"T3":{"playerLevel":10,"ecCost":3000},"note":"Profession catalog rarity/ownership purchase only; does not buy or grant passive effect tiers."},
+  "professions": [
+    {"id":"profession-1","name":"Karen","source":"§1","tiers":[
+      {"tier":1,"name":"The Purse","effects":{"inventoryCapacity":4,"cannotDrop":true},"status":"implemented"},
+      {"tier":2,"name":"The Big Purse","effects":{"inventoryCapacity":5,"equipDurationMultiplier":0},"status":"partial","blocked":["Instant equip requires the absent equip action; bag-open timing remains fixed."]},
+      {"tier":3,"name":"The Bottomless Purse","effects":{"inventoryCapacity":6,"singleHitAbsorb":30,"usesPerHaunt":1},"status":"partial","blocked":["Monster-hit event is absent from the lab runtime."]}]},
+    {"id":"profession-4","name":"Locksmith","source":"§4","statusSource":"PROPOSED","tiers":[
+      {"tier":1,"name":"Fast Hands","effects":{"holdDurationMultiplier":0.9},"status":"partial","blocked":["Bag-open and revive timings are fixed; no hold-duration consumer exists for other hold actions."]},
+      {"tier":2,"name":"Fast Hands","effects":{"holdDurationMultiplier":0.8},"status":"partial","blocked":["Bag-open and revive timings are fixed; no hold-duration consumer exists for other hold actions."]},
+      {"tier":3,"name":"Fast Hands","effects":{"holdDurationMultiplier":0.7,"lockedDoorWithoutKey":true},"status":"partial","blocked":["Bag-open and revive timings are fixed; no hold-duration or locked-door consumer exists."]}]},
+    {"id":"profession-5","name":"Tattoo Artist","source":"§5","statusSource":"PROPOSED","tiers":[
+      {"tier":1,"name":"Thick Skin","effects":{"healthDamagePool":10},"status":"implemented"},
+      {"tier":2,"name":"Thick Skin","effects":{"healthDamagePool":20},"status":"implemented"},
+      {"tier":3,"name":"Thick Skin","effects":{"healthDamagePool":30,"monsterWithinOneNodeWarning":true},"status":"partial","blocked":["Monster-distance warning requires monster position data absent from the lab."]}]},
+    {"id":"profession-6","name":"Mortician","source":"§6","statusSource":"PROPOSED","tiers":[
+      {"tier":1,"name":"Seen Worse","effects":{"sanityDamageFlatReduction":10},"status":"implemented"},
+      {"tier":2,"name":"Seen Worse","effects":{"sanityDamageFlatReduction":20},"status":"implemented"},
+      {"tier":3,"name":"Seen Worse","effects":{"sanityDamageFlatReduction":30},"status":"implemented"}]},
+    {"id":"profession-11","name":"Retiree","source":"§11","tiers":[
+      {"tier":1,"name":"Neighborhood Gossip","effects":{"abilityUses":1,"ability":"objectiveHint"},"status":"implemented"},
+      {"tier":2,"name":"Neighborhood Gossip","effects":{"abilityUses":2,"ability":"objectiveHint"},"status":"implemented"},
+      {"tier":3,"name":"Neighborhood Gossip","effects":{"abilityUses":3,"ability":"objectiveHint","shopDiscount":10},"status":"partial","blocked":["TV shop purchase flow is absent."]}]},
+    {"id":"profession-14","name":"Bud Tender","source":"§14","tiers":[
+      {"tier":1,"name":"Chill Vibe","effects":{"roomSanityDamageMultiplier":0.9},"status":"implemented"},
+      {"tier":2,"name":"Chill Vibe","effects":{"roomSanityDamageMultiplier":0.8},"status":"implemented"},
+      {"tier":3,"name":"Chill Vibe","effects":{"roomSanityDamageMultiplier":0.7,"abilityUses":1,"ability":"monsterWeakness"},"status":"partial","blocked":["Monster weakness data is absent."]}]},
+    {"id":"profession-21","name":"Chef","source":"§21","tiers":[
+      {"tier":1,"name":"Tastes Everything","effects":{"selfFoodHealthBonus":10},"status":"implemented"},
+      {"tier":2,"name":"Tastes Everything","effects":{"selfFoodHealthBonus":20},"status":"implemented"},
+      {"tier":3,"name":"Tastes Everything","effects":{"selfFoodHealthBonus":30,"meleeDamageBonus":10},"status":"implemented"}]},
+    {"id":"profession-22","name":"Baker","source":"§22","tiers":[
+      {"tier":1,"name":"Warm Bread","effects":{"abilityUses":1,"ability":"healTeammate","abilityHealth":10},"status":"implemented"},
+      {"tier":2,"name":"Warm Bread","effects":{"abilityUses":2,"ability":"healTeammate","abilityHealth":20},"status":"implemented"},
+      {"tier":3,"name":"Warm Bread","effects":{"abilityUses":3,"ability":"healTeammate","abilityHealth":30,"startSanityBonus":10},"status":"implemented"}]},
+    {"id":"profession-23","name":"Butcher","source":"§23","tiers":[
+      {"tier":1,"name":"Knows the Cuts","effects":{"meleeDamageBonus":10},"status":"implemented"},
+      {"tier":2,"name":"Knows the Cuts","effects":{"meleeDamageBonus":20},"status":"implemented"},
+      {"tier":3,"name":"Knows the Cuts","effects":{"meleeDamageBonus":30,"firstScareSanityReduction":10},"status":"partial","blocked":["Runtime does not distinguish scare damage from other Sanity damage."]}]},
+    {"id":"profession-24","name":"Florist","source":"§24","tiers":[
+      {"tier":1,"name":"Flower Meanings","effects":{"abilityUses":1,"ability":"objectiveRoomHint"},"status":"implemented"},
+      {"tier":2,"name":"Flower Meanings","effects":{"abilityUses":2,"ability":"objectiveRoomHint"},"status":"implemented"},
+      {"tier":3,"name":"Flower Meanings","effects":{"abilityUses":3,"ability":"objectiveRoomHint","roomSanityHeal":10},"status":"partial","blocked":["Flower-arranging action and room-wide recovery trigger are absent."]}]},
+    {"id":"profession-26","name":"Retail Worker","source":"§26","tiers":[
+      {"tier":1,"name":"Back Room","effects":{"abilityUses":1,"ability":"nearestUnclaimedItem","cadence":"round"},"status":"partial","blocked":["Lab exposes a finale-scoped ability but no round boundary."]},
+      {"tier":2,"name":"Back Room","effects":{"abilityUses":2,"ability":"nearestUnclaimedItemWithAnchor","cadence":"round"},"status":"partial","blocked":["Lab exposes a finale-scoped ability but no round boundary or anchor type details."]},
+      {"tier":3,"name":"Back Room","effects":{"abilityUses":3,"ability":"roomItems","cadence":"round"},"status":"partial","blocked":["Lab exposes a finale-scoped ability but no round boundary or full room-item query."]}]},
+    {"id":"profession-37","name":"Farmer","source":"§37","tiers":[
+      {"tier":1,"name":"Home Grown","effects":{"selfFoodHealthBonus":10},"status":"implemented"},
+      {"tier":2,"name":"Home Grown","effects":{"selfFoodHealthBonus":20,"otherFoodHealthBonus":10},"status":"implemented"},
+      {"tier":3,"name":"Home Grown","effects":{"selfFoodHealthBonus":30,"otherFoodHealthBonus":20,"foodNeverSpoils":true},"status":"partial","blocked":["Inventory spoilage is not modeled."]}]},
+    {"id":"profession-46","name":"Doctor","source":"§46","tiers":[
+      {"tier":1,"name":"Doctor's Orders","effects":{"otherHealingHealthBonus":10},"status":"implemented"},
+      {"tier":2,"name":"Doctor's Orders","effects":{"otherHealingHealthBonus":20},"status":"implemented"},
+      {"tier":3,"name":"Doctor's Orders","effects":{"otherHealingHealthBonus":30,"abilityUses":1,"ability":"monsterWeakness"},"status":"partial","blocked":["Monster weakness data is absent."]}]},
+    {"id":"profession-47","name":"Nurse","source":"§47","tiers":[
+      {"tier":1,"name":"Night Shift","effects":{"sanityHealingBonus":10},"status":"implemented"},
+      {"tier":2,"name":"Night Shift","effects":{"sanityHealingBonus":20},"status":"implemented"},
+      {"tier":3,"name":"Night Shift","effects":{"sanityHealingBonus":30,"panicRecoverySecondsBonus":10},"status":"partial","blocked":["Panic recovery timers are absent."]}]},
+    {"id":"profession-52","name":"Pharmacist","source":"§52","tiers":[
+      {"tier":1,"name":"Right Dose","effects":{"foodMedicineHealthBonus":10,"foodMedicineSanityBonus":10},"status":"implemented"},
+      {"tier":2,"name":"Right Dose","effects":{"foodMedicineHealthBonus":20,"foodMedicineSanityBonus":20},"status":"implemented"},
+      {"tier":3,"name":"Right Dose","effects":{"foodMedicineHealthBonus":20,"foodMedicineSanityBonus":20,"firstMedicineClearsAffliction":true},"status":"partial","blocked":["Curse/affliction state is absent."]}]},
+    {"id":"profession-62","name":"Non-Profit CEO","source":"§62","tiers":[
+      {"tier":1,"name":"Do More With Less","effects":{"otherFoodMedicineHealthBonus":10},"status":"implemented"},
+      {"tier":2,"name":"Do More With Less","effects":{"otherFoodMedicineHealthBonus":20},"status":"implemented"},
+      {"tier":3,"name":"Do More With Less","effects":{"otherFoodMedicineHealthBonus":20,"otherFoodMedicineSanityBonus":10},"status":"implemented"}]},
+    {"id":"profession-67","name":"Insurance Agent","source":"§67","tiers":[
+      {"tier":1,"name":"Full Coverage","effects":{"lethalHitSaveUses":1,"lethalHitHealth":10},"status":"implemented"},
+      {"tier":2,"name":"Full Coverage","effects":{"lethalHitSaveUses":2,"lethalHitHealth":10},"status":"implemented"},
+      {"tier":3,"name":"Full Coverage","effects":{"lethalHitSaveUses":3,"lethalHitHealth":10},"status":"implemented"}]},
+    {"id":"profession-69","name":"Entrepreneur","source":"§69","tiers":[
+      {"tier":1,"name":"Hustle","effects":{"coinsPerDiscovery":10},"status":"implemented"},
+      {"tier":2,"name":"Hustle","effects":{"coinsPerDiscovery":20},"status":"implemented"},
+      {"tier":3,"name":"Hustle","effects":{"coinsPerDiscovery":30},"status":"implemented"}]},
+    {"id":"profession-70","name":"Investor","source":"§70","tiers":[
+      {"tier":1,"name":"Dividends","effects":{"coinsPerRound":10},"status":"implemented"},
+      {"tier":2,"name":"Dividends","effects":{"coinsPerRound":20},"status":"implemented"},
+      {"tier":3,"name":"Dividends","effects":{"coinsPerRound":30},"status":"implemented"}]},
+    {"id":"profession-71","name":"HR Manager","source":"§71","tiers":[
+      {"tier":1,"name":"Conflict Resolution","effects":{"abilityUses":1,"ability":"setTeammateSanity","abilitySanity":20},"status":"implemented"},
+      {"tier":2,"name":"Conflict Resolution","effects":{"abilityUses":2,"ability":"setTeammateSanity","abilitySanity":20},"status":"implemented"},
+      {"tier":3,"name":"Conflict Resolution","effects":{"abilityUses":3,"ability":"setTeammateSanity","abilitySanity":20,"clearsFalseView":true},"status":"partial","blocked":["Current ability implementation supports one use per finale and has no false-view state."]}]},
+    {"id":"profession-75","name":"Streamer","source":"§75","tiers":[
+      {"tier":1,"name":"Content Creator","effects":{"coinsOnFirstSanityDamagePerRound":10},"status":"implemented"},
+      {"tier":2,"name":"Content Creator","effects":{"coinsOnFirstSanityDamagePerRound":20},"status":"implemented"},
+      {"tier":3,"name":"Content Creator","effects":{"coinsOnFirstSanityDamagePerRound":30},"status":"implemented"}]},
+    {"id":"profession-90","name":"Professor","source":"§90","tiers":[
+      {"tier":1,"name":"Office Hours","effects":{"abilityUses":1,"ability":"objectiveHint"},"status":"implemented"},
+      {"tier":2,"name":"Office Hours","effects":{"abilityUses":2,"ability":"objectiveHint"},"status":"implemented"},
+      {"tier":3,"name":"Office Hours","effects":{"abilityUses":3,"ability":"objectiveHint"},"status":"implemented"}]},
+    {"id":"profession-94","name":"Coach","source":"§94","tiers":[
+      {"tier":1,"name":"Halftime Speech","effects":{"abilityUses":1,"ability":"roomHeal","abilityHealth":10,"cadence":"round"},"status":"implemented"},
+      {"tier":2,"name":"Halftime Speech","effects":{"abilityUses":1,"ability":"roomHeal","abilityHealth":20,"cadence":"round"},"status":"implemented"},
+      {"tier":3,"name":"Halftime Speech","effects":{"abilityUses":1,"ability":"roomHeal","abilityHealth":30,"abilitySanity":10,"cadence":"round"},"status":"implemented"}]},
+    {"id":"profession-95","name":"Personal Trainer","source":"§95","tiers":[
+      {"tier":1,"name":"Personal Best","effects":{"meleeDamageBonus":10},"status":"implemented"},
+      {"tier":2,"name":"Personal Best","effects":{"meleeDamageBonus":20},"status":"implemented"},
+      {"tier":3,"name":"Personal Best","effects":{"meleeDamageBonus":30,"cannotBeGrabbed":true},"status":"partial","blocked":["Grab/capture event is absent."]}]},
+    {"id":"profession-97","name":"Student Athlete","source":"§97","tiers":[
+      {"tier":1,"name":"Second Wind","effects":{"lowHealthThreshold":30,"lowHealthHeal":10,"usesPerHaunt":1},"status":"implemented"},
+      {"tier":2,"name":"Second Wind","effects":{"lowHealthThreshold":30,"lowHealthHeal":20,"usesPerHaunt":1},"status":"implemented"},
+      {"tier":3,"name":"Second Wind","effects":{"lowHealthThreshold":30,"lowHealthHeal":30,"lowHealthSanity":10,"usesPerHaunt":1},"status":"implemented"}]},
+    {"id":"profession-99","name":"Retired Teacher","source":"§99","tiers":[
+      {"tier":1,"name":"Red Pen","effects":{"abilityUses":1,"ability":"bossDamageMark","bossDamageBonus":10},"status":"implemented"},
+      {"tier":2,"name":"Red Pen","effects":{"abilityUses":1,"ability":"bossDamageMark","bossDamageBonus":20},"status":"implemented"},
+      {"tier":3,"name":"Red Pen","effects":{"abilityUses":1,"ability":"bossDamageMark","bossDamageBonus":30,"revealsWeakPoint":true},"status":"partial","blocked":["Weak-point data is absent."]}]},
+    {"id":"profession-100","name":"Stay-at-Home Parent","source":"§100","tiers":[
+      {"tier":1,"name":"Household Manager","effects":{"inventoryCapacityBonus":1},"status":"implemented"},
+      {"tier":2,"name":"Household Manager","effects":{"inventoryCapacityBonus":2},"status":"implemented"},
+      {"tier":3,"name":"Household Manager","effects":{"inventoryCapacityBonus":2,"equipDurationMultiplier":0},"status":"partial","blocked":["Instant equip requires the absent equip action; bag-open timing remains fixed."]}]},
+    {"id":"profession-101","name":"Exterminator","source":"Build-Plan-Professions-Bodycam-Filter-20261111.md §45–70","statusSource":"PROPOSED","tiers":[
+      {"tier":1,"name":"Bug Spray","effects":{"swarmFleeSeconds":10,"usesPerHaunt":1},"status":"blocked","blocked":["Swarm state/room and spray action are absent."]},
+      {"tier":2,"name":"Bug Spray","effects":{"swarmFleeSeconds":20,"usesPerHaunt":2},"status":"blocked","blocked":["Swarm state/room and spray action are absent."]},
+      {"tier":3,"name":"Bug Spray","effects":{"swarmFleeSeconds":30,"usesPerHaunt":3,"destroysNestInRoom":true},"status":"blocked","blocked":["Swarm state, nest anchors, and spray action are absent."]}]},
+    {"id":"profession-102","name":"Lifeguard","source":"Build-Plan-Professions-Bodycam-Filter-20261111.md §72–96","statusSource":"PROPOSED","tiers":[
+      {"tier":1,"name":"Whistle Stop","effects":{"retargetSeconds":10,"usesPerHaunt":1},"status":"blocked","blocked":["Monster chase target/retarget state is absent."]},
+      {"tier":2,"name":"Whistle Stop","effects":{"retargetSeconds":20,"usesPerHaunt":2},"status":"blocked","blocked":["Monster chase target/retarget state is absent."]},
+      {"tier":3,"name":"Whistle Stop","effects":{"retargetSeconds":30,"usesPerHaunt":3,"rescuedTeammateSanity":10},"status":"blocked","blocked":["Monster chase target/retarget state and rescue event are absent."]}]},
+    {"id":"profession-103","name":"Zookeeper","source":"Build-Plan-Professions-Bodycam-Filter-20261111.md §97–124","statusSource":"PROPOSED","tiers":[
+      {"tier":1,"name":"Enclosure","effects":{"containSeconds":10,"usesPerHaunt":1},"status":"blocked","blocked":["Supporting monster room/door containment state is absent."]},
+      {"tier":2,"name":"Enclosure","effects":{"containSeconds":20,"usesPerHaunt":2},"status":"blocked","blocked":["Supporting monster room/door containment state is absent."]},
+      {"tier":3,"name":"Enclosure","effects":{"containSeconds":30,"usesPerHaunt":3,"silencesMonster":true},"status":"blocked","blocked":["Supporting monster containment and noise state are absent."]}]},
+    {"id":"profession-104","name":"Park Ranger","source":"Build-Plan-Professions-Bodycam-Filter-20261111.md §125–150","statusSource":"PROPOSED","tiers":[
+      {"tier":1,"name":"Trail Signs","effects":{"predictionsPerRound":1},"status":"blocked","blocked":["Director monster next-room prediction and round boundaries are absent."]},
+      {"tier":2,"name":"Trail Signs","effects":{"predictionsPerRound":2,"paceBonus":true},"status":"blocked","blocked":["Director monster next-room prediction, round boundaries, and pace state are absent."]},
+      {"tier":3,"name":"Trail Signs","effects":{"predictionsPerRound":3,"paceBonus":true,"warningSeconds":10},"status":"blocked","blocked":["Director monster next-room prediction, round boundaries, and warning event are absent."]}]},
+    {"id":"profession-105","name":"Pawn Shop Owner","source":"Build-Plan-Professions-Bodycam-Filter-20261111.md §151–178","statusSource":"PROPOSED","tiers":[
+      {"tier":1,"name":"We Buy Anything","effects":{"pawnBonusCoins":10},"status":"blocked","blocked":["TV shop pawning transaction is absent."]},
+      {"tier":2,"name":"We Buy Anything","effects":{"pawnBonusCoins":20},"status":"blocked","blocked":["TV shop pawning transaction is absent."]},
+      {"tier":3,"name":"We Buy Anything","effects":{"pawnBonusCoins":30,"spentItemPawnCoins":10},"status":"blocked","blocked":["TV shop pawning transaction is absent; rider interaction with locked spent-item pawn formula needs source reconciliation."]}]}
+  ]
+}

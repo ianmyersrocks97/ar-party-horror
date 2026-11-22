@@ -1,0 +1,352 @@
+{
+  "version": "haunt-item-effects/1",
+  "sourcePolicy": "Exact detailed source row wins; status labels are preserved. DRAFT rows remain draft content.",
+  "items": [
+    {
+      "id": "D100",
+      "name": "Community Song Token",
+      "status": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 157
+      },
+      "uses": 2,
+      "cooldownMs": 20000,
+      "sanityCost": 10,
+      "target": "room-group",
+      "operation": "sanity_delta_group",
+      "sanityDelta": 20,
+      "selection": "connected players across all nodeRole anchors in this single lab room",
+      "effectText": "Sing together in one room — restore +20 Sanity to every player in that room."
+    },
+    {
+      "id": "D169",
+      "name": "Spreadsheet Token",
+      "status": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 226
+      },
+      "uses": 2,
+      "cooldownMs": 20000,
+      "sanityCost": 10,
+      "target": "party",
+      "operation": "sanity_set_average",
+      "selection": "every session participant in state.players, including disconnected and downed players",
+      "effectText": "Set every player's Sanity to the party average."
+    },
+    {
+      "id": "D172",
+      "name": "Rally Flag",
+      "status": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 229
+      },
+      "uses": 2,
+      "cooldownMs": 15000,
+      "sanityCost": 10,
+      "target": "anchor-group",
+      "operation": "sanity_delta_group",
+      "sanityDelta": 20,
+      "selection": "connected participants at the actor's nodeRole",
+      "effectText": "Plant the flag at an anchor — every player at that anchor recovers +20 Sanity."
+    },
+    {
+      "id": "D183",
+      "name": "Chosen Family Photo",
+      "status": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 240
+      },
+      "uses": 2,
+      "cooldownMs": 20000,
+      "sanityCost": 10,
+      "target": "teammate",
+      "operation": "sanity_delta_target",
+      "sanityDelta": 20,
+      "effectText": "Show the photo to a teammate in view — they recover +20 Sanity."
+    },
+    {
+      "id": "D198",
+      "name": "Meal Prep Box",
+      "status": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 255
+      },
+      "uses": 2,
+      "cooldownMs": 20000,
+      "sanityCost": 0,
+      "target": "self",
+      "operation": "health_delta_self",
+      "healthDelta": 30,
+      "effectText": "Eat a prepped meal — restore +30 Health."
+    },
+    {
+      "id": "D199",
+      "name": "Spotter Handshake",
+      "status": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 256
+      },
+      "uses": 1,
+      "cooldownMs": 30000,
+      "sanityCost": 10,
+      "target": "teammate",
+      "operation": "spotter_save",
+      "duration": "one phase",
+      "effectText": "The next hit that would down a teammate leaves them at 10 Health instead, once."
+    },
+    {
+      "id": "D218",
+      "name": "The Flask",
+      "status": "DRAFT",
+      "source": {
+        "file": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+        "line": 86
+      },
+      "uses": 2,
+      "cooldownMs": 30000,
+      "sanityCost": 0,
+      "target": "self",
+      "operation": "stat_delta_self",
+      "healthDelta": -10,
+      "sanityDelta": 20,
+      "effectText": "Take a pull: +20 Sanity now, −10 Health."
+    },
+    {
+      "id": "D221",
+      "name": "Oat Milk Carton",
+      "status": "DRAFT",
+      "source": {
+        "file": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+        "line": 102
+      },
+      "uses": 2,
+      "cooldownMs": 20000,
+      "sanityCost": 10,
+      "target": "self",
+      "operation": "health_delta_self",
+      "healthDelta": 30,
+      "effectText": "Drink: restore +30 Health."
+    },
+    {
+      "id": "D228",
+      "name": "Hummus Pot",
+      "status": "DRAFT",
+      "source": {
+        "file": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+        "line": 109
+      },
+      "uses": 2,
+      "cooldownMs": 20000,
+      "sanityCost": 10,
+      "target": "teammate",
+      "operation": "stat_delta_target",
+      "healthDelta": 20,
+      "sanityDelta": 10,
+      "effectText": "Feed a teammate +20 Health and +10 Sanity."
+    },
+    {
+      "id": "D231",
+      "name": "Black Hoodie",
+      "status": "DRAFT",
+      "source": {
+        "file": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+        "line": 128
+      },
+      "uses": 3,
+      "cooldownMs": 10000,
+      "sanityCost": 0,
+      "target": "self",
+      "operation": "sanity_damage_multiplier",
+      "durationMs": 30000,
+      "multiplier": 0.5,
+      "effectText": "Scare/sanity damage −50% while the hood is up."
+    },
+    {
+      "id": "D233",
+      "name": "Flat Energy Drink (Warm, Half-Finished)",
+      "status": "DRAFT",
+      "source": {
+        "file": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+        "line": 130
+      },
+      "uses": 2,
+      "cooldownMs": 20000,
+      "sanityCost": 10,
+      "target": "self",
+      "operation": "sanity_shield_and_heal",
+      "durationMs": 30000,
+      "sanityDelta": 20,
+      "effectText": "Gain +20 Sanity and ignore the next sanity drain within 30 seconds."
+    },
+    {
+      "id": "D239",
+      "name": "Floor Nap",
+      "status": "DRAFT",
+      "source": {
+        "file": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+        "line": 136
+      },
+      "uses": 2,
+      "cooldownMs": 30000,
+      "sanityCost": 0,
+      "target": "self",
+      "operation": "floor_nap",
+      "durationMs": 10000,
+      "sanityDelta": 30,
+      "incomingHealthDamageBonus": 10,
+      "effectText": "Lie flat 10s: +30 Sanity; during those 10s you cannot move and a hit deals +10 damage."
+    },
+    {
+      "id": "D242",
+      "name": "Om Bead Bracelet",
+      "status": "DRAFT",
+      "source": {
+        "file": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+        "line": 154
+      },
+      "uses": 2,
+      "cooldownMs": 30000,
+      "sanityCost": 0,
+      "target": "self",
+      "operation": "sanity_delta_and_clear_fear",
+      "sanityDelta": 20,
+      "dependency": "fear-status hook",
+      "effectText": "Chant om: +20 Sanity to yourself; fear effects end early."
+    },
+    {
+      "id": "D246",
+      "name": "Munchies Snack Pack",
+      "status": "DRAFT",
+      "source": {
+        "file": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+        "line": 158
+      },
+      "uses": 2,
+      "cooldownMs": 20000,
+      "sanityCost": 0,
+      "target": "self",
+      "operation": "health_delta_and_panic_guard",
+      "healthDelta": 30,
+      "durationMs": 10000,
+      "dependency": "panic-status hook",
+      "effectText": "Eat the snacks: +30 Health; cannot be panicked while eating (10s)."
+    },
+    {
+      "id": "D248",
+      "name": "Bong",
+      "status": "DRAFT",
+      "source": {
+        "file": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+        "line": 160
+      },
+      "uses": 2,
+      "cooldownMs": 20000,
+      "sanityCost": 0,
+      "target": "self",
+      "operation": "sanity_delta_and_clear_fear",
+      "sanityDelta": 30,
+      "dependency": "fear-status hook",
+      "effectText": "Take a hit: +30 Sanity; fear effects end."
+    },
+    {
+      "id": "D250",
+      "name": "Chill Vibes Lantern",
+      "status": "DRAFT",
+      "source": {
+        "file": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+        "line": 162
+      },
+      "uses": 2,
+      "cooldownMs": 20000,
+      "sanityCost": 10,
+      "target": "self",
+      "operation": "sanity_damage_multiplier",
+      "durationMs": 30000,
+      "multiplier": 0.5,
+      "dependency": "light/vision state integration",
+      "effectText": "Endless light for 30s; sanity drain is halved while lit."
+    },
+    {
+      "id": "D255",
+      "name": "Snack Pack (Goldfish & Granola Bars)",
+      "status": "DRAFT",
+      "source": {
+        "file": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+        "line": 183
+      },
+      "uses": 2,
+      "cooldownMs": 20000,
+      "sanityCost": 0,
+      "target": "self_or_teammate",
+      "operation": "stat_delta_target",
+      "healthDelta": 20,
+      "sanityDelta": 10,
+      "effectText": "Feed yourself or a teammate: +20 Health and +10 Sanity."
+    },
+    {
+      "id": "D258",
+      "name": "The Thermos (Coffee, Still Warm)",
+      "status": "DRAFT",
+      "source": {
+        "file": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+        "line": 186
+      },
+      "uses": 2,
+      "cooldownMs": 20000,
+      "sanityCost": 10,
+      "target": "self",
+      "operation": "sanity_shield_and_heal",
+      "durationMs": 30000,
+      "sanityDelta": 20,
+      "effectText": "Gain +20 Sanity and ignore the next sanity drain within 30 seconds."
+    }
+  ],
+  "excluded": [
+    {
+      "id": "D43",
+      "reason": "DROPPED in source; never playable."
+    },
+    {
+      "id": "D49",
+      "reason": "DROPPED in source; never playable."
+    },
+    {
+      "id": "D59",
+      "reason": "DROPPED in source; never playable."
+    },
+    {
+      "id": "D60",
+      "reason": "DROPPED in source; never playable."
+    },
+    {
+      "id": "D64",
+      "reason": "DROPPED in source; never playable."
+    },
+    {
+      "id": "D80",
+      "reason": "DROPPED in source; never playable."
+    },
+    {
+      "id": "D144",
+      "reason": "DROPPED in source; never playable."
+    },
+    {
+      "id": "D148",
+      "reason": "DROPPED in source; never playable."
+    },
+    {
+      "id": "D287",
+      "reason": "SUPERSEDED in source; never playable."
+    },
+    {
+      "id": "D288",
+      "reason": "SUPERSEDED in source; never playable."
+    }
+  ]
+}

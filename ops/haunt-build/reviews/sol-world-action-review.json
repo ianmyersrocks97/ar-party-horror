@@ -1,0 +1,690 @@
+{
+  "schema": "sol-world-action-requirements-review/1",
+  "status": "SCOPED_SOURCE_CLAUSES_ACCEPTED_WITH_EXPLICIT_PENDING_ITEMS",
+  "test_runs": [
+    {
+      "command": [
+        "node",
+        "--test",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-effects.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-integration.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/progression-batch2.test.cjs"
+      ],
+      "cwd": "D:\\AR-Party-Horror",
+      "executed_at_utc": "2026-11-22T01:31:10.450989+00:00",
+      "elapsed_seconds": 0.344,
+      "exit_code": 0,
+      "log_sha256": "2468a1a78b1946b4853fde658066d003cea12c797abc47c4e6454eda7ec15069",
+      "raw_log": "\u2714 Hunter needs a separate live mirror holder; retries, release and STOP cannot tag minotaur-room-a (34.5743ms)\n\u2714 Flood requires a full live seal, every living participant, and survives reconnect minotaur-room-a (22.25ms)\n\u2714 Flood release, expiry and STOP invalidate unfinished seals minotaur-room-a (4.3508ms)\n\u2714 Flood deadline wins over a late seal confirmation and replay clears failure minotaur-room-a (4.6884ms)\n\u2714 Hunter needs a separate live mirror holder; retries, release and STOP cannot tag minotaur-room-b (10.7948ms)\n\u2714 Flood requires a full live seal, every living participant, and survives reconnect minotaur-room-b (9.0253ms)\n\u2714 Flood release, expiry and STOP invalidate unfinished seals minotaur-room-b (4.2674ms)\n\u2714 Flood deadline wins over a late seal confirmation and replay clears failure minotaur-room-b (3.3262ms)\n\u2714 new scenario commands reject invalid payloads and actions outside their objective (4.5533ms)\n\u2714 high room comes from graph distances and disconnected room graphs reject before start (3.6677ms)\n\u2714 downed players cannot reveal or tag; damage interrupts the new finale holds (6.6081ms)\n\u2714 Flood has no damageable boss and downed quorum never becomes an empty victory (3.5364ms)\n\u2714 adapter only advertises mapped active abilities and enforces canonical actor profile (2.5645ms)\n\u2714 anchor vision resolves exact positions in both approved room layouts (0.435ms)\n\u2714 adapter abilities consume source uses, emit events, and temporary clearing retains per-haunt use (0.7433ms)\n\u2714 scold uses the room graph and supplied adjacent previous node (0.3214ms)\n\u2714 item adapters preserve food, drink and battery source behavior (0.689ms)\n\u2714 terminal ticks cannot complete rests and temporary clear leaves spent uses intact (0.3726ms)\n\u2714 vanish hooks affect targetability and T3 movement noise radius only while active (0.5071ms)\n\u2714 literal source-tier values drive darkness, item restoration, food gift, and channel hooks (2.0743ms)\n\u2714 vanish consumes per-haunt uses, clears LKP, expires at boundary, and applies T3 noise radius (1.4208ms)\n\u2714 scold validates class and supplied adjacent previous node before debiting uses (0.4946ms)\n\u2714 T3 scold is tier-gated and room sanity reaches downed participants without revival (0.2482ms)\n\u2714 rest completes at fake-clock boundary and interrupts on movement, attack, damage, death, stop, reset (0.5951ms)\n\u2714 rest invalidated by death and terminal lifecycle cannot grant healing (0.2251ms)\n\u2714 distraction expiry sends T3 monster to supplied phone node and lower tiers only expire (0.3116ms)\n\u2714 room silence and barista channel effects use exact expiry and preserve fixed action timing (0.4239ms)\n\u2714 Ramen is T3 only, uses are phase-scoped, unknown ops and malformed state fail closed (0.578ms)\n\u2714 activation requires an explicit finite clock and profile-matching profession tier before use (0.2744ms)\n\u2714 clear resets all temporary and per-haunt action state (0.202ms)\n\u2714 each implemented action tier preserves its literal duration and healing values (0.299ms)\n\u2714 all P-002 records match independent source-defined tier values (2.3119ms)\n\u2714 section hashes and effect excerpts are tied to the authoritative Markdown (15.3317ms)\n\u2714 unsupported mechanics remain pending with named dependencies, never playable (0.4634ms)\n\u2714 all 20 definitions have verified source hashes/lines and unknown operations are rejected (17.5149ms)\n\u2714 D04 grants one decade per use and clears fear and whisper after its third decade (1.5872ms)\n\u2714 D14 and D21 require calm walking before charge and heal (0.3706ms)\n\u2714 D67 halves only the first positive dread hit and consumes its one worn use (1.0363ms)\n\u2714 D96 and D128 reduce only dread during the current phase (0.9581ms)\n\u2714 D74 and D240 clear only the selected active status and apply source Sanity (0.395ms)\n\u2714 D242 and D248 end fear status; D246 heals and blocks panic for exactly 10 seconds (0.3537ms)\n\u2714 D204 reveals a snapshot of the monster next node globally for 10 seconds (0.3001ms)\n\u2714 D206 cleans and protects one anchor for 30 seconds, then status application resumes (0.792ms)\n\u2714 D211 makes the participant untargetable until 30 seconds expire (0.2559ms)\n\u2714 D216 alarm reveals a crossing monster to every player for 20 seconds (0.333ms)\n\u2714 D234 mutes whisper and taunt audio for 30 seconds (0.2595ms)\n\u2714 D238 blocks one monster entry; D249 blocks the named door for 30 seconds (0.2555ms)\n\u2714 D244 suppresses movement noise and leaves monster tracking at activation position for 30 seconds (0.2926ms)\n\u2714 D250 creates light and halves Sanity drain until the 30-second effect expires (0.2033ms)\n\u2714 reset removes statuses, reveals, alarms, wards, and item progress while remaining serializable (0.3089ms)\n\u2714 world item preparation rejects insufficient Sanity, cooldown, invalid targets, and exhausted stock without committing (0.2631ms)\n\u2714 typed status stimuli require explicit dev provenance and real existing subjects (0.343ms)\n\u2714 preparation is read-only and all mutations require a running lifecycle (0.2538ms)\n\u2714 world item plans are opaque, single-use, and bound to unchanged prepared state (0.3553ms)\n\u2714 world item plan rejects altered target state and non-exact cost before any effect commits (0.4538ms)\n\u2714 walking beads validate movement before charging and retry exactly once: minotaur-room-a (24.3837ms)\n\u2714 Night Owl, worn Kippah and phase dread protection route actual damage: minotaur-room-a (11.2708ms)\n\u2714 Barista food trigger emits once and shortens an older finale channel: minotaur-room-a (9.4354ms)\n\u2714 vanish affects targeting and noise, persists on reconnect and expires exactly: minotaur-room-a (7.144ms)\n\u2714 Grandfather room pulse includes self and downed players without revival: minotaur-room-a (7.6286ms)\n\u2714 Teenager distraction and Librarian silence alter movement consumers: minotaur-room-a (8.5813ms)\n\u2714 shared reveal, audio mute and item cleanse are visible in peer snapshots: minotaur-room-a (10.2736ms)\n\u2714 walking beads validate movement before charging and retry exactly once: minotaur-room-b (12.5029ms)\n\u2714 Night Owl, worn Kippah and phase dread protection route actual damage: minotaur-room-b (7.6851ms)\n\u2714 Barista food trigger emits once and shortens an older finale channel: minotaur-room-b (6.7511ms)\n\u2714 vanish affects targeting and noise, persists on reconnect and expires exactly: minotaur-room-b (5.1ms)\n\u2714 Grandfather room pulse includes self and downed players without revival: minotaur-room-b (6.0002ms)\n\u2714 Teenager distraction and Librarian silence alter movement consumers: minotaur-room-b (4.6933ms)\n\u2714 shared reveal, audio mute and item cleanse are visible in peer snapshots: minotaur-room-b (6.9784ms)\n\u2714 world adapter wires runtime state and effects in minotaur-room-a (13.2382ms)\n\u2714 world adapter wires runtime state and effects in minotaur-room-b (5.0023ms)\n\u2714 DEV command schema is explicit, typed, and validates subjects before mutation (3.5307ms)\n\u2714 D67 wear, monster targeting and crossing events consume only their typed hooks (5.5907ms)\n\u2714 anchor items validate the actor position and door wards before charging (4.0178ms)\n\u2714 profession vanish, room silence, and monster distraction are honored through expiry (5.2306ms)\n\u2714 temporary clear resets active world fixtures but preserves per-haunt item use progress (3.1608ms)\n\u2714 world restoration shares profession healing bonuses and leaves Barista trigger to runtime once (10.452ms)\n\u2714 all world mutations reject terminal lifecycle and monster fixtures reject unknown nodes (3.3069ms)\n\u2139 tests 78\n\u2139 suites 0\n\u2139 pass 78\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 283.4378\n",
+      "files_before": {
+        "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "99ec73d26ef03e06409ac9c59e1da3f88f582588cca537e8d2059f5ecea5c1df",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "7a5517eb49434d1fe6c6d526dc639ff5615790bb5cea95ef078f521aba9b8f22",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "332f15f847ad6d68c6440bbfca338df0ca27bc063e0f8e85de6c328ce2e64245",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "001626373f050dc3240d8d08de9ea338a99e94a762f23a1e542d7b2cb92ab080",
+        "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "8aa1792619fc1edfacc9bd47367844aad2296ff11e75fd8583b5d3202dbd4e9e",
+        "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "1c27bdb021ed732acde459f9e4d2aef4b3808aa12a0992d6eaf18acb79821172",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "d29034d77ff424698880f9b0e631baefffead17b3d4d522b0145f674d2558305",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "cc709f3de177d40b6ab33b8d75a52fe8c43fea1a29ec3e5f024590fc49f257ea",
+        "gameplay-dev/minotaur-scene/sandbox/content/item-effects-batch2.json": "e20b7e59936f31832ccf7f664a125f5f102662489288a7b90a6f9d43dc6381fa",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "846bc517d74d3dbe73f348e19f17ff3d93ce3d35d996932762732d6c837d6389",
+        "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs": "b20f821a3550c6b8c0822fe11e14cfe0f8276dc4a8a041024116856b69e9c1f1",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-effects.test.cjs": "8ed2897fae19b895c904da27175f3f833484fab79155e42da4b7b13ca0c99185",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs": "0012c9c0d4c9f1b37d81eaddb80c1bbda9a164edea8e0220350b2853d46881b4",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-integration.test.cjs": "fae0495cf3fd5cdd6d65faf3b87dcd181a578d40c1335c3b7dcec2fad2f24fc2",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.test.cjs": "3272c15500b053e288dfbf2817c76f7f9c36082cd477fcbf46e588a413e2c37f",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.test.cjs": "924fa24e16b6a816f60aa8bcdd021ed2ed0ba43e3d55add01b85d06a68a40448",
+        "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.test.cjs": "5f3e812dcd1a2d2a334efbfe2de0a4625a7bbece763f43c32a1fde7e09df0204",
+        "gameplay-dev/minotaur-scene/sandbox/content/progression-batch2.test.cjs": "70733756005d6ce9691717821bbd86a581cad0dfdfeb6ae8b191ce1fbd97b423",
+        "gameplay-dev/minotaur-scene/sandbox/app.mjs": "c18e30cebd0b0e8ec3d7ecc22e4e966919746c3b207a43f01d09bf6b675fd7b2",
+        "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+        "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+      },
+      "files_after": {
+        "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "99ec73d26ef03e06409ac9c59e1da3f88f582588cca537e8d2059f5ecea5c1df",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "7a5517eb49434d1fe6c6d526dc639ff5615790bb5cea95ef078f521aba9b8f22",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "332f15f847ad6d68c6440bbfca338df0ca27bc063e0f8e85de6c328ce2e64245",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "001626373f050dc3240d8d08de9ea338a99e94a762f23a1e542d7b2cb92ab080",
+        "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "8aa1792619fc1edfacc9bd47367844aad2296ff11e75fd8583b5d3202dbd4e9e",
+        "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "1c27bdb021ed732acde459f9e4d2aef4b3808aa12a0992d6eaf18acb79821172",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "d29034d77ff424698880f9b0e631baefffead17b3d4d522b0145f674d2558305",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "cc709f3de177d40b6ab33b8d75a52fe8c43fea1a29ec3e5f024590fc49f257ea",
+        "gameplay-dev/minotaur-scene/sandbox/content/item-effects-batch2.json": "e20b7e59936f31832ccf7f664a125f5f102662489288a7b90a6f9d43dc6381fa",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "846bc517d74d3dbe73f348e19f17ff3d93ce3d35d996932762732d6c837d6389",
+        "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs": "b20f821a3550c6b8c0822fe11e14cfe0f8276dc4a8a041024116856b69e9c1f1",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-effects.test.cjs": "8ed2897fae19b895c904da27175f3f833484fab79155e42da4b7b13ca0c99185",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs": "0012c9c0d4c9f1b37d81eaddb80c1bbda9a164edea8e0220350b2853d46881b4",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-integration.test.cjs": "fae0495cf3fd5cdd6d65faf3b87dcd181a578d40c1335c3b7dcec2fad2f24fc2",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.test.cjs": "3272c15500b053e288dfbf2817c76f7f9c36082cd477fcbf46e588a413e2c37f",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.test.cjs": "924fa24e16b6a816f60aa8bcdd021ed2ed0ba43e3d55add01b85d06a68a40448",
+        "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.test.cjs": "5f3e812dcd1a2d2a334efbfe2de0a4625a7bbece763f43c32a1fde7e09df0204",
+        "gameplay-dev/minotaur-scene/sandbox/content/progression-batch2.test.cjs": "70733756005d6ce9691717821bbd86a581cad0dfdfeb6ae8b191ce1fbd97b423",
+        "gameplay-dev/minotaur-scene/sandbox/app.mjs": "c18e30cebd0b0e8ec3d7ecc22e4e966919746c3b207a43f01d09bf6b675fd7b2",
+        "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+        "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+      }
+    },
+    {
+      "command": [
+        "node",
+        "--test",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-effects.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-integration.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/progression-batch2.test.cjs"
+      ],
+      "cwd": "D:\\AR-Party-Horror",
+      "executed_at_utc": "2026-11-22T01:34:08.036909+00:00",
+      "elapsed_seconds": 0.468,
+      "exit_code": 0,
+      "log_sha256": "a657194cc33a8e99cb6bee5c610eb0740514bc036e680885b4e5d22cb4cb4b8d",
+      "raw_log": "\u2714 Hunter needs a separate live mirror holder; retries, release and STOP cannot tag minotaur-room-a (33.8096ms)\n\u2714 Flood requires a full live seal, every living participant, and survives reconnect minotaur-room-a (34.0074ms)\n\u2714 Flood release, expiry and STOP invalidate unfinished seals minotaur-room-a (7.3322ms)\n\u2714 Flood deadline wins over a late seal confirmation and replay clears failure minotaur-room-a (5.1661ms)\n\u2714 Hunter needs a separate live mirror holder; retries, release and STOP cannot tag minotaur-room-b (12.6924ms)\n\u2714 Flood requires a full live seal, every living participant, and survives reconnect minotaur-room-b (11.8474ms)\n\u2714 Flood release, expiry and STOP invalidate unfinished seals minotaur-room-b (7.642ms)\n\u2714 Flood deadline wins over a late seal confirmation and replay clears failure minotaur-room-b (5.1782ms)\n\u2714 new scenario commands reject invalid payloads and actions outside their objective (7.8229ms)\n\u2714 high room comes from graph distances and disconnected room graphs reject before start (6.6831ms)\n\u2714 downed players cannot reveal or tag; damage interrupts the new finale holds (10.0666ms)\n\u2714 Flood has no damageable boss and downed quorum never becomes an empty victory (6.4277ms)\n\u2714 adapter only advertises mapped active abilities and enforces canonical actor profile (3.4225ms)\n\u2714 anchor vision resolves exact positions in both approved room layouts (0.5083ms)\n\u2714 adapter abilities consume source uses, emit events, and temporary clearing retains per-haunt use (0.8284ms)\n\u2714 scold uses the room graph and supplied adjacent previous node (0.4794ms)\n\u2714 item adapters preserve food, drink and battery source behavior (1.0128ms)\n\u2714 terminal ticks cannot complete rests and temporary clear leaves spent uses intact (0.4611ms)\n\u2714 vanish hooks affect targetability and T3 movement noise radius only while active (0.3724ms)\n\u2714 literal source-tier values drive darkness, item restoration, food gift, and channel hooks (3.0931ms)\n\u2714 vanish consumes per-haunt uses, clears LKP, expires at boundary, and applies T3 noise radius (1.237ms)\n\u2714 scold validates class and supplied adjacent previous node before debiting uses (0.4627ms)\n\u2714 T3 scold is tier-gated and room sanity reaches downed participants without revival (0.2651ms)\n\u2714 rest completes at fake-clock boundary and interrupts on movement, attack, damage, death, stop, reset (0.8065ms)\n\u2714 rest invalidated by death and terminal lifecycle cannot grant healing (0.2728ms)\n\u2714 distraction expiry sends T3 monster to supplied phone node and lower tiers only expire (0.2949ms)\n\u2714 room silence and barista channel effects use exact expiry and preserve fixed action timing (0.3902ms)\n\u2714 Ramen is T3 only, uses are phase-scoped, unknown ops and malformed state fail closed (0.4861ms)\n\u2714 activation requires an explicit finite clock and profile-matching profession tier before use (0.3835ms)\n\u2714 clear resets all temporary and per-haunt action state (0.3115ms)\n\u2714 each implemented action tier preserves its literal duration and healing values (1.3262ms)\n\u2714 all P-002 records match independent source-defined tier values (2.4557ms)\n\u2714 section hashes and effect excerpts are tied to the authoritative Markdown (13.7521ms)\n\u2714 unsupported mechanics remain pending with named dependencies, never playable (0.4011ms)\n\u2714 all 20 definitions have verified source hashes/lines and unknown operations are rejected (17.3535ms)\n\u2714 D04 grants one decade per use and keeps an unspecified full-rosary cleanse blocked (1.5938ms)\n\u2714 D14 and D21 require calm walking before charge and heal (0.4997ms)\n\u2714 D67 halves only the first positive dread hit and consumes its one worn use (1.2887ms)\n\u2714 D96 and D128 reduce only dread during the current phase (0.8483ms)\n\u2714 D74 and D240 clear only the selected active status and apply source Sanity (0.4898ms)\n\u2714 D242 and D248 end fear status; D246 heals and blocks panic for exactly 10 seconds (0.3966ms)\n\u2714 D204 reveals a snapshot of the monster next node globally for 10 seconds (0.3082ms)\n\u2714 D206 cleans and protects one anchor for 30 seconds, then status application resumes (0.3836ms)\n\u2714 D211 makes the participant untargetable until 30 seconds expire (0.3283ms)\n\u2714 D216 alarm reveals a crossing monster to every player for 20 seconds (0.3028ms)\n\u2714 D234 mutes whisper and taunt audio for 30 seconds (0.2084ms)\n\u2714 D238 blocks one monster entry; D249 blocks the named door for 30 seconds (0.2949ms)\n\u2714 D244 suppresses movement noise and leaves monster tracking at activation position for 30 seconds (0.4231ms)\n\u2714 D250 creates light and halves Sanity drain until the 30-second effect expires (0.3057ms)\n\u2714 reset removes statuses, reveals, alarms, wards, and item progress while remaining serializable (0.3378ms)\n\u2714 world item preparation rejects insufficient Sanity, cooldown, invalid targets, and exhausted stock without committing (0.3746ms)\n\u2714 typed status stimuli require explicit dev provenance and real existing subjects (0.3641ms)\n\u2714 preparation is read-only and all mutations require a running lifecycle (0.3669ms)\n\u2714 world item plans are opaque, single-use, and bound to unchanged prepared state (0.3694ms)\n\u2714 world item plan rejects altered target state and non-exact cost before any effect commits (0.4248ms)\n\u2714 walking beads validate movement before charging and retry exactly once: minotaur-room-a (34.6149ms)\n\u2714 Night Owl, worn Kippah and phase dread protection route actual damage: minotaur-room-a (13.0685ms)\n\u2714 Barista food trigger emits once and shortens an older finale channel: minotaur-room-a (10.3102ms)\n\u2714 vanish affects targeting and noise, persists on reconnect and expires exactly: minotaur-room-a (8.8348ms)\n\u2714 Grandfather room pulse includes self and downed players without revival: minotaur-room-a (9.0689ms)\n\u2714 Teenager distraction and Librarian silence alter movement consumers: minotaur-room-a (7.3601ms)\n\u2714 shared reveal, audio mute and item cleanse are visible in peer snapshots: minotaur-room-a (10.8008ms)\n\u2714 dropping a held effect item removes its benefit until a new use: minotaur-room-a (31.5755ms)\n\u2714 walking beads validate movement before charging and retry exactly once: minotaur-room-b (12.3038ms)\n\u2714 Night Owl, worn Kippah and phase dread protection route actual damage: minotaur-room-b (7.6781ms)\n\u2714 Barista food trigger emits once and shortens an older finale channel: minotaur-room-b (6.2519ms)\n\u2714 vanish affects targeting and noise, persists on reconnect and expires exactly: minotaur-room-b (7.6997ms)\n\u2714 Grandfather room pulse includes self and downed players without revival: minotaur-room-b (10.0988ms)\n\u2714 Teenager distraction and Librarian silence alter movement consumers: minotaur-room-b (5.0451ms)\n\u2714 shared reveal, audio mute and item cleanse are visible in peer snapshots: minotaur-room-b (6.7214ms)\n\u2714 dropping a held effect item removes its benefit until a new use: minotaur-room-b (22.3252ms)\n\u2714 world adapter wires runtime state and effects in minotaur-room-a (21.2121ms)\n\u2714 world adapter wires runtime state and effects in minotaur-room-b (7.5482ms)\n\u2714 DEV command schema is explicit, typed, and validates subjects before mutation (5.2358ms)\n\u2714 D67 wear, monster targeting and crossing events consume only their typed hooks (6.1456ms)\n\u2714 anchor items validate the actor position and door wards before charging (5.1075ms)\n\u2714 profession vanish, room silence, and monster distraction are honored through expiry (7.7065ms)\n\u2714 temporary clear resets active world fixtures but preserves per-haunt item use progress (3.9033ms)\n\u2714 world restoration shares profession healing bonuses and leaves Barista trigger to runtime once (11.2608ms)\n\u2714 all world mutations reject terminal lifecycle and monster fixtures reject unknown nodes (3.3553ms)\n\u2139 tests 80\n\u2139 suites 0\n\u2139 pass 80\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 414.3278\n",
+      "files_before": {
+        "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "6bd5a88fc59a818f11f7edc5f095ff86f1694e953f480dd4a892a0a66c78bbd6",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "7a5517eb49434d1fe6c6d526dc639ff5615790bb5cea95ef078f521aba9b8f22",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "5bd41f0e664ae0d7d4479d13b7515a3402b90416b0dfe819c1f52aed4357c88b",
+        "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "8aa1792619fc1edfacc9bd47367844aad2296ff11e75fd8583b5d3202dbd4e9e",
+        "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "1c27bdb021ed732acde459f9e4d2aef4b3808aa12a0992d6eaf18acb79821172",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "d29034d77ff424698880f9b0e631baefffead17b3d4d522b0145f674d2558305",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "cc709f3de177d40b6ab33b8d75a52fe8c43fea1a29ec3e5f024590fc49f257ea",
+        "gameplay-dev/minotaur-scene/sandbox/content/item-effects-batch2.json": "f3041bc1d378f8c211e6522adeb7feecdb209fb150c587afca0f7a9c7f422af7",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "846bc517d74d3dbe73f348e19f17ff3d93ce3d35d996932762732d6c837d6389",
+        "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs": "87d38b13c654333ae3c504a0ed924c6197540d2d40c9113f5bececb430b243d8",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-effects.test.cjs": "c90d2aa8186e0379dfffe94bed165ef10c8e38b1654e2471d6881818fbf248f6",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs": "0012c9c0d4c9f1b37d81eaddb80c1bbda9a164edea8e0220350b2853d46881b4",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-integration.test.cjs": "3eab364117b86bff5227898d956ff2b3fe4046b24ddbd24b75368a24662f7e0a",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.test.cjs": "66185ccbbd8b068395f5227b332e424def7fa7de336131a3be83d3221bfc7e4f",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.test.cjs": "924fa24e16b6a816f60aa8bcdd021ed2ed0ba43e3d55add01b85d06a68a40448",
+        "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.test.cjs": "5f3e812dcd1a2d2a334efbfe2de0a4625a7bbece763f43c32a1fde7e09df0204",
+        "gameplay-dev/minotaur-scene/sandbox/content/progression-batch2.test.cjs": "70733756005d6ce9691717821bbd86a581cad0dfdfeb6ae8b191ce1fbd97b423",
+        "gameplay-dev/minotaur-scene/sandbox/app.mjs": "c18e30cebd0b0e8ec3d7ecc22e4e966919746c3b207a43f01d09bf6b675fd7b2",
+        "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+        "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+        "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "e5ab7695ad4c833bad922b2e2ba3925ab1006c4773ee7571cb444c95f7627cb2"
+      },
+      "files_after": {
+        "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "6bd5a88fc59a818f11f7edc5f095ff86f1694e953f480dd4a892a0a66c78bbd6",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "7a5517eb49434d1fe6c6d526dc639ff5615790bb5cea95ef078f521aba9b8f22",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "5bd41f0e664ae0d7d4479d13b7515a3402b90416b0dfe819c1f52aed4357c88b",
+        "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "8aa1792619fc1edfacc9bd47367844aad2296ff11e75fd8583b5d3202dbd4e9e",
+        "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "1c27bdb021ed732acde459f9e4d2aef4b3808aa12a0992d6eaf18acb79821172",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "d29034d77ff424698880f9b0e631baefffead17b3d4d522b0145f674d2558305",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "cc709f3de177d40b6ab33b8d75a52fe8c43fea1a29ec3e5f024590fc49f257ea",
+        "gameplay-dev/minotaur-scene/sandbox/content/item-effects-batch2.json": "f3041bc1d378f8c211e6522adeb7feecdb209fb150c587afca0f7a9c7f422af7",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "846bc517d74d3dbe73f348e19f17ff3d93ce3d35d996932762732d6c837d6389",
+        "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs": "87d38b13c654333ae3c504a0ed924c6197540d2d40c9113f5bececb430b243d8",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-effects.test.cjs": "c90d2aa8186e0379dfffe94bed165ef10c8e38b1654e2471d6881818fbf248f6",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs": "0012c9c0d4c9f1b37d81eaddb80c1bbda9a164edea8e0220350b2853d46881b4",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-integration.test.cjs": "3eab364117b86bff5227898d956ff2b3fe4046b24ddbd24b75368a24662f7e0a",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.test.cjs": "66185ccbbd8b068395f5227b332e424def7fa7de336131a3be83d3221bfc7e4f",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.test.cjs": "924fa24e16b6a816f60aa8bcdd021ed2ed0ba43e3d55add01b85d06a68a40448",
+        "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.test.cjs": "5f3e812dcd1a2d2a334efbfe2de0a4625a7bbece763f43c32a1fde7e09df0204",
+        "gameplay-dev/minotaur-scene/sandbox/content/progression-batch2.test.cjs": "70733756005d6ce9691717821bbd86a581cad0dfdfeb6ae8b191ce1fbd97b423",
+        "gameplay-dev/minotaur-scene/sandbox/app.mjs": "c18e30cebd0b0e8ec3d7ecc22e4e966919746c3b207a43f01d09bf6b675fd7b2",
+        "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+        "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+        "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "e5ab7695ad4c833bad922b2e2ba3925ab1006c4773ee7571cb444c95f7627cb2"
+      }
+    }
+  ],
+  "probes": [
+    {
+      "command": [
+        "node",
+        "-e",
+        "\nconst {ContentRuntime}=require('./gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs'), S=require('./gameplay-dev/minotaur-scene/sandbox/content/storage.cjs'),C=require('./gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs'),{layouts}=require('./gameplay-dev/minotaur-scene/sandbox/contract.cjs');\nfunction rig(classId){let n=0,now=1000;const room=layouts[0],rt=new ContentRuntime({room,layout:S.fixture(room),now:()=>now,id:()=>`probe-${++n}`});const cmd=(type,payload)=>rt.command({actor:'a',type,payload,commandId:`probe-${++n}`,generation:rt.state.generation});rt.join('a');cmd('class',{classId});cmd('start',{scenarioId:'H6-02.light-ritual'});return {rt,cmd};}\nconst results=[];\nfor(const id of ['profession-3','profession-9']){const {rt,cmd}=rig(id);cmd('world',{action:'monster-target',data:{monsterId:'dev-haunt',targetId:'a'}});const before=rt.state.monsters['dev-haunt'].targetId;cmd('ability',{target:id==='profession-3'?'self':'monster:dev-haunt'});const view=rt.snapshot();results.push({probe:'existing-monster-target',profession:id,before,after:rt.state.monsters['dev-haunt'].targetId,targetable:view.players.a.world.targetable,knownNode:view.players.a.world.knownNode});}\nconst Prof=require('./gameplay-dev/minotaur-scene/sandbox/content/professions.cjs');results.push({probe:'actual-healing-bonus-entrypoint',profession:'profession-7',bonus:Prof.healingBonuses({id:'a',classId:'profession-7',professionTier:3},{id:'b'},{id:'D246',tags:['food']},30,0)});\nfor(const id of ['D250','D211']){const {rt,cmd}=rig('profession-26');const item=Object.values(rt.state.items).find(i=>i.typeId===id);const queue=[[rt.state.players.a.nodeRole,[]]],seen=new Set();let path;while(queue.length){const [at,steps]=queue.shift();if(seen.has(at))continue;seen.add(at);if(at===item.nodeRole){path=steps;break;}for(const [a,b]of rt.room.graph.edges){const next=a===at?b:b===at?a:null;if(C.roles.includes(next))queue.push([next,[...steps,next]]);}}for(const nodeRole of path)cmd('move',{nodeRole});cmd('acquire',{itemId:item.id});cmd('use',{itemId:item.id,target:'self'});const before=rt.snapshot().players.a.world;cmd('drop',{itemId:item.id});const after=rt.snapshot().players.a.world;results.push({probe:'held-condition-on-drop',itemId:id,before:{light:before.light,targetable:before.targetable},after:{light:after.light,targetable:after.targetable}});}\nconsole.log(JSON.stringify(results));\n"
+      ],
+      "exit_code": 1,
+      "raw_log": "D:\\AR-Party-Horror\\gameplay-dev\\minotaur-scene\\sandbox\\content\\runtime.cjs:25\r\n  start(id,scenarioId=this.state.scenarioId){this.player(id);if(this.state.lifecycle!=='READY')throw Error('Session already started');if(!C.scenarios.some(x=>x.id===scenarioId))throw Error('Unknown scenario');const scenario=C.scenarios.find(x=>x.id===scenarioId);if(scenarioId===Extra.FLOOD)Extra.highRoom(this.room);const minimum=scenario.minPlayers??(scenarioId===C.scenarios[0].id?2:3),connected=Object.values(this.state.players).filter(p=>p.connected).length;if(connected<minimum)throw Error(`This objective needs ${minimum} connected participants before start`);this.state.scenarioId=scenarioId;this.state.lifecycle='RUNNING';this.state.startedAt=this.now();Tiers.start(this);Actions.setup(this);World.setup(this);Extra.start(this);Haunts.start(this);this.event('start',id,{scenarioId});return this.snapshot();}\r\n                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    ^\r\n\r\nError: This objective needs 2 connected participants before start\r\n    at ContentRuntime.start (D:\\AR-Party-Horror\\gameplay-dev\\minotaur-scene\\sandbox\\content\\runtime.cjs:25:491)\r\n    at ContentRuntime.command (D:\\AR-Party-Horror\\gameplay-dev\\minotaur-scene\\sandbox\\content\\runtime.cjs:77:2594)\r\n    at cmd ([eval]:3:178)\r\n    at rig ([eval]:3:304)\r\n    at [eval]:5:65\r\n    at runScriptInThisContext (node:internal/vm:219:10)\r\n    at node:internal/process/execution:451:12\r\n    at [eval]-wrapper:6:24\r\n    at runScriptInContext (node:internal/process/execution:449:60)\r\n    at evalFunction (node:internal/process/execution:283:30)\r\n\r\nNode.js v24.19.0\r\n",
+      "log_sha256": "5c74f7175655841255a43adefc05b6f1c0a940b7b456dd2cb089e877af45fc75",
+      "executed_at_utc": "2026-11-22T01:32:02.751616+00:00"
+    },
+    {
+      "command": [
+        "node",
+        "-e",
+        "\nconst {ContentRuntime}=require('./gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs'), S=require('./gameplay-dev/minotaur-scene/sandbox/content/storage.cjs'),C=require('./gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs'),{layouts}=require('./gameplay-dev/minotaur-scene/sandbox/contract.cjs');\nfunction rig(classId){let n=0,now=1000;const room=layouts[0],rt=new ContentRuntime({room,layout:S.fixture(room),now:()=>now,id:()=>`probe-${++n}`});const cmd=(type,payload)=>rt.command({actor:'a',type,payload,commandId:`probe-${++n}`,generation:rt.state.generation});rt.join('a');rt.join('b');cmd('class',{classId});cmd('start',{scenarioId:'H6-02.light-ritual'});return {rt,cmd};}\nconst results=[];\nfor(const id of ['profession-3','profession-9']){const {rt,cmd}=rig(id);cmd('world',{action:'monster-target',data:{monsterId:'dev-haunt',targetId:'a'}});const before=rt.state.monsters['dev-haunt'].targetId;cmd('ability',{target:id==='profession-3'?'self':'monster:dev-haunt'});const view=rt.snapshot();results.push({probe:'existing-monster-target',profession:id,before,after:rt.state.monsters['dev-haunt'].targetId,targetable:view.players.a.world.targetable,knownNode:view.players.a.world.knownNode});}\nconst Prof=require('./gameplay-dev/minotaur-scene/sandbox/content/professions.cjs');results.push({probe:'actual-healing-bonus-entrypoint',profession:'profession-7',bonus:Prof.healingBonuses({id:'a',classId:'profession-7',professionTier:3},{id:'b'},{id:'D246',tags:['food']},30,0)});\nfor(const id of ['D250','D211']){const {rt,cmd}=rig('profession-26');const item=Object.values(rt.state.items).find(i=>i.typeId===id);const queue=[[rt.state.players.a.nodeRole,[]]],seen=new Set();let path;while(queue.length){const [at,steps]=queue.shift();if(seen.has(at))continue;seen.add(at);if(at===item.nodeRole){path=steps;break;}for(const [a,b]of rt.room.graph.edges){const next=a===at?b:b===at?a:null;if(C.roles.includes(next))queue.push([next,[...steps,next]]);}}for(const nodeRole of path)cmd('move',{nodeRole});cmd('acquire',{itemId:item.id});cmd('use',{itemId:item.id,target:'self'});const before=rt.snapshot().players.a.world;cmd('drop',{itemId:item.id});const after=rt.snapshot().players.a.world;results.push({probe:'held-condition-on-drop',itemId:id,before:{light:before.light,targetable:before.targetable},after:{light:after.light,targetable:after.targetable}});}\nconsole.log(JSON.stringify(results));\n"
+      ],
+      "exit_code": 0,
+      "raw_log": "[{\"probe\":\"existing-monster-target\",\"profession\":\"profession-3\",\"before\":\"a\",\"after\":\"a\",\"targetable\":false,\"knownNode\":null},{\"probe\":\"existing-monster-target\",\"profession\":\"profession-9\",\"before\":\"a\",\"after\":\"a\",\"targetable\":false,\"knownNode\":\"hall\"},{\"probe\":\"actual-healing-bonus-entrypoint\",\"profession\":\"profession-7\",\"bonus\":{\"health\":30,\"sanity\":0}},{\"probe\":\"held-condition-on-drop\",\"itemId\":\"D250\",\"before\":{\"light\":true,\"targetable\":true},\"after\":{\"light\":true,\"targetable\":true}},{\"probe\":\"held-condition-on-drop\",\"itemId\":\"D211\",\"before\":{\"light\":false,\"targetable\":false},\"after\":{\"light\":false,\"targetable\":false}}]\n",
+      "log_sha256": "120e9554a2d048c88334f23b482e4b50d7a2f617c357ae01b638985bd67d191d",
+      "executed_at_utc": "2026-11-22T01:32:10.280352+00:00"
+    },
+    {
+      "command": [
+        "node",
+        "-e",
+        "\nconst {ContentRuntime}=require('./gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs'), S=require('./gameplay-dev/minotaur-scene/sandbox/content/storage.cjs'),C=require('./gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs'),{layouts}=require('./gameplay-dev/minotaur-scene/sandbox/contract.cjs');\nfunction rig(classId){let n=0,now=1000;const room=layouts[0],rt=new ContentRuntime({room,layout:S.fixture(room),now:()=>now,id:()=>`probe-${++n}`});const cmd=(type,payload)=>rt.command({actor:'a',type,payload,commandId:`probe-${++n}`,generation:rt.state.generation});rt.join('a');rt.join('b');cmd('class',{classId});cmd('start',{scenarioId:'H6-02.light-ritual'});return {rt,cmd};}\nconst results=[];\nfor(const id of ['profession-3','profession-9']){const {rt,cmd}=rig(id);cmd('world',{action:'monster-target',data:{monsterId:'dev-haunt',targetId:'a'}});const before=rt.state.monsters['dev-haunt'].targetId;cmd('ability',{target:id==='profession-3'?'self':'monster:dev-haunt'});const view=rt.snapshot();results.push({probe:'existing-monster-target',profession:id,before,after:rt.state.monsters['dev-haunt'].targetId,targetable:view.players.a.world.targetable,knownNode:view.players.a.world.knownNode});}\nconst Prof=require('./gameplay-dev/minotaur-scene/sandbox/content/professions.cjs');results.push({probe:'actual-healing-bonus-entrypoint',profession:'profession-7',bonus:Prof.healingBonuses({id:'a',classId:'profession-7',professionTier:3},{id:'b'},{id:'D246',tags:['food']},30,0)});\nfor(const id of ['D250','D211']){const {rt,cmd}=rig('profession-26');const item=Object.values(rt.state.items).find(i=>i.typeId===id);const queue=[[rt.state.players.a.nodeRole,[]]],seen=new Set();let path;while(queue.length){const [at,steps]=queue.shift();if(seen.has(at))continue;seen.add(at);if(at===item.nodeRole){path=steps;break;}for(const [a,b]of rt.room.graph.edges){const next=a===at?b:b===at?a:null;if(C.roles.includes(next))queue.push([next,[...steps,next]]);}}for(const nodeRole of path)cmd('move',{nodeRole});cmd('acquire',{itemId:item.id});cmd('use',{itemId:item.id,target:'self'});const before=rt.snapshot().players.a.world;cmd('drop',{itemId:item.id});const after=rt.snapshot().players.a.world;results.push({probe:'held-condition-on-drop',itemId:id,before:{light:before.light,targetable:before.targetable},after:{light:after.light,targetable:after.targetable}});}\nconsole.log(JSON.stringify(results));\n"
+      ],
+      "exit_code": 0,
+      "raw_log": "[{\"probe\":\"existing-monster-target\",\"profession\":\"profession-3\",\"before\":\"a\",\"after\":null,\"targetable\":false,\"knownNode\":null},{\"probe\":\"existing-monster-target\",\"profession\":\"profession-9\",\"before\":\"a\",\"after\":null,\"targetable\":false,\"knownNode\":\"hall\"},{\"probe\":\"actual-healing-bonus-entrypoint\",\"profession\":\"profession-7\",\"bonus\":{\"health\":30,\"sanity\":0}},{\"probe\":\"held-condition-on-drop\",\"itemId\":\"D250\",\"before\":{\"light\":true,\"targetable\":true},\"after\":{\"light\":false,\"targetable\":true}},{\"probe\":\"held-condition-on-drop\",\"itemId\":\"D211\",\"before\":{\"light\":false,\"targetable\":false},\"after\":{\"light\":false,\"targetable\":true}}]\n",
+      "log_sha256": "f22b55dff897d23a6cd764da12bbd80447e035fc04f1554011637f82e8a31e7f",
+      "executed_at_utc": "2026-11-22T01:34:08.134020+00:00"
+    }
+  ],
+  "reviewer": {
+    "identity": "Sol requirement reviewer",
+    "model": "GPT-6 Codex current agent",
+    "independence": "Read-only requirements review, no gameplay implementation by this reviewer in this batch. Parent is implementing repairs concurrently. No Grok verdict is asserted."
+  },
+  "target": {
+    "repo": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "7ff83304edc7cfbc281e8ab06ee69d9b820bee9c",
+    "candidate": "uncommitted working tree; exact reviewed file digests below",
+    "release_url": null,
+    "deployment": "No service or deployment operation performed"
+  },
+  "scope": {
+    "items": [
+      "D04",
+      "D14",
+      "D21",
+      "D67",
+      "D74",
+      "D96",
+      "D128",
+      "D204",
+      "D206",
+      "D211",
+      "D216",
+      "D234",
+      "D238",
+      "D240",
+      "D242",
+      "D244",
+      "D246",
+      "D248",
+      "D249",
+      "D250"
+    ],
+    "professions": [
+      2,
+      3,
+      7,
+      8,
+      9,
+      10,
+      13
+    ],
+    "excluded": [
+      "P25 hint implementation",
+      "full-haunt earned progression",
+      "full roster promotion",
+      "browser/device execution",
+      "Grok independent acceptance"
+    ]
+  },
+  "interpretation_limits": [
+    "A phase here is one running lab session. Per-haunt uses have not been demonstrated across a complete R1/R2/R3/finale campaign.",
+    "Connected participants constitute the lab room membership. Downed connected recipients receive Sanity without Health revival. The source says everyone; it does not explicitly settle disconnected or downed membership. This is an explicit integration policy, not a quoted source rule.",
+    "Carried original item is an explicit lab proxy for holding it up. Physical hand pose/continuous hold is not implemented or accepted as verified.",
+    "DEV stimuli intentionally provide darkness, movement mode, typed status, target and crossing events. The review does not pretend those stimuli are an autonomous monster/Director implementation.",
+    "All imported DRAFT source values remain DRAFT. Source fidelity is separate from user locking or production acceptance."
+  ],
+  "source_files": {
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": {
+      "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "unchanged_from_first_test": true
+    },
+    "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": {
+      "sha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+      "unchanged_from_first_test": true
+    }
+  },
+  "profession_source_sections": [
+    {
+      "profession_id": "profession-2",
+      "source": {
+        "heading": "## 2. Basement Boy (stay-at-home son over 30)",
+        "sha256": "341a3192a439499b769f1785be68e84344d430e82d0ada2f81ef8e6310f23631"
+      }
+    },
+    {
+      "profession_id": "profession-3",
+      "source": {
+        "heading": "## 3. Absent Father",
+        "sha256": "c8b1be569b1eb9400b070b499fe46e1ca13ba13d6d489cd2771d70e9eda267c1"
+      }
+    },
+    {
+      "profession_id": "profession-7",
+      "source": {
+        "heading": "## 7. Grandmother",
+        "sha256": "a7a24e08c166ee5004ca75c534952d0c0c4297234841582c029fb972b0dd8685"
+      }
+    },
+    {
+      "profession_id": "profession-8",
+      "source": {
+        "heading": "## 8. Grandfather",
+        "sha256": "c4349107ed4dfbf7a311782c98b0d3160edc9dc48cc98f4b4b6552a87f66817f"
+      }
+    },
+    {
+      "profession_id": "profession-9",
+      "source": {
+        "heading": "## 9. Teenager",
+        "sha256": "fce35c44ea24e7b59d5fc24a581f1e05bdde665c118f0ca4bbb71280c0c4a7e4"
+      }
+    },
+    {
+      "profession_id": "profession-10",
+      "source": {
+        "heading": "## 10. College Student",
+        "sha256": "4835edd8b19a2c89f0e5caf68214bbb0400ffc8321c1e5041048ec9b08fea8bf"
+      }
+    },
+    {
+      "profession_id": "profession-13",
+      "source": {
+        "heading": "## 13. Barista",
+        "sha256": "59591ddbe70e1711403b9e9faf28321041e38bf278ea3d63bdc0c9a6e69e807c"
+      }
+    }
+  ],
+  "findings": [
+    {
+      "id": "SOL-WA-01",
+      "affected_ids": [
+        "profession-8:T1",
+        "profession-8:T2",
+        "profession-8:T3"
+      ],
+      "source": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md:381",
+      "implementation": "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs:66",
+      "finding": "Source has no once-per-phase rest cap; original code and tests imposed one.",
+      "required": "Allow repeatable 10-second rest after completion/interruption; expose repeatable UI and remove data abilityUses=1.",
+      "status": "REPAIRED_RUNTIME_UI_AND_METADATA_RETESTED",
+      "remaining": null,
+      "current": "All P8 tiers declare repeatable:true and omit abilityUses. progression.consumeAbility skips finite exhaustion, returns uses/usesRemaining:null and counts executions. Own three-file focused rerun confirms repeatability without changing capped abilities."
+    },
+    {
+      "id": "SOL-WA-02",
+      "affected_ids": [
+        "D96",
+        "D128",
+        "D211",
+        "D250"
+      ],
+      "source": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md:153,185; sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md:79,162",
+      "implementation": "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs:51",
+      "finding": "Held-source effects originally survived dropping the originating item. Executed drop probes confirmed D211/D250; inspection confirmed D96/D128.",
+      "required": "Tie each status to original itemId and current carrier. Accept carried proxy only; do not claim physical holding.",
+      "status": "REPAIRED_AND_RETESTED_CARRIED_PROXY_ONLY",
+      "current": "active() validates source original metadata.itemId, owner, inventory for D96/D128/D211/D250; both-room command tests added. Own final runtime drop probes confirm D250 light off and D211 targetability restored."
+    },
+    {
+      "id": "SOL-WA-03",
+      "affected_ids": [
+        "D04"
+      ],
+      "source": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md:61",
+      "implementation": "gameplay-dev/minotaur-scene/sandbox/content/item-effects-batch2.json:9; gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs:185",
+      "finding": "Uses=3 decades does not specify a full rosary is 3 decades. Original third-use cleanse and test invented that completion condition.",
+      "required": "Keep +20 Sanity per decade, cost10, uses3, CD15s; mark full-rosary cleanse SPEC_BLOCKED pending exact count. Guard null fullUseCount exhaustion check.",
+      "status": "SPEC_BLOCKED_CLEANSE_PER_DECADE_RETESTED",
+      "current": "fullUseCount:null, blockedClauses, honest labEffect; integer-guarded prepare, no guessed third-use cleanse. Per-decade scalar test passes."
+    },
+    {
+      "id": "SOL-WA-04",
+      "affected_ids": [
+        "D216"
+      ],
+      "source": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md:84",
+      "implementation": "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs:296; gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs:12",
+      "finding": "Crossing emits world-alarm-triggered and reveals the node, but no browser audio consumer of this event exists. Manual DEV whisper/taunt tones do not play the alarm.",
+      "required": "Accept shared 20-second reveal clause. Actual event-driven alarm sound consumer remains PENDING_DEPENDENCY.",
+      "status": "AUDIO_CONSUMER_CODE_ACCEPTED_BROWSER_EXECUTION_PENDING",
+      "current": "world-controls.mjs refresh now consumes unseen world-alarm-triggered events and plays an actual oscillator alarm after gesture audio initialization. No source specifies alarm pitch; 880Hz is presentation, not gameplay timing. Browser execution by parent remains pending at this review timestamp."
+    },
+    {
+      "id": "SOL-WA-05",
+      "affected_ids": [
+        "profession-10:T1",
+        "profession-10:T2",
+        "profession-10:T3"
+      ],
+      "source": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md:397",
+      "implementation": "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs:44; gameplay-dev/minotaur-scene/sandbox/content/professions.cjs:34",
+      "finding": "Generic restoration helper accepts battery fields, but actual runtime/catalog/item code has no battery resource/restoration consumer. A helper fixture is not an integrated battery item.",
+      "required": "Accept actual food/medicine restoration and T3 ramen. Keep full tier battery clause PENDING_DEPENDENCY until a real battery effect calls this modifier and updates its resource.",
+      "status": "OPEN"
+    },
+    {
+      "id": "SOL-WA-06",
+      "affected_ids": [
+        "profession-3:T1",
+        "profession-3:T2",
+        "profession-3:T3",
+        "profession-9:T1",
+        "profession-9:T2",
+        "profession-9:T3"
+      ],
+      "source": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md:329,389",
+      "implementation": "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs:55,76",
+      "finding": "Executed actual world-target then ability probes leave authoritative monster.targetId set. Distraction clears chasingActorId, a field not read by world-runtime. Query suppression works; stored chase identity remains stale.",
+      "required": "Clear authoritative targetId on distraction and monsters targeting a vanished actor. Preserve query suppression/expiry and exact use limits.",
+      "status": "REPAIRED_AND_RETESTED",
+      "current": "Both authoritative targetId and legacy chasingActorId are cleared; corrected own runtime probes prove immediate null target state."
+    },
+    {
+      "id": "SOL-WA-07",
+      "affected_ids": [
+        "profession-9:T3"
+      ],
+      "source": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md:389",
+      "implementation": "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs:95; gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs:136",
+      "finding": "Expiry records phone node directly in nextNode. This proves lure intent, not actual route execution; phone node can be nonadjacent while crossing requires adjacency.",
+      "required": "Keep investigate command/state clause accepted; full autonomous investigation requires route consumer. Do not invent teleport or extra lure timing.",
+      "status": "PENDING_DEPENDENCY"
+    }
+  ],
+  "item_clause_verdicts": [
+    {
+      "id": "D04",
+      "accepted_scoped_clauses": "Per-decade +20 Sanity; cost10; uses3; cooldown15s.",
+      "limits_or_pending": "Full rosary fear/whisper cleanse SPEC_BLOCKED: completion count unspecified.",
+      "full_item_promotion": false
+    },
+    {
+      "id": "D14",
+      "accepted_scoped_clauses": "+20 Sanity with explicit calm-walking mode; cost10; uses3; CD15s.",
+      "limits_or_pending": "Physical gait sensing outside DEV fixture.",
+      "full_item_promotion": false
+    },
+    {
+      "id": "D21",
+      "accepted_scoped_clauses": "+20 Sanity with explicit calm-walking mode; cost10; uses3; CD15s.",
+      "limits_or_pending": "Physical gait sensing outside DEV fixture.",
+      "full_item_promotion": false
+    },
+    {
+      "id": "D67",
+      "accepted_scoped_clauses": "Worn first positive dread hit halved once; no generic/panic hit consumption; item use consumed.",
+      "limits_or_pending": "No full-haunt lifecycle claim.",
+      "full_item_promotion": false
+    },
+    {
+      "id": "D74",
+      "accepted_scoped_clauses": "Clear exactly one chosen active fake-view/confusion; +10 Sanity; cost10; uses2; CD15s.",
+      "limits_or_pending": "Typed statuses only; no fabricated hallucination renderer.",
+      "full_item_promotion": false
+    },
+    {
+      "id": "D96",
+      "accepted_scoped_clauses": "Dread-only half for lab phase; exact source values.",
+      "limits_or_pending": "Carried original source item condition now repaired and retested; no physical holding or complete campaign phase continuity claim.",
+      "full_item_promotion": false
+    },
+    {
+      "id": "D128",
+      "accepted_scoped_clauses": "Dread-only half for lab phase; exact source values.",
+      "limits_or_pending": "Carried original source item condition now repaired and retested; no physical holding or complete campaign phase continuity claim.",
+      "full_item_promotion": false
+    },
+    {
+      "id": "D204",
+      "accepted_scoped_clauses": "Global next-node reveal10s, uses2, cost10, CD30s.",
+      "limits_or_pending": "Reveals authoritative DEV monster nextNode; no autonomous route prediction claim.",
+      "full_item_promotion": false
+    },
+    {
+      "id": "D206",
+      "accepted_scoped_clauses": "Clear selected anchor curse/fog/whisper and block these typed statuses30s; cost10 uses2 CD30s.",
+      "limits_or_pending": "Visual fog/whisper Director effects outside typed DEV layer not exercised.",
+      "full_item_promotion": false
+    },
+    {
+      "id": "D211",
+      "accepted_scoped_clauses": "Ignore target queries30s; cost10 uses2 CD30s.",
+      "limits_or_pending": "Carried original sign condition repaired and retested. Targeting/ignore consumer accepted in DEV; autonomous patrol-past route PENDING_DEPENDENCY.",
+      "full_item_promotion": false
+    },
+    {
+      "id": "D216",
+      "accepted_scoped_clauses": "One crossing triggers global actual-node reveal20s; cost10 uses2 CD20s.",
+      "limits_or_pending": "Audio event consumer now implemented and inspected; actual browser alarm execution pending parent verification.",
+      "full_item_promotion": false
+    },
+    {
+      "id": "D234",
+      "accepted_scoped_clauses": "Whisper/taunt mute flags30s; actual manual DEV tone consumer respects flags; uses2 CD20s cost0.",
+      "limits_or_pending": "No automatic campaign whisper/taunt audio director tested.",
+      "full_item_promotion": false
+    },
+    {
+      "id": "D238",
+      "accepted_scoped_clauses": "Door ward blocks exactly one crossing for up to30s; uses2 CD20s cost0.",
+      "limits_or_pending": "DEV authoritative crossing consumer; no autonomous AI claim.",
+      "full_item_promotion": false
+    },
+    {
+      "id": "D240",
+      "accepted_scoped_clauses": "Clear one selected active fear/curse, +20 Sanity, uses1 cost0; source no cooldown preserved.",
+      "limits_or_pending": "Typed status semantics only.",
+      "full_item_promotion": false
+    },
+    {
+      "id": "D242",
+      "accepted_scoped_clauses": "+20 Sanity and end active fear, uses2 CD30s cost0.",
+      "limits_or_pending": "Typed fear effect layer only.",
+      "full_item_promotion": false
+    },
+    {
+      "id": "D244",
+      "accepted_scoped_clauses": "Movement event noise suppressed and tracking query retains last-known position30s; cost10 uses2 CD30s.",
+      "limits_or_pending": "Autonomous chase controller outside DEV scope.",
+      "full_item_promotion": false
+    },
+    {
+      "id": "D246",
+      "accepted_scoped_clauses": "+30 Health and reject typed panic application10s; uses2 CD20s cost0; food tag reaches restoration/Barista consumers.",
+      "limits_or_pending": "Typed panic guard only; no claim that a complete panic movement/control system exists.",
+      "full_item_promotion": false
+    },
+    {
+      "id": "D248",
+      "accepted_scoped_clauses": "+30 Sanity and end active fear; uses2 CD20s cost0.",
+      "limits_or_pending": "Typed fear effect layer only.",
+      "full_item_promotion": false
+    },
+    {
+      "id": "D249",
+      "accepted_scoped_clauses": "Door cannot be crossed for30s; repeated crossings blocked; cost10 uses2 CD30s.",
+      "limits_or_pending": "DEV authoritative crossing consumer.",
+      "full_item_promotion": false
+    },
+    {
+      "id": "D250",
+      "accepted_scoped_clauses": "Personal light30s reaches actual content/app.mjs mesh visibility; Sanity damage half while active; cost10 uses2 CD20s.",
+      "limits_or_pending": "Carried original lantern condition repaired and retested; no physical holding proof. Source says sanity drain; current engine exposes incoming sanity damage, no separate periodic drain director.",
+      "full_item_promotion": false
+    }
+  ],
+  "profession_clause_verdicts": [
+    {
+      "id": "profession-2",
+      "tiers": [
+        1,
+        2,
+        3
+      ],
+      "accepted": "Darkness-only .9/.8/.7 actual damage; 10/20/30m anchor query plus content mesh visibility; T3 lists every catalog lab anchor.",
+      "pending": "Full house inventory/map and automated darkness drain outside lab fixture; no earned tier claim."
+    },
+    {
+      "id": "profession-3",
+      "tiers": [
+        1,
+        2,
+        3
+      ],
+      "accepted": "1/2/3 actions per lab haunt; vanish10/20/30s; deletes last-known ping and suppresses track/target queries; T3 .5 noise radius event. Existing authoritative target cleared immediately (own runtime probe).",
+      "pending": "Autonomous noise propagation/chase controller PENDING_DEPENDENCY; no full-haunt lifecycle claim."
+    },
+    {
+      "id": "profession-7",
+      "tiers": [
+        1,
+        2,
+        3
+      ],
+      "accepted": "Shared food +10/20/30 Health uses real progression.healingBonuses entrypoint. Scold validates swarm-weakling/normal/any classes and adjacent authoritative previous node; uses1/2/3. T3 everyone room pulse includes actor and connected downed, no revive.",
+      "pending": "Autonomous monster route/room fixtures are DEV supplied. No full-haunt use reset claim."
+    },
+    {
+      "id": "profession-8",
+      "tiers": [
+        1,
+        2,
+        3
+      ],
+      "accepted": "10-second stationary/no-attack rest; exact self10/20/30 plus room0/10/20 literal everyone including self => total10/30/50 before clamping. Connected downed Sanity changes do not revive. Repeatable rest runtime/UI now repaired and 80-test suite passes.",
+      "pending": "No remaining repeatability integration defect. Explicit membership policy, full campaign lifecycle, earned progression and physical gesture proof stay outside scoped acceptance."
+    },
+    {
+      "id": "profession-9",
+      "tiers": [
+        1,
+        2,
+        3
+      ],
+      "accepted": "1/2/3 distractions10/20/30s, target queries blocked and crossing stopped; T3 records phone-node investigation after expiry. Existing authoritative target cleared immediately (own runtime probe).",
+      "pending": "T3 actual investigation route remains PENDING_DEPENDENCY; intent/state recording accepted."
+    },
+    {
+      "id": "profession-10",
+      "tiers": [
+        1,
+        2,
+        3
+      ],
+      "accepted": "Food/medicine positive Health/Sanity restoration +10/20/30; T3 ramen+30 Sanity once per lab haunt.",
+      "pending": "Battery restoration actual consumer missing, all three full tiers partial."
+    },
+    {
+      "id": "profession-13",
+      "tiers": [
+        1,
+        2,
+        3
+      ],
+      "accepted": "Successful food/drink use once triggers .9/.8/.7 duration multiplier10/20/30s; T3 +10Sanity. Runtime channel durations and extra-haunts individualHoldDuration consume Tiers+Barista. Bag/revive protected timing unchanged.",
+      "pending": "No complete-hunt progression/XP or physical item consumption animation claim."
+    }
+  ],
+  "pending_integration_ids": {
+    "SPEC_BLOCKED": [
+      "D04:full-rosary-cleanse-count"
+    ],
+    "repair_and_retest": [],
+    "PENDING_DEPENDENCY": [
+      "profession-10:T1:battery",
+      "profession-10:T2:battery",
+      "profession-10:T3:battery",
+      "profession-9:T3:autonomous-investigation-route",
+      "D211:autonomous-patrol-past"
+    ],
+    "BROWSER_VERIFICATION_PENDING": [
+      "D216:alarm-audio-execution"
+    ]
+  },
+  "evidence_note": "Exact executed test stdout+stderr embedded in test_runs[].raw_log with SHA256. First78-test run predates root repairs; second80-test run retests repaired bytes and was stable. Initial probe setup failure (minimum players) preserved; corrected probes before and after repairs preserved. No test-run or independent model result is fabricated.",
+  "created_at_utc": "2026-11-22T01:33:54.940083+00:00",
+  "reviewed_files": {
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "6bd5a88fc59a818f11f7edc5f095ff86f1694e953f480dd4a892a0a66c78bbd6",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "7a5517eb49434d1fe6c6d526dc639ff5615790bb5cea95ef078f521aba9b8f22",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "5bd41f0e664ae0d7d4479d13b7515a3402b90416b0dfe819c1f52aed4357c88b",
+    "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "8aa1792619fc1edfacc9bd47367844aad2296ff11e75fd8583b5d3202dbd4e9e",
+    "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "d29034d77ff424698880f9b0e631baefffead17b3d4d522b0145f674d2558305",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+    "gameplay-dev/minotaur-scene/sandbox/content/item-effects-batch2.json": "f3041bc1d378f8c211e6522adeb7feecdb209fb150c587afca0f7a9c7f422af7",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "846bc517d74d3dbe73f348e19f17ff3d93ce3d35d996932762732d6c837d6389",
+    "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs": "87d38b13c654333ae3c504a0ed924c6197540d2d40c9113f5bececb430b243d8",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.test.cjs": "c90d2aa8186e0379dfffe94bed165ef10c8e38b1654e2471d6881818fbf248f6",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs": "0012c9c0d4c9f1b37d81eaddb80c1bbda9a164edea8e0220350b2853d46881b4",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-integration.test.cjs": "3eab364117b86bff5227898d956ff2b3fe4046b24ddbd24b75368a24662f7e0a",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.test.cjs": "66185ccbbd8b068395f5227b332e424def7fa7de336131a3be83d3221bfc7e4f",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.test.cjs": "924fa24e16b6a816f60aa8bcdd021ed2ed0ba43e3d55add01b85d06a68a40448",
+    "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.test.cjs": "5f3e812dcd1a2d2a334efbfe2de0a4625a7bbece763f43c32a1fde7e09df0204",
+    "gameplay-dev/minotaur-scene/sandbox/content/progression-batch2.test.cjs": "70733756005d6ce9691717821bbd86a581cad0dfdfeb6ae8b191ce1fbd97b423",
+    "gameplay-dev/minotaur-scene/sandbox/app.mjs": "c18e30cebd0b0e8ec3d7ecc22e4e966919746c3b207a43f01d09bf6b675fd7b2",
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "e5ab7695ad4c833bad922b2e2ba3925ab1006c4773ee7571cb444c95f7627cb2",
+    "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs": "32773932c7a410f9ee4226af12fb2472844451db54b5283f2e951efa2af93ff9",
+    "gameplay-dev/minotaur-scene/sandbox/content/item-progression-repair.test.cjs": "d9b26f68901ac8c7a4bcf6fe386d465a5a5889ace6002c5b5a03e654c339fc10"
+  },
+  "final_test_summary": {
+    "files": 7,
+    "tests": 80,
+    "passed": 80,
+    "failed": 0,
+    "exit_code": 0,
+    "log_sha256": "a657194cc33a8e99cb6bee5c610eb0740514bc036e680885b4e5d22cb4cb4b8d",
+    "raw_log_path": "ops\\haunt-build\\reviews\\sol-world-action-review.json#/test_runs/1/raw_log",
+    "files_stable_during_test": true,
+    "browser_verified_by_this_reviewer": false,
+    "grok_accepted": false
+  },
+  "completed_at_utc": "2026-11-22T01:34:56.087112+00:00",
+  "p8_repeatable_followup": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/progression-batch2.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/item-progression-repair.test.cjs"
+    ],
+    "cwd": "D:\\AR-Party-Horror",
+    "executed_at_utc": "2026-11-22T01:40:20.447519+00:00",
+    "exit_code": 0,
+    "elapsed_seconds": 0.188,
+    "log_sha256": "ec01267c5b241e31fcd1f1b01a27eabcc3ca2d7e25f77f7292241c33b828f8b1",
+    "raw_log": "TAP version 13\n# Subtest: actual P62 T3 Hummus command applies health and sanity once on retry\nok 1 - actual P62 T3 Hummus command applies health and sanity once on retry\n  ---\n  duration_ms: 15.0786\n  type: 'test'\n  ...\n# Subtest: P62 health-only teammate gift reaches producer and consumer with a source-labeled injected item row\nok 2 - P62 health-only teammate gift reaches producer and consumer with a source-labeled injected item row\n  ---\n  duration_ms: 9.1288\n  type: 'test'\n  ...\n# Subtest: source rows and pending registry remain explicit\nok 3 - source rows and pending registry remain explicit\n  ---\n  duration_ms: 0.9717\n  type: 'test'\n  ...\n# Subtest: all P-002 records match independent source-defined tier values\nok 4 - all P-002 records match independent source-defined tier values\n  ---\n  duration_ms: 2.1561\n  type: 'test'\n  ...\n# Subtest: section hashes and effect excerpts are tied to the authoritative Markdown\nok 5 - section hashes and effect excerpts are tied to the authoritative Markdown\n  ---\n  duration_ms: 11.5999\n  type: 'test'\n  ...\n# Subtest: unsupported mechanics remain pending with named dependencies, never playable\nok 6 - unsupported mechanics remain pending with named dependencies, never playable\n  ---\n  duration_ms: 0.4924\n  type: 'test'\n  ...\n# Subtest: source roster tiers keep exact values for implemented gameplay hooks\nok 7 - source roster tiers keep exact values for implemented gameplay hooks\n  ---\n  duration_ms: 1.9723\n  type: 'test'\n  ...\n# Subtest: P62 T3 gift adds sanity to positive Health-only food or medicine, without self or non-healing bonuses\nok 8 - P62 T3 gift adds sanity to positive Health-only food or medicine, without self or non-healing bonuses\n  ---\n  duration_ms: 0.2337\n  type: 'test'\n  ...\n# Subtest: zero unrelated round reward does not consume later positive reward\nok 9 - zero unrelated round reward does not consume later positive reward\n  ---\n  duration_ms: 0.2436\n  type: 'test'\n  ...\n# Subtest: damage, lethal saves, and ability uses consume bounded per-run state\nok 10 - damage, lethal saves, and ability uses consume bounded per-run state\n  ---\n  duration_ms: 0.5735\n  type: 'test'\n  ...\n# Subtest: Grandfather rests stay repeatable through the canonical registry and progression consumer\nok 11 - Grandfather rests stay repeatable through the canonical registry and progression consumer\n  ---\n  duration_ms: 0.323\n  type: 'test'\n  ...\n# Subtest: passive tier unlocks use player levels, sequential order, and zero EC\nok 12 - passive tier unlocks use player levels, sequential order, and zero EC\n  ---\n  duration_ms: 0.8603\n  type: 'test'\n  ...\n# Subtest: serialization preserves permanent progression and run resets cannot farm tiers\nok 13 - serialization preserves permanent progression and run resets cannot farm tiers\n  ---\n  duration_ms: 0.3782\n  type: 'test'\n  ...\n# Subtest: round-limited rewards and abilities grant once per distinct round\nok 14 - round-limited rewards and abilities grant once per distinct round\n  ---\n  duration_ms: 0.342\n  type: 'test'\n  ...\n# Subtest: expansion specs remain represented as blocked until consuming gameplay exists\nok 15 - expansion specs remain represented as blocked until consuming gameplay exists\n  ---\n  duration_ms: 0.4832\n  type: 'test'\n  ...\n# Subtest: tampered saves cannot skip prerequisites, ownership, play, or level gates\nok 16 - tampered saves cannot skip prerequisites, ownership, play, or level gates\n  ---\n  duration_ms: 0.4497\n  type: 'test'\n  ...\n1..16\n# tests 16\n# suites 0\n# pass 16\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 133.5139\n",
+    "files_before": {
+      "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "8c71fc2ca13393ab711b06dcb8f36e4ad504b8708a0f66cd1e5f0804a287b7b6",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs": "49a1a182cdf1c67473717adb7fb7060c72b281d3b9e57770128695f46f591a14",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "860fd28ecccf68b832734c070f939aec31557d72e517c358eb4cb27e2fbb5a9e",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "846bc517d74d3dbe73f348e19f17ff3d93ce3d35d996932762732d6c837d6389",
+      "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "ce0854ec4df406e2b9f4fa7dcbafb6281fc0648d9cff3d6f5cacf8a25a85a595",
+      "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+      "ops/haunt-build/haunts-web-lane.json": "c01fc3ed35ffde01df1faf53d900456f815eda1448b07fd9787e2604910adf22",
+      "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb"
+    },
+    "files_after": {
+      "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "8c71fc2ca13393ab711b06dcb8f36e4ad504b8708a0f66cd1e5f0804a287b7b6",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs": "49a1a182cdf1c67473717adb7fb7060c72b281d3b9e57770128695f46f591a14",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "860fd28ecccf68b832734c070f939aec31557d72e517c358eb4cb27e2fbb5a9e",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "846bc517d74d3dbe73f348e19f17ff3d93ce3d35d996932762732d6c837d6389",
+      "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "ce0854ec4df406e2b9f4fa7dcbafb6281fc0648d9cff3d6f5cacf8a25a85a595",
+      "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+      "ops/haunt-build/haunts-web-lane.json": "c01fc3ed35ffde01df1faf53d900456f815eda1448b07fd9787e2604910adf22",
+      "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb"
+    },
+    "reviewed_digests": {
+      "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+      "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs": "32773932c7a410f9ee4226af12fb2472844451db54b5283f2e951efa2af93ff9",
+      "gameplay-dev/minotaur-scene/sandbox/content/progression-batch2.test.cjs": "70733756005d6ce9691717821bbd86a581cad0dfdfeb6ae8b191ce1fbd97b423",
+      "gameplay-dev/minotaur-scene/sandbox/content/item-progression-repair.test.cjs": "d9b26f68901ac8c7a4bcf6fe386d465a5a5889ace6002c5b5a03e654c339fc10"
+    }
+  }
+}

@@ -4,7 +4,8 @@ const scenarios = [
   { id:'H6-02.light-ritual', source:'S-BOSS H6', status:'DESIGN DRAFT', title:'Light the Ritual', durationMs:3000, roles:{vent:'mouth'}, swarmAI:false },
   { id:'H7-01.three-seals', source:'S-BOSS H7', status:'DESIGN DRAFT', title:'Three Seals', durationMs:5000, roles:{'seal-a':'hall-fork','seal-b':'corner-b','seal-c':'tribute-door'}, collective:true },
   { id:'H9-01.name-and-wards', source:'S-BOSS H9', status:'DESIGN DRAFT', title:'Name and Wards', durationMs:2000, roles:{'fragment-1':'hall','fragment-2':'corner-a','fragment-3':'corner-b','ward-door':'tribute-door','ward-mirror':'spine',sage:'mouth'} },
-  ...require('./extra-haunts.cjs').scenarios
+  ...require('./extra-haunts.cjs').scenarios,
+  ...require('./haunt-handlers.cjs').scenarios.map(s=>({...s,title:({'H3-03':'The Moult','H4-01':'Seance Banish','H4-02':'Cut the Noose'})[s.sourceHauntId],source:`S-BOSS ${s.sourceHauntId}`,sourceRef:s.source}))
 ];
 const professions = [
   {id:'profession-1',sourceId:1,name:'Karen',status:'LOCKED',capacity:4,effect:'Capacity 4; cannot voluntarily drop acquired items.'},
@@ -33,7 +34,32 @@ const itemTypes = [
   {id:'D198',name:'Meal Prep Box',status:'DRAFT',uses:2,cooldownMs:20000,cost:0,targets:['self'],eligibleScenarios:'any',healthDelta:30,tags:['food'],source:'S-ITEM D198',effect:'Restore 30 Health.'},
   {id:'D199',name:'Spotter Handshake',status:'DRAFT',uses:1,cooldownMs:30000,cost:10,targets:['teammate'],eligibleScenarios:'any',spotterSave:true,source:'S-ITEM D199',effect:'Once this finale, prevent one hit from downing a connected teammate at your node; leave them at 10 Health.'}
 ];
+const FIRST_ROSTER_TYPES = itemTypes.map(t=>t.id);
+const Effects=require('./item-effects.cjs');
+for(const row of Effects.EFFECTS.values()){
+  const existing=itemTypes.find(t=>t.id===row.id);
+  if(existing){existing.uses=row.uses;existing.effectKey=row.operation;}
+  else itemTypes.push({id:row.id,name:row.name,status:row.status,uses:row.uses,cooldownMs:row.cooldownMs,cost:row.sanityCost,targets:row.target==='self_or_teammate'?['self','teammate']:[row.target],eligibleScenarios:'any',source:`${row.source.file}:${row.source.line}`,effect:row.effectText,effectKey:row.operation});
+}
+const SECOND_ROSTER_TYPES=itemTypes.map(t=>t.id);
+for(const row of require('./world-effects.cjs').ITEMS.values()){
+  if(itemTypes.some(t=>t.id===row.id))throw Error(`Duplicate world item ${row.id}`);
+  itemTypes.push({id:row.id,name:row.name,status:row.status,uses:row.uses,cooldownMs:row.cooldownMs??0,cost:row.sanityCost,targets:[row.target],eligibleScenarios:'any',source:`${row.source.file}:${row.source.line}`,effect:row.labEffect||row.sourceText,blockedClauses:row.blockedClauses||[],effectKey:row.operation,worldEffect:true,tags:row.tags||(row.id==='D246'?['food']:[]),allowedStatuses:row.allowedStatuses});
+}
+const THIRD_ROSTER_TYPES=itemTypes.map(t=>t.id);
+const WardData=require('./ward-items.json');
+const wardLimits={D18:['The source does not quantify steady the room.'],D78:['Actual multiroom ghost entry needs a room-boundary consumer; internal anchor movement is allowed.'],D163:['Mirror and window threshold placements are not mapped in these room fixtures.'],D129:['Anchor ward follows the source reskin distinction; room wording remains ambiguous.']};
+for(const row of WardData.items){
+  if(itemTypes.some(t=>t.id===row.id))throw Error(`Duplicate ward item ${row.id}`);
+  itemTypes.push({id:row.id,name:row.name,status:row.status,uses:row.uses,cooldownMs:row.cooldownMs??0,cost:row.sanityCost,targets:[row.target],eligibleScenarios:'any',source:`${WardData.sourceDocument}:${row.sourceLine}`,effect:row.sourceText,effectKey:row.operation,wardEffect:true,blockedClauses:wardLimits[row.id]||[]});
+}
+const TierRuntime=require('./tier-runtime.cjs'),TierData=require('./profession-registry.cjs');
+for(const row of TierData.professions)if(TierRuntime.actionTiers.has(row.id))professions.push({id:row.id,sourceId:Number(row.id.split('-')[1]),name:row.name,status:'DEV action slice; source acceptance pending',effect:row.tiers[0].sourceText});
+for(const p of professions){p.availableTiers=TierRuntime.available(p.id);p.tiers=TierData.professions.find(x=>x.id===p.id)?.tiers||[];}
 const LEGACY_INSTANCE_IDS = itemTypes.slice(0,3).flatMap(t=>Array.from({length:10},(_,i)=>({id:`r2-${t.id.toLowerCase()}-${String(i+1).padStart(2,'0')}`,typeId:t.id})));
 const instanceIds = [...LEGACY_INSTANCE_IDS,...itemTypes.slice(3).map(t=>({id:`r2-${t.id.toLowerCase()}-01`,typeId:t.id}))];
+const FIRST_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>FIRST_ROSTER_TYPES.includes(i.typeId));
+const SECOND_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>SECOND_ROSTER_TYPES.includes(i.typeId));
+const THIRD_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>THIRD_ROSTER_TYPES.includes(i.typeId));
 const itemDefinition = id => itemTypes.find(t=>t.id===id);
-module.exports={VERSION:'horror-content/1',scenarios,professions,itemTypes,itemDefinition,LEGACY_INSTANCE_IDS,instanceIds,roles:['hall','hall-fork','tribute-door','spine','corner-a','corner-b','mouth']};
+module.exports={VERSION:'horror-content/1',scenarios,professions,itemTypes,itemDefinition,LEGACY_INSTANCE_IDS,FIRST_ROSTER_INSTANCE_IDS,SECOND_ROSTER_INSTANCE_IDS,THIRD_ROSTER_INSTANCE_IDS,instanceIds,roles:['hall','hall-fork','tribute-door','spine','corner-a','corner-b','mouth']};

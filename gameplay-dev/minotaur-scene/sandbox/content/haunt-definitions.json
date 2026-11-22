@@ -1,0 +1,41 @@
+[
+  {
+    "id": "H3-03.the-moult",
+    "sourceHauntId": "H3-03",
+    "status": "DESIGN DRAFT",
+    "source": { "file": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md", "line": 303 },
+    "minPlayers": 1,
+    "soloDeclaration": "Partial normal co-op route; source No-Traitor solo setup is not modeled.",
+    "roles": { "mirror-caller": "spine" },
+    "evidenceCount": 3,
+    "actions": ["h3-collect-evidence-1", "h3-collect-evidence-2", "h3-collect-evidence-3", "h3-name-taken", "h3-speak-true-name"],
+    "dependencies": ["web-reel/free status"],
+    "limits": "Simulated no-captured-player route. The lab maps the mirror to spine; this is a named-placement binding, not a physical measurement. All living connected participants must reach the mirror; actual capture/thaw state, beam-lock timing and solo No-Traitor setup are not modeled. Beast suppression is consumed from the existing runtime suppression effect."
+  },
+  {
+    "id": "H4-01.seance-banish",
+    "sourceHauntId": "H4-01",
+    "status": "DESIGN DRAFT",
+    "source": { "file": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md", "line": 314 },
+    "minPlayers": 2,
+    "soloDeclaration": "Not supported by this slice; source solo hold adaptation is DRAFT.",
+    "roles": { "circle": "hall", "mirror-caller": "spine" },
+    "durationMs": 5000,
+    "actions": ["h4-present-keepsake", "h4-speak-true-name"],
+    "dependencies": ["simulated-keepsake-and-true-name-stimuli"],
+    "limits": "Simulated finale slice. The lab maps the circle to hall and mirror to spine as named placements, not physical measurements. Caller presents the keepsake, speaks the supplied true-name stimulus and holds light at the mirror while the other living participants hold the circle. Solo adaptation, possession cure, supporting shadows and earlier seance stages are outside this slice."
+  },
+  {
+    "id": "H4-02.noose-cut",
+    "sourceHauntId": "H4-02",
+    "status": "DESIGN DRAFT",
+    "source": { "file": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md", "line": 314 },
+    "minPlayers": 2,
+    "soloDeclaration": "Not supported by this slice; source two-handed adaptation is DRAFT.",
+    "roles": { "noose-light": "hall-fork", "noose-cut": "hall-fork" },
+    "lightDurationMs": 5000,
+    "cutDurationMs": 3000,
+    "dependencies": ["simulated-light-and-cut-holds", "possessed-teammate-cure"],
+    "limits": "Simulated finisher slice. The lab binds the source noose anchor to hall-fork; the Hall exit remains hall. The unpossessed route is executable. The source-defined cure route remains pending the typed possession/cure dependency. Solo adaptation and the ghost return-tier consequence are not modeled."
+  }
+]

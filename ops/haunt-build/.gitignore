@@ -1,0 +1,5 @@
+__pycache__/
+queue.sqlite3*
+queue-before-*.sqlite3*
+baseline-pathspec.txt
+*.tmp

@@ -1,0 +1,27 @@
+{
+  "schema": "haunt-review-environment-blocker/1",
+  "status": "ENV_BLOCKED",
+  "recordedAt": "2026-11-22T01:48:59.975Z",
+  "requestedReviewer": "Grok",
+  "acceptedVerdicts": 0,
+  "attempts": [
+    {
+      "scope": "Native item interpreter and durable queue review",
+      "taskId": "node:delegated-task:command%3Amcp%3A71cb44de-559b-4935-8562-805f65958a3a%3Adelegate-task%3A3c85e9fb-8ea0-4c78-a302-c4a007bd53f3",
+      "observation": "Launcher/activity inspection showed pending tools without completed tool evidence. Cancelled after the bounded attempt."
+    },
+    {
+      "scope": "Native haunt and profession review",
+      "taskIdPrefix": "33b4d13d",
+      "observation": "No completed output or review verdict during the bounded attempt; cancelled alongside the first stalled run. The full task ID remains in the parent T3 activity history."
+    },
+    {
+      "scope": "Inline repaired H4 source, without tool access requirements",
+      "taskId": "node:delegated-task:command%3Amcp%3A71cb44de-559b-4935-8562-805f65958a3a%3Athread-send%3A7bc95a63-f723-4442-9174-b28d37ae64b5",
+      "startedAt": "2026-11-22T01:10:14Z",
+      "observation": "One diagnostic activity read after more than 17 minutes showed only the prompt, no executed model, tool request, or review output. Cancellation was requested."
+    }
+  ],
+  "nextAction": "Repair or demonstrate a working Grok provider before another review dispatch. Preserve runnable candidates and continue independent source batches; do not substitute another model's review as a Grok verdict.",
+  "promotionPolicy": "No SECTION_ACCEPTED or SYSTEM_VERIFIED claim from these attempts. Sol source reviews and passing tests retain their separate, explicitly bounded scope."
+}

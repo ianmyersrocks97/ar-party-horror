@@ -1,0 +1,115 @@
+{
+  "schema": "haunt-campaign-lane/1",
+  "status": "IMPLEMENTED_CANDIDATE_SOURCE_BLOCKED",
+  "baseline": {
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "7ff83304edc7cfbc281e8ab06ee69d9b820bee9c"
+  },
+  "ownedFiles": [
+    "gameplay-dev/minotaur-scene/sandbox/content/campaign-lifecycle.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/campaign-lifecycle.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/campaign-definitions.json",
+    "gameplay-dev/minotaur-scene/sandbox/content/tribute-rounds.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/tribute-rounds.test.cjs",
+    "ops/haunt-build/haunts-campaign-lane.json"
+  ],
+  "definitionId": "campaign.tribute-is-due.draft",
+  "sourceHauntId": null,
+  "sourceHauntName": "The Tribute Is Due",
+  "sourceStatus": "DESIGN DRAFT",
+  "claimBoundary": "Lifecycle and selected R1/R2 numerical mechanics candidate only. This is not a complete or source-resolved playable haunt.",
+  "sourceRefs": [
+    {
+      "path": "sim/part2/hidden_files/gap-lane-01-roguelite-fleshed-20261110.md",
+      "sha256": "4B5A0D09014E98151D45C0DFEBA6DAC5C19D93A03E8856BCCAC917184BE341FB",
+      "lines": "11,25-46,80,133"
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-07-haunt-recipe-minotaur-fleshed-20261110.md",
+      "sha256": "9C2F5AFA1502C37CB264EACD75DA6CA94F0549DD3D5938292510A3DCFED99052",
+      "lines": "62-65,98-113,178-202,466-509,514-644"
+    }
+  ],
+  "exports": {
+    "campaignLifecycle": [
+      "definitions", "createCampaign", "createPhaseReporter", "reportPhaseOutcome",
+      "advanceBreather", "commitDebrief", "finishDebrief", "allStop", "failCampaign",
+      "nextRandom", "serializeCampaign", "restoreCampaign", "replayCampaign", "validateCampaign"
+    ],
+    "campaignStateFields": [
+      "schema", "runId", "definitionId", "sourceHauntId", "sourceHauntName", "mode",
+      "phase", "phaseId", "round", "roundKey", "hostActorId", "layoutId", "partyAtStart",
+      "createdAt", "phaseStartedAt", "completedRounds", "pendingOutcome", "seed", "rngState",
+      "perHauntState", "perRoundState", "temporaryEffects", "processedReceiptIds", "debriefReceipt",
+      "completionKind", "simulated", "failure"
+    ],
+    "tributeRounds": [
+      "SOURCE", "createRound", "createLaneValidator", "beginCalfCharge", "resolveCalfSidestep",
+      "calfCanAttack", "damageCreature", "createWaveReporter", "markMinotaurPass",
+      "recordR2MinotaurHit", "minotaurCanCharge", "advanceWave", "nextRandom"
+    ]
+  },
+  "implementedBehaviors": [
+    "Ordered PREP/R1/BREATHER_1/R2/BREATHER_2/R3/DEBRIEF/COMPLETE lifecycle with FAILED and STOPPED terminal paths.",
+    "Stable runId across rounds; unique phaseId for each phase and roundKey for round-scoped effects. Per-haunt state persists; per-round effects reset only on new round entry.",
+    "Only registered phase-handler capability with a passing predicate can report round outcome; no public win-round operation.",
+    "Host-advanced breathers because source only gives an unresolved 30-60 second range.",
+    "Validated JSON snapshot restore, deterministic trace replay and seeded random state; equivalent named-role trace can run on two layout IDs.",
+    "Once-only progressive Debrief receipt includes three ordered completed rounds and source hashes, with reward amounts left null; ONE_SHOT, DEV_FINALE, FAILED and STOPPED paths do not mint it.",
+    "R1 small-creature source figures: 2/player, 5 solo, 20 HP, 10 damage; named-lane validator capability; early/last-moment/late sidestep classifications; exact 2-second last-moment stumble.",
+    "R2 supporting-creature source figures: 6/player, 15 solo, partitioned in waves of up to 10; one Minotaur pass per wave; no fall state; source-locked 50 damage in 5 seconds causes a 2-second stun. Wave and round completion remain handler-dependent."
+  ],
+  "unresolvedSourceDecisions": [
+    {
+      "key": "breatherDurationMs",
+      "status": "SPEC_BLOCKED_RANGE",
+      "source": "L07:522 gives 30-60 seconds without selecting an endpoint; lifecycle uses explicit host advance."
+    },
+    {
+      "key": "R1CompletionPredicate",
+      "status": "PENDING_DEPENDENCY",
+      "source": "L07:550-570 numbers the learning beat but does not lock a round-clear predicate."
+    },
+    {
+      "key": "R2CompletionPredicate",
+      "status": "PENDING_DEPENDENCY",
+      "source": "L07:571-590 numbers wave pressure but does not lock a round-clear predicate."
+    },
+    {
+      "key": "sidestepClassificationWindow",
+      "status": "REQUIRED_TYPED_INPUT",
+      "source": "Source defines early/last-moment/late outcomes but gives no millisecond boundary."
+    },
+    {
+      "key": "r2StunAccumulation",
+      "status": "SPEC_BLOCKED_PROPOSED_RULE",
+      "source": "L07:589-590 leaves banked stun carry unresolved; no persistent Minotaur fall state is modeled."
+    },
+    {
+      "key": "R3CompletionPredicate",
+      "status": "SPEC_BLOCKED_ROUTES",
+      "source": "L07:98-113 has two false offerings in a ten-item pool while main win requires ten true deliveries; source route/replacement supply unresolved. L07:178-202 also conflicts over 10-second fall versus locked 2-second stun."
+    },
+    {
+      "key": "sourceHauntId",
+      "status": "UNASSIGNED",
+      "source": "The source title is DESIGN DRAFT; definition uses a separate draft ID and leaves canonical source ID null."
+    },
+    {
+      "key": "xpFormula",
+      "status": "OUT_OF_SCOPE_NO_FORMULA",
+      "source": "Debrief receipt records eligibility and completed rounds only; root profile adapter owns award rules."
+    }
+  ],
+  "validation": {
+    "command": "node --test gameplay-dev/minotaur-scene/sandbox/content/campaign-lifecycle.test.cjs gameplay-dev/minotaur-scene/sandbox/content/tribute-rounds.test.cjs",
+    "expected": "16 focused tests pass after final phaseId and authenticated geometry-validator changes"
+  },
+  "rootAdapterNotes": [
+    "Store lifecycle JSON at state.extensions.campaign and keep existing state.id/run ID stable across rounds.",
+    "Scope existing objective/effect handlers with state.phaseId or roundKey; initialize per-haunt payload only once at campaign start.",
+    "Wire actual source completion predicates to phase reporter capabilities; current test predicates are fixtures and do not prove a full haunt.",
+    "Resolve named lane geometry in the room adapter and supply the createLaneValidator capability; do not pass a public boolean assertion.",
+    "Root-owned UI/actions should expose start, authenticated gameplay, host advanceBreather, all-stop and validated resume; no public round-win action."
+  ]
+}

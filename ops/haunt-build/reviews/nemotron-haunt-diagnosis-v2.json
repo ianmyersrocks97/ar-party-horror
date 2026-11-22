@@ -1,0 +1,201 @@
+{
+  "artifact": "nemotron-haunt-diagnosis-v2",
+  "model": "NVIDIA Nemotron Super",
+  "workdir": "D:/AR-Party-Horror",
+  "checkedFiles": [
+    "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md:314 (H4 lines 314 onward)",
+    "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json",
+    "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs",
+    "ops/haunt-build/sol-audit.json (read; sol-integration-review.json NOT present)"
+  ],
+  "sourceHashes": {
+    "gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+    "haunt-handlers.cjs": "20721f02e8094e17164c633c5743809d0753542d92282157de336350517673ed",
+    "haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e",
+    "haunt-handlers.test.cjs": "0119f16ee91da7d7b01d8b365b2ce85473d4837254f8c97eada8fe91bd1ddb0d",
+    "runtime.cjs": "888309ab83abf035877a3d3031f3118e25710019d112c79c50feb364452e2ccb",
+    "sol-audit.json": "54eafa20b586985d9786338f951ed5f077c4c018e850bc101a60cd7ac0003036"
+  },
+  "specSourceLines": {
+    "H4-01": "gap-lane-02-boss-fights-fleshed-20261110.md:314-319 — Caller true name aloud + light on the mirror 5s; all players hold circle while ONE carries keepsake to mirror",
+    "H4-02": "gap-lane-02-boss-fights-fleshed-20261110.md:314 — second performs cut hold 3s; light holds 5s; if light drops or cut interrupted, attempt resets"
+  },
+  "findings": [
+    {
+      "id": "H4-01",
+      "bug": "validSince set at true-name speak time, before caller+circle holds armed; tick reset block then clears name/keepsake/stage/carrier on next tick even though nothing was armed",
+      "source": "haunt-handlers.cjs:149 (action), 40-58 (tick reset)",
+      "status": "VERIFIED_BY_REPRO"
+    },
+    {
+      "id": "H4-02",
+      "bug": "cutComplete sticky after cutDurationMs; once attemptActors set (light+cut both present), cut can complete then be released while light continues to finish with 0s cut-under-light; pre-light cut-under-light not enforced",
+      "source": "haunt-handlers.cjs:69-72 (attemptActors), 91-97 (confirm), 73-77 (tick still-held)",
+      "status": "VERIFIED_BY_REPRO"
+    }
+  ],
+  "results": {
+    "checks": [
+      {
+        "name": "H4-01 validSince null while unarmed (not counting)",
+        "pass": true,
+        "extra": {
+          "validSince": null
+        }
+      },
+      {
+        "name": "H4-01 BUG: trueName cleared by pre-hold tick (snapshot clears name)",
+        "pass": true,
+        "extra": {
+          "trueNameSpoken": false,
+          "note": "nothing armed yet, yet trueName was wiped"
+        }
+      },
+      {
+        "name": "H4-01 BUG: stage reset to stage-2 by pre-hold tick though nothing armed",
+        "pass": true,
+        "extra": {
+          "stage": "stage-2",
+          "note": "reset fired with no armed attempt"
+        }
+      },
+      {
+        "name": "H4-01 BUG: keepsake cleared by pre-hold tick",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "H4-01 BUG: carrier cleared by pre-hold tick",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "H4-01 validSince starts only after arming + true name",
+        "pass": true,
+        "extra": {
+          "validSince": 0,
+          "now": 0
+        }
+      },
+      {
+        "name": "H4-01 not banished before 5s continuous",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "H4-01 banished after 5s continuous hold",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "H4-01 seance-banished event fired",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "H4-02 cutComplete true after 3s (light active from t=0)",
+        "pass": true,
+        "extra": {
+          "cutComplete": true
+        }
+      },
+      {
+        "name": "H4-02 cut released before light completes",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "H4-02 BUG: light confirms with cut released (0s cut-under-light)",
+        "pass": true,
+        "extra": {
+          "lifecycle": "COMPLETE"
+        }
+      },
+      {
+        "name": "H4-02 cutComplete true after 3s",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "H4-02 correct sequence banishes",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "H4-02 hanged-ghost-banished event fired",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "H4-02 disconnect resets attemptActors",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "H4-02 disconnect cancels cut hold",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "H4-02 disconnect tiers up",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "H4-02 stopped lifecycle",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "H4-02 stopped clears holds",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "H4-02 tick no-op on stopped",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "H4-01 validSince set after arming",
+        "pass": true,
+        "extra": {
+          "validSince": 19000,
+          "now": 19000
+        }
+      },
+      {
+        "name": "H4-01 valid attempt interrupted -> stage-2 reset",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "H4-01 valid attempt interrupted -> keepsake cleared",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "H4-01 valid attempt interrupted -> trueName cleared",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "H4-01 valid attempt interrupted -> carrier cleared",
+        "pass": true,
+        "extra": {}
+      },
+      {
+        "name": "H4-01 seance-stage-reset event fired",
+        "pass": true,
+        "extra": {}
+      }
+    ],
+    "failures": []
+  },
+  "correctedLogic": {
+    "H4_01": "Arm prerequisites (keepsake presented + true name spoken + caller at mirror + all other living connected players on circle + carrier === caller) BEFORE starting validSince; validSince begins when all holds present and continuous; reset to stage-2 only after a valid attempt (validSince counting) is interrupted; validSince = null while unarmed.",
+    "H4_02": "Cut must accrue cutDurationMs (3s) while light is ACTIVE (other actor holding noose-light); pre-light cut time does not count; cutComplete must clear if cut releases before light completes; light needs lightDurationMs (5s) total under active cut; if light drops or cut interrupts, reset the attempt."
+  }
+}

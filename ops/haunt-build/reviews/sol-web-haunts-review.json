@@ -1,0 +1,348 @@
+{
+  "schema": "sol-web-haunts-requirements-review/1",
+  "status": "CHANGES_REQUIRED_BEFORE_RUNTIME_EXPOSURE",
+  "source_files": {
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "8c71fc2ca13393ab711b06dcb8f36e4ad504b8708a0f66cd1e5f0804a287b7b6",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs": "49a1a182cdf1c67473717adb7fb7060c72b281d3b9e57770128695f46f591a14",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "860fd28ecccf68b832734c070f939aec31557d72e517c358eb4cb27e2fbb5a9e",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "846bc517d74d3dbe73f348e19f17ff3d93ce3d35d996932762732d6c837d6389",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "ce0854ec4df406e2b9f4fa7dcbafb6281fc0648d9cff3d6f5cacf8a25a85a595",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "ops/haunt-build/haunts-web-lane.json": "c01fc3ed35ffde01df1faf53d900456f815eda1448b07fd9787e2604910adf22",
+    "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb"
+  },
+  "test_runs": [
+    {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs"
+      ],
+      "cwd": "D:\\AR-Party-Horror",
+      "executed_at_utc": "2026-11-22T01:40:20.688614+00:00",
+      "exit_code": 0,
+      "elapsed_seconds": 0.234,
+      "log_sha256": "659c60228067be3e9ed1aa7b636fa24876470341b6512e616617a4427ad94bbd",
+      "raw_log": "TAP version 13\n# Subtest: source fixture geometry, real evidence instances and idempotent pickup work in both room layouts\nok 1 - source fixture geometry, real evidence instances and idempotent pickup work in both room layouts\n  ---\n  duration_ms: 18.1563\n  type: 'test'\n  ...\n# Subtest: H3-01 ward-equipped vent seal needs the same hold identity for five seconds\nok 2 - H3-01 ward-equipped vent seal needs the same hold identity for five seconds\n  ---\n  duration_ms: 4.0556\n  type: 'test'\n  ...\n# Subtest: H3-01 authentic vent seal rejects absent ward, then seals after continuous hold and disconnect cancels\nok 3 - H3-01 authentic vent seal rejects absent ward, then seals after continuous hold and disconnect cancels\n  ---\n  duration_ms: 7.9054\n  type: 'test'\n  ...\n# Subtest: wrong Taken raises beast tier; correct fixture identity and active suppression gate final name\nok 4 - wrong Taken raises beast tier; correct fixture identity and active suppression gate final name\n  ---\n  duration_ms: 9.9057\n  type: 'test'\n  ...\n# Subtest: captured target is not freed by suppression; a different teammate must tap at the monster node\nok 5 - captured target is not freed by suppression; a different teammate must tap at the monster node\n  ---\n  duration_ms: 5.2637\n  type: 'test'\n  ...\n# Subtest: freeze beam needs line of sight and stillness for the source phase lock; break cancels and thaw has no invented timer\nok 6 - freeze beam needs line of sight and stillness for the source phase lock; break cancels and thaw has no invented timer\n  ---\n  duration_ms: 8.2031\n  type: 'test'\n  ...\n# Subtest: pre-moult H3 freeze lock keeps its separate three-second source parameter\nok 7 - pre-moult H3 freeze lock keeps its separate three-second source parameter\n  ---\n  duration_ms: 5.233\n  type: 'test'\n  ...\n# Subtest: solo No Traitor is an explicit pre-start branch with no Hidden Traitor nomination\nok 8 - solo No Traitor is an explicit pre-start branch with no Hidden Traitor nomination\n  ---\n  duration_ms: 4.3799\n  type: 'test'\n  ...\n# Subtest: multiplayer moult cannot bypass an authenticated queen seal and phase transition\nok 9 - multiplayer moult cannot bypass an authenticated queen seal and phase transition\n  ---\n  duration_ms: 2.803\n  type: 'test'\n  ...\n# Subtest: vent cannot be boarded by hand and the profile never claims a completed full haunt\nok 10 - vent cannot be boarded by hand and the profile never claims a completed full haunt\n  ---\n  duration_ms: 3.2396\n  type: 'test'\n  ...\n# Subtest: the same named-role action trace is deterministic across two physical layouts\nok 11 - the same named-role action trace is deterministic across two physical layouts\n  ---\n  duration_ms: 19.2457\n  type: 'test'\n  ...\n1..11\n# tests 11\n# suites 0\n# pass 11\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 181.5856\n",
+      "files_before": {
+        "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "8c71fc2ca13393ab711b06dcb8f36e4ad504b8708a0f66cd1e5f0804a287b7b6",
+        "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs": "49a1a182cdf1c67473717adb7fb7060c72b281d3b9e57770128695f46f591a14",
+        "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "860fd28ecccf68b832734c070f939aec31557d72e517c358eb4cb27e2fbb5a9e",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "846bc517d74d3dbe73f348e19f17ff3d93ce3d35d996932762732d6c837d6389",
+        "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "ce0854ec4df406e2b9f4fa7dcbafb6281fc0648d9cff3d6f5cacf8a25a85a595",
+        "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+        "ops/haunt-build/haunts-web-lane.json": "c01fc3ed35ffde01df1faf53d900456f815eda1448b07fd9787e2604910adf22",
+        "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb"
+      },
+      "files_after": {
+        "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "8c71fc2ca13393ab711b06dcb8f36e4ad504b8708a0f66cd1e5f0804a287b7b6",
+        "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs": "49a1a182cdf1c67473717adb7fb7060c72b281d3b9e57770128695f46f591a14",
+        "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "860fd28ecccf68b832734c070f939aec31557d72e517c358eb4cb27e2fbb5a9e",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "846bc517d74d3dbe73f348e19f17ff3d93ce3d35d996932762732d6c837d6389",
+        "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "ce0854ec4df406e2b9f4fa7dcbafb6281fc0648d9cff3d6f5cacf8a25a85a595",
+        "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+        "ops/haunt-build/haunts-web-lane.json": "c01fc3ed35ffde01df1faf53d900456f815eda1448b07fd9787e2604910adf22",
+        "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb"
+      }
+    }
+  ],
+  "probes": [
+    {
+      "command": [
+        "node",
+        "-e",
+        "'use strict';\n\nconst test = require('node:test');\nconst assert = require('node:assert/strict');\nconst Web = require('./gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs');\nconst { ContentRuntime } = require('./gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs');\nconst { layouts } = require('./gameplay-dev/minotaur-scene/sandbox/contract.cjs');\nconst Storage = require('./gameplay-dev/minotaur-scene/sandbox/content/storage.cjs');\nconst toHunter = Web.createPhaseReporter(1, 2, evidence => evidence?.sourcePhaseReady === true);\nconst toMoult = Web.createPhaseReporter(2, 3, evidence => evidence?.sourcePhaseReady === true);\n\nfunction rig(room, scenarioId, actors = ['p0', 'p1'], fixtureId = room.roomId.endsWith('a') ? 'web-h3-dev-room-a-v1' : 'web-h3-dev-room-b-v1') {\n  let now = 0;\n  const rt = new ContentRuntime({ room, layout: Storage.fixture(room), now: () => now, id: () => 'web-session' });\n  actors.forEach(id => rt.join(id));\n  rt.state.scenarioId = scenarioId;\n  rt.state.lifecycle = 'RUNNING';\n  rt.state.extensions = { webHauntFixtureId: fixtureId };\n  rt.hasWard = id => rt.state.players[id]?.inventory.includes('ward-fixture') === true;\n  Web.start(rt);\n  const move = (id, node) => {\n    const queue = [[rt.state.players[id].nodeRole, []]], seen = new Set();\n    while (queue.length) {\n      const [at, path] = queue.shift();\n      if (at === node) { for (const next of path) rt.move(id, next); return; }\n      seen.add(at);\n      for (const [a, b] of room.graph.edges) {\n        const next = a === at ? b : b === at ? a : null;\n        if (next && !seen.has(next)) queue.push([next, [...path, next]]);\n      }\n    }\n    throw Error(`No route to ${node}`);\n  };\n  return { rt, move, setNow: value => { now = value; }, advance: ms => { now += ms; return now; }, get now() { return now; } };\n}\n\nfunction sealQueen(r, enterMoult = true) {\n  r.move('p0', 'mouth');\n  r.rt.state.players.p0.inventory.push('ward-fixture');\n  const input = { seq: 1, holdId: 'queen-vent-seal' };\n  r.rt.begin('p0', 'vent-seal', input); Web.tick(r.rt, r.now);\n  for (let i = 0; i < 5; i++) { r.advance(1000); r.rt.renew('p0', input); Web.tick(r.rt, r.now); }\n  assert.equal(Web.confirm(r.rt, 'p0', r.rt.state.objective.holds.p0), true);\n  assert.throws(() => Web.enterHunter(r.rt), /registered source-handler/);\n  Web.enterHunter(r.rt, toHunter, { sourcePhaseReady: true });\n  if (enterMoult) Web.enterMoult(r.rt, toMoult, { sourcePhaseReady: true });\n}\n\nfunction collectAll(r, actorId = 'p0') {\n  const f = Web.data.devFixtures.find(x => x.fixtureId === r.rt.state.extensions.webHauntFixtureId);\n  for (const evidence of f.evidenceInstances) {\n    r.move(actorId, evidence.nodeRole);\n    Web.action(r.rt, actorId, `h3-collect:${evidence.id}`);\n  }\n}\n\n\nconst out=[];\nconst attempt=(label,fn)=>{try{out.push({label,...fn()});}catch(e){out.push({label,error:e.message});}};\nfunction sealOnly(r){r.move('p0','mouth');r.rt.state.players.p0.inventory.push('ward-fixture');const input={seq:1,holdId:'seal-only'};r.rt.begin('p0','vent-seal',input);Web.tick(r.rt,r.now);for(let i=0;i<5;i++){r.advance(1000);r.rt.renew('p0',input);Web.tick(r.rt,r.now);}Web.confirm(r.rt,'p0',r.rt.state.objective.holds.p0);}\nattempt('finish-in-phase-one',()=>{const r=rig(layouts[0],'H3-01.the-queen');sealOnly(r);collectAll(r);r.move('p0','spine');r.move('p1','spine');Web.action(r.rt,'p0','h3-name-taken:p1');r.rt.state.effects.suppressionUntil=20000;Web.action(r.rt,'p0','h3-speak-true-name:Asterion');return {phase:r.rt.state.extensions.webHaunts.phase,lifecycle:r.rt.state.lifecycle};});\nattempt('web-reel-in-phase-one',()=>{const r=rig(layouts[0],'H3-01.the-queen');Web.action(r.rt,'p0','h3-web-reel:p1');return {phase:r.rt.state.extensions.webHaunts.phase,targetStatus:r.rt.state.extensions.webHaunts.participants.p1.status};});\nattempt('rescue-after-monster-moves',()=>{const r=rig(layouts[0],'H3-01.the-queen');sealQueen(r);Web.action(r.rt,'p0','h3-web-reel:p1');Web.action(r.rt,'p0','h3-monster-move:spine');const errors=[];for(const node of ['mouth','spine']){r.move('p0',node);try{Web.action(r.rt,'p0','h3-tap-free:p1');}catch(e){errors.push({node,error:e.message});}}return {victimNode:r.rt.state.players.p1.nodeRole,monsterNode:r.rt.state.extensions.webHaunts.currentMonsterNodeRole,status:r.rt.state.extensions.webHaunts.participants.p1.status,errors};});\nattempt('thaw-frozen-target-away-from-station',()=>{const r=rig(layouts[0],'H3-01.the-queen');sealQueen(r);r.move('p1','mouth');Web.action(r.rt,'p0','h3-freeze-beam:p1');r.advance(2000);Web.tick(r.rt,r.now);let error;try{Web.action(r.rt,'p0','h3-thaw-begin:p1');}catch(e){error=e.message;}return {helperNode:r.rt.state.players.p0.nodeRole,targetNode:r.rt.state.players.p1.nodeRole,targetStatus:r.rt.state.extensions.webHaunts.participants.p1.status,error};});\nattempt('actor-free-check-before-tick',()=>{const r=rig(layouts[0],'H3-01.the-queen');sealQueen(r);r.move('p1','mouth');Web.action(r.rt,'p0','h3-freeze-beam:p1');r.advance(2000);Web.action(r.rt,'p1','h3-web-reel:p0');return {actingPlayerStatus:r.rt.state.extensions.webHaunts.participants.p1.status,targetStatus:r.rt.state.extensions.webHaunts.participants.p0.status};});\nconsole.log(JSON.stringify(out));\n"
+      ],
+      "exit_code": 0,
+      "executed_at_utc": "2026-11-22T01:40:47.451365+00:00",
+      "raw_log": "[{\"label\":\"finish-in-phase-one\",\"phase\":1,\"lifecycle\":\"COMPLETE\"},{\"label\":\"web-reel-in-phase-one\",\"phase\":1,\"targetStatus\":\"WEB_REELED\"},{\"label\":\"rescue-after-monster-moves\",\"victimNode\":\"mouth\",\"monsterNode\":\"spine\",\"status\":\"WEB_REELED\",\"errors\":[{\"node\":\"mouth\",\"error\":\"The free teammate must reach the Web-Reel target at the monster node\"},{\"node\":\"spine\",\"error\":\"The free teammate must reach the Web-Reel target at the monster node\"}]},{\"label\":\"thaw-frozen-target-away-from-station\",\"helperNode\":\"mouth\",\"targetNode\":\"mouth\",\"targetStatus\":\"FROZEN\",\"error\":\"Thaw touch requires a different frozen teammate at the named thaw anchor\"},{\"label\":\"actor-free-check-before-tick\",\"actingPlayerStatus\":\"FROZEN\",\"targetStatus\":\"WEB_REELED\"}]\n",
+      "log_sha256": "429642e8da50f6263ecc54376471ee2bd767d21681804d71ed30c5cfa1c123db",
+      "note": "Runtime-shaped DEV harness reuses authored fixture/hold helpers; phase reporter predicates are explicit synthetic test inputs, not source phase-clear evidence."
+    },
+    {
+      "command": [
+        "node",
+        "-e",
+        "'use strict';\n\nconst test = require('node:test');\nconst assert = require('node:assert/strict');\nconst Web = require('./gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs');\nconst { ContentRuntime } = require('./gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs');\nconst { layouts } = require('./gameplay-dev/minotaur-scene/sandbox/contract.cjs');\nconst Storage = require('./gameplay-dev/minotaur-scene/sandbox/content/storage.cjs');\nconst toHunter = Web.createPhaseReporter(1, 2, evidence => evidence?.sourcePhaseReady === true);\nconst toMoult = Web.createPhaseReporter(2, 3, evidence => evidence?.sourcePhaseReady === true);\n\nfunction rig(room, scenarioId, actors = ['p0', 'p1'], fixtureId = room.roomId.endsWith('a') ? 'web-h3-dev-room-a-v1' : 'web-h3-dev-room-b-v1') {\n  let now = 0;\n  const rt = new ContentRuntime({ room, layout: Storage.fixture(room), now: () => now, id: () => 'web-session' });\n  actors.forEach(id => rt.join(id));\n  rt.state.scenarioId = scenarioId;\n  rt.state.lifecycle = 'RUNNING';\n  rt.state.extensions = { webHauntFixtureId: fixtureId };\n  rt.hasWard = id => rt.state.players[id]?.inventory.includes('ward-fixture') === true;\n  Web.start(rt);\n  const move = (id, node) => {\n    const queue = [[rt.state.players[id].nodeRole, []]], seen = new Set();\n    while (queue.length) {\n      const [at, path] = queue.shift();\n      if (at === node) { for (const next of path) rt.move(id, next); return; }\n      seen.add(at);\n      for (const [a, b] of room.graph.edges) {\n        const next = a === at ? b : b === at ? a : null;\n        if (next && !seen.has(next)) queue.push([next, [...path, next]]);\n      }\n    }\n    throw Error(`No route to ${node}`);\n  };\n  return { rt, move, setNow: value => { now = value; }, advance: ms => { now += ms; return now; }, get now() { return now; } };\n}\n\nfunction sealQueen(r, enterMoult = true) {\n  r.move('p0', 'mouth');\n  r.rt.state.players.p0.inventory.push('ward-fixture');\n  const input = { seq: 1, holdId: 'queen-vent-seal' };\n  r.rt.begin('p0', 'vent-seal', input); Web.tick(r.rt, r.now);\n  for (let i = 0; i < 5; i++) { r.advance(1000); r.rt.renew('p0', input); Web.tick(r.rt, r.now); }\n  assert.equal(Web.confirm(r.rt, 'p0', r.rt.state.objective.holds.p0), true);\n  assert.throws(() => Web.enterHunter(r.rt), /registered source-handler/);\n  Web.enterHunter(r.rt, toHunter, { sourcePhaseReady: true });\n  if (enterMoult) Web.enterMoult(r.rt, toMoult, { sourcePhaseReady: true });\n}\n\nfunction collectAll(r, actorId = 'p0') {\n  const f = Web.data.devFixtures.find(x => x.fixtureId === r.rt.state.extensions.webHauntFixtureId);\n  for (const evidence of f.evidenceInstances) {\n    r.move(actorId, evidence.nodeRole);\n    Web.action(r.rt, actorId, `h3-collect:${evidence.id}`);\n  }\n}\n\n\n\nconst r=rig(layouts[0],'H3-01.the-queen');sealQueen(r);collectAll(r);r.move('p0','spine');r.move('p1','spine');Web.action(r.rt,'p0','h3-name-taken:p1');const before=r.rt.state.extensions.webHaunts.beastTier;let error;try{Web.action(r.rt,'p0','h3-speak-true-name:WrongName');}catch(e){error=e.message;}console.log(JSON.stringify({probe:'wrong-true-name-penalty',before,after:r.rt.state.extensions.webHaunts.beastTier,error}));\n"
+      ],
+      "exit_code": 0,
+      "executed_at_utc": "2026-11-22T01:41:41.049044+00:00",
+      "raw_log": "{\"probe\":\"wrong-true-name-penalty\",\"before\":0,\"after\":0,\"error\":\"True-name input does not match the authoritative DEV fixture\"}\n",
+      "log_sha256": "79e2baa6ae687fca4ad146dc2b0a717ff8c9ca50a5a6cc7017ef17b257823c2f"
+    }
+  ],
+  "reviewer": {
+    "identity": "Sol requirement reviewer",
+    "model": "GPT-6 Codex current agent",
+    "role": "Read-only original-source acceptance and adversarial execution; no gameplay edits by reviewer.",
+    "grok_status": "ENV_BLOCKED; no Grok review verdict available or asserted"
+  },
+  "target": {
+    "repo": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "7ff83304edc7cfbc281e8ab06ee69d9b820bee9c",
+    "candidate": "uncommitted working tree, exact digests in source_files/test_runs",
+    "deployment": null
+  },
+  "verdict": "Accept the enumerated source clauses as a partial DEV candidate. Do not expose successful multiplayer completion until phase bypass, capture/rescue, thaw-location, and same-tick frozen-actor defects are repaired and retested. Passing author tests do not cover these adversarial paths.",
+  "scope": {
+    "scenario_ids": [
+      "H3-01.the-queen",
+      "H3-03.the-moult",
+      "H3-03.the-moult.solo-no-traitor"
+    ],
+    "exclusions": [
+      "Active robot lane",
+      "Gameplay/catalog/runtime integration changes",
+      "Full-haunt or XP receipts",
+      "Grok acceptance",
+      "Browser/mobile verification"
+    ]
+  },
+  "source": {
+    "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+    "sha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+    "lines": [
+      302,
+      303,
+      304,
+      305,
+      306,
+      307,
+      308,
+      309
+    ],
+    "status": "DESIGN DRAFT with specific locked values preserved",
+    "quoted_clauses": {
+      "phase_order": "Phase1 queen; phase2 abduct-and-vanish/Web Reel and hunter; phase3 moult/name.",
+      "free_presence": "L02:303/308 says all free players present, not explicitly every living participant must first be free.",
+      "thaw": "L02:307 hold-tap/simultaneous touch; no fixed thaw station or numeric duration.",
+      "ward": "L02:305 Sealer5s, needs ward item; vent not boardable by hand.",
+      "wrong_name": "L02:308 Caller/Namer names Taken and speaks true name; wrong name gains a beast tier, DRAFT.",
+      "solo": "L02:309 No Traitor; Director caller; no Hidden Traitor vote; proof+banish; rule must be stated before haunt start; solo HP100."
+    }
+  },
+  "test_summary": {
+    "focused_tests": 11,
+    "passed": 11,
+    "failed": 0,
+    "exit_code": 0,
+    "raw_log_path": "ops\\haunt-build\\reviews\\sol-web-haunts-review.json#/test_runs/0/raw_log",
+    "log_sha256": "659c60228067be3e9ed1aa7b636fa24876470341b6512e616617a4427ad94bbd",
+    "files_stable": true,
+    "adversarial_execution": "6 source/ordering defects demonstrated by actual module calls on ContentRuntime-shaped state. No repair made by this reviewer."
+  },
+  "shared_anchor_caveat": "Ash Hall and Ritual Reversal are each one physical room. hall/mouth/spine/corners/tribute-door are named anchors within that room, not separate rooms. Evidence positions, graph routes, LOS, rescue and mirror checks must use those actual anchors and coordinates. Fixed test evidence, p1 identity, Asterion name and director-fixture are explicitly simulated fixture inputs; none is accepted as canonical H3 lore.",
+  "findings": [
+    {
+      "id": "SOL-H3-01",
+      "severity": "HIGH",
+      "classification": "IMPLEMENTATION_DEFECT",
+      "source": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md:303,308",
+      "location": "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs:287",
+      "finding": "Final true-name action is allowed in queen phase1; it bypasses both authenticated phase reporter capabilities.",
+      "executed_observation": "finish-in-phase-one probe reaches phase1/lifecycle COMPLETE after real 5s seal, three fixture evidence items, correct candidate, mirror grouping and suppression. No enterHunter/enterMoult invoked.",
+      "required_change_or_boundary": "Require actual phase3 source branch before moult banishment. Keep real source-handler phase predicates external and pending; do not replace them with player phase-clear commands.",
+      "status": "OPEN"
+    },
+    {
+      "id": "SOL-H3-02",
+      "severity": "MEDIUM",
+      "classification": "IMPLEMENTATION_DEFECT",
+      "source": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md:303",
+      "location": "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs:231",
+      "finding": "Web Reel is available in phase1 despite being introduced in phase2 and retained in final thaw/free teamwork.",
+      "executed_observation": "web-reel-in-phase-one probe sets p1 WEB_REELED with o.phase=1.",
+      "required_change_or_boundary": "Gate this source attack to applicable phases2/3. Keep DEV monster stimulus authority explicit; a free player pressing a test action is not a real Director/monster decision.",
+      "status": "OPEN"
+    },
+    {
+      "id": "SOL-H3-03",
+      "severity": "HIGH",
+      "classification": "IMPLEMENTATION_DEFECT",
+      "source": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md:303,304",
+      "location": "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs:240",
+      "finding": "Rescue incorrectly follows current monster location while captive remains at capture location. Supported monster move strands the captive.",
+      "executed_observation": "After capture at mouth and monster move mouth->spine, victim remains mouth. Free helper at mouth and at spine both fail tap-free; victim remains WEB_REELED.",
+      "required_change_or_boundary": "Require free helper to touch captured target at target actual named physical anchor. Do not invent captive-follow movement. Preserve different-teammate requirement; suppression alone never frees.",
+      "status": "OPEN"
+    },
+    {
+      "id": "SOL-H3-04",
+      "severity": "HIGH",
+      "classification": "IMPLEMENTATION_DEFECT",
+      "source": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md:307,308",
+      "location": "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs:264",
+      "finding": "Fixed spine-only thaw station is invented. Source requires teammate touch of frozen player, without restricting location.",
+      "executed_observation": "Helper and frozen target both at mouth: h3-thaw-begin rejects named thaw anchor condition.",
+      "required_change_or_boundary": "Bind thaw gesture to selected target actual anchor, allowing any valid named anchor. Runtime hold lookup must support per-helper target location, avoiding a shared global thaw role that races concurrent helpers. Keep numeric thaw duration null/SPEC_BLOCKED; do not silently assign an instant/1s/5s duration.",
+      "status": "OPEN"
+    },
+    {
+      "id": "SOL-H3-05",
+      "severity": "HIGH",
+      "classification": "IMPLEMENTATION_DEFECT",
+      "source": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md:303,307,308",
+      "location": "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs:215",
+      "finding": "Actor FREE validation happens before tick. Tick can freeze actor and the same action still executes.",
+      "executed_observation": "At exact 2s lock expiry, p1 invokes web-reel; tick changes p1 to FROZEN, then p1 action captures p0 anyway.",
+      "required_change_or_boundary": "Tick before validating actor or revalidate connected/living/FREE after tick. Preserve target checks and cancel semantics at exact expiry.",
+      "status": "OPEN"
+    },
+    {
+      "id": "SOL-H3-06",
+      "severity": "MEDIUM",
+      "classification": "IMPLEMENTATION_DEFECT",
+      "source": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md:308",
+      "location": "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs:293",
+      "finding": "Wrong spoken true name is rejected without the DRAFT beast-tier penalty; only wrong Taken nomination applies penalty.",
+      "executed_observation": "wrong-true-name-penalty probe: before tier0, after tier0, true-name mismatch error.",
+      "required_change_or_boundary": "Apply the sourced DRAFT wrong-name penalty to Caller true-name errors, with typed failure event and no success; if interpreting wrong name as Taken-only, explicitly retain this as unresolved source ambiguity rather than claiming complete Caller penalty.",
+      "status": "OPEN"
+    },
+    {
+      "id": "SOL-H3-07",
+      "severity": "MEDIUM",
+      "classification": "SOURCE_INTERPRETATION_REQUIRED",
+      "source": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md:303,308",
+      "location": "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs:207",
+      "finding": "Final mirror predicate adds every living participant must be FREE; source literally requires all free players present and describes others thawing/freeing.",
+      "executed_observation": "Read by inspection: alive.every requires each participant FREE, connected and at mirror; captured/frozen living participants cannot satisfy. No author test distinguishes this stricter reading.",
+      "required_change_or_boundary": "Reconcile this source interpretation before declaring full source acceptance. Do not present the additional all-captives-freed gate as an explicit source clause. Preserve room membership/downed/disconnected policy separately.",
+      "status": "OPEN"
+    }
+  ],
+  "accepted_scoped_source_clauses": [
+    {
+      "clause": "H3-01 vent seal",
+      "source_lines": [
+        305,
+        308
+      ],
+      "accepted": "Exact5s ward-dependent seal; same hold identity, node, connected living holder and heartbeat continuity; no hand boarding.",
+      "boundary": "Author test inserts ward-fixture into inventory and supplies hasWard. It proves dependency contract, not actual canonical ward assignment or item ownership integration."
+    },
+    {
+      "clause": "Authoritative evidence and identities",
+      "source_lines": [
+        303,
+        308
+      ],
+      "accepted": "Exactly3 distinct evidence instance IDs, physical named-node/coordinate validation, idempotent collection, candidate compared to controlled fixture identity.",
+      "boundary": "Evidence keys/locations, true name and candidate are DEV inputs. No hidden-traitor voting algorithm or canonical lore invented."
+    },
+    {
+      "clause": "Freeze lock draft parameters",
+      "source_lines": [
+        303,
+        307
+      ],
+      "accepted": "LOS plus still target node,3000ms before moult and2000ms after; movement/LOS/disconnect/downed invalidation; capture status set on completed lock.",
+      "boundary": "Faster post-moult number remains DRAFT. Same-tick actor ordering must be fixed; root must call tick from actual lifecycle and invalidate on movement."
+    },
+    {
+      "clause": "Suppression/free distinction",
+      "source_lines": [
+        304
+      ],
+      "accepted": "Suppression never automatically clears WEB_REELED; another free teammate must tap captured target.",
+      "boundary": "Actual target-location rescue is currently broken after monster move, SOL-H3-03."
+    },
+    {
+      "clause": "Phase reporter capabilities",
+      "source_lines": [
+        303
+      ],
+      "accepted": "Direct multiplayer moult start rejected; registered internal reporter needed for1->2 and2->3; state.id/seal/evidence persist.",
+      "boundary": "createPhaseReporter accepts trusted internal predicates. Tests use evidence.sourcePhaseReady=true synthetic input; this is not real source phase-clear evidence. Finish bypass remains SOL-H3-01."
+    },
+    {
+      "clause": "Moult name mechanics",
+      "source_lines": [
+        303,
+        304,
+        308
+      ],
+      "accepted": "Proof3, Taken identity, true fixture name, mirror location and active suppression checks exist. Wrong Taken nomination records +1 DRAFT beast tier.",
+      "boundary": "Premature finish, stricter all-living-free predicate and wrong true-name penalty remain unresolved. Beast tier is only stored; root must connect actual monster difficulty/tier consumer before claiming that escalation is effective."
+    },
+    {
+      "clause": "Solo No Traitor declaration",
+      "source_lines": [
+        309
+      ],
+      "accepted": "Separate scenario branch, one-player fixture, no Taken nomination/vote, Director fixture identity in banish event.",
+      "boundary": "Root must display the solo rule before start; start currently emits declaration after lifecycle RUNNING. Actual Director caller, solo HP100 and meaningful solo difficulty are not verified by this fixture test. No full solo completion claim."
+    }
+  ],
+  "integration_contract": {
+    "readiness": "Partial adapter work may proceed privately after defects are fixed; expose no successful full-haunt route yet.",
+    "required_runtime_calls": [
+      "Select explicit DEV fixture with actual participant identity mapping before start; do not hardcode p1 for arbitrary real participants.",
+      "Route start/tick/action/confirm for owned scenarios; ensure tick executes before participant state validation.",
+      "Movement/items/abilities/objective holds must consume WEB_REELED/FROZEN restrictions through actual runtime guard; today runtime.assertCanAct checks only Health. Rescue/thaw clears these statuses through supported helper gesture only.",
+      "Ward predicate must inspect actual source-mapped inventory/equipment; absent mapping remains PENDING_DEPENDENCY, never invent a ward assignment.",
+      "Call phase reporters only from source-backed round handlers. No public unconditional advance/clear command. Existing private tests with always-ready evidence do not satisfy campaign predicates.",
+      "Consume suppression from actual threshold-stun path; no manually granted suppression in production. Keep boss hit20 locked and damage suppression semantics separate from objective wins.",
+      "Use helper-target actual anchor for rescue/thaw and support concurrent targets without global role aliasing.",
+      "Show solo No Traitor/Director caller rule before start; preserve separate route and no hidden vote.",
+      "No XP/full-haunt receipt until actual complete lifecycle source predicates and final source conditions are implemented and independently accepted."
+    ],
+    "known_dependencies": [
+      {
+        "key": "source-handler-phase-predicates",
+        "status": "PENDING_DEPENDENCY",
+        "note": "Existing R1/R2/R3 handlers must report real source clears. This module cannot infer them from seal or sourcePhaseReady fixture flag."
+      },
+      {
+        "key": "canonical-ward-equipment-consumer",
+        "status": "PENDING_DEPENDENCY",
+        "note": "Source requires a ward item but does not assign one canonical ID. Reuse source ward-family/equipment data; do not guess."
+      },
+      {
+        "key": "thaw-numeric-duration",
+        "status": "SPEC_BLOCKED",
+        "note": "Source explicitly DRAFT timing without number. Typed touch/hold confirmation can be a marked DEV stimulus, not a source-approved numeric timer."
+      },
+      {
+        "key": "chain-tag",
+        "status": "PENDING_IMPLEMENTATION_DRAFT",
+        "note": "Source gives neighboring-node chain within5s DRAFT. Not implemented in this batch; no false queen full-mechanics claim."
+      },
+      {
+        "key": "h3-02-visible-three-tags",
+        "status": "PENDING_DEPENDENCY_OUT_OF_SCOPE",
+        "note": "No H3-02 promotion from this batch."
+      },
+      {
+        "key": "tier-escalation-consumer",
+        "status": "PENDING_DEPENDENCY",
+        "note": "beastTier storage alone is not actual damage/behavior/tier escalation."
+      },
+      {
+        "key": "solo-prestart-notice-and-director",
+        "status": "PENDING_DEPENDENCY",
+        "note": "Declaration must be visible before start, Director caller actual consumer and solo HP100 not verified."
+      }
+    ]
+  },
+  "authorship_and_test_limits": [
+    "This JSON records executed commands and hashes; it cannot cryptographically authenticate authorship by embedded identity alone.",
+    "Raw test and probe outputs are embedded and hashed; successful Node exit means probes executed, not that observed gameplay was correct. The explicit bad outcomes are the defects.",
+    "Existing11 tests are module/runtime-shaped tests, not integrated HTTP/browser/full-haunt tests. No Grok verdict exists.",
+    "No gameplay, catalog, queue DB, active robot file, service, branch or commit was modified by reviewer."
+  ],
+  "reviewed_at_utc": "2026-11-22T01:43:09.788541+00:00",
+  "files_current_at_completion": {
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "8c71fc2ca13393ab711b06dcb8f36e4ad504b8708a0f66cd1e5f0804a287b7b6",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs": "49a1a182cdf1c67473717adb7fb7060c72b281d3b9e57770128695f46f591a14",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "860fd28ecccf68b832734c070f939aec31557d72e517c358eb4cb27e2fbb5a9e",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "846bc517d74d3dbe73f348e19f17ff3d93ce3d35d996932762732d6c837d6389",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "ce0854ec4df406e2b9f4fa7dcbafb6281fc0648d9cff3d6f5cacf8a25a85a595",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "ops/haunt-build/haunts-web-lane.json": "c01fc3ed35ffde01df1faf53d900456f815eda1448b07fd9787e2604910adf22",
+    "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb"
+  },
+  "changed_since_focused_tests": []
+}

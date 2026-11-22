@@ -1,0 +1,55 @@
+{
+  "schema": "haunt-professions-lane/1",
+  "batch": "P-002",
+  "status": "SOURCE_MAPPED; PENDING_DEPENDENCY",
+  "definitionFile": "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json",
+  "testFile": "gameplay-dev/minotaur-scene/sandbox/content/progression-batch2.test.cjs",
+  "authoritativeSource": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+  "sourceHashAlgorithm": "SHA-256 over exact UTF-8 bytes from the profession heading to the next profession heading (or end of file)",
+  "coverage": {
+    "professionIds": [2, 3, 7, 8, 9, 10, 12, 13, 15, 16, 17, 18, 19, 20, 25],
+    "professionCount": 15,
+    "tierRecordCount": 45,
+    "playableTierCount": 0,
+    "pendingDependencyTierCount": 45,
+    "note": "Every source effect is represented as structured data and tested against literals and source text. Tier presence does not mean the effect is playable. No hook was invented or treated as equivalent without matching semantics."
+  },
+  "actionAdapter": {
+    "status": "ADAPTER_READY; AWAITING_ROOT_RUNTIME_CALL_SITES",
+    "file": "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs",
+    "testFile": "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.test.cjs",
+    "implementedProfessionIds": [2, 3, 7, 8, 9, 10, 13, 25],
+    "playabilityClaim": false,
+    "remainingClause": "Profession 25 T3 nearest-unfound-item hint requires the authoritative query hook."
+  },
+  "sharedHookCandidates": {
+    "profession-7": ["healingBonuses.otherFoodHealthBonus"],
+    "profession-8": ["consumeAbility is insufficient: needs rest duration/interruption and self+room recovery result"],
+    "profession-13": ["No equivalent: needs timed item-triggered channel-duration modifier"],
+    "profession-18": ["No equivalent: needs visited-room scoped channel-duration modifier"],
+    "profession-20": ["No equivalent: needs attack hit-resolution modifier"]
+  },
+  "knownDependencies": [
+    "Darkness-specific Sanity drain and anchor-visibility/map query (profession 2)",
+    "Monster tracking/last-known-position, vanish, and noise-radius hooks (3)",
+    "Scold target and monster pushback plus room recovery (7)",
+    "Interruptible rest interaction and room-wide Sanity recovery (8)",
+    "Monster chase distraction and lure behavior (9)",
+    "Generic-item restoration including battery effects (10)",
+    "Revive completion and downed-player carry state (12)",
+    "Timed item-triggered channel modifier (13)",
+    "Authoritative player truth query (15)",
+    "Per-player search and map history (16)",
+    "TV item sale and monster health query (17)",
+    "Visited-room channel modifier and event channel penalty hook (18)",
+    "Silent adjacent move and objective route map (19)",
+    "Attack hit-resolution modifier and true haunt hint (20)",
+    "Room noise suppression and nearest-unfound-item query (25)"
+  ],
+  "nextBatch": {
+    "professionIds": [27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 38, 39],
+    "expectedTierRecords": 36,
+    "source": "Profession Passives Master sections 27–39",
+    "status": "READY_SOURCE_DEFINED"
+  }
+}

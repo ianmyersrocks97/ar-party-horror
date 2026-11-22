@@ -28,13 +28,14 @@ function newState(){return{abilityUses:0,lastAbilityResult:'',insuranceUsed:fals
 function capacity(p){return p.classId==='profession-1'?4:p.classId==='profession-100'?3:2;}
 function isFoodOrMedicine(type){return Boolean(type?.tags?.some(x=>x==='food'||x==='medicine'));}
 function healingBonuses(actor,recipient,type,health,sanity){
-  const self=actor.id===recipient.id,foodMedicine=isFoodOrMedicine(type),bonuses={health:0,sanity:0};
-  if(type?.tags?.includes('food')&&self&&health>0&&['profession-21','profession-37'].includes(actor.classId))bonuses.health+=10;
-  if(!self&&health>0&&actor.classId==='profession-46')bonuses.health+=10;
-  if(sanity>0&&actor.classId==='profession-47')bonuses.sanity+=10;
-  if(foodMedicine&&actor.classId==='profession-52'){if(health>0)bonuses.health+=10;if(sanity>0)bonuses.sanity+=10;}
-  if(foodMedicine&&!self&&actor.classId==='profession-62'){if(health>0)bonuses.health+=10;if(sanity>0)bonuses.sanity+=10;}
-  return bonuses;
+  const canonical=require('./catalog.cjs').itemDefinition(type.id);
+  const typed={...type,tags:type.tags||canonical?.tags||[]};
+  const bonus=require('./progression.cjs').healingBonuses(actor.classId,actor.professionTier||1,{self:actor.id===recipient.id,type:typed,health,sanity});
+  if(actor.classId==='profession-10'){
+    const restored=require('./profession-action-runtime.cjs').modifyItemRestoration(null,actor,recipient,typed,{health,sanity});
+    bonus.health+=restored.health-health;bonus.sanity+=restored.sanity-sanity;
+  }
+  return bonus;
 }
 function objectiveHint(rt){
   const id=rt.state.scenarioId,o=rt.state.objective,scenario=require('./catalog.cjs').scenarios.find(s=>s.id===id),roles=o.roles||scenario?.roles||{};

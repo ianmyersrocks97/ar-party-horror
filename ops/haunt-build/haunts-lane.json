@@ -1,0 +1,15 @@
+{
+  "owner": "H",
+  "base": { "branch": "build/haunt-full-roster-20261121", "head": "7ff83304edc7cfbc281e8ab06ee69d9b820bee9c" },
+  "partialSourceIds": ["H3-03", "H4-01", "H4-02"],
+  "scenarios": [
+    { "id": "H3-03", "runtimeId": "H3-03.the-moult", "status": "DESIGN DRAFT", "implementation": "local no-captured-player proof/name/suppression slice; integration pending", "source": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md:303-304", "dependencies": ["web-reel/free status"], "tests": ["evidence gate", "name gate", "party-at-mirror gate", "live suppression consumed", "reset", "two room layouts"] },
+    { "id": "H4-01", "runtimeId": "H4-01.seance-banish", "status": "DESIGN DRAFT", "implementation": "local handler slice; integration pending", "source": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md:314", "dependencies": ["simulated-keepsake-and-true-name-stimuli"], "tests": ["positive banish", "missing name", "interrupted circle", "two room layouts", "deterministic replay"] },
+    { "id": "H4-02", "runtimeId": "H4-02.noose-cut", "status": "DESIGN DRAFT", "implementation": "local noose finisher slice; integration pending", "source": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md:314", "dependencies": ["possessed-teammate-cure", "solo adaptation", "return-tier consequence"], "tests": ["positive cut", "early cut rejection", "interrupted hold resets", "disconnect resets", "stale hold rejection", "two room layouts", "deterministic replay"] }
+  ],
+  "openDependencies": [
+    { "id": "H3-01", "status": "PENDING_DEPENDENCY", "dependencies": ["evidence inventory", "web-reel/free status", "source-defined vent ward item mapping", "threshold suppression", "mirror-name completion"] },
+    { "id": "H3-03", "status": "PENDING_DEPENDENCY", "dependencies": ["web-reel/free status", "actual capture/thaw behavior", "solo No-Traitor setup", "beam lock timing"] }
+  ],
+  "limits": "This is a partial source-defined objective batch. It does not claim complete H4 haunts, all 34 genre variants, physical AR behavior, or integrated runtime coverage."
+}

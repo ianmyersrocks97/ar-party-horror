@@ -1,0 +1,265 @@
+{
+  "campaign": "HAUNT full-roster 2026-11-21",
+  "lane": "I",
+  "status": "READY_FOR_ROOT_WIRING",
+  "ownedFiles": [
+    "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/item-effects.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/item-effects-data.json",
+    "ops/haunt-build/items-lane.json"
+  ],
+  "implementedRuleIds": [
+    "D100",
+    "D169",
+    "D172",
+    "D183",
+    "D198",
+    "D199",
+    "D218",
+    "D221",
+    "D228",
+    "D231",
+    "D233",
+    "D239",
+    "D255",
+    "D258"
+  ],
+  "existingRuntimeRuleIdsCoveredByInterpreter": [
+    "D172",
+    "D183",
+    "D198",
+    "D199",
+    "D218",
+    "D221",
+    "D228",
+    "D231",
+    "D233",
+    "D255",
+    "D258"
+  ],
+  "newlyRunnableRuleIdsAfterRootWiring": [
+    "D100",
+    "D169",
+    "D239"
+  ],
+  "sourceCorrections": [
+    {
+      "id": "D231",
+      "field": "uses",
+      "currentCatalog": 2,
+      "sourceRow": 3,
+      "source": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md:128",
+      "action": "Root must change catalog to 3; detailed source row supersedes earlier summary."
+    }
+  ],
+  "contracts": {
+    "prepareItemEffect": "Validates and builds a side-effect-free plan; root owns generic cost/use/cooldown commits.",
+    "applyItemEffect": "Applies effect state and event; does not charge cost or consume a use.",
+    "modifyIncomingSanityDamage": "Apply one-hit shield then active Hoodie multiplier; call after flat class/aura reductions.",
+    "modifyIncomingHealthDamage": "Adds D239 +10 while its 10s nap interval is active.",
+    "isItemMovementBlocked": "True only during D239 nap interval.",
+    "tickItemEffects": "Completes D239 at exactly 10s and grants +30 Sanity once.",
+    "clearItemEffects": "Removes only these module's transient fields on reset/terminal transitions."
+  },
+  "interpretations": [
+    "D100 'one room' maps to all connected participants across the lab's nodeRole anchors because the existing six-finale layouts define one physical room.",
+    "D169 'every player' includes every session roster entry in state.players, including disconnected and downed players, and keeps the exact fractional arithmetic mean. This follows literal source wording.",
+    "All positive health/sanity deltas clamp at the runtime's 100-point caps; negative D218 Health clamps at zero and does not call incoming-damage hooks."
+  ],
+  "dependencies": [
+    {
+      "ids": [
+        "D100",
+        "D169",
+        "D239"
+      ],
+      "dependency": "Root wires prepare/apply callbacks into ContentRuntime.use, preserving validation before generic cost/use commit."
+    },
+    {
+      "ids": [
+        "D100",
+        "D169"
+      ],
+      "dependency": "Root adds room-group and party targets to the runtime use command allowlist; D100 room means all connected room participants across current nodeRole anchors; D169 applies to all state.players."
+    },
+    {
+      "ids": [
+        "D239"
+      ],
+      "dependency": "Root calls tickItemEffects from tick, isItemMovementBlocked from move, and modifyIncomingHealthDamage from incoming health damage; modifier runs before damage reduction/caps."
+    },
+    {
+      "ids": [
+        "D231"
+      ],
+      "dependency": "Root uses source uses=3 instead of current catalog uses=2 and retains the existing damage-layer order."
+    },
+    {
+      "ids": [
+        "D242",
+        "D248",
+        "D240"
+      ],
+      "dependency": "Enable after root wires typed fear/curse status storage and consumers; effects are not advertised as playable before then."
+    },
+    {
+      "ids": [
+        "D246"
+      ],
+      "dependency": "Enable after root wires the typed panic status and its incoming panic guard."
+    },
+    {
+      "ids": [
+        "D250"
+      ],
+      "dependency": "Enable after root models and consumes light/vision state in addition to its Sanity multiplier."
+    },
+    {
+      "ids": [
+        "D04"
+      ],
+      "dependency": "Prayer decade progress and fear/whisper status hook; source grants +20 per decade and breaks fear/whisper on full rosary."
+    },
+    {
+      "ids": [
+        "D14",
+        "D21"
+      ],
+      "dependency": "Movement stance/run signal needed to validate calm walking before applying +20 Sanity."
+    },
+    {
+      "ids": [
+        "D27",
+        "D37"
+      ],
+      "dependency": "Shared eat/sit interaction state needed; source conditions require group action in one room/all sitting."
+    },
+    {
+      "ids": [
+        "D67",
+        "D96",
+        "D128"
+      ],
+      "dependency": "Damage-cause (dread) input and haunt/phase lifetime hooks needed for first-hit or phase Sanity reduction."
+    },
+    {
+      "ids": [
+        "D74"
+      ],
+      "dependency": "Typed fake-view/confusion status needed to consume the cleanse effect."
+    },
+    {
+      "ids": [
+        "D271",
+        "D283"
+      ],
+      "dependency": "Vampire/Leviathan targets and source-specific combat geometry; D283 additionally requires H7-2 tentacle-base weak-point behavior. Generic boss damage is not equivalent."
+    }
+  ],
+  "ambiguities": [
+    {
+      "ids": [
+        "D169"
+      ],
+      "source": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md:226",
+      "question": "No rounding rule is stated; implementation preserves exact fractional arithmetic mean for every session roster entry."
+    },
+    {
+      "ids": [
+        "D231"
+      ],
+      "source": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md:139",
+      "question": "Source notes Numb stacking/overlap ambiguity; module applies the item multiplier after flat damage reductions. Root owns the combined profession interaction."
+    },
+    {
+      "ids": [
+        "D239"
+      ],
+      "source": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md:136",
+      "question": "Source does not specify whether +30 Sanity lands immediately or after the 10s lie; module grants it when the timed lie completes."
+    }
+  ],
+  "excludedSourceIds": [
+    "D43",
+    "D49",
+    "D59",
+    "D60",
+    "D64",
+    "D80",
+    "D144",
+    "D148",
+    "D287",
+    "D288"
+  ],
+  "nextReadyBatch": {
+    "ids": [
+      "D04",
+      "D14",
+      "D21",
+      "D27",
+      "D37",
+      "D67",
+      "D74",
+      "D96",
+      "D128",
+      "D240"
+    ],
+    "work": "Add source-defined prayer/stance/group-meal/status/dread timing behavior after root merges typed status and damage timing hooks.",
+    "sourceRows": [
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md:61",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md:71",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md:78",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md:84",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md:94",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md:124",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md:131",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md:153",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md:185",
+      "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md:137"
+    ]
+  },
+  "lease": {
+    "jobId": "I-001-support",
+    "owner": "/root/items_lane",
+    "integrationHeartbeatOwner": "/root"
+  },
+  "netNewRuleIds": [
+    "D100",
+    "D169",
+    "D239"
+  ],
+  "verification": {
+    "command": "node --test gameplay-dev/minotaur-scene/sandbox/content/item-effects.test.cjs",
+    "result": "PASS",
+    "passed": 9,
+    "failed": 0,
+    "tests": [
+      "D100 whole-room +20 Sanity and 100 cap",
+      "D169 exact party mean includes disconnected/downed",
+      "validation rejects insufficient Sanity, cooldown, exhausted stock, wrong owner",
+      "D218 negative Health and positive Sanity with bounds",
+      "D228 same-node connected living teammate validation",
+      "D231 shield consumes once then Hoodie halves Sanity damage and expiry",
+      "D239 movement lock, +10 incoming Health damage, 10s completion +30 Sanity, cleanup",
+      "temporary modifier reset preserves unrelated effect state",
+      "D172/D183/D198/D199/D221/D255/D258 sourced state effects and Spotter save"
+    ]
+  },
+  "sourceAudit": {
+    "droppedNeverReintroduced": [
+      "D43",
+      "D49",
+      "D59",
+      "D60",
+      "D64",
+      "D80",
+      "D144",
+      "D148"
+    ],
+    "supersededNeverReintroduced": [
+      "D287",
+      "D288"
+    ],
+    "unimplementedRowsHavePreciseDependencies": true
+  }
+}

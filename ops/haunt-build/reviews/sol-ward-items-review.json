@@ -1,0 +1,842 @@
+{
+  "schema": "sol-ward-items-requirements-review/1",
+  "status": "SOURCE_CLAUSES_ACCEPTED_PENDING_RUNTIME_INTEGRATION",
+  "target": {
+    "repo": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "7ff83304edc7cfbc281e8ab06ee69d9b820bee9c",
+    "candidate": "uncommitted additive candidate; exact bytes will freeze at lane handoff"
+  },
+  "source_files": {
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+  },
+  "requirements": [
+    {
+      "id": "D02",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 59,
+      "literal_source_row": "| D02 | Holy Water | Catholic | Splash purify one anchor, clear a curse on it. | 2 | Instant / 20s | 10 | Demon, Ghost / A6 | Demon, ghost, cursed door | Canonical D1 Blessing Water | Blessed water is sprinkled to bless and cleanse, so splashing it to purify a cursed spot is the same gesture. |",
+      "columns": [
+        "D02",
+        "Holy Water",
+        "Catholic",
+        "Splash purify one anchor, clear a curse on it.",
+        "2",
+        "Instant / 20s",
+        "10",
+        "Demon, Ghost / A6",
+        "Demon, ghost, cursed door",
+        "Canonical D1 Blessing Water",
+        "Blessed water is sprinkled to bless and cleanse, so splashing it to purify a cursed spot is the same gesture."
+      ],
+      "probe_matrix": [
+        "same-node cursed anchor only",
+        "remove exactly one curse",
+        "reject empty/wrong/player target without charging",
+        "2uses/CD20s/cost10",
+        "Holy Water canonical family, no invented fire/damage effect"
+      ],
+      "accepted_source_clauses": "Same-node active anchor curse: remove exactly one;2uses,20sCD,cost10; canonical BlessingWater identity.",
+      "partial_clauses_or_dependencies": "Actual runtime item routing/status producer integration pending.",
+      "full_item_promotion": false,
+      "verdict": "PRECISE_SOURCE_CLAUSES_ACCEPTED"
+    },
+    {
+      "id": "D19",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 76,
+      "literal_source_row": "| D19 | Tulsi Leaf | Hindu | Tulsi water \u2014 purify one anchor / clear a curse, same as Holy Water. | 2 | Instant / 20s | 10 | Demon, Ghost / A6 | Cursed anchor | Reskin of D02 Holy Water (D1) | Holy basil is used in daily worship and healing, so tulsi water that cleanses a cursed spot is the same blessing in a Hindu home. |",
+      "columns": [
+        "D19",
+        "Tulsi Leaf",
+        "Hindu",
+        "Tulsi water \u2014 purify one anchor / clear a curse, same as Holy Water.",
+        "2",
+        "Instant / 20s",
+        "10",
+        "Demon, Ghost / A6",
+        "Cursed anchor",
+        "Reskin of D02 Holy Water (D1)",
+        "Holy basil is used in daily worship and healing, so tulsi water that cleanses a cursed spot is the same blessing in a Hindu home."
+      ],
+      "probe_matrix": [
+        "same as D02 at exact same scalar values",
+        "preserve Tulsi reskin identity",
+        "invalid target mutation"
+      ],
+      "accepted_source_clauses": "Same precise effect/scalars as D02; Tulsi identity and reskin relationship retained.",
+      "partial_clauses_or_dependencies": "Same integration dependency as D02.",
+      "full_item_promotion": false,
+      "verdict": "PRECISE_SOURCE_CLAUSES_ACCEPTED"
+    },
+    {
+      "id": "D23",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 80,
+      "literal_source_row": "| D23 | Zamzam Water | Muslim | Purify one anchor / clear a curse, same as Holy Water. | 2 | Instant / 20s | 10 | Demon, Ghost / A6 | Demon, ghost, cursed door | Reskin of D02 Holy Water (D1) | Zamzam water is drunk and used for blessing from the well of Hagar and Ishmael, so water that purifies a cursed spot is the same blessing. |",
+      "columns": [
+        "D23",
+        "Zamzam Water",
+        "Muslim",
+        "Purify one anchor / clear a curse, same as Holy Water.",
+        "2",
+        "Instant / 20s",
+        "10",
+        "Demon, Ghost / A6",
+        "Demon, ghost, cursed door",
+        "Reskin of D02 Holy Water (D1)",
+        "Zamzam water is drunk and used for blessing from the well of Hagar and Ishmael, so water that purifies a cursed spot is the same blessing."
+      ],
+      "probe_matrix": [
+        "same as D02 at exact same scalar values",
+        "preserve Zamzam reskin identity",
+        "invalid target mutation"
+      ],
+      "accepted_source_clauses": "Same precise effect/scalars as D02; Zamzam identity and reskin relationship retained.",
+      "partial_clauses_or_dependencies": "Same integration dependency as D02.",
+      "full_item_promotion": false,
+      "verdict": "PRECISE_SOURCE_CLAUSES_ACCEPTED"
+    },
+    {
+      "id": "D46",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 103,
+      "literal_source_row": "| D46 | Baptism Towel | Mega Church | Wrap a cursed anchor or a cursed player: cleanse it, clear one curse | 1 | Instant / 20s cooldown | 10 | Demon / A6 Ritual/Banish/Proof | Cursed anchor or player | D1 Blessing Water reskin (Holy Water D02 canonical) | Baptism washes you clean in front of everyone, so the towel washes a curse off whatever it wraps. |",
+      "columns": [
+        "D46",
+        "Baptism Towel",
+        "Mega Church",
+        "Wrap a cursed anchor or a cursed player: cleanse it, clear one curse",
+        "1",
+        "Instant / 20s cooldown",
+        "10",
+        "Demon / A6 Ritual/Banish/Proof",
+        "Cursed anchor or player",
+        "D1 Blessing Water reskin (Holy Water D02 canonical)",
+        "Baptism washes you clean in front of everyone, so the towel washes a curse off whatever it wraps."
+      ],
+      "probe_matrix": [
+        "cursed anchor OR co-located cursed player",
+        "clear one curse only",
+        "1use/CD20s/cost10",
+        "downed recipient does not revive",
+        "reject disconnected/far/unafflicted"
+      ],
+      "accepted_source_clauses": "Clear one curse on selected anchor or co-located connected player;1use,20sCD,cost10. Recipient need not be living; cleanse never revives.",
+      "partial_clauses_or_dependencies": "Root must expose typed anchor/player targets and current-curse provider.",
+      "full_item_promotion": false,
+      "verdict": "PRECISE_SOURCE_CLAUSES_ACCEPTED"
+    },
+    {
+      "id": "D77",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 134,
+      "literal_source_row": "| D77 | Zen Garden Rake | Buddhist | Rake a small circle in the sand at an anchor: let go of one curse or affliction clinging to you (clear one curse on yourself) | 2 | Instant / 20s cooldown | 10 | Demon / A5 Curse/Environment | Curse or affliction on holder | Unique | Raking a Zen garden is the practice of letting go, so raking lets go of the curse clinging to you. |",
+      "columns": [
+        "D77",
+        "Zen Garden Rake",
+        "Buddhist",
+        "Rake a small circle in the sand at an anchor: let go of one curse or affliction clinging to you (clear one curse on yourself)",
+        "2",
+        "Instant / 20s cooldown",
+        "10",
+        "Demon / A5 Curse/Environment",
+        "Curse or affliction on holder",
+        "Unique",
+        "Raking a Zen garden is the practice of letting go, so raking lets go of the curse clinging to you."
+      ],
+      "probe_matrix": [
+        "self curse only",
+        "prepare rejects no curse without mutation",
+        "2uses/CD20s/cost10",
+        "affliction unspecified, not arbitrary status cleanse"
+      ],
+      "accepted_source_clauses": "Clear one explicit self curse;2uses,20sCD,cost10. Empty curse rejected during prepare.",
+      "partial_clauses_or_dependencies": "Broader affliction meaning is undefined; no hallucination/bleed/tracking cleanse inferred from that word.",
+      "full_item_promotion": false,
+      "verdict": "PRECISE_SOURCE_CLAUSES_ACCEPTED"
+    },
+    {
+      "id": "D93",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 150,
+      "literal_source_row": "| D93 | Herbal Bundle | Witch Doctor | Cleanse: wash one anchor with the herbs \u2014 purify it, or clear one curse from a player standing at it | 2 | Instant; CD 20s | 10 | Ghost Curse / Demon, A5/A6 | Cursed anchor / cursed player | Unique \u2014 cleanse | Herbs are folk medicine for baths and floor washes, so washing a room clean with herbs is obvious. |",
+      "columns": [
+        "D93",
+        "Herbal Bundle",
+        "Witch Doctor",
+        "Cleanse: wash one anchor with the herbs \u2014 purify it, or clear one curse from a player standing at it",
+        "2",
+        "Instant; CD 20s",
+        "10",
+        "Ghost Curse / Demon, A5/A6",
+        "Cursed anchor / cursed player",
+        "Unique \u2014 cleanse",
+        "Herbs are folk medicine for baths and floor washes, so washing a room clean with herbs is obvious."
+      ],
+      "probe_matrix": [
+        "purify anchor OR clear one co-located player curse",
+        "2uses/CD20s/cost10",
+        "no cross-anchor player cleanse"
+      ],
+      "accepted_source_clauses": "Purify selected anchor/clear one curse OR clear one curse from co-located connected player;2uses,20sCD,cost10.",
+      "partial_clauses_or_dependencies": "Actual typed targets/status provider integration pending.",
+      "full_item_promotion": false,
+      "verdict": "PRECISE_SOURCE_CLAUSES_ACCEPTED"
+    },
+    {
+      "id": "D18",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 75,
+      "literal_source_row": "| D18 | Om Pendant | Hindu | Chant Om \u2014 steady the room and silence fake whispers for 20s. | 2 | 20s / 20s | 10 | Lovecraft, Ghost / A6 | Fake whispers, taunts | Unique | Om is the sacred sound chanted at the start of prayer, so chanting it to silence false voices is the sound doing its work. |",
+      "columns": [
+        "D18",
+        "Om Pendant",
+        "Hindu",
+        "Chant Om \u2014 steady the room and silence fake whispers for 20s.",
+        "2",
+        "20s / 20s",
+        "10",
+        "Lovecraft, Ghost / A6",
+        "Fake whispers, taunts",
+        "Unique",
+        "Om is the sacred sound chanted at the start of prayer, so chanting it to silence false voices is the sound doing its work."
+      ],
+      "probe_matrix": [
+        "fake-whisper room suppression20s across anchors",
+        "no generic taunt/ordinary-noise mute invented",
+        "2uses/CD20s/cost10",
+        "steady room undefined measurable clause"
+      ],
+      "accepted_source_clauses": "Fake whispers silenced throughout the one physical room for20s;2uses,20sCD,cost10. Generic fake noise/taunt not globally muted by this item.",
+      "partial_clauses_or_dependencies": "Undefined measurable steady-the-room clause SPEC_BLOCKED; fake-whisper event/audio consumer PENDING_DEPENDENCY.",
+      "full_item_promotion": false,
+      "verdict": "PRECISE_SOURCE_CLAUSES_ACCEPTED"
+    },
+    {
+      "id": "D25",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 82,
+      "literal_source_row": "| D25 | Calligraphy Plaque | Muslim | Plaque on a door seals that anchor against demon entry for one phase (Ward). | 2 | 1 phase / 20s | 10 | Demon / A5 | Demon entry | Unique | Calligraphy of God's names hangs in Muslim homes to honour the word, so a plaque that seals a door is the word guarding the house. |",
+      "columns": [
+        "D25",
+        "Calligraphy Plaque",
+        "Muslim",
+        "Plaque on a door seals that anchor against demon entry for one phase (Ward).",
+        "2",
+        "1 phase / 20s",
+        "10",
+        "Demon / A5",
+        "Demon entry",
+        "Unique",
+        "Calligraphy of God's names hangs in Muslim homes to honour the word, so a plaque that seals a door is the word guarding the house."
+      ],
+      "probe_matrix": [
+        "door anchor only",
+        "demon species only, other monsters pass",
+        "one actual phase, no invented milliseconds",
+        "2uses/CD20s/cost10"
+      ],
+      "accepted_source_clauses": "Place at door; only demon species denied crossing that door for one actual phase;2uses,20sCD,cost10. Ghost/other species allowed.",
+      "partial_clauses_or_dependencies": "Source-mapped physical door crossing, species and phase provider must call this hook.",
+      "full_item_promotion": false,
+      "verdict": "PRECISE_SOURCE_CLAUSES_ACCEPTED"
+    },
+    {
+      "id": "D70",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 127,
+      "literal_source_row": "| D70 | Shabbat Candles | Jewish | Light at an anchor: create a safe light circle where sanity recovers (+10 Sanity per 10s inside) for one phase | 2 | 1 phase / 20s cooldown | 10 | Ghost Curse / A6 Ritual/Banish/Proof | Darkness, sanity drain | Light \u2014 unique | Shabbat candles bring light and peace into the home on Friday evening, so lighting them makes a circle of peace in the house. |",
+      "columns": [
+        "D70",
+        "Shabbat Candles",
+        "Jewish",
+        "Light at an anchor: create a safe light circle where sanity recovers (+10 Sanity per 10s inside) for one phase",
+        "2",
+        "1 phase / 20s cooldown",
+        "10",
+        "Ghost Curse / A6 Ritual/Banish/Proof",
+        "Darkness, sanity drain",
+        "Light \u2014 unique",
+        "Shabbat candles bring light and peace into the home on Friday evening, so lighting them makes a circle of peace in the house."
+      ],
+      "probe_matrix": [
+        "anchor local safe light circle",
+        "+10 Sanity each full10s inside",
+        "one actual phase",
+        "light query actual consumer pending",
+        "2uses/CD20s/cost10",
+        "no extra monster immunity invented"
+      ],
+      "accepted_source_clauses": "Placed anchor light query and +10Sanity per10s pulse for connected occupants at that anchor, phase scoped;2uses,20sCD,cost10. No invented enemy immunity.",
+      "partial_clauses_or_dependencies": "Actual light/render consumer PENDING_DEPENDENCY. Named-anchor presence is lab circle-occupancy proxy; no physical radius or gyro proof claimed.",
+      "full_item_promotion": false,
+      "verdict": "PRECISE_SOURCE_CLAUSES_ACCEPTED"
+    },
+    {
+      "id": "D78",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 135,
+      "literal_source_row": "| D78 | Buddha Statue Token | Buddhist | Place the statue: create a calm zone where sanity recovers (+10 per 10s) and ghosts cannot enter for one phase | 1 | 1 phase / 20s cooldown | 10 | Ghost Curse / A6 Ritual/Banish/Proof | Ghost entering a room | Unique | A Buddha statue reminds you of compassion and calm, so placing it makes a calm place ghosts will not enter. |",
+      "columns": [
+        "D78",
+        "Buddha Statue Token",
+        "Buddhist",
+        "Place the statue: create a calm zone where sanity recovers (+10 per 10s) and ghosts cannot enter for one phase",
+        "1",
+        "1 phase / 20s cooldown",
+        "10",
+        "Ghost Curse / A6 Ritual/Banish/Proof",
+        "Ghost entering a room",
+        "Unique",
+        "A Buddha statue reminds you of compassion and calm, so placing it makes a calm place ghosts will not enter."
+      ],
+      "probe_matrix": [
+        "calm zone Sanity +10 per10s",
+        "ghost entry blocked, demon/other allowed",
+        "one phase",
+        "1use/CD20s/cost10",
+        "zone geometry interpretation explicit; room anchors not rooms",
+        "connected downed Sanity no revive"
+      ],
+      "accepted_source_clauses": "Room calm-zone recovery+10Sanity/10s and ghost room-entry block for one phase;1use,20sCD,cost10. Includes connected downed Sanity, no revival. Internal anchor travel allowed and demons/other species not blocked by ghost clause.",
+      "partial_clauses_or_dependencies": "Calm zone is explicitly mapped to lab physical room; actual room-boundary event and recovery lifecycle consumers PENDING_DEPENDENCY.",
+      "full_item_promotion": false,
+      "verdict": "PRECISE_SOURCE_CLAUSES_ACCEPTED"
+    },
+    {
+      "id": "D95",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 152,
+      "literal_source_row": "| D95 | Ancestor Candle | Witch Doctor | Ward: light the candle at an anchor \u2014 that anchor is watched by the ancestors, and fake noises fail there for one phase | 2 | 1 phase; CD 10s | 10 | Ghost Curse, A5/A6 | Fake noise / taunts at that anchor | Unique \u2014 ward | Candles are lit to honour ancestors and ask their guidance, so a candle watching over a room is obvious. |",
+      "columns": [
+        "D95",
+        "Ancestor Candle",
+        "Witch Doctor",
+        "Ward: light the candle at an anchor \u2014 that anchor is watched by the ancestors, and fake noises fail there for one phase",
+        "2",
+        "1 phase; CD 10s",
+        "10",
+        "Ghost Curse, A5/A6",
+        "Fake noise / taunts at that anchor",
+        "Unique \u2014 ward",
+        "Candles are lit to honour ancestors and ask their guidance, so a candle watching over a room is obvious."
+      ],
+      "probe_matrix": [
+        "selected anchor fake noises fail",
+        "other anchors unaffected",
+        "no fake view protection from this row",
+        "one phase;2uses/CD10s/cost10",
+        "L14light-family membership does not add D203 ghost-crossing rule"
+      ],
+      "accepted_source_clauses": "Only selected anchor fake-noise suppression for one phase;2uses,10sCD,cost10. No fake-view immunity inferred.",
+      "partial_clauses_or_dependencies": "Fake event consumer pending. L14shared light-family membership is preserved as provenance, not a grant of D203 ghost-crossing behavior.",
+      "full_item_promotion": false,
+      "verdict": "PRECISE_SOURCE_CLAUSES_ACCEPTED"
+    },
+    {
+      "id": "D110",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 167,
+      "literal_source_row": "| D110 | Truth Seeker Notebook | Flat Earther | Ward: write down what you saw \u2014 mark one anchor as checked, and fake noises and fake views fail at that anchor for one phase | 2 | 1 phase; CD 20s | 10 | Ghost Curse, A5/A6 | Fake noise / fake view at an anchor | Unique \u2014 ward | A notebook of alternative explanations is where you write down what is true, so a room you have checked staying checked is obvious. |",
+      "columns": [
+        "D110",
+        "Truth Seeker Notebook",
+        "Flat Earther",
+        "Ward: write down what you saw \u2014 mark one anchor as checked, and fake noises and fake views fail at that anchor for one phase",
+        "2",
+        "1 phase; CD 20s",
+        "10",
+        "Ghost Curse, A5/A6",
+        "Fake noise / fake view at an anchor",
+        "Unique \u2014 ward",
+        "A notebook of alternative explanations is where you write down what is true, so a room you have checked staying checked is obvious."
+      ],
+      "probe_matrix": [
+        "selected anchor checked marker/state",
+        "fake noise AND fake view fail",
+        "other anchors unaffected",
+        "one phase;2uses/CD20s/cost10",
+        "no invented map behavior"
+      ],
+      "accepted_source_clauses": "Selected anchorChecked query plus fake-noise AND fake-view suppression for one phase;2uses,20sCD,cost10. Other anchors unaffected.",
+      "partial_clauses_or_dependencies": "Checked-anchor presentation and fake event/view creation consumers PENDING_DEPENDENCY.",
+      "full_item_promotion": false,
+      "verdict": "PRECISE_SOURCE_CLAUSES_ACCEPTED"
+    },
+    {
+      "id": "D163",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 220,
+      "literal_source_row": "| D163 | Baal Altar Token | BAAL-lance | Ward: set the altar at a door/mirror/window anchor \u2014 no monster can pass that anchor for 1 phase. | 2 | 1 phase / 10s cooldown | 10 | Demon / A5 Curse/Environment | Threshold monster | Unique | Everyone knows an altar marks a sacred spot nothing unholy crosses. |",
+      "columns": [
+        "D163",
+        "Baal Altar Token",
+        "BAAL-lance",
+        "Ward: set the altar at a door/mirror/window anchor \u2014 no monster can pass that anchor for 1 phase.",
+        "2",
+        "1 phase / 10s cooldown",
+        "10",
+        "Demon / A5 Curse/Environment",
+        "Threshold monster",
+        "Unique",
+        "Everyone knows an altar marks a sacred spot nothing unholy crosses."
+      ],
+      "probe_matrix": [
+        "door OR mirror OR window threshold eligibility",
+        "all monster species cannot cross selected threshold",
+        "one phase;2uses/CD10s/cost10",
+        "missing mirror/window role mapping is dependency, not source ambiguity"
+      ],
+      "accepted_source_clauses": "Mapped door threshold blocks every monster crossing there for one phase;2uses,10sCD,cost10.",
+      "partial_clauses_or_dependencies": "Mirror/window are explicit source-supported alternatives with missing verified lab geometry/role mapping: PENDING_DEPENDENCY, not missing source spec.",
+      "full_item_promotion": false,
+      "verdict": "PRECISE_SOURCE_CLAUSES_ACCEPTED"
+    },
+    {
+      "id": "D175",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 232,
+      "literal_source_row": "| D175 | Border Wall Brick | MAGA | Ward: raise a wall at a door anchor \u2014 no monster can pass that door for 1 phase. | 2 | 1 phase / 10s cooldown | 10 | Historical / A5 Curse/Environment | Threshold monster / charger | Unique | Everyone knows a wall brick is for keeping something out, so a wall brick keeps the monster out. |",
+      "columns": [
+        "D175",
+        "Border Wall Brick",
+        "MAGA",
+        "Ward: raise a wall at a door anchor \u2014 no monster can pass that door for 1 phase.",
+        "2",
+        "1 phase / 10s cooldown",
+        "10",
+        "Historical / A5 Curse/Environment",
+        "Threshold monster / charger",
+        "Unique",
+        "Everyone knows a wall brick is for keeping something out, so a wall brick keeps the monster out."
+      ],
+      "probe_matrix": [
+        "door only, all monsters crossing blocked",
+        "one phase;2uses/CD10s/cost10",
+        "L14secondary proposal for another item does not override this ward"
+      ],
+      "accepted_source_clauses": "Door threshold blocks every monster crossing for one phase;2uses,10sCD,cost10.",
+      "partial_clauses_or_dependencies": "Actual door crossing consumer pending. L14 proposed secondary for another item does not override this row.",
+      "full_item_promotion": false,
+      "verdict": "PRECISE_SOURCE_CLAUSES_ACCEPTED"
+    },
+    {
+      "id": "D129",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 186,
+      "literal_source_row": "| D129 | House Token | Astrology | Ward spell: claim one room as yours \u2014 the monster cannot enter that room's anchor for 30s. | 2 | 30s / 10s cooldown | 10 | Ghost Curse, A5 Curse/Environment | Threshold monster | Related to Bunker Key D156, NOT a reskin: House Token wards one anchor, Bunker Key locks a whole room for 1 use | The twelve houses govern areas of life like home, so players understand claiming a house as protected ground. |",
+      "columns": [
+        "D129",
+        "House Token",
+        "Astrology",
+        "Ward spell: claim one room as yours \u2014 the monster cannot enter that room's anchor for 30s.",
+        "2",
+        "30s / 10s cooldown",
+        "10",
+        "Ghost Curse, A5 Curse/Environment",
+        "Threshold monster",
+        "Related to Bunker Key D156, NOT a reskin: House Token wards one anchor, Bunker Key locks a whole room for 1 use",
+        "The twelve houses govern areas of life like home, so players understand claiming a house as protected ground."
+      ],
+      "probe_matrix": [
+        "one anchor ward30s, not whole room lock",
+        "all monster crossing types blocked at selected anchor",
+        "2uses/CD10s/cost10",
+        "source reskin note distinguishes BunkerKeywhole-room"
+      ],
+      "accepted_source_clauses": "One selected anchor ward blocks all monsters30s;2uses,10sCD,cost10. Source family note explicitly distinguishes one anchor from BunkerKey whole-room lock.",
+      "partial_clauses_or_dependencies": "Actual crossing consumer pending; no whole-room lock granted.",
+      "full_item_promotion": false,
+      "verdict": "PRECISE_SOURCE_CLAUSES_ACCEPTED"
+    },
+    {
+      "id": "D181",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 238,
+      "literal_source_row": "| D181 | Rainbow Flag | LGBTQ+ | Ward: plant the flag at an anchor \u2014 no player in that room is targeted by the monster for 1 phase. | 2 | 1 phase / 10s cooldown | 10 | Ghost Curse / A5 Curse/Environment | Roamer | Unique (shares the pride-safety family with D187, different effect \u2014 see open locks) | Everyone knows the rainbow flag marks a place where you are safe to be yourself, so planting it marks a room the monster leaves alone. |",
+      "columns": [
+        "D181",
+        "Rainbow Flag",
+        "LGBTQ+",
+        "Ward: plant the flag at an anchor \u2014 no player in that room is targeted by the monster for 1 phase.",
+        "2",
+        "1 phase / 10s cooldown",
+        "10",
+        "Ghost Curse / A5 Curse/Environment",
+        "Roamer",
+        "Unique (shares the pride-safety family with D187, different effect \u2014 see open locks)",
+        "Everyone knows the rainbow flag marks a place where you are safe to be yourself, so planting it marks a room the monster leaves alone."
+      ],
+      "probe_matrix": [
+        "no player in physical room targeted, all anchors",
+        "one phase;2uses/CD10s/cost10",
+        "does not add entry block or Sanity regen",
+        "pride safety related family distinct effect"
+      ],
+      "accepted_source_clauses": "No players throughout physical room targetable for one phase, across all named anchors;2uses,10sCD,cost10.",
+      "partial_clauses_or_dependencies": "Actual monster target-selection consumer pending. No crossing block or regeneration inferred from pride-safety family.",
+      "full_item_promotion": false,
+      "verdict": "PRECISE_SOURCE_CLAUSES_ACCEPTED"
+    },
+    {
+      "id": "D187",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 244,
+      "literal_source_row": "| D187 | Safe Space Sign | LGBTQ+ | Ward: hang the sign on a door \u2014 that room is a safe room, and Sanity recovers +2 per 10s for everyone inside for 1 phase. | 2 | 1 phase / 10s cooldown | 10 | Lovecraft / A5 Curse/Environment | Sanity drain | Unique (shares the pride-safety family with D181, different effect \u2014 see open locks) | Everyone knows a safe space sign means you can breathe here without judgment, so the room lets sanity come back. |",
+      "columns": [
+        "D187",
+        "Safe Space Sign",
+        "LGBTQ+",
+        "Ward: hang the sign on a door \u2014 that room is a safe room, and Sanity recovers +2 per 10s for everyone inside for 1 phase.",
+        "2",
+        "1 phase / 10s cooldown",
+        "10",
+        "Lovecraft / A5 Curse/Environment",
+        "Sanity drain",
+        "Unique (shares the pride-safety family with D181, different effect \u2014 see open locks)",
+        "Everyone knows a safe space sign means you can breathe here without judgment, so the room lets sanity come back."
+      ],
+      "probe_matrix": [
+        "door placement",
+        "everyone in physical room +2Sanity/10s",
+        "connected downed recipients included, no revive",
+        "one phase;2uses/CD10s/cost10",
+        "safe room enemy exclusion undefined, not invented",
+        "pride family distinct from D181"
+      ],
+      "accepted_source_clauses": "Door placement grants connected room occupants+2Sanity/10s for one phase, including downed/no revive;2uses,10sCD,cost10.",
+      "partial_clauses_or_dependencies": "Safe-room additional enemy exclusion unspecified, so not invented. Root tick consumer pending. Distinct from D181 targeting immunity.",
+      "full_item_promotion": false,
+      "verdict": "PRECISE_SOURCE_CLAUSES_ACCEPTED"
+    },
+    {
+      "id": "D05",
+      "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "source_line": 62,
+      "literal_source_row": "| D05 | Scapular | Catholic | Passive ward \u2014 the first dread/curse hit each haunt deals \u221250% sanity damage. | 1 per haunt (passive) | 1 haunt / \u2014 | 0 | Ghost, Demon / A5, A6 | First curse / dread hit | Unique (passive) | A scapular is worn over the shoulders for Mary's protection, so wearing it to blunt the first evil hit is what it is for. |",
+      "columns": [
+        "D05",
+        "Scapular",
+        "Catholic",
+        "Passive ward \u2014 the first dread/curse hit each haunt deals \u221250% sanity damage.",
+        "1 per haunt (passive)",
+        "1 haunt / \u2014",
+        "0",
+        "Ghost, Demon / A5, A6",
+        "First curse / dread hit",
+        "Unique (passive)",
+        "A scapular is worn over the shoulders for Mary's protection, so wearing it to blunt the first evil hit is what it is for."
+      ],
+      "probe_matrix": [
+        "passive equipped/carried proxy explicit",
+        "first positive dread OR curse Sanity hit only",
+        "half including odd fractional damage",
+        "not generic/panic/darkness",
+        "once per actor per haunt across copies/drop/transfer",
+        "new haunt refresh only explicit authority",
+        "0cost;1perhaunt;cooldown unspecified",
+        "save/load preserves consumed guard"
+      ],
+      "accepted_source_clauses": "Passive first positive dread OR curse Sanity hit halves damage once per actor per supplied haunt identity across copies. Odd damage remains fractional; panic/darkness/unlabelled/zero hits do not consume. New haunt explicitly refreshes charge.0cost,unspecified cooldown remains null.",
+      "partial_clauses_or_dependencies": "Root authoritative damage cause and unique haunt-run ID consumers pending; do not let clients arbitrarily reset identity. Owned/carried item is a DEV passive/equipment proxy; physical wearing not verified.",
+      "full_item_promotion": false,
+      "verdict": "PRECISE_SOURCE_CLAUSES_ACCEPTED"
+    }
+  ],
+  "cross_cutting_probes": [
+    "advancing millisecond clock allowed, no equality fiction",
+    "eligibility revalidated after time passes and curse expires",
+    "forged copied/JSON plan and cross-runtime plan rejected",
+    "one opaque plan commits once, no replay cost/effect duplication",
+    "stale generation/phase/ownership/position/stock/Sanity rejected without mutation",
+    "JSON state save/load preserves effects and passive counters, no serialized authority token accepted",
+    "STOP prevents use/tick/passive/query effect application, reset clears transient state",
+    "actual phase identity with stable run ID, haunt identity distinct from phase",
+    "physical room membership across named anchors, downed and disconnected recipients explicit",
+    "integration hooks and source ambiguity separated"
+  ],
+  "test_runs": [
+    {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.test.cjs"
+      ],
+      "cwd": "D:\\AR-Party-Horror",
+      "executed_at_utc": "2026-11-22T01:52:21.176195+00:00",
+      "elapsed_seconds": 0.172,
+      "exit_code": 0,
+      "log_sha256": "3486c66e71537971c21fcb7f31e1d74b6467433477b56e7913b05fb83ba52507",
+      "raw_log": "TAP version 13\n# Subtest: all 18 source rows preserve exact provenance/status and operation registry is explicit\nok 1 - all 18 source rows preserve exact provenance/status and operation registry is explicit\n  ---\n  duration_ms: 2.8237\n  type: 'test'\n  ...\n# Subtest: cleanse items remove exactly one source curse and reject wrong or empty targets in minotaur-room-a\nok 2 - cleanse items remove exactly one source curse and reject wrong or empty targets in minotaur-room-a\n  ---\n  duration_ms: 1.5416\n  type: 'test'\n  ...\n# Subtest: D46 and D93 cleanse one cursed anchor or co-located player only in minotaur-room-a\nok 3 - D46 and D93 cleanse one cursed anchor or co-located player only in minotaur-room-a\n  ---\n  duration_ms: 0.5668\n  type: 'test'\n  ...\n# Subtest: D77 clears one active self curse at an anchor and does not guess affliction meanings in minotaur-room-a\nok 4 - D77 clears one active self curse at an anchor and does not guess affliction meanings in minotaur-room-a\n  ---\n  duration_ms: 0.2769\n  type: 'test'\n  ...\n# Subtest: D18 silences fake whispers room-wide for 20s, not ordinary fake audio, in minotaur-room-a\nok 5 - D18 silences fake whispers room-wide for 20s, not ordinary fake audio, in minotaur-room-a\n  ---\n  duration_ms: 0.4384\n  type: 'test'\n  ...\n# Subtest: D25 blocks demon entry only at the current door for one phase in minotaur-room-a\nok 6 - D25 blocks demon entry only at the current door for one phase in minotaur-room-a\n  ---\n  duration_ms: 0.2979\n  type: 'test'\n  ...\n# Subtest: D70 candle circle grants +10 per full 10s only at its anchor and expires with phase in minotaur-room-a\nok 7 - D70 candle circle grants +10 per full 10s only at its anchor and expires with phase in minotaur-room-a\n  ---\n  duration_ms: 0.4737\n  type: 'test'\n  ...\n# Subtest: D78 blocks ghost room entry without blocking internal anchor travel and heals with giver bonuses in minotaur-room-a\nok 8 - D78 blocks ghost room entry without blocking internal anchor travel and heals with giver bonuses in minotaur-room-a\n  ---\n  duration_ms: 0.3035\n  type: 'test'\n  ...\n# Subtest: D95 and D110 block only sourced fake events at their watched anchor in minotaur-room-a\nok 9 - D95 and D110 block only sourced fake events at their watched anchor in minotaur-room-a\n  ---\n  duration_ms: 0.346\n  type: 'test'\n  ...\n# Subtest: D163 and D175 block monster crossing at the source-supported door only in minotaur-room-a\nok 10 - D163 and D175 block monster crossing at the source-supported door only in minotaur-room-a\n  ---\n  duration_ms: 0.3452\n  type: 'test'\n  ...\n# Subtest: D129 wards one anchor for 30s, while D181 prevents targeting throughout the room for one phase in minotaur-room-a\nok 11 - D129 wards one anchor for 30s, while D181 prevents targeting throughout the room for one phase in minotaur-room-a\n  ---\n  duration_ms: 0.2897\n  type: 'test'\n  ...\n# Subtest: D187 gives +2 Sanity per 10s to everyone in the room without inventing a monster ward in minotaur-room-a\nok 12 - D187 gives +2 Sanity per 10s to everyone in the room without inventing a monster ward in minotaur-room-a\n  ---\n  duration_ms: 0.213\n  type: 'test'\n  ...\n# Subtest: D05 halves only the first positive dread or curse Sanity hit each haunt in minotaur-room-a\nok 13 - D05 halves only the first positive dread or curse Sanity hit each haunt in minotaur-room-a\n  ---\n  duration_ms: 0.8158\n  type: 'test'\n  ...\n# Subtest: cleanse items remove exactly one source curse and reject wrong or empty targets in minotaur-room-b\nok 14 - cleanse items remove exactly one source curse and reject wrong or empty targets in minotaur-room-b\n  ---\n  duration_ms: 0.4573\n  type: 'test'\n  ...\n# Subtest: D46 and D93 cleanse one cursed anchor or co-located player only in minotaur-room-b\nok 15 - D46 and D93 cleanse one cursed anchor or co-located player only in minotaur-room-b\n  ---\n  duration_ms: 0.1866\n  type: 'test'\n  ...\n# Subtest: D77 clears one active self curse at an anchor and does not guess affliction meanings in minotaur-room-b\nok 16 - D77 clears one active self curse at an anchor and does not guess affliction meanings in minotaur-room-b\n  ---\n  duration_ms: 0.1636\n  type: 'test'\n  ...\n# Subtest: D18 silences fake whispers room-wide for 20s, not ordinary fake audio, in minotaur-room-b\nok 17 - D18 silences fake whispers room-wide for 20s, not ordinary fake audio, in minotaur-room-b\n  ---\n  duration_ms: 0.1225\n  type: 'test'\n  ...\n# Subtest: D25 blocks demon entry only at the current door for one phase in minotaur-room-b\nok 18 - D25 blocks demon entry only at the current door for one phase in minotaur-room-b\n  ---\n  duration_ms: 0.6704\n  type: 'test'\n  ...\n# Subtest: D70 candle circle grants +10 per full 10s only at its anchor and expires with phase in minotaur-room-b\nok 19 - D70 candle circle grants +10 per full 10s only at its anchor and expires with phase in minotaur-room-b\n  ---\n  duration_ms: 0.1274\n  type: 'test'\n  ...\n# Subtest: D78 blocks ghost room entry without blocking internal anchor travel and heals with giver bonuses in minotaur-room-b\nok 20 - D78 blocks ghost room entry without blocking internal anchor travel and heals with giver bonuses in minotaur-room-b\n  ---\n  duration_ms: 0.1486\n  type: 'test'\n  ...\n# Subtest: D95 and D110 block only sourced fake events at their watched anchor in minotaur-room-b\nok 21 - D95 and D110 block only sourced fake events at their watched anchor in minotaur-room-b\n  ---\n  duration_ms: 0.1089\n  type: 'test'\n  ...\n# Subtest: D163 and D175 block monster crossing at the source-supported door only in minotaur-room-b\nok 22 - D163 and D175 block monster crossing at the source-supported door only in minotaur-room-b\n  ---\n  duration_ms: 0.1138\n  type: 'test'\n  ...\n# Subtest: D129 wards one anchor for 30s, while D181 prevents targeting throughout the room for one phase in minotaur-room-b\nok 23 - D129 wards one anchor for 30s, while D181 prevents targeting throughout the room for one phase in minotaur-room-b\n  ---\n  duration_ms: 0.1224\n  type: 'test'\n  ...\n# Subtest: D187 gives +2 Sanity per 10s to everyone in the room without inventing a monster ward in minotaur-room-b\nok 24 - D187 gives +2 Sanity per 10s to everyone in the room without inventing a monster ward in minotaur-room-b\n  ---\n  duration_ms: 0.1194\n  type: 'test'\n  ...\n# Subtest: D05 halves only the first positive dread or curse Sanity hit each haunt in minotaur-room-b\nok 25 - D05 halves only the first positive dread or curse Sanity hit each haunt in minotaur-room-b\n  ---\n  duration_ms: 0.1256\n  type: 'test'\n  ...\n# Subtest: plans reject forgery, mutation, replay, stale state, STOP, and invalid targets before charging\nok 26 - plans reject forgery, mutation, replay, stale state, STOP, and invalid targets before charging\n  ---\n  duration_ms: 0.4654\n  type: 'test'\n  ...\n# Subtest: every active source row spends its listed cost/use and sets the listed cooldown exactly once\nok 27 - every active source row spends its listed cost/use and sets the listed cooldown exactly once\n  ---\n  duration_ms: 0.5475\n  type: 'test'\n  ...\n# Subtest: plans allow advancing synchronous clocks and reject a curse that expires before commit\nok 28 - plans allow advancing synchronous clocks and reject a curse that expires before commit\n  ---\n  duration_ms: 0.2791\n  type: 'test'\n  ...\n# Subtest: phase-scoped wards follow campaign phaseId while session id remains stable\nok 29 - phase-scoped wards follow campaign phaseId while session id remains stable\n  ---\n  duration_ms: 0.1338\n  type: 'test'\n  ...\n1..29\n# tests 29\n# suites 0\n# pass 29\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 111.9764\n",
+      "files_before": {
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "74072ef4082300d5654c4d1287a51aa212ca138848d24951704c98e7058b3a5e",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.test.cjs": "de3d01c82203c686a0aa840b3497146e4a72816c6721a224e1573e979f5b85ab",
+        "ops/haunt-build/items-ward-lane.json": "0c225dbb603bc58033b1d0ed6b7ab69d8f1f5ed16e839fd57a5ffccf163e44fd",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "6bd5a88fc59a818f11f7edc5f095ff86f1694e953f480dd4a892a0a66c78bbd6",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "1c734792632dc9da24067365046db72c471ee8d0508a70f03077794d0a026cf3",
+        "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "8aa1792619fc1edfacc9bd47367844aad2296ff11e75fd8583b5d3202dbd4e9e",
+        "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "d29034d77ff424698880f9b0e631baefffead17b3d4d522b0145f674d2558305",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "e6607af216eb5aa3f48cb4a45182af668286bfb8bbd746888ceb1e81ab2addfc",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+        "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "ce0854ec4df406e2b9f4fa7dcbafb6281fc0648d9cff3d6f5cacf8a25a85a595",
+        "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+        "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+      },
+      "files_after": {
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "74072ef4082300d5654c4d1287a51aa212ca138848d24951704c98e7058b3a5e",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.test.cjs": "de3d01c82203c686a0aa840b3497146e4a72816c6721a224e1573e979f5b85ab",
+        "ops/haunt-build/items-ward-lane.json": "0c225dbb603bc58033b1d0ed6b7ab69d8f1f5ed16e839fd57a5ffccf163e44fd",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "6bd5a88fc59a818f11f7edc5f095ff86f1694e953f480dd4a892a0a66c78bbd6",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "1c734792632dc9da24067365046db72c471ee8d0508a70f03077794d0a026cf3",
+        "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "8aa1792619fc1edfacc9bd47367844aad2296ff11e75fd8583b5d3202dbd4e9e",
+        "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "d29034d77ff424698880f9b0e631baefffead17b3d4d522b0145f674d2558305",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "e6607af216eb5aa3f48cb4a45182af668286bfb8bbd746888ceb1e81ab2addfc",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+        "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "ce0854ec4df406e2b9f4fa7dcbafb6281fc0648d9cff3d6f5cacf8a25a85a595",
+        "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+        "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+      }
+    }
+  ],
+  "probes": [
+    {
+      "command": [
+        "node",
+        "-e",
+        "'use strict';\nconst test = require('node:test');\nconst assert = require('node:assert/strict');\nconst fs = require('node:fs');\nconst path = require('node:path');\nconst crypto = require('node:crypto');\nconst C = require('./gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs');\nconst W = require('./gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs');\nconst I = require('./gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs');\n\nfunction rig(roomId='minotaur-room-a') {\n  let now=1000; const events=[];\n  const players={\n    a:{id:'a',connected:true,health:100,sanity:50,nodeRole:'hall',classId:'profession-1',professionTier:1},\n    b:{id:'b',connected:true,health:100,sanity:50,nodeRole:'corner-a',classId:'profession-1',professionTier:1},\n    c:{id:'c',connected:true,health:100,sanity:90,nodeRole:'tribute-door',classId:'profession-1',professionTier:1}\n  };\n  const items=Object.fromEntries(I.DATA.items.map(row=>[`i-${row.id}`,{id:`i-${row.id}`,typeId:row.id,owner:'a',uses:row.uses,spent:false,readyAt:0}]));\n  const state={id:'session-a',phaseId:'phase-1',generation:1,lifecycle:'RUNNING',scenarioId:'haunt-a',hauntId:'haunt-a',roomId,anchorIds:C.roles.slice(),players,items,monsters:{demon:{id:'demon',species:'demon',nodeRole:'tribute-door'},ghost:{id:'ghost',species:'ghost',nodeRole:'hall'},other:{id:'other',species:'minotaur',nodeRole:'spine'}},worldEffects:{statuses:[],reveals:[],wards:[],alarms:[],lastKnownNodes:{}}};\n  const rt={state,room:{id:roomId,roomId,graph:{edges:[]}},now:()=>now,event:(type,actor,data={})=>events.push({type,actor,...data})};\n  I.setup(rt);\n  return {rt,events,setTime:n=>now=n};\n}\nfunction itemId(id){return `i-${id}`;}\nfunction use(rt,id,target='anchor:hall'){return I.use(rt,'a',itemId(id),target);}\nfunction curse(rt,subjectType,subjectId,extra={}){rt.state.worldEffects.statuses.push({subjectType,subjectId,type:'curse',sourceId:'D242',...extra});}\nfunction sourceCheck(){\n  const root=path.resolve(__dirname,'../../../..'), source=path.join(root,I.DATA.sourceDocument), bytes=fs.readFileSync(source);\n  assert.equal(crypto.createHash('sha256').update(bytes).digest('hex').toUpperCase(),I.DATA.sourceHash);\n  const rows=bytes.toString('utf8').split(/\\r?\\n/);\n  for(const row of I.DATA.items){assert.ok(rows[row.sourceLine-1].includes(`| ${row.id} |`),`${row.id} original row line`);assert.equal(I.validateDefinition(row),true);}\n  const l14=fs.readFileSync(path.join(root,I.DATA.l14OverrideDocument));\n  assert.equal(crypto.createHash('sha256').update(l14).digest('hex').toUpperCase(),I.DATA.l14OverrideHash);\n}\n\n\nconst results=[];function probe(label,fn){try{const details=fn();results.push({label,pass:true,details});}catch(e){results.push({label,pass:false,error:e.stack});}}\nconst snap=rt=>JSON.stringify(rt.state);\nprobe('opaque-authority-clock-advance-replay',()=>{const r=rig(),rt=r.rt;rt.state.players.a.nodeRole='tribute-door';const p=I.prepare(rt,{actorId:'a',itemId:itemId('D25'),target:'anchor:tribute-door'});const before=snap(rt);assert.throws(()=>I.commit(rt,{...p}),/forged/);assert.throws(()=>I.commit(rt,JSON.parse(JSON.stringify(p))),/forged/);assert.throws(()=>I.commit(rig().rt,p),/forged/);assert.equal(snap(rt),before);r.setTime(5000);I.commit(rt,p);const committed=snap(rt);assert.throws(()=>I.commit(rt,p),/reused/);assert.equal(snap(rt),committed);assert.equal(rt.state.players.a.sanity,40);assert.equal(rt.state.items[itemId('D25')].readyAt,25000);return {sanity:40,uses:1,ordinaryElapsedMs:4000};});\nprobe('every-eligibility-drift-rejects-without-mutation',()=>{const changed=[];for(const field of ['generation','phase','owner','stock','position','disconnect','downed','sanity']){const {rt}=rig();rt.state.players.a.nodeRole='tribute-door';const p=I.prepare(rt,{actorId:'a',itemId:itemId('D25'),target:'anchor:tribute-door'});if(field==='generation')rt.state.generation++;if(field==='phase')rt.state.phaseId='R2';if(field==='owner')rt.state.items[itemId('D25')].owner='b';if(field==='stock')rt.state.items[itemId('D25')].uses--;if(field==='position')rt.state.players.a.nodeRole='hall';if(field==='disconnect')rt.state.players.a.connected=false;if(field==='downed')rt.state.players.a.health=0;if(field==='sanity')rt.state.players.a.sanity--;const before=snap(rt);assert.throws(()=>I.commit(rt,p));assert.equal(snap(rt),before);changed.push(field);}return changed;});\nprobe('expired-or-moved-curse-target-rejects-before-charge',()=>{const r=rig();curse(r.rt,'anchor','hall',{expiresAt:1500});const p=I.prepare(r.rt,{actorId:'a',itemId:itemId('D02'),target:'anchor:hall'});r.setTime(1500);const before=snap(r.rt);assert.throws(()=>I.commit(r.rt,p));assert.equal(snap(r.rt),before);const x=rig();x.rt.state.players.b.nodeRole='hall';curse(x.rt,'player','b');const q=I.prepare(x.rt,{actorId:'a',itemId:itemId('D46'),target:'player:b'});x.rt.state.players.b.nodeRole='corner-a';const moved=snap(x.rt);assert.throws(()=>I.commit(x.rt,q));assert.equal(snap(x.rt),moved);return {expiredRejected:true,movedRejected:true};});\nprobe('save-load-preserves-active-effects-and-passive-guard',()=>{const {rt}=rig();rt.state.players.a.nodeRole='tribute-door';use(rt,'D25','anchor:tribute-door');I.modifySanityDamage(rt,'a',21,'curse','haunt-a');rt.state.items.copy={id:'copy',typeId:'D05',owner:'a',uses:1,spent:false,readyAt:0};const loaded={...rt,state:JSON.parse(snap(rt))};I.setup(loaded);assert.equal(I.canCross(loaded,'demon','tribute-door'),false);assert.equal(I.modifySanityDamage(loaded,'a',21,'dread','haunt-a').amount,21);assert.equal(loaded.state.items.copy.uses,1);I.startHaunt(loaded,'haunt-b');assert.equal(I.modifySanityDamage(loaded,'a',21,'dread','haunt-b').amount,10.5);return {persistedWard:true,persistedActorGuard:true,newHauntRefresh:true};});\nprobe('stable-session-phase-and-campaign-fallback-expiry',()=>{for(const style of ['explicit','campaign']){const {rt}=rig();if(style==='campaign'){delete rt.state.phaseId;rt.state.campaign={phaseId:'R1'};}rt.state.players.a.nodeRole='tribute-door';use(rt,'D25','anchor:tribute-door');assert.equal(I.canCross(rt,'demon','tribute-door'),false);if(style==='campaign')rt.state.campaign.phaseId='R2';else rt.state.phaseId='R2';I.tick(rt);assert.equal(rt.state.id,'session-a');assert.equal(I.canCross(rt,'demon','tribute-door'),true);}return {explicit:true,campaignFallback:true};});\nprobe('physical-room-entry-not-internal-anchor-travel',()=>{const {rt}=rig();use(rt,'D78','room');assert.equal(I.canCross(rt,'ghost','corner-a'),true);assert.equal(I.canCross(rt,'ghost','corner-a',{fromRoomId:rt.state.roomId,toRoomId:rt.state.roomId}),true);assert.equal(I.canCross(rt,'ghost','corner-a',{fromRoomId:'outside-dev-fixture',toRoomId:rt.state.roomId}),false);assert.equal(I.canCross(rt,'demon','corner-a',{fromRoomId:'outside-dev-fixture',toRoomId:rt.state.roomId}),true);return {internalAllowed:true,ghostEntryBlocked:true,demonEntryAllowed:true};});\nprobe('giver-not-recipient-and-downed-no-revive',()=>{const a=rig();a.rt.state.players.a.nodeRole='tribute-door';a.rt.state.players.b.classId='profession-47';a.rt.state.players.b.sanity=10;a.rt.state.players.c.health=0;a.rt.state.players.c.sanity=10;use(a.rt,'D187','anchor:tribute-door');a.setTime(11000);I.tick(a.rt);assert.equal(a.rt.state.players.b.sanity,12);assert.equal(a.rt.state.players.c.sanity,12);assert.equal(a.rt.state.players.c.health,0);const b=rig();b.rt.state.players.a.nodeRole='tribute-door';b.rt.state.players.a.classId='profession-47';b.rt.state.players.b.sanity=10;use(b.rt,'D187','anchor:tribute-door');b.setTime(11000);I.tick(b.rt);assert.equal(b.rt.state.players.b.sanity,22);return {recipientNurseDoesNotAmplify:true,giverNurseAmplifies:true,downedSanityOnly:true};});\nprobe('stop-clears-no-effect-application-and-reset',()=>{const {rt}=rig();rt.state.players.a.nodeRole='tribute-door';use(rt,'D187','anchor:tribute-door');rt.state.items[itemId('D25')].readyAt=0;const p=I.prepare(rt,{actorId:'a',itemId:itemId('D25'),target:'anchor:tribute-door'});rt.state.lifecycle='STOPPED';const before=snap(rt);assert.equal(I.tick(rt),0);assert.throws(()=>I.commit(rt,p));assert.throws(()=>I.modifySanityDamage(rt,'a',20,'dread','haunt-a'));assert.equal(I.blocksFakeNoise(rt,{anchorId:'hall',kind:'fake-whisper'}),false);assert.equal(I.lightAt(rt,'hall'),false);assert.equal(snap(rt),before);I.reset(rt);assert.deepEqual(rt.state.wardItemsI004.effects,[]);return {stopNoMutation:true,resetClears:true};});\nprobe('explicit-phase-curse-consistency',()=>{const {rt}=rig();curse(rt,'anchor','hall',{phaseId:'phase-1'});assert.equal(W.statusActive(rt,'anchor','hall','curse'),false);use(rt,'D02','anchor:hall');assert.equal(rt.state.worldEffects.statuses.length,0);return {wardSupportsExplicitPhase:true,currentWorldProviderRecognizesSameCurse:false,integrationDependencyConfirmed:true};});\nconsole.log(JSON.stringify(results));if(results.some(x=>!x.pass))process.exitCode=1;\n"
+      ],
+      "exit_code": 0,
+      "executed_at_utc": "2026-11-22T01:53:06.325659+00:00",
+      "raw_log": "[{\"label\":\"opaque-authority-clock-advance-replay\",\"pass\":true,\"details\":{\"sanity\":40,\"uses\":1,\"ordinaryElapsedMs\":4000}},{\"label\":\"every-eligibility-drift-rejects-without-mutation\",\"pass\":true,\"details\":[\"generation\",\"phase\",\"owner\",\"stock\",\"position\",\"disconnect\",\"downed\",\"sanity\"]},{\"label\":\"expired-or-moved-curse-target-rejects-before-charge\",\"pass\":true,\"details\":{\"expiredRejected\":true,\"movedRejected\":true}},{\"label\":\"save-load-preserves-active-effects-and-passive-guard\",\"pass\":true,\"details\":{\"persistedWard\":true,\"persistedActorGuard\":true,\"newHauntRefresh\":true}},{\"label\":\"stable-session-phase-and-campaign-fallback-expiry\",\"pass\":true,\"details\":{\"explicit\":true,\"campaignFallback\":true}},{\"label\":\"physical-room-entry-not-internal-anchor-travel\",\"pass\":true,\"details\":{\"internalAllowed\":true,\"ghostEntryBlocked\":true,\"demonEntryAllowed\":true}},{\"label\":\"giver-not-recipient-and-downed-no-revive\",\"pass\":true,\"details\":{\"recipientNurseDoesNotAmplify\":true,\"giverNurseAmplifies\":true,\"downedSanityOnly\":true}},{\"label\":\"stop-clears-no-effect-application-and-reset\",\"pass\":true,\"details\":{\"stopNoMutation\":true,\"resetClears\":true}},{\"label\":\"explicit-phase-curse-consistency\",\"pass\":true,\"details\":{\"wardSupportsExplicitPhase\":true,\"currentWorldProviderRecognizesSameCurse\":false,\"integrationDependencyConfirmed\":true}}]\n",
+      "log_sha256": "4dd178d749c803e31403b3b418bb40d5fb72841f4e2a90ddcc6a9e264e4fa598",
+      "harness": "Calls actual I004 module on JSON runtime-shaped state; no HTTP/browser integration claim. outside-dev-fixture is a simulated boundary event, not a canonical physical room."
+    }
+  ],
+  "notes": [
+    "Do not treat work in progress as final defects. Item lane is reconciling matrix concerns before handoff.",
+    "No Grok verdict available.",
+    "No gameplay, service, queue DB, catalog or active H3/robot file edits by reviewer."
+  ],
+  "created_at_utc": "2026-11-22T01:46:18.608827+00:00",
+  "handoff": {
+    "author": "items_lane",
+    "received": "Freeze ready;29pass0fail; root notified exact digests/dependencies.",
+    "frozen_digests": {
+      "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+      "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "74072ef4082300d5654c4d1287a51aa212ca138848d24951704c98e7058b3a5e",
+      "gameplay-dev/minotaur-scene/sandbox/content/ward-items.test.cjs": "de3d01c82203c686a0aa840b3497146e4a72816c6721a224e1573e979f5b85ab",
+      "ops/haunt-build/items-ward-lane.json": "0c225dbb603bc58033b1d0ed6b7ab69d8f1f5ed16e839fd57a5ffccf163e44fd",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "6bd5a88fc59a818f11f7edc5f095ff86f1694e953f480dd4a892a0a66c78bbd6",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "1c734792632dc9da24067365046db72c471ee8d0508a70f03077794d0a026cf3",
+      "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "8aa1792619fc1edfacc9bd47367844aad2296ff11e75fd8583b5d3202dbd4e9e",
+      "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "d29034d77ff424698880f9b0e631baefffead17b3d4d522b0145f674d2558305",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "e6607af216eb5aa3f48cb4a45182af668286bfb8bbd746888ceb1e81ab2addfc",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+      "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "ce0854ec4df406e2b9f4fa7dcbafb6281fc0648d9cff3d6f5cacf8a25a85a595",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+    },
+    "at_utc": "2026-11-22T01:52:21.176195+00:00"
+  },
+  "reviewer": {
+    "identity": "Sol requirement reviewer",
+    "model": "GPT-6 Codex current agent",
+    "role": "Read-only original-source acceptance and independent adversarial execution after items_lane freeze. Only this review JSON was written by reviewer in this task.",
+    "grok_status": "ENV_BLOCKED; no Grok acceptance asserted"
+  },
+  "findings": [],
+  "assessment": "No qualifying implementation defects found in the frozen I-004 module. The listed precise source clauses are accepted for additive runtime integration. This does not mark all18 items fully playable, independently system-verified, source-locked, browser-verified or campaign-complete.",
+  "physical_scope": "Each lab layout is one physical room. Named roles such as hall, corner-a, mouth and spine are anchors within that room. D78 room-entry blocking requires explicit actual room-boundary context; ordinary internal anchor movement remains allowed. outside-dev-fixture in probes is an artificial event origin, not an invented canonical room.",
+  "source_blocked_clauses": [
+    {
+      "id": "D18:steady-the-room",
+      "status": "SPEC_BLOCKED",
+      "reason": "No measurable secondary effect, value or status is given."
+    },
+    {
+      "id": "D77:affliction-beyond-explicit-curse",
+      "status": "SPEC_BLOCKED_IF_REQUESTED",
+      "reason": "Parenthetical explicitly specifies clear one self curse; a broader affliction taxonomy/effect is not supplied."
+    },
+    {
+      "id": "D187:safe-room-extra-enemy-immunity",
+      "status": "SPEC_BLOCKED_IF_REQUESTED",
+      "reason": "The precise specified effect is Sanity recovery; no entry/target immunity is defined by the safe-room label."
+    },
+    {
+      "id": "D70:safe-circle-extra-enemy-immunity",
+      "status": "SPEC_BLOCKED_IF_REQUESTED",
+      "reason": "Safe light circle has explicit light/recovery; no enemy exclusion value is supplied."
+    }
+  ],
+  "integration_dependencies": [
+    {
+      "ids": [
+        "ALL18"
+      ],
+      "status": "PENDING_DEPENDENCY",
+      "required": "Runtime/catalog item routing, stock/ownership validation and exact once-only cost/uses. I004 commit already charges cost/use; root must not double-charge. No ward-items imports/calls found in reviewed runtime/catalog/world-runtime/content app paths at review time."
+    },
+    {
+      "ids": [
+        "D02",
+        "D19",
+        "D23",
+        "D46",
+        "D77",
+        "D93"
+      ],
+      "status": "PENDING_DEPENDENCY",
+      "required": "Align world status phase identity with I004 phaseId resolver. Current world-effects.statusActive compares status.phaseId with session state.id; independent probe confirms it rejects the same explicit-phase curse that I004 correctly recognizes/clears. Unscoped timed curses work; phase-scoped compatibility needs root repair. Root confirms authoritative campaign field is state.extensions.campaign.phaseId; resolve it consistently in both producer and consumer."
+    },
+    {
+      "ids": [
+        "D25",
+        "D70",
+        "D78",
+        "D95",
+        "D110",
+        "D163",
+        "D175",
+        "D181",
+        "D187"
+      ],
+      "status": "PENDING_DEPENDENCY",
+      "required": "Actual planned campaign placement is rt.state.extensions.campaign.phaseId. Root must align World and Ward through a shared resolver for that path, preserving standalone state.phaseId/state.id compatibility. Frozen author resolver state.phaseId/state.campaign.phaseId/state.id does not cover the planned extensions path directly. One-phase effects must expire while session/run id stays stable."
+    },
+    {
+      "ids": [
+        "D78"
+      ],
+      "status": "PENDING_DEPENDENCY",
+      "required": "Pass {fromRoomId,toRoomId} for actual external physical room entry; internal anchor crossings lack room-entry semantics and must stay allowed."
+    },
+    {
+      "ids": [
+        "D163:mirror",
+        "D163:window"
+      ],
+      "status": "PENDING_DEPENDENCY",
+      "required": "Map actual mirror/window thresholds; do not relabel arbitrary anchors or invent geometry."
+    },
+    {
+      "ids": [
+        "D70"
+      ],
+      "status": "PENDING_DEPENDENCY",
+      "required": "Use lightAt(rt,currentAnchor) in actual light/view consumer."
+    },
+    {
+      "ids": [
+        "D110"
+      ],
+      "status": "PENDING_DEPENDENCY",
+      "required": "Use anchorChecked in actual checked-anchor display and blocksFakeView before false view creation."
+    },
+    {
+      "ids": [
+        "D18",
+        "D95",
+        "D110"
+      ],
+      "status": "PENDING_DEPENDENCY",
+      "required": "Use fake event kind/anchor hooks before actual fake whisper/noise/audio/view emissions. The helpers alone do not play/mute engine audio."
+    },
+    {
+      "ids": [
+        "D25",
+        "D129",
+        "D163",
+        "D175"
+      ],
+      "status": "PENDING_DEPENDENCY",
+      "required": "Consume canCross in actual crossing command/monster path, with authoritative species where needed."
+    },
+    {
+      "ids": [
+        "D181"
+      ],
+      "status": "PENDING_DEPENDENCY",
+      "required": "Consume canTarget in actual monster selection and clear/avoid already-existing targeting consistently."
+    },
+    {
+      "ids": [
+        "D70",
+        "D78",
+        "D187"
+      ],
+      "status": "PENDING_DEPENDENCY",
+      "required": "Tick recovery with authoritative occupancy changes, original item user as healing giver, connected/downed room policy and no Health revival. Global zone pulse cadence is the explicit lab interpretation; no physical residence tracking is claimed."
+    },
+    {
+      "ids": [
+        "D05"
+      ],
+      "status": "PENDING_DEPENDENCY",
+      "required": "Incoming Sanity cause dread/curse and unique authoritative haunt-run ID, persisted per-haunt state, owned/equipped proxy validation and reset only at actual new haunt. Same source haunt type reused in a new run needs a distinct run identity."
+    },
+    {
+      "ids": [
+        "ALL18"
+      ],
+      "status": "PENDING_DEPENDENCY",
+      "required": "Lifecycle setup/tick/STOP cleanup/reset and saved-state restore. No complete-hunt earned receipt/XP or independent SYSTEM_VERIFIED promotion from these module tests."
+    }
+  ],
+  "plan_safety_acceptance": {
+    "authority": "WeakMap token bound to original runtime object; frozen scalar plan; copied/JSON-forged/cross-runtime plans fail. State serialization does not serialize authority.",
+    "clock": "Ordinary clock advancement explicitly allowed. Own probe prepares at1000ms then commits at5000ms successfully, with cooldown ending25000ms. No literal equality to preparation timestamp imposed.",
+    "revalidation": "Generation/phase/owner/stock/actor-position/connection/Health/Sanity changes and expired/moved curse targets reject without state/cost/stock/effect mutation in independent probes.",
+    "replay": "Successful original plan commits once; replay rejected with identical post-commit state.",
+    "persistence": "JSON parse/stringify restore preserves active ward and per-actor haunt first-hit guard across copies; new explicit haunt refresh works.",
+    "STOP": "Commit/passive hooks reject STOPPED, tick produces no mutation, query effects inactive; reset clears transient effects.",
+    "trust_limit": "Server-side caller and persisted state remain trusted; embedded review JSON cannot cryptographically prove author identity. No native Grok result available."
+  },
+  "verification_summary": {
+    "focused_tests": 29,
+    "passed": 29,
+    "failed": 0,
+    "test_exit_code": 0,
+    "test_log_sha256": "3486c66e71537971c21fcb7f31e1d74b6467433477b56e7913b05fb83ba52507",
+    "probe_cases": 9,
+    "probe_exit_code": 0,
+    "probe_log_sha256": "4dd178d749c803e31403b3b418bb40d5fb72841f4e2a90ddcc6a9e264e4fa598",
+    "files_stable_during_tests": true,
+    "browser_or_http_verified": false,
+    "grok_accepted": false,
+    "full_item_or_roster_promotion": false
+  },
+  "files_at_completion": {
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "74072ef4082300d5654c4d1287a51aa212ca138848d24951704c98e7058b3a5e",
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-items.test.cjs": "de3d01c82203c686a0aa840b3497146e4a72816c6721a224e1573e979f5b85ab",
+    "ops/haunt-build/items-ward-lane.json": "0c225dbb603bc58033b1d0ed6b7ab69d8f1f5ed16e839fd57a5ffccf163e44fd",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "6bd5a88fc59a818f11f7edc5f095ff86f1694e953f480dd4a892a0a66c78bbd6",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "1c734792632dc9da24067365046db72c471ee8d0508a70f03077794d0a026cf3",
+    "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "8aa1792619fc1edfacc9bd47367844aad2296ff11e75fd8583b5d3202dbd4e9e",
+    "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "d29034d77ff424698880f9b0e631baefffead17b3d4d522b0145f674d2558305",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "e6607af216eb5aa3f48cb4a45182af668286bfb8bbd746888ceb1e81ab2addfc",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "ce0854ec4df406e2b9f4fa7dcbafb6281fc0648d9cff3d6f5cacf8a25a85a595",
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+  },
+  "changed_since_freeze": [],
+  "completed_at_utc": "2026-11-22T01:54:37.947849+00:00",
+  "root_integration_handoff": {
+    "received_at_utc": "2026-11-22T01:54:51.941388+00:00",
+    "ownership": "Root has taken integration ownership. Review remains pinned to frozen author files, not subsequent root integration edits.",
+    "actual_planned_campaign_phase_path": "rt.state.extensions.campaign.phaseId",
+    "required_shared_resolver": "Root will align World and Ward through one resolver that reads extensions.campaign.phaseId and preserves standalone state.phaseId/state.id compatibility. Frozen author module only reads state.phaseId/state.campaign.phaseId/state.id, so native extensions.campaign placement is an explicit integration dependency.",
+    "no_additional_author_module_changes_by_reviewer": true
+  }
+}

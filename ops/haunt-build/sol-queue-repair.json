@@ -1,0 +1,124 @@
+{
+  "schema": "sol-queue-repair/1",
+  "rehearsal": {
+    "kind": "read-only-backup-migration-rehearsal",
+    "actual_database_access": "SQLite URI mode=ro, backup only; repaired audit executed exclusively on temporary backup/output directory",
+    "jobs_before": 65,
+    "jobs_after": 1083,
+    "archived_versions": 61,
+    "uncovered": [],
+    "coverage": {
+      "asset": {
+        "source_records": 647,
+        "expected_active": 647,
+        "explicitly_dropped_or_superseded": 0,
+        "implementation_present_unverified": 0,
+        "system_verified": 0,
+        "spec_blocked": 0
+      },
+      "finale": {
+        "source_records": 34,
+        "expected_active": 34,
+        "explicitly_dropped_or_superseded": 0,
+        "implementation_present_unverified": 9,
+        "system_verified": 0,
+        "spec_blocked": 0
+      },
+      "haunt": {
+        "source_records": 34,
+        "expected_active": 34,
+        "explicitly_dropped_or_superseded": 0,
+        "implementation_present_unverified": 0,
+        "system_verified": 0,
+        "spec_blocked": 0
+      },
+      "item": {
+        "source_records": 574,
+        "expected_active": 564,
+        "explicitly_dropped_or_superseded": 10,
+        "implementation_present_unverified": 39,
+        "system_verified": 0,
+        "spec_blocked": 280
+      },
+      "item_rule": {
+        "source_records": 294,
+        "expected_active": 284,
+        "explicitly_dropped_or_superseded": 10,
+        "implementation_present_unverified": 0,
+        "system_verified": 0,
+        "spec_blocked": 0
+      },
+      "profession": {
+        "source_records": 105,
+        "expected_active": 105,
+        "explicitly_dropped_or_superseded": 0,
+        "implementation_present_unverified": 35,
+        "system_verified": 0,
+        "spec_blocked": 0
+      },
+      "tier": {
+        "source_records": 315,
+        "expected_active": 315,
+        "explicitly_dropped_or_superseded": 0,
+        "implementation_present_unverified": 0,
+        "system_verified": 0,
+        "spec_blocked": 0
+      }
+    },
+    "seconds": 7.344
+  },
+  "generated_at": 1795310782.7717745,
+  "status": "LOCAL_QUEUE_TESTS_PASS_REVIEW_BLOCKED",
+  "test_run": {
+    "command": [
+      "C:\\Users\\ianmy\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "ops/haunt-build",
+      "-p",
+      "test_campaign.py",
+      "-v"
+    ],
+    "exit_code": 0,
+    "seconds": 35.179,
+    "raw_log": "test_accepted_bundle_cannot_be_edited_before_integration (test_campaign.QueueProofTests.test_accepted_bundle_cannot_be_edited_before_integration) ... ok\ntest_all_active_entries_have_job_or_exact_blocker_and_tiers_map_explicitly (test_campaign.QueueProofTests.test_all_active_entries_have_job_or_exact_blocker_and_tiers_map_explicitly) ... ok\ntest_concurrent_different_batch_ids_cannot_claim_same_entry (test_campaign.QueueProofTests.test_concurrent_different_batch_ids_cannot_claim_same_entry) ... ok\ntest_design_source_at_candidate_commit_must_match_current_revision (test_campaign.QueueProofTests.test_design_source_at_candidate_commit_must_match_current_revision) ... ok\ntest_expired_worker_requires_recovery_before_reservation_reuse (test_campaign.QueueProofTests.test_expired_worker_requires_recovery_before_reservation_reuse) ... ok\ntest_failing_empty_or_tampered_test_results_rejected (test_campaign.QueueProofTests.test_failing_empty_or_tampered_test_results_rejected) ... ok\ntest_gate_skipping_and_unclaimed_implementation_rejected (test_campaign.QueueProofTests.test_gate_skipping_and_unclaimed_implementation_rejected) ... ok\ntest_independent_identity_and_sol_requirements_required (test_campaign.QueueProofTests.test_independent_identity_and_sol_requirements_required) ... ok\ntest_legacy_jobs_are_archived_and_false_old_verification_is_not_preserved (test_campaign.QueueProofTests.test_legacy_jobs_are_archived_and_false_old_verification_is_not_preserved) ... ok\ntest_ordinary_existing_file_and_reason_cannot_promote (test_campaign.QueueProofTests.test_ordinary_existing_file_and_reason_cannot_promote) ... ok\ntest_outside_repo_evidence_and_symlink_escape_rejected (test_campaign.QueueProofTests.test_outside_repo_evidence_and_symlink_escape_rejected) ... ok\ntest_owned_paths_normalize_and_cannot_escape_repository (test_campaign.QueueProofTests.test_owned_paths_normalize_and_cannot_escape_repository) ... ok\ntest_provider_reference_and_reviewer_identity_are_bound (test_campaign.QueueProofTests.test_provider_reference_and_reviewer_identity_are_bound) ... ok\ntest_raw_external_result_tampering_invalidates_reconciled_result (test_campaign.QueueProofTests.test_raw_external_result_tampering_invalidates_reconciled_result) ... ok\ntest_repeated_identical_failure_escalates (test_campaign.QueueProofTests.test_repeated_identical_failure_escalates) ... ok\ntest_restart_retains_claim_and_owner_heartbeat (test_campaign.QueueProofTests.test_restart_retains_claim_and_owner_heartbeat) ... ok\ntest_revisions_bind_source_contract_and_task_and_noop_preserves_state (test_campaign.QueueProofTests.test_revisions_bind_source_contract_and_task_and_noop_preserves_state) ... ok\ntest_section_acceptance_evidence_survives_audit_without_becoming_verified (test_campaign.QueueProofTests.test_section_acceptance_evidence_survives_audit_without_becoming_verified) ... ok\ntest_source_change_invalidates_old_proof_and_new_contract_revision (test_campaign.QueueProofTests.test_source_change_invalidates_old_proof_and_new_contract_revision) ... ok\ntest_source_changed_worker_reservation_blocks_other_revision_batch (test_campaign.QueueProofTests.test_source_changed_worker_reservation_blocks_other_revision_batch) ... ok\ntest_stale_job_source_runtime_mapping_and_git_digest_rejected (test_campaign.QueueProofTests.test_stale_job_source_runtime_mapping_and_git_digest_rejected) ... ok\ntest_system_verification_requires_actual_merged_commit_test_result (test_campaign.QueueProofTests.test_system_verification_requires_actual_merged_commit_test_result) ... ok\ntest_tampered_previously_accepted_proof_or_log_invalidates_coverage (test_campaign.QueueProofTests.test_tampered_previously_accepted_proof_or_log_invalidates_coverage) ... ok\ntest_unregistered_native_results_do_not_authenticate_themselves (test_campaign.QueueProofTests.test_unregistered_native_results_do_not_authenticate_themselves) ... ok\ntest_verified_coverage_survives_repeated_audit_and_restart (test_campaign.QueueProofTests.test_verified_coverage_survives_repeated_audit_and_restart) ... ok\ntest_yielded_review_keeps_entry_reserved_from_other_batch (test_campaign.QueueProofTests.test_yielded_review_keeps_entry_reserved_from_other_batch) ... ok\n\n----------------------------------------------------------------------\nRan 26 tests in 35.056s\n\nOK\n",
+    "raw_log_sha256": "c53cb2cc087ebe641fade5974fd94f281e3d1e97b372489f985c55cbdc828c3e",
+    "log_location": "ops/haunt-build/sol-queue-repair.json#/test_run/raw_log",
+    "result_location": "ops/haunt-build/sol-queue-repair.json#/test_run",
+    "tests_run": 26
+  },
+  "files": [
+    {
+      "path": "ops/haunt-build/campaign.py",
+      "sha256": "58f8547432bc5c3f903b1c05fae9f076f0c0e6b1eced0d90b50d24d460a54ec1"
+    },
+    {
+      "path": "ops/haunt-build/test_campaign.py",
+      "sha256": "9dbcf3716f172332686158dc36038c44766c8ce8aa947e9a66fc6704ee72c909"
+    },
+    {
+      "path": "ops/haunt-build/queue-acceptance-contract.md",
+      "sha256": "76e57c99d68f10dbb524cfe5c5dc6a5f84335fe509dfcfae2444be1924e8b854"
+    }
+  ],
+  "actual_database_migrated": false,
+  "trust_limit": "Registered coordinator observations bind captured provider results; embedded JSON and hashes cannot authenticate authors or prove execution. Test provider receipts are synthetic fixtures only. No real batch promoted by this repair.",
+  "independent_review": "BLOCKED: real Grok runner stalled/canceled; inline retry pending per root. No reviewer PASS invented.",
+  "handoff_contract": "ops/haunt-build/queue-acceptance-contract.md",
+  "changes": [
+    "Strict staged proof schemas + Git candidate/merged source checks + hashed real test/result/log references",
+    "External native/T3 receipt reconciliation with builder/reviewer/Sol identity/model/hash binding",
+    "Canonical source+contract job revisions; durable per-entry active reservation and proof ledger",
+    "Recoverable additive SQLite migration; preserved verified/intermediate evidence revalidated on audit",
+    "Bootstrap coverage for every active canonical ID or exact source blocker; real verified per-kind counts",
+    "Explicit canonical tier:profession-N:1 to runtime profession-N:T1 mapping"
+  ],
+  "source_advisory": {
+    "id": "P8-grandfather-room-pulse",
+    "source": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md:381",
+    "finding": "Literal T2 recover20 yourself plus10 everyone in room => self30/others10; T3 recover30 yourself plus20 everyone => self50/others20, clamped100. Source does not say everyone else. Downed recipients are not excluded; disconnected room membership is unspecified, connected-only must be labeled draft policy. No runtime edited by Sol."
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "schema": "haunt-web-lane/1",
+  "status": "IMPLEMENTED_CANDIDATE_SOURCE_BLOCKED",
+  "baseline": {
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "7ff83304edc7cfbc281e8ab06ee69d9b820bee9c"
+  },
+  "ownedFiles": [
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json",
+    "ops/haunt-build/haunts-web-lane.json"
+  ],
+  "source": {
+    "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+    "sha256": "BC5898E013E4C72B74BCC339CC4931FEE9F642A1657AFE6879C70ACACEB99AEB",
+    "lines": "301-310",
+    "status": "DESIGN DRAFT"
+  },
+  "scenarioIds": ["H3-01.the-queen", "H3-03.the-moult", "H3-03.the-moult.solo-no-traitor"],
+  "claimBoundary": "Source-linked H3 objective mechanics candidate only. Full phase-clear predicates, H3-02 tagged win, several source drafts and root ward/status integration remain unresolved; no full-haunt completion claim.",
+  "exports": {
+    "owns": "owns(scenarioId)",
+    "start": "start(rt); requires runtime already RUNNING and state.extensions.webHauntFixtureId selected before start",
+    "createPhaseReporter": "createPhaseReporter(fromPhase, toPhase, predicate); accepts only 1->2 or 2->3 internal capabilities",
+    "enterHunter": "enterHunter(rt, reporter, evidence); after actual handler-authenticated/source-backed transition and real H3-01 vent seal",
+    "enterMoult": "enterMoult(rt, reporter, evidence); after actual handler-authenticated/source-backed transition in phase 2 and real H3-01 vent seal",
+    "tick": "tick(rt, now=rt.now())",
+    "confirm": "confirm(rt, actorId, hold) for vent-seal and typed thaw-touch hold confirmation",
+    "action": "action(rt, actorId, actionName)",
+    "additional": ["data", "scenarios", "validateFixture"]
+  },
+  "state": {
+    "location": "state.extensions.webHaunts",
+    "objectiveRoles": "state.objective.roles merged with scenario named graph anchors",
+    "participantFields": ["status: FREE|WEB_REELED|FROZEN", "webReeledAt", "webReeledFrom", "frozenAt"],
+    "worldFields": ["phase", "currentMonsterNodeRole", "nextMonsterNodeRole", "evidence", "nameCandidateId", "nameCorrect", "beastTier", "ventSealCompleted", "ventSealAttempt", "freezeAttempt", "directorId"]
+  },
+  "implementedBehaviors": [
+    "Exact-room DEV fixtures use actual roomId, C.roles named graph anchors, exact [x,y,z] points and three distinct evidence-instance IDs for Ash Hall and Ritual Reversal.",
+    "Evidence pickup checks current actor position against the authoritative instance node/coordinates and collects each fixture instance once.",
+    "H3-01 ward seal requires the root rt.hasWard(actorId) equipment adapter, exact actor/holdId/seq continuity, vent position, connected living holder and a 5-second hold; movement, timeout or disconnect cancels it. Hand boarding the vent is rejected.",
+    "A multiplayer H3-03 phase cannot start by itself. enterHunter/enterMoult require private registered phase-reporter capabilities, preserve the real H3-01 seal state across stable state.id, and change the live phase; root supplies actual source predicates.",
+    "Taken nomination checks an actual participant identity against the explicit hidden DEV fixture; a wrong candidate increases beastTier by one and correct candidate is required before final naming.",
+    "Web Reel moves a living free target to the current named monster node and marks WEB_REELED; only a different free teammate at that node can tap them free. Suppression is read from state.effects.suppressionUntil and never changes capture status.",
+    "Freeze beam uses room geometry line-of-sight and a still target node: 3 seconds pre-moult and 2 seconds after moult. Lost LOS, movement, disconnect or downed target cancels the attempt.",
+    "Frozen thaw uses a named thaw-touch hold and confirmation with no fabricated duration. Separate thaw is currently source-draft; Web Reel tap-free is executable.",
+    "Final name requires all three evidence instances, correct Taken identity (except No Traitor), true fixture name, all living players free/connected at mirror, required vent-seal state for multiplayer, and live beast suppression through name completion.",
+    "Solo No Traitor is a distinct pre-start scenario ID: exactly one fixture candidate, Director caller, no Hidden Traitor nomination, and proof+banish only. It cannot reuse multiplayer nomination."
+  ],
+  "unresolvedSourceDecisions": [
+    {
+      "key": "wardItemIdentity",
+      "status": "PENDING_DEPENDENCY",
+      "source": "L02:305 requires a ward item but does not name a canonical item ID. Root must provide rt.hasWard from the actual item/equipment adapter; absent adapter means sealing is unavailable."
+    },
+    {
+      "key": "queenHunterMoultPhasePredicates",
+      "status": "PENDING_DEPENDENCY",
+      "source": "L02:303 describes phase ordering but does not define round-clear predicates. Root must not treat enterHunter/enterMoult as player win commands."
+    },
+    {
+      "key": "webReelThawDurationMs",
+      "status": "SPEC_BLOCKED_DRAFT_NO_DURATION",
+      "source": "L02:307 gives hold-tap/simultaneous touch with DRAFT timing and no numeric duration. The module accepts a typed gesture confirmation and records null duration."
+    },
+    {
+      "key": "chainTagWindowMs",
+      "status": "DRAFT_NOT_IMPLEMENTED",
+      "source": "L02:303 gives neighboring-node chain within 5 seconds as DRAFT; this objective slice does not claim Chain Tag completion."
+    },
+    {
+      "key": "wrongTakenTierGain",
+      "status": "DRAFT",
+      "source": "L02:308 says wrong name adds a beast tier as DRAFT; candidate implements +1 and preserves that status."
+    },
+    {
+      "key": "h3_02_three_tag_win",
+      "status": "OUT_OF_SCOPE_PENDING_DEPENDENCY",
+      "source": "L02:304 and :308 identify three tags while visible as the H3-02 hunter win, DRAFT; this H3-01/H3-03 batch does not implement it."
+    },
+    {
+      "key": "dev_fixture_truth",
+      "status": "SIMULATED_TEST_INPUT_NOT_CANONICAL_LORE",
+      "source": "Fixture Taken identity and true-name strings are controlled test inputs because L02:301-310 defines no canonical name or Taken party identity."
+    },
+    {
+      "key": "solo_no_traitor",
+      "status": "SOURCE_DRAFT_EXPLICIT_BRANCH",
+      "source": "L02:309 explicitly says no Hidden Traitor vote, Director caller and proof+banish only. The candidate uses a separate scenario ID and rejects candidate nomination."
+    }
+  ],
+  "validation": {
+    "command": "node --test gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs",
+    "result": "11 focused tests pass; two named room layouts, runtime-shaped state, deterministic trace and failure/cancel paths covered"
+  },
+  "rootAdapterNotes": [
+    "Route H3-01/H3-03 IDs through this module after parent review; do not remove legacy handlers until root integration is tested.",
+    "At initial start, set state.extensions.webHauntFixtureId to one explicit fixture ID before the handler starts. The current values are DEV-only and not canonical lore.",
+    "Provide rt.hasWard(actorId) from real item ownership/equipment; do not set a fake state flag."
+    ,"Call tick and confirm from the runtime lifecycle; call enterHunter and enterMoult only after root phase handlers validate the corresponding source transition."
+    ,"When a participant is WEB_REELED or FROZEN, root movement/actions should honor participant status; only the supported teammate free/thaw path clears it."
+    ,"Profile/XP/full-haunt receipts remain owned by campaign lifecycle after source predicates and campaign order are complete."
+  ]
+}

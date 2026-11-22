@@ -1,0 +1,347 @@
+{
+  "schema": "sol-robot-requirements-review/1",
+  "status": "CHANGES_REQUIRED_FIVE_FINDINGS",
+  "target": {
+    "repo": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "7ff83304edc7cfbc281e8ab06ee69d9b820bee9c"
+  },
+  "frozen_digests": {
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "71944186e6e8ecad48268b9defa66c6bd3b5a125f6585b1e930285080b053064",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "96e8c4a5191f5b51f85e5275b26999f842105a9ffa7f25f734e6215732b6e22d",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs": "208949910eb1a3a9ccce6096db0e2d505fab254684b3d4da927d8eb39b5cfee4",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "dbdbef0ca1d38aad595be5010b2e9bb096c78248744c9e250e9a35f6a08c3ee9",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "beb1b572ed26f444441626158be551270b76fbced20ce41def467bd1262bdf6d",
+    "ops/haunt-build/haunts-robot-lane.json": "6234b4dc29622417bd4f6b22749b2cf4c9a3f78dc52528badeff34e1880b36da",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+    "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+    "sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md": "64a37f2fa2914f2d6c8c39df0be6ddf755ea9d1fbda8ea57b2ff75b01564806a"
+  },
+  "test_runs": [
+    {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs"
+      ],
+      "cwd": "D:\\AR-Party-Horror",
+      "executed_at_utc": "2026-11-22T01:57:59.646572+00:00",
+      "elapsed_seconds": 0.219,
+      "exit_code": 0,
+      "log_sha256": "4eecda4594d56def6005580a8872dc7073650941623ed809b33ce61bd2050105",
+      "raw_log": "TAP version 13\n# Subtest: definitions are source-hashed and preserve source blockers\nok 1 - definitions are source-hashed and preserve source blockers\n  ---\n  duration_ms: 2.2379\n  type: 'test'\n  ...\n# Subtest: H10-01 requires real suppression, then all living participants hold defuse for five seconds in each named layout\nok 2 - H10-01 requires real suppression, then all living participants hold defuse for five seconds in each named layout\n  ---\n  duration_ms: 12.9742\n  type: 'test'\n  ...\n# Subtest: H10-01 pauses on disconnect and cancellation, then excludes a dead participant as a survivor\nok 3 - H10-01 pauses on disconnect and cancellation, then excludes a dead participant as a survivor\n  ---\n  duration_ms: 4.9779\n  type: 'test'\n  ...\n# Subtest: expired hold identity cannot advance the simultaneous defuse\nok 4 - expired hold identity cannot advance the simultaneous defuse\n  ---\n  duration_ms: 2.7026\n  type: 'test'\n  ...\n# Subtest: late-created holds do not inherit idle time; progress begins at the latest actual hold start\nok 5 - late-created holds do not inherit idle time; progress begins at the latest actual hold start\n  ---\n  duration_ms: 2.7712\n  type: 'test'\n  ...\n# Subtest: damage dealt before the H10 phase cannot satisfy the phase stun gate\nok 6 - damage dealt before the H10 phase cannot satisfy the phase stun gate\n  ---\n  duration_ms: 2.9372\n  type: 'test'\n  ...\n# Subtest: solo declaration and H10-03 four-player guard are checked before module mutation\nok 7 - solo declaration and H10-03 four-player guard are checked before module mutation\n  ---\n  duration_ms: 10.9629\n  type: 'test'\n  ...\n# Subtest: H10-03 authenticates pooled hits from two actors but blocks the 3s core hold at the real 2s suppression boundary\nok 8 - H10-03 authenticates pooled hits from two actors but blocks the 3s core hold at the real 2s suppression boundary\n  ---\n  duration_ms: 7.2823\n  type: 'test'\n  ...\n# Subtest: H10-03 replacement watcher cannot continue a continuous core hold\nok 9 - H10-03 replacement watcher cannot continue a continuous core hold\n  ---\n  duration_ms: 5.3049\n  type: 'test'\n  ...\n# Subtest: H10-02 consumes typed runtime call/vent/proof events but remains blocked without source parameters\nok 10 - H10-02 consumes typed runtime call/vent/proof events but remains blocked without source parameters\n  ---\n  duration_ms: 4.1155\n  type: 'test'\n  ...\n# Subtest: stale confirmations, stop, reset, serialization and replay never create a public win\nok 11 - stale confirmations, stop, reset, serialization and replay never create a public win\n  ---\n  duration_ms: 3.0299\n  type: 'test'\n  ...\n# Subtest: terminal runtime lifecycle makes robot tick and mutation adapters inert\nok 12 - terminal runtime lifecycle makes robot tick and mutation adapters inert\n  ---\n  duration_ms: 3.0533\n  type: 'test'\n  ...\n# Subtest: same source events and clock produce an identical serialized H10-01 receipt\nok 13 - same source events and clock produce an identical serialized H10-01 receipt\n  ---\n  duration_ms: 4.9217\n  type: 'test'\n  ...\n1..13\n# tests 13\n# suites 0\n# pass 13\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 170.5785\n",
+      "files_before": {
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "71944186e6e8ecad48268b9defa66c6bd3b5a125f6585b1e930285080b053064",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "96e8c4a5191f5b51f85e5275b26999f842105a9ffa7f25f734e6215732b6e22d",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs": "208949910eb1a3a9ccce6096db0e2d505fab254684b3d4da927d8eb39b5cfee4",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "dbdbef0ca1d38aad595be5010b2e9bb096c78248744c9e250e9a35f6a08c3ee9",
+        "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "beb1b572ed26f444441626158be551270b76fbced20ce41def467bd1262bdf6d",
+        "ops/haunt-build/haunts-robot-lane.json": "6234b4dc29622417bd4f6b22749b2cf4c9a3f78dc52528badeff34e1880b36da",
+        "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+        "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+        "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+        "sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md": "64a37f2fa2914f2d6c8c39df0be6ddf755ea9d1fbda8ea57b2ff75b01564806a"
+      },
+      "files_after": {
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "71944186e6e8ecad48268b9defa66c6bd3b5a125f6585b1e930285080b053064",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "96e8c4a5191f5b51f85e5275b26999f842105a9ffa7f25f734e6215732b6e22d",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs": "208949910eb1a3a9ccce6096db0e2d505fab254684b3d4da927d8eb39b5cfee4",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "dbdbef0ca1d38aad595be5010b2e9bb096c78248744c9e250e9a35f6a08c3ee9",
+        "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "beb1b572ed26f444441626158be551270b76fbced20ce41def467bd1262bdf6d",
+        "ops/haunt-build/haunts-robot-lane.json": "6234b4dc29622417bd4f6b22749b2cf4c9a3f78dc52528badeff34e1880b36da",
+        "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+        "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+        "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+        "sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md": "64a37f2fa2914f2d6c8c39df0be6ddf755ea9d1fbda8ea57b2ff75b01564806a"
+      }
+    }
+  ],
+  "probes": [
+    {
+      "command": [
+        "node",
+        "-e",
+        "'use strict';\nconst test = require('node:test');\nconst assert = require('node:assert/strict');\nconst crypto = require('node:crypto');\nconst fs = require('node:fs');\nconst path = require('node:path');\nconst { ContentRuntime } = require('./gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs');\nconst Storage = require('./gameplay-dev/minotaur-scene/sandbox/content/storage.cjs');\nconst { layouts } = require('./gameplay-dev/minotaur-scene/sandbox/contract.cjs');\nconst R = require('./gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs');\nconst Defs = require('./gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json');\nconst SOURCE = path.resolve(__dirname, '../../../../sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md');\n\nfunction makeRt(roomIndex = 0, ids = ['a', 'b']) {\n  let now = 1000, n = 0;\n  const room = layouts[roomIndex], layout = Storage.fixture(room);\n  const rt = new ContentRuntime({ room, layout, now: () => now, id: () => `runtime-${++n}` });\n  for (const id of ids) rt.join(id);\n  rt.state.scenarioId = 'finale:H10-01';\n  rt.state.lifecycle = 'RUNNING';\n  return { rt, room, setNow: x => { now = x; }, now: () => now };\n}\nfunction beginHold(rt, id, role, seq, nodeRole) {\n  const p = rt.state.players[id]; p.nodeRole = nodeRole;\n  const h = { actor: id, role, nodeRole, holdId: `hold-${id}-${seq}`, seq, startedAt: rt.now(), lastAt: rt.now(), elapsed: 0 };\n  rt.state.objective.holds[id] = h;\n  return h;\n}\nfunction eventKeys(rt) {\n  return rt.state.events.filter(e => ['brick-hit', 'item-creature-hit'].includes(e.type)).map(e => `${e.type}:${e.actor}:${e.at}:${e.damage ?? ''}`);\n}\nfunction hit(rt, actor, damage) {\n  rt.applyCreatureDamage(actor, `dev-${actor}`, { id: 'D209', attackKind: 'ranged', damage }, 'boss');\n}\nfunction start(rt, id, roomIndex, options = {}) {\n  rt.state.scenarioId = id;\n  return R.start(rt, id, { fixtureId: roomIndex ? 'robot-dev-room-b-v1' : 'robot-dev-room-a-v1', ...options });\n}\n\n\nconst out=[];function probe(label,fn){try{out.push({label,...fn()});}catch(e){out.push({label,error:e.stack});}}\nfunction liveHold(rt,id,role,seq,nodeRole){rt.state.players[id].nodeRole=nodeRole;rt.begin(id,role,{holdId:`actual-${id}-${seq}`,seq});}\nfunction renewAll(r,at){r.setNow(at);for(const [id,h]of Object.entries(r.rt.state.objective.holds))r.rt.renew(id,{holdId:h.holdId,seq:h.seq});R.tick(r.rt,at);}\nprobe('same-millisecond-prephase-damage',()=>{const r=makeRt();hit(r.rt,'a',30);hit(r.rt,'b',20);start(r.rt,'finale:H10-01',0);let error;try{R.reportStun(r.rt,eventKeys(r.rt));}catch(e){error=e.message;}return {startedAt:r.rt.state.extensions.robotHaunts.startedAt,hitTimes:r.rt.state.events.filter(e=>e.type==='brick-hit').map(e=>e.at),status:r.rt.state.extensions.robotHaunts.status,error};});\nprobe('stunner-also-removes-core',()=>{const r=makeRt(0,['a','b','c','d']);start(r.rt,'finale:H10-03',0,{impossibleSoloDeclared:true});hit(r.rt,'a',30);hit(r.rt,'b',20);R.reportStun(r.rt,eventKeys(r.rt));liveHold(r.rt,'a','core-word',1,'mouth');liveHold(r.rt,'c','watcher',1,'spine');let error;try{R.action(r.rt,'a','remove-core-word',{coreWordId:'robot-core-word-fixture-a'});}catch(e){error=e.message;}return {stunners:r.rt.state.extensions.robotHaunts.stunActors,coreActor:r.rt.state.extensions.robotHaunts.coreHold?.actor,watcher:r.rt.state.extensions.robotHaunts.coreHold?.watcherActor,status:r.rt.state.extensions.robotHaunts.status,error};});\nprobe('living-party-member-disconnected-before-start',()=>{const r=makeRt();r.rt.disconnect('b');start(r.rt,'finale:H10-01',0,{soloDeclared:true});hit(r.rt,'a',50);R.reportStun(r.rt,eventKeys(r.rt));liveHold(r.rt,'a','defuse',1,'spine');for(let t=1500;t<=6000&&r.rt.state.lifecycle==='RUNNING';t+=500)renewAll(r,t);return {partyIds:Object.keys(r.rt.state.players),participants:r.rt.state.extensions.robotHaunts.participants,b:{health:r.rt.state.players.b.health,connected:r.rt.state.players.b.connected},lifecycle:r.rt.state.lifecycle,receiptActors:r.rt.state.extensions.robotHaunts.finishReceipt?.actors};});\nprobe('no-vacuous-all-dead-completion',()=>{const r=makeRt();start(r.rt,'finale:H10-01',0);hit(r.rt,'a',30);hit(r.rt,'b',20);R.reportStun(r.rt,eventKeys(r.rt));for(const p of Object.values(r.rt.state.players)){p.health=0;r.rt.cancel(p.id);}r.setNow(9000);R.tick(r.rt,9000);assert.equal(r.rt.state.lifecycle,'RUNNING');assert.equal(r.rt.state.extensions.robotHaunts.defuseMs,0);return {pass:true};});\nprobe('actual-late-hold-overlap-starts-at-latest-holder',()=>{const r=makeRt();start(r.rt,'finale:H10-01',0);hit(r.rt,'a',30);hit(r.rt,'b',20);R.reportStun(r.rt,eventKeys(r.rt));r.setNow(6000);liveHold(r.rt,'a','defuse',1,'spine');r.setNow(6500);liveHold(r.rt,'b','defuse',1,'spine');renewAll(r,6500);const initial=r.rt.state.extensions.robotHaunts.defuseMs;renewAll(r,7000);assert.equal(initial,0);assert.equal(r.rt.state.extensions.robotHaunts.defuseMs,500);return {pass:true,initial,elapsed:r.rt.state.extensions.robotHaunts.defuseMs};});\nprobe('actual-renew-after-expired-lease-does-not-backfill',()=>{const r=makeRt();start(r.rt,'finale:H10-01',0);hit(r.rt,'a',30);hit(r.rt,'b',20);R.reportStun(r.rt,eventKeys(r.rt));liveHold(r.rt,'a','defuse',1,'spine');liveHold(r.rt,'b','defuse',1,'spine');R.tick(r.rt,1000);r.setNow(3000);r.rt.renew('a',{holdId:'actual-a-1',seq:1});r.rt.renew('b',{holdId:'actual-b-1',seq:1});R.tick(r.rt,3000);assert.equal(r.rt.state.extensions.robotHaunts.defuseMs,0);assert.equal(Object.keys(r.rt.state.objective.holds).length,0);return {pass:true};});\nprobe('terminal-lifecycle-never-mutates',()=>{const r=makeRt();start(r.rt,'finale:H10-01',0);r.rt.state.lifecycle='STOPPED';const before=JSON.stringify(r.rt.state);R.tick(r.rt,9000);R.stop(r.rt,'a');R.reset(r.rt);assert.throws(()=>R.reportStun(r.rt,['x']));assert.equal(JSON.stringify(r.rt.state),before);return {pass:true};});\nconsole.log(JSON.stringify(out));\n"
+      ],
+      "exit_code": 0,
+      "executed_at_utc": "2026-11-22T01:58:34.731985+00:00",
+      "raw_log": "[{\"label\":\"same-millisecond-prephase-damage\",\"startedAt\":1000,\"hitTimes\":[1000,1000],\"status\":\"READY_TO_DEFUSE\"},{\"label\":\"stunner-also-removes-core\",\"stunners\":[\"a\",\"b\"],\"coreActor\":\"a\",\"watcher\":\"c\",\"status\":\"CORE_HOLD\"},{\"label\":\"living-party-member-disconnected-before-start\",\"partyIds\":[\"a\",\"b\"],\"participants\":[\"a\"],\"b\":{\"health\":100,\"connected\":false},\"lifecycle\":\"COMPLETE\",\"receiptActors\":[\"a\"]},{\"label\":\"no-vacuous-all-dead-completion\",\"pass\":true},{\"label\":\"actual-late-hold-overlap-starts-at-latest-holder\",\"pass\":true,\"initial\":0,\"elapsed\":500},{\"label\":\"actual-renew-after-expired-lease-does-not-backfill\",\"pass\":true},{\"label\":\"terminal-lifecycle-never-mutates\",\"pass\":true}]\n",
+      "log_sha256": "e18788dfc0a11fb831f63acc8b913ba9350a523da78f38050e12bf5baf308bf8",
+      "harness": "Actual ContentRuntime damage, begin, renew, cancel, disconnect methods. Named-node placements are explicit DEV fixture setup, not physical AR movement verification."
+    },
+    {
+      "command": [
+        "node",
+        "-e",
+        "'use strict';\nconst test = require('node:test');\nconst assert = require('node:assert/strict');\nconst crypto = require('node:crypto');\nconst fs = require('node:fs');\nconst path = require('node:path');\nconst { ContentRuntime } = require('./gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs');\nconst Storage = require('./gameplay-dev/minotaur-scene/sandbox/content/storage.cjs');\nconst { layouts } = require('./gameplay-dev/minotaur-scene/sandbox/contract.cjs');\nconst R = require('./gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs');\nconst Defs = require('./gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json');\nconst SOURCE = path.resolve(__dirname, '../../../../sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md');\n\nfunction makeRt(roomIndex = 0, ids = ['a', 'b']) {\n  let now = 1000, n = 0;\n  const room = layouts[roomIndex], layout = Storage.fixture(room);\n  const rt = new ContentRuntime({ room, layout, now: () => now, id: () => `runtime-${++n}` });\n  for (const id of ids) rt.join(id);\n  rt.state.scenarioId = 'finale:H10-01';\n  rt.state.lifecycle = 'RUNNING';\n  return { rt, room, setNow: x => { now = x; }, now: () => now };\n}\nfunction beginHold(rt, id, role, seq, nodeRole) {\n  const p = rt.state.players[id]; p.nodeRole = nodeRole;\n  const h = { actor: id, role, nodeRole, holdId: `hold-${id}-${seq}`, seq, startedAt: rt.now(), lastAt: rt.now(), elapsed: 0 };\n  rt.state.objective.holds[id] = h;\n  return h;\n}\nfunction eventKeys(rt) {\n  return rt.state.events.filter(e => ['brick-hit', 'item-creature-hit'].includes(e.type)).map(e => `${e.type}:${e.actor}:${e.at}:${e.damage ?? ''}`);\n}\nfunction hit(rt, actor, damage) {\n  rt.applyCreatureDamage(actor, `dev-${actor}`, { id: 'D209', attackKind: 'ranged', damage }, 'boss');\n}\nfunction start(rt, id, roomIndex, options = {}) {\n  rt.state.scenarioId = id;\n  return R.start(rt, id, { fixtureId: roomIndex ? 'robot-dev-room-b-v1' : 'robot-dev-room-a-v1', ...options });\n}\n\n\n\nconst r=makeRt();start(r.rt,'finale:H10-01',0);for(const id of ['a','b']){r.rt.state.players[id].nodeRole='spine';r.rt.begin(id,'defuse',{holdId:`early-${id}`,seq:1});}\nfor(let t=1500;t<=5500;t+=500){r.setNow(t);for(const id of ['a','b'])r.rt.renew(id,{holdId:`early-${id}`,seq:1});R.tick(r.rt,t);}\nr.setNow(6000);for(const id of ['a','b'])r.rt.renew(id,{holdId:`early-${id}`,seq:1});hit(r.rt,'a',30);hit(r.rt,'b',20);R.reportStun(r.rt,eventKeys(r.rt));R.tick(r.rt,6000);console.log(JSON.stringify({probe:'pre-fall-hold-time-credit',fellAt:r.rt.state.extensions.robotHaunts.fellAt,now:r.now(),defuseMs:r.rt.state.extensions.robotHaunts.defuseMs,expectedAtFall:0}));\n"
+      ],
+      "exit_code": 0,
+      "executed_at_utc": "2026-11-22T01:59:09.653159+00:00",
+      "raw_log": "{\"probe\":\"pre-fall-hold-time-credit\",\"fellAt\":6000,\"now\":6000,\"defuseMs\":500,\"expectedAtFall\":0}\n",
+      "log_sha256": "0521c4067b01031b97324e3d3355e5b00c9530ca52e73de143e5d31e5179c141",
+      "harness": "Actual native begin/renew every500ms; robot tick each500ms before stun. Final hit+fall followed by same-frame robot tick."
+    }
+  ],
+  "reviewer": {
+    "identity": "Sol requirement reviewer",
+    "model": "GPT-6 Codex current agent",
+    "role": "Independent original-source acceptance; read-only gameplay review with executed ContentRuntime boundary probes.",
+    "grok_status": "ENV_BLOCKED; no Grok/full-haunt promotion asserted"
+  },
+  "review_boundary": "Pinned to frozen candidate digests recorded before test execution. Root subsequently assigned Terra repair ownership; those subsequent edits are not accepted by this frozen report.",
+  "assessment": "Five actionable findings remain in the frozen candidate despite13/13 authored tests passing. Actual interval overlap, expired native lease, all-dead no-vacuous completion and terminal inertness checks passed. H10-01 can proceed to scoped integration after findings are fixed/retested; H10-02 stays evidence-only unless genuine shutdown predicates are implemented; H10-03 normal core timing conflict remains explicit, with a separate source-backed D261 dependency path.",
+  "source_refs": [
+    {
+      "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+      "sha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+      "lines": "78-87,380-387"
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+      "sha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+      "lines": "210",
+      "purpose": "D261 machine shutdown/core-removal alternate source path"
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md",
+      "sha256": "64a37f2fa2914f2d6c8c39df0be6ddf755ea9d1fbda8ea57b2ff75b01564806a",
+      "lines": "262",
+      "purpose": "D261 core-removal cross reference and shortcut-versus-required-item open question"
+    }
+  ],
+  "findings": [
+    {
+      "id": "SOL-H10-01",
+      "priority": "P1",
+      "title": "Exclude pre-phase hits even when timestamps equal start",
+      "location": "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs:91",
+      "source": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md:381",
+      "scenario": "H10-01/H10-03 stun provenance",
+      "evidence": "Actual native applyCreatureDamage30+20 runs before R.start at the same injected millisecond1000. startedAt=1000 and both hit times1000; reportStun transitions READY_TO_DEFUSE with no hit in the new phase. Existing test only covers a1ms separation.",
+      "required": "Capture authoritative event sequence/cursor or phase/generation-bound damage provenance at start; verify selected hit damage and threshold belong to current phase. Timestamp>=startedAt alone is insufficient. Do not wipe unrelated archived evidence."
+    },
+    {
+      "id": "SOL-H10-02",
+      "priority": "P1",
+      "title": "Keep core remover distinct from both stunners",
+      "location": "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs:155",
+      "source": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md:381,386,387",
+      "scenario": "H10-03 simultaneous four-role choreography",
+      "evidence": "Actual native holds: stunners[a,b], core remover a, watcher c; remove-core-word accepts CORE_HOLD while fourth living player d does nothing. Watcher exclusion is enforced, core exclusion is not.",
+      "required": "Require separate core actor from qualifying two stunners and watcher; preserve continuous core/watcher identities. Minimum party4 alone does not enforce four distinct roles."
+    },
+    {
+      "id": "SOL-H10-03",
+      "priority": "P1",
+      "title": "Include every living party member in final quorum",
+      "location": "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs:40",
+      "source": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md:381,383",
+      "scenario": "Member disconnects immediately before robot start",
+      "evidence": "Actual rt.disconnect(b), then declared-solo R.start captures participants[a]. After native stun and5s native begin/renew, lifecycle COMPLETE and receiptActors[a] although b remains an existing party member at Health100/disconnected.",
+      "required": "Capture authoritative party membership independently of connection state. Living disconnected members must block final quorum until reconnect or legitimate death/membership resolution. Do not let a solo flag silently discard an offline member."
+    },
+    {
+      "id": "SOL-H10-04",
+      "priority": "P1",
+      "title": "Count defuse time only after the qualifying fall",
+      "location": "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs:223",
+      "source": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md:381,383",
+      "scenario": "Players already hold final anchor before stun arrives",
+      "evidence": "Actual begin/renew every500ms and R.tick every500ms through5500. Boss hit/fall at6000, then same-frame R.tick6000 records defuseMs500 at fellAt6000; source post-fall elapsed is0.",
+      "required": "Anchor ready/defuse sample boundary at actual qualifying fellAt and include it in overlap intersection. Callback order must not credit time spent holding before stun/fall."
+    },
+    {
+      "id": "SOL-H10-05",
+      "priority": "P2",
+      "title": "Record the explicit solo HP source value",
+      "location": "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs:65",
+      "source": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md:381,382,387",
+      "scenario": "H10-01 SOLO_DECLARED metadata",
+      "evidence": "start always sets bossHpSourceValue=d.bossHp.party(200); definition has solo100 and source explicitly states solo100. No actual HP consumer currently exists, so this is a source-value defect before integration, not a demonstrated HP-depletion win bug.",
+      "required": "Select d.bossHp.solo for declared solo and party value otherwise; continue treating defuse, not HP depletion, as the win."
+    }
+  ],
+  "accepted_scoped_clauses": [
+    {
+      "ids": [
+        "H10-01"
+      ],
+      "source_lines": [
+        80,
+        381,
+        383
+      ],
+      "accepted": "Real runtime suppression and rolling damage evidence required before READY_TO_DEFUSE. All captured living survivors must hold final anchor; disconnected living captured member blocks; dead excluded; zero living never vacuously completes. Latest actual holder start bounds overlap. Dropped holds pause retained progress.",
+      "limits": "Captured party set and phase damage boundary have confirmed defects. Defuse sample must start at fall, not prior sample. Physical final/TV anchor mapping remains a marked DEV fixture."
+    },
+    {
+      "ids": [
+        "H10-03"
+      ],
+      "source_lines": [
+        80,
+        381,
+        386,
+        387
+      ],
+      "accepted": "4+ start guard and impossible-solo declaration argument; two distinct selected runtime hit actors required; core/watcher hold IDs and seq continuity tracked; watcher cannot be a stunner or core actor. Locked2s suppression not extended to manufacture3s hold.",
+      "limits": "Core actor currently may reuse stunner identity; actual phase provenance incomplete. No successful standard3s removal claim accepted. API flag is not proof of pre-start user-visible declaration."
+    },
+    {
+      "ids": [
+        "H10-02"
+      ],
+      "source_lines": [
+        381,
+        386
+      ],
+      "accepted": "Typed eventId reference must exist in runtime events and actor/time/node/source-specific facts match: call ordinal3+copy, vent cut with Android arrival, VolumeDOWN PHOTO/SOUND proof capture and core pull while Android down. Shared shutdown-window identity and distinct party roles. No event collection itself triggers win.",
+      "limits": "This records facts supplied by trusted handler; event booleans/window string are not independent physical proof of simultaneity. Current solo evidence role policy needs a separate source-consistent concurrency interpretation."
+    },
+    {
+      "ids": [
+        "ALL"
+      ],
+      "accepted": "Native expired lease cannot be revived/backfilled through actual renew. All-dead state cannot complete. STOPPED runtime leaves tick/action/report/stop/reset inert; unsupported replay win record rejected. Deterministic source-shaped trace serializes identically.",
+      "limits": "loadState performs only shallow schema checks and is a trusted-state helper, not an authenticated external save receipt. No browser/AR/full-campaign execution verified."
+    }
+  ],
+  "independent_probe_summary": {
+    "executed_cases": 8,
+    "confirmed_bad_cases": 4,
+    "positive_cases": [
+      "all-dead no-vacuous completion",
+      "latest-holder real overlap0 then500ms",
+      "actual native expired-renew removes holds with0 progress",
+      "terminal lifecycle no mutation"
+    ],
+    "additional_source_inspection_finding": "Solo HP source-value mismatch",
+    "test_exit_code": 0,
+    "focused_tests": 13,
+    "passed": 13,
+    "failed": 0,
+    "test_log_sha256": "4eecda4594d56def6005580a8872dc7073650941623ed809b33ce61bd2050105",
+    "probe_log_sha256": [
+      "e18788dfc0a11fb831f63acc8b913ba9350a523da78f38050e12bf5baf308bf8",
+      "0521c4067b01031b97324e3d3355e5b00c9530ca52e73de143e5d31e5179c141"
+    ],
+    "files_stable_during_focused_test": true,
+    "harness_note": "Probes use actual ContentRuntime damage/begin/renew/cancel/disconnect methods. Fixture node placement is injected setup; no physical hand/AR travel claim. A probe process exit0 means it executed; bad observed states are explicitly findings."
+  },
+  "source_blocker_assessment": [
+    {
+      "key": "H10-02 call lore",
+      "classification": "NOT_A_BLOCKER_FOR_TYPED_PREDICATE",
+      "reason": "Source specifies third/final call bait and mimic copy. Canonical spoken text is not supplied, but ordinal/copy/actor evidence can be implemented using controlled DEV input or actual source handler without inventing dialogue."
+    },
+    {
+      "key": "H10-02 vent/proof actions",
+      "classification": "IMPLEMENTABLE_SOURCE_EVENT_PREDICATES",
+      "reason": "Vent power cut as Android arrives, proof captured with VolumeDOWN PHOTO/SOUND, and core pulled while down are exact boolean/event predicates. Numeric vent-cut/proof durations are not required just to record those facts."
+    },
+    {
+      "key": "H10-02 final shutdown simultaneous hold",
+      "classification": "SPEC_BLOCKED_NUMERIC_HOLD_IF_REQUIRED",
+      "reason": "Source specifies simultaneous hold but supplies no H10-02-specific hold duration or tolerance. Actual overlapping gesture state and event-time predicates can be implemented, but do not invent a numeric hold/tolerance or infer success merely from matching window strings. Keep evidence-only until finish predicate is concretely sourced/reviewed."
+    },
+    {
+      "key": "45s segment timer",
+      "classification": "EXPLICIT_DRAFT_VALUE_WITH_PENDING_SCHEDULE_INTEGRATION",
+      "reason": "L02:381/385 gives45s DRAFT. It is not a missing number. Preserve status; segment boundaries and actual sentry/round schedule need source-consistent engine integration. Lack of this timer does not block evidence predicates."
+    },
+    {
+      "key": "Android return speed",
+      "classification": "SPEC_BLOCKED_NUMERIC_GAIN_ONLY",
+      "reason": "Faster after each stun is explicit; gain unquantified. One tier is PROPOSED analogy at382. Do not invent speed multiplier. This does not block current call/vent/proof evidence."
+    },
+    {
+      "key": "H10-03 standard2s stun versus3s core hold",
+      "classification": "SOURCE_TIMING_INTERPRETATION_UNRESOLVED",
+      "reason": "Source locks shared2s stun and gives3s chest hold, without explaining continuation/cross-fall extension. H10 subsection does not explicitly state an entire3s core hold must fit a single2s down window; the module assumes this. Preserve uncertainty, never invent extra stun time or cross-fall accumulation."
+    },
+    {
+      "key": "H10-03 D261 alternate core step",
+      "classification": "PENDING_DEPENDENCY_SOURCE_BACKED_ROUTE",
+      "reason": "L14:210 explicitly gives D26110s machine shutdown and says using it on the stunned H10-3 glowing core counts as removing the core word. L10:262 repeats this and asks whether item is shortcut versus requirement; do not make item mandatory. This source-backed alternate path means generic2s-vs3s conflict must not block every core-removal route."
+    },
+    {
+      "key": "Core word string and physical final/chest/traitor anchors",
+      "classification": "PENDING_DEPENDENCY_DEV_INPUT_AND_GEOMETRY",
+      "reason": "Explicit controlled fixture word IDs are valid test inputs, not invented canonical lore. Missing actual scene anchors/TV/core/traitor consumers require mapping and handlers. Names of generic anchor roles do not create actual chest/TV geometry."
+    },
+    {
+      "key": "Solo H10-02 simultaneous roles",
+      "classification": "SOURCE_INTERPRETATION_AND_ADAPTER_REQUIRED",
+      "reason": "L02:387 explicitly allows solo and says mimic copies you. Current evidence collector requires three different actors and separated DEV anchors, so cannot establish the solo route. Do not claim complete solo support from a start boolean; neither invent a helper nor silently reinterpret source choreography."
+    }
+  ],
+  "remaining_source_mechanics": [
+    {
+      "clauses": "Talos straight-line charge, slow turn; ankle weak point revealed by Knowledge/clue; bait/ankle strike timing",
+      "status": "PENDING_DEPENDENCY",
+      "source_lines": [
+        381,
+        385,
+        386
+      ]
+    },
+    {
+      "clauses": "Visible/audible sentry pattern, TV sweep display, three actual rooms, directional ~10m heavy footsteps",
+      "status": "PENDING_DEPENDENCY",
+      "source_lines": [
+        381,
+        383,
+        384
+      ]
+    },
+    {
+      "clauses": "Android PropHide once per hunt then HunterMemory, private-view mimic reveal, faster returns",
+      "status": "PARTIAL_PENDING_DEPENDENCY_WITH_UNDEFINED_SPEED_GAIN",
+      "source_lines": [
+        381,
+        382,
+        384
+      ]
+    },
+    {
+      "clauses": "Mech node denial until cleared, sentry joining hunt, traitor watcher/CircleVote and one seal sabotage Director-log/debrief,1 supporting drone/player DRAFT",
+      "status": "PENDING_DEPENDENCY",
+      "source_lines": [
+        381,
+        386,
+        387
+      ]
+    },
+    {
+      "clauses": "Boss hit20 LOCKED, HP200/solo100; win defuse not depletion; full reveal2-3s and Fear10% PROPOSED",
+      "status": "SOURCE_VALUES_PRESERVED_AS_DATA_NOT_FULL_ENGINE_VERIFIED",
+      "source_lines": [
+        381,
+        382,
+        384,
+        385
+      ]
+    },
+    {
+      "clauses": "All solo/hard/impossible policies visible before start",
+      "status": "PENDING_DEPENDENCY_PRESTART_UI",
+      "source_lines": [
+        387
+      ]
+    }
+  ],
+  "physical_scope": "Each named lab layout is one physical room. hall/spine/mouth/corners are anchor roles, not three physical rooms. DEV fixture placements do not prove TV, chest, vent, ankle or traitor geometry and must stay labelled simulated.",
+  "integration_readiness": {
+    "H10-01": "Fix5 findings relevant to route, then actual runtime integration tests of post-fall5s/quorum/party membership; retain partial AI/choreography boundary.",
+    "H10-02": "Evidence-only currently safe. Narrow blockers to actual unknown completion timing/solo choreography and missing consumers; implement exact event predicates without inventing lore, speed or timing.",
+    "H10-03": "Retain partial threshold/role/core tracking with source timing uncertainty. Do not expose success under manufactured suppression; investigate source-backed D261 alternate dependency separately.",
+    "promotion": "No Grok verdict, SYSTEM_VERIFIED, full-haunt/XP or physical-AR acceptance from this report."
+  },
+  "repair_handoff": {
+    "root_message": "Terra now owns robot module/test/definitions. Reviewer makes no gameplay edits. Root received all5 findings and will provide one bounded repair steer.",
+    "frozen_report_only": true
+  },
+  "completed_at_utc": "2026-11-22T02:01:20.188932+00:00"
+}

@@ -1,0 +1,105 @@
+{
+  "schema": "haunt-continuation/1",
+  "workspace": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "baselineCommit": "7ff83304edc7cfbc281e8ab06ee69d9b820bee9c",
+  "objectiveStatus": "IN_PROGRESS",
+  "scheduler": {
+    "provider": "T3 application scheduler",
+    "id": "scheduled-task:command:mcp:71cb44de-559b-4935-8562-805f65958a3a:schedule-task:haunt-full-roster-continuation-20261121",
+    "threadId": "9c74d05e-accc-4a44-9c39-0a2a0d08a2ec",
+    "enabled": true,
+    "everyMs": 1200000,
+    "firstNextRunAt": "2026-11-22T01:33:36.028Z",
+    "nextRunAt": "2026-11-22T02:33:39.848Z"
+  },
+  "targets": {
+    "preview": "http://127.0.0.1:3222/sandbox/content/",
+    "mapper": "http://127.0.0.1:61469/map",
+    "publicRelease": "https://mominc.online/download/haunt/",
+    "deployment": "APPROVAL_BLOCKED; local candidate only, no persistent preview restart or public release attempted",
+    "permittedVerification": "Owned ephemeral port0 servers, headless mobile browser, injected-clock unit/integration/replay"
+  },
+  "workspaceDecision": "Ian said he cannot switch. Continue the confirmed branch using exclusive owned-file lanes and serialized root integration; do not ask him to rebind.",
+  "baseline": {
+    "tests": 308,
+    "passed": 308,
+    "evidence": "ops/haunt-build/test_runs/baseline-MCiRgE/summary.json",
+    "scope": "Frozen previous engine/scene/sandbox/content regression; not full roster coverage"
+  },
+  "lastBrowserEvidence": "ops/haunt-build/test_runs/ward-phone-gJpUc1/result.json",
+  "next": [
+    "Root: save tested partial candidate in a scoped local commit; preserve unrelated .gitignore/host/phone/mapper work and historical evidence.",
+    "P004 next assignment: existing Luna items_lane, profession-information.cjs/test only plus lane ledger; ten source-tier records P16 T1-3, P17 T3 scan, P25 T1-3 reuse/rider, P26 T1-3. Stable-ID equal-nearest tie choice approved. Root owns consumers.",
+    "Sol sol_contracts: read-only H022 followup contract for H10-02 typed event predicates and D261 alternate; owns reviews/sol-robot-followup-contract.json. Ward integration accepted within scope.",
+    "H022 next assignment after Sol contract: existing Luna haunts_lane, robot module/test/definitions; DRAFT forty-five-second shutdown kept explicitly draft, D261 optional, generic H10-03 2s/3s conflict retained.",
+    "Root: integrate actual P004 consumers with authoritative event/round/Health producers only; expose no tier on metadata alone.",
+    "Keep Grok ENV_BLOCKED after three failed attempts. No invented acceptance or SYSTEM_VERIFIED promotion. Continue independent source-complete work via enabled20-minute T3 scheduler."
+  ],
+  "reviewBlocker": "ENV_BLOCKED: all three bounded Grok attempts produced no usable review, including no-tools inline retry. See reviews/grok-environment-blocker.json. Fix provider before retry; no invented reviewer acceptance.",
+  "preciseSourceBlockers": [
+    "280 active S/E/COM item IDs lack detailed effects in available source masters.",
+    "D04 full-rosary completion count undefined; per-decade behavior exists.",
+    "P10 battery consumer absent; P9 investigation and D211 patrol require autonomous route consumer.",
+    "H3 module repairs passed; actual phase reporters, canonical ward mapping and FREE-state/per-helper thaw integration pending. Thaw numeric duration is source-unset.",
+    "Tribute R1/R2 clear predicates,30-60s breather endpoint, false-offering replacement sourcing and2s-vs-10s fell conflict unresolved.",
+    "H10-03 generic2s stun vs3s continuous core hold conflict remains. H10-02 typed source predicates and D261 optional alternate are pending implementation, not wholly source-blocked.",
+    "D78 actual external physical-room entry and D163 mirror/window geometry are pending consumers. Unquantified secondary ward effects remain narrowly source-blocked.",
+    "Full haunt progression, physical AR alignment, public deployment and Grok acceptance are not verified."
+  ],
+  "safety": "Preserve unrelated dirty host/phone/mapper/reconstruction files. No git add -A. Reconcile lease owner/task identity before recovery; do not cancel productive workers or unknown processes. Stop this scheduler when no independent eligible work remains and every remaining ID has a precise escalated blocker.",
+  "updatedAt": "2026-11-22T02:17:18.312091+00:00",
+  "queue": {
+    "schema": "haunt-promotion/2",
+    "migrationBackup": "ops/haunt-build/queue-before-v2-20261122T012753Z.sqlite3",
+    "perEntryProofs": 0,
+    "note": "Actual v2 queue migrated, canonical coverage bootstrapped, strict reviewed git/log receipts gate promotion; registry presence does not mint proof."
+  },
+  "verifiedRuns": [
+    {
+      "scope": "Stable current content semantics and integration",
+      "tests": 356,
+      "passed": 356,
+      "evidence": "ops/haunt-build/test_runs/candidate-semantic-Ltuu38/result.json"
+    },
+    {
+      "scope": "Stable core engine/scene/sandbox regression",
+      "tests": 87,
+      "passed": 87,
+      "evidence": "ops/haunt-build/test_runs/candidate-core-UlPG5E/result.json"
+    },
+    {
+      "scope": "Emulated390px phone ward journeys in both room layouts plus two-participant alarm",
+      "tests": 3,
+      "passed": 3,
+      "evidence": "ops/haunt-build/test_runs/ward-phone-gJpUc1/result.json"
+    },
+    {
+      "scope": "Independent Sol ward focused suite plus three extra migration probes",
+      "tests": 56,
+      "passed": 56,
+      "evidence": "ops/haunt-build/reviews/sol-ward-integration-review.json"
+    }
+  ],
+  "observedRuns": [
+    {
+      "scope": "Broad content including legacy browser journeys",
+      "tests": 383,
+      "passed": 383,
+      "status": "SOURCE_CHANGED",
+      "evidence": "ops/haunt-build/test_runs/candidate-content-cnRTwP/result.json",
+      "reason": "Only world-runtime.test.cjs expected anchor corrected hall-fork to spine during execution. No gameplay/UI changed; stable356semantic and Sol53 focused runs verify final assertion."
+    }
+  ],
+  "diagnosisNote": "Nemotron world/web harness output remains incomplete/unvalidated; see reviews/nemotron-world-web-harness-status.json. Root and Sol actual reproductions plus Terra repairs are trusted separately; no fabricated Nemotron acceptance.",
+  "activeWorkers": [
+    {
+      "name": "/root/sol_contracts",
+      "task": "H022 source followup contract",
+      "owned": [
+        "ops/haunt-build/reviews/sol-robot-followup-contract.json"
+      ]
+    }
+  ],
+  "evidencePreservation": "ops/haunt-build/test_runs/candidate-evidence-20261122T0217/summary.json"
+}

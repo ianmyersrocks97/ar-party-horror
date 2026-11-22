@@ -1,0 +1,18 @@
+{
+  "schema": "haunt-real-clock-repro/1",
+  "at": "2026-11-22T01:41:21.139Z",
+  "description": "Date.now can advance between synchronous prepare and commit; injected clock increments one ms per read",
+  "error": "World item state changed after preparation",
+  "before": {
+    "sanity": 100,
+    "uses": 2
+  },
+  "after": {
+    "sanity": 100,
+    "uses": 2
+  },
+  "files": {
+    "world-effects.cjs": "6bd5a88fc59a818f11f7edc5f095ff86f1694e953f480dd4a892a0a66c78bbd6",
+    "world-runtime.cjs": "7a5517eb49434d1fe6c6d526dc639ff5615790bb5cea95ef078f521aba9b8f22"
+  }
+}

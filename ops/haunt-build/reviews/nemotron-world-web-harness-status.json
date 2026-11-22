@@ -1,0 +1,15 @@
+{
+  "status": "INCOMPLETE_UNVALIDATED_HARNESS",
+  "recordedAt": "2026-11-22T02:10:55.426340+00:00",
+  "attempts": [
+    "thread-send:c3b6d7c0-5f1e-47ff-bb4b-b40e750be259",
+    "thread-send:8444a24c-19e8-4dab-836c-63774c20e6f0"
+  ],
+  "findings": "Completed provider turns ended with unresolved harness errors: event data is top-level, and direct world effect apply requires caller-deducted Sanity. Do not treat reported counts or the future-dated diagnostic JSON as executed acceptance.",
+  "trusted_replacement_evidence": [
+    "reviews/world-clock-repro.json",
+    "reviews/sol-web-haunts-review.json",
+    "reviews/terra-world-web-repair.json"
+  ],
+  "source_note": "Original files retained for diagnosis only, not promotion."
+}

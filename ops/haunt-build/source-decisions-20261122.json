@@ -1,0 +1,71 @@
+{
+  "schema": "haunt-source-integration-decisions/1",
+  "branch": "build/haunt-full-roster-20261121",
+  "source": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+  "sourceSha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+  "decisions": [
+    {
+      "id": "P8-rest",
+      "behavior": "Repeatable 10-second interrupted rest. T2 grants self20 plus everyone10; T3 self30 plus everyone20. Everyone includes the narrator and downed recipients; Sanity restoration does not revive.",
+      "labPolicy": "Connected participants in the one physical RoomPackage count as room members. Named anchors are positions, not separate rooms.",
+      "evidence": "ops/haunt-build/reviews/sol-world-action-review.json"
+    },
+    {
+      "id": "P62-gift",
+      "behavior": "The tier bonus is Health-only; the additional T3 gift supplies 10 Sanity to another recipient of positive food/medicine healing, including a Health-only base item.",
+      "interpretation": "Health-only is inferred from the separately specified T3 Sanity rider; the source uses the general word heals.",
+      "evidence": "ops/haunt-build/reviews/terra-item-progression-repair.json"
+    },
+    {
+      "id": "D04-full-rosary",
+      "behavior": "Per-decade use restores 20 Sanity at the 10 Sanity cost. Three item uses do not define a full rosary. The fear/whisper completion cleanse has a null count and remains SPEC_BLOCKED.",
+      "nextAction": "Supply or locate an authoritative full-rosary completion rule; do not choose a count from item stock."
+    },
+    {
+      "id": "D96-D128-D211-D250-held-state",
+      "behavior": "Benefits require continued ownership and inventory membership of the exact used instance. Dropping ends the effect; reacquiring does not restore it.",
+      "limitation": "This is the lab's carried-item proxy. Physical hand/pose tracking has not been implemented or verified."
+    },
+    {
+      "id": "D231-stock",
+      "behavior": "The merged authoritative table defines three uses. Candidate expectations now use that row; the historical baseline remains byte-preserved."
+    },
+    {
+      "id": "registration-and-proof",
+      "behavior": "57 registered lab item types (84 placements), 35 lab class choices and nine finale slices are implementation presence, not full source or full-haunt acceptance. Progression registry metadata alone does not enable a gameplay tier.",
+      "evidence": "ops/haunt-build/coverage.json"
+    },
+    {
+      "id": "I004-ward-consumers",
+      "behavior": "18 source-backed ward/cleanse item types route through actual command validation, physical-room/anchor queries, renderer, per-kind fake audio, checkpoint and STOP. Existing fake-view is masked at a checked anchor without deleting its original expiry; crossing anchor must equal destination. D05 first explicit dread/curse hit persists once per haunt across retry/reload.",
+      "evidence": "ops/haunt-build/reviews/sol-ward-integration-review.json",
+      "scope": "Scoped Sol acceptance. D78 external room boundary, D163 mirror/window geometry and physical gestures remain pending; no Grok or whole-item promotion."
+    },
+    {
+      "id": "P004-equal-nearest",
+      "behavior": "For equal shortest graph distances choose stable item ID order deterministically. Equal-nearest is a routine implementation choice, not missing source and not a reason to reject or spend a failed hint. Unfound and unclaimed remain distinct filters."
+    },
+    {
+      "id": "world-command-clock",
+      "behavior": "A use command uses one captured clock value via a transaction view sharing authoritative state. It does not overwrite the runtime clock. Millisecond rollover and actual D216 two-participant audio journey pass.",
+      "evidence": "ops/haunt-build/reviews/terra-world-web-repair.json"
+    },
+    {
+      "id": "H10-robot-repair",
+      "behavior": "Phase-start damage provenance, distinct core/stunner identities, full living-party solo eligibility and zero pre-fall defuse credit repaired. Root also uses source100solo/200party HP.",
+      "evidence": [
+        "ops/haunt-build/reviews/terra-robot-repair.json",
+        "ops/haunt-build/reviews/robot-solo-hp-root-repair.json"
+      ],
+      "scope": "Module repair only; H10-02 typed calls and D261 alternate pending; generic H10-03 2s stun/3s hold conflict retained."
+    }
+  ],
+  "unresolvedConsumers": [
+    "P10 battery restoration requires an actual battery resource and item consumer.",
+    "P9 T3 investigation and D211 patrol need an autonomous monster route consumer; state intent alone is partial.",
+    "H3 six reproduced module defects repaired; actual phase reporters, canonical ward mapping, FREE-state runtime guards and per-helper thaw routing remain pending. Numeric thaw duration is source-unset.",
+    "D78 actual external physical-room entry and D163 canonical mirror/window thresholds remain pending.",
+    "P004 search history, authoritative round/monster Health and information UI consumers are the next bounded integration batch."
+  ],
+  "updatedAt": "2026-11-22T02:16:21.703515+00:00"
+}

@@ -1,0 +1,67 @@
+{
+  "lane": "P-004-information-search",
+  "status": "CANDIDATE_CONTRACT_ONLY",
+  "branch": "build/haunt-full-roster-20261121",
+  "baselineHead": "7ff83304edc7cfbc281e8ab06ee69d9b820bee9c",
+  "ownedFile": "ops/haunt-build/professions-next-batch.json",
+  "purpose": "A focused map, search, and Director-information pass. It connects per-player discovery history and item/monster map queries while preserving separate source terms for unfound and unclaimed items.",
+  "source": {
+    "document": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "sha256": "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779",
+    "sectionHashMethod": "SHA-256 over exact UTF-8 bytes from profession heading through the bytes immediately before the next profession heading.",
+    "sections": {
+      "profession-16": {"heading":"## 16. Waiter / Waitress","sha256":"9B86CC5A28BE3C23F709C9E4ACDBFA7723FEC9A2D05A49220877766B72ABA7F6","sourceLine":445},
+      "profession-17": {"heading":"## 17. Cashier","sha256":"0E645E10416745C28FCAAB931FD93C75A7A64D1A5FA8AC7B9E2BD7D01D615EFB","sourceLine":453},
+      "profession-25": {"heading":"## 25. Librarian","sha256":"7E8FE182072159CDE6442F93E903CA618715EF790F29C96E38814F5535AEEF29","sourceLine":517},
+      "profession-26": {"heading":"## 26. Retail Worker — \"Back Room\"","sha256":"3ED9378CB055267F78F75D35274C1727F7B79BDDA3EB4FC13969263E066B3D44","sourceLine":529}
+    }
+  },
+  "targetRecordCount": 10,
+  "records": [
+    {"professionId":"profession-16","tier":1,"sourceLine":445,"quote":"rooms you have already searched are marked on your map","effect":"per-player searched-room marker","status":"PENDING_DEPENDENCY","needed":"A real search-completion event and map consumer."},
+    {"professionId":"profession-16","tier":2,"sourceLine":445,"quote":"searched rooms are marked, and anchors where you already found an item are marked too","effect":"searched-room and found-item-anchor markers","status":"PENDING_DEPENDENCY","needed":"Search completion, item-acquire history, and a map consumer."},
+    {"professionId":"profession-16","tier":3,"sourceLine":445,"quote":"the monster's last-known-position ping stays visible on your map for 30s instead of fading","effect":"the source ping remains visible for exactly 30 seconds","status":"PENDING_DEPENDENCY","needed":"A timestamped monster ping and map snapshot/filter consumer."},
+    {"professionId":"profession-17","tier":3,"sourceLine":453,"quote":"once per haunt you can scan a monster to reveal its Health number","effect":"one per-haunt exact current monster Health query","status":"PARTIAL_CANDIDATE","needed":"Wire only when a selected monster has authoritative finite Health; the separate +30 sale bonus remains pending the TV merchant transaction."},
+    {"professionId":"profession-25","tier":1,"sourceLine":517,"quote":"silence all noise in your room for 10s: the monster gets no ping from your room","effect":"once-per-haunt 10-second room noise/ping suppression","status":"EXISTING_ADAPTER_REUSE","needed":"Reuse P-003 silence action and ensure the monster ping consumer honors it; do not reimplement its timer or use accounting."},
+    {"professionId":"profession-25","tier":2,"sourceLine":517,"quote":"twice per haunt, silence your room for 20s each time","effect":"two per-haunt 20-second room noise/ping suppressions","status":"EXISTING_ADAPTER_REUSE","needed":"Same consumer dependency as T1; existing action adapter owns use/timer."},
+    {"professionId":"profession-25","tier":3,"sourceLine":517,"quote":"once per haunt the Director tells you where the nearest unfound item is","effect":"one per-haunt nearest-unfound-item location query, in addition to existing silence action","status":"CANDIDATE_NET_NEW","needed":"Use source `found` state and the actual room graph; do not silently alias `unfound` to `unclaimed`. If two candidates tie for nearest, preserve ambiguity and reject without spending the hint use until source tie behavior is decided."},
+    {"professionId":"profession-26","tier":1,"sourceLine":529,"quote":"Once per round, the Director tells you which room holds the nearest unclaimed item","effect":"nearest-unclaimed-item room-only hint once per round","status":"PARTIAL_CANDIDATE","needed":"Campaign round identity and room-level graph/query. Current scene has one physical room across all seven anchors; it cannot truthfully provide a distinct nearest room from anchor distance."},
+    {"professionId":"profession-26","tier":2,"sourceLine":530,"quote":"Twice per round, the Director tells you the room AND the anchor type of the nearest unclaimed item","effect":"nearest-unclaimed-item room plus anchor-type hint, twice per round","status":"PENDING_DEPENDENCY","needed":"Round identity plus an authoritative anchor-type mapping; current nodeRole labels do not establish source anchor types (door, mirror, window, etc.)."},
+    {"professionId":"profession-26","tier":3,"sourceLine":531,"quote":"Three times per round, the Director tells you the room, the anchor type, and every other item in that room","effect":"room and anchor-type hint plus every other item in that room, three times per round","status":"PENDING_DEPENDENCY","needed":"Round identity, anchor-type mapping, and an explicit room-item query consumer. Preserve source wording `every other item`; do not silently narrow it to unclaimed items."}
+  ],
+  "existingCoverageAvoidance": {
+    "profession-25": "profession-actions.cjs and profession-action-runtime.cjs already implement Shush timers/use limits and the roomNoiseSilenced query. Current world-runtime consumes silence for movement noise. P-004 only adds/validates the T3 nearest-unfound query and any missing monster-ping consumer.",
+    "profession-26": "professions.cjs contains a legacy nearest unclaimed item query that returns type and nodeRole once per finale; the source says room only and once per round. Treat that path as partial/out-of-contract and reconcile it rather than layering a second conflicting ability.",
+    "profession-17": "No cashier scan implementation is present in the profession action runtime. The T3 active scan may be added as an exact partial clause; coin sale effects remain owned by the future merchant transaction path.",
+    "profession-16": "No per-player search history/map-marker adapter is present."
+  },
+  "proposedFiles": [
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-information.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-information.test.cjs"
+  ],
+  "proposedConsumers": [
+    "Search completion calls recordSearchedRoom(rt, actorId, roomId); item acquisition calls recordItemFound(rt, actorId, itemId). Per-player snapshot exposes markers only to that actor.",
+    "Monster-ping creation records its node and timestamp; P16 T3 map query retains only that known ping through 30 seconds. This does not recreate or refresh a ping when none exists.",
+    "P25 T3 hint query traverses rt.room.graph from actor.nodeRole to items with found === false, returns nearest location only, and consumes its once-per-haunt rider only after a valid unambiguous result. Existing P25 Shush accounting remains in profession-action-runtime.cjs.",
+    "P17 T3 scan validates an existing monster with finite Health, returns the exact current Health, and consumes its once-per-haunt use after validation; no hidden-health estimate or damage forecast.",
+    "P26 round query consumes a separate per-actor/per-round counter using authoritative campaign roundKey. T1 returns only the room; T2 returns room plus mapped anchor type; T3 returns room, anchor type, and every other item in the room."
+  ],
+  "preciseDependencies": [
+    "P16: no source-defined map UI or search completion event exists in ContentRuntime; hook must come from actual gameplay events, not test-only invented search actions.",
+    "P16 T3: current world-effects lastKnownNodes does not establish a source timestamp contract for ping aging; root must supply the true ping event timestamp.",
+    "P25 T3: current item instance has a `found` flag, but the source distinction from `unclaimed` must be preserved. Equal-distance tie behavior is unspecified by source; do not pick an arbitrary tie winner or consume the query on ambiguity.",
+    "P26: campaign lifecycle has roundKey, while the current ContentRuntime finale scene has no live round transition. Source rounds cannot be simulated by the fallback round-3 counter.",
+    "P26 T2/T3: physical anchor roles are not proven source anchor types; no mapping is asserted in this contract.",
+    "P17 T3: a monster needs an authoritative numeric Health field; the global actor truth policy remains partial and no synthetic Health is allowed."
+  ],
+  "outOfScope": [
+    "Profession-19 Shortcut is not included: source says adjacent room but the current playable graph represents anchors within one physical room, not adjacent rooms.",
+    "Profession-20 true haunt hint is not included: no authoritative truth-answer policy exists; existing objective hints are not equivalent to arbitrary true haunt facts.",
+    "Profession-25 T3 does not invent or use a new hint frequency beyond source once per haunt; existing three Shush uses remain separately accounted by P-003."
+  ],
+  "reviewNotes": [
+    "This candidate is exactly 10 tier records. P-003 owns source data for 16/17/25; this document proposes implementation consumers, not a duplicate definition migration.",
+    "Do not promote a tier to implemented until tests exercise resulting map/query/scan data, invalid-target no-charge behavior, use window boundaries, timer expiry, actor visibility, and save/STOP cleanup.",
+    "P25 nearest-unfound-item is a viable net-new item/map graph query and fits the search/information batch. P20 true-haunt truth remains independent and blocked."
+  ]
+}

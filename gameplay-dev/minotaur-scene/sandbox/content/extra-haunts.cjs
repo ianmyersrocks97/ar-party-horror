@@ -71,7 +71,7 @@ function tick(rt,now) {
 }
 function confirm(rt,id,hold) {
   if(rt.state.scenarioId===DARKNESS&&/^burn-[1-5]$/.test(hold.role)) {
-    const o=rt.state.objective,duration=rt.state.players[id].classId==='profession-4'?4500:5000;
+    const o=rt.state.objective,duration=rt.individualHoldDuration(id,5000);
     if(rt.state.players[id].health<=0||!rt.state.players[id].connected||rt.state.players[id].nodeRole!==hold.nodeRole){rt.cancel(id);return;}
     if(o.burned.includes(hold.role)){rt.cancel(id);return;}
     if(rt.now()-hold.startedAt<duration)return;
@@ -81,7 +81,7 @@ function confirm(rt,id,hold) {
     if(o.progress===o.required)rt.finish();return;
   }
   if(rt.state.scenarioId!==FLOOD||hold.role!=='flood-seal') return;
-  const duration=rt.state.players[id].classId==='profession-4'?1800:2000;
+  const duration=rt.individualHoldDuration(id,2000);
   if(rt.now()-hold.startedAt<duration) return;
   rt.cancel(id);rt.state.objective.sealHealth=50;
   rt.event('entrance-sealed',id,{health:50});tick(rt,rt.now());
