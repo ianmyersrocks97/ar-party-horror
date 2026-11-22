@@ -1,0 +1,66 @@
+{
+  "schema": "haunt-build/terra-garment-ward-repair/1",
+  "status": "FROZEN_FOR_INDEPENDENT_RETEST",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "9f66ad825ebefaf6e9d3cb397d92e442134805b0",
+  "sourceReview": {
+    "path": "ops/haunt-build/reviews/terra-garment-ward-review.json",
+    "sha256": "1b2036e7d131de710e40959e90a96e494cca3b1c6d38468d6fc24f62b29a3e12"
+  },
+  "before": {
+    "module": "62770070d347bbfe7bcce1f8a29637232d665cb577742ff7a499dd68378a2185",
+    "tests": "116758cae77e25f1d84a706fa7e6616a65f9bdda5402fe28be0ad3d4a1efa67b",
+    "json": "ce83d71cd614ffd692cd301e338285d52d50783309216db19a993c33a0e81e5e",
+    "archive": "ops/haunt-build/test_runs/i009-before-independent-repair-20261122/manifest.json"
+  },
+  "after": {
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.cjs": "9f56a1b6f097651b36975b5047912c12c0429b912bb801d0406d3f2f01b3e4d9",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.test.cjs": "f96505f565d9bb87ee33a71cfade9d10a3db2867e7db06309bb8be29fd8cd698",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.json": "ce83d71cd614ffd692cd301e338285d52d50783309216db19a993c33a0e81e5e"
+  },
+  "repair": [
+    "Preflight writable ledger length to prevent debit without receipt.",
+    "Bind runtime, state, room, actor, item, store and ledger identity on opaque plans; recheck after external clock calls.",
+    "Reject conflicting physical room aliases and inactive zero duration.",
+    "Validate checkpoint signature shape, source provenance, consumed item and actor; allow spent item transfer; reject duplicate referenced item.",
+    "Reject globally duplicated incoming ID before debit.",
+    "Explicit beginHaunt rebinding preserves used ledger across scenario/phase in same campaign haunt and only clears for a genuinely different haunt.",
+    "Validate JSON metadata and capture one prepare clock sample; advancing clock supported, rollback rejected."
+  ],
+  "tests": [
+    {
+      "command": "node --test --test-concurrency=1 --test-reporter=tap gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.test.cjs",
+      "result": "30/30 pass",
+      "log": "ops/haunt-build/test_runs/i009-independent-repair/standalone-final-v2.tap"
+    },
+    {
+      "command": "node --test --test-concurrency=1 --test-reporter=tap --test-skip-pattern=OBSERVED gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.test.cjs ops/haunt-build/reviews/terra-garment-ward-probe.cjs",
+      "result": "43/43 pass",
+      "log": "ops/haunt-build/test_runs/i009-independent-repair/green-final-v2.tap",
+      "note": "Skips two original probe cases explicitly asserting the old defective behavior; retains all correctness checks."
+    }
+  ],
+  "history": "red.tap 20/26 before repair. green-01 had original assertion mismatch on more precise room error; fixed error wording. green-02 attempted negative name-pattern but still executed two intentional old-bug confirmation tests; green-03 uses skip-pattern. All logs retained.",
+  "integration": "Root consumer must call beginHaunt on trusted same-haunt scenario transition; raw module, tokens and receipts remain private. Shared World/Cleanse/status/retry wiring is pending independent consumer work.",
+  "limits": [
+    "Standalone module only; no full item, AR, consumer or independent acceptance claim.",
+    "Source DRAFT and GENUINE_GUESS retained; no invented protection, duration, cost or living gate.",
+    "No shared gameplay or historical evidence modified."
+  ],
+  "observedDependencyHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "f64420ccf5b106f6d7ecb63288a441cec8d5a80c29a78230107684897f47e4dd",
+    "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c"
+  },
+  "logs": {
+    "ops/haunt-build/test_runs/i009-independent-repair/green-01.tap": "7589a99f9f60525e481884edc6546bc16aefad6015b5133572fc68299c477d00",
+    "ops/haunt-build/test_runs/i009-independent-repair/green-02.tap": "ca31b5f5cf48d23d3acbbf343169eadb824a47353816b90fdea42785f08cbdeb",
+    "ops/haunt-build/test_runs/i009-independent-repair/green-03.tap": "b22294ce3eb1f7ea3d58392c84c1c2d6cd154409d8492ce2d3fdf83ffc44e820",
+    "ops/haunt-build/test_runs/i009-independent-repair/green-04.tap": "4df302a0c51ce9704e9c93a4f5aaeebcc116caaa1a0961b7f6663e37ba323912",
+    "ops/haunt-build/test_runs/i009-independent-repair/green-final-v2.tap": "a62ec7e5a7e6952c57be7ce2712ccde7f7e113bb0616c13e8d7f54df5e1eb42b",
+    "ops/haunt-build/test_runs/i009-independent-repair/green-final.tap": "da13dbcb5f85d87c5cd0854980eb202a8c9b60de93b3c713e6559d7761ae93da",
+    "ops/haunt-build/test_runs/i009-independent-repair/red.tap": "0465e8779be6d8c9c440646b1aeeaf90b17d829a65c7ca2804bc18300872cc12",
+    "ops/haunt-build/test_runs/i009-independent-repair/standalone-final-v2.tap": "f6338d48d0e639c54379479bc6a23382ab1e2cb5667aea1a674edff466876dd1",
+    "ops/haunt-build/test_runs/i009-independent-repair/standalone-final.tap": "64f0a754c444fe3fa1f17cf48d3d95058dc611e77cc9fe0fa48cb9a96070bc13"
+  }
+}

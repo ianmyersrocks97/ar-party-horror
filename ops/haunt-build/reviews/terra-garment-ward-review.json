@@ -1,0 +1,91 @@
+{
+  "schema": "haunt-build/terra-garment-ward-review/1",
+  "verdict": "CHANGES_REQUESTED",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "1925aef6dbd7154d79070fe49889888c25883c72",
+  "scope": "Independent isolated D56 module review only; no shared consumer acceptance.",
+  "source": {
+    "masterSha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "line": 113,
+    "rowSha256": "5484efb8879b639209a6462a27ac93b660cc32486a281d9305e5358209f8ba13",
+    "status": "DRAFT",
+    "provenance": "GENUINE_GUESS"
+  },
+  "execution": {
+    "command": "node --test --test-concurrency=1 --test-reporter=tap gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.test.cjs ops/haunt-build/reviews/terra-garment-ward-probe.cjs",
+    "final": "35 tests: 25 pass, 10 fail; 20 author tests pass; independent probe contains 3 source/behavior positives and 2 explicitly labeled observations of defective behavior; 10 correctness checks fail",
+    "harnessHistory": "First attempt used incorrect relative module path, fixed and preserved log; subsequent iterations added separately named actor/item/room variants, scenario transition, direct observable defect confirmations and saved-provenance case. The final probe corresponds to v5 log."
+  },
+  "findings": [
+    {
+      "id": "I009-TERRA-01",
+      "title": "Non-writable ledger length causes partial spend",
+      "repro": "Prepare valid block; define used.length writable=false; commit throws after item uses changes 1?0 and spent false?true, used remains empty. v5 group OBSERVED confirms.",
+      "repair": "Preflight array length writability and any other writes or stage/rollback so every failed commit consumes neither stock nor ledger."
+    },
+    {
+      "id": "I009-TERRA-02",
+      "title": "Prepared plan accepts equal-clone actor, item, or room replacement",
+      "repro": "Replace actor, selected item, or rt.room by equal clone after prepare; each old plan commits and consumes.",
+      "repair": "Bind and revalidate actual runtime state, actor, item, room identities immediately before final mutation, preserving normal forward clocks."
+    },
+    {
+      "id": "I009-TERRA-03",
+      "title": "Conflicting room aliases are ignored",
+      "repro": "roomId room-a, physicalRoomId different-room still blocks and charges.",
+      "repair": "Validate all present authoritative room aliases and runtime room consistency before planning/commit, using actual room shape."
+    },
+    {
+      "id": "I009-TERRA-04",
+      "title": "Already expired zero-duration curse consumes",
+      "repro": "durationMs=0 consumes; world-effects active requires now < expiresAt, thus zero lifetime is never active.",
+      "repair": "Reject or return unblocked for inactive curse before payment; retain source semantics, no invented timer."
+    },
+    {
+      "id": "I009-TERRA-05",
+      "title": "Checkpoint validation accepts inconsistent resource and provenance",
+      "repro": "After valid receipt reset item uses to1/spent false: validateState accepts. Also signature sourceId changed to nonexistent source and origin null: validateState accepts.",
+      "repair": "Validate full exact saved incoming signature shape/provenance and matching referenced actor/item/consumed item state without disallowing legitimate transfer or phase transitions; reject forged ledger without mutations."
+    },
+    {
+      "id": "I009-TERRA-06",
+      "title": "Cross-actor incoming ID collision spends and corrupts ledger",
+      "repro": "p1 blocks incoming same, p2 blocks same ID: item 2 is spent, then validateState rejects duplicate IDs; observed-bug group confirms.",
+      "repair": "Check globally unique incoming IDs/signature before spending; replay only exact matching identity and signature; reject mismatches without mutation."
+    },
+    {
+      "id": "I009-TERRA-07",
+      "title": "Same-haunt scenario transition fails closed indefinitely",
+      "repro": "Campaign retains runId and sourceHauntId, changes phase and scenario; beginHaunt throws rather than carry spent actor-haunt budget.",
+      "repair": "Rebind transient scenario/phase without clearing budget for same validated campaign haunt; preserve genuine different-haunt reset semantics and session/room guards."
+    }
+  ],
+  "positiveFindings": [
+    "Canonical UTF8 source text, hashes and DRAFT/GENUINE_GUESS match.",
+    "Repeated pure query spends nothing; committed original incoming retry returns receipt; unrelated new curse passes.",
+    "Downed wearer remains eligible and unrelated fear does not consume.",
+    "Author tests cover opaque and reset plans, forward/backward clocks, two items, same phase retry, downed, save and restore at a basic level."
+  ],
+  "limits": [
+    "Frozen module unimported: no actual World/Cleanse/DEV/HTTP/UI integration acceptance.",
+    "No physical curse-grab, full item or full-haunt verification.",
+    "Existing test files and author/reviewer evidence unchanged; new probe/logs only."
+  ],
+  "hashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.cjs": "62770070d347bbfe7bcce1f8a29637232d665cb577742ff7a499dd68378a2185",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.json": "ce83d71cd614ffd692cd301e338285d52d50783309216db19a993c33a0e81e5e",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.test.cjs": "116758cae77e25f1d84a706fa7e6616a65f9bdda5402fe28be0ad3d4a1efa67b",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "f64420ccf5b106f6d7ecb63288a441cec8d5a80c29a78230107684897f47e4dd",
+    "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "ops/haunt-build/reviews/sol-i009-source-contract.json": "649f303fa5cec51ad04b3800f201be4c63c8f2e4c96486dd03376cd7a458043a",
+    "ops/haunt-build/reviews/luna-garment-ward-author.json": "0a92955e26e53c7f04196e2cd8f7a8a13a4d4af107502b3b13c45c53d7f29d5f",
+    "ops/haunt-build/reviews/terra-garment-ward-probe.cjs": "df31cd802e1f2d0751101fe145b3ccc1fec2f06ce6d1f7ef6a65853a22570e1c",
+    "ops/haunt-build/reviews/terra-garment-ward-probe.tap": "65d3e9135674242ae447a2a568d8e06a0836d858ae1ccf8f19a30110851355bb",
+    "ops/haunt-build/reviews/terra-garment-ward-probe-corrected.tap": "e0a880433a16d1c249f6070b6388303ccf6c18c97f48c060eab938dbfc39759c",
+    "ops/haunt-build/reviews/terra-garment-ward-probe-v2.tap": "b86e2f26626416c6294e81df957024cb8d1634ea02eea31ef4cdc615135118a1",
+    "ops/haunt-build/reviews/terra-garment-ward-probe-v3.tap": "09622002dbe0785f9b7847c11dd2a383bb5714a5c505c46b0950795d89948c51",
+    "ops/haunt-build/reviews/terra-garment-ward-probe-v4.tap": "2446ff05e3d248e676bb161eec7890edc875f422dcc73f6c098a9af82e4b9f0a",
+    "ops/haunt-build/reviews/terra-garment-ward-probe-v5.tap": "972f71fdd8a2a10cec0b7e7fc08e1f5847873b23d3fd5b00b5ba72b3b4d7e254"
+  }
+}

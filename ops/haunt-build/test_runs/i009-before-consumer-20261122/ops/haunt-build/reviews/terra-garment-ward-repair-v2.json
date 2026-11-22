@@ -1,0 +1,29 @@
+{
+  "schema": "haunt-build/terra-garment-ward-repair-v2/1",
+  "status": "FROZEN_FOR_INDEPENDENT_RETEST",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "9f66ad825ebefaf6e9d3cb397d92e442134805b0",
+  "finding": "I009-SOL-SAVED-ROOM-SIGNATURE",
+  "change": "Reject saved non-null signature roomId unequal to store binding roomId; accept null and preserve valid historical phase replay.",
+  "evidence": {
+    "before": "red.tap: 30/31 pass; new check reproduces failure",
+    "after": "green.tap: 57/57 pass; includes unchanged Sol probe and original correctness tests, excluding two historical OBSERVED wrong-behavior cases",
+    "command": "node --test --test-concurrency=1 --test-reporter=tap --test-skip-pattern=OBSERVED gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.test.cjs ops/haunt-build/reviews/terra-garment-ward-probe.cjs ops/haunt-build/reviews/sol-garment-ward-retest-probe.cjs"
+  },
+  "limits": [
+    "Standalone repair only; no consumer acceptance.",
+    "DRAFT and GENUINE_GUESS source unchanged."
+  ],
+  "sha256": {
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.cjs": "8e346dce9a5ef8693f941f5b062170ea5e239576aa68af730b76c6bc4146356f",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.test.cjs": "2a834b42236b99161e6d411de7fc23789844a7b3fdf84f9bd954e1635e1e7b30",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.json": "ce83d71cd614ffd692cd301e338285d52d50783309216db19a993c33a0e81e5e",
+    "ops/haunt-build/reviews/sol-garment-ward-retest.json": "6f927ea80f587a40dde0d2815c13b3d11693ad2fb0762f5a3182e2e6ffa1d6d7",
+    "ops/haunt-build/reviews/sol-garment-ward-retest-probe.cjs": "cc842d5d6304032411f3e9982c8259465f4110d189a210344d0b1a7bd6e14baf",
+    "ops/haunt-build/reviews/terra-garment-ward-repair.json": "f6443f000d2af6b58cf5c836305ca7dc0b91db08cb3472ec679da8aaed62dfd2",
+    "ops/haunt-build/test_runs/i009-room-signature-repair-v2/before-module.cjs": "9f56a1b6f097651b36975b5047912c12c0429b912bb801d0406d3f2f01b3e4d9",
+    "ops/haunt-build/test_runs/i009-room-signature-repair-v2/before-test.cjs": "f96505f565d9bb87ee33a71cfade9d10a3db2867e7db06309bb8be29fd8cd698",
+    "ops/haunt-build/test_runs/i009-room-signature-repair-v2/green.tap": "4bbfc112d2a59462a737b3ae8f583472a4cbef442288a8b4e38ac5f3302b28ad",
+    "ops/haunt-build/test_runs/i009-room-signature-repair-v2/red.tap": "6c8bcde7dd4421f7a6186d74887fda490bc7a31ba46a2baedeabdbb766b06a4e"
+  }
+}

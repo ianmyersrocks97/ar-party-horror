@@ -232,7 +232,9 @@ function commit(rt, plan) {
 function use(rt,actorId,itemId,target) { return commit(rt,prepare(rt,{actorId,itemId,target})); }
 
 // Producers may add only this module's closed status vocabulary; historical events are never rewritten.
-function recordStatus(rt,{subjectType,subjectId,type,sourceId,roomId:room,durationMs,phaseId:phase,metadata={}}) {
+function recordStatus(rt,{subjectType,subjectId,type,sourceId,roomId:room,durationMs,phaseId:phase,metadata={},origin,incomingId},options={}) {
+  const Inbound=require('./garment-ward-runtime.cjs');
+  return Inbound.incoming(rt,{subjectType,subjectId,type},options,options=>{
   requireRunning(rt); ensure(rt);
   if (!STATUS_TYPES.has(type) || !['player','anchor','room'].includes(subjectType) || typeof subjectId!=='string' || !subjectId) fail('Invalid typed status');
   if (subjectType==='player' && !rt.state.players?.[subjectId]) fail('Unknown status participant');
@@ -244,7 +246,10 @@ function recordStatus(rt,{subjectType,subjectId,type,sourceId,roomId:room,durati
     const guard=beforeIncomingStatus(rt,{subjectId,type,sourceId});
     if(guard.blocked)return {applied:false,protectedBy:guard.sourceId,reason:guard.reason||'ward'};
   }
+  const garment=require('./garment-ward-runtime.cjs').block(rt,{subjectType,subjectId,type,sourceId,roomId:room,durationMs,phaseId:phase,metadata,origin,incomingId},options);
+  if(garment)return garment;
   ensure(rt).statuses.push(entry); return clone(entry);
+  });
 }
 function canApplyStatus(rt,{subjectId,type}) {
   requireRunning(rt);

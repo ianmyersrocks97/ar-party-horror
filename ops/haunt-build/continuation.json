@@ -28,11 +28,11 @@
     "evidence": "ops/haunt-build/test_runs/baseline-MCiRgE/summary.json",
     "scope": "Frozen previous engine/scene/sandbox/content regression; not full roster coverage"
   },
-  "lastBrowserEvidence": "ops/haunt-build/test_runs/fisherman-commit-phone-pib6db/result.json",
+  "lastBrowserEvidence": "ops/haunt-build/test_runs/queen-commit-phone-1muo0L/result.json",
   "next": [
-    "Finish H009 independent consumer review, scoped local commit and actual committed checks.",
-    "Integrate independently accepted I009 D56 module through actual typed curse producers.",
-    "Repair independently reproduced P009 Therapist transaction/checkpoint defects before consumer integration."
+    "Commit accepted D56consumer and run actual committed regression plus20 emulatedphone journeys.",
+    "Repair H010snapshot purity residual then independently retest and integrate Dracula actualconsumer.",
+    "Repair I010complete nine-family sourcecontract; P009realbreather consumer and nextprofession entry remain pending."
   ],
   "reviewBlocker": "ENV_BLOCKED: all three bounded Grok attempts produced no usable review, including no-tools inline retry. See reviews/grok-environment-blocker.json. Fix provider before retry; no invented reviewer acceptance.",
   "preciseSourceBlockers": [
@@ -46,7 +46,7 @@
     "Full haunt progression, physical AR alignment, public deployment and Grok acceptance are not verified."
   ],
   "safety": "Preserve unrelated dirty host/phone/mapper/reconstruction files. No git add -A. Reconcile lease owner/task identity before recovery; do not cancel productive workers or unknown processes. Stop this scheduler when no independent eligible work remains and every remaining ID has a precise escalated blocker.",
-  "updatedAt": "2026-11-22T08:05:21.205561+00:00",
+  "updatedAt": "2026-11-22T08:53:39.354835+00:00",
   "queue": {
     "schema": "haunt-promotion/2",
     "migrationBackup": "ops/haunt-build/queue-before-v2-20261122T012753Z.sqlite3",
@@ -208,6 +208,26 @@
       "sha256": "0979e373817de1a4b61967ab5e7bc6c24b594f925f39d0b066638d83d6dc191c",
       "sourceChanges": [],
       "commit": "9f66ad825ebefaf6e9d3cb397d92e442134805b0"
+    },
+    {
+      "scope": "All committed content nonbrowser tests; isolated unimported D56/Therapist excluded",
+      "tests": 689,
+      "passed": 689,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/queen-commit-semantic-cu0Hq3/result.json",
+      "sha256": "db72802df21e4f2f9c28412484c9b15439c5b0fc6dede18ecdb91181bd62f95b",
+      "sourceChanges": [],
+      "commit": "591ab7ae9226940f48780786426a901da78760bd"
+    },
+    {
+      "scope": "Both390px room layouts: Queen and existing Fisherman, support, spatial, Programmer, Hunter, Tattoo and scenario-limit browser journeys; emulated phone",
+      "tests": 18,
+      "passed": 18,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/queen-commit-phone-1muo0L/result.json",
+      "sha256": "e85625eb2e379e071f33381d75fdcf9d63dc5ec9e02aa352131400ef761c4409",
+      "sourceChanges": [],
+      "commit": "591ab7ae9226940f48780786426a901da78760bd"
     }
   ],
   "observedRuns": [
@@ -239,10 +259,10 @@
   ],
   "diagnosisNote": "Nemotron world/web harness output remains incomplete/unvalidated; see reviews/nemotron-world-web-harness-status.json. Root and Sol actual reproductions plus Terra repairs are trusted separately; no fabricated Nemotron acceptance.",
   "activeWorkers": {
-    "root": "Queen integration gate, scoped commit preparation; D56 consumer integration queued",
-    "Terra": "Queen v2 sealed186/186, available for Therapist v2 independent review",
-    "Sol": "H6 source contract then Queen v2 independent retest",
-    "Luna": "Therapist v2 saved-ledger coherence repair"
+    "root": "D56 consumer integration after verified Queen commit",
+    "Terra": "H010 isolated Dracula author",
+    "Luna": "I010 isolated crossing ward author",
+    "Sol": "Independent source/runtime review as authors freeze"
   },
   "evidencePreservation": "ops/haunt-build/test_runs/robot-evidence-20261122/summary.json",
   "lastCommittedCandidate": "9f66ad825ebefaf6e9d3cb397d92e442134805b0",

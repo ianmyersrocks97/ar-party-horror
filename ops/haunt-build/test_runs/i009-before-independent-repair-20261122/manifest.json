@@ -1,0 +1,30 @@
+{
+  "at": "2026-11-22T07:18:16.926578+00:00",
+  "files": {
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.cjs": {
+      "sha256": "62770070d347bbfe7bcce1f8a29637232d665cb577742ff7a499dd68378a2185",
+      "archive": "ops/haunt-build/test_runs/i009-before-independent-repair-20261122/garment-ward-items.cjs"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.json": {
+      "sha256": "ce83d71cd614ffd692cd301e338285d52d50783309216db19a993c33a0e81e5e",
+      "archive": "ops/haunt-build/test_runs/i009-before-independent-repair-20261122/garment-ward-items.json"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.test.cjs": {
+      "sha256": "116758cae77e25f1d84a706fa7e6616a65f9bdda5402fe28be0ad3d4a1efa67b",
+      "archive": "ops/haunt-build/test_runs/i009-before-independent-repair-20261122/garment-ward-items.test.cjs"
+    },
+    "ops/haunt-build/reviews/luna-garment-ward-author.json": {
+      "sha256": "0a92955e26e53c7f04196e2cd8f7a8a13a4d4af107502b3b13c45c53d7f29d5f",
+      "archive": "ops/haunt-build/test_runs/i009-before-independent-repair-20261122/luna-garment-ward-author.json"
+    },
+    "ops/haunt-build/reviews/terra-garment-ward-review.json": {
+      "sha256": "1b2036e7d131de710e40959e90a96e494cca3b1c6d38468d6fc24f62b29a3e12",
+      "archive": "ops/haunt-build/test_runs/i009-before-independent-repair-20261122/terra-garment-ward-review.json"
+    },
+    "ops/haunt-build/reviews/terra-garment-ward-probe.cjs": {
+      "sha256": "df31cd802e1f2d0751101fe145b3ccc1fec2f06ce6d1f7ef6a65853a22570e1c",
+      "archive": "ops/haunt-build/test_runs/i009-before-independent-repair-20261122/terra-garment-ward-probe.cjs"
+    }
+  },
+  "note": "Original source, author evidence and independent changes-requested diagnosis; no source repair started."
+}

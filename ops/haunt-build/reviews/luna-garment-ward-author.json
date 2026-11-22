@@ -1,0 +1,65 @@
+﻿{
+    "schema":  "haunt-garment-ward-author-review/1",
+    "job":  "I-009-garment-ward",
+    "sourceEntry":  "item_rule:D56",
+    "status":  "AUTHOR_FROZEN_FOR_REVIEW",
+    "source":  {
+                   "master":  "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+                   "masterSha256":  "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+                   "line":  113,
+                   "rowSha256":  "5484efb8879b639209a6462a27ac93b660cc32486a281d9305e5358209f8ba13",
+                   "sourceStatus":  "DRAFT proposal",
+                   "provenance":  "GENUINE_GUESS",
+                   "implementedClause":  "Worn Garment Token blocks the first incoming curse against its wearer once per actor per source haunt; 1 use, 0 cost, passive until spent."
+               },
+    "implementation":  {
+                           "files":  {
+                                         "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.cjs":  "62770070d347bbfe7bcce1f8a29637232d665cb577742ff7a499dd68378a2185",
+                                         "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.json":  "ce83d71cd614ffd692cd301e338285d52d50783309216db19a993c33a0e81e5e",
+                                         "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.test.cjs":  "116758cae77e25f1d84a706fa7e6616a65f9bdda5402fe28be0ad3d4a1efa67b"
+                                     },
+                           "api":  [
+                                       "setup(rt)",
+                                       "beginHaunt(rt)",
+                                       "reset(rt)",
+                                       "validateState(rt, candidate)",
+                                       "snapshot(rt, actorId)",
+                                       "queryIncomingCurse(rt, request)",
+                                       "prepareBlock(rt, request)",
+                                       "commitBlock(rt, opaquePlan)",
+                                       "acceptIncomingCurse(rt, request)"
+                                   ],
+                           "integrationContract":  "Root must call prepare/commit from the trusted incoming typed-curse pipeline before applying the curse; a true commit receipt means suppress that exact incoming curse. Persist the receipt/item spend synchronously before fallible downstream callbacks. This isolated module is not imported by runtime/catalog and does not claim production playability.",
+                           "lifecycle":  "Per actor and campaign runId+sourceHauntId, phase changes do not reset the protection; explicit new-haunt begin resets only the budget, never item stock. If campaign authority is absent, standalone stateId+generation is used. Malformed present campaign authority fails closed.",
+                           "privacy":  "snapshot exposes only the requesting actor\u0027s worn D56 ids and own spent flag; no public events or curse details are emitted.",
+                           "limits":  [
+                                          "Only typed incoming curse statuses are guarded; existing curses are not cleansed.",
+                                          "Runtime integration must use canonical actor inventory and worn item state.",
+                                          "D56 remains DRAFT/GENUINE_GUESS and is not user-locked."
+                                      ]
+                       },
+    "verification":  {
+                         "command":  "node --test gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.test.cjs",
+                         "result":  "PASS: 20 tests, 0 failures",
+                         "rawLog":  "ops/haunt-build/reviews/luna-garment-ward-tests.tap",
+                         "rawLogSha256":  "4c6ab0e16f4debe3b8e3f56c33873ee3605d585ecf0e2d9feab2906f14c4ba7c",
+                         "covers":  [
+                                        "source row and master hash",
+                                        "pure eligibility query and successful charge/block",
+                                        "wrong status/source and unworn rejection",
+                                        "actor-haunt budget, multiple copies, rewear, phase change, reconnect",
+                                        "downed/disconnected participant eligibility",
+                                        "forward clock and rollback rejection",
+                                        "stale actor/item/phase/room/generation/reset plan rejection",
+                                        "opaque plan forgery, foreign runtime, replay, and one-use",
+                                        "callback retry receipt and STOP behavior",
+                                        "JSON checkpoint restore and malformed checkpoint rejection",
+                                        "incoming-id signature binding",
+                                        "existing curse preservation",
+                                        "new-haunt reset without stock refill",
+                                        "private snapshot and terminal inertness",
+                                        "non-writable item/ledger atomicity and explicit stale-phase no-charge"
+                                    ]
+                     },
+    "reviewRequest":  "Independent source/runtime review required before root integration; no full-entry acceptance claimed."
+}

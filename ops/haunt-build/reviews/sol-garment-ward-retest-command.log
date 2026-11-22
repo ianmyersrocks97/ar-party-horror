@@ -1,0 +1,375 @@
+Started 2026-11-22T07:26:58.036290+00:00
+HEAD_BEFORE=9f66ad825ebefaf6e9d3cb397d92e442134805b0
+WATCH_BEFORE={"gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779", "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "40ae42b40e3d45d6c6a07fb8c725a95a65242e5018f463ab6d242e74f73f8ccd", "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3", "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.cjs": "9f56a1b6f097651b36975b5047912c12c0429b912bb801d0406d3f2f01b3e4d9", "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.json": "ce83d71cd614ffd692cd301e338285d52d50783309216db19a993c33a0e81e5e", "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.test.cjs": "f96505f565d9bb87ee33a71cfade9d10a3db2867e7db06309bb8be29fd8cd698", "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e", "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d", "gameplay-dev/minotaur-scene/sandbox/content/item-effects-batch2.json": "f3041bc1d378f8c211e6522adeb7feecdb209fb150c587afca0f7a9c7f422af7", "gameplay-dev/minotaur-scene/sandbox/content/item-effects-data.json": "3e845159f87ea64e063b9c400a9ca03aedbcdd46b4540f7a4ee6150838af9924", "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053", "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8", "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.json": "3ed59a33c0c6f1806f43e613ed208a7f088d124967df65a1a6548b6ca6957688", "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.json": "6390face1bdb3fb4e6708b7b0c1afba4bcd548f6b2fdd5c901d8f3e338f4ce53", "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.json": "e592cd7105a03238c41dd8ceaf10884677f16cb050090220a404ce410959f44a", "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "be5e433eb51d51a8d08a8a8e1b2c1256b7d62aea114c4e2ccf83b02b0bebdd60", "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453", "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16", "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db", "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670", "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441", "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a", "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b", "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc", "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7", "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99", "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb", "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb", "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "29317a7aa036c028b58cc9dbc7960c7ede7593784e666e1dee3d51c1f60b31d2", "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c", "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e", "ops/haunt-build/reviews/sol-i009-source-contract.json": "649f303fa5cec51ad04b3800f201be4c63c8f2e4c96486dd03376cd7a458043a", "ops/haunt-build/reviews/terra-garment-ward-probe.cjs": "df31cd802e1f2d0751101fe145b3ccc1fec2f06ce6d1f7ef6a65853a22570e1c", "ops/haunt-build/reviews/terra-garment-ward-repair.json": "f6443f000d2af6b58cf5c836305ca7dc0b91db08cb3472ec679da8aaed62dfd2", "ops/haunt-build/reviews/terra-garment-ward-review.json": "1b2036e7d131de710e40959e90a96e494cca3b1c6d38468d6fc24f62b29a3e12"}
+COMMAND=["node", "--test", "--test-concurrency=1", "--test-reporter=tap", "--test-skip-pattern=OBSERVED", "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.test.cjs", "ops/haunt-build/reviews/terra-garment-ward-probe.cjs", "ops/haunt-build/reviews/sol-garment-ward-retest-probe.cjs"]
+TAP version 13
+# Subtest: D56 source row, source status, and corrected UTF-8 hash remain explicit
+ok 1 - D56 source row, source status, and corrected UTF-8 hash remain explicit
+  ---
+  duration_ms: 2.5715
+  type: 'test'
+  ...
+# Subtest: query is pure, reports eligible worn instance, and commit blocks exactly one curse without cost or public event
+ok 2 - query is pure, reports eligible worn instance, and commit blocks exactly one curse without cost or public event
+  ---
+  duration_ms: 2.3714
+  type: 'test'
+  ...
+# Subtest: passive wear is required; carrying alone, another status type, and unknown curse source do not consume
+ok 3 - passive wear is required; carrying alone, another status type, and unknown curse source do not consume
+  ---
+  duration_ms: 0.628
+  type: 'test'
+  ...
+# Subtest: one actor-haunt budget covers multiple copies, rewear, reconnect, and phase changes
+ok 4 - one actor-haunt budget covers multiple copies, rewear, reconnect, and phase changes
+  ---
+  duration_ms: 11.0103
+  type: 'test'
+  ...
+# Subtest: separate actors receive separate once-per-haunt budgets
+ok 5 - separate actors receive separate once-per-haunt budgets
+  ---
+  duration_ms: 0.5055
+  type: 'test'
+  ...
+# Subtest: downed or disconnected status target is not excluded by an invented living-only rule
+ok 6 - downed or disconnected status target is not excluded by an invented living-only rule
+  ---
+  duration_ms: 0.3797
+  type: 'test'
+  ...
+# Subtest: a plan tolerates forward clock progress but rejects rollback with no partial mutation
+ok 7 - a plan tolerates forward clock progress but rejects rollback with no partial mutation
+  ---
+  duration_ms: 0.4708
+  type: 'test'
+  ...
+# Subtest: stale actor, item, phase, room, generation, or reset authority cannot spend
+ok 8 - stale actor, item, phase, room, generation, or reset authority cannot spend
+  ---
+  duration_ms: 1.6292
+  type: 'test'
+  ...
+# Subtest: forged, JSON-restored, foreign-runtime, and duplicate plans are rejected
+ok 9 - forged, JSON-restored, foreign-runtime, and duplicate plans are rejected
+  ---
+  duration_ms: 0.3785
+  type: 'test'
+  ...
+# Subtest: stored blocked receipt survives callback failure, phase cleanup, STOP, and retry without another spend
+ok 10 - stored blocked receipt survives callback failure, phase cleanup, STOP, and retry without another spend
+  ---
+  duration_ms: 0.4912
+  type: 'test'
+  ...
+# Subtest: JSON checkpoint restore preserves spent stock and exact blocked-event receipt without a live plan
+ok 11 - JSON checkpoint restore preserves spent stock and exact blocked-event receipt without a live plan
+  ---
+  duration_ms: 0.6599
+  type: 'test'
+  ...
+# Subtest: reusing an incoming ID for different status content cannot replay a blocked receipt
+ok 12 - reusing an incoming ID for different status content cannot replay a blocked receipt
+  ---
+  duration_ms: 0.3689
+  type: 'test'
+  ...
+# Subtest: an already-recorded curse is not cleansed by a later incoming block
+ok 13 - an already-recorded curse is not cleansed by a later incoming block
+  ---
+  duration_ms: 0.1709
+  type: 'test'
+  ...
+# Subtest: a genuine new haunt resets the actor budget while phase changes do not
+ok 14 - a genuine new haunt resets the actor budget while phase changes do not
+  ---
+  duration_ms: 0.3972
+  type: 'test'
+  ...
+# Subtest: malformed campaign authority and malformed checkpoints fail pure validation
+ok 15 - malformed campaign authority and malformed checkpoints fail pure validation
+  ---
+  duration_ms: 0.2627
+  type: 'test'
+  ...
+# Subtest: snapshot is actor-private and terminal snapshots are inert
+ok 16 - snapshot is actor-private and terminal snapshots are inert
+  ---
+  duration_ms: 0.2577
+  type: 'test'
+  ...
+# Subtest: beginning a new haunt cannot use malformed state to silently erase its budget
+ok 17 - beginning a new haunt cannot use malformed state to silently erase its budget
+  ---
+  duration_ms: 0.2237
+  type: 'test'
+  ...
+# Subtest: reset revokes a pending replay plan but a newly prepared retry returns its committed receipt
+ok 18 - reset revokes a pending replay plan but a newly prepared retry returns its committed receipt
+  ---
+  duration_ms: 0.2999
+  type: 'test'
+  ...
+# Subtest: non-writable stock or checkpoint ledger rejects before any partial spend
+ok 19 - non-writable stock or checkpoint ledger rejects before any partial spend
+  ---
+  duration_ms: 0.3553
+  type: 'test'
+  ...
+# Subtest: a request explicitly bound to an old phase is rejected before item or ledger mutation
+ok 20 - a request explicitly bound to an old phase is rejected before item or ledger mutation
+  ---
+  duration_ms: 0.1222
+  type: 'test'
+  ...
+# Subtest: pending plans reject identical actor, item and room replacement
+ok 21 - pending plans reject identical actor, item and room replacement
+  ---
+  duration_ms: 0.2654
+  type: 'test'
+  ...
+# Subtest: conflicting room identity and zero duration do not charge
+ok 22 - conflicting room identity and zero duration do not charge
+  ---
+  duration_ms: 0.1756
+  type: 'test'
+  ...
+# Subtest: nonwritable ledger length causes no partial item debit
+ok 23 - nonwritable ledger length causes no partial item debit
+  ---
+  duration_ms: 0.1875
+  type: 'test'
+  ...
+# Subtest: restored receipt verifies consumed item, actor and status provenance while allowing transfer
+ok 24 - restored receipt verifies consumed item, actor and status provenance while allowing transfer
+  ---
+  duration_ms: 0.3715
+  type: 'test'
+  ...
+# Subtest: global incoming ID collisions do not spend another actor token
+ok 25 - global incoming ID collisions do not spend another actor token
+  ---
+  duration_ms: 0.2763
+  type: 'test'
+  ...
+# Subtest: same campaign haunt budget survives scenario and phase rebind
+ok 26 - same campaign haunt budget survives scenario and phase rebind
+  ---
+  duration_ms: 0.1849
+  type: 'test'
+  ...
+# Subtest: canonical both-room fixture identity and advancing-clock commit remain valid
+ok 27 - canonical both-room fixture identity and advancing-clock commit remain valid
+  ---
+  duration_ms: 2.0763
+  type: 'test'
+  ...
+# Subtest: malformed metadata and clock-time actor replacement fail without spending
+ok 28 - malformed metadata and clock-time actor replacement fail without spending
+  ---
+  duration_ms: 0.3099
+  type: 'test'
+  ...
+# Subtest: equal replacement of authoritative ledger invalidates pending plan
+ok 29 - equal replacement of authoritative ledger invalidates pending plan
+  ---
+  duration_ms: 0.3487
+  type: 'test'
+  ...
+# Subtest: one captured prepare time rejects later rollback without query-side clock effects
+ok 30 - one captured prepare time rejects later rollback without query-side clock effects
+  ---
+  duration_ms: 0.9197
+  type: 'test'
+  ...
+# Subtest: literal UTF8 row/hash, DRAFT/GENUINE_GUESS, exact source stock/cost/passive
+ok 31 - literal UTF8 row/hash, DRAFT/GENUINE_GUESS, exact source stock/cost/passive
+  ---
+  duration_ms: 2.2475
+  type: 'test'
+  ...
+# Subtest: both real room fixtures: pure queries, downed/disconnected wearer, advance clock, exact retry and unrelated next curse
+ok 32 - both real room fixtures: pure queries, downed/disconnected wearer, advance clock, exact retry and unrelated next curse
+  ---
+  duration_ms: 4.0965
+  type: 'test'
+  ...
+# Subtest: 01 all unavailable write targets fail before stock/ledger mutation
+ok 33 - 01 all unavailable write targets fail before stock/ledger mutation
+  ---
+  duration_ms: 1.5931
+  type: 'test'
+  ...
+# Subtest: 02 every equal-clone identity replacement invalidates, including clock reentrancy
+ok 34 - 02 every equal-clone identity replacement invalidates, including clock reentrancy
+  ---
+  duration_ms: 2.1815
+  type: 'test'
+  ...
+# Subtest: 03 conflicting physical room aliases/request/subject reject before spend
+ok 35 - 03 conflicting physical room aliases/request/subject reject before spend
+  ---
+  duration_ms: 0.4206
+  type: 'test'
+  ...
+# Subtest: 04 zero/negative/fractional/overflow duration and invalid clocks cannot consume
+ok 36 - 04 zero/negative/fractional/overflow duration and invalid clocks cannot consume
+  ---
+  duration_ms: 0.4729
+  type: 'test'
+  ...
+# Subtest: 05 checkpoint consistency and provenance reject bad shape with pure validation; valid transfer/restore works
+ok 37 - 05 checkpoint consistency and provenance reject bad shape with pure validation; valid transfer/restore works
+  ---
+  duration_ms: 1.3839
+  type: 'test'
+  ...
+# Subtest: 06 global incoming-ID collision checked both prepare and final commit
+ok 38 - 06 global incoming-ID collision checked both prepare and final commit
+  ---
+  duration_ms: 0.457
+  type: 'test'
+  ...
+# Subtest: 07 beginHaunt same-haunt scenario/phase rebind retains actor budget and revokes old plans
+ok 39 - 07 beginHaunt same-haunt scenario/phase rebind retains actor budget and revokes old plans
+  ---
+  duration_ms: 0.9606
+  type: 'test'
+  ...
+# Subtest: typed/worn/stock/source gates and malformed campaign authority have no query-side setup
+ok 40 - typed/worn/stock/source gates and malformed campaign authority have no query-side setup
+  ---
+  duration_ms: 0.5533
+  type: 'test'
+  ...
+# Subtest: opaque plans reject serialization/foreign runtime/replay and lifecycle/reset reentrancy
+ok 41 - opaque plans reject serialization/foreign runtime/replay and lifecycle/reset reentrancy
+  ---
+  duration_ms: 0.4845
+  type: 'test'
+  ...
+# Subtest: terminal read projection has no receipt/private IDs and duplicate retry after STOP is inert
+ok 42 - terminal read projection has no receipt/private IDs and duplicate retry after STOP is inert
+  ---
+  duration_ms: 0.5078
+  type: 'test'
+  ...
+# Subtest: saved signature explicit room must agree with its bound physical room
+not ok 43 - saved signature explicit room must agree with its bound physical room
+  ---
+  duration_ms: 0.6406
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\reviews\\sol-garment-ward-retest-probe.cjs:22:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\reviews\sol-garment-ward-retest-probe.cjs:22:324)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: canonical UTF8 row and metadata exactly match source
+ok 44 - canonical UTF8 row and metadata exactly match source
+  ---
+  duration_ms: 1.8472
+  type: 'test'
+  ...
+# Subtest: repeated pure queries consume nothing; accepted block receipt replays
+ok 45 - repeated pure queries consume nothing; accepted block receipt replays
+  ---
+  duration_ms: 3.584
+  type: 'test'
+  ...
+# Subtest: equal-clone actor replacement invalidates plan
+ok 46 - equal-clone actor replacement invalidates plan
+  ---
+  duration_ms: 0.5521
+  type: 'test'
+  ...
+# Subtest: equal-clone item replacement invalidates plan
+ok 47 - equal-clone item replacement invalidates plan
+  ---
+  duration_ms: 0.2239
+  type: 'test'
+  ...
+# Subtest: equal-clone room replacement invalidates plan
+ok 48 - equal-clone room replacement invalidates plan
+  ---
+  duration_ms: 0.2986
+  type: 'test'
+  ...
+# Subtest: inconsistent explicit room aliases cannot authorize block
+ok 49 - inconsistent explicit room aliases cannot authorize block
+  ---
+  duration_ms: 0.1696
+  type: 'test'
+  ...
+# Subtest: zero duration expired curse cannot consume garment
+ok 50 - zero duration expired curse cannot consume garment
+  ---
+  duration_ms: 0.2036
+  type: 'test'
+  ...
+# Subtest: nonwritable array length cannot cause partial stock mutation
+ok 51 - nonwritable array length cannot cause partial stock mutation
+  ---
+  duration_ms: 0.4645
+  type: 'test'
+  ...
+# Subtest: restored ledger must agree with actual used item and player
+ok 52 - restored ledger must agree with actual used item and player
+  ---
+  duration_ms: 0.424
+  type: 'test'
+  ...
+# Subtest: downed wearer can block; unrelated source cannot spend
+ok 53 - downed wearer can block; unrelated source cannot spend
+  ---
+  duration_ms: 0.3476
+  type: 'test'
+  ...
+# Subtest: one incoming ID cannot be reused across actors to corrupt ledger
+ok 54 - one incoming ID cannot be reused across actors to corrupt ledger
+  ---
+  duration_ms: 0.3132
+  type: 'test'
+  ...
+# Subtest: same authoritative campaign haunt survives scenario transition without budget refill
+ok 55 - same authoritative campaign haunt survives scenario transition without budget refill
+  ---
+  duration_ms: 0.3466
+  type: 'test'
+  ...
+# Subtest: checkpoint rejects a receipt signature with invalid status provenance
+ok 56 - checkpoint rejects a receipt signature with invalid status provenance
+  ---
+  duration_ms: 0.3293
+  type: 'test'
+  ...
+1..56
+# tests 56
+# suites 0
+# pass 55
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 349.5799
+
+EXIT=1
+
+BOUNDED_CONFIRM_COMMAND=["node", "-e", "const G=require('./gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.cjs');const rt={room:{id:'room-a'},now:()=>1000,state:{id:'session',scenarioId:'H1',generation:1,roomId:'room-a',phaseId:'p',lifecycle:'RUNNING',players:{p1:{id:'p1',connected:true,health:100,nodeRole:'hall',inventory:['g1']}},items:{g1:{id:'g1',typeId:'D56',owner:'p1',uses:1,spent:false,worn:true}}}};G.setup(rt);const req={incomingId:'evt',subjectType:'player',subjectId:'p1',type:'curse',sourceId:'DEV-STIMULUS',origin:{kind:'dev-stimulus',id:'evt'},roomId:'room-a'};G.acceptIncomingCurse(rt,req);const saved=structuredClone(rt.state.garmentWardItems),sig=JSON.parse(saved.used[0].signature);sig.roomId='foreign-room';saved.used[0].signature=JSON.stringify(sig);console.log(JSON.stringify({boundRoom:saved.binding.roomId,receiptRoom:sig.roomId,validatorAccepted:G.validateState(rt,saved)}));try{G.queryIncomingCurse(rt,{...req,roomId:'foreign-room'});}catch(e){console.log('Admission rejects same foreign room: '+e.message)}"]
+{"boundRoom":"room-a","receiptRoom":"foreign-room","validatorAccepted":true}
+Admission rejects same foreign room: Incoming curse belongs to a different room
+CONFIRM_EXIT=0
+WATCH_AFTER={"gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779", "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "40ae42b40e3d45d6c6a07fb8c725a95a65242e5018f463ab6d242e74f73f8ccd", "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3", "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.cjs": "9f56a1b6f097651b36975b5047912c12c0429b912bb801d0406d3f2f01b3e4d9", "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.json": "ce83d71cd614ffd692cd301e338285d52d50783309216db19a993c33a0e81e5e", "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.test.cjs": "f96505f565d9bb87ee33a71cfade9d10a3db2867e7db06309bb8be29fd8cd698", "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e", "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d", "gameplay-dev/minotaur-scene/sandbox/content/item-effects-batch2.json": "f3041bc1d378f8c211e6522adeb7feecdb209fb150c587afca0f7a9c7f422af7", "gameplay-dev/minotaur-scene/sandbox/content/item-effects-data.json": "3e845159f87ea64e063b9c400a9ca03aedbcdd46b4540f7a4ee6150838af9924", "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053", "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8", "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.json": "3ed59a33c0c6f1806f43e613ed208a7f088d124967df65a1a6548b6ca6957688", "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.json": "6390face1bdb3fb4e6708b7b0c1afba4bcd548f6b2fdd5c901d8f3e338f4ce53", "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.json": "e592cd7105a03238c41dd8ceaf10884677f16cb050090220a404ce410959f44a", "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "be5e433eb51d51a8d08a8a8e1b2c1256b7d62aea114c4e2ccf83b02b0bebdd60", "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453", "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16", "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db", "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670", "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441", "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a", "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b", "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc", "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7", "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99", "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb", "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb", "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "29317a7aa036c028b58cc9dbc7960c7ede7593784e666e1dee3d51c1f60b31d2", "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c", "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e", "ops/haunt-build/reviews/sol-i009-source-contract.json": "649f303fa5cec51ad04b3800f201be4c63c8f2e4c96486dd03376cd7a458043a", "ops/haunt-build/reviews/terra-garment-ward-probe.cjs": "df31cd802e1f2d0751101fe145b3ccc1fec2f06ce6d1f7ef6a65853a22570e1c", "ops/haunt-build/reviews/terra-garment-ward-repair.json": "f6443f000d2af6b58cf5c836305ca7dc0b91db08cb3472ec679da8aaed62dfd2", "ops/haunt-build/reviews/terra-garment-ward-review.json": "1b2036e7d131de710e40959e90a96e494cca3b1c6d38468d6fc24f62b29a3e12"}
+SOURCE_CHANGES=[]
+HEAD_AFTER=9f66ad825ebefaf6e9d3cb397d92e442134805b0
+FINISHED=2026-11-22T07:27:31.782604+00:00

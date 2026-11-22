@@ -13,8 +13,8 @@ function entry(r){return {runtime:r.rt,opened:1000,tokens:new Map(r.ids.map((act
 function own(rt,id){return rt.snapshot(id).players[id].playerSupport;}
 
 test('D202/D245 append after exact102 prior placements with source costs and targets',()=>{
- assert.equal(C.itemTypes.length,77);assert.equal(C.instanceIds.length,104);assert.equal(C.EIGHTH_ROSTER_INSTANCE_IDS.length,102);assert.deepEqual(C.instanceIds.slice(0,102),C.EIGHTH_ROSTER_INSTANCE_IDS);
- assert.deepEqual(C.instanceIds.slice(102).map(x=>x.typeId),['D202','D245']);
+ assert.equal(C.itemTypes.length,78);assert.equal(C.instanceIds.length,105);assert.equal(C.EIGHTH_ROSTER_INSTANCE_IDS.length,102);assert.deepEqual(C.instanceIds.slice(0,102),C.EIGHTH_ROSTER_INSTANCE_IDS);
+ assert.deepEqual(C.instanceIds.slice(102,104).map(x=>x.typeId),['D202','D245']);
  for(const id of ['D202','D245']){const row=C.itemDefinition(id);assert.equal(row.cost,10);assert.equal(row.uses,2);assert.equal(row.cooldownMs,30000);assert.equal(row.playerSupportEffect,true);assert.equal(row.status,'DRAFT');}
 });
 for(const room of layouts){
@@ -75,7 +75,7 @@ for(const room of layouts){
  });
  test(`exact102 old layout migrates without changing saved bytes or old placements: ${room.roomId}`,t=>{
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'support-migrate-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));const old=S.fixture(room);old.instances=old.instances.slice(0,102);old.revision=9;old.instances[0].offsetMeters=[.12,.15,.25];fs.mkdirSync(path.join(root,'content'));const file=path.join(root,'content',room.roomId+'.json'),bytes=JSON.stringify(old);fs.writeFileSync(file,bytes);
-  const next=S.readLayout(root,room.roomId,room);assert.equal(next.instances.length,104);assert.deepEqual(next.instances.slice(0,102),old.instances);assert.equal(next.revision,9);assert.equal(fs.readFileSync(file,'utf8'),bytes);assert.equal(S.saveLayout(root,room.roomId,next,room).revision,10);
+  const next=S.readLayout(root,room.roomId,room);assert.equal(next.instances.length,105);assert.deepEqual(next.instances.slice(0,102),old.instances);assert.equal(next.revision,9);assert.equal(fs.readFileSync(file,'utf8'),bytes);assert.equal(S.saveLayout(root,room.roomId,next,room).revision,10);
   const bad=structuredClone(old);bad.instances[1].id=bad.instances[0].id;fs.writeFileSync(file,JSON.stringify(bad));assert.throws(()=>S.readLayout(root,room.roomId,room),/Duplicate|unknown/);
  });
 }

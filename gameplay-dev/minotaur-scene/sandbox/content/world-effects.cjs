@@ -87,7 +87,9 @@ function canApplyStatus(rt, { subjectType, subjectId, type }) {
   if (subjectType === 'anchor' && CLEAN_TYPES.has(type) && isAnchorClean(rt, subjectId)) return false;
   return true;
 }
-function applyStatus(rt, { subjectType, subjectId, type, sourceId, durationMs, phaseId, metadata = {}, origin }) {
+function applyStatus(rt, { subjectType, subjectId, type, sourceId, durationMs, phaseId, roomId, metadata = {}, origin, incomingId }, options = {}) {
+  const Inbound=require('./garment-ward-runtime.cjs');
+  return Inbound.incoming(rt,{subjectType,subjectId,type},options,options=>{
   requireRunning(rt);
   const world = ensureWorldEffects(rt);
   if (!canApplyStatus(rt, { subjectType, subjectId, type })) return { applied: false, reason: 'protected' };
@@ -99,12 +101,15 @@ function applyStatus(rt, { subjectType, subjectId, type, sourceId, durationMs, p
   if (durationMs !== undefined && (!Number.isFinite(durationMs) || durationMs < 0)) fail('Invalid status duration');
   if (phaseId !== undefined && typeof phaseId !== 'string') fail('Invalid phase status lifetime');
   if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) fail('Invalid status metadata');
+  const garment = require('./garment-ward-runtime.cjs').block(rt, {subjectType,subjectId,type,sourceId,durationMs,phaseId,roomId,metadata,origin,incomingId}, options);
+  if (garment) return garment;
   const effect = { subjectType, subjectId, type, sourceId, metadata: clone(metadata) };
   if (durationMs !== undefined) effect.expiresAt = rt.now() + durationMs;
   if (phaseId !== undefined) effect.phaseId = phaseId;
   world.statuses.push(effect);
-  rt.event('world-status-applied', subjectId, { type, sourceId, ...(devStimulus ? { simulated: true, stimulusId: origin.id } : {}), ...(effect.expiresAt !== undefined ? { expiresAt: effect.expiresAt } : {}), ...(phaseId ? { phaseId } : {}) });
+  rt.event('world-status-applied', subjectId, { statusType: type, sourceId, ...(devStimulus ? { simulated: true, stimulusId: origin.id } : {}), ...(effect.expiresAt !== undefined ? { expiresAt: effect.expiresAt } : {}), ...(phaseId ? { phaseId } : {}) });
   return { applied: true, effect };
+  });
 }
 function endStatus(rt, { subjectType, subjectId, type, sourceId }) {
   requireRunning(rt);

@@ -1,45 +1,45 @@
 {
   "schema": "haunt-local-candidate-receipt/1",
-  "at": "2026-11-22T07:20:11.308253+00:00",
+  "at": "2026-11-22T08:28:52.808436+00:00",
   "workspace": "D:\\AR-Party-Horror",
   "branch": "build/haunt-full-roster-20261121",
-  "commit": "9f66ad825ebefaf6e9d3cb397d92e442134805b0",
-  "previousCommit": "1925aef6dbd7154d79070fe49889888c25883c72",
-  "scope": "P008 Fisherman T1/T2 in-app quiet rest consumer; T3 heartbeat pending",
+  "commit": "591ab7ae9226940f48780786426a901da78760bd",
+  "previousCommit": "9f66ad825ebefaf6e9d3cb397d92e442134805b0",
+  "scope": "H009 Queen paid vent-only consumer; no later phase completion",
   "registry": {
     "itemTypes": 77,
     "placements": 104,
     "professions": 38,
-    "finaleSlices": 11
+    "finaleSlices": 12
   },
-  "review": "ops/haunt-build/reviews/sol-fisherman-consumer-retest.json",
-  "reviewSha256": "574db6bdd9164378a729466935b24587f232b3d0dc39c09a5aa01d2ebfda0609",
+  "review": "ops/haunt-build/reviews/sol-queen-architecture-retest.json",
+  "reviewSha256": "da1c2e09d0adcdc7eb23a12ea83526bcd3da9e44124f15f7519bd1b06e74fd27",
   "actualCommittedChecks": [
     {
-      "scope": "All committed tracked content nonbrowser tests; isolated unimported Queen/D56 excluded",
-      "tests": 635,
-      "passed": 635,
+      "scope": "All committed content nonbrowser tests; isolated unimported D56/Therapist excluded",
+      "tests": 689,
+      "passed": 689,
       "failed": 0,
-      "evidence": "ops/haunt-build/test_runs/fisherman-commit-semantic-rrjAUf/result.json",
-      "sha256": "d5045d6f4397a68322f47207ec47ba274aac6e95efec48e0959d4c52ae0189cd",
+      "evidence": "ops/haunt-build/test_runs/queen-commit-semantic-cu0Hq3/result.json",
+      "sha256": "db72802df21e4f2f9c28412484c9b15439c5b0fc6dede18ecdb91181bd62f95b",
       "sourceChanges": [],
-      "commit": "9f66ad825ebefaf6e9d3cb397d92e442134805b0"
+      "commit": "591ab7ae9226940f48780786426a901da78760bd"
     },
     {
-      "scope": "Both390px phone layouts: Fisherman, player support, spatial items, Programmer, Hunter, Tattoo and scenario limits; emulated, not physical phone",
-      "tests": 16,
-      "passed": 16,
+      "scope": "Both390px room layouts: Queen and existing Fisherman, support, spatial, Programmer, Hunter, Tattoo and scenario-limit browser journeys; emulated phone",
+      "tests": 18,
+      "passed": 18,
       "failed": 0,
-      "evidence": "ops/haunt-build/test_runs/fisherman-commit-phone-pib6db/result.json",
-      "sha256": "0979e373817de1a4b61967ab5e7bc6c24b594f925f39d0b066638d83d6dc191c",
+      "evidence": "ops/haunt-build/test_runs/queen-commit-phone-1muo0L/result.json",
+      "sha256": "e85625eb2e379e071f33381d75fdcf9d63dc5ec9e02aa352131400ef761c4409",
       "sourceChanges": [],
-      "commit": "9f66ad825ebefaf6e9d3cb397d92e442134805b0"
+      "commit": "591ab7ae9226940f48780786426a901da78760bd"
     }
   ],
-  "integrationReceipt": "ops/haunt-build/reviews/root-fisherman-integration.json",
-  "evidencePreservation": "ops/haunt-build/test_runs/p008-postcommit-phone-preservation-20261122/preservation.json",
+  "integrationReceipt": "ops/haunt-build/reviews/root-queen-integration.json",
+  "evidencePreservation": "ops/haunt-build/test_runs/h009-postcommit-phone-preservation-20261122/queen-commit-phone-preservation.json",
   "limits": [
-    "Grok ENV_BLOCKED; 0 SYSTEM_VERIFIED; no fabricated earned per-entry proof.",
+    "Grok ENV_BLOCKED;0 SYSTEM_VERIFIED; registry does not mint per-entry proof.",
     "No persistent preview restart, push, public release or physical-phone verification."
   ]
 }

@@ -86,6 +86,11 @@ for(const row of require('./player-support-items.json').items){
   if(itemTypes.some(t=>t.id===row.id))throw Error(`Duplicate support item ${row.id}`);
   itemTypes.push({id:row.id,name:row.name,status:row.status,uses:row.uses,cooldownMs:row.cooldownMs,cost:row.sanityCost,targets:[row.id==='D202'?'anchor-group':'self'],eligibleScenarios:'any',source:`${row.source.file}:${row.source.line}`,effect:row.id==='D202'?'Other connected teammates at your anchor gain 10 Sanity and cannot be panicked for 20s.':'Clear one active curse from yourself.',effectKey:row.operation,playerSupportEffect:true,blockedClauses:[]});
 }
+const NINTH_ROSTER_TYPES=itemTypes.map(t=>t.id);
+for(const row of require('./garment-ward-items.json').items){
+  if(itemTypes.some(t=>t.id===row.id))throw Error(`Duplicate garment item ${row.id}`);
+  itemTypes.push({id:row.id,name:row.name,status:row.status,provenance:row.provenance,uses:row.uses,cooldownMs:0,cost:row.sanityCost,targets:[],eligibleScenarios:'any',source:`${row.source.file}:${row.source.line}`,sourceText:row.source.text,effect:'While worn, block the first incoming curse once per haunt.',effectKey:row.operation,garmentWardEffect:true,blockedClauses:['The current lab exposes an explicit DEV curse stimulus; actual haunt curse-grab producers remain pending.']});
+}
 const TierRuntime=require('./tier-runtime.cjs'),TierData=require('./profession-registry.cjs');
 for(const row of TierData.professions)if(TierRuntime.actionTiers.has(row.id))professions.push({id:row.id,sourceId:Number(row.id.split('-')[1]),name:row.name,status:'DEV action slice; source acceptance pending',effect:row.tiers[0].sourceText});
 for(const p of professions){p.availableTiers=TierRuntime.available(p.id);p.tiers=TierData.professions.find(x=>x.id===p.id)?.tiers||[];}
@@ -99,5 +104,6 @@ const FIFTH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>FIFTH_ROSTER_TYPES.include
 const SIXTH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>SIXTH_ROSTER_TYPES.includes(i.typeId));
 const SEVENTH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>SEVENTH_ROSTER_TYPES.includes(i.typeId));
 const EIGHTH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>EIGHTH_ROSTER_TYPES.includes(i.typeId));
+const NINTH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>NINTH_ROSTER_TYPES.includes(i.typeId));
 const itemDefinition = id => itemTypes.find(t=>t.id===id);
-module.exports={VERSION:'horror-content/1',scenarios,professions,itemTypes,itemDefinition,LEGACY_INSTANCE_IDS,FIRST_ROSTER_INSTANCE_IDS,SECOND_ROSTER_INSTANCE_IDS,THIRD_ROSTER_INSTANCE_IDS,FOURTH_ROSTER_INSTANCE_IDS,FIFTH_ROSTER_INSTANCE_IDS,SIXTH_ROSTER_INSTANCE_IDS,SEVENTH_ROSTER_INSTANCE_IDS,EIGHTH_ROSTER_INSTANCE_IDS,instanceIds,roles:['hall','hall-fork','tribute-door','spine','corner-a','corner-b','mouth']};
+module.exports={VERSION:'horror-content/1',scenarios,professions,itemTypes,itemDefinition,LEGACY_INSTANCE_IDS,FIRST_ROSTER_INSTANCE_IDS,SECOND_ROSTER_INSTANCE_IDS,THIRD_ROSTER_INSTANCE_IDS,FOURTH_ROSTER_INSTANCE_IDS,FIFTH_ROSTER_INSTANCE_IDS,SIXTH_ROSTER_INSTANCE_IDS,SEVENTH_ROSTER_INSTANCE_IDS,EIGHTH_ROSTER_INSTANCE_IDS,NINTH_ROSTER_INSTANCE_IDS,instanceIds,roles:['hall','hall-fork','tribute-door','spine','corner-a','corner-b','mouth']};

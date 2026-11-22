@@ -12,6 +12,7 @@ const PlayerSupport = require('./player-support-items.cjs');
 const TattooWarning = require('./profession-warning.cjs');
 const Tracking = require('./profession-tracking.cjs');
 const Cleanse = require('./status-cleanse-items.cjs');
+const Garment = require('./garment-ward-items.cjs');
 
 const DEV_MONSTER_ID = 'dev-haunt';
 const DEV_MONSTER_KIND = Object.freeze(['swarm-weakling','normal','boss']);
@@ -96,6 +97,7 @@ function setup(rt) {
   W.ensureWorldEffects(rt);
   Wards.setup(rt);
   Cleanse.setup(rt);
+  Garment.setup(rt);
   return { anchorIds: rt.state.anchorIds, monsters: rt.state.monsters, world: rt.state.worldEffectsDev };
 }
 function tick(rt) {
@@ -111,6 +113,7 @@ function temporaryClear(rt) {
   W.resetWorldEffects(rt);
   if (rt.state.wardItemsI004) rt.state.wardItemsI004.effects = [];
   Cleanse.reset(rt);
+  if (rt.state.garmentWardItems) Garment.reset(rt);
   if (rt.state.truthRevealItems) Truth.reset(rt);
   if (rt.state.spatialItemsI007) Spatial.reset(rt);
   if (rt.state.playerSupportI008) PlayerSupport.reset(rt);
@@ -231,6 +234,7 @@ function use(rt, id, itemId, target) {
     if (!Wards.canTarget(transaction, id)) for (const monster of Object.values(rt.state.monsters || {})) monster.targetId = null;
     return true;
   }
+  if (C.itemDefinition(item.typeId)?.garmentWardEffect) fail('Passive item must be worn through the DEV wear-item command');
   const definition = W.ITEMS.get(item.typeId);
   if (!definition) return false;
   if (definition.operation === 'first_dread_hit_half') fail('Passive item must be worn through the DEV wear-item command');
@@ -277,7 +281,12 @@ function subjectExists(rt, subjectType, subjectId) {
   if (subjectType === 'room') return subjectId === rt.state.roomId;
   return false;
 }
-function stimulus(rt, id, action, payload = {}) {
+function stimulus(rt, id, action, payload = {}, context = {}) {
+  const Inbound=require('./garment-ward-runtime.cjs');
+  const incomingContext=context.context??(action==='apply-status'?Inbound.capture(rt,{subjectType:payload.subjectType??'player',subjectId:payload.subjectId??id,type:payload.type},id):null);
+  return Inbound.run(rt,incomingContext,()=>stimulusBound(rt,id,action,payload,{...context,context:incomingContext}));
+}
+function stimulusBound(rt, id, action, payload = {}, context = {}) {
   running(rt);
   validateCommand(action, payload);
   // These three world controls are voluntary actions, unlike inbound DEV stimuli.
@@ -296,7 +305,7 @@ function stimulus(rt, id, action, payload = {}) {
     }
     case 'wear-item': case 'unwear-item': {
       const item = rt.state.items?.[payload.itemId];
-      if (!item || item.owner !== id || !['D67','D147','D150'].includes(item.typeId) || !actor.inventory.includes(payload.itemId)) fail('Owned wearable item required');
+      if (!item || item.owner !== id || !['D56','D67','D147','D150'].includes(item.typeId) || !actor.inventory.includes(payload.itemId)) fail('Owned wearable item required');
       if (action === 'wear-item' && (item.spent || item.uses <= 0)) fail('Item exhausted');
       item.worn = action === 'wear-item';
       rt.event('dev-world-stimulus', id, { action, itemId: payload.itemId, worn: item.worn, simulated: true });
@@ -318,18 +327,13 @@ function stimulus(rt, id, action, payload = {}) {
       if (type === 'garbled-director-message' && Cleanse.interceptMessage(rt, { recipientId: subjectId, kind: type }).cleared) return { action, applied: false, reason: 'clear-message' };
       if (subjectType !== 'room' && W.STATUS_TYPES.has(type) && !W.canApplyStatus(rt, { subjectType, subjectId, type })) return { action, applied: false, reason: 'protected' };
       dev.stimulusSequence++;
-      const stimulusId = `dev-${rt.state.generation}-${dev.stimulusSequence}`;
+      const stimulusId = context.incomingId ?? `dev-${rt.state.generation}-${dev.stimulusSequence}`;
       if (subjectType !== 'room' && W.STATUS_TYPES.has(type)) {
         if (subjectType === 'player' && Cleanse.STATUS_TYPES.has(type)) {
           const guard = Cleanse.beforeIncomingStatus(rt, { subjectId, type, sourceId: 'DEV-STIMULUS' });
           if (guard.blocked) return { action, applied: false, ...guard };
         }
-        const statusRuntime = Object.create(rt);
-        statusRuntime.event = (eventType, eventActor, data = {}) => {
-          if (eventType === 'world-status-applied' && Object.hasOwn(data, 'type')) { const {type: statusType, ...rest} = data; return rt.event(eventType, eventActor, {...rest, statusType}); }
-          return rt.event(eventType, eventActor, data);
-        };
-        const result = W.applyStatus(statusRuntime, { subjectType, subjectId, type, ...(durationMs !== undefined ? { durationMs } : {}), origin: { kind: 'dev-stimulus', id: stimulusId } });
+        const result = W.applyStatus(rt, { subjectType, subjectId, type, incomingId: stimulusId, ...(durationMs !== undefined ? { durationMs } : {}), origin: { kind: 'dev-stimulus', id: stimulusId } }, {onCommitted:context.onCommitted,context:context.context});
         rt.event('dev-world-stimulus', id, { action, stimulusId, subjectType, subjectId, statusType: type, applied: result.applied, simulated: true });
         return { action, stimulusId, ...result };
       }
@@ -399,6 +403,7 @@ function publicSnapshot(rt, state, viewerId) {
   delete state.truthRevealItems;
   delete state.spatialItemsI007;
   delete state.playerSupportI008;
+  delete state.garmentWardItems;
   delete state.professionTracking;
   delete state.professionFisherman;
   delete state.queenVent;
@@ -409,6 +414,7 @@ function publicSnapshot(rt, state, viewerId) {
     delete actor.truthReveal;
     delete actor.spatialReveal;
     delete actor.playerSupport;
+    delete actor.garmentWard;
     delete actor.tattooWarning;
     delete actor.hunterTrail;
     delete actor.fisherman;
@@ -437,6 +443,7 @@ function publicSnapshot(rt, state, viewerId) {
     state.players[viewerId].hunterTrail = Tracking.snapshot(rt, viewerId);
     state.players[viewerId].spatialReveal = Spatial.snapshot(rt, viewerId);
     state.players[viewerId].playerSupport = playerSupportSnapshot(rt, viewerId);
+    state.players[viewerId].garmentWard = Garment.snapshot(rt, viewerId);
     if(rt.state.players[viewerId]?.classId==='profession-38')state.players[viewerId].fisherman = require('./profession-action-runtime.cjs').fishermanSnapshot(rt, viewerId);
   }
   return state;

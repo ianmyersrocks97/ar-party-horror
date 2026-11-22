@@ -1,0 +1,478 @@
+'use strict';
+
+const C = require('./catalog.cjs');
+const W = require('./world-effects.cjs');
+const P = require('./profession-actions.cjs');
+const Professions = require('./professions.cjs');
+const Wards = require('./ward-items.cjs');
+const Robots = require('./robot-runtime.cjs');
+const Truth = require('./truth-reveal-items.cjs');
+const Spatial = require('./spatial-items.cjs');
+const PlayerSupport = require('./player-support-items.cjs');
+const TattooWarning = require('./profession-warning.cjs');
+const Tracking = require('./profession-tracking.cjs');
+const Cleanse = require('./status-cleanse-items.cjs');
+const Garment = require('./garment-ward-items.cjs');
+
+const DEV_MONSTER_ID = 'dev-haunt';
+const DEV_MONSTER_KIND = Object.freeze(['swarm-weakling','normal','boss']);
+const DEV_MONSTER_SPECIES = Object.freeze(['minotaur','ghost','demon','spirit']);
+const DEV_EXTERNAL_STATUS_TYPES = Object.freeze(['hallucination','bleed','tracking']);
+const DEV_STATUS_TYPES = Object.freeze([...new Set([...W.STATUS_TYPES, ...DEV_EXTERNAL_STATUS_TYPES, ...Cleanse.STATUS_TYPES])]);
+const DEV_STATUS_SUBJECTS = Object.freeze({
+  player: Object.freeze(['fear','curse','whisper','fake-view','confusion','panic','hallucination','bleed','tracking','unnoticed','audio-muted-whisper','audio-muted-taunt','movement-quiet','light','sanity-drain-half','dread-sanity-half','panic-guard','fake-noise','garbled-director-message','poison','infection','rot','possession','taunt']),
+  anchor: Object.freeze(['curse','fog','whisper','anchor-clean','fire','fake-noise']),
+  room: Object.freeze(['curse','fake-noise']),
+  monster: Object.freeze([])
+});
+const DEV_MOVEMENT_MODES = Object.freeze(['standing','calm-walking','running']);
+const DEV_COMMANDS = Object.freeze([
+  'movement-mode','wear-item','unwear-item','darkness-on','darkness-off','apply-status',
+  'monster-fixture','monster-target','monster-cross','fake-cue'
+]);
+const COMMAND_FIELDS = Object.freeze({
+  'movement-mode': ['mode'], 'wear-item': ['itemId'], 'unwear-item': ['itemId'],
+  'darkness-on': [], 'darkness-off': [],
+  'apply-status': ['subjectType','subjectId','type','durationMs'],
+  'monster-fixture': ['monsterId','kind','species','nodeRole','previousNode','nextNode'],
+  'monster-target': ['monsterId','targetId'],
+  'monster-cross': ['monsterId','anchorId','nodeRole','nextNode'], 'fake-cue': ['kind','anchorId']
+});
+const DEV_WORLD_CONFIG = Object.freeze({
+  version: 'world-effects-dev/1',
+  enabled: true,
+  monsterId: DEV_MONSTER_ID,
+  monsterKinds: DEV_MONSTER_KIND,
+  monsterSpecies: DEV_MONSTER_SPECIES,
+  movementModes: DEV_MOVEMENT_MODES,
+  statusTypes: DEV_STATUS_TYPES,
+  statusSubjects: DEV_STATUS_SUBJECTS,
+  externalStatusTypes: DEV_EXTERNAL_STATUS_TYPES,
+  commands: DEV_COMMANDS
+});
+const fail = message => { throw new Error(message); };
+const clone = value => JSON.parse(JSON.stringify(value));
+function running(rt) {
+  if (!rt?.state || rt.state.lifecycle !== 'RUNNING') fail('Scenario is not running');
+  if (typeof rt.now !== 'function' || typeof rt.event !== 'function') fail('Runtime world hooks are incomplete');
+}
+function validateCommand(action, payload = {}) {
+  if (!DEV_COMMANDS.includes(action)) fail('Unknown DEV world command');
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) fail('DEV command data must be an object');
+  const allowed = COMMAND_FIELDS[action];
+  if (Object.keys(payload).some(key => !allowed.includes(key))) fail('DEV command data has an unknown field');
+  const required = {
+    'movement-mode': ['mode'], 'wear-item': ['itemId'], 'unwear-item': ['itemId'],
+    'darkness-on': [], 'darkness-off': [], 'apply-status': ['type'],
+    'monster-fixture': ['nodeRole','previousNode','nextNode'], 'monster-target': ['targetId'],
+    'monster-cross': ['anchorId','nodeRole'], 'fake-cue': ['kind','anchorId']
+  }[action];
+  if (required.some(key => payload[key] === undefined)) fail('DEV command data is missing a required field');
+  return true;
+}
+function player(rt, id) {
+  const value = rt.state.players?.[id];
+  if (!value || !value.connected) fail('Connected participant required');
+  if (value.health <= 0) fail('Downed participants cannot act');
+  return value;
+}
+function config(rt) {
+  if (!rt.state.worldEffectsDev) rt.state.worldEffectsDev = {
+    ...clone(DEV_WORLD_CONFIG), darkness: false, stimulusSequence: 0, externalStatuses: []
+  };
+  const current = rt.state.worldEffectsDev;
+  if (!Array.isArray(current.externalStatuses)) current.externalStatuses = [];
+  if (!Number.isSafeInteger(current.stimulusSequence)) current.stimulusSequence = 0;
+  return current;
+}
+function setup(rt) {
+  if (!rt?.state || !rt.room || typeof rt.now !== 'function' || typeof rt.event !== 'function') fail('Runtime world setup hooks are incomplete');
+  rt.state.anchorIds = C.roles.slice();
+  rt.state.monsters ??= {};
+  rt.state.monsters[DEV_MONSTER_ID] ??= {
+    id: DEV_MONSTER_ID, kind: 'normal', species: 'minotaur', previousNode: 'spine', nodeRole: 'mouth', nextNode: 'spine', targetId: null
+  };
+  config(rt);
+  P.createProfessionActionState(rt.state);
+  W.ensureWorldEffects(rt);
+  Wards.setup(rt);
+  Cleanse.setup(rt);
+  Garment.setup(rt);
+  return { anchorIds: rt.state.anchorIds, monsters: rt.state.monsters, world: rt.state.worldEffectsDev };
+}
+function tick(rt) {
+  if (!rt?.state || rt.state.lifecycle !== 'RUNNING') return 0;
+  const worldRemoved = W.tickWorldEffects(rt) + Wards.tick(rt) + Cleanse.tick(rt) + Truth.tick(rt) + Spatial.tick(rt) + (rt.state.playerSupportI008 ? PlayerSupport.tick(rt) : 0);
+  const state = config(rt), before = state.externalStatuses.length;
+  state.externalStatuses = state.externalStatuses.filter(x => !Number.isFinite(x.expiresAt) || rt.now() < x.expiresAt);
+  return worldRemoved + before - state.externalStatuses.length;
+}
+function temporaryClear(rt) {
+  if (!rt?.state) return;
+  const progress = Object.fromEntries(Object.entries(rt.state.items || {}).filter(([, item]) => item.worldEffectState).map(([id, item]) => [id, clone(item.worldEffectState)]));
+  W.resetWorldEffects(rt);
+  if (rt.state.wardItemsI004) rt.state.wardItemsI004.effects = [];
+  Cleanse.reset(rt);
+  if (rt.state.garmentWardItems) Garment.reset(rt);
+  if (rt.state.truthRevealItems) Truth.reset(rt);
+  if (rt.state.spatialItemsI007) Spatial.reset(rt);
+  if (rt.state.playerSupportI008) PlayerSupport.reset(rt);
+  if (rt.state.professionTracking) Tracking.reset(rt);
+  for (const [id, state] of Object.entries(progress)) rt.state.items[id].worldEffectState = state;
+  const state = config(rt);
+  state.darkness = false;
+  state.externalStatuses = [];
+  for (const p of Object.values(rt.state.players || {})) if (p.movementMode) p.movementMode = 'standing';
+  for (const monster of Object.values(rt.state.monsters || {})) monster.targetId = null;
+}
+function beforeMove(rt, id, fromNodeRole, toNodeRole) {
+  running(rt); player(rt, id);
+  if (!C.roles.includes(fromNodeRole) || !C.roles.includes(toNodeRole)) fail('Movement must use an allowed spatial role');
+  if (rt.state.players[id].nodeRole !== fromNodeRole) fail('Movement origin no longer matches participant position');
+  return { allowed: true, actorId: id, fromNodeRole, toNodeRole };
+}
+function isAdjacent(rt, from, to) {
+  return from !== to && Array.isArray(rt.room?.graph?.edges) && rt.room.graph.edges.some(edge => edge[0] === from && edge[1] === to || edge[0] === to && edge[1] === from);
+}
+function isVanished(rt, id) {
+  return P.isProfessionVanished({ state: rt.state }, { actorId: id, nowMs: rt.now() });
+}
+function distraction(rt, monsterId) {
+  return P.monsterDistraction(rt.state, monsterId, rt.now());
+}
+function canTarget(rt, monsterId, actorId) {
+  if (!rt.state.monsters?.[monsterId]) fail('Unknown monster');
+  if (Robots.machineDisabled(rt, monsterId) || distraction(rt, monsterId)) return false;
+  return W.monsterCanTarget(rt, actorId) && !isVanished(rt, actorId) && (rt.state.lifecycle !== 'RUNNING' || Wards.canTarget(rt, actorId));
+}
+function trackNode(rt, monsterId, actorId) {
+  if (!rt.state.monsters?.[monsterId]) fail('Unknown monster');
+  const activeDistraction = distraction(rt, monsterId);
+  if (activeDistraction) return activeDistraction.phoneNode;
+  if (glowing(rt, actorId)) return rt.state.players[actorId].nodeRole;
+  if (isVanished(rt, actorId)) return null;
+  return W.monsterTrackNode(rt, actorId);
+}
+function crossMonster(rt, monsterId, anchorId, nodeRole, nextNode) {
+  running(rt);
+  const monster = rt.state.monsters?.[monsterId];
+  if (!monster || !rt.state.anchorIds.includes(anchorId) || !C.roles.includes(nodeRole) || (nextNode !== undefined && !C.roles.includes(nextNode))) fail('Invalid DEV monster crossing');
+  if (anchorId !== nodeRole) fail('Crossing anchor must match its destination');
+  if (!isAdjacent(rt, monster.nodeRole, nodeRole)) fail('Monster crossing must follow an adjacent spatial role');
+  if (nextNode !== undefined && !isAdjacent(rt, nodeRole, nextNode)) fail('Monster next node must be adjacent to its current node');
+  if (Robots.machineDisabled(rt, monsterId)) return { crossed: false, reason: 'machine-disabled', monsterId, anchorId };
+  if (distraction(rt, monsterId)) {
+    const active = distraction(rt, monsterId);
+    monster.targetId = null;
+    monster.nextNode = active.phoneNode;
+    Spatial.tick(rt);
+    return { crossed: false, reason: 'distracted', monsterId, anchorId, nextNode: active.phoneNode };
+  }
+  if (!Wards.canCross(rt, monsterId, anchorId) || !W.monsterCanCross(rt, anchorId, monster.nodeRole)) return { crossed: false, reason: 'warded', monsterId, anchorId };
+  // Record only this accepted crossing; blocked moves and fixture placement leave no new trail.
+  const departure = Tracking.prepareDeparture(rt, monsterId, nodeRole);
+  const previousNode = monster.nodeRole;
+  monster.previousNode = previousNode;
+  monster.nodeRole = nodeRole;
+  if (nextNode !== undefined) {
+    monster.nextNode = nextNode;
+  }
+  Spatial.tick(rt);
+  if (departure) Tracking.commitDeparture(rt, departure);
+  const alarms = W.onMonsterCross(rt, { monsterId, anchorId, nodeRole });
+  return { crossed: true, monsterId, anchorId, previousNode, nodeRole, alarms };
+}
+function afterMove(rt, id, fromNodeRole, toNodeRole) {
+  running(rt); player(rt, id);
+  if (!C.roles.includes(fromNodeRole) || !C.roles.includes(toNodeRole) || rt.state.players[id].nodeRole !== toNodeRole) fail('Movement result does not match participant position');
+  if (fromNodeRole === toNodeRole) return { moved: false, noise: false, knownNode: trackNode(rt, DEV_MONSTER_ID, id) };
+  const vanished = isVanished(rt, id);
+  const multiplier = P.vanishedNoiseRadiusMultiplier({ state: rt.state }, { actorId: id, nowMs: rt.now() });
+  const silenced = P.roomNoiseSilenced({ state: rt.state }, rt.state.players[id].roomId || rt.state.roomId, rt.now());
+  const noise = silenced ? { emitted: false, reason: 'room-silenced' } : W.emitMovementNoise(rt, { actorId: id, nodeRole: toNodeRole });
+  if (noise.emitted && Array.isArray(rt.state.events)) {
+    const emitted = rt.state.events.slice().reverse().find(event => event.type === 'movement-noise' && event.actor === id);
+    if (emitted) emitted.radiusMultiplier = multiplier;
+  }
+  const knownNode = vanished ? null : W.recordPlayerMovement(rt, { actorId: id, fromNodeRole, toNodeRole });
+  if (vanished) delete rt.state.worldEffects?.lastKnownNodes?.[id];
+  rt.event('world-player-moved', id, { fromNodeRole, toNodeRole, noise: noise.emitted, noiseReason: noise.reason || null, radiusMultiplier: multiplier, knownNode });
+  return { moved: true, noise: noise.emitted, noiseReason: noise.reason || null, radiusMultiplier: multiplier, knownNode };
+}
+function modifySanityDamage(rt, id, amount, cause) {
+  running(rt);
+  player(rt, id);
+  return Wards.modifySanityDamage(rt, id, W.modifyIncomingSanityDamage(rt, id, amount, cause).amount, cause).amount;
+}
+function use(rt, id, itemId, target) {
+  running(rt);
+  const actor = player(rt, id), item = rt.state.items?.[itemId];
+  if (!item || item.id !== itemId || item.owner !== id || !Array.isArray(actor.inventory) || !actor.inventory.includes(itemId)) fail('Item not owned');
+  if (C.itemDefinition(item.typeId)?.playerSupportEffect) {
+    PlayerSupport.use(rt, { actorId: id, itemId, target });
+    return true;
+  }
+  if (C.itemDefinition(item.typeId)?.spatialEffect) {
+    Spatial.use(rt, { actorId: id, itemId, target });
+    return true;
+  }
+  if (C.itemDefinition(item.typeId)?.truthRevealEffect) {
+    Truth.use(rt, id, itemId, target);
+    return true;
+  }
+  if (C.itemDefinition(item.typeId)?.cleanseEffect) {
+    const transactionAt = rt.now(), transaction = Object.create(rt);
+    transaction.now = () => transactionAt;
+    const result = Cleanse.use(transaction, id, itemId, target);
+    if (result.sourceId === 'D92') rt.event('cleanse-rally', id, { anchorId: result.anchorId, simulated: true });
+    return true;
+  }
+  if (Wards.ITEMS.has(item.typeId)) {
+    const transactionAt = rt.now(), transaction = Object.create(rt);
+    transaction.now = () => transactionAt;
+    Wards.use(transaction, id, itemId, target);
+    if (!Wards.canTarget(transaction, id)) for (const monster of Object.values(rt.state.monsters || {})) monster.targetId = null;
+    return true;
+  }
+  if (C.itemDefinition(item.typeId)?.garmentWardEffect) fail('Passive item must be worn through the DEV wear-item command');
+  const definition = W.ITEMS.get(item.typeId);
+  if (!definition) return false;
+  if (definition.operation === 'first_dread_hit_half') fail('Passive item must be worn through the DEV wear-item command');
+  if (definition.target.startsWith('anchor:')) {
+    const targetAnchor = typeof target === 'string' && target.startsWith('anchor:') ? target.slice(7) : null;
+    if (!targetAnchor || targetAnchor !== actor.nodeRole) fail('Stand at the selected anchor before using this item');
+    if (['D238','D249','D208','D212'].includes(definition.id) && targetAnchor !== 'tribute-door') fail('Door wards must be placed at the tribute-door anchor');
+  }
+  // A synchronous transaction uses one instant without changing the shared runtime clock.
+  const transactionAt = rt.now();
+  const transaction = Object.create(rt);
+  transaction.now = () => transactionAt;
+  const plan = W.prepareWorldItemEffect(transaction, { actorId: id, itemId, target, definition });
+  const oldSanity = actor.sanity, oldUses = item.uses, oldSpent = item.spent, oldReadyAt = item.readyAt;
+  const hadProgress = Object.hasOwn(item, 'worldEffectState'), oldProgress = hadProgress ? clone(item.worldEffectState) : undefined;
+  const oldWorld = clone(rt.state.worldEffects), oldEventCount = rt.state.events?.length;
+  try {
+    actor.sanity -= definition.sanityCost;
+    W.applyWorldItemEffect(transaction, plan);
+    const healing = Professions.healingBonuses(actor, actor, definition, Math.max(0, definition.healthDelta || 0), Math.max(0, definition.sanityDelta || 0));
+    if (healing.health > 0) actor.health = Math.min(100, actor.health + healing.health);
+    if (healing.sanity > 0) actor.sanity = Math.min(100, actor.sanity + healing.sanity);
+    item.uses--;
+    item.spent = item.uses === 0;
+    item.readyAt = transactionAt + (definition.cooldownMs ?? 0);
+    transaction.event('world-item-used', id, { itemId, sourceId: definition.id, target, sanityCost: definition.sanityCost, usesRemaining: item.uses, readyAt: item.readyAt });
+    return true;
+  } catch (error) {
+    actor.sanity = oldSanity;
+    item.uses = oldUses;
+    item.spent = oldSpent;
+    item.readyAt = oldReadyAt;
+    if (hadProgress) item.worldEffectState = oldProgress; else delete item.worldEffectState;
+    rt.state.worldEffects = oldWorld;
+    if (Number.isSafeInteger(oldEventCount) && Array.isArray(rt.state.events)) rt.state.events.length = oldEventCount;
+    throw error;
+  }
+}
+function subjectExists(rt, subjectType, subjectId) {
+  if (typeof subjectId !== 'string' || !subjectId) return false;
+  if (subjectType === 'player') return Boolean(rt.state.players?.[subjectId]);
+  if (subjectType === 'monster') return Boolean(rt.state.monsters?.[subjectId]);
+  if (subjectType === 'anchor') return rt.state.anchorIds.includes(subjectId);
+  if (subjectType === 'room') return subjectId === rt.state.roomId;
+  return false;
+}
+function stimulus(rt, id, action, payload = {}, context = {}) {
+  running(rt);
+  validateCommand(action, payload);
+  // These three world controls are voluntary actions, unlike inbound DEV stimuli.
+  // Tick first so direct adapter callers cannot act on a just-frozen participant.
+  if (['movement-mode', 'wear-item', 'unwear-item'].includes(action) && rt.webActive?.()) {
+    rt.tick();
+    rt.requireWebFree(id);
+  }
+  const actor = player(rt, id), dev = config(rt);
+  switch (action) {
+    case 'movement-mode': {
+      if (!DEV_MOVEMENT_MODES.includes(payload.mode)) fail('Unknown movement mode');
+      actor.movementMode = payload.mode;
+      rt.event('dev-world-stimulus', id, { action, mode: payload.mode, simulated: true });
+      return { action, mode: payload.mode };
+    }
+    case 'wear-item': case 'unwear-item': {
+      const item = rt.state.items?.[payload.itemId];
+      if (!item || item.owner !== id || !['D56','D67','D147','D150'].includes(item.typeId) || !actor.inventory.includes(payload.itemId)) fail('Owned wearable item required');
+      if (action === 'wear-item' && (item.spent || item.uses <= 0)) fail('Item exhausted');
+      item.worn = action === 'wear-item';
+      rt.event('dev-world-stimulus', id, { action, itemId: payload.itemId, worn: item.worn, simulated: true });
+      return { action, itemId: payload.itemId, worn: item.worn };
+    }
+    case 'darkness-on': case 'darkness-off': {
+      dev.darkness = action === 'darkness-on';
+      rt.event('dev-world-stimulus', id, { action, darkness: dev.darkness, simulated: true });
+      return { action, darkness: dev.darkness };
+    }
+    case 'apply-status': {
+      const { subjectType = 'player', subjectId = id, type, durationMs } = payload;
+      if (!DEV_STATUS_TYPES.includes(type)) fail('Unknown DEV status type');
+      if (!DEV_STATUS_SUBJECTS[subjectType]?.includes(type)) fail('DEV status type is not valid for that subject');
+      if (!subjectExists(rt, subjectType, subjectId)) fail('Unknown DEV status subject');
+      if (durationMs !== undefined && (!Number.isSafeInteger(durationMs) || durationMs < 1 || durationMs > 600000)) fail('DEV status duration must be 1..600000ms');
+      if (type === 'fake-view' && subjectType === 'player' && Wards.blocksFakeView(rt, rt.state.players[subjectId].nodeRole)) return { action, applied: false, reason: 'truth-ward' };
+      if (type === 'fake-noise' && Wards.blocksFakeNoise(rt, { anchorId: subjectType === 'anchor' ? subjectId : rt.state.players[subjectId]?.nodeRole || actor.nodeRole })) return { action, applied: false, reason: 'noise-ward' };
+      if (type === 'garbled-director-message' && Cleanse.interceptMessage(rt, { recipientId: subjectId, kind: type }).cleared) return { action, applied: false, reason: 'clear-message' };
+      if (subjectType !== 'room' && W.STATUS_TYPES.has(type) && !W.canApplyStatus(rt, { subjectType, subjectId, type })) return { action, applied: false, reason: 'protected' };
+      dev.stimulusSequence++;
+      const stimulusId = context.incomingId ?? `dev-${rt.state.generation}-${dev.stimulusSequence}`;
+      if (subjectType !== 'room' && W.STATUS_TYPES.has(type)) {
+        if (subjectType === 'player' && Cleanse.STATUS_TYPES.has(type)) {
+          const guard = Cleanse.beforeIncomingStatus(rt, { subjectId, type, sourceId: 'DEV-STIMULUS' });
+          if (guard.blocked) return { action, applied: false, ...guard };
+        }
+        const result = W.applyStatus(rt, { subjectType, subjectId, type, incomingId: stimulusId, ...(durationMs !== undefined ? { durationMs } : {}), origin: { kind: 'dev-stimulus', id: stimulusId } }, {onCommitted:context.onCommitted});
+        rt.event('dev-world-stimulus', id, { action, stimulusId, subjectType, subjectId, statusType: type, applied: result.applied, simulated: true });
+        return { action, stimulusId, ...result };
+      }
+      if (Cleanse.STATUS_TYPES.has(type)) {
+        const effect = Cleanse.recordStatus(rt, { subjectType, subjectId, type, sourceId: 'DEV-STIMULUS', roomId: rt.state.roomId, durationMs, metadata: { stimulusId } });
+        rt.event('dev-world-stimulus', id, { action, stimulusId, subjectType, subjectId, statusType: type, applied: effect.applied !== false, simulated: true });
+        return { action, stimulusId, applied: effect.applied !== false, effect };
+      }
+      const entry = { subjectType, subjectId, type, sourceId: 'DEV-STIMULUS', stimulusId };
+      if (durationMs !== undefined) entry.expiresAt = rt.now() + durationMs;
+      dev.externalStatuses.push(entry);
+      rt.event('dev-world-stimulus', id, { action, stimulusId, subjectType, subjectId, statusType: type, sourceId: 'DEV-STIMULUS', simulated: true });
+      return { action, stimulusId, applied: true, effect: entry };
+    }
+    case 'fake-cue': {
+      const { kind, anchorId } = payload;
+      if (!['fake-whisper','fake-noise'].includes(kind) || !C.roles.includes(anchorId) || actor.nodeRole !== anchorId) fail('Invalid DEV fake cue');
+      const blocked = Wards.blocksFakeNoise(rt, { kind, anchorId });
+      dev.stimulusSequence++;
+      rt.event('dev-fake-cue', id, { kind, anchorId, blocked, stimulusId:`dev-${rt.state.generation}-${dev.stimulusSequence}`, simulated: true });
+      return { action, kind, anchorId, blocked };
+    }
+    case 'monster-fixture': {
+      const { monsterId = DEV_MONSTER_ID, kind = 'normal', species = 'minotaur', nodeRole, previousNode, nextNode } = payload;
+      if (monsterId !== DEV_MONSTER_ID || !DEV_MONSTER_KIND.includes(kind) || !DEV_MONSTER_SPECIES.includes(species) || ![nodeRole, previousNode, nextNode].every(x => C.roles.includes(x)) || !isAdjacent(rt, previousNode, nodeRole) || !isAdjacent(rt, nodeRole, nextNode)) fail('Invalid DEV monster fixture');
+      Object.assign(rt.state.monsters[DEV_MONSTER_ID], { kind, species, nodeRole, previousNode, nextNode, targetId: null });
+      Spatial.tick(rt);
+      rt.event('dev-world-stimulus', id, { action, monsterId, kind, species, nodeRole, previousNode, nextNode, simulated: true });
+      return { action, monster: rt.state.monsters[DEV_MONSTER_ID] };
+    }
+    case 'monster-target': {
+      const { monsterId = DEV_MONSTER_ID, targetId } = payload, monster = rt.state.monsters?.[monsterId];
+      if (!monster || !rt.state.players?.[targetId]?.connected || rt.state.players[targetId].health <= 0) fail('Connected living target required');
+      const active = distraction(rt, monsterId);
+      const allowed = canTarget(rt, monsterId, targetId);
+      monster.targetId = allowed ? targetId : null;
+      const knownNode = trackNode(rt, monsterId, targetId);
+      rt.event(allowed ? 'dev-monster-targeted' : 'dev-monster-target-blocked', id, { monsterId, targetId, reason: active ? 'distracted' : isVanished(rt, targetId) ? 'vanished' : 'unnoticed', knownNode, simulated: true });
+      return { action, allowed, monsterId, targetId, reason: active ? 'distracted' : isVanished(rt, targetId) ? 'vanished' : 'unnoticed', knownNode };
+    }
+    case 'monster-cross': {
+      const { monsterId = DEV_MONSTER_ID, anchorId, nodeRole, nextNode } = payload;
+      const result = crossMonster(rt, monsterId, anchorId, nodeRole, nextNode);
+      rt.event(result.crossed ? 'dev-monster-crossed' : 'dev-monster-cross-blocked', id, { ...result, simulated: true });
+      return { action, ...result };
+    }
+  }
+}
+function glowing(rt, actorId) {
+  return Boolean(Cleanse.snapshot(rt, actorId)?.effects.some(effect => effect.kind === 'glow-scent' && effect.subjectId === actorId));
+}
+function playerSupportSnapshot(rt, id) {
+  const data = rt.state.playerSupportI008, actor = rt.state.players?.[id], empty = { panicGuard: null, selfCurseAvailable: false };
+  if (actor?.id !== id || actor.connected !== true || rt.state.lifecycle !== 'RUNNING') return empty;
+  const hasGrinder = actor.inventory?.some(itemId => rt.state.items?.[itemId]?.typeId === 'D245' && rt.state.items[itemId].owner === id);
+  if (!data && !hasGrinder) return empty;
+  const now = rt.now();
+  if (!PlayerSupport.validateState({ state: rt.state, room: rt.room, now: () => now }, data)) return empty;
+  const phase = rt.state.extensions?.campaign?.phaseId ?? rt.state.campaign?.phaseId ?? rt.state.phaseId ?? rt.state.id;
+  const statuses = [...(rt.state.worldEffects?.statuses || []), ...(rt.state.statusCleanseItems?.statuses || [])];
+  const selfCurseAvailable = Boolean(hasGrinder && statuses.some(s => s.subjectType === 'player' && s.subjectId === id && s.type === 'curse' && (!s.phaseId || s.phaseId === phase) && (!Number.isFinite(s.expiresAt) || now < s.expiresAt)));
+  const expiresAt = Math.max(0, ...(data?.guards || []).filter(g => g.subjectId === id).map(g => g.expiresAt));
+  return { panicGuard: expiresAt > now ? { sourceId: 'D202', remainingMs: expiresAt - now } : null, selfCurseAvailable };
+}
+function publicSnapshot(rt, state, viewerId) {
+  delete state.statusCleanseItems;
+  delete state.truthRevealItems;
+  delete state.spatialItemsI007;
+  delete state.playerSupportI008;
+  delete state.garmentWardItems;
+  delete state.professionTracking;
+  delete state.professionFisherman;
+  delete state.queenVent;
+  delete state.overlayTruth;
+  if (state.worldEffects) delete state.worldEffects.overlayTruth;
+  for (const actor of Object.values(state.players || {})) {
+    delete actor.cleanse;
+    delete actor.truthReveal;
+    delete actor.spatialReveal;
+    delete actor.playerSupport;
+    delete actor.garmentWard;
+    delete actor.tattooWarning;
+    delete actor.hunterTrail;
+    delete actor.fisherman;
+    delete actor.queenVent;
+    if (actor.id !== viewerId && actor.world) {
+      delete actor.world.directorMessage;
+      delete actor.world.devStatuses;
+    }
+  }
+  if (state.events) state.events = state.events.filter(event => {
+    if (event.action === 'apply-status' && event.subjectType === 'player') return event.subjectId === viewerId;
+    if (event.type === 'queen-vent-ward-used') return event.actor === viewerId;
+    if (event.type?.startsWith('profession-fisherman-')) return event.actor === viewerId;
+    if (event.type === 'status-cleanse-passive-consumed') return event.actor === viewerId;
+    // world-effects previously overwrote the envelope with the status type. Its actor is the subject.
+    if (event.type === 'world-status-applied' || (W.STATUS_TYPES.has(event.type) && event.sourceId)) {
+      return !state.players?.[event.actor] || event.actor === viewerId;
+    }
+    return true;
+  });
+  if (viewerId && state.players?.[viewerId]) {
+    if (rt.state.scenarioId === 'H3-01.the-queen') state.players[viewerId].queenVent = require('./queen-vent-runtime.cjs').snapshot(rt, viewerId);
+    state.players[viewerId].cleanse = Cleanse.snapshot(rt, viewerId);
+    state.players[viewerId].truthReveal = { lastResult: Truth.snapshot(rt, viewerId).lastResult };
+    state.players[viewerId].tattooWarning = TattooWarning.snapshot(rt, viewerId);
+    state.players[viewerId].hunterTrail = Tracking.snapshot(rt, viewerId);
+    state.players[viewerId].spatialReveal = Spatial.snapshot(rt, viewerId);
+    state.players[viewerId].playerSupport = playerSupportSnapshot(rt, viewerId);
+    state.players[viewerId].garmentWard = Garment.snapshot(rt, viewerId);
+    if(rt.state.players[viewerId]?.classId==='profession-38')state.players[viewerId].fisherman = require('./profession-action-runtime.cjs').fishermanSnapshot(rt, viewerId);
+  }
+  return state;
+}
+function snapshot(rt, participant) {
+  if (!rt?.state) fail('Runtime world state is unavailable');
+  const id = typeof participant === 'string' ? participant : participant?.id;
+  const subject = rt.state.players?.[id];
+  if (!subject) fail('Unknown participant');
+  const monsters = Object.values(rt.state.monsters || {}).map(monster => ({
+    id: monster.id, kind: monster.kind, species: monster.species, nodeRole: monster.nodeRole,
+    nextNode: monster.nextNode, canTarget: canTarget(rt, monster.id, id), knownNode: trackNode(rt, monster.id, id)
+  }));
+  return {
+    playerId: id,
+    movementMode: subject.movementMode || 'standing',
+    darkness: Boolean(rt.state.worldEffectsDev?.darkness),
+    light: W.hasLight(rt, id),
+    glowing: glowing(rt, id),
+    directorMessage: Cleanse.snapshot(rt, id)?.statuses.some(x => x.type === 'garbled-director-message') ? '[garbled Director message]' : (C.scenarios.find(x => x.id === rt.state.scenarioId)?.instructions || C.scenarios.find(x => x.id === rt.state.scenarioId)?.title || ''),
+    litAnchors: C.roles.filter(anchor => Wards.lightAt(rt, anchor)),
+    checkedAnchors: C.roles.filter(anchor => Wards.anchorChecked(rt, anchor)),
+    fakeView: W.statusActive(rt, 'player', id, 'fake-view') && !Wards.blocksFakeView(rt, subject.nodeRole),
+    audio: { whisperMuted: W.audioIsMuted(rt, id, 'whisper'), tauntMuted: W.audioIsMuted(rt, id, 'taunt') },
+    knownNode: Object.values(rt.state.monsters || {}).map(monster => trackNode(rt, monster.id, id)).find(x => x !== null) ?? (isVanished(rt, id) ? null : W.monsterTrackNode(rt, id)),
+    revealed: W.vision(rt, { viewerId: id }),
+    targetable: Object.values(rt.state.monsters || {}).every(monster => canTarget(rt, monster.id, id)),
+    monsters,
+    devStatuses: (rt.state.worldEffectsDev?.externalStatuses || []).filter(x => x.subjectType === 'player' && x.subjectId === id).map(x => clone(x))
+  };
+}
+
+module.exports = {
+  DEV_MONSTER_ID, DEV_MONSTER_KIND, DEV_MONSTER_SPECIES, DEV_EXTERNAL_STATUS_TYPES, DEV_STATUS_TYPES, DEV_STATUS_SUBJECTS, DEV_MOVEMENT_MODES,
+  DEV_COMMANDS, DEV_WORLD_CONFIG, setup, tick, temporaryClear, beforeMove, afterMove,
+  modifySanityDamage, use, canTarget, trackNode, crossMonster, validateCommand, stimulus, command: stimulus, snapshot, publicSnapshot
+};

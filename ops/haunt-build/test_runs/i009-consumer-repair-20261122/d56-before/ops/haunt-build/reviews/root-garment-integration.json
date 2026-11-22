@@ -1,0 +1,89 @@
+{
+  "schema": "haunt-build/root-garment-integration/1",
+  "at": "2026-11-22T08:36:32.339087+00:00",
+  "status": "SCOPED_CONSUMER_FROZEN_FOR_INDEPENDENT_REVIEW",
+  "branch": "build/haunt-full-roster-20261121",
+  "baseCommit": "591ab7ae9226940f48780786426a901da78760bd",
+  "scope": "D56 canonical passive in both DEV rooms, central incoming curse hooks, authenticated retries, private phone state and saved-run cold load",
+  "sourceContract": "ops/haunt-build/reviews/sol-i009-source-contract.json",
+  "acceptedModule": "ops/haunt-build/reviews/sol-garment-ward-retest-v2.json",
+  "sourceHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "2b457e8611a4ea540cb6e2122ab57375642e1eebd13a17c866ad9a1c8e284c2a",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "1232738b2d98e52eae0e77d4de5863c8351f7532bd46cc0ac2b1a9ff135280f7",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.cjs": "8e346dce9a5ef8693f941f5b062170ea5e239576aa68af730b76c6bc4146356f",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.json": "ce83d71cd614ffd692cd301e338285d52d50783309216db19a993c33a0e81e5e",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.test.cjs": "2a834b42236b99161e6d411de7fc23789844a7b3fdf84f9bd954e1635e1e7b30",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-runtime.cjs": "5caba026259ca56ef4ef1a36cc6b0ccefed14d4276d19d7389c6228e0b4b47ed",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-runtime.test.cjs": "3a0c9906da4884687a5da949c7c2236abd45ef675d2653dc42afe2293abdb9ea",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward.browser.test.cjs": "e774f3157741db2fbaa26af4c51dce2b5b9f638536c36468014b832d4304da53",
+    "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "6d622049ba067c11d93519885ba609fcb3c7ec55a95db6484127b9a9a04b4be3",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-runtime.test.cjs": "a2debe14fc70c095bee4fed040aa079de140700aaaf8c0d3fcbd8f80d6a31813",
+    "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "1f00761c0124fe6d49116350fdef2b2ba7ac0f7e5c89b6602341a132142acf89",
+    "gameplay-dev/minotaur-scene/sandbox/content/roster.test.cjs": "e68534463ac2b4ed22818cf3f8bcbc02dd2e0b7b67b38755b8590cc445d61377",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "022a9dc877abd2056d360b6e15ed879fa377bc77c52cdd2325e295d50bd35fd4",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "1b4c7a6f485cefb190d1964189f1a8eba174c23b687dece2c9e8588246e0d193",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "919e8658a0d70496343c2a657f7d606eb81b36c51d527365ebf0e0b7c32e9dff",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items-runtime.test.cjs": "f738242ed946e9a7ad0a70da0d2a243dc195e051edb50762e20081fbde4083e1",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "69e110cd1680c88179e90572c932a018267653d59d6d3126664c67c1e5ef5c27",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs": "be6456dc0de239658aa505a2bf2ba9f8ce711179c8b45052607768c4f53f6f01",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "99b82ae2a14b7f0f80fae16797e4454a311fc59cf2935f6892de960519c8f08f",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "9b6f2845873ff3a24a68c4e0b88aae61575c7f03c0ef237166f948dc573f674c",
+    "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "2bf16c806b34ceec5d14523a82be032f30dc2631b504f65d0175b9a09caa720d",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-runtime.test.cjs": "5d992b2b3febbf8b054cc64826615f4453c860632e2b6a06428895146f75ab82",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs": "193051e3bed586a1c5ae649c94c172c49b51c74acf2d4367f9ce566684cd30c6",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "ed3c606ad96c9b1fc4f62fc7642cc82c9653f2b44ec479dc3f72182475472137",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "884b06fc0c182cd06c94e8f1c3e168cdded39a69598d3bed32c766d5b54c84a6"
+  },
+  "beforeSources": "ops/haunt-build/test_runs/i009-before-consumer-20261122/manifest.json",
+  "verification": {
+    "evidence": "ops/haunt-build/test_runs/i009-consumer-final-v2-20261122/result.json",
+    "sha256": "6cf7cf3ea41bb97c984be32faca546eb34691f64be406d99dd90deb587f30356",
+    "passed": 301,
+    "failed": 0,
+    "nonbrowser": 299,
+    "emulatedPhone": 2,
+    "sourceChanges": [],
+    "watched": 149
+  },
+  "browserArtifacts": {
+    "ops/haunt-build/test_runs/browser-garment-ward/minotaur-room-a-blocked.png": "48e931a3ac0899d42b5229c6433f14c6bd37db9384602015256a38e8daba0bc4",
+    "ops/haunt-build/test_runs/browser-garment-ward/minotaur-room-a-next-curse.png": "92dc4429335662a8a9e7f3f3f29c131f13c9c3b50f3385a4435be88bcfe04c86",
+    "ops/haunt-build/test_runs/browser-garment-ward/minotaur-room-a-owner-trace.zip": "8d326774922f3524b75b0bac300dcf430295eb87f466dc534d36e72bb152d2c8",
+    "ops/haunt-build/test_runs/browser-garment-ward/minotaur-room-a-peer-trace.zip": "0165a93e09495172f593ed0809842e9019d2596f6389c1e82c4b1edb98422c42",
+    "ops/haunt-build/test_runs/browser-garment-ward/minotaur-room-a-worn.png": "626a70e5fcb3751391f34665c2e48e28bd22c0f2d87edb7d3a9b74eb010b2aec",
+    "ops/haunt-build/test_runs/browser-garment-ward/minotaur-room-b-blocked.png": "a4f177a4ecf686cddf40993248c9751cf7d1050d8050dc1139921025c00a800e",
+    "ops/haunt-build/test_runs/browser-garment-ward/minotaur-room-b-next-curse.png": "0e076d161abdc1d1335e28eb10a00c48ff6aeb972b78e4e33128f9adcb88d4a4",
+    "ops/haunt-build/test_runs/browser-garment-ward/minotaur-room-b-owner-trace.zip": "c624277e604d96817561fc4f7eb9d307fca22b016adf9a6e1cf5d83f7bb99e5a",
+    "ops/haunt-build/test_runs/browser-garment-ward/minotaur-room-b-peer-trace.zip": "e1eb4559c9b55508fb1cbd0475fb5db95c5ea87b46cf3f01e532c9c21535ec38",
+    "ops/haunt-build/test_runs/browser-garment-ward/minotaur-room-b-worn.png": "4969d4e56d540deff7bb87384e1a702b0c89f83603c1ade971faf21d2c2c1810"
+  },
+  "decisions": [
+    "One D56 appended after the exact104 prior placements;78types105placements. DRAFT and GENUINE_GUESS retained.",
+    "Owned and worn only; one first incoming player curse per actor/haunt,1use0Sanity; does not cleanse existing status, protect anchors or grant query immunity. Downed/disconnected targets remain eligible.",
+    "Both World.applyStatus and Cleanse.recordStatus use one accepted module and a normalized stable incoming ID. Authenticated DEV command hashes its full retry signature; direct trusted producer must supply ID before a worn token can spend.",
+    "Paid retry ledger committed immediately after module charge before fallible event/snapshot; no proxy runtime identity. Global ID collision and exact replay cross both status writers, including historical phases.",
+    "Private garment projection strips raw ledger and forged fields for all viewers; only authenticated current owner gets readiness/spent summary.",
+    "Checkpoint validator consumes accepted strict module validator; browser save drops owned in-memory run and restores through actual HTTP disk loader, reconnects and replays original command without another spend.",
+    "D56 passive manual use denied; actual wear/curse controls and no horizontal overflow tested both390px layouts.",
+    "Old104 layout migrates without rewriting on read, preserves exact placements, explicit save increments revision. Earlier migration suites retained."
+  ],
+  "earlierFailures": [
+    {
+      "evidence": "ops/haunt-build/reviews/root-garment-consumer-first.tap",
+      "reason": "Root fixture omitted mandatory durationMs in strict public DEV payload; corrected test to match actual UI30000ms payload, no production schema loosened."
+    },
+    {
+      "evidence": "ops/haunt-build/test_runs/i009-consumer-focused-20261122/result.json",
+      "reason": "New phase probe wrote unused state.phase; corrected to currentPhaseId/state.phaseId. Existing spatial synthetic campaign lacked sourceHauntId and explicit beginHaunt binding; fixture now supplies valid authority before its original same-haunt budget assertion."
+    },
+    {
+      "evidence": "ops/haunt-build/test_runs/i009-consumer-final-20261122/result.json",
+      "reason": "Root probe called nonexported activeStatus helper; corrected to actual tickWorldEffects plus persisted-status absence. Production bytes unchanged."
+    }
+  ],
+  "limits": [
+    "Typed DEV incoming-curse producer only; actual haunt curse-grab and trusted real campaign beginHaunt producer remain pending.",
+    "Independent consumer acceptance, scoped local commit and actual committed checks pending.",
+    "No physicalphone, public release, persistentpreview restart, Grok orSYSTEM_VERIFIED proof."
+  ]
+}

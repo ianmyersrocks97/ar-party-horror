@@ -1,0 +1,38 @@
+{
+  "schema": "haunt-garment-ward-items/1",
+  "sourceHash": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+  "sourceStatus": "DRAFT proposal; not user-locked",
+  "provenance": "GENUINE_GUESS; no rated-v2 row",
+  "items": [
+    {
+      "id": "D56",
+      "name": "Garment Token",
+      "operation": "block_first_incoming_curse_per_actor_haunt",
+      "status": "DRAFT proposal",
+      "provenance": "GENUINE_GUESS",
+      "uses": 1,
+      "sanityCost": 0,
+      "cooldownMs": null,
+      "lifetime": "once per haunt",
+      "passive": true,
+      "requiresWorn": true,
+      "allowedStatus": "curse",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 113,
+        "rowSha256": "5484efb8879b639209a6462a27ac93b660cc32486a281d9305e5358209f8ba13",
+        "text": "| D56 | Garment Token | Mormon | Worn under your clothes: the first curse that would grab you is blocked, once per haunt | 1 | Passive until used / — | 0 | Demon / A5 Curse/Environment | Curse grab | Unique | Temple garments are worn close to the body as a constant reminder and protection, so they block the first curse that reaches you. |"
+      },
+      "statusSource": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 28,
+        "text": "Status: DRAFT proposal, NOT user-locked. All numbers are DRAFT tunables."
+      },
+      "guessSource": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 261,
+        "text": "Genuine guesses: buffs built from the significance sentence alone, no v2 row or haunt source; Part 2 includes D56."
+      }
+    }
+  ]
+}

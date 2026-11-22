@@ -1,0 +1,38 @@
+{
+  "schema": "haunt-root-garment-consumer-plan/1",
+  "at": "2026-11-22T07:50:00.014738+00:00",
+  "status": "CONSUMER_TESTS_READY_SHARED_INTEGRATION_QUEUED",
+  "acceptedModule": "ops/haunt-build/reviews/sol-garment-ward-retest-v2.json",
+  "hookInventory": "ops/haunt-build/reviews/luna-d56-consumer-plan.json",
+  "testFile": "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-runtime.test.cjs",
+  "beforeTests": {
+    "passed": 0,
+    "failed": 15,
+    "reason": "All require D56 canonical runtime placement, currently absent; not 15 independently reproduced gameplay bugs.",
+    "log": "ops/haunt-build/reviews/root-garment-consumer-before.tap"
+  },
+  "decisions": [
+    "Append D56 after existing104 placements with exact source DRAFT/GENUINE_GUESS provenance and layout migration.",
+    "Final guard in both World.applyStatus and Cleanse.recordStatus after existing protection and source validation; pure queries never spend.",
+    "Use stable authenticated command-derived DEV incoming ID and persist retry ledger immediately on D56 commit before callbacks.",
+    "Pass actual runtime identity through the central status producer, avoid Object.create wrapper resetting a different WeakMap epoch.",
+    "Preserve existing statuses and nonplayer/noncurse effects. No invented living gate.",
+    "Initialize/rebind only at trusted lifecycle, revoke plans on terminal clear, validate saved binding/stock/receipts.",
+    "Only authenticated current viewer sees own worn/budget summary; strip raw receipt and forged per-player fields."
+  ],
+  "limits": [
+    "Root shared integration starts only after Queen committed checks.",
+    "Only explicit DEV curse producer currently available; no actual haunt curse-grab producer claimed.",
+    "No public/Grok/system acceptance."
+  ],
+  "preparedAdapterDecisions": [
+    "Use small garment-ward-runtime adapter shared by World.applyStatus and Cleanse.recordStatus; keep accepted standalone module unchanged.",
+    "Only initialized garment store participates; nonplayer/noncurse, duration0 and explicitly stale phase do not consume. Normalize metadata defaults and optional room/phase consistently across both status stores.",
+    "Use incomingId or explicit DEV origin.id. If an eligible worn token sees no stable ID, reject before payment; no free immunity or admission bypass. Existing unguarded synthetic status fixtures without a worn token remain supported.",
+    "Actual authenticated world command supplies DEV incoming ID as hash of its command signature and onCommitted closure bound to exact state/id/generation. Direct stimulus falls back to its existing monotonic DEV sequence.",
+    "Call paid receipt callback immediately after atomic guard consumption and before events/snapshot; preserve both item charge and command retry ledger on observer failure.",
+    "Move world-status event type normalization into World.applyStatus and pass real runtime identity; remove proxy Object.create(rt) wrapper.",
+    "Append D56 catalog and ninth104-placement migration. Add wear control and per-viewer item explanation using existing world controls; include DRAFT/GENUINE_GUESS provenance.",
+    "Validate garment saved binding with checkpoint room/state and add rulesHash schema; restore receipts, not WeakMap capabilities; temporary clear resets authority only."
+  ]
+}

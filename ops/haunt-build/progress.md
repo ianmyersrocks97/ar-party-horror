@@ -1,5 +1,9 @@
 # HAUNT full-roster local build
 
+D56 typed curse consumer accepted: root307/307 including2emulatedphone coldload journeys; Terra original32/32, extended38/38, focused95/95. Scopedlocalcommit checks next. H010snapshot purity repair and I010nine-family repair pending; fullroster remains open.
+
+Current 2026-11-22T08:28:52.808436+00:00: local Queen candidate591ab7a passed689 committed regression and18 emulated phone checks with unchanged sources; Sol201/201 scoped acceptance.232 historical phone artifacts restored exactly. Registry77types/104placements/38professions/12finale slices. D56 actual consumer next, H010/I010 isolated authors active.0 SYSTEM_VERIFIED; no persistent activation/push/physical-phone claim.
+
 Current 2026-11-22T07:20:11.308253+00:00: local candidate9f66ad8 adds P008 Fisherman T1/T2 and passes635 committed nonbrowser checks plus16 emulated phone checks with unchanged source.190 historical phone artifacts restored exactly. Registry77types/104placements/38professions/11finales. Root starts H009 Queen consumer; I009 D56 repair next.
 
 0 SYSTEM_VERIFIED. Grok ENV_BLOCKED; no push, persistent activation or physical-phone claim.

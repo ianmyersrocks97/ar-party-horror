@@ -1,0 +1,33 @@
+{
+  "createdAt": "2026-11-22T07:39:27.018Z",
+  "advisories": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Bounded read-only D56 garment ward actual consumer integration plan: identify all typed curse producers, status insertion, current runtime retry ledger, worn equipment and central protection precedence, checkpoint lifecycle and private projection hooks. Accepted isolated module exists; no code changes. Existing Luna worker.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching (no match)\",\n    \"latencyMs\": 0.2686000019311905,\n    \"throughput\": \"3723 routes/s\"\n  },\n  \"matchedPattern\": \"no-match-default\",\n  \"matched\": false,\n  \"reason\": \"no-match-default\",\n  \"note\": \"No keyword or learned pattern matched.\",\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"api-task\",\n      \"score\": 0.25\n    },\n    {\n      \"pattern\": \"refactor-task\",\n      \"score\": 0.25\n    },\n    {\n      \"pattern\": \"frontend-task\",\n      \"score\": 0.2\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"coder\",\n    \"confidence\": 0.3,\n    \"reason\": \"Nothing matched; default suggestion only. No keyword or learned pattern matched.\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"researcher\",\n      \"confidence\": 0.2,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.1,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": null,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"coder\",\n      \"researcher\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"opus\",\n  \"confidence\": 0.5656424172732106,\n  \"uncertainty\": 0.5301047557702078,\n  \"complexity\": 0.46918979591836735,\n  \"reasoning\": \"Complexity: 47% | High-complexity indicators: integration | Confidence: 57% | Model: opus - Most capable for complex reasoning | Cost: 1x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 2.533624897959184\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.061620408163265306\n    }\n  ],\n  \"inferenceTimeUs\": 114.90000039339066,\n  \"costMultiplier\": 1,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "actualChoice": {
+    "worker": "/root/items_lane",
+    "reason": "Existing Luna is cheapest available authorized worker for bounded read-only hook inventory; root verifies judgment before integration. Weak default route and heuristic Opus suggestion do not warrant a provider or spend change."
+  }
+}

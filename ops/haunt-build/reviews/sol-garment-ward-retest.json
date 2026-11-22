@@ -1,0 +1,201 @@
+{
+  "schema": "haunt-build/sol-garment-ward-retest/1",
+  "reviewer": "Sol independent repaired standalone-module reviewer; existing authorized role, no new provider/spend",
+  "at": "2026-11-22T07:28:24.588837+00:00",
+  "verdict": "CHANGES_REQUESTED_SAVED_ROOM_PROVENANCE",
+  "scope": "Isolated D56 module only; all seven original repairs verified, one residual checkpoint binding inconsistency reproduced. No runtime/catalog/UI/HTTP consumer acceptance.",
+  "workspace": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "headBefore": "9f66ad825ebefaf6e9d3cb397d92e442134805b0",
+    "headAfter": "9f66ad825ebefaf6e9d3cb397d92e442134805b0"
+  },
+  "source": {
+    "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "line": 113,
+    "utf8RowSha256": "5484efb8879b639209a6462a27ac93b660cc32486a281d9305e5358209f8ba13",
+    "rowText": "| D56 | Garment Token | Mormon | Worn under your clothes: the first curse that would grab you is blocked, once per haunt | 1 | Passive until used / — | 0 | Demon / A5 Curse/Environment | Curse grab | Unique | Temple garments are worn close to the body as a constant reminder and protection, so they block the first curse that reaches you. |",
+    "status": "DRAFT proposal",
+    "provenance": "GENUINE_GUESS",
+    "semantics": "Owned canonical worn D56 blocks first typed incoming player curse per actor/haunt, one item use, zero Sanity cost, no cooldown. No living-only exclusion; no cleansing old curses or protection against unrelated statuses."
+  },
+  "inputReceipt": {
+    "path": "ops/haunt-build/reviews/terra-garment-ward-repair.json",
+    "sha256": "f6443f000d2af6b58cf5c836305ca7dc0b91db08cb3472ec679da8aaed62dfd2"
+  },
+  "frozenCandidate": {
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.cjs": "9f56a1b6f097651b36975b5047912c12c0429b912bb801d0406d3f2f01b3e4d9",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.json": "ce83d71cd614ffd692cd301e338285d52d50783309216db19a993c33a0e81e5e",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.test.cjs": "f96505f565d9bb87ee33a71cfade9d10a3db2867e7db06309bb8be29fd8cd698"
+  },
+  "execution": {
+    "command": "node --test --test-concurrency=1 --test-reporter=tap --test-skip-pattern=OBSERVED gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.test.cjs ops/haunt-build/reviews/terra-garment-ward-probe.cjs ops/haunt-build/reviews/sol-garment-ward-retest-probe.cjs",
+    "actual": {
+      "tests": 56,
+      "pass": 55,
+      "fail": 1,
+      "exit": 1,
+      "authorTests": 30,
+      "originalCorrectnessTests": 13,
+      "newIndependentGroups": 13
+    },
+    "excluded": "Exactly the two original OBSERVED tests asserting old defective behavior; historical probe unchanged. All original correctness checks retained.",
+    "boundedConfirmation": "Separate logged node -e directly prints foreign-room saved signature accepted=true and direct admission rejected. Exit0 confirms reproduction, not correctness.",
+    "log": "ops/haunt-build/reviews/sol-garment-ward-retest-command.log",
+    "logSha256": "d85dcbdaa1aee2bd125eab9643473366dd5b3a7319598eca6dfa454ddf287efa",
+    "probe": "ops/haunt-build/reviews/sol-garment-ward-retest-probe.cjs",
+    "probeSha256": "cc842d5d6304032411f3e9982c8259465f4110d189a210344d0b1a7bd6e14baf",
+    "watchFinishedAt": "2026-11-22T07:27:31.782604+00:00",
+    "watchCount": 35,
+    "sourceChanges": []
+  },
+  "originalFindings": [
+    {
+      "id": "I009-TERRA-01",
+      "result": "FIX_VERIFIED",
+      "evidence": "Nonwritable used.length, frozen array, nonwritable uses and spent all reject before stock or ledger mutation."
+    },
+    {
+      "id": "I009-TERRA-02",
+      "result": "FIX_VERIFIED",
+      "evidence": "Equal-clone runtime state, room, actor, item, store and ledger replacements reject; same variants inside clock callback reject without spending."
+    },
+    {
+      "id": "I009-TERRA-03",
+      "result": "FIX_VERIFIED",
+      "evidence": "Conflicting state/room/actor physical-room aliases and explicitly foreign incoming room reject before spending."
+    },
+    {
+      "id": "I009-TERRA-04",
+      "result": "FIX_VERIFIED",
+      "evidence": "Zero, negative, fractional, nonfinite and overflow durations reject. Ordinary advancing clock valid in both real room fixtures; rollback and invalid clocks reject."
+    },
+    {
+      "id": "I009-TERRA-05",
+      "result": "ORIGINAL_REPRO_FIXED_RESIDUAL_FOUND",
+      "evidence": "Consumed stock, known source provenance, exact receipt/signature shape, DEV incoming origin and duplicate referenced entries validated; valid spent-item transfer and serialized receipt restore pass. Explicit saved room binding remains unchecked as separately reported."
+    },
+    {
+      "id": "I009-TERRA-06",
+      "result": "FIX_VERIFIED",
+      "evidence": "Cross-actor duplicate incoming ID rejects both direct admission and previously prepared commit, with second stock unchanged and valid ledger."
+    },
+    {
+      "id": "I009-TERRA-07",
+      "result": "FIX_VERIFIED",
+      "evidence": "Both-room same campaign run+haunt scenario/phase rebind preserves actor budget, revokes pending plans and retains exact retry receipt. Reset/setup do not refresh budget. Genuine new haunt clears actor ledger without refilling item stock."
+    }
+  ],
+  "findings": [
+    {
+      "id": "I009-SOL-SAVED-ROOM-SIGNATURE",
+      "severity": "P2",
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.cjs",
+      "line": 153,
+      "title": "Checkpoint validates a blocked receipt bound to a foreign physical room",
+      "reproduction": [
+        "Commit valid request roomId=room-a in runtime and store binding room-a.",
+        "Clone store; parse used[0].signature, replace only roomId with foreign-room, serialize it back.",
+        "validateState(rt, candidate) returns true; the same foreign room request is rejected by live incoming validation."
+      ],
+      "expected": "Non-null signed.roomId must equal the saved store binding.roomId; validation rejects inconsistent saved provenance without mutations.",
+      "impact": "An impossible admission history is accepted by strict checkpoint validation. Demonstrated scope is saved provenance inconsistency; no extra block, stock gain, cross-room live admission or cryptographic authenticity claim demonstrated.",
+      "minimalCorrection": "In validateStored, require signed.roomId === value.binding.roomId whenever signed.roomId is non-null. Keep null as originally unbound and preserve historical phase allowance for same-haunt transitions. Add pure validation rejection plus valid null/current-room and transitioned-phase tests."
+    }
+  ],
+  "positiveScope": [
+    "Pure repeated queries consume nothing and do not lazily initialize absent state.",
+    "Both actual room layout objects accept canonical downed/disconnected typed targets and ordinary advancing clocks; no Health/Sanity or public event side effect.",
+    "Opaque JSON/foreign/duplicate/reset plans reject; callback lifecycle replacement/reset rejected.",
+    "One incoming retry returns exact committed receipt after STOP without new debit; different incoming is inert while terminal.",
+    "Owner-scoped snapshot omits private incoming receipt IDs; terminal projection inactive. Authentication and peer/anonymous/stale epoch stripping require future root consumer."
+  ],
+  "integrationContract": [
+    "Root must call setup/beginHaunt only from trusted lifecycle; same-haunt scenario changes use beginHaunt without budget refresh.",
+    "Validate incoming typed curse provenance and target before passive payment. Pure query is not a blocking commit; all World/Cleanse/DEV producers must share the final commit primitive.",
+    "Do not precharge item use or Sanity. Commit receipt/parent retry ledger before fallible event/snapshot so exact blocked incoming retry cannot become an applied curse after budget is spent.",
+    "Persist stock, per-actor haunt budget and receipt atomically; restore pure-validates but recreates no opaque plan. Spent item transfer is legal and must not re-credit original actor.",
+    "Keep raw store, plans and receipts private; root current-epoch projection is unimplemented here."
+  ],
+  "watchedBefore": {
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "40ae42b40e3d45d6c6a07fb8c725a95a65242e5018f463ab6d242e74f73f8ccd",
+    "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.cjs": "9f56a1b6f097651b36975b5047912c12c0429b912bb801d0406d3f2f01b3e4d9",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.json": "ce83d71cd614ffd692cd301e338285d52d50783309216db19a993c33a0e81e5e",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.test.cjs": "f96505f565d9bb87ee33a71cfade9d10a3db2867e7db06309bb8be29fd8cd698",
+    "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e",
+    "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+    "gameplay-dev/minotaur-scene/sandbox/content/item-effects-batch2.json": "f3041bc1d378f8c211e6522adeb7feecdb209fb150c587afca0f7a9c7f422af7",
+    "gameplay-dev/minotaur-scene/sandbox/content/item-effects-data.json": "3e845159f87ea64e063b9c400a9ca03aedbcdd46b4540f7a4ee6150838af9924",
+    "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053",
+    "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.json": "3ed59a33c0c6f1806f43e613ed208a7f088d124967df65a1a6548b6ca6957688",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.json": "6390face1bdb3fb4e6708b7b0c1afba4bcd548f6b2fdd5c901d8f3e338f4ce53",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.json": "e592cd7105a03238c41dd8ceaf10884677f16cb050090220a404ce410959f44a",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "be5e433eb51d51a8d08a8a8e1b2c1256b7d62aea114c4e2ccf83b02b0bebdd60",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db",
+    "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+    "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7",
+    "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb",
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "29317a7aa036c028b58cc9dbc7960c7ede7593784e666e1dee3d51c1f60b31d2",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+    "ops/haunt-build/reviews/sol-i009-source-contract.json": "649f303fa5cec51ad04b3800f201be4c63c8f2e4c96486dd03376cd7a458043a",
+    "ops/haunt-build/reviews/terra-garment-ward-probe.cjs": "df31cd802e1f2d0751101fe145b3ccc1fec2f06ce6d1f7ef6a65853a22570e1c",
+    "ops/haunt-build/reviews/terra-garment-ward-repair.json": "f6443f000d2af6b58cf5c836305ca7dc0b91db08cb3472ec679da8aaed62dfd2",
+    "ops/haunt-build/reviews/terra-garment-ward-review.json": "1b2036e7d131de710e40959e90a96e494cca3b1c6d38468d6fc24f62b29a3e12"
+  },
+  "watchedAfter": {
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "40ae42b40e3d45d6c6a07fb8c725a95a65242e5018f463ab6d242e74f73f8ccd",
+    "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.cjs": "9f56a1b6f097651b36975b5047912c12c0429b912bb801d0406d3f2f01b3e4d9",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.json": "ce83d71cd614ffd692cd301e338285d52d50783309216db19a993c33a0e81e5e",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.test.cjs": "f96505f565d9bb87ee33a71cfade9d10a3db2867e7db06309bb8be29fd8cd698",
+    "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e",
+    "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+    "gameplay-dev/minotaur-scene/sandbox/content/item-effects-batch2.json": "f3041bc1d378f8c211e6522adeb7feecdb209fb150c587afca0f7a9c7f422af7",
+    "gameplay-dev/minotaur-scene/sandbox/content/item-effects-data.json": "3e845159f87ea64e063b9c400a9ca03aedbcdd46b4540f7a4ee6150838af9924",
+    "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053",
+    "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.json": "3ed59a33c0c6f1806f43e613ed208a7f088d124967df65a1a6548b6ca6957688",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.json": "6390face1bdb3fb4e6708b7b0c1afba4bcd548f6b2fdd5c901d8f3e338f4ce53",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.json": "e592cd7105a03238c41dd8ceaf10884677f16cb050090220a404ce410959f44a",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "be5e433eb51d51a8d08a8a8e1b2c1256b7d62aea114c4e2ccf83b02b0bebdd60",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db",
+    "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+    "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7",
+    "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb",
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "29317a7aa036c028b58cc9dbc7960c7ede7593784e666e1dee3d51c1f60b31d2",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+    "ops/haunt-build/reviews/sol-i009-source-contract.json": "649f303fa5cec51ad04b3800f201be4c63c8f2e4c96486dd03376cd7a458043a",
+    "ops/haunt-build/reviews/terra-garment-ward-probe.cjs": "df31cd802e1f2d0751101fe145b3ccc1fec2f06ce6d1f7ef6a65853a22570e1c",
+    "ops/haunt-build/reviews/terra-garment-ward-repair.json": "f6443f000d2af6b58cf5c836305ca7dc0b91db08cb3472ec679da8aaed62dfd2",
+    "ops/haunt-build/reviews/terra-garment-ward-review.json": "1b2036e7d131de710e40959e90a96e494cca3b1c6d38468d6fc24f62b29a3e12"
+  },
+  "limits": [
+    "No production, queue, historical evidence, source, service or browser changes.",
+    "Shared Queen/Therapist work excluded unless actually loaded dependency; current actual catalog/transitive dependencies were captured and stable.",
+    "No Grok, SYSTEM_VERIFIED, full item, full-haunt, full-roster or physical AR acceptance.",
+    "All seven original repairs pass; residual strict saved-validation failure prevents complete standalone acceptance at this freeze."
+  ]
+}

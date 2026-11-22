@@ -1,0 +1,51 @@
+{
+  "schema": "haunt-build/terra-garment-consumer-review/1",
+  "verdict": "CHANGES_REQUESTED",
+  "scope": "Independent review of root D56 integration only; isolated module already independently reviewed by Sol. No gameplay writes or acceptance of live physical phone.",
+  "base": "591ab7ae9226940f48780786426a901da78760bd",
+  "watchedExecution": "FINISHED",
+  "sourceWatch": {
+    "method": "Compared 25 root frozen source hashes and 10 browser artifact hashes from root-garment-integration.json with actual bytes after independent execution",
+    "sourceChanges": [],
+    "browserChanges": [],
+    "note": "This is a before-reference/after hash comparison, not a continuous process watch."
+  },
+  "findingGroups": [
+    {
+      "id": "I009-CONSUMER-CLEANSE-PRE-CLOCK",
+      "severity": "HIGH",
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs:235",
+      "finding": "recordStatus validates the incoming request, then calls rt.now() to construct an expiry before the garment adapter captures its authority. The callback can replace the session, actor or item with an equal clone, or change phase. The later adapter treats the new context as original, consumes its worn D56 and returns blocked. Both rooms reproduced. Changing generation rejected in tested standalone rig.",
+      "repairContract": "Bind and revalidate complete trusted session, phase, room revision, actor, item, and lifecycle context before the first external clock or protection callback and before any passive debit. Preserve legitimate callback changes; do not roll back external state."
+    },
+    {
+      "id": "I009-CONSUMER-COMMAND-PRE-TICK",
+      "severity": "HIGH",
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs:82",
+      "finding": "command validates generation and actor then calls tick(true) before capturing the world command context. In both rooms replacing state on any of the first eight clock reads makes it debit the replacement state and record the retry signature; first clock equal-clone actor/item, phase change and paired room revision changes also result in debit. State ID, scenario and generation mutation controls rejected. Sweep classifies only callbacks occurring before payment.",
+      "repairContract": "Bind invocation context before tick, revalidate after callbacks through World.stimulus and D56 debit; include actor/subject/item identity and all relevant primitive authority fields. Successful payment must still record retry before fallible events and snapshots; do not reject or refund a valid prior debit merely because a later callback fails."
+    }
+  ],
+  "controlsAndEvidence": {
+    "probeCommand": "node --test ops/haunt-build/test_runs/i009-independent-consumer/probe.cjs",
+    "probeResult": "32 groups: 18 expected-failure reproductions and 14 controls passed, process exit 1",
+    "focusedCommand": "node --test gameplay-dev/minotaur-scene/sandbox/content/garment-ward-runtime.test.cjs gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.test.cjs gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs gameplay-dev/minotaur-scene/sandbox/content/player-support-runtime.test.cjs",
+    "focusedResult": "89 passed, 0 failed",
+    "hashes": {
+      "ops/haunt-build/test_runs/i009-independent-consumer/probe.cjs": "502cfb9d0584a9f4dd899319b344f5f53b62f378d72f0d824d60b577e137d080",
+      "ops/haunt-build/test_runs/i009-independent-consumer/probe-inventory.tap": "0cc547d96bac3e01926666e1870118dda8e11f82161782208f02740fb4c62ec5",
+      "ops/haunt-build/test_runs/i009-independent-consumer/focused.tap": "8584a691e5263e4c2a0e9d66d41d2876e3f83cd6ba2bf8b23a6a402843ceac6e"
+    },
+    "observations": [
+      "Direct World.applyStatus rejects state replacement during its module clock in both rooms.",
+      "Missing incoming IDs do not spend worn tokens; current garment snapshot is read-only and calls no producer clock.",
+      "Existing actual focused tests cover cross-writer replay/collision, wear/manual use, malformed checkpoint, downed target, event/snapshot failure retry, current-view privacy, old-layout migration, and teammate targeting.",
+      "Root receipt documents actual cold-load HTTP and 2 emulated browser journeys; their 10 artifacts match frozen hashes. No browser was re-run in this review.",
+      "The corrected prior harnesses match the strict duration payload, current phase field, and explicit same-haunt source authority described in root receipt; no production schema relaxation observed."
+    ]
+  },
+  "limitations": [
+    "Findings require repair and independent retest; no consumer acceptance.",
+    "No natural haunt curse-grab integration, physical device, public release, Grok or system verification claim."
+  ]
+}

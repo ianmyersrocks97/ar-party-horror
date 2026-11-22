@@ -1,0 +1,51 @@
+{
+  "schema": "haunt-build/root-garment-commit/1",
+  "at": "2026-11-22T08:53:39.354835+00:00",
+  "status": "ACCEPTED_READY_FOR_SCOPED_LOCAL_COMMIT",
+  "base": "591ab7ae9226940f48780786426a901da78760bd",
+  "candidateReceipt": {
+    "path": "ops/haunt-build/reviews/root-garment-integration.json",
+    "sha256": "7f1730cb65f3ea46cfa408298d6909046a7c79fcb3796e9f51a4515f4e4d9aa7"
+  },
+  "independentReview": {
+    "path": "ops/haunt-build/reviews/terra-garment-consumer-retest.json",
+    "sha256": "5f622a00599c9be16b6f4927dad9fb880f3239f72442b55f9cb2709b47512000"
+  },
+  "sourceHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "2b457e8611a4ea540cb6e2122ab57375642e1eebd13a17c866ad9a1c8e284c2a",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "1232738b2d98e52eae0e77d4de5863c8351f7532bd46cc0ac2b1a9ff135280f7",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.cjs": "8e346dce9a5ef8693f941f5b062170ea5e239576aa68af730b76c6bc4146356f",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.json": "ce83d71cd614ffd692cd301e338285d52d50783309216db19a993c33a0e81e5e",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.test.cjs": "2a834b42236b99161e6d411de7fc23789844a7b3fdf84f9bd954e1635e1e7b30",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-runtime.cjs": "e3c9c307a1b01633a9f5e2a5362093c31d6b9ef9f90d6c4dae70146af6649663",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-runtime.test.cjs": "b3d818e55a98f4018fd46352a78a30b891c864c2b19cd352d035d329eedc9efc",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward.browser.test.cjs": "e774f3157741db2fbaa26af4c51dce2b5b9f638536c36468014b832d4304da53",
+    "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "6d622049ba067c11d93519885ba609fcb3c7ec55a95db6484127b9a9a04b4be3",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-runtime.test.cjs": "a2debe14fc70c095bee4fed040aa079de140700aaaf8c0d3fcbd8f80d6a31813",
+    "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "1f00761c0124fe6d49116350fdef2b2ba7ac0f7e5c89b6602341a132142acf89",
+    "gameplay-dev/minotaur-scene/sandbox/content/roster.test.cjs": "e68534463ac2b4ed22818cf3f8bcbc02dd2e0b7b67b38755b8590cc445d61377",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "798ddca20bf12ad250e46d9e40c1e506a15e502d4d70da8eb6f6f0196370419d",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "1b4c7a6f485cefb190d1964189f1a8eba174c23b687dece2c9e8588246e0d193",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "919e8658a0d70496343c2a657f7d606eb81b36c51d527365ebf0e0b7c32e9dff",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items-runtime.test.cjs": "f738242ed946e9a7ad0a70da0d2a243dc195e051edb50762e20081fbde4083e1",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "a6cb4ab1492ddeb3ea40ebdac8526804e859127b272bc2d398539d9a8b9c8f1a",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs": "be6456dc0de239658aa505a2bf2ba9f8ce711179c8b45052607768c4f53f6f01",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "99b82ae2a14b7f0f80fae16797e4454a311fc59cf2935f6892de960519c8f08f",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "9b6f2845873ff3a24a68c4e0b88aae61575c7f03c0ef237166f948dc573f674c",
+    "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "2bf16c806b34ceec5d14523a82be032f30dc2631b504f65d0175b9a09caa720d",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-runtime.test.cjs": "5d992b2b3febbf8b054cc64826615f4453c860632e2b6a06428895146f75ab82",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs": "193051e3bed586a1c5ae649c94c172c49b51c74acf2d4367f9ce566684cd30c6",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "dd403f6fd3557aa8b09cdd84a6aaec5005ef816b6367c89a3a02bc09363f9509",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "9efa594a20a1bdd6e54c192131ebe4a0c6b481a3925ddf2ca93df6d3e0ec4740"
+  },
+  "candidateTests": {
+    "passed": 307,
+    "failed": 0,
+    "emulatedPhone": 2
+  },
+  "committedChecks": "PENDING",
+  "limits": [
+    "D56 typed DEV curse producer only; natural haunt curse-grab producer pending.",
+    "No push, persistent restart, physical-phone, Grok orSYSTEM_VERIFIED claim."
+  ]
+}

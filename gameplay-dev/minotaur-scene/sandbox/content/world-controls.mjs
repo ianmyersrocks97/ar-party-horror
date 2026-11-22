@@ -55,7 +55,7 @@ export function createWorldControls({getState,getActor,command}){
     const fakeNoise=liveStatuses.some(x=>x.type==='fake-noise'&&(x.subjectType!=='anchor'||x.subjectId===p?.nodeRole));
     syncNoise(Boolean(active&&fakeNoise&&!p?.professionActions?.roomSilenced));
     for(const button of document.querySelectorAll('#worldControls button'))button.disabled=!active;
-    const wearable=state?.items?.[$('item').value];$('wearWorldItem').disabled=!active||!['D67','D147','D150'].includes(wearable?.typeId)||wearable.owner!==p?.id||wearable.spent||wearable.worn;$('removeWorldItem').disabled=!active||!wearable?.worn||wearable.owner!==p?.id;
+    const wearable=state?.items?.[$('item').value];$('wearWorldItem').disabled=!active||!['D56','D67','D147','D150'].includes(wearable?.typeId)||wearable.owner!==p?.id||wearable.spent||wearable.worn;$('removeWorldItem').disabled=!active||!wearable?.worn||wearable.owner!==p?.id;
     const subject=$('worldSubject').value,statuses=state?.worldEffectsDev?.statusSubjects?.[subject==='self'?'player':subject]||[];if([...$('worldStatus').options].map(x=>x.value).join('|')!==statuses.join('|')){$('worldStatus').replaceChildren(...statuses.map(x=>new Option(x,x)));}
     $('toggleDarkness').textContent=state?.worldEffectsDev?.darkness?'DEV: leave darkness':'DEV: enter darkness';
     const world=p?.world,actions=p?.professionActions;

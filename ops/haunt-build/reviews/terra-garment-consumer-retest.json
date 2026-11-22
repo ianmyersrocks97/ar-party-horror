@@ -1,0 +1,74 @@
+{
+  "schema": "haunt-build/terra-garment-consumer-retest/1",
+  "verdict": "SCOPED_CONSUMER_ACCEPTED",
+  "scope": "Independent retest of root D56 typed DEV consumer repair; not a public release or full haunt producer acceptance.",
+  "head": "591ab7ae9226940f48780786426a901da78760bd",
+  "rootReceipt": {
+    "path": "ops/haunt-build/reviews/root-garment-integration.json",
+    "sha256": "7f1730cb65f3ea46cfa408298d6909046a7c79fcb3796e9f51a4515f4e4d9aa7"
+  },
+  "originalReview": {
+    "path": "ops/haunt-build/reviews/terra-garment-consumer-review.json",
+    "sha256": "d3bc03c56452d8f69fcbf256a5b6c2daaa2430e7d5ed8324751435594006669c"
+  },
+  "verification": {
+    "originalImmutableProbe": "32/32 pass",
+    "extendedIndependentProbe": "38/38 pass",
+    "focusedSuites": "95/95 pass",
+    "runs": [
+      {
+        "command": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "ops/haunt-build/test_runs/i009-independent-consumer/probe.cjs"
+        ],
+        "exit": 0,
+        "log": "ops/haunt-build/test_runs/i009-independent-retest/original.tap",
+        "sha256": "e6e82183a1116c9264b3d8cca83159a3a7522c8cba32389b4d1e9e7171b6e36b"
+      },
+      {
+        "command": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "ops/haunt-build/test_runs/i009-independent-retest/extended.cjs"
+        ],
+        "exit": 0,
+        "log": "ops/haunt-build/test_runs/i009-independent-retest/extended.tap",
+        "sha256": "3c4f0525671298bc2532931060dd2d655ce0b3285c12d2a170f03a554eeb3ef5"
+      },
+      {
+        "command": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/player-support-runtime.test.cjs"
+        ],
+        "exit": 0,
+        "log": "ops/haunt-build/test_runs/i009-independent-retest/focused.tap",
+        "sha256": "05f7291ae98e07f060e47b2860a61b62370ff09c3c89b296d958e4fef76b9856"
+      }
+    ],
+    "watchPath": "ops/haunt-build/test_runs/i009-independent-retest/watch.json",
+    "watchSha256": "331fd331851fe546a3233a49946b2f0b02c50ba1edd7fa573853c7bfc8d4de77",
+    "rootFrozenSources": 25,
+    "browserArtifacts": 10,
+    "baselineMismatch": [],
+    "changedDuringRun": [],
+    "extendedProbeSha256": "4e8bd03c8de8b9cc56cf3b7461131402a4cb096e9e8f5bf7147c687799222fa8"
+  },
+  "findingsResolved": [
+    "Cleanse direct producer captures and guards the context before expiry clock and prior status protections. State, actor and item replacement or phase change no longer consume a passive.",
+    "Actual command captures context before tick; original clock sweep and same-object phase/room-revision and clone mutation cases fail closed with no D56 debit.",
+    "Direct World writer remains guarded; callback-supplied replacement clock is preserved, ordinary throwing clock restores the original hook, and successful paid command retry remains stable after later event failure.",
+    "Focused suites cover canonical metadata, cross-writer replay/collision, wear and manual use, missing IDs, downed target, malformed checkpoint, current-owner privacy and teammate targeting."
+  ],
+  "limits": [
+    "Accepted isolated module bytes unchanged; only bounded typed DEV incoming-curse consumer assessed.",
+    "Browser was not independently rerun: 10 root emulated browser artifact hashes were verified. No physical device, live deployment, real haunt curse-grab producer, Grok or system acceptance claimed."
+  ]
+}

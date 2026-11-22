@@ -1,0 +1,99 @@
+{
+  "schema": "luna-d56-consumer-plan/v1",
+  "workspace": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "9f66ad825ebefaf6e9d3cb397d92e442134805b0"
+  },
+  "scope": "Read-only producer and consumer inventory. No gameplay integration, tests, queue, source, or service changes were made.",
+  "evidenceHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.cjs": "8e346dce9a5ef8693f941f5b062170ea5e239576aa68af730b76c6bc4146356f",
+    "ops/haunt-build/reviews/sol-garment-ward-retest-v2.json": "c2d95720d180ee1bb73daaca8e33f142768ee3ed37d04e8e8dabe4c84178c6c6",
+    "ops/haunt-build/reviews/sol-i009-source-contract.json": "649f303fa5cec51ad04b3800f201be4c63c8f2e4c96486dd03376cd7a458043a",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "8e22eeebccee8f0469ad66465c405cbac43de8c0a883121b1f5c91184e0c03b7",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "29317a7aa036c028b58cc9dbc7960c7ede7593784e666e1dee3d51c1f60b31d2",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "cf0b557702d74be50797406b171dc7827282054d8abd466c411db5d525042b7f",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "4e1f4dc61d5572c39869e3d2e236ae8353275fce0a77cf8cf517c8509fad83f6",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "dd61f05bbd536710f6fea85f3d704031ce774235c53a13044aff8ac67774d6bd",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "71fd830f5cc0a79332047c8a59c43cd685da09d9879b531d51731ba12e637901"
+  },
+  "sourceContract": {
+    "status": "DRAFT; GENUINE_GUESS provenance retained",
+    "source": "Item Buff Table and Profession Passives.md, line 113",
+    "utf8RowSha256": "5484efb8879b639209a6462a27ac93b660cc32486a281d9305e5358209f8ba13",
+    "effect": "Worn and owned Garment Token blocks the first incoming player curse once per actor per haunt; one use, zero Sanity cost, passive until used. Same-haunt phase change/reconnect do not reset. A new source haunt/run does reset.",
+    "existingModuleApi": "setup(rt), beginHaunt(rt), reset(rt), validateState(rt,candidate), snapshot(rt,actorId), queryIncomingCurse(rt,request), prepareBlock(rt,request), commitBlock(rt,plan), acceptIncomingCurse(rt,request)",
+    "moduleBehavior": "Pure eligibility query; identity-bound opaque one-shot plan; commit consumes item and records a serializable actor/haunt receipt before any downstream callback; replay requires the exact same incoming ID and signature. No event is emitted by the module."
+  },
+  "typedCurseInsertionInventory": [
+    {
+      "producer": "World.stimulus(rt,actorId,'apply-status',payload)",
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs:309-344",
+      "facts": [
+        "Validates DEV status subject/type and existing target, checks fake-view/noise/message guards, then calls World.canApplyStatus at :319.",
+        "For player types in Cleanse.STATUS_TYPES it next calls Cleanse.beforeIncomingStatus at :324; this may block or consume existing worn D147/D150 protections before any world status write.",
+        "It then calls World.applyStatus at :332, and emits the DEV stimulus event only after that call returns at :344."
+      ],
+      "curseCoverage": "Current in-app typed curse stimulus uses this path. Its generated stimulusId is dev-${generation}-${worldEffectsDev.stimulusSequence}; the sequence increments per attempt, so it is not retry-stable if a failure occurs after the increment.",
+      "recommendedHook": "After all existing guard checks and a non-blocking Cleanse.beforeIncomingStatus result, call Garment.prepareBlock/commitBlock immediately before World.applyStatus. If blocked, return without insertion or world-status-applied event. Forward a stable incoming ID derived from the authenticated command identity and pass an onCommitted callback so runtime.command records the retry before later event/snapshot callbacks."
+    },
+    {
+      "producer": "World.applyStatus(rt,status) -> worldEffects.statuses.push(effect)",
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs:82-108",
+      "facts": [
+        "Checks RUNNING, ensures world-effect storage, validates status eligibility/source/duration/phase/metadata, pushes at :105, then emits world-status-applied at :106.",
+        "This is the central insertion API used by the DEV path and is also called by world item status operations through the local status helper at :195."
+      ],
+      "protectionOrder": "World.canApplyStatus precedes insertion; it handles panic-specific PlayerSupport and panic-guard checks and anchor-clean blocking. For player curse it currently has no D56 check.",
+      "recommendedHook": "Add the final Garment check/commit after current source/subject/phase validation and existing protections but before ensure/push/event. Accept trusted incomingId and onCommitted metadata from the producer. Keep the status unapplied on a D56 block; do not publish a status event. DEV should not independently commit twice if this central hook owns the final check."
+    },
+    {
+      "producer": "Cleanse.recordStatus(rt,status) -> statusCleanseItems.statuses.push(entry)",
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs:235-248",
+      "facts": [
+        "Validates typed subject/source/lifetime, builds entry, then for player subjects calls beforeIncomingStatus at :244 before pushing at :247.",
+        "The helper has no stable incoming ID argument today. Its metadata can include a DEV stimulus ID, but that is not a formal validated transaction identity."
+      ],
+      "curseCoverage": "No non-test production caller currently invokes recordStatus for a player curse: current DEV player curses match World.STATUS_TYPES and take World.applyStatus first. This remains a separate public insertion seam used by tests and available to other future producers.",
+      "recommendedHook": "Add the D56 check after beforeIncomingStatus returns unblocked and before the statusCleanseItems push. Require explicit trusted incomingId for any live curse; do not derive authority from caller metadata or source text. Preserve existing D202/D147/D150 result precedence."
+    }
+  ],
+  "protectionPrecedence": {
+    "observed": [
+      "World-runtime preguards and World.canApplyStatus run first.",
+      "Cleanse.beforeIncomingStatus then applies existing mind-effect passives and may consume them before the producer inserts a status.",
+      "D56 should be the final status-grab guard after those existing protections, immediately before status mutation. If another protection already blocked the curse, D56 must remain unused."
+    ],
+    "curseSpecificity": "D147 allows possession/whisper/taunt and D150 allows possession only; neither currently competes for curse. D202 guards panic only. Current observed curse-specific insertion has no earlier D56-like blocker.",
+    "otherStores": "D56 protects only a new incoming player curse. Do not clear or suppress existing curses in either status store, and do not apply it to anchor/room curses or fear/panic."
+  },
+  "ownershipLifecycleAndCheckpoint": {
+    "itemAvailability": "D56 is absent from catalog.cjs, ContentRuntime item instances, and World DEV wear-item allowlist (world-runtime.cjs:303-307 only accepts D67/D147/D150). It cannot currently be acquired or worn through this runtime. Root integration must add the source row and a worn-item admission path.",
+    "moduleLifecycle": "World.setup at world-runtime.cjs:87-101 initializes Wards/Cleanse/etc but not Garment. World.temporaryClear at :108-124 has no Garment plan revocation. Wire setup/validation on start and reset(rt) on terminal/reset to revoke outstanding plans without erasing same-haunt use receipts. Call beginHaunt only at authoritative new source-haunt boundaries; same-haunt phase changes/reconnect must preserve the receipt. For a standalone DEV session the module binds state.id+generation; for campaigns use runId+sourceHauntId.",
+    "checkpoint": "session-checkpoints.cjs:7 rulesHash omits garment-ward-items schema/version; validate at :14-49 does not call Garment.validateState; unpack at :53-60 restores state and retry maps but has no D56 rebind/setup. Add the module contract to rulesHash, validate serialized D56 state against restored runtime binding, and rebind/setup after state restore. Preserve used actor/haunt ledger and item spent state; do not reset on reconnect.",
+    "retry": "runtime.cjs:82 checks seen/terminalSeen by actor+commandId and exact command signature; it stores successful commands only after dispatch returns, except item onCommitted paths. A DEV stimulus ID currently increments before status insertion and is not stable on a failed attempt. Thread commandId/generation into the status transaction and use one stable server-generated incomingId for prepare, commit, and retry. Immediately after D56 receipt+item spend, call onCommitted to persist the original command in seen before any later event/snapshot observer can fail. Existing checkpoint packs both seen and terminalSeen at session-checkpoints.cjs:11 and restores at :53.",
+    "privateView": "Runtime.snapshot(viewerId) calls World.snapshot for each actor and then World.publicSnapshot. That function at world-runtime.cjs:397-439 strips raw module stores and attaches per-viewer private projections for other modules. Add delete state.garmentWardItems for all viewers, then attach Garment.snapshot(rt,viewerId) only to the authenticated viewer. routes.cjs state/command responses call runtime.snapshot(authenticatedActor); anonymous state has no viewer. Keep incoming IDs, signatures, and receipt internals out of events and public snapshots."
+  },
+  "currentGaps": [
+    "No real monster/scenario curse-grab producer is wired into the runtime. D56 can currently be exercised only through the explicit DEV apply-status stimulus (or direct module tests); this is not proof of a production haunt curse source.",
+    "No shared runtime, catalog, wear control, authenticated snapshot, lifecycle, or checkpoint integration exists in this HEAD; the accepted D56 module is currently isolated and unimported.",
+    "Neither producer API currently carries a validated stable incoming event ID or runtime retry callback. A future non-DEV curse producer must supply an authoritative event ID and call the same final guard seam."
+  ],
+  "testsToAddAtIntegration": [
+    "world-runtime.test.cjs: DEV curse with owned/worn D56 consumes exactly once, inserts no curse, emits no world-status-applied event, and retry with same commandId returns prior blocked result without another use.",
+    "world-effects.test.cjs: central API rejects untrusted/missing incoming identity when D56 applies; valid source-status insertion is blocked after existing guards, while other type/anchor curse and non-worn token are unaffected.",
+    "status-cleanse-runtime.test.cjs: Cleanse.recordStatus curse route shares the same receipt and does not bypass existing Cleanse protections or spend twice.",
+    "runtime.test.cjs or world-integration.test.cjs: command callback/event failure after D56 commit followed by exact command retry remains blocked with one use consumed; altered command signature remains rejected.",
+    "session-checkpoints.test.cjs: save/restore preserves spent state and receipt; invalid binding/checkpoint fails before mutation; same-haunt reconnect and phase change preserve budget; new source haunt resets it.",
+    "world.browser.test.cjs or dedicated ward browser test: private wearer sees own worn/blocked state; other participants and anonymous state never receive raw receipt or incoming identifiers."
+  ],
+  "observedChecks": {
+    "commands": [
+      "git rev-parse --show-toplevel; git branch --show-current; git rev-parse HEAD",
+      "rg producer/call-site scans over sandbox content CJS/MJS",
+      "SHA256 hashes computed for D56 module/review/contract and current runtime insertion, lifecycle, checkpoint, and catalog files"
+    ],
+    "testsRun": false,
+    "reason": "This assignment is read-only contract inventory; no production D56 integration was attempted."
+  }
+}
