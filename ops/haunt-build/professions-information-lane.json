@@ -1,0 +1,59 @@
+﻿{
+  "lane": "P-004-information-search",
+  "status": "CANDIDATE_IMPLEMENTATION_READY_FOR_REVIEW",
+  "branch": "build/haunt-full-roster-20261121",
+  "baselineHead": "760789867c3405e2da8aff6d44845235bb21faaf",
+  "ownedFiles": [
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-information.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-information.test.cjs",
+    "ops/haunt-build/professions-information-lane.json"
+  ],
+  "source": {
+    "document": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "sha256": "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779",
+    "sectionHashes": {
+      "profession-16": "9B86CC5A28BE3C23F709C9E4ACDBFA7723FEC9A2D05A49220877766B72ABA7F6",
+      "profession-17": "0E645E10416745C28FCAAB931FD93C75A7A64D1A5FA8AC7B9E2BD7D01D615EFB",
+      "profession-25": "7E8FE182072159CDE6442F93E903CA618715EF790F29C96E38814F5535AEEF29",
+      "profession-26": "3ED9378CB055267F78F75D35274C1727F7B79BDDA3EB4FC13969263E066B3D44"
+    }
+  },
+  "api": {
+    "setup": "setup(rt)",
+    "recordSearchedRoom": "recordSearchedRoom(rt, actorId, roomId)",
+    "recordItemFound": "recordItemFound(rt, actorId, itemId)",
+    "recordMonsterPing": "recordMonsterPing(rt, actorId, monsterId, nodeRole, pingAt)",
+    "nearestUnfoundItem": "nearestUnfoundItem(rt, actorId, authoritativeHauntId)",
+    "scanMonsterHealth": "scanMonsterHealth(rt, actorId, monsterId, authoritativeHauntId)",
+    "retailHint": "retailHint(rt, actorId, requestedTier, { roundKey, anchorTypes })",
+    "snapshot": "snapshot(rt, authenticatedViewerId)",
+    "tick": "tick(rt)",
+    "reset": "reset(rt)",
+    "privateStateKey": "state.professionInformation",
+    "privateResult": "{ sourceId, kind, result, at } stored per actor; runtime adapter must expose only that authenticated actor's record"
+  },
+  "implementedContracts": [
+    "P16 search/item-found/ping histories are class-neutral producers; snapshots reveal only the requesting actor's eligible P16 markers. Pings are source-timestamped and visible while now < pingAt + 30000.",
+    "P25 T3 selects an actually unfound item (found === false) by graph distance, stable item ID tie-break, returns only its room and anchor role, and spends once per authoritative haunt. This is independent of Shush uses.",
+    "P17 T3 returns finite authoritative current monster Health only; one scan per authoritative haunt.",
+    "P26 T1 returns room only; T2 requires injected authoritative anchorTypes mapping; T3 additionally returns every other item instance in the selected room, regardless of owner. Counter is per actor and presence-aware authoritative round key, limit equals selected tier. Present-but-null campaign authority fails closed rather than falling back to a stale DEV key.",
+    "Requested retail tier must equal actor's selected profile tier. Query actor must exist, be connected and have finite positive Health; all failed target, tier, window, graph and lifecycle checks occur before use mutation.",
+    "History, uses and actor-private results validate as exact JSON-safe checkpoint state; snapshot is inert and non-mutating outside RUNNING; reset clears owned information state."
+  ],
+  "recordDisposition": [
+    { "ids": ["P16-T1", "P16-T2", "P16-T3"], "status": "PARTIAL_IMPLEMENTATION", "pending": ["No runtime search-completion producer is wired for searched-room history.", "Real item-acquisition history is now callable through class-neutral hook; acquisition is wired by parent runtime.", "Real monster-ping producer must supply actual source timestamp; root owns ping integration.", "P16 snapshot markers need the full source-appropriate search/ping producer path before claiming the tiers complete."] },
+    { "ids": ["P17-T3-scan"], "status": "QUERY_IMPLEMENTED_CONSUMER_PENDING", "pending": ["Parent adapter must add an actor-authenticated scan command/consumer; only finite real monster Health is accepted.", "Separate +30 sale bonus awaits the source merchant transaction and is not implemented by this query module."] },
+    { "ids": ["P25-T1", "P25-T2", "P25-T3"], "status": "T3_QUERY_IMPLEMENTED_T1_T2_EXISTING_REUSE", "pending": ["Existing P25 Shush effects/counters remain in profession-action-runtime; do not duplicate timers or charges.", "Parent adapter wires T3 hint query and private result snapshot."] },
+    { "ids": ["P26-T1"], "status": "MODULE_AND_ROOM_ONLY_ADAPTER_IMPLEMENTED", "pending": ["Live adapter uses explicit DEV_FINALE round key only when no campaign authority exists; present-but-null authority fails closed."] },
+    { "ids": ["P26-T2", "P26-T3"], "status": "MODULE_IMPLEMENTED_CONSUMER_PENDING", "pending": ["Root must provide verified anchorTypes mapping before invoking T2/T3; nodeRole labels are not inferred as source types.", "Parent adapter/UI needs target-specific tier options and private display consumer.", "T3 result includes every other item in the target room, including owned instances."] }
+  ],
+  "tests": {
+    "command": "node --test gameplay-dev/minotaur-scene/sandbox/content/profession-information.test.cjs gameplay-dev/minotaur-scene/sandbox/content/profession-information-integration.test.cjs",
+    "result": { "tests": 14, "passed": 14, "failed": 0 },
+    "asserted": ["source section hashes", "P16 class-neutral marker and exact ping expiry", "P25 graph-nearest and stable tie result, independent haunt use", "P17 exact finite HP and one-per-haunt", "P26 tier authentication, room-only secrecy, mapping dependency, all-room-items semantics, round counters", "null campaign authority no-fallback and inert null budget", "invalid actor/target/round/lifecycle no-spend", "JSON save/restore, STOP, READY snapshot inertness", "two physical room layouts and authenticated HTTP privacy through parent adapter"]
+  },
+  "review": {
+    "status": "AWAITING_ROOT_AND_SOL_REVIEW",
+    "notes": ["P25 nearest equal-distance candidates use stable item ID order, as authorized by root.", "P26 authority precedence is presence-aware: extensions.campaign, then state.campaign, then standalone state.roundKey only when no campaign authority exists; invalid present authority does not fall back.", "Haunt key priority: extensions.campaign.runId, campaign.runId, state.id.", "This module changes no parent-owned runtime, catalog, progression, UI, or profession registry files."]
+  }
+}

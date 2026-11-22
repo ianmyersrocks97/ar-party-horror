@@ -1,0 +1,416 @@
+{
+  "schema": "sol-profession-information-requirements-review/1",
+  "status": "SCOPED_SOURCE_AND_CONSUMER_ACCEPTED",
+  "reviewer": {
+    "identity": "Sol / sol_contracts",
+    "role": "independent original-source requirements reviewer",
+    "trust_limit": "Hashes and native outputs document exact reviewed bytes; embedded JSON cannot cryptographically prove authorship. No Grok verdict is available and no SYSTEM_VERIFIED promotion is claimed."
+  },
+  "target": {
+    "repo": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "head_at_start": "760789867c3405e2da8aff6d44845235bb21faaf"
+  },
+  "source_files": {
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+  },
+  "requirements": [
+    {
+      "id": "profession-16:T1",
+      "line": 445,
+      "requirement": "Only rooms actually searched by this player are marked; movement or item acquisition is not a completed room search.",
+      "expected_scope": "Trusted search producer API; no public search-completion command or whole-map reveal claimed.",
+      "literal_source_row": "| **16. Waiter / Waitress** | **Remembers Every Table** — rooms you have already searched are marked on your map, so you never re-search an empty room. | **Remembers Every Table** — searched rooms are marked, and anchors where you already found an item are marked too. | **Remembers Every Table** — searched rooms and found-item anchors are marked, and the monster's last-known-position ping stays visible on your map for 30s instead of fading. | Scavenger Hunt and proof haunts are a race against the monster. She never wastes a minute searching a room that is already empty. |",
+      "disposition": "PARTIAL_MODULE_PRODUCERS_ACCEPTED",
+      "evidence": "Actual acquisition hook records history for any class without recording a room search. Trusted module fixtures expose only eligibleP16markers by tier; real ping timestamp expires at30000msboundary. No public search/ping producer or map renderer/whole-map reveal claimed.",
+      "full_roster_promotion": false
+    },
+    {
+      "id": "profession-16:T2",
+      "line": 445,
+      "requirement": "T1 searched rooms plus anchors where this player actually found/acquired an item. Acquisition history persists after dropping; do not treat searching alone as acquiring.",
+      "expected_scope": "Trusted producer API plus acquisition-history hook, no whole-map reveal.",
+      "literal_source_row": "| **16. Waiter / Waitress** | **Remembers Every Table** — rooms you have already searched are marked on your map, so you never re-search an empty room. | **Remembers Every Table** — searched rooms are marked, and anchors where you already found an item are marked too. | **Remembers Every Table** — searched rooms and found-item anchors are marked, and the monster's last-known-position ping stays visible on your map for 30s instead of fading. | Scavenger Hunt and proof haunts are a race against the monster. She never wastes a minute searching a room that is already empty. |",
+      "disposition": "PARTIAL_MODULE_PRODUCERS_ACCEPTED",
+      "evidence": "Actual acquisition hook records history for any class without recording a room search. Trusted module fixtures expose only eligibleP16markers by tier; real ping timestamp expires at30000msboundary. No public search/ping producer or map renderer/whole-map reveal claimed.",
+      "full_roster_promotion": false
+    },
+    {
+      "id": "profession-16:T3",
+      "line": 445,
+      "requirement": "T2 plus30second last-known monster position from real authoritative ping time. No future route, arbitrary unseen monster location or immortal ping.",
+      "expected_scope": "Trusted ping producer API; active map marker renderer still required for full tier.",
+      "literal_source_row": "| **16. Waiter / Waitress** | **Remembers Every Table** — rooms you have already searched are marked on your map, so you never re-search an empty room. | **Remembers Every Table** — searched rooms are marked, and anchors where you already found an item are marked too. | **Remembers Every Table** — searched rooms and found-item anchors are marked, and the monster's last-known-position ping stays visible on your map for 30s instead of fading. | Scavenger Hunt and proof haunts are a race against the monster. She never wastes a minute searching a room that is already empty. |",
+      "disposition": "PARTIAL_MODULE_PRODUCERS_ACCEPTED",
+      "evidence": "Actual acquisition hook records history for any class without recording a room search. Trusted module fixtures expose only eligibleP16markers by tier; real ping timestamp expires at30000msboundary. No public search/ping producer or map renderer/whole-map reveal claimed.",
+      "full_roster_promotion": false
+    },
+    {
+      "id": "profession-17:T3",
+      "line": 453,
+      "requirement": "Sale bonus+30coins and separate once-per-haunt scan revealing authoritative finite current monster Health.",
+      "expected_scope": "Finite-Health scan module only. Sale economy and real monster Health producer/public scan consumer remain separate dependencies.",
+      "literal_source_row": "| **17. Cashier** | **Exact Change** — whenever you sell an item to the TV merchant, you get +10 coins on top of the price. | **Exact Change** — whenever you sell an item to the merchant, you get +20 coins on top. | **Exact Change** — whenever you sell an item to the merchant, you get +30 coins on top, and once per haunt you can scan a monster to reveal its Health number. | The in-night economy runs on coins. He makes every sale worth more, so the party can afford the good items between rounds. |",
+      "disposition": "FINITE_HEALTH_QUERY_ACCEPTED_CONSUMER_PENDING",
+      "evidence": "Authoritative missing/nonfiniteHealth rejects without spending; exact zero/currentfiniteHealth accepted once per haunt. Actual public scan route and+30merchant sale bonus remain absent.",
+      "full_roster_promotion": false
+    },
+    {
+      "id": "profession-25:T1",
+      "line": 517,
+      "requirement": "One use per haunt; suppress all noise in current physical room for10seconds, no monster ping from room.",
+      "literal_source_row": "| **25. Librarian** | **Shush** — once per haunt, silence all noise in your room for 10s: the monster gets no ping from your room while it lasts. | **Shush** — twice per haunt, silence your room for 20s each time. | **Shush** — three times per haunt, silence your room for 30s each time, and once per haunt the Director tells you where the nearest unfound item is. | Silence is the counterplay to noise. She can hide a whole room from the monster for half a minute, and at T3 she also finds the next item. |",
+      "disposition": "DEV_FINALE_LIVE_SOURCE_CLAUSES_ACCEPTED",
+      "evidence": "Existing10/20/30second Shush tiers reused. Final P004liveT3path demonstrates three30second room silences plus independently one nearest-unfound hint. Invalid no-unfound case spends nothing; checkpoint/reconnect/exactduplicate retainsusedbudgets. No campaign-level earned progression claim.",
+      "full_roster_promotion": false
+    },
+    {
+      "id": "profession-25:T2",
+      "line": 517,
+      "requirement": "Two uses per haunt; suppress room noise20seconds per use.",
+      "literal_source_row": "| **25. Librarian** | **Shush** — once per haunt, silence all noise in your room for 10s: the monster gets no ping from your room while it lasts. | **Shush** — twice per haunt, silence your room for 20s each time. | **Shush** — three times per haunt, silence your room for 30s each time, and once per haunt the Director tells you where the nearest unfound item is. | Silence is the counterplay to noise. She can hide a whole room from the monster for half a minute, and at T3 she also finds the next item. |",
+      "disposition": "DEV_FINALE_LIVE_SOURCE_CLAUSES_ACCEPTED",
+      "evidence": "Existing10/20/30second Shush tiers reused. Final P004liveT3path demonstrates three30second room silences plus independently one nearest-unfound hint. Invalid no-unfound case spends nothing; checkpoint/reconnect/exactduplicate retainsusedbudgets. No campaign-level earned progression claim.",
+      "full_roster_promotion": false
+    },
+    {
+      "id": "profession-25:T3",
+      "line": 517,
+      "requirement": "Three room silences of30seconds per haunt and independently one nearest-unfound-item hint per haunt. Hint budget cannot consume or refill silence budget.",
+      "expected_scope": "Actual live room silence and private once-per-haunt nearest-unfound hint.",
+      "literal_source_row": "| **25. Librarian** | **Shush** — once per haunt, silence all noise in your room for 10s: the monster gets no ping from your room while it lasts. | **Shush** — twice per haunt, silence your room for 20s each time. | **Shush** — three times per haunt, silence your room for 30s each time, and once per haunt the Director tells you where the nearest unfound item is. | Silence is the counterplay to noise. She can hide a whole room from the monster for half a minute, and at T3 she also finds the next item. |",
+      "disposition": "DEV_FINALE_LIVE_SOURCE_CLAUSES_ACCEPTED",
+      "evidence": "Existing10/20/30second Shush tiers reused. Final P004liveT3path demonstrates three30second room silences plus independently one nearest-unfound hint. Invalid no-unfound case spends nothing; checkpoint/reconnect/exactduplicate retainsusedbudgets. No campaign-level earned progression claim.",
+      "full_roster_promotion": false
+    },
+    {
+      "id": "profession-26:T1",
+      "line": 529,
+      "requirement": "Once per round, only the room holding nearest unclaimed item. Do not leak item/node/anchor type in T1 result.",
+      "expected_scope": "Actual room-only DEV_FINALE roundKey consumer, authoritative campaign extension.roundKey first.",
+      "literal_source_row": "| T1 | Back Room | Once per round, the Director tells you which room holds the nearest unclaimed item. |",
+      "disposition": "DEV_FINALE_ROOM_ONLY_CONSUMER_ACCEPTED",
+      "evidence": "Actual ability returns exactly{roomId}; authenticated own snapshot only; once per explicitDEV_FINALEorvalid authoritative roundKey. Explicit null native round denies before spending; client cannot create/resetroundkey; checkpoint/resume preservesusedbudget.",
+      "full_roster_promotion": false
+    },
+    {
+      "id": "profession-26:T2",
+      "line": 530,
+      "requirement": "Twice per round, room and actual anchor type of nearest unclaimed item. Node-role identifier cannot pretend to be an anchor type.",
+      "expected_scope": "Module only when caller supplies authoritative anchor-type map; runtime availability must remain gated without real types.",
+      "literal_source_row": "| T2 | Back Room | Twice per round, the Director tells you the room AND the anchor type of the nearest unclaimed item. |",
+      "disposition": "MODULE_QUERY_ACCEPTED_RUNTIME_MAPPING_PENDING",
+      "evidence": "Actual selected tier authenticated; missing anchor-type map rejects before spending. Trusted explicit type fixture returns actual suppliedtype;T3includes every other item in selectedroom, including ownedinstances. No public higher-tier consumer availability granted.",
+      "full_roster_promotion": false
+    },
+    {
+      "id": "profession-26:T3",
+      "line": 531,
+      "requirement": "Three times per round, T2 plus every other item in that room. Exact source does not restrict other items to unfound/unclaimed subset.",
+      "expected_scope": "Module only with actual anchor types; no whole-tier promotion without consumer.",
+      "literal_source_row": "| T3 | Back Room | Three times per round, the Director tells you the room, the anchor type, and every other item in that room. |",
+      "disposition": "MODULE_QUERY_ACCEPTED_RUNTIME_MAPPING_PENDING",
+      "evidence": "Actual selected tier authenticated; missing anchor-type map rejects before spending. Trusted explicit type fixture returns actual suppliedtype;T3includes every other item in selectedroom, including ownedinstances. No public higher-tier consumer availability granted.",
+      "full_roster_promotion": false
+    }
+  ],
+  "review_contract": {
+    "nearest": "Graph-hop distance is an explicit DEV nearest metric; stable item-ID tie selection is routine deterministic choice, not a source blocker. Source does not define a unique nearest metric.",
+    "unfound": "Actual found/discovered history false; a previously found item dropped back to unowned remains found.",
+    "unclaimed": "No current owner; a dropped found item may be unclaimed and is eligible forRetail.",
+    "privacy": "Module privateResults/history/use maps never appear in global snapshot. HTTP current authenticated actor/epoch sees only own player.information. No hint result/node/room fields in global events. Existing unrelated public state remains outside requested privacy redesign.",
+    "windows": "Authoritative extension campaign.runId/roundKey have priority; consumer must not accept client-chosen reset keys. Checkpoint/reconnect/duplicate commands do not refill budgets. DEV finale explicitly defines its stand-in round rather than claiming a campaign round transition.",
+    "validation": "Invalid targets/unavailable sources/fake anchor types cannot charge a budget; only trusted producer functions add search/acquisition/ping history. Exact expiry and STOP required."
+  },
+  "created_at_utc": "2026-11-22T02:27:00.607406+00:00",
+  "frozen_digests": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-information.cjs": "c255f6a1e8e29ba987945289c746fca7bd7d949e15e9d1c975d61b8462937148",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-information.test.cjs": "2416a13ed17872c3f3a458d48a6d64b77b23c8bdb5ebe199f3e0712be1b105af",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-information-integration.test.cjs": "001c38c2352f27a49b6a035720cf71d233998f8f0a088150aa48145f0f0238a9",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "d8048337ca51f506523531ce868de15346e2c32a8dc6966452b55631a27c943e",
+    "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs": "034c9ee87567c23d8438ff1c16a10b01eff2571e1eea17114dee27dd83fe3c87",
+    "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+    "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+    "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs": "b02eb5f8c902e2cd2be2ba77c33894cfdbaa0fb9ec4cfc0423b0f082b8eadd8f",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "5bd41f0e664ae0d7d4479d13b7515a3402b90416b0dfe819c1f52aed4357c88b",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "89545dc334773d886f29636c11119b06500cc758d5aef4f74ed1017972f5c277",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs": "b0c4301c211e8ce4a9b8b9efa12d08634287266ecb417b3c81a5494f402883d3",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "cef2d4bf374025adc048e3e34956b05ce41bdb304ccb672f3c85b85f86decf70",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "3f5f9268b8046120afd6bbe1209846c5657e00e65a463c8d401311c542e59f09",
+    "ops/haunt-build/professions-information-lane.json": "1fd1ed02df830bcb44b57dcf22c2b97936c5b61232be3e9f15a16c86fd09013d",
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+  },
+  "test_runs": [
+    {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-information.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-information-integration.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs"
+      ],
+      "executed_at_utc": "2026-11-22T02:29:46.341175+00:00",
+      "cwd": "D:\\AR-Party-Horror",
+      "exit_code": 0,
+      "raw_log": "TAP version 13\n# Subtest: Librarian hint and three room silences have independent live budgets: minotaur-room-a\nok 1 - Librarian hint and three room silences have independent live budgets: minotaur-room-a\n  ---\n  duration_ms: 31.2505\n  type: 'test'\n  ...\n# Subtest: Retail hint is room-only, persists on restore and resets only on a new round: minotaur-room-a\nok 2 - Retail hint is room-only, persists on restore and resets only on a new round: minotaur-room-a\n  ---\n  duration_ms: 21.326\n  type: 'test'\n  ...\n# Subtest: Librarian hint and three room silences have independent live budgets: minotaur-room-b\nok 3 - Librarian hint and three room silences have independent live budgets: minotaur-room-b\n  ---\n  duration_ms: 12.6206\n  type: 'test'\n  ...\n# Subtest: Retail hint is room-only, persists on restore and resets only on a new round: minotaur-room-b\nok 4 - Retail hint is room-only, persists on restore and resets only on a new round: minotaur-room-b\n  ---\n  duration_ms: 9.563\n  type: 'test'\n  ...\n# Subtest: HTTP information is returned only to the authenticated current-epoch viewer\nok 5 - HTTP information is returned only to the authenticated current-epoch viewer\n  ---\n  duration_ms: 170.9307\n  type: 'test'\n  ...\n# Subtest: Source records and exact section hashes remain attached to the four implemented professions\nok 6 - Source records and exact section hashes remain attached to the four implemented professions\n  ---\n  duration_ms: 2.7211\n  type: 'test'\n  ...\n# Subtest: class-neutral producers retain validated search/acquisition/ping history; P16 snapshot gates by tier and expiry\nok 7 - class-neutral producers retain validated search/acquisition/ping history; P16 snapshot gates by tier and expiry\n  ---\n  duration_ms: 2.766\n  type: 'test'\n  ...\n# Subtest: P25 T3 chooses nearest unfound by graph distance then stable ID, spends once per haunt independently\nok 8 - P25 T3 chooses nearest unfound by graph distance then stable ID, spends once per haunt independently\n  ---\n  duration_ms: 10.4823\n  type: 'test'\n  ...\n# Subtest: P25 invalid tier, missing item, and STOP reject before changing uses or private result\nok 9 - P25 invalid tier, missing item, and STOP reject before changing uses or private result\n  ---\n  duration_ms: 0.517\n  type: 'test'\n  ...\n# Subtest: P17 exact current Health scan is one per haunt and requires finite authoritative Health\nok 10 - P17 exact current Health scan is one per haunt and requires finite authoritative Health\n  ---\n  duration_ms: 0.4834\n  type: 'test'\n  ...\n# Subtest: P26 requested tier is authenticated; room-only, mapped anchor-type, and every-other-item scopes are exact\nok 11 - P26 requested tier is authenticated; room-only, mapped anchor-type, and every-other-item scopes are exact\n  ---\n  duration_ms: 0.992\n  type: 'test'\n  ...\n# Subtest: P26 only unclaimed means owner null; stale round and disconnected actor reject without spend\nok 12 - P26 only unclaimed means owner null; stale round and disconnected actor reject without spend\n  ---\n  duration_ms: 0.3996\n  type: 'test'\n  ...\n# Subtest: producer history, counters, and private results survive JSON save/restore; reset clears them\nok 13 - producer history, counters, and private results survive JSON save/restore; reset clears them\n  ---\n  duration_ms: 0.5145\n  type: 'test'\n  ...\n# Subtest: catalog publishes 35 professions, 21 source-backed T1 abilities/passives, and capacities\nok 14 - catalog publishes 35 professions, 21 source-backed T1 abilities/passives, and capacities\n  ---\n  duration_ms: 1.5631\n  type: 'test'\n  ...\n# Subtest: ability command is idempotent, once per finale, factual, and does not reset on class change or reconnect\nok 15 - ability command is idempotent, once per finale, factual, and does not reset on class change or reconnect\n  ---\n  duration_ms: 16.5241\n  type: 'test'\n  ...\n# Subtest: objective hints choose the next unburned anchor and the dynamic Flood seal node\nok 16 - objective hints choose the next unburned anchor and the dynamic Flood seal node\n  ---\n  duration_ms: 16.2077\n  type: 'test'\n  ...\n# Subtest: nearest-item search skips owned instances while Retail T1 reveals only its room\nok 17 - nearest-item search skips owned instances while Retail T1 reveals only its room\n  ---\n  duration_ms: 5.8245\n  type: 'test'\n  ...\n# Subtest: Baker restores a teammate, HR requires a zero-Sanity teammate, and Coach heals living players across anchors\nok 18 - Baker restores a teammate, HR requires a zero-Sanity teammate, and Coach heals living players across anchors\n  ---\n  duration_ms: 17.3488\n  type: 'test'\n  ...\n# Subtest: Chef, Farmer, Doctor, Nurse, Pharmacist and Non-Profit healing bonuses apply to the right recipients and stats\nok 19 - Chef, Farmer, Doctor, Nurse, Pharmacist and Non-Profit healing bonuses apply to the right recipients and stats\n  ---\n  duration_ms: 37.0834\n  type: 'test'\n  ...\n# Subtest: Bud Tender protects everyone in the room; Nurse heals self and teammates; Streamer pays once on positive damage\nok 20 - Bud Tender protects everyone in the room; Nurse heals self and teammates; Streamer pays once on positive damage\n  ---\n  duration_ms: 13.5248\n  type: 'test'\n  ...\n# Subtest: Butcher and Personal Trainer boost melee only; Retired Teacher marks all damage hits for a finale\nok 21 - Butcher and Personal Trainer boost melee only; Retired Teacher marks all damage hits for a finale\n  ---\n  duration_ms: 16.3111\n  type: 'test'\n  ...\n# Subtest: Insurance, Spotter and Student Athlete saves stay at Health 10, save once, and never revive\nok 22 - Insurance, Spotter and Student Athlete saves stay at Health 10, save once, and never revive\n  ---\n  duration_ms: 12.4166\n  type: 'test'\n  ...\n# Subtest: Rally Flag, Chosen Family Photo, Meal Prep and Spotter apply source values; Spotter persists after drop and clears terminally\nok 23 - Rally Flag, Chosen Family Photo, Meal Prep and Spotter apply source values; Spotter persists after drop and clears terminally\n  ---\n  duration_ms: 23.0996\n  type: 'test'\n  ...\n# Subtest: Parent inventory capacity is three and ability/profession state resets only with a new session\nok 24 - Parent inventory capacity is three and ability/profession state resets only with a new session\n  ---\n  duration_ms: 7.9355\n  type: 'test'\n  ...\n1..24\n# tests 24\n# suites 0\n# pass 24\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 376.6471\n",
+      "log_sha256": "8fdfdb37a4cd14d46109d8a2c2e6d7af18da9e43ef604b54ae995714cf6d22c6",
+      "files_before": {
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-information.cjs": "c255f6a1e8e29ba987945289c746fca7bd7d949e15e9d1c975d61b8462937148",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-information.test.cjs": "2416a13ed17872c3f3a458d48a6d64b77b23c8bdb5ebe199f3e0712be1b105af",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-information-integration.test.cjs": "001c38c2352f27a49b6a035720cf71d233998f8f0a088150aa48145f0f0238a9",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "d8048337ca51f506523531ce868de15346e2c32a8dc6966452b55631a27c943e",
+        "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs": "034c9ee87567c23d8438ff1c16a10b01eff2571e1eea17114dee27dd83fe3c87",
+        "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+        "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+        "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs": "b02eb5f8c902e2cd2be2ba77c33894cfdbaa0fb9ec4cfc0423b0f082b8eadd8f",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "5bd41f0e664ae0d7d4479d13b7515a3402b90416b0dfe819c1f52aed4357c88b",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "89545dc334773d886f29636c11119b06500cc758d5aef4f74ed1017972f5c277",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs": "b0c4301c211e8ce4a9b8b9efa12d08634287266ecb417b3c81a5494f402883d3",
+        "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "cef2d4bf374025adc048e3e34956b05ce41bdb304ccb672f3c85b85f86decf70",
+        "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "3f5f9268b8046120afd6bbe1209846c5657e00e65a463c8d401311c542e59f09",
+        "ops/haunt-build/professions-information-lane.json": "1fd1ed02df830bcb44b57dcf22c2b97936c5b61232be3e9f15a16c86fd09013d",
+        "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+      },
+      "files_after": {
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-information.cjs": "c255f6a1e8e29ba987945289c746fca7bd7d949e15e9d1c975d61b8462937148",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-information.test.cjs": "2416a13ed17872c3f3a458d48a6d64b77b23c8bdb5ebe199f3e0712be1b105af",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-information-integration.test.cjs": "001c38c2352f27a49b6a035720cf71d233998f8f0a088150aa48145f0f0238a9",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "d8048337ca51f506523531ce868de15346e2c32a8dc6966452b55631a27c943e",
+        "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs": "034c9ee87567c23d8438ff1c16a10b01eff2571e1eea17114dee27dd83fe3c87",
+        "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+        "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+        "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs": "b02eb5f8c902e2cd2be2ba77c33894cfdbaa0fb9ec4cfc0423b0f082b8eadd8f",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "5bd41f0e664ae0d7d4479d13b7515a3402b90416b0dfe819c1f52aed4357c88b",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "89545dc334773d886f29636c11119b06500cc758d5aef4f74ed1017972f5c277",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs": "b0c4301c211e8ce4a9b8b9efa12d08634287266ecb417b3c81a5494f402883d3",
+        "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "cef2d4bf374025adc048e3e34956b05ce41bdb304ccb672f3c85b85f86decf70",
+        "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "3f5f9268b8046120afd6bbe1209846c5657e00e65a463c8d401311c542e59f09",
+        "ops/haunt-build/professions-information-lane.json": "1fd1ed02df830bcb44b57dcf22c2b97936c5b61232be3e9f15a16c86fd09013d",
+        "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+      }
+    },
+    {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-information.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-information-integration.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs"
+      ],
+      "executed_at_utc": "2026-11-22T02:31:20.603498+00:00",
+      "cwd": "D:\\AR-Party-Horror",
+      "exit_code": 0,
+      "raw_log": "TAP version 13\n# Subtest: Librarian hint and three room silences have independent live budgets: minotaur-room-a\nok 1 - Librarian hint and three room silences have independent live budgets: minotaur-room-a\n  ---\n  duration_ms: 35.5651\n  type: 'test'\n  ...\n# Subtest: Retail hint is room-only, persists on restore and resets only on a new round: minotaur-room-a\nok 2 - Retail hint is room-only, persists on restore and resets only on a new round: minotaur-room-a\n  ---\n  duration_ms: 20.7401\n  type: 'test'\n  ...\n# Subtest: Librarian hint and three room silences have independent live budgets: minotaur-room-b\nok 3 - Librarian hint and three room silences have independent live budgets: minotaur-room-b\n  ---\n  duration_ms: 13.8697\n  type: 'test'\n  ...\n# Subtest: Retail hint is room-only, persists on restore and resets only on a new round: minotaur-room-b\nok 4 - Retail hint is room-only, persists on restore and resets only on a new round: minotaur-room-b\n  ---\n  duration_ms: 15.129\n  type: 'test'\n  ...\n# Subtest: HTTP information is returned only to the authenticated current-epoch viewer\nok 5 - HTTP information is returned only to the authenticated current-epoch viewer\n  ---\n  duration_ms: 176.1044\n  type: 'test'\n  ...\n# Subtest: Source records and exact section hashes remain attached to the four implemented professions\nok 6 - Source records and exact section hashes remain attached to the four implemented professions\n  ---\n  duration_ms: 3.4872\n  type: 'test'\n  ...\n# Subtest: class-neutral producers retain validated search/acquisition/ping history; P16 snapshot gates by tier and expiry\nok 7 - class-neutral producers retain validated search/acquisition/ping history; P16 snapshot gates by tier and expiry\n  ---\n  duration_ms: 2.0918\n  type: 'test'\n  ...\n# Subtest: P25 T3 chooses nearest unfound by graph distance then stable ID, spends once per haunt independently\nok 8 - P25 T3 chooses nearest unfound by graph distance then stable ID, spends once per haunt independently\n  ---\n  duration_ms: 17.9386\n  type: 'test'\n  ...\n# Subtest: P25 invalid tier, missing item, and STOP reject before changing uses or private result\nok 9 - P25 invalid tier, missing item, and STOP reject before changing uses or private result\n  ---\n  duration_ms: 0.4362\n  type: 'test'\n  ...\n# Subtest: P17 exact current Health scan is one per haunt and requires finite authoritative Health\nok 10 - P17 exact current Health scan is one per haunt and requires finite authoritative Health\n  ---\n  duration_ms: 0.5094\n  type: 'test'\n  ...\n# Subtest: P26 requested tier is authenticated; room-only, mapped anchor-type, and every-other-item scopes are exact\nok 11 - P26 requested tier is authenticated; room-only, mapped anchor-type, and every-other-item scopes are exact\n  ---\n  duration_ms: 0.8951\n  type: 'test'\n  ...\n# Subtest: P26 only unclaimed means owner null; stale round and disconnected actor reject without spend\nok 12 - P26 only unclaimed means owner null; stale round and disconnected actor reject without spend\n  ---\n  duration_ms: 0.3952\n  type: 'test'\n  ...\n# Subtest: P26 null campaign round authority fails closed instead of falling back to an older DEV key\nok 13 - P26 null campaign round authority fails closed instead of falling back to an older DEV key\n  ---\n  duration_ms: 0.2686\n  type: 'test'\n  ...\n# Subtest: producer history, counters, and private results survive JSON save/restore; reset clears them\nok 14 - producer history, counters, and private results survive JSON save/restore; reset clears them\n  ---\n  duration_ms: 0.4239\n  type: 'test'\n  ...\n# Subtest: catalog publishes 35 professions, 21 source-backed T1 abilities/passives, and capacities\nok 15 - catalog publishes 35 professions, 21 source-backed T1 abilities/passives, and capacities\n  ---\n  duration_ms: 2.3484\n  type: 'test'\n  ...\n# Subtest: ability command is idempotent, once per finale, factual, and does not reset on class change or reconnect\nok 16 - ability command is idempotent, once per finale, factual, and does not reset on class change or reconnect\n  ---\n  duration_ms: 24.6045\n  type: 'test'\n  ...\n# Subtest: objective hints choose the next unburned anchor and the dynamic Flood seal node\nok 17 - objective hints choose the next unburned anchor and the dynamic Flood seal node\n  ---\n  duration_ms: 17.5896\n  type: 'test'\n  ...\n# Subtest: nearest-item search skips owned instances while Retail T1 reveals only its room\nok 18 - nearest-item search skips owned instances while Retail T1 reveals only its room\n  ---\n  duration_ms: 7.1091\n  type: 'test'\n  ...\n# Subtest: Baker restores a teammate, HR requires a zero-Sanity teammate, and Coach heals living players across anchors\nok 19 - Baker restores a teammate, HR requires a zero-Sanity teammate, and Coach heals living players across anchors\n  ---\n  duration_ms: 16.7899\n  type: 'test'\n  ...\n# Subtest: Chef, Farmer, Doctor, Nurse, Pharmacist and Non-Profit healing bonuses apply to the right recipients and stats\nok 20 - Chef, Farmer, Doctor, Nurse, Pharmacist and Non-Profit healing bonuses apply to the right recipients and stats\n  ---\n  duration_ms: 39.3089\n  type: 'test'\n  ...\n# Subtest: Bud Tender protects everyone in the room; Nurse heals self and teammates; Streamer pays once on positive damage\nok 21 - Bud Tender protects everyone in the room; Nurse heals self and teammates; Streamer pays once on positive damage\n  ---\n  duration_ms: 21.2626\n  type: 'test'\n  ...\n# Subtest: Butcher and Personal Trainer boost melee only; Retired Teacher marks all damage hits for a finale\nok 22 - Butcher and Personal Trainer boost melee only; Retired Teacher marks all damage hits for a finale\n  ---\n  duration_ms: 16.0159\n  type: 'test'\n  ...\n# Subtest: Insurance, Spotter and Student Athlete saves stay at Health 10, save once, and never revive\nok 23 - Insurance, Spotter and Student Athlete saves stay at Health 10, save once, and never revive\n  ---\n  duration_ms: 16.1454\n  type: 'test'\n  ...\n# Subtest: Rally Flag, Chosen Family Photo, Meal Prep and Spotter apply source values; Spotter persists after drop and clears terminally\nok 24 - Rally Flag, Chosen Family Photo, Meal Prep and Spotter apply source values; Spotter persists after drop and clears terminally\n  ---\n  duration_ms: 27.9664\n  type: 'test'\n  ...\n# Subtest: Parent inventory capacity is three and ability/profession state resets only with a new session\nok 25 - Parent inventory capacity is three and ability/profession state resets only with a new session\n  ---\n  duration_ms: 6.3702\n  type: 'test'\n  ...\n1..25\n# tests 25\n# suites 0\n# pass 25\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 422.2795\n",
+      "log_sha256": "bbb9a1eefe880899e688703fae904c3e0c5e2c45cbb33bc7899eb2a8de74ec27",
+      "files_before": {
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-information.cjs": "c255f6a1e8e29ba987945289c746fca7bd7d949e15e9d1c975d61b8462937148",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-information.test.cjs": "b49fa04f911858955695b8e6656adcc08e0421896ab27429ff57a8dc78b18a01",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-information-integration.test.cjs": "001c38c2352f27a49b6a035720cf71d233998f8f0a088150aa48145f0f0238a9",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "d8048337ca51f506523531ce868de15346e2c32a8dc6966452b55631a27c943e",
+        "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs": "034c9ee87567c23d8438ff1c16a10b01eff2571e1eea17114dee27dd83fe3c87",
+        "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+        "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+        "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs": "b02eb5f8c902e2cd2be2ba77c33894cfdbaa0fb9ec4cfc0423b0f082b8eadd8f",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "5bd41f0e664ae0d7d4479d13b7515a3402b90416b0dfe819c1f52aed4357c88b",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "89545dc334773d886f29636c11119b06500cc758d5aef4f74ed1017972f5c277",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs": "b0c4301c211e8ce4a9b8b9efa12d08634287266ecb417b3c81a5494f402883d3",
+        "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "cef2d4bf374025adc048e3e34956b05ce41bdb304ccb672f3c85b85f86decf70",
+        "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "3f5f9268b8046120afd6bbe1209846c5657e00e65a463c8d401311c542e59f09",
+        "ops/haunt-build/professions-information-lane.json": "377e71575bfe13c5a114163a5c524526bad8e950d102ce44dfb5a17e7685e817",
+        "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+      },
+      "files_after": {
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-information.cjs": "c255f6a1e8e29ba987945289c746fca7bd7d949e15e9d1c975d61b8462937148",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-information.test.cjs": "b49fa04f911858955695b8e6656adcc08e0421896ab27429ff57a8dc78b18a01",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-information-integration.test.cjs": "001c38c2352f27a49b6a035720cf71d233998f8f0a088150aa48145f0f0238a9",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "d8048337ca51f506523531ce868de15346e2c32a8dc6966452b55631a27c943e",
+        "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs": "034c9ee87567c23d8438ff1c16a10b01eff2571e1eea17114dee27dd83fe3c87",
+        "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+        "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+        "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs": "b02eb5f8c902e2cd2be2ba77c33894cfdbaa0fb9ec4cfc0423b0f082b8eadd8f",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "5bd41f0e664ae0d7d4479d13b7515a3402b90416b0dfe819c1f52aed4357c88b",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "89545dc334773d886f29636c11119b06500cc758d5aef4f74ed1017972f5c277",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs": "b0c4301c211e8ce4a9b8b9efa12d08634287266ecb417b3c81a5494f402883d3",
+        "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "cef2d4bf374025adc048e3e34956b05ce41bdb304ccb672f3c85b85f86decf70",
+        "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "3f5f9268b8046120afd6bbe1209846c5657e00e65a463c8d401311c542e59f09",
+        "ops/haunt-build/professions-information-lane.json": "377e71575bfe13c5a114163a5c524526bad8e950d102ce44dfb5a17e7685e817",
+        "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+      },
+      "note": "Final presence-aware campaign authority freeze; earlier24/24run retained as pre-repair evidence."
+    }
+  ],
+  "final_reviewed_digests": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-information.cjs": "c255f6a1e8e29ba987945289c746fca7bd7d949e15e9d1c975d61b8462937148",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-information.test.cjs": "b49fa04f911858955695b8e6656adcc08e0421896ab27429ff57a8dc78b18a01",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-information-integration.test.cjs": "001c38c2352f27a49b6a035720cf71d233998f8f0a088150aa48145f0f0238a9",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "d8048337ca51f506523531ce868de15346e2c32a8dc6966452b55631a27c943e",
+    "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs": "034c9ee87567c23d8438ff1c16a10b01eff2571e1eea17114dee27dd83fe3c87",
+    "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+    "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+    "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs": "b02eb5f8c902e2cd2be2ba77c33894cfdbaa0fb9ec4cfc0423b0f082b8eadd8f",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "5bd41f0e664ae0d7d4479d13b7515a3402b90416b0dfe819c1f52aed4357c88b",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "89545dc334773d886f29636c11119b06500cc758d5aef4f74ed1017972f5c277",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs": "b0c4301c211e8ce4a9b8b9efa12d08634287266ecb417b3c81a5494f402883d3",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "cef2d4bf374025adc048e3e34956b05ce41bdb304ccb672f3c85b85f86decf70",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "3f5f9268b8046120afd6bbe1209846c5657e00e65a463c8d401311c542e59f09",
+    "ops/haunt-build/professions-information-lane.json": "377e71575bfe13c5a114163a5c524526bad8e950d102ce44dfb5a17e7685e817",
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+  },
+  "independent_probes": [
+    {
+      "command": [
+        "node",
+        "ops/haunt-build/reviews/sol-profession-information-probe.cjs"
+      ],
+      "executed_at_utc": "2026-11-22T02:31:20.727876+00:00",
+      "exit_code": 1,
+      "raw_log": "[{\"name\":\"native-round-authority-null-and-client-cannot-reset\",\"pass\":false,\"error\":\"Error: Invalid payload shape\\n    at ContentRuntime.command (D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\runtime.cjs:77:1022)\\n    at command (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-information-probe.cjs:7:312)\\n    at rig (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-information-probe.cjs:7:510)\\n    at D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-information-probe.cjs:10:107\\n    at probe (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-information-probe.cjs:6:86)\\n    at D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-information-probe.cjs:10:7\\n    at Object.<anonymous> (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-information-probe.cjs:16:3)\\n    at Module._compile (node:internal/modules/cjs/loader:1872:14)\\n    at Object..js (node:internal/modules/cjs/loader:2003:10)\\n    at Module.load (node:internal/modules/cjs/loader:1594:32)\"},{\"name\":\"librarian-invalid-no-charge-separate-budgets-and-checkpoint\",\"pass\":false,\"error\":\"Error: Invalid payload shape\\n    at ContentRuntime.command (D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\runtime.cjs:77:1022)\\n    at command (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-information-probe.cjs:7:312)\\n    at rig (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-information-probe.cjs:7:510)\\n    at D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-information-probe.cjs:11:115\\n    at probe (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-information-probe.cjs:6:86)\\n    at D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-information-probe.cjs:11:7\"},{\"name\":\"acquisition-is-not-search-P16-tier-history-and-ping-boundary\",\"pass\":false,\"error\":\"Error: Invalid payload shape\\n    at ContentRuntime.command (D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\runtime.cjs:77:1022)\\n    at command (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-information-probe.cjs:7:312)\\n    at rig (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-information-probe.cjs:7:510)\\n    at D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-information-probe.cjs:12:116\\n    at probe (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-information-probe.cjs:6:86)\\n    at D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-information-probe.cjs:12:7\"},{\"name\":\"found-versus-unclaimed-stable-tie-and-tier2-type-gate\",\"pass\":false,\"error\":\"Error: Invalid payload shape\\n    at ContentRuntime.command (D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\runtime.cjs:77:1022)\\n    at command (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-information-probe.cjs:7:312)\\n    at rig (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-information-probe.cjs:7:510)\\n    at D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-information-probe.cjs:13:82\\n    at probe (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-information-probe.cjs:6:86)\\n    at D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-information-probe.cjs:13:7\"},{\"name\":\"finite-health-query-invalid-then-zero-valid-and-one-use\",\"pass\":false,\"error\":\"Error: Invalid payload shape\\n    at ContentRuntime.command (D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\runtime.cjs:77:1022)\\n    at command (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-information-probe.cjs:7:312)\\n    at rig (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-information-probe.cjs:7:510)\\n    at D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-information-probe.cjs:14:84\\n    at probe (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-information-probe.cjs:6:86)\\n    at D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-information-probe.cjs:14:7\"}]\n",
+      "log_sha256": "0b60c7d29cb8ce963ce290a969522acf1fe2f8638825fcf040b6568112288d55",
+      "harness_sha256": "4b9f5d381015a60731b743d568170ea8b2a08165f4276b670340fe1b87063ecb"
+    },
+    {
+      "command": [
+        "node",
+        "ops\\haunt-build\\reviews\\sol-profession-information-probe.cjs"
+      ],
+      "executed_at_utc": "2026-11-22T02:31:38.004261+00:00",
+      "exit_code": 0,
+      "raw_log": "[{\"name\":\"native-round-authority-null-and-client-cannot-reset\",\"pass\":true,\"result\":{\"bothLayouts\":true}},{\"name\":\"librarian-invalid-no-charge-separate-budgets-and-checkpoint\",\"pass\":true,\"result\":{\"bothLayouts\":true}},{\"name\":\"acquisition-is-not-search-P16-tier-history-and-ping-boundary\",\"pass\":true,\"result\":{\"bothLayouts\":true,\"scope\":\"P16 cast and search/ping calls are trusted module fixtures, not publicly selectable tiers\"}},{\"name\":\"found-versus-unclaimed-stable-tie-and-tier2-type-gate\",\"pass\":true,\"result\":{\"scope\":\"Trusted graph/items/type fixture; room labels are synthetic data, not new physical rooms\"}},{\"name\":\"finite-health-query-invalid-then-zero-valid-and-one-use\",\"pass\":true,\"result\":{\"scope\":\"Trusted module fixture, no public scan consumer or sale bonus claimed\"}}]\n",
+      "log_sha256": "937b6b15963ae5c51147ebdf8b3040f6ac347ec4f66fcad36506d41319cd7185",
+      "harness_sha256": "58702594cf0ec99b34604936491a6e4f407cdb07fe63c4706d07f6a0fdc076f3",
+      "note": "Initial probe helper omitted required start.scenarioId payload, rejected before any scenario assertion. Corrected to canonical start command; initial failure retained."
+    },
+    {
+      "command": [
+        "node",
+        "ops/haunt-build/reviews/sol-profession-information-probe.cjs"
+      ],
+      "executed_at_utc": "2026-11-22T02:32:11.429406+00:00",
+      "exit_code": 0,
+      "raw_log": "[{\"name\":\"native-round-authority-null-and-client-cannot-reset\",\"pass\":true,\"result\":{\"bothLayouts\":true}},{\"name\":\"librarian-invalid-no-charge-separate-budgets-and-checkpoint\",\"pass\":true,\"result\":{\"bothLayouts\":true}},{\"name\":\"acquisition-is-not-search-P16-tier-history-and-ping-boundary\",\"pass\":true,\"result\":{\"bothLayouts\":true,\"scope\":\"P16 cast and search/ping calls are trusted module fixtures, not publicly selectable tiers\"}},{\"name\":\"found-versus-unclaimed-stable-tie-and-tier2-type-gate\",\"pass\":true,\"result\":{\"scope\":\"Trusted graph/items/type fixture; room labels are synthetic data, not new physical rooms\"}},{\"name\":\"finite-health-query-invalid-then-zero-valid-and-one-use\",\"pass\":true,\"result\":{\"scope\":\"Trusted module fixture, no public scan consumer or sale bonus claimed\"}},{\"name\":\"HTTP-resume-old-epoch-public-and-other-actor-private-boundary\",\"pass\":true,\"result\":{\"actualHTTP\":true,\"oldEpochRedacted\":true,\"staleCommand401\":true,\"resumeBudgetPreserved\":true}}]\n",
+      "log_sha256": "61db9fba4176a8195dcba2b400e182db1619d7e2e084845228f824f9b33c9fc2",
+      "harness_sha256": "80a32a0a4a6b0f555e643dd26c65f98a19d729ead7947e8103d555bdc9a240f6",
+      "note": "Final six groups include actual ephemeral HTTP resume/stale epoch privacy. Existing gameplay services were not restarted."
+    }
+  ],
+  "changed_since_final_freeze": {},
+  "findings": [],
+  "assessment": "The ten tier records have source-scoped module/consumer coverage as classified below. No remaining demonstrated defect in the final P004 candidate. Public consumers are narrower than ten complete tiers: Librarian Shush and T3 hint plus Retail T1 room-only information; P16 histories, P17 finite-Health scan and Retail higher-tier query helpers remain partial/module-only.",
+  "resolved_during_review": [
+    {
+      "id": "P004-API",
+      "location": "profession-information.cjs:retailHint; profession-information-runtime.cjs:35",
+      "problem": "In-flight Retail module signature changed while adapter used prior form.",
+      "resolution": "Author froze requestedTier plus options as four-argument API; exact actor tier is authenticated and mismatches reject before setup/use mutation. Initial handoff and final focused runs pass."
+    },
+    {
+      "id": "P004-ROUND-NULL",
+      "location": "profession-information.cjs:47-62, currentRoundKey snapshot; profession-information-runtime.cjs:7-14",
+      "problem": "Present campaign roundKey:null could fall back to stale DEV key.",
+      "resolution": "Presence-aware authoritative module rejects invalid/missing present campaign round; no fallback grants a query. Snapshot used/limit0with null key. Native nonempty round key has priority over legacy and standalone; explicit PREP/null rejects before charging. Both-layout independent command probes pass."
+    },
+    {
+      "id": "P004-BROWSER-FIXTURE",
+      "location": "profession-information.browser.test.cjs:fresh Retail after replay",
+      "problem": "Author-room selector returned toAafterBcheckpoint reload, so old label alone could misclaim freshRetailB coverage.",
+      "resolution": "Root browser explicitly selects requested room before fresh replay and asserts AshHall/RitualReversal label. Final corrected actual run6/6assertions passes, qualified SOURCE_CHANGED solely by concurrent unrelated robot module edits."
+    },
+    {
+      "id": "P004-TIE",
+      "location": "profession-information.cjs:nearestItem",
+      "problem": "An earlier proposed source blocker rejected equal nearest candidates.",
+      "resolution": "Stable item-ID ordering is routine deterministic selection, authorized by root. It is accepted, not SPEC_BLOCKED. Independent equal-distance different-anchor fixture proves stable-ID selection."
+    }
+  ],
+  "source_blockers": [],
+  "pending_dependencies": [
+    {
+      "ids": [
+        "profession-16:T1",
+        "profession-16:T2",
+        "profession-16:T3"
+      ],
+      "status": "PENDING_DEPENDENCY",
+      "requirement": "Authoritative completed-room-search producer, actual monster-ping producer/source timestamp, and source-appropriate private map marker display. Acquisition producer is wired and distinct from search. Do not expose whole-map locations as a substitute."
+    },
+    {
+      "ids": [
+        "profession-17:T3"
+      ],
+      "status": "PENDING_DEPENDENCY",
+      "requirement": "Actual authoritative finite monster Health resource and authenticated scan command/UI consumer; merchant sale transaction for separate+30coins source clause. Query helper alone does not complete thetier."
+    },
+    {
+      "ids": [
+        "profession-26:T2",
+        "profession-26:T3"
+      ],
+      "status": "PENDING_DEPENDENCY",
+      "requirement": "Verified actual anchor-type mapping and higher-tier private runtime/UI consumer. Named nodeRole labels cannot invent mirror/window/door types; no gameplay spec blocker from absent engine mapping."
+    },
+    {
+      "ids": [
+        "profession-25:T1",
+        "profession-25:T2",
+        "profession-25:T3",
+        "profession-26:T1"
+      ],
+      "status": "PENDING_DEPENDENCY_FOR_FULL_CAMPAIGN",
+      "requirement": "Real campaign haunt/round lifecycle producer and resets across actual R1/R2/R3. Reviewed current DEV_FINALEstand-in and authoritative round-field integration do not claim full campaign rounds, complete-haunt earned profile progression or account XP."
+    }
+  ],
+  "privacy_acceptance": {
+    "global": "Raw professionInformation removed and player.information stripped from cloned publicstate. No result/room/node hint payload is added to global information-use events. Existing unrelated public world/items fields are unchanged and not treated as newly private by this scoped review.",
+    "viewer": "Only explicit viewer actor gets own information. HTTP token must identify thatactor and epoch must equal current connection epoch. Public, otheractor and staleepoch views omit targetactor privateinformation. Actual resume increments epoch; old command401whileownnew epoch retainsbudget/result.",
+    "persistence": "Private histories/results/useledger persist in actual checkpointpack/unpack and reconnect. Exact retry causes no extracharge. Ephemeral test servers were created/closed as bounded tests; existing gameplay services not restarted.",
+    "producer_trust": "Search/ping/type map/finiteHP are trusted server producer APIs. Test fixtures that castP16/P17tier or inject synthetic room/type/Health values are module tests, not real public source acquisition/scan consumers."
+  },
+  "physical_scope": "Each named lab layout is one physical room; found anchors remain within thatroom. Synthetic room labels in nearest/type fixtures are data test cases and do not assert new physical geometry or full-house path coverage. Graph-hop distance is explicit DEVnearest interpretation; source does not mandate a unique distance metric.",
+  "verification_summary": {
+    "final_focused": {
+      "passed": 25,
+      "failed": 0,
+      "log_sha256": "bbb9a1eefe880899e688703fae904c3e0c5e2c45cbb33bc7899eb2a8de74ec27",
+      "scope": "Information module+integration+legacy professions only, including actualHTTP privacy; no broad suite run by reviewer."
+    },
+    "independent_groups": {
+      "passed": 6,
+      "failed": 0,
+      "log_sha256": "61db9fba4176a8195dcba2b400e182db1619d7e2e084845228f824f9b33c9fc2",
+      "harness_path": "ops/haunt-build/reviews/sol-profession-information-probe.cjs",
+      "harness_sha256": "80a32a0a4a6b0f555e643dd26c65f98a19d729ead7947e8103d555bdc9a240f6"
+    },
+    "retained_history": "Initial24/24pre-null-fixsuite retained; firstprobehelper rejected allgroups before assertions because start.scenarioId was omitted. Corrected helper uses canonical payload; original failedlog retained honestly."
+  },
+  "root_browser_evidence": {
+    "executor": "Root; reviewer read actual result, source and matching rawlog. Root reports correctedBretail screenshot viewed; reviewer did not personally view screenshots.",
+    "result_path": "ops/haunt-build/test_runs/information-phone-final-VRO2NR/result.json",
+    "result_sha256": "da668681391256d457d0ccd97dff84e7a0a0ce3bf56f2b6a77829ca9477684a4",
+    "log_path": "ops/haunt-build/test_runs/information-phone-final-VRO2NR/command.log",
+    "log_sha256": "7c1d4b377d41dcff3b52f2cf0f3a2775cea5c615a3023e61f08b4157ee07ce3e",
+    "raw_log": "✔ phone controls unlock T3, consume a real item and save a run checkpoint (3106.5392ms)\n✔ phone information abilities keep private results and separate budgets after reload: minotaur-room-a (3434.5254ms)\n✔ phone information abilities keep private results and separate budgets after reload: minotaur-room-b (3363.2411ms)\n✔ phone ward controls render light and checked anchors, block fake audio, and resume: minotaur-room-a (5041.6285ms)\n✔ phone ward controls render light and checked anchors, block fake audio, and resume: minotaur-room-b (4624.7484ms)\n✔ two mobile participants use world effects and hear a real alarm once without replay on reload (6077.1852ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 27080.8659\n",
+    "status": "SOURCE_CHANGED",
+    "exit_code": 0,
+    "source_changes": [
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs"
+    ],
+    "interpretation": "All6browser assertions passed: two corrected P004actualroom tests plus twoWard/world/campaign checks. Runner correctly reports SOURCE_CHANGED because unrelated robot-haunts.cjs changed; this is qualified scoped P004evidence, not a stable whole-candidate PASS. All reviewed P004bytes were stable and match browser snapshot.",
+    "scope": "Emulated phone Chromium; no claim of physical-phone validation."
+  },
+  "head_at_completion": "760789867c3405e2da8aff6d44845235bb21faaf",
+  "completed_at_utc": "2026-11-22T02:33:43.760630+00:00"
+}

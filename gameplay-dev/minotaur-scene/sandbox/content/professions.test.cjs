@@ -23,9 +23,9 @@ test('objective hints choose the next unburned anchor and the dynamic Flood seal
   const f=rig('H8-03.high-water',[['a','profession-90']]).rt;assert.match(P.objectiveHint(f),new RegExp(`flood-seal at ${f.state.objective.highRoom}`));
 });
 
-test('nearest-item ability follows room graph and skips owned instances',()=>{
+test('nearest-item search skips owned instances while Retail T1 reveals only its room',()=>{
   const{rt}=rig('H6-02.light-ritual',[['a','profession-26'],['b','profession-1']]);const closest=P.nearestItem(rt,rt.state.players.a);assert.ok(closest);closest.owner='b';rt.state.players.b.inventory.push(closest.id);const next=P.nearestItem(rt,rt.state.players.a);assert.ok(next);assert.notEqual(next.id,closest.id);
-  rt.ability('a','unclaimed-item');assert.match(rt.state.players.a.professionState.lastAbilityResult,new RegExp(`${next.typeId} at ${next.nodeRole}`));
+  rt.ability('a','unclaimed-item');assert.deepEqual(rt.snapshot('a').players.a.information.lastResult.result,{roomId:rt.room.roomId});assert.equal(rt.snapshot().players.a.information,undefined);assert.equal(rt.state.players.a.professionState.lastAbilityResult,'');
 });
 
 test('Baker restores a teammate, HR requires a zero-Sanity teammate, and Coach heals living players across anchors',()=>{

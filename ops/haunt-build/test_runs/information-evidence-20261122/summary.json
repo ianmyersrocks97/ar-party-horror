@@ -1,0 +1,271 @@
+{
+  "at": "2026-11-22T02:37:13.772254+00:00",
+  "preservedEvidenceFiles": 44,
+  "preserved": true,
+  "files": [
+    {
+      "path": "gameplay-dev/content-round2-orchestration-20261118/evidence/terra-cycle2/authoring-1280.png",
+      "originalSha256": "47cfcf5921ebcc78f2d55271d7c52c8f8a8d082b91537319dc87db8bf5c2a7ad",
+      "candidateSha256": "dcaf1dfdd62b0522844afa2b03174f2368d95ef359de6e9314989966fdabbf10",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/content-round2-orchestration-20261118/evidence/terra-cycle2/authoring-390.png",
+      "originalSha256": "0a3887ad094d9c4219006cdb521b122e69adeabf285320aeb98f78ef3c6b259b",
+      "candidateSha256": "4c494249b8e7da1c1b048856ec09f72e6c91129378eeb29bb2570498ac4b4748",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/content-round2-orchestration-20261118/evidence/terra-cycle2/authoring-scene-1280.png",
+      "originalSha256": "edb02bfb871c67c40e1465f740138d3360d628adea6fac52518fc715ee0c92c2",
+      "candidateSha256": "2a12b85656242978294afc1fc23024714d271822f664a824e71f4f8c752692ef",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/content-round2-orchestration-20261118/evidence/terra-cycle2/authoring-scene-390.png",
+      "originalSha256": "941896b2fbddc3e3d937e69f1126cb9f41d1e0ab2a24e77148bc47a7b059fd6b",
+      "candidateSha256": "b09375b47d3195408996cd3dc25d9f7047b4d3e2e56ac240cbc830ac70721803",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/content-round2-orchestration-20261118/evidence/terra-cycle2/light-ritual-ash-hall.png",
+      "originalSha256": "12239b5eb2b175c6875d8df2581e46b95ac0dafc83b4710cfc08697e7c9703fc",
+      "candidateSha256": "699816280a13add7952245bd08eedeb3df31bf008e88b31272a1e522e373d9e2",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/content-round2-orchestration-20261118/evidence/terra-cycle2/light-ritual-ritual-reversal.png",
+      "originalSha256": "b0b910f421ac5ac7fa6d26c666eb83f600f597eafb9b985654f94a460528af9c",
+      "candidateSha256": "453e28daaf5ac79f069900105fdf9df69796258521bc57d0b591d7cbebb6a7a7",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/content-round2-orchestration-20261118/evidence/terra-cycle2/name-and-wards-ash-hall.png",
+      "originalSha256": "35f93dea2662a20aa5092f3951a78171f85e0efe03bc6a0e0e9304d64ef2cf87",
+      "candidateSha256": "d3426b753d915f9e8aba2e45ade6b6fc9f62c06a32195dea82c80a1d87dfcb84",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/content-round2-orchestration-20261118/evidence/terra-cycle2/name-and-wards-ritual-reversal.png",
+      "originalSha256": "d37bdab8c57ae7f0637bee04d855be7133063045ddde425177874787d5e5d62b",
+      "candidateSha256": "cca6701dd50cb49165913fb0d292027928d6c7e7336c608cb311fc192e884a79",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/content-round2-orchestration-20261118/evidence/terra-cycle2/parent-gate-start-manifest.json",
+      "originalSha256": "29de15e40b0457e82cda37c4ad97f4efa23b050c1cc518efe04e226ad59aa4f7",
+      "candidateSha256": "29de15e40b0457e82cda37c4ad97f4efa23b050c1cc518efe04e226ad59aa4f7",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/content-round2-orchestration-20261118/evidence/terra-cycle2/three-seals-ash-hall.png",
+      "originalSha256": "2b3828f1c1c00621b8cd64ebdaf7d61fc43ba591d825afce22c96786f9f0dc9f",
+      "candidateSha256": "ed4d591160dc1956b68d6a5057b13f20dab44a0c5722a4e6bacdee078c387a4e",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/content-round2-orchestration-20261118/evidence/terra-cycle2/three-seals-ritual-reversal.png",
+      "originalSha256": "e6f76d79f0f7b88973fac619387675582eef615be719987e32942547fe4da20a",
+      "candidateSha256": "3f8517cf645aebb2e4b8f3650a51a4611368c6f7bf8be20c50c0fe5c25f9d083",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/review-evidence/preview-process.json",
+      "originalSha256": "75797aad03125775552c5116e7f8a53b4988128d05decf0c1b61578d68e21cbc",
+      "candidateSha256": "75797aad03125775552c5116e7f8a53b4988128d05decf0c1b61578d68e21cbc",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/review-evidence/scene-1280.png",
+      "originalSha256": "12fab721021df402a7e5442d9421ae8943e99830e54c6435738349b3f357ad79",
+      "candidateSha256": "12fab721021df402a7e5442d9421ae8943e99830e54c6435738349b3f357ad79",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/review-evidence/scene-390.png",
+      "originalSha256": "26065fff9eff0753290d7b050efae6b9d954790297957c7f626bbfbb8a8f93ca",
+      "candidateSha256": "26065fff9eff0753290d7b050efae6b9d954790297957c7f626bbfbb8a8f93ca",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/evidence/actual-browser-bounds-ash-hall.json",
+      "originalSha256": "ad40e1bf94064cfbc65288f6f003f37aeff78345cd58e4ca0db017aaaa317598",
+      "candidateSha256": "ad40e1bf94064cfbc65288f6f003f37aeff78345cd58e4ca0db017aaaa317598",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/evidence/actual-browser-bounds-ritual-reversal.json",
+      "originalSha256": "c3d3ed7e29e8f67f2181ba456161fc3fb4a4e0411da39b3d0f414f48ccfa26d5",
+      "candidateSha256": "c3d3ed7e29e8f67f2181ba456161fc3fb4a4e0411da39b3d0f414f48ccfa26d5",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/evidence/author-ash-hall.png",
+      "originalSha256": "5568cb600dab7d9ccc00347475d0099d2b092c55f9aa8425bc8bc100be2a913f",
+      "candidateSha256": "5568cb600dab7d9ccc00347475d0099d2b092c55f9aa8425bc8bc100be2a913f",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/evidence/author-panel-390-ash-hall.png",
+      "originalSha256": "50ff16a1b61982876bfc52c6e7359904777c7e73d3093bc9e82aad4a9fec2f73",
+      "candidateSha256": "50ff16a1b61982876bfc52c6e7359904777c7e73d3093bc9e82aad4a9fec2f73",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/evidence/author-panel-390-ritual-reversal.png",
+      "originalSha256": "a381a69e2967bed88b36337314743adc281b1bb74cc5f6a96b5e0402d4b528b8",
+      "candidateSha256": "a381a69e2967bed88b36337314743adc281b1bb74cc5f6a96b5e0402d4b528b8",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/evidence/author-panel-actions-390-ash-hall.png",
+      "originalSha256": "316ee04e858e95961761866f01b8e23ca3a9fcc4e88eeb7e32b06e414cc172f6",
+      "candidateSha256": "316ee04e858e95961761866f01b8e23ca3a9fcc4e88eeb7e32b06e414cc172f6",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/evidence/author-panel-actions-390-ritual-reversal.png",
+      "originalSha256": "c68b9f893fd82d9ebc0e88283822be531683db7e423a1da715a06b21177a4721",
+      "candidateSha256": "c68b9f893fd82d9ebc0e88283822be531683db7e423a1da715a06b21177a4721",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/evidence/author-panel-top-390-ash-hall.png",
+      "originalSha256": "ea5e4f1d83e7fa535209d3c18c994856d236cbc76db71e841bc898a7dcd7bcdf",
+      "candidateSha256": "ea5e4f1d83e7fa535209d3c18c994856d236cbc76db71e841bc898a7dcd7bcdf",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/evidence/author-panel-top-390-ritual-reversal.png",
+      "originalSha256": "1936b098b7f627145f9fc7019bcd6cf8502b83a94c70fc7f27922dcd08432260",
+      "candidateSha256": "1936b098b7f627145f9fc7019bcd6cf8502b83a94c70fc7f27922dcd08432260",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/evidence/author-ritual-reversal.png",
+      "originalSha256": "0a13ca45b2d4e7beb7b6d59c74a73218f5301ff312ecced0d6d29818df724312",
+      "candidateSha256": "0a13ca45b2d4e7beb7b6d59c74a73218f5301ff312ecced0d6d29818df724312",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/evidence/dim-grounding-ash-hall.png",
+      "originalSha256": "ee38dc65ca08b3b44165a9af76b7295c23ef52012534e31aecfeb97d9963a1a3",
+      "candidateSha256": "ee38dc65ca08b3b44165a9af76b7295c23ef52012534e31aecfeb97d9963a1a3",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/evidence/invalid-diagnostic-390-ash-hall.png",
+      "originalSha256": "56dbbce51f200f2c0494329a9a8a7f1a95e48f3a12cb7623329e812a1244df96",
+      "candidateSha256": "56dbbce51f200f2c0494329a9a8a7f1a95e48f3a12cb7623329e812a1244df96",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/evidence/invalid-route-ash-hall.png",
+      "originalSha256": "5ac3528fe671586ae8908e4977180c4e6ee015463cc2346d55ccf7a8b519b84b",
+      "candidateSha256": "5ac3528fe671586ae8908e4977180c4e6ee015463cc2346d55ccf7a8b519b84b",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/evidence/scene-ash-hall.png",
+      "originalSha256": "80702e60835cb542a2c8d86973cca8f2c5c36b7910fc4d9697dd1c3785c9c255",
+      "candidateSha256": "80702e60835cb542a2c8d86973cca8f2c5c36b7910fc4d9697dd1c3785c9c255",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/evidence/scene-ritual-reversal.png",
+      "originalSha256": "4be5ccd29255c375b1d331f20442a8a37394cfb37922a418dfe3a1fc5293ae7f",
+      "candidateSha256": "4be5ccd29255c375b1d331f20442a8a37394cfb37922a418dfe3a1fc5293ae7f",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/evidence/textured-downloads-prop.png",
+      "originalSha256": "bfaaa5c91514f62fad4ab3829800daf69a874a635631eb540abbde32a1b266db",
+      "candidateSha256": "bfaaa5c91514f62fad4ab3829800daf69a874a635631eb540abbde32a1b266db",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/evidence/desktop-ash-hall.png",
+      "originalSha256": "63c49b526f3af86c257d7966e9b302fa4dda206d78c106735c1fe3834adc94ee",
+      "candidateSha256": "63c49b526f3af86c257d7966e9b302fa4dda206d78c106735c1fe3834adc94ee",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/evidence/desktop-ritual-reversal.png",
+      "originalSha256": "c0c36f0ccf6e10c45bebe2195aa1850f70de16290e6781a683326a588d970b22",
+      "candidateSha256": "c0c36f0ccf6e10c45bebe2195aa1850f70de16290e6781a683326a588d970b22",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/evidence/mobile-390.png",
+      "originalSha256": "364ac7407e4beda6d5a4484b8aedbbf72631668c0f79cbe4da72c877cf2f1290",
+      "candidateSha256": "364ac7407e4beda6d5a4484b8aedbbf72631668c0f79cbe4da72c877cf2f1290",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/evidence/terra-cycle1/desktop-ash-hall.png",
+      "originalSha256": "b26ec08b759fdc5ec1ad1a9703887887d8c1867395efa715ecdf65e7a188df27",
+      "candidateSha256": "b26ec08b759fdc5ec1ad1a9703887887d8c1867395efa715ecdf65e7a188df27",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/evidence/terra-cycle1/desktop-ritual-reversal.png",
+      "originalSha256": "9ce433d5576ed7b9fcf4fd751eaf0b1ac54ad8cae0c9769086872eaf38f6b35e",
+      "candidateSha256": "9ce433d5576ed7b9fcf4fd751eaf0b1ac54ad8cae0c9769086872eaf38f6b35e",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/evidence/terra-cycle1/mobile-390.png",
+      "originalSha256": "6d4645a40f93401b9a285049d2d02ee7d9de08791cf773c7f501e85ccbe97915",
+      "candidateSha256": "6d4645a40f93401b9a285049d2d02ee7d9de08791cf773c7f501e85ccbe97915",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/room-assets-round3-20261119/evidence/terra-cycle3/downloads-desktop.png",
+      "originalSha256": "dde3f75555853efcc6f8d45a2d9f4eb8595e0089ad8ff572f5315da8173196d6",
+      "candidateSha256": "dde3f75555853efcc6f8d45a2d9f4eb8595e0089ad8ff572f5315da8173196d6",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/room-assets-round3-20261119/evidence/terra-cycle3/downloads-invalid-390.png",
+      "originalSha256": "bec93bdfa605eefe99266dfcc12755980dc1433796957809e30e9615007a32be",
+      "candidateSha256": "bec93bdfa605eefe99266dfcc12755980dc1433796957809e30e9615007a32be",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/room-assets-round3-20261119/evidence/terra-cycle3/downloads-valid-390.png",
+      "originalSha256": "e274acf2bbcc818f05a1f9a3fe32d98a288739d678fceb51444af4d8184c87df",
+      "candidateSha256": "e274acf2bbcc818f05a1f9a3fe32d98a288739d678fceb51444af4d8184c87df",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/room-assets-round3-20261119/evidence/terra-cycle3/post-gate-source-check.json",
+      "originalSha256": "9d628cb68443bc82dbc4f7d8e26631583824d6f303f5886e5702dc7a4ddfba39",
+      "candidateSha256": "9d628cb68443bc82dbc4f7d8e26631583824d6f303f5886e5702dc7a4ddfba39",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/room-assets-round3-20261119/evidence/terra-cycle3/preservation-vs-root-cycle2.json",
+      "originalSha256": "0f0741fc752deb1d244b73e2c4c2b672184eb0ee9313cf9ded7fa28ca930b039",
+      "candidateSha256": "0f0741fc752deb1d244b73e2c4c2b672184eb0ee9313cf9ded7fa28ca930b039",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/room-assets-round3-20261119/evidence/terra-cycle3/recovered-author-desktop.png",
+      "originalSha256": "7353d04b39498a213ce7eaf4975484f47832e9f40c23e82dd8a455801d8a07b2",
+      "candidateSha256": "7353d04b39498a213ce7eaf4975484f47832e9f40c23e82dd8a455801d8a07b2",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/room-assets-round3-20261119/evidence/terra-cycle3/report-integrity.json",
+      "originalSha256": "00d188efeef3b29b9e366853e3eab60f2847a1f5a62a1d40602e961df3cfc9e1",
+      "candidateSha256": "00d188efeef3b29b9e366853e3eab60f2847a1f5a62a1d40602e961df3cfc9e1",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/room-assets-round3-20261119/evidence/terra-cycle3/source-freeze.json",
+      "originalSha256": "da7d8b00886ab51c117304594ab7a01302dc887fea1c4b4813536fd993d1a43d",
+      "candidateSha256": "da7d8b00886ab51c117304594ab7a01302dc887fea1c4b4813536fd993d1a43d",
+      "restored": true
+    }
+  ]
+}

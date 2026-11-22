@@ -1,0 +1,314 @@
+{
+  "schema": "sol-robot-followup-contract/1",
+  "status": "BOUNDED_H022_REVISION_CONTRACT_READY",
+  "target": {
+    "repo": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "head_at_review_start": "7ff83304edc7cfbc281e8ab06ee69d9b820bee9c"
+  },
+  "reviewed_digests": {
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "6b123ca823ed7f2c5bd676af6961f1e653738dd98c85076a7cfbc383101f6538",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs": "0bee56f7412c6e61c0d19fa125b6b5bf881dc2307c03693c9bd4faf0ad41ce73",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "71944186e6e8ecad48268b9defa66c6bd3b5a125f6585b1e930285080b053064",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "dbdbef0ca1d38aad595be5010b2e9bb096c78248744c9e250e9a35f6a08c3ee9",
+    "ops/haunt-build/haunts-robot-lane.json": "6234b4dc29622417bd4f6b22749b2cf4c9a3f78dc52528badeff34e1880b36da",
+    "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+    "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+    "sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md": "64a37f2fa2914f2d6c8c39df0be6ddf755ea9d1fbda8ea57b2ff75b01564806a"
+  },
+  "test_runs": [
+    {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs"
+      ],
+      "cwd": "D:\\AR-Party-Horror",
+      "executed_at_utc": "2026-11-22T02:16:42.359528+00:00",
+      "exit_code": 0,
+      "raw_log": "TAP version 13\n# Subtest: definitions are source-hashed and preserve source blockers\nok 1 - definitions are source-hashed and preserve source blockers\n  ---\n  duration_ms: 2.123\n  type: 'test'\n  ...\n# Subtest: H10-01 requires real suppression, then all living participants hold defuse for five seconds in each named layout\nok 2 - H10-01 requires real suppression, then all living participants hold defuse for five seconds in each named layout\n  ---\n  duration_ms: 12.2307\n  type: 'test'\n  ...\n# Subtest: H10-01 pauses on disconnect and cancellation, then excludes a dead participant as a survivor\nok 3 - H10-01 pauses on disconnect and cancellation, then excludes a dead participant as a survivor\n  ---\n  duration_ms: 5.0956\n  type: 'test'\n  ...\n# Subtest: expired hold identity cannot advance the simultaneous defuse\nok 4 - expired hold identity cannot advance the simultaneous defuse\n  ---\n  duration_ms: 2.8543\n  type: 'test'\n  ...\n# Subtest: late-created holds do not inherit idle time; progress begins at the latest actual hold start\nok 5 - late-created holds do not inherit idle time; progress begins at the latest actual hold start\n  ---\n  duration_ms: 3.0804\n  type: 'test'\n  ...\n# Subtest: damage dealt before the H10 phase cannot satisfy the phase stun gate\nok 6 - damage dealt before the H10 phase cannot satisfy the phase stun gate\n  ---\n  duration_ms: 3.4707\n  type: 'test'\n  ...\n# Subtest: same-millisecond pre-start hits stay excluded even when the 500-event log rotates\nok 7 - same-millisecond pre-start hits stay excluded even when the 500-event log rotates\n  ---\n  duration_ms: 4.3964\n  type: 'test'\n  ...\n# Subtest: a disconnected living party member blocks solo declaration and blocks party defuse until reconnect\nok 8 - a disconnected living party member blocks solo declaration and blocks party defuse until reconnect\n  ---\n  duration_ms: 10.6844\n  type: 'test'\n  ...\n# Subtest: defuse holds renewed before the fall gain zero credit until fellAt, then exactly five seconds\nok 9 - defuse holds renewed before the fall gain zero credit until fellAt, then exactly five seconds\n  ---\n  duration_ms: 11.8069\n  type: 'test'\n  ...\n# Subtest: H10-03 requires distinct stunners, core remover and watcher on start and replacement\nok 10 - H10-03 requires distinct stunners, core remover and watcher on start and replacement\n  ---\n  duration_ms: 6.2668\n  type: 'test'\n  ...\n# Subtest: solo declaration and H10-03 four-player guard are checked before module mutation\nok 11 - solo declaration and H10-03 four-player guard are checked before module mutation\n  ---\n  duration_ms: 11.4575\n  type: 'test'\n  ...\n# Subtest: H10-03 authenticates pooled hits from two actors but blocks the 3s core hold at the real 2s suppression boundary\nok 12 - H10-03 authenticates pooled hits from two actors but blocks the 3s core hold at the real 2s suppression boundary\n  ---\n  duration_ms: 5.7495\n  type: 'test'\n  ...\n# Subtest: H10-03 replacement watcher cannot continue a continuous core hold\nok 13 - H10-03 replacement watcher cannot continue a continuous core hold\n  ---\n  duration_ms: 5.0609\n  type: 'test'\n  ...\n# Subtest: H10-02 consumes typed runtime call/vent/proof events but remains blocked without source parameters\nok 14 - H10-02 consumes typed runtime call/vent/proof events but remains blocked without source parameters\n  ---\n  duration_ms: 4.2781\n  type: 'test'\n  ...\n# Subtest: stale confirmations, stop, reset, serialization and replay never create a public win\nok 15 - stale confirmations, stop, reset, serialization and replay never create a public win\n  ---\n  duration_ms: 3.5789\n  type: 'test'\n  ...\n# Subtest: terminal runtime lifecycle makes robot tick and mutation adapters inert\nok 16 - terminal runtime lifecycle makes robot tick and mutation adapters inert\n  ---\n  duration_ms: 4.6738\n  type: 'test'\n  ...\n# Subtest: same source events and clock produce an identical serialized H10-01 receipt\nok 17 - same source events and clock produce an identical serialized H10-01 receipt\n  ---\n  duration_ms: 5.3551\n  type: 'test'\n  ...\n# Subtest: declared solo and party expose their exact source boss Health\nok 18 - declared solo and party expose their exact source boss Health\n  ---\n  duration_ms: 4.0878\n  type: 'test'\n  ...\n1..18\n# tests 18\n# suites 0\n# pass 18\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 205.2735\n",
+      "log_sha256": "3f8299c3f3e9088f38eef421a1a73d667f21c88ff9627359476d535a1f9d0786",
+      "files_before": {
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "6b123ca823ed7f2c5bd676af6961f1e653738dd98c85076a7cfbc383101f6538",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs": "0bee56f7412c6e61c0d19fa125b6b5bf881dc2307c03693c9bd4faf0ad41ce73",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "71944186e6e8ecad48268b9defa66c6bd3b5a125f6585b1e930285080b053064",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "dbdbef0ca1d38aad595be5010b2e9bb096c78248744c9e250e9a35f6a08c3ee9",
+        "ops/haunt-build/haunts-robot-lane.json": "6234b4dc29622417bd4f6b22749b2cf4c9a3f78dc52528badeff34e1880b36da",
+        "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+        "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+        "sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md": "64a37f2fa2914f2d6c8c39df0be6ddf755ea9d1fbda8ea57b2ff75b01564806a"
+      },
+      "files_after": {
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "6b123ca823ed7f2c5bd676af6961f1e653738dd98c85076a7cfbc383101f6538",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs": "0bee56f7412c6e61c0d19fa125b6b5bf881dc2307c03693c9bd4faf0ad41ce73",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "71944186e6e8ecad48268b9defa66c6bd3b5a125f6585b1e930285080b053064",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "dbdbef0ca1d38aad595be5010b2e9bb096c78248744c9e250e9a35f6a08c3ee9",
+        "ops/haunt-build/haunts-robot-lane.json": "6234b4dc29622417bd4f6b22749b2cf4c9a3f78dc52528badeff34e1880b36da",
+        "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+        "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+        "sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md": "64a37f2fa2914f2d6c8c39df0be6ddf755ea9d1fbda8ea57b2ff75b01564806a"
+      }
+    }
+  ],
+  "independent_probes": [
+    {
+      "command": [
+        "node",
+        "-e",
+        "'use strict';\nconst assert=require('node:assert/strict'),{ContentRuntime}=require('./gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs'),Storage=require('./gameplay-dev/minotaur-scene/sandbox/content/storage.cjs'),{layouts}=require('./gameplay-dev/minotaur-scene/sandbox/contract.cjs'),R=require('./gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs');\nfunction rig(index=0,ids=['a','b']){let t=1000,n=0;const room=layouts[index],rt=new ContentRuntime({room,layout:Storage.fixture(room),now:()=>t,id:()=>`sol-r-${++n}`});ids.forEach(x=>rt.join(x));rt.state.lifecycle='RUNNING';return{rt,now:()=>t,set:x=>t=x,start(id='finale:H10-01',options={}){rt.state.scenarioId=id;R.start(rt,id,{fixtureId:index?'robot-dev-room-b-v1':'robot-dev-room-a-v1',...options});}};}\nfunction hit(rt,a,d=30){rt.applyCreatureDamage(a,`dev-${a}`,{id:'D209',attackKind:'ranged',damage:d},'boss');}\nfunction keys(rt){return rt.state.events.filter(e=>['brick-hit','item-creature-hit'].includes(e.type)).map(e=>`${e.type}:${e.actor}:${e.at}:${e.damage??''}`);}\nfunction hold(rt,id,role,seq=1){const nodeRole=rt.state.objective.roles[role];rt.state.players[id].nodeRole=nodeRole;const h={actor:id,role,nodeRole,holdId:`sol-${id}-${seq}`,seq,startedAt:rt.now(),lastAt:rt.now(),elapsed:0};rt.state.objective.holds[id]=h;return h;}\nconst out=[];function probe(name,fn){try{out.push({name,pass:true,result:fn()});}catch(e){out.push({name,pass:false,error:e.stack});}}\nprobe('solo100-party200-both-layouts',()=>{for(const index of [0,1])for(const ids of [['a'],['a','b']]){const r=rig(index,ids);r.start('finale:H10-01',{soloDeclared:ids.length===1});assert.equal(r.rt.state.extensions.robotHaunts.bossHpSourceValue,ids.length===1?100:200);}return true;});\nprobe('same-time-prephase-hit-excluded-after-log-rotation',()=>{const r=rig();hit(r.rt,'a');hit(r.rt,'b');const pre=keys(r.rt);r.start();for(let i=0;i<510;i++)r.rt.state.events.push({at:1000,type:'other'});while(r.rt.state.events.length>500)r.rt.state.events.shift();assert.throws(()=>R.reportStun(r.rt,pre),/Source-defined/);assert.equal(r.rt.state.extensions.robotHaunts.status,'AWAIT_STUN');hit(r.rt,'a');hit(r.rt,'b');R.reportStun(r.rt,keys(r.rt));assert.equal(r.rt.state.extensions.robotHaunts.status,'READY_TO_DEFUSE');return true;});\nprobe('pre-fall-holds-cannot-backfill',()=>{const r=rig();r.start();hold(r.rt,'a','defuse');hold(r.rt,'b','defuse');r.set(1400);for(const h of Object.values(r.rt.state.objective.holds))h.lastAt=1400;hit(r.rt,'a');hit(r.rt,'b');R.reportStun(r.rt,keys(r.rt));r.set(1500);for(const h of Object.values(r.rt.state.objective.holds))h.lastAt=1500;R.tick(r.rt);assert.equal(r.rt.state.extensions.robotHaunts.defuseMs,100);return {credited:100,priorFallMsExcluded:400};});\nprobe('disconnected-living-prestart-still-required',()=>{const r=rig();r.rt.disconnect('b');assert.throws(()=>r.start('finale:H10-01',{soloDeclared:true}),/exactly one living/);r.start();hit(r.rt,'a',60);R.reportStun(r.rt,keys(r.rt));hold(r.rt,'a','defuse');for(let t=1500;t<=7000;t+=500){r.set(t);r.rt.state.objective.holds.a.lastAt=t;R.tick(r.rt);}assert.equal(r.rt.state.extensions.robotHaunts.defuseMs,0);assert.equal(r.rt.state.lifecycle,'RUNNING');return true;});\nprobe('distinct-core-stunners-watcher-and-no-vacuous-win',()=>{const r=rig(0,['a','b','c','d']);r.start('finale:H10-03',{impossibleSoloDeclared:true});hit(r.rt,'a');hit(r.rt,'b');R.reportStun(r.rt,keys(r.rt));hold(r.rt,'a','core-word');hold(r.rt,'d','watcher');assert.throws(()=>R.action(r.rt,'a','remove-core-word',{coreWordId:'robot-core-word-fixture-a'}),/distinct from both stunners/);hold(r.rt,'c','core-word');delete r.rt.state.objective.holds.d;hold(r.rt,'b','watcher');assert.throws(()=>R.action(r.rt,'c','remove-core-word',{coreWordId:'robot-core-word-fixture-a'}),/Watcher must be distinct/);const q=rig();q.start();hit(q.rt,'a');hit(q.rt,'b');R.reportStun(q.rt,keys(q.rt));q.rt.state.players.a.health=0;q.rt.state.players.b.health=0;q.set(9000);R.tick(q.rt);assert.equal(q.rt.state.lifecycle,'RUNNING');assert.equal(q.rt.state.extensions.robotHaunts.defuseMs,0);return true;});\nconsole.log(JSON.stringify(out));if(out.some(x=>!x.pass))process.exitCode=1;\n"
+      ],
+      "executed_at_utc": "2026-11-22T02:17:30.503501+00:00",
+      "exit_code": 1,
+      "raw_log": "[{\"name\":\"solo100-party200-both-layouts\",\"pass\":true,\"result\":true},{\"name\":\"same-time-prephase-hit-excluded-after-log-rotation\",\"pass\":false,\"error\":\"Error: Boss is suppressed\\n    at ContentRuntime.applyCreatureDamage (D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\runtime.cjs:49:102)\\n    at hit ([eval]:4:28)\\n    at [eval]:9:395\\n    at probe ([eval]:7:74)\\n    at [eval]:9:1\\n    at runScriptInThisContext (node:internal/vm:219:10)\\n    at node:internal/process/execution:451:12\\n    at [eval]-wrapper:6:24\\n    at runScriptInContext (node:internal/process/execution:449:60)\\n    at evalFunction (node:internal/process/execution:283:30)\"},{\"name\":\"pre-fall-holds-cannot-backfill\",\"pass\":true,\"result\":{\"credited\":100,\"priorFallMsExcluded\":400}},{\"name\":\"disconnected-living-prestart-still-required\",\"pass\":true,\"result\":true},{\"name\":\"distinct-core-stunners-watcher-and-no-vacuous-win\",\"pass\":true,\"result\":true}]\n",
+      "log_sha256": "4f7f14c008aeb863e7f2c6acc71b01e62d008bd5795fa335a2313bf9c1c890c7"
+    },
+    {
+      "command": [
+        "node",
+        "-e",
+        "'use strict';\nconst assert=require('node:assert/strict'),{ContentRuntime}=require('./gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs'),Storage=require('./gameplay-dev/minotaur-scene/sandbox/content/storage.cjs'),{layouts}=require('./gameplay-dev/minotaur-scene/sandbox/contract.cjs'),R=require('./gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs');\nfunction rig(index=0,ids=['a','b']){let t=1000,n=0;const room=layouts[index],rt=new ContentRuntime({room,layout:Storage.fixture(room),now:()=>t,id:()=>`sol-r-${++n}`});ids.forEach(x=>rt.join(x));rt.state.lifecycle='RUNNING';return{rt,now:()=>t,set:x=>t=x,start(id='finale:H10-01',options={}){rt.state.scenarioId=id;R.start(rt,id,{fixtureId:index?'robot-dev-room-b-v1':'robot-dev-room-a-v1',...options});}};}\nfunction hit(rt,a,d=30){rt.applyCreatureDamage(a,`dev-${a}`,{id:'D209',attackKind:'ranged',damage:d},'boss');}\nfunction keys(rt){return rt.state.events.filter(e=>['brick-hit','item-creature-hit'].includes(e.type)).map(e=>`${e.type}:${e.actor}:${e.at}:${e.damage??''}`);}\nfunction hold(rt,id,role,seq=1){const nodeRole=rt.state.objective.roles[role];rt.state.players[id].nodeRole=nodeRole;const h={actor:id,role,nodeRole,holdId:`sol-${id}-${seq}`,seq,startedAt:rt.now(),lastAt:rt.now(),elapsed:0};rt.state.objective.holds[id]=h;return h;}\nconst out=[];function probe(name,fn){try{out.push({name,pass:true,result:fn()});}catch(e){out.push({name,pass:false,error:e.stack});}}\nprobe('solo100-party200-both-layouts',()=>{for(const index of [0,1])for(const ids of [['a'],['a','b']]){const r=rig(index,ids);r.start('finale:H10-01',{soloDeclared:ids.length===1});assert.equal(r.rt.state.extensions.robotHaunts.bossHpSourceValue,ids.length===1?100:200);}return true;});\nprobe('same-time-prephase-hit-excluded-after-log-rotation',()=>{const r=rig();hit(r.rt,'a');hit(r.rt,'b');const pre=keys(r.rt);r.start();for(let i=0;i<510;i++)r.rt.state.events.push({at:1000,type:'other'});while(r.rt.state.events.length>500)r.rt.state.events.shift();assert.throws(()=>R.reportStun(r.rt,pre),/Source-defined/);assert.equal(r.rt.state.extensions.robotHaunts.status,'AWAIT_STUN');r.set(6001);hit(r.rt,'a');hit(r.rt,'b');R.reportStun(r.rt,keys(r.rt));assert.equal(r.rt.state.extensions.robotHaunts.status,'READY_TO_DEFUSE');return true;});\nprobe('pre-fall-holds-cannot-backfill',()=>{const r=rig();r.start();hold(r.rt,'a','defuse');hold(r.rt,'b','defuse');r.set(1400);for(const h of Object.values(r.rt.state.objective.holds))h.lastAt=1400;hit(r.rt,'a');hit(r.rt,'b');R.reportStun(r.rt,keys(r.rt));r.set(1500);for(const h of Object.values(r.rt.state.objective.holds))h.lastAt=1500;R.tick(r.rt);assert.equal(r.rt.state.extensions.robotHaunts.defuseMs,100);return {credited:100,priorFallMsExcluded:400};});\nprobe('disconnected-living-prestart-still-required',()=>{const r=rig();r.rt.disconnect('b');assert.throws(()=>r.start('finale:H10-01',{soloDeclared:true}),/exactly one living/);r.start();hit(r.rt,'a',60);R.reportStun(r.rt,keys(r.rt));hold(r.rt,'a','defuse');for(let t=1500;t<=7000;t+=500){r.set(t);r.rt.state.objective.holds.a.lastAt=t;R.tick(r.rt);}assert.equal(r.rt.state.extensions.robotHaunts.defuseMs,0);assert.equal(r.rt.state.lifecycle,'RUNNING');return true;});\nprobe('distinct-core-stunners-watcher-and-no-vacuous-win',()=>{const r=rig(0,['a','b','c','d']);r.start('finale:H10-03',{impossibleSoloDeclared:true});hit(r.rt,'a');hit(r.rt,'b');R.reportStun(r.rt,keys(r.rt));hold(r.rt,'a','core-word');hold(r.rt,'d','watcher');assert.throws(()=>R.action(r.rt,'a','remove-core-word',{coreWordId:'robot-core-word-fixture-a'}),/distinct from both stunners/);hold(r.rt,'c','core-word');delete r.rt.state.objective.holds.d;hold(r.rt,'b','watcher');assert.throws(()=>R.action(r.rt,'c','remove-core-word',{coreWordId:'robot-core-word-fixture-a'}),/Watcher must be distinct/);const q=rig();q.start();hit(q.rt,'a');hit(q.rt,'b');R.reportStun(q.rt,keys(q.rt));q.rt.state.players.a.health=0;q.rt.state.players.b.health=0;q.set(9000);R.tick(q.rt);assert.equal(q.rt.state.lifecycle,'RUNNING');assert.equal(q.rt.state.extensions.robotHaunts.defuseMs,0);return true;});\nconsole.log(JSON.stringify(out));if(out.some(x=>!x.pass))process.exitCode=1;\n"
+      ],
+      "executed_at_utc": "2026-11-22T02:17:45.178542+00:00",
+      "exit_code": 0,
+      "raw_log": "[{\"name\":\"solo100-party200-both-layouts\",\"pass\":true,\"result\":true},{\"name\":\"same-time-prephase-hit-excluded-after-log-rotation\",\"pass\":true,\"result\":true},{\"name\":\"pre-fall-holds-cannot-backfill\",\"pass\":true,\"result\":{\"credited\":100,\"priorFallMsExcluded\":400}},{\"name\":\"disconnected-living-prestart-still-required\",\"pass\":true,\"result\":true},{\"name\":\"distinct-core-stunners-watcher-and-no-vacuous-win\",\"pass\":true,\"result\":true}]\n",
+      "log_sha256": "bafe4799070f61b2417efdf5d432bc90bde564f978ac1623c1c7a01604feda27",
+      "note": "Initial fresh-hit positive control attempted while real prior suppression remained active; corrected harness waits past both suppression and old rolling window. Negative pre-phase rejection already passed. Initial raw failure retained."
+    }
+  ],
+  "reviewer": {
+    "identity": "Sol / sol_contracts",
+    "role": "read-only original-source requirements reviewer",
+    "trust_limit": "Exact hashes and native test outputs are recorded. No JSON artifact cryptographically proves reviewer identity. No Grok acceptance is available; that environmental review limit is not a gameplay/spec impossibility."
+  },
+  "source_trace": [
+    {
+      "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+      "sha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+      "line": 80,
+      "literal": "**50 damage in 5s = 2s stun — USER-LOCKED 2026-11-10** (numbers §4.5). It is the same number for every genre (R3 §0.2 baseline; repeated in H0, H1, H2, H3, H6, H7, H8, H10 sections). Nothing in this section changes it."
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+      "sha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+      "line": 381,
+      "literal": "- **Behaviour / phases (R3 H10):** Phase 1 — the sweep: Talos becomes the boss (Health 200, solo 100, dmg 20 DRAFT per ×10 rule, fast in a straight line, slow to turn); sentry sweeps all 3 rooms — the sentry's scan is visible/audible, so players time movement between sweeps (M-31 Heavy Steps for the mech: footsteps audible ~10m when running, directional in spatial audio); timer 45s DRAFT per segment. Phase 2 — the charge / the call: Talos charges in a straight line; the android (H10-02) mimics a player (Prop Hide, M-37 — hide as a prop / in a corner node; works once per hunt, then the monster learns it via Hunter Memory, M-23); the android makes the final call as bait — one player makes the call, the android copies it; the mech (H10-03) smashes through a node (Tentacle Denial, M-21 — a node becomes unusable until cleared) while the sentry joins the hunt. Phase 3 — the defuse / the shutdown: H10-01 — stun Talos (50 in 5s → falls), then all surviving players simultaneous-hold the final anchor 5s to defuse. H10-02 — 3rd call + shutdown simultaneous hold: one player makes the final call as bait, one player power-cuts the vent as it arrives, one player captures the proof / pulls the core while it is down. H10-03 — two players stun the mech (combined 50 in 5s), one player removes the core word (hold 3s in real space on the chest core), one player watches the traitor / holds the final anchor — then all surviving players simultaneous-hold the final anchor 5s to defuse."
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+      "sha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+      "line": 382,
+      "literal": "- **HP:** §1 table (200/100 are stated in R3 H10 itself). The win is the defuse/shutdown, not HP depletion. **Stun application:** H10-03 is the precedent for pooled threshold damage (§2.2: \"combined 50 damage in 5s\", \"solo damage does not count\"). H10-02's A2 layer: the android returns faster after each stun (R3 H10) — each threshold stun makes the next phase faster, so stunning is a trade (time now, speed later), not a free win. **PROPOSED:** the A2 speed gain is one tier per return (R3 H0-02's A2 wording: \"comes back one tier higher each time it is laid to rest wrong\" — the tier language is the files' own; the H10-02 speed gain per return is not quantified anywhere, so \"one tier\" is PROPOSED by analogy, not locked)."
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+      "sha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+      "line": 383,
+      "literal": "- **Arena use:** the final anchor (defuse site — all surviving players simultaneous-hold 5s; if one player drops, the defuse pauses, never auto-completes, R3 H10) and the vent (H10-02 power-cut) and the chest core (H10-03 core word, hold 3s in real space). The sentry sweeps all 3 rooms — the arena is the whole house, and the TV shows the sweep pattern (visible/audible scan) so players can time movement. The TV room is the defuse room when the TV is in the set; the final anchor is at the TV (the defuse is watched on the central screen, per the TV's role as the party's shared display)."
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+      "sha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+      "line": 384,
+      "literal": "- **Late reveal:** first sense is the sweep — visible/audible scan, footsteps ~10m directional in spatial audio — then the charge. The android's reveal is the mimicry failing: it copies the call but cannot copy the player's private view (Two Books, M-42, R3 H10). Full reveal 2–3s at peak, at the defuse moment (the machine does not hate you — \"it is following a program, and the program says you are in the way\", R3 H10). Fear 10% PROPOSED."
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+      "sha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+      "line": 385,
+      "literal": "- **Damage / telegraphs:** boss hit 20 LOCKED (R3 H10 writes 20 per ×10). Tell is the sweep (time movement between sweeps) and the straight-line charge (sidestep, slow to turn). The timer is the pressure: 45s DRAFT per segment (R3 H10) — the timer is variant (d) flavour (\"in R3 the timer is the boss\", R3 H10), so the threshold stun does not pause it (§2.3)."
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+      "sha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+      "line": 386,
+      "literal": "- **Teamwork roles (R3 H10, simultaneous):** Bait (baits the charge / makes the final call) + Ankle-striker (H10-01: hits the ankle as Talos passes; the ankle is the weak point — Knowledge / a clue shows it) + Stunners ×2 (H10-03: combined 50 in 5s) + Core-puller (removes the core word, hold 3s; the core word is the Golem word, machine-skinned — the word unmakes the guardian) + Vent-cutter (H10-02: power-cuts the vent as the android arrives) + Proof-capturer (H10-02: Volume DOWN = capture, photo/sound evidence, M-28 Proof Kit) + Traitor-watcher (H10-03: Circle Vote M-44 if the traitor acts; the traitor may sabotage one seal, Director-logged, shown in debrief) + Defusers (all surviving players, simultaneous-hold 5s)."
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+      "sha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+      "line": 387,
+      "literal": "- **Solo rule (R3 H10):** H10-01 solo possible but really difficult — stated before the haunt starts, per C5. H10-02 solo possible but really difficult — the mimic has no one else to copy, so it copies you; stated before the haunt starts. H10-03 solo: N/A — not solo (4+ players, boss Health stays 200, supporting drones 1/player DRAFT); game must declare impossible-solo BEFORE the haunt starts."
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+      "sha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+      "line": 210,
+      "literal": "| D261 | Golem Emet Scroll | Jewish | Command-word shutdown: hold the scroll up and wipe the word off a machine's forehead / core — one drone or mech shuts down for 10s. In H10-3, used on the stunned mech's glowing core, it counts as the win step of removing the core word. NOT a spirit banish (banish does not work on machines — H10-1 rule). **Tier: L3 Belief 150% / 180% on match.** | 3 | 10s shutdown / 20s | 10 | Robots Future / H10-1, H10-3; also H7-3 (Talos guardian) / Archetype NOT ASSIGNED in source | Drone or mech in view; Talos guardian (H7-3) | Unique | Everyone knows the golem wakes when EMET (truth) is written on its forehead and stops when the word is wiped away — so wiping the word off a machine stops the machine. | thin-genre L41 |"
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md",
+      "sha256": "64a37f2fa2914f2d6c8c39df0be6ddf755ea9d1fbda8ea57b2ff75b01564806a",
+      "line": 3,
+      "literal": "**Status: DESIGN DRAFT, NOT user-locked. Nothing in this file is folded into any master, catalogue, buff table, mapping file, or the weapons master. No other file was edited.**"
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md",
+      "sha256": "64a37f2fa2914f2d6c8c39df0be6ddf755ea9d1fbda8ea57b2ff75b01564806a",
+      "line": 230,
+      "literal": "**Status of the draft:** DRAFT proposal, NOT folded into any master, catalogue, buff table, or mapping file (thin-genre file header; decisions log §75). All numbers DRAFT tunables. This section verifies the draft against the locked rules and the masters; it does not re-decide anything."
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md",
+      "sha256": "64a37f2fa2914f2d6c8c39df0be6ddf755ea9d1fbda8ea57b2ff75b01564806a",
+      "line": 262,
+      "literal": "- **D261 Golem Emet Scroll (Jewish, L3):** command-word shutdown — wipe the word off a machine's forehead/core, one drone or mech shuts down 10s; in H10-3, used on the stunned mech's glowing core, it counts as the win step of removing the core word. NOT a spirit banish (banish does not work on machines — H10-1 rule). **Flag:** the item IS the win step for two haunts (H10-3, H7-3). If a party can enter H10-3/H7-3 without the scroll, the win must still be reachable (the haunt files' own forehead-wipe gesture is the fallback — H7-3's win is \"wipe forehead / rub hand above head, 3s hold while down,\" mapping file §32-adjacent H7-3 intro). The fold owner must confirm with the haunt files that the scroll is a shortcut, not a requirement. §10 OQ-L10-16."
+    }
+  ],
+  "repaired_candidate_assessment": {
+    "verdict": "Five prior robot findings are repaired in these exact reviewed bytes; source-scoped module behavior accepted, not full-haunt promotion.",
+    "repairs": [
+      {
+        "prior_id": "SOL-H10-01",
+        "file": "robot-haunts.cjs:6,84-88",
+        "result": "WeakSet phase provenance excludes pre-start hit and damage-window object identities even at equal timestamps and after capped event-log rotation. Fresh phase hits still qualify."
+      },
+      {
+        "prior_id": "SOL-H10-02",
+        "file": "robot-haunts.cjs:156,163,199",
+        "result": "Core actor and watcher must both differ from stunners and each other; continuing core hold retains exact holder/watcher identities."
+      },
+      {
+        "prior_id": "SOL-H10-03",
+        "file": "robot-haunts.cjs:42-47,176-183",
+        "result": "All living known party participants are captured, including disconnected players; disconnected living survivor blocks defuse. Exactly one living participant is required for declared solo."
+      },
+      {
+        "prior_id": "SOL-H10-04",
+        "file": "robot-haunts.cjs:232",
+        "result": "Defuse sample starts no earlier than fellAt and latest live hold start. Independent1400ms fall/1500ms tick credits100ms, excluding400ms pre-fall."
+      },
+      {
+        "prior_id": "SOL-H10-05",
+        "file": "robot-haunts.cjs:69; robot-haunts.test.cjs:299",
+        "result": "H10-01 source boss Health is100 for declared solo,200 for party; independent probe passes in both layouts. H10-02 definitions also state100/200, but its evidence-only shell currently does not expose bossHpSourceValue; this follow-up should carry consistent metadata when it becomes an active controller."
+      }
+    ],
+    "evidence": "Actual authored18/18suite and independent5/5boundary probe group PASS. No-vacuous-all-dead, pre-phase provenance, pre-fall credit, disconnected quorum and distinct roles independently exercised. Existing suite also exercises real lease expiry/replacement/lifecycle guards.",
+    "not_adopted": "No new robot runtime integration, full3-room arena, solo-H10-02 choreography, traitor assignment or complete campaign receipt acceptance."
+  },
+  "current_source_contract_deltas": [
+    {
+      "id": "H022-R2-01",
+      "location": "robot-haunts.cjs:54-58,139-140; robot-haunt-definitions.json:39-45; haunts-robot-lane.json:H10-02.blockers",
+      "problem": "Missing call lore, missing quantitative return speed,45s DRAFT and missing numeric overlap are bundled as reasons no shutdown predicate can be implemented.",
+      "judgment": "Overbroad blocker. Third ordinal/mimic-copy/arrival/down/proof facts and simultaneous live role predicates are implementable. Missing prose call text is presentation data, not a mechanical secret password. Unknown movement acceleration belongs only to the A2 movement consumer. A timed progress bar would need a duration, but an event-gated simultaneous hold predicate needs no invented duration."
+    },
+    {
+      "id": "H022-R2-02",
+      "location": "robot-haunts.cjs:120-138",
+      "problem": "Current evidence recorder accepts supplied ordinal3/shared window/booleans from prewritten event rows; no real call counter, arrival/vent state, proof producer or actual overlap consumer exists.",
+      "judgment": "PENDING_DEPENDENCY: replace standalone boolean evidence with authoritative typed producers and derive sequence/actor/phase/overlap. Matching a string shutdownWindowId alone never proves concurrency or provenance. Current shell cannot win, so this is a missing consumer, not an already exposed public win exploit."
+    },
+    {
+      "id": "H022-R2-03",
+      "location": "robot-haunts.cjs:71,199,206-217; robot-haunt-definitions.json:60-61",
+      "problem": "Current wording says source requires the entire3s hold while down. L02H10 says stun setup then3s chest-core hold; unlike L02H8 commentary it does not explicitly say all3s must fit one threshold stun.",
+      "judgment": "Precise ambiguity: whether down is required only to begin or throughout the generic hold, whether a distinct suppression effect qualifies, and whether progress may cross falls. Under the current continuous-down implementation2s cannot satisfy3s. Do not silently lengthen the locked stun, shorten3s, accumulate separate falls, or present this implementation interpretation as a literal source prohibition. Keep generic completion unresolved independently of the optional D261 path."
+    },
+    {
+      "id": "H022-R2-04",
+      "location": "robot-haunts.cjs:154-174,205-216; robot-haunt-definitions.json:sourceRefs",
+      "problem": "Optional D261 core-removal path is absent from controller/data sourceRefs despite L14explicit counts-as clause and L10cross-reference.",
+      "judgment": "PENDING_DEPENDENCY, implementable source-backed draft item alternate. Add L14/L10hashes and separate route. No requirement for every party to possessD261; generic fallback remains a separate unresolved timing clause."
+    },
+    {
+      "id": "H022-R2-05",
+      "location": "robot-haunts.cjs:128-130; robot-haunt-definitions.json:43",
+      "problem": "Current proof row requires both proofCaptured AND corePulled; current H10-02 data carries5sdefuse parameter. Source specificH10-02 wording uses proof/core slash and shutdown, while general arena paragraph describes all-survivor5sdefuse.",
+      "judgment": "Safe strong subset may demonstrate both capture and core pull; do not claim both are unambiguously mandatory or that a separate5sH10-02finisher is explicitly written. Keep typed capture/core facts separate, preserve slash wording, and report whether tested path satisfiedboth. No need to block the common cooperative shutdown predicate on deciding weaker alternatives or to copy H10-01/03sequence blindly."
+    }
+  ],
+  "implementation_contract": {
+    "revision": "H-022-R2 / source-limited cooperative shutdown plus optional D261 core alternate",
+    "ownership_proposal": {
+      "H_lane": [
+        "robot-haunts.cjs",
+        "robot-haunts.test.cjs",
+        "robot-haunt-definitions.json",
+        "ops/haunt-build/haunts-robot-lane.json"
+      ],
+      "root_integration": [
+        "authoritative runtime commands/events and hold callbacks",
+        "owned D261 item/catalog/stock/cooldown/cost integration",
+        "actual species/view/core targeting, UI input/proof capture, lifecycle and save boundary"
+      ],
+      "rule": "Assign exclusive files before implementation. Module tests may provide explicit trusted DEV adapters. Root consumer absence remains PENDING_DEPENDENCY; do not promote helper-only implementation."
+    },
+    "shared_authority": {
+      "event_identity": "Use server-created monotonic event sequence or unforgeable event registration bound to exact runId+phaseId+generation+attemptId, actor, event kind and timestamp. Do not accept client-provided success booleans or ordinal as proof. Retain exact dedup IDs and consumed-event ledger across checkpoint; reject earlier-phase events even at equal clock timestamps.",
+      "holds": "Reuse native holdId+seq+actor+role+nodeRole and1500ms lease policy. Validate live connected Health>0 actors and exact same hold identity. Real overlap is intersection of valid role intervals; reject precharging, replaced identities, expired lease gaps, disconnected actors and future events. No new generic gameplay duration or literal preparation-clock equality.",
+      "physical_scope": "Each current lab layout is one physical room. All supplied role anchors are explicitly simulated DEV placement candidates. They do not represent3physical rooms, a canonical TV, vent, chest or unseen traitor.",
+      "lifecycle": "Before terminal mutations validate RUNNING and controller generation/phase. Setup resets new attempt state deliberately; STOP/COMPLETE are inert, no replay/double charge/double completion. Persisted game state alone cannot reconstruct WeakMap identity authority: explicitly restore/rebind trusted phase provenance or fail closed with no completion."
+    },
+    "h10_02_cooperative": {
+      "scope": "Implement cooperative three-role shutdown predicate, clearly labeled DESIGN DRAFT/DEV. Do not claim complete H10-02 or its solo branch.",
+      "prestart": "Preserve the source solo-hard notice before start and the one-participant evidence shell, but expose this bounded cooperative action only with three distinct living connected participants. Source solo-possible is not revoked; scheduling/reuse of simultaneous roles in solo is unspecified and remains a separate design/consumer task.",
+      "call_state": "Server tracks ordered accepted player call events for this run/phase/attempt and source call identity. Derive ordinal1,2,3from accepted sequence; supplied ordinal3cannot skip1/2. Only third/final call qualifies. Associate an authoritative android mimic-copy event with the same callId and bait actor. No fixed call phrase, secret answer, made-up prayer, call spacing or first-two-call lore required. Reset policy after failed attempts/returns is not specified: support explicit trusted new-attempt setup and do not invent automatic retry timings.",
+      "vent_state": "Authoritative Android arrival event/window at mappedDEVvent and live distinct vent-cutter hold/power-cut event. Cut must occur as arrival is active; a historical cut from before arrival or another phase/window cannot qualify. Any required hold must be presently valid at completion; no new vent channel duration.",
+      "proof_core_state": "Third distinct proof/core actor at explicitDEVcore/proofrole, Android actually down/shutoff-eligible. Volume DOWN produces realPHOTOorSOUNDcapture intent/result through actual producer; core pull is a separate typed interaction/result. For the first strong tested subset require both true and recordboth; preserve slash ambiguity and avoid declaring weaker source alternatives invalid by fiat.",
+      "shutdown_predicate": "Commit a scoped shutdown-step receipt only when final-third-call copy, same-attempt arrival/cut and proof/core facts join real simultaneous native bait/vent/proof-core holds at the authoritative completion event. Derive shared window from controller state, never supplied matching strings. Check all hold intervals overlap at the event, rather than accumulating a guessedXseconds. This yields a meaningful event-based cooperative shutdown without adding numeric hold duration.",
+      "completion_limit": "Record source-scoped shutdown step independently of full-haunt finish. H10-01/03explicit all-survivor5sdefuse remains intact. Do not invent a second H10-02five-secondfinisher or promote the generic arena wording to a new numeric channel without an explicit documented interpretation.",
+      "a2_speed": "Count/record actual threshold stuns and return number. Faster-after-each-stun is source behavior, but magnitude/schedule unquantified; no+1tieror invented speed/delay. A2 movement remains pending parameter/consumer independently of cooperative shutdown predicates."
+    },
+    "draft_schedule": {
+      "source": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md:381,385",
+      "semantics": "45000ms per segment is explicit DESIGN DRAFT, not unknown and not USER_LOCKED. It may be used only in an opt-in source-labeled draft pressure fixture/config, with source parameter/status exposed in metadata. No need to block non-timer finale predicates. Do not infer how many segments, entry/exit triggers, timer expiry consequence or full sentry route from45s.",
+      "pause": "L02H10says threshold stun does not pause timer;?2.3describes broader no-pause as proposal. If the draft H10timer fixture is enabled, let it advance through suppression; do not mint timed auto-win/failure/phase clears without explicit configured source mechanics."
+    },
+    "d261_alternate": {
+      "source": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md:210; sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md:262",
+      "predicate": "Owned unspentD261, actor can act, authoritative valid machine target in view. Generic one drone/mech shutdown10s is exact draft source. In H10-03 specifically require source two-distinct-player qualifying stun already established, mech currently stunned, exact glowing chest-core target and current non-stunner core actor plus distinct live watcher/final-anchor role. Preserve4+prestart declaration and distinct roles.",
+      "effect": "Successful hold-scroll/wipe-core interaction at eligible stunned core counts directly as removing the core word; mark coreRemoved with source=D261and authoritative item-use event. It also applies stated10s machine shutdown. Do not force a3s generic removal hold onto this explicit alternate, do not multiply utility duration byL3tier, do not change generic locked2s threshold stun globally and do not treat it as spirit banish.",
+      "resource_contract": "Base3pre-affinity uses,20s cooldown,10Sanity cost are as-written DRAFT L14values; normal source ownership/affinity rules require the appropriate item adapter. Prepare validates source target/current stun/watcher before charging; commit revalidates, consumes once and returns optional core-step receipt. Reject wrong actor/species/core, unstunned mech, stale phase, copied plan, duplicate event/command with no extra stock/effect mutation.",
+      "next_step": "Use existing READY_TO_DEFUSE and actual all-living-party five-second final-anchor overlap with pause/no-vacuous rules. The sampled defuse lower bound must include the moment coreRemoved became true, rather than merely the earlier fellAt; pre-core defuse holds cannot backfill time.",
+      "optional": "Never requireD261to start H10-03, roll this haunt only if scroll exists, or claim it replaces the generic fallback for everyparty. L10flags scroll-as-shortcut vs requirement explicitly; bounded route is optional. Generic fallback timing stays visible and unresolved. No free scroll spawn claimed as earned gameplay.",
+      "distinct_status": "Machine shutdown10s should use a source-aware disabledUntil/status rather than rewriting every boss threshold stun. D261eligibility requires currentstun before applyingitsownshutdown; cannot self-bootstrap an unstunnedH10-03core clear."
+    },
+    "generic_h10_03": {
+      "implementable_now": [
+        "4+living-player declaration before start,200Health source endpoint",
+        "phase-local pooled50in5sfrom>=2distinctstunners",
+        "3scontinuous core holder/watcher identity tracking with no speculative completion",
+        "actual all-survivor5sdefuse after bona-fide core removal",
+        "optionalD261alternate enabling a source-backed core-removal route"
+      ],
+      "precise_unresolved_clause": "Does generic chest-core3shold need down-state onlyatinitiation or throughout; if throughout, what source-authorized effect allows>=3sdown or how would falls combine? Current continuous2sdown cannot complete3s. No automatic extension, carry across falls, shortening or hidden tuning permitted.",
+      "word_semantics": "L02calls it Golemword; L14/l10name EMET. That supplies fiction/context, not a requirement for secret phrase entry or an unsupplied password puzzle. Keep devCoreWordIdas explicit fixture identity; do not label lack of literal word as a universal gameplay blocker.",
+      "traitor": "Watcher role can be implemented without assigning a traitor or inventing sabotage. Source says potential one-seal sabotage, Director log/debrief, CircleVoteiftraitoracts. Actual hidden identity/seal target/sabotage handler/vote resolution remain separate dependencies; do not synthesize them."
+    }
+  },
+  "required_next_validation": [
+    "Exercise both named layouts; never treat internal anchors as separate physical rooms.",
+    "H10-02: derive ordinal calls on the server. Calls1and2 cannot qualify; forged third calls, duplicate calls, mismatched copied call, stale phase, future time, out-of-order events and mismatched arrival windows cannot advance the controller.",
+    "At H10-02 shutdown commit, require an actual simultaneous intersection of the live role holds. Precharged, replaced, expired, disconnected, moved-away or terminal holds cannot qualify. Matching window strings alone do not prove overlap.",
+    "Exercise real PHOTO and SOUND capture producers using Volume DOWN; reject wrong input, wrong core and wrong down state. The first strong subset records both proof capture and core pull without deciding weaker slash alternatives.",
+    "An opt-in45second DRAFT fixture advances during stun; it does not infer a phase clear, timer-expiry consequence or full sentry route.",
+    "D261: positive use on an already stunned H10-03 glowing core after two stunners, with a distinct core actor and watcher. Validate once-only cost, uses, cooldown and exact10second shutdown expiry. Reject wrong machine, unstunned target, no view, stale phase, forged plan and replay without partial mutation. No spirit banish.",
+    "H10-03: defuse holds established before D261 core removal receive zero pre-core credit. Exactly5000ms of eligible all-survivor overlap completes;4999ms does not. Dropped or disconnected participants pause; all dead never completes vacuously.",
+    "Absence of the scroll leaves the generic route visible and timing clause unresolved; it does not become a mandatory item gate. H10-02 solo remains accurately partial rather than being declared canonically impossible.",
+    "Checkpoint/restore retains deduplication and resource state, requires fresh continuous holds and authoritative phase provenance, and cannot mutate terminal state."
+  ],
+  "acceptance_boundaries": [
+    "Contract READYfor bounded H022revision; not implementation completion.",
+    "Repaired prior candidate passes reviewed18tests+5independentgroups; exact digests below only.",
+    "No Grok/SYSTEM_VERIFIED/fullhaunt/fullroster/physicalARclaims.",
+    "Missing runtime producers/geometry/audio/private-view/traitor systems are PENDING_DEPENDENCY; only exact unspecified timing/solo choreography/ambiguous weaker slash route parameters are narrow design issues."
+  ],
+  "verification_summary": {
+    "authored_suite": {
+      "passed": 18,
+      "failed": 0,
+      "log_sha256": "3f8299c3f3e9088f38eef421a1a73d667f21c88ff9627359476d535a1f9d0786"
+    },
+    "independent_probe_groups": {
+      "passed": 5,
+      "failed": 0,
+      "log_sha256": "bafe4799070f61b2417efdf5d432bc90bde564f978ac1623c1c7a01604feda27"
+    },
+    "retained_initial_harness_failure": "One fresh-hit positive control tried to hit during genuine pre-existing suppression; corrected harness waits past suppression and old rolling window. All original negative gates had already passed. No failed log hidden."
+  },
+  "changes_since_freeze": {},
+  "head_at_completion": "760789867c3405e2da8aff6d44845235bb21faaf",
+  "completed_at_utc": "2026-11-22T02:19:37.861345+00:00"
+}

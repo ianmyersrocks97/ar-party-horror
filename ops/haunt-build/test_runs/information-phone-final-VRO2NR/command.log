@@ -1,0 +1,14 @@
+✔ phone controls unlock T3, consume a real item and save a run checkpoint (3106.5392ms)
+✔ phone information abilities keep private results and separate budgets after reload: minotaur-room-a (3434.5254ms)
+✔ phone information abilities keep private results and separate budgets after reload: minotaur-room-b (3363.2411ms)
+✔ phone ward controls render light and checked anchors, block fake audio, and resume: minotaur-room-a (5041.6285ms)
+✔ phone ward controls render light and checked anchors, block fake audio, and resume: minotaur-room-b (4624.7484ms)
+✔ two mobile participants use world effects and hear a real alarm once without replay on reload (6077.1852ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27080.8659

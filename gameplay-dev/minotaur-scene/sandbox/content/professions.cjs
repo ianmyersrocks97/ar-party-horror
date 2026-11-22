@@ -7,7 +7,7 @@ const professions=[
   {sourceId:22,name:'Baker',effect:'Once this finale, restore 10 Health to a teammate.',ability:{targets:['teammate'],uses:1,effect:'Restore 10 Health to a teammate.'}},
   {sourceId:23,name:'Butcher',effect:'Your melee attacks deal 10 extra damage.',passive:{kind:'melee-damage',amount:10}},
   {sourceId:24,name:'Florist',effect:'Once this finale, learn which room contains the next objective.',ability:{targets:['objective'],uses:1,effect:'Get one factual hint about the current objective.'}},
-  {sourceId:26,name:'Retail Worker',effect:'Once this finale, find the nearest unclaimed item.',ability:{targets:['unclaimed-item'],uses:1,effect:'Find the nearest unclaimed item.'}},
+  {sourceId:26,name:'Retail Worker',effect:'Once per round, learn which room holds the nearest unclaimed item.',ability:{targets:['unclaimed-item'],uses:1,effect:'Learn the room containing the nearest unclaimed item.'}},
   {sourceId:37,name:'Farmer',effect:'Food you eat restores 10 extra Health.',passive:{kind:'self-food-health',amount:10}},
   {sourceId:46,name:'Doctor',effect:'Healing items you use on another player restore 10 extra Health.',passive:{kind:'other-healing-health',amount:10}},
   {sourceId:47,name:'Nurse',effect:'Sanity healing you give restores 10 extra Sanity.',passive:{kind:'sanity-healing',amount:10}},
@@ -60,6 +60,7 @@ function nearestItem(rt,p){
   return available[0]||null;
 }
 function ability(rt,id,target){
+  if(rt.state.players[id]?.classId==='profession-26')return require('./profession-information-runtime.cjs').ability(rt,id,target);
   const actor=rt.actionPlayer(id),definition=professions.find(p=>p.id===actor.classId),spec=definition?.ability;
   if(rt.state.lifecycle!=='RUNNING')throw Error('Scenario is not running');
   if(!spec)throw Error('This profession has no T1 active ability');

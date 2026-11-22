@@ -48,7 +48,7 @@
     "Full haunt progression, physical AR alignment, public deployment and Grok acceptance are not verified."
   ],
   "safety": "Preserve unrelated dirty host/phone/mapper/reconstruction files. No git add -A. Reconcile lease owner/task identity before recovery; do not cancel productive workers or unknown processes. Stop this scheduler when no independent eligible work remains and every remaining ID has a precise escalated blocker.",
-  "updatedAt": "2026-11-22T02:17:18.312091+00:00",
+  "updatedAt": "2026-11-22T02:36:24.952901+00:00",
   "queue": {
     "schema": "haunt-promotion/2",
     "migrationBackup": "ops/haunt-build/queue-before-v2-20261122T012753Z.sqlite3",
@@ -94,12 +94,25 @@
   "diagnosisNote": "Nemotron world/web harness output remains incomplete/unvalidated; see reviews/nemotron-world-web-harness-status.json. Root and Sol actual reproductions plus Terra repairs are trusted separately; no fabricated Nemotron acceptance.",
   "activeWorkers": [
     {
-      "name": "/root/sol_contracts",
-      "task": "H022 source followup contract",
+      "name": "/root/items_lane",
+      "task": "Read-only next15-25direct-effect item batch source selection",
       "owned": [
-        "ops/haunt-build/reviews/sol-robot-followup-contract.json"
+        "ops/haunt-build/items-next-batch.json"
       ]
+    },
+    {
+      "name": "/root/haunts_lane",
+      "task": "H022typed cooperative shutdown and optionalD261core route",
+      "queueOwner": "/root/haunts_lane:H022-followup"
     }
   ],
-  "evidencePreservation": "ops/haunt-build/test_runs/candidate-evidence-20261122T0217/summary.json"
+  "evidencePreservation": "ops/haunt-build/test_runs/candidate-evidence-20261122T0217/summary.json",
+  "lastCommittedCandidate": "760789867c3405e2da8aff6d44845235bb21faaf",
+  "workingBatch": {
+    "ids": [
+      "P004",
+      "H022"
+    ],
+    "root": "P004Solscopedacceptance25tests+6probe groups. Actualphone6/6assertionspassed, SOURCE_CHANGEDonlyunrelatedrobotmodule. Sharedregressionruninformation-regressionstillrunning; wait session69324. P004scopedcommitafterresult; no wholeGrokpromotion."
+  }
 }
