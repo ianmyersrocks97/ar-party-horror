@@ -91,4 +91,14 @@ function block(rt, request, { onCommitted, context } = {}) {
   return { applied: false, protectedBy: Garment.ROW.id, reason: 'first-curse-blocked' };
 }
 
-module.exports = { capture, run, incoming, block };
+// A bad or stale passive binding must not break another profession's view.
+// This projection never repairs authority; spending and checkpoint validation
+// still use the strict module API and refuse unavailable state.
+function snapshot(rt, actorId) {
+  const unavailable = {sourceId:Garment.ROW.id,active:false,wornItemIds:[],blockedThisHaunt:false,unavailable:true};
+  if (!rt?.state?.garmentWardItems) return unavailable;
+  try { return Garment.snapshot(rt, actorId); }
+  catch { return unavailable; }
+}
+
+module.exports = { capture, run, incoming, block, snapshot };

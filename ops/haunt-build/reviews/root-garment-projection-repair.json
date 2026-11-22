@@ -1,0 +1,74 @@
+{
+  "schema": "haunt-build/root-garment-projection-repair/1",
+  "status": "FROZEN_FOR_SOL_REVIEW",
+  "baseCommit": "d4fab8bbff010fd8074182df6075598e2ff3e230",
+  "sourceHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "e3d7f03e6fd617edfbec86808cb96c03c9176b3df5b861f7cb78405b9877ffe8",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "1232738b2d98e52eae0e77d4de5863c8351f7532bd46cc0ac2b1a9ff135280f7",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.cjs": "8e346dce9a5ef8693f941f5b062170ea5e239576aa68af730b76c6bc4146356f",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.json": "ce83d71cd614ffd692cd301e338285d52d50783309216db19a993c33a0e81e5e",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.test.cjs": "2a834b42236b99161e6d411de7fc23789844a7b3fdf84f9bd954e1635e1e7b30",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-runtime.cjs": "bb259203ca852a97235acd9ab08ba62a060fde625abc482cc35350e84a68f3fd",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-runtime.test.cjs": "ec73b7fd018e18496a240a6bbce239ad03db2eb10c0db19388902604d07b0461",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward.browser.test.cjs": "e774f3157741db2fbaa26af4c51dce2b5b9f638536c36468014b832d4304da53",
+    "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "6d622049ba067c11d93519885ba609fcb3c7ec55a95db6484127b9a9a04b4be3",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-runtime.test.cjs": "a2debe14fc70c095bee4fed040aa079de140700aaaf8c0d3fcbd8f80d6a31813",
+    "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "1f00761c0124fe6d49116350fdef2b2ba7ac0f7e5c89b6602341a132142acf89",
+    "gameplay-dev/minotaur-scene/sandbox/content/roster.test.cjs": "e68534463ac2b4ed22818cf3f8bcbc02dd2e0b7b67b38755b8590cc445d61377",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "798ddca20bf12ad250e46d9e40c1e506a15e502d4d70da8eb6f6f0196370419d",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "1b4c7a6f485cefb190d1964189f1a8eba174c23b687dece2c9e8588246e0d193",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "919e8658a0d70496343c2a657f7d606eb81b36c51d527365ebf0e0b7c32e9dff",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items-runtime.test.cjs": "f738242ed946e9a7ad0a70da0d2a243dc195e051edb50762e20081fbde4083e1",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "a6cb4ab1492ddeb3ea40ebdac8526804e859127b272bc2d398539d9a8b9c8f1a",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs": "be6456dc0de239658aa505a2bf2ba9f8ce711179c8b45052607768c4f53f6f01",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "99b82ae2a14b7f0f80fae16797e4454a311fc59cf2935f6892de960519c8f08f",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "9b6f2845873ff3a24a68c4e0b88aae61575c7f03c0ef237166f948dc573f674c",
+    "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "2bf16c806b34ceec5d14523a82be032f30dc2631b504f65d0175b9a09caa720d",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-runtime.test.cjs": "5d992b2b3febbf8b054cc64826615f4453c860632e2b6a06428895146f75ab82",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs": "193051e3bed586a1c5ae649c94c172c49b51c74acf2d4367f9ce566684cd30c6",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "dd403f6fd3557aa8b09cdd84a6aaec5005ef816b6367c89a3a02bc09363f9509",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "d34ef05b28cc459b5d8143b4ab662cc737943ecd49c1a25cb1d82a4be3139b37"
+  },
+  "changedPaths": [
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-runtime.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-runtime.test.cjs"
+  ],
+  "priorAcceptedReceipt": "ops/haunt-build/reviews/root-garment-integration.json",
+  "priorAcceptedSha256": "7f1730cb65f3ea46cfa408298d6909046a7c79fcb3796e9f51a4515f4e4d9aa7",
+  "originalRegression": "ops/haunt-build/test_runs/garment-commit-semantic-u1FBKn/result.json",
+  "originalResult": "721passed26failed;18unrelatedSpatial setup +6Fisherman and2Retail projection failures",
+  "correction": [
+    "Initialize D56 only for an actual D56 item or own-property existing store; strict relevant setup unchanged.",
+    "Pure private projection marks unavailable on strict binding errors, without setup/reset/beginHaunt or state write; no ready promise in UI.",
+    "Actualincoming spend/checkpointvalidation remain strict and acceptedmodule bytes unchanged."
+  ],
+  "verification": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-information-integration.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.test.cjs"
+    ],
+    "passed": 103,
+    "failed": 0,
+    "log": "ops/haunt-build/test_runs/i009-projection-repair-20261122/focused-v2.tap",
+    "logSha256": "25e14718d6fc2480c6d126f565f19c839dd932d42ada1a883c52df6cdb553b9b"
+  },
+  "priorCommittedPhone": {
+    "evidence": "ops/haunt-build/test_runs/garment-commit-phone-Epr34v/result.json",
+    "passed": 20,
+    "failed": 0,
+    "note": "Beforethiscorrection;242historicalartifactsrestoredexactly. Repairedcommitphoneverificationpending."
+  },
+  "earlierProbeCorrection": "focused.tap101/103: new root test expectedpack tovalidate; actualsave ispack+validate, corrected assertion toCheckpoint.validate(Checkpoint.pack(...)) withoutproductioncheckpointchanges.",
+  "limits": [
+    "Independentreview,repaircommit,actualcommitted749semantic+20emulatedphone checks pending.",
+    "Naturalhauntcurse,physicalphone,publicrelease,Grok andSYSTEM_VERIFIED remainunverified."
+  ]
+}

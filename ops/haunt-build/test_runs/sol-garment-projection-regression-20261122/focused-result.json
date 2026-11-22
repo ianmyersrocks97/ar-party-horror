@@ -1,0 +1,16 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-runtime.test.cjs",
+    "--test-concurrency=1",
+    "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman-runtime.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-information-integration.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.test.cjs",
+    "ops/haunt-build/test_runs/i009-independent-consumer/probe.cjs",
+    "ops/haunt-build/test_runs/i009-independent-retest/extended.cjs"
+  ],
+  "exit": 0
+}

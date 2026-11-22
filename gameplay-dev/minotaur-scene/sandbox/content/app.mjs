@@ -35,7 +35,7 @@ function cleanseItemRule(type,p){
   return {targets,reason:targets.length?'Choose an active condition to clear.':'No matching active condition is available.'};
 }
 function itemRule(type,scenarioId,p){
-if(type.garmentWardEffect)return {targets:[],reason:p?.garmentWard?.blockedThisHaunt?'Your Garment Token has blocked its curse for this haunt.':p?.garmentWard?.wornItemIds.includes($('item').value)?'Your worn Garment Token will block the first incoming curse.':'Wear this item in World effect testing to block your first curse.'};
+if(type.garmentWardEffect)return {targets:[],reason:!p?.garmentWard?.active?'Garment Token is unavailable in this session.':p?.garmentWard?.blockedThisHaunt?'Your Garment Token has blocked its curse for this haunt.':p?.garmentWard?.wornItemIds.includes($('item').value)?'Your worn Garment Token will block the first incoming curse.':'Wear this item in World effect testing to block your first curse.'};
 if(scenarioId==='H3-01.the-queen'&&['D02','D23'].includes(type.id)){
   const w=state?.extensions?.webHaunts,targets=[];
   if(w?.phase===1&&!w.ventSealCompleted&&!p?.queenVent?.active&&p?.nodeRole==='mouth'&&w.participants?.[actor]?.status==='FREE')for(const other of Object.values(state.players))if(other.id!==actor&&other.connected&&other.health>0&&other.nodeRole==='tribute-door'&&w.participants?.[other.id]?.status==='FREE')targets.push([`queen-vent:${other.id}`,`Seal vent with ${other.name} at the door`]);

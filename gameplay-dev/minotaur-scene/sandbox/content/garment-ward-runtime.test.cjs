@@ -24,6 +24,19 @@ function count(rt,id='a'){return [...(rt.state.worldEffects?.statuses||[]),...(r
 function entry(r){return {runtime:r.rt,opened:1000,tokens:new Map(['a','b'].map((actor,i)=>[(i+1).toString(16).repeat(48),{actor,epoch:1,lastSeen:r.time}]))};}
 
 for(const room of layouts){
+ test('unavailable garment binding is a pure private view and cannot spend or save: '+room.roomId,()=>{
+  for(const campaign of [null,{}, {roundKey:'another-round'}, {runId:'another-run',sourceHauntId:'H1-02'}]){
+   const r=rig(structuredClone(room)),it=acquire(r),rt=r.rt;
+   rt.state.extensions={campaign};const before=JSON.stringify(rt.state.garmentWardItems),resources=[it.uses,it.spent,rt.state.players.a.sanity];
+   const view=rt.snapshot('a');assert.equal(view.players.a.garmentWard.active,false);assert.equal(view.players.a.garmentWard.unavailable,true);
+   assert.deepEqual(view.players.a.garmentWard.wornItemIds,[]);assert.equal(view.garmentWardItems,undefined);
+   assert.equal(JSON.stringify(rt.state.garmentWardItems),before);assert.deepEqual([it.uses,it.spent,rt.state.players.a.sanity],resources);
+   assert.throws(()=>W.applyStatus(rt,incoming('unavailable')));assert.deepEqual([it.uses,it.spent,rt.state.players.a.sanity],resources);
+   assert.throws(()=>Checkpoint.validate(Checkpoint.pack(entry(r))));delete rt.state.extensions;
+   assert.equal(rt.snapshot('a').players.a.garmentWard.active,true,'a pure read never resets or revokes valid original authority');
+   curse(r);assert.equal(it.uses,0);
+  }
+ });
  test('every incoming producer binds authority before callbacks: '+room.roomId,()=>{
   const modes=['session','actor','item','player-map','item-map','store','room','revision','geometry','phase','generation','lifecycle','inventory','wear','clock'];
   for(const producer of ['command','cleanse','world','stimulus'])for(const mode of modes){

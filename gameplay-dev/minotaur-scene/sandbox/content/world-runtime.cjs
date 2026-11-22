@@ -97,7 +97,7 @@ function setup(rt) {
   W.ensureWorldEffects(rt);
   Wards.setup(rt);
   Cleanse.setup(rt);
-  Garment.setup(rt);
+  if (Object.hasOwn(rt.state,'garmentWardItems') || Object.values(rt.state.items||{}).some(item=>item?.typeId===Garment.ROW.id)) Garment.setup(rt);
   return { anchorIds: rt.state.anchorIds, monsters: rt.state.monsters, world: rt.state.worldEffectsDev };
 }
 function tick(rt) {
@@ -443,7 +443,7 @@ function publicSnapshot(rt, state, viewerId) {
     state.players[viewerId].hunterTrail = Tracking.snapshot(rt, viewerId);
     state.players[viewerId].spatialReveal = Spatial.snapshot(rt, viewerId);
     state.players[viewerId].playerSupport = playerSupportSnapshot(rt, viewerId);
-    state.players[viewerId].garmentWard = Garment.snapshot(rt, viewerId);
+    state.players[viewerId].garmentWard = require('./garment-ward-runtime.cjs').snapshot(rt, viewerId);
     if(rt.state.players[viewerId]?.classId==='profession-38')state.players[viewerId].fisherman = require('./profession-action-runtime.cjs').fishermanSnapshot(rt, viewerId);
   }
   return state;

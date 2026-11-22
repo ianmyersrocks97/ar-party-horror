@@ -1,0 +1,9 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "ops\\haunt-build\\test_runs\\sol-garment-projection-regression-20261122\\probe.cjs"
+  ],
+  "exit": 0
+}

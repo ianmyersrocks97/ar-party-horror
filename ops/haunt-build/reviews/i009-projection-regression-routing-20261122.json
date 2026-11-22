@@ -1,0 +1,31 @@
+{
+  "task": "Diagnose D56 committed broad regression26 failures in unrelated Fisherman/Retail projections and isolated Spatial setup. Source-faithful minimal consumer decoupling review; strict spend/save unchanged, no fixture weakening. Sol independent root reviewer.",
+  "recommendations": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Diagnose D56 committed broad regression26 failures in unrelated Fisherman/Retail projections and isolated Spatial setup. Source-faithful minimal consumer decoupling review; strict spend/save unchanged, no fixture weakening. Sol independent root reviewer.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching (no match)\",\n    \"latencyMs\": 0.1607000008225441,\n    \"throughput\": \"6223 routes/s\"\n  },\n  \"matchedPattern\": \"no-match-default\",\n  \"matched\": false,\n  \"reason\": \"no-match-default\",\n  \"note\": \"No keyword or learned pattern matched.\",\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"database-task\",\n      \"score\": 0.11\n    },\n    {\n      \"pattern\": \"swarm-task\",\n      \"score\": 0.04\n    },\n    {\n      \"pattern\": \"refactor-task\",\n      \"score\": 0.04\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"coder\",\n    \"confidence\": 0.3,\n    \"reason\": \"Nothing matched; default suggestion only. No keyword or learned pattern matched.\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"researcher\",\n      \"confidence\": 0.2,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.1,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": null,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"coder\",\n      \"researcher\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"opus\",\n  \"confidence\": 0.5727733095409244,\n  \"uncertainty\": 0.5566509827260538,\n  \"complexity\": 0.41106748768472906,\n  \"reasoning\": \"Complexity: 41% | Confidence: 57% | Model: opus - Most capable for complex reasoning | Cost: 1x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 2.219764433497537\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.17786502463054188\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 109.79999974370003,\n  \"costMultiplier\": 1,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "actual": "Existing /root/sol_contracts gpt-6.1-sol",
+  "fallback": "Reuse available independent source-contract reviewer for regression diagnosis and eventual bounded root fix review; no newprovider."
+}

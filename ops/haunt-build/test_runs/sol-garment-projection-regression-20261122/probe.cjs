@@ -1,0 +1,19 @@
+"use strict";
+const test=require('node:test'),assert=require('node:assert/strict');
+const base='../../../../gameplay-dev/minotaur-scene/sandbox/content/';const {ContentRuntime}=require(base+'runtime.cjs'),Storage=require(base+'storage.cjs'),World=require(base+'world-runtime.cjs'),G=require(base+'garment-ward-items.cjs'),W=require(base+'world-effects.cjs'),Checkpoint=require(base+'session-checkpoints.cjs'),{layouts}=require('../../../../gameplay-dev/minotaur-scene/sandbox/contract.cjs');
+function rig(room){const rt=new ContentRuntime({room:structuredClone(room),layout:Storage.fixture(room),now:()=>1000});for(const id of['a','b']){rt.join(id);rt.choose(id,'profession-26');}rt.start('a','H1-01.burn-the-darkness');return rt;}
+function req(id){return {subjectType:'player',subjectId:'a',type:'curse',sourceId:'DEV-STIMULUS',incomingId:id,origin:{kind:'dev-stimulus',id},durationMs:30000};}
+function entry(rt){return {runtime:rt,opened:1000,tokens:new Map(['a','b'].map((actor,i)=>[(i+1).toString(16).repeat(48),{actor,epoch:1,lastSeen:1000}]))};}
+for(const room of layouts){
+ test('no D56 relevance stays absent while relevant invalid state remains strict: '+room.roomId,()=>{
+  for(const campaign of[null,{}, {roundKey:'r'}, {runId:'r',phaseId:'p'}]){const rt=rig(room);for(const[id,item]of Object.entries(rt.state.items))if(item.typeId==='D56')delete rt.state.items[id];delete rt.state.garmentWardItems;rt.state.extensions={campaign};World.setup(rt);World.setup(rt);assert.equal(Object.hasOwn(rt.state,'garmentWardItems'),false);}
+  for(const malformed of[null,{},false]){const rt=rig(room);for(const[id,item]of Object.entries(rt.state.items))if(item.typeId==='D56')delete rt.state.items[id];rt.state.garmentWardItems=malformed;assert.throws(()=>World.setup(rt),/Garment|checkpoint/i);assert.equal(rt.state.garmentWardItems,malformed);}
+  const rt=rig(room);delete rt.state.garmentWardItems;rt.state.extensions={campaign:{roundKey:'r'}};assert.throws(()=>World.setup(rt),/campaign|haunt/i);assert.equal(Object.hasOwn(rt.state,'garmentWardItems'),false,'present D56 item cannot initialize under malformed authority');
+ });
+ test('unavailable pure owner view preserves spent budget and strict actual saves: '+room.roomId,()=>{
+  const rt=rig(room),item=Object.values(rt.state.items).find(x=>x.typeId==='D56');item.owner='a';item.worn=true;rt.state.players.a.inventory.push(item.id);assert.equal(W.applyStatus(rt,req('spent-first')).applied,false);assert.equal(item.uses,0);const store=rt.state.garmentWardItems,stored=JSON.stringify(store),ext=rt.state.extensions;
+  assert.equal(Checkpoint.validate(Checkpoint.pack(entry(rt))).state.garmentWardItems.used.length,1,'valid save control');
+  for(const campaign of[null,{}, {roundKey:'r'}, {runId:'other',sourceHauntId:'H2-01'}]){rt.state.extensions={campaign};const view=rt.snapshot('a');assert.equal(view.players.a.garmentWard.active,false);assert.equal(view.players.a.garmentWard.unavailable,true);assert.equal(rt.state.garmentWardItems,store);assert.equal(JSON.stringify(store),stored);assert.equal(item.uses,0);assert.throws(()=>G.queryIncomingCurse(rt,req('another')),/campaign|haunt|session/i);assert.throws(()=>Checkpoint.validate(Checkpoint.pack(entry(rt))),/campaign|haunt|session/i);for(const viewer of[null,'b']){const snap=rt.snapshot(viewer);assert.equal(snap.garmentWardItems,undefined);assert.equal(snap.players.a.garmentWard,undefined);}}
+  rt.state.extensions=ext;const own=rt.snapshot('a').players.a.garmentWard;assert.equal(own.active,true);assert.equal(own.blockedThisHaunt,true);assert.equal(G.queryIncomingCurse(rt,req('second-new')).blocked,false);assert.equal(item.uses,0);assert.equal(JSON.stringify(store),stored);assert.equal(Checkpoint.validate(Checkpoint.pack(entry(rt))).state.garmentWardItems.used.length,1);
+ });
+}

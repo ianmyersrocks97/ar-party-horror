@@ -1,0 +1,1089 @@
+READ_ONLY_DIAGNOSIS {"at": "2026-11-22T08:58:13.016776+00:00", "sourceHashes": {"gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.cjs": "8e346dce9a5ef8693f941f5b062170ea5e239576aa68af730b76c6bc4146356f", "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.json": "ce83d71cd614ffd692cd301e338285d52d50783309216db19a993c33a0e81e5e", "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-runtime.cjs": "e3c9c307a1b01633a9f5e2a5362093c31d6b9ef9f90d6c4dae70146af6649663", "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "9efa594a20a1bdd6e54c192131ebe4a0c6b481a3925ddf2ca93df6d3e0ec4740", "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "919e8658a0d70496343c2a657f7d606eb81b36c51d527365ebf0e0b7c32e9dff", "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "2b457e8611a4ea540cb6e2122ab57375642e1eebd13a17c866ad9a1c8e284c2a", "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.test.cjs": "f07868c09a37c5a5be90aa12e280ee841394a43774248fbf3cd31106f766fc71", "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman-runtime.test.cjs": "960ce5a551fb38c7c35315ba2b697bf8d02ee5b4a62cabf9d420cde669efd36f", "gameplay-dev/minotaur-scene/sandbox/content/profession-information-integration.test.cjs": "001c38c2352f27a49b6a035720cf71d233998f8f0a088150aa48145f0f0238a9", "ops/haunt-build/reviews/sol-i009-source-contract.json": "649f303fa5cec51ad04b3800f201be4c63c8f2e4c96486dd03376cd7a458043a", "ops/haunt-build/test_runs/garment-commit-semantic-u1FBKn/result.json": "54b4f4fe147d07922201d5f0c638df63de8716b92a7fad520164e8e1f373fda4", "ops/haunt-build/test_runs/garment-commit-semantic-u1FBKn/command.log": "85f5a30fe52d10b039800a7157fc7d26d1acf90e06d156dabda45e1ccabc69a9"}, "classification": {"Fisherman projection": 6, "Retail projection": 2, "Spatial setup": 18}, "failures": [{"test": "not ok 228 - Fisherman T1/T2 actual ability uses exactly ten seconds once per round: minotaur-room-a", "location": "location: 'D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\profession-fisherman-runtime.test.cjs:18:2'", "error": "error: 'Invalid campaign run id'", "group": "Fisherman projection"}, {"test": "not ok 231 - Fisherman same-tick freeze and same-node reel cannot preserve an attempt: minotaur-room-a", "location": "location: 'D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\profession-fisherman-runtime.test.cjs:41:2'", "error": "error: 'Garment Token state belongs to a different session, room, or haunt'", "group": "Fisherman projection"}, {"test": "not ok 233 - Fisherman private snapshots and round authority fail closed: minotaur-room-a", "location": "location: 'D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\profession-fisherman-runtime.test.cjs:51:2'", "error": "error: 'Malformed campaign authority'", "group": "Fisherman projection"}, {"test": "not ok 234 - Fisherman T1/T2 actual ability uses exactly ten seconds once per round: minotaur-room-b", "location": "location: 'D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\profession-fisherman-runtime.test.cjs:18:2'", "error": "error: 'Invalid campaign run id'", "group": "Fisherman projection"}, {"test": "not ok 237 - Fisherman same-tick freeze and same-node reel cannot preserve an attempt: minotaur-room-b", "location": "location: 'D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\profession-fisherman-runtime.test.cjs:41:2'", "error": "error: 'Garment Token state belongs to a different session, room, or haunt'", "group": "Fisherman projection"}, {"test": "not ok 239 - Fisherman private snapshots and round authority fail closed: minotaur-room-b", "location": "location: 'D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\profession-fisherman-runtime.test.cjs:51:2'", "error": "error: 'Malformed campaign authority'", "group": "Fisherman projection"}, {"test": "not ok 264 - Retail hint is room-only, persists on restore and resets only on a new round: minotaur-room-a", "location": "location: 'D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\profession-information-integration.test.cjs:31:2'", "error": "error: 'Invalid source haunt id'", "group": "Retail projection"}, {"test": "not ok 266 - Retail hint is room-only, persists on restore and resets only on a new round: minotaur-room-b", "location": "location: 'D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\profession-information-integration.test.cjs:31:2'", "error": "error: 'Invalid source haunt id'", "group": "Retail projection"}, {"test": "not ok 528 - D136 reveals the authoritative next node, charges once, and stays stale-safe without a display timer", "location": "location: 'D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\spatial-items.test.cjs:65:1'", "error": "error: 'Invalid source haunt id'", "group": "Spatial setup"}, {"test": "not ok 529 - supported exact-node reads work in both canonical physical-room layouts", "location": "location: 'D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\spatial-items.test.cjs:87:1'", "error": "error: 'Invalid source haunt id'", "group": "Spatial setup"}, {"test": "not ok 530 - D136 stale node, cost, stock, phase, room, generation, and forged plans reject before charge", "location": "location: 'D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\spatial-items.test.cjs:96:1'", "error": "error: 'Invalid source haunt id'", "group": "Spatial setup"}, {"test": "not ok 531 - D153 reads current node live during 8 seconds; cooldown, expiry boundary, and private scope hold", "location": "location: 'D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\spatial-items.test.cjs:123:1'", "error": "error: 'Invalid source haunt id'", "group": "Spatial setup"}, {"test": "not ok 532 - D170 follows the same monster current target for the original 10-second party window", "location": "location: 'D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\spatial-items.test.cjs:139:1'", "error": "error: 'Invalid source haunt id'", "group": "Spatial setup"}, {"test": "not ok 533 - plan replay, runtime replacement, clock rollback, STOP, and checkpoint restore fail safely", "location": "location: 'D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\spatial-items.test.cjs:185:1'", "error": "error: 'Invalid source haunt id'", "group": "Spatial setup"}, {"test": "not ok 534 - state identity, duplicate plans, reset revocation, and current-time expiry remain bound", "location": "location: 'D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\spatial-items.test.cjs:209:1'", "error": "error: 'Invalid source haunt id'", "group": "Spatial setup"}, {"test": "not ok 535 - reset clears phase results but preserves D136 once-per-haunt usage, then new haunt clears the counter", "location": "location: 'D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\spatial-items.test.cjs:244:1'", "error": "error: 'Invalid source haunt id'", "group": "Spatial setup"}, {"test": "not ok 536 - pending rows stay non-playable, and D208/D212 adapt to the existing door ward operation", "location": "location: 'D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\spatial-items.test.cjs:258:1'", "error": "error: 'Invalid source haunt id'", "group": "Spatial setup"}, {"test": "not ok 537 - invalid actor, insufficient Sanity, and malformed detached state reject without charge", "location": "location: 'D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\spatial-items.test.cjs:280:1'", "error": "error: 'Invalid source haunt id'", "group": "Spatial setup"}, {"test": "not ok 538 - checkpoint validation rejects future and negative results without advancing operational clock", "location": "location: 'D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\spatial-items.test.cjs:299:1'", "error": "error: 'Invalid source haunt id'", "group": "Spatial setup"}, {"test": "not ok 539 - D136 result implies once usage; colon run identity stays valid across use and restore", "location": "location: 'D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\spatial-items.test.cjs:313:1'", "error": "error: 'Invalid source haunt id'", "group": "Spatial setup"}, {"test": "not ok 540 - unapproved room graph, frame and revision fail without charge and valid clone succeeds", "location": "location: 'D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\spatial-items.test.cjs:322:1'", "error": "error: 'Invalid source haunt id'", "group": "Spatial setup"}, {"test": "not ok 541 - all present actor room aliases must agree before spending and viewing", "location": "location: 'D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\spatial-items.test.cjs:329:1'", "error": "error: 'Invalid source haunt id'", "group": "Spatial setup"}, {"test": "not ok 542 - D136 origin and intent change invalidates result through trusted crossing cleanup", "location": "location: 'D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\spatial-items.test.cjs:335:1'", "error": "error: 'Invalid source haunt id'", "group": "Spatial setup"}, {"test": "not ok 543 - event failure rolls back spatial transaction and advancing clocks remain supported", "location": "location: 'D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\spatial-items.test.cjs:343:1'", "error": "error: 'Invalid source haunt id'", "group": "Spatial setup"}, {"test": "not ok 544 - scenario and phase reset preserves D136 once budget for the same authoritative haunt and checkpoint", "location": "location: 'D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\spatial-items.test.cjs:348:1'", "error": "error: 'Invalid source haunt id'", "group": "Spatial setup"}, {"test": "not ok 545 - a new haunt, generation, session or physical room clears old once budget on reset", "location": "location: 'D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\spatial-items.test.cjs:363:1'", "error": "error: 'Invalid source haunt id'", "group": "Spatial setup"}], "reviewConclusion": "Adapter-only lazy relevance setup and pure inactive owner projection are source-compatible; preserve strict module incoming/checkpoint validation and per-haunt budget. No semantic execution by reviewer before root patch freeze."}
+
+FOCUSED_RETEST_COMMAND ["node", "--test", "--test-reporter=tap", "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-runtime.test.cjs", "--test-concurrency=1", "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman-runtime.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/profession-information-integration.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.test.cjs", "ops/haunt-build/test_runs/i009-independent-consumer/probe.cjs", "ops/haunt-build/test_runs/i009-independent-retest/extended.cjs"]
+TAP version 13
+# Subtest: D56 source row, source status, and corrected UTF-8 hash remain explicit
+ok 1 - D56 source row, source status, and corrected UTF-8 hash remain explicit
+  ---
+  duration_ms: 2.7378
+  type: 'test'
+  ...
+# Subtest: query is pure, reports eligible worn instance, and commit blocks exactly one curse without cost or public event
+ok 2 - query is pure, reports eligible worn instance, and commit blocks exactly one curse without cost or public event
+  ---
+  duration_ms: 2.4016
+  type: 'test'
+  ...
+# Subtest: passive wear is required; carrying alone, another status type, and unknown curse source do not consume
+ok 3 - passive wear is required; carrying alone, another status type, and unknown curse source do not consume
+  ---
+  duration_ms: 0.5722
+  type: 'test'
+  ...
+# Subtest: one actor-haunt budget covers multiple copies, rewear, reconnect, and phase changes
+ok 4 - one actor-haunt budget covers multiple copies, rewear, reconnect, and phase changes
+  ---
+  duration_ms: 10.7167
+  type: 'test'
+  ...
+# Subtest: separate actors receive separate once-per-haunt budgets
+ok 5 - separate actors receive separate once-per-haunt budgets
+  ---
+  duration_ms: 0.5811
+  type: 'test'
+  ...
+# Subtest: downed or disconnected status target is not excluded by an invented living-only rule
+ok 6 - downed or disconnected status target is not excluded by an invented living-only rule
+  ---
+  duration_ms: 0.3459
+  type: 'test'
+  ...
+# Subtest: a plan tolerates forward clock progress but rejects rollback with no partial mutation
+ok 7 - a plan tolerates forward clock progress but rejects rollback with no partial mutation
+  ---
+  duration_ms: 0.3854
+  type: 'test'
+  ...
+# Subtest: stale actor, item, phase, room, generation, or reset authority cannot spend
+ok 8 - stale actor, item, phase, room, generation, or reset authority cannot spend
+  ---
+  duration_ms: 2.1236
+  type: 'test'
+  ...
+# Subtest: forged, JSON-restored, foreign-runtime, and duplicate plans are rejected
+ok 9 - forged, JSON-restored, foreign-runtime, and duplicate plans are rejected
+  ---
+  duration_ms: 0.6126
+  type: 'test'
+  ...
+# Subtest: stored blocked receipt survives callback failure, phase cleanup, STOP, and retry without another spend
+ok 10 - stored blocked receipt survives callback failure, phase cleanup, STOP, and retry without another spend
+  ---
+  duration_ms: 0.4953
+  type: 'test'
+  ...
+# Subtest: JSON checkpoint restore preserves spent stock and exact blocked-event receipt without a live plan
+ok 11 - JSON checkpoint restore preserves spent stock and exact blocked-event receipt without a live plan
+  ---
+  duration_ms: 0.6186
+  type: 'test'
+  ...
+# Subtest: reusing an incoming ID for different status content cannot replay a blocked receipt
+ok 12 - reusing an incoming ID for different status content cannot replay a blocked receipt
+  ---
+  duration_ms: 0.3298
+  type: 'test'
+  ...
+# Subtest: an already-recorded curse is not cleansed by a later incoming block
+ok 13 - an already-recorded curse is not cleansed by a later incoming block
+  ---
+  duration_ms: 0.2506
+  type: 'test'
+  ...
+# Subtest: a genuine new haunt resets the actor budget while phase changes do not
+ok 14 - a genuine new haunt resets the actor budget while phase changes do not
+  ---
+  duration_ms: 0.452
+  type: 'test'
+  ...
+# Subtest: malformed campaign authority and malformed checkpoints fail pure validation
+ok 15 - malformed campaign authority and malformed checkpoints fail pure validation
+  ---
+  duration_ms: 0.3329
+  type: 'test'
+  ...
+# Subtest: snapshot is actor-private and terminal snapshots are inert
+ok 16 - snapshot is actor-private and terminal snapshots are inert
+  ---
+  duration_ms: 0.3924
+  type: 'test'
+  ...
+# Subtest: beginning a new haunt cannot use malformed state to silently erase its budget
+ok 17 - beginning a new haunt cannot use malformed state to silently erase its budget
+  ---
+  duration_ms: 0.2127
+  type: 'test'
+  ...
+# Subtest: reset revokes a pending replay plan but a newly prepared retry returns its committed receipt
+ok 18 - reset revokes a pending replay plan but a newly prepared retry returns its committed receipt
+  ---
+  duration_ms: 0.4973
+  type: 'test'
+  ...
+# Subtest: non-writable stock or checkpoint ledger rejects before any partial spend
+ok 19 - non-writable stock or checkpoint ledger rejects before any partial spend
+  ---
+  duration_ms: 0.5137
+  type: 'test'
+  ...
+# Subtest: a request explicitly bound to an old phase is rejected before item or ledger mutation
+ok 20 - a request explicitly bound to an old phase is rejected before item or ledger mutation
+  ---
+  duration_ms: 0.183
+  type: 'test'
+  ...
+# Subtest: pending plans reject identical actor, item and room replacement
+ok 21 - pending plans reject identical actor, item and room replacement
+  ---
+  duration_ms: 0.371
+  type: 'test'
+  ...
+# Subtest: conflicting room identity and zero duration do not charge
+ok 22 - conflicting room identity and zero duration do not charge
+  ---
+  duration_ms: 0.2709
+  type: 'test'
+  ...
+# Subtest: nonwritable ledger length causes no partial item debit
+ok 23 - nonwritable ledger length causes no partial item debit
+  ---
+  duration_ms: 0.2555
+  type: 'test'
+  ...
+# Subtest: restored receipt verifies consumed item, actor and status provenance while allowing transfer
+ok 24 - restored receipt verifies consumed item, actor and status provenance while allowing transfer
+  ---
+  duration_ms: 0.5941
+  type: 'test'
+  ...
+# Subtest: global incoming ID collisions do not spend another actor token
+ok 25 - global incoming ID collisions do not spend another actor token
+  ---
+  duration_ms: 0.3746
+  type: 'test'
+  ...
+# Subtest: same campaign haunt budget survives scenario and phase rebind
+ok 26 - same campaign haunt budget survives scenario and phase rebind
+  ---
+  duration_ms: 0.3128
+  type: 'test'
+  ...
+# Subtest: canonical both-room fixture identity and advancing-clock commit remain valid
+ok 27 - canonical both-room fixture identity and advancing-clock commit remain valid
+  ---
+  duration_ms: 2.6252
+  type: 'test'
+  ...
+# Subtest: malformed metadata and clock-time actor replacement fail without spending
+ok 28 - malformed metadata and clock-time actor replacement fail without spending
+  ---
+  duration_ms: 0.4879
+  type: 'test'
+  ...
+# Subtest: equal replacement of authoritative ledger invalidates pending plan
+ok 29 - equal replacement of authoritative ledger invalidates pending plan
+  ---
+  duration_ms: 0.3721
+  type: 'test'
+  ...
+# Subtest: one captured prepare time rejects later rollback without query-side clock effects
+ok 30 - one captured prepare time rejects later rollback without query-side clock effects
+  ---
+  duration_ms: 0.2407
+  type: 'test'
+  ...
+# Subtest: saved incoming room must match bound room while null and historical phases remain valid
+ok 31 - saved incoming room must match bound room while null and historical phases remain valid
+  ---
+  duration_ms: 0.8915
+  type: 'test'
+  ...
+# Subtest: unavailable garment binding is a pure private view and cannot spend or save: minotaur-room-a
+ok 32 - unavailable garment binding is a pure private view and cannot spend or save: minotaur-room-a
+  ---
+  duration_ms: 108.4641
+  type: 'test'
+  ...
+# Subtest: every incoming producer binds authority before callbacks: minotaur-room-a
+ok 33 - every incoming producer binds authority before callbacks: minotaur-room-a
+  ---
+  duration_ms: 427.979
+  type: 'test'
+  ...
+# Subtest: paid receipt is recorded before a later event changes context: minotaur-room-a
+ok 34 - paid receipt is recorded before a later event changes context: minotaur-room-a
+  ---
+  duration_ms: 8.9892
+  type: 'test'
+  ...
+# Subtest: ordinary effect expiry during the pre-command tick remains valid: minotaur-room-a
+ok 35 - ordinary effect expiry during the pre-command tick remains valid: minotaur-room-a
+  ---
+  duration_ms: 9.8617
+  type: 'test'
+  ...
+# Subtest: unavailable garment binding is a pure private view and cannot spend or save: minotaur-room-b
+ok 36 - unavailable garment binding is a pure private view and cannot spend or save: minotaur-room-b
+  ---
+  duration_ms: 47.2513
+  type: 'test'
+  ...
+# Subtest: every incoming producer binds authority before callbacks: minotaur-room-b
+ok 37 - every incoming producer binds authority before callbacks: minotaur-room-b
+  ---
+  duration_ms: 324.9351
+  type: 'test'
+  ...
+# Subtest: paid receipt is recorded before a later event changes context: minotaur-room-b
+ok 38 - paid receipt is recorded before a later event changes context: minotaur-room-b
+  ---
+  duration_ms: 6.7395
+  type: 'test'
+  ...
+# Subtest: ordinary effect expiry during the pre-command tick remains valid: minotaur-room-b
+ok 39 - ordinary effect expiry during the pre-command tick remains valid: minotaur-room-b
+  ---
+  duration_ms: 6.2493
+  type: 'test'
+  ...
+# Subtest: D56 appends one source-linked passive after the exact prior104 placements
+ok 40 - D56 appends one source-linked passive after the exact prior104 placements
+  ---
+  duration_ms: 0.3582
+  type: 'test'
+  ...
+# Subtest: worn D56 blocks one real DEV curse at zero cost and exact command replay stays blocked: minotaur-room-a
+ok 41 - worn D56 blocks one real DEV curse at zero cost and exact command replay stays blocked: minotaur-room-a
+  ---
+  duration_ms: 9.4835
+  type: 'test'
+  ...
+# Subtest: unworn token permits curses, and panic or anchor curse never consumes D56: minotaur-room-a
+ok 42 - unworn token permits curses, and panic or anchor curse never consumes D56: minotaur-room-a
+  ---
+  duration_ms: 9.1443
+  type: 'test'
+  ...
+# Subtest: both central typed status producers consume the same D56 guard and exact ID receipt: minotaur-room-a
+ok 43 - both central typed status producers consume the same D56 guard and exact ID receipt: minotaur-room-a
+  ---
+  duration_ms: 9.8646
+  type: 'test'
+  ...
+# Subtest: invalid or already-expired status does not spend the passive: minotaur-room-a
+ok 44 - invalid or already-expired status does not spend the passive: minotaur-room-a
+  ---
+  duration_ms: 4.8584
+  type: 'test'
+  ...
+# Subtest: downed and disconnected targets remain eligible; active actor supplies DEV stimulus: minotaur-room-a
+ok 45 - downed and disconnected targets remain eligible; active actor supplies DEV stimulus: minotaur-room-a
+  ---
+  duration_ms: 6.4491
+  type: 'test'
+  ...
+# Subtest: receipt survives event or snapshot failure and command retry without another status: minotaur-room-a
+ok 46 - receipt survives event or snapshot failure and command retry without another status: minotaur-room-a
+  ---
+  duration_ms: 10.6307
+  type: 'test'
+  ...
+# Subtest: checkpoint and reconnect retain paid receipt and strip internal data from all phone viewers: minotaur-room-a
+ok 47 - checkpoint and reconnect retain paid receipt and strip internal data from all phone viewers: minotaur-room-a
+  ---
+  duration_ms: 18.4743
+  type: 'test'
+  ...
+# Subtest: worn D56 blocks one real DEV curse at zero cost and exact command replay stays blocked: minotaur-room-b
+ok 48 - worn D56 blocks one real DEV curse at zero cost and exact command replay stays blocked: minotaur-room-b
+  ---
+  duration_ms: 8.6626
+  type: 'test'
+  ...
+# Subtest: unworn token permits curses, and panic or anchor curse never consumes D56: minotaur-room-b
+ok 49 - unworn token permits curses, and panic or anchor curse never consumes D56: minotaur-room-b
+  ---
+  duration_ms: 9.0259
+  type: 'test'
+  ...
+# Subtest: both central typed status producers consume the same D56 guard and exact ID receipt: minotaur-room-b
+ok 50 - both central typed status producers consume the same D56 guard and exact ID receipt: minotaur-room-b
+  ---
+  duration_ms: 10.6177
+  type: 'test'
+  ...
+# Subtest: invalid or already-expired status does not spend the passive: minotaur-room-b
+ok 51 - invalid or already-expired status does not spend the passive: minotaur-room-b
+  ---
+  duration_ms: 4.585
+  type: 'test'
+  ...
+# Subtest: downed and disconnected targets remain eligible; active actor supplies DEV stimulus: minotaur-room-b
+ok 52 - downed and disconnected targets remain eligible; active actor supplies DEV stimulus: minotaur-room-b
+  ---
+  duration_ms: 6.1434
+  type: 'test'
+  ...
+# Subtest: receipt survives event or snapshot failure and command retry without another status: minotaur-room-b
+ok 53 - receipt survives event or snapshot failure and command retry without another status: minotaur-room-b
+  ---
+  duration_ms: 11.6214
+  type: 'test'
+  ...
+# Subtest: checkpoint and reconnect retain paid receipt and strip internal data from all phone viewers: minotaur-room-b
+ok 54 - checkpoint and reconnect retain paid receipt and strip internal data from all phone viewers: minotaur-room-b
+  ---
+  duration_ms: 15.7659
+  type: 'test'
+  ...
+# Subtest: prior104 layout migrates without writing until explicit save: minotaur-room-a
+ok 55 - prior104 layout migrates without writing until explicit save: minotaur-room-a
+  ---
+  duration_ms: 7.7315
+  type: 'test'
+  ...
+# Subtest: manual use and missing replay identity cannot spend a worn passive: minotaur-room-a
+ok 56 - manual use and missing replay identity cannot spend a worn passive: minotaur-room-a
+  ---
+  duration_ms: 7.044
+  type: 'test'
+  ...
+# Subtest: blocked ID stays blocked after phase changes while fresh stale-phase curse costs nothing: minotaur-room-a
+ok 57 - blocked ID stays blocked after phase changes while fresh stale-phase curse costs nothing: minotaur-room-a
+  ---
+  duration_ms: 10.3164
+  type: 'test'
+  ...
+# Subtest: prior104 layout migrates without writing until explicit save: minotaur-room-b
+ok 58 - prior104 layout migrates without writing until explicit save: minotaur-room-b
+  ---
+  duration_ms: 6.9019
+  type: 'test'
+  ...
+# Subtest: manual use and missing replay identity cannot spend a worn passive: minotaur-room-b
+ok 59 - manual use and missing replay identity cannot spend a worn passive: minotaur-room-b
+  ---
+  duration_ms: 4.6839
+  type: 'test'
+  ...
+# Subtest: blocked ID stays blocked after phase changes while fresh stale-phase curse costs nothing: minotaur-room-b
+ok 60 - blocked ID stays blocked after phase changes while fresh stale-phase curse costs nothing: minotaur-room-b
+  ---
+  duration_ms: 8.5885
+  type: 'test'
+  ...
+# Subtest: Fisherman T1/T2 actual ability uses exactly ten seconds once per round: minotaur-room-a
+ok 61 - Fisherman T1/T2 actual ability uses exactly ten seconds once per round: minotaur-room-a
+  ---
+  duration_ms: 40.7995
+  type: 'test'
+  ...
+# Subtest: Fisherman movement, scream, damage and STOP interrupt before boundary credit: minotaur-room-a
+ok 62 - Fisherman movement, scream, damage and STOP interrupt before boundary credit: minotaur-room-a
+  ---
+  duration_ms: 113.8029
+  type: 'test'
+  ...
+# Subtest: Fisherman actual attack interrupts while rejected and unrelated actions preserve rest: minotaur-room-a
+ok 63 - Fisherman actual attack interrupts while rejected and unrelated actions preserve rest: minotaur-room-a
+  ---
+  duration_ms: 16.73
+  type: 'test'
+  ...
+# Subtest: Fisherman same-tick freeze and same-node reel cannot preserve an attempt: minotaur-room-a
+ok 64 - Fisherman same-tick freeze and same-node reel cannot preserve an attempt: minotaur-room-a
+  ---
+  duration_ms: 11.4076
+  type: 'test'
+  ...
+# Subtest: Fisherman checkpoint cancels active rest, preserves completed budget and validates bindings: minotaur-room-a
+ok 65 - Fisherman checkpoint cancels active rest, preserves completed budget and validates bindings: minotaur-room-a
+  ---
+  duration_ms: 39.6499
+  type: 'test'
+  ...
+# Subtest: Fisherman private snapshots and round authority fail closed: minotaur-room-a
+ok 66 - Fisherman private snapshots and round authority fail closed: minotaur-room-a
+  ---
+  duration_ms: 13.6274
+  type: 'test'
+  ...
+# Subtest: Fisherman T1/T2 actual ability uses exactly ten seconds once per round: minotaur-room-b
+ok 67 - Fisherman T1/T2 actual ability uses exactly ten seconds once per round: minotaur-room-b
+  ---
+  duration_ms: 19.6271
+  type: 'test'
+  ...
+# Subtest: Fisherman movement, scream, damage and STOP interrupt before boundary credit: minotaur-room-b
+ok 68 - Fisherman movement, scream, damage and STOP interrupt before boundary credit: minotaur-room-b
+  ---
+  duration_ms: 98.2734
+  type: 'test'
+  ...
+# Subtest: Fisherman actual attack interrupts while rejected and unrelated actions preserve rest: minotaur-room-b
+ok 69 - Fisherman actual attack interrupts while rejected and unrelated actions preserve rest: minotaur-room-b
+  ---
+  duration_ms: 17.9027
+  type: 'test'
+  ...
+# Subtest: Fisherman same-tick freeze and same-node reel cannot preserve an attempt: minotaur-room-b
+ok 70 - Fisherman same-tick freeze and same-node reel cannot preserve an attempt: minotaur-room-b
+  ---
+  duration_ms: 12.6095
+  type: 'test'
+  ...
+# Subtest: Fisherman checkpoint cancels active rest, preserves completed budget and validates bindings: minotaur-room-b
+ok 71 - Fisherman checkpoint cancels active rest, preserves completed budget and validates bindings: minotaur-room-b
+  ---
+  duration_ms: 32.7218
+  type: 'test'
+  ...
+# Subtest: Fisherman private snapshots and round authority fail closed: minotaur-room-b
+ok 72 - Fisherman private snapshots and round authority fail closed: minotaur-room-b
+  ---
+  duration_ms: 10.8557
+  type: 'test'
+  ...
+# Subtest: Fisherman source registration leaves tier3 unavailable and preserves existing Grandfather behavior
+ok 73 - Fisherman source registration leaves tier3 unavailable and preserves existing Grandfather behavior
+  ---
+  duration_ms: 6.8718
+  type: 'test'
+  ...
+# Subtest: Fisherman accepted start ledger precedes fallible event or snapshot and retry never restarts
+ok 74 - Fisherman accepted start ledger precedes fallible event or snapshot and retry never restarts
+  ---
+  duration_ms: 14.9268
+  type: 'test'
+  ...
+# Subtest: Fisherman new session cannot finish abandoned state and backward time cancels rest
+ok 75 - Fisherman new session cannot finish abandoned state and backward time cancels rest
+  ---
+  duration_ms: 9.3628
+  type: 'test'
+  ...
+# Subtest: Fisherman callback interrupts, stops or replaces the state before another rest completes
+ok 76 - Fisherman callback interrupts, stops or replaces the state before another rest completes
+  ---
+  duration_ms: 50.1392
+  type: 'test'
+  ...
+# Subtest: Fisherman callback during capture interruption cannot populate a replacement READY session
+ok 77 - Fisherman callback during capture interruption cannot populate a replacement READY session
+  ---
+  duration_ms: 9.5134
+  type: 'test'
+  ...
+# Subtest: Fisherman callback failure keeps exactly-once completions and lets the remaining rest finish later
+ok 78 - Fisherman callback failure keeps exactly-once completions and lets the remaining rest finish later
+  ---
+  duration_ms: 6.2512
+  type: 'test'
+  ...
+# Subtest: Fisherman actual HTTP only reveals current authenticated viewer and rejects spoofed rest
+ok 79 - Fisherman actual HTTP only reveals current authenticated viewer and rejects spoofed rest
+  ---
+  duration_ms: 250.8301
+  type: 'test'
+  ...
+# Subtest: Librarian hint and three room silences have independent live budgets: minotaur-room-a
+ok 80 - Librarian hint and three room silences have independent live budgets: minotaur-room-a
+  ---
+  duration_ms: 56.0459
+  type: 'test'
+  ...
+# Subtest: Retail hint is room-only, persists on restore and resets only on a new round: minotaur-room-a
+ok 81 - Retail hint is room-only, persists on restore and resets only on a new round: minotaur-room-a
+  ---
+  duration_ms: 34.4638
+  type: 'test'
+  ...
+# Subtest: Librarian hint and three room silences have independent live budgets: minotaur-room-b
+ok 82 - Librarian hint and three room silences have independent live budgets: minotaur-room-b
+  ---
+  duration_ms: 20.2144
+  type: 'test'
+  ...
+# Subtest: Retail hint is room-only, persists on restore and resets only on a new round: minotaur-room-b
+ok 83 - Retail hint is room-only, persists on restore and resets only on a new round: minotaur-room-b
+  ---
+  duration_ms: 18.3971
+  type: 'test'
+  ...
+# Subtest: HTTP information is returned only to the authenticated current-epoch viewer
+ok 84 - HTTP information is returned only to the authenticated current-epoch viewer
+  ---
+  duration_ms: 158.1652
+  type: 'test'
+  ...
+# Subtest: all thirteen source rows retain exact bytes, locators, hashes, and DRAFT/guess status
+ok 85 - all thirteen source rows retain exact bytes, locators, hashes, and DRAFT/guess status
+  ---
+  duration_ms: 17.1386
+  type: 'test'
+  ...
+# Subtest: D136 reveals the authoritative next node, charges once, and stays stale-safe without a display timer
+ok 86 - D136 reveals the authoritative next node, charges once, and stays stale-safe without a display timer
+  ---
+  duration_ms: 4.9498
+  type: 'test'
+  ...
+# Subtest: supported exact-node reads work in both canonical physical-room layouts
+ok 87 - supported exact-node reads work in both canonical physical-room layouts
+  ---
+  duration_ms: 0.823
+  type: 'test'
+  ...
+# Subtest: D136 stale node, cost, stock, phase, room, generation, and forged plans reject before charge
+ok 88 - D136 stale node, cost, stock, phase, room, generation, and forged plans reject before charge
+  ---
+  duration_ms: 1.4653
+  type: 'test'
+  ...
+# Subtest: D153 reads current node live during 8 seconds; cooldown, expiry boundary, and private scope hold
+ok 89 - D153 reads current node live during 8 seconds; cooldown, expiry boundary, and private scope hold
+  ---
+  duration_ms: 0.8187
+  type: 'test'
+  ...
+# Subtest: D170 follows the same monster current target for the original 10-second party window
+ok 90 - D170 follows the same monster current target for the original 10-second party window
+  ---
+  duration_ms: 3.3966
+  type: 'test'
+  ...
+# Subtest: plan replay, runtime replacement, clock rollback, STOP, and checkpoint restore fail safely
+ok 91 - plan replay, runtime replacement, clock rollback, STOP, and checkpoint restore fail safely
+  ---
+  duration_ms: 0.8321
+  type: 'test'
+  ...
+# Subtest: state identity, duplicate plans, reset revocation, and current-time expiry remain bound
+ok 92 - state identity, duplicate plans, reset revocation, and current-time expiry remain bound
+  ---
+  duration_ms: 0.7894
+  type: 'test'
+  ...
+# Subtest: reset clears phase results but preserves D136 once-per-haunt usage, then new haunt clears the counter
+ok 93 - reset clears phase results but preserves D136 once-per-haunt usage, then new haunt clears the counter
+  ---
+  duration_ms: 0.5272
+  type: 'test'
+  ...
+# Subtest: pending rows stay non-playable, and D208/D212 adapt to the existing door ward operation
+ok 94 - pending rows stay non-playable, and D208/D212 adapt to the existing door ward operation
+  ---
+  duration_ms: 0.6543
+  type: 'test'
+  ...
+# Subtest: invalid actor, insufficient Sanity, and malformed detached state reject without charge
+ok 95 - invalid actor, insufficient Sanity, and malformed detached state reject without charge
+  ---
+  duration_ms: 0.3889
+  type: 'test'
+  ...
+# Subtest: checkpoint validation rejects future and negative results without advancing operational clock
+ok 96 - checkpoint validation rejects future and negative results without advancing operational clock
+  ---
+  duration_ms: 0.8117
+  type: 'test'
+  ...
+# Subtest: D136 result implies once usage; colon run identity stays valid across use and restore
+ok 97 - D136 result implies once usage; colon run identity stays valid across use and restore
+  ---
+  duration_ms: 0.6135
+  type: 'test'
+  ...
+# Subtest: unapproved room graph, frame and revision fail without charge and valid clone succeeds
+ok 98 - unapproved room graph, frame and revision fail without charge and valid clone succeeds
+  ---
+  duration_ms: 1.3962
+  type: 'test'
+  ...
+# Subtest: all present actor room aliases must agree before spending and viewing
+ok 99 - all present actor room aliases must agree before spending and viewing
+  ---
+  duration_ms: 0.4453
+  type: 'test'
+  ...
+# Subtest: D136 origin and intent change invalidates result through trusted crossing cleanup
+ok 100 - D136 origin and intent change invalidates result through trusted crossing cleanup
+  ---
+  duration_ms: 1.7537
+  type: 'test'
+  ...
+# Subtest: event failure rolls back spatial transaction and advancing clocks remain supported
+ok 101 - event failure rolls back spatial transaction and advancing clocks remain supported
+  ---
+  duration_ms: 0.6835
+  type: 'test'
+  ...
+# Subtest: scenario and phase reset preserves D136 once budget for the same authoritative haunt and checkpoint
+ok 102 - scenario and phase reset preserves D136 once budget for the same authoritative haunt and checkpoint
+  ---
+  duration_ms: 1.9062
+  type: 'test'
+  ...
+# Subtest: a new haunt, generation, session or physical room clears old once budget on reset
+ok 103 - a new haunt, generation, session or physical room clears old once budget on reset
+  ---
+  duration_ms: 1.4596
+  type: 'test'
+  ...
+# Subtest: Cleanse callback replacement must not debit new session: minotaur-room-a
+ok 104 - Cleanse callback replacement must not debit new session: minotaur-room-a
+  ---
+  duration_ms: 30.3526
+  type: 'test'
+  ...
+# Subtest: Cleanse callback replacement must not debit new session: minotaur-room-b
+ok 105 - Cleanse callback replacement must not debit new session: minotaur-room-b
+  ---
+  duration_ms: 12.5376
+  type: 'test'
+  ...
+# Subtest: missing incoming ID cannot spend: minotaur-room-a
+ok 106 - missing incoming ID cannot spend: minotaur-room-a
+  ---
+  duration_ms: 14.671
+  type: 'test'
+  ...
+# Subtest: missing incoming ID cannot spend: minotaur-room-b
+ok 107 - missing incoming ID cannot spend: minotaur-room-b
+  ---
+  duration_ms: 11.0776
+  type: 'test'
+  ...
+# Subtest: Cleanse rejects actor mutation at expiry clock: minotaur-room-a
+ok 108 - Cleanse rejects actor mutation at expiry clock: minotaur-room-a
+  ---
+  duration_ms: 11.4951
+  type: 'test'
+  ...
+# Subtest: Cleanse rejects item mutation at expiry clock: minotaur-room-a
+ok 109 - Cleanse rejects item mutation at expiry clock: minotaur-room-a
+  ---
+  duration_ms: 12.1291
+  type: 'test'
+  ...
+# Subtest: Cleanse rejects generation mutation at expiry clock: minotaur-room-a
+ok 110 - Cleanse rejects generation mutation at expiry clock: minotaur-room-a
+  ---
+  duration_ms: 8.9721
+  type: 'test'
+  ...
+# Subtest: Cleanse rejects phase mutation at expiry clock: minotaur-room-a
+ok 111 - Cleanse rejects phase mutation at expiry clock: minotaur-room-a
+  ---
+  duration_ms: 9.6923
+  type: 'test'
+  ...
+# Subtest: Cleanse rejects actor mutation at expiry clock: minotaur-room-b
+ok 112 - Cleanse rejects actor mutation at expiry clock: minotaur-room-b
+  ---
+  duration_ms: 8.0465
+  type: 'test'
+  ...
+# Subtest: Cleanse rejects item mutation at expiry clock: minotaur-room-b
+ok 113 - Cleanse rejects item mutation at expiry clock: minotaur-room-b
+  ---
+  duration_ms: 6.4614
+  type: 'test'
+  ...
+# Subtest: Cleanse rejects generation mutation at expiry clock: minotaur-room-b
+ok 114 - Cleanse rejects generation mutation at expiry clock: minotaur-room-b
+  ---
+  duration_ms: 6.0366
+  type: 'test'
+  ...
+# Subtest: Cleanse rejects phase mutation at expiry clock: minotaur-room-b
+ok 115 - Cleanse rejects phase mutation at expiry clock: minotaur-room-b
+  ---
+  duration_ms: 6.3964
+  type: 'test'
+  ...
+# Subtest: World direct writer rejects replacement during its clock: minotaur-room-a
+ok 116 - World direct writer rejects replacement during its clock: minotaur-room-a
+  ---
+  duration_ms: 6.8648
+  type: 'test'
+  ...
+# Subtest: World direct writer rejects replacement during its clock: minotaur-room-b
+ok 117 - World direct writer rejects replacement during its clock: minotaur-room-b
+  ---
+  duration_ms: 5.7174
+  type: 'test'
+  ...
+# Subtest: actual world command rejects session replacements at clock callbacks: minotaur-room-a
+ok 118 - actual world command rejects session replacements at clock callbacks: minotaur-room-a
+  ---
+  duration_ms: 312.5523
+  type: 'test'
+  ...
+# Subtest: actual world command rejects session replacements at clock callbacks: minotaur-room-b
+ok 119 - actual world command rejects session replacements at clock callbacks: minotaur-room-b
+  ---
+  duration_ms: 243.7446
+  type: 'test'
+  ...
+# Subtest: actual command rejects actor mutation before tick: minotaur-room-a
+ok 120 - actual command rejects actor mutation before tick: minotaur-room-a
+  ---
+  duration_ms: 4.4517
+  type: 'test'
+  ...
+# Subtest: actual command rejects item mutation before tick: minotaur-room-a
+ok 121 - actual command rejects item mutation before tick: minotaur-room-a
+  ---
+  duration_ms: 5.4189
+  type: 'test'
+  ...
+# Subtest: actual command rejects generation mutation before tick: minotaur-room-a
+ok 122 - actual command rejects generation mutation before tick: minotaur-room-a
+  ---
+  duration_ms: 4.8695
+  type: 'test'
+  ...
+# Subtest: actual command rejects phase mutation before tick: minotaur-room-a
+ok 123 - actual command rejects phase mutation before tick: minotaur-room-a
+  ---
+  duration_ms: 4.1554
+  type: 'test'
+  ...
+# Subtest: actual command rejects roomRevision mutation before tick: minotaur-room-a
+ok 124 - actual command rejects roomRevision mutation before tick: minotaur-room-a
+  ---
+  duration_ms: 4.1538
+  type: 'test'
+  ...
+# Subtest: actual command rejects stateId mutation before tick: minotaur-room-a
+ok 125 - actual command rejects stateId mutation before tick: minotaur-room-a
+  ---
+  duration_ms: 5.4069
+  type: 'test'
+  ...
+# Subtest: actual command rejects scenario mutation before tick: minotaur-room-a
+ok 126 - actual command rejects scenario mutation before tick: minotaur-room-a
+  ---
+  duration_ms: 5.2387
+  type: 'test'
+  ...
+# Subtest: actual command rejects actor mutation before tick: minotaur-room-b
+ok 127 - actual command rejects actor mutation before tick: minotaur-room-b
+  ---
+  duration_ms: 5.62
+  type: 'test'
+  ...
+# Subtest: actual command rejects item mutation before tick: minotaur-room-b
+ok 128 - actual command rejects item mutation before tick: minotaur-room-b
+  ---
+  duration_ms: 4.5266
+  type: 'test'
+  ...
+# Subtest: actual command rejects generation mutation before tick: minotaur-room-b
+ok 129 - actual command rejects generation mutation before tick: minotaur-room-b
+  ---
+  duration_ms: 5.1003
+  type: 'test'
+  ...
+# Subtest: actual command rejects phase mutation before tick: minotaur-room-b
+ok 130 - actual command rejects phase mutation before tick: minotaur-room-b
+  ---
+  duration_ms: 4.2065
+  type: 'test'
+  ...
+# Subtest: actual command rejects roomRevision mutation before tick: minotaur-room-b
+ok 131 - actual command rejects roomRevision mutation before tick: minotaur-room-b
+  ---
+  duration_ms: 5.5312
+  type: 'test'
+  ...
+# Subtest: actual command rejects stateId mutation before tick: minotaur-room-b
+ok 132 - actual command rejects stateId mutation before tick: minotaur-room-b
+  ---
+  duration_ms: 5.3277
+  type: 'test'
+  ...
+# Subtest: actual command rejects scenario mutation before tick: minotaur-room-b
+ok 133 - actual command rejects scenario mutation before tick: minotaur-room-b
+  ---
+  duration_ms: 4.5836
+  type: 'test'
+  ...
+# Subtest: garment projection is read-only and has no producer clock: minotaur-room-a
+ok 134 - garment projection is read-only and has no producer clock: minotaur-room-a
+  ---
+  duration_ms: 6.3978
+  type: 'test'
+  ...
+# Subtest: garment projection is read-only and has no producer clock: minotaur-room-b
+ok 135 - garment projection is read-only and has no producer clock: minotaur-room-b
+  ---
+  duration_ms: 6.0828
+  type: 'test'
+  ...
+# Subtest: Cleanse callback replacement must not debit new session: minotaur-room-a
+ok 136 - Cleanse callback replacement must not debit new session: minotaur-room-a
+  ---
+  duration_ms: 30.7611
+  type: 'test'
+  ...
+# Subtest: Cleanse callback replacement must not debit new session: minotaur-room-b
+ok 137 - Cleanse callback replacement must not debit new session: minotaur-room-b
+  ---
+  duration_ms: 15.4047
+  type: 'test'
+  ...
+# Subtest: missing incoming ID cannot spend: minotaur-room-a
+ok 138 - missing incoming ID cannot spend: minotaur-room-a
+  ---
+  duration_ms: 11.5425
+  type: 'test'
+  ...
+# Subtest: missing incoming ID cannot spend: minotaur-room-b
+ok 139 - missing incoming ID cannot spend: minotaur-room-b
+  ---
+  duration_ms: 11.3853
+  type: 'test'
+  ...
+# Subtest: Cleanse rejects actor mutation at expiry clock: minotaur-room-a
+ok 140 - Cleanse rejects actor mutation at expiry clock: minotaur-room-a
+  ---
+  duration_ms: 16.7856
+  type: 'test'
+  ...
+# Subtest: Cleanse rejects item mutation at expiry clock: minotaur-room-a
+ok 141 - Cleanse rejects item mutation at expiry clock: minotaur-room-a
+  ---
+  duration_ms: 9.936
+  type: 'test'
+  ...
+# Subtest: Cleanse rejects generation mutation at expiry clock: minotaur-room-a
+ok 142 - Cleanse rejects generation mutation at expiry clock: minotaur-room-a
+  ---
+  duration_ms: 9.7263
+  type: 'test'
+  ...
+# Subtest: Cleanse rejects phase mutation at expiry clock: minotaur-room-a
+ok 143 - Cleanse rejects phase mutation at expiry clock: minotaur-room-a
+  ---
+  duration_ms: 8.4121
+  type: 'test'
+  ...
+# Subtest: Cleanse rejects actor mutation at expiry clock: minotaur-room-b
+ok 144 - Cleanse rejects actor mutation at expiry clock: minotaur-room-b
+  ---
+  duration_ms: 10.7473
+  type: 'test'
+  ...
+# Subtest: Cleanse rejects item mutation at expiry clock: minotaur-room-b
+ok 145 - Cleanse rejects item mutation at expiry clock: minotaur-room-b
+  ---
+  duration_ms: 8.1804
+  type: 'test'
+  ...
+# Subtest: Cleanse rejects generation mutation at expiry clock: minotaur-room-b
+ok 146 - Cleanse rejects generation mutation at expiry clock: minotaur-room-b
+  ---
+  duration_ms: 6.173
+  type: 'test'
+  ...
+# Subtest: Cleanse rejects phase mutation at expiry clock: minotaur-room-b
+ok 147 - Cleanse rejects phase mutation at expiry clock: minotaur-room-b
+  ---
+  duration_ms: 6.9043
+  type: 'test'
+  ...
+# Subtest: World direct writer rejects replacement during its clock: minotaur-room-a
+ok 148 - World direct writer rejects replacement during its clock: minotaur-room-a
+  ---
+  duration_ms: 7.1574
+  type: 'test'
+  ...
+# Subtest: World direct writer rejects replacement during its clock: minotaur-room-b
+ok 149 - World direct writer rejects replacement during its clock: minotaur-room-b
+  ---
+  duration_ms: 5.4127
+  type: 'test'
+  ...
+# Subtest: actual world command rejects session replacements at clock callbacks: minotaur-room-a
+ok 150 - actual world command rejects session replacements at clock callbacks: minotaur-room-a
+  ---
+  duration_ms: 292.0742
+  type: 'test'
+  ...
+# Subtest: actual world command rejects session replacements at clock callbacks: minotaur-room-b
+ok 151 - actual world command rejects session replacements at clock callbacks: minotaur-room-b
+  ---
+  duration_ms: 246.1206
+  type: 'test'
+  ...
+# Subtest: actual command rejects actor mutation before tick: minotaur-room-a
+ok 152 - actual command rejects actor mutation before tick: minotaur-room-a
+  ---
+  duration_ms: 4.6621
+  type: 'test'
+  ...
+# Subtest: actual command rejects item mutation before tick: minotaur-room-a
+ok 153 - actual command rejects item mutation before tick: minotaur-room-a
+  ---
+  duration_ms: 5.2445
+  type: 'test'
+  ...
+# Subtest: actual command rejects generation mutation before tick: minotaur-room-a
+ok 154 - actual command rejects generation mutation before tick: minotaur-room-a
+  ---
+  duration_ms: 5.0777
+  type: 'test'
+  ...
+# Subtest: actual command rejects phase mutation before tick: minotaur-room-a
+ok 155 - actual command rejects phase mutation before tick: minotaur-room-a
+  ---
+  duration_ms: 4.1275
+  type: 'test'
+  ...
+# Subtest: actual command rejects roomRevision mutation before tick: minotaur-room-a
+ok 156 - actual command rejects roomRevision mutation before tick: minotaur-room-a
+  ---
+  duration_ms: 4.294
+  type: 'test'
+  ...
+# Subtest: actual command rejects stateId mutation before tick: minotaur-room-a
+ok 157 - actual command rejects stateId mutation before tick: minotaur-room-a
+  ---
+  duration_ms: 4.9212
+  type: 'test'
+  ...
+# Subtest: actual command rejects scenario mutation before tick: minotaur-room-a
+ok 158 - actual command rejects scenario mutation before tick: minotaur-room-a
+  ---
+  duration_ms: 5.2049
+  type: 'test'
+  ...
+# Subtest: actual command rejects actor mutation before tick: minotaur-room-b
+ok 159 - actual command rejects actor mutation before tick: minotaur-room-b
+  ---
+  duration_ms: 4.5047
+  type: 'test'
+  ...
+# Subtest: actual command rejects item mutation before tick: minotaur-room-b
+ok 160 - actual command rejects item mutation before tick: minotaur-room-b
+  ---
+  duration_ms: 4.6503
+  type: 'test'
+  ...
+# Subtest: actual command rejects generation mutation before tick: minotaur-room-b
+ok 161 - actual command rejects generation mutation before tick: minotaur-room-b
+  ---
+  duration_ms: 5.4963
+  type: 'test'
+  ...
+# Subtest: actual command rejects phase mutation before tick: minotaur-room-b
+ok 162 - actual command rejects phase mutation before tick: minotaur-room-b
+  ---
+  duration_ms: 4.3713
+  type: 'test'
+  ...
+# Subtest: actual command rejects roomRevision mutation before tick: minotaur-room-b
+ok 163 - actual command rejects roomRevision mutation before tick: minotaur-room-b
+  ---
+  duration_ms: 4.7863
+  type: 'test'
+  ...
+# Subtest: actual command rejects stateId mutation before tick: minotaur-room-b
+ok 164 - actual command rejects stateId mutation before tick: minotaur-room-b
+  ---
+  duration_ms: 6.1285
+  type: 'test'
+  ...
+# Subtest: actual command rejects scenario mutation before tick: minotaur-room-b
+ok 165 - actual command rejects scenario mutation before tick: minotaur-room-b
+  ---
+  duration_ms: 4.7364
+  type: 'test'
+  ...
+# Subtest: garment projection is read-only and has no producer clock: minotaur-room-a
+ok 166 - garment projection is read-only and has no producer clock: minotaur-room-a
+  ---
+  duration_ms: 5.532
+  type: 'test'
+  ...
+# Subtest: garment projection is read-only and has no producer clock: minotaur-room-b
+ok 167 - garment projection is read-only and has no producer clock: minotaur-room-b
+  ---
+  duration_ms: 5.8735
+  type: 'test'
+  ...
+# Subtest: callback clock replacement is preserved without charge: minotaur-room-a
+ok 168 - callback clock replacement is preserved without charge: minotaur-room-a
+  ---
+  duration_ms: 4.7749
+  type: 'test'
+  ...
+# Subtest: callback clock replacement is preserved without charge: minotaur-room-b
+ok 169 - callback clock replacement is preserved without charge: minotaur-room-b
+  ---
+  duration_ms: 5.1071
+  type: 'test'
+  ...
+# Subtest: throwing clock restores original hook and leaves token untouched: minotaur-room-a
+ok 170 - throwing clock restores original hook and leaves token untouched: minotaur-room-a
+  ---
+  duration_ms: 4.803
+  type: 'test'
+  ...
+# Subtest: throwing clock restores original hook and leaves token untouched: minotaur-room-b
+ok 171 - throwing clock restores original hook and leaves token untouched: minotaur-room-b
+  ---
+  duration_ms: 4.418
+  type: 'test'
+  ...
+# Subtest: paid command retries remain stable after later event failure: minotaur-room-a
+ok 172 - paid command retries remain stable after later event failure: minotaur-room-a
+  ---
+  duration_ms: 8.2588
+  type: 'test'
+  ...
+# Subtest: paid command retries remain stable after later event failure: minotaur-room-b
+ok 173 - paid command retries remain stable after later event failure: minotaur-room-b
+  ---
+  duration_ms: 8.0213
+  type: 'test'
+  ...
+1..173
+# tests 173
+# suites 0
+# pass 173
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1330.537
+
+FRESH_COMMAND ["node", "--test", "--test-reporter=tap", "ops\\haunt-build\\test_runs\\sol-garment-projection-regression-20261122\\probe.cjs"]
+TAP version 13
+# Subtest: no D56 relevance stays absent while relevant invalid state remains strict: minotaur-room-a
+ok 1 - no D56 relevance stays absent while relevant invalid state remains strict: minotaur-room-a
+  ---
+  duration_ms: 45.0813
+  type: 'test'
+  ...
+# Subtest: unavailable pure owner view preserves spent budget and strict actual saves: minotaur-room-a
+ok 2 - unavailable pure owner view preserves spent budget and strict actual saves: minotaur-room-a
+  ---
+  duration_ms: 36.1019
+  type: 'test'
+  ...
+# Subtest: no D56 relevance stays absent while relevant invalid state remains strict: minotaur-room-b
+ok 3 - no D56 relevance stays absent while relevant invalid state remains strict: minotaur-room-b
+  ---
+  duration_ms: 29.794
+  type: 'test'
+  ...
+# Subtest: unavailable pure owner view preserves spent budget and strict actual saves: minotaur-room-b
+ok 4 - unavailable pure owner view preserves spent budget and strict actual saves: minotaur-room-b
+  ---
+  duration_ms: 23.8143
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 238.1328
+
+WATCH_FINISHED {"at": "2026-11-22T09:01:43.884841+00:00", "head": "d4fab8bbff010fd8074182df6075598e2ff3e230", "changed": []}
