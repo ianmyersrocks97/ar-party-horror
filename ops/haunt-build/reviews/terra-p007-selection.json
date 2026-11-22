@@ -1,0 +1,111 @@
+{
+  "schema": "haunt-build/p007-selection/1",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "283f0286e500b5cb82b0fdcbd11db820608125b1",
+  "selection": {
+    "id": "profession-56",
+    "name": "Programmer",
+    "effect": "Night Shift",
+    "source_file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "heading_line": 827,
+    "row_line": 831,
+    "row_text": "| Programmer | **Night Shift** — Your Sanity drain in darkness is reduced by 10%. | **Night Shift** — Your Sanity drain in darkness is reduced by 20%. | **Night Shift** — Your Sanity drain in darkness is reduced by 30%, and your flashlight battery lasts 10s longer per battery. | A programmer is used to being up all night in the dark — the dark costs you less Sanity, and your light lasts longer. |",
+    "row_sha256_utf8": "6a023b6cf9e9c94e4f990b1409e8adb5530ff7245a72fb5b3b563fea6fddc58d",
+    "source_status": "Canonical source text; do not upgrade draft/proposal status by implementation.",
+    "tiers": {
+      "1": "Candidate: 10% lower darkness Sanity drain.",
+      "2": "Candidate: 20% lower darkness Sanity drain.",
+      "3": "Pending dependency: 30% reduction plus flashlight battery lasts 10s longer per battery; no battery lifetime producer found. Do not unlock or advertise full T3 from damage half alone."
+    }
+  },
+  "eligibility": {
+    "catalog_professions": [
+      "profession-1",
+      "profession-4",
+      "profession-5",
+      "profession-6",
+      "profession-69",
+      "profession-70",
+      "profession-39",
+      "profession-11",
+      "profession-14",
+      "profession-21",
+      "profession-22",
+      "profession-23",
+      "profession-24",
+      "profession-26",
+      "profession-37",
+      "profession-46",
+      "profession-47",
+      "profession-52",
+      "profession-62",
+      "profession-67",
+      "profession-71",
+      "profession-75",
+      "profession-90",
+      "profession-94",
+      "profession-95",
+      "profession-97",
+      "profession-99",
+      "profession-100",
+      "profession-2",
+      "profession-3",
+      "profession-7",
+      "profession-8",
+      "profession-9",
+      "profession-10",
+      "profession-13",
+      "profession-25"
+    ],
+    "currently_registered": false,
+    "relevant_nonbootstrap_queue_entries": [
+      {
+        "id": "P-008-source-batch",
+        "state": "READY",
+        "owner": null
+      }
+    ],
+    "note": "P-008-source-batch is READY and includes profession-56 tiers; coordinate its source-row reservation with root. It is not a claimed consumer. P39 and P5 excluded; registered and claimed professions excluded."
+  },
+  "consumers_and_gap": [
+    "runtime.cjs damage invokes profession-action-runtime.modifySanityDamage before tier, world and item modifiers; damage-cause command has darkness/dread/curse synthetic DEV stimuli.",
+    "profession-actions.cjs darknessSanityMultiplier and profession-action-runtime.cjs already implement matching 0.9/0.8/0.7 darkness-only behavior for Night Owl P2. P56 is not in catalog or registry and has no corresponding P56 branch.",
+    "The supplied darkness command is a simulated labeled source, not proof of a production automatic darkness drain. Full production use requires an authoritative drain producer to carry this same cause; verify no attack merely in dark is mislabeled as drain.",
+    "No authoritative flashlight battery expiry/remaining resource producer was found in inspected consumers; T3 full semantics must wait."
+  ],
+  "proposed_scope": {
+    "contract": "Small source-bound P56 data/module and tests, or a narrow generalization of existing darkness multiplier keyed by profession and tier, with separate P56 registration and explicit available tiers [1,2]. No shared global change to P2.",
+    "candidate_files": [
+      "new profession-programmer data/module and focused tests OR narrowly extend profession-actions.cjs and profession-action-runtime.cjs with dedicated tests",
+      "catalog.cjs / profession-registry.cjs and tier availability only during coordinated consumer integration",
+      "runtime/HTTP/browser tests and truthful UI tier wording for actual consumer integration"
+    ],
+    "rules": [
+      "Apply only to authoritative darkness drain, never all sanity damage or generic time spent in dark; no room or geometric assumptions.",
+      "Honor existing layer ordering and numerical policy; do not invent rounding or affect another player.",
+      "T3 is pending until both 30% reduction and +10s-per-battery have a real producer and consumer."
+    ]
+  },
+  "real_path_tests": [
+    "For both rooms, select P56 and use real start and damage-cause command: 20 darkness drain produces 18 at T1 and 16 at T2 before independently configured layers; replay command charges once.",
+    "Dread, curse and ordinary health/sanity events stay unchanged by this passive; another player and other professions are unaffected.",
+    "Compare current Night Owl P2 behavior and combined existing ward/hoodie layers, ordering and zero boundary; test fractional inputs through direct trusted producer without inventing rounding.",
+    "Restore/checkpoint, STOP, replay/new run and tier unlock boundaries; T3 remains unavailable.",
+    "Two 390px UI flows show exact tier effect and disabled T3; explicitly label synthetic stimulus, no physical AR or whole-profession acceptance claim."
+  ],
+  "source_and_consumer_sha256": {
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "ops/haunt-build/work_queue.jsonl": "b67342b68d9542bc1715ed9f366d7204933f79acb9750713dd1e8b4e44d433a3",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "dc682abd727cdfa5bdb4bc2886c6d77f1b51bcfbb3b97e12d35a6bba75b23472",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "d92fad2ebfe859cb4be583e1c4b0275d3d211fbb853f8645be8f32f5a0646355",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "5bd41f0e664ae0d7d4479d13b7515a3402b90416b0dfe819c1f52aed4357c88b",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "10ab0a3b409b259bb8aefef5ce3d67e2b4e8247f4d156ea773bbb428d8851c57",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "c10e3f7b3fc0d1b9d976c945b0e513cb9d8acc49129e1abd8c9e2845e8d707ff",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "8e7ce53fdb1575b21b09826060cda74d7966dff7bcdec0eea457021e2ff31bcc",
+    "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99"
+  },
+  "limits": "Read-only selection only; not implementation, acceptance, or a claim that natural darkness drain/battery mechanics exist."
+}

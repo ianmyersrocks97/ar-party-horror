@@ -1,0 +1,22 @@
+{
+  "schema": "profession-programmer-p007/1",
+  "professionId": "profession-56",
+  "name": "Programmer",
+  "status": "DRAFT",
+  "sourceStatus": "Canonical source row; implementation remains a DRAFT candidate and does not promote tier availability.",
+  "source": {
+    "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "line": 831,
+    "rowSha256": "6a023b6cf9e9c94e4f990b1409e8adb5530ff7245a72fb5b3b563fea6fddc58d",
+    "masterSha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "rowText": "| Programmer | **Night Shift** — Your Sanity drain in darkness is reduced by 10%. | **Night Shift** — Your Sanity drain in darkness is reduced by 20%. | **Night Shift** — Your Sanity drain in darkness is reduced by 30%, and your flashlight battery lasts 10s longer per battery. | A programmer is used to being up all night in the dark — the dark costs you less Sanity, and your light lasts longer. |"
+  },
+  "availableTiers": [1, 2],
+  "tiers": [
+    { "tier": 1, "status": "CANDIDATE_SOURCE_COMPLETE", "passive": "Night Shift", "darknessSanityMultiplier": 0.9, "sourceEffect": "Your Sanity drain in darkness is reduced by 10%." },
+    { "tier": 2, "status": "CANDIDATE_SOURCE_COMPLETE", "passive": "Night Shift", "darknessSanityMultiplier": 0.8, "sourceEffect": "Your Sanity drain in darkness is reduced by 20%." },
+    { "tier": 3, "status": "PENDING_DEPENDENCY", "available": false, "darknessSanityMultiplier": 0.7, "flashlightBatteryBonusSeconds": 10, "sourceEffect": "Your Sanity drain in darkness is reduced by 30%, and your flashlight battery lasts 10s longer per battery.", "blocker": "No authoritative flashlight battery lifetime/expiry consumer is available; do not unlock or advertise T3 based on the damage clause alone." }
+  ],
+  "causePolicy": "Only Sanity damage with the exact authoritative cause string 'darkness' is reduced. Health damage, dread/curse/monster/other Sanity causes, and other professions are returned unchanged. Multiply the supplied amount directly; no rounding is specified or applied.",
+  "integrationLimit": "The repository's darkness cause is presently a labeled simulated stimulus. This module is a resolver only; it does not establish a natural or physical darkness-drain producer."
+}

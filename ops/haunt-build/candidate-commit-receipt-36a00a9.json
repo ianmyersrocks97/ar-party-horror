@@ -1,0 +1,50 @@
+{
+  "schema": "haunt-candidate-commit-receipt/1",
+  "at": "2026-11-22T05:09:16.161546+00:00",
+  "commit": "36a00a96f386b9c1a0a02fbbbf8308a95b68236f",
+  "branch": "build/haunt-full-roster-20261121",
+  "previousCommit": "283f0286e500b5cb82b0fdcbd11db820608125b1",
+  "batch": "P006 Hunter T1/T2 committed DEV consumer",
+  "registry": {
+    "types": 70,
+    "placements": 97,
+    "classes": 36,
+    "finales": 11
+  },
+  "tests": [
+    {
+      "scope": "All committed tracked content nonbrowser tests; unimported I007 excluded",
+      "tests": 514,
+      "passed": 514,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/hunter-commit-semantic-CreYNu/result.json",
+      "sha256": "441ba7740c2a2fbcd6af4ac9c74932dd5be4ef81113b99220bc72cb77b61ca96",
+      "sourceChanges": [],
+      "commit": "36a00a96f386b9c1a0a02fbbbf8308a95b68236f"
+    },
+    {
+      "scope": "Emulated390px both rooms: Hunter T1/T2, existing Tattoo warning and exact scenario limits/ordinary Moult start",
+      "tests": 8,
+      "passed": 8,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/hunter-commit-phone-qQDNCN/result.json",
+      "sha256": "53866551df7d9329743c7ba9507b6066ed7c12e69dca8446ffbd844d909765b5",
+      "sourceChanges": [],
+      "commit": "36a00a96f386b9c1a0a02fbbbf8308a95b68236f"
+    }
+  ],
+  "reviews": [
+    "ops/haunt-build/reviews/sol-profession-tracking-module-retest.json",
+    "ops/haunt-build/reviews/sol-profession-tracking-consumer-review.json",
+    "ops/haunt-build/reviews/terra-profession-tracking-browser.json"
+  ],
+  "evidencePreservation": [
+    "ops/haunt-build/test_runs/p006-postcommit-phone-preservation-20261122/preservation.json"
+  ],
+  "scope": "Private T1 departed-node10s and T2 20s incoming direction from actual accepted DEV core crossing, checkpoint absolute expiry and phone consumer. T3 gait, physical AR and full-haunt/roster acceptance pending.",
+  "displayWrapperNote": "Both actual node runner results/logs sealed PASS/exit0; outer Python console print then hit cp1252 UnicodeEncodeError on checkmark characters. Inspected sealed results and restored54 historical files without rerunning successful tests.",
+  "systemVerified": 0,
+  "grok": "ENV_BLOCKED",
+  "live": false,
+  "preview": "APPROVAL_BLOCKED; persistent preview/public unchanged"
+}

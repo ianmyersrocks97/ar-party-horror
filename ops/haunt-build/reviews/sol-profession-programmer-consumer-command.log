@@ -1,0 +1,1011 @@
+{
+  "at": "2026-11-22T05:33:30.472300+00:00",
+  "root": "D:\\AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "36a00a96f386b9c1a0a02fbbbf8308a95b68236f",
+  "hashesBefore": {
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "gameplay-dev/minotaur/engine.js": "dc26a96a1752dc142068105e9a50507770ccf06c79a1f33310939f10cc2afd11",
+    "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+    "gameplay-dev/minotaur/server.js": "5f85c6165e5881164ae4e7937ea49c410469944e45b4c3c7465d474e9d5498c2",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "66ad4a82cb4552e05248c12ce1c6981450800886a261bf0b508cbf1643416984",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "738169b9f2145dde5785223b1f656c8582b3aad0fc6967c58be6cbe40f68a4f4",
+    "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs": "990260648b704e4913c67dd61f2bd76ac2827ae5d86635ac2df0dfdbc0f4ef5f",
+    "gameplay-dev/minotaur-scene/sandbox/content/dressing/catalog.private.json": "c9c2659a0585a1cf184e34527fe3b0de492a58b9a3ec6985d047876a0337729f",
+    "gameplay-dev/minotaur-scene/sandbox/content/dressing/manifest.json": "66470b0bc7c4ef9f83360edacdc966c21bfd499b228028bce68012fdf27f5a3a",
+    "gameplay-dev/minotaur-scene/sandbox/content/dressing/storage.cjs": "9fb2ada2199e4d3f77ea1ed7c281adb2b6c1953c9f015c6d7ffb6720d94b1557",
+    "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+    "gameplay-dev/minotaur-scene/sandbox/content/full-roster.json": "f1a244ab511a9985d226132de153e4e1b80b7f0cf12a8b28c87f3fed72b05235",
+    "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e",
+    "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+    "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "ea012a12991aa2948f2ca1c441f7f6d652613bd0af90b533d944d26696b757ff",
+    "gameplay-dev/minotaur-scene/sandbox/content/item-effects-batch2.json": "f3041bc1d378f8c211e6522adeb7feecdb209fb150c587afca0f7a9c7f422af7",
+    "gameplay-dev/minotaur-scene/sandbox/content/item-effects-data.json": "3e845159f87ea64e063b9c400a9ca03aedbcdd46b4540f7a4ee6150838af9924",
+    "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053",
+    "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "1e03fa2c75fea10c8f7a8bedeae639227646002c0119290f30c1fc5076066abb",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.test.cjs": "924fa24e16b6a816f60aa8bcdd021ed2ed0ba43e3d55add01b85d06a68a40448",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.test.cjs": "66185ccbbd8b068395f5227b332e424def7fa7de336131a3be83d3221bfc7e4f",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-information.cjs": "c255f6a1e8e29ba987945289c746fca7bd7d949e15e9d1c975d61b8462937148",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer-runtime.test.cjs": "f3df62e9a418d7c65b897fa5f3399917c64bcd91c9074e2892a547e03e117aa5",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.browser.test.cjs": "acfdb1d8c6453882e86d023c0ebb81c04899324900c5a4426d5d2662e8cb5cf8",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.cjs": "49ecf01b8a13e99008ffdffab0d16df5d2af5c9a9588fa7260f4cce16044d0e4",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.json": "e592cd7105a03238c41dd8ceaf10884677f16cb050090220a404ce410959f44a",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.test.cjs": "8c50eb4ba3835b4309d72c7a0feeb2501a2f37f920429fe19e52fca5b2df0d06",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "f554852533ce51d87260c91fd13cbcd93d9cb162b4d56487dbc9aaa4671bb4a5",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.cjs": "99afd18a203d74c45c9f09787b305de64026a34381220ddb539e3e3451c82335",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f",
+    "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+    "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs": "c738c18de60153b349fe820bac6a62d40711f09c5afeaa58114de1ac5351b2a6",
+    "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+    "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs": "6bcb8ffdef0bcaeab7157110e40b728c76f8653077274b2f0fe4e6cc6a9e1e1e",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "4842b3bb7b6ce3e5483bef20b6e5493ba344f34db675baf1a501df8e704bc094",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.cjs": "d4cf9830ede23402db448511110f610c46c2688a25d3a51a2e7cf5b3b1486fcd",
+    "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "52c4a0f947a4c70a829d5d80a6ac9d95aa9237f3a9f975cb386684cc73685c9c",
+    "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs": "034c9ee87567c23d8438ff1c16a10b01eff2571e1eea17114dee27dd83fe3c87",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "10ab0a3b409b259bb8aefef5ce3d67e2b4e8247f4d156ea773bbb428d8851c57",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "e107a4fe5e60c86391c735664e730ea8fab121a6e9ba678702af426063f2f108",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "e6318a93f72c90795130f1444721b2c4dd08ddad2fbd48103556bb4e0c8245b0",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "3d3da0701039426e322a35653115386ee2deeec9be0967b5d243accd14e454b9",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "8311d199c41bf74ee4533022f01356b308934966c22c1d06943c5b4f6e68ce00",
+    "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs": "7310e19c7039a5f9c56e16bedd2f56b18a310675814abd1f257cebc912faa528",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb",
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da",
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "f16ac0734e24163e676927ea0993ea6d2f992be138ef50b7a9537442da3c35da",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "8e7ce53fdb1575b21b09826060cda74d7966dff7bcdec0eea457021e2ff31bcc",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "c10e3f7b3fc0d1b9d976c945b0e513cb9d8acc49129e1abd8c9e2845e8d707ff",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "gameplay-dev/minotaur-scene/sandbox/storage.cjs": "d5311f0e17c4855ec5b4ac139a60fd1a9e2b2f118bb6f650531af6f2f6a0b647",
+    "gameplay-dev/minotaur-scene/server.cjs": "7991a5ea9ff3cf424109b314a28fe72ab18f9f57ef9ce6619dadef5d976bfac3",
+    "host/node_modules/ws/index.js": "924564d5be26d59b9682c4263f68320e48dde7240bd2d1ad17ec305537429dd2",
+    "host/node_modules/ws/lib/buffer-util.js": "8b0a45739132f82e25ea13163780abf547ccfe989267f3eb7abb475beec92da3",
+    "host/node_modules/ws/lib/constants.js": "391e823142b8b370e55a2fd32b022deaf03b8415c56000009674ebc86a0b4f86",
+    "host/node_modules/ws/lib/event-target.js": "c45d3c6e12d170c860c0c3f1a050aa0f864d9806632b609a1e607d675aba128c",
+    "host/node_modules/ws/lib/extension.js": "852564f0f6b460287043803eae732666fb5610f676874354fc89f06aa4e986ed",
+    "host/node_modules/ws/lib/limiter.js": "e0469d4b83f6ba764b15f80e1766b75c136fbff68f048f4c050f0b1c7f065f69",
+    "host/node_modules/ws/lib/permessage-deflate.js": "16a91536988a53c23047ee5882392068728a839a244178c3b09b8c54982f58b0",
+    "host/node_modules/ws/lib/receiver.js": "a6ada33c9a2d54eaf595824b821ea89ca2c6395f89aa06755c52142148274884",
+    "host/node_modules/ws/lib/sender.js": "d0791d30c3defd44dcabbddb879a901c757993fea2c00a7ffea01d53b23b4b77",
+    "host/node_modules/ws/lib/stream.js": "a56fcb6e2b152097ee820b6f5410b1f71e59819b45d08d9f8bda588fe39070ec",
+    "host/node_modules/ws/lib/subprotocol.js": "be3f6323d6f549568577dcba9004c1479d95c65a7abb0fe0c582875b9fac0b7c",
+    "host/node_modules/ws/lib/validation.js": "41ce8e83d0d434132e1704895fedb91f6703a701b42d91c80954ab29b2845593",
+    "host/node_modules/ws/lib/websocket-server.js": "6d8dd89a841748c80445fd5fcdb5ba8005369b53cc3525135e11304c8b9c55e5",
+    "host/node_modules/ws/lib/websocket.js": "de5add831db49e159d3ee0adb1c5e042eba3af13166374c5584f4fc520d1e734",
+    "host/node_modules/zod/index.cjs": "69025493407e0f37f24e01e363452d75ae43a89aac18eb24806706b5b534b459",
+    "host/node_modules/zod/v3/errors.cjs": "bd32dbc86faeec2de1cc8e42ee3b29af2cbeb24fb5e3b57d7f056bb09cf8d4bd",
+    "host/node_modules/zod/v3/external.cjs": "224ff76e204434ec469f71dbba41d475db1ea873d3f3a5c26d75ab3a9c9f5f11",
+    "host/node_modules/zod/v3/helpers/errorUtil.cjs": "9c9e5dec7d1e9fce6a967735adf0333abd44d5e94a0225537c60ceed0c4f606a",
+    "host/node_modules/zod/v3/helpers/parseUtil.cjs": "40aaa18765f13ae1a933c6f215ecceb6d3afee89eaa23bb080997e08c30a5b00",
+    "host/node_modules/zod/v3/helpers/typeAliases.cjs": "d43aa81f5bc89faa359e0f97c814ba25155591ff078fbb9bfd40f8c7c9683230",
+    "host/node_modules/zod/v3/helpers/util.cjs": "9b75d4955de684d11371054bbf8e4d747cb1ad7284ae1eda85d4c188b84c47fc",
+    "host/node_modules/zod/v3/locales/en.cjs": "9f9d945a9e4c920a0790654b6c213839ad90b7414bada0a23c0284d45c8ed840",
+    "host/node_modules/zod/v3/types.cjs": "06487cc05ed45c5dd29789bf0aa75734d1ce06592a7f2665ba4ca90a68e8a3e1",
+    "host/node_modules/zod/v3/ZodError.cjs": "88b9cdd780a91656965e07b94c86c0e4729f97923d45cc9d7944b0973a462503",
+    "ops/haunt-build/profession-programmer-lane.json": "5153873231d8317f1431da128bd4273181b63b243c13634c7dee125cc5037749",
+    "ops/haunt-build/reviews/root-profession-programmer-integration.json": "9753c9ac009183998cdc8b5bb1f852e3ed5a478e316b37c40146714267be917e",
+    "ops/haunt-build/reviews/sol-profession-programmer-consumer-probe.cjs": "9241b985e06a7e53ca8f7bdad97805e75e5e8d7c3c16699de951be14a361f3b1",
+    "ops/haunt-build/reviews/sol-profession-programmer-module-review.json": "6553059ff1e4bea1e240b7e0fcc5647050fccc60777015a80672be2c8e0e9ed3",
+    "ops/haunt-build/reviews/terra-profession-programmer-browser.json": "b39e613921ceabda1652e6a180c28027f42a75df54dd513b2f86872d90fd6e25"
+  }
+}
+
+COMMAND ["node", "--test", "--test-concurrency=1", "--test-reporter=tap", "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer-runtime.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs"]
+EXIT 0
+TAP version 13
+# Subtest: checkpoint restores retries, consumed uses and absolute deadlines without held input
+ok 1 - checkpoint restores retries, consumed uses and absolute deadlines without held input
+  ---
+  duration_ms: 33.1345
+  type: 'test'
+  ...
+# Subtest: real owned server restart resumes checkpoint with original credentials and no repeated payment
+ok 2 - real owned server restart resumes checkpoint with original credentials and no repeated payment
+  ---
+  duration_ms: 167.1586
+  type: 'test'
+  ...
+# Subtest: content catalog, authenticated participant commands and editable room layouts are served over ephemeral HTTP
+ok 3 - content catalog, authenticated participant commands and editable room layouts are served over ephemeral HTTP
+  ---
+  duration_ms: 145.932
+  type: 'test'
+  ...
+# Subtest: HTTP body limit and one-hour content-session pruning keep the DEV manager bounded
+ok 4 - HTTP body limit and one-hour content-session pruning keep the DEV manager bounded
+  ---
+  duration_ms: 42.9176
+  type: 'test'
+  ...
+# Subtest: resume preserves actor, rejects stale connection and close clears only its manager
+ok 5 - resume preserves actor, rejects stale connection and close clears only its manager
+  ---
+  duration_ms: 82.3238
+  type: 'test'
+  ...
+# Subtest: idle lease disconnects an actor and cancels its active hold
+ok 6 - idle lease disconnects an actor and cancels its active hold
+  ---
+  duration_ms: 42.1517
+  type: 'test'
+  ...
+# Subtest: failed joins never allocate credentials and manager cap remains bounded
+ok 7 - failed joins never allocate credentials and manager cap remains bounded
+  ---
+  duration_ms: 118.2581
+  type: 'test'
+  ...
+# Subtest: unauthenticated STOP cannot bypass a full retry cache
+ok 8 - unauthenticated STOP cannot bypass a full retry cache
+  ---
+  duration_ms: 1807.8851
+  type: 'test'
+  ...
+# Subtest: adapter only advertises mapped active abilities and enforces canonical actor profile
+ok 9 - adapter only advertises mapped active abilities and enforces canonical actor profile
+  ---
+  duration_ms: 1.7679
+  type: 'test'
+  ...
+# Subtest: anchor vision resolves exact positions in both approved room layouts
+ok 10 - anchor vision resolves exact positions in both approved room layouts
+  ---
+  duration_ms: 0.2838
+  type: 'test'
+  ...
+# Subtest: adapter abilities consume source uses, emit events, and temporary clearing retains per-haunt use
+ok 11 - adapter abilities consume source uses, emit events, and temporary clearing retains per-haunt use
+  ---
+  duration_ms: 0.4768
+  type: 'test'
+  ...
+# Subtest: scold uses the room graph and supplied adjacent previous node
+ok 12 - scold uses the room graph and supplied adjacent previous node
+  ---
+  duration_ms: 0.2564
+  type: 'test'
+  ...
+# Subtest: item adapters preserve food, drink and battery source behavior
+ok 13 - item adapters preserve food, drink and battery source behavior
+  ---
+  duration_ms: 0.5738
+  type: 'test'
+  ...
+# Subtest: terminal ticks cannot complete rests and temporary clear leaves spent uses intact
+ok 14 - terminal ticks cannot complete rests and temporary clear leaves spent uses intact
+  ---
+  duration_ms: 0.3007
+  type: 'test'
+  ...
+# Subtest: vanish hooks affect targetability and T3 movement noise radius only while active
+ok 15 - vanish hooks affect targetability and T3 movement noise radius only while active
+  ---
+  duration_ms: 0.3121
+  type: 'test'
+  ...
+# Subtest: literal source-tier values drive darkness, item restoration, food gift, and channel hooks
+ok 16 - literal source-tier values drive darkness, item restoration, food gift, and channel hooks
+  ---
+  duration_ms: 1.846
+  type: 'test'
+  ...
+# Subtest: vanish consumes per-haunt uses, clears LKP, expires at boundary, and applies T3 noise radius
+ok 17 - vanish consumes per-haunt uses, clears LKP, expires at boundary, and applies T3 noise radius
+  ---
+  duration_ms: 1.02
+  type: 'test'
+  ...
+# Subtest: scold validates class and supplied adjacent previous node before debiting uses
+ok 18 - scold validates class and supplied adjacent previous node before debiting uses
+  ---
+  duration_ms: 0.3496
+  type: 'test'
+  ...
+# Subtest: T3 scold is tier-gated and room sanity reaches downed participants without revival
+ok 19 - T3 scold is tier-gated and room sanity reaches downed participants without revival
+  ---
+  duration_ms: 0.207
+  type: 'test'
+  ...
+# Subtest: rest completes at fake-clock boundary and interrupts on movement, attack, damage, death, stop, reset
+ok 20 - rest completes at fake-clock boundary and interrupts on movement, attack, damage, death, stop, reset
+  ---
+  duration_ms: 0.4549
+  type: 'test'
+  ...
+# Subtest: rest invalidated by death and terminal lifecycle cannot grant healing
+ok 21 - rest invalidated by death and terminal lifecycle cannot grant healing
+  ---
+  duration_ms: 0.1754
+  type: 'test'
+  ...
+# Subtest: distraction expiry sends T3 monster to supplied phone node and lower tiers only expire
+ok 22 - distraction expiry sends T3 monster to supplied phone node and lower tiers only expire
+  ---
+  duration_ms: 0.2305
+  type: 'test'
+  ...
+# Subtest: room silence and barista channel effects use exact expiry and preserve fixed action timing
+ok 23 - room silence and barista channel effects use exact expiry and preserve fixed action timing
+  ---
+  duration_ms: 0.2881
+  type: 'test'
+  ...
+# Subtest: Ramen is T3 only, uses are phase-scoped, unknown ops and malformed state fail closed
+ok 24 - Ramen is T3 only, uses are phase-scoped, unknown ops and malformed state fail closed
+  ---
+  duration_ms: 0.3138
+  type: 'test'
+  ...
+# Subtest: activation requires an explicit finite clock and profile-matching profession tier before use
+ok 25 - activation requires an explicit finite clock and profile-matching profession tier before use
+  ---
+  duration_ms: 0.2761
+  type: 'test'
+  ...
+# Subtest: clear resets all temporary and per-haunt action state
+ok 26 - clear resets all temporary and per-haunt action state
+  ---
+  duration_ms: 0.1793
+  type: 'test'
+  ...
+# Subtest: each implemented action tier preserves its literal duration and healing values
+ok 27 - each implemented action tier preserves its literal duration and healing values
+  ---
+  duration_ms: 0.7897
+  type: 'test'
+  ...
+# Subtest: Programmer actual T1/T2 cause and retry behavior: minotaur-room-a
+ok 28 - Programmer actual T1/T2 cause and retry behavior: minotaur-room-a
+  ---
+  duration_ms: 45.4326
+  type: 'test'
+  ...
+# Subtest: Programmer source reduction composes with actual Hoodie and fractional drain: minotaur-room-a
+ok 29 - Programmer source reduction composes with actual Hoodie and fractional drain: minotaur-room-a
+  ---
+  duration_ms: 27.8931
+  type: 'test'
+  ...
+# Subtest: Programmer checkpoint keeps earned tier and retry; pending T3 rejects: minotaur-room-a
+ok 30 - Programmer checkpoint keeps earned tier and retry; pending T3 rejects: minotaur-room-a
+  ---
+  duration_ms: 19.9206
+  type: 'test'
+  ...
+# Subtest: Programmer actual T1/T2 cause and retry behavior: minotaur-room-b
+ok 31 - Programmer actual T1/T2 cause and retry behavior: minotaur-room-b
+  ---
+  duration_ms: 14.4971
+  type: 'test'
+  ...
+# Subtest: Programmer source reduction composes with actual Hoodie and fractional drain: minotaur-room-b
+ok 32 - Programmer source reduction composes with actual Hoodie and fractional drain: minotaur-room-b
+  ---
+  duration_ms: 14.5101
+  type: 'test'
+  ...
+# Subtest: Programmer checkpoint keeps earned tier and retry; pending T3 rejects: minotaur-room-b
+ok 33 - Programmer checkpoint keeps earned tier and retry; pending T3 rejects: minotaur-room-b
+  ---
+  duration_ms: 11.2005
+  type: 'test'
+  ...
+# Subtest: Programmer registry has exact source tiers and preserves other pending classes
+ok 34 - Programmer registry has exact source tiers and preserves other pending classes
+  ---
+  duration_ms: 0.4444
+  type: 'test'
+  ...
+# Subtest: Programmer current-epoch HTTP command uses actor profile and rejects stale/spoofed requests
+ok 35 - Programmer current-epoch HTTP command uses actor profile and rejects stale/spoofed requests
+  ---
+  duration_ms: 179.6615
+  type: 'test'
+  ...
+# Subtest: P56 keeps exact source provenance, draft status, and the flashlight-blocked T3
+ok 36 - P56 keeps exact source provenance, draft status, and the flashlight-blocked T3
+  ---
+  duration_ms: 2.1506
+  type: 'test'
+  ...
+# Subtest: P56 T1/T2 reduce only DARKNESS Sanity drain with direct fractional multiplication
+ok 37 - P56 T1/T2 reduce only DARKNESS Sanity drain with direct fractional multiplication
+  ---
+  duration_ms: 0.1906
+  type: 'test'
+  ...
+# Subtest: other damage kinds, causes, and classes pass through unchanged
+ok 38 - other damage kinds, causes, and classes pass through unchanged
+  ---
+  duration_ms: 0.1609
+  type: 'test'
+  ...
+# Subtest: unsupported P56 tiers and invalid damage inputs fail closed without mutating state
+ok 39 - unsupported P56 tiers and invalid damage inputs fail closed without mutating state
+  ---
+  duration_ms: 0.6986
+  type: 'test'
+  ...
+# Subtest: P2 Night Owl multiplier policy stays unchanged
+ok 40 - P2 Night Owl multiplier policy stays unchanged
+  ---
+  duration_ms: 0.7348
+  type: 'test'
+  ...
+# Subtest: catalog publishes 35 professions, 21 source-backed T1 abilities/passives, and capacities
+ok 41 - catalog publishes 35 professions, 21 source-backed T1 abilities/passives, and capacities
+  ---
+  duration_ms: 1.6633
+  type: 'test'
+  ...
+# Subtest: ability command is idempotent, once per finale, factual, and does not reset on class change or reconnect
+ok 42 - ability command is idempotent, once per finale, factual, and does not reset on class change or reconnect
+  ---
+  duration_ms: 16.5835
+  type: 'test'
+  ...
+# Subtest: objective hints choose the next unburned anchor and the dynamic Flood seal node
+ok 43 - objective hints choose the next unburned anchor and the dynamic Flood seal node
+  ---
+  duration_ms: 14.4503
+  type: 'test'
+  ...
+# Subtest: nearest-item search skips owned instances while Retail T1 reveals only its room
+ok 44 - nearest-item search skips owned instances while Retail T1 reveals only its room
+  ---
+  duration_ms: 6.3312
+  type: 'test'
+  ...
+# Subtest: Baker restores a teammate, HR requires a zero-Sanity teammate, and Coach heals living players across anchors
+ok 45 - Baker restores a teammate, HR requires a zero-Sanity teammate, and Coach heals living players across anchors
+  ---
+  duration_ms: 13.6654
+  type: 'test'
+  ...
+# Subtest: Chef, Farmer, Doctor, Nurse, Pharmacist and Non-Profit healing bonuses apply to the right recipients and stats
+ok 46 - Chef, Farmer, Doctor, Nurse, Pharmacist and Non-Profit healing bonuses apply to the right recipients and stats
+  ---
+  duration_ms: 30.1882
+  type: 'test'
+  ...
+# Subtest: Bud Tender protects everyone in the room; Nurse heals self and teammates; Streamer pays once on positive damage
+ok 47 - Bud Tender protects everyone in the room; Nurse heals self and teammates; Streamer pays once on positive damage
+  ---
+  duration_ms: 12.4576
+  type: 'test'
+  ...
+# Subtest: Butcher and Personal Trainer boost melee only; Retired Teacher marks all damage hits for a finale
+ok 48 - Butcher and Personal Trainer boost melee only; Retired Teacher marks all damage hits for a finale
+  ---
+  duration_ms: 16.5876
+  type: 'test'
+  ...
+# Subtest: Insurance, Spotter and Student Athlete saves stay at Health 10, save once, and never revive
+ok 49 - Insurance, Spotter and Student Athlete saves stay at Health 10, save once, and never revive
+  ---
+  duration_ms: 11.8736
+  type: 'test'
+  ...
+# Subtest: Rally Flag, Chosen Family Photo, Meal Prep and Spotter apply source values; Spotter persists after drop and clears terminally
+ok 50 - Rally Flag, Chosen Family Photo, Meal Prep and Spotter apply source values; Spotter persists after drop and clears terminally
+  ---
+  duration_ms: 26.1694
+  type: 'test'
+  ...
+# Subtest: Parent inventory capacity is three and ability/profession state resets only with a new session
+ok 51 - Parent inventory capacity is three and ability/profession state resets only with a new session
+  ---
+  duration_ms: 8.7768
+  type: 'test'
+  ...
+# Subtest: source roster tiers keep exact values for implemented gameplay hooks
+ok 52 - source roster tiers keep exact values for implemented gameplay hooks
+  ---
+  duration_ms: 2.2313
+  type: 'test'
+  ...
+# Subtest: P62 T3 gift adds sanity to positive Health-only food or medicine, without self or non-healing bonuses
+ok 53 - P62 T3 gift adds sanity to positive Health-only food or medicine, without self or non-healing bonuses
+  ---
+  duration_ms: 0.2404
+  type: 'test'
+  ...
+# Subtest: zero unrelated round reward does not consume later positive reward
+ok 54 - zero unrelated round reward does not consume later positive reward
+  ---
+  duration_ms: 0.2211
+  type: 'test'
+  ...
+# Subtest: damage, lethal saves, and ability uses consume bounded per-run state
+ok 55 - damage, lethal saves, and ability uses consume bounded per-run state
+  ---
+  duration_ms: 0.5231
+  type: 'test'
+  ...
+# Subtest: Grandfather rests stay repeatable through the canonical registry and progression consumer
+ok 56 - Grandfather rests stay repeatable through the canonical registry and progression consumer
+  ---
+  duration_ms: 0.257
+  type: 'test'
+  ...
+# Subtest: passive tier unlocks use player levels, sequential order, and zero EC
+ok 57 - passive tier unlocks use player levels, sequential order, and zero EC
+  ---
+  duration_ms: 0.6527
+  type: 'test'
+  ...
+# Subtest: serialization preserves permanent progression and run resets cannot farm tiers
+ok 58 - serialization preserves permanent progression and run resets cannot farm tiers
+  ---
+  duration_ms: 0.2766
+  type: 'test'
+  ...
+# Subtest: round-limited rewards and abilities grant once per distinct round
+ok 59 - round-limited rewards and abilities grant once per distinct round
+  ---
+  duration_ms: 0.2808
+  type: 'test'
+  ...
+# Subtest: expansion specs remain represented as blocked until consuming gameplay exists
+ok 60 - expansion specs remain represented as blocked until consuming gameplay exists
+  ---
+  duration_ms: 0.3672
+  type: 'test'
+  ...
+# Subtest: tampered saves cannot skip prerequisites, ownership, play, or level gates
+ok 61 - tampered saves cannot skip prerequisites, ownership, play, or level gates
+  ---
+  duration_ms: 0.2932
+  type: 'test'
+  ...
+# Subtest: full roster API separates source entries from executable item and profession definitions
+ok 62 - full roster API separates source entries from executable item and profession definitions
+  ---
+  duration_ms: 121.8205
+  type: 'test'
+  ...
+# Subtest: catalog has eleven source-defined mechanics slices, thirty-seven professions and ninety-seven stable instances
+ok 63 - catalog has eleven source-defined mechanics slices, thirty-seven professions and ninety-seven stable instances
+  ---
+  duration_ms: 1.231
+  type: 'test'
+  ...
+# Subtest: both room frame layouts retain the original 10/10/10 marker set plus sixty-seven additions and validate
+ok 64 - both room frame layouts retain the original 10/10/10 marker set plus sixty-seven additions and validate
+  ---
+  duration_ms: 3.6582
+  type: 'test'
+  ...
+# Subtest: three-person light ritual needs live sustained input and scream resets
+ok 65 - three-person light ritual needs live sustained input and scream resets
+  ---
+  duration_ms: 15.6022
+  type: 'test'
+  ...
+# Subtest: three seals require three distinct concurrent holders for full five seconds
+ok 66 - three seals require three distinct concurrent holders for full five seconds
+  ---
+  duration_ms: 19.1653
+  type: 'test'
+  ...
+# Subtest: profession reductions, discovery coins, investor dividend and Karen capacity/drop rule are authoritative
+ok 67 - profession reductions, discovery coins, investor dividend and Karen capacity/drop rule are authoritative
+  ---
+  duration_ms: 11.6321
+  type: 'test'
+  ...
+# Subtest: ordinary pickup is unique and STOP is terminal
+ok 68 - ordinary pickup is unique and STOP is terminal
+  ---
+  duration_ms: 4.5373
+  type: 'test'
+  ...
+# Subtest: name order increments tier; wards gate the Banish hold and Salt blocks only wizard crossing
+ok 69 - name order increments tier; wards gate the Banish hold and Salt blocks only wizard crossing
+  ---
+  duration_ms: 18.1255
+  type: 'test'
+  ...
+# Subtest: Brick applies source 20 damage, five-second accumulation and exact two-second suppression in both frames
+ok 70 - Brick applies source 20 damage, five-second accumulation and exact two-second suppression in both frames
+  ---
+  duration_ms: 24.6664
+  type: 'test'
+  ...
+# Subtest: Garlic and Salt consume sanity and charges, reject irrelevant targets, and block only sourced contact
+ok 71 - Garlic and Salt consume sanity and charges, reject irrelevant targets, and block only sourced contact
+  ---
+  duration_ms: 21.2995
+  type: 'test'
+  ...
+# Subtest: fresh sessions replenish pools and dividends once; reconnect and layout edits do not pay again
+ok 72 - fresh sessions replenish pools and dividends once; reconnect and layout edits do not pay again
+  ---
+  duration_ms: 10.5582
+  type: 'test'
+  ...
+# Subtest: duplicate command IDs are idempotent and stale generations cannot revive a terminal run
+ok 73 - duplicate command IDs are idempotent and stale generations cannot revive a terminal run
+  ---
+  duration_ms: 4.9354
+  type: 'test'
+  ...
+# Subtest: Karen capacity four and Entrepreneur only pays on the first successful discovery
+ok 74 - Karen capacity four and Entrepreneur only pays on the first successful discovery
+  ---
+  duration_ms: 6.9364
+  type: 'test'
+  ...
+# Subtest: Locksmith shortens eligible H9 Banishing to exactly 1.8s while two distinct Wards stay held
+ok 75 - Locksmith shortens eligible H9 Banishing to exactly 1.8s while two distinct Wards stay held
+  ---
+  duration_ms: 16.9533
+  type: 'test'
+  ...
+# Subtest: all six selected profession effects are observable on both room frames
+ok 76 - all six selected profession effects are observable on both room frames
+  ---
+  duration_ms: 38.7533
+  type: 'test'
+  ...
+# Subtest: Garlic Braid worn and hung forms both prevent vampire contacts in each room frame
+ok 77 - Garlic Braid worn and hung forms both prevent vampire contacts in each room frame
+  ---
+  duration_ms: 17.1334
+  type: 'test'
+  ...
+1..77
+# tests 77
+# suites 0
+# pass 77
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4404.3178
+
+COMMAND ["node", "--test", "--test-concurrency=1", "--test-reporter=tap", "ops/haunt-build/reviews/sol-profession-programmer-consumer-probe.cjs"]
+EXIT 1
+TAP version 13
+# LEGITIMATE_CHECKPOINT_TIER_CASES 182
+# Subtest: exact causal/class/tier damage matrix and stock-free passive minotaur-room-a
+ok 1 - exact causal/class/tier damage matrix and stock-free passive minotaur-room-a
+  ---
+  duration_ms: 100.1465
+  type: 'test'
+  ...
+# Subtest: exact causal/class/tier damage matrix and stock-free passive minotaur-room-b
+ok 2 - exact causal/class/tier damage matrix and stock-free passive minotaur-room-b
+  ---
+  duration_ms: 75.1547
+  type: 'test'
+  ...
+# Subtest: actual Hoodie composes multiplicatively, expires exactly and retry does not recharge minotaur-room-a
+not ok 3 - actual Hoodie composes multiplicatively, expires exactly and retry does not recharge minotaur-room-a
+  ---
+  duration_ms: 11.0158
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\reviews\\sol-profession-programmer-consumer-probe.cjs:19:27'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      A.ok(Math.abs(p.sanity-(100-amount*(tier===1?.9:.8)*.5))<1e-10)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\reviews\sol-profession-programmer-consumer-probe.cjs:21:107)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: actual Hoodie composes multiplicatively, expires exactly and retry does not recharge minotaur-room-b
+not ok 4 - actual Hoodie composes multiplicatively, expires exactly and retry does not recharge minotaur-room-b
+  ---
+  duration_ms: 6.4216
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\reviews\\sol-profession-programmer-consumer-probe.cjs:19:27'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      A.ok(Math.abs(p.sanity-(100-amount*(tier===1?.9:.8)*.5))<1e-10)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\reviews\sol-profession-programmer-consumer-probe.cjs:21:107)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: checkpoint guard accepts every legitimately available catalog tier in both rooms
+ok 5 - checkpoint guard accepts every legitimately available catalog tier in both rooms
+  ---
+  duration_ms: 1500.4868
+  type: 'test'
+  ...
+# Subtest: earned profile/tier boundaries and pending T3 cannot be forged through commands or checkpoints
+ok 6 - earned profile/tier boundaries and pending T3 cannot be forged through commands or checkpoints
+  ---
+  duration_ms: 18.2741
+  type: 'test'
+  ...
+# Subtest: checkpoint replay, reconnect, STOP and new session keep exact costs/tier boundaries
+ok 7 - checkpoint replay, reconnect, STOP and new session keep exact costs/tier boundaries
+  ---
+  duration_ms: 20.1761
+  type: 'test'
+  ...
+# Subtest: actual HTTP rejects anon/peer/current-token stale-epoch and permits resumed current actor exactly once
+ok 8 - actual HTTP rejects anon/peer/current-token stale-epoch and permits resumed current actor exactly once
+  ---
+  duration_ms: 288.0566
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 6
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2193.7664
+
+HASHES_AFTER {
+  "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+  "gameplay-dev/minotaur/engine.js": "dc26a96a1752dc142068105e9a50507770ccf06c79a1f33310939f10cc2afd11",
+  "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+  "gameplay-dev/minotaur/server.js": "5f85c6165e5881164ae4e7937ea49c410469944e45b4c3c7465d474e9d5498c2",
+  "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "66ad4a82cb4552e05248c12ce1c6981450800886a261bf0b508cbf1643416984",
+  "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "738169b9f2145dde5785223b1f656c8582b3aad0fc6967c58be6cbe40f68a4f4",
+  "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs": "990260648b704e4913c67dd61f2bd76ac2827ae5d86635ac2df0dfdbc0f4ef5f",
+  "gameplay-dev/minotaur-scene/sandbox/content/dressing/catalog.private.json": "c9c2659a0585a1cf184e34527fe3b0de492a58b9a3ec6985d047876a0337729f",
+  "gameplay-dev/minotaur-scene/sandbox/content/dressing/manifest.json": "66470b0bc7c4ef9f83360edacdc966c21bfd499b228028bce68012fdf27f5a3a",
+  "gameplay-dev/minotaur-scene/sandbox/content/dressing/storage.cjs": "9fb2ada2199e4d3f77ea1ed7c281adb2b6c1953c9f015c6d7ffb6720d94b1557",
+  "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+  "gameplay-dev/minotaur-scene/sandbox/content/full-roster.json": "f1a244ab511a9985d226132de153e4e1b80b7f0cf12a8b28c87f3fed72b05235",
+  "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e",
+  "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+  "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "ea012a12991aa2948f2ca1c441f7f6d652613bd0af90b533d944d26696b757ff",
+  "gameplay-dev/minotaur-scene/sandbox/content/item-effects-batch2.json": "f3041bc1d378f8c211e6522adeb7feecdb209fb150c587afca0f7a9c7f422af7",
+  "gameplay-dev/minotaur-scene/sandbox/content/item-effects-data.json": "3e845159f87ea64e063b9c400a9ca03aedbcdd46b4540f7a4ee6150838af9924",
+  "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053",
+  "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "1e03fa2c75fea10c8f7a8bedeae639227646002c0119290f30c1fc5076066abb",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.test.cjs": "924fa24e16b6a816f60aa8bcdd021ed2ed0ba43e3d55add01b85d06a68a40448",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.test.cjs": "66185ccbbd8b068395f5227b332e424def7fa7de336131a3be83d3221bfc7e4f",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-information.cjs": "c255f6a1e8e29ba987945289c746fca7bd7d949e15e9d1c975d61b8462937148",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer-runtime.test.cjs": "f3df62e9a418d7c65b897fa5f3399917c64bcd91c9074e2892a547e03e117aa5",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.browser.test.cjs": "acfdb1d8c6453882e86d023c0ebb81c04899324900c5a4426d5d2662e8cb5cf8",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.cjs": "49ecf01b8a13e99008ffdffab0d16df5d2af5c9a9588fa7260f4cce16044d0e4",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.json": "e592cd7105a03238c41dd8ceaf10884677f16cb050090220a404ce410959f44a",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.test.cjs": "8c50eb4ba3835b4309d72c7a0feeb2501a2f37f920429fe19e52fca5b2df0d06",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "f554852533ce51d87260c91fd13cbcd93d9cb162b4d56487dbc9aaa4671bb4a5",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.cjs": "99afd18a203d74c45c9f09787b305de64026a34381220ddb539e3e3451c82335",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f",
+  "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+  "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs": "c738c18de60153b349fe820bac6a62d40711f09c5afeaa58114de1ac5351b2a6",
+  "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+  "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs": "6bcb8ffdef0bcaeab7157110e40b728c76f8653077274b2f0fe4e6cc6a9e1e1e",
+  "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a",
+  "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+  "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "4842b3bb7b6ce3e5483bef20b6e5493ba344f34db675baf1a501df8e704bc094",
+  "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.cjs": "d4cf9830ede23402db448511110f610c46c2688a25d3a51a2e7cf5b3b1486fcd",
+  "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "52c4a0f947a4c70a829d5d80a6ac9d95aa9237f3a9f975cb386684cc73685c9c",
+  "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs": "034c9ee87567c23d8438ff1c16a10b01eff2571e1eea17114dee27dd83fe3c87",
+  "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "10ab0a3b409b259bb8aefef5ce3d67e2b4e8247f4d156ea773bbb428d8851c57",
+  "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "e107a4fe5e60c86391c735664e730ea8fab121a6e9ba678702af426063f2f108",
+  "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "e6318a93f72c90795130f1444721b2c4dd08ddad2fbd48103556bb4e0c8245b0",
+  "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "3d3da0701039426e322a35653115386ee2deeec9be0967b5d243accd14e454b9",
+  "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7",
+  "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "8311d199c41bf74ee4533022f01356b308934966c22c1d06943c5b4f6e68ce00",
+  "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+  "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs": "7310e19c7039a5f9c56e16bedd2f56b18a310675814abd1f257cebc912faa528",
+  "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb",
+  "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da",
+  "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+  "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62",
+  "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "f16ac0734e24163e676927ea0993ea6d2f992be138ef50b7a9537442da3c35da",
+  "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "8e7ce53fdb1575b21b09826060cda74d7966dff7bcdec0eea457021e2ff31bcc",
+  "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "c10e3f7b3fc0d1b9d976c945b0e513cb9d8acc49129e1abd8c9e2845e8d707ff",
+  "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+  "gameplay-dev/minotaur-scene/sandbox/storage.cjs": "d5311f0e17c4855ec5b4ac139a60fd1a9e2b2f118bb6f650531af6f2f6a0b647",
+  "gameplay-dev/minotaur-scene/server.cjs": "7991a5ea9ff3cf424109b314a28fe72ab18f9f57ef9ce6619dadef5d976bfac3",
+  "host/node_modules/ws/index.js": "924564d5be26d59b9682c4263f68320e48dde7240bd2d1ad17ec305537429dd2",
+  "host/node_modules/ws/lib/buffer-util.js": "8b0a45739132f82e25ea13163780abf547ccfe989267f3eb7abb475beec92da3",
+  "host/node_modules/ws/lib/constants.js": "391e823142b8b370e55a2fd32b022deaf03b8415c56000009674ebc86a0b4f86",
+  "host/node_modules/ws/lib/event-target.js": "c45d3c6e12d170c860c0c3f1a050aa0f864d9806632b609a1e607d675aba128c",
+  "host/node_modules/ws/lib/extension.js": "852564f0f6b460287043803eae732666fb5610f676874354fc89f06aa4e986ed",
+  "host/node_modules/ws/lib/limiter.js": "e0469d4b83f6ba764b15f80e1766b75c136fbff68f048f4c050f0b1c7f065f69",
+  "host/node_modules/ws/lib/permessage-deflate.js": "16a91536988a53c23047ee5882392068728a839a244178c3b09b8c54982f58b0",
+  "host/node_modules/ws/lib/receiver.js": "a6ada33c9a2d54eaf595824b821ea89ca2c6395f89aa06755c52142148274884",
+  "host/node_modules/ws/lib/sender.js": "d0791d30c3defd44dcabbddb879a901c757993fea2c00a7ffea01d53b23b4b77",
+  "host/node_modules/ws/lib/stream.js": "a56fcb6e2b152097ee820b6f5410b1f71e59819b45d08d9f8bda588fe39070ec",
+  "host/node_modules/ws/lib/subprotocol.js": "be3f6323d6f549568577dcba9004c1479d95c65a7abb0fe0c582875b9fac0b7c",
+  "host/node_modules/ws/lib/validation.js": "41ce8e83d0d434132e1704895fedb91f6703a701b42d91c80954ab29b2845593",
+  "host/node_modules/ws/lib/websocket-server.js": "6d8dd89a841748c80445fd5fcdb5ba8005369b53cc3525135e11304c8b9c55e5",
+  "host/node_modules/ws/lib/websocket.js": "de5add831db49e159d3ee0adb1c5e042eba3af13166374c5584f4fc520d1e734",
+  "host/node_modules/zod/index.cjs": "69025493407e0f37f24e01e363452d75ae43a89aac18eb24806706b5b534b459",
+  "host/node_modules/zod/v3/errors.cjs": "bd32dbc86faeec2de1cc8e42ee3b29af2cbeb24fb5e3b57d7f056bb09cf8d4bd",
+  "host/node_modules/zod/v3/external.cjs": "224ff76e204434ec469f71dbba41d475db1ea873d3f3a5c26d75ab3a9c9f5f11",
+  "host/node_modules/zod/v3/helpers/errorUtil.cjs": "9c9e5dec7d1e9fce6a967735adf0333abd44d5e94a0225537c60ceed0c4f606a",
+  "host/node_modules/zod/v3/helpers/parseUtil.cjs": "40aaa18765f13ae1a933c6f215ecceb6d3afee89eaa23bb080997e08c30a5b00",
+  "host/node_modules/zod/v3/helpers/typeAliases.cjs": "d43aa81f5bc89faa359e0f97c814ba25155591ff078fbb9bfd40f8c7c9683230",
+  "host/node_modules/zod/v3/helpers/util.cjs": "9b75d4955de684d11371054bbf8e4d747cb1ad7284ae1eda85d4c188b84c47fc",
+  "host/node_modules/zod/v3/locales/en.cjs": "9f9d945a9e4c920a0790654b6c213839ad90b7414bada0a23c0284d45c8ed840",
+  "host/node_modules/zod/v3/types.cjs": "06487cc05ed45c5dd29789bf0aa75734d1ce06592a7f2665ba4ca90a68e8a3e1",
+  "host/node_modules/zod/v3/ZodError.cjs": "88b9cdd780a91656965e07b94c86c0e4729f97923d45cc9d7944b0973a462503",
+  "ops/haunt-build/profession-programmer-lane.json": "5153873231d8317f1431da128bd4273181b63b243c13634c7dee125cc5037749",
+  "ops/haunt-build/reviews/root-profession-programmer-integration.json": "9753c9ac009183998cdc8b5bb1f852e3ed5a478e316b37c40146714267be917e",
+  "ops/haunt-build/reviews/sol-profession-programmer-consumer-probe.cjs": "9241b985e06a7e53ca8f7bdad97805e75e5e8d7c3c16699de951be14a361f3b1",
+  "ops/haunt-build/reviews/sol-profession-programmer-module-review.json": "6553059ff1e4bea1e240b7e0fcc5647050fccc60777015a80672be2c8e0e9ed3",
+  "ops/haunt-build/reviews/terra-profession-programmer-browser.json": "b39e613921ceabda1652e6a180c28027f42a75df54dd513b2f86872d90fd6e25"
+}
+SOURCE_CHANGES []
+
+HARNESS_CORRECTION Existing item-effects.cjs:146 floors positive Hoodie output; previous raw half fractional expectation was incorrect. No gameplay changed. Previous probe bytes follow:
+'use strict';
+const test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto');
+const {ContentRuntime}=require('../../../gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs');
+const C=require('../../../gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs'),S=require('../../../gameplay-dev/minotaur-scene/sandbox/content/storage.cjs'),CP=require('../../../gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs'),T=require('../../../gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs');
+const {layouts}=require('../../../gameplay-dev/minotaur-scene/sandbox/contract.cjs'),{createSceneServer}=require('../../../gameplay-dev/minotaur-scene/server.cjs');
+function rig(room=layouts[0],cls='profession-56',tier=1,start=true){let serial=0,time=1000;const rt=new ContentRuntime({room:structuredClone(room),layout:S.fixture(room),now:()=>time});rt.join('a');rt.join('b');const command=(type,payload,actor='a',id='ind-'+(++serial))=>rt.command({actor,commandId:id,generation:rt.state.generation,type,payload});command('class',{classId:cls});command('profile-level',{level:10});for(let n=2;n<=tier;n++)command('unlock-tier',{tier:n});if(start)command('start',{scenarioId:'H1-01.burn-the-darkness'});return{rt,command,set(n){time=n;rt.tick()},now:()=>time}}
+function pack(rt){return CP.pack({runtime:rt,tokens:new Map([['a'.repeat(48),{actor:'a',epoch:1,lastSeen:1000}],['b'.repeat(48),{actor:'b',epoch:1,lastSeen:1000}]]),opened:1000})}
+function acquire(x,type){const item=Object.values(x.rt.state.items).find(i=>i.typeId===type),q=[[x.rt.state.players.a.nodeRole,[]]],seen=new Set();while(q.length){const [at,steps]=q.shift();if(seen.has(at))continue;seen.add(at);if(at===item.nodeRole){for(const nodeRole of steps)x.command('move',{nodeRole});x.command('acquire',{itemId:item.id});return item}for(const [a,b]of x.rt.room.graph.edges){const node=a===at?b:b===at?a:null;if(node)q.push([node,[...steps,node]])}}throw Error('path missing')}
+for(const room of layouts)test('exact causal/class/tier damage matrix and stock-free passive '+room.roomId,()=>{
+ for(const [cls,tier,mult]of [['profession-56',1,.9],['profession-56',2,.8],['profession-2',1,.9],['profession-2',2,.8],['profession-2',3,.7],['profession-1',1,1]]){
+  const x=rig(room,cls,tier),p=x.rt.state.players.a,profile=JSON.stringify(p.progression),stock=JSON.stringify(x.rt.state.items);
+  for(const kind of ['sanity','health'])for(const cause of ['darkness','Darkness','darkness ','curse','dread','sanity','health'])for(const amount of [0,.125,20]){
+   p.health=100;p.sanity=100;x.rt.damage('a',kind,amount,cause);const expected=kind==='sanity'&&cause==='darkness'?amount*mult:amount;
+   A.ok(Math.abs(p[kind]-(100-expected))<1e-10,JSON.stringify({cls,tier,kind,cause,amount,actual:p[kind],expected}));
+  }
+  A.equal(JSON.stringify(p.progression),profile,'damage grants no XP or tier');A.equal(JSON.stringify(x.rt.state.items),stock,'passive damage spends no stock');A.equal(p.coins,0);
+ }
+});
+for(const room of layouts)test('actual Hoodie composes multiplicatively, expires exactly and retry does not recharge '+room.roomId,()=>{
+ for(const tier of [1,2]){const x=rig(room,'profession-56',tier),p=x.rt.state.players.a,item=acquire(x,'D231');x.command('use',{itemId:item.id,target:'self'});const remaining=item.uses;
+ for(const [i,amount]of [20,.125,0].entries()){p.sanity=100;x.rt.damage('a','sanity',amount,'darkness');A.ok(Math.abs(p.sanity-(100-amount*(tier===1?.9:.8)*.5))<1e-10);A.equal(item.uses,remaining)}
+ p.sanity=100;const payload={amount:20,cause:'darkness'};x.command('damage-cause',payload,'a','one');x.command('damage-cause',payload,'a','one');A.equal(p.sanity,tier===1?91:92);A.throws(()=>x.command('damage-cause',{amount:20,cause:'curse'},'a','one'),/Duplicate command mismatch/);A.equal(p.sanity,tier===1?91:92);
+ x.set(31000);p.sanity=100;x.command('damage-cause',payload);A.equal(p.sanity,tier===1?82:84);A.equal(item.uses,remaining);
+ }
+});
+test('checkpoint guard accepts every legitimately available catalog tier in both rooms',()=>{
+ let count=0;for(const room of layouts)for(const cls of C.professions)for(const tier of cls.availableTiers){const x=rig(room,cls.id,tier),record=pack(x.rt);A.doesNotThrow(()=>CP.validate(record),cls.id+':T'+tier);const restored=CP.unpack(record,{now:()=>1000}).runtime;restored.join('a');A.equal(restored.state.players.a.professionTier,tier);count++}console.log('LEGITIMATE_CHECKPOINT_TIER_CASES',count);
+});
+test('earned profile/tier boundaries and pending T3 cannot be forged through commands or checkpoints',()=>{
+ const x=rig(layouts[0],'profession-56',1,false),p=x.rt.state.players.a;
+ A.throws(()=>x.command('unlock-tier',{tier:3}),/pending gameplay/);A.equal(p.professionTier,1);x.command('unlock-tier',{tier:2});A.equal(p.professionTier,2);A.throws(()=>x.command('unlock-tier',{tier:3}),/pending gameplay/);x.command('start',{scenarioId:'H1-01.burn-the-darkness'});
+ const record=pack(x.rt),forged=structuredClone(record);forged.state.players.a.professionTier=3;forged.state.players.a.progression.unlockedTiers['profession-56:T3']=3;A.throws(()=>CP.validate(forged),/checkpoint tier/);
+ const fresh=rig(layouts[1],'profession-56',1,false);fresh.command('start',{scenarioId:'H1-01.burn-the-darkness'});const unearned=pack(fresh.rt);unearned.state.players.a.professionTier=2;A.throws(()=>CP.validate(unearned),/checkpoint tier/);
+ const low=new ContentRuntime({room:layouts[0],layout:S.fixture(layouts[0]),now:()=>1000});low.join('a');low.choose('a','profession-56');A.throws(()=>T.unlock(low,'a',2));A.equal(low.state.players.a.professionTier,1);
+});
+test('checkpoint replay, reconnect, STOP and new session keep exact costs/tier boundaries',()=>{
+ for(const room of layouts){const x=rig(room,'profession-56',2);x.command('damage-cause',{amount:20,cause:'darkness'},'a','saved');const record=pack(x.rt),restored=CP.unpack(record,{now:()=>1000}).runtime;A.equal(restored.state.players.a.connected,false);restored.join('a');restored.command(JSON.parse(restored.seen.get('a:saved')));A.equal(restored.state.players.a.sanity,84);restored.damage('a','sanity',.125,'darkness');A.equal(restored.state.players.a.sanity,83.9);restored.stop('a');A.throws(()=>restored.damage('a','sanity',20,'darkness'),/Terminal/);A.equal(restored.state.players.a.sanity,83.9);restored.newSession();restored.join('a');A.equal(restored.state.players.a.professionTier,1);A.equal(restored.state.players.a.classId,'profession-1');}
+});
+test('actual HTTP rejects anon/peer/current-token stale-epoch and permits resumed current actor exactly once',async()=>{
+ const folder=fs.mkdtempSync(path.join(os.tmpdir(),'sol-p007-')),server=createSceneServer({port:0,sandboxDataRoot:folder});
+ try{const base=`http://127.0.0.1:${(await server.whenReady).port}/sandbox/content/api`;
+ const post=async(url,body,who)=>{const r=await fetch(base+url,{method:'POST',headers:{'content-type':'application/json',...(who?{authorization:`Bearer ${who.token}`,'x-connection-epoch':String(who.epoch)}:{})},body:JSON.stringify(body)});return{status:r.status,body:await r.json()}};
+ const run=(await post('/run',{roomId:layouts[1].roomId})).body,url=`/run/${run.id}`,a=(await post(url+'/join',{name:'Shift'})).body,b=(await post(url+'/join',{name:'Peer'})).body;let seq=0;const cmd=(type,payload,actor=a.actor)=>({actor,generation:a.state.generation,commandId:'http-'+(++seq),type,payload});
+ for(const [type,payload]of [['class',{classId:'profession-56'}],['profile-level',{level:10}],['unlock-tier',{tier:2}],['start',{scenarioId:'H1-01.burn-the-darkness'}]])A.equal((await post(url+'/command',cmd(type,payload),a)).status,200);
+ const rt=server.contentManager.runs.get(run.id).runtime,drain=cmd('damage-cause',{amount:20,cause:'darkness'});A.equal((await post(url+'/command',drain,a)).status,200);A.equal((await post(url+'/command',drain,a)).status,200);A.equal(rt.state.players[a.actor].sanity,84);
+ for(const who of [undefined,b,{...a,epoch:a.epoch+1}])A.ok((await post(url+'/command',cmd('damage-cause',{amount:20,cause:'darkness'}),who)).status>=400);
+ const resumed={...(await post(url+'/resume',{},a)).body,token:a.token};A.equal(resumed.actor,a.actor);A.ok(resumed.epoch>a.epoch);A.ok((await post(url+'/command',cmd('damage-cause',{amount:20,cause:'darkness'}),a)).status>=400);A.equal(rt.state.players[a.actor].sanity,84);
+ A.equal((await post(url+'/command',cmd('damage-cause',{amount:20,cause:'darkness'}),resumed)).status,200);A.equal(rt.state.players[a.actor].sanity,68);A.equal(rt.state.players[b.actor].sanity,100);
+ const wrong=cmd('damage-cause',{amount:20,cause:'Darkness'});A.ok((await post(url+'/command',wrong,resumed)).status>=400);A.equal(rt.state.players[a.actor].sanity,68);
+ }finally{await server.close();const resolved=path.resolve(folder),tmp=path.resolve(os.tmpdir());A.ok(resolved.startsWith(tmp+path.sep)&&path.basename(resolved).startsWith('sol-p007-'));fs.rmSync(resolved,{recursive:true,force:true})}
+});
+
+END_PREVIOUS_PROBE
+
+FINAL_COMMAND ["node", "--test", "--test-concurrency=1", "--test-reporter=tap", "ops/haunt-build/reviews/sol-profession-programmer-consumer-probe.cjs"]
+EXIT 0
+TAP version 13
+# LEGITIMATE_CHECKPOINT_TIER_CASES 182
+# Subtest: exact causal/class/tier damage matrix and stock-free passive minotaur-room-a
+ok 1 - exact causal/class/tier damage matrix and stock-free passive minotaur-room-a
+  ---
+  duration_ms: 107.6817
+  type: 'test'
+  ...
+# Subtest: exact causal/class/tier damage matrix and stock-free passive minotaur-room-b
+ok 2 - exact causal/class/tier damage matrix and stock-free passive minotaur-room-b
+  ---
+  duration_ms: 83.5525
+  type: 'test'
+  ...
+# Subtest: actual Hoodie composes multiplicatively, expires exactly and retry does not recharge minotaur-room-a
+ok 3 - actual Hoodie composes multiplicatively, expires exactly and retry does not recharge minotaur-room-a
+  ---
+  duration_ms: 15.7056
+  type: 'test'
+  ...
+# Subtest: actual Hoodie composes multiplicatively, expires exactly and retry does not recharge minotaur-room-b
+ok 4 - actual Hoodie composes multiplicatively, expires exactly and retry does not recharge minotaur-room-b
+  ---
+  duration_ms: 13.4965
+  type: 'test'
+  ...
+# Subtest: checkpoint guard accepts every legitimately available catalog tier in both rooms
+ok 5 - checkpoint guard accepts every legitimately available catalog tier in both rooms
+  ---
+  duration_ms: 1556.8237
+  type: 'test'
+  ...
+# Subtest: earned profile/tier boundaries and pending T3 cannot be forged through commands or checkpoints
+ok 6 - earned profile/tier boundaries and pending T3 cannot be forged through commands or checkpoints
+  ---
+  duration_ms: 19.644
+  type: 'test'
+  ...
+# Subtest: checkpoint replay, reconnect, STOP and new session keep exact costs/tier boundaries
+ok 7 - checkpoint replay, reconnect, STOP and new session keep exact costs/tier boundaries
+  ---
+  duration_ms: 22.0492
+  type: 'test'
+  ...
+# Subtest: actual HTTP rejects anon/peer/current-token stale-epoch and permits resumed current actor exactly once
+ok 8 - actual HTTP rejects anon/peer/current-token stale-epoch and permits resumed current actor exactly once
+  ---
+  duration_ms: 273.0532
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2234.5314
+
+FINAL_HASHES_AFTER {
+  "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+  "gameplay-dev/minotaur/engine.js": "dc26a96a1752dc142068105e9a50507770ccf06c79a1f33310939f10cc2afd11",
+  "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+  "gameplay-dev/minotaur/server.js": "5f85c6165e5881164ae4e7937ea49c410469944e45b4c3c7465d474e9d5498c2",
+  "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "66ad4a82cb4552e05248c12ce1c6981450800886a261bf0b508cbf1643416984",
+  "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "738169b9f2145dde5785223b1f656c8582b3aad0fc6967c58be6cbe40f68a4f4",
+  "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs": "990260648b704e4913c67dd61f2bd76ac2827ae5d86635ac2df0dfdbc0f4ef5f",
+  "gameplay-dev/minotaur-scene/sandbox/content/dressing/catalog.private.json": "c9c2659a0585a1cf184e34527fe3b0de492a58b9a3ec6985d047876a0337729f",
+  "gameplay-dev/minotaur-scene/sandbox/content/dressing/manifest.json": "66470b0bc7c4ef9f83360edacdc966c21bfd499b228028bce68012fdf27f5a3a",
+  "gameplay-dev/minotaur-scene/sandbox/content/dressing/storage.cjs": "9fb2ada2199e4d3f77ea1ed7c281adb2b6c1953c9f015c6d7ffb6720d94b1557",
+  "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+  "gameplay-dev/minotaur-scene/sandbox/content/full-roster.json": "f1a244ab511a9985d226132de153e4e1b80b7f0cf12a8b28c87f3fed72b05235",
+  "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e",
+  "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+  "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "ea012a12991aa2948f2ca1c441f7f6d652613bd0af90b533d944d26696b757ff",
+  "gameplay-dev/minotaur-scene/sandbox/content/item-effects-batch2.json": "f3041bc1d378f8c211e6522adeb7feecdb209fb150c587afca0f7a9c7f422af7",
+  "gameplay-dev/minotaur-scene/sandbox/content/item-effects-data.json": "3e845159f87ea64e063b9c400a9ca03aedbcdd46b4540f7a4ee6150838af9924",
+  "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053",
+  "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "1e03fa2c75fea10c8f7a8bedeae639227646002c0119290f30c1fc5076066abb",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.test.cjs": "924fa24e16b6a816f60aa8bcdd021ed2ed0ba43e3d55add01b85d06a68a40448",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.test.cjs": "66185ccbbd8b068395f5227b332e424def7fa7de336131a3be83d3221bfc7e4f",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-information.cjs": "c255f6a1e8e29ba987945289c746fca7bd7d949e15e9d1c975d61b8462937148",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer-runtime.test.cjs": "f3df62e9a418d7c65b897fa5f3399917c64bcd91c9074e2892a547e03e117aa5",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.browser.test.cjs": "acfdb1d8c6453882e86d023c0ebb81c04899324900c5a4426d5d2662e8cb5cf8",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.cjs": "49ecf01b8a13e99008ffdffab0d16df5d2af5c9a9588fa7260f4cce16044d0e4",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.json": "e592cd7105a03238c41dd8ceaf10884677f16cb050090220a404ce410959f44a",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.test.cjs": "8c50eb4ba3835b4309d72c7a0feeb2501a2f37f920429fe19e52fca5b2df0d06",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "f554852533ce51d87260c91fd13cbcd93d9cb162b4d56487dbc9aaa4671bb4a5",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.cjs": "99afd18a203d74c45c9f09787b305de64026a34381220ddb539e3e3451c82335",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f",
+  "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+  "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs": "c738c18de60153b349fe820bac6a62d40711f09c5afeaa58114de1ac5351b2a6",
+  "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+  "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs": "6bcb8ffdef0bcaeab7157110e40b728c76f8653077274b2f0fe4e6cc6a9e1e1e",
+  "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a",
+  "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+  "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "4842b3bb7b6ce3e5483bef20b6e5493ba344f34db675baf1a501df8e704bc094",
+  "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.cjs": "d4cf9830ede23402db448511110f610c46c2688a25d3a51a2e7cf5b3b1486fcd",
+  "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "52c4a0f947a4c70a829d5d80a6ac9d95aa9237f3a9f975cb386684cc73685c9c",
+  "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs": "034c9ee87567c23d8438ff1c16a10b01eff2571e1eea17114dee27dd83fe3c87",
+  "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "10ab0a3b409b259bb8aefef5ce3d67e2b4e8247f4d156ea773bbb428d8851c57",
+  "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "e107a4fe5e60c86391c735664e730ea8fab121a6e9ba678702af426063f2f108",
+  "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "e6318a93f72c90795130f1444721b2c4dd08ddad2fbd48103556bb4e0c8245b0",
+  "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "3d3da0701039426e322a35653115386ee2deeec9be0967b5d243accd14e454b9",
+  "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7",
+  "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "8311d199c41bf74ee4533022f01356b308934966c22c1d06943c5b4f6e68ce00",
+  "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+  "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs": "7310e19c7039a5f9c56e16bedd2f56b18a310675814abd1f257cebc912faa528",
+  "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb",
+  "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da",
+  "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+  "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62",
+  "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "f16ac0734e24163e676927ea0993ea6d2f992be138ef50b7a9537442da3c35da",
+  "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "8e7ce53fdb1575b21b09826060cda74d7966dff7bcdec0eea457021e2ff31bcc",
+  "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "c10e3f7b3fc0d1b9d976c945b0e513cb9d8acc49129e1abd8c9e2845e8d707ff",
+  "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+  "gameplay-dev/minotaur-scene/sandbox/storage.cjs": "d5311f0e17c4855ec5b4ac139a60fd1a9e2b2f118bb6f650531af6f2f6a0b647",
+  "gameplay-dev/minotaur-scene/server.cjs": "7991a5ea9ff3cf424109b314a28fe72ab18f9f57ef9ce6619dadef5d976bfac3",
+  "host/node_modules/ws/index.js": "924564d5be26d59b9682c4263f68320e48dde7240bd2d1ad17ec305537429dd2",
+  "host/node_modules/ws/lib/buffer-util.js": "8b0a45739132f82e25ea13163780abf547ccfe989267f3eb7abb475beec92da3",
+  "host/node_modules/ws/lib/constants.js": "391e823142b8b370e55a2fd32b022deaf03b8415c56000009674ebc86a0b4f86",
+  "host/node_modules/ws/lib/event-target.js": "c45d3c6e12d170c860c0c3f1a050aa0f864d9806632b609a1e607d675aba128c",
+  "host/node_modules/ws/lib/extension.js": "852564f0f6b460287043803eae732666fb5610f676874354fc89f06aa4e986ed",
+  "host/node_modules/ws/lib/limiter.js": "e0469d4b83f6ba764b15f80e1766b75c136fbff68f048f4c050f0b1c7f065f69",
+  "host/node_modules/ws/lib/permessage-deflate.js": "16a91536988a53c23047ee5882392068728a839a244178c3b09b8c54982f58b0",
+  "host/node_modules/ws/lib/receiver.js": "a6ada33c9a2d54eaf595824b821ea89ca2c6395f89aa06755c52142148274884",
+  "host/node_modules/ws/lib/sender.js": "d0791d30c3defd44dcabbddb879a901c757993fea2c00a7ffea01d53b23b4b77",
+  "host/node_modules/ws/lib/stream.js": "a56fcb6e2b152097ee820b6f5410b1f71e59819b45d08d9f8bda588fe39070ec",
+  "host/node_modules/ws/lib/subprotocol.js": "be3f6323d6f549568577dcba9004c1479d95c65a7abb0fe0c582875b9fac0b7c",
+  "host/node_modules/ws/lib/validation.js": "41ce8e83d0d434132e1704895fedb91f6703a701b42d91c80954ab29b2845593",
+  "host/node_modules/ws/lib/websocket-server.js": "6d8dd89a841748c80445fd5fcdb5ba8005369b53cc3525135e11304c8b9c55e5",
+  "host/node_modules/ws/lib/websocket.js": "de5add831db49e159d3ee0adb1c5e042eba3af13166374c5584f4fc520d1e734",
+  "host/node_modules/zod/index.cjs": "69025493407e0f37f24e01e363452d75ae43a89aac18eb24806706b5b534b459",
+  "host/node_modules/zod/v3/errors.cjs": "bd32dbc86faeec2de1cc8e42ee3b29af2cbeb24fb5e3b57d7f056bb09cf8d4bd",
+  "host/node_modules/zod/v3/external.cjs": "224ff76e204434ec469f71dbba41d475db1ea873d3f3a5c26d75ab3a9c9f5f11",
+  "host/node_modules/zod/v3/helpers/errorUtil.cjs": "9c9e5dec7d1e9fce6a967735adf0333abd44d5e94a0225537c60ceed0c4f606a",
+  "host/node_modules/zod/v3/helpers/parseUtil.cjs": "40aaa18765f13ae1a933c6f215ecceb6d3afee89eaa23bb080997e08c30a5b00",
+  "host/node_modules/zod/v3/helpers/typeAliases.cjs": "d43aa81f5bc89faa359e0f97c814ba25155591ff078fbb9bfd40f8c7c9683230",
+  "host/node_modules/zod/v3/helpers/util.cjs": "9b75d4955de684d11371054bbf8e4d747cb1ad7284ae1eda85d4c188b84c47fc",
+  "host/node_modules/zod/v3/locales/en.cjs": "9f9d945a9e4c920a0790654b6c213839ad90b7414bada0a23c0284d45c8ed840",
+  "host/node_modules/zod/v3/types.cjs": "06487cc05ed45c5dd29789bf0aa75734d1ce06592a7f2665ba4ca90a68e8a3e1",
+  "host/node_modules/zod/v3/ZodError.cjs": "88b9cdd780a91656965e07b94c86c0e4729f97923d45cc9d7944b0973a462503",
+  "ops/haunt-build/profession-programmer-lane.json": "5153873231d8317f1431da128bd4273181b63b243c13634c7dee125cc5037749",
+  "ops/haunt-build/reviews/root-profession-programmer-integration.json": "9753c9ac009183998cdc8b5bb1f852e3ed5a478e316b37c40146714267be917e",
+  "ops/haunt-build/reviews/sol-profession-programmer-consumer-probe.cjs": "2e039ef23bb5e70ce08de5c16b3e1b56dfc52ca402726e59adb9fe02ef7bd324",
+  "ops/haunt-build/reviews/sol-profession-programmer-module-review.json": "6553059ff1e4bea1e240b7e0fcc5647050fccc60777015a80672be2c8e0e9ed3",
+  "ops/haunt-build/reviews/terra-profession-programmer-browser.json": "b39e613921ceabda1652e6a180c28027f42a75df54dd513b2f86872d90fd6e25"
+}
+CHANGES_INCLUDING_OWN_HARNESS ["ops/haunt-build/reviews/sol-profession-programmer-consumer-probe.cjs"]
+
+BROWSER_EVIDENCE_VERIFIED_AGAINST_TERRA_RECEIPT {
+  "ops/haunt-build/test_runs/browser-profession-programmer/final-phone.tap": "f78dd1f68a30889b735ffe054d7aabb2bac4d134c4331e0308931c68ebbff1f5",
+  "ops/haunt-build/test_runs/browser-profession-programmer/minotaur-room-a-darkness-stimulus.png": "27f07ef888ed8e8affcb04927c50b3660082befcb105f4b493f3968eea6fc95d",
+  "ops/haunt-build/test_runs/browser-profession-programmer/minotaur-room-a-reloaded.png": "472b2444816f0775cea059ca153352e3f1ac1746d664f99f8295d7e6493b5a9e",
+  "ops/haunt-build/test_runs/browser-profession-programmer/minotaur-room-a-stopped.png": "11f628184e731b7a2b60146c072d71d398d20e51368a812458c8cc62b146fa24",
+  "ops/haunt-build/test_runs/browser-profession-programmer/minotaur-room-a-t1.png": "32b32b4e61628c924907fae33938ff92a54e792c54831e0680dfc55e0a7a995d",
+  "ops/haunt-build/test_runs/browser-profession-programmer/minotaur-room-a-t2.png": "e17d1f27f0309fffa72d327783572d32afff035a9f4bb3f571110bbac2e6e444",
+  "ops/haunt-build/test_runs/browser-profession-programmer/minotaur-room-a-t3-disabled.png": "e9137e336c923611cdf7cb1b43071e3bdee560f11e329a3fa64eba9bf281ab5d",
+  "ops/haunt-build/test_runs/browser-profession-programmer/minotaur-room-a-trace.zip": "ec6fe44be4069b3268219d0c28fefe5effe35b4e4d7f384ad2b7dc7463307efc",
+  "ops/haunt-build/test_runs/browser-profession-programmer/minotaur-room-b-darkness-stimulus.png": "c94bf7571cc186b8b549992fa1d2be2417ff7cfd279bbb37e240f49cdb6fe4c7",
+  "ops/haunt-build/test_runs/browser-profession-programmer/minotaur-room-b-reloaded.png": "64076d574443268d62d850e8a6edbb4d394da6b1e2b6e1d7022c3a50866f18c4",
+  "ops/haunt-build/test_runs/browser-profession-programmer/minotaur-room-b-stopped.png": "273bb5e7575e2b60fcf3b921f7b557f48e69efc245268ac9cbd0eec4eb0f33cc",
+  "ops/haunt-build/test_runs/browser-profession-programmer/minotaur-room-b-t1.png": "b0d425acd9b3a47d76f6d5b7eb384f79e1cc68754921ad1ea8d860d83f1c8ea8",
+  "ops/haunt-build/test_runs/browser-profession-programmer/minotaur-room-b-t2.png": "38123af3c816e8d70173db770b71d11abff91de9fbe85494443324da6ec210e2",
+  "ops/haunt-build/test_runs/browser-profession-programmer/minotaur-room-b-t3-disabled.png": "110b2d59ef6d3dfcc00fcba4a9d30a174d82a3a349ebaef26f37eaec87356de6",
+  "ops/haunt-build/test_runs/browser-profession-programmer/minotaur-room-b-trace.zip": "027c0d1e367459894e9da32a7a2baa0fa1c8a2aa21d09a7924096d71950318d7",
+  "ops/haunt-build/test_runs/browser-profession-programmer/phone.tap": "59e93f8380ebafb834305455e728b2f3dc625e2e6ac3b87a6cd1d2771950570e",
+  "ops/haunt-build/test_runs/browser-profession-programmer/source-before.json": "c3e95cbc18e00463fc92b99d625f7e58ac6560fc9f8778cb3040698e5cd07823"
+}
+SOURCE_ROW_831 {"sha256": "6a023b6cf9e9c94e4f990b1409e8adb5530ff7245a72fb5b3b563fea6fddc58d", "text": "| Programmer | **Night Shift** \u2014 Your Sanity drain in darkness is reduced by 10%. | **Night Shift** \u2014 Your Sanity drain in darkness is reduced by 20%. | **Night Shift** \u2014 Your Sanity drain in darkness is reduced by 30%, and your flashlight battery lasts 10s longer per battery. | A programmer is used to being up all night in the dark \u2014 the dark costs you less Sanity, and your light lasts longer. |"}
+VISUAL_INSPECTION ["ops/haunt-build/test_runs/browser-profession-programmer/minotaur-room-a-t2.png", "ops/haunt-build/test_runs/browser-profession-programmer/minotaur-room-b-t3-disabled.png"]

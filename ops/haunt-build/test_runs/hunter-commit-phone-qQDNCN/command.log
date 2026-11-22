@@ -1,0 +1,16 @@
+✔ Hunter tier 1 phone lifecycle: minotaur-room-a (5303.8713ms)
+✔ Hunter tier 2 phone lifecycle: minotaur-room-a (5366.6641ms)
+✔ Hunter tier 1 phone lifecycle: minotaur-room-b (5374.9039ms)
+✔ Hunter tier 2 phone lifecycle: minotaur-room-b (5223.3387ms)
+✔ Thick Skin warning remains private through phone lifecycle: minotaur-room-a (4545.9089ms)
+✔ Thick Skin warning remains private through phone lifecycle: minotaur-room-b (5126.3468ms)
+✔ Scenario limits and ordinary Moult start: minotaur-room-a (1400.2651ms)
+✔ Scenario limits and ordinary Moult start: minotaur-room-b (1354.6117ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34835.3783

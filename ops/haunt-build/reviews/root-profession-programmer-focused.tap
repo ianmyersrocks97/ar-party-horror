@@ -1,0 +1,472 @@
+TAP version 13
+# Subtest: checkpoint restores retries, consumed uses and absolute deadlines without held input
+ok 1 - checkpoint restores retries, consumed uses and absolute deadlines without held input
+  ---
+  duration_ms: 42.4961
+  type: 'test'
+  ...
+# Subtest: real owned server restart resumes checkpoint with original credentials and no repeated payment
+ok 2 - real owned server restart resumes checkpoint with original credentials and no repeated payment
+  ---
+  duration_ms: 188.0125
+  type: 'test'
+  ...
+# Subtest: content catalog, authenticated participant commands and editable room layouts are served over ephemeral HTTP
+ok 3 - content catalog, authenticated participant commands and editable room layouts are served over ephemeral HTTP
+  ---
+  duration_ms: 142.2351
+  type: 'test'
+  ...
+# Subtest: HTTP body limit and one-hour content-session pruning keep the DEV manager bounded
+ok 4 - HTTP body limit and one-hour content-session pruning keep the DEV manager bounded
+  ---
+  duration_ms: 41.8227
+  type: 'test'
+  ...
+# Subtest: resume preserves actor, rejects stale connection and close clears only its manager
+ok 5 - resume preserves actor, rejects stale connection and close clears only its manager
+  ---
+  duration_ms: 82.291
+  type: 'test'
+  ...
+# Subtest: idle lease disconnects an actor and cancels its active hold
+ok 6 - idle lease disconnects an actor and cancels its active hold
+  ---
+  duration_ms: 41.4553
+  type: 'test'
+  ...
+# Subtest: failed joins never allocate credentials and manager cap remains bounded
+ok 7 - failed joins never allocate credentials and manager cap remains bounded
+  ---
+  duration_ms: 113.3926
+  type: 'test'
+  ...
+# Subtest: unauthenticated STOP cannot bypass a full retry cache
+ok 8 - unauthenticated STOP cannot bypass a full retry cache
+  ---
+  duration_ms: 1928.0078
+  type: 'test'
+  ...
+# Subtest: adapter only advertises mapped active abilities and enforces canonical actor profile
+ok 9 - adapter only advertises mapped active abilities and enforces canonical actor profile
+  ---
+  duration_ms: 2.0079
+  type: 'test'
+  ...
+# Subtest: anchor vision resolves exact positions in both approved room layouts
+ok 10 - anchor vision resolves exact positions in both approved room layouts
+  ---
+  duration_ms: 0.5968
+  type: 'test'
+  ...
+# Subtest: adapter abilities consume source uses, emit events, and temporary clearing retains per-haunt use
+ok 11 - adapter abilities consume source uses, emit events, and temporary clearing retains per-haunt use
+  ---
+  duration_ms: 0.7778
+  type: 'test'
+  ...
+# Subtest: scold uses the room graph and supplied adjacent previous node
+ok 12 - scold uses the room graph and supplied adjacent previous node
+  ---
+  duration_ms: 0.2895
+  type: 'test'
+  ...
+# Subtest: item adapters preserve food, drink and battery source behavior
+ok 13 - item adapters preserve food, drink and battery source behavior
+  ---
+  duration_ms: 0.6628
+  type: 'test'
+  ...
+# Subtest: terminal ticks cannot complete rests and temporary clear leaves spent uses intact
+ok 14 - terminal ticks cannot complete rests and temporary clear leaves spent uses intact
+  ---
+  duration_ms: 0.4537
+  type: 'test'
+  ...
+# Subtest: vanish hooks affect targetability and T3 movement noise radius only while active
+ok 15 - vanish hooks affect targetability and T3 movement noise radius only while active
+  ---
+  duration_ms: 0.4401
+  type: 'test'
+  ...
+# Subtest: literal source-tier values drive darkness, item restoration, food gift, and channel hooks
+ok 16 - literal source-tier values drive darkness, item restoration, food gift, and channel hooks
+  ---
+  duration_ms: 2.023
+  type: 'test'
+  ...
+# Subtest: vanish consumes per-haunt uses, clears LKP, expires at boundary, and applies T3 noise radius
+ok 17 - vanish consumes per-haunt uses, clears LKP, expires at boundary, and applies T3 noise radius
+  ---
+  duration_ms: 1.0043
+  type: 'test'
+  ...
+# Subtest: scold validates class and supplied adjacent previous node before debiting uses
+ok 18 - scold validates class and supplied adjacent previous node before debiting uses
+  ---
+  duration_ms: 0.3472
+  type: 'test'
+  ...
+# Subtest: T3 scold is tier-gated and room sanity reaches downed participants without revival
+ok 19 - T3 scold is tier-gated and room sanity reaches downed participants without revival
+  ---
+  duration_ms: 0.1952
+  type: 'test'
+  ...
+# Subtest: rest completes at fake-clock boundary and interrupts on movement, attack, damage, death, stop, reset
+ok 20 - rest completes at fake-clock boundary and interrupts on movement, attack, damage, death, stop, reset
+  ---
+  duration_ms: 0.4756
+  type: 'test'
+  ...
+# Subtest: rest invalidated by death and terminal lifecycle cannot grant healing
+ok 21 - rest invalidated by death and terminal lifecycle cannot grant healing
+  ---
+  duration_ms: 0.179
+  type: 'test'
+  ...
+# Subtest: distraction expiry sends T3 monster to supplied phone node and lower tiers only expire
+ok 22 - distraction expiry sends T3 monster to supplied phone node and lower tiers only expire
+  ---
+  duration_ms: 0.2336
+  type: 'test'
+  ...
+# Subtest: room silence and barista channel effects use exact expiry and preserve fixed action timing
+ok 23 - room silence and barista channel effects use exact expiry and preserve fixed action timing
+  ---
+  duration_ms: 0.28
+  type: 'test'
+  ...
+# Subtest: Ramen is T3 only, uses are phase-scoped, unknown ops and malformed state fail closed
+ok 24 - Ramen is T3 only, uses are phase-scoped, unknown ops and malformed state fail closed
+  ---
+  duration_ms: 0.3108
+  type: 'test'
+  ...
+# Subtest: activation requires an explicit finite clock and profile-matching profession tier before use
+ok 25 - activation requires an explicit finite clock and profile-matching profession tier before use
+  ---
+  duration_ms: 0.2821
+  type: 'test'
+  ...
+# Subtest: clear resets all temporary and per-haunt action state
+ok 26 - clear resets all temporary and per-haunt action state
+  ---
+  duration_ms: 0.178
+  type: 'test'
+  ...
+# Subtest: each implemented action tier preserves its literal duration and healing values
+ok 27 - each implemented action tier preserves its literal duration and healing values
+  ---
+  duration_ms: 0.814
+  type: 'test'
+  ...
+# Subtest: Programmer actual T1/T2 cause and retry behavior: minotaur-room-a
+ok 28 - Programmer actual T1/T2 cause and retry behavior: minotaur-room-a
+  ---
+  duration_ms: 29.2725
+  type: 'test'
+  ...
+# Subtest: Programmer source reduction composes with actual Hoodie and fractional drain: minotaur-room-a
+ok 29 - Programmer source reduction composes with actual Hoodie and fractional drain: minotaur-room-a
+  ---
+  duration_ms: 23.2053
+  type: 'test'
+  ...
+# Subtest: Programmer checkpoint keeps earned tier and retry; pending T3 rejects: minotaur-room-a
+ok 30 - Programmer checkpoint keeps earned tier and retry; pending T3 rejects: minotaur-room-a
+  ---
+  duration_ms: 32.8176
+  type: 'test'
+  ...
+# Subtest: Programmer actual T1/T2 cause and retry behavior: minotaur-room-b
+ok 31 - Programmer actual T1/T2 cause and retry behavior: minotaur-room-b
+  ---
+  duration_ms: 25.6387
+  type: 'test'
+  ...
+# Subtest: Programmer source reduction composes with actual Hoodie and fractional drain: minotaur-room-b
+ok 32 - Programmer source reduction composes with actual Hoodie and fractional drain: minotaur-room-b
+  ---
+  duration_ms: 20.445
+  type: 'test'
+  ...
+# Subtest: Programmer checkpoint keeps earned tier and retry; pending T3 rejects: minotaur-room-b
+ok 33 - Programmer checkpoint keeps earned tier and retry; pending T3 rejects: minotaur-room-b
+  ---
+  duration_ms: 14.8732
+  type: 'test'
+  ...
+# Subtest: Programmer registry has exact source tiers and preserves other pending classes
+ok 34 - Programmer registry has exact source tiers and preserves other pending classes
+  ---
+  duration_ms: 0.4081
+  type: 'test'
+  ...
+# Subtest: Programmer current-epoch HTTP command uses actor profile and rejects stale/spoofed requests
+ok 35 - Programmer current-epoch HTTP command uses actor profile and rejects stale/spoofed requests
+  ---
+  duration_ms: 238.5086
+  type: 'test'
+  ...
+# Subtest: P56 keeps exact source provenance, draft status, and the flashlight-blocked T3
+ok 36 - P56 keeps exact source provenance, draft status, and the flashlight-blocked T3
+  ---
+  duration_ms: 2.311
+  type: 'test'
+  ...
+# Subtest: P56 T1/T2 reduce only DARKNESS Sanity drain with direct fractional multiplication
+ok 37 - P56 T1/T2 reduce only DARKNESS Sanity drain with direct fractional multiplication
+  ---
+  duration_ms: 0.1952
+  type: 'test'
+  ...
+# Subtest: other damage kinds, causes, and classes pass through unchanged
+ok 38 - other damage kinds, causes, and classes pass through unchanged
+  ---
+  duration_ms: 0.1616
+  type: 'test'
+  ...
+# Subtest: unsupported P56 tiers and invalid damage inputs fail closed without mutating state
+ok 39 - unsupported P56 tiers and invalid damage inputs fail closed without mutating state
+  ---
+  duration_ms: 0.7253
+  type: 'test'
+  ...
+# Subtest: P2 Night Owl multiplier policy stays unchanged
+ok 40 - P2 Night Owl multiplier policy stays unchanged
+  ---
+  duration_ms: 0.6757
+  type: 'test'
+  ...
+# Subtest: catalog publishes 35 professions, 21 source-backed T1 abilities/passives, and capacities
+ok 41 - catalog publishes 35 professions, 21 source-backed T1 abilities/passives, and capacities
+  ---
+  duration_ms: 1.4596
+  type: 'test'
+  ...
+# Subtest: ability command is idempotent, once per finale, factual, and does not reset on class change or reconnect
+ok 42 - ability command is idempotent, once per finale, factual, and does not reset on class change or reconnect
+  ---
+  duration_ms: 15.843
+  type: 'test'
+  ...
+# Subtest: objective hints choose the next unburned anchor and the dynamic Flood seal node
+ok 43 - objective hints choose the next unburned anchor and the dynamic Flood seal node
+  ---
+  duration_ms: 15.8147
+  type: 'test'
+  ...
+# Subtest: nearest-item search skips owned instances while Retail T1 reveals only its room
+ok 44 - nearest-item search skips owned instances while Retail T1 reveals only its room
+  ---
+  duration_ms: 7.4385
+  type: 'test'
+  ...
+# Subtest: Baker restores a teammate, HR requires a zero-Sanity teammate, and Coach heals living players across anchors
+ok 45 - Baker restores a teammate, HR requires a zero-Sanity teammate, and Coach heals living players across anchors
+  ---
+  duration_ms: 12.0581
+  type: 'test'
+  ...
+# Subtest: Chef, Farmer, Doctor, Nurse, Pharmacist and Non-Profit healing bonuses apply to the right recipients and stats
+ok 46 - Chef, Farmer, Doctor, Nurse, Pharmacist and Non-Profit healing bonuses apply to the right recipients and stats
+  ---
+  duration_ms: 32.5682
+  type: 'test'
+  ...
+# Subtest: Bud Tender protects everyone in the room; Nurse heals self and teammates; Streamer pays once on positive damage
+ok 47 - Bud Tender protects everyone in the room; Nurse heals self and teammates; Streamer pays once on positive damage
+  ---
+  duration_ms: 13.1336
+  type: 'test'
+  ...
+# Subtest: Butcher and Personal Trainer boost melee only; Retired Teacher marks all damage hits for a finale
+ok 48 - Butcher and Personal Trainer boost melee only; Retired Teacher marks all damage hits for a finale
+  ---
+  duration_ms: 17.3737
+  type: 'test'
+  ...
+# Subtest: Insurance, Spotter and Student Athlete saves stay at Health 10, save once, and never revive
+ok 49 - Insurance, Spotter and Student Athlete saves stay at Health 10, save once, and never revive
+  ---
+  duration_ms: 14.3191
+  type: 'test'
+  ...
+# Subtest: Rally Flag, Chosen Family Photo, Meal Prep and Spotter apply source values; Spotter persists after drop and clears terminally
+ok 50 - Rally Flag, Chosen Family Photo, Meal Prep and Spotter apply source values; Spotter persists after drop and clears terminally
+  ---
+  duration_ms: 24.1211
+  type: 'test'
+  ...
+# Subtest: Parent inventory capacity is three and ability/profession state resets only with a new session
+ok 51 - Parent inventory capacity is three and ability/profession state resets only with a new session
+  ---
+  duration_ms: 6.5943
+  type: 'test'
+  ...
+# Subtest: source roster tiers keep exact values for implemented gameplay hooks
+ok 52 - source roster tiers keep exact values for implemented gameplay hooks
+  ---
+  duration_ms: 1.4054
+  type: 'test'
+  ...
+# Subtest: P62 T3 gift adds sanity to positive Health-only food or medicine, without self or non-healing bonuses
+ok 53 - P62 T3 gift adds sanity to positive Health-only food or medicine, without self or non-healing bonuses
+  ---
+  duration_ms: 0.202
+  type: 'test'
+  ...
+# Subtest: zero unrelated round reward does not consume later positive reward
+ok 54 - zero unrelated round reward does not consume later positive reward
+  ---
+  duration_ms: 0.1875
+  type: 'test'
+  ...
+# Subtest: damage, lethal saves, and ability uses consume bounded per-run state
+ok 55 - damage, lethal saves, and ability uses consume bounded per-run state
+  ---
+  duration_ms: 0.5153
+  type: 'test'
+  ...
+# Subtest: Grandfather rests stay repeatable through the canonical registry and progression consumer
+ok 56 - Grandfather rests stay repeatable through the canonical registry and progression consumer
+  ---
+  duration_ms: 0.2337
+  type: 'test'
+  ...
+# Subtest: passive tier unlocks use player levels, sequential order, and zero EC
+ok 57 - passive tier unlocks use player levels, sequential order, and zero EC
+  ---
+  duration_ms: 0.6667
+  type: 'test'
+  ...
+# Subtest: serialization preserves permanent progression and run resets cannot farm tiers
+ok 58 - serialization preserves permanent progression and run resets cannot farm tiers
+  ---
+  duration_ms: 0.2439
+  type: 'test'
+  ...
+# Subtest: round-limited rewards and abilities grant once per distinct round
+ok 59 - round-limited rewards and abilities grant once per distinct round
+  ---
+  duration_ms: 0.225
+  type: 'test'
+  ...
+# Subtest: expansion specs remain represented as blocked until consuming gameplay exists
+ok 60 - expansion specs remain represented as blocked until consuming gameplay exists
+  ---
+  duration_ms: 0.3144
+  type: 'test'
+  ...
+# Subtest: tampered saves cannot skip prerequisites, ownership, play, or level gates
+ok 61 - tampered saves cannot skip prerequisites, ownership, play, or level gates
+  ---
+  duration_ms: 0.312
+  type: 'test'
+  ...
+# Subtest: full roster API separates source entries from executable item and profession definitions
+ok 62 - full roster API separates source entries from executable item and profession definitions
+  ---
+  duration_ms: 129.024
+  type: 'test'
+  ...
+# Subtest: catalog has eleven source-defined mechanics slices, thirty-seven professions and ninety-seven stable instances
+ok 63 - catalog has eleven source-defined mechanics slices, thirty-seven professions and ninety-seven stable instances
+  ---
+  duration_ms: 1.0732
+  type: 'test'
+  ...
+# Subtest: both room frame layouts retain the original 10/10/10 marker set plus sixty-seven additions and validate
+ok 64 - both room frame layouts retain the original 10/10/10 marker set plus sixty-seven additions and validate
+  ---
+  duration_ms: 3.9844
+  type: 'test'
+  ...
+# Subtest: three-person light ritual needs live sustained input and scream resets
+ok 65 - three-person light ritual needs live sustained input and scream resets
+  ---
+  duration_ms: 15.7608
+  type: 'test'
+  ...
+# Subtest: three seals require three distinct concurrent holders for full five seconds
+ok 66 - three seals require three distinct concurrent holders for full five seconds
+  ---
+  duration_ms: 20.0871
+  type: 'test'
+  ...
+# Subtest: profession reductions, discovery coins, investor dividend and Karen capacity/drop rule are authoritative
+ok 67 - profession reductions, discovery coins, investor dividend and Karen capacity/drop rule are authoritative
+  ---
+  duration_ms: 12.9693
+  type: 'test'
+  ...
+# Subtest: ordinary pickup is unique and STOP is terminal
+ok 68 - ordinary pickup is unique and STOP is terminal
+  ---
+  duration_ms: 4.7123
+  type: 'test'
+  ...
+# Subtest: name order increments tier; wards gate the Banish hold and Salt blocks only wizard crossing
+ok 69 - name order increments tier; wards gate the Banish hold and Salt blocks only wizard crossing
+  ---
+  duration_ms: 16.8323
+  type: 'test'
+  ...
+# Subtest: Brick applies source 20 damage, five-second accumulation and exact two-second suppression in both frames
+ok 70 - Brick applies source 20 damage, five-second accumulation and exact two-second suppression in both frames
+  ---
+  duration_ms: 21.7888
+  type: 'test'
+  ...
+# Subtest: Garlic and Salt consume sanity and charges, reject irrelevant targets, and block only sourced contact
+ok 71 - Garlic and Salt consume sanity and charges, reject irrelevant targets, and block only sourced contact
+  ---
+  duration_ms: 31.5596
+  type: 'test'
+  ...
+# Subtest: fresh sessions replenish pools and dividends once; reconnect and layout edits do not pay again
+ok 72 - fresh sessions replenish pools and dividends once; reconnect and layout edits do not pay again
+  ---
+  duration_ms: 15.752
+  type: 'test'
+  ...
+# Subtest: duplicate command IDs are idempotent and stale generations cannot revive a terminal run
+ok 73 - duplicate command IDs are idempotent and stale generations cannot revive a terminal run
+  ---
+  duration_ms: 4.2684
+  type: 'test'
+  ...
+# Subtest: Karen capacity four and Entrepreneur only pays on the first successful discovery
+ok 74 - Karen capacity four and Entrepreneur only pays on the first successful discovery
+  ---
+  duration_ms: 7.4953
+  type: 'test'
+  ...
+# Subtest: Locksmith shortens eligible H9 Banishing to exactly 1.8s while two distinct Wards stay held
+ok 75 - Locksmith shortens eligible H9 Banishing to exactly 1.8s while two distinct Wards stay held
+  ---
+  duration_ms: 14.7152
+  type: 'test'
+  ...
+# Subtest: all six selected profession effects are observable on both room frames
+ok 76 - all six selected profession effects are observable on both room frames
+  ---
+  duration_ms: 34.8335
+  type: 'test'
+  ...
+# Subtest: Garlic Braid worn and hung forms both prevent vampire contacts in each room frame
+ok 77 - Garlic Braid worn and hung forms both prevent vampire contacts in each room frame
+  ---
+  duration_ms: 16.8242
+  type: 'test'
+  ...
+1..77
+# tests 77
+# suites 0
+# pass 77
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4459.5784

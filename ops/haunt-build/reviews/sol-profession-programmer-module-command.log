@@ -1,0 +1,45 @@
+{
+  "schema": "sol-profession-programmer-module-commands/v1",
+  "before": {
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.cjs": "49ecf01b8a13e99008ffdffab0d16df5d2af5c9a9588fa7260f4cce16044d0e4",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.json": "e592cd7105a03238c41dd8ceaf10884677f16cb050090220a404ce410959f44a",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.test.cjs": "8c50eb4ba3835b4309d72c7a0feeb2501a2f37f920429fe19e52fca5b2df0d06"
+  },
+  "dispatchHashLabelCorrection": "Parent dispatch transposed JSON/test labels; actual named files match frozen author ledger. Parent confirmed correction without byte changes.",
+  "records": [
+    {
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.test.cjs"
+      ],
+      "exit": 0,
+      "stdout": "TAP version 13\n# Subtest: P56 keeps exact source provenance, draft status, and the flashlight-blocked T3\nok 1 - P56 keeps exact source provenance, draft status, and the flashlight-blocked T3\n  ---\n  duration_ms: 2.174\n  type: 'test'\n  ...\n# Subtest: P56 T1/T2 reduce only DARKNESS Sanity drain with direct fractional multiplication\nok 2 - P56 T1/T2 reduce only DARKNESS Sanity drain with direct fractional multiplication\n  ---\n  duration_ms: 0.2045\n  type: 'test'\n  ...\n# Subtest: other damage kinds, causes, and classes pass through unchanged\nok 3 - other damage kinds, causes, and classes pass through unchanged\n  ---\n  duration_ms: 0.1612\n  type: 'test'\n  ...\n# Subtest: unsupported P56 tiers and invalid damage inputs fail closed without mutating state\nok 4 - unsupported P56 tiers and invalid damage inputs fail closed without mutating state\n  ---\n  duration_ms: 0.7145\n  type: 'test'\n  ...\n# Subtest: P2 Night Owl multiplier policy stays unchanged\nok 5 - P2 Night Owl multiplier policy stays unchanged\n  ---\n  duration_ms: 0.1326\n  type: 'test'\n  ...\n1..5\n# tests 5\n# suites 0\n# pass 5\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 77.4464\n",
+      "stderr": "",
+      "at": "2026-11-22T05:14:11.276994+00:00"
+    },
+    {
+      "command": [
+        "node",
+        "ops/haunt-build/reviews/sol-profession-programmer-module-probe.cjs"
+      ],
+      "exit": 0,
+      "stdout": "[\n  {\n    \"name\": \"exact UTF8 source row and immutable imported data\",\n    \"passed\": true,\n    \"UTF8Exact\": true,\n    \"T3Pending\": true,\n    \"deepImmutable\": true\n  },\n  {\n    \"name\": \"valid cross-product keeps direct fractional arithmetic and exact cause boundary\",\n    \"passed\": true,\n    \"cases\": 1760,\n    \"noRounding\": true,\n    \"defaultSanity\": true\n  },\n  {\n    \"name\": \"invalid tiers, kinds and amount profiles fail closed while unrelated causes pass through\",\n    \"passed\": true,\n    \"rejects\": 30,\n    \"unsupportedT3DarknessRejected\": true,\n    \"unrelatedCauseUnaffected\": true\n  },\n  {\n    \"name\": \"pure immutable request leaves nested actor unchanged and P2 import policy untouched\",\n    \"passed\": true,\n    \"noInputMutation\": true,\n    \"P2Parity\": true,\n    \"CommonJSCompatible\": true\n  }\n]\n",
+      "stderr": "",
+      "at": "2026-11-22T05:14:11.335474+00:00"
+    }
+  ],
+  "after": {
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.cjs": "49ecf01b8a13e99008ffdffab0d16df5d2af5c9a9588fa7260f4cce16044d0e4",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.json": "e592cd7105a03238c41dd8ceaf10884677f16cb050090220a404ce410959f44a",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.test.cjs": "8c50eb4ba3835b4309d72c7a0feeb2501a2f37f920429fe19e52fca5b2df0d06"
+  },
+  "sourceChanges": [],
+  "completedAt": "2026-11-22T05:14:36.007315+00:00"
+}

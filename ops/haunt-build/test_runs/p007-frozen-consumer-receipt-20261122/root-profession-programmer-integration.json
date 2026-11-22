@@ -1,0 +1,77 @@
+{
+  "schema": "haunt-build/root-profession-programmer-integration/1",
+  "at": "2026-11-22T05:16:54.173687+00:00",
+  "branch": "build/haunt-full-roster-20261121",
+  "baseCommit": "36a00a96f386b9c1a0a02fbbbf8308a95b68236f",
+  "status": "FOCUSED_PASS_BROWSER_AND_CONSUMER_REVIEW_PENDING",
+  "moduleAcceptance": "ops/haunt-build/reviews/sol-profession-programmer-module-review.json",
+  "moduleAcceptanceSha256": "6553059ff1e4bea1e240b7e0fcc5647050fccc60777015a80672be2c8e0e9ed3",
+  "beforeSources": {
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "03e6930cdb321c0eac2981cfe3486713102d062ab06e3a9f19631639a0d488cd",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "dc682abd727cdfa5bdb4bc2886c6d77f1b51bcfbb3b97e12d35a6bba75b23472",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "d92fad2ebfe859cb4be583e1c4b0275d3d211fbb853f8645be8f32f5a0646355",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "5bd41f0e664ae0d7d4479d13b7515a3402b90416b0dfe819c1f52aed4357c88b",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "b937b1825f667cb2717714d9f0e9b24e230a850a923fbcece9d5da30f0af6304",
+    "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "553641f9dfe848858093d382b867740d72de9dbef3ad110edffa799c7b8508c0",
+    "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs": "2db3ef1f8d33d70e36e1185228081404f8281487dde7474fde2738b0973a1bdf",
+    "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs": "c8e1b948b2ef5a7b110e859c0393a5680bd8e99ff517b8adf1efbf6a139a673a",
+    "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "d93010e5b86869b0cfab2186f22a1074174114b1e3fd1fb45cdb0d43a1f46925",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "4343e5b540384ce0e4c1c530e3049f15f064c8aa61a86b8b45f5a2f20b004fa7"
+  },
+  "scope": "P56T1/T2 exact darkness-only Sanity damage modifier on existing labeled DEV damage-cause producer, tier registry and source phone text. T3 battery and natural darkness drain are not implemented.",
+  "plan": [
+    "Connect accepted pure resolver in profession-action-runtime.modifySanityDamage before existing world/item layers.",
+    "Merge source-derived registry rows with T1/T2implemented and T3pending; register one P56 catalog option and actual tier wording.",
+    "Reject unsupported active-tier checkpoints and verify real commands/retry/restoration/layers.",
+    "Actual390px bothroom journeys and independent consumer review before scoped commit."
+  ],
+  "limits": [
+    "No physical phone/AR or natural darkness detection/drain claim",
+    "T3 flashlight battery pending",
+    "GrokENV_BLOCKED;0SYSTEM_VERIFIED",
+    "No persistent restart/publicrelease"
+  ],
+  "updatedAt": "2026-11-22T05:25:08.058845+00:00",
+  "sourceHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "66ad4a82cb4552e05248c12ce1c6981450800886a261bf0b508cbf1643416984",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "738169b9f2145dde5785223b1f656c8582b3aad0fc6967c58be6cbe40f68a4f4",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "f554852533ce51d87260c91fd13cbcd93d9cb162b4d56487dbc9aaa4671bb4a5",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "1e03fa2c75fea10c8f7a8bedeae639227646002c0119290f30c1fc5076066abb",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "e6318a93f72c90795130f1444721b2c4dd08ddad2fbd48103556bb4e0c8245b0",
+    "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "ea012a12991aa2948f2ca1c441f7f6d652613bd0af90b533d944d26696b757ff",
+    "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs": "c738c18de60153b349fe820bac6a62d40711f09c5afeaa58114de1ac5351b2a6",
+    "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs": "6bcb8ffdef0bcaeab7157110e40b728c76f8653077274b2f0fe4e6cc6a9e1e1e",
+    "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "52c4a0f947a4c70a829d5d80a6ac9d95aa9237f3a9f975cb386684cc73685c9c",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "e107a4fe5e60c86391c735664e730ea8fab121a6e9ba678702af426063f2f108",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.cjs": "49ecf01b8a13e99008ffdffab0d16df5d2af5c9a9588fa7260f4cce16044d0e4",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.json": "e592cd7105a03238c41dd8ceaf10884677f16cb050090220a404ce410959f44a",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.test.cjs": "8c50eb4ba3835b4309d72c7a0feeb2501a2f37f920429fe19e52fca5b2df0d06",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer-runtime.test.cjs": "f3df62e9a418d7c65b897fa5f3399917c64bcd91c9074e2892a547e03e117aa5"
+  },
+  "focused": {
+    "command": [
+      "node",
+      "--test",
+      "--test-concurrency=1",
+      "--test-reporter=tap",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs"
+    ],
+    "tests": 77,
+    "passed": 77,
+    "failed": 0,
+    "exitCode": 0,
+    "log": "ops/haunt-build/reviews/root-profession-programmer-focused.tap",
+    "logSha256": "b39145e78341f78a981678b738af057214ef03c2cf6ef53905d5447a71fe8035",
+    "priorHarnessFailure": "ops/haunt-build/reviews/root-profession-programmer-http-harness-before.tap",
+    "correction": "New HTTP test used absent /run generation. It now uses join response a.state.generation; no gameplay change."
+  }
+}

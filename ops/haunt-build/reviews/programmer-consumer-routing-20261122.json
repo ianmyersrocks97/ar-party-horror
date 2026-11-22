@@ -1,0 +1,30 @@
+{
+  "at": "2026-11-22T05:29:14.011Z",
+  "task": "Independent P007 actual consumer review: source T1/T2 Programmer darkness modifier in runtime command chain, exact tier registry/phone text, unsupportedT3 checkpoint gates, retry/authentication, fractional/layer ordering and unchanged P2. Read frozen browser evidence; no gameplay edits.",
+  "route": {
+    "status": "fulfilled",
+    "value": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"task\": \"Independent P007 actual consumer review: source T1/T2 Programmer darkness modifier in runtime command chain, exact tier registry/phone text, unsupportedT3 checkpoint gates, retry/authentication, fractional/layer ordering and unchanged P2. Read frozen browser evidence; no gameplay edits.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching\",\n    \"latencyMs\": 0.1809000000357628,\n    \"throughput\": \"5528 routes/s\"\n  },\n  \"matchedPattern\": \"keyword-fallback\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"refactor-task\",\n      \"score\": 0.2\n    },\n    {\n      \"pattern\": \"performance-task\",\n      \"score\": 0.2\n    },\n    {\n      \"pattern\": \"devops-task\",\n      \"score\": 0.18\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"security-architect\",\n    \"confidence\": 0.9,\n    \"reason\": \"Task contains keywords matching security-architect specialization\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"coder\",\n      \"confidence\": 0.8,\n      \"reason\": \"Alternative agent for coder capabilities\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.7,\n      \"reason\": \"Alternative agent for tester capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.9,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"security-architect\",\n      \"coder\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  "model": {
+    "status": "fulfilled",
+    "value": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"model\": \"opus\",\n  \"confidence\": 0.8609141914169327,\n  \"uncertainty\": 0.1549402931068523,\n  \"complexity\": 0.4160386554621849,\n  \"reasoning\": \"Complexity: 42% | Confidence: 86% | Model: opus - Most capable for complex reasoning | Cost: 1x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 1.4977391596638656\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.16792268907563024\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 181.29999935626984,\n  \"costMultiplier\": 1,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  "actual": "Existing independent Sol /root/sol_contracts subscription worker. Root gameplay files remain frozen; no new spend.",
+  "fallbackReason": "Use existing authorized independent subscription reviewer with source-contract context; Ruflo model recommendation does not authorize new provider spend."
+}

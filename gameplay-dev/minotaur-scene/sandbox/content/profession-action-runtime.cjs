@@ -4,6 +4,7 @@
 // gated by the actor's canonical professionId and selected tier.
 const A=require('./profession-actions.cjs');
 const C=require('./catalog.cjs');
+const Programmer=require('./profession-programmer.cjs');
 const ACTIONS={
   'profession-3':{action:'vanish',uses:[1,2,3],targets:['self']},
   'profession-7':{action:'scold',uses:[1,2,3],targets:['monster']},
@@ -39,7 +40,7 @@ function ability(rt,id,target){
 }
 function modifySanityDamage(rt,p,amount,cause){
   if(!Number.isFinite(amount)||amount<0)throw Error('Sanity damage must be a nonnegative number');
-  const {id,tier}=profile(p);return id==='profession-2'?amount*A.darknessSanityMultiplier(id,tier,cause):amount;
+  const {id,tier}=profile(p);if(id==='profession-56')return Programmer.modifySanityDamage({actor:p,amount,cause});return id==='profession-2'?amount*A.darknessSanityMultiplier(id,tier,cause):amount;
 }
 function modifyItemRestoration(rt,actor,recipient,type,base){
   const {id,tier}=profile(actor),tags=tagsFor(type);let out={...base};

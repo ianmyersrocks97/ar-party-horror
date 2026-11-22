@@ -1,0 +1,46 @@
+{
+  "schema": "haunt-profession-programmer-lane/1",
+  "job": "P-007-programmer-darkness",
+  "revision": "bf24ace703c9c4b00ba8d8ae98a3875f154d4ff71f8175cf783afcffdd8b0287",
+  "status": "CANDIDATE_FROZEN_FOR_INDEPENDENT_REVIEW",
+  "workspace": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "headAtFreeze": "36a00a96f386b9c1a0a02fbbbf8308a95b68236f",
+  "ownership": [
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.json",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.test.cjs",
+    "ops/haunt-build/profession-programmer-lane.json"
+  ],
+  "source": {
+    "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "masterSha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "line": 831,
+    "rowSha256": "6a023b6cf9e9c94e4f990b1409e8adb5530ff7245a72fb5b3b563fea6fddc58d",
+    "professionId": "profession-56",
+    "sourceText": "| Programmer | **Night Shift** — Your Sanity drain in darkness is reduced by 10%. | **Night Shift** — Your Sanity drain in darkness is reduced by 20%. | **Night Shift** — Your Sanity drain in darkness is reduced by 30%, and your flashlight battery lasts 10s longer per battery. | A programmer is used to being up all night in the dark — the dark costs you less Sanity, and your light lasts longer. |",
+    "statusPolicy": "Data retains status DRAFT. No runtime registration or tier promotion is claimed by this module."
+  },
+  "implemented": {
+    "tiers": [1, 2],
+    "effect": "For Sanity damage with the exact cause string 'darkness', multiply by 0.9 at T1 or 0.8 at T2. Preserve the full numeric result; there is no rounding.",
+    "noEffect": ["health damage", "dread/curse/monster/other Sanity causes", "other professions"],
+    "unsupported": "P56 T3 remains unavailable: although the source gives 0.7 and +10 seconds per flashlight battery, no authoritative battery lifetime/expiry consumer exists. An attempted P56 T3 darkness resolution throws and applies no reduction."
+  },
+  "api": {
+    "export": "modifySanityDamage({ actor, kind='sanity', amount, cause }) -> amount",
+    "behavior": "Pure, stateless resolver. Root may call it from profession-action-runtime.modifySanityDamage after supplying the trusted actor profile, cause, and pre-layer amount. It does not mutate state, add rounding, infer room darkness, or produce a darkness drain.",
+    "existingConsumer": "runtime.cjs damage -> profession-action-runtime.modifySanityDamage; existing cause 'darkness' is a simulated labeled stimulus. Root must not claim natural darkness, physical phone, or battery behavior from this module. Existing P2 remains unchanged."
+  },
+  "verification": {
+    "command": "node --test gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.test.cjs",
+    "result": { "tests": 5, "passed": 5, "failed": 0 },
+    "coverage": ["source/master and exact row hash", "10%/20% values", "fractional multiplication without rounding", "zero", "other causes/kinds/classes unchanged", "invalid values and unavailable P56 T3 fail closed", "no input mutation", "existing P2 darkness policy unchanged"]
+  },
+  "fileSha256": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.cjs": "49ecf01b8a13e99008ffdffab0d16df5d2af5c9a9588fa7260f4cce16044d0e4",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.json": "e592cd7105a03238c41dd8ceaf10884677f16cb050090220a404ce410959f44a",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.test.cjs": "8c50eb4ba3835b4309d72c7a0feeb2501a2f37f920429fe19e52fca5b2df0d06"
+  },
+  "integrationState": "Not registered or wired; focused module evidence only. Independent review and root-owned runtime/registry/tier integration remain pending."
+}

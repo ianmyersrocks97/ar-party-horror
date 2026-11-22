@@ -5,7 +5,7 @@ function rig(scenario='H6-02.light-ritual',players=[['a','profession-1'],['b','p
 const moveTo=(rt,id,destination)=>{const start=rt.state.players[id].nodeRole,edges=require('../contract.cjs').edges,q=[[start,[]]],seen=new Set([start]);while(q.length){const[at,path]=q.shift();if(at===destination){for(const node of path)rt.move(id,node);return;}for(const[a,b]of edges){const next=a===at?b:b===at?a:null;if(next&&C.roles.includes(next)&&!seen.has(next)){seen.add(next);q.push([next,[...path,next]]);}}}throw Error('No path');};
 const item=(rt,id,itemId,target='self')=>{const node=rt.state.items[itemId].nodeRole;moveTo(rt,id,node);if(target.startsWith('player:'))rt.state.players[target.slice(7)].nodeRole=node;rt.acquire(id,itemId);return rt.use(id,itemId,target);};
 test('catalog publishes 35 professions, 21 source-backed T1 abilities/passives, and capacities',()=>{
-  assert.equal(C.professions.length,36);assert.equal(P.professions.length,21);for(const p of P.professions){assert.ok(p.effect);assert.match(p.status,/LOCKED T1/);}
+  assert.equal(C.professions.length,37);assert.equal(P.professions.length,21);for(const p of P.professions){assert.ok(p.effect);assert.match(p.status,/LOCKED T1/);}
   assert.equal(C.professions.find(x=>x.id==='profession-1').capacity,4);assert.equal(C.professions.find(x=>x.id==='profession-100').capacity,3);assert.equal(P.capacity({classId:'profession-100'}),3);
   assert.deepEqual(P.professions.filter(x=>x.ability).map(x=>[x.sourceId,x.ability.targets[0]]),[[11,'objective'],[22,'teammate'],[24,'objective'],[26,'unclaimed-item'],[71,'teammate'],[90,'objective'],[94,'room'],[99,'boss']]);
 });

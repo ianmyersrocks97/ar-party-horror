@@ -1,0 +1,120 @@
+{
+  "schema": "sol-profession-programmer-module-review/v1",
+  "at": "2026-11-22T05:14:36.007315+00:00",
+  "reviewer": "Sol independent source/module reviewer",
+  "workspace": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "36a00a96f386b9c1a0a02fbbbf8308a95b68236f",
+  "verdict": "ACCEPTED_SCOPED_P007_T1_T2_PURE_MODULE",
+  "findings": [],
+  "source": {
+    "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "line": 831,
+    "rowSha256": "6a023b6cf9e9c94e4f990b1409e8adb5530ff7245a72fb5b3b563fea6fddc58d",
+    "rowText": "| Programmer | **Night Shift** \u2014 Your Sanity drain in darkness is reduced by 10%. | **Night Shift** \u2014 Your Sanity drain in darkness is reduced by 20%. | **Night Shift** \u2014 Your Sanity drain in darkness is reduced by 30%, and your flashlight battery lasts 10s longer per battery. | A programmer is used to being up all night in the dark \u2014 the dark costs you less Sanity, and your light lasts longer. |",
+    "UTF8SourceTextEqualsData": true,
+    "status": "DRAFT preserved"
+  },
+  "candidate": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.cjs": "49ecf01b8a13e99008ffdffab0d16df5d2af5c9a9588fa7260f4cce16044d0e4",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.json": "e592cd7105a03238c41dd8ceaf10884677f16cb050090220a404ce410959f44a",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.test.cjs": "8c50eb4ba3835b4309d72c7a0feeb2501a2f37f920429fe19e52fca5b2df0d06"
+  },
+  "acceptedScope": [
+    "P56 T1 exact darkness Sanity amount*0.9; T2 amount*0.8, with direct fractional multiplication and no rounding.",
+    "Other causes/kinds/classes unchanged. Unsupported P56 tiers reject only targeted darkness Sanity resolution; health/unrelated causes still pass through. Inputs validated before resolution.",
+    "No mutation of immutable nested actor/request; deeply frozen DATA; CommonJS import compatible. Existing P2 darkness function identity and values unchanged.",
+    "T3 remains pending full flashlight battery lifetime consumer; no partialT3 tier availability promoted."
+  ],
+  "validation": {
+    "authorSuiteExecutedBySol": {
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "exit": 0,
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.test.cjs"
+      ]
+    },
+    "independent": {
+      "groups": 4,
+      "pass": 4,
+      "exit": 0,
+      "numericCrossProductCases": 1760,
+      "invalidBoundaryRejectCases": 30,
+      "results": [
+        {
+          "name": "exact UTF8 source row and immutable imported data",
+          "passed": true,
+          "UTF8Exact": true,
+          "T3Pending": true,
+          "deepImmutable": true
+        },
+        {
+          "name": "valid cross-product keeps direct fractional arithmetic and exact cause boundary",
+          "passed": true,
+          "cases": 1760,
+          "noRounding": true,
+          "defaultSanity": true
+        },
+        {
+          "name": "invalid tiers, kinds and amount profiles fail closed while unrelated causes pass through",
+          "passed": true,
+          "rejects": 30,
+          "unsupportedT3DarknessRejected": true,
+          "unrelatedCauseUnaffected": true
+        },
+        {
+          "name": "pure immutable request leaves nested actor unchanged and P2 import policy untouched",
+          "passed": true,
+          "noInputMutation": true,
+          "P2Parity": true,
+          "CommonJSCompatible": true
+        }
+      ],
+      "harnessErrors": 0
+    }
+  },
+  "freeze": {
+    "watchedCount": 5,
+    "before": {
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.cjs": "49ecf01b8a13e99008ffdffab0d16df5d2af5c9a9588fa7260f4cce16044d0e4",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.json": "e592cd7105a03238c41dd8ceaf10884677f16cb050090220a404ce410959f44a",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.test.cjs": "8c50eb4ba3835b4309d72c7a0feeb2501a2f37f920429fe19e52fca5b2df0d06"
+    },
+    "after": {
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.cjs": "49ecf01b8a13e99008ffdffab0d16df5d2af5c9a9588fa7260f4cce16044d0e4",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.json": "e592cd7105a03238c41dd8ceaf10884677f16cb050090220a404ce410959f44a",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.test.cjs": "8c50eb4ba3835b4309d72c7a0feeb2501a2f37f920429fe19e52fca5b2df0d06"
+    },
+    "sourceChanges": [],
+    "excluded": "I007 spatial repair files are unimported and excluded. No gameplay/source dependency changed.",
+    "receiptCorrection": "Parent dispatch transposed JSON/test labels; actual named files match frozen author ledger. Parent confirmed correction without byte changes."
+  },
+  "evidence": {
+    "probe": "ops/haunt-build/reviews/sol-profession-programmer-module-probe.cjs",
+    "probeSha256": "7306d68d5237292c61657c30d9fad049ce3e0881e7e8a1927292c58a0deb07b7",
+    "commandLog": "ops/haunt-build/reviews/sol-profession-programmer-module-command.log",
+    "commandLogSha256": "9cc8187f8792866689a3fdeb14df91fa2c5b76ccf7a00ed2b3ee12705d2055b6",
+    "authorLedger": "ops/haunt-build/profession-programmer-lane.json",
+    "authorLedgerSha256": "5153873231d8317f1431da128bd4273181b63b243c13634c7dee125cc5037749",
+    "selection": "ops/haunt-build/reviews/terra-p007-selection.json",
+    "selectionSha256": "e93cc249134e45728d64e59aac34fdb5beb18a34a38014350c3f416fe1877c58",
+    "routing": "ops/haunt-build/reviews/programmer-review-routing-20261122.json"
+  },
+  "limits": [
+    "Pure module only; runtime damage-pipeline hook, registry, tier unlock, UI and phone behavior not accepted yet.",
+    "Exact cause darkness is supplied by trusted producer; current repository darkness stimulus is simulated, not proof of natural/physical darkness drain.",
+    "T3 flashlight battery +10s remains PENDING_DEPENDENCY; no whole-profession/roster/full-haunt claim.",
+    "No gameplay/queue edits, services or deploy. Grok ENV_BLOCKED; no SYSTEM_VERIFIED claim."
+  ]
+}

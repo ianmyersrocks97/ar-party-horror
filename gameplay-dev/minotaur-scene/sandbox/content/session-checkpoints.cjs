@@ -28,7 +28,7 @@ function validate(r){
     if(![p.health,p.sanity,p.coins].every(Number.isFinite)||p.health<0||p.health>100||p.sanity<0||p.sanity>100||p.coins<0)throw Error('Invalid checkpoint stats');
     if(p.profileSource!=='lab-fixture')throw Error('Only isolated lab profiles may be saved by this route');
     P.deserializeProgression(p.progression);
-    if(![1,2,3].includes(p.professionTier)||p.professionTier>P.effectTier(p.progression,p.classId))throw Error('Invalid checkpoint tier');
+    if(![1,2,3].includes(p.professionTier)||!C.professions.find(c=>c.id===p.classId)?.availableTiers.includes(p.professionTier)||p.professionTier>P.effectTier(p.progression,p.classId))throw Error('Invalid checkpoint tier');
     for(const id of p.inventory)if(s.items[id]?.owner!==p.id)throw Error('Checkpoint inventory owner mismatch');
   }
   for(const definition of C.instanceIds){const it=s.items[definition.id],type=C.itemDefinition(definition.typeId);if(!it||it.id!==definition.id||it.typeId!==definition.typeId||!C.roles.includes(it.nodeRole)||!Number.isInteger(it.uses)||it.uses<0||it.uses>type.uses||typeof it.spent!=='boolean'||it.spent!==(it.uses===0)||!Number.isFinite(it.readyAt)||it.owner!==null&&(!s.players[it.owner]||!s.players[it.owner].inventory.includes(it.id)))throw Error('Invalid checkpoint item');}
