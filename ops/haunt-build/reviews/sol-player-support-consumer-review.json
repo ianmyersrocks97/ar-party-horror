@@ -1,0 +1,169 @@
+{
+  "schema": "sol-player-support-consumer-review/v1",
+  "at": "2026-11-22T06:35:32.668939+00:00",
+  "reviewer": "Sol independent source/actual consumer reviewer; existing authorized lane",
+  "verdict": "ACCEPTED_SCOPED_DEV_CONSUMER_D202_D245",
+  "findings": [],
+  "workspace": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "headBefore": "ea63016e2c5111b54643fd59a84c155520447317",
+    "headAtWatchFinished": "ea63016e2c5111b54643fd59a84c155520447317"
+  },
+  "scope": "Two DRAFT I008 items through actual runtime, central status producers, authenticated HTTP, checkpoint/layout and emulated phone UI. No whole-haunt or physical panic detector proof.",
+  "reviewInput": {
+    "frozenReceipt": "ops/haunt-build/test_runs/i008-frozen-consumer-receipt-20261122/root-player-support-integration.json",
+    "sha256": "4dd5ce561c921c0c2a8f1ebc9eee922ef393eedfa4964aa52d85dbd371094136",
+    "sourceHashes": {
+      "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "15f33080f009583a3030b9b1935ead9506fbf5b369fc7e6b4668ffdf66fe28fe",
+      "gameplay-dev/minotaur-scene/sandbox/content/index.html": "b286f01c1a32458d7da114c5ac4d11747c2f22bf9589f967d977622b475070fa",
+      "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "11df1bd020c94522a95448f33e6dc83eec19063b22e7e380d7c27fb664f92602",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "b38e17f8cf8edb75e8152a989e710436ed2cfb282c749592ee965a489553e125",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "791d752e779acc4a8ba2b442adb9d4cd30eb74edbed22e7309789a2e382f054d",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "29317a7aa036c028b58cc9dbc7960c7ede7593784e666e1dee3d51c1f60b31d2",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "cf0b557702d74be50797406b171dc7827282054d8abd466c411db5d525042b7f",
+      "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "76838d14262b16caeb77565c32d0808b1b0cb63e019e2d755d88e36808e715e1",
+      "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "2169fcc639fd4cedc811aedbd5f0ab99ca98b0c0ebb5b67caf065139a3743bd6",
+      "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "42cc1ff4214a59a0ea9241540fba45b9e8c439d4a9c0ab779f68fd91c8df1eca",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "3531574e8be8e8494b0a7ae4b725f93ab737db740d875ec244d5da68c1cca4f1",
+      "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "60d411c8f36133dec61c1fceecf2296763643dfb8cd616c6d27597133cd19da1",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs": "b52a79b1f07b5c8c17ca396e50b4da1accec692cc587bbcd05a5816c8ee7a83a",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-runtime.test.cjs": "1d008a259e4e65ff462c9659e3eb501c5d886bf5b24e9bc316e610ffa1eada4f",
+      "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "3161606a5bfcec4c6f1d07dbf1810f4132cc0a07a34588ac8901758abb2f50c9",
+      "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "b22bb8dd6bb07bd3df325d894b160817d97f278901156dba484a4f237b89cb2e",
+      "gameplay-dev/minotaur-scene/sandbox/content/spatial-items-runtime.test.cjs": "78038c3a061aea5552e7eaa64d5bf2c157f3354351644fd0c36aa0ed67749dc6",
+      "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.cjs": "cdc46a1d0095943688f52fd4a545da4513c1170e07d23d57392a3185ce939b3e",
+      "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.json": "3ed59a33c0c6f1806f43e613ed208a7f088d124967df65a1a6548b6ca6957688",
+      "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.test.cjs": "2d8f42d192807582838e14efa629791f10dbd6c7a3a593de0f080aa7d6f87da8",
+      "gameplay-dev/minotaur-scene/sandbox/content/player-support-runtime.test.cjs": "adca200300136a215f3f206dd7153310937b952bbc1eb3b9cb800efd9854c910"
+    }
+  },
+  "source": {
+    "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+    "sha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+    "status": "DRAFT",
+    "rows": [
+      {
+        "id": "D202",
+        "line": 61,
+        "rowSha256": "b24621db074c8eb36f1fbbe728c4d8a7fbc548044b95076a70c25270f096a4be",
+        "accepted": "Activation pulse: every other connected teammate at actor's anchor gets10Sanity plus existing giver healing bonus and20s panic protection. Includes downed without revival; excludes self/disconnected/foreign/far.2uses,10Sanity,30sCD. Does not clear existing panic."
+      },
+      {
+        "id": "D245",
+        "line": 157,
+        "rowSha256": "07107b7cf5d58b08615f5272cfd5d466a62dd3bc7152ce4fb7e07f375baef47a",
+        "accepted": "Clear exactly one active self curse across existing World/custom stores. No curse/invalid/expired/foreign phase costs nothing.2uses,10Sanity,30sCD; no invented general affliction removal."
+      }
+    ]
+  },
+  "moduleAmendment": {
+    "previousAccepted": "3b2ccc53fdec54fd4495691e1dd3bd12f238a3cc1b1303d9c85eec0d7d1405a5",
+    "reviewedNow": "cdc46a1d0095943688f52fd4a545da4513c1170e07d23d57392a3185ce939b3e",
+    "change": "One-line canApplyStatus change: validate context separately from RUNNING. Existing guard state plus invalid context fails closed; valid STOP remains unguarded. Full diff retained in raw log.",
+    "evidence": "Both real stores reject protected panic under invalid physical-room context and rollback; valid STOP/temporary clear release guard. Historical root red2 and188/191 evidence retained."
+  },
+  "acceptedConsumerClauses": [
+    "World.use routes whole atomic PlayerSupport.use without generic precharge. Runtime records successful signature immediately after return, before event/afterItemUse/snapshot.",
+    "Eight both-room item/event-or-snapshot failure cases preserve paid retry identity and exactly one charge after cooldown; mismatched duplicate rejects.",
+    "Post-healing callback reset invalidates authority with no charge or paid signature; same command succeeds after callback removed.",
+    "World.applyStatus, Cleanse.recordStatus and public DEV panic path honor guard before D147 passive consumption; old panic and non-panic remain.",
+    "Exclusive20s expiration and final commit-based source deadlines work under ordinary advancing clocks. Dropping the source item does not cancel prior activation pulse.",
+    "D245 eligibility excludes no curse, expired, other-subject and foreign-phase statuses. Exactly one current self World curse removed; remaining custom curse and unrelated panic survive.",
+    "Raw support state stripped; derived projection only for current-epoch authenticated owner. Actual peer/anonymous/stale/resumed-epoch and forged player fields tested.",
+    "Checkpoint strict source/context/time validation preserves absolute expiry, paid resources and retry ledger through proper unpack/join.",
+    "Explicit World.temporaryClear moves existing guard data to new phase without refund; STOP/fresh session clears temporary protection.",
+    "Exact102 placements migrate to104 in memory; old102 records preserved and file unchanged until Save."
+  ],
+  "execution": {
+    "focused": {
+      "executedBy": "Sol",
+      "commandReceipt": "ops/haunt-build/reviews/root-player-support-focused-v2-command.json",
+      "command": "16-file node --test --test-concurrency=1 --test-reporter=tap command rerun verbatim",
+      "passed": 191,
+      "failed": 0,
+      "exitCode": 0
+    },
+    "independent": {
+      "executedBy": "Sol",
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "ops/haunt-build/reviews/sol-player-support-consumer-probe.cjs"
+      ],
+      "groups": 12,
+      "passed": 12,
+      "failed": 0,
+      "exitCode": 0,
+      "counts": {
+        "failureRetryCases": 8,
+        "actualHttpRooms": 2,
+        "checkpointRestoreRooms": 2,
+        "old102MigrationRooms": 2,
+        "advancingClockItemRoomCases": 4
+      }
+    },
+    "harnessHistory": {
+      "initial": "8/10; two reviewer expectation errors retained with raw log and initial full probe bytes.",
+      "corrections": [
+        "Root tick already removes foreign-phase custom status; remaining current custom curse count corrected2->1, preserving exact one-clear assertion.",
+        "Actor/token mismatch denies with401, not guessed403; unchanged stock assertion retained."
+      ],
+      "final": "Corrected10/10 then expanded12/12; no gameplay/source requirement weakened."
+    }
+  },
+  "browser": {
+    "executedBy": "Terra",
+    "independentlyRerunBySol": false,
+    "result": "2/2 actual390x844 headless room journeys",
+    "receipt": "ops/haunt-build/reviews/terra-player-support-browser.json",
+    "receiptSha256": "7754d5cdbf22967d2dc549e97d3b78abb2ce75b14b7ca8df2277507d3bcb042a",
+    "test": {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.browser.test.cjs",
+      "sha256": "b96b536cfff9ab8c1d60dd35e35d6598857ed610aa92493b5c41cadc68456b4e"
+    },
+    "finalTap": "ops/haunt-build/test_runs/browser-player-support/run-06.tap",
+    "tapSha256": "dd5396b87f54900aeeb343183da54417d249a4a9b0588a97201f9b3ea3a16b97",
+    "tapEncoding": "UTF-16LE BOM independently decoded2pass0fail",
+    "artifactsVerified": 64,
+    "productionHashesVerified": 21,
+    "sourceChanges": [],
+    "viewed": [
+      "minotaur-room-a-recipient-guard.png",
+      "minotaur-room-b-grinder-used.png"
+    ],
+    "visualAssessment": "Readable recipient-only20s guard. RoomB Grinder shows one use left, no active curse, disabled action after use.",
+    "limits": [
+      "Emulation, not physical phone",
+      "Browser reload uses live in-memory runtime; proper checkpoint unpack independently covered semantically",
+      "Server-only future clock injection makes roomB captured remaining cooldown exceed nominal30s; no ordinary-wall-clock defect inferred from that harness screenshot. Source cooldown verified semantically."
+    ]
+  },
+  "limits": [
+    "Future panic producers must route central admission; no physical panic detector",
+    "No autonomous campaign phase producer tested: explicit trusted World.temporaryClear only",
+    "Pre-existing shared World curse/panic targeting data deliberately retained; newly private support data remains viewer-only",
+    "No Grok verdict (ENV_BLOCKED), SYSTEM_VERIFIED/full-item/full-haunt/whole-roster/deployment claim"
+  ],
+  "freeze": {
+    "watchedSourceCount": 76,
+    "changes": [],
+    "exactInventories": "Raw command log header hashesBefore, AFTER_FOCUSED and AFTER_INDEPENDENT_AND_BROWSER hold all76 exact SHA256 entries. Root21 also embedded above. All unchanged at captured watch-finish time.",
+    "browserEvidence": "All64 artifacts and frozen browser test hashes verified; browser21 source before/after maps equal frozen root21.",
+    "watchFinishedNotifiedBeforeSeal": true,
+    "exclusions": "Isolated P008/Queen changes; browser file excluded while authored, verified after Terra freeze."
+  },
+  "evidence": {
+    "probe": {
+      "path": "ops/haunt-build/reviews/sol-player-support-consumer-probe.cjs",
+      "sha256": "f7da089ed0c8b9037f3a438850af51f23e77375875b21993210076729361628a"
+    },
+    "rawCommandLog": {
+      "path": "ops/haunt-build/reviews/sol-player-support-consumer-command.log",
+      "sha256": "09e233c6e95dde6270d9459c6ba350e8ca08006cbc3f0e2e05fb44cd0d421df6"
+    }
+  },
+  "reviewerMutations": "Only new assigned review/probe/log. No gameplay/test/queue/service/historical evidence changes."
+}

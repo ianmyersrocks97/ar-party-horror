@@ -12,7 +12,7 @@ test('full roster API separates source entries from executable item and professi
   const roster=await response.json();
   assert.deepEqual(roster.items.filter(x=>x.playable).map(x=>x.id).sort(),C.itemTypes.map(x=>x.id).sort());
   assert.deepEqual(roster.professions.filter(x=>x.playable).map(x=>x.id).sort(),C.professions.map(x=>x.id).sort());
-  assert.equal(roster.summary.playableItemTypes,75);assert.equal(roster.summary.playableProfessions,37);
+  assert.equal(roster.summary.playableItemTypes,77);assert.equal(roster.summary.playableProfessions,37);
   const grandfather=roster.professions.find(x=>x.id==='profession-8');
   assert.deepEqual(grandfather.runtimeCoverage.availableTiers,[1,2,3]);
   assert.equal(grandfather.runtimeCoverage.independentlyAccepted,false);

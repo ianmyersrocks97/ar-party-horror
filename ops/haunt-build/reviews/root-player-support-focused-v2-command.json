@@ -1,0 +1,26 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "--test-concurrency=1",
+    "--test-reporter=tap",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-runtime.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-integration.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items-runtime.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-runtime.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs"
+  ],
+  "exitCode": 0,
+  "logSha256": "abe20f22c7399cb9c845baf40883fba7c14e3ef5a36aebfe2428a9d97803d0e0"
+}

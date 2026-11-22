@@ -1,0 +1,39 @@
+{
+  "schema": "player-support-items/1",
+  "sourceSha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+  "status": "DRAFT",
+  "items": [
+    {
+      "id": "D202",
+      "name": "Loyalty Bandana",
+      "operation": "anchor_rally_panic_guard",
+      "uses": 2,
+      "sanityCost": 10,
+      "cooldownMs": 30000,
+      "sanityDelta": 10,
+      "durationMs": 20000,
+      "status": "DRAFT",
+      "source": {
+        "file": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+        "line": 61,
+        "rowSha256": "b24621db074c8eb36f1fbbe728c4d8a7fbc548044b95076a70c25270f096a4be",
+        "text": "| D202 | Loyalty Bandana | Cartel / Hood Brotherhood | Rally — wave the colors: every teammate at your anchor gains +10 Sanity and cannot be panicked for 20s. | 2 | 20s / 30s | 10 | Any / A7, A12 | Panic, traitor doubt, hive fear | Unique (rally) | Colors tell your people where you stand, so waving them to rally your crew is the same gesture as flying them on the block. | new-beliefs-master L49 |"
+      }
+    },
+    {
+      "id": "D245",
+      "name": "Grinder",
+      "operation": "clear_one_self_curse",
+      "uses": 2,
+      "sanityCost": 10,
+      "cooldownMs": 30000,
+      "status": "DRAFT",
+      "source": {
+        "file": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+        "line": 157,
+        "rowSha256": "07107b7cf5d58b08615f5272cfd5d466a62dd3bc7152ce4fb7e07f375baef47a",
+        "text": "| D245 | Grinder | Stoner / Philosophy | Grind — grind it down: break one curse/affliction into dust, clear one curse from yourself. | 2 | Instant / 30s | 10 | Demon, Ghost / A6 Ritual | Curse, affliction | Canonical Cleanse | A grinder turns buds to dust, so grinding a curse down to dust is the same motion. | new-beliefs-master L340 |"
+      }
+    }
+  ]
+}

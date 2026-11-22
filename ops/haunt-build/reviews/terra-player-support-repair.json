@@ -1,0 +1,50 @@
+{
+  "schema": "haunt-build/player-support-repair/1",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "7bd0d39077c5da0e405d5db3e30dd7509b1779c6",
+  "status": "FROZEN_PENDING_INDEPENDENT_RETEST",
+  "before_archive": {
+    "ops/haunt-build/test_runs/player-support-before-repair-20261122/player-support-items.cjs": "1dcd5769f87032bef13bf4daf55b113091451b8efe9be7bba8b89056fdcac884",
+    "ops/haunt-build/test_runs/player-support-before-repair-20261122/player-support-items.test.cjs": "087cac780f82041963aee32b38ac8eb33ce5aaf04540f00d43d8266092f2d13c"
+  },
+  "after": {
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.cjs": "3b2ccc53fdec54fd4495691e1dd3bd12f238a3cc1b1303d9c85eec0d7d1405a5",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.test.cjs": "2d8f42d192807582838e14efa629791f10dbd6c7a3a593de0f080aa7d6f87da8",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.json": "3ed59a33c0c6f1806f43e613ed208a7f088d124967df65a1a6548b6ca6957688"
+  },
+  "original_evidence": {
+    "ops/haunt-build/reviews/sol-player-support-module-review.json": "207b9c853cf493478ed094bf88fe801ffdb230fee4bd158c75acf83d39519c66",
+    "ops/haunt-build/reviews/sol-player-support-module-probe.cjs": "e0dd50f317187221f2bbb4ac22c98085a845e2b5ee5f65437295ae6852832d72",
+    "ops/haunt-build/reviews/sol-player-support-module-command.log": "57c1ab6026a9c7eab2d0958b7b7a968ce86561519238fecb2f529d4792822fd9",
+    "ops/haunt-build/items-player-support-lane.json": "c569859c647d66ef78fb79ffdb5afec38bdbee54b50bd410cb6dc186a8dfc4ed"
+  },
+  "raw_logs": {
+    "ops/haunt-build/reviews/terra-player-support-repair-baseline.tap": "43784a0e48bebe98c9472b8410c7ad5bfeffba30995c5536fec27e0350f9e9c4",
+    "ops/haunt-build/reviews/terra-player-support-repair-focused.tap": "d2d2163efb633d69eee5fb5fbb0fa2c71878b1281f18bcaf9c86b99f02cad975",
+    "ops/haunt-build/reviews/terra-player-support-repair-world.tap": "600e98cca8a98757cb3139cf988527715664f106d68d07931265f4f219bef381"
+  },
+  "source_and_dependency_hashes": {
+    "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+    "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441"
+  },
+  "baseline_command": "node --test --test-concurrency=1 --test-reporter=tap ops/haunt-build/reviews/sol-player-support-module-probe.cjs",
+  "baseline_result": "11/11 groups including two intentionally reproduced defects; pass means defect confirmation, not acceptance.",
+  "repair": [
+    "D245 adopts the selected active curse from final validated commit instant, preserving an expired earlier candidate rather than charging without clearing a live curse.",
+    "Prepared plans bind ordered recipient identities; final post-bonus check revalidates reset version, runtime state, room, actor, item and each recipient identity as well as fingerprint, clock and cost."
+  ],
+  "validation": [
+    {
+      "command": "node --test --test-concurrency=1 --test-reporter=tap gameplay-dev/minotaur-scene/sandbox/content/player-support-items.test.cjs gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.test.cjs",
+      "result": "36 passed, 0 failed"
+    },
+    {
+      "command": "node --test --test-concurrency=1 --test-reporter=tap gameplay-dev/minotaur-scene/sandbox/content/world-effects.test.cjs gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs",
+      "result": "32 passed, 0 failed"
+    }
+  ],
+  "tests": "Both rooms: 1000/1001/1002 advancing-clock fallback across two status stores; reset, equal room clone, equal recipient clone during callbacks each reject without cost; equal recipient clone before apply also rejects. Prior lifecycle, guard expiry, valid advancement and restore retained.",
+  "integration_boundary": "Standalone module only. Root must integrate actual use/command retry, panic admission across all producers, checkpoint and private projection; no shared changes here."
+}

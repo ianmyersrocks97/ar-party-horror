@@ -8,6 +8,7 @@ const Wards = require('./ward-items.cjs');
 const Robots = require('./robot-runtime.cjs');
 const Truth = require('./truth-reveal-items.cjs');
 const Spatial = require('./spatial-items.cjs');
+const PlayerSupport = require('./player-support-items.cjs');
 const TattooWarning = require('./profession-warning.cjs');
 const Tracking = require('./profession-tracking.cjs');
 const Cleanse = require('./status-cleanse-items.cjs');
@@ -99,7 +100,7 @@ function setup(rt) {
 }
 function tick(rt) {
   if (!rt?.state || rt.state.lifecycle !== 'RUNNING') return 0;
-  const worldRemoved = W.tickWorldEffects(rt) + Wards.tick(rt) + Cleanse.tick(rt) + Truth.tick(rt) + Spatial.tick(rt);
+  const worldRemoved = W.tickWorldEffects(rt) + Wards.tick(rt) + Cleanse.tick(rt) + Truth.tick(rt) + Spatial.tick(rt) + (rt.state.playerSupportI008 ? PlayerSupport.tick(rt) : 0);
   const state = config(rt), before = state.externalStatuses.length;
   state.externalStatuses = state.externalStatuses.filter(x => !Number.isFinite(x.expiresAt) || rt.now() < x.expiresAt);
   return worldRemoved + before - state.externalStatuses.length;
@@ -112,6 +113,7 @@ function temporaryClear(rt) {
   Cleanse.reset(rt);
   if (rt.state.truthRevealItems) Truth.reset(rt);
   if (rt.state.spatialItemsI007) Spatial.reset(rt);
+  if (rt.state.playerSupportI008) PlayerSupport.reset(rt);
   if (rt.state.professionTracking) Tracking.reset(rt);
   for (const [id, state] of Object.entries(progress)) rt.state.items[id].worldEffectState = state;
   const state = config(rt);
@@ -203,6 +205,10 @@ function use(rt, id, itemId, target) {
   running(rt);
   const actor = player(rt, id), item = rt.state.items?.[itemId];
   if (!item || item.id !== itemId || item.owner !== id || !Array.isArray(actor.inventory) || !actor.inventory.includes(itemId)) fail('Item not owned');
+  if (C.itemDefinition(item.typeId)?.playerSupportEffect) {
+    PlayerSupport.use(rt, { actorId: id, itemId, target });
+    return true;
+  }
   if (C.itemDefinition(item.typeId)?.spatialEffect) {
     Spatial.use(rt, { actorId: id, itemId, target });
     return true;
@@ -375,10 +381,24 @@ function stimulus(rt, id, action, payload = {}) {
 function glowing(rt, actorId) {
   return Boolean(Cleanse.snapshot(rt, actorId)?.effects.some(effect => effect.kind === 'glow-scent' && effect.subjectId === actorId));
 }
+function playerSupportSnapshot(rt, id) {
+  const data = rt.state.playerSupportI008, actor = rt.state.players?.[id], empty = { panicGuard: null, selfCurseAvailable: false };
+  if (actor?.id !== id || actor.connected !== true || rt.state.lifecycle !== 'RUNNING') return empty;
+  const hasGrinder = actor.inventory?.some(itemId => rt.state.items?.[itemId]?.typeId === 'D245' && rt.state.items[itemId].owner === id);
+  if (!data && !hasGrinder) return empty;
+  const now = rt.now();
+  if (!PlayerSupport.validateState({ state: rt.state, room: rt.room, now: () => now }, data)) return empty;
+  const phase = rt.state.extensions?.campaign?.phaseId ?? rt.state.campaign?.phaseId ?? rt.state.phaseId ?? rt.state.id;
+  const statuses = [...(rt.state.worldEffects?.statuses || []), ...(rt.state.statusCleanseItems?.statuses || [])];
+  const selfCurseAvailable = Boolean(hasGrinder && statuses.some(s => s.subjectType === 'player' && s.subjectId === id && s.type === 'curse' && (!s.phaseId || s.phaseId === phase) && (!Number.isFinite(s.expiresAt) || now < s.expiresAt)));
+  const expiresAt = Math.max(0, ...(data?.guards || []).filter(g => g.subjectId === id).map(g => g.expiresAt));
+  return { panicGuard: expiresAt > now ? { sourceId: 'D202', remainingMs: expiresAt - now } : null, selfCurseAvailable };
+}
 function publicSnapshot(rt, state, viewerId) {
   delete state.statusCleanseItems;
   delete state.truthRevealItems;
   delete state.spatialItemsI007;
+  delete state.playerSupportI008;
   delete state.professionTracking;
   delete state.overlayTruth;
   if (state.worldEffects) delete state.worldEffects.overlayTruth;
@@ -386,6 +406,7 @@ function publicSnapshot(rt, state, viewerId) {
     delete actor.cleanse;
     delete actor.truthReveal;
     delete actor.spatialReveal;
+    delete actor.playerSupport;
     delete actor.tattooWarning;
     delete actor.hunterTrail;
     if (actor.id !== viewerId && actor.world) {
@@ -408,6 +429,7 @@ function publicSnapshot(rt, state, viewerId) {
     state.players[viewerId].tattooWarning = TattooWarning.snapshot(rt, viewerId);
     state.players[viewerId].hunterTrail = Tracking.snapshot(rt, viewerId);
     state.players[viewerId].spatialReveal = Spatial.snapshot(rt, viewerId);
+    state.players[viewerId].playerSupport = playerSupportSnapshot(rt, viewerId);
   }
   return state;
 }

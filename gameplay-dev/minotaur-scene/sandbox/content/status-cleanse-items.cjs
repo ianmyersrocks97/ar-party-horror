@@ -250,13 +250,13 @@ function canApplyStatus(rt,{subjectId,type}) {
   requireRunning(rt);
   if (!STATUS_TYPES.has(type) || typeof subjectId!=='string') fail('Invalid typed status query');
   if (!rt.state.players?.[subjectId]) fail('Unknown typed status target');
-  return true;
+  return require('./player-support-items.cjs').canApplyStatus(rt,{subjectType:'player',subjectId,type});
 }
 function beforeIncomingStatus(rt,{subjectId,type,sourceId}) {
   requireRunning(rt);
   if (!STATUS_TYPES.has(type) || typeof subjectId!=='string' || typeof sourceId!=='string') fail('Invalid incoming typed status');
   if (!rt.state.players?.[subjectId]) fail('Unknown mind-effect target');
-  if (!canApplyStatus(rt,{subjectId,type})) return {blocked:true,sourceId:'D146',reason:'phase-panic-guard'};
+  if (!canApplyStatus(rt,{subjectId,type})) return {blocked:true,sourceId:'D202',reason:'rally-panic-guard'};
   const item=Object.values(rt.state.items||{}).find(x=>x.owner===subjectId&&x.worn===true&&IMPLEMENTED.has(x.typeId)&&['D147','D150'].includes(x.typeId)&&x.uses>0&&!x.spent&&ITEMS.get(x.typeId).allowedStatuses.includes(type));
   if (!item) return {blocked:false};
   const wearer=rt.state.players[subjectId], row=ITEMS.get(item.typeId);

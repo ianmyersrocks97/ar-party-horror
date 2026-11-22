@@ -82,6 +82,7 @@ function isAnchorClean(rt, anchorId) {
 function canApplyStatus(rt, { subjectType, subjectId, type }) {
   if (!STATUS_TYPES.has(type)) fail(`Unknown world status type: ${type}`);
   validateSubject(rt, subjectType, subjectId);
+  if (subjectType === 'player' && type === 'panic' && !require('./player-support-items.cjs').canApplyStatus(rt, { subjectType, subjectId, type })) return false;
   if (subjectType === 'player' && type === 'panic' && statusList(rt).some(x => x.subjectType === 'player' && x.subjectId === subjectId && x.type === 'panic-guard' && active(rt, x))) return false;
   if (subjectType === 'anchor' && CLEAN_TYPES.has(type) && isAnchorClean(rt, subjectId)) return false;
   return true;

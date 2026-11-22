@@ -4,7 +4,7 @@ const C=require('./catalog.cjs'),S=require('./storage.cjs'),P=require('./progres
 const {ContentRuntime}=require('./runtime.cjs');
 const clone=x=>JSON.parse(JSON.stringify(x));
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
-function rulesHash(){return hash({catalog:{items:C.itemTypes,scenarios:C.scenarios},tiers:P.DATA,informationContract:'profession-information/1',truthRevealContract:require('./truth-reveal-items.json').version,trackingContract:require('./profession-tracking.json').schema,spatialContract:require('./spatial-items.json').schema});}
+function rulesHash(){return hash({catalog:{items:C.itemTypes,scenarios:C.scenarios},tiers:P.DATA,informationContract:'profession-information/1',truthRevealContract:require('./truth-reveal-items.json').version,trackingContract:require('./profession-tracking.json').schema,spatialContract:require('./spatial-items.json').schema,playerSupportContract:require('./player-support-items.json').schema});}
 function finiteJSON(value,depth=0){if(depth>35)throw Error('Checkpoint nesting limit');if(typeof value==='number'&&!Number.isFinite(value))throw Error('Non-finite checkpoint number');if(value&&typeof value==='object')for(const [key,v] of Object.entries(value)){if(['__proto__','prototype','constructor'].includes(key))throw Error('Forbidden checkpoint key');finiteJSON(v,depth+1);}}
 function pack(entry){
   const rt=entry.runtime;rt.tick();finiteJSON(rt.state);finiteJSON(rt.room);finiteJSON(rt.layout);
@@ -22,6 +22,7 @@ function validate(r){
   if(s.professionInformation)require('./profession-information.cjs').validateState(s.professionInformation);
   if(s.professionTracking!==undefined&&!require('./profession-tracking.cjs').validateState({state:s,room:r.room,now:()=>r.savedAt},s.professionTracking))throw Error('Invalid Hunter tracking checkpoint');
   if(s.spatialItemsI007!==undefined&&!require('./spatial-items.cjs').validateState({state:s,room:r.room,now:()=>r.savedAt},s.spatialItemsI007))throw Error('Invalid spatial item checkpoint');
+  if(s.playerSupportI008!==undefined&&!require('./player-support-items.cjs').validateState({state:s,room:r.room,now:()=>r.savedAt},s.playerSupportI008))throw Error('Invalid player support checkpoint');
   const players=Object.values(s.players||{});if(players.length>8)throw Error('Checkpoint party limit');
   if(!s.items||Object.keys(s.items).length!==C.instanceIds.length)throw Error('Checkpoint item roster changed');
   for(const p of players){

@@ -1,46 +1,47 @@
 {
   "schema": "haunt-candidate-commit-receipt/1",
-  "at": "2026-11-22T05:43:31.760348+00:00",
-  "commit": "7bd0d39077c5da0e405d5db3e30dd7509b1779c6",
+  "at": "2026-11-22T06:12:43.257673+00:00",
+  "commit": "ea63016e2c5111b54643fd59a84c155520447317",
+  "implementationCommit": "7192fc6e989a9341535412c5de4812eee371570c",
   "branch": "build/haunt-full-roster-20261121",
-  "previousCommit": "36a00a96f386b9c1a0a02fbbbf8308a95b68236f",
-  "batch": "P007 Programmer T1/T2 committed DEV consumer",
+  "previousCommit": "7bd0d39077c5da0e405d5db3e30dd7509b1779c6",
+  "batch": "I007 five spatial DEV item consumers",
   "registry": {
-    "types": 70,
-    "placements": 97,
+    "types": 75,
+    "placements": 102,
     "classes": 37,
     "finales": 11
   },
   "tests": [
     {
       "scope": "All committed tracked content nonbrowser tests; unimported isolated modules excluded",
-      "tests": 527,
-      "passed": 527,
+      "tests": 564,
+      "passed": 564,
       "failed": 0,
-      "evidence": "ops/haunt-build/test_runs/programmer-commit-semantic-Bw9Avu/result.json",
-      "sha256": "9dceb51908b49c13c972420938a25c41e6c860259bfa0ab60a91b1f85c5ef37b",
+      "evidence": "ops/haunt-build/test_runs/spatial-final-commit-semantic-PrFz84/result.json",
+      "sha256": "dec3bb87cb24c702bbbcfa74a29dbf9c5478461aa176d6ad81be2158172fd677",
       "sourceChanges": [],
-      "commit": "7bd0d39077c5da0e405d5db3e30dd7509b1779c6"
+      "commit": "ea63016e2c5111b54643fd59a84c155520447317"
     },
     {
-      "scope": "Emulated 390px both rooms: Programmer, Hunter, Tattoo warning, scenario limits and ordinary Moult start",
-      "tests": 10,
-      "passed": 10,
+      "scope": "Both390px rooms: spatial items, Programmer, Hunter, Tattoo warning and scenario limits",
+      "tests": 12,
+      "passed": 12,
       "failed": 0,
-      "evidence": "ops/haunt-build/test_runs/programmer-commit-phone-n95Wwl/result.json",
-      "sha256": "d1d33fb47f013316b22a0e14d6f7cd27b4d43e2b68417c9e8645ccf172320f4f",
+      "evidence": "ops/haunt-build/test_runs/spatial-final-commit-phone-UO3zKB/result.json",
+      "sha256": "ac1b48e8a2c2e2989e633fc06880c845497141535dbed64270fd1f14257b416e",
       "sourceChanges": [],
-      "commit": "7bd0d39077c5da0e405d5db3e30dd7509b1779c6"
+      "commit": "ea63016e2c5111b54643fd59a84c155520447317"
     }
   ],
   "reviews": [
-    "ops/haunt-build/reviews/sol-profession-programmer-consumer-review.json",
-    "ops/haunt-build/reviews/terra-profession-programmer-browser.json"
+    "ops/haunt-build/reviews/sol-spatial-items-consumer-review.json",
+    "ops/haunt-build/reviews/terra-spatial-items-browser.json"
   ],
   "evidencePreservation": [
-    "ops/haunt-build/test_runs/p007-postcommit-phone-preservation-20261122/preservation.json"
+    "ops/haunt-build/test_runs/i007-postcommit-phone-preservation-20261122/preservation.json"
   ],
-  "scope": "P56T1/T2 exact darkness-only Sanity damage modifier on existing labeled DEV damage-cause producer, tier registry and source phone text. T3 battery and natural darkness drain are not implemented.",
+  "scope": "Five source-backed items: private next/current node, party hunt target and two timed door wards. Eight other spatial rows remain blocked; no autonomous phase or physical AR claim.",
   "systemVerified": 0,
   "grok": "ENV_BLOCKED",
   "live": false,

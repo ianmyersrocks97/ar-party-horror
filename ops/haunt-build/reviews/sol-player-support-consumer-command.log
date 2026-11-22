@@ -1,0 +1,1832 @@
+{
+  "at": "2026-11-22T06:30:00.227261+00:00",
+  "root": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "ea63016e2c5111b54643fd59a84c155520447317",
+  "receiptSha256": "4dd5ce561c921c0c2a8f1ebc9eee922ef393eedfa4964aa52d85dbd371094136",
+  "hashesBefore": {
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "15f33080f009583a3030b9b1935ead9506fbf5b369fc7e6b4668ffdf66fe28fe",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "11df1bd020c94522a95448f33e6dc83eec19063b22e7e380d7c27fb664f92602",
+    "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs": "990260648b704e4913c67dd61f2bd76ac2827ae5d86635ac2df0dfdbc0f4ef5f",
+    "gameplay-dev/minotaur-scene/sandbox/content/dressing/catalog.private.json": "c9c2659a0585a1cf184e34527fe3b0de492a58b9a3ec6985d047876a0337729f",
+    "gameplay-dev/minotaur-scene/sandbox/content/dressing/manifest.json": "66470b0bc7c4ef9f83360edacdc966c21bfd499b228028bce68012fdf27f5a3a",
+    "gameplay-dev/minotaur-scene/sandbox/content/dressing/storage.cjs": "9fb2ada2199e4d3f77ea1ed7c281adb2b6c1953c9f015c6d7ffb6720d94b1557",
+    "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+    "gameplay-dev/minotaur-scene/sandbox/content/full-roster.json": "f1a244ab511a9985d226132de153e4e1b80b7f0cf12a8b28c87f3fed72b05235",
+    "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e",
+    "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+    "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "42cc1ff4214a59a0ea9241540fba45b9e8c439d4a9c0ab779f68fd91c8df1eca",
+    "gameplay-dev/minotaur-scene/sandbox/content/index.html": "b286f01c1a32458d7da114c5ac4d11747c2f22bf9589f967d977622b475070fa",
+    "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053",
+    "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.cjs": "cdc46a1d0095943688f52fd4a545da4513c1170e07d23d57392a3185ce939b3e",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.json": "3ed59a33c0c6f1806f43e613ed208a7f088d124967df65a1a6548b6ca6957688",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.test.cjs": "2d8f42d192807582838e14efa629791f10dbd6c7a3a593de0f080aa7d6f87da8",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-runtime.test.cjs": "adca200300136a215f3f206dd7153310937b952bbc1eb3b9cb800efd9854c910",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "79ab1783a2308de2633afcd955514892c44c108f3caa7e0c69671d9d27f0a1a9",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-information.cjs": "c255f6a1e8e29ba987945289c746fca7bd7d949e15e9d1c975d61b8462937148",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.cjs": "49ecf01b8a13e99008ffdffab0d16df5d2af5c9a9588fa7260f4cce16044d0e4",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.json": "e592cd7105a03238c41dd8ceaf10884677f16cb050090220a404ce410959f44a",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "f554852533ce51d87260c91fd13cbcd93d9cb162b4d56487dbc9aaa4671bb4a5",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.cjs": "99afd18a203d74c45c9f09787b305de64026a34381220ddb539e3e3451c82335",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f",
+    "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+    "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "4842b3bb7b6ce3e5483bef20b6e5493ba344f34db675baf1a501df8e704bc094",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.cjs": "d4cf9830ede23402db448511110f610c46c2688a25d3a51a2e7cf5b3b1486fcd",
+    "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "b22bb8dd6bb07bd3df325d894b160817d97f278901156dba484a4f237b89cb2e",
+    "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs": "034c9ee87567c23d8438ff1c16a10b01eff2571e1eea17114dee27dd83fe3c87",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "b38e17f8cf8edb75e8152a989e710436ed2cfb282c749592ee965a489553e125",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "3531574e8be8e8494b0a7ae4b725f93ab737db740d875ec244d5da68c1cca4f1",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "2169fcc639fd4cedc811aedbd5f0ab99ca98b0c0ebb5b67caf065139a3743bd6",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items-runtime.test.cjs": "78038c3a061aea5552e7eaa64d5bf2c157f3354351644fd0c36aa0ed67749dc6",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.cjs": "a08389f0ecd8b38986c4b99e806c520c65d88c739473d5fb4d2c4fa5ad375a0e",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "cf0b557702d74be50797406b171dc7827282054d8abd466c411db5d525042b7f",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.test.cjs": "c6726fe5637e0126c11435f7101f299fa1852966ff2cd90c3eec720beb21c71b",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs": "b52a79b1f07b5c8c17ca396e50b4da1accec692cc587bbcd05a5816c8ee7a83a",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "76838d14262b16caeb77565c32d0808b1b0cb63e019e2d755d88e36808e715e1",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "60d411c8f36133dec61c1fceecf2296763643dfb8cd616c6d27597133cd19da1",
+    "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "3161606a5bfcec4c6f1d07dbf1810f4132cc0a07a34588ac8901758abb2f50c9",
+    "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs": "7310e19c7039a5f9c56e16bedd2f56b18a310675814abd1f257cebc912faa528",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-runtime.test.cjs": "1d008a259e4e65ff462c9659e3eb501c5d886bf5b24e9bc316e610ffa1eada4f",
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-integration.test.cjs": "9eb7e8f9fbe1d91d83a3f2225cab61650f64113bd17d9f0fa9a541eb2b9ffa40",
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da",
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "f16ac0734e24163e676927ea0993ea6d2f992be138ef50b7a9537442da3c35da",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs": "d4d72d51482a64e915fca4465353ffcdaad85457d9723cd7506f5f9917f9ca75",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "29317a7aa036c028b58cc9dbc7960c7ede7593784e666e1dee3d51c1f60b31d2",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.test.cjs": "fae6fe05a0c1217f170075d067b137bbd6e233eff0c2cc2595923ac6abcd1181",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "791d752e779acc4a8ba2b442adb9d4cd30eb74edbed22e7309789a2e382f054d",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs": "7a093b8b5baeab6584209d5190b6b7c81fa7aebf782aaa5d7b07c8e2de360ba7",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "gameplay-dev/minotaur-scene/sandbox/storage.cjs": "d5311f0e17c4855ec5b4ac139a60fd1a9e2b2f118bb6f650531af6f2f6a0b647",
+    "gameplay-dev/minotaur-scene/server.cjs": "7991a5ea9ff3cf424109b314a28fe72ab18f9f57ef9ce6619dadef5d976bfac3",
+    "gameplay-dev/minotaur/engine.js": "dc26a96a1752dc142068105e9a50507770ccf06c79a1f33310939f10cc2afd11",
+    "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+    "gameplay-dev/minotaur/server.js": "5f85c6165e5881164ae4e7937ea49c410469944e45b4c3c7465d474e9d5498c2",
+    "ops/haunt-build/reviews/root-player-support-focused-v2-command.json": "95b4f74972fa671ec1eb496e72972156d5708dd79e5dec3cccd897fac913282b",
+    "ops/haunt-build/reviews/sol-player-support-module-retest.json": "4c6a76261473bc8d310668ef4f7d999efc995e532df04a8c8a57be94270f473a",
+    "ops/haunt-build/test_runs/i008-frozen-consumer-receipt-20261122/root-player-support-integration.json": "4dd5ce561c921c0c2a8f1ebc9eee922ef393eedfa4964aa52d85dbd371094136",
+    "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+  }
+}
+
+COMMAND ["node", "--test", "--test-concurrency=1", "--test-reporter=tap", "gameplay-dev/minotaur-scene/sandbox/content/player-support-runtime.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/world-effects.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/ward-integration.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/spatial-items-runtime.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-runtime.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs"]
+EXIT 0
+TAP version 13
+# Subtest: checkpoint restores retries, consumed uses and absolute deadlines without held input
+ok 1 - checkpoint restores retries, consumed uses and absolute deadlines without held input
+  ---
+  duration_ms: 37.5613
+  type: 'test'
+  ...
+# Subtest: real owned server restart resumes checkpoint with original credentials and no repeated payment
+ok 2 - real owned server restart resumes checkpoint with original credentials and no repeated payment
+  ---
+  duration_ms: 196.8576
+  type: 'test'
+  ...
+# Subtest: content catalog, authenticated participant commands and editable room layouts are served over ephemeral HTTP
+ok 3 - content catalog, authenticated participant commands and editable room layouts are served over ephemeral HTTP
+  ---
+  duration_ms: 104.8641
+  type: 'test'
+  ...
+# Subtest: HTTP body limit and one-hour content-session pruning keep the DEV manager bounded
+ok 4 - HTTP body limit and one-hour content-session pruning keep the DEV manager bounded
+  ---
+  duration_ms: 31.635
+  type: 'test'
+  ...
+# Subtest: resume preserves actor, rejects stale connection and close clears only its manager
+ok 5 - resume preserves actor, rejects stale connection and close clears only its manager
+  ---
+  duration_ms: 76.916
+  type: 'test'
+  ...
+# Subtest: idle lease disconnects an actor and cancels its active hold
+ok 6 - idle lease disconnects an actor and cancels its active hold
+  ---
+  duration_ms: 25.6875
+  type: 'test'
+  ...
+# Subtest: failed joins never allocate credentials and manager cap remains bounded
+ok 7 - failed joins never allocate credentials and manager cap remains bounded
+  ---
+  duration_ms: 131.4133
+  type: 'test'
+  ...
+# Subtest: unauthenticated STOP cannot bypass a full retry cache
+ok 8 - unauthenticated STOP cannot bypass a full retry cache
+  ---
+  duration_ms: 1888.0416
+  type: 'test'
+  ...
+# Subtest: L14 exact rows and hashes stay draft
+ok 9 - L14 exact rows and hashes stay draft
+  ---
+  duration_ms: 3.3966
+  type: 'test'
+  ...
+# Subtest: D202 pays once and guards only connected teammates at anchor in minotaur-room-a
+ok 10 - D202 pays once and guards only connected teammates at anchor in minotaur-room-a
+  ---
+  duration_ms: 12.3215
+  type: 'test'
+  ...
+# Subtest: D202 pays once and guards only connected teammates at anchor in minotaur-room-b
+ok 11 - D202 pays once and guards only connected teammates at anchor in minotaur-room-b
+  ---
+  duration_ms: 0.4947
+  type: 'test'
+  ...
+# Subtest: D245 removes exactly one self curse across both stores and no unrelated status
+ok 12 - D245 removes exactly one self curse across both stores and no unrelated status
+  ---
+  duration_ms: 0.572
+  type: 'test'
+  ...
+# Subtest: expired and foreign curses, invalid actors and wrong targets never spend
+ok 13 - expired and foreign curses, invalid actors and wrong targets never spend
+  ---
+  duration_ms: 0.5351
+  type: 'test'
+  ...
+# Subtest: opaque plans reject replay, stale participant, reset, STOP and rollback clock without charge
+ok 14 - opaque plans reject replay, stale participant, reset, STOP and rollback clock without charge
+  ---
+  duration_ms: 0.8416
+  type: 'test'
+  ...
+# Subtest: frozen resources reject atomically and no callback is made after charges
+ok 15 - frozen resources reject atomically and no callback is made after charges
+  ---
+  duration_ms: 0.3192
+  type: 'test'
+  ...
+# Subtest: checkpoint validation is pure, rejects future/forged guard, preserves original expiry
+ok 16 - checkpoint validation is pure, rejects future/forged guard, preserves original expiry
+  ---
+  duration_ms: 0.508
+  type: 'test'
+  ...
+# Subtest: existing profession sanity bonus is applied to D202 recipients
+ok 17 - existing profession sanity bonus is applied to D202 recipients
+  ---
+  duration_ms: 0.2863
+  type: 'test'
+  ...
+# Subtest: advancing clocks use final commit instant and expiring curse never charges
+ok 18 - advancing clocks use final commit instant and expiring curse never charges
+  ---
+  duration_ms: 0.6047
+  type: 'test'
+  ...
+# Subtest: explicit root admission hook gates the real World panic producer without fabricating item status provenance
+ok 19 - explicit root admission hook gates the real World panic producer without fabricating item status provenance
+  ---
+  duration_ms: 0.6432
+  type: 'test'
+  ...
+# Subtest: final D245 selection follows active curse at advancing commit clock in minotaur-room-a
+ok 20 - final D245 selection follows active curse at advancing commit clock in minotaur-room-a
+  ---
+  duration_ms: 0.3077
+  type: 'test'
+  ...
+# Subtest: final D245 selection follows active curse at advancing commit clock in minotaur-room-b
+ok 21 - final D245 selection follows active curse at advancing commit clock in minotaur-room-b
+  ---
+  duration_ms: 0.2203
+  type: 'test'
+  ...
+# Subtest: post-callback reset, room and recipient replacement revoke D202 in minotaur-room-a
+ok 22 - post-callback reset, room and recipient replacement revoke D202 in minotaur-room-a
+  ---
+  duration_ms: 0.9633
+  type: 'test'
+  ...
+# Subtest: post-callback reset, room and recipient replacement revoke D202 in minotaur-room-b
+ok 23 - post-callback reset, room and recipient replacement revoke D202 in minotaur-room-b
+  ---
+  duration_ms: 0.6339
+  type: 'test'
+  ...
+# Subtest: equal-value recipient replacement before apply invalidates prepared authority
+ok 24 - equal-value recipient replacement before apply invalidates prepared authority
+  ---
+  duration_ms: 0.2542
+  type: 'test'
+  ...
+# Subtest: D202/D245 append after exact102 prior placements with source costs and targets
+ok 25 - D202/D245 append after exact102 prior placements with source costs and targets
+  ---
+  duration_ms: 1.4438
+  type: 'test'
+  ...
+# Subtest: existing rally guard rejects panic if its authority context becomes invalid: minotaur-room-a
+ok 26 - existing rally guard rejects panic if its authority context becomes invalid: minotaur-room-a
+  ---
+  duration_ms: 25.7176
+  type: 'test'
+  ...
+# Subtest: D202 real command heals only connected teammates here, including downed, and pays once: minotaur-room-a
+ok 27 - D202 real command heals only connected teammates here, including downed, and pays once: minotaur-room-a
+  ---
+  duration_ms: 20.4641
+  type: 'test'
+  ...
+# Subtest: D202 blocks every current panic producer through exact20s and does not clear existing panic: minotaur-room-a
+ok 28 - D202 blocks every current panic producer through exact20s and does not clear existing panic: minotaur-room-a
+  ---
+  duration_ms: 11.7791
+  type: 'test'
+  ...
+# Subtest: D245 clears exactlyone current self curse across stores and leaves unrelated statuses: minotaur-room-a
+ok 29 - D245 clears exactlyone current self curse across stores and leaves unrelated statuses: minotaur-room-a
+  ---
+  duration_ms: 9.3227
+  type: 'test'
+  ...
+# Subtest: Grinder phone eligibility excludes expired and phase-stale curses: minotaur-room-a
+ok 30 - Grinder phone eligibility excludes expired and phase-stale curses: minotaur-room-a
+  ---
+  duration_ms: 6.4688
+  type: 'test'
+  ...
+# Subtest: paid support command retains retry identity when the response snapshot throws: minotaur-room-a
+ok 31 - paid support command retains retry identity when the response snapshot throws: minotaur-room-a
+  ---
+  duration_ms: 11.6548
+  type: 'test'
+  ...
+# Subtest: support guard checkpoint keeps absolute expiry and payment, rejects forged data and clears on STOP: minotaur-room-a
+ok 32 - support guard checkpoint keeps absolute expiry and payment, rejects forged data and clears on STOP: minotaur-room-a
+  ---
+  duration_ms: 33.5506
+  type: 'test'
+  ...
+# Subtest: private guard projection rejects peer, anonymous and forged actor fields: minotaur-room-a
+ok 33 - private guard projection rejects peer, anonymous and forged actor fields: minotaur-room-a
+  ---
+  duration_ms: 9.3723
+  type: 'test'
+  ...
+# Subtest: exact102 old layout migrates without changing saved bytes or old placements: minotaur-room-a
+ok 34 - exact102 old layout migrates without changing saved bytes or old placements: minotaur-room-a
+  ---
+  duration_ms: 9.2561
+  type: 'test'
+  ...
+# Subtest: existing rally guard rejects panic if its authority context becomes invalid: minotaur-room-b
+ok 35 - existing rally guard rejects panic if its authority context becomes invalid: minotaur-room-b
+  ---
+  duration_ms: 7.8507
+  type: 'test'
+  ...
+# Subtest: D202 real command heals only connected teammates here, including downed, and pays once: minotaur-room-b
+ok 36 - D202 real command heals only connected teammates here, including downed, and pays once: minotaur-room-b
+  ---
+  duration_ms: 14.7539
+  type: 'test'
+  ...
+# Subtest: D202 blocks every current panic producer through exact20s and does not clear existing panic: minotaur-room-b
+ok 37 - D202 blocks every current panic producer through exact20s and does not clear existing panic: minotaur-room-b
+  ---
+  duration_ms: 9.8812
+  type: 'test'
+  ...
+# Subtest: D245 clears exactlyone current self curse across stores and leaves unrelated statuses: minotaur-room-b
+ok 38 - D245 clears exactlyone current self curse across stores and leaves unrelated statuses: minotaur-room-b
+  ---
+  duration_ms: 7.7261
+  type: 'test'
+  ...
+# Subtest: Grinder phone eligibility excludes expired and phase-stale curses: minotaur-room-b
+ok 39 - Grinder phone eligibility excludes expired and phase-stale curses: minotaur-room-b
+  ---
+  duration_ms: 5.3357
+  type: 'test'
+  ...
+# Subtest: paid support command retains retry identity when the response snapshot throws: minotaur-room-b
+ok 40 - paid support command retains retry identity when the response snapshot throws: minotaur-room-b
+  ---
+  duration_ms: 10.8474
+  type: 'test'
+  ...
+# Subtest: support guard checkpoint keeps absolute expiry and payment, rejects forged data and clears on STOP: minotaur-room-b
+ok 41 - support guard checkpoint keeps absolute expiry and payment, rejects forged data and clears on STOP: minotaur-room-b
+  ---
+  duration_ms: 26.1864
+  type: 'test'
+  ...
+# Subtest: private guard projection rejects peer, anonymous and forged actor fields: minotaur-room-b
+ok 42 - private guard projection rejects peer, anonymous and forged actor fields: minotaur-room-b
+  ---
+  duration_ms: 8.9423
+  type: 'test'
+  ...
+# Subtest: exact102 old layout migrates without changing saved bytes or old placements: minotaur-room-b
+ok 43 - exact102 old layout migrates without changing saved bytes or old placements: minotaur-room-b
+  ---
+  duration_ms: 9.5821
+  type: 'test'
+  ...
+# Subtest: HTTP paid support command and private guard require authenticated current epoch
+ok 44 - HTTP paid support command and private guard require authenticated current epoch
+  ---
+  duration_ms: 198.2017
+  type: 'test'
+  ...
+# Subtest: full roster API separates source entries from executable item and profession definitions
+ok 45 - full roster API separates source entries from executable item and profession definitions
+  ---
+  duration_ms: 134.1446
+  type: 'test'
+  ...
+# Subtest: catalog has eleven source-defined mechanics slices, thirty-seven professions and one hundred and four stable instances
+ok 46 - catalog has eleven source-defined mechanics slices, thirty-seven professions and one hundred and four stable instances
+  ---
+  duration_ms: 1.125
+  type: 'test'
+  ...
+# Subtest: both room frame layouts retain the original 10/10/10 marker set plus seventy-two additions and validate
+ok 47 - both room frame layouts retain the original 10/10/10 marker set plus seventy-two additions and validate
+  ---
+  duration_ms: 3.1596
+  type: 'test'
+  ...
+# Subtest: three-person light ritual needs live sustained input and scream resets
+ok 48 - three-person light ritual needs live sustained input and scream resets
+  ---
+  duration_ms: 15.6851
+  type: 'test'
+  ...
+# Subtest: three seals require three distinct concurrent holders for full five seconds
+ok 49 - three seals require three distinct concurrent holders for full five seconds
+  ---
+  duration_ms: 20.3511
+  type: 'test'
+  ...
+# Subtest: profession reductions, discovery coins, investor dividend and Karen capacity/drop rule are authoritative
+ok 50 - profession reductions, discovery coins, investor dividend and Karen capacity/drop rule are authoritative
+  ---
+  duration_ms: 11.6304
+  type: 'test'
+  ...
+# Subtest: ordinary pickup is unique and STOP is terminal
+ok 51 - ordinary pickup is unique and STOP is terminal
+  ---
+  duration_ms: 4.7121
+  type: 'test'
+  ...
+# Subtest: name order increments tier; wards gate the Banish hold and Salt blocks only wizard crossing
+ok 52 - name order increments tier; wards gate the Banish hold and Salt blocks only wizard crossing
+  ---
+  duration_ms: 18.0799
+  type: 'test'
+  ...
+# Subtest: Brick applies source 20 damage, five-second accumulation and exact two-second suppression in both frames
+ok 53 - Brick applies source 20 damage, five-second accumulation and exact two-second suppression in both frames
+  ---
+  duration_ms: 22.696
+  type: 'test'
+  ...
+# Subtest: Garlic and Salt consume sanity and charges, reject irrelevant targets, and block only sourced contact
+ok 54 - Garlic and Salt consume sanity and charges, reject irrelevant targets, and block only sourced contact
+  ---
+  duration_ms: 18.6899
+  type: 'test'
+  ...
+# Subtest: fresh sessions replenish pools and dividends once; reconnect and layout edits do not pay again
+ok 55 - fresh sessions replenish pools and dividends once; reconnect and layout edits do not pay again
+  ---
+  duration_ms: 10.8578
+  type: 'test'
+  ...
+# Subtest: duplicate command IDs are idempotent and stale generations cannot revive a terminal run
+ok 56 - duplicate command IDs are idempotent and stale generations cannot revive a terminal run
+  ---
+  duration_ms: 4.4075
+  type: 'test'
+  ...
+# Subtest: Karen capacity four and Entrepreneur only pays on the first successful discovery
+ok 57 - Karen capacity four and Entrepreneur only pays on the first successful discovery
+  ---
+  duration_ms: 7.1992
+  type: 'test'
+  ...
+# Subtest: Locksmith shortens eligible H9 Banishing to exactly 1.8s while two distinct Wards stay held
+ok 58 - Locksmith shortens eligible H9 Banishing to exactly 1.8s while two distinct Wards stay held
+  ---
+  duration_ms: 16.376
+  type: 'test'
+  ...
+# Subtest: all six selected profession effects are observable on both room frames
+ok 59 - all six selected profession effects are observable on both room frames
+  ---
+  duration_ms: 37.2218
+  type: 'test'
+  ...
+# Subtest: Garlic Braid worn and hung forms both prevent vampire contacts in each room frame
+ok 60 - Garlic Braid worn and hung forms both prevent vampire contacts in each room frame
+  ---
+  duration_ms: 18.8809
+  type: 'test'
+  ...
+# Subtest: five sourced spatial items append after the exact prior roster; blocked rows stay absent
+ok 61 - five sourced spatial items append after the exact prior roster; blocked rows stay absent
+  ---
+  duration_ms: 1.3545
+  type: 'test'
+  ...
+# Subtest: D136 real command pays once, stays private and never resurrects after crossing: minotaur-room-a
+ok 62 - D136 real command pays once, stays private and never resurrects after crossing: minotaur-room-a
+  ---
+  duration_ms: 21.4842
+  type: 'test'
+  ...
+# Subtest: D153 follows live current node for exactly eight seconds without cooldown refresh: minotaur-room-a
+ok 63 - D153 follows live current node for exactly eight seconds without cooldown refresh: minotaur-room-a
+  ---
+  duration_ms: 12.3926
+  type: 'test'
+  ...
+# Subtest: D170 party view follows current target and absence only within its original window: minotaur-room-a
+ok 64 - D170 party view follows current target and absence only within its original window: minotaur-room-a
+  ---
+  duration_ms: 12.5854
+  type: 'test'
+  ...
+# Subtest: D208 paid door ward blocks both monster directions but permits players: minotaur-room-a
+ok 65 - D208 paid door ward blocks both monster directions but permits players: minotaur-room-a
+  ---
+  duration_ms: 9.7036
+  type: 'test'
+  ...
+# Subtest: D212 paid door ward blocks both monster directions but permits players: minotaur-room-a
+ok 66 - D212 paid door ward blocks both monster directions but permits players: minotaur-room-a
+  ---
+  duration_ms: 8.932
+  type: 'test'
+  ...
+# Subtest: spatial checkpoint preserves budget, absolute expiry and retry; malformed state rejects: minotaur-room-a
+ok 67 - spatial checkpoint preserves budget, absolute expiry and retry; malformed state rejects: minotaur-room-a
+  ---
+  duration_ms: 42.0517
+  type: 'test'
+  ...
+# Subtest: exact97 saved layout migrates in memory and preserves revision and placements: minotaur-room-a
+ok 68 - exact97 saved layout migrates in memory and preserves revision and placements: minotaur-room-a
+  ---
+  duration_ms: 11.9472
+  type: 'test'
+  ...
+# Subtest: D136 real command pays once, stays private and never resurrects after crossing: minotaur-room-b
+ok 69 - D136 real command pays once, stays private and never resurrects after crossing: minotaur-room-b
+  ---
+  duration_ms: 7.5521
+  type: 'test'
+  ...
+# Subtest: D153 follows live current node for exactly eight seconds without cooldown refresh: minotaur-room-b
+ok 70 - D153 follows live current node for exactly eight seconds without cooldown refresh: minotaur-room-b
+  ---
+  duration_ms: 9.5372
+  type: 'test'
+  ...
+# Subtest: D170 party view follows current target and absence only within its original window: minotaur-room-b
+ok 71 - D170 party view follows current target and absence only within its original window: minotaur-room-b
+  ---
+  duration_ms: 13.19
+  type: 'test'
+  ...
+# Subtest: D208 paid door ward blocks both monster directions but permits players: minotaur-room-b
+ok 72 - D208 paid door ward blocks both monster directions but permits players: minotaur-room-b
+  ---
+  duration_ms: 7.858
+  type: 'test'
+  ...
+# Subtest: D212 paid door ward blocks both monster directions but permits players: minotaur-room-b
+ok 73 - D212 paid door ward blocks both monster directions but permits players: minotaur-room-b
+  ---
+  duration_ms: 7.9004
+  type: 'test'
+  ...
+# Subtest: spatial checkpoint preserves budget, absolute expiry and retry; malformed state rejects: minotaur-room-b
+ok 74 - spatial checkpoint preserves budget, absolute expiry and retry; malformed state rejects: minotaur-room-b
+  ---
+  duration_ms: 27.4953
+  type: 'test'
+  ...
+# Subtest: exact97 saved layout migrates in memory and preserves revision and placements: minotaur-room-b
+ok 75 - exact97 saved layout migrates in memory and preserves revision and placements: minotaur-room-b
+  ---
+  duration_ms: 9.5354
+  type: 'test'
+  ...
+# Subtest: all trusted monster mutation hooks invalidate a D136 answer before publishing their event
+ok 76 - all trusted monster mutation hooks invalidate a D136 answer before publishing their event
+  ---
+  duration_ms: 25.5175
+  type: 'test'
+  ...
+# Subtest: terminal cleanup and explicit campaign transition reset preserve the same-haunt budget
+ok 77 - terminal cleanup and explicit campaign transition reset preserve the same-haunt budget
+  ---
+  duration_ms: 9.3259
+  type: 'test'
+  ...
+# Subtest: HTTP spatial private and party projections require a current authenticated viewer epoch
+ok 78 - HTTP spatial private and party projections require a current authenticated viewer epoch
+  ---
+  duration_ms: 169.5888
+  type: 'test'
+  ...
+# Subtest: D08 clears exactly one teammate curse and commits cost/stock only on success
+ok 79 - D08 clears exactly one teammate curse and commits cost/stock only on success
+  ---
+  duration_ms: 5.2647
+  type: 'test'
+  ...
+# Subtest: D33 installs only a timed garbled-message guard and leaves ordinary or historical messages alone
+ok 80 - D33 installs only a timed garbled-message guard and leaves ordinary or historical messages alone
+  ---
+  duration_ms: 0.9411
+  type: 'test'
+  ...
+# Subtest: D72 clears room fake noise, calms one same-room panicked player and caps Sanity
+ok 81 - D72 clears room fake noise, calms one same-room panicked player and caps Sanity
+  ---
+  duration_ms: 11.3396
+  type: 'test'
+  ...
+# Subtest: D86 cleanses the cursed current anchor and its typed fire only
+ok 82 - D86 cleanses the cursed current anchor and its typed fire only
+  ---
+  duration_ms: 0.4099
+  type: 'test'
+  ...
+# Subtest: D88 restores full Health, clears every curse, and expires its glow/scent at 30 seconds
+ok 83 - D88 restores full Health, clears every curse, and expires its glow/scent at 30 seconds
+  ---
+  duration_ms: 0.4819
+  type: 'test'
+  ...
+# Subtest: D92 emits a canonical rally cue without moving any player and calms the selected teammate
+ok 84 - D92 emits a canonical rally cue without moving any player and calms the selected teammate
+  ---
+  duration_ms: 0.4714
+  type: 'test'
+  ...
+# Subtest: D98 requires supplied overlay truth and clears only fog/false view at the current anchor
+ok 85 - D98 requires supplied overlay truth and clears only fog/false view at the current anchor
+  ---
+  duration_ms: 0.4132
+  type: 'test'
+  ...
+# Subtest: D120 clears one selected fear/panic and exposes +1 Knowledge only in its phase
+ok 86 - D120 clears one selected fear/panic and exposes +1 Knowledge only in its phase
+  ---
+  duration_ms: 0.3973
+  type: 'test'
+  ...
+# Subtest: D146 is pending formation authority; D147/D150 spend only on matching worn statuses
+ok 87 - D146 is pending formation authority; D147/D150 spend only on matching worn statuses
+  ---
+  duration_ms: 0.3754
+  type: 'test'
+  ...
+# Subtest: D149 clears one selected body status and preserves the others
+ok 88 - D149 clears one selected body status and preserves the others
+  ---
+  duration_ms: 0.3965
+  type: 'test'
+  ...
+# Subtest: D179 clears one curse in the physical room and leaves unrelated curses alone
+ok 89 - D179 clears one curse in the physical room and leaves unrelated curses alone
+  ---
+  duration_ms: 0.2523
+  type: 'test'
+  ...
+# Subtest: opaque plans tolerate normal clock advance, reject changed phase/replay, and charge once
+ok 90 - opaque plans tolerate normal clock advance, reject changed phase/replay, and charge once
+  ---
+  duration_ms: 0.2642
+  type: 'test'
+  ...
+# Subtest: STOP is mutation-free for ticks and blocks status callbacks; snapshots do not mutate
+ok 91 - STOP is mutation-free for ticks and blocks status callbacks; snapshots do not mutate
+  ---
+  duration_ms: 0.1938
+  type: 'test'
+  ...
+# Subtest: blocked D117 is never exposed as executable content
+ok 92 - blocked D117 is never exposed as executable content
+  ---
+  duration_ms: 0.1351
+  type: 'test'
+  ...
+# Subtest: D72 clears local implicit-anchor noise, preserves explicitly foreign noise and pays before self cap
+ok 93 - D72 clears local implicit-anchor noise, preserves explicitly foreign noise and pays before self cap
+  ---
+  duration_ms: 0.241
+  type: 'test'
+  ...
+# Subtest: D33 can clear current garbled status without curse and does not rewrite message history
+ok 94 - D33 can clear current garbled status without curse and does not rewrite message history
+  ---
+  duration_ms: 0.1842
+  type: 'test'
+  ...
+# Subtest: live STOP helpers are inert and reset removes temporary effects and invalidates plans
+ok 95 - live STOP helpers are inert and reset removes temporary effects and invalidates plans
+  ---
+  duration_ms: 0.3651
+  type: 'test'
+  ...
+# Subtest: connected downed recipients can be cleansed or calmed without revival; actor must remain alive
+ok 96 - connected downed recipients can be cleansed or calmed without revival; actor must remain alive
+  ---
+  duration_ms: 0.3509
+  type: 'test'
+  ...
+# Subtest: snapshot hides other participants private statuses and subject effects
+ok 97 - snapshot hides other participants private statuses and subject effects
+  ---
+  duration_ms: 0.1342
+  type: 'test'
+  ...
+# Subtest: D72 clears known local player noise, preserving foreign and unknown subjects
+ok 98 - D72 clears known local player noise, preserving foreign and unknown subjects
+  ---
+  duration_ms: 0.2673
+  type: 'test'
+  ...
+# Subtest: ten cleanse entries route actual commands with costs and retry identity: minotaur-room-a
+ok 99 - ten cleanse entries route actual commands with costs and retry identity: minotaur-room-a
+  ---
+  duration_ms: 78.2733
+  type: 'test'
+  ...
+# Subtest: room cleanup reaches all typed noise and a downed target at a different anchor: minotaur-room-a
+ok 100 - room cleanup reaches all typed noise and a downed target at a different anchor: minotaur-room-a
+  ---
+  duration_ms: 9.176
+  type: 'test'
+  ...
+# Subtest: message guard, wearable inventory and status scope reject invalid actions without charging: minotaur-room-a
+ok 101 - message guard, wearable inventory and status scope reject invalid actions without charging: minotaur-room-a
+  ---
+  duration_ms: 17.4454
+  type: 'test'
+  ...
+# Subtest: peach glow and scent reach tracking for exactly thirty seconds: minotaur-room-a
+ok 102 - peach glow and scent reach tracking for exactly thirty seconds: minotaur-room-a
+  ---
+  duration_ms: 7.6396
+  type: 'test'
+  ...
+# Subtest: cleanse private projection, restore, STOP and new-run stock: minotaur-room-a
+ok 103 - cleanse private projection, restore, STOP and new-run stock: minotaur-room-a
+  ---
+  duration_ms: 16.9676
+  type: 'test'
+  ...
+# Subtest: exact old85 placement migration preserves saved bytes until save: minotaur-room-a
+ok 104 - exact old85 placement migration preserves saved bytes until save: minotaur-room-a
+  ---
+  duration_ms: 9.2806
+  type: 'test'
+  ...
+# Subtest: ten cleanse entries route actual commands with costs and retry identity: minotaur-room-b
+ok 105 - ten cleanse entries route actual commands with costs and retry identity: minotaur-room-b
+  ---
+  duration_ms: 53.7894
+  type: 'test'
+  ...
+# Subtest: room cleanup reaches all typed noise and a downed target at a different anchor: minotaur-room-b
+ok 106 - room cleanup reaches all typed noise and a downed target at a different anchor: minotaur-room-b
+  ---
+  duration_ms: 7.7583
+  type: 'test'
+  ...
+# Subtest: message guard, wearable inventory and status scope reject invalid actions without charging: minotaur-room-b
+ok 107 - message guard, wearable inventory and status scope reject invalid actions without charging: minotaur-room-b
+  ---
+  duration_ms: 9.059
+  type: 'test'
+  ...
+# Subtest: peach glow and scent reach tracking for exactly thirty seconds: minotaur-room-b
+ok 108 - peach glow and scent reach tracking for exactly thirty seconds: minotaur-room-b
+  ---
+  duration_ms: 7.4776
+  type: 'test'
+  ...
+# Subtest: cleanse private projection, restore, STOP and new-run stock: minotaur-room-b
+ok 109 - cleanse private projection, restore, STOP and new-run stock: minotaur-room-b
+  ---
+  duration_ms: 11.9984
+  type: 'test'
+  ...
+# Subtest: exact old85 placement migration preserves saved bytes until save: minotaur-room-b
+ok 110 - exact old85 placement migration preserves saved bytes until save: minotaur-room-b
+  ---
+  duration_ms: 8.3743
+  type: 'test'
+  ...
+# Subtest: catalog keeps five source/consumer-blocked entries unavailable
+ok 111 - catalog keeps five source/consumer-blocked entries unavailable
+  ---
+  duration_ms: 0.191
+  type: 'test'
+  ...
+# Subtest: HTTP cleanup state is visible only to the authenticated current viewer
+ok 112 - HTTP cleanup state is visible only to the authenticated current viewer
+  ---
+  duration_ms: 116.3939
+  type: 'test'
+  ...
+# Subtest: private status projections follow subject, retain legacy receipts and shared effects
+ok 113 - private status projections follow subject, retain legacy receipts and shared effects
+  ---
+  duration_ms: 8.9656
+  type: 'test'
+  ...
+# Subtest: HTTP state scopes derived messages and status receipts to current subject epoch
+ok 114 - HTTP state scopes derived messages and status receipts to current subject epoch
+  ---
+  duration_ms: 130.1654
+  type: 'test'
+  ...
+# Subtest: shared curse and panic retain teammate target eligibility on the actual client rule
+ok 115 - shared curse and panic retain teammate target eligibility on the actual client rule
+  ---
+  duration_ms: 5.8484
+  type: 'test'
+  ...
+# Subtest: separate per-room item layouts Save/Reload, revision pinning, frame and fixture validation are atomic
+ok 116 - separate per-room item layouts Save/Reload, revision pinning, frame and fixture validation are atomic
+  ---
+  duration_ms: 29.2762
+  type: 'test'
+  ...
+# Subtest: malformed persisted item data is not silently replaced with defaults
+ok 117 - malformed persisted item data is not silently replaced with defaults
+  ---
+  duration_ms: 1.8711
+  type: 'test'
+  ...
+# Subtest: 46-instance saved layouts migrate without changing saved bytes, revision, or existing placements
+ok 118 - 46-instance saved layouts migrate without changing saved bytes, revision, or existing placements
+  ---
+  duration_ms: 11.4757
+  type: 'test'
+  ...
+# Subtest: 66-instance saved layouts migrate without changing saved bytes, revision, or existing placements
+ok 119 - 66-instance saved layouts migrate without changing saved bytes, revision, or existing placements
+  ---
+  duration_ms: 10.6909
+  type: 'test'
+  ...
+# Subtest: new source-backed items are DRAFT, use source base counts at L0, and append after the stable 30 IDs
+ok 120 - new source-backed items are DRAFT, use source base counts at L0, and append after the stable 30 IDs
+  ---
+  duration_ms: 1.4654
+  type: 'test'
+  ...
+# Subtest: Flask charges no sanity, loses health outside Tattoo absorption, caps sanity, and cannot be used once downed
+ok 121 - Flask charges no sanity, loses health outside Tattoo absorption, caps sanity, and cannot be used once downed
+  ---
+  duration_ms: 16.4708
+  type: 'test'
+  ...
+# Subtest: Oat Milk pays sanity once, caps healing, and cooldown failures do not spend resources
+ok 122 - Oat Milk pays sanity once, caps healing, and cooldown failures do not spend resources
+  ---
+  duration_ms: 6.8603
+  type: 'test'
+  ...
+# Subtest: Hummus resolves only a different connected living teammate at the same node before charging
+ok 123 - Hummus resolves only a different connected living teammate at the same node before charging
+  ---
+  duration_ms: 6.2846
+  type: 'test'
+  ...
+# Subtest: Snack Pack supports self or teammate, with same-node and connected recipient checks
+ok 124 - Snack Pack supports self or teammate, with same-node and connected recipient checks
+  ---
+  duration_ms: 11.4068
+  type: 'test'
+  ...
+# Subtest: Black Hoodie halves Sanity damage after Mortician reduction, rejects duplicate active use, and expires
+ok 125 - Black Hoodie halves Sanity damage after Mortician reduction, rejects duplicate active use, and expires
+  ---
+  duration_ms: 7.2995
+  type: 'test'
+  ...
+# Subtest: Energy Drink and Thermos protect one positive post-Mortician Sanity hit, not item cost, and expire
+ok 126 - Energy Drink and Thermos protect one positive post-Mortician Sanity hit, not item cost, and expire
+  ---
+  duration_ms: 12.4519
+  type: 'test'
+  ...
+# Subtest: stake and harpoon are scenario-gated, atomic on invalid targets, and share 50-in-5s suppression
+ok 127 - stake and harpoon are scenario-gated, atomic on invalid targets, and share 50-in-5s suppression
+  ---
+  duration_ms: 26.8044
+  type: 'test'
+  ...
+# Subtest: temporary effects clear at STOP, completion, and failed terminal lifecycle
+ok 128 - temporary effects clear at STOP, completion, and failed terminal lifecycle
+  ---
+  duration_ms: 18.2449
+  type: 'test'
+  ...
+# Subtest: legacy layouts migrate in memory without writing, and saves persist all 102 exact instances
+ok 129 - legacy layouts migrate in memory without writing, and saves persist all 102 exact instances
+  ---
+  duration_ms: 9.877
+  type: 'test'
+  ...
+# Subtest: D48 actual command pays once, projects privately and invalidates changed movement: minotaur-room-a
+ok 130 - D48 actual command pays once, projects privately and invalidates changed movement: minotaur-room-a
+  ---
+  duration_ms: 22.0451
+  type: 'test'
+  ...
+# Subtest: D52 reads current objective, restores after cost and never damages: minotaur-room-a
+ok 131 - D52 reads current objective, restores after cost and never damages: minotaur-room-a
+  ---
+  duration_ms: 9.6721
+  type: 'test'
+  ...
+# Subtest: truth results survive validated checkpoint, STOP clears without refund, replay resets: minotaur-room-a
+ok 132 - truth results survive validated checkpoint, STOP clears without refund, replay resets: minotaur-room-a
+  ---
+  duration_ms: 19.7941
+  type: 'test'
+  ...
+# Subtest: exact95 layout migration preserves saved bytes and existing positions: minotaur-room-a
+ok 133 - exact95 layout migration preserves saved bytes and existing positions: minotaur-room-a
+  ---
+  duration_ms: 8.96
+  type: 'test'
+  ...
+# Subtest: D48 actual command pays once, projects privately and invalidates changed movement: minotaur-room-b
+ok 134 - D48 actual command pays once, projects privately and invalidates changed movement: minotaur-room-b
+  ---
+  duration_ms: 8.277
+  type: 'test'
+  ...
+# Subtest: D52 reads current objective, restores after cost and never damages: minotaur-room-b
+ok 135 - D52 reads current objective, restores after cost and never damages: minotaur-room-b
+  ---
+  duration_ms: 8.0965
+  type: 'test'
+  ...
+# Subtest: truth results survive validated checkpoint, STOP clears without refund, replay resets: minotaur-room-b
+ok 136 - truth results survive validated checkpoint, STOP clears without refund, replay resets: minotaur-room-b
+  ---
+  duration_ms: 14.5138
+  type: 'test'
+  ...
+# Subtest: exact95 layout migration preserves saved bytes and existing positions: minotaur-room-b
+ok 137 - exact95 layout migration preserves saved bytes and existing positions: minotaur-room-b
+  ---
+  duration_ms: 7.0948
+  type: 'test'
+  ...
+# Subtest: only two source-ready truth items register; invalid actor/target and advancing clock are handled
+ok 138 - only two source-ready truth items register; invalid actor/target and advancing clock are handled
+  ---
+  duration_ms: 6.8638
+  type: 'test'
+  ...
+# Subtest: HTTP truth result requires current viewer epoch and does not leak through events
+ok 139 - HTTP truth result requires current viewer epoch and does not leak through events
+  ---
+  duration_ms: 111.2949
+  type: 'test'
+  ...
+# Subtest: 18 ward items execute through canonical commands with source costs and retry identity: minotaur-room-a
+ok 140 - 18 ward items execute through canonical commands with source costs and retry identity: minotaur-room-a
+  ---
+  duration_ms: 146.3286
+  type: 'test'
+  ...
+# Subtest: phase identity drives both status providers, light pulses and cleanup: minotaur-room-a
+ok 141 - phase identity drives both status providers, light pulses and cleanup: minotaur-room-a
+  ---
+  duration_ms: 21.6623
+  type: 'test'
+  ...
+# Subtest: wards affect real monster and fake-cue consumers: minotaur-room-a
+ok 142 - wards affect real monster and fake-cue consumers: minotaur-room-a
+  ---
+  duration_ms: 11.9849
+  type: 'test'
+  ...
+# Subtest: demon door ward permits internal ghosts and rejects demons through routed crossing: minotaur-room-a
+ok 143 - demon door ward permits internal ghosts and rejects demons through routed crossing: minotaur-room-a
+  ---
+  duration_ms: 8.4723
+  type: 'test'
+  ...
+# Subtest: 18 ward items execute through canonical commands with source costs and retry identity: minotaur-room-b
+ok 144 - 18 ward items execute through canonical commands with source costs and retry identity: minotaur-room-b
+  ---
+  duration_ms: 87.4497
+  type: 'test'
+  ...
+# Subtest: phase identity drives both status providers, light pulses and cleanup: minotaur-room-b
+ok 145 - phase identity drives both status providers, light pulses and cleanup: minotaur-room-b
+  ---
+  duration_ms: 10.2413
+  type: 'test'
+  ...
+# Subtest: wards affect real monster and fake-cue consumers: minotaur-room-b
+ok 146 - wards affect real monster and fake-cue consumers: minotaur-room-b
+  ---
+  duration_ms: 9.4107
+  type: 'test'
+  ...
+# Subtest: demon door ward permits internal ghosts and rejects demons through routed crossing: minotaur-room-b
+ok 147 - demon door ward permits internal ghosts and rejects demons through routed crossing: minotaur-room-b
+  ---
+  duration_ms: 7.4916
+  type: 'test'
+  ...
+# Subtest: world preparation cannot survive a campaign phase change with stable session and clock
+ok 148 - world preparation cannot survive a campaign phase change with stable session and clock
+  ---
+  duration_ms: 4.3886
+  type: 'test'
+  ...
+# Subtest: runtime routes per-helper thaw holds through Web at each fixture target anchor in both room layouts
+ok 149 - runtime routes per-helper thaw holds through Web at each fixture target anchor in both room layouts
+  ---
+  duration_ms: 36.5742
+  type: 'test'
+  ...
+# Subtest: runtime thaw begin rejects another helper dynamic role and confirm rejects a moved target without stale credit
+ok 150 - runtime thaw begin rejects another helper dynamic role and confirm rejects a moved target without stale credit
+  ---
+  duration_ms: 9.8464
+  type: 'test'
+  ...
+# Subtest: same-tick Web freeze blocks voluntary movement and action before mutation
+ok 151 - same-tick Web freeze blocks voluntary movement and action before mutation
+  ---
+  duration_ms: 3.6103
+  type: 'test'
+  ...
+# Subtest: FROZEN participant cannot mutate through item, ability, movement, and hold routes; release, damage, disconnect, and STOP remain available
+ok 152 - FROZEN participant cannot mutate through item, ability, movement, and hold routes; release, damage, disconnect, and STOP remain available
+  ---
+  duration_ms: 6.2064
+  type: 'test'
+  ...
+# Subtest: explicit Web fixture cannot cold-start registered H3-03 without its authenticated phase transition
+ok 153 - explicit Web fixture cannot cold-start registered H3-03 without its authenticated phase transition
+  ---
+  duration_ms: 3.0936
+  type: 'test'
+  ...
+# Subtest: disconnect cancels a frozen actor hold and the legacy H3-02 route does not activate Web
+ok 154 - disconnect cancels a frozen actor hold and the legacy H3-02 route does not activate Web
+  ---
+  duration_ms: 3.5145
+  type: 'test'
+  ...
+# Subtest: frozen and reeled actors cannot change movement mode or wearable via command or direct World adapter in either room
+ok 155 - frozen and reeled actors cannot change movement mode or wearable via command or direct World adapter in either room
+  ---
+  duration_ms: 35.1265
+  type: 'test'
+  ...
+# Subtest: world voluntary entry checks same-tick Web freeze for both direct and command paths
+ok 156 - world voluntary entry checks same-tick Web freeze for both direct and command paths
+  ---
+  duration_ms: 13.28
+  type: 'test'
+  ...
+# Subtest: frozen world inbound stimuli and cleanup routes remain available
+ok 157 - frozen world inbound stimuli and cleanup routes remain available
+  ---
+  duration_ms: 6.7868
+  type: 'test'
+  ...
+# Subtest: legacy H3-02 without Web authority retains world voluntary controls
+ok 158 - legacy H3-02 without Web authority retains world voluntary controls
+  ---
+  duration_ms: 4.29
+  type: 'test'
+  ...
+# Subtest: thaw commit respects 1500ms lease under advancing runtime clock in both rooms
+ok 159 - thaw commit respects 1500ms lease under advancing runtime clock in both rooms
+  ---
+  duration_ms: 642.3458
+  type: 'test'
+  ...
+# Subtest: all 22 definitions have verified source hashes/lines and unknown operations are rejected
+ok 160 - all 22 definitions have verified source hashes/lines and unknown operations are rejected
+  ---
+  duration_ms: 11.897
+  type: 'test'
+  ...
+# Subtest: D04 grants one decade per use and keeps an unspecified full-rosary cleanse blocked
+ok 161 - D04 grants one decade per use and keeps an unspecified full-rosary cleanse blocked
+  ---
+  duration_ms: 1.0857
+  type: 'test'
+  ...
+# Subtest: D14 and D21 require calm walking before charge and heal
+ok 162 - D14 and D21 require calm walking before charge and heal
+  ---
+  duration_ms: 0.4261
+  type: 'test'
+  ...
+# Subtest: D67 halves only the first positive dread hit and consumes its one worn use
+ok 163 - D67 halves only the first positive dread hit and consumes its one worn use
+  ---
+  duration_ms: 0.9976
+  type: 'test'
+  ...
+# Subtest: D96 and D128 reduce only dread during the current phase
+ok 164 - D96 and D128 reduce only dread during the current phase
+  ---
+  duration_ms: 0.5529
+  type: 'test'
+  ...
+# Subtest: D74 and D240 clear only the selected active status and apply source Sanity
+ok 165 - D74 and D240 clear only the selected active status and apply source Sanity
+  ---
+  duration_ms: 0.4003
+  type: 'test'
+  ...
+# Subtest: D242 and D248 end fear status; D246 heals and blocks panic for exactly 10 seconds
+ok 166 - D242 and D248 end fear status; D246 heals and blocks panic for exactly 10 seconds
+  ---
+  duration_ms: 3.571
+  type: 'test'
+  ...
+# Subtest: D204 reveals a snapshot of the monster next node globally for 10 seconds
+ok 167 - D204 reveals a snapshot of the monster next node globally for 10 seconds
+  ---
+  duration_ms: 0.3019
+  type: 'test'
+  ...
+# Subtest: D206 cleans and protects one anchor for 30 seconds, then status application resumes
+ok 168 - D206 cleans and protects one anchor for 30 seconds, then status application resumes
+  ---
+  duration_ms: 0.3737
+  type: 'test'
+  ...
+# Subtest: D211 makes the participant untargetable until 30 seconds expire
+ok 169 - D211 makes the participant untargetable until 30 seconds expire
+  ---
+  duration_ms: 0.294
+  type: 'test'
+  ...
+# Subtest: D216 alarm reveals a crossing monster to every player for 20 seconds
+ok 170 - D216 alarm reveals a crossing monster to every player for 20 seconds
+  ---
+  duration_ms: 0.2802
+  type: 'test'
+  ...
+# Subtest: D234 mutes whisper and taunt audio for 30 seconds
+ok 171 - D234 mutes whisper and taunt audio for 30 seconds
+  ---
+  duration_ms: 0.2129
+  type: 'test'
+  ...
+# Subtest: D238 blocks one monster entry; D249 blocks the named door for 30 seconds
+ok 172 - D238 blocks one monster entry; D249 blocks the named door for 30 seconds
+  ---
+  duration_ms: 0.2635
+  type: 'test'
+  ...
+# Subtest: D244 suppresses movement noise and leaves monster tracking at activation position for 30 seconds
+ok 173 - D244 suppresses movement noise and leaves monster tracking at activation position for 30 seconds
+  ---
+  duration_ms: 0.2905
+  type: 'test'
+  ...
+# Subtest: D250 creates light and halves Sanity drain until the 30-second effect expires
+ok 174 - D250 creates light and halves Sanity drain until the 30-second effect expires
+  ---
+  duration_ms: 0.2132
+  type: 'test'
+  ...
+# Subtest: reset removes statuses, reveals, alarms, wards, and item progress while remaining serializable
+ok 175 - reset removes statuses, reveals, alarms, wards, and item progress while remaining serializable
+  ---
+  duration_ms: 0.2919
+  type: 'test'
+  ...
+# Subtest: world item preparation rejects insufficient Sanity, cooldown, invalid targets, and exhausted stock without committing
+ok 176 - world item preparation rejects insufficient Sanity, cooldown, invalid targets, and exhausted stock without committing
+  ---
+  duration_ms: 0.2633
+  type: 'test'
+  ...
+# Subtest: typed status stimuli require explicit dev provenance and real existing subjects
+ok 177 - typed status stimuli require explicit dev provenance and real existing subjects
+  ---
+  duration_ms: 0.2734
+  type: 'test'
+  ...
+# Subtest: preparation is read-only and all mutations require a running lifecycle
+ok 178 - preparation is read-only and all mutations require a running lifecycle
+  ---
+  duration_ms: 0.2576
+  type: 'test'
+  ...
+# Subtest: world item plans are opaque, single-use, and bound to unchanged prepared state
+ok 179 - world item plans are opaque, single-use, and bound to unchanged prepared state
+  ---
+  duration_ms: 0.3164
+  type: 'test'
+  ...
+# Subtest: world item plan rejects altered target state and non-exact cost before any effect commits
+ok 180 - world item plan rejects altered target state and non-exact cost before any effect commits
+  ---
+  duration_ms: 0.4008
+  type: 'test'
+  ...
+# Subtest: advancing clock uses one transaction instant for D216, cooldown and timed effects; retries charge once
+ok 181 - advancing clock uses one transaction instant for D216, cooldown and timed effects; retries charge once
+  ---
+  duration_ms: 13.9895
+  type: 'test'
+  ...
+# Subtest: world opaque plans continue to reject forgery, stale time and reuse
+ok 182 - world opaque plans continue to reject forgery, stale time and reuse
+  ---
+  duration_ms: 4.3819
+  type: 'test'
+  ...
+# Subtest: world adapter wires runtime state and effects in minotaur-room-a
+ok 183 - world adapter wires runtime state and effects in minotaur-room-a
+  ---
+  duration_ms: 6.9889
+  type: 'test'
+  ...
+# Subtest: world adapter wires runtime state and effects in minotaur-room-b
+ok 184 - world adapter wires runtime state and effects in minotaur-room-b
+  ---
+  duration_ms: 5.3778
+  type: 'test'
+  ...
+# Subtest: DEV command schema is explicit, typed, and validates subjects before mutation
+ok 185 - DEV command schema is explicit, typed, and validates subjects before mutation
+  ---
+  duration_ms: 4.1433
+  type: 'test'
+  ...
+# Subtest: D67 wear, monster targeting and crossing events consume only their typed hooks
+ok 186 - D67 wear, monster targeting and crossing events consume only their typed hooks
+  ---
+  duration_ms: 6.2102
+  type: 'test'
+  ...
+# Subtest: anchor items validate the actor position and door wards before charging
+ok 187 - anchor items validate the actor position and door wards before charging
+  ---
+  duration_ms: 4.1137
+  type: 'test'
+  ...
+# Subtest: profession vanish, room silence, and monster distraction are honored through expiry
+ok 188 - profession vanish, room silence, and monster distraction are honored through expiry
+  ---
+  duration_ms: 5.3115
+  type: 'test'
+  ...
+# Subtest: temporary clear resets active world fixtures but preserves per-haunt item use progress
+ok 189 - temporary clear resets active world fixtures but preserves per-haunt item use progress
+  ---
+  duration_ms: 3.8888
+  type: 'test'
+  ...
+# Subtest: world restoration shares profession healing bonuses and leaves Barista trigger to runtime once
+ok 190 - world restoration shares profession healing bonuses and leaves Barista trigger to runtime once
+  ---
+  duration_ms: 11.809
+  type: 'test'
+  ...
+# Subtest: all world mutations reject terminal lifecycle and monster fixtures reject unknown nodes
+ok 191 - all world mutations reject terminal lifecycle and monster fixtures reject unknown nodes
+  ---
+  duration_ms: 3.2108
+  type: 'test'
+  ...
+1..191
+# tests 191
+# suites 0
+# pass 191
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7420.6555
+
+AFTER_FOCUSED {
+  "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+  "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "15f33080f009583a3030b9b1935ead9506fbf5b369fc7e6b4668ffdf66fe28fe",
+  "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "11df1bd020c94522a95448f33e6dc83eec19063b22e7e380d7c27fb664f92602",
+  "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs": "990260648b704e4913c67dd61f2bd76ac2827ae5d86635ac2df0dfdbc0f4ef5f",
+  "gameplay-dev/minotaur-scene/sandbox/content/dressing/catalog.private.json": "c9c2659a0585a1cf184e34527fe3b0de492a58b9a3ec6985d047876a0337729f",
+  "gameplay-dev/minotaur-scene/sandbox/content/dressing/manifest.json": "66470b0bc7c4ef9f83360edacdc966c21bfd499b228028bce68012fdf27f5a3a",
+  "gameplay-dev/minotaur-scene/sandbox/content/dressing/storage.cjs": "9fb2ada2199e4d3f77ea1ed7c281adb2b6c1953c9f015c6d7ffb6720d94b1557",
+  "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+  "gameplay-dev/minotaur-scene/sandbox/content/full-roster.json": "f1a244ab511a9985d226132de153e4e1b80b7f0cf12a8b28c87f3fed72b05235",
+  "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e",
+  "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+  "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "42cc1ff4214a59a0ea9241540fba45b9e8c439d4a9c0ab779f68fd91c8df1eca",
+  "gameplay-dev/minotaur-scene/sandbox/content/index.html": "b286f01c1a32458d7da114c5ac4d11747c2f22bf9589f967d977622b475070fa",
+  "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053",
+  "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+  "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.cjs": "cdc46a1d0095943688f52fd4a545da4513c1170e07d23d57392a3185ce939b3e",
+  "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.json": "3ed59a33c0c6f1806f43e613ed208a7f088d124967df65a1a6548b6ca6957688",
+  "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.test.cjs": "2d8f42d192807582838e14efa629791f10dbd6c7a3a593de0f080aa7d6f87da8",
+  "gameplay-dev/minotaur-scene/sandbox/content/player-support-runtime.test.cjs": "adca200300136a215f3f206dd7153310937b952bbc1eb3b9cb800efd9854c910",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "79ab1783a2308de2633afcd955514892c44c108f3caa7e0c69671d9d27f0a1a9",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-information.cjs": "c255f6a1e8e29ba987945289c746fca7bd7d949e15e9d1c975d61b8462937148",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.cjs": "49ecf01b8a13e99008ffdffab0d16df5d2af5c9a9588fa7260f4cce16044d0e4",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.json": "e592cd7105a03238c41dd8ceaf10884677f16cb050090220a404ce410959f44a",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "f554852533ce51d87260c91fd13cbcd93d9cb162b4d56487dbc9aaa4671bb4a5",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.cjs": "99afd18a203d74c45c9f09787b305de64026a34381220ddb539e3e3451c82335",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f",
+  "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+  "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+  "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a",
+  "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+  "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "4842b3bb7b6ce3e5483bef20b6e5493ba344f34db675baf1a501df8e704bc094",
+  "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.cjs": "d4cf9830ede23402db448511110f610c46c2688a25d3a51a2e7cf5b3b1486fcd",
+  "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "b22bb8dd6bb07bd3df325d894b160817d97f278901156dba484a4f237b89cb2e",
+  "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs": "034c9ee87567c23d8438ff1c16a10b01eff2571e1eea17114dee27dd83fe3c87",
+  "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "b38e17f8cf8edb75e8152a989e710436ed2cfb282c749592ee965a489553e125",
+  "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "3531574e8be8e8494b0a7ae4b725f93ab737db740d875ec244d5da68c1cca4f1",
+  "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "2169fcc639fd4cedc811aedbd5f0ab99ca98b0c0ebb5b67caf065139a3743bd6",
+  "gameplay-dev/minotaur-scene/sandbox/content/spatial-items-runtime.test.cjs": "78038c3a061aea5552e7eaa64d5bf2c157f3354351644fd0c36aa0ed67749dc6",
+  "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.cjs": "a08389f0ecd8b38986c4b99e806c520c65d88c739473d5fb4d2c4fa5ad375a0e",
+  "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc",
+  "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "cf0b557702d74be50797406b171dc7827282054d8abd466c411db5d525042b7f",
+  "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7",
+  "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.test.cjs": "c6726fe5637e0126c11435f7101f299fa1852966ff2cd90c3eec720beb21c71b",
+  "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs": "b52a79b1f07b5c8c17ca396e50b4da1accec692cc587bbcd05a5816c8ee7a83a",
+  "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "76838d14262b16caeb77565c32d0808b1b0cb63e019e2d755d88e36808e715e1",
+  "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "60d411c8f36133dec61c1fceecf2296763643dfb8cd616c6d27597133cd19da1",
+  "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "3161606a5bfcec4c6f1d07dbf1810f4132cc0a07a34588ac8901758abb2f50c9",
+  "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+  "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs": "7310e19c7039a5f9c56e16bedd2f56b18a310675814abd1f257cebc912faa528",
+  "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb",
+  "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-runtime.test.cjs": "1d008a259e4e65ff462c9659e3eb501c5d886bf5b24e9bc316e610ffa1eada4f",
+  "gameplay-dev/minotaur-scene/sandbox/content/ward-integration.test.cjs": "9eb7e8f9fbe1d91d83a3f2225cab61650f64113bd17d9f0fa9a541eb2b9ffa40",
+  "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da",
+  "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+  "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62",
+  "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "f16ac0734e24163e676927ea0993ea6d2f992be138ef50b7a9537442da3c35da",
+  "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs": "d4d72d51482a64e915fca4465353ffcdaad85457d9723cd7506f5f9917f9ca75",
+  "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "29317a7aa036c028b58cc9dbc7960c7ede7593784e666e1dee3d51c1f60b31d2",
+  "gameplay-dev/minotaur-scene/sandbox/content/world-effects.test.cjs": "fae6fe05a0c1217f170075d067b137bbd6e233eff0c2cc2595923ac6abcd1181",
+  "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "791d752e779acc4a8ba2b442adb9d4cd30eb74edbed22e7309789a2e382f054d",
+  "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs": "7a093b8b5baeab6584209d5190b6b7c81fa7aebf782aaa5d7b07c8e2de360ba7",
+  "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+  "gameplay-dev/minotaur-scene/sandbox/storage.cjs": "d5311f0e17c4855ec5b4ac139a60fd1a9e2b2f118bb6f650531af6f2f6a0b647",
+  "gameplay-dev/minotaur-scene/server.cjs": "7991a5ea9ff3cf424109b314a28fe72ab18f9f57ef9ce6619dadef5d976bfac3",
+  "gameplay-dev/minotaur/engine.js": "dc26a96a1752dc142068105e9a50507770ccf06c79a1f33310939f10cc2afd11",
+  "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+  "gameplay-dev/minotaur/server.js": "5f85c6165e5881164ae4e7937ea49c410469944e45b4c3c7465d474e9d5498c2",
+  "ops/haunt-build/reviews/root-player-support-focused-v2-command.json": "95b4f74972fa671ec1eb496e72972156d5708dd79e5dec3cccd897fac913282b",
+  "ops/haunt-build/reviews/sol-player-support-module-retest.json": "4c6a76261473bc8d310668ef4f7d999efc995e532df04a8c8a57be94270f473a",
+  "ops/haunt-build/test_runs/i008-frozen-consumer-receipt-20261122/root-player-support-integration.json": "4dd5ce561c921c0c2a8f1ebc9eee922ef393eedfa4964aa52d85dbd371094136",
+  "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+}
+CHANGES []
+
+COMMAND ["node", "--test", "--test-concurrency=1", "--test-reporter=tap", "ops/haunt-build/reviews/sol-player-support-consumer-probe.cjs"]
+EXIT 1
+TAP version 13
+# RETRY_CASES 8
+# Subtest: exact source UTF8 and appended102->104 layout metadata
+ok 1 - exact source UTF8 and appended102->104 layout metadata
+  ---
+  duration_ms: 3.346
+  type: 'test'
+  ...
+# Subtest: real D202 scope: same anchor connected downed teammates, giver bonus, no self/far/disconnected/foreign recipients
+ok 2 - real D202 scope: same anchor connected downed teammates, giver bonus, no self/far/disconnected/foreign recipients
+  ---
+  duration_ms: 73.7424
+  type: 'test'
+  ...
+# Subtest: all real panic stores/DEV reject guarded panic before worn passive cost, preserve old panic and other statuses
+ok 3 - all real panic stores/DEV reject guarded panic before worn passive cost, preserve old panic and other statuses
+  ---
+  duration_ms: 41.3295
+  type: 'test'
+  ...
+# Subtest: full payment retry ledger commits before event failure and snapshot failure for both items/both rooms
+ok 4 - full payment retry ledger commits before event failure and snapshot failure for both items/both rooms
+  ---
+  duration_ms: 91.7112
+  type: 'test'
+  ...
+# Subtest: D245 no charge for invalid/no/expired/foreign-phase curses and exactly one active self curse cleared
+not ok 5 - D245 no charge for invalid/no/expired/foreign-phase curses and exactly one active self curse cleared
+  ---
+  duration_ms: 13.1644
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\reviews\\sol-player-support-consumer-probe.cjs:17:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\reviews\sol-player-support-consumer-probe.cjs:17:881)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: ordinary advancing clock source command works and records exact commit-based costs/deadlines
+ok 6 - ordinary advancing clock source command works and records exact commit-based costs/deadlines
+  ---
+  duration_ms: 57.4694
+  type: 'test'
+  ...
+# Subtest: guard clock rollback/invalid authority fail closed; explicit temporary clear and STOP release guard
+ok 7 - guard clock rollback/invalid authority fail closed; explicit temporary clear and STOP release guard
+  ---
+  duration_ms: 33.6464
+  type: 'test'
+  ...
+# Subtest: checkpoint strict validation preserves paid retry ledger and absolute expiry without rebudgeting
+ok 8 - checkpoint strict validation preserves paid retry ledger and absolute expiry without rebudgeting
+  ---
+  duration_ms: 83.6929
+  type: 'test'
+  ...
+# Subtest: old102 layout migration preserves old bytes until explicit Save in both rooms
+ok 9 - old102 layout migration preserves old bytes until explicit Save in both rooms
+  ---
+  duration_ms: 24.5222
+  type: 'test'
+  ...
+# Subtest: actual HTTP own/peer/anonymous/stale/resumed privacy and wrong actor cannot spend bothrooms
+not ok 10 - actual HTTP own/peer/anonymous/stale/resumed privacy and wrong actor cannot spend bothrooms
+  ---
+  duration_ms: 104.8588
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\reviews\\sol-player-support-consumer-probe.cjs:22:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    401 !== 403
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 403
+  actual: 401
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\reviews\sol-player-support-consumer-probe.cjs:22:1366)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 8
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 678.1267
+
+INITIAL_PROBE_BYTES {"sha256": "e78e4de38cce2d83dd50ef7f3428d5164fc61948285fa39fff857d8bdf9334d1", "text": "'use strict';\nconst test=require('node:test'),A=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto');\nconst b='../../../gameplay-dev/minotaur-scene/sandbox/',{ContentRuntime}=require(b+'content/runtime.cjs'),S=require(b+'content/storage.cjs'),C=require(b+'content/catalog.cjs'),CP=require(b+'content/session-checkpoints.cjs'),W=require(b+'content/world-effects.cjs'),World=require(b+'content/world-runtime.cjs'),Cleanse=require(b+'content/status-cleanse-items.cjs'),P=require(b+'content/player-support-items.cjs'),{layouts}=require(b+'contract.cjs'),{createSceneServer}=require(b+'../server.cjs');\nfunction rig(room=layouts[0],ids=['a','b','c','d','e'],cls='profession-26'){let n=1000,seq=0;const rt=new ContentRuntime({room:structuredClone(room),layout:S.fixture(room),now:()=>n});for(const id of ids){rt.join(id);rt.choose(id,cls);}rt.start(ids[0],'H1-01.burn-the-darkness');return{rt,ids,set(v){n=v;},get now(){return n;},cmd(type,payload,actor=ids[0],commandId='sol-'+(++seq)){return rt.command({actor,commandId,generation:rt.state.generation,type,payload});}};}\nfunction move(x,to,id=x.ids[0]){const q=[[x.rt.state.players[id].nodeRole,[]]],seen=new Set();while(q.length){const [at,steps]=q.shift();if(seen.has(at))continue;seen.add(at);if(at===to){for(const nodeRole of steps)x.cmd('move',{nodeRole},id);return;}for(const [a,b]of x.rt.room.graph.edges){const n=a===at?b:b===at?a:null;if(n)q.push([n,[...steps,n]]);}}throw Error('no path');}\nfunction acquire(x,type,id=x.ids[0]){const it=Object.values(x.rt.state.items).find(i=>i.typeId===type&&!i.owner);move(x,it.nodeRole,id);x.cmd('acquire',{itemId:it.id},id);return it;}\nconst status=(rt,type,id='a',durationMs=60000)=>W.applyStatus(rt,{subjectType:'player',subjectId:id,type,durationMs,origin:{kind:'dev-stimulus',id:'sol-status'}});\nconst custom=(rt,type,id='a',durationMs=60000,extra={})=>Cleanse.recordStatus(rt,{subjectType:'player',subjectId:id,type,sourceId:'SOL-TEST',durationMs,...extra});\nconst res=(x,it)=>JSON.stringify({sanity:x.rt.state.players[x.ids[0]].sanity,uses:it.uses,spent:it.spent,readyAt:it.readyAt});\nfunction rmOwned(dir){const resolved=path.resolve(dir),tmp=path.resolve(os.tmpdir());A.ok(resolved.startsWith(tmp+path.sep));A.ok(path.basename(resolved).startsWith('sol-i008-'));fs.rmSync(resolved,{recursive:true,force:true});}\nfunction entry(x){return{runtime:x.rt,opened:1000,tokens:new Map(x.ids.map((actor,i)=>[(i+1).toString(16).repeat(48),{actor,epoch:1,lastSeen:x.now}]))};}\nconst own=(rt,id)=>rt.snapshot(id).players[id].playerSupport;\ntest('exact source UTF8 and appended102->104 layout metadata',()=>{const data=P.DATA;const src=fs.readFileSync(path.resolve(__dirname,'../../..',data.items[0].source.file));A.equal(crypto.createHash('sha256').update(src).digest('hex'),data.sourceSha256);for(const row of data.items){const line=src.toString('utf8').split(/\\r?\\n/)[row.source.line-1];A.equal(line,row.source.text);A.equal(crypto.createHash('sha256').update(line).digest('hex'),row.source.rowSha256);const def=C.itemDefinition(row.id);A.deepEqual([def.cost,def.uses,def.cooldownMs,def.status],[10,2,30000,'DRAFT']);}A.equal(C.EIGHTH_ROSTER_INSTANCE_IDS.length,102);A.deepEqual(C.instanceIds.slice(0,102),C.EIGHTH_ROSTER_INSTANCE_IDS);A.deepEqual(C.instanceIds.slice(102).map(x=>x.typeId),['D202','D245']);});\ntest('real D202 scope: same anchor connected downed teammates, giver bonus, no self/far/disconnected/foreign recipients',()=>{for(const room of layouts){const x=rig(room,undefined,'profession-47'),rt=x.rt,it=acquire(x,'D202');for(const id of x.ids)rt.state.players[id].sanity=40;move(x,'mouth');move(x,'mouth','b');move(x,'hall','c');move(x,'mouth','d');move(x,'mouth','e');rt.state.players.b.health=0;rt.disconnect('d');rt.state.players.e.physicalRoomId='other-room';x.cmd('use',{itemId:it.id,target:'anchor-group'},'a','scope');A.equal(rt.state.players.a.sanity,30);A.equal(rt.state.players.b.sanity,60);A.equal(rt.state.players.b.health,0);for(const id of ['c','d','e'])A.equal(rt.state.players[id].sanity,40);A.deepEqual(rt.state.playerSupportI008.guards.map(g=>g.subjectId),['b']);A.equal(it.uses,1);A.equal(it.readyAt,31000);A.equal(own(rt,'b').panicGuard.remainingMs,20000);A.equal(own(rt,'a').panicGuard,null);}});\ntest('all real panic stores/DEV reject guarded panic before worn passive cost, preserve old panic and other statuses',()=>{for(const room of layouts){const x=rig(room),rt=x.rt,it=acquire(x,'D202'),passive=acquire(x,'D147','b');x.cmd('world',{action:'wear-item',data:{itemId:passive.id}},'b');move(x,'mouth');move(x,'mouth','b');status(rt,'panic','b');x.cmd('use',{itemId:it.id,target:'anchor-group'});const oldCount=rt.state.worldEffects.statuses.filter(s=>s.type==='panic'&&s.subjectId==='b').length,stock=passive.uses,sanity=rt.state.players.b.sanity;A.equal(status(rt,'panic','b').applied,false);A.equal(custom(rt,'panic','b').applied,false);x.cmd('world',{action:'apply-status',data:{subjectType:'player',subjectId:'b',type:'panic',durationMs:30000}});A.equal(passive.uses,stock);A.equal(rt.state.players.b.sanity,sanity);A.equal(rt.state.worldEffects.statuses.filter(s=>s.type==='panic'&&s.subjectId==='b').length,oldCount);A.equal(status(rt,'fear','b').applied,true);A.equal(status(rt,'panic','a').applied,true);x.set(20999);rt.tick();A.equal(own(rt,'b').panicGuard.remainingMs,1);A.equal(status(rt,'panic','b').applied,false);x.set(21000);rt.tick();A.equal(own(rt,'b').panicGuard,null);A.equal(status(rt,'panic','b').applied,true);}});\ntest('full payment retry ledger commits before event failure and snapshot failure for both items/both rooms',()=>{let cases=0;for(const room of layouts)for(const type of ['D202','D245'])for(const failAt of ['event','snapshot']){const x=rig(room),rt=x.rt,it=acquire(x,type);if(type==='D245'){status(rt,'curse');custom(rt,'curse');}const payload={itemId:it.id,target:type==='D202'?'anchor-group':'self'},event=rt.event,snapshot=rt.snapshot;rt.event=function(t,...args){if(t==='player-support-item-used'&&failAt==='event')throw Error('fallible event');return event.call(this,t,...args)};if(failAt==='snapshot')rt.snapshot=()=>{throw Error('fallible snapshot')};A.throws(()=>x.cmd('use',payload,'a','paid'),/fallible/);rt.event=event;rt.snapshot=snapshot;const paid=res(x,it),remainingCurse=(rt.state.statusCleanseItems?.statuses||[]).filter(s=>s.type==='curse').length;A.equal(it.uses,1);x.set(32000);x.cmd('use',payload,'a','paid');A.equal(res(x,it),paid);A.equal((rt.state.statusCleanseItems?.statuses||[]).filter(s=>s.type==='curse').length,remainingCurse);A.throws(()=>x.cmd('use',{...payload,target:'invalid'},'a','paid'),/Duplicate command mismatch/);cases++;}console.log('RETRY_CASES',cases);});\ntest('D245 no charge for invalid/no/expired/foreign-phase curses and exactly one active self curse cleared',()=>{for(const room of layouts){const x=rig(room),rt=x.rt,it=acquire(x,'D245');for(const target of ['player:b','anchor-group','self']){const before=res(x,it);A.throws(()=>x.cmd('use',{itemId:it.id,target}));A.equal(res(x,it),before);}status(rt,'curse','b');custom(rt,'curse','a',60000,{phaseId:'foreign-phase'});status(rt,'curse','a',0);A.equal(own(rt,'a').selfCurseAvailable,false);const before=res(x,it);A.throws(()=>x.cmd('use',{itemId:it.id,target:'self'}),/No active self curse/);A.equal(res(x,it),before);status(rt,'curse');custom(rt,'curse');custom(rt,'panic');A.equal(own(rt,'a').selfCurseAvailable,true);x.cmd('use',{itemId:it.id,target:'self'});A.equal(it.uses,1);A.equal(rt.state.worldEffects.statuses.filter(s=>s.type==='curse'&&s.subjectId==='a').length,0);A.equal(rt.state.statusCleanseItems.statuses.filter(s=>s.type==='curse').length,2);A.ok(rt.state.statusCleanseItems.statuses.some(s=>s.type==='panic'));A.ok(rt.state.worldEffects.statuses.some(s=>s.subjectId==='b'&&s.type==='curse'));}});\ntest('ordinary advancing clock source command works and records exact commit-based costs/deadlines',()=>{for(const room of layouts)for(const type of ['D202','D245']){const x=rig(room),rt=x.rt,it=acquire(x,type);if(type==='D202'){move(x,'mouth');move(x,'mouth','b');}else status(rt,'curse');let n=1000;rt.now=()=>n++;x.cmd('use',{itemId:it.id,target:type==='D202'?'anchor-group':'self'});A.equal(it.uses,1);A.equal(rt.state.players.a.sanity,90);A.ok(it.readyAt>=31000);if(type==='D202'){const g=rt.state.playerSupportI008.guards[0];A.equal(g.expiresAt-g.at,20000);A.equal(it.readyAt-g.at,30000);}}});\ntest('guard clock rollback/invalid authority fail closed; explicit temporary clear and STOP release guard',()=>{for(const room of layouts){const x=rig(room),rt=x.rt,it=acquire(x,'D202');move(x,'mouth');move(x,'mouth','b');x.cmd('use',{itemId:it.id,target:'anchor-group'});x.set(5000);rt.tick();x.set(4000);A.equal(P.canApplyStatus(rt,{subjectType:'player',subjectId:'b',type:'panic'}),false);A.equal(W.canApplyStatus(rt,{subjectType:'player',subjectId:'b',type:'panic'}),false);x.set(6000);const prior=rt.state.physicalRoomId;rt.state.physicalRoomId='foreign';A.equal(W.canApplyStatus(rt,{subjectType:'player',subjectId:'b',type:'panic'}),false);A.equal(Cleanse.canApplyStatus(rt,{subjectId:'b',type:'panic'}),false);rt.state.physicalRoomId=prior;World.temporaryClear(rt);A.equal(W.canApplyStatus(rt,{subjectType:'player',subjectId:'b',type:'panic'}),true);x.set(32000);x.cmd('use',{itemId:it.id,target:'anchor-group'});x.cmd('stop',{});A.equal(rt.state.playerSupportI008.guards.length,0);A.equal(P.canApplyStatus(rt,{subjectType:'player',subjectId:'b',type:'panic'}),true);}});\ntest('checkpoint strict validation preserves paid retry ledger and absolute expiry without rebudgeting',()=>{for(const room of layouts){const x=rig(room),rt=x.rt,it=acquire(x,'D202');move(x,'mouth');move(x,'mouth','b');x.cmd('use',{itemId:it.id,target:'anchor-group'},'a','checkpoint-paid');x.set(5000);const cp=CP.pack(entry(x)),bytes=JSON.stringify(cp);A.equal(CP.validate(cp),cp);A.equal(JSON.stringify(cp),bytes);for(const mutate of [s=>s.playerSupportI008.guards[0].at=-1,s=>s.playerSupportI008.guards[0].at=6000,s=>s.playerSupportI008.guards[0].expiresAt++,s=>s.playerSupportI008.guards[0].sourceId='D245',s=>s.playerSupportI008.phaseId='fake',s=>s.playerSupportI008.guards[0].subjectId='unknown']){const bad=structuredClone(cp);mutate(bad.state);A.throws(()=>CP.validate(bad),/player support/);}let now=20000;const saved=CP.unpack(cp,{now:()=>now}).runtime;saved.join('a');saved.join('b');A.equal(own(saved,'b').panicGuard.remainingMs,1000);A.equal(saved.state.items[it.id].uses,1);saved.command({actor:'a',commandId:'checkpoint-paid',generation:saved.state.generation,type:'use',payload:{itemId:it.id,target:'anchor-group'}});A.equal(saved.state.items[it.id].uses,1);now=21000;saved.tick();A.equal(own(saved,'b').panicGuard,null);A.equal(status(saved,'panic','b').applied,true);}});\ntest('old102 layout migration preserves old bytes until explicit Save in both rooms',()=>{for(const room of layouts){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'sol-i008-layout-'));try{const original=S.fixture(room);original.instances=original.instances.slice(0,102);const content=path.join(dir,'content');fs.mkdirSync(content);const file=path.join(content,room.roomId+'.json'),bytes=JSON.stringify(original);fs.writeFileSync(file,bytes);const migrated=S.readLayout(dir,room.roomId,room);A.equal(migrated.instances.length,104);A.deepEqual(migrated.instances.slice(0,102),original.instances);A.equal(fs.readFileSync(file,'utf8'),bytes);S.saveLayout(dir,room.roomId,migrated,room);const written=JSON.parse(fs.readFileSync(file));A.equal(written.instances.length,104);A.deepEqual(written.instances.slice(0,102),original.instances);}finally{rmOwned(dir);}}});\ntest('actual HTTP own/peer/anonymous/stale/resumed privacy and wrong actor cannot spend bothrooms',async()=>{for(const room of layouts){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'sol-i008-http-')),server=createSceneServer({port:0,sandboxDataRoot:dir});try{const base='http://127.0.0.1:'+(await server.whenReady).port+'/sandbox/content/api';async function post(url,body,who,epoch){const res=await fetch(base+url,{method:'POST',headers:{'content-type':'application/json',...(who?{authorization:'Bearer '+who.token,'x-connection-epoch':String(epoch??who.epoch)}:{})},body:JSON.stringify(body)});return{status:res.status,data:await res.json()};}const run=(await post('/run',{roomId:room.roomId})).data,a=(await post('/run/'+run.id+'/join',{name:'SolA'})).data,peer=(await post('/run/'+run.id+'/join',{name:'SolB'})).data,rt=server.contentManager.runs.get(run.id).runtime;rt.choose(a.actor,'profession-26');rt.start(a.actor,'H1-01.burn-the-darkness');let seq=0;const x={rt,ids:[a.actor,peer.actor],cmd(type,payload,actor=a.actor,commandId='http-setup-'+(++seq)){return rt.command({actor,commandId,generation:rt.state.generation,type,payload});}};const it=acquire(x,'D202');move(x,rt.state.players[a.actor].nodeRole,peer.actor);const body={actor:a.actor,commandId:'paid-http',generation:rt.state.generation,type:'use',payload:{itemId:it.id,target:'anchor-group'}};A.equal((await post('/run/'+run.id+'/command',body,peer)).status,403);A.equal(it.uses,2);A.equal((await post('/run/'+run.id+'/command',body,a)).status,200);A.equal((await post('/run/'+run.id+'/command',body,a)).status,200);A.equal(it.uses,1);rt.state.players[a.actor].playerSupport={privateFake:'DO-NOT-LEAK'};async function get(who,epoch){const res=await fetch(base+'/run/'+run.id+'/state',{headers:who?{authorization:'Bearer '+who.token,'x-connection-epoch':String(epoch??who.epoch)}:{}});A.equal(res.status,200);return(await res.json()).state;}const own=await get(peer),other=await get(a);A.equal(own.players[peer.actor].playerSupport.panicGuard.sourceId,'D202');A.equal(other.players[peer.actor].playerSupport,undefined);for(const state of [own,other,await get(),await get(peer,peer.epoch+1)]){A.equal(state.playerSupportI008,undefined);A.equal(JSON.stringify(state).includes('DO-NOT-LEAK'),false);}for(const state of [await get(),await get(peer,peer.epoch+1)])for(const p of Object.values(state.players))A.equal(p.playerSupport,undefined);const resume=(await post('/run/'+run.id+'/resume',{},peer)).data;A.equal((await get(peer)).players[peer.actor].playerSupport,undefined);A.equal((await get(peer,resume.epoch)).players[peer.actor].playerSupport.panicGuard.sourceId,'D202');}finally{await server.close();rmOwned(dir);}}});\n"}
+HARNESS_CORRECTION: Root already removes phase-stale custom statuses during snapshot/tick, so after clearing one world curse, one live custom curse remains (not a live+stale pair). Assert1 plus exact active-curse presence; denial is actual401, not guessed403. No source expectation changed.
+
+CORRECTED_COMMAND ["node", "--test", "--test-concurrency=1", "--test-reporter=tap", "ops/haunt-build/reviews/sol-player-support-consumer-probe.cjs"]
+EXIT 0
+TAP version 13
+# RETRY_CASES 8
+# Subtest: exact source UTF8 and appended102->104 layout metadata
+ok 1 - exact source UTF8 and appended102->104 layout metadata
+  ---
+  duration_ms: 4.4912
+  type: 'test'
+  ...
+# Subtest: real D202 scope: same anchor connected downed teammates, giver bonus, no self/far/disconnected/foreign recipients
+ok 2 - real D202 scope: same anchor connected downed teammates, giver bonus, no self/far/disconnected/foreign recipients
+  ---
+  duration_ms: 54.7779
+  type: 'test'
+  ...
+# Subtest: all real panic stores/DEV reject guarded panic before worn passive cost, preserve old panic and other statuses
+ok 3 - all real panic stores/DEV reject guarded panic before worn passive cost, preserve old panic and other statuses
+  ---
+  duration_ms: 38.2384
+  type: 'test'
+  ...
+# Subtest: full payment retry ledger commits before event failure and snapshot failure for both items/both rooms
+ok 4 - full payment retry ledger commits before event failure and snapshot failure for both items/both rooms
+  ---
+  duration_ms: 91.8757
+  type: 'test'
+  ...
+# Subtest: D245 no charge for invalid/no/expired/foreign-phase curses and exactly one active self curse cleared
+ok 5 - D245 no charge for invalid/no/expired/foreign-phase curses and exactly one active self curse cleared
+  ---
+  duration_ms: 24.9641
+  type: 'test'
+  ...
+# Subtest: ordinary advancing clock source command works and records exact commit-based costs/deadlines
+ok 6 - ordinary advancing clock source command works and records exact commit-based costs/deadlines
+  ---
+  duration_ms: 51.8091
+  type: 'test'
+  ...
+# Subtest: guard clock rollback/invalid authority fail closed; explicit temporary clear and STOP release guard
+ok 7 - guard clock rollback/invalid authority fail closed; explicit temporary clear and STOP release guard
+  ---
+  duration_ms: 30.9355
+  type: 'test'
+  ...
+# Subtest: checkpoint strict validation preserves paid retry ledger and absolute expiry without rebudgeting
+ok 8 - checkpoint strict validation preserves paid retry ledger and absolute expiry without rebudgeting
+  ---
+  duration_ms: 75.6311
+  type: 'test'
+  ...
+# Subtest: old102 layout migration preserves old bytes until explicit Save in both rooms
+ok 9 - old102 layout migration preserves old bytes until explicit Save in both rooms
+  ---
+  duration_ms: 21.134
+  type: 'test'
+  ...
+# Subtest: actual HTTP own/peer/anonymous/stale/resumed privacy and wrong actor cannot spend bothrooms
+ok 10 - actual HTTP own/peer/anonymous/stale/resumed privacy and wrong actor cannot spend bothrooms
+  ---
+  duration_ms: 436.1792
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 960.8375
+
+REVIEWED_MODULE_CONSUMER_AMENDMENT_DIFF
+diff --git "a/ops\\haunt-build\\test_runs\\i008-module-before-consumer-20261122\\player-support-items.cjs" "b/gameplay-dev\\minotaur-scene\\sandbox\\content\\player-support-items.cjs"
+index 0d76cb8..f18fb27 100644
+--- "a/ops\\haunt-build\\test_runs\\i008-module-before-consumer-20261122\\player-support-items.cjs"
++++ "b/gameplay-dev\\minotaur-scene\\sandbox\\content\\player-support-items.cjs"
+@@ -28,6 +28,6 @@ function apply(rt,token){const a=plans.get(token);if(!a||a.rt!==rt||a.used)fail(
+  const old={sanity:x.p.sanity,uses:x.item.uses,spent:x.item.spent,readyAt:x.item.readyAt,hasReady:own(x.item,'readyAt'),data:x.c.s.playerSupportI008,hasData:own(x.c.s,'playerSupportI008'),recipient:x.recipients.map(p=>p.sanity),store:x.chosen&&(x.chosen.store===0?x.c.s.worldEffects:x.c.s.statusCleanseItems),statuses:null};if(old.store)old.statuses=old.store.statuses;
+  try{const data=old.data?copy(old.data):empty(x.c);x.p.sanity-=x.row.sanityCost;x.item.uses--;x.item.spent=x.item.uses===0;x.item.readyAt=x.n+x.row.cooldownMs;if(x.row.id==='D202'){x.recipients.forEach((p,i)=>{p.sanity=Math.min(100,p.sanity+10+bonuses[i]);data.guards.push({sourceId:'D202',subjectId:p.id,at:x.n,expiresAt:x.n+20000});});}else{const list=old.statuses.slice();list.splice(x.chosen.index,1);old.store.statuses=list;}x.c.s.playerSupportI008=data;versions.set(rt,(versions.get(rt)||0)+1);return{sourceId:x.row.id,recipients:x.recipients.map(p=>p.id),cleared:x.row.id==='D245'?'curse':null};}catch(e){x.p.sanity=old.sanity;x.item.uses=old.uses;x.item.spent=old.spent;if(old.hasReady)x.item.readyAt=old.readyAt;else delete x.item.readyAt;x.recipients.forEach((p,i)=>{p.sanity=old.recipient[i];});if(old.store)old.store.statuses=old.statuses;if(old.hasData)x.c.s.playerSupportI008=old.data;else delete x.c.s.playerSupportI008;throw e;}}
+ function use(rt,request){return apply(rt,prepare(rt,request));}
+-function canApplyStatus(rt,{subjectType,subjectId,type}={}){if(type!=='panic'||subjectType!=='player')return true;const c=context(rt,true);if(!c)return true;const n=nowAt(rt,c.s);if(n===null)return false;const d=c.s.playerSupportI008;if(d===undefined)return true;if(!valid(d,c,n))return false;return !d.guards.some(g=>g.subjectId===subjectId&&n<g.expiresAt);}
++function canApplyStatus(rt,{subjectType,subjectId,type}={}){if(type!=='panic'||subjectType!=='player')return true;const c=context(rt);if(!c)return rt?.state?.playerSupportI008===undefined;if(c.s.lifecycle!=='RUNNING')return true;const n=nowAt(rt,c.s);if(n===null)return false;const d=c.s.playerSupportI008;if(d===undefined)return true;if(!valid(d,c,n))return false;return !d.guards.some(g=>g.subjectId===subjectId&&n<g.expiresAt);}
+ function tick(rt){const c=context(rt,true);if(!c)return 0;const n=nowAt(rt,c.s);if(n===null)fail('Invalid clock');const d=c.s.playerSupportI008;if(d===undefined)return 0;if(!valid(d,c,n))fail('Invalid checkpoint state');const before=d.guards.length;d.guards=d.guards.filter(g=>n<g.expiresAt);return before-d.guards.length;}
+ module.exports={DATA:Data,setup,reset,validateState,prepare,apply,use,canApplyStatus,tick};
+warning: in the working copy of 'ops\haunt-build\test_runs\i008-module-before-consumer-20261122\player-support-items.cjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gameplay-dev\minotaur-scene\sandbox\content\player-support-items.cjs', LF will be replaced by CRLF the next time Git touches it
+
+PROBE_EXPANSION: Adding actual command post-healing callback invalidation/retry and source item drop/explicit phase-clear checks; prior10group successful run retained.
+
+EXPANDED_COMMAND ["node", "--test", "--test-concurrency=1", "--test-reporter=tap", "ops/haunt-build/reviews/sol-player-support-consumer-probe.cjs"]
+EXIT 0
+TAP version 13
+# RETRY_CASES 8
+# Subtest: exact source UTF8 and appended102->104 layout metadata
+ok 1 - exact source UTF8 and appended102->104 layout metadata
+  ---
+  duration_ms: 2.5453
+  type: 'test'
+  ...
+# Subtest: real D202 scope: same anchor connected downed teammates, giver bonus, no self/far/disconnected/foreign recipients
+ok 2 - real D202 scope: same anchor connected downed teammates, giver bonus, no self/far/disconnected/foreign recipients
+  ---
+  duration_ms: 58.8424
+  type: 'test'
+  ...
+# Subtest: all real panic stores/DEV reject guarded panic before worn passive cost, preserve old panic and other statuses
+ok 3 - all real panic stores/DEV reject guarded panic before worn passive cost, preserve old panic and other statuses
+  ---
+  duration_ms: 38.9695
+  type: 'test'
+  ...
+# Subtest: full payment retry ledger commits before event failure and snapshot failure for both items/both rooms
+ok 4 - full payment retry ledger commits before event failure and snapshot failure for both items/both rooms
+  ---
+  duration_ms: 96.5326
+  type: 'test'
+  ...
+# Subtest: D245 no charge for invalid/no/expired/foreign-phase curses and exactly one active self curse cleared
+ok 5 - D245 no charge for invalid/no/expired/foreign-phase curses and exactly one active self curse cleared
+  ---
+  duration_ms: 25.078
+  type: 'test'
+  ...
+# Subtest: ordinary advancing clock source command works and records exact commit-based costs/deadlines
+ok 6 - ordinary advancing clock source command works and records exact commit-based costs/deadlines
+  ---
+  duration_ms: 47.0752
+  type: 'test'
+  ...
+# Subtest: guard clock rollback/invalid authority fail closed; explicit temporary clear and STOP release guard
+ok 7 - guard clock rollback/invalid authority fail closed; explicit temporary clear and STOP release guard
+  ---
+  duration_ms: 30.7199
+  type: 'test'
+  ...
+# Subtest: checkpoint strict validation preserves paid retry ledger and absolute expiry without rebudgeting
+ok 8 - checkpoint strict validation preserves paid retry ledger and absolute expiry without rebudgeting
+  ---
+  duration_ms: 73.2013
+  type: 'test'
+  ...
+# Subtest: old102 layout migration preserves old bytes until explicit Save in both rooms
+ok 9 - old102 layout migration preserves old bytes until explicit Save in both rooms
+  ---
+  duration_ms: 17.4446
+  type: 'test'
+  ...
+# Subtest: actual HTTP own/peer/anonymous/stale/resumed privacy and wrong actor cannot spend bothrooms
+ok 10 - actual HTTP own/peer/anonymous/stale/resumed privacy and wrong actor cannot spend bothrooms
+  ---
+  duration_ms: 443.3921
+  type: 'test'
+  ...
+# Subtest: failed post-healing authority callback never charges or records paid command, legitimate retry succeeds
+ok 11 - failed post-healing authority callback never charges or records paid command, legitimate retry succeeds
+  ---
+  duration_ms: 31.1904
+  type: 'test'
+  ...
+# Subtest: rally is an activation pulse independent of dropped bandana; explicit phase reset clears guard without refund
+ok 12 - rally is an activation pulse independent of dropped bandana; explicit phase reset clears guard without refund
+  ---
+  duration_ms: 29.314
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1032.5604
+
+BROWSER_EVIDENCE_VERIFIED {
+  "receipt": "ops/haunt-build/reviews/terra-player-support-browser.json",
+  "receiptSha256": "7754d5cdbf22967d2dc549e97d3b78abb2ce75b14b7ca8df2277507d3bcb042a",
+  "test": {
+    "path": "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.browser.test.cjs",
+    "sha256": "b96b536cfff9ab8c1d60dd35e35d6598857ed610aa92493b5c41cadc68456b4e"
+  },
+  "artifactCount": 64,
+  "artifacts": {
+    "ops/haunt-build/test_runs/browser-player-support/minotaur-room-a-grinder-disabled.png": "08cfcdab38c0ad90d0da6bcaa70ada7ff17fc6a9077f793073fc3f09bcbef105",
+    "ops/haunt-build/test_runs/browser-player-support/minotaur-room-a-grinder-used.png": "f1df310099bf57a5c5798b55e217ce43c942ed3ebabf5ca7c14df551ed020260",
+    "ops/haunt-build/test_runs/browser-player-support/minotaur-room-a-owner-trace.zip": "717f88ed1c2252c381d0caf5eaca5a574dc490ea53a2a5e073cf41adf4495d19",
+    "ops/haunt-build/test_runs/browser-player-support/minotaur-room-a-peer-trace.zip": "a11c8bec38724f5905b67b159cd24a4a81fac88ae3b12f2ea5b00db8464d3290",
+    "ops/haunt-build/test_runs/browser-player-support/minotaur-room-a-recipient-guard.png": "8ef9b1f470e309c74a7eb07f309db0a05755af1104cdc46d0a18315ed85308e2",
+    "ops/haunt-build/test_runs/browser-player-support/minotaur-room-a-stopped.png": "6ea27df842ce78acaef1db0ac33e8c359567b6564b362cb44b3e58fb69a689ce",
+    "ops/haunt-build/test_runs/browser-player-support/minotaur-room-b-grinder-disabled.png": "b6d9aab5b53e400fdfe90b8c6acc65caa09e3bcc33942ee6f11d0fed9e2efaea",
+    "ops/haunt-build/test_runs/browser-player-support/minotaur-room-b-grinder-used.png": "0e5e28c7864b40a32aeb3aca84f52860b124ac949e1c1d61bbcfaa4e6ff56aba",
+    "ops/haunt-build/test_runs/browser-player-support/minotaur-room-b-owner-trace.zip": "c5f4857e3ebdf52a1acdbae7fa7e675a3f4d04916d197209c62142c60b9ddd4d",
+    "ops/haunt-build/test_runs/browser-player-support/minotaur-room-b-peer-trace.zip": "151c509d1a3d1979cdcc08d60eebb9885db215e15e92bcefef0207f8f9a2e2e8",
+    "ops/haunt-build/test_runs/browser-player-support/minotaur-room-b-recipient-guard.png": "2901eae71a273905f4535bf916f710012edb58f2d7177531d3ada9c2eea019d8",
+    "ops/haunt-build/test_runs/browser-player-support/minotaur-room-b-stopped.png": "cc5056b6910d43f4db578a1b943115054532db725f751da44c82f8636773d9b1",
+    "ops/haunt-build/test_runs/browser-player-support/run-01-captures/minotaur-room-a-owner-trace.zip": "73fb523e8bc2f73f9e19e5b70526a41a540bce886d2e43405be59433b8a3bd0a",
+    "ops/haunt-build/test_runs/browser-player-support/run-01-captures/minotaur-room-a-peer-trace.zip": "64df9ee4dd385ac6731d0e4dee3c0082a8a75ed724b35b7d7edde8f60f3f6e4f",
+    "ops/haunt-build/test_runs/browser-player-support/run-01-captures/minotaur-room-b-owner-trace.zip": "d7ea00c49a4f328a69ac7689c8e149eeadab2499d28986ce85db38990b6001ae",
+    "ops/haunt-build/test_runs/browser-player-support/run-01-captures/minotaur-room-b-peer-trace.zip": "ab6a2dce787f81abc4f9ac6b0a06b81a5de5e1f50608e51e118019d2c426f5f8",
+    "ops/haunt-build/test_runs/browser-player-support/run-01.tap": "3f321fb501925b8c712694db3a9144e9cd58891e95a67aa68075bfb29c6989b9",
+    "ops/haunt-build/test_runs/browser-player-support/run-02-captures/minotaur-room-a-owner-trace.zip": "7cb62f1e319fb018a85ef52077d7d3857095e9045aca430e6704d2416e6bcf9d",
+    "ops/haunt-build/test_runs/browser-player-support/run-02-captures/minotaur-room-a-peer-trace.zip": "c080d8eac5096104daec002ec5bcc6747c1e043a177609eb22c81879d890aa67",
+    "ops/haunt-build/test_runs/browser-player-support/run-02-captures/minotaur-room-a-recipient-guard.png": "f4898c020bff77acd18a7a35d1a1e5ef50c8a6b10d1173d1540d486c2e0d918f",
+    "ops/haunt-build/test_runs/browser-player-support/run-02-captures/minotaur-room-b-owner-trace.zip": "a9142f7022a93a04327c7a4167c8ea855f6f3e73ef4c88a5cd08c3671f895fe3",
+    "ops/haunt-build/test_runs/browser-player-support/run-02-captures/minotaur-room-b-peer-trace.zip": "fd8e2a1c2e09555c405e7ab0f44a05363595a0f06856340bdab1f73c2e61c55d",
+    "ops/haunt-build/test_runs/browser-player-support/run-02-captures/minotaur-room-b-recipient-guard.png": "12d971a9ea9ea35cb1bb9afec55cb511755936bb420831aee52410624474d29a",
+    "ops/haunt-build/test_runs/browser-player-support/run-02.tap": "17f6793abe67913cb771865ce94ed7c63b084159e35e674074bae1e0e6fb0d5d",
+    "ops/haunt-build/test_runs/browser-player-support/run-03-captures/minotaur-room-a-grinder-disabled.png": "4e13f0dbd73a98beb888a0d3990ef1bcb5776ec2461f2bc2bbe705edaea87a9c",
+    "ops/haunt-build/test_runs/browser-player-support/run-03-captures/minotaur-room-a-grinder-used.png": "f8bc8d97698f06272f9448758daf9be41c7cc4cade608c422b48d5548227d236",
+    "ops/haunt-build/test_runs/browser-player-support/run-03-captures/minotaur-room-a-owner-trace.zip": "74021c3d041a95c0b4e73e22301dbc6cacc823b23dc6a126d28ad3dbd1662498",
+    "ops/haunt-build/test_runs/browser-player-support/run-03-captures/minotaur-room-a-peer-trace.zip": "dc2c9473b2cec965c2645863343ca5cf59679b47fcb3c3edc26744061f20bdeb",
+    "ops/haunt-build/test_runs/browser-player-support/run-03-captures/minotaur-room-a-recipient-guard.png": "c01b4ed735932d331c0cf5cd29c62769ffa066fd43cb1d7d2c047d3b5aaddc21",
+    "ops/haunt-build/test_runs/browser-player-support/run-03-captures/minotaur-room-a-stopped.png": "f484153d93abb8b60aee2f1bde1d84d5b73dc082f531b5816033e72a6937f961",
+    "ops/haunt-build/test_runs/browser-player-support/run-03-captures/minotaur-room-b-grinder-disabled.png": "b6d9aab5b53e400fdfe90b8c6acc65caa09e3bcc33942ee6f11d0fed9e2efaea",
+    "ops/haunt-build/test_runs/browser-player-support/run-03-captures/minotaur-room-b-grinder-used.png": "eb06a35d52f4398eb27776ce06ade730fd12525b357e5103c3ab20353f4f1635",
+    "ops/haunt-build/test_runs/browser-player-support/run-03-captures/minotaur-room-b-owner-trace.zip": "8310d7d426cbd46f1301052c38561f4ea22b672d18c329cb6be7a9c6830a6953",
+    "ops/haunt-build/test_runs/browser-player-support/run-03-captures/minotaur-room-b-peer-trace.zip": "0ed721aac442bdf1d28b8d862eeada7898858bf96e5c42bc70606d6a6431dcc8",
+    "ops/haunt-build/test_runs/browser-player-support/run-03-captures/minotaur-room-b-recipient-guard.png": "4be4a2197c0bebca159aa3f07faa1a75ec1826cd71993b8709737412688d2dba",
+    "ops/haunt-build/test_runs/browser-player-support/run-03-captures/minotaur-room-b-stopped.png": "64f955c113ccf4bf229fa4e5b6ebfcf479b08af8f3ef24dcfdf2f8fe415618da",
+    "ops/haunt-build/test_runs/browser-player-support/run-03.tap": "2862c258a1cbf66aa4b551482a23a161042a767617fc0e08d8cdcc591139dd46",
+    "ops/haunt-build/test_runs/browser-player-support/run-04-captures/minotaur-room-a-grinder-disabled.png": "4e13f0dbd73a98beb888a0d3990ef1bcb5776ec2461f2bc2bbe705edaea87a9c",
+    "ops/haunt-build/test_runs/browser-player-support/run-04-captures/minotaur-room-a-grinder-used.png": "f8bc8d97698f06272f9448758daf9be41c7cc4cade608c422b48d5548227d236",
+    "ops/haunt-build/test_runs/browser-player-support/run-04-captures/minotaur-room-a-owner-trace.zip": "d7fcf372371b6358886ac41a0e811fbdd0cb550ed18430db485e3a902393bedd",
+    "ops/haunt-build/test_runs/browser-player-support/run-04-captures/minotaur-room-a-peer-trace.zip": "a50022071b2209e91e153acd139aa0ab0820ba3f0c8d42a9ebdfa7003ffdd498",
+    "ops/haunt-build/test_runs/browser-player-support/run-04-captures/minotaur-room-a-recipient-guard.png": "7819f5a059165be8a5d05fe7afc15dd78cb2476463e236e49b41af239c8e6cb1",
+    "ops/haunt-build/test_runs/browser-player-support/run-04-captures/minotaur-room-b-grinder-disabled.png": "e4243376e2eae0d0a62fe91e33ad1f972a1026cf767217225f0c8ca0b3354ab3",
+    "ops/haunt-build/test_runs/browser-player-support/run-04-captures/minotaur-room-b-grinder-used.png": "5b448ca19299d0f7610cba5d21beec6c8cd203714f174a29ade7e487b32a1a01",
+    "ops/haunt-build/test_runs/browser-player-support/run-04-captures/minotaur-room-b-owner-trace.zip": "68eccaae00ac86f8ecbe681c8fde879e69eae6246f355e18c35dfee2be1376e5",
+    "ops/haunt-build/test_runs/browser-player-support/run-04-captures/minotaur-room-b-peer-trace.zip": "1ca4c754ff5d006df15759f28d9bbf92dc8f30ea86641702d6fea5fa8cbbca37",
+    "ops/haunt-build/test_runs/browser-player-support/run-04-captures/minotaur-room-b-recipient-guard.png": "eafb47d9c40a68e52038e4b5474366585bd3bd812de148596d1f938be138a786",
+    "ops/haunt-build/test_runs/browser-player-support/run-04.tap": "fa5bda2121dc0e26a024a45394637a5147376548f9b9ac8700a20cf5700b77e9",
+    "ops/haunt-build/test_runs/browser-player-support/run-05-captures/minotaur-room-a-grinder-disabled.png": "08cfcdab38c0ad90d0da6bcaa70ada7ff17fc6a9077f793073fc3f09bcbef105",
+    "ops/haunt-build/test_runs/browser-player-support/run-05-captures/minotaur-room-a-grinder-used.png": "18fe7c515f74b0e616184bb89a8e07f48c8e30162546a89a121d27fc350aa911",
+    "ops/haunt-build/test_runs/browser-player-support/run-05-captures/minotaur-room-a-owner-trace.zip": "711d53c8782616e7790c713263cc3c60c306644552cdd5c652d4caaa954d5791",
+    "ops/haunt-build/test_runs/browser-player-support/run-05-captures/minotaur-room-a-peer-trace.zip": "468ca6a7f957bf9913c4acbe8dbbcc9e223486154bd3fe06068d4e35dc07a3f9",
+    "ops/haunt-build/test_runs/browser-player-support/run-05-captures/minotaur-room-a-recipient-guard.png": "ad39bdfe77985058b075a1f4663ceb820e7bf3c86b13795187e30ab3f3525ec8",
+    "ops/haunt-build/test_runs/browser-player-support/run-05-captures/minotaur-room-a-stopped.png": "b38712a1cf675e18ca11d84c6d9ec462218fe61994cea3af9ddb152f6d31ac41",
+    "ops/haunt-build/test_runs/browser-player-support/run-05-captures/minotaur-room-b-grinder-disabled.png": "e4243376e2eae0d0a62fe91e33ad1f972a1026cf767217225f0c8ca0b3354ab3",
+    "ops/haunt-build/test_runs/browser-player-support/run-05-captures/minotaur-room-b-grinder-used.png": "942d62c97a08c584ad4f7b8cfd2d4fff2fc577f72b2671f2e586917c28695b5e",
+    "ops/haunt-build/test_runs/browser-player-support/run-05-captures/minotaur-room-b-owner-trace.zip": "66f0dbe5ca3e60cfe260a8af4e4ba9d30f8bfb2b91c6fafe951f9f579fd315b5",
+    "ops/haunt-build/test_runs/browser-player-support/run-05-captures/minotaur-room-b-peer-trace.zip": "2e43341f54c845cfc95ab32e5c4eeec6b7408b64b1a7249b75d515aa076e8322",
+    "ops/haunt-build/test_runs/browser-player-support/run-05-captures/minotaur-room-b-recipient-guard.png": "9826659b63c1656b6b5bd0e60bdd85da126c8ae76110d30f969cd090837a07b5",
+    "ops/haunt-build/test_runs/browser-player-support/run-05-captures/minotaur-room-b-stopped.png": "d4f4ac831489fad79fbe78876b4ff951852bf79b9160b11b01b399ace21d2f36",
+    "ops/haunt-build/test_runs/browser-player-support/run-05.tap": "fc06d2fffe2b3dee203b6ba269a5b3623bb20545a1c0da94e5e7a1eb057f3866",
+    "ops/haunt-build/test_runs/browser-player-support/run-06.tap": "dd5396b87f54900aeeb343183da54417d249a4a9b0588a97201f9b3ea3a16b97",
+    "ops/haunt-build/test_runs/browser-player-support/sources-after.json": "49d97a25d4e3b0cc6c63a75eddf45e802e9c5dd132b7f328f8af079937b14951",
+    "ops/haunt-build/test_runs/browser-player-support/sources-before.json": "49d97a25d4e3b0cc6c63a75eddf45e802e9c5dd132b7f328f8af079937b14951"
+  },
+  "browserProductionBefore": {
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "15f33080f009583a3030b9b1935ead9506fbf5b369fc7e6b4668ffdf66fe28fe",
+    "gameplay-dev/minotaur-scene/sandbox/content/index.html": "b286f01c1a32458d7da114c5ac4d11747c2f22bf9589f967d977622b475070fa",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "11df1bd020c94522a95448f33e6dc83eec19063b22e7e380d7c27fb664f92602",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "b38e17f8cf8edb75e8152a989e710436ed2cfb282c749592ee965a489553e125",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "791d752e779acc4a8ba2b442adb9d4cd30eb74edbed22e7309789a2e382f054d",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "29317a7aa036c028b58cc9dbc7960c7ede7593784e666e1dee3d51c1f60b31d2",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "cf0b557702d74be50797406b171dc7827282054d8abd466c411db5d525042b7f",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "76838d14262b16caeb77565c32d0808b1b0cb63e019e2d755d88e36808e715e1",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "2169fcc639fd4cedc811aedbd5f0ab99ca98b0c0ebb5b67caf065139a3743bd6",
+    "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "42cc1ff4214a59a0ea9241540fba45b9e8c439d4a9c0ab779f68fd91c8df1eca",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "3531574e8be8e8494b0a7ae4b725f93ab737db740d875ec244d5da68c1cca4f1",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "60d411c8f36133dec61c1fceecf2296763643dfb8cd616c6d27597133cd19da1",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs": "b52a79b1f07b5c8c17ca396e50b4da1accec692cc587bbcd05a5816c8ee7a83a",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-runtime.test.cjs": "1d008a259e4e65ff462c9659e3eb501c5d886bf5b24e9bc316e610ffa1eada4f",
+    "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "3161606a5bfcec4c6f1d07dbf1810f4132cc0a07a34588ac8901758abb2f50c9",
+    "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "b22bb8dd6bb07bd3df325d894b160817d97f278901156dba484a4f237b89cb2e",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items-runtime.test.cjs": "78038c3a061aea5552e7eaa64d5bf2c157f3354351644fd0c36aa0ed67749dc6",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.cjs": "cdc46a1d0095943688f52fd4a545da4513c1170e07d23d57392a3185ce939b3e",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.json": "3ed59a33c0c6f1806f43e613ed208a7f088d124967df65a1a6548b6ca6957688",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.test.cjs": "2d8f42d192807582838e14efa629791f10dbd6c7a3a593de0f080aa7d6f87da8",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-runtime.test.cjs": "adca200300136a215f3f206dd7153310937b952bbc1eb3b9cb800efd9854c910"
+  },
+  "browserProductionAfter": {
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "15f33080f009583a3030b9b1935ead9506fbf5b369fc7e6b4668ffdf66fe28fe",
+    "gameplay-dev/minotaur-scene/sandbox/content/index.html": "b286f01c1a32458d7da114c5ac4d11747c2f22bf9589f967d977622b475070fa",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "11df1bd020c94522a95448f33e6dc83eec19063b22e7e380d7c27fb664f92602",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "b38e17f8cf8edb75e8152a989e710436ed2cfb282c749592ee965a489553e125",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "791d752e779acc4a8ba2b442adb9d4cd30eb74edbed22e7309789a2e382f054d",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "29317a7aa036c028b58cc9dbc7960c7ede7593784e666e1dee3d51c1f60b31d2",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "cf0b557702d74be50797406b171dc7827282054d8abd466c411db5d525042b7f",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "76838d14262b16caeb77565c32d0808b1b0cb63e019e2d755d88e36808e715e1",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "2169fcc639fd4cedc811aedbd5f0ab99ca98b0c0ebb5b67caf065139a3743bd6",
+    "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "42cc1ff4214a59a0ea9241540fba45b9e8c439d4a9c0ab779f68fd91c8df1eca",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "3531574e8be8e8494b0a7ae4b725f93ab737db740d875ec244d5da68c1cca4f1",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "60d411c8f36133dec61c1fceecf2296763643dfb8cd616c6d27597133cd19da1",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs": "b52a79b1f07b5c8c17ca396e50b4da1accec692cc587bbcd05a5816c8ee7a83a",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-runtime.test.cjs": "1d008a259e4e65ff462c9659e3eb501c5d886bf5b24e9bc316e610ffa1eada4f",
+    "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "3161606a5bfcec4c6f1d07dbf1810f4132cc0a07a34588ac8901758abb2f50c9",
+    "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "b22bb8dd6bb07bd3df325d894b160817d97f278901156dba484a4f237b89cb2e",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items-runtime.test.cjs": "78038c3a061aea5552e7eaa64d5bf2c157f3354351644fd0c36aa0ed67749dc6",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.cjs": "cdc46a1d0095943688f52fd4a545da4513c1170e07d23d57392a3185ce939b3e",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.json": "3ed59a33c0c6f1806f43e613ed208a7f088d124967df65a1a6548b6ca6957688",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.test.cjs": "2d8f42d192807582838e14efa629791f10dbd6c7a3a593de0f080aa7d6f87da8",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-runtime.test.cjs": "adca200300136a215f3f206dd7153310937b952bbc1eb3b9cb800efd9854c910"
+  },
+  "viewed": [
+    "minotaur-room-a-recipient-guard.png",
+    "minotaur-room-b-grinder-used.png"
+  ],
+  "notes": "390x844 emulation; runtime clock injected. RoomB screenshot cooldown remaining exceeds nominal30s due server-only future clock injection; no ordinary-wall-clock consumer defect inferred."
+}
+AFTER_INDEPENDENT_AND_BROWSER {
+  "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+  "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "15f33080f009583a3030b9b1935ead9506fbf5b369fc7e6b4668ffdf66fe28fe",
+  "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "11df1bd020c94522a95448f33e6dc83eec19063b22e7e380d7c27fb664f92602",
+  "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs": "990260648b704e4913c67dd61f2bd76ac2827ae5d86635ac2df0dfdbc0f4ef5f",
+  "gameplay-dev/minotaur-scene/sandbox/content/dressing/catalog.private.json": "c9c2659a0585a1cf184e34527fe3b0de492a58b9a3ec6985d047876a0337729f",
+  "gameplay-dev/minotaur-scene/sandbox/content/dressing/manifest.json": "66470b0bc7c4ef9f83360edacdc966c21bfd499b228028bce68012fdf27f5a3a",
+  "gameplay-dev/minotaur-scene/sandbox/content/dressing/storage.cjs": "9fb2ada2199e4d3f77ea1ed7c281adb2b6c1953c9f015c6d7ffb6720d94b1557",
+  "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+  "gameplay-dev/minotaur-scene/sandbox/content/full-roster.json": "f1a244ab511a9985d226132de153e4e1b80b7f0cf12a8b28c87f3fed72b05235",
+  "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e",
+  "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+  "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "42cc1ff4214a59a0ea9241540fba45b9e8c439d4a9c0ab779f68fd91c8df1eca",
+  "gameplay-dev/minotaur-scene/sandbox/content/index.html": "b286f01c1a32458d7da114c5ac4d11747c2f22bf9589f967d977622b475070fa",
+  "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053",
+  "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+  "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.cjs": "cdc46a1d0095943688f52fd4a545da4513c1170e07d23d57392a3185ce939b3e",
+  "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.json": "3ed59a33c0c6f1806f43e613ed208a7f088d124967df65a1a6548b6ca6957688",
+  "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.test.cjs": "2d8f42d192807582838e14efa629791f10dbd6c7a3a593de0f080aa7d6f87da8",
+  "gameplay-dev/minotaur-scene/sandbox/content/player-support-runtime.test.cjs": "adca200300136a215f3f206dd7153310937b952bbc1eb3b9cb800efd9854c910",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "79ab1783a2308de2633afcd955514892c44c108f3caa7e0c69671d9d27f0a1a9",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-information.cjs": "c255f6a1e8e29ba987945289c746fca7bd7d949e15e9d1c975d61b8462937148",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.cjs": "49ecf01b8a13e99008ffdffab0d16df5d2af5c9a9588fa7260f4cce16044d0e4",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.json": "e592cd7105a03238c41dd8ceaf10884677f16cb050090220a404ce410959f44a",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "f554852533ce51d87260c91fd13cbcd93d9cb162b4d56487dbc9aaa4671bb4a5",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.cjs": "99afd18a203d74c45c9f09787b305de64026a34381220ddb539e3e3451c82335",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f",
+  "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+  "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+  "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a",
+  "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+  "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "4842b3bb7b6ce3e5483bef20b6e5493ba344f34db675baf1a501df8e704bc094",
+  "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.cjs": "d4cf9830ede23402db448511110f610c46c2688a25d3a51a2e7cf5b3b1486fcd",
+  "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "b22bb8dd6bb07bd3df325d894b160817d97f278901156dba484a4f237b89cb2e",
+  "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs": "034c9ee87567c23d8438ff1c16a10b01eff2571e1eea17114dee27dd83fe3c87",
+  "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "b38e17f8cf8edb75e8152a989e710436ed2cfb282c749592ee965a489553e125",
+  "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "3531574e8be8e8494b0a7ae4b725f93ab737db740d875ec244d5da68c1cca4f1",
+  "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "2169fcc639fd4cedc811aedbd5f0ab99ca98b0c0ebb5b67caf065139a3743bd6",
+  "gameplay-dev/minotaur-scene/sandbox/content/spatial-items-runtime.test.cjs": "78038c3a061aea5552e7eaa64d5bf2c157f3354351644fd0c36aa0ed67749dc6",
+  "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.cjs": "a08389f0ecd8b38986c4b99e806c520c65d88c739473d5fb4d2c4fa5ad375a0e",
+  "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc",
+  "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "cf0b557702d74be50797406b171dc7827282054d8abd466c411db5d525042b7f",
+  "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7",
+  "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.test.cjs": "c6726fe5637e0126c11435f7101f299fa1852966ff2cd90c3eec720beb21c71b",
+  "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs": "b52a79b1f07b5c8c17ca396e50b4da1accec692cc587bbcd05a5816c8ee7a83a",
+  "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "76838d14262b16caeb77565c32d0808b1b0cb63e019e2d755d88e36808e715e1",
+  "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "60d411c8f36133dec61c1fceecf2296763643dfb8cd616c6d27597133cd19da1",
+  "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "3161606a5bfcec4c6f1d07dbf1810f4132cc0a07a34588ac8901758abb2f50c9",
+  "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+  "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs": "7310e19c7039a5f9c56e16bedd2f56b18a310675814abd1f257cebc912faa528",
+  "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb",
+  "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-runtime.test.cjs": "1d008a259e4e65ff462c9659e3eb501c5d886bf5b24e9bc316e610ffa1eada4f",
+  "gameplay-dev/minotaur-scene/sandbox/content/ward-integration.test.cjs": "9eb7e8f9fbe1d91d83a3f2225cab61650f64113bd17d9f0fa9a541eb2b9ffa40",
+  "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da",
+  "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+  "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62",
+  "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "f16ac0734e24163e676927ea0993ea6d2f992be138ef50b7a9537442da3c35da",
+  "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs": "d4d72d51482a64e915fca4465353ffcdaad85457d9723cd7506f5f9917f9ca75",
+  "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "29317a7aa036c028b58cc9dbc7960c7ede7593784e666e1dee3d51c1f60b31d2",
+  "gameplay-dev/minotaur-scene/sandbox/content/world-effects.test.cjs": "fae6fe05a0c1217f170075d067b137bbd6e233eff0c2cc2595923ac6abcd1181",
+  "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "791d752e779acc4a8ba2b442adb9d4cd30eb74edbed22e7309789a2e382f054d",
+  "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs": "7a093b8b5baeab6584209d5190b6b7c81fa7aebf782aaa5d7b07c8e2de360ba7",
+  "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+  "gameplay-dev/minotaur-scene/sandbox/storage.cjs": "d5311f0e17c4855ec5b4ac139a60fd1a9e2b2f118bb6f650531af6f2f6a0b647",
+  "gameplay-dev/minotaur-scene/server.cjs": "7991a5ea9ff3cf424109b314a28fe72ab18f9f57ef9ce6619dadef5d976bfac3",
+  "gameplay-dev/minotaur/engine.js": "dc26a96a1752dc142068105e9a50507770ccf06c79a1f33310939f10cc2afd11",
+  "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+  "gameplay-dev/minotaur/server.js": "5f85c6165e5881164ae4e7937ea49c410469944e45b4c3c7465d474e9d5498c2",
+  "ops/haunt-build/reviews/root-player-support-focused-v2-command.json": "95b4f74972fa671ec1eb496e72972156d5708dd79e5dec3cccd897fac913282b",
+  "ops/haunt-build/reviews/sol-player-support-module-retest.json": "4c6a76261473bc8d310668ef4f7d999efc995e532df04a8c8a57be94270f473a",
+  "ops/haunt-build/test_runs/i008-frozen-consumer-receipt-20261122/root-player-support-integration.json": "4dd5ce561c921c0c2a8f1ebc9eee922ef393eedfa4964aa52d85dbd371094136",
+  "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+}
+CHANGES []
+
+FINAL_WATCH_FINISHED {
+  "at": "2026-11-22T06:35:32.668939+00:00",
+  "head": "ea63016e2c5111b54643fd59a84c155520447317",
+  "sourceChanges": [],
+  "watchedFiles": 76,
+  "browserArtifactsVerified": 64,
+  "browserRoot21Equal": true,
+  "finalBrowserTapDecoded": "UTF-16LE BOM:2pass0fail"
+}

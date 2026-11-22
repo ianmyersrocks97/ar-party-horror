@@ -1,0 +1,81 @@
+{
+  "schema": "haunt-build/root-player-support-integration/1",
+  "at": "2026-11-22T06:14:09.538327+00:00",
+  "branch": "build/haunt-full-roster-20261121",
+  "baseCommit": "ea63016e2c5111b54643fd59a84c155520447317",
+  "status": "FOCUSED_PASS_PHONE_PENDING",
+  "moduleAcceptance": "ops/haunt-build/reviews/sol-player-support-module-retest.json",
+  "moduleAcceptanceSha256": "4c6a76261473bc8d310668ef4f7d999efc995e532df04a8c8a57be94270f473a",
+  "beforeSources": {
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "1b5daecc9d5e4459cb39dd38af44b410fb443b6dcad0a3fc1c5b02e086502850",
+    "gameplay-dev/minotaur-scene/sandbox/content/index.html": "6b50e422c7f2d64903d4863e3e21704c7fe6adeba80d9b12dcd26f2cba41e985",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "36fdc913a7b24d21c058adaa295a0f98367adb3fe374eefcceac50ed01c09641",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "10ab0a3b409b259bb8aefef5ce3d67e2b4e8247f4d156ea773bbb428d8851c57",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "fc00ce6ffd514b1e2e0529816b2058330058dae12e038f95e5d9e6ae9512b23b",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "84a302420c0f252c04f820fd7df85b044a0d304dc5049c055a4e78cd251786b9",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "3d3da0701039426e322a35653115386ee2deeec9be0967b5d243accd14e454b9",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "9c3301a703cc3b183051d13aed52159497f0015cb955bdd751757c24b2f8ffed",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "e2f6034440e67d68ef11fa749534092d9167fd10e5352c56c8b173b8ba26fcde",
+    "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "b8f842a3279be81fa2e5fcf5425c70cee0fa493b843fc864a344cfb381192cf3",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "0fe5609c53164631bf72ec198c2c35dfe05f45fd6844dbd95847dcfaf02a325b",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "1b6d2d71d8aa37e800c7fe80fe751d4848134fda53ee238aab76b7c3ee440014",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs": "4e856fa9e0d4074ff322815849713e71da17a4f0e93df2ee36c1c78f2b1d302f",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-runtime.test.cjs": "6241f50649cdfa48fddf906738203d5be2cdd0f5f9060b4c0e0a37c5517c0ef5",
+    "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "e15964a0d70322970d61e991e4955e4f8e3dfcb1928ee7b0ae847a8769f88413",
+    "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "98020694ee59bea30124980d4be7e0544fbd3521fb780cf20d3c7310cef3f368",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items-runtime.test.cjs": "26502adf097dd44e0a13a1bd1405faf434fd20090c69ac3aee4eadfe67160f7c"
+  },
+  "limits": [
+    "DEV status stimuli only; no physical panic detector",
+    "D245 clears exactly one active self curse; no other affliction invented",
+    "0SYSTEM_VERIFIED;GrokENV_BLOCKED",
+    "No persistent restart or public release"
+  ],
+  "moduleConsumerCorrection": {
+    "beforeSha256": "3b2ccc53fdec54fd4495691e1dd3bd12f238a3cc1b1303d9c85eec0d7d1405a5",
+    "afterSha256": "cdc46a1d0095943688f52fd4a545da4513c1170e07d23d57392a3185ce939b3e",
+    "archived": "ops/haunt-build/test_runs/i008-module-before-consumer-20261122/player-support-items.cjs",
+    "reason": "Existing guard data with invalid strict runtime/room context previously admitted panic through both real central status APIs. Return false if guard state exists and authority context is invalid.",
+    "reproduction": "ops/haunt-build/reviews/root-player-support-invalid-context-before.tap",
+    "reproducedCases": 2
+  },
+  "focusedFailureResolution": {
+    "priorLog": "ops/haunt-build/reviews/root-player-support-focused.tap",
+    "actual": "188/191 passed; one STOP admission regression caused by root strict-context amendment and two outdated current-catalog counts",
+    "correction": "Separate strict room/state validation from lifecycle gating so stopped valid contexts remain unguarded; retain fail-closed invalid running contexts. Update current registry counts to77/104; no historical fixture change."
+  },
+  "sourceHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "15f33080f009583a3030b9b1935ead9506fbf5b369fc7e6b4668ffdf66fe28fe",
+    "gameplay-dev/minotaur-scene/sandbox/content/index.html": "b286f01c1a32458d7da114c5ac4d11747c2f22bf9589f967d977622b475070fa",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "11df1bd020c94522a95448f33e6dc83eec19063b22e7e380d7c27fb664f92602",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "b38e17f8cf8edb75e8152a989e710436ed2cfb282c749592ee965a489553e125",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "791d752e779acc4a8ba2b442adb9d4cd30eb74edbed22e7309789a2e382f054d",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "29317a7aa036c028b58cc9dbc7960c7ede7593784e666e1dee3d51c1f60b31d2",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "cf0b557702d74be50797406b171dc7827282054d8abd466c411db5d525042b7f",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "76838d14262b16caeb77565c32d0808b1b0cb63e019e2d755d88e36808e715e1",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "2169fcc639fd4cedc811aedbd5f0ab99ca98b0c0ebb5b67caf065139a3743bd6",
+    "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "42cc1ff4214a59a0ea9241540fba45b9e8c439d4a9c0ab779f68fd91c8df1eca",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "3531574e8be8e8494b0a7ae4b725f93ab737db740d875ec244d5da68c1cca4f1",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "60d411c8f36133dec61c1fceecf2296763643dfb8cd616c6d27597133cd19da1",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs": "b52a79b1f07b5c8c17ca396e50b4da1accec692cc587bbcd05a5816c8ee7a83a",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-runtime.test.cjs": "1d008a259e4e65ff462c9659e3eb501c5d886bf5b24e9bc316e610ffa1eada4f",
+    "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "3161606a5bfcec4c6f1d07dbf1810f4132cc0a07a34588ac8901758abb2f50c9",
+    "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "b22bb8dd6bb07bd3df325d894b160817d97f278901156dba484a4f237b89cb2e",
+    "gameplay-dev/minotaur-scene/sandbox/content/spatial-items-runtime.test.cjs": "78038c3a061aea5552e7eaa64d5bf2c157f3354351644fd0c36aa0ed67749dc6",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.cjs": "cdc46a1d0095943688f52fd4a545da4513c1170e07d23d57392a3185ce939b3e",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.json": "3ed59a33c0c6f1806f43e613ed208a7f088d124967df65a1a6548b6ca6957688",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.test.cjs": "2d8f42d192807582838e14efa629791f10dbd6c7a3a593de0f080aa7d6f87da8",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-runtime.test.cjs": "adca200300136a215f3f206dd7153310937b952bbc1eb3b9cb800efd9854c910"
+  },
+  "focused": {
+    "passed": 191,
+    "failed": 0,
+    "command": "ops/haunt-build/reviews/root-player-support-focused-v2-command.json",
+    "log": "ops/haunt-build/reviews/root-player-support-focused-v2.tap"
+  },
+  "delegatedOwnership": {
+    "root": "All production I008 source files, now frozen pending browser/review",
+    "Terra": "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.browser.test.cjs; reviews/terra-player-support-browser.json and unique browser-player-support artifacts; no production edits"
+  },
+  "updatedAt": "2026-11-22T06:27:32.778990+00:00"
+}

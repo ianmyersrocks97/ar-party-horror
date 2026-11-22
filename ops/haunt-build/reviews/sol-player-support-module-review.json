@@ -1,0 +1,257 @@
+{
+  "schema": "sol-player-support-module-review/v1",
+  "at": "2026-11-22T05:54:12.593703+00:00",
+  "reviewer": "Sol independent source/module reviewer",
+  "verdict": "CHANGES_REQUIRED_D245_CURRENT_SELECTION_AND_POST_CALLBACK_AUTHORITY",
+  "workspace": {
+    "root": "D:\\AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "headBefore": "7bd0d39077c5da0e405d5db3e30dd7509b1779c6",
+    "headAfter": "7bd0d39077c5da0e405d5db3e30dd7509b1779c6"
+  },
+  "scope": "Standalone I008 D202 same-anchor teammate Sanity/panic-guard and D245 one self-curse removal. No registry/runtime/HTTP/UI consumer integration or full-item acceptance.",
+  "candidate": {
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.cjs": "1dcd5769f87032bef13bf4daf55b113091451b8efe9be7bba8b89056fdcac884",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.json": "3ed59a33c0c6f1806f43e613ed208a7f088d124967df65a1a6548b6ca6957688",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.test.cjs": "087cac780f82041963aee32b38ac8eb33ce5aaf04540f00d43d8266092f2d13c"
+  },
+  "authorLedger": {
+    "path": "ops/haunt-build/items-player-support-lane.json",
+    "sha256": "c569859c647d66ef78fb79ffdb5afec38bdbee54b50bd410cb6dc186a8dfc4ed"
+  },
+  "source": {
+    "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+    "sha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+    "status": "DRAFT",
+    "rows": {
+      "D202": {
+        "line": 61,
+        "sha256": "b24621db074c8eb36f1fbbe728c4d8a7fbc548044b95076a70c25270f096a4be",
+        "meaning": "Every teammate at your anchor gains10Sanity and cannot be panicked20s;2uses,10Sanity cost,30s cooldown."
+      },
+      "D245": {
+        "line": 157,
+        "sha256": "07107b7cf5d58b08615f5272cfd5d466a62dd3bc7152ce4fb7e07f375baef47a",
+        "meaning": "Clear one curse from yourself;2uses,10Sanity cost,instantaneous/30s cooldown."
+      }
+    },
+    "actualCheck": "Exact source file digest, UTF8 row bytes, row digest and full text equal frozen module data; immutable DRAFT status preserved."
+  },
+  "findings": [
+    {
+      "id": "I008-D245-EXPIRED-SELECTED-CURSE",
+      "severity": "P1",
+      "status": "REPRODUCED_BOTH_ROOMS",
+      "location": {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.cjs",
+        "finalInspectionLine": 26,
+        "mutationLine": 29
+      },
+      "problem": "Final inspect can switch to a still-active fallback curse after original chosen curse expires. Commit continues using x.chosen from the earlier inspection, removing the expired original while leaving all active curses untouched despite charging.",
+      "reproduction": {
+        "initialWorldCurse": {
+          "subjectId": "a",
+          "type": "curse",
+          "expiresAt": 1002
+        },
+        "initialCustomCurse": {
+          "subjectId": "a",
+          "type": "curse",
+          "expiresAt": "indefinite"
+        },
+        "prepareAt": 1000,
+        "firstApplyInspectAt": 1001,
+        "finalInspectAt": 1002,
+        "clock": "now()=>counter++",
+        "actual": "World expired curse removed; custom active curse remains; actorSanity95->85,itemuses2->1,readyAt31002,cleared receipt says curse.",
+        "required": "Remove exactly one currently active self curse using final validated selected identity, or reject without cost if original selection is required and expired."
+      },
+      "minimalCorrection": "Either require final chosen provider/index/object identity to equal the original active selection and abort on change, or explicitly adopt final chosen selection and use its actual provider/list/index for the atomic mutation. Validate eligibility at the final captured commit instant; do not use a pre-expiry stale selection."
+    },
+    {
+      "id": "I008-POST-CALLBACK-AUTHORITY",
+      "severity": "P2",
+      "status": "REPRODUCED_THREE_VARIANTS",
+      "location": {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.cjs",
+        "line": 26
+      },
+      "problem": "After profession healing callbacks, final validation omits reset version, room object identity and recipient object identity. Equal JSON values hide those authority changes, allowing an old plan to commit.",
+      "testMethod": "Temporarily instrumented the exported existing Professions.healingBonuses callback, restoring it in finally. Current stock helper is pure; this is an adversarial module callback-authority test, not a claim an authenticated public command can replace trusted engine functions.",
+      "variants": [
+        {
+          "transition": "P.reset(rt) inside first bonus callback after P.setup produced an empty state",
+          "actual": "Reset changes version and should revoke plan, but JSON stays equal; old plan charges and adds guards."
+        },
+        {
+          "transition": "rt.room replaced with structurally identical room clone inside first callback",
+          "actual": "Old plan bound to previous room still charges and commits after final inspect omits c.r identity."
+        },
+        {
+          "transition": "state.players.b replaced with equal-value clone inside first callback",
+          "actual": "Old detached recipient Sanity95->100; actual current state.players.b stays95; actor pays10/1use and current subject gets guard despite missing sourceSanity restoration."
+        }
+      ],
+      "minimalCorrection": "After all callbacks and before mutation compare reset epoch against prepared epoch, exact rt/state/room/actor/item identities, and ordered recipient IDs/object identities against the validated plan; fail before costs on any change. Keep current JSON fingerprint and final clock checks as additional checks, not identity substitutes."
+    }
+  ],
+  "actualExecution": {
+    "focused": {
+      "executedBy": "Sol",
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.test.cjs"
+      ],
+      "tests": 31,
+      "pass": 31,
+      "fail": 0,
+      "exitCode": 0
+    },
+    "independent": {
+      "executedBy": "Sol",
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "ops/haunt-build/reviews/sol-player-support-module-probe.cjs"
+      ],
+      "groups": 11,
+      "pass": 11,
+      "fail": 0,
+      "exitCode": 0,
+      "interpretation": "7 normal positive/adversarial groups,1 explicit unwired-producer control and3 defect-confirmation groups across2 findings. Exit0 confirms reproductions; it is NOT candidate acceptance. Initial10group run and full initial probe bytes are retained in log; extra recipient replacement variant expanded the probe without altering candidate."
+    },
+    "probe": {
+      "path": "ops/haunt-build/reviews/sol-player-support-module-probe.cjs",
+      "sha256": "e0dd50f317187221f2bbb4ac22c98085a845e2b5ee5f65437295ae6852832d72"
+    },
+    "rawCommandLog": {
+      "path": "ops/haunt-build/reviews/sol-player-support-module-command.log",
+      "sha256": "57c1ab6026a9c7eab2d0958b7b7a968ce86561519238fecb2f529d4792822fd9"
+    }
+  },
+  "sourceFaithfulClausesObserved": [
+    "D202 pays1use/10Sanity/30s cooldown once and targets connected teammates at actor anchor, excludes actor and disconnected/different-anchor players, respects physical-room aliases. Downed connected teammate getsSanity without revival.",
+    "Existing giver-side Nurse bonus adds10Sanity to base10, capped100; cost is paid by giver only. No food/medicine tags invented for bandana.",
+    "20s guard follows affected participant after movement; panic-only admission check denies before expiry20999 and allows at21000. No fear/curse immunity, no actor auto-benefit. Empty group is explicitly allowed and still costs a real use.",
+    "D245 stable selection removes one self curse from World then custom provider and preserves other-player, expired, wrong-phase and noncurse statuses. No active self curse and invalid target reject without charging.",
+    "Opaque copied/foreign/reset/stale state/room/phase/generation/actor/item/backward-clock plans reject before ordinary commit; duplicate and parallel plans cannot spend twice.7ms ordinary prepare/apply advance works.",
+    "Frozen-resource failure and a real inherited nonwritable cooldown mid-transaction assignment failure restore Sanity/stock/resources without arming effects.",
+    "Guard checkpoint validation is pure, rejects future/negative/duration/source/subject tampering, preserves absolute21000 expiry on restore and does not contaminate operational clock. STOP permits no guard effect and reset clears guards/capabilities."
+  ],
+  "requiredConsumerContract": [
+    "Repair these module defects before exposing public use; source parameters are supplied, so these are implementation repairs rather than source ambiguities.",
+    "Dispatch full module transaction once. Do not precharge generic item cost/stock/cooldown; command retry ledger handles retries. Receipt/plan copying or serialized checkpoint data is not prepared authority.",
+    "Root MUST call canApplyStatus before EVERY actual player panic producer, including World and custom status stores. Independent direct W.applyStatus deliberately bypassed the hook and inserted panic: that confirms PENDING_DEPENDENCY consumer wiring, not a standalone source guarantee or allowlist integration.",
+    "Validate/scope raw playerSupportI008 guard state and D245 private results in public snapshots/HTTP epochs; module exports no authenticated projection. Do not expose other actors private status lists, callback details or opaque tokens.",
+    "Wire setup/reset/phase/run/STOP, clock/tick cleanup and strict checkpoint restoration with preserved absolute deadlines; two named anchors are not separate physical rooms.",
+    "Current source provides both rows complete numerical parameters. DRAFT must remain visible; no whole item/full-haunt earned claim, Grok/SYSTEM or physical AR promotion."
+  ],
+  "freeze": {
+    "sourceWatchedCount": 39,
+    "hashesBefore": {
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+      "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "36fdc913a7b24d21c058adaa295a0f98367adb3fe374eefcceac50ed01c09641",
+      "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+      "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e",
+      "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+      "gameplay-dev/minotaur-scene/sandbox/content/item-effects-batch2.json": "f3041bc1d378f8c211e6522adeb7feecdb209fb150c587afca0f7a9c7f422af7",
+      "gameplay-dev/minotaur-scene/sandbox/content/item-effects-data.json": "3e845159f87ea64e063b9c400a9ca03aedbcdd46b4540f7a4ee6150838af9924",
+      "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053",
+      "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+      "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.cjs": "1dcd5769f87032bef13bf4daf55b113091451b8efe9be7bba8b89056fdcac884",
+      "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.json": "3ed59a33c0c6f1806f43e613ed208a7f088d124967df65a1a6548b6ca6957688",
+      "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.test.cjs": "087cac780f82041963aee32b38ac8eb33ce5aaf04540f00d43d8266092f2d13c",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "79ab1783a2308de2633afcd955514892c44c108f3caa7e0c69671d9d27f0a1a9",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-information.cjs": "c255f6a1e8e29ba987945289c746fca7bd7d949e15e9d1c975d61b8462937148",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.cjs": "49ecf01b8a13e99008ffdffab0d16df5d2af5c9a9588fa7260f4cce16044d0e4",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.json": "e592cd7105a03238c41dd8ceaf10884677f16cb050090220a404ce410959f44a",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "f554852533ce51d87260c91fd13cbcd93d9cb162b4d56487dbc9aaa4671bb4a5",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db",
+      "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+      "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+      "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.cjs": "a08389f0ecd8b38986c4b99e806c520c65d88c739473d5fb4d2c4fa5ad375a0e",
+      "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "3d3da0701039426e322a35653115386ee2deeec9be0967b5d243accd14e454b9",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.test.cjs": "c6726fe5637e0126c11435f7101f299fa1852966ff2cd90c3eec720beb21c71b",
+      "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb",
+      "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "84a302420c0f252c04f820fd7df85b044a0d304dc5049c055a4e78cd251786b9",
+      "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+      "ops/haunt-build/items-player-support-lane.json": "c569859c647d66ef78fb79ffdb5afec38bdbee54b50bd410cb6dc186a8dfc4ed",
+      "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+    },
+    "hashesAfter": {
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+      "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "36fdc913a7b24d21c058adaa295a0f98367adb3fe374eefcceac50ed01c09641",
+      "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+      "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e",
+      "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+      "gameplay-dev/minotaur-scene/sandbox/content/item-effects-batch2.json": "f3041bc1d378f8c211e6522adeb7feecdb209fb150c587afca0f7a9c7f422af7",
+      "gameplay-dev/minotaur-scene/sandbox/content/item-effects-data.json": "3e845159f87ea64e063b9c400a9ca03aedbcdd46b4540f7a4ee6150838af9924",
+      "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053",
+      "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+      "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.cjs": "1dcd5769f87032bef13bf4daf55b113091451b8efe9be7bba8b89056fdcac884",
+      "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.json": "3ed59a33c0c6f1806f43e613ed208a7f088d124967df65a1a6548b6ca6957688",
+      "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.test.cjs": "087cac780f82041963aee32b38ac8eb33ce5aaf04540f00d43d8266092f2d13c",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "79ab1783a2308de2633afcd955514892c44c108f3caa7e0c69671d9d27f0a1a9",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-information.cjs": "c255f6a1e8e29ba987945289c746fca7bd7d949e15e9d1c975d61b8462937148",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.cjs": "49ecf01b8a13e99008ffdffab0d16df5d2af5c9a9588fa7260f4cce16044d0e4",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.json": "e592cd7105a03238c41dd8ceaf10884677f16cb050090220a404ce410959f44a",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "f554852533ce51d87260c91fd13cbcd93d9cb162b4d56487dbc9aaa4671bb4a5",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db",
+      "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+      "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+      "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.cjs": "a08389f0ecd8b38986c4b99e806c520c65d88c739473d5fb4d2c4fa5ad375a0e",
+      "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "3d3da0701039426e322a35653115386ee2deeec9be0967b5d243accd14e454b9",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.test.cjs": "c6726fe5637e0126c11435f7101f299fa1852966ff2cd90c3eec720beb21c71b",
+      "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb",
+      "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "84a302420c0f252c04f820fd7df85b044a0d304dc5049c055a4e78cd251786b9",
+      "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+      "ops/haunt-build/items-player-support-lane.json": "c569859c647d66ef78fb79ffdb5afec38bdbee54b50bd410cb6dc186a8dfc4ed",
+      "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+    },
+    "sourceChanges": [],
+    "result": "STABLE",
+    "dependencyScope": "Actual CJS transitive execution, including lazy Professions healing imports catalog/progression/registry and source data; root confirmed these shared dependencies stable. No unrelated World consumer suite was run.",
+    "excludedConcurrentWork": [
+      "New unimported I007 runtime tests/browser evidence",
+      "Root integration receipts/progress/queue metadata"
+    ],
+    "ownedProbeExpansion": {
+      "path": "ops/haunt-build/reviews/sol-player-support-module-probe.cjs",
+      "before": "c3abad16e471a63f747047d423ec2a4782188de4327bd1a6ae86410f00279d9d",
+      "after": "e0dd50f317187221f2bbb4ac22c98085a845e2b5ee5f65437295ae6852832d72",
+      "reason": "Added equal-value recipient replacement callback variant; full initial probe bytes retained in raw log."
+    }
+  },
+  "limits": [
+    "No I008 consumer or fullitem acceptance. No physical device, natural world producer, full haunt, SYSTEM_VERIFIED or Grok verdict.",
+    "Only new assigned review/probe/log artifacts written; no gameplay/tests/data/queue/services/commit or historical evidence edits."
+  ]
+}

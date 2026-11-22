@@ -1,0 +1,88 @@
+{
+  "schema": "i008-player-support-consumer-contract/1",
+  "task": "I008 actual consumer integration contract",
+  "workspace": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "ea63016e2c5111b54643fd59a84c155520447317",
+  "readOnly": true,
+  "verdict": "D202/D245 are accepted standalone module behavior only. Neither item is registered or placed in the live catalog. D202 panic protection is not connected to current status admission. Root integration must add catalog/layout/checkpoint support, route the module transaction once, and gate every panic producer without exposing its private state.",
+  "acceptedModule": {
+    "module": "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.cjs",
+    "data": "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.json",
+    "moduleSha256": "3b2ccc53fdec54fd4495691e1dd3bd12f238a3cc1b1303d9c85eec0d7d1405a5",
+    "dataSha256": "3ed59a33c0c6f1806f43e613ed208a7f088d124967df65a1a6548b6ca6957688",
+    "api": {
+      "setup": "setup(rt)",
+      "reset": "reset(rt)",
+      "tick": "tick(rt)",
+      "validateState": "validateState(rt, value?)",
+      "panicAdmission": "canApplyStatus(rt,{subjectType,subjectId,type})",
+      "paidUse": "use(rt,{actorId,itemId,target}) or prepare(rt,request) + apply(rt,opaquePlan)"
+    },
+    "transaction": "Pass the real ContentRuntime, not Object.create(rt). The module owns the atomic 10 Sanity, one use, spent flag, and cooldown update. Do not generic-precharge, decrement a second time, or rebuild authority from JSON. Its clocks permit ordinary advance between prepare/apply; plans are runtime-bound and one-use.",
+    "D202": "Anchor-group: connected same-anchor teammates other than the giver receive +10 Sanity (capped at 100) and a panic-only 20,000ms guard. Connected downed teammates are included without revival. Giver Nurse bonus applies. Two uses, 10 Sanity, 30,000ms cooldown. Empty recipient group still pays per accepted module tests.",
+    "D245": "Self target only: removes exactly one active self curse, preferring worldEffects.statuses then statusCleanseItems.statuses. Phase-mismatched or expired curses are ineligible. No curse means reject without charge. Do not expand 'curse/affliction' into unspecified status types. Two uses, 10 Sanity, 30,000ms cooldown.",
+    "sourceStatus": "Both rows and module data preserve DRAFT status.",
+    "independentRetest": {
+      "path": "ops/haunt-build/reviews/sol-player-support-module-retest.json",
+      "sha256": "4c6a76261473bc8d310668ef4f7d999efc995e532df04a8c8a57be94270f473a",
+      "verdict": "ACCEPTED_SCOPED_I008_STANDALONE_MODULE",
+      "tests": { "supportAndCleanse": "36/36 passed", "adjacentWorld": "32/32 passed", "independentProbeGroups": "11/11 passed" },
+      "limit": "Sol deliberately demonstrated that direct W.applyStatus bypasses I008 admission until the consumer hook is wired. This is a pending integration dependency, not an accepted live guard."
+    }
+  },
+  "baselineGapsAtAssignedHead": {
+    "catalog": "catalog.cjs:22-80 builds 75 item definitions and has no D202/D245 rows; C.itemDefinition('D202') and C.itemDefinition('D245') are undefined. Append the source-backed DRAFT definitions with a dedicated playerSupportEffect dispatch marker. Do not mark D245 cleanseEffect: world-runtime.cjs:214-219 sends that flag to status-cleanse-items.cjs, which does not implement D245.",
+    "placementMigration": "Current C.instanceIds has 102 entries. catalog.cjs:53-80 appends items after the pre-spatial seventh-roster boundary; storage.cjs:19 recognizes legacy/first-through-seventh roster lengths but no current 102-instance roster. Adding these two items makes the required layout 104; old 102-instance layouts will fall through to storage.validate and reject. Capture the pre-I008 102-entry set as a named roster before appending these items, then add that roster to readLayout migration so existing positions remain intact and only the two new placements get defaults. Keep the three legacy ten-copy types unchanged.",
+    "checkpoint": "session-checkpoints.cjs:7 rulesHash covers catalog item/scenario data and existing contracts but not player-support-items.json. :10-16 pack/validate; :21-24 validates other module states; :26 and :35 require exact current instance roster. Add the support contract/schema to rulesHash and call Support.validateState on the candidate checkpoint state before restore. Preserve absolute guard expiry; do not restart 20 seconds on restore. Existing old checkpoints will otherwise mismatch both rulesHash and item count after catalog registration. unpack :44-51 disconnects actors, cancels holds and ticks; no opaque plans belong in the checkpoint.",
+    "privateView": "runtime.cjs:15 clones state and passes it through World.publicSnapshot. world-runtime.cjs:378-412 redacts statusCleanseItems and other private feature roots, then attaches only viewer-scoped projections; it currently does not delete playerSupportI008 and the module exports no projection. Once setup writes guard recipient IDs there, delete the raw root before any authenticated or anonymous response. D202 target UI can derive visible same-anchor eligible players; never publish guard internals, tokens, or module plans.",
+    "panicAdmission": "world-effects.cjs:82-106 is the central world-status admission/storage path. Its current canApplyStatus only enforces world panic-guard statuses; it does not consult I008. Call I008 admission for player panic before storing, preserving false as a blocked result. world-runtime.cjs:304-328 is the DEV apply-status producer: it performs W.canApplyStatus at :313 and Cleanse.beforeIncomingStatus at :317-320, then calls W.applyStatus using Object.create(rt) at :321-326. Add the I008 admission to this real-runtime boundary too; do not rely only on passing the facade into the module because its backward-clock tracking is keyed by runtime identity. Keep actual paid transactions on the original runtime.",
+    "customStatusStore": "status-cleanse-items.cjs:235-247 recordStatus writes the second typed status store and calls beforeIncomingStatus; :255-266 is the shared incoming mind-effect check used by the DEV path. Route player panic through I008 there as well, so a direct custom-store insertion cannot bypass the guard. Current DEV stimulus uses world-effects for panic because panic is in W.STATUS_TYPES; the fallback custom-store route at world-runtime.cjs:330-334 is still a separate insertion path that should remain guarded if provider routing changes. Existing production panic is a typed DEV stimulus; no automatic haunt panic producer/AI was found, so this contract does not claim live monster panic behavior.",
+    "lifecycle": "runtime.cjs:13 replaces state on newSession; :15 snapshots; :35-41 ticks world/features; :78-79 STOP/finish clear temporary effects. Call Support.setup once the run context is initialized, Support.tick from one canonical tick path, and Support.reset on new run/terminal cleanup. Validate/reset phase-bound state deliberately: playerSupportI008 binds state ID, scenario, generation, room, run, and phase; module validation rejects data after provider phase changes. D202's source says a 20-second duration, not 'until phase end', so a real phase transition must not silently erase a still-live guard or make tick/checkpoint fail. Resolve this binding in the consumer/provider contract before enabling phase-changing runs.",
+    "itemDispatch": "runtime.cjs:53-56 applies generic ownership/uses/cooldown/Sanity checks, then calls Robots.use, World.use, then generic item effects. Route D202/D245 to Support.use after ordinary eligibility checks but before World.use/generic handlers. Let Support own the resource mutation and then use the standard single command retry ledger at runtime.cjs:81. Do not call World.use or generic effects for the same item; no precharge or second spend. The HTTP retry with the same commandId is deduped by runtime.cjs:81; UI creates a new ID for a fresh invocation at app.mjs:95.",
+    "itemTargets": "app.mjs:25-35 builds cleanse targets only for existing named IDs; :37-41 routes generic cleanse/ward and target definitions; :46 and :55 enable target/use controls. Add D202's exact anchor-group option listing connected same-node teammates except self (including downed, without revive) and D245 self only when one of the two server status stores has a live self curse. Server revalidates all eligibility. No arbitrary `affliction` selector and no client authority from displayed statuses.",
+    "phaseAndStatusIdentity": "player-support-items.cjs:11 takes campaign phase from extensions.campaign/campaign when present; :20 treats only type='curse' with matching phase and unexpired or no expiry as live. The root world/campaign status provider must use the same authoritative phase identity; otherwise D245 can reject an active phase curse or remove a stale one. Do not replace it with state.id when campaign phase authority is present."
+  },
+  "sourceRows": [
+    { "id": "D202", "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md", "line": 61, "rowSha256": "b24621db074c8eb36f1fbbe728c4d8a7fbc548044b95076a70c25270f096a4be", "status": "DRAFT", "text": "Rally — wave the colors: every teammate at your anchor gains +10 Sanity and cannot be panicked for 20s. | 2 | 20s / 30s | 10" },
+    { "id": "D245", "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md", "line": 157, "rowSha256": "07107b7cf5d58b08615f5272cfd5d466a62dd3bc7152ce4fb7e07f375baef47a", "status": "DRAFT", "text": "Grind — grind it down: break one curse/affliction into dust, clear one curse from yourself. | 2 | Instant / 30s | 10" }
+  ],
+  "rootIntegrationObserved": {
+    "status": "IN_PROGRESS_UNCOMMITTED_NO_INTEGRATION_VERDICT",
+    "scope": "Read current root working-tree diffs while the assigned HEAD remains ea63016. These observed edits are not test-accepted production behavior.",
+    "implementedInWorkingTree": [
+      "catalog.cjs appends both DRAFT rows with playerSupportEffect and captures the prior 102-instance EIGHTH_ROSTER before appending them; storage.cjs recognizes/migrates that roster. The worktree catalog now has 77 types and 104 instances.",
+      "runtime.cjs routes support-marked items through World.use and records the command signature via onCommitted immediately after paid module success. world-runtime.cjs calls PlayerSupport.use with the original runtime; generic World.use charging is bypassed for this flag.",
+      "world-effects.cjs canApplyStatus now consults PlayerSupport for player panic; status-cleanse-items.cjs canApplyStatus/beforeIncomingStatus also consult it with D202 as the blocker source. The DEV apply-status route reaches both checks; recordStatus reaches the custom-store check.",
+      "world-runtime.cjs ticks/reset support state, strips playerSupportI008 from public snapshots, and exposes only the viewer's own panicGuard countdown. app.mjs adds D202 anchor-group and D245 self target choices plus the private countdown.",
+      "session-checkpoints.cjs hashes the support schema and validates persisted playerSupportI008 against savedAt before restore."
+    ],
+    "remainingReviewChecks": [
+      "PlayerSupport.canApplyStatus returns true when its strict context resolver returns null. When guard data exists, producer integration should fail closed on invalid context rather than treating it as no active guard.",
+      "app.mjs D245 target preview checks only for a matching typed curse in the two visible lists, not phase/expiry activity. The server module rejects stale/expired curses without charge, but a stale UI option may appear; prefer a viewer-safe active eligibility projection or visibly tolerate rejected selection.",
+      "Check phase transition behavior: module data binds a guard to one phase, and validation fails on a provider phase change. D202 is source-duration 20s, not a phase-only effect; a guard that crosses a real phase must not disappear early or make checkpoint/tick fail.",
+      "Confirm current phone/HTTP/checkpoint and existing regression checks after these root edits settle. This read-only contract did not run them or claim acceptance."
+    ]
+  },
+  "verification": {
+    "scope": "Read-only trace of candidate module and Sol retest, World status producers/stores, runtime lifecycle and item dispatch, authenticated snapshots, checkpoint schema/validation, catalog definitions and storage migration, and phone target derivation.",
+    "actualTestsRun": "None; no production edits by this reviewer. Verified workspace/branch/HEAD and source/module/retest SHA256 values.",
+    "catalogAtAssignedHead": { "itemTypes": 75, "instances": 102, "D202Registered": false, "D245Registered": false },
+    "rootWorktreeCatalogObserved": { "itemTypes": 77, "instances": 104, "D202Registered": true, "D245Registered": true }
+  },
+  "sourceHashManifest": {
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.cjs": "3b2ccc53fdec54fd4495691e1dd3bd12f238a3cc1b1303d9c85eec0d7d1405a5",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.json": "3ed59a33c0c6f1806f43e613ed208a7f088d124967df65a1a6548b6ca6957688",
+    "ops/haunt-build/reviews/sol-player-support-module-retest.json": "4c6a76261473bc8d310668ef4f7d999efc995e532df04a8c8a57be94270f473a",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "152545eb60702ce1e856b5b30f81c166e5bb5b17a8ec59da8ecaf1a11fa0f195",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "29317a7aa036c028b58cc9dbc7960c7ede7593784e666e1dee3d51c1f60b31d2",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "cf0b557702d74be50797406b171dc7827282054d8abd466c411db5d525042b7f",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "b38e17f8cf8edb75e8152a989e710436ed2cfb282c749592ee965a489553e125",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "2169fcc639fd4cedc811aedbd5f0ab99ca98b0c0ebb5b67caf065139a3743bd6",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "11df1bd020c94522a95448f33e6dc83eec19063b22e7e380d7c27fb664f92602",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "76838d14262b16caeb77565c32d0808b1b0cb63e019e2d755d88e36808e715e1",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "3c8af0671fc573dfb32ccf104c881b7b20dfe4a652f8099fe6e96e719bf1c4f7",
+    "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+    "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+  }
+}
