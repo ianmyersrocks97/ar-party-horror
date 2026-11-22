@@ -176,7 +176,7 @@ function tick(rt, now = rt.now()) {
 }
 
 function confirm(rt, actorId, hold) {
-  const scenario = scenarioFor(rt), o = webState(rt);
+  const scenario = scenarioFor(rt), o = webState(rt), phase = o?.phase;
   if (!scenario || !o || o.status !== 'ACTIVE') return false;
   const now = finiteNow(rt.now());
   tick(rt, now);
@@ -195,6 +195,11 @@ function confirm(rt, actorId, hold) {
     const targetState = targetId && o.participants[targetId];
     const target = targetId && rt.state.players[targetId];
     if (!target?.connected || target.health <= 0 || !targetState || targetState.status !== 'FROZEN' || targetId === actorId || target.nodeRole !== pending.nodeRole || rt.state.players[actorId].nodeRole !== pending.nodeRole || live.nodeRole !== pending.nodeRole) return false;
+    // The earlier runtime tick may be before lease expiry while this commit is not.
+    // Sample once immediately before mutation; this is a lease check, not a thaw duration.
+    const commitAt = finiteNow(rt.now());
+    const helper = rt.state.players?.[actorId], current = rt.state.objective?.holds?.[actorId];
+    if (commitAt < now || !Number.isSafeInteger(live.startedAt) || !Number.isSafeInteger(live.lastAt) || live.startedAt < 0 || live.lastAt < live.startedAt || live.lastAt > commitAt || commitAt >= live.lastAt + 1500 || current !== live || !sameHold(current, hold) || rt.state.lifecycle !== 'RUNNING' || scenarioFor(rt) !== scenario || webState(rt) !== o || o.status !== 'ACTIVE' || o.phase !== phase || rt.state.objective?.roles?.[live.role] !== pending.nodeRole || !helper?.connected || helper.health <= 0 || o.participants[actorId]?.status !== 'FREE' || helper.nodeRole !== pending.nodeRole || o.thawTargetByActor?.[actorId] !== pending || rt.state.players?.[targetId] !== target || o.participants[targetId] !== targetState || !target.connected || target.health <= 0 || target.nodeRole !== pending.nodeRole || targetState.status !== 'FROZEN') return false;
     targetState.status = 'FREE'; delete targetState.frozenAt;
     delete o.thawTargetByActor[actorId];
     delete rt.state.objective.roles[live.role];

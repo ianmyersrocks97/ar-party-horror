@@ -1,0 +1,49 @@
+{
+  "schema": "haunt-build/scenario-limits-browser/1",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "c04348a9434ab45608032b71b1678783b1fe7a4c",
+  "environment": "Headless Playwright Chromium, 390x844 viewport, isolated port 0 scene server, both configured simulated rooms; not a physical device or AR test.",
+  "command": "node --test gameplay-dev/minotaur-scene/sandbox/content/scenario-limits.browser.test.cjs",
+  "result": "PASS 2/2; 0 failures, skipped, cancelled or page errors.",
+  "assertions": [
+    "Each of H3-03.the-moult, H4-01.seance-banish and H4-02.noose-cut shows its own exact catalog limits visibly, and no generic imp AI wording.",
+    "Both rooms join and start ordinary H3-03 through UI with RUNNING lifecycle and no webHaunts fixture.",
+    "No horizontal overflow at each selection and after start."
+  ],
+  "watched_before_sha256": {
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "b6d960eb9832b14c648ae7f6efe0644c0647f845fecbfe90305ce2d9047ac798",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "0c4abbfa354fc509819c44a87d28d5e18acef01798ecd02303de61fb37b921cf",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "10ab0a3b409b259bb8aefef5ce3d67e2b4e8247f4d156ea773bbb428d8851c57",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "e60a1ba26963fae6a1d44c0df27fdbd1a902172522a19e9efa0db8c35d3675a0",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "f16ac0734e24163e676927ea0993ea6d2f992be138ef50b7a9537442da3c35da",
+    "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+    "gameplay-dev/minotaur-scene/sandbox/content/index.html": "23daff906442c2ac5346f27b539c132bb403a52b765377c5d482cd0d888b9089",
+    "gameplay-dev/minotaur-scene/server.cjs": "7991a5ea9ff3cf424109b314a28fe72ab18f9f57ef9ce6619dadef5d976bfac3"
+  },
+  "watched_after_sha256": {
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "b6d960eb9832b14c648ae7f6efe0644c0647f845fecbfe90305ce2d9047ac798",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "0c4abbfa354fc509819c44a87d28d5e18acef01798ecd02303de61fb37b921cf",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "10ab0a3b409b259bb8aefef5ce3d67e2b4e8247f4d156ea773bbb428d8851c57",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "e60a1ba26963fae6a1d44c0df27fdbd1a902172522a19e9efa0db8c35d3675a0",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "f16ac0734e24163e676927ea0993ea6d2f992be138ef50b7a9537442da3c35da",
+    "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+    "gameplay-dev/minotaur-scene/sandbox/content/index.html": "23daff906442c2ac5346f27b539c132bb403a52b765377c5d482cd0d888b9089",
+    "gameplay-dev/minotaur-scene/server.cjs": "7991a5ea9ff3cf424109b314a28fe72ab18f9f57ef9ce6619dadef5d976bfac3"
+  },
+  "watched_unchanged": true,
+  "test_sha256": "e4edf2218c9361888062fb3570fd744969233686c45a4b6bfcbf7a1d527344ac",
+  "raw_log": "ops/haunt-build/test_runs/browser-scenario-limits/phone.tap",
+  "raw_log_sha256": "5dd739ae843459a478662a90ad75e7270db0930c41c4c04ebd475feecf6fc80e",
+  "screenshots_directory": "ops/haunt-build/test_runs/browser-scenario-limits",
+  "screenshots_sha256": {
+    "minotaur-room-a-H3-03.the-moult.png": "c6f691754fa1853a0ad0abddacd64e83314103f1902cada09cad94662773bc61",
+    "minotaur-room-a-H4-01.seance-banish.png": "01e26edef0a94709b65b98b8ee866f26a2d367ff96ce348a9033b09959024329",
+    "minotaur-room-a-H4-02.noose-cut.png": "a42fc8915680408a3f59366cdbddaefcf24f2245f0c315be87926f89fbe47d89",
+    "minotaur-room-a-moult-running.png": "09f2ec38eec86ffeb0a06f09b645c8850f8845e628978a6ba9e40fa677c41cc9",
+    "minotaur-room-b-H3-03.the-moult.png": "d6e6428e4ddc09182f93424915d7feb9df8333fa78dff8e24fc755839958981a",
+    "minotaur-room-b-H4-01.seance-banish.png": "d07db32b6842123572846df297bb82d1758f1cb9c77b03075d2bc36dadc594e2",
+    "minotaur-room-b-H4-02.noose-cut.png": "fd96bca8f71f52a544e932d00e015cbb8e28a9b5ba48f39d4cadc08cd2e527c8",
+    "minotaur-room-b-moult-running.png": "663a6b78144628e1a0de51d86d090bad9eba372d461728861987a43cd3b29795"
+  },
+  "visual_inspection": "Room A H4-02 screenshot inspected: scenario and complete limit text readable in 390px viewport."
+}

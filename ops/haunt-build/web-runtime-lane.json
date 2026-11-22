@@ -1,0 +1,56 @@
+{
+  "schema": "web-runtime-lane/1",
+  "task": "H-008-web-runtime-guards",
+  "status": "LOCAL_CANDIDATE_AWAITING_SOL_REVIEW",
+  "repository": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "baseHead": "1aad7c0d532afaec808b902a43a5ab62d338fc38",
+  "ownership": [
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs",
+    "ops/haunt-build/web-runtime-lane.json"
+  ],
+  "files": {
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "10ab0a3b409b259bb8aefef5ce3d67e2b4e8247f4d156ea773bbb428d8851c57",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs": "9bbcfd70c8b3c4459c79116bf5071757d62f47cc835ada4adaee6e0c76841b5a"
+  },
+  "readOnlyInputs": {
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "59b9bac2a9d102a6e0dab18f29b0f4759c1846dbb6eb62c09e0bd213324566d6",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62",
+    "ops/haunt-build/reviews/terra-world-web-repair.json": "a5c2e286130e41d47ba9bf13c0fee69c88bbc46e772fa51a862fec033ef29576",
+    "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb"
+  },
+  "integration": {
+    "activation": "Only when the current scenario is Web-owned, lifecycle is RUNNING, and extensions.webHaunts.status is ACTIVE.",
+    "runtimeTick": "Calls Web.tick with the runtime's captured tick instant before hold expiry processing, so a same-tick freeze cancels the hold and blocks the next voluntary mutation.",
+    "voluntaryFreeChecks": ["move", "acquire", "drop", "use", "ability", "action", "begin", "renew", "confirm", "scream", "name"],
+    "thaw": "The active action route delegates to Web.action. begin accepts only thaw-touch:<same-helper-id>, a still-connected living FROZEN target, and the target/helper/current role anchor. confirm delegates only the helper's own thaw-touch hold back to Web.confirm, which revalidates target identity, status and anchor. No thaw duration is invented.",
+    "unblocked": ["release", "disconnect", "STOP", "inbound damage", "contact stimuli"],
+    "scenarioBoundaries": "H3-02 remains in Extra and does not activate Web. Standard H3-03 handling is preserved when no Web fixture is selected; explicitly selecting the Web DEV fixture for H3-03 fails closed on the missing authenticated H3-01 phase transition and restores READY state. H3-01 fixture integration tests initialize the module explicitly because H3-01 is not a runtime catalog start route."
+  },
+  "sourceEvidence": {
+    "source": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+    "sourceSha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+    "sourceRows": "H3 behaviour/phases, source lines 301-310 as referenced by web-haunt-definitions.json",
+    "preservedLimitations": ["Web module remains DESIGN DRAFT, not a full-haunt claim.", "Web Reel thaw duration is null/source-draft; thaw remains explicit helper touch with no invented timer.", "H3-03 multiplayer requires an authenticated H3-01 vent-seal phase transition and is rejected without that consumer.", "H3-02 legacy handler path was not changed."]
+  },
+  "tests": [
+    {
+      "command": "node --test web-runtime.test.cjs web-haunts.test.cjs runtime.test.cjs extra-haunts.test.cjs haunt-handlers.test.cjs profession-warning-runtime.test.cjs status-cleanse-runtime.test.cjs",
+      "workingDirectory": "D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content",
+      "exitCode": 0,
+      "tests": 93,
+      "passed": 93,
+      "failed": 0,
+      "rawConsoleOutputSha256": "b0691b02dc807de3bf64a8ba02dd4ab622a04f630627620ab22bf30dea1208e3",
+      "coverageNotes": ["Both room layouts thawed different helpers at distinct actual target anchors.", "Wrong helper role, moved target, helper disconnect/reconnect and same-tick freeze cannot earn thaw credit.", "FREE blocks item, ability, voluntary movement/action and hold routes without changing Sanity, uses or inventory.", "release, disconnect, inbound damage, STOP and legacy H3-02 movement remain available.", "H3-03 explicit Web fixture start fails closed; existing runtime/haunt regression suites pass.", "P5 warning runtime and I004 status-cleanse runtime regressions included."]
+    },
+    {
+      "command": "node --check runtime.cjs && node --check web-runtime.test.cjs && git diff --check -- gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs",
+      "workingDirectory": "D:/AR-Party-Horror",
+      "exitCode": 0
+    }
+  ],
+  "review": "Sol independent review pending; no Grok acceptance claimed.",
+  "deployment": "No restart, deploy, or live verification performed."
+}

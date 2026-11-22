@@ -1,0 +1,156 @@
+{
+  "schema": "terra-web-runtime-diagnosis/1",
+  "status": "CHANGES_REQUESTED",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "1aad7c0d532afaec808b902a43a5ab62d338fc38",
+  "fixture": "Luna explicit H3-01 Web.start fixture plus World.setup because direct Web.start bypasses normal runtime.start setup. FROZEN/WEB_REELED states explicitly staged as in author tests; same-tick FROZEN separately produced by Web.tick.",
+  "finding": {
+    "id": "WEB-GUARD-WORLD-VOLUNTARY",
+    "evidence": "In both room fixtures, each FROZEN and WEB_REELED participant can issue actual world movement-mode, wear-item and unwear-item commands, changing mode/wear state; ordinary move is denied. Same-tick freeze fires before command but movement-mode still mutates.",
+    "interpretation": "Violates the candidate FREE-only voluntary action contract. Source L02 H3 lines 303,307-308 describes freezing and Web Reel/freeing; it does not separately specify movement-mode or gear while reeled, so this is a consumer-policy inconsistency rather than a claim of an independently specified gear prohibition.",
+    "repairDirection": "Guard voluntary movement-mode/wear/unwear after tick; preserve DEV inbound damage/contact/status/audio/monster stimulus and release/STOP; distinguish other actions by semantics."
+  },
+  "checks": {
+    "command": "node ops\\haunt-build\\reviews\\terra-web-runtime-probe.cjs",
+    "exit": 0,
+    "raw_log": "[\n  {\n    \"name\": \"minotaur-room-a FROZEN voluntary world commands\",\n    \"finding\": \"WEB-GUARD-WORLD-VOLUNTARY\",\n    \"room\": \"minotaur-room-a\",\n    \"status\": \"FROZEN\",\n    \"before\": {\n      \"mode\": \"standing\",\n      \"worn\": false,\n      \"sanity\": 100,\n      \"uses\": 2\n    },\n    \"after\": {\n      \"mode\": \"running\",\n      \"wear\": true,\n      \"unwear\": false\n    },\n    \"normalMoveRejected\": true\n  },\n  {\n    \"name\": \"minotaur-room-a WEB_REELED voluntary world commands\",\n    \"finding\": \"WEB-GUARD-WORLD-VOLUNTARY\",\n    \"room\": \"minotaur-room-a\",\n    \"status\": \"WEB_REELED\",\n    \"before\": {\n      \"mode\": \"standing\",\n      \"worn\": false,\n      \"sanity\": 100,\n      \"uses\": 2\n    },\n    \"after\": {\n      \"mode\": \"running\",\n      \"wear\": true,\n      \"unwear\": false\n    },\n    \"normalMoveRejected\": true\n  },\n  {\n    \"name\": \"minotaur-room-b FROZEN voluntary world commands\",\n    \"finding\": \"WEB-GUARD-WORLD-VOLUNTARY\",\n    \"room\": \"minotaur-room-b\",\n    \"status\": \"FROZEN\",\n    \"before\": {\n      \"mode\": \"standing\",\n      \"worn\": false,\n      \"sanity\": 100,\n      \"uses\": 2\n    },\n    \"after\": {\n      \"mode\": \"running\",\n      \"wear\": true,\n      \"unwear\": false\n    },\n    \"normalMoveRejected\": true\n  },\n  {\n    \"name\": \"minotaur-room-b WEB_REELED voluntary world commands\",\n    \"finding\": \"WEB-GUARD-WORLD-VOLUNTARY\",\n    \"room\": \"minotaur-room-b\",\n    \"status\": \"WEB_REELED\",\n    \"before\": {\n      \"mode\": \"standing\",\n      \"worn\": false,\n      \"sanity\": 100,\n      \"uses\": 2\n    },\n    \"after\": {\n      \"mode\": \"running\",\n      \"wear\": true,\n      \"unwear\": false\n    },\n    \"normalMoveRejected\": true\n  },\n  {\n    \"name\": \"same-tick freeze before voluntary world command\",\n    \"finding\": \"WEB-GUARD-WORLD-VOLUNTARY\",\n    \"freezeAt\": 100,\n    \"status\": \"FROZEN\",\n    \"mode\": \"running\"\n  },\n  {\n    \"name\": \"FROZEN preserves inbound damage\",\n    \"passed\": true,\n    \"lifecycle\": \"RUNNING\"\n  },\n  {\n    \"name\": \"FROZEN preserves contact stimulus\",\n    \"passed\": true,\n    \"lifecycle\": \"RUNNING\"\n  },\n  {\n    \"name\": \"FROZEN preserves incoming status stimulus\",\n    \"passed\": true,\n    \"lifecycle\": \"RUNNING\"\n  },\n  {\n    \"name\": \"FROZEN preserves audio stimulus\",\n    \"passed\": true,\n    \"lifecycle\": \"RUNNING\"\n  },\n  {\n    \"name\": \"FROZEN preserves monster stimulus\",\n    \"passed\": true,\n    \"lifecycle\": \"RUNNING\"\n  },\n  {\n    \"name\": \"FROZEN preserves release\",\n    \"passed\": true,\n    \"lifecycle\": \"RUNNING\"\n  },\n  {\n    \"name\": \"FROZEN preserves STOP\",\n    \"passed\": true,\n    \"lifecycle\": \"STOPPED\"\n  },\n  {\n    \"name\": \"FREE actor retains voluntary controls\",\n    \"passed\": true\n  }\n]\n",
+    "stderr": "",
+    "sha256": "a0ba7366b874d8b64fc9ead931956055815633d4a0fbfb0371e207613d03e816",
+    "groups": [
+      {
+        "name": "minotaur-room-a FROZEN voluntary world commands",
+        "finding": "WEB-GUARD-WORLD-VOLUNTARY",
+        "room": "minotaur-room-a",
+        "status": "FROZEN",
+        "before": {
+          "mode": "standing",
+          "worn": false,
+          "sanity": 100,
+          "uses": 2
+        },
+        "after": {
+          "mode": "running",
+          "wear": true,
+          "unwear": false
+        },
+        "normalMoveRejected": true
+      },
+      {
+        "name": "minotaur-room-a WEB_REELED voluntary world commands",
+        "finding": "WEB-GUARD-WORLD-VOLUNTARY",
+        "room": "minotaur-room-a",
+        "status": "WEB_REELED",
+        "before": {
+          "mode": "standing",
+          "worn": false,
+          "sanity": 100,
+          "uses": 2
+        },
+        "after": {
+          "mode": "running",
+          "wear": true,
+          "unwear": false
+        },
+        "normalMoveRejected": true
+      },
+      {
+        "name": "minotaur-room-b FROZEN voluntary world commands",
+        "finding": "WEB-GUARD-WORLD-VOLUNTARY",
+        "room": "minotaur-room-b",
+        "status": "FROZEN",
+        "before": {
+          "mode": "standing",
+          "worn": false,
+          "sanity": 100,
+          "uses": 2
+        },
+        "after": {
+          "mode": "running",
+          "wear": true,
+          "unwear": false
+        },
+        "normalMoveRejected": true
+      },
+      {
+        "name": "minotaur-room-b WEB_REELED voluntary world commands",
+        "finding": "WEB-GUARD-WORLD-VOLUNTARY",
+        "room": "minotaur-room-b",
+        "status": "WEB_REELED",
+        "before": {
+          "mode": "standing",
+          "worn": false,
+          "sanity": 100,
+          "uses": 2
+        },
+        "after": {
+          "mode": "running",
+          "wear": true,
+          "unwear": false
+        },
+        "normalMoveRejected": true
+      },
+      {
+        "name": "same-tick freeze before voluntary world command",
+        "finding": "WEB-GUARD-WORLD-VOLUNTARY",
+        "freezeAt": 100,
+        "status": "FROZEN",
+        "mode": "running"
+      },
+      {
+        "name": "FROZEN preserves inbound damage",
+        "passed": true,
+        "lifecycle": "RUNNING"
+      },
+      {
+        "name": "FROZEN preserves contact stimulus",
+        "passed": true,
+        "lifecycle": "RUNNING"
+      },
+      {
+        "name": "FROZEN preserves incoming status stimulus",
+        "passed": true,
+        "lifecycle": "RUNNING"
+      },
+      {
+        "name": "FROZEN preserves audio stimulus",
+        "passed": true,
+        "lifecycle": "RUNNING"
+      },
+      {
+        "name": "FROZEN preserves monster stimulus",
+        "passed": true,
+        "lifecycle": "RUNNING"
+      },
+      {
+        "name": "FROZEN preserves release",
+        "passed": true,
+        "lifecycle": "RUNNING"
+      },
+      {
+        "name": "FROZEN preserves STOP",
+        "passed": true,
+        "lifecycle": "STOPPED"
+      },
+      {
+        "name": "FREE actor retains voluntary controls",
+        "passed": true
+      }
+    ]
+  },
+  "probe_sha256": "54e5313ac61476edb95f24272aa805f6fd036a4a951c3406c56ece8d75878a9c",
+  "file_hashes_before": {
+    "gameplay-dev\\minotaur-scene\\sandbox\\content\\runtime.cjs": "10ab0a3b409b259bb8aefef5ce3d67e2b4e8247f4d156ea773bbb428d8851c57",
+    "gameplay-dev\\minotaur-scene\\sandbox\\content\\web-haunts.cjs": "59b9bac2a9d102a6e0dab18f29b0f4759c1846dbb6eb62c09e0bd213324566d6",
+    "gameplay-dev\\minotaur-scene\\sandbox\\content\\world-runtime.cjs": "c54b25a4060e2c936644a1aea3b58601e309af9ea21b06b8871088b6024692d6",
+    "gameplay-dev\\minotaur-scene\\sandbox\\content\\web-runtime.test.cjs": "aa4b206bd40cea9d3d85ecaf8414c9c4190f9ee033e13020ab1a6c5510867d5b"
+  },
+  "file_hashes_after": {
+    "gameplay-dev\\minotaur-scene\\sandbox\\content\\runtime.cjs": "10ab0a3b409b259bb8aefef5ce3d67e2b4e8247f4d156ea773bbb428d8851c57",
+    "gameplay-dev\\minotaur-scene\\sandbox\\content\\web-haunts.cjs": "59b9bac2a9d102a6e0dab18f29b0f4759c1846dbb6eb62c09e0bd213324566d6",
+    "gameplay-dev\\minotaur-scene\\sandbox\\content\\world-runtime.cjs": "c54b25a4060e2c936644a1aea3b58601e309af9ea21b06b8871088b6024692d6",
+    "gameplay-dev\\minotaur-scene\\sandbox\\content\\web-runtime.test.cjs": "aa4b206bd40cea9d3d85ecaf8414c9c4190f9ee033e13020ab1a6c5510867d5b"
+  },
+  "initial_harness_correction": "Initial monster fixture probe failed because manually starting Web skipped World.setup and no DEV monster existed. Explicitly initialized World.setup, then all control probes executed; no gameplay mutation.",
+  "scope": "Read-only independent fixture reproduction only; no gameplay repair, physical AR, full H3 or timing completion claim.",
+  "at_utc": "2026-11-22T04:22:33.869277+00:00"
+}

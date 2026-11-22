@@ -260,8 +260,14 @@ function subjectExists(rt, subjectType, subjectId) {
 }
 function stimulus(rt, id, action, payload = {}) {
   running(rt);
-  const actor = player(rt, id), dev = config(rt);
   validateCommand(action, payload);
+  // These three world controls are voluntary actions, unlike inbound DEV stimuli.
+  // Tick first so direct adapter callers cannot act on a just-frozen participant.
+  if (['movement-mode', 'wear-item', 'unwear-item'].includes(action) && rt.webActive?.()) {
+    rt.tick();
+    rt.requireWebFree(id);
+  }
+  const actor = player(rt, id), dev = config(rt);
   switch (action) {
     case 'movement-mode': {
       if (!DEV_MOVEMENT_MODES.includes(payload.mode)) fail('Unknown movement mode');

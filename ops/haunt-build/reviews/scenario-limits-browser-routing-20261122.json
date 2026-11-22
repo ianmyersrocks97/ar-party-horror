@@ -1,0 +1,26 @@
+{
+  "schema": "haunt-route/1",
+  "task": "Actual both-room 390px legacy scenario limits and H3-03 start QA",
+  "route": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"task\": \"Terra bounded browser QA for root fix of legacy H3/H4 scenario limit text: actual390px UI in both rooms must show catalog own source limits and legacyH3-03 still starts. Add only new scenario-limits browser test/report/screens. Root changes app one fallback and normalizes H008 line endings preserving semantic bytes.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching\",\n    \"latencyMs\": 0.18520000018179417,\n    \"throughput\": \"5400 routes/s\"\n  },\n  \"matchedPattern\": \"keyword-fallback\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"swarm-task\",\n      \"score\": 0.33\n    },\n    {\n      \"pattern\": \"api-task\",\n      \"score\": 0.31\n    },\n    {\n      \"pattern\": \"performance-task\",\n      \"score\": 0.25\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"tester\",\n    \"confidence\": 0.95,\n    \"reason\": \"Task contains keywords matching tester specialization\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"reviewer\",\n      \"confidence\": 0.85,\n      \"reason\": \"Alternative agent for reviewer capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.95,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": null,\n  \"embedder\": \"hash\"\n}"
+      }
+    ],
+    "isError": false
+  },
+  "model": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"model\": \"haiku\",\n  \"confidence\": 0.7533655933940886,\n  \"uncertainty\": 0,\n  \"complexity\": 0.253,\n  \"reasoning\": \"Complexity: 25% | Confidence: 75% | Model: haiku - Fast, cost-effective for simple tasks | Cost: 0.04x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 1.3662\n    },\n    {\n      \"model\": \"opus\",\n      \"score\": 0.3795\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 100.99999979138374,\n  \"costMultiplier\": 0.04,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+      }
+    ],
+    "isError": false
+  },
+  "actual": "/root/robot_repair (existing authorized Terra browser QA worker)",
+  "fallback": "Ruflo advisory Claude model recommendation mapped to existing authorized subscription worker with task continuity; no added API spend.",
+  "workspace": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121"
+}

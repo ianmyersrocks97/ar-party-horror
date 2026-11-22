@@ -1,0 +1,381 @@
+{
+  "schema": "sol-web-runtime-review/v1",
+  "at": "2026-11-22T04:32:19.939408+00:00",
+  "reviewer": "Sol independent source/runtime reviewer",
+  "workspace": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "c04348a9434ab45608032b71b1678783b1fe7a4c",
+  "verdict": "CHANGES_REQUESTED_SCOPED_H008_FIXTURE",
+  "source": {
+    "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+    "sha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+    "rows": {
+      "303": {
+        "text": "- **Behaviour / phases (R3 H3):** Phase 1 \u2014 the queen appears (full body, late reveal); she holds the vent hive anchor and sends absorbed players (Chain Tag, M-13: tagging one player chains to the next at a neighbouring node within 5s DRAFT) while she holds the vent. Phase 2 \u2014 abduct-and-vanish: Web Reel (M-17): a player at a node is pulled (in AR, phone shows dragging) to the monster's node unless a teammate taps them free; the hunter (H3-02) stops camouflaging and hunts in the open, fast, loud, at every node; it freezes on sight (line of sight + 3s stillness DRAFT \u2014 the freeze-beam rule). Phase 3 \u2014 the moult / the name: the grey moults into M16, the parasite beast, and stops pretending (H3-03); beam lock drops to 2s DRAFT. Win is proof + naming: all 3 evidence pieces, name the Taken correctly, speak the true name at the mirror anchor with all free players present \u2014 while one player holds the beast off (threshold stun) and the rest thaw/free pulled teammates.",
+        "sha256": "0eeec48e28722064d432dc92af49cc0390a3fd979df2c53bf847577f76be4c89"
+      },
+      "304": {
+        "text": "- **HP:** \u00a71 table. HP is vestigial for the queen/moult (win is seal + thaw + name, not damage); for the hunter (H3-02) HP is the pool behind the 3-tag win (tags are counted events, not HP depletion). **Stun application:** threshold stun is suppression \u2014 it holds the beast off while the Caller speaks (R3 H3: \"damage is suppression, not the win\"). A stun does not free a Web-Reel-pulled player; only a teammate's tap frees them (R3 H3).",
+        "sha256": "af754a0cf65dbd81091b68e092b70c2561b5aef35d27c5fcc3725fcfa2e34f60"
+      },
+      "305": {
+        "text": "- **Arena use:** the vent hive anchor (queen) and the mirror anchor (name) \u2014 two anchors, two jobs, simultaneously (\u00a74.2 anchor separation). The TV room's vent (if the TV room is the haunt room) is the hive; the Sealer holds the vent (5s hold, needs a ward item; vent is NOT boardable by hand \u2014 ward/seal only, R3 H3). The hunter in the open uses every node \u2014 the arena is the whole house, and the Mirror-holder keeps it visible (fist-grip, steady, in light; only taggable while visible).",
+        "sha256": "b289705c18504c26b9f654b412d7fffe2cc00eb988c2172f95b536f02393f51c"
+      },
+      "307": {
+        "text": "- **Damage / telegraphs:** boss hit 20 LOCKED. Tell is the sweep (visible/audible, time movement between sweeps) and the beam build-up (3s, then 2s \u2014 break line of sight). The freeze-beam's dodge window is movement: do not stand still in line of sight for the full lock. Thaw is hold-tap/simultaneous touch (DRAFT time, R3 H3).",
+        "sha256": "a9efb979b2c879fc1d07b7bcbe4369922f9d1ed04f4e756d0e95a02363709e07"
+      },
+      "308": {
+        "text": "- **Teamwork roles (R3 H3, simultaneous):** Sealer (vent, 5s hold, ward item) + Thawer (frees frozen teammates) + Mirror-holder (keeps the hunter visible) + Tagger (3 tags while visible, H3-02, DRAFT) + Stunner (threshold stun to buy the Caller time) + Caller/Namer (names the Taken + speaks the true name at the mirror with all free players present; wrong name = beast gains a tier, DRAFT).",
+        "sha256": "ec09d7882507ecec4cca538a4432afcd0058376cd2ad462cd0fb0ad658cdb79e"
+      },
+      "309": {
+        "text": "- **Solo rule (R3 H3):** possible but really difficult \u2014 boss HP 100. H3-03 solo: the solo player is both voter and Taken-candidate; solo version is No Traitor (Director is the caller, no Hidden Traitor vote, win is proof + banish only). Game must state the solo rule before the haunt starts; if the sim shows it impossible solo, the game must say so before the haunt starts.",
+        "sha256": "14ab8656e325164e64b0fe4ad404522c486ddf17a93b39cf800d5458a26f6088"
+      }
+    },
+    "status": "DESIGN DRAFT"
+  },
+  "findings": [
+    {
+      "id": "H008-THAW-LEASE-CLOCK",
+      "severity": "P2",
+      "status": "DEMONSTRATED",
+      "locations": [
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs:44",
+        "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs:193"
+      ],
+      "problem": "Runtime checks hold expiry at an earlier tick instant; Web.confirm samples a later commit instant and thaws without rechecking the thaw hold lease. Ordinary monotonically advancing clock can cross1500ms between these checks.",
+      "reproduction": "Explicit H3-01 DEV fixture, helper p0 and frozen p1 at hall; begin thaw-touch:p0 at0, lastAt0. Clock returns increasing integer milliseconds. Start command at1487..1493. Captured target.status setter records FREE mutation at1500..1506 although runtime lease expires at1500. No source time invented and no forged public proof used.",
+      "actual": {
+        "name": "advancing clock thaw lease commit boundary",
+        "passed": true,
+        "finding": "H008-THAW-LEASE-CLOCK",
+        "staleCommits": [
+          {
+            "start": 1487,
+            "commitAt": 1500,
+            "eventAt": 1502,
+            "leaseExpiresAt": 1500
+          },
+          {
+            "start": 1488,
+            "commitAt": 1501,
+            "eventAt": 1503,
+            "leaseExpiresAt": 1500
+          },
+          {
+            "start": 1489,
+            "commitAt": 1502,
+            "eventAt": 1504,
+            "leaseExpiresAt": 1500
+          },
+          {
+            "start": 1490,
+            "commitAt": 1503,
+            "eventAt": 1505,
+            "leaseExpiresAt": 1500
+          },
+          {
+            "start": 1491,
+            "commitAt": 1504,
+            "eventAt": 1506,
+            "leaseExpiresAt": 1500
+          },
+          {
+            "start": 1492,
+            "commitAt": 1505,
+            "eventAt": 1507,
+            "leaseExpiresAt": 1500
+          },
+          {
+            "start": 1493,
+            "commitAt": 1506,
+            "eventAt": 1508,
+            "leaseExpiresAt": 1500
+          }
+        ],
+        "positiveBeforeExpiry": 12
+      },
+      "expected": "An expired helper hold cannot earn thaw credit. Positive current holds still work with ordinary clock advancement.",
+      "minimalCorrection": "Validate current thaw hold lease and live actor/target/anchor identities at the same captured commit instant immediately before the target FREE mutation. Preserve unset source thaw duration; this is runtime input lease validity, not a new gameplay thaw timer.",
+      "scope": "Demonstrated explicit fixture/module consumer defect. Queen is not a public registered start route."
+    }
+  ],
+  "acceptedScopedObservations": [
+    "Repaired shared World.stimulus guards movement-mode/wear-item/unwear-item for FROZEN and WEB_REELED through direct and actual command paths in both rooms, after same-tick Web freeze.",
+    "Per-helper thaw role maps to the current frozen target anchor; wrong helper/seq and moved, disconnected or downed target cannot receive credit in tested cases. Helper movement/reconnect and fixed exact1500ms expiry cancel stale holds.",
+    "Valid explicit touch at current anchor frees the target once, with durationMs null and SOURCE_DRAFT_UNSET. No numerical thaw duration added.",
+    "Voluntary move/acquire/drop/use/ability/begin/action cannot mutate while blocked. Scream/name legacy-only APIs remain unavailable rather than becoming alternate H3 controls.",
+    "FREE positive move, acquire/drop, wear/unwear/mode, D88 use and Grandfather rest still work. Inbound damage/contact/status/fake cue and release/STOP remain available.",
+    "Registered legacy H3-02 is unbound and movement still works. Explicit Web fixture H3-03 cold start restores READY and rejects missing authenticated predecessor phase.",
+    "P005 warning module/runtime and adjacent cleanse regressions included in117 tests; no new P005 scope or H3 phase proof inferred."
+  ],
+  "pendingDependencies": [
+    {
+      "clause": "Actual H3 phase progression",
+      "status": "PENDING_DEPENDENCY",
+      "reason": "Fixture directly installs queen and phase state. Authentic phase predicates/reporter producer are not wired; no public full-haunt promotion."
+    },
+    {
+      "clause": "Ward-backed vent seal",
+      "status": "PENDING_DEPENDENCY",
+      "reason": "Module requires source-mapped rt.hasWard and actual phase consumer; runtime currently delegates only per-helper thaw confirm to Web. Existing ward items are an integration dependency, not missing source lore."
+    },
+    {
+      "clause": "Numerical thaw duration",
+      "status": "SPEC_BLOCKED_DRAFT_NO_DURATION",
+      "reason": "L02 line307 says hold-tap/simultaneous touch with DRAFT time and gives no numeric duration. Current null-duration touch is a labeled fixture predicate."
+    },
+    {
+      "clause": "Queen checkpoint/restart public route",
+      "status": "PENDING_DEPENDENCY",
+      "reason": "Explicit H3-01 fixture is not a catalog scenario; checkpoint validation rejects catalog mismatch rather than recovering a playable queen or recreating trusted phase authority."
+    }
+  ],
+  "validation": {
+    "focused": {
+      "executedBy": "Sol",
+      "tests": 117,
+      "pass": 117,
+      "fail": 0,
+      "exit": 0,
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-warning-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs"
+      ]
+    },
+    "independent": {
+      "executedBy": "Sol",
+      "positiveGroups": 14,
+      "diagnosticGroups": 1,
+      "finalHarnessExit": 0,
+      "candidatePassed": false,
+      "results": [
+        {
+          "name": "minotaur-room-a FROZEN all voluntary guards and World direct/command",
+          "passed": true,
+          "guarded": 11,
+          "unavailableLegacyStimuli": 2
+        },
+        {
+          "name": "minotaur-room-a WEB_REELED all voluntary guards and World direct/command",
+          "passed": true,
+          "guarded": 11,
+          "unavailableLegacyStimuli": 2
+        },
+        {
+          "name": "minotaur-room-a same-tick freeze at exact source3s blocks both World entry paths",
+          "passed": true,
+          "preBoundaryFree": true,
+          "exactBoundaryFrozen": true,
+          "directAndCommand": true
+        },
+        {
+          "name": "minotaur-room-a source thaw current helper/target anchors and replay",
+          "passed": true,
+          "noInventedThawTimer": true,
+          "noDuplicateCredit": true
+        },
+        {
+          "name": "minotaur-room-a thaw stale lease, moved/disconnected/downed target and helper",
+          "passed": true,
+          "cases": [
+            "expiry",
+            "target-moved",
+            "target-disconnected",
+            "target-downed",
+            "helper-reconnect",
+            "helper-moved",
+            "wrong-seq"
+          ]
+        },
+        {
+          "name": "minotaur-room-a FREE actions positive and incoming stimuli/terminal controls stay available",
+          "passed": true,
+          "positiveFree": true,
+          "inboundPreserved": true,
+          "stop": true
+        },
+        {
+          "name": "minotaur-room-b FROZEN all voluntary guards and World direct/command",
+          "passed": true,
+          "guarded": 11,
+          "unavailableLegacyStimuli": 2
+        },
+        {
+          "name": "minotaur-room-b WEB_REELED all voluntary guards and World direct/command",
+          "passed": true,
+          "guarded": 11,
+          "unavailableLegacyStimuli": 2
+        },
+        {
+          "name": "minotaur-room-b same-tick freeze at exact source3s blocks both World entry paths",
+          "passed": true,
+          "preBoundaryFree": true,
+          "exactBoundaryFrozen": true,
+          "directAndCommand": true
+        },
+        {
+          "name": "minotaur-room-b source thaw current helper/target anchors and replay",
+          "passed": true,
+          "noInventedThawTimer": true,
+          "noDuplicateCredit": true
+        },
+        {
+          "name": "minotaur-room-b thaw stale lease, moved/disconnected/downed target and helper",
+          "passed": true,
+          "cases": [
+            "expiry",
+            "target-moved",
+            "target-disconnected",
+            "target-downed",
+            "helper-reconnect",
+            "helper-moved",
+            "wrong-seq"
+          ]
+        },
+        {
+          "name": "minotaur-room-b FREE actions positive and incoming stimuli/terminal controls stay available",
+          "passed": true,
+          "positiveFree": true,
+          "inboundPreserved": true,
+          "stop": true
+        },
+        {
+          "name": "cold start H3-03 fail closed and legacy H3-02 remains unbound",
+          "passed": true,
+          "bothRooms": true
+        },
+        {
+          "name": "checkpoint explicit unregistered queen fixture fails closed instead of granting phase",
+          "passed": true,
+          "notRegisteredAsPlayable": true
+        },
+        {
+          "name": "advancing clock thaw lease commit boundary",
+          "passed": true,
+          "finding": "H008-THAW-LEASE-CLOCK",
+          "staleCommits": [
+            {
+              "start": 1487,
+              "commitAt": 1500,
+              "eventAt": 1502,
+              "leaseExpiresAt": 1500
+            },
+            {
+              "start": 1488,
+              "commitAt": 1501,
+              "eventAt": 1503,
+              "leaseExpiresAt": 1500
+            },
+            {
+              "start": 1489,
+              "commitAt": 1502,
+              "eventAt": 1504,
+              "leaseExpiresAt": 1500
+            },
+            {
+              "start": 1490,
+              "commitAt": 1503,
+              "eventAt": 1505,
+              "leaseExpiresAt": 1500
+            },
+            {
+              "start": 1491,
+              "commitAt": 1504,
+              "eventAt": 1506,
+              "leaseExpiresAt": 1500
+            },
+            {
+              "start": 1492,
+              "commitAt": 1505,
+              "eventAt": 1507,
+              "leaseExpiresAt": 1500
+            },
+            {
+              "start": 1493,
+              "commitAt": 1506,
+              "eventAt": 1508,
+              "leaseExpiresAt": 1500
+            }
+          ],
+          "positiveBeforeExpiry": 12
+        }
+      ],
+      "probePath": "ops/haunt-build/reviews/sol-web-runtime-probe.cjs",
+      "probeSha256": "d77483337244c2304a1bf269c3d4c6d07f90a1458925371e67ef319399bc8640"
+    },
+    "harnessNote": "First two probe runs used an inbound fake-cue anchor not equal to its actor current node and correctly failed fixture validation; corrected to authoritative current actor anchor. Historical raw outputs retained. Final all15 groups execute; one intentionally confirms the reported candidate defect.",
+    "browser": "No browser/physical AR/full-haunt verification claimed."
+  },
+  "freeze": {
+    "watchedCount": 17,
+    "before": {
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "10ab0a3b409b259bb8aefef5ce3d67e2b4e8247f4d156ea773bbb428d8851c57",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "8edb38c2fbf5942045ebf9bfcfceef40f32a5f8bdabce87c753b586514cbcc4c",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs": "84e0e7b52983618dd001071f02034d93d5e739d40d9025ec18b52ff3f3681b7d",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "59b9bac2a9d102a6e0dab18f29b0f4759c1846dbb6eb62c09e0bd213324566d6",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs": "b61f1e2e159d0bedd2686e15f4b5db2d8ffa8d1c63ac4f7ef04eb0fe08e7e4d6",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62",
+      "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+      "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+      "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "8311d199c41bf74ee4533022f01356b308934966c22c1d06943c5b4f6e68ce00",
+      "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "0c4abbfa354fc509819c44a87d28d5e18acef01798ecd02303de61fb37b921cf",
+      "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "c275e47cc17b3f4075710aa2459549ee64490c12d9562baccb8ea1513f01a6fd",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "5bd41f0e664ae0d7d4479d13b7515a3402b90416b0dfe819c1f52aed4357c88b",
+      "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+      "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "d47400285693e150d26165738bab0839ca250549c2dd68c2ad84eb482e18d959",
+      "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+      "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb"
+    },
+    "after": {
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "10ab0a3b409b259bb8aefef5ce3d67e2b4e8247f4d156ea773bbb428d8851c57",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "8edb38c2fbf5942045ebf9bfcfceef40f32a5f8bdabce87c753b586514cbcc4c",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs": "84e0e7b52983618dd001071f02034d93d5e739d40d9025ec18b52ff3f3681b7d",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "59b9bac2a9d102a6e0dab18f29b0f4759c1846dbb6eb62c09e0bd213324566d6",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs": "b61f1e2e159d0bedd2686e15f4b5db2d8ffa8d1c63ac4f7ef04eb0fe08e7e4d6",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62",
+      "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+      "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+      "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "8311d199c41bf74ee4533022f01356b308934966c22c1d06943c5b4f6e68ce00",
+      "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "0c4abbfa354fc509819c44a87d28d5e18acef01798ecd02303de61fb37b921cf",
+      "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "c275e47cc17b3f4075710aa2459549ee64490c12d9562baccb8ea1513f01a6fd",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "5bd41f0e664ae0d7d4479d13b7515a3402b90416b0dfe819c1f52aed4357c88b",
+      "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+      "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "d47400285693e150d26165738bab0839ca250549c2dd68c2ad84eb482e18d959",
+      "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+      "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb"
+    },
+    "sourceChanges": [],
+    "concurrentWork": "P006 new unimported author files excluded. Repaired World/runtime/test hashes matched Terra handoff before execution."
+  },
+  "evidence": {
+    "commandLog": "ops/haunt-build/reviews/sol-web-runtime-command.log",
+    "commandLogSha256": "360e9476d218b6e10e164108a753509913c2f84918349bdba87c9ddfb32d0bea",
+    "repairInput": "ops/haunt-build/reviews/terra-web-runtime-repair.json",
+    "repairInputSha256": "95d567a3d48674a6f5c1b9bbbba116cd4d24ff4e97c72caa0f3476ea1512f9c9",
+    "diagnosisInput": "ops/haunt-build/reviews/terra-web-runtime-diagnosis.json",
+    "routing": "ops/haunt-build/reviews/web-runtime-review-routing-20261122.json"
+  },
+  "limits": [
+    "Same named anchors are positions inside one physical room; no anchor is promoted to a separate physical room.",
+    "Gear FREE policy is consistent candidate voluntary-action behavior; source does not independently spell out a gear restriction while reeled.",
+    "No new lore, source numbers, gameplay edits, queue mutation, services or deployment.",
+    "Grok ENV_BLOCKED. No Grok, SYSTEM_VERIFIED, full-tier or full-haunt claim."
+  ]
+}

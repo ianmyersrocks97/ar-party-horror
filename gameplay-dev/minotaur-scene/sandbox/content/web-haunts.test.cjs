@@ -283,3 +283,20 @@ test('the same named-role action trace is deterministic across two physical layo
   }
   assert.deepEqual(trace(layouts[0]), trace(layouts[1]));
 });
+
+test('direct Web thaw requires a current nonfuture native lease at commit',()=>{
+ for(const room of layouts)for(const at of [1499,1500]){
+  const r=rig(room,'H3-01.the-queen'),rt=r.rt,w=rt.state.extensions.webHaunts;w.participants.p1.status='FROZEN';
+  Web.action(rt,'p0','h3-thaw-begin:p1');rt.begin('p0','thaw-touch:p0',{seq:1,holdId:'lease'});const h=rt.state.objective.holds.p0;r.setNow(at);
+  assert.equal(Web.confirm(rt,'p0',h),at===1499);assert.equal(w.participants.p1.status,at===1499?'FREE':'FROZEN');
+  assert.equal(rt.state.events.filter(e=>e.type==='h3-frozen-teammate-thawed').length,at===1499?1:0);
+ }
+});
+
+test('thaw rejects backward clock, future lease and changed hold on final clock sample',()=>{
+ for(const change of ['backward','future-lease','replacement']){
+  const r=rig(layouts[0],'H3-01.the-queen'),rt=r.rt,w=rt.state.extensions.webHaunts;w.participants.p1.status='FROZEN';Web.action(rt,'p0','h3-thaw-begin:p1');rt.begin('p0','thaw-touch:p0',{seq:1,holdId:'lease'});const h=rt.state.objective.holds.p0;
+  if(change==='future-lease')h.lastAt=1001;let calls=0;rt.now=()=>{calls++;if(change==='replacement'&&calls===2)rt.state.objective.holds.p0={...h,holdId:'new'};return change==='backward'&&calls===2?999:1000;};
+  assert.equal(Web.confirm(rt,'p0',h),false);assert.equal(w.participants.p1.status,'FROZEN');assert.equal(rt.state.events.filter(e=>e.type==='h3-frozen-teammate-thawed').length,0);
+ }
+});

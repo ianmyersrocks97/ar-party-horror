@@ -1,0 +1,162 @@
+{
+  "schema": "sol-web-next-contract/v1",
+  "at": "2026-11-22T04:35:32.553916+00:00",
+  "verdict": "IMPLEMENT_BOUNDED_QUEEN_SEAL_WITH_D02_D23_CONTEXT;DO_NOT_FORCE_D129_OR_CROSS_HAUNT_TRANSITIONS",
+  "reviewInput": {
+    "path": "ops/haunt-build/reviews/terra-web-next-contract.json",
+    "sha256": "6c88213e0b1223f08b070465eb9a1c1eb33d9cbb88dcce2748cf40309946da13"
+  },
+  "sources": {
+    "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": {
+      "sha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+      "rows": {
+        "302": {
+          "text": "- **Canonical boss:** M14 insectoid hive queen, H3-01 \"The queen\". Alternates: reptilian hunter (H3-02, \"No more hiding\"), grey moulting into M16 parasite beast (H3-03, \"The moult\"). **Variant:** (b) boss that sends waves (queen sends absorbed players) / (a) one big guy in the open (hunter, moult).",
+          "sha256": "41838ea1b98f810848e3f5b89fbe5c77f068c777fde50299a1414079ea15f102"
+        },
+        "303": {
+          "text": "- **Behaviour / phases (R3 H3):** Phase 1 \u2014 the queen appears (full body, late reveal); she holds the vent hive anchor and sends absorbed players (Chain Tag, M-13: tagging one player chains to the next at a neighbouring node within 5s DRAFT) while she holds the vent. Phase 2 \u2014 abduct-and-vanish: Web Reel (M-17): a player at a node is pulled (in AR, phone shows dragging) to the monster's node unless a teammate taps them free; the hunter (H3-02) stops camouflaging and hunts in the open, fast, loud, at every node; it freezes on sight (line of sight + 3s stillness DRAFT \u2014 the freeze-beam rule). Phase 3 \u2014 the moult / the name: the grey moults into M16, the parasite beast, and stops pretending (H3-03); beam lock drops to 2s DRAFT. Win is proof + naming: all 3 evidence pieces, name the Taken correctly, speak the true name at the mirror anchor with all free players present \u2014 while one player holds the beast off (threshold stun) and the rest thaw/free pulled teammates.",
+          "sha256": "0eeec48e28722064d432dc92af49cc0390a3fd979df2c53bf847577f76be4c89"
+        },
+        "305": {
+          "text": "- **Arena use:** the vent hive anchor (queen) and the mirror anchor (name) \u2014 two anchors, two jobs, simultaneously (\u00a74.2 anchor separation). The TV room's vent (if the TV room is the haunt room) is the hive; the Sealer holds the vent (5s hold, needs a ward item; vent is NOT boardable by hand \u2014 ward/seal only, R3 H3). The hunter in the open uses every node \u2014 the arena is the whole house, and the Mirror-holder keeps it visible (fist-grip, steady, in light; only taggable while visible).",
+          "sha256": "b289705c18504c26b9f654b412d7fffe2cc00eb988c2172f95b536f02393f51c"
+        },
+        "307": {
+          "text": "- **Damage / telegraphs:** boss hit 20 LOCKED. Tell is the sweep (visible/audible, time movement between sweeps) and the beam build-up (3s, then 2s \u2014 break line of sight). The freeze-beam's dodge window is movement: do not stand still in line of sight for the full lock. Thaw is hold-tap/simultaneous touch (DRAFT time, R3 H3).",
+          "sha256": "a9efb979b2c879fc1d07b7bcbe4369922f9d1ed04f4e756d0e95a02363709e07"
+        },
+        "308": {
+          "text": "- **Teamwork roles (R3 H3, simultaneous):** Sealer (vent, 5s hold, ward item) + Thawer (frees frozen teammates) + Mirror-holder (keeps the hunter visible) + Tagger (3 tags while visible, H3-02, DRAFT) + Stunner (threshold stun to buy the Caller time) + Caller/Namer (names the Taken + speaks the true name at the mirror with all free players present; wrong name = beast gains a tier, DRAFT).",
+          "sha256": "ec09d7882507ecec4cca538a4432afcd0058376cd2ad462cd0fb0ad658cdb79e"
+        }
+      }
+    },
+    "sim/part2/hidden_files/gap-lane-06-space-axis-fleshed-20261110.md": {
+      "sha256": "88516c8b3ac6e0f72263e2df4fd950e5ebab37ae67ee88c95fd6aaa802f7a664",
+      "rows": {
+        "46": {
+          "text": "**Kind labels used throughout (from the links file \u00a70):** HS = HAUNT-SPECIFIC (the haunt file names the item / counter \u2014 haunt-file fact). GM = GENRE-MATCH (mapping-file inference from buff-table genre / archetype \u2014 not haunt-file fact). E-INF = catalogue inference (E-items are out of scope for the D-mapping file; the link is drawn from the catalogue's own primary-haunt field). WEAK = archetype-only link with no Alien genre in the buff row, labelled weak, not forced. PROVISIONAL = premise unverified, do not lock. UNVERIFIED = row not re-read in the links lane.",
+          "sha256": "7c5811893d77d7b65b6a934ba57a966c1278fee1a02d64eb2c878cc42c2f44df"
+        },
+        "60": {
+          "text": "| H3-1 \"The Hive Wakes\" | Alien / A12 Hive Mind / Hide and Seek / No Traitor | M14 insectoid hive \u2014 hive god / locust queen | Seal the vent hive anchor (ward + hold still 5s while another holds the door) or survive with \u22651 free player until the timer ends | Hive swarms a noise ping; absorbs players one by one (chain tag) |",
+          "sha256": "7434de21962e0f29cf798f7504dc23dd7abdc193a474acffc3655872979e8f3f"
+        },
+        "61": {
+          "text": "| H3-2 \"The Hunter in the Walls\" | Alien / A3 Swarm / Freeze Tag / No Traitor | M15 reptilian hunter \u2014 Naga serpent / dragon | Freeze / tag the hunter while decloaked (2\u20133s window), 3 tags total, or survive until the timer ends | Camouflage hunter: stalks, decloaks at close range; hunts by heat / noise, coils at a node |",
+          "sha256": "e47ed51e334aade3f8196c7f94098df8a1f3cb82f2db4d95cfcbd214486132d4"
+        },
+        "62": {
+          "text": "| H3-3 \"The Sky God Takes One of Us\" | Alien / A7 Hidden Traitor / Scavenger Hunt / Hidden Traitor (the Taken) | M13 grey / M16 biomechanical parasite beast \u2014 Anunnaki sky god / god in the machine | Name the Taken correctly by vote AND complete the banish (speak the sky god's true name at the mirror anchor, all free players present) | Abduct-and-vanish; freeze-beam / abduct: target held at a node, others must intervene; the Taken is the traitor |",
+          "sha256": "5b66721211203aedf7a7e3fc5f36e5b49d84060c91b223d88765830d8f1fc2e9"
+        },
+        "105": {
+          "text": "| E50 | Ea \u2014 Water Jar of the Apsu (Babylonian / Anunnaki) | Pour it: clear one curse from the room you stand in. Primary: Demon / A6. (`common-items-catalogue` Part 1) | 2 | \u2014 (none recorded) | H3-1 (E-INF): pour on the vent hive anchor \u2014 same mechanic as Holy Water / Zamzam sealing the vent (H3-1 HS), Anunnaki-skinned. H3-2 / H3-3 (E-INF): clear the abduction / hive curse from a room. | H2-A / H2-B / H2-C (E-INF): clear the elder god's curse from a room before the banish. H10-1 (E-INF): wash the machine god's corruption off an anchor \u2014 DRAFT, machine vs curse fit is OPEN (OQ-05). | Demon A6 ritual haunts (E-INF, catalogue primary): H5-1/2/3 curse-clear. Ghost Curse A6 seance rooms (E-INF, DRAFT). |",
+          "sha256": "f4732d3b33c0eaebe78534aac00832770be44309fdb416e288cd77af4616a709"
+        },
+        "185": {
+          "text": "| D129 | House Token | Ward spell: claim one room as yours \u2014 the monster cannot enter that room's anchor for 30s. Buff genres: Ghost Curse, A5. Related to Bunker Key D156, NOT a reskin: House Token wards one anchor (2 uses), Bunker Key locks a whole room (1 use). | 2 | 10 | H3-1 / H3-2 / H3-3 (GM, WEAK \u2014 no Alien genre; archetype-only via A5 where it applies): ward one anchor vs hive / hunter / Taken. Labelled weak, not forced. | H2-A/B/C (GM where A5 overlap applies). H10: NO link claimed. | Ghost Curse A5 (GM, buff primary): H4 threshold ward. |",
+          "sha256": "e68307b28b75c8ee7c42e0bb6cf2518ce4731507f126d1927c3161cd28b75eb9"
+        },
+        "189": {
+          "text": "**Astrology bridge note (DRAFT, links file \u00a76):** astrology's whole kit is Reveal \u2014 and Alien's whole problem is hidden things (camouflage, hive fakes, the Taken's identity). That is why the bridge works even though only D122 lands STRONG in Alien: the mechanic (reveal the hidden thing) is the same, the skin (stars, charts, comets) is different. The weak links are honest weak links \u2014 archetype-only, no Alien genre in the buff row \u2014 and must not be presented as Alien counters in-game until the user upgrades them.",
+          "sha256": "95675ac3a26166ebce3c51cf4281fe3ff09dfd58a6798e33e3f9dd0639a4c3bd"
+        }
+      }
+    },
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": {
+      "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "rows": {
+        "59": {
+          "text": "| D02 | Holy Water | Catholic | Splash purify one anchor, clear a curse on it. | 2 | Instant / 20s | 10 | Demon, Ghost / A6 | Demon, ghost, cursed door | Canonical D1 Blessing Water | Blessed water is sprinkled to bless and cleanse, so splashing it to purify a cursed spot is the same gesture. |",
+          "sha256": "1fd430edd5499e2890df1e146d5e60704dc28fa87ac9faf82f17108cf23d4d5c"
+        },
+        "80": {
+          "text": "| D23 | Zamzam Water | Muslim | Purify one anchor / clear a curse, same as Holy Water. | 2 | Instant / 20s | 10 | Demon, Ghost / A6 | Demon, ghost, cursed door | Reskin of D02 Holy Water (D1) | Zamzam water is drunk and used for blessing from the well of Hagar and Ishmael, so water that purifies a cursed spot is the same blessing. |",
+          "sha256": "b260a2cd8d0163151317d2f5b702a3989b4fbba75001e748c9733c1a79127da3"
+        },
+        "186": {
+          "text": "| D129 | House Token | Astrology | Ward spell: claim one room as yours \u2014 the monster cannot enter that room's anchor for 30s. | 2 | 30s / 10s cooldown | 10 | Ghost Curse, A5 Curse/Environment | Threshold monster | Related to Bunker Key D156, NOT a reskin: House Token wards one anchor, Bunker Key locks a whole room for 1 use | The twelve houses govern areas of life like home, so players understand claiming a house as protected ground. |",
+          "sha256": "3818cd7a329a8ad5c2d1d0dbf04a33ff66f1108b75fd919781c3c4357c3b01e4"
+        }
+      }
+    }
+  },
+  "judgment": [
+    "Terra correctly identified missing distinct simultaneous door-holder and missing runtime vent-confirm/ward authority consumers. These are PENDING_DEPENDENCY implementation work, not missing design.",
+    "Additional source resolves a narrow ward candidate set: L06:105 explicitly calls Holy Water / Zamzam sealing the vent H3-1 HS. L06:46 defines HS as haunt-file fact. D02/D23 master rows provide exact2uses,10Sanity,20s cooldown. This is stronger than D129 weak archetype mapping. Referenced original item-haunt-mapping/space-axis-links files were not found in the available repository markdown inventory; do not pretend they were read.",
+    "D129 remains source-backed general anchor ward but cannot be silently presented as canonical Alien counter: L06:185 weak/not forced plus189 says weak astrology links must not be presented as Alien counters until user upgrades them. No need to block D02/D23 batch on that upgrade.",
+    "L06:60 describes a standalone queen win branch; no source requires completing hunter first/after queen. L02 phases alone do not define a trusted cross-haunt completion trigger. A standalone queen seal subset is implementable while any automatic transition remains unresolved."
+  ],
+  "boundedNextBatch": {
+    "scope": "Source-linked DEV queen vent seal predicate, separate second door-holder, actual item transaction and typed private receipt; no new public catalog start or full-haunt earned claim in this batch.",
+    "roles": {
+      "sealer": "living connected FREE actor at named vent anchor",
+      "doorHolder": "different living connected FREE actor at named door anchor in same physical room",
+      "spatialBindings": "Use explicitly simulated fixture bindings; mouth and tribute-door remain two anchors in one physical room, not two rooms."
+    },
+    "duration": "5000ms continuous simultaneous interval. Start elapsed at latest of current sealer hold start, door hold start and real contextual ward application. Loss/change of either actor/hold identity, movement, freeze/reel, disconnection, downing, ward authority/phase or1500ms input lease breaks the attempt. No precharge from a previous partner/attempt.",
+    "wardEligibility": [
+      "Only exact D02 Holy Water or D23 Zamzam contextual use for this reviewed batch. Do not infer eligibility from name containing ward, generic hasWard boolean, source genre alone or D129.",
+      "Existing normal cleanse behavior needs active curse; queen contextual use must be explicitly dispatched by active sourceHauntId H3-01 + matching vent anchor, without inventing a curse or changing item global cleanse semantics."
+    ],
+    "typedContextReceipt": {
+      "proposedType": "QUEEN_VENT_WARD_USE/v1",
+      "authority": "Opaque process-local capability or server-private ledger issued only by successful real contextual item transaction on exact runtime; no client-generated event/JSON authority.",
+      "boundFields": [
+        "run/session identity",
+        "generation",
+        "authoritative campaign phase identity where present",
+        "physical roomId",
+        "queen attempt nonce",
+        "actorId",
+        "exact item instanceId",
+        "typeId D02|D23",
+        "source-row digest/contract revision",
+        "named vent anchorId",
+        "captured application instant",
+        "actual uses/sanity/cooldown mutation receipt identity"
+      ],
+      "cost": "Normal actual item use spends1 of2 stock and10Sanity, sets20s cooldown once. No extra seal cost or arbitrary ward lifetime. Command retry returns same transaction; forged/stale/foreign receipt, wrong actor/anchor/item/phase or failed transaction grants no seal authority.",
+      "lifetime": "Instantaneous source application arms only current explicitly bound queen seal attempt/phase. Do not turn it into an invented30s buff or make a spent water item magically remain equipped. Retry/idempotence must not create a new receipt; interrupted attempt behavior must be explicit in fixture contract without refunding a real item use by accident.",
+      "consumer": "Root vent-confirm route must consume current authenticated receipt plus both current hold identities and5000ms overlap. Final captured commit-time validation after any tick/callback protects lease and identities. Mark seal receipt once per attempt/phase; duplicate confirm cannot finish twice."
+    }
+  },
+  "remainingSourceLimits": [
+    {
+      "clause": "survive until timer ends",
+      "status": "SPEC_BLOCKED_NUMERIC_TIMER",
+      "reason": "Source offers survival alternative but inspected rows do not define timer duration. Does not block separate5s seal branch."
+    },
+    {
+      "clause": "numeric thaw time",
+      "status": "SPEC_BLOCKED_NUMERIC_DURATION",
+      "reason": "Source says hold-tap/simultaneous touch, DRAFT time; no value supplied. Event-gated explicit touch subset remains implementable."
+    },
+    {
+      "clause": "automatic queen->hunter->moult progression",
+      "status": "SPEC_BLOCKED_IF_AUTOMATIC_CHAIN_REQUIRED",
+      "reason": "Separate named haunt wins in L06 vs grouped phases in L02 do not define transition trigger or mandate chain. Do not infer reporter from seal/tag actions."
+    },
+    {
+      "clause": "actual item/door-hold producers and vent runtime confirm",
+      "status": "PENDING_DEPENDENCY",
+      "reason": "Source predicates exist; current module lacks second door holder, root has no typed vent-use authority and routes only thaw confirm to Web."
+    }
+  ],
+  "requiredChecks": [
+    "Both room fixtures, actual D02 and D23 acquire/use/cost/cooldown/stock, no curse fabrication, and rejected wrong/copy/stale/other actor/other anchor receipts.",
+    "4999/5000 overlap with late partner, partner/hold replacement, exact lease boundaries and advancing clock. No elapsed carry from old pair.",
+    "Freeze/reel/movement/disconnect/death/STOP/reset/new generation invalidate attempt; same-process valid retry idempotent; restored process cannot revive private authority.",
+    "Keep legacy H3-02 and legacy H3-03 independent; mark new fixture-only integration honestly. Preserve H008/P005 and existing wards."
+  ],
+  "startRouteInspection": {
+    "runtime": "Frozen runtime10ab line28 invokes Web.start only if webHauntFixtureId is present and scenario is Web-owned. Ordinary H3-03 without fixture remains separate legacy Haunts.start.",
+    "pending": "Independently retest ordinary vs bound H3-03 and inspect support/UI projection after Terra freeze; no blanket registered-start/full-playable assertion."
+  },
+  "limits": [
+    "Review-only contract; no write/deploy/queue authorization.",
+    "No Grok or SYSTEM/full-haunt acceptance."
+  ]
+}

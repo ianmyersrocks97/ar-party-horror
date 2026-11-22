@@ -1,0 +1,128 @@
+{
+  "schema": "terra-web-next-contract/1",
+  "status": "ACTIONABLE_BOUNDED_CONTRACT_NO_PROMOTION",
+  "head_observed": "c04348a9434ab45608032b71b1678783b1fe7a4c",
+  "sources": {
+    "sha256": {
+      "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+      "sim/part2/hidden_files/gap-lane-06-space-axis-fleshed-20261110.md": "88516c8b3ac6e0f72263e2df4fd950e5ebab37ae67ee88c95fd6aaa802f7a664",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+    },
+    "rows": [
+      {
+        "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+        "lines": "302-305,307-309",
+        "exact_short_quotes": [
+          "Sealer holds the vent (5s hold, needs a ward item",
+          "Thaw is hold-tap/simultaneous touch (DRAFT time",
+          "all 3 evidence pieces, name the Taken correctly"
+        ],
+        "meaning": "L02 identifies queen, hunter and moult; 3s/2s DRAFT freeze locks; 5s vent seal; living/free at mirror; suppression does not free Reel."
+      },
+      {
+        "path": "sim/part2/hidden_files/gap-lane-06-space-axis-fleshed-20261110.md",
+        "lines": "60-62,159,185",
+        "exact_short_quotes": [
+          "ward + hold still 5s while another holds the door",
+          "3 tags total, or survive until the timer ends",
+          "ward one anchor vs hive / hunter / Taken"
+        ],
+        "meaning": "L06 states H3-1, -2, -3 as separately titled haunt win lines, including another door-holder for queen, separate 3-tag hunter route and No Traitor context. D129 applicability is WEAK archetype mapping, not explicit vent-equipment authorization."
+      },
+      {
+        "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "lines": "64,82,159,186,220,232",
+        "exact_short_quotes": [
+          "seal one door/vent against demon entry",
+          "Ward spell: claim one room as yours",
+          "no monster can pass that door for 1 phase"
+        ],
+        "meaning": "D07 specifies demon entry; D25 door/demon; D102 door; D129 one anchor for 30s; D163 door/mirror/window; D175 door. None explicitly says this H3 vent seal is completed by owning it."
+      }
+    ]
+  },
+  "observed_code": {
+    "sha256": {
+      "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "59b9bac2a9d102a6e0dab18f29b0f4759c1846dbb6eb62c09e0bd213324566d6",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "10ab0a3b409b259bb8aefef5ce3d67e2b4e8247f4d156ea773bbb428d8851c57",
+      "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+      "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+      "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da",
+      "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+      "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "0c4abbfa354fc509819c44a87d28d5e18acef01798ecd02303de61fb37b921cf",
+      "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c"
+    },
+    "facts": [
+      "catalog.cjs registers H3-02 via extra-haunts.cjs and a legacy H3-03 via haunt-handlers.cjs; H3-01 is absent. runtime.start rejects unregistered scenario before Web.start. No new start should be registered while no usable predicate/ward producer exists.",
+      "runtime.tick calls Web.tick only for active Web-owned fixture; runtime.confirm delegates Web.confirm only for thaw-touch, not vent-seal; no actual rt.hasWard implementation exists. Web.tick vent processing therefore cannot complete through public runtime today and will throw if a vent hold calls its missing callback.",
+      "web-haunts.start takes an explicit named room simulated fixture. Its enterHunter and enterMoult accept createPhaseReporter capability + external predicate, require seal, and have no registered root producer. action(h3-monster-move/web-reel/freeze-beam) is player action dispatch in the DEV model and is not proof of autonomous source monster or phase completion.",
+      "extra-haunts H3-02 is already independently playable as a simplified simulated mirror-hold and 3 tag win; it calls rt.finish at third tag and has no authenticated transition receipt to Web. It lacks real physical sight, light, chase, freeze and a mapped source 2?3s decloak window.",
+      "haunt-handlers H3-03 remains a separate legacy simplified DEV scenario with indexed evidence action and a boolean nomination; it is not Web?s authoritative three-instance/identity pipeline and must not be silently represented as such.",
+      "ward-items.use applies costs and creates source-tagged room/anchor effects; D129 is registered and anchor:self is accepted at allowed mouth; its active 30s anchor_monster_ward stores actorId/sourceId/anchorId/roomId, not itemId. D163 and D175 are registered but eligibleTarget constrains them to tribute-door, not the vent mouth; D25 is demon-specific. D07 and D102 are not registered."
+    ]
+  },
+  "smallest_next_batch": {
+    "name": "Bounded queen source-seal proof and ward producer; no automatic inter-haunt transition",
+    "classification": "MISSING_IMPLEMENTATION with narrow SPEC_BLOCKED mapping/phase decisions",
+    "work": [
+      "Build a server-owned, phase/generation/room-bound ward query from the actual activated item/effect ledger and authentic item ownership/receipt; do not accept client flags, synthetic free item, bare item label or generic hasWard truth from a public client. Preserve D129 stock, 10 Sanity, 10s cooldown and 30s DRAFT lifetime if its interpretation is accepted.",
+      "Give Web.confirm the existing vent-seal hold route and require 5s continuous live hold, distinct living connected door-holder for the same overlap under L06:60, exact identity/lease checks and current source-qualified ward at the vent. Door role placement in the two existing one-room fixtures is explicitly simulated. Existing Web.confirm alone checks no door-holder and needs this additional condition.",
+      "Complete a bounded queen seal receipt only after bona-fide predicates, once per phase, with no fabricated timer, hidden transitions, campaign promotion or inferred phase reporter. Integrate as non-public DEV test until a source-qualified ward mapping and executable route are reviewed.",
+      "Keep native hunter H3-02 separately playable; later replace/connect its visibility, source-timed tags and real actor authority with explicit server evidence. Keep legacy moult separate until a source-authorized phase architecture/producer is settled."
+    ]
+  },
+  "equipment_mapping": {
+    "D129": "Most concrete candidate: registered ward effect is one-anchor monster exclusion for 30s; L06:185 weakly maps it to H3-1/2/3. Treat its use as queen vent-seal evidence only as a clearly labeled proposed interpretation pending independent source review; L02 does not name it, nor explicitly equate its deployed anchor ward with held ward equipment. Do not treat that inference as canonical or blanket-allow other wards.",
+    "D07": "Source explicitly says door/vent but only against demon entry; no registered item and no explicit Alien hive equivalence.",
+    "D102": "Source and L06 identify a door ice wall; unregistered and door is not automatically a vent.",
+    "D25_D163_D175": "Registered door/threshold wards; D25 demon-specific, D163/D175 consumer targets tribute-door only; no invented vent mapping.",
+    "other_wards": "D110 and D95 counter false views/noises, not explicitly vent seals. Do not classify all ward-labeled items as eligible."
+  },
+  "phase_gates_and_producers": {
+    "queen": "L06 queen seal+concurrent door hold is a complete win line or survive with >=1 free player until a timer ends; actual timer length/expiry producer not supplied in inspected rows. Queen seal is not automatically proof of H3-02 completion or authorization to enter hunter.",
+    "hunter": "L02:303-305 and L06:61 describe hunter/decloak/freeze and three visible tags or survival. Existing Extra.action(tag-hunter) is a player DEV producer validated by current mirror hold, not an authority for cross-scenario phase transition. 2?3s decloak window appears L06:61 as a DRAFT range, no precise selected value.",
+    "moult": "L02:303,308-309 and L06:62 require three source evidence pieces, correct Taken vote/identity and true name at mirror with all free, plus beast suppression in L02. Existing Web capabilities require an actual 2->3 predicate, not currently defined. L06 calls H3-3 a separate haunt; L02 calls moult a phase. Their relationship and whether 5s queen seal is prerequisite to this separately named H3-3 is unresolved. Do not infer exact transition from fixture actions or public flags.",
+    "status": "Event-driven machine and handler ownership are implementable; exact source-trigger for cross-haunt transitions and whether the named haunts are a sequential campaign are SPEC_BLOCKED until authoritative rule selected. No DEV boolean or public action may issue phase capability."
+  },
+  "timing_and_limits": {
+    "ward_hold": "5000ms L02:305/L06:60, continuous with concurrent door-holder under stated L06 queen route.",
+    "chain_tag": "5000ms DRAFT neighboring-node chain, L02:303, not currently consumed.",
+    "freeze": "3000ms stillness/LOS DRAFT pre-moult and 2000ms DRAFT moult, L02:303,307; no guessed AoE or speed.",
+    "thaw": "hold-tap/simultaneous touch is stated, numeric thaw duration absent (L02:307); source-duration timed completion SPEC_BLOCKED; an event-gated touch subset can record a bounded gesture without claiming an inferred duration. Web Reel uses a distinct teammate tap per L02:303-304.",
+    "survival": "Timer ends is a source outcome in L06:60-61; its numeric length and clock producer are not defined by these rows. Do not invent.",
+    "geometry": "Fixtures are two separate selectable physical-room layouts, each a single room; mouth/spine/tribute-door labels and positions are DEV bindings, not source TV/mirror geometry or physical AR evidence."
+  },
+  "candidate_ownership": {
+    "owner": "one exclusive implementation worker after H008 review freeze",
+    "new_files": [
+      "gameplay-dev/minotaur-scene/sandbox/content/web-ward-adapter.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-ward-adapter.test.cjs"
+    ],
+    "shared_files_requiring_explicit_lease": [
+      "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs"
+    ],
+    "later_consumer_lease_only_if_promoted": [
+      "catalog.cjs",
+      "app.mjs",
+      "index.html",
+      "relevant browser test"
+    ],
+    "note": "No write authorization granted by this contract; shared files may be assigned differently by root."
+  },
+  "tests": [
+    "Both room fixtures: actual item acquire/use resource transactions and active correct-room anchor effect; missing/wrong actor/target/expired or unrelated ward and false public claims cannot complete.",
+    "Five-second vent and door-holder overlap: 4999/5000ms, native 1500ms leases, distinct roles/identities, movement/disconnect/death, freeze and replacement interruption; no elapsed precharge.",
+    "Exercise real runtime begin/renew/confirm and source event only; duplicate command/confirm and replay cannot create another receipt or charge. Capture stop, reset, new generation and same-process reconnect; checkpoint restore fails closed unless fresh process-local authority and fresh holds are established.",
+    "Run existing H008, native H3-02/legacy H3-03, shared ward, P005 and source-hash regressions; verify no new catalog start or full finish on this bounded batch.",
+    "Independent reviewer tests hidden actor/state/phase substitution and source compatibility before root enables any executable start."
+  ],
+  "not_claimed": [
+    "No source-authentic cross-haunt transition or public H3-01 start.",
+    "No full H3 phase, full roster, physical AR, timer or Grok acceptance."
+  ],
+  "at_utc": "2026-11-22T04:32:46.277457+00:00"
+}

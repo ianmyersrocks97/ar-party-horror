@@ -1,0 +1,62 @@
+{
+  "schema": "haunt-build/root-web-runtime-integration/1",
+  "at": "2026-11-22T04:42:00.179949+00:00",
+  "branch": "build/haunt-full-roster-20261121",
+  "baseCommit": "c04348a9434ab45608032b71b1678783b1fe7a4c",
+  "status": "SCOPED_DEV_ACCEPTED_PENDING_POSTCOMMIT_REGRESSION",
+  "independentSemanticAcceptance": "ops/haunt-build/reviews/sol-web-runtime-retest.json",
+  "normalization": [
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs",
+      "acceptedBeforeSha256": "8edb38c2fbf5942045ebf9bfcfceef40f32a5f8bdabce87c753b586514cbcc4c",
+      "normalizedSha256": "e60a1ba26963fae6a1d44c0df27fdbd1a902172522a19e9efa0db8c35d3675a0",
+      "headUsesLF": true,
+      "semanticBytesEqualAfterCRLFToLF": true,
+      "beforeArchive": "ops/haunt-build/test_runs/h008-before-lf-normalization-20261122/world-runtime.cjs"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs",
+      "acceptedBeforeSha256": "7f3399873cfe9c1f7fec11b8c6c28ce0e585caae4af4bbe9247d5181694843f5",
+      "normalizedSha256": "f16ac0734e24163e676927ea0993ea6d2f992be138ef50b7a9537442da3c35da",
+      "headUsesLF": true,
+      "semanticBytesEqualAfterCRLFToLF": true,
+      "beforeArchive": "ops/haunt-build/test_runs/h008-before-lf-normalization-20261122/web-haunts.cjs"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs",
+      "acceptedBeforeSha256": "559770e90ec7415d7d9084f9f02baebeacc37721a16c14e262877672088c03e7",
+      "normalizedSha256": "ffe79f03eb3c4ee2eacdf7b6eee9d4e15eae1e104fa02042ef630ed9b2a0e3a9",
+      "headUsesLF": true,
+      "semanticBytesEqualAfterCRLFToLF": true,
+      "beforeArchive": "ops/haunt-build/test_runs/h008-before-lf-normalization-20261122/web-haunts.test.cjs"
+    }
+  ],
+  "appCorrection": {
+    "path": "gameplay-dev/minotaur-scene/sandbox/content/app.mjs",
+    "beforeSha256": "d47400285693e150d26165738bab0839ca250549c2dd68c2ad84eb482e18d959",
+    "afterSha256": "b6d960eb9832b14c648ae7f6efe0644c0647f845fecbfe90305ce2d9047ac798",
+    "description": "Prefer existing catalog scenario.limits when instructions are absent; retain prior fallback for rows lacking limits."
+  },
+  "scope": "Fixture FREE-state guards and target/helper-bound thaw lease; ordinary no-fixture H3-03 remains legacy. No new phase producer, ward source mapping, numeric thaw duration or whole-haunt acceptance.",
+  "limits": [
+    "Grok ENV_BLOCKED",
+    "0 SYSTEM_VERIFIED",
+    "No persistent preview restart or public release",
+    "Physical AR not verified"
+  ],
+  "browserAcceptance": "ops/haunt-build/reviews/terra-scenario-limits-browser.json",
+  "rootVisualInspection": [
+    "Room A H4-02 complete own limits readable at390px",
+    "Room B H3-03 own capture/thaw and mirror placement limits readable at390px"
+  ],
+  "updatedAt": "2026-11-22T04:44:27.388616+00:00",
+  "finalSources": {
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "b6d960eb9832b14c648ae7f6efe0644c0647f845fecbfe90305ce2d9047ac798",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "10ab0a3b409b259bb8aefef5ce3d67e2b4e8247f4d156ea773bbb428d8851c57",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "e60a1ba26963fae6a1d44c0df27fdbd1a902172522a19e9efa0db8c35d3675a0",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "f16ac0734e24163e676927ea0993ea6d2f992be138ef50b7a9537442da3c35da",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs": "ffe79f03eb3c4ee2eacdf7b6eee9d4e15eae1e104fa02042ef630ed9b2a0e3a9",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs": "bbb16a376b8e1ed0dd0481e01f1c5b900a323d01ac36a7474c24fb36ffd3c8a4",
+    "gameplay-dev/minotaur-scene/sandbox/content/scenario-limits.browser.test.cjs": "e4edf2218c9361888062fb3570fd744969233686c45a4b6bfcbf7a1d527344ac"
+  }
+}

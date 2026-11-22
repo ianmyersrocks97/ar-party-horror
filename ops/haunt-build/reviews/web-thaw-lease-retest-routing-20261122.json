@@ -1,0 +1,28 @@
+{
+  "at": "2026-11-22T04:33:24.359Z",
+  "recommendation": [
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"task\": \"Sol source review and next repair acceptance: inspect Terra H3 next-contract source conflicts while Terra fixes H008 thaw lease; when freeze arrives run independent advancing-clock retest. No gameplay edits. Preserve original failed review.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching\",\n    \"latencyMs\": 0.165200000628829,\n    \"throughput\": \"6053 routes/s\"\n  },\n  \"matchedPattern\": \"keyword-fallback\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"swarm-task\",\n      \"score\": 0.39\n    },\n    {\n      \"pattern\": \"performance-task\",\n      \"score\": 0.38\n    },\n    {\n      \"pattern\": \"testing-task\",\n      \"score\": 0.34\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"coder\",\n    \"confidence\": 0.85,\n    \"reason\": \"Task contains keywords matching coder specialization\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.75,\n      \"reason\": \"Alternative agent for tester capabilities\"\n    },\n    {\n      \"type\": \"reviewer\",\n      \"confidence\": 0.65,\n      \"reason\": \"Alternative agent for reviewer capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.85,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"coder\",\n      \"tester\",\n      \"reviewer\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+        }
+      ],
+      "isError": false
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"model\": \"opus\",\n  \"confidence\": 0.5773734426404553,\n  \"uncertainty\": 0.5897508399112238,\n  \"complexity\": 0.3286428571428571,\n  \"reasoning\": \"Complexity: 33% | Confidence: 58% | Model: opus - Most capable for complex reasoning | Cost: 1x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 1.1831142857142858\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.6717200000000001\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 94.79999914765358,\n  \"costMultiplier\": 1,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+        }
+      ],
+      "isError": false
+    }
+  ],
+  "actual": {
+    "agent": "/root/sol_contracts",
+    "model": "existing authorized independent Sol reviewer",
+    "reason": "Reuse original reproducer for independent retest and source review. Heuristic suggestion does not change provider; no new spend."
+  }
+}
