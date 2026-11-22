@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Asset Lab — Development / Unity integration pending</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; width: 100%; overflow: hidden; background: #0d0d0d; color: #e0e0e0; font: 14px/1.5 system-ui, sans-serif; }
+  #app { position: relative; width: 100%; height: 100%; }
+  canvas { display: block; }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import { createAssetViewer } from './viewer.mjs';
+
+const app = document.getElementById('app');
+const viewer = createAssetViewer(app);
+
+// Expose for debugging / QA
+window.__assetViewer = viewer;
+
+// Handle page unload
+window.addEventListener('beforeunload', () => viewer.dispose());
+</script>
+</body>
+</html>

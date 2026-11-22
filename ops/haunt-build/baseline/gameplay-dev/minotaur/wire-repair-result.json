@@ -1,0 +1,21 @@
+﻿{
+    "timestampUtc":  "2026-11-15T09:47:12.9094163Z",
+    "failed":  0,
+    "transportTests":  5,
+    "passed":  28,
+    "command":  "node --test --test-reporter=tap engine.test.js transport.test.js",
+    "output":  "wire-test-output.tap",
+    "tests":  28,
+    "reviewCorrection":  "Engine cancellation is synchronous. Fixed100ms sleeps masked stale buffered snapshots; parent replaced them with causal per-client cursors and state/event predicates, removed debug logs, and verified creature movement plus later frozen snapshots. Only timeout bounds remain.",
+    "exitCode":  0,
+    "engineTests":  23,
+    "hashes":  {
+                   "fixture.js":  "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+                   "engine.test.js":  "629ac3f4c1f72a925f1dac0c49d63c65c7e5893dae7ebc243507022a8f214a67",
+                   "server.js":  "a00f62831d8a618f8f1a3ae00836ff9e622e2224fc309179b8a56e18d9c72d02",
+                   "README.md":  "03e7bc519d5b776af37474a929aa10006c503f46a03aacf92f33bde5086ab03e",
+                   "engine.js":  "b53e250e287c01e65a137a609ac156aeff2023edee29bfefcc8cdcba6f838ae3",
+                   "transport.test.js":  "0cc754a3d317ef8950f6541de90b12c68aa4a5ee2c36214420fa82d17e5d7557"
+               },
+    "qualification":  "Engine and actual WebSocket journeys accepted for isolated dev. Browser initiating-client STOP, held-input lifecycle and disconnected-hold expiry still pending; no Unity/phone/AR qualification."
+}

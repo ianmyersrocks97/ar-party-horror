@@ -1,0 +1,46 @@
+{
+    "scope":  "Local content lab; six existing finale objectives in two room frames. Not a public APK release.",
+    "sourcePriority":  [
+                           "Ian\u0027s current request and both uploaded source documents; detailed buff/passive rules resolve the earlier summary",
+                           "Exact local source rows with their original LOCKED / DRAFT / PROPOSED labels",
+                           "Existing verified runtime behavior where newer sources do not specify a replacement"
+                       ],
+    "newItems":  [
+                     "D218",
+                     "D221",
+                     "D228",
+                     "D231",
+                     "D233",
+                     "D255",
+                     "D258",
+                     "D271",
+                     "D283",
+                     "D172",
+                     "D183",
+                     "D198",
+                     "D199"
+                 ],
+    "decisions":  [
+                      "The uploaded 546-entry headline includes eight dropped D-items. Preserve these as history, never as selectable gameplay content.",
+                      "Do not infer hundreds of item effects or 300 profession passives from names. Registry visibility is distinct from playable availability.",
+                      "The latest detailed buff/passive upload specifies item-specific base uses plus integer affinity increments. The seven new belief support items therefore retain their exact draft-row base of two uses; the earlier full-list summary of three was too broad. Affinity progression is not implemented by this pass.",
+                      "The non-belief Wooden Stake retains its explicit single use; the Harpoon retains its explicit two uses.",
+                      "Support items restore current living participants; they do not introduce a revival mechanic. Teammate support requires the same anchor.",
+                      "DRAFT interaction rule: Mortician\u0027s flat reduction applies before the Hoodie\u0027s 50% reduction. A shield consumes on the next positive incoming Sanity hit; item costs remain costs.",
+                      "Creature hits feed the existing 50-damage/5-second suppression mechanic. They do not bypass a finale or claim implementation of boss HP, AI, or R1/R2.",
+                      "Keep original 30 item instance IDs and saved placements. Append thirteen new instances through validated read migration; save writes the expanded layout atomically.",
+                      "Import all 300 core profession tier definitions. Expose verified Tier 1 implementations for the current finales; source-only professions remain unavailable until their required gameplay systems are implemented.",
+                      "Parent Tier 1 adds one slot (three total). Preserve Karen at four slots with no dropping; other professions retain two slots. The full carried-loadout model is not implemented by this pass.",
+                      "DRAFT interaction order: Mortician flat Sanity reduction, then the strongest living connected Bud Tender room aura, then the one-hit Sanity shield, then Hoodie reduction. A physical room contains all anchors in this lab; auras do not stack.",
+                      "DRAFT death-prevention order: Insurance Agent consumes its own once-per-run save before Spotter Handshake. Either leaves 10 Health; at most one protection is consumed per hit. Item Health costs do not trigger damage passives.",
+                      "Profession active abilities are once per run, authenticated and deduplicated like items. Switching classes while READY or reconnecting cannot replenish uses. Objective and item hints report actual current runtime facts.",
+                      "Tier 1 healing additions apply only to positive healing stats and clamp at 100. Doctor requires another participant; Nurse applies to Sanity healing supplied to self or another participant. Food bonuses require documented food item tags.",
+                      "The current content lab models one finale/round per session, so Investor pays once at run start. Multi-round campaigns are absent. Entrepreneur discovery pays once per unique item in that run; dropping and reacquiring the same item is not a new find. Preserve the verified anti-farming rule while retaining the exact source wording in the registry.",
+                      "Tier 1 hint abilities use the current objective state or graph distance to unclaimed items. Current rooms expose spatial anchors, so the clue can name an anchor; no hidden monster prediction or private Director channel is claimed."
+                  ],
+    "missingSources":  [
+                           "common-items-catalogue-20261109.md: detailed E/COM effects",
+                           "sarcastic-items-master: S01-S130 effects",
+                           "weapons-master-20261109.md: remaining durability, combat and secondary-use rules"
+                       ]
+}

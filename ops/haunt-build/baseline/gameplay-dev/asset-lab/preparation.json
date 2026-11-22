@@ -1,0 +1,144 @@
+﻿{
+    "phase":  "source preparation only; viewer not yet implemented or visually qualified",
+    "sourceCommits":  {
+                          "polyfork":  "2415051f2dcb4d7dac8c4e6c83379514fd6ceab3",
+                          "threeDviz":  "d077e0e68915c25be8e71d74684d3144fd1c2aca",
+                          "diorama":  "c790df5007be54cccb6c083f7743fae120c89cf4",
+                          "lineArt":  "c43d698913cf0ad44f984c7ae14c5348010594d3"
+                      },
+    "threeVersion":  "0.169.0",
+    "files":  [
+                  {
+                      "path":  "assets/arched-black-cat-407cf6.glb",
+                      "sha256":  "8575f4549ed84e8845a0613c3be34f5e442499f7c13f1e411ade4231d086d52f",
+                      "source":  "C:\\Users\\ianmy\\Downloads\\Studio-Toolbox-2026-11-14\\assets\\Polyfork-starter\\arched-black-cat-407cf6.glb",
+                      "bytes":  1847100
+                  },
+                  {
+                      "path":  "assets/bubbling-tripod-cauldron-124e15.glb",
+                      "sha256":  "0f49f9189b2bc706a66926ee910a83539629826e2d2e0cc42e71d0ff8a4e1c6d",
+                      "source":  "C:\\Users\\ianmy\\Downloads\\Studio-Toolbox-2026-11-14\\assets\\Polyfork-starter\\bubbling-tripod-cauldron-124e15.glb",
+                      "bytes":  108764
+                  },
+                  {
+                      "path":  "assets/carved-headstone-09d9f8.glb",
+                      "sha256":  "c507ee1b5548890d842710a22c4e47c90a16ad62ae825a4ad9305072722cd759",
+                      "source":  "C:\\Users\\ianmy\\Downloads\\Studio-Toolbox-2026-11-14\\assets\\Polyfork-starter\\carved-headstone-09d9f8.glb",
+                      "bytes":  51600
+                  },
+                  {
+                      "path":  "assets/cemetery-lantern-post-fed352.glb",
+                      "sha256":  "c48e6e4a6263bd81e7e493ee1db5c6329035c60ba31d30acd2ab5414efe2ab0e",
+                      "source":  "C:\\Users\\ianmy\\Downloads\\Studio-Toolbox-2026-11-14\\assets\\Polyfork-starter\\cemetery-lantern-post-fed352.glb",
+                      "bytes":  95680
+                  },
+                  {
+                      "path":  "assets/coffin-prop-d62082.glb",
+                      "sha256":  "b9959a5ee2015f5c13e8e08fd9af147cb3c316af1a7e71e636f9b7255f3d8c2c",
+                      "source":  "C:\\Users\\ianmy\\Downloads\\Studio-Toolbox-2026-11-14\\assets\\Polyfork-starter\\coffin-prop-d62082.glb",
+                      "bytes":  83048
+                  },
+                  {
+                      "path":  "assets/coin-pouch-be4dd8.glb",
+                      "sha256":  "8bd02ec5da5353d98d0d972dfd34aae85964ed251252e4082f7d984b0cd67c10",
+                      "source":  "C:\\Users\\ianmy\\Downloads\\Studio-Toolbox-2026-11-14\\assets\\Polyfork-starter\\coin-pouch-be4dd8.glb",
+                      "bytes":  40484
+                  },
+                  {
+                      "path":  "assets/copper-coin-b4ebbb.glb",
+                      "sha256":  "57fb6d16e5b38e44ab6d05d2f13952031fbe1a161072f4aa8cadbbba04b40857",
+                      "source":  "C:\\Users\\ianmy\\Downloads\\Studio-Toolbox-2026-11-14\\assets\\Polyfork-starter\\copper-coin-b4ebbb.glb",
+                      "bytes":  50928
+                  },
+                  {
+                      "path":  "assets/CREDITS.txt",
+                      "sha256":  "0108d31db347f5e8d85172b266ac0bce66595692ed5b3523776edf54c24783ef",
+                      "source":  "C:\\Users\\ianmy\\Downloads\\Studio-Toolbox-2026-11-14\\assets\\Polyfork-starter\\CREDITS.txt",
+                      "bytes":  1097
+                  },
+                  {
+                      "path":  "assets/giant-yard-skeleton-770f04.glb",
+                      "sha256":  "dd402d5903bae913df036e10a9f26b0b76571603535f667c859d27d1793aef6d",
+                      "source":  "C:\\Users\\ianmy\\Downloads\\Studio-Toolbox-2026-11-14\\assets\\Polyfork-starter\\giant-yard-skeleton-770f04.glb",
+                      "bytes":  161176
+                  },
+                  {
+                      "path":  "vendor/three/build/three.module.js",
+                      "sha256":  "0a3368c165eea773490aec7b77c22de70e3eac288503409256fdbf4d12578416",
+                      "source":  "D:/Repos/coach-app/node_modules/three/build/three.module.js",
+                      "bytes":  1304820
+                  },
+                  {
+                      "path":  "vendor/three/examples/jsm/controls/OrbitControls.js",
+                      "sha256":  "80efaadea4f8a636a65fb0bd08bfef62f3d93a0bb94e2e7500f23176c5c07f4e",
+                      "source":  "D:/Repos/coach-app/node_modules/three/examples/jsm/controls/OrbitControls.js",
+                      "bytes":  32134
+                  },
+                  {
+                      "path":  "vendor/three/examples/jsm/loaders/GLTFLoader.js",
+                      "sha256":  "6f1719dcc6a179d30273dfb0de07a8c898a7981f7b08e600b446387f5967371f",
+                      "source":  "D:/Repos/coach-app/node_modules/three/examples/jsm/loaders/GLTFLoader.js",
+                      "bytes":  110029
+                  },
+                  {
+                      "path":  "vendor/three/examples/jsm/utils/BufferGeometryUtils.js",
+                      "sha256":  "c25b7930e570e9ec56173cd3b866ec8d2e10016630db3937efb439daf1cedbf6",
+                      "source":  "D:/Repos/coach-app/node_modules/three/examples/jsm/utils/BufferGeometryUtils.js",
+                      "bytes":  31768
+                  },
+                  {
+                      "path":  "vendor/three/LICENSE",
+                      "sha256":  "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454",
+                      "source":  "D:/Repos/coach-app/node_modules/three/LICENSE",
+                      "bytes":  1081
+                  },
+                  {
+                      "path":  "sources/camera-orbit-follow.js",
+                      "sha256":  "f14cce4fc340ff6012f0a067afd408ab03a804d907023d6f38233b47d7e5e453",
+                      "source":  "C:/Users/ianmy/Downloads/Studio-Toolbox-2026-11-14/repos/viettranx--3dviz-pro-max/source/skills/3dviz-pro-max/templates/rigs/camera-orbit-follow.js",
+                      "bytes":  3845
+                  },
+                  {
+                      "path":  "sources/viewer-contract.js",
+                      "sha256":  "454531c342a593d958f688eef96b15933e8f028a15f9ba815d54274fedd81070",
+                      "source":  "C:/Users/ianmy/Downloads/Studio-Toolbox-2026-11-14/repos/viettranx--3dviz-pro-max/source/skills/3dviz-pro-max/templates/scaffold-vite-threejs/viewer-contract.js",
+                      "bytes":  1598
+                  },
+                  {
+                      "path":  "licenses/3dviz-MIT.txt",
+                      "sha256":  "8f14c9e32eca3aa5a85bb7c376ebd0471adb7c9c5a174c5f3f479f50bb0f5316",
+                      "source":  "C:/Users/ianmy/Downloads/Studio-Toolbox-2026-11-14/repos/viettranx--3dviz-pro-max/source/LICENSE",
+                      "bytes":  1066
+                  },
+                  {
+                      "path":  "sources/motion.ts",
+                      "sha256":  "1d5a33261cfc9a23ba7d6e20b2a1c94ae6507814b5843504630bda9a52efe000",
+                      "source":  "C:/Users/ianmy/Downloads/Studio-Toolbox-2026-11-14/repos/JDhruv14--line-art-animation/source/lib/motion.ts",
+                      "bytes":  3689
+                  },
+                  {
+                      "path":  "licenses/line-art-MIT.txt",
+                      "sha256":  "46a7890b47e4734ce4a0d2b83ef3cf6ca5e155f0068f1b284c088aa49c152b45",
+                      "source":  "C:/Users/ianmy/Downloads/Studio-Toolbox-2026-11-14/repos/JDhruv14--line-art-animation/source/LICENSE",
+                      "bytes":  1065
+                  },
+                  {
+                      "path":  "sources/universal-inspection-controls.md",
+                      "sha256":  "1b0a1e86774308476c227111bf28deb08e3d94a1dc2d643d0f0e10c2da287829",
+                      "source":  "C:/Users/ianmy/Downloads/Studio-Toolbox-2026-11-14/repos/sloemo01--diorama/source/references/universal-inspection-controls.md",
+                      "bytes":  1091
+                  },
+                  {
+                      "path":  "sources/surface-motion-and-event-fx.md",
+                      "sha256":  "256ffd62f6967299663de3884ebff4f9ac803889d861f0fc4bb2bcd9d473bc31",
+                      "source":  "C:/Users/ianmy/Downloads/Studio-Toolbox-2026-11-14/repos/sloemo01--diorama/source/references/surface-motion-and-event-fx.md",
+                      "bytes":  3772
+                  },
+                  {
+                      "path":  "licenses/diorama-MIT.txt",
+                      "sha256":  "a01cf771952a4b43b8269274c6a19cb89d5955dd692b698dc88836bda7c9a394",
+                      "source":  "C:/Users/ianmy/Downloads/Studio-Toolbox-2026-11-14/repos/sloemo01--diorama/source/LICENSE",
+                      "bytes":  1079
+                  }
+              ]
+}

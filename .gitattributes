@@ -1,0 +1,6 @@
+# Content provenance uses byte hashes; preserve source and archive line endings.
+/gameplay-dev/** -text
+/sim/** -text
+/tools/** -text
+/ops/haunt-build/** -text
+/HAUNT-DEVELOPMENT.md -text

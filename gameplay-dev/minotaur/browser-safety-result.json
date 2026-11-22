@@ -1,0 +1,43 @@
+{
+  "startedAt": "2026-11-20T03:28:28.612Z",
+  "finishedAt": "2026-11-20T03:29:29.890Z",
+  "command": "node --test --test-reporter=tap --test-concurrency=1 engine.test.js hold-protocol.test.js transport.test.js browser-safety.test.js",
+  "workdir": "D:\\AR-Party-Horror\\gameplay-dev\\minotaur",
+  "processExitCode": 0,
+  "runnerExitCode": 0,
+  "summary": {
+    "tests": 52,
+    "pass": 52,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0
+  },
+  "accepted": true,
+  "expectedSuites": {
+    "engine": 23,
+    "holdProtocol": 7,
+    "transport": 5,
+    "browser": 17
+  },
+  "hashes": {
+    "engine.js": "dc26a96a1752dc142068105e9a50507770ccf06c79a1f33310939f10cc2afd11",
+    "server.js": "5f85c6165e5881164ae4e7937ea49c410469944e45b4c3c7465d474e9d5498c2",
+    "public/index.html": "6a9e04cd7b18439a397ac83e8c88a4c8f9b1127166f022bd711a10c0efd9cf38",
+    "engine.test.js": "21b86c206d06c76b7753c60d34e4ef6799ed43991b9e52176ee5617a1253c985",
+    "hold-protocol.test.js": "52c864509a55c196eab8bbff67cc9df887fbf8e8f00ca2624b936eba6e3c67e8",
+    "transport.test.js": "0b37dca8276ab824567e8a944c624b528c378fcaf48cde96bb5b4e2a279c1169",
+    "browser-safety.test.js": "1691fa51c818c041c9860511a8769f1a86417d5499cdcd9c5f79e62ecc5d0ea0",
+    "qualify.cjs": "bce998c1d6c0312d7c7e9d896129480c06878af60bfb7e19534920908e43b482",
+    "README.md": "68a17d2dbc721f76e99c1ab87b37d74430cafa95a770d347d0cf7ef42cf0253f"
+  },
+  "rawOutput": "qualification.tap",
+  "error": null,
+  "scope": "Loopback development prototype. Chromium desktop and390px emulation; no Unity or physical phone qualification.",
+  "withdrawn": [
+    "Earlier8/10 report is superseded.",
+    "Earlier keyboard claim substituted pointer input.",
+    "Earlier channel identity claim lacked a channelId.",
+    "Earlier hashes=updated and future timestamp were not verification evidence."
+  ]
+}

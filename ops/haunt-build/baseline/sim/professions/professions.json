@@ -1,0 +1,667 @@
+[
+  {
+    "id": 0,
+    "name": "Stay-at-Home Parent (general, distinct from Karen entry for grouping)",
+    "traits": "Runs household; schedules; multitasks. Direction: household / inventory, schedule / coordination.",
+    "passive": "USER-LOCKED",
+    "status": "LOCKED"
+  },
+  {
+    "id": 1,
+    "name": "Karen",
+    "traits": "always carrying purse, so 2 inventory slots -> 4, but hoarder: cannot put items down once picked up.",
+    "passive": "USER-LOCKED",
+    "status": "LOCKED"
+  },
+  {
+    "id": 2,
+    "name": "Basement Boy (stay-at-home son over 30)",
+    "traits": "lives in parents' basement; up all night gaming; knows every Wi-Fi password. Direction: night vision / late-night stamina, home-base bonus.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 3,
+    "name": "Absent Father",
+    "traits": "always at work or gone; sends birthday cards late; good at disappearing. Direction: can vanish / avoid detection.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 4,
+    "name": "Locksmith — \"Fast Hands\" [PROPOSED]",
+    "traits": "picks locks for fun; carries a pick set everywhere; never met a door he couldn't open. Direction: faster timed interactions, lockpicking.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 5,
+    "name": "Tattoo Artist — \"Thick Skin\" [PROPOSED]",
+    "traits": "covered in ink; sits still for hours; needles don't scare him. Direction: pain tolerance, damage absorbed by ink.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 6,
+    "name": "Mortician — \"Seen Worse\" [PROPOSED]",
+    "traits": "handles the dead daily; calm around corpses; knows how things died. Direction: unbothered by death, scare / Sanity damage reduced.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 7,
+    "name": "Grandmother",
+    "traits": "feeds everyone; knows home remedies; scolds ghosts like grandchildren. Direction: healing food, scold / repel weak haunts.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 8,
+    "name": "Grandfather",
+    "traits": "tells war stories; fixes everything with old tools; naps anywhere. Direction: old-tool repairs, story / calm bonus.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 9,
+    "name": "Teenager",
+    "traits": "phone always in hand; knows every meme; sleeps through alarms. Direction: phone / social speed, low sleep need.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 10,
+    "name": "College Student",
+    "traits": "broke; lives on ramen; pulls all-nighters. Direction: cheap items work better, all-nighter stamina.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 11,
+    "name": "Retiree",
+    "traits": "early bird; knows neighborhood gossip; collects coupons. Direction: early / daylight bonus, gossip / info bonus.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 12,
+    "name": "Foster Parent",
+    "traits": "takes in strays; paperwork expert; big heart, big house. Direction: rescue / carry other players, paperwork / key bonus.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 13,
+    "name": "Barista",
+    "traits": "remembers complex orders; up at dawn; latte art expert. Direction: item-use speed / caffeine stamina, order memory.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 14,
+    "name": "Bud Tender",
+    "traits": "knows every strain; chill vibe; explains effects calmly. Direction: calm / sanity recovery, plant knowledge.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 15,
+    "name": "Bar Tender",
+    "traits": "listens to problems; pours perfectly; knows regulars' drinks. Direction: social / info gathering, drink buffs.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 16,
+    "name": "Waiter / Waitress",
+    "traits": "balances trays; remembers tables; smiles through chaos. Direction: balance / carry, table / room memory.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 17,
+    "name": "Cashier",
+    "traits": "scans fast; small talk expert; counts change instantly. Direction: fast transactions, change / coin bonus.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 18,
+    "name": "Mailman",
+    "traits": "walks every route; knows every house; rain or shine. Direction: route / map knowledge, weather-proof movement.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 19,
+    "name": "Delivery Driver",
+    "traits": "knows shortcuts; always in a hurry; GPS dependent. Direction: shortcut / speed, map reveal.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 20,
+    "name": "Hairdresser",
+    "traits": "gossips while cutting; knows trends; steady hands. Direction: gossip / info, steady-hand precision.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 21,
+    "name": "Chef",
+    "traits": "tastes everything; sharp knives; yells in kitchen. Direction: food healing stronger, knife / tool bonus.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 22,
+    "name": "Baker",
+    "traits": "up at 3am; flour everywhere; warm bread heals souls. Direction: early bonus, bread healing.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 23,
+    "name": "Butcher",
+    "traits": "strong arms; knows cuts; cold room calm. Direction: strength, cold / meat knowledge.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 24,
+    "name": "Florist",
+    "traits": "arranges beauty; knows flower meanings; calm hands. Direction: calm / beauty buff, flower meanings as clues.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 25,
+    "name": "Librarian",
+    "traits": "shushes loudly; knows where every book is; loves order. Direction: clue / book finding, silence bonus.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 26,
+    "name": "Retail Worker — \"Back Room\"",
+    "traits": "folds perfectly; deals with Karens; knows stockroom. Direction: folding / inventory, stockroom / hidden item find.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 27,
+    "name": "Security Guard — \"Watch the Monitors\"",
+    "traits": "watches monitors; walks rounds; loves a flashlight. Direction: watch / patrol, flashlight bonus.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 28,
+    "name": "Janitor — \"Keys to Everything\"",
+    "traits": "has keys to everything; cleans up messes; sees everything at night. Direction: master keys, night cleaning / trap clearing.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 29,
+    "name": "House Cleaner — \"Finds Lost Things\"",
+    "traits": "finds lost things; organizes chaos; strong spray arm. Direction: find hidden items, clean / curse clearing.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 30,
+    "name": "Pet Sitter — \"Treats in the Pocket\"",
+    "traits": "animals love them; calm with chaos; carries treats. Direction: animal / follower bonus, treat healing.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 31,
+    "name": "Plumber — \"Through the Pipes\"",
+    "traits": "fixes leaks; carries wrench; knows pipes behind walls. Direction: pipe / hidden path, wrench tool.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 32,
+    "name": "Electrician — \"Rewire\"",
+    "traits": "wires everything; fears water; loves a good circuit. Direction: power / light repair, circuit puzzles.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 33,
+    "name": "Carpenter — \"Measure Twice\"",
+    "traits": "measures twice; saws straight; builds shelters. Direction: build / barricade, measure / trap sense.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 34,
+    "name": "Mechanic — \"Engine Trouble\"",
+    "traits": "hears engine problems; greasy hands; fixes cars fast. Direction: machine repair, engine / vehicle bonus.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 35,
+    "name": "Welder — \"Seal It Shut\"",
+    "traits": "sparks fly; strong mask; joins metal. Direction: join / seal doors, spark light.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 36,
+    "name": "Roofer — \"Steady on the Roof\"",
+    "traits": "works high up; not afraid of heights; strong balance. Direction: height / balance, roof / attic bonus.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 37,
+    "name": "Farmer — \"Home Grown\"",
+    "traits": "up with sun; grows food; knows weather by smell. Direction: food growing, weather sense.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 38,
+    "name": "Fisherman — \"Patience\"",
+    "traits": "patient; knows water; tells big fish stories. Direction: patience / waiting bonus, water knowledge.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 39,
+    "name": "Hunter — \"Track It\"",
+    "traits": "quiet in woods; tracks animals; patient shot. Direction: tracking, quiet movement.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 40,
+    "name": "Truck Driver — \"Breaker, Breaker\"",
+    "traits": "drives all night; knows highways; CB radio slang. Direction: long-drive stamina, radio / communication.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 41,
+    "name": "Bus Driver — \"Route Map\"",
+    "traits": "knows routes; deals with crowds; on time. Direction: route / crowd control, schedule bonus.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 42,
+    "name": "Pilot — \"Calm in Crisis\"",
+    "traits": "calm in crisis; checklists; loves altitude. Direction: checklist / calm, altitude / map view.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 43,
+    "name": "Sailor — \"Weather Eye\"",
+    "traits": "knots expert; sea legs; weather watcher. Direction: knots / tying, sea / storm sense.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 44,
+    "name": "Firefighter — \"Carry Them Out\"",
+    "traits": "runs toward danger; carries people; hose expert. Direction: rescue / carry, fire / heat resistance.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 45,
+    "name": "Police Officer — \"Detective's Eye\"",
+    "traits": "patrols; writes reports; knows law. Direction: patrol / detection, law / order bonus.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 46,
+    "name": "Doctor — \"Doctor's Orders\"",
+    "traits": "diagnoses fast; calm under blood; long shifts. Direction: healing stronger, diagnosis / clue.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 47,
+    "name": "Nurse — \"Night Shift\"",
+    "traits": "cares for everyone; night shifts; chart expert. Direction: healing / sanity care, night shift stamina.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 48,
+    "name": "Paramedic — \"First on Scene\"",
+    "traits": "first on scene; fast decisions; ambulance driver. Direction: fast rescue, first-aid speed.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 49,
+    "name": "Dentist — \"Steady Hands\"",
+    "traits": "small tools; steady hands; hates sugar. Direction: precision, small-tool puzzles.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 50,
+    "name": "Veterinarian — \"Animal Calm\"",
+    "traits": "calms animals; surgery steady; loves pets. Direction: animal healing, calm animals / followers.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 51,
+    "name": "Therapist",
+    "traits": "Listens deeply; asks how that feels; calm voice.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 52,
+    "name": "Pharmacist",
+    "traits": "Counts pills; knows interactions; white coat calm.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 53,
+    "name": "Physical Therapist",
+    "traits": "Stretches people; knows muscles; patient coach.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 54,
+    "name": "Scientist",
+    "traits": "Tests hypotheses; loves data; lab notebook.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 55,
+    "name": "Engineer",
+    "traits": "Builds to spec; math brain; fixes with calculations.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 56,
+    "name": "Programmer",
+    "traits": "Types fast; debugs at night; coffee powered.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 57,
+    "name": "Data Analyst",
+    "traits": "Spreadsheets; finds patterns; loves charts.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 58,
+    "name": "Lab Technician",
+    "traits": "Precise samples; gloves on; follows protocol.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 59,
+    "name": "Lawyer — Argues everything; knows loopholes; objections on point",
+    "traits": "Argues everything; knows loopholes; objections on point.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 60,
+    "name": "Judge — Decides fairly; gavel; reads fine print",
+    "traits": "Decides fairly; gavel; reads fine print.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 61,
+    "name": "CEO — Delegates everything; talks vision; corner office",
+    "traits": "Delegates everything; talks vision; corner office.",
+    "passive": "user lock: he steals the money other players are holding",
+    "status": "LOCKED 2026-11-10"
+  },
+  {
+    "id": 62,
+    "name": "Non-Profit CEO — Mission driven; grant writer; does more with less",
+    "traits": "Mission driven; grant writer; does more with less.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 63,
+    "name": "Manager — Schedules meetings; motivates team; spreadsheet boss",
+    "traits": "Schedules meetings; motivates team; spreadsheet boss.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 64,
+    "name": "Accountant — Balances books; tax season stress; calculator brain",
+    "traits": "Balances books; tax season stress; calculator brain.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 65,
+    "name": "Banker — Suits; loans; risk assessment",
+    "traits": "Suits; loans; risk assessment.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 66,
+    "name": "Real Estate Agent — Knows every house; staged rooms; open house smile",
+    "traits": "Knows every house; staged rooms; open house smile.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 67,
+    "name": "Insurance Agent — Calculates risk; paperwork; calm claims",
+    "traits": "Calculates risk; paperwork; calm claims.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 68,
+    "name": "Salesperson — Talks fast; closes deals; always smiling",
+    "traits": "Talks fast; closes deals; always smiling.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 69,
+    "name": "Entrepreneur — Risk taker; pitches ideas; hustles 24/7",
+    "traits": "Risk taker; pitches ideas; hustles 24/7.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 70,
+    "name": "Investor — Watches markets; patient money; diversification",
+    "traits": "Watches markets; patient money; diversification.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 71,
+    "name": "HR Manager — Hires/fires; mediates conflicts; knows policies",
+    "traits": "Hires/fires; mediates conflicts; knows policies.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 72,
+    "name": "Consultant — Slides; frameworks; bills by hour",
+    "traits": "Slides; frameworks; bills by hour.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 73,
+    "name": "Influencer Under 10k Followers — Posts daily; small loyal audience; brand deals tiny",
+    "traits": "Posts daily; small loyal audience; brand deals tiny.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 74,
+    "name": "Influencer Over 100k Followers — Big audience; sponsorships; always filming",
+    "traits": "Big audience; sponsorships; always filming.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 75,
+    "name": "Streamer — Live chat; reacts loudly; never sleeps",
+    "traits": "Live chat; reacts loudly; never sleeps.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 76,
+    "name": "YouTuber",
+    "traits": "edits videos; thumbnail face; algorithm brain. Direction: edit / record bonus, thumbnail / attention.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 77,
+    "name": "Podcaster",
+    "traits": "talks for hours; mic voice; interview skills. Direction: talk / interview, audio clue.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 78,
+    "name": "Journalist",
+    "traits": "asks questions; chases stories; deadline pressure. Direction: question / info, story / clue.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 79,
+    "name": "Photographer",
+    "traits": "sees light; frames shots; darkroom patience. Direction: light / photo, frame / evidence.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 80,
+    "name": "Filmmaker",
+    "traits": "directs scenes; camera angles; storyboards. Direction: camera / scene, storyboard / plan.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 81,
+    "name": "Musician",
+    "traits": "plays by ear; performs live; tour life. Direction: music / sound, performance buff.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 82,
+    "name": "Actor",
+    "traits": "becomes characters; memorizes lines; dramatic entrances. Direction: disguise / acting, line / persuasion.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 83,
+    "name": "Writer",
+    "traits": "plots stories; coffee and notebooks; deadline dread. Direction: story / clue, plot / plan.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 84,
+    "name": "Artist",
+    "traits": "sees color; messy studio; sells feelings. Direction: color / symbol clue, art / disguise.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 85,
+    "name": "Graphic Designer",
+    "traits": "kerning eye; Adobe brain; client revisions. Direction: symbol / design clue, revision / retry.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 86,
+    "name": "Comedian",
+    "traits": "jokes in crisis; timing perfect; roasts everyone. Direction: joke / calm, timing / distraction.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 87,
+    "name": "Magician",
+    "traits": "sleight of hand; misdirection; showmanship. Direction: misdirection / disguise, hand trick / steal.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 88,
+    "name": "DJ",
+    "traits": "reads crowd; beat drops; night owl. Direction: crowd / music, beat / timing.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 89,
+    "name": "Teacher",
+    "traits": "explains clearly; grades papers; classroom control. Direction: explain / teach team, classroom / order.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 90,
+    "name": "Professor",
+    "traits": "lectures long; research deep; office hours. Direction: research / clue, lecture / calm.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 91,
+    "name": "Pastor / Priest / Rabbi / Imam (faith leader, generic)",
+    "traits": "leads services; counsels; knows scripture. Direction: counsel / sanity, service / community buff.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 92,
+    "name": "Social Worker",
+    "traits": "helps families; paperwork mountain; big empathy. Direction: help / rescue, empathy / calm.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 93,
+    "name": "Soldier / Veteran",
+    "traits": "discipline; drills; follows orders. Direction: discipline / stamina, drill / team order.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  },
+  {
+    "id": 94,
+    "name": "Coach",
+    "traits": "motivates team; whistles; practice drills. Direction: motivate / stamina, drill / team buff.",
+    "passive": "DRAFT",
+    "status": "DRAFT"
+  }
+]

@@ -1,0 +1,4 @@
+'use strict';
+const test=require('node:test');const assert=require('node:assert/strict');const c=require('./contract.cjs');const fixture=require('../../minotaur/fixture.js');
+test('same fixture roles and edges resolve in two separately authored arrangements',()=>{assert.deepEqual(c.graph.map(n=>n.id),fixture.NODES.map(n=>n.id));for(const room of c.layouts){c.validateRoom(room,room);for(const node of fixture.NODES){const r=c.resolvePlacement(room,node.id);assert.equal(r.ok,true);assert.deepEqual(r.position,room.anchors.find(a=>a.id===node.id).position);}assert.deepEqual(room.graph.edges,c.edges);}});
+test('source fixture keeps two-offering R1 target and three-second witnessed channel',()=>{assert.equal(fixture.ROUND.deliveriesTarget,2);assert.equal(fixture.ROUND.channelMs,3000);assert.equal(fixture.ROUND.requireWitness,true);});

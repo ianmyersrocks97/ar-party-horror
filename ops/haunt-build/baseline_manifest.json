@@ -1,0 +1,2286 @@
+{
+  "base_commit": "4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76",
+  "provenance": "Existing Ian workspace preserved byte-for-byte before full-roster implementation; this is not a validation claim. Binary assets and unrelated host/phone/reconstruction changes remain external and unchanged.",
+  "files": [
+    {
+      "path": "HAUNT-DEVELOPMENT.md",
+      "bytes": 6660,
+      "sha256": "d7338e651236c7267a96b4e4a53871184ca09791ee328d10677fb21dc9fc36ae",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/asset-lab/README.md",
+      "bytes": 4183,
+      "sha256": "2f2d2d52f5d3ecfe3c6dc635717c1909195dd4dae7a05b2648bde67e4e479e3d",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/asset-lab/asset-lab-result.json",
+      "bytes": 3771,
+      "sha256": "c0fd0ede811e7eb7515c78a9e4870eb5999d2f9765fd9855d13c765d6a6ef320",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/asset-lab/assets/arched-black-cat-407cf6.glb",
+      "bytes": 1847100,
+      "sha256": "8575f4549ed84e8845a0613c3be34f5e442499f7c13f1e411ade4231d086d52f",
+      "git_included": false
+    },
+    {
+      "path": "gameplay-dev/asset-lab/assets/bubbling-tripod-cauldron-124e15.glb",
+      "bytes": 108764,
+      "sha256": "0f49f9189b2bc706a66926ee910a83539629826e2d2e0cc42e71d0ff8a4e1c6d",
+      "git_included": false
+    },
+    {
+      "path": "gameplay-dev/asset-lab/assets/carved-headstone-09d9f8.glb",
+      "bytes": 51600,
+      "sha256": "c507ee1b5548890d842710a22c4e47c90a16ad62ae825a4ad9305072722cd759",
+      "git_included": false
+    },
+    {
+      "path": "gameplay-dev/asset-lab/assets/cemetery-lantern-post-fed352.glb",
+      "bytes": 95680,
+      "sha256": "c48e6e4a6263bd81e7e493ee1db5c6329035c60ba31d30acd2ab5414efe2ab0e",
+      "git_included": false
+    },
+    {
+      "path": "gameplay-dev/asset-lab/assets/coffin-prop-d62082.glb",
+      "bytes": 83048,
+      "sha256": "b9959a5ee2015f5c13e8e08fd9af147cb3c316af1a7e71e636f9b7255f3d8c2c",
+      "git_included": false
+    },
+    {
+      "path": "gameplay-dev/asset-lab/assets/coin-pouch-be4dd8.glb",
+      "bytes": 40484,
+      "sha256": "8bd02ec5da5353d98d0d972dfd34aae85964ed251252e4082f7d984b0cd67c10",
+      "git_included": false
+    },
+    {
+      "path": "gameplay-dev/asset-lab/assets/copper-coin-b4ebbb.glb",
+      "bytes": 50928,
+      "sha256": "57fb6d16e5b38e44ab6d05d2f13952031fbe1a161072f4aa8cadbbba04b40857",
+      "git_included": false
+    },
+    {
+      "path": "gameplay-dev/asset-lab/assets/giant-yard-skeleton-770f04.glb",
+      "bytes": 161176,
+      "sha256": "dd402d5903bae913df036e10a9f26b0b76571603535f667c859d27d1793aef6d",
+      "git_included": false
+    },
+    {
+      "path": "gameplay-dev/asset-lab/index.html",
+      "bytes": 1145,
+      "sha256": "f756cfa98cf3b46cd7ae0a9d9f022c7ce8738f87a8f7731433c247f58203f090",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/asset-lab/motion.mjs",
+      "bytes": 2166,
+      "sha256": "bae46024b599755c1aa1e53ec6bdafa41f7aae26a32a135e206fcb2f49766bf1",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/asset-lab/overseer-review.mjs",
+      "bytes": 13719,
+      "sha256": "af5cef6ced712dd3e5da07c7587ad6a1a655dfb640a935727c3cfc44c405898f",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/asset-lab/preparation.json",
+      "bytes": 9185,
+      "sha256": "0ecc1bae13182e74fa7cd98bbf3c5d239bec53b37be30c979cd26da83df0456d",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/asset-lab/simple-test.mjs",
+      "bytes": 3588,
+      "sha256": "24f497e870407417f5ed0cb6de18becc613e2f65cf01dbcb645a842e6be0f2ba",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/asset-lab/sources/camera-orbit-follow.js",
+      "bytes": 3845,
+      "sha256": "f14cce4fc340ff6012f0a067afd408ab03a804d907023d6f38233b47d7e5e453",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/asset-lab/sources/surface-motion-and-event-fx.md",
+      "bytes": 3772,
+      "sha256": "256ffd62f6967299663de3884ebff4f9ac803889d861f0fc4bb2bcd9d473bc31",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/asset-lab/sources/universal-inspection-controls.md",
+      "bytes": 1091,
+      "sha256": "1b0a1e86774308476c227111bf28deb08e3d94a1dc2d643d0f0e10c2da287829",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/asset-lab/sources/viewer-contract.js",
+      "bytes": 1598,
+      "sha256": "454531c342a593d958f688eef96b15933e8f028a15f9ba815d54274fedd81070",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/asset-lab/test-viewer.mjs",
+      "bytes": 6582,
+      "sha256": "32f836f0f0550c849f965da39e71ff87ee08b0e69b7381a10a23b2686d73a0cd",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/asset-lab/vendor/three/build/three.module.js",
+      "bytes": 1304820,
+      "sha256": "0a3368c165eea773490aec7b77c22de70e3eac288503409256fdbf4d12578416",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/asset-lab/vendor/three/examples/jsm/controls/OrbitControls.js",
+      "bytes": 32134,
+      "sha256": "80efaadea4f8a636a65fb0bd08bfef62f3d93a0bb94e2e7500f23176c5c07f4e",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/asset-lab/vendor/three/examples/jsm/loaders/GLTFLoader.js",
+      "bytes": 110029,
+      "sha256": "6f1719dcc6a179d30273dfb0de07a8c898a7981f7b08e600b446387f5967371f",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/asset-lab/vendor/three/examples/jsm/utils/BufferGeometryUtils.js",
+      "bytes": 31768,
+      "sha256": "c25b7930e570e9ec56173cd3b866ec8d2e10016630db3937efb439daf1cedbf6",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/asset-lab/viewer.mjs",
+      "bytes": 20219,
+      "sha256": "14f2f606baea5dec194c19b1427316a97cbe5f6e4b15282d40dff66a1dea27c0",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/full-roster-20261121/Horror Assets Full List.md",
+      "bytes": 54043,
+      "sha256": "fd255894ee376fda6a69d94927a91e7e6d4d41ffc4da36f941c9123a094d95cf",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "bytes": 177934,
+      "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/full-roster-20261121/build-roster.cjs",
+      "bytes": 22340,
+      "sha256": "45b206c6e85575ead9bab0679380ba974e1311b45e503aef8ceafe696c8b07f6",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/full-roster-20261121/integration-decisions.json",
+      "bytes": 4983,
+      "sha256": "58b1746630ce48ae2589d45ca118f4518ed9ffdf423370990e6a556570c40c25",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/items-classes-20261121/verified-source-roster.json",
+      "bytes": 115330,
+      "sha256": "67c55ba8702e0565ee4fe2e9d51adf5bd3d318437725c87636b36d02e374ecbc",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/PREPARED.md",
+      "bytes": 5147,
+      "sha256": "ddcdfbceac44cd6a418c834bb78f71e9f4ef1171519ddc67480b93037cd1931a",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/README.md",
+      "bytes": 3470,
+      "sha256": "3449e9385c55e724c9160e8e9f0b1cec4d589dca28088cb26238d8b7eb48cd2a",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/bridge.test.cjs",
+      "bytes": 5433,
+      "sha256": "d82195ac6daf867cfe570bfc89f3283ff50379a0be2d2340d39ba3a254e26c40",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/implementation-result.json",
+      "bytes": 1556,
+      "sha256": "3a893e5cb41bdd433b2662457a064f94ec47acef5aac3583985320bacc9fd70d",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/index.html",
+      "bytes": 3078,
+      "sha256": "ca0244948b060e52862e5cf745186234395bfddb5a7ea97a74e1a54e9537d09e",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/qualify.cjs",
+      "bytes": 2723,
+      "sha256": "2b637e30c1e9a23fe390838d9599e41e7fd6e907a0a73ba9a4d2497f6b9ab3e9",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/README.md",
+      "bytes": 802,
+      "sha256": "af28eb42782c5e91e5ceac2c1ab210411422105db1726d7ca0ee0c598bef16f0",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/app.mjs",
+      "bytes": 17349,
+      "sha256": "c18e30cebd0b0e8ec3d7ecc22e4e966919746c3b207a43f01d09bf6b675fd7b2",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/browser.test.cjs",
+      "bytes": 7675,
+      "sha256": "d53b721c015830c9518ec37fe6b93e844d80f4dbd8016c64c2bd589b6c15abb3",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/app.mjs",
+      "bytes": 42467,
+      "sha256": "10eaef7110fa0acf4393efe19197c6ee90b26052995ecd936fc07c3c86e777b7",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/browser.test.cjs",
+      "bytes": 43110,
+      "sha256": "d8397977ddce4c8afcd70d298a1ea3b5eb907bc89e17e2f31a200e084a0d8374",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/burn-haunt.browser.test.cjs",
+      "bytes": 9079,
+      "sha256": "1db9a6edfecc182363de64dd733ce1e18a419697e78ec8d9275327f237fc7c6c",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/burn-haunt.test.cjs",
+      "bytes": 7760,
+      "sha256": "c0c7e989025ec37ea5c375881a77d9b060f67c9c6567f6c1e0666f32133bfacb",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs",
+      "bytes": 6558,
+      "sha256": "ad788441fc69f91007e68210c181ca0838375d0a2f24e671c94b1f44160b0b17",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/controls.browser.test.cjs",
+      "bytes": 8559,
+      "sha256": "778651c45882fc8154429bfc804752132715b5e523abea568c485be5050457f6",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/budget.mjs",
+      "bytes": 1567,
+      "sha256": "50881404e692a5292b77f3de396beb0040d746ea6add0055ec2cff0a114fa7a9",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/catalog-api.test.cjs",
+      "bytes": 13835,
+      "sha256": "1ab3b989435c33f863b86fc0cf05a48f12d490acf8c0181ccd8b1b38ec7024d9",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/catalog.private.json",
+      "bytes": 1020697,
+      "sha256": "c9c2659a0585a1cf184e34527fe3b0de492a58b9a3ec6985d047876a0337729f",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/client.mjs",
+      "bytes": 28374,
+      "sha256": "fae8e59c84ddbbf137b45b5eb63e39188a8869fa54a1dd887644e6e4797f2cd3",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/cycle3.browser.test.cjs",
+      "bytes": 13903,
+      "sha256": "bccd27f8670832d67989b8f6df5210228ba0dde07e08c7564e3faa738f819df1",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/dressing.browser.test.cjs",
+      "bytes": 81637,
+      "sha256": "a321a3699c399f2714d42c0abca62154d0ac98b2ef667d4bc56a577fe95fcd09",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/generate-registry.cjs",
+      "bytes": 6441,
+      "sha256": "2178ef1b90d1b3c5a21cb502e75d4565e0cd73a233beb22b8249492b191c8753",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/manifest.json",
+      "bytes": 7899,
+      "sha256": "66470b0bc7c4ef9f83360edacdc966c21bfd499b228028bce68012fdf27f5a3a",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/placement-api.test.cjs",
+      "bytes": 14014,
+      "sha256": "ff5223545a1fc87a1394c00b4764b731fff3ea5650ebfb00468b4396d103d47e",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/scheduler.test.cjs",
+      "bytes": 2664,
+      "sha256": "26c85269f347a9cc3790be398ca5e34889db43634bfdf360b07c6665ec82aa32",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/storage.cjs",
+      "bytes": 11191,
+      "sha256": "9fb2ada2199e4d3f77ea1ed7c281adb2b6c1953c9f015c6d7ffb6720d94b1557",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.browser.test.cjs",
+      "bytes": 10332,
+      "sha256": "1e9969ce3cbc281e316eee5e5099465799bbc41cc82a75d7c8837310b844c476",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs",
+      "bytes": 6952,
+      "sha256": "2b460d15e2e7ea9cdd6d17701cb3d319081617ef7fc610e1fde8f5746d9437cf",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.test.cjs",
+      "bytes": 7443,
+      "sha256": "5f3e812dcd1a2d2a334efbfe2de0a4625a7bbece763f43c32a1fde7e09df0204",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/full-roster.json",
+      "bytes": 792323,
+      "sha256": "f1a244ab511a9985d226132de153e4e1b80b7f0cf12a8b28c87f3fed72b05235",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs",
+      "bytes": 9368,
+      "sha256": "b3b353cbff2e686592ef8e0cc1ccd409c78c612b9da202ff74325ca292d0c00a",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/index.html",
+      "bytes": 6583,
+      "sha256": "5985473cd3585342908c529981ddbe2070c7f73398ce773cf3d8cca0b18d0f1a",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/lifecycle.test.cjs",
+      "bytes": 7547,
+      "sha256": "5ea45d36e2a43644630498e2eddb7e46113a8b24a35dc4a8554c2f3b291485bd",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs",
+      "bytes": 10571,
+      "sha256": "0678561355dc3027ff261508d6cfabf5bcd2675169714054c1c432a69180d03c",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs",
+      "bytes": 11491,
+      "sha256": "48e11b05def2565488f6591ad4c2faf3b0ec2b8dfbefeeab29af76811e677a7b",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/repair.test.cjs",
+      "bytes": 12371,
+      "sha256": "ce7f2895564e3e997b909c40b91dfdd17dbd8bdc395ddd17916a8d116041da86",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/roster-compatibility.test.cjs",
+      "bytes": 2505,
+      "sha256": "fd95c430ed2a6fae9ae285b763ceb9ca0ea5ee5753f77ed7ee855bc432ae2651",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/roster-controls.browser.test.cjs",
+      "bytes": 11673,
+      "sha256": "0a4faf418d24c7fc95dc55443a25905288b97bb99f883e425c8fe25d602b3758",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs",
+      "bytes": 1980,
+      "sha256": "63b0540dbf7fce453273188d2cc067948fdcb03ff9058fd04d85b19a9542dc4d",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/roster.test.cjs",
+      "bytes": 3483,
+      "sha256": "e68534463ac2b4ed22818cf3f8bcbc02dd2e0b7b67b38755b8590cc445d61377",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs",
+      "bytes": 13509,
+      "sha256": "3955d9a8cc59110febb69b730f61f49a1ffbe748e4169b6d78179bc6e3c2ded0",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs",
+      "bytes": 23391,
+      "sha256": "15accb90caa7c847ffaeaa7656534bc0166a324d70879a12ad1d4c936ae5c593",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs",
+      "bytes": 13362,
+      "sha256": "42fa380361a94fba9f7fc7248fda24d866bd3eda127608108aa83aa79757761f",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs",
+      "bytes": 4339,
+      "sha256": "c3ae2c76ff34473241394fe7d877df270b0767b0139d53253afd1b008a644ee4",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs",
+      "bytes": 2569,
+      "sha256": "f20f71b69bb4019262228e0ac018d7771138b36db54641b8e1e1be5e15378ceb",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/style.css",
+      "bytes": 4352,
+      "sha256": "f5f907e5be617bcdbc4909d3d4f2bb492ffb7efb4d71e483a25b683f068e112d",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs",
+      "bytes": 9230,
+      "sha256": "76a69041cc3fc3e1185e568b83aba52b279fabbe99d53d84ea60ad42d3f40e49",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/contract.cjs",
+      "bytes": 7679,
+      "sha256": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/contract.mjs",
+      "bytes": 1665,
+      "sha256": "4cebe04d30fe6c02abfd6dd97d95c211af9334e5281e461008038adde852836d",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/contract.test.cjs",
+      "bytes": 2682,
+      "sha256": "5219bb125340ad3cd5816332f00ba8af36ed2d43c41f188424e8691d5f27ebfc",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/http.test.cjs",
+      "bytes": 2676,
+      "sha256": "80191c677f62b54dfafb1e09672d399ddfbb32b4c2e89efb1741f0bf8683c354",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/index.html",
+      "bytes": 2572,
+      "sha256": "4d67b2f4ad67cf12f2a43d5e4e29a2d1b6a9ad1b59669bf8b353419fc5cf812a",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/portability.test.cjs",
+      "bytes": 840,
+      "sha256": "0de7e08c30c59fe2aa7904ed5f409f2acb3d1af73083c2dd3c37ef787cb04395",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/storage.cjs",
+      "bytes": 1359,
+      "sha256": "d5311f0e17c4855ec5b4ac139a60fd1a9e2b2f118bb6f650531af6f2f6a0b647",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/storage.test.cjs",
+      "bytes": 1282,
+      "sha256": "c11b4b50d93dbfb5fdce43efe7ebbe77d09af6c88abb847c2310f7b0485be3a1",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/style.css",
+      "bytes": 2243,
+      "sha256": "609c745972eb6d3932f23dcf0380dc4a045df33fa6ab23dafa7a8f20930df77d",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/terra-cycle1.test.cjs",
+      "bytes": 22203,
+      "sha256": "232390391e33db62319ac6bfa5acbfa9f2a11038490c8ad4d94e941896cb4213",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/scene.browser.test.cjs",
+      "bytes": 14141,
+      "sha256": "48facae7e53e5f11e249b42edba26c62239a16efb33111bf03007912567d444a",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/scene.mjs",
+      "bytes": 22909,
+      "sha256": "bd506a7a5d2514d206fa17280d97985cf6307974eb9dd93cd9a4ce20beb7351e",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/server.cjs",
+      "bytes": 11991,
+      "sha256": "a2743c6bd2c629d3ed56a44b9835c1a307eef12ca06966ea3fc0edc5b11f90f1",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur/README.md",
+      "bytes": 5039,
+      "sha256": "68a17d2dbc721f76e99c1ab87b37d74430cafa95a770d347d0cf7ef42cf0253f",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur/browser-safety-result.json",
+      "bytes": 1859,
+      "sha256": "c9f18a8ebbb642975e5262610543ac2e4b0650b20409d52a8e9b978c14df4025",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur/browser-safety.test.js",
+      "bytes": 12006,
+      "sha256": "1691fa51c818c041c9860511a8769f1a86417d5499cdcd9c5f79e62ecc5d0ea0",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur/engine.js",
+      "bytes": 29793,
+      "sha256": "dc26a96a1752dc142068105e9a50507770ccf06c79a1f33310939f10cc2afd11",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur/engine.test.js",
+      "bytes": 19999,
+      "sha256": "21b86c206d06c76b7753c60d34e4ef6799ed43991b9e52176ee5617a1253c985",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur/fixture.js",
+      "bytes": 3764,
+      "sha256": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur/hold-protocol.test.js",
+      "bytes": 3998,
+      "sha256": "52c864509a55c196eab8bbff67cc9df887fbf8e8f00ca2624b936eba6e3c67e8",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur/public/index.html",
+      "bytes": 20236,
+      "sha256": "6a9e04cd7b18439a397ac83e8c88a4c8f9b1127166f022bd711a10c0efd9cf38",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur/qualify.cjs",
+      "bytes": 2211,
+      "sha256": "bce998c1d6c0312d7c7e9d896129480c06878af60bfb7e19534920908e43b482",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur/server.js",
+      "bytes": 8168,
+      "sha256": "5f85c6165e5881164ae4e7937ea49c410469944e45b4c3c7465d474e9d5498c2",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur/transport.test.js",
+      "bytes": 19965,
+      "sha256": "0b37dca8276ab824567e8a944c624b528c378fcaf48cde96bb5b4e2a279c1169",
+      "git_included": true
+    },
+    {
+      "path": "gameplay-dev/minotaur/wire-repair-result.json",
+      "bytes": 1504,
+      "sha256": "ffc75c3a720b9cd227bc310d5e8fbf3e1fa99e28961c4fd7c6032b3d45da5701",
+      "git_included": true
+    },
+    {
+      "path": "host/src/audit.ts",
+      "bytes": 1983,
+      "sha256": "a910127e3d665e642bf3a1621de168e01558e9d4d87432649f20ab29a35fe63a",
+      "git_included": false
+    },
+    {
+      "path": "host/src/capture-store.ts",
+      "bytes": 25873,
+      "sha256": "be5f836a1fe8e9733bff15db7991018ee45bede2b6e537efb6d5ffd790bba540",
+      "git_included": false
+    },
+    {
+      "path": "host/src/database.ts",
+      "bytes": 14183,
+      "sha256": "ecbc8e8c965e508ab7a66385aab79883585d73edd4301aabcc537daf1dfb3eb9",
+      "git_included": false
+    },
+    {
+      "path": "host/src/desktop-pages.ts",
+      "bytes": 54141,
+      "sha256": "691b76c406cac6c87d98e18a4dd9e8abb4289a1793b4eb98faad697d6bd0523e",
+      "git_included": false
+    },
+    {
+      "path": "host/src/desktop-routes.ts",
+      "bytes": 29143,
+      "sha256": "3492c146f9a5520e953a2c7139b53550b470a97966b5035ee8ead0cf2ec86250",
+      "git_included": false
+    },
+    {
+      "path": "host/src/events.ts",
+      "bytes": 7208,
+      "sha256": "74f15e0bdcca6b7393ff590dd4bc6077164afe74b1c8782e1619e1c83aa76e08",
+      "git_included": false
+    },
+    {
+      "path": "host/src/location-alignment.ts",
+      "bytes": 3385,
+      "sha256": "ad47888f44ab3d9b7198a8397bdfdb4ef12d196891551394c4aa8f154e58aa23",
+      "git_included": false
+    },
+    {
+      "path": "host/src/location-routes.ts",
+      "bytes": 12777,
+      "sha256": "64cc1def4c3c50039072caf3ac22ec169bb9627fb2e41ef4ebb74f5924a34bab",
+      "git_included": false
+    },
+    {
+      "path": "host/src/location-runtime.ts",
+      "bytes": 8299,
+      "sha256": "c94577248719107abe978c7e00bb3b8761db051d0acb0fb1ebf5d5c9590c4fcb",
+      "git_included": false
+    },
+    {
+      "path": "host/src/machine.ts",
+      "bytes": 5317,
+      "sha256": "4051813ad1441eec947274120713482eba69855a35752a7b008078a76182aba0",
+      "git_included": false
+    },
+    {
+      "path": "host/src/map-runner.ts",
+      "bytes": 20309,
+      "sha256": "3728f011f99dac1e13197e406eecf3ae3cb837513464cefda95b43ad0fe775a5",
+      "git_included": false
+    },
+    {
+      "path": "host/src/map-viewer.ts",
+      "bytes": 5901,
+      "sha256": "89603fc9ba47203059319148b0fa5d2006d55d19776cf8393e78c385840e7f4a",
+      "git_included": false
+    },
+    {
+      "path": "host/src/room-anchors.ts",
+      "bytes": 6053,
+      "sha256": "97b32437aa697b801e911f3ebc58ad475927988787eb6380ed2bbaa75166fa7d",
+      "git_included": false
+    },
+    {
+      "path": "host/src/room-editor.mjs",
+      "bytes": 14556,
+      "sha256": "9eb6dbe60b83b50f616306ff50f6f31cb4d5fd9e6687fbcdb9e6aea65a55ad06",
+      "git_included": false
+    },
+    {
+      "path": "host/src/room-frame.ts",
+      "bytes": 1128,
+      "sha256": "dab2d409ba32a9e0efe0cf3b36c97e8dfe1ae75e209dc71abe7341d1e9a8731b",
+      "git_included": false
+    },
+    {
+      "path": "host/src/room-localizer.ts",
+      "bytes": 2320,
+      "sha256": "768f9a451a32b5f3c163002e76ea7509a607f04e4fb67f9b0857925c1c179e33",
+      "git_included": false
+    },
+    {
+      "path": "host/src/room-location-panel.mjs",
+      "bytes": 7109,
+      "sha256": "90f5c00c59ff87d32b91d9414d95499e73193fc5e491cc64034b09b1d212ec35",
+      "git_included": false
+    },
+    {
+      "path": "host/src/room-mesh-editor.mjs",
+      "bytes": 19550,
+      "sha256": "0e51d76962f102febc22565ebfc7ed62b134ab6962c6df4af347936b7f6d7208",
+      "git_included": false
+    },
+    {
+      "path": "host/src/room-paint.mjs",
+      "bytes": 2145,
+      "sha256": "9f879fd1089513779f931fd6d483644eabb2e038eae4678d1a66575ec23707c1",
+      "git_included": false
+    },
+    {
+      "path": "host/src/room-scene-routes.ts",
+      "bytes": 8502,
+      "sha256": "18f5e5ce47366323fc2432ea542de03a98246e9c93742b1ae6fcbcac5abc9a31",
+      "git_included": false
+    },
+    {
+      "path": "host/src/room-spatial-panel.mjs",
+      "bytes": 17941,
+      "sha256": "60c4725e37ea99457e12958302077535abf9d28b5e712c4ebc365180a68cbc71",
+      "git_included": false
+    },
+    {
+      "path": "host/src/room-spatial.ts",
+      "bytes": 19508,
+      "sha256": "313a474d2704cd74b2272dc2740ae9c7de4eadf96a9d465b67e55ddec49df17f",
+      "git_included": false
+    },
+    {
+      "path": "host/src/rooms.ts",
+      "bytes": 17124,
+      "sha256": "3da2dedf5f3cc21c3af7f01a988b78e54067ada94bb501ff892d028e41b4c377",
+      "git_included": false
+    },
+    {
+      "path": "host/src/server.ts",
+      "bytes": 10802,
+      "sha256": "2697065027ca75bf600ab42f8688e83566a21229e0439b6fefc1b5b4f2b37178",
+      "git_included": false
+    },
+    {
+      "path": "host/src/socket.ts",
+      "bytes": 16382,
+      "sha256": "4bd172778b178e6d98e85888a9d238dfb5522f646517d3b5d692e189b407da0f",
+      "git_included": false
+    },
+    {
+      "path": "host/src/views.ts",
+      "bytes": 1716,
+      "sha256": "d314adfe458915db4f54055e83e1e748ddbba82d09030d3e2c125a52fc01dc90",
+      "git_included": false
+    },
+    {
+      "path": "phone/Assets/Scripts/AnchorMap.cs",
+      "bytes": 5306,
+      "sha256": "8311bf74910d3f34134e66ded3f90c63dd0dd12b7a0c4900838aa83eb8400be7",
+      "git_included": false
+    },
+    {
+      "path": "phone/Assets/Scripts/QRJoin.cs",
+      "bytes": 5571,
+      "sha256": "2f809f742a45803874defc767b5631ffdeddc951f3c6db9b45ba919f8f4679b9",
+      "git_included": false
+    },
+    {
+      "path": "phone/Assets/Scripts/Runtime/LobbyController.cs",
+      "bytes": 8368,
+      "sha256": "563980eba7befd445007bd9b8146483a29a4959fcbdff1fdbdbaad2eb94f5cc2",
+      "git_included": false
+    },
+    {
+      "path": "phone/Assets/Scripts/Runtime/Phase1Bootstrap.cs",
+      "bytes": 15864,
+      "sha256": "68dbad353253c50e2b302e8b8041702abae5e513ed496062750cbe8d2542c21e",
+      "git_included": false
+    },
+    {
+      "path": "phone/Assets/Scripts/Runtime/Phase1Flow.cs",
+      "bytes": 25218,
+      "sha256": "09b2e00b67805e2b602f31d51a82e84a9b306687c3d5c42d08496d715940e180",
+      "git_included": false
+    },
+    {
+      "path": "phone/Assets/Scripts/Runtime/PlayController.cs",
+      "bytes": 3309,
+      "sha256": "6d32a3439bf739391323b9a929f96afaba2da86d7f93004d5cdbdcc30d528e02",
+      "git_included": false
+    },
+    {
+      "path": "phone/Assets/Scripts/Runtime/RoomGameLocation.cs",
+      "bytes": 12873,
+      "sha256": "d93e6324b7711ff0d53bc46b9a532ea599ff5249a954f2de4e09a0cfa96cd6cb",
+      "git_included": false
+    },
+    {
+      "path": "phone/Assets/Scripts/Runtime/RoomLocationTracker.cs",
+      "bytes": 25359,
+      "sha256": "03adfeb9f9a6ce9ee07366079c74b8393b390b62eee46b34ddc5b0a88abdc7ca",
+      "git_included": false
+    },
+    {
+      "path": "phone/Assets/Scripts/Runtime/RoomMapViewer.cs",
+      "bytes": 11520,
+      "sha256": "3e49b5536474a6721bfb290b7cda80dbe6dfdb08aaaf89f3ac24cfa7f9f92918",
+      "git_included": false
+    },
+    {
+      "path": "phone/Assets/Scripts/Runtime/RoomMapperBootstrap.cs",
+      "bytes": 894,
+      "sha256": "b20b983e829513e8386310a338465e3c680c187387c1f213f2857f73cf6a53a0",
+      "git_included": false
+    },
+    {
+      "path": "phone/Assets/Scripts/Runtime/RoomMapperFlow.cs",
+      "bytes": 35488,
+      "sha256": "6f39d859d1afac0e992c38bd8d9119889de3beb8c96faae8b67801a7a8daa9f4",
+      "git_included": false
+    },
+    {
+      "path": "phone/Assets/Scripts/Runtime/RoomTrackedScan.cs",
+      "bytes": 18096,
+      "sha256": "76e98ca126c14d931b768fa5a1f7c438d944cd1620e0b6b7818f2c2200946d2b",
+      "git_included": false
+    },
+    {
+      "path": "phone/Assets/Scripts/Runtime/ScanController.cs",
+      "bytes": 7542,
+      "sha256": "9b1d7d5f8e7a635c408d1e76f2d3490fe5942a1698e2fcb85289cf833322fccb",
+      "git_included": false
+    },
+    {
+      "path": "phone/Assets/Scripts/SocketClient.cs",
+      "bytes": 16868,
+      "sha256": "377ee231938c533ce217d3bc53f6a5b44569249e90a0d058fb5cb6fc57800b85",
+      "git_included": false
+    },
+    {
+      "path": "reconstruction/full_pass.py",
+      "bytes": 16750,
+      "sha256": "e5d60f4ba43b9cf7bfa58e01794191fec281cc49c5a089fc2637d6f8e8d869dc",
+      "git_included": false
+    },
+    {
+      "path": "reconstruction/full_pass_depth.py",
+      "bytes": 17229,
+      "sha256": "86409d48da1f6922a783e47a0b40c08a82d76a780da9e7d490cd5779e75803b5",
+      "git_included": false
+    },
+    {
+      "path": "reconstruction/full_pass_sfm.py",
+      "bytes": 16899,
+      "sha256": "3b923c18f0df1ac4ec8574a355d7fa7107fd70a31bd21b72dd93d7ff6f120687",
+      "git_included": false
+    },
+    {
+      "path": "reconstruction/localize_room.py",
+      "bytes": 15397,
+      "sha256": "87c5af2ef176e1eca52487e5564e5d4439483e0bacd9555212bff3b8f00986de",
+      "git_included": false
+    },
+    {
+      "path": "reconstruction/reconstruct.py",
+      "bytes": 16518,
+      "sha256": "2bb0cb641dcdec9e0936e5058571d4b21234e23f82a5c330019e4a91a6619249",
+      "git_included": false
+    },
+    {
+      "path": "reconstruction/room_cameras.py",
+      "bytes": 4160,
+      "sha256": "9becc56db4422ad2e23627224e551e5c5b43397cf1b3286c665a6032851daa82",
+      "git_included": false
+    },
+    {
+      "path": "reconstruction/room_mesh.py",
+      "bytes": 9305,
+      "sha256": "08981010d974a68e920e0494b5fcd170364126854c46f9a322fbffd30df5ac19",
+      "git_included": false
+    },
+    {
+      "path": "reconstruction/room_objects.py",
+      "bytes": 13465,
+      "sha256": "ac818088c2c7a13cacc2ed3e5334614a4ef5021c1403429c03fea9e75545b947",
+      "git_included": false
+    },
+    {
+      "path": "reconstruction/room_package.py",
+      "bytes": 6827,
+      "sha256": "015e2cb9e03af41fa8157dd778fb26d64f76009a4d79e38440db5f2236006ee2",
+      "git_included": false
+    },
+    {
+      "path": "reconstruction/room_poses.py",
+      "bytes": 7440,
+      "sha256": "369e2501f644c0cb716ba2df04f0e1d5de2a462fa905da06d92011eea0f4a400",
+      "git_included": false
+    },
+    {
+      "path": "reconstruction/room_scene.py",
+      "bytes": 7964,
+      "sha256": "0eea0d648e3fb2c186150ae10950369dd110312b39d00dbf033a8ad45bb02db6",
+      "git_included": false
+    },
+    {
+      "path": "reconstruction/test_benchmark_room.py",
+      "bytes": 7723,
+      "sha256": "4ef6008c3693d64afd2f8838deabf7a335f9927175b6a96a6b9aec1328aac36a",
+      "git_included": false
+    },
+    {
+      "path": "reconstruction/test_full_pass.py",
+      "bytes": 6070,
+      "sha256": "752db760ee7ffbbc33791aba23d3b0bdfdf19580281a141645ed1273c1e988ad",
+      "git_included": false
+    },
+    {
+      "path": "reconstruction/test_room_intrinsics.py",
+      "bytes": 920,
+      "sha256": "4b4a326b86df2c6f30b9db43d9f625aa30ecccc376e2c093ccf194283d3c173f",
+      "git_included": false
+    },
+    {
+      "path": "reconstruction/test_room_localizer.py",
+      "bytes": 1516,
+      "sha256": "e6bf8de81bef17abfac1c1a3b9bb652109e80e65c7e8656c05a3128ebd95cd7a",
+      "git_included": false
+    },
+    {
+      "path": "reconstruction/test_room_materials.py",
+      "bytes": 1186,
+      "sha256": "c3d7e789186a5a1c7466310a825a9d0fb00d21ce3f86f5e208e39d9e8abce151",
+      "git_included": false
+    },
+    {
+      "path": "reconstruction/test_room_mesh.py",
+      "bytes": 3896,
+      "sha256": "ae01b0dbaff87fb91cdef626359a8018ef6cc3952dc631a0e00effb8ff7cef4b",
+      "git_included": false
+    },
+    {
+      "path": "reconstruction/test_room_package.py",
+      "bytes": 4952,
+      "sha256": "488a3eaf9527c8ac360bd69f145dc339faef6e0d99e513de04d25c89977f8216",
+      "git_included": false
+    },
+    {
+      "path": "reconstruction/test_room_packaging.py",
+      "bytes": 2126,
+      "sha256": "3e12e6c011025b623bca9a079eb441d9f05d1caec4c91152123c5297fce2dc29",
+      "git_included": false
+    },
+    {
+      "path": "reconstruction/test_tracked_scan.py",
+      "bytes": 3888,
+      "sha256": "8403b158f40d05f1d132b2cf2eefc0a79a31a545676e4b1e21eae18ad72978dd",
+      "git_included": false
+    },
+    {
+      "path": "reconstruction/tools/benchmark_room.py",
+      "bytes": 12101,
+      "sha256": "35372f4138ba69871323e5aeae06e31be464fe74eeb504f0f1b95516e299f6d9",
+      "git_included": false
+    },
+    {
+      "path": "reconstruction/tools/upstream_room_baseline.py",
+      "bytes": 8446,
+      "sha256": "d57e58887b6697937702b62a9b434a8331b212d05ce2b89cc97e8776bc0f2544",
+      "git_included": false
+    },
+    {
+      "path": "reconstruction/tracked_scan.py",
+      "bytes": 10162,
+      "sha256": "bb17123e676659961810efde0a8b710edab5ad87a99a325006022bfcc2311aea",
+      "git_included": false
+    },
+    {
+      "path": "reconstruction/verify_room_scene.py",
+      "bytes": 4397,
+      "sha256": "cbc9fd12bd5b90602be60d293deb81a02242861ceb5dc49cdb978c7f5d491fac",
+      "git_included": false
+    },
+    {
+      "path": "reconstruction/video_frames.py",
+      "bytes": 8047,
+      "sha256": "7593a0da9b026b85ca1bb24a1efde64867993a9e2f67abfb009e32832efb1e6d",
+      "git_included": false
+    },
+    {
+      "path": "sim/action-audit/OVERSEER.md",
+      "bytes": 5656,
+      "sha256": "3f1f77fb41b844e14aaea3dcbd325e9f6543127a58a59e6164e4954b07e62088",
+      "git_included": true
+    },
+    {
+      "path": "sim/action-audit/STATUS.json",
+      "bytes": 57,
+      "sha256": "00a25c74e1737c391760c95954dffd5408134d4051553a35f9249ef58a0b2ff1",
+      "git_included": true
+    },
+    {
+      "path": "sim/action-audit/index.js",
+      "bytes": 1776,
+      "sha256": "adc35109bd81ee9281613f5e751a589874d43d739be186e2db45ed9c5a5899f8",
+      "git_included": true
+    },
+    {
+      "path": "sim/action-audit/test.js",
+      "bytes": 4356,
+      "sha256": "e98130e59417c6a6cbe3c51d0bc9d9935ab8a5fc4df5372efffd6a5ef9787a33",
+      "git_included": true
+    },
+    {
+      "path": "sim/all-stop-deadline/index.js",
+      "bytes": 836,
+      "sha256": "399dc89980dd0cdb47736c93c4969ff14789820afe4f8e0a6294fd53e42e751a",
+      "git_included": true
+    },
+    {
+      "path": "sim/all-stop-deadline/test.js",
+      "bytes": 1572,
+      "sha256": "72166fd5d88f9d2d6943b75a4f1e29bd1fbf8a79580f1d3226274df1e7ad0e30",
+      "git_included": true
+    },
+    {
+      "path": "sim/ambient-cues/index.js",
+      "bytes": 455,
+      "sha256": "7cbc11e4d60c03f5869ae4eef9cb3e3d2b9431018d219af07bd223c5e05debd0",
+      "git_included": true
+    },
+    {
+      "path": "sim/ambient-cues/test.js",
+      "bytes": 1533,
+      "sha256": "1248000b86180703895c122d65e807ccb7b5eebeafa09f234244f9e5923e5a77",
+      "git_included": true
+    },
+    {
+      "path": "sim/ambient-fade/fade.mjs",
+      "bytes": 7652,
+      "sha256": "7489cfbe120b4f64e8858de374cf4938790fab75ef8b967ea9eb789396310f9f",
+      "git_included": true
+    },
+    {
+      "path": "sim/ambient-fade/test.js",
+      "bytes": 5327,
+      "sha256": "a833bd57dd4d1d018e699aa34ee504751bd06a3e16d52f46bb7e74d91422bea1",
+      "git_included": true
+    },
+    {
+      "path": "sim/ambient-lanes/index.js",
+      "bytes": 844,
+      "sha256": "726b02b10cd71580e6b940824ed2078d774e06689856cbfa1424c17ac13ac396",
+      "git_included": true
+    },
+    {
+      "path": "sim/ambient-lanes/test.js",
+      "bytes": 1398,
+      "sha256": "a1fd662a6f86ee539a29ff82e2fcbfaa60ee30ae45330b5a69cdae39854c10b2",
+      "git_included": true
+    },
+    {
+      "path": "sim/bag-handles/OVERSEER.md",
+      "bytes": 6514,
+      "sha256": "f49104eddf8a968334cbce50fca2cdad5298f1bd68a69bfe69c6d7efc8c575f9",
+      "git_included": true
+    },
+    {
+      "path": "sim/bag-handles/STATUS.json",
+      "bytes": 78,
+      "sha256": "141ebab9eb7cd04fb22fb7b493e56df14c631e757ab746dabe2e5f0e709c9bad",
+      "git_included": true
+    },
+    {
+      "path": "sim/bag-handles/index.js",
+      "bytes": 1572,
+      "sha256": "1c3779c4fb92e0ee69a4d9254dad2b4d67a36ef77d3e19b54ce92eb353dabe58",
+      "git_included": true
+    },
+    {
+      "path": "sim/bag-handles/test.js",
+      "bytes": 3351,
+      "sha256": "a774b5f724749d8ef83ba989b3db8deb47ada2f60cc8ac7f8398eea5f91bd564",
+      "git_included": true
+    },
+    {
+      "path": "sim/bag-open/index.js",
+      "bytes": 1686,
+      "sha256": "0f58b822cf78edfe06314e7c191c88b0d893cfd632f5693e759157cbcecb8d46",
+      "git_included": true
+    },
+    {
+      "path": "sim/bag-open/test.js",
+      "bytes": 4698,
+      "sha256": "957f7d8a664905d2eb041df65374f34e5a12e3b84a0ac65366fe913c00cd3b42",
+      "git_included": true
+    },
+    {
+      "path": "sim/belief-roster/index.js",
+      "bytes": 1101,
+      "sha256": "d31c4a9542b30b03d7f7c2395a838724f5309b978ab0f94b89b44ea59baba7e4",
+      "git_included": true
+    },
+    {
+      "path": "sim/belief-roster/test.js",
+      "bytes": 2833,
+      "sha256": "fe36ecb05dd50593b0c3e547373b3ad492d473e1798f1fa847f3fc9197a88387",
+      "git_included": true
+    },
+    {
+      "path": "sim/capture-window/index.js",
+      "bytes": 384,
+      "sha256": "c6a8967e15856374adbb78b19c5240a782ce5c28ba83bf7f9a448d626ad35c7c",
+      "git_included": true
+    },
+    {
+      "path": "sim/capture-window/test.js",
+      "bytes": 824,
+      "sha256": "050f87c44ae938b663723a8bc4662807b03ed50e3eea6871a6e7ec7a00a469f1",
+      "git_included": true
+    },
+    {
+      "path": "sim/card-wardrobe/index.js",
+      "bytes": 617,
+      "sha256": "efe119831ceb1976d507484967665c253adfdfb453010c8f2f68563024df5ff5",
+      "git_included": true
+    },
+    {
+      "path": "sim/card-wardrobe/test.js",
+      "bytes": 1570,
+      "sha256": "4a94db6d707bf2683047a351bd2612e9b385d86e16438e76c6d805f26a7c09d4",
+      "git_included": true
+    },
+    {
+      "path": "sim/catchphrase-locks/index.js",
+      "bytes": 598,
+      "sha256": "9661e78979fd041ed1cd9686f70a1413b01a4d212d99cdeb0491f0b900838b0e",
+      "git_included": true
+    },
+    {
+      "path": "sim/catchphrase-locks/test.js",
+      "bytes": 1321,
+      "sha256": "485dcb98a0f9c49414b4046f4bdfe0adaac48791e84fc87a3d9d5aa96317cb14",
+      "git_included": true
+    },
+    {
+      "path": "sim/ceo-steal/OVERSEER.md",
+      "bytes": 2994,
+      "sha256": "c36256057c17755ece869b6c702f0dff6ffe3c5f61f59773b6d2b63ef3a57f51",
+      "git_included": true
+    },
+    {
+      "path": "sim/ceo-steal/STATUS.json",
+      "bytes": 212,
+      "sha256": "a776af564668d947fe11ee6bacf89bc9bcc753266a1a271cc9f4eb98ac287116",
+      "git_included": true
+    },
+    {
+      "path": "sim/ceo-steal/test.js",
+      "bytes": 11332,
+      "sha256": "390a27bd155bc7c7f7f687c552dba1d5750cbff8c1e9c4c222098e872470294f",
+      "git_included": true
+    },
+    {
+      "path": "sim/ceo-steal/tickCeo.js",
+      "bytes": 1964,
+      "sha256": "3437b1ffeb962788cc84b443bcd55574294ab55098364ca14fd73efe616511f5",
+      "git_included": true
+    },
+    {
+      "path": "sim/channel-progress/OVERSEER.md",
+      "bytes": 3275,
+      "sha256": "0fba1cd9bfff0052bf7e0c8fc8f58685d0ea38b9f0f09838c443aaba327924ef",
+      "git_included": true
+    },
+    {
+      "path": "sim/channel-progress/STATUS.json",
+      "bytes": 109,
+      "sha256": "6c58109ac8156c9492645dea24a6399c88d391a05992daaf2e58d5fe824c11c8",
+      "git_included": true
+    },
+    {
+      "path": "sim/channel-progress/index.js",
+      "bytes": 1147,
+      "sha256": "29d69f18e1f067341f871ddb3e78d92b9b60f09f20d8788ab0f7d6ddfd5f1355",
+      "git_included": true
+    },
+    {
+      "path": "sim/channel-progress/test.js",
+      "bytes": 4528,
+      "sha256": "04a394173c4b9b1483c9202bca448df4c112a63f748017ef99840668418e5403",
+      "git_included": true
+    },
+    {
+      "path": "sim/channels/index.js",
+      "bytes": 2115,
+      "sha256": "0cd4948153d6fd967d54a2a864dc3d0417c81ec3b6ff215ba08ea014ffc9f041",
+      "git_included": true
+    },
+    {
+      "path": "sim/channels/test.js",
+      "bytes": 3852,
+      "sha256": "a7a7e5d1576eca96342e8b44a7433f2040397aee3b85bacf4bd85c786e180755",
+      "git_included": true
+    },
+    {
+      "path": "sim/class-locks/OVERSEER.md",
+      "bytes": 5846,
+      "sha256": "fd85c4887bdf7f1d27fbb8bd77ab372573bcd770cdb797209522b272e25123ac",
+      "git_included": true
+    },
+    {
+      "path": "sim/class-locks/index.js",
+      "bytes": 1429,
+      "sha256": "22d4df8e7c20ad3b9d36d985878262d932a4e46295e11662b9edcd22be1606e2",
+      "git_included": true
+    },
+    {
+      "path": "sim/class-locks/test.js",
+      "bytes": 3286,
+      "sha256": "21b2f4a28b8160562167f72ebbd2025cab4c241283ea098a0305c0e3b36a5702",
+      "git_included": true
+    },
+    {
+      "path": "sim/combat-gestures/index.js",
+      "bytes": 3458,
+      "sha256": "0d375806dbcf2e5ac32b6ffa6dcfe2b544d84eea1a9b9e05dfe1050bf142b527",
+      "git_included": true
+    },
+    {
+      "path": "sim/combat-gestures/test.js",
+      "bytes": 7019,
+      "sha256": "baa8aa847d41e8568f5b36e51ffbd3f1ebcba86e649ea82764fffb4bf1969732",
+      "git_included": true
+    },
+    {
+      "path": "sim/crime-ties/index.js",
+      "bytes": 1061,
+      "sha256": "7247c278715921bd13e8e56ebb0caea4213964666f07c097d8eecdbfa8cd4615",
+      "git_included": true
+    },
+    {
+      "path": "sim/crime-ties/test.js",
+      "bytes": 3294,
+      "sha256": "cbd54c346d26bc0ec3cf4e0e0db8fa2d597a0545727944927bd561cd08cfccaa",
+      "git_included": true
+    },
+    {
+      "path": "sim/director-bounds/test.js",
+      "bytes": 6602,
+      "sha256": "becb2a6dd09ef0f73546fc82dc043ab6be594510ccc7131e89824791534c9158",
+      "git_included": true
+    },
+    {
+      "path": "sim/director.js",
+      "bytes": 5140,
+      "sha256": "feeb297a70676b75c5591fdce05c2b874b6a9f26a5a3d10d463e3f7680ef12cc",
+      "git_included": true
+    },
+    {
+      "path": "sim/downed-rules/index.js",
+      "bytes": 998,
+      "sha256": "a887c216c842a841cbca7af4d770c0c66045d86bb529b9f18bb3fa3fcc5d05fa",
+      "git_included": true
+    },
+    {
+      "path": "sim/downed-rules/test.js",
+      "bytes": 4015,
+      "sha256": "0b4735022d3c6af327656ff8e6bd379a6a586ebaf2c0299a679240e2051c24f6",
+      "git_included": true
+    },
+    {
+      "path": "sim/fail-loud/index.js",
+      "bytes": 643,
+      "sha256": "c005779666ff5a19f15d7bf822e6398d9c4424fbe25343d70355b2477fe0fddc",
+      "git_included": true
+    },
+    {
+      "path": "sim/fail-loud/test.js",
+      "bytes": 2123,
+      "sha256": "308f4b1382839e6d7ec25d26f0b0eea659447bd5f9f1302b0cac130c0b90e833",
+      "git_included": true
+    },
+    {
+      "path": "sim/gesture-index/index.js",
+      "bytes": 2033,
+      "sha256": "a817a56a5f097dcf4de32b871b41e0513aa53990cdccb92448a10da5700a7cf2",
+      "git_included": true
+    },
+    {
+      "path": "sim/gesture-index/test.js",
+      "bytes": 2595,
+      "sha256": "4c101a90c1e8a7a402ef110f6baf1503a111d04dbe578c2a6ac1a9185456f474",
+      "git_included": true
+    },
+    {
+      "path": "sim/haunt-math/hauntMath.js",
+      "bytes": 4928,
+      "sha256": "41b159d309cb315c072865761af5579737e197c16c9ce7a38f7d47b4ce5ba645",
+      "git_included": true
+    },
+    {
+      "path": "sim/haunt-math/test.js",
+      "bytes": 10659,
+      "sha256": "5198c9113de1b0b6fbb67c3cd347b118b79ec8cd57008955aa9ca99f18b939a6",
+      "git_included": true
+    },
+    {
+      "path": "sim/hit-check/index.js",
+      "bytes": 1065,
+      "sha256": "43bf96bf9c6f1657531510be64d14c2a9e088d41b69b279edc041a8e8f7c77cd",
+      "git_included": true
+    },
+    {
+      "path": "sim/hit-check/test.js",
+      "bytes": 1992,
+      "sha256": "f3a72de45617b00d40376211ec4d68e346391cbe26e8e27184be26613fdede65",
+      "git_included": true
+    },
+    {
+      "path": "sim/live-witness/OVERSEER.md",
+      "bytes": 4975,
+      "sha256": "f9afba9b06171ddc2aa87e6ee650c6256b1e647aee0e30ccafcc1fd51d93497d",
+      "git_included": true
+    },
+    {
+      "path": "sim/live-witness/STATUS.json",
+      "bytes": 198,
+      "sha256": "549553c8761858bcad8d251c7e12bc81585bcbca8af2a67e4e60346f6404e890",
+      "git_included": true
+    },
+    {
+      "path": "sim/live-witness/index.js",
+      "bytes": 5483,
+      "sha256": "0c7c9ecc6360e20ad40ef10f1fbbe138347b44c6d7881637f2328e3b3ddf7266",
+      "git_included": true
+    },
+    {
+      "path": "sim/live-witness/test.js",
+      "bytes": 2576,
+      "sha256": "bb3095046395255abe18d19a225c54ba896307d1c7caa44f0f01eb7b763c0563",
+      "git_included": true
+    },
+    {
+      "path": "sim/merchant-access/index.js",
+      "bytes": 973,
+      "sha256": "8c741f545da971800600be2ec4f7d8ee7cfb6754bf5a70a8662673ad23c0d094",
+      "git_included": true
+    },
+    {
+      "path": "sim/merchant-access/test.js",
+      "bytes": 3400,
+      "sha256": "dc21b7b5a9fbd809b18959f73c8a8cac764078617b3ce366acdf2e1c197736ab",
+      "git_included": true
+    },
+    {
+      "path": "sim/monster-graph/index.js",
+      "bytes": 12854,
+      "sha256": "c8bebe0fa97d3b7532ae419bdd6c82f03094fd3bae913d65ea1a8b31335b239d",
+      "git_included": true
+    },
+    {
+      "path": "sim/monster-graph/test.js",
+      "bytes": 1775,
+      "sha256": "df153a40d50cfa8ed9eeeef676683580d0cb2b594c81bc0ba6b5bfa474d67bd7",
+      "git_included": true
+    },
+    {
+      "path": "sim/monster-state/index.js",
+      "bytes": 891,
+      "sha256": "687b2c6c74004619b4dc80e0a184dfb580ddcf44ed511a83ee95d7fcda0c3fd5",
+      "git_included": true
+    },
+    {
+      "path": "sim/monster-state/test.js",
+      "bytes": 1134,
+      "sha256": "8823491e1fe877691b61219748ef72ffc1c12d8a22df00026ee6bd2033498ab4",
+      "git_included": true
+    },
+    {
+      "path": "sim/mythology-pool/index.js",
+      "bytes": 873,
+      "sha256": "a85a54302c9f9a9ff4a23eeaaf7997854ac5f2e6bfaf3a073d9a4690edf39b33",
+      "git_included": true
+    },
+    {
+      "path": "sim/mythology-pool/test.js",
+      "bytes": 1561,
+      "sha256": "8284c48dd5981e8ba7f8b10c9dc7a0dbe3afa8f6a4496c1c48216e4b667f8cd7",
+      "git_included": true
+    },
+    {
+      "path": "sim/noise-event/index.js",
+      "bytes": 1408,
+      "sha256": "a3a465c2c9dfb7c979a81868b88a38133cb8c6ce909af9115e278d20f3e9721b",
+      "git_included": true
+    },
+    {
+      "path": "sim/noise-event/test.js",
+      "bytes": 3178,
+      "sha256": "438de13f36fed362b209bbbdb2d626713ff5033237e05c3619c55b5db73ad17e",
+      "git_included": true
+    },
+    {
+      "path": "sim/orphan-drops/index.js",
+      "bytes": 591,
+      "sha256": "d1c23eb7527c738244e4d8ef0911e908e696ac20f554aa4e2066730d0639d71e",
+      "git_included": true
+    },
+    {
+      "path": "sim/orphan-drops/test.js",
+      "bytes": 1970,
+      "sha256": "f5841613c35a90ba0586f0aba07b033889a53499d1de1c66a50593dae85f7cc3",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/Build-Outlines-20261110.md",
+      "bytes": 96447,
+      "sha256": "1823a4f6e5bd6aad9b225d5ac9d1e3d1b7341fc1d3cd67df4ae50fb84fecbea5",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/Build-Plan-Professions-Bodycam-Filter-20261111.md",
+      "bytes": 42370,
+      "sha256": "012695ad2fb971e854662e072aa39c8beb8487120d556eee5cbde8aed29bac16",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/CONTROL.md",
+      "bytes": 28174,
+      "sha256": "dfdd722cbb7ff13ffcd37090e9c9e19fb79e66d85434db9e50662d70843f8cd4",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/Part-2-Build-Branches-Update-20261110.md",
+      "bytes": 124711,
+      "sha256": "a89fb29a03bc9ec808b693c59a8d41d0c5e6ac980a82b24200fda720c0c68728",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-01-numbers/OVERSEER.md",
+      "bytes": 12903,
+      "sha256": "4836eadc7f1f66156202416d34ac2f6d472c4e02b6e992b05ff6d49749400b71",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-01-numbers/STATUS.json",
+      "bytes": 1205,
+      "sha256": "bcd9d1bbde337e7cbef1dd630226c111a08ec2002acdf35acf7f9e3acb56842c",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-01-numbers/index.js",
+      "bytes": 1933,
+      "sha256": "fd5d485b59d2212a6e86d31a95e70faf0fada14126afb4abbd1373a980c6d0f5",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-01-numbers/test.js",
+      "bytes": 6037,
+      "sha256": "a398c0d2f50228d45f533288e5a78c146eb7968a381288624dbc2302f96b7ac8",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-02-spells/OVERSEER.md",
+      "bytes": 9337,
+      "sha256": "4202f2785a273cff72dcb3560ff2e1ad9aa0df11445709f9bee76336d426af9f",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-02-spells/STATUS.json",
+      "bytes": 1664,
+      "sha256": "50495510a2b38cf3afb41586f2556eb285efc24600764bb684bc8f7ec7cd6d00",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-02-spells/index.js",
+      "bytes": 1584,
+      "sha256": "73b60a916397660f130c7ad2c5ab211e529ee5f646345293532925b61832c0a5",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-02-spells/test.js",
+      "bytes": 3915,
+      "sha256": "d6dc8074d5c58a831d0bf8b49119b3865eecd10687ffc921befd32c8d6b0cf7c",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-03-roguelite/OVERSEER.md",
+      "bytes": 11043,
+      "sha256": "93e4748373a82f11efecd47619cdba095e5857a4eb5178c1ba9db2b2847d566a",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-03-roguelite/STATUS.json",
+      "bytes": 3389,
+      "sha256": "84c3b0617d6cee6c0077beeda674b3ca58c1d838f9f5e9a450c0938d0cd183f9",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-03-roguelite/index.js",
+      "bytes": 18739,
+      "sha256": "e4eebc397f39ab32e421d48046521a56da42e2a795c37e73575a039fe7a02e7f",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-03-roguelite/test.js",
+      "bytes": 6346,
+      "sha256": "9572fc4886ae73762d5cc13000bc518aeb4fce87a93827107f33a21f8f4dd001",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-04-bosses/OVERSEER.md",
+      "bytes": 11203,
+      "sha256": "26955bbaddd0aad4b497523e0e4a279848cecb5099ccae0b7a1cf2c6927644b9",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-04-bosses/STATUS.json",
+      "bytes": 57,
+      "sha256": "00a25c74e1737c391760c95954dffd5408134d4051553a35f9249ef58a0b2ff1",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-04-bosses/index.js",
+      "bytes": 2307,
+      "sha256": "e174a15cebf3cc0b790fab297698030c67d55f736ab764ee83b2bf82e4633211",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-04-bosses/test.js",
+      "bytes": 5209,
+      "sha256": "d7d1958a53009b0bb0408ed571d51b5872c57693e41460965ad9665522f57c87",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-05-host/OVERSEER.md",
+      "bytes": 12049,
+      "sha256": "6451581f4c53fff7af6fa4276cb07c4f1672970462ecd85601320e57d2206bd2",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-05-host/STATUS.json",
+      "bytes": 15,
+      "sha256": "f8b6869f0bc72cfc55e6ecdfcaf1a3393dd792f6132ddeca239550bf96ae9807",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-05-host/index.js",
+      "bytes": 1820,
+      "sha256": "be852e300d0fc9cf55c19fc339cfbb0eaed948a176b5de34492ceafd2af37217",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-05-host/test.js",
+      "bytes": 2284,
+      "sha256": "df376a44a9c422337d1605df9a6c4580a43ec6a09aacd96373dfece3af76d57b",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-06-tv/OVERSEER.md",
+      "bytes": 13646,
+      "sha256": "bd04af26216f67216909d38bb8452840c87277a2dd287a9f88d98ed3d08b045f",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-06-tv/STATUS.json",
+      "bytes": 1572,
+      "sha256": "6966fa369db3ec12c9f638d931c4cf073956ff0b332596849ae104ca8eb619ea",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-06-tv/index.js",
+      "bytes": 1476,
+      "sha256": "8dc112d1c0becc3f52c6334506a0d979196f0196794cfb1f477b7441685fc05c",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-06-tv/test.js",
+      "bytes": 6002,
+      "sha256": "f6815f724a4f551ce6c9103ae7a0ec61381f9c0d8ef1b0d4944de84a2bbac0b4",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-07-accessibility/OVERSEER.md",
+      "bytes": 11228,
+      "sha256": "8333c953d33c9df2fe4e37688d26109f66d8e9a6e60a4eae7c48ce34e8a5abe0",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-07-accessibility/STATUS.json",
+      "bytes": 954,
+      "sha256": "5525b6f334844f460819dee11dec485e1a0077d958f7cb9cbc55b86b736fa5ae",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-07-accessibility/index.js",
+      "bytes": 650,
+      "sha256": "b8c550f8538cf551dbea91194219eb652fb49bedd6dcb4badff349023d9b44d7",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-07-accessibility/test.js",
+      "bytes": 2033,
+      "sha256": "c29d4d6cee8b9a645e854e1222b4ab8707c67ea7f9b06e3042103b3671bcd066",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-08-space/OVERSEER.md",
+      "bytes": 11403,
+      "sha256": "e7f4822f079bd3ab832b7f001133f1919e61c824664174704353122eead64d8f",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-08-space/STATUS.json",
+      "bytes": 166,
+      "sha256": "15c8e666c782916fc23f6370866c74968e1fef61fba0fe947dfdfc59fba3f518",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-08-space/index.js",
+      "bytes": 796,
+      "sha256": "573634b81f1543d944bcb003d02c1cfb32d8d2c60d36a9c17ed71d995a876267",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-08-space/test.js",
+      "bytes": 1054,
+      "sha256": "ebaabe8b94b32be97f3103c91dba6ffc0a1122733f64c5a5355cf426d617b458",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-09-minotaur/OVERSEER.md",
+      "bytes": 13922,
+      "sha256": "66fed25502f156c5923d2d1dfa6fed147afc2aabc6fcf5f1cf3b9420e41d292e",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-09-minotaur/STATUS.json",
+      "bytes": 1177,
+      "sha256": "bd74f4a91a7154b0b6800da0f5e53c86db4a2361b0f33c4836a13e09dad0a00f",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-09-minotaur/index.js",
+      "bytes": 2716,
+      "sha256": "38cc0052aa00cf54a82b2c47ea7fccef0534a33e9ed9f43953b265d34c95b22a",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-09-minotaur/test.js",
+      "bytes": 888,
+      "sha256": "5d2e36cb2b4376c21295fdd55eab803f5f925131a58c2a3d8425552daec2d5a6",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-10-altars/OVERSEER.md",
+      "bytes": 12385,
+      "sha256": "a23e77a9810898d61a77f6a418d3edea515f2c97ae84972df3b42f548ca7214a",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-10-altars/STATUS.json",
+      "bytes": 19,
+      "sha256": "1e8b6b45383e4c5b3118e18de5e905453eefe5eb4182a2396d165bc27ebde3e9",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-10-altars/index.js",
+      "bytes": 1499,
+      "sha256": "977df2cbe37f8a924eb8cd8bd51af921f198218430fcf6dc47a669486fe0e158",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-10-altars/test.js",
+      "bytes": 1413,
+      "sha256": "a9119ce885c5855179c5d9d08ba4cdfb1f40785ff053e2c809d8d3f12952450a",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-11-multi-use/OVERSEER.md",
+      "bytes": 12723,
+      "sha256": "36d6203744360160edb33edb73a01fc791355940b74746642129856365ef4189",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-11-multi-use/STATUS.json",
+      "bytes": 57,
+      "sha256": "00a25c74e1737c391760c95954dffd5408134d4051553a35f9249ef58a0b2ff1",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-11-multi-use/index.js",
+      "bytes": 1777,
+      "sha256": "b57036a5bcd7dd980621a4c4633a0d3350397d8c650b222e7aa07f3b8e6b7800",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-11-multi-use/test.js",
+      "bytes": 6425,
+      "sha256": "94cee26e265f8b8ba0cf6f515febe722540ca46b1c45308622a3b913b10379df",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-12-weapons/OVERSEER.md",
+      "bytes": 12511,
+      "sha256": "d68865f0b20456e11f7c512aa39bd5f4d2fd1085473fc772c30a9dce0d12c435",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-12-weapons/STATUS.json",
+      "bytes": 19,
+      "sha256": "1e8b6b45383e4c5b3118e18de5e905453eefe5eb4182a2396d165bc27ebde3e9",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-12-weapons/index.js",
+      "bytes": 4271,
+      "sha256": "56f3f1a9e5d4c2a513294960c145089d00f147e585a2d41fc5760a1198b4118f",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-12-weapons/test.js",
+      "bytes": 855,
+      "sha256": "eaed7bbbd31277c3ae5929771775a38035307cb75e4b6493c82ad5af256945b8",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-13-animation/OVERSEER.md",
+      "bytes": 12805,
+      "sha256": "73d43ec85a4421026dcfc3da6fb1fa21b70883d7a5cb59821cc34ae9324b0a25",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-13-animation/STATUS.json",
+      "bytes": 183,
+      "sha256": "b2e1ffe63011d51528de6c0c2f9180461db97337f95d423b9888bc4fc04e0013",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-13-animation/index.js",
+      "bytes": 180,
+      "sha256": "43257580d72bace8a02a3a23edd5762dd12a54920c6bddf39e24472ae93c8401",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-13-animation/test.js",
+      "bytes": 320,
+      "sha256": "62741497d480dd7ab602b207c3771335b18c58251e4c453bb8c31e9e7d09fc59",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-14-mystery-box/OVERSEER.md",
+      "bytes": 9396,
+      "sha256": "be870bf0224c27b036cb870534b75cc5ccc547d8c3b491a25b7838a44ccc0071",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-14-mystery-box/STATUS.json",
+      "bytes": 3783,
+      "sha256": "d427a76819f7711867777c0d6de10dd07529ca0b3ad5bb40d3de2ad8a9753faf",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-14-mystery-box/index.js",
+      "bytes": 6607,
+      "sha256": "af3a309b125b81d074f7174fc2f48e029dd5aa08ae0aa6bdb8d0b95f3e5a0f65",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-14-mystery-box/test.js",
+      "bytes": 2797,
+      "sha256": "a9e37f65ca9fa2d0c50667671f0e5ea7476fb46ccc8a4166bcb7e62f95cda056",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-15-buff-fold/OVERSEER.md",
+      "bytes": 12218,
+      "sha256": "ff312be5a169ddf1799adb42ae104a093ec8d277746fca85a8af30371b6ba9b8",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-15-buff-fold/STATUS.json",
+      "bytes": 126,
+      "sha256": "d3f2d31899d96ae2ccfc365999d9b7d26374cddf382ee63257997a8dec90ed30",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-15-buff-fold/index.js",
+      "bytes": 2210,
+      "sha256": "5c795ebdb1a880c08ef51292d9b17e26187f0694d5d796915177bbd5886ca9d8",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-15-buff-fold/test.js",
+      "bytes": 592,
+      "sha256": "59bc5d15768416a94da765a5b77fbb15bd3dff53c79a4e487efc96663be283ec",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-16-l-formation/OVERSEER.md",
+      "bytes": 12476,
+      "sha256": "ec2b9f21e329d3b66666883510415ebc92e955bb40ba3bf6d24bbf9c07b7c95c",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-16-l-formation/STATUS.json",
+      "bytes": 57,
+      "sha256": "00a25c74e1737c391760c95954dffd5408134d4051553a35f9249ef58a0b2ff1",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-16-l-formation/index.js",
+      "bytes": 1406,
+      "sha256": "d2753cc138151d5450b96d8574a0a0916c882d084a7dc46e473029b54b92825f",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-16-l-formation/test.js",
+      "bytes": 4650,
+      "sha256": "fd95bb93105725afffe0805fda4fc0de076480a2878eb5cba126e956ae17619d",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-17-gates/OVERSEER.md",
+      "bytes": 11211,
+      "sha256": "b1fbc36860b28df7f95b84944ea7012a8fc11fb4c9b8fe04998cb1cd84b0fb2e",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-17-gates/STATUS.json",
+      "bytes": 108,
+      "sha256": "8a1d9a4a5c62b7b5d555947c6a4b8cb2c8b630c4ad344812c0f60b011b529699",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-17-gates/index.js",
+      "bytes": 673,
+      "sha256": "c274033dfb38291c037344c658337f1d13a85c845188580f22adfb79e724fedc",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-17-gates/test.js",
+      "bytes": 1421,
+      "sha256": "34121f9f31abdc5a155f2374fd8f78bccc394a49e0007eaa086cfb063e91caf9",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-18-professions/STATUS.json",
+      "bytes": 150,
+      "sha256": "f95800b1f1b3f0fd04a5e40e6b4e371a6637436fed90e1d48d75d07da4e32147",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-18-professions/index.js",
+      "bytes": 5880,
+      "sha256": "e643a82aff8658e4e5911ba62be9f7c28710a745ddc4fd9a9d2dfd1b76a9f099",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-18-professions/test.js",
+      "bytes": 6925,
+      "sha256": "1ea37ecc21a750ab3f6b608f5aed6236c1585b102dca08b8fa7d0d63f79b1dc2",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-19-bodycam/OVERSEER.md",
+      "bytes": 9601,
+      "sha256": "73000f5899b10fb5509d7a6d58fbe6d1976d58ac444de58afafceed4e5c42c06",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-19-bodycam/STATUS.json",
+      "bytes": 158,
+      "sha256": "3a524516b4573b936916c8b42b316d37431f1a09afbf40f5063d688681363781",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-19-bodycam/index.js",
+      "bytes": 1635,
+      "sha256": "339da5c42337b3ff2e5a4480b0198d7939a751473317989b034d5aee191dafa7",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/b2-19-bodycam/test.js",
+      "bytes": 3069,
+      "sha256": "d4d4d656a556cff7a19353dd176745635bb6ee21cfdcb57680b776d433a4c3fa",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/files/Part-2-Build-Branches-Update-20261110.md",
+      "bytes": 124711,
+      "sha256": "a89fb29a03bc9ec808b693c59a8d41d0c5e6ac980a82b24200fda720c0c68728",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/hidden_files/decisions-20261110-user-locks.md",
+      "bytes": 90029,
+      "sha256": "6774c3c0a11b58d4470d70a093b4c0475baaab90cf8cb2f20e0e7e637a023d6b",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-01-roguelite-fleshed-20261110.md",
+      "bytes": 74532,
+      "sha256": "4b5a0d09014e98151d45c0cdfebadca5c19d93a03e8856bccac917184be341fb",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+      "bytes": 112632,
+      "sha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-03-host-tools-lobby-fleshed-20261110.md",
+      "bytes": 87994,
+      "sha256": "098c9ceedb961d0998b31a2496d878ae50dd5958b07ee51a20501b5b4b4bfb12",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-04-tv-app-postgame-fleshed-20261110.md",
+      "bytes": 81710,
+      "sha256": "b5be6cd935f7db0d021c4a53903143c9776cabd6b53383c70e9ae2cfaf67909c",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-05-accessibility-fleshed-20261110.md",
+      "bytes": 105854,
+      "sha256": "4adf19979f18e613b8c421a14d897074507b48aa090fb37ca43e2a674cd8cb89",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-06-space-axis-fleshed-20261110.md",
+      "bytes": 103682,
+      "sha256": "88516c8b3ac6e0f72263e2df4fd950e5ebab37ae67ee88c95fd6aaa802f7a664",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-07-haunt-recipe-minotaur-fleshed-20261110.md",
+      "bytes": 84514,
+      "sha256": "9c2f5afa1502c37cb264eacd75da6ca94f0549dd3d5938292510a3dcfed99052",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-08-altars-stems-fleshed-20261110.md",
+      "bytes": 74446,
+      "sha256": "8a262023231cf2eee5fe3cf936c4b6aafce49bd74f8a39e1a80239729d3c14ba",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-09-multi-use-followups-fleshed-20261110.md",
+      "bytes": 62010,
+      "sha256": "a88232489e7fc5dffa9b54eaac0e39955c059b0fb1f46e9f79c0420803bb5314",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-10-weapon-gap-items-fleshed-20261110.md",
+      "bytes": 71270,
+      "sha256": "64a37f2fa2914f2d6c8c39df0be6ddf755ea9d1fbda8ea57b2ff75b01564806a",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-11-animation-authoring-fleshed-20261110.md",
+      "bytes": 157112,
+      "sha256": "e1f5628ada691f99fc625ac7ec0fd85619fe04bf5a95a28cbccdb45ee2b89b69",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-12-numbers-leftovers-20261110.md",
+      "bytes": 41195,
+      "sha256": "5a88574c7fb67f0e4c995cdfd61bf745ff5589ab8b83f6e4a3baa0385b3d0e79",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-13-mystery-box-fleshed-20261110.md",
+      "bytes": 47676,
+      "sha256": "eac30b7e3c09a4d5f6a2a3786370da7ad6cddd4bc71c244c073ad79320c3415a",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+      "bytes": 97029,
+      "sha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-15-3d-asset-gaps-20261110.md",
+      "bytes": 26674,
+      "sha256": "f6ce4609151517f3ecc1767dc22f6cd1e14d0a0e986f61481273b0b61c28613b",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-16-spells-open-locks-20261110.md",
+      "bytes": 46242,
+      "sha256": "9541e6eaae8615bfd8fe230b6a9c3af9d080f51183d8ca8dd487255a61abb130",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-17-small-locks-bundle-20261110.md",
+      "bytes": 35377,
+      "sha256": "ee3a38ac72acfa1f9f85a0e5e5d4401ee5004031b8d48e5a2e828fea7741d94c",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-18-build-gates-c2-20261110.md",
+      "bytes": 46451,
+      "sha256": "4aead89808b8395f0a3a44fc132b52904fab663a464821f44326f24b5c83df09",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-19-tv-room-shop-access-flags-20261110.md",
+      "bytes": 33736,
+      "sha256": "46e27cb7a9d5d2ab986a15c50aa9eb1210a9ad5b7cd0dd184d203fb8c7fc7227",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-20-economy-progression-20261110.md",
+      "bytes": 65101,
+      "sha256": "d3c2d1acdd1db346d612a02c47afe4e6003d9d4f0d44b9da0d2cfe6bc494f353",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/hidden_files/merge-report-20261110-gap-wave.md",
+      "bytes": 49906,
+      "sha256": "b419368a74e06ac209241d02b8fd445a444e665d86499a6a19f3ae3a640f61b9",
+      "git_included": true
+    },
+    {
+      "path": "sim/part2/hidden_files/part-2-update-20261110.md",
+      "bytes": 124711,
+      "sha256": "a89fb29a03bc9ec808b693c59a8d41d0c5e6ac980a82b24200fda720c0c68728",
+      "git_included": true
+    },
+    {
+      "path": "sim/party-economy/index.js",
+      "bytes": 351,
+      "sha256": "f945cba1ec8e10a95b8b32a90bf6f2e5309e3799d0ff335067d0f02bf2625358",
+      "git_included": true
+    },
+    {
+      "path": "sim/party-economy/test.js",
+      "bytes": 980,
+      "sha256": "ee17f1423b4e566b0784cbdd972879a57c386e6c447994c1b051baa14b5b30ed",
+      "git_included": true
+    },
+    {
+      "path": "sim/phase1-anchor/fixtures.json",
+      "bytes": 4851,
+      "sha256": "659fa787364a0a7fe07d50e11c65dea5907a943e20d001874cfe0222b9036d75",
+      "git_included": true
+    },
+    {
+      "path": "sim/phase1-anchor/test.js",
+      "bytes": 3296,
+      "sha256": "e5dcb996b7808b9f5434360b69487b0eef786de22b77bccc938615feca77e95e",
+      "git_included": true
+    },
+    {
+      "path": "sim/phase1-anchor/validator.js",
+      "bytes": 1642,
+      "sha256": "bd58d560bc118f73f3df676db4473c239821378f96b20fd4c81e92abdcd09053",
+      "git_included": true
+    },
+    {
+      "path": "sim/professions/professions.json",
+      "bytes": 20532,
+      "sha256": "fa948b81347f967205099dc08a054eefbe6b67a86994f18f8cea28663a15591e",
+      "git_included": true
+    },
+    {
+      "path": "sim/scream-meter/OVERSEER.md",
+      "bytes": 7281,
+      "sha256": "cf6c0eae5536ebdbaec6f941d4bdb0c34ee190627718bfc4e78b571173bb971e",
+      "git_included": true
+    },
+    {
+      "path": "sim/scream-meter/STATUS.json",
+      "bytes": 130,
+      "sha256": "44f11a07d59510e1f7244a70ac006a29f0341d47b278886ca4a0dd5a68e927f1",
+      "git_included": true
+    },
+    {
+      "path": "sim/scream-meter/index.js",
+      "bytes": 908,
+      "sha256": "cd6003c7b033791496d8de583661d7a0459691d480a2d50d32f491a18eac7f25",
+      "git_included": true
+    },
+    {
+      "path": "sim/scream-meter/test.js",
+      "bytes": 3709,
+      "sha256": "ff52ae96b25f06ce1a26bf444af83f035a7160e1e4b6a1fd314dbef1b425e720",
+      "git_included": true
+    },
+    {
+      "path": "sim/secret-stripper/index.js",
+      "bytes": 508,
+      "sha256": "818d8ad0dca75d67815e3ac2957fb9e61ac4431ad00f8175bbb0c3cf853434e7",
+      "git_included": true
+    },
+    {
+      "path": "sim/secret-stripper/test.js",
+      "bytes": 1698,
+      "sha256": "868ffece6704018ac38d716a0755d33eef03d20d6eba208f2f0af61ec5cd1ed3",
+      "git_included": true
+    },
+    {
+      "path": "sim/shop-structure/index.js",
+      "bytes": 859,
+      "sha256": "8b35518d4bc18cdaa02596198ae099166c08172d9b67a2059ff622d5cb104ef3",
+      "git_included": true
+    },
+    {
+      "path": "sim/shop-structure/test.js",
+      "bytes": 1727,
+      "sha256": "e02cc852883f458ea261f95129847eb1f5359933ec0b43a166ea089248d3d68a",
+      "git_included": true
+    },
+    {
+      "path": "sim/shop/shop.js",
+      "bytes": 860,
+      "sha256": "69eec7d7427320728dd5447c562c42162d1d06eb5db9afc657054bbc25573aef",
+      "git_included": true
+    },
+    {
+      "path": "sim/shop/test.js",
+      "bytes": 3101,
+      "sha256": "1b071c616fbb5fb21498a3b1b27d5f89bad27b627398b83bf6f75eaa70780932",
+      "git_included": true
+    },
+    {
+      "path": "sim/spawn-pacing/index.js",
+      "bytes": 421,
+      "sha256": "15406153062a62ac50715abd4275abd5e26a8486296bf529aeb9547deb7f2835",
+      "git_included": true
+    },
+    {
+      "path": "sim/spawn-pacing/test.js",
+      "bytes": 1793,
+      "sha256": "274a01cfabc986a55275312d2e3559d7f1dee9bae85b5325b18adba037afc10d",
+      "git_included": true
+    },
+    {
+      "path": "sim/stowed-inert/index.js",
+      "bytes": 707,
+      "sha256": "b86c8e2dfd7f1465a1a8770a5f103c54f07ae8c776844039be6af4b024dac841",
+      "git_included": true
+    },
+    {
+      "path": "sim/stowed-inert/test.js",
+      "bytes": 1267,
+      "sha256": "0392f817afe7159f7189247b8d91154d72e13b84730bd61a25aae17dcb0b334f",
+      "git_included": true
+    },
+    {
+      "path": "sim/tutorial-scares/index.js",
+      "bytes": 916,
+      "sha256": "196677fa7f78e46dc017d9fcf749f08406c02c740380845a4cae23ed9206e9b6",
+      "git_included": true
+    },
+    {
+      "path": "sim/tutorial-scares/test.js",
+      "bytes": 1601,
+      "sha256": "a4304a6c19ccc15947ad5f397bc23b91d218e670463e91f9319ee44d4e7d09ac",
+      "git_included": true
+    },
+    {
+      "path": "sim/tv-room/index.js",
+      "bytes": 354,
+      "sha256": "635038fa486a566ab11ae3a069cd91841764873fa1b2b5fc6ae366b1155658ce",
+      "git_included": true
+    },
+    {
+      "path": "sim/tv-room/test.js",
+      "bytes": 665,
+      "sha256": "81b121b1ee7d5cf3f29eb8f1a706d39e557c658dabece0e1dbe243a61620c07f",
+      "git_included": true
+    },
+    {
+      "path": "sim/visual-frame/index.js",
+      "bytes": 1291,
+      "sha256": "fcc0cfe5f9c10097e0236f84e4886c57455b2a5407b5b7b572dc05060417ffd9",
+      "git_included": true
+    },
+    {
+      "path": "sim/visual-frame/test.js",
+      "bytes": 2862,
+      "sha256": "9f0b6c364291dd8d42f791f395a3be41f9717b3ede79981d6faca20f7bea6703",
+      "git_included": true
+    },
+    {
+      "path": "sim/volume-buttons/index.js",
+      "bytes": 572,
+      "sha256": "7559fad9426ad40cfebbd28fd473b4f73f63fa51f888359b88215d071af7f98e",
+      "git_included": true
+    },
+    {
+      "path": "sim/volume-buttons/test.js",
+      "bytes": 1337,
+      "sha256": "81f42b7e456ff000c323d586734d2fd82b57432c3746c7a1402f5abc29fb7420",
+      "git_included": true
+    },
+    {
+      "path": "sim/weapon-tier/test/tierMultiplier.test.mjs",
+      "bytes": 708,
+      "sha256": "fa4eeef9301c66f8c5e4dfdf5ac0e27e3dae872297d42b2cb6a55f27de43ffb0",
+      "git_included": true
+    },
+    {
+      "path": "sim/weapon-tier/tierMultiplier.js",
+      "bytes": 668,
+      "sha256": "fb059caf03415ea6702cc8e5cefc1f9aab8bd86793c6b5a8f486b57c5565da6b",
+      "git_included": true
+    },
+    {
+      "path": "tools/haunt-dev.cjs",
+      "bytes": 8095,
+      "sha256": "cc36811b9653219c19b8afe1ec54e111175bfe7339eacbc725427d58ff187a1b",
+      "git_included": true
+    },
+    {
+      "path": "tools/haunt-dev.test.cjs",
+      "bytes": 1837,
+      "sha256": "c24b3773b817a0c6fc206978db3bb0c57ee7527279e8cccc66e38a7867022ea9",
+      "git_included": true
+    },
+    {
+      "path": "tools/haunt-regression.cjs",
+      "bytes": 7743,
+      "sha256": "c3a0ed78fc144d141151964851fcc7ebdde82162ac079aae9571c68da09ffba4",
+      "git_included": true
+    },
+    {
+      "path": "tools/haunt-regression.test.cjs",
+      "bytes": 1501,
+      "sha256": "586dd2fb3e10e4d845f1106677309dafe92673577867d8dc09c9273435efcd5d",
+      "git_included": true
+    },
+    {
+      "path": "tools/haunt-room-plan.browser.test.cjs",
+      "bytes": 6283,
+      "sha256": "ab4ecfcd24800d2ba90b62086a09217a80d0bb3cce4c885d0b774c585f882cde",
+      "git_included": true
+    },
+    {
+      "path": "tools/haunt-room-plan.cjs",
+      "bytes": 8014,
+      "sha256": "9bc076c9035f86fef53b2a0be00906e3018718a55f593dd71f51fbac5ee941e7",
+      "git_included": true
+    },
+    {
+      "path": "tools/haunt-room-plan.test.cjs",
+      "bytes": 1737,
+      "sha256": "18c9bf0bd50bab3f565c2dd1ee61a0978abe14751eab5f483ddf8f5c849a715f",
+      "git_included": true
+    },
+    {
+      "path": "tools/haunt-source.cjs",
+      "bytes": 2393,
+      "sha256": "556ea10ee4f43e58cbb946075092c78c68295c8f15215cb17890b8558cc37b67",
+      "git_included": true
+    }
+  ]
+}

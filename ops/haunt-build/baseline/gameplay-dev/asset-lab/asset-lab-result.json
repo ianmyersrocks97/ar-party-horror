@@ -1,0 +1,57 @@
+﻿{
+    "timestampUtc":  "2026-11-15T10:13:20.9945797Z",
+    "checks":  {
+                   "framing":  64,
+                   "browserErrors":  0,
+                   "failed":  0,
+                   "total":  84,
+                   "passed":  84
+               },
+    "evidence":  {
+                     "screenshots":  [
+                                         "review-evidence/desktop-skeleton.png",
+                                         "review-evidence/desktop-cat.png",
+                                         "review-evidence/mobile-layout.png"
+                                     ],
+                     "report":  "review-evidence/overseer-review.json"
+                 },
+    "verifiedBy":  "Parent overseer independent rerun and source review",
+    "workerReportedChecks":  17,
+    "run":  {
+                "exitCode":  0,
+                "command":  "node overseer-review.mjs",
+                "cwd":  "D:/AR-Party-Horror/gameplay-dev/asset-lab",
+                "log":  "review-evidence/parent-final.log"
+            },
+    "parentCorrections":  [
+                              "Actual projected-bounds checks exposed incorrect framing in24desktopviews despite original17green checks. Camera fit now uses bothFOVs andUI margins.",
+                              "Active-preview pause/reduced-motion checks exposed continuing procedural motion; fixed elapsed-time pause, finite deterministic motion and cancellation.",
+                              "Restored source helper byte identity; deduplicated resource cleanup; removed test-specific early render and reset stale readiness."
+                          ],
+    "limitations":  [
+                        "No physical phone check",
+                        "Unity integration pending",
+                        "Fixed2048shadowmap; phone thermal/GPU behavior unmeasured",
+                        "simple-test.mjs is diagnostic, excluded from acceptance"
+                    ],
+    "originalClaimsWithdrawn":  [
+                                    "All 8 assets load correctly â€” superseded by verified identity checks with animation counts",
+                                    "Views/preview OK after clicks â€” superseded by causal model transform and camera change verification",
+                                    "Camera probe returns null â€” superseded by per-model bounds-fitted views and transform checks",
+                                    "Readiness never reset â€” fixed: readiness now tied to modelRendered flag after actual render",
+                                    "Screenshots may capture previous asset â€” fixed: readyAfterRender verification ensures current model rendered"
+                                ],
+    "hashes":  {
+                   "index.html":  "f756cfa98cf3b46cd7ae0a9d9f022c7ce8738f87a8f7731433c247f58203f090",
+                   "README.md":  "2f2d2d52f5d3ecfe3c6dc635717c1909195dd4dae7a05b2648bde67e4e479e3d",
+                   "overseer-review.mjs":  "af5cef6ced712dd3e5da07c7587ad6a1a655dfb640a935727c3cfc44c405898f",
+                   "motion.mjs":  "bae46024b599755c1aa1e53ec6bdafa41f7aae26a32a135e206fcb2f49766bf1",
+                   "viewer.mjs":  "14f2f606baea5dec194c19b1427316a97cbe5f6e4b15282d40dff66a1dea27c0"
+               },
+    "preparedSourceFiles":  {
+                                "hashMismatches":  0,
+                                "note":  "Original camera helper restored; dynamic views update shared definitions in viewer.mjs.",
+                                "count":  22
+                            },
+    "qualification":  "Accepted as isolated browser asset lab on tested desktop and emulated390pxviewport; no Unity/phone/AR acceptance."
+}

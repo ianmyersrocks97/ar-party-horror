@@ -1,0 +1,84 @@
+{
+  "module": "b2-03-roguelite",
+  "name": "Roguelite Layer Configuration",
+  "version": "2026-11-10",
+  "status": "DRAFT — all work in this file is DRAFT. Nothing here is user-locked unless marked LOCKED with its source cited.",
+
+  "lockedBySectionR": true,
+
+  "exports": {
+    "modes": "jackbox one-shot has zero persistence; roguelite persists XP, level, earned currency, unlocks, belief levels, profession tiers. Coins persist only within the night.",
+    "xpAtDebrief": true,
+    "performanceCapPerHaunt": 200,
+    "traitorCapT04PerHaunt": 50,
+    "heroMaxPerHaunt": 525,
+    "traitorMaxPerHaunt": 475,
+    "levelGates": [5, 10],
+    "pacing": "L5 about 6 haunts / 2 nights, L10 about 24 haunts / 7 nights, labeled approximate",
+    "ecUnlocks": { "1": 500, "5": 1500, "10": 3000 },
+    "currencyName": null,
+    "currencyRecommendation": { "name": "Nightmares", "status": "PROPOSED" },
+    "N01ScaresRejected": true,
+    "memoriesChangeStats": false,
+    "scaresChangeStats": false,
+    "stockpileAcrossRuns": false,
+    "equipmentSlotsStart": 2,
+    "equipmentSlotsCap": 5,
+    "slotsStatus": "DRAFT",
+    "draculaStarterException": null,
+    "memoriesKinds": 5,
+    "scaresKinds": 5,
+    "oneLineTest": "if a cross-run effect would still work when read aloud as a sentence on the back of the player card, it is a memory or a scare. If it needs a number, an item, or a slot to work, it is a stockpile and it is banned.",
+    "stockpileBanCount": 9,
+    "bossBuildupTiers": 4,
+    "ecPacingProvided": true,
+    "simPassClaimed": false,
+    "livePassClaimed": false
+  },
+
+  "dependencies": {
+    "b2-01": "XP scale resolved by §R — this branch no longer waits on it"
+  },
+
+  "blockersUserToDecide": [
+    "currency name pick (8 options, N-02 Nightmares recommended, N-01 ruled out by collision)",
+    "EC vs Level binding gate (merge C8): which win rate does the design target?",
+    "dracula starter-genre exception (H6 Options A vs B)",
+    "full-collection horizon (~151,000 EC, ~216–378 nights) — is that intended?",
+    "mode-switching free/unlimited?",
+    "traitor XP diminishing",
+    "flipped dead players earn XP?",
+    "nightly XP cap",
+    "reshuffle token carry-over",
+    "belief levels global vs per-religion pool",
+    "mid-haunt level-ups",
+    "permadeath (assumed no)",
+    "scare clears on one win vs two vs never",
+    "hidden slot starts empty vs with a remembered item",
+    "party boss tier = highest vs average vs host's"
+  ],
+
+  "references": {
+    "c6CostTable": "C6 §2–§6, DRAFT values, quoted verbatim",
+    "numbersLock20261110": "§R numbers lock (shop prices 50/30/40/60/20, affinity L1+10%/L2+20%/L3+30%, etc.)",
+    "rogueLayerBase": "roguelite-layer-20261110.md (B2-03 base)",
+    "gapLane01": "gap-lane-01-roguelite-fleshed-20261110.md (L01 roguelite layer)"
+  },
+
+  "doNot": [
+    "Do not pick the currency name.",
+    "Do not edit the masters.",
+    "Do not lock numbers.",
+    "Do not rename the user's names or mechanisms.",
+    "Do not invent physical items.",
+    "Do not invent URLs.",
+    "Do not let anything persistent change a stat."
+  ],
+
+  "tests": {
+    "run": "node --test test.js from D:\\AR-Party-Horror\\sim\\part2\\b2-03-roguelite\\",
+    "framework": "node:assert/strict",
+    "forbidden": ["process.exit", "npm", "commits", "phone/", "host/"],
+    "expected": "all tests pass when run from the module folder"
+  }
+}

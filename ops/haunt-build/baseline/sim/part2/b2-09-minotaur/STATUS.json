@@ -1,0 +1,28 @@
+{
+  "testExit": 0,
+  "title": "The Tribute Is Due",
+  "genreIndex": 7,
+  "archetypeIndex": "A8",
+  "game": "Scavenger Hunt",
+  "noTraitor": true,
+  "minotaur": true,
+  "recipeSteps": 7,
+  "proposedSteps": true,
+  "winType": "delivery",
+  "tributeCount": 10,
+  "fellingBuysWindow": true,
+  "fellingWindowBlocked": true,
+  "fellingWindowDecision": null,
+  "counters": ["D11", "D61", "D01/D02/D23", "D04", "D15", "D13", "D31", "D32", "D190", "D50", "D76", "D94", "D107", "D116", "D177", "D196", "E07"],
+  "counterNotes": {
+    "d107": "D107 is the Airline Route Chart (Flat Earther), NOT the Pentagram (D117)"
+  },
+  "mechanics": {
+    "tributeCircuit": "vibration-ping tribute circuit, Leviathan low hearing",
+    "labyrinthMemory": "thread-route memory, sourced 2-nodes/15s search budget kept as written",
+    "tributeDoors": "Prep door draft, Steps-only cost PROPOSED"
+  },
+  "multiUseItems": ["D11 Ganesh Statue", "and the rest"],
+  "tvRoom": "between rounds only for shop (LOCKED prices) and the 40-coin mystery box (PROPOSED); crafting table usable in any phase per LOCKED C23 with the 19s channel as throttle; tribute door PROPOSED NOT in the TV room",
+  "status": "PASS"
+}

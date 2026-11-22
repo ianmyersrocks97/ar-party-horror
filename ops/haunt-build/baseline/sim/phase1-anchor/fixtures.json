@@ -1,0 +1,150 @@
+{
+  "valid": {
+    "partyId": "party-001",
+    "roomId": "room-living",
+    "version": "1.0",
+    "anchors": [
+      {
+        "id": "anchor-001",
+        "room": "living",
+        "archetype": "door",
+        "pose": { "position": [1.0, 0.0, 2.0], "rotation": [0, 0, 0, 1] },
+        "size": [2.0, 0.9, 0.1],
+        "confidence": 0.95,
+        "allowedHaunts": ["spirit-001"],
+        "noGo": false
+      },
+      {
+        "id": "anchor-002",
+        "room": "living",
+        "archetype": "window",
+        "pose": { "position": [3.0, 0.0, 4.0], "rotation": [0, 0, 0, 1] },
+        "size": [1.5, 1.2, 0.1],
+        "confidence": 0.92,
+        "allowedHaunts": ["spirit-002"],
+        "noGo": true
+      },
+      {
+        "id": "anchor-003",
+        "room": "living",
+        "archetype": "mirror",
+        "pose": { "position": [5.0, 0.0, 1.0], "rotation": [0, 0, 0, 1] },
+        "size": [1.0, 1.5, 0.05],
+        "confidence": 0.88,
+        "allowedHaunts": ["spirit-003"],
+        "noGo": false
+      },
+      {
+        "id": "anchor-004",
+        "room": "living",
+        "archetype": "vent",
+        "pose": { "position": [2.0, 0.0, 5.0], "rotation": [0, 0, 0, 1] },
+        "size": [0.3, 0.3, 0.6],
+        "confidence": 0.97,
+        "allowedHaunts": ["spirit-004"],
+        "noGo": false
+      },
+      {
+        "id": "anchor-005",
+        "room": "living",
+        "archetype": "corner",
+        "pose": { "position": [4.0, 0.0, 3.0], "rotation": [0, 0, 0, 1] },
+        "size": [0.5, 0.5, 0.5],
+        "confidence": 0.91,
+        "allowedHaunts": ["spirit-005"],
+        "noGo": false
+      }
+    ]
+  },
+
+  "too_many_anchors": {
+    "partyId": "party-002",
+    "roomId": "room-kitchen",
+    "version": "1.0",
+    "anchors": [
+      { "id": "a1", "room": "kitchen", "archetype": "door", "pose": { "position": [0,0,0], "rotation": [0,0,0,1] }, "size": [1,1,1], "confidence": 1, "allowedHaunts": [], "noGo": false },
+      { "id": "a2", "room": "kitchen", "archetype": "window", "pose": { "position": [0,0,0], "rotation": [0,0,0,1] }, "size": [1,1,1], "confidence": 1, "allowedHaunts": [], "noGo": false },
+      { "id": "a3", "room": "kitchen", "archetype": "mirror", "pose": { "position": [0,0,0], "rotation": [0,0,0,1] }, "size": [1,1,1], "confidence": 1, "allowedHaunts": [], "noGo": false },
+      { "id": "a4", "room": "kitchen", "archetype": "vent", "pose": { "position": [0,0,0], "rotation": [0,0,0,1] }, "size": [1,1,1], "confidence": 1, "allowedHaunts": [], "noGo": false },
+      { "id": "a5", "room": "kitchen", "archetype": "corner", "pose": { "position": [0,0,0], "rotation": [0,0,0,1] }, "size": [1,1,1], "confidence": 1, "allowedHaunts": [], "noGo": false },
+      { "id": "a6", "room": "kitchen", "archetype": "door", "pose": { "position": [0,0,0], "rotation": [0,0,0,1] }, "size": [1,1,1], "confidence": 1, "allowedHaunts": [], "noGo": false }
+    ]
+  },
+
+  "duplicate_archetype": {
+    "partyId": "party-003",
+    "roomId": "room-bed",
+    "version": "1.0",
+    "anchors": [
+      { "id": "a1", "room": "bed", "archetype": "door", "pose": { "position": [0,0,0], "rotation": [0,0,0,1] }, "size": [1,1,1], "confidence": 1, "allowedHaunts": [], "noGo": false },
+      { "id": "a2", "room": "bed", "archetype": "door", "pose": { "position": [0,0,0], "rotation": [0,0,0,1] }, "size": [1,1,1], "confidence": 1, "allowedHaunts": [], "noGo": false }
+    ]
+  },
+
+  "missing_noGo": {
+    "partyId": "party-004",
+    "roomId": "room-hall",
+    "version": "1.0",
+    "anchors": [
+      {
+        "id": "anchor-001",
+        "room": "hall",
+        "archetype": "door",
+        "pose": { "position": [1,0,0], "rotation": [0,0,0,1] },
+        "size": [2,1,1],
+        "confidence": 0.95,
+        "allowedHaunts": []
+      }
+    ]
+  },
+
+  "missing_version": {
+    "partyId": "party-005",
+    "roomId": "room-bath",
+    "anchors": [
+      {
+        "id": "anchor-001",
+        "room": "bath",
+        "archetype": "window",
+        "pose": { "position": [0,0,0], "rotation": [0,0,0,1] },
+        "size": [1,1,1],
+        "confidence": 1,
+        "allowedHaunts": [],
+        "noGo": false
+      }
+    ]
+  },
+
+  "missing_field_anchor": {
+    "partyId": "party-006",
+    "roomId": "room-study",
+    "version": "1.0",
+    "anchors": [
+      {
+        "id": "anchor-001",
+        "room": "study",
+        "archetype": "mirror",
+        "pose": { "position": [0,0,0], "rotation": [0,0,0,1] },
+        "size": [1,1,1]
+      }
+    ]
+  },
+
+  "invalid_archetype": {
+    "partyId": "party-007",
+    "roomId": "room-storage",
+    "version": "1.0",
+    "anchors": [
+      {
+        "id": "anchor-001",
+        "room": "storage",
+        "archetype": "ceiling",
+        "pose": { "position": [0,0,0], "rotation": [0,0,0,1] },
+        "size": [1,1,1],
+        "confidence": 1,
+        "allowedHaunts": [],
+        "noGo": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "startedAt": "2026-11-15T13:57:22.420Z",
+  "finishedAt": "2026-11-15T13:57:50.457Z",
+  "verifiedBy": "Parent overseer, actual source/browser/wire checks",
+  "command": "node --test --test-reporter=tap --test-concurrency=1 bridge.test.cjs scene.browser.test.cjs",
+  "workdir": "D:\\AR-Party-Horror\\gameplay-dev\\minotaur-scene",
+  "processExitCode": 0,
+  "runnerExitCode": 0,
+  "accepted": true,
+  "summary": {
+    "tests": 14,
+    "pass": 14,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0
+  },
+  "protectedMismatches": [],
+  "preparedMismatches": [],
+  "hashes": {
+    "server.cjs": "6571875a70692f9f519d8ffd3e891b082bce166e28330544a97a4d7e4aaba847",
+    "index.html": "7568457254f39bf0c0be85253292a525cf0d523d67fb18c74f4cb0872b78f532",
+    "scene.mjs": "bd506a7a5d2514d206fa17280d97985cf6307974eb9dd93cd9a4ce20beb7351e",
+    "scene.browser.test.cjs": "48facae7e53e5f11e249b42edba26c62239a16efb33111bf03007912567d444a",
+    "bridge.test.cjs": "d82195ac6daf867cfe570bfc89f3283ff50379a0be2d2340d39ba3a254e26c40",
+    "PREPARED.md": "249192cac7ec19fa8c6f69bac383c75caec64c745cc72dd4cff2da7b7053865e",
+    "README.md": "3449e9385c55e724c9160e8e9f0b1cec4d589dca28088cb26238d8b7eb48cd2a",
+    "qualify.cjs": "2b637e30c1e9a23fe390838d9599e41e7fd6e907a0a73ba9a4d2497f6b9ab3e9"
+  },
+  "rawOutput": "scene-browser.tap",
+  "screenshots": [
+    "review-evidence/scene-1280.png",
+    "review-evidence/scene-390.png"
+  ],
+  "scope": "Isolated loopback visual prototype; no Unity, physical phone or production qualification.",
+  "error": null
+}

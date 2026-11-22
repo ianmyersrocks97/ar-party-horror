@@ -1,0 +1,140 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "B2-14 Mystery Box Status",
+  "type": "object",
+  "properties": {
+    "initialized": {
+      "type": "boolean",
+      "default": true,
+      "description": "Module loaded without invariant errors"
+    },
+    "poolSize": {
+      "type": "integer",
+      "default": 75,
+      "description": "statedPoolCount: 75 (40 weapons + 35 useful items)"
+    },
+    "poolListed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the pool size is shown in UI"
+    },
+    "weaponsInPool": {
+      "type": "integer",
+      "default": 40,
+      "description": "weaponsCount: 40 COM weapons (excludes L3 belief weapons)"
+    },
+    "usefulInPool": {
+      "type": "integer",
+      "default": 35,
+      "description": "usefulCount: 35 COM useful items"
+    },
+    "exclusions": {
+      "type": "array",
+      "default": [
+        "COM-02",
+        "COM-16",
+        "COM-17",
+        "COM-18",
+        "COM-19",
+        "COM-20",
+        "COM-40",
+        "COM-41",
+        "COM-66",
+        "COM-70",
+        "21P"
+      ],
+      "description": "IDs for which accepts(id) returns false"
+    },
+    "teddy": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether a teddy bear can be boxed"
+    },
+    "dud": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether a dud item can be boxed"
+    },
+    "moneyInPool": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether money items are in the pool"
+    },
+    "l3WeaponsInPool": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether L3 belief weapons are in the pool"
+    },
+    "blockGlockInPool": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether Block Glock (21P) is in the pool"
+    },
+    "channelSeconds": {
+      "type": "integer",
+      "default": 3,
+      "description": "holdSec: box channel duration in seconds"
+    },
+    "layout": {
+      "type": "string",
+      "default": "left-of-shop",
+      "description": "Layout: left of the shop, L-formation LOCKED"
+    },
+    "layoutLocked": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether layoutStatus is LOCKED"
+    },
+    "costCoins": {
+      "type": "integer",
+      "default": 40,
+      "description": "Cost per box use in coins"
+    },
+    "costStatus": {
+      "type": "string",
+      "default": "PROPOSED",
+      "description": "Cost status: PROPOSED"
+    },
+    "offClassMultiplierApplies": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether off-class 3x multiplier applies to the box"
+    },
+    "offClassStatus": {
+      "type": "string",
+      "default": "PROPOSED",
+      "description": "Off-class multiplier status: PROPOSED"
+    },
+    "capPerWindow": {
+      "type": "integer",
+      "default": 3,
+      "description": "Maximum box uses per shop window (PROPOSED fallback)"
+    },
+    "capStatus": {
+      "type": "string",
+      "default": "PROPOSED",
+      "description": "Cap status: PROPOSED (not locked on by default)"
+    },
+    "hackerMaxCoins": {
+      "type": "integer",
+      "default": 28,
+      "description": "Hacker discount floor in coins (rounding question, not 30)"
+    },
+    "evProbability": {
+      "type": "number",
+      "default": 0.013333333333333332,
+      "description": "P(one specific item per use): 1/75"
+    },
+    "evExpectedCostCoins": {
+      "type": "integer",
+      "default": 3000,
+      "description": "Expected gross cost to hit one specific item"
+    },
+    "evShopPriceOffClass": {
+      "type": "integer",
+      "default": 180,
+      "description": "Shop price of same weapon off-class 3x (LOCKED)"
+    }
+  },
+  "required": ["initialized"]
+}

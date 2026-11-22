@@ -1,0 +1,28 @@
+{
+  "testExit": 0,
+  "checks": {
+    "pawnExamples": {
+      "ownClass": 30,
+      "offClass": 90
+    }
+  },
+  "missing": [
+    "O-32: C6 L11 probable typo 5,500 → 6,500",
+    "O-33: shop-file duration and uses sweep + Part B L357 close-out",
+    "O-34: boss-file Hacker label DRAFT → LOCKED",
+    "haunts combat file gun 25 DRAFT → locked 20 (merge C2)"
+  ],
+  "proposed": [
+    "blessing water and healing item stay two items (healing item defined as +30 Health only, 20 coins)",
+    "3 haunts/night (figures already built on locked 700 EC/night and full-night XP)",
+    "Hacker discount DOES cut off-class prices (180 × 70% = 126 at 30s cap, still a splurge)",
+    "L2 myth D-items take the 3×",
+    "one XP pool (separate pools double haunts-to-Level-5, 6.2 → ~12)",
+    "keep the solo premium (130/round, 1.5× co-op, earned against 2.5× the stops)",
+    "traitor coin-steal 20, hidden slot blocks 1 steal per haunt, haunt-side win pays 50",
+    "roamer haunts match swarm pay with one extra R2 objective step (+20 each)",
+    "cut Steps/Keys/Sigils as currencies",
+    "token found, not bought (0 coins)",
+    "lock the O-18 build rule (base 4 +2/+1/−1) and level-up (+1, max 10)"
+  ]
+}
