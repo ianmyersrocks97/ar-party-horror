@@ -1,0 +1,135 @@
+{
+  "schema": "haunt-root-queen-consumer/1",
+  "at": "2026-11-22T08:05:21.205561+00:00",
+  "baseCommit": "9f66ad825ebefaf6e9d3cb397d92e442134805b0",
+  "branch": "build/haunt-full-roster-20261121",
+  "status": "CALLBACK_REPAIR_V2_FROZEN_FOR_INDEPENDENT_RETEST",
+  "scope": "H3-01 simulated Queen phase1 vent-only public start with actual UUID participants; canonical paidD02/D23 and distinct5s simultaneous holds; persists ventSealCompleted only.",
+  "acceptedModule": "ops/haunt-build/reviews/sol-queen-vent-module-retest.json",
+  "acceptedAdapter": "ops/haunt-build/reviews/sol-queen-runtime-adapter-review.json",
+  "sourceContract": "ops/haunt-build/reviews/luna-queen-consumer-contract.json",
+  "beforeSources": "ops/haunt-build/test_runs/h009-before-consumer-20261122/manifest.json",
+  "sourceHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "f01935eac29b57c308089a126fd4af21a813d3e291a47f8869e13c4568c8b23d",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "71fd830f5cc0a79332047c8a59c43cd685da09d9879b531d51731ba12e637901",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "e8e6fb6f2be087505dc8f9efb18574929d6c8d264a5a69f64f0973c626717814",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "8e22eeebccee8f0469ad66465c405cbac43de8c0a883121b1f5c91184e0c03b7",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "dd61f05bbd536710f6fea85f3d704031ce774235c53a13044aff8ac67774d6bd",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "58b73ac791f43f8fa8a0de71412468cd08ace771280a3f2d2c36a6ed08d26c4a",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs": "23c80cf8c306f037d08ef6def3fd172f4d0763677aa50eb5034b3a447aef745f",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs": "d4d72d51482a64e915fca4465353ffcdaad85457d9723cd7506f5f9917f9ca75",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "f56757b386682179082486d26931de23c1610c9fef09842c99257fd5a047f95b",
+    "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "cc735ae886c44758a8a89da382dcf82f196221e56483288d8a46e71cfea3ed4e",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.cjs": "bce45adac839e6d45cae34739995d34276ded91dad2470f577987da2efbffce7",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.json": "571fa69a318838e427834d76b29a8ef0baae08cd7fb6292a89d58d4ff26fc891",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.test.cjs": "7c828e3266ee72e7f5f2af18701c857917b49ef9727922d906bfc36ecd296e58",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.cjs": "4ee6c88602bd7952eefa028737f949528b956e996d535eaaf8b1a1b3807baed5",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.test.cjs": "6e0482539b38fb7602c9539bdfa129b2f65fcd6a348e83ec5853c73fc68f1682",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-consumer.test.cjs": "68aa40316d29f8d79d6137aff2d38548b2d8e0babd3d173e280f453bf635f645",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.cjs": "079f3b64b91b1b57908d47916c4e71913ed653bf03742a26222bcb6cf9c72aad",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman-runtime.test.cjs": "960ce5a551fb38c7c35315ba2b697bf8d02ee5b4a62cabf9d420cde669efd36f",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "4bf45b5bd5bae9ac493272399941a1e759f8f48f9220f0252df69945b0fa9072",
+    "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs": "034c9ee87567c23d8438ff1c16a10b01eff2571e1eea17114dee27dd83fe3c87"
+  },
+  "focused": {
+    "command": [
+      "node",
+      "--test",
+      "--test-concurrency=1",
+      "--test-reporter=tap",
+      "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-consumer.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/ward-integration.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs"
+    ],
+    "tests": 119,
+    "passed": 119,
+    "failed": 0,
+    "exitCode": 0,
+    "log": "ops/haunt-build/reviews/root-queen-focused-v2.tap",
+    "encoding": "utf-16le BOM from Windows PowerShell redirect; original raw bytes preserved",
+    "sha256": "876708fd65a3021f39ab82975ec6dde3fd0f16bf4b79d3287f989923865aff64"
+  },
+  "earlierFailure": {
+    "logs": [
+      "ops/haunt-build/reviews/root-queen-first-focused.tap",
+      "ops/haunt-build/reviews/root-queen-consumer-first.tap"
+    ],
+    "correction": "The new two-player seal leaves p1 at door. Restore full-Web test helper p1 to its previous hall anchor before existing freeze LoS test. No weakened LoS assertion or gameplay change."
+  },
+  "decisions": [
+    "Trusted vent-only fixture ignores only unrelated Taken membership; default full Web.start retains Taken guard.",
+    "Old hasWard/solo-held Queen predicate removed, replaced by accepted canonical paid transaction and two5s native holds.",
+    "Observe before/after lease/hold and relevant participant mutations, before callbacks, with tick finally and reset/terminal cleanup.",
+    "Paid retry ledger before event/snapshot; no generic second payment.",
+    "Private per-viewer active boolean only; checkpoints retain cost/stock/outcome and revoke unpersisted attempt authority.",
+    "UI source instructions, valid door teammate selector, two holds and bounded outcome."
+  ],
+  "limits": [
+    "Earlier119/674/phone2 checks predate callback repair; current154 focused pass. Independent retest and final broad/phone checks pending.",
+    "No automatic later phase, survival/thaw timer, full-haunt completion, physical AR or SYSTEM proof.",
+    "Grok ENV_BLOCKED; no push/persistent activation/public release."
+  ],
+  "precommitRegression": {
+    "evidence": "ops/haunt-build/test_runs/queen-candidate-semantic-93b7ND/result.json",
+    "sha256": "ddaaed27e9a213dc446101aa326e96274a9e685c2363997642e92ee7641ec0a2",
+    "tests": 674,
+    "passed": 674,
+    "failed": 0,
+    "sourceChanges": []
+  },
+  "phone": {
+    "evidence": "ops/haunt-build/reviews/terra-queen-browser.json",
+    "sha256": "9800d375394cc422fe34f309c199c3c58eb4a48972dfa726dc5c8b2c2989a27d",
+    "tests": 2,
+    "passed": 2,
+    "failed": 0,
+    "scope": "390x844 emulated browser; not physical phone",
+    "rootVisualInspection": "Room A sealed and room B armed screenshots: bounded five-second source instructions and vent-only outcome readable without horizontal overflow."
+  },
+  "callbackRepair": {
+    "receipt": "ops/haunt-build/reviews/terra-queen-callback-repair.json",
+    "sha256": "91ca669c3af4a920c10c955f111872d707653835c6b96bfb3e634265d982bebf",
+    "focusedPass": 154,
+    "originalProbePass": 27,
+    "independentAcceptance": "PENDING",
+    "originalEvidence": "ops/haunt-build/reviews/root-queen-callback-diagnosis.json",
+    "beforeArchive": "ops/haunt-build/test_runs/h009-before-callback-repair-20261122/manifest.json"
+  },
+  "callbackRepairV2": {
+    "receipt": "ops/haunt-build/reviews/terra-queen-callback-repair-v2.json",
+    "sha256": "53aab533d818085f1aef552fcc12149ee9e15fd320d35411ef8dbc7115bf68ed",
+    "focusedPass": 186,
+    "focusedFail": 0,
+    "independentAcceptance": "PENDING"
+  },
+  "priorRepairChecks": {
+    "scope": "v1 candidate before nine residual prepayment context variants fixed; preserved, not v2 acceptance",
+    "semantic": {
+      "tests": 682,
+      "evidence": "ops/haunt-build/test_runs/queen-repair-candidate-semantic-TLK1Ez/result.json"
+    },
+    "phone": {
+      "tests": 18,
+      "evidence": "ops/haunt-build/test_runs/queen-repair-candidate-phone-xawuRC/result.json"
+    },
+    "preservation": "ops/haunt-build/test_runs/h009-postcommit-phone-preservation-20261122/queen-repair-candidate-phone-preservation.json"
+  },
+  "candidateRegressionV2": {
+    "tests": 686,
+    "passed": 686,
+    "failed": 0,
+    "evidence": "ops/haunt-build/test_runs/queen-final-candidate-semantic-BXDbjb/result.json",
+    "sha256": "db03108ae3cf326b4b7d4c5ad82441ab7ce6944bac16a75c01d87d11920db3e5",
+    "sourceChanges": [],
+    "scope": "Frozen v2 candidate; independent acceptance pending"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "at": "2026-11-22T07:42:55.716Z",
+  "advisories": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Repair independently reproduced Queen payment/final-confirmation clock callback context defects in accepted pure module and runtime adapter/consumer. Revalidate exact state/room/player/status/hold authority after sampled clock, reject stale payment before debit, bind subsequent ledger/event work to committed current state. Preserve two-source paid two-person five-second semantics. Existing Terra, bounded owned files, Sol independent retest.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching (no match)\",\n    \"latencyMs\": 0.16010000184178352,\n    \"throughput\": \"6246 routes/s\"\n  },\n  \"matchedPattern\": \"no-match-default\",\n  \"matched\": false,\n  \"reason\": \"no-match-default\",\n  \"note\": \"No keyword or learned pattern matched.\",\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"bugfix-task\",\n      \"score\": 0.19\n    },\n    {\n      \"pattern\": \"frontend-task\",\n      \"score\": 0.1\n    },\n    {\n      \"pattern\": \"devops-task\",\n      \"score\": 0.09\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"coder\",\n    \"confidence\": 0.3,\n    \"reason\": \"Nothing matched; default suggestion only. No keyword or learned pattern matched.\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"researcher\",\n      \"confidence\": 0.2,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.1,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": null,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"coder\",\n      \"researcher\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"sonnet\",\n  \"confidence\": 0.6877214280761645,\n  \"uncertainty\": 0,\n  \"complexity\": 0.5489999999999999,\n  \"reasoning\": \"Complexity: 55% | Confidence: 69% | Model: sonnet - Balanced capability and cost | Cost: 0.2x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"opus\",\n      \"score\": 0.8234999999999999\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0\n    }\n  ],\n  \"inferenceTimeUs\": 133.8999979197979,\n  \"costMultiplier\": 0.2,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "actualChoice": {
+    "worker": "/root/robot_repair",
+    "model": "existing Terra",
+    "reason": "Previously authored Queen module/adapter; available scoped repair worker. Weak default route and Sonnet heuristic advisory recorded, no provider or spend change."
+  }
+}

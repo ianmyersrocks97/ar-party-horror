@@ -1,0 +1,30 @@
+{
+  "at": "2026-11-22T05:35:22.784Z",
+  "task": "Independent final H009 renewal repair retest. Reproduce original advancing-clock exact1500ms transition in bothrooms as rejected, verify1499ms uninterrupted success and all source/opaque authority/rollback/final-clock predicates. Module only; do not edit gameplay or browser evidence.",
+  "route": {
+    "status": "fulfilled",
+    "value": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"task\": \"Independent final H009 renewal repair retest. Reproduce original advancing-clock exact1500ms transition in bothrooms as rejected, verify1499ms uninterrupted success and all source/opaque authority/rollback/final-clock predicates. Module only; do not edit gameplay or browser evidence.\",\n  \"routing\": {\n    \"method\": \"semantic-pure-js\",\n    \"backend\": \"pure JS (cosine similarity)\",\n    \"latencyMs\": 0.19280000030994415,\n    \"throughput\": \"5187 routes/s\"\n  },\n  \"matchedPattern\": \"devops-task\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"devops-task\",\n      \"score\": 0.41\n    },\n    {\n      \"pattern\": \"testing-task\",\n      \"score\": 0.32\n    },\n    {\n      \"pattern\": \"feature-task\",\n      \"score\": 0.29\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"devops\",\n    \"confidence\": 0.41,\n    \"reason\": \"Semantic similarity to \\\"devops-task\\\" pattern (41%)\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"coder\",\n      \"confidence\": 0.31,\n      \"reason\": \"Alternative agent for coder capabilities\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.21,\n      \"reason\": \"Alternative agent for tester capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.41,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"devops\",\n      \"coder\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  "model": {
+    "status": "fulfilled",
+    "value": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"model\": \"opus\",\n  \"confidence\": 0.6886854487234988,\n  \"uncertainty\": 0.1768484288900688,\n  \"complexity\": 0.36780714285714283,\n  \"reasoning\": \"Complexity: 37% | Confidence: 69% | Model: opus - Most capable for complex reasoning | Cost: 1x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 1.3241057142857142\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.5181960000000001\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 115.2999997138977,\n  \"costMultiplier\": 1,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  "actual": "Existing independent Sol /root/sol_contracts subscription reviewer; original repro owner; no extra provider spend.",
+  "fallbackReason": "Use available capable independent reviewer already authorized and holding source/repro evidence."
+}

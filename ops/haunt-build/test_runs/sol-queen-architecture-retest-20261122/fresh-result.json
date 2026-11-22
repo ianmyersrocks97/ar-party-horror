@@ -1,0 +1,10 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "--test-concurrency=1",
+    "--test-reporter=tap",
+    "ops/haunt-build/reviews/sol-queen-architecture-retest-probe.cjs"
+  ],
+  "exit": 0
+}

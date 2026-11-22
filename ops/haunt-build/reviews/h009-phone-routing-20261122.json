@@ -1,0 +1,29 @@
+{
+  "schema": "haunt-routing/1",
+  "at": "2026-11-22T07:33:51.795Z",
+  "id": "terra",
+  "task": "Author and execute actual Queen two-participant 390px phone journeys in both approved layouts for frozen root consumer. Real HTTP UI taps, paid canonical D02/D23, door target, simultaneous5s hold, interruption/retry/reload/STOP, private projection, screenshots/traces. Own only new Queen browser test and new evidence. No shared edits.",
+  "route": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"task\": \"Author and execute actual Queen two-participant 390px phone journeys in both approved layouts for frozen root consumer. Real HTTP UI taps, paid canonical D02/D23, door target, simultaneous5s hold, interruption/retry/reload/STOP, private projection, screenshots/traces. Own only new Queen browser test and new evidence. No shared edits.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching\",\n    \"latencyMs\": 0.23360000178217888,\n    \"throughput\": \"4281 routes/s\"\n  },\n  \"matchedPattern\": \"keyword-fallback\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"devops-task\",\n      \"score\": 0.34\n    },\n    {\n      \"pattern\": \"performance-task\",\n      \"score\": 0.31\n    },\n    {\n      \"pattern\": \"feature-task\",\n      \"score\": 0.28\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"tester\",\n    \"confidence\": 0.95,\n    \"reason\": \"Task contains keywords matching tester specialization\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"reviewer\",\n      \"confidence\": 0.85,\n      \"reason\": \"Alternative agent for reviewer capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.95,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": null,\n  \"embedder\": \"hash\"\n}"
+      }
+    ],
+    "isError": false
+  },
+  "model": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"model\": \"haiku\",\n  \"confidence\": 0.6777578193977778,\n  \"uncertainty\": 0.07976275610715666,\n  \"complexity\": 0.36523766233766236,\n  \"reasoning\": \"Complexity: 37% | Confidence: 68% | Model: haiku - Fast, cost-effective for simple tasks | Cost: 0.04x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 1.9722833766233767\n    },\n    {\n      \"model\": \"opus\",\n      \"score\": 0.5478564935064936\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 126.49999931454659,\n  \"costMultiplier\": 0.04,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+      }
+    ],
+    "isError": false
+  },
+  "actual": {
+    "worker": "/root/robot_repair",
+    "model": "existing authorized Terra",
+    "reason": "Haiku advisory; reuse existing authorized browser worker with project harness knowledge. No provider or API spend changes."
+  }
+}

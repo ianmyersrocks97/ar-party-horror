@@ -1,0 +1,23 @@
+{
+  ".gitignore": "b1c2e485711451c3e17b80839262090e19e55fad26ad98cd981073c722795025",
+  "host/package-lock.json": "8fd8d4548a07ea1c3984a79120324d1b0a15846b613a147c90ac6da8f1856745",
+  "host/package.json": "85c2c9eb3ca407fc60ee6bc0033479560ea0bb4c1cb636893c05f8f453c67cd7",
+  "host/src/audit.ts": "a910127e3d665e642bf3a1621de168e01558e9d4d87432649f20ab29a35fe63a",
+  "host/src/database.ts": "ecbc8e8c965e508ab7a66385aab79883585d73edd4301aabcc537daf1dfb3eb9",
+  "host/src/events.ts": "74f15e0bdcca6b7393ff590dd4bc6077164afe74b1c8782e1619e1c83aa76e08",
+  "host/src/machine.ts": "4051813ad1441eec947274120713482eba69855a35752a7b008078a76182aba0",
+  "host/src/rooms.ts": "3da2dedf5f3cc21c3af7f01a988b78e54067ada94bb501ff892d028e41b4c377",
+  "host/src/server.ts": "2697065027ca75bf600ab42f8688e83566a21229e0439b6fefc1b5b4f2b37178",
+  "host/src/socket.ts": "4bd172778b178e6d98e85888a9d238dfb5522f646517d3b5d692e189b407da0f",
+  "host/src/views.ts": "d314adfe458915db4f54055e83e1e748ddbba82d09030d3e2c125a52fc01dc90",
+  "host/tsconfig.json": "b4f2540644ec1e78d10d527c2b10ff6a955f45d28beac8d1273ce72ef38bf158",
+  "ops/haunt-build/reviews/root-items-truth-reveal-integration.json": "a978a2386d313b641d19a68e3fe3aacc9a683636b78a09e76e9379c97eb242bd",
+  "ops/haunt-build/test_runs/browser-wards/minotaur-room-a-controls.png": "b62139ebdaa4cfc1ff7f1e6bdff3f80532d47e4067ee953b9048814f1ec487e5",
+  "ops/haunt-build/test_runs/browser-wards/minotaur-room-b-scene.png": "211c36b9e150200ca9ec244246f45967ac4b07c2a5e30e445e7b215d4eb56b76",
+  "phone/Assets/Scripts/QRJoin.cs": "2f809f742a45803874defc767b5631ffdeddc951f3c6db9b45ba919f8f4679b9",
+  "phone/Assets/Scripts/Runtime/ARPartyHorror.Runtime.asmdef": null,
+  "phone/Assets/Scripts/Runtime/LobbyController.cs": "563980eba7befd445007bd9b8146483a29a4959fcbdff1fdbdbaad2eb94f5cc2",
+  "phone/Assets/Scripts/Runtime/PlayController.cs": "6d32a3439bf739391323b9a929f96afaba2da86d7f93004d5cdbdcc30d528e02",
+  "phone/Assets/Scripts/Runtime/ScanController.cs": "9b1d7d5f8e7a635c408d1e76f2d3490fe5942a1698e2fcb85289cf833322fccb",
+  "phone/Assets/Scripts/SocketClient.cs": "377ee231938c533ce217d3bc53f6a5b44569249e90a0d058fb5cb6fc57800b85"
+}

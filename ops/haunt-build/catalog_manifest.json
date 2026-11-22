@@ -1,9 +1,9 @@
 {
   "schema": "haunt-build/1",
-  "at": 1795329366.089616,
+  "at": 1795334489.6742277,
   "root": "D:\\AR-Party-Horror",
   "branch": "build/haunt-full-roster-20261121",
-  "commit": "ea63016e2c5111b54643fd59a84c155520447317",
+  "commit": "9f66ad825ebefaf6e9d3cb397d92e442134805b0",
   "entries": [
     {
       "id": "D01",
@@ -40390,7 +40390,7 @@
       "design_status": "IDENTITY NAMED; PASSIVE USER-LOCKED (CONDITIONAL ON NO MOVEMENT-SPEED BUFFS)",
       "scope": "active",
       "requirements": {},
-      "implementation_ref": null,
+      "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs#profession-38",
       "runtime_id": "profession-38",
       "status": "DISCOVERED",
       "requirement_tests": [],
@@ -51083,7 +51083,7 @@
       "requirements": {
         "source_text": "- **Canonical boss:** M14 insectoid hive queen, H3-01 \"The queen\". Alternates: reptilian hunter (H3-02, \"No more hiding\"), grey moulting into M16 parasite beast (H3-03, \"The moult\"). **Variant:** (b) boss that sends waves (queen sends absorbed players) / (a) one big guy in the open (hunter, moult)."
       },
-      "implementation_ref": null,
+      "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#H3-01.the-queen",
       "runtime_id": "H3-01",
       "status": "DISCOVERED",
       "requirement_tests": [],

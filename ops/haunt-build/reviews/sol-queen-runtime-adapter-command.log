@@ -1,0 +1,311 @@
+{
+  "at": "2026-11-22T06:22:27.165357+00:00",
+  "root": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "ea63016e2c5111b54643fd59a84c155520447317",
+  "hashesBefore": {
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.cjs": "725a47bfd123d5f071ee8b46f2073d3c0596fe424d973177d69979da8134c555",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.test.cjs": "6e0482539b38fb7602c9539bdfa129b2f65fcd6a348e83ec5853c73fc68f1682",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.cjs": "d99b75775b8a24705438642c4343738438cddf6321a9fa117a133984a038ae27",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.test.cjs": "15c3567f146aa72da37f7fd92a91613a860fa88df3796dd32aff2d659dc92a64",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.json": "571fa69a318838e427834d76b29a8ef0baae08cd7fb6292a89d58d4ff26fc891",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+    "ops/haunt-build/reviews/terra-queen-runtime-adapter.json": "26bf96f3a3423be30209e70184e10b632717f7bea11080cd401cf7af91a09ce0",
+    "ops/haunt-build/reviews/sol-queen-vent-module-retest.json": "7cd4745ea234d8c0d5c76899f8f2c32027d3e2c980b85ac8ce6b3a348397dc27",
+    "sim/part2/hidden_files/gap-lane-06-space-axis-fleshed-20261110.md": "88516c8b3ac6e0f72263e2df4fd950e5ebab37ae67ee88c95fd6aaa802f7a664",
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+  }
+}
+
+COMMAND ["node", "--test", "--test-concurrency=1", "--test-reporter=tap", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.test.cjs"]
+EXIT 0
+TAP version 13
+# Subtest: D02 private paid Queen seal in minotaur-room-a
+ok 1 - D02 private paid Queen seal in minotaur-room-a
+  ---
+  duration_ms: 3.6672
+  type: 'test'
+  ...
+# Subtest: D23 private paid Queen seal in minotaur-room-a
+ok 2 - D23 private paid Queen seal in minotaur-room-a
+  ---
+  duration_ms: 1.3594
+  type: 'test'
+  ...
+# Subtest: D02 private paid Queen seal in minotaur-room-b
+ok 3 - D02 private paid Queen seal in minotaur-room-b
+  ---
+  duration_ms: 0.7628
+  type: 'test'
+  ...
+# Subtest: D23 private paid Queen seal in minotaur-room-b
+ok 4 - D23 private paid Queen seal in minotaur-room-b
+  ---
+  duration_ms: 0.709
+  type: 'test'
+  ...
+# Subtest: fixture helper validates canonical frame, graph, placement and fixture geometry
+ok 5 - fixture helper validates canonical frame, graph, placement and fixture geometry
+  ---
+  duration_ms: 0.8351
+  type: 'test'
+  ...
+# Subtest: bad target, wrong actors, source, fixture, role and paid replay reject before charge
+ok 6 - bad target, wrong actors, source, fixture, role and paid replay reject before charge
+  ---
+  duration_ms: 0.9163
+  type: 'test'
+  ...
+# Subtest: observation revokes move-return, freeze, release, reset and process restore without refund
+ok 7 - observation revokes move-return, freeze, release, reset and process restore without refund
+  ---
+  duration_ms: 0.9546
+  type: 'test'
+  ...
+# Subtest: 1499 remains live, exact 1500 renewal and post-tick invalidation revoke
+ok 8 - 1499 remains live, exact 1500 renewal and post-tick invalidation revoke
+  ---
+  duration_ms: 0.6885
+  type: 'test'
+  ...
+# Subtest: payment command ledger recorded before a later snapshot failure avoids duplicate spend
+ok 9 - payment command ledger recorded before a later snapshot failure avoids duplicate spend
+  ---
+  duration_ms: 0.4004
+  type: 'test'
+  ...
+# Subtest: invalid confirmation identity and fallible event hook cannot falsely seal
+ok 10 - invalid confirmation identity and fallible event hook cannot falsely seal
+  ---
+  duration_ms: 0.6476
+  type: 'test'
+  ...
+# Subtest: confirmation rechecks Queen branch and roles after external tick before outcome
+ok 11 - confirmation rechecks Queen branch and roles after external tick before outcome
+  ---
+  duration_ms: 1.7424
+  type: 'test'
+  ...
+# Subtest: D02 paid ward and five-second overlap in minotaur-room-a
+ok 12 - D02 paid ward and five-second overlap in minotaur-room-a
+  ---
+  duration_ms: 2.0514
+  type: 'test'
+  ...
+# Subtest: D23 paid ward and five-second overlap in minotaur-room-a
+ok 13 - D23 paid ward and five-second overlap in minotaur-room-a
+  ---
+  duration_ms: 0.2939
+  type: 'test'
+  ...
+# Subtest: D02 paid ward and five-second overlap in minotaur-room-b
+ok 14 - D02 paid ward and five-second overlap in minotaur-room-b
+  ---
+  duration_ms: 0.296
+  type: 'test'
+  ...
+# Subtest: D23 paid ward and five-second overlap in minotaur-room-b
+ok 15 - D23 paid ward and five-second overlap in minotaur-room-b
+  ---
+  duration_ms: 0.2642
+  type: 'test'
+  ...
+# Subtest: lease exactly 1500 expires; 1499 remains live and final clock is after tick
+ok 16 - lease exactly 1500 expires; 1499 remains live and final clock is after tick
+  ---
+  duration_ms: 0.4145
+  type: 'test'
+  ...
+# Subtest: bound hold removal, replacement, movement, freeze, disconnect and STOP revoke without refund
+ok 17 - bound hold removal, replacement, movement, freeze, disconnect and STOP revoke without refund
+  ---
+  duration_ms: 1.1317
+  type: 'test'
+  ...
+# Subtest: wrong item, aliases, graph, fixture, actor, cooldown, and foreign or copied receipts fail closed
+ok 18 - wrong item, aliases, graph, fixture, actor, cooldown, and foreign or copied receipts fail closed
+  ---
+  duration_ms: 0.8937
+  type: 'test'
+  ...
+# Subtest: reset, phase/session replacement and process-style restore lose private authority
+ok 19 - reset, phase/session replacement and process-style restore lose private authority
+  ---
+  duration_ms: 0.3928
+  type: 'test'
+  ...
+# Subtest: transaction failure has no resource cost; new paid attempt required after interruption
+ok 20 - transaction failure has no resource cost; new paid attempt required after interruption
+  ---
+  duration_ms: 0.3352
+  type: 'test'
+  ...
+# Subtest: participant, status, item and fixture object replacement revoke identity even with copied values
+ok 21 - participant, status, item and fixture object replacement revoke identity even with copied values
+  ---
+  duration_ms: 0.3452
+  type: 'test'
+  ...
+# Subtest: fresh attempt cannot borrow pre-ward hold time and unsafe clock fails before charge
+ok 22 - fresh attempt cannot borrow pre-ward hold time and unsafe clock fails before charge
+  ---
+  duration_ms: 0.2649
+  type: 'test'
+  ...
+# Subtest: advancing-clock renewals enforce continuity at 1499/1500 in minotaur-room-a
+ok 23 - advancing-clock renewals enforce continuity at 1499/1500 in minotaur-room-a
+  ---
+  duration_ms: 0.4549
+  type: 'test'
+  ...
+# Subtest: advancing-clock renewals enforce continuity at 1499/1500 in minotaur-room-b
+ok 24 - advancing-clock renewals enforce continuity at 1499/1500 in minotaur-room-b
+  ---
+  duration_ms: 0.3073
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 225.6791
+
+COMMAND ["node", "--test", "--test-concurrency=1", "--test-reporter=tap", "ops/haunt-build/reviews/sol-queen-runtime-adapter-probe.cjs"]
+EXIT 0
+TAP version 13
+# POST_TICK_REJECTIONS 24
+# Subtest: exact paid source/late partner/one-shot minotaur-room-a D02
+ok 1 - exact paid source/late partner/one-shot minotaur-room-a D02
+  ---
+  duration_ms: 3.661
+  type: 'test'
+  ...
+# Subtest: exact paid source/late partner/one-shot minotaur-room-a D23
+ok 2 - exact paid source/late partner/one-shot minotaur-room-a D23
+  ---
+  duration_ms: 1.6294
+  type: 'test'
+  ...
+# Subtest: exact paid source/late partner/one-shot minotaur-room-b D02
+ok 3 - exact paid source/late partner/one-shot minotaur-room-b D02
+  ---
+  duration_ms: 0.6657
+  type: 'test'
+  ...
+# Subtest: exact paid source/late partner/one-shot minotaur-room-b D23
+ok 4 - exact paid source/late partner/one-shot minotaur-room-b D23
+  ---
+  duration_ms: 0.6684
+  type: 'test'
+  ...
+# Subtest: fixture canonical geometry and roles are immutable; no anchor-as-physical-room inference
+ok 5 - fixture canonical geometry and roles are immutable; no anchor-as-physical-room inference
+  ---
+  duration_ms: 1.0191
+  type: 'test'
+  ...
+# Subtest: all payment eligibility failures leave resources unchanged
+ok 6 - all payment eligibility failures leave resources unchanged
+  ---
+  duration_ms: 1.8698
+  type: 'test'
+  ...
+# Subtest: wrong targets/identity/no serialized receipt or cross-runtime authority
+ok 7 - wrong targets/identity/no serialized receipt or cross-runtime authority
+  ---
+  duration_ms: 1.2411
+  type: 'test'
+  ...
+# Subtest: private active projection only for named connected participants; authentication remains caller-owned
+ok 8 - private active projection only for named connected participants; authentication remains caller-owned
+  ---
+  duration_ms: 0.3817
+  type: 'test'
+  ...
+# Subtest: observed movement/phase/role/identity/lease transitions permanently revoke, no refund
+ok 9 - observed movement/phase/role/identity/lease transitions permanently revoke, no refund
+  ---
+  duration_ms: 9.7579
+  type: 'test'
+  ...
+# Subtest: exact1499 renewal positive and1500 rejects both rooms even after renewed return
+ok 10 - exact1499 renewal positive and1500 rejects both rooms even after renewed return
+  ---
+  duration_ms: 0.8697
+  type: 'test'
+  ...
+# Subtest: post-tick authoritative mutation/writability matrix cannot seal
+ok 11 - post-tick authoritative mutation/writability matrix cannot seal
+  ---
+  duration_ms: 10.1311
+  type: 'test'
+  ...
+# Subtest: ordinary advancing commit clock accepts before expiry and rejects at exact expiry
+ok 12 - ordinary advancing commit clock accepts before expiry and rejects at exact expiry
+  ---
+  duration_ms: 2.5122
+  type: 'test'
+  ...
+# Subtest: ledger and returned event exception boundaries preserve exactly one charge and committed outcome
+ok 13 - ledger and returned event exception boundaries preserve exactly one charge and committed outcome
+  ---
+  duration_ms: 0.7597
+  type: 'test'
+  ...
+# Subtest: reset/JSON restore never recreates paid authority; resource cooldown persists
+ok 14 - reset/JSON restore never recreates paid authority; resource cooldown persists
+  ---
+  duration_ms: 0.7315
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 116.1398
+
+AFTER {
+  "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.cjs": "725a47bfd123d5f071ee8b46f2073d3c0596fe424d973177d69979da8134c555",
+  "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.test.cjs": "6e0482539b38fb7602c9539bdfa129b2f65fcd6a348e83ec5853c73fc68f1682",
+  "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.cjs": "d99b75775b8a24705438642c4343738438cddf6321a9fa117a133984a038ae27",
+  "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.test.cjs": "15c3567f146aa72da37f7fd92a91613a860fa88df3796dd32aff2d659dc92a64",
+  "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.json": "571fa69a318838e427834d76b29a8ef0baae08cd7fb6292a89d58d4ff26fc891",
+  "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62",
+  "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+  "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+  "ops/haunt-build/reviews/terra-queen-runtime-adapter.json": "26bf96f3a3423be30209e70184e10b632717f7bea11080cd401cf7af91a09ce0",
+  "ops/haunt-build/reviews/sol-queen-vent-module-retest.json": "7cd4745ea234d8c0d5c76899f8f2c32027d3e2c980b85ac8ce6b3a348397dc27",
+  "sim/part2/hidden_files/gap-lane-06-space-axis-fleshed-20261110.md": "88516c8b3ac6e0f72263e2df4fd950e5ebab37ae67ee88c95fd6aaa802f7a664",
+  "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+}
+CHANGES []
+
+SEALED {
+  "at": "2026-11-22T06:23:16.448317+00:00",
+  "head": "ea63016e2c5111b54643fd59a84c155520447317",
+  "changes": [],
+  "hashesAfter": {
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.cjs": "725a47bfd123d5f071ee8b46f2073d3c0596fe424d973177d69979da8134c555",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.test.cjs": "6e0482539b38fb7602c9539bdfa129b2f65fcd6a348e83ec5853c73fc68f1682",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.cjs": "d99b75775b8a24705438642c4343738438cddf6321a9fa117a133984a038ae27",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.test.cjs": "15c3567f146aa72da37f7fd92a91613a860fa88df3796dd32aff2d659dc92a64",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.json": "571fa69a318838e427834d76b29a8ef0baae08cd7fb6292a89d58d4ff26fc891",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+    "ops/haunt-build/reviews/terra-queen-runtime-adapter.json": "26bf96f3a3423be30209e70184e10b632717f7bea11080cd401cf7af91a09ce0",
+    "ops/haunt-build/reviews/sol-queen-vent-module-retest.json": "7cd4745ea234d8c0d5c76899f8f2c32027d3e2c980b85ac8ce6b3a348397dc27",
+    "sim/part2/hidden_files/gap-lane-06-space-axis-fleshed-20261110.md": "88516c8b3ac6e0f72263e2df4fd950e5ebab37ae67ee88c95fd6aaa802f7a664",
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "at": "2026-11-22T07:22:39.065308+00:00",
+  "baseCommit": "9f66ad825ebefaf6e9d3cb397d92e442134805b0",
+  "files": {
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": {
+      "sha256": "79bddea300f053a14b89dfc121e1bc15211b190d49a2a574fc38cab53cbcfa97",
+      "archive": "ops/haunt-build/test_runs/h009-before-consumer-20261122/app.mjs"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": {
+      "sha256": "f64420ccf5b106f6d7ecb63288a441cec8d5a80c29a78230107684897f47e4dd",
+      "archive": "ops/haunt-build/test_runs/h009-before-consumer-20261122/catalog.cjs"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": {
+      "sha256": "e0ac948520739c983ddf7b23fe89bcce32418c82fa86e4d0f570c7b9cc0e3c15",
+      "archive": "ops/haunt-build/test_runs/h009-before-consumer-20261122/http.test.cjs"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.cjs": {
+      "sha256": "725a47bfd123d5f071ee8b46f2073d3c0596fe424d973177d69979da8134c555",
+      "archive": "ops/haunt-build/test_runs/h009-before-consumer-20261122/queen-vent-runtime.cjs"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.test.cjs": {
+      "sha256": "6e0482539b38fb7602c9539bdfa129b2f65fcd6a348e83ec5853c73fc68f1682",
+      "archive": "ops/haunt-build/test_runs/h009-before-consumer-20261122/queen-vent-runtime.test.cjs"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": {
+      "sha256": "2835d7b22bb850145e9cc40b3882747ce8abbfc909aafae36354ea8277b6356d",
+      "archive": "ops/haunt-build/test_runs/h009-before-consumer-20261122/roster-http.test.cjs"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/roster.test.cjs": {
+      "sha256": "e68534463ac2b4ed22818cf3f8bcbc02dd2e0b7b67b38755b8590cc445d61377",
+      "archive": "ops/haunt-build/test_runs/h009-before-consumer-20261122/roster.test.cjs"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": {
+      "sha256": "776d6a69d3adcbab3cf37cb51156072f82d70abe98d0412b7015593ae5113164",
+      "archive": "ops/haunt-build/test_runs/h009-before-consumer-20261122/runtime.cjs"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": {
+      "sha256": "35a5ec75532073ecb3bdd540d493b5a4b58dc75026520ab52720d3dc21dff3dd",
+      "archive": "ops/haunt-build/test_runs/h009-before-consumer-20261122/runtime.test.cjs"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": {
+      "sha256": "3489c8ba6cf3756bf14e34702a5aea9466819227d7acd7f74219892f281de356",
+      "archive": "ops/haunt-build/test_runs/h009-before-consumer-20261122/session-checkpoints.cjs"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": {
+      "sha256": "160f329214072208913e92f15538b6b2981347b1d3e61be8334cb125c25c97b7",
+      "archive": "ops/haunt-build/test_runs/h009-before-consumer-20261122/web-haunts.cjs"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs": {
+      "sha256": "ffe79f03eb3c4ee2eacdf7b6eee9d4e15eae1e104fa02042ef630ed9b2a0e3a9",
+      "archive": "ops/haunt-build/test_runs/h009-before-consumer-20261122/web-haunts.test.cjs"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs": {
+      "sha256": "d4d72d51482a64e915fca4465353ffcdaad85457d9723cd7506f5f9917f9ca75",
+      "archive": "ops/haunt-build/test_runs/h009-before-consumer-20261122/web-runtime.test.cjs"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": {
+      "sha256": "0f0e8152f351021e393f449dc59edc0c86d937bc3218e172d54a92fe1b75cc4e",
+      "archive": "ops/haunt-build/test_runs/h009-before-consumer-20261122/world-runtime.cjs"
+    }
+  }
+}

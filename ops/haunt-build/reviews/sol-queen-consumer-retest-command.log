@@ -1,0 +1,1760 @@
+START=2026-11-22T07:53:50.677055+00:00
+HEAD_BEFORE=9f66ad825ebefaf6e9d3cb397d92e442134805b0
+WATCH_BEFORE={"gameplay-dev/asset-lab/preparation.json": "0ecc1bae13182e74fa7cd98bbf3c5d239bec53b37be30c979cd26da83df0456d", "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779", "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "e8e6fb6f2be087505dc8f9efb18574929d6c8d264a5a69f64f0973c626717814", "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "71fd830f5cc0a79332047c8a59c43cd685da09d9879b531d51731ba12e637901", "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs": "990260648b704e4913c67dd61f2bd76ac2827ae5d86635ac2df0dfdbc0f4ef5f", "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3", "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e", "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d", "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "cc735ae886c44758a8a89da382dcf82f196221e56483288d8a46e71cfea3ed4e", "gameplay-dev/minotaur-scene/sandbox/content/item-effects-batch2.json": "f3041bc1d378f8c211e6522adeb7feecdb209fb150c587afca0f7a9c7f422af7", "gameplay-dev/minotaur-scene/sandbox/content/item-effects-data.json": "3e845159f87ea64e063b9c400a9ca03aedbcdd46b4540f7a4ee6150838af9924", "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053", "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8", "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.cjs": "cdc46a1d0095943688f52fd4a545da4513c1170e07d23d57392a3185ce939b3e", "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.json": "3ed59a33c0c6f1806f43e613ed208a7f088d124967df65a1a6548b6ca6957688", "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "4bf45b5bd5bae9ac493272399941a1e759f8f48f9220f0252df69945b0fa9072", "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4", "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman-runtime.test.cjs": "960ce5a551fb38c7c35315ba2b697bf8d02ee5b4a62cabf9d420cde669efd36f", "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.cjs": "079f3b64b91b1b57908d47916c4e71913ed653bf03742a26222bcb6cf9c72aad", "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.json": "6390face1bdb3fb4e6708b7b0c1afba4bcd548f6b2fdd5c901d8f3e338f4ce53", "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e", "gameplay-dev/minotaur-scene/sandbox/content/profession-information.cjs": "c255f6a1e8e29ba987945289c746fca7bd7d949e15e9d1c975d61b8462937148", "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.cjs": "49ecf01b8a13e99008ffdffab0d16df5d2af5c9a9588fa7260f4cce16044d0e4", "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.json": "e592cd7105a03238c41dd8ceaf10884677f16cb050090220a404ce410959f44a", "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "be5e433eb51d51a8d08a8a8e1b2c1256b7d62aea114c4e2ccf83b02b0bebdd60", "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453", "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16", "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.cjs": "99afd18a203d74c45c9f09787b305de64026a34381220ddb539e3e3451c82335", "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db", "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f", "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670", "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-consumer.test.cjs": "a90094bdfc8641641529b3ae7f007cea597e569e24dede92870be7c6b2867f52", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.cjs": "4ee6c88602bd7952eefa028737f949528b956e996d535eaaf8b1a1b3807baed5", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.test.cjs": "6e0482539b38fb7602c9539bdfa129b2f65fcd6a348e83ec5853c73fc68f1682", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.cjs": "8aa8c72512e2a58f570804364a77b0fda9e55863ad5c7fc8a4b811d5bad6d479", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.json": "571fa69a318838e427834d76b29a8ef0baae08cd7fb6292a89d58d4ff26fc891", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.test.cjs": "7c828e3266ee72e7f5f2af18701c857917b49ef9727922d906bfc36ecd296e58", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent.browser.test.cjs": "05ebfb7292f9a8b128647f4e2b4d586a1270b4bdae69e2d41d7e1249cf82dcec", "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a", "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b", "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "4842b3bb7b6ce3e5483bef20b6e5493ba344f34db675baf1a501df8e704bc094", "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.cjs": "d4cf9830ede23402db448511110f610c46c2688a25d3a51a2e7cf5b3b1486fcd", "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "2835d7b22bb850145e9cc40b3882747ce8abbfc909aafae36354ea8277b6356d", "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs": "034c9ee87567c23d8438ff1c16a10b01eff2571e1eea17114dee27dd83fe3c87", "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "c87145f7a39e8b12ff4b8fdd2544408ca29d22fc3c835d05b38bbf82a334fb64", "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "f56757b386682179082486d26931de23c1610c9fef09842c99257fd5a047f95b", "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "dd61f05bbd536710f6fea85f3d704031ce774235c53a13044aff8ac67774d6bd", "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.cjs": "a08389f0ecd8b38986c4b99e806c520c65d88c739473d5fb4d2c4fa5ad375a0e", "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc", "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "cf0b557702d74be50797406b171dc7827282054d8abd466c411db5d525042b7f", "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7", "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "76838d14262b16caeb77565c32d0808b1b0cb63e019e2d755d88e36808e715e1", "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99", "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs": "7310e19c7039a5f9c56e16bedd2f56b18a310675814abd1f257cebc912faa528", "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb", "gameplay-dev/minotaur-scene/sandbox/content/ward-integration.test.cjs": "9eb7e8f9fbe1d91d83a3f2225cab61650f64113bd17d9f0fa9a541eb2b9ffa40", "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da", "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb", "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62", "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "58b73ac791f43f8fa8a0de71412468cd08ace771280a3f2d2c36a6ed08d26c4a", "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs": "23c80cf8c306f037d08ef6def3fd172f4d0763677aa50eb5034b3a447aef745f", "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs": "d4d72d51482a64e915fca4465353ffcdaad85457d9723cd7506f5f9917f9ca75", "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "29317a7aa036c028b58cc9dbc7960c7ede7593784e666e1dee3d51c1f60b31d2", "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "8e22eeebccee8f0469ad66465c405cbac43de8c0a883121b1f5c91184e0c03b7", "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c", "gameplay-dev/minotaur-scene/server.cjs": "7991a5ea9ff3cf424109b314a28fe72ab18f9f57ef9ce6619dadef5d976bfac3", "gameplay-dev/minotaur/engine.js": "dc26a96a1752dc142068105e9a50507770ccf06c79a1f33310939f10cc2afd11", "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e", "gameplay-dev/minotaur/public/index.html": "6a9e04cd7b18439a397ac83e8c88a4c8f9b1127166f022bd711a10c0efd9cf38", "gameplay-dev/minotaur/server.js": "5f85c6165e5881164ae4e7937ea49c410469944e45b4c3c7465d474e9d5498c2", "host/node_modules/ws/index.js": "924564d5be26d59b9682c4263f68320e48dde7240bd2d1ad17ec305537429dd2", "host/node_modules/ws/lib/buffer-util.js": "8b0a45739132f82e25ea13163780abf547ccfe989267f3eb7abb475beec92da3", "host/node_modules/ws/lib/constants.js": "391e823142b8b370e55a2fd32b022deaf03b8415c56000009674ebc86a0b4f86", "host/node_modules/ws/lib/event-target.js": "c45d3c6e12d170c860c0c3f1a050aa0f864d9806632b609a1e607d675aba128c", "host/node_modules/ws/lib/extension.js": "852564f0f6b460287043803eae732666fb5610f676874354fc89f06aa4e986ed", "host/node_modules/ws/lib/limiter.js": "e0469d4b83f6ba764b15f80e1766b75c136fbff68f048f4c050f0b1c7f065f69", "host/node_modules/ws/lib/permessage-deflate.js": "16a91536988a53c23047ee5882392068728a839a244178c3b09b8c54982f58b0", "host/node_modules/ws/lib/receiver.js": "a6ada33c9a2d54eaf595824b821ea89ca2c6395f89aa06755c52142148274884", "host/node_modules/ws/lib/sender.js": "d0791d30c3defd44dcabbddb879a901c757993fea2c00a7ffea01d53b23b4b77", "host/node_modules/ws/lib/stream.js": "a56fcb6e2b152097ee820b6f5410b1f71e59819b45d08d9f8bda588fe39070ec", "host/node_modules/ws/lib/subprotocol.js": "be3f6323d6f549568577dcba9004c1479d95c65a7abb0fe0c582875b9fac0b7c", "host/node_modules/ws/lib/validation.js": "41ce8e83d0d434132e1704895fedb91f6703a701b42d91c80954ab29b2845593", "host/node_modules/ws/lib/websocket-server.js": "6d8dd89a841748c80445fd5fcdb5ba8005369b53cc3525135e11304c8b9c55e5", "host/node_modules/ws/lib/websocket.js": "de5add831db49e159d3ee0adb1c5e042eba3af13166374c5584f4fc520d1e734", "host/node_modules/zod/index.cjs": "69025493407e0f37f24e01e363452d75ae43a89aac18eb24806706b5b534b459", "host/node_modules/zod/v3/ZodError.cjs": "88b9cdd780a91656965e07b94c86c0e4729f97923d45cc9d7944b0973a462503", "host/node_modules/zod/v3/errors.cjs": "bd32dbc86faeec2de1cc8e42ee3b29af2cbeb24fb5e3b57d7f056bb09cf8d4bd", "host/node_modules/zod/v3/external.cjs": "224ff76e204434ec469f71dbba41d475db1ea873d3f3a5c26d75ab3a9c9f5f11", "host/node_modules/zod/v3/helpers/errorUtil.cjs": "9c9e5dec7d1e9fce6a967735adf0333abd44d5e94a0225537c60ceed0c4f606a", "host/node_modules/zod/v3/helpers/parseUtil.cjs": "40aaa18765f13ae1a933c6f215ecceb6d3afee89eaa23bb080997e08c30a5b00", "host/node_modules/zod/v3/helpers/typeAliases.cjs": "d43aa81f5bc89faa359e0f97c814ba25155591ff078fbb9bfd40f8c7c9683230", "host/node_modules/zod/v3/helpers/util.cjs": "9b75d4955de684d11371054bbf8e4d747cb1ad7284ae1eda85d4c188b84c47fc", "host/node_modules/zod/v3/locales/en.cjs": "9f9d945a9e4c920a0790654b6c213839ad90b7414bada0a23c0284d45c8ed840", "host/node_modules/zod/v3/types.cjs": "06487cc05ed45c5dd29789bf0aa75734d1ce06592a7f2665ba4ca90a68e8a3e1", "ops/haunt-build/reviews/luna-queen-consumer-contract.json": "baa92ef79a8fc0496ec3ec2e6e31edcde67d00eff70df2c1c7a4de3dfad4a41e", "ops/haunt-build/reviews/root-queen-integration.json": "b48d8fe863a7877d08951058a12d50cbb2c39e7bcf3fc36f85384db8bcea648d", "ops/haunt-build/reviews/sol-queen-consumer-command.log": "d9accf460b8b01eef9e1d924e6b2714630633b2fe88f0d9e57834ba55b9903e9", "ops/haunt-build/reviews/sol-queen-consumer-probe.cjs": "37c00d6daf5c3a2d24e83bb91f31c66dd29505373e6c7ebc4799576b7aee7927", "ops/haunt-build/reviews/terra-queen-browser.json": "9800d375394cc422fe34f309c199c3c58eb4a48972dfa726dc5c8b2c2989a27d", "ops/haunt-build/reviews/terra-queen-callback-repair.json": "91ca669c3af4a920c10c955f111872d707653835c6b96bfb3e634265d982bebf", "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb", "sim/part2/hidden_files/gap-lane-06-space-axis-fleshed-20261110.md": "88516c8b3ac6e0f72263e2df4fd950e5ebab37ae67ee88c95fd6aaa802f7a664"}
+
+REPAIR_DIFF queen-vent-ward.cjs
+--- archived-before
+
++++ frozen-now
+
+@@ -10,5 +10,5 @@
+
+ const fixtures=require('./web-haunt-definitions.json').devFixtures;
+ const approved=new Map(layouts.map(x=>[x.roomId,{schema:x.schemaVersion,frame:x.frameId,graph:JSON.stringify(x.graph),placements:JSON.stringify(x.placements)}]));
+-const active=new WeakMap(), receipts=new WeakMap(), clocks=new WeakMap();
++const active=new WeakMap(), receipts=new WeakMap(), clocks=new WeakMap(), epochs=new WeakMap();
+ const own=(x,k)=>Object.prototype.hasOwnProperty.call(x,k);
+ const fail=s=>{throw Error(s);};
+@@ -25,5 +25,10 @@
+
+ function invalidate(rt,a){a.valid=false;if(active.get(rt)===a)active.delete(rt);}
+ function applyWard(rt,{actorId,doorActorId,itemId}={}){
+- const ctx=context(rt);if(!ctx)fail('Queen fixture unavailable');const now=clock(rt,ctx.s);if(now===null)fail('Invalid clock');
++ const ctx=context(rt);if(!ctx)fail('Queen fixture unavailable');
++ const epoch=epochs.get(rt)||0,actorBefore=ctx.s.players?.[actorId],doorBefore=ctx.s.players?.[doorActorId],itemMapBefore=ctx.s.items,itemBefore=itemMapBefore?.[itemId],sealerStatus=ctx.w.participants?.[actorId],doorStatus=ctx.w.participants?.[doorActorId];
++ if(active.has(rt))fail('An attempt is already armed');
++ const now=clock(rt,ctx.s);if(now===null)fail('Invalid clock');
++ const current=context(rt);
++ if(!current||current.s!==ctx.s||current.r!==ctx.r||current.w!==ctx.w||current.f!==ctx.f||current.id[0]!==ctx.id[0]||current.id[1]!==ctx.id[1]||(epochs.get(rt)||0)!==epoch||active.has(rt)||current.s.players?.[actorId]!==actorBefore||current.s.players?.[doorActorId]!==doorBefore||current.s.items!==itemMapBefore||current.s.items?.[itemId]!==itemBefore||current.w.participants?.[actorId]!==sealerStatus||current.w.participants?.[doorActorId]!==doorStatus)fail('Queen payment context changed');
+  if(typeof actorId!=='string'||typeof doorActorId!=='string'||actorId===doorActorId||!player(ctx,actorId,Data.vent)||!player(ctx,doorActorId,Data.door))fail('Two distinct free participants at vent and door required');
+  if(active.has(rt))fail('An attempt is already armed');
+@@ -40,9 +45,9 @@
+
+ function validContext(rt,a){const c=context(rt);return c&&c.s===a.s&&c.r===a.r&&c.w===a.w&&c.f===a.f&&c.s.generation===a.generation&&c.s.id===a.stateId&&c.s.scenarioId===a.scenarioId&&c.id[0]===a.id[0]&&c.id[1]===a.id[1]&&c.s.items===a.itemMap&&c.s.items?.[a.itemId]===a.item&&a.item.id===a.itemId&&a.item.typeId===a.typeId&&c.s.players?.[a.actorId]===a.sealer&&c.s.players?.[a.doorActorId]===a.doorPlayer&&c.w.participants?.[a.actorId]===a.sealerStatus&&c.w.participants?.[a.doorActorId]===a.doorStatus&&player(c,a.actorId,Data.vent)&&player(c,a.doorActorId,Data.door)?c:null;}
+ function holdValid(h,id,role,node,now){return !!h&&h.actor===id&&h.role===role&&h.nodeRole===node&&typeof h.holdId==='string'&&h.holdId.length>0&&Number.isSafeInteger(h.seq)&&h.seq>0&&Number.isSafeInteger(h.startedAt)&&h.startedAt>=0&&Number.isSafeInteger(h.lastAt)&&h.lastAt>=h.startedAt&&h.lastAt<=now&&now-h.lastAt<1500;}
+-function inspect(rt,token){const a=receipts.get(token);if(!a||a.rt!==rt||!a.valid||active.get(rt)!==a||a.completed)return null;const c=validContext(rt,a);if(!c){invalidate(rt,a);return null;}const now=clock(rt,c.s);if(now===null||now<a.lastNow){invalidate(rt,a);return null;}a.lastNow=now;
++function inspect(rt,token){const a=receipts.get(token);if(!a||a.rt!==rt||!a.valid||active.get(rt)!==a||a.completed)return null;const c=validContext(rt,a);if(!c){invalidate(rt,a);return null;}const now=clock(rt,c.s);if(now===null||now<a.lastNow||!a.valid||active.get(rt)!==a||receipts.get(token)!==a||!validContext(rt,a)){invalidate(rt,a);return null;}a.lastNow=now;
+  for(const [id,role,node] of [[a.actorId,'vent-seal',Data.vent],[a.doorActorId,'queen-door',Data.door]]){const h=c.s.objective?.holds?.[id],prior=a.holds[id];if(!h){if(prior){invalidate(rt,a);return null;}continue;}if(!holdValid(h,id,role,node,now)||prior&&(prior.object!==h||prior.holdId!==h.holdId||prior.seq!==h.seq||prior.startedAt!==h.startedAt||h.lastAt<prior.lastAt||h.lastAt-prior.lastAt>=1500)){invalidate(rt,a);return null;}a.holds[id]={object:h,holdId:h.holdId,seq:h.seq,startedAt:h.startedAt,lastAt:h.lastAt};}
+  const h=a.holds[a.actorId],d=a.holds[a.doorActorId];return {a,now,ready:!!h&&!!d,startedAt:h&&d?Math.max(a.at,h.startedAt,d.startedAt):null};}
+ function observe(rt,token){const x=inspect(rt,token);return !!x;}
+ function confirm(rt,token){const a=receipts.get(token);if(!a||a.rt!==rt||!a.valid||active.get(rt)!==a||a.completed)return false;if(typeof rt?.tick==='function')rt.tick();const x=inspect(rt,token);if(!x||!x.ready||x.now-x.startedAt<Data.sealDurationMs)return false;x.a.completed=true;invalidate(rt,x.a);return true;}
+-function reset(rt){const a=active.get(rt);if(a)invalidate(rt,a);return true;}
++function reset(rt){epochs.set(rt,(epochs.get(rt)||0)+1);const a=active.get(rt);if(a)invalidate(rt,a);return true;}
+ module.exports={DATA:Data,applyWard,observe,confirm,reset};
+
+REPAIR_DIFF queen-vent-runtime.cjs
+--- archived-before
+
++++ frozen-now
+
+@@ -14,5 +14,5 @@
+
+ function queen(rt){const s=rt?.state,w=s?.extensions?.webHaunts,fixture=fixtureForRoom(rt?.room);return typeof fixture==='string'&& s?.lifecycle==='RUNNING'&&s.scenarioId==='H3-01.the-queen'&&w?.schema==='web-haunt-state/1'&&w.scenarioId===s.scenarioId&&w.branch==='MULTIPLAYER_QUEEN'&&w.status==='ACTIVE'&&w.phase===1&&w.ventSealCompleted===false&&s.extensions.webHauntFixtureId===fixture&&w.fixtureId===s.extensions.webHauntFixtureId&&s.objective?.roles?.['vent-seal']===roles['vent-seal']&&s.objective.roles['queen-door']===roles['queen-door']?w:null;}
+ function writableOutcome(w){const d=Object.getOwnPropertyDescriptor(w,'ventSealCompleted');return !!d&&'value'in d&&d.writable&&d.value===false;}
+-function apply(rt,{actorId,itemId,target}={}){const match=typeof target==='string'&&/^queen-vent:([A-Za-z0-9_-]{1,40})$/.exec(target),w=queen(rt);if(!match||!w||!writableOutcome(w)||pending.has(rt))fail('Queen vent transaction unavailable');const item=rt.state.items?.[itemId];if(!item||!['D02','D23'].includes(item.typeId))fail('Queen requires Holy Water or Zamzam Water');const token=Q.applyWard(rt,{actorId,doorActorId:match[1],itemId});pending.set(rt,{token,actorId,doorActorId:match[1],itemId,sourceId:item.typeId,w});return {sourceId:item.typeId,itemId,usesRemaining:item.uses,readyAt:item.readyAt};}
++function apply(rt,{actorId,itemId,target}={}){const match=typeof target==='string'&&/^queen-vent:([A-Za-z0-9_-]{1,40})$/.exec(target),w=queen(rt);if(!match||!w||!writableOutcome(w)||pending.has(rt))fail('Queen vent transaction unavailable');const state=rt.state,room=rt.room,actor=state.players?.[actorId],door=state.players?.[match[1]],item=state.items?.[itemId];if(!item||!['D02','D23'].includes(item.typeId))fail('Queen requires Holy Water or Zamzam Water');const token=Q.applyWard(rt,{actorId,doorActorId:match[1],itemId});if(rt.state!==state||rt.room!==room||state.players?.[actorId]!==actor||state.players?.[match[1]]!==door||state.items?.[itemId]!==item||queen(rt)!==w){Q.reset(rt);fail('Queen payment context changed');}pending.set(rt,{token,actorId,doorActorId:match[1],itemId,sourceId:item.typeId,w});return {sourceId:item.typeId,itemId,usesRemaining:item.uses,readyAt:item.readyAt};}
+ function observe(rt){const a=pending.get(rt);if(!a)return false;if(!queen(rt)||!Q.observe(rt,a.token)){Q.reset(rt);pending.delete(rt);return false;}return true;}
+ function snapshot(rt,viewerId){const a=pending.get(rt),p=rt?.state?.players?.[viewerId];if(!a||!p||p.id!==viewerId||p.connected!==true||![a.actorId,a.doorActorId].includes(viewerId))return {active:false};return {active:observe(rt)};}
+
+REPAIR_DIFF runtime.cjs
+--- archived-before
+
++++ frozen-now
+
+@@ -52,5 +52,5 @@
+
+   applyCreatureDamage(id,itemId,type,target){if(this.now()<this.state.effects.suppressionUntil)throw Error('Boss is suppressed');Actions.interrupt(this,id,'attack');const p=this.state.players[id],extra=(type.attackKind==='melee'?Tiers.melee(p,type.damage)-type.damage:0)+(this.state.effects.bossDamageBonus||0),damage=type.damage+extra;this.state.effects.damageWindow??=[];this.state.effects.damageWindow=this.state.effects.damageWindow.filter(x=>this.now()-x.at<=5000);this.state.effects.damageWindow.push({at:this.now(),damage});this.event(type.id==='D209'?'brick-hit':'item-creature-hit',id,{itemId,target,damage,baseDamage:type.damage,bonus:extra});if(this.state.effects.damageWindow.reduce((n,x)=>n+x.damage,0)>=50)this.state.effects.suppressionUntil=this.now()+2000;Robots.afterCreatureDamage(this);}
+   use(id,itemId,target,onCommitted){this.tick(true);const p=this.player(id),it=this.state.items[itemId],type=it&&C.itemDefinition(it.typeId);if(this.state.lifecycle!=='RUNNING')throw Error('Scenario is not running');this.assertCanAct(p);this.requireWebFree(id);if(!type||it.owner!==id)throw Error('Item not owned');if(it.uses<=0||it.spent)throw Error('Item exhausted');if(this.now()<it.readyAt)throw Error('Item cooling down');if(p.sanity<type.cost)throw Error('Insufficient Sanity');
+-    if(typeof target==='string'&&target.startsWith('queen-vent:')){const paid=Queen.apply(this,{actorId:id,itemId,target});onCommitted?.();Queen.observe(this);Actions.afterItemUse(this,p,type);this.event('queen-vent-ward-used',id,paid);return this.snapshot();}
++    if(typeof target==='string'&&target.startsWith('queen-vent:')){const paidState=this.state,paidGeneration=paidState.generation,paidRoom=this.room,paidDoor=paidState.players?.[target.slice('queen-vent:'.length)],paid=Queen.apply(this,{actorId:id,itemId,target});const current=()=>this.state===paidState&&this.room===paidRoom&&paidState.generation===paidGeneration&&paidState.lifecycle==='RUNNING'&&paidState.players?.[id]===p&&paidState.players?.[target.slice('queen-vent:'.length)]===paidDoor&&paidState.items?.[itemId]===it;onCommitted?.();if(!current())throw Error('Queen paid context changed');const active=Queen.observe(this);if(!current()||!active)throw Error('Queen paid context changed or interrupted');Actions.afterItemUse(this,p,type);if(!current())throw Error('Queen paid context changed');this.event('queen-vent-ward-used',id,paid);if(!current())throw Error('Queen paid context changed');return this.snapshot();}
+     if(Robots.use(this,id,itemId,target)){Actions.afterItemUse(this,p,type);return this.snapshot();}
+     if(World.use(this,id,itemId,target)){if(type.playerSupportEffect){onCommitted?.();this.event('player-support-item-used',id,{itemId,sourceId:type.id});}Actions.afterItemUse(this,p,type);return this.snapshot();}
+
+COMMAND=["node", "--test", "--test-concurrency=1", "--test-reporter=tap", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-consumer.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/ward-integration.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman-runtime.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs", "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs", "ops/haunt-build/reviews/sol-queen-consumer-probe.cjs"]
+TAP version 13
+# Subtest: checkpoint restores retries, consumed uses and absolute deadlines without held input
+ok 1 - checkpoint restores retries, consumed uses and absolute deadlines without held input
+  ---
+  duration_ms: 41.7655
+  type: 'test'
+  ...
+# Subtest: real owned server restart resumes checkpoint with original credentials and no repeated payment
+ok 2 - real owned server restart resumes checkpoint with original credentials and no repeated payment
+  ---
+  duration_ms: 228.439
+  type: 'test'
+  ...
+# Subtest: content catalog, authenticated participant commands and editable room layouts are served over ephemeral HTTP
+ok 3 - content catalog, authenticated participant commands and editable room layouts are served over ephemeral HTTP
+  ---
+  duration_ms: 151.9039
+  type: 'test'
+  ...
+# Subtest: HTTP body limit and one-hour content-session pruning keep the DEV manager bounded
+ok 4 - HTTP body limit and one-hour content-session pruning keep the DEV manager bounded
+  ---
+  duration_ms: 42.7737
+  type: 'test'
+  ...
+# Subtest: resume preserves actor, rejects stale connection and close clears only its manager
+ok 5 - resume preserves actor, rejects stale connection and close clears only its manager
+  ---
+  duration_ms: 81.4046
+  type: 'test'
+  ...
+# Subtest: idle lease disconnects an actor and cancels its active hold
+ok 6 - idle lease disconnects an actor and cancels its active hold
+  ---
+  duration_ms: 40.8838
+  type: 'test'
+  ...
+# Subtest: failed joins never allocate credentials and manager cap remains bounded
+ok 7 - failed joins never allocate credentials and manager cap remains bounded
+  ---
+  duration_ms: 142.0065
+  type: 'test'
+  ...
+# Subtest: unauthenticated STOP cannot bypass a full retry cache
+ok 8 - unauthenticated STOP cannot bypass a full retry cache
+  ---
+  duration_ms: 1944.7842
+  type: 'test'
+  ...
+# Subtest: Fisherman T1/T2 actual ability uses exactly ten seconds once per round: minotaur-room-a
+ok 9 - Fisherman T1/T2 actual ability uses exactly ten seconds once per round: minotaur-room-a
+  ---
+  duration_ms: 29.2272
+  type: 'test'
+  ...
+# Subtest: Fisherman movement, scream, damage and STOP interrupt before boundary credit: minotaur-room-a
+ok 10 - Fisherman movement, scream, damage and STOP interrupt before boundary credit: minotaur-room-a
+  ---
+  duration_ms: 69.8175
+  type: 'test'
+  ...
+# Subtest: Fisherman actual attack interrupts while rejected and unrelated actions preserve rest: minotaur-room-a
+ok 11 - Fisherman actual attack interrupts while rejected and unrelated actions preserve rest: minotaur-room-a
+  ---
+  duration_ms: 11.1456
+  type: 'test'
+  ...
+# Subtest: Fisherman same-tick freeze and same-node reel cannot preserve an attempt: minotaur-room-a
+ok 12 - Fisherman same-tick freeze and same-node reel cannot preserve an attempt: minotaur-room-a
+  ---
+  duration_ms: 10.1934
+  type: 'test'
+  ...
+# Subtest: Fisherman checkpoint cancels active rest, preserves completed budget and validates bindings: minotaur-room-a
+ok 13 - Fisherman checkpoint cancels active rest, preserves completed budget and validates bindings: minotaur-room-a
+  ---
+  duration_ms: 32.0064
+  type: 'test'
+  ...
+# Subtest: Fisherman private snapshots and round authority fail closed: minotaur-room-a
+ok 14 - Fisherman private snapshots and round authority fail closed: minotaur-room-a
+  ---
+  duration_ms: 9.6139
+  type: 'test'
+  ...
+# Subtest: Fisherman T1/T2 actual ability uses exactly ten seconds once per round: minotaur-room-b
+ok 15 - Fisherman T1/T2 actual ability uses exactly ten seconds once per round: minotaur-room-b
+  ---
+  duration_ms: 14.3618
+  type: 'test'
+  ...
+# Subtest: Fisherman movement, scream, damage and STOP interrupt before boundary credit: minotaur-room-b
+ok 16 - Fisherman movement, scream, damage and STOP interrupt before boundary credit: minotaur-room-b
+  ---
+  duration_ms: 61.2374
+  type: 'test'
+  ...
+# Subtest: Fisherman actual attack interrupts while rejected and unrelated actions preserve rest: minotaur-room-b
+ok 17 - Fisherman actual attack interrupts while rejected and unrelated actions preserve rest: minotaur-room-b
+  ---
+  duration_ms: 8.9197
+  type: 'test'
+  ...
+# Subtest: Fisherman same-tick freeze and same-node reel cannot preserve an attempt: minotaur-room-b
+ok 18 - Fisherman same-tick freeze and same-node reel cannot preserve an attempt: minotaur-room-b
+  ---
+  duration_ms: 9.6733
+  type: 'test'
+  ...
+# Subtest: Fisherman checkpoint cancels active rest, preserves completed budget and validates bindings: minotaur-room-b
+ok 19 - Fisherman checkpoint cancels active rest, preserves completed budget and validates bindings: minotaur-room-b
+  ---
+  duration_ms: 23.2996
+  type: 'test'
+  ...
+# Subtest: Fisherman private snapshots and round authority fail closed: minotaur-room-b
+ok 20 - Fisherman private snapshots and round authority fail closed: minotaur-room-b
+  ---
+  duration_ms: 8.2761
+  type: 'test'
+  ...
+# Subtest: Fisherman source registration leaves tier3 unavailable and preserves existing Grandfather behavior
+ok 21 - Fisherman source registration leaves tier3 unavailable and preserves existing Grandfather behavior
+  ---
+  duration_ms: 4.2531
+  type: 'test'
+  ...
+# Subtest: Fisherman accepted start ledger precedes fallible event or snapshot and retry never restarts
+ok 22 - Fisherman accepted start ledger precedes fallible event or snapshot and retry never restarts
+  ---
+  duration_ms: 10.151
+  type: 'test'
+  ...
+# Subtest: Fisherman new session cannot finish abandoned state and backward time cancels rest
+ok 23 - Fisherman new session cannot finish abandoned state and backward time cancels rest
+  ---
+  duration_ms: 5.4869
+  type: 'test'
+  ...
+# Subtest: Fisherman callback interrupts, stops or replaces the state before another rest completes
+ok 24 - Fisherman callback interrupts, stops or replaces the state before another rest completes
+  ---
+  duration_ms: 40.1721
+  type: 'test'
+  ...
+# Subtest: Fisherman callback during capture interruption cannot populate a replacement READY session
+ok 25 - Fisherman callback during capture interruption cannot populate a replacement READY session
+  ---
+  duration_ms: 8.4791
+  type: 'test'
+  ...
+# Subtest: Fisherman callback failure keeps exactly-once completions and lets the remaining rest finish later
+ok 26 - Fisherman callback failure keeps exactly-once completions and lets the remaining rest finish later
+  ---
+  duration_ms: 4.418
+  type: 'test'
+  ...
+# Subtest: Fisherman actual HTTP only reveals current authenticated viewer and rejects spoofed rest
+ok 27 - Fisherman actual HTTP only reveals current authenticated viewer and rejects spoofed rest
+  ---
+  duration_ms: 248.9137
+  type: 'test'
+  ...
+# Subtest: Queen two paid sources and staggered holds require five seconds of overlap: minotaur-room-a
+ok 28 - Queen two paid sources and staggered holds require five seconds of overlap: minotaur-room-a
+  ---
+  duration_ms: 54.6075
+  type: 'test'
+  ...
+# Subtest: Queen unpaid, wrong source and invalid role cannot create authority: minotaur-room-a
+ok 29 - Queen unpaid, wrong source and invalid role cannot create authority: minotaur-room-a
+  ---
+  duration_ms: 26.8366
+  type: 'test'
+  ...
+# Subtest: Queen interruptions cannot be repaired by returning to the same node or hold: minotaur-room-a
+ok 30 - Queen interruptions cannot be repaired by returning to the same node or hold: minotaur-room-a
+  ---
+  duration_ms: 103.9843
+  type: 'test'
+  ...
+# Subtest: Queen old lease is checked before renewal at1499/1500ms: minotaur-room-a
+ok 31 - Queen old lease is checked before renewal at1499/1500ms: minotaur-room-a
+  ---
+  duration_ms: 23.9754
+  type: 'test'
+  ...
+# Subtest: Queen private projection and checkpoint retain payment but revoke live holds: minotaur-room-a
+ok 32 - Queen private projection and checkpoint retain payment but revoke live holds: minotaur-room-a
+  ---
+  duration_ms: 40.8801
+  type: 'test'
+  ...
+# Subtest: Queen two paid sources and staggered holds require five seconds of overlap: minotaur-room-b
+ok 33 - Queen two paid sources and staggered holds require five seconds of overlap: minotaur-room-b
+  ---
+  duration_ms: 38.3498
+  type: 'test'
+  ...
+# Subtest: Queen unpaid, wrong source and invalid role cannot create authority: minotaur-room-b
+ok 34 - Queen unpaid, wrong source and invalid role cannot create authority: minotaur-room-b
+  ---
+  duration_ms: 23.2698
+  type: 'test'
+  ...
+# Subtest: Queen interruptions cannot be repaired by returning to the same node or hold: minotaur-room-b
+ok 35 - Queen interruptions cannot be repaired by returning to the same node or hold: minotaur-room-b
+  ---
+  duration_ms: 95.0039
+  type: 'test'
+  ...
+# Subtest: Queen old lease is checked before renewal at1499/1500ms: minotaur-room-b
+ok 36 - Queen old lease is checked before renewal at1499/1500ms: minotaur-room-b
+  ---
+  duration_ms: 28.3759
+  type: 'test'
+  ...
+# Subtest: Queen private projection and checkpoint retain payment but revoke live holds: minotaur-room-b
+ok 37 - Queen private projection and checkpoint retain payment but revoke live holds: minotaur-room-b
+  ---
+  duration_ms: 30.3071
+  type: 'test'
+  ...
+# Subtest: Queen paid command commits retry ledger before event or snapshot failure
+ok 38 - Queen paid command commits retry ledger before event or snapshot failure
+  ---
+  duration_ms: 16.2392
+  type: 'test'
+  ...
+# Subtest: Queen completion clears both inputs before an event failure and fresh replay clears authority
+ok 39 - Queen completion clears both inputs before an event failure and fresh replay clears authority
+  ---
+  duration_ms: 16.4537
+  type: 'test'
+  ...
+# Subtest: Queen actual authenticated UUID HTTP path and restart: minotaur-room-a
+ok 40 - Queen actual authenticated UUID HTTP path and restart: minotaur-room-a
+  ---
+  duration_ms: 413.7136
+  type: 'test'
+  ...
+# Subtest: Queen actual authenticated UUID HTTP path and restart: minotaur-room-b
+ok 41 - Queen actual authenticated UUID HTTP path and restart: minotaur-room-b
+  ---
+  duration_ms: 353.0122
+  type: 'test'
+  ...
+# Subtest: paid continuation cannot emit into a replacement session from observer clock: minotaur-room-a
+ok 42 - paid continuation cannot emit into a replacement session from observer clock: minotaur-room-a
+  ---
+  duration_ms: 9.3804
+  type: 'test'
+  ...
+# Subtest: paid continuation cannot emit into a replacement session from observer clock: minotaur-room-b
+ok 43 - paid continuation cannot emit into a replacement session from observer clock: minotaur-room-b
+  ---
+  duration_ms: 9.4009
+  type: 'test'
+  ...
+# Subtest: paid receipt remains retry-safe when observer resets same session: minotaur-room-a
+ok 44 - paid receipt remains retry-safe when observer resets same session: minotaur-room-a
+  ---
+  duration_ms: 11.381
+  type: 'test'
+  ...
+# Subtest: paid receipt remains retry-safe when observer resets same session: minotaur-room-b
+ok 45 - paid receipt remains retry-safe when observer resets same session: minotaur-room-b
+  ---
+  duration_ms: 10.2605
+  type: 'test'
+  ...
+# Subtest: D02 private paid Queen seal in minotaur-room-a
+ok 46 - D02 private paid Queen seal in minotaur-room-a
+  ---
+  duration_ms: 3.6568
+  type: 'test'
+  ...
+# Subtest: D23 private paid Queen seal in minotaur-room-a
+ok 47 - D23 private paid Queen seal in minotaur-room-a
+  ---
+  duration_ms: 1.741
+  type: 'test'
+  ...
+# Subtest: D02 private paid Queen seal in minotaur-room-b
+ok 48 - D02 private paid Queen seal in minotaur-room-b
+  ---
+  duration_ms: 1.0028
+  type: 'test'
+  ...
+# Subtest: D23 private paid Queen seal in minotaur-room-b
+ok 49 - D23 private paid Queen seal in minotaur-room-b
+  ---
+  duration_ms: 1.6374
+  type: 'test'
+  ...
+# Subtest: fixture helper validates canonical frame, graph, placement and fixture geometry
+ok 50 - fixture helper validates canonical frame, graph, placement and fixture geometry
+  ---
+  duration_ms: 0.965
+  type: 'test'
+  ...
+# Subtest: bad target, wrong actors, source, fixture, role and paid replay reject before charge
+ok 51 - bad target, wrong actors, source, fixture, role and paid replay reject before charge
+  ---
+  duration_ms: 1.12
+  type: 'test'
+  ...
+# Subtest: observation revokes move-return, freeze, release, reset and process restore without refund
+ok 52 - observation revokes move-return, freeze, release, reset and process restore without refund
+  ---
+  duration_ms: 1.2216
+  type: 'test'
+  ...
+# Subtest: 1499 remains live, exact 1500 renewal and post-tick invalidation revoke
+ok 53 - 1499 remains live, exact 1500 renewal and post-tick invalidation revoke
+  ---
+  duration_ms: 1.1352
+  type: 'test'
+  ...
+# Subtest: payment command ledger recorded before a later snapshot failure avoids duplicate spend
+ok 54 - payment command ledger recorded before a later snapshot failure avoids duplicate spend
+  ---
+  duration_ms: 0.4663
+  type: 'test'
+  ...
+# Subtest: invalid confirmation identity and fallible event hook cannot falsely seal
+ok 55 - invalid confirmation identity and fallible event hook cannot falsely seal
+  ---
+  duration_ms: 0.6644
+  type: 'test'
+  ...
+# Subtest: confirmation rechecks Queen branch and roles after external tick before outcome
+ok 56 - confirmation rechecks Queen branch and roles after external tick before outcome
+  ---
+  duration_ms: 2.0152
+  type: 'test'
+  ...
+# Subtest: D02 paid ward and five-second overlap in minotaur-room-a
+ok 57 - D02 paid ward and five-second overlap in minotaur-room-a
+  ---
+  duration_ms: 2.3952
+  type: 'test'
+  ...
+# Subtest: D23 paid ward and five-second overlap in minotaur-room-a
+ok 58 - D23 paid ward and five-second overlap in minotaur-room-a
+  ---
+  duration_ms: 0.5199
+  type: 'test'
+  ...
+# Subtest: D02 paid ward and five-second overlap in minotaur-room-b
+ok 59 - D02 paid ward and five-second overlap in minotaur-room-b
+  ---
+  duration_ms: 0.387
+  type: 'test'
+  ...
+# Subtest: D23 paid ward and five-second overlap in minotaur-room-b
+ok 60 - D23 paid ward and five-second overlap in minotaur-room-b
+  ---
+  duration_ms: 0.9961
+  type: 'test'
+  ...
+# Subtest: lease exactly 1500 expires; 1499 remains live and final clock is after tick
+ok 61 - lease exactly 1500 expires; 1499 remains live and final clock is after tick
+  ---
+  duration_ms: 0.4587
+  type: 'test'
+  ...
+# Subtest: bound hold removal, replacement, movement, freeze, disconnect and STOP revoke without refund
+ok 62 - bound hold removal, replacement, movement, freeze, disconnect and STOP revoke without refund
+  ---
+  duration_ms: 0.7881
+  type: 'test'
+  ...
+# Subtest: wrong item, aliases, graph, fixture, actor, cooldown, and foreign or copied receipts fail closed
+ok 63 - wrong item, aliases, graph, fixture, actor, cooldown, and foreign or copied receipts fail closed
+  ---
+  duration_ms: 0.9933
+  type: 'test'
+  ...
+# Subtest: reset, phase/session replacement and process-style restore lose private authority
+ok 64 - reset, phase/session replacement and process-style restore lose private authority
+  ---
+  duration_ms: 0.4059
+  type: 'test'
+  ...
+# Subtest: transaction failure has no resource cost; new paid attempt required after interruption
+ok 65 - transaction failure has no resource cost; new paid attempt required after interruption
+  ---
+  duration_ms: 0.3323
+  type: 'test'
+  ...
+# Subtest: participant, status, item and fixture object replacement revoke identity even with copied values
+ok 66 - participant, status, item and fixture object replacement revoke identity even with copied values
+  ---
+  duration_ms: 0.4235
+  type: 'test'
+  ...
+# Subtest: fresh attempt cannot borrow pre-ward hold time and unsafe clock fails before charge
+ok 67 - fresh attempt cannot borrow pre-ward hold time and unsafe clock fails before charge
+  ---
+  duration_ms: 0.2994
+  type: 'test'
+  ...
+# Subtest: advancing-clock renewals enforce continuity at 1499/1500 in minotaur-room-a
+ok 68 - advancing-clock renewals enforce continuity at 1499/1500 in minotaur-room-a
+  ---
+  duration_ms: 0.6612
+  type: 'test'
+  ...
+# Subtest: advancing-clock renewals enforce continuity at 1499/1500 in minotaur-room-b
+ok 69 - advancing-clock renewals enforce continuity at 1499/1500 in minotaur-room-b
+  ---
+  duration_ms: 0.6688
+  type: 'test'
+  ...
+# Subtest: payment clock callbacks cannot charge replaced or invalid authority in minotaur-room-a
+ok 70 - payment clock callbacks cannot charge replaced or invalid authority in minotaur-room-a
+  ---
+  duration_ms: 1.0048
+  type: 'test'
+  ...
+# Subtest: payment clock callbacks cannot charge replaced or invalid authority in minotaur-room-b
+ok 71 - payment clock callbacks cannot charge replaced or invalid authority in minotaur-room-b
+  ---
+  duration_ms: 0.6368
+  type: 'test'
+  ...
+# Subtest: final clock callback invalidates reset and live participant changes in minotaur-room-a
+ok 72 - final clock callback invalidates reset and live participant changes in minotaur-room-a
+  ---
+  duration_ms: 0.9523
+  type: 'test'
+  ...
+# Subtest: final clock callback invalidates reset and live participant changes in minotaur-room-b
+ok 73 - final clock callback invalidates reset and live participant changes in minotaur-room-b
+  ---
+  duration_ms: 1.2124
+  type: 'test'
+  ...
+# Subtest: full roster API separates source entries from executable item and profession definitions
+ok 74 - full roster API separates source entries from executable item and profession definitions
+  ---
+  duration_ms: 131.6704
+  type: 'test'
+  ...
+# Subtest: catalog has twelve source-defined mechanics slices, thirty-eight professions and one hundred and four stable instances
+ok 75 - catalog has twelve source-defined mechanics slices, thirty-eight professions and one hundred and four stable instances
+  ---
+  duration_ms: 1.13
+  type: 'test'
+  ...
+# Subtest: both room frame layouts retain the original 10/10/10 marker set plus seventy-two additions and validate
+ok 76 - both room frame layouts retain the original 10/10/10 marker set plus seventy-two additions and validate
+  ---
+  duration_ms: 4.4593
+  type: 'test'
+  ...
+# Subtest: three-person light ritual needs live sustained input and scream resets
+ok 77 - three-person light ritual needs live sustained input and scream resets
+  ---
+  duration_ms: 17.4832
+  type: 'test'
+  ...
+# Subtest: three seals require three distinct concurrent holders for full five seconds
+ok 78 - three seals require three distinct concurrent holders for full five seconds
+  ---
+  duration_ms: 20.2127
+  type: 'test'
+  ...
+# Subtest: profession reductions, discovery coins, investor dividend and Karen capacity/drop rule are authoritative
+ok 79 - profession reductions, discovery coins, investor dividend and Karen capacity/drop rule are authoritative
+  ---
+  duration_ms: 13.034
+  type: 'test'
+  ...
+# Subtest: ordinary pickup is unique and STOP is terminal
+ok 80 - ordinary pickup is unique and STOP is terminal
+  ---
+  duration_ms: 5.3041
+  type: 'test'
+  ...
+# Subtest: name order increments tier; wards gate the Banish hold and Salt blocks only wizard crossing
+ok 81 - name order increments tier; wards gate the Banish hold and Salt blocks only wizard crossing
+  ---
+  duration_ms: 18.9174
+  type: 'test'
+  ...
+# Subtest: Brick applies source 20 damage, five-second accumulation and exact two-second suppression in both frames
+ok 82 - Brick applies source 20 damage, five-second accumulation and exact two-second suppression in both frames
+  ---
+  duration_ms: 26.1281
+  type: 'test'
+  ...
+# Subtest: Garlic and Salt consume sanity and charges, reject irrelevant targets, and block only sourced contact
+ok 83 - Garlic and Salt consume sanity and charges, reject irrelevant targets, and block only sourced contact
+  ---
+  duration_ms: 22.3237
+  type: 'test'
+  ...
+# Subtest: fresh sessions replenish pools and dividends once; reconnect and layout edits do not pay again
+ok 84 - fresh sessions replenish pools and dividends once; reconnect and layout edits do not pay again
+  ---
+  duration_ms: 11.9652
+  type: 'test'
+  ...
+# Subtest: duplicate command IDs are idempotent and stale generations cannot revive a terminal run
+ok 85 - duplicate command IDs are idempotent and stale generations cannot revive a terminal run
+  ---
+  duration_ms: 5.972
+  type: 'test'
+  ...
+# Subtest: Karen capacity four and Entrepreneur only pays on the first successful discovery
+ok 86 - Karen capacity four and Entrepreneur only pays on the first successful discovery
+  ---
+  duration_ms: 7.7718
+  type: 'test'
+  ...
+# Subtest: Locksmith shortens eligible H9 Banishing to exactly 1.8s while two distinct Wards stay held
+ok 87 - Locksmith shortens eligible H9 Banishing to exactly 1.8s while two distinct Wards stay held
+  ---
+  duration_ms: 16.8513
+  type: 'test'
+  ...
+# Subtest: all six selected profession effects are observable on both room frames
+ok 88 - all six selected profession effects are observable on both room frames
+  ---
+  duration_ms: 40.4368
+  type: 'test'
+  ...
+# Subtest: Garlic Braid worn and hung forms both prevent vampire contacts in each room frame
+ok 89 - Garlic Braid worn and hung forms both prevent vampire contacts in each room frame
+  ---
+  duration_ms: 17.1218
+  type: 'test'
+  ...
+# Subtest: 18 ward items execute through canonical commands with source costs and retry identity: minotaur-room-a
+ok 90 - 18 ward items execute through canonical commands with source costs and retry identity: minotaur-room-a
+  ---
+  duration_ms: 125.1655
+  type: 'test'
+  ...
+# Subtest: phase identity drives both status providers, light pulses and cleanup: minotaur-room-a
+ok 91 - phase identity drives both status providers, light pulses and cleanup: minotaur-room-a
+  ---
+  duration_ms: 26.6396
+  type: 'test'
+  ...
+# Subtest: wards affect real monster and fake-cue consumers: minotaur-room-a
+ok 92 - wards affect real monster and fake-cue consumers: minotaur-room-a
+  ---
+  duration_ms: 12.022
+  type: 'test'
+  ...
+# Subtest: demon door ward permits internal ghosts and rejects demons through routed crossing: minotaur-room-a
+ok 93 - demon door ward permits internal ghosts and rejects demons through routed crossing: minotaur-room-a
+  ---
+  duration_ms: 9.3562
+  type: 'test'
+  ...
+# Subtest: 18 ward items execute through canonical commands with source costs and retry identity: minotaur-room-b
+ok 94 - 18 ward items execute through canonical commands with source costs and retry identity: minotaur-room-b
+  ---
+  duration_ms: 97.7296
+  type: 'test'
+  ...
+# Subtest: phase identity drives both status providers, light pulses and cleanup: minotaur-room-b
+ok 95 - phase identity drives both status providers, light pulses and cleanup: minotaur-room-b
+  ---
+  duration_ms: 10.3756
+  type: 'test'
+  ...
+# Subtest: wards affect real monster and fake-cue consumers: minotaur-room-b
+ok 96 - wards affect real monster and fake-cue consumers: minotaur-room-b
+  ---
+  duration_ms: 9.552
+  type: 'test'
+  ...
+# Subtest: demon door ward permits internal ghosts and rejects demons through routed crossing: minotaur-room-b
+ok 97 - demon door ward permits internal ghosts and rejects demons through routed crossing: minotaur-room-b
+  ---
+  duration_ms: 6.9163
+  type: 'test'
+  ...
+# Subtest: world preparation cannot survive a campaign phase change with stable session and clock
+ok 98 - world preparation cannot survive a campaign phase change with stable session and clock
+  ---
+  duration_ms: 5.8337
+  type: 'test'
+  ...
+# Subtest: source fixture geometry, real evidence instances and idempotent pickup work in both room layouts
+ok 99 - source fixture geometry, real evidence instances and idempotent pickup work in both room layouts
+  ---
+  duration_ms: 24.5432
+  type: 'test'
+  ...
+# Subtest: phase one cannot Web Reel or banish even with seal and evidence; both reporter transitions remain required
+ok 100 - phase one cannot Web Reel or banish even with seal and evidence; both reporter transitions remain required
+  ---
+  duration_ms: 20.7635
+  type: 'test'
+  ...
+# Subtest: capture remains rescuable at captive node after monster moves
+ok 101 - capture remains rescuable at captive node after monster moves
+  ---
+  duration_ms: 14.3532
+  type: 'test'
+  ...
+# Subtest: different helpers can thaw separate targets at their actual nodes without a shared role
+ok 102 - different helpers can thaw separate targets at their actual nodes without a shared role
+  ---
+  duration_ms: 19.3366
+  type: 'test'
+  ...
+# Subtest: actor frozen by the same tick cannot perform an action or confirm a thaw
+ok 103 - actor frozen by the same tick cannot perform an action or confirm a thaw
+  ---
+  duration_ms: 32.3959
+  type: 'test'
+  ...
+# Subtest: wrong spoken name incurs DRAFT tier, free-only mirror predicate permits captive but never a captive caller
+ok 104 - wrong spoken name incurs DRAFT tier, free-only mirror predicate permits captive but never a captive caller
+  ---
+  duration_ms: 15.5151
+  type: 'test'
+  ...
+# Subtest: H3-01 unpaid single holder cannot seal the vent
+ok 105 - H3-01 unpaid single holder cannot seal the vent
+  ---
+  duration_ms: 5.3565
+  type: 'test'
+  ...
+# Subtest: H3-01 paid two-holder seal requires continuity and disconnect revokes receipt
+ok 106 - H3-01 paid two-holder seal requires continuity and disconnect revokes receipt
+  ---
+  duration_ms: 17.3494
+  type: 'test'
+  ...
+# Subtest: wrong Taken raises beast tier; correct fixture identity and active suppression gate final name
+ok 107 - wrong Taken raises beast tier; correct fixture identity and active suppression gate final name
+  ---
+  duration_ms: 14.0576
+  type: 'test'
+  ...
+# Subtest: captured target is not freed by suppression; a different teammate must tap at the monster node
+ok 108 - captured target is not freed by suppression; a different teammate must tap at the monster node
+  ---
+  duration_ms: 10.3615
+  type: 'test'
+  ...
+# Subtest: freeze beam needs line of sight and stillness for the source phase lock; break cancels and thaw has no invented timer
+ok 109 - freeze beam needs line of sight and stillness for the source phase lock; break cancels and thaw has no invented timer
+  ---
+  duration_ms: 12.8678
+  type: 'test'
+  ...
+# Subtest: pre-moult H3 freeze lock keeps its separate three-second source parameter
+ok 110 - pre-moult H3 freeze lock keeps its separate three-second source parameter
+  ---
+  duration_ms: 10.3586
+  type: 'test'
+  ...
+# Subtest: solo No Traitor is an explicit pre-start branch with no Hidden Traitor nomination
+ok 111 - solo No Traitor is an explicit pre-start branch with no Hidden Traitor nomination
+  ---
+  duration_ms: 5.1387
+  type: 'test'
+  ...
+# Subtest: multiplayer moult cannot bypass an authenticated queen seal and phase transition
+ok 112 - multiplayer moult cannot bypass an authenticated queen seal and phase transition
+  ---
+  duration_ms: 2.4717
+  type: 'test'
+  ...
+# Subtest: vent cannot be boarded by hand and the profile never claims a completed full haunt
+ok 113 - vent cannot be boarded by hand and the profile never claims a completed full haunt
+  ---
+  duration_ms: 2.7518
+  type: 'test'
+  ...
+# Subtest: the same named-role action trace is deterministic across two physical layouts
+ok 114 - the same named-role action trace is deterministic across two physical layouts
+  ---
+  duration_ms: 25.5038
+  type: 'test'
+  ...
+# Subtest: direct Web thaw requires a current nonfuture native lease at commit
+ok 115 - direct Web thaw requires a current nonfuture native lease at commit
+  ---
+  duration_ms: 12.764
+  type: 'test'
+  ...
+# Subtest: thaw rejects backward clock, future lease and changed hold on final clock sample
+ok 116 - thaw rejects backward clock, future lease and changed hold on final clock sample
+  ---
+  duration_ms: 11.176
+  type: 'test'
+  ...
+# Subtest: runtime routes per-helper thaw holds through Web at each fixture target anchor in both room layouts
+ok 117 - runtime routes per-helper thaw holds through Web at each fixture target anchor in both room layouts
+  ---
+  duration_ms: 34.4998
+  type: 'test'
+  ...
+# Subtest: runtime thaw begin rejects another helper dynamic role and confirm rejects a moved target without stale credit
+ok 118 - runtime thaw begin rejects another helper dynamic role and confirm rejects a moved target without stale credit
+  ---
+  duration_ms: 11.2687
+  type: 'test'
+  ...
+# Subtest: same-tick Web freeze blocks voluntary movement and action before mutation
+ok 119 - same-tick Web freeze blocks voluntary movement and action before mutation
+  ---
+  duration_ms: 3.3414
+  type: 'test'
+  ...
+# Subtest: FROZEN participant cannot mutate through item, ability, movement, and hold routes; release, damage, disconnect, and STOP remain available
+ok 120 - FROZEN participant cannot mutate through item, ability, movement, and hold routes; release, damage, disconnect, and STOP remain available
+  ---
+  duration_ms: 5.0632
+  type: 'test'
+  ...
+# Subtest: explicit Web fixture cannot cold-start registered H3-03 without its authenticated phase transition
+ok 121 - explicit Web fixture cannot cold-start registered H3-03 without its authenticated phase transition
+  ---
+  duration_ms: 3.6556
+  type: 'test'
+  ...
+# Subtest: disconnect cancels a frozen actor hold and the legacy H3-02 route does not activate Web
+ok 122 - disconnect cancels a frozen actor hold and the legacy H3-02 route does not activate Web
+  ---
+  duration_ms: 4.2256
+  type: 'test'
+  ...
+# Subtest: frozen and reeled actors cannot change movement mode or wearable via command or direct World adapter in either room
+ok 123 - frozen and reeled actors cannot change movement mode or wearable via command or direct World adapter in either room
+  ---
+  duration_ms: 38.2329
+  type: 'test'
+  ...
+# Subtest: world voluntary entry checks same-tick Web freeze for both direct and command paths
+ok 124 - world voluntary entry checks same-tick Web freeze for both direct and command paths
+  ---
+  duration_ms: 13.7127
+  type: 'test'
+  ...
+# Subtest: frozen world inbound stimuli and cleanup routes remain available
+ok 125 - frozen world inbound stimuli and cleanup routes remain available
+  ---
+  duration_ms: 7.3786
+  type: 'test'
+  ...
+# Subtest: legacy H3-02 without Web authority retains world voluntary controls
+ok 126 - legacy H3-02 without Web authority retains world voluntary controls
+  ---
+  duration_ms: 3.6867
+  type: 'test'
+  ...
+# Subtest: thaw commit respects 1500ms lease under advancing runtime clock in both rooms
+ok 127 - thaw commit respects 1500ms lease under advancing runtime clock in both rooms
+  ---
+  duration_ms: 709.8043
+  type: 'test'
+  ...
+# Subtest: source L06 exact two-person five seconds and water rows retained; no numeric ward expiry inferred
+ok 128 - source L06 exact two-person five seconds and water rows retained; no numeric ward expiry inferred
+  ---
+  duration_ms: 2.3539
+  type: 'test'
+  ...
+# Subtest: UUID two-person start, min players and canonical fixture; minotaur-room-a
+ok 129 - UUID two-person start, min players and canonical fixture; minotaur-room-a
+  ---
+  duration_ms: 17.6415
+  type: 'test'
+  ...
+# Subtest: both waters require staggered current overlap, exact4999/5000, once outcome and no phase advance; minotaur-room-a
+ok 130 - both waters require staggered current overlap, exact4999/5000, once outcome and no phase advance; minotaur-room-a
+  ---
+  duration_ms: 46.8113
+  type: 'test'
+  ...
+# Subtest: prepayment holds cannot precharge; no invented ward TTL; minotaur-room-a
+ok 131 - prepayment holds cannot precharge; no invented ward TTL; minotaur-room-a
+  ---
+  duration_ms: 40.7518
+  type: 'test'
+  ...
+# Subtest: exclusive1500ms lease/forward clock and observed reset/reconnect cannot resurrect; minotaur-room-a
+ok 132 - exclusive1500ms lease/forward clock and observed reset/reconnect cannot resurrect; minotaur-room-a
+  ---
+  duration_ms: 34.2054
+  type: 'test'
+  ...
+# Subtest: reject wrong source/actor/self/position/frozen/cost/cooldown with no stock payment; minotaur-room-a
+ok 133 - reject wrong source/actor/self/position/frozen/cost/cooldown with no stock payment; minotaur-room-a
+  ---
+  duration_ms: 58.6524
+  type: 'test'
+  ...
+# Subtest: real interrupt commands lose paid authority with no refund; minotaur-room-a
+ok 134 - real interrupt commands lose paid authority with no refund; minotaur-room-a
+  ---
+  duration_ms: 65.2568
+  type: 'test'
+  ...
+# Subtest: checkpoint pure validator and restore preserve paid ledger, no live receipt/input; minotaur-room-a
+ok 135 - checkpoint pure validator and restore preserve paid ledger, no live receipt/input; minotaur-room-a
+  ---
+  duration_ms: 33.8869
+  type: 'test'
+  ...
+# Subtest: fresh private snapshots strip forged authority/other viewers; minotaur-room-a
+ok 136 - fresh private snapshots strip forged authority/other viewers; minotaur-room-a
+  ---
+  duration_ms: 15.4688
+  type: 'test'
+  ...
+# Subtest: final confirmation clock frozen mutation must not seal; minotaur-room-a
+ok 137 - final confirmation clock frozen mutation must not seal; minotaur-room-a
+  ---
+  duration_ms: 23.1768
+  type: 'test'
+  ...
+# Subtest: final confirmation clock actor-replaced mutation must not seal; minotaur-room-a
+ok 138 - final confirmation clock actor-replaced mutation must not seal; minotaur-room-a
+  ---
+  duration_ms: 19.7826
+  type: 'test'
+  ...
+# Subtest: payment clock state replacement cannot debit old participant or append stale new-session event; minotaur-room-a
+ok 139 - payment clock state replacement cannot debit old participant or append stale new-session event; minotaur-room-a
+  ---
+  duration_ms: 8.5826
+  type: 'test'
+  ...
+# Subtest: UUID two-person start, min players and canonical fixture; minotaur-room-b
+ok 140 - UUID two-person start, min players and canonical fixture; minotaur-room-b
+  ---
+  duration_ms: 5.6284
+  type: 'test'
+  ...
+# Subtest: both waters require staggered current overlap, exact4999/5000, once outcome and no phase advance; minotaur-room-b
+ok 141 - both waters require staggered current overlap, exact4999/5000, once outcome and no phase advance; minotaur-room-b
+  ---
+  duration_ms: 35.8921
+  type: 'test'
+  ...
+# Subtest: prepayment holds cannot precharge; no invented ward TTL; minotaur-room-b
+ok 142 - prepayment holds cannot precharge; no invented ward TTL; minotaur-room-b
+  ---
+  duration_ms: 32.1961
+  type: 'test'
+  ...
+# Subtest: exclusive1500ms lease/forward clock and observed reset/reconnect cannot resurrect; minotaur-room-b
+ok 143 - exclusive1500ms lease/forward clock and observed reset/reconnect cannot resurrect; minotaur-room-b
+  ---
+  duration_ms: 24.9876
+  type: 'test'
+  ...
+# Subtest: reject wrong source/actor/self/position/frozen/cost/cooldown with no stock payment; minotaur-room-b
+ok 144 - reject wrong source/actor/self/position/frozen/cost/cooldown with no stock payment; minotaur-room-b
+  ---
+  duration_ms: 55.4145
+  type: 'test'
+  ...
+# Subtest: real interrupt commands lose paid authority with no refund; minotaur-room-b
+ok 145 - real interrupt commands lose paid authority with no refund; minotaur-room-b
+  ---
+  duration_ms: 64.5983
+  type: 'test'
+  ...
+# Subtest: checkpoint pure validator and restore preserve paid ledger, no live receipt/input; minotaur-room-b
+ok 146 - checkpoint pure validator and restore preserve paid ledger, no live receipt/input; minotaur-room-b
+  ---
+  duration_ms: 24.6125
+  type: 'test'
+  ...
+# Subtest: fresh private snapshots strip forged authority/other viewers; minotaur-room-b
+ok 147 - fresh private snapshots strip forged authority/other viewers; minotaur-room-b
+  ---
+  duration_ms: 9.8188
+  type: 'test'
+  ...
+# Subtest: final confirmation clock frozen mutation must not seal; minotaur-room-b
+ok 148 - final confirmation clock frozen mutation must not seal; minotaur-room-b
+  ---
+  duration_ms: 17.2567
+  type: 'test'
+  ...
+# Subtest: final confirmation clock actor-replaced mutation must not seal; minotaur-room-b
+ok 149 - final confirmation clock actor-replaced mutation must not seal; minotaur-room-b
+  ---
+  duration_ms: 22.248
+  type: 'test'
+  ...
+# Subtest: payment clock state replacement cannot debit old participant or append stale new-session event; minotaur-room-b
+ok 150 - payment clock state replacement cannot debit old participant or append stale new-session event; minotaur-room-b
+  ---
+  duration_ms: 7.4182
+  type: 'test'
+  ...
+# Subtest: paid signature persists before fallible event/snapshot and exact retries cannot double charge
+ok 151 - paid signature persists before fallible event/snapshot and exact retries cannot double charge
+  ---
+  duration_ms: 18.2453
+  type: 'test'
+  ...
+# Subtest: ordinary advancing confirmation clock succeeds; final exact lease expiry cannot seal
+ok 152 - ordinary advancing confirmation clock succeeds; final exact lease expiry cannot seal
+  ---
+  duration_ms: 70.9568
+  type: 'test'
+  ...
+# Subtest: authenticated HTTP owner/door/peer/anonymous/stale privacy; minotaur-room-a
+ok 153 - authenticated HTTP owner/door/peer/anonymous/stale privacy; minotaur-room-a
+  ---
+  duration_ms: 314.968
+  type: 'test'
+  ...
+# Subtest: authenticated HTTP owner/door/peer/anonymous/stale privacy; minotaur-room-b
+ok 154 - authenticated HTTP owner/door/peer/anonymous/stale privacy; minotaur-room-b
+  ---
+  duration_ms: 231.4178
+  type: 'test'
+  ...
+1..154
+# tests 154
+# suites 0
+# pass 154
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8980.086
+
+FOCUSED_EXIT=0
+
+FRESH_COMMAND=["node", "--test", "--test-concurrency=1", "--test-reporter=tap", "ops/haunt-build/reviews/sol-queen-consumer-retest-probe.cjs"]
+TAP version 13
+# Subtest: payment clock callback reset/context replacements reject with zero new debit; minotaur-room-a
+ok 1 - payment clock callback reset/context replacements reject with zero new debit; minotaur-room-a
+  ---
+  duration_ms: 110.6498
+  type: 'test'
+  ...
+# Subtest: final clock reset/state/status/hold/room replacements cannot seal; minotaur-room-a
+ok 2 - final clock reset/state/status/hold/room replacements cannot seal; minotaur-room-a
+  ---
+  duration_ms: 205.5232
+  type: 'test'
+  ...
+# Subtest: postpayment observer replacement preserves old payment without old event/ledger in new session; minotaur-room-a
+ok 3 - postpayment observer replacement preserves old payment without old event/ledger in new session; minotaur-room-a
+  ---
+  duration_ms: 11.599
+  type: 'test'
+  ...
+# Subtest: postpayment reset keeps exact command retry and cannot double debit; minotaur-room-a
+ok 4 - postpayment reset keeps exact command retry and cannot double debit; minotaur-room-a
+  ---
+  duration_ms: 12.7092
+  type: 'test'
+  ...
+# Subtest: ordinary advancing clock supports complete holds; backwards and exact final lease expiry fail closed; minotaur-room-a
+ok 5 - ordinary advancing clock supports complete holds; backwards and exact final lease expiry fail closed; minotaur-room-a
+  ---
+  duration_ms: 72.2086
+  type: 'test'
+  ...
+# Subtest: generation change inside payment clock rejects before debit and retry signature; minotaur-room-a
+not ok 6 - generation change inside payment clock rejects before debit and retry signature; minotaur-room-a
+  ---
+  duration_ms: 9.8495
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\reviews\\sol-queen-consumer-retest-probe.cjs:22:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"uses":1,"sanity":90,"generation":2,"retrySeen":true}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\reviews\sol-queen-consumer-retest-probe.cjs:22:512)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: payment clock callback reset/context replacements reject with zero new debit; minotaur-room-b
+ok 7 - payment clock callback reset/context replacements reject with zero new debit; minotaur-room-b
+  ---
+  duration_ms: 84.1299
+  type: 'test'
+  ...
+# Subtest: final clock reset/state/status/hold/room replacements cannot seal; minotaur-room-b
+ok 8 - final clock reset/state/status/hold/room replacements cannot seal; minotaur-room-b
+  ---
+  duration_ms: 199.0438
+  type: 'test'
+  ...
+# Subtest: postpayment observer replacement preserves old payment without old event/ledger in new session; minotaur-room-b
+ok 9 - postpayment observer replacement preserves old payment without old event/ledger in new session; minotaur-room-b
+  ---
+  duration_ms: 9.3788
+  type: 'test'
+  ...
+# Subtest: postpayment reset keeps exact command retry and cannot double debit; minotaur-room-b
+ok 10 - postpayment reset keeps exact command retry and cannot double debit; minotaur-room-b
+  ---
+  duration_ms: 8.5411
+  type: 'test'
+  ...
+# Subtest: ordinary advancing clock supports complete holds; backwards and exact final lease expiry fail closed; minotaur-room-b
+ok 11 - ordinary advancing clock supports complete holds; backwards and exact final lease expiry fail closed; minotaur-room-b
+  ---
+  duration_ms: 63.2352
+  type: 'test'
+  ...
+# Subtest: generation change inside payment clock rejects before debit and retry signature; minotaur-room-b
+not ok 12 - generation change inside payment clock rejects before debit and retry signature; minotaur-room-b
+  ---
+  duration_ms: 11.4305
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\reviews\\sol-queen-consumer-retest-probe.cjs:22:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"uses":1,"sanity":90,"generation":2,"retrySeen":true}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\reviews\sol-queen-consumer-retest-probe.cjs:22:512)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 10
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 962.1392
+
+FRESH_EXIT=1
+
+FRESH_V1_SHA=289adb6a59eafa14ca296842ae34b9bddf699a07e548e263d3839fae4150c6ae
+FRESH_V1_FULL_TEXT_BEGIN
+"use strict";
+const test=require('node:test'),assert=require('node:assert/strict'),crypto=require('node:crypto'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const Base='../../../gameplay-dev/minotaur-scene/sandbox/content/';const {ContentRuntime}=require(Base+'runtime.cjs'),Storage=require(Base+'storage.cjs'),Checkpoint=require(Base+'session-checkpoints.cjs'),Web=require(Base+'web-haunts.cjs'),Queen=require(Base+'queen-vent-runtime.cjs'),{layouts}=require('../../../gameplay-dev/minotaur-scene/sandbox/contract.cjs');
+function rig(room=layouts[0],count=3){let time=1000,serial=0;const rt=new ContentRuntime({room,layout:Storage.fixture(room),now:()=>time}),ids=Array.from({length:count},()=>crypto.randomUUID());for(const id of ids)rt.join(id);if(ids[0])rt.choose(ids[0],'profession-4');const cmd=(type,payload={},actor=ids[0],commandId='ind-'+(++serial))=>rt.command({actor,commandId,generation:rt.state.generation,type,payload});return{rt,ids,cmd,set:n=>time=n,get now(){return time;},vent:{holdId:'v',seq:1},door:{holdId:'d',seq:1}};}
+function start(r){r.cmd('start',{scenarioId:'H3-01.the-queen'});return r;}
+function move(r,id,to){const q=[[r.rt.state.players[id].nodeRole,[]]],seen=new Set();while(q.length){const[at,steps]=q.shift();if(seen.has(at))continue;seen.add(at);if(at===to){for(const nodeRole of steps)r.cmd('move',{nodeRole},id);return;}for(const[a,b]of r.rt.room.graph.edges){const next=a===at?b:b===at?a:null;if(next)q.push([next,[...steps,next]]);}}throw Error('No path');}
+function prepare(r,type='D02'){const item=Object.values(r.rt.state.items).find(x=>x.typeId===type);move(r,r.ids[0],item.nodeRole);r.cmd('acquire',{itemId:item.id});move(r,r.ids[0],'mouth');move(r,r.ids[1],'tribute-door');return item;}
+function pay(r,item,id='paid'){return r.cmd('use',{itemId:item.id,target:'queen-vent:'+r.ids[1]},r.ids[0],id);}
+function arm(r,type='D02'){const item=prepare(r,type);pay(r,item);return item;}
+function begin(r){r.cmd('begin',{role:'vent-seal',...r.vent});r.cmd('begin',{role:'queen-door',...r.door},r.ids[1]);}
+function through(r,to){while(r.now<to){r.set(Math.min(to,r.now+900));r.cmd('renew',r.vent);r.cmd('renew',r.door,r.ids[1]);}}
+const w=r=>r.rt.state.extensions.webHaunts,active=r=>Queen.snapshot(r.rt,r.ids[0]).active;
+const entry=r=>({runtime:r.rt,opened:1000,tokens:new Map(r.ids.map((actor,i)=>[(i+10).toString(16).repeat(48).slice(0,48),{actor,epoch:1,lastSeen:1000}]))});
+
+const Q=require(Base+'queen-vent-ward.cjs');
+for(const room of layouts){
+ test('payment clock callback reset/context replacements reject with zero new debit; '+room.roomId,()=>{for(const mode of ['reset','stopped','room','state','actor','door','item','frozen']){const r=start(rig(room)),item=prepare(r),state=r.rt.state,actor=state.players[r.ids[0]];let calls=0;r.rt.now=()=>{if(new Error().stack.includes('at Object.applyWard ')&&!calls++){if(mode==='reset')Queen.reset(r.rt);if(mode==='stopped')state.lifecycle='STOPPED';if(mode==='room')r.rt.room=structuredClone(r.rt.room);if(mode==='state')r.rt.state=structuredClone(state);if(mode==='actor')state.players[r.ids[0]]={...actor};if(mode==='door')state.players[r.ids[1]]={...state.players[r.ids[1]]};if(mode==='item')state.items[item.id]={...item};if(mode==='frozen')state.extensions.webHaunts.participants[r.ids[1]].status='FROZEN';}return r.now;};assert.throws(()=>pay(r,item),undefined,mode);assert.ok(calls>0,mode);assert.equal(item.uses,2,mode);assert.equal(actor.sanity,100,mode);assert.equal(r.rt.seen.has(r.ids[0]+':paid'),false,mode);assert.equal(r.rt.state.events.some(e=>e.type==='queen-vent-ward-used'),false,mode);}});
+ test('final clock reset/state/status/hold/room replacements cannot seal; '+room.roomId,()=>{for(const mode of ['reset','stopped','room','state','actor','door-status','hold','missing-hold','generation']){const r=start(rig(room));arm(r);begin(r);through(r,6000);const state=r.rt.state;let injected=0;r.rt.now=()=>{const stack=new Error().stack;if(stack.includes('at inspect ')&&stack.includes('at Object.confirm ')&&!stack.includes('at Object.observe ')&&!injected){injected++;if(mode==='reset')Queen.reset(r.rt);if(mode==='stopped')state.lifecycle='STOPPED';if(mode==='room')r.rt.room=structuredClone(r.rt.room);if(mode==='state')r.rt.state=structuredClone(state);if(mode==='actor')state.players[r.ids[1]]={...state.players[r.ids[1]]};if(mode==='door-status')state.extensions.webHaunts.participants[r.ids[1]]={status:'FREE'};if(mode==='hold')state.objective.holds[r.ids[1]]={...state.objective.holds[r.ids[1]]};if(mode==='missing-hold')delete state.objective.holds[r.ids[1]];if(mode==='generation')state.generation++;}return r.now;};r.cmd('confirm',r.vent);assert.equal(injected,1,mode);assert.equal(state.extensions.webHaunts.ventSealCompleted,false,mode);assert.equal(r.rt.state.events.some(e=>e.type==='web-vent-sealed'),false,mode);}});
+ test('postpayment observer replacement preserves old payment without old event/ledger in new session; '+room.roomId,()=>{const r=start(rig(room)),item=prepare(r),state=r.rt.state,actor=state.players[r.ids[0]];let injected=0;r.rt.now=()=>{const stack=new Error().stack;if(stack.includes('at inspect ')&&stack.includes('at Object.observe ')&&!injected){injected++;r.rt.newSession('H3-01.the-queen');}return r.now;};assert.throws(()=>pay(r,item),/context/);assert.equal(injected,1);assert.equal(item.uses,1);assert.equal(actor.sanity,90);assert.equal(r.rt.state.lifecycle,'READY');assert.deepEqual(r.rt.state.events,[]);assert.equal(r.rt.seen.size,0,'new session keeps its own empty retry ledger');});
+ test('postpayment reset keeps exact command retry and cannot double debit; '+room.roomId,()=>{const r=start(rig(room)),item=prepare(r),state=r.rt.state,seen=r.rt.seen,put=seen.set;let once=true;seen.set=function(...args){const result=put.apply(this,args);if(once){once=false;Queen.reset(r.rt);}return result;};assert.throws(()=>pay(r,item),/context/);seen.set=put;assert.equal(item.uses,1);assert.equal(state.players[r.ids[0]].sanity,90);pay(r,item);assert.equal(item.uses,1);assert.equal(state.events.some(e=>e.type==='queen-vent-ward-used'),false);assert.equal(active(r),false);});
+ test('ordinary advancing clock supports complete holds; backwards and exact final lease expiry fail closed; '+room.roomId,()=>{for(const mode of ['advance','rollback','exact-expiry']){const r=start(rig(room));arm(r);begin(r);through(r,6000);let clock=6000,injected=0;r.rt.now=()=>{const stack=new Error().stack;if(mode==='advance')return clock++;if(stack.includes('at inspect ')&&stack.includes('at Object.confirm ')&&!stack.includes('at Object.observe ')){injected++;return mode==='rollback'?5999:7500;}return mode==='rollback'?6000:7499;};r.cmd('confirm',r.vent);assert.equal(w(r).ventSealCompleted,mode==='advance',mode);if(mode!=='advance')assert.ok(injected>0,mode);}});
+ test('generation change inside payment clock rejects before debit and retry signature; '+room.roomId,()=>{const r=start(rig(room)),item=prepare(r),state=r.rt.state,actor=state.players[r.ids[0]],gen=state.generation;let injected=0;r.rt.now=()=>{if(new Error().stack.includes('at Object.applyWard ')&&!injected){injected++;state.generation++;}return r.now;};assert.throws(()=>pay(r,item),/context/);assert.equal(injected,1);assert.equal(state.generation,gen+1,'must retain authoritative caller mutation');assert.equal(item.uses,2,JSON.stringify({uses:item.uses,sanity:actor.sanity,generation:state.generation,retrySeen:r.rt.seen.has(r.ids[0]+':paid')}));assert.equal(actor.sanity,100);assert.equal(r.rt.seen.has(r.ids[0]+':paid'),false);});
+}
+
+FRESH_V1_FULL_TEXT_END
+
+FINAL_FRESH_COMMAND=["node", "--test", "--test-concurrency=1", "--test-reporter=tap", "ops/haunt-build/reviews/sol-queen-consumer-retest-probe.cjs"]
+TAP version 13
+# Subtest: payment clock callback reset/context replacements reject with zero new debit; minotaur-room-a
+ok 1 - payment clock callback reset/context replacements reject with zero new debit; minotaur-room-a
+  ---
+  duration_ms: 90.9604
+  type: 'test'
+  ...
+# Subtest: final clock reset/state/status/hold/room replacements cannot seal; minotaur-room-a
+ok 2 - final clock reset/state/status/hold/room replacements cannot seal; minotaur-room-a
+  ---
+  duration_ms: 207.9238
+  type: 'test'
+  ...
+# Subtest: postpayment observer replacement preserves old payment without old event/ledger in new session; minotaur-room-a
+ok 3 - postpayment observer replacement preserves old payment without old event/ledger in new session; minotaur-room-a
+  ---
+  duration_ms: 9.4673
+  type: 'test'
+  ...
+# Subtest: postpayment reset keeps exact command retry and cannot double debit; minotaur-room-a
+ok 4 - postpayment reset keeps exact command retry and cannot double debit; minotaur-room-a
+  ---
+  duration_ms: 7.8138
+  type: 'test'
+  ...
+# Subtest: ordinary advancing clock supports complete holds; backwards and exact final lease expiry fail closed; minotaur-room-a
+ok 5 - ordinary advancing clock supports complete holds; backwards and exact final lease expiry fail closed; minotaur-room-a
+  ---
+  duration_ms: 56.2128
+  type: 'test'
+  ...
+# Subtest: generation change inside payment clock rejects before debit and retry signature; minotaur-room-a
+not ok 6 - generation change inside payment clock rejects before debit and retry signature; minotaur-room-a
+  ---
+  duration_ms: 8.8052
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\reviews\\sol-queen-consumer-retest-probe.cjs:22:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"uses":1,"sanity":90,"generation":2,"retrySeen":true}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\reviews\sol-queen-consumer-retest-probe.cjs:22:512)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: payment clock callback reset/context replacements reject with zero new debit; minotaur-room-b
+ok 7 - payment clock callback reset/context replacements reject with zero new debit; minotaur-room-b
+  ---
+  duration_ms: 63.4184
+  type: 'test'
+  ...
+# Subtest: final clock reset/state/status/hold/room replacements cannot seal; minotaur-room-b
+ok 8 - final clock reset/state/status/hold/room replacements cannot seal; minotaur-room-b
+  ---
+  duration_ms: 164.6368
+  type: 'test'
+  ...
+# Subtest: postpayment observer replacement preserves old payment without old event/ledger in new session; minotaur-room-b
+ok 9 - postpayment observer replacement preserves old payment without old event/ledger in new session; minotaur-room-b
+  ---
+  duration_ms: 7.4643
+  type: 'test'
+  ...
+# Subtest: postpayment reset keeps exact command retry and cannot double debit; minotaur-room-b
+ok 10 - postpayment reset keeps exact command retry and cannot double debit; minotaur-room-b
+  ---
+  duration_ms: 7.0549
+  type: 'test'
+  ...
+# Subtest: ordinary advancing clock supports complete holds; backwards and exact final lease expiry fail closed; minotaur-room-b
+ok 11 - ordinary advancing clock supports complete holds; backwards and exact final lease expiry fail closed; minotaur-room-b
+  ---
+  duration_ms: 70.0772
+  type: 'test'
+  ...
+# Subtest: generation change inside payment clock rejects before debit and retry signature; minotaur-room-b
+not ok 12 - generation change inside payment clock rejects before debit and retry signature; minotaur-room-b
+  ---
+  duration_ms: 9.6137
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\reviews\\sol-queen-consumer-retest-probe.cjs:22:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"uses":1,"sanity":90,"generation":2,"retrySeen":true}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\reviews\sol-queen-consumer-retest-probe.cjs:22:512)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: campaign-bound payment snapshots state ID independently of campaign ID; minotaur-room-a
+not ok 13 - campaign-bound payment snapshots state ID independently of campaign ID; minotaur-room-a
+  ---
+  duration_ms: 13.9551
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\reviews\\sol-queen-consumer-retest-probe.cjs:25:27'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"uses":1,"sanity":90,"idChanged":true,"retrySeen":true}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\reviews\sol-queen-consumer-retest-probe.cjs:25:601)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: campaign-bound payment snapshots state ID independently of campaign ID; minotaur-room-b
+not ok 14 - campaign-bound payment snapshots state ID independently of campaign ID; minotaur-room-b
+  ---
+  duration_ms: 11.7047
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\reviews\\sol-queen-consumer-retest-probe.cjs:25:27'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"uses":1,"sanity":90,"idChanged":true,"retrySeen":true}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\reviews\sol-queen-consumer-retest-probe.cjs:25:601)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 10
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 848.6166
+
+FINAL_FRESH_EXIT=1
+
+BROWSER_VERIFICATION={"artifactCount": 42, "badArtifacts": [], "imagesViewed": ["ops/haunt-build/test_runs/browser-queen-vent/minotaur-room-a-sealed.png", "ops/haunt-build/test_runs/browser-queen-vent/minotaur-room-b-sealed.png"], "qualification": "Pre-repair browser source freeze; app/UI bytes unchanged, semantic callback changes require root final committed regression. Screenshots show RUNNING phase and explicitly vent-slice completion, not full haunt.", "receiptSha256": "9800d375394cc422fe34f309c199c3c58eb4a48972dfa726dc5c8b2c2989a27d", "result": "2/2 pass; room-a D02 and room-b D23, 390x844", "testSha256": "05ebfb7292f9a8b128647f4e2b4d586a1270b4bdae69e2d41d7e1249cf82dcec"}
+WATCH_AFTER={"gameplay-dev/asset-lab/preparation.json": "0ecc1bae13182e74fa7cd98bbf3c5d239bec53b37be30c979cd26da83df0456d", "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779", "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "e8e6fb6f2be087505dc8f9efb18574929d6c8d264a5a69f64f0973c626717814", "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "71fd830f5cc0a79332047c8a59c43cd685da09d9879b531d51731ba12e637901", "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs": "990260648b704e4913c67dd61f2bd76ac2827ae5d86635ac2df0dfdbc0f4ef5f", "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3", "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e", "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d", "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "cc735ae886c44758a8a89da382dcf82f196221e56483288d8a46e71cfea3ed4e", "gameplay-dev/minotaur-scene/sandbox/content/item-effects-batch2.json": "f3041bc1d378f8c211e6522adeb7feecdb209fb150c587afca0f7a9c7f422af7", "gameplay-dev/minotaur-scene/sandbox/content/item-effects-data.json": "3e845159f87ea64e063b9c400a9ca03aedbcdd46b4540f7a4ee6150838af9924", "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053", "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8", "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.cjs": "cdc46a1d0095943688f52fd4a545da4513c1170e07d23d57392a3185ce939b3e", "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.json": "3ed59a33c0c6f1806f43e613ed208a7f088d124967df65a1a6548b6ca6957688", "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "4bf45b5bd5bae9ac493272399941a1e759f8f48f9220f0252df69945b0fa9072", "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4", "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman-runtime.test.cjs": "960ce5a551fb38c7c35315ba2b697bf8d02ee5b4a62cabf9d420cde669efd36f", "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.cjs": "079f3b64b91b1b57908d47916c4e71913ed653bf03742a26222bcb6cf9c72aad", "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.json": "6390face1bdb3fb4e6708b7b0c1afba4bcd548f6b2fdd5c901d8f3e338f4ce53", "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e", "gameplay-dev/minotaur-scene/sandbox/content/profession-information.cjs": "c255f6a1e8e29ba987945289c746fca7bd7d949e15e9d1c975d61b8462937148", "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.cjs": "49ecf01b8a13e99008ffdffab0d16df5d2af5c9a9588fa7260f4cce16044d0e4", "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.json": "e592cd7105a03238c41dd8ceaf10884677f16cb050090220a404ce410959f44a", "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "be5e433eb51d51a8d08a8a8e1b2c1256b7d62aea114c4e2ccf83b02b0bebdd60", "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453", "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16", "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.cjs": "99afd18a203d74c45c9f09787b305de64026a34381220ddb539e3e3451c82335", "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db", "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f", "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670", "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-consumer.test.cjs": "a90094bdfc8641641529b3ae7f007cea597e569e24dede92870be7c6b2867f52", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.cjs": "4ee6c88602bd7952eefa028737f949528b956e996d535eaaf8b1a1b3807baed5", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.test.cjs": "6e0482539b38fb7602c9539bdfa129b2f65fcd6a348e83ec5853c73fc68f1682", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.cjs": "8aa8c72512e2a58f570804364a77b0fda9e55863ad5c7fc8a4b811d5bad6d479", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.json": "571fa69a318838e427834d76b29a8ef0baae08cd7fb6292a89d58d4ff26fc891", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.test.cjs": "7c828e3266ee72e7f5f2af18701c857917b49ef9727922d906bfc36ecd296e58", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent.browser.test.cjs": "05ebfb7292f9a8b128647f4e2b4d586a1270b4bdae69e2d41d7e1249cf82dcec", "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a", "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b", "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "4842b3bb7b6ce3e5483bef20b6e5493ba344f34db675baf1a501df8e704bc094", "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.cjs": "d4cf9830ede23402db448511110f610c46c2688a25d3a51a2e7cf5b3b1486fcd", "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "2835d7b22bb850145e9cc40b3882747ce8abbfc909aafae36354ea8277b6356d", "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs": "034c9ee87567c23d8438ff1c16a10b01eff2571e1eea17114dee27dd83fe3c87", "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "c87145f7a39e8b12ff4b8fdd2544408ca29d22fc3c835d05b38bbf82a334fb64", "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "f56757b386682179082486d26931de23c1610c9fef09842c99257fd5a047f95b", "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "dd61f05bbd536710f6fea85f3d704031ce774235c53a13044aff8ac67774d6bd", "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.cjs": "a08389f0ecd8b38986c4b99e806c520c65d88c739473d5fb4d2c4fa5ad375a0e", "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc", "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "cf0b557702d74be50797406b171dc7827282054d8abd466c411db5d525042b7f", "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7", "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "76838d14262b16caeb77565c32d0808b1b0cb63e019e2d755d88e36808e715e1", "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99", "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs": "7310e19c7039a5f9c56e16bedd2f56b18a310675814abd1f257cebc912faa528", "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb", "gameplay-dev/minotaur-scene/sandbox/content/ward-integration.test.cjs": "9eb7e8f9fbe1d91d83a3f2225cab61650f64113bd17d9f0fa9a541eb2b9ffa40", "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da", "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb", "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62", "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "58b73ac791f43f8fa8a0de71412468cd08ace771280a3f2d2c36a6ed08d26c4a", "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs": "23c80cf8c306f037d08ef6def3fd172f4d0763677aa50eb5034b3a447aef745f", "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs": "d4d72d51482a64e915fca4465353ffcdaad85457d9723cd7506f5f9917f9ca75", "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "29317a7aa036c028b58cc9dbc7960c7ede7593784e666e1dee3d51c1f60b31d2", "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "8e22eeebccee8f0469ad66465c405cbac43de8c0a883121b1f5c91184e0c03b7", "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c", "gameplay-dev/minotaur-scene/server.cjs": "7991a5ea9ff3cf424109b314a28fe72ab18f9f57ef9ce6619dadef5d976bfac3", "gameplay-dev/minotaur/engine.js": "dc26a96a1752dc142068105e9a50507770ccf06c79a1f33310939f10cc2afd11", "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e", "gameplay-dev/minotaur/public/index.html": "6a9e04cd7b18439a397ac83e8c88a4c8f9b1127166f022bd711a10c0efd9cf38", "gameplay-dev/minotaur/server.js": "5f85c6165e5881164ae4e7937ea49c410469944e45b4c3c7465d474e9d5498c2", "host/node_modules/ws/index.js": "924564d5be26d59b9682c4263f68320e48dde7240bd2d1ad17ec305537429dd2", "host/node_modules/ws/lib/buffer-util.js": "8b0a45739132f82e25ea13163780abf547ccfe989267f3eb7abb475beec92da3", "host/node_modules/ws/lib/constants.js": "391e823142b8b370e55a2fd32b022deaf03b8415c56000009674ebc86a0b4f86", "host/node_modules/ws/lib/event-target.js": "c45d3c6e12d170c860c0c3f1a050aa0f864d9806632b609a1e607d675aba128c", "host/node_modules/ws/lib/extension.js": "852564f0f6b460287043803eae732666fb5610f676874354fc89f06aa4e986ed", "host/node_modules/ws/lib/limiter.js": "e0469d4b83f6ba764b15f80e1766b75c136fbff68f048f4c050f0b1c7f065f69", "host/node_modules/ws/lib/permessage-deflate.js": "16a91536988a53c23047ee5882392068728a839a244178c3b09b8c54982f58b0", "host/node_modules/ws/lib/receiver.js": "a6ada33c9a2d54eaf595824b821ea89ca2c6395f89aa06755c52142148274884", "host/node_modules/ws/lib/sender.js": "d0791d30c3defd44dcabbddb879a901c757993fea2c00a7ffea01d53b23b4b77", "host/node_modules/ws/lib/stream.js": "a56fcb6e2b152097ee820b6f5410b1f71e59819b45d08d9f8bda588fe39070ec", "host/node_modules/ws/lib/subprotocol.js": "be3f6323d6f549568577dcba9004c1479d95c65a7abb0fe0c582875b9fac0b7c", "host/node_modules/ws/lib/validation.js": "41ce8e83d0d434132e1704895fedb91f6703a701b42d91c80954ab29b2845593", "host/node_modules/ws/lib/websocket-server.js": "6d8dd89a841748c80445fd5fcdb5ba8005369b53cc3525135e11304c8b9c55e5", "host/node_modules/ws/lib/websocket.js": "de5add831db49e159d3ee0adb1c5e042eba3af13166374c5584f4fc520d1e734", "host/node_modules/zod/index.cjs": "69025493407e0f37f24e01e363452d75ae43a89aac18eb24806706b5b534b459", "host/node_modules/zod/v3/ZodError.cjs": "88b9cdd780a91656965e07b94c86c0e4729f97923d45cc9d7944b0973a462503", "host/node_modules/zod/v3/errors.cjs": "bd32dbc86faeec2de1cc8e42ee3b29af2cbeb24fb5e3b57d7f056bb09cf8d4bd", "host/node_modules/zod/v3/external.cjs": "224ff76e204434ec469f71dbba41d475db1ea873d3f3a5c26d75ab3a9c9f5f11", "host/node_modules/zod/v3/helpers/errorUtil.cjs": "9c9e5dec7d1e9fce6a967735adf0333abd44d5e94a0225537c60ceed0c4f606a", "host/node_modules/zod/v3/helpers/parseUtil.cjs": "40aaa18765f13ae1a933c6f215ecceb6d3afee89eaa23bb080997e08c30a5b00", "host/node_modules/zod/v3/helpers/typeAliases.cjs": "d43aa81f5bc89faa359e0f97c814ba25155591ff078fbb9bfd40f8c7c9683230", "host/node_modules/zod/v3/helpers/util.cjs": "9b75d4955de684d11371054bbf8e4d747cb1ad7284ae1eda85d4c188b84c47fc", "host/node_modules/zod/v3/locales/en.cjs": "9f9d945a9e4c920a0790654b6c213839ad90b7414bada0a23c0284d45c8ed840", "host/node_modules/zod/v3/types.cjs": "06487cc05ed45c5dd29789bf0aa75734d1ce06592a7f2665ba4ca90a68e8a3e1", "ops/haunt-build/reviews/luna-queen-consumer-contract.json": "baa92ef79a8fc0496ec3ec2e6e31edcde67d00eff70df2c1c7a4de3dfad4a41e", "ops/haunt-build/reviews/root-queen-integration.json": "b48d8fe863a7877d08951058a12d50cbb2c39e7bcf3fc36f85384db8bcea648d", "ops/haunt-build/reviews/sol-queen-consumer-command.log": "d9accf460b8b01eef9e1d924e6b2714630633b2fe88f0d9e57834ba55b9903e9", "ops/haunt-build/reviews/sol-queen-consumer-probe.cjs": "37c00d6daf5c3a2d24e83bb91f31c66dd29505373e6c7ebc4799576b7aee7927", "ops/haunt-build/reviews/terra-queen-browser.json": "9800d375394cc422fe34f309c199c3c58eb4a48972dfa726dc5c8b2c2989a27d", "ops/haunt-build/reviews/terra-queen-callback-repair.json": "91ca669c3af4a920c10c955f111872d707653835c6b96bfb3e634265d982bebf", "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb", "sim/part2/hidden_files/gap-lane-06-space-axis-fleshed-20261110.md": "88516c8b3ac6e0f72263e2df4fd950e5ebab37ae67ee88c95fd6aaa802f7a664"}
+SOURCE_CHANGES=[]
+HEAD_AFTER=9f66ad825ebefaf6e9d3cb397d92e442134805b0
+FINISHED=2026-11-22T07:56:27.968380+00:00
+
+SUPPLEMENTAL_WATCH_START=2026-11-22T07:57:48.124514+00:00
+SUPPLEMENTAL_WATCH_BEFORE={"gameplay-dev/asset-lab/preparation.json": "0ecc1bae13182e74fa7cd98bbf3c5d239bec53b37be30c979cd26da83df0456d", "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779", "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "e8e6fb6f2be087505dc8f9efb18574929d6c8d264a5a69f64f0973c626717814", "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "71fd830f5cc0a79332047c8a59c43cd685da09d9879b531d51731ba12e637901", "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs": "990260648b704e4913c67dd61f2bd76ac2827ae5d86635ac2df0dfdbc0f4ef5f", "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3", "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e", "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d", "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "cc735ae886c44758a8a89da382dcf82f196221e56483288d8a46e71cfea3ed4e", "gameplay-dev/minotaur-scene/sandbox/content/item-effects-batch2.json": "f3041bc1d378f8c211e6522adeb7feecdb209fb150c587afca0f7a9c7f422af7", "gameplay-dev/minotaur-scene/sandbox/content/item-effects-data.json": "3e845159f87ea64e063b9c400a9ca03aedbcdd46b4540f7a4ee6150838af9924", "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053", "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8", "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.cjs": "cdc46a1d0095943688f52fd4a545da4513c1170e07d23d57392a3185ce939b3e", "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.json": "3ed59a33c0c6f1806f43e613ed208a7f088d124967df65a1a6548b6ca6957688", "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "4bf45b5bd5bae9ac493272399941a1e759f8f48f9220f0252df69945b0fa9072", "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4", "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman-runtime.test.cjs": "960ce5a551fb38c7c35315ba2b697bf8d02ee5b4a62cabf9d420cde669efd36f", "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.cjs": "079f3b64b91b1b57908d47916c4e71913ed653bf03742a26222bcb6cf9c72aad", "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.json": "6390face1bdb3fb4e6708b7b0c1afba4bcd548f6b2fdd5c901d8f3e338f4ce53", "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e", "gameplay-dev/minotaur-scene/sandbox/content/profession-information.cjs": "c255f6a1e8e29ba987945289c746fca7bd7d949e15e9d1c975d61b8462937148", "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.cjs": "49ecf01b8a13e99008ffdffab0d16df5d2af5c9a9588fa7260f4cce16044d0e4", "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.json": "e592cd7105a03238c41dd8ceaf10884677f16cb050090220a404ce410959f44a", "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "be5e433eb51d51a8d08a8a8e1b2c1256b7d62aea114c4e2ccf83b02b0bebdd60", "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453", "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16", "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.cjs": "99afd18a203d74c45c9f09787b305de64026a34381220ddb539e3e3451c82335", "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db", "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f", "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670", "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-consumer.test.cjs": "a90094bdfc8641641529b3ae7f007cea597e569e24dede92870be7c6b2867f52", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.cjs": "4ee6c88602bd7952eefa028737f949528b956e996d535eaaf8b1a1b3807baed5", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.test.cjs": "6e0482539b38fb7602c9539bdfa129b2f65fcd6a348e83ec5853c73fc68f1682", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.cjs": "8aa8c72512e2a58f570804364a77b0fda9e55863ad5c7fc8a4b811d5bad6d479", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.json": "571fa69a318838e427834d76b29a8ef0baae08cd7fb6292a89d58d4ff26fc891", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.test.cjs": "7c828e3266ee72e7f5f2af18701c857917b49ef9727922d906bfc36ecd296e58", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent.browser.test.cjs": "05ebfb7292f9a8b128647f4e2b4d586a1270b4bdae69e2d41d7e1249cf82dcec", "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a", "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b", "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "4842b3bb7b6ce3e5483bef20b6e5493ba344f34db675baf1a501df8e704bc094", "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.cjs": "d4cf9830ede23402db448511110f610c46c2688a25d3a51a2e7cf5b3b1486fcd", "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "2835d7b22bb850145e9cc40b3882747ce8abbfc909aafae36354ea8277b6356d", "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs": "034c9ee87567c23d8438ff1c16a10b01eff2571e1eea17114dee27dd83fe3c87", "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "c87145f7a39e8b12ff4b8fdd2544408ca29d22fc3c835d05b38bbf82a334fb64", "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "f56757b386682179082486d26931de23c1610c9fef09842c99257fd5a047f95b", "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "dd61f05bbd536710f6fea85f3d704031ce774235c53a13044aff8ac67774d6bd", "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.cjs": "a08389f0ecd8b38986c4b99e806c520c65d88c739473d5fb4d2c4fa5ad375a0e", "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc", "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "cf0b557702d74be50797406b171dc7827282054d8abd466c411db5d525042b7f", "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7", "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "76838d14262b16caeb77565c32d0808b1b0cb63e019e2d755d88e36808e715e1", "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99", "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs": "7310e19c7039a5f9c56e16bedd2f56b18a310675814abd1f257cebc912faa528", "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb", "gameplay-dev/minotaur-scene/sandbox/content/ward-integration.test.cjs": "9eb7e8f9fbe1d91d83a3f2225cab61650f64113bd17d9f0fa9a541eb2b9ffa40", "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da", "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb", "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62", "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "58b73ac791f43f8fa8a0de71412468cd08ace771280a3f2d2c36a6ed08d26c4a", "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs": "23c80cf8c306f037d08ef6def3fd172f4d0763677aa50eb5034b3a447aef745f", "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs": "d4d72d51482a64e915fca4465353ffcdaad85457d9723cd7506f5f9917f9ca75", "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "29317a7aa036c028b58cc9dbc7960c7ede7593784e666e1dee3d51c1f60b31d2", "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "8e22eeebccee8f0469ad66465c405cbac43de8c0a883121b1f5c91184e0c03b7", "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c", "gameplay-dev/minotaur-scene/server.cjs": "7991a5ea9ff3cf424109b314a28fe72ab18f9f57ef9ce6619dadef5d976bfac3", "gameplay-dev/minotaur/engine.js": "dc26a96a1752dc142068105e9a50507770ccf06c79a1f33310939f10cc2afd11", "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e", "gameplay-dev/minotaur/public/index.html": "6a9e04cd7b18439a397ac83e8c88a4c8f9b1127166f022bd711a10c0efd9cf38", "gameplay-dev/minotaur/server.js": "5f85c6165e5881164ae4e7937ea49c410469944e45b4c3c7465d474e9d5498c2", "host/node_modules/ws/index.js": "924564d5be26d59b9682c4263f68320e48dde7240bd2d1ad17ec305537429dd2", "host/node_modules/ws/lib/buffer-util.js": "8b0a45739132f82e25ea13163780abf547ccfe989267f3eb7abb475beec92da3", "host/node_modules/ws/lib/constants.js": "391e823142b8b370e55a2fd32b022deaf03b8415c56000009674ebc86a0b4f86", "host/node_modules/ws/lib/event-target.js": "c45d3c6e12d170c860c0c3f1a050aa0f864d9806632b609a1e607d675aba128c", "host/node_modules/ws/lib/extension.js": "852564f0f6b460287043803eae732666fb5610f676874354fc89f06aa4e986ed", "host/node_modules/ws/lib/limiter.js": "e0469d4b83f6ba764b15f80e1766b75c136fbff68f048f4c050f0b1c7f065f69", "host/node_modules/ws/lib/permessage-deflate.js": "16a91536988a53c23047ee5882392068728a839a244178c3b09b8c54982f58b0", "host/node_modules/ws/lib/receiver.js": "a6ada33c9a2d54eaf595824b821ea89ca2c6395f89aa06755c52142148274884", "host/node_modules/ws/lib/sender.js": "d0791d30c3defd44dcabbddb879a901c757993fea2c00a7ffea01d53b23b4b77", "host/node_modules/ws/lib/stream.js": "a56fcb6e2b152097ee820b6f5410b1f71e59819b45d08d9f8bda588fe39070ec", "host/node_modules/ws/lib/subprotocol.js": "be3f6323d6f549568577dcba9004c1479d95c65a7abb0fe0c582875b9fac0b7c", "host/node_modules/ws/lib/validation.js": "41ce8e83d0d434132e1704895fedb91f6703a701b42d91c80954ab29b2845593", "host/node_modules/ws/lib/websocket-server.js": "6d8dd89a841748c80445fd5fcdb5ba8005369b53cc3525135e11304c8b9c55e5", "host/node_modules/ws/lib/websocket.js": "de5add831db49e159d3ee0adb1c5e042eba3af13166374c5584f4fc520d1e734", "host/node_modules/zod/index.cjs": "69025493407e0f37f24e01e363452d75ae43a89aac18eb24806706b5b534b459", "host/node_modules/zod/v3/ZodError.cjs": "88b9cdd780a91656965e07b94c86c0e4729f97923d45cc9d7944b0973a462503", "host/node_modules/zod/v3/errors.cjs": "bd32dbc86faeec2de1cc8e42ee3b29af2cbeb24fb5e3b57d7f056bb09cf8d4bd", "host/node_modules/zod/v3/external.cjs": "224ff76e204434ec469f71dbba41d475db1ea873d3f3a5c26d75ab3a9c9f5f11", "host/node_modules/zod/v3/helpers/errorUtil.cjs": "9c9e5dec7d1e9fce6a967735adf0333abd44d5e94a0225537c60ceed0c4f606a", "host/node_modules/zod/v3/helpers/parseUtil.cjs": "40aaa18765f13ae1a933c6f215ecceb6d3afee89eaa23bb080997e08c30a5b00", "host/node_modules/zod/v3/helpers/typeAliases.cjs": "d43aa81f5bc89faa359e0f97c814ba25155591ff078fbb9bfd40f8c7c9683230", "host/node_modules/zod/v3/helpers/util.cjs": "9b75d4955de684d11371054bbf8e4d747cb1ad7284ae1eda85d4c188b84c47fc", "host/node_modules/zod/v3/locales/en.cjs": "9f9d945a9e4c920a0790654b6c213839ad90b7414bada0a23c0284d45c8ed840", "host/node_modules/zod/v3/types.cjs": "06487cc05ed45c5dd29789bf0aa75734d1ce06592a7f2665ba4ca90a68e8a3e1", "ops/haunt-build/reviews/luna-queen-consumer-contract.json": "baa92ef79a8fc0496ec3ec2e6e31edcde67d00eff70df2c1c7a4de3dfad4a41e", "ops/haunt-build/reviews/root-queen-integration.json": "b48d8fe863a7877d08951058a12d50cbb2c39e7bcf3fc36f85384db8bcea648d", "ops/haunt-build/reviews/sol-queen-consumer-command.log": "d9accf460b8b01eef9e1d924e6b2714630633b2fe88f0d9e57834ba55b9903e9", "ops/haunt-build/reviews/sol-queen-consumer-probe.cjs": "37c00d6daf5c3a2d24e83bb91f31c66dd29505373e6c7ebc4799576b7aee7927", "ops/haunt-build/reviews/terra-queen-browser.json": "9800d375394cc422fe34f309c199c3c58eb4a48972dfa726dc5c8b2c2989a27d", "ops/haunt-build/reviews/terra-queen-callback-repair.json": "91ca669c3af4a920c10c955f111872d707653835c6b96bfb3e634265d982bebf", "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb", "sim/part2/hidden_files/gap-lane-06-space-axis-fleshed-20261110.md": "88516c8b3ac6e0f72263e2df4fd950e5ebab37ae67ee88c95fd6aaa802f7a664"}
+FRESH_V2_SHA=ae07682ea825b1aa005ff884bb100a5e8d36dc4393b38cc1f165b77daeb67e2d
+FRESH_V2_FULL_TEXT_BEGIN
+"use strict";
+const test=require('node:test'),assert=require('node:assert/strict'),crypto=require('node:crypto'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const Base='../../../gameplay-dev/minotaur-scene/sandbox/content/';const {ContentRuntime}=require(Base+'runtime.cjs'),Storage=require(Base+'storage.cjs'),Checkpoint=require(Base+'session-checkpoints.cjs'),Web=require(Base+'web-haunts.cjs'),Queen=require(Base+'queen-vent-runtime.cjs'),{layouts}=require('../../../gameplay-dev/minotaur-scene/sandbox/contract.cjs');
+function rig(room=layouts[0],count=3){let time=1000,serial=0;const rt=new ContentRuntime({room,layout:Storage.fixture(room),now:()=>time}),ids=Array.from({length:count},()=>crypto.randomUUID());for(const id of ids)rt.join(id);if(ids[0])rt.choose(ids[0],'profession-4');const cmd=(type,payload={},actor=ids[0],commandId='ind-'+(++serial))=>rt.command({actor,commandId,generation:rt.state.generation,type,payload});return{rt,ids,cmd,set:n=>time=n,get now(){return time;},vent:{holdId:'v',seq:1},door:{holdId:'d',seq:1}};}
+function start(r){r.cmd('start',{scenarioId:'H3-01.the-queen'});return r;}
+function move(r,id,to){const q=[[r.rt.state.players[id].nodeRole,[]]],seen=new Set();while(q.length){const[at,steps]=q.shift();if(seen.has(at))continue;seen.add(at);if(at===to){for(const nodeRole of steps)r.cmd('move',{nodeRole},id);return;}for(const[a,b]of r.rt.room.graph.edges){const next=a===at?b:b===at?a:null;if(next)q.push([next,[...steps,next]]);}}throw Error('No path');}
+function prepare(r,type='D02'){const item=Object.values(r.rt.state.items).find(x=>x.typeId===type);move(r,r.ids[0],item.nodeRole);r.cmd('acquire',{itemId:item.id});move(r,r.ids[0],'mouth');move(r,r.ids[1],'tribute-door');return item;}
+function pay(r,item,id='paid'){return r.cmd('use',{itemId:item.id,target:'queen-vent:'+r.ids[1]},r.ids[0],id);}
+function arm(r,type='D02'){const item=prepare(r,type);pay(r,item);return item;}
+function begin(r){r.cmd('begin',{role:'vent-seal',...r.vent});r.cmd('begin',{role:'queen-door',...r.door},r.ids[1]);}
+function through(r,to){while(r.now<to){r.set(Math.min(to,r.now+900));r.cmd('renew',r.vent);r.cmd('renew',r.door,r.ids[1]);}}
+const w=r=>r.rt.state.extensions.webHaunts,active=r=>Queen.snapshot(r.rt,r.ids[0]).active;
+const entry=r=>({runtime:r.rt,opened:1000,tokens:new Map(r.ids.map((actor,i)=>[(i+10).toString(16).repeat(48).slice(0,48),{actor,epoch:1,lastSeen:1000}]))});
+
+const Q=require(Base+'queen-vent-ward.cjs');
+for(const room of layouts){
+ test('payment clock callback reset/context replacements reject with zero new debit; '+room.roomId,()=>{for(const mode of ['reset','stopped','room','state','actor','door','item','frozen']){const r=start(rig(room)),item=prepare(r),state=r.rt.state,actor=state.players[r.ids[0]];let calls=0;r.rt.now=()=>{if(new Error().stack.includes('at Object.applyWard ')&&!calls++){if(mode==='reset')Queen.reset(r.rt);if(mode==='stopped')state.lifecycle='STOPPED';if(mode==='room')r.rt.room=structuredClone(r.rt.room);if(mode==='state')r.rt.state=structuredClone(state);if(mode==='actor')state.players[r.ids[0]]={...actor};if(mode==='door')state.players[r.ids[1]]={...state.players[r.ids[1]]};if(mode==='item')state.items[item.id]={...item};if(mode==='frozen')state.extensions.webHaunts.participants[r.ids[1]].status='FROZEN';}return r.now;};assert.throws(()=>pay(r,item),undefined,mode);assert.ok(calls>0,mode);assert.equal(item.uses,2,mode);assert.equal(actor.sanity,100,mode);assert.equal(r.rt.seen.has(r.ids[0]+':paid'),false,mode);assert.equal(r.rt.state.events.some(e=>e.type==='queen-vent-ward-used'),false,mode);}});
+ test('final clock reset/state/status/hold/room replacements cannot seal; '+room.roomId,()=>{for(const mode of ['reset','stopped','room','state','actor','door-status','hold','missing-hold','generation']){const r=start(rig(room));arm(r);begin(r);through(r,6000);const state=r.rt.state;let injected=0;r.rt.now=()=>{const stack=new Error().stack;if(stack.includes('at inspect ')&&stack.includes('at Object.confirm ')&&!stack.includes('at Object.observe ')&&!injected){injected++;if(mode==='reset')Queen.reset(r.rt);if(mode==='stopped')state.lifecycle='STOPPED';if(mode==='room')r.rt.room=structuredClone(r.rt.room);if(mode==='state')r.rt.state=structuredClone(state);if(mode==='actor')state.players[r.ids[1]]={...state.players[r.ids[1]]};if(mode==='door-status')state.extensions.webHaunts.participants[r.ids[1]]={status:'FREE'};if(mode==='hold')state.objective.holds[r.ids[1]]={...state.objective.holds[r.ids[1]]};if(mode==='missing-hold')delete state.objective.holds[r.ids[1]];if(mode==='generation')state.generation++;}return r.now;};r.cmd('confirm',r.vent);assert.equal(injected,1,mode);assert.equal(state.extensions.webHaunts.ventSealCompleted,false,mode);assert.equal(r.rt.state.events.some(e=>e.type==='web-vent-sealed'),false,mode);}});
+ test('postpayment observer replacement preserves old payment without old event/ledger in new session; '+room.roomId,()=>{const r=start(rig(room)),item=prepare(r),state=r.rt.state,actor=state.players[r.ids[0]];let injected=0;r.rt.now=()=>{const stack=new Error().stack;if(stack.includes('at inspect ')&&stack.includes('at Object.observe ')&&!injected){injected++;r.rt.newSession('H3-01.the-queen');}return r.now;};assert.throws(()=>pay(r,item),/context/);assert.equal(injected,1);assert.equal(item.uses,1);assert.equal(actor.sanity,90);assert.equal(r.rt.state.lifecycle,'READY');assert.deepEqual(r.rt.state.events,[]);assert.equal(r.rt.seen.size,0,'new session keeps its own empty retry ledger');});
+ test('postpayment reset keeps exact command retry and cannot double debit; '+room.roomId,()=>{const r=start(rig(room)),item=prepare(r),state=r.rt.state,seen=r.rt.seen,put=seen.set;let once=true;seen.set=function(...args){const result=put.apply(this,args);if(once){once=false;Queen.reset(r.rt);}return result;};assert.throws(()=>pay(r,item),/context/);seen.set=put;assert.equal(item.uses,1);assert.equal(state.players[r.ids[0]].sanity,90);pay(r,item);assert.equal(item.uses,1);assert.equal(state.events.some(e=>e.type==='queen-vent-ward-used'),false);assert.equal(active(r),false);});
+ test('ordinary advancing clock supports complete holds; backwards and exact final lease expiry fail closed; '+room.roomId,()=>{for(const mode of ['advance','rollback','exact-expiry']){const r=start(rig(room));arm(r);begin(r);through(r,6000);let clock=6000,injected=0;r.rt.now=()=>{const stack=new Error().stack;if(mode==='advance')return clock++;if(stack.includes('at inspect ')&&stack.includes('at Object.confirm ')&&!stack.includes('at Object.observe ')){injected++;return mode==='rollback'?5999:7500;}return mode==='rollback'?6000:7499;};r.cmd('confirm',r.vent);assert.equal(w(r).ventSealCompleted,mode==='advance',mode);if(mode!=='advance')assert.ok(injected>0,mode);}});
+ test('generation change inside payment clock rejects before debit and retry signature; '+room.roomId,()=>{const r=start(rig(room)),item=prepare(r),state=r.rt.state,actor=state.players[r.ids[0]],gen=state.generation;let injected=0;r.rt.now=()=>{if(new Error().stack.includes('at Object.applyWard ')&&!injected){injected++;state.generation++;}return r.now;};assert.throws(()=>pay(r,item),/context/);assert.equal(injected,1);assert.equal(state.generation,gen+1,'must retain authoritative caller mutation');assert.equal(item.uses,2,JSON.stringify({uses:item.uses,sanity:actor.sanity,generation:state.generation,retrySeen:r.rt.seen.has(r.ids[0]+':paid')}));assert.equal(actor.sanity,100);assert.equal(r.rt.seen.has(r.ids[0]+':paid'),false);});
+}
+
+for(const room of layouts)test('campaign-bound payment snapshots state ID independently of campaign ID; '+room.roomId,()=>{const r=rig(room);r.rt.state.extensions={campaign:{runId:'campaign-test',sourceHauntId:'H3-01',phaseId:'R3',roundKey:'R3'}};start(r);const item=prepare(r),state=r.rt.state,actor=state.players[r.ids[0]],oldId=state.id;let injected=0;r.rt.now=()=>{if(new Error().stack.includes('at Object.applyWard ')&&!injected){injected++;state.id=crypto.randomUUID();}return r.now;};let error;try{pay(r,item);}catch(e){error=e;}assert.equal(injected,1);assert.notEqual(state.id,oldId);assert.equal(item.uses,2,JSON.stringify({uses:item.uses,sanity:actor.sanity,idChanged:state.id!==oldId,retrySeen:r.rt.seen.has(r.ids[0]+':paid'),error:error?.message}));assert.equal(actor.sanity,100);assert.equal(r.rt.seen.has(r.ids[0]+':paid'),false);});
+
+FRESH_V2_FULL_TEXT_END
+
+SUPPLEMENTAL_COMMAND=["node", "--test", "--test-concurrency=1", "--test-reporter=tap", "--test-name-pattern=adapter-only", "ops/haunt-build/reviews/sol-queen-consumer-retest-probe.cjs"]
+TAP version 13
+# Subtest: adapter-only wrong-role prepayment mutation cannot consume; minotaur-room-a
+not ok 1 - adapter-only wrong-role prepayment mutation cannot consume; minotaur-room-a
+  ---
+  duration_ms: 27.7881
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\reviews\\sol-queen-consumer-retest-probe.cjs:27:144'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"mode":"wrong-role","uses":1,"sanity":90,"retrySeen":false,"error":"Queen payment context changed"}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\reviews\sol-queen-consumer-retest-probe.cjs:27:1106)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.start (node:internal/test_runner/test:1242:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: adapter-only sealed prepayment mutation cannot consume; minotaur-room-a
+not ok 2 - adapter-only sealed prepayment mutation cannot consume; minotaur-room-a
+  ---
+  duration_ms: 13.1645
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\reviews\\sol-queen-consumer-retest-probe.cjs:27:144'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"mode":"sealed","uses":1,"sanity":90,"retrySeen":false,"error":"Queen payment context changed"}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\reviews\sol-queen-consumer-retest-probe.cjs:27:1106)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: adapter-only schema prepayment mutation cannot consume; minotaur-room-a
+not ok 3 - adapter-only schema prepayment mutation cannot consume; minotaur-room-a
+  ---
+  duration_ms: 9.354
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\reviews\\sol-queen-consumer-retest-probe.cjs:27:144'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"mode":"schema","uses":1,"sanity":90,"retrySeen":false,"error":"Queen payment context changed"}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\reviews\sol-queen-consumer-retest-probe.cjs:27:1106)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: adapter-only branch prepayment mutation cannot consume; minotaur-room-a
+not ok 4 - adapter-only branch prepayment mutation cannot consume; minotaur-room-a
+  ---
+  duration_ms: 13.8751
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\reviews\\sol-queen-consumer-retest-probe.cjs:27:144'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"mode":"branch","uses":1,"sanity":90,"retrySeen":false,"error":"Queen payment context changed"}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\reviews\sol-queen-consumer-retest-probe.cjs:27:1106)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: adapter-only web-scenario prepayment mutation cannot consume; minotaur-room-a
+not ok 5 - adapter-only web-scenario prepayment mutation cannot consume; minotaur-room-a
+  ---
+  duration_ms: 11.909
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\reviews\\sol-queen-consumer-retest-probe.cjs:27:144'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"mode":"web-scenario","uses":1,"sanity":90,"retrySeen":false,"error":"Queen payment context changed"}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\reviews\sol-queen-consumer-retest-probe.cjs:27:1106)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: adapter-only paired-room-revision prepayment mutation cannot consume; minotaur-room-a
+not ok 6 - adapter-only paired-room-revision prepayment mutation cannot consume; minotaur-room-a
+  ---
+  duration_ms: 15.9907
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\reviews\\sol-queen-consumer-retest-probe.cjs:27:144'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"mode":"paired-room-revision","uses":1,"sanity":90,"retrySeen":true}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\reviews\sol-queen-consumer-retest-probe.cjs:27:1106)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: adapter-only outcome-readonly prepayment mutation cannot consume; minotaur-room-a
+not ok 7 - adapter-only outcome-readonly prepayment mutation cannot consume; minotaur-room-a
+  ---
+  duration_ms: 10.7165
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\reviews\\sol-queen-consumer-retest-probe.cjs:27:144'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"mode":"outcome-readonly","uses":1,"sanity":90,"retrySeen":true}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\reviews\sol-queen-consumer-retest-probe.cjs:27:1106)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: adapter-only wrong-role prepayment mutation cannot consume; minotaur-room-b
+not ok 8 - adapter-only wrong-role prepayment mutation cannot consume; minotaur-room-b
+  ---
+  duration_ms: 7.8524
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\reviews\\sol-queen-consumer-retest-probe.cjs:27:144'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"mode":"wrong-role","uses":1,"sanity":90,"retrySeen":false,"error":"Queen payment context changed"}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\reviews\sol-queen-consumer-retest-probe.cjs:27:1106)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: adapter-only sealed prepayment mutation cannot consume; minotaur-room-b
+not ok 9 - adapter-only sealed prepayment mutation cannot consume; minotaur-room-b
+  ---
+  duration_ms: 9.1203
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\reviews\\sol-queen-consumer-retest-probe.cjs:27:144'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"mode":"sealed","uses":1,"sanity":90,"retrySeen":false,"error":"Queen payment context changed"}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\reviews\sol-queen-consumer-retest-probe.cjs:27:1106)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: adapter-only schema prepayment mutation cannot consume; minotaur-room-b
+not ok 10 - adapter-only schema prepayment mutation cannot consume; minotaur-room-b
+  ---
+  duration_ms: 8.5964
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\reviews\\sol-queen-consumer-retest-probe.cjs:27:144'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"mode":"schema","uses":1,"sanity":90,"retrySeen":false,"error":"Queen payment context changed"}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\reviews\sol-queen-consumer-retest-probe.cjs:27:1106)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: adapter-only branch prepayment mutation cannot consume; minotaur-room-b
+not ok 11 - adapter-only branch prepayment mutation cannot consume; minotaur-room-b
+  ---
+  duration_ms: 10.6054
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\reviews\\sol-queen-consumer-retest-probe.cjs:27:144'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"mode":"branch","uses":1,"sanity":90,"retrySeen":false,"error":"Queen payment context changed"}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\reviews\sol-queen-consumer-retest-probe.cjs:27:1106)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: adapter-only web-scenario prepayment mutation cannot consume; minotaur-room-b
+not ok 12 - adapter-only web-scenario prepayment mutation cannot consume; minotaur-room-b
+  ---
+  duration_ms: 9.574
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\reviews\\sol-queen-consumer-retest-probe.cjs:27:144'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"mode":"web-scenario","uses":1,"sanity":90,"retrySeen":false,"error":"Queen payment context changed"}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\reviews\sol-queen-consumer-retest-probe.cjs:27:1106)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: adapter-only paired-room-revision prepayment mutation cannot consume; minotaur-room-b
+not ok 13 - adapter-only paired-room-revision prepayment mutation cannot consume; minotaur-room-b
+  ---
+  duration_ms: 9.8415
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\reviews\\sol-queen-consumer-retest-probe.cjs:27:144'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"mode":"paired-room-revision","uses":1,"sanity":90,"retrySeen":true}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\reviews\sol-queen-consumer-retest-probe.cjs:27:1106)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: adapter-only outcome-readonly prepayment mutation cannot consume; minotaur-room-b
+not ok 14 - adapter-only outcome-readonly prepayment mutation cannot consume; minotaur-room-b
+  ---
+  duration_ms: 12.2667
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\reviews\\sol-queen-consumer-retest-probe.cjs:27:144'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"mode":"outcome-readonly","uses":1,"sanity":90,"retrySeen":true}
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\reviews\sol-queen-consumer-retest-probe.cjs:27:1106)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 0
+# fail 14
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 293.6647
+
+SUPPLEMENTAL_EXIT=1
+
+SUPPLEMENTAL_WATCH_AFTER={"gameplay-dev/asset-lab/preparation.json": "0ecc1bae13182e74fa7cd98bbf3c5d239bec53b37be30c979cd26da83df0456d", "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779", "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "e8e6fb6f2be087505dc8f9efb18574929d6c8d264a5a69f64f0973c626717814", "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "71fd830f5cc0a79332047c8a59c43cd685da09d9879b531d51731ba12e637901", "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs": "990260648b704e4913c67dd61f2bd76ac2827ae5d86635ac2df0dfdbc0f4ef5f", "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3", "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e", "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d", "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "cc735ae886c44758a8a89da382dcf82f196221e56483288d8a46e71cfea3ed4e", "gameplay-dev/minotaur-scene/sandbox/content/item-effects-batch2.json": "f3041bc1d378f8c211e6522adeb7feecdb209fb150c587afca0f7a9c7f422af7", "gameplay-dev/minotaur-scene/sandbox/content/item-effects-data.json": "3e845159f87ea64e063b9c400a9ca03aedbcdd46b4540f7a4ee6150838af9924", "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053", "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8", "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.cjs": "cdc46a1d0095943688f52fd4a545da4513c1170e07d23d57392a3185ce939b3e", "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.json": "3ed59a33c0c6f1806f43e613ed208a7f088d124967df65a1a6548b6ca6957688", "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "4bf45b5bd5bae9ac493272399941a1e759f8f48f9220f0252df69945b0fa9072", "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4", "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman-runtime.test.cjs": "960ce5a551fb38c7c35315ba2b697bf8d02ee5b4a62cabf9d420cde669efd36f", "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.cjs": "079f3b64b91b1b57908d47916c4e71913ed653bf03742a26222bcb6cf9c72aad", "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.json": "6390face1bdb3fb4e6708b7b0c1afba4bcd548f6b2fdd5c901d8f3e338f4ce53", "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e", "gameplay-dev/minotaur-scene/sandbox/content/profession-information.cjs": "c255f6a1e8e29ba987945289c746fca7bd7d949e15e9d1c975d61b8462937148", "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.cjs": "49ecf01b8a13e99008ffdffab0d16df5d2af5c9a9588fa7260f4cce16044d0e4", "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.json": "e592cd7105a03238c41dd8ceaf10884677f16cb050090220a404ce410959f44a", "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "be5e433eb51d51a8d08a8a8e1b2c1256b7d62aea114c4e2ccf83b02b0bebdd60", "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453", "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16", "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.cjs": "99afd18a203d74c45c9f09787b305de64026a34381220ddb539e3e3451c82335", "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db", "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f", "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670", "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-consumer.test.cjs": "a90094bdfc8641641529b3ae7f007cea597e569e24dede92870be7c6b2867f52", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.cjs": "4ee6c88602bd7952eefa028737f949528b956e996d535eaaf8b1a1b3807baed5", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.test.cjs": "6e0482539b38fb7602c9539bdfa129b2f65fcd6a348e83ec5853c73fc68f1682", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.cjs": "8aa8c72512e2a58f570804364a77b0fda9e55863ad5c7fc8a4b811d5bad6d479", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.json": "571fa69a318838e427834d76b29a8ef0baae08cd7fb6292a89d58d4ff26fc891", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.test.cjs": "7c828e3266ee72e7f5f2af18701c857917b49ef9727922d906bfc36ecd296e58", "gameplay-dev/minotaur-scene/sandbox/content/queen-vent.browser.test.cjs": "05ebfb7292f9a8b128647f4e2b4d586a1270b4bdae69e2d41d7e1249cf82dcec", "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a", "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b", "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "4842b3bb7b6ce3e5483bef20b6e5493ba344f34db675baf1a501df8e704bc094", "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.cjs": "d4cf9830ede23402db448511110f610c46c2688a25d3a51a2e7cf5b3b1486fcd", "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "2835d7b22bb850145e9cc40b3882747ce8abbfc909aafae36354ea8277b6356d", "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs": "034c9ee87567c23d8438ff1c16a10b01eff2571e1eea17114dee27dd83fe3c87", "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "c87145f7a39e8b12ff4b8fdd2544408ca29d22fc3c835d05b38bbf82a334fb64", "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "f56757b386682179082486d26931de23c1610c9fef09842c99257fd5a047f95b", "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "dd61f05bbd536710f6fea85f3d704031ce774235c53a13044aff8ac67774d6bd", "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.cjs": "a08389f0ecd8b38986c4b99e806c520c65d88c739473d5fb4d2c4fa5ad375a0e", "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc", "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "cf0b557702d74be50797406b171dc7827282054d8abd466c411db5d525042b7f", "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7", "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "76838d14262b16caeb77565c32d0808b1b0cb63e019e2d755d88e36808e715e1", "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99", "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs": "7310e19c7039a5f9c56e16bedd2f56b18a310675814abd1f257cebc912faa528", "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb", "gameplay-dev/minotaur-scene/sandbox/content/ward-integration.test.cjs": "9eb7e8f9fbe1d91d83a3f2225cab61650f64113bd17d9f0fa9a541eb2b9ffa40", "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da", "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb", "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62", "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "58b73ac791f43f8fa8a0de71412468cd08ace771280a3f2d2c36a6ed08d26c4a", "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs": "23c80cf8c306f037d08ef6def3fd172f4d0763677aa50eb5034b3a447aef745f", "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs": "d4d72d51482a64e915fca4465353ffcdaad85457d9723cd7506f5f9917f9ca75", "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "29317a7aa036c028b58cc9dbc7960c7ede7593784e666e1dee3d51c1f60b31d2", "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "8e22eeebccee8f0469ad66465c405cbac43de8c0a883121b1f5c91184e0c03b7", "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c", "gameplay-dev/minotaur-scene/server.cjs": "7991a5ea9ff3cf424109b314a28fe72ab18f9f57ef9ce6619dadef5d976bfac3", "gameplay-dev/minotaur/engine.js": "dc26a96a1752dc142068105e9a50507770ccf06c79a1f33310939f10cc2afd11", "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e", "gameplay-dev/minotaur/public/index.html": "6a9e04cd7b18439a397ac83e8c88a4c8f9b1127166f022bd711a10c0efd9cf38", "gameplay-dev/minotaur/server.js": "5f85c6165e5881164ae4e7937ea49c410469944e45b4c3c7465d474e9d5498c2", "host/node_modules/ws/index.js": "924564d5be26d59b9682c4263f68320e48dde7240bd2d1ad17ec305537429dd2", "host/node_modules/ws/lib/buffer-util.js": "8b0a45739132f82e25ea13163780abf547ccfe989267f3eb7abb475beec92da3", "host/node_modules/ws/lib/constants.js": "391e823142b8b370e55a2fd32b022deaf03b8415c56000009674ebc86a0b4f86", "host/node_modules/ws/lib/event-target.js": "c45d3c6e12d170c860c0c3f1a050aa0f864d9806632b609a1e607d675aba128c", "host/node_modules/ws/lib/extension.js": "852564f0f6b460287043803eae732666fb5610f676874354fc89f06aa4e986ed", "host/node_modules/ws/lib/limiter.js": "e0469d4b83f6ba764b15f80e1766b75c136fbff68f048f4c050f0b1c7f065f69", "host/node_modules/ws/lib/permessage-deflate.js": "16a91536988a53c23047ee5882392068728a839a244178c3b09b8c54982f58b0", "host/node_modules/ws/lib/receiver.js": "a6ada33c9a2d54eaf595824b821ea89ca2c6395f89aa06755c52142148274884", "host/node_modules/ws/lib/sender.js": "d0791d30c3defd44dcabbddb879a901c757993fea2c00a7ffea01d53b23b4b77", "host/node_modules/ws/lib/stream.js": "a56fcb6e2b152097ee820b6f5410b1f71e59819b45d08d9f8bda588fe39070ec", "host/node_modules/ws/lib/subprotocol.js": "be3f6323d6f549568577dcba9004c1479d95c65a7abb0fe0c582875b9fac0b7c", "host/node_modules/ws/lib/validation.js": "41ce8e83d0d434132e1704895fedb91f6703a701b42d91c80954ab29b2845593", "host/node_modules/ws/lib/websocket-server.js": "6d8dd89a841748c80445fd5fcdb5ba8005369b53cc3525135e11304c8b9c55e5", "host/node_modules/ws/lib/websocket.js": "de5add831db49e159d3ee0adb1c5e042eba3af13166374c5584f4fc520d1e734", "host/node_modules/zod/index.cjs": "69025493407e0f37f24e01e363452d75ae43a89aac18eb24806706b5b534b459", "host/node_modules/zod/v3/ZodError.cjs": "88b9cdd780a91656965e07b94c86c0e4729f97923d45cc9d7944b0973a462503", "host/node_modules/zod/v3/errors.cjs": "bd32dbc86faeec2de1cc8e42ee3b29af2cbeb24fb5e3b57d7f056bb09cf8d4bd", "host/node_modules/zod/v3/external.cjs": "224ff76e204434ec469f71dbba41d475db1ea873d3f3a5c26d75ab3a9c9f5f11", "host/node_modules/zod/v3/helpers/errorUtil.cjs": "9c9e5dec7d1e9fce6a967735adf0333abd44d5e94a0225537c60ceed0c4f606a", "host/node_modules/zod/v3/helpers/parseUtil.cjs": "40aaa18765f13ae1a933c6f215ecceb6d3afee89eaa23bb080997e08c30a5b00", "host/node_modules/zod/v3/helpers/typeAliases.cjs": "d43aa81f5bc89faa359e0f97c814ba25155591ff078fbb9bfd40f8c7c9683230", "host/node_modules/zod/v3/helpers/util.cjs": "9b75d4955de684d11371054bbf8e4d747cb1ad7284ae1eda85d4c188b84c47fc", "host/node_modules/zod/v3/locales/en.cjs": "9f9d945a9e4c920a0790654b6c213839ad90b7414bada0a23c0284d45c8ed840", "host/node_modules/zod/v3/types.cjs": "06487cc05ed45c5dd29789bf0aa75734d1ce06592a7f2665ba4ca90a68e8a3e1", "ops/haunt-build/reviews/luna-queen-consumer-contract.json": "baa92ef79a8fc0496ec3ec2e6e31edcde67d00eff70df2c1c7a4de3dfad4a41e", "ops/haunt-build/reviews/root-queen-integration.json": "b48d8fe863a7877d08951058a12d50cbb2c39e7bcf3fc36f85384db8bcea648d", "ops/haunt-build/reviews/sol-queen-consumer-command.log": "d9accf460b8b01eef9e1d924e6b2714630633b2fe88f0d9e57834ba55b9903e9", "ops/haunt-build/reviews/sol-queen-consumer-probe.cjs": "37c00d6daf5c3a2d24e83bb91f31c66dd29505373e6c7ebc4799576b7aee7927", "ops/haunt-build/reviews/terra-queen-browser.json": "9800d375394cc422fe34f309c199c3c58eb4a48972dfa726dc5c8b2c2989a27d", "ops/haunt-build/reviews/terra-queen-callback-repair.json": "91ca669c3af4a920c10c955f111872d707653835c6b96bfb3e634265d982bebf", "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb", "sim/part2/hidden_files/gap-lane-06-space-axis-fleshed-20261110.md": "88516c8b3ac6e0f72263e2df4fd950e5ebab37ae67ee88c95fd6aaa802f7a664"}
+SUPPLEMENTAL_SOURCE_CHANGES=[]
+SUPPLEMENTAL_HEAD_AFTER=9f66ad825ebefaf6e9d3cb397d92e442134805b0
+SUPPLEMENTAL_FINISHED=2026-11-22T07:58:28.348440+00:00

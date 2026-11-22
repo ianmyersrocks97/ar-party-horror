@@ -1,0 +1,23 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "--test-concurrency=1",
+    "--test-reporter=tap",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-consumer.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-integration.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman-runtime.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs",
+    "ops/haunt-build/reviews/sol-queen-consumer-probe.cjs",
+    "ops/haunt-build/reviews/sol-queen-consumer-retest-probe.cjs",
+    "ops/haunt-build/reviews/sol-queen-consumer-retest-v2-probe.cjs"
+  ],
+  "exit": 0
+}

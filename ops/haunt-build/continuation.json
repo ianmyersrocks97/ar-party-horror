@@ -28,11 +28,11 @@
     "evidence": "ops/haunt-build/test_runs/baseline-MCiRgE/summary.json",
     "scope": "Frozen previous engine/scene/sandbox/content regression; not full roster coverage"
   },
-  "lastBrowserEvidence": "ops/haunt-build/test_runs/player-support-commit-phone-SUMVZf/result.json",
+  "lastBrowserEvidence": "ops/haunt-build/test_runs/fisherman-commit-phone-pib6db/result.json",
   "next": [
-    "Commit accepted P008 Fisherman T1/T2 consumers and run actual committed semantic/phone checks.",
-    "Integrate H009 Queen vent/door attempt with actual HTTP identities.",
-    "Repair independently reproduced I009 D56 module defects, then independent retest and serialized consumer integration."
+    "Finish H009 independent consumer review, scoped local commit and actual committed checks.",
+    "Integrate independently accepted I009 D56 module through actual typed curse producers.",
+    "Repair independently reproduced P009 Therapist transaction/checkpoint defects before consumer integration."
   ],
   "reviewBlocker": "ENV_BLOCKED: all three bounded Grok attempts produced no usable review, including no-tools inline retry. See reviews/grok-environment-blocker.json. Fix provider before retry; no invented reviewer acceptance.",
   "preciseSourceBlockers": [
@@ -46,7 +46,7 @@
     "Full haunt progression, physical AR alignment, public deployment and Grok acceptance are not verified."
   ],
   "safety": "Preserve unrelated dirty host/phone/mapper/reconstruction files. No git add -A. Reconcile lease owner/task identity before recovery; do not cancel productive workers or unknown processes. Stop this scheduler when no independent eligible work remains and every remaining ID has a precise escalated blocker.",
-  "updatedAt": "2026-11-22T07:14:38.110055+00:00",
+  "updatedAt": "2026-11-22T08:05:21.205561+00:00",
   "queue": {
     "schema": "haunt-promotion/2",
     "migrationBackup": "ops/haunt-build/queue-before-v2-20261122T012753Z.sqlite3",
@@ -188,6 +188,26 @@
       "sha256": "07d8a2a15f2a62ed173a96d4e4bb3b1ea4306d20b5a99db4bfad1e45bccf2426",
       "sourceChanges": [],
       "commit": "1925aef6dbd7154d79070fe49889888c25883c72"
+    },
+    {
+      "scope": "All committed tracked content nonbrowser tests; isolated unimported Queen/D56 excluded",
+      "tests": 635,
+      "passed": 635,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/fisherman-commit-semantic-rrjAUf/result.json",
+      "sha256": "d5045d6f4397a68322f47207ec47ba274aac6e95efec48e0959d4c52ae0189cd",
+      "sourceChanges": [],
+      "commit": "9f66ad825ebefaf6e9d3cb397d92e442134805b0"
+    },
+    {
+      "scope": "Both390px phone layouts: Fisherman, player support, spatial items, Programmer, Hunter, Tattoo and scenario limits; emulated, not physical phone",
+      "tests": 16,
+      "passed": 16,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/fisherman-commit-phone-pib6db/result.json",
+      "sha256": "0979e373817de1a4b61967ab5e7bc6c24b594f925f39d0b066638d83d6dc191c",
+      "sourceChanges": [],
+      "commit": "9f66ad825ebefaf6e9d3cb397d92e442134805b0"
     }
   ],
   "observedRuns": [
@@ -219,21 +239,16 @@
   ],
   "diagnosisNote": "Nemotron world/web harness output remains incomplete/unvalidated; see reviews/nemotron-world-web-harness-status.json. Root and Sol actual reproductions plus Terra repairs are trusted separately; no fabricated Nemotron acceptance.",
   "activeWorkers": {
-    "root": "P008 local commit and actual committed semantic/phone proofs, then Queen consumer",
-    "Sol": "P009 Therapist read-only source and consumer contract",
-    "Terra": "D56 independent review sealed changes requested; module frozen through P008 proof",
-    "Luna": "P009 selection sealed; available for isolated author after source contract"
+    "root": "Queen integration gate, scoped commit preparation; D56 consumer integration queued",
+    "Terra": "Queen v2 sealed186/186, available for Therapist v2 independent review",
+    "Sol": "H6 source contract then Queen v2 independent retest",
+    "Luna": "Therapist v2 saved-ledger coherence repair"
   },
   "evidencePreservation": "ops/haunt-build/test_runs/robot-evidence-20261122/summary.json",
-  "lastCommittedCandidate": "1925aef6dbd7154d79070fe49889888c25883c72",
+  "lastCommittedCandidate": "9f66ad825ebefaf6e9d3cb397d92e442134805b0",
   "workingBatch": {
-    "id": "P008",
-    "state": "SCOPED_SEMANTIC_ACCEPTED_PENDING_COMMITTED_PHONE",
-    "evidence": "ops/haunt-build/reviews/root-fisherman-integration.json",
-    "focusedTests": 151,
-    "candidateRegressionTests": 635,
-    "independentGroups": 13,
-    "priorPhoneJourneys": 2,
-    "phoneQualification": "Prior phone proof predates final callback repair; committed rerun pending."
+    "id": "H009",
+    "state": "QUEEN_CALLBACK_V2_INDEPENDENT_RETEST_PENDING",
+    "evidence": "ops/haunt-build/reviews/root-queen-integration.json"
   }
 }

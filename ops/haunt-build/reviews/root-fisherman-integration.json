@@ -3,7 +3,7 @@
   "at": "2026-11-22T06:45:27.333972+00:00",
   "baseCommit": "1925aef6dbd7154d79070fe49889888c25883c72",
   "branch": "build/haunt-full-roster-20261121",
-  "status": "SCOPED_SEMANTIC_ACCEPTED_PENDING_COMMITTED_PHONE",
+  "status": "SCOPED_LOCAL_CANDIDATE_VERIFIED",
   "moduleReview": "ops/haunt-build/reviews/sol-fisherman-callback-retest.json",
   "moduleReviewSha256": "f485dfe00c2548dfb613ae7be9e7b22689aa5f959fc1cf0250d727c7d3abe40a",
   "consumerContract": "ops/haunt-build/reviews/terra-fisherman-consumer-contract.json",
@@ -34,7 +34,7 @@
     "In-app actions only; no physicalquietsensor claim",
     "GrokENV_BLOCKED;0SYSTEM_VERIFIED;no persistentactivation/push"
   ],
-  "updatedAt": "2026-11-22T07:14:38.110055+00:00",
+  "updatedAt": "2026-11-22T07:20:11.308253+00:00",
   "focusedFailureResolution": [
     {
       "log": "ops/haunt-build/reviews/root-fisherman-first-focused.tap",
@@ -144,5 +144,35 @@
     "sourceChanges": [],
     "commit": "1925aef6dbd7154d79070fe49889888c25883c72",
     "scope": "Precommit current candidate; final merged commit and phone tests pending."
+  },
+  "commit": "9f66ad825ebefaf6e9d3cb397d92e442134805b0",
+  "postCommit": [
+    {
+      "scope": "All committed tracked content nonbrowser tests; isolated unimported Queen/D56 excluded",
+      "tests": 635,
+      "passed": 635,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/fisherman-commit-semantic-rrjAUf/result.json",
+      "sha256": "d5045d6f4397a68322f47207ec47ba274aac6e95efec48e0959d4c52ae0189cd",
+      "sourceChanges": [],
+      "commit": "9f66ad825ebefaf6e9d3cb397d92e442134805b0"
+    },
+    {
+      "scope": "Both390px phone layouts: Fisherman, player support, spatial items, Programmer, Hunter, Tattoo and scenario limits; emulated, not physical phone",
+      "tests": 16,
+      "passed": 16,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/fisherman-commit-phone-pib6db/result.json",
+      "sha256": "0979e373817de1a4b61967ab5e7bc6c24b594f925f39d0b066638d83d6dc191c",
+      "sourceChanges": [],
+      "commit": "9f66ad825ebefaf6e9d3cb397d92e442134805b0"
+    }
+  ],
+  "evidencePreservation": {
+    "receipt": "ops/haunt-build/test_runs/p008-postcommit-phone-preservation-20261122/preservation.json",
+    "sha256": "dd3c63a294cb5d33a2b0d5c1ace14d323b5991442d9cdeceaed7724ae6c35110",
+    "files": 190,
+    "restoredExactly": true,
+    "newBrowserArtifacts": "ops/haunt-build/test_runs/p008-postcommit-phone-preservation-20261122/after"
   }
 }

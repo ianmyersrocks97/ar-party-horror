@@ -16,7 +16,6 @@ function rig(room, scenarioId, actors = ['p0', 'p1'], fixtureId = room.roomId.en
   rt.state.scenarioId = scenarioId;
   rt.state.lifecycle = 'RUNNING';
   rt.state.extensions = { webHauntFixtureId: fixtureId };
-  rt.hasWard = id => rt.state.players[id]?.inventory.includes('ward-fixture') === true;
   Web.start(rt);
   const move = (id, node) => {
     const queue = [[rt.state.players[id].nodeRole, []]], seen = new Set();
@@ -34,13 +33,21 @@ function rig(room, scenarioId, actors = ['p0', 'p1'], fixtureId = room.roomId.en
   return { rt, move, setNow: value => { now = value; }, advance: ms => { now += ms; return now; }, get now() { return now; } };
 }
 
+function armQueen(r) {
+  r.move('p0', 'mouth'); r.move('p1', 'tribute-door');
+  const water = Object.values(r.rt.state.items).find(i => i.typeId === 'D02');
+  water.owner = 'p0'; r.rt.state.players.p0.inventory.push(water.id);
+  r.rt.use('p0', water.id, 'queen-vent:p1');
+  return water;
+}
 function sealQueen(r, enterMoult = true) {
-  r.move('p0', 'mouth');
-  r.rt.state.players.p0.inventory.push('ward-fixture');
+  armQueen(r);
   const input = { seq: 1, holdId: 'queen-vent-seal' };
-  r.rt.begin('p0', 'vent-seal', input); Web.tick(r.rt, r.now);
-  for (let i = 0; i < 5; i++) { r.advance(1000); r.rt.renew('p0', input); Web.tick(r.rt, r.now); }
+  const door = { seq: 1, holdId: 'queen-door-hold' };
+  r.rt.begin('p0', 'vent-seal', input); r.rt.begin('p1', 'queen-door', door);
+  for (let i = 0; i < 5; i++) { r.advance(1000); r.rt.renew('p0', input); r.rt.renew('p1', door); Web.tick(r.rt, r.now); }
   assert.equal(Web.confirm(r.rt, 'p0', r.rt.state.objective.holds.p0), true);
+  r.move('p1', 'hall');
   if (enterMoult === null) return;
   assert.throws(() => Web.enterHunter(r.rt), /registered source-handler/);
   Web.enterHunter(r.rt, toHunter, { sourcePhaseReady: true });
@@ -134,39 +141,30 @@ test('wrong spoken name incurs DRAFT tier, free-only mirror predicate permits ca
   Web.action(r.rt, 'p0', 'h3-speak-true-name:Asterion'); assert.equal(r.rt.state.lifecycle, 'COMPLETE');
 });
 
-test('H3-01 ward-equipped vent seal needs the same hold identity for five seconds', () => {
-  const r = rig(layouts[0], 'H3-01.the-queen');
-  r.move('p0', 'mouth');
-  r.rt.begin('p0', 'vent-seal', { seq: 1, holdId: 'no-ward' });
-  Web.tick(r.rt, r.now);
-  assert.equal(r.rt.state.objective.holds.p0, undefined);
-  assert.equal(r.rt.state.extensions.webHaunts.ventSealCompleted, false);
+test('H3-01 unpaid single holder cannot seal the vent', () => {
+  const r = rig(layouts[0], 'H3-01.the-queen'); r.move('p0', 'mouth');
+  const input = {seq:1,holdId:'no-ward'}; r.rt.begin('p0','vent-seal',input);
+  for (let i=0;i<5;i++){r.advance(1000);r.rt.renew('p0',input);}
+  assert.equal(Web.confirm(r.rt,'p0',r.rt.state.objective.holds.p0),false);
+  assert.equal(r.rt.state.extensions.webHaunts.ventSealCompleted,false);
 });
 
-test('H3-01 authentic vent seal rejects absent ward, then seals after continuous hold and disconnect cancels', () => {
-  const r = rig(layouts[0], 'H3-01.the-queen');
-  r.move('p0', 'mouth');
-  r.rt.state.players.p0.inventory.push('ward-fixture');
-  const hold = { seq: 1, holdId: 'seal-one' };
-  r.rt.begin('p0', 'vent-seal', hold);
-  Web.tick(r.rt, r.now);
-  assert.equal(r.rt.state.extensions.webHaunts.ventSealAttempt.holdId, 'seal-one');
-  for (let step = 1; step <= 5; step++) {
-    r.advance(1000); r.rt.renew('p0', hold); Web.tick(r.rt, r.now);
-  }
-  assert.equal(Web.confirm(r.rt, 'p0', { ...hold, actor: 'p0', role: 'vent-seal', startedAt: 0 }), true);
-  assert.equal(r.rt.state.extensions.webHaunts.ventSealCompleted, true);
-
-  const interrupted = rig(layouts[0], 'H3-01.the-queen');
-  interrupted.move('p0', 'mouth');
-  interrupted.rt.state.players.p0.inventory.push('ward-fixture');
-  interrupted.rt.begin('p0', 'vent-seal', { seq: 1, holdId: 'seal-drop' }); Web.tick(interrupted.rt, 0);
-  interrupted.rt.disconnect('p0'); Web.tick(interrupted.rt, 1);
-  assert.equal(interrupted.rt.state.extensions.webHaunts.ventSealCompleted, false);
-  assert.equal(interrupted.rt.state.extensions.webHaunts.ventSealAttempt, null);
-  interrupted.rt.join('p0'); Web.tick(interrupted.rt, 2);
-  assert.equal(interrupted.rt.state.extensions.webHaunts.ventSealCompleted, false);
-  assert.throws(() => interrupted.rt.begin('p0', 'vent-seal', { seq: 1, holdId: 'stale-seq' }), /Stale input/);
+test('H3-01 paid two-holder seal requires continuity and disconnect revokes receipt', () => {
+  const r=rig(layouts[0],'H3-01.the-queen'); const water=armQueen(r);
+  const vent={seq:1,holdId:'seal-one'},door={seq:1,holdId:'door-one'};
+  r.rt.begin('p0','vent-seal',vent);r.rt.begin('p1','queen-door',door);
+  assert.equal(r.rt.state.extensions.webHaunts.ventSealAttempt,null);
+  for(let i=0;i<5;i++){r.advance(1000);r.rt.renew('p0',vent);r.rt.renew('p1',door);}
+  assert.equal(Web.confirm(r.rt,'p0',{...vent,actor:'p0',role:'vent-seal'}),true);
+  assert.equal(water.uses,1);assert.equal(r.rt.state.players.p0.sanity,90);
+  assert.equal(r.rt.state.extensions.webHaunts.ventSealCompleted,true);
+  assert.deepEqual(r.rt.state.objective.holds,{});
+  const interrupted=rig(layouts[0],'H3-01.the-queen');armQueen(interrupted);
+  interrupted.rt.begin('p0','vent-seal',vent);interrupted.rt.begin('p1','queen-door',door);
+  interrupted.rt.disconnect('p1');interrupted.rt.join('p1');
+  assert.equal(require('./queen-vent-runtime.cjs').snapshot(interrupted.rt,'p0').active,false);
+  assert.equal(interrupted.rt.state.extensions.webHaunts.ventSealCompleted,false);
+  assert.throws(()=>interrupted.rt.begin('p1','queen-door',{seq:1,holdId:'stale-seq'}),/Stale input/);
 });
 
 test('wrong Taken raises beast tier; correct fixture identity and active suppression gate final name', () => {

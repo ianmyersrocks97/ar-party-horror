@@ -1,0 +1,3821 @@
+TAP version 13
+# Subtest: Darkness burns five distinct objective roles to win minotaur-room-a
+ok 1 - Darkness burns five distinct objective roles to win minotaur-room-a
+  ---
+  duration_ms: 41.7446
+  type: 'test'
+  ...
+# Subtest: Darkness short, moved, released, damaged, disconnected, downed, and expired holds never burn minotaur-room-a
+ok 2 - Darkness short, moved, released, damaged, disconnected, downed, and expired holds never burn minotaur-room-a
+  ---
+  duration_ms: 11.6985
+  type: 'test'
+  ...
+# Subtest: Darkness solo third tag fails terminally; multiplayer tags remain tracked without invented loss minotaur-room-a
+ok 3 - Darkness solo third tag fails terminally; multiplayer tags remain tracked without invented loss minotaur-room-a
+  ---
+  duration_ms: 8.7999
+  type: 'test'
+  ...
+# Subtest: Darkness mode uses connected starters and stays fixed on reconnect minotaur-room-a
+ok 4 - Darkness mode uses connected starters and stays fixed on reconnect minotaur-room-a
+  ---
+  duration_ms: 8.8469
+  type: 'test'
+  ...
+# Subtest: Darkness tag revokes a mature hold and retry does not tag twice minotaur-room-a
+ok 5 - Darkness tag revokes a mature hold and retry does not tag twice minotaur-room-a
+  ---
+  duration_ms: 9.974
+  type: 'test'
+  ...
+# Subtest: Darkness STOP rejects progress and replay resets the objective minotaur-room-a
+ok 6 - Darkness STOP rejects progress and replay resets the objective minotaur-room-a
+  ---
+  duration_ms: 7.5635
+  type: 'test'
+  ...
+# Subtest: Darkness burns five distinct objective roles to win minotaur-room-b
+ok 7 - Darkness burns five distinct objective roles to win minotaur-room-b
+  ---
+  duration_ms: 26.3389
+  type: 'test'
+  ...
+# Subtest: Darkness short, moved, released, damaged, disconnected, downed, and expired holds never burn minotaur-room-b
+ok 8 - Darkness short, moved, released, damaged, disconnected, downed, and expired holds never burn minotaur-room-b
+  ---
+  duration_ms: 9.3006
+  type: 'test'
+  ...
+# Subtest: Darkness solo third tag fails terminally; multiplayer tags remain tracked without invented loss minotaur-room-b
+ok 9 - Darkness solo third tag fails terminally; multiplayer tags remain tracked without invented loss minotaur-room-b
+  ---
+  duration_ms: 7.0535
+  type: 'test'
+  ...
+# Subtest: Darkness mode uses connected starters and stays fixed on reconnect minotaur-room-b
+ok 10 - Darkness mode uses connected starters and stays fixed on reconnect minotaur-room-b
+  ---
+  duration_ms: 10.0618
+  type: 'test'
+  ...
+# Subtest: Darkness tag revokes a mature hold and retry does not tag twice minotaur-room-b
+ok 11 - Darkness tag revokes a mature hold and retry does not tag twice minotaur-room-b
+  ---
+  duration_ms: 7.563
+  type: 'test'
+  ...
+# Subtest: Darkness STOP rejects progress and replay resets the objective minotaur-room-b
+ok 12 - Darkness STOP rejects progress and replay resets the objective minotaur-room-b
+  ---
+  duration_ms: 5.5837
+  type: 'test'
+  ...
+# Subtest: Darkness Locksmith bonus applies only to an eligible individual hold
+ok 13 - Darkness Locksmith bonus applies only to an eligible individual hold
+  ---
+  duration_ms: 5.3295
+  type: 'test'
+  ...
+# Subtest: D100 room scope, D169 exact party mean, retries and costs on runtime: minotaur-room-a
+ok 14 - D100 room scope, D169 exact party mean, retries and costs on runtime: minotaur-room-a
+  ---
+  duration_ms: 28.6798
+  type: 'test'
+  ...
+# Subtest: D239 exact nap boundary, increased damage, STOP and fresh reset: minotaur-room-a
+ok 15 - D239 exact nap boundary, increased damage, STOP and fresh reset: minotaur-room-a
+  ---
+  duration_ms: 13.2429
+  type: 'test'
+  ...
+# Subtest: tiers unlock through commands, affect real item healing and retain use counts on reconnect: minotaur-room-a
+ok 16 - tiers unlock through commands, affect real item healing and retain use counts on reconnect: minotaur-room-a
+  ---
+  duration_ms: 16.2087
+  type: 'test'
+  ...
+# Subtest: 43-instance saves migrate exactly without modifying old bytes: minotaur-room-a
+ok 17 - 43-instance saves migrate exactly without modifying old bytes: minotaur-room-a
+  ---
+  duration_ms: 6.594
+  type: 'test'
+  ...
+# Subtest: D100 room scope, D169 exact party mean, retries and costs on runtime: minotaur-room-b
+ok 18 - D100 room scope, D169 exact party mean, retries and costs on runtime: minotaur-room-b
+  ---
+  duration_ms: 9.2265
+  type: 'test'
+  ...
+# Subtest: D239 exact nap boundary, increased damage, STOP and fresh reset: minotaur-room-b
+ok 19 - D239 exact nap boundary, increased damage, STOP and fresh reset: minotaur-room-b
+  ---
+  duration_ms: 11.0973
+  type: 'test'
+  ...
+# Subtest: tiers unlock through commands, affect real item healing and retain use counts on reconnect: minotaur-room-b
+ok 20 - tiers unlock through commands, affect real item healing and retain use counts on reconnect: minotaur-room-b
+  ---
+  duration_ms: 13.5459
+  type: 'test'
+  ...
+# Subtest: 43-instance saves migrate exactly without modifying old bytes: minotaur-room-b
+ok 21 - 43-instance saves migrate exactly without modifying old bytes: minotaur-room-b
+  ---
+  duration_ms: 3.3906
+  type: 'test'
+  ...
+# Subtest: invalid lab level never mutates profile, partial expansion tiers never become selectable
+ok 22 - invalid lab level never mutates profile, partial expansion tiers never become selectable
+  ---
+  duration_ms: 5.4108
+  type: 'test'
+  ...
+# Subtest: campaign follows ordered Prep/R1/breather/R2/breather/R3/Debrief path and records source hashes
+ok 23 - campaign follows ordered Prep/R1/breather/R2/breather/R3/Debrief path and records source hashes
+  ---
+  duration_ms: 5.743
+  type: 'test'
+  ...
+# Subtest: round completion requires the active handler capability and a passed source predicate
+ok 24 - round completion requires the active handler capability and a passed source predicate
+  ---
+  duration_ms: 1.1976
+  type: 'test'
+  ...
+# Subtest: per-haunt state persists while per-round state resets only on next round start
+ok 25 - per-haunt state persists while per-round state resets only on next round start
+  ---
+  duration_ms: 0.4332
+  type: 'test'
+  ...
+# Subtest: breather is host-advanced with no invented duration endpoint
+ok 26 - breather is host-advanced with no invented duration endpoint
+  ---
+  duration_ms: 0.4669
+  type: 'test'
+  ...
+# Subtest: progressive receipt is once-only; one-shot and DEV finale cannot earn it
+ok 27 - progressive receipt is once-only; one-shot and DEV finale cannot earn it
+  ---
+  duration_ms: 1.7641
+  type: 'test'
+  ...
+# Subtest: ALL-STOP and handler failure clear temporary/per-round state and produce no receipt
+ok 28 - ALL-STOP and handler failure clear temporary/per-round state and produce no receipt
+  ---
+  duration_ms: 0.5388
+  type: 'test'
+  ...
+# Subtest: snapshot restore validates schema, phase order, source identity and JSON safety
+ok 29 - snapshot restore validates schema, phase order, source identity and JSON safety
+  ---
+  duration_ms: 2.5774
+  type: 'test'
+  ...
+# Subtest: seeded replay is deterministic across two room identifiers and advances only through named handlers
+ok 30 - seeded replay is deterministic across two room identifiers and advances only through named handlers
+  ---
+  duration_ms: 2.1651
+  type: 'test'
+  ...
+# Subtest: checkpoint restores retries, consumed uses and absolute deadlines without held input
+ok 31 - checkpoint restores retries, consumed uses and absolute deadlines without held input
+  ---
+  duration_ms: 41.3649
+  type: 'test'
+  ...
+# Subtest: real owned server restart resumes checkpoint with original credentials and no repeated payment
+ok 32 - real owned server restart resumes checkpoint with original credentials and no repeated payment
+  ---
+  duration_ms: 213.7703
+  type: 'test'
+  ...
+# Subtest: catalog HTTP publishes stable safe metadata, accurate totals, search and pagination
+ok 33 - catalog HTTP publishes stable safe metadata, accurate totals, search and pagination
+  ---
+  duration_ms: 184.8897
+  type: 'test'
+  ...
+# Subtest: catalog query and method validation rejects malformed requests
+ok 34 - catalog query and method validation rejects malformed requests
+  ---
+  duration_ms: 90.8681
+  type: 'test'
+  ...
+# Subtest: ID-only asset GET and HEAD return exact cataloged bytes and headers, including the largest eligible model
+ok 35 - ID-only asset GET and HEAD return exact cataloged bytes and headers, including the largest eligible model
+  ---
+  duration_ms: 619.486
+  type: 'test'
+  ...
+# Subtest: unknown IDs, traversal, source drift, missing files and symlinks fail closed
+ok 36 - unknown IDs, traversal, source drift, missing files and symlinks fail closed
+  ---
+  duration_ms: 51.924
+  type: 'test'
+  ...
+# symlink case skipped by OS: EPERM
+# Subtest: large stream concurrency is bounded and client abort releases its slot
+ok 37 - large stream concurrency is bounded and client abort releases its slot
+  ---
+  duration_ms: 3107.5282
+  type: 'test'
+  ...
+# Subtest: held real streams enforce heavy and small admission in both orders
+ok 38 - held real streams enforce heavy and small admission in both orders
+  ---
+  duration_ms: 3156.1061
+  type: 'test'
+  ...
+# Subtest: server close aborts held real asset stream and releases ownership
+ok 39 - server close aborts held real asset stream and releases ownership
+  ---
+  duration_ms: 91.3536
+  type: 'test'
+  ...
+# Subtest: HTTP source admission rejects above 96 MiB before source access
+ok 40 - HTTP source admission rejects above 96 MiB before source access
+  ---
+  duration_ms: 11.1729
+  type: 'test'
+  ...
+# Subtest: both canonical eight-object fixtures validate; empty saves and room sidecars stay independent
+ok 41 - both canonical eight-object fixtures validate; empty saves and room sidecars stay independent
+  ---
+  duration_ms: 210.1839
+  type: 'test'
+  ...
+# Subtest: strict schema and spatial validation rejects exact invalid cases before changing the saved sidecar
+ok 42 - strict schema and spatial validation rejects exact invalid cases before changing the saved sidecar
+  ---
+  duration_ms: 366.9539
+  type: 'test'
+  ...
+# Subtest: stale dressing remains inspectable, requires explicit room revision repair, and old runs stay pinned
+ok 43 - stale dressing remains inspectable, requires explicit room revision repair, and old runs stay pinned
+  ---
+  duration_ms: 213.6882
+  type: 'test'
+  ...
+# Subtest: missing-sidecar canonical fixture stays inspectable when current geometry invalidates it; no run starts
+ok 44 - missing-sidecar canonical fixture stays inspectable when current geometry invalidates it; no run starts
+  ---
+  duration_ms: 30.5295
+  type: 'test'
+  ...
+# Subtest: request caps and dressing method rules stay enforced
+ok 45 - request caps and dressing method rules stay enforced
+  ---
+  duration_ms: 13.3919
+  type: 'test'
+  ...
+# Subtest: floor and ceiling bounds follow the longest-dimension cap for any yaw
+ok 46 - floor and ceiling bounds follow the longest-dimension cap for any yaw
+  ---
+  duration_ms: 0.2862
+  type: 'test'
+  ...
+# Subtest: source permits cover asynchronous completion, isolate heavy jobs and drain after failures
+ok 47 - source permits cover asynchronous completion, isolate heavy jobs and drain after failures
+  ---
+  duration_ms: 5.0278
+  type: 'test'
+  ...
+# Subtest: source byte boundary remains separate from decoded resource estimate
+ok 48 - source byte boundary remains separate from decoded resource estimate
+  ---
+  duration_ms: 0.7846
+  type: 'test'
+  ...
+# Subtest: closing a scheduler cancels queued work and retains active permit until settlement
+ok 49 - closing a scheduler cancels queued work and retains active permit until settlement
+  ---
+  duration_ms: 1.4318
+  type: 'test'
+  ...
+# Subtest: Hunter needs a separate live mirror holder; retries, release and STOP cannot tag minotaur-room-a
+ok 50 - Hunter needs a separate live mirror holder; retries, release and STOP cannot tag minotaur-room-a
+  ---
+  duration_ms: 32.1044
+  type: 'test'
+  ...
+# Subtest: Flood requires a full live seal, every living participant, and survives reconnect minotaur-room-a
+ok 51 - Flood requires a full live seal, every living participant, and survives reconnect minotaur-room-a
+  ---
+  duration_ms: 23.5321
+  type: 'test'
+  ...
+# Subtest: Flood release, expiry and STOP invalidate unfinished seals minotaur-room-a
+ok 52 - Flood release, expiry and STOP invalidate unfinished seals minotaur-room-a
+  ---
+  duration_ms: 5.6734
+  type: 'test'
+  ...
+# Subtest: Flood deadline wins over a late seal confirmation and replay clears failure minotaur-room-a
+ok 53 - Flood deadline wins over a late seal confirmation and replay clears failure minotaur-room-a
+  ---
+  duration_ms: 5.7055
+  type: 'test'
+  ...
+# Subtest: Hunter needs a separate live mirror holder; retries, release and STOP cannot tag minotaur-room-b
+ok 54 - Hunter needs a separate live mirror holder; retries, release and STOP cannot tag minotaur-room-b
+  ---
+  duration_ms: 13.1776
+  type: 'test'
+  ...
+# Subtest: Flood requires a full live seal, every living participant, and survives reconnect minotaur-room-b
+ok 55 - Flood requires a full live seal, every living participant, and survives reconnect minotaur-room-b
+  ---
+  duration_ms: 11.2722
+  type: 'test'
+  ...
+# Subtest: Flood release, expiry and STOP invalidate unfinished seals minotaur-room-b
+ok 56 - Flood release, expiry and STOP invalidate unfinished seals minotaur-room-b
+  ---
+  duration_ms: 6.0142
+  type: 'test'
+  ...
+# Subtest: Flood deadline wins over a late seal confirmation and replay clears failure minotaur-room-b
+ok 57 - Flood deadline wins over a late seal confirmation and replay clears failure minotaur-room-b
+  ---
+  duration_ms: 4.5059
+  type: 'test'
+  ...
+# Subtest: new scenario commands reject invalid payloads and actions outside their objective
+ok 58 - new scenario commands reject invalid payloads and actions outside their objective
+  ---
+  duration_ms: 5.878
+  type: 'test'
+  ...
+# Subtest: high room comes from graph distances and disconnected room graphs reject before start
+ok 59 - high room comes from graph distances and disconnected room graphs reject before start
+  ---
+  duration_ms: 3.6199
+  type: 'test'
+  ...
+# Subtest: downed players cannot reveal or tag; damage interrupts the new finale holds
+ok 60 - downed players cannot reveal or tag; damage interrupts the new finale holds
+  ---
+  duration_ms: 7.4186
+  type: 'test'
+  ...
+# Subtest: Flood has no damageable boss and downed quorum never becomes an empty victory
+ok 61 - Flood has no damageable boss and downed quorum never becomes an empty victory
+  ---
+  duration_ms: 5.5576
+  type: 'test'
+  ...
+# Subtest: H4-01 phone order preserves intent until full coverage and counts exactly five seconds
+ok 62 - H4-01 phone order preserves intent until full coverage and counts exactly five seconds
+  ---
+  duration_ms: 28.8276
+  type: 'test'
+  ...
+# Subtest: H4-02 pre-light cut earns no overlap; exact boundaries and early cutter release
+ok 63 - H4-02 pre-light cut earns no overlap; exact boundaries and early cutter release
+  ---
+  duration_ms: 14.951
+  type: 'test'
+  ...
+# Subtest: H4-02 earlier continuous light counts, but cut still needs three lit seconds
+ok 64 - H4-02 earlier continuous light counts, but cut still needs three lit seconds
+  ---
+  duration_ms: 9.2759
+  type: 'test'
+  ...
+# Subtest: H4-02 light release after cut resets progress and a retry requires fresh holds
+ok 65 - H4-02 light release after cut resets progress and a retry requires fresh holds
+  ---
+  duration_ms: 14.3281
+  type: 'test'
+  ...
+# Subtest: H4-02 identity replacement and disconnect/reconnect cannot inherit progress
+ok 66 - H4-02 identity replacement and disconnect/reconnect cannot inherit progress
+  ---
+  duration_ms: 8.1615
+  type: 'test'
+  ...
+# Subtest: H4-01 interrupted valid attempt resets on timeout, reconnect requires new intent and STOP is terminal
+ok 67 - H4-01 interrupted valid attempt resets on timeout, reconnect requires new intent and STOP is terminal
+  ---
+  duration_ms: 16.0349
+  type: 'test'
+  ...
+# Subtest: H4-01 replacing a live circle hold resets the started attempt
+ok 68 - H4-01 replacing a live circle hold resets the started attempt
+  ---
+  duration_ms: 5.4375
+  type: 'test'
+  ...
+# Subtest: H4-02 timeout and STOP clear live holds and never complete
+ok 69 - H4-02 timeout and STOP clear live holds and never complete
+  ---
+  duration_ms: 6.9563
+  type: 'test'
+  ...
+# Subtest: H3-03 requires proof, correct naming, the whole party at the mirror and active beast suppression minotaur-room-a
+ok 70 - H3-03 requires proof, correct naming, the whole party at the mirror and active beast suppression minotaur-room-a
+  ---
+  duration_ms: 6.3697
+  type: 'test'
+  ...
+# Subtest: H4-01 reaches banish only after carrier, true name, circle and mirror light minotaur-room-a
+ok 71 - H4-01 reaches banish only after carrier, true name, circle and mirror light minotaur-room-a
+  ---
+  duration_ms: 17.2781
+  type: 'test'
+  ...
+# Subtest: H4-01 circle interruption returns to Stage 2 and requires a fresh attempt minotaur-room-a
+ok 72 - H4-01 circle interruption returns to Stage 2 and requires a fresh attempt minotaur-room-a
+  ---
+  duration_ms: 5.6175
+  type: 'test'
+  ...
+# Subtest: H4-02 completes only the concurrent 3s cut and 5s light route minotaur-room-a
+ok 73 - H4-02 completes only the concurrent 3s cut and 5s light route minotaur-room-a
+  ---
+  duration_ms: 9.3526
+  type: 'test'
+  ...
+# Subtest: H4-02 interruption, stale input and disconnect reset the active attempt minotaur-room-a
+ok 74 - H4-02 interruption, stale input and disconnect reset the active attempt minotaur-room-a
+  ---
+  duration_ms: 5.8636
+  type: 'test'
+  ...
+# Subtest: H3-03 requires proof, correct naming, the whole party at the mirror and active beast suppression minotaur-room-b
+ok 75 - H3-03 requires proof, correct naming, the whole party at the mirror and active beast suppression minotaur-room-b
+  ---
+  duration_ms: 4.9644
+  type: 'test'
+  ...
+# Subtest: H4-01 reaches banish only after carrier, true name, circle and mirror light minotaur-room-b
+ok 76 - H4-01 reaches banish only after carrier, true name, circle and mirror light minotaur-room-b
+  ---
+  duration_ms: 12.9792
+  type: 'test'
+  ...
+# Subtest: H4-01 circle interruption returns to Stage 2 and requires a fresh attempt minotaur-room-b
+ok 77 - H4-01 circle interruption returns to Stage 2 and requires a fresh attempt minotaur-room-b
+  ---
+  duration_ms: 8.004
+  type: 'test'
+  ...
+# Subtest: H4-02 completes only the concurrent 3s cut and 5s light route minotaur-room-b
+ok 78 - H4-02 completes only the concurrent 3s cut and 5s light route minotaur-room-b
+  ---
+  duration_ms: 9.5719
+  type: 'test'
+  ...
+# Subtest: H4-02 interruption, stale input and disconnect reset the active attempt minotaur-room-b
+ok 79 - H4-02 interruption, stale input and disconnect reset the active attempt minotaur-room-b
+  ---
+  duration_ms: 5.0744
+  type: 'test'
+  ...
+# Subtest: H4-02 deterministic replay produces the same terminal events
+ok 80 - H4-02 deterministic replay produces the same terminal events
+  ---
+  duration_ms: 16.4898
+  type: 'test'
+  ...
+# Subtest: H4-01 deterministic replay produces the same terminal events
+ok 81 - H4-01 deterministic replay produces the same terminal events
+  ---
+  duration_ms: 17.838
+  type: 'test'
+  ...
+# Subtest: H3-03 deterministic replay produces the same terminal events
+ok 82 - H3-03 deterministic replay produces the same terminal events
+  ---
+  duration_ms: 9.3135
+  type: 'test'
+  ...
+# Subtest: content catalog, authenticated participant commands and editable room layouts are served over ephemeral HTTP
+ok 83 - content catalog, authenticated participant commands and editable room layouts are served over ephemeral HTTP
+  ---
+  duration_ms: 142.3317
+  type: 'test'
+  ...
+# Subtest: HTTP body limit and one-hour content-session pruning keep the DEV manager bounded
+ok 84 - HTTP body limit and one-hour content-session pruning keep the DEV manager bounded
+  ---
+  duration_ms: 43.947
+  type: 'test'
+  ...
+# Subtest: resume preserves actor, rejects stale connection and close clears only its manager
+ok 85 - resume preserves actor, rejects stale connection and close clears only its manager
+  ---
+  duration_ms: 80.9166
+  type: 'test'
+  ...
+# Subtest: idle lease disconnects an actor and cancels its active hold
+ok 86 - idle lease disconnects an actor and cancels its active hold
+  ---
+  duration_ms: 42.48
+  type: 'test'
+  ...
+# Subtest: failed joins never allocate credentials and manager cap remains bounded
+ok 87 - failed joins never allocate credentials and manager cap remains bounded
+  ---
+  duration_ms: 117.941
+  type: 'test'
+  ...
+# Subtest: unauthenticated STOP cannot bypass a full retry cache
+ok 88 - unauthenticated STOP cannot bypass a full retry cache
+  ---
+  duration_ms: 1901.384
+  type: 'test'
+  ...
+# Subtest: D100 restores the whole connected room group and caps every recipient at 100
+ok 89 - D100 restores the whole connected room group and caps every recipient at 100
+  ---
+  duration_ms: 11.7927
+  type: 'test'
+  ...
+# Subtest: D169 sets every session player to its exact mean, including disconnected and downed players
+ok 90 - D169 sets every session player to its exact mean, including disconnected and downed players
+  ---
+  duration_ms: 0.9597
+  type: 'test'
+  ...
+# Subtest: item use validation rejects insufficient Sanity, cooldown, exhausted stock, or wrong owner before effects
+ok 91 - item use validation rejects insufficient Sanity, cooldown, exhausted stock, or wrong owner before effects
+  ---
+  duration_ms: 0.5061
+  type: 'test'
+  ...
+# Subtest: D218 applies its negative Health and positive Sanity effect with caps; generic use commits cost separately
+ok 92 - D218 applies its negative Health and positive Sanity effect with caps; generic use commits cost separately
+  ---
+  duration_ms: 0.242
+  type: 'test'
+  ...
+# Subtest: D228 requires a connected living teammate at the same node and heals the actual target
+ok 93 - D228 requires a connected living teammate at the same node and heals the actual target
+  ---
+  duration_ms: 0.3393
+  type: 'test'
+  ...
+# Subtest: D231 shield and Hoodie damage layers expire exactly and the shield is consumed once
+ok 94 - D231 shield and Hoodie damage layers expire exactly and the shield is consumed once
+  ---
+  duration_ms: 0.4205
+  type: 'test'
+  ...
+# Subtest: D239 blocks movement, raises incoming damage, resolves +30 Sanity at 10s, and resets cleanly
+ok 95 - D239 blocks movement, raises incoming damage, resolves +30 Sanity at 10s, and resets cleanly
+  ---
+  duration_ms: 0.5279
+  type: 'test'
+  ...
+# Subtest: temporary modifiers clear without deleting unrelated player state
+ok 96 - temporary modifiers clear without deleting unrelated player state
+  ---
+  duration_ms: 0.1344
+  type: 'test'
+  ...
+# Subtest: source-backed scalar and Spotter entries mutate recipient stats or protection state
+ok 97 - source-backed scalar and Spotter entries mutate recipient stats or protection state
+  ---
+  duration_ms: 1.0459
+  type: 'test'
+  ...
+# Subtest: plans reject forgery, mutation, replay, stale recipients, STOP and wrong instance before effects
+ok 98 - plans reject forgery, mutation, replay, stale recipients, STOP and wrong instance before effects
+  ---
+  duration_ms: 0.5949
+  type: 'test'
+  ...
+# Subtest: plans are runtime bound, expire with time and another committed plan
+ok 99 - plans are runtime bound, expire with time and another committed plan
+  ---
+  duration_ms: 0.3728
+  type: 'test'
+  ...
+# Subtest: plans allow a synchronous clock tick but expire at the next async turn
+ok 100 - plans allow a synchronous clock tick but expire at the next async turn
+  ---
+  duration_ms: 0.357
+  type: 'test'
+  ...
+# Subtest: Floor Nap adds no damage to a zero hit and gives no timeout recovery to a downed actor
+ok 101 - Floor Nap adds no damage to a zero hit and gives no timeout recovery to a downed actor
+  ---
+  duration_ms: 0.2501
+  type: 'test'
+  ...
+# Subtest: actual P62 T3 Hummus command applies health and sanity once on retry
+ok 102 - actual P62 T3 Hummus command applies health and sanity once on retry
+  ---
+  duration_ms: 16.4298
+  type: 'test'
+  ...
+# Subtest: P62 health-only teammate gift reaches producer and consumer with a source-labeled injected item row
+ok 103 - P62 health-only teammate gift reaches producer and consumer with a source-labeled injected item row
+  ---
+  duration_ms: 7.7196
+  type: 'test'
+  ...
+# Subtest: source rows and pending registry remain explicit
+ok 104 - source rows and pending registry remain explicit
+  ---
+  duration_ms: 0.9464
+  type: 'test'
+  ...
+# Subtest: a positive hit interrupts the active hold in all six finale slices: minotaur-room-a
+ok 105 - a positive hit interrupts the active hold in all six finale slices: minotaur-room-a
+  ---
+  duration_ms: 58.5516
+  type: 'test'
+  ...
+# Subtest: downed participants cannot move, hold, name, scream, acquire, drop, use, contact, or take extra actions: minotaur-room-a
+ok 106 - downed participants cannot move, hold, name, scream, acquire, drop, use, contact, or take extra actions: minotaur-room-a
+  ---
+  duration_ms: 23.3998
+  type: 'test'
+  ...
+# Subtest: disconnect/reconnect does not restore action eligibility and terminal release is immutable: minotaur-room-a
+ok 107 - disconnect/reconnect does not restore action eligibility and terminal release is immutable: minotaur-room-a
+  ---
+  duration_ms: 7.7285
+  type: 'test'
+  ...
+# Subtest: a positive hit interrupts the active hold in all six finale slices: minotaur-room-b
+ok 108 - a positive hit interrupts the active hold in all six finale slices: minotaur-room-b
+  ---
+  duration_ms: 34.2992
+  type: 'test'
+  ...
+# Subtest: downed participants cannot move, hold, name, scream, acquire, drop, use, contact, or take extra actions: minotaur-room-b
+ok 109 - downed participants cannot move, hold, name, scream, acquire, drop, use, contact, or take extra actions: minotaur-room-b
+  ---
+  duration_ms: 21.1214
+  type: 'test'
+  ...
+# Subtest: disconnect/reconnect does not restore action eligibility and terminal release is immutable: minotaur-room-b
+ok 110 - disconnect/reconnect does not restore action eligibility and terminal release is immutable: minotaur-room-b
+  ---
+  duration_ms: 7.1254
+  type: 'test'
+  ...
+# Subtest: H7 damage starts a fresh full simultaneous interval after a seal holder is hit
+ok 111 - H7 damage starts a fresh full simultaneous interval after a seal holder is hit
+  ---
+  duration_ms: 16.5678
+  type: 'test'
+  ...
+# Subtest: H9 Ward loss pauses progress while Banisher damage resets that channel
+ok 112 - H9 Ward loss pauses progress while Banisher damage resets that channel
+  ---
+  duration_ms: 39.8869
+  type: 'test'
+  ...
+# Subtest: fully absorbed damage preserves the hold; positive reduced damage interrupts it
+ok 113 - fully absorbed damage preserves the hold; positive reduced damage interrupts it
+  ---
+  duration_ms: 7.0624
+  type: 'test'
+  ...
+# Subtest: fully reduced Mortician Sanity damage preserves the hold; positive damage interrupts it
+ok 114 - fully reduced Mortician Sanity damage preserves the hold; positive damage interrupts it
+  ---
+  duration_ms: 6.9396
+  type: 'test'
+  ...
+# Subtest: L14 exact rows and hashes stay draft
+ok 115 - L14 exact rows and hashes stay draft
+  ---
+  duration_ms: 1.8892
+  type: 'test'
+  ...
+# Subtest: D202 pays once and guards only connected teammates at anchor in minotaur-room-a
+ok 116 - D202 pays once and guards only connected teammates at anchor in minotaur-room-a
+  ---
+  duration_ms: 10.572
+  type: 'test'
+  ...
+# Subtest: D202 pays once and guards only connected teammates at anchor in minotaur-room-b
+ok 117 - D202 pays once and guards only connected teammates at anchor in minotaur-room-b
+  ---
+  duration_ms: 0.4673
+  type: 'test'
+  ...
+# Subtest: D245 removes exactly one self curse across both stores and no unrelated status
+ok 118 - D245 removes exactly one self curse across both stores and no unrelated status
+  ---
+  duration_ms: 0.5365
+  type: 'test'
+  ...
+# Subtest: expired and foreign curses, invalid actors and wrong targets never spend
+ok 119 - expired and foreign curses, invalid actors and wrong targets never spend
+  ---
+  duration_ms: 0.5048
+  type: 'test'
+  ...
+# Subtest: opaque plans reject replay, stale participant, reset, STOP and rollback clock without charge
+ok 120 - opaque plans reject replay, stale participant, reset, STOP and rollback clock without charge
+  ---
+  duration_ms: 0.7992
+  type: 'test'
+  ...
+# Subtest: frozen resources reject atomically and no callback is made after charges
+ok 121 - frozen resources reject atomically and no callback is made after charges
+  ---
+  duration_ms: 0.3016
+  type: 'test'
+  ...
+# Subtest: checkpoint validation is pure, rejects future/forged guard, preserves original expiry
+ok 122 - checkpoint validation is pure, rejects future/forged guard, preserves original expiry
+  ---
+  duration_ms: 1.0164
+  type: 'test'
+  ...
+# Subtest: existing profession sanity bonus is applied to D202 recipients
+ok 123 - existing profession sanity bonus is applied to D202 recipients
+  ---
+  duration_ms: 0.3473
+  type: 'test'
+  ...
+# Subtest: advancing clocks use final commit instant and expiring curse never charges
+ok 124 - advancing clocks use final commit instant and expiring curse never charges
+  ---
+  duration_ms: 0.7052
+  type: 'test'
+  ...
+# Subtest: explicit root admission hook gates the real World panic producer without fabricating item status provenance
+ok 125 - explicit root admission hook gates the real World panic producer without fabricating item status provenance
+  ---
+  duration_ms: 0.746
+  type: 'test'
+  ...
+# Subtest: final D245 selection follows active curse at advancing commit clock in minotaur-room-a
+ok 126 - final D245 selection follows active curse at advancing commit clock in minotaur-room-a
+  ---
+  duration_ms: 0.2943
+  type: 'test'
+  ...
+# Subtest: final D245 selection follows active curse at advancing commit clock in minotaur-room-b
+ok 127 - final D245 selection follows active curse at advancing commit clock in minotaur-room-b
+  ---
+  duration_ms: 0.2096
+  type: 'test'
+  ...
+# Subtest: post-callback reset, room and recipient replacement revoke D202 in minotaur-room-a
+ok 128 - post-callback reset, room and recipient replacement revoke D202 in minotaur-room-a
+  ---
+  duration_ms: 0.9487
+  type: 'test'
+  ...
+# Subtest: post-callback reset, room and recipient replacement revoke D202 in minotaur-room-b
+ok 129 - post-callback reset, room and recipient replacement revoke D202 in minotaur-room-b
+  ---
+  duration_ms: 0.7784
+  type: 'test'
+  ...
+# Subtest: equal-value recipient replacement before apply invalidates prepared authority
+ok 130 - equal-value recipient replacement before apply invalidates prepared authority
+  ---
+  duration_ms: 0.2949
+  type: 'test'
+  ...
+# Subtest: D202/D245 append after exact102 prior placements with source costs and targets
+ok 131 - D202/D245 append after exact102 prior placements with source costs and targets
+  ---
+  duration_ms: 1.7258
+  type: 'test'
+  ...
+# Subtest: existing rally guard rejects panic if its authority context becomes invalid: minotaur-room-a
+ok 132 - existing rally guard rejects panic if its authority context becomes invalid: minotaur-room-a
+  ---
+  duration_ms: 19.8673
+  type: 'test'
+  ...
+# Subtest: D202 real command heals only connected teammates here, including downed, and pays once: minotaur-room-a
+ok 133 - D202 real command heals only connected teammates here, including downed, and pays once: minotaur-room-a
+  ---
+  duration_ms: 20.7946
+  type: 'test'
+  ...
+# Subtest: D202 blocks every current panic producer through exact20s and does not clear existing panic: minotaur-room-a
+ok 134 - D202 blocks every current panic producer through exact20s and does not clear existing panic: minotaur-room-a
+  ---
+  duration_ms: 12.1414
+  type: 'test'
+  ...
+# Subtest: D245 clears exactlyone current self curse across stores and leaves unrelated statuses: minotaur-room-a
+ok 135 - D245 clears exactlyone current self curse across stores and leaves unrelated statuses: minotaur-room-a
+  ---
+  duration_ms: 9.1576
+  type: 'test'
+  ...
+# Subtest: Grinder phone eligibility excludes expired and phase-stale curses: minotaur-room-a
+ok 136 - Grinder phone eligibility excludes expired and phase-stale curses: minotaur-room-a
+  ---
+  duration_ms: 6.6734
+  type: 'test'
+  ...
+# Subtest: paid support command retains retry identity when the response snapshot throws: minotaur-room-a
+ok 137 - paid support command retains retry identity when the response snapshot throws: minotaur-room-a
+  ---
+  duration_ms: 11.9057
+  type: 'test'
+  ...
+# Subtest: support guard checkpoint keeps absolute expiry and payment, rejects forged data and clears on STOP: minotaur-room-a
+ok 138 - support guard checkpoint keeps absolute expiry and payment, rejects forged data and clears on STOP: minotaur-room-a
+  ---
+  duration_ms: 34.1399
+  type: 'test'
+  ...
+# Subtest: private guard projection rejects peer, anonymous and forged actor fields: minotaur-room-a
+ok 139 - private guard projection rejects peer, anonymous and forged actor fields: minotaur-room-a
+  ---
+  duration_ms: 9.7796
+  type: 'test'
+  ...
+# Subtest: exact102 old layout migrates without changing saved bytes or old placements: minotaur-room-a
+ok 140 - exact102 old layout migrates without changing saved bytes or old placements: minotaur-room-a
+  ---
+  duration_ms: 10.9841
+  type: 'test'
+  ...
+# Subtest: existing rally guard rejects panic if its authority context becomes invalid: minotaur-room-b
+ok 141 - existing rally guard rejects panic if its authority context becomes invalid: minotaur-room-b
+  ---
+  duration_ms: 7.6526
+  type: 'test'
+  ...
+# Subtest: D202 real command heals only connected teammates here, including downed, and pays once: minotaur-room-b
+ok 142 - D202 real command heals only connected teammates here, including downed, and pays once: minotaur-room-b
+  ---
+  duration_ms: 14.254
+  type: 'test'
+  ...
+# Subtest: D202 blocks every current panic producer through exact20s and does not clear existing panic: minotaur-room-b
+ok 143 - D202 blocks every current panic producer through exact20s and does not clear existing panic: minotaur-room-b
+  ---
+  duration_ms: 10.5404
+  type: 'test'
+  ...
+# Subtest: D245 clears exactlyone current self curse across stores and leaves unrelated statuses: minotaur-room-b
+ok 144 - D245 clears exactlyone current self curse across stores and leaves unrelated statuses: minotaur-room-b
+  ---
+  duration_ms: 7.4867
+  type: 'test'
+  ...
+# Subtest: Grinder phone eligibility excludes expired and phase-stale curses: minotaur-room-b
+ok 145 - Grinder phone eligibility excludes expired and phase-stale curses: minotaur-room-b
+  ---
+  duration_ms: 5.4722
+  type: 'test'
+  ...
+# Subtest: paid support command retains retry identity when the response snapshot throws: minotaur-room-b
+ok 146 - paid support command retains retry identity when the response snapshot throws: minotaur-room-b
+  ---
+  duration_ms: 11.5675
+  type: 'test'
+  ...
+# Subtest: support guard checkpoint keeps absolute expiry and payment, rejects forged data and clears on STOP: minotaur-room-b
+ok 147 - support guard checkpoint keeps absolute expiry and payment, rejects forged data and clears on STOP: minotaur-room-b
+  ---
+  duration_ms: 27.9106
+  type: 'test'
+  ...
+# Subtest: private guard projection rejects peer, anonymous and forged actor fields: minotaur-room-b
+ok 148 - private guard projection rejects peer, anonymous and forged actor fields: minotaur-room-b
+  ---
+  duration_ms: 9.3945
+  type: 'test'
+  ...
+# Subtest: exact102 old layout migrates without changing saved bytes or old placements: minotaur-room-b
+ok 149 - exact102 old layout migrates without changing saved bytes or old placements: minotaur-room-b
+  ---
+  duration_ms: 10.9679
+  type: 'test'
+  ...
+# Subtest: HTTP paid support command and private guard require authenticated current epoch
+ok 150 - HTTP paid support command and private guard require authenticated current epoch
+  ---
+  duration_ms: 214.9288
+  type: 'test'
+  ...
+# Subtest: adapter only advertises mapped active abilities and enforces canonical actor profile
+ok 151 - adapter only advertises mapped active abilities and enforces canonical actor profile
+  ---
+  duration_ms: 1.8673
+  type: 'test'
+  ...
+# Subtest: anchor vision resolves exact positions in both approved room layouts
+ok 152 - anchor vision resolves exact positions in both approved room layouts
+  ---
+  duration_ms: 0.2932
+  type: 'test'
+  ...
+# Subtest: adapter abilities consume source uses, emit events, and temporary clearing retains per-haunt use
+ok 153 - adapter abilities consume source uses, emit events, and temporary clearing retains per-haunt use
+  ---
+  duration_ms: 0.6303
+  type: 'test'
+  ...
+# Subtest: scold uses the room graph and supplied adjacent previous node
+ok 154 - scold uses the room graph and supplied adjacent previous node
+  ---
+  duration_ms: 0.281
+  type: 'test'
+  ...
+# Subtest: item adapters preserve food, drink and battery source behavior
+ok 155 - item adapters preserve food, drink and battery source behavior
+  ---
+  duration_ms: 0.6197
+  type: 'test'
+  ...
+# Subtest: terminal ticks cannot complete rests and temporary clear leaves spent uses intact
+ok 156 - terminal ticks cannot complete rests and temporary clear leaves spent uses intact
+  ---
+  duration_ms: 0.3218
+  type: 'test'
+  ...
+# Subtest: vanish hooks affect targetability and T3 movement noise radius only while active
+ok 157 - vanish hooks affect targetability and T3 movement noise radius only while active
+  ---
+  duration_ms: 0.3303
+  type: 'test'
+  ...
+# Subtest: literal source-tier values drive darkness, item restoration, food gift, and channel hooks
+ok 158 - literal source-tier values drive darkness, item restoration, food gift, and channel hooks
+  ---
+  duration_ms: 1.8443
+  type: 'test'
+  ...
+# Subtest: vanish consumes per-haunt uses, clears LKP, expires at boundary, and applies T3 noise radius
+ok 159 - vanish consumes per-haunt uses, clears LKP, expires at boundary, and applies T3 noise radius
+  ---
+  duration_ms: 1.0294
+  type: 'test'
+  ...
+# Subtest: scold validates class and supplied adjacent previous node before debiting uses
+ok 160 - scold validates class and supplied adjacent previous node before debiting uses
+  ---
+  duration_ms: 0.422
+  type: 'test'
+  ...
+# Subtest: T3 scold is tier-gated and room sanity reaches downed participants without revival
+ok 161 - T3 scold is tier-gated and room sanity reaches downed participants without revival
+  ---
+  duration_ms: 0.2026
+  type: 'test'
+  ...
+# Subtest: rest completes at fake-clock boundary and interrupts on movement, attack, damage, death, stop, reset
+ok 162 - rest completes at fake-clock boundary and interrupts on movement, attack, damage, death, stop, reset
+  ---
+  duration_ms: 0.463
+  type: 'test'
+  ...
+# Subtest: rest invalidated by death and terminal lifecycle cannot grant healing
+ok 163 - rest invalidated by death and terminal lifecycle cannot grant healing
+  ---
+  duration_ms: 0.1795
+  type: 'test'
+  ...
+# Subtest: distraction expiry sends T3 monster to supplied phone node and lower tiers only expire
+ok 164 - distraction expiry sends T3 monster to supplied phone node and lower tiers only expire
+  ---
+  duration_ms: 0.2312
+  type: 'test'
+  ...
+# Subtest: room silence and barista channel effects use exact expiry and preserve fixed action timing
+ok 165 - room silence and barista channel effects use exact expiry and preserve fixed action timing
+  ---
+  duration_ms: 0.2831
+  type: 'test'
+  ...
+# Subtest: Ramen is T3 only, uses are phase-scoped, unknown ops and malformed state fail closed
+ok 166 - Ramen is T3 only, uses are phase-scoped, unknown ops and malformed state fail closed
+  ---
+  duration_ms: 0.3368
+  type: 'test'
+  ...
+# Subtest: activation requires an explicit finite clock and profile-matching profession tier before use
+ok 167 - activation requires an explicit finite clock and profile-matching profession tier before use
+  ---
+  duration_ms: 0.2435
+  type: 'test'
+  ...
+# Subtest: clear resets all temporary and per-haunt action state
+ok 168 - clear resets all temporary and per-haunt action state
+  ---
+  duration_ms: 0.2085
+  type: 'test'
+  ...
+# Subtest: each implemented action tier preserves its literal duration and healing values
+ok 169 - each implemented action tier preserves its literal duration and healing values
+  ---
+  duration_ms: 0.7883
+  type: 'test'
+  ...
+# Subtest: Fisherman T1/T2 actual ability uses exactly ten seconds once per round: minotaur-room-a
+ok 170 - Fisherman T1/T2 actual ability uses exactly ten seconds once per round: minotaur-room-a
+  ---
+  duration_ms: 34.297
+  type: 'test'
+  ...
+# Subtest: Fisherman movement, scream, damage and STOP interrupt before boundary credit: minotaur-room-a
+ok 171 - Fisherman movement, scream, damage and STOP interrupt before boundary credit: minotaur-room-a
+  ---
+  duration_ms: 69.0948
+  type: 'test'
+  ...
+# Subtest: Fisherman actual attack interrupts while rejected and unrelated actions preserve rest: minotaur-room-a
+ok 172 - Fisherman actual attack interrupts while rejected and unrelated actions preserve rest: minotaur-room-a
+  ---
+  duration_ms: 11.4396
+  type: 'test'
+  ...
+# Subtest: Fisherman same-tick freeze and same-node reel cannot preserve an attempt: minotaur-room-a
+ok 173 - Fisherman same-tick freeze and same-node reel cannot preserve an attempt: minotaur-room-a
+  ---
+  duration_ms: 9.9729
+  type: 'test'
+  ...
+# Subtest: Fisherman checkpoint cancels active rest, preserves completed budget and validates bindings: minotaur-room-a
+ok 174 - Fisherman checkpoint cancels active rest, preserves completed budget and validates bindings: minotaur-room-a
+  ---
+  duration_ms: 34.0238
+  type: 'test'
+  ...
+# Subtest: Fisherman private snapshots and round authority fail closed: minotaur-room-a
+ok 175 - Fisherman private snapshots and round authority fail closed: minotaur-room-a
+  ---
+  duration_ms: 10.3515
+  type: 'test'
+  ...
+# Subtest: Fisherman T1/T2 actual ability uses exactly ten seconds once per round: minotaur-room-b
+ok 176 - Fisherman T1/T2 actual ability uses exactly ten seconds once per round: minotaur-room-b
+  ---
+  duration_ms: 13.4849
+  type: 'test'
+  ...
+# Subtest: Fisherman movement, scream, damage and STOP interrupt before boundary credit: minotaur-room-b
+ok 177 - Fisherman movement, scream, damage and STOP interrupt before boundary credit: minotaur-room-b
+  ---
+  duration_ms: 59.9516
+  type: 'test'
+  ...
+# Subtest: Fisherman actual attack interrupts while rejected and unrelated actions preserve rest: minotaur-room-b
+ok 178 - Fisherman actual attack interrupts while rejected and unrelated actions preserve rest: minotaur-room-b
+  ---
+  duration_ms: 8.2666
+  type: 'test'
+  ...
+# Subtest: Fisherman same-tick freeze and same-node reel cannot preserve an attempt: minotaur-room-b
+ok 179 - Fisherman same-tick freeze and same-node reel cannot preserve an attempt: minotaur-room-b
+  ---
+  duration_ms: 9.0118
+  type: 'test'
+  ...
+# Subtest: Fisherman checkpoint cancels active rest, preserves completed budget and validates bindings: minotaur-room-b
+ok 180 - Fisherman checkpoint cancels active rest, preserves completed budget and validates bindings: minotaur-room-b
+  ---
+  duration_ms: 23.2942
+  type: 'test'
+  ...
+# Subtest: Fisherman private snapshots and round authority fail closed: minotaur-room-b
+ok 181 - Fisherman private snapshots and round authority fail closed: minotaur-room-b
+  ---
+  duration_ms: 7.4511
+  type: 'test'
+  ...
+# Subtest: Fisherman source registration leaves tier3 unavailable and preserves existing Grandfather behavior
+ok 182 - Fisherman source registration leaves tier3 unavailable and preserves existing Grandfather behavior
+  ---
+  duration_ms: 3.9661
+  type: 'test'
+  ...
+# Subtest: Fisherman accepted start ledger precedes fallible event or snapshot and retry never restarts
+ok 183 - Fisherman accepted start ledger precedes fallible event or snapshot and retry never restarts
+  ---
+  duration_ms: 9.3613
+  type: 'test'
+  ...
+# Subtest: Fisherman new session cannot finish abandoned state and backward time cancels rest
+ok 184 - Fisherman new session cannot finish abandoned state and backward time cancels rest
+  ---
+  duration_ms: 4.547
+  type: 'test'
+  ...
+# Subtest: Fisherman callback interrupts, stops or replaces the state before another rest completes
+ok 185 - Fisherman callback interrupts, stops or replaces the state before another rest completes
+  ---
+  duration_ms: 33.4142
+  type: 'test'
+  ...
+# Subtest: Fisherman callback during capture interruption cannot populate a replacement READY session
+ok 186 - Fisherman callback during capture interruption cannot populate a replacement READY session
+  ---
+  duration_ms: 8.1244
+  type: 'test'
+  ...
+# Subtest: Fisherman callback failure keeps exactly-once completions and lets the remaining rest finish later
+ok 187 - Fisherman callback failure keeps exactly-once completions and lets the remaining rest finish later
+  ---
+  duration_ms: 4.0116
+  type: 'test'
+  ...
+# Subtest: Fisherman actual HTTP only reveals current authenticated viewer and rejects spoofed rest
+ok 188 - Fisherman actual HTTP only reveals current authenticated viewer and rejects spoofed rest
+  ---
+  duration_ms: 215.3757
+  type: 'test'
+  ...
+# Subtest: source rows, locators, and draft tiers match the sealed master
+ok 189 - source rows, locators, and draft tiers match the sealed master
+  ---
+  duration_ms: 4.9451
+  type: 'test'
+  ...
+# Subtest: T1 and T2 complete only at ten seconds and grant their exact capped Sanity
+ok 190 - T1 and T2 complete only at ten seconds and grant their exact capped Sanity
+  ---
+  duration_ms: 4.486
+  type: 'test'
+  ...
+# Subtest: profile, actor, lifecycle and missing or null campaign authority fail before rest mutation
+ok 191 - profile, actor, lifecycle and missing or null campaign authority fail before rest mutation
+  ---
+  duration_ms: 1.8744
+  type: 'test'
+  ...
+# Subtest: quiet interruptions including movement and scream cancel without consuming the round
+ok 192 - quiet interruptions including movement and scream cancel without consuming the round
+  ---
+  duration_ms: 0.8507
+  type: 'test'
+  ...
+# Subtest: movement, round change, death and reconnect invalidate an active rest; reconnect does not erase completed round use
+ok 193 - movement, round change, death and reconnect invalidate an active rest; reconnect does not erase completed round use
+  ---
+  duration_ms: 0.5659
+  type: 'test'
+  ...
+# Subtest: completed budget is actor-and-round scoped and survives phase reset/checkpoint round trip
+ok 194 - completed budget is actor-and-round scoped and survives phase reset/checkpoint round trip
+  ---
+  duration_ms: 0.3434
+  type: 'test'
+  ...
+# Subtest: clock rollback cancels, unsafe expiry is rejected, and terminal tick clears active state
+ok 195 - clock rollback cancels, unsafe expiry is rejected, and terminal tick clears active state
+  ---
+  duration_ms: 0.4377
+  type: 'test'
+  ...
+# Subtest: state validation rejects malformed checkpoints and snapshots do not mutate state
+ok 196 - state validation rejects malformed checkpoints and snapshots do not mutate state
+  ---
+  duration_ms: 0.3585
+  type: 'test'
+  ...
+# Subtest: checkpoint rejects negative/future starts and needs trusted savedAt for active rest
+ok 197 - checkpoint rejects negative/future starts and needs trusted savedAt for active rest
+  ---
+  duration_ms: 0.4476
+  type: 'test'
+  ...
+# Subtest: observed rollback after a later tick cancels rest and cannot award credit later
+ok 198 - observed rollback after a later tick cancels rest and cannot award credit later
+  ---
+  duration_ms: 0.3215
+  type: 'test'
+  ...
+# Subtest: missing connected flag cannot begin, complete or display active status
+ok 199 - missing connected flag cannot begin, complete or display active status
+  ---
+  duration_ms: 0.3948
+  type: 'test'
+  ...
+# Subtest: trusted checkpoint setup binds restored active rest and never extends absolute deadline
+ok 200 - trusted checkpoint setup binds restored active rest and never extends absolute deadline
+  ---
+  duration_ms: 0.5854
+  type: 'test'
+  ...
+# Subtest: actor and session context replacement cancel without using round budget
+ok 201 - actor and session context replacement cancel without using round budget
+  ---
+  duration_ms: 0.4657
+  type: 'test'
+  ...
+# Subtest: callbacks cannot complete stale rests after interruption, stop, reset, replacement, or state swap
+ok 202 - callbacks cannot complete stale rests after interruption, stop, reset, replacement, or state swap
+  ---
+  duration_ms: 0.6943
+  type: 'test'
+  ...
+# Subtest: interruption callback and reentrant later tick cannot apply stale iterations
+ok 203 - interruption callback and reentrant later tick cannot apply stale iterations
+  ---
+  duration_ms: 0.4026
+  type: 'test'
+  ...
+# Subtest: simultaneous rests normally complete once each
+ok 204 - simultaneous rests normally complete once each
+  ---
+  duration_ms: 0.1941
+  type: 'test'
+  ...
+# Subtest: Librarian hint and three room silences have independent live budgets: minotaur-room-a
+ok 205 - Librarian hint and three room silences have independent live budgets: minotaur-room-a
+  ---
+  duration_ms: 32.065
+  type: 'test'
+  ...
+# Subtest: Retail hint is room-only, persists on restore and resets only on a new round: minotaur-room-a
+ok 206 - Retail hint is room-only, persists on restore and resets only on a new round: minotaur-room-a
+  ---
+  duration_ms: 15.4709
+  type: 'test'
+  ...
+# Subtest: Librarian hint and three room silences have independent live budgets: minotaur-room-b
+ok 207 - Librarian hint and three room silences have independent live budgets: minotaur-room-b
+  ---
+  duration_ms: 11.1671
+  type: 'test'
+  ...
+# Subtest: Retail hint is room-only, persists on restore and resets only on a new round: minotaur-room-b
+ok 208 - Retail hint is room-only, persists on restore and resets only on a new round: minotaur-room-b
+  ---
+  duration_ms: 10.7413
+  type: 'test'
+  ...
+# Subtest: HTTP information is returned only to the authenticated current-epoch viewer
+ok 209 - HTTP information is returned only to the authenticated current-epoch viewer
+  ---
+  duration_ms: 147.5124
+  type: 'test'
+  ...
+# Subtest: Source records and exact section hashes remain attached to the four implemented professions
+ok 210 - Source records and exact section hashes remain attached to the four implemented professions
+  ---
+  duration_ms: 2.9885
+  type: 'test'
+  ...
+# Subtest: class-neutral producers retain validated search/acquisition/ping history; P16 snapshot gates by tier and expiry
+ok 211 - class-neutral producers retain validated search/acquisition/ping history; P16 snapshot gates by tier and expiry
+  ---
+  duration_ms: 2.9524
+  type: 'test'
+  ...
+# Subtest: P25 T3 chooses nearest unfound by graph distance then stable ID, spends once per haunt independently
+ok 212 - P25 T3 chooses nearest unfound by graph distance then stable ID, spends once per haunt independently
+  ---
+  duration_ms: 12.8819
+  type: 'test'
+  ...
+# Subtest: P25 invalid tier, missing item, and STOP reject before changing uses or private result
+ok 213 - P25 invalid tier, missing item, and STOP reject before changing uses or private result
+  ---
+  duration_ms: 0.3963
+  type: 'test'
+  ...
+# Subtest: P17 exact current Health scan is one per haunt and requires finite authoritative Health
+ok 214 - P17 exact current Health scan is one per haunt and requires finite authoritative Health
+  ---
+  duration_ms: 0.3733
+  type: 'test'
+  ...
+# Subtest: P26 requested tier is authenticated; room-only, mapped anchor-type, and every-other-item scopes are exact
+ok 215 - P26 requested tier is authenticated; room-only, mapped anchor-type, and every-other-item scopes are exact
+  ---
+  duration_ms: 0.8984
+  type: 'test'
+  ...
+# Subtest: P26 only unclaimed means owner null; stale round and disconnected actor reject without spend
+ok 216 - P26 only unclaimed means owner null; stale round and disconnected actor reject without spend
+  ---
+  duration_ms: 0.341
+  type: 'test'
+  ...
+# Subtest: P26 null campaign round authority fails closed instead of falling back to an older DEV key
+ok 217 - P26 null campaign round authority fails closed instead of falling back to an older DEV key
+  ---
+  duration_ms: 0.2452
+  type: 'test'
+  ...
+# Subtest: producer history, counters, and private results survive JSON save/restore; reset clears them
+ok 218 - producer history, counters, and private results survive JSON save/restore; reset clears them
+  ---
+  duration_ms: 0.4013
+  type: 'test'
+  ...
+# Subtest: Programmer actual T1/T2 cause and retry behavior: minotaur-room-a
+ok 219 - Programmer actual T1/T2 cause and retry behavior: minotaur-room-a
+  ---
+  duration_ms: 26.9074
+  type: 'test'
+  ...
+# Subtest: Programmer source reduction composes with actual Hoodie and fractional drain: minotaur-room-a
+ok 220 - Programmer source reduction composes with actual Hoodie and fractional drain: minotaur-room-a
+  ---
+  duration_ms: 18.027
+  type: 'test'
+  ...
+# Subtest: Programmer checkpoint keeps earned tier and retry; pending T3 rejects: minotaur-room-a
+ok 221 - Programmer checkpoint keeps earned tier and retry; pending T3 rejects: minotaur-room-a
+  ---
+  duration_ms: 16.8654
+  type: 'test'
+  ...
+# Subtest: Programmer actual T1/T2 cause and retry behavior: minotaur-room-b
+ok 222 - Programmer actual T1/T2 cause and retry behavior: minotaur-room-b
+  ---
+  duration_ms: 15.1239
+  type: 'test'
+  ...
+# Subtest: Programmer source reduction composes with actual Hoodie and fractional drain: minotaur-room-b
+ok 223 - Programmer source reduction composes with actual Hoodie and fractional drain: minotaur-room-b
+  ---
+  duration_ms: 13.7192
+  type: 'test'
+  ...
+# Subtest: Programmer checkpoint keeps earned tier and retry; pending T3 rejects: minotaur-room-b
+ok 224 - Programmer checkpoint keeps earned tier and retry; pending T3 rejects: minotaur-room-b
+  ---
+  duration_ms: 11.8602
+  type: 'test'
+  ...
+# Subtest: Programmer registry has exact source tiers and preserves other pending classes
+ok 225 - Programmer registry has exact source tiers and preserves other pending classes
+  ---
+  duration_ms: 0.3695
+  type: 'test'
+  ...
+# Subtest: Programmer current-epoch HTTP command uses actor profile and rejects stale/spoofed requests
+ok 226 - Programmer current-epoch HTTP command uses actor profile and rejects stale/spoofed requests
+  ---
+  duration_ms: 198.8161
+  type: 'test'
+  ...
+# Subtest: P56 keeps exact source provenance, draft status, and the flashlight-blocked T3
+ok 227 - P56 keeps exact source provenance, draft status, and the flashlight-blocked T3
+  ---
+  duration_ms: 2.1318
+  type: 'test'
+  ...
+# Subtest: P56 T1/T2 reduce only DARKNESS Sanity drain with direct fractional multiplication
+ok 228 - P56 T1/T2 reduce only DARKNESS Sanity drain with direct fractional multiplication
+  ---
+  duration_ms: 0.1885
+  type: 'test'
+  ...
+# Subtest: other damage kinds, causes, and classes pass through unchanged
+ok 229 - other damage kinds, causes, and classes pass through unchanged
+  ---
+  duration_ms: 0.1637
+  type: 'test'
+  ...
+# Subtest: unsupported P56 tiers and invalid damage inputs fail closed without mutating state
+ok 230 - unsupported P56 tiers and invalid damage inputs fail closed without mutating state
+  ---
+  duration_ms: 0.7011
+  type: 'test'
+  ...
+# Subtest: P2 Night Owl multiplier policy stays unchanged
+ok 231 - P2 Night Owl multiplier policy stays unchanged
+  ---
+  duration_ms: 0.1336
+  type: 'test'
+  ...
+# Subtest: Hunter actual accepted departures, incoming direction and exact T1/T2 expiry: minotaur-room-a
+ok 232 - Hunter actual accepted departures, incoming direction and exact T1/T2 expiry: minotaur-room-a
+  ---
+  duration_ms: 30.2358
+  type: 'test'
+  ...
+# Subtest: Hunter failed/warded crossings and public snapshots preserve private authority: minotaur-room-a
+ok 233 - Hunter failed/warded crossings and public snapshots preserve private authority: minotaur-room-a
+  ---
+  duration_ms: 9.6552
+  type: 'test'
+  ...
+# Subtest: Hunter checkpoint restores absolute expiry, rejects altered context and clears STOP: minotaur-room-a
+ok 234 - Hunter checkpoint restores absolute expiry, rejects altered context and clears STOP: minotaur-room-a
+  ---
+  duration_ms: 26.4627
+  type: 'test'
+  ...
+# Subtest: Hunter actual accepted departures, incoming direction and exact T1/T2 expiry: minotaur-room-b
+ok 235 - Hunter actual accepted departures, incoming direction and exact T1/T2 expiry: minotaur-room-b
+  ---
+  duration_ms: 16.8592
+  type: 'test'
+  ...
+# Subtest: Hunter failed/warded crossings and public snapshots preserve private authority: minotaur-room-b
+ok 236 - Hunter failed/warded crossings and public snapshots preserve private authority: minotaur-room-b
+  ---
+  duration_ms: 8.2981
+  type: 'test'
+  ...
+# Subtest: Hunter checkpoint restores absolute expiry, rejects altered context and clears STOP: minotaur-room-b
+ok 237 - Hunter checkpoint restores absolute expiry, rejects altered context and clears STOP: minotaur-room-b
+  ---
+  duration_ms: 21.6986
+  type: 'test'
+  ...
+# Subtest: HTTP Hunter trail belongs only to the current authenticated viewer epoch
+ok 238 - HTTP Hunter trail belongs only to the current authenticated viewer epoch
+  ---
+  duration_ms: 144.9672
+  type: 'test'
+  ...
+# Subtest: source rows and module data preserve exact Hunter clauses and row hashes
+ok 239 - source rows and module data preserve exact Hunter clauses and row hashes
+  ---
+  duration_ms: 2.2906
+  type: 'test'
+  ...
+# Subtest: accepted server departure creates private tier marks with exact expiry in minotaur-room-a
+ok 240 - accepted server departure creates private tier marks with exact expiry in minotaur-room-a
+  ---
+  duration_ms: 2.9339
+  type: 'test'
+  ...
+# Subtest: accepted server departure creates private tier marks with exact expiry in minotaur-room-b
+ok 241 - accepted server departure creates private tier marks with exact expiry in minotaur-room-b
+  ---
+  duration_ms: 0.5849
+  type: 'test'
+  ...
+# Subtest: only a completed adjacent crossing commits; blocked, no-move, and malformed departures do not
+ok 242 - only a completed adjacent crossing commits; blocked, no-move, and malformed departures do not
+  ---
+  duration_ms: 0.3653
+  type: 'test'
+  ...
+# Subtest: plan authority is one-shot, bound to runtime/room/phase/identity, and tolerates advancing time
+ok 243 - plan authority is one-shot, bound to runtime/room/phase/identity, and tolerates advancing time
+  ---
+  duration_ms: 0.5204
+  type: 'test'
+  ...
+# Subtest: tier, lifecycle, participant, room and graph eligibility fail closed without state changes
+ok 244 - tier, lifecycle, participant, room and graph eligibility fail closed without state changes
+  ---
+  duration_ms: 0.7992
+  type: 'test'
+  ...
+# Subtest: T1/T2 exact expiration boundary and monotonic clock validation
+ok 245 - T1/T2 exact expiration boundary and monotonic clock validation
+  ---
+  duration_ms: 0.4026
+  type: 'test'
+  ...
+# Subtest: rollback never extends expiry; future-dated and overflowing records fail closed
+ok 246 - rollback never extends expiry; future-dated and overflowing records fail closed
+  ---
+  duration_ms: 0.3973
+  type: 'test'
+  ...
+# Subtest: checkpoint clone preserves absolute expiry and setup does not refresh; explicit reset clears marks
+ok 247 - checkpoint clone preserves absolute expiry and setup does not refresh; explicit reset clears marks
+  ---
+  duration_ms: 0.7031
+  type: 'test'
+  ...
+# Subtest: malformed and cross-phase checkpoint state is rejected without healing or mutation
+ok 248 - malformed and cross-phase checkpoint state is rejected without healing or mutation
+  ---
+  duration_ms: 0.367
+  type: 'test'
+  ...
+# Subtest: tier 3 remains explicitly gated on the authoritative gait producer
+ok 249 - tier 3 remains explicitly gated on the authoritative gait producer
+  ---
+  duration_ms: 0.1519
+  type: 'test'
+  ...
+# Subtest: duplicate prepared plans cannot refresh one accepted crossing, but a later crossing can
+ok 250 - duplicate prepared plans cannot refresh one accepted crossing, but a later crossing can
+  ---
+  duration_ms: 0.2437
+  type: 'test'
+  ...
+# Subtest: reset revokes outstanding crossing capabilities in the same phase
+ok 251 - reset revokes outstanding crossing capabilities in the same phase
+  ---
+  duration_ms: 0.227
+  type: 'test'
+  ...
+# Subtest: stored marks are bound to both session and scenario even with identical campaign identity
+ok 252 - stored marks are bound to both session and scenario even with identical campaign identity
+  ---
+  duration_ms: 0.9945
+  type: 'test'
+  ...
+# Subtest: commit rejects unsafe expiry arithmetic without altering an existing mark
+ok 253 - commit rejects unsafe expiry arithmetic without altering an existing mark
+  ---
+  duration_ms: 0.2001
+  type: 'test'
+  ...
+# Subtest: detached validation does not advance operational clock, whether valid or invalid
+ok 254 - detached validation does not advance operational clock, whether valid or invalid
+  ---
+  duration_ms: 0.3646
+  type: 'test'
+  ...
+# Subtest: Tattoo T3 real unlock, thirty damage pool and live private proximity: minotaur-room-a
+ok 255 - Tattoo T3 real unlock, thirty damage pool and live private proximity: minotaur-room-a
+  ---
+  duration_ms: 26.7455
+  type: 'test'
+  ...
+# Subtest: Tattoo warning follows restored position, reconnect and STOP without renewing ink: minotaur-room-a
+ok 256 - Tattoo warning follows restored position, reconnect and STOP without renewing ink: minotaur-room-a
+  ---
+  duration_ms: 23.0415
+  type: 'test'
+  ...
+# Subtest: Tattoo T3 real unlock, thirty damage pool and live private proximity: minotaur-room-b
+ok 257 - Tattoo T3 real unlock, thirty damage pool and live private proximity: minotaur-room-b
+  ---
+  duration_ms: 11.2899
+  type: 'test'
+  ...
+# Subtest: Tattoo warning follows restored position, reconnect and STOP without renewing ink: minotaur-room-b
+ok 258 - Tattoo warning follows restored position, reconnect and STOP without renewing ink: minotaur-room-b
+  ---
+  duration_ms: 16.7901
+  type: 'test'
+  ...
+# Subtest: Tattoo lower tiers keep their prior pools and no monster warning
+ok 259 - Tattoo lower tiers keep their prior pools and no monster warning
+  ---
+  duration_ms: 9.5664
+  type: 'test'
+  ...
+# Subtest: HTTP tattoo projection is limited to the current authenticated viewer epoch
+ok 260 - HTTP tattoo projection is limited to the current authenticated viewer epoch
+  ---
+  duration_ms: 152.4248
+  type: 'test'
+  ...
+# Subtest: source-bound tattoo warning follows only the allowed one-edge graph in minotaur-room-a
+ok 261 - source-bound tattoo warning follows only the allowed one-edge graph in minotaur-room-a
+  ---
+  duration_ms: 2.4077
+  type: 'test'
+  ...
+# Subtest: source-bound tattoo warning follows only the allowed one-edge graph in minotaur-room-b
+ok 262 - source-bound tattoo warning follows only the allowed one-edge graph in minotaur-room-b
+  ---
+  duration_ms: 0.3329
+  type: 'test'
+  ...
+# Subtest: foreign-room monsters are ignored and never treated as nodes in the actor room
+ok 263 - foreign-room monsters are ignored and never treated as nodes in the actor room
+  ---
+  duration_ms: 0.1948
+  type: 'test'
+  ...
+# Subtest: missing or malformed actor/monster positions and malformed graph fail closed
+ok 264 - missing or malformed actor/monster positions and malformed graph fail closed
+  ---
+  duration_ms: 0.3291
+  type: 'test'
+  ...
+# Subtest: only connected living profession-5 tier-3 actors receive the warning query
+ok 265 - only connected living profession-5 tier-3 actors receive the warning query
+  ---
+  duration_ms: 0.3057
+  type: 'test'
+  ...
+# Subtest: terminal, foreign actor-room, and unavailable monster collections fail closed without mutation
+ok 266 - terminal, foreign actor-room, and unavailable monster collections fail closed without mutation
+  ---
+  duration_ms: 0.2467
+  type: 'test'
+  ...
+# Subtest: source provenance and helper result reveal no monster identity or node
+ok 267 - source provenance and helper result reveal no monster identity or node
+  ---
+  duration_ms: 0.2494
+  type: 'test'
+  ...
+# Subtest: unapproved graph shortcuts or missing edges fail closed for both layouts
+ok 268 - unapproved graph shortcuts or missing edges fail closed for both layouts
+  ---
+  duration_ms: 0.4708
+  type: 'test'
+  ...
+# Subtest: conflicting explicit physical-room identities fail closed without leaking proximity
+ok 269 - conflicting explicit physical-room identities fail closed without leaking proximity
+  ---
+  duration_ms: 0.6962
+  type: 'test'
+  ...
+# Subtest: catalog publishes 35 professions, 21 source-backed T1 abilities/passives, and capacities
+ok 270 - catalog publishes 35 professions, 21 source-backed T1 abilities/passives, and capacities
+  ---
+  duration_ms: 1.4179
+  type: 'test'
+  ...
+# Subtest: ability command is idempotent, once per finale, factual, and does not reset on class change or reconnect
+ok 271 - ability command is idempotent, once per finale, factual, and does not reset on class change or reconnect
+  ---
+  duration_ms: 16.42
+  type: 'test'
+  ...
+# Subtest: objective hints choose the next unburned anchor and the dynamic Flood seal node
+ok 272 - objective hints choose the next unburned anchor and the dynamic Flood seal node
+  ---
+  duration_ms: 19.624
+  type: 'test'
+  ...
+# Subtest: nearest-item search skips owned instances while Retail T1 reveals only its room
+ok 273 - nearest-item search skips owned instances while Retail T1 reveals only its room
+  ---
+  duration_ms: 7.5815
+  type: 'test'
+  ...
+# Subtest: Baker restores a teammate, HR requires a zero-Sanity teammate, and Coach heals living players across anchors
+ok 274 - Baker restores a teammate, HR requires a zero-Sanity teammate, and Coach heals living players across anchors
+  ---
+  duration_ms: 11.5388
+  type: 'test'
+  ...
+# Subtest: Chef, Farmer, Doctor, Nurse, Pharmacist and Non-Profit healing bonuses apply to the right recipients and stats
+ok 275 - Chef, Farmer, Doctor, Nurse, Pharmacist and Non-Profit healing bonuses apply to the right recipients and stats
+  ---
+  duration_ms: 30.2938
+  type: 'test'
+  ...
+# Subtest: Bud Tender protects everyone in the room; Nurse heals self and teammates; Streamer pays once on positive damage
+ok 276 - Bud Tender protects everyone in the room; Nurse heals self and teammates; Streamer pays once on positive damage
+  ---
+  duration_ms: 12.2719
+  type: 'test'
+  ...
+# Subtest: Butcher and Personal Trainer boost melee only; Retired Teacher marks all damage hits for a finale
+ok 277 - Butcher and Personal Trainer boost melee only; Retired Teacher marks all damage hits for a finale
+  ---
+  duration_ms: 16.5077
+  type: 'test'
+  ...
+# Subtest: Insurance, Spotter and Student Athlete saves stay at Health 10, save once, and never revive
+ok 278 - Insurance, Spotter and Student Athlete saves stay at Health 10, save once, and never revive
+  ---
+  duration_ms: 11.056
+  type: 'test'
+  ...
+# Subtest: Rally Flag, Chosen Family Photo, Meal Prep and Spotter apply source values; Spotter persists after drop and clears terminally
+ok 279 - Rally Flag, Chosen Family Photo, Meal Prep and Spotter apply source values; Spotter persists after drop and clears terminally
+  ---
+  duration_ms: 26.3966
+  type: 'test'
+  ...
+# Subtest: Parent inventory capacity is three and ability/profession state resets only with a new session
+ok 280 - Parent inventory capacity is three and ability/profession state resets only with a new session
+  ---
+  duration_ms: 6.9318
+  type: 'test'
+  ...
+# Subtest: all P-002 records match independent source-defined tier values
+ok 281 - all P-002 records match independent source-defined tier values
+  ---
+  duration_ms: 1.771
+  type: 'test'
+  ...
+# Subtest: section hashes and effect excerpts are tied to the authoritative Markdown
+ok 282 - section hashes and effect excerpts are tied to the authoritative Markdown
+  ---
+  duration_ms: 9.7456
+  type: 'test'
+  ...
+# Subtest: unsupported mechanics remain pending with named dependencies, never playable
+ok 283 - unsupported mechanics remain pending with named dependencies, never playable
+  ---
+  duration_ms: 0.4661
+  type: 'test'
+  ...
+# Subtest: source roster tiers keep exact values for implemented gameplay hooks
+ok 284 - source roster tiers keep exact values for implemented gameplay hooks
+  ---
+  duration_ms: 1.4461
+  type: 'test'
+  ...
+# Subtest: P62 T3 gift adds sanity to positive Health-only food or medicine, without self or non-healing bonuses
+ok 285 - P62 T3 gift adds sanity to positive Health-only food or medicine, without self or non-healing bonuses
+  ---
+  duration_ms: 0.1914
+  type: 'test'
+  ...
+# Subtest: zero unrelated round reward does not consume later positive reward
+ok 286 - zero unrelated round reward does not consume later positive reward
+  ---
+  duration_ms: 0.1914
+  type: 'test'
+  ...
+# Subtest: damage, lethal saves, and ability uses consume bounded per-run state
+ok 287 - damage, lethal saves, and ability uses consume bounded per-run state
+  ---
+  duration_ms: 0.5381
+  type: 'test'
+  ...
+# Subtest: Grandfather rests stay repeatable through the canonical registry and progression consumer
+ok 288 - Grandfather rests stay repeatable through the canonical registry and progression consumer
+  ---
+  duration_ms: 0.2319
+  type: 'test'
+  ...
+# Subtest: passive tier unlocks use player levels, sequential order, and zero EC
+ok 289 - passive tier unlocks use player levels, sequential order, and zero EC
+  ---
+  duration_ms: 0.638
+  type: 'test'
+  ...
+# Subtest: serialization preserves permanent progression and run resets cannot farm tiers
+ok 290 - serialization preserves permanent progression and run resets cannot farm tiers
+  ---
+  duration_ms: 0.2404
+  type: 'test'
+  ...
+# Subtest: round-limited rewards and abilities grant once per distinct round
+ok 291 - round-limited rewards and abilities grant once per distinct round
+  ---
+  duration_ms: 0.2262
+  type: 'test'
+  ...
+# Subtest: expansion specs remain represented as blocked until consuming gameplay exists
+ok 292 - expansion specs remain represented as blocked until consuming gameplay exists
+  ---
+  duration_ms: 0.3148
+  type: 'test'
+  ...
+# Subtest: tampered saves cannot skip prerequisites, ownership, play, or level gates
+ok 293 - tampered saves cannot skip prerequisites, ownership, play, or level gates
+  ---
+  duration_ms: 0.3003
+  type: 'test'
+  ...
+# Subtest: hold expiry, cancellation watermark and explicit confirmation minotaur-room-a
+ok 294 - hold expiry, cancellation watermark and explicit confirmation minotaur-room-a
+  ---
+  duration_ms: 20.1992
+  type: 'test'
+  ...
+# Subtest: H9 ward pauses but canceled cast does not bank minotaur-room-a
+ok 295 - H9 ward pauses but canceled cast does not bank minotaur-room-a
+  ---
+  duration_ms: 12.748
+  type: 'test'
+  ...
+# Subtest: Garlic is bound to wearer and drop removes wear minotaur-room-a
+ok 296 - Garlic is bound to wearer and drop removes wear minotaur-room-a
+  ---
+  duration_ms: 8.8841
+  type: 'test'
+  ...
+# Subtest: hold expiry, cancellation watermark and explicit confirmation minotaur-room-b
+ok 297 - hold expiry, cancellation watermark and explicit confirmation minotaur-room-b
+  ---
+  duration_ms: 8.6105
+  type: 'test'
+  ...
+# Subtest: H9 ward pauses but canceled cast does not bank minotaur-room-b
+ok 298 - H9 ward pauses but canceled cast does not bank minotaur-room-b
+  ---
+  duration_ms: 11.4642
+  type: 'test'
+  ...
+# Subtest: Garlic is bound to wearer and drop removes wear minotaur-room-b
+ok 299 - Garlic is bound to wearer and drop removes wear minotaur-room-b
+  ---
+  duration_ms: 7.6861
+  type: 'test'
+  ...
+# Subtest: command envelopes reject invalid and mismatched retries before side effects
+ok 300 - command envelopes reject invalid and mismatched retries before side effects
+  ---
+  duration_ms: 6.4643
+  type: 'test'
+  ...
+# Subtest: nonidentity role binding retains logical edges
+ok 301 - nonidentity role binding retains logical edges
+  ---
+  duration_ms: 6.0884
+  type: 'test'
+  ...
+# Subtest: seals require a fresh common interval and all confirmations minotaur-room-a
+ok 302 - seals require a fresh common interval and all confirmations minotaur-room-a
+  ---
+  duration_ms: 12.7054
+  type: 'test'
+  ...
+# Subtest: banisher release resets accrued time minotaur-room-a
+ok 303 - banisher release resets accrued time minotaur-room-a
+  ---
+  duration_ms: 7.739
+  type: 'test'
+  ...
+# Subtest: seals require a fresh common interval and all confirmations minotaur-room-b
+ok 304 - seals require a fresh common interval and all confirmations minotaur-room-b
+  ---
+  duration_ms: 16.5926
+  type: 'test'
+  ...
+# Subtest: banisher release resets accrued time minotaur-room-b
+ok 305 - banisher release resets accrued time minotaur-room-b
+  ---
+  duration_ms: 8.9498
+  type: 'test'
+  ...
+# Subtest: every supported command rejects extra and missing typed payload fields
+ok 306 - every supported command rejects extra and missing typed payload fields
+  ---
+  duration_ms: 4.905
+  type: 'test'
+  ...
+# Subtest: layout root rejects extras without saving
+ok 307 - layout root rejects extras without saving
+  ---
+  duration_ms: 0.2934
+  type: 'test'
+  ...
+# Subtest: light exact 3000ms minotaur-room-a
+ok 308 - light exact 3000ms minotaur-room-a
+  ---
+  duration_ms: 7.3459
+  type: 'test'
+  ...
+# Subtest: light exact 2700ms minotaur-room-a
+ok 309 - light exact 2700ms minotaur-room-a
+  ---
+  duration_ms: 7.9221
+  type: 'test'
+  ...
+# Subtest: light exact 3000ms minotaur-room-b
+ok 310 - light exact 3000ms minotaur-room-b
+  ---
+  duration_ms: 7.8509
+  type: 'test'
+  ...
+# Subtest: light exact 2700ms minotaur-room-b
+ok 311 - light exact 2700ms minotaur-room-b
+  ---
+  duration_ms: 6.9571
+  type: 'test'
+  ...
+# Subtest: banish exact 2000ms minotaur-room-a
+ok 312 - banish exact 2000ms minotaur-room-a
+  ---
+  duration_ms: 10.1509
+  type: 'test'
+  ...
+# Subtest: banish exact 1800ms minotaur-room-a
+ok 313 - banish exact 1800ms minotaur-room-a
+  ---
+  duration_ms: 9.6984
+  type: 'test'
+  ...
+# Subtest: banish exact 2000ms minotaur-room-b
+ok 314 - banish exact 2000ms minotaur-room-b
+  ---
+  duration_ms: 9.0389
+  type: 'test'
+  ...
+# Subtest: banish exact 1800ms minotaur-room-b
+ok 315 - banish exact 1800ms minotaur-room-b
+  ---
+  duration_ms: 9.1197
+  type: 'test'
+  ...
+# Subtest: banisher move cancels its accrued cast
+ok 316 - banisher move cancels its accrued cast
+  ---
+  duration_ms: 6.8041
+  type: 'test'
+  ...
+# Subtest: banisher disconnect cancels its accrued cast
+ok 317 - banisher disconnect cancels its accrued cast
+  ---
+  duration_ms: 5.8902
+  type: 'test'
+  ...
+# Subtest: banisher expiry cancels its accrued cast
+ok 318 - banisher expiry cancels its accrued cast
+  ---
+  duration_ms: 6.4974
+  type: 'test'
+  ...
+# Subtest: replaced ward cannot reuse an earlier final confirmation
+ok 319 - replaced ward cannot reuse an earlier final confirmation
+  ---
+  duration_ms: 7.4945
+  type: 'test'
+  ...
+# Subtest: deployed effect survives drop and expires on STOP vampire-door minotaur-room-a
+ok 320 - deployed effect survives drop and expires on STOP vampire-door minotaur-room-a
+  ---
+  duration_ms: 6.5867
+  type: 'test'
+  ...
+# Subtest: deployed effect survives drop and expires on STOP wizard-door minotaur-room-a
+ok 321 - deployed effect survives drop and expires on STOP wizard-door minotaur-room-a
+  ---
+  duration_ms: 6.5651
+  type: 'test'
+  ...
+# Subtest: deployed effect survives drop and expires on STOP vampire-door minotaur-room-b
+ok 322 - deployed effect survives drop and expires on STOP vampire-door minotaur-room-b
+  ---
+  duration_ms: 6.4139
+  type: 'test'
+  ...
+# Subtest: deployed effect survives drop and expires on STOP wizard-door minotaur-room-b
+ok 323 - deployed effect survives drop and expires on STOP wizard-door minotaur-room-b
+  ---
+  duration_ms: 6.5861
+  type: 'test'
+  ...
+# Subtest: saturated gameplay cache preserves bounded terminal safety and identity
+ok 324 - saturated gameplay cache preserves bounded terminal safety and identity
+  ---
+  duration_ms: 1657.9956
+  type: 'test'
+  ...
+# Subtest: definitions are source-hashed and preserve source blockers
+ok 325 - definitions are source-hashed and preserve source blockers
+  ---
+  duration_ms: 2.8004
+  type: 'test'
+  ...
+# Subtest: H10-01 requires real suppression, then all living participants hold defuse for five seconds in each named layout
+ok 326 - H10-01 requires real suppression, then all living participants hold defuse for five seconds in each named layout
+  ---
+  duration_ms: 16.2216
+  type: 'test'
+  ...
+# Subtest: H10-01 pauses on disconnect and cancellation, then excludes a dead participant as a survivor
+ok 327 - H10-01 pauses on disconnect and cancellation, then excludes a dead participant as a survivor
+  ---
+  duration_ms: 9.6667
+  type: 'test'
+  ...
+# Subtest: expired hold identity cannot advance the simultaneous defuse
+ok 328 - expired hold identity cannot advance the simultaneous defuse
+  ---
+  duration_ms: 3.1354
+  type: 'test'
+  ...
+# Subtest: late-created holds do not inherit idle time; progress begins at the latest actual hold start
+ok 329 - late-created holds do not inherit idle time; progress begins at the latest actual hold start
+  ---
+  duration_ms: 3.207
+  type: 'test'
+  ...
+# Subtest: damage dealt before the H10 phase cannot satisfy the phase stun gate
+ok 330 - damage dealt before the H10 phase cannot satisfy the phase stun gate
+  ---
+  duration_ms: 3.2026
+  type: 'test'
+  ...
+# Subtest: same-millisecond pre-start hits stay excluded even when the 500-event log rotates
+ok 331 - same-millisecond pre-start hits stay excluded even when the 500-event log rotates
+  ---
+  duration_ms: 3.3772
+  type: 'test'
+  ...
+# Subtest: a disconnected living party member blocks solo declaration and blocks party defuse until reconnect
+ok 332 - a disconnected living party member blocks solo declaration and blocks party defuse until reconnect
+  ---
+  duration_ms: 11.7943
+  type: 'test'
+  ...
+# Subtest: defuse holds renewed before the fall gain zero credit until fellAt, then exactly five seconds
+ok 333 - defuse holds renewed before the fall gain zero credit until fellAt, then exactly five seconds
+  ---
+  duration_ms: 14.8741
+  type: 'test'
+  ...
+# Subtest: H10-03 requires distinct stunners, core remover and watcher on start and replacement
+ok 334 - H10-03 requires distinct stunners, core remover and watcher on start and replacement
+  ---
+  duration_ms: 5.5375
+  type: 'test'
+  ...
+# Subtest: solo declaration and H10-03 four-player guard are checked before module mutation
+ok 335 - solo declaration and H10-03 four-player guard are checked before module mutation
+  ---
+  duration_ms: 10.0151
+  type: 'test'
+  ...
+# Subtest: H10-03 authenticates pooled hits from two actors but blocks the 3s core hold at the real 2s suppression boundary
+ok 336 - H10-03 authenticates pooled hits from two actors but blocks the 3s core hold at the real 2s suppression boundary
+  ---
+  duration_ms: 8.338
+  type: 'test'
+  ...
+# Subtest: H10-03 replacement watcher cannot continue a continuous core hold
+ok 337 - H10-03 replacement watcher cannot continue a continuous core hold
+  ---
+  duration_ms: 6.9211
+  type: 'test'
+  ...
+# Subtest: H10-02 records trusted third-call copy, arrival/live vent, Volume DOWN proof and core pull without public win
+ok 338 - H10-02 records trusted third-call copy, arrival/live vent, Volume DOWN proof and core pull without public win
+  ---
+  duration_ms: 9.7164
+  type: 'test'
+  ...
+# Subtest: H10-02 requires same arrival instant, current hold identity and trusted capture data
+ok 339 - H10-02 requires same arrival instant, current hold identity and trusted capture data
+  ---
+  duration_ms: 4.0844
+  type: 'test'
+  ...
+# Subtest: H10-02 rejects producer use after stop, lost phase authority, one/two-player branches, and client-created prior events
+ok 340 - H10-02 rejects producer use after stop, lost phase authority, one/two-player branches, and client-created prior events
+  ---
+  duration_ms: 7.8806
+  type: 'test'
+  ...
+# Subtest: D261 optional shortcut uses opaque server target proof and leaves plan retryable when resource callback throws
+ok 341 - D261 optional shortcut uses opaque server target proof and leaves plan retryable when resource callback throws
+  ---
+  duration_ms: 5.5821
+  type: 'test'
+  ...
+# Subtest: D261 rejects client target claims and stale or replaced role leases without charging, in both layouts
+ok 342 - D261 rejects client target claims and stale or replaced role leases without charging, in both layouts
+  ---
+  duration_ms: 10.0566
+  type: 'test'
+  ...
+# Subtest: D261 rejects a stunner, missing transaction and invalid receipts without changing state or global stun rules
+ok 343 - D261 rejects a stunner, missing transaction and invalid receipts without changing state or global stun rules
+  ---
+  duration_ms: 5.2064
+  type: 'test'
+  ...
+# Subtest: restored state without process-local phase authority is inert for tick and fails closed for mutation
+ok 344 - restored state without process-local phase authority is inert for tick and fails closed for mutation
+  ---
+  duration_ms: 3.179
+  type: 'test'
+  ...
+# Subtest: D261 final defuse excludes pre-core time and completes only at five seconds of simultaneous survivor holds
+ok 345 - D261 final defuse excludes pre-core time and completes only at five seconds of simultaneous survivor holds
+  ---
+  duration_ms: 5.0456
+  type: 'test'
+  ...
+# Subtest: stale confirmations, stop, reset, serialization and replay never create a public win
+ok 346 - stale confirmations, stop, reset, serialization and replay never create a public win
+  ---
+  duration_ms: 2.8465
+  type: 'test'
+  ...
+# Subtest: terminal runtime lifecycle makes robot tick and mutation adapters inert
+ok 347 - terminal runtime lifecycle makes robot tick and mutation adapters inert
+  ---
+  duration_ms: 2.6605
+  type: 'test'
+  ...
+# Subtest: same source events and clock produce an identical serialized H10-01 receipt
+ok 348 - same source events and clock produce an identical serialized H10-01 receipt
+  ---
+  duration_ms: 5.8277
+  type: 'test'
+  ...
+# Subtest: declared solo and party expose their exact source boss Health
+ok 349 - declared solo and party expose their exact source boss Health
+  ---
+  duration_ms: 3.9746
+  type: 'test'
+  ...
+# Subtest: H10-02 private sequence, atomic arrival, fresh capture, idempotent commit and reset
+ok 350 - H10-02 private sequence, atomic arrival, fresh capture, idempotent commit and reset
+  ---
+  duration_ms: 4.3629
+  type: 'test'
+  ...
+# Subtest: D261 observer clock advance and staged transaction revalidation roll back costs
+ok 351 - D261 observer clock advance and staged transaction revalidation roll back costs
+  ---
+  duration_ms: 15.6638
+  type: 'test'
+  ...
+# Subtest: D261 operation namespace is unique per phase and STOP gates active effect
+ok 352 - D261 operation namespace is unique per phase and STOP gates active effect
+  ---
+  duration_ms: 10.4605
+  type: 'test'
+  ...
+# Subtest: D261 advancing clock cannot charge and apply at or after stun expiry
+ok 353 - D261 advancing clock cannot charge and apply at or after stun expiry
+  ---
+  duration_ms: 5.6676
+  type: 'test'
+  ...
+# Subtest: D261 finalization at exact exclusive stun boundary rolls back reservation
+ok 354 - D261 finalization at exact exclusive stun boundary rolls back reservation
+  ---
+  duration_ms: 5.6225
+  type: 'test'
+  ...
+# Subtest: generic core hold chooses an eligible watcher when a stunner also holds watcher
+ok 355 - generic core hold chooses an eligible watcher when a stunner also holds watcher
+  ---
+  duration_ms: 4.9945
+  type: 'test'
+  ...
+# Subtest: actual Talos commands use damage evidence and pause all-survivor defuse: minotaur-room-a
+ok 356 - actual Talos commands use damage evidence and pause all-survivor defuse: minotaur-room-a
+  ---
+  duration_ms: 36.4196
+  type: 'test'
+  ...
+# Subtest: D261 command charges once, requires live distinct roles and completes only after defuse: minotaur-room-a
+ok 357 - D261 command charges once, requires live distinct roles and completes only after defuse: minotaur-room-a
+  ---
+  duration_ms: 45.328
+  type: 'test'
+  ...
+# Subtest: ten-second shutdown reaches real contact, target and crossing consumers: minotaur-room-a
+ok 358 - ten-second shutdown reaches real contact, target and crossing consumers: minotaur-room-a
+  ---
+  duration_ms: 20.5397
+  type: 'test'
+  ...
+# Subtest: actual Talos commands use damage evidence and pause all-survivor defuse: minotaur-room-b
+ok 359 - actual Talos commands use damage evidence and pause all-survivor defuse: minotaur-room-b
+  ---
+  duration_ms: 17.8601
+  type: 'test'
+  ...
+# Subtest: D261 command charges once, requires live distinct roles and completes only after defuse: minotaur-room-b
+ok 360 - D261 command charges once, requires live distinct roles and completes only after defuse: minotaur-room-b
+  ---
+  duration_ms: 36.376
+  type: 'test'
+  ...
+# Subtest: ten-second shutdown reaches real contact, target and crossing consumers: minotaur-room-b
+ok 361 - ten-second shutdown reaches real contact, target and crossing consumers: minotaur-room-b
+  ---
+  duration_ms: 15.9973
+  type: 'test'
+  ...
+# Subtest: robot start guards, partial catalog scope, old placement migration and restore fail closed
+ok 362 - robot start guards, partial catalog scope, old placement migration and restore fail closed
+  ---
+  duration_ms: 32.151
+  type: 'test'
+  ...
+# Subtest: current fall must have two stunners and a fresh qualifying fall can rearm: minotaur-room-a
+ok 363 - current fall must have two stunners and a fresh qualifying fall can rearm: minotaur-room-a
+  ---
+  duration_ms: 29.7409
+  type: 'test'
+  ...
+# Subtest: eligible watcher is selected despite another stunner holding role: minotaur-room-a
+ok 364 - eligible watcher is selected despite another stunner holding role: minotaur-room-a
+  ---
+  duration_ms: 15.0097
+  type: 'test'
+  ...
+# Subtest: five-second threshold remains atomic when clock advances after damage: minotaur-room-a
+ok 365 - five-second threshold remains atomic when clock advances after damage: minotaur-room-a
+  ---
+  duration_ms: 11.0039
+  type: 'test'
+  ...
+# Subtest: current fall must have two stunners and a fresh qualifying fall can rearm: minotaur-room-b
+ok 366 - current fall must have two stunners and a fresh qualifying fall can rearm: minotaur-room-b
+  ---
+  duration_ms: 31.8136
+  type: 'test'
+  ...
+# Subtest: eligible watcher is selected despite another stunner holding role: minotaur-room-b
+ok 367 - eligible watcher is selected despite another stunner holding role: minotaur-room-b
+  ---
+  duration_ms: 15.3997
+  type: 'test'
+  ...
+# Subtest: five-second threshold remains atomic when clock advances after damage: minotaur-room-b
+ok 368 - five-second threshold remains atomic when clock advances after damage: minotaur-room-b
+  ---
+  duration_ms: 9.4124
+  type: 'test'
+  ...
+# Subtest: Light the Ritual: every selectable class can use support items, retain state on reconnect, and stop safely
+ok 369 - Light the Ritual: every selectable class can use support items, retain state on reconnect, and stop safely
+  ---
+  duration_ms: 633.4446
+  type: 'test'
+  ...
+# Subtest: Three Seals: every selectable class can use support items, retain state on reconnect, and stop safely
+ok 370 - Three Seals: every selectable class can use support items, retain state on reconnect, and stop safely
+  ---
+  duration_ms: 604.2262
+  type: 'test'
+  ...
+# Subtest: Name and Wards: every selectable class can use support items, retain state on reconnect, and stop safely
+ok 371 - Name and Wards: every selectable class can use support items, retain state on reconnect, and stop safely
+  ---
+  duration_ms: 587.8712
+  type: 'test'
+  ...
+# Subtest: No More Hiding: every selectable class can use support items, retain state on reconnect, and stop safely
+ok 372 - No More Hiding: every selectable class can use support items, retain state on reconnect, and stop safely
+  ---
+  duration_ms: 576.1005
+  type: 'test'
+  ...
+# Subtest: The Flood: every selectable class can use support items, retain state on reconnect, and stop safely
+ok 373 - The Flood: every selectable class can use support items, retain state on reconnect, and stop safely
+  ---
+  duration_ms: 621.5234
+  type: 'test'
+  ...
+# Subtest: Burn the Darkness: every selectable class can use support items, retain state on reconnect, and stop safely
+ok 374 - Burn the Darkness: every selectable class can use support items, retain state on reconnect, and stop safely
+  ---
+  duration_ms: 718.0803
+  type: 'test'
+  ...
+# Subtest: Talos Defuse (DEV): every selectable class can use support items, retain state on reconnect, and stop safely
+ok 375 - Talos Defuse (DEV): every selectable class can use support items, retain state on reconnect, and stop safely
+  ---
+  duration_ms: 839.3169
+  type: 'test'
+  ...
+# Subtest: Mech Core Word Defuse (DEV): every selectable class can use support items, retain state on reconnect, and stop safely
+ok 376 - Mech Core Word Defuse (DEV): every selectable class can use support items, retain state on reconnect, and stop safely
+  ---
+  duration_ms: 959.623
+  type: 'test'
+  ...
+# Subtest: The Moult: every selectable class can use support items, retain state on reconnect, and stop safely
+ok 377 - The Moult: every selectable class can use support items, retain state on reconnect, and stop safely
+  ---
+  duration_ms: 746.1327
+  type: 'test'
+  ...
+# Subtest: Seance Banish: every selectable class can use support items, retain state on reconnect, and stop safely
+ok 378 - Seance Banish: every selectable class can use support items, retain state on reconnect, and stop safely
+  ---
+  duration_ms: 752.6784
+  type: 'test'
+  ...
+# Subtest: Cut the Noose: every selectable class can use support items, retain state on reconnect, and stop safely
+ok 379 - Cut the Noose: every selectable class can use support items, retain state on reconnect, and stop safely
+  ---
+  duration_ms: 744.0942
+  type: 'test'
+  ...
+# Subtest: full roster API separates source entries from executable item and profession definitions
+ok 380 - full roster API separates source entries from executable item and profession definitions
+  ---
+  duration_ms: 119.0497
+  type: 'test'
+  ...
+# Subtest: source roster rebuilds with audited family and rule coverage
+ok 381 - source roster rebuilds with audited family and rule coverage
+  ---
+  duration_ms: 74.6317
+  type: 'test'
+  ...
+# Subtest: catalog has eleven source-defined mechanics slices, thirty-eight professions and one hundred and four stable instances
+ok 382 - catalog has eleven source-defined mechanics slices, thirty-eight professions and one hundred and four stable instances
+  ---
+  duration_ms: 1.0897
+  type: 'test'
+  ...
+# Subtest: both room frame layouts retain the original 10/10/10 marker set plus seventy-two additions and validate
+ok 383 - both room frame layouts retain the original 10/10/10 marker set plus seventy-two additions and validate
+  ---
+  duration_ms: 3.1291
+  type: 'test'
+  ...
+# Subtest: three-person light ritual needs live sustained input and scream resets
+ok 384 - three-person light ritual needs live sustained input and scream resets
+  ---
+  duration_ms: 16.3052
+  type: 'test'
+  ...
+# Subtest: three seals require three distinct concurrent holders for full five seconds
+ok 385 - three seals require three distinct concurrent holders for full five seconds
+  ---
+  duration_ms: 19.5781
+  type: 'test'
+  ...
+# Subtest: profession reductions, discovery coins, investor dividend and Karen capacity/drop rule are authoritative
+ok 386 - profession reductions, discovery coins, investor dividend and Karen capacity/drop rule are authoritative
+  ---
+  duration_ms: 11.6598
+  type: 'test'
+  ...
+# Subtest: ordinary pickup is unique and STOP is terminal
+ok 387 - ordinary pickup is unique and STOP is terminal
+  ---
+  duration_ms: 5.2476
+  type: 'test'
+  ...
+# Subtest: name order increments tier; wards gate the Banish hold and Salt blocks only wizard crossing
+ok 388 - name order increments tier; wards gate the Banish hold and Salt blocks only wizard crossing
+  ---
+  duration_ms: 16.882
+  type: 'test'
+  ...
+# Subtest: Brick applies source 20 damage, five-second accumulation and exact two-second suppression in both frames
+ok 389 - Brick applies source 20 damage, five-second accumulation and exact two-second suppression in both frames
+  ---
+  duration_ms: 23.4478
+  type: 'test'
+  ...
+# Subtest: Garlic and Salt consume sanity and charges, reject irrelevant targets, and block only sourced contact
+ok 390 - Garlic and Salt consume sanity and charges, reject irrelevant targets, and block only sourced contact
+  ---
+  duration_ms: 27.0468
+  type: 'test'
+  ...
+# Subtest: fresh sessions replenish pools and dividends once; reconnect and layout edits do not pay again
+ok 391 - fresh sessions replenish pools and dividends once; reconnect and layout edits do not pay again
+  ---
+  duration_ms: 10.7926
+  type: 'test'
+  ...
+# Subtest: duplicate command IDs are idempotent and stale generations cannot revive a terminal run
+ok 392 - duplicate command IDs are idempotent and stale generations cannot revive a terminal run
+  ---
+  duration_ms: 4.5545
+  type: 'test'
+  ...
+# Subtest: Karen capacity four and Entrepreneur only pays on the first successful discovery
+ok 393 - Karen capacity four and Entrepreneur only pays on the first successful discovery
+  ---
+  duration_ms: 8.7112
+  type: 'test'
+  ...
+# Subtest: Locksmith shortens eligible H9 Banishing to exactly 1.8s while two distinct Wards stay held
+ok 394 - Locksmith shortens eligible H9 Banishing to exactly 1.8s while two distinct Wards stay held
+  ---
+  duration_ms: 17.0375
+  type: 'test'
+  ...
+# Subtest: all six selected profession effects are observable on both room frames
+ok 395 - all six selected profession effects are observable on both room frames
+  ---
+  duration_ms: 37.405
+  type: 'test'
+  ...
+# Subtest: Garlic Braid worn and hung forms both prevent vampire contacts in each room frame
+ok 396 - Garlic Braid worn and hung forms both prevent vampire contacts in each room frame
+  ---
+  duration_ms: 17.0237
+  type: 'test'
+  ...
+# Subtest: five sourced spatial items append after the exact prior roster; blocked rows stay absent
+ok 397 - five sourced spatial items append after the exact prior roster; blocked rows stay absent
+  ---
+  duration_ms: 1.4082
+  type: 'test'
+  ...
+# Subtest: D136 real command pays once, stays private and never resurrects after crossing: minotaur-room-a
+ok 398 - D136 real command pays once, stays private and never resurrects after crossing: minotaur-room-a
+  ---
+  duration_ms: 20.0021
+  type: 'test'
+  ...
+# Subtest: D153 follows live current node for exactly eight seconds without cooldown refresh: minotaur-room-a
+ok 399 - D153 follows live current node for exactly eight seconds without cooldown refresh: minotaur-room-a
+  ---
+  duration_ms: 13.6355
+  type: 'test'
+  ...
+# Subtest: D170 party view follows current target and absence only within its original window: minotaur-room-a
+ok 400 - D170 party view follows current target and absence only within its original window: minotaur-room-a
+  ---
+  duration_ms: 12.6292
+  type: 'test'
+  ...
+# Subtest: D208 paid door ward blocks both monster directions but permits players: minotaur-room-a
+ok 401 - D208 paid door ward blocks both monster directions but permits players: minotaur-room-a
+  ---
+  duration_ms: 9.7442
+  type: 'test'
+  ...
+# Subtest: D212 paid door ward blocks both monster directions but permits players: minotaur-room-a
+ok 402 - D212 paid door ward blocks both monster directions but permits players: minotaur-room-a
+  ---
+  duration_ms: 11.9369
+  type: 'test'
+  ...
+# Subtest: spatial checkpoint preserves budget, absolute expiry and retry; malformed state rejects: minotaur-room-a
+ok 403 - spatial checkpoint preserves budget, absolute expiry and retry; malformed state rejects: minotaur-room-a
+  ---
+  duration_ms: 53.9683
+  type: 'test'
+  ...
+# Subtest: exact97 saved layout migrates in memory and preserves revision and placements: minotaur-room-a
+ok 404 - exact97 saved layout migrates in memory and preserves revision and placements: minotaur-room-a
+  ---
+  duration_ms: 12.2323
+  type: 'test'
+  ...
+# Subtest: D136 real command pays once, stays private and never resurrects after crossing: minotaur-room-b
+ok 405 - D136 real command pays once, stays private and never resurrects after crossing: minotaur-room-b
+  ---
+  duration_ms: 7.9264
+  type: 'test'
+  ...
+# Subtest: D153 follows live current node for exactly eight seconds without cooldown refresh: minotaur-room-b
+ok 406 - D153 follows live current node for exactly eight seconds without cooldown refresh: minotaur-room-b
+  ---
+  duration_ms: 11.1952
+  type: 'test'
+  ...
+# Subtest: D170 party view follows current target and absence only within its original window: minotaur-room-b
+ok 407 - D170 party view follows current target and absence only within its original window: minotaur-room-b
+  ---
+  duration_ms: 13.1221
+  type: 'test'
+  ...
+# Subtest: D208 paid door ward blocks both monster directions but permits players: minotaur-room-b
+ok 408 - D208 paid door ward blocks both monster directions but permits players: minotaur-room-b
+  ---
+  duration_ms: 7.8509
+  type: 'test'
+  ...
+# Subtest: D212 paid door ward blocks both monster directions but permits players: minotaur-room-b
+ok 409 - D212 paid door ward blocks both monster directions but permits players: minotaur-room-b
+  ---
+  duration_ms: 8.8942
+  type: 'test'
+  ...
+# Subtest: spatial checkpoint preserves budget, absolute expiry and retry; malformed state rejects: minotaur-room-b
+ok 410 - spatial checkpoint preserves budget, absolute expiry and retry; malformed state rejects: minotaur-room-b
+  ---
+  duration_ms: 31.1243
+  type: 'test'
+  ...
+# Subtest: exact97 saved layout migrates in memory and preserves revision and placements: minotaur-room-b
+ok 411 - exact97 saved layout migrates in memory and preserves revision and placements: minotaur-room-b
+  ---
+  duration_ms: 16.8965
+  type: 'test'
+  ...
+# Subtest: all trusted monster mutation hooks invalidate a D136 answer before publishing their event
+ok 412 - all trusted monster mutation hooks invalidate a D136 answer before publishing their event
+  ---
+  duration_ms: 24.905
+  type: 'test'
+  ...
+# Subtest: terminal cleanup and explicit campaign transition reset preserve the same-haunt budget
+ok 413 - terminal cleanup and explicit campaign transition reset preserve the same-haunt budget
+  ---
+  duration_ms: 12.9769
+  type: 'test'
+  ...
+# Subtest: HTTP spatial private and party projections require a current authenticated viewer epoch
+ok 414 - HTTP spatial private and party projections require a current authenticated viewer epoch
+  ---
+  duration_ms: 182.9053
+  type: 'test'
+  ...
+# Subtest: all thirteen source rows retain exact bytes, locators, hashes, and DRAFT/guess status
+ok 415 - all thirteen source rows retain exact bytes, locators, hashes, and DRAFT/guess status
+  ---
+  duration_ms: 11.2563
+  type: 'test'
+  ...
+# Subtest: D136 reveals the authoritative next node, charges once, and stays stale-safe without a display timer
+ok 416 - D136 reveals the authoritative next node, charges once, and stays stale-safe without a display timer
+  ---
+  duration_ms: 2.9009
+  type: 'test'
+  ...
+# Subtest: supported exact-node reads work in both canonical physical-room layouts
+ok 417 - supported exact-node reads work in both canonical physical-room layouts
+  ---
+  duration_ms: 0.502
+  type: 'test'
+  ...
+# Subtest: D136 stale node, cost, stock, phase, room, generation, and forged plans reject before charge
+ok 418 - D136 stale node, cost, stock, phase, room, generation, and forged plans reject before charge
+  ---
+  duration_ms: 0.9464
+  type: 'test'
+  ...
+# Subtest: D153 reads current node live during 8 seconds; cooldown, expiry boundary, and private scope hold
+ok 419 - D153 reads current node live during 8 seconds; cooldown, expiry boundary, and private scope hold
+  ---
+  duration_ms: 0.5467
+  type: 'test'
+  ...
+# Subtest: D170 follows the same monster current target for the original 10-second party window
+ok 420 - D170 follows the same monster current target for the original 10-second party window
+  ---
+  duration_ms: 1.7172
+  type: 'test'
+  ...
+# Subtest: plan replay, runtime replacement, clock rollback, STOP, and checkpoint restore fail safely
+ok 421 - plan replay, runtime replacement, clock rollback, STOP, and checkpoint restore fail safely
+  ---
+  duration_ms: 0.7177
+  type: 'test'
+  ...
+# Subtest: state identity, duplicate plans, reset revocation, and current-time expiry remain bound
+ok 422 - state identity, duplicate plans, reset revocation, and current-time expiry remain bound
+  ---
+  duration_ms: 0.7314
+  type: 'test'
+  ...
+# Subtest: reset clears phase results but preserves D136 once-per-haunt usage, then new haunt clears the counter
+ok 423 - reset clears phase results but preserves D136 once-per-haunt usage, then new haunt clears the counter
+  ---
+  duration_ms: 0.4392
+  type: 'test'
+  ...
+# Subtest: pending rows stay non-playable, and D208/D212 adapt to the existing door ward operation
+ok 424 - pending rows stay non-playable, and D208/D212 adapt to the existing door ward operation
+  ---
+  duration_ms: 0.6779
+  type: 'test'
+  ...
+# Subtest: invalid actor, insufficient Sanity, and malformed detached state reject without charge
+ok 425 - invalid actor, insufficient Sanity, and malformed detached state reject without charge
+  ---
+  duration_ms: 0.3336
+  type: 'test'
+  ...
+# Subtest: checkpoint validation rejects future and negative results without advancing operational clock
+ok 426 - checkpoint validation rejects future and negative results without advancing operational clock
+  ---
+  duration_ms: 0.7491
+  type: 'test'
+  ...
+# Subtest: D136 result implies once usage; colon run identity stays valid across use and restore
+ok 427 - D136 result implies once usage; colon run identity stays valid across use and restore
+  ---
+  duration_ms: 0.5073
+  type: 'test'
+  ...
+# Subtest: unapproved room graph, frame and revision fail without charge and valid clone succeeds
+ok 428 - unapproved room graph, frame and revision fail without charge and valid clone succeeds
+  ---
+  duration_ms: 0.7186
+  type: 'test'
+  ...
+# Subtest: all present actor room aliases must agree before spending and viewing
+ok 429 - all present actor room aliases must agree before spending and viewing
+  ---
+  duration_ms: 0.3426
+  type: 'test'
+  ...
+# Subtest: D136 origin and intent change invalidates result through trusted crossing cleanup
+ok 430 - D136 origin and intent change invalidates result through trusted crossing cleanup
+  ---
+  duration_ms: 1.3808
+  type: 'test'
+  ...
+# Subtest: event failure rolls back spatial transaction and advancing clocks remain supported
+ok 431 - event failure rolls back spatial transaction and advancing clocks remain supported
+  ---
+  duration_ms: 0.7024
+  type: 'test'
+  ...
+# Subtest: scenario and phase reset preserves D136 once budget for the same authoritative haunt and checkpoint
+ok 432 - scenario and phase reset preserves D136 once budget for the same authoritative haunt and checkpoint
+  ---
+  duration_ms: 1.3495
+  type: 'test'
+  ...
+# Subtest: a new haunt, generation, session or physical room clears old once budget on reset
+ok 433 - a new haunt, generation, session or physical room clears old once budget on reset
+  ---
+  duration_ms: 0.921
+  type: 'test'
+  ...
+# Subtest: D08 clears exactly one teammate curse and commits cost/stock only on success
+ok 434 - D08 clears exactly one teammate curse and commits cost/stock only on success
+  ---
+  duration_ms: 5.3502
+  type: 'test'
+  ...
+# Subtest: D33 installs only a timed garbled-message guard and leaves ordinary or historical messages alone
+ok 435 - D33 installs only a timed garbled-message guard and leaves ordinary or historical messages alone
+  ---
+  duration_ms: 1.0612
+  type: 'test'
+  ...
+# Subtest: D72 clears room fake noise, calms one same-room panicked player and caps Sanity
+ok 436 - D72 clears room fake noise, calms one same-room panicked player and caps Sanity
+  ---
+  duration_ms: 11.0597
+  type: 'test'
+  ...
+# Subtest: D86 cleanses the cursed current anchor and its typed fire only
+ok 437 - D86 cleanses the cursed current anchor and its typed fire only
+  ---
+  duration_ms: 0.3744
+  type: 'test'
+  ...
+# Subtest: D88 restores full Health, clears every curse, and expires its glow/scent at 30 seconds
+ok 438 - D88 restores full Health, clears every curse, and expires its glow/scent at 30 seconds
+  ---
+  duration_ms: 0.4387
+  type: 'test'
+  ...
+# Subtest: D92 emits a canonical rally cue without moving any player and calms the selected teammate
+ok 439 - D92 emits a canonical rally cue without moving any player and calms the selected teammate
+  ---
+  duration_ms: 0.3781
+  type: 'test'
+  ...
+# Subtest: D98 requires supplied overlay truth and clears only fog/false view at the current anchor
+ok 440 - D98 requires supplied overlay truth and clears only fog/false view at the current anchor
+  ---
+  duration_ms: 0.3737
+  type: 'test'
+  ...
+# Subtest: D120 clears one selected fear/panic and exposes +1 Knowledge only in its phase
+ok 441 - D120 clears one selected fear/panic and exposes +1 Knowledge only in its phase
+  ---
+  duration_ms: 0.2606
+  type: 'test'
+  ...
+# Subtest: D146 is pending formation authority; D147/D150 spend only on matching worn statuses
+ok 442 - D146 is pending formation authority; D147/D150 spend only on matching worn statuses
+  ---
+  duration_ms: 0.3069
+  type: 'test'
+  ...
+# Subtest: D149 clears one selected body status and preserves the others
+ok 443 - D149 clears one selected body status and preserves the others
+  ---
+  duration_ms: 0.4169
+  type: 'test'
+  ...
+# Subtest: D179 clears one curse in the physical room and leaves unrelated curses alone
+ok 444 - D179 clears one curse in the physical room and leaves unrelated curses alone
+  ---
+  duration_ms: 0.2644
+  type: 'test'
+  ...
+# Subtest: opaque plans tolerate normal clock advance, reject changed phase/replay, and charge once
+ok 445 - opaque plans tolerate normal clock advance, reject changed phase/replay, and charge once
+  ---
+  duration_ms: 0.2827
+  type: 'test'
+  ...
+# Subtest: STOP is mutation-free for ticks and blocks status callbacks; snapshots do not mutate
+ok 446 - STOP is mutation-free for ticks and blocks status callbacks; snapshots do not mutate
+  ---
+  duration_ms: 0.2111
+  type: 'test'
+  ...
+# Subtest: blocked D117 is never exposed as executable content
+ok 447 - blocked D117 is never exposed as executable content
+  ---
+  duration_ms: 0.1536
+  type: 'test'
+  ...
+# Subtest: D72 clears local implicit-anchor noise, preserves explicitly foreign noise and pays before self cap
+ok 448 - D72 clears local implicit-anchor noise, preserves explicitly foreign noise and pays before self cap
+  ---
+  duration_ms: 0.2432
+  type: 'test'
+  ...
+# Subtest: D33 can clear current garbled status without curse and does not rewrite message history
+ok 449 - D33 can clear current garbled status without curse and does not rewrite message history
+  ---
+  duration_ms: 0.2149
+  type: 'test'
+  ...
+# Subtest: live STOP helpers are inert and reset removes temporary effects and invalidates plans
+ok 450 - live STOP helpers are inert and reset removes temporary effects and invalidates plans
+  ---
+  duration_ms: 0.3289
+  type: 'test'
+  ...
+# Subtest: connected downed recipients can be cleansed or calmed without revival; actor must remain alive
+ok 451 - connected downed recipients can be cleansed or calmed without revival; actor must remain alive
+  ---
+  duration_ms: 0.3752
+  type: 'test'
+  ...
+# Subtest: snapshot hides other participants private statuses and subject effects
+ok 452 - snapshot hides other participants private statuses and subject effects
+  ---
+  duration_ms: 0.155
+  type: 'test'
+  ...
+# Subtest: D72 clears known local player noise, preserving foreign and unknown subjects
+ok 453 - D72 clears known local player noise, preserving foreign and unknown subjects
+  ---
+  duration_ms: 0.2521
+  type: 'test'
+  ...
+# Subtest: ten cleanse entries route actual commands with costs and retry identity: minotaur-room-a
+ok 454 - ten cleanse entries route actual commands with costs and retry identity: minotaur-room-a
+  ---
+  duration_ms: 79.9655
+  type: 'test'
+  ...
+# Subtest: room cleanup reaches all typed noise and a downed target at a different anchor: minotaur-room-a
+ok 455 - room cleanup reaches all typed noise and a downed target at a different anchor: minotaur-room-a
+  ---
+  duration_ms: 8.4699
+  type: 'test'
+  ...
+# Subtest: message guard, wearable inventory and status scope reject invalid actions without charging: minotaur-room-a
+ok 456 - message guard, wearable inventory and status scope reject invalid actions without charging: minotaur-room-a
+  ---
+  duration_ms: 16.4646
+  type: 'test'
+  ...
+# Subtest: peach glow and scent reach tracking for exactly thirty seconds: minotaur-room-a
+ok 457 - peach glow and scent reach tracking for exactly thirty seconds: minotaur-room-a
+  ---
+  duration_ms: 7.4915
+  type: 'test'
+  ...
+# Subtest: cleanse private projection, restore, STOP and new-run stock: minotaur-room-a
+ok 458 - cleanse private projection, restore, STOP and new-run stock: minotaur-room-a
+  ---
+  duration_ms: 16.1029
+  type: 'test'
+  ...
+# Subtest: exact old85 placement migration preserves saved bytes until save: minotaur-room-a
+ok 459 - exact old85 placement migration preserves saved bytes until save: minotaur-room-a
+  ---
+  duration_ms: 9.0066
+  type: 'test'
+  ...
+# Subtest: ten cleanse entries route actual commands with costs and retry identity: minotaur-room-b
+ok 460 - ten cleanse entries route actual commands with costs and retry identity: minotaur-room-b
+  ---
+  duration_ms: 52.7298
+  type: 'test'
+  ...
+# Subtest: room cleanup reaches all typed noise and a downed target at a different anchor: minotaur-room-b
+ok 461 - room cleanup reaches all typed noise and a downed target at a different anchor: minotaur-room-b
+  ---
+  duration_ms: 7.7073
+  type: 'test'
+  ...
+# Subtest: message guard, wearable inventory and status scope reject invalid actions without charging: minotaur-room-b
+ok 462 - message guard, wearable inventory and status scope reject invalid actions without charging: minotaur-room-b
+  ---
+  duration_ms: 10.1517
+  type: 'test'
+  ...
+# Subtest: peach glow and scent reach tracking for exactly thirty seconds: minotaur-room-b
+ok 463 - peach glow and scent reach tracking for exactly thirty seconds: minotaur-room-b
+  ---
+  duration_ms: 8.2814
+  type: 'test'
+  ...
+# Subtest: cleanse private projection, restore, STOP and new-run stock: minotaur-room-b
+ok 464 - cleanse private projection, restore, STOP and new-run stock: minotaur-room-b
+  ---
+  duration_ms: 12.3531
+  type: 'test'
+  ...
+# Subtest: exact old85 placement migration preserves saved bytes until save: minotaur-room-b
+ok 465 - exact old85 placement migration preserves saved bytes until save: minotaur-room-b
+  ---
+  duration_ms: 8.1507
+  type: 'test'
+  ...
+# Subtest: catalog keeps five source/consumer-blocked entries unavailable
+ok 466 - catalog keeps five source/consumer-blocked entries unavailable
+  ---
+  duration_ms: 0.185
+  type: 'test'
+  ...
+# Subtest: HTTP cleanup state is visible only to the authenticated current viewer
+ok 467 - HTTP cleanup state is visible only to the authenticated current viewer
+  ---
+  duration_ms: 148.3195
+  type: 'test'
+  ...
+# Subtest: private status projections follow subject, retain legacy receipts and shared effects
+ok 468 - private status projections follow subject, retain legacy receipts and shared effects
+  ---
+  duration_ms: 8.7514
+  type: 'test'
+  ...
+# Subtest: HTTP state scopes derived messages and status receipts to current subject epoch
+ok 469 - HTTP state scopes derived messages and status receipts to current subject epoch
+  ---
+  duration_ms: 113.1833
+  type: 'test'
+  ...
+# Subtest: shared curse and panic retain teammate target eligibility on the actual client rule
+ok 470 - shared curse and panic retain teammate target eligibility on the actual client rule
+  ---
+  duration_ms: 5.9186
+  type: 'test'
+  ...
+# Subtest: separate per-room item layouts Save/Reload, revision pinning, frame and fixture validation are atomic
+ok 471 - separate per-room item layouts Save/Reload, revision pinning, frame and fixture validation are atomic
+  ---
+  duration_ms: 39.1269
+  type: 'test'
+  ...
+# Subtest: malformed persisted item data is not silently replaced with defaults
+ok 472 - malformed persisted item data is not silently replaced with defaults
+  ---
+  duration_ms: 1.7519
+  type: 'test'
+  ...
+# Subtest: 46-instance saved layouts migrate without changing saved bytes, revision, or existing placements
+ok 473 - 46-instance saved layouts migrate without changing saved bytes, revision, or existing placements
+  ---
+  duration_ms: 11.5807
+  type: 'test'
+  ...
+# Subtest: 66-instance saved layouts migrate without changing saved bytes, revision, or existing placements
+ok 474 - 66-instance saved layouts migrate without changing saved bytes, revision, or existing placements
+  ---
+  duration_ms: 10.4977
+  type: 'test'
+  ...
+# Subtest: new source-backed items are DRAFT, use source base counts at L0, and append after the stable 30 IDs
+ok 475 - new source-backed items are DRAFT, use source base counts at L0, and append after the stable 30 IDs
+  ---
+  duration_ms: 1.3581
+  type: 'test'
+  ...
+# Subtest: Flask charges no sanity, loses health outside Tattoo absorption, caps sanity, and cannot be used once downed
+ok 476 - Flask charges no sanity, loses health outside Tattoo absorption, caps sanity, and cannot be used once downed
+  ---
+  duration_ms: 13.4331
+  type: 'test'
+  ...
+# Subtest: Oat Milk pays sanity once, caps healing, and cooldown failures do not spend resources
+ok 477 - Oat Milk pays sanity once, caps healing, and cooldown failures do not spend resources
+  ---
+  duration_ms: 6.7186
+  type: 'test'
+  ...
+# Subtest: Hummus resolves only a different connected living teammate at the same node before charging
+ok 478 - Hummus resolves only a different connected living teammate at the same node before charging
+  ---
+  duration_ms: 6.9174
+  type: 'test'
+  ...
+# Subtest: Snack Pack supports self or teammate, with same-node and connected recipient checks
+ok 479 - Snack Pack supports self or teammate, with same-node and connected recipient checks
+  ---
+  duration_ms: 17.6114
+  type: 'test'
+  ...
+# Subtest: Black Hoodie halves Sanity damage after Mortician reduction, rejects duplicate active use, and expires
+ok 480 - Black Hoodie halves Sanity damage after Mortician reduction, rejects duplicate active use, and expires
+  ---
+  duration_ms: 9.1729
+  type: 'test'
+  ...
+# Subtest: Energy Drink and Thermos protect one positive post-Mortician Sanity hit, not item cost, and expire
+ok 481 - Energy Drink and Thermos protect one positive post-Mortician Sanity hit, not item cost, and expire
+  ---
+  duration_ms: 12.3728
+  type: 'test'
+  ...
+# Subtest: stake and harpoon are scenario-gated, atomic on invalid targets, and share 50-in-5s suppression
+ok 482 - stake and harpoon are scenario-gated, atomic on invalid targets, and share 50-in-5s suppression
+  ---
+  duration_ms: 23.5891
+  type: 'test'
+  ...
+# Subtest: temporary effects clear at STOP, completion, and failed terminal lifecycle
+ok 483 - temporary effects clear at STOP, completion, and failed terminal lifecycle
+  ---
+  duration_ms: 12.1242
+  type: 'test'
+  ...
+# Subtest: legacy layouts migrate in memory without writing, and saves persist all 102 exact instances
+ok 484 - legacy layouts migrate in memory without writing, and saves persist all 102 exact instances
+  ---
+  duration_ms: 8.37
+  type: 'test'
+  ...
+# Subtest: R1 source counts, locked creature values, and 2-second last-moment stumble work
+ok 485 - R1 source counts, locked creature values, and 2-second last-moment stumble work
+  ---
+  duration_ms: 1.8738
+  type: 'test'
+  ...
+# Subtest: R1 timing classifications avoid inventing a millisecond sidestep window
+ok 486 - R1 timing classifications avoid inventing a millisecond sidestep window
+  ---
+  duration_ms: 0.2883
+  type: 'test'
+  ...
+# Subtest: R1 creature damage changes health and terminal state
+ok 487 - R1 creature damage changes health and terminal state
+  ---
+  duration_ms: 0.2377
+  type: 'test'
+  ...
+# Subtest: R2 counts and wave partition preserve 10-enemy waves for solo and multiplayer
+ok 488 - R2 counts and wave partition preserve 10-enemy waves for solo and multiplayer
+  ---
+  duration_ms: 1.7364
+  type: 'test'
+  ...
+# Subtest: R2 has exactly one Minotaur pass per wave; 50/5s stun lasts 2s and has no fell state
+ok 489 - R2 has exactly one Minotaur pass per wave; 50/5s stun lasts 2s and has no fell state
+  ---
+  duration_ms: 0.4819
+  type: 'test'
+  ...
+# Subtest: R2 wave advancement needs a handler predicate, each wave pass, and cleared source enemy instances
+ok 490 - R2 wave advancement needs a handler predicate, each wave pass, and cleared source enemy instances
+  ---
+  duration_ms: 0.4497
+  type: 'test'
+  ...
+# Subtest: R1 charge behavior is portable across named room layouts with external geometry validation
+ok 491 - R1 charge behavior is portable across named room layouts with external geometry validation
+  ---
+  duration_ms: 0.2895
+  type: 'test'
+  ...
+# Subtest: seeded round state replays deterministically
+ok 492 - seeded round state replays deterministically
+  ---
+  duration_ms: 0.225
+  type: 'test'
+  ...
+# Subtest: definitions are nine DRAFT source rows with immutable numeric parameters
+ok 493 - definitions are nine DRAFT source rows with immutable numeric parameters
+  ---
+  duration_ms: 1.41
+  type: 'test'
+  ...
+# Subtest: D48 reveals authoritative next node privately; stale node, bad target, replay, and cooldown do not charge
+ok 494 - D48 reveals authoritative next node privately; stale node, bad target, replay, and cooldown do not charge
+  ---
+  duration_ms: 1.8518
+  type: 'test'
+  ...
+# Subtest: D52 returns a real objective hint and applies cost before a capped +10 Sanity restoration
+ok 495 - D52 returns a real objective hint and applies cost before a capped +10 Sanity restoration
+  ---
+  duration_ms: 0.779
+  type: 'test'
+  ...
+# Subtest: missing provider is fail-closed even if client-like state contains forged truth metadata
+ok 496 - missing provider is fail-closed even if client-like state contains forged truth metadata
+  ---
+  duration_ms: 0.3583
+  type: 'test'
+  ...
+# Subtest: D44 reveals only provider-certified evidence and never publishes the secret in events
+ok 497 - D44 reveals only provider-certified evidence and never publishes the secret in events
+  ---
+  duration_ms: 0.5617
+  type: 'test'
+  ...
+# Subtest: D54 returns only typed history and a provider-supplied dead clue
+ok 498 - D54 returns only typed history and a provider-supplied dead clue
+  ---
+  duration_ms: 0.5021
+  type: 'test'
+  ...
+# Subtest: D158 is once per actor per haunt across copies and does not consume a different owner’s copy
+ok 499 - D158 is once per actor per haunt across copies and does not consume a different owner’s copy
+  ---
+  duration_ms: 0.7983
+  type: 'test'
+  ...
+# Subtest: D167 and D185 require visible, classified targets and add no damage
+ok 500 - D167 and D185 require visible, classified targets and add no damage
+  ---
+  duration_ms: 0.3508
+  type: 'test'
+  ...
+# Subtest: D178 true view is source-timed for 10 seconds; false target or expiry cannot leak stale projection
+ok 501 - D178 true view is source-timed for 10 seconds; false target or expiry cannot leak stale projection
+  ---
+  duration_ms: 0.5596
+  type: 'test'
+  ...
+# Subtest: D195 needs a server-mapped mirror anchor and expires its true reflection at 10 seconds
+ok 502 - D195 needs a server-mapped mirror anchor and expires its true reflection at 10 seconds
+  ---
+  duration_ms: 0.5019
+  type: 'test'
+  ...
+# Subtest: trusted provider changes, phase changes, forged plans, and invalid actors reject before charge
+ok 503 - trusted provider changes, phase changes, forged plans, and invalid actors reject before charge
+  ---
+  duration_ms: 0.3973
+  type: 'test'
+  ...
+# Subtest: READY and STOP are inert; checkpoint JSON round-trips private results and reset clears them
+ok 504 - READY and STOP are inert; checkpoint JSON round-trips private results and reset clears them
+  ---
+  duration_ms: 0.3433
+  type: 'test'
+  ...
+# Subtest: provider revalidation rejects changed runtime authority without undoing external changes
+ok 505 - provider revalidation rejects changed runtime authority without undoing external changes
+  ---
+  duration_ms: 0.5327
+  type: 'test'
+  ...
+# Subtest: reset invalidates prepared plans and retains once-per-haunt budget
+ok 506 - reset invalidates prepared plans and retains once-per-haunt budget
+  ---
+  duration_ms: 0.2917
+  type: 'test'
+  ...
+# Subtest: restored result must match source operation, value shape and exact projection lifetime
+ok 507 - restored result must match source operation, value shape and exact projection lifetime
+  ---
+  duration_ms: 0.3432
+  type: 'test'
+  ...
+# Subtest: prepare fails closed when provider changes phase, state or resets; ordinary clock advances work
+ok 508 - prepare fails closed when provider changes phase, state or resets; ordinary clock advances work
+  ---
+  duration_ms: 0.3713
+  type: 'test'
+  ...
+# Subtest: every valid typed result restores and 10-second projections expire at exact boundary
+ok 509 - every valid typed result restores and 10-second projections expire at exact boundary
+  ---
+  duration_ms: 0.821
+  type: 'test'
+  ...
+# Subtest: healing callback invalidation rejects before payment and preserves external phase change
+ok 510 - healing callback invalidation rejects before payment and preserves external phase change
+  ---
+  duration_ms: 0.2139
+  type: 'test'
+  ...
+# Subtest: D48 actual command pays once, projects privately and invalidates changed movement: minotaur-room-a
+ok 511 - D48 actual command pays once, projects privately and invalidates changed movement: minotaur-room-a
+  ---
+  duration_ms: 22.4421
+  type: 'test'
+  ...
+# Subtest: D52 reads current objective, restores after cost and never damages: minotaur-room-a
+ok 512 - D52 reads current objective, restores after cost and never damages: minotaur-room-a
+  ---
+  duration_ms: 8.8777
+  type: 'test'
+  ...
+# Subtest: truth results survive validated checkpoint, STOP clears without refund, replay resets: minotaur-room-a
+ok 513 - truth results survive validated checkpoint, STOP clears without refund, replay resets: minotaur-room-a
+  ---
+  duration_ms: 18.4308
+  type: 'test'
+  ...
+# Subtest: exact95 layout migration preserves saved bytes and existing positions: minotaur-room-a
+ok 514 - exact95 layout migration preserves saved bytes and existing positions: minotaur-room-a
+  ---
+  duration_ms: 8.5107
+  type: 'test'
+  ...
+# Subtest: D48 actual command pays once, projects privately and invalidates changed movement: minotaur-room-b
+ok 515 - D48 actual command pays once, projects privately and invalidates changed movement: minotaur-room-b
+  ---
+  duration_ms: 8.9235
+  type: 'test'
+  ...
+# Subtest: D52 reads current objective, restores after cost and never damages: minotaur-room-b
+ok 516 - D52 reads current objective, restores after cost and never damages: minotaur-room-b
+  ---
+  duration_ms: 7.6719
+  type: 'test'
+  ...
+# Subtest: truth results survive validated checkpoint, STOP clears without refund, replay resets: minotaur-room-b
+ok 517 - truth results survive validated checkpoint, STOP clears without refund, replay resets: minotaur-room-b
+  ---
+  duration_ms: 12.6902
+  type: 'test'
+  ...
+# Subtest: exact95 layout migration preserves saved bytes and existing positions: minotaur-room-b
+ok 518 - exact95 layout migration preserves saved bytes and existing positions: minotaur-room-b
+  ---
+  duration_ms: 7.6585
+  type: 'test'
+  ...
+# Subtest: only two source-ready truth items register; invalid actor/target and advancing clock are handled
+ok 519 - only two source-ready truth items register; invalid actor/target and advancing clock are handled
+  ---
+  duration_ms: 7.3609
+  type: 'test'
+  ...
+# Subtest: HTTP truth result requires current viewer epoch and does not leak through events
+ok 520 - HTTP truth result requires current viewer epoch and does not leak through events
+  ---
+  duration_ms: 147.3216
+  type: 'test'
+  ...
+# Subtest: 18 ward items execute through canonical commands with source costs and retry identity: minotaur-room-a
+ok 521 - 18 ward items execute through canonical commands with source costs and retry identity: minotaur-room-a
+  ---
+  duration_ms: 112.5668
+  type: 'test'
+  ...
+# Subtest: phase identity drives both status providers, light pulses and cleanup: minotaur-room-a
+ok 522 - phase identity drives both status providers, light pulses and cleanup: minotaur-room-a
+  ---
+  duration_ms: 21.5419
+  type: 'test'
+  ...
+# Subtest: wards affect real monster and fake-cue consumers: minotaur-room-a
+ok 523 - wards affect real monster and fake-cue consumers: minotaur-room-a
+  ---
+  duration_ms: 11.0586
+  type: 'test'
+  ...
+# Subtest: demon door ward permits internal ghosts and rejects demons through routed crossing: minotaur-room-a
+ok 524 - demon door ward permits internal ghosts and rejects demons through routed crossing: minotaur-room-a
+  ---
+  duration_ms: 9.0993
+  type: 'test'
+  ...
+# Subtest: 18 ward items execute through canonical commands with source costs and retry identity: minotaur-room-b
+ok 525 - 18 ward items execute through canonical commands with source costs and retry identity: minotaur-room-b
+  ---
+  duration_ms: 88.466
+  type: 'test'
+  ...
+# Subtest: phase identity drives both status providers, light pulses and cleanup: minotaur-room-b
+ok 526 - phase identity drives both status providers, light pulses and cleanup: minotaur-room-b
+  ---
+  duration_ms: 9.6741
+  type: 'test'
+  ...
+# Subtest: wards affect real monster and fake-cue consumers: minotaur-room-b
+ok 527 - wards affect real monster and fake-cue consumers: minotaur-room-b
+  ---
+  duration_ms: 9.2948
+  type: 'test'
+  ...
+# Subtest: demon door ward permits internal ghosts and rejects demons through routed crossing: minotaur-room-b
+ok 528 - demon door ward permits internal ghosts and rejects demons through routed crossing: minotaur-room-b
+  ---
+  duration_ms: 7.309
+  type: 'test'
+  ...
+# Subtest: world preparation cannot survive a campaign phase change with stable session and clock
+ok 529 - world preparation cannot survive a campaign phase change with stable session and clock
+  ---
+  duration_ms: 5.3036
+  type: 'test'
+  ...
+# Subtest: all 18 source rows preserve exact provenance/status and operation registry is explicit
+ok 530 - all 18 source rows preserve exact provenance/status and operation registry is explicit
+  ---
+  duration_ms: 2.8816
+  type: 'test'
+  ...
+# Subtest: cleanse items remove exactly one source curse and reject wrong or empty targets in minotaur-room-a
+ok 531 - cleanse items remove exactly one source curse and reject wrong or empty targets in minotaur-room-a
+  ---
+  duration_ms: 1.5715
+  type: 'test'
+  ...
+# Subtest: D46 and D93 cleanse one cursed anchor or co-located player only in minotaur-room-a
+ok 532 - D46 and D93 cleanse one cursed anchor or co-located player only in minotaur-room-a
+  ---
+  duration_ms: 0.609
+  type: 'test'
+  ...
+# Subtest: D77 clears one active self curse at an anchor and does not guess affliction meanings in minotaur-room-a
+ok 533 - D77 clears one active self curse at an anchor and does not guess affliction meanings in minotaur-room-a
+  ---
+  duration_ms: 0.2563
+  type: 'test'
+  ...
+# Subtest: D18 silences fake whispers room-wide for 20s, not ordinary fake audio, in minotaur-room-a
+ok 534 - D18 silences fake whispers room-wide for 20s, not ordinary fake audio, in minotaur-room-a
+  ---
+  duration_ms: 0.461
+  type: 'test'
+  ...
+# Subtest: D25 blocks demon entry only at the current door for one phase in minotaur-room-a
+ok 535 - D25 blocks demon entry only at the current door for one phase in minotaur-room-a
+  ---
+  duration_ms: 0.3256
+  type: 'test'
+  ...
+# Subtest: D70 candle circle grants +10 per full 10s only at its anchor and expires with phase in minotaur-room-a
+ok 536 - D70 candle circle grants +10 per full 10s only at its anchor and expires with phase in minotaur-room-a
+  ---
+  duration_ms: 0.4813
+  type: 'test'
+  ...
+# Subtest: D78 blocks ghost room entry without blocking internal anchor travel and heals with giver bonuses in minotaur-room-a
+ok 537 - D78 blocks ghost room entry without blocking internal anchor travel and heals with giver bonuses in minotaur-room-a
+  ---
+  duration_ms: 0.3209
+  type: 'test'
+  ...
+# Subtest: D95 and D110 block only sourced fake events at their watched anchor in minotaur-room-a
+ok 538 - D95 and D110 block only sourced fake events at their watched anchor in minotaur-room-a
+  ---
+  duration_ms: 0.4112
+  type: 'test'
+  ...
+# Subtest: D163 and D175 block monster crossing at the source-supported door only in minotaur-room-a
+ok 539 - D163 and D175 block monster crossing at the source-supported door only in minotaur-room-a
+  ---
+  duration_ms: 0.4985
+  type: 'test'
+  ...
+# Subtest: D129 wards one anchor for 30s, while D181 prevents targeting throughout the room for one phase in minotaur-room-a
+ok 540 - D129 wards one anchor for 30s, while D181 prevents targeting throughout the room for one phase in minotaur-room-a
+  ---
+  duration_ms: 1.0862
+  type: 'test'
+  ...
+# Subtest: D187 gives +2 Sanity per 10s to everyone in the room without inventing a monster ward in minotaur-room-a
+ok 541 - D187 gives +2 Sanity per 10s to everyone in the room without inventing a monster ward in minotaur-room-a
+  ---
+  duration_ms: 0.2273
+  type: 'test'
+  ...
+# Subtest: D05 halves only the first positive dread or curse Sanity hit each haunt in minotaur-room-a
+ok 542 - D05 halves only the first positive dread or curse Sanity hit each haunt in minotaur-room-a
+  ---
+  duration_ms: 0.8215
+  type: 'test'
+  ...
+# Subtest: cleanse items remove exactly one source curse and reject wrong or empty targets in minotaur-room-b
+ok 543 - cleanse items remove exactly one source curse and reject wrong or empty targets in minotaur-room-b
+  ---
+  duration_ms: 0.333
+  type: 'test'
+  ...
+# Subtest: D46 and D93 cleanse one cursed anchor or co-located player only in minotaur-room-b
+ok 544 - D46 and D93 cleanse one cursed anchor or co-located player only in minotaur-room-b
+  ---
+  duration_ms: 0.2124
+  type: 'test'
+  ...
+# Subtest: D77 clears one active self curse at an anchor and does not guess affliction meanings in minotaur-room-b
+ok 545 - D77 clears one active self curse at an anchor and does not guess affliction meanings in minotaur-room-b
+  ---
+  duration_ms: 0.1288
+  type: 'test'
+  ...
+# Subtest: D18 silences fake whispers room-wide for 20s, not ordinary fake audio, in minotaur-room-b
+ok 546 - D18 silences fake whispers room-wide for 20s, not ordinary fake audio, in minotaur-room-b
+  ---
+  duration_ms: 0.1047
+  type: 'test'
+  ...
+# Subtest: D25 blocks demon entry only at the current door for one phase in minotaur-room-b
+ok 547 - D25 blocks demon entry only at the current door for one phase in minotaur-room-b
+  ---
+  duration_ms: 0.1253
+  type: 'test'
+  ...
+# Subtest: D70 candle circle grants +10 per full 10s only at its anchor and expires with phase in minotaur-room-b
+ok 548 - D70 candle circle grants +10 per full 10s only at its anchor and expires with phase in minotaur-room-b
+  ---
+  duration_ms: 0.106
+  type: 'test'
+  ...
+# Subtest: D78 blocks ghost room entry without blocking internal anchor travel and heals with giver bonuses in minotaur-room-b
+ok 549 - D78 blocks ghost room entry without blocking internal anchor travel and heals with giver bonuses in minotaur-room-b
+  ---
+  duration_ms: 0.171
+  type: 'test'
+  ...
+# Subtest: D95 and D110 block only sourced fake events at their watched anchor in minotaur-room-b
+ok 550 - D95 and D110 block only sourced fake events at their watched anchor in minotaur-room-b
+  ---
+  duration_ms: 0.1562
+  type: 'test'
+  ...
+# Subtest: D163 and D175 block monster crossing at the source-supported door only in minotaur-room-b
+ok 551 - D163 and D175 block monster crossing at the source-supported door only in minotaur-room-b
+  ---
+  duration_ms: 0.1238
+  type: 'test'
+  ...
+# Subtest: D129 wards one anchor for 30s, while D181 prevents targeting throughout the room for one phase in minotaur-room-b
+ok 552 - D129 wards one anchor for 30s, while D181 prevents targeting throughout the room for one phase in minotaur-room-b
+  ---
+  duration_ms: 0.1049
+  type: 'test'
+  ...
+# Subtest: D187 gives +2 Sanity per 10s to everyone in the room without inventing a monster ward in minotaur-room-b
+ok 553 - D187 gives +2 Sanity per 10s to everyone in the room without inventing a monster ward in minotaur-room-b
+  ---
+  duration_ms: 0.1078
+  type: 'test'
+  ...
+# Subtest: D05 halves only the first positive dread or curse Sanity hit each haunt in minotaur-room-b
+ok 554 - D05 halves only the first positive dread or curse Sanity hit each haunt in minotaur-room-b
+  ---
+  duration_ms: 0.2645
+  type: 'test'
+  ...
+# Subtest: plans reject forgery, mutation, replay, stale state, STOP, and invalid targets before charging
+ok 555 - plans reject forgery, mutation, replay, stale state, STOP, and invalid targets before charging
+  ---
+  duration_ms: 0.4914
+  type: 'test'
+  ...
+# Subtest: every active source row spends its listed cost/use and sets the listed cooldown exactly once
+ok 556 - every active source row spends its listed cost/use and sets the listed cooldown exactly once
+  ---
+  duration_ms: 0.5264
+  type: 'test'
+  ...
+# Subtest: plans allow advancing synchronous clocks and reject a curse that expires before commit
+ok 557 - plans allow advancing synchronous clocks and reject a curse that expires before commit
+  ---
+  duration_ms: 0.2536
+  type: 'test'
+  ...
+# Subtest: phase-scoped wards follow campaign phaseId while session id remains stable
+ok 558 - phase-scoped wards follow campaign phaseId while session id remains stable
+  ---
+  duration_ms: 0.1448
+  type: 'test'
+  ...
+# Subtest: source fixture geometry, real evidence instances and idempotent pickup work in both room layouts
+ok 559 - source fixture geometry, real evidence instances and idempotent pickup work in both room layouts
+  ---
+  duration_ms: 22.197
+  type: 'test'
+  ...
+# Subtest: phase one cannot Web Reel or banish even with seal and evidence; both reporter transitions remain required
+ok 560 - phase one cannot Web Reel or banish even with seal and evidence; both reporter transitions remain required
+  ---
+  duration_ms: 12.8542
+  type: 'test'
+  ...
+# Subtest: capture remains rescuable at captive node after monster moves
+ok 561 - capture remains rescuable at captive node after monster moves
+  ---
+  duration_ms: 7.3093
+  type: 'test'
+  ...
+# Subtest: different helpers can thaw separate targets at their actual nodes without a shared role
+ok 562 - different helpers can thaw separate targets at their actual nodes without a shared role
+  ---
+  duration_ms: 12.3714
+  type: 'test'
+  ...
+# Subtest: actor frozen by the same tick cannot perform an action or confirm a thaw
+ok 563 - actor frozen by the same tick cannot perform an action or confirm a thaw
+  ---
+  duration_ms: 17.6053
+  type: 'test'
+  ...
+# Subtest: wrong spoken name incurs DRAFT tier, free-only mirror predicate permits captive but never a captive caller
+ok 564 - wrong spoken name incurs DRAFT tier, free-only mirror predicate permits captive but never a captive caller
+  ---
+  duration_ms: 9.7055
+  type: 'test'
+  ...
+# Subtest: H3-01 ward-equipped vent seal needs the same hold identity for five seconds
+ok 565 - H3-01 ward-equipped vent seal needs the same hold identity for five seconds
+  ---
+  duration_ms: 4.0768
+  type: 'test'
+  ...
+# Subtest: H3-01 authentic vent seal rejects absent ward, then seals after continuous hold and disconnect cancels
+ok 566 - H3-01 authentic vent seal rejects absent ward, then seals after continuous hold and disconnect cancels
+  ---
+  duration_ms: 10.2771
+  type: 'test'
+  ...
+# Subtest: wrong Taken raises beast tier; correct fixture identity and active suppression gate final name
+ok 567 - wrong Taken raises beast tier; correct fixture identity and active suppression gate final name
+  ---
+  duration_ms: 10.6329
+  type: 'test'
+  ...
+# Subtest: captured target is not freed by suppression; a different teammate must tap at the monster node
+ok 568 - captured target is not freed by suppression; a different teammate must tap at the monster node
+  ---
+  duration_ms: 7.5298
+  type: 'test'
+  ...
+# Subtest: freeze beam needs line of sight and stillness for the source phase lock; break cancels and thaw has no invented timer
+ok 569 - freeze beam needs line of sight and stillness for the source phase lock; break cancels and thaw has no invented timer
+  ---
+  duration_ms: 10.728
+  type: 'test'
+  ...
+# Subtest: pre-moult H3 freeze lock keeps its separate three-second source parameter
+ok 570 - pre-moult H3 freeze lock keeps its separate three-second source parameter
+  ---
+  duration_ms: 6.4267
+  type: 'test'
+  ...
+# Subtest: solo No Traitor is an explicit pre-start branch with no Hidden Traitor nomination
+ok 571 - solo No Traitor is an explicit pre-start branch with no Hidden Traitor nomination
+  ---
+  duration_ms: 5.1272
+  type: 'test'
+  ...
+# Subtest: multiplayer moult cannot bypass an authenticated queen seal and phase transition
+ok 572 - multiplayer moult cannot bypass an authenticated queen seal and phase transition
+  ---
+  duration_ms: 2.6662
+  type: 'test'
+  ...
+# Subtest: vent cannot be boarded by hand and the profile never claims a completed full haunt
+ok 573 - vent cannot be boarded by hand and the profile never claims a completed full haunt
+  ---
+  duration_ms: 2.5781
+  type: 'test'
+  ...
+# Subtest: the same named-role action trace is deterministic across two physical layouts
+ok 574 - the same named-role action trace is deterministic across two physical layouts
+  ---
+  duration_ms: 20.1684
+  type: 'test'
+  ...
+# Subtest: direct Web thaw requires a current nonfuture native lease at commit
+ok 575 - direct Web thaw requires a current nonfuture native lease at commit
+  ---
+  duration_ms: 13.1457
+  type: 'test'
+  ...
+# Subtest: thaw rejects backward clock, future lease and changed hold on final clock sample
+ok 576 - thaw rejects backward clock, future lease and changed hold on final clock sample
+  ---
+  duration_ms: 10.4208
+  type: 'test'
+  ...
+# Subtest: runtime routes per-helper thaw holds through Web at each fixture target anchor in both room layouts
+ok 577 - runtime routes per-helper thaw holds through Web at each fixture target anchor in both room layouts
+  ---
+  duration_ms: 35.3854
+  type: 'test'
+  ...
+# Subtest: runtime thaw begin rejects another helper dynamic role and confirm rejects a moved target without stale credit
+ok 578 - runtime thaw begin rejects another helper dynamic role and confirm rejects a moved target without stale credit
+  ---
+  duration_ms: 9.7098
+  type: 'test'
+  ...
+# Subtest: same-tick Web freeze blocks voluntary movement and action before mutation
+ok 579 - same-tick Web freeze blocks voluntary movement and action before mutation
+  ---
+  duration_ms: 3.8738
+  type: 'test'
+  ...
+# Subtest: FROZEN participant cannot mutate through item, ability, movement, and hold routes; release, damage, disconnect, and STOP remain available
+ok 580 - FROZEN participant cannot mutate through item, ability, movement, and hold routes; release, damage, disconnect, and STOP remain available
+  ---
+  duration_ms: 4.9448
+  type: 'test'
+  ...
+# Subtest: explicit Web fixture cannot cold-start registered H3-03 without its authenticated phase transition
+ok 581 - explicit Web fixture cannot cold-start registered H3-03 without its authenticated phase transition
+  ---
+  duration_ms: 3.1749
+  type: 'test'
+  ...
+# Subtest: disconnect cancels a frozen actor hold and the legacy H3-02 route does not activate Web
+ok 582 - disconnect cancels a frozen actor hold and the legacy H3-02 route does not activate Web
+  ---
+  duration_ms: 3.5651
+  type: 'test'
+  ...
+# Subtest: frozen and reeled actors cannot change movement mode or wearable via command or direct World adapter in either room
+ok 583 - frozen and reeled actors cannot change movement mode or wearable via command or direct World adapter in either room
+  ---
+  duration_ms: 42.2314
+  type: 'test'
+  ...
+# Subtest: world voluntary entry checks same-tick Web freeze for both direct and command paths
+ok 584 - world voluntary entry checks same-tick Web freeze for both direct and command paths
+  ---
+  duration_ms: 13.1842
+  type: 'test'
+  ...
+# Subtest: frozen world inbound stimuli and cleanup routes remain available
+ok 585 - frozen world inbound stimuli and cleanup routes remain available
+  ---
+  duration_ms: 7.1907
+  type: 'test'
+  ...
+# Subtest: legacy H3-02 without Web authority retains world voluntary controls
+ok 586 - legacy H3-02 without Web authority retains world voluntary controls
+  ---
+  duration_ms: 3.4619
+  type: 'test'
+  ...
+# Subtest: thaw commit respects 1500ms lease under advancing runtime clock in both rooms
+ok 587 - thaw commit respects 1500ms lease under advancing runtime clock in both rooms
+  ---
+  duration_ms: 701.1595
+  type: 'test'
+  ...
+# Subtest: all 22 definitions have verified source hashes/lines and unknown operations are rejected
+ok 588 - all 22 definitions have verified source hashes/lines and unknown operations are rejected
+  ---
+  duration_ms: 12.1537
+  type: 'test'
+  ...
+# Subtest: D04 grants one decade per use and keeps an unspecified full-rosary cleanse blocked
+ok 589 - D04 grants one decade per use and keeps an unspecified full-rosary cleanse blocked
+  ---
+  duration_ms: 0.9283
+  type: 'test'
+  ...
+# Subtest: D14 and D21 require calm walking before charge and heal
+ok 590 - D14 and D21 require calm walking before charge and heal
+  ---
+  duration_ms: 0.3042
+  type: 'test'
+  ...
+# Subtest: D67 halves only the first positive dread hit and consumes its one worn use
+ok 591 - D67 halves only the first positive dread hit and consumes its one worn use
+  ---
+  duration_ms: 0.7815
+  type: 'test'
+  ...
+# Subtest: D96 and D128 reduce only dread during the current phase
+ok 592 - D96 and D128 reduce only dread during the current phase
+  ---
+  duration_ms: 0.6404
+  type: 'test'
+  ...
+# Subtest: D74 and D240 clear only the selected active status and apply source Sanity
+ok 593 - D74 and D240 clear only the selected active status and apply source Sanity
+  ---
+  duration_ms: 0.4183
+  type: 'test'
+  ...
+# Subtest: D242 and D248 end fear status; D246 heals and blocks panic for exactly 10 seconds
+ok 594 - D242 and D248 end fear status; D246 heals and blocks panic for exactly 10 seconds
+  ---
+  duration_ms: 3.1636
+  type: 'test'
+  ...
+# Subtest: D204 reveals a snapshot of the monster next node globally for 10 seconds
+ok 595 - D204 reveals a snapshot of the monster next node globally for 10 seconds
+  ---
+  duration_ms: 0.2901
+  type: 'test'
+  ...
+# Subtest: D206 cleans and protects one anchor for 30 seconds, then status application resumes
+ok 596 - D206 cleans and protects one anchor for 30 seconds, then status application resumes
+  ---
+  duration_ms: 0.3823
+  type: 'test'
+  ...
+# Subtest: D211 makes the participant untargetable until 30 seconds expire
+ok 597 - D211 makes the participant untargetable until 30 seconds expire
+  ---
+  duration_ms: 0.271
+  type: 'test'
+  ...
+# Subtest: D216 alarm reveals a crossing monster to every player for 20 seconds
+ok 598 - D216 alarm reveals a crossing monster to every player for 20 seconds
+  ---
+  duration_ms: 0.2969
+  type: 'test'
+  ...
+# Subtest: D234 mutes whisper and taunt audio for 30 seconds
+ok 599 - D234 mutes whisper and taunt audio for 30 seconds
+  ---
+  duration_ms: 0.2377
+  type: 'test'
+  ...
+# Subtest: D238 blocks one monster entry; D249 blocks the named door for 30 seconds
+ok 600 - D238 blocks one monster entry; D249 blocks the named door for 30 seconds
+  ---
+  duration_ms: 0.2454
+  type: 'test'
+  ...
+# Subtest: D244 suppresses movement noise and leaves monster tracking at activation position for 30 seconds
+ok 601 - D244 suppresses movement noise and leaves monster tracking at activation position for 30 seconds
+  ---
+  duration_ms: 0.3161
+  type: 'test'
+  ...
+# Subtest: D250 creates light and halves Sanity drain until the 30-second effect expires
+ok 602 - D250 creates light and halves Sanity drain until the 30-second effect expires
+  ---
+  duration_ms: 0.225
+  type: 'test'
+  ...
+# Subtest: reset removes statuses, reveals, alarms, wards, and item progress while remaining serializable
+ok 603 - reset removes statuses, reveals, alarms, wards, and item progress while remaining serializable
+  ---
+  duration_ms: 0.3062
+  type: 'test'
+  ...
+# Subtest: world item preparation rejects insufficient Sanity, cooldown, invalid targets, and exhausted stock without committing
+ok 604 - world item preparation rejects insufficient Sanity, cooldown, invalid targets, and exhausted stock without committing
+  ---
+  duration_ms: 0.2917
+  type: 'test'
+  ...
+# Subtest: typed status stimuli require explicit dev provenance and real existing subjects
+ok 605 - typed status stimuli require explicit dev provenance and real existing subjects
+  ---
+  duration_ms: 0.2879
+  type: 'test'
+  ...
+# Subtest: preparation is read-only and all mutations require a running lifecycle
+ok 606 - preparation is read-only and all mutations require a running lifecycle
+  ---
+  duration_ms: 0.3466
+  type: 'test'
+  ...
+# Subtest: world item plans are opaque, single-use, and bound to unchanged prepared state
+ok 607 - world item plans are opaque, single-use, and bound to unchanged prepared state
+  ---
+  duration_ms: 0.3408
+  type: 'test'
+  ...
+# Subtest: world item plan rejects altered target state and non-exact cost before any effect commits
+ok 608 - world item plan rejects altered target state and non-exact cost before any effect commits
+  ---
+  duration_ms: 0.3945
+  type: 'test'
+  ...
+# Subtest: walking beads validate movement before charging and retry exactly once: minotaur-room-a
+ok 609 - walking beads validate movement before charging and retry exactly once: minotaur-room-a
+  ---
+  duration_ms: 30.5246
+  type: 'test'
+  ...
+# Subtest: Night Owl, worn Kippah and phase dread protection route actual damage: minotaur-room-a
+ok 610 - Night Owl, worn Kippah and phase dread protection route actual damage: minotaur-room-a
+  ---
+  duration_ms: 21.6424
+  type: 'test'
+  ...
+# Subtest: Barista food trigger emits once and shortens an older finale channel: minotaur-room-a
+ok 611 - Barista food trigger emits once and shortens an older finale channel: minotaur-room-a
+  ---
+  duration_ms: 12.2383
+  type: 'test'
+  ...
+# Subtest: vanish affects targeting and noise, persists on reconnect and expires exactly: minotaur-room-a
+ok 612 - vanish affects targeting and noise, persists on reconnect and expires exactly: minotaur-room-a
+  ---
+  duration_ms: 13.2179
+  type: 'test'
+  ...
+# Subtest: Grandfather room pulse includes self and downed players without revival: minotaur-room-a
+ok 613 - Grandfather room pulse includes self and downed players without revival: minotaur-room-a
+  ---
+  duration_ms: 12.9359
+  type: 'test'
+  ...
+# Subtest: Teenager distraction and Librarian silence alter movement consumers: minotaur-room-a
+ok 614 - Teenager distraction and Librarian silence alter movement consumers: minotaur-room-a
+  ---
+  duration_ms: 7.9042
+  type: 'test'
+  ...
+# Subtest: shared reveal, audio mute and item cleanse are visible in peer snapshots: minotaur-room-a
+ok 615 - shared reveal, audio mute and item cleanse are visible in peer snapshots: minotaur-room-a
+  ---
+  duration_ms: 11.7177
+  type: 'test'
+  ...
+# Subtest: dropping a held effect item removes its benefit until a new use: minotaur-room-a
+ok 616 - dropping a held effect item removes its benefit until a new use: minotaur-room-a
+  ---
+  duration_ms: 34.6336
+  type: 'test'
+  ...
+# Subtest: walking beads validate movement before charging and retry exactly once: minotaur-room-b
+ok 617 - walking beads validate movement before charging and retry exactly once: minotaur-room-b
+  ---
+  duration_ms: 13.1481
+  type: 'test'
+  ...
+# Subtest: Night Owl, worn Kippah and phase dread protection route actual damage: minotaur-room-b
+ok 618 - Night Owl, worn Kippah and phase dread protection route actual damage: minotaur-room-b
+  ---
+  duration_ms: 8.1091
+  type: 'test'
+  ...
+# Subtest: Barista food trigger emits once and shortens an older finale channel: minotaur-room-b
+ok 619 - Barista food trigger emits once and shortens an older finale channel: minotaur-room-b
+  ---
+  duration_ms: 9.7174
+  type: 'test'
+  ...
+# Subtest: vanish affects targeting and noise, persists on reconnect and expires exactly: minotaur-room-b
+ok 620 - vanish affects targeting and noise, persists on reconnect and expires exactly: minotaur-room-b
+  ---
+  duration_ms: 7.1841
+  type: 'test'
+  ...
+# Subtest: Grandfather room pulse includes self and downed players without revival: minotaur-room-b
+ok 621 - Grandfather room pulse includes self and downed players without revival: minotaur-room-b
+  ---
+  duration_ms: 8.7227
+  type: 'test'
+  ...
+# Subtest: Teenager distraction and Librarian silence alter movement consumers: minotaur-room-b
+ok 622 - Teenager distraction and Librarian silence alter movement consumers: minotaur-room-b
+  ---
+  duration_ms: 6.3853
+  type: 'test'
+  ...
+# Subtest: shared reveal, audio mute and item cleanse are visible in peer snapshots: minotaur-room-b
+ok 623 - shared reveal, audio mute and item cleanse are visible in peer snapshots: minotaur-room-b
+  ---
+  duration_ms: 10.2323
+  type: 'test'
+  ...
+# Subtest: dropping a held effect item removes its benefit until a new use: minotaur-room-b
+ok 624 - dropping a held effect item removes its benefit until a new use: minotaur-room-b
+  ---
+  duration_ms: 32.3888
+  type: 'test'
+  ...
+# Subtest: advancing clock uses one transaction instant for D216, cooldown and timed effects; retries charge once
+ok 625 - advancing clock uses one transaction instant for D216, cooldown and timed effects; retries charge once
+  ---
+  duration_ms: 15.0084
+  type: 'test'
+  ...
+# Subtest: world opaque plans continue to reject forgery, stale time and reuse
+ok 626 - world opaque plans continue to reject forgery, stale time and reuse
+  ---
+  duration_ms: 4.8626
+  type: 'test'
+  ...
+# Subtest: world adapter wires runtime state and effects in minotaur-room-a
+ok 627 - world adapter wires runtime state and effects in minotaur-room-a
+  ---
+  duration_ms: 7.3189
+  type: 'test'
+  ...
+# Subtest: world adapter wires runtime state and effects in minotaur-room-b
+ok 628 - world adapter wires runtime state and effects in minotaur-room-b
+  ---
+  duration_ms: 4.7849
+  type: 'test'
+  ...
+# Subtest: DEV command schema is explicit, typed, and validates subjects before mutation
+ok 629 - DEV command schema is explicit, typed, and validates subjects before mutation
+  ---
+  duration_ms: 4.2751
+  type: 'test'
+  ...
+# Subtest: D67 wear, monster targeting and crossing events consume only their typed hooks
+ok 630 - D67 wear, monster targeting and crossing events consume only their typed hooks
+  ---
+  duration_ms: 6.3798
+  type: 'test'
+  ...
+# Subtest: anchor items validate the actor position and door wards before charging
+ok 631 - anchor items validate the actor position and door wards before charging
+  ---
+  duration_ms: 4.5352
+  type: 'test'
+  ...
+# Subtest: profession vanish, room silence, and monster distraction are honored through expiry
+ok 632 - profession vanish, room silence, and monster distraction are honored through expiry
+  ---
+  duration_ms: 5.9869
+  type: 'test'
+  ...
+# Subtest: temporary clear resets active world fixtures but preserves per-haunt item use progress
+ok 633 - temporary clear resets active world fixtures but preserves per-haunt item use progress
+  ---
+  duration_ms: 3.8023
+  type: 'test'
+  ...
+# Subtest: world restoration shares profession healing bonuses and leaves Barista trigger to runtime once
+ok 634 - world restoration shares profession healing bonuses and leaves Barista trigger to runtime once
+  ---
+  duration_ms: 17.1373
+  type: 'test'
+  ...
+# Subtest: all world mutations reject terminal lifecycle and monster fixtures reject unknown nodes
+ok 635 - all world mutations reject terminal lifecycle and monster fixtures reject unknown nodes
+  ---
+  duration_ms: 4.3383
+  type: 'test'
+  ...
+1..635
+# tests 635
+# suites 0
+# pass 635
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 32890.5468

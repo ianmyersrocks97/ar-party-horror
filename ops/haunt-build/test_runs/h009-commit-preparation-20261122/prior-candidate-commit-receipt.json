@@ -1,0 +1,45 @@
+{
+  "schema": "haunt-local-candidate-receipt/1",
+  "at": "2026-11-22T07:20:11.308253+00:00",
+  "workspace": "D:\\AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "commit": "9f66ad825ebefaf6e9d3cb397d92e442134805b0",
+  "previousCommit": "1925aef6dbd7154d79070fe49889888c25883c72",
+  "scope": "P008 Fisherman T1/T2 in-app quiet rest consumer; T3 heartbeat pending",
+  "registry": {
+    "itemTypes": 77,
+    "placements": 104,
+    "professions": 38,
+    "finaleSlices": 11
+  },
+  "review": "ops/haunt-build/reviews/sol-fisherman-consumer-retest.json",
+  "reviewSha256": "574db6bdd9164378a729466935b24587f232b3d0dc39c09a5aa01d2ebfda0609",
+  "actualCommittedChecks": [
+    {
+      "scope": "All committed tracked content nonbrowser tests; isolated unimported Queen/D56 excluded",
+      "tests": 635,
+      "passed": 635,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/fisherman-commit-semantic-rrjAUf/result.json",
+      "sha256": "d5045d6f4397a68322f47207ec47ba274aac6e95efec48e0959d4c52ae0189cd",
+      "sourceChanges": [],
+      "commit": "9f66ad825ebefaf6e9d3cb397d92e442134805b0"
+    },
+    {
+      "scope": "Both390px phone layouts: Fisherman, player support, spatial items, Programmer, Hunter, Tattoo and scenario limits; emulated, not physical phone",
+      "tests": 16,
+      "passed": 16,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/fisherman-commit-phone-pib6db/result.json",
+      "sha256": "0979e373817de1a4b61967ab5e7bc6c24b594f925f39d0b066638d83d6dc191c",
+      "sourceChanges": [],
+      "commit": "9f66ad825ebefaf6e9d3cb397d92e442134805b0"
+    }
+  ],
+  "integrationReceipt": "ops/haunt-build/reviews/root-fisherman-integration.json",
+  "evidencePreservation": "ops/haunt-build/test_runs/p008-postcommit-phone-preservation-20261122/preservation.json",
+  "limits": [
+    "Grok ENV_BLOCKED; 0 SYSTEM_VERIFIED; no fabricated earned per-entry proof.",
+    "No persistent preview restart, push, public release or physical-phone verification."
+  ]
+}

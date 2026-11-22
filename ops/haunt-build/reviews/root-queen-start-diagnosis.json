@@ -1,0 +1,29 @@
+{
+  "schema": "haunt-build/queen-start-consumer-diagnosis/1",
+  "at": "2026-11-22T06:31:29.400382+00:00",
+  "head": "ea63016e2c5111b54643fd59a84c155520447317",
+  "command": [
+    "node",
+    "--test",
+    "--test-concurrency=1",
+    "--test-reporter=tap",
+    "D:\\AR-Party-Horror\\ops\\haunt-build\\reviews\\root-queen-start-probe.cjs"
+  ],
+  "exitCode": 0,
+  "logSha256": "1471abdceb8190112af859c341f10594910ee278a3dce3f6dadc03aa380c8ddb",
+  "sourceHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs": "034c9ee87567c23d8438ff1c16a10b01eff2571e1eea17114dee27dd83fe3c87",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "11df1bd020c94522a95448f33e6dc83eec19063b22e7e380d7c27fb664f92602",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "f16ac0734e24163e676927ea0993ea6d2f992be138ef50b7a9537442da3c35da",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62"
+  },
+  "findings": [
+    "Actual HTTP joins produce UUID participant identities. Queen is absent from catalog; actual start rejects Unknown scenario.",
+    "Even if trusted catalog/start handoff is supplied, Web.start rejects because canonical fixture expects Taken p1. Normal phone participants cannot be p1."
+  ],
+  "integrationDecision": "Implement an explicit trusted Queen phase1 vent-only DEV start; retain default full-Web Taken identity requirements and later-stage gates. Do not bind a guessed Taken identity or invent phase completion/survival timing.",
+  "limits": [
+    "Reproduction-only; no production source changed",
+    "No Queen consumer acceptance or Grok claim"
+  ]
+}

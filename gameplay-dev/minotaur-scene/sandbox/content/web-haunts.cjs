@@ -3,6 +3,7 @@
 const Data = require('./web-haunt-definitions.json');
 const Catalog = require('./catalog.cjs');
 const Spatial = require('../contract.cjs');
+const Queen = require('./queen-vent-runtime.cjs');
 const scenarios = Data.scenarios;
 const byId = new Map(scenarios.map(x => [x.id, x]));
 const fixtures = new Map(Data.devFixtures.map(x => [x.fixtureId, x]));
@@ -57,7 +58,15 @@ function validateFixture(rt, f, scenario) {
   if (typeof f.takenActorId !== 'string' || !f.takenActorId || typeof f.trueName !== 'string' || !f.trueName || typeof f.initialMonsterNodeRole !== 'string' || !Catalog.roles.includes(f.initialMonsterNodeRole)) failure('H3 fixture is missing the authoritative identity or named monster node');
 }
 
-function start(rt) {
+function start(rt) { return startForScope(rt, false); }
+function startQueenVent(rt) {
+  if (rt.state.scenarioId !== 'H3-01.the-queen') failure('Queen vent scope requires the Queen scenario');
+  const fixtureId = Queen.fixtureForRoom(rt.room);
+  if (!fixtureId) failure('No approved Queen vent fixture matches this room');
+  rt.state.extensions ||= {}; rt.state.extensions.webHauntFixtureId = fixtureId;
+  return startForScope(rt, true);
+}
+function startForScope(rt, ventOnly) {
   const scenario = scenarioFor(rt);
   if (!scenario) return false;
   if (rt.state.lifecycle !== 'RUNNING') failure('H3 objective can start only in a running scenario');
@@ -68,15 +77,16 @@ function start(rt) {
   if (scenario.branch === 'MULTIPLAYER_MOULT') failure('Multiplayer H3-03 requires a handler-authenticated H3-01 vent seal and phase transition; start the queen route first');
   const participants = Object.values(rt.state.players || {}).filter(p => p.connected && p.health > 0);
   if (participants.length < scenario.minPlayers) failure(`This H3 branch needs ${scenario.minPlayers} connected living participant(s)`);
-  if (!participants.some(p => p.id === fixture.takenActorId)) failure('Authoritative Taken candidate is not a participant in this fixture');
+  if (!ventOnly && !participants.some(p => p.id === fixture.takenActorId)) failure('Authoritative Taken candidate is not a participant in this fixture');
   if (scenario.branch === 'SOLO_NO_TRAITOR' && (participants.length !== 1 || fixture.takenActorId !== participants[0].id || !fixture.directorId)) failure('Solo No Traitor requires its pre-start single-player, source-candidate and Director fixture');
   const initialSeal = false;
-  const roles = { ...scenario.roles };
-  roles['webreel-free'] = fixture.initialMonsterNodeRole;
+  const roles = ventOnly ? { ...Queen.roles } : { ...scenario.roles, ...(scenario.branch === 'MULTIPLAYER_QUEEN' ? Queen.roles : {}) };
+  if (!ventOnly) roles['webreel-free'] = fixture.initialMonsterNodeRole;
   rt.state.objective.roles = { ...(rt.state.objective.roles || {}), ...roles };
   rt.state.extensions ||= {};
   rt.state.extensions.webHaunts = {
     schema: 'web-haunt-state/1', scenarioId: scenario.id, branch: scenario.branch,
+    ...(ventOnly ? { scope: 'QUEEN_VENT_ONLY' } : {}),
     fixtureId: fixture.fixtureId, roomId: fixture.roomId, phase: scenario.phase,
     status: 'ACTIVE', currentMonsterNodeRole: fixture.initialMonsterNodeRole,
     nextMonsterNodeRole: fixture.nextMonsterNodeRole, participants: Object.fromEntries(participants.map(p => [p.id, { status: 'FREE' }])),
@@ -103,10 +113,13 @@ function checkPhaseReporter(rt, reporter, evidence, fromPhase, toPhase) {
 function enterMoult(rt, reporter, evidence) {
   const scenario = scenarioFor(rt), o = webState(rt);
   if (!scenario || scenario.branch !== 'MULTIPLAYER_QUEEN' || !o || o.status !== 'ACTIVE' || o.phase !== 2 || !o.ventSealCompleted) failure('H3-03 requires the live H3-01 run, phase-2 transition and real vent seal');
+  if (o.scope === 'QUEEN_VENT_ONLY') failure('Queen vent-only scope has no later phase');
   checkPhaseReporter(rt, reporter, evidence, 2, 3);
+  Queen.observe(rt);
   const next = byId.get('H3-03.the-moult');
   rt.state.scenarioId = next.id;
   o.scenarioId = next.id; o.branch = next.branch; o.phase = next.phase;
+  Queen.observe(rt);
   emit(rt, 'h3-moult-phase-entered', null, { fromScenarioId: scenario.id, scenarioId: next.id, phase: next.phase, ventSealCompleted: true });
   return rt.snapshot();
 }
@@ -114,28 +127,11 @@ function enterMoult(rt, reporter, evidence) {
 function enterHunter(rt, reporter, evidence) {
   const scenario = scenarioFor(rt), o = webState(rt);
   if (!scenario || scenario.branch !== 'MULTIPLAYER_QUEEN' || !o || o.status !== 'ACTIVE' || o.phase !== 1 || !o.ventSealCompleted) failure('H3 hunter phase requires the H3-01 queen run and completed ward seal');
+  if (o.scope === 'QUEEN_VENT_ONLY') failure('Queen vent-only scope has no later phase');
   checkPhaseReporter(rt, reporter, evidence, 1, 2);
-  o.phase = 2;
+  Queen.observe(rt); o.phase = 2; Queen.observe(rt);
   emit(rt, 'h3-hunter-phase-entered', null, { phase: 2, ventSealCompleted: true, transitionStatus: 'ROOT_HANDLER_PREDICATE_REQUIRED' });
   return rt.snapshot();
-}
-
-function validWard(rt, actorId) {
-  if (typeof rt.hasWard !== 'function') failure('H3-01 needs the root adapter’s source-mapped ward-equipment check');
-  return rt.hasWard(actorId) === true;
-}
-
-function currentVentHold(rt, o) {
-  const hold = held(rt, 'vent-seal').find(h => h.actor === o.ventSealAttempt?.actor);
-  return sameHold(hold, o.ventSealAttempt) ? hold : null;
-}
-
-function clearVentAttempt(rt, reason) {
-  const o = webState(rt), attempt = o?.ventSealAttempt;
-  if (!attempt) return;
-  if (rt.state.objective.holds?.[attempt.actor]?.holdId === attempt.holdId) rt.cancel(attempt.actor);
-  o.ventSealAttempt = null;
-  emit(rt, 'web-vent-seal-interrupted', attempt.actor, { reason });
 }
 
 function tick(rt, now = rt.now()) {
@@ -143,22 +139,7 @@ function tick(rt, now = rt.now()) {
   if (!scenario || !o || o.status !== 'ACTIVE' || rt.state.lifecycle !== 'RUNNING') return;
   finiteNow(now);
   const fixture = fixtureFor(rt);
-  const sealHold = held(rt, 'vent-seal')[0];
-  if (scenario.branch === 'MULTIPLAYER_QUEEN' && !o.ventSealCompleted) {
-    if (!sealHold) clearVentAttempt(rt, 'hold ended');
-    else {
-      const who = rt.state.players[sealHold.actor], validActor = who?.connected && who.health > 0 && who.nodeRole === scenario.roles['vent-seal'];
-      if (!validActor || !validWard(rt, sealHold.actor) || now >= sealHold.lastAt + 1500) {
-        const reason = !validActor ? 'actor left vent or is not living' : 'ward missing or hold expired';
-        if (o.ventSealAttempt) clearVentAttempt(rt, reason);
-        else { rt.cancel(sealHold.actor); emit(rt, 'web-vent-seal-interrupted', sealHold.actor, { reason }); }
-      }
-      else if (!o.ventSealAttempt) {
-        o.ventSealAttempt = { actor: sealHold.actor, holdId: sealHold.holdId, seq: sealHold.seq, startedAt: sealHold.startedAt };
-        emit(rt, 'web-vent-seal-started', sealHold.actor, { holdId: sealHold.holdId, seq: sealHold.seq, durationMs: scenario.sealDurationMs, wardEquipped: true });
-      } else if (!sameHold(sealHold, o.ventSealAttempt)) clearVentAttempt(rt, 'hold identity changed');
-    }
-  }
+  Queen.observe(rt);
   const attempt = o.freezeAttempt;
   if (attempt) {
     const target = rt.state.players[attempt.targetId], record = o.participants[attempt.targetId];
@@ -169,6 +150,7 @@ function tick(rt, now = rt.now()) {
       emit(rt, 'h3-freeze-beam-cancelled', attempt.targetId, { reason: !los ? 'line of sight broken' : 'target moved, disconnected, downed, or changed state' });
     } else if (now - attempt.startedAt >= attempt.durationMs) {
       record.status = 'FROZEN'; record.frozenAt = now; o.freezeAttempt = null;
+      Queen.observe(rt);
       require('./profession-action-runtime.cjs').interruptFisherman(rt, attempt.targetId, 'action', now);
       rt.cancel(attempt.targetId);
       emit(rt, 'h3-player-frozen', attempt.targetId, { durationMs: attempt.durationMs, phase: o.phase });
@@ -184,11 +166,13 @@ function confirm(rt, actorId, hold) {
   const live = rt.state.objective?.holds?.[actorId];
   if (!sameHold(live, hold)) return false;
   freePlayer(rt, actorId);
-  if (live.role === 'vent-seal' && scenario.branch === 'MULTIPLAYER_QUEEN') {
-    if (!validWard(rt, actorId) || live.nodeRole !== scenario.roles['vent-seal'] || !sameHold(live, o.ventSealAttempt) || now - live.startedAt < scenario.sealDurationMs || now >= live.lastAt + 1500) return false;
-    o.ventSealCompleted = true; o.ventSealAttempt = null;
-    rt.cancel(actorId);
-    emit(rt, 'web-vent-sealed', actorId, { durationMs: scenario.sealDurationMs, roomId: o.roomId, nodeRole: live.nodeRole });
+  if (['vent-seal','queen-door'].includes(live.role) && scenario.branch === 'MULTIPLAYER_QUEEN') {
+    const result = Queen.confirm(rt, { actorId, holdId: live.holdId, seq: live.seq });
+    if (!result) return false;
+    // Clear both held inputs before a fallible observer; sealing is already committed.
+    for (const [id, h] of Object.entries(rt.state.objective.holds)) if (['vent-seal','queen-door'].includes(h.role)) delete rt.state.objective.holds[id];
+    Queen.observe(rt);
+    emit(rt, result.event.type, result.event.actor, result.event.data);
     return true;
   }
   if (live.role === `thaw-touch:${actorId}`) {
@@ -219,6 +203,7 @@ function freePlayersAtMirror(rt, o, mirrorRole) {
 function action(rt, actorId, actionName) {
   const scenario = scenarioFor(rt), o = webState(rt);
   if (!scenario || !o || o.status !== 'ACTIVE' || rt.state.lifecycle !== 'RUNNING') failure('H3 action is unavailable');
+  if (o.scope === 'QUEEN_VENT_ONLY') failure('Queen vent-only scope supports the paid seal and two holds');
   const now = finiteNow(rt.now()), fixture = fixtureFor(rt);
   if (typeof actionName !== 'string' || actionName.length > 120) failure('Invalid H3 action');
   tick(rt, now);
@@ -245,6 +230,7 @@ function action(rt, actorId, actionName) {
     if (!Catalog.roles.includes(monsterNode) || !fixture.nodes[monsterNode]) failure('Monster has no valid named node');
     require('./profession-action-runtime.cjs').interruptFisherman(rt, targetId, 'action', now);
     rt.cancel(targetId); target.nodeRole = monsterNode; status.status = 'WEB_REELED'; status.webReeledAt = now; status.webReeledFrom = fromNodeRole;
+    Queen.observe(rt);
     emit(rt, 'h3-web-reel-captured', targetId, { by: actorId, currentMonsterNodeRole: monsterNode, fromNodeRole: status.webReeledFrom });
     return rt.snapshot();
   }
@@ -255,6 +241,7 @@ function action(rt, actorId, actionName) {
     if (targetId === actorId || !status || status.status !== 'WEB_REELED') failure('A different free teammate must tap a Web-Reel target');
     if (p.nodeRole !== target.nodeRole) failure('The free teammate must reach the Web-Reel target at its actual node');
     status.status = 'FREE'; delete status.webReeledAt; delete status.webReeledFrom;
+    Queen.observe(rt);
     emit(rt, 'h3-web-reel-freed', targetId, { helperId: actorId, atNodeRole: p.nodeRole });
     return rt.snapshot();
   }
@@ -333,4 +320,19 @@ function action(rt, actorId, actionName) {
   failure('Unknown H3 action');
 }
 
-module.exports = { data: Data, scenarios, owns, start, createPhaseReporter, enterHunter, enterMoult, tick, confirm, action, validateFixture };
+function validateCheckpoint(state, room) {
+  const o = state.extensions?.webHaunts;
+  if (!o) { if (state.scenarioId === 'H3-01.the-queen' && state.lifecycle !== 'READY') failure('Missing Queen checkpoint state'); return true; }
+  const scenario = byId.get(state.scenarioId), fixture = fixtures.get(o.fixtureId);
+  if (!scenario || o.schema !== 'web-haunt-state/1' || o.scenarioId !== state.scenarioId || o.branch !== scenario.branch || !fixture || state.extensions.webHauntFixtureId !== fixture.fixtureId || o.roomId !== state.roomId || state.physicalRoomId !== undefined && state.physicalRoomId !== state.roomId || typeof o.ventSealCompleted !== 'boolean' || o.ventSealAttempt !== null || !['ACTIVE','BANISHED'].includes(o.status) || !Array.isArray(o.evidence)) failure('Invalid H3 checkpoint state');
+  validateFixture({ state, room }, fixture, scenario);
+  if (!o.participants || Array.isArray(o.participants) || Object.entries(o.participants).some(([id,p]) => !state.players[id] || !p || !['FREE','FROZEN','WEB_REELED'].includes(p.status)) || Object.keys(o.participants).length < scenario.minPlayers) failure('Invalid H3 checkpoint participants');
+  if (o.scope !== undefined && o.scope !== 'QUEEN_VENT_ONLY') failure('Invalid H3 checkpoint scope');
+  if (o.scope === 'QUEEN_VENT_ONLY') {
+    if (state.scenarioId !== 'H3-01.the-queen' || o.phase !== 1 || o.status !== 'ACTIVE' || Queen.fixtureForRoom(room) !== fixture.fixtureId || JSON.stringify(state.objective.roles) !== JSON.stringify(Queen.roles) || o.evidence.length || o.nameCandidateId !== null || o.nameCorrect !== false || o.beastTier !== 0 || o.directorId !== null) failure('Invalid Queen vent-only checkpoint');
+  } else if (!o.participants[fixture.takenActorId] || !(scenario.branch === 'MULTIPLAYER_QUEEN' ? [1,2] : [3]).includes(o.phase)) failure('Invalid full H3 checkpoint identity or phase');
+  if (Object.hasOwn(state, 'queenVent') || ['receipt','token','pending','queenVent'].some(key => Object.hasOwn(o,key)) || Object.values(state.players).some(p => Object.hasOwn(p,'queenVent'))) failure('Queen checkpoint cannot contain private attempt authority');
+  return true;
+}
+
+module.exports = { data: Data, scenarios, owns, start, startQueenVent, validateCheckpoint, createPhaseReporter, enterHunter, enterMoult, tick, confirm, action, validateFixture };

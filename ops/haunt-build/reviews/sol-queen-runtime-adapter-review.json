@@ -1,0 +1,150 @@
+{
+  "schema": "sol-queen-runtime-adapter-review/v1",
+  "at": "2026-11-22T06:23:16.448846+00:00",
+  "reviewer": "Sol independent requirements/API reviewer; existing authorized lane",
+  "verdict": "ACCEPTED_SCOPED_ISOLATED_ADAPTER_WITH_REQUIRED_CALLSITE_CONTRACT",
+  "findings": [],
+  "workspace": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "headBefore": "ea63016e2c5111b54643fd59a84c155520447317",
+    "headAfter": "ea63016e2c5111b54643fd59a84c155520447317"
+  },
+  "scope": "H009 isolated Queen paid vent-seal adapter and canonical representative runtime fixtures only. No shared runtime/catalog/Web/UI consumer or full-haunt acceptance.",
+  "candidate": {
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.cjs": "725a47bfd123d5f071ee8b46f2073d3c0596fe424d973177d69979da8134c555",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.test.cjs": "6e0482539b38fb7602c9539bdfa129b2f65fcd6a348e83ec5853c73fc68f1682"
+  },
+  "sourceTrace": [
+    {
+      "file": "sim/part2/hidden_files/gap-lane-06-space-axis-fleshed-20261110.md",
+      "line": 60,
+      "clause": "Vent anchor ward plus still hold5s while another player holds door; no source timer duration invented."
+    },
+    {
+      "file": "sim/part2/hidden_files/gap-lane-06-space-axis-fleshed-20261110.md",
+      "line": 105,
+      "clause": "Holy Water/Zamzam vent sealing is explicit HS mapping. E50 inference does not authorize another registered adapter item."
+    },
+    {
+      "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "line": 59,
+      "clause": "D02 Holy Water2uses,10Sanity,20sCD; contextual vent application only, no whole-item curse-cleansing acceptance."
+    },
+    {
+      "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "line": 80,
+      "clause": "D23 Zamzam same exact source costs/uses/CD."
+    }
+  ],
+  "acceptedClauses": [
+    "Both canonical rooms and both D02/D23: one use and10Sanity charged exactly once; readyAt=paidAt+20000. No generic precharge.",
+    "Distinct connected living FREE vent-sealer and door-holder at fixed named anchors in one physical room; source5s begins at max(payment, both hold starts).",
+    "Opaque Q receipt remains private WeakMap data; JSON/state/runtime copies cannot recreate authority. Private active boolean contains no token.",
+    "Exact current Queen phase1 schema/branch/scenario/fixture and role mapping gated before payment and after Q.confirm tick.",
+    "hold/participant/item/room/state/phase identity and continuous live exclusive1500ms leases fail closed when observed;1499 renewal works,1500 cannot be revived.",
+    "24 both-room post-tick context, identity, lifecycle, hold, phase, role and non-writable outcome mutations returnfalse without seal.",
+    "Ordinary advancing clock completion succeeds before final lease expiry and rejects at exact expiry; no literal clock equality rule.",
+    "ventSealCompleted=true persists before returning completed/event descriptor. Event callback is not invoked by adapter; downstream descriptor dispatch failure cannot double-charge or duplicate confirmation.",
+    "Reset and process-style restore lose private authority while preserving paid stock/Sanity/CD. Source phase is unchanged after seal."
+  ],
+  "actualExecution": {
+    "focused": {
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.test.cjs"
+      ],
+      "passed": 24,
+      "failed": 0,
+      "exitCode": 0
+    },
+    "independent": {
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "ops/haunt-build/reviews/sol-queen-runtime-adapter-probe.cjs"
+      ],
+      "groups": 14,
+      "passed": 14,
+      "failed": 0,
+      "exitCode": 0,
+      "counts": {
+        "sourceItemRoomPositiveCases": 4,
+        "postTickMutationRejections": 24,
+        "observedInvalidationCases": 20,
+        "advancingClockFinalExpiryCases": 6
+      }
+    },
+    "harnessHistory": "No failed executed harness/test run. Prior to first execution corrected new probe expiry fixture from6500 to7500 because latest renewal is6000; no source assertions weakened."
+  },
+  "requiredIntegrationContract": [
+    "Root must dispatch only exact trusted phase1 Queen fixture and contextual queen-vent:<doorActorId> D02/D23 target. Never accept a client hasWard boolean or generic label as source authority.",
+    "Immediately after paid apply returns, root records command signature and cached payment result in its retry ledger before any fallible event, snapshot, serialization or response. Direct adapter invocation itself is not a command retry ledger.",
+    "Observe immediately before AND after every trusted hold begin/renew/release/cancel, tick, movement, participant connection/health/status, room/phase/lifecycle mutation. Q.confirm invokes rt.tick, so that native tick must be bracketed too. Missed change-and-return cannot be reconstructed by snapshots.",
+    "After successful confirm, persist command retry signature then emit descriptor. Outcome is already committed by adapter. Do not infer automatic phase/haunt advance or source-unset survival/thaw timers.",
+    "Projection helper is redacted but not authentication: root must restrict to current-epoch authenticated connected viewer. Anonymous/stale-epoch HTTP behavior is not implemented by this isolated module.",
+    "On restore preserve paid stock/Sanity/CD, cancel native holds, and do not rebuild receipt from serialized data. Existing directQ APIs are trusted server capabilities, never exposed as client endpoints.",
+    "Snapshot/confirm may revoke an invalid private attempt; new paid attempt after interruption is intentional with no refund."
+  ],
+  "pending": [
+    "Shared runtime/catalog/Web command integration and public current-epoch API/UI consumers",
+    "Root observer hooks, command ledger/save/restore integration and actual phone evidence",
+    "No physical AR stillness/door sensor proof",
+    "No Queen survival timer source duration, automatic phase reporter or full Queen win acceptance",
+    "D129 contextual mapping remains unapproved here"
+  ],
+  "freeze": {
+    "watchedFiles": 12,
+    "beforeSha256": {
+      "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.cjs": "725a47bfd123d5f071ee8b46f2073d3c0596fe424d973177d69979da8134c555",
+      "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.test.cjs": "6e0482539b38fb7602c9539bdfa129b2f65fcd6a348e83ec5853c73fc68f1682",
+      "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.cjs": "d99b75775b8a24705438642c4343738438cddf6321a9fa117a133984a038ae27",
+      "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.test.cjs": "15c3567f146aa72da37f7fd92a91613a860fa88df3796dd32aff2d659dc92a64",
+      "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.json": "571fa69a318838e427834d76b29a8ef0baae08cd7fb6292a89d58d4ff26fc891",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62",
+      "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+      "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+      "ops/haunt-build/reviews/terra-queen-runtime-adapter.json": "26bf96f3a3423be30209e70184e10b632717f7bea11080cd401cf7af91a09ce0",
+      "ops/haunt-build/reviews/sol-queen-vent-module-retest.json": "7cd4745ea234d8c0d5c76899f8f2c32027d3e2c980b85ac8ce6b3a348397dc27",
+      "sim/part2/hidden_files/gap-lane-06-space-axis-fleshed-20261110.md": "88516c8b3ac6e0f72263e2df4fd950e5ebab37ae67ee88c95fd6aaa802f7a664",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+    },
+    "afterSha256": {
+      "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.cjs": "725a47bfd123d5f071ee8b46f2073d3c0596fe424d973177d69979da8134c555",
+      "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.test.cjs": "6e0482539b38fb7602c9539bdfa129b2f65fcd6a348e83ec5853c73fc68f1682",
+      "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.cjs": "d99b75775b8a24705438642c4343738438cddf6321a9fa117a133984a038ae27",
+      "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.test.cjs": "15c3567f146aa72da37f7fd92a91613a860fa88df3796dd32aff2d659dc92a64",
+      "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.json": "571fa69a318838e427834d76b29a8ef0baae08cd7fb6292a89d58d4ff26fc891",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62",
+      "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+      "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+      "ops/haunt-build/reviews/terra-queen-runtime-adapter.json": "26bf96f3a3423be30209e70184e10b632717f7bea11080cd401cf7af91a09ce0",
+      "ops/haunt-build/reviews/sol-queen-vent-module-retest.json": "7cd4745ea234d8c0d5c76899f8f2c32027d3e2c980b85ac8ce6b3a348397dc27",
+      "sim/part2/hidden_files/gap-lane-06-space-axis-fleshed-20261110.md": "88516c8b3ac6e0f72263e2df4fd950e5ebab37ae67ee88c95fd6aaa802f7a664",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+    },
+    "changes": [],
+    "excluded": "Concurrent I008 shared runtime/catalog/world/app/checkpoint edits and isolated P008 repair are not imported by these minimal fixtures and are outside this freeze.",
+    "watchFinishedNotifiedBeforeSeal": true
+  },
+  "evidence": {
+    "probe": {
+      "path": "ops/haunt-build/reviews/sol-queen-runtime-adapter-probe.cjs",
+      "sha256": "44a819bd1cd7918f19ab35bb2e12ec48768df34ef8033081055e4a2bb7cbdae1"
+    },
+    "rawCommandLog": {
+      "path": "ops/haunt-build/reviews/sol-queen-runtime-adapter-command.log",
+      "sha256": "0f7c1bf41f9d7fb9b028cd0d6ec881aee8178b9442088bef9024d69223b77c5d"
+    }
+  },
+  "limits": [
+    "Grok ENV_BLOCKED; no Grok/SYSTEM_VERIFIED/full-haunt promotion",
+    "No gameplay/test/queue/service edits or historical evidence changes by reviewer"
+  ]
+}

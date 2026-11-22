@@ -1,48 +1,45 @@
 {
-  "schema": "haunt-build/local-candidate-receipt/1",
-  "at": "2026-11-22T06:51:09.072579+00:00",
+  "schema": "haunt-local-candidate-receipt/1",
+  "at": "2026-11-22T07:20:11.308253+00:00",
+  "workspace": "D:\\AR-Party-Horror",
   "branch": "build/haunt-full-roster-20261121",
-  "commit": "1925aef6dbd7154d79070fe49889888c25883c72",
-  "batch": "I008",
+  "commit": "9f66ad825ebefaf6e9d3cb397d92e442134805b0",
+  "previousCommit": "1925aef6dbd7154d79070fe49889888c25883c72",
+  "scope": "P008 Fisherman T1/T2 in-app quiet rest consumer; T3 heartbeat pending",
   "registry": {
     "itemTypes": 77,
     "placements": 104,
-    "professions": 37,
+    "professions": 38,
     "finaleSlices": 11
   },
-  "checks": [
+  "review": "ops/haunt-build/reviews/sol-fisherman-consumer-retest.json",
+  "reviewSha256": "574db6bdd9164378a729466935b24587f232b3d0dc39c09a5aa01d2ebfda0609",
+  "actualCommittedChecks": [
     {
-      "scope": "600 nonbrowser and29 legacy browser checks",
-      "tests": 629,
-      "passed": 629,
+      "scope": "All committed tracked content nonbrowser tests; isolated unimported Queen/D56 excluded",
+      "tests": 635,
+      "passed": 635,
       "failed": 0,
-      "evidence": "ops/haunt-build/test_runs/player-support-commit-semantic-ZN4NBU/result.json",
-      "sha256": "15658b831138a68b685e9eaa985b35ac7afa31cef9ed1e1128b45f88011624ae",
+      "evidence": "ops/haunt-build/test_runs/fisherman-commit-semantic-rrjAUf/result.json",
+      "sha256": "d5045d6f4397a68322f47207ec47ba274aac6e95efec48e0959d4c52ae0189cd",
       "sourceChanges": [],
-      "commit": "1925aef6dbd7154d79070fe49889888c25883c72"
+      "commit": "9f66ad825ebefaf6e9d3cb397d92e442134805b0"
     },
     {
-      "scope": "14 emulated390px phone checks across both room layouts; not physicalphone",
-      "tests": 14,
-      "passed": 14,
+      "scope": "Both390px phone layouts: Fisherman, player support, spatial items, Programmer, Hunter, Tattoo and scenario limits; emulated, not physical phone",
+      "tests": 16,
+      "passed": 16,
       "failed": 0,
-      "evidence": "ops/haunt-build/test_runs/player-support-commit-phone-SUMVZf/result.json",
-      "sha256": "07d8a2a15f2a62ed173a96d4e4bb3b1ea4306d20b5a99db4bfad1e45bccf2426",
+      "evidence": "ops/haunt-build/test_runs/fisherman-commit-phone-pib6db/result.json",
+      "sha256": "0979e373817de1a4b61967ab5e7bc6c24b594f925f39d0b066638d83d6dc191c",
       "sourceChanges": [],
-      "commit": "1925aef6dbd7154d79070fe49889888c25883c72"
+      "commit": "9f66ad825ebefaf6e9d3cb397d92e442134805b0"
     }
   ],
-  "reviews": [
-    "ops/haunt-build/reviews/sol-player-support-consumer-review.json",
-    "ops/haunt-build/reviews/terra-player-support-browser.json"
-  ],
-  "evidencePreservation": [
-    "ops/haunt-build/test_runs/i008-postcommit-phone-preservation-20261122/preservation.json",
-    "ops/haunt-build/test_runs/i008-legacy-browser-preservation-20261122/summary.json"
-  ],
-  "scope": "D202 teammate Sanity/rally panic guard; D245 exactly one self curse removal.",
-  "systemVerified": 0,
-  "grok": "ENV_BLOCKED",
-  "live": false,
-  "preview": "APPROVAL_BLOCKED; persistent preview/public unchanged"
+  "integrationReceipt": "ops/haunt-build/reviews/root-fisherman-integration.json",
+  "evidencePreservation": "ops/haunt-build/test_runs/p008-postcommit-phone-preservation-20261122/preservation.json",
+  "limits": [
+    "Grok ENV_BLOCKED; 0 SYSTEM_VERIFIED; no fabricated earned per-entry proof.",
+    "No persistent preview restart, push, public release or physical-phone verification."
+  ]
 }

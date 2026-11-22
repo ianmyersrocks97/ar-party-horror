@@ -1,6 +1,6 @@
 # HAUNT full-roster local build
 
-Current 2026-11-22T07:14:38.110055+00:00: local base1925aef; P008 Fisherman T1/T2 passes151 focused tests,13 independent groups and635 broad nonbrowser checks with unchanged source. Sol repair retest accepted; final committed phone proof pending. Registry77types/104placements/38professions/11finales. H009 Queen consumer next; I009 D56 review requests repair.
+Current 2026-11-22T07:20:11.308253+00:00: local candidate9f66ad8 adds P008 Fisherman T1/T2 and passes635 committed nonbrowser checks plus16 emulated phone checks with unchanged source.190 historical phone artifacts restored exactly. Registry77types/104placements/38professions/11finales. Root starts H009 Queen consumer; I009 D56 repair next.
 
 0 SYSTEM_VERIFIED. Grok ENV_BLOCKED; no push, persistent activation or physical-phone claim.
 

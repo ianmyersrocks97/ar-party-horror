@@ -1,0 +1,34 @@
+{
+  "at": "2026-11-22T08:04:26.328Z",
+  "routing": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Independently retest frozen Queen callback v2 through actual runtime/command/HTTP/checkpoint. Verify unchanged original27 + residual28 probes and focused186; bounded fresh positive ordinary payment/holds and negative pre-debit identity/context variants only. No edits to gameplay.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching (no match)\",\n    \"latencyMs\": 0.21309999749064445,\n    \"throughput\": \"4693 routes/s\"\n  },\n  \"matchedPattern\": \"no-match-default\",\n  \"matched\": false,\n  \"reason\": \"no-match-default\",\n  \"note\": \"No keyword or learned pattern matched.\",\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"testing-task\",\n      \"score\": 0.34\n    },\n    {\n      \"pattern\": \"performance-task\",\n      \"score\": 0.3\n    },\n    {\n      \"pattern\": \"frontend-task\",\n      \"score\": 0.23\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"coder\",\n    \"confidence\": 0.3,\n    \"reason\": \"Nothing matched; default suggestion only. No keyword or learned pattern matched.\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"researcher\",\n      \"confidence\": 0.2,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.1,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": null,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"coder\",\n      \"researcher\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"sonnet\",\n  \"confidence\": 0.8229073313733503,\n  \"uncertainty\": 0,\n  \"complexity\": 0.4181642857142857,\n  \"reasoning\": \"Complexity: 42% | Confidence: 82% | Model: sonnet - Balanced capability and cost | Cost: 0.2x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"opus\",\n      \"score\": 0.6272464285714285\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.16367142857142858\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 133.40000063180923,\n  \"costMultiplier\": 0.2,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "actual": {
+    "worker": "/root/sol_contracts",
+    "model": "gpt-6.1-sol",
+    "reason": "Reuse existing authorized independent reviewer; heuristic routing does not change provider/spend."
+  }
+}

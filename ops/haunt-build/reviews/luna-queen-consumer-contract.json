@@ -1,0 +1,94 @@
+{
+  "schema": "h009-queen-consumer-contract/1",
+  "task": "H009-Queen-actual-consumer-integration-contract",
+  "workspace": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "7bd0d39077c5da0e405d5db3e30dd7509b1779c6",
+  "readOnly": true,
+  "verdict": "The accepted Queen module is a sound standalone paid receipt predicate, but no current runtime start path can activate H3-01 and no phone item/door-hold/receipt consumer exists. Root integration must be restricted to an explicit source-backed DEV Queen fixture; phase reporters and survival-timer completion remain pending dependencies.",
+  "source": {
+    "l06": {
+      "path": "sim/part2/hidden_files/gap-lane-06-space-axis-fleshed-20261110.md",
+      "sha256": "88516c8b3ac6e0f72263e2df4fd950e5ebab37ae67ee88c95fd6aaa802f7a664",
+      "line": 60,
+      "text": "H3-1 'The Hive Wakes' win: seal the vent hive anchor (ward + hold still 5s while another holds the door), or survive with >=1 free player until the timer ends."
+    },
+    "master": {
+      "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "rows": [
+        { "id": "D02", "line": 59, "rowSha256": "1fd430edd5499e2890df1e146d5e60704dc28fa87ac9faf82f17108cf23d4d5c", "text": "| D02 | Holy Water | Catholic | Splash purify one anchor, clear a curse on it. | 2 | Instant / 20s | 10 | Demon, Ghost / A6 | Demon, ghost, cursed door | Canonical D1 Blessing Water | Blessed water is sprinkled to bless and cleanse, so splashing it to purify a cursed spot is the same gesture. |" },
+        { "id": "D23", "line": 80, "rowSha256": "b260a2cd8d0163151317d2f5b702a3989b4fbba75001e748c9733c1a79127da3", "text": "| D23 | Zamzam Water | Muslim | Purify one anchor / clear a curse, same as Holy Water. | 2 | Instant / 20s | 10 | Demon, Ghost / A6 | Demon, ghost, cursed door | Reskin of D02 Holy Water (D1) | Zamzam water is drunk and used for blessing from the well of Hagar and Ishmael, so water that purifies a cursed spot is the same blessing. |" }
+      ]
+    },
+    "fixtureDefinition": {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json",
+      "sha256": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62",
+      "h3Queen": "H3-01.the-queen, branch MULTIPLAYER_QUEEN, phase 1, roles vent-seal:mouth and mirror-caller:spine, explicit devFixtures web-h3-dev-room-a-v1/web-h3-dev-room-b-v1 (fixtureOnly and simulated). phaseCompletionPredicates is null/PENDING_DEPENDENCY; no fixture stage field or fixture-selection producer is present in the server/app route."
+    }
+  },
+  "acceptedModule": {
+    "path": "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.cjs",
+    "sha256": "d99b75775b8a24705438642c4343738438cddf6321a9fa117a133984a038ae27",
+    "dataPath": "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.json",
+    "dataSha256": "571fa69a318838e427834d76b29a8ef0baae08cd7fb6292a89d58d4ff26fc891",
+    "api": {
+      "applyWard": "applyWard(rt,{actorId,doorActorId,itemId}) -> opaque receipt",
+      "observe": "observe(rt,receipt) -> current-authority boolean; it permanently revokes on failed identity/context/hold/clock validation",
+      "confirm": "confirm(rt,receipt) calls rt.tick() then samples final context; true once only after two distinct valid holds overlap for 5,000ms",
+      "reset": "reset(rt) revokes the runtime's active receipt; no refund"
+    },
+    "payment": "D02/D23 only; validates canonical owned inventory instance, readyAt, remaining uses, Sanity, distinct connected living FREE users at mouth/tribute-door and approved fixture/layout. Atomically charges one use, 10 Sanity, and sets item cooldown to 20,000ms. No separate ward expiry is invented.",
+    "receiptAuthority": "Process-local WeakMaps; receipt token is opaque and is not part of JSON state. No state flag, event, or client boolean can recreate authority.",
+    "limit": "Standalone simulated fixture predicate only. Confirm true does not itself publish Web.ventSealCompleted, complete a Queen stage, or authorize a phase transition."
+  },
+  "independentRetest": {
+    "path": "ops/haunt-build/reviews/sol-queen-vent-module-retest.json",
+    "sha256": "7cd4745ea234d8c0d5c76899f8f2c32027d3e2c980b85ac8ce6b3a348397dc27",
+    "verdict": "ACCEPTED_SCOPED_H009_MODULE_WITH_REQUIRED_OBSERVATION_HOOKS",
+    "focusedTests": { "pass": 71, "fail": 0, "scope": "Queen module + Web/Web runtime + ward tests, both physical room fixtures." },
+    "independentProbe": { "pass": 20, "fail": 0, "scope": "Lease, receipt, identity, stale clock, movement/status and reset probes." },
+    "notAccepted": "No consumer/runtime/phone integration or full-H3 acceptance; probe explicitly demonstrates unobserved move-out-and-back cannot be reconstructed without mutation observers."
+  },
+  "consumerReadiness": {
+    "noStartRoute": "runtime.cjs:28 requires scenario membership in catalog.cjs. Current catalog has H3-03.the-moult but not H3-01.the-queen. No production occurrence assigns extensions.webHauntFixtureId; Web.start is conditionally called only if that explicit ID already exists. The app scenario selector is populated from catalog, so current phone cannot select the Queen route.",
+    "existingWebBehavior": "web-haunts.cjs:60-89 validates an explicit fixture and sets branch MULTIPLAYER_QUEEN/phase 1. web-haunts.cjs:141-160 and :178-191 are the old vent path, driven by rt.hasWard(actorId), one vent-seal holder, and a single hold duration; they do not implement the accepted two-holder receipt. Replace those Queen predicates with trusted receipt observation; never use a client hasWard boolean.",
+    "missingDoorRole": "Web fixture scenario roles currently map vent-seal to mouth and mirror-caller to spine; they do not define queen-door. Add an authoritative H3-01 role mapping queen-door -> tribute-door to the trusted fixture objective role map. Runtime.roleNode/begin only accepts mapped roles; app.mjs holdRole options come from catalog scenario role keys.",
+    "genericItemConflict": "runtime.cjs:53-56 dispatches World.use before generic item handling; world-runtime.cjs:202-225 sends D02/D23 through generic cleanse-anchor payment. In exact Queen fixture phase 1, route D02/D23 to Queen.applyWard before World.use and skip every generic precharge/second use decrement. Outside that narrow context, preserve current generic cleanse behavior.",
+    "ui": "app.mjs:25-42 derives generic cleanse/ward targets, :55 enables the generic Use button, :95 creates command IDs, :103 fills scenario/hold options, and :112-113 sends distinct begin/renew/confirm/release commands. Add a fixture-gated Queen target/door-holder picker: show only owned ready D02/D23 at the vent and connected living FREE candidate at tribute-door; server revalidates both and the submitted holder ID. The target/holder choice is a claim to validate, never authority. Do not show a ward-active checkbox or send hasWard.",
+    "privateReceipt": "Keep one receipt in a process-private WeakMap keyed by runtime/attempt. Keep it out of state, events, checkpoint, and snapshots. If a UI needs attempt status, derive a redacted per-viewer boolean from server-side observe; do not expose the opaque token or a global proof flag. On confirm true, persist only the source-backed ventSealCompleted outcome once and revoke/clear receipt authority.",
+    "retry": "runtime.cjs:81 has an actor+commandId signature ledger and returns the prior result for an identical retry; mismatched reuse rejects. The Queen paid route must preserve this idempotency and commit its successful command signature at the payment boundary before any fallible snapshot/response work can turn a paid request into an unrecorded retry. Use the same commandId/body for transport retry; app.mjs:95 currently generates a fresh ID per new UI command invocation.",
+    "checkpoint": "session-checkpoints.cjs:10 calls tick before pack; :11 serializes JSON state/seen ledgers only; :21-24 validate other feature contracts; :45-52 unpack creates a new runtime, disconnects participants, cancels holds, and ticks. Add Queen definition/schema to rulesHash and validate its fixture/state shape if persisted. Never serialize/recreate a receipt. A checkpoint taken during a paid active attempt must restore spent cost/uses/cooldown but no authority; disconnected/canceled holds require the attempt to fail closed without refund or timer restart. H3-01 currently also fails checkpoint scenario validation until it is registered in the catalog.",
+    "legacyIsolation": "Scope all hooks to the exact H3-01 MULTIPLAYER_QUEEN fixture at phase 1. Do not loosen runtime.requireWebFree or other global guards. Leave ordinary H3-03 routing and H3-03 per-helper thaw-touch:<helperId> begin/confirm guards unchanged; Web.enterMoult must still require authenticated H3-01 transition."
+  },
+  "observerMatrix": [
+    { "mutation": "runtime.tick (also invoked by command, snapshot, use, confirm, pack/unpack)", "callSites": "runtime.cjs:15,35; session-checkpoints.cjs:10,51", "hook": "observe immediately before and after each tick, even if no visible event; reject if clock goes backward. Q.confirm itself calls rt.tick(), so that tick must pass the same observer wrapper." },
+    { "mutation": "hold begin/renew/release/cancel/confirm", "callSites": "runtime.cjs:30-33,44-46; app.mjs:112-113", "hook": "Observe before and after each native hold mutation. In particular observe before renew at the current clock, then after writing lastAt; the exact 1500ms old-lease boundary permanently revokes. Confirm must use Q.confirm once, then map true to ventSealCompleted." },
+    { "mutation": "movement, including same-node move", "callSites": "runtime.cjs:29; world-runtime.cjs:169-195", "hook": "Observe before/after hold cancellation and actor node mutation. Same-node runtime move still cancels a hold; do not let move-out-and-back or same-role input evade observers." },
+    { "mutation": "participant connectivity/health/status/action", "callSites": "runtime.cjs:26,47-52,77,80; web-haunts.cjs:168-175,238-257,260+", "hook": "Observe immediately before/after disconnect, damage/downing, status transitions (FREE/FROZEN/WEB_REELED), relevant contact/hold changes, and every direct web action that changes a participant. Retain release, damage, disconnect, and STOP as available escape/cleanup paths." },
+    { "mutation": "phase, room, lifecycle, reset/new runtime", "callSites": "runtime.cjs:13,28,78-79; web-haunts.cjs:103-120", "hook": "Observe before/after scenario/phase/room/lifecycle changes, then revoke/reset without refund. STOP/finish/newSession/restore must not leave an active receipt or overlay." },
+    { "mutation": "paid D02/D23 application/drop/other inventory or Sanity mutation", "callSites": "runtime.cjs:50-56,71-76; world-runtime.cjs:202-264", "hook": "Bracket the special paid Queen route and any other live action that could alter participating actor status. No generic World.use charge may run after Queen.applyWard." }
+  ],
+  "stageReporterDependencies": [
+    { "stage": "QUEEN", "status": "FIXTURE_ONLY_START_NOT_CURRENTLY_WIRED", "producer": "Trusted server pre-start selection of web-h3-dev-room-a-v1 or web-h3-dev-room-b-v1 followed by Web.start for H3-01 sets branch MULTIPLAYER_QUEEN and phase 1. Only that fixture-produced state may project the Queen stage; scenario text, client payload, or a phase number alone is not authority. Current catalog/start path cannot select H3-01 and no fixture selector assigns webHauntFixtureId." },
+    { "transition": "QUEEN -> Hunter phase 2", "status": "PENDING_DEPENDENCY", "producer": "Web.enterHunter requires a process-local Web.createPhaseReporter(1,2,predicate), but H3-01 phaseCompletionPredicates is null/PENDING_DEPENDENCY and no accepted root reporter exists. Do not advance automatically on item use, ward confirm, or an invented survival duration." },
+    { "transition": "phase 2 -> H3-03/Moult phase 3", "status": "PENDING_DEPENDENCY", "producer": "Web.enterMoult requires another authenticated reporter and live H3-01/phase-2 state. No source-complete transition reporter is wired. Preserve existing cold-start rejection for registered H3-03." },
+    { "alternative": "survive Queen until timer", "status": "SPEC_BLOCKED_TIMER_VALUE", "producer": "L06 gives no numeric timer. The >=1-free-player survival branch cannot be enabled by default or replaced with a guessed duration." }
+  ],
+  "verification": {
+    "readOnlyEvidence": "Inspected candidate JSON/CJS/tests, Sol retest, L06/master source, runtime/Web/world/checkpoint/app/catalog paths. No code or queue changes made.",
+    "candidateTestEvidence": "Sol executed 71 focused tests and 20 independent probe groups, all passing, on unchanged candidate hashes at HEAD 7bd0d39. This is standalone module acceptance only."
+  },
+  "sourceHashManifest": {
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.cjs": "d99b75775b8a24705438642c4343738438cddf6321a9fa117a133984a038ae27",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.json": "571fa69a318838e427834d76b29a8ef0baae08cd7fb6292a89d58d4ff26fc891",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "f16ac0734e24163e676927ea0993ea6d2f992be138ef50b7a9537442da3c35da",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "10ab0a3b409b259bb8aefef5ce3d67e2b4e8247f4d156ea773bbb428d8851c57",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "fc00ce6ffd514b1e2e0529816b2058330058dae12e038f95e5d9e6ae9512b23b",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "e2f6034440e67d68ef11fa749534092d9167fd10e5352c56c8b173b8ba26fcde",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "1b5daecc9d5e4459cb39dd38af44b410fb443b6dcad0a3fc1c5b02e086502850",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "36fdc913a7b24d21c058adaa295a0f98367adb3fe374eefcceac50ed01c09641",
+    "ops/haunt-build/reviews/sol-queen-vent-module-retest.json": "7cd4745ea234d8c0d5c76899f8f2c32027d3e2c980b85ac8ce6b3a348397dc27"
+  }
+}

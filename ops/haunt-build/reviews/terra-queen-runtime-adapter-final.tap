@@ -1,0 +1,154 @@
+TAP version 13
+# Subtest: D02 private paid Queen seal in minotaur-room-a
+ok 1 - D02 private paid Queen seal in minotaur-room-a
+  ---
+  duration_ms: 3.5796
+  type: 'test'
+  ...
+# Subtest: D23 private paid Queen seal in minotaur-room-a
+ok 2 - D23 private paid Queen seal in minotaur-room-a
+  ---
+  duration_ms: 1.8946
+  type: 'test'
+  ...
+# Subtest: D02 private paid Queen seal in minotaur-room-b
+ok 3 - D02 private paid Queen seal in minotaur-room-b
+  ---
+  duration_ms: 1.4032
+  type: 'test'
+  ...
+# Subtest: D23 private paid Queen seal in minotaur-room-b
+ok 4 - D23 private paid Queen seal in minotaur-room-b
+  ---
+  duration_ms: 1.0678
+  type: 'test'
+  ...
+# Subtest: fixture helper validates canonical frame, graph, placement and fixture geometry
+ok 5 - fixture helper validates canonical frame, graph, placement and fixture geometry
+  ---
+  duration_ms: 1.1087
+  type: 'test'
+  ...
+# Subtest: bad target, wrong actors, source, fixture, role and paid replay reject before charge
+ok 6 - bad target, wrong actors, source, fixture, role and paid replay reject before charge
+  ---
+  duration_ms: 1.2078
+  type: 'test'
+  ...
+# Subtest: observation revokes move-return, freeze, release, reset and process restore without refund
+ok 7 - observation revokes move-return, freeze, release, reset and process restore without refund
+  ---
+  duration_ms: 1.1363
+  type: 'test'
+  ...
+# Subtest: 1499 remains live, exact 1500 renewal and post-tick invalidation revoke
+ok 8 - 1499 remains live, exact 1500 renewal and post-tick invalidation revoke
+  ---
+  duration_ms: 0.6357
+  type: 'test'
+  ...
+# Subtest: payment command ledger recorded before a later snapshot failure avoids duplicate spend
+ok 9 - payment command ledger recorded before a later snapshot failure avoids duplicate spend
+  ---
+  duration_ms: 0.3993
+  type: 'test'
+  ...
+# Subtest: invalid confirmation identity and fallible event hook cannot falsely seal
+ok 10 - invalid confirmation identity and fallible event hook cannot falsely seal
+  ---
+  duration_ms: 0.5876
+  type: 'test'
+  ...
+# Subtest: confirmation rechecks Queen branch and roles after external tick before outcome
+ok 11 - confirmation rechecks Queen branch and roles after external tick before outcome
+  ---
+  duration_ms: 1.8905
+  type: 'test'
+  ...
+# Subtest: D02 paid ward and five-second overlap in minotaur-room-a
+ok 12 - D02 paid ward and five-second overlap in minotaur-room-a
+  ---
+  duration_ms: 2.4796
+  type: 'test'
+  ...
+# Subtest: D23 paid ward and five-second overlap in minotaur-room-a
+ok 13 - D23 paid ward and five-second overlap in minotaur-room-a
+  ---
+  duration_ms: 0.3183
+  type: 'test'
+  ...
+# Subtest: D02 paid ward and five-second overlap in minotaur-room-b
+ok 14 - D02 paid ward and five-second overlap in minotaur-room-b
+  ---
+  duration_ms: 0.3225
+  type: 'test'
+  ...
+# Subtest: D23 paid ward and five-second overlap in minotaur-room-b
+ok 15 - D23 paid ward and five-second overlap in minotaur-room-b
+  ---
+  duration_ms: 0.2628
+  type: 'test'
+  ...
+# Subtest: lease exactly 1500 expires; 1499 remains live and final clock is after tick
+ok 16 - lease exactly 1500 expires; 1499 remains live and final clock is after tick
+  ---
+  duration_ms: 0.3641
+  type: 'test'
+  ...
+# Subtest: bound hold removal, replacement, movement, freeze, disconnect and STOP revoke without refund
+ok 17 - bound hold removal, replacement, movement, freeze, disconnect and STOP revoke without refund
+  ---
+  duration_ms: 1.4379
+  type: 'test'
+  ...
+# Subtest: wrong item, aliases, graph, fixture, actor, cooldown, and foreign or copied receipts fail closed
+ok 18 - wrong item, aliases, graph, fixture, actor, cooldown, and foreign or copied receipts fail closed
+  ---
+  duration_ms: 0.9628
+  type: 'test'
+  ...
+# Subtest: reset, phase/session replacement and process-style restore lose private authority
+ok 19 - reset, phase/session replacement and process-style restore lose private authority
+  ---
+  duration_ms: 0.3791
+  type: 'test'
+  ...
+# Subtest: transaction failure has no resource cost; new paid attempt required after interruption
+ok 20 - transaction failure has no resource cost; new paid attempt required after interruption
+  ---
+  duration_ms: 0.3314
+  type: 'test'
+  ...
+# Subtest: participant, status, item and fixture object replacement revoke identity even with copied values
+ok 21 - participant, status, item and fixture object replacement revoke identity even with copied values
+  ---
+  duration_ms: 0.3554
+  type: 'test'
+  ...
+# Subtest: fresh attempt cannot borrow pre-ward hold time and unsafe clock fails before charge
+ok 22 - fresh attempt cannot borrow pre-ward hold time and unsafe clock fails before charge
+  ---
+  duration_ms: 0.2677
+  type: 'test'
+  ...
+# Subtest: advancing-clock renewals enforce continuity at 1499/1500 in minotaur-room-a
+ok 23 - advancing-clock renewals enforce continuity at 1499/1500 in minotaur-room-a
+  ---
+  duration_ms: 0.4505
+  type: 'test'
+  ...
+# Subtest: advancing-clock renewals enforce continuity at 1499/1500 in minotaur-room-b
+ok 24 - advancing-clock renewals enforce continuity at 1499/1500 in minotaur-room-b
+  ---
+  duration_ms: 0.3228
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 174.5036

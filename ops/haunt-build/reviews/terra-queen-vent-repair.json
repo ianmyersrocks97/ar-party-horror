@@ -1,0 +1,33 @@
+{
+  "schema": "haunt-build/queen-vent-renewal-repair/1",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "36a00a96f386b9c1a0a02fbbbf8308a95b68236f",
+  "status": "FROZEN_PENDING_INDEPENDENT_RETEST",
+  "before_archive": {
+    "ops/haunt-build/test_runs/queen-vent-renewal-before-20261122/queen-vent-ward.cjs": "778e08d7ebaf38a63984661bb1348958f5c1290c98f7521d327f50cfdc17e049",
+    "ops/haunt-build/test_runs/queen-vent-renewal-before-20261122/queen-vent-ward.test.cjs": "cfdf333ed7256fbbad0187599d12b9eed3ae0215872200eb30bec252ba6edc83"
+  },
+  "after": {
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.cjs": "d99b75775b8a24705438642c4343738438cddf6321a9fa117a133984a038ae27",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.test.cjs": "15c3567f146aa72da37f7fd92a91613a860fa88df3796dd32aff2d659dc92a64",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.json": "571fa69a318838e427834d76b29a8ef0baae08cd7fb6292a89d58d4ff26fc891"
+  },
+  "original_evidence": {
+    "ops/haunt-build/reviews/sol-queen-vent-module-review.json": "ab29e4cef39c8c89b4aa90df49a7e78063b514472a0b90903b5feb905ef54348",
+    "ops/haunt-build/reviews/sol-queen-vent-module-probe.cjs": "c5750bf1baefcf4b71af8d9be1ed3b1081c3c46c94e5f9086a2b49bcfd957eb4",
+    "ops/haunt-build/reviews/sol-queen-vent-module-command.log": "c79d887fccf7cd36043c607f4bbfef40fa6811be76b9eb4644a4f7268cc8fcee",
+    "ops/haunt-build/queen-vent-lane.json": "742fa28f682c7c0486e7e751688e9bf6f3507635201fc669f5e2477ce66f84df"
+  },
+  "logs": {
+    "ops/haunt-build/reviews/terra-queen-vent-baseline.tap": "efb20ebbba8ad90cb88913ce924d34eab9b1f7314ea3f0756367e51f84c0aedf",
+    "ops/haunt-build/reviews/terra-queen-vent-fixture-before.tap": "e02ab5f30e5a0fc7829b2a2fe4f610e8dd786cb38ff4221fd473e65cfa0ee663",
+    "ops/haunt-build/reviews/terra-queen-vent-focused.tap": "c5634fa3048ab0114fd71352a1d1b29b539bf59fc619aa54f1d27663d17dfc9a"
+  },
+  "baseline_command": "node --test --test-concurrency=1 --test-reporter=tap ops/haunt-build/reviews/sol-queen-vent-module-probe.cjs",
+  "baseline_result": "19/19 probe groups pass, including deliberate exact-expiry defect reproduction; this is a reproduced failure, not acceptance.",
+  "change": "Pinned hold renewal with lastAt advance of 1500ms or more revokes the receipt; unchanged or smaller forward advances remain valid. Final commit clock and identity checks unchanged.",
+  "tests": "Both rooms with monotonic advancing now(): pre-observe at 1499, renewal write at 1500, post-observe at 1501 rejects permanently; valid 1499 advance and subsequent continuous renewals complete after 5s. Old late-partner fixture corrected to renew before the existing lease expires.",
+  "focused_command": "node --test --test-concurrency=1 --test-reporter=tap gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.test.cjs gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs gameplay-dev/minotaur-scene/sandbox/content/ward-items.test.cjs",
+  "focused_result": "71 passed, 0 failed. Earlier focused test log captures four failures from the legacy fixture renewing exactly at expiry; corrected fixture preserves lawful timing.",
+  "limits": "Standalone fixture-only module; no shared runtime wiring, new duration, public start, or full-haunt acceptance. Root must observe before and after trusted transitions; Sol independent review remains."
+}

@@ -1,0 +1,50 @@
+{
+  "schema": "queen-vent-ward/1",
+  "status": "DESIGN_DRAFT_SIMULATED_FIXTURE_ONLY",
+  "scenario": "H3-01.the-queen",
+  "phase": 1,
+  "vent": "mouth",
+  "door": "tribute-door",
+  "sealDurationMs": 5000,
+  "holdLeaseMs": 1500,
+  "items": {
+    "D02": {
+      "name": "Holy Water",
+      "baseUses": 2,
+      "sanityCost": 10,
+      "cooldownMs": 20000,
+      "row": 59,
+      "sha256": "1fd430edd5499e2890df1e146d5e60704dc28fa87ac9faf82f17108cf23d4d5c"
+    },
+    "D23": {
+      "name": "Zamzam Water",
+      "baseUses": 2,
+      "sanityCost": 10,
+      "cooldownMs": 20000,
+      "row": 80,
+      "sha256": "b260a2cd8d0163151317d2f5b702a3989b4fbba75001e748c9733c1a79127da3"
+    }
+  },
+  "sources": [
+    {
+      "file": "sim/part2/hidden_files/gap-lane-06-space-axis-fleshed-20261110.md",
+      "lines": [
+        60,
+        105
+      ],
+      "sha256": "88516c8b3ac6e0f72263e2df4fd950e5ebab37ae67ee88c95fd6aaa802f7a664"
+    },
+    {
+      "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "lines": [
+        59,
+        80
+      ],
+      "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+    }
+  ],
+  "limits": [
+    "No numeric survival or thaw time, automatic phase transition, or ward lifetime is specified.",
+    "Fixture-only standalone predicate; not a full haunt win or physical AR proof."
+  ]
+}

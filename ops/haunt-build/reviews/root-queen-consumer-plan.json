@@ -1,0 +1,23 @@
+{
+  "schema": "haunt-build/root-queen-consumer-plan/1",
+  "at": "2026-11-22T07:02:40.944136+00:00",
+  "status": "READ_ONLY_PREPARATION_P008_SOURCE_FREEZE",
+  "baseCommit": "1925aef6dbd7154d79070fe49889888c25883c72",
+  "acceptedAdapter": "ops/haunt-build/reviews/sol-queen-runtime-adapter-review.json",
+  "startDiagnosis": "ops/haunt-build/reviews/root-queen-start-diagnosis.json",
+  "decisions": [
+    "Expose bounded H3-01 Queen vent-only DEV scenario with trusted exact fixture selection for either approved room. Web.startQueenVent may omit Taken participant check only in explicit vent-only scope; do not guess Taken UUID. Default full Web identity gate stays.",
+    "Add server roles vent-seal:mouth and queen-door:tribute-door. Paid D02/D23 route must precede World.use; same command signature recorded before fallible event/snapshot.",
+    "Replace old solo-held Queen vent predicate with accepted adapter when wiring actual path; no client hasWard boolean or paid-use double charge. Inspect legacy Web fixtures/tests before deciding exact compatibility update; unsupported full phase remains gated.",
+    "Observe accepted receipt immediately before/after every native hold mutation, tick, participant movement/status/lifecycle mutation. Observe after hold mutation before callbacks; renew checks oldlease beforelastAtupdate. No prototype hooking.",
+    "Scoped stage completion only persists ventSealCompleted; no full-haunt finish, automatic Hunter/Moult transition or fabricated survival/thaw timer. Explicit vent-only mode rejects later-phase/evidence/Taken actions.",
+    "Private viewer projection active:boolean for the two participants only; strip forged fields and never serialize opaque receipts. Paid incomplete restore keeps stock/cost/cooldown/ledger, cancels input, restores no receipt.",
+    "UI reuse item target selector for live FREE door participant at tribute-door, both hold roles, source instructions and phase result. Existing generic D02/D23 cleanse behavior remains elsewhere.",
+    "Actual two-identity HTTP and both390px phone journeys, 4999/5000 overlap, 1499/1500 renewal, cancel/moveoutandback/capture/death/STOP/retry/restore checks; regress P008 and prior phone features after commit."
+  ],
+  "nextOwnership": "After P008 frozen proof/commit, release samejob lease; expand H-008-web-runtime-guards via campaign API for native consumer paths/tests/UI/checkpoint and claim root owner. No shared edits before then.",
+  "limits": [
+    "Planning only; no implementation/acceptance claimed",
+    "GrokENV_BLOCKED;0SYSTEM_VERIFIED;no persistent preview/public release"
+  ]
+}

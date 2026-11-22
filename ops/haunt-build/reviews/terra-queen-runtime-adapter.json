@@ -1,0 +1,61 @@
+{
+  "schema": "haunt-build/queen-runtime-adapter/1",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "ea63016e2c5111b54643fd59a84c155520447317",
+  "status": "ISOLATED_ADAPTER_FROZEN_PENDING_INDEPENDENT_REVIEW",
+  "before_sha256": {
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.cjs": "725a47bfd123d5f071ee8b46f2073d3c0596fe424d973177d69979da8134c555",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.test.cjs": "6e0482539b38fb7602c9539bdfa129b2f65fcd6a348e83ec5853c73fc68f1682",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.cjs": "d99b75775b8a24705438642c4343738438cddf6321a9fa117a133984a038ae27",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.json": "571fa69a318838e427834d76b29a8ef0baae08cd7fb6292a89d58d4ff26fc891",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c"
+  },
+  "after_sha256": {
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.cjs": "725a47bfd123d5f071ee8b46f2073d3c0596fe424d973177d69979da8134c555",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.test.cjs": "6e0482539b38fb7602c9539bdfa129b2f65fcd6a348e83ec5853c73fc68f1682",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.cjs": "d99b75775b8a24705438642c4343738438cddf6321a9fa117a133984a038ae27",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.json": "571fa69a318838e427834d76b29a8ef0baae08cd7fb6292a89d58d4ff26fc891",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c"
+  },
+  "original_contract_sha256": "baa92ef79a8fc0496ec3ec2e6e31edcde67d00eff70df2c1c7a4de3dfad4a41e",
+  "accepted_module_retest_sha256": "7cd4745ea234d8c0d5c76899f8f2c32027d3e2c980b85ac8ce6b3a348397dc27",
+  "api": {
+    "roles": "Frozen vent-seal:mouth and queen-door:tribute-door.",
+    "fixtureForRoom": "Canonical graph/frame/placement and fixture named-anchor geometry validation; returns known room fixture ID or null.",
+    "apply": "apply(rt,{actorId,itemId,target:queen-vent:<doorActorId>}) invokes complete Q paid transaction once and retains receipt privately; returns only item source/stock/cooldown.",
+    "observe": "observe(rt) immediately before/after all trusted hold, participant, lifecycle, phase, room and clock mutations; false revokes private receipt.",
+    "snapshot": "snapshot(rt,viewerId) returns {active} only to current connected sealer or door actor, without receipt; caller must authenticate current viewer and epoch.",
+    "confirm": "confirm(rt,{actorId,holdId,seq}) calls Q.confirm, then rechecks exact Queen branch/roles and writable outcome, persists ventSealCompleted before returning {completed,event}; false for invalid/early/duplicate. No event callback inside.",
+    "reset": "reset(rt) drops private receipt and revokes Q without refund."
+  },
+  "callsite_contract": [
+    "Dispatch only exact fixture phase-1 Queen D02/D23 target before World.use; never generic-precharge or use a hasWard boolean.",
+    "Immediately after apply returns, record the successful command signature in the runtime retry ledger before any event, snapshot, serialization or network response can fail. Returned payment result can be cached for idempotent retry.",
+    "Observe before and after each native hold begin/renew/release/cancel, tick, move, participant connection/health/status, room/phase/lifecycle mutation; Q.confirm calls rt.tick internally, so the tick must itself be bracketed.",
+    "After successful confirm returns, persist command retry signature, then emit returned event descriptor; do not advance phase or infer survival timer.",
+    "On restore no WeakMap receipt exists. Preserve paid state and cancel holds; no authority is recreated from snapshots.",
+    "Snapshot projection is redacted but not authentication: only root current-epoch authenticated viewer may request it."
+  ],
+  "validation": {
+    "command": [
+      "node",
+      "--test",
+      "--test-concurrency=1",
+      "--test-reporter=tap",
+      "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.test.cjs"
+    ],
+    "exit": 0,
+    "result": "24 passed, 0 failed",
+    "raw_log": "ops/haunt-build/reviews/terra-queen-runtime-adapter-final.tap",
+    "raw_log_sha256": "359f36a9c34d45a43ba7c830aa360df6ff735a61d99eb5427473ee180266a4ce"
+  },
+  "limits": [
+    "Standalone representative runtime fixtures; no shared runtime, catalog, Web or public UI integration.",
+    "No automatic phase change, invented timer, physical AR or full-haunt acceptance.",
+    "I008 shared integration runs concurrently; no shared transitive runtime imports are included in this focused test.",
+    "Independent Sol review is required."
+  ]
+}

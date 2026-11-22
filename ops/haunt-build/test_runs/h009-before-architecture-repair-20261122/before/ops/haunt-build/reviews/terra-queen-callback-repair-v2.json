@@ -1,0 +1,90 @@
+{
+  "schema": "haunt-build/terra-queen-callback-repair-v2/1",
+  "status": "FROZEN_FOR_INDEPENDENT_RETEST",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "9f66ad825ebefaf6e9d3cb397d92e442134805b0",
+  "finding": "H009-PREPAYMENT-CONTEXT-SNAPSHOT",
+  "inputReview": {
+    "path": "ops/haunt-build/reviews/sol-queen-consumer-retest.json",
+    "sha256": "12d06372f5e0211f6306d0c7b55331465befca11adcdf388f8fee33f409c3353"
+  },
+  "beforeArchive": {
+    "path": "ops/haunt-build/test_runs/h009-before-callback-repair-v2-20261122/manifest.json",
+    "sha256": "40c5ec55a5f69e09b8cb7c4757ea1efae21523f89c91f95c466ae2dfb0e92959"
+  },
+  "repair": [
+    "Snapshot state id/generation, room/frame/revisions, fixture, phase, full adapter eligibility, roles, outcome descriptor, actor/door/item resource and identity before external payment clock, then compare before debit.",
+    "Preserve real clock callback mutations; failed prepayment has no charge, event or retry signature.",
+    "Runtime validates committed context before recording retry signature and after every callback; successful earlier payment and ledger remain if a later callback invalidates context."
+  ],
+  "verification": {
+    "before": "Sealed 28-group retest reproduced 10 pass/18 fail.",
+    "after": "186/186 pass: original focused suite, unchanged original27 probe, unchanged new28 probe, and new both-room pre/post-payment regressions.",
+    "command": "node --test --test-concurrency=1 --test-reporter=tap [Queen consumer, adapter, ward, Web modules, ward integration, checkpoints, Fisherman, runtime, HTTP, roster, both unchanged Sol probes]",
+    "exactArgs": [
+      "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-consumer.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/ward-integration.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs",
+      "ops/haunt-build/reviews/sol-queen-consumer-probe.cjs",
+      "ops/haunt-build/reviews/sol-queen-consumer-retest-probe.cjs"
+    ],
+    "log": "ops/haunt-build/test_runs/queen-callback-repair-v2/focused-final-v2.tap",
+    "intermediate": "focused-01 had two test-harness state-id fixtures installing incomplete campaign after start; corrected to fixed standalone phase; sealed Sol probe separately exercises real synthetic campaign identity."
+  },
+  "ownedHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.cjs": "bce45adac839e6d45cae34739995d34276ded91dad2470f577987da2efbffce7",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.test.cjs": "7c828e3266ee72e7f5f2af18701c857917b49ef9727922d906bfc36ecd296e58",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.cjs": "4ee6c88602bd7952eefa028737f949528b956e996d535eaaf8b1a1b3807baed5",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.test.cjs": "6e0482539b38fb7602c9539bdfa129b2f65fcd6a348e83ec5853c73fc68f1682",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "f01935eac29b57c308089a126fd4af21a813d3e291a47f8869e13c4568c8b23d",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-consumer.test.cjs": "68aa40316d29f8d79d6137aff2d38548b2d8e0babd3d173e280f453bf635f645"
+  },
+  "unownedChanged": [],
+  "watchAfter": {
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "e8e6fb6f2be087505dc8f9efb18574929d6c8d264a5a69f64f0973c626717814",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "71fd830f5cc0a79332047c8a59c43cd685da09d9879b531d51731ba12e637901",
+    "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "cc735ae886c44758a8a89da382dcf82f196221e56483288d8a46e71cfea3ed4e",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-consumer.test.cjs": "68aa40316d29f8d79d6137aff2d38548b2d8e0babd3d173e280f453bf635f645",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.cjs": "4ee6c88602bd7952eefa028737f949528b956e996d535eaaf8b1a1b3807baed5",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.test.cjs": "6e0482539b38fb7602c9539bdfa129b2f65fcd6a348e83ec5853c73fc68f1682",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.cjs": "bce45adac839e6d45cae34739995d34276ded91dad2470f577987da2efbffce7",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.test.cjs": "7c828e3266ee72e7f5f2af18701c857917b49ef9727922d906bfc36ecd296e58",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent.browser.test.cjs": "05ebfb7292f9a8b128647f4e2b4d586a1270b4bdae69e2d41d7e1249cf82dcec",
+    "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "2835d7b22bb850145e9cc40b3882747ce8abbfc909aafae36354ea8277b6356d",
+    "gameplay-dev/minotaur-scene/sandbox/content/roster.test.cjs": "e68534463ac2b4ed22818cf3f8bcbc02dd2e0b7b67b38755b8590cc445d61377",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "f01935eac29b57c308089a126fd4af21a813d3e291a47f8869e13c4568c8b23d",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "f56757b386682179082486d26931de23c1610c9fef09842c99257fd5a047f95b",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "dd61f05bbd536710f6fea85f3d704031ce774235c53a13044aff8ac67774d6bd",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "58b73ac791f43f8fa8a0de71412468cd08ace771280a3f2d2c36a6ed08d26c4a",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs": "23c80cf8c306f037d08ef6def3fd172f4d0763677aa50eb5034b3a447aef745f",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs": "d4d72d51482a64e915fca4465353ffcdaad85457d9723cd7506f5f9917f9ca75",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "8e22eeebccee8f0469ad66465c405cbac43de8c0a883121b1f5c91184e0c03b7",
+    "ops/haunt-build/reviews/root-queen-integration.json": "b48d8fe863a7877d08951058a12d50cbb2c39e7bcf3fc36f85384db8bcea648d",
+    "ops/haunt-build/reviews/sol-queen-consumer-retest-command.log": "701a0cf6f6884c73eb890e5fca0fe16582110b631d6c15c9786875ab6840b124",
+    "ops/haunt-build/reviews/sol-queen-consumer-retest-probe.cjs": "85cd7cbaa4806ce3d61562242606a4fd99ab3ce7616708f5fcaf8e9b4b0838a2",
+    "ops/haunt-build/reviews/sol-queen-consumer-retest.json": "12d06372f5e0211f6306d0c7b55331465befca11adcdf388f8fee33f409c3353",
+    "ops/haunt-build/reviews/terra-queen-callback-repair.json": "91ca669c3af4a920c10c955f111872d707653835c6b96bfb3e634265d982bebf"
+  },
+  "logs": {
+    "ops/haunt-build/test_runs/queen-callback-repair-v2/after-first.tap": "84328b25f4ce29fc61c706a5ee03d6298da8abd9121a090ece4951b52103a394",
+    "ops/haunt-build/test_runs/queen-callback-repair-v2/before.tap": "31d54a9a3b2637b06606f753845cc46ed4f0b3b1ece02e54d330e34eb31092b8",
+    "ops/haunt-build/test_runs/queen-callback-repair-v2/focused-01.tap": "f6277b373e36933ad0461ce626cac7f2369a612d038712595adb821cd4094695",
+    "ops/haunt-build/test_runs/queen-callback-repair-v2/focused-02.tap": "327ec6b4c43ce56508f6b4fe4ad18a564533a3563da2afe4e1f6390e0e20af5e",
+    "ops/haunt-build/test_runs/queen-callback-repair-v2/focused-final-v2.tap": "837a8d8d3d57d0e42797a9bff4924082d3b8cb5a882cc33bf190df80ff77c59f",
+    "ops/haunt-build/test_runs/queen-callback-repair-v2/focused-final.tap": "2c91eeb92673204a4efcaf5fabfe2f0326c27cf37cab7f9fd2d35845e6dfdf02"
+  },
+  "limits": [
+    "No browser rerun or physical AR claim; root owns later verification.",
+    "No ward lifetime, refund or full H3 transition invented.",
+    "Concurrent unimported Therapist files excluded.",
+    "Independent Sol retest required."
+  ]
+}

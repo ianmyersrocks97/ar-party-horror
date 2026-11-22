@@ -1,0 +1,86 @@
+{
+  "schema": "haunt-build/terra-queen-callback-repair/1",
+  "status": "FROZEN_FOR_INDEPENDENT_REVIEW",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "9f66ad825ebefaf6e9d3cb397d92e442134805b0",
+  "diagnosis": {
+    "path": "ops/haunt-build/reviews/root-queen-callback-diagnosis.json",
+    "sha256": "632f6d604bcb91fb8a28a8da01349a712d2221ffb74aa172eb1cdf34599d38d2"
+  },
+  "baseline": "Archived exact pre-repair bytes in ops/haunt-build/test_runs/h009-before-callback-repair-20261122/manifest.json; unchanged Sol probe before 21/27.",
+  "repair": [
+    "Capture and revalidate payment runtime, room, context, phase identity, actor/door/item maps and statuses, active receipt and reset epoch after clock before any debit.",
+    "After final inspect clock sample revalidate receipt validity, active identity, participant/status/context and lease at captured instant before confirmation.",
+    "Adapter binds pending continuation to committed runtime/state/room/actor/item and Queen context.",
+    "Runtime records paid command signature before later fallible observation; rejects state/actor/item/room/generation/lifecycle replacement or revoked authority before later effects and event. Prior valid payment is not refunded and new session changes are not undone."
+  ],
+  "tests": [
+    {
+      "command": "node --test --test-concurrency=1 --test-reporter=tap ops/haunt-build/reviews/sol-queen-consumer-probe.cjs",
+      "result": "27/27",
+      "log": "ops/haunt-build/test_runs/queen-callback-repair/after-runtime-01.tap"
+    },
+    {
+      "command": "node --test --test-concurrency=1 --test-reporter=tap [Queen consumer, adapter, ward, Web modules, ward integration, checkpoints, Fisherman, runtime, HTTP, roster, unchanged Sol probe]",
+      "result": "154/154",
+      "log": "ops/haunt-build/test_runs/queen-callback-repair/focused-final.tap"
+    }
+  ],
+  "regressions": [
+    "Both rooms: reset, new state, equal-clone actor/door/item and frozen participant during payment clock do not debit or erase caller change.",
+    "Both rooms: reset, frozen/replaced participant or replacement session during final clock cannot seal.",
+    "Both rooms: observer clock replacement session cannot append payment event to new state; paid old stock remains spent.",
+    "Both rooms: post-payment reset preserves original command ledger and no refund; retry does not double spend.",
+    "Original advancing clock and 1499/1500 lease checks remain green."
+  ],
+  "ownedHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.cjs": "8aa8c72512e2a58f570804364a77b0fda9e55863ad5c7fc8a4b811d5bad6d479",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.test.cjs": "7c828e3266ee72e7f5f2af18701c857917b49ef9727922d906bfc36ecd296e58",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.cjs": "4ee6c88602bd7952eefa028737f949528b956e996d535eaaf8b1a1b3807baed5",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.test.cjs": "6e0482539b38fb7602c9539bdfa129b2f65fcd6a348e83ec5853c73fc68f1682",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "c87145f7a39e8b12ff4b8fdd2544408ca29d22fc3c835d05b38bbf82a334fb64",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-consumer.test.cjs": "a90094bdfc8641641529b3ae7f007cea597e569e24dede92870be7c6b2867f52"
+  },
+  "unownedDependencyChanges": [],
+  "dependencyHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "c87145f7a39e8b12ff4b8fdd2544408ca29d22fc3c835d05b38bbf82a334fb64",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "71fd830f5cc0a79332047c8a59c43cd685da09d9879b531d51731ba12e637901",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "e8e6fb6f2be087505dc8f9efb18574929d6c8d264a5a69f64f0973c626717814",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "8e22eeebccee8f0469ad66465c405cbac43de8c0a883121b1f5c91184e0c03b7",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "dd61f05bbd536710f6fea85f3d704031ce774235c53a13044aff8ac67774d6bd",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "58b73ac791f43f8fa8a0de71412468cd08ace771280a3f2d2c36a6ed08d26c4a",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs": "23c80cf8c306f037d08ef6def3fd172f4d0763677aa50eb5034b3a447aef745f",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs": "d4d72d51482a64e915fca4465353ffcdaad85457d9723cd7506f5f9917f9ca75",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "f56757b386682179082486d26931de23c1610c9fef09842c99257fd5a047f95b",
+    "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "cc735ae886c44758a8a89da382dcf82f196221e56483288d8a46e71cfea3ed4e",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.cjs": "8aa8c72512e2a58f570804364a77b0fda9e55863ad5c7fc8a4b811d5bad6d479",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.json": "571fa69a318838e427834d76b29a8ef0baae08cd7fb6292a89d58d4ff26fc891",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.test.cjs": "7c828e3266ee72e7f5f2af18701c857917b49ef9727922d906bfc36ecd296e58",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.cjs": "4ee6c88602bd7952eefa028737f949528b956e996d535eaaf8b1a1b3807baed5",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.test.cjs": "6e0482539b38fb7602c9539bdfa129b2f65fcd6a348e83ec5853c73fc68f1682",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-consumer.test.cjs": "a90094bdfc8641641529b3ae7f007cea597e569e24dede92870be7c6b2867f52",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.cjs": "079f3b64b91b1b57908d47916c4e71913ed653bf03742a26222bcb6cf9c72aad",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman-runtime.test.cjs": "960ce5a551fb38c7c35315ba2b697bf8d02ee5b4a62cabf9d420cde669efd36f",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "4bf45b5bd5bae9ac493272399941a1e759f8f48f9220f0252df69945b0fa9072",
+    "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs": "034c9ee87567c23d8438ff1c16a10b01eff2571e1eea17114dee27dd83fe3c87"
+  },
+  "immutableProbe": {
+    "path": "ops/haunt-build/reviews/sol-queen-consumer-probe.cjs",
+    "sha256": "37c00d6daf5c3a2d24e83bb91f31c66dd29505373e6c7ebc4799576b7aee7927"
+  },
+  "logs": {
+    "ops/haunt-build/test_runs/queen-callback-repair/after-q-01.tap": "c876dd2b18684a411ba5a94793caa2466a4c9c790092db01c7384a2454bb272f",
+    "ops/haunt-build/test_runs/queen-callback-repair/after-runtime-01.tap": "c3109b2ee80a6920a25fc243e9ad04f6d527a6ee8c780096c563e5f7675740e3",
+    "ops/haunt-build/test_runs/queen-callback-repair/before.tap": "d9aab59488389dae74f3fb74a1a7e23d37dbea48f35475ce7957bf302434e804",
+    "ops/haunt-build/test_runs/queen-callback-repair/focused-01.tap": "a8005fab9568d75244cd306e5c29c8407f1869acdc38c4c88dc9ba5899850bf3",
+    "ops/haunt-build/test_runs/queen-callback-repair/focused-final.tap": "4d62ad93d256c651cb3351945932f535eff21ba1117bf1b5a3ac7a19355de9c4",
+    "ops/haunt-build/test_runs/queen-callback-repair/focused-full.tap": "210fde5a09bcb45ee9f4bc8dd1876776c9c7cb615cc86cfd0d1be4434fe498db"
+  },
+  "limits": [
+    "Sol worker stopped with service content-risk error before final review seal; no Sol acceptance claimed.",
+    "No phone rerun; root owns preservation and later browser rerun.",
+    "No new ward lifetime, refund, phase transition, physical AR or full-haunt acceptance.",
+    "Concurrent unimported Therapist authoring excluded from dependency watch."
+  ]
+}

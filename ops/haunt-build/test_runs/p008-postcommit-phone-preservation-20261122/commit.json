@@ -1,0 +1,6 @@
+{
+  "commit": "9f66ad825ebefaf6e9d3cb397d92e442134805b0",
+  "at": "2026-11-22T07:16:19.568833+00:00",
+  "files": 190,
+  "scope": "Actual committed phone regression; historical artifacts restored after capturing new results under after/"
+}
