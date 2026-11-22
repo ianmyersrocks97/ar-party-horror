@@ -192,7 +192,7 @@ test('legacy H3-02 without Web authority retains world voluntary controls',()=>{
 
 test('thaw commit respects 1500ms lease under advancing runtime clock in both rooms',()=>{
  let accepted=0,rejected=0;
- for(const room of layouts)for(let start=1484;start<=1501;start++){
+ for(const room of layouts)for(let start=1400;start<=1501;start++){
   const r=rig(room),rt=r.rt,w=rt.state.extensions.webHaunts;w.participants.p1.status='FROZEN';r.command('p0','action',{action:'h3-thaw-begin:p1'});r.command('p0','begin',{role:'thaw-touch:p0',holdId:'sweep',seq:1});
   const target=w.participants.p1;let value=target.status,atFree=null,clock=start;
   Object.defineProperty(target,'status',{enumerable:true,configurable:true,get(){return value;},set(next){if(next==='FREE')atFree=clock-1;value=next;}});

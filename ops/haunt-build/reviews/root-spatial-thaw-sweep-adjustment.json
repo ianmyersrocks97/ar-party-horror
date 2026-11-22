@@ -1,0 +1,21 @@
+{
+  "schema": "haunt-thaw-sweep-harness-adjustment/1",
+  "baseCommit": "7192fc6e989a9341535412c5de4812eee371570c",
+  "originalRun": "ops/haunt-build/test_runs/spatial-commit-semantic-BCERU9/result.json",
+  "originalResult": "563/564 pass; only accepted>0 sweep guard failed. No boundary assertion failed.",
+  "path": "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs",
+  "before": "bbb16a376b8e1ed0dd0481e01f1c5b900a323d01ac36a7474c24fb36ffd3c8a4",
+  "after": "d4d72d51482a64e915fca4465353ffcdaad85457d9723cd7506f5f9917f9ca75",
+  "saved": "ops/haunt-build/test_runs/i007-thaw-sweep-before-20261122/web-runtime.test.cjs",
+  "change": "Sweep starts1400 instead of1484 to include valid confirm after extra legitimate clock observations; last value1501 and strict actual commit time<1500/event assertions unchanged. No production edit.",
+  "command": [
+    "node",
+    "--test",
+    "--test-concurrency=1",
+    "--test-reporter=tap",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs"
+  ],
+  "exitCode": 0,
+  "log": "ops/haunt-build/reviews/root-spatial-thaw-sweep-focused.tap",
+  "logSha256": "a0ae187a8dc5f6c0da814539291ca33fc2984f1b3d71495ddaaedda4eaecb90a"
+}

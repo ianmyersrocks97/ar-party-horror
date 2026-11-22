@@ -3,7 +3,7 @@
   "at": "2026-11-22T05:46:30.047143+00:00",
   "branch": "build/haunt-full-roster-20261121",
   "baseCommit": "7bd0d39077c5da0e405d5db3e30dd7509b1779c6",
-  "status": "SCOPED_DEV_ACCEPTED_PENDING_LOCAL_COMMIT",
+  "status": "LOCAL_COMMITTED_POSTCOMMIT_HARNESS_ADJUSTED",
   "moduleAcceptance": "ops/haunt-build/reviews/sol-spatial-items-module-final-review.json",
   "moduleAcceptanceSha256": "b91e3732694d36b3acb1fc73bcf81966b1d09da9f4b32bde93d00655387f951f",
   "beforeSources": {
@@ -141,5 +141,14 @@
     "sourceHashesMatched": 21,
     "whitespaceCheck": "PASS for production source; two trailing blank diagnostic lines in immutable raw failed TAP are retained.",
     "preservedRawLog": "ops/haunt-build/reviews/root-spatial-items-second-runtime.tap"
+  },
+  "commit": "7192fc6e989a9341535412c5de4812eee371570c",
+  "postcommitObserved": {
+    "tests": 564,
+    "passed": 563,
+    "failed": 1,
+    "evidence": "ops/haunt-build/test_runs/spatial-commit-semantic-BCERU9/result.json",
+    "harnessAdjustment": "ops/haunt-build/reviews/root-spatial-thaw-sweep-adjustment.json",
+    "productionChanged": false
   }
 }
