@@ -1,0 +1,166 @@
+{
+  "schema": "haunt-independent-source-module-review/v1",
+  "status": "CHANGES_REQUESTED_MALFORMED_SPATIAL_AUTHORITY",
+  "sealedAt": "2026-11-22T04:06:25.059262+00:00",
+  "reviewer": {
+    "identity": "/root/sol_contracts",
+    "role": "independent source/API reviewer",
+    "model": "GPT-6.1 Sol",
+    "trustLimit": "Recorded reviewer/result; no Grok, cryptographic authorship or fulltier proof."
+  },
+  "target": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "1aad7c0d532afaec808b902a43a5ab62d338fc38"
+  },
+  "scope": "P5T3 stateless source proximity-warning helper only.30firstdamage absorption, tieravailability, runtime/HTTP/UI/privateprojection andfulltier/classpromotion excluded.",
+  "reviewedFreeze": [
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs",
+      "sha256": "b358ebffa378bfb443e4300a2ef5f225d591efae29d786f116834d1fe6ddd914"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.test.cjs",
+      "sha256": "9fbda8074a4d3fbf26a90db101cdfe267edf3bdaacc0271a906f1622a2efd843"
+    }
+  ],
+  "source": {
+    "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "fileSha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "line": 351,
+    "rowSha256": "07cf80974fb76317ec6afba09855a794cd1b575a783636587b97cee0f5ed850b",
+    "literal": "| T3 | Thick Skin | The first 30 damage you take in a haunt is absorbed by your ink, and your tattoos glow when the monster is within one node (warning). |",
+    "literalVerified": true,
+    "status": "PROPOSED source tier; no promotion"
+  },
+  "findings": [
+    {
+      "id": "P005-SOL-01",
+      "priority": "P2",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs",
+      "line": 18,
+      "title": "Graph validator accepts an unapproved spatial shortcut",
+      "evidence": "Approvedlayout actorhall/monstermouth yieldsfalse. Addedge[hall,mouth] usingknowncanonicalallowedroles: helperreturnsavailabletrue/warningtrue, while contract.validateRoom rejectsgraph asfixed. Endpointvalidation alone doesnotverifyapprovedadjacency.",
+      "repair": "Require providedgraph to agree with approvedroom/contract topology, or useauthoritative approvedadjacency afterappropriateidentityvalidation. Reject added/removed/nonapproved movementedges ratherthan derivingproximityfromthem. Do notinventmetricdistance.",
+      "impactLimit": "Malformed runtimefixture/module input; no publicgraph-edit exploit demonstrated because existingroomvalidation already constrains realrootlayouts."
+    },
+    {
+      "id": "P005-SOL-02",
+      "priority": "P2",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs",
+      "line": 50,
+      "title": "Conflicting monster physical-room metadata is treated as local",
+      "evidence": "MonsterroomId=minotaur-room-a,physicalRoomId=different-physical-room,nodeRolehall givesavailabletrue/warningtrue foractorhall. Nullishprecedence ignorescontradictoryexplicit physicalroomidentity.",
+      "repair": "If both supported roomfields arepresent, requireconsistentauthoritativeroomidentity orfailclosed/ignoreambiguousmonster. Aconflict mustnotcause proximitywarning. Preserve explicit foreignroom skipandimplicitcurrentroom contract.",
+      "impactLimit": "Contradictory provider/module input; actualrootmonsterproducer conflict wasnotdemonstrated."
+    }
+  ],
+  "acceptedScopedSemantics": [
+    "Withinonenode interpretedas samenode oroneallowedunweighted graphedge; sourceusesnodes, notmetricdistance/timer/direction. Bothroomall98actor/monster allowednodepairs producecorrectboolean.",
+    "SourceP5T3includes30firstdamage absorptionpluswarning; thishelperimplementswarningqueryonly anddoesnot claimabsorption/tierconsumer complete.",
+    "Identitystrict actor.id match,connectedlivingfiniteHealth,profession5tier3actualnumber,canonicalallowedrole,runtime/roomIdmatch andactorforeignroomdeny. Other tiers/classes/downed/disconnected/terminal unavailable.",
+    "Malformedunknown/self/short/emptygraphedges andunknownlocalpositions failclosed; forbiddenroles excluded. Foreignmonsterunmappedrole ignoredasnotinthisphysicalroom.",
+    "Read-only on recursively frozen runtime; noresources/events/timers/cachemutation. Outputexactlyavailable/warningbooleans, no monsteridentity/node/path/time. Unknownviewer unavailable."
+  ],
+  "verification": {
+    "authored": {
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "exitCode": 0,
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.test.cjs"
+      ]
+    },
+    "independent": {
+      "groups": 5,
+      "positiveGroups": 3,
+      "findingGroups": 2,
+      "validSpatialPairs": 98,
+      "exitCode": 0,
+      "results": [
+        {
+          "name": "literalsource row and complete allowed graph proximity matrix both rooms",
+          "passed": true,
+          "cases": 98
+        },
+        {
+          "name": "known canonical endpoints can inject an unapproved shortcut edge",
+          "finding": "P005-SOL-01",
+          "unapprovedEdge": [
+            "hall",
+            "mouth"
+          ],
+          "actual": {
+            "available": true,
+            "warning": true
+          },
+          "roomValidatorRejects": true
+        },
+        {
+          "name": "conflicting physical room metadata still signals monster proximity",
+          "finding": "P005-SOL-02",
+          "monster": {
+            "roomId": "minotaur-room-a",
+            "physicalRoomId": "different-physical-room"
+          },
+          "actual": {
+            "available": true,
+            "warning": true
+          }
+        },
+        {
+          "name": "identity tiers malformed positions graph and terminal failclosed",
+          "passed": true
+        },
+        {
+          "name": "foreignmonsters ignored and result contains only booleans with frozen state",
+          "passed": true,
+          "pureOnDeepFrozenRuntime": true,
+          "noMonsterIdentityOrPosition": true
+        }
+      ],
+      "meaning": "Exit0 confirms observed defects, not moduleacceptance.",
+      "probe": {
+        "path": "ops/haunt-build/reviews/sol-profession-warning-module-probe.cjs",
+        "sha256": "480b1f0dffb56bb108a0098c7d8eacb7399adac554204695e692498f0949ee92"
+      }
+    },
+    "rawLog": {
+      "path": "ops/haunt-build/reviews/sol-profession-warning-module-command.log",
+      "sha256": "bd70ed1f7c7c18b1d2cf7810d5b71a5de4352d8cdc2888c03066ce99df750e97"
+    },
+    "watchedBefore": {
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "b358ebffa378bfb443e4300a2ef5f225d591efae29d786f116834d1fe6ddd914",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.test.cjs": "9fbda8074a4d3fbf26a90db101cdfe267edf3bdaacc0271a906f1622a2efd843",
+      "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "0c4abbfa354fc509819c44a87d28d5e18acef01798ecd02303de61fb37b921cf",
+      "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+      "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+      "ops/haunt-build/profession-warning-lane.json": "726030b710e73ba122946f241e84f93cb640a6ee49d696aed8f929e7934f6d5d",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+    },
+    "watchedAtSeal": {
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "b358ebffa378bfb443e4300a2ef5f225d591efae29d786f116834d1fe6ddd914",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.test.cjs": "9fbda8074a4d3fbf26a90db101cdfe267edf3bdaacc0271a906f1622a2efd843",
+      "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "0c4abbfa354fc509819c44a87d28d5e18acef01798ecd02303de61fb37b921cf",
+      "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+      "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+      "ops/haunt-build/profession-warning-lane.json": "726030b710e73ba122946f241e84f93cb640a6ee49d696aed8f929e7934f6d5d",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+    },
+    "changed": [],
+    "harnessErrors": []
+  },
+  "consumerRequirements": [
+    "Beforefuturepublicuse, authenticatedcurrentviewer onlymayrequestownactorwarning andrenderactualglow/proximitynotice. No globalsnapshotfieldforallactorsornewprivatequeryfromclientselector.",
+    "Only approved physical-roomgraph/room identity shouldfeedhelper. Roleanchors are not separatephysicalrooms; A/Blayouts remain distinctfixtures, notcompletehousegeometry.",
+    "No monsterAI, fullclass/fulltieravailability,30firstdamagepool, checkpoint/wear/lifecycleconsumer wiring oractualphone/AR tested here.",
+    "No newspatialradius/timing/direction/monsterreveal added. ExistinggloballysharedDEVmonstermetadata not reviewedassecretgameplay."
+  ],
+  "grok": "ENV_BLOCKED; no Grok/SYSTEM_VERIFIED/fulltier acceptance",
+  "systemVerified": false,
+  "writes": "Only owned newmodule review/probe/log; no gameplay/tests/ledger/queue/services/commits."
+}

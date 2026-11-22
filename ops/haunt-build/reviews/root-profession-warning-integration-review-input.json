@@ -1,0 +1,74 @@
+{
+  "schema": "haunt-profession-warning-consumer/1",
+  "at": "2026-11-22T04:11:48.026358+00:00",
+  "status": "UI_WORDING_REPAIRED_PENDING_PHONE_RETEST",
+  "baseCommit": "1aad7c0",
+  "source": "profession-warning-lane.json",
+  "scope": "P5T3 private stateless warning projection and visible tattoo ring plus existing30damage pool; tier selectable in DEV lab. P001 reservations/proofs unchanged.",
+  "beforeHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "31fd4fe8847de80929ab2f4e500f672a4e55184a45c1972797ea3303055c4395",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "c908e60f8f76d08af381459e8a04137487633f3c8f451d0ed14bb1c5d71f6058",
+    "gameplay-dev/minotaur-scene/sandbox/content/index.html": "b058426c65785b2266e8a0de2a16fe3477a97414a27518e5deb10efe3fbf664e",
+    "gameplay-dev/minotaur-scene/sandbox/content/style.css": "f5f907e5be617bcdbc4909d3d4f2bb492ffb7efb4d71e483a25b683f068e112d",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "e6607af216eb5aa3f48cb4a45182af668286bfb8bbd746888ceb1e81ab2addfc"
+  },
+  "changedFiles": [
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/index.html",
+    "gameplay-dev/minotaur-scene/sandbox/content/style.css",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json"
+  ],
+  "pending": [
+    "Terra phone retest after source-specific description/ringvisibility repair",
+    "IndependentSolconsumeracceptance",
+    "GrokENV_BLOCKED;noSYSTEM/physical/liveclaim"
+  ],
+  "observedChecks": [
+    {
+      "passed": 23,
+      "failed": 2,
+      "command": "node --test profession-warning-runtime.test.cjs profession-warning.test.cjs tier-runtime.test.cjs progression.test.cjs (content-relative)",
+      "finding": "Root checkpoint test omitted required credentials for existing actors; corrected the test to use actual credential rows, no gameplay change."
+    },
+    {
+      "passed": 52,
+      "failed": 0,
+      "evidence": "ops/haunt-build/reviews/root-profession-warning-command.log",
+      "scope": "Warning module/runtime/lower tiers/progression plus adjacentcleanse and truth consumers"
+    }
+  ],
+  "hashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "c54b25a4060e2c936644a1aea3b58601e309af9ea21b06b8871088b6024692d6",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "d47400285693e150d26165738bab0839ca250549c2dd68c2ad84eb482e18d959",
+    "gameplay-dev/minotaur-scene/sandbox/content/index.html": "23daff906442c2ac5346f27b539c132bb403a52b765377c5d482cd0d888b9089",
+    "gameplay-dev/minotaur-scene/sandbox/content/style.css": "2ebda8eba6954a0981a4cf14589e3bc6c21a66bff5a6aad9c355d267ace3ab7c",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-warning-runtime.test.cjs": "4de41ca67abf5743707bda595b4e67bedcbe4dc7569e7d63a993d81308337612",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.test.cjs": "55f43dee054bba721a7a8415e3cfcc25aa1b2e0f96d94ac322d7aa6799ff1b0e"
+  },
+  "moduleReview": {
+    "artifact": "ops/haunt-build/reviews/sol-profession-warning-module-retest.json",
+    "sha256": "ae907335f5fd8d073aba1294cfef588775908fe1fca88eb9aa209e546a0f9e36",
+    "verdict": "ACCEPTED_SCOPED_P005_STATELESS_WARNING_HELPER",
+    "passed": 9,
+    "probeGroups": 6,
+    "nodePairs": 98
+  },
+  "freezeHistory": [
+    {
+      "reason": "Terra firstphone run2/2 passed but source description retainedT1tenpointpool atT3; scene ring too small.",
+      "hashes": {
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "c54b25a4060e2c936644a1aea3b58601e309af9ea21b06b8871088b6024692d6",
+        "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "d47400285693e150d26165738bab0839ca250549c2dd68c2ad84eb482e18d959",
+        "gameplay-dev/minotaur-scene/sandbox/content/index.html": "23daff906442c2ac5346f27b539c132bb403a52b765377c5d482cd0d888b9089",
+        "gameplay-dev/minotaur-scene/sandbox/content/style.css": "2ebda8eba6954a0981a4cf14589e3bc6c21a66bff5a6aad9c355d267ace3ab7c",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-warning-runtime.test.cjs": "4de41ca67abf5743707bda595b4e67bedcbe4dc7569e7d63a993d81308337612",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.test.cjs": "55f43dee054bba721a7a8415e3cfcc25aa1b2e0f96d94ac322d7aa6799ff1b0e"
+      }
+    }
+  ]
+}

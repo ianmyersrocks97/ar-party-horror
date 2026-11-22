@@ -1,0 +1,70 @@
+{
+  "files": [
+    {
+      "original": "ops/haunt-build/test_runs/browser-profession-warning/minotaur-room-a-glow-controls.png",
+      "archived": "ops/haunt-build/test_runs/tattoo-phone-before-wording-repair-20261122/minotaur-room-a-glow-controls.png",
+      "sha256": "62c4da09e1e354ccd7ca32e2c6c914e19c837ceb125ddf828667f6f827ab154d"
+    },
+    {
+      "original": "ops/haunt-build/test_runs/browser-profession-warning/minotaur-room-a-glow-scene.png",
+      "archived": "ops/haunt-build/test_runs/tattoo-phone-before-wording-repair-20261122/minotaur-room-a-glow-scene.png",
+      "sha256": "2640b96d217b006a82dd994f70286605d33b03dacef3ea42f7a1fa852ba5f85c"
+    },
+    {
+      "original": "ops/haunt-build/test_runs/browser-profession-warning/minotaur-room-a-quiet-controls.png",
+      "archived": "ops/haunt-build/test_runs/tattoo-phone-before-wording-repair-20261122/minotaur-room-a-quiet-controls.png",
+      "sha256": "60bbe2d8bd50be11ab5d995eba8bb40152855cef30ea8d056289699f3d346cf3"
+    },
+    {
+      "original": "ops/haunt-build/test_runs/browser-profession-warning/minotaur-room-a-quiet-scene.png",
+      "archived": "ops/haunt-build/test_runs/tattoo-phone-before-wording-repair-20261122/minotaur-room-a-quiet-scene.png",
+      "sha256": "c25c45d34e884043cca7bd1fed166e55d0d1dead8faa310f924f75475cf9786e"
+    },
+    {
+      "original": "ops/haunt-build/test_runs/browser-profession-warning/minotaur-room-a-stopped-controls.png",
+      "archived": "ops/haunt-build/test_runs/tattoo-phone-before-wording-repair-20261122/minotaur-room-a-stopped-controls.png",
+      "sha256": "5733738439250eb3fcf8508d45b7aa35b5eae851bcba799ddfbd68e465783cb6"
+    },
+    {
+      "original": "ops/haunt-build/test_runs/browser-profession-warning/minotaur-room-a-stopped-scene.png",
+      "archived": "ops/haunt-build/test_runs/tattoo-phone-before-wording-repair-20261122/minotaur-room-a-stopped-scene.png",
+      "sha256": "d8b56598c28ae8d3d6f4930ad9d2e1946880df9e2cd323da6bdc45cddc7c400a"
+    },
+    {
+      "original": "ops/haunt-build/test_runs/browser-profession-warning/minotaur-room-b-glow-controls.png",
+      "archived": "ops/haunt-build/test_runs/tattoo-phone-before-wording-repair-20261122/minotaur-room-b-glow-controls.png",
+      "sha256": "62c4da09e1e354ccd7ca32e2c6c914e19c837ceb125ddf828667f6f827ab154d"
+    },
+    {
+      "original": "ops/haunt-build/test_runs/browser-profession-warning/minotaur-room-b-glow-scene.png",
+      "archived": "ops/haunt-build/test_runs/tattoo-phone-before-wording-repair-20261122/minotaur-room-b-glow-scene.png",
+      "sha256": "f2c6ac7ee4710b1cfb2bb8e95f081c0077f63d5cc26b3dbd0af042a7013cc2de"
+    },
+    {
+      "original": "ops/haunt-build/test_runs/browser-profession-warning/minotaur-room-b-quiet-controls.png",
+      "archived": "ops/haunt-build/test_runs/tattoo-phone-before-wording-repair-20261122/minotaur-room-b-quiet-controls.png",
+      "sha256": "75ea6a31e90597e11f2a9a4aa8f0af8d2736074caadcbc5cc4bb5659ac470b96"
+    },
+    {
+      "original": "ops/haunt-build/test_runs/browser-profession-warning/minotaur-room-b-quiet-scene.png",
+      "archived": "ops/haunt-build/test_runs/tattoo-phone-before-wording-repair-20261122/minotaur-room-b-quiet-scene.png",
+      "sha256": "09d32f2622c4db95244e08645676568f046ec99213f7aa098ac01810cd9abab1"
+    },
+    {
+      "original": "ops/haunt-build/test_runs/browser-profession-warning/minotaur-room-b-stopped-controls.png",
+      "archived": "ops/haunt-build/test_runs/tattoo-phone-before-wording-repair-20261122/minotaur-room-b-stopped-controls.png",
+      "sha256": "7ab7ccede38875e1e602e966aa31b9ece24f3491f8f995817be61a83cae0e636"
+    },
+    {
+      "original": "ops/haunt-build/test_runs/browser-profession-warning/minotaur-room-b-stopped-scene.png",
+      "archived": "ops/haunt-build/test_runs/tattoo-phone-before-wording-repair-20261122/minotaur-room-b-stopped-scene.png",
+      "sha256": "fe48122c5a9ef7fad23e33534eaa2a129e05f142584107a3d7ad0d559a4d6150"
+    },
+    {
+      "original": "ops/haunt-build/test_runs/browser-profession-warning/terra-browser.tap",
+      "archived": "ops/haunt-build/test_runs/tattoo-phone-before-wording-repair-20261122/terra-browser.tap",
+      "sha256": "c58793432954de5eceb203b081a207c6465c3ad5efe80500a03ea0fb4d834d28"
+    }
+  ],
+  "sourceReview": "ops/haunt-build/reviews/terra-profession-warning-browser.json"
+}

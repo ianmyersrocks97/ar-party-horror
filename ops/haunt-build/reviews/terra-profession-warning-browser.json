@@ -1,0 +1,68 @@
+{
+  "schema": "terra-profession-warning-browser/1",
+  "status": "PASS",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "1aad7c0d532afaec808b902a43a5ab62d338fc38",
+  "coverage": [
+    "Real 390px UI profession 5 level 10 tier2/3 unlock in both rooms",
+    "Health damage 20/20/20 yields 100/90/70 with 30-point pool; checkpoint/reload retains pool after first hit",
+    "Owned DEV fixture command plus UI monster crossing and player movement exercise same/adjacent/far warning",
+    "Owner text and purple emissive marker, peer/anonymous/stale-epoch redaction",
+    "STOP removes marker and warning; no horizontal overflow or page errors"
+  ],
+  "limitations": [
+    "Simulated DEV scene and emulated browser; no physical AR or live deployment claim.",
+    "D88 gold glow distinction covered by root semantic test, not repeated here.",
+    "At 390px warning text is legible; ring is small in crowded 97-item scene.",
+    "Profession classInfo continues to describe the T1 10-health pool while participant is T3; reported to root."
+  ],
+  "harness_corrections": [
+    "First attempt used pre-reload connection epoch for DEV command; fixed to obtain current credential epoch.",
+    "UI monster-cross intentionally backtracks; test now uses its first UI crossing and a real DEV crossing command toward the far node."
+  ],
+  "validation": {
+    "command": "node --test --test-concurrency=1 --test-reporter=tap gameplay-dev\\minotaur-scene\\sandbox\\content\\profession-warning.browser.test.cjs",
+    "exit": 0,
+    "raw_log": "TAP version 13\n# Subtest: Thick Skin warning remains private through phone lifecycle: minotaur-room-a\nok 1 - Thick Skin warning remains private through phone lifecycle: minotaur-room-a\n  ---\n  duration_ms: 4470.4501\n  type: 'test'\n  ...\n# Subtest: Thick Skin warning remains private through phone lifecycle: minotaur-room-b\nok 2 - Thick Skin warning remains private through phone lifecycle: minotaur-room-b\n  ---\n  duration_ms: 4616.0993\n  type: 'test'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 9449.1214\n",
+    "stderr": "",
+    "sha256": "c58793432954de5eceb203b081a207c6465c3ad5efe80500a03ea0fb4d834d28"
+  },
+  "test_sha256": "e85a71320712d40c17778f14223b1a8d07b132ecb807ae459ab290f4033d4fcd",
+  "dependencies_before": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "c54b25a4060e2c936644a1aea3b58601e309af9ea21b06b8871088b6024692d6",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "e7ca08e73cb991c9da2d6829c4cf816ad3ed9a3c477063875c3736d620ebf1a3",
+    "gameplay-dev/minotaur-scene/sandbox/content/index.html": "23daff906442c2ac5346f27b539c132bb403a52b765377c5d482cd0d888b9089",
+    "gameplay-dev/minotaur-scene/sandbox/content/style.css": "2ebda8eba6954a0981a4cf14589e3bc6c21a66bff5a6aad9c355d267ace3ab7c",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "7fa361b8079cdfa483f7cbdfb3494762e5bcde48a5a6bf740bb1b9bba7f580dd",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-warning-runtime.test.cjs": "4de41ca67abf5743707bda595b4e67bedcbe4dc7569e7d63a993d81308337612",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c"
+  },
+  "dependencies_after": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "c54b25a4060e2c936644a1aea3b58601e309af9ea21b06b8871088b6024692d6",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "e7ca08e73cb991c9da2d6829c4cf816ad3ed9a3c477063875c3736d620ebf1a3",
+    "gameplay-dev/minotaur-scene/sandbox/content/index.html": "23daff906442c2ac5346f27b539c132bb403a52b765377c5d482cd0d888b9089",
+    "gameplay-dev/minotaur-scene/sandbox/content/style.css": "2ebda8eba6954a0981a4cf14589e3bc6c21a66bff5a6aad9c355d267ace3ab7c",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "7fa361b8079cdfa483f7cbdfb3494762e5bcde48a5a6bf740bb1b9bba7f580dd",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-warning-runtime.test.cjs": "4de41ca67abf5743707bda595b4e67bedcbe4dc7569e7d63a993d81308337612",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c"
+  },
+  "screenshots_sha256": {
+    "ops\\haunt-build\\test_runs\\browser-profession-warning\\minotaur-room-a-glow-controls.png": "62c4da09e1e354ccd7ca32e2c6c914e19c837ceb125ddf828667f6f827ab154d",
+    "ops\\haunt-build\\test_runs\\browser-profession-warning\\minotaur-room-a-glow-scene.png": "2640b96d217b006a82dd994f70286605d33b03dacef3ea42f7a1fa852ba5f85c",
+    "ops\\haunt-build\\test_runs\\browser-profession-warning\\minotaur-room-a-quiet-controls.png": "60bbe2d8bd50be11ab5d995eba8bb40152855cef30ea8d056289699f3d346cf3",
+    "ops\\haunt-build\\test_runs\\browser-profession-warning\\minotaur-room-a-quiet-scene.png": "c25c45d34e884043cca7bd1fed166e55d0d1dead8faa310f924f75475cf9786e",
+    "ops\\haunt-build\\test_runs\\browser-profession-warning\\minotaur-room-a-stopped-controls.png": "5733738439250eb3fcf8508d45b7aa35b5eae851bcba799ddfbd68e465783cb6",
+    "ops\\haunt-build\\test_runs\\browser-profession-warning\\minotaur-room-a-stopped-scene.png": "d8b56598c28ae8d3d6f4930ad9d2e1946880df9e2cd323da6bdc45cddc7c400a",
+    "ops\\haunt-build\\test_runs\\browser-profession-warning\\minotaur-room-b-glow-controls.png": "62c4da09e1e354ccd7ca32e2c6c914e19c837ceb125ddf828667f6f827ab154d",
+    "ops\\haunt-build\\test_runs\\browser-profession-warning\\minotaur-room-b-glow-scene.png": "f2c6ac7ee4710b1cfb2bb8e95f081c0077f63d5cc26b3dbd0af042a7013cc2de",
+    "ops\\haunt-build\\test_runs\\browser-profession-warning\\minotaur-room-b-quiet-controls.png": "75ea6a31e90597e11f2a9a4aa8f0af8d2736074caadcbc5cc4bb5659ac470b96",
+    "ops\\haunt-build\\test_runs\\browser-profession-warning\\minotaur-room-b-quiet-scene.png": "09d32f2622c4db95244e08645676568f046ec99213f7aa098ac01810cd9abab1",
+    "ops\\haunt-build\\test_runs\\browser-profession-warning\\minotaur-room-b-stopped-controls.png": "7ab7ccede38875e1e602e966aa31b9ece24f3491f8f995817be61a83cae0e636",
+    "ops\\haunt-build\\test_runs\\browser-profession-warning\\minotaur-room-b-stopped-scene.png": "fe48122c5a9ef7fad23e33534eaa2a129e05f142584107a3d7ad0d559a4d6150"
+  },
+  "at_utc": "2026-11-22T04:17:44.320757+00:00"
+}

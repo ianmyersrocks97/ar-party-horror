@@ -1,0 +1,190 @@
+{
+  "schema": "sol-profession-warning-consumer-review/v1",
+  "at": "2026-11-22T04:23:55.822409+00:00",
+  "reviewer": {
+    "role": "Sol independent source and consumer reviewer",
+    "identityLimit": "This file records this agent review; it is not cryptographic proof of model identity. No Grok verdict exists."
+  },
+  "workspace": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "1aad7c0d532afaec808b902a43a5ab62d338fc38",
+  "verdict": "ACCEPTED_SCOPED_P005_DEV_CONSUMER",
+  "findings": [],
+  "scope": [
+    "Profession 5 T3 actual DEV profile selection/unlock plus existing first30 Health ink pool and private one-node warning.",
+    "Both approved physical-room graphs; same node or one allowed graph edge. No physical AR distance claim.",
+    "Warning derives from authoritative actor/monster state, is owner-view only and renders text plus a separate purple emissive avatar ring."
+  ],
+  "source": {
+    "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "line": 351,
+    "rowSha256": "07cf80974fb76317ec6afba09855a794cd1b575a783636587b97cee0f5ed850b",
+    "text": "| T3 | Thick Skin | The first 30 damage you take in a haunt is absorbed by your ink, and your tattoos glow when the monster is within one node (warning). |",
+    "status": "PROPOSED/DRAFT source; interpretation retains established Health ink damage consumer."
+  },
+  "acceptedClauses": [
+    {
+      "clause": "first30 Health damage absorbed per DEV run",
+      "evidence": "Actual unlock10->T2->T3, damage20 retry deduplicated, Health100/90/70; snapshot, healing, reconnect and checkpoint do not refill spent ink. STOP retains spent pool and disables warning."
+    },
+    {
+      "clause": "tattoo glows within one node",
+      "evidence": "Actual near/far and actor movement projections in both layouts; helper exact schema/frame/graph already accepted in module retest. No new coordinates, directions, monster identity or timers returned."
+    },
+    {
+      "clause": "private warning and real visible consumer",
+      "evidence": "Actual HTTP current owner gets derived value; peer, anonymous and stale epoch get none even with actor query. Forged raw warning ignored; extra public command field rejected before damage/ink spend. Terra final browser checks own ring only; Sol viewed final screenshots."
+    },
+    {
+      "clause": "D88 remains separate",
+      "evidence": "Actual D88 healing leaves ink0, gold world.glowing and purple warning simultaneously true; no healing-driven ink refill. Client separate sphere material and ring mesh preserve separate meanings."
+    }
+  ],
+  "validation": {
+    "focused": {
+      "executedBy": "Sol",
+      "tests": 52,
+      "pass": 52,
+      "fail": 0,
+      "exitCode": 0,
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-warning-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-runtime.test.cjs"
+      ]
+    },
+    "independentProbe": {
+      "executedBy": "Sol",
+      "groups": 4,
+      "pass": 4,
+      "exitCode": 0,
+      "results": [
+        {
+          "name": "real unlock and duplicate damage never renew first30health ink; healing distinct",
+          "passed": true,
+          "bothRooms": true,
+          "healthSequence": [
+            100,
+            90,
+            70
+          ],
+          "noHealingRefill": true
+        },
+        {
+          "name": "projection recomputes from actual monster and actor movement not forged state",
+          "passed": true,
+          "bothRooms": true,
+          "forgedWarningIgnored": true,
+          "noNewEventInformation": true
+        },
+        {
+          "name": "checkpoint reconnect STOP retain spent pool and derive current warning",
+          "passed": true,
+          "bothRooms": true,
+          "noReconnectionInkRefill": true,
+          "restoredProjectionRecomputed": true
+        },
+        {
+          "name": "actual HTTP current epoch viewer only ignores forged actor hint and warning fields",
+          "passed": true,
+          "actualHttp": true,
+          "queryActorDoesNotOverrideViewer": true,
+          "forgedCommandRejectedNoInkSpend": true
+        }
+      ],
+      "path": "ops/haunt-build/reviews/sol-profession-warning-consumer-probe.cjs",
+      "sha256": "9b9e10170209f295c0a53e0b93c78fa491b1f7872670d478b245ab62b1c8be07"
+    },
+    "harnessCorrections": [
+      "Initial independent regex failed to match valid pre-start-only profile rejection; no candidate failure.",
+      "Added D88 coexistence check initially supplied invalid DEV monster path and then unsupported10 damage instead of fixed20; both rejected correctly. All raw failed harness runs retained in the command log. Final corrected four-group run passes."
+    ],
+    "browser": {
+      "executedBy": "Terra, attributed evidence not independently rerun by Sol",
+      "tests": 2,
+      "pass": 2,
+      "emulatedViewport": "390px; both physical-room layouts",
+      "artifact": "ops/haunt-build/reviews/terra-profession-warning-browser-retest.json",
+      "artifactSha256": "740091f3832c714b9a146cb08149388cb52729a2a36d27a89109c39aafd31cee",
+      "testSha256": "c25f41d84dbeb25205ed6a912a2bc8a7ff012293846c1fdb15254547db15e10d",
+      "personallyViewed": [
+        "minotaur-room-a-glow-controls.png",
+        "minotaur-room-a-glow-scene.png",
+        "minotaur-room-b-glow-scene.png"
+      ],
+      "visualObservation": "Correct30Health and one-node wording, legible warning and visible purple avatar ring in both scenes. All12 final archived capture hashes independently verified."
+    }
+  },
+  "freeze": {
+    "watchedCount": 20,
+    "before": {
+      "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "c54b25a4060e2c936644a1aea3b58601e309af9ea21b06b8871088b6024692d6",
+      "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "d47400285693e150d26165738bab0839ca250549c2dd68c2ad84eb482e18d959",
+      "gameplay-dev/minotaur-scene/sandbox/content/index.html": "23daff906442c2ac5346f27b539c132bb403a52b765377c5d482cd0d888b9089",
+      "gameplay-dev/minotaur-scene/sandbox/content/style.css": "2ebda8eba6954a0981a4cf14589e3bc6c21a66bff5a6aad9c355d267ace3ab7c",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-warning-runtime.test.cjs": "4de41ca67abf5743707bda595b4e67bedcbe4dc7569e7d63a993d81308337612",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.test.cjs": "55f43dee054bba721a7a8415e3cfcc25aa1b2e0f96d94ac322d7aa6799ff1b0e",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "10ab0a3b409b259bb8aefef5ce3d67e2b4e8247f4d156ea773bbb428d8851c57",
+      "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+      "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+      "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+      "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "0c4abbfa354fc509819c44a87d28d5e18acef01798ecd02303de61fb37b921cf",
+      "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "c275e47cc17b3f4075710aa2459549ee64490c12d9562baccb8ea1513f01a6fd",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "3d3da0701039426e322a35653115386ee2deeec9be0967b5d243accd14e454b9",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs": "7310e19c7039a5f9c56e16bedd2f56b18a310675814abd1f257cebc912faa528",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.browser.test.cjs": "c25f41d84dbeb25205ed6a912a2bc8a7ff012293846c1fdb15254547db15e10d",
+      "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+    },
+    "after": {
+      "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "c54b25a4060e2c936644a1aea3b58601e309af9ea21b06b8871088b6024692d6",
+      "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "d47400285693e150d26165738bab0839ca250549c2dd68c2ad84eb482e18d959",
+      "gameplay-dev/minotaur-scene/sandbox/content/index.html": "23daff906442c2ac5346f27b539c132bb403a52b765377c5d482cd0d888b9089",
+      "gameplay-dev/minotaur-scene/sandbox/content/style.css": "2ebda8eba6954a0981a4cf14589e3bc6c21a66bff5a6aad9c355d267ace3ab7c",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-warning-runtime.test.cjs": "4de41ca67abf5743707bda595b4e67bedcbe4dc7569e7d63a993d81308337612",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.test.cjs": "55f43dee054bba721a7a8415e3cfcc25aa1b2e0f96d94ac322d7aa6799ff1b0e",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "10ab0a3b409b259bb8aefef5ce3d67e2b4e8247f4d156ea773bbb428d8851c57",
+      "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+      "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+      "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+      "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "0c4abbfa354fc509819c44a87d28d5e18acef01798ecd02303de61fb37b921cf",
+      "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "c275e47cc17b3f4075710aa2459549ee64490c12d9562baccb8ea1513f01a6fd",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "3d3da0701039426e322a35653115386ee2deeec9be0967b5d243accd14e454b9",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs": "7310e19c7039a5f9c56e16bedd2f56b18a310675814abd1f257cebc912faa528",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.browser.test.cjs": "c25f41d84dbeb25205ed6a912a2bc8a7ff012293846c1fdb15254547db15e10d",
+      "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+    },
+    "sourceChanges": [],
+    "rootEightHashesMatched": true,
+    "runtimeAuthorFreeze": "10ab0a3b409b259bb8aefef5ce3d67e2b4e8247f4d156ea773bbb428d8851c57",
+    "concurrentScope": "H3 runtime author freeze received before actual checks. This accepts no H3 clauses or FREE-guard behavior. Other new or changing unimported lanes excluded."
+  },
+  "evidence": {
+    "commandLog": "ops/haunt-build/reviews/sol-profession-warning-consumer-command.log",
+    "commandLogSha256": "af5a945ecce141ddb129dd4a3c1ca78ac1553840be29e08474b87c509f40d4a2",
+    "rootReceipt": "ops/haunt-build/reviews/root-profession-warning-integration.json",
+    "rootReceiptSha256": "9d1bf37de9007ab8576675e5c80b196d3db29c368a9720e27f163eb371a58f03",
+    "routing": "ops/haunt-build/reviews/tattoo-warning-consumer-review-routing-20261122.json"
+  },
+  "limits": [
+    "Scoped selectable DEV fixture behavior only; no full-haunt earned completion, full roster, XP progression or physical AR proof.",
+    "Existing P001 reservations and broader source clauses are unchanged; no blanket permanent tier or campaign acceptance.",
+    "Existing DEV monster controls/metadata remain shared; only the new warning result is private.",
+    "Grok remains ENV_BLOCKED. No SYSTEM_VERIFIED claim, live deployment, service restart or queue mutation."
+  ]
+}

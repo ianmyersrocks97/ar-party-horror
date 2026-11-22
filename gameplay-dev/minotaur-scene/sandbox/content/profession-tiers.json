@@ -19,7 +19,7 @@
     {"id":"profession-5","name":"Tattoo Artist","source":"§5","statusSource":"PROPOSED","tiers":[
       {"tier":1,"name":"Thick Skin","effects":{"healthDamagePool":10},"status":"implemented"},
       {"tier":2,"name":"Thick Skin","effects":{"healthDamagePool":20},"status":"implemented"},
-      {"tier":3,"name":"Thick Skin","effects":{"healthDamagePool":30,"monsterWithinOneNodeWarning":true},"status":"partial","blocked":["Monster-distance warning requires monster position data absent from the lab."]}]},
+      {"tier":3,"name":"Thick Skin","effects":{"healthDamagePool":30,"monsterWithinOneNodeWarning":true},"status":"implemented","blocked":[]}]},
     {"id":"profession-6","name":"Mortician","source":"§6","statusSource":"PROPOSED","tiers":[
       {"tier":1,"name":"Seen Worse","effects":{"sanityDamageFlatReduction":10},"status":"implemented"},
       {"tier":2,"name":"Seen Worse","effects":{"sanityDamageFlatReduction":20},"status":"implemented"},

@@ -1,0 +1,175 @@
+{
+  "schema": "sol-profession-warning-consumer-commands/v1",
+  "before": {
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "c54b25a4060e2c936644a1aea3b58601e309af9ea21b06b8871088b6024692d6",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "d47400285693e150d26165738bab0839ca250549c2dd68c2ad84eb482e18d959",
+    "gameplay-dev/minotaur-scene/sandbox/content/index.html": "23daff906442c2ac5346f27b539c132bb403a52b765377c5d482cd0d888b9089",
+    "gameplay-dev/minotaur-scene/sandbox/content/style.css": "2ebda8eba6954a0981a4cf14589e3bc6c21a66bff5a6aad9c355d267ace3ab7c",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-warning-runtime.test.cjs": "4de41ca67abf5743707bda595b4e67bedcbe4dc7569e7d63a993d81308337612",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.test.cjs": "55f43dee054bba721a7a8415e3cfcc25aa1b2e0f96d94ac322d7aa6799ff1b0e",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "10ab0a3b409b259bb8aefef5ce3d67e2b4e8247f4d156ea773bbb428d8851c57",
+    "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+    "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+    "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "0c4abbfa354fc509819c44a87d28d5e18acef01798ecd02303de61fb37b921cf",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "c275e47cc17b3f4075710aa2459549ee64490c12d9562baccb8ea1513f01a6fd",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "3d3da0701039426e322a35653115386ee2deeec9be0967b5d243accd14e454b9",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs": "7310e19c7039a5f9c56e16bedd2f56b18a310675814abd1f257cebc912faa528",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.browser.test.cjs": "c25f41d84dbeb25205ed6a912a2bc8a7ff012293846c1fdb15254547db15e10d",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+  },
+  "runtimeFreeze": "10ab0a3b409b259bb8aefef5ce3d67e2b4e8247f4d156ea773bbb428d8851c57",
+  "records": [
+    {
+      "at": "2026-11-22T04:20:38.154893+00:00",
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-warning-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-runtime.test.cjs"
+      ],
+      "exitCode": 0,
+      "stdout": "TAP version 13\n# Subtest: Tattoo T3 real unlock, thirty damage pool and live private proximity: minotaur-room-a\nok 1 - Tattoo T3 real unlock, thirty damage pool and live private proximity: minotaur-room-a\n  ---\n  duration_ms: 28.1367\n  type: 'test'\n  ...\n# Subtest: Tattoo warning follows restored position, reconnect and STOP without renewing ink: minotaur-room-a\nok 2 - Tattoo warning follows restored position, reconnect and STOP without renewing ink: minotaur-room-a\n  ---\n  duration_ms: 26.0479\n  type: 'test'\n  ...\n# Subtest: Tattoo T3 real unlock, thirty damage pool and live private proximity: minotaur-room-b\nok 3 - Tattoo T3 real unlock, thirty damage pool and live private proximity: minotaur-room-b\n  ---\n  duration_ms: 15.4758\n  type: 'test'\n  ...\n# Subtest: Tattoo warning follows restored position, reconnect and STOP without renewing ink: minotaur-room-b\nok 4 - Tattoo warning follows restored position, reconnect and STOP without renewing ink: minotaur-room-b\n  ---\n  duration_ms: 23.0032\n  type: 'test'\n  ...\n# Subtest: Tattoo lower tiers keep their prior pools and no monster warning\nok 5 - Tattoo lower tiers keep their prior pools and no monster warning\n  ---\n  duration_ms: 11.4646\n  type: 'test'\n  ...\n# Subtest: HTTP tattoo projection is limited to the current authenticated viewer epoch\nok 6 - HTTP tattoo projection is limited to the current authenticated viewer epoch\n  ---\n  duration_ms: 177.8812\n  type: 'test'\n  ...\n# Subtest: source-bound tattoo warning follows only the allowed one-edge graph in minotaur-room-a\nok 7 - source-bound tattoo warning follows only the allowed one-edge graph in minotaur-room-a\n  ---\n  duration_ms: 2.7527\n  type: 'test'\n  ...\n# Subtest: source-bound tattoo warning follows only the allowed one-edge graph in minotaur-room-b\nok 8 - source-bound tattoo warning follows only the allowed one-edge graph in minotaur-room-b\n  ---\n  duration_ms: 0.4166\n  type: 'test'\n  ...\n# Subtest: foreign-room monsters are ignored and never treated as nodes in the actor room\nok 9 - foreign-room monsters are ignored and never treated as nodes in the actor room\n  ---\n  duration_ms: 0.2306\n  type: 'test'\n  ...\n# Subtest: missing or malformed actor/monster positions and malformed graph fail closed\nok 10 - missing or malformed actor/monster positions and malformed graph fail closed\n  ---\n  duration_ms: 0.3269\n  type: 'test'\n  ...\n# Subtest: only connected living profession-5 tier-3 actors receive the warning query\nok 11 - only connected living profession-5 tier-3 actors receive the warning query\n  ---\n  duration_ms: 0.3905\n  type: 'test'\n  ...\n# Subtest: terminal, foreign actor-room, and unavailable monster collections fail closed without mutation\nok 12 - terminal, foreign actor-room, and unavailable monster collections fail closed without mutation\n  ---\n  duration_ms: 0.4614\n  type: 'test'\n  ...\n# Subtest: source provenance and helper result reveal no monster identity or node\nok 13 - source provenance and helper result reveal no monster identity or node\n  ---\n  duration_ms: 0.3588\n  type: 'test'\n  ...\n# Subtest: unapproved graph shortcuts or missing edges fail closed for both layouts\nok 14 - unapproved graph shortcuts or missing edges fail closed for both layouts\n  ---\n  duration_ms: 0.7071\n  type: 'test'\n  ...\n# Subtest: conflicting explicit physical-room identities fail closed without leaking proximity\nok 15 - conflicting explicit physical-room identities fail closed without leaking proximity\n  ---\n  duration_ms: 1.0867\n  type: 'test'\n  ...\n# Subtest: source roster tiers keep exact values for implemented gameplay hooks\nok 16 - source roster tiers keep exact values for implemented gameplay hooks\n  ---\n  duration_ms: 1.667\n  type: 'test'\n  ...\n# Subtest: P62 T3 gift adds sanity to positive Health-only food or medicine, without self or non-healing bonuses\nok 17 - P62 T3 gift adds sanity to positive Health-only food or medicine, without self or non-healing bonuses\n  ---\n  duration_ms: 0.2383\n  type: 'test'\n  ...\n# Subtest: zero unrelated round reward does not consume later positive reward\nok 18 - zero unrelated round reward does not consume later positive reward\n  ---\n  duration_ms: 0.2056\n  type: 'test'\n  ...\n# Subtest: damage, lethal saves, and ability uses consume bounded per-run state\nok 19 - damage, lethal saves, and ability uses consume bounded per-run state\n  ---\n  duration_ms: 0.5648\n  type: 'test'\n  ...\n# Subtest: Grandfather rests stay repeatable through the canonical registry and progression consumer\nok 20 - Grandfather rests stay repeatable through the canonical registry and progression consumer\n  ---\n  duration_ms: 0.2459\n  type: 'test'\n  ...\n# Subtest: passive tier unlocks use player levels, sequential order, and zero EC\nok 21 - passive tier unlocks use player levels, sequential order, and zero EC\n  ---\n  duration_ms: 0.8171\n  type: 'test'\n  ...\n# Subtest: serialization preserves permanent progression and run resets cannot farm tiers\nok 22 - serialization preserves permanent progression and run resets cannot farm tiers\n  ---\n  duration_ms: 0.2701\n  type: 'test'\n  ...\n# Subtest: round-limited rewards and abilities grant once per distinct round\nok 23 - round-limited rewards and abilities grant once per distinct round\n  ---\n  duration_ms: 0.2564\n  type: 'test'\n  ...\n# Subtest: expansion specs remain represented as blocked until consuming gameplay exists\nok 24 - expansion specs remain represented as blocked until consuming gameplay exists\n  ---\n  duration_ms: 0.4289\n  type: 'test'\n  ...\n# Subtest: tampered saves cannot skip prerequisites, ownership, play, or level gates\nok 25 - tampered saves cannot skip prerequisites, ownership, play, or level gates\n  ---\n  duration_ms: 0.4938\n  type: 'test'\n  ...\n# Subtest: ten cleanse entries route actual commands with costs and retry identity: minotaur-room-a\nok 26 - ten cleanse entries route actual commands with costs and retry identity: minotaur-room-a\n  ---\n  duration_ms: 131.2333\n  type: 'test'\n  ...\n# Subtest: room cleanup reaches all typed noise and a downed target at a different anchor: minotaur-room-a\nok 27 - room cleanup reaches all typed noise and a downed target at a different anchor: minotaur-room-a\n  ---\n  duration_ms: 14.6344\n  type: 'test'\n  ...\n# Subtest: message guard, wearable inventory and status scope reject invalid actions without charging: minotaur-room-a\nok 28 - message guard, wearable inventory and status scope reject invalid actions without charging: minotaur-room-a\n  ---\n  duration_ms: 30.3431\n  type: 'test'\n  ...\n# Subtest: peach glow and scent reach tracking for exactly thirty seconds: minotaur-room-a\nok 29 - peach glow and scent reach tracking for exactly thirty seconds: minotaur-room-a\n  ---\n  duration_ms: 12.9571\n  type: 'test'\n  ...\n# Subtest: cleanse private projection, restore, STOP and new-run stock: minotaur-room-a\nok 30 - cleanse private projection, restore, STOP and new-run stock: minotaur-room-a\n  ---\n  duration_ms: 30.3063\n  type: 'test'\n  ...\n# Subtest: exact old85 placement migration preserves saved bytes until save: minotaur-room-a\nok 31 - exact old85 placement migration preserves saved bytes until save: minotaur-room-a\n  ---\n  duration_ms: 12.8815\n  type: 'test'\n  ...\n# Subtest: ten cleanse entries route actual commands with costs and retry identity: minotaur-room-b\nok 32 - ten cleanse entries route actual commands with costs and retry identity: minotaur-room-b\n  ---\n  duration_ms: 85.2091\n  type: 'test'\n  ...\n# Subtest: room cleanup reaches all typed noise and a downed target at a different anchor: minotaur-room-b\nok 33 - room cleanup reaches all typed noise and a downed target at a different anchor: minotaur-room-b\n  ---\n  duration_ms: 12.0266\n  type: 'test'\n  ...\n# Subtest: message guard, wearable inventory and status scope reject invalid actions without charging: minotaur-room-b\nok 34 - message guard, wearable inventory and status scope reject invalid actions without charging: minotaur-room-b\n  ---\n  duration_ms: 14.8944\n  type: 'test'\n  ...\n# Subtest: peach glow and scent reach tracking for exactly thirty seconds: minotaur-room-b\nok 35 - peach glow and scent reach tracking for exactly thirty seconds: minotaur-room-b\n  ---\n  duration_ms: 10.0809\n  type: 'test'\n  ...\n# Subtest: cleanse private projection, restore, STOP and new-run stock: minotaur-room-b\nok 36 - cleanse private projection, restore, STOP and new-run stock: minotaur-room-b\n  ---\n  duration_ms: 18.3496\n  type: 'test'\n  ...\n# Subtest: exact old85 placement migration preserves saved bytes until save: minotaur-room-b\nok 37 - exact old85 placement migration preserves saved bytes until save: minotaur-room-b\n  ---\n  duration_ms: 9.6358\n  type: 'test'\n  ...\n# Subtest: catalog keeps five source/consumer-blocked entries unavailable\nok 38 - catalog keeps five source/consumer-blocked entries unavailable\n  ---\n  duration_ms: 0.2377\n  type: 'test'\n  ...\n# Subtest: HTTP cleanup state is visible only to the authenticated current viewer\nok 39 - HTTP cleanup state is visible only to the authenticated current viewer\n  ---\n  duration_ms: 166.0884\n  type: 'test'\n  ...\n# Subtest: private status projections follow subject, retain legacy receipts and shared effects\nok 40 - private status projections follow subject, retain legacy receipts and shared effects\n  ---\n  duration_ms: 11.8569\n  type: 'test'\n  ...\n# Subtest: HTTP state scopes derived messages and status receipts to current subject epoch\nok 41 - HTTP state scopes derived messages and status receipts to current subject epoch\n  ---\n  duration_ms: 146.7419\n  type: 'test'\n  ...\n# Subtest: shared curse and panic retain teammate target eligibility on the actual client rule\nok 42 - shared curse and panic retain teammate target eligibility on the actual client rule\n  ---\n  duration_ms: 7.1942\n  type: 'test'\n  ...\n# Subtest: D48 actual command pays once, projects privately and invalidates changed movement: minotaur-room-a\nok 43 - D48 actual command pays once, projects privately and invalidates changed movement: minotaur-room-a\n  ---\n  duration_ms: 38.0752\n  type: 'test'\n  ...\n# Subtest: D52 reads current objective, restores after cost and never damages: minotaur-room-a\nok 44 - D52 reads current objective, restores after cost and never damages: minotaur-room-a\n  ---\n  duration_ms: 13.5297\n  type: 'test'\n  ...\n# Subtest: truth results survive validated checkpoint, STOP clears without refund, replay resets: minotaur-room-a\nok 45 - truth results survive validated checkpoint, STOP clears without refund, replay resets: minotaur-room-a\n  ---\n  duration_ms: 31.4534\n  type: 'test'\n  ...\n# Subtest: exact95 layout migration preserves saved bytes and existing positions: minotaur-room-a\nok 46 - exact95 layout migration preserves saved bytes and existing positions: minotaur-room-a\n  ---\n  duration_ms: 13.3324\n  type: 'test'\n  ...\n# Subtest: D48 actual command pays once, projects privately and invalidates changed movement: minotaur-room-b\nok 47 - D48 actual command pays once, projects privately and invalidates changed movement: minotaur-room-b\n  ---\n  duration_ms: 11.586\n  type: 'test'\n  ...\n# Subtest: D52 reads current objective, restores after cost and never damages: minotaur-room-b\nok 48 - D52 reads current objective, restores after cost and never damages: minotaur-room-b\n  ---\n  duration_ms: 9.7365\n  type: 'test'\n  ...\n# Subtest: truth results survive validated checkpoint, STOP clears without refund, replay resets: minotaur-room-b\nok 49 - truth results survive validated checkpoint, STOP clears without refund, replay resets: minotaur-room-b\n  ---\n  duration_ms: 17.6923\n  type: 'test'\n  ...\n# Subtest: exact95 layout migration preserves saved bytes and existing positions: minotaur-room-b\nok 50 - exact95 layout migration preserves saved bytes and existing positions: minotaur-room-b\n  ---\n  duration_ms: 10.4395\n  type: 'test'\n  ...\n# Subtest: only two source-ready truth items register; invalid actor/target and advancing clock are handled\nok 51 - only two source-ready truth items register; invalid actor/target and advancing clock are handled\n  ---\n  duration_ms: 8.0894\n  type: 'test'\n  ...\n# Subtest: HTTP truth result requires current viewer epoch and does not leak through events\nok 52 - HTTP truth result requires current viewer epoch and does not leak through events\n  ---\n  duration_ms: 157.6996\n  type: 'test'\n  ...\n1..52\n# tests 52\n# suites 0\n# pass 52\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 2081.5758\n",
+      "stderr": ""
+    },
+    {
+      "at": "2026-11-22T04:20:38.640306+00:00",
+      "command": [
+        "node",
+        "ops/haunt-build/reviews/sol-profession-warning-consumer-probe.cjs"
+      ],
+      "exitCode": 1,
+      "stdout": "[\n  {\n    \"name\": \"real unlock and duplicate damage never renew first30health ink; healing distinct\",\n    \"harnessFailure\": \"AssertionError [ERR_ASSERTION]: The input did not match the regular expression /fixture|running|READY|after|only/i. Input:\\n\\n'Error: Configure a lab profile before start'\\n\\n    at D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-warning-consumer-probe.cjs:11:704\\n    at probe (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-warning-consumer-probe.cjs:9:80)\\n    at D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-warning-consumer-probe.cjs:11:7\\n    at Object.<anonymous> (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-warning-consumer-probe.cjs:16:3)\\n    at Module._compile (node:internal/modules/cjs/loader:1872:14)\\n    at Object..js (node:internal/modules/cjs/loader:2003:10)\\n    at Module.load (node:internal/modules/cjs/loader:1594:32)\\n    at Module._load (node:internal/modules/cjs/loader:1396:12)\\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\"\n  },\n  {\n    \"name\": \"projection recomputes from actual monster and actor movement not forged state\",\n    \"passed\": true,\n    \"bothRooms\": true,\n    \"forgedWarningIgnored\": true,\n    \"noNewEventInformation\": true\n  },\n  {\n    \"name\": \"checkpoint reconnect STOP retain spent pool and derive current warning\",\n    \"passed\": true,\n    \"bothRooms\": true,\n    \"noReconnectionInkRefill\": true,\n    \"restoredProjectionRecomputed\": true\n  },\n  {\n    \"name\": \"actual HTTP current epoch viewer only ignores forged actor hint and warning fields\",\n    \"passed\": true,\n    \"actualHttp\": true,\n    \"queryActorDoesNotOverrideViewer\": true,\n    \"forgedCommandRejectedNoInkSpend\": true\n  }\n]\n",
+      "stderr": ""
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "node",
+        "ops\\haunt-build\\reviews\\sol-profession-warning-consumer-probe.cjs"
+      ],
+      "exit": 1,
+      "stdout": "[\n  {\n    \"name\": \"real unlock and duplicate damage never renew first30health ink; healing distinct\",\n    \"harnessFailure\": \"Error: Invalid DEV monster fixture\\n    at fail (D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\world-runtime.cjs:49:33)\\n    at Object.stimulus (D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\world-runtime.cjs:332:272)\\n    at ContentRuntime.command (D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\runtime.cjs:81:2142)\\n    at Object.command (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-warning-consumer-probe.cjs:5:242)\\n    at monster (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-warning-consumer-probe.cjs:6:54)\\n    at D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-warning-consumer-probe.cjs:11:1133\\n    at probe (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-warning-consumer-probe.cjs:9:80)\\n    at D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-warning-consumer-probe.cjs:11:7\\n    at Object.<anonymous> (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-warning-consumer-probe.cjs:16:3)\\n    at Module._compile (node:internal/modules/cjs/loader:1872:14)\"\n  },\n  {\n    \"name\": \"projection recomputes from actual monster and actor movement not forged state\",\n    \"passed\": true,\n    \"bothRooms\": true,\n    \"forgedWarningIgnored\": true,\n    \"noNewEventInformation\": true\n  },\n  {\n    \"name\": \"checkpoint reconnect STOP retain spent pool and derive current warning\",\n    \"passed\": true,\n    \"bothRooms\": true,\n    \"noReconnectionInkRefill\": true,\n    \"restoredProjectionRecomputed\": true\n  },\n  {\n    \"name\": \"actual HTTP current epoch viewer only ignores forged actor hint and warning fields\",\n    \"passed\": true,\n    \"actualHttp\": true,\n    \"queryActorDoesNotOverrideViewer\": true,\n    \"forgedCommandRejectedNoInkSpend\": true\n  }\n]\n",
+      "stderr": "",
+      "note": "Corrected independent harness regex to match actual pre-start-only profile error. Added simultaneous D88 glow plus tattoo warning assertion. Historical failing harness run preserved."
+    },
+    {
+      "command": [
+        "node",
+        "ops\\haunt-build\\reviews\\sol-profession-warning-consumer-probe.cjs"
+      ],
+      "exit": 1,
+      "stdout": "[\n  {\n    \"name\": \"real unlock and duplicate damage never renew first30health ink; healing distinct\",\n    \"harnessFailure\": \"Error: Invalid damage amount\\n    at ContentRuntime.command (D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\runtime.cjs:81:1435)\\n    at Object.command (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-warning-consumer-probe.cjs:5:242)\\n    at D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-warning-consumer-probe.cjs:11:1438\\n    at probe (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-warning-consumer-probe.cjs:9:80)\\n    at D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-warning-consumer-probe.cjs:11:7\\n    at Object.<anonymous> (D:\\\\AR-Party-Horror\\\\ops\\\\haunt-build\\\\reviews\\\\sol-profession-warning-consumer-probe.cjs:16:3)\\n    at Module._compile (node:internal/modules/cjs/loader:1872:14)\\n    at Object..js (node:internal/modules/cjs/loader:2003:10)\\n    at Module.load (node:internal/modules/cjs/loader:1594:32)\\n    at Module._load (node:internal/modules/cjs/loader:1396:12)\"\n  },\n  {\n    \"name\": \"projection recomputes from actual monster and actor movement not forged state\",\n    \"passed\": true,\n    \"bothRooms\": true,\n    \"forgedWarningIgnored\": true,\n    \"noNewEventInformation\": true\n  },\n  {\n    \"name\": \"checkpoint reconnect STOP retain spent pool and derive current warning\",\n    \"passed\": true,\n    \"bothRooms\": true,\n    \"noReconnectionInkRefill\": true,\n    \"restoredProjectionRecomputed\": true\n  },\n  {\n    \"name\": \"actual HTTP current epoch viewer only ignores forged actor hint and warning fields\",\n    \"passed\": true,\n    \"actualHttp\": true,\n    \"queryActorDoesNotOverrideViewer\": true,\n    \"forgedCommandRejectedNoInkSpend\": true\n  }\n]\n",
+      "stderr": "",
+      "note": "Corrected added D88 simultaneous-positive fixture to supply valid graph-adjacent previous/next nodes; preceding invalid fixture run preserved as a harness error."
+    },
+    {
+      "command": [
+        "node",
+        "ops\\haunt-build\\reviews\\sol-profession-warning-consumer-probe.cjs"
+      ],
+      "exit": 0,
+      "stdout": "[\n  {\n    \"name\": \"real unlock and duplicate damage never renew first30health ink; healing distinct\",\n    \"passed\": true,\n    \"bothRooms\": true,\n    \"healthSequence\": [\n      100,\n      90,\n      70\n    ],\n    \"noHealingRefill\": true\n  },\n  {\n    \"name\": \"projection recomputes from actual monster and actor movement not forged state\",\n    \"passed\": true,\n    \"bothRooms\": true,\n    \"forgedWarningIgnored\": true,\n    \"noNewEventInformation\": true\n  },\n  {\n    \"name\": \"checkpoint reconnect STOP retain spent pool and derive current warning\",\n    \"passed\": true,\n    \"bothRooms\": true,\n    \"noReconnectionInkRefill\": true,\n    \"restoredProjectionRecomputed\": true\n  },\n  {\n    \"name\": \"actual HTTP current epoch viewer only ignores forged actor hint and warning fields\",\n    \"passed\": true,\n    \"actualHttp\": true,\n    \"queryActorDoesNotOverrideViewer\": true,\n    \"forgedCommandRejectedNoInkSpend\": true\n  }\n]\n",
+      "stderr": "",
+      "note": "Final corrected independent probe. DEV damage command supports fixed20 only; previous added10-damage fixture error preserved."
+    }
+  ],
+  "after": {
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "c54b25a4060e2c936644a1aea3b58601e309af9ea21b06b8871088b6024692d6",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "d47400285693e150d26165738bab0839ca250549c2dd68c2ad84eb482e18d959",
+    "gameplay-dev/minotaur-scene/sandbox/content/index.html": "23daff906442c2ac5346f27b539c132bb403a52b765377c5d482cd0d888b9089",
+    "gameplay-dev/minotaur-scene/sandbox/content/style.css": "2ebda8eba6954a0981a4cf14589e3bc6c21a66bff5a6aad9c355d267ace3ab7c",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-warning-runtime.test.cjs": "4de41ca67abf5743707bda595b4e67bedcbe4dc7569e7d63a993d81308337612",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.test.cjs": "55f43dee054bba721a7a8415e3cfcc25aa1b2e0f96d94ac322d7aa6799ff1b0e",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "10ab0a3b409b259bb8aefef5ce3d67e2b4e8247f4d156ea773bbb428d8851c57",
+    "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+    "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+    "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "0c4abbfa354fc509819c44a87d28d5e18acef01798ecd02303de61fb37b921cf",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "c275e47cc17b3f4075710aa2459549ee64490c12d9562baccb8ea1513f01a6fd",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "3d3da0701039426e322a35653115386ee2deeec9be0967b5d243accd14e454b9",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.cjs": "7310e19c7039a5f9c56e16bedd2f56b18a310675814abd1f257cebc912faa528",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.browser.test.cjs": "c25f41d84dbeb25205ed6a912a2bc8a7ff012293846c1fdb15254547db15e10d",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+  },
+  "sourceChanges": [],
+  "rootFreezeMismatches": [],
+  "phoneScreenshotChecks": {
+    "ops\\haunt-build\\test_runs\\tattoo-phone-after-wording-repair-20261122\\minotaur-room-a-glow-controls.png": {
+      "expected": "42162a76ad0283ddec7300592570081f85fac671d9b82dc902144965cec3e6fd",
+      "actual": "42162a76ad0283ddec7300592570081f85fac671d9b82dc902144965cec3e6fd",
+      "match": true
+    },
+    "ops\\haunt-build\\test_runs\\tattoo-phone-after-wording-repair-20261122\\minotaur-room-a-glow-scene.png": {
+      "expected": "b4bd1c07c1cda9792ddbb333c312d5d86dfef61a4c0520e6024cfb075ccf27f4",
+      "actual": "b4bd1c07c1cda9792ddbb333c312d5d86dfef61a4c0520e6024cfb075ccf27f4",
+      "match": true
+    },
+    "ops\\haunt-build\\test_runs\\tattoo-phone-after-wording-repair-20261122\\minotaur-room-a-quiet-controls.png": {
+      "expected": "f75e266a06a93f4bad1b0a7bd9fc5401fc5018df66bfa3267af9ab006a41052e",
+      "actual": "f75e266a06a93f4bad1b0a7bd9fc5401fc5018df66bfa3267af9ab006a41052e",
+      "match": true
+    },
+    "ops\\haunt-build\\test_runs\\tattoo-phone-after-wording-repair-20261122\\minotaur-room-a-quiet-scene.png": {
+      "expected": "c25c45d34e884043cca7bd1fed166e55d0d1dead8faa310f924f75475cf9786e",
+      "actual": "c25c45d34e884043cca7bd1fed166e55d0d1dead8faa310f924f75475cf9786e",
+      "match": true
+    },
+    "ops\\haunt-build\\test_runs\\tattoo-phone-after-wording-repair-20261122\\minotaur-room-a-stopped-controls.png": {
+      "expected": "54fb5da2930c93f194ec162cd9837f73a2e5fbbda9ffcb3e9ecb9ef81cdfa089",
+      "actual": "54fb5da2930c93f194ec162cd9837f73a2e5fbbda9ffcb3e9ecb9ef81cdfa089",
+      "match": true
+    },
+    "ops\\haunt-build\\test_runs\\tattoo-phone-after-wording-repair-20261122\\minotaur-room-a-stopped-scene.png": {
+      "expected": "d8b56598c28ae8d3d6f4930ad9d2e1946880df9e2cd323da6bdc45cddc7c400a",
+      "actual": "d8b56598c28ae8d3d6f4930ad9d2e1946880df9e2cd323da6bdc45cddc7c400a",
+      "match": true
+    },
+    "ops\\haunt-build\\test_runs\\tattoo-phone-after-wording-repair-20261122\\minotaur-room-b-glow-controls.png": {
+      "expected": "42162a76ad0283ddec7300592570081f85fac671d9b82dc902144965cec3e6fd",
+      "actual": "42162a76ad0283ddec7300592570081f85fac671d9b82dc902144965cec3e6fd",
+      "match": true
+    },
+    "ops\\haunt-build\\test_runs\\tattoo-phone-after-wording-repair-20261122\\minotaur-room-b-glow-scene.png": {
+      "expected": "543f978945ca7f16bb072826b4d0fa8886f83b89dfd31f9f9f900d4991c078b2",
+      "actual": "543f978945ca7f16bb072826b4d0fa8886f83b89dfd31f9f9f900d4991c078b2",
+      "match": true
+    },
+    "ops\\haunt-build\\test_runs\\tattoo-phone-after-wording-repair-20261122\\minotaur-room-b-quiet-controls.png": {
+      "expected": "119d100768845a5c192acf31e7ccc99ee9880724406e6f147a1b7021f92d3255",
+      "actual": "119d100768845a5c192acf31e7ccc99ee9880724406e6f147a1b7021f92d3255",
+      "match": true
+    },
+    "ops\\haunt-build\\test_runs\\tattoo-phone-after-wording-repair-20261122\\minotaur-room-b-quiet-scene.png": {
+      "expected": "09d32f2622c4db95244e08645676568f046ec99213f7aa098ac01810cd9abab1",
+      "actual": "09d32f2622c4db95244e08645676568f046ec99213f7aa098ac01810cd9abab1",
+      "match": true
+    },
+    "ops\\haunt-build\\test_runs\\tattoo-phone-after-wording-repair-20261122\\minotaur-room-b-stopped-controls.png": {
+      "expected": "113f6283805724bc95e1d59cf8cd6dd1b44b3634b0eb754db02b43258056e8b2",
+      "actual": "113f6283805724bc95e1d59cf8cd6dd1b44b3634b0eb754db02b43258056e8b2",
+      "match": true
+    },
+    "ops\\haunt-build\\test_runs\\tattoo-phone-after-wording-repair-20261122\\minotaur-room-b-stopped-scene.png": {
+      "expected": "fe48122c5a9ef7fad23e33534eaa2a129e05f142584107a3d7ad0d559a4d6150",
+      "actual": "fe48122c5a9ef7fad23e33534eaa2a129e05f142584107a3d7ad0d559a4d6150",
+      "match": true
+    }
+  },
+  "completedAt": "2026-11-22T04:23:55.822409+00:00"
+}

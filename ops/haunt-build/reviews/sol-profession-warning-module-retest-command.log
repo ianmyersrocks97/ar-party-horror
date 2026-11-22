@@ -1,0 +1,36 @@
+{
+  "schema": "sol-profession-warning-module-retest-commands/v1",
+  "before": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.test.cjs": "55f43dee054bba721a7a8415e3cfcc25aa1b2e0f96d94ac322d7aa6799ff1b0e",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "0c4abbfa354fc509819c44a87d28d5e18acef01798ecd02303de61fb37b921cf",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+    "ops/haunt-build/profession-warning-lane.json": "726030b710e73ba122946f241e84f93cb640a6ee49d696aed8f929e7934f6d5d",
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+  },
+  "records": [
+    {
+      "at": "2026-11-22T04:10:44.766989+00:00",
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.test.cjs"
+      ],
+      "exitCode": 0,
+      "stdout": "TAP version 13\n# Subtest: source-bound tattoo warning follows only the allowed one-edge graph in minotaur-room-a\nok 1 - source-bound tattoo warning follows only the allowed one-edge graph in minotaur-room-a\n  ---\n  duration_ms: 1.6117\n  type: 'test'\n  ...\n# Subtest: source-bound tattoo warning follows only the allowed one-edge graph in minotaur-room-b\nok 2 - source-bound tattoo warning follows only the allowed one-edge graph in minotaur-room-b\n  ---\n  duration_ms: 0.3097\n  type: 'test'\n  ...\n# Subtest: foreign-room monsters are ignored and never treated as nodes in the actor room\nok 3 - foreign-room monsters are ignored and never treated as nodes in the actor room\n  ---\n  duration_ms: 0.1787\n  type: 'test'\n  ...\n# Subtest: missing or malformed actor/monster positions and malformed graph fail closed\nok 4 - missing or malformed actor/monster positions and malformed graph fail closed\n  ---\n  duration_ms: 0.2312\n  type: 'test'\n  ...\n# Subtest: only connected living profession-5 tier-3 actors receive the warning query\nok 5 - only connected living profession-5 tier-3 actors receive the warning query\n  ---\n  duration_ms: 0.2482\n  type: 'test'\n  ...\n# Subtest: terminal, foreign actor-room, and unavailable monster collections fail closed without mutation\nok 6 - terminal, foreign actor-room, and unavailable monster collections fail closed without mutation\n  ---\n  duration_ms: 0.3205\n  type: 'test'\n  ...\n# Subtest: source provenance and helper result reveal no monster identity or node\nok 7 - source provenance and helper result reveal no monster identity or node\n  ---\n  duration_ms: 0.2946\n  type: 'test'\n  ...\n# Subtest: unapproved graph shortcuts or missing edges fail closed for both layouts\nok 8 - unapproved graph shortcuts or missing edges fail closed for both layouts\n  ---\n  duration_ms: 0.5661\n  type: 'test'\n  ...\n# Subtest: conflicting explicit physical-room identities fail closed without leaking proximity\nok 9 - conflicting explicit physical-room identities fail closed without leaking proximity\n  ---\n  duration_ms: 0.8607\n  type: 'test'\n  ...\n1..9\n# tests 9\n# suites 0\n# pass 9\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 90.803\n",
+      "stderr": ""
+    },
+    {
+      "at": "2026-11-22T04:10:44.899196+00:00",
+      "command": [
+        "node",
+        "ops/haunt-build/reviews/sol-profession-warning-module-retest-probe.cjs"
+      ],
+      "exitCode": 0,
+      "stdout": "[\n  {\n    \"name\": \"literalsource row and complete allowed graph proximity matrix both rooms\",\n    \"passed\": true,\n    \"cases\": 98\n  },\n  {\n    \"name\": \"unapproved canonical shortcut now failsclosed\",\n    \"passed\": true,\n    \"resolved\": \"P005-SOL-01\",\n    \"unapprovedEdge\": [\n      \"hall\",\n      \"mouth\"\n    ],\n    \"actual\": {\n      \"available\": false,\n      \"warning\": false\n    },\n    \"roomValidatorRejects\": true\n  },\n  {\n    \"name\": \"conflicting physical room metadata now failsclosed\",\n    \"passed\": true,\n    \"resolved\": \"P005-SOL-02\",\n    \"monster\": {\n      \"roomId\": \"minotaur-room-a\",\n      \"physicalRoomId\": \"different-physical-room\"\n    },\n    \"actual\": {\n      \"available\": false,\n      \"warning\": false\n    }\n  },\n  {\n    \"name\": \"identity tiers malformed positions graph and terminal failclosed\",\n    \"passed\": true\n  },\n  {\n    \"name\": \"foreignmonsters ignored and result contains only booleans with frozen state\",\n    \"passed\": true,\n    \"pureOnDeepFrozenRuntime\": true,\n    \"noMonsterIdentityOrPosition\": true\n  },\n  {\n    \"name\": \"approved graph node removal frame schema and monster room aliases are exact\",\n    \"passed\": true,\n    \"malformedGraphAndIdentityCases\": 5,\n    \"malformedRoomCases\": 4,\n    \"consistentLocalAndForeignPreserved\": true\n  }\n]\n",
+      "stderr": ""
+    }
+  ]
+}

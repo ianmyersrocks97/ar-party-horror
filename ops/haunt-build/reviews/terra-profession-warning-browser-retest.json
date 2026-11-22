@@ -1,0 +1,59 @@
+{
+  "schema": "terra-profession-warning-browser-retest/1",
+  "status": "PASS",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "1aad7c0d532afaec808b902a43a5ab62d338fc38",
+  "scope": "Both 390px emulated phone rooms; no physical AR or live deployment.",
+  "coverage": [
+    "Tier2 description 20 Health and tier3 description 30 Health each haunt plus one-node warning",
+    "Two-room full profession unlock, 30-point pool, same/adjacent/far warning, private purple emissive ring, peer/anonymous/stale privacy, checkpoint and STOP",
+    "Visual review: T3 wording and warning are legible; enlarged purple ring is perceptible in both crowded scenes."
+  ],
+  "validation": {
+    "command": "node --test --test-concurrency=1 --test-reporter=tap gameplay-dev\\minotaur-scene\\sandbox\\content\\profession-warning.browser.test.cjs",
+    "exit": 0,
+    "raw_log": "TAP version 13\n# Subtest: Thick Skin warning remains private through phone lifecycle: minotaur-room-a\nok 1 - Thick Skin warning remains private through phone lifecycle: minotaur-room-a\n  ---\n  duration_ms: 5624.9942\n  type: 'test'\n  ...\n# Subtest: Thick Skin warning remains private through phone lifecycle: minotaur-room-b\nok 2 - Thick Skin warning remains private through phone lifecycle: minotaur-room-b\n  ---\n  duration_ms: 5098.4707\n  type: 'test'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 11213.6537\n",
+    "stderr": "",
+    "sha256": "6040b64bc39d99be782e7eaa2b8a561669244f3596695ac075231d348e20c660"
+  },
+  "test_sha256": "c25f41d84dbeb25205ed6a912a2bc8a7ff012293846c1fdb15254547db15e10d",
+  "dependencies_before": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "c54b25a4060e2c936644a1aea3b58601e309af9ea21b06b8871088b6024692d6",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "d47400285693e150d26165738bab0839ca250549c2dd68c2ad84eb482e18d959",
+    "gameplay-dev/minotaur-scene/sandbox/content/index.html": "23daff906442c2ac5346f27b539c132bb403a52b765377c5d482cd0d888b9089",
+    "gameplay-dev/minotaur-scene/sandbox/content/style.css": "2ebda8eba6954a0981a4cf14589e3bc6c21a66bff5a6aad9c355d267ace3ab7c",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "10ab0a3b409b259bb8aefef5ce3d67e2b4e8247f4d156ea773bbb428d8851c57",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-warning-runtime.test.cjs": "4de41ca67abf5743707bda595b4e67bedcbe4dc7569e7d63a993d81308337612",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c"
+  },
+  "dependencies_after": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "c54b25a4060e2c936644a1aea3b58601e309af9ea21b06b8871088b6024692d6",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "d47400285693e150d26165738bab0839ca250549c2dd68c2ad84eb482e18d959",
+    "gameplay-dev/minotaur-scene/sandbox/content/index.html": "23daff906442c2ac5346f27b539c132bb403a52b765377c5d482cd0d888b9089",
+    "gameplay-dev/minotaur-scene/sandbox/content/style.css": "2ebda8eba6954a0981a4cf14589e3bc6c21a66bff5a6aad9c355d267ace3ab7c",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "10ab0a3b409b259bb8aefef5ce3d67e2b4e8247f4d156ea773bbb428d8851c57",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-warning-runtime.test.cjs": "4de41ca67abf5743707bda595b4e67bedcbe4dc7569e7d63a993d81308337612",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c"
+  },
+  "new_screenshots_sha256": {
+    "ops\\haunt-build\\test_runs\\tattoo-phone-after-wording-repair-20261122\\minotaur-room-a-glow-controls.png": "42162a76ad0283ddec7300592570081f85fac671d9b82dc902144965cec3e6fd",
+    "ops\\haunt-build\\test_runs\\tattoo-phone-after-wording-repair-20261122\\minotaur-room-a-glow-scene.png": "b4bd1c07c1cda9792ddbb333c312d5d86dfef61a4c0520e6024cfb075ccf27f4",
+    "ops\\haunt-build\\test_runs\\tattoo-phone-after-wording-repair-20261122\\minotaur-room-a-quiet-controls.png": "f75e266a06a93f4bad1b0a7bd9fc5401fc5018df66bfa3267af9ab006a41052e",
+    "ops\\haunt-build\\test_runs\\tattoo-phone-after-wording-repair-20261122\\minotaur-room-a-quiet-scene.png": "c25c45d34e884043cca7bd1fed166e55d0d1dead8faa310f924f75475cf9786e",
+    "ops\\haunt-build\\test_runs\\tattoo-phone-after-wording-repair-20261122\\minotaur-room-a-stopped-controls.png": "54fb5da2930c93f194ec162cd9837f73a2e5fbbda9ffcb3e9ecb9ef81cdfa089",
+    "ops\\haunt-build\\test_runs\\tattoo-phone-after-wording-repair-20261122\\minotaur-room-a-stopped-scene.png": "d8b56598c28ae8d3d6f4930ad9d2e1946880df9e2cd323da6bdc45cddc7c400a",
+    "ops\\haunt-build\\test_runs\\tattoo-phone-after-wording-repair-20261122\\minotaur-room-b-glow-controls.png": "42162a76ad0283ddec7300592570081f85fac671d9b82dc902144965cec3e6fd",
+    "ops\\haunt-build\\test_runs\\tattoo-phone-after-wording-repair-20261122\\minotaur-room-b-glow-scene.png": "543f978945ca7f16bb072826b4d0fa8886f83b89dfd31f9f9f900d4991c078b2",
+    "ops\\haunt-build\\test_runs\\tattoo-phone-after-wording-repair-20261122\\minotaur-room-b-quiet-controls.png": "119d100768845a5c192acf31e7ccc99ee9880724406e6f147a1b7021f92d3255",
+    "ops\\haunt-build\\test_runs\\tattoo-phone-after-wording-repair-20261122\\minotaur-room-b-quiet-scene.png": "09d32f2622c4db95244e08645676568f046ec99213f7aa098ac01810cd9abab1",
+    "ops\\haunt-build\\test_runs\\tattoo-phone-after-wording-repair-20261122\\minotaur-room-b-stopped-controls.png": "113f6283805724bc95e1d59cf8cd6dd1b44b3634b0eb754db02b43258056e8b2",
+    "ops\\haunt-build\\test_runs\\tattoo-phone-after-wording-repair-20261122\\minotaur-room-b-stopped-scene.png": "fe48122c5a9ef7fad23e33534eaa2a129e05f142584107a3d7ad0d559a4d6150"
+  },
+  "previous_originals_restored": true,
+  "original_preservation_manifest": "ops\\haunt-build\\test_runs\\tattoo-phone-before-wording-repair-20261122\\preservation.json",
+  "at_utc": "2026-11-22T04:19:59.782329+00:00"
+}

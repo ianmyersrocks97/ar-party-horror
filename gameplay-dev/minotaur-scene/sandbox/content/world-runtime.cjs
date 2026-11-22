@@ -7,6 +7,7 @@ const Professions = require('./professions.cjs');
 const Wards = require('./ward-items.cjs');
 const Robots = require('./robot-runtime.cjs');
 const Truth = require('./truth-reveal-items.cjs');
+const TattooWarning = require('./profession-warning.cjs');
 const Cleanse = require('./status-cleanse-items.cjs');
 
 const DEV_MONSTER_ID = 'dev-haunt';
@@ -362,6 +363,7 @@ function publicSnapshot(rt, state, viewerId) {
   for (const actor of Object.values(state.players || {})) {
     delete actor.cleanse;
     delete actor.truthReveal;
+    delete actor.tattooWarning;
     if (actor.id !== viewerId && actor.world) {
       delete actor.world.directorMessage;
       delete actor.world.devStatuses;
@@ -379,6 +381,7 @@ function publicSnapshot(rt, state, viewerId) {
   if (viewerId && state.players?.[viewerId]) {
     state.players[viewerId].cleanse = Cleanse.snapshot(rt, viewerId);
     state.players[viewerId].truthReveal = { lastResult: Truth.snapshot(rt, viewerId).lastResult };
+    state.players[viewerId].tattooWarning = TattooWarning.snapshot(rt, viewerId);
   }
   return state;
 }

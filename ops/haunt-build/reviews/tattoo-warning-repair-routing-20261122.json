@@ -1,0 +1,35 @@
+{
+  "at": "2026-11-22T04:07:51.811Z",
+  "task": "P005 two malformed authority gaps",
+  "recommendation": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Repair two independently reproduced malformed-authority gaps in P5 Tattoo Artist warning helper: reject unapproved graph edges and conflicting physical room identities. Bounded source/test changes, Terra repair role.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching\",\n    \"latencyMs\": 0.21859999932348728,\n    \"throughput\": \"4575 routes/s\"\n  },\n  \"matchedPattern\": \"keyword-fallback\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"devops-task\",\n      \"score\": 0.31\n    },\n    {\n      \"pattern\": \"feature-task\",\n      \"score\": 0.29\n    },\n    {\n      \"pattern\": \"refactor-task\",\n      \"score\": 0.29\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"tester\",\n    \"confidence\": 0.95,\n    \"reason\": \"Task contains keywords matching tester specialization\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"reviewer\",\n      \"confidence\": 0.85,\n      \"reason\": \"Alternative agent for reviewer capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.95,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": null,\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"haiku\",\n  \"confidence\": 0.6289351470525892,\n  \"uncertainty\": 0,\n  \"complexity\": 0.2795714285714285,\n  \"reasoning\": \"Complexity: 28% | Confidence: 63% | Model: haiku - Fast, cost-effective for simple tasks | Cost: 0.04x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 1.509685714285714\n    },\n    {\n      \"model\": \"opus\",\n      \"score\": 0.41935714285714276\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 75.89999958872795,\n  \"costMultiplier\": 0.04,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "actual": {
+    "agent": "/root/robot_repair",
+    "model": "existing Terra subscription repair worker",
+    "reason": "Authorized repair role reused with exact files. Advisory haiku recommendation; no new paid provider."
+  }
+}

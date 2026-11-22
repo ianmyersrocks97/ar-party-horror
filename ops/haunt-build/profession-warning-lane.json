@@ -1,0 +1,58 @@
+{
+  "schema": "haunt-build/profession-warning-lane/1",
+  "job": "P-005-tattoo-warning-consumer",
+  "owner": "luna:P005-warning",
+  "workspace": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "headAtStart": "23e534243d436a959dfabee986e788dc859901f6",
+  "source": {
+    "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "fileSha256": "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779",
+    "line": 351,
+    "rowSha256": "07CF80974FB76317EC6AFBA09855A794CD1B575A783636587B97CEE0F5ED850B",
+    "status": "PROPOSED",
+    "literal": "| T3 | Thick Skin | The first 30 damage you take in a haunt is absorbed by your ink, and your tattoos glow when the monster is within one node (warning). |"
+  },
+  "scope": {
+    "implementedClause": "Stateless private proximity query for the P5 T3 glow warning only.",
+    "notImplemented": [
+      "No change to T3 availability, registry, catalog, absorption pool, runtime, UI, or P-001 reservations.",
+      "No tier/full-class proof, P5 promotion, monster AI, world-distance calculation, timer, event, or new information beyond the warning boolean."
+    ],
+    "sourceInterpretation": "Within one node means the actor's same canonical node role or one allowed edge in the approved physical-room graph. The fixed graph may include forbidden roles; those edges are excluded from movement adjacency."
+  },
+  "api": {
+    "export": "snapshot(rt, actorId)",
+    "result": "{ available: boolean, warning: boolean }",
+    "eligibility": "RUNNING; runtime/room identities match; actor exists, is connected and living, has profession-5 T3, and has a canonical nodeRole; graph and same-room monster positions must validate.",
+    "privacy": "Result contains no actor, monster, node, path, or timing fields. Root's authenticated snapshot caller must request only the viewer's own actorId."
+  },
+  "ownedFiles": [
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.test.cjs",
+    "ops/haunt-build/profession-warning-lane.json"
+  ],
+  "validation": {
+    "command": "node --test gameplay-dev/minotaur-scene/sandbox/content/profession-warning.test.cjs",
+    "tests": 7,
+    "passed": 7,
+    "failed": 0,
+    "covered": [
+      "Both approved room layouts: same node, adjacent allowed edge, farther node, and live actor movement update.",
+      "Explicit foreign-room monsters are ignored; malformed or missing actor/monster roles and malformed/empty graphs fail closed.",
+      "Only connected living profession-5 T3 actors are eligible; tiers 1/2, other class, unknown actor, downed, disconnected, and terminal cases fail closed.",
+      "Runtime state remains unchanged; result and source evidence expose no monster identity or node."
+    ]
+  },
+  "lockStatus": {
+    "canonicalEntry": "profession:profession-5",
+    "currentLock": "none at assignment time",
+    "preservedReservations": [
+      "P-001 tier reservations/review remain unchanged; this helper is consumer evidence only and does not claim or promote the tier."
+    ]
+  },
+  "fileHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "B358EBFFA378BFB443E4300A2EF5F225D591EFAE29D786F116834D1FE6DDD914",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.test.cjs": "9FBDA8074A4D3FBF26A90DB101CDFE267EDF3BDAACC0271A906F1622A2EFD843"
+  }
+}

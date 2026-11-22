@@ -1,0 +1,187 @@
+{
+  "schema": "haunt-independent-source-module-retest/v1",
+  "status": "ACCEPTED_SCOPED_P005_STATELESS_WARNING_HELPER",
+  "sealedAt": "2026-11-22T04:11:26.021387+00:00",
+  "reviewer": {
+    "identity": "/root/sol_contracts",
+    "role": "independent source/API reviewer",
+    "model": "GPT-6.1 Sol",
+    "trustLimit": "Recorded reviewer/result; no cryptographic authorship, Grok, fulltier orsystemproof."
+  },
+  "target": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "1aad7c0d532afaec808b902a43a5ab62d338fc38"
+  },
+  "scope": "P5T3 stateless private proximity-warning helper only. Runtime/UI/HTTP/privateprojection/fulltier30damageabsorption consumers are separate work.",
+  "reviewedFreeze": [
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs",
+      "sha256": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.test.cjs",
+      "sha256": "55f43dee054bba721a7a8415e3cfcc25aa1b2e0f96d94ac322d7aa6799ff1b0e"
+    }
+  ],
+  "source": {
+    "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "fileSha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "line": 351,
+    "rowSha256": "07cf80974fb76317ec6afba09855a794cd1b575a783636587b97cee0f5ed850b",
+    "literal": "| T3 | Thick Skin | The first 30 damage you take in a haunt is absorbed by your ink, and your tattoos glow when the monster is within one node (warning). |",
+    "literalVerified": true,
+    "status": "PROPOSED source tier; no promotion"
+  },
+  "originalEvidencePreserved": [
+    {
+      "path": "ops/haunt-build/reviews/sol-profession-warning-module-review.json",
+      "sha256": "200f6aef231ea0bbbcc1277a31e99d2400e511f37d9f1fe4dd7be636d41bf503"
+    },
+    {
+      "path": "ops/haunt-build/reviews/sol-profession-warning-module-probe.cjs",
+      "sha256": "480b1f0dffb56bb108a0098c7d8eacb7399adac554204695e692498f0949ee92"
+    },
+    {
+      "path": "ops/haunt-build/reviews/sol-profession-warning-module-command.log",
+      "sha256": "bd70ed1f7c7c18b1d2cf7810d5b71a5de4352d8cdc2888c03066ce99df750e97"
+    }
+  ],
+  "repairReceipt": {
+    "path": "ops/haunt-build/reviews/terra-profession-warning-repair.json",
+    "sha256": "fce161010ad15d9d70141c107ae9e2f95a489ffd1415189b12d38c78a4f1da06"
+  },
+  "findings": [],
+  "repairAcceptance": [
+    {
+      "id": "P005-SOL-01",
+      "result": "RESOLVED",
+      "evidence": "Canonicalunapprovedhall-mouth shortcut now unavailablefalsewarningfalse. Removededge, mutatednodeforbiddenflag, foreignframe/schema/unknownroom likewise failclosed. Exactapprovedgraphschema/frame verified beforequery."
+    },
+    {
+      "id": "P005-SOL-02",
+      "result": "RESOLVED",
+      "evidence": "ContradictorylocalroomId/foreignphysicalRoomId unavailablefalsewarningfalse. Null/numeric/empty explicitroomaliases reject; matchinglocalaliaseswarn andmatchingforeignaliasesignoreforeignunmappedposition asbefore."
+    }
+  ],
+  "acceptedSemantics": [
+    "Samecanonicalnode oroneallowedunweightedapprovedgraphedge matches withinonenode; sourceaddsnotiming,metricradius,direction ormonsteridentity. All98allowedactor/monsterpairs acrossA/B pass.",
+    "RUNNING connectedliving finiteHealth profession5T3actualnumber andactoridentity/room/position eligible. Otherclasses/tiers, downed/disconnected/missing/mismatchedactors,invalidroles andterminal unavailable.",
+    "Returns onlyavailable/warningbooleans, pure onrecursively frozen runtime. Noevents/timers/cache/stock/progression mutations; no monsteridentity/node/path/time output.",
+    "OnlynamedapprovedDEVlayout schema/frame/topology supported. Anchorsareonephysicalroom, notseparaterooms. Explicitforeignmonster ignored, missingimplicitroom meanscurrentruntimephysicalroom contract."
+  ],
+  "verification": {
+    "authored": {
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "exitCode": 0,
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.test.cjs"
+      ]
+    },
+    "independent": {
+      "groups": 6,
+      "passed": 6,
+      "validSpatialPairs": 98,
+      "exitCode": 0,
+      "results": [
+        {
+          "name": "literalsource row and complete allowed graph proximity matrix both rooms",
+          "passed": true,
+          "cases": 98
+        },
+        {
+          "name": "unapproved canonical shortcut now failsclosed",
+          "passed": true,
+          "resolved": "P005-SOL-01",
+          "unapprovedEdge": [
+            "hall",
+            "mouth"
+          ],
+          "actual": {
+            "available": false,
+            "warning": false
+          },
+          "roomValidatorRejects": true
+        },
+        {
+          "name": "conflicting physical room metadata now failsclosed",
+          "passed": true,
+          "resolved": "P005-SOL-02",
+          "monster": {
+            "roomId": "minotaur-room-a",
+            "physicalRoomId": "different-physical-room"
+          },
+          "actual": {
+            "available": false,
+            "warning": false
+          }
+        },
+        {
+          "name": "identity tiers malformed positions graph and terminal failclosed",
+          "passed": true
+        },
+        {
+          "name": "foreignmonsters ignored and result contains only booleans with frozen state",
+          "passed": true,
+          "pureOnDeepFrozenRuntime": true,
+          "noMonsterIdentityOrPosition": true
+        },
+        {
+          "name": "approved graph node removal frame schema and monster room aliases are exact",
+          "passed": true,
+          "malformedGraphAndIdentityCases": 5,
+          "malformedRoomCases": 4,
+          "consistentLocalAndForeignPreserved": true
+        }
+      ],
+      "probe": {
+        "path": "ops/haunt-build/reviews/sol-profession-warning-module-retest-probe.cjs",
+        "sha256": "d4439fd488855d16a422858388d25f3b01f58497a020526fd68a47f80f8b3c63"
+      }
+    },
+    "rawLog": {
+      "path": "ops/haunt-build/reviews/sol-profession-warning-module-retest-command.log",
+      "sha256": "0715a72168fa769a6818c9ade5182c04616d764cea3336f712bff63bee9acf60"
+    },
+    "watchedBefore": {
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.test.cjs": "55f43dee054bba721a7a8415e3cfcc25aa1b2e0f96d94ac322d7aa6799ff1b0e",
+      "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "0c4abbfa354fc509819c44a87d28d5e18acef01798ecd02303de61fb37b921cf",
+      "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+      "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+      "ops/haunt-build/profession-warning-lane.json": "726030b710e73ba122946f241e84f93cb640a6ee49d696aed8f929e7934f6d5d",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+    },
+    "watchedAtSeal": {
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.cjs": "bf6153ba60b820c347f76211d1bee747d39188be3f03e74c86546b15ee76012f",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.test.cjs": "55f43dee054bba721a7a8415e3cfcc25aa1b2e0f96d94ac322d7aa6799ff1b0e",
+      "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "0c4abbfa354fc509819c44a87d28d5e18acef01798ecd02303de61fb37b921cf",
+      "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+      "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+      "ops/haunt-build/profession-warning-lane.json": "726030b710e73ba122946f241e84f93cb640a6ee49d696aed8f929e7934f6d5d",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+    },
+    "changed": [],
+    "harnessErrors": [],
+    "watchScope": "7module/test/catalog/contract/fixture/source/ledger files unchanged. Concurrent rootworld/UI and Lunart consumer edits were explicitly outside thismodule review, not accepted or frozen here."
+  },
+  "consumerRequirements": [
+    "Authenticatedcurrentviewer mustrequestonlyownactor warning; futureglobalprojectionmustnotattach privatewarning toallplayers. Exactshape/purity alone isnotHTTPauthorizationproof.",
+    "Actualglow/warningrenderer, source30firstdamageabsorption, realgraphproducer/currentmonsterupdates/terminalconsumer andT3availability require separate actualcommand/UI review.",
+    "Currenthelper depends onsourceclass/tierfields alreadybeingauthoritative; doesnotunlock/granttiers, changeP001reservations orprovethirtydamagepool.",
+    "Record finalbf6153/55f43d repairhashes innewreceipt; originalLunaledgerb358/9fbda is historicalcandidate and mustnotbeusedasfinalprooffreeze."
+  ],
+  "limits": [
+    "No fullP5T3/class/roster/hauntpromotion, physicalphone/AR/newmonsterAI orGrok proof.",
+    "Malformed-inputfixes improvehelperauthority; originalrepros were notdemonstrated publicexploits.",
+    "No newrules/lore/timings ordistancemodel beyondapprovednodeadjacency."
+  ],
+  "grok": "ENV_BLOCKED; no Grok orSYSTEM_VERIFIED claim",
+  "systemVerified": false,
+  "writes": "Only newowned module retestJSON/probe/log; originals preserved; no gameplay/DB/queue/services/commits."
+}
