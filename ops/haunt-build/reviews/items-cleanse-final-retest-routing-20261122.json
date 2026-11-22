@@ -1,0 +1,35 @@
+{
+  "at": "2026-11-22T03:23:19.350Z",
+  "task": "Independent Sol final retest of Terra I005 D72 residual locality fix. Read exact source row and prior rejection; verify 41 focused tests and independent connected/downed/disconnected local versus other-room/unknown player fake-noise with absent/conflicting metadata; mutation/privacy/STOP regressions remain. No gameplay edits.",
+  "routes": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Independent Sol final retest of Terra I005 D72 residual locality fix. Read exact source row and prior rejection; verify 41 focused tests and independent connected/downed/disconnected local versus other-room/unknown player fake-noise with absent/conflicting metadata; mutation/privacy/STOP regressions remain. No gameplay edits.\",\n  \"routing\": {\n    \"method\": \"semantic-pure-js\",\n    \"backend\": \"pure JS (cosine similarity)\",\n    \"latencyMs\": 0.2613000012934208,\n    \"throughput\": \"3827 routes/s\"\n  },\n  \"matchedPattern\": \"testing-task\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"testing-task\",\n      \"score\": 0.46\n    },\n    {\n      \"pattern\": \"devops-task\",\n      \"score\": 0.4\n    },\n    {\n      \"pattern\": \"frontend-task\",\n      \"score\": 0.37\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"tester\",\n    \"confidence\": 0.46,\n    \"reason\": \"Semantic similarity to \\\"testing-task\\\" pattern (46%)\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"reviewer\",\n      \"confidence\": 0.36,\n      \"reason\": \"Alternative agent for reviewer capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.46,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": null,\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"opus\",\n  \"confidence\": 0.7398590683253297,\n  \"uncertainty\": 0.3791026181506899,\n  \"complexity\": 0.46300439560439566,\n  \"reasoning\": \"Complexity: 46% | Confidence: 74% | Model: opus - Most capable for complex reasoning | Cost: 1x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 1.6668158241758244\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.07399120879120868\n    }\n  ],\n  \"inferenceTimeUs\": 172.8999987244606,\n  \"costMultiplier\": 1,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "actual": {
+    "agent": "/root/sol_contracts",
+    "model": "gpt-6.1-sol",
+    "reason": "Existing authorized independent Sol reviewer; advisory route does not replace required review identity."
+  }
+}

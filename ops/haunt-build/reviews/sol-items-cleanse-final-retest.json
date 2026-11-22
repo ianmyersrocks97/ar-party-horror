@@ -1,0 +1,357 @@
+{
+  "schema": "haunt-independent-retest/v1",
+  "status": "ACCEPTED_SCOPED_I005_MODULE_FOR_CONSUMER_INTEGRATION",
+  "sealedAt": "2026-11-22T03:25:15.107785+00:00",
+  "reviewer": {
+    "identity": "/root/sol_contracts",
+    "role": "independent source/API reviewer",
+    "model": "GPT-6.1 Sol",
+    "trustLimit": "Self-recorded review result; no cryptographic authorship, external model verdict or Grok claim."
+  },
+  "target": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "cc96384441f6d815d166b15b69fe8a19e8ee5bb5"
+  },
+  "scope": "Frozen source-limited I005 module/data/tests, ready for separately reviewed consumer integration; not full item/roster acceptance",
+  "reviewedFreeze": [
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs",
+      "sha256": "3d3da0701039426e322a35653115386ee2deeec9be0967b5d243accd14e454b9"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.test.cjs",
+      "sha256": "c6726fe5637e0126c11435f7101f299fa1852966ff2cd90c3eec720beb21c71b"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json",
+      "sha256": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7"
+    }
+  ],
+  "priorEvidencePreserved": [
+    {
+      "path": "ops/haunt-build/reviews/sol-items-cleanse-review.json",
+      "sha256": "d54f7592aac96fe6b85a02074bd6d9df837669cb86213d11bdc409496aa4bf8e"
+    },
+    {
+      "path": "ops/haunt-build/reviews/sol-items-cleanse-probe.cjs",
+      "sha256": "8f8f963cca55931892f2282b7f0ad67fdebbbdebfca6fbae1bac7785522a198a"
+    },
+    {
+      "path": "ops/haunt-build/reviews/sol-items-cleanse-command.log",
+      "sha256": "c1802a65e46cf887348e7363b8513f5c674be2a950056bb0bc91cbc9b16bb2f0"
+    },
+    {
+      "path": "ops/haunt-build/reviews/sol-items-cleanse-retest.json",
+      "sha256": "5723d780cb5cea86320ade299e06b105eb134d0f094cfedf3da5edab88d3bd55"
+    },
+    {
+      "path": "ops/haunt-build/reviews/sol-items-cleanse-retest-probe.cjs",
+      "sha256": "405093783d07f101f448774f0dc44e13bae6a9ebada86d55b6bf83de3aac9b93"
+    },
+    {
+      "path": "ops/haunt-build/reviews/sol-items-cleanse-retest-command.log",
+      "sha256": "ca91cd352cc15e85f10baa4d33edb978aad5b5d0f770df7bc7f8af720f51e0c4"
+    }
+  ],
+  "findings": [],
+  "repairAcceptance": [
+    {
+      "id": "I005-SOL-01",
+      "residual": "I005-RETEST-01",
+      "result": "RESOLVED",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs",
+      "line": 185,
+      "evidence": "Original valid player:b/no-room-metadata fake-noise now clears (noiseCleared1). Local matrix clears5statuses across known connected/downed/disconnected players and external provider; preserves5foreign/unknown/conflicting cases. Implicit named-local anchor cleanup and explicitforeign preservation also pass."
+    },
+    {
+      "id": "I005-SOL-02",
+      "result": "RESOLVED",
+      "evidence": "Self95Sanity charges10 before +20 restoration, finishes100. Ordinary and Nurse actors tested."
+    },
+    {
+      "id": "I005-SOL-03",
+      "result": "RESOLVED",
+      "evidence": "STOP live D33/D120 helpers returnfalse/0/empty, readonly tick/snapshot no mutation; reset terminally clears temporary state and invalidates plans."
+    },
+    {
+      "id": "I005-SOL-04",
+      "result": "RESOLVED_BY_DEPENDENCY_GATE",
+      "evidence": "D146 implemented:false,statusCode:PENDING_DEPENDENCY; sourceDRAFT retained. Active use rejects nocharge even worn, stored legacy guard does not confer panic immunity. No formation numbers or geometry invented."
+    }
+  ],
+  "acceptedChecks": [
+    "D33 actual current garbled-only input now usable,30s exact guard boundary, onecost/use, other recipient unaffected, historical message preserved. Generic affliction taxonomy remains excluded.",
+    "D08 connected downed curse clear; D72 downed panic clear +20Sanity; D92 downed panic clear/rallycue all keepHealth0. Disconnected recipients invalid for selected heal/cleanse; disconnected local noise can still be cleaned. Downed actor rejected.",
+    "D147/D150 passive wearing/type/pre-effect cost gating and D150 exhaustion accepted at module level; actual provider/wear integration pending.",
+    "Actor snapshots exclude other player private statuses/subject effects/Knowledge; anonymous module snapshot excludes player-private fields, retains shared anchor state. Terminal snapshots empty.",
+    "Normal clock advancement allowed; expiredstatus/changedphase/forgedJSON/replay/wrongruntime/reset plans rejected withoutcharge. Campaign extension phase priority tested.",
+    "JSON state restore preserves paid resources/currentphase modifier but does not transfer opaque plan authority.",
+    "D86 current cursed-anchor/fire conjunction retained; fire-only path unclaimed. D117/D139 remain unplayable."
+  ],
+  "verification": {
+    "focused": {
+      "tests": 41,
+      "passed": 41,
+      "failed": 0,
+      "exitCode": 0,
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs"
+      ]
+    },
+    "independent": {
+      "groups": 14,
+      "passed": 14,
+      "exitCode": 0,
+      "results": [
+        {
+          "name": "D72 implicit local anchor cleanup and explicit foreign scope",
+          "passed": true,
+          "noiseCleared": 1,
+          "foreignAndConflictingPreserved": true
+        },
+        {
+          "name": "D72 original implicit player noise reproducer now clears",
+          "passed": true,
+          "resolved": "I005-RETEST-01",
+          "validProducerInput": true,
+          "noiseCleared": 1
+        },
+        {
+          "name": "D72 self cost-before-restoration cap and profession bonus",
+          "passed": true,
+          "after": 100
+        },
+        {
+          "name": "D33 message-only use, exact expiry, no historical edits",
+          "passed": true
+        },
+        {
+          "name": "STOP live helpers inert; terminal reset clears and invalidates old plans",
+          "passed": true
+        },
+        {
+          "name": "D146 pending blocks active and legacy stored immunity",
+          "passed": true,
+          "legacyGuardDoesNotProtect": true
+        },
+        {
+          "name": "connected downed D08 D72 D92 recipients never revived",
+          "passed": true,
+          "rows": [
+            {
+              "id": "D08",
+              "health": 0,
+              "sanity": 20
+            },
+            {
+              "id": "D72",
+              "health": 0,
+              "sanity": 40
+            },
+            {
+              "id": "D92",
+              "health": 0,
+              "sanity": 20
+            }
+          ]
+        },
+        {
+          "name": "disconnected target and downed actor denied before charge",
+          "passed": true
+        },
+        {
+          "name": "participant-private snapshot and public typed-state limits",
+          "passed": true,
+          "sharedAnchorStatusRetained": true,
+          "rootMustStillRedactPrivateRawState": true
+        },
+        {
+          "name": "advanceclock expired status, phase precedence, plan forgery replay",
+          "passed": true
+        },
+        {
+          "name": "passive matching first hit cost wear and exhaustion",
+          "passed": true
+        },
+        {
+          "name": "serialization preserves resources/phase but does not transfer plan capability",
+          "passed": true
+        },
+        {
+          "name": "D86 cursed-anchor conjunction preserved; D117 D139 unplayable",
+          "passed": true
+        },
+        {
+          "name": "D72 known local player matrix includes downed and disconnected; excludes foreign and unknown",
+          "passed": true,
+          "cleared": 5,
+          "foreignUnknownConflictingPreserved": 5,
+          "downedHealth": 0,
+          "disconnectedStillDisconnected": true
+        }
+      ],
+      "probe": {
+        "path": "ops/haunt-build/reviews/sol-items-cleanse-final-retest-probe.cjs",
+        "sha256": "3a46016db11403388bfb266b50bc55a7c4fb5f33f6610004c2022e74a9bbfdf4"
+      }
+    },
+    "rawLog": {
+      "path": "ops/haunt-build/reviews/sol-items-cleanse-final-retest-command.log",
+      "sha256": "fce73e051d8546b355edb80b8206d263c4160f0d404ec0af671db6f0ad5499ce"
+    },
+    "watchedBefore": {
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "3d3da0701039426e322a35653115386ee2deeec9be0967b5d243accd14e454b9",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.test.cjs": "c6726fe5637e0126c11435f7101f299fa1852966ff2cd90c3eec720beb21c71b",
+      "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+      "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs": "b02eb5f8c902e2cd2be2ba77c33894cfdbaa0fb9ec4cfc0423b0f082b8eadd8f",
+      "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+      "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs": "32773932c7a410f9ee4226af12fb2472844451db54b5283f2e951efa2af93ff9",
+      "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "e820edf41ca8101d9940e966afb09908a2a8f0ee149f65f1d52c3b551c6ee945",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+    },
+    "watchedAtSeal": {
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "3d3da0701039426e322a35653115386ee2deeec9be0967b5d243accd14e454b9",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.test.cjs": "c6726fe5637e0126c11435f7101f299fa1852966ff2cd90c3eec720beb21c71b",
+      "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+      "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs": "b02eb5f8c902e2cd2be2ba77c33894cfdbaa0fb9ec4cfc0423b0f082b8eadd8f",
+      "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+      "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs": "32773932c7a410f9ee4226af12fb2472844451db54b5283f2e951efa2af93ff9",
+      "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "e820edf41ca8101d9940e966afb09908a2a8f0ee149f65f1d52c3b551c6ee945",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+    },
+    "changed": [],
+    "watchScope": "Relevant3module files +profession/progression/phase/action/runtime dependencies/tests and literal source. Unimported independent truth-module work excluded. No watched drift or harness error in final run."
+  },
+  "source": {
+    "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "D72": {
+      "line": 129,
+      "literal": "| D72 | Singing Bowl | Buddhist | Ring the bowl: clear all fake noise in the room and calm one panicked player (+20 Sanity) | 2 | Instant / 20s cooldown | 10 | Ghost Curse / A6 Ritual/Banish/Proof | Hungry ghost, fake noise | Unique | A singing bowl is rung to begin meditation and clear the mind, so ringing it clears the fake noise and calms the panic. |"
+    },
+    "rowScopeFromOriginalReview": [
+      {
+        "id": "D08",
+        "line": 65
+      },
+      {
+        "id": "D33",
+        "line": 90
+      },
+      {
+        "id": "D72",
+        "line": 129
+      },
+      {
+        "id": "D86",
+        "line": 143
+      },
+      {
+        "id": "D88",
+        "line": 145
+      },
+      {
+        "id": "D92",
+        "line": 149
+      },
+      {
+        "id": "D98",
+        "line": 155
+      },
+      {
+        "id": "D117",
+        "line": 174
+      },
+      {
+        "id": "D120",
+        "line": 177
+      },
+      {
+        "id": "D139",
+        "line": 196
+      },
+      {
+        "id": "D146",
+        "line": 203
+      },
+      {
+        "id": "D147",
+        "line": 204
+      },
+      {
+        "id": "D149",
+        "line": 206
+      },
+      {
+        "id": "D150",
+        "line": 207
+      },
+      {
+        "id": "D179",
+        "line": 236
+      }
+    ]
+  },
+  "eligiblePartialModuleIDs": [
+    "D08",
+    "D33",
+    "D72",
+    "D86",
+    "D88",
+    "D92",
+    "D98",
+    "D120",
+    "D147",
+    "D149",
+    "D150",
+    "D179"
+  ],
+  "blockedOrPending": [
+    {
+      "id": "D117",
+      "status": "SPEC_BLOCKED",
+      "clause": "Exact burnsout/spent versus base2uses disposal/count and C4 standardnecklace reference; curse-grab producer separately pending. Not whole-engine impossibility."
+    },
+    {
+      "id": "D139",
+      "status": "PENDING_DEPENDENCY",
+      "clause": "Genuine cancellable pending taunt/whisper beforeSanitydamage; source specifies effect/cost/uses/CD."
+    },
+    {
+      "id": "D146",
+      "status": "PENDING_DEPENDENCY",
+      "clause": "Authoritative wear/formation consumer missing. No activation/immunity available until a source-appropriate contract/producer exists; no invented quorum/radius/hold."
+    }
+  ],
+  "integrationContract": [
+    "Root must register only accepted partial executable IDs and keep D117/D139/D146 excluded from active use; ledger/hash receipt must reflect final3filefreeze. Original lane metadata describing13implementedIDs is historical, superseded by currentdata12IDs and repair receipts.",
+    "Actual commands must validate actor/ownership/uses/phase/cooldown and authoritative room/anchor mapping. Known anchors belong to one physical room; actor foreign-room contexts must be rejected or mapped authoritatively, not treated as separate anchor rooms.",
+    "Preserve module resource/cooldown/state through checkpoint and invoke owned terminal reset. Do not serialize WeakMapplans into authority.",
+    "Redact raw statusCleanseItems from all unauthenticated/global snapshots. Expose deliberately filtered viewer/shared outputs; module anonymous snapshot retains shared anchor truth/effects and is not proof that the whole runtime payload is private.",
+    "Route typed incoming statuses through recordStatus OR equivalent beforeIncomingStatus exactly once. recordStatus already consumes passive protection; do not consume twice.",
+    "D33 incoming actual message producer must invoke interceptMessage before applying incoming garble. Historical messages neverrewritten.",
+    "D88 glow/scent payload needs actual30s tracking/visualconsumer; no feeding/downedrevive route claimed. D92 rallycue needs audio/UI, not forced movement or teleport. D98 requires authoritative truth and reveal renderer. D120 Knowledge modifier needs statconsumer and phaseprivacy.",
+    "Source affliction wildcard undefined: only explicit typed curse/fear/panic/body statuses claimed. D86 authoritative fire state/provider must be consumed, not merely show a cue.",
+    "Trusted rt.event/Professions hooks are owned internal APIs; externalfault-tolerant callbacks and real public/browser transactions are not proven by these fixture tests."
+  ],
+  "limits": [
+    "No runtime/catalog/HTTP/UI/browser integration executed here; no actual public source item completeness or full roster/system acceptance.",
+    "Source rows remain DRAFT where labelled; source data status and implementation statusCode are separate.",
+    "No new physical AR proof, room geometry, timers, lore or unspecified formation rules.",
+    "No Grok acceptance available; ENV_BLOCKED is a reviewenvironment limit, not gameplay/spec impossibility."
+  ],
+  "writes": "New final retest JSON/probe/log only; no gameplay/source/DB/service/commit changes."
+}

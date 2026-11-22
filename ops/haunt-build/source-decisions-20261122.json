@@ -32,7 +32,7 @@
     },
     {
       "id": "registration-and-proof",
-      "behavior": "58 registered lab item types (85 placements),35 class choices and11 finale slices indicate implementation presence only. They do not imply complete source or full-haunt acceptance; progression registry metadata alone never enables a gameplay tier.",
+      "behavior": "Current uncommitted candidate registers68 lab item types (95placements),35 class choices and11 finale slices. Last committed cc96384 has58types/85placements. Presence is not full source, whole-haunt or SYSTEM_VERIFIED acceptance.",
       "evidence": "ops/haunt-build/coverage.json"
     },
     {
@@ -57,7 +57,7 @@
         "ops/haunt-build/reviews/terra-robot-repair.json",
         "ops/haunt-build/reviews/robot-solo-hp-root-repair.json"
       ],
-      "scope": "Superseded module changes by terra-robot-followup-repair and terra-robot-runtime-repair. H10-02 trusted step has no public consumer; generic2s/3s source conflict remains. Root H10-01/H10-03 and D261 public lab consumer under final independent retest."
+      "scope": "Superseded module changes by terra-robot-followup-repair and terra-robot-runtime-repair. H10-02 trusted step has no public consumer; generic2s/3s source conflict remains. Root H10-01/H10-03 and D261 lab consumer committed cc96384 after scoped Sol acceptance and46postcommit checks."
     },
     {
       "id": "P004-private-information-consumers",
@@ -77,9 +77,9 @@
     },
     {
       "id": "I005-typed-cleanse-source-scope",
-      "behavior": "Fifteen source rows preserved; thirteen executable module clauses awaiting review and consumer integration. D117 remains blocked by uses2 versus burnout and missing referenced necklace rule; D139 needs a real pending pre-damage event. Room means the physical RoomPackage, not an anchor. Rally is a cue and does not teleport participants.",
-      "evidence": "ops/haunt-build/items-cleanse-lane.json",
-      "scope": "Original13executableclauses had4independentfindings. Terra repairs40/40checks and excludes D146activation pending formation authority; Sol retest active. Still unregistered, no full-item acceptance."
+      "behavior": "Fifteen DRAFT source rows preserved. Final module has twelve executable partial clauses after independent41/41+14group acceptance. Root candidate registers ten typed DEV consumers. Room is the physical RoomPackage, not an anchor; rally is a cue, not teleportation.",
+      "evidence": "ops/haunt-build/reviews/root-items-cleanse-integration.json",
+      "scope": "D117 source conflict, D139 missing pending event, D146 missing wear/formation authority blocked. D98 true-overlay and D120 Knowledge consumers absent, both unregistered. Consumer privacy repaired and independently accepted69/69+7probe groups,28stable hashes; shared party curse/panic retained. Actual root447 working-tree regression passes, no Grok/full-item acceptance."
     }
   ],
   "unresolvedConsumers": [
@@ -89,5 +89,5 @@
     "D78 actual external physical-room entry and D163 canonical mirror/window thresholds remain pending.",
     "P004 search history, authoritative round/monster Health and information UI consumers are the next bounded integration batch."
   ],
-  "updatedAt": "2026-11-22T03:16:20.655881+00:00"
+  "updatedAt": "2026-11-22T03:48:01.625949+00:00"
 }

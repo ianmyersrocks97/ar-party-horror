@@ -1,0 +1,19 @@
+{
+  "schema": "haunt-check-harness/1",
+  "at": "2026-11-22T03:33:27.766Z",
+  "problem": "Node silently omitted two nonexistent explicit test paths during an earlier browser command; later corrected runs were recorded separately.",
+  "change": "Fail before execution when an explicit JavaScript test path is absent. Existing glob and directory arguments retain their semantics.",
+  "command": [
+    "C:\\Program Files\\nodejs\\node.exe",
+    "ops/haunt-build/run-checks.cjs",
+    "missing-file-probe",
+    "node",
+    "--test",
+    "gameplay-dev/minotaur-scene/sandbox/content/absent-verification.test.cjs"
+  ],
+  "status": 1,
+  "expectedNonzero": true,
+  "rawLog": "D:\\AR-Party-Horror\\ops\\haunt-build\\run-checks.cjs:6\r\nif(args.includes('--test'))for(const arg of args)if(/\\.(?:cjs|mjs|js)$/.test(arg)&&!/[?*\\[\\]{}]/.test(arg)&&!fs.existsSync(path.resolve(root,arg)))throw Error(`Explicit test file does not exist: ${arg}`);\r\n                                                                                                                                                   ^\r\n\r\nError: Explicit test file does not exist: gameplay-dev/minotaur-scene/sandbox/content/absent-verification.test.cjs\r\n    at Object.<anonymous> (D:\\AR-Party-Horror\\ops\\haunt-build\\run-checks.cjs:6:154)\r\n    at Module._compile (node:internal/modules/cjs/loader:1872:14)\r\n    at Object..js (node:internal/modules/cjs/loader:2003:10)\r\n    at Module.load (node:internal/modules/cjs/loader:1594:32)\r\n    at Module._load (node:internal/modules/cjs/loader:1396:12)\r\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\r\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\r\n    at node:internal/main/run_main_module:33:47\r\n\r\nNode.js v24.19.0\r\n",
+  "assertions": 2,
+  "passed": 2
+}

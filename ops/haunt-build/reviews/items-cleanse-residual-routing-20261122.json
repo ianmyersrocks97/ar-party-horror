@@ -1,0 +1,37 @@
+{
+  "schema": "haunt-routing/1",
+  "at": "2026-11-22T03:21:55.071Z",
+  "task": "I005 residual D72 same-room player fake-noise cleanup",
+  "routes": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Bounded I005 residual source cleanup repair: D72 clear fake-noise statuses attached to connected same-room player without optional roomId metadata; preserve explicit wrong-room rejection and other statuses. Existing Terra repair lane, new regression and evidence; no shared integration edits.\",\n  \"routing\": {\n    \"method\": \"semantic-pure-js\",\n    \"backend\": \"pure JS (cosine similarity)\",\n    \"latencyMs\": 0.1510000005364418,\n    \"throughput\": \"6623 routes/s\"\n  },\n  \"matchedPattern\": \"refactor-task\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"refactor-task\",\n      \"score\": 0.42\n    },\n    {\n      \"pattern\": \"testing-task\",\n      \"score\": 0.36\n    },\n    {\n      \"pattern\": \"memory-task\",\n      \"score\": 0.35\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"architect\",\n    \"confidence\": 0.42,\n    \"reason\": \"Semantic similarity to \\\"refactor-task\\\" pattern (42%)\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"coder\",\n      \"confidence\": 0.32,\n      \"reason\": \"Alternative agent for coder capabilities\"\n    },\n    {\n      \"type\": \"reviewer\",\n      \"confidence\": 0.22,\n      \"reason\": \"Alternative agent for reviewer capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.42,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"architect\",\n      \"coder\",\n      \"reviewer\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"opus\",\n  \"confidence\": 0.5164159146074299,\n  \"uncertainty\": 0.6848875571675863,\n  \"complexity\": 0.3077,\n  \"reasoning\": \"Complexity: 31% | Confidence: 52% | Model: opus - Most capable for complex reasoning | Cost: 1x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 1.10772\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.753816\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 111.90000176429749,\n  \"costMultiplier\": 1,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "actual": {
+    "agent": "/root/robot_repair",
+    "model": "gpt-6.1-terra",
+    "role": "bounded repair",
+    "reason": "Existing explicitly authorized Terra repair lane; weak heuristic routing is advisory. Root contract and independent Sol retest. No new provider spend."
+  }
+}

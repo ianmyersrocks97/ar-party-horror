@@ -1,0 +1,23 @@
+{
+  "schema": "haunt-candidate-commit/1",
+  "at": "2026-11-22T02:43:43.312816+00:00",
+  "commit": "206d1f1588897f98cced20a0de2bc1780d013f91",
+  "scope": "PARTIAL_LOCAL_P004_CANDIDATE",
+  "live": false,
+  "previousCandidate": "760789867c3405e2da8aff6d44845235bb21faaf",
+  "postCommitSmoke": {
+    "evidence": "ops/haunt-build/test_runs/information-commit-smoke-dw2iLA/result.json",
+    "sha256": "e71d3a1827f8d13b669c7da834c5464870b051f35aab0f5713f4222eef801c62",
+    "status": "PASS",
+    "passed": 16,
+    "failed": 0,
+    "scope": "P004 module, actual HTTP integration and two390px browser layouts; unrelated robot candidate frozen but uncommitted"
+  },
+  "review": {
+    "evidence": "ops/haunt-build/reviews/sol-profession-information-review.json",
+    "sha256": "1bdba48dc0c5da1ca75cd17d5e699985b6652b60cf379a7523c3c93dc87762fd",
+    "verdict": "SCOPED_SOURCE_AND_CONSUMER_ACCEPTED",
+    "grok": "ENV_BLOCKED"
+  },
+  "fullRosterPromotion": false
+}

@@ -56,6 +56,13 @@ for(const row of WardData.items){
 }
 const FOURTH_ROSTER_TYPES=itemTypes.map(t=>t.id);
 for(const row of require('./robot-catalog.cjs').itemTypes){if(itemTypes.some(t=>t.id===row.id))throw Error(`Duplicate robot item ${row.id}`);itemTypes.push(row);}
+const FIFTH_ROSTER_TYPES=itemTypes.map(t=>t.id);
+const CleanseData=require('./status-cleanse-items.json');
+// D98 needs overlay authority and D120 needs a Knowledge check consumer.
+for(const row of CleanseData.items.filter(row=>row.implemented&&!['D98','D120'].includes(row.id))){
+  if(itemTypes.some(t=>t.id===row.id))throw Error(`Duplicate cleanse item ${row.id}`);
+  itemTypes.push({id:row.id,name:row.name,status:row.status,uses:row.uses,cooldownMs:row.cooldownMs??0,cost:row.sanityCost,targets:[row.target],eligibleScenarios:'any',source:`${CleanseData.sourceDocument}:${row.sourceLine}`,effect:row.sourceText,effectKey:row.operation,cleanseEffect:true,blockedClauses:(row.partial||[]).filter(text=>text.includes('unspecified'))});
+}
 const TierRuntime=require('./tier-runtime.cjs'),TierData=require('./profession-registry.cjs');
 for(const row of TierData.professions)if(TierRuntime.actionTiers.has(row.id))professions.push({id:row.id,sourceId:Number(row.id.split('-')[1]),name:row.name,status:'DEV action slice; source acceptance pending',effect:row.tiers[0].sourceText});
 for(const p of professions){p.availableTiers=TierRuntime.available(p.id);p.tiers=TierData.professions.find(x=>x.id===p.id)?.tiers||[];}
@@ -65,5 +72,6 @@ const FIRST_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>FIRST_ROSTER_TYPES.include
 const SECOND_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>SECOND_ROSTER_TYPES.includes(i.typeId));
 const THIRD_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>THIRD_ROSTER_TYPES.includes(i.typeId));
 const FOURTH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>FOURTH_ROSTER_TYPES.includes(i.typeId));
+const FIFTH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>FIFTH_ROSTER_TYPES.includes(i.typeId));
 const itemDefinition = id => itemTypes.find(t=>t.id===id);
-module.exports={VERSION:'horror-content/1',scenarios,professions,itemTypes,itemDefinition,LEGACY_INSTANCE_IDS,FIRST_ROSTER_INSTANCE_IDS,SECOND_ROSTER_INSTANCE_IDS,THIRD_ROSTER_INSTANCE_IDS,FOURTH_ROSTER_INSTANCE_IDS,instanceIds,roles:['hall','hall-fork','tribute-door','spine','corner-a','corner-b','mouth']};
+module.exports={VERSION:'horror-content/1',scenarios,professions,itemTypes,itemDefinition,LEGACY_INSTANCE_IDS,FIRST_ROSTER_INSTANCE_IDS,SECOND_ROSTER_INSTANCE_IDS,THIRD_ROSTER_INSTANCE_IDS,FOURTH_ROSTER_INSTANCE_IDS,FIFTH_ROSTER_INSTANCE_IDS,instanceIds,roles:['hall','hall-fork','tribute-door','spine','corner-a','corner-b','mouth']};

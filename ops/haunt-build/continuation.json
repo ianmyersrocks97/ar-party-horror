@@ -11,7 +11,7 @@
     "enabled": true,
     "everyMs": 1200000,
     "firstNextRunAt": "2026-11-22T01:33:36.028Z",
-    "nextRunAt": "2026-11-22T03:13:43.432Z"
+    "nextRunAt": "2026-11-22T03:53:47.223Z"
   },
   "targets": {
     "preview": "http://127.0.0.1:3222/sandbox/content/",
@@ -27,12 +27,12 @@
     "evidence": "ops/haunt-build/test_runs/baseline-MCiRgE/summary.json",
     "scope": "Frozen previous engine/scene/sandbox/content regression; not full roster coverage"
   },
-  "lastBrowserEvidence": "ops/haunt-build/test_runs/robot-adjacent-phone-fJ8C6l/result.json",
+  "lastBrowserEvidence": "ops/haunt-build/test_runs/robot-commit-smoke-JS9OHt/result.json",
   "next": [
-    "Root commit H022/C006 scoped source and evidence, then execute robot module/runtime and phone checks at exact commit.",
-    "Sol complete I005 repaired-module retest; root then integrate only accepted clauses using existing world adapter and actual status consumers.",
-    "Luna finish next eligible item source proposal; root verify and dispatch bounded nextimplementation.",
-    "Keep Grok ENV_BLOCKED and per-ID proof gates; no persistent preview restart or release."
+    "Root scoped I005 local commit then committed semantic/phone regression; preserve historical evidence.",
+    "Terra freeze I006 repair then independent Sol retest.",
+    "Root integrate D48/D52 actual commands/private hint UI after module acceptance; seven provider rows pending.",
+    "Validate Luna next profession source selection; dispatch exact claimed batch. Keep Grok ENV_BLOCKED and local-only boundary."
   ],
   "reviewBlocker": "ENV_BLOCKED: all three bounded Grok attempts produced no usable review, including no-tools inline retry. See reviews/grok-environment-blocker.json. Fix provider before retry; no invented reviewer acceptance.",
   "preciseSourceBlockers": [
@@ -41,12 +41,12 @@
     "P10 battery consumer absent; P9 investigation and D211 patrol require autonomous route consumer.",
     "H3 module repairs passed; actual phase reporters, canonical ward mapping and FREE-state/per-helper thaw integration pending. Thaw numeric duration is source-unset.",
     "Tribute R1/R2 clear predicates,30-60s breather endpoint, false-offering replacement sourcing and2s-vs-10s fell conflict unresolved.",
-    "H10-03 generic2s stun vs3s continuous core hold conflict remains. H10-02 typed source predicates are implemented and independently reviewed, but actual capture/down producers remain pending. The optional D261 H10-03 lab consumer is under review.",
+    "H10-03 generic2s stun vs3s continuous core hold conflict remains. H10-02 typed source predicates are implemented and independently reviewed, but actual capture/down producers remain pending. The optional D261 H10-03 lab consumer has scoped Sol acceptance and is committed; physical AR remains pending.",
     "D78 actual external physical-room entry and D163 mirror/window geometry are pending consumers. Unquantified secondary ward effects remain narrowly source-blocked.",
     "Full haunt progression, physical AR alignment, public deployment and Grok acceptance are not verified."
   ],
   "safety": "Preserve unrelated dirty host/phone/mapper/reconstruction files. No git add -A. Reconcile lease owner/task identity before recovery; do not cancel productive workers or unknown processes. Stop this scheduler when no independent eligible work remains and every remaining ID has a precise escalated blocker.",
-  "updatedAt": "2026-11-22T03:16:20.655881+00:00",
+  "updatedAt": "2026-11-22T03:47:09.254277+00:00",
   "queue": {
     "schema": "haunt-promotion/2",
     "migrationBackup": "ops/haunt-build/queue-before-v2-20261122T012753Z.sqlite3",
@@ -83,6 +83,13 @@
       "tests": 18,
       "passed": 18,
       "evidence": "ops/haunt-build/test_runs/robot-fixtures-XeNXC4/result.json"
+    },
+    {
+      "scope": "Robot source module, actual command runtime and both emulated 390px phone layouts at committed candidate.",
+      "tests": 46,
+      "passed": 46,
+      "evidence": "ops/haunt-build/test_runs/robot-commit-smoke-JS9OHt/result.json",
+      "commit": "cc96384441f6d815d166b15b69fe8a19e8ee5bb5"
     }
   ],
   "observedRuns": [
@@ -115,21 +122,21 @@
   "diagnosisNote": "Nemotron world/web harness output remains incomplete/unvalidated; see reviews/nemotron-world-web-harness-status.json. Root and Sol actual reproductions plus Terra repairs are trusted separately; no fabricated Nemotron acceptance.",
   "activeWorkers": [
     {
-      "name": "/root/sol_contracts",
-      "task": "Independent I005 repaired module retest"
+      "name": "/root/robot_repair",
+      "task": "I006 authority/reset/checkpoint repair, exclusive module/tests"
     },
     {
       "name": "/root/items_lane",
-      "task": "Read-only next item batch proposal"
+      "task": "Read-only next profession batch source selection"
     }
   ],
   "evidencePreservation": "ops/haunt-build/test_runs/robot-evidence-20261122/summary.json",
-  "lastCommittedCandidate": "206d1f1588897f98cced20a0de2bc1780d013f91",
+  "lastCommittedCandidate": "cc96384441f6d815d166b15b69fe8a19e8ee5bb5",
   "workingBatch": {
     "ids": [
-      "H022",
-      "I005"
+      "I005",
+      "I006truth"
     ],
-    "root": "C006 scoped Sol acceptance:100/100focused+13independentgroups,87stablewatchedfiles. Root final7phonechecksPASS. Preparing scoped localcandidate commit. I005 Terra repair40/40PASS, Sol retest active; D146activation now PENDING_DEPENDENCY, not unconditional immunity."
+    "root": "I005 scoped ten-ID consumer accepted by Sol69/69+7probes, stable447 working-tree regression. Preparing scoped local commit/postcommit smoke. I006 Sol found3 authority/checkpoint defects; Terra repairing module/tests only."
   }
 }

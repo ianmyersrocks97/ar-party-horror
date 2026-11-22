@@ -1,0 +1,80 @@
+{
+  "lane": "I-005-typed-cleanse-protection",
+  "status": "CANDIDATE_READY_FOR_ROOT_INTEGRATION_AND_INDEPENDENT_REVIEW",
+  "owner": "/root/items_lane:I005",
+  "workspace": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "baseHead": "206d1f1588897f98cced20a0de2bc1780d013f91",
+  "source": {
+    "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "sha256": "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779",
+    "records": [
+      {"id":"D08","line":65,"sourceStatus":"DRAFT"},
+      {"id":"D33","line":90,"sourceStatus":"DRAFT"},
+      {"id":"D72","line":129,"sourceStatus":"DRAFT"},
+      {"id":"D86","line":143,"sourceStatus":"DRAFT"},
+      {"id":"D88","line":145,"sourceStatus":"DRAFT"},
+      {"id":"D92","line":149,"sourceStatus":"DRAFT"},
+      {"id":"D98","line":155,"sourceStatus":"DRAFT"},
+      {"id":"D117","line":174,"sourceStatus":"DRAFT"},
+      {"id":"D120","line":177,"sourceStatus":"DRAFT"},
+      {"id":"D139","line":196,"sourceStatus":"DRAFT"},
+      {"id":"D146","line":203,"sourceStatus":"DRAFT"},
+      {"id":"D147","line":204,"sourceStatus":"DRAFT"},
+      {"id":"D149","line":206,"sourceStatus":"DRAFT"},
+      {"id":"D150","line":207,"sourceStatus":"DRAFT"},
+      {"id":"D179","line":236,"sourceStatus":"DRAFT"}
+    ]
+  },
+  "ownedFiles": [
+    {"path":"gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json","sha256":"D1A5AC2CF8507BAC689EE04192053F7239FE6866D3A11F4AA62BCFB3CC9279B6"},
+    {"path":"gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs","sha256":"61257627F1177B3106456EEEED26EAEEF2929D8655BACED001BA0D4E0CFE9A94"},
+    {"path":"gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.test.cjs","sha256":"B07AB3ABAC0C1809C2B8A0282C4FF1AA17426725FBCEC2187C0BA1594E3EE579"}
+  ],
+  "api": {
+    "exports": ["setup","prepare","commit","use","recordStatus","canApplyStatus","beforeIncomingStatus","interceptMessage","tick","knowledgeBonus","snapshot","reset"],
+    "privateState": "state.statusCleanseItems = { statuses: [], effects: [], knowledge: {} }",
+    "statusInput": "recordStatus validates the module's closed status vocabulary and runs panic/passive guards before insertion; returns applied:false when blocked.",
+    "planAuthority": "Opaque WeakMap plan authority, runtime-bound and single-use; binds lifecycle/generation/phase, item/actor, target, statuses and relevant effects. Commit uses the authoritative current clock, so normal elapsed time between synchronous prepare and commit is allowed; phase/target/status changes reject before spend.",
+    "transaction": "Successful active use deducts source Sanity cost, decrements stock, marks spent at zero, sets the source cooldown, and emits a non-secret item-use event. Invalid targets/statuses reject before those mutations.",
+    "knowledgeSnapshot": "knowledgeBonus(rt, actorId) returns the active phase modifier; snapshot(rt, actorId) returns only that actor's private modifier plus active typed state. Root must redact this key from public snapshots."
+  },
+  "implementation": {
+    "implementedIDs": ["D08","D33","D72","D86","D88","D92","D98","D120","D146","D147","D149","D150","D179"],
+    "notPlayable": [
+      {"id":"D117","status":"SPEC_BLOCKED","reason":"Detailed row says uses=2 while clause says it burns out and is spent after one block; row also cross-references the C4 §3 standard necklace effect. The referenced C4 source was not available to resolve the necklace form/resource policy. This ID is excluded from IMPLEMENTED and cannot prepare or commit."},
+      {"id":"D139","status":"PENDING_DEPENDENCY","reason":"No authoritative cancellable pending taunt/whisper event is exposed before Sanity damage. No post-hoc refund or guessed event schema is implemented."}
+    ],
+    "partialSourceClauses": [
+      {"id":"D08","clause":"curse is playable; unspecified affliction taxonomy remains excluded"},
+      {"id":"D33","clause":"curse and a 30s incoming garbled-message guard are playable; unspecified afflictions excluded; historical messages are never erased"},
+      {"id":"D86","clause":"curse and module-typed fire are handled; root must route authoritative fire state to recordStatus"},
+      {"id":"D88","clause":"glow/scent is exposed for 30s; root must provide its actual scent-tracking consumer; no revive/feeding route is claimed"},
+      {"id":"D92","clause":"rally is a typed event at the actor's canonical anchor; it never moves players; root supplies audio/UI consumer"},
+      {"id":"D98","clause":"requires supplied authoritative true overlay data; no overlay truth is inferred"},
+      {"id":"D120","clause":"+1 Knowledge is exposed as phase-scoped private modifier; root supplies the stat consumer"},
+      {"id":"D147","clause":"wearing item blocks only possession, whisper, or taunt; root's wear adapter must set worn and route incoming status through guard"},
+      {"id":"D149","clause":"explicit poison/infection/rot list only; no wildcard affliction clearing"},
+      {"id":"D179","clause":"curse is playable; unspecified affliction taxonomy remains excluded"}
+    ],
+    "sourceCostsUsesCooldowns": "All 15 source rows preserve uses/cost/cooldown/source text in data. Blocked D117 and pending D139 are retained as nonplayable definitions; no activation is inferred for them. Passive D147/D150 charge 10 Sanity and one use only on an actual matching blocked event."
+  },
+  "rootIntegrationDependencies": [
+    "Call setup during the runtime's owned initialization path; preserve statusCleanseItems through save/restore and strip it from unauthenticated/public snapshots.",
+    "Route authoritative fake-noise/fire/fear/panic/curse/fog/fake-view/poison/infection/rot/mind statuses through recordStatus (or call beforeIncomingStatus and canApplyStatus in equivalent pre-effect order). The provider intentionally does not broaden world-effects global types.",
+    "For D33, call interceptMessage only for an incoming garbled-director-message; do not rewrite historical messages.",
+    "For D88, consume `glow-scent` as a 30s tracking signal; signal alone is not tracking behavior.",
+    "For D92, consume `rally-cue` as audio/UI presentation only; no teleport or forced movement.",
+    "For D98, supply authoritative overlay truth under state.overlayTruth[anchorId] or state.worldEffects.overlayTruth[anchorId]; use overlay from snapshot for the reveal consumer.",
+      "For D120, pass `status:fear` or `status:panic` and consume knowledgeBonus for the current phase. D72 also uses the shared professions.healingBonuses hook for its +20 Sanity restoration.",
+    "For D146/D147/D150, route panic/mind effects before mutation through the typed guard and use the inventory wear adapter for D147/D150.",
+    "D139 requires a genuine pre-damage cancellable pending taunt/whisper producer before activation is possible. D117 requires resolving the source conflict/reference before registration."
+  ],
+  "verification": {
+    "command": "node --test gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.test.cjs",
+    "result": {"tests":14,"passed":14,"failed":0,"cancelled":0,"skipped":0},
+    "alsoRan": ["node --check gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs","node --check gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.test.cjs","git diff --check on the three owned content files"],
+    "notRun": ["root integration or browser tests","Grok/Sol independent review"],
+    "coverageNotes": ["Positive and negative state outcomes tested across each executable operation; source-only blockers tested as non-executable.","Tests include atomic no-charge rejection, same physical room, anchor scope, exact expiry, phase change, profession Sanity healing bonus, passive guard cost/uses, serialization-safe state, ordinary clock advancement, stale phase, forged/replay denial, and STOP inertness."]
+  }
+}

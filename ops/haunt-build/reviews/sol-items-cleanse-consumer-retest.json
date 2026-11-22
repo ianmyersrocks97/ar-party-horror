@@ -1,0 +1,271 @@
+{
+  "schema": "haunt-independent-consumer-retest/v1",
+  "status": "ACCEPTED_SCOPED_TEN_ID_DEV_CONSUMER_INTEGRATION",
+  "sealedAt": "2026-11-22T03:45:45.054651+00:00",
+  "reviewer": {
+    "identity": "/root/sol_contracts",
+    "role": "independent source/API/consumer reviewer",
+    "model": "GPT-6.1 Sol",
+    "trustLimit": "Recorded review identity/result, no cryptographic author proof or Grok verdict."
+  },
+  "target": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "cc96384441f6d815d166b15b69fe8a19e8ee5bb5"
+  },
+  "scope": "Exactly10partial source-DRAFT items through typedDEV command/phone consumers in two named single-physical-room layouts; no fullitem/haunt/roster/system promotion",
+  "registeredIds": [
+    "D08",
+    "D33",
+    "D72",
+    "D86",
+    "D88",
+    "D92",
+    "D147",
+    "D149",
+    "D150",
+    "D179"
+  ],
+  "excluded": {
+    "D98": "No authoritative true-overlay producer/render consumer",
+    "D120": "No Knowledge stat-check consumer",
+    "D117": "Two uses versus one burn-out; unavailable C4 necklace source",
+    "D139": "No pre-damage cancellable mind-event producer",
+    "D146": "No authoritative wear-and-formation predicate"
+  },
+  "originalEvidencePreserved": [
+    {
+      "path": "ops/haunt-build/reviews/sol-items-cleanse-consumer-review.json",
+      "sha256": "ef1fe4d99e41523e22ef6b1b70fb6a671850706cf8e64d08aedf7590bea8e587"
+    },
+    {
+      "path": "ops/haunt-build/reviews/sol-items-cleanse-consumer-probe.cjs",
+      "sha256": "058232f8acaa67c58a0d8680589f0f6e87f95e2ab1b43506b79a7b9ab522dd48"
+    },
+    {
+      "path": "ops/haunt-build/reviews/sol-items-cleanse-consumer-command.log",
+      "sha256": "3fadedad460b895fde79ad6b0acf4032442eff869cd5119309ab125147ddc9e7"
+    }
+  ],
+  "moduleSourceAcceptance": {
+    "path": "ops/haunt-build/reviews/sol-items-cleanse-final-retest.json",
+    "sha256": "e5a6799af670cb3c2681586bdf995fc9dcd0ad182980ec43d2a9fd2ded15464e"
+  },
+  "repairFreeze": [
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs",
+      "sha256": "1522d3c31255879f4dcb84b84f3df6bf6b333ae498538eeb381f1882c3a0a088"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs",
+      "sha256": "4ce07446b1a9587cc1ec1af4cb6d059e4a60af9d40f28011a8f0fc429aa07cf0"
+    }
+  ],
+  "newlineNormalization": {
+    "currentLfHash": "1522d3c31255879f4dcb84b84f3df6bf6b333ae498538eeb381f1882c3a0a088",
+    "reconstructedCRLFHash": "298abc208c4a42a1268bb13f27bf1c4f137b30e2940da444d46ee4d98bcf7357",
+    "verified": "Independently reconstructed CRLF hash matches frozen Terra repair298abc..., proving LF-only normalization of reviewed semantic bytes. Historical Terra receipt remains unchanged."
+  },
+  "findings": [],
+  "repairAcceptance": [
+    {
+      "id": "I005-CONSUMER-01",
+      "result": "RESOLVED",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs",
+      "line": 351,
+      "evidence": "Actual HTTP current owner/other/anonymous/stale states and independent snapshot traces: owner retains garbledDirector/owncleanse/events; otherplayers derivedDirector absent, privateconditions/passivewearer receipts absent for nonowner, appliedstatus follows subjectId even issuerA targetsB. Old overwrittentype event shapes filtered. Internal authoritative eventhistory unchanged; shared room/anchor/rally still visible."
+    }
+  ],
+  "acceptedScopedChecks": [
+    "All10registeredIDs remain sourceDRAFT. Exact68types/95placements/11finales/35classes priorselectedfreeze retained. No excluded5IDs added.",
+    "Source partial clauses accepted by module review plus actual runtime routes: D08teammatecurse;D33typedgarbledcue/30sguard;D72typedallroomnoise/panic/+20Sanity;D86cursedanchor/fire;D88fullHealth/allcurses/30sglow+scent;D92rallycue/panic;D147wornmindguard;D149oneexplicitbodycondition;D150wornpossessionguard;D179physicalroomcurse.",
+    "Two-room actualcommands and real app targetingfunction: shared curse/panic target eligibility intact acrossanchors, downedteammate cleanup/Sanity doesnotrevive. Noanchorroles represented as physicalrooms.",
+    "Cost/stock/cooldown/duplicateid semantics retained. D72self95Sanity cost-before-capped-restoration100; D33activeguard exactexclusive30s boundary.",
+    "Passiveownedwear validated beforeeffect: wrongowner/invalidsubject nocharge, dropclearsworn, transferred item no longer protects previous/newowner until rightfulwear; blockedwhisper/possession receipts wearer-only and chargedonce.",
+    "D88currentnode tracking worksduring30sglow and returnsquietfallback at expiry with longquietfixture. D92oneaudible/visibleevent without teleport; no repeatedcharge/cue underduplicateid.",
+    "Actualworld-controls module AudioContext mock starts2oscillators and cleanup/STOP stopsboth; Terra real390pxChromium2roomtests separatelypassed andattributed.",
+    "Focused actual integration suite exercises checkpoint resources/use identity, STOPtemporaryclear/costpreservation/newrunstock, exact85->95 in-memorymigration untilSave."
+  ],
+  "privacyBoundary": {
+    "newPrivate": "RawstatusCleanseItems, owncleanseprojection, newderivedDirectormessage/devStatuses and privateplayerapply-status/passivereceipts viewer-scoped. HTTP requires validcurrentepoch toselectviewer.",
+    "eventSchema": "Newadapterstatus receipts preserve eventenvelope type and use statusType; legacyoverwritten type history remains internally preserved but viewerfiltered. Apply-status target=subjectId, passiveconsumed target=weareractor.",
+    "intentionallyShared": "Existing worldEffects playercurse/panic rows preserved as established partytargetingdata; room/anchor effects andrallyevent shared. This review doesnot claim all legacyworldfields private or rework unrelatedpublicschema."
+  },
+  "verification": {
+    "focused": {
+      "tests": 69,
+      "passed": 69,
+      "failed": 0,
+      "exitCode": 0,
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-effects.test.cjs"
+      ]
+    },
+    "independent": {
+      "groups": 7,
+      "passed": 7,
+      "exitCode": 0,
+      "results": [
+        {
+          "name": "two-room public subset and teammate UI eligibility across named anchors",
+          "passed": true,
+          "bothRooms": true
+        },
+        {
+          "name": "owned passive transfer removes wear; preexisting protection and invalid subjects do not spend",
+          "passed": true,
+          "bothRooms": true
+        },
+        {
+          "name": "D33 live typed guard exact boundary, D72 downed pulse/no revive and capped self cost",
+          "passed": true,
+          "bothRooms": true
+        },
+        {
+          "name": "D88 current-node tracking expires without forcing movement; D92 calls without teleport",
+          "passed": true,
+          "bothRooms": true
+        },
+        {
+          "name": "new derived Director and private event projection follow viewer/subject/wearer",
+          "passed": true,
+          "resolved": "I005-CONSUMER-01",
+          "newAndLegacyEventsFiltered": true,
+          "subjectNotIssuer": true,
+          "passiveWearerOnly": true,
+          "sharedWorldDataRetained": true,
+          "authoritativeHistoryUnchanged": true
+        },
+        {
+          "name": "actual HTTP current owner other anonymous stale and subject-not-issuer private closure",
+          "passed": true,
+          "actualHttp": true,
+          "currentEpochOwnerKeepsOwn": true,
+          "otherGetsOnlyOwnTargetedCondition": true,
+          "anonymousAndStaleRedacted": true,
+          "passiveWearerOnly": true,
+          "legacySharedPanicKept": true
+        },
+        {
+          "name": "actual world-controls module stops noise oscillator after room cleanse and STOP",
+          "passed": true,
+          "realConsumerModule": true,
+          "audioMockOnly": true,
+          "oscillatorsStarted": 2,
+          "oscillatorsStopped": 2
+        }
+      ],
+      "probe": {
+        "path": "ops/haunt-build/reviews/sol-items-cleanse-consumer-retest-probe.cjs",
+        "sha256": "63274584d18f2c900d812a176d8f06ae538f4f8a4f81b76b7a5c213cdb6793a0"
+      }
+    },
+    "rawLog": {
+      "path": "ops/haunt-build/reviews/sol-items-cleanse-consumer-retest-command.log",
+      "sha256": "bb6398a9ae34c66a1aeb0968fb4f8f55755ef8565652072f41f201584b6706d8"
+    },
+    "watchedBefore": {
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "3d3da0701039426e322a35653115386ee2deeec9be0967b5d243accd14e454b9",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.test.cjs": "c6726fe5637e0126c11435f7101f299fa1852966ff2cd90c3eec720beb21c71b",
+      "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "e8ac4fa3d2d61053094adf7a97007623cfc5d49c06c1393b1e95cab6a34ebfab",
+      "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "90764a1dc50055bb12732b124c2af8b2556389d671b7baa77f7ce5bcd191d63c",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "1522d3c31255879f4dcb84b84f3df6bf6b333ae498538eeb381f1882c3a0a088",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "dac6750af2413b50ce6496c34c72ac68c4151d14b38d744b085b88c604f583a3",
+      "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "0629d99417528b67331bf4dc4abda347e9b326698b432e1506f9bc0c1a797962",
+      "gameplay-dev/minotaur-scene/sandbox/content/index.html": "09ace8ed70b527f0a42222c298a0978cf913aae63d83cee210d3a774e4080abc",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs": "8f4c6010f8fac5500680367a118199f988a3fad8813da141644289f9ed6cf319",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs": "4ce07446b1a9587cc1ec1af4cb6d059e4a60af9d40f28011a8f0fc429aa07cf0",
+      "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "f8b6da018acbb383cf811599fff759bc6d3daa549acae65e292982734fa77612",
+      "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "f6285b799110ebde7d99eb78ea90dbded54530ee3ac85542a1c6be51ff98dc38",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "76828de8644ab5ca909eb8a9958785d6deea00b275bc425651d1d88d99caa757",
+      "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "6d3dfe653632f39d59745a135dafd15ad2ead593b93851879d53dde631033912",
+      "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "3cea57ec70d51b329f25f3aceadc1d71b7f93f6c215e598aabeb000fb4874df8",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "8e7ce53fdb1575b21b09826060cda74d7966dff7bcdec0eea457021e2ff31bcc",
+      "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da",
+      "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+      "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "cef2d4bf374025adc048e3e34956b05ce41bdb304ccb672f3c85b85f86decf70",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "5bd41f0e664ae0d7d4479d13b7515a3402b90416b0dfe819c1f52aed4357c88b",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e",
+      "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse.browser.test.cjs": "88e364c320c5f7c2fe22316f958cc82c37578e9a1fc0ce998809dfd952870ca0",
+      "gameplay-dev/minotaur-scene/sandbox/content/ward-integration.test.cjs": "9eb7e8f9fbe1d91d83a3f2225cab61650f64113bd17d9f0fa9a541eb2b9ffa40",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs": "7a093b8b5baeab6584209d5190b6b7c81fa7aebf782aaa5d7b07c8e2de360ba7",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-effects.test.cjs": "c90d2aa8186e0379dfffe94bed165ef10c8e38b1654e2471d6881818fbf248f6"
+    },
+    "watchedAtSeal": {
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "3d3da0701039426e322a35653115386ee2deeec9be0967b5d243accd14e454b9",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.test.cjs": "c6726fe5637e0126c11435f7101f299fa1852966ff2cd90c3eec720beb21c71b",
+      "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "e8ac4fa3d2d61053094adf7a97007623cfc5d49c06c1393b1e95cab6a34ebfab",
+      "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "90764a1dc50055bb12732b124c2af8b2556389d671b7baa77f7ce5bcd191d63c",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "1522d3c31255879f4dcb84b84f3df6bf6b333ae498538eeb381f1882c3a0a088",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "dac6750af2413b50ce6496c34c72ac68c4151d14b38d744b085b88c604f583a3",
+      "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "0629d99417528b67331bf4dc4abda347e9b326698b432e1506f9bc0c1a797962",
+      "gameplay-dev/minotaur-scene/sandbox/content/index.html": "09ace8ed70b527f0a42222c298a0978cf913aae63d83cee210d3a774e4080abc",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs": "8f4c6010f8fac5500680367a118199f988a3fad8813da141644289f9ed6cf319",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs": "4ce07446b1a9587cc1ec1af4cb6d059e4a60af9d40f28011a8f0fc429aa07cf0",
+      "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "f8b6da018acbb383cf811599fff759bc6d3daa549acae65e292982734fa77612",
+      "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "f6285b799110ebde7d99eb78ea90dbded54530ee3ac85542a1c6be51ff98dc38",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "76828de8644ab5ca909eb8a9958785d6deea00b275bc425651d1d88d99caa757",
+      "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "6d3dfe653632f39d59745a135dafd15ad2ead593b93851879d53dde631033912",
+      "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "3cea57ec70d51b329f25f3aceadc1d71b7f93f6c215e598aabeb000fb4874df8",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "8e7ce53fdb1575b21b09826060cda74d7966dff7bcdec0eea457021e2ff31bcc",
+      "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da",
+      "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+      "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "cef2d4bf374025adc048e3e34956b05ce41bdb304ccb672f3c85b85f86decf70",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "5bd41f0e664ae0d7d4479d13b7515a3402b90416b0dfe819c1f52aed4357c88b",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e",
+      "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse.browser.test.cjs": "88e364c320c5f7c2fe22316f958cc82c37578e9a1fc0ce998809dfd952870ca0",
+      "gameplay-dev/minotaur-scene/sandbox/content/ward-integration.test.cjs": "9eb7e8f9fbe1d91d83a3f2225cab61650f64113bd17d9f0fa9a541eb2b9ffa40",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs": "7a093b8b5baeab6584209d5190b6b7c81fa7aebf782aaa5d7b07c8e2de360ba7",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-effects.test.cjs": "c90d2aa8186e0379dfffe94bed165ef10c8e38b1654e2471d6881818fbf248f6"
+    },
+    "changed": [],
+    "watchScope": "28relevantconsumer/module/catalog/storage/source/profession/phase/checkpoint/test files. Excludes independently authored unimportedI006module and unrelated robotfixture edit. No observed watched drift.",
+    "browser": {
+      "receipt": "ops/haunt-build/reviews/terra-items-cleanse-consumer-repair.json",
+      "sha256": "9958cc482f7aa84270085c21d1cf645c4a68be1f3dfcaa1c2ad44a8b04cd7f8e",
+      "reportedPassed": 2,
+      "reportedFailed": 0,
+      "testSha256": "88e364c320c5f7c2fe22316f958cc82c37578e9a1fc0ce998809dfd952870ca0",
+      "attribution": "Terra actualownedephemeral390pxChromium bothrooms, rawlog inreceipt; Sol readreceipt/test but didnot rerunbrowser or view screenshots inthisretst. WorldruntimeLFnormalized semantics provenequal. Nolegacybrowser/historical44evidence overwritten."
+    }
+  },
+  "source": {
+    "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "lines": {
+      "D08": 65,
+      "D33": 90,
+      "D72": 129,
+      "D86": 143,
+      "D88": 145,
+      "D92": 149,
+      "D147": 204,
+      "D149": 206,
+      "D150": 207,
+      "D179": 236
+    }
+  },
+  "limitations": [
+    "TenIDpartialDEVscope only. Genuinehauntmindcontrol/Directorprotocol, physicalphone/AR, persistentpreview/livepublicrelease andfullhaunt lifecycle are unproved.",
+    "D98/D120unregistered pendingtruthoverlay/Knowledgeconsumer;D117specambiguity,D139predamageproducer,D146formation remainexcluded.",
+    "Generic afflictiontaxonomy andD88feeding/revive notinvented;sourceDRAFT remainsDRAFT.",
+    "Rootbroadregression is independently running; no result claimed here. Thisreview accepts testedconsumerfreeze only, notautomaticwholecampaign promotion.",
+    "I006source/module repair excluded/unreviewed here."
+  ],
+  "grok": "ENV_BLOCKED; no Grok/SYSTEM_VERIFIED/fullitem acceptance",
+  "systemVerified": false,
+  "writes": "NEW consumer retest JSON/probe/log only; no gameplay/source/DB/services/commits."
+}

@@ -1,0 +1,58 @@
+[
+  {
+    "original": "ops/haunt-build/test_runs/browser-cleanse/minotaur-room-a-after-glow.png",
+    "preserved": "ops/haunt-build/test_runs/cleanse-terra-phone-20261122/minotaur-room-a-after-glow.png",
+    "expectedTerraSha256": "2c66e9265dc2bcfb948415e1152ad23a43895578588b0dc5565971047ee1a82d",
+    "actualSha256": "2c66e9265dc2bcfb948415e1152ad23a43895578588b0dc5565971047ee1a82d",
+    "matched": true
+  },
+  {
+    "original": "ops/haunt-build/test_runs/browser-cleanse/minotaur-room-a-before-glow.png",
+    "preserved": "ops/haunt-build/test_runs/cleanse-terra-phone-20261122/minotaur-room-a-before-glow.png",
+    "expectedTerraSha256": "797b3d537157ad8ed8161fde67a32ec1b736b39311500354e10bb7522e438c77",
+    "actualSha256": "797b3d537157ad8ed8161fde67a32ec1b736b39311500354e10bb7522e438c77",
+    "matched": true
+  },
+  {
+    "original": "ops/haunt-build/test_runs/browser-cleanse/minotaur-room-a-controls.png",
+    "preserved": "ops/haunt-build/test_runs/cleanse-terra-phone-20261122/minotaur-room-a-controls.png",
+    "expectedTerraSha256": "806d6b8fbb3fbc121b3d98e8b99f838530b15b538052175850d3fd250c0df8b1",
+    "actualSha256": "806d6b8fbb3fbc121b3d98e8b99f838530b15b538052175850d3fd250c0df8b1",
+    "matched": true
+  },
+  {
+    "original": "ops/haunt-build/test_runs/browser-cleanse/minotaur-room-a-glow.png",
+    "preserved": "ops/haunt-build/test_runs/cleanse-terra-phone-20261122/minotaur-room-a-glow.png",
+    "expectedTerraSha256": "093a32ff81817a87a8f0e470a7dc5ff75ebe7cf3d954fa77bde7b345a5b543c5",
+    "actualSha256": "093a32ff81817a87a8f0e470a7dc5ff75ebe7cf3d954fa77bde7b345a5b543c5",
+    "matched": true
+  },
+  {
+    "original": "ops/haunt-build/test_runs/browser-cleanse/minotaur-room-b-after-glow.png",
+    "preserved": "ops/haunt-build/test_runs/cleanse-terra-phone-20261122/minotaur-room-b-after-glow.png",
+    "expectedTerraSha256": "b4ae8e16bacd1196d2f2d97e5617cd7fc7f32bf62f0317fef19615648ec48f22",
+    "actualSha256": "b4ae8e16bacd1196d2f2d97e5617cd7fc7f32bf62f0317fef19615648ec48f22",
+    "matched": true
+  },
+  {
+    "original": "ops/haunt-build/test_runs/browser-cleanse/minotaur-room-b-before-glow.png",
+    "preserved": "ops/haunt-build/test_runs/cleanse-terra-phone-20261122/minotaur-room-b-before-glow.png",
+    "expectedTerraSha256": "bba428383293e1cd14b07f1429c7f474cb96a0269e55072e2ab67b0720b14666",
+    "actualSha256": "bba428383293e1cd14b07f1429c7f474cb96a0269e55072e2ab67b0720b14666",
+    "matched": true
+  },
+  {
+    "original": "ops/haunt-build/test_runs/browser-cleanse/minotaur-room-b-controls.png",
+    "preserved": "ops/haunt-build/test_runs/cleanse-terra-phone-20261122/minotaur-room-b-controls.png",
+    "expectedTerraSha256": "173555f33b748f7b05a42506f077c56ece9513e808e7319d0c7220a8cabb807b",
+    "actualSha256": "173555f33b748f7b05a42506f077c56ece9513e808e7319d0c7220a8cabb807b",
+    "matched": true
+  },
+  {
+    "original": "ops/haunt-build/test_runs/browser-cleanse/minotaur-room-b-glow.png",
+    "preserved": "ops/haunt-build/test_runs/cleanse-terra-phone-20261122/minotaur-room-b-glow.png",
+    "expectedTerraSha256": "7690e537c345b6abdbb0e0919727883d80ce5ed58be5fe73b5a70a93a12c5016",
+    "actualSha256": "7690e537c345b6abdbb0e0919727883d80ce5ed58be5fe73b5a70a93a12c5016",
+    "matched": true
+  }
+]

@@ -1,0 +1,34 @@
+{
+  "schema": "haunt-routing/1",
+  "at": "2026-11-22T03:10:35.012Z",
+  "task": "I005 reviewed module repairs",
+  "hooks_route": {
+    "status": "fulfilled",
+    "value": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"task\": \"Terra bounded I005 cleanse item repair after independent Sol actual probes, four exclusive module/data/test/repair artifact files; no root runtime edits.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching\",\n    \"latencyMs\": 0.2663000002503395,\n    \"throughput\": \"3755 routes/s\"\n  },\n  \"matchedPattern\": \"keyword-fallback\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"frontend-task\",\n      \"score\": 0.36\n    },\n    {\n      \"pattern\": \"testing-task\",\n      \"score\": 0.34\n    },\n    {\n      \"pattern\": \"performance-task\",\n      \"score\": 0.3\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"tester\",\n    \"confidence\": 0.95,\n    \"reason\": \"Task contains keywords matching tester specialization\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"reviewer\",\n      \"confidence\": 0.85,\n      \"reason\": \"Alternative agent for reviewer capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.95,\n    \"estimatedDuration\": \"30-60 min\",\n    \"complexity\": \"medium\"\n  },\n  \"swarmRecommendation\": null,\n  \"embedder\": \"hash\"\n}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  "hooks_model_route": {
+    "status": "fulfilled",
+    "value": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"model\": \"opus\",\n  \"confidence\": 0.494001912816261,\n  \"uncertainty\": 0.7527302250238047,\n  \"complexity\": 0.27735714285714286,\n  \"reasoning\": \"Complexity: 28% | Confidence: 49% | Model: opus - Most capable for complex reasoning | Cost: 1x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 0.9984857142857143\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.87276\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 92.19999983906746,\n  \"costMultiplier\": 1,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  "actual": {
+    "agent": "/root/robot_repair",
+    "model": "gpt-6.1-terra",
+    "reason": "Existing explicitly authorized repair model retained for reproduced defects; file ownership will move only after reviewer seals original evidence."
+  }
+}

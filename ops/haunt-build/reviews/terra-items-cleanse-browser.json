@@ -1,0 +1,44 @@
+{
+  "schema": "terra-items-cleanse-browser/1",
+  "status": "PASS",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "cc96384441f6d815d166b15b69fe8a19e8ee5bb5",
+  "scope": "Owned ephemeral server and real 390px Chromium taps; lab stimuli only, no physical device or complete item roster claim.",
+  "coverage": [
+    "Both layouts: D72 anchor noise oscillator starts and stops, self Sanity cost before capped restoration",
+    "D147 wear blocks possession and consumes use",
+    "D33 active garbled message clears and guard blocks new cue",
+    "D88 scene changes on glow; tracked position follows movement",
+    "D92 rally cue and tone; checkpoint reload retains resources without replayed tone",
+    "STOP disables stimuli and stops active oscillator; no horizontal overflow or page errors"
+  ],
+  "file_sha256": {
+    "gameplay-dev\\minotaur-scene\\sandbox\\content\\status-cleanse.browser.test.cjs": "88e364c320c5f7c2fe22316f958cc82c37578e9a1fc0ce998809dfd952870ca0"
+  },
+  "screenshots_sha256": {
+    "ops\\haunt-build\\test_runs\\browser-cleanse\\minotaur-room-a-after-glow.png": "2c66e9265dc2bcfb948415e1152ad23a43895578588b0dc5565971047ee1a82d",
+    "ops\\haunt-build\\test_runs\\browser-cleanse\\minotaur-room-a-before-glow.png": "797b3d537157ad8ed8161fde67a32ec1b736b39311500354e10bb7522e438c77",
+    "ops\\haunt-build\\test_runs\\browser-cleanse\\minotaur-room-a-controls.png": "806d6b8fbb3fbc121b3d98e8b99f838530b15b538052175850d3fd250c0df8b1",
+    "ops\\haunt-build\\test_runs\\browser-cleanse\\minotaur-room-a-glow.png": "093a32ff81817a87a8f0e470a7dc5ff75ebe7cf3d954fa77bde7b345a5b543c5",
+    "ops\\haunt-build\\test_runs\\browser-cleanse\\minotaur-room-b-after-glow.png": "b4ae8e16bacd1196d2f2d97e5617cd7fc7f32bf62f0317fef19615648ec48f22",
+    "ops\\haunt-build\\test_runs\\browser-cleanse\\minotaur-room-b-before-glow.png": "bba428383293e1cd14b07f1429c7f474cb96a0269e55072e2ab67b0720b14666",
+    "ops\\haunt-build\\test_runs\\browser-cleanse\\minotaur-room-b-controls.png": "173555f33b748f7b05a42506f077c56ece9513e808e7319d0c7220a8cabb807b",
+    "ops\\haunt-build\\test_runs\\browser-cleanse\\minotaur-room-b-glow.png": "7690e537c345b6abdbb0e0919727883d80ce5ed58be5fe73b5a70a93a12c5016"
+  },
+  "at_utc": "2026-11-22T03:31:12.017117+00:00",
+  "harness_failure_before_final": {
+    "command": "node --test --test-concurrency=1 --test-reporter=tap gameplay-dev\\minotaur-scene\\sandbox\\content\\status-cleanse.browser.test.cjs",
+    "exit": 1,
+    "raw_log": "TAP version 13\n# D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\status-cleanse.browser.test.cjs:1\n# \u00ef\u00bb\u00bf'use strict';\n#  \n# SyntaxError: Invalid or unexpected token\n#     at wrapSafe (node:internal/modules/cjs/loader:1804:18)\n#     at Module._compile (node:internal/modules/cjs/loader:1846:20)\n#     at Object..js (node:internal/modules/cjs/loader:2003:10)\n#     at Module.load (node:internal/modules/cjs/loader:1594:32)\n#     at Module._load (node:internal/modules/cjs/loader:1396:12)\n#     at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n#     at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n#     at node:internal/main/run_main_module:33:47\n# Node.js v24.19.0\n# Subtest: gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\status-cleanse.browser.test.cjs\nnot ok 1 - gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\status-cleanse.browser.test.cjs\n  ---\n  duration_ms: 50.8425\n  type: 'test'\n  location: 'D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\\\\sandbox\\\\content\\\\status-cleanse.browser.test.cjs:1:1'\n  failureType: 'testCodeFailure'\n  exitCode: 1\n  signal: ~\n  error: 'test failed'\n  code: 'ERR_TEST_FAILURE'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 57.8229\n",
+    "stderr": "",
+    "sha256": "155b5382852e2317040f417d4f13ddb3da71ffc817010c3d8dc2ab96717fcdb8",
+    "explanation": "Test harness edit mistakenly double-encoded a BOM; corrected test source before final run. No app behavior was exercised in that failed attempt."
+  },
+  "validation": {
+    "command": "node --test --test-concurrency=1 --test-reporter=tap gameplay-dev\\minotaur-scene\\sandbox\\content\\status-cleanse.browser.test.cjs",
+    "exit": 0,
+    "raw_log": "TAP version 13\n# Subtest: cleanse effects through phone controls: minotaur-room-a\nok 1 - cleanse effects through phone controls: minotaur-room-a\n  ---\n  duration_ms: 5656.4689\n  type: 'test'\n  ...\n# Subtest: cleanse effects through phone controls: minotaur-room-b\nok 2 - cleanse effects through phone controls: minotaur-room-b\n  ---\n  duration_ms: 5654.2394\n  type: 'test'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 11657.0825\n",
+    "stderr": "",
+    "sha256": "92fd97036027aff5d47ca743cfe241b4908fd3dfb6ca26795a97b0fa7472ec86"
+  }
+}

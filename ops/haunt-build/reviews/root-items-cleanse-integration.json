@@ -1,0 +1,142 @@
+{
+  "schema": "haunt-items-cleanse-integration/1",
+  "at": "2026-11-22T03:47:09.254277+00:00",
+  "status": "SCOPED_SOL_ACCEPTED_LOCAL_CANDIDATE",
+  "baseCommit": "cc96384441f6d815d166b15b69fe8a19e8ee5bb5",
+  "branch": "build/haunt-full-roster-20261121",
+  "registeredIds": [
+    "D08",
+    "D33",
+    "D72",
+    "D86",
+    "D88",
+    "D92",
+    "D147",
+    "D149",
+    "D150",
+    "D179"
+  ],
+  "moduleImplementedIds": 12,
+  "sourceStatus": "DRAFT",
+  "scope": "Typed DEV stimuli and existing command/phone consumers in two single physical-room fixtures; no whole-haunt acceptance or physical AR proof.",
+  "excluded": {
+    "D98": "No authoritative true-overlay producer/render consumer",
+    "D120": "No Knowledge stat-check consumer",
+    "D117": "Two uses versus one burn-out; unavailable C4 necklace source",
+    "D139": "No pre-damage cancellable mind-event producer",
+    "D146": "No authoritative wear-and-formation predicate"
+  },
+  "implemented": [
+    "Ten source entries registered; module has15 source rows and12 executable partial clauses, five excluded from public registry.",
+    "D72 clears typed room noise and calms one connected player across anchors, including a downed target without revival. Active fake-noise tone ends on cleanup.",
+    "D33 clears active garbled cue and guards new typed garbled inputs for30s; message uses existing scenario instruction/title.",
+    "D147/D150 explicit owned wearable controls intercept incoming typed statuses before application; dropping removes worn state.",
+    "D88 renders glow and returns current position to tracking for30s; distraction still owns its target, other targeting rules unchanged.",
+    "D92 emits an audible/visible rally call at actor anchor without teleport; reload does not replay historical rally.",
+    "D86 clears existing cursed-anchor/fire conditions; D149 clears one named body status; D179 clears one physical-room curse.",
+    "Authenticated snapshot projects only viewer cleanse state; STOP clears effects and preserves item costs.",
+    "Exact85-placement legacy layout migrates to95 in memory, preserving file bytes and revision until explicit save."
+  ],
+  "observedChecks": [
+    {
+      "scope": "root actual command, restore and HTTP privacy tests",
+      "passed": 14,
+      "failed": 0
+    },
+    {
+      "scope": "root integration plus current catalog/storage/support/HTTP fixtures",
+      "passed": 50,
+      "failed": 0
+    },
+    {
+      "scope": "prior ward/world adapter regression",
+      "passed": 20,
+      "failed": 0
+    },
+    {
+      "scope": "All current nonbrowser content tests including12 unregistered I006 module tests in working tree",
+      "tests": 447,
+      "passed": 446,
+      "failed": 1,
+      "evidence": "ops/haunt-build/test_runs/cleanse-semantic-FQ2erg/result.json",
+      "reason": "Historical robot84-layout fixture incorrectly generated94 after new roster; corrected to explicit FOURTH_ROSTER_INSTANCE_IDS with asserted84."
+    },
+    {
+      "scope": "Stable working-tree nonbrowser content suite; includes12 unregistered I006 module tests, not committed as part of I005",
+      "tests": 447,
+      "passed": 447,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/cleanse-semantic-final-udCe2t/result.json",
+      "sha256": "4be27d50538d365d0259f0e98ae47e15092bba57e470ffd2b81af76fdb2808bf",
+      "sourceChanges": []
+    }
+  ],
+  "hashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "3d3da0701039426e322a35653115386ee2deeec9be0967b5d243accd14e454b9",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.test.cjs": "c6726fe5637e0126c11435f7101f299fa1852966ff2cd90c3eec720beb21c71b",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "e8ac4fa3d2d61053094adf7a97007623cfc5d49c06c1393b1e95cab6a34ebfab",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "90764a1dc50055bb12732b124c2af8b2556389d671b7baa77f7ce5bcd191d63c",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "1522d3c31255879f4dcb84b84f3df6bf6b333ae498538eeb381f1882c3a0a088",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "dac6750af2413b50ce6496c34c72ac68c4151d14b38d744b085b88c604f583a3",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "0629d99417528b67331bf4dc4abda347e9b326698b432e1506f9bc0c1a797962",
+    "gameplay-dev/minotaur-scene/sandbox/content/index.html": "09ace8ed70b527f0a42222c298a0978cf913aae63d83cee210d3a774e4080abc",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs": "8f4c6010f8fac5500680367a118199f988a3fad8813da141644289f9ed6cf319",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs": "4ce07446b1a9587cc1ec1af4cb6d059e4a60af9d40f28011a8f0fc429aa07cf0",
+    "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "f8b6da018acbb383cf811599fff759bc6d3daa549acae65e292982734fa77612",
+    "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "f6285b799110ebde7d99eb78ea90dbded54530ee3ac85542a1c6be51ff98dc38",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "76828de8644ab5ca909eb8a9958785d6deea00b275bc425651d1d88d99caa757",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "6d3dfe653632f39d59745a135dafd15ad2ead593b93851879d53dde631033912",
+    "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "3cea57ec70d51b329f25f3aceadc1d71b7f93f6c215e598aabeb000fb4874df8",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse.browser.test.cjs": "88e364c320c5f7c2fe22316f958cc82c37578e9a1fc0ce998809dfd952870ca0",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.test.cjs": "d0fe8bf1d82f09356a9f7f90f3d2f2c4c8c0460b4051c32d39d6b95881645e0c"
+  },
+  "pending": [
+    "Postcommit scoped regression and adjacent phone checks",
+    "Grok ENV_BLOCKED after three actual failed attempts",
+    "Physical phone/AR and persistent preview/public release not attempted"
+  ],
+  "live": false,
+  "systemVerified": false,
+  "browserEvidence": {
+    "artifact": "ops/haunt-build/reviews/terra-items-cleanse-browser.json",
+    "sha256": "e8587b9e4ef6a5a9b7914600d9bd8c127f04599e9eb06384a9b02294ff6356ed",
+    "tests": 2,
+    "passed": 2,
+    "preservedScreenshots": "ops/haunt-build/test_runs/cleanse-terra-phone-20261122/preservation.json",
+    "rootVisualReview": [
+      "minotaur-room-a-controls.png",
+      "minotaur-room-b-after-glow.png"
+    ]
+  },
+  "independentReview": {
+    "artifact": "ops/haunt-build/reviews/sol-items-cleanse-consumer-retest.json",
+    "sha256": "d6fccce2b601a0ab5aa9d2891c3fd808fc22b3428355deece37f55b70f7ff50b",
+    "verdict": "ACCEPTED_SCOPED_TEN_ID_DEV_CONSUMER_INTEGRATION",
+    "tests": 69,
+    "passed": 69,
+    "independentProbeGroups": 7,
+    "watchedFiles": 28,
+    "changed": []
+  },
+  "consumerPrivacyRepair": {
+    "artifact": "ops/haunt-build/reviews/terra-items-cleanse-consumer-repair.json",
+    "sha256": "9958cc482f7aa84270085c21d1cf645c4a68be1f3dfcaa1c2ad44a8b04cd7f8e",
+    "focusedTests": 69,
+    "phoneBrowserTests": 2,
+    "scope": "390px emulation in two rooms, not physical phone",
+    "changes": [
+      "Private derived Director/dev status fields only for authenticated viewer",
+      "Status receipts visible by subject, passive receipts by wearer; legacy envelopes filtered",
+      "Shared curse/panic facts and legitimate teammate targeting retained"
+    ]
+  },
+  "newlinePreservation": {
+    "path": "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs",
+    "terraCRLFSha256": "298abc208c4a42a1268bb13f27bf1c4f137b30e2940da444d46ee4d98bcf7357",
+    "restoredHeadLFsha256": "1522d3c31255879f4dcb84b84f3df6bf6b333ae498538eeb381f1882c3a0a088",
+    "normalizedBytesEqual": true,
+    "independentlyConfirmedBy": "Sol final consumer retest"
+  },
+  "historicalAuthorLedger": "items-cleanse-lane.json reflects the initial13-clause module; final module12 and registry10 are established by final Sol/root receipts."
+}

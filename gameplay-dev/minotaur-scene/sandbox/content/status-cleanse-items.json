@@ -1,0 +1,264 @@
+{
+  "version": "haunt-status-cleanse-items/1",
+  "sourceDocument": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+  "sourceHash": "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779",
+  "items": [
+    {
+      "id": "D08",
+      "name": "Confession Stole Token",
+      "status": "DRAFT",
+      "sourceLine": 65,
+      "sourceText": "Absolution — clear one curse/affliction from a teammate, forgiven and gone.",
+      "uses": 2,
+      "sanityCost": 10,
+      "cooldownMs": 20000,
+      "target": "teammate-with-curse",
+      "operation": "cleanse_one_teammate_curse",
+      "implemented": true,
+      "partial": [
+        "affliction subtype is unspecified; only the explicit curse is cleared"
+      ]
+    },
+    {
+      "id": "D33",
+      "name": "Kanga Comb",
+      "status": "DRAFT",
+      "sourceLine": 90,
+      "sourceText": "Comb out one affliction / tangled curse; clears a garbled Director message for 30s.",
+      "uses": 2,
+      "sanityCost": 10,
+      "cooldownMs": 20000,
+      "target": "self",
+      "operation": "cleanse_self_curse_and_guard_message",
+      "durationMs": 30000,
+      "implemented": true,
+      "partial": [
+        "Affliction subtype is unspecified; clears explicit curse and authoritative active garbled status only. Historical and unknown pending messages are untouched."
+      ]
+    },
+    {
+      "id": "D72",
+      "name": "Singing Bowl",
+      "status": "DRAFT",
+      "sourceLine": 129,
+      "sourceText": "Ring the bowl: clear all fake noise in the room and calm one panicked player (+20 Sanity)",
+      "uses": 2,
+      "sanityCost": 10,
+      "cooldownMs": 20000,
+      "target": "panicked-player-in-room",
+      "operation": "clear_room_fake_noise_and_calm",
+      "sanityDelta": 20,
+      "implemented": true
+    },
+    {
+      "id": "D86",
+      "name": "Dragon Scale",
+      "status": "DRAFT",
+      "sourceLine": 143,
+      "sourceText": "Cleanse: call the dragon's rain — wash one cursed anchor clean and douse fire on it",
+      "uses": 2,
+      "sanityCost": 10,
+      "cooldownMs": 20000,
+      "target": "cursed-anchor-at-self",
+      "operation": "cleanse_anchor_curse_and_fire",
+      "implemented": true,
+      "partial": [
+        "fire is module-typed; root must route authoritative fire status into this provider"
+      ]
+    },
+    {
+      "id": "D88",
+      "name": "Peach of Immortality",
+      "status": "DRAFT",
+      "sourceLine": 145,
+      "sourceText": "Heal: eat the peach — restore full Health, clear all curses; the eater glows and gives off a trackable scent for 30s after",
+      "uses": 1,
+      "sanityCost": 10,
+      "cooldownMs": null,
+      "target": "self",
+      "operation": "full_health_cleanse_curses_and_signal",
+      "durationMs": 30000,
+      "implemented": true,
+      "partial": [
+        "glow/scent state is exposed as a typed signal; scent-tracking consumer remains root integration"
+      ]
+    },
+    {
+      "id": "D92",
+      "name": "Healing Drum",
+      "status": "DRAFT",
+      "sourceLine": 149,
+      "sourceText": "Rally: beat the drum — all players are called to one anchor, and one panicked player is calmed",
+      "uses": 2,
+      "sanityCost": 10,
+      "cooldownMs": 20000,
+      "target": "panicked-player-in-room",
+      "operation": "rally_cue_and_calm",
+      "implemented": true,
+      "partial": [
+        "rally is an event only; no teleport or forced movement; audio/UI consumer remains root integration"
+      ]
+    },
+    {
+      "id": "D98",
+      "name": "Smoke Bundle",
+      "status": "DRAFT",
+      "sourceLine": 155,
+      "sourceText": "Reveal: burn the herbs and sweep the smoke over one anchor — fog and false overlays are swept off it, showing the true overlay",
+      "uses": 2,
+      "sanityCost": 10,
+      "cooldownMs": 15000,
+      "target": "anchor-at-self-with-authoritative-overlay",
+      "operation": "clear_anchor_false_view_and_reveal",
+      "implemented": true,
+      "partial": [
+        "requires root-supplied authoritative overlay truth; no truth is inferred"
+      ]
+    },
+    {
+      "id": "D117",
+      "name": "Pentagram Pendant",
+      "status": "DRAFT",
+      "sourceLine": 174,
+      "sourceText": "Ward: the pendant blocks one curse grab, then burns out and is spent",
+      "uses": 2,
+      "sanityCost": 10,
+      "cooldownMs": 10000,
+      "target": "worn",
+      "operation": "block_one_curse_grab",
+      "implemented": false,
+      "statusCode": "SPEC_BLOCKED",
+      "blocker": "Source row says uses=2, while the clause says it burns out and is spent after one block; row also directs worn necklace form to C4 §3 standard necklace effect, whose referenced source is unavailable in the supplied material. No activation/resource policy is selected."
+    },
+    {
+      "id": "D120",
+      "name": "Individualist Creed Card",
+      "status": "DRAFT",
+      "sourceLine": 177,
+      "sourceText": "Buff: stand on your own — clear one fear/panic effect on yourself and gain +1 Knowledge for one phase",
+      "uses": 2,
+      "sanityCost": 10,
+      "cooldownMs": 15000,
+      "target": "self-with-selected-fear-or-panic",
+      "operation": "clear_fear_panic_and_phase_knowledge",
+      "knowledgeDelta": 1,
+      "lifetime": "phase",
+      "implemented": true,
+      "partial": [
+        "Knowledge bonus is phase-scoped in module state; root must consume the exposed stat modifier"
+      ]
+    },
+    {
+      "id": "D139",
+      "name": "Skeptic's Magnifier",
+      "status": "DRAFT",
+      "sourceLine": 196,
+      "sourceText": "Demand evidence: cancel one taunt or whisper outright — the monster's taunt fails and deals no sanity damage.",
+      "uses": 3,
+      "sanityCost": 10,
+      "cooldownMs": 15000,
+      "target": "pending-taunt-or-whisper",
+      "operation": "cancel_pending_mind_event",
+      "implemented": false,
+      "statusCode": "PENDING_DEPENDENCY",
+      "blocker": "No authoritative pending-taunt/whisper event producer is exposed to this module; post-hoc refund would violate the source. Root must provide the pre-damage cancellable event hook."
+    },
+    {
+      "id": "D146",
+      "name": "Sea Org Uniform Token",
+      "status": "DRAFT",
+      "sourceLine": 203,
+      "sourceText": "Wear the uniform and hold formation: the wearer cannot be panicked for one phase.",
+      "uses": 2,
+      "sanityCost": 10,
+      "cooldownMs": 15000,
+      "target": "self",
+      "operation": "phase_panic_guard",
+      "lifetime": "phase",
+      "implemented": false,
+      "statusCode": "PENDING_DEPENDENCY",
+      "blocker": "No authoritative wear-and-formation producer or source formation predicate is available; panic immunity is disabled until that consumer is supplied."
+    },
+    {
+      "id": "D147",
+      "name": "Clear Bracelet",
+      "status": "DRAFT",
+      "sourceLine": 204,
+      "sourceText": "The bracelet blocks one mind effect on the wearer — one possession attempt, whisper, or taunt — then the use is spent.",
+      "uses": 2,
+      "sanityCost": 10,
+      "cooldownMs": null,
+      "target": "worn",
+      "operation": "passive_block_one_mind_effect",
+      "allowedStatuses": [
+        "possession",
+        "whisper",
+        "taunt"
+      ],
+      "implemented": true,
+      "partial": [
+        "passive hook requires root to invoke before the authoritative effect is applied"
+      ]
+    },
+    {
+      "id": "D149",
+      "name": "Purification Sauna Token",
+      "status": "DRAFT",
+      "sourceLine": 206,
+      "sourceText": "Purge: clear one poison, infection, or rot from the holder.",
+      "uses": 2,
+      "sanityCost": 10,
+      "cooldownMs": 20000,
+      "target": "self-with-poison-infection-or-rot",
+      "operation": "cleanse_one_named_body_status",
+      "allowedStatuses": [
+        "poison",
+        "infection",
+        "rot"
+      ],
+      "implemented": true
+    },
+    {
+      "id": "D150",
+      "name": "Scientology Cross",
+      "status": "DRAFT",
+      "sourceLine": 207,
+      "sourceText": "Ward: the cross blocks one possession attempt, then burns out and is discarded.",
+      "uses": 1,
+      "sanityCost": 10,
+      "cooldownMs": null,
+      "target": "worn",
+      "operation": "passive_block_possession",
+      "allowedStatuses": [
+        "possession"
+      ],
+      "implemented": true,
+      "partial": [
+        "passive hook requires root to invoke before the authoritative effect is applied"
+      ]
+    },
+    {
+      "id": "D179",
+      "name": "Drain the Swamp Bucket",
+      "status": "DRAFT",
+      "sourceLine": 236,
+      "sourceText": "Cleanse: drain the room you are in — clear one curse/affliction from that room.",
+      "uses": 2,
+      "sanityCost": 10,
+      "cooldownMs": 20000,
+      "target": "room-with-curse",
+      "operation": "cleanse_one_room_curse",
+      "implemented": true,
+      "partial": [
+        "affliction subtype is unspecified; only explicit curse is cleared"
+      ]
+    }
+  ],
+  "sourceNotes": [
+    "Only active source clauses are modeled; source statuses remain DRAFT.",
+    "The module's custom status provider is deliberately closed to its named types and does not add types to world-effects.cjs.",
+    "D117 is retained as a precise source blocker and is not executable or registerable.",
+    "D139 awaits the root's pre-damage pending mind-event producer; no post-hoc damage refund is implemented.",
+    "D146 remains pending until authoritative wear and formation evidence is available; no formation geometry or timing is inferred."
+  ]
+}

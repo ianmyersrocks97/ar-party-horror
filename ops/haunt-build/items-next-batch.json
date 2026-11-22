@@ -1,0 +1,500 @@
+{
+  "lane": "I-005-typed-cleanse-protection",
+  "status": "SOURCE_SELECTION_CANDIDATE_ONLY",
+  "branch": "build/haunt-full-roster-20261121",
+  "workspace": "D:/AR-Party-Horror",
+  "sourceAuthority": {
+    "canonicalManifest": "gameplay-dev/full-roster-20261121/source-manifest.json",
+    "fullRosterSha256": "F1A244AB511A9985D226132DE153E4E1B80B7F0CF12A8B28C87F3FED72B05235",
+    "primaryTable": {
+      "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "sha256": "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779"
+    },
+    "gapTable": {
+      "file": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+      "sha256": "57B6E81F25E720A9E7D17FE9C9FCA53DA9D2324A989AE861E4236188FEC7184B"
+    }
+  },
+  "catalogAudit": {
+    "registeredItemCount": 57,
+    "registeredIds": [
+      "D209",
+      "D270",
+      "D279",
+      "D218",
+      "D221",
+      "D228",
+      "D231",
+      "D233",
+      "D255",
+      "D258",
+      "D271",
+      "D283",
+      "D172",
+      "D183",
+      "D198",
+      "D199",
+      "D100",
+      "D169",
+      "D239",
+      "D04",
+      "D14",
+      "D21",
+      "D67",
+      "D74",
+      "D96",
+      "D128",
+      "D204",
+      "D206",
+      "D211",
+      "D216",
+      "D234",
+      "D238",
+      "D240",
+      "D242",
+      "D244",
+      "D246",
+      "D248",
+      "D249",
+      "D250",
+      "D02",
+      "D19",
+      "D23",
+      "D46",
+      "D77",
+      "D93",
+      "D18",
+      "D25",
+      "D70",
+      "D78",
+      "D95",
+      "D110",
+      "D163",
+      "D175",
+      "D129",
+      "D181",
+      "D187",
+      "D05"
+    ],
+    "candidateOverlap": [],
+    "reservedExcluded": [
+      "D261"
+    ],
+    "droppedExcluded": [
+      "D43",
+      "D49",
+      "D59",
+      "D60",
+      "D64",
+      "D80",
+      "D144",
+      "D148"
+    ],
+    "supersededExcluded": [
+      "D287",
+      "D288"
+    ]
+  },
+  "objective": "Typed status cleanse/protection items with direct player, room, or anchor-state mutations. No monster movement, chase, knockback, or broad combat physics.",
+  "interpreterFit": {
+    "existing": "item-effects.cjs operations stat_delta_self/stat_delta_target/stat_delta_group/cleanse_one_status_and_sanity; world-effects.cjs typed status/endStatus hooks.",
+    "extension": "Add explicit per-ID operations/status allowlists in the new data/module; never wildcard-clear arbitrary statuses or globally broaden a shared type set without source-backed producers."
+  },
+  "targetCount": 15,
+  "records": [
+    {
+      "id": "D08",
+      "name": "Confession Stole Token",
+      "status": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 65,
+        "sha256": "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779"
+      },
+      "exactClause": "clear one curse/affliction from a teammate, forgiven and gone",
+      "sourceFields": {
+        "uses": "2",
+        "durationCooldown": "Instant / 20s",
+        "sanityCost": "10",
+        "primaryHaunt": "Ghost, Demon / A6",
+        "counterTarget": "Curse, affliction"
+      },
+      "proposedOperation": "clear_one_teammate_status",
+      "positiveTest": "A teammate with an active curse selects that curse; exactly one matching curse ends.",
+      "negativeNoSpendTest": "No eligible teammate/status rejects before Sanity cost, uses, cooldown or status mutation.",
+      "precisePending": [
+        "Only curse is a precise current type; affliction is not a closed source taxonomy. Ship curse only unless a source-backed affliction map is supplied."
+      ],
+      "target": "A teammate who has one selected active curse (source also says affliction; that subtype remains unresolved)."
+    },
+    {
+      "id": "D33",
+      "name": "Kanga Comb",
+      "status": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 90,
+        "sha256": "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779"
+      },
+      "exactClause": "Comb out one affliction / tangled curse; clears a garbled Director message for 30s",
+      "sourceFields": {
+        "uses": "2",
+        "durationCooldown": "30s clear / 20s",
+        "sanityCost": "10",
+        "primaryHaunt": "Ghost, Lovecraft / A4, A6",
+        "counterTarget": "Affliction, garbled message"
+      },
+      "proposedOperation": "clear_status_and_garbled_message_guard",
+      "positiveTest": "Clear one explicit curse and activate 30,000ms protection against a garbled-message event.",
+      "negativeNoSpendTest": "Unknown affliction/absent target rejects without spend; ordinary messages still pass.",
+      "precisePending": [
+        "Affliction is undefined beyond the curse clause; do not clear arbitrary statuses."
+      ],
+      "target": "The holder?s selected active curse/affliction; separate timed garbled-Director-message event."
+    },
+    {
+      "id": "D72",
+      "name": "Singing Bowl",
+      "status": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 129,
+        "sha256": "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779"
+      },
+      "exactClause": "clear all fake noise in the room and calm one panicked player (+20 Sanity)",
+      "sourceFields": {
+        "uses": "2",
+        "durationCooldown": "Instant / 20s cooldown",
+        "sanityCost": "10",
+        "primaryHaunt": "Ghost Curse / A6 Ritual/Banish/Proof",
+        "counterTarget": "Hungry ghost, fake noise"
+      },
+      "proposedOperation": "clear_room_fake_noise_and_calm",
+      "positiveTest": "Remove room fake-noise events; end panic and grant +20 Sanity to selected panicked player (normal cap).",
+      "negativeNoSpendTest": "A real noise remains; wrong-room or non-panicked recipient rejects/no-spend.",
+      "precisePending": [
+        "Source does not say whether room cleanse succeeds when no panicked recipient exists; keep shared commit atomic pending root policy."
+      ],
+      "target": "The physical room containing the user plus one selected panicked player."
+    },
+    {
+      "id": "D86",
+      "name": "Dragon Scale",
+      "status": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 143,
+        "sha256": "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779"
+      },
+      "exactClause": "call the dragon's rain ? wash one cursed anchor clean and douse fire on it",
+      "sourceFields": {
+        "uses": "2",
+        "durationCooldown": "Instant; CD 20s",
+        "sanityCost": "10",
+        "primaryHaunt": "Ghost Curse / Zombies, A5/A6",
+        "counterTarget": "Cursed anchor / fire"
+      },
+      "proposedOperation": "cleanse_anchor_curse_and_fire",
+      "positiveTest": "At selected valid anchor, remove curse and fire statuses.",
+      "negativeNoSpendTest": "Other anchors/statuses unchanged; wrong target rejects without spend.",
+      "precisePending": [
+        "Fire is not an existing shared status type. Add only a typed fire producer/consumer; curse clause can ship independently."
+      ],
+      "target": "One selected cursed anchor (and any source fire status on that same anchor)."
+    },
+    {
+      "id": "D88",
+      "name": "Peach of Immortality",
+      "status": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 145,
+        "sha256": "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779"
+      },
+      "exactClause": "restore full Health, clear all curses; the eater glows and gives off a trackable scent for 30s after",
+      "sourceFields": {
+        "uses": "1",
+        "durationCooldown": "Instant; glow/scent 30s",
+        "sanityCost": "10",
+        "primaryHaunt": "Fantasy Magic, A6/A8",
+        "counterTarget": "Downed / panicked teammate"
+      },
+      "proposedOperation": "heal_full_clear_curses_and_track",
+      "positiveTest": "Self Health reaches cap; all self curse statuses end; glow/scent signal expires at exactly 30,000ms.",
+      "negativeNoSpendTest": "Downed/STOP use rejects; non-curse statuses remain; signal is absent after expiry.",
+      "precisePending": [
+        "Source names a trackable scent but not the observer/range; expose source signal only until a tracking consumer is defined."
+      ],
+      "target": "The item user (self)."
+    },
+    {
+      "id": "D92",
+      "name": "Healing Drum",
+      "status": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 149,
+        "sha256": "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779"
+      },
+      "exactClause": "all players are called to one anchor, and one panicked player is calmed",
+      "sourceFields": {
+        "uses": "2",
+        "durationCooldown": "Instant; CD 20s",
+        "sanityCost": "10",
+        "primaryHaunt": "Any, A6 Ritual",
+        "counterTarget": "Panicked teammate / scattered party"
+      },
+      "proposedOperation": "rally_and_calm_one",
+      "positiveTest": "Calm one selected panicked player and issue rally to selected valid anchor.",
+      "negativeNoSpendTest": "Invalid anchor/no eligible panic target rejects without cost/use.",
+      "precisePending": [
+        "?Called to one anchor? does not distinguish teleport from a rally cue. Hold that clause pending a root behavior ruling; calm clause is exact."
+      ],
+      "target": "A selected valid rally anchor and one selected panicked player."
+    },
+    {
+      "id": "D98",
+      "name": "Smoke Bundle",
+      "status": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 155,
+        "sha256": "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779"
+      },
+      "exactClause": "fog and false overlays are swept off one anchor, showing the true overlay",
+      "sourceFields": {
+        "uses": "2",
+        "durationCooldown": "Instant; CD 15s",
+        "sanityCost": "10",
+        "primaryHaunt": "Lovecraft / Ghost Curse, A4",
+        "counterTarget": "False overlay / fake view"
+      },
+      "proposedOperation": "clean_anchor_overlay",
+      "positiveTest": "Remove only fog/false-view statuses at selected anchor and expose authoritative true overlay there.",
+      "negativeNoSpendTest": "Neighbor anchors and real overlays remain; no authoritative true overlay rejects without spend.",
+      "precisePending": [
+        "Requires true-overlay provider; do not synthesize the true view."
+      ],
+      "target": "One selected anchor with a false overlay/fog."
+    },
+    {
+      "id": "D117",
+      "name": "Pentagram Pendant",
+      "status": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 174,
+        "sha256": "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779"
+      },
+      "exactClause": "the pendant blocks one curse grab, then burns out and is spent",
+      "sourceFields": {
+        "uses": "2",
+        "durationCooldown": "Until used; CD 10s",
+        "sanityCost": "10",
+        "primaryHaunt": "Demon / Ghost Curse, A5",
+        "counterTarget": "Curse grab"
+      },
+      "proposedOperation": "block_one_curse_grab",
+      "positiveTest": "Block one source-qualified curse-grab attempt; consume the one-use guard.",
+      "negativeNoSpendTest": "Other status/damage kinds pass; second grab is not blocked.",
+      "precisePending": [],
+      "target": "The wearer; passive against one incoming curse-grab event."
+    },
+    {
+      "id": "D120",
+      "name": "Individualist Creed Card",
+      "status": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 177,
+        "sha256": "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779"
+      },
+      "exactClause": "clear one fear/panic effect on yourself and gain +1 Knowledge for one phase",
+      "sourceFields": {
+        "uses": "2",
+        "durationCooldown": "1 phase; CD 15s",
+        "sanityCost": "10",
+        "primaryHaunt": "Any, A6 Ritual",
+        "counterTarget": "Panic / fear"
+      },
+      "proposedOperation": "clear_fear_panic_and_knowledge",
+      "positiveTest": "Clear one selected active fear/panic on self and apply Knowledge +1 through authoritative phase end.",
+      "negativeNoSpendTest": "Other player/status untouched; absent fear/panic rejects no-spend.",
+      "precisePending": [
+        "Runtime currently has no authoritative Knowledge stat. Implement cleanse only until a typed Knowledge consumer exists."
+      ],
+      "target": "The item user (self)."
+    },
+    {
+      "id": "D139",
+      "name": "Skeptic's Magnifier",
+      "status": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 196,
+        "sha256": "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779"
+      },
+      "exactClause": "cancel one taunt or whisper outright ? the monster's taunt fails and deals no sanity damage",
+      "sourceFields": {
+        "uses": "3",
+        "durationCooldown": "Instant / 15s cooldown",
+        "sanityCost": "10",
+        "primaryHaunt": "Ghost Curse, A4 Possessor",
+        "counterTarget": "Taunt / whisper"
+      },
+      "proposedOperation": "cancel_one_taunt_or_whisper",
+      "positiveTest": "Cancel selected active taunt/whisper event before delivery/damage.",
+      "negativeNoSpendTest": "Does not suppress normal/nonmatching or later event.",
+      "precisePending": [
+        "Requires pending-event cancellation before delivery; post-delivery status cleanup is not equivalent."
+      ],
+      "target": "One currently pending taunt or whisper event."
+    },
+    {
+      "id": "D146",
+      "name": "Sea Org Uniform Token",
+      "status": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 203,
+        "sha256": "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779"
+      },
+      "exactClause": "the wearer cannot be panicked for one phase",
+      "sourceFields": {
+        "uses": "2",
+        "durationCooldown": "1 phase / 15s cooldown",
+        "sanityCost": "10",
+        "primaryHaunt": "Zombies, A3 Swarm",
+        "counterTarget": "Panic / sanity drain"
+      },
+      "proposedOperation": "phase_panic_guard",
+      "positiveTest": "Apply panic guard to wearer through authoritative phase end.",
+      "negativeNoSpendTest": "Fear/curse/other statuses still apply; new phase removes guard.",
+      "precisePending": [
+        "?Hold formation? is not separately operationalized by source; do only explicit panic prevention absent a defined formation rule."
+      ],
+      "target": "The wearer; phase-scoped panic effect."
+    },
+    {
+      "id": "D147",
+      "name": "Clear Bracelet",
+      "status": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 204,
+        "sha256": "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779"
+      },
+      "exactClause": "blocks one mind effect (possession, whisper, or taunt), then the use is spent",
+      "sourceFields": {
+        "uses": "2",
+        "durationCooldown": "Passive until used / —",
+        "sanityCost": "10",
+        "primaryHaunt": "Ghost Curse, A4 Possessor",
+        "counterTarget": "Possession / whisper"
+      },
+      "proposedOperation": "block_one_mind_effect",
+      "positiveTest": "Block exactly one source-listed possession/whisper/taunt effect; consume one use.",
+      "negativeNoSpendTest": "Curse/physical hit remains; a second listed effect is not blocked.",
+      "precisePending": [
+        "Preserve D147 broad three-effect coverage; do not collapse it to D150 possession-only."
+      ],
+      "target": "The wearer; one incoming possession, whisper, or taunt event."
+    },
+    {
+      "id": "D149",
+      "name": "Purification Sauna Token",
+      "status": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 206,
+        "sha256": "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779"
+      },
+      "exactClause": "clear one poison, infection, or rot from the holder",
+      "sourceFields": {
+        "uses": "2",
+        "durationCooldown": "Instant / 20s cooldown",
+        "sanityCost": "10",
+        "primaryHaunt": "Zombies, A3 Swarm",
+        "counterTarget": "Rot / infection"
+      },
+      "proposedOperation": "clear_one_self_infection",
+      "positiveTest": "Clear one selected active poison, infection or rot status from actor.",
+      "negativeNoSpendTest": "Statuses outside the three exact names remain; absent status rejects no-spend.",
+      "precisePending": [
+        "Poison/infection/rot are not current shared types; add exactly these typed producers, not wildcard affliction."
+      ],
+      "target": "The item user (holder) and one selected active poison/infection/rot status."
+    },
+    {
+      "id": "D150",
+      "name": "Scientology Cross",
+      "status": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 207,
+        "sha256": "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779"
+      },
+      "exactClause": "the cross blocks one possession attempt, then burns out and is discarded",
+      "sourceFields": {
+        "uses": "1",
+        "durationCooldown": "Passive until used / —",
+        "sanityCost": "10",
+        "primaryHaunt": "Ghost Curse / Demon, A4 Possessor",
+        "counterTarget": "Possession"
+      },
+      "proposedOperation": "block_one_possession",
+      "positiveTest": "Block one actual possession-attempt event and remove the guard.",
+      "negativeNoSpendTest": "Whisper/taunt/curse/physical attack remain unaffected.",
+      "precisePending": [
+        "Requires possession-attempt producer to consult the guard before applying possession."
+      ],
+      "target": "The wearer; one incoming possession-attempt event."
+    },
+    {
+      "id": "D179",
+      "name": "Drain the Swamp Bucket",
+      "status": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 236,
+        "sha256": "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779"
+      },
+      "exactClause": "clear one curse/affliction from that room",
+      "sourceFields": {
+        "uses": "2",
+        "durationCooldown": "Instant / 20s cooldown",
+        "sanityCost": "10",
+        "primaryHaunt": "Ghost Curse / A5 Curse/Environment",
+        "counterTarget": "Cursed room"
+      },
+      "proposedOperation": "clear_one_room_curse",
+      "positiveTest": "In actor room select and remove one active curse; leave other statuses alone.",
+      "negativeNoSpendTest": "Outside-room curse/non-curse status not cleared; no matching curse rejects no-spend.",
+      "precisePending": [
+        "Affliction taxonomy is undefined; implement only explicit curse component."
+      ],
+      "target": "One curse/affliction in the user?s current physical room."
+    }
+  ],
+  "proposedOwnedImplementationFiles": [
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.test.cjs",
+    "ops/haunt-build/items-cleanse-lane.json"
+  ],
+  "sharedTests": [
+    "Source hash/line and exact uses/cooldown/cost for every row",
+    "RUNNING/ownership/target validation before any cost/use/cooldown mutation",
+    "positive state mutation for each source-complete clause",
+    "wrong status/target/room or absent stimulus negative with no spend",
+    "phase/timer boundary using injected clock",
+    "downed/disconnected recipient policy from root",
+    "private/global event redaction",
+    "JSON save/restore, replay/forgery, STOP/reset"
+  ],
+  "dispatchNotes": [
+    "Selection only; this file does not authorize implementation.",
+    "Precise pending clauses are per-record; no entire record is labeled SPEC_BLOCKED.",
+    "D92 rally movement, D88 scent observer, D139 event interception and D150 possession producer need root-owned behavior/consumer decisions."
+  ]
+}

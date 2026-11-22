@@ -83,5 +83,14 @@
     "passed": 100,
     "independentProbeGroups": 13,
     "watchedFilesStable": 87
+  },
+  "committedCandidate": "cc96384441f6d815d166b15b69fe8a19e8ee5bb5",
+  "postCommitSmoke": {
+    "evidence": "ops/haunt-build/test_runs/robot-commit-smoke-JS9OHt/result.json",
+    "sha256": "509b5a505974ccfa0eebd0de408cf63510a829875ad9db8c9e642bee6b341a4c",
+    "status": "PASS",
+    "passed": 46,
+    "failed": 0,
+    "scope": "Robot source module, actual command runtime and both emulated 390px phone layouts at committed candidate."
   }
 }

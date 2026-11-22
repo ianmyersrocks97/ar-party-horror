@@ -6,15 +6,17 @@ const P = require('./profession-actions.cjs');
 const Professions = require('./professions.cjs');
 const Wards = require('./ward-items.cjs');
 const Robots = require('./robot-runtime.cjs');
+const Cleanse = require('./status-cleanse-items.cjs');
 
 const DEV_MONSTER_ID = 'dev-haunt';
 const DEV_MONSTER_KIND = Object.freeze(['swarm-weakling','normal','boss']);
 const DEV_MONSTER_SPECIES = Object.freeze(['minotaur','ghost','demon','spirit']);
 const DEV_EXTERNAL_STATUS_TYPES = Object.freeze(['hallucination','bleed','tracking']);
-const DEV_STATUS_TYPES = Object.freeze([...W.STATUS_TYPES, ...DEV_EXTERNAL_STATUS_TYPES]);
+const DEV_STATUS_TYPES = Object.freeze([...new Set([...W.STATUS_TYPES, ...DEV_EXTERNAL_STATUS_TYPES, ...Cleanse.STATUS_TYPES])]);
 const DEV_STATUS_SUBJECTS = Object.freeze({
-  player: Object.freeze(['fear','curse','whisper','fake-view','confusion','panic','hallucination','bleed','tracking','unnoticed','audio-muted-whisper','audio-muted-taunt','movement-quiet','light','sanity-drain-half','dread-sanity-half','panic-guard']),
-  anchor: Object.freeze(['curse','fog','whisper','anchor-clean']),
+  player: Object.freeze(['fear','curse','whisper','fake-view','confusion','panic','hallucination','bleed','tracking','unnoticed','audio-muted-whisper','audio-muted-taunt','movement-quiet','light','sanity-drain-half','dread-sanity-half','panic-guard','fake-noise','garbled-director-message','poison','infection','rot','possession','taunt']),
+  anchor: Object.freeze(['curse','fog','whisper','anchor-clean','fire','fake-noise']),
+  room: Object.freeze(['curse','fake-noise']),
   monster: Object.freeze([])
 });
 const DEV_MOVEMENT_MODES = Object.freeze(['standing','calm-walking','running']);
@@ -88,11 +90,12 @@ function setup(rt) {
   P.createProfessionActionState(rt.state);
   W.ensureWorldEffects(rt);
   Wards.setup(rt);
+  Cleanse.setup(rt);
   return { anchorIds: rt.state.anchorIds, monsters: rt.state.monsters, world: rt.state.worldEffectsDev };
 }
 function tick(rt) {
   if (!rt?.state || rt.state.lifecycle !== 'RUNNING') return 0;
-  const worldRemoved = W.tickWorldEffects(rt) + Wards.tick(rt);
+  const worldRemoved = W.tickWorldEffects(rt) + Wards.tick(rt) + Cleanse.tick(rt);
   const state = config(rt), before = state.externalStatuses.length;
   state.externalStatuses = state.externalStatuses.filter(x => !Number.isFinite(x.expiresAt) || rt.now() < x.expiresAt);
   return worldRemoved + before - state.externalStatuses.length;
@@ -102,6 +105,7 @@ function temporaryClear(rt) {
   const progress = Object.fromEntries(Object.entries(rt.state.items || {}).filter(([, item]) => item.worldEffectState).map(([id, item]) => [id, clone(item.worldEffectState)]));
   W.resetWorldEffects(rt);
   if (rt.state.wardItemsI004) rt.state.wardItemsI004.effects = [];
+  Cleanse.reset(rt);
   for (const [id, state] of Object.entries(progress)) rt.state.items[id].worldEffectState = state;
   const state = config(rt);
   state.darkness = false;
@@ -133,6 +137,7 @@ function trackNode(rt, monsterId, actorId) {
   if (!rt.state.monsters?.[monsterId]) fail('Unknown monster');
   const activeDistraction = distraction(rt, monsterId);
   if (activeDistraction) return activeDistraction.phoneNode;
+  if (glowing(rt, actorId)) return rt.state.players[actorId].nodeRole;
   if (isVanished(rt, actorId)) return null;
   return W.monsterTrackNode(rt, actorId);
 }
@@ -186,6 +191,13 @@ function use(rt, id, itemId, target) {
   running(rt);
   const actor = player(rt, id), item = rt.state.items?.[itemId];
   if (!item || item.id !== itemId || item.owner !== id || !Array.isArray(actor.inventory) || !actor.inventory.includes(itemId)) fail('Item not owned');
+  if (C.itemDefinition(item.typeId)?.cleanseEffect) {
+    const transactionAt = rt.now(), transaction = Object.create(rt);
+    transaction.now = () => transactionAt;
+    const result = Cleanse.use(transaction, id, itemId, target);
+    if (result.sourceId === 'D92') rt.event('cleanse-rally', id, { anchorId: result.anchorId, simulated: true });
+    return true;
+  }
   if (Wards.ITEMS.has(item.typeId)) {
     const transactionAt = rt.now(), transaction = Object.create(rt);
     transaction.now = () => transactionAt;
@@ -236,6 +248,7 @@ function subjectExists(rt, subjectType, subjectId) {
   if (subjectType === 'player') return Boolean(rt.state.players?.[subjectId]);
   if (subjectType === 'monster') return Boolean(rt.state.monsters?.[subjectId]);
   if (subjectType === 'anchor') return rt.state.anchorIds.includes(subjectId);
+  if (subjectType === 'room') return subjectId === rt.state.roomId;
   return false;
 }
 function stimulus(rt, id, action, payload = {}) {
@@ -251,7 +264,8 @@ function stimulus(rt, id, action, payload = {}) {
     }
     case 'wear-item': case 'unwear-item': {
       const item = rt.state.items?.[payload.itemId];
-      if (!item || item.owner !== id || item.typeId !== 'D67' || !actor.inventory.includes(payload.itemId)) fail('Owned Kippah required');
+      if (!item || item.owner !== id || !['D67','D147','D150'].includes(item.typeId) || !actor.inventory.includes(payload.itemId)) fail('Owned wearable item required');
+      if (action === 'wear-item' && (item.spent || item.uses <= 0)) fail('Item exhausted');
       item.worn = action === 'wear-item';
       rt.event('dev-world-stimulus', id, { action, itemId: payload.itemId, worn: item.worn, simulated: true });
       return { action, itemId: payload.itemId, worn: item.worn };
@@ -268,18 +282,34 @@ function stimulus(rt, id, action, payload = {}) {
       if (!subjectExists(rt, subjectType, subjectId)) fail('Unknown DEV status subject');
       if (durationMs !== undefined && (!Number.isSafeInteger(durationMs) || durationMs < 1 || durationMs > 600000)) fail('DEV status duration must be 1..600000ms');
       if (type === 'fake-view' && subjectType === 'player' && Wards.blocksFakeView(rt, rt.state.players[subjectId].nodeRole)) return { action, applied: false, reason: 'truth-ward' };
-      if (W.STATUS_TYPES.has(type) && !W.canApplyStatus(rt, { subjectType, subjectId, type })) return { action, applied: false, reason: 'protected' };
+      if (type === 'fake-noise' && Wards.blocksFakeNoise(rt, { anchorId: subjectType === 'anchor' ? subjectId : rt.state.players[subjectId]?.nodeRole || actor.nodeRole })) return { action, applied: false, reason: 'noise-ward' };
+      if (type === 'garbled-director-message' && Cleanse.interceptMessage(rt, { recipientId: subjectId, kind: type }).cleared) return { action, applied: false, reason: 'clear-message' };
+      if (subjectType !== 'room' && W.STATUS_TYPES.has(type) && !W.canApplyStatus(rt, { subjectType, subjectId, type })) return { action, applied: false, reason: 'protected' };
       dev.stimulusSequence++;
       const stimulusId = `dev-${rt.state.generation}-${dev.stimulusSequence}`;
-      if (W.STATUS_TYPES.has(type)) {
-        const result = W.applyStatus(rt, { subjectType, subjectId, type, ...(durationMs !== undefined ? { durationMs } : {}), origin: { kind: 'dev-stimulus', id: stimulusId } });
-        rt.event('dev-world-stimulus', id, { action, stimulusId, subjectType, subjectId, type, applied: result.applied, simulated: true });
+      if (subjectType !== 'room' && W.STATUS_TYPES.has(type)) {
+        if (subjectType === 'player' && Cleanse.STATUS_TYPES.has(type)) {
+          const guard = Cleanse.beforeIncomingStatus(rt, { subjectId, type, sourceId: 'DEV-STIMULUS' });
+          if (guard.blocked) return { action, applied: false, ...guard };
+        }
+        const statusRuntime = Object.create(rt);
+        statusRuntime.event = (eventType, eventActor, data = {}) => {
+          if (eventType === 'world-status-applied' && Object.hasOwn(data, 'type')) { const {type: statusType, ...rest} = data; return rt.event(eventType, eventActor, {...rest, statusType}); }
+          return rt.event(eventType, eventActor, data);
+        };
+        const result = W.applyStatus(statusRuntime, { subjectType, subjectId, type, ...(durationMs !== undefined ? { durationMs } : {}), origin: { kind: 'dev-stimulus', id: stimulusId } });
+        rt.event('dev-world-stimulus', id, { action, stimulusId, subjectType, subjectId, statusType: type, applied: result.applied, simulated: true });
         return { action, stimulusId, ...result };
+      }
+      if (Cleanse.STATUS_TYPES.has(type)) {
+        const effect = Cleanse.recordStatus(rt, { subjectType, subjectId, type, sourceId: 'DEV-STIMULUS', roomId: rt.state.roomId, durationMs, metadata: { stimulusId } });
+        rt.event('dev-world-stimulus', id, { action, stimulusId, subjectType, subjectId, statusType: type, applied: effect.applied !== false, simulated: true });
+        return { action, stimulusId, applied: effect.applied !== false, effect };
       }
       const entry = { subjectType, subjectId, type, sourceId: 'DEV-STIMULUS', stimulusId };
       if (durationMs !== undefined) entry.expiresAt = rt.now() + durationMs;
       dev.externalStatuses.push(entry);
-      rt.event('dev-world-stimulus', id, { action, stimulusId, subjectType, subjectId, type, sourceId: 'DEV-STIMULUS', simulated: true });
+      rt.event('dev-world-stimulus', id, { action, stimulusId, subjectType, subjectId, statusType: type, sourceId: 'DEV-STIMULUS', simulated: true });
       return { action, stimulusId, applied: true, effect: entry };
     }
     case 'fake-cue': {
@@ -315,6 +345,32 @@ function stimulus(rt, id, action, payload = {}) {
     }
   }
 }
+function glowing(rt, actorId) {
+  return Boolean(Cleanse.snapshot(rt, actorId)?.effects.some(effect => effect.kind === 'glow-scent' && effect.subjectId === actorId));
+}
+function publicSnapshot(rt, state, viewerId) {
+  delete state.statusCleanseItems;
+  delete state.overlayTruth;
+  if (state.worldEffects) delete state.worldEffects.overlayTruth;
+  for (const actor of Object.values(state.players || {})) {
+    delete actor.cleanse;
+    if (actor.id !== viewerId && actor.world) {
+      delete actor.world.directorMessage;
+      delete actor.world.devStatuses;
+    }
+  }
+  if (state.events) state.events = state.events.filter(event => {
+    if (event.action === 'apply-status' && event.subjectType === 'player') return event.subjectId === viewerId;
+    if (event.type === 'status-cleanse-passive-consumed') return event.actor === viewerId;
+    // world-effects previously overwrote the envelope with the status type. Its actor is the subject.
+    if (event.type === 'world-status-applied' || (W.STATUS_TYPES.has(event.type) && event.sourceId)) {
+      return !state.players?.[event.actor] || event.actor === viewerId;
+    }
+    return true;
+  });
+  if (viewerId && state.players?.[viewerId]) state.players[viewerId].cleanse = Cleanse.snapshot(rt, viewerId);
+  return state;
+}
 function snapshot(rt, participant) {
   if (!rt?.state) fail('Runtime world state is unavailable');
   const id = typeof participant === 'string' ? participant : participant?.id;
@@ -329,6 +385,8 @@ function snapshot(rt, participant) {
     movementMode: subject.movementMode || 'standing',
     darkness: Boolean(rt.state.worldEffectsDev?.darkness),
     light: W.hasLight(rt, id),
+    glowing: glowing(rt, id),
+    directorMessage: Cleanse.snapshot(rt, id)?.statuses.some(x => x.type === 'garbled-director-message') ? '[garbled Director message]' : (C.scenarios.find(x => x.id === rt.state.scenarioId)?.instructions || C.scenarios.find(x => x.id === rt.state.scenarioId)?.title || ''),
     litAnchors: C.roles.filter(anchor => Wards.lightAt(rt, anchor)),
     checkedAnchors: C.roles.filter(anchor => Wards.anchorChecked(rt, anchor)),
     fakeView: W.statusActive(rt, 'player', id, 'fake-view') && !Wards.blocksFakeView(rt, subject.nodeRole),
@@ -344,5 +402,5 @@ function snapshot(rt, participant) {
 module.exports = {
   DEV_MONSTER_ID, DEV_MONSTER_KIND, DEV_MONSTER_SPECIES, DEV_EXTERNAL_STATUS_TYPES, DEV_STATUS_TYPES, DEV_STATUS_SUBJECTS, DEV_MOVEMENT_MODES,
   DEV_COMMANDS, DEV_WORLD_CONFIG, setup, tick, temporaryClear, beforeMove, afterMove,
-  modifySanityDamage, use, canTarget, trackNode, crossMonster, validateCommand, stimulus, command: stimulus, snapshot
+  modifySanityDamage, use, canTarget, trackNode, crossMonster, validateCommand, stimulus, command: stimulus, snapshot, publicSnapshot
 };

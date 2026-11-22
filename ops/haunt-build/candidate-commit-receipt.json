@@ -1,22 +1,22 @@
 {
   "schema": "haunt-candidate-commit/1",
-  "at": "2026-11-22T02:43:43.312816+00:00",
-  "commit": "206d1f1588897f98cced20a0de2bc1780d013f91",
-  "scope": "PARTIAL_LOCAL_P004_CANDIDATE",
+  "at": "2026-11-22T03:23:05.018622+00:00",
+  "commit": "cc96384441f6d815d166b15b69fe8a19e8ee5bb5",
+  "scope": "PARTIAL_LOCAL_H022_C006_CANDIDATE",
   "live": false,
-  "previousCandidate": "760789867c3405e2da8aff6d44845235bb21faaf",
+  "previousCandidate": "206d1f1588897f98cced20a0de2bc1780d013f91",
   "postCommitSmoke": {
-    "evidence": "ops/haunt-build/test_runs/information-commit-smoke-dw2iLA/result.json",
-    "sha256": "e71d3a1827f8d13b669c7da834c5464870b051f35aab0f5713f4222eef801c62",
+    "evidence": "ops/haunt-build/test_runs/robot-commit-smoke-JS9OHt/result.json",
+    "sha256": "509b5a505974ccfa0eebd0de408cf63510a829875ad9db8c9e642bee6b341a4c",
     "status": "PASS",
-    "passed": 16,
+    "passed": 46,
     "failed": 0,
-    "scope": "P004 module, actual HTTP integration and two390px browser layouts; unrelated robot candidate frozen but uncommitted"
+    "scope": "Robot source module, actual command runtime and both emulated 390px phone layouts at committed candidate."
   },
   "review": {
-    "evidence": "ops/haunt-build/reviews/sol-profession-information-review.json",
-    "sha256": "1bdba48dc0c5da1ca75cd17d5e699985b6652b60cf379a7523c3c93dc87762fd",
-    "verdict": "SCOPED_SOURCE_AND_CONSUMER_ACCEPTED",
+    "evidence": "ops/haunt-build/reviews/sol-robot-runtime-retest.json",
+    "sha256": "c23ae11463c344a21c8305da7b59e06311261fdee3a644c370c2bbcf0c6f363d",
+    "verdict": "ACCEPTED_SCOPED_C006_DEV_CONSUMER_REPAIR",
     "grok": "ENV_BLOCKED"
   },
   "fullRosterPromotion": false

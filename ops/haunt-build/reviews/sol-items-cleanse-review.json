@@ -1,0 +1,310 @@
+{
+  "schema": "haunt-source-review/v1",
+  "createdAt": "2026-11-22T03:11:24.745766+00:00",
+  "reviewer": {
+    "identity": "/root/sol_contracts",
+    "role": "independent source/API reviewer",
+    "model": "GPT-6.1 Sol",
+    "trustLimit": "Self-recorded identity; no external reviewer attribution fabricated."
+  },
+  "workspace": "D:\\AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "206d1f1588897f98cced20a0de2bc1780d013f91",
+  "verdict": "CHANGES_REQUESTED_MODULE_CANDIDATE",
+  "scope": "I005 frozen module/source only; no runtime/catalog/UI or whole item/full-roster acceptance",
+  "source": {
+    "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "rows": [
+      {
+        "id": "D08",
+        "line": 65,
+        "literal": "| D08 | Confession Stole Token | Catholic | Absolution — clear one curse/affliction from a teammate, forgiven and gone. | 2 | Instant / 20s | 10 | Ghost, Demon / A6 | Curse, affliction | Unique | In confession the priest's stole marks sins forgiven, so a token that wipes one curse clean is absolution in one gesture. |",
+        "acceptedScopeAndLimits": "One curse on connected living teammate only. Source does not restrict teammate Health; downed cleanup excluded here, no revive needed. Generic afflictions pending."
+      },
+      {
+        "id": "D33",
+        "line": 90,
+        "literal": "| D33 | Kanga Comb | Sikh | Comb out one affliction / tangled curse; clears a garbled Director message for 30s. | 2 | 30s clear / 20s | 10 | Ghost, Lovecraft / A4, A6 | Affliction, garbled message | Unique | The kanga is combed through uncut hair twice daily for cleanliness and order, so a comb that straightens out a tangled curse is the comb. |",
+        "acceptedScopeAndLimits": "One self curse +30s incoming garbled-message guard,20sCD. Garbled-only target rejected. Independent message-only clause pending; historical messages untouched."
+      },
+      {
+        "id": "D72",
+        "line": 129,
+        "literal": "| D72 | Singing Bowl | Buddhist | Ring the bowl: clear all fake noise in the room and calm one panicked player (+20 Sanity) | 2 | Instant / 20s cooldown | 10 | Ghost Curse / A6 Ritual/Banish/Proof | Hungry ghost, fake noise | Unique | A singing bowl is rung to begin meditation and clear the mind, so ringing it clears the fake noise and calms the panic. |",
+        "acceptedScopeAndLimits": "Room noise +one panic +20Sanity; defects01/02. No shared-anchor requirement."
+      },
+      {
+        "id": "D86",
+        "line": 143,
+        "literal": "| D86 | Dragon Scale | Taoist | Cleanse: call the dragon's rain — wash one cursed anchor clean and douse fire on it | 2 | Instant; CD 20s | 10 | Ghost Curse / Zombies, A5/A6 | Cursed anchor / fire | Unique — cleanse | Chinese dragons bring rain, not evil, so a dragon scale calling rain to wash a curse away is obvious. |",
+        "acceptedScopeAndLimits": "Current cursed anchor clears one curse and its fire. Fire-only rejected; literal source says cursed anchor AND fire on it, insufficient evidence to require arbitrary fire-only use. Keep unclaimed, not a new SPEC blocker."
+      },
+      {
+        "id": "D88",
+        "line": 145,
+        "literal": "| D88 | Peach of Immortality | Taoist | Heal: eat the peach — restore full Health, clear all curses; the eater glows and gives off a trackable scent for 30s after | 1 | Instant; glow/scent 30s | 10 | Fantasy Magic, A6/A8 | Downed / panicked teammate | Unique — healing | Peaches from the Queen Mother's garden grant long life, so eating one to heal fully is obvious. |",
+        "acceptedScopeAndLimits": "Living eater fullHealth/allcurses +30s glow-scent payload; actual tracking consumer pending. No feeding/revive or panic removal inferred from counter column."
+      },
+      {
+        "id": "D92",
+        "line": 149,
+        "literal": "| D92 | Healing Drum | Witch Doctor | Rally: beat the drum — all players are called to one anchor, and one panicked player is calmed | 2 | Instant; CD 20s | 10 | Any, A6 Ritual | Panicked teammate / scattered party | Unique — rally | Drums call the community together, so beating a drum to gather everyone and calm a frightened player is obvious. |",
+        "acceptedScopeAndLimits": "One panic and connected-player rally cue at caster anchor. No forced movement, no invented cue duration; audio/UI pending."
+      },
+      {
+        "id": "D98",
+        "line": 155,
+        "literal": "| D98 | Smoke Bundle | Witch Doctor | Reveal: burn the herbs and sweep the smoke over one anchor — fog and false overlays are swept off it, showing the true overlay | 2 | Instant; CD 15s | 10 | Lovecraft / Ghost Curse, A4 | False overlay / fake view | Unique — reveal | Burning herbs to smoke-cleanse a space is the folk purification everyone knows, so smoke clearing a false view is obvious. |",
+        "acceptedScopeAndLimits": "Current anchor fog/falseview clear +supplied true overlay; never inferred truth. Render consumer pending."
+      },
+      {
+        "id": "D117",
+        "line": 174,
+        "literal": "| D117 | Pentagram Pendant | Satanism | Ward: the pendant blocks one curse grab, then burns out and is spent | 2 | Until used; CD 10s | 10 | Demon / Ghost Curse, A5 | Curse grab | Ward family — v2 duplicate note, see Open locks; necklace form uses C4 §3 standard necklace effect when worn as a necklace | A five-pointed star is the classic protection symbol, so a pendant that blocks one curse is obvious. |",
+        "acceptedScopeAndLimits": "Resource/disposal/necklace reference SPEC_BLOCKED. Exact base2 uses conflicts with immediate burnsout/spent wording. Curse-grab producer separately pending. Not executable."
+      },
+      {
+        "id": "D120",
+        "line": 177,
+        "literal": "| D120 | Individualist Creed Card | Satanism | Buff: stand on your own — clear one fear/panic effect on yourself and gain +1 Knowledge for one phase | 2 | 1 phase; CD 15s | 10 | Any, A6 Ritual | Panic / fear | Unique — self-buff | Modern Satanism is individualism and personal responsibility, so a card that steadies only yourself is obvious. |",
+        "acceptedScopeAndLimits": "Selected self fear/panic +1Knowledge currentphase; stat/privacy pending; STOP defect03."
+      },
+      {
+        "id": "D139",
+        "line": 196,
+        "literal": "| D139 | Skeptic's Magnifier | Atheism / Science | Demand evidence: cancel one taunt or whisper outright — the monster's taunt fails and deals no sanity damage. | 3 | Instant / 15s cooldown | 10 | Ghost Curse, A4 Possessor | Taunt / whisper | Unique | Skepticism demands evidence before belief, so players know the magnifier is for refusing a claim without proof. |",
+        "acceptedScopeAndLimits": "PENDING_DEPENDENCY cancellable taunt/whisper pre-damage producer. Effect/cost/uses/CD specified; no missing-design blocker."
+      },
+      {
+        "id": "D146",
+        "line": 203,
+        "literal": "| D146 | Sea Org Uniform Token | Scientology | Wear the uniform and hold formation: the wearer cannot be panicked for one phase. | 2 | 1 phase / 15s cooldown | 10 | Zombies, A3 Swarm | Panic / sanity drain | Unique | A naval-style uniform marks a disciplined religious order, so players know it means holding your ground. |",
+        "acceptedScopeAndLimits": "One-phase panic guard primitive; wear/formation absent (04). No invented formation radius, quorum or time; not complete source effect."
+      },
+      {
+        "id": "D147",
+        "line": 204,
+        "literal": "| D147 | Clear Bracelet | Scientology | The bracelet blocks one mind effect on the wearer — one possession attempt, whisper, or taunt — then the use is spent. | 2 | Passive until used / — | 10 | Ghost Curse, A4 Possessor | Possession / whisper | Related to Scientology Cross D150, NOT a reskin: the bracelet blocks any one mind effect, the Cross blocks one possession attempt and burns out | Clear means free from the reactive mind, so players know the bracelet is what keeps your mind your own. |",
+        "acceptedScopeAndLimits": "Worn bracelet blocks one matching possession/whisper/taunt per use,10Sanity/event. Incoming producer/wear consumer pending. Not generic fear guard."
+      },
+      {
+        "id": "D149",
+        "line": 206,
+        "literal": "| D149 | Purification Sauna Token | Scientology | Purge: clear one poison, infection, or rot from the holder. | 2 | Instant / 20s cooldown | 10 | Zombies, A3 Swarm | Rot / infection | Unique | The Purification Rundown uses sauna and vitamins to purge the body, so players know it cleans something out of you. |",
+        "acceptedScopeAndLimits": "One explicit self poison/infection/rot clear; authoritative producers pending."
+      },
+      {
+        "id": "D150",
+        "line": 207,
+        "literal": "| D150 | Scientology Cross | Scientology | Ward: the cross blocks one possession attempt, then burns out and is discarded. | 1 | Passive until used / — | 10 | Ghost Curse / Demon, A4 Possessor | Possession | Related to Clear Bracelet D147, NOT a reskin (see D147) | The eight-pointed cross symbolizes the eight dynamics of existence, so players know it is the protective symbol of the belief. |",
+        "acceptedScopeAndLimits": "Worn cross one possession,10Sanity,lastuse spent. Not whisper/taunt guard. Wear/discard presentation pending."
+      },
+      {
+        "id": "D179",
+        "line": 236,
+        "literal": "| D179 | Drain the Swamp Bucket | MAGA | Cleanse: drain the room you are in — clear one curse/affliction from that room. | 2 | Instant / 20s cooldown | 10 | Ghost Curse / A5 Curse/Environment | Cursed room | Unique | Everyone knows draining the swamp means clearing out what is rotten, so the bucket clears what is rotten from a room. |",
+        "acceptedScopeAndLimits": "One physical-room curse, not all player or anchor curses. Generic affliction pending."
+      }
+    ]
+  },
+  "reviewedFiles": [
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs",
+      "sha256": "61257627f1177b3106456eeeed26eaeef2929d8655baced001ba0d4e0cfe9a94"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json",
+      "sha256": "d1a5ac2cf8507bac689ee04192053f7239fe6866d3a11f4aa62bcfb3cc9279b6"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.test.cjs",
+      "sha256": "b07ab3abac0c1809c2b8a0282c4ff1aa17426725fbcec2187c0ba1594e3ee579"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs",
+      "sha256": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs",
+      "sha256": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs",
+      "sha256": "e820edf41ca8101d9940e966afb09908a2a8f0ee149f65f1d52c3b551c6ee945"
+    },
+    {
+      "path": "ops/haunt-build/items-cleanse-lane.json",
+      "sha256": "9439e8bf7568a5d88465c462d0b977c6c53294c9136d25af22bfb09869bcb7dd"
+    }
+  ],
+  "findings": [
+    {
+      "id": "I005-SOL-01",
+      "priority": "P1",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs",
+      "line": 178,
+      "title": "Room cleanup omits valid local anchor noise",
+      "sourceLine": 129,
+      "evidence": "recordStatus(anchor,corner,fake-noise) accepts no optional room metadata. D72 noiseCleared0 leaves it active; corner belongs to state.anchorIds.",
+      "repair": "Normalize room identity or include known local anchor IDs; exclude genuinely foreign noise."
+    },
+    {
+      "id": "I005-SOL-02",
+      "priority": "P2",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs",
+      "line": 182,
+      "title": "Self restoration caps before source cost",
+      "sourceLine": 129,
+      "evidence": "Panicked self95Sanity finishes90: cap95+20to100 thencharge10. runtime.cjs:53 established cost-before-effect would finish100.",
+      "repair": "Validate then charge before capped restoration, retain no-charge rejection."
+    },
+    {
+      "id": "I005-SOL-03",
+      "priority": "P2",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs",
+      "line": 257,
+      "title": "Live helpers grant effects after STOP",
+      "sourceLine": 177,
+      "evidence": "D33/D120 then STOPPED: interceptMessage cleared:true, knowledgeBonus1, live snapshot guard; resetfalse. Authored STOP test uses expired status.",
+      "repair": "Terminal consumer helpers must be inert; define owned cleanup/restore and test live effects."
+    },
+    {
+      "id": "I005-SOL-04",
+      "priority": "P2",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs",
+      "line": 128,
+      "title": "Uniform lacks wear and formation evidence",
+      "sourceLine": 203,
+      "evidence": "D146 item worn:false and no formation input grants phase panic immunity.",
+      "repair": "Gate complete/public behavior on source-appropriate wear/formation producer or explicit DEV evidence, document dependency; invent no geometry/quorum/time."
+    }
+  ],
+  "verification": {
+    "authoredSuite": {
+      "exitCode": 0,
+      "tests": 14,
+      "passed": 14,
+      "failed": 0
+    },
+    "probe": {
+      "path": "ops/haunt-build/reviews/sol-items-cleanse-probe.cjs",
+      "sha256": "8f8f963cca55931892f2282b7f0ad67fdebbbdebfca6fbae1bac7785522a198a",
+      "groups": 12,
+      "exitCode": 0,
+      "results": [
+        {
+          "name": "D72 anchor fake-noise without optional room metadata",
+          "finding": "I005-SOL-01",
+          "noiseCleared": 0,
+          "remaining": [
+            {
+              "subjectType": "anchor",
+              "subjectId": "corner",
+              "type": "fake-noise",
+              "sourceId": "independent-fixture",
+              "metadata": {}
+            }
+          ]
+        },
+        {
+          "name": "D72 self restoration charges after cap",
+          "finding": "I005-SOL-02",
+          "before": 95,
+          "after": 90,
+          "expectedCostThenRestore": 100
+        },
+        {
+          "name": "live effects survive STOP in public helpers",
+          "finding": "I005-SOL-03",
+          "message": {
+            "cleared": true,
+            "sourceId": "D33"
+          },
+          "bonus": 1,
+          "snapshot": {
+            "statuses": [],
+            "effects": [
+              {
+                "sourceId": "D33",
+                "kind": "garbled-message-guard",
+                "subjectId": "a",
+                "expiresAt": 31000
+              }
+            ],
+            "knowledge": {
+              "p1": 1
+            }
+          }
+        },
+        {
+          "name": "D146 unworn uniform activates without formation",
+          "finding": "I005-SOL-04",
+          "worn": false,
+          "formationProvided": false,
+          "panicBlocked": true
+        },
+        {
+          "name": "D33 garbled-only target cannot use",
+          "partialClause": "D33 message-only or affliction-only use absent; currently requires curse",
+          "invalidMutation": false
+        },
+        {
+          "name": "normal advancing clock and opaque/replay/stale plans",
+          "passed": true
+        },
+        {
+          "name": "expiry revalidation before charge and reset invalidation",
+          "passed": true
+        },
+        {
+          "name": "passive wear/type/cost ordering",
+          "passed": true
+        },
+        {
+          "name": "serialization restores effects, not opaque authority",
+          "passed": true,
+          "privateStateRequiresRootRedaction": true
+        },
+        {
+          "name": "downed target restriction and scope",
+          "partialClause": "connected downed curse target rejected despite source teammate without living qualifier",
+          "reviveNotRequested": true
+        },
+        {
+          "name": "disabled source rows reject without charge",
+          "passed": true
+        },
+        {
+          "name": "D86 fire-only eligibility",
+          "partialClause": "requires cursed anchor; fire-only target rejected, precise source says cursed anchor and fire on it",
+          "invalidMutation": false
+        }
+      ],
+      "meaning": "Exit0 confirms observed outcomes including four defects, not acceptance."
+    },
+    "log": {
+      "path": "ops/haunt-build/reviews/sol-items-cleanse-command.log",
+      "sha256": "c1802a65e46cf887348e7363b8513f5c674be2a950056bb0bc91cbc9b16bb2f0"
+    },
+    "harnessNote": "Initial console cp1252 print error occurred after successful actual14test log write; raw UTF8 output/exitCode preserved. Artifact generator had unknown encoding typo before writing artifact; corrected. No gameplay error inferred."
+  },
+  "sourceJudgments": [
+    "D33 independent garbled-only use is missing executable source clause; current curse+guard is narrower partial path, not whole row acceptance.",
+    "D86 source cursed-anchor/fire conjunction is implemented; fire-only unclaimed, not enough source evidence to demand it.",
+    "D117 precise disposal/count/reference ambiguity only. C4 referenced md absent from filename search; L16 older blanket3uses text must not override later main-table header34 per-item baseuses lock.",
+    "D139 missing producer, not missing design.",
+    "D08/D72/D92 add living-only recipient restriction not stated by source; leave explicit or remove without reviving targets.",
+    "Known anchors are one physical room. Optional per-player room fields must not permit clearing global room while actor elsewhere."
+  ],
+  "integrationRequirements": [
+    "Register commands/catalog/inventory before actual gameplay claim; none integrated in reviewed scope.",
+    "Redact entire private statusCleanseItems globally. Module actor snapshot returns all active typed statuses/effects including overlay truth; it is not a privacy boundary, despite actor-specific Knowledge map.",
+    "Incoming guard exactly once: recordStatus already invokes passive guard. Do not double-consume beforeIncomingStatus plus recordStatus.",
+    "Preserve resources/cooldowns/phase through checkpoint; opaque WeakMap plans cannot be serialized into authority. Normal clock advance, expiry, forged/replay/phase/reset rejection tested.",
+    "Tracking/rally/true-overlay/Knowledge/wear/formation/fire/status/terminal consumers pending. Current registry absence is PENDING_DEPENDENCY, not gameplay impossibility.",
+    "No external transaction-cost callback API exists. rt.event is a trusted owned hook; fault-tolerant event callback transactions not proven."
+  ],
+  "grok": "ENV_BLOCKED; no Grok or SYSTEM_VERIFIED promotion",
+  "writes": "Only owned review/probe/log; no gameplay/source/DB edits, services or commits."
+}

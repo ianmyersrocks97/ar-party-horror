@@ -3,6 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{spawnSync}=require('node:child_process');
 const root=path.resolve(__dirname,'../..'),[label,command,...args]=process.argv.slice(2);
 if(!/^[a-z0-9-]+$/.test(label||'')||!command)throw Error('Usage: node run-checks.cjs label command [args...]');
+if(args.includes('--test'))for(const arg of args)if(/\.(?:cjs|mjs|js)$/.test(arg)&&!/[?*\[\]{}]/.test(arg)&&!fs.existsSync(path.resolve(root,arg)))throw Error(`Explicit test file does not exist: ${arg}`);
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');let files={};
 function collect(relative){const absolute=path.join(root,relative);for(const entry of fs.readdirSync(absolute,{withFileTypes:true})){const rel=relative+'/'+entry.name;if(entry.isDirectory()){if(!['evidence','test_runs','baseline','node_modules'].includes(entry.name))collect(rel);}else if(/\.(cjs|mjs|js|json|html|css|py)$/.test(entry.name))files[rel]=sha(fs.readFileSync(path.join(root,rel)));}}
 collect('gameplay-dev/minotaur-scene/sandbox/content');
