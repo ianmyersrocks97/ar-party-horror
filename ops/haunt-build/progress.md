@@ -5,7 +5,7 @@ Updated 2026-11-22 ~19:30 PST by Claude (takeover lead). GPT history: `git log`,
 - Branch `build/haunt-full-roster-20261121`, local only. GPT scheduler disabled (single writer).
 - Commits this campaign: `c0f88b3` H010 Dracula mirror; `f3f2133` registry = manifest 105/315; `15923ef` P010 Faith Leader module accepted (RR-1 lapse fix, independent retest ACCEPT; not wired yet); `bb8eda7` C-006 capture/scare DEV producers → 7 new playable tiers (76 T1-3, 79 T1-2, 86 T1-2).
 - Last regression at bb8eda7 tree: 904/904 non-browser (`test_runs/c006-semantic-HOvvmA`), 24/24 emulated phone (`test_runs/c006-phone-CUhHh8`). Browser runs overwrite historical artifacts in test_runs: back them up before a run and restore after (101 restored this session).
-- Registry tier status: 67 implemented, 20 partial, 15 blocked, 209 PENDING_DEPENDENCY (each lists the missing hook), 4 SPEC_BLOCKED (CEO scaling OPEN; Contractor 36 T3 "first hit" scope).
+- Registry tier status: 74 implemented, 20 partial, 15 blocked, 202 PENDING_DEPENDENCY (each lists the missing hook), 4 SPEC_BLOCKED (CEO scaling OPEN; Contractor 36 T3 "first hit" scope).
 - Missing-hook families (tier counts, overlapping): door/barricade/vent 71, reveal/marker 40, monster behavior 39, noise 28, Director Q&A 24, dodge/hit 22, coins/shop 19, revive 18, battery 10, capture 7, round charges 7, scare 4.
 
 ## In flight
