@@ -17,8 +17,17 @@ function sourceSection(heading) {
 }
 
 // Behavior proofs for implemented tiers: "profession-N:T#" -> () => assertion via runtime helper.
-// None of the 57 tiers has a consuming runtime hook yet, so this map is empty by design.
-const behavior = {};
+// Proven end-to-end in profession-event-hooks.test.cjs; here only assert the registered effect numbers.
+const eff = (id, t) => batch.professions.find(p => p.id === id).tiers[t - 1].effects;
+const behavior = {
+  'profession-76:T1': () => assert.equal(eff('profession-76', 1).captureSanityToSelf, 10),
+  'profession-76:T2': () => assert.equal(eff('profession-76', 2).captureSanityToRoom, 20),
+  'profession-76:T3': () => assert.deepEqual(eff('profession-76', 3), { captureSanityToRoom: 30, capturedNodeMarkSeconds: 10 }),
+  'profession-79:T1': () => assert.equal(eff('profession-79', 1).captureRealFakeSeconds, 10),
+  'profession-79:T2': () => assert.deepEqual(eff('profession-79', 2), { captureRealFakeSeconds: 20, captureRoomSanity: 10 }),
+  'profession-86:T1': () => assert.equal(eff('profession-86', 1).postScareRoomSanity, 10),
+  'profession-86:T2': () => assert.equal(eff('profession-86', 2).postScareRoomSanity, 20)
+};
 
 test('batch has exactly the 19 assigned professions and 57 tiers', () => {
   assert.deepEqual(batch.professions.map(p => p.id), IDS);

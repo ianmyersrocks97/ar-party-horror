@@ -112,7 +112,7 @@ for (const room of layouts) test(`world adapter wires runtime state and effects 
 
 test('DEV command schema is explicit, typed, and validates subjects before mutation', () => {
   const { rt } = rig();
-  assert.deepEqual(A.DEV_COMMANDS, ['movement-mode','wear-item','unwear-item','darkness-on','darkness-off','apply-status','monster-fixture','monster-target','monster-cross','fake-cue']);
+  assert.deepEqual(A.DEV_COMMANDS, ['movement-mode','wear-item','unwear-item','darkness-on','darkness-off','apply-status','monster-fixture','monster-target','monster-cross','fake-cue','capture','scare']);
   assert.deepEqual(A.DEV_MOVEMENT_MODES, ['standing','calm-walking','running']);
   assert.deepEqual(A.DEV_MONSTER_KIND, ['swarm-weakling','normal','boss']);
   assert.deepEqual(A.DEV_MONSTER_SPECIES, ['minotaur','ghost','demon','spirit']);

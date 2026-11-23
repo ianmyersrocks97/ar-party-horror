@@ -5,6 +5,7 @@ const W = require('./world-effects.cjs');
 const P = require('./profession-actions.cjs');
 const Professions = require('./professions.cjs');
 const Wards = require('./ward-items.cjs');
+const Hooks = require('./profession-event-hooks.cjs');
 const Crossing = require('./crossing-ward-items.cjs');
 const Robots = require('./robot-runtime.cjs');
 const Truth = require('./truth-reveal-items.cjs');
@@ -29,7 +30,7 @@ const DEV_STATUS_SUBJECTS = Object.freeze({
 const DEV_MOVEMENT_MODES = Object.freeze(['standing','calm-walking','running']);
 const DEV_COMMANDS = Object.freeze([
   'movement-mode','wear-item','unwear-item','darkness-on','darkness-off','apply-status',
-  'monster-fixture','monster-target','monster-cross','fake-cue'
+  'monster-fixture','monster-target','monster-cross','fake-cue','capture','scare'
 ]);
 const COMMAND_FIELDS = Object.freeze({
   'movement-mode': ['mode'], 'wear-item': ['itemId'], 'unwear-item': ['itemId'],
@@ -37,7 +38,8 @@ const COMMAND_FIELDS = Object.freeze({
   'apply-status': ['subjectType','subjectId','type','durationMs'],
   'monster-fixture': ['monsterId','kind','species','nodeRole','previousNode','nextNode'],
   'monster-target': ['monsterId','targetId'],
-  'monster-cross': ['monsterId','anchorId','nodeRole','nextNode'], 'fake-cue': ['kind','anchorId']
+  'monster-cross': ['monsterId','anchorId','nodeRole','nextNode'], 'fake-cue': ['kind','anchorId'],
+  capture: ['monsterId'], scare: []
 });
 const DEV_WORLD_CONFIG = Object.freeze({
   version: 'world-effects-dev/1',
@@ -66,7 +68,7 @@ function validateCommand(action, payload = {}) {
     'movement-mode': ['mode'], 'wear-item': ['itemId'], 'unwear-item': ['itemId'],
     'darkness-on': [], 'darkness-off': [], 'apply-status': ['type'],
     'monster-fixture': ['nodeRole','previousNode','nextNode'], 'monster-target': ['targetId'],
-    'monster-cross': ['anchorId','nodeRole'], 'fake-cue': ['kind','anchorId']
+    'monster-cross': ['anchorId','nodeRole'], 'fake-cue': ['kind','anchorId'], capture: ['monsterId'], scare: []
   }[action];
   if (required.some(key => payload[key] === undefined)) fail('DEV command data is missing a required field');
   return true;
@@ -104,6 +106,7 @@ function setup(rt) {
 function tick(rt) {
   if (!rt?.state || rt.state.lifecycle !== 'RUNNING') return 0;
   const worldRemoved = (rt.state.crossingWardItemsI010 ? Crossing.tick(rt) : 0) + W.tickWorldEffects(rt) + Wards.tick(rt) + Cleanse.tick(rt) + Truth.tick(rt) + Spatial.tick(rt) + (rt.state.playerSupportI008 ? PlayerSupport.tick(rt) : 0);
+  Hooks.prune(rt);
   const state = config(rt), before = state.externalStatuses.length;
   state.externalStatuses = state.externalStatuses.filter(x => !Number.isFinite(x.expiresAt) || rt.now() < x.expiresAt);
   return worldRemoved + before - state.externalStatuses.length;
@@ -120,6 +123,7 @@ function temporaryClear(rt) {
   if (rt.state.playerSupportI008) PlayerSupport.reset(rt);
   if (rt.state.crossingWardItemsI010) Crossing.reset(rt);
   if (rt.state.professionTracking) Tracking.reset(rt);
+  Hooks.reset(rt);
   for (const [id, state] of Object.entries(progress)) rt.state.items[id].worldEffectState = state;
   const state = config(rt);
   state.darkness = false;
@@ -413,6 +417,8 @@ function stimulusBound(rt, id, action, payload = {}, context = {}) {
       rt.event('dev-fake-cue', id, { kind, anchorId, blocked, stimulusId:`dev-${rt.state.generation}-${dev.stimulusSequence}`, simulated: true });
       return { action, kind, anchorId, blocked };
     }
+    case 'capture': return Hooks.capture(rt, id, payload.monsterId, isAdjacent);
+    case 'scare': return Hooks.scare(rt, id);
     case 'monster-fixture': {
       const { monsterId = DEV_MONSTER_ID, kind = 'normal', species = 'minotaur', nodeRole, previousNode, nextNode } = payload;
       if (monsterId !== DEV_MONSTER_ID || !DEV_MONSTER_KIND.includes(kind) || !DEV_MONSTER_SPECIES.includes(species) || ![nodeRole, previousNode, nextNode].every(x => C.roles.includes(x)) || !isAdjacent(rt, previousNode, nodeRole) || !isAdjacent(rt, nodeRole, nextNode)) fail('Invalid DEV monster fixture');
@@ -464,6 +470,7 @@ function publicSnapshot(rt, state, viewerId) {
   delete state.crossingWardItemsI010;
   delete state.professionTracking;
   delete state.professionFisherman;
+  delete state.professionEventHooks;
   delete state.queenVent;
   delete state.draculaMirrorOutcome;
   delete state.overlayTruth;
@@ -477,6 +484,7 @@ function publicSnapshot(rt, state, viewerId) {
     delete actor.tattooWarning;
     delete actor.hunterTrail;
     delete actor.fisherman;
+    delete actor.eventHooks;
     delete actor.queenVent;
     delete actor.draculaMirror;
     if (actor.id !== viewerId && actor.world) {
@@ -501,6 +509,7 @@ function publicSnapshot(rt, state, viewerId) {
     state.players[viewerId].cleanse = Cleanse.snapshot(rt, viewerId);
     state.players[viewerId].truthReveal = { lastResult: Truth.snapshot(rt, viewerId).lastResult };
     state.players[viewerId].tattooWarning = TattooWarning.snapshot(rt, viewerId);
+    state.players[viewerId].eventHooks = Hooks.snapshot(rt, viewerId);
     state.players[viewerId].hunterTrail = Tracking.snapshot(rt, viewerId);
     state.players[viewerId].spatialReveal = Spatial.snapshot(rt, viewerId);
     state.players[viewerId].playerSupport = playerSupportSnapshot(rt, viewerId);
