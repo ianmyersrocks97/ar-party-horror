@@ -446,3 +446,51 @@ test('creature moves to last-known node, dwells, then loses on noise decay and r
   assert.equal(engine._state.creature.state, 'Patrol');
   assert.equal(graph.get(engine._state.creature.nodeId).forbidden, false);
 });
+
+// ---------------------------------------------------------------- brain seam
+
+function makeWithBrain(startNodeId, extra) {
+  const { createBrain } = require('./brain.js');
+  const brain = createBrain({ graph: fixture.config().graph, seed: 1, startNodeId, startAt: 1000 });
+  const engine = make(Object.assign({ brain, creature: { startNodeId } }, extra || {}));
+  return { engine, brain };
+}
+
+test('brain seam: no brain passed means getBrain() is null and the built-in creature runs', () => {
+  const engine = make();
+  assert.equal(engine.getBrain(), null);
+  engine.advanceTo(2200);
+  assert.notEqual(engine._state.creature.nodeId, undefined);
+});
+
+test('brain seam: engine mirrors brain state and routes attacks to creature-attack events', () => {
+  const { engine, brain } = makeWithBrain('hall-fork');
+  assert.equal(engine.getBrain(), brain);
+  assert.equal(engine.getSnapshot('a').creature.nodeId, 'hall-fork');
+  for (let t = 1100; t <= 12000; t += 100) engine.advanceTo(t);
+  const attacks = engine.getEvents(-1).filter((e) => e.type === 'creature-attack');
+  assert.ok(attacks.length >= 1);
+  assert.equal(attacks[0].damage, 20);
+  assert.equal(attacks[0].nodeId, 'hall');
+  assert.equal(engine._state.creature.nodeId, brain.getNodeId());
+  assert.equal(engine._state.creature.state, brain.getCreatureState());
+});
+
+test('brain seam: noteNoise honours radius, whole-house noise investigates', () => {
+  const { engine } = makeWithBrain('mouth');
+  assert.equal(engine.noteNoise('hall', { realOrFake: 'real' }), false);
+  assert.equal(engine._state.creature.state, 'Patrol');
+  assert.equal(engine.noteNoise('spine', { realOrFake: 'real', radius: null }), true);
+  assert.equal(engine._state.creature.state, 'Investigate');
+  assert.equal(engine._state.creature.lastKnown.nodeId, 'spine');
+});
+
+test('brain seam: all-stop freezes the brain and no later tick moves it', () => {
+  const { engine, brain } = makeWithBrain('mouth');
+  const stopped = engine.dispatch('b', cmd(engine, 'allStop'), 1500);
+  assert.equal(stopped.ok, true);
+  assert.equal(brain.getCreatureState(), 'Stopped');
+  assert.equal(engine._state.creature.state, 'Stopped');
+  engine.advanceTo(30000);
+  assert.equal(brain.getNodeId(), 'mouth');
+});

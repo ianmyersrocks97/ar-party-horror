@@ -23,6 +23,14 @@ const MAX_SEEN = 500;
 const HOLD_LEASE_MS = 1000;
 
 const CREATURE_STATES = ['Patrol', 'Investigate', 'Search', 'Lose', 'Stopped'];
+const CREATURE_DEFAULTS = {
+  investigateMs: 4000,
+  loseMs: 5000,
+  searchMaxNodes: 2,
+  searchMaxMs: 15000,
+  stepMs: 1200,
+  noiseTtlMs: 8000,
+};
 
 function fail(code, message) {
   return { ok: false, error: { code, message } };
@@ -101,6 +109,26 @@ function firstAllowed(nodes) {
   throw new TypeError('graph has no allowed node');
 }
 
+function bfsNextHop(nodes, fromId, toId) {
+  if (fromId === toId) return null;
+  const queue = [fromId];
+  const prev = new Map([[fromId, null]]);
+  while (queue.length) {
+    const current = queue.shift();
+    for (const neighbor of nodes.get(current).connections) {
+      if (nodes.get(neighbor).forbidden || prev.has(neighbor)) continue;
+      prev.set(neighbor, current);
+      if (neighbor === toId) {
+        let cursor = neighbor;
+        while (prev.get(cursor) !== fromId) cursor = prev.get(cursor);
+        return cursor;
+      }
+      queue.push(neighbor);
+    }
+  }
+  return null;
+}
+
 function createEngine(options = {}) {
   const nodes = buildGraph(options.graph);
   const round = validateRound(options.round);
@@ -109,13 +137,9 @@ function createEngine(options = {}) {
   }
   const cfg = Object.assign({
     startNodeId: firstAllowed(nodes),
-    investigateMs: 4000,
-    loseMs: 5000,
-    searchMaxNodes: 2,
-    searchMaxMs: 15000,
-    stepMs: 1200,
-    noiseTtlMs: 8000,
-  }, options.creature || {});
+  }, CREATURE_DEFAULTS, options.creature || {});
+  // Optional brain seam (brain.js): replaces stepCreature/noteNoise when supplied.
+  const brain = options.brain || null;
   if (!nodes.has(cfg.startNodeId) || nodes.get(cfg.startNodeId).forbidden) {
     throw new TypeError('creature.startNodeId must be an allowed node');
   }
@@ -318,23 +342,7 @@ function createEngine(options = {}) {
   }
 
   function nextHop(fromId, toId) {
-    if (fromId === toId) return null;
-    const queue = [fromId];
-    const prev = new Map([[fromId, null]]);
-    while (queue.length) {
-      const current = queue.shift();
-      for (const neighbor of nodes.get(current).connections) {
-        if (nodes.get(neighbor).forbidden || prev.has(neighbor)) continue;
-        prev.set(neighbor, current);
-        if (neighbor === toId) {
-          let cursor = neighbor;
-          while (prev.get(cursor) !== fromId) cursor = prev.get(cursor);
-          return cursor;
-        }
-        queue.push(neighbor);
-      }
-    }
-    return null;
+    return bfsNextHop(nodes, fromId, toId);
   }
 
   function patrolStep() {
@@ -346,10 +354,46 @@ function createEngine(options = {}) {
     return moveCreature(pool[0]);
   }
 
+  function syncBrain() {
+    const b = brain.getState();
+    const c = state.creature;
+    c.nodeId = b.nodeId;
+    c.prevNodeId = b.prevNodeId;
+    c.state = b.state;
+    c.lastKnown = b.lastKnown;
+  }
+
+  function runBrain(nowMs) {
+    brain.setPlayers(Array.from(state.players.values()).map((p) => ({
+      id: p.id, nodeId: p.nodeId, connected: p.connected,
+    })));
+    for (const ev of brain.advanceTo(nowMs) || []) {
+      if (ev.type === 'attack') {
+        emit('creature-attack', { targetId: ev.targetId, nodeId: ev.nodeId, damage: ev.damage });
+      }
+    }
+    syncBrain();
+  }
+
   function noteNoise(nodeId, info) {
     const node = nodes.get(nodeId);
     if (!node || node.forbidden) return false;
     if (state.stopped || state.creature.frozen) return false;
+    if (brain) {
+      runBrain(clock);
+      const heard = brain.noise(nodeId, info && info.radius, {
+        realOrFake: info && info.realOrFake,
+        sourcePlayerId: info && info.sourcePlayerId,
+        loud: !!(info && info.loud),
+      });
+      syncBrain();
+      emit('creature-noise', {
+        nodeId,
+        realOrFake: (info && info.realOrFake) === 'fake' ? 'fake' : 'real',
+        sourcePlayerId: (info && info.sourcePlayerId) || null,
+      });
+      return heard.heard;
+    }
     const at = intOr(info && info.at, clock);
     state.creature.lastKnown = {
       nodeId,
@@ -371,6 +415,10 @@ function createEngine(options = {}) {
   function stepCreature(nowMs) {
     const c = state.creature;
     if (c.frozen || state.stopped || state.roundState !== round.id) return;
+    if (brain) {
+      runBrain(nowMs);
+      return;
+    }
 
     const confidence = lastKnownConfidence(nowMs);
     if (c.lastKnown && confidence <= 0) {
@@ -540,6 +588,7 @@ function createEngine(options = {}) {
     for (const playerId of Array.from(state.channels.keys())) {
       cancelChannelFor(playerId, 'all-stop');
     }
+    if (brain) brain.stop();
     state.creature.state = 'Stopped';
     state.creature.lastKnown = null;
     state.creature.frozen = true;
@@ -801,6 +850,8 @@ function createEngine(options = {}) {
     if (!added.ok) throw new TypeError(added.error.message);
   }
 
+  if (brain) syncBrain();
+
   return {
     addPlayer,
     setConnected,
@@ -809,6 +860,7 @@ function createEngine(options = {}) {
     getSnapshot: buildSnapshot,
     getEvents: (sinceSeq) => events.filter((e) => e.seq > (intOr(sinceSeq, -1) + 1)),
     noteNoise,
+    getBrain: () => brain,
     getNow: () => clock,
     getRound: () => round,
     getGraph: () => nodes,
@@ -819,6 +871,8 @@ function createEngine(options = {}) {
 module.exports = {
   createEngine,
   buildGraph,
+  bfsNextHop,
+  CREATURE_DEFAULTS,
   FORBIDDEN_TAGS,
   CREATURE_STATES,
 };
