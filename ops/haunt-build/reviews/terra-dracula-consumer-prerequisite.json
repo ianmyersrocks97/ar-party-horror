@@ -1,0 +1,86 @@
+{
+  "schema": "haunt-build/terra-dracula-consumer-prerequisite/1",
+  "status": "FROZEN_FOR_INDEPENDENT_REVIEW",
+  "workspace": {
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "dd13aff5c5318c0aedabea64fe2bad7ed915edbb"
+  },
+  "previousAcceptedArchive": {
+    "path": "ops/haunt-build/test_runs/h010-consumer-prerequisite-20261122/before",
+    "hashes": {
+      "dracula-mirror-ritual.cjs": "fa94ca297494e302071c80bb60fd359cf69f25fc3c4492b2e6cd664e4f6bed04",
+      "dracula-mirror-ritual.json": "3defcf6b7c1db42ce5ce474186f34522a09b87bc8eb31461766d88810845ab50",
+      "dracula-mirror-ritual.test.cjs": "5f16e19fb4db2777022a8d184c7a5c95c5dee2d1c61bf91f0c14264e668f4507"
+    },
+    "acceptedReview": "ops/haunt-build/reviews/sol-dracula-mirror-retest-v2.json"
+  },
+  "changes": [
+    "Actor/item identity remains exact, but cast eligibility fingerprints now cover actual relevant identity, room/position, health/sanity/inventory and item ownership/stock/cooldown rather than cached actor view projections; actual ContentRuntime.snapshot refresh exercised.",
+    "Optional paid command metadata binds full authenticated use or confirm JSON before the debit. D02 payload requires exact dracula-mirror:<mirrorId>; D01 confirm binds holdId/seq. Legacy isolated calls still work but paid legacy receipts cannot be checkpoint-exported.",
+    "New trusted-only versioned exportCheckpoint/validateCheckpoint/restoreCheckpoint support completed contributions and outcome, exact ledger/source/fixture/resource/savedAt coherence, transferred items, no restored input, and pure validation without clock reads. Restored receipts and payment metadata are frozen."
+  ],
+  "apiExamples": [
+    "R.commitHolyWater(rt, plan, {commandId: cmd.commandId, signature: JSON.stringify(cmd)}), where cmd.type is use and cmd.payload is {itemId, target: `dracula-mirror:${mirrorId}`}.",
+    "R.confirmCrucifix(rt, cast, {commandId: confirm.commandId, signature: JSON.stringify(confirm)}); confirm.payload must bind the original holdId and seq. The beginCrucifix commandId is the authenticated begin command, and both begin and confirm entries must be in the saved command ledger.",
+    "After ledgering successful payment: R.exportCheckpoint(rt,{ledger:rt.seen,savedAt}); trusted loader after restoring state and clearing holds creates a server-owned fixture token, calls R.validateCheckpoint(rt, token, record,{ledger:rt.seen,savedAt}) and R.restoreCheckpoint(rt, token, record,{ledger:rt.seen,savedAt}). Existing command ledger must handle retry of a completed confirm: no cast is restored."
+  ],
+  "integrationRequirements": [
+    "Root must commit the exact paid command to seen after module debit before any fallible event/snapshot; export requires it. Current checkpoint helpers are isolated APIs and are not yet wired into session-checkpoints.cjs.",
+    "Private restore is for validated server-owned persistence only. Structural ledger/resource validation is not cryptographic authentication; client JSON or booleans cannot be allowed to invoke this trusted loader.",
+    "Root explicitly observes true phase/session/fixture/target transitions; snapshot remains pure. Preserve exact item source values and generic D02 routes.",
+    "Only explicitly saved contributions survive restart. No WAL or unsaved crash durability claim; no restored active plan/cast/hold."
+  ],
+  "verification": {
+    "author": "34/34 passed",
+    "unchangedSolOriginal": "20/20 passed",
+    "unchangedSolRetest": "6/6 passed",
+    "runs": [
+      {
+        "command": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.test.cjs"
+        ],
+        "exit": 0,
+        "log": "ops/haunt-build/test_runs/h010-consumer-prerequisite-20261122/author-final.tap",
+        "sha256": "c4882c51d8762f26e76d6af000c1e422df20db2f332b714ce82ce9d07d544163"
+      },
+      {
+        "command": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "ops/haunt-build/reviews/sol-dracula-mirror-probe.cjs"
+        ],
+        "exit": 0,
+        "log": "ops/haunt-build/test_runs/h010-consumer-prerequisite-20261122/sol-original-final.tap",
+        "sha256": "26aff76837b0e37cbb62a07b9a1f2fdc50e9c1ec1d3bc2e6cb1cac00e23dd6a5"
+      },
+      {
+        "command": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "ops/haunt-build/test_runs/sol-dracula-mirror-retest-20261122/probe.cjs"
+        ],
+        "exit": 0,
+        "log": "ops/haunt-build/test_runs/h010-consumer-prerequisite-20261122/sol-retest-final.tap",
+        "sha256": "a95f1b1d74621dfd27d57daa6f8591453eee48e7d68f76a19658a4e5a6fa83f9"
+      }
+    ],
+    "watchPath": "ops/haunt-build/test_runs/h010-consumer-prerequisite-20261122/watch.json",
+    "watchSha256": "8f9c9adb19d065649fa22736c99cb5519ce863aabc443190a04022e60e7d7a03",
+    "runtimeDependencyCount": 55,
+    "changesDuringExecution": []
+  },
+  "frozenHashes": {
+    "dracula-mirror-ritual.cjs": "58f14f27c2e9ccf5d9dfbdcb70f763317e143b778b4a5eb9be621c6a470bcef7",
+    "dracula-mirror-ritual.json": "3defcf6b7c1db42ce5ce474186f34522a09b87bc8eb31461766d88810845ab50",
+    "dracula-mirror-ritual.test.cjs": "2b0b4f26de54ab93c7c268e08e1b3f4fe23373cacf055c0800a5e41e89aae545"
+  },
+  "limits": [
+    "Isolated implementation and a real ContentRuntime snapshot smoke only; H6-01 scenario/item/HTTP/phone/checkpoint consumers not wired.",
+    "Further independent Sol review required; no Grok/full-haunt/physical-AR claim."
+  ]
+}

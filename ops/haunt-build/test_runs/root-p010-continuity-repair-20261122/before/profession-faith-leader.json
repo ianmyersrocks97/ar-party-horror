@@ -1,0 +1,39 @@
+{
+  "schema": "haunt-profession/faith-leader/1",
+  "professionId": "profession-91",
+  "name": "Faith Leader",
+  "sourceStatus": "USER_LOCKED_2026-11-10",
+  "source": {
+    "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "rows": [
+      { "line": 1081, "rowSha256": "73bf77df239d2fbfea5aff8e7aacf4df99920006356dd4f676f34efb941bb7ae", "text": "| 91. Faith Leader | **Pastoral Care** — hold on a teammate for 3s to restore +10 Sanity to them (you counsel them through the fear). | **Pastoral Care** — hold on a teammate for 3s to restore +20 Sanity to them. | **Pastoral Care** — hold on a teammate for 3s to restore +30 Sanity and clear one fear or curse on them. | A Sanity healer with hands, not items: the Faith Leader is the party's walking medicine cabinet for fear. |" },
+      { "line": 1197, "rowSha256": "193cef08ad5aca4d3ab0b1dff2dd66774a71f4b4baa6355ab649d00779ec506c", "text": "37. **All 300 passives USER-LOCKED 2026-11-10 (approved, conditional on no movement/player-speed buffs — verified, see lock 38).** Karen's base purse passive was already user-locked. The CEO structure is REPLACED (see §61 note 2026-11-10) — the old salary-list version no longer stands." },
+      { "line": 1198, "rowSha256": "3521be51f809a2bef003d888bdd9ff301624bc1e4f41c8bf92741c7bb246255e", "text": "38. **Movement-speed ban conversions (2026-11-09, user-locked):** Barista, Mailman, Actor, Foster Parent converted to item-use speed — see combat file §14 conversion table. Delivery Driver Shortcut reviewed and kept (a node jump, not a speed buff); its silent-move question stays open (see lock 18). Base channel times, interrupt rules, and use-speed stacking are DRAFT in combat file §6.5. **VERIFICATION 2026-11-10 (approval condition checked):** grep across all 300 passives for move/speed/sprint/walk/faster/slower/quick found NO passive that buffs movement or player speed. Delivery Driver Shortcut and Plumber vent travel are node jumps (instant relocation), not speed buffs — already reviewed and kept (combat §14). Basement Boy \"Sanity drain slower\" is a Sanity-drain rate; Nurse \"recovers faster\" is a recovery rate; dodge bonuses (Physical Therapist, Gamer, Roofer) are dodge chance, not movement. No conversions were needed — the condition is met." }
+    ],
+    "historicalLabelNote": { "line": 1194, "rowSha256": "c08c98a2fd3a9722c60afe4abe6ced26783b4e42fa8f7a2038e9a7e3e112dcea", "interpretation": "Historical question about one generic Faith Leader label is documentary context. Keep the existing canonical shared profession; do not split or block the source-defined mechanics." }
+  },
+  "implementedTierFacts": [
+    { "tier": 1, "ability": "Pastoral Care", "holdMs": 3000, "sanityDelta": 10, "clearOne": null },
+    { "tier": 2, "ability": "Pastoral Care", "holdMs": 3000, "sanityDelta": 20, "clearOne": null },
+    { "tier": 3, "ability": "Pastoral Care", "holdMs": 3000, "sanityDelta": 30, "clearOne": ["fear", "curse"] }
+  ],
+  "sourceBoundaries": {
+    "noCooldownOrCost": true,
+    "noUseLimit": true,
+    "noSelfOrPartyTarget": true,
+    "downedConnectedRecipientAllowedWithoutRevive": true,
+    "clearExactlyOneFearOrCurseOnlyAtTier3": true,
+    "noPanicOrOtherAfflictionExpansion": true
+  },
+  "devPolicies": {
+    "touch": "A trusted simulated same-anchor hold on a distinct connected teammate; actor and target must resolve to the same current anchor in the same physical room.",
+    "actorEligibility": "Selected profession-91 tier 1..3; connected, living and able to act. If a matching active Web encounter exists, actor must be FREE.",
+    "recipientEligibility": "Connected teammate; Health may be zero and is never changed. Recipient need not hold input or be FREE.",
+    "repeatability": "Every fresh valid completed native hold may apply; no source-defined cooldown or budget is added.",
+    "t3StatusOrder": "At completion, choose one current active record from worldEffects.statuses before statusCleanseItems.statuses, preserving array order within each. If none is active, still apply +30 Sanity and clear none.",
+    "healing": "Cap recipient Sanity at 100; Health is unchanged and item/food/medicine bonuses are not applied."
+  },
+  "consumerStatus": "ISOLATED_MODULE_PENDING_RUNTIME_REGISTRY_CHECKPOINT_AND_PHONE_CONSUMERS",
+  "availableTiers": []
+}

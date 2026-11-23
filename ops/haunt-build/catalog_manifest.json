@@ -1,9 +1,9 @@
 {
   "schema": "haunt-build/1",
-  "at": 1795337519.5147445,
+  "at": 1795341651.0192912,
   "root": "D:\\AR-Party-Horror",
   "branch": "build/haunt-full-roster-20261121",
-  "commit": "591ab7ae9226940f48780786426a901da78760bd",
+  "commit": "8226233c2614c7cc9a1976ac1477ae4341eae35b",
   "entries": [
     {
       "id": "D01",
@@ -47,7 +47,7 @@
         },
         "status": "DRAFT proposal"
       },
-      "implementation_ref": null,
+      "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D01",
       "runtime_id": "D01",
       "status": "DISCOVERED",
       "requirement_tests": [],
@@ -18469,7 +18469,7 @@
         },
         "status": "DRAFT"
       },
-      "implementation_ref": null,
+      "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D203",
       "runtime_id": "D203",
       "status": "DISCOVERED",
       "requirement_tests": [],
@@ -24931,7 +24931,7 @@
         },
         "status": "DRAFT"
       },
-      "implementation_ref": null,
+      "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D259",
       "runtime_id": "D259",
       "status": "DISCOVERED",
       "requirement_tests": [],
@@ -51982,7 +51982,7 @@
       "requirements": {
         "source_text": "- **Canonical boss:** M27 hulking werewolf (Lycaon / Fenrir) as the boss form, with M28 mid-transformation werewolf as the traitor player's transforming form, H6-03. Alternates: Dracula count (H6-01, A1 Powerful Roamer), Camazotz bat-vampire (H6-02). **Variant:** (a) one big guy + A10 Transformation layer (the traitor transforms; the pack can turn players).\n- **Behaviour / phases (R3 H6):** Phase 1 — the fastest chase: the werewolf sprints on any loud noise (Noise Dash, M-16: absorbs 3 noise pings, then dashes in a straight line node-to-node, loud ~10m); counterplay is silence + hiding, not outrunning; Fear Glow (M-36): a panicked/low-sanity player glows in AR to the monster — calm down by holding still/hiding; Dread Field (M-01) is largest here. Phase 2 — the turn: the traitor (M28 form) can turn a second player — only if the traitor completes a turn objective (logged); Marked (M-15): the boss watches a player for 5s, they become Marked — take +1 damage if tagged next (DRAFT). The pack grows; the team shrinks. Phase 3 — restraint / the stake: win by restraint — silver-stun (threshold stun, silver is the stun condition, not just damage) → Singing Bowl D72 ring (calm, clears fake noise, +20 Sanity DRAFT) → two teammates hold him (hold-down grapple 1s + hold 3s DRAFT, C4) until the dawn timer ends; if the hold breaks, he rises and the count resets. Alternate win: silver-stake him (3 silver hits while stunned, DRAFT). Dracula variant (H6-01): banish by Crucifix + Holy Water at a mirror anchor, or survive until dawn (timer 20 min DRAFT). Camazotz variant (H6-02): light ritual at the vent — one player holds light on him 3s × 3, while teammates stay silent (any scream resets the count — logged) and hold off bat swarms.\n- **Teamwork roles (R3 H6, simultaneous):** Silver-stunner (threshold stun with silver) + Calmer (Singing Bowl D72 ring, use/activate 3s default; must land while he is stunned) + Holders ×2 (grapple 1s + hold 3s DRAFT until dawn; grapple = hold on the monster in camera, close, Might check — push back 1 node, costs 10 Health if you fail, DRAFT; only Might 6+ players, once per monster per haunt) + Light-holder (H6-02: 3s × 3) + Silent team (H6-02) + Bride-watchers (H6-01: spot the bride — she moves differently at a mirror; Knowledge helps)."
       },
-      "implementation_ref": null,
+      "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#H6-01.dracula",
       "runtime_id": "H6-01",
       "status": "DISCOVERED",
       "requirement_tests": [],

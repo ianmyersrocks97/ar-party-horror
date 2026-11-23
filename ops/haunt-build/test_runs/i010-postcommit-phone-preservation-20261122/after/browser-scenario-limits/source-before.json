@@ -1,0 +1,42 @@
+﻿[
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "B6D960EB9832B14C648AE7F6EFE0644C0647F845FECBFE90305CE2D9047AC798",
+        "Path":  "D:\\AR-Party-Horror\\gameplay-dev\\minotaur-scene\\sandbox\\content\\app.mjs"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "0C4ABBFA354FC509819C44A87D28D5E18ACEF01798ECD02303DE61FB37B921CF",
+        "Path":  "D:\\AR-Party-Horror\\gameplay-dev\\minotaur-scene\\sandbox\\content\\catalog.cjs"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "10AB0A3B409B259BB8AEFEF5CE3D67E2B4E8247F4D156EA773BBB428D8851C57",
+        "Path":  "D:\\AR-Party-Horror\\gameplay-dev\\minotaur-scene\\sandbox\\content\\runtime.cjs"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "E60A1BA26963FAE6A1D44C0DF27FDBD1A902172522A19E9EFA0DB8C35D3675A0",
+        "Path":  "D:\\AR-Party-Horror\\gameplay-dev\\minotaur-scene\\sandbox\\content\\world-runtime.cjs"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "F16AC0734E24163E676927EA0993EA6D2F992BE138EF50B7A9537442DA3C35DA",
+        "Path":  "D:\\AR-Party-Horror\\gameplay-dev\\minotaur-scene\\sandbox\\content\\web-haunts.cjs"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "B03555635958C27C24D28E9787E041C5A7246A9D4CEA40889CA662E04D3FB07D",
+        "Path":  "D:\\AR-Party-Horror\\gameplay-dev\\minotaur-scene\\sandbox\\content\\haunt-handlers.cjs"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "23DAFF906442C2AC5346F27B539C132BB403A52B765377C5D482CD0D888B9089",
+        "Path":  "D:\\AR-Party-Horror\\gameplay-dev\\minotaur-scene\\sandbox\\content\\index.html"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "7991A5EA9FF3CF424109B314A28FE72AB18F9F57EF9CE6619DADEF5D976BFAC3",
+        "Path":  "D:\\AR-Party-Horror\\gameplay-dev\\minotaur-scene\\server.cjs"
+    }
+]

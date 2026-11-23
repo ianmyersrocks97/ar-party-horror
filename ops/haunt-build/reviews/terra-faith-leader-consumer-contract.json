@@ -1,0 +1,78 @@
+{
+    "schema":  "haunt-build/terra-faith-leader-consumer-contract/1",
+    "workspace":  "D:/AR-Party-Horror",
+    "branch":  "build/haunt-full-roster-20261121",
+    "head":  "8226233c2614c7cc9a1976ac1477ae4341eae35b",
+    "scope":  "Read-only design; isolated module under repair and not accepted for consumer promotion. H010 frozen. Hashes are point-in-time observations.",
+    "source":  {
+                   "rowSha256":  "73bf77df239d2fbfea5aff8e7aacf4df99920006356dd4f676f34efb941bb7ae",
+                   "path":  "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+                   "facts":  "Pastoral Care: hold teammate 3s, T1/T2/T3 restore 10/20/30 Sanity; T3 clears one fear or curse. Source lock and historical generic-label note distinguished in Sol source contract.",
+                   "policy":  "Same authoritative anchor and connected recipient are DEV simulated touch policy. Downed connected recipient eligible. No self target, cost, cooldown, budget, HP change or physical AR claim.",
+                   "line":  1081
+               },
+    "observed":  [
+                     "runtime.cjs begin:30 accepts fixed roleNode only; renew/release:31-32 and confirm:44 use native identity; command:83 ticks before dispatch, seen ledger normally written after dispatch. Tick:39 expires at now \u003e= lastAt+1500.",
+                     "Module exports setup, begin, observe, interrupt, confirm, snapshot, validateState, reset. WeakMap tokens are private. Completed receipt synthetic commandId derives from state/generation/actor/target/hold but does not contain authenticated begin/confirm signatures. validateState supports explicit savedAt; omitted savedAt samples clock. Snapshot intentionally returns unavailable.",
+                     "Runtime snapshot:15 ticks and replaces cached player capacity, ability, availableTiers, professionActions, world; full player JSON fingerprints would spuriously cancel polling.",
+                     "Checkpoint pack ticks and samples savedAt; restore disconnects players and cancels holds. No current P010 validation or receipt-to-command authentication. World publicSnapshot requires raw ledger and event redaction.",
+                     "Existing app pointer hold renews and confirms every 350ms; releases on pointer/blur/visibility changes. Current enablement only understands fixed objective.roles."
+                 ],
+    "proposedPaths":  [
+                          "NEW content/profession-faith-leader-runtime.cjs and focused test for private tokens and authenticated provenance",
+                          "content/runtime.cjs for lifecycle, dynamic hold routing, command guards and interruptions",
+                          "content/profession-registry.cjs, tier-runtime.cjs, catalog.cjs and progression as needed for genuine P91 tier and profile gates",
+                          "content/session-checkpoints.cjs for explicit savedAt validation and completed authenticated receipts",
+                          "content/world-runtime.cjs for privacy and actor/recipient projection",
+                          "content/app.mjs and index.html for native hold target/progress; focused runtime, HTTP, checkpoint and 390px tests; change only affected count assertions"
+                      ],
+    "lifecycle":  [
+                      "Capture authority before first tick/clock: runtime, state, room, players, objective, holds, actor/target identities, generation, phase, frame/revision and authenticated inbound command. Revalidate after callbacks, preserve legitimate external changes; use actual runtime for WeakMap APIs.",
+                      "Resolve pastoral-care:\u003ctargetId\u003e through authoritative map, distinct connected teammate at same canonical anchor. Gate actual selected P91 and server-unlocked available tier; actor living/FREE, recipient can be downed or holding another role.",
+                      "Validated begin replaces actor own native hold; create valid positive sequence and holdId then module.begin and retain opaque token keyed by actor/hold identity. Ledger authenticated begin signature before fallible observer/snapshot.",
+                      "Observe before/after renew and tick/clock; exact 1500ms exclusive lease and 3000ms duration with no item speed modifier. Confirm atomically commits result then ledger authenticated confirm signature and result before callbacks/events/snapshot. Same signature retry returns saved result; mismatch rejects.",
+                      "Release/replacement of LEADER own hold revokes that leader attempt. TARGET beginning an unrelated same-node hold must not interrupt counseling. Never wire generic cancel(id) unconditionally to participant-wide interrupt. Explicit participant movement, relevant damage, disconnect and real interruptions revoke all affected attempts.",
+                      "Observe actor and target around movement, damage including World/contact/item paths, disconnect/death, actor FREE transitions, phase, STOP/reset, room/session replacement and native expiry. Away-and-return cannot recover. Ordinary status updates, polling and monster movement must not falsely revoke.",
+                      "Module current byActor map stores actor and target and can overwrite entries; interrupt scans all attempts. Adapter must track independent tokens, avoid invented target exclusivity and test concurrent counseling with repaired module."
+                  ],
+    "persistence":  [
+                        "Save completed receipts and matching authenticated begin/confirm signatures and results only; never restore active holds, tokens, selection or gesture progress. Preserve input watermark or equivalent anti-replay.",
+                        "Call validateState(rt,value,savedAt) with exact savedAt before restore mutation. Cross-check every receipt with matching authenticated begin and confirm signatures, run/generation/phase/room, actor, target, role, holdId and seq. Reject duplicates, absent signatures, mismatches, future or foreign records; validate all before restoring. Historical target current Sanity/status may legitimately differ.",
+                        "Module synthetic commandId is not authenticated command ID and does not carry signatures. Add adapter-owned provenance mapping, or request minimal API extension if atomic correspondence cannot be proven. Trusted saved JSON provides consistency, not cryptographic proof. Explicit Save preserves only saved completions; no unsaved crash durability.",
+                        "STOP/reset revokes pending capabilities; phase transitions must retain appropriate completed retry protection without invented budget. Cold manager eviction and reconnect restore saved retry protection, never live attempts."
+                    ],
+    "privacyUI":  [
+                      "Strip raw professionFaithLeader ledger, opaque tokens and provenance from anonymous/third-party state; events visible only to actor and authorized recipient. Current epoch required.",
+                      "P91 target chooser selects distinct connected teammate at same anchor, including downed; dynamic role uses existing native hold, accessible keyboard/pointer release, visible simulated touch and 3s wording. Never instant ability or physical-touch claim.",
+                      "Polling and cached view updates do not cancel. Expose minimum own/recipient progress and result; do not leak private status to others."
+                  ],
+    "tests":  [
+                  "Both rooms all tiers 2999/3000 and lease 1499/1500, advancing clocks, cap100, fresh repeat and same-command retry, no cost or HP changes.",
+                  "T3 chooses exactly one active current fear/curse across World and Cleanse; no-status healing, expired/foreign/panic exclusion and readonly atomic failure.",
+                  "Actor/target move, damage, disconnect, actor FREE, STOP/reset, phase/state/generation/clock replacement, away-and-return; target unrelated same-node hold remains valid; polling and monster roaming positive.",
+                  "Multiple simultaneous independent attempts, leader replacement and no invented target exclusivity; verify module after repair.",
+                  "Lost response after commit, ledger before observer, tampered or missing begin/confirm provenance, wrong generation, future savedAt, disk Save/evict/reconnect, no live restore and no duplicate heal.",
+                  "HTTP actor/recipient/peer/anonymous/stale-epoch privacy; both 390px actual native UI paths and adjacent existing hold/Web/status/H010 regressions with historical evidence preserved."
+              ],
+    "blockers":  [
+                     "P010 lease/callback/reset repair and independent retest pending; no tier promotion from this document.",
+                     "Dynamic trusted role and authenticated saved provenance are missing consumer mechanisms; current synthetic receipt identifier alone does not bind authenticated command signatures.",
+                     "All three tier values are source specified; deterministic ordering and simulated same-anchor are implementation policies."
+                 ],
+    "observedHashes":  {
+                           "ops/haunt-build/reviews/sol-p010-faith-leader-source-contract.json":  "7867a2e076819be40f6e2662d6cf7076275e57fa8aca45a83c4b78eecfeb405c",
+                           "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md":  "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+                           "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs":  "69c08ed23abf6d2ab5a06fe854f4e5f135884a4f6ed7344625dec927f2eddd18",
+                           "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json":  "5bb932eee4a75ac18e51bc85b14e880045c24574e405e0b61b887e268b674bf7",
+                           "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs":  "dc251a0ce578099d3c0cd1ab5780b8ecdb17059229f2acdc5d043201736f09b5",
+                           "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs":  "cd368b0079928a07de35fe4e5a9d513ed3cab1adea91dfe0f0504d25dcaf63e7",
+                           "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs":  "04625586ac12fe96cbb55c69a5d8bffc9fb02b7242822d4aa98b4663be0ef553",
+                           "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs":  "be5e433eb51d51a8d08a8a8e1b2c1256b7d62aea114c4e2ccf83b02b0bebdd60",
+                           "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs":  "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+                           "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs":  "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+                           "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs":  "e0c94b6791fb34cfcd304b6b900e907c18611cc456209b953ac5371cdb2998e3",
+                           "gameplay-dev/minotaur-scene/sandbox/content/app.mjs":  "2f5e042435702ba70e6f8b0c81b29db8e6ac442869627674dae4aeb0d29e60ad",
+                           "gameplay-dev/minotaur-scene/sandbox/content/index.html":  "b286f01c1a32458d7da114c5ac4d11747c2f22bf9589f967d977622b475070fa"
+                       },
+    "limitations":  "No source edits, gameplay execution, server, queue or commit changes; no actual consumer, physical phone, live deployment, full-haunt or Grok acceptance claim."
+}

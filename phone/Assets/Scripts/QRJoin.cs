@@ -1,8 +1,9 @@
 using UnityEngine;
 using System.Threading.Tasks;
 using ZXing;
-using ZXing.QrCode;
+using ZXing.Common;
 using System.Collections;
+using System.Collections.Generic;
 
 public class QRJoin : MonoBehaviour
 {
@@ -12,7 +13,7 @@ public class QRJoin : MonoBehaviour
     public bool useFrontCamera = false;
 
     private WebCamTexture webcamTexture;
-    private IBarcodeReader<Color32> barcodeReader;
+    private IBarcodeReader barcodeReader;
     private bool isScanning = false;
     private Coroutine scanCoroutine;
 
@@ -24,14 +25,15 @@ public class QRJoin : MonoBehaviour
 
     private void Awake()
     {
-        barcodeReader = new BarcodeReader<Color32>
+        barcodeReader = new BarcodeReader
         {
             AutoRotate = true,
-            Options = new QrCodeDecodingOptions
+            Options = new DecodingOptions
             {
                 TryHarder = true,
                 PureBarcode = false,
-                TryInverted = true
+                TryInverted = true,
+                PossibleFormats = new List<BarcodeFormat> { BarcodeFormat.QR_CODE }
             }
         };
     }

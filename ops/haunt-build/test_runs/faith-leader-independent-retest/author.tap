@@ -1,0 +1,112 @@
+TAP version 13
+# Subtest: P91 facts and locked provenance match exact UTF-8 source rows
+ok 1 - P91 facts and locked provenance match exact UTF-8 source rows
+  ---
+  duration_ms: 3.6471
+  type: 'test'
+  ...
+# Subtest: all source tiers require a full 3000ms teammate hold and cap Sanity at 100 in both rooms
+ok 2 - all source tiers require a full 3000ms teammate hold and cap Sanity at 100 in both rooms
+  ---
+  duration_ms: 14.9682
+  type: 'test'
+  ...
+# Subtest: each fresh native hold can heal again without a source-invented cooldown or use budget
+ok 3 - each fresh native hold can heal again without a source-invented cooldown or use budget
+  ---
+  duration_ms: 2.6839
+  type: 'test'
+  ...
+# Subtest: wrong class/tier, self, disconnected recipient, foreign room and dead actor reject at begin
+ok 4 - wrong class/tier, self, disconnected recipient, foreign room and dead actor reject at begin
+  ---
+  duration_ms: 3.4882
+  type: 'test'
+  ...
+# Subtest: active matching Web status requires the leader FREE but does not require teammate FREE
+ok 5 - active matching Web status requires the leader FREE but does not require teammate FREE
+  ---
+  duration_ms: 2.2552
+  type: 'test'
+  ...
+# Subtest: same current anchor is accepted; invalid aliases and different positions reject
+ok 6 - same current anchor is accepted; invalid aliases and different positions reject
+  ---
+  duration_ms: 2.6099
+  type: 'test'
+  ...
+# Subtest: move-away interruption remains invalid after returning to the original anchor
+ok 7 - move-away interruption remains invalid after returning to the original anchor
+  ---
+  duration_ms: 0.6702
+  type: 'test'
+  ...
+# Subtest: native hold identity, sequence, timestamp, lease and reset failures do not heal
+ok 8 - native hold identity, sequence, timestamp, lease and reset failures do not heal
+  ---
+  duration_ms: 3.5024
+  type: 'test'
+  ...
+# Subtest: counterfeit token, future/negative timestamps and backwards clock cannot produce a receipt
+ok 9 - counterfeit token, future/negative timestamps and backwards clock cannot produce a receipt
+  ---
+  duration_ms: 2.3224
+  type: 'test'
+  ...
+# Subtest: T3 selects one current active status at completion across stores and leaves all other records untouched
+ok 10 - T3 selects one current active status at completion across stores and leaves all other records untouched
+  ---
+  duration_ms: 2.0667
+  type: 'test'
+  ...
+# Subtest: T3 completion-time selection ignores expired, wrong-phase, wrong-room and non-fear/curse records
+ok 11 - T3 completion-time selection ignores expired, wrong-phase, wrong-room and non-fear/curse records
+  ---
+  duration_ms: 1.3846
+  type: 'test'
+  ...
+# Subtest: status arriving during hold is selected at commit, while exact-expiry status is inactive
+ok 12 - status arriving during hold is selected at commit, while exact-expiry status is inactive
+  ---
+  duration_ms: 3.682
+  type: 'test'
+  ...
+# Subtest: T3 at Sanity cap still clears one, and no-status path still restores source Sanity
+ok 13 - T3 at Sanity cap still clears one, and no-status path still restores source Sanity
+  ---
+  duration_ms: 2.8048
+  type: 'test'
+  ...
+# Subtest: read-only status or receipt destinations reject atomically without healing
+ok 14 - read-only status or receipt destinations reject atomically without healing
+  ---
+  duration_ms: 2.8658
+  type: 'test'
+  ...
+# Subtest: callback clock mutation is revalidated and status changes are read after the final clock sample
+ok 15 - callback clock mutation is revalidated and status changes are read after the final clock sample
+  ---
+  duration_ms: 2.0458
+  type: 'test'
+  ...
+# Subtest: duplicate confirmation is idempotent, token stays opaque, and reset preserves committed receipts
+ok 16 - duplicate confirmation is idempotent, token stays opaque, and reset preserves committed receipts
+  ---
+  duration_ms: 2.4318
+  type: 'test'
+  ...
+# Subtest: checkpoint validation and own-only snapshots are detached, pure and redact other players
+ok 17 - checkpoint validation and own-only snapshots are detached, pure and redact other players
+  ---
+  duration_ms: 1.2386
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 152.4498

@@ -1,0 +1,990 @@
+TAP version 13
+# Subtest: RESIDUAL lease observation is not a native renewal minotaur-room-a
+not ok 1 - RESIDUAL lease observation is not a native renewal minotaur-room-a
+  ---
+  duration_ms: 10.3507
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\faith-leader-independent-retest\\residual-probe.cjs:7:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    ... Skipped lines
+    
+      [
+        {
+          committed: true,
+          renewalAt: 2499,
+          renewed: true,
+    ...
+        {
+    +     committed: true,
+    -     committed: false,
+          renewalAt: 2500,
+    +     renewed: true,
+    +     sanity: 70
+    -     renewed: false,
+    -     sanity: 40
+        },
+        {
+    +     committed: true,
+    -     committed: false,
+          renewalAt: 2501,
+    +     renewed: true,
+    +     sanity: 70
+    -     renewed: false,
+    -     sanity: 40
+        }
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      renewalAt: 2499
+      renewed: true
+      committed: true
+      sanity: 70
+    1:
+      renewalAt: 2500
+      renewed: false
+      committed: false
+      sanity: 40
+    2:
+      renewalAt: 2501
+      renewed: false
+      committed: false
+      sanity: 40
+  actual:
+    0:
+      renewalAt: 2499
+      renewed: true
+      committed: true
+      sanity: 70
+    1:
+      renewalAt: 2500
+      renewed: true
+      committed: true
+      sanity: 70
+    2:
+      renewalAt: 2501
+      renewed: true
+      committed: true
+      sanity: 70
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\faith-leader-independent-retest\residual-probe.cjs:7:521)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.start (node:internal/test_runner/test:1242:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: RESIDUAL throw cleanup covers live eligibility and native scalar predicate minotaur-room-a
+not ok 2 - RESIDUAL throw cleanup covers live eligibility and native scalar predicate minotaur-room-a
+  ---
+  duration_ms: 36.3278
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\faith-leader-independent-retest\\residual-probe.cjs:8:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   {
+    +     field: 'actor-node',
+    +     sanity: 70,
+    +     stage: 'confirm'
+    +   },
+    +   {
+    +     field: 'target-node',
+    +     sanity: 70,
+    +     stage: 'confirm'
+    +   },
+    +   {
+    +     field: 'actor-connected',
+    +     sanity: 70,
+    +     stage: 'confirm'
+    +   },
+    +   {
+    +     field: 'actor-health',
+    +     sanity: 70,
+    +     stage: 'confirm'
+    +   },
+    +   {
+    +     field: 'actor-class',
+    +     sanity: 70,
+    +     stage: 'confirm'
+    +   },
+    +   {
+    +     field: 'actor-tier',
+    +     sanity: 70,
+    +     stage: 'confirm'
+    +   },
+    +   {
+    +     field: 'hold-role',
+    +     sanity: 70,
+    +     stage: 'confirm'
+    +   },
+    +   {
+    +     field: 'hold-seq',
+    +     sanity: 70,
+    +     stage: 'confirm'
+    +   },
+    +   {
+    +     field: 'hold-start',
+    +     sanity: 70,
+    +     stage: 'confirm'
+    +   },
+    +   {
+    +     field: 'hold-node',
+    +     sanity: 70,
+    +     stage: 'confirm'
+    +   },
+    +   {
+    +     field: 'actor-node',
+    +     sanity: 70,
+    +     stage: 'observe'
+    +   },
+    +   {
+    +     field: 'target-node',
+    +     sanity: 70,
+    +     stage: 'observe'
+    +   },
+    +   {
+    +     field: 'actor-connected',
+    +     sanity: 70,
+    +     stage: 'observe'
+    +   },
+    +   {
+    +     field: 'actor-health',
+    +     sanity: 70,
+    +     stage: 'observe'
+    +   },
+    +   {
+    +     field: 'actor-class',
+    +     sanity: 70,
+    +     stage: 'observe'
+    +   },
+    +   {
+    +     field: 'actor-tier',
+    +     sanity: 70,
+    +     stage: 'observe'
+    +   },
+    +   {
+    +     field: 'hold-role',
+    +     sanity: 70,
+    +     stage: 'observe'
+    +   },
+    +   {
+    +     field: 'hold-seq',
+    +     sanity: 70,
+    +     stage: 'observe'
+    +   },
+    +   {
+    +     field: 'hold-start',
+    +     sanity: 70,
+    +     stage: 'observe'
+    +   },
+    +   {
+    +     field: 'hold-node',
+    +     sanity: 70,
+    +     stage: 'observe'
+    +   },
+    +   {
+    +     field: 'actor-node',
+    +     sanity: 70,
+    +     stage: 'begin'
+    +   },
+    +   {
+    +     field: 'target-node',
+    +     sanity: 70,
+    +     stage: 'begin'
+    +   },
+    +   {
+    +     field: 'actor-connected',
+    +     sanity: 70,
+    +     stage: 'begin'
+    +   },
+    +   {
+    +     field: 'actor-health',
+    +     sanity: 70,
+    +     stage: 'begin'
+    +   },
+    +   {
+    +     field: 'actor-class',
+    +     sanity: 70,
+    +     stage: 'begin'
+    +   },
+    +   {
+    +     field: 'actor-tier',
+    +     sanity: 70,
+    +     stage: 'begin'
+    +   },
+    +   {
+    +     field: 'hold-role',
+    +     sanity: 70,
+    +     stage: 'begin'
+    +   },
+    +   {
+    +     field: 'hold-seq',
+    +     sanity: 70,
+    +     stage: 'begin'
+    +   },
+    +   {
+    +     field: 'hold-start',
+    +     sanity: 70,
+    +     stage: 'begin'
+    +   },
+    +   {
+    +     field: 'hold-node',
+    +     sanity: 70,
+    +     stage: 'begin'
+    +   },
+    +   {
+    +     field: 'phase',
+    +     sanity: 70,
+    +     stage: 'begin'
+    +   }
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      stage: 'confirm'
+      field: 'actor-node'
+      sanity: 70
+    1:
+      stage: 'confirm'
+      field: 'target-node'
+      sanity: 70
+    2:
+      stage: 'confirm'
+      field: 'actor-connected'
+      sanity: 70
+    3:
+      stage: 'confirm'
+      field: 'actor-health'
+      sanity: 70
+    4:
+      stage: 'confirm'
+      field: 'actor-class'
+      sanity: 70
+    5:
+      stage: 'confirm'
+      field: 'actor-tier'
+      sanity: 70
+    6:
+      stage: 'confirm'
+      field: 'hold-role'
+      sanity: 70
+    7:
+      stage: 'confirm'
+      field: 'hold-seq'
+      sanity: 70
+    8:
+      stage: 'confirm'
+      field: 'hold-start'
+      sanity: 70
+    9:
+      stage: 'confirm'
+      field: 'hold-node'
+      sanity: 70
+    10:
+      stage: 'observe'
+      field: 'actor-node'
+      sanity: 70
+    11:
+      stage: 'observe'
+      field: 'target-node'
+      sanity: 70
+    12:
+      stage: 'observe'
+      field: 'actor-connected'
+      sanity: 70
+    13:
+      stage: 'observe'
+      field: 'actor-health'
+      sanity: 70
+    14:
+      stage: 'observe'
+      field: 'actor-class'
+      sanity: 70
+    15:
+      stage: 'observe'
+      field: 'actor-tier'
+      sanity: 70
+    16:
+      stage: 'observe'
+      field: 'hold-role'
+      sanity: 70
+    17:
+      stage: 'observe'
+      field: 'hold-seq'
+      sanity: 70
+    18:
+      stage: 'observe'
+      field: 'hold-start'
+      sanity: 70
+    19:
+      stage: 'observe'
+      field: 'hold-node'
+      sanity: 70
+    20:
+      stage: 'begin'
+      field: 'actor-node'
+      sanity: 70
+    21:
+      stage: 'begin'
+      field: 'target-node'
+      sanity: 70
+    22:
+      stage: 'begin'
+      field: 'actor-connected'
+      sanity: 70
+    23:
+      stage: 'begin'
+      field: 'actor-health'
+      sanity: 70
+    24:
+      stage: 'begin'
+      field: 'actor-class'
+      sanity: 70
+    25:
+      stage: 'begin'
+      field: 'actor-tier'
+      sanity: 70
+    26:
+      stage: 'begin'
+      field: 'hold-role'
+      sanity: 70
+    27:
+      stage: 'begin'
+      field: 'hold-seq'
+      sanity: 70
+    28:
+      stage: 'begin'
+      field: 'hold-start'
+      sanity: 70
+    29:
+      stage: 'begin'
+      field: 'hold-node'
+      sanity: 70
+    30:
+      stage: 'begin'
+      field: 'phase'
+      sanity: 70
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\faith-leader-independent-retest\residual-probe.cjs:8:1701)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: RESIDUAL begin cannot cross reset callback with old native input minotaur-room-a
+not ok 3 - RESIDUAL begin cannot cross reset callback with old native input minotaur-room-a
+  ---
+  duration_ms: 3.163
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\faith-leader-independent-retest\\residual-probe.cjs:9:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   {
+    +     committed: true,
+    +     prior: false,
+    +     sanity: 70
+    +   },
+    +   {
+    +     committed: true,
+    +     prior: true,
+    +     sanity: 70
+    +   }
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      prior: false
+      committed: true
+      sanity: 70
+    1:
+      prior: true
+      committed: true
+      sanity: 70
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\faith-leader-independent-retest\residual-probe.cjs:9:537)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: RESIDUAL failed duplicate begin also revokes changed authority on clock return minotaur-room-a
+not ok 4 - RESIDUAL failed duplicate begin also revokes changed authority on clock return minotaur-room-a
+  ---
+  duration_ms: 1.5996
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\faith-leader-independent-retest\\residual-probe.cjs:10:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+    +   committed: true,
+    +   sanity: 70
+    -   committed: false,
+    -   sanity: 40
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    committed: false
+    sanity: 40
+  actual:
+    committed: true
+    sanity: 70
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\faith-leader-independent-retest\residual-probe.cjs:10:332)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: positive harmless clock failure makes no mutation and fresh gesture works minotaur-room-a
+ok 5 - positive harmless clock failure makes no mutation and fresh gesture works minotaur-room-a
+  ---
+  duration_ms: 1.8739
+  type: 'test'
+  ...
+# Subtest: positive completed retry needs no held input; reset keeps history and allows fresh gesture minotaur-room-a
+ok 6 - positive completed retry needs no held input; reset keeps history and allows fresh gesture minotaur-room-a
+  ---
+  duration_ms: 2.044
+  type: 'test'
+  ...
+# Subtest: positive read validation cannot contaminate live clock/cache and final statuses replace freely minotaur-room-a
+ok 7 - positive read validation cannot contaminate live clock/cache and final statuses replace freely minotaur-room-a
+  ---
+  duration_ms: 1.5875
+  type: 'test'
+  ...
+# Subtest: RESIDUAL lease observation is not a native renewal minotaur-room-b
+not ok 8 - RESIDUAL lease observation is not a native renewal minotaur-room-b
+  ---
+  duration_ms: 3.299
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\faith-leader-independent-retest\\residual-probe.cjs:7:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    ... Skipped lines
+    
+      [
+        {
+          committed: true,
+          renewalAt: 2499,
+          renewed: true,
+    ...
+        {
+    +     committed: true,
+    -     committed: false,
+          renewalAt: 2500,
+    +     renewed: true,
+    +     sanity: 70
+    -     renewed: false,
+    -     sanity: 40
+        },
+        {
+    +     committed: true,
+    -     committed: false,
+          renewalAt: 2501,
+    +     renewed: true,
+    +     sanity: 70
+    -     renewed: false,
+    -     sanity: 40
+        }
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      renewalAt: 2499
+      renewed: true
+      committed: true
+      sanity: 70
+    1:
+      renewalAt: 2500
+      renewed: false
+      committed: false
+      sanity: 40
+    2:
+      renewalAt: 2501
+      renewed: false
+      committed: false
+      sanity: 40
+  actual:
+    0:
+      renewalAt: 2499
+      renewed: true
+      committed: true
+      sanity: 70
+    1:
+      renewalAt: 2500
+      renewed: true
+      committed: true
+      sanity: 70
+    2:
+      renewalAt: 2501
+      renewed: true
+      committed: true
+      sanity: 70
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\faith-leader-independent-retest\residual-probe.cjs:7:521)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: RESIDUAL throw cleanup covers live eligibility and native scalar predicate minotaur-room-b
+not ok 9 - RESIDUAL throw cleanup covers live eligibility and native scalar predicate minotaur-room-b
+  ---
+  duration_ms: 31.6515
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\faith-leader-independent-retest\\residual-probe.cjs:8:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   {
+    +     field: 'actor-node',
+    +     sanity: 70,
+    +     stage: 'confirm'
+    +   },
+    +   {
+    +     field: 'target-node',
+    +     sanity: 70,
+    +     stage: 'confirm'
+    +   },
+    +   {
+    +     field: 'actor-connected',
+    +     sanity: 70,
+    +     stage: 'confirm'
+    +   },
+    +   {
+    +     field: 'actor-health',
+    +     sanity: 70,
+    +     stage: 'confirm'
+    +   },
+    +   {
+    +     field: 'actor-class',
+    +     sanity: 70,
+    +     stage: 'confirm'
+    +   },
+    +   {
+    +     field: 'actor-tier',
+    +     sanity: 70,
+    +     stage: 'confirm'
+    +   },
+    +   {
+    +     field: 'hold-role',
+    +     sanity: 70,
+    +     stage: 'confirm'
+    +   },
+    +   {
+    +     field: 'hold-seq',
+    +     sanity: 70,
+    +     stage: 'confirm'
+    +   },
+    +   {
+    +     field: 'hold-start',
+    +     sanity: 70,
+    +     stage: 'confirm'
+    +   },
+    +   {
+    +     field: 'hold-node',
+    +     sanity: 70,
+    +     stage: 'confirm'
+    +   },
+    +   {
+    +     field: 'actor-node',
+    +     sanity: 70,
+    +     stage: 'observe'
+    +   },
+    +   {
+    +     field: 'target-node',
+    +     sanity: 70,
+    +     stage: 'observe'
+    +   },
+    +   {
+    +     field: 'actor-connected',
+    +     sanity: 70,
+    +     stage: 'observe'
+    +   },
+    +   {
+    +     field: 'actor-health',
+    +     sanity: 70,
+    +     stage: 'observe'
+    +   },
+    +   {
+    +     field: 'actor-class',
+    +     sanity: 70,
+    +     stage: 'observe'
+    +   },
+    +   {
+    +     field: 'actor-tier',
+    +     sanity: 70,
+    +     stage: 'observe'
+    +   },
+    +   {
+    +     field: 'hold-role',
+    +     sanity: 70,
+    +     stage: 'observe'
+    +   },
+    +   {
+    +     field: 'hold-seq',
+    +     sanity: 70,
+    +     stage: 'observe'
+    +   },
+    +   {
+    +     field: 'hold-start',
+    +     sanity: 70,
+    +     stage: 'observe'
+    +   },
+    +   {
+    +     field: 'hold-node',
+    +     sanity: 70,
+    +     stage: 'observe'
+    +   },
+    +   {
+    +     field: 'actor-node',
+    +     sanity: 70,
+    +     stage: 'begin'
+    +   },
+    +   {
+    +     field: 'target-node',
+    +     sanity: 70,
+    +     stage: 'begin'
+    +   },
+    +   {
+    +     field: 'actor-connected',
+    +     sanity: 70,
+    +     stage: 'begin'
+    +   },
+    +   {
+    +     field: 'actor-health',
+    +     sanity: 70,
+    +     stage: 'begin'
+    +   },
+    +   {
+    +     field: 'actor-class',
+    +     sanity: 70,
+    +     stage: 'begin'
+    +   },
+    +   {
+    +     field: 'actor-tier',
+    +     sanity: 70,
+    +     stage: 'begin'
+    +   },
+    +   {
+    +     field: 'hold-role',
+    +     sanity: 70,
+    +     stage: 'begin'
+    +   },
+    +   {
+    +     field: 'hold-seq',
+    +     sanity: 70,
+    +     stage: 'begin'
+    +   },
+    +   {
+    +     field: 'hold-start',
+    +     sanity: 70,
+    +     stage: 'begin'
+    +   },
+    +   {
+    +     field: 'hold-node',
+    +     sanity: 70,
+    +     stage: 'begin'
+    +   },
+    +   {
+    +     field: 'phase',
+    +     sanity: 70,
+    +     stage: 'begin'
+    +   }
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      stage: 'confirm'
+      field: 'actor-node'
+      sanity: 70
+    1:
+      stage: 'confirm'
+      field: 'target-node'
+      sanity: 70
+    2:
+      stage: 'confirm'
+      field: 'actor-connected'
+      sanity: 70
+    3:
+      stage: 'confirm'
+      field: 'actor-health'
+      sanity: 70
+    4:
+      stage: 'confirm'
+      field: 'actor-class'
+      sanity: 70
+    5:
+      stage: 'confirm'
+      field: 'actor-tier'
+      sanity: 70
+    6:
+      stage: 'confirm'
+      field: 'hold-role'
+      sanity: 70
+    7:
+      stage: 'confirm'
+      field: 'hold-seq'
+      sanity: 70
+    8:
+      stage: 'confirm'
+      field: 'hold-start'
+      sanity: 70
+    9:
+      stage: 'confirm'
+      field: 'hold-node'
+      sanity: 70
+    10:
+      stage: 'observe'
+      field: 'actor-node'
+      sanity: 70
+    11:
+      stage: 'observe'
+      field: 'target-node'
+      sanity: 70
+    12:
+      stage: 'observe'
+      field: 'actor-connected'
+      sanity: 70
+    13:
+      stage: 'observe'
+      field: 'actor-health'
+      sanity: 70
+    14:
+      stage: 'observe'
+      field: 'actor-class'
+      sanity: 70
+    15:
+      stage: 'observe'
+      field: 'actor-tier'
+      sanity: 70
+    16:
+      stage: 'observe'
+      field: 'hold-role'
+      sanity: 70
+    17:
+      stage: 'observe'
+      field: 'hold-seq'
+      sanity: 70
+    18:
+      stage: 'observe'
+      field: 'hold-start'
+      sanity: 70
+    19:
+      stage: 'observe'
+      field: 'hold-node'
+      sanity: 70
+    20:
+      stage: 'begin'
+      field: 'actor-node'
+      sanity: 70
+    21:
+      stage: 'begin'
+      field: 'target-node'
+      sanity: 70
+    22:
+      stage: 'begin'
+      field: 'actor-connected'
+      sanity: 70
+    23:
+      stage: 'begin'
+      field: 'actor-health'
+      sanity: 70
+    24:
+      stage: 'begin'
+      field: 'actor-class'
+      sanity: 70
+    25:
+      stage: 'begin'
+      field: 'actor-tier'
+      sanity: 70
+    26:
+      stage: 'begin'
+      field: 'hold-role'
+      sanity: 70
+    27:
+      stage: 'begin'
+      field: 'hold-seq'
+      sanity: 70
+    28:
+      stage: 'begin'
+      field: 'hold-start'
+      sanity: 70
+    29:
+      stage: 'begin'
+      field: 'hold-node'
+      sanity: 70
+    30:
+      stage: 'begin'
+      field: 'phase'
+      sanity: 70
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\faith-leader-independent-retest\residual-probe.cjs:8:1701)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: RESIDUAL begin cannot cross reset callback with old native input minotaur-room-b
+not ok 10 - RESIDUAL begin cannot cross reset callback with old native input minotaur-room-b
+  ---
+  duration_ms: 2.1251
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\faith-leader-independent-retest\\residual-probe.cjs:9:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   {
+    +     committed: true,
+    +     prior: false,
+    +     sanity: 70
+    +   },
+    +   {
+    +     committed: true,
+    +     prior: true,
+    +     sanity: 70
+    +   }
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      prior: false
+      committed: true
+      sanity: 70
+    1:
+      prior: true
+      committed: true
+      sanity: 70
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\faith-leader-independent-retest\residual-probe.cjs:9:537)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: RESIDUAL failed duplicate begin also revokes changed authority on clock return minotaur-room-b
+not ok 11 - RESIDUAL failed duplicate begin also revokes changed authority on clock return minotaur-room-b
+  ---
+  duration_ms: 1.3032
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\faith-leader-independent-retest\\residual-probe.cjs:10:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+    +   committed: true,
+    +   sanity: 70
+    -   committed: false,
+    -   sanity: 40
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    committed: false
+    sanity: 40
+  actual:
+    committed: true
+    sanity: 70
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\faith-leader-independent-retest\residual-probe.cjs:10:332)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: positive harmless clock failure makes no mutation and fresh gesture works minotaur-room-b
+ok 12 - positive harmless clock failure makes no mutation and fresh gesture works minotaur-room-b
+  ---
+  duration_ms: 2.0814
+  type: 'test'
+  ...
+# Subtest: positive completed retry needs no held input; reset keeps history and allows fresh gesture minotaur-room-b
+ok 13 - positive completed retry needs no held input; reset keeps history and allows fresh gesture minotaur-room-b
+  ---
+  duration_ms: 1.8209
+  type: 'test'
+  ...
+# Subtest: positive read validation cannot contaminate live clock/cache and final statuses replace freely minotaur-room-b
+ok 14 - positive read validation cannot contaminate live clock/cache and final statuses replace freely minotaur-room-b
+  ---
+  duration_ms: 1.2281
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 6
+# fail 8
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 192.9734

@@ -1,4 +1,5 @@
 import { createMachine, assign, setup } from "xstate";
+import { canEnterPlay } from "./rooms.js";
 
 export interface PartyContext {
   partyId: string;
@@ -18,7 +19,7 @@ export type PartyEvent =
   | { type: "ALL_READY" }
   | { type: "ANCHOR_MAP_RECEIVED"; anchorMap: { version: number; anchors: unknown[] } }
   | { type: "HOST_REQUESTS_PLAY" }
-  | { type: "ALL_STOP"; reason: string; triggeredBy: string }
+  | { type: "ALL_STOP"; reason: string; triggeredBy: string; timestamp?: number }
   | { type: "RESET" }
   | { type: "SOCKET_DISCONNECTED" };
 
@@ -26,6 +27,13 @@ export const partyMachine = setup({
   types: {
     context: {} as PartyContext,
     events: {} as PartyEvent,
+  },
+  guards: {
+    anchorsAllowPlay: ({ context }): boolean => {
+      const map = context.anchorMap as { anchors?: { type?: string }[] } | null;
+      if (!map || !Array.isArray(map.anchors)) return false;
+      return canEnterPlay({ anchors: map.anchors } as never).ok === true;
+    },
   },
 }).createMachine({
   id: "party",
@@ -42,10 +50,11 @@ export const partyMachine = setup({
   } as PartyContext,
   on: {
     ALL_STOP: {
-      target: "ended",
+      target: ".ended",
       actions: assign({
         allStopTriggered: true,
         allStopReason: ({ event }) => event.reason,
+        socketGeneration: ({ context }) => context.socketGeneration + 1,
       }),
     },
   },
@@ -105,6 +114,7 @@ export const partyMachine = setup({
         },
         HOST_REQUESTS_PLAY: {
           target: "play",
+          guard: "anchorsAllowPlay",
         },
       },
     },
@@ -114,6 +124,9 @@ export const partyMachine = setup({
           actions: assign({
             players: ({ context, event }) => context.players.filter((p) => p.id !== event.playerId),
           }),
+        },
+        HOST_REQUESTS_PLAY: {
+          target: "play",
         },
       },
     },

@@ -1,0 +1,27 @@
+{
+  "at": "2026-11-22T09:14:55.238Z",
+  "task": "Luna author source-complete P91 Faith Leader all three tiers as isolated native-hold module, JSON and meaningful tests under Sol reviewed contract. Same-anchor DEV teammate hold3s +10/+20/+30 Sanity and T3 exactone currentfearorcurse across real World/Cleanse stores, atomic receipt; root consumers pending.",
+  "routes": [
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"task\": \"Luna author source-complete P91 Faith Leader all three tiers as isolated native-hold module, JSON and meaningful tests under Sol reviewed contract. Same-anchor DEV teammate hold3s +10/+20/+30 Sanity and T3 exactone currentfearorcurse across real World/Cleanse stores, atomic receipt; root consumers pending.\",\n  \"routing\": {\n    \"method\": \"semantic-pure-js\",\n    \"backend\": \"pure JS (cosine similarity)\",\n    \"latencyMs\": 0.25129999965429306,\n    \"throughput\": \"3979 routes/s\"\n  },\n  \"matchedPattern\": \"refactor-task\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"refactor-task\",\n      \"score\": 0.42\n    },\n    {\n      \"pattern\": \"bugfix-task\",\n      \"score\": 0.37\n    },\n    {\n      \"pattern\": \"swarm-task\",\n      \"score\": 0.3\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"architect\",\n    \"confidence\": 0.42,\n    \"reason\": \"Semantic similarity to \\\"refactor-task\\\" pattern (42%)\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"coder\",\n      \"confidence\": 0.32,\n      \"reason\": \"Alternative agent for coder capabilities\"\n    },\n    {\n      \"type\": \"reviewer\",\n      \"confidence\": 0.22,\n      \"reason\": \"Alternative agent for reviewer capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.42,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"architect\",\n      \"coder\",\n      \"reviewer\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+        }
+      ],
+      "isError": false
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"model\": \"sonnet\",\n  \"confidence\": 0.8604985418699461,\n  \"uncertainty\": 0,\n  \"complexity\": 0.4124285714285714,\n  \"reasoning\": \"Complexity: 41% | Confidence: 86% | Model: sonnet - Balanced capability and cost | Cost: 0.2x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"opus\",\n      \"score\": 0.6186428571428572\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.17514285714285716\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 94.0999984741211,\n  \"costMultiplier\": 0.2,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+        }
+      ],
+      "isError": false
+    }
+  ],
+  "actualWorker": "/root/items_lane",
+  "actualModel": "existing authorized Luna",
+  "fallback": "Use existing bounded author with independent Sol review; no added provider or spend."
+}

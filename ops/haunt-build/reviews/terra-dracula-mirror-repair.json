@@ -1,0 +1,41 @@
+{
+  "schema": "haunt-build/terra-dracula-mirror-repair/1",
+  "status": "FROZEN_FOR_INDEPENDENT_RETEST",
+  "workspace": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "591ab7ae9226940f48780786426a901da78760bd"
+  },
+  "review": "ops/haunt-build/reviews/sol-dracula-mirror-review.json",
+  "reviewSha256": "df06e845cd324d18bb3b2cbe41e647353fb56d2d29731e4a4c35ce14f99c4f7f",
+  "changes": [
+    "Same exact live Dracula object can move, change intent or take nonlethal damage; exact object/map, typed identity, live state and room remain bound. Explicit zero/nonfinite health, inactive target or leaving room interrupts.",
+    "Native hold requires safe positive sequence and nonnegative startedAt <= lastAt <= captured clock; continuous input lease remains strictly less than 1500 ms and 2000 ms gestural credit begins no earlier than module start.",
+    "observe(rt) is a mutating authority observer: invalid current context revokes the ritual epoch permanently. All authoritative get/clock operations invoke the same revoking check, including after a throwing callback. snapshot remains pure and does not revoke."
+  ],
+  "integrationContract": [
+    "Root must invoke observe before and after every trusted phase, session, scenario, generation, room/fixture or encounter identity/liveness transition, or reset when interrupted. An unobserved change-and-return cannot be inferred.",
+    "Persist command retry/outcome receipts before events or snapshots; no client fixture or serialized plan is authority.",
+    "No automatic phase advancement, dawn timer, source TTL, stationary-target condition, refund of completed contribution or full-haunt acceptance."
+  ],
+  "tests": {
+    "author": "22 passed, 0 failed",
+    "unchangedSolProbe": "20 passed, 0 failed",
+    "commandsAndHashWatch": "ops/haunt-build/test_runs/h010-repair-20261122/watch.json",
+    "watchSha256": "0ba697ea3d77d9a3d3cb647b04595bb3729741c36842691d2216aa5a47c2cd53",
+    "sourceChangesDuringExecution": []
+  },
+  "sourceHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.cjs": "52dd1f7e31c58fa3f016fe6625cf7a4372e96a555b348587e3b22bc78ea79cc0",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.json": "3defcf6b7c1db42ce5ce474186f34522a09b87bc8eb31461766d88810845ab50",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.test.cjs": "277836c0293355a0f28e4ec28bfd5cfa6d83ea9cf90739d8fac28ccbfd6814a8",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "ops/haunt-build/reviews/sol-dracula-mirror-probe.cjs": "47ca40779102b29ed6494ccad3c95e9256997495eb00e9179dfcb82e5187d5d9",
+    "ops/haunt-build/reviews/sol-dracula-mirror-review.json": "df06e845cd324d18bb3b2cbe41e647353fb56d2d29731e4a4c35ce14f99c4f7f"
+  },
+  "sourceStatus": "DRAFT; D02 only alias coverage",
+  "limits": [
+    "Isolated module only; runtime consumer, checkpoint/privacy, real native producer and physical AR are pending.",
+    "Independent Sol retest required."
+  ]
+}

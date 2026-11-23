@@ -1,0 +1,13 @@
+{
+  "schema": "haunt-build/dracula-mirror-lane/1",
+  "status": "FROZEN_FOR_INDEPENDENT_REVIEW",
+  "scope": "H010 isolated module plus trusted saved-contribution API",
+  "receipt": "ops/haunt-build/reviews/terra-dracula-consumer-prerequisite.json",
+  "sourceStatus": "DRAFT",
+  "consumer": "PENDING_DEPENDENCY",
+  "files": {
+    "dracula-mirror-ritual.cjs": "58f14f27c2e9ccf5d9dfbdcb70f763317e143b778b4a5eb9be621c6a470bcef7",
+    "dracula-mirror-ritual.json": "3defcf6b7c1db42ce5ce474186f34522a09b87bc8eb31461766d88810845ab50",
+    "dracula-mirror-ritual.test.cjs": "2b0b4f26de54ab93c7c268e08e1b3f4fe23373cacf055c0800a5e41e89aae545"
+  }
+}

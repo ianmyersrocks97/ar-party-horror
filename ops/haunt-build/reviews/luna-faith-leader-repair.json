@@ -1,0 +1,70 @@
+{
+  "task": "P010 faith-leader isolated repair",
+  "status": "FROZEN_FOR_INDEPENDENT_RETEST",
+  "workspace": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "observedHead": "8226233c2614c7cc9a1976ac1477ae4341eae35b",
+  "scope": [
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs"
+  ],
+  "sourceData": {
+    "path": "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json",
+    "sha256": "5bb932eee4a75ac18e51bc85b14e880045c24574e405e0b61b887e268b674bf7",
+    "changed": false,
+    "provenance": "USER_LOCKED_2026-11-10; source facts and availableTiers remain unchanged"
+  },
+  "independentFindings": {
+    "reviewPath": "ops/haunt-build/reviews/sol-faith-leader-review.json",
+    "reviewSha256": "7b82fae5ad865be2588c240726aca6c52649cfd9f03a543d3b969e39dee4d701",
+    "unchangedProbePath": "ops/haunt-build/test_runs/faith-leader-independent-review/probe.cjs",
+    "unchangedProbeSha256": "390171d6f3a4d9cb34abd47bfb8acee4bf7ac147d4bae16f67339c991e994bd6"
+  },
+  "mechanismFamilies": [
+    {
+      "name": "continuous native lease",
+      "resolution": "Begin rejects stale native leases. Observe and confirm sample current finite time, revoke at the inclusive 1500ms boundary, and cannot renew across an unobserved expiry gap. Context is rechecked after clock callbacks."
+    },
+    {
+      "name": "complete authority binding",
+      "resolution": "Opaque attempts bind runtime, state and room identities; players/objective/holds maps; actor/target/hold identities; lifecycle, scenario, generation, room/frame/revision and canonical run/phase values. A changed authority or reset revokes completed-token replay as well as pending attempts."
+    },
+    {
+      "name": "canonical phase precedence",
+      "resolution": "Extensions campaign phase is authoritative; otherwise state.phaseId precedes legacy campaign phaseId; legacy run identity remains bound. A standalone phase change invalidates an attempt even when legacy campaign data exists."
+    },
+    {
+      "name": "room provenance agreement",
+      "resolution": "Every provided status roomId, physicalRoomId and metadata.roomId must agree with the current physical room. An absent alias remains optional."
+    }
+  ],
+  "behaviorPreserved": [
+    "3-second source hold with native identity",
+    "tier Sanity deltas +10/+20/+30 and cap 100",
+    "connected downed teammate may receive Sanity without revival",
+    "tier 3 removes exactly one active fear-or-curse selected at commit",
+    "no invented cost, cooldown, use budget or expanded affliction set",
+    "private detached receipt projection and source data availableTiers=[]"
+  ],
+  "verification": {
+    "authorCommand": "node --test gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs",
+    "authorResult": "17 passed, 0 failed",
+    "authorOutput": "ops/haunt-build/test_runs/p010-repair-v2/author.test.tap",
+    "authorOutputSha256": "9c6d10691f0e562d9913211aeabd94216017206e3dd1053706cfa88858528460",
+    "independentCommand": "node --test --test-reporter=tap ops/haunt-build/test_runs/faith-leader-independent-review/probe.cjs",
+    "independentResult": "36 passed, 0 failed across both room layouts; Sol probe unchanged",
+    "independentOutput": "ops/haunt-build/test_runs/p010-repair-v2/sol-independent.tap",
+    "independentOutputSha256": "99211dd1525579dee733866e1680c62574178d4b85adeebd79ce24a127f71c9d",
+    "additionalChecks": [
+      "node --check profession-faith-leader.cjs passed",
+      "node --check profession-faith-leader.test.cjs passed",
+      "profession-faith-leader.json parsed successfully"
+    ]
+  },
+  "frozenHashes": {
+    "profession-faith-leader.cjs": "69c08ed23abf6d2ab5a06fe854f4e5f135884a4f6ed7344625dec927f2eddd18",
+    "profession-faith-leader.test.cjs": "376293b933ae3a69cea78bbe6113541ba87612d24c5a70d2f1a93f5a8ed0aa0a",
+    "profession-faith-leader.json": "5bb932eee4a75ac18e51bc85b14e880045c24574e405e0b61b887e268b674bf7"
+  },
+  "integrationBoundary": "This is isolated module and test evidence only. Runtime, catalog, phone/UI, registry and campaign integration were not changed or accepted in this lane."
+}

@@ -1,0 +1,276 @@
+{
+  "schema": "haunt-build/sol-faith-leader-retest/1",
+  "at": "2026-11-22T10:00:11.206588+00:00",
+  "reviewer": "Existing authorized independent Sol; no new provider/model/agent",
+  "workspace": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "headBefore": "8226233c2614c7cc9a1976ac1477ae4341eae35b",
+    "headAfter": "8226233c2614c7cc9a1976ac1477ae4341eae35b"
+  },
+  "verdict": "CHANGES_REQUESTED_ISOLATED_MODULE_RESIDUAL_CONTINUITY_AND_AUTHORITY",
+  "scope": "Isolated P91 Pastoral Care source/API only; tiers remain unavailable until genuine runtime consumer. No runtime import or shared H010 freeze claim.",
+  "candidate": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs": "69c08ed23abf6d2ab5a06fe854f4e5f135884a4f6ed7344625dec927f2eddd18",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json": "5bb932eee4a75ac18e51bc85b14e880045c24574e405e0b61b887e268b674bf7",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs": "376293b933ae3a69cea78bbe6113541ba87612d24c5a70d2f1a93f5a8ed0aa0a"
+  },
+  "repairInput": {
+    "path": "ops/haunt-build/reviews/luna-faith-leader-repair.json",
+    "sha256": "75f8321f2a436566d67f5f8c748935862007ee182b68f8366da1007ffbf8a227"
+  },
+  "routing": {
+    "path": "ops/haunt-build/reviews/p010-retest-routing-20261122.json",
+    "sha256": "50499581cc67f3f00184e5093e6322af46d8ff7f373361a384ab6a8fb5d2e92b"
+  },
+  "sourceContract": {
+    "path": "ops/haunt-build/reviews/sol-p010-faith-leader-source-contract.json",
+    "sha256": "7867a2e076819be40f6e2662d6cf7076275e57fa8aca45a83c4b78eecfeb405c"
+  },
+  "previousReview": {
+    "path": "ops/haunt-build/reviews/sol-faith-leader-review.json",
+    "sha256": "7b82fae5ad865be2588c240726aca6c52649cfd9f03a543d3b969e39dee4d701"
+  },
+  "source": {
+    "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "rows": [
+      {
+        "line": 1081,
+        "text": "| 91. Faith Leader | **Pastoral Care** — hold on a teammate for 3s to restore +10 Sanity to them (you counsel them through the fear). | **Pastoral Care** — hold on a teammate for 3s to restore +20 Sanity to them. | **Pastoral Care** — hold on a teammate for 3s to restore +30 Sanity and clear one fear or curse on them. | A Sanity healer with hands, not items: the Faith Leader is the party's walking medicine cabinet for fear. |",
+        "utf8RowSha256": "73bf77df239d2fbfea5aff8e7aacf4df99920006356dd4f676f34efb941bb7ae"
+      },
+      {
+        "line": 1197,
+        "text": "37. **All 300 passives USER-LOCKED 2026-11-10 (approved, conditional on no movement/player-speed buffs — verified, see lock 38).** Karen's base purse passive was already user-locked. The CEO structure is REPLACED (see §61 note 2026-11-10) — the old salary-list version no longer stands.",
+        "utf8RowSha256": "193cef08ad5aca4d3ab0b1dff2dd66774a71f4b4baa6355ab649d00779ec506c"
+      },
+      {
+        "line": 1198,
+        "text": "38. **Movement-speed ban conversions (2026-11-09, user-locked):** Barista, Mailman, Actor, Foster Parent converted to item-use speed — see combat file §14 conversion table. Delivery Driver Shortcut reviewed and kept (a node jump, not a speed buff); its silent-move question stays open (see lock 18). Base channel times, interrupt rules, and use-speed stacking are DRAFT in combat file §6.5. **VERIFICATION 2026-11-10 (approval condition checked):** grep across all 300 passives for move/speed/sprint/walk/faster/slower/quick found NO passive that buffs movement or player speed. Delivery Driver Shortcut and Plumber vent travel are node jumps (instant relocation), not speed buffs — already reviewed and kept (combat §14). Basement Boy \"Sanity drain slower\" is a Sanity-drain rate; Nurse \"recovers faster\" is a recovery rate; dodge bonuses (Physical Therapist, Gamer, Roofer) are dodge chance, not movement. No conversions were needed — the condition is met.",
+        "utf8RowSha256": "3521be51f809a2bef003d888bdd9ff301624bc1e4f41c8bf92741c7bb246255e"
+      }
+    ],
+    "judgment": "All3 tiers source-complete and USER-LOCKED; exact3s,10/20/30Sanity, T3onefearORcurse. No new cooldown, costs, charges, panic expansion, self/group target or revive. DEV touch/lease/status-order remain explicit implementation policies."
+  },
+  "findings": [
+    {
+      "id": "P010-RETEST-NATIVE-RENEWAL-CONTINUITY",
+      "priority": "P1",
+      "functions": [
+        "leaseFresh",
+        "matches",
+        "observe"
+      ],
+      "problem": "An observation of still-fresh but unrenewed native input advances lastObservedAt. A subsequent native renewal can bridge an expired gap from the previously accepted native lastAt, reviving a gesture that was not continuous.",
+      "reproduction": "Both rooms: begin at1000/native lastAt1000; observe at2000 without native renewal; renew at2499/2500/2501. All three routes later confirm at4000 and heal40 to70. Only2499 is valid; exclusive1500 and1501 gaps must permanently invalidate.",
+      "expected": "Polling/observation never extends native lease. Reject/revoke a native lastAt-to-lastAt gap >=1500ms, while preserving current-time lease and legitimate1499ms control.",
+      "probeGroups": 2
+    },
+    {
+      "id": "P010-RETEST-FAILED-CLOCK-FULL-PREDICATE",
+      "priority": "P1",
+      "functions": [
+        "captureAuthority",
+        "authorityMatches",
+        "begin",
+        "observe",
+        "confirm"
+      ],
+      "problem": "Exceptional clock cleanup checks a narrower identity predicate than the full pending attempt. Live eligibility and hold scalar transitions can be observed during a throwing callback, restored afterward, and the old token remains usable. Duplicate begin ignores even a false identity comparison in its catch path.",
+      "reproduction": "Both rooms: valid continuous attempt; confirm/observe/duplicate begin clock changes actor node/connected/health/class/tier, target node, or native hold role/seq/startedAt/node and throws. Restore field, then confirm old token; heal40 to70.31 revived variants per room:10 confirm,10 observe,11 begin including phase. Phase controls for confirm/observe correctly revoke.",
+      "expected": "A failed boundary must revoke existing authority if the full captured pending predicate was invalidated. Propagate original clock error with zero heal/clear; harmless unchanged clock exceptions need not introduce a new use budget.",
+      "probeGroups": 2
+    },
+    {
+      "id": "P010-RETEST-RESET-DURING-BEGIN-CLOCK",
+      "priority": "P1",
+      "functions": [
+        "begin",
+        "reset",
+        "attempts"
+      ],
+      "problem": "begin captures no reset epoch before its first clock callback. reset before first attempt store exists has no persistent epoch; reset during duplicate begin can also be followed by minting a new token for the same pre-reset native gesture.",
+      "reproduction": "Both rooms: (a) setup fresh runtime, native hold at1000; begin clock calls reset then returns1000; renew2000/3000 and confirm4000 heals. (b) old continuous gesture through4000; duplicate begin clock resets, creates replacement token with post-reset version; confirm immediately heals.",
+      "expected": "Every reset increments an independent per-runtime epoch, even before an attempt store exists. Capture it before begin first clock and reject/revoke if it changes. A reset callback cannot legitimize an old native gesture.",
+      "probeGroups": 2
+    },
+    {
+      "id": "P010-RETEST-FAILED-BEGIN-OLD-TOKEN-REVIVAL",
+      "priority": "P1",
+      "functions": [
+        "begin",
+        "authorityMatches"
+      ],
+      "mechanismRelationship": "Normal-return branch of the same failed-boundary revocation family as P010-RETEST-FAILED-CLOCK-FULL-PREDICATE; not a new source ambiguity.",
+      "problem": "When duplicate begin detects a context change after a normally returning clock, it rejects the new call but leaves the existing token live.",
+      "reproduction": "Both rooms: old continuous token ready at4000; duplicate begin clock changes phase and returns normally. begin throws Invalid Pastoral Care start clock/context. Restore phase; confirm old token heals40 to70.",
+      "expected": "Failed begin must revoke affected existing authority when its boundary observed a namespace/predicate transition; no change-and-return resurrection.",
+      "probeGroups": 2
+    }
+  ],
+  "originalFourFamiliesAssessment": [
+    {
+      "family": "P010-LEASE-CONTINUITY",
+      "result": "Original probes pass; residual native renewal versus observation distinction remains broken."
+    },
+    {
+      "family": "P010-AUTHORITY-GUARD-SURFACE",
+      "result": "Original map/frame/completed token/reset controls pass; failed callback/full live predicate and begin reset epoch residuals remain."
+    },
+    {
+      "family": "P010-CANONICAL-PHASE-PRECEDENCE",
+      "result": "Original canonical phase controls pass; failed begin revocation is an authority problem rather than a new phase precedence mismatch."
+    },
+    {
+      "family": "P010-T3-CONFLICTING-ROOM-PROVENANCE",
+      "result": "Original conflicting room provenance controls pass; absent optional aliases and current exact-one status selection retained."
+    }
+  ],
+  "positiveClausesVerified": [
+    "All17 author and unchanged36 original independent checks pass against frozen repaired candidate.",
+    "Fresh same-context completed-token retry needs no live native hold and produces no double heal; reset rejects old token, preserves receipt history, and permits a genuinely fresh repeatable gesture.",
+    "A harmless unchanged throwing clock does not invent charges/cooldown; a later genuinely fresh gesture succeeds.",
+    "Explicit savedAt detached validation does not contaminate live clock; harmless actor/target cached HUD fields do not invalidate authority.",
+    "Current status arrival/replacement during final clock selects the valid current curse; expired fear remains, exact one removal and capped Sanity are retained.",
+    "Unrelated/anonymous module views contain no private receipts; availableTiers remains[]."
+  ],
+  "singleBoundedCorrectionContract": [
+    "Keep exact3s,10/20/30Sanity,T3onefearORcurse, no cost/CD/use budget, same-anchor DEV touch and downed Sanity-only policy unchanged.",
+    "Separate native renewal continuity from module observation time. An observe call cannot extend native lastAt. Advanced native timestamps must not bridge >=1500ms from the previous accepted native timestamp; keep exclusive current lease and ordinary advancing-clock positives.",
+    "Use a reusable nonmutating full pending predicate for callback failure cleanup: exact runtime/state/maps/room/namespace plus current actor/target eligibility/location/tier and native hold identity/scalars. Do not hash whole actor caches or freeze legitimate current status arrivals.",
+    "On begin clock throw or normal post-clock validation failure, revoke affected prior attempts if the observed boundary invalidated their full predicate. Apply equivalent exception cleanup to observe/confirm before rethrowing. Harmless unchanged callback errors may remain retryable.",
+    "Maintain a per-runtime reset epoch independent of lazy attempt storage. Increment on every reset; capture before begin first clock. Reject callback epoch changes before any token creation/return, including fresh-runtime and existing-attempt cases.",
+    "Preserve pure supplied-savedAt validation/private projection, completed same-context idempotence and exact atomic heal/one-status/receipt writes. No opaque hold/token restoration.",
+    "Rerun unchanged36 original probe, this unchanged14-group residual probe and author suite. Cover both rooms,1499 positive versus1500 rejection and callback throw/normal-return/reset variants together. Preserve historical evidence and report new hashes; integration remains pending."
+  ],
+  "verification": {
+    "distinctChecks": 67,
+    "pass": 59,
+    "fail": 8,
+    "author": {
+      "count": 17,
+      "pass": 17,
+      "exit": 0,
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs"
+      ],
+      "log": {
+        "path": "ops/haunt-build/test_runs/faith-leader-independent-retest/author.tap",
+        "sha256": "4910c244e997820f94a1dd535ca15df833fd59eeb7e737327b29a75e3fba9832"
+      }
+    },
+    "unchangedOriginal": {
+      "count": 36,
+      "pass": 36,
+      "exit": 0,
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "ops/haunt-build/test_runs/faith-leader-independent-review/probe.cjs"
+      ],
+      "probe": {
+        "path": "ops/haunt-build/test_runs/faith-leader-independent-review/probe.cjs",
+        "sha256": "390171d6f3a4d9cb34abd47bfb8acee4bf7ac147d4bae16f67339c991e994bd6"
+      },
+      "log": {
+        "path": "ops/haunt-build/test_runs/faith-leader-independent-retest/unchanged.tap",
+        "sha256": "c5191b67634648ef7f9bd4e2ab6ded96a6f1b5fc005ef88951f226d2d3372677"
+      }
+    },
+    "freshResidual": {
+      "count": 14,
+      "pass": 6,
+      "fail": 8,
+      "exit": 1,
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "ops/haunt-build/test_runs/faith-leader-independent-retest/residual-probe.cjs"
+      ],
+      "probe": {
+        "path": "ops/haunt-build/test_runs/faith-leader-independent-retest/residual-probe.cjs",
+        "sha256": "63b32d27ca86eea6686543d06d322af68056cd14f3304eeeb1edf0cf30dea592"
+      },
+      "log": {
+        "path": "ops/haunt-build/test_runs/faith-leader-independent-retest/residual-sealed.tap",
+        "sha256": "90c11442481425e65756f8e254ad3b8bf4ddded220d81dd5e473af73d84df99f"
+      }
+    },
+    "rawCommandLog": {
+      "path": "ops/haunt-build/test_runs/faith-leader-independent-retest/command.log",
+      "sha256": "6eea55b431f92ba600f93cd8b268a8faa86ec4aed05bce634d1b02eb0a043250"
+    },
+    "exploratoryQualification": "Earlier12-group fresh run6pass/6fail preserved as residual.tap; final14 adds normal-return begin pair. Count final14 only, not exploratory12 twice.",
+    "watch": {
+      "count": 42,
+      "before": {
+        "path": "ops/haunt-build/test_runs/faith-leader-independent-retest/watch-before.json",
+        "sha256": "81e8185c299c8953a0c2675cade2e5615bc6c70fa7419e5ee96c2ac4b5fee9cc"
+      },
+      "after": {
+        "path": "ops/haunt-build/test_runs/faith-leader-independent-retest/watch-after.json",
+        "sha256": "404e4f5a2705cd487f428c95be0db60e20d849da53b379c5a0a4504a2c9d0745"
+      },
+      "hashes": {
+        "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+        "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "e0c94b6791fb34cfcd304b6b900e907c18611cc456209b953ac5371cdb2998e3",
+        "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.json": "48f521453ed5e7ccedbbf26cd4b590d27941b958743bdf2cc4e31bb4ebafd8c3",
+        "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+        "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.json": "ce83d71cd614ffd692cd301e338285d52d50783309216db19a993c33a0e81e5e",
+        "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e",
+        "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+        "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053",
+        "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+        "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.json": "3ed59a33c0c6f1806f43e613ed208a7f088d124967df65a1a6548b6ca6957688",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs": "69c08ed23abf6d2ab5a06fe854f4e5f135884a4f6ed7344625dec927f2eddd18",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json": "5bb932eee4a75ac18e51bc85b14e880045c24574e405e0b61b887e268b674bf7",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs": "376293b933ae3a69cea78bbe6113541ba87612d24c5a70d2f1a93f5a8ed0aa0a",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.json": "6390face1bdb3fb4e6708b7b0c1afba4bcd548f6b2fdd5c901d8f3e338f4ce53",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.json": "e592cd7105a03238c41dd8ceaf10884677f16cb050090220a404ce410959f44a",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "be5e433eb51d51a8d08a8a8e1b2c1256b7d62aea114c4e2ccf83b02b0bebdd60",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db",
+        "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+        "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+        "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-context.cjs": "0ddfc496a5357407af6f9a2f97dcc0783f54e0ca2666b716fa0cb0c0e908427c",
+        "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.cjs": "bdf62bc5599795328ceec9a3923d9a0b9ae5dde0d6e6487b56aadd059feb13e8",
+        "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.cjs": "7668e7ffb420682fadca1d14598fd1eea64a6bcf727299c3f71e08e07ac8972c",
+        "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.json": "571fa69a318838e427834d76b29a8ef0baae08cd7fb6292a89d58d4ff26fc891",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+        "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc",
+        "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7",
+        "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+        "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+        "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62",
+        "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "58b73ac791f43f8fa8a0de71412468cd08ace771280a3f2d2c36a6ed08d26c4a",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "dd403f6fd3557aa8b09cdd84a6aaec5005ef816b6367c89a3a02bc09363f9509",
+        "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+        "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+        "ops/haunt-build/reviews/luna-faith-leader-repair.json": "75f8321f2a436566d67f5f8c748935862007ee182b68f8366da1007ffbf8a227",
+        "ops/haunt-build/reviews/p010-retest-routing-20261122.json": "50499581cc67f3f00184e5093e6322af46d8ff7f373361a384ab6a8fb5d2e92b",
+        "ops/haunt-build/reviews/sol-faith-leader-review.json": "7b82fae5ad865be2588c240726aca6c52649cfd9f03a543d3b969e39dee4d701",
+        "ops/haunt-build/reviews/sol-p010-faith-leader-source-contract.json": "7867a2e076819be40f6e2662d6cf7076275e57fa8aca45a83c4b78eecfeb405c",
+        "ops/haunt-build/test_runs/faith-leader-independent-review/probe.cjs": "390171d6f3a4d9cb34abd47bfb8acee4bf7ac147d4bae16f67339c991e994bd6"
+      },
+      "changes": [],
+      "finishedAt": "2026-11-22T09:56:50.334022+00:00",
+      "parentNotifiedFinishedBeforeSeal": true,
+      "scope": "Actual module require.cache dependencies plus direct data/test/source/contract/original evidence and routing. Runtime not imported. Shared H010 authoring outside these unchanged42 paths is excluded."
+    }
+  },
+  "integrationReadiness": "NOT_READY. Source clauses are implementable; these are reproduced module defects, not missing source. Root native input observation, current-epoch HTTP privacy, durable checkpoint ownership, registry and phone consumers remain separate dependencies.",
+  "limits": [
+    "No production/gameplay/test/queue/server/commit edits. Historical reports and probes unchanged.",
+    "Standalone checks do not establish real runtime/phone/full-profession/full-roster/physical AR behavior.",
+    "No Grok/SYSTEM promotion; formal independent review remains ENV_BLOCKED."
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "schema": "haunt-build/sol-dracula-mirror-retest-v2/1",
+  "at": "2026-11-22T09:03:59.164912+00:00",
+  "reviewer": "Existing authorized Sol independent reviewer; h010-purity-retest-routing-20261122.json, no provider/spend change",
+  "verdict": "PASS_SCOPED_ISOLATED_DRACULA_MIRROR_MODULE",
+  "findings": [],
+  "workspace": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "headBefore": "d4fab8bbff010fd8074182df6075598e2ff3e230",
+    "headAfter": "d4fab8bbff010fd8074182df6075598e2ff3e230"
+  },
+  "scope": "Final bounded snapshot-purity repair and unchanged source/module regression. Isolated D01+D02 H6-01 mirror contribution implementation only, no actual public gameplay consumer.",
+  "candidate": {
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.cjs": "fa94ca297494e302071c80bb60fd359cf69f25fc3c4492b2e6cd664e4f6bed04",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.json": "3defcf6b7c1db42ce5ce474186f34522a09b87bc8eb31461766d88810845ab50",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.test.cjs": "5f16e19fb4db2777022a8d184c7a5c95c5dee2d1c61bf91f0c14264e668f4507"
+  },
+  "inputReceipt": {
+    "path": "ops/haunt-build/reviews/terra-dracula-mirror-repair-v2.json",
+    "sha256": "a2e6fb8f5e0956af54eb672b94411328eb3984e556c3bc89305c1931830afb9f"
+  },
+  "source": {
+    "master": {
+      "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "rows": [
+        {
+          "line": 58,
+          "id": "D01",
+          "utf8RowSha256": "bf290675060a0d5e72e26785a1811f68a5fa2f7e7106b94118fef061de20c04e"
+        },
+        {
+          "line": 59,
+          "id": "D02",
+          "utf8RowSha256": "1fd430edd5499e2890df1e146d5e60704dc28fa87ac9faf82f17108cf23d4d5c"
+        }
+      ]
+    },
+    "haunt": {
+      "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+      "line": 336,
+      "sha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+      "utf8RowSha256": "3be6f415e83fbcea9f0b31cb4b8f79035c895976d3d37335d3c72d70c8a318ef"
+    },
+    "status": "DRAFT source and declared DEV composition interpretation retained."
+  },
+  "sourceContract": {
+    "path": "ops/haunt-build/reviews/sol-h010-dracula-source-contract.json",
+    "sha256": "ab18c4d55dd10bfe29b6facc29811004d03fb119273dbc8b14edee5514d574ad"
+  },
+  "resolvedFindings": [
+    {
+      "id": "H010-SNAPSHOT-MUTATES-AUTHORITY",
+      "status": "CLOSED",
+      "evidence": "snapshot directly reads private ritual and current context only; no mutating get/observe/reset/clock. Unchanged6group retest now6/6, including bothroom phase/generation/target-inactive temporary invalid snapshots without private epoch revocation. Explicit observer controls for the same kind of actual transition still revoke permanently."
+    },
+    {
+      "id": "H010-MUTABLE-TARGET-FINGERPRINT",
+      "status": "REMAINS_CLOSED",
+      "evidence": "Same exact live Dracula can move, change intent/hunt target, take nonlethal damage. Unchanged original movement groups and explicit observer movement positives pass."
+    },
+    {
+      "id": "H010-NATIVE-HOLD-PROVENANCE",
+      "status": "REMAINS_CLOSED",
+      "evidence": "Future/negative timestamps,nonpositive seq and one-second native hold reject; source2s and exclusive1500ms lease positives pass unchanged."
+    },
+    {
+      "id": "H010-OBSERVED-INVALID-CONTEXT-RESURRECTION",
+      "status": "REMAINS_CLOSED",
+      "evidence": "Explicit observer and authoritative get/clock guards permanently revoke invalid phase/scenario/session/generation/room/target/fixture identity, including throwing callback. Unobserved change-and-return is explicitly not inferred; pure reads are intentionally not mutating authority observers."
+    }
+  ],
+  "predicateInventory": [
+    {
+      "surface": "Canonical room/schema/frame/full geometry/revision and explicit simulated mirror",
+      "status": "REVIEWED_PASS",
+      "details": "validateRoom against approved layout plus captured whole room snapshot, exact mirror spec and role target. Wrong geometry/placement/roomRevision/mirror type/anchor fail before charge."
+    },
+    {
+      "surface": "Scenario/session/generation/phase/state/fixture epoch/reference identity",
+      "status": "PASS_FIXED",
+      "details": "Explicit observe plus get/clock guards permanently revoke observed invalid context, including throwing clock callbacks; original stale-plan/paid-water phase-return groups pass expected fixed."
+    },
+    {
+      "surface": "Live typed encounter authority",
+      "status": "PASS_FIXED",
+      "details": "Whole mutable target fingerprint removed. Same object moves, changes chase/intent, takes nonlethal damage; typed live exact object/map/ID/room authority retained. Original and fresh observer controls pass."
+    },
+    {
+      "surface": "Actor/item/stock/Sanity/cooldown/writability",
+      "status": "REVIEWED_PASS_WITH_SCOPE",
+      "details": "Living connected local actor, exact source/owner/inventory, resource scalar and reference snapshots, writable data fields; wrong type, ownership, stock, cost, cooldown and frozen resources reject before mutation. No public epoch/auth paths yet."
+    },
+    {
+      "surface": "Opaque plan/cast/receipt identity, source kinds and same ritual composition",
+      "status": "PASS_FIXED",
+      "details": "Current opaque runtime/state/actor/item/cast/receipt/source bindings retained. Original revocation finding closed through explicit observer/action guards."
+    },
+    {
+      "surface": "Native hold continuity/provenance and source2s duration",
+      "status": "PASS_FIXED",
+      "details": "Safe positive sequence, nonnegative ordered native timestamps, exclusive1500mslease, no early2s completion. All original malformed/future-start groups pass expected fixed."
+    },
+    {
+      "surface": "Clock/reentrancy and atomic payment",
+      "status": "REVIEWED_PASS_WITH_SCOPE",
+      "details": "Ordinary advancing water clock accepted; negative/NaN/Infinity/overflow/backward clock rejected0cost. Reset and identity mutations during clock rejected0cost. Nested valid Water commit charges once and outer attempt rejects stale operation without undoing nested valid debit. No external callbacks inside resource writes."
+    },
+    {
+      "surface": "Bounded one-shot outcome and callbacks",
+      "status": "REVIEWED_PASS_WITH_SCOPE",
+      "details": "Two completed contributions persist typed one-shot outcome. Final context mutation/reset rejects stale outcome; prior completed costs retained. No events/providers invoked by isolated module; root must ledger immediately at paid/outcome return before fallible effects."
+    },
+    {
+      "surface": "Restore/reset/privacy/full-haunt isolation",
+      "status": "SNAPSHOT_PURITY_FIXED_CONSUMERS_PENDING",
+      "details": "Pure snapshot now uses direct rituals.get and pure current check, no get/observe/reset/clock. Bothroom temporary invalid views do not revoke. Explicit observer and mutating guards still permanently revoke real observed transitions. Serialization/auth/privacy/runtime/native producer remain future consumer scope."
+    }
+  ],
+  "acceptedSourceClauses": [
+    "Exact D01 vertical2s,2uses20Sanity30sCD; D02 instant2uses10Sanity20sCD. DRAFT values and D02-only alias scope retained.",
+    "Same validated encounter/mirror/room/ritual andphase binding, either order of completed contributions, one actor or cooperative users. No contributionTTL, two-user quorum or stationary target rule added.",
+    "Incomplete invalid D01 gesture consumes0. Completed valid contribution costs remain paid across later cancellation, no invented refund.",
+    "Typed one-shot DRACULA_MIRROR_BANISHED outcome only; no dawn timer, HP kill, silver/Bowl/Camazotz rule, fullphaseclear/XP/fullhaunt promotion."
+  ],
+  "integrationContract": [
+    "Trusted server producer must supply actual live typed Dracula and explicit simulated mirror binding in canonical room; module DEV scenario identifier is not registered yet. Never accept client fixture JSON/source-success booleans as authority.",
+    "Root native D01 begin/renew/release/tick and source contextual D02 paths must use exact actor/hold/item/current room authority with whole payment owned by module, no generic precharge or invented active-curse prerequisite.",
+    "Call mutating observe/reset immediately before and after actual authoritative phase/session/scenario/generation/room/fixture/encounter interruption and every relevant producer mutation. Call observeCrucifix around hold/action/participant interruptions. Pure snapshot does not replace these hooks; missed transitions cannot be reconstructed.",
+    "Root retry/outcome ledger must be recorded immediately when completed contribution/outcome returns, before fallible event/snapshot/response callbacks. Save/reconnect must preserve paid stock/CD/results while never restoring opaque plans/holds/capabilities.",
+    "Actual catalog/placement/UI/source wording, current-epoch privacy and saved state validation, bothroom command/native producer and emulatedphone acceptance remain separate root integration work."
+  ],
+  "execution": {
+    "command": [
+      "node",
+      "--test",
+      "--test-concurrency=1",
+      "--test-reporter=tap",
+      "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.test.cjs",
+      "ops/haunt-build/reviews/sol-dracula-mirror-probe.cjs",
+      "ops/haunt-build/test_runs/sol-dracula-mirror-retest-20261122/probe.cjs"
+    ],
+    "exit": 0,
+    "tests": 50,
+    "pass": 50,
+    "fail": 0,
+    "composition": "24author +20unchanged original independent probe +6unchanged first-retest probe. No new broad matrix, browser or shared consumer tests.",
+    "rawLog": {
+      "path": "ops/haunt-build/test_runs/sol-dracula-mirror-retest-v2-20261122/command.log",
+      "sha256": "e2b483bddff6357b93ab09af92d67454aaafec0f08b2f081cc3a212c6603eb5c"
+    },
+    "immutableProbes": {
+      "ops/haunt-build/reviews/sol-dracula-mirror-probe.cjs": "47ca40779102b29ed6494ccad3c95e9256997495eb00e9179dfcb82e5187d5d9",
+      "ops/haunt-build/test_runs/sol-dracula-mirror-retest-20261122/probe.cjs": "6053967ba7f4c4ee7306bffe68ab8fc7b2abc8bddb17dbc35172c9f756924548"
+    },
+    "watch": {
+      "count": 17,
+      "changed": [],
+      "finishedAt": "2026-11-22T09:03:12.365120+00:00",
+      "policy": "Actual direct H010 module/data/test plus approved room contract/fixture, exact canonical sources and immutable prior review/probe/log evidence. Concurrent root D56 shared changes and unimported I010 files excluded."
+    },
+    "runFolder": "ops/haunt-build/test_runs/sol-dracula-mirror-retest-v2-20261122",
+    "artifacts": {
+      "ops/haunt-build/test_runs/sol-dracula-mirror-retest-v2-20261122/command.log": "e2b483bddff6357b93ab09af92d67454aaafec0f08b2f081cc3a212c6603eb5c",
+      "ops/haunt-build/test_runs/sol-dracula-mirror-retest-v2-20261122/result.json": "12fe8da86b2101014e8df71261d511048c9fa8c62d593504dff9b6fd17379ba6",
+      "ops/haunt-build/test_runs/sol-dracula-mirror-retest-v2-20261122/watch-after.json": "699c057b7a0978ac852950f554bc55d471f0f872875867605453aaeb365aad7e",
+      "ops/haunt-build/test_runs/sol-dracula-mirror-retest-v2-20261122/watch-before.json": "35dcc7e1a4a6e372a55fd4b5191f303a4d6338837fec46c60c3a11b348e31d83"
+    }
+  },
+  "limits": [
+    "Scoped isolated module acceptance, no runtime/catalog/public consumer, phone/physicalAR/fullH6/fullroster acceptance.",
+    "No Grok or SYSTEM_VERIFIED promotion; independent provider remains ENV_BLOCKED. Source DRAFT and declared DEV interpretation retained.",
+    "No gameplay/shared source/tests/queue/services/commit or old artifact modifications by reviewer. Watch finished before this seal."
+  ],
+  "watchedBefore": {
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.cjs": "fa94ca297494e302071c80bb60fd359cf69f25fc3c4492b2e6cd664e4f6bed04",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.json": "3defcf6b7c1db42ce5ce474186f34522a09b87bc8eb31461766d88810845ab50",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.test.cjs": "5f16e19fb4db2777022a8d184c7a5c95c5dee2d1c61bf91f0c14264e668f4507",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+    "ops/haunt-build/reviews/sol-dracula-mirror-command.log": "c6ed94a2776c658d6f3377d6f84ef98ee3fc94b42fb14c43742eb5fa2bae8a16",
+    "ops/haunt-build/reviews/sol-dracula-mirror-probe.cjs": "47ca40779102b29ed6494ccad3c95e9256997495eb00e9179dfcb82e5187d5d9",
+    "ops/haunt-build/reviews/sol-dracula-mirror-retest.json": "a88846916094d8b0d3a3795f0a83220ba341884848964ae3fa93778ed46ae381",
+    "ops/haunt-build/reviews/sol-dracula-mirror-review.json": "df06e845cd324d18bb3b2cbe41e647353fb56d2d29731e4a4c35ce14f99c4f7f",
+    "ops/haunt-build/reviews/sol-h010-dracula-source-contract.json": "ab18c4d55dd10bfe29b6facc29811004d03fb119273dbc8b14edee5514d574ad",
+    "ops/haunt-build/reviews/terra-dracula-mirror-author.json": "33b75dcaeac6b261f2fa48a17ef6bfd6e55dcd193b9f04aaf6bf25dde56b3a1c",
+    "ops/haunt-build/reviews/terra-dracula-mirror-repair-v2.json": "a2e6fb8f5e0956af54eb672b94411328eb3984e556c3bc89305c1931830afb9f",
+    "ops/haunt-build/reviews/terra-dracula-mirror-repair.json": "d40dd8cc943f6ac6ccb2a63b229b4a45271deb9e30b16f76c6a0306acf6494fd",
+    "ops/haunt-build/test_runs/sol-dracula-mirror-retest-20261122/command.log": "e17fdb25475b2a77054ba8a3fa59fbe4c2bd2edfa907fd2d2dce03126b8fbba4",
+    "ops/haunt-build/test_runs/sol-dracula-mirror-retest-20261122/probe.cjs": "6053967ba7f4c4ee7306bffe68ab8fc7b2abc8bddb17dbc35172c9f756924548",
+    "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb"
+  },
+  "watchedAfter": {
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.cjs": "fa94ca297494e302071c80bb60fd359cf69f25fc3c4492b2e6cd664e4f6bed04",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.json": "3defcf6b7c1db42ce5ce474186f34522a09b87bc8eb31461766d88810845ab50",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.test.cjs": "5f16e19fb4db2777022a8d184c7a5c95c5dee2d1c61bf91f0c14264e668f4507",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+    "ops/haunt-build/reviews/sol-dracula-mirror-command.log": "c6ed94a2776c658d6f3377d6f84ef98ee3fc94b42fb14c43742eb5fa2bae8a16",
+    "ops/haunt-build/reviews/sol-dracula-mirror-probe.cjs": "47ca40779102b29ed6494ccad3c95e9256997495eb00e9179dfcb82e5187d5d9",
+    "ops/haunt-build/reviews/sol-dracula-mirror-retest.json": "a88846916094d8b0d3a3795f0a83220ba341884848964ae3fa93778ed46ae381",
+    "ops/haunt-build/reviews/sol-dracula-mirror-review.json": "df06e845cd324d18bb3b2cbe41e647353fb56d2d29731e4a4c35ce14f99c4f7f",
+    "ops/haunt-build/reviews/sol-h010-dracula-source-contract.json": "ab18c4d55dd10bfe29b6facc29811004d03fb119273dbc8b14edee5514d574ad",
+    "ops/haunt-build/reviews/terra-dracula-mirror-author.json": "33b75dcaeac6b261f2fa48a17ef6bfd6e55dcd193b9f04aaf6bf25dde56b3a1c",
+    "ops/haunt-build/reviews/terra-dracula-mirror-repair-v2.json": "a2e6fb8f5e0956af54eb672b94411328eb3984e556c3bc89305c1931830afb9f",
+    "ops/haunt-build/reviews/terra-dracula-mirror-repair.json": "d40dd8cc943f6ac6ccb2a63b229b4a45271deb9e30b16f76c6a0306acf6494fd",
+    "ops/haunt-build/test_runs/sol-dracula-mirror-retest-20261122/command.log": "e17fdb25475b2a77054ba8a3fa59fbe4c2bd2edfa907fd2d2dce03126b8fbba4",
+    "ops/haunt-build/test_runs/sol-dracula-mirror-retest-20261122/probe.cjs": "6053967ba7f4c4ee7306bffe68ab8fc7b2abc8bddb17dbc35172c9f756924548",
+    "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb"
+  }
+}

@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: Dracula mirror native UI and saved payment: minotaur-room-a
+ok 1 - Dracula mirror native UI and saved payment: minotaur-room-a
+  ---
+  duration_ms: 6647.2256
+  type: 'test'
+  ...
+# Subtest: Dracula mirror native UI and saved payment: minotaur-room-b
+ok 2 - Dracula mirror native UI and saved payment: minotaur-room-b
+  ---
+  duration_ms: 6276.786
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13263.2473

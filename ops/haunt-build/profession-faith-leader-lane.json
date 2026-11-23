@@ -1,0 +1,51 @@
+{
+  "job": "P-010-faith-leader",
+  "status": "FROZEN_FOR_INDEPENDENT_REVIEW",
+  "workspace": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "observedHead": "dd13aff5c5318c0aedabea64fe2bad7ed915edbb",
+  "source": {
+    "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "contractFile": "ops/haunt-build/reviews/sol-p010-faith-leader-source-contract.json",
+    "contractSha256": "7867a2e076819be40f6e2662d6cf7076275e57fa8aca45a83c4b78eecfeb405c",
+    "professionRow": { "line": 1081, "sha256": "73bf77df239d2fbfea5aff8e7aacf4df99920006356dd4f676f34efb941bb7ae" },
+    "lockRow": { "line": 1197, "sha256": "193cef08ad5aca4d3ab0b1dff2dd66774a71f4b4baa6355ab649d00779ec506c" },
+    "movementLockRow": { "line": 1198, "sha256": "3521be51f809a2bef003d888bdd9ff301624bc1e4f41c8bf92741c7bb246255e" },
+    "historicalLabelRow": { "line": 1194, "sha256": "c08c98a2fd3a9722c60afe4abe6ced26783b4e42fa8f7a2038e9a7e3e112dcea", "disposition": "documentary only; no spec blocker" }
+  },
+  "ownedFiles": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs": "2a32502c064132c0410270c1b73b3db27dc49133e2ce781581ca7ec6ba8a751a",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json": "5bb932eee4a75ac18e51bc85b14e880045c24574e405e0b61b887e268b674bf7",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs": "cf159ebf7de26e9d6367b08a5dc77aa785577a235783187a501220cadc940512",
+    "ops/haunt-build/test_runs/p010-author/faith-leader.test.tap": "0744981b4de476aa1ce1c068b21666cd7571f5c930d66fd8e13f5d1e262431d4"
+  },
+  "api": {
+    "exports": ["DATA", "definitionValid", "setup", "begin", "observe", "interrupt", "confirm", "snapshot", "validateState", "reset"],
+    "begin": "begin(rt,{actorId,targetId,holdId,seq}) -> opaque WeakMap-bound token; requires exact active native pastoral-care:<targetId> hold",
+    "confirm": "confirm(rt,token) -> false or {committed,duplicate,receipt,event}; revalidates actor/target/room/phase/hold/clock, heals and optional T3 cleanse atomically, no resource cost",
+    "interrupt": "interrupt(rt,participantId,reason) invalidates active holds involving actor or target",
+    "snapshot": "snapshot(rt,viewerId) returns only that viewer's participating receipts; availableTiers remains []",
+    "checkpoint": "validateState(rt,value,savedAt) is pure; reset revokes in-memory pending tokens and preserves committed receipt history"
+  },
+  "implemented": [
+    "P91 tiers 1-3: 3000ms teammate hold, +10/+20/+30 Sanity capped at 100; connected downed teammate is eligible and Health never changes.",
+    "T3 clears exactly one currently active literal fear or curse at completion, in worldEffects then statusCleanseItems store order; no panic/other status expansion.",
+    "Exact phase/room/current-anchor checks, selected tier, living connected actor, Web FREE check, stale/future/backward-clock rejection, opaque replay-resistant plan, callback revalidation, atomic receipt/status/heal writes.",
+    "No source-invented cooldown, item cost, or use budget; fresh valid holds may repeat."
+  ],
+  "integrationPending": [
+    "Root-owned native hold admission and interruption wiring for movement/damage/action, actual runtime/campaign/checkpoint integration, P91 registry/available-tier gating, and phone target/hold UI are not implemented by this isolated module.",
+    "T3 requires root's canonical fear/curse insertion stores to match these two named stores; no other affliction store is consumed."
+  ],
+  "verification": {
+    "commands": [
+      "node --check gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs",
+      "node --check gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs",
+      "node --test --test-reporter=tap gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs"
+    ],
+    "result": "17 tests passed, 0 failed; includes both room layouts, all three tiers, source/hash verification, cap/downed behavior, T3 cross-store selection and expiry, FREE gating, invalid targets, hold timing/lease, opaque/replay/reset, atomic rejection, callback mutation, checkpoint and redacted snapshot.",
+    "rawTap": "ops/haunt-build/test_runs/p010-author/faith-leader.test.tap"
+  },
+  "reviewBoundary": "Isolated module candidate only. No runtime, registry, phone, checkpoint integration or full-profession acceptance claim."
+}

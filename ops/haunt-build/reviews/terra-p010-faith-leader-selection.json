@@ -1,0 +1,125 @@
+{
+  "schema": "haunt-build/terra-p010-faith-leader-selection/1",
+  "status": "SOURCE_API_AUDIT_FOR_REVIEW",
+  "workspace": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "d4fab8bbff010fd8074182df6075598e2ff3e230"
+  },
+  "recommendation": "Select profession-91 Faith Leader, all three tiers as a coherent source-backed target-hold slice. Source values are specified; executable public tiers remain PENDING_DEPENDENCY until trusted target-hold and atomic typed-clear consumers exist. T3 can be implemented without defining a new status vocabulary; do not promote it until both actual stores and exact-one behavior are integrated and reviewed.",
+  "source": {
+    "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "rows": [
+      {
+        "line": 28,
+        "text": "**Status: DRAFT proposal, NOT user-locked.** Built 2026-11-09 from the class file (names + D-numbers verbatim), the C4 starter table (24 items preserved exactly), the rated v2 list, and the haunt-lane counters. All numbers are DRAFT tunables. Final abilities are the user's to lock.",
+        "utf8RowSha256": "a509143cc8b5bf4d037ebcd9ae182d5c923603b757e5f22aa54513c2be721cbf"
+      },
+      {
+        "line": 1081,
+        "text": "| 91. Faith Leader | **Pastoral Care** — hold on a teammate for 3s to restore +10 Sanity to them (you counsel them through the fear). | **Pastoral Care** — hold on a teammate for 3s to restore +20 Sanity to them. | **Pastoral Care** — hold on a teammate for 3s to restore +30 Sanity and clear one fear or curse on them. | A Sanity healer with hands, not items: the Faith Leader is the party's walking medicine cabinet for fear. |",
+        "utf8RowSha256": "73bf77df239d2fbfea5aff8e7aacf4df99920006356dd4f676f34efb941bb7ae"
+      },
+      {
+        "line": 1194,
+        "text": "34. **Faith Leader generic label:** #91 covers Pastor / Priest / Rabbi / Imam as one generic profession. Confirm one shared passive is right, or split it by faith (would need 4 separate passives).",
+        "utf8RowSha256": "c08c98a2fd3a9722c60afe4abe6ced26783b4e42fa8f7a2038e9a7e3e112dcea"
+      },
+      {
+        "line": 1197,
+        "text": "37. **All 300 passives USER-LOCKED 2026-11-10 (approved, conditional on no movement/player-speed buffs — verified, see lock 38).** Karen's base purse passive was already user-locked. The CEO structure is REPLACED (see §61 note 2026-11-10) — the old salary-list version no longer stands.",
+        "utf8RowSha256": "193cef08ad5aca4d3ab0b1dff2dd66774a71f4b4baa6355ab649d00779ec506c"
+      }
+    ],
+    "statusInterpretation": "Line 28 marks DRAFT at file opening, while line 1197 reports all 300 passives USER-LOCKED on 2026-11-10; line 1194 separately asks whether the generic interfaith label should be split. Preserve this apparent documentation tension and generic label as a pending identity decision, not an asserted block on the explicit T1/T2 mechanics. Do not silently call the label resolved."
+  },
+  "entriesAndQueue": {
+    "profession": "profession:profession-91",
+    "tiers": [
+      "tier:profession-91:1",
+      "tier:profession-91:2",
+      "tier:profession-91:3"
+    ],
+    "actualQueueReadOnly": "P-012-source-batch READY unowned currently contains all three tier entries; AUTO-f9f9c385780dbe31e2d3 DISCOVERED holds profession entry. Root must reconcile/reassign existing queue ownership and locks before authoring; do not create duplicate claimed entries.",
+    "p009": "P-009-therapist remains REVIEW, isolated T1/T2 accepted, real breather producer/public tier pending; this proposal does not replace it."
+  },
+  "tiers": [
+    {
+      "tier": 1,
+      "holdMs": 3000,
+      "sanityRestore": 10,
+      "extra": null
+    },
+    {
+      "tier": 2,
+      "holdMs": 3000,
+      "sanityRestore": 20,
+      "extra": null
+    },
+    {
+      "tier": 3,
+      "holdMs": 3000,
+      "sanityRestore": 30,
+      "extra": "clear exactly one active fear or curse on the teammate"
+    }
+  ],
+  "actualCurrentImplementation": {
+    "registry": "profession-registry.cjs combines first/batch2, tracking, programmer and fisherman; no profession-91 adapter registration. progression and catalog integration must explicitly add source entry and enable only tested tiers.",
+    "nativeHold": "runtime.cjs begin/renew/release/confirm uses per-actor objective.holds with holdId/seq/startedAt/lastAt and existing 1500ms input lease; roleNode() limits roles to objective mappings. A teammate-specific dynamic role/target binding and routing do not exist. web-haunts.cjs thaw-touch dynamically binds per helper and validates current target/identity/lease at final sampled time; use as pattern, not as a source duration.",
+    "healing": "Existing player-support-items.cjs applies Math.min(100, sanity+delta) to connected teammate recipients without a health-positive recipient requirement. No current player-target Pastoral Care producer.",
+    "status": "world-effects.cjs STATUS_TYPES and status-cleanse-items.cjs STATUS_TYPES both have fear and curse. Cleanse internally enumerates world then custom status records and removes one by object identity, but activeStatuses/removeOne are private, not an exported shared atomic operation. World endStatus/clearStatuses are broad and cannot implement exactly one. A new small shared exact-one transaction or audited adapter is required across both stores; do not erase historical events or messages, use inactive expired/stale-phase entries, or equate panic with fear without source."
+  },
+  "recommendedOwnership": {
+    "firstIsolatedBatch": [
+      "NEW content/profession-faith-leader.cjs",
+      "NEW content/profession-faith-leader.json",
+      "NEW content/profession-faith-leader.test.cjs",
+      "NEW ops/haunt-build/profession-faith-leader-lane.json"
+    ],
+    "laterRootSharedIntegration": [
+      "profession-registry.cjs/profession-tiers registration and progression/catalog",
+      "runtime.cjs and profession-action-runtime.cjs target selection, begin/renew/release/confirm and interruption hooks",
+      "world-effects.cjs/status-cleanse-items.cjs or a shared typed-status adapter for exactly one active record",
+      "session-checkpoints.cjs, privacy projection, UI/app controls, tests and browser journeys"
+    ],
+    "noSharedEditsInIsolatedAuthor": true
+  },
+  "apiContract": [
+    "Server establishes explicit actor, target, current run/phase/room/frame/revision and 3s per-helper native hold identity. Only selected profession-91 and source tier acts; actor connected, alive and FREE where H3 requires it. Teammate is distinct from actor.",
+    "Use actual trusted same-anchor participant locality as an explicitly labeled simulated touch proxy; same room alone is insufficient to represent hold-on. No physical AR proximity or touch claim. Validate target remains the same connected participant at same authoritative node and room aliases agree.",
+    "Source does not state recipient must be alive. Permit a connected downed teammate to receive Sanity and cleanse without changing health or reviving; actor remains able to act. Disconnected target interrupts because there is no current trusted interactive target: explicit DEV interaction policy, not a source-literal health restriction.",
+    "Track actual native hold identity/sequence and continuous existing input lease; reject malformed/future clocks, expiry at exact lease boundary, release, movement, target disconnect, replacement, actor disable, STOP/reset/phase transition. A hold earns at most one completion and retries return a stable receipt.",
+    "On completion, use one final captured monotonic instant, revalidate identities and resources after every external callback, preflight both writes, then atomically apply clamped Sanity plus at most one eligible active fear/curse status. Preserve authoritative external changes; do not partially heal on an invalid target or stale status. Record result/command retry before events and snapshots.",
+    "When T3 teammate has no active fear or curse, allow the +30 heal and record no clear as a proposed absence-handling interpretation; if one or more exist, choose a deterministic one of source-literal fear/curse only and remove exactly one across both stores. This is a reviewable implementation choice, not a source-mandated ordering or extra protection.",
+    "No source cooldown, charges, repeat cap, timed buff, group quorum, extra cost, other ailment or automatic revival. Repeated fresh complete 3s holds may be used; completed same hold/replayed command never heals twice. This repeatability is a DEV interpretation of no listed limit, not proof source explicitly states unlimited.",
+    "Private opaque in-flight authority is never restored from JSON; checkpoint stores appropriate committed values/retry receipts, interrupts active holds on restore, reconnect/STOP, and preserves current epoch privacy."
+  ],
+  "tests": [
+    "Both actual room layouts: T1/T2/T3 exact 2999/3000 ms completion and +10/+20/+30, cap 100, same actor repeat fresh hold and duplicate confirm/command idempotence.",
+    "T3 one active fear or curse across world/custom stores; both types, multiple statuses, expired and wrong-phase entries, no active status, exact one only, no historical-event mutation, no invented panic mapping.",
+    "Two helpers and targets: per-helper identity, holdId/seq replacement, lease 1499/1500, move away and return with observed interruption, disconnect, downed target positive, self/wrong-room/invalid actor negative, H3 FREE guard.",
+    "Final clock advancing across boundary; callback reset, state/actor/target/hold/status replacement, phase/revision mutation or readonly write: no stale credit or partial removal. Current valid operations survive ordinary clock advancement and unrelated mutable status changes as appropriate.",
+    "Real command/HTTP and emulated phone paths after integration: select and unlock source tiers, target/hold/release, checkpoint/reload, lost-response retry, private target views, STOP/replay and old profession regressions in both rooms."
+  ],
+  "limits": [
+    "No source changes, gameplay tests, queue writes, servers or physical-device claims during this audit.",
+    "Full target hold consumer and exactly-one cross-store transaction remain implementation dependencies, not invented source blockers.",
+    "Line 1194 generic profession identity remains pending human source decision; source wording and provenance must remain visible."
+  ],
+  "observedHashes": {
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "ops/haunt-build/catalog_manifest.json": "da8aba40a0cca03434e893fcec6d7197680d5b33f08af55d8f72b7be20a63ffc",
+    "ops/haunt-build/coverage.json": "1a09305fae54043d2aef1ae66a3ec27fd6597ac39c688a6d93af6adccb63c93c",
+    "ops/haunt-build/reviews/luna-profession-eligibility.json": "c35424cbcc882021ec56e29956965ddaedfe177170e19b89a221bb4bed27e337",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "be5e433eb51d51a8d08a8a8e1b2c1256b7d62aea114c4e2ccf83b02b0bebdd60",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "798ddca20bf12ad250e46d9e40c1e506a15e502d4d70da8eb6f6f0196370419d",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "58b73ac791f43f8fa8a0de71412468cd08ace771280a3f2d2c36a6ed08d26c4a",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "dd403f6fd3557aa8b09cdd84a6aaec5005ef816b6367c89a3a02bc09363f9509",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "a6cb4ab1492ddeb3ea40ebdac8526804e859127b272bc2d398539d9a8b9c8f1a",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.cjs": "cdc46a1d0095943688f52fd4a545da4513c1170e07d23d57392a3185ce939b3e",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "4bf45b5bd5bae9ac493272399941a1e759f8f48f9220f0252df69945b0fa9072"
+  }
+}

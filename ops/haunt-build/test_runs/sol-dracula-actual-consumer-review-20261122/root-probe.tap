@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: actual mirror contributions work in both orders and remain bounded: minotaur-room-a
+ok 1 - actual mirror contributions work in both orders and remain bounded: minotaur-room-a
+  ---
+  duration_ms: 184.0437
+  type: 'test'
+  ...
+# Subtest: release and exact lease expiry never debit an incomplete vertical hold: minotaur-room-a
+ok 2 - release and exact lease expiry never debit an incomplete vertical hold: minotaur-room-a
+  ---
+  duration_ms: 74.1296
+  type: 'test'
+  ...
+# Subtest: real polling projections and a roaming same encounter do not invalidate source hold: minotaur-room-a
+ok 3 - real polling projections and a roaming same encounter do not invalidate source hold: minotaur-room-a
+  ---
+  duration_ms: 53.6164
+  type: 'test'
+  ...
+# Subtest: paid water is ledgered before a failing response and exact retry stays paid once: minotaur-room-a
+ok 4 - paid water is ledgered before a failing response and exact retry stays paid once: minotaur-room-a
+  ---
+  duration_ms: 22.5686
+  type: 'test'
+  ...
+# Subtest: saved partial contributions survive cold reconstruction, transfer and exact retry: minotaur-room-a
+ok 5 - saved partial contributions survive cold reconstruction, transfer and exact retry: minotaur-room-a
+  ---
+  duration_ms: 95.5595
+  type: 'test'
+  ...
+# Subtest: inbound water authority replacement before first tick leaves both copies unpaid: minotaur-room-a
+ok 6 - inbound water authority replacement before first tick leaves both copies unpaid: minotaur-room-a
+  ---
+  duration_ms: 90.341
+  type: 'test'
+  ...
+# Subtest: actual mirror contributions work in both orders and remain bounded: minotaur-room-b
+ok 7 - actual mirror contributions work in both orders and remain bounded: minotaur-room-b
+  ---
+  duration_ms: 137.6805
+  type: 'test'
+  ...
+# Subtest: release and exact lease expiry never debit an incomplete vertical hold: minotaur-room-b
+ok 8 - release and exact lease expiry never debit an incomplete vertical hold: minotaur-room-b
+  ---
+  duration_ms: 76.7054
+  type: 'test'
+  ...
+# Subtest: real polling projections and a roaming same encounter do not invalidate source hold: minotaur-room-b
+ok 9 - real polling projections and a roaming same encounter do not invalidate source hold: minotaur-room-b
+  ---
+  duration_ms: 52.2483
+  type: 'test'
+  ...
+# Subtest: paid water is ledgered before a failing response and exact retry stays paid once: minotaur-room-b
+ok 10 - paid water is ledgered before a failing response and exact retry stays paid once: minotaur-room-b
+  ---
+  duration_ms: 19.9706
+  type: 'test'
+  ...
+# Subtest: saved partial contributions survive cold reconstruction, transfer and exact retry: minotaur-room-b
+ok 11 - saved partial contributions survive cold reconstruction, transfer and exact retry: minotaur-room-b
+  ---
+  duration_ms: 83.8178
+  type: 'test'
+  ...
+# Subtest: inbound water authority replacement before first tick leaves both copies unpaid: minotaur-room-b
+ok 12 - inbound water authority replacement before first tick leaves both copies unpaid: minotaur-room-b
+  ---
+  duration_ms: 86.6181
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1099.5977

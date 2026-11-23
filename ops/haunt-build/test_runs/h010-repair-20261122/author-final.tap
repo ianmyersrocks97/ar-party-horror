@@ -1,0 +1,142 @@
+TAP version 13
+# Subtest: both orders, same actor and idempotent outcome in minotaur-room-a
+ok 1 - both orders, same actor and idempotent outcome in minotaur-room-a
+  ---
+  duration_ms: 12.7478
+  type: 'test'
+  ...
+# Subtest: lease, reset and forgery fail closed in minotaur-room-a
+ok 2 - lease, reset and forgery fail closed in minotaur-room-a
+  ---
+  duration_ms: 2.8473
+  type: 'test'
+  ...
+# Subtest: clock callback cannot charge mutated authority in minotaur-room-a
+ok 3 - clock callback cannot charge mutated authority in minotaur-room-a
+  ---
+  duration_ms: 9.4361
+  type: 'test'
+  ...
+# Subtest: both orders, same actor and idempotent outcome in minotaur-room-b
+ok 4 - both orders, same actor and idempotent outcome in minotaur-room-b
+  ---
+  duration_ms: 7.6213
+  type: 'test'
+  ...
+# Subtest: lease, reset and forgery fail closed in minotaur-room-b
+ok 5 - lease, reset and forgery fail closed in minotaur-room-b
+  ---
+  duration_ms: 2.0943
+  type: 'test'
+  ...
+# Subtest: clock callback cannot charge mutated authority in minotaur-room-b
+ok 6 - clock callback cannot charge mutated authority in minotaur-room-b
+  ---
+  duration_ms: 6.9882
+  type: 'test'
+  ...
+# Subtest: cooperative users, no curse needed, and paid water survives interrupted cast
+ok 7 - cooperative users, no curse needed, and paid water survives interrupted cast
+  ---
+  duration_ms: 2.272
+  type: 'test'
+  ...
+# Subtest: strict actor, item, ownership, aliases and source binding
+ok 8 - strict actor, item, ownership, aliases and source binding
+  ---
+  duration_ms: 4.5482
+  type: 'test'
+  ...
+# Subtest: copied, restored, stale and foreign capabilities never authorize
+ok 9 - copied, restored, stale and foreign capabilities never authorize
+  ---
+  duration_ms: 1.8047
+  type: 'test'
+  ...
+# Subtest: clock advancing and exact renewal gap remain bounded
+ok 10 - clock advancing and exact renewal gap remain bounded
+  ---
+  duration_ms: 3.5835
+  type: 'test'
+  ...
+# Subtest: finish and payment revalidate after clock callback and retain external changes
+ok 11 - finish and payment revalidate after clock callback and retain external changes
+  ---
+  duration_ms: 4.6567
+  type: 'test'
+  ...
+# Subtest: final vertical-gesture callback rejects stale authority in minotaur-room-a
+ok 12 - final vertical-gesture callback rejects stale authority in minotaur-room-a
+  ---
+  duration_ms: 12.6841
+  type: 'test'
+  ...
+# Subtest: final vertical-gesture callback rejects stale authority in minotaur-room-b
+ok 13 - final vertical-gesture callback rejects stale authority in minotaur-room-b
+  ---
+  duration_ms: 11.0314
+  type: 'test'
+  ...
+# Subtest: successful ordinary advancing clock and context-valid retry
+ok 14 - successful ordinary advancing clock and context-valid retry
+  ---
+  duration_ms: 1.614
+  type: 'test'
+  ...
+# Subtest: ritual accepts only a single contribution per source and no serialized restoration
+ok 15 - ritual accepts only a single contribution per source and no serialized restoration
+  ---
+  duration_ms: 2.2538
+  type: 'test'
+  ...
+# Subtest: roaming target remains valid throughout vertical gesture: minotaur-room-a
+ok 16 - roaming target remains valid throughout vertical gesture: minotaur-room-a
+  ---
+  duration_ms: 2.9563
+  type: 'test'
+  ...
+# Subtest: native timing rejects malformed or future provenance: minotaur-room-a
+ok 17 - native timing rejects malformed or future provenance: minotaur-room-a
+  ---
+  duration_ms: 3.4001
+  type: 'test'
+  ...
+# Subtest: observer permanently revokes true authority transitions without refund: minotaur-room-a
+ok 18 - observer permanently revokes true authority transitions without refund: minotaur-room-a
+  ---
+  duration_ms: 4.3723
+  type: 'test'
+  ...
+# Subtest: roaming target remains valid throughout vertical gesture: minotaur-room-b
+ok 19 - roaming target remains valid throughout vertical gesture: minotaur-room-b
+  ---
+  duration_ms: 2.7809
+  type: 'test'
+  ...
+# Subtest: native timing rejects malformed or future provenance: minotaur-room-b
+ok 20 - native timing rejects malformed or future provenance: minotaur-room-b
+  ---
+  duration_ms: 2.3785
+  type: 'test'
+  ...
+# Subtest: observer permanently revokes true authority transitions without refund: minotaur-room-b
+ok 21 - observer permanently revokes true authority transitions without refund: minotaur-room-b
+  ---
+  duration_ms: 4.0195
+  type: 'test'
+  ...
+# Subtest: death and a throwing clock that changes phase permanently revoke observed authority
+ok 22 - death and a throwing clock that changes phase permanently revoke observed authority
+  ---
+  duration_ms: 2.3524
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 189.611

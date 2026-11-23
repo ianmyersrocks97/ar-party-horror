@@ -4,12 +4,12 @@ const C=require('./catalog.cjs'),S=require('./storage.cjs'),P=require('./progres
 const {ContentRuntime}=require('./runtime.cjs');
 const clone=x=>JSON.parse(JSON.stringify(x));
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
-function rulesHash(){return hash({catalog:{items:C.itemTypes,scenarios:C.scenarios},tiers:P.DATA,informationContract:'profession-information/1',truthRevealContract:require('./truth-reveal-items.json').version,trackingContract:require('./profession-tracking.json').schema,spatialContract:require('./spatial-items.json').schema,playerSupportContract:require('./player-support-items.json').schema,fishermanContract:require('./profession-fisherman.json').schema,queenVentContract:require('./queen-vent-ward.json').schema,garmentWardContract:require('./garment-ward-items.json').schema,crossingWardContract:require('./crossing-ward-items.json').version});}
+function rulesHash(){return hash({catalog:{items:C.itemTypes,scenarios:C.scenarios},tiers:P.DATA,informationContract:'profession-information/1',truthRevealContract:require('./truth-reveal-items.json').version,trackingContract:require('./profession-tracking.json').schema,spatialContract:require('./spatial-items.json').schema,playerSupportContract:require('./player-support-items.json').schema,fishermanContract:require('./profession-fisherman.json').schema,queenVentContract:require('./queen-vent-ward.json').schema,garmentWardContract:require('./garment-ward-items.json').schema,draculaMirrorContract:require('./dracula-mirror-ritual.json').schema,crossingWardContract:require('./crossing-ward-items.json').version});}
 function finiteJSON(value,depth=0){if(depth>35)throw Error('Checkpoint nesting limit');if(typeof value==='number'&&!Number.isFinite(value))throw Error('Non-finite checkpoint number');if(value&&typeof value==='object')for(const [key,v] of Object.entries(value)){if(['__proto__','prototype','constructor'].includes(key))throw Error('Forbidden checkpoint key');finiteJSON(v,depth+1);}}
 function pack(entry){
   const rt=entry.runtime;rt.tick();finiteJSON(rt.state);finiteJSON(rt.room);finiteJSON(rt.layout);
   const record={schema:'haunt-session-checkpoint/1',rulesHash:rulesHash(),savedAt:rt.now(),opened:entry.opened,room:clone(rt.room),layout:clone(rt.layout),state:clone(rt.state),revision:rt.revision,seen:[...rt.seen],terminalSeen:[...rt.terminalSeen],tokens:[...entry.tokens],dressing:entry.dressing||null,dressingCatalog:entry.dressingCatalog||null};
-  finiteJSON(record);return record;
+  if(rt.state.scenarioId==='H6-01.dracula'&&rt.state.lifecycle==='RUNNING')record.draculaMirror=require('./dracula-mirror-runtime.cjs').exportCheckpoint(rt,record.savedAt);finiteJSON(record);return record;
 }
 function validate(r){
   if(!r||r.schema!=='haunt-session-checkpoint/1'||r.rulesHash!==rulesHash())throw Error('Checkpoint schema or rules changed');
@@ -48,6 +48,7 @@ function validate(r){
   }
   if(!Array.isArray(r.tokens)||r.tokens.length!==players.length||new Map(r.tokens).size!==r.tokens.length||new Set(r.tokens.map(x=>x[1]?.actor)).size!==players.length)throw Error('Invalid checkpoint credentials');
   for(const [token,c]of r.tokens)if(!/^[0-9a-f]{48}$/.test(token)||!s.players[c.actor]||!Number.isSafeInteger(c.epoch)||c.epoch<1)throw Error('Invalid checkpoint credential');
+  if(s.scenarioId==='H6-01.dracula'&&s.lifecycle==='RUNNING'){if(!r.draculaMirror)throw Error('Missing Dracula checkpoint');require('./dracula-mirror-runtime.cjs').validateCheckpoint(s,r.room,r.draculaMirror,new Map(r.seen),r.savedAt);}else if(r.draculaMirror!==undefined)throw Error('Unexpected Dracula checkpoint');
   return r;
 }
 function unpack(record,{now=()=>Date.now()}={}){
@@ -57,6 +58,7 @@ function unpack(record,{now=()=>Date.now()}={}){
   // resume never refunds charges, consumed abilities, or expired effects.
   for(const p of Object.values(rt.state.players)){p.connected=false;rt.cancel(p.id);}
   if(rt.state.professionFisherman)require('./profession-fisherman.cjs').temporaryClear(rt.state);
+  if(r.draculaMirror)require('./dracula-mirror-runtime.cjs').restoreCheckpoint(rt,r.draculaMirror,r.savedAt);
   const tokens=new Map(r.tokens.map(([token,c])=>[token,{...c,lastSeen:0}]));
   rt.event('checkpoint-restored',null,{savedAt:r.savedAt});rt.tick();
   return {runtime:rt,tokens,opened:r.opened,dressing:r.dressing,dressingCatalog:r.dressingCatalog};

@@ -1,0 +1,36 @@
+{
+  "at": "2026-11-22",
+  "workspace": "D:/AR-Party-Horror",
+  "task": "Read-only next eligible HAUNT source selection after frozen H010 Dracula mirror consumer: identify highest coverage source-complete next haunt/encounter that can use existing room/runtime primitives, exact rows/hashes and integration gaps; existing Terra, no gameplay writes.",
+  "routerResults": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Read-only next eligible HAUNT source selection after frozen H010 Dracula mirror consumer: identify highest coverage source-complete next haunt/encounter that can use existing room/runtime primitives, exact rows/hashes and integration gaps; existing Terra, no gameplay writes.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching (no match)\",\n    \"latencyMs\": 0.29990000277757645,\n    \"throughput\": \"3334 routes/s\"\n  },\n  \"matchedPattern\": \"no-match-default\",\n  \"matched\": false,\n  \"reason\": \"no-match-default\",\n  \"note\": \"No keyword or learned pattern matched.\",\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"performance-task\",\n      \"score\": 0.32\n    },\n    {\n      \"pattern\": \"swarm-task\",\n      \"score\": 0.31\n    },\n    {\n      \"pattern\": \"testing-task\",\n      \"score\": 0.29\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"coder\",\n    \"confidence\": 0.3,\n    \"reason\": \"Nothing matched; default suggestion only. No keyword or learned pattern matched.\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"researcher\",\n      \"confidence\": 0.2,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.1,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": null,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"coder\",\n      \"researcher\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"sonnet\",\n  \"confidence\": 0.7793631999522618,\n  \"uncertainty\": 0,\n  \"complexity\": 0.4099882352941176,\n  \"reasoning\": \"Complexity: 41% | High-complexity indicators: integration | Confidence: 78% | Model: sonnet - Balanced capability and cost | Cost: 0.2x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"opus\",\n      \"score\": 0.6149823529411764\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.1800235294117648\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 102.39999741315842,\n  \"costMultiplier\": 0.2,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "actual": {
+    "worker": "/root/robot_repair",
+    "model": "existing Terra",
+    "fallback": "Weak semantic recommendation is advisory; reuse existing authorized worker for bounded source evidence, no new provider or spend."
+  }
+}

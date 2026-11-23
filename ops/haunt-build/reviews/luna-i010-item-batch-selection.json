@@ -1,0 +1,115 @@
+{
+  "schema": "haunt-build/luna-i010-item-batch-selection/1",
+  "observed": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "9f66ad825ebefaf6e9d3cb397d92e442134805b0",
+    "routing": "ops/haunt-build/reviews/i010-source-selection-routing-20261122.json",
+    "actualWorker": "Existing authorized Luna; bounded read-only source/catalog audit, no provider or spend change.",
+    "sources": {
+      "master": {
+        "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+      },
+      "l14": {
+        "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+        "sha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+      },
+      "catalog": {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs",
+        "registeredItemTypes": 77,
+        "sha256": "71fd830f5cc0a79332047c8a59c43cd685da09d9879b531d51731ba12e637901"
+      }
+    },
+    "consumerHashes": {
+      "item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053",
+      "world-effects.cjs": "29317a7aa036c028b58cc9dbc7960c7ede7593784e666e1dee3d51c1f60b31d2",
+      "world-runtime.cjs": "8e22eeebccee8f0469ad66465c405cbac43de8c0a883121b1f5c91184e0c03b7",
+      "ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da",
+      "work_queue.jsonl": "d942ffe26a53e54610aba1210f57ec4efa0f7c4e200431379d14964951836270"
+    }
+  },
+  "verdict": "Three unregistered source rows can reach current consumers with bounded work. The strongest coherent batch is D203 plus D259 on the existing monster-cross gate; D27 is a separate room-healing addition. Do not treat the broad READY queue rows as an implementation lock; root should split/reconcile ownership before dispatch.",
+  "recommendedWardBatch": [
+    {
+      "id": "D203",
+      "name": "Vigil Candle",
+      "source": {
+        "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+        "line": 62,
+        "rowSha256": "5e29ec82c9e9a8ee80699573cf9e1cad639fee617c8963236e3efae059b23d28",
+        "text": "| D203 | Vigil Candle | Cartel / Hood Brotherhood | Place at an anchor: the candlelight holds the spot for 30s — ghosts cannot cross the light. | 2 | 30s / 30s | 10 | Ghost, Demon / A5, A6 | Ghost entry, sanity drain | Light family (shared with D03/D65/D70/D95/D113) | A vigil candle marks a spot somebody is watching, so a light that holds a spot is what the candle already does on the corner. | new-beliefs-master L50 |"
+      },
+      "sourceStatus": "DRAFT",
+      "sourceValues": { "uses": 2, "durationMs": 30000, "cooldownMs": 30000, "sanityCost": 10, "blockedSpecies": ["ghost"] },
+      "consumer": "world-runtime.cjs World.crossMonster calls ward checks before movement; ward-items.cjs canCross already receives monsterId and its authoritative species. Add a typed anchor ward that blocks ghost entry until the exact 30s expiry; place at the actor's current anchor as the source says. Do not block demons or other species because the effect clause names ghosts.",
+      "futureOwnedFiles": ["content/anchor-crossing-items.json", "content/anchor-crossing-items.cjs", "content/anchor-crossing-items.test.cjs"],
+      "rootIntegration": ["world-runtime.cjs World.use routes D203 to the module", "world-runtime.cjs World.crossMonster consumes the module's canCross result", "catalog.cjs item registration and runtime/checkpoint wiring"],
+      "meaningfulTests": ["ghost is blocked at the placed anchor through 29,999ms and allowed at 30,000ms", "demon/minotaur remain allowed", "wrong/far anchor, unowned item, insufficient Sanity, cooldown, and terminal lifecycle reject before charge"],
+      "queue": "Broad READY I-011-source-batch contains item_rule:D203; split/reconcile that reservation before authoring."
+    },
+    {
+      "id": "D259",
+      "name": "Duct Tape Roll",
+      "source": {
+        "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+        "line": 187,
+        "rowSha256": "3d4233ebe3b5a666918eda045bb62ef06e64ac244e0a0213f7c030f4ea396b47",
+        "text": "| D259 | Duct Tape Roll | Single Parent | Seal one door anchor shut for 30s (barricade-lite, monster cannot enter through it). | 2 | 30s / 20s | 0 | Zombies / A3 | Roamer entry, thresholds | Ward family (shared with D61/D81) | Duct tape fixes everything in a parent's house, so tape that holds a haunted door shut is the same fix. | new-beliefs-master L424 |"
+      },
+      "sourceStatus": "DRAFT",
+      "sourceValues": { "uses": 2, "durationMs": 30000, "cooldownMs": 20000, "sanityCost": 0, "blockedSpecies": "all current monster species" },
+      "consumer": "world-effects.cjs already implements timed_door_ward and monsterCanCross checks timed wards with expiry. world-runtime.cjs already restricts named door wards to the mapped tribute-door role. Reuse that operation/consumer for the 30s ward; do not invent additional room geometry.",
+      "futureOwnedFiles": ["content/item-effects-batch2.json (source row only if root chooses existing interpreter)", "content/world-effects.test.cjs (focused source-specific tests)"],
+      "rootIntegration": ["world-effects.cjs add the source row to the existing timed_door_ward operation", "world-runtime.cjs World.use allows D259 at the mapped tribute-door", "catalog/runtime/checkpoint source registration"],
+      "meaningfulTests": ["all current monster species blocked at tribute-door until exact 30s boundary", "internal movement through other anchors remains unaffected", "non-door target and invalid stock/cost/cooldown/lifecycle reject without charge"],
+      "queue": "Broad READY I-014-source-batch contains item_rule:D259; split/reconcile that reservation before authoring."
+    }
+  ],
+  "additionalReadyItem": {
+    "id": "D27",
+    "name": "Date of Breaking Fast",
+    "source": {
+      "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "line": 84,
+      "rowSha256": "d217c5a9561162574035fb7ce35dd298890bf56f867553f2234082401a6718ac",
+      "text": "| D27 | Date of Breaking Fast | Muslim | Shared food — heals the group +10 Health / +10 Sanity DRAFT each, only if eaten together in one room. | 2 | Instant / 20s | 0 | Any / A6 | Downed / panicked group | Unique (shared meal) | Dates break the Ramadan fast together at iftar, so food that only heals when shared is the fast-breaking itself. |"
+    },
+    "sourceStatus": "DRAFT amounts; preserve DRAFT provenance",
+    "sourceValues": { "uses": 2, "cooldownMs": 20000, "sanityCost": 0, "healthDelta": 10, "sanityDelta": 10, "scope": "group in one physical room" },
+    "consumer": "item-effects.cjs already routes stat restoration through its healing helper and has connected roomParticipants for D100. Add a room-group stat-delta operation that applies +10 Health/+10 Sanity to the canonical room roster, with current profession bonuses and existing caps; no revival semantics beyond the shared healing policy.",
+    "futureOwnedFiles": ["content/item-effects-data.json", "content/item-effects.cjs", "content/item-effects.test.cjs"],
+    "rootIntegration": ["catalog.cjs derives item definitions from item-effects-data.json", "runtime.cjs use already dispatches registered effects to Items.prepareItemEffect/applyItemEffect"],
+    "meaningfulTests": ["whole connected room receives both source deltas across anchor roles", "Sanity/Health caps and profession bonuses use existing helper", "foreign-room participant excluded when multiple physical rooms are available", "insufficient cost, cooldown, ownership, stock, and STOP reject without partial restoration"],
+    "sourceBoundary": "The row says group/one room and explicitly labels values DRAFT. Downed/zero-Health treatment follows the existing item healing policy; do not add a new revival exception or assert an unstated one.",
+    "queue": "Broad READY I-003-source-batch contains item_rule:D27; split/reconcile that reservation before authoring."
+  },
+  "notSelected": [
+    {
+      "id": "D223",
+      "line": 104,
+      "rowSha256": "eef62874145d7ad9c9be715d9bcd277c468d16c1e6db40192f757b544e96543c",
+      "reason": "Ghost/demon-only 30s cross restriction is mechanically close, but source says 'sprinkle a circle' without identifying its placement boundary. It is a candidate after a trusted circle-to-anchor mapping is specified; do not guess a radius or block all anchor edges as a separate physical room. Broad READY I-012-source-batch reserves this row."
+    },
+    {
+      "id": "D61",
+      "line": 118,
+      "rowSha256": "aba0740b2c8e0a1861da844204397092b84024098a23dc2ee9c38a7e2abe8ca8",
+      "reason": "One-phase door ward names golem and demon, but the accepted DEV species allowlist is minotaur/ghost/demon/spirit and has no golem. This needs an authoritative golem producer/classification before the full source clause can be consumed; do not broaden it to all monsters. Broad READY I-004-source-batch reserves this row."
+    },
+    {
+      "id": "D146",
+      "line": 203,
+      "rowSha256": "04ce56c8254d46db40b589f976b84ba2f5065d338f5fefe997eec2e85ec71cbf",
+      "reason": "One-phase panic guard values are exact, and panic admission already has a typed consumer. Source also requires 'hold formation' while wearing; no authoritative formation condition currently exists, so using the item as an unconditional panic-guard would omit a source clause. Broad READY I-008-source-batch reserves this row."
+    }
+  ],
+  "queueAudit": {
+    "state": "The large generic I-003/I-004/I-011/I-012/I-014 source jobs are READY with no owner at scan time; they are stale broad reservations to reconcile, not blockers to source eligibility.",
+    "noMutations": "No queue, source, catalog, module, test, or runtime edits were made."
+  },
+  "limits": [
+    "Read-only source selection only; no mechanics implemented or tested, and no item is claimed registered or playable.",
+    "The table is source DRAFT. Runtime consumers can validate a candidate implementation but do not promote or lock its source values."
+  ]
+}

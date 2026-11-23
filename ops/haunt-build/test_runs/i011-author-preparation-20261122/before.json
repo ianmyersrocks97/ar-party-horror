@@ -1,0 +1,58 @@
+{
+  "sourceJobs": [
+    {
+      "id": "I-011-source-batch",
+      "revision": "4a7f42e69f0da6a9969e711de5872abab3c3422cab7a4a99a07d8b09f7cd7e39",
+      "contract": "haunt-build/1",
+      "stream": "I",
+      "entries": "[\"item_rule:D193\",\"item_rule:D194\",\"item_rule:D195\",\"item_rule:D196\",\"item_rule:D197\",\"item_rule:D200\",\"item_rule:D201\",\"item_rule:D202\",\"item_rule:D204\",\"item_rule:D205\",\"item_rule:D206\",\"item_rule:D207\",\"item_rule:D208\",\"item_rule:D209\",\"item_rule:D210\",\"item_rule:D211\",\"item_rule:D212\",\"item_rule:D213\",\"item_rule:D214\"]",
+      "deps": "[\"C-contracts-v1\",\"I-001-support\"]",
+      "owned_paths": "[\"gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs\"]",
+      "state": "READY",
+      "reason": "item_rule:D203 split to isolated I010 crossing ward batch; all other reservations preserved.",
+      "owner": null,
+      "lease_until": null,
+      "attempts": 0,
+      "evidence": "[]",
+      "updated": 1795336065.7464068
+    },
+    {
+      "id": "I-012-source-batch",
+      "revision": "da45388992bf831c612ea0e27211959ab79decadbdf964aa235620fea4161afa",
+      "contract": "haunt-build/1",
+      "stream": "I",
+      "entries": "[\"item_rule:D215\",\"item_rule:D216\",\"item_rule:D217\",\"item_rule:D219\",\"item_rule:D220\",\"item_rule:D222\",\"item_rule:D223\",\"item_rule:D224\",\"item_rule:D225\",\"item_rule:D226\",\"item_rule:D227\",\"item_rule:D229\",\"item_rule:D230\",\"item_rule:D232\",\"item_rule:D234\",\"item_rule:D235\",\"item_rule:D236\",\"item_rule:D237\",\"item_rule:D238\",\"item_rule:D240\"]",
+      "deps": "[\"C-contracts-v1\",\"I-001-support\"]",
+      "owned_paths": "[\"gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs\"]",
+      "state": "READY",
+      "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion",
+      "owner": null,
+      "lease_until": null,
+      "attempts": 0,
+      "evidence": "[]",
+      "updated": 1795310874.5079079
+    }
+  ],
+  "p010Job": {
+    "id": "AUTO-f9f9c385780dbe31e2d3",
+    "revision": "20ee530cebe27708e6d51df641509a7c459eef65f946290024f6b54235126a14",
+    "contract": "haunt-build/1",
+    "stream": "P010faith",
+    "entries": "[\"profession:profession-91\",\"tier:profession-91:1\",\"tier:profession-91:2\",\"tier:profession-91:3\"]",
+    "deps": "[]",
+    "owned_paths": "[\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs\",\"ops/haunt-build/profession-faith-leader-lane.json\",\"ops/haunt-build/reviews/luna-faith-leader-author.json\"]",
+    "state": "CLAIMED",
+    "reason": "Sol complete review7b82fae5: four mechanism families, lease continuity, context identity/callback/receipt guards, canonicalphase and all-room provenance.22/36 independent repro groups fail; original17pass. Luna repairs owned isolated files only.",
+    "owner": "luna:P010-repair",
+    "lease_until": 1795342369.1994038,
+    "attempts": 2,
+    "evidence": "[\"ops/haunt-build/reviews/luna-faith-leader-author.json\"]",
+    "updated": 1795340569.1994038
+  },
+  "newOwnedPaths": [
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.json",
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs"
+  ],
+  "sourceContractSha256": "843788a6631df70cf4a02d4f3e43cb4bbe09988d508fd67b9704c43f1bac7ba8"
+}

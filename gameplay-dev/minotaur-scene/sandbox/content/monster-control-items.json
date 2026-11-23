@@ -1,0 +1,47 @@
+{
+  "schema": "haunt-items/monster-control/1",
+  "sourceStatus": "DRAFT",
+  "available": false,
+  "source": {
+    "file": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+    "sha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+    "items": [
+      {
+        "id": "D213",
+        "name": "Flashlight with Dying Batteries",
+        "status": "DRAFT",
+        "operation": "lose-user-node",
+        "uses": 3,
+        "sanityCost": 10,
+        "durationMs": 10000,
+        "cooldownMs": 20000,
+        "target": "monster:<current-id>",
+        "source": {
+          "line": 81,
+          "rowSha256": "b797ba46664c1f884a8186ea837b05bb322388a65cec5a4b9d1f91c3b31ef3e8",
+          "text": "| D213 | Flashlight with Dying Batteries | Homeless / Addict | Flicker it on purpose: the dying light breaks a monster's lock-on and it loses your node for 10s. | 3 | 10s / 20s | 10 | Lovecraft / A1 Powerful Roamer | A roamer that moves when unlooked-at | Unique | Your light always dies at the worst moment — here you use the dying on purpose. | new-beliefs-master L116 |"
+        }
+      },
+      {
+        "id": "D227",
+        "name": "Flaxseed Egg",
+        "status": "DRAFT",
+        "operation": "bind-monster-node",
+        "uses": 2,
+        "sanityCost": 10,
+        "durationMs": 10000,
+        "cooldownMs": 30000,
+        "target": "monster:<current-id>",
+        "source": {
+          "line": 108,
+          "rowSha256": "99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38",
+          "text": "| D227 | Flaxseed Egg | Vegan | Splash: bind a monster in place for 10s (it cannot move nodes). | 2 | 10s / 30s | 10 | Robots Future / A9 | Fast monster, drone | Unique | A flax egg binds a cake so it holds together — splashing it on a monster binds the monster the same way. | new-beliefs-master L198 |"
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "Initial isolated API accepts authoritative state.monsters entities only; alternate Web entity provider remains pending.",
+    "No production World/runtime/catalog/UI/checkpoint consumer is wired by this module."
+  ]
+}

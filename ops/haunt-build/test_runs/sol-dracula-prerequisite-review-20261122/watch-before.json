@@ -1,0 +1,20 @@
+{
+  "at": "2026-11-22T09:21:02.437135+00:00",
+  "head": "dd13aff5c5318c0aedabea64fe2bad7ed915edbb",
+  "hashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.cjs": "58f14f27c2e9ccf5d9dfbdcb70f763317e143b778b4a5eb9be621c6a470bcef7",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.json": "3defcf6b7c1db42ce5ce474186f34522a09b87bc8eb31461766d88810845ab50",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.test.cjs": "2b0b4f26de54ab93c7c268e08e1b3f4fe23373cacf055c0800a5e41e89aae545",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+    "ops/haunt-build/reviews/sol-h010-dracula-source-contract.json": "ab18c4d55dd10bfe29b6facc29811004d03fb119273dbc8b14edee5514d574ad",
+    "ops/haunt-build/reviews/sol-dracula-mirror-review.json": "df06e845cd324d18bb3b2cbe41e647353fb56d2d29731e4a4c35ce14f99c4f7f",
+    "ops/haunt-build/reviews/sol-dracula-mirror-retest.json": "a88846916094d8b0d3a3795f0a83220ba341884848964ae3fa93778ed46ae381",
+    "ops/haunt-build/reviews/sol-dracula-mirror-retest-v2.json": "7ce89d34e7431d8c5057890b45b9bc94b33e16780da9a62ee66ec2a9b07bc566",
+    "ops/haunt-build/reviews/sol-dracula-mirror-probe.cjs": "47ca40779102b29ed6494ccad3c95e9256997495eb00e9179dfcb82e5187d5d9",
+    "ops/haunt-build/test_runs/sol-dracula-mirror-retest-20261122/probe.cjs": "6053967ba7f4c4ee7306bffe68ab8fc7b2abc8bddb17dbc35172c9f756924548",
+    "ops/haunt-build/reviews/terra-dracula-consumer-prerequisite.json": "4e1154a1e948ae3860f2ac552021646291c29c10dd174c76205778c4e0556a21"
+  }
+}

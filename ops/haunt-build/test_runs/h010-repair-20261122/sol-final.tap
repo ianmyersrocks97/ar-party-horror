@@ -1,0 +1,130 @@
+TAP version 13
+# Subtest: ordinary exact costs/lease/hold and no active curse, same actor reverse order: minotaur-room-a
+ok 1 - ordinary exact costs/lease/hold and no active curse, same actor reverse order: minotaur-room-a
+  ---
+  duration_ms: 16.3756
+  type: 'test'
+  ...
+# Subtest: legitimate same-identity Dracula movement and combat metadata preserve ritual: minotaur-room-a
+ok 2 - legitimate same-identity Dracula movement and combat metadata preserve ritual: minotaur-room-a
+  ---
+  duration_ms: 16.6607
+  type: 'test'
+  ...
+# Subtest: native hold provenance rejects future start, lastAt before start, negative times and nonpositive sequence: minotaur-room-a
+ok 3 - native hold provenance rejects future start, lastAt before start, negative times and nonpositive sequence: minotaur-room-a
+  ---
+  duration_ms: 3.2671
+  type: 'test'
+  ...
+# Subtest: future native start cannot produce a paid one-second actual hold: minotaur-room-a
+ok 4 - future native start cannot produce a paid one-second actual hold: minotaur-room-a
+  ---
+  duration_ms: 0.9346
+  type: 'test'
+  ...
+# Subtest: current authority and canonical fixture matrix rejects before water payment: minotaur-room-a
+ok 5 - current authority and canonical fixture matrix rejects before water payment: minotaur-room-a
+  ---
+  duration_ms: 15.2008
+  type: 'test'
+  ...
+# Subtest: final current context rejects mutation without stale debit or outcome: minotaur-room-a
+ok 6 - final current context rejects mutation without stale debit or outcome: minotaur-room-a
+  ---
+  duration_ms: 13.8327
+  type: 'test'
+  ...
+# Subtest: ordinary advancing clocks, unsafe/backward clocks, reset/foreign/copy/replay/restore: minotaur-room-a
+ok 7 - ordinary advancing clocks, unsafe/backward clocks, reset/foreign/copy/replay/restore: minotaur-room-a
+  ---
+  duration_ms: 7.5222
+  type: 'test'
+  ...
+# Subtest: ordinary exact costs/lease/hold and no active curse, same actor reverse order: minotaur-room-b
+ok 8 - ordinary exact costs/lease/hold and no active curse, same actor reverse order: minotaur-room-b
+  ---
+  duration_ms: 7.5294
+  type: 'test'
+  ...
+# Subtest: legitimate same-identity Dracula movement and combat metadata preserve ritual: minotaur-room-b
+ok 9 - legitimate same-identity Dracula movement and combat metadata preserve ritual: minotaur-room-b
+  ---
+  duration_ms: 12.762
+  type: 'test'
+  ...
+# Subtest: native hold provenance rejects future start, lastAt before start, negative times and nonpositive sequence: minotaur-room-b
+ok 10 - native hold provenance rejects future start, lastAt before start, negative times and nonpositive sequence: minotaur-room-b
+  ---
+  duration_ms: 1.9384
+  type: 'test'
+  ...
+# Subtest: future native start cannot produce a paid one-second actual hold: minotaur-room-b
+ok 11 - future native start cannot produce a paid one-second actual hold: minotaur-room-b
+  ---
+  duration_ms: 0.5168
+  type: 'test'
+  ...
+# Subtest: current authority and canonical fixture matrix rejects before water payment: minotaur-room-b
+ok 12 - current authority and canonical fixture matrix rejects before water payment: minotaur-room-b
+  ---
+  duration_ms: 13.7119
+  type: 'test'
+  ...
+# Subtest: final current context rejects mutation without stale debit or outcome: minotaur-room-b
+ok 13 - final current context rejects mutation without stale debit or outcome: minotaur-room-b
+  ---
+  duration_ms: 12.8628
+  type: 'test'
+  ...
+# Subtest: ordinary advancing clocks, unsafe/backward clocks, reset/foreign/copy/replay/restore: minotaur-room-b
+ok 14 - ordinary advancing clocks, unsafe/backward clocks, reset/foreign/copy/replay/restore: minotaur-room-b
+  ---
+  duration_ms: 6.7739
+  type: 'test'
+  ...
+# Subtest: complete fixture target predicate and safe resource matrix: minotaur-room-a
+ok 15 - complete fixture target predicate and safe resource matrix: minotaur-room-a
+  ---
+  duration_ms: 9.2976
+  type: 'test'
+  ...
+# Subtest: reentrant reset/nested operation clock and exact lease boundaries remain safe: minotaur-room-a
+ok 16 - reentrant reset/nested operation clock and exact lease boundaries remain safe: minotaur-room-a
+  ---
+  duration_ms: 7.7927
+  type: 'test'
+  ...
+# Subtest: complete fixture target predicate and safe resource matrix: minotaur-room-b
+ok 17 - complete fixture target predicate and safe resource matrix: minotaur-room-b
+  ---
+  duration_ms: 8.0032
+  type: 'test'
+  ...
+# Subtest: reentrant reset/nested operation clock and exact lease boundaries remain safe: minotaur-room-b
+ok 18 - reentrant reset/nested operation clock and exact lease boundaries remain safe: minotaur-room-b
+  ---
+  duration_ms: 7.1413
+  type: 'test'
+  ...
+# Subtest: observed authority transition permanently revokes old plans and paid contribution: minotaur-room-a
+ok 19 - observed authority transition permanently revokes old plans and paid contribution: minotaur-room-a
+  ---
+  duration_ms: 4.5257
+  type: 'test'
+  ...
+# Subtest: observed authority transition permanently revokes old plans and paid contribution: minotaur-room-b
+ok 20 - observed authority transition permanently revokes old plans and paid contribution: minotaur-room-b
+  ---
+  duration_ms: 4.1143
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 250.1082

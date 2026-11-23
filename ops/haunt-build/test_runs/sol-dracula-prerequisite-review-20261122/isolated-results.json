@@ -1,0 +1,27 @@
+[
+  {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-skip-pattern=actual ContentRuntime",
+      "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.test.cjs"
+    ],
+    "exit": 0,
+    "log": "ops/haunt-build/test_runs/sol-dracula-prerequisite-review-20261122/isolated-1.tap",
+    "sha256": "12ac950de782aa78eea5593641ba1b9a851eb80427967f3ca7a6d63e73aacd1c",
+    "summary": "1..33\n# tests 33\n# suites 0\n# pass 33\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 260.3513\n"
+  },
+  {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "ops\\haunt-build\\test_runs\\sol-dracula-prerequisite-review-20261122\\probe.cjs"
+    ],
+    "exit": 0,
+    "log": "ops/haunt-build/test_runs/sol-dracula-prerequisite-review-20261122/isolated-2.tap",
+    "sha256": "d4b99833a35c696b6afb2ab3123782018a23e6b9b72bbbd00183cc848f67aecc",
+    "summary": "1..18\n# tests 18\n# suites 0\n# pass 18\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 188.5751\n"
+  }
+]

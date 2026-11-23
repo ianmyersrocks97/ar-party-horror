@@ -1,0 +1,23 @@
+{
+  "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "15f33080f009583a3030b9b1935ead9506fbf5b369fc7e6b4668ffdf66fe28fe",
+  "gameplay-dev/minotaur-scene/sandbox/content/index.html": "b286f01c1a32458d7da114c5ac4d11747c2f22bf9589f967d977622b475070fa",
+  "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "11df1bd020c94522a95448f33e6dc83eec19063b22e7e380d7c27fb664f92602",
+  "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "b38e17f8cf8edb75e8152a989e710436ed2cfb282c749592ee965a489553e125",
+  "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "791d752e779acc4a8ba2b442adb9d4cd30eb74edbed22e7309789a2e382f054d",
+  "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "29317a7aa036c028b58cc9dbc7960c7ede7593784e666e1dee3d51c1f60b31d2",
+  "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "cf0b557702d74be50797406b171dc7827282054d8abd466c411db5d525042b7f",
+  "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "76838d14262b16caeb77565c32d0808b1b0cb63e019e2d755d88e36808e715e1",
+  "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "2169fcc639fd4cedc811aedbd5f0ab99ca98b0c0ebb5b67caf065139a3743bd6",
+  "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "42cc1ff4214a59a0ea9241540fba45b9e8c439d4a9c0ab779f68fd91c8df1eca",
+  "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "3531574e8be8e8494b0a7ae4b725f93ab737db740d875ec244d5da68c1cca4f1",
+  "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs": "60d411c8f36133dec61c1fceecf2296763643dfb8cd616c6d27597133cd19da1",
+  "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs": "b52a79b1f07b5c8c17ca396e50b4da1accec692cc587bbcd05a5816c8ee7a83a",
+  "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-runtime.test.cjs": "1d008a259e4e65ff462c9659e3eb501c5d886bf5b24e9bc316e610ffa1eada4f",
+  "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs": "3161606a5bfcec4c6f1d07dbf1810f4132cc0a07a34588ac8901758abb2f50c9",
+  "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "b22bb8dd6bb07bd3df325d894b160817d97f278901156dba484a4f237b89cb2e",
+  "gameplay-dev/minotaur-scene/sandbox/content/spatial-items-runtime.test.cjs": "78038c3a061aea5552e7eaa64d5bf2c157f3354351644fd0c36aa0ed67749dc6",
+  "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.cjs": "cdc46a1d0095943688f52fd4a545da4513c1170e07d23d57392a3185ce939b3e",
+  "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.json": "3ed59a33c0c6f1806f43e613ed208a7f088d124967df65a1a6548b6ca6957688",
+  "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.test.cjs": "2d8f42d192807582838e14efa629791f10dbd6c7a3a593de0f080aa7d6f87da8",
+  "gameplay-dev/minotaur-scene/sandbox/content/player-support-runtime.test.cjs": "adca200300136a215f3f206dd7153310937b952bbc1eb3b9cb800efd9854c910"
+}

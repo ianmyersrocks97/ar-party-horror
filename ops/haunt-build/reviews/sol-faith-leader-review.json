@@ -1,0 +1,290 @@
+{
+  "schema": "haunt-build/sol-faith-leader-review/1",
+  "at": "2026-11-22T09:41:54.976954+00:00",
+  "reviewer": "Existing authorized independent Sol; no new model/provider/agent",
+  "workspace": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "headBefore": "8226233c2614c7cc9a1976ac1477ae4341eae35b",
+    "headAfter": "8226233c2614c7cc9a1976ac1477ae4341eae35b",
+    "headAdvanceQualification": "Root local I010 commit was announced;41 watched candidate/import/source paths remained byte-identical."
+  },
+  "verdict": "CHANGES_REQUESTED_ISOLATED_MODULE_FOUR_MECHANISM_FAMILIES",
+  "scope": "Source-faithful isolated P91 Pastoral Care candidate only. No runtime/registry/HTTP/phone/checkpoint consumer integration, public-tier or full-profession acceptance.",
+  "candidate": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs": "2a32502c064132c0410270c1b73b3db27dc49133e2ce781581ca7ec6ba8a751a",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json": "5bb932eee4a75ac18e51bc85b14e880045c24574e405e0b61b887e268b674bf7",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs": "cf159ebf7de26e9d6367b08a5dc77aa785577a235783187a501220cadc940512"
+  },
+  "input": {
+    "path": "ops/haunt-build/reviews/luna-faith-leader-author.json",
+    "sha256": "99942df8dc0959333a4650f864c4f154f651509c387182fd340f5ef3bca3cf4e"
+  },
+  "sourceContract": {
+    "path": "ops/haunt-build/reviews/sol-p010-faith-leader-source-contract.json",
+    "sha256": "7867a2e076819be40f6e2662d6cf7076275e57fa8aca45a83c4b78eecfeb405c"
+  },
+  "source": {
+    "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "rows": [
+      {
+        "line": 1081,
+        "text": "| 91. Faith Leader | **Pastoral Care** — hold on a teammate for 3s to restore +10 Sanity to them (you counsel them through the fear). | **Pastoral Care** — hold on a teammate for 3s to restore +20 Sanity to them. | **Pastoral Care** — hold on a teammate for 3s to restore +30 Sanity and clear one fear or curse on them. | A Sanity healer with hands, not items: the Faith Leader is the party's walking medicine cabinet for fear. |",
+        "utf8RowSha256": "73bf77df239d2fbfea5aff8e7aacf4df99920006356dd4f676f34efb941bb7ae"
+      },
+      {
+        "line": 1197,
+        "text": "37. **All 300 passives USER-LOCKED 2026-11-10 (approved, conditional on no movement/player-speed buffs — verified, see lock 38).** Karen's base purse passive was already user-locked. The CEO structure is REPLACED (see §61 note 2026-11-10) — the old salary-list version no longer stands.",
+        "utf8RowSha256": "193cef08ad5aca4d3ab0b1dff2dd66774a71f4b4baa6355ab649d00779ec506c"
+      },
+      {
+        "line": 1198,
+        "text": "38. **Movement-speed ban conversions (2026-11-09, user-locked):** Barista, Mailman, Actor, Foster Parent converted to item-use speed — see combat file §14 conversion table. Delivery Driver Shortcut reviewed and kept (a node jump, not a speed buff); its silent-move question stays open (see lock 18). Base channel times, interrupt rules, and use-speed stacking are DRAFT in combat file §6.5. **VERIFICATION 2026-11-10 (approval condition checked):** grep across all 300 passives for move/speed/sprint/walk/faster/slower/quick found NO passive that buffs movement or player speed. Delivery Driver Shortcut and Plumber vent travel are node jumps (instant relocation), not speed buffs — already reviewed and kept (combat §14). Basement Boy \"Sanity drain slower\" is a Sanity-drain rate; Nurse \"recovers faster\" is a recovery rate; dodge bonuses (Physical Therapist, Gamer, Roofer) are dodge chance, not movement. No conversions were needed — the condition is met.",
+        "utf8RowSha256": "3521be51f809a2bef003d888bdd9ff301624bc1e4f41c8bf92741c7bb246255e"
+      }
+    ],
+    "judgment": "All3 tiers source-complete and USER-LOCKED; exact3s,10/20/30Sanity, T3onefearORcurse. No new cooldown, costs, charges, panic expansion, self/group target or revive. DEV touch/lease/status-order remain explicit implementation policies."
+  },
+  "findings": [
+    {
+      "id": "P010-LEASE-CONTINUITY",
+      "priority": "P1",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs",
+      "functions": {
+        "begin": 219,
+        "matches": 196,
+        "observe": 256,
+        "confirm": 313
+      },
+      "problem": "The module checks only current lastAt at final confirm. begin admits already-expired input; observe never samples the clock and always allows expired lease; matches permits arbitrarily large jumps between recorded renewals. An observed stale/gapped gesture can regain credit after a late lastAt update.",
+      "reproductions": [
+        "Both rooms: begin1000/lastAt1000; set now2500 and observe with unchanged hold =>true at exact exclusive1500 expiry; update/renew later and confirm4000 => committedtrue, target40?70.",
+        "Both rooms: begin1000; overwrite lastAt2500 (gap1500), observe=>true; lastAt4000/confirm4000 => committedtrue,target40?70. No continuous held lease spans that trace.",
+        "Both rooms: native startedAt/lastAt1000, now2500, begin issues a token instead of rejecting already-expired input."
+      ],
+      "probeGroups": [
+        "LEASE observed exact expiry permanently revokes before late renewal",
+        "LEASE late renewal gap cannot backfill continuous gesture",
+        "LEASE begin rejects already expired native input"
+      ],
+      "correction": "At begin reject an expired current input lease. Observe/confirm must capture a fresh finite safe monotonic instant, revalidate after the clock callback, and permanently invalidate a known expired interval or renewal gap>=1500 before updating saved lastAt. Root must call observation before/after native renewals and tick. Keep exact3s source completion and1499-valid/1500-expired policy; no literal clock equality. Author fixtures that leap3000ms in one renewal do not prove continuous input and should acquire real intermediate renewals; unchanged independent positives already renew at2000/3000."
+    },
+    {
+      "id": "P010-AUTHORITY-GUARD-SURFACE",
+      "priority": "P1",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs",
+      "functions": {
+        "context": 58,
+        "begin": 219,
+        "matches": 196,
+        "confirm": 313,
+        "reset": 391
+      },
+      "problem": "Authority matching is incomplete and is bypassed on exceptional/completed paths. The module must guard one complete context across every external clock and every result-return path, rather than relying on an initialized receipt ledger or repeated current-field lookup.",
+      "reproductions": [
+        "Both rooms, initially absent module ledger (begin currently allows this): the start clock changes generation, scenarioId, phaseId or state.id in-place; begin accepts old native input in each new context. Initialized-ledger control rejects these4 through ledger mismatch, demonstrating accidental dependence on historical ledger rather than pre-clock authority capture.",
+        "Both rooms: during confirm clock replace players map, objective object or objective.holds map with an equal clone retaining exact actor/target/hold references; all3 still commit. Accepted source contract explicitly binds those authoritative map identities.",
+        "Both rooms: confirm clock sets state.frameId=foreign-frame while room.frameId remains original; result commits and heals40?70 because context ignores state.frameId.",
+        "Both rooms: confirm clock changes phase and throws. After caller restores old phase, same token commits40?70. The observed failed authority transition did not permanently revoke attempt.",
+        "Both rooms: after a completed heal, state replacement, room replacement, STOP, phase change and reset each still return old duplicate receipt AND pastoral-care-completed event descriptor from the old token. No second heal was observed; defect is stale private result/event authority. The auth.completed branch returns before state/context/reset checks, and completed auth was removed from store.all before reset."
+      ],
+      "probeGroups": [
+        "AUTHORITY begin clock cannot rebind old native input to new primitives",
+        "AUTHORITY bound player objective and hold-map identity must survive",
+        "AUTHORITY actual state frame mismatch rejects without heal",
+        "AUTHORITY throwing clock observes changed phase permanently",
+        "AUTHORITY completed private token cannot project prior session after replacement"
+      ],
+      "correction": "Capture exact rt/state/room, players/objective/holds maps, actor/target/hold references and primitive stateId/generation/lifecycle/scenario/room/frame/revision/run/phase BEFORE callback; compare the captured scalars after it, including state.frameId agreement with room.frameId. Use that complete binding on begin, observation, confirm, exception cleanup and completed-result route. On a throwing callback, revoke if observed context/identity changed before propagating failure. Completed retry may return old historical receipt only in its still-valid captured namespace/epoch; root network command ledger handles old-command replies after restore. Do not require a live held gesture to replay an already completed same-context command, restore opaque authority, or invalidate merely from harmless actor cache fields/status arrivals."
+    },
+    {
+      "id": "P010-CANONICAL-PHASE-PRECEDENCE",
+      "priority": "P2",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs",
+      "functions": {
+        "phaseIdentity": 44,
+        "context": 58,
+        "currentClearCandidate": 282
+      },
+      "canonicalReference": {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs",
+        "line": 5
+      },
+      "problem": "phaseIdentity chooses legacy campaign.phaseId before state.phaseId. Shared World/Cleanse currentPhaseId priority is extensions.campaign.phaseId, then state.phaseId, then legacy campaign.phaseId, then state.id. P010 can treat current canonical fear/curse as foreign and ignore an actual phase change.",
+      "reproductions": [
+        "Both rooms with legacy campaign.runId/phaseId plus state.phaseId=standalone-current: shared currentPhaseId returns standalone-current. A current curse in that phase remains uncleared; P010 heals+30 but clearedTypenull.",
+        "Same fixture, after valid begin change authoritative state.phaseId to new-standalone-phase; P010 still commits because its legacy phase never changed."
+      ],
+      "probeGroups": [
+        "PHASE canonical fallback selects current legacy-compatible status",
+        "PHASE changing authoritative standalone phase invalidates even with legacy campaign"
+      ],
+      "correction": "Align phase resolution/authority snapshots with the existing shared canonical precedence while retaining presence-aware invalid campaign handling and explicit run identity. Use the same resolved phase for ledger, held-attempt binding and final status eligibility. Do not require unrelated full Campaign schema in this isolated legacy/standalone API or silently invent a conflicting precedence."
+    },
+    {
+      "id": "P010-T3-CONFLICTING-ROOM-PROVENANCE",
+      "priority": "P2",
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs",
+      "functions": {
+        "explicitRoomMatches": 273,
+        "currentClearCandidate": 282
+      },
+      "problem": "explicitRoomMatches returns values.some(...). A record with one local alias and another explicitly foreign alias is selected instead of a valid current status in the second store.",
+      "reproduction": "Both rooms: world fear has roomId=current,physicalRoomId=foreign,metadata.roomId=current; second-store current curse is valid. T3 clears conflicting fear, leaves valid curse. Expected conflict row skipped, exact one curse removed. Plain absent optional room metadata remains a valid positive.",
+      "probeGroups": [
+        "T3 conflicting explicit room metadata cannot outrank valid status"
+      ],
+      "correction": "For recognized explicit room aliases/provenance require every supplied meaningful value to be a valid consistent current room identity, rather than one matching value. Preserve absent optional metadata as eligible, exact subject/type/phase/expiry, current final-time selection and deterministic World-before-Cleanse/insertion order. Do not broaden to panic or all matching records."
+    }
+  ],
+  "completeMechanismInventory": [
+    {
+      "surface": "Source facts and parameters",
+      "result": "PASS author UTF8 row/hash,3s and10/20/30 exact; availableTiers[] and USER-LOCKED provenance preserved."
+    },
+    {
+      "surface": "Eligible actor and target/DEV touch",
+      "result": "Positive distinct connected same-anchor teammate, downed no Health/revive, actor source tier and FREE policy controls retained. Source does not require recipient FREE."
+    },
+    {
+      "surface": "Native timer/lease/monotonicity",
+      "result": "CHANGES_REQUESTED P010-LEASE-CONTINUITY. Positive honest intermediate renewals and ordinary advancing clocks pass; final current1500 expiry alone does not establish continuous input history."
+    },
+    {
+      "surface": "Full context identities and callbacks",
+      "result": "CHANGES_REQUESTED P010-AUTHORITY-GUARD-SURFACE. Pending counterfeit/reset/current-phase and readonly recipient controls pass; map/frame/start/throw/completed branches fail as above."
+    },
+    {
+      "surface": "Canonical phase and typed status lifetime",
+      "result": "CHANGES_REQUESTED P010-CANONICAL-PHASE-PRECEDENCE. Both provider field shapes use subjectType/subjectId/type/phaseId/expiresAt; no invented startedAt/until field is needed."
+    },
+    {
+      "surface": "T3 exact-one cross-store selection",
+      "result": "Current arrival duringhold and expiry at4000 vs4001, fear/curse literal types, no panic removal, cap still clearsone, no-status heal policy pass. Conflicting room provenance fails P010-T3-CONFLICTING-ROOM-PROVENANCE."
+    },
+    {
+      "surface": "Atomic writes and repeatability",
+      "result": "PASS readonly selected status container/target/receipt destination controls have zero partialheal/clear. Valid nested confirm commits one heal, one clear, one receipt; ordinary fresh holds repeat without budget/cost as author test covers."
+    },
+    {
+      "surface": "Checkpoint and reset",
+      "result": "Pure supplied-savedAt detached validation rejects future/wrongphase/wrongdelta/duplicate/panic/unknownrecipient receipt tampering; new runtime cannot use old opaque token. No claimed provenance cryptography. Reset preserves completed receipt history; completed-token epoch bypass is separate authority defect above."
+    },
+    {
+      "surface": "Private output and actual consumers",
+      "result": "snapshot limits receipts to participating source/recipient; unrelated player/anonymous receive none, no state mutation during supplied-savedAt validation. Stale completed token returns old private descriptor as above. Global HTTP epoch/redaction/session-checkpoint/registry/native UI remain root integration dependencies, not implemented proof."
+    }
+  ],
+  "singleBoundedCorrectionContract": [
+    "Keep source facts, repeatability, deterministic current-time exact-one removal, no-cost behavior, downed target and public tiers[] unchanged. Repair the4 mechanism families together under isolated module/data/test ownership.",
+    "Implement one reusable captured authority predicate used before/after clock callbacks and in exceptional/completed paths, and align its phase field with canonical shared resolver. Capture primitive values instead of mutable aliases; snapshot/validateState stay pure.",
+    "Make lease observations real: validate current time and maximum allowed renewal gap without late backfill. Consumer observation contract remains explicit around native mutation; unobserved change-and-return cannot be inferred.",
+    "Filter all provided room provenance consistently; leave current status arrival/expiry free to change throughout3s, select only at final captured commit, preflight exact selected array and target Sanity before write.",
+    "Rerun this unchanged36-group Sol probe, repaired author positives with genuine native renewals, and any narrowly necessary same-family boundary regressions. Preserve current source/tests/probe/raw outputs as rejected baseline; report changed source hashes and actual results. No gameplay/registry/phone acceptance from this module-only repair."
+  ],
+  "verification": {
+    "finalDistinctChecks": 53,
+    "authorPass": 17,
+    "freshIndependentPass": 14,
+    "freshIndependentFail": 22,
+    "authorRun": {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs"
+      ],
+      "exit": 0,
+      "log": "ops/haunt-build/test_runs/faith-leader-independent-review/author.tap",
+      "sha256": "2857231f36a4c764b93aac69b5b59f7338d89b8fe6975e614cce57d9bd477e9c",
+      "summary": "1..17\n# tests 17\n# suites 0\n# pass 17\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 155.9611\n"
+    },
+    "independentRun": {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "ops/haunt-build/test_runs/faith-leader-independent-review/probe.cjs"
+      ],
+      "exit": 1,
+      "log": "ops/haunt-build/test_runs/faith-leader-independent-review/sealed-probe.tap",
+      "sha256": "752e5fb8a36ab7edbeb10d4b6fab89b536e6233ae1a3885d5d9e9646dc3ad609",
+      "probeSha256": "390171d6f3a4d9cb34abd47bfb8acee4bf7ac147d4bae16f67339c991e994bd6",
+      "summary": "1..36\n# tests 36\n# suites 0\n# pass 14\n# fail 22\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 228.1214\n"
+    },
+    "qualification": "Exploratory28- and32-group runs are preserved raw. The probe grew before seal to cover full identified mechanism variants and explicit ordinary-clock/nested positives. Only final36-group plus17 author are counted; no exploratory counts are added twice.",
+    "probe": {
+      "path": "ops/haunt-build/test_runs/faith-leader-independent-review/probe.cjs",
+      "sha256": "390171d6f3a4d9cb34abd47bfb8acee4bf7ac147d4bae16f67339c991e994bd6"
+    },
+    "rawCommandLog": {
+      "path": "ops/haunt-build/test_runs/faith-leader-independent-review/command.log",
+      "sha256": "b9787be80584aefd566e2faa7ab4c6bcb11f81c5d997bd1219a40e9ae5da2a61"
+    },
+    "watch": {
+      "count": 41,
+      "before": {
+        "path": "ops/haunt-build/test_runs/faith-leader-independent-review/watch-before.json",
+        "sha256": "87638314f3b068954d01b70732cbf052bf730b063742f831845df6863f320d95"
+      },
+      "after": {
+        "path": "ops/haunt-build/test_runs/faith-leader-independent-review/watch-after.json",
+        "sha256": "1b260ecaa260b715193f3bfd905b56fab7292890c73b575a7174da8d8c6ff5f3"
+      },
+      "hashes": {
+        "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+        "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "7b183abb0283ad4bd487ba9188503c03617688a8a9f98220424fa16e91246c11",
+        "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.json": "48f521453ed5e7ccedbbf26cd4b590d27941b958743bdf2cc4e31bb4ebafd8c3",
+        "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+        "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.json": "ce83d71cd614ffd692cd301e338285d52d50783309216db19a993c33a0e81e5e",
+        "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e",
+        "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+        "gameplay-dev/minotaur-scene/sandbox/content/item-effects.cjs": "dea6cdeb29a5795706ff881891cc27e83f69214e28e1b9c31debb4c6e0730053",
+        "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+        "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.json": "3ed59a33c0c6f1806f43e613ed208a7f088d124967df65a1a6548b6ca6957688",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs": "2a32502c064132c0410270c1b73b3db27dc49133e2ce781581ca7ec6ba8a751a",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json": "5bb932eee4a75ac18e51bc85b14e880045c24574e405e0b61b887e268b674bf7",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs": "cf159ebf7de26e9d6367b08a5dc77aa785577a235783187a501220cadc940512",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.json": "6390face1bdb3fb4e6708b7b0c1afba4bcd548f6b2fdd5c901d8f3e338f4ce53",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.json": "e592cd7105a03238c41dd8ceaf10884677f16cb050090220a404ce410959f44a",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "be5e433eb51d51a8d08a8a8e1b2c1256b7d62aea114c4e2ccf83b02b0bebdd60",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers-batch2.json": "07b890b32d2fac2fa6b17caba462eecdf3e08025546075482e6c15e867274453",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.json": "ac2a3a56123922ede0148aa25e6d0b4b0066334d0eb1348f3a24f6de2cb1f9db",
+        "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+        "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+        "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-context.cjs": "0ddfc496a5357407af6f9a2f97dcc0783f54e0ca2666b716fa0cb0c0e908427c",
+        "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.cjs": "bdf62bc5599795328ceec9a3923d9a0b9ae5dde0d6e6487b56aadd059feb13e8",
+        "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.cjs": "7668e7ffb420682fadca1d14598fd1eea64a6bcf727299c3f71e08e07ac8972c",
+        "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.json": "571fa69a318838e427834d76b29a8ef0baae08cd7fb6292a89d58d4ff26fc891",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+        "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.json": "d5c79733004da324069c6677f06464e3b231879763c500478b4ccc0ff370acfc",
+        "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "a6cb4ab1492ddeb3ea40ebdac8526804e859127b272bc2d398539d9a8b9c8f1a",
+        "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.json": "768c36f7ab51e815ccd9ca96372741086f798d51d9b801c44dbd2c6f086a88b7",
+        "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+        "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.json": "aba91aac4b74394c913818c1a2d766dd6e864ac6f77f3d2ab713f39e1b4c2bcb",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+        "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62",
+        "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "58b73ac791f43f8fa8a0de71412468cd08ace771280a3f2d2c36a6ed08d26c4a",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "dd403f6fd3557aa8b09cdd84a6aaec5005ef816b6367c89a3a02bc09363f9509",
+        "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+        "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+        "ops/haunt-build/profession-faith-leader-lane.json": "2a0ae3559afaa4f33e25a3de24b511759b80ff91d1cd1f0c4469d2ce67d5de81",
+        "ops/haunt-build/reviews/luna-faith-leader-author.json": "99942df8dc0959333a4650f864c4f154f651509c387182fd340f5ef3bca3cf4e",
+        "ops/haunt-build/reviews/sol-p010-faith-leader-source-contract.json": "7867a2e076819be40f6e2662d6cf7076275e57fa8aca45a83c4b78eecfeb405c"
+      },
+      "changes": [],
+      "finishedAt": "2026-11-22T09:40:10.935893+00:00",
+      "parentNotifiedBeforeSeal": true,
+      "scope": "Actual require.cache transitive module/catalog/Room/Web imports plus direct data/test/contract/source and canonical World/Cleanse/phase provider sources. All41 stable despite announced HEAD-only commit."
+    }
+  },
+  "limits": [
+    "Actual isolated commands executed; no content/gameplay/queue/services/server/commit or old artifact edits.",
+    "No actual runtime/HTTP/phone integration or public tier acceptance.",
+    "No source specification block: all3 source clauses are implementable; these are concrete code/API defects.",
+    "No Grok/SYSTEM/full-profession/full-roster/physical AR promotion."
+  ]
+}

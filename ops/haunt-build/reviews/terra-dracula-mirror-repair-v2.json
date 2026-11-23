@@ -1,0 +1,66 @@
+{
+  "schema": "haunt-build/terra-dracula-mirror-repair-v2/1",
+  "status": "FROZEN_FOR_INDEPENDENT_RETEST",
+  "workspace": {
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "d4fab8bbff010fd8074182df6075598e2ff3e230"
+  },
+  "review": {
+    "path": "ops/haunt-build/reviews/sol-dracula-mirror-retest.json",
+    "sha256": "a88846916094d8b0d3a3795f0a83220ba341884848964ae3fa93778ed46ae381"
+  },
+  "change": "snapshot uses direct private lookup and pure current-context check; it never invokes get, observe, reset or clock. Invalid context returns null without revoking. Mutating observer and authoritative guards retain permanent invalidation.",
+  "verification": {
+    "author": "24/24 passed",
+    "unchangedOriginalSolProbe": "20/20 passed",
+    "unchangedSolRetestProbe": "6/6 passed",
+    "runs": [
+      {
+        "command": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.test.cjs"
+        ],
+        "exit": 0,
+        "log": "ops/haunt-build/test_runs/h010-purity-repair-20261122/author.tap",
+        "sha256": "662c7a58db708622868b18ce15f11de37edbbe57045a94038b315fb6f3938ea3"
+      },
+      {
+        "command": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "ops/haunt-build/reviews/sol-dracula-mirror-probe.cjs"
+        ],
+        "exit": 0,
+        "log": "ops/haunt-build/test_runs/h010-purity-repair-20261122/sol-original.tap",
+        "sha256": "258fe86210dc0b84f96935fb8050f240a5388e92cbf67824068b4ab52a0a97b8"
+      },
+      {
+        "command": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "ops/haunt-build/test_runs/sol-dracula-mirror-retest-20261122/probe.cjs"
+        ],
+        "exit": 0,
+        "log": "ops/haunt-build/test_runs/h010-purity-repair-20261122/sol-retest.tap",
+        "sha256": "99558a0ba8e846ab9b5a5c0b5f94dc390e7f247c8283d5501eb54b5ff9fc6cf0"
+      }
+    ],
+    "watchedChanges": [],
+    "watchPath": "ops/haunt-build/test_runs/h010-purity-repair-20261122/watch.json",
+    "watchSha256": "b3a24a867ff1baf0438efbf37e58be62459678f43c732b987a4cf38632ab91c0"
+  },
+  "frozenHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.cjs": "fa94ca297494e302071c80bb60fd359cf69f25fc3c4492b2e6cd664e4f6bed04",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.json": "3defcf6b7c1db42ce5ce474186f34522a09b87bc8eb31461766d88810845ab50",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.test.cjs": "5f16e19fb4db2777022a8d184c7a5c95c5dee2d1c61bf91f0c14264e668f4507",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "ops/haunt-build/reviews/sol-dracula-mirror-probe.cjs": "47ca40779102b29ed6494ccad3c95e9256997495eb00e9179dfcb82e5187d5d9",
+    "ops/haunt-build/test_runs/sol-dracula-mirror-retest-20261122/probe.cjs": "6053967ba7f4c4ee7306bffe68ab8fc7b2abc8bddb17dbc35172c9f756924548",
+    "ops/haunt-build/reviews/sol-dracula-mirror-retest.json": "a88846916094d8b0d3a3795f0a83220ba341884848964ae3fa93778ed46ae381"
+  },
+  "contract": "Trusted consumer must still invoke observe/reset before and after real authority transitions; unobserved change-and-return cannot be inferred. No public consumer or full-haunt acceptance."
+}

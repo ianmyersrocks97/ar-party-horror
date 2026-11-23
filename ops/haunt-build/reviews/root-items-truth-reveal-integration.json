@@ -75,7 +75,6 @@
   },
   "historicalAuthorLedger": "items-truth-reveal-lane.json remains the initial Luna frozen artifact. Final module/reset/hash semantics follow Terra and Sol retest receipts.",
   "pending": [
-    "Postcommit committed semantic and phone smoke",
     "Seven actual authority providers/render consumers absent",
     "Grok ENV_BLOCKED; no SYSTEM_VERIFIED or physical AR/live promotion"
   ],
@@ -100,5 +99,35 @@
   },
   "rootVisualReview": [
     "browser-truth-reveal/minotaur-room-a-hint.png"
+  ],
+  "committedCandidate": "1aad7c0d532afaec808b902a43a5ab62d338fc38",
+  "postCommitRuns": [
+    {
+      "scope": "Committed nonbrowser semantic regression",
+      "tests": 463,
+      "passed": 463,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/truth-commit-semantic-only-Gpn1N0/result.json",
+      "sha256": "a7cdcd998eba63f4dcf6df5dc5ec047606986ad0f97ac8d8348abb5fd386d328",
+      "sourceChanges": []
+    },
+    {
+      "scope": "Committed semantic463 plus legacy browser29",
+      "tests": 492,
+      "passed": 492,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/truth-commit-semantic-2kRAcm/result.json",
+      "sha256": "ab506b9b30051b654b0ff62f6e5d2174528a3cd526b1f4aaab39af9bc86624c1",
+      "sourceChanges": []
+    },
+    {
+      "scope": "Two-room truth/cleanse/information390px phone flows",
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/truth-commit-phone-UtUazX/result.json",
+      "sha256": "7e322de662063efed89dcd09a729e5c7010809b8e8aad4408e7e7da09c490d4b",
+      "sourceChanges": []
+    }
   ]
 }

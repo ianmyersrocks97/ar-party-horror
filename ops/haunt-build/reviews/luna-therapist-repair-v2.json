@@ -1,0 +1,46 @@
+{
+  "schema": "haunt-build/luna-therapist-repair-v2/1",
+  "verdict": "FROZEN_FOR_INDEPENDENT_RETEST",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "9f66ad825ebefaf6e9d3cb397d92e442134805b0",
+  "scope": "Repair only three Therapist checkpoint receipt-coherence findings; preserve prior eight repairs and source/status boundaries.",
+  "input": {
+    "review": "ops/haunt-build/reviews/terra-therapist-retest.json",
+    "reviewSha256": "4147097cdc5c98c32bb6d314ce95332362bc90d0c98a24bd858a43357b3accbe",
+    "immutableProbe": "ops/haunt-build/reviews/terra-therapist-retest-probe.cjs",
+    "probeSha256": "8fbd5f76506c3fb01866e44a1ac058a09e6c9d9fe829931b586f7aed958d9582"
+  },
+  "fixes": [
+    "Every receipt roomId now equals the corresponding processed-entry marker roomId; validation does not compare accepted historical room to the current room.",
+    "All source receipts for the same phase must contain the identical sorted recipient identity snapshot.",
+    "Multiple source receipts must be in canonical source-actor order, and each recipient's next before value must equal the prior source pulse after value; each pulse remains individually capped and delta-checked."
+  ],
+  "preserved": [
+    "Valid zero-source processed entries remain accepted.",
+    "Self and downed participant eligibility, additive T1/T2 Sanity restoration, cap 100, prior callback/identity protections, and availableTiers [] remain unchanged.",
+    "Canonical Therapist source row, DRAFT status, and pending T3 boundary remain unchanged; no consumer integration is claimed."
+  ],
+  "execution": [
+    {
+      "command": "node --test --test-concurrency=1 --test-reporter=tap gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.test.cjs",
+      "result": "23/23 passed",
+      "log": "ops/haunt-build/test_runs/p009-ledger-repair-v2-20261122/author.tap",
+      "logSha256": "6a50cd19cf07d5d8e84a793d74a8c3fd5e43092dcd9fc3f1b78395ada9f2dece"
+    },
+    {
+      "command": "node --test --test-concurrency=1 --test-reporter=tap --test-skip-pattern=OBSERVED gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.test.cjs ops/haunt-build/reviews/terra-therapist-probe.cjs ops/haunt-build/reviews/terra-therapist-retest-probe.cjs",
+      "result": "44/44 passed; the one unchanged OBSERVED old-bug expectation was excluded by the skip pattern",
+      "log": "ops/haunt-build/test_runs/p009-ledger-repair-v2-20261122/all-probes.tap",
+      "logSha256": "da7ee25765c3c635db387c27a1ba50ab3aa9923264539dcde4cb98a80153607e"
+    }
+  ],
+  "candidate": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.cjs": "5d770ca17d45228da5c9bb2b9474810d326273b4bd3c63bdefe2389c8a2aea0e",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.json": "8889c5972a09448d0adfb007731dddecc621bff83df8a4fc3920b93cdf932685",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.test.cjs": "f515b37429b8ac90fd5f26077fe888a03f98126a4294d3fa55f49d00eaf8e2b0"
+  },
+  "limits": [
+    "Isolated module validation only; no registered/live campaign consumer, public tier, phone, full-haunt, or provider acceptance.",
+    "The excluded OBSERVED test intentionally asserts the known pre-repair split-transaction bug; the unchanged paired correctness probe ran and passed."
+  ]
+}

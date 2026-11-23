@@ -1,0 +1,39 @@
+[
+  {
+    "label": "focused",
+    "command": [
+      "node",
+      "--test",
+      "--test-concurrency=1",
+      "--test-reporter=tap",
+      "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/player-support-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/spatial-items-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-consumer.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.test.cjs"
+    ],
+    "exit": 0,
+    "log": "ops/haunt-build/test_runs/sol-dracula-actual-consumer-review-20261122/focused.tap"
+  },
+  {
+    "label": "root-probe",
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "ops/haunt-build/test_runs/h010-root-consumer-probes-20261122/probe.cjs"
+    ],
+    "exit": 0,
+    "log": "ops/haunt-build/test_runs/sol-dracula-actual-consumer-review-20261122/root-probe.tap"
+  }
+]

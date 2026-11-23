@@ -1,0 +1,863 @@
+{
+  "schema": "haunt-build/sol-next-haunt-source-selection/1",
+  "at": "2026-11-22T07:52:15.732667+00:00",
+  "workspace": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "9f66ad825ebefaf6e9d3cb397d92e442134805b0"
+  },
+  "reviewer": "Existing authorized Sol; read-only source selection, no new provider/agents/services",
+  "verdict": "NEXT_AUTHOR_H8_02_MULTIPLAYER_THREE_FIRE_FINISHER; H6_01_MIRROR_BANISH_AND_H0_01_ESCAPE_ARE_NEXT_BOUNDED_ROUTES",
+  "executionLimits": "No gameplay tests or new outcome implementation executed. Read-only SQLite URI mode=ro; static runtime catalog inspection only. This is a source/authoring recommendation, not acceptance or full-haunt progression. Queen old unfinished probe/log not touched by this task. Root Queen callback repairs may change unrelated runtime files during source-only inspection.",
+  "authorBatch": {
+    "sourceId": "H8-02",
+    "queueJob": "H-013-source-batch",
+    "boundedScope": "A multiplayer Pharaoh burn finishing predicate and its trusted fire-contact adapter contract; exclude full waves, AI, R1/R2, solo and physical AR. Metadata must say DESIGN DRAFT.",
+    "ownedFutureFiles": "Root should assign new isolated pharaoh-finale.cjs/.json/.test.cjs plus author ledger; no shared runtime/catalog writes until module review. Existing H-013 pairs H8-02 with already-public partial H8-03; root should revise/split claims through queue API before authoring rather than claim another job for the same canonical entry.",
+    "source": {
+      "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+      "fileSha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+      "lines": [
+        {
+          "line": 358,
+          "text": "- **Behaviour / phases (R3 H8):** Golem Phase 1, the fall — one big Golem (Health 200, solo 100, dmg 20 DRAFT per ×10 rule), fast in a straight line, slow to turn, running/walking around trying to get you; hit him enough that he falls over (threshold stun). Golem Phase 2, the wipe — wipe his forehead (3s hold, DRAFT) while he is down; teamwork: one hits until he falls, one wipes while he is down, one blocks/distracts; if the Golem recovers from stun three times without a wipe, the haunt ends (DRAFT — logged as `GOLEM_RECOVERED_X3`). Pharaoh Phase 1, the send — slow, but sends regular human mummies, 1 per player every 30s (DRAFT); human mummies Health 20, fire 1 hit, normal 2 hits; Pharaoh: fire damage ×2, normal damage ×0.5 (DRAFT). Pharaoh Phase 2, the burn — burn the Pharaoh with 3 players using fire at once (DRAFT) while the others hold off the human mummies. Flood Phase 1, the rise — all play rooms flood in sequence; the only dry node is the high room (the room farthest from the Starting Hall, DRAFT — the Director marks it on the TV map at Haunt Roll); the Watchman (M-42) gets each rise warning 5s early as a private view and must call it out — if the Watchman is downed, the warning goes to all players at once and the timer does not pause. Flood Phase 2, the seal — all living players in the high room + seal its final entrance before the timer hits zero (timer length DRAFT, per-haunt tunable — default 180s for 5 players, 240s solo, DRAFT); a sealed door is a barricade (Health 50 DRAFT); the flood \"hits\" it like a zombie hit (10 damage per rise, DRAFT) and a broken seal must be re-sealed by hold-tap.",
+          "utf8RowSha256": "1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848"
+        },
+        {
+          "line": 359,
+          "text": "- **HP:** §1 table for the Golem and Pharaoh (200/100 LOCKED values are stated in R3 H8 itself). The Flood has no HP — it is a timer (variant (d)); the flood \"hits\" the seal for 10 damage per rise (DRAFT), which is barricade damage, not boss damage. **Stun application:** Golem — the threshold stun IS the fall; the 3s wipe must run inside it, and three recoveries without a wipe end the haunt (the recovery counter is the fail state, not HP). Pharaoh — fire ×2 / normal ×0.5 (DRAFT) are damage modifiers that feed the threshold calculation (§2.2: post-tier damage counts; the ×2/×0.5 apply to the damage before it is counted — PROPOSED, since the modifiers are stated as damage modifiers, not threshold modifiers). Flood — no stun applies; there is no monster to stun.",
+          "utf8RowSha256": "b8b69ac7703074ea89977106d61895b6033da80def0e4ce496cc5ed60ea928ef"
+        },
+        {
+          "line": 360,
+          "text": "- **Arena use:** the final room (Golem — the trigger room, §6), the Pharaoh's chamber (mummy send + 3-fire burn), and the high room (Flood — the room farthest from the Starting Hall, marked on the TV map at Haunt Roll). The TV map is the Flood's arena display: it shows which rooms are flooded, which is dry, and the timer. The Watchman's 5s-early private warning (M-42) is the Flood's telegraph.",
+          "utf8RowSha256": "1b547e12904604d348de219bb980cd8cdf444dbbaca7a04c250790862220dd20"
+        },
+        {
+          "line": 363,
+          "text": "- **Teamwork roles (R3 H8, simultaneous):** Hitter + Wiper (3s hold while down) + Blocker (Golem) / Burners ×3 (Pharaoh, fire AT ONCE; simultaneity is the win — 2 fires do not count; solo: 2-fire rule, DRAFT) + Mummy-holders (Pharaoh) / Watchman (Flood, calls the 5s-early warning) + Sealers (Flood, hold-tap 2s DRAFT per seal; re-seal if the flood breaks it).",
+          "utf8RowSha256": "ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7"
+        },
+        {
+          "line": 364,
+          "text": "- **Solo rule (R3 H8):** Golem solo not impossible but really difficult; game must say so before the haunt starts. Pharaoh solo: 1 human mummy every 30s, fire threshold 2 players with fire at once (DRAFT 2-fire rule, because 3 is impossible alone; game must state the solo rule before the haunt starts). Flood solo: same, 1 entrance; timer 240s DRAFT.",
+          "utf8RowSha256": "a2a26a7aac864ac0cb53b26de9cfd4594ef61b032c3f7e9d9cca5569f2ea6a91"
+        }
+      ]
+    },
+    "minimalAuthorAPI": [
+      "setup(rt, trustedFixture) validates canonical same-physical-room Pharaoh chamber/target, run/scenario/phase/generation and participant identities; do not mistake different named anchors for different physical rooms.",
+      "bindFireProvider(provider) creates process-local capability; provider supplies authoritative current accepted fire APPLICATION intervals/held source state for a particular actor/source item/Pharaoh target, not arbitrary client fire=true or copied JSON proof. This is a proposed internal interface, not an existing consumer.",
+      "observe/commitBurn(rt, capability) samples one final finite safe time, revalidates after any provider/clock callback, and requires three DISTINCT living connected eligible actors currently applying fire to SAME current Pharaoh in same room/phase. The DEV presence/FREE/hold lease policy must be explicit; do not claim source physically tracks it.",
+      "The source condition is simultaneous fire use, with no stated burn channel or tolerance window. Test exact interval overlap at the final instant; do not invent5s, stack three historic fire hits, treat two copies by one actor as three players, or give permanent contact after a momentary flame.",
+      "Cost/stock/cooldown come from each actual selected fire item definition; module adds no guessed charge. Root must build/validate an honest ongoing-fire source before public exposure. Module-only fixture may supply simulated held fire intervals with explicit labels.",
+      "Commit single source-scoped PHARAOH_BURNED outcome plus idempotency before fallible event/snapshot. No damage-only win, XP, coins or automatic campaign phase; real R3 reporter can later consume this outcome once.",
+      "STOP, phase/scenario/session replacement, actor/item/target replacement, drop/douse/end/expiry/disconnect/downing invalidate current contact immediately. Cloned checkpoint must not restore opaque provider/held input authority; retain completed outcome/retry only after strict state/source validation."
+    ],
+    "sourceFactsVsDependencies": {
+      "known": "Three simultaneous fire users; fire damage?2/normal?0.5 DRAFT; mummy1/player every30s DRAFT, mummy20Health/fire1hit/normal2hits. Waves and damage modifiers may be later separate source-matched work, not preconditions silently added to finishing predicate.",
+      "pendingImplementation": [
+        "Trusted continuing fire-use/contact producer, canonical fire item eligibility and actual resource transaction",
+        "Authoritative Pharaoh target/room fixture, live participant/contact observation",
+        "Root command/HTTP/private UI/checkpoint integration and actual R3 lifecycle reporter"
+      ],
+      "actualSourceGaps": [
+        "Solo text says2players with fire while describing solo; no one-player/two-item/NPC equivalent specified. Keep solo unavailable with prestart declaration.",
+        "No numeric sustained burn duration/tolerance or water/light replacement stated; do not invent one. Absence of a number is not blocker for instantaneous simultaneous-active condition."
+      ]
+    },
+    "requiredTests": [
+      "Three actual distinct fire contacts produce one outcome; zero/one/two do not; three copies by one actor do not",
+      "Different target, room, phase, stale/canceled/expired contact or nonfire damage cannot satisfy",
+      "No overlap, late third user after first ended, backward/future/overflow time and exact endpoint expiry reject; genuine ordinary advancing clock overlap succeeds",
+      "Provider/clock callbacks replace session, status, actor, item, room or reset: no stale mutation/events or debit",
+      "Duplicate result command, failed event/snapshot, reconnect/checkpoint/STOP cannot duplicate outcome or fabricate authority",
+      "Both current room fixtures bind one physical chamber each, not an invented three-room arena; explicitly simulated phone/AR inputs"
+    ]
+  },
+  "rankedAlternatives": [
+    {
+      "rank": 2,
+      "id": "H6-01",
+      "queueJob": "H-009-source-batch",
+      "scope": "Crucifix+Holy Water mirror banish, excluding full vampire encounter/dawn loop",
+      "sources": [
+        {
+          "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+          "fileSha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+          "lines": [
+            {
+              "line": 336,
+              "text": "- **Behaviour / phases (R3 H6):** Phase 1 — the fastest chase: the werewolf sprints on any loud noise (Noise Dash, M-16: absorbs 3 noise pings, then dashes in a straight line node-to-node, loud ~10m); counterplay is silence + hiding, not outrunning; Fear Glow (M-36): a panicked/low-sanity player glows in AR to the monster — calm down by holding still/hiding; Dread Field (M-01) is largest here. Phase 2 — the turn: the traitor (M28 form) can turn a second player — only if the traitor completes a turn objective (logged); Marked (M-15): the boss watches a player for 5s, they become Marked — take +1 damage if tagged next (DRAFT). The pack grows; the team shrinks. Phase 3 — restraint / the stake: win by restraint — silver-stun (threshold stun, silver is the stun condition, not just damage) → Singing Bowl D72 ring (calm, clears fake noise, +20 Sanity DRAFT) → two teammates hold him (hold-down grapple 1s + hold 3s DRAFT, C4) until the dawn timer ends; if the hold breaks, he rises and the count resets. Alternate win: silver-stake him (3 silver hits while stunned, DRAFT). Dracula variant (H6-01): banish by Crucifix + Holy Water at a mirror anchor, or survive until dawn (timer 20 min DRAFT). Camazotz variant (H6-02): light ritual at the vent — one player holds light on him 3s × 3, while teammates stay silent (any scream resets the count — logged) and hold off bat swarms.",
+              "utf8RowSha256": "3be6f415e83fbcea9f0b31cb4b8f79035c895976d3d37335d3c72d70c8a318ef"
+            },
+            {
+              "line": 338,
+              "text": "- **Arena use:** open floor — the chase needs room, and the hold needs two holders on one body. The dawn timer is the arena's clock (20 min DRAFT for Dracula). The TV room is the hold site when the TV is in the set (the TV shows the dawn timer and the hold count); the vent anchor is the Camazotz ritual site (light ritual at the vent). Silence is the arena rule for H6-02: whisper ~3m / talk ~6m / scream whole house (R3 H6) — a scream resets the light count.",
+              "utf8RowSha256": "31948377d641f97d1ef286285210085baea15bd6d9429d3a699b306b54549faf"
+            },
+            {
+              "line": 342,
+              "text": "- **Solo rule (R3 H6):** possible but really difficult — boss HP 100, restraint is one player + a ward already placed (pre-place the ward in R2 — allowed, logged). H6-02 solo: light holds are 2s × 3. Game must say \"solo: hard\" before the haunt starts.",
+              "utf8RowSha256": "dec5f475f8dba54462cd879f09ccecb04577463e35a04fa636de26d2ef1d5e57"
+            }
+          ]
+        },
+        {
+          "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+          "fileSha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+          "lines": [
+            {
+              "line": 58,
+              "text": "| D01 | Crucifix | Catholic | Banish — hold up vertical 2s, drive a ghost/demon/spirit out of the room. | 2 | Instant / 30s | 20 | Demon, Ghost Curse / A1, A6 | Demon Lord, vengeful ghost | Canonical D6 Exorcism/Banish | Catholics hold a crucifix up in prayer and exorcism, so holding it up to drive evil out of a room needs no explanation. |",
+              "utf8RowSha256": "bf290675060a0d5e72e26785a1811f68a5fa2f7e7106b94118fef061de20c04e"
+            },
+            {
+              "line": 59,
+              "text": "| D02 | Holy Water | Catholic | Splash purify one anchor, clear a curse on it. | 2 | Instant / 20s | 10 | Demon, Ghost / A6 | Demon, ghost, cursed door | Canonical D1 Blessing Water | Blessed water is sprinkled to bless and cleanse, so splashing it to purify a cursed spot is the same gesture. |",
+              "utf8RowSha256": "1fd430edd5499e2890df1e146d5e60704dc28fa87ac9faf82f17108cf23d4d5c"
+            }
+          ]
+        }
+      ],
+      "hooks": "Actual D01 vertical2s cast and actual D02 anchor purify paid receipt bound to SAME trusted mirror/target/ritual context. D01 source2uses20Sanity30CD; D02 source2uses10Sanity20CD. Root may author contextual combo without adding Vampire genre generically to every D01 target.",
+      "gaps": "Crucifix executable consumer and vampire mirror encounter missing; typed contextual receipt/state is implementation. No source-defined new ward lifetime/order window: do not add one. Dawn20min is explicitly DRAFT, not numeric missing; survival presence and encounter need genuine consumers."
+    },
+    {
+      "rank": 3,
+      "id": "H0-01",
+      "queueJob": "H-002-source-batch",
+      "scope": "Thread+all-living-exit noncombat route, excluding three-fall route",
+      "sources": [
+        {
+          "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+          "fileSha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+          "lines": [
+            {
+              "line": 271,
+              "text": "- **HP:** §1 table (100/140/170/200/200). The 3-falls win (R3 H0) counts stun-window strikes, not HP depletion — HP is the pool the strikes draw from, the falls are the counted events. **Stun application:** the threshold stun (2s) and the impact stun (hitting a wall/barricade) are the same window by different causes; strikes during the window count, strikes outside it do not (R3 H0). A threshold stun that lands mid-charge does not stop the charge — the charge resolves (the boss is committed to the line), and the stun applies on arrival (PROPOSED: a charge is a committed movement, like the Noise Dash; stunning mid-line would contradict \"cannot turn fast\" by stopping him faster than turning would).",
+              "utf8RowSha256": "2b458abba54355d31574584f4fbcbd5fa58d2dc91f3d7cc99e22b3835bd86680"
+            },
+            {
+              "line": 272,
+              "text": "- **Arena use:** hallway/node-line charge lanes — the arena is the house's longest straight run, not a single room. The thread is laid at the exit door (Thread-layer, hold-tap 5s DRAFT); the TV room is the staging room (breather, shop, box, table) and the exit door is the win anchor. The boss comes to your room at R3 (R3 §0.2) — in H0 that means he enters the charge lane from the far end, so the team sees the lane, not the boss, first.",
+              "utf8RowSha256": "ea1adc504257de397108a089a8258764529c055f6964fac423d68e9a56d7be55"
+            },
+            {
+              "line": 275,
+              "text": "- **Teamwork roles (R3 H0, simultaneous):** Thread-layer (lays thread to exit door) + Bait (stands in the lane, sidesteps) + Striker (strikes while stunned; 3 falls win, or thread + all living players through the exit door) + Watcher (holds off supporting monsters / decoys with a thrown item at a far node; thrown item 2s stun LOCKED).",
+              "utf8RowSha256": "9a007153364ad83add350ef36490d5493e2afa5aca75bc30ee4f5ad687e6410c"
+            }
+          ]
+        },
+        {
+          "path": "sim/part2/hidden_files/gap-lane-07-haunt-recipe-minotaur-fleshed-20261110.md",
+          "fileSha256": "9c2f5afa1502c37cb264eacd75da6ca94f0549dd3d5938292510a3dcfed99052",
+          "lines": [
+            {
+              "line": 145,
+              "text": "- **What it is:** a generic thread item, **no D-number** (mapping file §1 candidate",
+              "utf8RowSha256": "01e6c06d7268eb7064d480ce01b634ced56bad4ef7338e9fe35f9861044dca63"
+            },
+            {
+              "line": 151,
+              "text": "  **5s DRAFT** hold-tap at the door anchor for laying thread",
+              "utf8RowSha256": "c28a40df24500057d6eba2f851a20867e8769d65ade3b253fd08e8750c286ea2"
+            },
+            {
+              "line": 152,
+              "text": "  (`boss-fights-r3-20261110.md` H0, Thread-layer role); the run file does not give a",
+              "utf8RowSha256": "660513d5042ff9e3f40245e94c2d820960bf4bd97f332d6d17485a667c99cb63"
+            },
+            {
+              "line": 477,
+              "text": "| Win | ALL living players reach the exit door with the thread laid, OR fell the Minotaur 3 times and lay the thread on the third fall | Deliver all 10 tributes to the tribute door, each with a witness, AND lay the thread at the exit door. Felling buys a 10s delivery window only — never a win |",
+              "utf8RowSha256": "38dabb55578103b21c337094598dff5ac96f2ca91fad30e4a5857ecc0ee12ad8"
+            },
+            {
+              "line": 479,
+              "text": "| Weakness | He cannot turn fast — sidestep behind a door/corner anchor breaks the charge; overshoots, stumbles, stunned 2s | SAME weakness (same monster, same movement truth) |",
+              "utf8RowSha256": "0fec69584904eccf0eb322917757acd041f74f65244c8a86d1c719778d1b36db"
+            },
+            {
+              "line": 484,
+              "text": "| R3 Minotaur | 3 falls win, or thread + all living players through the exit door (boss file H0) | One big guy; fells buy 10s delivery windows (PROPOSED, §1.5); win is delivery, not falls |",
+              "utf8RowSha256": "459b11b4c46ab0824411cdfef3b28d11729d906d8abb8560afa1a0668c70c434"
+            }
+          ]
+        }
+      ],
+      "hooks": "Trusted generic Ariadne-thread owned-item producer and5s final exit-anchor lay hold; authoritative living-party membership, exit-boundary crossed participants and one outcome when every living member passed after thread laid. Disconnected must not silently erase living required member; downed/haunt-side boundary must use actual shared state. An exit-anchor DEV tap may be explicit proxy, not physical room transition proof.",
+      "gaps": "Thread item/exit boundary absent runtime consumers. Actual generic thread has no D-number; do not alias arbitraryDitem or invent stock/cost. Three-fall alternate requires separate count/window review, especially L07 third-fall thread clause5s versus2s fall and L02 OQ17 persistence. Do not import10tributes/10s down window from distinct Tribute Is Due."
+    },
+    {
+      "rank": 4,
+      "id": "H1-02",
+      "queueJob": "H-004-source-batch",
+      "scope": "Three burial offerings placed at their own anchors predicate only",
+      "sources": [
+        {
+          "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+          "fileSha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+          "lines": [
+            {
+              "line": 234,
+              "text": "- **Reuses systems that already exist.** Forbidden/cursed items, burial offerings (H1-02 win: \"find the 3 burial offerings and place each at its anchor\"), and item-carrying with channel penalties (carrying +50% channel time, numbers §4.3) are all already in the design. The trigger is one rule on top of them, not a new system.",
+              "utf8RowSha256": "e241a827c99111368325cf817a43b79011e0117692486f19649885e17b18a045"
+            },
+            {
+              "line": 281,
+              "text": "- **Behaviour / phases (R3 H1):** Phase 1 — the brute blocks a door node (Node Snare logic, M-04: the node is unusable until cleared); slow, heavy, loud; shamblers converge on the loudest ping from different nodes (M-13 Chain Tag: tagging one player lets the horde chain to the next player at a neighbouring node within 5s DRAFT). Phase 2 — Rot Spread (M-14): infection/fire spreads by tag; the brute breaks a barricade section (barricade Health 50 DRAFT; brute hit 20 per the ×10 rewrite, R3 H1); players re-board (hold hand out over the pieces, 10s DRAFT) or seal the entry with a ward — a vent is NOT boardable by hand, it needs a ward/seal. Phase 3 — lay to rest: hit it until it falls (threshold stun), then wipe/remove the word (3s hold while down, DRAFT) while teammates hold off the shamblers. H1-01 finisher differs: burn out all 5 anchor nodes (each extinguished once) while the Runner-form Darkness hunts and sends shambler waves (1/player every 30s DRAFT).",
+              "utf8RowSha256": "f6f4df63c03959a661fc837769674368f6e5c6bc516278f4e908f97ba2141708"
+            },
+            {
+              "line": 282,
+              "text": "- **HP:** §1 table. The brute's HP is the depletion pool for the \"hit until it falls\" phase; the win is the word-removal (H1-02) or the node-burn (H1-01), not HP depletion. **Stun application:** threshold stun = the fall; the 3s word-wipe must run inside the fall window — if the wipe is interrupted, the brute recovers and the attempt resets (R3 H1). The wipe channel is itself interruptible by a hit (numbers §5.3 DRAFT), so the Watchers' job is to keep shamblers off the Wiper for 3s.",
+              "utf8RowSha256": "d1ae516e444c6ee17e53a2cf84b744cba889efdf6c42dc010c5c1ab94024437c"
+            },
+            {
+              "line": 286,
+              "text": "- **Teamwork roles (R3 H1, simultaneous):** Striker(s) + Word-remover (3s hold while down) + Boarders (re-board 10s DRAFT per section; vent needs ward/seal) + Burners for H1-01 (hold-tap 5s DRAFT per node) + Watchers (hold off waves; thrown item 2s stun).",
+              "utf8RowSha256": "72c167e69bd6bd3cf8817bbb325d98a02e755fe48a2fc8246ec58accdf41826a"
+            }
+          ]
+        }
+      ],
+      "hooks": "Authoritative three unique offering instances?designated anchor mapping, actual inventory/place receipt each once, then BURIAL_OFFERINGS_PLACED descriptor. No guessed delivery channel time, witness rule, lore or generic payment.",
+      "gaps": "L02:234 explicitly calls it H1-02 win but shared genre passage describes brute fall+word wipe. Available text does not state whether these are alternatives, phases or skins: preserve both clauses and keep full finale completion unpromoted until reconciled. Three-second wipe inside generic2s fall is a separate conflict."
+    }
+  ],
+  "queueSnapshot": {
+    "readMode": "SQLite URI mode=ro; no writes",
+    "jobs": [
+      {
+        "id": "H-002-source-batch",
+        "revision": "21eb6c1308033c0dec4529d45f01569751c93e9d493e90c8123834c471522ece",
+        "contract": "haunt-build/1",
+        "state": "READY",
+        "owner": null,
+        "entries": [
+          "finale:H0-01",
+          "finale:H0-02"
+        ],
+        "deps": [
+          "C-contracts-v1",
+          "H-001-objectives"
+        ],
+        "owned_paths": [
+          "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs"
+        ]
+      },
+      {
+        "id": "H-003-source-batch",
+        "revision": "e4956071368159f801077839ca6725100b16cbdff2c158edf18271ffdd7860c7",
+        "contract": "haunt-build/1",
+        "state": "READY",
+        "owner": null,
+        "entries": [
+          "finale:H0-03",
+          "finale:H0-04"
+        ],
+        "deps": [
+          "C-contracts-v1",
+          "H-001-objectives"
+        ],
+        "owned_paths": [
+          "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs"
+        ]
+      },
+      {
+        "id": "H-004-source-batch",
+        "revision": "f744236aaf79b06e8c674e19ad302bb3d5d6e889244173af7e93d507a289de54",
+        "contract": "haunt-build/1",
+        "state": "READY",
+        "owner": null,
+        "entries": [
+          "finale:H1-01",
+          "finale:H1-02"
+        ],
+        "deps": [
+          "C-contracts-v1",
+          "H-001-objectives"
+        ],
+        "owned_paths": [
+          "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs"
+        ]
+      },
+      {
+        "id": "H-005-source-batch",
+        "revision": "d52aed7bd1d23b4565958904835c1f6ec5bb34d05a57b3482f3e54424f23a75a",
+        "contract": "haunt-build/1",
+        "state": "READY",
+        "owner": null,
+        "entries": [
+          "finale:H1-03",
+          "finale:H2-01"
+        ],
+        "deps": [
+          "C-contracts-v1",
+          "H-001-objectives"
+        ],
+        "owned_paths": [
+          "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs"
+        ]
+      },
+      {
+        "id": "H-006-source-batch",
+        "revision": "77f22359e64fae2605888f6b1c52c2596f7eb292fe76bca7a12d8c06d931dda4",
+        "contract": "haunt-build/1",
+        "state": "READY",
+        "owner": null,
+        "entries": [
+          "finale:H2-02",
+          "finale:H2-03"
+        ],
+        "deps": [
+          "C-contracts-v1",
+          "H-001-objectives"
+        ],
+        "owned_paths": [
+          "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs"
+        ]
+      },
+      {
+        "id": "H-007-source-batch",
+        "revision": "44002d03df8116c7aaeb1f9559f6c13583f2a1f0d3ca78898dcac228ea448120",
+        "contract": "haunt-build/1",
+        "state": "READY",
+        "owner": null,
+        "entries": [
+          "finale:H3-02",
+          "finale:H4-03"
+        ],
+        "deps": [
+          "C-contracts-v1",
+          "H-001-objectives"
+        ],
+        "owned_paths": [
+          "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs"
+        ]
+      },
+      {
+        "id": "H-008-source-batch",
+        "revision": "914169b272accb044636bc3c15646310b910e93e58a527097a3a1fd5ad73e294",
+        "contract": "haunt-build/1",
+        "state": "READY",
+        "owner": null,
+        "entries": [
+          "finale:H5-01",
+          "finale:H5-02"
+        ],
+        "deps": [
+          "C-contracts-v1",
+          "H-001-objectives"
+        ],
+        "owned_paths": [
+          "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs"
+        ]
+      },
+      {
+        "id": "H-009-source-batch",
+        "revision": "def0947bfa26e75dc89d152b8a3095c1d5a7ebcecfe753e5218ab0e11741c2d8",
+        "contract": "haunt-build/1",
+        "state": "READY",
+        "owner": null,
+        "entries": [
+          "finale:H5-03",
+          "finale:H6-01"
+        ],
+        "deps": [
+          "C-contracts-v1",
+          "H-001-objectives"
+        ],
+        "owned_paths": [
+          "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs"
+        ]
+      },
+      {
+        "id": "H-010-source-batch",
+        "revision": "9b858030a2bda039f9509f24f12fa933a4fe01da62371e7c7284833a7e16b724",
+        "contract": "haunt-build/1",
+        "state": "READY",
+        "owner": null,
+        "entries": [
+          "finale:H6-02",
+          "finale:H6-03"
+        ],
+        "deps": [
+          "C-contracts-v1",
+          "H-001-objectives"
+        ],
+        "owned_paths": [
+          "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs"
+        ]
+      },
+      {
+        "id": "H-011-source-batch",
+        "revision": "270513233e37bb4b62785139897fd1c51a3cf672cc4b9255a9c0411f2c99b2a6",
+        "contract": "haunt-build/1",
+        "state": "READY",
+        "owner": null,
+        "entries": [
+          "finale:H7-01",
+          "finale:H7-02"
+        ],
+        "deps": [
+          "C-contracts-v1",
+          "H-001-objectives"
+        ],
+        "owned_paths": [
+          "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs"
+        ]
+      },
+      {
+        "id": "H-012-source-batch",
+        "revision": "c64d91e6f5b21448f235b7e183b3b8e0109ee3a1358e4b130404c3efb768e6f7",
+        "contract": "haunt-build/1",
+        "state": "READY",
+        "owner": null,
+        "entries": [
+          "finale:H7-03",
+          "finale:H8-01"
+        ],
+        "deps": [
+          "C-contracts-v1",
+          "H-001-objectives"
+        ],
+        "owned_paths": [
+          "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs"
+        ]
+      },
+      {
+        "id": "H-013-source-batch",
+        "revision": "d1fa3b3c2263c0120c637315c5f029cf6608066af5fd3cc975b6ee7ddf77dfbc",
+        "contract": "haunt-build/1",
+        "state": "READY",
+        "owner": null,
+        "entries": [
+          "finale:H8-02",
+          "finale:H8-03"
+        ],
+        "deps": [
+          "C-contracts-v1",
+          "H-001-objectives"
+        ],
+        "owned_paths": [
+          "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs"
+        ]
+      },
+      {
+        "id": "H-014-source-batch",
+        "revision": "280e1ce65fa2b4c4a73c8341340bcb7b9e6baf5ea321a6239c12556fca0deedf",
+        "contract": "haunt-build/1",
+        "state": "READY",
+        "owner": null,
+        "entries": [
+          "finale:H9-01",
+          "finale:H9-02"
+        ],
+        "deps": [
+          "C-contracts-v1",
+          "H-001-objectives"
+        ],
+        "owned_paths": [
+          "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs"
+        ]
+      },
+      {
+        "id": "H-015-source-batch",
+        "revision": "eeb821b35c0037474fb43f0857e818a1dfb2bfd85ca40380a93bf2c58c633169",
+        "contract": "haunt-build/1",
+        "state": "READY",
+        "owner": null,
+        "entries": [
+          "finale:H10-01",
+          "finale:H9-03"
+        ],
+        "deps": [
+          "C-contracts-v1",
+          "H-001-objectives"
+        ],
+        "owned_paths": [
+          "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs"
+        ]
+      },
+      {
+        "id": "H-016-source-batch",
+        "revision": "023f5421343892a4c8c8ee18a9a6d6a7f6ba86f4413343e2afea654ee32b79e1",
+        "contract": "haunt-build/1",
+        "state": "READY",
+        "owner": null,
+        "entries": [
+          "finale:H10-02",
+          "finale:H10-03"
+        ],
+        "deps": [
+          "C-contracts-v1",
+          "H-001-objectives"
+        ],
+        "owned_paths": [
+          "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs"
+        ]
+      }
+    ],
+    "meaning": "READY and deps C-contracts-v1/H-001-objectives are scheduling/proof state. They neither supply missing individual finisher design nor prove gameplay acceptance. Source-complete clauses may be authored despite lack of Grok/system promotion; ownership and entry locks must still be respected."
+  },
+  "coverage": [
+    {
+      "id": "H0-01",
+      "classification": "UNIMPLEMENTED_READY_ESCAPE_SUBROUTE",
+      "source": "L02:272,275; L07:477",
+      "reason": "Thread laid plus all living through exit is a finite outcome; 5s final thread hold stated. No current thread inventory/exit-boundary consumer. Combat alternate has third-fall/thread timing and count-persistence questions; do not import Tribute rules."
+    },
+    {
+      "id": "H0-02",
+      "classification": "SOURCE_INCOMPLETE_VARIANT",
+      "source": "L02:269,276",
+      "reason": "Returning killer/Heir door+rite named, no exact rite/door completion parameters in available source. Original referenced haunt master absent."
+    },
+    {
+      "id": "H0-03",
+      "classification": "SOURCE_INCOMPLETE_VARIANT",
+      "source": "L02:269; L02:3.2 throw tell",
+      "reason": "Clown/Humming Throw telegraph known, individual winning predicate absent from available source; generic genre roles are not a new invented clown finale."
+    },
+    {
+      "id": "H0-04",
+      "classification": "SOURCE_INCOMPLETE_VARIANT",
+      "source": "L02:269",
+      "reason": "Scarecrow alternate named only; exact finisher absent."
+    },
+    {
+      "id": "H1-01",
+      "classification": "ALREADY_PUBLIC_PARTIAL",
+      "source": "L02:281,286,287",
+      "reason": "Burn five anchors and solo three-tag loss already consumed by extra-haunts; full horde/physical fire not implemented. Do not select as fresh ID."
+    },
+    {
+      "id": "H1-02",
+      "classification": "READY_PARTIAL_BURIAL_PREDICATE_WITH_RECONCILIATION",
+      "source": "L02:234,280-282,286",
+      "reason": "Source explicitly quotes find three burial offerings and place each at its anchor; can author typed placement predicate. Relation to three-second word wipe/brute finale is not resolved; 3s while generic fall2s conflict remains. Do not silently OR these routes."
+    },
+    {
+      "id": "H1-03",
+      "classification": "SOURCE_INCOMPLETE_VARIANT",
+      "source": "L02:280-281",
+      "reason": "Spitter/plague and wave behavior named; no individual final win stated."
+    },
+    {
+      "id": "H2-01",
+      "classification": "READY_MULTIPLAYER_RITUAL_CLAUSES_PENDING_PRODUCERS",
+      "source": "L02:292,297-298",
+      "reason": "Five-second lit circle/true-name mirror, wrong-name tier and break reset are stated; true-name/light/Chosen cure providers missing. No need invent boss kill. Solo configuration not complete."
+    },
+    {
+      "id": "H2-02",
+      "classification": "READY_MULTIPLAYER_RITUAL_CLAUSES_PENDING_PRODUCERS",
+      "source": "L02:292,297-298",
+      "reason": "Same ritual with Chosen must cured not killed; prestart min2 source and optional No-Traitor walk. Exact cure gesture stated but engine absent; not a blanket design block."
+    },
+    {
+      "id": "H2-03",
+      "classification": "READY_MULTIPLAYER_RITUAL_CLAUSES_PENDING_PRODUCERS",
+      "source": "L02:292,297-298",
+      "reason": "Same positive ritual clauses; solo adds2min but base timer not present in these sources. Timer alternative remains unavailable, not guessed."
+    },
+    {
+      "id": "H3-02",
+      "classification": "ALREADY_PUBLIC_PARTIAL_EXCLUDED",
+      "source": "L02:303-308; L06:61",
+      "reason": "Existing mirror/tag DEV slice; H3 work excluded by dispatch."
+    },
+    {
+      "id": "H4-03",
+      "classification": "EXCLUDED_CURRENT_H4_FAMILY",
+      "source": "L02:314; L02:OQ16",
+      "reason": "Flood carry/pour/seal branch retains exact timer and carrying-state questions; do not fold into current H8 flood or select while H4 reserved."
+    },
+    {
+      "id": "H5-01",
+      "classification": "READY_POSITIVE_RITUAL_CLAUSE_PARTIAL_FAILURE_POLICY",
+      "source": "L02:325,330-331",
+      "reason": "All players same physical room, lit circle and true-name or vertical2s banish. Missing producers are implementation. Break pauses and marks weakest: weakest selection metric is not defined here; signed majority loss is known for multiplayer, solo analogue explicitly open."
+    },
+    {
+      "id": "H5-02",
+      "classification": "SOURCE_INCOMPLETE_WISH_LOSS_AND_LOOPHOLE_PRODUCERS",
+      "source": "L02:324-331",
+      "reason": "Wish-bargain variant lacks exact wish/loophole answer data. Private bargain/signature-majority outcome may be authored as separate clause; do not invent a djinn win from a client boolean."
+    },
+    {
+      "id": "H5-03",
+      "classification": "READY_SHARED_BANISH_CLAUSE_TRIBUTE_BRANCH_PARTIAL",
+      "source": "L02:325,330-331",
+      "reason": "True-name mirror banish while others hold hound off is stated. Correct tribute for three heads+gate crossing needs trusted tribute table/witness/crossing providers; exact tribute values absent from available source. Third marked-player tag loss stated; marking policy not fully defined."
+    },
+    {
+      "id": "H6-01",
+      "classification": "READY_CANONICAL_MIRROR_BANISH_SUBROUTE",
+      "source": "L02:336,338,342; master58-59",
+      "reason": "Crucifix+Holy Water at mirror source-specific combo; D01 actual vertical2s/2uses20cost30CD and D02 2uses10cost20CD known. Typed item/anchor ritual consumer absent. Dawn20min is DRAFT and stated, not unset; full survival quorum/encounter consumers still absent."
+    },
+    {
+      "id": "H6-02",
+      "classification": "ALREADY_PUBLIC_PARTIAL",
+      "source": "L02:336,341-342",
+      "reason": "Three light channels and scream reset exist in current runtime. R1/R2, bat support and source solo2s route remain separate scope."
+    },
+    {
+      "id": "H6-03",
+      "classification": "READY_THREE_SILVER_HITS_CLAUSE_RESTRAINT_PARTIAL",
+      "source": "L02:336-337,341; OQ13",
+      "reason": "Three silver hits while stunned finite counter can be authored with trusted material/damage provenance. Numeric silver damage open, but boolean silver source predicate is not itself absent design. Restraint2s stun?3s bowl/hold and dawn/cure producers retain precise blockers."
+    },
+    {
+      "id": "H7-01",
+      "classification": "ALREADY_PUBLIC_PARTIAL",
+      "source": "L02:349,352-353",
+      "reason": "Three simultaneous5s seals already in runtime. Solo longer timer not specified; no free sequential adaptation."
+    },
+    {
+      "id": "H7-02",
+      "classification": "READY_LIGHT_WATER_SETUP_NOT_PROVEN_FULL_WIN",
+      "source": "L02:347,349,352",
+      "reason": "Two light holders and blessed-water thrower at largest window explicitly named. Can author simultaneous contextual delivery/setup receipt; available source does not state numerical water hit count or a standalone completion line beyond these roles. Do not infer one throw kills Kraken or invent5s window."
+    },
+    {
+      "id": "H7-03",
+      "classification": "READY_WEB_NAME_CLAUSES_WIPE_WINDOW_UNRESOLVED",
+      "source": "L02:347-352",
+      "reason": "Three anchor-web cuts+true name+guardian unmaking; cutters and named-anchor denial can be implemented. Generic2s fall vs3s wipe remains unresolved without validated longer compatible stun path. No new fall duration."
+    },
+    {
+      "id": "H8-01",
+      "classification": "READY_WIPE_RECOVERY_COUNTER_PARTIAL_WINDOW_TRIGGER",
+      "source": "L02:225-259,358-359,363",
+      "reason": "One3s forehead wipe while down; three recoveries without wipe loses. True generic2s/3s conflict and deliberately undecided trigger remain; do not pick cursed-item vs Director word or belief-based trigger."
+    },
+    {
+      "id": "H8-02",
+      "classification": "RECOMMENDED_SOURCE_COMPLETE_MULTIPLAYER_BURN_FINISHER",
+      "source": "L02:358,363-364",
+      "reason": "Three distinct players using fire simultaneously against Pharaoh is an explicit finite finisher. Fire?2/normal?0.5 specified as DRAFT, ordinary damage alone not win. Source solo2-fire wording still says2players and cannot be silently emulated by one actor/two copies."
+    },
+    {
+      "id": "H8-03",
+      "classification": "ALREADY_PUBLIC_PARTIAL",
+      "source": "L02:358,363-364",
+      "reason": "High-room+entrance seal before180s/240s DEV flood exists. Whole house and private Watchman rises remain absent consumers."
+    },
+    {
+      "id": "H9-01",
+      "classification": "ALREADY_PUBLIC_PARTIAL",
+      "source": "L02:370,375-376",
+      "reason": "Name ordering+Banish+two wards currently consumed. Solo preplace R2 and full transformations absent."
+    },
+    {
+      "id": "H9-02",
+      "classification": "READY_MULTIPLAYER_VOTE_BANISH_PARTIAL_WRONG_VOTE",
+      "source": "L02:370,375-376; OQ15",
+      "reason": "Correct Circle Vote+true name+Banish+mirror ward stated; prestart not solo. Voted wrong player is taken, but taken outcome/cure explicitly unresolved. Positive route possible with trusted voter/name/ward producers; no invented elimination rule."
+    },
+    {
+      "id": "H9-03",
+      "classification": "READY_ORDERED_RIDDLE_CIRCUIT_CROSSING_CLAUSES",
+      "source": "L02:370,372,375-376",
+      "reason": "Three ordered different-player Knowledge checks+5th circuit+cross bridge while mirror ward held stated. Actual questions/Knowledge-check consumer/circuit/witness missing; exact riddle content unavailable, solo timing unspecified. Do not count arbitrary three correct=true posts as completion."
+    },
+    {
+      "id": "H10-01",
+      "classification": "ALREADY_PUBLIC_PARTIAL_EXCLUDED",
+      "source": "L02:381",
+      "reason": "Current Talos DEV defuse; H10 reserved."
+    },
+    {
+      "id": "H10-02",
+      "classification": "EXCLUDED_CURRENT_H10_FAMILY",
+      "source": "L02:381",
+      "reason": "Existing module evidence-only/typed-call work, actual arrival/capture provider pending; not selected."
+    },
+    {
+      "id": "H10-03",
+      "classification": "ALREADY_PUBLIC_PARTIAL_EXCLUDED",
+      "source": "L02:381",
+      "reason": "Current optional D261 core path; generic2s/3s core source conflict retained; H10 reserved."
+    }
+  ],
+  "currentPublicDefinitions": [
+    {
+      "id": "H6-02.light-ritual",
+      "sourceHauntId": null,
+      "source": "S-BOSS H6",
+      "minPlayers": null,
+      "limits": null
+    },
+    {
+      "id": "H7-01.three-seals",
+      "sourceHauntId": null,
+      "source": "S-BOSS H7",
+      "minPlayers": null,
+      "limits": null
+    },
+    {
+      "id": "H9-01.name-and-wards",
+      "sourceHauntId": null,
+      "source": "S-BOSS H9",
+      "minPlayers": null,
+      "limits": null
+    },
+    {
+      "id": "H3-02.no-more-hiding",
+      "sourceHauntId": null,
+      "source": "S-BOSS H3-02",
+      "minPlayers": 2,
+      "limits": "Simulated finale. Hunter chase, freeze beam, physical sight and R1/R2 are not implemented."
+    },
+    {
+      "id": "H8-03.high-water",
+      "sourceHauntId": null,
+      "source": "S-BOSS H8-03",
+      "minPlayers": 1,
+      "limits": "Simulated finale. Flood rises are explicit DEV stimuli; automatic room flooding, Watchman private warnings and physical water/AR are not implemented."
+    },
+    {
+      "id": "H1-01.burn-the-darkness",
+      "sourceHauntId": null,
+      "source": "S-BOSS H1-01",
+      "minPlayers": 1,
+      "limits": "Simulated finale. Holds and tags are DEV inputs; the Darkness, shambler waves, chase, physical fire and phone AR are not implemented. Multiplayer tag consequences are unspecified by the source."
+    },
+    {
+      "id": "finale:H10-01",
+      "sourceHauntId": "H10-01",
+      "source": "S-BOSS H10-01",
+      "minPlayers": 1,
+      "limits": "Named anchors and targets are simulated. Full haunt phases and physical AR are pending."
+    },
+    {
+      "id": "finale:H10-03",
+      "sourceHauntId": "H10-03",
+      "source": "S-BOSS H10-03",
+      "minPlayers": 4,
+      "limits": "Named anchors and targets are simulated. Full haunt phases and physical AR are pending. The generic three-second core hold conflicts with the two-second stun and remains unavailable. The scroll is an optional source shortcut."
+    },
+    {
+      "id": "H3-03.the-moult",
+      "sourceHauntId": "H3-03",
+      "source": "S-BOSS H3-03",
+      "minPlayers": 1,
+      "limits": "Simulated no-captured-player route. The lab maps the mirror to spine; this is a named-placement binding, not a physical measurement. All living connected participants must reach the mirror; actual capture/thaw state, beam-lock timing and solo No-Traitor setup are not modeled. Beast suppression is consumed from the existing runtime suppression effect."
+    },
+    {
+      "id": "H4-01.seance-banish",
+      "sourceHauntId": "H4-01",
+      "source": "S-BOSS H4-01",
+      "minPlayers": 2,
+      "limits": "Simulated finale slice. The lab maps the circle to hall and mirror to spine as named placements, not physical measurements. Caller presents the keepsake, speaks the supplied true-name stimulus and holds light at the mirror while the other living participants hold the circle. Solo adaptation, possession cure, supporting shadows and earlier seance stages are outside this slice."
+    },
+    {
+      "id": "H4-02.noose-cut",
+      "sourceHauntId": "H4-02",
+      "source": "S-BOSS H4-02",
+      "minPlayers": 2,
+      "limits": "Simulated finisher slice. The lab binds the source noose anchor to hall-fork; the Hall exit remains hall. The unpossessed route is executable. The source-defined cure route remains pending the typed possession/cure dependency. Solo adaptation and the ghost return-tier consequence are not modeled."
+    },
+    {
+      "id": "H3-01.the-queen",
+      "sourceHauntId": "H3-01",
+      "source": "S-BOSS H3; space-axis L60/L105",
+      "minPlayers": 2,
+      "limits": "This simulated slice covers the vent seal. Later phases and the survival timer are unavailable."
+    }
+  ],
+  "roundOutcomeWarning": {
+    "source": {
+      "path": "sim/part2/hidden_files/gap-lane-07-haunt-recipe-minotaur-fleshed-20261110.md",
+      "fileSha256": "9c2f5afa1502c37cb264eacd75da6ca94f0549dd3d5938292510a3dcfed99052",
+      "lines": [
+        {
+          "line": 559,
+          "text": "- **Deliveries in R1 (PROPOSED pacing): 2 of 10.** First tribute deliveries happen",
+          "utf8RowSha256": "8d8aff29d00bc41a6c0d95d0fca71615fae3e950cdf98450fcf8480b5608b643"
+        },
+        {
+          "line": 561,
+          "text": "  learn that delivery vibrates the floor (run file §9 R1). **Recommendation: exactly 2",
+          "utf8RowSha256": "9d344bad86ddfc68aaf9abed210835c3214b9fa7d7ff5e0d98c145929732dcfb"
+        },
+        {
+          "line": 562,
+          "text": "  is the target, not a cap** — a fast party may deliver a 3rd in R1, but the R2 wave",
+          "utf8RowSha256": "8db033166f200839b7178325aa22ddc792ed275e2db225ad1f5a49eb1c1f9e80"
+        },
+        {
+          "line": 576,
+          "text": "- **Enemies:** 30 labyrinth creatures in 3 waves of 10 (6 per player at 5 players; 15",
+          "utf8RowSha256": "310bfb03045059fe895de433988c4b945fc4bcb64de05ec5c80c73154aa1337a"
+        },
+        {
+          "line": 583,
+          "text": "  in waves (mapping file §1 H0 shared rules). **PROPOSED: R2 stuns do NOT accumulate",
+          "utf8RowSha256": "04503c30b959127b94015a5a23f134d6e9c95b706b2e985a78ebee6e6e268eeb"
+        },
+        {
+          "line": 584,
+          "text": "  toward a fell** — falling only exists in R3. Reasoning: if R2 stun damage banked",
+          "utf8RowSha256": "e4087a9a574ba25d1c3267ed43badd106e5797deb43cbe166c2998d5912472ab"
+        },
+        {
+          "line": 599,
+          "text": "- **Delivery pacing check (PROPOSED arithmetic):** R1 2 + R2 5–7 leaves 1–3 tributes",
+          "utf8RowSha256": "16dafc2fe91398d77e8058a34334c59f62defce05042bf2d6a61b9bf1ab96063"
+        },
+        {
+          "line": 600,
+          "text": "  for R3. Each R3 fell buys ONE delivery (§1.5), so 1–3 remaining tributes need 1–3",
+          "utf8RowSha256": "acb6b369926cbc00edd66f84176e01068631d584a5da74882299fac657b1a8f1"
+        }
+      ]
+    },
+    "finding": "Do not infer R1 clear at two deliveries or R2 clear at5?7: these are explicitly pacing targets, not caps/round completion predicates. Canonical campaign definition still has null R1/R2 completion providers. Enemy spawn/kill/lesson/wave producer is absent implementation; no current real round reporter exists. Explicit source does not settle when all learning/pressure beats constitute round-clear, so author counters first rather than no-op success=true reporters.",
+    "separateHaunt": "The Tribute Is Due is Monster/Leviathan A8 Scavenger Hunt, not H0-01 Slasher. L07:477 expressly distinguishes10tribute+thread from H0 exit/three-fall. Its false2of10 offering pool/replacement and proposed10s fell exception remain precise source issues."
+  },
+  "reusableCode": {
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "Native begin/renew/release/cancel/tick command semantics and retry ledger are reusable root mechanics; no new public start written here. Queen callback repair underway, so no frozen gameplay proof claimed.",
+    "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.cjs": "Process-local receipt and observation architecture can inform design, but newly found callback repairs must be independently accepted before copying. Never copy Queen5s into Pharaoh fire.",
+    "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "Existing H4 true-name/circle/paired-hold logic is reusable mechanics only; source-specific possessed/weakest/rite rules still require own predicates.",
+    "gameplay-dev/minotaur-scene/sandbox/content/campaign-lifecycle.cjs": "createPhaseReporter/reportPhaseOutcome infrastructure exists; no source-specific R1/R2/Pharaoh runtime producer currently consumes it. Do not fake earned full-haunt completion.",
+    "sim/monster-state/index.js": "noteStun computes per-event rolling50/5s?2s; small model helper, not actual target/combat authority.",
+    "sim/channel-progress/index.js": "Progress cue helper only; does not supply unspecified channel durations or real hold authority.",
+    "sim/monster-graph/index.js": "Graph movement/noise/allStop model exists; named nodes are within current physical room.",
+    "sim/part2/b2-04-bosses/index.js": "Mostly declarative source schema, phases empty; not an implemented multi-boss engine.",
+    "sim/part2/b2-09-minotaur/index.js": "Declarative different Tribute haunt; felling window still blocked, not a reusable completed runtime."
+  },
+  "observedFileHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "71fd830f5cc0a79332047c8a59c43cd685da09d9879b531d51731ba12e637901",
+    "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e",
+    "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+    "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+    "gameplay-dev/minotaur-scene/sandbox/content/campaign-lifecycle.cjs": "53ba4555d9a6164f65ddfc5ebb9796d17445df4c38438fabf611d8e0df7f72e6",
+    "gameplay-dev/minotaur-scene/sandbox/content/campaign-definitions.json": "55c33560e3fc7900070bc1c65a6028942875cd145dfcd0662807c37c9b2b8d35",
+    "sim/part2/b2-04-bosses/index.js": "e174a15cebf3cc0b790fab297698030c67d55f736ab764ee83b2bf82e4633211",
+    "sim/part2/b2-09-minotaur/index.js": "38cc0052aa00cf54a82b2c47ea7fccef0534a33e9ed9f43953b265d34c95b22a",
+    "sim/monster-state/index.js": "687b2c6c74004619b4dc80e0a184dfb580ddcf44ed511a83ee95d7fcda0c3fd5",
+    "sim/channel-progress/index.js": "29d69f18e1f067341f871ddb3e78d92b9b60f09f20d8788ab0f7d6ddfd5f1355",
+    "sim/channels/index.js": "0cd4948153d6fd967d54a2a864dc3d0417c81ec3b6ff215ba08ea014ffc9f041",
+    "sim/monster-graph/index.js": "c8bebe0fa97d3b7532ae419bdd6c82f03094fd3bae913d65ea1a8b31335b239d"
+  },
+  "sourceMasterHashes": {
+    "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+    "sim/part2/hidden_files/gap-lane-06-space-axis-fleshed-20261110.md": "88516c8b3ac6e0f72263e2df4fd950e5ebab37ae67ee88c95fd6aaa802f7a664",
+    "sim/part2/hidden_files/gap-lane-07-haunt-recipe-minotaur-fleshed-20261110.md": "9c2f5afa1502c37cb264eacd75da6ca94f0549dd3d5938292510a3dcfed99052",
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "gameplay-dev/full-roster-20261121/Horror Assets Full List.md": "fd255894ee376fda6a69d94927a91e7e6d4d41ffc4da36f941c9123a094d95cf"
+  },
+  "missingReferencedOriginals": "Available authoritative companion sources cite boss-fights-r3-20261110.md and individual haunt/mapping masters. Those exact masters are not present under reviewed sim/part2 or the full-roster intake. Do not assert their unavailable per-variant content was read; exact available L02/L06/L07 clauses are cited above.",
+  "limits": [
+    "Source-contract selection only, no code/progress/queue/source/evidence edits.",
+    "No new server, service workaround, model/provider, agents, tests or browser overwrites.",
+    "No full-haunt/full-tier/full-roster/Grok/SYSTEM_VERIFIED/physical AR acceptance.",
+    "Root ownership must be explicitly assigned before authoring; no batch was claimed by this review."
+  ]
+}

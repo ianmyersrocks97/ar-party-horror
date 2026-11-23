@@ -1,0 +1,1337 @@
+TAP version 13
+# Subtest: real cooperative H6-02.light-ritual journey in minotaur-room-a
+ok 1 - real cooperative H6-02.light-ritual journey in minotaur-room-a
+  ---
+  duration_ms: 13259.2791
+  type: 'test'
+  ...
+# Subtest: real cooperative H6-02.light-ritual journey in minotaur-room-b
+ok 2 - real cooperative H6-02.light-ritual journey in minotaur-room-b
+  ---
+  duration_ms: 13304.6624
+  type: 'test'
+  ...
+# Subtest: real cooperative H7-01.three-seals journey in minotaur-room-a
+ok 3 - real cooperative H7-01.three-seals journey in minotaur-room-a
+  ---
+  duration_ms: 11517.2485
+  type: 'test'
+  ...
+# Subtest: real cooperative H7-01.three-seals journey in minotaur-room-b
+ok 4 - real cooperative H7-01.three-seals journey in minotaur-room-b
+  ---
+  duration_ms: 12028.3584
+  type: 'test'
+  ...
+# Subtest: real cooperative H9-01.name-and-wards journey in minotaur-room-a
+ok 5 - real cooperative H9-01.name-and-wards journey in minotaur-room-a
+  ---
+  duration_ms: 11289.9118
+  type: 'test'
+  ...
+# Subtest: real cooperative H9-01.name-and-wards journey in minotaur-room-b
+ok 6 - real cooperative H9-01.name-and-wards journey in minotaur-room-b
+  ---
+  duration_ms: 10757.1691
+  type: 'test'
+  ...
+# Subtest: author preview saves without moving pinned run, B share links and responsive scenes
+ok 7 - author preview saves without moving pinned run, B share links and responsive scenes
+  ---
+  duration_ms: 2123.9994
+  type: 'test'
+  ...
+# Subtest: deferred begin remains canceled after pointer release and scene rebuild remains bounded
+ok 8 - deferred begin remains canceled after pointer release and scene rebuild remains bounded
+  ---
+  duration_ms: 6133.5196
+  type: 'test'
+  ...
+# Subtest: six class effects and three item effects through UI in minotaur-room-a
+ok 9 - six class effects and three item effects through UI in minotaur-room-a
+  ---
+  duration_ms: 13650.4235
+  type: 'test'
+  ...
+# Subtest: six class effects and three item effects through UI in minotaur-room-b
+ok 10 - six class effects and three item effects through UI in minotaur-room-b
+  ---
+  duration_ms: 12990.5389
+  type: 'test'
+  ...
+# Subtest: deferred poll and failed or duplicate fresh preserve adopted run
+ok 11 - deferred poll and failed or duplicate fresh preserve adopted run
+  ---
+  duration_ms: 2755.6096
+  type: 'test'
+  ...
+# Subtest: delayed save preserves newer author edit and invalid Apply preserves draft
+ok 12 - delayed save preserves newer author edit and invalid Apply preserves draft
+  ---
+  duration_ms: 1107.5901
+  type: 'test'
+  ...
+# Subtest: all browser cancellation paths retire a deferred input
+ok 13 - all browser cancellation paths retire a deferred input
+  ---
+  duration_ms: 30764.6272
+  type: 'test'
+  ...
+# Subtest: late join and room load cannot replace newer run or author room; dispose fences responses
+ok 14 - late join and room load cannot replace newer run or author room; dispose fences responses
+  ---
+  duration_ms: 1461.7271
+  type: 'test'
+  ...
+# Subtest: browser reload resumes same investor without another dividend
+ok 15 - browser reload resumes same investor without another dividend
+  ---
+  duration_ms: 2091.5453
+  type: 'test'
+  ...
+# Subtest: late command and poll responses cannot replace fresh or recreate disposed scene
+ok 16 - late command and poll responses cannot replace fresh or recreate disposed scene
+  ---
+  duration_ms: 2586.4165
+  type: 'test'
+  ...
+# Subtest: nonidentity bindings render resolved marker and actor transforms in minotaur-room-a
+ok 17 - nonidentity bindings render resolved marker and actor transforms in minotaur-room-a
+  ---
+  duration_ms: 808.8516
+  type: 'test'
+  ...
+# Subtest: nonidentity bindings render resolved marker and actor transforms in minotaur-room-b
+ok 18 - nonidentity bindings render resolved marker and actor transforms in minotaur-room-b
+  ---
+  duration_ms: 819.8761
+  type: 'test'
+  ...
+# Subtest: explicit author preview and pinned return minotaur-room-a
+ok 19 - explicit author preview and pinned return minotaur-room-a
+  ---
+  duration_ms: 2753.0514
+  type: 'test'
+  ...
+# Subtest: explicit author preview and pinned return minotaur-room-b
+ok 20 - explicit author preview and pinned return minotaur-room-b
+  ---
+  duration_ms: 2707.0058
+  type: 'test'
+  ...
+# Subtest: disposed load failure leaves page and storage unchanged
+ok 21 - disposed load failure leaves page and storage unchanged
+  ---
+  duration_ms: 949.6065
+  type: 'test'
+  ...
+# Subtest: disposed save failure leaves page and storage unchanged
+ok 22 - disposed save failure leaves page and storage unchanged
+  ---
+  duration_ms: 938.2268
+  type: 'test'
+  ...
+# Subtest: disposed command failure leaves page and storage unchanged
+ok 23 - disposed command failure leaves page and storage unchanged
+  ---
+  duration_ms: 1778.084
+  type: 'test'
+  ...
+# Subtest: disposed join failure leaves page and storage unchanged
+ok 24 - disposed join failure leaves page and storage unchanged
+  ---
+  duration_ms: 918.3506
+  type: 'test'
+  ...
+# Subtest: disposed fresh failure leaves page and storage unchanged
+ok 25 - disposed fresh failure leaves page and storage unchanged
+  ---
+  duration_ms: 932.4372
+  type: 'test'
+  ...
+# Subtest: superseded author failures stay quiet and current failures remain visible
+ok 26 - superseded author failures stay quiet and current failures remain visible
+  ---
+  duration_ms: 1932.4805
+  type: 'test'
+  ...
+# Subtest: READY preview follows author room while run remains pinned minotaur-room-a
+ok 27 - READY preview follows author room while run remains pinned minotaur-room-a
+  ---
+  duration_ms: 1365.4013
+  type: 'test'
+  ...
+# Subtest: READY preview follows author room while run remains pinned minotaur-room-b
+ok 28 - READY preview follows author room while run remains pinned minotaur-room-b
+  ---
+  duration_ms: 1355.2572
+  type: 'test'
+  ...
+# Subtest: older save failure cannot overwrite a newer room or save result
+ok 29 - older save failure cannot overwrite a newer room or save result
+  ---
+  duration_ms: 1228.6479
+  type: 'test'
+  ...
+# Subtest: H1-01 Burn the Darkness browser flow in phone viewport, minotaur-room-a
+ok 30 - H1-01 Burn the Darkness browser flow in phone viewport, minotaur-room-a
+  ---
+  duration_ms: 30628.8025
+  type: 'test'
+  ...
+# Subtest: H1-01 Burn the Darkness browser flow in phone viewport, minotaur-room-b
+ok 31 - H1-01 Burn the Darkness browser flow in phone viewport, minotaur-room-b
+  ---
+  duration_ms: 30560.3828
+  type: 'test'
+  ...
+# Subtest: Darkness burns five distinct objective roles to win minotaur-room-a
+ok 32 - Darkness burns five distinct objective roles to win minotaur-room-a
+  ---
+  duration_ms: 13.5407
+  type: 'test'
+  ...
+# Subtest: Darkness short, moved, released, damaged, disconnected, downed, and expired holds never burn minotaur-room-a
+ok 33 - Darkness short, moved, released, damaged, disconnected, downed, and expired holds never burn minotaur-room-a
+  ---
+  duration_ms: 2.9702
+  type: 'test'
+  ...
+# Subtest: Darkness solo third tag fails terminally; multiplayer tags remain tracked without invented loss minotaur-room-a
+ok 34 - Darkness solo third tag fails terminally; multiplayer tags remain tracked without invented loss minotaur-room-a
+  ---
+  duration_ms: 1.4531
+  type: 'test'
+  ...
+# Subtest: Darkness mode uses connected starters and stays fixed on reconnect minotaur-room-a
+ok 35 - Darkness mode uses connected starters and stays fixed on reconnect minotaur-room-a
+  ---
+  duration_ms: 1.1016
+  type: 'test'
+  ...
+# Subtest: Darkness tag revokes a mature hold and retry does not tag twice minotaur-room-a
+ok 36 - Darkness tag revokes a mature hold and retry does not tag twice minotaur-room-a
+  ---
+  duration_ms: 1.8848
+  type: 'test'
+  ...
+# Subtest: Darkness STOP rejects progress and replay resets the objective minotaur-room-a
+ok 37 - Darkness STOP rejects progress and replay resets the objective minotaur-room-a
+  ---
+  duration_ms: 1.1787
+  type: 'test'
+  ...
+# Subtest: Darkness burns five distinct objective roles to win minotaur-room-b
+ok 38 - Darkness burns five distinct objective roles to win minotaur-room-b
+  ---
+  duration_ms: 5.8682
+  type: 'test'
+  ...
+# Subtest: Darkness short, moved, released, damaged, disconnected, downed, and expired holds never burn minotaur-room-b
+ok 39 - Darkness short, moved, released, damaged, disconnected, downed, and expired holds never burn minotaur-room-b
+  ---
+  duration_ms: 2.0038
+  type: 'test'
+  ...
+# Subtest: Darkness solo third tag fails terminally; multiplayer tags remain tracked without invented loss minotaur-room-b
+ok 40 - Darkness solo third tag fails terminally; multiplayer tags remain tracked without invented loss minotaur-room-b
+  ---
+  duration_ms: 1.1933
+  type: 'test'
+  ...
+# Subtest: Darkness mode uses connected starters and stays fixed on reconnect minotaur-room-b
+ok 41 - Darkness mode uses connected starters and stays fixed on reconnect minotaur-room-b
+  ---
+  duration_ms: 0.9407
+  type: 'test'
+  ...
+# Subtest: Darkness tag revokes a mature hold and retry does not tag twice minotaur-room-b
+ok 42 - Darkness tag revokes a mature hold and retry does not tag twice minotaur-room-b
+  ---
+  duration_ms: 1.5955
+  type: 'test'
+  ...
+# Subtest: Darkness STOP rejects progress and replay resets the objective minotaur-room-b
+ok 43 - Darkness STOP rejects progress and replay resets the objective minotaur-room-b
+  ---
+  duration_ms: 0.8978
+  type: 'test'
+  ...
+# Subtest: Darkness Locksmith bonus applies only to an eligible individual hold
+ok 44 - Darkness Locksmith bonus applies only to an eligible individual hold
+  ---
+  duration_ms: 0.9928
+  type: 'test'
+  ...
+# Subtest: item and class controls track all six finale rules, inventory, downed and terminal states
+ok 45 - item and class controls track all six finale rules, inventory, downed and terminal states
+  ---
+  duration_ms: 9667.1046
+  type: 'test'
+  ...
+# Subtest: participant class, slots, live item use and safety controls reflect server state
+ok 46 - participant class, slots, live item use and safety controls reflect server state
+  ---
+  duration_ms: 2018.625
+  type: 'test'
+  ...
+# Subtest: disconnected participant loses gameplay actions while replay stays available
+ok 47 - disconnected participant loses gameplay actions while replay stays available
+  ---
+  duration_ms: 2291.5018
+  type: 'test'
+  ...
+# Subtest: catalog HTTP publishes stable safe metadata, accurate totals, search and pagination
+ok 48 - catalog HTTP publishes stable safe metadata, accurate totals, search and pagination
+  ---
+  duration_ms: 130.6923
+  type: 'test'
+  ...
+# Subtest: catalog query and method validation rejects malformed requests
+ok 49 - catalog query and method validation rejects malformed requests
+  ---
+  duration_ms: 90.8887
+  type: 'test'
+  ...
+# Subtest: ID-only asset GET and HEAD return exact cataloged bytes and headers, including the largest eligible model
+ok 50 - ID-only asset GET and HEAD return exact cataloged bytes and headers, including the largest eligible model
+  ---
+  duration_ms: 467.7086
+  type: 'test'
+  ...
+# Subtest: unknown IDs, traversal, source drift, missing files and symlinks fail closed
+ok 51 - unknown IDs, traversal, source drift, missing files and symlinks fail closed
+  ---
+  duration_ms: 49.4747
+  type: 'test'
+  ...
+# symlink case skipped by OS: EPERM
+# Subtest: large stream concurrency is bounded and client abort releases its slot
+ok 52 - large stream concurrency is bounded and client abort releases its slot
+  ---
+  duration_ms: 3080.6335
+  type: 'test'
+  ...
+# Subtest: held real streams enforce heavy and small admission in both orders
+ok 53 - held real streams enforce heavy and small admission in both orders
+  ---
+  duration_ms: 3156.4335
+  type: 'test'
+  ...
+# Subtest: server close aborts held real asset stream and releases ownership
+ok 54 - server close aborts held real asset stream and releases ownership
+  ---
+  duration_ms: 92.0218
+  type: 'test'
+  ...
+# Subtest: HTTP source admission rejects above 96 MiB before source access
+ok 55 - HTTP source admission rejects above 96 MiB before source access
+  ---
+  duration_ms: 7.8181
+  type: 'test'
+  ...
+# Subtest: same-page reload refreshes Author room without changing the retained Active run
+ok 56 - same-page reload refreshes Author room without changing the retained Active run
+  ---
+  duration_ms: 2860.4496
+  type: 'test'
+  ...
+# Subtest: long Downloads identity wraps at 390px and every author action remains clickable
+ok 57 - long Downloads identity wraps at 390px and every author action remains clickable
+  ---
+  duration_ms: 4411.4162
+  type: 'test'
+  ...
+# Subtest: obsolete success room reload cannot replace a newer room
+ok 58 - obsolete success room reload cannot replace a newer room
+  ---
+  duration_ms: 1137.3076
+  type: 'test'
+  ...
+# Subtest: obsolete error room reload cannot replace a newer room
+ok 59 - obsolete error room reload cannot replace a newer room
+  ---
+  duration_ms: 1118.5345
+  type: 'test'
+  ...
+# Subtest: an edit made during held reload is not discarded by the late response
+ok 60 - an edit made during held reload is not discarded by the late response
+  ---
+  duration_ms: 1085.9064
+  type: 'test'
+  ...
+# Subtest: reload commits current Author dressing even when item intake fails and STOP works
+ok 61 - reload commits current Author dressing even when item intake fails and STOP works
+  ---
+  duration_ms: 2159.5291
+  type: 'test'
+  ...
+# Subtest: staged scene swaps count the visible model budget until replacement succeeds
+ok 62 - staged scene swaps count the visible model budget until replacement succeeds
+  ---
+  duration_ms: 2.3803
+  type: 'test'
+  ...
+# Subtest: real GLB dressing authoring, persistence and frozen run in minotaur-room-a
+ok 63 - real GLB dressing authoring, persistence and frozen run in minotaur-room-a
+  ---
+  duration_ms: 3322.6982
+  type: 'test'
+  ...
+# Subtest: real GLB dressing authoring, persistence and frozen run in minotaur-room-b
+ok 64 - real GLB dressing authoring, persistence and frozen run in minotaur-room-b
+  ---
+  duration_ms: 2689.4352
+  type: 'test'
+  ...
+# Subtest: Downloads textured GLB add, transform, duplicate, pick, remove, redraw and server-restart persistence
+ok 65 - Downloads textured GLB add, transform, duplicate, pick, remove, redraw and server-restart persistence
+  ---
+  duration_ms: 5266.6417
+  type: 'test'
+  ...
+# Subtest: saved stale sidecar stays tied to original anchors during explicit room-revision repair
+ok 66 - saved stale sidecar stays tied to original anchors during explicit room-revision repair
+  ---
+  duration_ms: 826.6984
+  type: 'test'
+  ...
+# Subtest: component disposal during an in-flight asset fetch clears live props and ignores the late GLB callback
+ok 67 - component disposal during an in-flight asset fetch clears live props and ignores the late GLB callback
+  ---
+  duration_ms: 1037.9687
+  type: 'test'
+  ...
+# Subtest: STOP stays available for an active run when the newly selected room item layer fails
+ok 68 - STOP stays available for an active run when the newly selected room item layer fails
+  ---
+  duration_ms: 1603.3629
+  type: 'test'
+  ...
+# Subtest: both sidecars survive restart and retained run resumes its original dressing
+ok 69 - both sidecars survive restart and retained run resumes its original dressing
+  ---
+  duration_ms: 3570.8718
+  type: 'test'
+  ...
+# Subtest: one robot loads in a light scene and a second robot is refused without replacing it
+ok 70 - one robot loads in a light scene and a second robot is refused without replacing it
+  ---
+  duration_ms: 4096.7448
+  type: 'test'
+  ...
+# Subtest: client permit stays occupied through held GLB parse and superseded redraw coalesces the source
+ok 71 - client permit stays occupied through held GLB parse and superseded redraw coalesces the source
+  ---
+  duration_ms: 1889.1256
+  type: 'test'
+  ...
+# Subtest: settled redraws keep one grounded blob per displayed marker and stable GPU counts
+ok 72 - settled redraws keep one grounded blob per displayed marker and stable GPU counts
+  ---
+  duration_ms: 3496.9141
+  type: 'test'
+  ...
+# Subtest: clicking decorative coin and pouch sends no gameplay commands
+ok 73 - clicking decorative coin and pouch sends no gameplay commands
+  ---
+  duration_ms: 833.2497
+  type: 'test'
+  ...
+# Subtest: STOP and room switch fence a late GLB success
+ok 74 - STOP and room switch fence a late GLB success
+  ---
+  duration_ms: 2082.04
+  type: 'test'
+  ...
+# Subtest: STOP and room switch fence a late GLB failure
+ok 75 - STOP and room switch fence a late GLB failure
+  ---
+  duration_ms: 1916.1756
+  type: 'test'
+  ...
+# Subtest: late failed GLB after dispose cannot restore canvas, resources or UI
+ok 76 - late failed GLB after dispose cannot restore canvas, resources or UI
+  ---
+  duration_ms: 958.4154
+  type: 'test'
+  ...
+# Subtest: delayed dressing save advances baseline while preserving newer edits
+ok 77 - delayed dressing save advances baseline while preserving newer edits
+  ---
+  duration_ms: 1316.2368
+  type: 'test'
+  ...
+# Subtest: 32 valid editable props refuse a 33rd and empty sidecar reloads
+ok 78 - 32 valid editable props refuse a 33rd and empty sidecar reloads
+  ---
+  duration_ms: 6338.5534
+  type: 'test'
+  ...
+# Subtest: invalid Apply restores committed geometry and cannot save candidate
+ok 79 - invalid Apply restores committed geometry and cannot save candidate
+  ---
+  duration_ms: 1087.3661
+  type: 'test'
+  ...
+# Subtest: shared model geometry and textures survive clone removal and release once at disposal
+ok 80 - shared model geometry and textures survive clone removal and release once at disposal
+  ---
+  duration_ms: 2273.9661
+  type: 'test'
+  ...
+# Subtest: largest indexed source renders as a real grounded model
+ok 81 - largest indexed source renders as a real grounded model
+  ---
+  duration_ms: 2762.4925
+  type: 'test'
+  ...
+# Subtest: deployed effect blob tracks its marker and disappears on STOP
+ok 82 - deployed effect blob tracks its marker and disappears on STOP
+  ---
+  duration_ms: 2793.4448
+  type: 'test'
+  ...
+# Subtest: browser reconnect restores frozen run after a fresh run uses edited dressing
+ok 83 - browser reconnect restores frozen run after a fresh run uses edited dressing
+  ---
+  duration_ms: 1918.2061
+  type: 'test'
+  ...
+# Subtest: late success save cannot overwrite A after A-B-A
+ok 84 - late success save cannot overwrite A after A-B-A
+  ---
+  duration_ms: 1301.5824
+  type: 'test'
+  ...
+# Subtest: late error save cannot overwrite A after A-B-A
+ok 85 - late error save cannot overwrite A after A-B-A
+  ---
+  duration_ms: 1395.7514
+  type: 'test'
+  ...
+# Subtest: actual client load and parse isolation heavy-small
+ok 86 - actual client load and parse isolation heavy-small
+  ---
+  duration_ms: 3501.2975
+  type: 'test'
+  ...
+# Subtest: actual client load and parse isolation small-heavy
+ok 87 - actual client load and parse isolation small-heavy
+  ---
+  duration_ms: 3557.0489
+  type: 'test'
+  ...
+# Subtest: failed source load releases its permit and can be retried
+ok 88 - failed source load releases its permit and can be retried
+  ---
+  duration_ms: 2113.7023
+  type: 'test'
+  ...
+# Subtest: multiple room-revision repairs retain earlier edits until all footprints validate
+ok 89 - multiple room-revision repairs retain earlier edits until all footprints validate
+  ---
+  duration_ms: 1530.2527
+  type: 'test'
+  ...
+# Subtest: invalid route candidate is marked and cannot replace committed geometry or saved bytes
+ok 90 - invalid route candidate is marked and cannot replace committed geometry or saved bytes
+  ---
+  duration_ms: 1077.3157
+  type: 'test'
+  ...
+# Subtest: late success form validation cannot publish after room supersession
+ok 91 - late success form validation cannot publish after room supersession
+  ---
+  duration_ms: 1279.5429
+  type: 'test'
+  ...
+# Subtest: late error form validation cannot publish after room supersession
+ok 92 - late error form validation cannot publish after room supersession
+  ---
+  duration_ms: 1251.8811
+  type: 'test'
+  ...
+# Subtest: browser spatial candidates report real blockers without changing committed draft
+ok 93 - browser spatial candidates report real blockers without changing committed draft
+  ---
+  duration_ms: 2035.5491
+  type: 'test'
+  ...
+# Subtest: browser overlap, yaw and offset invalid inputs do not alter saved draft
+ok 94 - browser overlap, yaw and offset invalid inputs do not alter saved draft
+  ---
+  duration_ms: 1125.0653
+  type: 'test'
+  ...
+# Subtest: browser missing fixture uses current revision without writing or silently rebasing
+ok 95 - browser missing fixture uses current revision without writing or silently rebasing
+  ---
+  duration_ms: 475.7592
+  type: 'test'
+  ...
+# Subtest: retained legacy run without dressing metadata renders no props rather than live fixture
+ok 96 - retained legacy run without dressing metadata renders no props rather than live fixture
+  ---
+  duration_ms: 555.5097
+  type: 'test'
+  ...
+# Subtest: late success dressing intake cannot publish after A-B-A
+ok 97 - late success dressing intake cannot publish after A-B-A
+  ---
+  duration_ms: 1102.959
+  type: 'test'
+  ...
+# Subtest: late error dressing intake cannot publish after A-B-A
+ok 98 - late error dressing intake cannot publish after A-B-A
+  ---
+  duration_ms: 1133.9818
+  type: 'test'
+  ...
+# Subtest: room switches and saves return to stable pinned object, blob and GPU counts
+ok 99 - room switches and saves return to stable pinned object, blob and GPU counts
+  ---
+  duration_ms: 4449.9956
+  type: 'test'
+  ...
+# Subtest: dispose detaches scene listeners, observer and renderer canvas
+ok 100 - dispose detaches scene listeners, observer and renderer canvas
+  ---
+  duration_ms: 728.0648
+  type: 'test'
+  ...
+# Subtest: STOP remains usable after a current GLB load failure
+ok 101 - STOP remains usable after a current GLB load failure
+  ---
+  duration_ms: 1874.778
+  type: 'test'
+  ...
+# Subtest: both canonical eight-object fixtures validate; empty saves and room sidecars stay independent
+ok 102 - both canonical eight-object fixtures validate; empty saves and room sidecars stay independent
+  ---
+  duration_ms: 160.2491
+  type: 'test'
+  ...
+# Subtest: strict schema and spatial validation rejects exact invalid cases before changing the saved sidecar
+ok 103 - strict schema and spatial validation rejects exact invalid cases before changing the saved sidecar
+  ---
+  duration_ms: 356.6112
+  type: 'test'
+  ...
+# Subtest: stale dressing remains inspectable, requires explicit room revision repair, and old runs stay pinned
+ok 104 - stale dressing remains inspectable, requires explicit room revision repair, and old runs stay pinned
+  ---
+  duration_ms: 217.8831
+  type: 'test'
+  ...
+# Subtest: missing-sidecar canonical fixture stays inspectable when current geometry invalidates it; no run starts
+ok 105 - missing-sidecar canonical fixture stays inspectable when current geometry invalidates it; no run starts
+  ---
+  duration_ms: 31.6903
+  type: 'test'
+  ...
+# Subtest: request caps and dressing method rules stay enforced
+ok 106 - request caps and dressing method rules stay enforced
+  ---
+  duration_ms: 14.2847
+  type: 'test'
+  ...
+# Subtest: floor and ceiling bounds follow the longest-dimension cap for any yaw
+ok 107 - floor and ceiling bounds follow the longest-dimension cap for any yaw
+  ---
+  duration_ms: 0.346
+  type: 'test'
+  ...
+# Subtest: source permits cover asynchronous completion, isolate heavy jobs and drain after failures
+ok 108 - source permits cover asynchronous completion, isolate heavy jobs and drain after failures
+  ---
+  duration_ms: 5.5171
+  type: 'test'
+  ...
+# Subtest: source byte boundary remains separate from decoded resource estimate
+ok 109 - source byte boundary remains separate from decoded resource estimate
+  ---
+  duration_ms: 0.584
+  type: 'test'
+  ...
+# Subtest: closing a scheduler cancels queued work and retains active permit until settlement
+ok 110 - closing a scheduler cancels queued work and retains active permit until settlement
+  ---
+  duration_ms: 1.2621
+  type: 'test'
+  ...
+# Subtest: H3-02 hunter finale works in separate desktop/mobile contexts in minotaur-room-a
+ok 111 - H3-02 hunter finale works in separate desktop/mobile contexts in minotaur-room-a
+  ---
+  duration_ms: 6167.7348
+  type: 'test'
+  ...
+# Subtest: H8-03 flood finale seals, breaks, reseals and evacuates in minotaur-room-a
+ok 112 - H8-03 flood finale seals, breaks, reseals and evacuates in minotaur-room-a
+  ---
+  duration_ms: 7411.7056
+  type: 'test'
+  ...
+# Subtest: H3-02 hunter finale works in separate desktop/mobile contexts in minotaur-room-b
+ok 113 - H3-02 hunter finale works in separate desktop/mobile contexts in minotaur-room-b
+  ---
+  duration_ms: 5646.861
+  type: 'test'
+  ...
+# Subtest: H8-03 flood finale seals, breaks, reseals and evacuates in minotaur-room-b
+ok 114 - H8-03 flood finale seals, breaks, reseals and evacuates in minotaur-room-b
+  ---
+  duration_ms: 7321.0765
+  type: 'test'
+  ...
+# Subtest: Hunter needs a separate live mirror holder; retries, release and STOP cannot tag minotaur-room-a
+ok 115 - Hunter needs a separate live mirror holder; retries, release and STOP cannot tag minotaur-room-a
+  ---
+  duration_ms: 8.8579
+  type: 'test'
+  ...
+# Subtest: Flood requires a full live seal, every living participant, and survives reconnect minotaur-room-a
+ok 116 - Flood requires a full live seal, every living participant, and survives reconnect minotaur-room-a
+  ---
+  duration_ms: 11.979
+  type: 'test'
+  ...
+# Subtest: Flood release, expiry and STOP invalidate unfinished seals minotaur-room-a
+ok 117 - Flood release, expiry and STOP invalidate unfinished seals minotaur-room-a
+  ---
+  duration_ms: 1.8072
+  type: 'test'
+  ...
+# Subtest: Flood deadline wins over a late seal confirmation and replay clears failure minotaur-room-a
+ok 118 - Flood deadline wins over a late seal confirmation and replay clears failure minotaur-room-a
+  ---
+  duration_ms: 1.672
+  type: 'test'
+  ...
+# Subtest: Hunter needs a separate live mirror holder; retries, release and STOP cannot tag minotaur-room-b
+ok 119 - Hunter needs a separate live mirror holder; retries, release and STOP cannot tag minotaur-room-b
+  ---
+  duration_ms: 2.6289
+  type: 'test'
+  ...
+# Subtest: Flood requires a full live seal, every living participant, and survives reconnect minotaur-room-b
+ok 120 - Flood requires a full live seal, every living participant, and survives reconnect minotaur-room-b
+  ---
+  duration_ms: 2.3687
+  type: 'test'
+  ...
+# Subtest: Flood release, expiry and STOP invalidate unfinished seals minotaur-room-b
+ok 121 - Flood release, expiry and STOP invalidate unfinished seals minotaur-room-b
+  ---
+  duration_ms: 1.1219
+  type: 'test'
+  ...
+# Subtest: Flood deadline wins over a late seal confirmation and replay clears failure minotaur-room-b
+ok 122 - Flood deadline wins over a late seal confirmation and replay clears failure minotaur-room-b
+  ---
+  duration_ms: 0.9322
+  type: 'test'
+  ...
+# Subtest: new scenario commands reject invalid payloads and actions outside their objective
+ok 123 - new scenario commands reject invalid payloads and actions outside their objective
+  ---
+  duration_ms: 1.1287
+  type: 'test'
+  ...
+# Subtest: high room comes from graph distances and disconnected room graphs reject before start
+ok 124 - high room comes from graph distances and disconnected room graphs reject before start
+  ---
+  duration_ms: 0.7417
+  type: 'test'
+  ...
+# Subtest: downed players cannot reveal or tag; damage interrupts the new finale holds
+ok 125 - downed players cannot reveal or tag; damage interrupts the new finale holds
+  ---
+  duration_ms: 1.3433
+  type: 'test'
+  ...
+# Subtest: Flood has no damageable boss and downed quorum never becomes an empty victory
+ok 126 - Flood has no damageable boss and downed quorum never becomes an empty victory
+  ---
+  duration_ms: 1.0369
+  type: 'test'
+  ...
+# Subtest: content catalog, authenticated participant commands and editable room layouts are served over ephemeral HTTP
+ok 127 - content catalog, authenticated participant commands and editable room layouts are served over ephemeral HTTP
+  ---
+  duration_ms: 139.3027
+  type: 'test'
+  ...
+# Subtest: HTTP body limit and one-hour content-session pruning keep the DEV manager bounded
+ok 128 - HTTP body limit and one-hour content-session pruning keep the DEV manager bounded
+  ---
+  duration_ms: 44.6913
+  type: 'test'
+  ...
+# Subtest: resume preserves actor, rejects stale connection and close clears only its manager
+ok 129 - resume preserves actor, rejects stale connection and close clears only its manager
+  ---
+  duration_ms: 65.3862
+  type: 'test'
+  ...
+# Subtest: idle lease disconnects an actor and cancels its active hold
+ok 130 - idle lease disconnects an actor and cancels its active hold
+  ---
+  duration_ms: 42.6452
+  type: 'test'
+  ...
+# Subtest: failed joins never allocate credentials and manager cap remains bounded
+ok 131 - failed joins never allocate credentials and manager cap remains bounded
+  ---
+  duration_ms: 368.0974
+  type: 'test'
+  ...
+# Subtest: unauthenticated STOP cannot bypass a full retry cache
+ok 132 - unauthenticated STOP cannot bypass a full retry cache
+  ---
+  duration_ms: 1223.5112
+  type: 'test'
+  ...
+# Subtest: a positive hit interrupts the active hold in all six finale slices: minotaur-room-a
+ok 133 - a positive hit interrupts the active hold in all six finale slices: minotaur-room-a
+  ---
+  duration_ms: 16.3908
+  type: 'test'
+  ...
+# Subtest: downed participants cannot move, hold, name, scream, acquire, drop, use, contact, or take extra actions: minotaur-room-a
+ok 134 - downed participants cannot move, hold, name, scream, acquire, drop, use, contact, or take extra actions: minotaur-room-a
+  ---
+  duration_ms: 4.2962
+  type: 'test'
+  ...
+# Subtest: disconnect/reconnect does not restore action eligibility and terminal release is immutable: minotaur-room-a
+ok 135 - disconnect/reconnect does not restore action eligibility and terminal release is immutable: minotaur-room-a
+  ---
+  duration_ms: 1.6283
+  type: 'test'
+  ...
+# Subtest: a positive hit interrupts the active hold in all six finale slices: minotaur-room-b
+ok 136 - a positive hit interrupts the active hold in all six finale slices: minotaur-room-b
+  ---
+  duration_ms: 5.1702
+  type: 'test'
+  ...
+# Subtest: downed participants cannot move, hold, name, scream, acquire, drop, use, contact, or take extra actions: minotaur-room-b
+ok 137 - downed participants cannot move, hold, name, scream, acquire, drop, use, contact, or take extra actions: minotaur-room-b
+  ---
+  duration_ms: 2.4044
+  type: 'test'
+  ...
+# Subtest: disconnect/reconnect does not restore action eligibility and terminal release is immutable: minotaur-room-b
+ok 138 - disconnect/reconnect does not restore action eligibility and terminal release is immutable: minotaur-room-b
+  ---
+  duration_ms: 0.8337
+  type: 'test'
+  ...
+# Subtest: H7 damage starts a fresh full simultaneous interval after a seal holder is hit
+ok 139 - H7 damage starts a fresh full simultaneous interval after a seal holder is hit
+  ---
+  duration_ms: 3.7423
+  type: 'test'
+  ...
+# Subtest: H9 Ward loss pauses progress while Banisher damage resets that channel
+ok 140 - H9 Ward loss pauses progress while Banisher damage resets that channel
+  ---
+  duration_ms: 5.1449
+  type: 'test'
+  ...
+# Subtest: fully absorbed damage preserves the hold; positive reduced damage interrupts it
+ok 141 - fully absorbed damage preserves the hold; positive reduced damage interrupts it
+  ---
+  duration_ms: 0.8998
+  type: 'test'
+  ...
+# Subtest: fully reduced Mortician Sanity damage preserves the hold; positive damage interrupts it
+ok 142 - fully reduced Mortician Sanity damage preserves the hold; positive damage interrupts it
+  ---
+  duration_ms: 0.9594
+  type: 'test'
+  ...
+# Subtest: catalog publishes 27 professions, 21 source-backed T1 abilities/passives, and capacities
+ok 143 - catalog publishes 27 professions, 21 source-backed T1 abilities/passives, and capacities
+  ---
+  duration_ms: 1.6368
+  type: 'test'
+  ...
+# Subtest: ability command is idempotent, once per finale, factual, and does not reset on class change or reconnect
+ok 144 - ability command is idempotent, once per finale, factual, and does not reset on class change or reconnect
+  ---
+  duration_ms: 4.0758
+  type: 'test'
+  ...
+# Subtest: objective hints choose the next unburned anchor and the dynamic Flood seal node
+ok 145 - objective hints choose the next unburned anchor and the dynamic Flood seal node
+  ---
+  duration_ms: 10.1701
+  type: 'test'
+  ...
+# Subtest: nearest-item ability follows room graph and skips owned instances
+ok 146 - nearest-item ability follows room graph and skips owned instances
+  ---
+  duration_ms: 1.111
+  type: 'test'
+  ...
+# Subtest: Baker restores a teammate, HR requires a zero-Sanity teammate, and Coach heals living players across anchors
+ok 147 - Baker restores a teammate, HR requires a zero-Sanity teammate, and Coach heals living players across anchors
+  ---
+  duration_ms: 1.8387
+  type: 'test'
+  ...
+# Subtest: Chef, Farmer, Doctor, Nurse, Pharmacist and Non-Profit healing bonuses apply to the right recipients and stats
+ok 148 - Chef, Farmer, Doctor, Nurse, Pharmacist and Non-Profit healing bonuses apply to the right recipients and stats
+  ---
+  duration_ms: 4.7014
+  type: 'test'
+  ...
+# Subtest: Bud Tender protects everyone in the room; Nurse heals self and teammates; Streamer pays once on positive damage
+ok 149 - Bud Tender protects everyone in the room; Nurse heals self and teammates; Streamer pays once on positive damage
+  ---
+  duration_ms: 2.0625
+  type: 'test'
+  ...
+# Subtest: Butcher and Personal Trainer boost melee only; Retired Teacher marks all damage hits for a finale
+ok 150 - Butcher and Personal Trainer boost melee only; Retired Teacher marks all damage hits for a finale
+  ---
+  duration_ms: 3.5683
+  type: 'test'
+  ...
+# Subtest: Insurance, Spotter and Student Athlete saves stay at Health 10, save once, and never revive
+ok 151 - Insurance, Spotter and Student Athlete saves stay at Health 10, save once, and never revive
+  ---
+  duration_ms: 1.6339
+  type: 'test'
+  ...
+# Subtest: Rally Flag, Chosen Family Photo, Meal Prep and Spotter apply source values; Spotter persists after drop and clears terminally
+ok 152 - Rally Flag, Chosen Family Photo, Meal Prep and Spotter apply source values; Spotter persists after drop and clears terminally
+  ---
+  duration_ms: 3.8185
+  type: 'test'
+  ...
+# Subtest: Parent inventory capacity is three and ability/profession state resets only with a new session
+ok 153 - Parent inventory capacity is three and ability/profession state resets only with a new session
+  ---
+  duration_ms: 1.2438
+  type: 'test'
+  ...
+# Subtest: hold expiry, cancellation watermark and explicit confirmation minotaur-room-a
+ok 154 - hold expiry, cancellation watermark and explicit confirmation minotaur-room-a
+  ---
+  duration_ms: 8.5192
+  type: 'test'
+  ...
+# Subtest: H9 ward pauses but canceled cast does not bank minotaur-room-a
+ok 155 - H9 ward pauses but canceled cast does not bank minotaur-room-a
+  ---
+  duration_ms: 2.4103
+  type: 'test'
+  ...
+# Subtest: Garlic is bound to wearer and drop removes wear minotaur-room-a
+ok 156 - Garlic is bound to wearer and drop removes wear minotaur-room-a
+  ---
+  duration_ms: 1.6512
+  type: 'test'
+  ...
+# Subtest: hold expiry, cancellation watermark and explicit confirmation minotaur-room-b
+ok 157 - hold expiry, cancellation watermark and explicit confirmation minotaur-room-b
+  ---
+  duration_ms: 1.6291
+  type: 'test'
+  ...
+# Subtest: H9 ward pauses but canceled cast does not bank minotaur-room-b
+ok 158 - H9 ward pauses but canceled cast does not bank minotaur-room-b
+  ---
+  duration_ms: 1.8857
+  type: 'test'
+  ...
+# Subtest: Garlic is bound to wearer and drop removes wear minotaur-room-b
+ok 159 - Garlic is bound to wearer and drop removes wear minotaur-room-b
+  ---
+  duration_ms: 0.9971
+  type: 'test'
+  ...
+# Subtest: command envelopes reject invalid and mismatched retries before side effects
+ok 160 - command envelopes reject invalid and mismatched retries before side effects
+  ---
+  duration_ms: 1.0792
+  type: 'test'
+  ...
+# Subtest: nonidentity role binding retains logical edges
+ok 161 - nonidentity role binding retains logical edges
+  ---
+  duration_ms: 2.0808
+  type: 'test'
+  ...
+# Subtest: seals require a fresh common interval and all confirmations minotaur-room-a
+ok 162 - seals require a fresh common interval and all confirmations minotaur-room-a
+  ---
+  duration_ms: 3.2525
+  type: 'test'
+  ...
+# Subtest: banisher release resets accrued time minotaur-room-a
+ok 163 - banisher release resets accrued time minotaur-room-a
+  ---
+  duration_ms: 1.6207
+  type: 'test'
+  ...
+# Subtest: seals require a fresh common interval and all confirmations minotaur-room-b
+ok 164 - seals require a fresh common interval and all confirmations minotaur-room-b
+  ---
+  duration_ms: 2.5195
+  type: 'test'
+  ...
+# Subtest: banisher release resets accrued time minotaur-room-b
+ok 165 - banisher release resets accrued time minotaur-room-b
+  ---
+  duration_ms: 1.3748
+  type: 'test'
+  ...
+# Subtest: every supported command rejects extra and missing typed payload fields
+ok 166 - every supported command rejects extra and missing typed payload fields
+  ---
+  duration_ms: 1.68
+  type: 'test'
+  ...
+# Subtest: layout root rejects extras without saving
+ok 167 - layout root rejects extras without saving
+  ---
+  duration_ms: 0.3104
+  type: 'test'
+  ...
+# Subtest: light exact 3000ms minotaur-room-a
+ok 168 - light exact 3000ms minotaur-room-a
+  ---
+  duration_ms: 0.9664
+  type: 'test'
+  ...
+# Subtest: light exact 2700ms minotaur-room-a
+ok 169 - light exact 2700ms minotaur-room-a
+  ---
+  duration_ms: 1.22
+  type: 'test'
+  ...
+# Subtest: light exact 3000ms minotaur-room-b
+ok 170 - light exact 3000ms minotaur-room-b
+  ---
+  duration_ms: 0.8928
+  type: 'test'
+  ...
+# Subtest: light exact 2700ms minotaur-room-b
+ok 171 - light exact 2700ms minotaur-room-b
+  ---
+  duration_ms: 0.9078
+  type: 'test'
+  ...
+# Subtest: banish exact 2000ms minotaur-room-a
+ok 172 - banish exact 2000ms minotaur-room-a
+  ---
+  duration_ms: 1.9541
+  type: 'test'
+  ...
+# Subtest: banish exact 1800ms minotaur-room-a
+ok 173 - banish exact 1800ms minotaur-room-a
+  ---
+  duration_ms: 2.0384
+  type: 'test'
+  ...
+# Subtest: banish exact 2000ms minotaur-room-b
+ok 174 - banish exact 2000ms minotaur-room-b
+  ---
+  duration_ms: 1.492
+  type: 'test'
+  ...
+# Subtest: banish exact 1800ms minotaur-room-b
+ok 175 - banish exact 1800ms minotaur-room-b
+  ---
+  duration_ms: 1.9653
+  type: 'test'
+  ...
+# Subtest: banisher move cancels its accrued cast
+ok 176 - banisher move cancels its accrued cast
+  ---
+  duration_ms: 1.1781
+  type: 'test'
+  ...
+# Subtest: banisher disconnect cancels its accrued cast
+ok 177 - banisher disconnect cancels its accrued cast
+  ---
+  duration_ms: 0.8671
+  type: 'test'
+  ...
+# Subtest: banisher expiry cancels its accrued cast
+ok 178 - banisher expiry cancels its accrued cast
+  ---
+  duration_ms: 0.73
+  type: 'test'
+  ...
+# Subtest: replaced ward cannot reuse an earlier final confirmation
+ok 179 - replaced ward cannot reuse an earlier final confirmation
+  ---
+  duration_ms: 1.3227
+  type: 'test'
+  ...
+# Subtest: deployed effect survives drop and expires on STOP vampire-door minotaur-room-a
+ok 180 - deployed effect survives drop and expires on STOP vampire-door minotaur-room-a
+  ---
+  duration_ms: 1.0033
+  type: 'test'
+  ...
+# Subtest: deployed effect survives drop and expires on STOP wizard-door minotaur-room-a
+ok 181 - deployed effect survives drop and expires on STOP wizard-door minotaur-room-a
+  ---
+  duration_ms: 1.0912
+  type: 'test'
+  ...
+# Subtest: deployed effect survives drop and expires on STOP vampire-door minotaur-room-b
+ok 182 - deployed effect survives drop and expires on STOP vampire-door minotaur-room-b
+  ---
+  duration_ms: 0.8477
+  type: 'test'
+  ...
+# Subtest: deployed effect survives drop and expires on STOP wizard-door minotaur-room-b
+ok 183 - deployed effect survives drop and expires on STOP wizard-door minotaur-room-b
+  ---
+  duration_ms: 0.8273
+  type: 'test'
+  ...
+# Subtest: saturated gameplay cache preserves bounded terminal safety and identity
+ok 184 - saturated gameplay cache preserves bounded terminal safety and identity
+  ---
+  duration_ms: 892.294
+  type: 'test'
+  ...
+# Subtest: Light the Ritual: every selectable class can use support items, retain state on reconnect, and stop safely
+ok 185 - Light the Ritual: every selectable class can use support items, retain state on reconnect, and stop safely
+  ---
+  duration_ms: 54.968
+  type: 'test'
+  ...
+# Subtest: Three Seals: every selectable class can use support items, retain state on reconnect, and stop safely
+ok 186 - Three Seals: every selectable class can use support items, retain state on reconnect, and stop safely
+  ---
+  duration_ms: 55.0628
+  type: 'test'
+  ...
+# Subtest: Name and Wards: every selectable class can use support items, retain state on reconnect, and stop safely
+ok 187 - Name and Wards: every selectable class can use support items, retain state on reconnect, and stop safely
+  ---
+  duration_ms: 52.853
+  type: 'test'
+  ...
+# Subtest: No More Hiding: every selectable class can use support items, retain state on reconnect, and stop safely
+ok 188 - No More Hiding: every selectable class can use support items, retain state on reconnect, and stop safely
+  ---
+  duration_ms: 50.2178
+  type: 'test'
+  ...
+# Subtest: The Flood: every selectable class can use support items, retain state on reconnect, and stop safely
+ok 189 - The Flood: every selectable class can use support items, retain state on reconnect, and stop safely
+  ---
+  duration_ms: 55.2505
+  type: 'test'
+  ...
+# Subtest: Burn the Darkness: every selectable class can use support items, retain state on reconnect, and stop safely
+ok 190 - Burn the Darkness: every selectable class can use support items, retain state on reconnect, and stop safely
+  ---
+  duration_ms: 42.7622
+  type: 'test'
+  ...
+# Subtest: full roster search labels nonselectable entries and expands rules only when requested
+ok 191 - full roster search labels nonselectable entries and expands rules only when requested
+  ---
+  duration_ms: 1267.9128
+  type: 'test'
+  ...
+# Subtest: item controls preserve dynamic placements while Chef food healing and Baker ability work in one run
+ok 192 - item controls preserve dynamic placements while Chef food healing and Baker ability work in one run
+  ---
+  duration_ms: 4747.0005
+  type: 'test'
+  ...
+# Subtest: full roster API separates source entries from executable item and profession definitions
+ok 193 - full roster API separates source entries from executable item and profession definitions
+  ---
+  duration_ms: 94.9096
+  type: 'test'
+  ...
+# Subtest: source roster rebuilds with audited family and rule coverage
+ok 194 - source roster rebuilds with audited family and rule coverage
+  ---
+  duration_ms: 72.2494
+  type: 'test'
+  ...
+# Subtest: catalog has six source-defined slices, twenty-seven professions and forty-three stable instances
+ok 195 - catalog has six source-defined slices, twenty-seven professions and forty-three stable instances
+  ---
+  duration_ms: 0.9283
+  type: 'test'
+  ...
+# Subtest: both room frame layouts retain the original 10/10/10 marker set plus thirteen additions and validate
+ok 196 - both room frame layouts retain the original 10/10/10 marker set plus thirteen additions and validate
+  ---
+  duration_ms: 2.3591
+  type: 'test'
+  ...
+# Subtest: three-person light ritual needs live sustained input and scream resets
+ok 197 - three-person light ritual needs live sustained input and scream resets
+  ---
+  duration_ms: 2.5977
+  type: 'test'
+  ...
+# Subtest: three seals require three distinct concurrent holders for full five seconds
+ok 198 - three seals require three distinct concurrent holders for full five seconds
+  ---
+  duration_ms: 3.2029
+  type: 'test'
+  ...
+# Subtest: profession reductions, discovery coins, investor dividend and Karen capacity/drop rule are authoritative
+ok 199 - profession reductions, discovery coins, investor dividend and Karen capacity/drop rule are authoritative
+  ---
+  duration_ms: 1.722
+  type: 'test'
+  ...
+# Subtest: ordinary pickup is unique and STOP is terminal
+ok 200 - ordinary pickup is unique and STOP is terminal
+  ---
+  duration_ms: 0.6936
+  type: 'test'
+  ...
+# Subtest: name order increments tier; wards gate the Banish hold and Salt blocks only wizard crossing
+ok 201 - name order increments tier; wards gate the Banish hold and Salt blocks only wizard crossing
+  ---
+  duration_ms: 3.4284
+  type: 'test'
+  ...
+# Subtest: Brick applies source 20 damage, five-second accumulation and exact two-second suppression in both frames
+ok 202 - Brick applies source 20 damage, five-second accumulation and exact two-second suppression in both frames
+  ---
+  duration_ms: 2.3052
+  type: 'test'
+  ...
+# Subtest: Garlic and Salt consume sanity and charges, reject irrelevant targets, and block only sourced contact
+ok 203 - Garlic and Salt consume sanity and charges, reject irrelevant targets, and block only sourced contact
+  ---
+  duration_ms: 2.5438
+  type: 'test'
+  ...
+# Subtest: fresh sessions replenish pools and dividends once; reconnect and layout edits do not pay again
+ok 204 - fresh sessions replenish pools and dividends once; reconnect and layout edits do not pay again
+  ---
+  duration_ms: 1.2039
+  type: 'test'
+  ...
+# Subtest: duplicate command IDs are idempotent and stale generations cannot revive a terminal run
+ok 205 - duplicate command IDs are idempotent and stale generations cannot revive a terminal run
+  ---
+  duration_ms: 1.0363
+  type: 'test'
+  ...
+# Subtest: Karen capacity four and Entrepreneur only pays on the first successful discovery
+ok 206 - Karen capacity four and Entrepreneur only pays on the first successful discovery
+  ---
+  duration_ms: 1.3938
+  type: 'test'
+  ...
+# Subtest: Locksmith shortens eligible H9 Banishing to exactly 1.8s while two distinct Wards stay held
+ok 207 - Locksmith shortens eligible H9 Banishing to exactly 1.8s while two distinct Wards stay held
+  ---
+  duration_ms: 2.3729
+  type: 'test'
+  ...
+# Subtest: all six selected profession effects are observable on both room frames
+ok 208 - all six selected profession effects are observable on both room frames
+  ---
+  duration_ms: 4.6855
+  type: 'test'
+  ...
+# Subtest: Garlic Braid worn and hung forms both prevent vampire contacts in each room frame
+ok 209 - Garlic Braid worn and hung forms both prevent vampire contacts in each room frame
+  ---
+  duration_ms: 2.08
+  type: 'test'
+  ...
+# Subtest: separate per-room item layouts Save/Reload, revision pinning, frame and fixture validation are atomic
+ok 210 - separate per-room item layouts Save/Reload, revision pinning, frame and fixture validation are atomic
+  ---
+  duration_ms: 17.0832
+  type: 'test'
+  ...
+# Subtest: malformed persisted item data is not silently replaced with defaults
+ok 211 - malformed persisted item data is not silently replaced with defaults
+  ---
+  duration_ms: 1.6011
+  type: 'test'
+  ...
+# Subtest: new source-backed items are DRAFT, use source base counts at L0, and append after the stable 30 IDs
+ok 212 - new source-backed items are DRAFT, use source base counts at L0, and append after the stable 30 IDs
+  ---
+  duration_ms: 1.267
+  type: 'test'
+  ...
+# Subtest: Flask charges no sanity, loses health outside Tattoo absorption, caps sanity, and cannot be used once downed
+ok 213 - Flask charges no sanity, loses health outside Tattoo absorption, caps sanity, and cannot be used once downed
+  ---
+  duration_ms: 2.1649
+  type: 'test'
+  ...
+# Subtest: Oat Milk pays sanity once, caps healing, and cooldown failures do not spend resources
+ok 214 - Oat Milk pays sanity once, caps healing, and cooldown failures do not spend resources
+  ---
+  duration_ms: 1.2005
+  type: 'test'
+  ...
+# Subtest: Hummus resolves only a different connected living teammate at the same node before charging
+ok 215 - Hummus resolves only a different connected living teammate at the same node before charging
+  ---
+  duration_ms: 0.6928
+  type: 'test'
+  ...
+# Subtest: Snack Pack supports self or teammate, with same-node and connected recipient checks
+ok 216 - Snack Pack supports self or teammate, with same-node and connected recipient checks
+  ---
+  duration_ms: 1.1069
+  type: 'test'
+  ...
+# Subtest: Black Hoodie halves Sanity damage after Mortician reduction, rejects duplicate active use, and expires
+ok 217 - Black Hoodie halves Sanity damage after Mortician reduction, rejects duplicate active use, and expires
+  ---
+  duration_ms: 1.0338
+  type: 'test'
+  ...
+# Subtest: Energy Drink and Thermos protect one positive post-Mortician Sanity hit, not item cost, and expire
+ok 218 - Energy Drink and Thermos protect one positive post-Mortician Sanity hit, not item cost, and expire
+  ---
+  duration_ms: 1.7822
+  type: 'test'
+  ...
+# Subtest: stake and harpoon are scenario-gated, atomic on invalid targets, and share 50-in-5s suppression
+ok 219 - stake and harpoon are scenario-gated, atomic on invalid targets, and share 50-in-5s suppression
+  ---
+  duration_ms: 2.176
+  type: 'test'
+  ...
+# Subtest: temporary effects clear at STOP, completion, and failed terminal lifecycle
+ok 220 - temporary effects clear at STOP, completion, and failed terminal lifecycle
+  ---
+  duration_ms: 9.3757
+  type: 'test'
+  ...
+# Subtest: legacy layouts migrate in memory without writing, and saves persist all 43 exact instances
+ok 221 - legacy layouts migrate in memory without writing, and saves persist all 43 exact instances
+  ---
+  duration_ms: 7.1977
+  type: 'test'
+  ...
+1..221
+# tests 221
+# suites 0
+# pass 221
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 384306.7526

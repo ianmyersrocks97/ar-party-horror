@@ -1,0 +1,34 @@
+{
+  "atUtc": "2026-11-20T02:50:02.034549+00:00",
+  "files": [
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/app.mjs",
+      "expected": "2b4cdd920b3233d2f10d0b8cb412e6da772738710bd84dda7d95e99b98dbcfe9",
+      "actual": "2b4cdd920b3233d2f10d0b8cb412e6da772738710bd84dda7d95e99b98dbcfe9",
+      "bytes": 22063,
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/style.css",
+      "expected": "8f19ce1c465cb8ac640024c061666d82767f95f7ed64823fd58fef3c1072295c",
+      "actual": "8f19ce1c465cb8ac640024c061666d82767f95f7ed64823fd58fef3c1072295c",
+      "bytes": 2678,
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/client.mjs",
+      "expected": "fae8e59c84ddbbf137b45b5eb63e39188a8869fa54a1dd887644e6e4797f2cd3",
+      "actual": "fae8e59c84ddbbf137b45b5eb63e39188a8869fa54a1dd887644e6e4797f2cd3",
+      "bytes": 28374,
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/cycle3.browser.test.cjs",
+      "expected": "bccd27f8670832d67989b8f6df5210228ba0dde07e08c7564e3faa738f819df1",
+      "actual": "bccd27f8670832d67989b8f6df5210228ba0dde07e08c7564e3faa738f819df1",
+      "bytes": 13903,
+      "match": true
+    }
+  ],
+  "allMatch": true
+}

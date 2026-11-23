@@ -1,0 +1,226 @@
+TAP version 13
+# Subtest: positive all tiers continuous exact3s source values/downed/no-cost minotaur-room-a
+ok 1 - positive all tiers continuous exact3s source values/downed/no-cost minotaur-room-a
+  ---
+  duration_ms: 9.7379
+  type: 'test'
+  ...
+# Subtest: LEASE observed exact expiry permanently revokes before late renewal minotaur-room-a
+ok 2 - LEASE observed exact expiry permanently revokes before late renewal minotaur-room-a
+  ---
+  duration_ms: 1.4906
+  type: 'test'
+  ...
+# Subtest: LEASE late renewal gap cannot backfill continuous gesture minotaur-room-a
+ok 3 - LEASE late renewal gap cannot backfill continuous gesture minotaur-room-a
+  ---
+  duration_ms: 0.6725
+  type: 'test'
+  ...
+# Subtest: LEASE begin rejects already expired native input minotaur-room-a
+ok 4 - LEASE begin rejects already expired native input minotaur-room-a
+  ---
+  duration_ms: 0.6047
+  type: 'test'
+  ...
+# Subtest: AUTHORITY begin clock cannot rebind old native input to new primitives minotaur-room-a
+ok 5 - AUTHORITY begin clock cannot rebind old native input to new primitives minotaur-room-a
+  ---
+  duration_ms: 2.0606
+  type: 'test'
+  ...
+# Subtest: AUTHORITY bound player objective and hold-map identity must survive minotaur-room-a
+ok 6 - AUTHORITY bound player objective and hold-map identity must survive minotaur-room-a
+  ---
+  duration_ms: 2.2604
+  type: 'test'
+  ...
+# Subtest: AUTHORITY actual state frame mismatch rejects without heal minotaur-room-a
+ok 7 - AUTHORITY actual state frame mismatch rejects without heal minotaur-room-a
+  ---
+  duration_ms: 1.0178
+  type: 'test'
+  ...
+# Subtest: AUTHORITY throwing clock observes changed phase permanently minotaur-room-a
+ok 8 - AUTHORITY throwing clock observes changed phase permanently minotaur-room-a
+  ---
+  duration_ms: 0.9352
+  type: 'test'
+  ...
+# Subtest: AUTHORITY completed private token cannot project prior session after replacement minotaur-room-a
+ok 9 - AUTHORITY completed private token cannot project prior session after replacement minotaur-room-a
+  ---
+  duration_ms: 6.5179
+  type: 'test'
+  ...
+# Subtest: T3 conflicting explicit room metadata cannot outrank valid status minotaur-room-a
+ok 10 - T3 conflicting explicit room metadata cannot outrank valid status minotaur-room-a
+  ---
+  duration_ms: 1.4348
+  type: 'test'
+  ...
+# Subtest: PHASE canonical fallback selects current legacy-compatible status minotaur-room-a
+ok 11 - PHASE canonical fallback selects current legacy-compatible status minotaur-room-a
+  ---
+  duration_ms: 1.2967
+  type: 'test'
+  ...
+# Subtest: PHASE changing authoritative standalone phase invalidates even with legacy campaign minotaur-room-a
+ok 12 - PHASE changing authoritative standalone phase invalidates even with legacy campaign minotaur-room-a
+  ---
+  duration_ms: 1.088
+  type: 'test'
+  ...
+# Subtest: positive T3 chooses current arrival and expires literal boundary across both stores minotaur-room-a
+ok 13 - positive T3 chooses current arrival and expires literal boundary across both stores minotaur-room-a
+  ---
+  duration_ms: 2.1625
+  type: 'test'
+  ...
+# Subtest: positive one clear at cap, readonly selected store prevents partial heal minotaur-room-a
+ok 14 - positive one clear at cap, readonly selected store prevents partial heal minotaur-room-a
+  ---
+  duration_ms: 2.4864
+  type: 'test'
+  ...
+# Subtest: positive pending token forgery reset stale phase and readonly recipient fail minotaur-room-a
+ok 15 - positive pending token forgery reset stale phase and readonly recipient fail minotaur-room-a
+  ---
+  duration_ms: 4.1962
+  type: 'test'
+  ...
+# Subtest: positive ordinary advancing clock does not require literal clock equality minotaur-room-a
+ok 16 - positive ordinary advancing clock does not require literal clock equality minotaur-room-a
+  ---
+  duration_ms: 1.0079
+  type: 'test'
+  ...
+# Subtest: positive nested confirm callback commits exactly one heal and one status minotaur-room-a
+ok 17 - positive nested confirm callback commits exactly one heal and one status minotaur-room-a
+  ---
+  duration_ms: 1.7824
+  type: 'test'
+  ...
+# Subtest: positive pure detached checkpoint/privacy/restore lacks opaque authority minotaur-room-a
+ok 18 - positive pure detached checkpoint/privacy/restore lacks opaque authority minotaur-room-a
+  ---
+  duration_ms: 3.5794
+  type: 'test'
+  ...
+# Subtest: positive all tiers continuous exact3s source values/downed/no-cost minotaur-room-b
+ok 19 - positive all tiers continuous exact3s source values/downed/no-cost minotaur-room-b
+  ---
+  duration_ms: 3.481
+  type: 'test'
+  ...
+# Subtest: LEASE observed exact expiry permanently revokes before late renewal minotaur-room-b
+ok 20 - LEASE observed exact expiry permanently revokes before late renewal minotaur-room-b
+  ---
+  duration_ms: 0.7238
+  type: 'test'
+  ...
+# Subtest: LEASE late renewal gap cannot backfill continuous gesture minotaur-room-b
+ok 21 - LEASE late renewal gap cannot backfill continuous gesture minotaur-room-b
+  ---
+  duration_ms: 0.5238
+  type: 'test'
+  ...
+# Subtest: LEASE begin rejects already expired native input minotaur-room-b
+ok 22 - LEASE begin rejects already expired native input minotaur-room-b
+  ---
+  duration_ms: 0.388
+  type: 'test'
+  ...
+# Subtest: AUTHORITY begin clock cannot rebind old native input to new primitives minotaur-room-b
+ok 23 - AUTHORITY begin clock cannot rebind old native input to new primitives minotaur-room-b
+  ---
+  duration_ms: 1.6914
+  type: 'test'
+  ...
+# Subtest: AUTHORITY bound player objective and hold-map identity must survive minotaur-room-b
+ok 24 - AUTHORITY bound player objective and hold-map identity must survive minotaur-room-b
+  ---
+  duration_ms: 1.9081
+  type: 'test'
+  ...
+# Subtest: AUTHORITY actual state frame mismatch rejects without heal minotaur-room-b
+ok 25 - AUTHORITY actual state frame mismatch rejects without heal minotaur-room-b
+  ---
+  duration_ms: 0.5512
+  type: 'test'
+  ...
+# Subtest: AUTHORITY throwing clock observes changed phase permanently minotaur-room-b
+ok 26 - AUTHORITY throwing clock observes changed phase permanently minotaur-room-b
+  ---
+  duration_ms: 0.5606
+  type: 'test'
+  ...
+# Subtest: AUTHORITY completed private token cannot project prior session after replacement minotaur-room-b
+ok 27 - AUTHORITY completed private token cannot project prior session after replacement minotaur-room-b
+  ---
+  duration_ms: 4.9128
+  type: 'test'
+  ...
+# Subtest: T3 conflicting explicit room metadata cannot outrank valid status minotaur-room-b
+ok 28 - T3 conflicting explicit room metadata cannot outrank valid status minotaur-room-b
+  ---
+  duration_ms: 0.9649
+  type: 'test'
+  ...
+# Subtest: PHASE canonical fallback selects current legacy-compatible status minotaur-room-b
+ok 29 - PHASE canonical fallback selects current legacy-compatible status minotaur-room-b
+  ---
+  duration_ms: 1.0736
+  type: 'test'
+  ...
+# Subtest: PHASE changing authoritative standalone phase invalidates even with legacy campaign minotaur-room-b
+ok 30 - PHASE changing authoritative standalone phase invalidates even with legacy campaign minotaur-room-b
+  ---
+  duration_ms: 0.7655
+  type: 'test'
+  ...
+# Subtest: positive T3 chooses current arrival and expires literal boundary across both stores minotaur-room-b
+ok 31 - positive T3 chooses current arrival and expires literal boundary across both stores minotaur-room-b
+  ---
+  duration_ms: 2.1091
+  type: 'test'
+  ...
+# Subtest: positive one clear at cap, readonly selected store prevents partial heal minotaur-room-b
+ok 32 - positive one clear at cap, readonly selected store prevents partial heal minotaur-room-b
+  ---
+  duration_ms: 2.6514
+  type: 'test'
+  ...
+# Subtest: positive pending token forgery reset stale phase and readonly recipient fail minotaur-room-b
+ok 33 - positive pending token forgery reset stale phase and readonly recipient fail minotaur-room-b
+  ---
+  duration_ms: 2.9196
+  type: 'test'
+  ...
+# Subtest: positive ordinary advancing clock does not require literal clock equality minotaur-room-b
+ok 34 - positive ordinary advancing clock does not require literal clock equality minotaur-room-b
+  ---
+  duration_ms: 1.2608
+  type: 'test'
+  ...
+# Subtest: positive nested confirm callback commits exactly one heal and one status minotaur-room-b
+ok 35 - positive nested confirm callback commits exactly one heal and one status minotaur-room-b
+  ---
+  duration_ms: 1.2462
+  type: 'test'
+  ...
+# Subtest: positive pure detached checkpoint/privacy/restore lacks opaque authority minotaur-room-b
+ok 36 - positive pure detached checkpoint/privacy/restore lacks opaque authority minotaur-room-b
+  ---
+  duration_ms: 3.1587
+  type: 'test'
+  ...
+1..36
+# tests 36
+# suites 0
+# pass 36
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 174.2495

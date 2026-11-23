@@ -1,0 +1,24 @@
+{
+  "sourceHashes": {
+    "profession-faith-leader.cjs": "69c08ed23abf6d2ab5a06fe854f4e5f135884a4f6ed7344625dec927f2eddd18",
+    "profession-faith-leader.test.cjs": "376293b933ae3a69cea78bbe6113541ba87612d24c5a70d2f1a93f5a8ed0aa0a",
+    "profession-faith-leader.json": "5bb932eee4a75ac18e51bc85b14e880045c24574e405e0b61b887e268b674bf7"
+  },
+  "reviewSha256": "12de2dc51a2ffed58aae9272119b8f76138deea4d2a7795a5432dfa6318d6201",
+  "queueBefore": {
+    "id": "AUTO-f9f9c385780dbe31e2d3",
+    "revision": "20ee530cebe27708e6d51df641509a7c459eef65f946290024f6b54235126a14",
+    "contract": "haunt-build/1",
+    "stream": "P010faith",
+    "entries": "[\"profession:profession-91\",\"tier:profession-91:1\",\"tier:profession-91:2\",\"tier:profession-91:3\"]",
+    "deps": "[]",
+    "owned_paths": "[\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs\",\"ops/haunt-build/profession-faith-leader-lane.json\",\"ops/haunt-build/reviews/luna-faith-leader-author.json\"]",
+    "state": "REVIEW",
+    "reason": "Luna isolated repair frozen: author17/17 and unchanged Sol36/36; independent retest pending; no runtime/Grok/system promotion.",
+    "owner": null,
+    "lease_until": null,
+    "attempts": 2,
+    "evidence": "[\"ops/haunt-build/reviews/luna-faith-leader-repair.json\"]",
+    "updated": 1795341062.1493638
+  }
+}

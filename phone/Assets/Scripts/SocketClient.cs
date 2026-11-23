@@ -1,7 +1,9 @@
 using UnityEngine;
+using System;
 using System.Collections.Generic;
 using SocketIOClient;
-using SocketIOClient.NewtonsoftJson;
+using SocketIOClient.Newtonsoft.Json;
+using SocketIOClient.Transport;
 using Newtonsoft.Json;
 using System.Threading.Tasks;
 
@@ -13,6 +15,10 @@ public class SocketClient : MonoBehaviour
     private string playerId;
     private string playerToken;
     private bool isConnected = false;
+    private bool isConnecting = false;
+    private int socketGeneration = 0;
+    private float connectStartedAt = 0f;
+    private const float ConnectTimeoutSeconds = 12f;
 
     public delegate void OnRoomCreatedHandler(bool success, string error, string playerId, string token, RoomData room, string joinUrl, string qrSvg);
     public event OnRoomCreatedHandler OnRoomCreated;
@@ -47,84 +53,74 @@ public class SocketClient : MonoBehaviour
     public delegate void OnReadyUpdateHandler(string playerId, bool ready, bool allReady);
     public event OnReadyUpdateHandler OnReadyUpdate;
 
-    private void Awake()
+    public event Action Connected;
+    public event Action<string> Disconnected;
+
+    private void EnsureSocket()
     {
-        var uri = new System.Uri(serverUrl);
+        if (socket != null) return;
+        if (!TryGetServerUri(out var uri))
+        {
+            Debug.LogError("[SocketClient] Invalid server URL: " + serverUrl);
+            return;
+        }
+
+        socketGeneration++;
+        var generation = socketGeneration;
+
         socket = new SocketIOUnity(uri, new SocketIOOptions
         {
-            Query = new Dictionary<string, string>
-            {
-                { "EIO", "4" },
-                { "transport", "websocket" }
-            },
-            JsonSerializer = new NewtonsoftJsonSerializer(),
+            Transport = TransportProtocol.WebSocket,
             Reconnection = true,
             ReconnectionAttempts = 5,
             ReconnectionDelay = 1000
         });
+        socket.JsonSerializer = new NewtonsoftJsonSerializer();
 
-        socket.OnConnected += OnSocketConnected;
-        socket.OnDisconnected += OnSocketDisconnected;
-        socket.OnError += OnSocketError;
+        socket.OnConnected += (sender, e) => UnityThread.executeInUpdate(() => HandleConnected(generation));
+        socket.OnDisconnected += (sender, reason) => UnityThread.executeInUpdate(() => HandleDisconnected(generation, reason));
+        socket.OnError += (sender, error) => UnityThread.executeInUpdate(() => HandleError(generation, error));
 
-        socket.On("roomCreated", OnRoomCreatedReceived);
-        socket.On("joined", OnJoinedReceived);
-        socket.On("reconnected", OnReconnectedReceived);
-        socket.On("playerJoined", OnPlayerJoinedReceived);
-        socket.On("playerLeft", OnPlayerLeftReceived);
-        socket.On("phaseChanged", OnPhaseChangedReceived);
-        socket.On("anchorMapUpdate", OnAnchorMapUpdateReceived);
-        socket.On("allStop", OnAllStopReceived);
-        socket.On("error", OnErrorReceived);
-        socket.On("privateView", OnPrivateViewReceived);
-        socket.On("readyUpdate", OnReadyUpdateReceived);
+        socket.OnUnityThread("roomCreated", response => { if (generation == socketGeneration) OnRoomCreatedReceived(response); });
+        socket.OnUnityThread("joined", response => { if (generation == socketGeneration) OnJoinedReceived(response); });
+        socket.OnUnityThread("reconnected", response => { if (generation == socketGeneration) OnReconnectedReceived(response); });
+        socket.OnUnityThread("playerJoined", response => { if (generation == socketGeneration) OnPlayerJoinedReceived(response); });
+        socket.OnUnityThread("playerLeft", response => { if (generation == socketGeneration) OnPlayerLeftReceived(response); });
+        socket.OnUnityThread("phaseChanged", response => { if (generation == socketGeneration) OnPhaseChangedReceived(response); });
+        socket.OnUnityThread("anchorMapUpdate", response => { if (generation == socketGeneration) OnAnchorMapUpdateReceived(response); });
+        socket.OnUnityThread("allStop", response => { if (generation == socketGeneration) OnAllStopReceived(response); });
+        socket.OnUnityThread("error", response => { if (generation == socketGeneration) OnErrorReceived(response); });
+        socket.OnUnityThread("privateView", response => { if (generation == socketGeneration) OnPrivateViewReceived(response); });
+        socket.OnUnityThread("readyUpdate", response => { if (generation == socketGeneration) OnReadyUpdateReceived(response); });
     }
 
     public void SetServerUrl(string url)
     {
+        if (string.IsNullOrWhiteSpace(url)) return;
+        url = url.Trim();
+        if (!IsAbsoluteHttpUrl(url))
+        {
+            Debug.LogWarning("[SocketClient] Rejected invalid URL: " + url);
+            return;
+        }
+        if (url == serverUrl) return;
+        if (socket != null) DisposeSocket();
         serverUrl = url;
     }
 
     public void Connect()
     {
-        if (!isConnected)
-        {
-            var uri = new System.Uri(serverUrl);
-            socket = new SocketIOUnity(uri, new SocketIOOptions
-            {
-                Query = new Dictionary<string, string>
-                {
-                    { "EIO", "4" },
-                    { "transport", "websocket" }
-                },
-                JsonSerializer = new NewtonsoftJsonSerializer(),
-                Reconnection = true,
-                ReconnectionAttempts = 5,
-                ReconnectionDelay = 1000
-            });
-
-            socket.OnConnected += OnSocketConnected;
-            socket.OnDisconnected += OnSocketDisconnected;
-            socket.OnError += OnSocketError;
-
-            socket.On("roomCreated", OnRoomCreatedReceived);
-            socket.On("joined", OnJoinedReceived);
-            socket.On("reconnected", OnReconnectedReceived);
-            socket.On("playerJoined", OnPlayerJoinedReceived);
-            socket.On("playerLeft", OnPlayerLeftReceived);
-            socket.On("phaseChanged", OnPhaseChangedReceived);
-            socket.On("anchorMapUpdate", OnAnchorMapUpdateReceived);
-            socket.On("allStop", OnAllStopReceived);
-            socket.On("error", OnErrorReceived);
-            socket.On("privateView", OnPrivateViewReceived);
-            socket.On("readyUpdate", OnReadyUpdateReceived);
-
-            socket.Connect();
-        }
+        if (isConnected || isConnecting) return;
+        EnsureSocket();
+        if (socket == null) return;
+        isConnecting = true;
+        connectStartedAt = Time.realtimeSinceStartup;
+        socket.Connect();
     }
 
     public void CreateParty(string hostName, bool frontCameraOptIn)
     {
+        if (!CanEmit("createRoom")) return;
         var request = new CreateRoomRequest
         {
             hostName = hostName,
@@ -135,7 +131,13 @@ public class SocketClient : MonoBehaviour
 
     public void JoinParty(string partyId, string playerName, bool frontCameraOptIn, string token = null)
     {
+        if (!CanEmit("join")) return;
         this.partyId = partyId;
+        if (string.IsNullOrEmpty(token))
+        {
+            socket.Emit("join", new { partyId, playerName, frontCameraOptIn });
+            return;
+        }
         var request = new JoinRequest
         {
             partyId = partyId,
@@ -148,6 +150,7 @@ public class SocketClient : MonoBehaviour
 
     public void ReconnectParty(string partyId, string token)
     {
+        if (!CanEmit("reconnect")) return;
         this.partyId = partyId;
         var request = new ReconnectRequest
         {
@@ -159,6 +162,7 @@ public class SocketClient : MonoBehaviour
 
     public void LeaveParty()
     {
+        if (!CanEmit("leave")) return;
         if (!string.IsNullOrEmpty(playerId) && !string.IsNullOrEmpty(playerToken))
         {
             socket.Emit("leave", new { playerId, token = playerToken });
@@ -167,6 +171,7 @@ public class SocketClient : MonoBehaviour
 
     public void SendReady(bool ready)
     {
+        if (!CanEmit("ready")) return;
         if (!string.IsNullOrEmpty(playerId) && !string.IsNullOrEmpty(playerToken))
         {
             socket.Emit("ready", new { playerId, token = playerToken, ready });
@@ -175,6 +180,7 @@ public class SocketClient : MonoBehaviour
 
     public void SendAnchorTagged(AnchorData anchor)
     {
+        if (!CanEmit("anchorTagged")) return;
         if (!string.IsNullOrEmpty(playerId))
         {
             socket.Emit("anchorTagged", new { anchor, taggedBy = playerId });
@@ -183,6 +189,7 @@ public class SocketClient : MonoBehaviour
 
     public void SendAllStop(string reason)
     {
+        if (!CanEmit("allStop")) return;
         if (!string.IsNullOrEmpty(playerId))
         {
             socket.Emit("allStop", new { reason, triggeredBy = playerId, timestamp = System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() });
@@ -191,36 +198,117 @@ public class SocketClient : MonoBehaviour
 
     public void RequestPhase(string targetPhase)
     {
+        if (!CanEmit("phaseRequest")) return;
         if (!string.IsNullOrEmpty(playerId))
         {
             socket.Emit("phaseRequest", new { targetPhase, requestedBy = playerId });
         }
     }
 
-    private void OnSocketConnected(object sender, System.EventArgs e)
+    private void Update()
     {
+        if (!isConnecting || socket == null) return;
+        if (Time.realtimeSinceStartup - connectStartedAt < ConnectTimeoutSeconds) return;
+        Debug.LogWarning("[SocketClient] Connect timed out");
+        DisposeSocket();
+        Disconnected?.Invoke("Connection timed out after " + ConnectTimeoutSeconds + "s.");
+    }
+
+    private bool CanEmit(string action)
+    {
+        if (socket != null && isConnected) return true;
+        Debug.LogWarning("[SocketClient] Not connected; dropped " + action);
+        return false;
+    }
+
+    public static bool IsAbsoluteHttpUrl(string url)
+    {
+        if (string.IsNullOrWhiteSpace(url)) return false;
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)) return false;
+        return (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps) && !string.IsNullOrEmpty(uri.Host);
+    }
+
+    private bool TryGetServerUri(out Uri uri)
+    {
+        if (IsAbsoluteHttpUrl(serverUrl))
+        {
+            uri = new Uri(serverUrl);
+            return true;
+        }
+        uri = null;
+        return false;
+    }
+
+    private void HandleConnected(int generation)
+    {
+        if (generation != socketGeneration) return;
         isConnected = true;
+        isConnecting = false;
         Debug.Log("[SocketClient] Connected to host");
+        Connected?.Invoke();
     }
 
-    private void OnSocketDisconnected(object sender, string e)
+    private void HandleDisconnected(int generation, string reason)
     {
+        if (generation != socketGeneration) return;
         isConnected = false;
-        Debug.Log($"[SocketClient] Disconnected: {e}");
+        isConnecting = false;
+        Debug.Log($"[SocketClient] Disconnected: {reason}");
+        Disconnected?.Invoke(reason);
     }
 
-    private void OnSocketError(object sender, string e)
+    private void HandleError(int generation, string error)
     {
-        Debug.LogError($"[SocketClient] Error: {e}");
+        if (generation != socketGeneration) return;
+        Debug.LogError($"[SocketClient] Error: {error}");
+        if (!isConnecting) return;
+        isConnecting = false;
+        Disconnected?.Invoke("Connection error: " + error);
+    }
+
+    private void DisposeSocket()
+    {
+        socketGeneration++;
+        isConnected = false;
+        isConnecting = false;
+        var oldSocket = socket;
+        socket = null;
+        if (oldSocket == null) return;
+        try
+        {
+            oldSocket.Disconnect();
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[SocketClient] Disconnect failed: " + e.Message);
+        }
+        try
+        {
+            oldSocket.Dispose();
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[SocketClient] Dispose failed: " + e.Message);
+        }
     }
 
     private void OnRoomCreatedReceived(SocketIOResponse response)
     {
         var data = response.GetValue<CreateRoomResponse>();
+        if (data == null)
+        {
+            OnRoomCreated?.Invoke(false, "Malformed roomCreated response", null, null, null, null, null);
+            return;
+        }
         if (data.ok)
         {
-            playerId = data.hostPlayer.id;
-            playerToken = data.hostPlayer.token;
+            if (data.hostPlayer != null)
+            {
+                playerId = data.hostPlayer.id;
+                playerToken = data.hostPlayer.token;
+            }
+            if (!string.IsNullOrEmpty(data.partyId)) partyId = data.partyId;
+            else if (data.room != null) partyId = data.room.id;
         }
         OnRoomCreated?.Invoke(data.ok, data.error, data.hostPlayer?.id, data.hostPlayer?.token, data.room, data.joinUrl, data.qrSvg);
     }
@@ -232,6 +320,7 @@ public class SocketClient : MonoBehaviour
         {
             playerId = data.playerId;
             playerToken = data.token;
+            if (string.IsNullOrEmpty(partyId) && data.room != null) partyId = data.room.id;
         }
         OnJoined?.Invoke(data.ok, data.error, data.playerId, data.token, data.room);
     }
@@ -296,14 +385,11 @@ public class SocketClient : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (socket != null)
-        {
-            socket.Disconnect();
-            socket.Dispose();
-        }
+        DisposeSocket();
     }
 
     public bool IsConnected => isConnected;
+    public bool IsConnecting => isConnecting;
     public string PlayerId => playerId;
     public string PlayerToken => playerToken;
     public string PartyId => partyId;

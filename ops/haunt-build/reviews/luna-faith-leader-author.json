@@ -1,0 +1,30 @@
+{
+  "job": "P-010-faith-leader",
+  "author": "luna",
+  "result": "FROZEN_FOR_INDEPENDENT_REVIEW",
+  "workspace": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "headAtAuthoring": "dd13aff5c5318c0aedabea64fe2bad7ed915edbb",
+  "sourceContract": {
+    "path": "ops/haunt-build/reviews/sol-p010-faith-leader-source-contract.json",
+    "sha256": "7867a2e076819be40f6e2662d6cf7076275e57fa8aca45a83c4b78eecfeb405c"
+  },
+  "authorFiles": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs": "2a32502c064132c0410270c1b73b3db27dc49133e2ce781581ca7ec6ba8a751a",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json": "5bb932eee4a75ac18e51bc85b14e880045c24574e405e0b61b887e268b674bf7",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs": "cf159ebf7de26e9d6367b08a5dc77aa785577a235783187a501220cadc940512",
+    "ops/haunt-build/test_runs/p010-author/faith-leader.test.tap": "0744981b4de476aa1ce1c068b21666cd7571f5c930d66fd8e13f5d1e262431d4"
+  },
+  "verification": {
+    "syntax": "node --check on module and test passed",
+    "tests": "node --test --test-reporter=tap gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs: 17 passed, 0 failed",
+    "tapLog": "ops/haunt-build/test_runs/p010-author/faith-leader.test.tap"
+  },
+  "scope": "Standalone P91 source-bound module and meaningful tests only. Runtime/registry/phone/checkpoint consumer wiring remains root-owned and pending. Available tiers intentionally remain empty; no full-profession or production acceptance claim.",
+  "authorNotes": [
+    "Tier 1/2/3 behavior uses the exact 3-second teammate hold and +10/+20/+30 Sanity source values; cap is 100, downed connected targets are not revived.",
+    "Tier 3 selects one active fear/curse at completion from the existing two named stores and leaves other afflictions untouched.",
+    "No cost, cooldown, use limit, food/medicine bonus or other source semantics were invented.",
+    "A prior incorrect test fixture was repaired to separate native hold setup from API rejection checks; the final unchanged command passed all 17 tests."
+  ]
+}

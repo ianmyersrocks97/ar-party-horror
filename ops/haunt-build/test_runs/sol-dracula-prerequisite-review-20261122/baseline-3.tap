@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: pure snapshot must not revoke authority during temporary invalid view context: minotaur-room-a
+ok 1 - pure snapshot must not revoke authority during temporary invalid view context: minotaur-room-a
+  ---
+  duration_ms: 10.1324
+  type: 'test'
+  ...
+# Subtest: explicit observer revokes true transitions permanently, movement remains live: minotaur-room-a
+ok 2 - explicit observer revokes true transitions permanently, movement remains live: minotaur-room-a
+  ---
+  duration_ms: 13.0565
+  type: 'test'
+  ...
+# Subtest: throwing clock callback observes invalid context and no stale retry: minotaur-room-a
+ok 3 - throwing clock callback observes invalid context and no stale retry: minotaur-room-a
+  ---
+  duration_ms: 1.5452
+  type: 'test'
+  ...
+# Subtest: pure snapshot must not revoke authority during temporary invalid view context: minotaur-room-b
+ok 4 - pure snapshot must not revoke authority during temporary invalid view context: minotaur-room-b
+  ---
+  duration_ms: 3.699
+  type: 'test'
+  ...
+# Subtest: explicit observer revokes true transitions permanently, movement remains live: minotaur-room-b
+ok 5 - explicit observer revokes true transitions permanently, movement remains live: minotaur-room-b
+  ---
+  duration_ms: 12.5459
+  type: 'test'
+  ...
+# Subtest: throwing clock callback observes invalid context and no stale retry: minotaur-room-b
+ok 6 - throwing clock callback observes invalid context and no stale retry: minotaur-room-b
+  ---
+  duration_ms: 1.1728
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 116.4429

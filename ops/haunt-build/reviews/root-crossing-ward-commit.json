@@ -1,7 +1,7 @@
 {
   "schema": "haunt-build/root-crossing-ward-commit/1",
-  "at": "2026-11-22T09:33:55.567885+00:00",
-  "status": "SCOPED_ACCEPTED_COMMIT_PENDING",
+  "at": "2026-11-22T09:41:20.764404+00:00",
+  "status": "LOCALLY_COMMITTED_AND_REGRESSION_CHECKED",
   "base": "dd13aff5c5318c0aedabea64fe2bad7ed915edbb",
   "sourceHashes": {
     "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "7b183abb0283ad4bd487ba9188503c03617688a8a9f98220424fa16e91246c11",
@@ -36,9 +36,39 @@
     "path": "ops/haunt-build/reviews/terra-crossing-ward-consumer-retest.json",
     "sha256": "26baa2b8d074862b5148b67ad55dfba6cfb81b546833380c05f6022917599539"
   },
-  "actualCommittedChecks": "PENDING",
+  "actualCommittedChecks": [
+    {
+      "path": "ops/haunt-build/test_runs/crossing-commit-semantic-repeat-eSisAy/result.json",
+      "sha256": "99883a1786300846b6ef07ab07372f3e18b580aad101a3e78b7263c4cdc77ea0",
+      "passed": 780,
+      "failed": 0,
+      "sourceChanges": []
+    },
+    {
+      "path": "ops/haunt-build/test_runs/crossing-commit-phone-ZlOR5E/result.json",
+      "sha256": "cd5a54da2060acd21823ad4d4f9b97faeadd4f9c846da1cc4e914e11cc40c178",
+      "passed": 22,
+      "failed": 0,
+      "sourceChanges": []
+    }
+  ],
   "freshPhoneVisualCheck": "Root inspected repaired minotaur-room-a-candle-phone.png:390px controls readable, candle anchor reported.",
   "limits": [
     "DEV consumer only. No persistent restart, push, physical-phone, Grok or SYSTEM_VERIFIED claim."
-  ]
+  ],
+  "commit": "8226233c2614c7cc9a1976ac1477ae4341eae35b",
+  "phoneEvidencePreservation": {
+    "path": "ops/haunt-build/test_runs/i010-postcommit-phone-preservation-20261122/preservation.json",
+    "sha256": "cf6652e3267ac4d84077f2c5d1a11aa67b33cd5aa4750b53a89b51c1b3f62853",
+    "files": 252,
+    "restoredExactly": true
+  },
+  "unrelatedPreserved": 21,
+  "priorCommittedRun": {
+    "path": "ops/haunt-build/test_runs/crossing-commit-semantic-cHhsGq/result.json",
+    "sha256": "aa66105c241ed1b1cd3cdbe910fc5f21f8ae7177c1ee55dc65a6e54ce66ebee5",
+    "passed": 779,
+    "failed": 1,
+    "reason": "Windows EPERM renaming a unique test temp file in old layout migration. Source unchanged. Same focused suite and full780 suite passed unchanged on repeat; original failure preserved."
+  }
 }

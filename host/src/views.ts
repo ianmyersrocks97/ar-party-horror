@@ -35,7 +35,7 @@ export function filterAnchorMapForPlayer(anchorMap: AnchorMap | null, playerId: 
   return anchorMap.anchors;
 }
 
-export function createRoomStateSnapshot(room: { players: Player[]; phase: string; anchorMapVersion: number; id: string; hostId: string; createdAt: number }): unknown {
+export function createRoomStateSnapshot(room: { players: Player[]; phase: string; anchorMapVersion: number; id: string; hostId: string; createdAt: number; hostKind?: string }): unknown {
   return {
     id: room.id,
     hostId: room.hostId,
@@ -43,5 +43,6 @@ export function createRoomStateSnapshot(room: { players: Player[]; phase: string
     phase: room.phase,
     createdAt: room.createdAt,
     anchorMapVersion: room.anchorMapVersion,
+    ...(room.hostKind ? { hostKind: room.hostKind } : {}),
   };
 }

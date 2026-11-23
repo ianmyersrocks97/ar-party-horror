@@ -7,7 +7,8 @@ const scenarios = [
   ...require('./extra-haunts.cjs').scenarios,
   ...require('./robot-catalog.cjs').scenarios,
   ...require('./haunt-handlers.cjs').scenarios.map(s=>({...s,title:({'H3-03':'The Moult','H4-01':'Seance Banish','H4-02':'Cut the Noose'})[s.sourceHauntId],source:`S-BOSS ${s.sourceHauntId}`,sourceRef:s.source})),
-  {id:'H3-01.the-queen',sourceHauntId:'H3-01',source:'S-BOSS H3; space-axis L60/L105',status:'DESIGN DRAFT',title:'The Queen: Vent Seal',minPlayers:2,durationMs:5000,roles:{'vent-seal':'mouth','queen-door':'tribute-door'},instructions:'One player applies Holy Water or Zamzam Water at mouth, choosing a teammate at tribute-door. Both hold their roles together for 5 seconds to seal the vent.',limits:'This simulated slice covers the vent seal. Later phases and the survival timer are unavailable.'}
+  {id:'H3-01.the-queen',sourceHauntId:'H3-01',source:'S-BOSS H3; space-axis L60/L105',status:'DESIGN DRAFT',title:'The Queen: Vent Seal',minPlayers:2,durationMs:5000,roles:{'vent-seal':'mouth','queen-door':'tribute-door'},instructions:'One player applies Holy Water or Zamzam Water at mouth, choosing a teammate at tribute-door. Both hold their roles together for 5 seconds to seal the vent.',limits:'This simulated slice covers the vent seal. Later phases and the survival timer are unavailable.'},
+  {id:'H6-01.dracula',sourceHauntId:'H6-01',source:'gap-lane-02:336',status:'DESIGN DRAFT',title:'Dracula: Mirror Banish',minPlayers:1,durationMs:2000,roles:{'dracula-mirror-vertical':'spine'},instructions:'At the simulated mirror at spine, apply Holy Water and hold the Crucifix upright for 2 seconds. Either order works.',limits:'Mirror banish only. The DRAFT 20-minute dawn alternative and the full Dracula encounter are unavailable.'}
 ];
 const professions = [
   {id:'profession-1',sourceId:1,name:'Karen',status:'LOCKED',capacity:4,effect:'Capacity 4; cannot voluntarily drop acquired items.'},
@@ -96,6 +97,8 @@ for(const row of require('./crossing-ward-items.json').items){
   if(itemTypes.some(t=>t.id===row.id))throw Error(`Duplicate crossing ward ${row.id}`);
   itemTypes.push({id:row.id,name:row.name,status:row.status,uses:row.uses,cooldownMs:row.cooldownMs,cost:row.sanityCost,targets:[row.target],eligibleScenarios:'any',source:`${row.source.file}:${row.source.line}`,effect:row.id==='D203'?'Place candlelight at your anchor for 30 seconds; ghosts cannot cross it.':'Seal the tribute door against monsters for 30 seconds.',effectKey:row.operation,wardEffect:true,crossingWardEffect:true,blockedClauses:[]});
 }
+const ELEVENTH_ROSTER_TYPES=itemTypes.map(t=>t.id);
+itemTypes.push({id:'D01',name:'Crucifix',status:'DRAFT',uses:2,cooldownMs:30000,cost:20,targets:['dracula-mirror:mirror'],eligibleScenarios:['H6-01.dracula'],source:'gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md:58',effect:'At the simulated Dracula mirror, select and hold upright for 2 seconds.',draculaMirrorEffect:true});
 const TierRuntime=require('./tier-runtime.cjs'),TierData=require('./profession-registry.cjs');
 for(const row of TierData.professions)if(TierRuntime.actionTiers.has(row.id))professions.push({id:row.id,sourceId:Number(row.id.split('-')[1]),name:row.name,status:'DEV action slice; source acceptance pending',effect:row.tiers[0].sourceText});
 for(const p of professions){p.availableTiers=TierRuntime.available(p.id);p.tiers=TierData.professions.find(x=>x.id===p.id)?.tiers||[];}
@@ -111,5 +114,6 @@ const SEVENTH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>SEVENTH_ROSTER_TYPES.inc
 const EIGHTH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>EIGHTH_ROSTER_TYPES.includes(i.typeId));
 const NINTH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>NINTH_ROSTER_TYPES.includes(i.typeId));
 const TENTH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>TENTH_ROSTER_TYPES.includes(i.typeId));
+const ELEVENTH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>ELEVENTH_ROSTER_TYPES.includes(i.typeId));
 const itemDefinition = id => itemTypes.find(t=>t.id===id);
-module.exports={VERSION:'horror-content/1',scenarios,professions,itemTypes,itemDefinition,LEGACY_INSTANCE_IDS,FIRST_ROSTER_INSTANCE_IDS,SECOND_ROSTER_INSTANCE_IDS,THIRD_ROSTER_INSTANCE_IDS,FOURTH_ROSTER_INSTANCE_IDS,FIFTH_ROSTER_INSTANCE_IDS,SIXTH_ROSTER_INSTANCE_IDS,SEVENTH_ROSTER_INSTANCE_IDS,EIGHTH_ROSTER_INSTANCE_IDS,NINTH_ROSTER_INSTANCE_IDS,TENTH_ROSTER_INSTANCE_IDS,instanceIds,roles:['hall','hall-fork','tribute-door','spine','corner-a','corner-b','mouth']};
+module.exports={VERSION:'horror-content/1',scenarios,professions,itemTypes,itemDefinition,LEGACY_INSTANCE_IDS,FIRST_ROSTER_INSTANCE_IDS,SECOND_ROSTER_INSTANCE_IDS,THIRD_ROSTER_INSTANCE_IDS,FOURTH_ROSTER_INSTANCE_IDS,FIFTH_ROSTER_INSTANCE_IDS,SIXTH_ROSTER_INSTANCE_IDS,SEVENTH_ROSTER_INSTANCE_IDS,EIGHTH_ROSTER_INSTANCE_IDS,NINTH_ROSTER_INSTANCE_IDS,TENTH_ROSTER_INSTANCE_IDS,ELEVENTH_ROSTER_INSTANCE_IDS,instanceIds,roles:['hall','hall-fork','tribute-door','spine','corner-a','corner-b','mouth']};

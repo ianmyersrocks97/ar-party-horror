@@ -1,0 +1,41 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "--test-concurrency=1",
+    "--test-reporter=tap",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs",
+    "ops/haunt-build/test_runs/faith-leader-independent-review/probe.cjs",
+    "ops/haunt-build/test_runs/faith-leader-independent-retest/residual-probe.cjs"
+  ],
+  "startedAt": "2026-11-22T10:02:01.411284+00:00",
+  "finishedAt": "2026-11-22T10:02:01.959197+00:00",
+  "head": "8226233c2614c7cc9a1976ac1477ae4341eae35b",
+  "exitCode": 0,
+  "before": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs": "c2ae3489d2720b9462cec6d582744153810a70d0ca2b303daf9c5b47d0f5260c",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json": "5bb932eee4a75ac18e51bc85b14e880045c24574e405e0b61b887e268b674bf7",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs": "044158adf95498119acd22a53273bdb792f704a51ac4e086c68ef2d54bd1efa0",
+    "ops/haunt-build/test_runs/faith-leader-independent-review/probe.cjs": "390171d6f3a4d9cb34abd47bfb8acee4bf7ac147d4bae16f67339c991e994bd6",
+    "ops/haunt-build/test_runs/faith-leader-independent-retest/residual-probe.cjs": "63b32d27ca86eea6686543d06d322af68056cd14f3304eeeb1edf0cf30dea592",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "e0c94b6791fb34cfcd304b6b900e907c18611cc456209b953ac5371cdb2998e3",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "58b73ac791f43f8fa8a0de71412468cd08ace771280a3f2d2c36a6ed08d26c4a",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62",
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+  },
+  "after": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs": "c2ae3489d2720b9462cec6d582744153810a70d0ca2b303daf9c5b47d0f5260c",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json": "5bb932eee4a75ac18e51bc85b14e880045c24574e405e0b61b887e268b674bf7",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs": "044158adf95498119acd22a53273bdb792f704a51ac4e086c68ef2d54bd1efa0",
+    "ops/haunt-build/test_runs/faith-leader-independent-review/probe.cjs": "390171d6f3a4d9cb34abd47bfb8acee4bf7ac147d4bae16f67339c991e994bd6",
+    "ops/haunt-build/test_runs/faith-leader-independent-retest/residual-probe.cjs": "63b32d27ca86eea6686543d06d322af68056cd14f3304eeeb1edf0cf30dea592",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "e0c94b6791fb34cfcd304b6b900e907c18611cc456209b953ac5371cdb2998e3",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "58b73ac791f43f8fa8a0de71412468cd08ace771280a3f2d2c36a6ed08d26c4a",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62",
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+  },
+  "sourceChanges": [],
+  "logSha256": "a7c0315ddb073c1c30997caff3d3826b6cee31d6875445a40f2c63c41565a69e"
+}
