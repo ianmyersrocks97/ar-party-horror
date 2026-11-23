@@ -40,13 +40,15 @@
       "id": "minotaur-core",
       "cmd": ["node", "--test", "--test-reporter=tap"],
       "git_files": ["gameplay-dev/minotaur/*.test.js"],
-      "exclude_regex": "browser"
+      "exclude_regex": "browser",
+      "dirty_paths": ["gameplay-dev", "shared"]
     },
     {
       "id": "content-runtime",
       "cmd": ["node", "--test", "--test-reporter=tap"],
       "git_files": ["gameplay-dev/minotaur-scene/*.test.cjs"],
-      "exclude_regex": "browser"
+      "exclude_regex": "browser",
+      "dirty_paths": ["gameplay-dev", "shared"]
     }
   ]
 }

@@ -268,9 +268,10 @@ def cmd_record_tests(a):
     cfg = load_config(a.config)
     root = cfg["_root"]
     rev = git(root, "rev-parse", "HEAD").strip()
-    dirty = bool(git(root, "status", "--porcelain").strip())
     res = []
     for s in cfg.get("test_suites", []):
+        # dirty_paths: only uncommitted edits to tracked files under these paths count against the run (whole tree if unset)
+        dirty = bool(git(root, "status", "--porcelain", "--untracked-files=no", "--", *s.get("dirty_paths", ["."])).strip())
         cmd, extra, started = list(s["cmd"]), {}, now()
         if s.get("git_files"):
             files = git(root, "ls-files", "--", *s["git_files"]).split("\n")
@@ -319,7 +320,16 @@ def test_status(cfg, rev):
             out.append({"suite_id": s["id"], "status": "not_run"})
             continue
         oc = e.get("outcome") if e.get("outcome") in ("passed", "failed", "unavailable") else "unavailable"
-        out.append({"suite_id": s["id"], "status": "stale" if e.get("revision") != rev else oc, "outcome": oc,
+        st, inherited = oc, False
+        if e.get("revision") != rev:
+            # Inherit only when every later commit touches the evidence file or docs_root; else stale.
+            r = subprocess.run(["git", "-C", cfg["_root"], "diff", "--name-only", str(e.get("revision")), rev],
+                               capture_output=True, text=True, encoding="utf-8", errors="replace")
+            keep = (cfg["evidence"]["tests"], cfg["docs_root"].rstrip("/") + "/")
+            changed = [f for f in r.stdout.split("\n") if f]
+            inherited = r.returncode == 0 and all(f == keep[0] or f.startswith(keep[1]) for f in changed)
+            st = oc if inherited else "stale"
+        out.append({"suite_id": s["id"], "status": st, "inherited": inherited, "outcome": oc,
                     "revision": e.get("revision"), "started_at": e.get("started_at"), "finished_at": e.get("finished_at"),
                     "counts": e.get("counts"), "tree_dirty": bool(e.get("tree_dirty"))})
     return out
@@ -339,9 +349,12 @@ def status_label(s):
     st = s["status"]
     if st == "stale":
         return f"stale (inherited from {str(s['revision'])[:7]}, {s.get('finished_at')})"
+    notes = []
+    if s.get("inherited"):
+        notes.append(f"tested at {str(s['revision'])[:7]}; later commits are docs/evidence only")
     if s.get("tree_dirty") and st in ("passed", "failed"):
-        return f"{st} (tested on uncommitted tree)"
-    return st
+        notes.append("tested on uncommitted tree")
+    return f"{st} ({'; '.join(notes)})" if notes else st
 
 
 # ---------------------------------------------------------------- build (public)

@@ -142,6 +142,20 @@ class TestGenerate(Base):
         self.assertEqual(self.manifest(out)["build_status"], "passed")
         self.assertIn("uncommitted tree", open(os.path.join(out, "tests", "index.html"), encoding="utf-8").read())
 
+    def test_inherit_only_across_docs_and_evidence(self):  # P02/P03
+        tested = git(self.root, "rev-parse", "HEAD").strip()
+        self.evidence(tested, "passed")
+        self.edit("status.md", lambda t: t + "\nDoc-only change.\n")
+        self.commit("evidence + docs")
+        _, out, _ = self.gen()
+        self.assertEqual(self.manifest(out)["build_status"], "passed")
+        self.assertIn("docs/evidence only", open(os.path.join(out, "tests", "index.html"), encoding="utf-8").read())
+        with open(os.path.join(self.root, "src", "core.py"), "a", encoding="utf-8") as f:
+            f.write("# code change\n")
+        self.commit("code")
+        _, out, _ = self.gen("out2")
+        self.assertEqual(self.manifest(out)["build_status"], "stale")
+
     def test_deterministic_and_tamper(self):  # P06
         _, a, _ = self.gen("a")
         _, b, _ = self.gen("b")
