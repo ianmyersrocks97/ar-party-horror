@@ -14,6 +14,7 @@ const path = require('node:path');
 const { WebSocketServer } = require('../../host/node_modules/ws');
 const { z } = require('../../host/node_modules/zod');
 const { createEngine } = require('./engine.js');
+const { createHaunt } = require('./haunt.js');
 const fixture = require('./fixture.js');
 
 const HOST = '127.0.0.1';
@@ -78,6 +79,13 @@ const CommandSchema = z.discriminatedUnion('type', [
   FinishSchema,
 ]);
 
+// Full-haunt commands (only accepted when the server runs with options.haunt).
+const HauntSchema = z.discriminatedUnion('type', [
+  ...['begin', 'start', 'resume', 'pickThread', 'layThread', 'strikeWave'].map((n) => z.object({ type: type(n), commandId, stopGeneration }).strict()),
+  z.object({ type: type('hitMinotaur'), commandId, stopGeneration, amount: z.number().int().min(1).max(200) }).strict(),
+  z.object({ type: type('revive'), commandId, stopGeneration, targetId: z.string().min(1).max(64) }).strict(),
+]);
+
 const JoinSchema = z.object({
   type: type('join'),
   name: z.string().max(24).optional(),
@@ -96,10 +104,13 @@ function createDevServer(options) {
   const opts = options || {};
   const tickMs = Number.isFinite(opts.tickMs) && opts.tickMs > 0 ? opts.tickMs : 100;
   const port = Number.isInteger(opts.port) ? opts.port : 3220;
-  const engine = createEngine(Object.assign(fixture.config(), {
+  // options.haunt = { roomId, seed } runs the full haunt loop (haunt.js) instead of the R1-only slice.
+  const haunt = opts.haunt ? createHaunt(Object.assign({ startAt: Date.now() }, opts.haunt)) : null;
+  const engine = haunt ? haunt.engine : createEngine(Object.assign(fixture.config(), {
     startAt: Date.now(),
     players: [],
   }));
+  const snapshotFor = (id) => (haunt ? haunt.getSnapshot(id) : engine.getSnapshot(id));
 
   const indexHtml = loadIndexHtml();
   let clientCounter = 0;
@@ -143,7 +154,7 @@ function createDevServer(options) {
   function broadcastSnapshots() {
     for (const entry of clients.values()) {
       if (!entry.joined) continue;
-      send(entry.socket, engine.getSnapshot(entry.playerId));
+      send(entry.socket, snapshotFor(entry.playerId));
     }
   }
 
@@ -189,7 +200,7 @@ function createDevServer(options) {
           return;
         }
         const name = sanitizeName(join.data.name) || playerId;
-        const added = engine.addPlayer({ id: playerId, name, nodeId: 'hall' });
+        const added = haunt ? haunt.addPlayer({ id: playerId, name }) : engine.addPlayer({ id: playerId, name, nodeId: 'hall' });
         if (!added.ok) {
           sendError(socket, added.error.code, added.error.message);
           socket.close(1011, 'join failed');
@@ -203,12 +214,14 @@ function createDevServer(options) {
         return;
       }
 
-      const parsedCommand = CommandSchema.safeParse(parsed);
+      const parsedCommand = haunt && HauntSchema.safeParse(parsed).success
+        ? HauntSchema.safeParse(parsed)
+        : CommandSchema.safeParse(parsed);
       if (!parsedCommand.success) {
         sendError(socket, 'BAD_COMMAND', 'command failed schema validation');
         return;
       }
-      const result = engine.dispatch(entry.playerId, parsedCommand.data, Date.now());
+      const result = haunt ? haunt.dispatch(entry.playerId, parsedCommand.data, Date.now()) : engine.dispatch(entry.playerId, parsedCommand.data, Date.now());
       if (!result.ok) {
         sendError(socket, result.error.code, result.error.message);
       } else if (result.replayed) {
@@ -221,7 +234,7 @@ function createDevServer(options) {
       clearTimeout(joinTimer);
       clients.delete(socket);
       if (entry.joined) {
-        engine.setConnected(entry.playerId, false);
+        if (haunt) haunt.setConnected(entry.playerId, false, Date.now()); else engine.setConnected(entry.playerId, false);
         broadcastSnapshots();
       }
     });
@@ -232,7 +245,7 @@ function createDevServer(options) {
   });
 
   const timer = setInterval(() => {
-    engine.advanceTo(Date.now());
+    if (haunt) haunt.advanceTo(Date.now()); else engine.advanceTo(Date.now());
     broadcastSnapshots();
   }, tickMs);
   timer.unref();
@@ -262,7 +275,8 @@ function createDevServer(options) {
   return {
     server,
     wss,
-    engine,
+    haunt,
+    get engine() { return haunt ? haunt.engine : engine; },
     whenReady,
     get port() {
       const address = server.address();
@@ -274,7 +288,10 @@ function createDevServer(options) {
 
 if (require.main === module) {
   const requested = Number.parseInt(process.env.PORT || '3220', 10);
-  const dev = createDevServer({ port: Number.isInteger(requested) ? requested : 3220 });
+  const dev = createDevServer({
+    port: Number.isInteger(requested) ? requested : 3220,
+    haunt: process.env.HAUNT_ROOM ? { roomId: process.env.HAUNT_ROOM, seed: Number.parseInt(process.env.HAUNT_SEED || '1', 10) } : undefined,
+  });
   dev.whenReady.then((address) => {
     process.stdout.write(`${JSON.stringify({ listening: true, host: HOST, port: address.port })}\n`);
   }).catch((error) => {

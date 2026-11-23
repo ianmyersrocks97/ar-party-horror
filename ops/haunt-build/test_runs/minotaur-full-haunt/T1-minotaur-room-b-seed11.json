@@ -1,0 +1,632 @@
+{
+  "schema": "minotaur-haunt-replay/1",
+  "room": "minotaur-room-b",
+  "seed": 11,
+  "players": [
+    "p1",
+    "p2",
+    "p3"
+  ],
+  "outcome": "COMPLETE",
+  "constants": {
+    "FELL_DOWN_MS": 10000,
+    "R1_CLEAR_DELIVERIES": 2,
+    "R2_WAVES": 3,
+    "BREATHER_MS": 45000,
+    "FALSE_OFFERINGS": 2
+  },
+  "falseOfferings": [
+    "off-04",
+    "off-05"
+  ],
+  "phases": [
+    "PREP",
+    "R1",
+    "BREATHER_1",
+    "R2",
+    "BREATHER_2",
+    "R3",
+    "COMPLETE"
+  ],
+  "playMs": 50100,
+  "logSha256": "7e4a68dd406139baee5fc597995f7e1bd35c84dca9d26ca50f6fe5b4a89c62e4",
+  "log": [
+    {
+      "t": 0,
+      "phase": "PREP",
+      "type": "begin",
+      "players": 3,
+      "falseCount": 2
+    },
+    {
+      "t": 0,
+      "phase": "R1",
+      "type": "start"
+    },
+    {
+      "t": 900,
+      "phase": "R1",
+      "type": "thread-picked",
+      "playerId": "p1"
+    },
+    {
+      "t": 4100,
+      "phase": "R1",
+      "type": "damage",
+      "playerId": "p1",
+      "amount": 20,
+      "hp": 80,
+      "source": "minotaur-melee"
+    },
+    {
+      "t": 5400,
+      "phase": "R1",
+      "type": "tribute-delivered",
+      "offeringId": "off-01",
+      "playerId": "p1",
+      "witnessId": "p2",
+      "count": 1
+    },
+    {
+      "t": 7500,
+      "phase": "R1",
+      "type": "damage",
+      "playerId": "p1",
+      "amount": 20,
+      "hp": 60,
+      "source": "minotaur-melee"
+    },
+    {
+      "t": 8500,
+      "phase": "R1",
+      "type": "tribute-delivered",
+      "offeringId": "off-02",
+      "playerId": "p2",
+      "witnessId": "p1",
+      "count": 2
+    },
+    {
+      "t": 8500,
+      "phase": "BREATHER_1",
+      "type": "round-cleared",
+      "round": 1,
+      "delivered": 2
+    },
+    {
+      "t": 8500,
+      "phase": "R2",
+      "type": "breather-ended"
+    },
+    {
+      "t": 8500,
+      "phase": "R2",
+      "type": "minotaur-hit",
+      "playerId": "p3",
+      "amount": 50
+    },
+    {
+      "t": 8500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-01",
+      "playerId": "p1"
+    },
+    {
+      "t": 9500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-01",
+      "playerId": "p1"
+    },
+    {
+      "t": 10500,
+      "phase": "R2",
+      "type": "minotaur-hit",
+      "playerId": "p3",
+      "amount": 50
+    },
+    {
+      "t": 10500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-01",
+      "playerId": "p1"
+    },
+    {
+      "t": 11500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-01",
+      "playerId": "p1"
+    },
+    {
+      "t": 11500,
+      "phase": "R2",
+      "type": "tribute-delivered",
+      "offeringId": "off-03",
+      "playerId": "p3",
+      "witnessId": "p1",
+      "count": 3
+    },
+    {
+      "t": 12500,
+      "phase": "R2",
+      "type": "minotaur-hit",
+      "playerId": "p3",
+      "amount": 50
+    },
+    {
+      "t": 12500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-01",
+      "playerId": "p1"
+    },
+    {
+      "t": 13500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-01",
+      "playerId": "p1"
+    },
+    {
+      "t": 14500,
+      "phase": "R2",
+      "type": "minotaur-hit",
+      "playerId": "p3",
+      "amount": 50
+    },
+    {
+      "t": 14500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-01",
+      "playerId": "p1"
+    },
+    {
+      "t": 15200,
+      "phase": "R2",
+      "type": "tribute-delivered",
+      "offeringId": "off-08",
+      "playerId": "p1",
+      "witnessId": "p2",
+      "count": 4
+    },
+    {
+      "t": 15500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-01",
+      "playerId": "p1"
+    },
+    {
+      "t": 16500,
+      "phase": "R2",
+      "type": "minotaur-hit",
+      "playerId": "p3",
+      "amount": 50
+    },
+    {
+      "t": 16500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-01",
+      "playerId": "p1"
+    },
+    {
+      "t": 17500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-01",
+      "playerId": "p1"
+    },
+    {
+      "t": 18500,
+      "phase": "R2",
+      "type": "minotaur-hit",
+      "playerId": "p3",
+      "amount": 50
+    },
+    {
+      "t": 18500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-01",
+      "playerId": "p1"
+    },
+    {
+      "t": 18900,
+      "phase": "R2",
+      "type": "tribute-delivered",
+      "offeringId": "off-09",
+      "playerId": "p1",
+      "witnessId": "p2",
+      "count": 5
+    },
+    {
+      "t": 19500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-01",
+      "playerId": "p1"
+    },
+    {
+      "t": 20500,
+      "phase": "R2",
+      "type": "minotaur-pass",
+      "waveId": "R2-wave-01"
+    },
+    {
+      "t": 20500,
+      "phase": "R2",
+      "type": "wave-cleared",
+      "waveId": "R2-wave-01"
+    },
+    {
+      "t": 20500,
+      "phase": "R2",
+      "type": "minotaur-hit",
+      "playerId": "p3",
+      "amount": 50
+    },
+    {
+      "t": 20500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-02",
+      "playerId": "p1"
+    },
+    {
+      "t": 21500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-02",
+      "playerId": "p1"
+    },
+    {
+      "t": 22500,
+      "phase": "R2",
+      "type": "minotaur-hit",
+      "playerId": "p3",
+      "amount": 50
+    },
+    {
+      "t": 22500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-02",
+      "playerId": "p1"
+    },
+    {
+      "t": 22600,
+      "phase": "R2",
+      "type": "tribute-delivered",
+      "offeringId": "off-11",
+      "playerId": "p1",
+      "witnessId": "p2",
+      "count": 6
+    },
+    {
+      "t": 23500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-02",
+      "playerId": "p1"
+    },
+    {
+      "t": 24500,
+      "phase": "R2",
+      "type": "minotaur-hit",
+      "playerId": "p3",
+      "amount": 50
+    },
+    {
+      "t": 24500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-02",
+      "playerId": "p1"
+    },
+    {
+      "t": 25500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-02",
+      "playerId": "p1"
+    },
+    {
+      "t": 26500,
+      "phase": "R2",
+      "type": "minotaur-hit",
+      "playerId": "p3",
+      "amount": 50
+    },
+    {
+      "t": 26500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-02",
+      "playerId": "p1"
+    },
+    {
+      "t": 27300,
+      "phase": "R2",
+      "type": "tribute-delivered",
+      "offeringId": "off-06",
+      "playerId": "p1",
+      "witnessId": "p2",
+      "count": 7
+    },
+    {
+      "t": 27500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-02",
+      "playerId": "p1"
+    },
+    {
+      "t": 28500,
+      "phase": "R2",
+      "type": "minotaur-hit",
+      "playerId": "p3",
+      "amount": 50
+    },
+    {
+      "t": 28500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-02",
+      "playerId": "p1"
+    },
+    {
+      "t": 29500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-02",
+      "playerId": "p1"
+    },
+    {
+      "t": 30500,
+      "phase": "R2",
+      "type": "minotaur-hit",
+      "playerId": "p3",
+      "amount": 50
+    },
+    {
+      "t": 30500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-02",
+      "playerId": "p1"
+    },
+    {
+      "t": 31500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-02",
+      "playerId": "p1"
+    },
+    {
+      "t": 32000,
+      "phase": "R2",
+      "type": "tribute-delivered",
+      "offeringId": "off-07",
+      "playerId": "p1",
+      "witnessId": "p2",
+      "count": 8
+    },
+    {
+      "t": 32500,
+      "phase": "R2",
+      "type": "minotaur-pass",
+      "waveId": "R2-wave-02"
+    },
+    {
+      "t": 32500,
+      "phase": "R2",
+      "type": "wave-cleared",
+      "waveId": "R2-wave-02"
+    },
+    {
+      "t": 32500,
+      "phase": "R2",
+      "type": "minotaur-hit",
+      "playerId": "p3",
+      "amount": 50
+    },
+    {
+      "t": 32500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-03",
+      "playerId": "p1"
+    },
+    {
+      "t": 33500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-03",
+      "playerId": "p1"
+    },
+    {
+      "t": 34500,
+      "phase": "R2",
+      "type": "minotaur-hit",
+      "playerId": "p3",
+      "amount": 50
+    },
+    {
+      "t": 34500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-03",
+      "playerId": "p1"
+    },
+    {
+      "t": 35500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-03",
+      "playerId": "p1"
+    },
+    {
+      "t": 36500,
+      "phase": "R2",
+      "type": "minotaur-hit",
+      "playerId": "p3",
+      "amount": 50
+    },
+    {
+      "t": 36500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-03",
+      "playerId": "p1"
+    },
+    {
+      "t": 36700,
+      "phase": "R2",
+      "type": "tribute-delivered",
+      "offeringId": "off-10",
+      "playerId": "p1",
+      "witnessId": "p2",
+      "count": 9
+    },
+    {
+      "t": 37500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-03",
+      "playerId": "p1"
+    },
+    {
+      "t": 38500,
+      "phase": "R2",
+      "type": "minotaur-hit",
+      "playerId": "p3",
+      "amount": 50
+    },
+    {
+      "t": 38500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-03",
+      "playerId": "p1"
+    },
+    {
+      "t": 39500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-03",
+      "playerId": "p1"
+    },
+    {
+      "t": 40500,
+      "phase": "R2",
+      "type": "minotaur-hit",
+      "playerId": "p3",
+      "amount": 50
+    },
+    {
+      "t": 40500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-03",
+      "playerId": "p1"
+    },
+    {
+      "t": 41400,
+      "phase": "R2",
+      "type": "tribute-delivered",
+      "offeringId": "off-12",
+      "playerId": "p1",
+      "witnessId": "p2",
+      "count": 10
+    },
+    {
+      "t": 41500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-03",
+      "playerId": "p1"
+    },
+    {
+      "t": 42500,
+      "phase": "R2",
+      "type": "minotaur-hit",
+      "playerId": "p3",
+      "amount": 50
+    },
+    {
+      "t": 42500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-03",
+      "playerId": "p1"
+    },
+    {
+      "t": 43500,
+      "phase": "R2",
+      "type": "wave-struck",
+      "waveId": "R2-wave-03",
+      "playerId": "p1"
+    },
+    {
+      "t": 44500,
+      "phase": "R2",
+      "type": "minotaur-pass",
+      "waveId": "R2-wave-03"
+    },
+    {
+      "t": 44500,
+      "phase": "R2",
+      "type": "wave-cleared",
+      "waveId": "R2-wave-03"
+    },
+    {
+      "t": 44500,
+      "phase": "BREATHER_2",
+      "type": "round-cleared",
+      "round": 2,
+      "delivered": 10
+    },
+    {
+      "t": 44500,
+      "phase": "R3",
+      "type": "breather-ended"
+    },
+    {
+      "t": 44500,
+      "phase": "R3",
+      "type": "fell",
+      "by": "p3",
+      "fells": 1
+    },
+    {
+      "t": 44500,
+      "phase": "R3",
+      "type": "minotaur-hit",
+      "playerId": "p3",
+      "amount": 50
+    },
+    {
+      "t": 45100,
+      "phase": "R3",
+      "type": "thread-lay-started",
+      "playerId": "p1"
+    },
+    {
+      "t": 50100,
+      "phase": "R3",
+      "type": "thread-laid",
+      "playerId": "p1"
+    },
+    {
+      "t": 50100,
+      "phase": "COMPLETE",
+      "type": "complete",
+      "delivered": 10,
+      "thread": true
+    }
+  ]
+}
