@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "minimal",
+  "display_name": "Minimal Fixture",
+  "public_base_path": "/minimal/",
+  "public_base_url": "https://example.test/minimal/",
+  "approval_owner": "Fixture owner",
+  "docs_root": "docs/inspection",
+  "pages": [
+    {"id": "home", "route": "", "doc": "overview.md"},
+    {"id": "status", "route": "status/", "doc": "status.md"},
+    {"id": "architecture", "route": "architecture/", "doc": "architecture.md"}
+  ],
+  "packets": [
+    {"id": "CURRENT_BUILD", "doc": "current-build.md", "kind": "status"},
+    {"id": "ARCHITECTURE", "doc": "architecture.md", "kind": "architecture"},
+    {"id": "KNOWN_ISSUES", "doc": "known-issues.md", "kind": "status"},
+    {"id": "NEXT_WORK_ITEM", "doc": "next-work-item.md", "kind": "status"},
+    {"id": "core", "doc": "systems/core.md", "kind": "system"},
+    {"id": "extra", "doc": "systems/extra.md", "kind": "system"},
+    {"id": "internals", "doc": "systems/internals.md", "kind": "system"}
+  ],
+  "private_docs": ["private/source-pointers.md"],
+  "evidence": {"tests": "ops/inspection/evidence/tests.json"},
+  "changelog": {"max_entries": 10, "paths": ["docs/inspection"]},
+  "private": {"source_access": "not_configured", "note": "No private source access is configured for this project."},
+  "budgets": {"index": 800, "status": 1200, "system": 2000, "page": 2500, "initial_retrieval": 6000, "task_retrieval": 12000},
+  "test_suites": [
+    {"id": "unit", "cwd": ".", "cmd": ["python", "-c", "print('# tests 2\n# pass 2\n# fail 0\n# skipped 0')"]}
+  ]
+}

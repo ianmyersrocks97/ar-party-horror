@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "haunt",
+  "display_name": "HAUNT",
+  "public_base_path": "/haunt/",
+  "public_base_url": "https://mominc.online/haunt/",
+  "approval_owner": "Ian (owner)",
+  "docs_root": "docs/inspection",
+  "pages": [
+    {"id": "home", "route": "", "doc": "overview.md"},
+    {"id": "status", "route": "status/", "doc": "status.md"},
+    {"id": "architecture", "route": "architecture/", "doc": "architecture.md"},
+    {"id": "mechanics", "route": "mechanics/", "doc": "mechanics.md"},
+    {"id": "roadmap", "route": "roadmap/", "doc": "roadmap.md"},
+    {"id": "source", "route": "source/", "doc": "source.md"}
+  ],
+  "packets": [
+    {"id": "CURRENT_BUILD", "doc": "current-build.md", "kind": "status"},
+    {"id": "ARCHITECTURE", "doc": "architecture.md", "kind": "architecture"},
+    {"id": "KNOWN_ISSUES", "doc": "known-issues.md", "kind": "status"},
+    {"id": "NEXT_WORK_ITEM", "doc": "next-work-item.md", "kind": "status"},
+    {"id": "haunt-runtime", "doc": "systems/haunt-runtime.md", "kind": "system"},
+    {"id": "content-runtime", "doc": "systems/content-runtime.md", "kind": "system"},
+    {"id": "professions", "doc": "systems/professions.md", "kind": "system"},
+    {"id": "items-effects", "doc": "systems/items-effects.md", "kind": "system"},
+    {"id": "haunts-finales", "doc": "systems/haunts-finales.md", "kind": "system"},
+    {"id": "phone-host", "doc": "systems/phone-host.md", "kind": "system"},
+    {"id": "build-ops", "doc": "systems/build-ops.md", "kind": "system"}
+  ],
+  "private_docs": ["private/source-pointers.md"],
+  "evidence": {"tests": "ops/inspection/evidence/tests.json"},
+  "changelog": {"max_entries": 30, "paths": ["gameplay-dev", "tools", "docs/inspection"]},
+  "private": {
+    "source_access": "not_configured",
+    "note": "Repository has no approved private remote. Reviewers request bounded file exports from the owner."
+  },
+  "budgets": {"index": 800, "status": 1200, "system": 2000, "page": 2500, "initial_retrieval": 6000, "task_retrieval": 12000},
+  "test_suites": [
+    {
+      "id": "minotaur-core",
+      "cmd": ["node", "--test", "--test-reporter=tap"],
+      "git_files": ["gameplay-dev/minotaur/*.test.js"],
+      "exclude_regex": "browser"
+    },
+    {
+      "id": "content-runtime",
+      "cmd": ["node", "--test", "--test-reporter=tap"],
+      "git_files": ["gameplay-dev/minotaur-scene/*.test.cjs"],
+      "exclude_regex": "browser"
+    }
+  ]
+}

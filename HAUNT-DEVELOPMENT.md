@@ -65,3 +65,16 @@ If the old service has already been stopped, the existing direct launch command 
 ## Stall and task handoff notes
 
 For delegated work, bind each child to the actual repository (`D:/AR-Party-Horror`) and verify cwd, Git root, branch and HEAD before accepting results. Give bounded child deadlines of 30 minutes. If a child stalls, do not keep prompting through a stuck tool queue; use completion notifications, then cancel only the exact owned task before replacing it. This helper does not implement task monitoring or recurring schedules.
+
+## Engineering inspection portal (standing requirement)
+
+HAUNT publishes a versioned, machine-readable inspection interface at https://mominc.online/haunt/ (`llms.txt`, `manifest.json`, `ai/INDEX.md`). It is generated from `inspection.config.json` and `docs/inspection/` by `tools/inspection/inspect_portal.py`; see `tools/inspection/README.md`. Generated output goes to `build/` (ignored) and is never hand-edited.
+
+Definition of done for any runtime change handed off on this branch:
+
+1. Update the affected `docs/inspection/` packet (status, known issues, next work item, system packet) and commit it with the change.
+2. `python tools/inspection/inspect_portal.py record-tests --config inspection.config.json` (or record why it was not run), commit `ops/inspection/evidence/tests.json`.
+3. `generate` then `validate`; publish to the site repo only from a committed, non-preview bundle.
+4. The handoff links the portal, names the commit, the evidence and the remaining work. If any step fails, record the failure instead of skipping it.
+
+Documentation-only changes need not rerun tests; the portal labels older results `stale` with their real revision and date. Public docs never carry source paths, local paths, LAN addresses, credentials or plot spoilers; source pointers live only in `docs/inspection/private/`.
