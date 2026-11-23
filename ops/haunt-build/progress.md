@@ -8,8 +8,14 @@ Updated 2026-11-22 ~19:30 PST by Claude (takeover lead). GPT history: `git log`,
 - Registry tier status: 74 implemented, 20 partial, 15 blocked, 202 PENDING_DEPENDENCY (each lists the missing hook), 4 SPEC_BLOCKED (CEO scaling OPEN; Contractor 36 T3 "first hit" scope).
 - Missing-hook families (tier counts, overlapping): door/barricade/vent 71, reveal/marker 40, monster behavior 39, noise 28, Director Q&A 24, dodge/hit 22, coins/shop 19, revive 18, battery 10, capture 7, round charges 7, scare 4.
 
+## Minotaur full haunt (priority since Ian 22 Nov: one haunt playable end to end)
+- `40ea143` brain v1, `152bfea` haunt loop, `ff8db0c` rejoin/grace/phone UI. 92/92 minotaur tests, 56/56 qualify, 18/18 scene; seeded replays in test_runs/minotaur-full-haunt.
+- LAN smoke OK (page 200, join+secret, LOBBY snapshot). Start: `D:/AR-Party-Horror/Start Minotaur Haunt.cmd` → phones open http://192.168.0.7:3220/. NOT yet played on real phones.
+- Still simulated: R2 strikeWave button; calves/support creatures/50-dmg charge don't attack; WIN/LOSE overlay not browser-exercised. OPEN defaults: fell 10s, R1 2 deliveries, R2 3 waves, breather 45s, 2 false offerings, disconnect grace 60s, rejoin TTL 10 min.
+- Item roles (Ian): usable/ambiance/hazard-cover; 280 S/E/COM unclassified awaiting Ian.
+
 ## In flight
-- None. All workers finished; GPT scheduler disabled.
+- None.
 
 ## Next queue (queue.sqlite3; `python ops/haunt-build/campaign.py status`)
 1. P010 runtime consumer: wire `profession-faith-leader.cjs` begin/observe/confirm into runtime hold commands (pattern: dracula-mirror-runtime.cjs).
