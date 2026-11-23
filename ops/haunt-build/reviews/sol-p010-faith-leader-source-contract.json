@@ -1,0 +1,234 @@
+{
+  "schema": "haunt-build/sol-p010-faith-leader-source-contract/1",
+  "at": "2026-11-22T09:12:10.801864+00:00",
+  "reviewer": "Existing authorized Sol source/API reviewer; p010-contract-routing-20261122.json, no new provider/spend",
+  "workspace": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "dd13aff5c5318c0aedabea64fe2bad7ed915edbb"
+  },
+  "verdict": "AUTHOR_ISOLATED_P91_ALL_THREE_SOURCE_COMPLETE_TIERS; PUBLIC_CONSUMERS_PENDING_DEPENDENCY",
+  "scope": "Bounded read-only source/API judgment following I010 retest seal. No gameplay authoring, queue changes or execution/acceptance of new P91 mechanics.",
+  "selection": {
+    "path": "ops/haunt-build/reviews/terra-p010-faith-leader-selection.json",
+    "sha256": "4889cbbce717ff92bedef3dfa411d70817fab821fa76c8d5ae2a935bddea4d62",
+    "judgment": "Mechanic selection supported; exact source bytes/hash correct. Amend provenance interpretation below; do not turn historical generic-label note into ability blocker."
+  },
+  "source": {
+    "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "rows": [
+      {
+        "line": 28,
+        "text": "**Status: DRAFT proposal, NOT user-locked.** Built 2026-11-09 from the class file (names + D-numbers verbatim), the C4 starter table (24 items preserved exactly), the rated v2 list, and the haunt-lane counters. All numbers are DRAFT tunables. Final abilities are the user's to lock.",
+        "utf8RowSha256": "a509143cc8b5bf4d037ebcd9ae182d5c923603b757e5f22aa54513c2be721cbf"
+      },
+      {
+        "line": 266,
+        "text": "- **What this table does NOT do:** it does not lock any final ability (user locks), does not change the 24 starter-table buffs, does not touch professions/passives, does not touch the 30 pantheon items (E01–E30) or the 20 generic items (F01–F20) — those need the same treatment if the user wants it.",
+        "utf8RowSha256": "ba2536caf2745995adea42cffc218f651d0f93777154ca41890c18cd22dee181"
+      },
+      {
+        "line": 1075,
+        "text": "## 91. Pastor / Priest / Rabbi / Imam (faith leader, generic)",
+        "utf8RowSha256": "9316ccb81f419a819f7ed373052152c945ec7e320d1e4e0700ca869da49948b7"
+      },
+      {
+        "line": 1081,
+        "text": "| 91. Faith Leader | **Pastoral Care** — hold on a teammate for 3s to restore +10 Sanity to them (you counsel them through the fear). | **Pastoral Care** — hold on a teammate for 3s to restore +20 Sanity to them. | **Pastoral Care** — hold on a teammate for 3s to restore +30 Sanity and clear one fear or curse on them. | A Sanity healer with hands, not items: the Faith Leader is the party's walking medicine cabinet for fear. |",
+        "utf8RowSha256": "73bf77df239d2fbfea5aff8e7aacf4df99920006356dd4f676f34efb941bb7ae"
+      },
+      {
+        "line": 1194,
+        "text": "34. **Faith Leader generic label:** #91 covers Pastor / Priest / Rabbi / Imam as one generic profession. Confirm one shared passive is right, or split it by faith (would need 4 separate passives).",
+        "utf8RowSha256": "c08c98a2fd3a9722c60afe4abe6ced26783b4e42fa8f7a2038e9a7e3e112dcea"
+      },
+      {
+        "line": 1197,
+        "text": "37. **All 300 passives USER-LOCKED 2026-11-10 (approved, conditional on no movement/player-speed buffs — verified, see lock 38).** Karen's base purse passive was already user-locked. The CEO structure is REPLACED (see §61 note 2026-11-10) — the old salary-list version no longer stands.",
+        "utf8RowSha256": "193cef08ad5aca4d3ab0b1dff2dd66774a71f4b4baa6355ab649d00779ec506c"
+      },
+      {
+        "line": 1198,
+        "text": "38. **Movement-speed ban conversions (2026-11-09, user-locked):** Barista, Mailman, Actor, Foster Parent converted to item-use speed — see combat file §14 conversion table. Delivery Driver Shortcut reviewed and kept (a node jump, not a speed buff); its silent-move question stays open (see lock 18). Base channel times, interrupt rules, and use-speed stacking are DRAFT in combat file §6.5. **VERIFICATION 2026-11-10 (approval condition checked):** grep across all 300 passives for move/speed/sprint/walk/faster/slower/quick found NO passive that buffs movement or player speed. Delivery Driver Shortcut and Plumber vent travel are node jumps (instant relocation), not speed buffs — already reviewed and kept (combat §14). Basement Boy \"Sanity drain slower\" is a Sanity-drain rate; Nurse \"recovers faster\" is a recovery rate; dodge bonuses (Physical Therapist, Gamer, Roofer) are dodge chance, not movement. No conversions were needed — the condition is met.",
+        "utf8RowSha256": "3521be51f809a2bef003d888bdd9ff301624bc1e4f41c8bf92741c7bb246255e"
+      }
+    ],
+    "mechanicRowHashVerified": true
+  },
+  "provenanceDecision": {
+    "mechanics": "Master1197 explicitly records all300passives USER-LOCKED2026-11-10;1198 says movement-speed approval condition checked and met. P91 belongs to that original100/300 set, has no movement-speed buff. Preserve this explicit profession-mechanics approval instead of demoting it to DRAFT from opening item-table note28.",
+    "itemVsProfession": "Master266 separately says item table does not touch professions/passives; broad item DRAFT opener is not a later cancellation of explicit profession approval.",
+    "genericLabel": "Keep current canonical P91 generic Faith Leader covering Pastor/Priest/Rabbi/Imam. Historical question1194 remains documentary context; it supplies neither four alternate tier specs nor a prohibition on the approved shared row. Do not silently claim a new label/split decision, invent four professions or mark clear existing mechanics SPEC_BLOCKED.",
+    "implementationPolicy": "Source approval does not approve new DEV same-anchor touch, ordering, repeatability protocol, native wiring or tests; label these separately and obtain actual independent implementation/consumer verification."
+  },
+  "canonicalEntries": {
+    "profession": "profession-91",
+    "queueTierKeys": [
+      "tier:profession-91:1",
+      "tier:profession-91:2",
+      "tier:profession-91:3"
+    ],
+    "runtimeTierKeys": [
+      "profession-91:T1",
+      "profession-91:T2",
+      "profession-91:T3"
+    ],
+    "queueOwnership": "Root must reconcile existing reservations and assign files; source reviewer does not claim/update queue."
+  },
+  "exactTierFacts": [
+    {
+      "tier": 1,
+      "ability": "Pastoral Care",
+      "holdMs": 3000,
+      "target": "a teammate",
+      "sanityDelta": 10,
+      "clear": null
+    },
+    {
+      "tier": 2,
+      "ability": "Pastoral Care",
+      "holdMs": 3000,
+      "target": "a teammate",
+      "sanityDelta": 20,
+      "clear": null
+    },
+    {
+      "tier": 3,
+      "ability": "Pastoral Care",
+      "holdMs": 3000,
+      "target": "a teammate",
+      "sanityDelta": 30,
+      "clear": "one fear OR curse on that teammate"
+    }
+  ],
+  "notInSource": [
+    "No self target, party heal or all-player quorum.",
+    "No cooldown, charge count, per-round/per-haunt limit, Sanity/Health/item/coin cost, extra timed protection or HP effect.",
+    "No clearing panic/fog/poison/infection/rot/possession, room/anchor curses or all matching records.",
+    "No recipient positive-Health requirement, revive, target action/hold requirement, numerical distance/radius or proof of physicalAR touch.",
+    "No new native lease number beyond existing input contract; existing1500mslease is infrastructure policy, source ability time is3000ms.",
+    "No item-use channel-speed reduction inferred for a non-item counseling ability. Keep exact source3s unless an explicit applicable shared source rule is separately reviewed."
+  ],
+  "documentedV1Policies": [
+    {
+      "topic": "DEV touch/locality",
+      "decision": "One trusted actor holds on one distinct connected teammate at the same current authoritative node/anchor in one physical room; resolve current room mapping/aliases, not same string role in foreign room. Label as simulated touch, not actual camera/hand contact.",
+      "factVsPolicy": "Source says hold on teammate; same-anchor and connected-target requirements are bounded DEV interaction mapping, not verbatim radius or source health restriction."
+    },
+    {
+      "topic": "Actor and recipient eligibility",
+      "decision": "Actor must be current selectedP91, source tier1/2/3, connected/living and able to act/FREE in matching active Web. Recipient may be downed/Health0 but remains connected/currently targetable for this interaction; Sanity heal/clear never changes Health/downed state. Target need not be FREE or hold an input.",
+      "factVsPolicy": "Different teammate excludes self; living actor follows existing action rules. Do not require living recipient merely because existing ordinary item-target helpers do."
+    },
+    {
+      "topic": "Repeatability",
+      "decision": "Each fresh valid complete3s native gesture may apply ability; same hold/command never twice. No invented cooldown, budget or resource debit.",
+      "factVsPolicy": "No limit stated; this is implementation of absence of a listed cap, not a claim source explicitly says unlimited."
+    },
+    {
+      "topic": "T3 absence and status order",
+      "decision": "Allow+30Sanity if no active fear/curse, record cleared:null. If several eligible, choose exactly one deterministic record. Recommended documented order: World statuses then Cleanse statuses, existing insertion order within each.",
+      "factVsPolicy": "Source mandates one fear OR curse, not priority between types/stores. Deterministic order and no-status healing behavior are ordinary reviewable choices, not SPEC_BLOCK. Do not classify panic as fear or clear all source matches."
+    },
+    {
+      "topic": "Completion-time status choice",
+      "decision": "Choose active eligible record at final captured commit instant, not at hold begin. Legitimate status arrival/expiry during3s must not invalidate an otherwise valid touch or cleanse an expired record; if none remain, heal only under above policy.",
+      "factVsPolicy": "Avoid stale begin-time snapshot of unrelated status arrays. Full target identity/locality/gesture remain continuously bound."
+    },
+    {
+      "topic": "Healing arithmetic",
+      "decision": "Base+10/+20/+30 capped at current100Sanity, Health unchanged. This is hands/non-item ability; do not attach food/medicine tags to obtain unrelated item bonuses. Reuse a general healing policy only where exact source applicability is audited. T3 may clear at Sanity100.",
+      "factVsPolicy": "Existing caps reusable; no newly invented stacked food/medicine bonus or minimum missing Sanity condition."
+    }
+  ],
+  "minimalIsolatedAuthorBatch": {
+    "files": [
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs",
+      "ops/haunt-build/profession-faith-leader-lane.json"
+    ],
+    "sharedFiles": "No isolated author edits to runtime/catalog/registry/providers/checkpoint/app. Root later owns actual integration after module acceptance.",
+    "api": {
+      "begin(rt,{actorId,targetId,holdId,seq})": "Validate canonical selectedP91/tier/profile authority and exact server-native hold+target binding; return opaque capability. No payment, healing, status selection/clear or earned progression. Native role e.g.pastoral-care:<targetId> is trusted routing metadata, never a client success claim.",
+      "observe(rt,token) / interrupt(rt,actorId,reason)": "Observe before/after every relevant native hold, participant, locality, actor-disable, phase/session/room/reset mutation. Bind exact run/state/generation/room/frame/revision/phase plus current actor,target,maps,hold identity. True observed interruption permanently invalidates this incomplete attempt; move-away-and-return cannot recover credit. Unobserved changes cannot be inferred.",
+      "confirm(rt,token)": "Tick trusted producers first in consumer, capture final finite safe monotonic instant, revalidate after every external callback. Require current continuous3s gesture and existing exclusive1500ms native input lease, positive sequence and0<=startedAt<=lastAt<=now. Stale/future/overflow/rollback malformed input cannot heal.",
+      "commit internal": "Atomically stage target Sanity plus optional exact-one cross-store deletion, completedhold flag and immutable JSON-safe receipt; no user callbacks mid-transaction. Return receipt/event descriptors only. Root records exact command result before events/snapshot. Invalid/stale/unwritable context means zero heal/clear and no success.",
+      "snapshot/validateState": "Pure nullable/unavailable current-owner projections and detached saved-value consistency checks; no setup/reset/clock authority mutation, no capability minting. Irrelevant nonP91 fixtures should not acquire strict new module state or break unrelated views.",
+      "reset/restore": "Revoke opaque attempts/hold authority, never infer successful counseling from JSON. Persist committed player stats/statuses/retry receipts; no ability budget exists to replenish. Restore interrupts active gesture, completed command retry never heals again."
+    },
+    "dataPolicy": "Source tier facts and lock provenance frozen separately from named DEV policies above. Only root exposes tiers when complete actual consumers exist; stored read-only tiers are not public gameplay acceptance."
+  },
+  "exactOneAtomicStatusContract": {
+    "authoritativeStores": [
+      "rt.state.worldEffects.statuses",
+      "rt.state.statusCleanseItems.statuses"
+    ],
+    "eligibility": "Record subjectType player and subjectId exact current target; literal type fear or curse; existing authoritative phase and absolute expiry active at captured commit instant. Respect explicit same-room aliases/provenance; missing optional room metadata is not automatically foreign. Never select historical event/message, room/anchor status or unrelated actor.",
+    "identity": "Represent candidate by owning container/array plus exact current record identity/index, not a public ID/type label. Remove exactly one selected record across the two stores. Duplicate type/source bodies do not authorize broad deletion.",
+    "existingReuse": "Cleanse sourceStatuses at54 merges World then custom; activeStatuses/removeOne/removeStatus are private and provide pattern only. World endStatus at114 removes all matching records and cannot implement one-of-two-store semantics. No exported trusted shared atomic clear currently exists.",
+    "staging": "At final completion select current candidate and stage filtered replacement for that one owning array. Preflight target.sanity and relevant container property/array writability before any change; bind state/actor/target/hold/candidate/array references and primitive context across any callback. Do not require unmodified status arrays for entire3s merely to handle ordinary arrivals/expiry.",
+    "atomicity": "One committed transaction heals and clears at most1. If chosen record/container becomes stale/readonly before commit, do not partially heal or remove some other effect as a hidden fallback; reselect/revalidate at one trusted boundary or reject without changes. No incoming curse producer invoked for clearing, so D56/other first-hit passives are neither spent nor refreshed.",
+    "observerAndReceipt": "No external events between effect writes and completed/retry receipt. Pure inspection cannot consume ability or change status. After successful commit, caller ledgers first, then emits privacy-scoped descriptor/snapshot with live session checks.",
+    "checkpoint": "Save resulting normal arrays/player Sanity and typed bounded committed receipt keyed by actor/session/nativehold/command identity; pure validation at savedAt, no active hold recreated. JSON validation guarantees shape/consistency under trusted storage, not proof of original author."
+  },
+  "consumerIntegrationMustProve": [
+    "NewP91 registry/catalog/profile fixture and legitimate source tier1/2/3 selection; no XP generated or claimed earned campaign progress. Existing level5/10 lab tier controls may be used with actual available-tier gate; no client tier/class forgery.",
+    "Actual native per-actor target-hold routing and trustworthy dynamic teammate binding; current runtime.roleNode only handles fixedobjective mappings and noP91producer exists. Use Web thaw dynamic touch pattern without importing its unspecified duration, source phase or self-target policy.",
+    "Begin/renew/release/confirm/move/damage/disconnect/STOP/phase observers protect both actor and target, exact1499/1500 lease,2999/3000 source completion, actor FREE policy and recipient downed positive.",
+    "Both real stores clear exactly one and only current active fear/curse; no broad World.endStatus filter. No heal/clear on invalid context, no partial write after callbacks or readonly destinations.",
+    "Current-epoch actor commands; own private in-flight/receipt projection, raw opaque capability and other players private statuses withheld; authorized recipient may see own resulting Sanity/clear, no unnecessary third-party illness leak.",
+    "Lost-response replay/save/reload/reconnect and STOP do not repeat committed heal/clear or recreate active attempt. No per-round/per-haunt reset budget added. Actual emulatedphone/native command bothrooms remains necessary after integration."
+  ],
+  "boundedTestMatrix": [
+    "Bothrooms all3tiers exact2999/3000, valid ordinary advancing clock, Sanity cap100, one leader distinct teammate, repeat fresh gesture vs duplicate samehold/command.",
+    "T3 World-only/Custom-only/mixed fear+curse/multiple active records: exact one; no-status+30 policy, expired/stale-phase/foreign-subject ignored, panic untouched, Sanity100 still clears.",
+    "Connected downed recipient works without Health/revive; disconnected/moved/foreign target,self,wrongclass/tier/readonly actor/target and disabled actor reject or interrupt. Target FREE not invented prerequisite.",
+    "Native hold malformed negative/future timestamps/seq0, copied/replaced/expiredlease, target/actor/map/state/room/phase/reset callback changes produce no stale heal/clear; explicit invalidation then return stays invalid. Valid same-source unrelated monster movement does not cancel.",
+    "Cross-store candidate expiry/replacement during final clock selects current source-eligible record or heal-only policy; preflight readonly chosen store cannot partially heal. Unrelated status additions duringhold do not stale entireability.",
+    "Pure snapshot/validation no private clock/reset authority side effects; absent irrelevantstate staysabsent. Checkpoint/reconnect loses in-flight capability and preserves committed stats/retry idempotence.",
+    "Rootactualcommands/HTTPcurrentepoch/privacy/phone and adjacent existingprofession/status/ward regression afterintegration; preserve old evidence/artifacts."
+  ],
+  "gapsClassification": {
+    "sourceMechanics": "Allthree tier behaviors numerically specified; no source SPEC_BLOCK for deterministic order, no-status healing or choosing a documented DEV target proxy.",
+    "missingConsumers": "Dynamic trusted targethold, exact-one atomic both-store clear, registry/profile gating, checkpoint/retry/privacy/UI integration are PENDING_DEPENDENCY. Do not mark T3 impossible because private removeOne is not exported.",
+    "remainingSourceDocumentation": "Historical interfaith label question remains visible; no four alternative abilities supplied. Do not erase documented explicit300passive approval or manufacture label resolution."
+  },
+  "observedHashes": {
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "ops/haunt-build/reviews/terra-p010-faith-leader-selection.json": "4889cbbce717ff92bedef3dfa411d70817fab821fa76c8d5ae2a935bddea4d62",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "798ddca20bf12ad250e46d9e40c1e506a15e502d4d70da8eb6f6f0196370419d",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "58b73ac791f43f8fa8a0de71412468cd08ace771280a3f2d2c36a6ed08d26c4a",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "4bf45b5bd5bae9ac493272399941a1e759f8f48f9220f0252df69945b0fa9072",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "be5e433eb51d51a8d08a8a8e1b2c1256b7d62aea114c4e2ccf83b02b0bebdd60",
+    "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+    "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "a6cb4ab1492ddeb3ea40ebdac8526804e859127b272bc2d398539d9a8b9c8f1a",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "dd403f6fd3557aa8b09cdd84a6aaec5005ef816b6367c89a3a02bc09363f9509",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.cjs": "cdc46a1d0095943688f52fd4a545da4513c1170e07d23d57392a3185ce939b3e",
+    "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "919e8658a0d70496343c2a657f7d606eb81b36c51d527365ebf0e0b7c32e9dff"
+  },
+  "hashesAtSeal": {
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "ops/haunt-build/reviews/terra-p010-faith-leader-selection.json": "4889cbbce717ff92bedef3dfa411d70817fab821fa76c8d5ae2a935bddea4d62",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "798ddca20bf12ad250e46d9e40c1e506a15e502d4d70da8eb6f6f0196370419d",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "58b73ac791f43f8fa8a0de71412468cd08ace771280a3f2d2c36a6ed08d26c4a",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "4bf45b5bd5bae9ac493272399941a1e759f8f48f9220f0252df69945b0fa9072",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "be5e433eb51d51a8d08a8a8e1b2c1256b7d62aea114c4e2ccf83b02b0bebdd60",
+    "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs": "f37b3d954d178b6cfa05372e05b3b834b337b45f12cec7e669827440bf365670",
+    "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "a6cb4ab1492ddeb3ea40ebdac8526804e859127b272bc2d398539d9a8b9c8f1a",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "dd403f6fd3557aa8b09cdd84a6aaec5005ef816b6367c89a3a02bc09363f9509",
+    "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.cjs": "cdc46a1d0095943688f52fd4a545da4513c1170e07d23d57392a3185ce939b3e",
+    "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "919e8658a0d70496343c2a657f7d606eb81b36c51d527365ebf0e0b7c32e9dff"
+  },
+  "limits": [
+    "Read-only source/API report only; no gameplay tests or new module/runtime/catalog/queue/services/commit writes and no mechanics acceptance.",
+    "Root commit/broad verification runs independently; hashes are point-in-time source observations, not a global spanning execution claim.",
+    "No physicaltouch/AR/fullprofession/fullhaunt/fullroster/Grok/SYSTEM_VERIFIED claim."
+  ],
+  "changedReadSources": []
+}

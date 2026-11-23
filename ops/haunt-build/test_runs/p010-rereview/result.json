@@ -1,0 +1,30 @@
+{
+ "verdict": "CHANGES_REQUESTED",
+ "moduleSha256": "f96906658b1077fb75182f63aaf71505120f28db28d97cf0c7bbebc1d8a15121",
+ "commands": [
+  {"cmd": "node --test residual-probe.cjs original-probe.cjs profession-faith-leader.test.cjs (combined)", "pass": 73, "fail": 0},
+  {"cmd": "residual-probe.cjs", "pass": 14, "fail": 0},
+  {"cmd": "original-probe.cjs", "pass": 36, "fail": 0},
+  {"cmd": "profession-faith-leader.test.cjs", "pass": 23, "fail": 0},
+  {"cmd": "node --test ops/haunt-build/test_runs/p010-rereview/probe.cjs", "pass": 6, "fail": 2}
+ ],
+ "findings": [
+  {
+   "id": "RR-1",
+   "priority": "P1",
+   "problem": "begin() re-mints a fresh token for the SAME native hold (holdId/seq) after the module already revoked the earlier token for a >=1500ms renewal gap. The new auth takes lastAt/lastObservedAt from the current hold, so the permanently-invalidated gesture is revived and heals without continuous hold. Same via revoked-by-observe (F1b). Original Sol finding 4 fixed only for failed begin throws; successful re-begin after expiry/revoke is the same revival path.",
+   "reproduction": "node --test ops/haunt-build/test_runs/p010-rereview/probe.cjs (tests F1, F1b). F1: native hold start=1000; begin@1000; native renewal lastAt=2600 (gap 1600) at now=2600; begin again same ids -> returns new token; renew 3600; confirm@4000 commits (+30 sanity on b: 40 -> 70). F1b: observe@2500 returns false (revoked), set hold.lastAt=2500, begin again -> new token, renew 3500, confirm@4000 commits.",
+   "expected": "Once a gesture (actor,target,holdId,seq,startedAt) has been invalidated by lease gap/observe failure, begin() for the same identity must reject (e.g. remember dead commandIds per runtime until reset, or require a different holdId/seq), so a lapsed gesture cannot be resumed."
+  }
+ ],
+ "sourceChecks": [
+  "hold exactly 3000ms from hold.startedAt: 3999 -> false, 4000 -> commit (all tiers) PASS",
+  "amounts 10/20/30 by tier, caster sanity unchanged, no cost PASS",
+  "cap: 95+10 -> 100 restored 5; at 100 restored 0 and T3 still clears one status PASS",
+  "T3 clears exactly one fear OR curse (one of two present removed); T2 clears none; other player's status untouched PASS",
+  "lease gap sweep 1/1000/1499 survive, 1500/1501/10000 die; repeated observes without renewal die at +1500 and never extend PASS",
+  "finding 1 (native renewal continuity) fixed by mechanism PASS; finding 2 (throw cleanup full predicate incl target connected/role/room/lifecycle/hold delete) PASS; finding 3 reset at begin-first/begin-dup/observe/confirm callbacks PASS; finding 4 failed duplicate begin revokes PASS (but see RR-1 for successful re-begin)",
+  "begin rejects self, disconnected target/actor, downed actor, non-FL class, bad tier, different nodeRole anchor, target room mismatch, hold role/target mismatch, unknown target PASS; downed target allowed (per module/tests)",
+  "note, not a finding: module requires observation cadence <1500ms; unobserved but native-continuous renewals are conservatively rejected"
+ ]
+}

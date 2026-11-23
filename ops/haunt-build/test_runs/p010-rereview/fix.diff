@@ -1,0 +1,37 @@
+--- ops/haunt-build/test_runs/p010-rereview/module-before-fix.cjs	2026-11-22 18:22:57.717116400 -0800
++++ gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs	2026-11-22 18:22:47.377536600 -0800
+@@ -222,11 +222,12 @@
+ 
+ function attempts(rt) {
+   let current = RUNTIMES.get(rt);
+-  if (!current) { current = { byActor: new Map(), byCommand: new Map(), all: new Set() }; RUNTIMES.set(rt, current); }
++  if (!current) { current = { byActor: new Map(), byCommand: new Map(), all: new Set(), lapsed: new Set() }; RUNTIMES.set(rt, current); }
+   return current;
+ }
+ 
+-function invalidate(auth) { if (auth) auth.invalidated = true; }
++// A lapsed gesture identity stays dead until reset: begin() cannot resume it.
++function invalidate(auth) { if (!auth) return; auth.invalidated = true; if (!auth.completed) RUNTIMES.get(auth.rt)?.lapsed.add(auth.commandId); }
+ 
+ function clearAttempt(auth) {
+   if (!auth) return;
+@@ -293,8 +294,9 @@
+     const ledger = rt.state[STATE_KEY];
+     if (ledger !== undefined && (!validateLedger(ledger, ctx, startedNow) || ledger.receipts.some(x => x.commandId === id))) fail('Invalid state or already completed Pastoral Care hold');
+     const store = attempts(rt), existing = store.byCommand.get(id);
++    if (store.lapsed.has(id)) fail('Pastoral Care hold lapsed; start a new hold');
+     if (existing && matches(existing, rt, startedNow)) return existing.token;
+-    if (existing) { invalidate(existing); clearAttempt(existing); }
++    if (existing) { invalidate(existing); clearAttempt(existing); fail('Pastoral Care hold lapsed; start a new hold'); }
+     const prior = store.byActor.get(actorId);
+     if (prior) { invalidate(prior); clearAttempt(prior); }
+     const token = Object.freeze(Object.create(null));
+@@ -480,7 +482,7 @@
+   const store = RUNTIMES.get(rt);
+   if (store) {
+     for (const auth of store.all) invalidate(auth);
+-    store.all.clear(); store.byActor.clear(); store.byCommand.clear();
++    store.all.clear(); store.byActor.clear(); store.byCommand.clear(); store.lapsed.clear();
+   }
+   return true;
+ }

@@ -1,0 +1,10 @@
+{
+ "verdict": "ACCEPT",
+ "commands": [
+  "node --test ops/haunt-build/test_runs/p010-rereview/probe.cjs ops/haunt-build/test_runs/p010-arch-baseline/residual-probe.cjs ops/haunt-build/test_runs/p010-arch-baseline/original-probe.cjs gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs  => tests 81, pass 81, fail 0",
+  "node --test ops/haunt-build/test_runs/p010-retest2/probe.cjs => tests 9, pass 9, fail 0"
+ ],
+ "checked": ["live duplicate begin returns same token and still commits", "lapse then same holdId+seq rejected; new holdId or new seq works", "failed-begin lapse stays dead", "reset allows fresh gesture incl. same ids", "completed retries idempotent; completed token not lapsed by later interrupt; begin of completed id rejected", "other actor unaffected", "interrupt keeps ids dead, new seq works"],
+ "findings": [],
+ "notes": ["lapsed set is bounded only by reset(); grows by one commandId string per abandoned gesture within a session (500 abandoned gestures ran fine). Not a reproduced defect; low risk, optionally cap or clear on room change."]
+}

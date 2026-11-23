@@ -1,30 +1,22 @@
-# HAUNT full-roster local build
+# HAUNT full-roster build — checkpoint
 
-D56 typed curse consumer accepted: root307/307 including2emulatedphone coldload journeys; Terra original32/32, extended38/38, focused95/95. Scopedlocalcommit checks next. H010snapshot purity repair and I010nine-family repair pending; fullroster remains open.
+Updated 2026-11-22 ~19:30 PST by Claude (takeover lead). GPT history: `git log`, `refs/takeover/gpt-wip-20261122`, reviews/.
 
-Current 2026-11-22T08:28:52.808436+00:00: local Queen candidate591ab7a passed689 committed regression and18 emulated phone checks with unchanged sources; Sol201/201 scoped acceptance.232 historical phone artifacts restored exactly. Registry77types/104placements/38professions/12finale slices. D56 actual consumer next, H010/I010 isolated authors active.0 SYSTEM_VERIFIED; no persistent activation/push/physical-phone claim.
+- Branch `build/haunt-full-roster-20261121`, local only. GPT scheduler disabled (single writer).
+- Commits this campaign: `c0f88b3` H010 Dracula mirror (H6-01 D01/D02); `f3f2133` registry = manifest 105 professions / 315 tiers.
+- Last regression: 845/845 non-browser (`test_runs/preg-semantic-PqyA9A`); 24/24 emulated phone at the H010 tree (`test_runs/takeover-h010-phone-audMLO`). Browser runs overwrite historical artifacts in test_runs: back them up before a run and restore after (101 restored this session).
+- Registry tier status: 67 implemented, 20 partial, 15 blocked, 209 PENDING_DEPENDENCY (each lists the missing hook), 4 SPEC_BLOCKED (CEO scaling OPEN; Contractor 36 T3 "first hit" scope).
+- Missing-hook families (tier counts, overlapping): door/barricade/vent 71, reveal/marker 40, monster behavior 39, noise 28, Director Q&A 24, dodge/hit 22, coins/shop 19, revive 18, battery 10, capture 7, round charges 7, scare 4.
 
-Current 2026-11-22T07:20:11.308253+00:00: local candidate9f66ad8 adds P008 Fisherman T1/T2 and passes635 committed nonbrowser checks plus16 emulated phone checks with unchanged source.190 historical phone artifacts restored exactly. Registry77types/104placements/38professions/11finales. Root starts H009 Queen consumer; I009 D56 repair next.
+## In flight
+- P010 Faith Leader: repaired module passes 73/73 incl. Sol residual probes; fresh independent re-review running → `test_runs/p010-rereview/result.json`. Then runtime consumer.
 
-0 SYSTEM_VERIFIED. Grok ENV_BLOCKED; no push, persistent activation or physical-phone claim.
+## Next queue (queue.sqlite3; `python ops/haunt-build/campaign.py status`)
+1. `C-006-capture-scare-hooks` (READY): YouTuber 76, Photographer 79, Comedian 86. Shared `profession-event-hooks.cjs`; capture/scare producers in runtime.cjs owned by root.
+2. P010 consumer (after ACCEPT). P009 Therapist consumer. I011 D213/D227 author (Luna claim stale since GPT stopped; reclaim).
+3. Reveal and monster-behavior hook contracts (~79 tiers): needs a C-lane design of monster attention/ignore/decoy state first.
+4. Items: 280 S/E/COM IDs SPEC_BLOCKED (no effect text in masters); that needs Ian or the source author.
 
-Updated 2026-11-22T05:26:34.513398+00:00
+Gates: 0 SYSTEM_VERIFIED. Preview `APPROVAL_BLOCKED` (no persistent restart or public release). Grok reviewer ENV_BLOCKED; Claude Sonnet subagents are used for independent review instead.
 
-Committed candidate:36a00a96f386b9c1a0a02fbbbf8308a95b68236f (build/haunt-full-roster-20261121). P006 Hunter T1/T2 private trail consumer accepted by Sol and Terra. Actual committed regression:514/514 nonbrowser and8/8 emulated390px phone journeys; stable source hashes. Historical54 phone evidence files restored exactly.
-
-Committed registry70 item types/97 placements/36 classes/11 finales. Working P007 adds Programmer as37th class: T1/T2 darkness reduction, T3 battery pending. Actual consumer77/77focused pass; browser and independent consumer review in progress.
-
-I007 spatial module: five original defects and residual same-haunt reset defect repaired;83/83focused pass. Final independent acceptance required before root consumer. H009 Queen module: independent review reproduced exact1500ms lease-renewal continuity gap despite before/after observations; repair required before consumer. Broader remaining-profession eligibility audit assigned.
-
-0 SYSTEM_VERIFIED. Grok ENV_BLOCKED after three actual failed attempts. Full-roster earned completion, physical AR, persistent preview restart and public release remain unverified. Preserve unrelated files and sealed raw evidence.
-
-
-2026-11-22T05:43:31.760348+00:00 ? P007 local commit 7bd0d39077c5da0e405d5db3e30dd7509b1779c6: actual527/527 semantic and10/10 emulated phone checks PASS, unchanged source hashes. 71 historical evidence files restored exactly. I00783+12 and H00971+20 standalone independent acceptance sealed. Root starts I007 consumer; isolated I008 and P008 authors reserved. Public/persistent preview unchanged; Grok ENV_BLOCKED;0 SYSTEM_VERIFIED.
-
-## 2026-11-22 I007 consumer acceptance
-
-Five spatial DEV items passed150 focused tests,9 independent groups and2 emulated phone journeys;108 watched files unchanged. Source maps, all16 historical layout migrations and31 browser artifacts verified. Local commit preparation only;0 SYSTEM_VERIFIED, Grok ENV_BLOCKED, public and persistent preview unchanged. I008 and P008 repairs are frozen for independent review.
-
-I007 local candidate `ea63016` (implementation `7192fc6`) passed all564 committed nonbrowser tests and12 emulated phone checks with unchanged sources.102 historical evidence files restored exactly. One narrow advancing-clock test sweep was extended after the original563/564 run; strict thaw deadline remains unchanged. Registry75types/102placements/37classes/11finales. No push or persistent activation.
-
-I008 D202/D245 scopedactualconsumer accepted:191focused +12independent groups +2emulatedphone journeys;76watchedfiles unchanged and64browserartifacts verified. Localcommit ready. No fullroster/Grok/physicalphone/public activation claim.
+Resume: `cd D:/AR-Party-Horror && python ops/haunt-build/campaign.py status`, then read this file and CURRENT_STATE.md.

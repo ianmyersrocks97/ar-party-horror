@@ -1,0 +1,31 @@
+{
+  "task": "Audit next source-backed profession batch while existing Therapist trusted breather consumer remains pending. Prioritize FaithLeader P91 T1/T2 sourced teammate three-second hold sanity10/20, actual hold/target eligibility, root consumer contract. Read-only source/data/runtime audit, no guessedT3 rules.",
+  "recommendations": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Audit next source-backed profession batch while existing Therapist trusted breather consumer remains pending. Prioritize FaithLeader P91 T1/T2 sourced teammate three-second hold sanity10/20, actual hold/target eligibility, root consumer contract. Read-only source/data/runtime audit, no guessedT3 rules.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching (no match)\",\n    \"latencyMs\": 0.19579999893903732,\n    \"throughput\": \"5107 routes/s\"\n  },\n  \"matchedPattern\": \"no-match-default\",\n  \"matched\": false,\n  \"reason\": \"no-match-default\",\n  \"note\": \"No keyword or learned pattern matched.\",\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"frontend-task\",\n      \"score\": 0.2\n    },\n    {\n      \"pattern\": \"api-task\",\n      \"score\": 0.19\n    },\n    {\n      \"pattern\": \"memory-task\",\n      \"score\": 0.19\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"coder\",\n    \"confidence\": 0.3,\n    \"reason\": \"Nothing matched; default suggestion only. No keyword or learned pattern matched.\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"researcher\",\n      \"confidence\": 0.2,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.1,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": null,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"coder\",\n      \"researcher\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"sonnet\",\n  \"confidence\": 0.6931787682190534,\n  \"uncertainty\": 0,\n  \"complexity\": 0.42410588235294117,\n  \"reasoning\": \"Complexity: 42% | High-complexity indicators: audit | Confidence: 69% | Model: sonnet - Balanced capability and cost | Cost: 0.2x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"opus\",\n      \"score\": 0.6361588235294118\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.15178823529411767\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 114.00000005960464,\n  \"costMultiplier\": 0.2,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "actual": "Existing /root/robot_repair gpt-6.1-terra read-only source/API audit",
+  "fallback": "Reuse authorized idle worker with narrow evidence task; Sol will review source contract before authoring. No newprovider/spend."
+}
