@@ -1,9 +1,9 @@
 {
   "schema": "haunt-build/1",
-  "at": 1795337519.5147445,
+  "at": 1795341651.0192912,
   "root": "D:\\AR-Party-Horror",
   "branch": "build/haunt-full-roster-20261121",
-  "commit": "591ab7ae9226940f48780786426a901da78760bd",
+  "commit": "8226233c2614c7cc9a1976ac1477ae4341eae35b",
   "entries": [
     {
       "id": "D01",
@@ -45,9 +45,10 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 58
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
-      "implementation_ref": null,
+      "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D01",
       "runtime_id": "D01",
       "status": "DISCOVERED",
       "requirement_tests": [],
@@ -136,7 +137,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 59
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D02",
       "runtime_id": "D02",
@@ -227,7 +229,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 60
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D03",
@@ -318,7 +321,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 61
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D04",
       "runtime_id": "D04",
@@ -409,7 +413,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 62
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D05",
       "runtime_id": "D05",
@@ -500,7 +505,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 63
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D06",
@@ -591,7 +597,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 64
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D07",
@@ -682,7 +689,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 65
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D08",
       "runtime_id": "D08",
@@ -773,7 +781,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 66
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D09",
@@ -864,7 +873,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 67
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D10",
@@ -955,7 +965,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 68
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D11",
@@ -1046,7 +1057,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 69
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D12",
@@ -1137,7 +1149,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 70
         },
-        "status": "USER-LOCKED effect; remaining fields DRAFT"
+        "status": "USER-LOCKED effect; remaining fields DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D13",
@@ -1228,7 +1241,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 71
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D14",
       "runtime_id": "D14",
@@ -1319,7 +1333,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 72
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D15",
@@ -1410,7 +1425,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 73
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D16",
@@ -1501,7 +1517,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 74
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D17",
@@ -1592,7 +1609,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 75
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D18",
       "runtime_id": "D18",
@@ -1683,7 +1701,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 76
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D19",
       "runtime_id": "D19",
@@ -1774,7 +1793,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 77
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D20",
@@ -1865,7 +1885,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 78
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D21",
       "runtime_id": "D21",
@@ -1956,7 +1977,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 79
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D22",
@@ -2047,7 +2069,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 80
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D23",
       "runtime_id": "D23",
@@ -2138,7 +2161,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 81
         },
-        "status": "USER-LOCKED effect; remaining fields DRAFT"
+        "status": "USER-LOCKED effect; remaining fields DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D24",
@@ -2229,7 +2253,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 82
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D25",
       "runtime_id": "D25",
@@ -2320,7 +2345,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 83
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D26",
@@ -2411,7 +2437,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 84
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D27",
@@ -2502,7 +2529,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 85
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D28",
@@ -2593,7 +2621,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 86
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D29",
@@ -2684,7 +2713,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 87
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D30",
@@ -2775,7 +2805,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 88
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D31",
@@ -2866,7 +2897,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 89
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D32",
@@ -2957,7 +2989,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 90
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D33",
       "runtime_id": "D33",
@@ -3048,7 +3081,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 91
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D34",
@@ -3139,7 +3173,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 92
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D35",
@@ -3230,7 +3265,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 93
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D36",
@@ -3321,7 +3357,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 94
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D37",
@@ -3412,7 +3449,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 95
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D38",
@@ -3503,7 +3541,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 96
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D39",
@@ -3594,7 +3633,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 97
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D40",
@@ -3685,7 +3725,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 98
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D41",
@@ -3776,7 +3817,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 99
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D42",
@@ -3867,7 +3909,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 100
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D43",
@@ -3958,7 +4001,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 101
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D44",
@@ -4049,7 +4093,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 102
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D45",
@@ -4140,7 +4185,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 103
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D46",
       "runtime_id": "D46",
@@ -4231,7 +4277,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 104
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D47",
@@ -4322,7 +4369,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 105
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D48",
       "runtime_id": "D48",
@@ -4413,7 +4461,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 106
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D49",
@@ -4504,7 +4553,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 107
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D50",
@@ -4595,7 +4645,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 108
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D51",
@@ -4686,7 +4737,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 109
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D52",
       "runtime_id": "D52",
@@ -4777,7 +4829,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 110
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D53",
@@ -4868,7 +4921,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 111
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D54",
@@ -4959,7 +5013,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 112
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D55",
@@ -5050,7 +5105,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 113
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D56",
       "runtime_id": "D56",
@@ -5141,7 +5197,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 114
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D57",
@@ -5232,7 +5289,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 115
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D58",
@@ -5323,7 +5381,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 116
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D59",
@@ -5414,7 +5473,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 117
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D60",
@@ -5505,7 +5565,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 118
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D61",
@@ -5596,7 +5657,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 119
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D62",
@@ -5687,7 +5749,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 120
         },
-        "status": "USER-LOCKED effect; remaining fields DRAFT"
+        "status": "USER-LOCKED effect; remaining fields DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D63",
@@ -5778,7 +5841,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 121
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D64",
@@ -5869,7 +5933,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 122
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D65",
@@ -5960,7 +6025,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 123
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D66",
@@ -6051,7 +6117,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 124
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D67",
       "runtime_id": "D67",
@@ -6142,7 +6209,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 125
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D68",
@@ -6233,7 +6301,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 126
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D69",
@@ -6324,7 +6393,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 127
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D70",
       "runtime_id": "D70",
@@ -6415,7 +6485,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 128
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D71",
@@ -6506,7 +6577,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 129
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D72",
       "runtime_id": "D72",
@@ -6597,7 +6669,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 130
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D73",
@@ -6688,7 +6761,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 131
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D74",
       "runtime_id": "D74",
@@ -6779,7 +6853,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 132
         },
-        "status": "USER-LOCKED effect; remaining fields DRAFT"
+        "status": "USER-LOCKED effect; remaining fields DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D75",
@@ -6870,7 +6945,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 133
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D76",
@@ -6961,7 +7037,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 134
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D77",
       "runtime_id": "D77",
@@ -7052,7 +7129,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 135
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D78",
       "runtime_id": "D78",
@@ -7143,7 +7221,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 136
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D79",
@@ -7234,7 +7313,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 137
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D80",
@@ -7325,7 +7405,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 138
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D81",
@@ -7416,7 +7497,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 139
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D82",
@@ -7507,7 +7589,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 140
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D83",
@@ -7598,7 +7681,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 141
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D84",
@@ -7689,7 +7773,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 142
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D85",
@@ -7780,7 +7865,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 143
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D86",
       "runtime_id": "D86",
@@ -7871,7 +7957,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 144
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D87",
@@ -7962,7 +8049,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 145
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D88",
       "runtime_id": "D88",
@@ -8053,7 +8141,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 146
         },
-        "status": "USER-LOCKED effect; remaining fields DRAFT"
+        "status": "USER-LOCKED effect; remaining fields DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D89",
@@ -8144,7 +8233,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 147
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D90",
@@ -8235,7 +8325,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 148
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D91",
@@ -8326,7 +8417,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 149
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D92",
       "runtime_id": "D92",
@@ -8417,7 +8509,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 150
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D93",
       "runtime_id": "D93",
@@ -8508,7 +8601,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 151
         },
-        "status": "USER-LOCKED effect; remaining fields DRAFT"
+        "status": "USER-LOCKED effect; remaining fields DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D94",
@@ -8599,7 +8693,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 152
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D95",
       "runtime_id": "D95",
@@ -8690,7 +8785,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 153
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D96",
       "runtime_id": "D96",
@@ -8781,7 +8877,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 154
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D97",
@@ -8872,7 +8969,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 155
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D98",
@@ -8963,7 +9061,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 156
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D99",
@@ -9054,7 +9153,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 157
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D100",
       "runtime_id": "D100",
@@ -9145,7 +9245,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 158
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D101",
@@ -9236,7 +9337,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 159
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D102",
@@ -9327,7 +9429,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 160
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D103",
@@ -9418,7 +9521,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 161
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D104",
@@ -9509,7 +9613,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 162
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D105",
@@ -9600,7 +9705,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 163
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D106",
@@ -9691,7 +9797,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 164
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D107",
@@ -9782,7 +9889,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 165
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D108",
@@ -9873,7 +9981,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 166
         },
-        "status": "USER-LOCKED effect; remaining fields DRAFT"
+        "status": "USER-LOCKED effect; remaining fields DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D109",
@@ -9964,7 +10073,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 167
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D110",
       "runtime_id": "D110",
@@ -10055,7 +10165,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 168
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D111",
@@ -10146,7 +10257,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 169
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D112",
@@ -10237,7 +10349,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 170
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D113",
@@ -10328,7 +10441,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 171
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D114",
@@ -10419,7 +10533,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 172
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D115",
@@ -10510,7 +10625,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 173
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D116",
@@ -10601,7 +10717,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 174
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D117",
@@ -10692,7 +10809,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 175
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D118",
@@ -10783,7 +10901,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 176
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D119",
@@ -10874,7 +10993,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 177
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D120",
@@ -10965,7 +11085,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 178
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D121",
@@ -11056,7 +11177,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 179
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D122",
@@ -11147,7 +11269,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 180
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D123",
@@ -11238,7 +11361,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 181
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D124",
@@ -11329,7 +11453,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 182
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D125",
@@ -11420,7 +11545,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 183
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D126",
@@ -11511,7 +11637,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 184
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D127",
@@ -11602,7 +11729,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 185
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D128",
       "runtime_id": "D128",
@@ -11693,7 +11821,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 186
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D129",
       "runtime_id": "D129",
@@ -11784,7 +11913,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 187
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D130",
@@ -11875,7 +12005,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 188
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D131",
@@ -11966,7 +12097,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 189
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D132",
@@ -12057,7 +12189,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 190
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D133",
@@ -12148,7 +12281,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 191
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D134",
@@ -12239,7 +12373,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 192
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D135",
@@ -12330,7 +12465,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 193
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D136",
       "runtime_id": "D136",
@@ -12421,7 +12557,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 194
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D137",
@@ -12512,7 +12649,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 195
         },
-        "status": "USER-LOCKED effect; remaining fields DRAFT"
+        "status": "USER-LOCKED effect; remaining fields DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D138",
@@ -12603,7 +12741,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 196
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D139",
@@ -12694,7 +12833,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 197
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D140",
@@ -12785,7 +12925,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 198
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D141",
@@ -12876,7 +13017,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 199
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D142",
@@ -12967,7 +13109,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 200
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D143",
@@ -13058,7 +13201,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 201
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D144",
@@ -13149,7 +13293,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 202
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D145",
@@ -13240,7 +13385,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 203
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D146",
@@ -13331,7 +13477,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 204
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D147",
       "runtime_id": "D147",
@@ -13422,7 +13569,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 205
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D148",
@@ -13513,7 +13661,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 206
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D149",
       "runtime_id": "D149",
@@ -13604,7 +13753,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 207
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D150",
       "runtime_id": "D150",
@@ -13695,7 +13845,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 208
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D151",
@@ -13786,7 +13937,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 209
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D152",
@@ -13877,7 +14029,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 210
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D153",
       "runtime_id": "D153",
@@ -13968,7 +14121,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 211
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D154",
@@ -14059,7 +14213,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 212
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D155",
@@ -14150,7 +14305,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 213
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D156",
@@ -14241,7 +14397,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 214
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D157",
@@ -14332,7 +14489,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 215
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D158",
@@ -14423,7 +14581,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 216
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D159",
@@ -14514,7 +14673,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 217
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D160",
@@ -14605,7 +14765,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 218
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D161",
@@ -14696,7 +14857,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 219
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D162",
@@ -14787,7 +14949,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 220
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D163",
       "runtime_id": "D163",
@@ -14878,7 +15041,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 221
         },
-        "status": "USER-LOCKED effect; remaining fields DRAFT"
+        "status": "USER-LOCKED effect; remaining fields DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D164",
@@ -14969,7 +15133,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 222
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D165",
@@ -15060,7 +15225,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 223
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D166",
@@ -15151,7 +15317,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 224
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D167",
@@ -15242,7 +15409,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 225
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D168",
@@ -15333,7 +15501,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 226
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D169",
       "runtime_id": "D169",
@@ -15424,7 +15593,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 227
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D170",
       "runtime_id": "D170",
@@ -15515,7 +15685,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 228
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D171",
@@ -15606,7 +15777,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 229
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D172",
       "runtime_id": "D172",
@@ -15697,7 +15869,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 230
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D173",
@@ -15788,7 +15961,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 231
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D174",
@@ -15879,7 +16053,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 232
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D175",
       "runtime_id": "D175",
@@ -15970,7 +16145,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 233
         },
-        "status": "USER-LOCKED effect; remaining fields DRAFT"
+        "status": "USER-LOCKED effect; remaining fields DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D176",
@@ -16061,7 +16237,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 234
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D177",
@@ -16152,7 +16329,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 235
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D178",
@@ -16243,7 +16421,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 236
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D179",
       "runtime_id": "D179",
@@ -16334,7 +16513,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 237
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D180",
@@ -16425,7 +16605,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 238
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D181",
       "runtime_id": "D181",
@@ -16516,7 +16697,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 239
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D182",
@@ -16607,7 +16789,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 240
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D183",
       "runtime_id": "D183",
@@ -16698,7 +16881,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 241
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D184",
@@ -16789,7 +16973,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 242
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D185",
@@ -16880,7 +17065,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 243
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D186",
@@ -16971,7 +17157,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 244
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D187",
       "runtime_id": "D187",
@@ -17062,7 +17249,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 245
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D188",
@@ -17153,7 +17341,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 246
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D189",
@@ -17244,7 +17433,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 247
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D190",
@@ -17335,7 +17525,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 248
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D191",
@@ -17426,7 +17617,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 249
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D192",
@@ -17517,7 +17709,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 250
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D193",
@@ -17608,7 +17801,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 251
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D194",
@@ -17699,7 +17893,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 252
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D195",
@@ -17790,7 +17985,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 253
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D196",
@@ -17881,7 +18077,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 254
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D197",
@@ -17972,7 +18169,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 255
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D198",
       "runtime_id": "D198",
@@ -18063,7 +18261,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 256
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D199",
       "runtime_id": "D199",
@@ -18154,7 +18353,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 257
         },
-        "status": "DRAFT proposal"
+        "status": "DRAFT proposal",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D200",
@@ -18255,7 +18455,8 @@
           "id": "D201",
           "sourceReference": "new-beliefs-master L48"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D201",
@@ -18361,7 +18562,8 @@
           "id": "D202",
           "sourceReference": "new-beliefs-master L49"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D202",
       "runtime_id": "D202",
@@ -18467,9 +18669,10 @@
           "id": "D203",
           "sourceReference": "new-beliefs-master L50"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
-      "implementation_ref": null,
+      "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D203",
       "runtime_id": "D203",
       "status": "DISCOVERED",
       "requirement_tests": [],
@@ -18573,7 +18776,8 @@
           "id": "D204",
           "sourceReference": "new-beliefs-master L51"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D204",
       "runtime_id": "D204",
@@ -18679,7 +18883,8 @@
           "id": "D205",
           "sourceReference": "new-beliefs-master L52"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D205",
@@ -18785,7 +18990,8 @@
           "id": "D206",
           "sourceReference": "new-beliefs-master L53"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D206",
       "runtime_id": "D206",
@@ -18891,7 +19097,8 @@
           "id": "D207",
           "sourceReference": "new-beliefs-master L54"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D207",
@@ -18997,7 +19204,8 @@
           "id": "D208",
           "sourceReference": "new-beliefs-master L55"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D208",
       "runtime_id": "D208",
@@ -19103,7 +19311,8 @@
           "id": "D209",
           "sourceReference": "new-beliefs-master L56; weapons-master §21 cross-ref"
         },
-        "status": "LOCKED MECHANIC; SOME DETAILS DRAFT"
+        "status": "LOCKED MECHANIC; SOME DETAILS DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D209",
       "runtime_id": "D209",
@@ -19209,7 +19418,8 @@
           "id": "D210",
           "sourceReference": "new-beliefs-master L57 + flag note above L57"
         },
-        "status": "LOCKED MECHANIC; SOME DETAILS DRAFT"
+        "status": "LOCKED MECHANIC; SOME DETAILS DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D210",
@@ -19315,7 +19525,8 @@
           "id": "D211",
           "sourceReference": "new-beliefs-master L114"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D211",
       "runtime_id": "D211",
@@ -19421,7 +19632,8 @@
           "id": "D212",
           "sourceReference": "new-beliefs-master L115"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D212",
       "runtime_id": "D212",
@@ -19527,7 +19739,8 @@
           "id": "D213",
           "sourceReference": "new-beliefs-master L116"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D213",
@@ -19633,7 +19846,8 @@
           "id": "D214",
           "sourceReference": "new-beliefs-master L117"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D214",
@@ -19739,7 +19953,8 @@
           "id": "D215",
           "sourceReference": "new-beliefs-master L118"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D215",
@@ -19845,7 +20060,8 @@
           "id": "D216",
           "sourceReference": "new-beliefs-master L119"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D216",
       "runtime_id": "D216",
@@ -19951,7 +20167,8 @@
           "id": "D217",
           "sourceReference": "new-beliefs-master L120"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D217",
@@ -20057,7 +20274,8 @@
           "id": "D218",
           "sourceReference": "new-beliefs-master L121"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D218",
       "runtime_id": "D218",
@@ -20163,7 +20381,8 @@
           "id": "D219",
           "sourceReference": "new-beliefs-master L122"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D219",
@@ -20269,7 +20488,8 @@
           "id": "D220",
           "sourceReference": "new-beliefs-master L123"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D220",
@@ -20375,7 +20595,8 @@
           "id": "D221",
           "sourceReference": "new-beliefs-master L192"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D221",
       "runtime_id": "D221",
@@ -20481,7 +20702,8 @@
           "id": "D222",
           "sourceReference": "new-beliefs-master L193"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D222",
@@ -20587,7 +20809,8 @@
           "id": "D223",
           "sourceReference": "new-beliefs-master L194"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D223",
@@ -20693,7 +20916,8 @@
           "id": "D224",
           "sourceReference": "new-beliefs-master L195"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D224",
@@ -20799,7 +21023,8 @@
           "id": "D225",
           "sourceReference": "new-beliefs-master L196"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D225",
@@ -20905,7 +21130,8 @@
           "id": "D226",
           "sourceReference": "new-beliefs-master L197"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D226",
@@ -21011,7 +21237,8 @@
           "id": "D227",
           "sourceReference": "new-beliefs-master L198"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D227",
@@ -21117,7 +21344,8 @@
           "id": "D228",
           "sourceReference": "new-beliefs-master L199"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D228",
       "runtime_id": "D228",
@@ -21223,7 +21451,8 @@
           "id": "D229",
           "sourceReference": "new-beliefs-master L200"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D229",
@@ -21329,7 +21558,8 @@
           "id": "D230",
           "sourceReference": "new-beliefs-master L201"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D230",
@@ -21435,7 +21665,8 @@
           "id": "D231",
           "sourceReference": "new-beliefs-master L255"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D231",
       "runtime_id": "D231",
@@ -21541,7 +21772,8 @@
           "id": "D232",
           "sourceReference": "new-beliefs-master L256"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D232",
@@ -21647,7 +21879,8 @@
           "id": "D233",
           "sourceReference": "new-beliefs-master L257"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D233",
       "runtime_id": "D233",
@@ -21753,7 +21986,8 @@
           "id": "D234",
           "sourceReference": "new-beliefs-master L258"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D234",
       "runtime_id": "D234",
@@ -21859,7 +22093,8 @@
           "id": "D235",
           "sourceReference": "new-beliefs-master L259"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D235",
@@ -21965,7 +22200,8 @@
           "id": "D236",
           "sourceReference": "new-beliefs-master L260"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D236",
@@ -22071,7 +22307,8 @@
           "id": "D237",
           "sourceReference": "new-beliefs-master L261"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D237",
@@ -22177,7 +22414,8 @@
           "id": "D238",
           "sourceReference": "new-beliefs-master L262"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D238",
       "runtime_id": "D238",
@@ -22283,7 +22521,8 @@
           "id": "D239",
           "sourceReference": "new-beliefs-master L263"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D239",
       "runtime_id": "D239",
@@ -22389,7 +22628,8 @@
           "id": "D240",
           "sourceReference": "new-beliefs-master L264"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D240",
       "runtime_id": "D240",
@@ -22495,7 +22735,8 @@
           "id": "D289",
           "sourceReference": "weapon-gap §07M + summary table; STANDS per decisions L204, crafting §5.3"
         },
-        "status": "DRAFT; STANDS"
+        "status": "DRAFT; STANDS",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D289",
@@ -22601,7 +22842,8 @@
           "id": "D290",
           "sourceReference": "crafting §5.1 + §3A row 05P; decisions L202"
         },
-        "status": "PROPOSED"
+        "status": "PROPOSED",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D290",
@@ -22707,7 +22949,8 @@
           "id": "D291",
           "sourceReference": "crafting §5.2 + §3A row 06P; decisions L203"
         },
-        "status": "PROPOSED"
+        "status": "PROPOSED",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D291",
@@ -22813,7 +23056,8 @@
           "id": "D292",
           "sourceReference": "new-beliefs-master L127–L136"
         },
-        "status": "LOCKED MECHANIC; SOME DETAILS DRAFT"
+        "status": "LOCKED MECHANIC; SOME DETAILS DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D292",
@@ -22919,7 +23163,8 @@
           "id": "D293",
           "sourceReference": "new-beliefs-master L127–L134"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D293",
@@ -23015,7 +23260,8 @@
           "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
           "line": 258
         },
-        "status": "DRAFT numbers; locked concept"
+        "status": "DRAFT numbers; locked concept",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D294",
@@ -23111,7 +23357,8 @@
           "id": "D241",
           "sourceReference": "new-beliefs-master L336"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D241",
@@ -23212,7 +23459,8 @@
           "id": "D242",
           "sourceReference": "new-beliefs-master L337"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D242",
       "runtime_id": "D242",
@@ -23313,7 +23561,8 @@
           "id": "D243",
           "sourceReference": "new-beliefs-master L338"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D243",
@@ -23414,7 +23663,8 @@
           "id": "D244",
           "sourceReference": "new-beliefs-master L339"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D244",
       "runtime_id": "D244",
@@ -23515,7 +23765,8 @@
           "id": "D245",
           "sourceReference": "new-beliefs-master L340"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D245",
       "runtime_id": "D245",
@@ -23616,7 +23867,8 @@
           "id": "D246",
           "sourceReference": "new-beliefs-master L341"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D246",
       "runtime_id": "D246",
@@ -23717,7 +23969,8 @@
           "id": "D247",
           "sourceReference": "new-beliefs-master L342"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D247",
@@ -23818,7 +24071,8 @@
           "id": "D248",
           "sourceReference": "new-beliefs-master L343"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D248",
       "runtime_id": "D248",
@@ -23919,7 +24173,8 @@
           "id": "D249",
           "sourceReference": "new-beliefs-master L344"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D249",
       "runtime_id": "D249",
@@ -24020,7 +24275,8 @@
           "id": "D250",
           "sourceReference": "new-beliefs-master L345"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D250",
       "runtime_id": "D250",
@@ -24121,7 +24377,8 @@
           "id": "D251",
           "sourceReference": "new-beliefs-master L416"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D251",
@@ -24222,7 +24479,8 @@
           "id": "D252",
           "sourceReference": "new-beliefs-master L417"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D252",
@@ -24323,7 +24581,8 @@
           "id": "D253",
           "sourceReference": "new-beliefs-master L418"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D253",
@@ -24424,7 +24683,8 @@
           "id": "D254",
           "sourceReference": "new-beliefs-master L419"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D254",
@@ -24525,7 +24785,8 @@
           "id": "D255",
           "sourceReference": "new-beliefs-master L420"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D255",
       "runtime_id": "D255",
@@ -24626,7 +24887,8 @@
           "id": "D256",
           "sourceReference": "new-beliefs-master L421"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D256",
@@ -24727,7 +24989,8 @@
           "id": "D257",
           "sourceReference": "new-beliefs-master L422"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D257",
@@ -24828,7 +25091,8 @@
           "id": "D258",
           "sourceReference": "new-beliefs-master L423"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D258",
       "runtime_id": "D258",
@@ -24929,9 +25193,10 @@
           "id": "D259",
           "sourceReference": "new-beliefs-master L424"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
-      "implementation_ref": null,
+      "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D259",
       "runtime_id": "D259",
       "status": "DISCOVERED",
       "requirement_tests": [],
@@ -25030,7 +25295,8 @@
           "id": "D260",
           "sourceReference": "new-beliefs-master L425"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D260",
@@ -25103,7 +25369,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S01",
       "status": "SPEC_BLOCKED",
@@ -25128,7 +25396,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S02",
       "status": "SPEC_BLOCKED",
@@ -25153,7 +25423,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S03",
       "status": "SPEC_BLOCKED",
@@ -25178,7 +25450,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S04",
       "status": "SPEC_BLOCKED",
@@ -25203,7 +25477,9 @@
       "assigned_stream": "I",
       "design_status": "PROPOSED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S05",
       "status": "SPEC_BLOCKED",
@@ -25228,7 +25504,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S06",
       "status": "SPEC_BLOCKED",
@@ -25253,7 +25531,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S07",
       "status": "SPEC_BLOCKED",
@@ -25278,7 +25558,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S08",
       "status": "SPEC_BLOCKED",
@@ -25303,7 +25585,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S09",
       "status": "SPEC_BLOCKED",
@@ -25328,7 +25612,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S10",
       "status": "SPEC_BLOCKED",
@@ -25353,7 +25639,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S11",
       "status": "SPEC_BLOCKED",
@@ -25378,7 +25666,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S12",
       "status": "SPEC_BLOCKED",
@@ -25403,7 +25693,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S13",
       "status": "SPEC_BLOCKED",
@@ -25428,7 +25720,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S14",
       "status": "SPEC_BLOCKED",
@@ -25453,7 +25747,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S15",
       "status": "SPEC_BLOCKED",
@@ -25478,7 +25774,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S16",
       "status": "SPEC_BLOCKED",
@@ -25503,7 +25801,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S17",
       "status": "SPEC_BLOCKED",
@@ -25528,7 +25828,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S18",
       "status": "SPEC_BLOCKED",
@@ -25553,7 +25855,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S19",
       "status": "SPEC_BLOCKED",
@@ -25578,7 +25882,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S20",
       "status": "SPEC_BLOCKED",
@@ -25603,7 +25909,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S21",
       "status": "SPEC_BLOCKED",
@@ -25628,7 +25936,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S22",
       "status": "SPEC_BLOCKED",
@@ -25653,7 +25963,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S23",
       "status": "SPEC_BLOCKED",
@@ -25678,7 +25990,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S24",
       "status": "SPEC_BLOCKED",
@@ -25703,7 +26017,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S25",
       "status": "SPEC_BLOCKED",
@@ -25728,7 +26044,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S26",
       "status": "SPEC_BLOCKED",
@@ -25753,7 +26071,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S27",
       "status": "SPEC_BLOCKED",
@@ -25778,7 +26098,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S28",
       "status": "SPEC_BLOCKED",
@@ -25803,7 +26125,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S29",
       "status": "SPEC_BLOCKED",
@@ -25828,7 +26152,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S30",
       "status": "SPEC_BLOCKED",
@@ -25853,7 +26179,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S31",
       "status": "SPEC_BLOCKED",
@@ -25878,7 +26206,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S32",
       "status": "SPEC_BLOCKED",
@@ -25903,7 +26233,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S33",
       "status": "SPEC_BLOCKED",
@@ -25928,7 +26260,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S34",
       "status": "SPEC_BLOCKED",
@@ -25953,7 +26287,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S35",
       "status": "SPEC_BLOCKED",
@@ -25978,7 +26314,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S36",
       "status": "SPEC_BLOCKED",
@@ -26003,7 +26341,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S37",
       "status": "SPEC_BLOCKED",
@@ -26028,7 +26368,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S38",
       "status": "SPEC_BLOCKED",
@@ -26053,7 +26395,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S39",
       "status": "SPEC_BLOCKED",
@@ -26078,7 +26422,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S40",
       "status": "SPEC_BLOCKED",
@@ -26103,7 +26449,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S41",
       "status": "SPEC_BLOCKED",
@@ -26128,7 +26476,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S42",
       "status": "SPEC_BLOCKED",
@@ -26153,7 +26503,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S43",
       "status": "SPEC_BLOCKED",
@@ -26178,7 +26530,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S44",
       "status": "SPEC_BLOCKED",
@@ -26203,7 +26557,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S45",
       "status": "SPEC_BLOCKED",
@@ -26228,7 +26584,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S46",
       "status": "SPEC_BLOCKED",
@@ -26253,7 +26611,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S47",
       "status": "SPEC_BLOCKED",
@@ -26278,7 +26638,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S48",
       "status": "SPEC_BLOCKED",
@@ -26303,7 +26665,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S49",
       "status": "SPEC_BLOCKED",
@@ -26328,7 +26692,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S50",
       "status": "SPEC_BLOCKED",
@@ -26353,7 +26719,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S51",
       "status": "SPEC_BLOCKED",
@@ -26378,7 +26746,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S52",
       "status": "SPEC_BLOCKED",
@@ -26403,7 +26773,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S53",
       "status": "SPEC_BLOCKED",
@@ -26428,7 +26800,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S54",
       "status": "SPEC_BLOCKED",
@@ -26453,7 +26827,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S55",
       "status": "SPEC_BLOCKED",
@@ -26478,7 +26854,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S56",
       "status": "SPEC_BLOCKED",
@@ -26503,7 +26881,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S57",
       "status": "SPEC_BLOCKED",
@@ -26528,7 +26908,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S58",
       "status": "SPEC_BLOCKED",
@@ -26553,7 +26935,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S59",
       "status": "SPEC_BLOCKED",
@@ -26578,7 +26962,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S60",
       "status": "SPEC_BLOCKED",
@@ -26603,7 +26989,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S61",
       "status": "SPEC_BLOCKED",
@@ -26628,7 +27016,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S62",
       "status": "SPEC_BLOCKED",
@@ -26653,7 +27043,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S63",
       "status": "SPEC_BLOCKED",
@@ -26678,7 +27070,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S64",
       "status": "SPEC_BLOCKED",
@@ -26703,7 +27097,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S65",
       "status": "SPEC_BLOCKED",
@@ -26728,7 +27124,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S66",
       "status": "SPEC_BLOCKED",
@@ -26753,7 +27151,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S67",
       "status": "SPEC_BLOCKED",
@@ -26778,7 +27178,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S68",
       "status": "SPEC_BLOCKED",
@@ -26803,7 +27205,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S69",
       "status": "SPEC_BLOCKED",
@@ -26828,7 +27232,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S70",
       "status": "SPEC_BLOCKED",
@@ -26853,7 +27259,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S71",
       "status": "SPEC_BLOCKED",
@@ -26878,7 +27286,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S72",
       "status": "SPEC_BLOCKED",
@@ -26903,7 +27313,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S73",
       "status": "SPEC_BLOCKED",
@@ -26928,7 +27340,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S74",
       "status": "SPEC_BLOCKED",
@@ -26953,7 +27367,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S75",
       "status": "SPEC_BLOCKED",
@@ -26978,7 +27394,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S76",
       "status": "SPEC_BLOCKED",
@@ -27003,7 +27421,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S77",
       "status": "SPEC_BLOCKED",
@@ -27028,7 +27448,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S78",
       "status": "SPEC_BLOCKED",
@@ -27053,7 +27475,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S79",
       "status": "SPEC_BLOCKED",
@@ -27078,7 +27502,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S80",
       "status": "SPEC_BLOCKED",
@@ -27103,7 +27529,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S81",
       "status": "SPEC_BLOCKED",
@@ -27128,7 +27556,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S82",
       "status": "SPEC_BLOCKED",
@@ -27153,7 +27583,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S83",
       "status": "SPEC_BLOCKED",
@@ -27178,7 +27610,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S84",
       "status": "SPEC_BLOCKED",
@@ -27203,7 +27637,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S85",
       "status": "SPEC_BLOCKED",
@@ -27228,7 +27664,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S86",
       "status": "SPEC_BLOCKED",
@@ -27253,7 +27691,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S87",
       "status": "SPEC_BLOCKED",
@@ -27278,7 +27718,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S88",
       "status": "SPEC_BLOCKED",
@@ -27303,7 +27745,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S89",
       "status": "SPEC_BLOCKED",
@@ -27328,7 +27772,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S90",
       "status": "SPEC_BLOCKED",
@@ -27353,7 +27799,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S91",
       "status": "SPEC_BLOCKED",
@@ -27378,7 +27826,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S92",
       "status": "SPEC_BLOCKED",
@@ -27403,7 +27853,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S93",
       "status": "SPEC_BLOCKED",
@@ -27428,7 +27880,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S94",
       "status": "SPEC_BLOCKED",
@@ -27453,7 +27907,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S95",
       "status": "SPEC_BLOCKED",
@@ -27478,7 +27934,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S96",
       "status": "SPEC_BLOCKED",
@@ -27503,7 +27961,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S97",
       "status": "SPEC_BLOCKED",
@@ -27528,7 +27988,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S98",
       "status": "SPEC_BLOCKED",
@@ -27553,7 +28015,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S99",
       "status": "SPEC_BLOCKED",
@@ -27578,7 +28042,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S100",
       "status": "SPEC_BLOCKED",
@@ -27603,7 +28069,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S101",
       "status": "SPEC_BLOCKED",
@@ -27628,7 +28096,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S102",
       "status": "SPEC_BLOCKED",
@@ -27653,7 +28123,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S103",
       "status": "SPEC_BLOCKED",
@@ -27678,7 +28150,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S104",
       "status": "SPEC_BLOCKED",
@@ -27703,7 +28177,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S105",
       "status": "SPEC_BLOCKED",
@@ -27728,7 +28204,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S106",
       "status": "SPEC_BLOCKED",
@@ -27753,7 +28231,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S107",
       "status": "SPEC_BLOCKED",
@@ -27778,7 +28258,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S108",
       "status": "SPEC_BLOCKED",
@@ -27803,7 +28285,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S109",
       "status": "SPEC_BLOCKED",
@@ -27828,7 +28312,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S110",
       "status": "SPEC_BLOCKED",
@@ -27853,7 +28339,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S111",
       "status": "SPEC_BLOCKED",
@@ -27878,7 +28366,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S112",
       "status": "SPEC_BLOCKED",
@@ -27903,7 +28393,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S113",
       "status": "SPEC_BLOCKED",
@@ -27928,7 +28420,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S114",
       "status": "SPEC_BLOCKED",
@@ -27953,7 +28447,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S115",
       "status": "SPEC_BLOCKED",
@@ -27978,7 +28474,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S116",
       "status": "SPEC_BLOCKED",
@@ -28003,7 +28501,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S117",
       "status": "SPEC_BLOCKED",
@@ -28028,7 +28528,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S118",
       "status": "SPEC_BLOCKED",
@@ -28053,7 +28555,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S119",
       "status": "SPEC_BLOCKED",
@@ -28078,7 +28582,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S120",
       "status": "SPEC_BLOCKED",
@@ -28103,7 +28609,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S121",
       "status": "SPEC_BLOCKED",
@@ -28128,7 +28636,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S122",
       "status": "SPEC_BLOCKED",
@@ -28153,7 +28663,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S123",
       "status": "SPEC_BLOCKED",
@@ -28178,7 +28690,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S124",
       "status": "SPEC_BLOCKED",
@@ -28203,7 +28717,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S125",
       "status": "SPEC_BLOCKED",
@@ -28228,7 +28744,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S126",
       "status": "SPEC_BLOCKED",
@@ -28253,7 +28771,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S127",
       "status": "SPEC_BLOCKED",
@@ -28278,7 +28798,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S128",
       "status": "SPEC_BLOCKED",
@@ -28303,7 +28825,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S129",
       "status": "SPEC_BLOCKED",
@@ -28328,7 +28852,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "S130",
       "status": "SPEC_BLOCKED",
@@ -28353,7 +28879,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-01",
       "status": "SPEC_BLOCKED",
@@ -28378,7 +28906,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-02",
       "status": "SPEC_BLOCKED",
@@ -28403,7 +28933,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-03",
       "status": "SPEC_BLOCKED",
@@ -28428,7 +28960,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-04",
       "status": "SPEC_BLOCKED",
@@ -28453,7 +28987,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-05",
       "status": "SPEC_BLOCKED",
@@ -28478,7 +29014,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-06",
       "status": "SPEC_BLOCKED",
@@ -28503,7 +29041,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-07",
       "status": "SPEC_BLOCKED",
@@ -28528,7 +29068,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-08",
       "status": "SPEC_BLOCKED",
@@ -28553,7 +29095,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-09",
       "status": "SPEC_BLOCKED",
@@ -28578,7 +29122,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-10",
       "status": "SPEC_BLOCKED",
@@ -28603,7 +29149,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-11",
       "status": "SPEC_BLOCKED",
@@ -28628,7 +29176,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-12",
       "status": "SPEC_BLOCKED",
@@ -28653,7 +29203,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-13",
       "status": "SPEC_BLOCKED",
@@ -28678,7 +29230,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-14",
       "status": "SPEC_BLOCKED",
@@ -28703,7 +29257,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-15",
       "status": "SPEC_BLOCKED",
@@ -28728,7 +29284,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-16",
       "status": "SPEC_BLOCKED",
@@ -28753,7 +29311,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-17",
       "status": "SPEC_BLOCKED",
@@ -28778,7 +29338,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-18",
       "status": "SPEC_BLOCKED",
@@ -28803,7 +29365,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-19",
       "status": "SPEC_BLOCKED",
@@ -28828,7 +29392,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-20",
       "status": "SPEC_BLOCKED",
@@ -28853,7 +29419,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-21",
       "status": "SPEC_BLOCKED",
@@ -28878,7 +29446,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-22",
       "status": "SPEC_BLOCKED",
@@ -28903,7 +29473,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-23",
       "status": "SPEC_BLOCKED",
@@ -28928,7 +29500,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-24",
       "status": "SPEC_BLOCKED",
@@ -28953,7 +29527,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-25",
       "status": "SPEC_BLOCKED",
@@ -28978,7 +29554,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-26",
       "status": "SPEC_BLOCKED",
@@ -29003,7 +29581,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-27",
       "status": "SPEC_BLOCKED",
@@ -29028,7 +29608,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-28",
       "status": "SPEC_BLOCKED",
@@ -29053,7 +29635,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-29",
       "status": "SPEC_BLOCKED",
@@ -29078,7 +29662,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-30",
       "status": "SPEC_BLOCKED",
@@ -29103,7 +29689,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-31",
       "status": "SPEC_BLOCKED",
@@ -29128,7 +29716,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-32",
       "status": "SPEC_BLOCKED",
@@ -29153,7 +29743,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-33",
       "status": "SPEC_BLOCKED",
@@ -29178,7 +29770,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-34",
       "status": "SPEC_BLOCKED",
@@ -29203,7 +29797,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-35",
       "status": "SPEC_BLOCKED",
@@ -29228,7 +29824,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-36",
       "status": "SPEC_BLOCKED",
@@ -29253,7 +29851,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-37",
       "status": "SPEC_BLOCKED",
@@ -29278,7 +29878,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-38",
       "status": "SPEC_BLOCKED",
@@ -29303,7 +29905,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-39",
       "status": "SPEC_BLOCKED",
@@ -29328,7 +29932,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-40",
       "status": "SPEC_BLOCKED",
@@ -29353,7 +29959,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-41",
       "status": "SPEC_BLOCKED",
@@ -29378,7 +29986,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-42",
       "status": "SPEC_BLOCKED",
@@ -29403,7 +30013,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-43",
       "status": "SPEC_BLOCKED",
@@ -29428,7 +30040,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-44",
       "status": "SPEC_BLOCKED",
@@ -29453,7 +30067,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-45",
       "status": "SPEC_BLOCKED",
@@ -29478,7 +30094,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-46",
       "status": "SPEC_BLOCKED",
@@ -29503,7 +30121,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-47",
       "status": "SPEC_BLOCKED",
@@ -29528,7 +30148,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-48",
       "status": "SPEC_BLOCKED",
@@ -29553,7 +30175,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-49",
       "status": "SPEC_BLOCKED",
@@ -29578,7 +30202,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-50",
       "status": "SPEC_BLOCKED",
@@ -29603,7 +30229,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-51",
       "status": "SPEC_BLOCKED",
@@ -29628,7 +30256,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-52",
       "status": "SPEC_BLOCKED",
@@ -29653,7 +30283,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-53",
       "status": "SPEC_BLOCKED",
@@ -29678,7 +30310,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-54",
       "status": "SPEC_BLOCKED",
@@ -29703,7 +30337,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-55",
       "status": "SPEC_BLOCKED",
@@ -29728,7 +30364,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-56",
       "status": "SPEC_BLOCKED",
@@ -29753,7 +30391,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-57",
       "status": "SPEC_BLOCKED",
@@ -29778,7 +30418,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-58",
       "status": "SPEC_BLOCKED",
@@ -29803,7 +30445,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-59",
       "status": "SPEC_BLOCKED",
@@ -29828,7 +30472,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-60",
       "status": "SPEC_BLOCKED",
@@ -29853,7 +30499,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-61",
       "status": "SPEC_BLOCKED",
@@ -29878,7 +30526,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-62",
       "status": "SPEC_BLOCKED",
@@ -29903,7 +30553,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-63",
       "status": "SPEC_BLOCKED",
@@ -29928,7 +30580,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-64",
       "status": "SPEC_BLOCKED",
@@ -29953,7 +30607,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-65",
       "status": "SPEC_BLOCKED",
@@ -29978,7 +30634,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-66",
       "status": "SPEC_BLOCKED",
@@ -30003,7 +30661,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-67",
       "status": "SPEC_BLOCKED",
@@ -30028,7 +30688,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-68",
       "status": "SPEC_BLOCKED",
@@ -30053,7 +30715,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-69",
       "status": "SPEC_BLOCKED",
@@ -30078,7 +30742,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-70",
       "status": "SPEC_BLOCKED",
@@ -30103,7 +30769,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-71",
       "status": "SPEC_BLOCKED",
@@ -30128,7 +30796,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-72",
       "status": "SPEC_BLOCKED",
@@ -30153,7 +30823,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-73",
       "status": "SPEC_BLOCKED",
@@ -30178,7 +30850,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-74",
       "status": "SPEC_BLOCKED",
@@ -30203,7 +30877,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-75",
       "status": "SPEC_BLOCKED",
@@ -30228,7 +30904,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-76",
       "status": "SPEC_BLOCKED",
@@ -30253,7 +30931,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-77",
       "status": "SPEC_BLOCKED",
@@ -30278,7 +30958,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-78",
       "status": "SPEC_BLOCKED",
@@ -30303,7 +30985,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-79",
       "status": "SPEC_BLOCKED",
@@ -30328,7 +31012,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-80",
       "status": "SPEC_BLOCKED",
@@ -30353,7 +31039,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-81",
       "status": "SPEC_BLOCKED",
@@ -30378,7 +31066,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-82",
       "status": "SPEC_BLOCKED",
@@ -30403,7 +31093,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-83",
       "status": "SPEC_BLOCKED",
@@ -30428,7 +31120,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; DESIGN STATUS VARIES",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "COM-84",
       "status": "SPEC_BLOCKED",
@@ -30453,7 +31147,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN EXPLICIT SOURCE ENUMERATION; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E01",
       "status": "SPEC_BLOCKED",
@@ -30478,7 +31174,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN EXPLICIT SOURCE ENUMERATION; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E02",
       "status": "SPEC_BLOCKED",
@@ -30503,7 +31201,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN EXPLICIT SOURCE ENUMERATION; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E03",
       "status": "SPEC_BLOCKED",
@@ -30528,7 +31228,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN EXPLICIT SOURCE ENUMERATION; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E04",
       "status": "SPEC_BLOCKED",
@@ -30553,7 +31255,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN EXPLICIT SOURCE ENUMERATION; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E05",
       "status": "SPEC_BLOCKED",
@@ -30578,7 +31282,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN EXPLICIT SOURCE ENUMERATION; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E06",
       "status": "SPEC_BLOCKED",
@@ -30603,7 +31309,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN EXPLICIT SOURCE ENUMERATION; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E07",
       "status": "SPEC_BLOCKED",
@@ -30628,7 +31336,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN EXPLICIT SOURCE ENUMERATION; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E08",
       "status": "SPEC_BLOCKED",
@@ -30653,7 +31363,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN EXPLICIT SOURCE ENUMERATION; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E09",
       "status": "SPEC_BLOCKED",
@@ -30678,7 +31390,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN EXPLICIT SOURCE ENUMERATION; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E10",
       "status": "SPEC_BLOCKED",
@@ -30703,7 +31417,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN EXPLICIT SOURCE ENUMERATION; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E11",
       "status": "SPEC_BLOCKED",
@@ -30728,7 +31444,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN EXPLICIT SOURCE ENUMERATION; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E12",
       "status": "SPEC_BLOCKED",
@@ -30753,7 +31471,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN EXPLICIT SOURCE ENUMERATION; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E13",
       "status": "SPEC_BLOCKED",
@@ -30778,7 +31498,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN EXPLICIT SOURCE ENUMERATION; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E14",
       "status": "SPEC_BLOCKED",
@@ -30803,7 +31525,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN EXPLICIT SOURCE ENUMERATION; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E15",
       "status": "SPEC_BLOCKED",
@@ -30828,7 +31552,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN EXPLICIT SOURCE ENUMERATION; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E16",
       "status": "SPEC_BLOCKED",
@@ -30853,7 +31579,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN EXPLICIT SOURCE ENUMERATION; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E17",
       "status": "SPEC_BLOCKED",
@@ -30878,7 +31606,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN EXPLICIT SOURCE ENUMERATION; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E18",
       "status": "SPEC_BLOCKED",
@@ -30903,7 +31633,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN EXPLICIT SOURCE ENUMERATION; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E19",
       "status": "SPEC_BLOCKED",
@@ -30928,7 +31660,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN EXPLICIT SOURCE ENUMERATION; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E20",
       "status": "SPEC_BLOCKED",
@@ -30953,7 +31687,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN EXPLICIT SOURCE ENUMERATION; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E21",
       "status": "SPEC_BLOCKED",
@@ -30978,7 +31714,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN EXPLICIT SOURCE ENUMERATION; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E22",
       "status": "SPEC_BLOCKED",
@@ -31003,7 +31741,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN EXPLICIT SOURCE ENUMERATION; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E23",
       "status": "SPEC_BLOCKED",
@@ -31028,7 +31768,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN EXPLICIT SOURCE ENUMERATION; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E24",
       "status": "SPEC_BLOCKED",
@@ -31053,7 +31795,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN EXPLICIT SOURCE ENUMERATION; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E25",
       "status": "SPEC_BLOCKED",
@@ -31078,7 +31822,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN EXPLICIT SOURCE ENUMERATION; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E26",
       "status": "SPEC_BLOCKED",
@@ -31103,7 +31849,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN EXPLICIT SOURCE ENUMERATION; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E27",
       "status": "SPEC_BLOCKED",
@@ -31128,7 +31876,9 @@
       "assigned_stream": "I",
       "design_status": "UNRESOLVED: ID RANGE IS STATED, NAME-TO-ID MAPPING IS NOT",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E28",
       "status": "SPEC_BLOCKED",
@@ -31153,7 +31903,9 @@
       "assigned_stream": "I",
       "design_status": "UNRESOLVED: ID RANGE IS STATED, NAME-TO-ID MAPPING IS NOT",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E29",
       "status": "SPEC_BLOCKED",
@@ -31178,7 +31930,9 @@
       "assigned_stream": "I",
       "design_status": "UNRESOLVED: ID RANGE IS STATED, NAME-TO-ID MAPPING IS NOT",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E30",
       "status": "SPEC_BLOCKED",
@@ -31203,7 +31957,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E31",
       "status": "SPEC_BLOCKED",
@@ -31228,7 +31984,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E32",
       "status": "SPEC_BLOCKED",
@@ -31253,7 +32011,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E33",
       "status": "SPEC_BLOCKED",
@@ -31278,7 +32038,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E34",
       "status": "SPEC_BLOCKED",
@@ -31303,7 +32065,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E35",
       "status": "SPEC_BLOCKED",
@@ -31328,7 +32092,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E36",
       "status": "SPEC_BLOCKED",
@@ -31353,7 +32119,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E37",
       "status": "SPEC_BLOCKED",
@@ -31378,7 +32146,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E38",
       "status": "SPEC_BLOCKED",
@@ -31403,7 +32173,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E39",
       "status": "SPEC_BLOCKED",
@@ -31428,7 +32200,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E40",
       "status": "SPEC_BLOCKED",
@@ -31453,7 +32227,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E41",
       "status": "SPEC_BLOCKED",
@@ -31478,7 +32254,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E42",
       "status": "SPEC_BLOCKED",
@@ -31503,7 +32281,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E43",
       "status": "SPEC_BLOCKED",
@@ -31528,7 +32308,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E44",
       "status": "SPEC_BLOCKED",
@@ -31553,7 +32335,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E45",
       "status": "SPEC_BLOCKED",
@@ -31578,7 +32362,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E46",
       "status": "SPEC_BLOCKED",
@@ -31603,7 +32389,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E47",
       "status": "SPEC_BLOCKED",
@@ -31628,7 +32416,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E48",
       "status": "SPEC_BLOCKED",
@@ -31653,7 +32443,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E49",
       "status": "SPEC_BLOCKED",
@@ -31678,7 +32470,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E50",
       "status": "SPEC_BLOCKED",
@@ -31703,7 +32497,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E51",
       "status": "SPEC_BLOCKED",
@@ -31728,7 +32524,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E52",
       "status": "SPEC_BLOCKED",
@@ -31753,7 +32551,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E53",
       "status": "SPEC_BLOCKED",
@@ -31778,7 +32578,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E54",
       "status": "SPEC_BLOCKED",
@@ -31803,7 +32605,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E55",
       "status": "SPEC_BLOCKED",
@@ -31828,7 +32632,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E56",
       "status": "SPEC_BLOCKED",
@@ -31853,7 +32659,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E57",
       "status": "SPEC_BLOCKED",
@@ -31878,7 +32686,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E58",
       "status": "SPEC_BLOCKED",
@@ -31903,7 +32713,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E59",
       "status": "SPEC_BLOCKED",
@@ -31928,7 +32740,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E60",
       "status": "SPEC_BLOCKED",
@@ -31953,7 +32767,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E61",
       "status": "SPEC_BLOCKED",
@@ -31978,7 +32794,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E62",
       "status": "SPEC_BLOCKED",
@@ -32003,7 +32821,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E63",
       "status": "SPEC_BLOCKED",
@@ -32028,7 +32848,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E64",
       "status": "SPEC_BLOCKED",
@@ -32053,7 +32875,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E65",
       "status": "SPEC_BLOCKED",
@@ -32078,7 +32902,9 @@
       "assigned_stream": "I",
       "design_status": "NAMED IN SOURCE; EFFECT/IMPLEMENTATION UNVERIFIED",
       "scope": "active",
-      "requirements": {},
+      "requirements": {
+        "role": "unclassified"
+      },
       "implementation_ref": null,
       "runtime_id": "E66",
       "status": "SPEC_BLOCKED",
@@ -32131,7 +32957,8 @@
           "id": "D261",
           "sourceReference": "thin-genre L41"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D261",
       "runtime_id": "D261",
@@ -32232,7 +33059,8 @@
           "id": "D262",
           "sourceReference": "thin-genre L42"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D262",
@@ -32333,7 +33161,8 @@
           "id": "D263",
           "sourceReference": "thin-genre L43"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D263",
@@ -32434,7 +33263,8 @@
           "id": "D264",
           "sourceReference": "thin-genre L44"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D264",
@@ -32535,7 +33365,8 @@
           "id": "D265",
           "sourceReference": "thin-genre L45"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D265",
@@ -32636,7 +33467,8 @@
           "id": "D266",
           "sourceReference": "thin-genre L46"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D266",
@@ -32737,7 +33569,8 @@
           "id": "D267",
           "sourceReference": "thin-genre L47"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D267",
@@ -32838,7 +33671,8 @@
           "id": "D268",
           "sourceReference": "thin-genre L48"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D268",
@@ -32939,7 +33773,8 @@
           "id": "D269",
           "sourceReference": "thin-genre L49"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D269",
@@ -33040,7 +33875,8 @@
           "id": "D270",
           "sourceReference": "thin-genre L57"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D270",
       "runtime_id": "D270",
@@ -33141,7 +33977,8 @@
           "id": "D271",
           "sourceReference": "thin-genre L58"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D271",
       "runtime_id": "D271",
@@ -33242,7 +34079,8 @@
           "id": "D272",
           "sourceReference": "thin-genre L59"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D272",
@@ -33343,7 +34181,8 @@
           "id": "D273",
           "sourceReference": "thin-genre L60"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D273",
@@ -33444,7 +34283,8 @@
           "id": "D274",
           "sourceReference": "thin-genre L61"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D274",
@@ -33545,7 +34385,8 @@
           "id": "D275",
           "sourceReference": "thin-genre L62"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D275",
@@ -33646,7 +34487,8 @@
           "id": "D276",
           "sourceReference": "thin-genre L63"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D276",
@@ -33747,7 +34589,8 @@
           "id": "D277",
           "sourceReference": "thin-genre L64"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D277",
@@ -33848,7 +34691,8 @@
           "id": "D278",
           "sourceReference": "thin-genre L72"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D278",
@@ -33949,7 +34793,8 @@
           "id": "D279",
           "sourceReference": "thin-genre L73"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D279",
       "runtime_id": "D279",
@@ -34050,7 +34895,8 @@
           "id": "D280",
           "sourceReference": "thin-genre L74"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D280",
@@ -34151,7 +34997,8 @@
           "id": "D281",
           "sourceReference": "thin-genre L75"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D281",
@@ -34252,7 +35099,8 @@
           "id": "D282",
           "sourceReference": "thin-genre L76"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D282",
@@ -34353,7 +35201,8 @@
           "id": "D283",
           "sourceReference": "thin-genre L84"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#D283",
       "runtime_id": "D283",
@@ -34454,7 +35303,8 @@
           "id": "D284",
           "sourceReference": "thin-genre L85"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D284",
@@ -34555,7 +35405,8 @@
           "id": "D285",
           "sourceReference": "thin-genre L86"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D285",
@@ -34656,7 +35507,8 @@
           "id": "D286",
           "sourceReference": "thin-genre L87"
         },
-        "status": "DRAFT"
+        "status": "DRAFT",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D286",
@@ -34757,7 +35609,8 @@
           "id": "D287",
           "sourceReference": "weapon-gap §05P + summary table; SUPERSEDED per decisions L202, crafting §5.4"
         },
-        "status": "SUPERSEDED"
+        "status": "SUPERSEDED",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D287",
@@ -34858,7 +35711,8 @@
           "id": "D288",
           "sourceReference": "weapon-gap §06P + summary table; SUPERSEDED per decisions L203, crafting §5.4"
         },
-        "status": "SUPERSEDED"
+        "status": "SUPERSEDED",
+        "role": "usable"
       },
       "implementation_ref": null,
       "runtime_id": "D288",
@@ -51982,7 +52836,7 @@
       "requirements": {
         "source_text": "- **Canonical boss:** M27 hulking werewolf (Lycaon / Fenrir) as the boss form, with M28 mid-transformation werewolf as the traitor player's transforming form, H6-03. Alternates: Dracula count (H6-01, A1 Powerful Roamer), Camazotz bat-vampire (H6-02). **Variant:** (a) one big guy + A10 Transformation layer (the traitor transforms; the pack can turn players).\n- **Behaviour / phases (R3 H6):** Phase 1 — the fastest chase: the werewolf sprints on any loud noise (Noise Dash, M-16: absorbs 3 noise pings, then dashes in a straight line node-to-node, loud ~10m); counterplay is silence + hiding, not outrunning; Fear Glow (M-36): a panicked/low-sanity player glows in AR to the monster — calm down by holding still/hiding; Dread Field (M-01) is largest here. Phase 2 — the turn: the traitor (M28 form) can turn a second player — only if the traitor completes a turn objective (logged); Marked (M-15): the boss watches a player for 5s, they become Marked — take +1 damage if tagged next (DRAFT). The pack grows; the team shrinks. Phase 3 — restraint / the stake: win by restraint — silver-stun (threshold stun, silver is the stun condition, not just damage) → Singing Bowl D72 ring (calm, clears fake noise, +20 Sanity DRAFT) → two teammates hold him (hold-down grapple 1s + hold 3s DRAFT, C4) until the dawn timer ends; if the hold breaks, he rises and the count resets. Alternate win: silver-stake him (3 silver hits while stunned, DRAFT). Dracula variant (H6-01): banish by Crucifix + Holy Water at a mirror anchor, or survive until dawn (timer 20 min DRAFT). Camazotz variant (H6-02): light ritual at the vent — one player holds light on him 3s × 3, while teammates stay silent (any scream resets the count — logged) and hold off bat swarms.\n- **Teamwork roles (R3 H6, simultaneous):** Silver-stunner (threshold stun with silver) + Calmer (Singing Bowl D72 ring, use/activate 3s default; must land while he is stunned) + Holders ×2 (grapple 1s + hold 3s DRAFT until dawn; grapple = hold on the monster in camera, close, Might check — push back 1 node, costs 10 Health if you fail, DRAFT; only Might 6+ players, once per monster per haunt) + Light-holder (H6-02: 3s × 3) + Silent team (H6-02) + Bride-watchers (H6-01: spot the bride — she moves differently at a mirror; Knowledge helps)."
       },
-      "implementation_ref": null,
+      "implementation_ref": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs#H6-01.dracula",
       "runtime_id": "H6-01",
       "status": "DISCOVERED",
       "requirement_tests": [],
