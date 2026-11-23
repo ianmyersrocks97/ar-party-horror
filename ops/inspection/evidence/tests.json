@@ -1,0 +1,42 @@
+{
+  "project_id": "haunt",
+  "schema_version": "1.0.0",
+  "suites": [
+    {
+      "command": "node --test --test-reporter=tap",
+      "counts": {
+        "cancelled": 0,
+        "fail": 0,
+        "pass": 92,
+        "skipped": 0,
+        "tests": 92,
+        "todo": 0
+      },
+      "files_resolved": 6,
+      "finished_at": "2026-11-23T22:57:09Z",
+      "outcome": "passed",
+      "revision": "78e0aab0a54d725b49cce671cce2194ac7964e29",
+      "started_at": "2026-11-23T22:56:52Z",
+      "suite_id": "minotaur-core",
+      "tree_dirty": false
+    },
+    {
+      "command": "node --test --test-reporter=tap",
+      "counts": {
+        "cancelled": 0,
+        "fail": 0,
+        "pass": 928,
+        "skipped": 0,
+        "tests": 928,
+        "todo": 0
+      },
+      "files_resolved": 73,
+      "finished_at": "2026-11-23T22:57:43Z",
+      "outcome": "passed",
+      "revision": "78e0aab0a54d725b49cce671cce2194ac7964e29",
+      "started_at": "2026-11-23T22:57:09Z",
+      "suite_id": "content-runtime",
+      "tree_dirty": false
+    }
+  ]
+}
