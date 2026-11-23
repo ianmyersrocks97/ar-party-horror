@@ -8,6 +8,7 @@
  * never loaded by the shipping APK.
  */
 
+const crypto = require('node:crypto');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -17,10 +18,11 @@ const { createEngine } = require('./engine.js');
 const { createHaunt } = require('./haunt.js');
 const fixture = require('./fixture.js');
 
-const HOST = '127.0.0.1';
+const HOST = process.env.HOST || '127.0.0.1'; // loopback unless you pass your Wi-Fi IP (never 0.0.0.0)
 const MAX_CLIENTS = 8;
 const JOIN_TIMEOUT_MS = 10000;
 const MAX_PAYLOAD = 4096;
+const REJOIN_TTL_MS = 600000; // OPEN: a dropped phone can reclaim its player for 10 minutes
 
 const commandId = z.string().min(1).max(128);
 const stopGeneration = z.number().int().min(0);
@@ -86,6 +88,13 @@ const HauntSchema = z.discriminatedUnion('type', [
   z.object({ type: type('revive'), commandId, stopGeneration, targetId: z.string().min(1).max(64) }).strict(),
 ]);
 
+// A phone that dropped reclaims its player with the secret it was issued at join.
+const RejoinSchema = z.object({
+  type: type('rejoin'),
+  playerId: z.string().min(1).max(64),
+  secret: z.string().min(1).max(128),
+}).strict();
+
 const JoinSchema = z.object({
   type: type('join'),
   name: z.string().max(24).optional(),
@@ -115,6 +124,14 @@ function createDevServer(options) {
   const indexHtml = loadIndexHtml();
   let clientCounter = 0;
   const clients = new Map();
+  // haunt mode only. playerId -> { secret, socket (live or null), goneAt }. Secrets are per server run, never in snapshots.
+  // A second live socket for the same player REPLACES the first (a half-open dead phone must not lock its owner out).
+  const sessions = new Map();
+  const rejoinTtlMs = Number.isFinite(opts.rejoinTtlMs) ? opts.rejoinTtlMs : REJOIN_TTL_MS;
+  const secretMatches = (a, b) => {
+    const x = Buffer.from(String(a)); const y = Buffer.from(String(b));
+    return x.length === y.length && crypto.timingSafeEqual(x, y);
+  };
 
   const server = http.createServer((req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -193,6 +210,35 @@ function createDevServer(options) {
         return;
       }
 
+      if (!entry.joined && parsed && parsed.type === 'rejoin') {
+        const rj = RejoinSchema.safeParse(parsed);
+        const session = rj.success ? sessions.get(rj.data.playerId) : null;
+        const now = Date.now();
+        if (session && !session.socket && now - session.goneAt > rejoinTtlMs) sessions.delete(rj.data.playerId);
+        const live = rj.success ? sessions.get(rj.data.playerId) : null;
+        if (!live || !secretMatches(live.secret, rj.data.secret)) {
+          sendError(socket, 'REJOIN_DENIED', 'unknown, expired or wrong rejoin secret');
+          socket.close(1008, 'rejoin denied');
+          return;
+        }
+        const old = live.socket;
+        if (old && old !== socket) {
+          const oldEntry = clients.get(old);
+          if (oldEntry) oldEntry.superseded = true;
+          clients.delete(old);
+          old.terminate();
+        }
+        live.socket = socket;
+        entry.playerId = rj.data.playerId;
+        entry.joined = true;
+        entry.name = live.name;
+        clearTimeout(joinTimer);
+        if (haunt) haunt.setConnected(entry.playerId, true, now); else engine.setConnected(entry.playerId, true);
+        send(socket, { type: 'joined', playerId: entry.playerId, name: live.name, secret: live.secret, rejoined: true });
+        broadcastSnapshots();
+        return;
+      }
+
       if (!entry.joined) {
         const join = JoinSchema.safeParse(parsed);
         if (!join.success) {
@@ -209,7 +255,10 @@ function createDevServer(options) {
         entry.joined = true;
         entry.name = name;
         clearTimeout(joinTimer);
-        send(socket, { type: 'joined', playerId, name });
+        // haunt mode only: the plain R1 slice keeps "reconnect = new participant"
+        const secret = haunt ? crypto.randomBytes(24).toString('hex') : undefined;
+        if (haunt) sessions.set(playerId, { secret, socket, name, goneAt: 0 });
+        send(socket, secret ? { type: 'joined', playerId, name, secret } : { type: 'joined', playerId, name });
         broadcastSnapshots();
         return;
       }
@@ -233,7 +282,9 @@ function createDevServer(options) {
     socket.on('close', () => {
       clearTimeout(joinTimer);
       clients.delete(socket);
-      if (entry.joined) {
+      if (entry.joined && !entry.superseded) {
+        const session = sessions.get(entry.playerId);
+        if (session && session.socket === socket) { session.socket = null; session.goneAt = Date.now(); }
         if (haunt) haunt.setConnected(entry.playerId, false, Date.now()); else engine.setConnected(entry.playerId, false);
         broadcastSnapshots();
       }

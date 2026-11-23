@@ -42,6 +42,7 @@ const WAVE_PASS_AFTER_MS = 12000;  // OPEN: Director fires each wave's Minotaur 
 const HIT_RANGE_HOPS = 1;          // OPEN: hit/throw reach, in graph hops
 const R2_STUN_MS = 2000;           // LOCKED: R2 stun buys 2 s, no fell
 const MAX_PLAYERS = 8;
+const DISCONNECT_GRACE_MS = 60000; // OPEN: a lost game ends this long after the last live player is downed/gone; play clock, ALL-STOP and breathers pause it
 const BREATHER_FULL_HEAL = true;   // OPEN: breather restores everyone to full hp and revives the downed
 
 const PLAY = ['R1', 'R2', 'R3'];
@@ -136,6 +137,8 @@ function createHaunt(options = {}) {
   }
 
   function onDelivery(ev) {
+    const fh = S.fell && S.fell.holder;
+    if (fh && fh.kind === 'deliver' && fh.pid === ev.playerId) { S.fell.used = true; S.fell.holder = null; } // only a COMPLETED delivery spends the window
     if (S.falseIds.includes(ev.offeringId)) {
       S.falseLays += 1;
       log('false-offering', { offeringId: ev.offeringId, playerId: ev.playerId });
@@ -173,7 +176,8 @@ function createHaunt(options = {}) {
   function checkLose() {
     const ph = phase();
     if (!PLAY.includes(ph) || S.players.size === 0) return;
-    if (playersSorted().every((p) => p.downed)) {
+    // lost when nobody can still play: every player is downed, or gone past the grace (a reconnect resets goneMs)
+    if (playersSorted().every((p) => p.downed || (!p.connected && (p.goneMs || 0) >= DISCONNECT_GRACE_MS))) {
       S.camp = CAMP.failCampaign(S.camp, S.rep.fail[ph], { allDowned: true }, S.real);
       cancelChannels('failed');
       log('failed', { delivered: trueDelivered() });
@@ -250,10 +254,14 @@ function createHaunt(options = {}) {
       if (!good) log('revive-cancelled', { reviverId: r.reviverId, targetId: r.targetId });
       return good;
     });
+    // a cancelled/aborted hold releases its claim on the fell window
+    const fh = S.fell && S.fell.holder;
+    if (fh && !(fh.kind === 'thread' ? S.thread.channel : S.eng._state.channels.has(fh.pid))) S.fell.holder = null;
   }
   function completeChannels() {
     const t = S.thread.channel;
     if (t && S.vt >= t.completeAt) {
+      if (S.fell && S.fell.holder && S.fell.holder.kind === 'thread') { S.fell.used = true; S.fell.holder = null; }
       S.thread.channel = null; S.thread.laid = true; S.thread.carriedBy = null; S.thread.nodeId = EXIT_NODE;
       log('thread-laid', { playerId: t.playerId });
     }
@@ -278,6 +286,7 @@ function createHaunt(options = {}) {
     }
     if (!PLAY.includes(ph)) return true;
     S.vt += dt;
+    for (const p of S.players.values()) if (!p.connected && !p.downed) p.goneMs = (p.goneMs || 0) + dt;
     S.eng.advanceTo(S.vt);
     process();
     if (S.fell && S.vt >= S.fell.until) S.fell = null;
@@ -286,6 +295,7 @@ function createHaunt(options = {}) {
     completeChannels();
     if (phase() === 'R2') waveLogic();
     checkProgress();
+    checkLose();
     return true;
   }
 
@@ -361,7 +371,7 @@ function createHaunt(options = {}) {
         if (S.thread.carriedBy !== pid) return fail('THREAD_NOT_CARRIED', 'you are not carrying the thread');
         if (nodeOf(pid) !== EXIT_NODE) return fail('WRONG_NODE', `lay the thread at ${EXIT_NODE}`);
         if (S.thread.channel) return fail('ALREADY_CHANNELLING', 'already laying');
-        const w = useFellWindow(); if (w) return w;
+        const w = useFellWindow(pid); if (w) return w;
         S.thread.channel = { playerId: pid, startedAt: S.vt, completeAt: S.vt + THREAD_LAY_MS };
         S.eng.noteNoise(EXIT_NODE, { realOrFake: 'real', sourcePlayerId: pid });
         log('thread-lay-started', { playerId: pid });
@@ -389,7 +399,7 @@ function createHaunt(options = {}) {
           const sum = S.hitWindow.reduce((a, h) => a + h.amount, 0);
           if (sum >= FELL_DAMAGE && brainState() !== 'Down' && S.cur.fell(FELL_DOWN_MS)) {
             S.hitWindow = []; S.fells += 1;
-            S.fell = { startedAt: S.vt, until: S.vt + FELL_DOWN_MS, used: false };
+            S.fell = { startedAt: S.vt, until: S.vt + FELL_DOWN_MS, used: false, holder: null };
             log('fell', { by: pid, fells: S.fells });
           }
         }
@@ -410,10 +420,11 @@ function createHaunt(options = {}) {
     }
   }
   // One delivery OR one thread-lay per fell window (L07:200): the window is spent when a channel starts in it.
-  function useFellWindow() {
+  // A claim is held while the hold runs; a cancelled hold frees it, only a completed one sets used.
+  function useFellWindow(pid) {
     if (!S.fell) return null;
-    if (S.fell.used) return fail('FELL_WINDOW_USED', 'this fell window already has its delivery or thread-lay');
-    S.fell.used = true;
+    if (S.fell.used || S.fell.holder) return fail('FELL_WINDOW_USED', 'this fell window already has its delivery or thread-lay');
+    S.fell.holder = { kind: 'thread', pid };
     return null;
   }
 
@@ -433,11 +444,11 @@ function createHaunt(options = {}) {
         if (TERMINAL.includes(ph)) return fail('HAUNT_OVER', `the haunt is ${ph}`);
         if (t === 'deliver') {
           if (!PLAY.includes(ph)) return fail('ROUND_INACTIVE', 'tributes are delivered during a round');
-          if (S.fell && S.fell.used) return fail('FELL_WINDOW_USED', 'this fell window already has its delivery or thread-lay');
+          if (S.fell && (S.fell.used || S.fell.holder)) return fail('FELL_WINDOW_USED', 'this fell window already has its delivery or thread-lay');
         }
       }
       result = S.eng.dispatch(pid, cmd, S.vt);
-      if (cmd.type === 'deliver' && result.ok && S.fell) S.fell.used = true;
+      if (cmd.type === 'deliver' && result.ok && S.fell && S.eng._state.channels.has(pid)) S.fell.holder = { kind: 'deliver', pid };
       if (cmd.type === 'allStop' && result.ok && !result.alreadyStopped) onAllStop(pid);
     }
     process();
@@ -460,7 +471,7 @@ function createHaunt(options = {}) {
     const id = String((input && input.id) || '').trim();
     const added = S.eng.addPlayer({ id, name: input && input.name, nodeId: 'hall' });
     if (!added.ok) return added;
-    S.players.set(id, { id, hp: PLAYER_HP, downed: false, downedBy: null, connected: true });
+    S.players.set(id, { id, hp: PLAYER_HP, downed: false, downedBy: null, connected: true, goneMs: 0 });
     if (!S.host) S.host = id;
     return added;
   }
@@ -470,6 +481,7 @@ function createHaunt(options = {}) {
     const p = player(pid);
     if (!p) return fail('UNKNOWN_PLAYER', `unknown player ${pid}`);
     p.connected = !!connected;
+    if (connected) p.goneMs = 0;
     const res = S.eng.setConnected(pid, engConnected(p));
     if (!connected) { // a stripped bearer loses the thread and any haunt-owned hold
       if (S.thread.carriedBy === pid) { S.thread.carriedBy = null; S.thread.nodeId = nodeOf(pid); }
@@ -566,6 +578,6 @@ function createHaunt(options = {}) {
 module.exports = {
   createHaunt, DEFINITION_ID,
   FELL_DOWN_MS, FELL_DAMAGE, FELL_WINDOW_MS, R1_CLEAR_DELIVERIES, R2_WAVES, BREATHER_MS, FALSE_OFFERINGS, TRIBUTES_TO_WIN,
-  PREP_FOUND_MIN, PLAYER_HP, REVIVE_MS, REVIVE_HP, THREAD_NODE, EXIT_NODE, THREAD_LAY_MS, WAVE_PASS_AFTER_MS,
+  PREP_FOUND_MIN, DISCONNECT_GRACE_MS, PLAYER_HP, REVIVE_MS, REVIVE_HP, THREAD_NODE, EXIT_NODE, THREAD_LAY_MS, WAVE_PASS_AFTER_MS,
   HIT_RANGE_HOPS, R2_STUN_MS, MAX_PLAYERS, BREATHER_FULL_HEAL, OFFERINGS,
 };

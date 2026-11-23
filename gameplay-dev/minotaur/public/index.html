@@ -41,6 +41,21 @@
   #events { max-height: 240px; overflow: auto; display: flex; flex-direction: column-reverse; gap: 2px; }
   #events div { border-bottom: 1px solid #232936; padding: 2px 0; }
   code { color: #b9c4d4; }
+  #haunt { display: none; border-color: #7a5c1e; margin: 12px 0; font-size: 18px; line-height: 1.5; }
+  #haunt .big { font-size: 24px; font-weight: bold; margin-bottom: 6px; }
+  #haunt .stat { font-size: 18px; padding: 2px 0; }
+  #haunt .stat b { font-size: 20px; color: #f2d38a; }
+  #haunt button { font-size: 18px; padding: 12px 16px; margin-top: 8px; width: 100%; }
+  #haunt .hp { font-size: 22px; }
+  #haunt .down { color: #ff8a8a; font-weight: bold; }
+  #haunt-end {
+    display: none; position: fixed; inset: 0; z-index: 10; text-align: center;
+    flex-direction: column; justify-content: center; align-items: center; padding: 24px;
+    font-size: 20px;
+  }
+  #haunt-end .title { font-size: 56px; font-weight: bold; letter-spacing: .06em; }
+  #haunt-end.win { background: #12301c; color: #9df0b0; }
+  #haunt-end.lose { background: #3a1212; color: #ff9a9a; }
 </style>
 </head>
 <body>
@@ -50,6 +65,20 @@
   <div class="banner">
     SIMULATED DEVELOPMENT INPUT - not AR tracking and not a weapon gesture. Not the finished phone game.
   </div>
+
+  <section class="card" id="haunt" aria-live="polite">
+    <div class="big" id="h-phase"></div>
+    <div class="stat">Tributes remaining <b id="h-tributes"></b></div>
+    <div class="stat">Thread <b id="h-thread"></b></div>
+    <div class="stat" id="h-fell-row">Fell window <b id="h-fell"></b></div>
+    <div class="stat" id="h-breather-row">Breather ends in <b id="h-breather"></b></div>
+    <div class="stat" id="h-wave-row">Wave <b id="h-wave"></b></div>
+    <div class="stat hp">Your HP <b id="h-hp"></b></div>
+    <div class="stat down" id="h-down"></div>
+    <button id="h-begin" style="display:none">Begin the haunt</button>
+    <button id="h-start" style="display:none">Open the final room</button>
+  </section>
+  <div id="haunt-end"><div class="title" id="haunt-end-title"></div><div id="haunt-end-sub"></div></div>
 
   <div class="grid">
     <section class="card">
@@ -169,10 +198,58 @@
 
   function setStatus(text) { els.status.textContent = text; }
 
+  // Haunt rejoin identity: the server issues a secret at join; the phone keeps it so a dropped phone gets its player back.
+  const REJOIN_KEY = 'minotaur.rejoin';
+  function loadRejoin() { try { return JSON.parse(localStorage.getItem(REJOIN_KEY)); } catch (_) { return null; } }
+  function saveRejoin(v) { try { if (v) localStorage.setItem(REJOIN_KEY, JSON.stringify(v)); else localStorage.removeItem(REJOIN_KEY); } catch (_) { /* storage may be blocked */ } }
+  let reconnectTimer = null;
+
+  const PHASE_LABEL = {
+    LOBBY: 'Waiting in the lobby', PREP: 'Search the house', R1: 'Round 1: bring the tributes',
+    BREATHER_1: 'Catch your breath', R2: 'Round 2: fight the waves', BREATHER_2: 'Catch your breath',
+    R3: 'Final room: lay the thread', COMPLETE: 'WIN', FAILED: 'LOSE', STOPPED: 'ALL-STOP',
+  };
+  const secs = (ms) => Math.ceil(ms / 1000) + 's';
+  function renderHaunt(snap) {
+    const h = snap.haunt;
+    const box = document.getElementById('haunt');
+    const end = document.getElementById('haunt-end');
+    if (!h) { box.style.display = 'none'; end.style.display = 'none'; return; }
+    const $ = (id) => document.getElementById(id);
+    const me = snap.you || {};
+    const show = (id, on) => { $(id).style.display = on ? '' : 'none'; };
+    box.style.display = 'block';
+    $('h-phase').textContent = PHASE_LABEL[h.phase] || h.phase;
+    $('h-tributes').textContent = h.tributesRemaining + '/' + h.tributesTarget;
+    const t = h.thread;
+    $('h-thread').textContent = t.laid ? 'laid at the exit' : t.layingMs ? 'laying... ' + secs(t.layingMs)
+      : t.carriedBy ? (t.carriedBy === me.id ? 'you carry it' : t.carriedBy + ' carries it') : 'waiting at ' + t.nodeId;
+    show('h-fell-row', h.fell.active);
+    $('h-fell').textContent = secs(h.fell.remainingMs) + (h.fell.used ? ' (spent)' : ' - deliver or lay now!');
+    show('h-breather-row', !!h.breather);
+    $('h-breather').textContent = h.breather ? secs(h.breather.remainingMs) : '';
+    show('h-wave-row', !!h.wave);
+    $('h-wave').textContent = h.wave ? h.wave.index + '/' + h.wave.total : '';
+    $('h-hp').textContent = typeof me.hp === 'number' ? String(me.hp) : '-';
+    $('h-down').textContent = me.downed ? 'You are DOWN. A teammate must reach you and revive you.' : '';
+    const host = h.host === me.id;
+    show('h-begin', host && h.phase === 'LOBBY');
+    show('h-start', host && h.phase === 'PREP');
+    const over = h.phase === 'COMPLETE' || h.phase === 'FAILED';
+    end.style.display = over ? 'flex' : 'none';
+    end.className = over ? (h.phase === 'COMPLETE' ? 'win' : 'lose') : '';
+    $('haunt-end-title').textContent = h.phase === 'COMPLETE' ? 'YOU WIN' : h.phase === 'FAILED' ? 'YOU LOSE' : '';
+    $('haunt-end-sub').textContent = h.phase === 'COMPLETE' ? 'The thread is laid. All ' + h.tributesTarget + ' tributes paid.'
+      : h.phase === 'FAILED' ? 'The house kept you. ' + h.tributesDelivered + '/' + h.tributesTarget + ' tributes paid.' : '';
+  }
+
   function connect() {
     if (socket && (socket.readyState === 0 || socket.readyState === 1)) return;
     const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
     socket = new WebSocket(protocol + '//' + location.host);
+    clearTimeout(reconnectTimer);
+    const rejoin = loadRejoin();
+    if (rejoin) { locallyStopped = false; actionRenderKey = null; } // server snapshot re-latches STOP if it is stopped
     snapshot = null;
     playerId = null;
     socketClosing = false;
@@ -181,6 +258,7 @@
     socket.addEventListener('open', () => {
       setStatus('joined-pending');
       const name = els.name.value.trim().slice(0, 24);
+      if (rejoin) { socket.send(JSON.stringify({ type: 'rejoin', playerId: rejoin.playerId, secret: rejoin.secret })); return; }
       socket.send(JSON.stringify(name ? { type: 'join', name } : { type: 'join' }));
     });
     socket.addEventListener('message', (event) => {
@@ -188,6 +266,7 @@
       try { message = JSON.parse(event.data); } catch (_) { return; }
       if (message.type === 'joined') {
         playerId = message.playerId;
+        if (message.secret) saveRejoin({ playerId: message.playerId, secret: message.secret });
         els.me.textContent = playerId + ' (' + message.name + ')';
         setStatus('connected');
         return;
@@ -198,6 +277,7 @@
         return;
       }
       if (message.type === 'error') {
+        if (message.code === 'REJOIN_DENIED') saveRejoin(null);
         cancelLocalHold();
         render();
         setStatus('error: ' + message.code);
@@ -219,6 +299,7 @@
       setGameplayEnabled(false);
       els.allStop.disabled = true;
       els.deliver.disabled = true;
+      if (loadRejoin()) reconnectTimer = setTimeout(connect, 1500); // haunt: win the same player back
     });
     socket.addEventListener('error', () => {
       socketClosing = true;
@@ -315,6 +396,7 @@
 
   function render() {
     if (!snapshot) return;
+    renderHaunt(snapshot);
     const me = snapshot.you;
     const round = snapshot.round;
     const nodes = snapshot.nodes;
@@ -453,6 +535,8 @@
   }
 
   els.connect.addEventListener('click', connect);
+  document.getElementById('h-begin').addEventListener('click', () => sendCommand('begin'));
+  document.getElementById('h-start').addEventListener('click', () => sendCommand('start'));
   els.allStop.addEventListener('click', () => {
     applyLocalStop();
     sendCommand('allStop');

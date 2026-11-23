@@ -492,3 +492,101 @@ test('server with options.haunt sends phase, tributes remaining and fell countdo
   ws.close();
   await dev.close();
 });
+
+// ---------------------------------------------------------------- lose grace (disconnected-but-not-downed)
+// Reach R1, then build the "everyone down except a dropped phone" state from a checkpoint.
+function lostPartyGame(room, downIds = ['p1', 'p2']) {
+  const g = makeGame(room, 7);
+  runUntil(g, () => g.h.getPhase() === 'R1', 60000);
+  assert.equal(g.h.getPhase(), 'R1');
+  g.h.setConnected('p3', false, g.now);
+  const cp = g.h.checkpoint();
+  for (const id of downIds) {
+    const p = cp.players.find((x) => x.id === id); p.downed = true; p.hp = 0;
+    cp.engine.players.find((x) => x.id === id).connected = false;
+  }
+  g.h = H.createHaunt({ roomId: room, seed: 7, checkpoint: cp });
+  return g;
+}
+const idle = (g, ms) => { for (let t = 0; t < ms; t += 1000) tick(g, 1000); };
+
+test('grace: a dropped, not-downed player keeps a lost game alive only DISCONNECT_GRACE_MS', () => {
+  assert.equal(H.DISCONNECT_GRACE_MS, 60000);
+  const g = lostPartyGame('minotaur-room-a');
+  idle(g, H.DISCONNECT_GRACE_MS - 2000);
+  assert.equal(g.h.getPhase(), 'R1', 'still inside the grace');
+  idle(g, 4000);
+  assert.equal(g.h.getPhase(), 'FAILED', 'past the grace the haunt fails');
+});
+
+test('grace: reconnecting inside the grace keeps the game alive and resets the clock', () => {
+  const g = lostPartyGame('minotaur-room-a');
+  idle(g, 40000);
+  g.h.setConnected('p3', true, g.now); // back (and down again at once: no time for the Minotaur)
+  assert.equal(g.h.getPhase(), 'R1', 'a live player is up while reconnected');
+  g.h.setConnected('p3', false, g.now);
+  idle(g, 40000);
+  assert.equal(g.h.getPhase(), 'R1', '80 s gone in total, but the reconnect reset the grace clock');
+  idle(g, 25000);
+  assert.equal(g.h.getPhase(), 'FAILED');
+});
+
+test('grace: ALL-STOP pauses the grace timer', () => {
+  const g = lostPartyGame('minotaur-room-a', ['p2']); // p1 still up and can press ALL-STOP
+  idle(g, 5000);
+  const stop = send(g, 'p1', 'allStop');
+  assert.equal(stop.ok, true, JSON.stringify(stop));
+  idle(g, 300000);
+  assert.equal(g.h.getPhase(), 'STOPPED', 'stopped time does not count');
+  const cp = g.h.checkpoint(); // p1 goes down while stopped: now only the dropped p3 is left
+  const p1 = cp.players.find((x) => x.id === 'p1'); p1.downed = true; p1.hp = 0;
+  cp.engine.players.find((x) => x.id === 'p1').connected = false;
+  g.h = H.createHaunt({ roomId: 'minotaur-room-a', seed: 7, checkpoint: cp });
+  assert.equal(send(g, 'p1', 'resume').ok, true);
+  idle(g, 50000);
+  assert.equal(g.h.getPhase(), 'R1', '55 s gone in total, inside the grace');
+  idle(g, 8000);
+  assert.equal(g.h.getPhase(), 'FAILED');
+});
+
+// ---------------------------------------------------------------- fell window: only a COMPLETED hold spends it
+test('fell window: a cancelled delivery hold does not burn the window; a completed one does', () => {
+  const room = 'minotaur-room-a';
+  const g = makeGame(room, 11);
+  runUntil(g, () => g.h.getPhase() === 'R3', 900000);
+  assert.equal(g.h.getPhase(), 'R3');
+  const graph = g.h.engine.getGraph();
+  // p1 takes a staged offering to the door; p2 and p3 witness there
+  const staged = () => g.h.getSnapshot('p1').offerings.find((o) => o.state === 'STAGED');
+  const p1 = () => g.h.engine._state.players.get('p1');
+  for (let i = 0; i < 4000 && !p1().carryingOfferingId; i += 1) {
+    tick(g); const o = staged();
+    if (o && p1().nodeId === o.nodeId) send(g, 'p1', 'pickup', { offeringId: o.id }); else if (o) walk(g, 'p1', o.nodeId, graph);
+  }
+  assert.ok(p1().carryingOfferingId, 'p1 carries an offering');
+  for (let i = 0; i < 4000 && !g.ids.every((id) => g.h.engine._state.players.get(id).nodeId === 'tribute-door'); i += 1) {
+    tick(g); for (const id of g.ids) walk(g, id, 'tribute-door', graph);
+  }
+  assert.ok(g.ids.every((id) => g.h.engine._state.players.get(id).nodeId === 'tribute-door'));
+  // open a fell window now (checkpoint surgery; the brain is not under test here)
+  const cp = g.h.checkpoint();
+  cp.fell = { startedAt: cp.vt, until: cp.vt + H.FELL_DOWN_MS, used: false, holder: null };
+  g.h = H.createHaunt({ roomId: room, seed: 11, checkpoint: cp });
+  const fell = () => g.h.getSnapshot('p1').haunt.fell;
+  assert.equal(fell().active, true);
+  const offId = p1().carryingOfferingId;
+
+  const d1 = send(g, 'p1', 'deliver', { offeringId: offId }); assert.equal(d1.ok, true, JSON.stringify(d1));
+  const id1 = `c${g.n}`;
+  tick(g, 200);
+  assert.equal(send(g, 'p1', 'cancel', { channelId: id1 }).ok, true, 'hold cancelled');
+  tick(g, 100);
+  assert.equal(fell().used, false, 'cancel did not spend the window');
+  const d2 = send(g, 'p1', 'deliver', { offeringId: offId });
+  assert.equal(d2.ok, true, `second hold allowed after a cancel: ${JSON.stringify(d2)}`);
+  const id2 = `c${g.n}`;
+  for (let i = 0; i < 31; i += 1) { tick(g); if (i % 5 === 4) send(g, 'p1', 'holdAck', { channelId: id2 }); }
+  assert.equal(send(g, 'p1', 'finishDelivery', { channelId: id2 }).ok, true);
+  assert.equal(fell().used, true, 'the completed delivery spent it');
+  assert.equal(send(g, 'p2', 'deliver', { offeringId: 'off-02' }).error.code, 'FELL_WINDOW_USED', 'negative: no second delivery in the window');
+});
