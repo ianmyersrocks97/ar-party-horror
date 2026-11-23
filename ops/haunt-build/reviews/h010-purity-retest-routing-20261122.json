@@ -1,0 +1,31 @@
+{
+  "task": "Independently retest H010 final snapshot purity correction against both unchanged Sol probes and author24; original three findings already closed. Sol independent reviewer; no gameplaywrites.",
+  "recommendations": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Independently retest H010 final snapshot purity correction against both unchanged Sol probes and author24; original three findings already closed. Sol independent reviewer; no gameplaywrites.\",\n  \"routing\": {\n    \"method\": \"semantic-pure-js\",\n    \"backend\": \"pure JS (cosine similarity)\",\n    \"latencyMs\": 0.2563000023365021,\n    \"throughput\": \"3902 routes/s\"\n  },\n  \"matchedPattern\": \"memory-task\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"memory-task\",\n      \"score\": 0.42\n    },\n    {\n      \"pattern\": \"testing-task\",\n      \"score\": 0.41\n    },\n    {\n      \"pattern\": \"feature-task\",\n      \"score\": 0.41\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"memory-specialist\",\n    \"confidence\": 0.42,\n    \"reason\": \"Semantic similarity to \\\"memory-task\\\" pattern (42%)\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"architect\",\n      \"confidence\": 0.32,\n      \"reason\": \"Alternative agent for architect capabilities\"\n    },\n    {\n      \"type\": \"coder\",\n      \"confidence\": 0.22,\n      \"reason\": \"Alternative agent for coder capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.42,\n    \"estimatedDuration\": \"30-60 min\",\n    \"complexity\": \"medium\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"memory-specialist\",\n      \"architect\",\n      \"coder\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"sonnet\",\n  \"confidence\": 0.7939941976582529,\n  \"uncertainty\": 0,\n  \"complexity\": 0.37697142857142857,\n  \"reasoning\": \"Complexity: 38% | Confidence: 79% | Model: sonnet - Balanced capability and cost | Cost: 0.2x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"haiku\",\n      \"score\": 1.4468159999999999\n    },\n    {\n      \"model\": \"opus\",\n      \"score\": 0.5654571428571429\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 112.10000142455101,\n  \"costMultiplier\": 0.2,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "actual": "Existing /root/sol_contracts gpt-6.1-sol",
+  "fallback": "Reuse independent reviewer with bothimmutable probes, no newprovider/spend."
+}

@@ -96,7 +96,7 @@ for(const room of layouts){
 }
 
 test('D56 appends one source-linked passive after the exact prior104 placements',()=>{
- assert.equal(C.itemTypes.length,80);assert.equal(C.instanceIds.length,107);
+ assert.equal(C.itemTypes.length,81);assert.equal(C.instanceIds.length,108);
  assert.equal(C.NINTH_ROSTER_INSTANCE_IDS.length,104);assert.deepEqual(C.instanceIds.slice(0,104),C.NINTH_ROSTER_INSTANCE_IDS);
  assert.deepEqual(C.instanceIds.slice(104,105).map(x=>x.typeId),['D56']);
  const row=C.itemDefinition('D56');assert.equal(row.uses,1);assert.equal(row.cost,0);assert.equal(row.garmentWardEffect,true);assert.match(row.status,/DRAFT/);
@@ -142,7 +142,7 @@ for(const room of layouts){
 for(const room of layouts){
  test('prior104 layout migrates without writing until explicit save: '+room.roomId,()=>{
   const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),folder=fs.mkdtempSync(path.join(os.tmpdir(),'garment-layout-'));
-  try{const layout=S.fixture(room);layout.instances=layout.instances.slice(0,104);layout.revision=6;layout.instances[0].offsetMeters=[.02,.15,.25];fs.mkdirSync(path.join(folder,'content'));const file=path.join(folder,'content',room.roomId+'.json'),bytes=JSON.stringify(layout);fs.writeFileSync(file,bytes);const next=S.readLayout(folder,room.roomId,room);assert.equal(next.instances.length,107);assert.deepEqual(next.instances.slice(0,104),layout.instances);assert.equal(next.instances[104].typeId,'D56');assert.equal(next.revision,6);assert.equal(fs.readFileSync(file,'utf8'),bytes);assert.equal(S.saveLayout(folder,room.roomId,next,room).revision,7);assert.equal(JSON.parse(fs.readFileSync(file,'utf8')).instances.length,107);}
+  try{const layout=S.fixture(room);layout.instances=layout.instances.slice(0,104);layout.revision=6;layout.instances[0].offsetMeters=[.02,.15,.25];fs.mkdirSync(path.join(folder,'content'));const file=path.join(folder,'content',room.roomId+'.json'),bytes=JSON.stringify(layout);fs.writeFileSync(file,bytes);const next=S.readLayout(folder,room.roomId,room);assert.equal(next.instances.length,108);assert.deepEqual(next.instances.slice(0,104),layout.instances);assert.equal(next.instances[104].typeId,'D56');assert.equal(next.revision,6);assert.equal(fs.readFileSync(file,'utf8'),bytes);assert.equal(S.saveLayout(folder,room.roomId,next,room).revision,7);assert.equal(JSON.parse(fs.readFileSync(file,'utf8')).instances.length,108);}
   finally{assert.ok(path.resolve(folder).startsWith(path.resolve(os.tmpdir())+path.sep));fs.rmSync(folder,{recursive:true,force:true});}
  });
  test('manual use and missing replay identity cannot spend a worn passive: '+room.roomId,()=>{

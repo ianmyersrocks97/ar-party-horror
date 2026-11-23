@@ -1,0 +1,119 @@
+{
+  "schema": "haunt-build/terra-dracula-actual-consumer/1",
+  "status": "FROZEN_FOR_INDEPENDENT_REVIEW",
+  "workspace": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "baseCommit": "8226233c2614c7cc9a1976ac1477ae4341eae35b"
+  },
+  "changes": [
+    "Append D01 source row as item 81, placement 108 after preserved 107, and add H6-01 mirror-only DRAFT scenario as thirteenth. Exact historical layout migrations append without write until Save.",
+    "Server-owned simulated mirror and typed live Dracula; D02 contextual full-payment route and zero-cost D01 preselection use the accepted module and exact authenticated native begin/confirm. Input renewal and observer calls enforce source 2s and native 1500ms lease. Actual paid command ledgered before snapshot/event; one bounded outcome and no full encounter finish.",
+    "Manual checkpoint packs and validates a private typed completed-contribution record against saved retry ledger and source resources; loader reconstructs server fixture after canceling held inputs. No selection or cast is restored; completed costs and exact retries survive a real manager-eviction disk reload.",
+    "Public snapshots remove raw outcome and forged player projection; only authenticated viewer receives minimal contribution/selection state. UI identifies the simulated mirror and unavailable full encounter and 20-minute DRAFT dawn alternative."
+  ],
+  "verification": {
+    "focused": "234/234 passed",
+    "phone": "2/2 emulated 390px room journeys, including disk coldload after paid water and completed outcome",
+    "unchangedSolOriginal": "20/20 passed",
+    "unchangedSolPrerequisite": "18/18 passed",
+    "runs": [
+      {
+        "command": [
+          "node",
+          "--test",
+          "--test-concurrency=1",
+          "--test-reporter=tap",
+          "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/player-support-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/spatial-items-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-consumer.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.test.cjs"
+        ],
+        "exit": 0,
+        "log": "ops/haunt-build/test_runs/h010-actual-consumer-20261122/focused-final.tap",
+        "sha256": "0dee44b20614b750ca27c686b26cfbf884ed74ed320fe7a8e2884b3e98557823"
+      },
+      {
+        "command": [
+          "node",
+          "--test",
+          "--test-concurrency=1",
+          "--test-reporter=tap",
+          "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror.browser.test.cjs"
+        ],
+        "exit": 0,
+        "log": "ops/haunt-build/test_runs/h010-actual-consumer-20261122/phone-final.tap",
+        "sha256": "c1d24fc66c769d46a44d557a183a40ca0a696798e3bd86d42d9a707c6576db5b"
+      },
+      {
+        "command": [
+          "node",
+          "--test",
+          "--test-concurrency=1",
+          "--test-reporter=tap",
+          "ops/haunt-build/reviews/sol-dracula-mirror-probe.cjs"
+        ],
+        "exit": 0,
+        "log": "ops/haunt-build/test_runs/h010-actual-consumer-20261122/sol-original.tap",
+        "sha256": "04c75d1ec3ee32e076218a5ba59f8aaa4a6e45bd7753464c1b8c8109deb17b64"
+      },
+      {
+        "command": [
+          "node",
+          "--test",
+          "--test-concurrency=1",
+          "--test-reporter=tap",
+          "ops/haunt-build/test_runs/sol-dracula-prerequisite-review-20261122/probe.cjs"
+        ],
+        "exit": 0,
+        "log": "ops/haunt-build/test_runs/h010-actual-consumer-20261122/sol-prereq.tap",
+        "sha256": "ab8ca7a58cd76b8bdff74f967374a3569fff206480cb297575badff31d366e40"
+      }
+    ],
+    "watchedCount": 74,
+    "sourceChangesDuringExecution": [],
+    "watch": "ops/haunt-build/test_runs/h010-actual-consumer-20261122/watch-final.json",
+    "watchSha256": "46a2b7fc9e898d5bbe3dedabf3f98caf3f4015cba6e4978cb02f9e806113cc87",
+    "earlierFailure": "focused-v1 231/232; exact roster API live item count was updated from 80 to 81, no gameplay assertion weakened.",
+    "visualInspection": "selected and completed captures checked; actual objective text visible at 390px."
+  },
+  "frozenConsumerHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-runtime.cjs": "a0037b452572ae6089f9449a7cce5059fe3107ee5e530909c653b6ed5fdcdfac",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-runtime.test.cjs": "f087144d1772455edf8ad8757bfc3871c0ca44dfea1641e41c5c6995ee58e10e",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror.browser.test.cjs": "4fdebb4d7effa99bf568d2dd862f1cee6e1e743a1892a6ab9e4733db9cad6928",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "e0c94b6791fb34cfcd304b6b900e907c18611cc456209b953ac5371cdb2998e3",
+    "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": "f575d0d7b0b261958aca2c63a2203bc49a3f3a52ad7a0751b2f8b8802aabaa48",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "dc251a0ce578099d3c0cd1ab5780b8ecdb17059229f2acdc5d043201736f09b5",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "cd368b0079928a07de35fe4e5a9d513ed3cab1adea91dfe0f0504d25dcaf63e7",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "04625586ac12fe96cbb55c69a5d8bffc9fb02b7242822d4aa98b4663be0ef553",
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "2f5e042435702ba70e6f8b0c81b29db8e6ac442869627674dae4aeb0d29e60ad"
+  },
+  "acceptedModuleHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.cjs": "58f14f27c2e9ccf5d9dfbdcb70f763317e143b778b4a5eb9be621c6a470bcef7",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.json": "3defcf6b7c1db42ce5ce474186f34522a09b87bc8eb31461766d88810845ab50"
+  },
+  "browserArtifacts": {
+    "ops/haunt-build/test_runs/browser-dracula-mirror/minotaur-room-a-complete.png": "27bef685fc38315f69d7ee8629fa420dfca40c29ebac305445bb91c664c5a592",
+    "ops/haunt-build/test_runs/browser-dracula-mirror/minotaur-room-a-selected.png": "11611eba149f91b0d90a57d1d18a80676f5e225238353607cce6c17261e990f3",
+    "ops/haunt-build/test_runs/browser-dracula-mirror/minotaur-room-a-trace.zip": "aac89f96627a1a008a05b15facf5b5519974253109bb03d3f07e4c3910ca5864",
+    "ops/haunt-build/test_runs/browser-dracula-mirror/minotaur-room-b-complete.png": "e4cff8ed9ecfb0086dec7f42c6c8dc750c1f50f31350ed26c8b6739e7f5568fd",
+    "ops/haunt-build/test_runs/browser-dracula-mirror/minotaur-room-b-selected.png": "2194363f7b79762980186aa156c1c25d9e9a119956ee8a075ac025fb148bb0ec",
+    "ops/haunt-build/test_runs/browser-dracula-mirror/minotaur-room-b-trace.zip": "ad6bd2cbb4e6b79473fb5ce461fa0c9d900c535eaa0fd3a89286de5dff63c4b1"
+  },
+  "limits": [
+    "Actual independent root probe and Sol consumer review pending.",
+    "Manual Save durability only; no unsaved crash/WAL guarantee.",
+    "Simulated DEV mirror and Dracula; no physical touch/AR, full H6 encounter, dawn survival timer, Grok or SYSTEM_VERIFIED acceptance."
+  ]
+}

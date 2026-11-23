@@ -1,0 +1,34 @@
+{
+  "task": "Implement full bounded H010 Dracula mirror actual runtime/catalog/native hold/checkpoint/privacy/phone consumer on accepted ritual module; existing authorized Terra author, preserve source fidelity and independence of later review.",
+  "recommendations": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Implement full bounded H010 Dracula mirror actual runtime/catalog/native hold/checkpoint/privacy/phone consumer on accepted ritual module; existing authorized Terra author, preserve source fidelity and independence of later review.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching (no match)\",\n    \"latencyMs\": 0.3319000005722046,\n    \"throughput\": \"3013 routes/s\"\n  },\n  \"matchedPattern\": \"no-match-default\",\n  \"matched\": false,\n  \"reason\": \"no-match-default\",\n  \"note\": \"No keyword or learned pattern matched.\",\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"swarm-task\",\n      \"score\": 0.17\n    },\n    {\n      \"pattern\": \"performance-task\",\n      \"score\": 0.15\n    },\n    {\n      \"pattern\": \"memory-task\",\n      \"score\": 0.15\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"coder\",\n    \"confidence\": 0.3,\n    \"reason\": \"Nothing matched; default suggestion only. No keyword or learned pattern matched.\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"researcher\",\n      \"confidence\": 0.2,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.1,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": null,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"coder\",\n      \"researcher\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"sonnet\",\n  \"confidence\": 0.6788324905717248,\n  \"uncertainty\": 0.06937358677872213,\n  \"complexity\": 0.5284956043956044,\n  \"reasoning\": \"Complexity: 53% | Confidence: 68% | Model: sonnet - Balanced capability and cost | Cost: 0.2x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"opus\",\n      \"score\": 0.7927434065934066\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0\n    }\n  ],\n  \"inferenceTimeUs\": 98.29999879002571,\n  \"costMultiplier\": 0.2,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "actual": {
+    "worker": "/root/robot_repair",
+    "model": "gpt-6.1-terra",
+    "fallback": "Explicitly authorized existing Terra author already owns isolated ritual API expertise. Broad coupled consumer needs capable implementer; later independent Sol review. No added provider or spend."
+  }
+}

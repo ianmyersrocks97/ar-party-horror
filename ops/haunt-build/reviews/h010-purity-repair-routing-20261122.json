@@ -1,0 +1,31 @@
+{
+  "task": "Repair H010 one residual pure snapshot mutation; Terra original author, one-line API correction plus regression, source frozen until rootD56 committed checks release.",
+  "recommendations": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Repair H010 one residual pure snapshot mutation; Terra original author, one-line API correction plus regression, source frozen until rootD56 committed checks release.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching\",\n    \"latencyMs\": 0.2078000009059906,\n    \"throughput\": \"4812 routes/s\"\n  },\n  \"matchedPattern\": \"keyword-fallback\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"bugfix-task\",\n      \"score\": 0.24\n    },\n    {\n      \"pattern\": \"testing-task\",\n      \"score\": 0.24\n    },\n    {\n      \"pattern\": \"security-task\",\n      \"score\": 0.23\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"architect\",\n    \"confidence\": 0.85,\n    \"reason\": \"Task contains keywords matching architect specialization\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"coder\",\n      \"confidence\": 0.75,\n      \"reason\": \"Alternative agent for coder capabilities\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.65,\n      \"reason\": \"Alternative agent for tester capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.85,\n    \"estimatedDuration\": \"30-60 min\",\n    \"complexity\": \"medium\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"architect\",\n      \"coder\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"haiku\",\n  \"confidence\": 0.8035340198188154,\n  \"uncertainty\": 0,\n  \"complexity\": 0.3092584415584415,\n  \"reasoning\": \"Complexity: 31% | Confidence: 80% | Model: haiku - Fast, cost-effective for simple tasks | Cost: 0.04x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 1.669995584415584\n    },\n    {\n      \"model\": \"opus\",\n      \"score\": 0.46388766233766227\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 96.69999778270721,\n  \"costMultiplier\": 0.04,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "actual": "Existing /root/robot_repair gpt-6.1-terra",
+  "fallback": "Reuse original authorized Terra for bounded residual and preserve independent Sol retest; no newprovider/spend."
+}

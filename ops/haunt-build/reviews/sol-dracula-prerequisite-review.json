@@ -1,0 +1,232 @@
+{
+  "schema": "haunt-build/sol-dracula-prerequisite-review/1",
+  "at": "2026-11-22T09:24:00.883065+00:00",
+  "reviewer": "Existing authorized Sol; independent source/API review and actual probes; no new agent, model or provider",
+  "workspace": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "headBefore": "dd13aff5c5318c0aedabea64fe2bad7ed915edbb",
+    "headAfter": "dd13aff5c5318c0aedabea64fe2bad7ed915edbb"
+  },
+  "verdict": "PASS_SCOPED_ISOLATED_MODULE_CONSUMER_PREREQUISITES",
+  "findings": [],
+  "scope": "New paid-command metadata, semantic actor/item eligibility fingerprint, private saved-contribution checkpoint API and compatibility with previously reviewed Dracula mirror module. No runtime/catalog/HTTP/phone/checkpoint consumer integration acceptance.",
+  "input": {
+    "path": "ops/haunt-build/reviews/terra-dracula-consumer-prerequisite.json",
+    "sha256": "4e1154a1e948ae3860f2ac552021646291c29c10dd174c76205778c4e0556a21"
+  },
+  "acceptedCandidate": {
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.cjs": "58f14f27c2e9ccf5d9dfbdcb70f763317e143b778b4a5eb9be621c6a470bcef7",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.json": "3defcf6b7c1db42ce5ce474186f34522a09b87bc8eb31461766d88810845ab50",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.test.cjs": "2b0b4f26de54ab93c7c268e08e1b3f4fe23373cacf055c0800a5e41e89aae545"
+  },
+  "sourceEvidence": [
+    {
+      "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "rows": [
+        {
+          "line": 28,
+          "text": "**Status: DRAFT proposal, NOT user-locked.** Built 2026-11-09 from the class file (names + D-numbers verbatim), the C4 starter table (24 items preserved exactly), the rated v2 list, and the haunt-lane counters. All numbers are DRAFT tunables. Final abilities are the user's to lock.",
+          "utf8RowSha256": "a509143cc8b5bf4d037ebcd9ae182d5c923603b757e5f22aa54513c2be721cbf"
+        },
+        {
+          "line": 58,
+          "text": "| D01 | Crucifix | Catholic | Banish — hold up vertical 2s, drive a ghost/demon/spirit out of the room. | 2 | Instant / 30s | 20 | Demon, Ghost Curse / A1, A6 | Demon Lord, vengeful ghost | Canonical D6 Exorcism/Banish | Catholics hold a crucifix up in prayer and exorcism, so holding it up to drive evil out of a room needs no explanation. |",
+          "utf8RowSha256": "bf290675060a0d5e72e26785a1811f68a5fa2f7e7106b94118fef061de20c04e"
+        },
+        {
+          "line": 59,
+          "text": "| D02 | Holy Water | Catholic | Splash purify one anchor, clear a curse on it. | 2 | Instant / 20s | 10 | Demon, Ghost / A6 | Demon, ghost, cursed door | Canonical D1 Blessing Water | Blessed water is sprinkled to bless and cleanse, so splashing it to purify a cursed spot is the same gesture. |",
+          "utf8RowSha256": "1fd430edd5499e2890df1e146d5e60704dc28fa87ac9faf82f17108cf23d4d5c"
+        }
+      ]
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+      "sha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+      "rows": [
+        {
+          "line": 3,
+          "text": "**Date:** 2026-11-10. **Status: DRAFT — nothing in this file is user-locked unless marked LOCKED with its source.** This file fleshes out the boss-fight lane the user picked as B2-04. It does NOT edit any master file. It is a gap-filling companion to `boss-fights-r3-20261110.md` (R3, 514 lines) and `numbers-economy-fleshed-20261110.md` (B2-01), which were read in full first; where this file proposes a number that replaces or narrows an R3 DRAFT, the R3 reading is quoted and the change is stated — nothing is silently overwritten.",
+          "utf8RowSha256": "bd0e2b2bf52d7c02345e01ea878d054b97fdb16eb43707c47cd7ddcc8af7f284"
+        },
+        {
+          "line": 336,
+          "text": "- **Behaviour / phases (R3 H6):** Phase 1 — the fastest chase: the werewolf sprints on any loud noise (Noise Dash, M-16: absorbs 3 noise pings, then dashes in a straight line node-to-node, loud ~10m); counterplay is silence + hiding, not outrunning; Fear Glow (M-36): a panicked/low-sanity player glows in AR to the monster — calm down by holding still/hiding; Dread Field (M-01) is largest here. Phase 2 — the turn: the traitor (M28 form) can turn a second player — only if the traitor completes a turn objective (logged); Marked (M-15): the boss watches a player for 5s, they become Marked — take +1 damage if tagged next (DRAFT). The pack grows; the team shrinks. Phase 3 — restraint / the stake: win by restraint — silver-stun (threshold stun, silver is the stun condition, not just damage) → Singing Bowl D72 ring (calm, clears fake noise, +20 Sanity DRAFT) → two teammates hold him (hold-down grapple 1s + hold 3s DRAFT, C4) until the dawn timer ends; if the hold breaks, he rises and the count resets. Alternate win: silver-stake him (3 silver hits while stunned, DRAFT). Dracula variant (H6-01): banish by Crucifix + Holy Water at a mirror anchor, or survive until dawn (timer 20 min DRAFT). Camazotz variant (H6-02): light ritual at the vent — one player holds light on him 3s × 3, while teammates stay silent (any scream resets the count — logged) and hold off bat swarms.",
+          "utf8RowSha256": "3be6f415e83fbcea9f0b31cb4b8f79035c895976d3d37335d3c72d70c8a318ef"
+        }
+      ]
+    }
+  ],
+  "sourceJudgment": [
+    "DRAFT H6-01 mirror banish remains the declared order-agnostic composition of completed D01 and D02 contributions for one server-owned Dracula encounter/mirror/ritual. No TTL, required distinct users, stationary Dracula, extra ward lifetime or automatic phase progression was added.",
+    "D01 still requires the native vertical2s gesture before one20Sanity/use/30sCD commit; D02 contextual mirror use remains instant one10Sanity/use/20sCD. No generic curse prerequisite or unrelated anchor curse clearing is introduced.",
+    "Optional JSON command metadata is a structural binding to the trusted caller's command, not authentication or a cryptographic signature. Root must supply the actual authenticated command and enforce public command idempotency."
+  ],
+  "completePredicateInventory": [
+    {
+      "surface": "Fixture/state/room/graph",
+      "result": "Retained prior exact runtime/state/room/monster/maps/spec references, Room.validateRoom and primitive state/phase/campaign binding; unchanged original probes passed. Trusted restore requires a newly created server fixture and exact serialized saved binding."
+    },
+    {
+      "surface": "Actor identity/eligibility and cached projections",
+      "result": "Semantic fingerprint now excludes world/information/capacity/ability view caches while preserving exact actor/item references and id, connected, health, Sanity, location aliases, inventory and source resource fields. Both-room fresh cache positives and callback identity/resource negatives passed."
+    },
+    {
+      "surface": "Source resources and atomic payment",
+      "result": "Exact D01/D02 cost/stock/CD retained; preflight writability and post-clock authority validation remain. Invalid command target/type/actor/generation/metadata leaves resources unchanged; ordinary advancing-clock payment succeeds exactly once."
+    },
+    {
+      "surface": "Native gesture/lease/clock",
+      "result": "Unchanged original/purity probes retain valid roaming-target and malformed/future/stale lease boundaries. Actual confirm metadata binds holdId/positive seq to the existing cast; begin JSON cannot be used as paid confirm. Saved lastNow=savedAt rejects rollback on new actions."
+    },
+    {
+      "surface": "Target/mirror source identity",
+      "result": "Exact contextual target dracula-mirror:<mirrorId> and canonical D02 item required; same source encounter/mirror binding persists. Ordinary target roaming remains valid. Shared runtime generic D02 route is unreviewed by this isolated task."
+    },
+    {
+      "surface": "Phase/lifecycle/reset/observations",
+      "result": "Explicit observe and mutating action guards retain permanent revocation on true authority changes. Snapshot and validateCheckpoint are pure and do not revoke a temporarily invalid view. Caller must observe transitions, including change-and-return; no missed-transition detection claim."
+    },
+    {
+      "surface": "Opaque authority and retry",
+      "result": "Copied/foreign/old plans or casts do not authorize new restored runtime. Completed paid water replay returns the same frozen receipt without stock/Sanity debit, including after ownership transfer. Completed confirms need root command ledger retry handling after restore because no cast is restored."
+    },
+    {
+      "surface": "Paid native command metadata",
+      "result": "D02 use payload exact itemId+context target; D01 paid confirm payload exact original holdId+seq. D01 receipt retains begin commandId separately from payment.commandId=actual confirm. Both native begin and paid confirm entries required by checkpoint validation. Callback metadata changes reject before debit."
+    },
+    {
+      "surface": "Private durability/checkpoint",
+      "result": "Pure validation uses supplied savedAt without clock reads; binds exact source, fixture, ledger JSON, receipt times and paid resource stock/CD consistency. Transfer and subsequent resource changes can be legitimate, so final Sanity is not an arithmetic proof of historical payment. Restore needs trusted persistence and cleared holds; only paid contributions/outcome restored, no input authority. Strict source/time/stock/binding/ledger tampering controls and finished-outcome saved replay passed."
+    }
+  ],
+  "verification": {
+    "scopedExecutedPassCount": 77,
+    "breakdown": {
+      "isolatedAuthor": 33,
+      "unchangedOriginalSol": 20,
+      "unchangedPuritySol": 6,
+      "freshIndependentBothRoomGroups": 18
+    },
+    "acceptedRuns": [
+      {
+        "command": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "--test-skip-pattern=actual ContentRuntime",
+          "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.test.cjs"
+        ],
+        "exit": 0,
+        "log": "ops/haunt-build/test_runs/sol-dracula-prerequisite-review-20261122/isolated-1.tap",
+        "sha256": "12ac950de782aa78eea5593641ba1b9a851eb80427967f3ca7a6d63e73aacd1c",
+        "summary": "1..33\n# tests 33\n# suites 0\n# pass 33\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 260.3513\n"
+      },
+      {
+        "command": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "ops/haunt-build/reviews/sol-dracula-mirror-probe.cjs"
+        ],
+        "exit": 0,
+        "log": "ops/haunt-build/test_runs/sol-dracula-prerequisite-review-20261122/baseline-2.tap",
+        "sha256": "0c9cd819c22d078372a3c32c163186a143586d5e71ee6b843ba40c98227a01e0",
+        "summary": "1..20\n# tests 20\n# suites 0\n# pass 20\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 249.0521\n"
+      },
+      {
+        "command": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "ops/haunt-build/test_runs/sol-dracula-mirror-retest-20261122/probe.cjs"
+        ],
+        "exit": 0,
+        "log": "ops/haunt-build/test_runs/sol-dracula-prerequisite-review-20261122/baseline-3.tap",
+        "sha256": "f5bf43cbd62ec2a0462222bed72aabfe7464614431bf18bf0a440ce9908891f0",
+        "summary": "1..6\n# tests 6\n# suites 0\n# pass 6\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 116.4429\n"
+      },
+      {
+        "command": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "ops\\haunt-build\\test_runs\\sol-dracula-prerequisite-review-20261122\\probe.cjs"
+        ],
+        "exit": 0,
+        "log": "ops/haunt-build/test_runs/sol-dracula-prerequisite-review-20261122/isolated-2.tap",
+        "sha256": "d4b99833a35c696b6afb2ab3123782018a23e6b9b72bbbd00183cc848f67aecc",
+        "summary": "1..18\n# tests 18\n# suites 0\n# pass 18\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 188.5751\n"
+      }
+    ],
+    "qualifiedExtraRun": {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-name-pattern=^(?!actual ContentRuntime)",
+        "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.test.cjs"
+      ],
+      "exit": 0,
+      "log": "ops/haunt-build/test_runs/sol-dracula-prerequisite-review-20261122/baseline-1.tap",
+      "sha256": "3ecfe0040599b950a266e025ba3744076ad6e5d96573e39e9c3176583b4afb52",
+      "summary": "1..34\n# tests 34\n# suites 0\n# pass 34\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 308.3912\n",
+      "qualification": "Attempted negative name filter did not exclude real ContentRuntime smoke; all34 passed, but that one smoke imports shared sources under concurrent I010 edits. This extra run is point-in-time only and is not counted in77 or used for shared-source acceptance. Explicit --test-skip-pattern rerun isolated33 successfully."
+    },
+    "freshProbe": {
+      "path": "ops/haunt-build/test_runs/sol-dracula-prerequisite-review-20261122/probe.cjs",
+      "sha256": "5def4fd2d2b6cfda30bdbb994df36c0c87204ea3a5a29bc4964e7fc18e45ca6f"
+    },
+    "rawCommandLog": {
+      "path": "ops/haunt-build/test_runs/sol-dracula-prerequisite-review-20261122/command.log",
+      "sha256": "50f107b0333845ade82eb0961595322c0f6f6c309c060e3bac0db59c1ebfb544"
+    },
+    "watch": {
+      "count": 14,
+      "before": {
+        "path": "ops/haunt-build/test_runs/sol-dracula-prerequisite-review-20261122/watch-before.json",
+        "sha256": "5a77234813c7a89fca346892b417f61b0deba18e6305b819b9d3edb8a9be15bd"
+      },
+      "after": {
+        "path": "ops/haunt-build/test_runs/sol-dracula-prerequisite-review-20261122/watch-after.json",
+        "sha256": "4133751b40aaf814d9ea817baaec88d16da3339c9d9ef561849669faf858127a"
+      },
+      "changes": [],
+      "hashes": {
+        "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.cjs": "58f14f27c2e9ccf5d9dfbdcb70f763317e143b778b4a5eb9be621c6a470bcef7",
+        "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.json": "3defcf6b7c1db42ce5ce474186f34522a09b87bc8eb31461766d88810845ab50",
+        "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.test.cjs": "2b0b4f26de54ab93c7c268e08e1b3f4fe23373cacf055c0800a5e41e89aae545",
+        "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+        "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+        "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+        "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+        "ops/haunt-build/reviews/sol-h010-dracula-source-contract.json": "ab18c4d55dd10bfe29b6facc29811004d03fb119273dbc8b14edee5514d574ad",
+        "ops/haunt-build/reviews/sol-dracula-mirror-review.json": "df06e845cd324d18bb3b2cbe41e647353fb56d2d29731e4a4c35ce14f99c4f7f",
+        "ops/haunt-build/reviews/sol-dracula-mirror-retest.json": "a88846916094d8b0d3a3795f0a83220ba341884848964ae3fa93778ed46ae381",
+        "ops/haunt-build/reviews/sol-dracula-mirror-retest-v2.json": "7ce89d34e7431d8c5057890b45b9bc94b33e16780da9a62ee66ec2a9b07bc566",
+        "ops/haunt-build/reviews/sol-dracula-mirror-probe.cjs": "47ca40779102b29ed6494ccad3c95e9256997495eb00e9179dfcb82e5187d5d9",
+        "ops/haunt-build/test_runs/sol-dracula-mirror-retest-20261122/probe.cjs": "6053967ba7f4c4ee7306bffe68ab8fc7b2abc8bddb17dbc35172c9f756924548",
+        "ops/haunt-build/reviews/terra-dracula-consumer-prerequisite.json": "4e1154a1e948ae3860f2ac552021646291c29c10dd174c76205778c4e0556a21"
+      },
+      "finishedAt": "2026-11-22T09:23:04.400175+00:00",
+      "parentNotifiedBeforeSeal": true
+    },
+    "dependencyScope": "Actual isolated imports: dracula-mirror-ritual.cjs -> dracula-mirror-ritual.json and ../contract.cjs -> ../../minotaur/fixture.js. Test, source, accepted reviews, input receipt and immutable probes also watched. Root I010 catalog/runtime/world/storage/UI imports intentionally excluded; no blanket shared freeze claim."
+  },
+  "consumerIntegrationRequired": [
+    "Production adapter always supplies the exact authenticated use/confirm JSON and commandId; legacy metadata-free calls are only compatible standalone APIs and cannot export a paid checkpoint. Public command parser must reject duplicate command IDs with different signatures, including begin/confirm reuse.",
+    "Record successful native begin in the command ledger and record the actual paid use/confirm immediately after module debit before any fallible event, snapshot or externally reentrant callback. Preserve the same state/ledger identity; do not precharge generic World costs or debit twice.",
+    "Ledger retry handling must occur before attempting to reconstruct a completed confirm after load; saved paid contribution does not restore a cast. D02 retry and transfer must preserve already paid action without requiring current ownership of the historical source item.",
+    "Only validated trusted server persistence may invoke restore. Validate saved state/resources and command ledger as well as the private record at savedAt; clear all native holds first, create exact trusted fixture, validate/restore once, then resume ordinary ticking. Structural JSON coherence does not prove original authorship or actual physical gesture.",
+    "Observe true scenario/phase/session/target/room/fixture transitions before and after authoritative mutations and tick; pure projections cannot substitute for lifecycle observation. Revoke old casts/plans without refunding completed paid contributions.",
+    "No raw receipt/payment/private checkpoint projection to public/peer/stale epoch; actual session-checkpoint, API/HTTP/current-epoch privacy, D01 placement/UI/native gesture and D02 contextual routing still need separate real consumer tests in both rooms."
+  ],
+  "limits": [
+    "Saved-only durability; no WAL, unsaved-crash guarantee or cryptographic authentication.",
+    "No restored hold, plan or cast; completed outcome is the bounded mirror-banish slice, not a full Dracula encounter/R1/R2/R3/full-haunt claim.",
+    "No new gameplay, catalog, queue, service, server, commit or historical evidence edits.",
+    "No Grok verdict, SYSTEM_VERIFIED, physical AR/device or full roster/tier acceptance."
+  ]
+}

@@ -465,6 +465,7 @@ function publicSnapshot(rt, state, viewerId) {
   delete state.professionTracking;
   delete state.professionFisherman;
   delete state.queenVent;
+  delete state.draculaMirrorOutcome;
   delete state.overlayTruth;
   if (state.worldEffects) delete state.worldEffects.overlayTruth;
   for (const actor of Object.values(state.players || {})) {
@@ -477,6 +478,7 @@ function publicSnapshot(rt, state, viewerId) {
     delete actor.hunterTrail;
     delete actor.fisherman;
     delete actor.queenVent;
+    delete actor.draculaMirror;
     if (actor.id !== viewerId && actor.world) {
       delete actor.world.directorMessage;
       delete actor.world.devStatuses;
@@ -494,6 +496,7 @@ function publicSnapshot(rt, state, viewerId) {
     return true;
   });
   if (viewerId && state.players?.[viewerId]) {
+    if (rt.state.scenarioId === 'H6-01.dracula') state.players[viewerId].draculaMirror = require('./dracula-mirror-runtime.cjs').snapshot(rt, viewerId);
     if (rt.state.scenarioId === 'H3-01.the-queen') state.players[viewerId].queenVent = require('./queen-vent-runtime.cjs').snapshot(rt, viewerId);
     state.players[viewerId].cleanse = Cleanse.snapshot(rt, viewerId);
     state.players[viewerId].truthReveal = { lastResult: Truth.snapshot(rt, viewerId).lastResult };
