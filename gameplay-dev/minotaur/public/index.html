@@ -77,6 +77,8 @@
     <div class="stat down" id="h-down"></div>
     <button id="h-begin" style="display:none">Begin the haunt</button>
     <button id="h-start" style="display:none">Open the final room</button>
+    <button id="h-strike" style="display:none">DEBUG strike (browser debug adapter, sends strike {targetId})</button>
+    <button id="h-sidestep" style="display:none">DEBUG sidestep (browser debug adapter)</button>
   </section>
   <div id="haunt-end"><div class="title" id="haunt-end-title"></div><div id="haunt-end-sub"></div></div>
 
@@ -235,6 +237,9 @@
     const host = h.host === me.id;
     show('h-begin', host && h.phase === 'LOBBY');
     show('h-start', host && h.phase === 'PREP');
+    const inWave = h.phase === 'R1' || h.phase === 'R2';
+    show('h-strike', inWave && !me.downed);
+    show('h-sidestep', (h.attacks || []).some((x) => x.targetId === me.id));
     const over = h.phase === 'COMPLETE' || h.phase === 'FAILED';
     end.style.display = over ? 'flex' : 'none';
     end.className = over ? (h.phase === 'COMPLETE' ? 'win' : 'lose') : '';
@@ -537,6 +542,13 @@
   els.connect.addEventListener('click', connect);
   document.getElementById('h-begin').addEventListener('click', () => sendCommand('begin'));
   document.getElementById('h-start').addEventListener('click', () => sendCommand('start'));
+  // DEBUG adapter: the real phone sends the same semantic commands from a weapon gesture.
+  document.getElementById('h-strike').addEventListener('click', () => {
+    const h = snapshot && snapshot.haunt; if (!h) return;
+    const pick = (h.strikeTargets || [])[0] || (h.creatures || []).filter((c) => c.alive).map((c) => c.id)[0];
+    if (pick) sendCommand('strike', { targetId: pick });
+  });
+  document.getElementById('h-sidestep').addEventListener('click', () => sendCommand('sidestep'));
   els.allStop.addEventListener('click', () => {
     applyLocalStop();
     sendCommand('allStop');

@@ -83,8 +83,9 @@ const CommandSchema = z.discriminatedUnion('type', [
 
 // Full-haunt commands (only accepted when the server runs with options.haunt).
 const HauntSchema = z.discriminatedUnion('type', [
-  ...['begin', 'start', 'resume', 'pickThread', 'layThread', 'strikeWave'].map((n) => z.object({ type: type(n), commandId, stopGeneration }).strict()),
+  ...['begin', 'start', 'resume', 'pickThread', 'layThread', 'sidestep'].map((n) => z.object({ type: type(n), commandId, stopGeneration }).strict()),
   z.object({ type: type('hitMinotaur'), commandId, stopGeneration, amount: z.number().int().min(1).max(200) }).strict(),
+  z.object({ type: type('strike'), commandId, stopGeneration, targetId: z.string().min(1).max(64) }).strict(),
   z.object({ type: type('revive'), commandId, stopGeneration, targetId: z.string().min(1).max(64) }).strict(),
 ]);
 
@@ -270,7 +271,15 @@ function createDevServer(options) {
         sendError(socket, 'BAD_COMMAND', 'command failed schema validation');
         return;
       }
-      const result = haunt ? haunt.dispatch(entry.playerId, parsedCommand.data, Date.now()) : engine.dispatch(entry.playerId, parsedCommand.data, Date.now());
+      let result;
+      try {
+        result = haunt ? haunt.dispatch(entry.playerId, parsedCommand.data, Date.now()) : engine.dispatch(entry.playerId, parsedCommand.data, Date.now());
+      } catch (error) { // a bad command must never take the LAN server down
+        process.stderr.write(`dispatch failed for ${entry.playerId} ${parsedCommand.data.type}: ${error && error.stack || error}
+`);
+        sendError(socket, 'INTERNAL', 'the server could not process that command');
+        return;
+      }
       if (!result.ok) {
         sendError(socket, result.error.code, result.error.message);
       } else if (result.replayed) {

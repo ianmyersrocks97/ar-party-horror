@@ -873,6 +873,7 @@ module.exports = {
   buildGraph,
   bfsNextHop,
   CREATURE_DEFAULTS,
+  MAX_SEEN,
   FORBIDDEN_TAGS,
   CREATURE_STATES,
 };

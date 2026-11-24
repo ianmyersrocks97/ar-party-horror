@@ -28,8 +28,8 @@
     "R3",
     "COMPLETE"
   ],
-  "playMs": 50100,
-  "logSha256": "7e4a68dd406139baee5fc597995f7e1bd35c84dca9d26ca50f6fe5b4a89c62e4",
+  "playMs": 51400,
+  "logSha256": "a90af9c01eacba075204b62bb6feb9306083ed14da5a9439c2c67e4505fada25",
   "log": [
     {
       "t": 0,
@@ -66,6 +66,27 @@
       "playerId": "p1",
       "witnessId": "p2",
       "count": 1
+    },
+    {
+      "t": 6000,
+      "phase": "R1",
+      "type": "charge-started",
+      "id": "atk-1",
+      "kind": "calf",
+      "chain": null,
+      "targetId": "p3",
+      "creatureId": "R1-calf-001",
+      "hitAt": 7500
+    },
+    {
+      "t": 6500,
+      "phase": "R1",
+      "type": "charge-resolved",
+      "id": "atk-1",
+      "kind": "calf",
+      "targetId": "p3",
+      "timing": "LAST_MOMENT",
+      "outcome": "stumble"
     },
     {
       "t": 7500,
@@ -107,16 +128,20 @@
     {
       "t": 8500,
       "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-01",
-      "playerId": "p1"
+      "type": "creature-struck",
+      "playerId": "p3",
+      "targetId": "R2-creature-003",
+      "damage": 20,
+      "remainingHealth": 0
     },
     {
       "t": 9500,
       "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-01",
-      "playerId": "p1"
+      "type": "creature-struck",
+      "playerId": "p3",
+      "targetId": "R2-creature-001",
+      "damage": 20,
+      "remainingHealth": 0
     },
     {
       "t": 10500,
@@ -128,16 +153,20 @@
     {
       "t": 10500,
       "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-01",
-      "playerId": "p1"
+      "type": "creature-struck",
+      "playerId": "p3",
+      "targetId": "R2-creature-002",
+      "damage": 20,
+      "remainingHealth": 0
     },
     {
       "t": 11500,
       "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-01",
-      "playerId": "p1"
+      "type": "creature-struck",
+      "playerId": "p3",
+      "targetId": "R2-creature-010",
+      "damage": 20,
+      "remainingHealth": 0
     },
     {
       "t": 11500,
@@ -158,16 +187,31 @@
     {
       "t": 12500,
       "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-01",
-      "playerId": "p1"
+      "type": "creature-struck",
+      "playerId": "p3",
+      "targetId": "R2-creature-004",
+      "damage": 20,
+      "remainingHealth": 0
     },
     {
       "t": 13500,
       "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-01",
-      "playerId": "p1"
+      "type": "creature-struck",
+      "playerId": "p3",
+      "targetId": "R2-creature-007",
+      "damage": 20,
+      "remainingHealth": 0
+    },
+    {
+      "t": 14500,
+      "phase": "R2",
+      "type": "charge-started",
+      "id": "atk-2",
+      "kind": "creature",
+      "chain": null,
+      "targetId": "p3",
+      "creatureId": "R2-creature-009",
+      "hitAt": 16000
     },
     {
       "t": 14500,
@@ -179,9 +223,20 @@
     {
       "t": 14500,
       "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-01",
-      "playerId": "p1"
+      "type": "creature-struck",
+      "playerId": "p3",
+      "targetId": "R2-creature-009",
+      "damage": 20,
+      "remainingHealth": 0
+    },
+    {
+      "t": 14500,
+      "phase": "R2",
+      "type": "charge-cancelled",
+      "id": "atk-2",
+      "kind": "creature",
+      "targetId": "p3",
+      "reason": "creature-dead"
     },
     {
       "t": 15200,
@@ -195,9 +250,11 @@
     {
       "t": 15500,
       "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-01",
-      "playerId": "p1"
+      "type": "creature-struck",
+      "playerId": "p3",
+      "targetId": "R2-creature-005",
+      "damage": 20,
+      "remainingHealth": 0
     },
     {
       "t": 16500,
@@ -209,16 +266,20 @@
     {
       "t": 16500,
       "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-01",
-      "playerId": "p1"
+      "type": "creature-struck",
+      "playerId": "p3",
+      "targetId": "R2-creature-006",
+      "damage": 20,
+      "remainingHealth": 0
     },
     {
       "t": 17500,
       "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-01",
-      "playerId": "p1"
+      "type": "creature-struck",
+      "playerId": "p3",
+      "targetId": "R2-creature-008",
+      "damage": 20,
+      "remainingHealth": 0
     },
     {
       "t": 18500,
@@ -226,13 +287,6 @@
       "type": "minotaur-hit",
       "playerId": "p3",
       "amount": 50
-    },
-    {
-      "t": 18500,
-      "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-01",
-      "playerId": "p1"
     },
     {
       "t": 18900,
@@ -244,17 +298,21 @@
       "count": 5
     },
     {
-      "t": 19500,
-      "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-01",
-      "playerId": "p1"
-    },
-    {
       "t": 20500,
       "phase": "R2",
       "type": "minotaur-pass",
       "waveId": "R2-wave-01"
+    },
+    {
+      "t": 20500,
+      "phase": "R2",
+      "type": "charge-started",
+      "id": "atk-3",
+      "kind": "minotaur",
+      "chain": 2,
+      "targetId": "p3",
+      "creatureId": null,
+      "hitAt": 22000
     },
     {
       "t": 20500,
@@ -265,6 +323,17 @@
     {
       "t": 20500,
       "phase": "R2",
+      "type": "charge-started",
+      "id": "atk-4",
+      "kind": "creature",
+      "chain": null,
+      "targetId": "p3",
+      "creatureId": "R2-creature-017",
+      "hitAt": 22000
+    },
+    {
+      "t": 20500,
+      "phase": "R2",
       "type": "minotaur-hit",
       "playerId": "p3",
       "amount": 50
@@ -272,16 +341,39 @@
     {
       "t": 20500,
       "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-02",
-      "playerId": "p1"
+      "type": "creature-struck",
+      "playerId": "p3",
+      "targetId": "R2-creature-013",
+      "damage": 20,
+      "remainingHealth": 0
+    },
+    {
+      "t": 20600,
+      "phase": "R2",
+      "type": "charge-cancelled",
+      "id": "atk-3",
+      "kind": "minotaur",
+      "targetId": "p3",
+      "reason": "minotaur-interrupted"
+    },
+    {
+      "t": 21000,
+      "phase": "R2",
+      "type": "charge-resolved",
+      "id": "atk-4",
+      "kind": "creature",
+      "targetId": "p3",
+      "timing": "LAST_MOMENT",
+      "outcome": "stumble"
     },
     {
       "t": 21500,
       "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-02",
-      "playerId": "p1"
+      "type": "creature-struck",
+      "playerId": "p3",
+      "targetId": "R2-creature-014",
+      "damage": 20,
+      "remainingHealth": 0
     },
     {
       "t": 22500,
@@ -293,9 +385,11 @@
     {
       "t": 22500,
       "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-02",
-      "playerId": "p1"
+      "type": "creature-struck",
+      "playerId": "p3",
+      "targetId": "R2-creature-017",
+      "damage": 20,
+      "remainingHealth": 0
     },
     {
       "t": 22600,
@@ -309,9 +403,11 @@
     {
       "t": 23500,
       "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-02",
-      "playerId": "p1"
+      "type": "creature-struck",
+      "playerId": "p3",
+      "targetId": "R2-creature-012",
+      "damage": 20,
+      "remainingHealth": 0
     },
     {
       "t": 24500,
@@ -323,16 +419,31 @@
     {
       "t": 24500,
       "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-02",
-      "playerId": "p1"
+      "type": "creature-struck",
+      "playerId": "p3",
+      "targetId": "R2-creature-015",
+      "damage": 20,
+      "remainingHealth": 0
     },
     {
       "t": 25500,
       "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-02",
-      "playerId": "p1"
+      "type": "creature-struck",
+      "playerId": "p3",
+      "targetId": "R2-creature-018",
+      "damage": 20,
+      "remainingHealth": 0
+    },
+    {
+      "t": 26500,
+      "phase": "R2",
+      "type": "charge-started",
+      "id": "atk-5",
+      "kind": "creature",
+      "chain": null,
+      "targetId": "p3",
+      "creatureId": "R2-creature-011",
+      "hitAt": 28000
     },
     {
       "t": 26500,
@@ -344,9 +455,20 @@
     {
       "t": 26500,
       "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-02",
-      "playerId": "p1"
+      "type": "creature-struck",
+      "playerId": "p3",
+      "targetId": "R2-creature-011",
+      "damage": 20,
+      "remainingHealth": 0
+    },
+    {
+      "t": 26500,
+      "phase": "R2",
+      "type": "charge-cancelled",
+      "id": "atk-5",
+      "kind": "creature",
+      "targetId": "p3",
+      "reason": "creature-dead"
     },
     {
       "t": 27300,
@@ -360,9 +482,11 @@
     {
       "t": 27500,
       "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-02",
-      "playerId": "p1"
+      "type": "creature-struck",
+      "playerId": "p3",
+      "targetId": "R2-creature-016",
+      "damage": 20,
+      "remainingHealth": 0
     },
     {
       "t": 28500,
@@ -372,39 +496,11 @@
       "amount": 50
     },
     {
-      "t": 28500,
-      "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-02",
-      "playerId": "p1"
-    },
-    {
-      "t": 29500,
-      "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-02",
-      "playerId": "p1"
-    },
-    {
       "t": 30500,
       "phase": "R2",
       "type": "minotaur-hit",
       "playerId": "p3",
       "amount": 50
-    },
-    {
-      "t": 30500,
-      "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-02",
-      "playerId": "p1"
-    },
-    {
-      "t": 31500,
-      "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-02",
-      "playerId": "p1"
     },
     {
       "t": 32000,
@@ -424,12 +520,34 @@
     {
       "t": 32500,
       "phase": "R2",
+      "type": "charge-started",
+      "id": "atk-6",
+      "kind": "minotaur",
+      "chain": 2,
+      "targetId": "p3",
+      "creatureId": null,
+      "hitAt": 34000
+    },
+    {
+      "t": 32500,
+      "phase": "R2",
       "type": "wave-cleared",
       "waveId": "R2-wave-02"
     },
     {
       "t": 32500,
       "phase": "R2",
+      "type": "charge-started",
+      "id": "atk-7",
+      "kind": "creature",
+      "chain": null,
+      "targetId": "p1",
+      "creatureId": "R2-creature-020",
+      "hitAt": 34000
+    },
+    {
+      "t": 32500,
+      "phase": "R2",
       "type": "minotaur-hit",
       "playerId": "p3",
       "amount": 50
@@ -437,16 +555,38 @@
     {
       "t": 32500,
       "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-03",
-      "playerId": "p1"
+      "type": "creature-struck",
+      "playerId": "p3",
+      "targetId": "R2-creature-020",
+      "damage": 20,
+      "remainingHealth": 0
+    },
+    {
+      "t": 32500,
+      "phase": "R2",
+      "type": "charge-cancelled",
+      "id": "atk-7",
+      "kind": "creature",
+      "targetId": "p1",
+      "reason": "creature-dead"
+    },
+    {
+      "t": 32600,
+      "phase": "R2",
+      "type": "charge-cancelled",
+      "id": "atk-6",
+      "kind": "minotaur",
+      "targetId": "p3",
+      "reason": "minotaur-interrupted"
     },
     {
       "t": 33500,
       "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-03",
-      "playerId": "p1"
+      "type": "creature-struck",
+      "playerId": "p3",
+      "targetId": "R2-creature-022",
+      "damage": 20,
+      "remainingHealth": 0
     },
     {
       "t": 34500,
@@ -458,30 +598,29 @@
     {
       "t": 34500,
       "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-03",
-      "playerId": "p1"
+      "type": "creature-struck",
+      "playerId": "p3",
+      "targetId": "R2-creature-023",
+      "damage": 20,
+      "remainingHealth": 0
     },
     {
       "t": 35500,
       "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-03",
-      "playerId": "p1"
-    },
-    {
-      "t": 36500,
-      "phase": "R2",
-      "type": "minotaur-hit",
+      "type": "creature-struck",
       "playerId": "p3",
-      "amount": 50
+      "targetId": "R2-creature-025",
+      "damage": 20,
+      "remainingHealth": 0
     },
     {
       "t": 36500,
       "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-03",
-      "playerId": "p1"
+      "type": "creature-struck",
+      "playerId": "p3",
+      "targetId": "R2-creature-019",
+      "damage": 20,
+      "remainingHealth": 0
     },
     {
       "t": 36700,
@@ -493,46 +632,68 @@
       "count": 9
     },
     {
-      "t": 37500,
-      "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-03",
-      "playerId": "p1"
-    },
-    {
-      "t": 38500,
+      "t": 37300,
       "phase": "R2",
       "type": "minotaur-hit",
       "playerId": "p3",
       "amount": 50
     },
     {
+      "t": 37500,
+      "phase": "R2",
+      "type": "creature-struck",
+      "playerId": "p3",
+      "targetId": "R2-creature-027",
+      "damage": 20,
+      "remainingHealth": 0
+    },
+    {
       "t": 38500,
       "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-03",
-      "playerId": "p1"
+      "type": "charge-started",
+      "id": "atk-8",
+      "kind": "creature",
+      "chain": null,
+      "targetId": "p3",
+      "creatureId": "R2-creature-028",
+      "hitAt": 40000
+    },
+    {
+      "t": 38500,
+      "phase": "R2",
+      "type": "creature-struck",
+      "playerId": "p3",
+      "targetId": "R2-creature-021",
+      "damage": 20,
+      "remainingHealth": 0
+    },
+    {
+      "t": 39000,
+      "phase": "R2",
+      "type": "charge-resolved",
+      "id": "atk-8",
+      "kind": "creature",
+      "targetId": "p3",
+      "timing": "LAST_MOMENT",
+      "outcome": "stumble"
     },
     {
       "t": 39500,
       "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-03",
-      "playerId": "p1"
-    },
-    {
-      "t": 40500,
-      "phase": "R2",
-      "type": "minotaur-hit",
+      "type": "creature-struck",
       "playerId": "p3",
-      "amount": 50
+      "targetId": "R2-creature-024",
+      "damage": 20,
+      "remainingHealth": 0
     },
     {
       "t": 40500,
       "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-03",
-      "playerId": "p1"
+      "type": "creature-struck",
+      "playerId": "p3",
+      "targetId": "R2-creature-026",
+      "damage": 20,
+      "remainingHealth": 0
     },
     {
       "t": 41400,
@@ -546,30 +707,20 @@
     {
       "t": 41500,
       "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-03",
-      "playerId": "p1"
-    },
-    {
-      "t": 42500,
-      "phase": "R2",
-      "type": "minotaur-hit",
+      "type": "creature-struck",
       "playerId": "p3",
-      "amount": 50
+      "targetId": "R2-creature-028",
+      "damage": 20,
+      "remainingHealth": 0
     },
     {
-      "t": 42500,
+      "t": 41900,
       "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-03",
-      "playerId": "p1"
-    },
-    {
-      "t": 43500,
-      "phase": "R2",
-      "type": "wave-struck",
-      "waveId": "R2-wave-03",
-      "playerId": "p1"
+      "type": "damage",
+      "playerId": "p1",
+      "amount": 20,
+      "hp": 80,
+      "source": "minotaur-melee"
     },
     {
       "t": 44500,
@@ -580,8 +731,26 @@
     {
       "t": 44500,
       "phase": "R2",
+      "type": "charge-started",
+      "id": "atk-9",
+      "kind": "minotaur",
+      "chain": 2,
+      "targetId": "p1",
+      "creatureId": null,
+      "hitAt": 46000
+    },
+    {
+      "t": 44500,
+      "phase": "R2",
       "type": "wave-cleared",
       "waveId": "R2-wave-03"
+    },
+    {
+      "t": 44500,
+      "phase": "BREATHER_2",
+      "type": "charges-cancelled",
+      "reason": "channels-cancelled",
+      "count": 1
     },
     {
       "t": 44500,
@@ -596,33 +765,53 @@
       "type": "breather-ended"
     },
     {
-      "t": 44500,
+      "t": 46300,
+      "phase": "R3",
+      "type": "charge-started",
+      "id": "atk-10",
+      "kind": "minotaur",
+      "chain": 1,
+      "targetId": "p1",
+      "creatureId": null,
+      "hitAt": 47800
+    },
+    {
+      "t": 46300,
       "phase": "R3",
       "type": "fell",
       "by": "p3",
       "fells": 1
     },
     {
-      "t": 44500,
+      "t": 46300,
       "phase": "R3",
       "type": "minotaur-hit",
       "playerId": "p3",
       "amount": 50
     },
     {
-      "t": 45100,
+      "t": 46400,
+      "phase": "R3",
+      "type": "charge-cancelled",
+      "id": "atk-10",
+      "kind": "minotaur",
+      "targetId": "p1",
+      "reason": "minotaur-interrupted"
+    },
+    {
+      "t": 46400,
       "phase": "R3",
       "type": "thread-lay-started",
       "playerId": "p1"
     },
     {
-      "t": 50100,
+      "t": 51400,
       "phase": "R3",
       "type": "thread-laid",
       "playerId": "p1"
     },
     {
-      "t": 50100,
+      "t": 51400,
       "phase": "COMPLETE",
       "type": "complete",
       "delivered": 10,

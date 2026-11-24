@@ -13,7 +13,7 @@
  *       -> (10 true tributes + thread at exit door) COMPLETE | (all downed) FAILED.
  */
 
-const { createEngine } = require('./engine.js');
+const { createEngine, MAX_SEEN } = require('./engine.js');
 const brainLib = require('./brain.js');
 const fixture = require('./fixture.js');
 const contract = require('../minotaur-scene/sandbox/contract.cjs');
@@ -48,7 +48,25 @@ const BREATHER_FULL_HEAL = true;   // OPEN: breather restores everyone to full h
 const PLAY = ['R1', 'R2', 'R3'];
 const MOVING = ['PREP', 'R1', 'BREATHER_1', 'R2', 'BREATHER_2', 'R3'];
 const TERMINAL = ['COMPLETE', 'FAILED', 'STOPPED'];
-const HAUNT_CMDS = new Set(['begin', 'start', 'pickThread', 'layThread', 'strikeWave', 'hitMinotaur', 'revive', 'resume']);
+const HAUNT_CMDS = new Set(['begin', 'start', 'pickThread', 'layThread', 'strike', 'sidestep', 'hitMinotaur', 'revive', 'resume']);
+
+// Attack consumers + strike boundary. One object so Ian can tune it in one place.
+// Tags: LOCKED = user lock, DRAFT = source number not locked, OPEN = no source number.
+const ATTACK_CONFIG = {
+  STRIKE_DAMAGE: 20,               // LOCKED: base gun 20 (applied through TR.damageCreature)
+  MINOTAUR_CHARGE_DAMAGE: 50,      // DRAFT L02 3.3: charge hit, only when a sidestep window existed
+  MINOTAUR_CHARGES_PER_SERIES: 2,  // DRAFT: R3 chains up to 2 charges; R2 pass is one
+  STUMBLE_MS: 2000,                // DRAFT (TR calf stumble): LAST_MOMENT sidestep stuns the Minotaur this long
+  // OPEN: no source number
+  CHARGE_TELEGRAPH_MS: 1500,       // OPEN: telegraph before the hit (floor >= 1000, L02 3.4)
+  SIDESTEP_EARLY_MS: 500,          // OPEN: a sidestep earlier than this into the telegraph is TOO_EARLY
+  CALF_CHARGE_EVERY_MS: 6000,      // OPEN: Director starts one calf/creature charge per interval
+  STRIKE_COOLDOWN_MS: 1000,        // OPEN: per-player strike cooldown
+  STRIKE_RANGE_HOPS: 1,            // OPEN: strike and creature charge reach, in graph hops
+  MINOTAUR_LANE_HOPS: 1,           // OPEN: longest straight lane (graph hops from his node) a Minotaur charge may target
+  CHARGE_SERIES_COOLDOWN_MS: 12000, // OPEN: R3 pause between charge series
+};
+const CFG = ATTACK_CONFIG;
 
 const OFFERINGS = fixture.OFFERINGS.map((o) => Object.assign({}, o)).concat([
   { id: 'off-11', label: 'DEV offering 11 (replacement)', nodeId: 'hall-fork' },
@@ -76,7 +94,10 @@ function createHaunt(options = {}) {
       thread: { nodeId: THREAD_NODE, carriedBy: null, laid: false, channel: null },
       fell: null, fells: 0, hitWindow: [], revives: [], breatherElapsed: 0, wavePassAt: null,
       stopped: false, log: [], engSeq: 0, cmdN: 0, cur: null, savedBrain: null, eng: null, rep: null,
+      attacks: [], atkN: 0, cnodes: {}, nextCreatureAt: 0, chargeReadyAt: 0, strikeAt: {}, seen: new Map(),
     };
+    // lane = [creature node, target node]: both placed in the layout and joined by real graph adjacency within reach
+    st.laneOk = TR.createLaneValidator((x) => x.laneRoles.every((r) => !!st.positions[r]) && hops(x.laneRoles[0], x.laneRoles[1]) <= CFG.STRIKE_RANGE_HOPS);
     st.cur = brainLib.createBrain({
       graph: st.graph, positions: st.positions, seed, startNodeId: fixture.CREATURE.startNodeId, startAt: 0,
     });
@@ -120,6 +141,7 @@ function createHaunt(options = {}) {
       S.eng.dispatch(pid, { type: 'cancel', commandId: `hc-${++S.cmdN}`, stopGeneration: S.eng._state.stopGeneration, channelId: ch.id }, S.vt);
     }
     S.thread.channel = null; S.revives = [];
+    cancelAttacks(reason || 'channels-cancelled');
     if (reason) log('channels-cancelled', { reason });
   }
 
@@ -199,6 +221,7 @@ function createHaunt(options = {}) {
     if (S.camp.phase === 'R2') {
       S.tr = TR.createRound(2, playersSorted().map((p) => ({ id: p.id, health: p.hp })), { seed: S.opts.seed, now: S.vt, layoutId: S.opts.roomId });
       ensureWaves(S.tr, R2_WAVES);
+      placeCreatures(S.tr);
       S.wavePassAt = S.vt + WAVE_PASS_AFTER_MS;
     }
   }
@@ -221,6 +244,7 @@ function createHaunt(options = {}) {
       TR.markMinotaurPass(tr, wave.id, S.vt);
       S.eng.noteNoise('tribute-door', { realOrFake: 'real', loud: true, radius: null });
       log('minotaur-pass', { waveId: wave.id });
+      startMinotaurCharge(CFG.MINOTAUR_CHARGES_PER_SERIES); // the R2 pass is one charge
     }
     if (wave.minotaurPassCount === 1 && wave.creatureIds.every((id) => tr.creatures.find((c) => c.id === id).status === 'DEAD')) {
       TR.advanceWave(tr, S.rep.wave, { allDead: true }, S.vt);
@@ -272,6 +296,109 @@ function createHaunt(options = {}) {
     }
   }
 
+  // ------------------------------------------------------------ attack consumers (calves, creatures, Minotaur charge)
+  // Every attack is a telegraphed charge the target must sidestep. Classification TOO_EARLY / LAST_MOMENT /
+  // TOO_LATE feeds TR.resolveCalfSidestep for calves; creatures and the Minotaur reuse the same classification.
+  const creatureOf = (id) => S.tr && S.tr.creatures.find((c) => c.id === id);
+  const upPlayers = () => playersSorted().filter((p) => p.connected && !p.downed);
+  const curGen = () => S.eng._state.stopGeneration;
+  function placeCreatures(tr) { // seeded node for every creature (TR has no positions)
+    const ids = Array.from(S.eng.getGraph().values()).filter((n) => !n.forbidden).map((n) => n.id);
+    for (const c of tr.creatures) if (!S.cnodes[c.id]) S.cnodes[c.id] = ids[Math.floor(TR.nextRandom(tr) * ids.length)];
+    S.nextCreatureAt = S.vt + CFG.CALF_CHARGE_EVERY_MS;
+  }
+  function strikePool() { // R1: every calf; R2: the current wave only
+    if (!S.tr || S.tr.status !== 'ACTIVE') return [];
+    if (S.tr.round === 1) return S.tr.creatures.map((c) => c.id);
+    const w = S.tr.waves[S.tr.currentWaveIndex];
+    return w ? w.creatureIds.slice() : [];
+  }
+  function releaseCalf(a) {
+    const c = a.kind === 'calf' && creatureOf(a.creatureId);
+    if (c && c.status === 'CHARGING') { c.status = 'READY'; delete c.chargeTargetId; delete c.chargeStartedAt; delete c.laneRoles; }
+  }
+  function dropAttack(a, reason) {
+    S.attacks.splice(S.attacks.indexOf(a), 1);
+    releaseCalf(a);
+    log('charge-cancelled', { id: a.id, kind: a.kind, targetId: a.targetId, reason });
+    if (a.kind === 'minotaur') endSeries();
+  }
+  function cancelAttacks(reason) {
+    if (!S.attacks.length) return;
+    for (const a of S.attacks) releaseCalf(a);
+    log('charges-cancelled', { reason, count: S.attacks.length });
+    S.attacks = [];
+  }
+  function beginAttack(a) {
+    const atk = Object.assign({ id: `atk-${++S.atkN}`, startedAt: S.vt, hitAt: S.vt + CFG.CHARGE_TELEGRAPH_MS, gen: curGen() }, a);
+    if (a.kind === 'calf') {
+      TR.beginCalfCharge(S.tr, a.creatureId, { targetId: a.targetId, laneRoles: [S.cnodes[a.creatureId], nodeOf(a.targetId)], geometryValidator: S.laneOk, now: S.vt });
+    }
+    S.attacks.push(atk);
+    log('charge-started', { id: atk.id, kind: a.kind, chain: a.chain || null, targetId: a.targetId, creatureId: a.creatureId || null, hitAt: atk.hitAt });
+  }
+  // Straight-line charge along the graph from his node (spec s2.5). OPEN: the door/corner sidestep anchors are not
+  // implemented; a sidestep is judged by timing alone.
+  const lane = () => upPlayers().filter((p) => hops(S.cur.getNodeId(), nodeOf(p.id)) <= CFG.MINOTAUR_LANE_HOPS);
+  const minotaurBusy = () => ['Down', 'Stunned', 'Stopped'].includes(brainState());
+  function endSeries() { if (phase() === 'R3') S.chargeReadyAt = S.vt + CFG.CHARGE_SERIES_COOLDOWN_MS; }
+  function startMinotaurCharge(chain, only) {
+    const up = only ? [only] : lane();
+    if (!up.length || !S.tr || minotaurBusy()) return false;
+    beginAttack({ kind: 'minotaur', targetId: up[Math.floor(TR.nextRandom(S.tr) * up.length)].id, chain });
+    return true;
+  }
+  function resolveAttack(a, timing) { // false = the charge no longer exists (dropped), never a throw
+    const c0 = a.creatureId && creatureOf(a.creatureId);
+    if (a.creatureId && (!c0 || c0.status === 'DEAD' || (a.kind === 'calf' && (c0.status !== 'CHARGING' || c0.chargeTargetId !== a.targetId)))) { dropAttack(a, 'charge-gone'); return false; }
+    S.attacks.splice(S.attacks.indexOf(a), 1);
+    const p = player(a.targetId);
+    let outcome = timing === 'TOO_LATE' ? 'hit' : timing === 'LAST_MOMENT' ? 'stumble' : 'turned';
+    if (a.kind === 'calf') {
+      S.tr.players.find((x) => x.id === a.targetId).health = p.hp; // haunt hp is authoritative
+      TR.resolveCalfSidestep(S.tr, a.creatureId, a.targetId, timing, S.vt);
+      const c = creatureOf(a.creatureId);
+      if (timing === 'TOO_LATE') { c.status = 'READY'; damage(a.targetId, c.damage, 'calf-charge'); }
+    } else if (a.kind === 'creature') {
+      if (timing === 'TOO_LATE') damage(a.targetId, creatureOf(a.creatureId).damage, 'creature-charge');
+    } else {
+      if (timing === 'TOO_LATE') damage(a.targetId, CFG.MINOTAUR_CHARGE_DAMAGE, 'minotaur-charge');
+      else if (timing === 'LAST_MOMENT' && S.cur.stun(CFG.STUMBLE_MS)) S.tr.minotaurStunnedUntil = Math.max(S.tr.minotaurStunnedUntil || 0, S.vt + CFG.STUMBLE_MS); // keep TR's stun record in step
+    }
+    log('charge-resolved', { id: a.id, kind: a.kind, targetId: a.targetId, timing, outcome });
+    if (a.kind === 'minotaur' && phase() === 'R3') {
+      if (a.chain >= CFG.MINOTAUR_CHARGES_PER_SERIES || !startMinotaurCharge(a.chain + 1)) endSeries(); // no chain while stunned/down or with nobody in the lane
+    }
+    return true;
+  }
+  function attackLogic() {
+    const ph = phase();
+    for (const a of S.attacks.slice().sort((x, y) => x.hitAt - y.hitAt || (x.id < y.id ? -1 : 1))) {
+      const p = player(a.targetId); const c = a.creatureId && creatureOf(a.creatureId);
+      if (a.gen !== curGen()) dropAttack(a, 'stop-generation');
+      else if (!p || !p.connected || p.downed) dropAttack(a, 'target-down');
+      else if (c && c.status === 'DEAD') dropAttack(a, 'creature-dead');
+      else if (a.kind === 'minotaur' && minotaurBusy()) dropAttack(a, 'minotaur-interrupted');
+      else if (S.vt >= a.hitAt) resolveAttack(a, 'TOO_LATE');
+    }
+    if ((ph === 'R1' || ph === 'R2') && S.tr && S.tr.status === 'ACTIVE' && S.vt >= S.nextCreatureAt) {
+      S.nextCreatureAt = S.vt + CFG.CALF_CHARGE_EVERY_MS;
+      const busy = new Set(S.attacks.map((a) => a.creatureId));
+      const reach = (c) => upPlayers().filter((p) => hops(nodeOf(p.id), S.cnodes[c.id]) <= CFG.STRIKE_RANGE_HOPS);
+      const pool = strikePool().map(creatureOf).filter((c) => c.status !== 'DEAD' && !busy.has(c.id) &&
+        (S.tr.round === 2 || (TR.calfCanAttack(S.tr, c.id, S.vt) && ['READY', 'TURNED'].includes(c.status))) && reach(c).length);
+      if (pool.length) {
+        const c = pool[Math.floor(TR.nextRandom(S.tr) * pool.length)];
+        const targets = reach(c);
+        beginAttack({ kind: S.tr.round === 1 ? 'calf' : 'creature', creatureId: c.id, targetId: targets[Math.floor(TR.nextRandom(S.tr) * targets.length)].id });
+      }
+    }
+    if (ph === 'R3' && S.tr && S.vt >= S.chargeReadyAt && brainState() === 'Chase' && !S.attacks.some((a) => a.kind === 'minotaur')) {
+      const t = player(S.cur.getState().chase.targetId);
+      if (t && t.connected && !t.downed && lane().some((p) => p.id === t.id)) startMinotaurCharge(1, t);
+    }
+  }
+
   // ------------------------------------------------------------ clock
   function advanceTo(real) {
     if (!Number.isFinite(real) || real < S.lastReal) return false;
@@ -294,6 +421,7 @@ function createHaunt(options = {}) {
     validateChannels();
     completeChannels();
     if (phase() === 'R2') waveLogic();
+    attackLogic();
     checkProgress();
     checkLose();
     return true;
@@ -310,11 +438,33 @@ function createHaunt(options = {}) {
     if (S.stopped && cmd.type !== 'resume') return fail('STOPPED', 'the session is latched STOPPED');
     return null;
   }
-  const hops = (a, b) => (a === b ? 0 : S.eng.getGraph().get(a).connections.includes(b) ? 1 : 2);
+  function hops(a, b) { // BFS over allowed nodes: real graph distance (Infinity if unreachable)
+    if (a === b) return 0;
+    const g = S.eng.getGraph(); const seen = new Map([[a, 0]]); const q = [a];
+    while (q.length) {
+      const c = q.shift();
+      for (const n of g.get(c).connections) {
+        if (g.get(n).forbidden || seen.has(n)) continue;
+        seen.set(n, seen.get(c) + 1);
+        if (n === b) return seen.get(n);
+        q.push(n);
+      }
+    }
+    return Infinity;
+  }
 
+  // Haunt commands are idempotent per player+commandId, like the engine's (a replay returns the first result).
   function hauntCommand(pid, cmd) {
     const bad = envelope(pid, cmd);
     if (bad) return bad;
+    const key = `${pid}:${cmd.commandId}`;
+    if (S.seen.has(key)) return Object.assign({}, S.seen.get(key), { replayed: true });
+    const res = hauntRun(pid, cmd);
+    S.seen.set(key, res);
+    if (S.seen.size > MAX_SEEN) S.seen.delete(S.seen.keys().next().value);
+    return res;
+  }
+  function hauntRun(pid, cmd) {
     const p = player(pid);
     const ph = phase();
     const needUp = () => (p.downed ? fail('PLAYER_DOWNED', 'you are down') : null);
@@ -340,6 +490,8 @@ function createHaunt(options = {}) {
         if (ph !== 'PREP') return fail('WRONG_PHASE', `cannot start from ${ph}`);
         if (S.found.length < PREP_FOUND_MIN) return fail('PREP_NOT_READY', `find at least ${PREP_FOUND_MIN} offerings first`);
         S.camp = CAMP.reportPhaseOutcome(S.camp, S.rep.PREP, { ready: true }, S.real);
+        S.tr = TR.createRound(1, playersSorted().map((p) => ({ id: p.id, health: p.hp })), { seed: S.opts.seed, now: S.vt, layoutId: S.opts.roomId });
+        placeCreatures(S.tr);
         log('start', {});
         return ok();
       }
@@ -377,14 +529,30 @@ function createHaunt(options = {}) {
         log('thread-lay-started', { playerId: pid });
         return ok({ completeAt: S.thread.channel.completeAt });
       }
-      case 'strikeWave': {
+      case 'strike': { // semantic boundary: the phone (or a debug adapter) names a target, the server decides
         const d = needUp(); if (d) return d;
-        if (ph !== 'R2' || !S.tr || S.tr.status !== 'ACTIVE') return fail('WRONG_PHASE', 'no wave is active');
-        const wave = S.tr.waves[S.tr.currentWaveIndex];
-        // ponytail: DEV abstraction, one strike clears the current wave; real melee/aim is out of this lane.
-        for (const id of wave.creatureIds) if (S.tr.creatures.find((c) => c.id === id).status !== 'DEAD') TR.damageCreature(S.tr, id, 20, S.vt);
-        log('wave-struck', { waveId: wave.id, playerId: pid });
+        if ((ph !== 'R1' && ph !== 'R2') || !S.tr || S.tr.status !== 'ACTIVE') return fail('WRONG_PHASE', 'nothing to strike right now');
+        if (typeof cmd.targetId !== 'string' || !cmd.targetId) return fail('INVALID_COMMAND', 'targetId required');
+        if (!strikePool().includes(cmd.targetId)) return fail('NOT_IN_WAVE', 'that target is not in the current wave');
+        const c = creatureOf(cmd.targetId);
+        if (c.status === 'DEAD') return fail('TARGET_DEAD', 'that target is already dead');
+        if (hops(nodeOf(pid), S.cnodes[c.id]) > CFG.STRIKE_RANGE_HOPS) return fail('OUT_OF_RANGE', 'too far from the target');
+        if (S.vt - (S.strikeAt[pid] === undefined ? -Infinity : S.strikeAt[pid]) < CFG.STRIKE_COOLDOWN_MS) return fail('COOLDOWN', 'strike is cooling down');
+        S.strikeAt[pid] = S.vt;
+        TR.damageCreature(S.tr, c.id, CFG.STRIKE_DAMAGE, S.vt);
+        log('creature-struck', { playerId: pid, targetId: c.id, damage: CFG.STRIKE_DAMAGE, remainingHealth: c.health });
+        if (c.status === 'DEAD') for (const a of S.attacks.filter((x) => x.creatureId === c.id)) dropAttack(a, 'creature-dead');
         return ok();
+      }
+      case 'sidestep': { // answers the earliest charge aimed at this player; the server classifies the timing
+        const d = needUp(); if (d) return d;
+        const a = S.attacks.filter((x) => x.targetId === pid).sort((x, y) => x.hitAt - y.hitAt)[0];
+        if (!a) return fail('NO_CHARGE', 'no charge is aimed at you');
+        if (a.gen !== curGen()) { dropAttack(a, 'stop-generation'); return fail('STALE_GENERATION', 'that charge belongs to an older stop generation'); }
+        // OPEN: too-early cost undefined in source (spec: "cannot turn fast"), so a too-early dodge is free
+        const timing = S.vt - a.startedAt < CFG.SIDESTEP_EARLY_MS ? 'TOO_EARLY' : 'LAST_MOMENT';
+        if (!resolveAttack(a, timing)) return fail('NO_CHARGE', 'that charge is gone');
+        return ok({ timing });
       }
       case 'hitMinotaur': {
         const d = needUp(); if (d) return d;
@@ -461,6 +629,7 @@ function createHaunt(options = {}) {
     S.stopped = true;
     if (S.camp && !TERMINAL.includes(S.camp.phase)) { S.preStopCamp = S.camp; S.camp = CAMP.allStop(S.camp, pid, S.real); }
     S.thread.channel = null; S.revives = [];
+    cancelAttacks('all-stop');
     log('all-stop', { by: pid });
   }
 
@@ -510,10 +679,13 @@ function createHaunt(options = {}) {
       thread: { laid: S.thread.laid, carriedBy: S.thread.carriedBy, nodeId: S.thread.nodeId, exitNodeId: EXIT_NODE, layingMs: S.thread.channel ? Math.max(0, S.thread.channel.completeAt - S.vt) : 0 },
       fell: S.fell ? { active: true, remainingMs: Math.max(0, S.fell.until - S.vt), used: S.fell.used } : { active: false, remainingMs: 0, used: false },
       breather: phase().startsWith('BREATHER') ? { remainingMs: Math.max(0, BREATHER_MS - S.breatherElapsed) } : null,
-      wave: S.tr ? { index: Math.min(S.tr.currentWaveIndex + 1, S.tr.waves.length), total: S.tr.waves.length } : null,
+      wave: S.tr && S.tr.round === 2 ? { index: Math.min(S.tr.currentWaveIndex + 1, S.tr.waves.length), total: S.tr.waves.length } : null,
       prep: { found: S.found.length, need: PREP_FOUND_MIN },
       host: S.host,
+      attacks: S.attacks.map((a) => ({ id: a.id, kind: a.kind, targetId: a.targetId, hitInMs: Math.max(0, a.hitAt - S.vt) })),
+      creatures: strikePool().map((id) => ({ id, nodeId: S.cnodes[id], health: creatureOf(id).health, alive: creatureOf(id).status !== 'DEAD' })),
     };
+    snap.haunt.strikeTargets = me && !me.downed && PLAY.includes(ph) ? snap.haunt.creatures.filter((c) => c.alive && hops(nodeOf(pid), c.nodeId) <= CFG.STRIKE_RANGE_HOPS).map((c) => c.id) : [];
     return snap;
   }
 
@@ -526,6 +698,7 @@ function createHaunt(options = {}) {
       falseIds: S.falseIds, found: S.found, delivered: S.delivered, falseLays: S.falseLays, thread: S.thread,
       fell: S.fell, fells: S.fells, hitWindow: S.hitWindow, revives: S.revives, breatherElapsed: S.breatherElapsed,
       wavePassAt: S.wavePassAt, stopped: S.stopped, log: S.log, cmdN: S.cmdN,
+      attacks: S.attacks, atkN: S.atkN, cnodes: S.cnodes, nextCreatureAt: S.nextCreatureAt, chargeReadyAt: S.chargeReadyAt, strikeAt: S.strikeAt, seen: Array.from(S.seen),
       brain: S.cur.toJSON(), savedBrain: S.savedBrain,
       engine: {
         players: Array.from(st.players.values()), offerings: Array.from(st.offerings.values()),
@@ -544,7 +717,8 @@ function createHaunt(options = {}) {
     S.camp = c.camp ? CAMP.restoreCampaign(c.camp) : null;
     S.preStopCamp = c.preStopCamp ? CAMP.restoreCampaign(c.preStopCamp) : null;
     S.tr = c.tr;
-    for (const k of ['falseIds', 'found', 'delivered', 'falseLays', 'thread', 'fell', 'fells', 'hitWindow', 'revives', 'breatherElapsed', 'wavePassAt', 'stopped', 'log', 'cmdN', 'savedBrain']) S[k] = c[k];
+    for (const k of ['falseIds', 'found', 'delivered', 'falseLays', 'thread', 'fell', 'fells', 'hitWindow', 'revives', 'breatherElapsed', 'wavePassAt', 'stopped', 'log', 'cmdN', 'savedBrain', 'attacks', 'atkN', 'cnodes', 'nextCreatureAt', 'chargeReadyAt', 'strikeAt']) S[k] = c[k];
+    S.seen = new Map(c.seen || []);
     // brain continuity from toJSON; engine state overlaid (the engine has no serializer of its own)
     S.eng.advanceTo(S.vt);
     S.cur = brainLib.restoreBrain(c.brain, { graph: S.graph, positions: S.positions });
@@ -579,5 +753,5 @@ module.exports = {
   createHaunt, DEFINITION_ID,
   FELL_DOWN_MS, FELL_DAMAGE, FELL_WINDOW_MS, R1_CLEAR_DELIVERIES, R2_WAVES, BREATHER_MS, FALSE_OFFERINGS, TRIBUTES_TO_WIN,
   PREP_FOUND_MIN, DISCONNECT_GRACE_MS, PLAYER_HP, REVIVE_MS, REVIVE_HP, THREAD_NODE, EXIT_NODE, THREAD_LAY_MS, WAVE_PASS_AFTER_MS,
-  HIT_RANGE_HOPS, R2_STUN_MS, MAX_PLAYERS, BREATHER_FULL_HEAL, OFFERINGS,
+  HIT_RANGE_HOPS, R2_STUN_MS, MAX_PLAYERS, BREATHER_FULL_HEAL, OFFERINGS, ATTACK_CONFIG,
 };

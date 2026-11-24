@@ -26,3 +26,7 @@ Updated 2026-11-22 ~19:30 PST by Claude (takeover lead). GPT history: `git log`,
 Gates: 0 SYSTEM_VERIFIED. Preview `APPROVAL_BLOCKED` (no persistent restart or public release). Grok reviewer ENV_BLOCKED; Claude Sonnet subagents are used for independent review instead.
 
 Resume: `cd D:/AR-Party-Horror && python ops/haunt-build/campaign.py status`, then read this file and CURRENT_STATE.md.
+
+## 23 Nov — external audit received (HAUNT_Current_Build_Audit…2026-11-23)
+- P0 done read-only: ops/haunt-build/p0/P0-BRANCH-MAP-20261123.md. master still 4e9c21f (no Phase 2 merge). Dirty native host/phone edits (14–17 Nov) backed up to refs/backup/p0-dirty-20261123 (5e8e67b) + p0/native-dirty-20261123.patch. asmdef deleted in worktree.
+- Ian 23 Nov: A1+A2+A3 YES (p0/OWNER-DECISIONS-A1-A3-20261123.md). Now P1 (finish browser Minotaur: attack consumers, win/lose browser tests, real-phone LAN = BROWSER_DEVICE_PASS only).

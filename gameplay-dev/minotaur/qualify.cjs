@@ -11,13 +11,13 @@ const output = (run.stdout || '') + (run.stderr || '');
 fs.writeFileSync(path.join(__dirname, 'qualification.tap'), output);
 const count = name => Number(output.match(new RegExp(`^# ${name} (\\d+)$`, 'm'))?.[1] ?? -1);
 const summary = Object.fromEntries(['tests', 'pass', 'fail', 'skipped', 'cancelled', 'todo'].map(k => [k, count(k)]));
-const accepted = run.status === 0 && summary.tests === 52 && summary.pass === 52 &&
+const accepted = run.status === 0 && summary.tests === 56 && summary.pass === 56 &&
   ['fail', 'skipped', 'cancelled', 'todo'].every(k => summary[k] === 0);
 const files = ['engine.js', 'server.js', 'public/index.html', ...tests, 'qualify.cjs', 'README.md'];
 const hashes = Object.fromEntries(files.map(file => [file, crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname, file))).digest('hex')]));
 const result = { startedAt, finishedAt: new Date().toISOString(), command: ['node', ...args].join(' '),
   workdir: __dirname, processExitCode: run.status, runnerExitCode: accepted ? 0 : 1, summary, accepted,
-  expectedSuites: { engine: 23, holdProtocol: 7, transport: 5, browser: 17 }, hashes,
+  expectedSuites: { engine: 27, holdProtocol: 7, transport: 5, browser: 17 }, hashes,
   rawOutput: 'qualification.tap', error: run.error?.message || null,
   scope: 'Loopback development prototype. Chromium desktop and390px emulation; no Unity or physical phone qualification.',
   withdrawn: ['Earlier8/10 report is superseded.', 'Earlier keyboard claim substituted pointer input.',
