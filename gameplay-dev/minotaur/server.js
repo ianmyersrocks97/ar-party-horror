@@ -14,6 +14,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { WebSocketServer } = require('../../host/node_modules/ws');
 const { z } = require('../../host/node_modules/zod');
+const { EventEmitter } = require('node:events');
+const { Server: IoServer } = require('../../host/node_modules/socket.io');
 const { createEngine } = require('./engine.js');
 const { createHaunt } = require('./haunt.js');
 const fixture = require('./fixture.js');
@@ -158,7 +160,11 @@ function createDevServer(options) {
     res.end('not found');
   });
 
-  const wss = new WebSocketServer({ server, maxPayload: MAX_PAYLOAD, clientTracking: true });
+  const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_PAYLOAD, clientTracking: true });
+  server.on('upgrade', (req, sock, head) => {
+    if (String(req.url || '').startsWith('/socket.io/')) return; // Socket.IO (native) owns its path
+    wss.handleUpgrade(req, sock, head, (ws) => wss.emit('connection', ws, req));
+  });
 
   function send(socket, payload) {
     if (socket.readyState !== 1) return;
@@ -180,7 +186,7 @@ function createDevServer(options) {
     send(socket, { type: 'error', code, message });
   }
 
-  wss.on('connection', (socket) => {
+  function onConnection(socket) {
     if (clients.size >= MAX_CLIENTS) {
       socket.close(1013, 'server full');
       return;
@@ -302,6 +308,25 @@ function createDevServer(options) {
     socket.on('error', () => {
       socket.terminate();
     });
+  }
+  wss.on('connection', onConnection);
+
+  // P2D native transport (A2: Socket.IO is the native contract). Same JSON frames as the ws
+  // browser protocol, carried as Socket.IO 'frame' events, fed into the same onConnection,
+  // so browser and native share one authoritative haunt.
+  const io = new IoServer(server, { serveClient: false, destroyUpgrade: false, maxHttpBufferSize: MAX_PAYLOAD, cors: { origin: false } });
+  io.on('connection', (ioSocket) => {
+    const ee = new EventEmitter();
+    const shim = {
+      get readyState() { return ioSocket.connected ? 1 : 3; },
+      send(text) { ioSocket.emit('frame', text); },
+      close() { ioSocket.disconnect(true); },
+      terminate() { ioSocket.disconnect(true); },
+      on(event, fn) { ee.on(event, fn); return shim; },
+    };
+    ioSocket.on('frame', (data) => ee.emit('message', typeof data === 'string' ? data : JSON.stringify(data), false));
+    ioSocket.on('disconnect', () => ee.emit('close'));
+    onConnection(shim);
   });
 
   const timer = setInterval(() => {
@@ -328,6 +353,7 @@ function createDevServer(options) {
       }
     }
     clients.clear();
+    io.disconnectSockets(true);
     await new Promise((resolve) => wss.close(() => resolve()));
     await new Promise((resolve) => server.close(() => resolve()));
   }
