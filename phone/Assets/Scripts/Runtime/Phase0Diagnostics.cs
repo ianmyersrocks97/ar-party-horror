@@ -80,7 +80,7 @@ namespace ARPartyHorror
             HandleCalibrationTap(tracking);
 
             logTimer += Time.unscaledDeltaTime;
-            if (logTimer >= 5f) { logTimer = 0f; Debug.Log("HAUNT_DIAG " + Summary().Replace('\n', ' | ')); }
+            if (logTimer >= 5f) { logTimer = 0f; Debug.Log("HAUNT_DIAG " + Summary().Replace("\n", " | ")); }
         }
 
         void HandleCalibrationTap(bool tracking)
