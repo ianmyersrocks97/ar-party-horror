@@ -1,15 +1,24 @@
 import { createServer } from "http";
-import express from "express";
+import os from "node:os";
+import express, { Request } from "express";
 import QRCode from "qrcode";
 import { Server } from "socket.io";
-import { registerSocketHandlers } from "./socket.js";
-import { closeDatabase, backupDatabase } from "./database.js";
+import { registerSocketHandlers, addPartyStopListener } from "./socket.js";
+import { safeParse, CreateRoomRequestSchema } from "./events.js";
+import { closeDatabase, backupDatabase, getDatabasePath } from "./database.js";
 import { getParty, createParty } from "./rooms.js";
+import { CaptureStore } from "./capture-store.js";
+import { registerDesktopRoutes } from "./desktop-routes.js";
+import { mkdirSync, existsSync, statSync } from "fs";
+import { join, dirname, resolve } from "path";
+import { fileURLToPath } from "url";
+import { MapRunnerImpl, MapRunner } from "./map-runner.js";
 
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 const HOST = process.env.HOST || "0.0.0.0";
 
 const app = express();
+app.use('/api/captures/:setId/map-jobs/:jobId/tracking/:trackerId/localize',express.json({limit:'1500kb'}));
 app.use(express.json());
 
 const httpServer = createServer(app);
@@ -21,16 +30,126 @@ const io = new Server(httpServer, {
   transports: ["websocket", "polling"],
 });
 
-function getLocalIP(): string {
-  const interfaces = require("os").networkInterfaces();
-  for (const name of Object.keys(interfaces)) {
-    for (const iface of interfaces[name]) {
-      if (iface.family === "IPv4" && !iface.internal) {
-        return iface.address;
-      }
+// Initialize CaptureStore
+const dbPath = getDatabasePath();
+const mediaDir = join(dbPath, "..", "media");
+if (!existsSync(mediaDir)) {
+  mkdirSync(mediaDir, { recursive: true });
+}
+const captureStore = new CaptureStore({ databasePath: dbPath, mediaDirectory: mediaDir });
+
+// App root with HAUNT_APP_ROOT override
+const DEFAULT_APP_ROOT = fileURLToPath(new URL("../../", import.meta.url));
+const appRoot = resolve(process.env.HAUNT_APP_ROOT || DEFAULT_APP_ROOT);
+
+// Validate Python reconstruction environment
+function validateReconstructionEnv(): { valid: boolean; error?: string; pythonPath?: string; checkpointPath?: string; encoderSourcePath?: string; maxFrames?: number; pipeline?: 'full-pass-sfm-tsdf' } {
+  const backend = process.env.HAUNT_RECON_BACKEND;
+  if (backend === 'room-splat') {
+    throw new Error('HAUNT_RECON_BACKEND=room-splat is disabled: its MASt3R dependency has a noncommercial license. Use mapanything-apache.');
+  }
+  if (backend && backend !== 'mapanything-apache') {
+    throw new Error('Unknown room reconstruction backend: ' + backend + '. Use mapanything-apache.');
+  }
+  const pythonPath = process.env.HAUNT_RECON_PYTHON;
+  const checkpointPath = process.env.HAUNT_RECON_CHECKPOINT;
+  const encoderSourcePath = process.env.HAUNT_RECON_ENCODER;
+  const pipeline = process.env.HAUNT_RECON_PIPELINE;
+  if (pipeline && pipeline !== 'sampled' && pipeline !== 'full-pass-sfm-tsdf') throw new Error('Unknown reconstruction pipeline.');
+
+  if (![pythonPath, checkpointPath, encoderSourcePath].some(Boolean)) return { valid: false };
+  if (!pythonPath || !checkpointPath || !encoderSourcePath) throw new Error("Incomplete reconstruction configuration: set HAUNT_RECON_PYTHON, HAUNT_RECON_CHECKPOINT and HAUNT_RECON_ENCODER together.");
+  for (const required of [pythonPath, join(checkpointPath, "config.json"), join(checkpointPath, "model.safetensors"),
+    join(encoderSourcePath, "hubconf.py"), join(appRoot, "reconstruction", pipeline === 'full-pass-sfm-tsdf' ? 'full_pass.py' : 'reconstruct.py')]) {
+    if (!existsSync(required) || !statSync(required).isFile() || statSync(required).size === 0) {
+      throw new Error(`Required reconstruction file is unavailable: ${required}`);
     }
   }
-  return "127.0.0.1";
+
+  let maxFrames = 12;
+  if (process.env.HAUNT_RECON_MAX_FRAMES) {
+    const parsed = Number(process.env.HAUNT_RECON_MAX_FRAMES);
+    if (!Number.isInteger(parsed) || parsed < 4 || parsed > 48) {
+      throw new Error('HAUNT_RECON_MAX_FRAMES must be an integer from 4 to 48');
+    }
+    maxFrames = parsed;
+  }
+
+  if (pipeline === 'full-pass-sfm-tsdf' && maxFrames > 12) throw new Error('Full-pass GPU batches support at most 12 views.');
+  return { valid: true, pythonPath, checkpointPath, encoderSourcePath, maxFrames, ...(pipeline === 'full-pass-sfm-tsdf' ? {pipeline} : {}) };
+}
+
+const reconEnv = validateReconstructionEnv();
+let mapRunner: MapRunner | null = null;
+let backendConfigured = false;
+let removePartyStopListener: (() => void) | null = null;
+
+if (reconEnv.valid) {
+  const legacyOutputRoot = join(dirname(dbPath), 'maps');
+  const outputRoot = process.env.HAUNT_MAP_OUTPUT_ROOT ? resolve(process.env.HAUNT_MAP_OUTPUT_ROOT) : legacyOutputRoot;
+  if (!existsSync(outputRoot)) {
+    mkdirSync(outputRoot, { recursive: true });
+  }
+
+  const backend = 'mapanything-apache';
+  const scriptPath = join(appRoot, 'reconstruction', reconEnv.pipeline ? 'full_pass.py' : 'reconstruct.py');
+
+  mapRunner = new MapRunnerImpl({
+    store: captureStore,
+    pythonPath: reconEnv.pythonPath!,
+    scriptPath,
+    checkpointPath: reconEnv.checkpointPath!,
+    encoderSourcePath: reconEnv.encoderSourcePath!,
+    outputRoot,
+    legacyOutputRoot,
+    backend,
+    maxFrames: reconEnv.maxFrames!,
+    pipeline: reconEnv.pipeline,
+    isPartyActive: (partyId: string) => {
+      const party = getParty(partyId as any);
+      return party !== undefined && party.phase !== "ended";
+    },
+  });
+
+  mapRunner.start();
+  backendConfigured = true;
+  console.log(`[AR Party Horror] Reconstruction backend configured: ${reconEnv.pythonPath}`);
+} else {
+  console.log("[AR Party Horror] Reconstruction backend is not configured");
+}
+
+// Register desktop routes
+function originCallback(req: Request) {
+  if (process.env.PUBLIC_ORIGIN) {
+    return process.env.PUBLIC_ORIGIN.replace(/\/$/, "");
+  }
+  const localIP = getLocalIP();
+  const address = httpServer.address();
+  const port = address && typeof address === 'object' ? address.port : (process.env.PORT ? parseInt(process.env.PORT, 10) : 3000);
+  return `http://${localIP}:${port}`;
+}
+registerDesktopRoutes(app, io, captureStore, originCallback, mapRunner ?? undefined, appRoot,
+  reconEnv.valid ? { backend: 'mapanything-apache', maxFrames: reconEnv.maxFrames!, pipeline: reconEnv.pipeline } : undefined);
+
+// Register party stop listener to cancel map jobs
+removePartyStopListener = addPartyStopListener((partyId: string) => {
+  if (mapRunner) {
+    mapRunner.cancelParty(partyId);
+  }
+});
+
+function getLocalIP(): string {
+  const interfaces = os.networkInterfaces();
+  const addresses = Object.entries(interfaces).flatMap(([name, values]) =>
+    (values ?? []).filter(iface => iface.family === "IPv4" && !iface.internal)
+      .map(iface => ({ name, address: iface.address }))
+  );
+  const privateAddress = (address: string) => /^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\./.test(address);
+  const virtualAdapter = /tailscale|wireguard|virtual|vethernet|docker|wsl|hyper-v|vpn/i;
+  return addresses.find(iface => privateAddress(iface.address) && !virtualAdapter.test(iface.name))?.address
+    ?? addresses.find(iface => privateAddress(iface.address))?.address
+    ?? addresses[0]?.address
+    ?? "127.0.0.1";
 }
 
 app.get("/health", (_req, res) => {
@@ -95,10 +214,12 @@ app.get("/party/:partyId/qr", async (req, res) => {
 });
 
 app.post("/party/create", async (req, res) => {
-  const { hostName, frontCameraOptIn } = req.body;
-  if (!hostName || typeof hostName !== "string") {
-    return res.status(400).json({ error: "hostName required" });
+  const result = safeParse(CreateRoomRequestSchema, req.body);
+  if (!result.success) {
+    return res.status(400).json({ error: "Invalid input" });
   }
+
+  const { hostName, frontCameraOptIn } = result.data;
 
   const response = createParty(hostName, frontCameraOptIn || false);
 
@@ -130,6 +251,7 @@ app.post("/party/create", async (req, res) => {
   }
 });
 
+// Register socket handlers using shared default rooms instance
 registerSocketHandlers(io);
 
 httpServer.listen(PORT, HOST, () => {
@@ -142,26 +264,37 @@ httpServer.listen(PORT, HOST, () => {
   console.log(`[AR Party Horror] Create party: POST http://${localIP}:${PORT}/party/create`);
 });
 
-process.on("SIGINT", async () => {
+async function shutdown(): Promise<void> {
   console.log("\n[AR Party Horror] Shutting down...");
+  
+  if (mapRunner) {
+    mapRunner.close();
+  }
+  if (removePartyStopListener) {
+    removePartyStopListener();
+  }
+  
+  captureStore.close();
   backupDatabase();
   closeDatabase();
   io.close();
   httpServer.close();
   process.exit(0);
+}
+
+process.on("SIGINT", async () => {
+  await shutdown();
 });
 
 process.on("SIGTERM", async () => {
-  console.log("\n[AR Party Horror] Shutting down...");
-  backupDatabase();
-  closeDatabase();
-  io.close();
-  httpServer.close();
-  process.exit(0);
+  await shutdown();
 });
 
 process.on("uncaughtException", (err) => {
   console.error("[AR Party Horror] Uncaught exception:", err);
+  mapRunner?.close();
+  removePartyStopListener?.();
+  captureStore.close();
   backupDatabase();
   closeDatabase();
   process.exit(1);

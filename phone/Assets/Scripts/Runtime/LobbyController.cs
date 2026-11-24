@@ -156,7 +156,7 @@ namespace ARPartyHorror
             SetStatus($"QR scan error: {error}");
         }
 
-        private void OnRoomCreated(bool success, string error, string playerId, string token, SocketClient.RoomData room, string joinUrl, string qrSvg)
+        private void OnRoomCreated(bool success, string error, string playerId, string token, RoomData room, string joinUrl, string qrSvg)
         {
             if (success)
             {
@@ -170,7 +170,7 @@ namespace ARPartyHorror
             }
         }
 
-        private void OnJoined(bool success, string error, string playerId, string token, SocketClient.RoomData room)
+        private void OnJoined(bool success, string error, string playerId, string token, RoomData room)
         {
             if (success)
             {
@@ -183,7 +183,7 @@ namespace ARPartyHorror
             }
         }
 
-        private void OnReconnected(bool success, string error, string playerId, SocketClient.RoomData room, SocketClient.PrivateViewData privateView)
+        private void OnReconnected(bool success, string error, string playerId, RoomData room, PrivateViewData privateView)
         {
             if (success)
             {
@@ -233,7 +233,7 @@ namespace ARPartyHorror
             SetStatus($"ALL STOP triggered by {triggeredBy}: {reason}");
         }
 
-        private void OnPrivateView(SocketClient.PrivateViewData view)
+        private void OnPrivateView(PrivateViewData view)
         {
             Debug.Log($"[LobbyController] Private view received: phase={view.phase}, isHost={view.isHost}");
         }
