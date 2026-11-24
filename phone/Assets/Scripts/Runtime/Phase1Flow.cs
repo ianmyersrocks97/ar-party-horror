@@ -507,7 +507,7 @@ namespace ARPartyHorror
 
         private bool CanTag()
         {
-            return inRoom && isHost && !isStopped && phase == "scan" && CanUseNetwork()
+            return inRoom && isHost && !isStopped && phase == "scan" && CanUseNetwork() && !Phase0Diagnostics.Paused
                 && planeManager != null && raycastManager != null;
         }
 

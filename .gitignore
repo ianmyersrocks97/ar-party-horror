@@ -41,3 +41,6 @@ npm-debug.log*
 # Environment
 .env
 .env.local
+# P2 build outputs
+/builds/
+/phone/Assets/Resources/HauntBuildInfo.txt*

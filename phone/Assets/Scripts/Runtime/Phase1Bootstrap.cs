@@ -49,6 +49,7 @@ namespace ARPartyHorror
             var flow = flowGo.AddComponent<Phase1Flow>();
             flow.Initialize(ui, socket, anchorMap, rig.Session, rig.Planes, rig.Raycasts, rig.Anchors, rig.CameraManager, eventSystem);
             flowGo.SetActive(true);
+            root.AddComponent<Phase0Diagnostics>().Init(rig.Session, rig.Raycasts, rig.Anchors, rig.CameraManager, socket);
         }
 
         private static ArRig BuildArRig()

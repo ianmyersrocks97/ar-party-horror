@@ -5,7 +5,11 @@ namespace ARPartyHorror
 {
     public static class RoomMapperBootstrap
     {
+        #if HAUNT_MAPPER
         public const bool Enabled = true;
+#else
+        public const bool Enabled = false;   // P2 Phase 0/1 build; mapper builds set HAUNT_MAPPER
+#endif
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {

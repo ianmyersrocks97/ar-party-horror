@@ -68,6 +68,38 @@ public static class HorrorApkBuild
         EditorApplication.Exit(report.summary.result == BuildResult.Succeeded && report.summary.totalErrors == 0 ? 0 : 1);
     }
 
+    // P2 Phase 0/1 diagnostics build. Distinct app id so it installs beside the Room Mapper.
+    // Run: Unity.exe -batchmode -quit -projectPath phone -buildTarget Android -executeMethod HorrorApkBuild.BuildP2 -logFile build.log
+    public static void BuildP2()
+    {
+        const int version = 8;
+        Configure(version, false);
+        PlayerSettings.productName = "Haunt P2";
+        PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.horror.party.p2");
+        PlayerSettings.insecureHttpOption = InsecureHttpOption.AlwaysAllowed; // LAN http host, dev build only
+        PlayerSettings.Android.forceInternetPermission = true;
+        var root = Path.GetFullPath(Path.Combine(Application.dataPath, "../.."));
+        string sha = Git(root, "rev-parse --short HEAD");
+        string dirty = Git(root, "status --porcelain -- phone/Assets phone/Packages phone/ProjectSettings").Length > 0 ? "-dirty" : "";
+        string output = root + "/builds/haunt-p2-v" + version + "-" + sha + dirty + ".apk";
+        Directory.CreateDirectory("Assets/Resources");
+        File.WriteAllText("Assets/Resources/HauntBuildInfo.txt", "Haunt P2 v" + version + " " + sha + dirty + " dev " + DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm") + "Z
+");
+        AssetDatabase.ImportAsset("Assets/Resources/HauntBuildInfo.txt");
+        AssetDatabase.SaveAssets();
+        Directory.CreateDirectory(Path.GetDirectoryName(output));
+        var report = BuildPipeline.BuildPlayer(EditorBuildSettings.scenes, output, BuildTarget.Android, BuildOptions.Development);
+        Debug.Log("P2_BUILD_" + report.summary.result + " path=" + output + " errors=" + report.summary.totalErrors);
+        EditorApplication.Exit(report.summary.result == BuildResult.Succeeded && report.summary.totalErrors == 0 ? 0 : 1);
+    }
+
+    static string Git(string dir, string args)
+    {
+        var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("git", "-C \"" + dir + "\" " + args)
+            { RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true });
+        string o = p.StandardOutput.ReadToEnd().Trim(); p.WaitForExit(); return o;
+    }
+
     static void Configure(int version = 4, bool mapper = false)
     {
         if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
@@ -99,6 +131,9 @@ public static class HorrorApkBuild
         EditorUserBuildSettings.exportAsGoogleAndroidProject = false;
 
         EnableArCoreOnly();
+        var defines = PlayerSettings.GetScriptingDefineSymbolsForGroup(BuildTargetGroup.Android).Split(';').Where(d => d != "" && d != "HAUNT_MAPPER").ToList();
+        if (mapper) defines.Add("HAUNT_MAPPER");
+        PlayerSettings.SetScriptingDefineSymbolsForGroup(BuildTargetGroup.Android, string.Join(";", defines));
         if (mapper)
         {
             PlayerSettings.insecureHttpOption = InsecureHttpOption.AlwaysAllowed;
