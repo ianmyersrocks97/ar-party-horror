@@ -73,14 +73,15 @@ public static class HorrorApkBuild
     public static void BuildP2()
     {
         const int version = 8;
+        var root = Path.GetFullPath(Path.Combine(Application.dataPath, "../.."));
+        string sha = Git(root, "rev-parse --short HEAD");
+        string dirty = Git(root, "status --porcelain -- phone/Assets phone/Packages phone/ProjectSettings").Length > 0 ? "-dirty" : "";
         Configure(version, false);
+        ExcludeMapperShaders();
         PlayerSettings.productName = "Haunt P2";
         PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.horror.party.p2");
         PlayerSettings.insecureHttpOption = InsecureHttpOption.AlwaysAllowed; // LAN http host, dev build only
         PlayerSettings.Android.forceInternetPermission = true;
-        var root = Path.GetFullPath(Path.Combine(Application.dataPath, "../.."));
-        string sha = Git(root, "rev-parse --short HEAD");
-        string dirty = Git(root, "status --porcelain -- phone/Assets phone/Packages phone/ProjectSettings").Length > 0 ? "-dirty" : "";
         string output = root + "/builds/haunt-p2-v" + version + "-" + sha + dirty + ".apk";
         Directory.CreateDirectory("Assets/Resources");
         File.WriteAllText("Assets/Resources/HauntBuildInfo.txt", "Haunt P2 v" + version + " " + sha + dirty + " dev " + DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm") + "Z\n");
@@ -152,6 +153,20 @@ public static class HorrorApkBuild
             + " arch=" + PlayerSettings.Android.targetArchitectures
             + " dev=" + EditorUserBuildSettings.development
             + " aab=" + EditorUserBuildSettings.buildAppBundle);
+    }
+
+    // P2 renders no glTF; always-including those shaders costs ~12k variants and OOMs the compiler.
+    static void ExcludeMapperShaders()
+    {
+        var graphics = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset")[0]);
+        var included = graphics.FindProperty("m_AlwaysIncludedShaders");
+        for (int i = included.arraySize - 1; i >= 0; i--)
+        {
+            var shader = included.GetArrayElementAtIndex(i).objectReferenceValue as Shader;
+            if (shader != null && shader.name.StartsWith("glTF/")) included.DeleteArrayElementAtIndex(i);
+        }
+        graphics.ApplyModifiedPropertiesWithoutUndo();
+        AssetDatabase.SaveAssets();
     }
 
     static void IncludeMapperShaders()
