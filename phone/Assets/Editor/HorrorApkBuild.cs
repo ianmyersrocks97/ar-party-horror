@@ -83,8 +83,7 @@ public static class HorrorApkBuild
         string dirty = Git(root, "status --porcelain -- phone/Assets phone/Packages phone/ProjectSettings").Length > 0 ? "-dirty" : "";
         string output = root + "/builds/haunt-p2-v" + version + "-" + sha + dirty + ".apk";
         Directory.CreateDirectory("Assets/Resources");
-        File.WriteAllText("Assets/Resources/HauntBuildInfo.txt", "Haunt P2 v" + version + " " + sha + dirty + " dev " + DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm") + "Z
-");
+        File.WriteAllText("Assets/Resources/HauntBuildInfo.txt", "Haunt P2 v" + version + " " + sha + dirty + " dev " + DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm") + "Z\n");
         AssetDatabase.ImportAsset("Assets/Resources/HauntBuildInfo.txt");
         AssetDatabase.SaveAssets();
         Directory.CreateDirectory(Path.GetDirectoryName(output));
