@@ -30,8 +30,10 @@ npm-debug.log*
 /phone/obj/
 /phone/Logs/
 /phone/UserSettings/
-/phone/Packages/
-/phone/Assets/Plugins/
+/phone/Packages/*
+!/phone/Packages/manifest.json
+!/phone/Packages/packages-lock.json
+/phone/Assets/Plugins/x86*/
 *.csproj
 *.sln
 *.unitypackage

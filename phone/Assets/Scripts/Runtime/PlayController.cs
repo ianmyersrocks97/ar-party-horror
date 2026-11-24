@@ -56,14 +56,14 @@ namespace ARPartyHorror
             }
         }
 
-        private void OnAnchorMapUpdate(SocketClient.AnchorMapData anchorMapData)
+        private void OnAnchorMapUpdate(AnchorMapData anchorMapData)
         {
             anchorMap.LoadAnchorMap(anchorMapData);
             anchorMap.RelocalizeAnchors();
             SetStatus($"Anchor map v{anchorMapData.version} loaded, {anchorMapData.anchors.Length} anchors relocalized");
         }
 
-        private void OnPrivateViewReceived(SocketClient.PrivateViewData view)
+        private void OnPrivateViewReceived(PrivateViewData view)
         {
             if (view.phase == "play" && !isInPlay)
             {
