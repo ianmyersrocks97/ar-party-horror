@@ -1,5 +1,7 @@
 # HAUNT full-roster build — checkpoint
 
+**Resume 2026-11-28:** the checkout moved to `C:/AR-Party-Horror`; the active native P2 checkpoint is `docs/build/HAUNT_CHECKPOINT.md`. Resume there, not from the historical next-queue list below. Later commits already completed H010 and accepted the P010 module. Native P2 still waits for its physical-phone checklist; the roster scheduler remains disabled. Fresh Minotaur 141/141 and native host typecheck passed. Evidence: `test_runs/resume-relocation-20261128/result.json`.
+
 Updated 2026-11-22 ~19:30 PST by Claude (takeover lead). GPT history: `git log`, `refs/takeover/gpt-wip-20261122`, reviews/.
 
 - Branch `build/haunt-full-roster-20261121`, local only. GPT scheduler disabled (single writer).

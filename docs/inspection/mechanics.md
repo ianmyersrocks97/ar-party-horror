@@ -4,7 +4,7 @@ title: Mechanics
 ---
 # Mechanics
 
-These are approved descriptions of the mechanics that run today. Numbers marked as draft or open can still change.
+These descriptions cover the current simulator mechanics. Native gameplay integration remains behind the physical-phone gate. Numbers marked as draft or open can still change.
 
 ## Minotaur haunt loop
 

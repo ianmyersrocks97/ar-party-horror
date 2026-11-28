@@ -4,29 +4,32 @@ title: Roadmap
 ---
 # Roadmap
 
-## Milestone 1 — Minotaur haunt on real phones (current)
+## Milestone 1 - Native Minotaur (current)
 
-- [x] Monster brain v1, seeded and replayable
-- [x] Full haunt loop, lobby to finale, win/lose, reset
-- [x] Rejoin, disconnect grace, phone UI
-- [ ] Game night on real phones on the local network
-- [ ] Wire the still-simulated round actions and creature attacks
-- [ ] Browser test of the win/lose overlay
-- [ ] Owner decisions on open defaults
+- [x] Seeded monster brain and complete simulator haunt loop
+- [x] Rejoin, disconnect grace, simulated attacks and validated strikes
+- [x] Browser win/lose/reset and STOP journeys
+- [x] Socket.IO bridge to the authoritative Minotaur runtime
+- [x] Native project recovery and P2 diagnostics APK
+- [ ] Physical Phase 0/1 checklist
+- [ ] Minimal native Minotaur gameplay adapter, after that gate
+- [ ] Graph-to-room mapping and two-phone native play
+- [ ] Remaining support creatures and owner decisions on open defaults
 
-## Milestone 2 — Roster depth
+## Milestone 2 - Roster depth
 
 - [ ] Wire remaining profession modules into runtime hold commands
 - [ ] More event producers: noise ping, Director Q&A, monster ignore/decoy
-- [ ] Monster attention, ignore and decoy contract (unlocks about 79 profession tiers)
+- [ ] Monster attention, ignore and decoy contract
 - [ ] Effect text for about 280 unclassified items
 
-## Milestone 3 — More haunts
+## Milestone 3 - More haunts
 
 - [ ] Second haunt playable end to end on the same loop
 
 ## Engineering
 
-- [x] Inspection portal (this site)
+- [x] Inspection generator
+- [ ] Publish current inspection content after owner approval
 - [ ] Private source access for authorized reviewers
 - [ ] Automatic regeneration on each integration commit

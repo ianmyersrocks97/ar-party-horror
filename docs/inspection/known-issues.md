@@ -4,11 +4,11 @@ title: Known issues
 ---
 # Known issues
 
-1. Minotaur round-two strike wave is a button, not a real-world action yet.
-2. Calves, support creatures and the finale charge do not attack yet.
-3. Win/lose overlay not covered by a browser test.
-4. Open design defaults pending owner decisions: down time, round-one deliveries, round-two waves, breather length, false offerings, disconnect grace, rejoin window.
+1. Native P2 still needs physical-phone verification of camera permission, tracking, marker drift, boundary pause, background/resume, reset and host connection.
+2. The native Minotaur gameplay adapter is not built. It follows the physical Phase 0/1 gate; browser-on-phone play is only a browser-device result.
+3. Graph nodes do not yet map to physical room positions. Round-three support creatures and sidestep door/corner anchors remain open.
+4. Several design values remain provisional, including attack timing, reach, down time, deliveries, breathers, reconnect grace, boundary radius and drift warning threshold.
 5. About 280 item IDs lack effect text in the design masters.
-6. Many profession tiers wait on missing hooks (doors/vents, reveal markers, monster behavior, noise, Director Q&A).
-7. The older Unity phone and TypeScript host track has uncommitted edits that predate the current lead and are not part of tested builds.
+6. Many profession tiers wait on missing hooks such as doors/vents, reveal markers, monster behavior, noise and Director Q&A.
+7. Older native edits remain in the simulator checkout. Native P2 was recovered into its own branch; the two working trees must not be conflated.
 8. Private source access for outside reviewers is not configured.

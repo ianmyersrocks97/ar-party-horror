@@ -1,13 +1,23 @@
 # HAUNT checkpoint (rolling)
 
-Updated 2026-11-24 00:20 PST by Claude. Gate: **P2, stopped at the owner phone-test gate.** Native acceptance is NOT claimed.
+Updated 2026-11-28 by Codex after reconciling the moved checkout. Gate: **P2, waiting for the owner physical-phone checklist.** Native acceptance is NOT claimed. The earlier full-roster repair checkpoint is superseded by the later committed work.
+
+## Resume verification - 28 Nov
+
+- Main checkout: `C:/AR-Party-Horror`. The former D: directory has no source tree or Git metadata; do not resume there. Native worktree: `C:/haunt-work/native-p2`.
+- H010 Dracula mirror and the P010 Faith Leader module were committed by the later takeover. Do not replay the obsolete Nov 22 repairs or automatically restart their workers. Full-roster scheduling remains disabled.
+- Fixed `Start Minotaur Haunt.cmd` to resolve its own folder and stop on a failed directory change. Its path was exercised from D: using a harmless Node substitute; no persistent simulator was started. The native host launcher already uses its own folder.
+- Fresh checks: Minotaur **141/141**, native host TypeScript **PASS**. The APK SHA-256 still matches the build below. Test sources, 30 protected working files and existing seeded replay evidence were preserved.
+- Device discovery found one Android emulator and no physical phone. No APK installation, native hardware result, persistent preview restart or public deployment is claimed.
+- Evidence: `ops/haunt-build/test_runs/resume-relocation-20261128/result.json`, raw command logs and before/after hashes.
+- The remaining work is the checklist in section 5, then the minimal native adapter described in section 6.
 
 ## 1. Refs and state
 | What | Ref | State |
 |---|---|---|
 | Native baseline | `master` @ `4e9c21f` | untouched |
 | Native P2 branch | `native/p2-recovery` @ `d5ce628` (worktree `C:/haunt-work/native-p2`) | clean. APK built from `32e0a10` |
-| Browser simulator | `build/haunt-full-roster-20261121` @ P2D commit `4430a57` | pre-existing dirty files left untouched (native host/phone edits, ops evidence) |
+| Browser simulator | `build/haunt-full-roster-20261121`, resume base `8ec017e` (includes P2D `4430a57`) | pre-existing dirty files left untouched (native host/phone edits, ops evidence) |
 | Backups | `refs/backup/p0-dirty-20261123`, `refs/takeover/gpt-wip-20261122` | kept |
 | Publication | `mominc.online/haunt` | **not updated**. Needs Ian's go. |
 
@@ -38,7 +48,7 @@ Updated 2026-11-24 00:20 PST by Claude. Gate: **P2, stopped at the owner phone-t
 | Native Minotaur play | native | NOT RUN (C# adapter not built yet) |
 
 ## 4. APK
-- `D:/AR-Party-Horror/builds/android/haunt-p2-v8-32e0a10.apk` (also in `C:/haunt-work/native-p2/builds/`)
+- `C:/AR-Party-Horror/builds/android/haunt-p2-v8-32e0a10.apk` (also in `C:/haunt-work/native-p2/builds/`)
 - `com.horror.party.p2`, versionCode/Name 8, "Haunt P2", arm64, minSdk 24 / target 34, IL2CPP, Development build
 - SHA-256 `f9b8137b99ef422c28ca760a7ce77860f5fa5bbce0f36a4672a9a23eebe1ac01`, 38,636,809 bytes
 - Signed with the Unity debug keystore (Android Debug cert, SHA-256 `8cd664e6…fa753`). It installs **beside** the Room Mapper (`com.horror.party.test`) and does not replace it.
@@ -66,5 +76,5 @@ Known limits: anchors are session-only (not persistent or shared). Portrait only
 - **Next smallest task:** a native `MinotaurClient.cs` (SocketIOUnity, `frame` event) that joins the bridge, moves one node and picks up/delivers one offering at the test marker. Only after the phone checklist passes.
 - Not done in P2: native C# Minotaur adapter, two-phone tests, inspection-portal update (needs Ian's go).
 
-## 7. Cost/context
+## 7. Original P2 cost/context (24 Nov)
 Single Opus session, no subagents, no paid external runs. Provider token accounting is not visible from this session. Unity: 1 import + 5 builds (2 failed on my compile typos, fixed). Logs: `C:/haunt-work/logs/`.

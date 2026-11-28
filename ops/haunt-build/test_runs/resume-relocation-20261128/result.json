@@ -1,0 +1,86 @@
+{
+  "results": [
+    {
+      "label": "minotaur",
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur/brain.test.js",
+        "gameplay-dev/minotaur/browser-safety.test.js",
+        "gameplay-dev/minotaur/engine.test.js",
+        "gameplay-dev/minotaur/haunt-browser.test.js",
+        "gameplay-dev/minotaur/haunt-p1.test.js",
+        "gameplay-dev/minotaur/haunt.test.js",
+        "gameplay-dev/minotaur/hold-protocol.test.js",
+        "gameplay-dev/minotaur/rejoin.test.js",
+        "gameplay-dev/minotaur/socketio-bridge.test.js",
+        "gameplay-dev/minotaur/transport.test.js"
+      ],
+      "cwd": "C:\\AR-Party-Horror",
+      "startedAt": "2026-11-28T23:46:20.187358+00:00",
+      "finishedAt": "2026-11-28T23:47:36.666509+00:00",
+      "exitCode": 0,
+      "timedOut": false,
+      "counts": {
+        "tests": 141,
+        "pass": 141,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "logSha256": "9ff6278909140a02ced2bb93fad49610551c4fbd0681267411edbeb3a489b3b5"
+    },
+    {
+      "label": "native-host-typecheck",
+      "command": [
+        "node",
+        "host/node_modules/typescript/bin/tsc",
+        "--project",
+        "host/tsconfig.json",
+        "--noEmit",
+        "--incremental",
+        "false"
+      ],
+      "cwd": "C:\\haunt-work\\native-p2",
+      "startedAt": "2026-11-28T23:47:36.680066+00:00",
+      "finishedAt": "2026-11-28T23:47:39.053349+00:00",
+      "exitCode": 0,
+      "timedOut": false,
+      "counts": {},
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "launcher-path",
+      "command": [
+        "cmd.exe",
+        "/d",
+        "/c",
+        "C:\\AR-Party-Horror\\Start Minotaur Haunt.cmd"
+      ],
+      "cwd": "D:\\",
+      "startedAt": "2026-11-28T23:47:39.053349+00:00",
+      "finishedAt": "2026-11-28T23:47:39.106516+00:00",
+      "exitCode": 0,
+      "timedOut": false,
+      "counts": {},
+      "logSha256": "a7245cc674b8257f579137125890aabf6c035971ba9f7773853b8f59a0ede418",
+      "pathVerified": true
+    }
+  ],
+  "sourceChanges": [],
+  "nativeSourceChanges": [],
+  "unrelatedChanges": [],
+  "historicalReplayFilesRestored": 2,
+  "apk": {
+    "path": "C:\\AR-Party-Horror\\builds\\android\\haunt-p2-v8-32e0a10.apk",
+    "sha256": "f9b8137b99ef422c28ca760a7ce77860f5fa5bbce0f36a4672a9a23eebe1ac01",
+    "matchesCheckpoint": true
+  },
+  "physicalDeviceVerification": "NOT_RUN",
+  "nativeAcceptance": false,
+  "persistentServicesStarted": false,
+  "passed": true
+}

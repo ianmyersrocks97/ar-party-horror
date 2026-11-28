@@ -4,9 +4,10 @@ title: Current build
 ---
 # Current build
 
-- Integration branch: the HAUNT full-roster build branch (local, no public remote).
-- Focus: Minotaur haunt end to end, game-night ready on a local network, waiting for a real-phone playtest.
-- Test outcomes for this exact revision: see `TEST_RESULTS.json`. A result tested on an older revision is labeled `stale`.
-- Physical-device verification: none yet. All phone results so far are emulated.
-- Public release: none. The local preview is not a release.
-- Single writer: one lead agent owns the branch; the earlier GPT scheduler is disabled.
+- Intended product: native Unity and AR Foundation. The browser Minotaur is the simulator and test harness.
+- Native P2: the Android diagnostics build exists; installation, camera permissions, AR tracking, calibration, pause/resume and host connection still need a physical-phone run.
+- Simulator: the complete Minotaur loop, creature attacks, validated strike commands, win/lose/reset browser tests and Socket.IO bridge are implemented.
+- Test outcomes for this revision: see `TEST_RESULTS.json`. Older results retain their tested revision and date.
+- Physical-device acceptance: not recorded. Emulator and browser results do not satisfy the native gate.
+- Public release: not updated. Current work is local.
+- The earlier full-roster scheduler remains disabled.

@@ -1,0 +1,17 @@
+{
+  "observedAt": "2026-11-28T23:49:16.286504+00:00",
+  "tool": "mcp__t3_code__device_list",
+  "devices": [
+    {
+      "hostId": "local",
+      "id": "emulator-5554",
+      "name": "MYR5_Pixel_API35",
+      "platform": "android",
+      "booted": true,
+      "physical": false
+    }
+  ],
+  "physicalDevices": 0,
+  "nativeAcceptance": false,
+  "note": "Tool discovery only; emulator was not opened or used."
+}
