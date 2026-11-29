@@ -1,0 +1,329 @@
+{
+  "at": "2026-11-29T00:20:05.041Z",
+  "hashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs": "bb2e44daf1fab4d201239db37a0415d972501ab6a62e0614bf47e245bedf9254",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs": "382b27984d9a0200391c9ebcec40484da2539f4dfe2fed7d8731984eae2bec03",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "45cbf623a4b4fb7beb9d917178e1e1b7b6aa73cb246bd36b4e84991de58081d7",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "8d34e5fc7da22b3586da4bfef6034ae2bdf984e771447011d7e3289d9bb49cc6",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "ce3595564d75b836b2423b70dab47d49cd4b6e76caca84a1964ad47160b6ba48",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs": "e1f4edc8ffd7b52a5fb0ee612bfc52b0ee83d310b91bc433eac53ed96b4fcce0",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json": "5bb932eee4a75ac18e51bc85b14e880045c24574e405e0b61b887e268b674bf7"
+  },
+  "results": [
+    {
+      "name": "invalid self-target begin native cleanup",
+      "status": "observed",
+      "evidence": {
+        "failure": "Connected teammate required",
+        "holdsAfterRejection": {
+          "a": {
+            "actor": "a",
+            "role": "pastoral-care:a",
+            "nodeRole": "hall",
+            "holdId": "hold-1",
+            "seq": 1,
+            "startedAt": 1000,
+            "lastAt": 1000,
+            "elapsed": 0,
+            "accountedAt": 1000
+          }
+        },
+        "watermarkAfterRejection": 1,
+        "watermarkAfterFresh": 2,
+        "beginLedgered": false,
+        "retryFailure": "Stale input",
+        "freshFailure": null
+      }
+    },
+    {
+      "name": "invalid foreign-room begin native cleanup",
+      "status": "observed",
+      "evidence": {
+        "failure": "Teammate is outside this physical room",
+        "holdsAfterRejection": {
+          "a": {
+            "actor": "a",
+            "role": "pastoral-care:b",
+            "nodeRole": "hall",
+            "holdId": "hold-1",
+            "seq": 1,
+            "startedAt": 1000,
+            "lastAt": 1000,
+            "elapsed": 0,
+            "accountedAt": 1000
+          }
+        },
+        "watermark": 1,
+        "receipts": []
+      }
+    },
+    {
+      "name": "canonical same-anchor alias through real native command",
+      "status": "observed",
+      "evidence": {
+        "roles": [
+          "mouth",
+          "hall"
+        ],
+        "positions": [
+          {
+            "ok": true,
+            "roomId": "minotaur-room-b",
+            "frameId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "role": "mouth",
+            "position": [
+              8,
+              0,
+              7
+            ]
+          },
+          {
+            "ok": true,
+            "roomId": "minotaur-room-b",
+            "frameId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "role": "hall",
+            "position": [
+              8,
+              0,
+              7
+            ]
+          }
+        ],
+        "failure": "Participant is not at required spatial role",
+        "directModuleCommitted": true,
+        "directModuleSanity": 50
+      }
+    },
+    {
+      "name": "clock replacement of retry ledger during confirm",
+      "status": "observed",
+      "evidence": {
+        "failure": null,
+        "sanity": 50,
+        "receiptCount": 1,
+        "ledger": [
+          [
+            "a:paid",
+            "{\"actor\":\"a\",\"commandId\":\"paid\",\"generation\":1,\"type\":\"confirm\",\"payload\":{\"holdId\":\"hold-1\",\"seq\":1}}"
+          ]
+        ],
+        "savedFailure": "Pastoral Care command context changed or unavailable"
+      }
+    },
+    {
+      "name": "clock deletion of paid begin signature during confirm",
+      "status": "observed",
+      "evidence": {
+        "failure": null,
+        "sanity": 50,
+        "beginLedgered": false,
+        "paidLedgered": true,
+        "savedFailure": "Pastoral Care command context changed or unavailable"
+      }
+    },
+    {
+      "name": "retry ledger write exception at paid confirm",
+      "status": "observed",
+      "evidence": {
+        "failure": "injected ledger write failure",
+        "afterFailure": {
+          "sanity": 50,
+          "paidLedgered": false,
+          "savedFailure": "Pastoral Care command context changed or unavailable"
+        },
+        "retryFailure": null,
+        "sanity": 50,
+        "receiptCount": 1,
+        "paidLedgered": true,
+        "savedFailure": null
+      }
+    },
+    {
+      "name": "clock mutation of input watermark during paid confirm",
+      "status": "observed",
+      "evidence": {
+        "failure": null,
+        "sanity": 50,
+        "reusedSequenceFailure": null,
+        "holds": {
+          "a": {
+            "actor": "a",
+            "role": "pastoral-care:b",
+            "nodeRole": "hall",
+            "holdId": "fresh",
+            "seq": 1,
+            "startedAt": 4000,
+            "lastAt": 4000,
+            "elapsed": 0,
+            "accountedAt": 4000
+          }
+        },
+        "savedFailure": null
+      }
+    },
+    {
+      "name": "readonly recipient and store stay atomic through adapter",
+      "status": "observed",
+      "evidence": [
+        {
+          "mode": "sanity",
+          "failure": null,
+          "sanity": 40,
+          "statusCount": 1,
+          "receiptCount": 0
+        },
+        {
+          "mode": "statuses",
+          "failure": "Cannot assign to read only property 'statuses' of object '#<Object>'",
+          "sanity": 40,
+          "statusCount": 1,
+          "receiptCount": 0
+        }
+      ]
+    },
+    {
+      "name": "real T3 status completion exact-one and privacy",
+      "status": "observed",
+      "evidence": {
+        "sanity": 70,
+        "remaining": [
+          "curse",
+          "panic"
+        ],
+        "actorResults": 1,
+        "recipientResults": 1,
+        "checkpointFailure": null
+      }
+    },
+    {
+      "name": "phase change after first incomplete begin",
+      "status": "observed",
+      "evidence": {
+        "freshBeginFailure": "Pastoral Care command context changed or unavailable",
+        "ledgerPhase": "bb9aa78f-5f91-4678-ba17-cb5bead5c255",
+        "currentPhase": "phase-2",
+        "checkpointFailure": "Pastoral Care command context changed or unavailable",
+        "sanity": 40
+      }
+    },
+    {
+      "name": "raw World player statuses disclose recipient affliction and clear to peer and anonymous snapshots",
+      "status": "observed",
+      "evidence": {
+        "before": [
+          {
+            "viewer": null,
+            "statuses": [
+              {
+                "subjectType": "player",
+                "subjectId": "b",
+                "type": "fear",
+                "sourceId": "DEV-STIMULUS",
+                "metadata": {},
+                "expiresAt": 11000
+              }
+            ]
+          },
+          {
+            "viewer": "c",
+            "statuses": [
+              {
+                "subjectType": "player",
+                "subjectId": "b",
+                "type": "fear",
+                "sourceId": "DEV-STIMULUS",
+                "metadata": {},
+                "expiresAt": 11000
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "viewer": null,
+            "statuses": []
+          },
+          {
+            "viewer": "c",
+            "statuses": []
+          }
+        ],
+        "rawP010LedgerHidden": true,
+        "recipientSanity": 70
+      }
+    },
+    {
+      "name": "phase change after paid completion",
+      "status": "observed",
+      "evidence": {
+        "freshBeginFailure": "Pastoral Care command context changed or unavailable",
+        "ledgerPhase": "d3a977ec-7e7e-47cf-89e8-3df8c9ec6d88",
+        "currentPhase": "phase-2",
+        "checkpointFailure": "Pastoral Care command context changed or unavailable",
+        "receiptCount": 1,
+        "sanity": 50
+      }
+    },
+    {
+      "name": "saved completion historical stats and exact provenance",
+      "status": "observed",
+      "evidence": {
+        "restoredSanity": 12,
+        "holds": {},
+        "tamperRejections": [
+          "Pastoral Care command context changed or unavailable",
+          "Pastoral Care command context changed or unavailable",
+          "Pastoral Care command context changed or unavailable"
+        ]
+      }
+    },
+    {
+      "name": "observed actor eligibility and native role failures stay invalid after return",
+      "status": "observed",
+      "evidence": [
+        {
+          "mode": "class",
+          "failure": null,
+          "sanity": 40,
+          "receiptCount": 0
+        },
+        {
+          "mode": "tier",
+          "failure": null,
+          "sanity": 40,
+          "receiptCount": 0
+        },
+        {
+          "mode": "role",
+          "failure": null,
+          "sanity": 40,
+          "receiptCount": 0
+        },
+        {
+          "mode": "hold-copy",
+          "failure": null,
+          "sanity": 40,
+          "receiptCount": 0
+        },
+        {
+          "mode": "negative-time",
+          "failure": null,
+          "sanity": 40,
+          "receiptCount": 0
+        },
+        {
+          "mode": "future-time",
+          "failure": null,
+          "sanity": 40,
+          "receiptCount": 0
+        },
+        {
+          "mode": "rollback",
+          "failure": null,
+          "sanity": 40,
+          "receiptCount": 0
+        }
+      ]
+    }
+  ]
+}

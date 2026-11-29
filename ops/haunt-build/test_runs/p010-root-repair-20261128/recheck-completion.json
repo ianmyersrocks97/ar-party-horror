@@ -1,0 +1,31 @@
+{
+  "observedAfter": "Steer delivery returned thread_not_sendable; read sealed report, then one terminal result read. No repeated running task poll.",
+  "result": {
+    "taskId": "node:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3A41e43178-1bf0-41ff-9ac8-b4402ac6b52a",
+    "childThreadId": "thread:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3A41e43178-1bf0-41ff-9ac8-b4402ac6b52a",
+    "link": "[Sol P010: four-finding recheck](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3A41e43178-1bf0-41ff-9ac8-b4402ac6b52a)",
+    "childRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%253Adelegate-task%253A41e43178-1bf0-41ff-9ac8-b4402ac6b52a:ordinal:1",
+    "childNodeId": "node:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3A41e43178-1bf0-41ff-9ac8-b4402ac6b52a",
+    "status": "completed",
+    "workState": "result_available",
+    "hasPendingChildRuns": false,
+    "latestTerminalRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%253Adelegate-task%253A41e43178-1bf0-41ff-9ac8-b4402ac6b52a:ordinal:1",
+    "latestTerminalStatus": "completed",
+    "latestTerminalSummary": null,
+    "latestTerminalResultContextTransferId": null,
+    "providerInstanceId": "codex",
+    "model": "gpt-6.1-sol",
+    "executedModel": "gpt-6.1-sol",
+    "options": [
+      {
+        "id": "reasoningEffort",
+        "value": "high"
+      }
+    ],
+    "summary": "**CHANGES_REQUESTED** — [sealed review](C:/AR-Party-Horror/ops/haunt-build/reviews/sol-p010-runtime-recheck-20261128.json).\n\n- R1 breaks shared D08/D72/D92 teammate targeting. Proposed three-field curse/panic markers are supported, pending implementation.\n- First-begin setup/clock failure loses consumed input watermark across Save/restore; reused sequence completes care.\n\nR3 alias handling and R4 hold cleanup pass. Focused 75/75; adjacent 54/54; cleanse 14/17. Frozen hashes remain stable. Phase archive remains future campaign work; no whole-P91, phone or Grok acceptance claim.",
+    "resultContextTransferId": "context-transfer:type:subagent_result:source-thread:thread%3Adelegated-task%3Acommand%253Amcp%253Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%253Adelegate-task%253A41e43178-1bf0-41ff-9ac8-b4402ac6b52a:target-thread:9c74d05e-accc-4a44-9c39-0a2a0d08a2ec:cd3c9e0c-8dff-44b9-8d18-783533d21110",
+    "hasPendingQuestion": false,
+    "pendingApproval": null,
+    "waitTimedOut": false
+  }
+}

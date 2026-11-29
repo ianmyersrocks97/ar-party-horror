@@ -1,0 +1,35 @@
+{
+  "at": "2026-11-29T00:35:00Z",
+  "recommendations": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Fresh independent Sol bounded review of two P010 Faith Leader residual repairs: shared curse/panic minimal target markers plus watermark-only checkpoint when first setup/construction clock fails. Exact frozen seven-file hashes, 99 focused checks passed, real command/HTTP regression. Read-only gameplay; write report/probes only. User-assigned Sol source/contract reviewer; root serial integration. No live deployment or P91 publication.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching (no match)\",\n    \"latencyMs\": 0.3068999997340143,\n    \"throughput\": \"3258 routes/s\"\n  },\n  \"matchedPattern\": \"no-match-default\",\n  \"matched\": false,\n  \"reason\": \"no-match-default\",\n  \"note\": \"No keyword or learned pattern matched.\",\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"refactor-task\",\n      \"score\": 0.19\n    },\n    {\n      \"pattern\": \"devops-task\",\n      \"score\": 0.15\n    },\n    {\n      \"pattern\": \"feature-task\",\n      \"score\": 0.15\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"coder\",\n    \"confidence\": 0.3,\n    \"reason\": \"Nothing matched; default suggestion only. No keyword or learned pattern matched.\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"researcher\",\n      \"confidence\": 0.2,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.1,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": null,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"coder\",\n      \"researcher\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"opus\",\n  \"confidence\": 0.4988914555527404,\n  \"uncertainty\": 0.7420587392761318,\n  \"complexity\": 0.5404761904761904,\n  \"reasoning\": \"Complexity: 54% | High-complexity indicators: integration | Confidence: 50% | Model: opus - Most capable for complex reasoning | Cost: 1x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 1.6542857142857144\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0\n    }\n  ],\n  \"inferenceTimeUs\": 273.6999997869134,\n  \"costMultiplier\": 1,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "actual": {
+    "provider": "codex",
+    "model": "gpt-6.1-sol",
+    "reasoningEffort": "high",
+    "reason": "Ruflo no-match default and heuristic opus advice are advisory. Retain explicitly user-assigned Sol contract reviewer on available subscription provider; no extra API spend. Root implemented two small localized findings directly under exclusive ownership."
+  }
+}

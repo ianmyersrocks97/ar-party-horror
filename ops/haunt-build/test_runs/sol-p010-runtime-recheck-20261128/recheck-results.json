@@ -1,0 +1,726 @@
+{
+  "at": "2026-11-29T00:29:45.013Z",
+  "hashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs": "88341955cbfefcbc81b5ae31071c4d65a62b1e04ff19e1707e8733971bbfd181",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs": "cb1b6ced02d7b7998855501329d46a7a811d0c7ca7b45c581794d85e7d9f5b9a",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "ce794e0d6951a4fd3e252100f1dbef1dc6fbe590553caf45582bcdf9a2fc3924",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "052cc162f63d35cf36477df340a98295d3fe596f543bb723ceff848cde60905a",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "ce3595564d75b836b2423b70dab47d49cd4b6e76caca84a1964ad47160b6ba48",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs": "e1f4edc8ffd7b52a5fb0ee612bfc52b0ee83d310b91bc433eac53ed96b4fcce0",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json": "5bb932eee4a75ac18e51bc85b14e880045c24574e405e0b61b887e268b674bf7"
+  },
+  "results": [
+    {
+      "name": "R1 native status before/after clear is private; own and public anchor retained",
+      "status": "observed",
+      "evidence": {
+        "sanity": 70,
+        "privateBeforeAndAfter": true,
+        "ownVisible": true,
+        "anchorVisible": true,
+        "authoritativeProjectionUnchanged": true
+      }
+    },
+    {
+      "name": "R1 proposed compatibility policy only: exact public eligibility markers restore actual client targets",
+      "status": "observed",
+      "evidence": {
+        "classification": "PLAN_SIMULATION_ONLY; not implemented or accepted candidate",
+        "currentTargets": {
+          "D08": false,
+          "D72": false,
+          "D92": false
+        },
+        "proposedTargets": {
+          "D08": true,
+          "D72": true,
+          "D92": true
+        },
+        "projections": [
+          {
+            "viewer": null,
+            "projectedKeys": [
+              [
+                "subjectId",
+                "subjectType",
+                "type"
+              ],
+              [
+                "subjectId",
+                "subjectType",
+                "type"
+              ]
+            ]
+          },
+          {
+            "viewer": "a",
+            "projectedKeys": [
+              [
+                "subjectId",
+                "subjectType",
+                "type"
+              ],
+              [
+                "subjectId",
+                "subjectType",
+                "type"
+              ]
+            ]
+          },
+          {
+            "viewer": "c",
+            "projectedKeys": [
+              [
+                "subjectId",
+                "subjectType",
+                "type"
+              ],
+              [
+                "subjectId",
+                "subjectType",
+                "type"
+              ]
+            ]
+          },
+          {
+            "viewer": "b",
+            "projectedKeys": [
+              [
+                "expiresAt",
+                "metadata",
+                "sourceId",
+                "subjectId",
+                "subjectType",
+                "type"
+              ],
+              [
+                "expiresAt",
+                "metadata",
+                "sourceId",
+                "subjectId",
+                "subjectType",
+                "type"
+              ],
+              [
+                "expiresAt",
+                "metadata",
+                "sourceId",
+                "subjectId",
+                "subjectType",
+                "type"
+              ]
+            ]
+          }
+        ],
+        "rawStateUnchanged": true,
+        "limitation": "public curse/panic eligibility and its disappearance are intentionally observable; private fear and care receipts remain private"
+      }
+    },
+    {
+      "name": "R2 prepayment clock mutation rejects: ledger-replace",
+      "status": "observed",
+      "evidence": {
+        "failure": "Pastoral Care command context changed or unavailable",
+        "sanity": 40,
+        "statusRetained": true,
+        "receipts": 0,
+        "reused": "Stale input",
+        "exportedFloor": 1,
+        "restoredFloor": 1
+      }
+    },
+    {
+      "name": "R2 prepayment clock mutation rejects: begin-delete",
+      "status": "observed",
+      "evidence": {
+        "failure": "Pastoral Care command context changed or unavailable",
+        "sanity": 40,
+        "statusRetained": true,
+        "receipts": 0,
+        "reused": "Stale input",
+        "exportedFloor": 1,
+        "restoredFloor": 1
+      }
+    },
+    {
+      "name": "R2 prepayment clock mutation rejects: begin-alter",
+      "status": "observed",
+      "evidence": {
+        "failure": "Pastoral Care command context changed or unavailable",
+        "sanity": 40,
+        "statusRetained": true,
+        "receipts": 0,
+        "reused": "Stale input",
+        "exportedFloor": 1,
+        "restoredFloor": 1
+      }
+    },
+    {
+      "name": "R2 prepayment clock mutation rejects: watermark-delete",
+      "status": "observed",
+      "evidence": {
+        "failure": "Pastoral Care command context changed or unavailable",
+        "sanity": 40,
+        "statusRetained": true,
+        "receipts": 0,
+        "reused": "Stale input",
+        "exportedFloor": 1,
+        "restoredFloor": 1
+      }
+    },
+    {
+      "name": "R2 prepayment clock mutation rejects: watermark-zero",
+      "status": "observed",
+      "evidence": {
+        "failure": "Pastoral Care command context changed or unavailable",
+        "sanity": 40,
+        "statusRetained": true,
+        "receipts": 0,
+        "reused": "Stale input",
+        "exportedFloor": 1,
+        "restoredFloor": 1
+      }
+    },
+    {
+      "name": "R2 prepayment clock mutation rejects: watermark-forward",
+      "status": "observed",
+      "evidence": {
+        "failure": "Pastoral Care command context changed or unavailable",
+        "sanity": 40,
+        "statusRetained": true,
+        "receipts": 0,
+        "reused": "Stale input",
+        "exportedFloor": 10,
+        "restoredFloor": 10
+      }
+    },
+    {
+      "name": "R2 prepayment clock mutation rejects: watermarks-replace",
+      "status": "observed",
+      "evidence": {
+        "failure": "Pastoral Care command context changed or unavailable",
+        "sanity": 40,
+        "statusRetained": true,
+        "receipts": 0,
+        "reused": "Stale input",
+        "exportedFloor": 1,
+        "restoredFloor": 1
+      }
+    },
+    {
+      "name": "R2 every prepayment clock boundary rejects replaced ledger",
+      "status": "observed",
+      "evidence": [
+        {
+          "injectAt": 1,
+          "calls": 1,
+          "injected": true,
+          "sanity": 40,
+          "failure": "Pastoral Care command context changed or unavailable"
+        },
+        {
+          "injectAt": 2,
+          "calls": 2,
+          "injected": true,
+          "sanity": 40,
+          "failure": "Pastoral Care command context changed or unavailable"
+        },
+        {
+          "injectAt": 3,
+          "calls": 3,
+          "injected": true,
+          "sanity": 40,
+          "failure": "Pastoral Care command context changed or unavailable"
+        },
+        {
+          "injectAt": 4,
+          "calls": 4,
+          "injected": true,
+          "sanity": 40,
+          "failure": "Pastoral Care command context changed or unavailable"
+        },
+        {
+          "injectAt": 5,
+          "calls": 5,
+          "injected": true,
+          "sanity": 40,
+          "failure": "Pastoral Care command context changed or unavailable"
+        },
+        {
+          "injectAt": 6,
+          "calls": 6,
+          "injected": true,
+          "sanity": 40,
+          "failure": "Pastoral Care command context changed or unavailable"
+        },
+        {
+          "injectAt": 7,
+          "calls": 7,
+          "injected": true,
+          "sanity": 40,
+          "failure": "Pastoral Care command context changed or unavailable"
+        },
+        {
+          "injectAt": 8,
+          "calls": 8,
+          "injected": true,
+          "sanity": 40,
+          "failure": "Pastoral Care command context changed or unavailable"
+        },
+        {
+          "injectAt": 9,
+          "calls": 9,
+          "injected": true,
+          "sanity": 40,
+          "failure": "Pastoral Care command context changed or unavailable"
+        },
+        {
+          "injectAt": 10,
+          "calls": 10,
+          "injected": true,
+          "sanity": 40,
+          "failure": "Pastoral Care command context changed or unavailable"
+        },
+        {
+          "injectAt": 11,
+          "calls": 11,
+          "injected": true,
+          "sanity": 40,
+          "failure": "Pastoral Care command context changed or unavailable"
+        },
+        {
+          "injectAt": 12,
+          "calls": 12,
+          "injected": true,
+          "sanity": 40,
+          "failure": "Pastoral Care command context changed or unavailable"
+        },
+        {
+          "injectAt": 13,
+          "calls": 13,
+          "injected": true,
+          "sanity": 40,
+          "failure": "Pastoral Care command context changed or unavailable"
+        },
+        {
+          "injectAt": 14,
+          "calls": 14,
+          "injected": true,
+          "sanity": 40,
+          "failure": "Pastoral Care command context changed or unavailable"
+        },
+        {
+          "injectAt": 15,
+          "calls": 15,
+          "injected": true,
+          "sanity": 40,
+          "failure": "Pastoral Care command context changed or unavailable"
+        },
+        {
+          "injectAt": 16,
+          "calls": 16,
+          "injected": true,
+          "sanity": 40,
+          "failure": "Pastoral Care command context changed or unavailable"
+        },
+        {
+          "injectAt": 17,
+          "calls": 17,
+          "injected": true,
+          "sanity": 40,
+          "failure": "Pastoral Care command context changed or unavailable"
+        },
+        {
+          "injectAt": 18,
+          "calls": 18,
+          "injected": true,
+          "sanity": 40,
+          "failure": "Pastoral Care command context changed or unavailable"
+        },
+        {
+          "injectAt": 19,
+          "calls": 19,
+          "injected": true,
+          "sanity": 40,
+          "failure": "Pastoral Care command context changed or unavailable"
+        },
+        {
+          "injectAt": 20,
+          "calls": 20,
+          "injected": true,
+          "sanity": 40,
+          "failure": "Pastoral Care command context changed or unavailable"
+        },
+        {
+          "injectAt": 21,
+          "calls": 21,
+          "injected": true,
+          "sanity": 40,
+          "failure": "Pastoral Care command context changed or unavailable"
+        },
+        {
+          "injectAt": 22,
+          "calls": 22,
+          "injected": true,
+          "sanity": 40,
+          "failure": "Pastoral Care command context changed or unavailable"
+        },
+        {
+          "injectAt": 23,
+          "calls": 23,
+          "injected": true,
+          "sanity": 40,
+          "failure": "Pastoral Care command context changed or unavailable"
+        },
+        {
+          "injectAt": 24,
+          "calls": 62,
+          "injected": false,
+          "sanity": 50,
+          "failure": null
+        },
+        {
+          "injectAt": 25,
+          "calls": 62,
+          "injected": false,
+          "sanity": 50,
+          "failure": null
+        },
+        {
+          "injectAt": 26,
+          "calls": 62,
+          "injected": false,
+          "sanity": 50,
+          "failure": null
+        },
+        {
+          "injectAt": 27,
+          "calls": 62,
+          "injected": false,
+          "sanity": 50,
+          "failure": null
+        },
+        {
+          "injectAt": 28,
+          "calls": 62,
+          "injected": false,
+          "sanity": 50,
+          "failure": null
+        },
+        {
+          "injectAt": 29,
+          "calls": 62,
+          "injected": false,
+          "sanity": 50,
+          "failure": null
+        },
+        {
+          "injectAt": 30,
+          "calls": 62,
+          "injected": false,
+          "sanity": 50,
+          "failure": null
+        },
+        {
+          "injectAt": 31,
+          "calls": 62,
+          "injected": false,
+          "sanity": 50,
+          "failure": null
+        },
+        {
+          "injectAt": 32,
+          "calls": 62,
+          "injected": false,
+          "sanity": 50,
+          "failure": null
+        },
+        {
+          "injectAt": 33,
+          "calls": 62,
+          "injected": false,
+          "sanity": 50,
+          "failure": null
+        },
+        {
+          "injectAt": 34,
+          "calls": 62,
+          "injected": false,
+          "sanity": 50,
+          "failure": null
+        },
+        {
+          "injectAt": 35,
+          "calls": 62,
+          "injected": false,
+          "sanity": 50,
+          "failure": null
+        }
+      ]
+    },
+    {
+      "name": "R2 throwing outer Map.set is lost response with fully bound payment and no duplicate",
+      "status": "observed",
+      "evidence": {
+        "failure": "injected outer ledger response failure",
+        "sanity": 50,
+        "receiptCount": 1,
+        "beginAndConfirmBound": true,
+        "saveValidated": true,
+        "retryAndRestoreNoDuplicate": true
+      }
+    },
+    {
+      "name": "R3 full native approved alias minotaur-room-a",
+      "status": "observed",
+      "evidence": {
+        "roles": [
+          "hall",
+          "corner-a"
+        ],
+        "anchors": [
+          {
+            "ok": true,
+            "roomId": "minotaur-room-a",
+            "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "role": "hall",
+            "position": [
+              2,
+              0,
+              2
+            ]
+          },
+          {
+            "ok": true,
+            "roomId": "minotaur-room-a",
+            "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "role": "corner-a",
+            "position": [
+              2,
+              0,
+              2
+            ]
+          }
+        ],
+        "sanity": 50,
+        "receipts": 1
+      }
+    },
+    {
+      "name": "R3 full native approved alias minotaur-room-b",
+      "status": "observed",
+      "evidence": {
+        "roles": [
+          "hall",
+          "hall-fork"
+        ],
+        "anchors": [
+          {
+            "ok": true,
+            "roomId": "minotaur-room-b",
+            "frameId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "role": "hall",
+            "position": [
+              2,
+              0,
+              10
+            ]
+          },
+          {
+            "ok": true,
+            "roomId": "minotaur-room-b",
+            "frameId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "role": "hall-fork",
+            "position": [
+              2,
+              0,
+              10
+            ]
+          }
+        ],
+        "sanity": 50,
+        "receipts": 1
+      }
+    },
+    {
+      "name": "R3/R4 invalid native begin has no new hold: self",
+      "status": "observed",
+      "evidence": {
+        "failure": "Pastoral Care command context changed or unavailable",
+        "holdInstalled": false,
+        "watermark": null,
+        "sanity": 40,
+        "receipts": 0
+      }
+    },
+    {
+      "name": "R3/R4 invalid native begin has no new hold: foreign-room",
+      "status": "observed",
+      "evidence": {
+        "failure": "Pastoral Care command context changed or unavailable",
+        "holdInstalled": false,
+        "watermark": null,
+        "sanity": 40,
+        "receipts": 0
+      }
+    },
+    {
+      "name": "R3/R4 invalid native begin has no new hold: foreign-frame",
+      "status": "observed",
+      "evidence": {
+        "failure": "Pastoral Care command context changed or unavailable",
+        "holdInstalled": false,
+        "watermark": 1,
+        "sanity": 40,
+        "receipts": 0
+      }
+    },
+    {
+      "name": "R3/R4 invalid native begin has no new hold: distinct-position",
+      "status": "observed",
+      "evidence": {
+        "failure": "Pastoral Care command context changed or unavailable",
+        "holdInstalled": false,
+        "watermark": null,
+        "sanity": 40,
+        "receipts": 0
+      }
+    },
+    {
+      "name": "R3/R4 invalid native begin has no new hold: disconnected",
+      "status": "observed",
+      "evidence": {
+        "failure": "Pastoral Care command context changed or unavailable",
+        "holdInstalled": false,
+        "watermark": null,
+        "sanity": 40,
+        "receipts": 0
+      }
+    },
+    {
+      "name": "R3/R4 invalid native begin has no new hold: invalid-actor",
+      "status": "observed",
+      "evidence": {
+        "failure": "Pastoral Care command context changed or unavailable",
+        "holdInstalled": false,
+        "watermark": null,
+        "sanity": 40,
+        "receipts": 0
+      }
+    },
+    {
+      "name": "R4 rejected semantic begin preserves existing actor/recipient holds and other leader: self",
+      "status": "observed",
+      "evidence": {
+        "failure": "Pastoral Care command context changed or unavailable",
+        "actorHoldPreserved": true,
+        "recipientHoldPreserved": true,
+        "otherLeaderCompleted": true,
+        "sanity": 50
+      }
+    },
+    {
+      "name": "R4 rejected semantic begin preserves existing actor/recipient holds and other leader: foreign-actor",
+      "status": "observed",
+      "evidence": {
+        "failure": "Pastoral Care command context changed or unavailable",
+        "actorHoldPreserved": true,
+        "recipientHoldPreserved": true,
+        "otherLeaderCompleted": true,
+        "sanity": 50
+      }
+    },
+    {
+      "name": "R4 rejected semantic begin preserves existing actor/recipient holds and other leader: invalid-actor",
+      "status": "observed",
+      "evidence": {
+        "failure": "Pastoral Care command context changed or unavailable",
+        "actorHoldPreserved": true,
+        "recipientHoldPreserved": true,
+        "otherLeaderCompleted": true,
+        "sanity": 50
+      }
+    },
+    {
+      "name": "R4 provisional cleanup and fresh retry: setup-throw",
+      "status": "observed",
+      "evidence": {
+        "failure": "injected setup failure",
+        "provisionalRemoved": true,
+        "reusedInputRejected": true,
+        "freshCompleted": true,
+        "sanity": 50
+      }
+    },
+    {
+      "name": "R4 provisional cleanup and fresh retry: clock-throw",
+      "status": "observed",
+      "evidence": {
+        "failure": "injected clock failure",
+        "provisionalRemoved": true,
+        "reusedInputRejected": true,
+        "freshCompleted": true,
+        "sanity": 50
+      }
+    },
+    {
+      "name": "R4 provisional cleanup and fresh retry: begin-throw",
+      "status": "observed",
+      "evidence": {
+        "failure": "injected begin failure",
+        "provisionalRemoved": true,
+        "reusedInputRejected": true,
+        "freshCompleted": true,
+        "sanity": 50
+      }
+    },
+    {
+      "name": "R2/R4 consumed input before first module setup survives checkpoint",
+      "status": "probe-error",
+      "error": "AssertionError [ERR_ASSERTION]: consumed first input must remain stale after save/restore\n    at C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-p010-runtime-recheck-20261128\\recheck-probes.cjs:160:12\n    at probe (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-p010-runtime-recheck-20261128\\harness.cjs:24:26)\n    at Object.<anonymous> (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-p010-runtime-recheck-20261128\\recheck-probes.cjs:143:3)\n    at Module._compile (node:internal/modules/cjs/loader:1872:14)\n    at Object..js (node:internal/modules/cjs/loader:2003:10)\n    at Module.load (node:internal/modules/cjs/loader:1594:32)\n    at Module._load (node:internal/modules/cjs/loader:1396:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47"
+    },
+    {
+      "name": "R2 completed provenance replay, tampering and historic sanity",
+      "status": "observed",
+      "evidence": {
+        "sanity": 12,
+        "restoredHolds": {},
+        "tamperRejections": [
+          "Pastoral Care command context changed or unavailable",
+          "Pastoral Care command context changed or unavailable",
+          "Pastoral Care command context changed or unavailable",
+          "Pastoral Care command context changed or unavailable",
+          "Pastoral Care command context changed or unavailable"
+        ]
+      }
+    },
+    {
+      "name": "R4 ordinary lost begin response retains accepted gesture and paid replay",
+      "status": "observed",
+      "evidence": {
+        "sanity": 50,
+        "receipts": 1
+      }
+    },
+    {
+      "name": "future campaign phase archive remains unimplemented; paid=false",
+      "status": "observed",
+      "evidence": {
+        "checkpointFailure": "Pastoral Care command context changed or unavailable",
+        "receiptCount": 0,
+        "sanity": 40,
+        "classification": "remaining future campaign integration; retain history, no silent deletion"
+      }
+    },
+    {
+      "name": "future campaign phase archive remains unimplemented; paid=true",
+      "status": "observed",
+      "evidence": {
+        "checkpointFailure": "Pastoral Care command context changed or unavailable",
+        "receiptCount": 1,
+        "sanity": 50,
+        "classification": "remaining future campaign integration; retain history, no silent deletion"
+      }
+    }
+  ]
+}

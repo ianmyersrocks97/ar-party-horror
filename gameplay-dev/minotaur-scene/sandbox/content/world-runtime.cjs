@@ -475,7 +475,15 @@ function publicSnapshot(rt, state, viewerId) {
   delete state.queenVent;
   delete state.draculaMirrorOutcome;
   delete state.overlayTruth;
-  if (state.worldEffects) delete state.worldEffects.overlayTruth;
+  if (state.worldEffects) {
+    delete state.worldEffects.overlayTruth;
+    if (Array.isArray(state.worldEffects.statuses)) state.worldEffects.statuses = state.worldEffects.statuses.flatMap(s => {
+      if (s.subjectType !== 'player' || s.subjectId === viewerId) return [s];
+      // Existing teammate cleanses share eligibility, not private status provenance.
+      if (s.type === 'curse' || s.type === 'panic') return [{ subjectType: 'player', subjectId: s.subjectId, type: s.type }];
+      return [];
+    });
+  }
   for (const actor of Object.values(state.players || {})) {
     delete actor.cleanse;
     delete actor.truthReveal;

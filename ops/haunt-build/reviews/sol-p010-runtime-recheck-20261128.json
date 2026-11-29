@@ -1,0 +1,233 @@
+{
+  "schema": "haunt-build/sol-p010-runtime-recheck/1",
+  "reviewer": {
+    "provider": "codex",
+    "model": "gpt-6.1-sol",
+    "role": "fresh independent bounded review sub-agent",
+    "grokSubstitute": false
+  },
+  "verdict": "CHANGES_REQUESTED",
+  "workspace": {
+    "root": "C:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "headAtEntry": "1f13b903d912b698f173365ef4f6685bcb8cbc7c",
+    "headAtSeal": "1f13b903d912b698f173365ef4f6685bcb8cbc7c",
+    "identityVerifiedBeforeWrites": true,
+    "candidateIdentity": "exact seven-file SHA256 manifest; root may advance HEAD"
+  },
+  "findings": [
+    {
+      "id": "P010-SOL-RECHECK-R1",
+      "originalFinding": "P010-SOL-R1",
+      "priority": "P2",
+      "title": "Preserve shared curse/panic teammate item eligibility while redacting private status details",
+      "location": "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs:480",
+      "problem": "The new blanket filter removes every other player status, including deliberately shared curse and panic. The existing app cleanseItemRule reads subjectType/subjectId/type to offer teammate targets. On the actual current projection, D08, D72 and D92 all lose player:b despite authoritative active curse/panic; native item command functionality alone does not keep the client journey usable.",
+      "evidence": [
+        "status-cleanse-runtime.test.cjs:82 shared effects projection fails",
+        "status-cleanse-runtime.test.cjs:100 current-epoch HTTP shared panic fails",
+        "status-cleanse-runtime.test.cjs:119 actual app target rule fails for D08",
+        "Root sealed full server regression:988 passed/991,3 failed,unchanged source hashes",
+        "Independent same-file test rerun:14 passed/17,3 failed; recheck-probes reproduces all three unavailable item targets without a browser"
+      ],
+      "assessment": "Original private fear leakage and private care receipt/result leakage are fixed on this frozen candidate, but R1 is CHANGES_REQUESTED because the fix regresses existing item targeting.",
+      "minimalFixContract": "Use the proposed explicit visibility policy: recipient-own full record; unrelated viewers including existing anonymous projection receive only intentionally shared curse/panic markers with exactly subjectType,subjectId,type; other player statuses including fear remain absent. Keep source/expiry/record identity/metadata and private care receipts/results private, anchor/room effects public, and authoritative arrays unchanged. Do not claim concealment of intentionally public curse/panic eligibility or its disappearance.",
+      "requiredRegression": "The three unchanged committed tests pass; actual client D08/D72/D92 target rules retain eligible teammates; marker keys are exactly the three allowed fields; recipient full status survives; private fear is absent before/after native T3 clear; care result metadata remains participant-only."
+    },
+    {
+      "id": "P010-SOL-RECHECK-R2",
+      "originalFindings": [
+        "P010-SOL-R2",
+        "P010-SOL-R4"
+      ],
+      "priority": "P2",
+      "title": "Persist the private input floor when the first begin fails before module initialization",
+      "location": "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs:60",
+      "relatedLocations": [
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs:224",
+        "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs:12",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs:43"
+      ],
+      "problem": "inputCommitted consumes seq1 and records the new private floor before the provisional hold clock and F.setup. If that first construction clock throws, or setup throws before creating state.professionFaithLeader, cleanup removes the hold correctly but the module ledger is absent. Checkpoint.pack omits faithLeader entirely and unpack resets inputWatermarks to {}. Rejoined native begin accepts seq1 under a fresh commandId/holdId and can complete 40->50 Sanity. This loses the monotonic consumed input authority that the repair deliberately added.",
+      "reproduction": [
+        "Fresh explicit gated fixture with no prior Pastoral Care module ledger.",
+        "Native authenticated begin consumes seq1; inject setup failure or a clock failure conditional on inputWatermarks.a===1.",
+        "Restore normal callbacks. No hold,receipt or heal exists; live retry seq1 is stale.",
+        "Checkpoint.pack/validate then unpack and rejoin all actors. The saved faithLeader field is absent and restored native watermark is undefined.",
+        "Real native begin with fresh commandId/holdId and consumed seq1 succeeds; native renew at2000/3000/4000 and confirm complete a valid payment."
+      ],
+      "observations": [
+        {
+          "mode": "setup-throw",
+          "failure": "injected first setup failure",
+          "moduleLedgerPresent": false,
+          "savedRecordPresent": false,
+          "consumedWatermark": 1,
+          "restoredWatermarkBeforeReuse": null,
+          "reuseFailure": null,
+          "sanityAfterReuse": 50,
+          "receiptsAfterReuse": 1
+        },
+        {
+          "mode": "construction-clock",
+          "failure": "injected construction clock failure",
+          "moduleLedgerPresent": false,
+          "savedRecordPresent": false,
+          "consumedWatermark": 1,
+          "restoredWatermarkBeforeReuse": null,
+          "reuseFailure": null,
+          "sanityAfterReuse": 50,
+          "receiptsAfterReuse": 1
+        }
+      ],
+      "attribution": "New bounded repair gap: failed-first-input consumption predates no accepted begin. Not a duplicate paid heal or remotely supplied arbitrary clock claim. Trusted callback/fault injection uses the same setup/clock failure boundary as the new R4 tests.",
+      "minimalFixContract": "Preserve consumed input floor across checkpoint even when no source ledger was initialized. Either establish a valid empty module/checkpoint context before consuming input or support separately validated watermark-only adapter persistence; do not fabricate a completed receipt, revive a rejected hold, lower the floor, or modify the accepted source module.",
+      "requiredRegression": "Both first-setup and pre-installation construction-clock failures remain cleaned up; Save/restore retains seq1 floor, same/older sequence rejects with fresh commandId/holdId, seq2 works normally, other leaders/recipient holds remain intact."
+    }
+  ],
+  "originalFourRecheck": {
+    "P010-SOL-R1": "Private fear and raw status metadata hidden, own and anchor visibility retained; CHANGES_REQUESTED due to confirmed shared item target regression.",
+    "P010-SOL-R2": "Original ledger identity replacement, exact begin signature deletion/change, watermark value/container replacement reject prepayment with zero heal/clear/receipt. Private floor survives rollback/save once source ledger exists. Outer throwing Map.set produces a fully bound saveable payment and no duplicate. CHANGES_REQUESTED for failed-first-setup floor persistence.",
+    "P010-SOL-R3": "PASS bounded native consumer: approved canonical alias mappings complete through actual begin/renew/confirm in both room fixtures. Distinct position/foreign room/frame/invalid actor/disconnect rejects. Existing fixed-role routing remains covered by adjacent tests.",
+    "P010-SOL-R4": "PASS ghost-hold cleanup and rejection scope: semantic rejection preserves previous actor/recipient holds and other leader completion; setup/begin/clock failures remove provisional actor hold; fresh input works, no unaccepted token pays. Related watermark persistence residual listed separately."
+  },
+  "privacyCompatibilityPlan": {
+    "path": "ops/haunt-build/test_runs/p010-root-repair-20261128/privacy-compatibility-plan.json",
+    "sha256": "8b3dc5f8086d0b405ab3291bbf38e0a1e0e1bb356645c6e55ca99d2be6009118",
+    "assessment": "SUPPORTED_MINIMAL_POLICY; not implemented or candidate acceptance",
+    "evidence": "Projection-only simulation on cloned snapshots with the actual app.mjs cleanseItemRule changes D08/D72/D92 target eligibility false->true; markers exact keys; private fear absent; own full records retained; authoritative status array unchanged. Explicit user steering authorizes public curse/panic eligibility visibility.",
+    "noConcealmentClaimForPublicEligibility": true,
+    "needsImplementationAndUnchangedTests": true
+  },
+  "sourceContract": {
+    "priorReview": "ops/haunt-build/reviews/sol-p010-runtime-review-20261128.json",
+    "sourceContract": "ops/haunt-build/reviews/sol-p010-faith-leader-source-contract.json",
+    "consumerContract": "ops/haunt-build/reviews/terra-faith-leader-consumer-contract.json",
+    "master": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "masterSha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "mechanicRow": 1081,
+    "rowSha256": "73bf77df239d2fbfea5aff8e7aacf4df99920006356dd4f676f34efb941bb7ae",
+    "mechanic": "Distinct teammate; continuous3000ms; T1/T2/T3 +10/+20/+30 Sanity; T3 clears exactly one current fear OR curse. Connected downed recipient allowed; no source-invented HP/cost/cooldown/budget.",
+    "sourceModuleReadAndUnchanged": true,
+    "canonicalAnchorAndWorldFirstOrdering": "Documented implementation policies, not new source facts or physical AR claims."
+  },
+  "validation": {
+    "originalExactProbes": {
+      "command": "node ops/haunt-build/test_runs/sol-p010-runtime-recheck-20261128/original-probes.cjs",
+      "exitCode": 1,
+      "probeCount": 14,
+      "adaptation": "Only frozen manifest path changed; behavior and original assertions retained. Exact copy is under owned directory.",
+      "interpretation": "Two expected obsolete probe assumptions fail: disclosure assertion expects now-hidden private fear; alias probe replaces the now-accepted native hold with a synthetic direct-module hold and lapses. All observations retained. This exit code is not itself a new runtime failure."
+    },
+    "focused": {
+      "command": "node --test gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs",
+      "tests": 75,
+      "passed": 75,
+      "failed": 0
+    },
+    "adjacent": {
+      "command": "node --test gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs",
+      "tests": 54,
+      "passed": 54,
+      "failed": 0
+    },
+    "statusCleanse": {
+      "command": "node --test --test-reporter=tap gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs",
+      "tests": 17,
+      "passed": 14,
+      "failed": 3,
+      "exitCode": 1,
+      "note": "Existing test runner creates/closes its own ephemeral fixture HTTP servers; no standalone application/server launch or browser session."
+    },
+    "independentNativeProbes": {
+      "command": "node ops/haunt-build/test_runs/sol-p010-runtime-recheck-20261128/recheck-probes.cjs",
+      "exitCode": 1,
+      "probeCount": 30,
+      "passedProbeCount": 29,
+      "failedAssertions": [
+        "R2/R4 consumed input before first module setup survives checkpoint"
+      ],
+      "results": "ops/haunt-build/test_runs/sol-p010-runtime-recheck-20261128/recheck-results.json",
+      "meaning": "One expected-contract failure reproduces the consumed first-input floor persistence finding; remaining assertions pass. Plan simulation is explicitly not implemented behavior."
+    },
+    "rootBroaderRegression": {
+      "result": "ops/haunt-build/test_runs/p010-root-repair-20261128/server-regression-result.json",
+      "log": "ops/haunt-build/test_runs/p010-root-repair-20261128/server-regression.tap",
+      "logSha256": "19ce2c3a0b5fa4069f37c219903ed687f023aa262781fe8c4ba55df966bde1cc",
+      "tests": 991,
+      "passed": 988,
+      "failed": 3,
+      "rootReportedSourceChanges": [],
+      "independentlyVerifiedSourceHashCount": 194,
+      "independentChangesAtSeal": [],
+      "interpretation": "Adopted only as frozen source-stable regression evidence. All three failures independently reproduced in status-cleanse file."
+    },
+    "logs": {
+      "original-probes.log": {
+        "path": "ops/haunt-build/test_runs/sol-p010-runtime-recheck-20261128/original-probes.log",
+        "sha256": "b28ae5a2e8a11e33d541d5c27192a8011c4c5e31da95c7adfaa535e2a56ab9ad"
+      },
+      "focused.tap": {
+        "path": "ops/haunt-build/test_runs/sol-p010-runtime-recheck-20261128/focused.tap",
+        "sha256": "1d56eb4941dd928f55ed9c5c1e9a209d3a65d5f46b4984578121e0789daebfb6"
+      },
+      "adjacent.tap": {
+        "path": "ops/haunt-build/test_runs/sol-p010-runtime-recheck-20261128/adjacent.tap",
+        "sha256": "cdb4c4b72ca9d37938819114bb81c47a31984fcfc751ab9a2f6edb9f12109580"
+      },
+      "status-cleanse.tap": {
+        "path": "ops/haunt-build/test_runs/sol-p010-runtime-recheck-20261128/status-cleanse.tap",
+        "sha256": "97c88f251714f282d587381cd4c828f84ae884f55d3eea8a29e41e67943c8836"
+      },
+      "recheck-probes.log": {
+        "path": "ops/haunt-build/test_runs/sol-p010-runtime-recheck-20261128/recheck-probes.log",
+        "sha256": "9a2162e88068108abf6e6b597aabd004f258add3334adf85bacc4daf96d45579"
+      }
+    }
+  },
+  "phaseArchive": {
+    "status": "REMAINING_FUTURE_CAMPAIGN_WORK",
+    "observed": "After manually changing phase following first incomplete begin or paid completion, fresh phase checkpoint rejects; paid receipt history remains. Current DEV_FINALE STOP/current-phase save is supported.",
+    "requiredFutureContract": "Archive completed per-phase receipts/provenance while preserving run retry and monotonic input authority, revoke gestures, and support current phase setup/checkpoint. Never silently delete committed history.",
+    "noCampaignIntegrationClaim": true
+  },
+  "scope": {
+    "P91ProductionCatalogPresent": false,
+    "fixture": "Explicit temporary in-process C.professions row; genuine profile/progression primitives; unpublished selected tier fixture; actual native runtime.command for behavior. Fixture restored in finally.",
+    "writes": [
+      "ops/haunt-build/reviews/sol-p010-runtime-recheck-20261128.json",
+      "ops/haunt-build/test_runs/sol-p010-runtime-recheck-20261128/"
+    ],
+    "noGameplayQueueCommitDeploySubagentEdits": true,
+    "excludedClaims": [
+      "whole P91 acceptance",
+      "P91 tier publication",
+      "UI/390px native journey",
+      "physical phone/AR",
+      "campaign phase integration",
+      "whole roster",
+      "Grok acceptance",
+      "live deployment"
+    ]
+  },
+  "seal": {
+    "manifest": "ops/haunt-build/test_runs/p010-root-repair-20261128/recheck-candidate.json",
+    "manifestSha256": "9f727190ae019c17e40f1d1b681a00fb04311a3c657b5eab507b1816503820ee",
+    "frozenCandidateHashes": {
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs": "88341955cbfefcbc81b5ae31071c4d65a62b1e04ff19e1707e8733971bbfd181",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs": "cb1b6ced02d7b7998855501329d46a7a811d0c7ca7b45c581794d85e7d9f5b9a",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "ce794e0d6951a4fd3e252100f1dbef1dc6fbe590553caf45582bcdf9a2fc3924",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "052cc162f63d35cf36477df340a98295d3fe596f543bb723ceff848cde60905a",
+      "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "ce3595564d75b836b2423b70dab47d49cd4b6e76caca84a1964ad47160b6ba48",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs": "e1f4edc8ffd7b52a5fb0ee612bfc52b0ee83d310b91bc433eac53ed96b4fcce0",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json": "5bb932eee4a75ac18e51bc85b14e880045c24574e405e0b61b887e268b674bf7"
+    },
+    "hashesMatchedBeforeAndAfterNativeProbes": true,
+    "acceptedSourceModuleUnchanged": true,
+    "protectedSourceManifest": "gameplay-dev/full-roster-20261121/source-manifest.json",
+    "protectedSourceManifestSha256": "1fbc989e1530fcd260d5e60dcb0dcc45d5756cdfd03de2fa1da165e6f9e21b27",
+    "sharedActiveH011I011Paths": "No source/shared-path edits by reviewer; root broader tracked source snapshot remains unchanged at this seal.",
+    "routing": "ops/haunt-build/test_runs/p010-root-repair-20261128/recheck-routing.json"
+  },
+  "at": "2026-11-29T00:31:26.361788+00:00"
+}

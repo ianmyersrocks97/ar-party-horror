@@ -1,0 +1,8 @@
+{
+  "gameplayWhitespaceCheck": "PASS",
+  "rawEvidenceWhitespaceRetained": [
+    "server-regression.tap Node assertion blank indentation",
+    "Sol harness.cjs/original-probes.cjs terminal blank line"
+  ],
+  "reason": "Do not rewrite raw failed test output or independent sealed reviewer artifacts merely to normalize whitespace; their evidence hashes must remain valid."
+}

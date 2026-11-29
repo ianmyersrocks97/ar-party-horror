@@ -1,0 +1,20 @@
+{
+  "files": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs": "88341955cbfefcbc81b5ae31071c4d65a62b1e04ff19e1707e8733971bbfd181",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs": "cb1b6ced02d7b7998855501329d46a7a811d0c7ca7b45c581794d85e7d9f5b9a",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "ce794e0d6951a4fd3e252100f1dbef1dc6fbe590553caf45582bcdf9a2fc3924",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "052cc162f63d35cf36477df340a98295d3fe596f543bb723ceff848cde60905a",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "ce3595564d75b836b2423b70dab47d49cd4b6e76caca84a1964ad47160b6ba48",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs": "e1f4edc8ffd7b52a5fb0ee612bfc52b0ee83d310b91bc433eac53ed96b4fcce0",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json": "5bb932eee4a75ac18e51bc85b14e880045c24574e405e0b61b887e268b674bf7"
+  },
+  "priorCandidate": "320478e0d10ce9cbab12f8ebd6e2e3d5a62a9ec2",
+  "findings": [
+    "P010-SOL-R1",
+    "P010-SOL-R2",
+    "P010-SOL-R3",
+    "P010-SOL-R4"
+  ],
+  "focused": "52 passed,0 failed; repaired-focused.tap",
+  "gate": "P91 not in production catalog; explicit fixture only. No source module changes."
+}

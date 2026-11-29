@@ -1,0 +1,225 @@
+{
+  "at": "2026-11-29T00:25:42.834Z",
+  "hashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs": "88341955cbfefcbc81b5ae31071c4d65a62b1e04ff19e1707e8733971bbfd181",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs": "cb1b6ced02d7b7998855501329d46a7a811d0c7ca7b45c581794d85e7d9f5b9a",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "ce794e0d6951a4fd3e252100f1dbef1dc6fbe590553caf45582bcdf9a2fc3924",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "052cc162f63d35cf36477df340a98295d3fe596f543bb723ceff848cde60905a",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "ce3595564d75b836b2423b70dab47d49cd4b6e76caca84a1964ad47160b6ba48",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs": "e1f4edc8ffd7b52a5fb0ee612bfc52b0ee83d310b91bc433eac53ed96b4fcce0",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json": "5bb932eee4a75ac18e51bc85b14e880045c24574e405e0b61b887e268b674bf7"
+  },
+  "results": [
+    {
+      "name": "invalid self-target begin native cleanup",
+      "status": "observed",
+      "evidence": {
+        "failure": "Pastoral Care command context changed or unavailable",
+        "holdsAfterRejection": {},
+        "watermarkAfterRejection": 1,
+        "watermarkAfterFresh": 2,
+        "beginLedgered": false,
+        "retryFailure": null,
+        "freshFailure": null
+      }
+    },
+    {
+      "name": "invalid foreign-room begin native cleanup",
+      "status": "observed",
+      "evidence": {
+        "failure": "Pastoral Care command context changed or unavailable",
+        "holdsAfterRejection": {}
+      }
+    },
+    {
+      "name": "canonical same-anchor alias through real native command",
+      "status": "probe-error",
+      "error": "Error: Pastoral Care hold lapsed; start a new hold\n    at fail (C:\\AR-Party-Horror\\gameplay-dev\\minotaur-scene\\sandbox\\content\\profession-faith-leader.cjs:19:33)\n    at Object.begin (C:\\AR-Party-Horror\\gameplay-dev\\minotaur-scene\\sandbox\\content\\profession-faith-leader.cjs:299:67)\n    at C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-p010-runtime-recheck-20261128\\original-probes.cjs:82:26\n    at probe (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-p010-runtime-recheck-20261128\\original-probes.cjs:24:26)\n    at Object.<anonymous> (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-p010-runtime-recheck-20261128\\original-probes.cjs:68:3)\n    at Module._compile (node:internal/modules/cjs/loader:1872:14)\n    at Object..js (node:internal/modules/cjs/loader:2003:10)\n    at Module.load (node:internal/modules/cjs/loader:1594:32)\n    at Module._load (node:internal/modules/cjs/loader:1396:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)"
+    },
+    {
+      "name": "clock replacement of retry ledger during confirm",
+      "status": "observed",
+      "evidence": {
+        "failure": "Pastoral Care command context changed or unavailable",
+        "sanity": 40,
+        "receiptCount": 0,
+        "ledger": [],
+        "savedFailure": null
+      }
+    },
+    {
+      "name": "clock deletion of paid begin signature during confirm",
+      "status": "observed",
+      "evidence": {
+        "failure": "Pastoral Care command context changed or unavailable",
+        "sanity": 40,
+        "beginLedgered": false,
+        "paidLedgered": false,
+        "savedFailure": null
+      }
+    },
+    {
+      "name": "retry ledger write exception at paid confirm",
+      "status": "observed",
+      "evidence": {
+        "failure": "injected ledger write failure",
+        "afterFailure": {
+          "sanity": 50,
+          "paidLedgered": true,
+          "savedFailure": null
+        },
+        "retryFailure": null,
+        "sanity": 50,
+        "receiptCount": 1,
+        "paidLedgered": true,
+        "savedFailure": null
+      }
+    },
+    {
+      "name": "clock mutation of input watermark during paid confirm",
+      "status": "observed",
+      "evidence": {
+        "failure": "Pastoral Care command context changed or unavailable",
+        "sanity": 40,
+        "reusedSequenceFailure": "Stale input",
+        "holds": {
+          "a": {
+            "actor": "a",
+            "role": "pastoral-care:b",
+            "nodeRole": "hall",
+            "holdId": "hold-1",
+            "seq": 1,
+            "startedAt": 1000,
+            "lastAt": 4000,
+            "elapsed": 0,
+            "accountedAt": 1000
+          }
+        },
+        "savedFailure": null
+      }
+    },
+    {
+      "name": "readonly recipient and store stay atomic through adapter",
+      "status": "observed",
+      "evidence": [
+        {
+          "mode": "sanity",
+          "failure": null,
+          "sanity": 40,
+          "statusCount": 1,
+          "receiptCount": 0
+        },
+        {
+          "mode": "statuses",
+          "failure": "Cannot assign to read only property 'statuses' of object '#<Object>'",
+          "sanity": 40,
+          "statusCount": 1,
+          "receiptCount": 0
+        }
+      ]
+    },
+    {
+      "name": "real T3 status completion exact-one and privacy",
+      "status": "observed",
+      "evidence": {
+        "sanity": 70,
+        "remaining": [
+          "curse",
+          "panic"
+        ],
+        "actorResults": 1,
+        "recipientResults": 1,
+        "checkpointFailure": null
+      }
+    },
+    {
+      "name": "phase change after first incomplete begin",
+      "status": "observed",
+      "evidence": {
+        "freshBeginFailure": "Pastoral Care command context changed or unavailable",
+        "ledgerPhase": "900a952c-a29f-4fb2-850a-0f916b17de15",
+        "currentPhase": "phase-2",
+        "checkpointFailure": "Pastoral Care command context changed or unavailable",
+        "sanity": 40
+      }
+    },
+    {
+      "name": "raw World player statuses disclose recipient affliction and clear to peer and anonymous snapshots",
+      "status": "probe-error",
+      "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(before.every(view => view.statuses.some(s => s.subjectId === 'b' && s.type === 'fear')))\n\n    at C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-p010-runtime-recheck-20261128\\original-probes.cjs:154:12\n    at probe (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-p010-runtime-recheck-20261128\\original-probes.cjs:24:26)\n    at Object.<anonymous> (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-p010-runtime-recheck-20261128\\original-probes.cjs:150:3)\n    at Module._compile (node:internal/modules/cjs/loader:1872:14)\n    at Object..js (node:internal/modules/cjs/loader:2003:10)\n    at Module.load (node:internal/modules/cjs/loader:1594:32)\n    at Module._load (node:internal/modules/cjs/loader:1396:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47"
+    },
+    {
+      "name": "phase change after paid completion",
+      "status": "observed",
+      "evidence": {
+        "freshBeginFailure": "Pastoral Care command context changed or unavailable",
+        "ledgerPhase": "31e40e8a-10df-4c85-b7bd-aa084355f591",
+        "currentPhase": "phase-2",
+        "checkpointFailure": "Pastoral Care command context changed or unavailable",
+        "receiptCount": 1,
+        "sanity": 50
+      }
+    },
+    {
+      "name": "saved completion historical stats and exact provenance",
+      "status": "observed",
+      "evidence": {
+        "restoredSanity": 12,
+        "holds": {},
+        "tamperRejections": [
+          "Pastoral Care command context changed or unavailable",
+          "Pastoral Care command context changed or unavailable",
+          "Pastoral Care command context changed or unavailable"
+        ]
+      }
+    },
+    {
+      "name": "observed actor eligibility and native role failures stay invalid after return",
+      "status": "observed",
+      "evidence": [
+        {
+          "mode": "class",
+          "failure": null,
+          "sanity": 40,
+          "receiptCount": 0
+        },
+        {
+          "mode": "tier",
+          "failure": null,
+          "sanity": 40,
+          "receiptCount": 0
+        },
+        {
+          "mode": "role",
+          "failure": null,
+          "sanity": 40,
+          "receiptCount": 0
+        },
+        {
+          "mode": "hold-copy",
+          "failure": null,
+          "sanity": 40,
+          "receiptCount": 0
+        },
+        {
+          "mode": "negative-time",
+          "failure": null,
+          "sanity": 40,
+          "receiptCount": 0
+        },
+        {
+          "mode": "future-time",
+          "failure": null,
+          "sanity": 40,
+          "receiptCount": 0
+        },
+        {
+          "mode": "rollback",
+          "failure": null,
+          "sanity": 40,
+          "receiptCount": 0
+        }
+      ]
+    }
+  ]
+}

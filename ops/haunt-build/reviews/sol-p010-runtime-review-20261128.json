@@ -1,0 +1,214 @@
+{
+  "schema": "haunt-build/sol-p010-runtime-review/1",
+  "reviewer": "Independent bounded Sol source/contract review, as explicitly assigned; no substitute for Grok formal acceptance",
+  "verdict": "CHANGES_REQUESTED_GATED_FOUNDATION_CONTRACT",
+  "workspace": {
+    "root": "C:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "headAtEntry": "2cc1bea59a2fc9da21af34af2ccfec305a77a419",
+    "observedAdvancedHead": "d9e3bb53a808a27c9b6a1ee9d55f6d2c44502ddf",
+    "identityVerifiedBeforeWrites": true,
+    "rootMayAdvance": true,
+    "candidateIdentity": "Exact seven-file SHA256 manifest, rather than mutable branch HEAD",
+    "headAtSeal": "1f13b903d912b698f173365ef4f6685bcb8cbc7c"
+  },
+  "scope": {
+    "candidateManifest": "ops/haunt-build/test_runs/roster-resume-20261128/p010-candidate.json",
+    "routing": "ops/haunt-build/test_runs/roster-resume-20261128/p010-review-routing.json",
+    "productionP91Present": false,
+    "tiersPublished": false,
+    "testFixture": "Temporary in-process C.professions row only; authentic server progression API for unlock state and explicit selected-tier fixture after start, matching candidate tests. Native runtime.command used for behavior. Unpublished tier UI command remains correctly gated.",
+    "sourceModule": "Current accepted profession-faith-leader.cjs includes later repairs and was read unchanged. Old November 22 reports are contract/history evidence, not this candidate's code identity.",
+    "ownedWrites": [
+      "ops/haunt-build/reviews/sol-p010-runtime-review-20261128.json",
+      "ops/haunt-build/test_runs/sol-p010-runtime-review-20261128/"
+    ],
+    "noWritesTo": [
+      "candidate source",
+      "queue",
+      "shared state",
+      "frozen 308 baseline",
+      "host",
+      "phone",
+      "mapper"
+    ],
+    "noServersSubagentsCommitsOrPublication": true
+  },
+  "sourceContract": {
+    "master": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "masterSha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "line": 1081,
+    "rowSha256": "73bf77df239d2fbfea5aff8e7aacf4df99920006356dd4f676f34efb941bb7ae",
+    "rowReadAndHashVerified": true,
+    "priorSol": "ops/haunt-build/reviews/sol-p010-faith-leader-source-contract.json",
+    "priorTerra": "ops/haunt-build/reviews/terra-faith-leader-consumer-contract.json",
+    "mechanic": "Distinct teammate, continuous native 3000ms hold, +10/+20/+30 Sanity at T1/T2/T3; T3 clears exactly one current fear OR curse. No self/party heal, Health change, cost, cooldown or budget. Downed connected teammate remains eligible.",
+    "provenance": "Profession mechanics retain explicit USER-LOCKED 2026-11-10 approval at master1197/1198. Opening item-table DRAFT and historical generic-label question do not cancel that approval.",
+    "implementationPolicy": "Simulated same authoritative anchor, connected target, FREE living actor, World-before-Cleanse deterministic selection and heal-only when no eligible status are documented DEV policies, not extra source facts or physical AR claims.",
+    "faithfulnessAssessment": "Numeric/time/clear semantics match the frozen source. Native consumer narrows the documented same-anchor policy to equal role strings; see R3. No issue found requiring edits to the accepted isolated source module.",
+    "readContractSha256": {
+      "ops/haunt-build/reviews/sol-p010-faith-leader-source-contract.json": "7867a2e076819be40f6e2662d6cf7076275e57fa8aca45a83c4b78eecfeb405c",
+      "ops/haunt-build/reviews/terra-faith-leader-consumer-contract.json": "0e45b1db3a21011135602b6ae21e69379c1b5a9938f99513d89ae2d80824ed33"
+    }
+  },
+  "findings": [
+    {
+      "id": "P010-SOL-R1",
+      "priority": "P2",
+      "title": "Raw World player statuses reveal recipient affliction and the T3 clear to unrelated viewers",
+      "location": "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs:464",
+      "probe": "raw World player statuses disclose recipient affliction and clear to peer and anonymous snapshots",
+      "reproduction": [
+        "Use the temporary gated T3 fixture; apply fear to b with an actual authenticated DEV world apply-status command.",
+        "Read rt.snapshot(null) and rt.snapshot('c'): both contain worldEffects.statuses with subjectId b, type fear, sourceId DEV-STIMULUS and expiresAt 11000.",
+        "Complete a's real native 3s Pastoral Care on b. Both unauthorized projections now expose the disappearance of that exact status."
+      ],
+      "observed": "Own P010 receipts/gesture projection is redacted correctly, but the raw authoritative World status array remains public. The affliction and cleanse remain inferable even with clearedType hidden.",
+      "attribution": "Inherited projection gap, confirmed by diff against entry HEAD 2cc1bea; not claimed as a new P010-introduced disclosure. It is nevertheless an unmet recipient-privacy requirement of the new consumer contract.",
+      "minimalFixContract": "Filter private player-subject World status records out of anonymous and unrelated viewer projections, retaining only records each viewer is authorized to see. Preserve intentionally public anchor/room statuses and recipient-own status visibility. Redact the cloned projection only; keep the authoritative status array intact.",
+      "requiredRegression": "Before and after a T3 clear, anonymous and peer snapshots contain neither b's private World status record nor a private status-clear result. Actor/recipient receive the authorized care result; recipient still sees their own current statuses."
+    },
+    {
+      "id": "P010-SOL-R2",
+      "priority": "P2",
+      "title": "Command guard does not bind retry provenance or input watermark across external clock callbacks",
+      "location": "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs:111",
+      "relatedLocations": [
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs:94",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs:104"
+      ],
+      "probes": [
+        "clock replacement of retry ledger during confirm",
+        "clock deletion of paid begin signature during confirm",
+        "clock mutation of input watermark during paid confirm",
+        "retry ledger write exception at paid confirm"
+      ],
+      "reproduction": [
+        "Begin valid care and renew to 3000ms completion. On the first subsequent rt.now callback replace rt.seen with new Map(), or delete a:begin from the existing map.",
+        "Send authenticated paid confirm: command succeeds, b Sanity rises 40 to 50, one module receipt is created, and a:paid is recorded despite the missing authenticated begin.",
+        "Checkpoint.pack rejects this resulting state with Pastoral Care command context changed or unavailable.",
+        "Alternatively delete inputWatermarks.a in that clock callback: paid confirm still succeeds, and a fresh holdId with reused seq1 is accepted by the real native begin path.",
+        "An overridden seen.set that throws only for a:paid also leaves a committed heal/receipt with no paid signature and an unsaveable state. Restoring set and explicitly retrying repairs that case without double-healing, but no repair exists before that retry."
+      ],
+      "observed": "Guard captures state/room/player/hold containers, command and reset epoch, but neither the authenticated retry Map identity/relevant begin signature nor the actor watermark. Adapter bookkeeping can also throw after F.confirm has committed. These are trusted callback/fault injections, not claims of a remotely supplied clock or arbitrary client access.",
+      "minimalFixContract": "Bind the current retry ledger and exact paid begin signature, and the actor's native watermark authority, before protected callbacks and recheck before module commit. Observed replacement/deletion/rollback must revoke the attempt and leave zero heal/clear. Make the completed provenance and confirm retry write non-fallible within the callback-free commit boundary, for example through trusted native Map operations with verified containers or a staged adapter/module transaction. Do not accept partial payment merely because later checkpoint validation detects it.",
+      "requiredRegression": "Each reproduced callback mutation rejects with recipient stats/statuses unchanged and no receipt. A ledger-write failure cannot leave an unbound completed receipt. Ordinary lost snapshot/event responses retain complete begin/confirm provenance and retry without a second heal."
+    },
+    {
+      "id": "P010-SOL-R3",
+      "priority": "P2",
+      "title": "Native begin rejects distinct roles resolving to the same approved anchor",
+      "location": "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs:29",
+      "relatedLocation": "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs:36",
+      "probe": "canonical same-anchor alias through real native command",
+      "reproduction": [
+        "Use minotaur-room-b with placements.hall mapped to mouth; Room.validateRoom accepts this mapping against the approved base.",
+        "Place actor at mouth and b at hall. Both Room.resolvePlacement results are [8,0,7] in the same physical room/frame.",
+        "Authenticated Pastoral Care begin rejects Participant is not at required spatial role because runtime.begin compares nodeRole strings.",
+        "On the same validated room and participants, the accepted source module with an equivalent native hold completes and restores 40 to 50 Sanity."
+      ],
+      "observed": "The consumer narrows the existing reviewed same-authoritative-anchor policy even though the underlying mechanic accepts the valid alias. This is not an invalid-layout alias case.",
+      "minimalFixContract": "For Pastoral Care, resolve both current role placements and validate canonical same-room/frame/anchor locality using the module's trusted policy before native hold installation. Preserve existing fixed objective role routing for other abilities and continuous actor/target node binding after begin.",
+      "requiredRegression": "Real authenticated native begin/renew/confirm succeeds for a Room.validateRoom-approved shared-anchor mapping with differing role strings in both supported room fixtures where valid. Distinct positions and foreign frames/rooms still reject."
+    },
+    {
+      "id": "P010-SOL-R4",
+      "priority": "P2",
+      "title": "Rejected semantic begin leaves an unaccepted native hold installed",
+      "location": "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs:29",
+      "relatedLocation": "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs:77",
+      "probes": [
+        "invalid self-target begin native cleanup",
+        "invalid foreign-room begin native cleanup"
+      ],
+      "reproduction": [
+        "As an eligible gated Faith Leader, send begin targeting a itself with holdId hold-1, seq1.",
+        "F.begin rejects Connected teammate required, but objective.holds.a still contains pastoral-care:a. inputWatermarks.a is1 and the begin is not ledgered.",
+        "Repeat with b.physicalRoomId foreign: rejection likewise leaves pastoral-care:b installed.",
+        "No heal occurs; same-seq correction is stale and a fresh seq2 begin succeeds."
+      ],
+      "observed": "Native installation/cancellation and watermark consumption happen before semantic Faith validation, without an error cleanup boundary. Rejection is safe from healing, but leaves a ghost hold visible to authorized target/actor and blocks same-input correction until replacement/release/expiry.",
+      "minimalFixContract": "Validate self/target room/eligibility/locality before replacing native hold authority where possible. If setup/begin throws after a provisional hold is installed, remove exactly that provisional actor hold and revoke its pending token before propagating the error. Keep the anti-replay watermark monotonic; do not resurrect a canceled gesture or disturb a recipient's unrelated hold or other leaders.",
+      "requiredRegression": "Self/foreign-room/invalid actor and setup/clock rejection leave no newly installed native Faith hold, no pending token, no success receipt and no heal/clear. Fresh valid input still works."
+    }
+  ],
+  "phaseCheckpointCompatibility": {
+    "classification": "CONFIRMED_FUTURE_CAMPAIGN_INTEGRATION_LIMITATION; not asserted as a current DEV_FINALE transition regression",
+    "probes": [
+      "phase change after first incomplete begin",
+      "phase change after paid completion"
+    ],
+    "observed": "Manually changing state.phaseId after the first begin leaves the module ledger bound to the prior phase. Fresh begin and Checkpoint.pack both reject; Faith.clearPending does not rebase or archive that ledger. This happens even when receipts is empty, and paid completion is retained without duplicate healing.",
+    "actualPathAssessment": "Current ContentRuntime does not drive campaign-lifecycle phases. Its normal STOP retains the same phase identity and successfully saves completed provenance; newSession clears it. The candidate's pending-attempt phase interruption test passes. No real phone/campaign phase claim is made.",
+    "futureContract": "Before attaching campaign phase progression to this adapter, explicitly archive completed per-phase receipt/provenance and preserve run-level retry/watermark authority while revoking active gestures. Permit current-phase setup/checkpoint without discarding historical payment or inventing a new ability budget. Do not solve this by silently deleting committed history."
+  },
+  "verifiedPositiveBoundaries": [
+    "Frozen source row and 10/20/30 source deltas; exact 3000ms source duration and exclusive1500ms native renewal lease; both rooms and all three tier fixtures; no Health revival or source-invented costs/budget.",
+    "Observed actor/target movement, direct damage, disconnect, release, STOP/reset and phase change revoke pending care; class/tier/role replacement, copied native hold, negative/future time and clock rollback remain invalid after returning to the prior values.",
+    "Multiple leaders may counsel one recipient; target unrelated same-node hold and ordinary polling do not cancel them; existing focused suite passes these cases.",
+    "Readonly recipient/status destinations produce no partial heal/clear; throwing World tick at readonly statuses preserves stats/status/receipt state.",
+    "T3 adapter command clears one active World fear and retains the other curse and panic; heals exactly30; actor and recipient each get one private care result. Isolated module suite covers completion-time arrival/expiry and cross-store exact-one selection.",
+    "Normal lost begin/confirm snapshot responses preserve paid command signatures before response generation, and replay does not heal twice.",
+    "Normal save/restore retains completed provenance and input watermark, drops active native holds, rejects altered confirm command, missing begin/confirm signature, duplicate provenance, future receipt and bad watermark. Historical current Sanity need not equal the receipt's after value; replay after restore leaves later legitimate Sanity unchanged.",
+    "Production P91 catalog gate remains closed; existing unrelated finale/World/Web/progression tests pass."
+  ],
+  "validation": {
+    "focused": {
+      "command": "node --test gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs",
+      "tests": 60,
+      "passed": 60,
+      "failed": 0,
+      "log": "ops/haunt-build/test_runs/sol-p010-runtime-review-20261128/focused.tap"
+    },
+    "adjacent": {
+      "command": "node --test gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs",
+      "tests": 54,
+      "passed": 54,
+      "failed": 0,
+      "log": "ops/haunt-build/test_runs/sol-p010-runtime-review-20261128/adjacent.tap"
+    },
+    "adversarial": {
+      "command": "node ops/haunt-build/test_runs/sol-p010-runtime-review-20261128/probes.cjs",
+      "exitCode": 0,
+      "meaning": "Evidence observations/assertions reproduce the findings; exit0 does not mean candidate contract acceptance.",
+      "results": "ops/haunt-build/test_runs/sol-p010-runtime-review-20261128/probe-results.json",
+      "log": "ops/haunt-build/test_runs/sol-p010-runtime-review-20261128/probes.log",
+      "probeCount": 14
+    },
+    "manifestCheckedBeforeAndAfterProbes": true,
+    "rootBroaderRegression": "Not adopted as evidence. Root must seal/retest its exact candidate; its concurrent broader run may span the early epoch fix."
+  },
+  "remainingAcceptanceTasks": [
+    "Repair/retest reproduced bounded consumer findings before declaring this foundation contract passed.",
+    "Keep P91 out of live catalog and public tiers until consumer and UI dependencies are actually complete.",
+    "Implement and independently verify native target chooser/progress/release, actual current-epoch HTTP privacy, both rooms and 390px UI journey; this review ran no servers or browser/phone session.",
+    "Integrate campaign phase ledger lifecycle before a campaign capability claim.",
+    "Obtain actual Grok formal acceptance separately. This Sol review is neither whole-P91 acceptance nor a Grok substitute."
+  ],
+  "claimsExcluded": [
+    "physical AR touch",
+    "actual phone",
+    "390px UI checked",
+    "public tier activation",
+    "live deployment",
+    "whole P91",
+    "whole roster",
+    "Grok acceptance"
+  ],
+  "at": "2026-11-29T00:18:21.123676+00:00",
+  "seal": {
+    "candidateHashes": {
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs": "bb2e44daf1fab4d201239db37a0415d972501ab6a62e0614bf47e245bedf9254",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs": "382b27984d9a0200391c9ebcec40484da2539f4dfe2fed7d8731984eae2bec03",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "45cbf623a4b4fb7beb9d917178e1e1b7b6aa73cb246bd36b4e84991de58081d7",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "8d34e5fc7da22b3586da4bfef6034ae2bdf984e771447011d7e3289d9bb49cc6",
+      "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "ce3595564d75b836b2423b70dab47d49cd4b6e76caca84a1964ad47160b6ba48",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs": "e1f4edc8ffd7b52a5fb0ee612bfc52b0ee83d310b91bc433eac53ed96b4fcce0",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json": "5bb932eee4a75ac18e51bc85b14e880045c24574e405e0b61b887e268b674bf7"
+    },
+    "manifestSha256": "b592d37aea3aec38b51e67a4e70028be4460378bf1ca2da9862a30237b10b19e",
+    "candidateMatchesFrozenManifest": true,
+    "sourceModuleUnchanged": true,
+    "readOnlyReviewExceptOwnedArtifacts": true
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "head": "1f13b903d912b698f173365ef4f6685bcb8cbc7c",
+  "candidateHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs": "88341955cbfefcbc81b5ae31071c4d65a62b1e04ff19e1707e8733971bbfd181",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs": "cb1b6ced02d7b7998855501329d46a7a811d0c7ca7b45c581794d85e7d9f5b9a",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "ce794e0d6951a4fd3e252100f1dbef1dc6fbe590553caf45582bcdf9a2fc3924",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "052cc162f63d35cf36477df340a98295d3fe596f543bb723ceff848cde60905a",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "ce3595564d75b836b2423b70dab47d49cd4b6e76caca84a1964ad47160b6ba48",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs": "e1f4edc8ffd7b52a5fb0ee612bfc52b0ee83d310b91bc433eac53ed96b4fcce0",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json": "5bb932eee4a75ac18e51bc85b14e880045c24574e405e0b61b887e268b674bf7"
+  },
+  "reviewSha256": "d1f9e230a766360c2e50b84556ad4384167303b4548c4a952431be4dd51e631c",
+  "rootTrackedSourcesStable": true,
+  "failedProbeAssertions": [
+    "R2/R4 consumed input before first module setup survives checkpoint"
+  ],
+  "logs": {
+    "original-probes.log": {
+      "path": "ops/haunt-build/test_runs/sol-p010-runtime-recheck-20261128/original-probes.log",
+      "sha256": "b28ae5a2e8a11e33d541d5c27192a8011c4c5e31da95c7adfaa535e2a56ab9ad"
+    },
+    "focused.tap": {
+      "path": "ops/haunt-build/test_runs/sol-p010-runtime-recheck-20261128/focused.tap",
+      "sha256": "1d56eb4941dd928f55ed9c5c1e9a209d3a65d5f46b4984578121e0789daebfb6"
+    },
+    "adjacent.tap": {
+      "path": "ops/haunt-build/test_runs/sol-p010-runtime-recheck-20261128/adjacent.tap",
+      "sha256": "cdb4c4b72ca9d37938819114bb81c47a31984fcfc751ab9a2f6edb9f12109580"
+    },
+    "status-cleanse.tap": {
+      "path": "ops/haunt-build/test_runs/sol-p010-runtime-recheck-20261128/status-cleanse.tap",
+      "sha256": "97c88f251714f282d587381cd4c828f84ae884f55d3eea8a29e41e67943c8836"
+    },
+    "recheck-probes.log": {
+      "path": "ops/haunt-build/test_runs/sol-p010-runtime-recheck-20261128/recheck-probes.log",
+      "sha256": "9a2162e88068108abf6e6b597aabd004f258add3334adf85bacc4daf96d45579"
+    }
+  }
+}

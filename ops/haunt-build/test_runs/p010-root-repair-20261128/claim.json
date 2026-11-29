@@ -1,0 +1,16 @@
+{
+  "id": "AUTO-f9f9c385780dbe31e2d3",
+  "revision": "257473055517e40c6eba802010cd02fdda0e7255361e55b5be924443a57580c8",
+  "contract": "haunt-build/1",
+  "stream": "P010faith",
+  "entries": "[\"profession:profession-91\",\"tier:profession-91:1\",\"tier:profession-91:2\",\"tier:profession-91:3\"]",
+  "deps": "[]",
+  "owned_paths": "[\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs\",\"ops/haunt-build/profession-faith-leader-lane.json\",\"ops/haunt-build/reviews/luna-faith-leader-author.json\",\"ops/haunt-build/reviews/root-p010-runtime-20261128.json\"]",
+  "state": "CLAIMED",
+  "reason": "Rejected native begin cleanup reproduced by actual Sol probe and root rerun. Minimal fix contract in reviews/sol-p010-runtime-review-20261128.json. Root bounded fixes per developer instruction; no replacement agent or Grok claim.",
+  "owner": "root:P010-review-fixes-20261128",
+  "lease_until": 1795913405.0912447,
+  "attempts": 5,
+  "evidence": "[\"ops/haunt-build/reviews/root-p010-runtime-20261128.json\",\"ops/haunt-build/test_runs/roster-resume-20261128/p010-commit.json\",\"ops/haunt-build/test_runs/roster-resume-20261128/candidate-server-result.json\"]",
+  "updated": 1795911605.0912447
+}

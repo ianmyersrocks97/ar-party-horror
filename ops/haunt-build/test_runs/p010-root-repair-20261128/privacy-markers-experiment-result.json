@@ -1,0 +1,17 @@
+{
+  "command": [
+    "node",
+    "--require",
+    "./ops/haunt-build/test_runs/p010-root-repair-20261128/privacy-projection-hook.cjs",
+    "--test",
+    "--test-reporter=tap",
+    "ops/haunt-build/test_runs/p010-root-repair-20261128/privacy-markers.test.cjs"
+  ],
+  "exitCode": 0,
+  "counts": {
+    "tests": 2,
+    "pass": 2,
+    "fail": 0
+  },
+  "scope": "In-memory experimental correction, canonical source unchanged"
+}

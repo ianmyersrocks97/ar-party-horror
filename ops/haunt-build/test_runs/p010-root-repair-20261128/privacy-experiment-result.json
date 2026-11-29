@@ -1,0 +1,18 @@
+{
+  "command": [
+    "node",
+    "--require",
+    "./ops/haunt-build/test_runs/p010-root-repair-20261128/privacy-projection-hook.cjs",
+    "--test",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs"
+  ],
+  "exitCode": 0,
+  "counts": {
+    "tests": 69,
+    "pass": 69,
+    "fail": 0
+  },
+  "sourceUnchanged": true,
+  "scope": "Experimental in-memory projection patch through real runtime/HTTP/client rules; NOT canonical candidate acceptance. Apply and rerun canonical source after current frozen review ends."
+}

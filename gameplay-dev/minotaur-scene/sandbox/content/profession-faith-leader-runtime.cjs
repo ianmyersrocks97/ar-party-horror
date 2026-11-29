@@ -5,6 +5,10 @@
 const F = require('./profession-faith-leader.cjs');
 const C = require('./catalog.cjs');
 const P = require('./progression.cjs');
+const Room = require('../contract.cjs');
+const { isMap } = require('node:util').types;
+const mapGet = Function.call.bind(Map.prototype.get);
+const mapSet = Function.call.bind(Map.prototype.set);
 const PREFIX = 'pastoral-care:';
 const sessions = new WeakMap();
 const guards = new WeakMap();
@@ -20,7 +24,7 @@ const stamp = s => JSON.stringify([s.id, s.generation, s.scenarioId, s.phaseId, 
 function store(rt) {
   let value = sessions.get(rt);
   if (!value || value.state !== rt.state) {
-    value = { state: rt.state, pending: new Map(), completed: new Map() };
+    value = { state: rt.state, pending: new Map(), completed: new Map(), watermarks: new Map() };
     sessions.set(rt, value);
   }
   return value;
@@ -36,6 +40,27 @@ function allowed(rt, id) {
 function roleNode(rt, role) {
   const id = targetId(role), p = id && rt.state.players?.[id];
   return p?.connected === true && C.roles.includes(p.nodeRole) ? p.nodeRole : undefined;
+}
+
+function validateBegin(rt, actorId, role) {
+  const actor = allowed(rt, actorId), id = targetId(role), target = rt.state.players?.[id];
+  const room = rt.room, base = Room.layouts.find(x => x.roomId === room?.roomId);
+  if (!base || !actor.connected || actor.health <= 0 || !id || id === actorId || !target
+    || target.id !== id || target.connected !== true) fail();
+  Room.validateRoom(room, base);
+  for (const p of [actor, target]) if (p.roomId !== undefined && p.roomId !== room.roomId
+    || p.physicalRoomId !== undefined && p.physicalRoomId !== room.roomId) fail();
+  const a = Room.resolvePlacement(room, actor.nodeRole), b = Room.resolvePlacement(room, target.nodeRole);
+  if (!a?.ok || !b?.ok || a.roomId !== b.roomId || a.frameId !== b.frameId
+    || !a.position.every((n, i) => n === b.position[i])) fail();
+}
+
+// Called immediately after the native input boundary deliberately advances it.
+// A private floor also prevents a later rollback from reusing a past gesture.
+function inputCommitted(rt, actorId, seq) {
+  const s = store(rt);
+  mapSet(s.watermarks, actorId, Math.max(mapGet(s.watermarks, actorId) || 0, seq));
+  guards.get(rt)?.input(actorId, seq);
 }
 
 function stats(p) { return [p.health, p.sanity]; }
@@ -82,7 +107,8 @@ function begin(rt, cmd) {
   store(rt).pending.set(cmd.actor, { token, targetId: id, begin: clone(cmd), actorStats: stats(p), targetStats: stats(rt.state.players[id]) });
   // This precedes event/snapshot/observer callbacks so a lost response cannot
   // replay an already accepted begin into a new gesture.
-  rt.seen.set(`${cmd.actor}:${cmd.commandId}`, JSON.stringify(cmd));
+  mapSet(rt.seen, `${cmd.actor}:${cmd.commandId}`, JSON.stringify(cmd));
+  guards.get(rt)?.begun(cmd);
 }
 
 function confirm(rt, cmd) {
@@ -93,16 +119,17 @@ function confirm(rt, cmd) {
     || cmd.payload.holdId !== a.begin.payload.holdId) fail();
   observe(rt);
   if (s.pending.get(cmd.actor) !== a) return null;
+  guards.get(rt)?.check();
   const result = F.confirm(rt, a.token);
   if (!result) return null;
-  guards.get(rt)?.();
+  guards.get(rt)?.paid();
   // No externally supplied callback between the heal and authenticated retry
   // provenance. The module's synthetic receipt id is not an inbound command id.
   const receipts = rt.state.professionFaithLeader.receipts;
   const receipt = receipts.find(x => x.actorId === cmd.actor && x.holdId === cmd.payload.holdId && x.seq === cmd.payload.seq);
   if (!receipt) fail();
-  s.completed.set(receipt.commandId, { receiptId: receipt.commandId, begin: a.begin, confirm: clone(cmd) });
-  rt.seen.set(`${cmd.actor}:${cmd.commandId}`, JSON.stringify(cmd));
+  mapSet(s.completed, receipt.commandId, { receiptId: receipt.commandId, begin: a.begin, confirm: clone(cmd) });
+  mapSet(rt.seen, `${cmd.actor}:${cmd.commandId}`, JSON.stringify(cmd));
   s.pending.delete(cmd.actor);
   return result;
 }
@@ -116,6 +143,14 @@ function guard(rt, cmd, operation) {
   const id = targetId(role), actor = players[cmd.actor], target = players[id], generation = stamp(s);
   const signature = JSON.stringify(cmd), clock = rt.now, version = epoch(rt);
   if (cmd.type === 'begin') allowed(rt, cmd.actor);
+  const ledger = rt.seen, watermarks = rt.inputWatermarks, floor = mapGet(store(rt).watermarks, cmd.actor) || 0;
+  if (!isMap(ledger) || !watermarks || typeof watermarks !== 'object' || Array.isArray(watermarks)) fail();
+  let watermark = watermarks[cmd.actor];
+  if (cmd.type === 'begin' && cmd.payload.seq <= floor) throw Error('Stale input');
+  if ((watermark || 0) < floor) { interrupt(rt, cmd.actor); fail(); }
+  mapSet(store(rt).watermarks, cmd.actor, Math.max(floor, watermark || 0));
+  let beginKey = existing && `${existing.begin.actor}:${existing.begin.commandId}`;
+  let beginSignature = existing && JSON.stringify(existing.begin);
   const values = () => JSON.stringify([s.lifecycle, room, actor?.id, actor?.connected, actor?.health,
     actor?.nodeRole, actor?.classId, actor?.professionTier, actor?.progression, target?.id,
     target?.connected, target?.health, target?.nodeRole, s.extensions?.webHaunts?.status,
@@ -127,14 +162,21 @@ function guard(rt, cmd, operation) {
     if (rt.now !== expected || epoch(rt) !== version || rt.state !== s || rt.room !== room || s.players !== players
       || s.objective !== objective || objective.holds !== holds || players[cmd.actor] !== actor || players[id] !== target
       || stamp(s) !== generation || values() !== initial || JSON.stringify(cmd) !== signature
-      || JSON.stringify([actor?.sanity, target?.sanity]) !== sanity) {
+      || JSON.stringify([actor?.sanity, target?.sanity]) !== sanity
+      || rt.seen !== ledger || rt.inputWatermarks !== watermarks || watermarks[cmd.actor] !== watermark
+      || beginKey && mapGet(ledger, beginKey) !== beginSignature) {
       interrupt(rt, cmd.actor);
       fail();
     }
   };
   expected = function (...args) { check(); const at = clock.apply(this, args); check(); return at; };
   rt.now = expected;
-  guards.set(rt, () => { sanity = JSON.stringify([actor?.sanity, target?.sanity]); });
+  guards.set(rt, {
+    check,
+    paid: () => { sanity = JSON.stringify([actor?.sanity, target?.sanity]); },
+    input: (actorId, seq) => { if (actorId !== cmd.actor || seq !== cmd.payload.seq) fail(); watermark = seq; },
+    begun: begin => { beginKey = `${begin.actor}:${begin.commandId}`; beginSignature = JSON.stringify(begin); }
+  });
   try { const result = operation(); check(); return result; }
   finally { guards.delete(rt); if (rt.now === expected) rt.now = clock; }
 }
@@ -146,17 +188,16 @@ function snapshot(rt, viewerId) {
 }
 
 function validateCheckpoint(state, room, record, ledger, savedAt) {
-  if (state.professionFaithLeader === undefined) {
-    if (record !== undefined) fail();
-    return true;
-  }
+  if (state.professionFaithLeader === undefined && record === undefined) return true;
   const rt = { state, room };
-  if (!Number.isSafeInteger(savedAt) || savedAt < 0 || !F.validateState(rt, state.professionFaithLeader, savedAt)) fail();
+  if (!Number.isSafeInteger(savedAt) || savedAt < 0
+    || state.professionFaithLeader !== undefined && !F.validateState(rt, state.professionFaithLeader, savedAt)) fail();
   const receipts = state.professionFaithLeader?.receipts || [];
   if (record === undefined) { if (receipts.length) fail(); return true; }
   if (!record || Object.keys(record).sort().join(',') !== 'completed,version,watermarks' || record.version !== 1
     || !Array.isArray(record.completed) || record.completed.length !== receipts.length
     || !record.watermarks || typeof record.watermarks !== 'object' || Array.isArray(record.watermarks)) fail();
+  if (state.professionFaithLeader === undefined && Object.keys(record.watermarks).length === 0) fail();
   for (const [id, seq] of Object.entries(record.watermarks)) if (!state.players[id] || !Number.isSafeInteger(seq) || seq < 1) fail();
   const seen = new Set();
   for (const row of record.completed) {
@@ -179,8 +220,14 @@ function validateCheckpoint(state, room, record, ledger, savedAt) {
 }
 
 function exportCheckpoint(rt, savedAt) {
-  if (rt.state.professionFaithLeader === undefined) return undefined;
-  const record = { version: 1, completed: [...store(rt).completed.values()].map(clone), watermarks: { ...rt.inputWatermarks } };
+  const prior = sessions.get(rt);
+  // A rejected first begin may consume input before source setup succeeds.
+  // Preserve that authority without inventing a source ledger or a receipt.
+  if (rt.state.professionFaithLeader === undefined
+    && (!prior || prior.state !== rt.state || ![...prior.watermarks.values()].some(seq => seq > 0))) return undefined;
+  const s = store(rt), watermarks = { ...rt.inputWatermarks };
+  for (const [id, seq] of s.watermarks) if (seq > 0) watermarks[id] = Math.max(watermarks[id] || 0, seq);
+  const record = { version: 1, completed: [...s.completed.values()].map(clone), watermarks };
   validateCheckpoint(rt.state, rt.room, record, rt.seen, savedAt);
   return record;
 }
@@ -189,8 +236,11 @@ function restoreCheckpoint(rt, record, savedAt) {
   reset(rt);
   const s = store(rt);
   for (const row of record?.completed || []) s.completed.set(row.receiptId, clone(row));
-  for (const [id, seq] of Object.entries(record?.watermarks || {})) rt.inputWatermarks[id] = Math.max(rt.inputWatermarks[id] || 0, seq);
+  for (const [id, seq] of Object.entries(record?.watermarks || {})) {
+    rt.inputWatermarks[id] = Math.max(rt.inputWatermarks[id] || 0, seq);
+    mapSet(s.watermarks, id, rt.inputWatermarks[id]);
+  }
 }
 
-module.exports = { own, roleNode, begin, confirm, observe, cancel, interrupt, reset, clearPending, guard,
+module.exports = { own, roleNode, validateBegin, inputCommitted, begin, confirm, observe, cancel, interrupt, reset, clearPending, guard,
   snapshot, exportCheckpoint, validateCheckpoint, restoreCheckpoint };

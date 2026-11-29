@@ -1,0 +1,6 @@
+ops/haunt-build/test_runs/p010-root-repair-20261128/server-regression.tap:4830: trailing whitespace.
++    
+ops/haunt-build/test_runs/p010-root-repair-20261128/server-regression.tap:4832: trailing whitespace.
++    
+ops/haunt-build/test_runs/sol-p010-runtime-recheck-20261128/harness.cjs:55: new blank line at EOF.
+ops/haunt-build/test_runs/sol-p010-runtime-recheck-20261128/original-probes.cjs:195: new blank line at EOF.

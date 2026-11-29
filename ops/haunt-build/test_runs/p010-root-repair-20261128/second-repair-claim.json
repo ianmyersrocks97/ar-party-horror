@@ -1,0 +1,29 @@
+{
+  "at": "2026-11-29T00:32:42.433286+00:00",
+  "findings": [
+    {
+      "fingerprint": "P010-ROOT-SHARED-STATUS-REGRESSION",
+      "state": "REPAIR"
+    },
+    {
+      "fingerprint": "P010-SOL-RECHECK-R2",
+      "state": "REPAIR"
+    }
+  ],
+  "claim": {
+    "id": "AUTO-f9f9c385780dbe31e2d3",
+    "revision": "257473055517e40c6eba802010cd02fdda0e7255361e55b5be924443a57580c8",
+    "contract": "haunt-build/1",
+    "stream": "P010faith",
+    "entries": "[\"profession:profession-91\",\"tier:profession-91:1\",\"tier:profession-91:2\",\"tier:profession-91:3\"]",
+    "deps": "[]",
+    "owned_paths": "[\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs\",\"ops/haunt-build/profession-faith-leader-lane.json\",\"ops/haunt-build/reviews/luna-faith-leader-author.json\",\"ops/haunt-build/reviews/root-p010-runtime-20261128.json\"]",
+    "state": "CLAIMED",
+    "reason": "Sol native probes: first setup or construction-clock failure consumes seq1 without module ledger; checkpoint omits adapter input floor and accepts reusedseq1 after restore.",
+    "owner": "root:P010-review-fixes-20261128",
+    "lease_until": 1795914162.3695827,
+    "attempts": 6,
+    "evidence": "[\"ops/haunt-build/reviews/sol-p010-runtime-recheck-20261128.json\"]",
+    "updated": 1795912362.3695827
+  }
+}

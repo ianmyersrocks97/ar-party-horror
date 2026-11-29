@@ -1,0 +1,24 @@
+[
+  {
+    "mode": "setup-throw",
+    "failure": "injected first setup failure",
+    "moduleLedgerPresent": false,
+    "savedRecordPresent": false,
+    "consumedWatermark": 1,
+    "restoredWatermarkBeforeReuse": null,
+    "reuseFailure": null,
+    "sanityAfterReuse": 50,
+    "receiptsAfterReuse": 1
+  },
+  {
+    "mode": "construction-clock",
+    "failure": "injected construction clock failure",
+    "moduleLedgerPresent": false,
+    "savedRecordPresent": false,
+    "consumedWatermark": 1,
+    "restoredWatermarkBeforeReuse": null,
+    "reuseFailure": null,
+    "sanityAfterReuse": 50,
+    "receiptsAfterReuse": 1
+  }
+]

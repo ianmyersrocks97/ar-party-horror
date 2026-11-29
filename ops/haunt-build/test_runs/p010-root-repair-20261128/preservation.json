@@ -1,0 +1,33 @@
+{
+  "at": "2026-11-29T00:35:30.861154+00:00",
+  "source": "ops/haunt-build/test_runs/roster-resume-20261128/before-hashes.json",
+  "changes": [
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs",
+      "before": "501c6a7273b0bcae46537a79f0af9635089c1a05e4bda16848e68d666cdbba7e",
+      "after": "0dc844a36e4b7e60e30da4b5689d3d2ea80ee373ddbf89a7c7a8efac8e2b5e27",
+      "authorizedPriorBatch": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.json",
+      "before": "e317111025d550b8f30c335b77e4d3d5caf4080ce509d55b25008853baa5d579",
+      "after": "81d3df24037112f0bd7a7761aa48c6ea48170623e1acffff47ff6f1e013cf128",
+      "authorizedPriorBatch": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs",
+      "before": "d37d93eb98d48bac518653cafdb759d3bc9449b1cf6434f2a72a5a5d33d3e5b4",
+      "after": "5a29e89a5f8152e5527f2204da73d736a973e0ed89779c03bca85c40383abe46",
+      "authorizedPriorBatch": true
+    },
+    {
+      "path": "ops/haunt-build/work_queue.jsonl",
+      "before": "bae7a042ff23ca4bcb64e2e136bc23f5bd0999852f371436c2145cd69460f633",
+      "after": "8c2678e3ec480ced912b0090d1ca08ece8fbd3683f819c715983f6a435581ba4",
+      "authorizedPriorBatch": true
+    }
+  ],
+  "unrelatedDirtyPreserved": true,
+  "nativeWorktreeStatus": "",
+  "nativeCommit": "d5ce628b1924e0d5ecc94392dc68d9f2301bc9d5"
+}

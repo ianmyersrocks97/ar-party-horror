@@ -1,0 +1,23 @@
+{
+  "at": "2026-11-29T00:18:21.123676+00:00",
+  "root": "C:\\AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "1f13b903d912b698f173365ef4f6685bcb8cbc7c",
+  "reportSha256": "696194318b3d567251f6865e5d31ab53a787c4cedf30971fdf1c370e6ced1e44",
+  "candidateHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs": "bb2e44daf1fab4d201239db37a0415d972501ab6a62e0614bf47e245bedf9254",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs": "382b27984d9a0200391c9ebcec40484da2539f4dfe2fed7d8731984eae2bec03",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "45cbf623a4b4fb7beb9d917178e1e1b7b6aa73cb246bd36b4e84991de58081d7",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "8d34e5fc7da22b3586da4bfef6034ae2bdf984e771447011d7e3289d9bb49cc6",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "ce3595564d75b836b2423b70dab47d49cd4b6e76caca84a1964ad47160b6ba48",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs": "e1f4edc8ffd7b52a5fb0ee612bfc52b0ee83d310b91bc433eac53ed96b4fcce0",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json": "5bb932eee4a75ac18e51bc85b14e880045c24574e405e0b61b887e268b674bf7"
+  },
+  "artifactHashes": {
+    "adjacent.tap": "c7bf11298a09a1e7656d67498ef9789e63e3dea38db954894151519106d11ba2",
+    "focused.tap": "9ceb30ec88cff5bc25fa09cabbc198fd6d85e84700c31aa5aca03b90d06796fc",
+    "probe-results.json": "3b8cfeb149c7163d1f77ee53396b56e8a0182f980ea49f4365c6d6536a4c374b",
+    "probes.cjs": "67bef128ccf72dc5f2848e0e51a6b17d6634ee72b4e146036ced80371a622f0c",
+    "probes.log": "440e8d1c7cd1084a3d22b9f9af3e4f37e64575ca40906ebc2489eef11068c597"
+  }
+}

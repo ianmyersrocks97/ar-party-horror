@@ -9,7 +9,7 @@ function finiteJSON(value,depth=0){if(depth>35)throw Error('Checkpoint nesting l
 function pack(entry){
   const rt=entry.runtime;rt.tick();finiteJSON(rt.state);finiteJSON(rt.room);finiteJSON(rt.layout);
   const record={schema:'haunt-session-checkpoint/1',rulesHash:rulesHash(),savedAt:rt.now(),opened:entry.opened,room:clone(rt.room),layout:clone(rt.layout),state:clone(rt.state),revision:rt.revision,seen:[...rt.seen],terminalSeen:[...rt.terminalSeen],tokens:[...entry.tokens],dressing:entry.dressing||null,dressingCatalog:entry.dressingCatalog||null};
-  if(rt.state.professionFaithLeader!==undefined)record.faithLeader=require('./profession-faith-leader-runtime.cjs').exportCheckpoint(rt,record.savedAt);
+  const faithLeader=require('./profession-faith-leader-runtime.cjs').exportCheckpoint(rt,record.savedAt);if(faithLeader!==undefined)record.faithLeader=faithLeader;
   if(rt.state.scenarioId==='H6-01.dracula'&&rt.state.lifecycle==='RUNNING')record.draculaMirror=require('./dracula-mirror-runtime.cjs').exportCheckpoint(rt,record.savedAt);finiteJSON(record);return record;
 }
 function validate(r){

@@ -1,0 +1,604 @@
+TAP version 13
+# Subtest: unpublished Faith Leader tiers reject authenticated begin without changing native hold
+ok 1 - unpublished Faith Leader tiers reject authenticated begin without changing native hold
+  ---
+  duration_ms: 38.052
+  type: 'test'
+  ...
+# Subtest: authenticated 2999/3000ms T1, minotaur-room-a
+ok 2 - authenticated 2999/3000ms T1, minotaur-room-a
+  ---
+  duration_ms: 78.1304
+  type: 'test'
+  ...
+# Subtest: authenticated 2999/3000ms T2, minotaur-room-a
+ok 3 - authenticated 2999/3000ms T2, minotaur-room-a
+  ---
+  duration_ms: 58.5518
+  type: 'test'
+  ...
+# Subtest: authenticated 2999/3000ms T3, minotaur-room-a
+ok 4 - authenticated 2999/3000ms T3, minotaur-room-a
+  ---
+  duration_ms: 83.4775
+  type: 'test'
+  ...
+# Subtest: authenticated 2999/3000ms T1, minotaur-room-b
+ok 5 - authenticated 2999/3000ms T1, minotaur-room-b
+  ---
+  duration_ms: 55.1105
+  type: 'test'
+  ...
+# Subtest: authenticated 2999/3000ms T2, minotaur-room-b
+ok 6 - authenticated 2999/3000ms T2, minotaur-room-b
+  ---
+  duration_ms: 51.0758
+  type: 'test'
+  ...
+# Subtest: authenticated 2999/3000ms T3, minotaur-room-b
+ok 7 - authenticated 2999/3000ms T3, minotaur-room-b
+  ---
+  duration_ms: 51.3571
+  type: 'test'
+  ...
+# Subtest: authenticated gate also requires the server progression tier
+ok 8 - authenticated gate also requires the server progression tier
+  ---
+  duration_ms: 22.9475
+  type: 'test'
+  ...
+# Subtest: native begin cannot bypass command authentication
+ok 9 - native begin cannot bypass command authentication
+  ---
+  duration_ms: 20.1718
+  type: 'test'
+  ...
+# Subtest: native lease boundary 1499ms
+ok 10 - native lease boundary 1499ms
+  ---
+  duration_ms: 58.9469
+  type: 'test'
+  ...
+# Subtest: native lease boundary 1500ms
+ok 11 - native lease boundary 1500ms
+  ---
+  duration_ms: 29.9143
+  type: 'test'
+  ...
+# Subtest: interruption cannot resume: release
+ok 12 - interruption cannot resume: release
+  ---
+  duration_ms: 37.4163
+  type: 'test'
+  ...
+# Subtest: interruption cannot resume: move-actor
+ok 13 - interruption cannot resume: move-actor
+  ---
+  duration_ms: 36.5039
+  type: 'test'
+  ...
+# Subtest: interruption cannot resume: move-target
+ok 14 - interruption cannot resume: move-target
+  ---
+  duration_ms: 31.1522
+  type: 'test'
+  ...
+# Subtest: interruption cannot resume: damage-actor
+ok 15 - interruption cannot resume: damage-actor
+  ---
+  duration_ms: 31.176
+  type: 'test'
+  ...
+# Subtest: interruption cannot resume: damage-target
+ok 16 - interruption cannot resume: damage-target
+  ---
+  duration_ms: 27.0261
+  type: 'test'
+  ...
+# Subtest: interruption cannot resume: disconnect
+ok 17 - interruption cannot resume: disconnect
+  ---
+  duration_ms: 29.3358
+  type: 'test'
+  ...
+# Subtest: interruption cannot resume: phase
+ok 18 - interruption cannot resume: phase
+  ---
+  duration_ms: 30.8798
+  type: 'test'
+  ...
+# Subtest: interruption cannot resume: stop
+ok 19 - interruption cannot resume: stop
+  ---
+  duration_ms: 28.8021
+  type: 'test'
+  ...
+# Subtest: target unrelated hold and polling do not cancel; leaders may share a recipient
+ok 20 - target unrelated hold and polling do not cancel; leaders may share a recipient
+  ---
+  duration_ms: 97.4114
+  type: 'test'
+  ...
+# Subtest: lost begin and completion response are recorded before snapshots
+ok 21 - lost begin and completion response are recorded before snapshots
+  ---
+  duration_ms: 49.6504
+  type: 'test'
+  ...
+# Subtest: first clock cannot substitute state
+ok 22 - first clock cannot substitute state
+  ---
+  duration_ms: 26.0133
+  type: 'test'
+  ...
+# Subtest: first clock cannot substitute room
+ok 23 - first clock cannot substitute room
+  ---
+  duration_ms: 22.6001
+  type: 'test'
+  ...
+# Subtest: first clock cannot substitute actor
+ok 24 - first clock cannot substitute actor
+  ---
+  duration_ms: 21.8427
+  type: 'test'
+  ...
+# Subtest: first clock cannot substitute target
+ok 25 - first clock cannot substitute target
+  ---
+  duration_ms: 21.2032
+  type: 'test'
+  ...
+# Subtest: first clock cannot substitute phase
+ok 26 - first clock cannot substitute phase
+  ---
+  duration_ms: 20.4577
+  type: 'test'
+  ...
+# Subtest: first clock cannot substitute health
+ok 27 - first clock cannot substitute health
+  ---
+  duration_ms: 22.308
+  type: 'test'
+  ...
+# Subtest: first clock cannot substitute sanity
+ok 28 - first clock cannot substitute sanity
+  ---
+  duration_ms: 25.7551
+  type: 'test'
+  ...
+# Subtest: first clock cannot substitute clock
+ok 29 - first clock cannot substitute clock
+  ---
+  duration_ms: 21.6205
+  type: 'test'
+  ...
+# Subtest: first clock cannot substitute reset
+ok 30 - first clock cannot substitute reset
+  ---
+  duration_ms: 20.6013
+  type: 'test'
+  ...
+# Subtest: public projection excludes raw receipts and peer gestures/results
+ok 31 - public projection excludes raw receipts and peer gestures/results
+  ---
+  duration_ms: 47.0109
+  type: 'test'
+  ...
+# Subtest: checkpoint restores receipts and watermarks, never active holds: minotaur-room-a
+ok 32 - checkpoint restores receipts and watermarks, never active holds: minotaur-room-a
+  ---
+  duration_ms: 89.8964
+  type: 'test'
+  ...
+# Subtest: checkpoint restores receipts and watermarks, never active holds: minotaur-room-b
+ok 33 - checkpoint restores receipts and watermarks, never active holds: minotaur-room-b
+  ---
+  duration_ms: 81.9372
+  type: 'test'
+  ...
+# Subtest: STOP retains completed saved provenance while reset removes it
+ok 34 - STOP retains completed saved provenance while reset removes it
+  ---
+  duration_ms: 51.9989
+  type: 'test'
+  ...
+# Subtest: fresh care repeats with no invented budget and caps at 100
+ok 35 - fresh care repeats with no invented budget and caps at 100
+  ---
+  duration_ms: 66.3008
+  type: 'test'
+  ...
+# Subtest: direct world-style damage observed at tick invalidates recipient gesture
+ok 36 - direct world-style damage observed at tick invalidates recipient gesture
+  ---
+  duration_ms: 26.5191
+  type: 'test'
+  ...
+# Subtest: unexpected provenance without a module ledger fails closed
+ok 37 - unexpected provenance without a module ledger fails closed
+  ---
+  duration_ms: 20.2121
+  type: 'test'
+  ...
+# Subtest: R1 player status privacy before and after care retains recipient and public anchor records
+ok 38 - R1 player status privacy before and after care retains recipient and public anchor records
+  ---
+  duration_ms: 51.8884
+  type: 'test'
+  ...
+# Subtest: R2 callback cannot remove command authority: ledger-replace
+ok 39 - R2 callback cannot remove command authority: ledger-replace
+  ---
+  duration_ms: 42.8744
+  type: 'test'
+  ...
+# Subtest: R2 callback cannot remove command authority: begin-delete
+ok 40 - R2 callback cannot remove command authority: begin-delete
+  ---
+  duration_ms: 39.7244
+  type: 'test'
+  ...
+# Subtest: R2 callback cannot remove command authority: watermark-delete
+ok 41 - R2 callback cannot remove command authority: watermark-delete
+  ---
+  duration_ms: 41.4243
+  type: 'test'
+  ...
+# Subtest: R2 callback cannot remove command authority: watermarks-replace
+ok 42 - R2 callback cannot remove command authority: watermarks-replace
+  ---
+  duration_ms: 41.0339
+  type: 'test'
+  ...
+# Subtest: R2 overridden ledger writer cannot leave a paid receipt unbound
+ok 43 - R2 overridden ledger writer cannot leave a paid receipt unbound
+  ---
+  duration_ms: 47.8303
+  type: 'test'
+  ...
+# Subtest: R3 validated same-anchor roles work through native commands: minotaur-room-a
+ok 44 - R3 validated same-anchor roles work through native commands: minotaur-room-a
+  ---
+  duration_ms: 60.0148
+  type: 'test'
+  ...
+# Subtest: R3 validated same-anchor roles work through native commands: minotaur-room-b
+ok 45 - R3 validated same-anchor roles work through native commands: minotaur-room-b
+  ---
+  duration_ms: 45.5651
+  type: 'test'
+  ...
+# Subtest: R4 invalid begin does not install a new hold: self
+ok 46 - R4 invalid begin does not install a new hold: self
+  ---
+  duration_ms: 51.6728
+  type: 'test'
+  ...
+# Subtest: R4 invalid begin does not install a new hold: foreign-room
+ok 47 - R4 invalid begin does not install a new hold: foreign-room
+  ---
+  duration_ms: 48.601
+  type: 'test'
+  ...
+# Subtest: R4 invalid begin does not install a new hold: distinct-position
+ok 48 - R4 invalid begin does not install a new hold: distinct-position
+  ---
+  duration_ms: 44.0389
+  type: 'test'
+  ...
+# Subtest: R4 invalid begin does not install a new hold: disconnected
+ok 49 - R4 invalid begin does not install a new hold: disconnected
+  ---
+  duration_ms: 48.6184
+  type: 'test'
+  ...
+# Subtest: R4 invalid begin does not install a new hold: downed-actor
+ok 50 - R4 invalid begin does not install a new hold: downed-actor
+  ---
+  duration_ms: 53.9523
+  type: 'test'
+  ...
+# Subtest: R4 provisional hold cleanup after setup failure
+ok 51 - R4 provisional hold cleanup after setup failure
+  ---
+  duration_ms: 46.6124
+  type: 'test'
+  ...
+# Subtest: R4 provisional hold cleanup after clock failure
+ok 52 - R4 provisional hold cleanup after clock failure
+  ---
+  duration_ms: 44.4369
+  type: 'test'
+  ...
+# Subtest: R1 shared item targets retain only public eligibility fields: minotaur-room-a
+ok 53 - R1 shared item targets retain only public eligibility fields: minotaur-room-a
+  ---
+  duration_ms: 25.8582
+  type: 'test'
+  ...
+# Subtest: R1 shared item targets retain only public eligibility fields: minotaur-room-b
+ok 54 - R1 shared item targets retain only public eligibility fields: minotaur-room-b
+  ---
+  duration_ms: 26.7334
+  type: 'test'
+  ...
+# Subtest: R2 first rejected input floor survives save and restore: minotaur-room-a/setup
+ok 55 - R2 first rejected input floor survives save and restore: minotaur-room-a/setup
+  ---
+  duration_ms: 57.5874
+  type: 'test'
+  ...
+# Subtest: R2 first rejected input floor survives save and restore: minotaur-room-a/construction-clock
+ok 56 - R2 first rejected input floor survives save and restore: minotaur-room-a/construction-clock
+  ---
+  duration_ms: 63.6334
+  type: 'test'
+  ...
+# Subtest: R2 first rejected input floor survives save and restore: minotaur-room-b/setup
+ok 57 - R2 first rejected input floor survives save and restore: minotaur-room-b/setup
+  ---
+  duration_ms: 64.3636
+  type: 'test'
+  ...
+# Subtest: R2 first rejected input floor survives save and restore: minotaur-room-b/construction-clock
+ok 58 - R2 first rejected input floor survives save and restore: minotaur-room-b/construction-clock
+  ---
+  duration_ms: 64.2614
+  type: 'test'
+  ...
+# Subtest: R2 watermark-only checkpoints reject forged receipt and watermark data
+ok 59 - R2 watermark-only checkpoints reject forged receipt and watermark data
+  ---
+  duration_ms: 48.8401
+  type: 'test'
+  ...
+# Subtest: P91 facts and locked provenance match exact UTF-8 source rows
+ok 60 - P91 facts and locked provenance match exact UTF-8 source rows
+  ---
+  duration_ms: 4.1916
+  type: 'test'
+  ...
+# Subtest: all source tiers require a full 3000ms teammate hold and cap Sanity at 100 in both rooms
+ok 61 - all source tiers require a full 3000ms teammate hold and cap Sanity at 100 in both rooms
+  ---
+  duration_ms: 17.6291
+  type: 'test'
+  ...
+# Subtest: each fresh native hold can heal again without a source-invented cooldown or use budget
+ok 62 - each fresh native hold can heal again without a source-invented cooldown or use budget
+  ---
+  duration_ms: 4.2692
+  type: 'test'
+  ...
+# Subtest: wrong class/tier, self, disconnected recipient, foreign room and dead actor reject at begin
+ok 63 - wrong class/tier, self, disconnected recipient, foreign room and dead actor reject at begin
+  ---
+  duration_ms: 3.1219
+  type: 'test'
+  ...
+# Subtest: active matching Web status requires the leader FREE but does not require teammate FREE
+ok 64 - active matching Web status requires the leader FREE but does not require teammate FREE
+  ---
+  duration_ms: 2.1311
+  type: 'test'
+  ...
+# Subtest: same current anchor is accepted; invalid aliases and different positions reject
+ok 65 - same current anchor is accepted; invalid aliases and different positions reject
+  ---
+  duration_ms: 2.1491
+  type: 'test'
+  ...
+# Subtest: move-away interruption remains invalid after returning to the original anchor
+ok 66 - move-away interruption remains invalid after returning to the original anchor
+  ---
+  duration_ms: 0.6908
+  type: 'test'
+  ...
+# Subtest: native hold identity, sequence, timestamp, lease and reset failures do not heal
+ok 67 - native hold identity, sequence, timestamp, lease and reset failures do not heal
+  ---
+  duration_ms: 4.5595
+  type: 'test'
+  ...
+# Subtest: counterfeit token, future/negative timestamps and backwards clock cannot produce a receipt
+ok 68 - counterfeit token, future/negative timestamps and backwards clock cannot produce a receipt
+  ---
+  duration_ms: 5.4508
+  type: 'test'
+  ...
+# Subtest: T3 selects one current active status at completion across stores and leaves all other records untouched
+ok 69 - T3 selects one current active status at completion across stores and leaves all other records untouched
+  ---
+  duration_ms: 1.8871
+  type: 'test'
+  ...
+# Subtest: T3 completion-time selection ignores expired, wrong-phase, wrong-room and non-fear/curse records
+ok 70 - T3 completion-time selection ignores expired, wrong-phase, wrong-room and non-fear/curse records
+  ---
+  duration_ms: 1.6183
+  type: 'test'
+  ...
+# Subtest: status arriving during hold is selected at commit, while exact-expiry status is inactive
+ok 71 - status arriving during hold is selected at commit, while exact-expiry status is inactive
+  ---
+  duration_ms: 2.6937
+  type: 'test'
+  ...
+# Subtest: T3 at Sanity cap still clears one, and no-status path still restores source Sanity
+ok 72 - T3 at Sanity cap still clears one, and no-status path still restores source Sanity
+  ---
+  duration_ms: 3.4323
+  type: 'test'
+  ...
+# Subtest: read-only status or receipt destinations reject atomically without healing
+ok 73 - read-only status or receipt destinations reject atomically without healing
+  ---
+  duration_ms: 3.5735
+  type: 'test'
+  ...
+# Subtest: callback clock mutation is revalidated and status changes are read after the final clock sample
+ok 74 - callback clock mutation is revalidated and status changes are read after the final clock sample
+  ---
+  duration_ms: 2.5276
+  type: 'test'
+  ...
+# Subtest: duplicate confirmation is idempotent, token stays opaque, and reset preserves committed receipts
+ok 75 - duplicate confirmation is idempotent, token stays opaque, and reset preserves committed receipts
+  ---
+  duration_ms: 3.9497
+  type: 'test'
+  ...
+# Subtest: checkpoint validation and own-only snapshots are detached, pure and redact other players
+ok 76 - checkpoint validation and own-only snapshots are detached, pure and redact other players
+  ---
+  duration_ms: 1.0373
+  type: 'test'
+  ...
+# Subtest: observing a hold cannot extend its native renewal lease: minotaur-room-a
+ok 77 - observing a hold cannot extend its native renewal lease: minotaur-room-a
+  ---
+  duration_ms: 3.0224
+  type: 'test'
+  ...
+# Subtest: failed input boundaries revoke prior attempts permanently: minotaur-room-a
+ok 78 - failed input boundaries revoke prior attempts permanently: minotaur-room-a
+  ---
+  duration_ms: 6.6638
+  type: 'test'
+  ...
+# Subtest: begin captures the reset epoch before calling the clock: minotaur-room-a
+ok 79 - begin captures the reset epoch before calling the clock: minotaur-room-a
+  ---
+  duration_ms: 3.3412
+  type: 'test'
+  ...
+# Subtest: observing a hold cannot extend its native renewal lease: minotaur-room-b
+ok 80 - observing a hold cannot extend its native renewal lease: minotaur-room-b
+  ---
+  duration_ms: 3.0718
+  type: 'test'
+  ...
+# Subtest: failed input boundaries revoke prior attempts permanently: minotaur-room-b
+ok 81 - failed input boundaries revoke prior attempts permanently: minotaur-room-b
+  ---
+  duration_ms: 6.6857
+  type: 'test'
+  ...
+# Subtest: begin captures the reset epoch before calling the clock: minotaur-room-b
+ok 82 - begin captures the reset epoch before calling the clock: minotaur-room-b
+  ---
+  duration_ms: 4.8114
+  type: 'test'
+  ...
+# Subtest: ten cleanse entries route actual commands with costs and retry identity: minotaur-room-a
+ok 83 - ten cleanse entries route actual commands with costs and retry identity: minotaur-room-a
+  ---
+  duration_ms: 220.1763
+  type: 'test'
+  ...
+# Subtest: room cleanup reaches all typed noise and a downed target at a different anchor: minotaur-room-a
+ok 84 - room cleanup reaches all typed noise and a downed target at a different anchor: minotaur-room-a
+  ---
+  duration_ms: 20.6047
+  type: 'test'
+  ...
+# Subtest: message guard, wearable inventory and status scope reject invalid actions without charging: minotaur-room-a
+ok 85 - message guard, wearable inventory and status scope reject invalid actions without charging: minotaur-room-a
+  ---
+  duration_ms: 32.371
+  type: 'test'
+  ...
+# Subtest: peach glow and scent reach tracking for exactly thirty seconds: minotaur-room-a
+ok 86 - peach glow and scent reach tracking for exactly thirty seconds: minotaur-room-a
+  ---
+  duration_ms: 19.373
+  type: 'test'
+  ...
+# Subtest: cleanse private projection, restore, STOP and new-run stock: minotaur-room-a
+ok 87 - cleanse private projection, restore, STOP and new-run stock: minotaur-room-a
+  ---
+  duration_ms: 31.4351
+  type: 'test'
+  ...
+# Subtest: exact old85 placement migration preserves saved bytes until save: minotaur-room-a
+ok 88 - exact old85 placement migration preserves saved bytes until save: minotaur-room-a
+  ---
+  duration_ms: 10.3874
+  type: 'test'
+  ...
+# Subtest: ten cleanse entries route actual commands with costs and retry identity: minotaur-room-b
+ok 89 - ten cleanse entries route actual commands with costs and retry identity: minotaur-room-b
+  ---
+  duration_ms: 192.4549
+  type: 'test'
+  ...
+# Subtest: room cleanup reaches all typed noise and a downed target at a different anchor: minotaur-room-b
+ok 90 - room cleanup reaches all typed noise and a downed target at a different anchor: minotaur-room-b
+  ---
+  duration_ms: 20.5261
+  type: 'test'
+  ...
+# Subtest: message guard, wearable inventory and status scope reject invalid actions without charging: minotaur-room-b
+ok 91 - message guard, wearable inventory and status scope reject invalid actions without charging: minotaur-room-b
+  ---
+  duration_ms: 23.414
+  type: 'test'
+  ...
+# Subtest: peach glow and scent reach tracking for exactly thirty seconds: minotaur-room-b
+ok 92 - peach glow and scent reach tracking for exactly thirty seconds: minotaur-room-b
+  ---
+  duration_ms: 20.2043
+  type: 'test'
+  ...
+# Subtest: cleanse private projection, restore, STOP and new-run stock: minotaur-room-b
+ok 93 - cleanse private projection, restore, STOP and new-run stock: minotaur-room-b
+  ---
+  duration_ms: 24.6376
+  type: 'test'
+  ...
+# Subtest: exact old85 placement migration preserves saved bytes until save: minotaur-room-b
+ok 94 - exact old85 placement migration preserves saved bytes until save: minotaur-room-b
+  ---
+  duration_ms: 8.2923
+  type: 'test'
+  ...
+# Subtest: catalog keeps five source/consumer-blocked entries unavailable
+ok 95 - catalog keeps five source/consumer-blocked entries unavailable
+  ---
+  duration_ms: 0.1878
+  type: 'test'
+  ...
+# Subtest: HTTP cleanup state is visible only to the authenticated current viewer
+ok 96 - HTTP cleanup state is visible only to the authenticated current viewer
+  ---
+  duration_ms: 141.4524
+  type: 'test'
+  ...
+# Subtest: private status projections follow subject, retain legacy receipts and shared effects
+ok 97 - private status projections follow subject, retain legacy receipts and shared effects
+  ---
+  duration_ms: 28.4881
+  type: 'test'
+  ...
+# Subtest: HTTP state scopes derived messages and status receipts to current subject epoch
+ok 98 - HTTP state scopes derived messages and status receipts to current subject epoch
+  ---
+  duration_ms: 171.8844
+  type: 'test'
+  ...
+# Subtest: shared curse and panic retain teammate target eligibility on the actual client rule
+ok 99 - shared curse and panic retain teammate target eligibility on the actual client rule
+  ---
+  duration_ms: 21.4201
+  type: 'test'
+  ...
+1..99
+# tests 99
+# suites 0
+# pass 99
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2737.3735

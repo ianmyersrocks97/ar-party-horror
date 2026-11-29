@@ -1,0 +1,179 @@
+{
+  "schema": "haunt-build/root-p010-runtime-repair/1",
+  "at": "2026-11-29T00:36:58.990179+00:00",
+  "status": "TESTED_GATED_CANDIDATE_FRESH_SOL_PENDING",
+  "workspace": "C:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "baseCandidate": "320478e0d10ce9cbab12f8ebd6e2e3d5a62a9ec2",
+  "headBeforeCommit": "1f13b903d912b698f173365ef4f6685bcb8cbc7c",
+  "source": {
+    "master": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "line": 1081,
+    "rowSha256": "73bf77df239d2fbfea5aff8e7aacf4df99920006356dd4f676f34efb941bb7ae",
+    "sourceModuleUnchanged": true
+  },
+  "findingsRepaired": [
+    {
+      "id": "P010-SOL-R1 / P010-SOL-RECHECK-R1",
+      "change": "Redact private World player status records from unrelated projections; retain own full records and intentionally shared curse/panic target markers with exactly subjectType,subjectId,type. Anchor/room records unchanged.",
+      "compatibility": "D08,D72,D92 actual client target rule and existing HTTP checks pass unchanged; public marker presence/disappearance intentionally observable."
+    },
+    {
+      "id": "P010-SOL-R2",
+      "change": "Bind Map identity, exact begin signature, watermark container/value and private floor across clock callbacks. Complete receipt provenance and paid retry signature through captured native Map writes before response callbacks."
+    },
+    {
+      "id": "P010-SOL-R3",
+      "change": "Native Faith begin uses validated canonical same-room/frame/position instead of literal role-string equality; other fixed objective role routing retained."
+    },
+    {
+      "id": "P010-SOL-R4",
+      "change": "Semantic admission precedes provisional native hold installation; setup/begin failures remove only that provisional hold and preserve consumed input authority."
+    },
+    {
+      "id": "P010-SOL-RECHECK-R2",
+      "change": "Validated watermark-only adapter checkpoints preserve input consumed by a failed first setup/construction clock even when no source ledger exists. Empty/invalid provenance rejected; no hold or receipt invented."
+    }
+  ],
+  "evidence": {
+    "originalReview": "ops/haunt-build/reviews/sol-p010-runtime-review-20261128.json",
+    "freshRecheck": "ops/haunt-build/reviews/sol-p010-runtime-recheck-20261128.json",
+    "originalReproductions": "ops/haunt-build/test_runs/p010-root-repair-20261128/before-probes.log",
+    "supersededServerRun": "ops/haunt-build/test_runs/p010-root-repair-20261128/server-regression-result.json",
+    "currentFocused": "ops/haunt-build/test_runs/p010-root-repair-20261128/repaired-v2-focused-final-result.json",
+    "currentServerRun": "ops/haunt-build/test_runs/p010-root-repair-20261128/server-regression-v2-result.json",
+    "candidateManifest": "ops/haunt-build/test_runs/p010-root-repair-20261128/recheck-candidate-v2.json",
+    "preservation": "ops/haunt-build/test_runs/p010-root-repair-20261128/preservation.json"
+  },
+  "tests": {
+    "focused": {
+      "tests": 99,
+      "passed": 99,
+      "failed": 0,
+      "scope": "59 native adapter regressions +23 accepted source module +17 unchanged cleanse runtime/HTTP/client tests"
+    },
+    "server": {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "gameplay-dev/minotaur-scene/bridge.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/burn-haunt.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/campaign-integration.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/campaign-lifecycle.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/dressing/catalog-api.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/dressing/placement-api.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/dressing/scheduler.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/item-effects.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/item-progression-repair.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/lifecycle.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/player-support-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-event-hooks.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-information-integration.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-information.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-reg3.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-reg4.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-reg5.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-warning-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/progression-batch2.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-consumer.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/repair.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/roster-compatibility.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/roster.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/spatial-items-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/tribute-rounds.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-integration.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-effects.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-integration.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/contract.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/http.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/portability.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/storage.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/terra-cycle1.test.cjs"
+      ],
+      "cwd": "C:\\AR-Party-Horror",
+      "startedAt": "2026-11-29T00:34:27.847011+00:00",
+      "finishedAt": "2026-11-29T00:36:10.035542+00:00",
+      "exitCode": 0,
+      "counts": {
+        "tests": 998,
+        "pass": 998,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "logSha256": "191a5af4634e7460f7172cce011ad823bb2474bdeafe688edeb0e48820539800",
+      "changedDuringRun": [],
+      "passed": true,
+      "scope": "Server regression after four P010 contract repairs; no H011 active-author, browser or physical device coverage.",
+      "evidence": "ops/haunt-build/test_runs/p010-root-repair-20261128/server-regression-v2-result.json"
+    }
+  },
+  "fileHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs": "129cda1dbdf261b2c7149e2bd51059f8533bf8d4ae636396d9102efd2f762893",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs": "d24615b3bf1f8ea1cc93a68ec7a12cfe823d1178f554dd7fb6222f82a98bc7c0",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "ce794e0d6951a4fd3e252100f1dbef1dc6fbe590553caf45582bcdf9a2fc3924",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "dae275ecc55ccad2316910ee43273981544b54adcc85f40daad57e42bf087146",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "d2d556f97c1f1c4f381a85dc8b41f02302c61f508647e245d438e67a3f4e52ab",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs": "e1f4edc8ffd7b52a5fb0ee612bfc52b0ee83d310b91bc433eac53ed96b4fcce0",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json": "5bb932eee4a75ac18e51bc85b14e880045c24574e405e0b61b887e268b674bf7"
+  },
+  "review": {
+    "freshSolTask": "node:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3A04e219ea-ecea-45ca-a000-ad14b54fba88",
+    "state": "PENDING",
+    "artifact": "ops/haunt-build/reviews/sol-p010-runtime-recheck-v2-20261128.json",
+    "routing": "ops/haunt-build/test_runs/p010-root-repair-20261128/recheck-v2-routing.json",
+    "grok": "ENV_BLOCKED; no retry without provider repair"
+  },
+  "qualifications": [
+    "Sol report language explicit user steering refers to root reviewer steering; visibility compatibility is supported by committed shared-target tests and existing app rules, not a newly quoted user preference.",
+    "P91 is absent from production catalog; fixture-only server behavior is not available profession tiers or UI acceptance.",
+    "Phase ledger archival is still future campaign work. No silent deletion of committed history.",
+    "No persistent server restart, public deployment, physical phone/AR or whole-roster acceptance.",
+    "Original failed and experimental logs retained separately; only canonical stable-source runs count for the final candidate."
+  ]
+}

@@ -207,3 +207,171 @@ test('unexpected provenance without a module ledger fails closed', () => {
   const x = rig();
   assert.throws(() => Faith.validateCheckpoint(x.rt.state, x.rt.room, { version: 1, completed: [], watermarks: {} }, x.rt.seen, 1000));
 });
+
+test('R1 player status privacy before and after care retains recipient and public anchor records', () => enabled(() => {
+  const x = rig(layouts[0], 3);
+  x.send('world', { action: 'apply-status', data: { durationMs: 10000, subjectId: 'b', subjectType: 'player', type: 'fear' } });
+  x.rt.state.worldEffects.statuses.push({ type: 'curse', subjectType: 'anchor', subjectId: 'hall', phaseId: x.rt.state.id, expiresAt: 20000 });
+  for (const viewer of [null, 'a', 'c']) {
+    const projected = x.rt.snapshot(viewer).worldEffects.statuses;
+    assert.equal(projected.some(s => s.subjectType === 'player' && s.subjectId === 'b'), false);
+    assert.equal(projected.some(s => s.subjectType === 'anchor'), true);
+  }
+  assert.equal(x.rt.snapshot('b').worldEffects.statuses.some(s => s.subjectId === 'b'), true);
+  assert.equal(x.rt.state.worldEffects.statuses.some(s => s.subjectId === 'b'), true);
+  complete(x);
+  for (const viewer of [null, 'c']) {
+    const projected = x.rt.snapshot(viewer);
+    assert.equal(projected.worldEffects.statuses.some(s => s.subjectId === 'b'), false);
+    assert.equal(JSON.stringify(projected).includes('clearedType'), false);
+  }
+  assert.equal(x.rt.snapshot('a').players.a.faithLeader.results[0].clearedType, 'fear');
+  assert.equal(x.rt.snapshot('b').players.b.faithLeader.results[0].clearedType, 'fear');
+}));
+
+for (const kind of ['ledger-replace', 'begin-delete', 'watermark-delete', 'watermarks-replace'])
+  test(`R2 callback cannot remove command authority: ${kind}`, () => enabled(() => {
+    const x = rig(layouts[0], 3); begin(x); advance(x, 4000);
+    x.rt.state.worldEffects.statuses.push({ type: 'fear', subjectType: 'player', subjectId: 'b', phaseId: x.rt.state.id, expiresAt: 20000 });
+    let once = false;
+    x.rt.now = () => {
+      if (!once) {
+        once = true;
+        if (kind === 'ledger-replace') x.rt.seen = new Map();
+        if (kind === 'begin-delete') x.rt.seen.delete('a:begin');
+        if (kind === 'watermark-delete') delete x.rt.inputWatermarks.a;
+        if (kind === 'watermarks-replace') x.rt.inputWatermarks = { a: 1 };
+      }
+      return 4000;
+    };
+    assert.throws(() => x.send('confirm', x.h, 'paid'), /context changed/);
+    assert.equal(x.rt.state.players.b.sanity, 40);
+    assert.equal(x.rt.state.worldEffects.statuses.length, 1);
+    assert.equal(x.rt.state.professionFaithLeader.receipts.length, 0);
+    assert.equal(x.rt.seen.has('a:paid'), false);
+    x.rt.now = () => 4000;
+    if (kind.startsWith('watermark')) {
+      assert.throws(() => x.send('begin', { role: 'pastoral-care:b', holdId: 'reuse', seq: 1 }), /Stale input/);
+      const saved = Checkpoint.pack(entry(x.rt));
+      assert.equal(saved.faithLeader.watermarks.a, 1);
+    }
+  }));
+
+test('R2 overridden ledger writer cannot leave a paid receipt unbound', () => enabled(() => {
+  const x = rig(); begin(x); advance(x, 4000);
+  const nativeSet = x.rt.seen.set.bind(x.rt.seen);
+  x.rt.seen.set = (key, value) => { if (key === 'a:paid') throw Error('injected writer failure'); return nativeSet(key, value); };
+  assert.throws(() => x.send('confirm', x.h, 'paid'), /injected writer failure/);
+  assert.equal(x.rt.state.players.b.sanity, 50);
+  assert.equal(x.rt.seen.has('a:begin'), true);
+  assert.equal(x.rt.seen.has('a:paid'), true);
+  Checkpoint.validate(Checkpoint.pack(entry(x.rt)));
+  delete x.rt.seen.set; x.send('confirm', x.h, 'paid');
+  assert.equal(x.rt.state.players.b.sanity, 50);
+}));
+
+for (const room of layouts) test(`R3 validated same-anchor roles work through native commands: ${room.roomId}`, () => enabled(() => {
+  const Room = require('../contract.cjs');
+  let alias;
+  for (const from of C.roles) {
+    for (const to of C.roles) {
+      if (from === to) continue;
+      const copy = structuredClone(room); copy.placements[to] = copy.placements[from];
+      try { Room.validateRoom(copy, room); alias = { copy, from, to }; break; } catch {}
+    }
+    if (alias) break;
+  }
+  assert.ok(alias);
+  const x = rig(alias.copy);
+  x.rt.state.players.a.nodeRole = alias.from; x.rt.state.players.b.nodeRole = alias.to;
+  complete(x); assert.equal(x.rt.state.players.b.sanity, 50);
+}));
+
+for (const mode of ['self', 'foreign-room', 'distinct-position', 'disconnected', 'downed-actor'])
+  test(`R4 invalid begin does not install a new hold: ${mode}`, () => enabled(() => {
+    const x = rig();
+    if (mode === 'foreign-room') x.rt.state.players.b.physicalRoomId = 'foreign';
+    if (mode === 'distinct-position') x.rt.state.players.b.nodeRole = 'mouth';
+    if (mode === 'disconnected') x.rt.state.players.b.connected = false;
+    if (mode === 'downed-actor') x.rt.state.players.a.health = 0;
+    assert.throws(() => x.send('begin', { role: `pastoral-care:${mode === 'self' ? 'a' : 'b'}`, ...x.h }, 'rejected'));
+    assert.equal(x.rt.state.objective.holds.a, undefined);
+    assert.equal(x.rt.seen.has('a:rejected'), false);
+    assert.equal(x.rt.state.players.b.sanity, 40);
+    delete x.rt.state.players.b.physicalRoomId;
+    x.rt.state.players.b.nodeRole = 'hall'; x.rt.state.players.b.connected = true; x.rt.state.players.a.health = 100;
+    x.h = { holdId: 'fresh', seq: 2 }; begin(x); advance(x, 4000); x.send('confirm', x.h);
+    assert.equal(x.rt.state.players.b.sanity, 50);
+  }));
+
+for (const mode of ['setup', 'clock']) test(`R4 provisional hold cleanup after ${mode} failure`, () => enabled(() => {
+  const x = rig(), Module = require('./profession-faith-leader.cjs'), setup = Module.setup;
+  if (mode === 'setup') Module.setup = () => { throw Error('setup failure'); };
+  else x.rt.now = () => { if (x.rt.state.objective.holds.a) throw Error('clock failure'); return 1000; };
+  try { assert.throws(() => begin(x), /failure/); }
+  finally { Module.setup = setup; x.rt.now = () => x.now; }
+  assert.equal(x.rt.state.objective.holds.a, undefined);
+  assert.equal(x.rt.state.players.b.sanity, 40);
+  assert.equal(x.rt.inputWatermarks.a, 1);
+  assert.equal(x.rt.seen.has('a:begin'), false);
+  x.h = { holdId: 'fresh', seq: 2 }; begin(x); advance(x, 4000); x.send('confirm', x.h);
+  assert.equal(x.rt.state.players.b.sanity, 50);
+}));
+
+for (const room of layouts) test(`R1 shared item targets retain only public eligibility fields: ${room.roomId}`, () => enabled(() => {
+  const x = rig(room);
+  for (const type of ['fear', 'curse', 'panic']) x.send('world', {
+    action: 'apply-status', data: { subjectType: 'player', subjectId: 'b', type, durationMs: 10000 }
+  });
+  const original = JSON.stringify(x.rt.state.worldEffects.statuses);
+  assert.deepEqual(x.rt.snapshot('b').worldEffects.statuses, JSON.parse(original));
+  for (const viewer of [null, 'a', 'c']) {
+    const state = x.rt.snapshot(viewer);
+    assert.deepEqual(state.worldEffects.statuses, ['curse', 'panic'].map(type => ({ subjectType: 'player', subjectId: 'b', type })));
+    assert.equal(state.events.some(e => e.subjectId === 'b' && e.action === 'apply-status'), false);
+  }
+  assert.equal(JSON.stringify(x.rt.state.worldEffects.statuses), original);
+}));
+
+for (const room of layouts) for (const mode of ['setup', 'construction-clock'])
+  test(`R2 first rejected input floor survives save and restore: ${room.roomId}/${mode}`, () => enabled(() => {
+    const x = rig(room), Module = require('./profession-faith-leader.cjs'), setup = Module.setup;
+    if (mode === 'setup') Module.setup = () => { throw Error('first setup failure'); };
+    else x.rt.now = () => { if (x.rt.inputWatermarks.a === 1) throw Error('construction clock failure'); return 1000; };
+    try { assert.throws(() => begin(x), /failure/); }
+    finally { Module.setup = setup; x.rt.now = () => x.now; }
+    assert.equal(x.rt.state.professionFaithLeader, undefined);
+    assert.equal(x.rt.state.objective.holds.a, undefined);
+    assert.equal(x.rt.state.players.b.sanity, 40);
+    assert.equal(x.rt.inputWatermarks.a, 1);
+    assert.throws(() => x.send('begin', { role: 'pastoral-care:b', holdId: 'live-reuse', seq: 1 }, 'live-reuse'), /Stale input/);
+    // A later observed native watermark rollback cannot lower the private floor.
+    delete x.rt.inputWatermarks.a;
+    const saved = Checkpoint.pack(entry(x.rt)); Checkpoint.validate(saved);
+    assert.equal(saved.state.professionFaithLeader, undefined);
+    assert.deepEqual(saved.faithLeader, { version: 1, completed: [], watermarks: { a: 1 } });
+    x.rt = Checkpoint.unpack(saved, { now: () => x.now }).runtime;
+    for (const id of ['a', 'b', 'c']) x.rt.join(id);
+    const send = (type, payload, commandId) => x.rt.command({ actor: 'a', commandId, generation: x.rt.state.generation, type, payload });
+    assert.equal(x.rt.inputWatermarks.a, 1);
+    assert.throws(() => send('begin', { role: 'pastoral-care:b', holdId: 'restored-reuse', seq: 1 }, 'restored-reuse'), /Stale input/);
+    assert.equal(x.rt.state.objective.holds.a, undefined);
+    const h = { holdId: 'fresh-after-restore', seq: 2 };
+    send('begin', { role: 'pastoral-care:b', ...h }, 'fresh-after-restore');
+    for (const at of [2000, 3000, 4000]) { x.set(at); send('renew', h, `renew-${at}`); }
+    send('confirm', h, 'paid-after-restore');
+    assert.equal(x.rt.state.players.b.sanity, 50);
+    assert.equal(x.rt.state.professionFaithLeader.receipts.length, 1);
+  }));
+
+test('R2 watermark-only checkpoints reject forged receipt and watermark data', () => enabled(() => {
+  const x = rig(), Module = require('./profession-faith-leader.cjs'), setup = Module.setup;
+  Module.setup = () => { throw Error('setup failure'); };
+  try { assert.throws(() => begin(x), /failure/); } finally { Module.setup = setup; }
+  const saved = Checkpoint.pack(entry(x.rt));
+  for (const mutate of [r => { r.faithLeader.watermarks.a = -1; }, r => { r.faithLeader.watermarks.unknown = 1; },
+    r => { r.faithLeader.watermarks.a = Number.MAX_SAFE_INTEGER + 1; }, r => { r.faithLeader.completed.push({ receiptId: 'invented' }); },
+    r => { r.faithLeader.extra = true; }]) {
+    const copy = structuredClone(saved); mutate(copy); assert.throws(() => Checkpoint.validate(copy));
+  }
+}));

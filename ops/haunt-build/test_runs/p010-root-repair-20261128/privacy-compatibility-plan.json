@@ -1,0 +1,24 @@
+{
+  "at": "2026-11-29T00:28:50.337607+00:00",
+  "status": "PROPOSED_AFTER_CURRENT_FROZEN_RECHECK",
+  "finding": "P010-ROOT-SHARED-STATUS-REGRESSION",
+  "actualRun": "server-regression-result.json",
+  "tests": [
+    "status-cleanse-runtime.test.cjs:82",
+    "status-cleanse-runtime.test.cjs:100",
+    "status-cleanse-runtime.test.cjs:119"
+  ],
+  "contractEvidence": [
+    "Existing committed tests explicitly require shared curse/panic target eligibility for D08,D72,D92.",
+    "app.mjs cleanseItemRule reads only subjectType,subjectId,type for teammate eligibility.",
+    "P010-SOL-R1 reproduction uses private fear with raw sourceId/expiry; it must remain absent for unrelated viewers."
+  ],
+  "minimalCorrection": "Retain full player World status records for their subject only. For unrelated viewers project only the previously shared curse/panic eligibility marker {subjectType,subjectId,type}; never expose raw sourceId, record identity, expiresAt or other private metadata. Keep all other player statuses private and public anchor/room effects unchanged. Preserve private care result filtering.",
+  "checks": [
+    "All three unchanged cleanse runtime/HTTP/client rule regressions pass.",
+    "R1 fear remains private before and after care; own recipient keeps full record.",
+    "Shared marker keys are exactly subjectType,subjectId,type; authoritative array unchanged.",
+    "Private care receipt and exact clear metadata never appear to unrelated viewers."
+  ],
+  "scopeLimit": "Shared curse/panic presence is intentionally observable for existing teammate item targeting. Do not claim concealment of that public eligibility or of the stat delta already present in party state. No UI or P91 catalog activation."
+}
