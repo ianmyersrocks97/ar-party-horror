@@ -1,0 +1,274 @@
+{
+  "schema": "haunt-continuation/1",
+  "workspace": "D:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "baselineCommit": "7ff83304edc7cfbc281e8ab06ee69d9b820bee9c",
+  "objectiveStatus": "IN_PROGRESS",
+  "scheduler": {
+    "provider": "T3 application scheduler",
+    "id": "scheduled-task:command:mcp:71cb44de-559b-4935-8562-805f65958a3a:schedule-task:haunt-full-roster-continuation-20261121",
+    "threadId": "9c74d05e-accc-4a44-9c39-0a2a0d08a2ec",
+    "enabled": true,
+    "everyMs": 1200000,
+    "firstNextRunAt": "2026-11-22T01:33:36.028Z",
+    "nextRunAt": "2026-11-22T07:14:05.473Z",
+    "observedLastRunStatus": "succeeded"
+  },
+  "targets": {
+    "preview": "http://127.0.0.1:3222/sandbox/content/",
+    "mapper": "http://127.0.0.1:61469/map",
+    "publicRelease": "https://mominc.online/download/haunt/",
+    "deployment": "APPROVAL_BLOCKED; local candidate only, no persistent preview restart or public release attempted",
+    "permittedVerification": "Owned ephemeral port0 servers, headless mobile browser, injected-clock unit/integration/replay"
+  },
+  "workspaceDecision": "Ian said he cannot switch. Continue the confirmed branch using exclusive owned-file lanes and serialized root integration; do not ask him to rebind.",
+  "baseline": {
+    "tests": 308,
+    "passed": 308,
+    "evidence": "ops/haunt-build/test_runs/baseline-MCiRgE/summary.json",
+    "scope": "Frozen previous engine/scene/sandbox/content regression; not full roster coverage"
+  },
+  "lastBrowserEvidence": "ops/haunt-build/test_runs/queen-commit-phone-1muo0L/result.json",
+  "next": [
+    "Commit accepted D56consumer and run actual committed regression plus20 emulatedphone journeys.",
+    "Repair H010snapshot purity residual then independently retest and integrate Dracula actualconsumer.",
+    "Repair I010complete nine-family sourcecontract; P009realbreather consumer and nextprofession entry remain pending."
+  ],
+  "reviewBlocker": "ENV_BLOCKED: all three bounded Grok attempts produced no usable review, including no-tools inline retry. See reviews/grok-environment-blocker.json. Fix provider before retry; no invented reviewer acceptance.",
+  "preciseSourceBlockers": [
+    "280 active S/E/COM item IDs lack detailed effects in available source masters.",
+    "D04 full-rosary completion count undefined; per-decade behavior exists.",
+    "P10 battery consumer absent; P9 investigation and D211 patrol require autonomous route consumer.",
+    "H3 fixture FREE-state/per-helper thaw guards repaired and committed283f028; source-backed phase/vent/door producers remain pending. Thaw numeric duration is source-unset.",
+    "Tribute R1/R2 clear predicates,30-60s breather endpoint, false-offering replacement sourcing and2s-vs-10s fell conflict unresolved.",
+    "H10-03 generic2s stun vs3s continuous core hold conflict remains. H10-02 typed source predicates are implemented and independently reviewed, but actual capture/down producers remain pending. The optional D261 H10-03 lab consumer has scoped Sol acceptance and is committed; physical AR remains pending.",
+    "D78 actual external physical-room entry and D163 mirror/window geometry are pending consumers. Unquantified secondary ward effects remain narrowly source-blocked.",
+    "Full haunt progression, physical AR alignment, public deployment and Grok acceptance are not verified."
+  ],
+  "safety": "Preserve unrelated dirty host/phone/mapper/reconstruction files. No git add -A. Reconcile lease owner/task identity before recovery; do not cancel productive workers or unknown processes. Stop this scheduler when no independent eligible work remains and every remaining ID has a precise escalated blocker.",
+  "updatedAt": "2026-11-22T08:53:39.354835+00:00",
+  "queue": {
+    "schema": "haunt-promotion/2",
+    "migrationBackup": "ops/haunt-build/queue-before-v2-20261122T012753Z.sqlite3",
+    "perEntryProofs": 0,
+    "note": "Actual v2 queue migrated, canonical coverage bootstrapped, strict reviewed git/log receipts gate promotion; registry presence does not mint proof."
+  },
+  "verifiedRuns": [
+    {
+      "scope": "Stable current content semantics and integration",
+      "tests": 356,
+      "passed": 356,
+      "evidence": "ops/haunt-build/test_runs/candidate-semantic-Ltuu38/result.json"
+    },
+    {
+      "scope": "Stable core engine/scene/sandbox regression",
+      "tests": 87,
+      "passed": 87,
+      "evidence": "ops/haunt-build/test_runs/candidate-core-UlPG5E/result.json"
+    },
+    {
+      "scope": "Emulated390px phone ward journeys in both room layouts plus two-participant alarm",
+      "tests": 3,
+      "passed": 3,
+      "evidence": "ops/haunt-build/test_runs/ward-phone-gJpUc1/result.json"
+    },
+    {
+      "scope": "Independent Sol ward focused suite plus three extra migration probes",
+      "tests": 56,
+      "passed": 56,
+      "evidence": "ops/haunt-build/reviews/sol-ward-integration-review.json"
+    },
+    {
+      "scope": "Updated HTTP roster counts and all class/scenario support/reconnect matrix",
+      "tests": 18,
+      "passed": 18,
+      "evidence": "ops/haunt-build/test_runs/robot-fixtures-XeNXC4/result.json"
+    },
+    {
+      "scope": "Robot source module, actual command runtime and both emulated 390px phone layouts at committed candidate.",
+      "tests": 46,
+      "passed": 46,
+      "evidence": "ops/haunt-build/test_runs/robot-commit-smoke-JS9OHt/result.json",
+      "commit": "cc96384441f6d815d166b15b69fe8a19e8ee5bb5"
+    },
+    {
+      "scope": "All tracked committed content nonbrowser tests; unimported in-progress P006 and I007 excluded",
+      "tests": 491,
+      "passed": 491,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/web-tattoo-commit-semantic-dYmwSz/result.json",
+      "sha256": "aaa8ccc037e79cd8565d2a2bd1935cbafb12fcc28e1e0089c12acc393a0c3df2",
+      "sourceChanges": []
+    },
+    {
+      "scope": "Both390px room layouts: private P005 warning and exact legacyH3/H4 limits plus ordinaryH3-03 start",
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/web-tattoo-commit-phone-PzQhbN/result.json",
+      "sha256": "2f89e4bed8597c82437c19d34ca9b9f9bfe341e7b1f614dc1fed7a51b268053b",
+      "sourceChanges": []
+    },
+    {
+      "scope": "All committed tracked content nonbrowser tests; unimported I007 excluded",
+      "tests": 514,
+      "passed": 514,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/hunter-commit-semantic-CreYNu/result.json",
+      "sha256": "441ba7740c2a2fbcd6af4ac9c74932dd5be4ef81113b99220bc72cb77b61ca96",
+      "sourceChanges": [],
+      "commit": "36a00a96f386b9c1a0a02fbbbf8308a95b68236f"
+    },
+    {
+      "scope": "Emulated390px both rooms: Hunter T1/T2, existing Tattoo warning and exact scenario limits/ordinary Moult start",
+      "tests": 8,
+      "passed": 8,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/hunter-commit-phone-qQDNCN/result.json",
+      "sha256": "53866551df7d9329743c7ba9507b6066ed7c12e69dca8446ffbd844d909765b5",
+      "sourceChanges": [],
+      "commit": "36a00a96f386b9c1a0a02fbbbf8308a95b68236f"
+    },
+    {
+      "scope": "All committed tracked content nonbrowser tests; unimported isolated modules excluded",
+      "tests": 527,
+      "passed": 527,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/programmer-commit-semantic-Bw9Avu/result.json",
+      "sha256": "9dceb51908b49c13c972420938a25c41e6c860259bfa0ab60a91b1f85c5ef37b",
+      "sourceChanges": [],
+      "commit": "7bd0d39077c5da0e405d5db3e30dd7509b1779c6"
+    },
+    {
+      "scope": "Emulated 390px both rooms: Programmer, Hunter, Tattoo warning, scenario limits and ordinary Moult start",
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/programmer-commit-phone-n95Wwl/result.json",
+      "sha256": "d1d33fb47f013316b22a0e14d6f7cd27b4d43e2b68417c9e8645ccf172320f4f",
+      "sourceChanges": [],
+      "commit": "7bd0d39077c5da0e405d5db3e30dd7509b1779c6"
+    },
+    {
+      "scope": "All committed tracked content nonbrowser tests; unimported isolated modules excluded",
+      "tests": 564,
+      "passed": 564,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/spatial-final-commit-semantic-PrFz84/result.json",
+      "sha256": "dec3bb87cb24c702bbbcfa74a29dbf9c5478461aa176d6ad81be2158172fd677",
+      "sourceChanges": [],
+      "commit": "ea63016e2c5111b54643fd59a84c155520447317"
+    },
+    {
+      "scope": "Both390px rooms: spatial items, Programmer, Hunter, Tattoo warning and scenario limits",
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/spatial-final-commit-phone-UO3zKB/result.json",
+      "sha256": "ac1b48e8a2c2e2989e633fc06880c845497141535dbed64270fd1f14257b416e",
+      "sourceChanges": [],
+      "commit": "ea63016e2c5111b54643fd59a84c155520447317"
+    },
+    {
+      "scope": "600 nonbrowser and29 legacy browser checks",
+      "tests": 629,
+      "passed": 629,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/player-support-commit-semantic-ZN4NBU/result.json",
+      "sha256": "15658b831138a68b685e9eaa985b35ac7afa31cef9ed1e1128b45f88011624ae",
+      "sourceChanges": [],
+      "commit": "1925aef6dbd7154d79070fe49889888c25883c72"
+    },
+    {
+      "scope": "14 emulated390px phone checks across both room layouts; not physicalphone",
+      "tests": 14,
+      "passed": 14,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/player-support-commit-phone-SUMVZf/result.json",
+      "sha256": "07d8a2a15f2a62ed173a96d4e4bb3b1ea4306d20b5a99db4bfad1e45bccf2426",
+      "sourceChanges": [],
+      "commit": "1925aef6dbd7154d79070fe49889888c25883c72"
+    },
+    {
+      "scope": "All committed tracked content nonbrowser tests; isolated unimported Queen/D56 excluded",
+      "tests": 635,
+      "passed": 635,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/fisherman-commit-semantic-rrjAUf/result.json",
+      "sha256": "d5045d6f4397a68322f47207ec47ba274aac6e95efec48e0959d4c52ae0189cd",
+      "sourceChanges": [],
+      "commit": "9f66ad825ebefaf6e9d3cb397d92e442134805b0"
+    },
+    {
+      "scope": "Both390px phone layouts: Fisherman, player support, spatial items, Programmer, Hunter, Tattoo and scenario limits; emulated, not physical phone",
+      "tests": 16,
+      "passed": 16,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/fisherman-commit-phone-pib6db/result.json",
+      "sha256": "0979e373817de1a4b61967ab5e7bc6c24b594f925f39d0b066638d83d6dc191c",
+      "sourceChanges": [],
+      "commit": "9f66ad825ebefaf6e9d3cb397d92e442134805b0"
+    },
+    {
+      "scope": "All committed content nonbrowser tests; isolated unimported D56/Therapist excluded",
+      "tests": 689,
+      "passed": 689,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/queen-commit-semantic-cu0Hq3/result.json",
+      "sha256": "db72802df21e4f2f9c28412484c9b15439c5b0fc6dede18ecdb91181bd62f95b",
+      "sourceChanges": [],
+      "commit": "591ab7ae9226940f48780786426a901da78760bd"
+    },
+    {
+      "scope": "Both390px room layouts: Queen and existing Fisherman, support, spatial, Programmer, Hunter, Tattoo and scenario-limit browser journeys; emulated phone",
+      "tests": 18,
+      "passed": 18,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/queen-commit-phone-1muo0L/result.json",
+      "sha256": "e85625eb2e379e071f33381d75fdcf9d63dc5ec9e02aa352131400ef761c4409",
+      "sourceChanges": [],
+      "commit": "591ab7ae9226940f48780786426a901da78760bd"
+    }
+  ],
+  "observedRuns": [
+    {
+      "scope": "Broad content including legacy browser journeys",
+      "tests": 383,
+      "passed": 383,
+      "status": "SOURCE_CHANGED",
+      "evidence": "ops/haunt-build/test_runs/candidate-content-cnRTwP/result.json",
+      "reason": "Only world-runtime.test.cjs expected anchor corrected hall-fork to spine during execution. No gameplay/UI changed; stable356semantic and Sol53 focused runs verify final assertion."
+    },
+    {
+      "scope": "Contentregressionincludingoldcooperativebrowserjourneys",
+      "tests": 381,
+      "passed": 381,
+      "status": "SOURCE_CHANGED",
+      "evidence": "ops/haunt-build/test_runs/information-regression-Eyn8kL/result.json",
+      "reason": "Onlyindependentrobotmoduleandtestchanged;P004dependenciesstable."
+    },
+    {
+      "scope": "Broad robot content regression including legacy browsers",
+      "tests": 420,
+      "passed": 417,
+      "failed": 3,
+      "status": "FAIL",
+      "evidence": "ops/haunt-build/test_runs/robot-regression-QZg1p9/result.json",
+      "reason": "Three old count/party fixtures; corrected fixtures passed18/18 in robot-fixtures-XeNXC4. Independent review separately found three real robot runtime defects under repair."
+    }
+  ],
+  "diagnosisNote": "Nemotron world/web harness output remains incomplete/unvalidated; see reviews/nemotron-world-web-harness-status.json. Root and Sol actual reproductions plus Terra repairs are trusted separately; no fabricated Nemotron acceptance.",
+  "activeWorkers": {
+    "root": "D56 consumer integration after verified Queen commit",
+    "Terra": "H010 isolated Dracula author",
+    "Luna": "I010 isolated crossing ward author",
+    "Sol": "Independent source/runtime review as authors freeze"
+  },
+  "evidencePreservation": "ops/haunt-build/test_runs/robot-evidence-20261122/summary.json",
+  "lastCommittedCandidate": "9f66ad825ebefaf6e9d3cb397d92e442134805b0",
+  "workingBatch": {
+    "id": "H009",
+    "state": "QUEEN_CALLBACK_V2_INDEPENDENT_RETEST_PENDING",
+    "evidence": "ops/haunt-build/reviews/root-queen-integration.json"
+  }
+}

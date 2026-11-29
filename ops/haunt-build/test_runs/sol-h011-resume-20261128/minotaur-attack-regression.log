@@ -1,0 +1,44 @@
+✔ calf charge that is not sidestepped hits for the calf damage (TR.resolveCalfSidestep TOO_LATE) (9.2475ms)
+✔ calf sidestep: too early turns it, last moment stumbles it, neither hurts (3.4916ms)
+✔ Minotaur charge: unsidestepped hit is 50 (DRAFT); sidestep at the last moment stumbles him; too early only turns him (27.3571ms)
+✔ same seed, same script: attack events are byte-identical across runs (46.9971ms)
+✔ downed players cannot be hit again; a party that never dodges loses (5.1907ms)
+✔ STOP freezes attacks and cancels pending ones; they do not land after resume (2.4322ms)
+✔ a stopGeneration bump alone cancels pending charges and refuses a late sidestep (1.4672ms)
+✔ strike: validated command applies base damage 20 through TR.damageCreature (4.8227ms)
+✔ strike rejects: wrong phase, out-of-wave, unknown, dead, out of range, downed striker, cooldown (22.6848ms)
+✔ WIN overlay state: COMPLETE snapshot is the same for every phone (17.576ms)
+✔ LOSE overlay state: FAILED snapshot, everyone downed, nothing more accepted (2.9676ms)
+✔ reset after WIN and after LOSE returns to a clean LOBBY that can run again (20.9031ms)
+✔ STOP during a held delivery cancels the hold; the old channel cannot finish afterwards (1.6946ms)
+✔ STOP during a thread-lay hold cancels it; the thread is not laid until a fresh hold completes (20.3236ms)
+✔ STOP after a reconnect still latches: generation +1, channel gone, old commands refused (1.3228ms)
+✔ duplicate commandId replays the first result; a different id out of order is judged on its own (4.2525ms)
+✔ stale channel and stale stopGeneration are refused (1.2897ms)
+✔ begin and the final-room open (start) are host-only (0.4191ms)
+✔ private snapshot: one phone never sees another phone's private fields (1.4334ms)
+✔ regression: sidestep after the charging calf was struck dead fails cleanly, never throws (1.2183ms)
+dispatch failed for p1 begin: Error: boom
+    at dev.haunt.dispatch (C:\AR-Party-Horror\gameplay-dev\minotaur\haunt-p1.test.js:425:38)
+    at WebSocket.<anonymous> (C:\AR-Party-Horror\gameplay-dev\minotaur\server.js:282:32)
+    at WebSocket.emit (node:events:509:28)
+    at Receiver.receiverOnMessage (C:\AR-Party-Horror\host\node_modules\ws\lib\websocket.js:1239:20)
+    at Receiver.emit (node:events:509:28)
+    at Receiver.dataMessage (C:\AR-Party-Horror\host\node_modules\ws\lib\receiver.js:633:14)
+    at Receiver.getData (C:\AR-Party-Horror\host\node_modules\ws\lib\receiver.js:532:10)
+    at Receiver.startLoop (C:\AR-Party-Horror\host\node_modules\ws\lib\receiver.js:190:16)
+    at Receiver._write (C:\AR-Party-Horror\host\node_modules\ws\lib\receiver.js:117:10)
+    at writeOrBuffer (node:internal/streams/writable:570:12)
+✔ a throwing dispatch gets an INTERNAL error frame and the LAN server keeps serving (181.8153ms)
+✔ R3: a dodged series still triggers the 12 s cooldown; charges never run back to back (40.3496ms)
+✔ no chain while he is stunned: a LAST_MOMENT dodge ends the series and TR agrees he is stunned (6.0542ms)
+✔ Minotaur charges need a straight lane: nobody within MINOTAUR_LANE_HOPS means no charge (5.3523ms)
+✔ a replayed commandId after checkpoint -> restore does not apply twice (6.5245ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 520.2053

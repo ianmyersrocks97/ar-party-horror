@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "node",
+    "--test",
+    "gameplay-dev/minotaur/haunt-p1.test.js"
+  ],
+  "cwd": "C:\\AR-Party-Horror",
+  "startedAt": "2026-11-29T00:05:30.670659+00:00",
+  "finishedAt": "2026-11-29T00:05:31.240380+00:00",
+  "exitCode": 0,
+  "logSha256": "1aadc3955cb379aa84d424a017dd8f050f027a36bffd94b6e6d2eec36b86b7e1",
+  "summary": []
+}

@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "rg",
+    "-n",
+    "COM-84|COM84|C-45|fire.?torch|fire.?hammer",
+    "gameplay-dev/minotaur",
+    "gameplay-dev/minotaur-scene/sandbox/content",
+    "sim",
+    "--glob",
+    "*.js",
+    "--glob",
+    "*.cjs",
+    "--glob",
+    "*.json",
+    "--glob",
+    "!dressing/**"
+  ],
+  "cwd": "C:\\AR-Party-Horror",
+  "exitCode": 0,
+  "at": "2026-11-29T00:04:09.393396+00:00",
+  "logSha256": "4d0429c21d81f1c2bfac12e5ac3cfa8630906982d117850bcbc4730e792d61c7"
+}

@@ -1,0 +1,14 @@
+{
+  "observedAt": "2026-11-29T00:01:31.888533+00:00",
+  "nativeInventory": [
+    "/root running"
+  ],
+  "t3ThreadId": "9c74d05e-accc-4a44-9c39-0a2a0d08a2ec",
+  "pendingBackgroundTasks": [],
+  "oldI011Worker": "/root/items_lane",
+  "oldI011Terminal": "Prior Luna usage-limit error; no author receipt. Native inventory no longer includes worker and T3 parent reports no background tasks.",
+  "replacementBasis": "Actual native and T3 inventories inspected once before replacement, not expired lease alone.",
+  "pathsPreserved": "before-hashes.json",
+  "workspace": "C:/AR-Party-Horror",
+  "oldWorkspace": "D:/AR-Party-Horror is no longer the checkout"
+}

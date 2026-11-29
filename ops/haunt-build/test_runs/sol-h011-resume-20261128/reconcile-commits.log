@@ -1,0 +1,56 @@
+c0f88b3 Add simulated Dracula mirror ritual (H6-01 D01/D02) with saved contributions
+ .../minotaur-scene/sandbox/content/app.mjs         |   4 +-
+ .../minotaur-scene/sandbox/content/catalog.cjs     |   8 +-
+ .../sandbox/content/crossing-ward-runtime.test.cjs |   4 +-
+ .../sandbox/content/dracula-mirror-ritual.cjs      |  65 ++++++
+ .../sandbox/content/dracula-mirror-ritual.json     |  10 +
+ .../sandbox/content/dracula-mirror-ritual.test.cjs |  34 +++
+ .../sandbox/content/dracula-mirror-runtime.cjs     |  24 +++
+ .../content/dracula-mirror-runtime.test.cjs        |  12 ++
+ .../sandbox/content/garment-ward-runtime.test.cjs  |   4 +-
+ .../minotaur-scene/sandbox/content/http.test.cjs   |   2 +-
+ .../content/player-support-runtime.test.cjs        |   4 +-
+ .../sandbox/content/roster-http.test.cjs           |   2 +-
+ .../minotaur-scene/sandbox/content/runtime.cjs     |  36 ++--
+ .../sandbox/content/runtime.test.cjs               |   4 +-
+ .../sandbox/content/session-checkpoints.cjs        |   6 +-
+ .../sandbox/content/spatial-items-runtime.test.cjs |   6 +-
+ .../content/status-cleanse-runtime.test.cjs        |   4 +-
+ .../minotaur-scene/sandbox/content/storage.cjs     |   2 +-
+ .../sandbox/content/storage.test.cjs               |   6 +-
+ .../sandbox/content/support-items.test.cjs         |   6 +-
+ .../sandbox/content/truth-reveal-runtime.test.cjs  |   4 +-
+ .../sandbox/content/world-runtime.cjs              |   3 +
+ ops/haunt-build/dracula-mirror-lane.json           |  13 ++
+ ...10-actual-consumer-review-routing-20261122.json |  35 ++++
+ .../h010-actual-consumer-routing-20261122.json     |  34 +++
+ ops/haunt-build/reviews/h010-author-routing.json   |  36 ++++
+ .../h010-consumer-design-routing-20261122.json     |  27 +++
+ ...010-consumer-prerequisite-routing-20261122.json |  27 +++
+ .../reviews/h010-independent-review-routing.json   |  36 ++++
+ .../h010-prerequisite-review-routing-20261122.json |  27 +++
+ .../h010-purity-repair-routing-20261122.json       |  31 +++
+ .../h010-purity-retest-routing-20261122.json       |  31 +++
+ .../reviews/h010-repair-routing-20261122.json      |  31 +++
+ .../reviews/h010-retest-routing-20261122.json      |  31 +++
+ .../h010-source-contract-routing-20261122.json     |  34 +++
+ .../reviews/sol-dracula-mirror-retest-v2.json      | 214 +++++++++++++++++++
+ .../reviews/sol-dracula-mirror-retest.json         | 223 ++++++++++++++++++++
+ .../reviews/sol-dracula-mirror-review.json         | 232 +++++++++++++++++++++
+ .../reviews/sol-dracula-prerequisite-review.json   | 232 +++++++++++++++++++++
+ .../reviews/terra-dracula-actual-consumer.json     | 119 +++++++++++
+ .../reviews/terra-dracula-consumer-contract.json   |  70 +++++++
+ .../terra-dracula-consumer-prerequisite.json       |  86 ++++++++
+ .../reviews/terra-dracula-mirror-author.json       |  38 ++++
+ .../reviews/terra-dracula-mirror-repair-v2.json    |  66 ++++++
+ .../reviews/terra-dracula-mirror-repair.json       |  41 ++++
+ 45 files changed, 1917 insertions(+), 47 deletions(-)
+bb8eda7 Add DEV capture/scare producers with YouTuber, Photographer, Comedian passives
+ .../sandbox/content/profession-event-hooks.cjs     |  56 +++++++++++
+ .../content/profession-event-hooks.test.cjs        | 106 +++++++++++++++++++++
+ .../sandbox/content/profession-reg5.test.cjs       |  13 ++-
+ .../sandbox/content/profession-tiers-batch5.json   |  18 ++--
+ .../minotaur-scene/sandbox/content/runtime.cjs     |   2 +-
+ .../sandbox/content/world-runtime.cjs              |  15 ++-
+ .../sandbox/content/world-runtime.test.cjs         |   2 +-
+ 7 files changed, 196 insertions(+), 16 deletions(-)

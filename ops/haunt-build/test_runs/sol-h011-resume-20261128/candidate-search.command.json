@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "rg",
+    "-n",
+    "H0Thread|pharaoh|H8-02|gates-down|h0-thread-escape",
+    "gameplay-dev/minotaur",
+    "gameplay-dev/minotaur-scene/sandbox/content",
+    "--glob",
+    "*.js",
+    "--glob",
+    "*.cjs",
+    "--glob",
+    "*.json",
+    "--glob",
+    "!dressing/**"
+  ],
+  "cwd": "C:\\AR-Party-Horror",
+  "exitCode": 1,
+  "at": "2026-11-29T00:04:09.315684+00:00",
+  "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

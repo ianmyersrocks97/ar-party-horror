@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "git",
+    "status",
+    "--porcelain=v1"
+  ],
+  "cwd": "C:\\AR-Party-Horror",
+  "exitCode": 0,
+  "logSha256": "743f24e80d8138d9449738aee7e69b14a367644562a64e41e31389fc8ea35b74"
+}

@@ -1,0 +1,56 @@
+{
+  "pass": true,
+  "groups": 4,
+  "results": [
+    {
+      "room": "minotaur-room-a",
+      "definitionId": "campaign.tribute-is-due.draft",
+      "outcome": "COMPLETE",
+      "phases": [
+        "PREP",
+        "R1",
+        "BREATHER_1",
+        "R2",
+        "BREATHER_2",
+        "R3",
+        "COMPLETE"
+      ],
+      "tributes": 10,
+      "thread": {
+        "laid": true,
+        "carriedBy": null,
+        "nodeId": "hall",
+        "exitNodeId": "hall",
+        "layingMs": 0
+      },
+      "logSha256": "a90af9c01eacba075204b62bb6feb9306083ed14da5a9439c2c67e4505fada25",
+      "scope": "existing simulated Tribute Is Due loop, not H0-01 all-living exit source acceptance"
+    },
+    {
+      "room": "minotaur-room-b",
+      "definitionId": "campaign.tribute-is-due.draft",
+      "outcome": "COMPLETE",
+      "phases": [
+        "PREP",
+        "R1",
+        "BREATHER_1",
+        "R2",
+        "BREATHER_2",
+        "R3",
+        "COMPLETE"
+      ],
+      "tributes": 10,
+      "thread": {
+        "laid": true,
+        "carriedBy": null,
+        "nodeId": "hall",
+        "exitNodeId": "hall",
+        "layingMs": 0
+      },
+      "logSha256": "a90af9c01eacba075204b62bb6feb9306083ed14da5a9439c2c67e4505fada25",
+      "scope": "existing simulated Tribute Is Due loop, not H0-01 all-living exit source acceptance"
+    }
+  ],
+  "h1002Public": false,
+  "c006AndroidProofReceipt": false
+}

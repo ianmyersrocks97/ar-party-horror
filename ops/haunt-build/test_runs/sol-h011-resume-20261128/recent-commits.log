@@ -1,0 +1,15 @@
+2cc1bea Record resumed Minotaur and content verification
+cf8dbf3 Repair moved HAUNT launcher and reconcile native P2 checkpoint
+8ec017e P2 checkpoint: native recovery + APK, stopped at owner phone-test gate
+4430a57 P2D: Socket.IO native transport on the Minotaur server (same frames, same authoritative haunt)
+64af451 Checkpoint: P1 done, awaiting browser-device run
+a038dce P0 branch map + A1-A3 locks; P1 browser Minotaur attacks and strike boundary
+640a44a Inspection: record test evidence
+78e0aab Inspection: inherit test results across docs/evidence-only commits; scope dirty check to tested paths
+c93f465 Add HAUNT engineering inspection portal: generator, packets, config
+cf47acb Checkpoint: Minotaur haunt game-night ready, awaiting real-phone test
+ff8db0c Make the Minotaur haunt game-night ready: rejoin, grace lose, phone UI
+152bfea Add full Minotaur haunt loop: lobby to finale, win/lose, reset
+40ea143 Add seeded Minotaur brain v1 and optional engine brain hook
+c7a33e4 Tag item records with a role: usable, ambiance or hazard-cover (Ian)
+1671543 Correct tier counts in haunt checkpoint

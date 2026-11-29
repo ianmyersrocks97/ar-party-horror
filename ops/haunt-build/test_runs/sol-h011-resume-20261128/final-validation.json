@@ -1,0 +1,57 @@
+{
+  "at": "2026-11-29T00:09:09.677787+00:00",
+  "sourceRowsValidated": [
+    {
+      "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+      "rowsChecked": 19,
+      "sha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb"
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-11-animation-authoring-fleshed-20261110.md",
+      "rowsChecked": 1,
+      "sha256": "e1f5628ada691f99fc625ac7ec0fd85619fe04bf5a95a28cbccdb45ee2b89b69"
+    },
+    {
+      "path": "sim/part2/hidden_files/decisions-20261110-user-locks.md",
+      "rowsChecked": 2,
+      "sha256": "6774c3c0a11b58d4470d70a093b4c0475baaab90cf8cb2f20e0e7e637a023d6b"
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-17-small-locks-bundle-20261110.md",
+      "rowsChecked": 6,
+      "sha256": "ee3a38ac72acfa1f9f85a0e5e5d4401ee5004031b8d48e5a2e828fea7741d94c"
+    },
+    {
+      "path": "gameplay-dev/full-roster-20261121/Horror Assets Full List.md",
+      "rowsChecked": 2,
+      "sha256": "fd255894ee376fda6a69d94927a91e7e6d4d41ffc4da36f941c9123a094d95cf"
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+      "rowsChecked": 1,
+      "sha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-07-haunt-recipe-minotaur-fleshed-20261110.md",
+      "rowsChecked": 5,
+      "sha256": "9c2f5afa1502c37cb264eacd75da6ca94f0549dd3d5938292510a3dcfed99052"
+    }
+  ],
+  "futureAuthorPathsCurrentlyAbsent": true,
+  "inputChanges": [
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs",
+      "before": "ef503d3a2f8a25ab594233340311c8f6318eb711f82c98b4a706f3460fa47fc6",
+      "after": "45cbf623a4b4fb7beb9d917178e1e1b7b6aa73cb246bd36b4e84991de58081d7"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs",
+      "before": "e44c172cbb991aa660ee2e65ded082afccd1ef58cf7e04525d1da94684645193",
+      "after": "8d34e5fc7da22b3586da4bfef6034ae2bdf984e771447011d7e3289d9bb49cc6"
+    }
+  ],
+  "head": "2cc1bea59a2fc9da21af34af2ccfec305a77a419",
+  "reviewSha256": "c864738bd59a85bc1d2aeed2e1b73b24ddd380cb2a85530539cc701a77939cf9",
+  "reviewBytes": 55619,
+  "scope": "Only review JSON and owned test-run directory were written by this agent; no source changes or public acceptance."
+}

@@ -1,0 +1,58 @@
+[
+  {
+    "argv": [
+      "node",
+      "--test",
+      "gameplay-dev/minotaur/haunt-p1.test.js"
+    ],
+    "cwd": "C:\\AR-Party-Horror",
+    "startedAt": "2026-11-29T00:05:30.670659+00:00",
+    "finishedAt": "2026-11-29T00:05:31.240380+00:00",
+    "exitCode": 0,
+    "logSha256": "1aadc3955cb379aa84d424a017dd8f050f027a36bffd94b6e6d2eec36b86b7e1",
+    "summary": [],
+    "counts": {
+      "tests": 25,
+      "pass": 25,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    }
+  },
+  {
+    "argv": [
+      "node",
+      "--test",
+      "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-event-hooks.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs"
+    ],
+    "cwd": "C:\\AR-Party-Horror",
+    "startedAt": "2026-11-29T00:05:31.240380+00:00",
+    "finishedAt": "2026-11-29T00:05:32.673571+00:00",
+    "exitCode": 0,
+    "logSha256": "81e8411c40e25007844a1d1c2427ffab068e275dba8f794c2c45d8776a52fb7e",
+    "summary": [],
+    "counts": {
+      "tests": 115,
+      "pass": 115,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    }
+  },
+  {
+    "argv": [
+      "node",
+      "ops/haunt-build/test_runs/sol-h011-resume-20261128/reconciliation-probe.cjs"
+    ],
+    "cwd": "C:\\AR-Party-Horror",
+    "startedAt": "2026-11-29T00:05:32.674092+00:00",
+    "finishedAt": "2026-11-29T00:05:32.874697+00:00",
+    "exitCode": 0,
+    "logSha256": "a12541dc3eb20a0a9a8720a8b7c12e3cf000760235f342b62d87a5a3cb0291e0",
+    "summary": [],
+    "counts": {}
+  }
+]

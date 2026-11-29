@@ -10,4 +10,4 @@ title: Current build
 - Test outcomes for this revision: see `TEST_RESULTS.json`. Older results retain their tested revision and date.
 - Physical-device acceptance: not recorded. Emulator and browser results do not satisfy the native gate.
 - Public release: not updated. Current work is local.
-- The earlier full-roster scheduler remains disabled.
+- Ian explicitly resumed independent full-roster implementation on 28 Nov. Item and profession candidates remain gated; current schedule enablement is not inferred from its old timestamps.

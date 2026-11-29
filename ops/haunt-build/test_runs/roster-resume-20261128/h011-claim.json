@@ -1,0 +1,16 @@
+{
+  "id": "H-011-pharaoh-fire-contact",
+  "revision": "6f04f174942e47edd6aa656ffdc593b4edf026faeb70c3b97b82874be64b328b",
+  "contract": "haunt-build/1",
+  "stream": "H011fire",
+  "entries": "[\"finale:H8-02\"]",
+  "deps": "[]",
+  "owned_paths": "[\"gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.json\",\"gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.test.cjs\",\"ops/haunt-build/reviews/luna-pharaoh-fire-contact-author.json\"]",
+  "state": "CLAIMED",
+  "reason": "Sol exact contract sol-h011-resume-source-contract-20261128.json supports isolated DRAFT three-current-distinct-fire clause. No invented duration/solo adaptation; real weapon/contact producer, UI and Grok review pending. H013 split archived; no existing live owner.",
+  "owner": "luna:H011-fire-20261128",
+  "lease_until": 1795912888.7976117,
+  "attempts": 1,
+  "evidence": "[]",
+  "updated": 1795911088.7976117
+}

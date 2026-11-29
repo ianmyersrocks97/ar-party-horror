@@ -1,0 +1,22 @@
+{
+  "ops/haunt-build/catalog_manifest.json": "52ef590ec5594e00f474ba4f6e2956484248e7d6bf2276cb2bbf04f76fe4575b",
+  "ops/haunt-build/test_runs/roster-resume-20261128/queue-before.json": "6691091d5f5cbf5981df7b2189c2ae912c9f8e5d169bcce99e32006bd72dc48b",
+  "ops/haunt-build/reviews/terra-h011-source-selection.json": "6e04fd1d23d1006289b9fc54c856028991c05f6a567ced9216c4994e3eadcf18",
+  "ops/haunt-build/reviews/sol-next-haunt-source-selection.json": "664a4354c3f41eacbe01be5b5cb5c0f7bb39c004dca53ef6804ba166223e93ce",
+  "ops/haunt-build/test_runs/roster-resume-20261128/routing.json": "2b2e5a20276441e38f96eec53ebc9fe034acaec009c9aa6cd7ea6bf7b66954f8",
+  "gameplay-dev/minotaur/engine.js": "a00d73d7d546f40d0f47dec78d4bbbb2785991fc76d38667c46566da7c6431fb",
+  "gameplay-dev/minotaur/haunt.js": "e1e5e20740d18179355dad2c315cac51e05dfdf575a90aac4f29ff5f66d470f4",
+  "gameplay-dev/minotaur/haunt-harness.js": "15bf8cd160e3bb9eeaf7b9464eff39febb90c54decb64f46a05fe0c63c06657b",
+  "gameplay-dev/minotaur/haunt-p1.test.js": "6508abb1ce1abf15d9f8d33f56649025fcb86f003c955f56bebff165818d057c",
+  "gameplay-dev/minotaur/server.js": "6b7a934521c7126f64e67a5949460a37a48176389e80e82965c9ac6f26a8879c",
+  "gameplay-dev/minotaur/brain.js": "7b15c2d85a3bf54d530310df1d98952e9ca58c17a193344bbcbacbadde91705f",
+  "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "45cbf623a4b4fb7beb9d917178e1e1b7b6aa73cb246bd36b4e84991de58081d7",
+  "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "8d34e5fc7da22b3586da4bfef6034ae2bdf984e771447011d7e3289d9bb49cc6",
+  "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "4842b3bb7b6ce3e5483bef20b6e5493ba344f34db675baf1a501df8e704bc094",
+  "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-event-hooks.cjs": "4317863f26657aa59f242cce0bdca161d2ed976fbeb3e55594016ed3d035a6a6",
+  "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.cjs": "58f14f27c2e9ccf5d9dfbdcb70f763317e143b778b4a5eb9be621c6a470bcef7",
+  "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-runtime.cjs": "a0037b452572ae6089f9449a7cce5059fe3107ee5e530909c653b6ed5fdcdfac",
+  "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "e0c94b6791fb34cfcd304b6b900e907c18611cc456209b953ac5371cdb2998e3",
+  "gameplay-dev/minotaur-scene/sandbox/content/full-roster.json": "f1a244ab511a9985d226132de153e4e1b80b7f0cf12a8b28c87f3fed72b05235"
+}

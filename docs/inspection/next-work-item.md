@@ -13,3 +13,5 @@ title: Next work item
 **After the gate:** add the smallest native Minotaur adapter over Socket.IO, covering join, one movement and one offering interaction before expanding gameplay.
 
 **Constraints:** keep ALL-STOP latched, preserve the authoritative server and seeded determinism, and retain the item roles usable, ambiance and hazard-cover.
+
+Independent roster work resumed with Ian's explicit authorization on 28 Nov. The D213/D227 module (`d9e3bb5`) and Faith Leader server foundation (`320478e`) are local gated candidates under contract review; H8-02's isolated fire-contact clause is being authored. The frozen candidate server suite passed 976/976 checks. Exact source bindings and next tasks live in `ops/haunt-build/continuation.json`; this work does not satisfy the native phone gate.

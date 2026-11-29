@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "rg",
+    "-n",
+    "test\\(|require\\(|mkdtemp|writeFile|createServer|listen\\(",
+    "gameplay-dev/minotaur/haunt.test.js",
+    "gameplay-dev/minotaur/haunt-p1.test.js",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-runtime.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-event-hooks.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs"
+  ],
+  "cwd": "C:\\AR-Party-Horror",
+  "exitCode": 0,
+  "at": "2026-11-29T00:04:09.348823+00:00",
+  "logSha256": "522a4388569d50622bec3db752428e0737f6557af2eb09f7d19d50af4e27579a"
+}

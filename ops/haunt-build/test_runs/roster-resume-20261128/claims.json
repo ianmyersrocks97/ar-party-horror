@@ -1,0 +1,34 @@
+{
+  "I011": {
+    "id": "I-011-monster-control",
+    "revision": "b6f6d5e2192ce0b987e110a03c4fe2002c7c86b2b27547cffd95b2f03872f4da",
+    "contract": "haunt-build/1",
+    "stream": "I011control",
+    "entries": "[\"item_rule:D213\",\"item_rule:D227\"]",
+    "deps": "[]",
+    "owned_paths": "[\"gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.json\",\"gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs\",\"ops/haunt-build/reviews/luna-monster-control-author.json\"]",
+    "state": "CLAIMED",
+    "reason": "Native inventory only /root; parent T3 pendingBackgroundTasks=[]; old /root/items_lane terminal usage-limit error, no author receipt. Three partial files preserved in roster-resume-20261128/before-hashes.json. See worker-reconciliation.json.",
+    "owner": "luna:I011-resume-20261128",
+    "lease_until": 1795912291.900336,
+    "attempts": 2,
+    "evidence": "[]",
+    "updated": 1795910491.900336
+  },
+  "P010": {
+    "id": "AUTO-f9f9c385780dbe31e2d3",
+    "revision": "257473055517e40c6eba802010cd02fdda0e7255361e55b5be924443a57580c8",
+    "contract": "haunt-build/1",
+    "stream": "P010faith",
+    "entries": "[\"profession:profession-91\",\"tier:profession-91:1\",\"tier:profession-91:2\",\"tier:profession-91:3\"]",
+    "deps": "[]",
+    "owned_paths": "[\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs\",\"ops/haunt-build/profession-faith-leader-lane.json\",\"ops/haunt-build/reviews/luna-faith-leader-author.json\",\"ops/haunt-build/reviews/root-p010-runtime-20261128.json\"]",
+    "state": "CLAIMED",
+    "reason": "Accepted module 15923ef and later RR-1 repair retained. Root resumes bounded authenticated hold adapter and runtime integration; consumer/UI/save review still required. Prior acceptance evidence archived in p010-before.json; no promotion.",
+    "owner": "root:P010-runtime-20261128",
+    "lease_until": 1795912292.082117,
+    "attempts": 4,
+    "evidence": "[]",
+    "updated": 1795910492.082117
+  }
+}

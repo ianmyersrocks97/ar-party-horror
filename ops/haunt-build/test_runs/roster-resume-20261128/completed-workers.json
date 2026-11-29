@@ -1,0 +1,58 @@
+[
+  {
+    "taskId": "node:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3A14a731ce-939c-49d4-b486-973745d1d8ab",
+    "childThreadId": "thread:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3A14a731ce-939c-49d4-b486-973745d1d8ab",
+    "link": "[Luna I011: finish monster control](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3A14a731ce-939c-49d4-b486-973745d1d8ab)",
+    "childRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%253Adelegate-task%253A14a731ce-939c-49d4-b486-973745d1d8ab:ordinal:1",
+    "childNodeId": "node:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3A14a731ce-939c-49d4-b486-973745d1d8ab",
+    "status": "completed",
+    "workState": "result_available",
+    "hasPendingChildRuns": false,
+    "latestTerminalRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%253Adelegate-task%253A14a731ce-939c-49d4-b486-973745d1d8ab:ordinal:1",
+    "latestTerminalStatus": "completed",
+    "latestTerminalSummary": null,
+    "latestTerminalResultContextTransferId": null,
+    "providerInstanceId": "codex",
+    "model": "gpt-6-luna",
+    "executedModel": "gpt-6-luna",
+    "options": [
+      {
+        "id": "reasoningEffort",
+        "value": "high"
+      }
+    ],
+    "summary": "Completed the I011 isolated author lane in the confirmed checkout and branch. The module now validates source and entity provenance, commits costs and effects atomically, and rejects mismatched saved effects and receipts. Availability remains gated.\n\nThe focused suite passes **11/11**. No runtime consumers or shared files were edited, and I made no commit.\n\n- [Author report](/C:/AR-Party-Horror/ops/haunt-build/reviews/luna-monster-control-author.json)\n- [Implementation](/C:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs) · [metadata](/C:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.json) · [tests](/C:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs)\n- [Raw test log](/C:/AR-Party-Horror/ops/haunt-build/test_runs/i011-resume-20261128/final.tap) · [SHA-256 manifest](/C:/AR-Party-Horror/ops/haunt-build/test_runs/i011-resume-20261128/sha256.json)\n\nD213 and D227 remain DRAFT and unavailable; live World, runtime, UI, catalog, and checkpoint integration remains pending root work.",
+    "resultContextTransferId": "context-transfer:type:subagent_result:source-thread:thread%3Adelegated-task%3Acommand%253Amcp%253Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%253Adelegate-task%253A14a731ce-939c-49d4-b486-973745d1d8ab:target-thread:9c74d05e-accc-4a44-9c39-0a2a0d08a2ec:5b56c03a-669b-4a6a-abde-a2071341ac34",
+    "hasPendingQuestion": false,
+    "pendingApproval": null,
+    "waitTimedOut": false
+  },
+  {
+    "taskId": "node:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3A32859245-eb98-4555-8de0-8020d7f3c6e8",
+    "childThreadId": "thread:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3A32859245-eb98-4555-8de0-8020d7f3c6e8",
+    "link": "[Sol H011: source-ready haunt contract](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3A32859245-eb98-4555-8de0-8020d7f3c6e8)",
+    "childRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%253Adelegate-task%253A32859245-eb98-4555-8de0-8020d7f3c6e8:ordinal:1",
+    "childNodeId": "node:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3A32859245-eb98-4555-8de0-8020d7f3c6e8",
+    "status": "completed",
+    "workState": "result_available",
+    "hasPendingChildRuns": false,
+    "latestTerminalRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%253Adelegate-task%253A32859245-eb98-4555-8de0-8020d7f3c6e8:ordinal:1",
+    "latestTerminalStatus": "completed",
+    "latestTerminalSummary": null,
+    "latestTerminalResultContextTransferId": null,
+    "providerInstanceId": "codex",
+    "model": "gpt-6.1-sol",
+    "executedModel": "gpt-6.1-sol",
+    "options": [
+      {
+        "id": "reasoningEffort",
+        "value": "high"
+      }
+    ],
+    "summary": "[Contract completed](C:/AR-Party-Horror/ops/haunt-build/reviews/sol-h011-resume-source-contract-20261128.json).\n\n- Next: **H8-02 isolated fire-contact producer**, requiring three distinct simultaneous burners; no invented timer.\n- Reconciled newer Minotaur, committed Dracula, and C006. No duplicate H0 work.\n- **140 scoped tests passed**; affected 115 passed again after root changes. Both Minotaur fixtures replayed deterministically.\n- Exact source rows, hashes, ownership, and probes recorded. Gameplay unchanged; no Grok, native, or whole-haunt acceptance claimed.",
+    "resultContextTransferId": "context-transfer:type:subagent_result:source-thread:thread%3Adelegated-task%3Acommand%253Amcp%253Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%253Adelegate-task%253A32859245-eb98-4555-8de0-8020d7f3c6e8:target-thread:9c74d05e-accc-4a44-9c39-0a2a0d08a2ec:caf0abc6-b7a8-4a0e-93a5-ca85894d1ed5",
+    "hasPendingQuestion": false,
+    "pendingApproval": null,
+    "waitTimedOut": false
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "rg",
+    "-n",
+    "DEFINITION_ID|THREAD_|TRIBUTES_TO_WIN|checkProgress|strike|dispatch|module.exports",
+    "gameplay-dev/minotaur/haunt.js"
+  ],
+  "cwd": "C:\\AR-Party-Horror",
+  "exitCode": 0,
+  "at": "2026-11-29T00:04:09.332356+00:00",
+  "logSha256": "92be204b9e61cef53fd1876543ac334cf626b1e67dde736f3cfbc0abba4b56c1"
+}

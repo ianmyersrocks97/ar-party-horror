@@ -1,0 +1,42 @@
+9: * advanceTo/dispatch. Play time (`vt`) only runs in R1/R2/R3 and never while
+23:const DEFINITION_ID = 'campaign.tribute-is-due.draft';
+33:const TRIBUTES_TO_WIN = 10;        // DRAFT L07: 10 true tributes
+38:const THREAD_NODE = 'corner-a';    // DRAFT L07:146: thread spawns at a corner anchor
+40:const THREAD_LAY_MS = 5000;        // PROPOSED: 5 s hold at the exit door
+51:const HAUNT_CMDS = new Set(['begin', 'start', 'pickThread', 'layThread', 'strike', 'sidestep', 'hitMinotaur', 'revive', 'resume']);
+53:// Attack consumers + strike boundary. One object so Ian can tune it in one place.
+64:  STRIKE_COOLDOWN_MS: 1000,        // OPEN: per-player strike cooldown
+65:  STRIKE_RANGE_HOPS: 1,            // OPEN: strike and creature charge reach, in graph hops
+94:      thread: { nodeId: THREAD_NODE, carriedBy: null, laid: false, channel: null },
+97:      attacks: [], atkN: 0, cnodes: {}, nextCreatureAt: 0, chargeReadyAt: 0, strikeAt: {}, seen: new Map(),
+117:    const D = DEFINITION_ID;
+141:      S.eng.dispatch(pid, { type: 'cancel', commandId: `hc-${++S.cmdN}`, stopGeneration: S.eng._state.stopGeneration, channelId: ch.id }, S.vt);
+255:  function checkProgress() {
+259:    else if (ph === 'R3' && trueDelivered() >= TRIBUTES_TO_WIN && S.thread.laid) {
+310:  function strikePool() { // R1: every calf; R2: the current wave only
+388:      const pool = strikePool().map(creatureOf).filter((c) => c.status !== 'DEAD' && !busy.has(c.id) &&
+425:    checkProgress();
+476:        S.camp = CAMP.createCampaign(DEFINITION_ID, 'PROGRESSIVE', {
+514:        if (S.thread.laid || S.thread.carriedBy) return fail('THREAD_TAKEN', 'thread is already carried or laid');
+523:        if (S.thread.carriedBy !== pid) return fail('THREAD_NOT_CARRIED', 'you are not carrying the thread');
+527:        S.thread.channel = { playerId: pid, startedAt: S.vt, completeAt: S.vt + THREAD_LAY_MS };
+532:      case 'strike': { // semantic boundary: the phone (or a debug adapter) names a target, the server decides
+534:        if ((ph !== 'R1' && ph !== 'R2') || !S.tr || S.tr.status !== 'ACTIVE') return fail('WRONG_PHASE', 'nothing to strike right now');
+536:        if (!strikePool().includes(cmd.targetId)) return fail('NOT_IN_WAVE', 'that target is not in the current wave');
+540:        if (S.vt - (S.strikeAt[pid] === undefined ? -Infinity : S.strikeAt[pid]) < CFG.STRIKE_COOLDOWN_MS) return fail('COOLDOWN', 'strike is cooling down');
+541:        S.strikeAt[pid] = S.vt;
+599:  function dispatch(pid, cmd, real) {
+618:      result = S.eng.dispatch(pid, cmd, S.vt);
+624:    if (!S.stopped) checkProgress();
+670:      id: 'HAUNT', state: ph, deliveries: delivered, target: TRIBUTES_TO_WIN, complete: TERMINAL.includes(ph) && ph !== 'STOPPED',
+677:      tributesTarget: TRIBUTES_TO_WIN,
+678:      tributesRemaining: Math.max(0, TRIBUTES_TO_WIN - delivered),
+686:      creatures: strikePool().map((id) => ({ id, nodeId: S.cnodes[id], health: creatureOf(id).health, alive: creatureOf(id).status !== 'DEAD' })),
+688:    snap.haunt.strikeTargets = me && !me.downed && PLAY.includes(ph) ? snap.haunt.creatures.filter((c) => c.alive && hops(nodeOf(pid), c.nodeId) <= CFG.STRIKE_RANGE_HOPS).map((c) => c.id) : [];
+701:      attacks: S.attacks, atkN: S.atkN, cnodes: S.cnodes, nextCreatureAt: S.nextCreatureAt, chargeReadyAt: S.chargeReadyAt, strikeAt: S.strikeAt, seen: Array.from(S.seen),
+720:    for (const k of ['falseIds', 'found', 'delivered', 'falseLays', 'thread', 'fell', 'fells', 'hitWindow', 'revives', 'breatherElapsed', 'wavePassAt', 'stopped', 'log', 'cmdN', 'savedBrain', 'attacks', 'atkN', 'cnodes', 'nextCreatureAt', 'chargeReadyAt', 'strikeAt']) S[k] = c[k];
+738:    addPlayer, setConnected, dispatch, advanceTo, getSnapshot, checkpoint,
+752:module.exports = {
+753:  createHaunt, DEFINITION_ID,
+754:  FELL_DOWN_MS, FELL_DAMAGE, FELL_WINDOW_MS, R1_CLEAR_DELIVERIES, R2_WAVES, BREATHER_MS, FALSE_OFFERINGS, TRIBUTES_TO_WIN,
+755:  PREP_FOUND_MIN, DISCONNECT_GRACE_MS, PLAYER_HP, REVIVE_MS, REVIVE_HP, THREAD_NODE, EXIT_NODE, THREAD_LAY_MS, WAVE_PASS_AFTER_MS,

@@ -1,0 +1,20 @@
+{
+  "commit": "320478e0d10ce9cbab12f8ebd6e2e3d5a62a9ec2",
+  "paths": [
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs",
+    "ops/haunt-build/reviews/root-p010-runtime-20261128.json",
+    "ops/haunt-build/test_runs/roster-resume-20261128/p010-candidate.json",
+    "ops/haunt-build/test_runs/roster-resume-20261128/p010-final.tap",
+    "ops/haunt-build/test_runs/roster-resume-20261128/candidate-before.json",
+    "ops/haunt-build/test_runs/roster-resume-20261128/candidate-server-result.json",
+    "ops/haunt-build/test_runs/roster-resume-20261128/candidate-server.tap",
+    "ops/haunt-build/test_runs/roster-resume-20261128/verify-candidate.py"
+  ],
+  "candidateSha256": "b592d37aea3aec38b51e67a4e70028be4460378bf1ca2da9862a30237b10b19e",
+  "tests": "976/976 stable-source server tests, including37 focused gated-fixture cases",
+  "review": "Sol pending; no Grok acceptance or tier release"
+}

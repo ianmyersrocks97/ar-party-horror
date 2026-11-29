@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "git",
+    "rev-parse",
+    "--show-toplevel",
+    "--abbrev-ref",
+    "HEAD"
+  ],
+  "cwd": "C:\\AR-Party-Horror",
+  "exitCode": 0,
+  "at": "2026-11-29T00:03:04.670293+00:00",
+  "logSha256": "8ad85c3bf75a75f2da60867034cfdbf8ef38163d38adb26bf55b48a776626977"
+}

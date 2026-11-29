@@ -1,0 +1,16 @@
+{
+  "id": "AUTO-f9f9c385780dbe31e2d3",
+  "revision": "20ee530cebe27708e6d51df641509a7c459eef65f946290024f6b54235126a14",
+  "contract": "haunt-build/1",
+  "stream": "P010faith",
+  "entries": "[\"profession:profession-91\",\"tier:profession-91:1\",\"tier:profession-91:2\",\"tier:profession-91:3\"]",
+  "deps": "[]",
+  "owned_paths": "[\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs\",\"ops/haunt-build/profession-faith-leader-lane.json\",\"ops/haunt-build/reviews/luna-faith-leader-author.json\"]",
+  "state": "REVIEW",
+  "reason": "Claude takeover reconciled GPT root lease (GPT run failed 2026-11-22T10:04Z, scheduler disabled). Module accepted at 15923ef: Sonnet rereview CHANGES_REQUESTED RR-1 -> fixed -> independent retest ACCEPT; 935/935. Runtime consumer pending.",
+  "owner": null,
+  "lease_until": null,
+  "attempts": 3,
+  "evidence": "[\"ops/haunt-build/test_runs/p010-retest2/result.json\",\"ops/haunt-build/test_runs/p010-accept-semantic-rvVBYh/result.json\"]",
+  "updated": 1795400698.4357004
+}

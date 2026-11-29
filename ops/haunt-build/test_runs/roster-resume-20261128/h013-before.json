@@ -1,0 +1,16 @@
+{
+  "id": "H-013-source-batch",
+  "revision": "d1fa3b3c2263c0120c637315c5f029cf6608066af5fd3cc975b6ee7ddf77dfbc",
+  "contract": "haunt-build/1",
+  "stream": "H",
+  "entries": "[\"finale:H8-02\",\"finale:H8-03\"]",
+  "deps": "[\"C-contracts-v1\",\"H-001-objectives\"]",
+  "owned_paths": "[\"gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs\"]",
+  "state": "READY",
+  "reason": "Source/contract binding migrated or changed; prior proof archived; revalidate before promotion",
+  "owner": null,
+  "lease_until": null,
+  "attempts": 0,
+  "evidence": "[]",
+  "updated": 1795310874.3114634
+}

@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "git",
+    "show",
+    "--stat",
+    "--oneline",
+    "c0f88b3",
+    "bb8eda7"
+  ],
+  "cwd": "C:\\AR-Party-Horror",
+  "exitCode": 0,
+  "at": "2026-11-29T00:03:04.854910+00:00",
+  "logSha256": "d24edf9e0c09a4b18c94b0d9b76c33e051cb9872720df45fb254c681f472342f"
+}

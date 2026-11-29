@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "node",
+    "ops/haunt-build/test_runs/sol-h011-resume-20261128/reconciliation-probe.cjs"
+  ],
+  "cwd": "C:\\AR-Party-Horror",
+  "startedAt": "2026-11-29T00:05:32.674092+00:00",
+  "finishedAt": "2026-11-29T00:05:32.874697+00:00",
+  "exitCode": 0,
+  "logSha256": "a12541dc3eb20a0a9a8720a8b7c12e3cf000760235f342b62d87a5a3cb0291e0",
+  "summary": []
+}

@@ -5,12 +5,12 @@ Updated 2026-11-28 by Codex after reconciling the moved checkout. Gate: **P2, wa
 ## Resume verification - 28 Nov
 
 - Main checkout: `C:/AR-Party-Horror`. The former D: directory has no source tree or Git metadata; do not resume there. Native worktree: `C:/haunt-work/native-p2`.
-- H010 Dracula mirror and the P010 Faith Leader module were committed by the later takeover. Do not replay the obsolete Nov 22 repairs or automatically restart their workers. Full-roster scheduling remains disabled.
+- H010 Dracula mirror and the P010 Faith Leader module were committed by the later takeover. Do not replay the obsolete Nov 22 repairs or automatically restart their workers. Ian explicitly resumed independent roster implementation on 28 Nov; see `ops/haunt-build/continuation.json` for reconciled workers and exact next tasks. Historical scheduler timestamps are not current enablement evidence.
 - Fixed `Start Minotaur Haunt.cmd` to resolve its own folder and stop on a failed directory change. Its path was exercised from D: using a harmless Node substitute; no persistent simulator was started. The native host launcher already uses its own folder.
 - Fresh checks: Minotaur **141/141**, native host TypeScript **PASS**. The APK SHA-256 still matches the build below. Test sources, 30 protected working files and existing seeded replay evidence were preserved.
 - Device discovery found one Android emulator and no physical phone. No APK installation, native hardware result, persistent preview restart or public deployment is claimed.
 - Evidence: `ops/haunt-build/test_runs/resume-relocation-20261128/result.json`, raw command logs and before/after hashes.
-- The remaining work is the checklist in section 5, then the minimal native adapter described in section 6.
+- The remaining native work is the checklist in section 5, then the minimal native adapter described in section 6. Independent roster candidates do not bypass that gate.
 
 ## 1. Refs and state
 | What | Ref | State |

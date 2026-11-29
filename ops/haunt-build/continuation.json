@@ -1,6 +1,6 @@
 {
   "schema": "haunt-continuation/1",
-  "workspace": "D:/AR-Party-Horror",
+  "workspace": "C:/AR-Party-Horror",
   "branch": "build/haunt-full-roster-20261121",
   "baselineCommit": "7ff83304edc7cfbc281e8ab06ee69d9b820bee9c",
   "objectiveStatus": "IN_PROGRESS",
@@ -8,11 +8,15 @@
     "provider": "T3 application scheduler",
     "id": "scheduled-task:command:mcp:71cb44de-559b-4935-8562-805f65958a3a:schedule-task:haunt-full-roster-continuation-20261121",
     "threadId": "9c74d05e-accc-4a44-9c39-0a2a0d08a2ec",
-    "enabled": true,
-    "everyMs": 1200000,
-    "firstNextRunAt": "2026-11-22T01:33:36.028Z",
-    "nextRunAt": "2026-11-22T07:14:05.473Z",
-    "observedLastRunStatus": "succeeded"
+    "historicalObservationAt": "2026-11-22",
+    "currentEnabledState": "UNKNOWN; queued authorized run resumed2026-11-28. Do not infer from historical enabled/nextRunAt.",
+    "historicalState20261122": {
+      "enabled": true,
+      "everyMs": 1200000,
+      "firstNextRunAt": "2026-11-22T01:33:36.028Z",
+      "nextRunAt": "2026-11-22T07:14:05.473Z",
+      "observedLastRunStatus": "succeeded"
+    }
   },
   "targets": {
     "preview": "http://127.0.0.1:3222/sandbox/content/",
@@ -21,7 +25,7 @@
     "deployment": "APPROVAL_BLOCKED; local candidate only, no persistent preview restart or public release attempted",
     "permittedVerification": "Owned ephemeral port0 servers, headless mobile browser, injected-clock unit/integration/replay"
   },
-  "workspaceDecision": "Ian said he cannot switch. Continue the confirmed branch using exclusive owned-file lanes and serialized root integration; do not ask him to rebind.",
+  "workspaceDecision": "Ian cannot switch/rebind. Actual repository relocated to C:/AR-Party-Horror, same authorized branch. Parent project D:/ remains; shared exclusive-file lanes and root-serialized integration accepted.",
   "baseline": {
     "tests": 308,
     "passed": 308,
@@ -30,23 +34,20 @@
   },
   "lastBrowserEvidence": "ops/haunt-build/test_runs/queen-commit-phone-1muo0L/result.json",
   "next": [
-    "Commit accepted D56consumer and run actual committed regression plus20 emulatedphone journeys.",
-    "Repair H010snapshot purity residual then independently retest and integrate Dracula actualconsumer.",
-    "Repair I010complete nine-family sourcecontract; P009realbreather consumer and nextprofession entry remain pending."
+    "Consume Sol P010 review; reproduce any contract finding and route Nemotron diagnosis/Terra repair as roles allow; keep source frozen during review.",
+    "Consume Luna H011 completion; verify exact source/file hashes, run scoped tests and queue fresh Sol/Grok review without public activation.",
+    "Consume Sol I011 review; fix reproduced findings through assigned repair roles, then design actual World consumers.",
+    "P010 UI/native input target selector and actual HTTP/390px/reload paths remain gated; implement after source-contract findings are resolved. Do not claim P91 available from fixture-only success."
   ],
   "reviewBlocker": "ENV_BLOCKED: all three bounded Grok attempts produced no usable review, including no-tools inline retry. See reviews/grok-environment-blocker.json. Fix provider before retry; no invented reviewer acceptance.",
   "preciseSourceBlockers": [
-    "280 active S/E/COM item IDs lack detailed effects in available source masters.",
-    "D04 full-rosary completion count undefined; per-decade behavior exists.",
-    "P10 battery consumer absent; P9 investigation and D211 patrol require autonomous route consumer.",
-    "H3 fixture FREE-state/per-helper thaw guards repaired and committed283f028; source-backed phase/vent/door producers remain pending. Thaw numeric duration is source-unset.",
-    "Tribute R1/R2 clear predicates,30-60s breather endpoint, false-offering replacement sourcing and2s-vs-10s fell conflict unresolved.",
-    "H10-03 generic2s stun vs3s continuous core hold conflict remains. H10-02 typed source predicates are implemented and independently reviewed, but actual capture/down producers remain pending. The optional D261 H10-03 lab consumer has scoped Sol acceptance and is committed; physical AR remains pending.",
-    "D78 actual external physical-room entry and D163 mirror/window geometry are pending consumers. Unquantified secondary ward effects remain narrowly source-blocked.",
-    "Full haunt progression, physical AR alignment, public deployment and Grok acceptance are not verified."
+    "H8-02 three-fire clause is DRAFT; three current contacts supports isolated module. Solo/two-player adaptation and public COM-84 contact/item producer are unresolved. See Sol H011 contract20261128.",
+    "H10-02 still lacks authenticated Volume DOWN/type capture/down/arrival producer; C006 DEV capture is not that proof. See Sol H011 reconciliation20261128.",
+    "H10-03 generic two-second stun versus three-second core hold source conflict remains; no invented duration.",
+    "Other historical source blockers require per-ID fresh reconciliation; see historicalSourceBlockers20261122. No blanket all-remaining-blocked claim."
   ],
   "safety": "Preserve unrelated dirty host/phone/mapper/reconstruction files. No git add -A. Reconcile lease owner/task identity before recovery; do not cancel productive workers or unknown processes. Stop this scheduler when no independent eligible work remains and every remaining ID has a precise escalated blocker.",
-  "updatedAt": "2026-11-22T08:53:39.354835+00:00",
+  "updatedAt": "2026-11-29T00:16:09.313266+00:00",
   "queue": {
     "schema": "haunt-promotion/2",
     "migrationBackup": "ops/haunt-build/queue-before-v2-20261122T012753Z.sqlite3",
@@ -228,6 +229,14 @@
       "sha256": "e85625eb2e379e071f33381d75fdcf9d63dc5ec9e02aa352131400ef761c4409",
       "sourceChanges": [],
       "commit": "591ab7ae9226940f48780786426a901da78760bd"
+    },
+    {
+      "scope": "Stable current server suite plus gated P010 fixture and isolated I011 module; no browser/native/full-roster claim",
+      "tests": 976,
+      "passed": 976,
+      "failed": 0,
+      "candidateCommit": "320478e0d10ce9cbab12f8ebd6e2e3d5a62a9ec2",
+      "evidence": "ops/haunt-build/test_runs/roster-resume-20261128/candidate-server-result.json"
     }
   ],
   "observedRuns": [
@@ -258,17 +267,96 @@
     }
   ],
   "diagnosisNote": "Nemotron world/web harness output remains incomplete/unvalidated; see reviews/nemotron-world-web-harness-status.json. Root and Sol actual reproductions plus Terra repairs are trusted separately; no fabricated Nemotron acceptance.",
-  "activeWorkers": {
-    "root": "D56 consumer integration after verified Queen commit",
-    "Terra": "H010 isolated Dracula author",
-    "Luna": "I010 isolated crossing ward author",
-    "Sol": "Independent source/runtime review as authors freeze"
-  },
+  "activeWorkers": [
+    {
+      "role": "Sol P010 contract review",
+      "model": "gpt-6.1-sol",
+      "taskId": "node:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3A7c4bb3e8-f6fd-4ca8-b1e0-5f5024afc659",
+      "task": "P010 gated server candidate; no source writes",
+      "stallDeadlineUtc": "2026-11-29T01:30:00Z",
+      "resume": "Completion signal only; do not poll. One launcher diagnosis after stall deadline."
+    },
+    {
+      "role": "Luna H011 author",
+      "model": "gpt-6-luna",
+      "taskId": "node:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3Ac63a5d73-96c4-492d-8e12-3b809c19a7c6",
+      "task": "finale:H8-02 isolated current-fire contact",
+      "stallDeadlineUtc": "2026-11-29T01:30:00Z",
+      "resume": "Completion signal only; do not poll. One launcher diagnosis after stall deadline."
+    },
+    {
+      "role": "Sol I011 contract review",
+      "model": "gpt-6.1-sol",
+      "taskId": "node:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3Aaf99f52c-933f-48f2-a958-9fd5c182d7d8",
+      "task": "item_rule:D213,item_rule:D227",
+      "stallDeadlineUtc": "2026-11-29T01:30:00Z",
+      "resume": "Completion signal only; do not poll. One launcher diagnosis after stall deadline."
+    }
+  ],
   "evidencePreservation": "ops/haunt-build/test_runs/robot-evidence-20261122/summary.json",
-  "lastCommittedCandidate": "9f66ad825ebefaf6e9d3cb397d92e442134805b0",
+  "lastCommittedCandidate": "320478e0d10ce9cbab12f8ebd6e2e3d5a62a9ec2",
   "workingBatch": {
-    "id": "H009",
-    "state": "QUEEN_CALLBACK_V2_INDEPENDENT_RETEST_PENDING",
-    "evidence": "ops/haunt-build/reviews/root-queen-integration.json"
-  }
+    "id": "roster-resume-20261128",
+    "baseCommit": "2cc1bea59a2fc9da21af34af2ccfec305a77a419",
+    "evidence": "ops/haunt-build/test_runs/roster-resume-20261128",
+    "status": "BOUNDED_CANDIDATES_COMMITTED_WITH_WORKERS_ACTIVE",
+    "scope": "I011 isolated module and P010 bounded server adapter, H011 next-source contract. No tier/playable or formal acceptance promotion.",
+    "completed": {
+      "I011": {
+        "candidateCommit": "d9e3bb53a808a27c9b6a1ee9d55f6d2c44502ddf",
+        "tests": "11/11",
+        "review": "Sol pending; Grok ENV_BLOCKED",
+        "integratedConsumers": false
+      },
+      "H011contract": {
+        "artifact": "ops/haunt-build/reviews/sol-h011-resume-source-contract-20261128.json",
+        "tests": "140 scoped and115 affected rerun; isolated source-ready contract only"
+      }
+    },
+    "P010": {
+      "status": "Committed gated candidate under Sol review",
+      "focusedTests": "37/37",
+      "serverGate": "P91 absent from live catalog; injected fixture only",
+      "candidateHashes": "ops/haunt-build/test_runs/roster-resume-20261128/p010-candidate.json",
+      "fullRegression": "976/976 stable-source server tests; candidate-server-result.json",
+      "candidateCommit": "320478e0d10ce9cbab12f8ebd6e2e3d5a62a9ec2"
+    }
+  },
+  "legacyWorkspace": "D:/AR-Party-Horror (moved; parent project still D:/ and user cannot rebind)",
+  "nextTasks": [
+    "Consume Sol P010 review; reproduce any contract finding and route Nemotron diagnosis/Terra repair as roles allow; keep source frozen during review.",
+    "Consume Luna H011 completion; verify exact source/file hashes, run scoped tests and queue fresh Sol/Grok review without public activation.",
+    "Consume Sol I011 review; fix reproduced findings through assigned repair roles, then design actual World consumers.",
+    "P010 UI/native input target selector and actual HTTP/390px/reload paths remain gated; implement after source-contract findings are resolved. Do not claim P91 available from fixture-only success."
+  ],
+  "schedulerObservation": "Prior enabled/nextRunAt fields are historical Nov22; current Nov28 resumed task is authorized implementation. No current enabled-state claim.",
+  "historicalSourceBlockers20261122": [
+    "280 active S/E/COM item IDs lack detailed effects in available source masters.",
+    "D04 full-rosary completion count undefined; per-decade behavior exists.",
+    "P10 battery consumer absent; P9 investigation and D211 patrol require autonomous route consumer.",
+    "H3 fixture FREE-state/per-helper thaw guards repaired and committed283f028; source-backed phase/vent/door producers remain pending. Thaw numeric duration is source-unset.",
+    "Tribute R1/R2 clear predicates,30-60s breather endpoint, false-offering replacement sourcing and2s-vs-10s fell conflict unresolved.",
+    "H10-03 generic2s stun vs3s continuous core hold conflict remains. H10-02 typed source predicates are implemented and independently reviewed, but actual capture/down producers remain pending. The optional D261 H10-03 lab consumer has scoped Sol acceptance and is committed; physical AR remains pending.",
+    "D78 actual external physical-room entry and D163 mirror/window geometry are pending consumers. Unquantified secondary ward effects remain narrowly source-blocked.",
+    "Full haunt progression, physical AR alignment, public deployment and Grok acceptance are not verified."
+  ],
+  "releaseConstraints": {
+    "persistentPreviewRestart": "NOT_AUTHORIZED - historical approval blocker retained",
+    "deployment": "NOT_ATTEMPTED",
+    "nativeP2": "Physical phone verification remains outstanding; independent roster implementation explicitly resumed by current user task."
+  },
+  "committedCandidatesThisResume": [
+    {
+      "scope": "I011 D213/D227 isolated candidate",
+      "commit": "d9e3bb53a808a27c9b6a1ee9d55f6d2c44502ddf",
+      "state": "REVIEW"
+    },
+    {
+      "scope": "P010 gated authenticated server foundation",
+      "commit": "320478e0d10ce9cbab12f8ebd6e2e3d5a62a9ec2",
+      "state": "REVIEW"
+    }
+  ],
+  "noEligibleWorkConclusion": false,
+  "scheduleDisposition": "Not disabled: independent H author work and I/P contract reviews are active, with gated consumer tasks queued. No watcher or status polling loop created."
 }

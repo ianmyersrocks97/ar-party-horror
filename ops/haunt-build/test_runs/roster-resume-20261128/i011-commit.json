@@ -1,0 +1,18 @@
+{
+  "commit": "d9e3bb53a808a27c9b6a1ee9d55f6d2c44502ddf",
+  "paths": [
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.json",
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs",
+    "ops/haunt-build/reviews/luna-monster-control-author.json",
+    "ops/haunt-build/reviews/sol-i011-monster-control-source-contract.json",
+    "ops/haunt-build/test_runs/i011-resume-20261128/commands.raw.txt",
+    "ops/haunt-build/test_runs/i011-resume-20261128/exit-code.txt",
+    "ops/haunt-build/test_runs/i011-resume-20261128/final.tap",
+    "ops/haunt-build/test_runs/i011-resume-20261128/sha256.json"
+  ],
+  "tests": "11 passed, 0 failed",
+  "state": "REVIEW",
+  "consumerIntegration": false,
+  "GrokAcceptance": "ENV_BLOCKED"
+}

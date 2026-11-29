@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: D213 and D227 preserve exact DRAFT source rows, hashes and source parameters
+ok 1 - D213 and D227 preserve exact DRAFT source rows, hashes and source parameters
+  ---
+  duration_ms: 2.4951
+  type: 'test'
+  ...
+# Subtest: D213 atomically pays, clears only the selected lock, and forgets only that actor-monster pair for 10s in both rooms
+ok 2 - D213 atomically pays, clears only the selected lock, and forgets only that actor-monster pair for 10s in both rooms
+  ---
+  duration_ms: 13.1124
+  type: 'test'
+  ...
+# Subtest: D227 pins the same monster instance node but leaves same-node bookkeeping possible
+ok 3 - D227 pins the same monster instance node but leaves same-node bookkeeping possible
+  ---
+  duration_ms: 7.1889
+  type: 'test'
+  ...
+# Subtest: bad actor, item, lock, target, cooldown, and stale-plan changes reject without partial payment
+ok 4 - bad actor, item, lock, target, cooldown, and stale-plan changes reject without partial payment
+  ---
+  duration_ms: 4.9045
+  type: 'test'
+  ...
+# Subtest: opaque capability rejects tamper, foreign runtime, and invalid exact retry without charging twice
+ok 5 - opaque capability rejects tamper, foreign runtime, and invalid exact retry without charging twice
+  ---
+  duration_ms: 1.712
+  type: 'test'
+  ...
+# Subtest: clock callbacks cannot replace authority, and backward/unsafe time rejects before payment
+ok 6 - clock callbacks cannot replace authority, and backward/unsafe time rejects before payment
+  ---
+  duration_ms: 2.8521
+  type: 'test'
+  ...
+# Subtest: effects persist through item transfer, checkpoint validation is pure, and restored binds require exact entity instance
+ok 7 - effects persist through item transfer, checkpoint validation is pure, and restored binds require exact entity instance
+  ---
+  duration_ms: 5.7937
+  type: 'test'
+  ...
+# Subtest: detached saved validation rejects forged provenance, future time, and moved active binds without clock or mutation
+ok 8 - detached saved validation rejects forged provenance, future time, and moved active binds without clock or mutation
+  ---
+  duration_ms: 3.2942
+  type: 'test'
+  ...
+# Subtest: public item metadata and projections remain explicitly gated
+ok 9 - public item metadata and projections remain explicitly gated
+  ---
+  duration_ms: 0.6951
+  type: 'test'
+  ...
+# Subtest: reset clears only active temporary effects and keeps spent stock/cooldown/receipts
+ok 10 - reset clears only active temporary effects and keeps spent stock/cooldown/receipts
+  ---
+  duration_ms: 2.2058
+  type: 'test'
+  ...
+# Subtest: read-only payment destinations reject without a partial charge
+ok 11 - read-only payment destinations reject without a partial charge
+  ---
+  duration_ms: 1.4506
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 157.4098

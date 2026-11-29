@@ -1,0 +1,2517 @@
+[
+  {
+    "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+    "sha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+    "rowHashConvention": "SHA-256 of UTF-8 decoded row without newline or BOM",
+    "rows": [
+      {
+        "line": 55,
+        "text": "|---|---|---|---|---|",
+        "utf8RowSha256": "12af00ef4beed04e98324a76d971f94419a92b77311cf21629020e3449b8f457"
+      },
+      {
+        "line": 56,
+        "text": "| 1 (solo) | 100 | **LOCKED** | 5 | 4 (120) |",
+        "utf8RowSha256": "ea3cd67f63f630759a34d4cb55a0d1e76379f716dc0016705adb61e2aea5b9f0"
+      },
+      {
+        "line": 57,
+        "text": "| 2 | 140 | **PROPOSED** | 7 | 5 (150) |",
+        "utf8RowSha256": "8bfcd7fb95f6ba3a366cc5a9d02d682023c8eb6519988394282e8f7511d1837a"
+      },
+      {
+        "line": 58,
+        "text": "| 3 | 170 | **PROPOSED** | 9 (180) | 6 (180) |",
+        "utf8RowSha256": "4bb491fc048b8652a0731c43499de564a0a2f15a25e16cd96fd45076b3cd602b"
+      },
+      {
+        "line": 59,
+        "text": "| 4 | 200 | **LOCKED** | 10 | 7 (210) |",
+        "utf8RowSha256": "ee90421b5e236b0f52c4898ed66f19b08e1441ee38d11fcb7dcf662f6fdace32"
+      },
+      {
+        "line": 60,
+        "text": "| 5 | 200 | **PROPOSED cap** | 10 | 7 (210) |",
+        "utf8RowSha256": "9b37ce46281dc544a19a87cca22f82a129e7e6e659070b77dea267f402fd0109"
+      },
+      {
+        "line": 61,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 62,
+        "text": "**Reasoning.** The scaling is deliberately sub-linear: doubling the party from 1 to 2 players adds 40 HP, not 100, and the 5th player adds 0 HP. Three grounds: (1) the locked endpoints already imply sub-linearity — 4–5 players share one value (200), so the curve flattens at the top by the files' own evidence; (2) the R3 win is teamwork/ritual, not a DPS race — R3 §0.2: \"no boss in this file is killed by damage alone\" and numbers §4.5: bosses are \"stun-only unless the genre section says the win is a banish / ritual / seal / timer\", so HP is not the win condition for most bosses and does not need to track party DPS linearly; (3) the stun threshold is HP-independent (fixed 50 damage in 5s, §2 below), so a solo player can still stun a 100-HP boss and a 5-player party stuns a 200-HP boss with the same effort — HP scaling only paces the minority of bosses whose win counts damage events (falls, stakes, unmaking hits). All proposed values are multiples of 10, per the ×10 rule. The 5th player adds pressure instead of HP: supporting monsters are 1/player (PROPOSED, §0), so a 5-player party faces 5 supporting monsters against a 200-HP boss.",
+        "utf8RowSha256": "256c149754f2311bc13cd647eb6aba2aa769d87de009e6e9677dfa3a021547dd"
+      },
+      {
+        "line": 63,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 64,
+        "text": "**What HP actually does in R3.** For the minority of bosses whose win counts damage events, HP is the depletion pool: H0 Minotaur \"3 falls\" (R3 H0 — falls are stun-window strikes, counted, not HP-depleted); H6 werewolf silver-stake \"3 silver hits while stunned\" (R3 H6, DRAFT); H8/H7 golem/guardian \"hit it until it falls, then wipe its forehead\" (R3 H7/H8 — the fall is the stun threshold firing, the wipe is the finisher). For the majority — ritual, banish, seal, and timer bosses (H2, H3, H4, H5, H7-01, H8-03, H9, H10) — HP is vestigial: the operative numbers are the stun threshold (§2) and the finisher channel. **PROPOSED (presentation, not math):** for ritual/seal/timer bosses the TV shows a stun/finisher progress indicator, not a boss HP bar — a visible HP number on a boss the visual style says to reveal as late as possible (R3 §0.2) would put the boss's state on screen before its form. For fall/stake bosses the TV may show falls/stakes counted (e.g. \"Falls 1/3\"), which is event counting, not HP. This is a presentation proposal; it changes no number.",
+        "utf8RowSha256": "c21ac61f6e27f9c4f02135e8284377ba119397fb3c89348deb77cfb2962e62b6"
+      },
+      {
+        "line": 65,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 66,
+        "text": "### 1.3 Solo HP and the solo declaration",
+        "utf8RowSha256": "ef9ee1d966866d273d9ceef6bdbab11c3defe824f131ccfafd5967fbd2d4004d"
+      },
+      {
+        "line": 67,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 68,
+        "text": "Solo 100 is LOCKED, but solo is not the same fight at 100 HP: R3 §0.1 requires the game to say \"solo: hard\" before the haunt starts, and to declare impossible-solo before the haunt starts (never after R3 begins) where a haunt cannot be done alone. Per-haunt solo rules from R3: H2-02 impossible solo as written (circle + speaker needs 2; No-Traitor walk offered); H9-02 not soloable; H10-03 not solo (4+ players); H7-01 3 simultaneous seals impossible alone (solo rule OPEN, R3 OQ-05); H9-03 riddle parts sequential in solo (DRAFT, user to lock); H8-02 Pharaoh solo uses the 2-fire rule (DRAFT); H4 solo uses a 5s hold-down on the mirror anchor instead of a second circle-holder (DRAFT, user to lock); H6 solo restraint needs a ward pre-placed in R2 (allowed, logged). **PROPOSED:** the solo HP value (100) rides with whichever solo adaptation the haunt declares — the HP number does not change between solo adaptations; the adaptation changes the roles, not the pool. If a haunt is declared impossible-solo, its solo HP is moot and is not shown.",
+        "utf8RowSha256": "56957a4facefcf4eb643082b77a4ad56998d11ff007411b72e30df95de7fd864"
+      },
+      {
+        "line": 69,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 70,
+        "text": "### 1.4 Supporting monsters by player count",
+        "utf8RowSha256": "4d4c0f6cc201d59049930f9fbba508ed0d5482e8c74f05783a9192a485d702d1"
+      },
+      {
+        "line": 71,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 72,
+        "text": "Supporting monsters 1/player is PROPOSED (numbers §4.5; R3 §0.2 DRAFT). Applied: 1 player → 1 supporting monster; 5 players → 5. **Conflict flagged, not resolved:** R3 H0 solo says \"supporting 0\", while the 1/player rule would give 1 solo. Either the solo supporting count is 0 (H0's reading) or 1 (the general rule's reading). This lane does not pick one — see §9 B2-04-OQ-02. Supporting monsters are 20 HP / 10 damage (LOCKED, §0), so one katana hit (20) stops one; the stun threshold (§2) is irrelevant to them because a single hit already kills — the threshold matters for 100-HP normals and 200-HP bosses only.",
+        "utf8RowSha256": "c9fb9e8692f4436a281725c197d89515632f08bb18b0b47b0dd057fef4d4f26a"
+      },
+      {
+        "line": 73,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 74,
+        "text": "---",
+        "utf8RowSha256": "cb3f91d54eee30e53e35b2b99905f70f169ed549fd78909d3dac2defc9ed8d3b"
+      },
+      {
+        "line": 75,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 76,
+        "text": "## §2. The stun threshold — 50 damage in 5s = 2s stun, as it applies to bosses",
+        "utf8RowSha256": "caad5fd326d1755a70d63bd6ac45a63789a846adac2fe23161e63b49099a06c6"
+      },
+      {
+        "line": 77,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 78,
+        "text": "### 2.1 The locked core",
+        "utf8RowSha256": "002a65a9de9f4d1760a8773018e7424a3a275debe12a16ffc347eb2a4a83faeb"
+      },
+      {
+        "line": 79,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 80,
+        "text": "**50 damage in 5s = 2s stun — USER-LOCKED 2026-11-10** (numbers §4.5). It is the same number for every genre (R3 §0.2 baseline; repeated in H0, H1, H2, H3, H6, H7, H8, H10 sections). Nothing in this section changes it.",
+        "utf8RowSha256": "d8f0fe131440f8f9f895b4e081a258cfd27eadc324d7356d72333b3d7c70f81a"
+      },
+      {
+        "line": 81,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 82,
+        "text": "### 2.2 What counts toward the 50 (PROPOSED, grounded in numbers §4.3–§4.4)",
+        "utf8RowSha256": "95f6c3070c7f5fdb5f9e63f778f025a9f05a199bf9a0915df6bb7e412298a497"
+      },
+      {
+        "line": 83,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 84,
+        "text": "- **Damage actually dealt, post-tier and post-affinity, exact.** The threshold counts the damage number that lands, after the tier multiplier and then the affinity multiplier (tier-first order LOCKED, numbers §4.4). Ground: numbers §4.3 works the example explicitly — \"A crit katana at L3 Belief (30) deals 60 — enough to meet the 50-damage-in-5s stun threshold on an unkillable monster in a single hit.\" A single hit can meet the threshold only if the threshold counts tiered damage (base katana 20 alone cannot reach 50). The same paragraph's logic extends to affinity: a Blade of Kali at L3 Belief 150% = 30, × L1 affinity 110% = 33 (numbers §4.4 worked example) — three such hits in 5s is 99, comfortably over the threshold. **Status:** PROPOSED as the general rule, because the R3 file's OQ-03 asked exactly this (\"does the stun threshold count pre-tier or post-tier damage?\") and the numbers file answers it only by worked example, not by a stated rule. The user lock should confirm the example as the rule.",
+        "utf8RowSha256": "6fc170df06729cb11b707ad9e360d71aebb728c098c9530303587b8c526fba87"
+      },
+      {
+        "line": 85,
+        "text": "- **Only hits that land count.** Hit chance is melee 70% + (Might × 2%) − Monster Dodge %; ranged 70% + (Agility × 2%) − Monster Dodge % (numbers §4.3 PROPOSED, combat file §5 DRAFT). A miss deals 0 and contributes 0. Crits count at ×2 damage (numbers §4.3: crit = ×2 damage, stuns a normal monster for 2s DRAFT — the crit stun is a normal-monster effect; for bosses the crit's contribution is its doubled damage toward the 50).",
+        "utf8RowSha256": "28fcc58f119b90c08283be331baf1bb5ea11c9449366fa8050afe8e42e6fc0b6"
+      },
+      {
+        "line": 86,
+        "text": "- **Rolling 5s window (PROPOSED).** Any 5-second window counts, not a round-aligned or fixed window: damage dealt in the last 5 seconds is summed continuously, and the stun fires the moment the running total reaches 50. Reasoning: the threshold is phrased \"50 damage in 5s\" with no window alignment in any file; a fixed window would let a boss shed a 49-damage window by crossing an arbitrary boundary, which no file describes. If the user prefers fixed windows, the window boundary must be stated — see §9 B2-04-OQ-03.",
+        "utf8RowSha256": "cccde7427d7b3a2283fabdc62e0ce3fc05e482b736918ba62ffc8fe9752b4a3a"
+      },
+      {
+        "line": 87,
+        "text": "- **Damage from any number of players pools together (PROPOSED).** The threshold is damage to the boss, not damage by one player — two players landing 30 + 30 in the same 5s window (e.g. two L3 Belief katana hits at 30 each = 60) meet it. Ground: R3 H10-03 explicitly requires it — \"two players stun the mech (combined 50 damage in 5s)\" and \"solo damage does not count\" for that haunt. This lane proposes the H10-03 combined-damage reading as the general rule, with H10-03 as the precedent. Consequence for the no-solo-carry rule (§4): pooling lets a team stun fast, but the stun is only the setup — the finisher still needs simultaneous roles, so pooling does not let one player carry the win.",
+        "utf8RowSha256": "5eb8ab69d1adb82850371418f2a66697d7a86aec7c4291ce6cf81cc788269f0b"
+      },
+      {
+        "line": 225,
+        "text": "The Golem trigger is **NOT locked** (R3 H8 Respect Note, carried from the build plan; R3 OQ-04). The user example that mixed halal (Islamic) with Judaism (kosher is the Jewish term) and singled out players by real belief is **NOT final** — R3 H8 states this explicitly (\"Do NOT present the user example as final\"), and this lane repeats it. The satire rule governs both options below: **satirize the institution/stereotype, never punish a player for their real belief** (task brief; R3 H8). Reading-only sacred texts (Quran, Torah, Guru Granth/Gutka) are never weapons, and no sacred text is quoted or paraphrased (task brief). Both trigger options below satisfy those constraints by construction; any trigger that does not is out of scope.",
+        "utf8RowSha256": "8edfae21f1dab11bafae8cc458120af5314ec0a68a5e44c4c1e4c5119afd3204"
+      },
+      {
+        "line": 226,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 227,
+        "text": "### 6.2 Option (a) — Cursed-item trigger: opening the final room carrying a forbidden/cursed item, regardless of belief",
+        "utf8RowSha256": "0ad8d3f4cab781d0b7d255cf1cb318145719733c608f010e819b381eaa03d50c"
+      },
+      {
+        "line": 228,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 229,
+        "text": "**The trigger:** the Golem wakes when a player opens the final room while carrying a designated forbidden/cursed item — an in-game object (e.g. a cursed relic, a stolen burial offering, a forbidden book that is a game prop, not a real sacred text). The item is forbidden by the *haunt's story* (it belongs to the dead, it was buried, it was sealed), not by any real religion. Any player carrying it trips the trigger; no player's real belief is consulted, named, or relevant.",
+        "utf8RowSha256": "ab2ebcb69bb92a4bcb51924a1dfb063b877fd68b475bccb9a743396890fd41b9"
+      },
+      {
+        "line": 230,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 231,
+        "text": "**The case for it:**",
+        "utf8RowSha256": "31a5eb2c5bdabe1250af3c6746c6cd9c2919de5f1030a1e20ace0f720df130ae"
+      },
+      {
+        "line": 232,
+        "text": "- **Belief-neutral by construction.** The trigger keys off an inventory object every player can see, hold, and choose to carry or set down. It cannot single out a player by real belief because belief is never an input to it. This is the strongest available answer to the respect problem: the trigger is auditable in the game's own state (inventory), not in the player's identity.",
+        "utf8RowSha256": "a684a2702a6be68d7c2c8a58e0208328fad2390dc511cbdf9c4694c949f8808b"
+      },
+      {
+        "line": 233,
+        "text": "- **Player agency and readable cause-and-effect.** The player chooses to pick the item up (R1/R2 teach that cursed items have costs — the multi-use formula's state changes and the crafting fail rules already teach that items have consequences), chooses to carry it, and is warned: the Director can announce at Haunt Roll that the final room is sealed against the cursed item, so the trigger is never a gotcha. A trigger the player can see coming and choose to avoid is a fair trigger.",
+        "utf8RowSha256": "29a97f20d53dbb9d27bb768b110c43c47dbcf5cd951ff8767d125de921ed180e"
+      },
+      {
+        "line": 234,
+        "text": "- **Reuses systems that already exist.** Forbidden/cursed items, burial offerings (H1-02 win: \"find the 3 burial offerings and place each at its anchor\"), and item-carrying with channel penalties (carrying +50% channel time, numbers §4.3) are all already in the design. The trigger is one rule on top of them, not a new system.",
+        "utf8RowSha256": "e241a827c99111368325cf817a43b79011e0117692486f19649885e17b18a045"
+      },
+      {
+        "line": 235,
+        "text": "- **Replayable and portable.** The same trigger works in any haunt with a final room and a cursed item, and it works identically solo and in a party — the carrier is whoever holds the item, and the solo declaration problem (§4.4) does not arise.",
+        "utf8RowSha256": "81cde5eb6e596d7dbee6aebe847200bb9da0e9c36f063966098b41c714b2a467"
+      },
+      {
+        "line": 236,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 237,
+        "text": "**The case against it (stated fairly, so the user can weigh it):**",
+        "utf8RowSha256": "a8ddae6f0d7e9b482809102649670953cd5547bb91d3d0ea092cc74a6bba3681"
+      },
+      {
+        "line": 238,
+        "text": "- **It can be stumbled into.** A player who picks up the item for its combat value (or because a teammate threw it to them, or because the mystery box gave it to them) may trip the trigger without understanding why — the warning has to be unmistakable, and \"unmistakable\" in AR (a Director whisper, a TV banner, a phone overlay) is a presentation problem this lane does not solve.",
+        "utf8RowSha256": "62c373748e6b5266da17e692b7478394ec8b7e4bd4f8769d949ef3b8df682d79"
+      },
+      {
+        "line": 239,
+        "text": "- **It punishes carrying, which the game otherwise rewards.** Inventory is the game's core loop (shop, pawn, combos, hidden slot); a trigger that punishes holding a specific item cuts against the instinct to loot everything. The counter is that the item is *marked* cursed (the game tells you), so the punishment is for a marked choice, not for looting.",
+        "utf8RowSha256": "45be7f99176005e036b40033f6fa250ae0c8f01264d1ee59d2c24a7650e65c9b"
+      },
+      {
+        "line": 240,
+        "text": "- **It needs the item to exist in the haunt's loot table.** A haunt with no cursed item needs one authored in, or the trigger cannot fire — it is not a universal default.",
+        "utf8RowSha256": "893eed92d10c398bdc978b7ad2a6f050e5216c37bd90ffc7a40aab7322fb82dd"
+      },
+      {
+        "line": 241,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 242,
+        "text": "### 6.3 Option (b) — Story trigger: the word is spoken aloud by the Director (in-game story beat)",
+        "utf8RowSha256": "c108078f37daf4c89f8e8087d5dd442ed8c124ecda51e31ab6bb6a35cd8dc8f0"
+      },
+      {
+        "line": 243,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 244,
+        "text": "**The trigger:** the Golem wakes when the Director speaks the word aloud as a story beat — the word is written on the Golem's forehead (the wipe finisher removes it, R3 H8), and the Director speaking it is the in-story act that animates the clay. No player action, item, or belief is involved. The trigger fires at the Director's chosen moment in R3 (announced as a story beat, per the numbers §4.3 scripted-beat exception).",
+        "utf8RowSha256": "fe6f256c14e02c616518094a45224ced53d5d221fb28f4b7f89d914eef3cec1d"
+      },
+      {
+        "line": 245,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 246,
+        "text": "**The case for it:**",
+        "utf8RowSha256": "31a5eb2c5bdabe1250af3c6746c6cd9c2919de5f1030a1e20ace0f720df130ae"
+      },
+      {
+        "line": 247,
+        "text": "- **Total respect safety.** Nothing about the player — not their belief, not their inventory, not their choices — causes the trigger. There is no reading, however uncharitable, under which a player is punished for who they are or what they hold. It is the most defensible option against the exact failure in the user example.",
+        "utf8RowSha256": "846fe040e47d7448065be3707505fe55de4a98eeaafeb08bea9b24854140dbc3"
+      },
+      {
+        "line": 248,
+        "text": "- **Exact pacing control.** The Director fires the trigger when the scene is ready (after the breathers, when all living players are placed, when the TV room is the arena), not when a player happens to open a door. The Golem's entrance can be staged as the late reveal (§7: sound → shadow → silhouette → partial → full 2–3s at peak) with no risk of an early or missed trigger.",
+        "utf8RowSha256": "e6e2ca4b9d388e857b7a25680002bcf99a6936a494c5acc49f184fadd4537476"
+      },
+      {
+        "line": 249,
+        "text": "- **Matches the myth as the files state it.** The Golem is unmade by removing its word (R3 H8/H7: \"hit it until it falls, then wipe its forehead / remove its word\"); the word spoken aloud is the animation, the word wiped away is the unmaking. The trigger and the finisher are the same object (the word) used in opposite directions, which is a clean design: the story teaches the finisher by performing the trigger.",
+        "utf8RowSha256": "ccf9c3bd9265073e1cdbb81d4296c2816b46dce9c5017571fd595a8febb54011"
+      },
+      {
+        "line": 250,
+        "text": "- **Works in every haunt shape.** No loot table, no final-room layout, and no carrier are needed — the trigger works in the Flood variant, the Pharaoh variant, and any future Golem haunt, solo or party, with no adaptation.",
+        "utf8RowSha256": "62b11b359bfc94723c8048009d061367059fac84f316880dde77963eaed110d6"
+      },
+      {
+        "line": 251,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 252,
+        "text": "**The case against it (stated fairly):**",
+        "utf8RowSha256": "6a261daca5b27eb90896be42afe3cccd344305a4d73fc5768d730cd54e34fd3c"
+      },
+      {
+        "line": 253,
+        "text": "- **Less player agency.** The trigger is something that happens *to* the players, not something they cause. In a game whose core loop is player choice (shop, combos, votes, bargains), a purely Director-fired trigger can feel scripted — the players are the audience for the boss's entrance rather than its cause.",
+        "utf8RowSha256": "516895f59fce122390b09a7438ff58faddfce5dd3f65efacd1fc3e3a4d388775"
+      },
+      {
+        "line": 254,
+        "text": "- **Weaker cause-and-effect for the lesson.** R1 is supposed to teach the weakness by doing (R3 §0.1: \"If R1 does not teach the weakness, the haunt is NOT ready\"). A story trigger teaches the *word* (the Director speaks it, the players hear it) but does not teach the *consequence of carrying* anything — the R1 lesson would have to be \"hit a goblin until it falls, wipe its forehead\" (R3 H8 R1), which is the finisher, not the trigger. The trigger itself teaches nothing.",
+        "utf8RowSha256": "5411e0b9d93de1285b0cb9bac30eeee84eb42878b69e6e9b292cf4c33403b809"
+      },
+      {
+        "line": 255,
+        "text": "- **Director timing is a new judgement call.** \"When the scene is ready\" is a Director decision with no stated rule — if the Director fires it too early (before the team is placed) or too late (after the team has waited), the entrance misfires. Option (a) has a mechanical firing condition; option (b) needs a staging rule this lane does not write.",
+        "utf8RowSha256": "7c203b17b43edb49bebf27d7963f38a649d9de7342af025e3c94d9aede1fc456"
+      },
+      {
+        "line": 256,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 257,
+        "text": "### 6.4 What this lane does not decide",
+        "utf8RowSha256": "29642bd853e96bd97b37a386e7e00586e9566cf01023b8084dbac3fe35ef1137"
+      },
+      {
+        "line": 258,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 259,
+        "text": "This lane does **not** pick (a) or (b), and does not propose a hybrid as a recommendation. A hybrid (e.g. the Director speaks the word *when* a player opens the final room carrying the item — the item is the condition, the word is the staging) is a real third shape, but recommending it would be deciding by combination, which the task forbids. It is recorded as §9 B2-04-OQ-11 for the user. Whichever option the user locks, these constraints apply to both (PROPOSED, grounded in the satire rule and R3 H8): the trigger is announced at Haunt Roll (no gotcha); the trigger never names, checks, or rewards/punishes a player's real belief; the trigger's firing is logged (Director-logged, shown in debrief, per the R3 logging pattern for traitor sabotage); and the trigger fires once per haunt (a Golem that re-triggers after a wipe is a new rule, not this one).",
+        "utf8RowSha256": "af17e21a8434e0b7951fbf25b9b4d3bb7e4e90d160afba847a503e41463ade07"
+      },
+      {
+        "line": 267,
+        "text": "### H0 — Slasher Killer (Genre 0)",
+        "utf8RowSha256": "e64f2e770ffc8ec7b5b03fa4d28fc61d64daaaf68cd1647e9c97e3cf176a4fb9"
+      },
+      {
+        "line": 268,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 269,
+        "text": "- **Canonical boss:** Minotaur (M01, re-anchored), H0-01. Alternates: Crimson Jack / Draugr revenant (H0-02, A2 Returning Killer), clown killer (H0-03, Humming Throw), scarecrow harvest spirit (H0-04). **Variant:** (a) one big guy. H0-02 adds A2 return flavour (comes back one tier higher each time it is laid to rest wrong).",
+        "utf8RowSha256": "e2527bae4ef932138d2d6500295e72e703b23a11139b2d101f6e9ad045d16ee1"
+      },
+      {
+        "line": 270,
+        "text": "- **Behaviour / phases (R3 H0):** Phase 1, the charge — straight line down a hallway/node line, fast, loud, cannot turn fast; one charge, then recovery at the end of the line. Phase 2, chained charges — up to 2 in a row (DRAFT), shorter recovery; Watcher's Tier (M-10): if he watches a player silently for 10s he gains a tier (faster charge, larger Dread Field). Phase 3, the narrowing — after the second chained charge he is stunned by his own impact if he hits a wall/barricade node; that is the finisher window.",
+        "utf8RowSha256": "b7a383aceefa999a8c7041b6b9611be83295515a3ba522dc23a841f19627f8b7"
+      },
+      {
+        "line": 271,
+        "text": "- **HP:** §1 table (100/140/170/200/200). The 3-falls win (R3 H0) counts stun-window strikes, not HP depletion — HP is the pool the strikes draw from, the falls are the counted events. **Stun application:** the threshold stun (2s) and the impact stun (hitting a wall/barricade) are the same window by different causes; strikes during the window count, strikes outside it do not (R3 H0). A threshold stun that lands mid-charge does not stop the charge — the charge resolves (the boss is committed to the line), and the stun applies on arrival (PROPOSED: a charge is a committed movement, like the Noise Dash; stunning mid-line would contradict \"cannot turn fast\" by stopping him faster than turning would).",
+        "utf8RowSha256": "2b458abba54355d31574584f4fbcbd5fa58d2dc91f3d7cc99e22b3835bd86680"
+      },
+      {
+        "line": 272,
+        "text": "- **Arena use:** hallway/node-line charge lanes — the arena is the house's longest straight run, not a single room. The thread is laid at the exit door (Thread-layer, hold-tap 5s DRAFT); the TV room is the staging room (breather, shop, box, table) and the exit door is the win anchor. The boss comes to your room at R3 (R3 §0.2) — in H0 that means he enters the charge lane from the far end, so the team sees the lane, not the boss, first.",
+        "utf8RowSha256": "ea1adc504257de397108a089a8258764529c055f6964fac423d68e9a56d7be55"
+      },
+      {
+        "line": 273,
+        "text": "- **Late reveal:** first sense is sound — Heavy Steps (M-31) and Dread Field (M-01) before any sight; then the silhouette at the far end of the lane in grain; horns last; full reveal 2–3s at peak, at the moment of the first charge. Fear 10% PROPOSED (§3.5).",
+        "utf8RowSha256": "4de32df9372de25f3cf26eb55f8c90e893531cae64c4112b698eb76b394f63fb"
+      },
+      {
+        "line": 274,
+        "text": "- **Damage / telegraphs:** charge 50 DRAFT override (§3.3 — only with the sidestep window); all other hits 20 LOCKED. Tell is the line tell (loud, straight, cannot turn). Dodge window is the sidestep — too early and he turns, too late and he hits (R3 H0).",
+        "utf8RowSha256": "c6ef51c1c504f39318f0edefc609cee5a10a09cad9bbfcdc9aa9c62767a511d7"
+      },
+      {
+        "line": 275,
+        "text": "- **Teamwork roles (R3 H0, simultaneous):** Thread-layer (lays thread to exit door) + Bait (stands in the lane, sidesteps) + Striker (strikes while stunned; 3 falls win, or thread + all living players through the exit door) + Watcher (holds off supporting monsters / decoys with a thrown item at a far node; thrown item 2s stun LOCKED).",
+        "utf8RowSha256": "9a007153364ad83add350ef36490d5493e2afa5aca75bc30ee4f5ad687e6410c"
+      },
+      {
+        "line": 276,
+        "text": "- **Solo rule (R3 H0):** possible but really difficult — boss HP 100, supporting 0 (see §9 B2-04-OQ-02 for the 0-vs-1 conflict), charge speed −1 tier DRAFT; game must say \"solo: hard\" before the haunt starts. H0-02 solo variant OPEN (no human traitor; the Heir IS the solo player, Jack is AI, no vote — win by door + rite).",
+        "utf8RowSha256": "5be5d5054fc06ed34499f9981d6e0c8674ea6042a1c591ebcc5ab84df949eb05"
+      },
+      {
+        "line": 277,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 355,
+        "text": "### H8 — Historical / Real Events (Genre 8)",
+        "utf8RowSha256": "af2b74027dc9f386e7f1b08021209bc8f5c5fa9a01d9d6e22f3cb3cf41cd694e"
+      },
+      {
+        "line": 356,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 357,
+        "text": "- **Canonical boss:** Golem (H8-01, one big guy) / Pharaoh Mummy (H8-02, boss-sends-waves) / the Flood itself (H8-03, boss-is-a-timer). Three canonical bosses because the genre's rule is \"the story IS the haunt\" — each haunt's boss is its event (R3 H8). **Variant:** (a) one big guy (Golem) / (b) boss that sends waves (Pharaoh) / (d) boss that is a timer (Flood).",
+        "utf8RowSha256": "5993bad62bec09a9c3cbb55c5db745d951f0a0484bc85a571f30ab1a3c44f644"
+      },
+      {
+        "line": 358,
+        "text": "- **Behaviour / phases (R3 H8):** Golem Phase 1, the fall — one big Golem (Health 200, solo 100, dmg 20 DRAFT per ×10 rule), fast in a straight line, slow to turn, running/walking around trying to get you; hit him enough that he falls over (threshold stun). Golem Phase 2, the wipe — wipe his forehead (3s hold, DRAFT) while he is down; teamwork: one hits until he falls, one wipes while he is down, one blocks/distracts; if the Golem recovers from stun three times without a wipe, the haunt ends (DRAFT — logged as `GOLEM_RECOVERED_X3`). Pharaoh Phase 1, the send — slow, but sends regular human mummies, 1 per player every 30s (DRAFT); human mummies Health 20, fire 1 hit, normal 2 hits; Pharaoh: fire damage ×2, normal damage ×0.5 (DRAFT). Pharaoh Phase 2, the burn — burn the Pharaoh with 3 players using fire at once (DRAFT) while the others hold off the human mummies. Flood Phase 1, the rise — all play rooms flood in sequence; the only dry node is the high room (the room farthest from the Starting Hall, DRAFT — the Director marks it on the TV map at Haunt Roll); the Watchman (M-42) gets each rise warning 5s early as a private view and must call it out — if the Watchman is downed, the warning goes to all players at once and the timer does not pause. Flood Phase 2, the seal — all living players in the high room + seal its final entrance before the timer hits zero (timer length DRAFT, per-haunt tunable — default 180s for 5 players, 240s solo, DRAFT); a sealed door is a barricade (Health 50 DRAFT); the flood \"hits\" it like a zombie hit (10 damage per rise, DRAFT) and a broken seal must be re-sealed by hold-tap.",
+        "utf8RowSha256": "1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848"
+      },
+      {
+        "line": 359,
+        "text": "- **HP:** §1 table for the Golem and Pharaoh (200/100 LOCKED values are stated in R3 H8 itself). The Flood has no HP — it is a timer (variant (d)); the flood \"hits\" the seal for 10 damage per rise (DRAFT), which is barricade damage, not boss damage. **Stun application:** Golem — the threshold stun IS the fall; the 3s wipe must run inside it, and three recoveries without a wipe end the haunt (the recovery counter is the fail state, not HP). Pharaoh — fire ×2 / normal ×0.5 (DRAFT) are damage modifiers that feed the threshold calculation (§2.2: post-tier damage counts; the ×2/×0.5 apply to the damage before it is counted — PROPOSED, since the modifiers are stated as damage modifiers, not threshold modifiers). Flood — no stun applies; there is no monster to stun.",
+        "utf8RowSha256": "b8b69ac7703074ea89977106d61895b6033da80def0e4ce496cc5ed60ea928ef"
+      },
+      {
+        "line": 360,
+        "text": "- **Arena use:** the final room (Golem — the trigger room, §6), the Pharaoh's chamber (mummy send + 3-fire burn), and the high room (Flood — the room farthest from the Starting Hall, marked on the TV map at Haunt Roll). The TV map is the Flood's arena display: it shows which rooms are flooded, which is dry, and the timer. The Watchman's 5s-early private warning (M-42) is the Flood's telegraph.",
+        "utf8RowSha256": "1b547e12904604d348de219bb980cd8cdf444dbbaca7a04c250790862220dd20"
+      },
+      {
+        "line": 361,
+        "text": "- **Late reveal:** Golem — first sense is grinding stone and Heavy Steps, then the form in grain at the final room; the word on its forehead is revealed last (it is the finisher, so it must be seen late and clearly). Pharaoh — first sense is the mummies (rats → dogs → Pharaoh is the R1-taught escalation, R3 H8); the Pharaoh himself is revealed at the burn, in grain. Flood — first sense is water sound in sequence, room by room; there is no body to reveal, and the \"reveal\" is the high room marked on the TV map. Fear 10% PROPOSED for Golem/Pharaoh; the Flood has no reveal save (no monster) — PROPOSED: no Sanity save for the Flood's \"reveal\", because the save is defined for a full monster reveal (numbers §4.3) and the Flood has no monster. Flagged §9 B2-04-OQ-07.",
+        "utf8RowSha256": "5fae5ec335fc28be4b24d9cf7b3ec212af7a0af02c57310dc3af9a83b3026498"
+      },
+      {
+        "line": 362,
+        "text": "- **Damage / telegraphs:** Golem hit 20 LOCKED (R3 H8 writes 20 per ×10); Pharaoh's danger is the mummies (10 damage each, swarm damage LOCKED); Flood \"hits\" the seal for 10 per rise (DRAFT). Tell for the Golem is the straight-line run (fast in a straight line, slow to turn — sidestep like H0). Tell for the Flood is the Watchman's 5s-early call — if the Watchman is downed, the warning goes to everyone and the timer does not pause (R3 H8).",
+        "utf8RowSha256": "22e3e4128b89179db975de7fa5078af57f3ed9b7c3af92290245811d3f3a22f5"
+      },
+      {
+        "line": 363,
+        "text": "- **Teamwork roles (R3 H8, simultaneous):** Hitter + Wiper (3s hold while down) + Blocker (Golem) / Burners ×3 (Pharaoh, fire AT ONCE; simultaneity is the win — 2 fires do not count; solo: 2-fire rule, DRAFT) + Mummy-holders (Pharaoh) / Watchman (Flood, calls the 5s-early warning) + Sealers (Flood, hold-tap 2s DRAFT per seal; re-seal if the flood breaks it).",
+        "utf8RowSha256": "ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7"
+      },
+      {
+        "line": 364,
+        "text": "- **Solo rule (R3 H8):** Golem solo not impossible but really difficult; game must say so before the haunt starts. Pharaoh solo: 1 human mummy every 30s, fire threshold 2 players with fire at once (DRAFT 2-fire rule, because 3 is impossible alone; game must state the solo rule before the haunt starts). Flood solo: same, 1 entrance; timer 240s DRAFT.",
+        "utf8RowSha256": "a2a26a7aac864ac0cb53b26de9cfd4594ef61b032c3f7e9d9cca5569f2ea6a91"
+      },
+      {
+        "line": 365,
+        "text": "- **Respect note (R3 H8, carried verbatim in substance):** no living-faith figure is a monster; the Golem trigger must not single out players by real belief. The trigger options are §6 of this file; the user example is not final.",
+        "utf8RowSha256": "0ea9d37207730451685c6dda006d6509a8083b16cc071502f5a7555e901394ff"
+      },
+      {
+        "line": 378,
+        "text": "### H10 — Robots Future (Genre 10)",
+        "utf8RowSha256": "fb8fc46ebe4fc00ec0e730ab78d5f51b0c7023f3af138808a90acf34e68b8be0"
+      },
+      {
+        "line": 379,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 380,
+        "text": "- **Canonical boss:** Talos, the bronze automaton (M37), H10-01. Alternates: android mimic (H10-02, \"3rd call\"), heavy combat mech (H10-03, \"core word\", not soloable). **Variant:** (a) one big guy + sentry sweeps (H10-01) / (a) + A2 Returning Killer (H10-02, returns faster after each stun) / (a) + Hidden Traitor layer (H10-03).",
+        "utf8RowSha256": "b9837a41828474425c303e609f92dbcc4e354dbb3409a34212dea1650a923822"
+      },
+      {
+        "line": 381,
+        "text": "- **Behaviour / phases (R3 H10):** Phase 1 — the sweep: Talos becomes the boss (Health 200, solo 100, dmg 20 DRAFT per ×10 rule, fast in a straight line, slow to turn); sentry sweeps all 3 rooms — the sentry's scan is visible/audible, so players time movement between sweeps (M-31 Heavy Steps for the mech: footsteps audible ~10m when running, directional in spatial audio); timer 45s DRAFT per segment. Phase 2 — the charge / the call: Talos charges in a straight line; the android (H10-02) mimics a player (Prop Hide, M-37 — hide as a prop / in a corner node; works once per hunt, then the monster learns it via Hunter Memory, M-23); the android makes the final call as bait — one player makes the call, the android copies it; the mech (H10-03) smashes through a node (Tentacle Denial, M-21 — a node becomes unusable until cleared) while the sentry joins the hunt. Phase 3 — the defuse / the shutdown: H10-01 — stun Talos (50 in 5s → falls), then all surviving players simultaneous-hold the final anchor 5s to defuse. H10-02 — 3rd call + shutdown simultaneous hold: one player makes the final call as bait, one player power-cuts the vent as it arrives, one player captures the proof / pulls the core while it is down. H10-03 — two players stun the mech (combined 50 in 5s), one player removes the core word (hold 3s in real space on the chest core), one player watches the traitor / holds the final anchor — then all surviving players simultaneous-hold the final anchor 5s to defuse.",
+        "utf8RowSha256": "18bcf8e75ccde805ca460a4d7854cb39104ede875b58fda4a1e71194d6c3879f"
+      },
+      {
+        "line": 382,
+        "text": "- **HP:** §1 table (200/100 are stated in R3 H10 itself). The win is the defuse/shutdown, not HP depletion. **Stun application:** H10-03 is the precedent for pooled threshold damage (§2.2: \"combined 50 damage in 5s\", \"solo damage does not count\"). H10-02's A2 layer: the android returns faster after each stun (R3 H10) — each threshold stun makes the next phase faster, so stunning is a trade (time now, speed later), not a free win. **PROPOSED:** the A2 speed gain is one tier per return (R3 H0-02's A2 wording: \"comes back one tier higher each time it is laid to rest wrong\" — the tier language is the files' own; the H10-02 speed gain per return is not quantified anywhere, so \"one tier\" is PROPOSED by analogy, not locked).",
+        "utf8RowSha256": "2223a04207045e7e63f0f3f11a26757a8cce6fcd3adb44ee0a7e0166fea302e1"
+      },
+      {
+        "line": 383,
+        "text": "- **Arena use:** the final anchor (defuse site — all surviving players simultaneous-hold 5s; if one player drops, the defuse pauses, never auto-completes, R3 H10) and the vent (H10-02 power-cut) and the chest core (H10-03 core word, hold 3s in real space). The sentry sweeps all 3 rooms — the arena is the whole house, and the TV shows the sweep pattern (visible/audible scan) so players can time movement. The TV room is the defuse room when the TV is in the set; the final anchor is at the TV (the defuse is watched on the central screen, per the TV's role as the party's shared display).",
+        "utf8RowSha256": "2fbd19a62192a9c0ba62baec3a937c88e07e2eabad2037bf2f01afc51785787c"
+      },
+      {
+        "line": 384,
+        "text": "- **Late reveal:** first sense is the sweep — visible/audible scan, footsteps ~10m directional in spatial audio — then the charge. The android's reveal is the mimicry failing: it copies the call but cannot copy the player's private view (Two Books, M-42, R3 H10). Full reveal 2–3s at peak, at the defuse moment (the machine does not hate you — \"it is following a program, and the program says you are in the way\", R3 H10). Fear 10% PROPOSED.",
+        "utf8RowSha256": "1e0c44e9a7d204494cc65d91b8a28335b32fda95197e5fb27a6a4b719bd9241a"
+      },
+      {
+        "line": 385,
+        "text": "- **Damage / telegraphs:** boss hit 20 LOCKED (R3 H10 writes 20 per ×10). Tell is the sweep (time movement between sweeps) and the straight-line charge (sidestep, slow to turn). The timer is the pressure: 45s DRAFT per segment (R3 H10) — the timer is variant (d) flavour (\"in R3 the timer is the boss\", R3 H10), so the threshold stun does not pause it (§2.3).",
+        "utf8RowSha256": "d4d6d76595fe55478e6b8a90ae0132582a1b59ec7206189def07d07db99f4531"
+      },
+      {
+        "line": 386,
+        "text": "- **Teamwork roles (R3 H10, simultaneous):** Bait (baits the charge / makes the final call) + Ankle-striker (H10-01: hits the ankle as Talos passes; the ankle is the weak point — Knowledge / a clue shows it) + Stunners ×2 (H10-03: combined 50 in 5s) + Core-puller (removes the core word, hold 3s; the core word is the Golem word, machine-skinned — the word unmakes the guardian) + Vent-cutter (H10-02: power-cuts the vent as the android arrives) + Proof-capturer (H10-02: Volume DOWN = capture, photo/sound evidence, M-28 Proof Kit) + Traitor-watcher (H10-03: Circle Vote M-44 if the traitor acts; the traitor may sabotage one seal, Director-logged, shown in debrief) + Defusers (all surviving players, simultaneous-hold 5s).",
+        "utf8RowSha256": "6e0935717041a67cd4ac6339d7e2ec055eb2e1d0485a245d5eb5612d56bf51e7"
+      },
+      {
+        "line": 387,
+        "text": "- **Solo rule (R3 H10):** H10-01 solo possible but really difficult — stated before the haunt starts, per C5. H10-02 solo possible but really difficult — the mimic has no one else to copy, so it copies you; stated before the haunt starts. H10-03 solo: N/A — not solo (4+ players, boss Health stays 200, supporting drones 1/player DRAFT); game must declare impossible-solo BEFORE the haunt starts.",
+        "utf8RowSha256": "2af6481d775c93e182f426c128ba93f7892e5a209f9cf76fcf40ef0e2349d155"
+      },
+      {
+        "line": 401,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 402,
+        "text": "## §9. OPEN QUESTIONS",
+        "utf8RowSha256": "7e880fa990ed14a0c5aabbd7dde622636516b27f3eeb4195381efb70ad12f98a"
+      },
+      {
+        "line": 403,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 404,
+        "text": "Numbered B2-04-OQ-01… for this lane's new questions; R3 OQ numbers are cited where this lane carries an existing R3 question rather than re-numbering it.",
+        "utf8RowSha256": "24c8fb8aaa482a73ac3149343a76ce5ff7a01f5ba6eda12fe0b6bf3374e8100c"
+      },
+      {
+        "line": 405,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 406,
+        "text": "- **B2-04-OQ-01 — HP for 2 and 3 players (140 / 170 PROPOSED, §1.2).** The locked endpoints are 100 solo and 200 for 4–5 players; the 2- and 3-player values are this lane's proposal (sub-linear: +40, +30, +30, +0). Alternatives: linear per-player (+25 each: 125/150/175 — breaks the ×10 rule, so not proposed); flat 150 for 2–3 players (simpler, coarser); or 200 for all parties of 2+ (solo is the only discount). User to lock.",
+        "utf8RowSha256": "cc2c670431f3f5bcfc02f10ddacb6eea47185244c0c804c1f02a45558ab26f20"
+      },
+      {
+        "line": 407,
+        "text": "- **B2-04-OQ-02 — Solo supporting-monster count: 0 or 1?** R3 H0 solo says \"supporting 0\"; the general rule (numbers §4.5 PROPOSED, R3 §0.2 DRAFT) is 1/player, which gives 1 solo. Either the solo count is 0 (H0's reading, and the kinder solo) or 1 (the general rule, uniformly applied). User to lock; the choice changes solo difficulty more than the HP value does.",
+        "utf8RowSha256": "4df05a820518ec8218483c8ff01256dd1502d84b040dadbdd958b4df643df74a"
+      },
+      {
+        "line": 408,
+        "text": "- **B2-04-OQ-03 — Stun-threshold window: rolling or fixed?** §2.2 proposes a rolling 5s window (any 5 seconds). The alternative is fixed windows (e.g. aligned to the round clock or to the first hit). A fixed window needs its boundary stated; a rolling window needs no boundary but is harder to display. User to lock; the TV could show the rolling total, which would settle the display question at the same time.",
+        "utf8RowSha256": "d5ab5d51825a962461a190fe20615532c096104337abda8411c6ac83e7f66370"
+      },
+      {
+        "line": 409,
+        "text": "- **B2-04-OQ-04 — Does the stun threshold count pre-tier or post-tier damage? (R3 OQ-03 carried.)** §2.2 proposes post-tier, post-affinity, exact — grounded in the numbers §4.3 worked example (a crit L3 katana at 60 meets the threshold in a single hit). The numbers file states the order (tier-first, then affinity, LOCKED) but the threshold-counting rule itself is stated only by example. User to confirm the example as the rule.",
+        "utf8RowSha256": "61bc2de3be8280569e8fa8b21c8ac4858a7584c876655702b33e033b14767729"
+      },
+      {
+        "line": 410,
+        "text": "- **B2-04-OQ-05 — Simultaneous actions in solo (R3 OQ-05 carried).** H7-01 needs 3 simultaneous seals; H9-03 needs 3 riddle parts + a Ward + a circuit; H2-02 is declared impossible solo. §4.4 proposes pattern (a) sequential-with-longer-timer as the default, (b) pre-place in R2 for ward/circuit haunts, (c) declare impossible-solo only where (a) and (b) cannot work. Per haunt, user to lock — the pattern choice is the solo rule for H7-01, H9-03, and H4-03 (sequential with a longer timer, DRAFT in R3 H4).",
+        "utf8RowSha256": "eca5c4b8f9509e28d215e8aac8d6c577edbe324a02516d3351fc62e1a329aba8"
+      },
+      {
+        "line": 411,
+        "text": "- **B2-04-OQ-06 — D164 (6s) and D176 (10s) long stuns vs bosses.** §5.3 proposes the boss break-free caps all movement-locking CC at 1s on bosses (D164: 1s stun + full 6s noise-silence + full 30 damage). Alternatives: (a) D164 keeps 2s like the threshold stun; (b) D164 keeps 3s like the LOCKED sound stun; (c) D164 keeps the full 6s as a rare-item exception (it is a BAAL-lance belief weapon with base uses 2 and a 25s cooldown — the scarcity is the balance). D176 (10s stun + rally, USER-LOCKED) is the same question one item over and must be decided with D164, not after it: does the rally still fire if the stun is cut to 1s? User to lock both together.",
+        "utf8RowSha256": "2e95c9cf3e68363e285499a46fbe60583d0c0a7905677b7321da4c1c528ea210"
+      },
+      {
+        "line": 412,
+        "text": "- **B2-04-OQ-07 — Fear % on the boss full reveal: per-genre or flat 30%? (R3 OQ-15 carried.)** §3.5 proposes 30% for H2/H5 (the files' named 30% class), 10% for the other eight genres, 0% Kid tier, H7-01/H7-02 at 30% (R3 H7 states Fear 30% DRAFT for the Leviathan), and no save for the H8-03 Flood (no monster). The alternative is flat 30% for every R3 boss. User to lock; the Sanity-save roll frequency (once per haunt per boss, §3.5 PROPOSED, vs once per phase) rides on the same decision.",
+        "utf8RowSha256": "3e3a2a9e8475a64bbfb9fdd98ab529a8c3c567576be59058d7f2b5e3577d31e9"
+      },
+      {
+        "line": 413,
+        "text": "- **B2-04-OQ-08 — Minotaur charge 50: keep as an override or cut to 20?** §3.3 proposes it stands ONLY with a real sidestep window (it already has one in R3 H0). The alternative is cutting it to the locked 20 baseline, which keeps the sidestep as the correct play and removes the half-Health punishment for failing it. Same question, smaller scale, for Dracula 25 (R3 H6 / combat file DRAFT). User to lock or cut both overrides.",
+        "utf8RowSha256": "e8f06ffc0202b5ef94a8b6c3627c42b6a5771a45e2b89cc838f989b502f4f56c"
+      },
+      {
+        "line": 414,
+        "text": "- **B2-04-OQ-09 — R3 timer lengths and timer-pause behaviour (R3 OQ-02 carried).** H5-01 survive-timer alternative, H5-03 survive-timer win, H7 coil-close timer, H8-03 flood timer default 180s/240s solo (DRAFT) — none locked. §2.3 proposes a stun never pauses a boss timer. Does the timer pause in a breather or during a circle break (R3 OQ-09's second half)? User to lock per haunt.",
+        "utf8RowSha256": "d3b9f3fe5f4d7f418d7e571fa3a6f05b1824a27160831e1909c205d68329c2fb"
+      },
+      {
+        "line": 415,
+        "text": "- **B2-04-OQ-10 — Boss milestone frequency for A2 Returning Killer bosses (numbers O-31 carried).** The 10-coin damage milestone pays once per haunt (§2.5 PROPOSED). H10-02's android returns faster after each stun (A2) — does each return pay a new milestone, or is it still once per haunt? User to lock.",
+        "utf8RowSha256": "6a19e205998d6ba3a722ac367b0a61bd925c24639ba15deae3988cc81733d206"
+      },
+      {
+        "line": 416,
+        "text": "- **B2-04-OQ-11 — Golem trigger: (a) cursed-item, (b) story, or a hybrid? (§6 — UNDECIDED, this lane does not pick.)** The hybrid shape (the Director speaks the word *when* a player opens the final room carrying the item — the item is the condition, the word is the staging) is recorded here as a third option for the user, not a recommendation. Whichever option is locked, the §6.4 constraints apply (announced at Haunt Roll; never names/checks/punishes a real belief; firing logged for debrief; fires once per haunt).",
+        "utf8RowSha256": "37c79d042517ddafdcd4297fad4168d505281329c8fc95ade699c972f44014f2"
+      },
+      {
+        "line": 417,
+        "text": "- **B2-04-OQ-12 — H5 majority-sign lose: what is the solo analogue?** R3 H5 loses the haunt if the bargain is signed by a majority in R3. Solo has no majority. Is the solo rule \"any signature loses\" (harsher), \"the solo player cannot sign\" (the bargain is not offered solo), or \"signing solo is a contract to break, not a loss\" (the loophole is the only out)? User to lock; the answer also affects H5's solo declaration (§7 H5).",
+        "utf8RowSha256": "141eb5fa5258b78b16f2577a1ddca735be2d9a0e4ddda3542d2a79a58bd1d5a3"
+      },
+      {
+        "line": 418,
+        "text": "- **B2-04-OQ-13 — Silver damage / stake rule (R3 OQ-07 carried).** H6-03: \"3 silver hits while stunned\" and \"silver = generic modifier, DRAFT damage\". §7 H6 proposes the threshold fires on 50 damage but the *restraint* only begins if the stunning damage was silver. Open: is a silver stake a generic item + silver material tag (multi-use materials audit: SILVER — E42, Block Glock), and does silver add damage or only satisfy the stun/restraint condition? What is the silver-stake damage number (×10)? The Marked +1 damage (R3 H6, DRAFT) is also non-×10 — re-base it or lock it as an exception?",
+        "utf8RowSha256": "6997698f26a5aea27e09961803d97220510e7625abc88ef528f9d8b96f457fb3"
+      },
+      {
+        "line": 419,
+        "text": "- **B2-04-OQ-14 — Circle-break penalty size (R3 OQ-09 carried).** Seance rule: a broken circle resets to the prior stage, more intense. R3 drafts \"+1 shadow / lie per player\". Is the increment +1 per break (stacking), a flat +1, or a different number? §4.2 proposes pause (not reset) as the default where the haunt does not state one — but the seance haunts (H2, H4) state reset, so the reset stands there. User to lock the increment.",
+        "utf8RowSha256": "79031fab639127e701fdead34a4fa485db406068aa6781d8f799de9d3d24b0f6"
+      },
+      {
+        "line": 420,
+        "text": "- **B2-04-OQ-15 — H9-02 fairy \"takes the voted player\" (R3 OQ-11 carried).** If the Circle Vote is wrong in R3, the fairy takes the voted player. Is \"takes\" = downed, possessed, or removed from the round (flipped to haunt side)? What can the remaining players do to get them back — Bless, true name, or nothing until the next haunt? User to lock.",
+        "utf8RowSha256": "ae800c221f909850c45cc38e2f7e0b4f29fd7b39360b301767a99453aee6fcfb"
+      },
+      {
+        "line": 421,
+        "text": "- **B2-04-OQ-16 — H4-03 flood timer vs H8-03 flood timer (R3 OQ-13 carried).** Two flood bosses (ghost drowned + historical flood) use the same rising-water mechanic with different timers and different finishers (seal + pour + carry vs reach high room + seal). Are these two distinct haunts or one mechanic with two skins? If distinct, do their timers share a default (180s/240s DRAFT) or differ? User to lock.",
+        "utf8RowSha256": "991207c11f197d4feb519db355ec6c50da8084aec53740836bdffe5f495eef8b"
+      },
+      {
+        "line": 422,
+        "text": "- **B2-04-OQ-17 — \"3 falls\" vs \"1 wipe\" win counting (R3 OQ-14 carried).** H0-01 wins on 3 falls; H8-01 wins on 1 wipe after a fall. Is the fall count (3) a per-haunt tunable, or should all (a)-variant bosses use the same fall count? Does a fall count persist across phases or reset when the boss recovers? (H8's three-recoveries-without-a-wipe lose suggests the recovery count persists — but the fall count's persistence is unstated.) User to lock.",
+        "utf8RowSha256": "6fbde2ca1eec19c4cd78b174937f46d9491f0ae53197e75c786d467b0561c58e"
+      },
+      {
+        "line": 423,
+        "text": "- **B2-04-OQ-18 — Baba Yaga as a boss (R3 OQ-10 carried).** She is the Director / voice in the S0 worked example and does NOT appear as a monster. Does the user lock her as voice-only forever, or does she appear as a boss in a later haunt? If she appears, which genre — H9 Fantasy Magic (Slavic) or H0 Slasher (her hunter)? User to lock.",
+        "utf8RowSha256": "7b8f2f80632d6c684c7d72554636069e32d78e0c04eb5bcde57195c0bf7c8aed"
+      },
+      {
+        "line": 424,
+        "text": "- **B2-04-OQ-19 — Timer-bomb mechanic ID (R3 OQ-06 carried).** The mechanics file lists M-09 as Humming Throw and the timer-bomb archetype as A9 with no M-number of its own. H10 cites A9 for the defuse-timer flavour. Is there an M-number for the timer-bomb / defuse mechanic, or does A9 stay archetype-only with M-02 Sigil Circuits + M-09 Humming Throw carrying the timer behaviour? User (or mechanics lane) to lock.",
+        "utf8RowSha256": "3c280bf7ae163129db1555eee42809d6c62b1b5b94b2e0e661028b84c99aec53"
+      }
+    ]
+  },
+  {
+    "path": "sim/part2/hidden_files/gap-lane-07-haunt-recipe-minotaur-fleshed-20261110.md",
+    "sha256": "9c2f5afa1502c37cb264eacd75da6ca94f0549dd3d5938292510a3dcfed99052",
+    "rowHashConvention": "SHA-256 of UTF-8 decoded row without newline or BOM",
+    "rows": [
+      {
+        "line": 139,
+        "text": "  file §9 R2). Teammates use lures — D116 Goat Horn (pulls the monster to the lure",
+        "utf8RowSha256": "16e03dd7f3c7f91d8c9d2c8a87637cfff3100aefd1216a2c7eb75cafd456294d"
+      },
+      {
+        "line": 140,
+        "text": "  player's node) or D177 Rally Air Horn (monster investigates the horn's node, not the",
+        "utf8RowSha256": "07e25e3c76c888a9fe35ff6ca656c4895b3d536861b3c7a1a5e4e9c25cab2e0b"
+      },
+      {
+        "line": 141,
+        "text": "  player) — at a far anchor to pull him away from the tribute door (run file §4 M-02",
+        "utf8RowSha256": "df84df9a33c72d433bc37066edf23c1f8703e90085a6ee964b30aced4ea6c8fa"
+      },
+      {
+        "line": 142,
+        "text": "  counterplay).",
+        "utf8RowSha256": "9746e85fc4a2959a898c786ae437806fe1074876cb77c9a086d13b2f4debf648"
+      },
+      {
+        "line": 143,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 144,
+        "text": "### 1.4 Ariadne's Thread (the exit path)",
+        "utf8RowSha256": "7e5640555c5714ca1e09fbd6b3562de9cdfcafa9c407bd38270600c65f347a84"
+      },
+      {
+        "line": 145,
+        "text": "- **What it is:** a generic thread item, **no D-number** (mapping file §1 candidate",
+        "utf8RowSha256": "01e6c06d7268eb7064d480ce01b634ced56bad4ef7338e9fe35f9861044dca63"
+      },
+      {
+        "line": 146,
+        "text": "  notes; run file §10/§11). Spawns at a **corner anchor in R1** (same spawn as H0-1).",
+        "utf8RowSha256": "db5e707f12286612c565080a87d197541ce153702bd055f36d35381c447cd826"
+      },
+      {
+        "line": 147,
+        "text": "- **Primary use:** lay the exit path, node to node, from the tribute door to the exit",
+        "utf8RowSha256": "dabf7abaa9f26f4ba9c580432bd1ca6f50191be672700cea47168a08dc71a985"
+      },
+      {
+        "line": 148,
+        "text": "  door. The thread IS the win path together with the 10 tributes (run file §10).",
+        "utf8RowSha256": "274ab93710df3a55680faad006fc9c441f2b856a5b68289778191b3604c59c5b"
+      },
+      {
+        "line": 149,
+        "text": "- **How it is laid (PROPOSED):** tap-trail at anchors — the thread-layer walks the",
+        "utf8RowSha256": "a689f1f3eea4e68ab33755b8c335d837c2e1409e3a35ce884256c0a2d07bf2ce"
+      },
+      {
+        "line": 150,
+        "text": "  route and taps each anchor to lay thread along it. The boss file's H0 table gives a",
+        "utf8RowSha256": "1e531c38e44a95c332897a0f4f04499c09f7b44e403035dc74b29fe7e67f9d3b"
+      },
+      {
+        "line": 151,
+        "text": "  **5s DRAFT** hold-tap at the door anchor for laying thread",
+        "utf8RowSha256": "c28a40df24500057d6eba2f851a20867e8769d65ade3b253fd08e8750c286ea2"
+      },
+      {
+        "line": 152,
+        "text": "  (`boss-fights-r3-20261110.md` H0, Thread-layer role); the run file does not give a",
+        "utf8RowSha256": "660513d5042ff9e3f40245e94c2d820960bf4bd97f332d6d17485a667c99cb63"
+      },
+      {
+        "line": 153,
+        "text": "  thread-lay channel. **PROPOSED: 3s per anchor tap** (pickup/use class, matching the",
+        "utf8RowSha256": "13c3fa0414694c051f814b1d5145378d1b7015a316ecbbaa4d48d021acb62935"
+      },
+      {
+        "line": 154,
+        "text": "  3s delivery channel), with the final lay at the exit door anchor a **5s hold-tap**",
+        "utf8RowSha256": "176e1747b60390466c28aba5a66201def296e78e6e1f5bbfe49983c82bfe167c"
+      },
+      {
+        "line": 155,
+        "text": "  (boss file H0 reading, DRAFT). The two numbers coexist because they are different",
+        "utf8RowSha256": "2da59effe6b3e849ef2150719d8c78bda2d80c46d6abe07bce27bdac7726d77f"
+      },
+      {
+        "line": 156,
+        "text": "  actions: laying along the route (3s per node) vs sealing the thread at the exit door",
+        "utf8RowSha256": "10e1e4024e832cba7a8f03bd7ad6b0dde725e7804080015e108d9aa2ed3f5b42"
+      },
+      {
+        "line": 157,
+        "text": "  (5s). User to lock (OPEN QUESTIONS OQ-L07-04).",
+        "utf8RowSha256": "b7a39562fd1fd4adf2c8938ae3914545aa20f1859c291d2824a4ae03011e00e7"
+      },
+      {
+        "line": 158,
+        "text": "- **Contextual uses (DRAFT, run file §11):** (a) thread across a door anchor as a",
+        "utf8RowSha256": "2d575c4fb6887929900bdfe40a2db9f4a64f10c18a04166f03be5412ab931e06"
+      },
+      {
+        "line": 467,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 468,
+        "text": "H0-1 is the existing Minotaur haunt (`item-haunt-mapping-20261110.md` §1). The two haunts",
+        "utf8RowSha256": "b05698e5e5761d17d4c7eec4f440a4a11aa9c152278f523ca0b3dbbe15a1d763"
+      },
+      {
+        "line": 469,
+        "text": "share the monster, the weakness, and most counters — deliberately, because the monster's",
+        "utf8RowSha256": "3c41507af71f2eb1541517bcf011817d9efe0caf0dce811e19ce88604357b7c9"
+      },
+      {
+        "line": 470,
+        "text": "movement truth does not change between haunts. Everything else differs.",
+        "utf8RowSha256": "a26317699f9dbc84d53a954fb34c37b7fcd9cb6c6e8e323a5e2acd9f452f61f5"
+      },
+      {
+        "line": 471,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 472,
+        "text": "| Dimension | H0-1 \"The Labyrinth Has Teeth\" | \"The Tribute Is Due\" (this haunt) |",
+        "utf8RowSha256": "ce9a98eb4bac179bdbd8d320969ddf99e62b93db1bcfafac7da98658118bac07"
+      },
+      {
+        "line": 473,
+        "text": "|---|---|---|",
+        "utf8RowSha256": "23cca02b74f386463efa24796c7a9011b0d2c93f0c38b4d15d5d276205b59b43"
+      },
+      {
+        "line": 474,
+        "text": "| Genre / Archetype / Game | Slasher Killer / A2 Returning Killer / Hide and Seek / Prop Hunt | Monster / Leviathan / A8 Race / Treasure / Scavenger Hunt |",
+        "utf8RowSha256": "17b18a9992c636b45bc7d743095c53014b33fc9f3d8c51cb9a1c4cc77c6ce4a3"
+      },
+      {
+        "line": 475,
+        "text": "| Structure | No Traitor | No Traitor (same) |",
+        "utf8RowSha256": "9af903c01ed4ccedbd75a66cabb52cffc1c5c561d4d32c0307a80283cef021cf"
+      },
+      {
+        "line": 476,
+        "text": "| Monster | M01 masked stalker / Minotaur | The Minotaur (same monster) |",
+        "utf8RowSha256": "f49609d1580cb72d6bad52c070d6bcd09f420cdbe3fc823bfd6308fafb68a66d"
+      },
+      {
+        "line": 477,
+        "text": "| Win | ALL living players reach the exit door with the thread laid, OR fell the Minotaur 3 times and lay the thread on the third fall | Deliver all 10 tributes to the tribute door, each with a witness, AND lay the thread at the exit door. Felling buys a 10s delivery window only — never a win |",
+        "utf8RowSha256": "38dabb55578103b21c337094598dff5ac96f2ca91fad30e4a5857ecc0ee12ad8"
+      },
+      {
+        "line": 478,
+        "text": "| Non-combat win | Hide the whole haunt — reach the exit door with the thread laid without ever being tagged | Deliver all 10 + lay the thread without ever being charged (DRAFT, run file §8 — mirrors H0-1; user to lock, OQ-L07-14) |",
+        "utf8RowSha256": "2e7064638aa8aa412036dfcbdb1f754637433a992f5c87cb9fbff5206292dbba"
+      },
+      {
+        "line": 479,
+        "text": "| Weakness | He cannot turn fast — sidestep behind a door/corner anchor breaks the charge; overshoots, stumbles, stunned 2s | SAME weakness (same monster, same movement truth) |",
+        "utf8RowSha256": "0fec69584904eccf0eb322917757acd041f74f65244c8a86d1c719778d1b36db"
+      },
+      {
+        "line": 480,
+        "text": "| What the thread does | The thread IS the win path (reach the exit with it laid) | The thread is HALF the win (exit path) — the tributes are the other half |",
+        "utf8RowSha256": "bf5eed8afe6b043433e04e0c67cea0c88b3715a905127c5bb3f70e97f369fbea"
+      }
+    ]
+  },
+  {
+    "path": "sim/part2/hidden_files/gap-lane-11-animation-authoring-fleshed-20261110.md",
+    "sha256": "e1f5628ada691f99fc625ac7ec0fd85619fe04bf5a95a28cbccdb45ee2b89b69",
+    "rowHashConvention": "SHA-256 of UTF-8 decoded row without newline or BOM",
+    "rows": [
+      {
+        "line": 228,
+        "text": "| C-41 | COM-80 Mop | two-hands / two-hands | F-GENERAL | Vertical, head down, centre, lower 3rd | Mop tilts L/R, head examined | SMEAR (mop), 2 beats; clear one slime/wet floor hazard from the room; 2 uses, instant/20s (DRAFT) | Clean shimmer as the mop passes; soft swish | — |",
+        "utf8RowSha256": "d2880ae26dcc17f76f1b202ff4d9ea3663dd472ca564a00405869635997886cd"
+      },
+      {
+        "line": 229,
+        "text": "| C-42 | COM-81 Laser Pointer | pinch / pinch | F-GENERAL | Centre, lower 3rd; lens forward | Pointer tilts L/R, lens examined | CAST-FIST-UP (point), 2 beats; a red dot marks one node for the whole party 20s; 2 uses, 20s/20s (DRAFT) | Red dot bloom; soft click | Mark visible to the whole party |",
+        "utf8RowSha256": "fae2cf93d527bcc6ea911a7ede8398c9e264619fb8eeaca5cb6cb76a173b8a90"
+      },
+      {
+        "line": 230,
+        "text": "| C-43 | COM-82 Bag of Marbles | cupped / cupped | F-GENERAL | Cupped, centre, lower 3rd; marbles resting | Marbles roll slowly in the cup | TOSS (scatter), 2 beats; scatter on a node: first monster to cross slips and pauses 10s; 2 uses, until triggered or 30s/20s (DRAFT) | Marble glints on the scatter; soft clatter | Placed on a node, not carried |",
+        "utf8RowSha256": "bd920cd728018cc08fa95504072dd30ac9310f43d5a5729da1441657a524eb57"
+      },
+      {
+        "line": 231,
+        "text": "| C-44 | COM-83 Firecrackers | pinch / pinch | F-GENERAL | Centre, lower 3rd; crackers upright | Crackers turn, fuses examined | THROW-OVERHAND, 2 beats; a loud bang sounds at a distant node — a decoy that pulls the monster away 20s; 2 uses, instant/20s (DRAFT) | Bang flash at the distant node; loud crack | Decoy noise reuses the lure ping |",
+        "utf8RowSha256": "8553c41bb72deaf5874279c55bc0c71018d89ab3f92f037396b8582981aaa6ea"
+      },
+      {
+        "line": 232,
+        "text": "| C-45 | COM-84 Fire Torch (USER-LOCKED 2026-11-10, C15: spec COM-84; candle option rejected — candles are light, not fire) | fist-top / fist | F-GENERAL | Upright, centre, lower 3rd; flame above the fist | Torch tilts, flame leans L/R, steadies | SLASH-MED swing, 1.0×; 10 dmg as a burning stick; lights the wielder's anchor (light, +10 Sanity/30s); 3 uses (+1/level); numbers DRAFT; the fire source for the Fire Hammer (crafting M-02) | Flame bloom on the swing; fire crackle | Fire-out: holy water shaken over AR fire reuses the pour (multi-use §3b) |",
+        "utf8RowSha256": "0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7"
+      },
+      {
+        "line": 233,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 234,
+        "text": "## §8. Batch E — Remaining D-items D01–D200 (132 poses, D-01–D-132)",
+        "utf8RowSha256": "7767e7653a995975eb1ff08cfc07f65912f74ece6146ff94a9cdbbd58273a903"
+      }
+    ]
+  },
+  {
+    "path": "sim/part2/hidden_files/decisions-20261110-user-locks.md",
+    "sha256": "6774c3c0a11b58d4470d70a093b4c0475baaab90cf8cb2f20e0e7e637a023d6b",
+    "rowHashConvention": "SHA-256 of UTF-8 decoded row without newline or BOM",
+    "rows": [
+      {
+        "line": 299,
+        "text": "- Sanity budget: casting all 8 spells once costs 110 Sanity — more than the 100-point meter. The meter is the spell budget, not the uses. Bargain coin cost 10 = 0.125 co-op rounds.",
+        "utf8RowSha256": "7f80ce53a6cd664eaa1db673e2685c849cfa3726e012b320707c4b6c459b8dfd"
+      },
+      {
+        "line": 300,
+        "text": "- KIRIKO RECORDING PACKET (§5): 208 spell prayers in 26 batches of 8, per-spell guidance (function + length), per-belief tone, respect-boundary flags (Muslim/Sikh/Jewish: own words only, never a Quran/Guru Granth/Torah quotation; Mormon: Recommend shown, never read; Scientology: Dianetics Book offered, never read aloud; Emo: nothing encouraging self-harm; Satanism: no real ritual text). No prayer texts written anywhere. Total recording load with the catchphrases: 234.",
+        "utf8RowSha256": "e0ff4580b535b4dab43d23ad96b8d5db4e884fa5de9ecb0af3d55cd8bf82db51"
+      },
+      {
+        "line": 301,
+        "text": "- OPEN LOCKS: 38 in §6 (OQ-01–OQ-20 carried, OQ-S-21–OQ-S-40 new). Notable: OQ-S-27 (Flask Heal tension — the flask's +20/−10 trade vs the spell's +30/+20; proposed: the spell's numbers win when casting); OQ-S-32/36/37 (skin names referencing dropped items — \"Bridge Freeze\" → \"Audit Freeze\", \"Deseret Bargain\" → \"Recommend Bargain\", \"Bridge Bargain\" → \"Audit Bargain\"); OQ-S-21 (round length unspecified anywhere — casts-per-round cannot be computed).",
+        "utf8RowSha256": "df9cdd92184db4cffeafd576b895a7b70a2d53cf99b1785ec0828189cea59e7b"
+      },
+      {
+        "line": 302,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 303,
+        "text": "## §W. CRAFTING OPEN QUESTIONS — RESOLUTIONS PROPOSED (2026-11-10 19:59 PST, user picked \"Crafting open questions\")",
+        "utf8RowSha256": "105aa78fe983de0fb6ea0832da8f31201292513e3affbfc6ce5a283be6a669af"
+      },
+      {
+        "line": 304,
+        "text": "- Deliverable: `hidden_files/crafting-open-questions-resolved-20261110.md` — one section per question (readings verbatim + verification + recommendation + what changes if locked). All PROPOSED, none locked. Spec §10 rows updated (20 PROPOSED notes + 1 OPTIONS note, dated 2026-11-10); original questions/proposals untouched.",
+        "utf8RowSha256": "9433267dd7c0c9876c7be6a9c9fe9ed5645c8d9864c85dbd82e9ff16322c33a6"
+      },
+      {
+        "line": 305,
+        "text": "- Recommendations, one line each: C01 myth/crime 150% (130 + 20, tier math pins it); C05 50% failure, both items DESTROYED (E44 repairable-break alternative recorded, recommended against — it turns the throttle into a fetch quest; E44's reforge already has a job); C06 no un-combining; C07 nailed bat pulled out on a 10s channel, back to a plain bat, loses the nails, keeps remaining hits (C16); G-12 same rule; C08 table placed per haunt file, like chests/sigils; C09 both items consumed; C10 material combos L1-available; C11 no guessing a weapon recipe below L3 (table rejects, nothing breaks); C12 fire hammer burn 10 total damage over 10s (one tick of 10) + +10 hit damage, wielder's anchor lit; C13 salt split — weak spirits ignore you, full ghosts/demons become allies for 30s; C15 spec COM-84 Fire Torch (common item, next free COM number — the brief said D-number, the catalogue convention puts generic tools in COM; candle option rejected, candles are light not fire); C16 combined weapon keeps the base weapon's remaining uses (does NOT resolve the D94/D164/D176 base-uses mismatch); C17 combined pawn = locked formula on (base shop price + 20): own-class 40, off-class 100, gold +10, spent 10 flat (spec's \"sum of parts\" superseded — most second items have no shop price); C18 Block Glock chain-fed 10s of unlimited fire (\"one phase\" has no defined duration); C20 Sikh projectile OPTIONS, NO PICK — (A) Khanda Chakram D38 / (B) Langar Bowl Toss D37; C21 other-sect recipes learned by watching or by finding the recipe as a clue item (a memory); C22 table channels shake 2s / pick up 1s / hold together 10s / dust 3s (total 19s, each matching an existing combat §6.5 channel class); C23 table usable in ANY phase (refines the spec's DRAFT — the stricter between-rounds/Prep reading recorded as the alternative); C24 no second combination; C25 the Director decides (host enforces).",
+        "utf8RowSha256": "c1ae7040a4f18000c803649a89768c96c7ccc7a576b91308c057a0a8b50efdb4"
+      },
+      {
+        "line": 306,
+        "text": "- File fixes flagged: spec §1 L41 mislabel corrected (consume rule cites OQ-C09, was OQ-C10); numbers file §2.4 mislabels the combined-pawn note \"OQ-C14\" (should be OQ-C17 — flagged, not edited here).",
+        "utf8RowSha256": "278d654a18248c49aa30d106239cb657a1abffd67e2c80f435e0a8e684795f21"
+      },
+      {
+        "line": 307,
+        "text": "- Carries (not resolved here): \"one phase\" has no defined duration anywhere (26× in the buff table, 3× in spells, never defined); the D94/D164/D176 base-uses mismatch (buff table 2 vs weapons master 20/10/10 throws); the crafting L3 is the belief's third level (affinity L3, XP thresholds open, owned by the unlock system) — NOT the player-Level 5/10 gates (different track).",
+        "utf8RowSha256": "2ed37a716eb2b78164cd438564769514584de6114c82b77ff360d450fb46eec9"
+      },
+      {
+        "line": 308,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 309,
+        "text": "## §X. TABLE NEXT TO THE SHOP + SPICY POCKET SAND (2026-11-10 20:50 PST, user: \"The table should be next to the shop giving the TV a 3d room precense and a way to fill your empty inventory slots after combining an item. A sihk should throw spicy pocket sand which is cayenne pepper paprika and salt and sand as a powder acting like the pocket Fent\")",
+        "utf8RowSha256": "f84a6367275720f6acb2602394176cfdc1831068b1af0395160db83ba6a4e086"
+      },
+      {
+        "line": 310,
+        "text": "- **LOCK 1 — Crafting table NEXT TO THE SHOP (OQ-C08 RESOLVED, overriding the per-haunt-file recommendation).** The table is an AR anchor next to the shop. Two purposes (user's words): (a) it gives the TV a 3D room presence — the TV's room now has the shop and the table as AR anchors around it, so the TV is not just a screen on a wall; (b) it is a way to fill empty inventory slots after combining an item — combining consumes two items and leaves empty slots, and the shop is right there to buy replacements. Spec §6.1 + §10 OQ-C08 + §11 haunt-files bullet updated; resolution file §C08 marked USER-LOCKED. Haunt files do NOT place the table. Follow-up for the TV branch (B2-06): the TV room's layout now includes the shop + table anchors. OPEN FLAG (not resolved): does table access follow the shop's access rules (BAAL-lance merchant access during a round; Hacker hack)?",
+        "utf8RowSha256": "931289eabc13f0e652bad34be270f4720b378e5b62778b6bc169ba8b8c4a4fc4"
+      },
+      {
+        "line": 311,
+        "text": "- **LOCK 2 — Sikh projectile = Spicy Pocket Sand D294 (OQ-C20 RESOLVED, a THIRD option — neither Chakram nor Langar Bowl).** A powder of cayenne pepper + paprika + salt + sand, THROWN, acting like the Pocket Fent (D292): shotgun spread (up to 3 monsters in the room in camera view) + damage over time (10/tick, 3 ticks over 30s; 40 total per target). D294 verified free. Numbers DRAFT, mirroring D292 (10 base, 15 tiered, 18 on religious match, 3 uses +1/level). Dispositions: Khanda Chakram D38 is no longer the 04P projectile — D38 stays as the Khanda Emblem (truth-cut reveal, found item); Langar Bowl D37 stays as-is (shared-meal heal, found item); Kirpan D32 stays the 04M melee. §3A 04P combo row re-pointed to Sand + Kara D31 → Spiced Steel (200% same-sect; spread + DoT, dosed monsters silenced for the DoT's duration — combo name/effect DRAFT, derived from the pattern, user to confirm the name). Files: class file Belief 4 section (new item 11 — the new-beliefs master has no Sikh section, so the spec went where the Sikh items live), weapons master 04P row + shop-slot note + open item 7, buff table D294 row (after D200), crafting spec §3A/§10/§11, resolution file §C20 + summary table. OPEN FLAGS (not resolved): (1) the powder contains salt — whether it triggers the M-01 salt rule; (2) D294 needs mapping rows (genre-match) via the mapping generator — follow-up, not hand-edited.",
+        "utf8RowSha256": "9859049f3a59b0e808d231d1d3165771dccdc01aa40944a573a341cd4980f4d1"
+      },
+      {
+        "line": 312,
+        "text": "- **COUNT CORRECTION:** the decisions log said the crafting spec had 21 open questions; the §10 table shows 20 were open before these locks (C02, C03, C04, C14, C19 were already RESOLVED — C14 duct tape was resolved by verification and not counted in the log's arithmetic). New crafting-spec open count: **18** (C01, C05, C06, C07, C09, C10, C11, C12, C13, C15, C16, C17, C18, C21, C22, C23, C24, C25).",
+        "utf8RowSha256": "7e4b5fe6f2e6556faf2042176aef78c71a4710da246e32fc377919cc866d9566"
+      },
+      {
+        "line": 313,
+        "text": "- **PRE-EXISTING GAP SURFACED:** the buff table covers D01–D200 only — D201–D293 rows are missing (Beliefs 21–26 items were never added). The D294 row was added after D200; the D201–D293 gap remains.",
+        "utf8RowSha256": "4f5c73ac952f32de3e8dfc0d1cadfa54d217218f0651af0a272a23946e8f0949"
+      },
+      {
+        "line": 314,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 315,
+        "text": "## §Y. USES MISMATCH RESOLVED + ALL CRAFTING RECOMMENDATIONS LOCKED (2026-11-10 20:55 PST, user: \"Work on the uses mixmatch and I lock all of the recomendations\")",
+        "utf8RowSha256": "da12b0506e36fd5e203a72008cd354383df818e80fe0e372d7ebb1fa528fa06b"
+      },
+      {
+        "line": 316,
+        "text": "**Uses mismatch (D94/D164/D176) — RESOLVED, both numbers stand.** Uses ≠ durability (weapons master L18 + column definitions): the buff table's 2 is item uses, the weapons master's 20 throws / 10 bolts / 10 throws is weapon durability — different quantities, no contradiction. Base uses 2 stands for all three (L0 2 / L1 3 / L2 4 / L3 5, +1/level); \"normal uses = 3\" is the standard for items without a stated value. Throws consume durability only. The same rule resolves the Chemtrail open lock (WM L314): two forms of the same item. Sweep: the same two-quantity pattern holds for every weapon-form item (D01 2/10, D63, D75 2/20, D89 2/20, D101 1/30, D119 1/10, D126 3/30, D143 1/30, D158 1/10, D196 2/10) — the only cross-mentions (D75/D89 \"(20 throws)\" in buff-table text) match the weapons-master durability exactly. No genuine contradiction anywhere.",
+        "utf8RowSha256": "2696923f6cf692f172bc2fac50ffac70244e0e5bb07cd5480f340fd67b36663d"
+      },
+      {
+        "line": 317,
+        "text": "**All 19 crafting recommendations LOCKED as recommended** (the 18 open rows: C01 150%, C05 50% fail both destroyed, C06 no un-combining, C07 nailed-bat pull-out 10s, C09 both items consumed, C10 material combos L1, C11 no guessing below L3, C12 fire-hammer burn 10 total/10s + anchor lit, C13 salt split, C15 COM-84 Fire Torch, C16 combined keeps base remaining uses, C17 combined pawn = base + 20 (40 own-class / 100 off-class), C18 Block Glock chain-fed 10s, C21 recipes by watching/clue item, C22 channels 2s/1s/10s/3s, C23 table usable in any phase, C24 no second combination, C25 the Director decides). E44 repairable-break alternative SUPERSEDED (C05); stricter between-rounds reading SUPERSEDED (C23); \"one phase\" superseded for C18 (no defined duration). Crafting spec §10 open count is now **0** — all 25 OQ-C questions resolved. Cross-file: COM-84 Fire Torch added to the catalogue (84 common items); numbers file §2.4 gains the combined-pawn rows (40/100) and the OQ-C14 mislabel is fixed to OQ-C17. Combat file §6.5 was NOT edited — it does not list crafting channels, and the resolution file defers them to the §6 fold-in. Open flags carried: table access vs shop access (C08); salt in Spicy Pocket Sand vs M-01; D294 mapping rows; D201–D293 buff-table rows missing.",
+        "utf8RowSha256": "b626ac152aa558bd0bd7dd8d51c3e226679affb6bdb25865ddbd370bed0309b9"
+      },
+      {
+        "line": 318,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ]
+  },
+  {
+    "path": "sim/part2/hidden_files/gap-lane-17-small-locks-bundle-20261110.md",
+    "sha256": "ee3a38ac72acfa1f9f85a0e5e5d4401ee5004031b8d48e5a2e828fea7741d94c",
+    "rowHashConvention": "SHA-256 of UTF-8 decoded row without newline or BOM",
+    "rows": [
+      {
+        "line": 389,
+        "text": "  for, and nothing here is locked.",
+        "utf8RowSha256": "e69b54431d1b90207fa1c21b85cb3363d1fc080848475713d80503c49b0e13c6"
+      },
+      {
+        "line": 390,
+        "text": "- **Proposed item number: COM-85** (PROPOSED, derived not invented: the catalogue counts",
+        "utf8RowSha256": "4dcbe22713c3fa0243b2b62e60f82bd163c895f06e3b30827d97eba854dc6a48"
+      },
+      {
+        "line": 391,
+        "text": "  **84 common items, COM-01–COM-84**, with COM-84 Fire Torch the last row —",
+        "utf8RowSha256": "600801c48f189666a676abb10e1b97bb2ca9c9fb25b6120e4c4686d07934e6b9"
+      },
+      {
+        "line": 392,
+        "text": "  catalogue L234/L236; a whole-tree grep finds no COM-85 anywhere in the tree). If the",
+        "utf8RowSha256": "7dfc637e60ebc8784986e811861628114bc5dbe396152d45a52eda498659edb0"
+      },
+      {
+        "line": 393,
+        "text": "  user prefers a different numbering, COM-85 is the only claim this proposal makes.",
+        "utf8RowSha256": "adf5ee13d0f7ea3cd5c8f25d10ae0fe3f4515fd284812611c5584734eb2e575b"
+      },
+      {
+        "line": 394,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 395,
+        "text": "### Why the effect below is the right job (grounded, not invented)",
+        "utf8RowSha256": "b7cb0b9b142741bcfadfd61a0b315f8cb86405cf4d8a7e331cc0a835d2a34b0b"
+      },
+      {
+        "line": 396,
+        "text": "- **AR fire exists in the game.** A5 Curse/Environment House Events: \"a room burns (AR",
+        "utf8RowSha256": "8aac7c99069580704a3306894e177de7fb2c14af7e8c361772c374a6b135c8da"
+      },
+      {
+        "line": 397,
+        "text": "  fire on a wall, no real fire). House Events fire on a timer\"",
+        "utf8RowSha256": "363da488dc0f8d0207813b9eacb17e3cba03e3a15238360f87edf22fffa35e8e"
+      },
+      {
+        "line": 398,
+        "text": "  (`haunts-combat-stats-rules-20261109.md`, A5). The Sailor #43 Weather Eye passive warns",
+        "utf8RowSha256": "f974dc87fe6104f3728f8c2238348a877c0fbdecc7d474547f288ffe811f687b"
+      },
+      {
+        "line": 399,
+        "text": "  of House Events (flood / fire / freeze) — fire is one of the three named events.",
+        "utf8RowSha256": "fc67af6147bdfe6e3ddc3b53f74b79fc6dc8d4e93d91766fc2467f2554f32864"
+      },
+      {
+        "line": 400,
+        "text": "- **Fire-dousing already has precedent items, none of which is a dedicated tool:**",
+        "utf8RowSha256": "0c1c8b16d84bf675356ba10115c06a9858d91521edd2dca78691dba8d1b7130b"
+      },
+      {
+        "line": 401,
+        "text": "  E33 Tlaloc Rain Jar (\"Pour the rain: douse fire/hellfire in the room\", 2 uses);",
+        "utf8RowSha256": "0b857e2d7cdc25154faa72e224a97179538e61339787a6ef4892fc8a3b18532e"
+      },
+      {
+        "line": 402,
+        "text": "  the holy-water contextual interaction (shake the bottle over AR fire, puts the fire",
+        "utf8RowSha256": "eed6ccd4927e61576c4d06ec7dbb70b07042ef2b559d5ade15787dc1dc9abb7e"
+      },
+      {
+        "line": 403,
+        "text": "  out — decisions log §L, multi-use spec); COM-84 Fire Torch is a fire *source*, not",
+        "utf8RowSha256": "cc2a27696927064695be7103d03df3f03df8d0300568cd9b65d2df4e6db77442"
+      },
+      {
+        "line": 404,
+        "text": "  a fire *extinguisher*. A dedicated extinguisher spray fills a real gap: a common,",
+        "utf8RowSha256": "879ffa825924fc8a65af1e4c4d9f57c93f711735feb359bd476fe434180f7b44"
+      },
+      {
+        "line": 405,
+        "text": "  non-belief tool anyone can pick up that answers a timed House Event.",
+        "utf8RowSha256": "1927bba92e984109e58afdbdd41370d2e73b43c3538eb68863fe364a6a218518"
+      },
+      {
+        "line": 406,
+        "text": "- **Learning-curve rule:** everyone knows what a fire extinguisher does — point it at",
+        "utf8RowSha256": "8531adfdf211904a29a52f5fcc3c3cd06b799f6e8edcb3e7fd5a2ed9e8e70688"
+      },
+      {
+        "line": 407,
+        "text": "  fire, fire goes out. No new vocabulary.",
+        "utf8RowSha256": "cd5a03064981ca3a76a073f833eead25eaae6d68c2c038d256eebb20cb88905d"
+      }
+    ]
+  },
+  {
+    "path": "gameplay-dev/full-roster-20261121/Horror Assets Full List.md",
+    "sha256": "fd255894ee376fda6a69d94927a91e7e6d4d41ffc4da36f941c9123a094d95cf",
+    "rowHashConvention": "SHA-256 of UTF-8 decoded row without newline or BOM",
+    "rows": [
+      {
+        "line": 196,
+        "text": "## 7. Common items — COM-01–COM-84 (84, anyone can use, no belief needed)",
+        "utf8RowSha256": "aefcd6f76f51b7c3ca0c968dac58b33d131a2eb93483a6d13cacb702f24fb4af"
+      },
+      {
+        "line": 197,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 198,
+        "text": "- **Consumables + everyday gear COM-01–COM-20:** COM-01 Water · COM-02 Battery · COM-03 Sweater / Blanket · COM-04 Rice Bowl with Random Meat, No Seasoning · COM-05 Egg · COM-06 Towel · COM-07 First Aid Kit · COM-08 Salt Bag · COM-09 Chalk · COM-10 Rope · COM-11 Lockpick Set · COM-12 House Map · COM-13 Walkie Talkie · COM-14 Camera · COM-15 Mirror Shard · COM-16 Candle · COM-17 Extended Family Birthday Card with Cash · COM-18 Jar of Coins · COM-19 Credit Card · COM-20 Satchel of Gold Coins and Jewels (COM-17–COM-20 are four *different* money mechanics, not one)",
+        "utf8RowSha256": "60c247591a1b3fe31437093a3b12b5ec20d9fb291633cf79050a63f15e5e6733"
+      },
+      {
+        "line": 199,
+        "text": "- **Historical mythology weapons COM-21–COM-29 (L2, 130%):** COM-21 Khopesh · COM-22 Gladius · COM-23 Katana · COM-24 War Hammer · COM-25 Macuahuitl · COM-26 Kanabo (with-myth: oni) · COM-27 Dory Spear · COM-28 Pilum · COM-29 Trident (with-myth: Poseidon — **not** poison). **Only 5 carry a crime tie — LOCKED:** COM-21, COM-23, COM-24, COM-25, COM-27. A crime tie stays locked until the player completes a full haunt (R1+R2+R3) in any genre, and every tie still needs your approval. COM-22, COM-28, and E02 are untied.",
+        "utf8RowSha256": "80a7181fdf97c5383077031500ff41cf54d54b469de65697243da680554edf95"
+      },
+      {
+        "line": 200,
+        "text": "- **Basic guns COM-30–COM-31 (L1, 100%):** COM-30 Regular Glock · COM-31 Basic 5-Shot Revolver — plus The Block Glock, which is a separate L3 belief gun (Belief 21), not a basic.",
+        "utf8RowSha256": "f49108b7e1a2ab4b394ff340289f6690c7cd5046f59228ffaf9a2efa002b28cc"
+      },
+      {
+        "line": 201,
+        "text": "- **Basic melee COM-32–COM-39:** COM-32 Basic Hammer · COM-33 Baseball Bat · COM-34 Kitchen Knife · COM-35 Crowbar · COM-36 Wrench · COM-37 Frying Pan · COM-38 Wooden Plank · COM-39 Screwdriver",
+        "utf8RowSha256": "f50a0990942e6d313950f485135cdde1052a768a6d9d700c2f3fe2b11be377dd"
+      },
+      {
+        "line": 202,
+        "text": "- **Basic useful COM-40–COM-43:** COM-40 Flashlight · COM-41 Glow Stick · COM-42 Notebook & Pen · COM-43 Earplugs",
+        "utf8RowSha256": "55f496c964d25a4792b64b9e9c742883c9608da585d767b4b96f44ccaad00867"
+      },
+      {
+        "line": 203,
+        "text": "- **New basics COM-44–COM-63 (weapons):** COM-44 Fireplace Poker · COM-45 Rolling Pin · COM-46 Garden Shovel · COM-47 Umbrella · COM-48 Golf Club · COM-49 Tennis Racket · COM-50 Fire Extinguisher (bash only; its spray was split off as a separate effect / item, TBD) · COM-51 Metal Pipe · COM-52 Meat Cleaver · COM-53 Large Shears / Scissors · COM-54 Pool Cue · COM-55 Table Lamp · COM-56 Kettlebell · COM-57 Garden Hoe · COM-58 Walking Cane · COM-59 Hatchet · COM-60 Slingshot · COM-61 BB Gun · COM-62 Nail Gun · COM-63 Broken Glass Bottle",
+        "utf8RowSha256": "cf139f4492e27313f2f41e9ddd35bdaba09163fa605a95cd5c0421de219bd11a"
+      },
+      {
+        "line": 204,
+        "text": "- **New basics COM-64–COM-84 (useful):** COM-64 Binoculars · COM-65 Magnetic Compass · COM-66 Plug-in Nightlight · COM-67 Painkillers · COM-68 Bandage Roll · COM-69 Energy Bar · COM-70 Box of Matches · COM-71 Tripwire String · COM-72 Spray Bottle · COM-73 UV Light · COM-74 Doorstop · COM-75 Baby Monitor · COM-76 Takeaway Coffee · COM-77 Work Gloves · COM-78 Dust Mask · COM-79 Measuring Tape · COM-80 Mop · COM-81 Laser Pointer · COM-82 Bag of Marbles · COM-83 Firecrackers · COM-84 Fire Torch",
+        "utf8RowSha256": "d21db270bf82c295f4cca491251b7d4f532e5cea362a41674ba3b71ab21f4242"
+      },
+      {
+        "line": 205,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 206,
+        "text": "**Generic props F01–F20** (Tripo prompt IDs, no game effect of their own — the physical-prop layer under the COM list): battery, rope, duct tape, salt, first aid kit, candle, padlock & key, walkie talkie, holy water (generic), coin pouch, and the rest of the 20-prop set in Tripo Section F.",
+        "utf8RowSha256": "bd4ad10288a43223b30f524ed14faf3af771f5a7162a3009a060a1984dba3f22"
+      }
+    ]
+  },
+  {
+    "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+    "sha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+    "rowHashConvention": "SHA-256 of UTF-8 decoded row without newline or BOM",
+    "rows": [
+      {
+        "line": 60,
+        "text": "| D201 | Heavy Block Chain | Cartel / Hood Brotherhood | Melee weapon — swing the chain for 20 damage, short range, in camera view. | 3 | Instant / 10s | 0 (weapon) | Slasher, Demon / A1, A2 | Roamer, returning killer | Unique (melee weapon) | A chain is swung, not pointed — you already know how it works the first time you hold it. | new-beliefs-master L48 |",
+        "utf8RowSha256": "1721d6bc649ce6c7d7e4abdbc35045a41441eb38c5ea0d3fcce186aab55ea62c"
+      },
+      {
+        "line": 61,
+        "text": "| D202 | Loyalty Bandana | Cartel / Hood Brotherhood | Rally — wave the colors: every teammate at your anchor gains +10 Sanity and cannot be panicked for 20s. | 2 | 20s / 30s | 10 | Any / A7, A12 | Panic, traitor doubt, hive fear | Unique (rally) | Colors tell your people where you stand, so waving them to rally your crew is the same gesture as flying them on the block. | new-beliefs-master L49 |",
+        "utf8RowSha256": "b24621db074c8eb36f1fbbe728c4d8a7fbc548044b95076a70c25270f096a4be"
+      },
+      {
+        "line": 62,
+        "text": "| D203 | Vigil Candle | Cartel / Hood Brotherhood | Place at an anchor: the candlelight holds the spot for 30s — ghosts cannot cross the light. | 2 | 30s / 30s | 10 | Ghost, Demon / A5, A6 | Ghost entry, sanity drain | Light family (shared with D03/D65/D70/D95/D113) | A vigil candle marks a spot somebody is watching, so a light that holds a spot is what the candle already does on the corner. | new-beliefs-master L50 |",
+        "utf8RowSha256": "5e29ec82c9e9a8ee80699573cf9e1cad639fee617c8963236e3efae059b23d28"
+      },
+      {
+        "line": 63,
+        "text": "| D204 | Burner Phone | Cartel / Hood Brotherhood | One call: reveal the monster's next node to everyone for 10s. | 2 | 10s reveal / 30s | 10 | Any / A1, A4 | Hidden monster, fake view | Reveal family (shared with D81/D126) | A burner is for one message nobody can trace, so one call that tells everyone where the monster is going is exactly what it is for. | new-beliefs-master L51 |",
+        "utf8RowSha256": "477725e23f26e9f0287e977a5d14450c7a38d3cd17d1f5e5dba4d0e1fd3460cd"
+      },
+      {
+        "line": 64,
+        "text": "| D205 | The Handshake | Cartel / Hood Brotherhood | Seal a deal — hold a monster still for 10s: your word binds it, it cannot move or attack while the deal holds. | 1 | 10s / — | 20 | Demon, Ghost / A1, A6 | Roamer, possessor | Unique (bind) | A handshake seals a deal and a man's word is his bond, so shaking on it to hold a ghost to one spot is the code itself. | new-beliefs-master L52 |",
+        "utf8RowSha256": "dea359c8c5907e3864b59e43e0942040d9a83959dad3739d8b126d6aac8b0ba7"
+      }
+    ]
+  },
+  {
+    "path": "gameplay-dev/minotaur/haunt.js",
+    "sha256": "e1e5e20740d18179355dad2c315cac51e05dfdf575a90aac4f29ff5f66d470f4",
+    "rowHashConvention": "SHA-256 of UTF-8 decoded row without newline or BOM",
+    "rows": [
+      {
+        "line": 20,
+        "text": "const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');",
+        "utf8RowSha256": "451d3dc31006a9f847da4bd93833024dfa4d488f7c04126f9941de5edfe7a686"
+      },
+      {
+        "line": 21,
+        "text": "const TR = require('../minotaur-scene/sandbox/content/tribute-rounds.cjs');",
+        "utf8RowSha256": "6eb166510d19a06603e4fc729e0c860b35038bbadf279257284cfc373c104f42"
+      },
+      {
+        "line": 22,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 23,
+        "text": "const DEFINITION_ID = 'campaign.tribute-is-due.draft';",
+        "utf8RowSha256": "a959170930db34215309ae69ac0213144aca2fc3789b9ed9a374395a51497197"
+      },
+      {
+        "line": 24,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 25,
+        "text": "// ---- constants. LOCKED = user lock; OPEN = default chosen for the lane, Ian may override.",
+        "utf8RowSha256": "0f2df13b24699bbd393f26ced6c15b3682dd4ce87955d700335b69eb35e891f9"
+      },
+      {
+        "line": 26,
+        "text": "const FELL_DOWN_MS = 10000;        // OPEN: haunt exception (OQ-L07-07); generic stun is 2000",
+        "utf8RowSha256": "c4dd35da9638c89d90c6547560acbd4048c343aad5b21685da7fc5bd51d60fca"
+      },
+      {
+        "line": 27,
+        "text": "const FELL_DAMAGE = 50;            // LOCKED: 50 damage ...",
+        "utf8RowSha256": "d1b5c33c60f7a1c8697e51ccb0f50a49204fa3fad2f6e653ad61345139255537"
+      },
+      {
+        "line": 28,
+        "text": "const FELL_WINDOW_MS = 5000;       // LOCKED: ... in 5 s",
+        "utf8RowSha256": "e2ad8f101d8a3a8b258e5567532dda3f4282248583a9337cefce7ab8f1f15398"
+      },
+      {
+        "line": 29,
+        "text": "const R1_CLEAR_DELIVERIES = 2;     // OPEN: R1 clears at 2 true deliveries",
+        "utf8RowSha256": "0819aa30b7c4c64b4d74176fe6695c4f56cf7cdfe524ee570798759e138254f9"
+      },
+      {
+        "line": 30,
+        "text": "const R2_WAVES = 3;                // OPEN: R2 clears when 3 waves are cleared",
+        "utf8RowSha256": "38127b92fb19957d7866cb3e4f100f72f25818ddb3938735e8ea25fd790289bc"
+      },
+      {
+        "line": 31,
+        "text": "const BREATHER_MS = 45000;         // OPEN: 30-60 s source range",
+        "utf8RowSha256": "50894ef594e1eb9b3a58e87301b89be180c0e3ec698df426a87ce6c2df6474c1"
+      },
+      {
+        "line": 32,
+        "text": "const FALSE_OFFERINGS = 2;         // OPEN: 2 of the 10 base offerings are false (L07:97-113)",
+        "utf8RowSha256": "b733d095ef03811d36064feba4466a9f3ff887a744f5ae50d44e586f2518bdb6"
+      },
+      {
+        "line": 33,
+        "text": "const TRIBUTES_TO_WIN = 10;        // DRAFT L07: 10 true tributes",
+        "utf8RowSha256": "8947d725b4a24f5cc9ab2d34f4ed0b77bc897eb34634806916379569d5810889"
+      },
+      {
+        "line": 34,
+        "text": "const PREP_FOUND_MIN = 3;          // PROPOSED L07:543; OPEN: \"found\" = picked up at least once",
+        "utf8RowSha256": "927a8434657ca189834ae01916441f560ee3e385067e3e48e57c8bde9891251f"
+      },
+      {
+        "line": 35,
+        "text": "const PLAYER_HP = 100;             // OPEN: no source number",
+        "utf8RowSha256": "da3ceb20654e73398b233e73f4bbcf79074af47bab9a45a9a717b3e4060273d1"
+      },
+      {
+        "line": 36,
+        "text": "const REVIVE_MS = 3000;            // OPEN: no source number",
+        "utf8RowSha256": "e4d47b4505ce19fc8c54f83ef5653a561ba10a64e3a748968a448f37ffcd14a1"
+      },
+      {
+        "line": 37,
+        "text": "const REVIVE_HP = 50;              // OPEN: no source number",
+        "utf8RowSha256": "168d45f1a92b4d4da905cab79c3ba8ceb4629ffe640b560dd7f71101cb1b8038"
+      },
+      {
+        "line": 38,
+        "text": "const THREAD_NODE = 'corner-a';    // DRAFT L07:146: thread spawns at a corner anchor",
+        "utf8RowSha256": "7249296596e38fd182a02168ef67384987141ce55fcd6ed32e4031bf8987b053"
+      },
+      {
+        "line": 39,
+        "text": "const EXIT_NODE = 'hall';          // OPEN: exit door anchor; the fixture has no named exit",
+        "utf8RowSha256": "b7f5a3ac28e37d06954f910315b8874869eb88ca43b250a70bfdfadf1b41cbb2"
+      },
+      {
+        "line": 40,
+        "text": "const THREAD_LAY_MS = 5000;        // PROPOSED: 5 s hold at the exit door",
+        "utf8RowSha256": "77b5e4c43e7b69c967bdaf889e9be5a05641912193b240df553ceb90ca77da76"
+      },
+      {
+        "line": 41,
+        "text": "const WAVE_PASS_AFTER_MS = 12000;  // OPEN: Director fires each wave's Minotaur pass this long after the wave starts",
+        "utf8RowSha256": "8d8b1ba2963d346ce3aa5fe00b7315d0e4f16393d02a39b0030959a58d8ea0f5"
+      },
+      {
+        "line": 42,
+        "text": "const HIT_RANGE_HOPS = 1;          // OPEN: hit/throw reach, in graph hops",
+        "utf8RowSha256": "f8e0573c5649986b17817b0abb231708f1db70bac656dc8073cb64c10954e6e0"
+      },
+      {
+        "line": 43,
+        "text": "const R2_STUN_MS = 2000;           // LOCKED: R2 stun buys 2 s, no fell",
+        "utf8RowSha256": "eacbecb809cbdf4196e0ec8e153d6d1e4a610b93b6dd03fdfff3d1c8ac274186"
+      },
+      {
+        "line": 44,
+        "text": "const MAX_PLAYERS = 8;",
+        "utf8RowSha256": "5e024466ef52e5e32430c87b6bccbdff1bee5577865c910e40656dfcd57fa387"
+      },
+      {
+        "line": 45,
+        "text": "const DISCONNECT_GRACE_MS = 60000; // OPEN: a lost game ends this long after the last live player is downed/gone; play clock, ALL-STOP and breathers pause it",
+        "utf8RowSha256": "c7829f1d9d60d1d711b7af308d26d083946666c682a0fc3257d204e9d179de30"
+      },
+      {
+        "line": 46,
+        "text": "const BREATHER_FULL_HEAL = true;   // OPEN: breather restores everyone to full hp and revives the downed",
+        "utf8RowSha256": "e633336c0e95664b1cbe595441b835f2532ba9f66b58a580b4cdfe4b992564b3"
+      },
+      {
+        "line": 47,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 48,
+        "text": "const PLAY = ['R1', 'R2', 'R3'];",
+        "utf8RowSha256": "e91e8aad5d93b01b52fb72c714d4c5ac61d9dd482250e891c371d07bb6ca4d30"
+      },
+      {
+        "line": 49,
+        "text": "const MOVING = ['PREP', 'R1', 'BREATHER_1', 'R2', 'BREATHER_2', 'R3'];",
+        "utf8RowSha256": "e9ba27cca502c3212e5a79bda0812cdd899cf6d8c94391e2c4831e512c2a5007"
+      },
+      {
+        "line": 50,
+        "text": "const TERMINAL = ['COMPLETE', 'FAILED', 'STOPPED'];",
+        "utf8RowSha256": "576059dc45783081225487d100f434e38a469967e926780b48716001eacdf33d"
+      },
+      {
+        "line": 51,
+        "text": "const HAUNT_CMDS = new Set(['begin', 'start', 'pickThread', 'layThread', 'strike', 'sidestep', 'hitMinotaur', 'revive', 'resume']);",
+        "utf8RowSha256": "1179148e6550d15c6aba4b0759d033d2a8a4c68d7cc08bb13b1036e55c3b4afc"
+      },
+      {
+        "line": 52,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 53,
+        "text": "// Attack consumers + strike boundary. One object so Ian can tune it in one place.",
+        "utf8RowSha256": "9137c5086a437c4e425768e06cc9500cadca201cf4ae5e81003ef8e85a54eaee"
+      },
+      {
+        "line": 54,
+        "text": "// Tags: LOCKED = user lock, DRAFT = source number not locked, OPEN = no source number.",
+        "utf8RowSha256": "11fab54b8f36ae14fbff4623ef6835d985f0a99bd6014baba5188b7826aad19f"
+      },
+      {
+        "line": 55,
+        "text": "const ATTACK_CONFIG = {",
+        "utf8RowSha256": "248261b270c2fb89ccbc33a0fee7bc88ef7d3190355e8bcf171de45b5469dd57"
+      },
+      {
+        "line": 56,
+        "text": "  STRIKE_DAMAGE: 20,               // LOCKED: base gun 20 (applied through TR.damageCreature)",
+        "utf8RowSha256": "eca033d8145a9dd2f18cc0d3cc3d10f03c465f531efaecd89afca9581893dd64"
+      },
+      {
+        "line": 57,
+        "text": "  MINOTAUR_CHARGE_DAMAGE: 50,      // DRAFT L02 3.3: charge hit, only when a sidestep window existed",
+        "utf8RowSha256": "0c18961969a50cc70266b1b96d1843a3781a6dc70ceb59553ba61f367cb161f9"
+      },
+      {
+        "line": 58,
+        "text": "  MINOTAUR_CHARGES_PER_SERIES: 2,  // DRAFT: R3 chains up to 2 charges; R2 pass is one",
+        "utf8RowSha256": "4536e760314537cf5aff177f1a2ccbfd1824c6b863ab59a401d2bb4d711a0839"
+      },
+      {
+        "line": 59,
+        "text": "  STUMBLE_MS: 2000,                // DRAFT (TR calf stumble): LAST_MOMENT sidestep stuns the Minotaur this long",
+        "utf8RowSha256": "88783d4141c96de3ac65fb73b34f381420015a65d1fbb1a1f5bf3297ca2e54d3"
+      },
+      {
+        "line": 60,
+        "text": "  // OPEN: no source number",
+        "utf8RowSha256": "50c3bcbb4f8a3c548b4aeb20e01101bdc3d790753f4e5eccbd7cfc5b25c2fb6a"
+      },
+      {
+        "line": 61,
+        "text": "  CHARGE_TELEGRAPH_MS: 1500,       // OPEN: telegraph before the hit (floor >= 1000, L02 3.4)",
+        "utf8RowSha256": "c61879776597b3e41e9ce6f36db83ecae0015f7ae3ea16cd94fc44f4153a240a"
+      },
+      {
+        "line": 62,
+        "text": "  SIDESTEP_EARLY_MS: 500,          // OPEN: a sidestep earlier than this into the telegraph is TOO_EARLY",
+        "utf8RowSha256": "0ac38f621a386b66dbfa431bc56efad2ddf1d1889b76499ecc4c61631d7f1eb5"
+      },
+      {
+        "line": 63,
+        "text": "  CALF_CHARGE_EVERY_MS: 6000,      // OPEN: Director starts one calf/creature charge per interval",
+        "utf8RowSha256": "3239bfb5fdb4690aff34dc19c33d306a9e1dfc4aa94fc3174ed04bb011de3975"
+      },
+      {
+        "line": 64,
+        "text": "  STRIKE_COOLDOWN_MS: 1000,        // OPEN: per-player strike cooldown",
+        "utf8RowSha256": "a2405b33e5bbfef419767584cd8daa2165d03b4b2c44b7b24f781ed3c458d3df"
+      },
+      {
+        "line": 65,
+        "text": "  STRIKE_RANGE_HOPS: 1,            // OPEN: strike and creature charge reach, in graph hops",
+        "utf8RowSha256": "714358bfeea80bc2ee5db0c590fb36829f1061f5bf610fa35b21dce1a4cba647"
+      },
+      {
+        "line": 66,
+        "text": "  MINOTAUR_LANE_HOPS: 1,           // OPEN: longest straight lane (graph hops from his node) a Minotaur charge may target",
+        "utf8RowSha256": "5ae3be111c4def7d0561897938e49260c4af28b7f7d57d43a10e2fd288237e6c"
+      },
+      {
+        "line": 67,
+        "text": "  CHARGE_SERIES_COOLDOWN_MS: 12000, // OPEN: R3 pause between charge series",
+        "utf8RowSha256": "8868eb32b8c17d6683ca7e8f3471e1cf46984d78997632ea6f9baa99b9f77b0b"
+      },
+      {
+        "line": 68,
+        "text": "};",
+        "utf8RowSha256": "df3982fd610173599241fca93c7c866683f58f541eced1c2098102145477164c"
+      },
+      {
+        "line": 69,
+        "text": "const CFG = ATTACK_CONFIG;",
+        "utf8RowSha256": "0163b1824d763af362099309cc6e8fd3f1e3216f66dc94c40c11ef44999da476"
+      },
+      {
+        "line": 70,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 71,
+        "text": "const OFFERINGS = fixture.OFFERINGS.map((o) => Object.assign({}, o)).concat([",
+        "utf8RowSha256": "23f042c384a7c7aa5215e24aeef5ba4959450574a6357ba5a7f7982a6a701a0c"
+      },
+      {
+        "line": 72,
+        "text": "  { id: 'off-11', label: 'DEV offering 11 (replacement)', nodeId: 'hall-fork' },",
+        "utf8RowSha256": "e39cf4d108ab8cd2d7f04a975384a94dcd04a9a6a20ae836b9c42c57f9ad0be4"
+      },
+      {
+        "line": 73,
+        "text": "  { id: 'off-12', label: 'DEV offering 12 (replacement)', nodeId: 'corner-b' },",
+        "utf8RowSha256": "3bfe7af686d9f7dd6a50d712dabcf2d958591a38757ebe4d464fc2c38a64eb94"
+      },
+      {
+        "line": 74,
+        "text": "]);",
+        "utf8RowSha256": "0ae47a13980fb259002db6257e354e5c8994a535462bf8ac0c952fcdf5444e69"
+      },
+      {
+        "line": 75,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 250,
+        "text": "      TR.advanceWave(tr, S.rep.wave, { allDead: true }, S.vt);",
+        "utf8RowSha256": "900f003fe0344e27c5ed642d14c3cf7c491b6a4bd4a3490cee7b7b6c5b5ec674"
+      },
+      {
+        "line": 251,
+        "text": "      S.wavePassAt = S.vt + WAVE_PASS_AFTER_MS;",
+        "utf8RowSha256": "28a82b494ef47e84c12846e899335491811ffe19324c9d66c56b16463a1c08ff"
+      },
+      {
+        "line": 252,
+        "text": "      log('wave-cleared', { waveId: wave.id });",
+        "utf8RowSha256": "159cb94324d88a9340c45e4dd50f4709dd1d5b99952254ff0d5d1ed2a859cdaf"
+      },
+      {
+        "line": 253,
+        "text": "    }",
+        "utf8RowSha256": "28d86778615f6af47bb1bc4f40face756749768e5111f114cfa234a5060c25af"
+      },
+      {
+        "line": 254,
+        "text": "  }",
+        "utf8RowSha256": "737db166c79ae98e44bbe5ad43e03bf3774f7b3696068842d56a72e863dfeb20"
+      },
+      {
+        "line": 255,
+        "text": "  function checkProgress() {",
+        "utf8RowSha256": "c60fdfe82fb8a9f7534a5243bcc88df5e40e453d8cfad9741310d9b8b6093def"
+      },
+      {
+        "line": 256,
+        "text": "    const ph = phase();",
+        "utf8RowSha256": "a1681afcd5b3d4cc3676c539acdbf9b83b9f66add650dd2c19dc8c792861588e"
+      },
+      {
+        "line": 257,
+        "text": "    if (ph === 'R1' && trueDelivered() >= R1_CLEAR_DELIVERIES) reportClear(1);",
+        "utf8RowSha256": "8da2eadfefb16759555d93d6a702543f2c35814453ca31a531e0ce990cb9bf7c"
+      },
+      {
+        "line": 258,
+        "text": "    else if (ph === 'R2' && S.tr && S.tr.status === 'WAVES_COMPLETE') reportClear(2);",
+        "utf8RowSha256": "f7680ef0070ca2fb0d5cf5412b6500e8e955f73a30975642c8462208af248828"
+      },
+      {
+        "line": 259,
+        "text": "    else if (ph === 'R3' && trueDelivered() >= TRIBUTES_TO_WIN && S.thread.laid) {",
+        "utf8RowSha256": "c08eb943fb63fb313da4465f602c17f1ca33779949e41652b9824640190881f2"
+      },
+      {
+        "line": 260,
+        "text": "      S.camp = CAMP.reportPhaseOutcome(S.camp, S.rep.R3, { complete: true }, S.real);",
+        "utf8RowSha256": "4a84fca76cd1c3d70dbfd1aec2f10b6c1b4e68328688c60c7a004493d6243f21"
+      },
+      {
+        "line": 261,
+        "text": "      S.camp = CAMP.finishDebrief(S.camp, S.real);",
+        "utf8RowSha256": "f8758015af272a6c59e16722a9541091216fc3c3edbf5fdf27111dc8732abd14"
+      },
+      {
+        "line": 262,
+        "text": "      cancelChannels();",
+        "utf8RowSha256": "f15cb561c8bda5a9e32785343baf7cd0eb22e6fb12881d13b776b189a5b4823c"
+      },
+      {
+        "line": 263,
+        "text": "      log('complete', { delivered: trueDelivered(), thread: true });",
+        "utf8RowSha256": "9b58dd1d9a4a49652bdd0e78c4ee613237912bc8ca638dede01a833de033eb5a"
+      },
+      {
+        "line": 264,
+        "text": "    }",
+        "utf8RowSha256": "28d86778615f6af47bb1bc4f40face756749768e5111f114cfa234a5060c25af"
+      },
+      {
+        "line": 265,
+        "text": "  }",
+        "utf8RowSha256": "737db166c79ae98e44bbe5ad43e03bf3774f7b3696068842d56a72e863dfeb20"
+      },
+      {
+        "line": 266,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 267,
+        "text": "  // ------------------------------------------------------------ channels owned by the haunt",
+        "utf8RowSha256": "ba5b84d178c1c57d0c809898a643a4da3ea8461b0b92862e8dc4a7c9df9d0b29"
+      },
+      {
+        "line": 510,
+        "text": "      }",
+        "utf8RowSha256": "f61f5bbc379fd349ffd484746f91dcd132c4bb0b0a919ca7ec94604bf9ca2435"
+      },
+      {
+        "line": 511,
+        "text": "      case 'pickThread': {",
+        "utf8RowSha256": "1ffa62c582c46b90ca4429a9e11b3ccb91c85dab8ab9d032781ea17dc7263e9a"
+      },
+      {
+        "line": 512,
+        "text": "        const d = needUp(); if (d) return d;",
+        "utf8RowSha256": "a6b35fb9c9b74af2353e48f75d86e1b6b736dc13ad51ceda032c4a8684ce068a"
+      },
+      {
+        "line": 513,
+        "text": "        if (!MOVING.includes(ph) || ph === 'PREP') return fail('WRONG_PHASE', 'thread is not in play');",
+        "utf8RowSha256": "f16ab0a7a86ff5e6349830fdc289ad92c9de7edebf0fa5305d5e52363a95794f"
+      },
+      {
+        "line": 514,
+        "text": "        if (S.thread.laid || S.thread.carriedBy) return fail('THREAD_TAKEN', 'thread is already carried or laid');",
+        "utf8RowSha256": "57e1a351cfd92de0253a16cb9250ab56bdd592b04f111f9c43bb8c299cbf622f"
+      },
+      {
+        "line": 515,
+        "text": "        if (S.thread.nodeId !== nodeOf(pid)) return fail('WRONG_NODE', `thread is at ${S.thread.nodeId}`);",
+        "utf8RowSha256": "acb19131a5aca41e206662088048ce35af77b796b0fb9a4b65d6851b786de5e7"
+      },
+      {
+        "line": 516,
+        "text": "        S.thread.carriedBy = pid; S.thread.nodeId = null;",
+        "utf8RowSha256": "49d0b9e453c6144e7bec1c89b83c841bda14b415a575cb7a4fe99e1a812f0d51"
+      },
+      {
+        "line": 517,
+        "text": "        log('thread-picked', { playerId: pid });",
+        "utf8RowSha256": "4baec89cc0e76ac23c6b9a86d1bed7d97a8a1e1ba1998e07fef3cba6611c5cc1"
+      },
+      {
+        "line": 518,
+        "text": "        return ok();",
+        "utf8RowSha256": "430f47030df5ad3b54750905b60a54b94dc2288eb50b9a513af631af5d7498fd"
+      },
+      {
+        "line": 519,
+        "text": "      }",
+        "utf8RowSha256": "f61f5bbc379fd349ffd484746f91dcd132c4bb0b0a919ca7ec94604bf9ca2435"
+      },
+      {
+        "line": 520,
+        "text": "      case 'layThread': {",
+        "utf8RowSha256": "728f9ee1888899d640f99ae6b34d9cbb06f5e75ba4b23f235854efdf32cced87"
+      },
+      {
+        "line": 521,
+        "text": "        const d = needUp(); if (d) return d;",
+        "utf8RowSha256": "a6b35fb9c9b74af2353e48f75d86e1b6b736dc13ad51ceda032c4a8684ce068a"
+      },
+      {
+        "line": 522,
+        "text": "        if (ph !== 'R3') return fail('WRONG_PHASE', 'the thread is laid in R3');",
+        "utf8RowSha256": "2cbb86759d46898216295931bb21ec959006420b0c25cbffdbe56f81208fde3e"
+      },
+      {
+        "line": 523,
+        "text": "        if (S.thread.carriedBy !== pid) return fail('THREAD_NOT_CARRIED', 'you are not carrying the thread');",
+        "utf8RowSha256": "bdc5fcafa56104d4db9b0812207b6f381c2ab00feeb4937a4fffe61d13a68417"
+      },
+      {
+        "line": 524,
+        "text": "        if (nodeOf(pid) !== EXIT_NODE) return fail('WRONG_NODE', `lay the thread at ${EXIT_NODE}`);",
+        "utf8RowSha256": "b77814de8a943b40d98c6981ded3a907efa8aba9871e951b4f15a8e4def0a90b"
+      },
+      {
+        "line": 525,
+        "text": "        if (S.thread.channel) return fail('ALREADY_CHANNELLING', 'already laying');",
+        "utf8RowSha256": "ddfe6c2a0d42c2e8005896a4dfc954e314a570011658e7b79c9ccf893b45820f"
+      },
+      {
+        "line": 526,
+        "text": "        const w = useFellWindow(pid); if (w) return w;",
+        "utf8RowSha256": "5bfe4505a7b01b86c116da3495bceb72570769a4b50b336b0d2675449fe8ff13"
+      },
+      {
+        "line": 527,
+        "text": "        S.thread.channel = { playerId: pid, startedAt: S.vt, completeAt: S.vt + THREAD_LAY_MS };",
+        "utf8RowSha256": "633a448c3ad1006c919162c66c9d108c4e7d0bc92675adaa5c258686119ad492"
+      },
+      {
+        "line": 528,
+        "text": "        S.eng.noteNoise(EXIT_NODE, { realOrFake: 'real', sourcePlayerId: pid });",
+        "utf8RowSha256": "e74434e57c61b69622c808a23654daff8d6c89b88f3d0854e88e3b6419594237"
+      },
+      {
+        "line": 529,
+        "text": "        log('thread-lay-started', { playerId: pid });",
+        "utf8RowSha256": "ab43a7bea273cd11a20e06a8beb00e1702385a971e5be2e842fd6e1199b534f2"
+      },
+      {
+        "line": 530,
+        "text": "        return ok({ completeAt: S.thread.channel.completeAt });",
+        "utf8RowSha256": "64bc38629a865b614b6159d2799472ab56246c12cf1187bbd7baacbf4db56482"
+      },
+      {
+        "line": 531,
+        "text": "      }",
+        "utf8RowSha256": "f61f5bbc379fd349ffd484746f91dcd132c4bb0b0a919ca7ec94604bf9ca2435"
+      },
+      {
+        "line": 532,
+        "text": "      case 'strike': { // semantic boundary: the phone (or a debug adapter) names a target, the server decides",
+        "utf8RowSha256": "71799e18aeb2555500743c19042b00d0678518a226617ad2a4b93f4b3b49ac0d"
+      },
+      {
+        "line": 533,
+        "text": "        const d = needUp(); if (d) return d;",
+        "utf8RowSha256": "a6b35fb9c9b74af2353e48f75d86e1b6b736dc13ad51ceda032c4a8684ce068a"
+      },
+      {
+        "line": 534,
+        "text": "        if ((ph !== 'R1' && ph !== 'R2') || !S.tr || S.tr.status !== 'ACTIVE') return fail('WRONG_PHASE', 'nothing to strike right now');",
+        "utf8RowSha256": "5cd7d928867ce1ea54799ad980d3eaf308c1a8508cd82d13db39ef1bcb440afa"
+      },
+      {
+        "line": 535,
+        "text": "        if (typeof cmd.targetId !== 'string' || !cmd.targetId) return fail('INVALID_COMMAND', 'targetId required');",
+        "utf8RowSha256": "e02a530cc52a37a95d8d3ff8264ceaee72bd03af16eb6bf8eefabc33b15d44bf"
+      },
+      {
+        "line": 536,
+        "text": "        if (!strikePool().includes(cmd.targetId)) return fail('NOT_IN_WAVE', 'that target is not in the current wave');",
+        "utf8RowSha256": "d0b2d63d45e726f73f2c4b1747fd092349a876f093e010375be470c9125a4489"
+      },
+      {
+        "line": 537,
+        "text": "        const c = creatureOf(cmd.targetId);",
+        "utf8RowSha256": "6bf6b94a8bcf6ec3eb8c51cc8b233b9b93e97bb9ef43b68d241861e60fd3da25"
+      },
+      {
+        "line": 538,
+        "text": "        if (c.status === 'DEAD') return fail('TARGET_DEAD', 'that target is already dead');",
+        "utf8RowSha256": "c1e229c32f3e6de2ee6213d3554cdd8d65170fb609695d28d536a0b97d73da2f"
+      },
+      {
+        "line": 539,
+        "text": "        if (hops(nodeOf(pid), S.cnodes[c.id]) > CFG.STRIKE_RANGE_HOPS) return fail('OUT_OF_RANGE', 'too far from the target');",
+        "utf8RowSha256": "99ef88732008a2f407d9dacf276dad92c72ff344f65ee47a0e0bec596537d026"
+      },
+      {
+        "line": 540,
+        "text": "        if (S.vt - (S.strikeAt[pid] === undefined ? -Infinity : S.strikeAt[pid]) < CFG.STRIKE_COOLDOWN_MS) return fail('COOLDOWN', 'strike is cooling down');",
+        "utf8RowSha256": "6c5a627a10d0cf250b6215b782b8ee9bd567d0e2926b25d97ac0e380d2e191ac"
+      },
+      {
+        "line": 541,
+        "text": "        S.strikeAt[pid] = S.vt;",
+        "utf8RowSha256": "ba7b264ac5fd55ddb588ec3a6594919cf3f128fc18e775cddff88fc46d817186"
+      },
+      {
+        "line": 542,
+        "text": "        TR.damageCreature(S.tr, c.id, CFG.STRIKE_DAMAGE, S.vt);",
+        "utf8RowSha256": "a30b69d48b76d5fe54ec94f62006c0d6bc861bfe1a4ed3abe9019570f98b1c11"
+      },
+      {
+        "line": 543,
+        "text": "        log('creature-struck', { playerId: pid, targetId: c.id, damage: CFG.STRIKE_DAMAGE, remainingHealth: c.health });",
+        "utf8RowSha256": "83f775c3b8058369637c529904c59faf3f6eb402364798d9dd81df58b8d91a84"
+      },
+      {
+        "line": 544,
+        "text": "        if (c.status === 'DEAD') for (const a of S.attacks.filter((x) => x.creatureId === c.id)) dropAttack(a, 'creature-dead');",
+        "utf8RowSha256": "356cb46e79e9c36f91859828b64c57d59577b5686f9f727b080d4127c1c548f8"
+      },
+      {
+        "line": 545,
+        "text": "        return ok();",
+        "utf8RowSha256": "430f47030df5ad3b54750905b60a54b94dc2288eb50b9a513af631af5d7498fd"
+      },
+      {
+        "line": 546,
+        "text": "      }",
+        "utf8RowSha256": "f61f5bbc379fd349ffd484746f91dcd132c4bb0b0a919ca7ec94604bf9ca2435"
+      },
+      {
+        "line": 547,
+        "text": "      case 'sidestep': { // answers the earliest charge aimed at this player; the server classifies the timing",
+        "utf8RowSha256": "a9ba007b65f9216deb19806d6e190cfa52b61f6d52e145001132e3f577ba0e21"
+      },
+      {
+        "line": 548,
+        "text": "        const d = needUp(); if (d) return d;",
+        "utf8RowSha256": "a6b35fb9c9b74af2353e48f75d86e1b6b736dc13ad51ceda032c4a8684ce068a"
+      },
+      {
+        "line": 549,
+        "text": "        const a = S.attacks.filter((x) => x.targetId === pid).sort((x, y) => x.hitAt - y.hitAt)[0];",
+        "utf8RowSha256": "a5094e0c1deb83b23fa30063ae38936a68b2edac4c54cadb2dbb26d326bf621d"
+      },
+      {
+        "line": 550,
+        "text": "        if (!a) return fail('NO_CHARGE', 'no charge is aimed at you');",
+        "utf8RowSha256": "5ca226ad10000ec2b545b670a599bb8537dd45806a8ba865d40d650189d1bf80"
+      }
+    ]
+  },
+  {
+    "path": "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs",
+    "sha256": "4842b3bb7b6ce3e5483bef20b6e5493ba344f34db675baf1a501df8e704bc094",
+    "rowHashConvention": "SHA-256 of UTF-8 decoded row without newline or BOM",
+    "rows": [
+      {
+        "line": 155,
+        "text": "",
+        "utf8RowSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "line": 156,
+        "text": "/** Bind only inside trusted server adapter code. Never expose this capability to client RPC. */",
+        "utf8RowSha256": "86f4eda9a9e4fa84013ce53a652b092504a08b855303968e6e75c12ed3e78c64"
+      },
+      {
+        "line": 157,
+        "text": "function createTrustedProducer(rt, adapters = {}) {",
+        "utf8RowSha256": "4c1583be3413a2546ebf63fe59170df370b9fe9e22b0397999d67762d4dfefb5"
+      },
+      {
+        "line": 158,
+        "text": "  const s = requireRunning(rt, 'finale:H10-02');",
+        "utf8RowSha256": "96621f429d667fc852ab06f7b6f7380668d9c9f1a81e3774d874066302ef801f"
+      },
+      {
+        "line": 159,
+        "text": "  if (s.status !== 'AWAIT_CALLS') fail('H10-02 cooperative sequence is unstartable until three living connected participants are present');",
+        "utf8RowSha256": "e2040b8113aab423a896445c7f90ad0519d8cfc681329027516e332092ce1cc6"
+      },
+      {
+        "line": 160,
+        "text": "  if (producerAuth.get(rt)?.state === s) fail('A trusted producer is already bound for this H10-02 phase');",
+        "utf8RowSha256": "496e65d2a78a425268b0a172af650103fe4886b74a07eb7b6313bdf7e4cd1009"
+      },
+      {
+        "line": 161,
+        "text": "  const capabilityAuth = { state: s, getCaptureReceipt: adapters.getCaptureReceipt, isAndroidDown: adapters.isAndroidDown };",
+        "utf8RowSha256": "a665dbc7bcf0d399b7d4a1f414647953d85b62fe9ce291c0bdf92c4f605d456d"
+      },
+      {
+        "line": 162,
+        "text": "  producerAuth.set(rt, capabilityAuth);",
+        "utf8RowSha256": "ffbbf27abb6ab598cd6fde89e05bf37c1a0d73c2d8a306668dbfd9541ad8a130"
+      },
+      {
+        "line": 163,
+        "text": "  const capability = Object.freeze({",
+        "utf8RowSha256": "1a50fb3169ded0e8f31da02cfd557be4c50ee786c4d9aff4a7de13c99fb906c6"
+      },
+      {
+        "line": 164,
+        "text": "    recordPlayerCall(actorId) {",
+        "utf8RowSha256": "51e2b53beea76bb65d19b7f74a422687a48246ce09cd74441fd6837e4f1bef53"
+      },
+      {
+        "line": 165,
+        "text": "      const { s, auth } = producerFor(rt, capabilityAuth);",
+        "utf8RowSha256": "a1e787553ba1cfa4d92bd179d564f56c2a487f4bc5605a04178eea9c1b5ea1f6"
+      },
+      {
+        "line": 166,
+        "text": "      const hold = currentRoleHold(rt, actorId, 'call-bait');",
+        "utf8RowSha256": "6ab9f039a369ea2b08b0292061274631df86a2888a85c0dd2c807aa9a4f1c5e7"
+      },
+      {
+        "line": 167,
+        "text": "      if (!validActor(rt, s, actorId) || !hold) fail('Caller must be a living connected participant holding the call-bait role');",
+        "utf8RowSha256": "519af6b8d1731029be33a8e1175faf35941e75ccf8e0b04569a206236ea3153a"
+      },
+      {
+        "line": 168,
+        "text": "      const ordinal = trustedRecords(s).filter(e => e.kind === 'player-call').length + 1;",
+        "utf8RowSha256": "e585f6e84b8da5e452b7714201038adce31fe422c93f253baa3f11ff577c91a7"
+      },
+      {
+        "line": 169,
+        "text": "      if (ordinal > 3 || trustedRecords(s).some(e => e.kind === 'mimic-copy' || e.kind === 'android-arrival')) fail('The trusted third call is the final call in this shutdown attempt');",
+        "utf8RowSha256": "e32d308589b5cd69e408257eb6b00097a34004b82b409965eecde531fed43fe3"
+      },
+      {
+        "line": 170,
+        "text": "      return appendTrusted(rt, s, 'player-call', actorId, { ordinal, holdId: hold.holdId, holdSeq: hold.seq }).id;",
+        "utf8RowSha256": "335bb159aaa451eb5705f49d7f208395a502fa76a75db395af4a276ccd90e983"
+      },
+      {
+        "line": 171,
+        "text": "    },",
+        "utf8RowSha256": "58636dd91683339092f700bf39dd97cef08ab7e1a75e5ae24bdc7de2ecf16d40"
+      },
+      {
+        "line": 172,
+        "text": "    recordMimicCopy(callId) {",
+        "utf8RowSha256": "f55929ea041416a9c58bcd1cdc25b9f16f0b0e725b372d338307ff84c69d5999"
+      },
+      {
+        "line": 173,
+        "text": "      const { s } = producerFor(rt, capabilityAuth);",
+        "utf8RowSha256": "4bcde9b483b1c418a9e026ae7264c090e705919cd73d4c78cc568138079e5f56"
+      },
+      {
+        "line": 174,
+        "text": "      const call = trustedRecords(s).find(e => e.id === callId && e.kind === 'player-call' && e.ordinal === 3);",
+        "utf8RowSha256": "bbbbc9dece3579875d39c332efb6f40145ba528597db61677efc49e53f31a886"
+      },
+      {
+        "line": 175,
+        "text": "      if (!call || trustedRecords(s).some(e => e.kind === 'mimic-copy' && e.callId === callId)) fail('Mimic copy must reference the unique trusted third call exactly once');",
+        "utf8RowSha256": "46b1e4a13165f411386a9577193e7b1f6493a244cf2e3655873228376145c649"
+      },
+      {
+        "line": 176,
+        "text": "      return appendTrusted(rt, s, 'mimic-copy', null, { callId }).id;",
+        "utf8RowSha256": "72f96a37eef4aff0498c4694bdf3b419c4df74f150d8fdbf4ace2ba396edd9ba"
+      },
+      {
+        "line": 177,
+        "text": "    },",
+        "utf8RowSha256": "58636dd91683339092f700bf39dd97cef08ab7e1a75e5ae24bdc7de2ecf16d40"
+      },
+      {
+        "line": 178,
+        "text": "    recordAndroidArrival() {",
+        "utf8RowSha256": "9b3a23498afc9aef5ff28b7f9e36071fab47c4ab5bd5733d0ce137d655959f5d"
+      },
+      {
+        "line": 179,
+        "text": "      const { s } = producerFor(rt, capabilityAuth);",
+        "utf8RowSha256": "4bcde9b483b1c418a9e026ae7264c090e705919cd73d4c78cc568138079e5f56"
+      },
+      {
+        "line": 180,
+        "text": "      if (!trustedRecords(s).some(e => e.kind === 'mimic-copy' && trustedRecords(s).find(c => c.id === e.callId)?.ordinal === 3)) fail('Android arrival requires the trusted third-call mimic copy');",
+        "utf8RowSha256": "d786c885fdebccf734e4c8b121af56d4ede9a3b0909aaf2868db554df9332079"
+      },
+      {
+        "line": 181,
+        "text": "      if (trustedRecords(s).some(e => e.kind === 'android-arrival')) fail('Android arrival already recorded for this attempt');",
+        "utf8RowSha256": "477238cedd3c19a160bac3113a2fb17bd804da9d784bbcec32104151d10f86da"
+      },
+      {
+        "line": 182,
+        "text": "      return appendTrusted(rt, s, 'android-arrival').id;",
+        "utf8RowSha256": "32446663a62dcf3483c041521c9bf282428b50d440e051fb9806a50d4528eb90"
+      },
+      {
+        "line": 183,
+        "text": "    },",
+        "utf8RowSha256": "58636dd91683339092f700bf39dd97cef08ab7e1a75e5ae24bdc7de2ecf16d40"
+      },
+      {
+        "line": 184,
+        "text": "    recordAndroidArrivalAndVentCut(actorId) {",
+        "utf8RowSha256": "ea99eed88aaa75c3cd0570de60749c073d395612881270c3ca6dedef0ccd58c9"
+      },
+      {
+        "line": 185,
+        "text": "      const { s } = producerFor(rt, capabilityAuth);",
+        "utf8RowSha256": "4bcde9b483b1c418a9e026ae7264c090e705919cd73d4c78cc568138079e5f56"
+      },
+      {
+        "line": 186,
+        "text": "      const hold = currentRoleHold(rt, actorId, 'vent-cut');",
+        "utf8RowSha256": "0eed1a470d599f2ed66a0c69d706986aff8e957a55fd1d27e42b0a9b276f82ad"
+      },
+      {
+        "line": 187,
+        "text": "      if (!validActor(rt, s, actorId) || !hold) fail('Vent cut requires the named vent role');",
+        "utf8RowSha256": "6cdb6a73ed534c8ab939a241c53fee233f71e15d5d9b0f23f89d303abc99bbbd"
+      },
+      {
+        "line": 188,
+        "text": "      if (!trustedRecords(s).some(e => e.kind === 'mimic-copy' && trustedRecords(s).find(c => c.id === e.callId)?.ordinal === 3) || trustedRecords(s).some(e => e.kind === 'android-arrival' || e.kind === 'vent-cut')) fail('Android arrival requires the unique trusted third-call mimic copy');",
+        "utf8RowSha256": "2bdbd79a7b8d59cc9c6f50001dfe174f800e9f184328512c0ba97989ae6ba910"
+      },
+      {
+        "line": 189,
+        "text": "      const at = rt.now();",
+        "utf8RowSha256": "f4b14bdc781580c183a44fcf0fece8bee7074d77254c1ba29c531533d6b06bb7"
+      },
+      {
+        "line": 190,
+        "text": "      const arrival = appendTrusted(rt, s, 'android-arrival', null, { at });",
+        "utf8RowSha256": "a04b70f45e6ef46ebe204a39f7983b032222d72254e74760164411f9ea0794eb"
+      },
+      {
+        "line": 191,
+        "text": "      const vent = appendTrusted(rt, s, 'vent-cut', actorId, { at, arrivalId: arrival.id, holdId: hold.holdId, holdSeq: hold.seq });",
+        "utf8RowSha256": "7abacfe11562857f0a3d9384fba930e3fadb5389f9ad984c50965a9435e77538"
+      },
+      {
+        "line": 192,
+        "text": "      return { arrivalId: arrival.id, ventId: vent.id };",
+        "utf8RowSha256": "3ea718da8f37c4bb1316d92c937223b89d8d784244eb031a6d73b3faf4133182"
+      },
+      {
+        "line": 193,
+        "text": "    },",
+        "utf8RowSha256": "58636dd91683339092f700bf39dd97cef08ab7e1a75e5ae24bdc7de2ecf16d40"
+      },
+      {
+        "line": 194,
+        "text": "    recordVentCut(actorId, arrivalId) {",
+        "utf8RowSha256": "0c780952632ad4a62ab680f8f811eb454ec42dfed84845bd8fce99d2bbe6915a"
+      },
+      {
+        "line": 195,
+        "text": "      const { s } = producerFor(rt, capabilityAuth);",
+        "utf8RowSha256": "4bcde9b483b1c418a9e026ae7264c090e705919cd73d4c78cc568138079e5f56"
+      },
+      {
+        "line": 196,
+        "text": "      const arrival = trustedRecords(s).find(e => e.id === arrivalId && e.kind === 'android-arrival');",
+        "utf8RowSha256": "0db30ef3a3a9b6bb8772452fd990c9d43412c765b0550430f191d7958cee19f8"
+      },
+      {
+        "line": 197,
+        "text": "      const hold = currentRoleHold(rt, actorId, 'vent-cut');",
+        "utf8RowSha256": "0eed1a470d599f2ed66a0c69d706986aff8e957a55fd1d27e42b0a9b276f82ad"
+      },
+      {
+        "line": 198,
+        "text": "      if (!validActor(rt, s, actorId) || !hold || !arrival) fail('Vent cut requires the named vent role and trusted Android arrival');",
+        "utf8RowSha256": "4ea85dac8cbe1be4c67b3a04c203a3f6f173e909d70ec77f4f2425548a2f717b"
+      },
+      {
+        "line": 199,
+        "text": "      if (trustedRecords(s).some(e => e.kind === 'vent-cut')) fail('Vent cut already recorded for this attempt');",
+        "utf8RowSha256": "4387d0089075295934d4eeb6b1ebf6d61217d81ac13c2211a44cb18ec22ce734"
+      },
+      {
+        "line": 200,
+        "text": "      return appendTrusted(rt, s, 'vent-cut', actorId, { arrivalId, holdId: hold.holdId, holdSeq: hold.seq }).id;",
+        "utf8RowSha256": "2db512fe74bf2dac50a1fbb305117a27e1e674c716ecb241990270eaf1b9e3be"
+      },
+      {
+        "line": 201,
+        "text": "    },",
+        "utf8RowSha256": "58636dd91683339092f700bf39dd97cef08ab7e1a75e5ae24bdc7de2ecf16d40"
+      },
+      {
+        "line": 202,
+        "text": "    recordProofCapture(actorId, arrivalId) {",
+        "utf8RowSha256": "3091e2dcee55139bfcfba33b7995f3cfd8593f324fa1d72d9ee1ad0402843f9d"
+      },
+      {
+        "line": 203,
+        "text": "      const { s, auth } = producerFor(rt, capabilityAuth);",
+        "utf8RowSha256": "a1e787553ba1cfa4d92bd179d564f56c2a487f4bc5605a04178eea9c1b5ea1f6"
+      },
+      {
+        "line": 204,
+        "text": "      const arrival = trustedRecords(s).find(e => e.id === arrivalId && e.kind === 'android-arrival');",
+        "utf8RowSha256": "0db30ef3a3a9b6bb8772452fd990c9d43412c765b0550430f191d7958cee19f8"
+      },
+      {
+        "line": 205,
+        "text": "      const hold = currentRoleHold(rt, actorId, 'proof-capture');",
+        "utf8RowSha256": "755749e4b1252cb3eb30b21334044d6f006c554ef0ec1cdc1f794ac83744290b"
+      },
+      {
+        "line": 206,
+        "text": "      if (!validActor(rt, s, actorId) || !hold || !arrival || typeof auth.getCaptureReceipt !== 'function' || typeof auth.isAndroidDown !== 'function' || auth.isAndroidDown() !== true) fail('Proof capture requires trusted live Android-down and capture adapters, named proof role, and Android arrival');",
+        "utf8RowSha256": "61651e409b63e2f77c198d23be767498bc40d1275e8f257bc332a5e962d205c4"
+      },
+      {
+        "line": 207,
+        "text": "      const captureStartedAt = rt.now();",
+        "utf8RowSha256": "586460704fa6c0628a7f6cc1dabc886208cbe9dc0980f25092e4effa206e1c97"
+      },
+      {
+        "line": 208,
+        "text": "      const captureContext = Object.freeze({ arrivalId, at: captureStartedAt });",
+        "utf8RowSha256": "10d8d5b56c6b967d4f44661f415d91ebde19f77b36dbb5018053b30874bca3fe"
+      },
+      {
+        "line": 209,
+        "text": "      const receipt = auth.getCaptureReceipt(actorId, captureContext);",
+        "utf8RowSha256": "3f9a4bd20f8f88383ef58628bc6450935867c00688276dbdd79d0f82431cefdd"
+      },
+      {
+        "line": 210,
+        "text": "      if (!receipt || receipt.captureContext !== captureContext || receipt.actorId !== actorId || !['PHOTO', 'SOUND'].includes(receipt.captureType) || receipt.volumeDown !== true || receipt.targetId !== 'android-proof' ||",
+        "utf8RowSha256": "a1def7c358e120138712ce2122f7e1cf959b90e23edb9b10d4207538d5775c1a"
+      },
+      {
+        "line": 211,
+        "text": "          !Number.isFinite(receipt.capturedAt) || receipt.capturedAt < arrival.at || receipt.capturedAt < captureStartedAt || receipt.capturedAt > rt.now() || typeof receipt.receiptId !== 'string' || !receipt.receiptId) fail('Trusted Volume DOWN PHOTO/SOUND receipt for the Android is required');",
+        "utf8RowSha256": "377e7ec0207f2e0c4e7cbf1aabec97c03ab92384663f6fc8d800eca898fa34e1"
+      },
+      {
+        "line": 212,
+        "text": "      if (requireRunning(rt, 'finale:H10-02') !== s || auth.isAndroidDown() !== true || currentRoleHold(rt, actorId, 'proof-capture') !== hold) fail('Capture authority or hold changed during observation');",
+        "utf8RowSha256": "acae5b6dcba4176f0a37ad3553d5550e0999dc6c5f1bedb167a8185fbc005832"
+      },
+      {
+        "line": 213,
+        "text": "      if (trustedRecords(s).some(e => e.kind === 'proof-capture')) fail('Proof capture already recorded for this attempt');",
+        "utf8RowSha256": "6917a47c386650d16821af398873b9bce8818c67b16463acf065c8c9b0d25811"
+      },
+      {
+        "line": 214,
+        "text": "      return appendTrusted(rt, s, 'proof-capture', actorId, { arrivalId, captureType: receipt.captureType, receiptId: receipt.receiptId, holdId: hold.holdId, holdSeq: hold.seq }).id;",
+        "utf8RowSha256": "5f1366b331017e676ef8678c8801d2611a049354e779c17c3770f2665cddcc2d"
+      },
+      {
+        "line": 215,
+        "text": "    },",
+        "utf8RowSha256": "58636dd91683339092f700bf39dd97cef08ab7e1a75e5ae24bdc7de2ecf16d40"
+      },
+      {
+        "line": 216,
+        "text": "    recordCorePull(actorId, arrivalId) {",
+        "utf8RowSha256": "950e9a235863148f7f3e56bdd988a5892a2646ecaa0cb50dc03c713c3070b5a8"
+      },
+      {
+        "line": 217,
+        "text": "      const { s } = producerFor(rt, capabilityAuth);",
+        "utf8RowSha256": "4bcde9b483b1c418a9e026ae7264c090e705919cd73d4c78cc568138079e5f56"
+      },
+      {
+        "line": 218,
+        "text": "      const arrival = trustedRecords(s).find(e => e.id === arrivalId && e.kind === 'android-arrival');",
+        "utf8RowSha256": "0db30ef3a3a9b6bb8772452fd990c9d43412c765b0550430f191d7958cee19f8"
+      },
+      {
+        "line": 219,
+        "text": "      const hold = currentRoleHold(rt, actorId, 'proof-capture');",
+        "utf8RowSha256": "755749e4b1252cb3eb30b21334044d6f006c554ef0ec1cdc1f794ac83744290b"
+      },
+      {
+        "line": 220,
+        "text": "      if (!validActor(rt, s, actorId) || !hold || !arrival || typeof capabilityAuth.isAndroidDown !== 'function' || capabilityAuth.isAndroidDown() !== true) fail('Core pull requires trusted live Android-down evidence and the named proof role');",
+        "utf8RowSha256": "2b53556ff225507e6f88631e4f3502f2d1c05eb42051ec739361b8e32943c5e5"
+      },
+      {
+        "line": 221,
+        "text": "      if (trustedRecords(s).some(e => e.kind === 'core-pull')) fail('Core pull already recorded for this attempt');",
+        "utf8RowSha256": "04e2e7857ba688f151a11835004abc657d60c60cb49a576556bf40f579978966"
+      },
+      {
+        "line": 222,
+        "text": "      return appendTrusted(rt, s, 'core-pull', actorId, { arrivalId, holdId: hold.holdId, holdSeq: hold.seq }).id;",
+        "utf8RowSha256": "e852b4083f04b4fd81a3737275ec67ad0cdd315568c21a4bce5f52dab4849585"
+      },
+      {
+        "line": 223,
+        "text": "    }",
+        "utf8RowSha256": "28d86778615f6af47bb1bc4f40face756749768e5111f114cfa234a5060c25af"
+      },
+      {
+        "line": 224,
+        "text": "  });",
+        "utf8RowSha256": "8918205c87aec718d8ed26668abe0962b53a36e38887e5434ec02d59639e3ec1"
+      },
+      {
+        "line": 229,
+        "text": "function commitH1002Shutdown(rt) {",
+        "utf8RowSha256": "85ce9296944e61bf34d6ab5c9d650d124653ec84ba260b18aaa4aba5480376ec"
+      },
+      {
+        "line": 230,
+        "text": "  const s = requireRunning(rt, 'finale:H10-02');",
+        "utf8RowSha256": "96621f429d667fc852ab06f7b6f7380668d9c9f1a81e3774d874066302ef801f"
+      },
+      {
+        "line": 231,
+        "text": "  const auth = producerAuth.get(rt);",
+        "utf8RowSha256": "9f6e679f699c40d52ef8164eef06d057244246b8b79c1e8b2388f00b0e3e17ba"
+      },
+      {
+        "line": 232,
+        "text": "  if (!auth || auth.state !== s) fail('Trusted H10-02 producer capability is unavailable');",
+        "utf8RowSha256": "42a0918a07aadab520e8bd4720f8fe5e16e5c2b4adad215a142f06e0948e8a28"
+      },
+      {
+        "line": 233,
+        "text": "  if (s.status === 'SHUTDOWN_STEP_RECORDED') return { ok: true, status: s.status, receipt: structuredClone(s.shutdownReceipt), blockers: s.blockers.slice() };",
+        "utf8RowSha256": "7b7c39adf9b687d54862d01838d0f84841116216ee7dab8fba245d340622346a"
+      },
+      {
+        "line": 234,
+        "text": "  const byKind = kind => trustedRecords(s).filter(e => e.kind === kind);",
+        "utf8RowSha256": "a8a346b234ce2f0b73c764b731046d27a07a50d83bd2c3a2a42e8bac76c2bc06"
+      },
+      {
+        "line": 235,
+        "text": "  const calls = byKind('player-call'), third = calls.find(e => e.ordinal === 3);",
+        "utf8RowSha256": "2abc33f62d1d818218129643eea216aa3f5ca13cd35d3efb301603f4a0c2e811"
+      },
+      {
+        "line": 236,
+        "text": "  const copy = byKind('mimic-copy').find(e => e.callId === third?.id), arrival = byKind('android-arrival')[0];",
+        "utf8RowSha256": "2df70faf201311a279fe64f709d2d7c0f77a53847b0482e79775e76b531f80b6"
+      },
+      {
+        "line": 237,
+        "text": "  const vent = byKind('vent-cut')[0], proof = byKind('proof-capture')[0], pull = byKind('core-pull')[0];",
+        "utf8RowSha256": "855f04fd918aece5d4d87dea29f799482f123208a3833e16283eaddf655e503f"
+      },
+      {
+        "line": 238,
+        "text": "  if (!third || !copy || !arrival || !vent || !proof || !pull || vent.arrivalId !== arrival.id || proof.arrivalId !== arrival.id || pull.arrivalId !== arrival.id) fail('Third call/copy, arrival, vent cut, Volume DOWN proof, and core pull are all required');",
+        "utf8RowSha256": "efe64f47f4c22e068462357cb757a37446b65ec63c066b8bf52710d0b36c0f88"
+      },
+      {
+        "line": 239,
+        "text": "  const records = [third, copy, arrival, vent, proof, pull];",
+        "utf8RowSha256": "e3116aa20d3038419336a91547846eb3b96fc3c8243e638d788dc770f9a575ad"
+      },
+      {
+        "line": 240,
+        "text": "  if (vent.at !== arrival.at) fail('Vent cut must be recorded as the Android arrives; no timing window is inferred');",
+        "utf8RowSha256": "546f9bfc7dce246991e582110378e09c193427f681772100b012779ecb43892d"
+      },
+      {
+        "line": 241,
+        "text": "  if (typeof auth.isAndroidDown !== 'function' || auth.isAndroidDown() !== true) fail('Android must still be down at the shutdown commit');",
+        "utf8RowSha256": "450f34e9acd3dc4ab07f299e7ed8530c959d0fbf8392c510c48e5b1fb029ee43"
+      },
+      {
+        "line": 242,
+        "text": "  const trusted = phaseProvenance.get(s).trustedById;",
+        "utf8RowSha256": "b70c60e5db212f7158a7e5f5d5be9ce15930d0df14b9f7bc25f0238816c6e80d"
+      },
+      {
+        "line": 243,
+        "text": "  if (records.some(e => !trusted.get(e.id) || JSON.stringify(e) !== JSON.stringify(trusted.get(e.id)) || e.phaseId !== s.phaseId || e.at < s.startedAt || e.at > rt.now())) fail('H10-02 producer evidence is stale or outside this phase');",
+        "utf8RowSha256": "4df471e4c9e8da148aca95b88cd0ac48cc84fc94689684f4c6eb3dde87c65613"
+      },
+      {
+        "line": 244,
+        "text": "  const actors = [third.actor, vent.actor, proof.actor];",
+        "utf8RowSha256": "7769ecec45bc8c8e7dade304b283318e4c2bc97750059675ff7066e5a3775c42"
+      },
+      {
+        "line": 245,
+        "text": "  if (new Set(actors).size !== 3 || !validActor(rt, s, actors[0]) || !validActor(rt, s, actors[1]) || !validActor(rt, s, actors[2])) fail('Call, vent, and proof require three distinct living connected participants');",
+        "utf8RowSha256": "51f5c2b265177430d67a42cad88b3c43fa938b175fd05571c0abfd0de4de89c7"
+      },
+      {
+        "line": 246,
+        "text": "  for (const [event, role] of [[third, 'call-bait'], [vent, 'vent-cut'], [proof, 'proof-capture'], [pull, 'proof-capture']]) {",
+        "utf8RowSha256": "3d93bc6d61ad7a12d3dff9a81d770e7be9b1a7c290847fa1697bb7460e5889c7"
+      },
+      {
+        "line": 247,
+        "text": "    const h = currentRoleHold(rt, event.actor, role);",
+        "utf8RowSha256": "45bb18f0f7fec70372e6213356fc2e0e92a54218bec3d0460e5f8dd4a6c6b7a7"
+      },
+      {
+        "line": 248,
+        "text": "    if (!h || (event.holdId && h.holdId !== event.holdId) || (event.holdSeq && h.seq !== event.holdSeq)) fail(`Current ${role} hold identity must still match trusted event`);",
+        "utf8RowSha256": "5706b659a4ce25c55d38d2eb1b7f9b2fe90f6c29fb85d71133e1b83240ca5001"
+      },
+      {
+        "line": 249,
+        "text": "  }",
+        "utf8RowSha256": "737db166c79ae98e44bbe5ad43e03bf3774f7b3696068842d56a72e863dfeb20"
+      },
+      {
+        "line": 250,
+        "text": "  if (pull.actor !== proof.actor) fail('Core pull must be by the proof actor while the Android is still down');",
+        "utf8RowSha256": "8c4e85e0fbefe447b8664e125034973178a3075079e4c474e5bf66b1c6606524"
+      },
+      {
+        "line": 251,
+        "text": "  s.status = 'SHUTDOWN_STEP_RECORDED';",
+        "utf8RowSha256": "9de4d47b65998369f3ff0ab81a04b91ebb69f53b13e1324569c0e2e8dbf9d3e8"
+      },
+      {
+        "line": 252,
+        "text": "  s.shutdownReceipt = { kind: 'h10-02-shutdown-step', completedAt: rt.now(), phaseId: s.phaseId, attemptId: s.attemptId,",
+        "utf8RowSha256": "8a8ccace253b8aa49cf29b6c9cf145b11852b04e7eab9ba9812c55bb05ee77ee"
+      },
+      {
+        "line": 253,
+        "text": "    sourceHash: C.sourceRefs[0].sha256, eventIds: [third.id, copy.id, arrival.id, vent.id, proof.id, pull.id], actors: [...new Set(actors)].sort(), simulatedFixture: true };",
+        "utf8RowSha256": "10a2e50f7f2c539ab8c1be31a8a4cf367c0ea38f7aa94239eb3c8e8caf8ffd4d"
+      },
+      {
+        "line": 254,
+        "text": "  log(rt, 'h10-02-shutdown-step', null, s.shutdownReceipt);",
+        "utf8RowSha256": "6a71539512a36795d2abcf2d13467a8a12f77d788136ec7dd6573603e5ede9fc"
+      },
+      {
+        "line": 255,
+        "text": "  if (rt.state.objective.robotHaunt) rt.state.objective.robotHaunt.status = s.status;",
+        "utf8RowSha256": "403b2cdabe7854abee36ee515cd56a87ded2a78c3fd38af59dd8fc9992789766"
+      },
+      {
+        "line": 256,
+        "text": "  return { ok: true, status: s.status, receipt: structuredClone(s.shutdownReceipt), blockers: s.blockers.slice() };",
+        "utf8RowSha256": "d094b0236d33d6dfb3a3b8ef24bc01257b428a8cf066dfc1a25f3cdb14247370"
+      },
+      {
+        "line": 257,
+        "text": "}",
+        "utf8RowSha256": "d10b36aa74a59bcf4a88185837f658afaf3646eff2bb16c3928d0e9335e945d2"
+      }
+    ]
+  },
+  {
+    "path": "gameplay-dev/minotaur-scene/sandbox/content/profession-event-hooks.cjs",
+    "sha256": "4317863f26657aa59f242cce0bdca161d2ed976fbeb3e55594016ed3d035a6a6",
+    "rowHashConvention": "SHA-256 of UTF-8 decoded row without newline or BOM",
+    "rows": [
+      {
+        "line": 1,
+        "text": "'use strict';",
+        "utf8RowSha256": "8e8cc72e61ff6f6c0c945a976756d112732c499cd64fc5b207bb213fc84a1e40"
+      },
+      {
+        "line": 2,
+        "text": "// DEV producers 'capture' and 'scare' plus the YouTuber (76), Photographer (79) and Comedian (86) consumers.",
+        "utf8RowSha256": "7d292a1aa16d4305c93af7f0a31cb4b5bf9b2f76ee4c3b728609533cb4a7c24c"
+      },
+      {
+        "line": 3,
+        "text": "// \"Room\" = connected living players sharing the actor's nodeRole (the runtime's only player grouping).",
+        "utf8RowSha256": "1e7f801824976ba233a96c3eade14d920aa0e3be624705e862c0cb8c88c63763"
+      },
+      {
+        "line": 4,
+        "text": "const P = require('./progression.cjs');",
+        "utf8RowSha256": "d3fc953a822fc5a041fde77caf817ca8592cc6bf7b4635be5ace848fd8b04802"
+      },
+      {
+        "line": 5,
+        "text": "const KEY = 'professionEventHooks';",
+        "utf8RowSha256": "6a2ca3dcaa591a05fcf1c19f46304a608c505228a13e9aa1212056c8d7f2893e"
+      },
+      {
+        "line": 6,
+        "text": "const fail = m => { throw new Error(m); };",
+        "utf8RowSha256": "b33f9ae1eef4f1932cb1b4dfb49683162eb0c0d8d8ced9273c372af1fb4e8daa"
+      },
+      {
+        "line": 7,
+        "text": "const rowOf = p => P.DATA.professions.find(x => x.id === p.classId)?.tiers.find(t => t.tier === (p.professionTier || 1))?.effects;",
+        "utf8RowSha256": "3534f2b4f5ec1c99a479016307931c939be965cfc4fa48b042b2db23387027f5"
+      },
+      {
+        "line": 8,
+        "text": "const alive = p => p?.connected && p.health > 0;",
+        "utf8RowSha256": "6ee4fbe73c97d5d58e3d8089f79d68bb3699ac74f6d88ba752722464b8278c96"
+      },
+      {
+        "line": 9,
+        "text": "const roomOf = (rt, node) => Object.values(rt.state.players).filter(p => alive(p) && p.nodeRole === node);",
+        "utf8RowSha256": "38dd9c8a2a43540e02e74f722b8f41fda93fc2bf22e4d01eb44e9678b71a268b"
+      },
+      {
+        "line": 10,
+        "text": "const store = rt => rt.state[KEY] ??= { marks: [] };",
+        "utf8RowSha256": "a42f487b549067224af899189ec09dce7b9fd4524e1eb09e9acaeac67e183f47"
+      },
+      {
+        "line": 11,
+        "text": "function heal(players, n) { for (const p of players) p.sanity = Math.min(100, p.sanity + n); }",
+        "utf8RowSha256": "ecedd605da72d4e0fcc015d5dc296569873ff0b5b674440148706577f2241f34"
+      },
+      {
+        "line": 12,
+        "text": "function prune(rt) {",
+        "utf8RowSha256": "c69a693321d169680cf441572afdd18ed31657620fe8a54485401ca9998fcd55"
+      },
+      {
+        "line": 13,
+        "text": "  const s = rt.state[KEY]; if (!s) return;",
+        "utf8RowSha256": "3e6660f8250564af85adc73dfffe0c429cdf806e843331c3449aa39a33279067"
+      },
+      {
+        "line": 14,
+        "text": "  s.marks = s.marks.filter(m => rt.now() < m.expiresAt);",
+        "utf8RowSha256": "e2f6bf2bf865a7b4119d3e8fe7dc83da22eff695a912e3aad159b84be46a70fa"
+      },
+      {
+        "line": 15,
+        "text": "}",
+        "utf8RowSha256": "d10b36aa74a59bcf4a88185837f658afaf3646eff2bb16c3928d0e9335e945d2"
+      },
+      {
+        "line": 16,
+        "text": "function capture(rt, actorId, monsterId, adjacent) {",
+        "utf8RowSha256": "aee412e5d63f2a3f30682fc701a02e1d367b71ce329834dd01c7a64de05278da"
+      },
+      {
+        "line": 17,
+        "text": "  const actor = rt.state.players[actorId], monster = rt.state.monsters?.[monsterId];",
+        "utf8RowSha256": "38eefe7b36ada547cfe84ef46a10a01edea44225fbba9938a9fd40e3d13e3968"
+      },
+      {
+        "line": 18,
+        "text": "  if (!alive(actor)) fail('Connected living participant required');",
+        "utf8RowSha256": "5b471494d33a83a9e461976546d5bff0dc1882fdd62641e69065e331f5528f33"
+      },
+      {
+        "line": 19,
+        "text": "  if (!monster || !(monster.nodeRole === actor.nodeRole || adjacent(rt, monster.nodeRole, actor.nodeRole))) fail('Monster is not in frame');",
+        "utf8RowSha256": "ef92bdcd3992a745870ba3f6542fb45c35688bcfcd737d7bbc8fd461cdd420f0"
+      },
+      {
+        "line": 20,
+        "text": "  const e = rowOf(actor) || {}, now = rt.now(), applied = {};",
+        "utf8RowSha256": "b86eebccd6e0e61ae69f88b9d55d244b7f13b194fecbfa3b8977a91f19ce0944"
+      },
+      {
+        "line": 21,
+        "text": "  const mark = (kind, ms, value) => store(rt).marks.push({ viewerId: actorId, kind, monsterId, expiresAt: now + ms, ...value });",
+        "utf8RowSha256": "06504c339c8955cfd0c659bc5378a6087281ec1c8aef5207fe2484d7cbfd6eba"
+      },
+      {
+        "line": 22,
+        "text": "  if (actor.classId === 'profession-76') {",
+        "utf8RowSha256": "a1209517ecce9a1974da032ce739d01cd08eae18f2440d97f92821a7454f71dc"
+      },
+      {
+        "line": 23,
+        "text": "    if (e.captureSanityToSelf) { heal([actor], e.captureSanityToSelf); applied.sanity = e.captureSanityToSelf; }",
+        "utf8RowSha256": "7f5166900949e21b551fdae1756f823557fdbd0346c8dd48dd41a473d7e00279"
+      },
+      {
+        "line": 24,
+        "text": "    if (e.captureSanityToRoom) { heal(roomOf(rt, actor.nodeRole), e.captureSanityToRoom); applied.sanity = e.captureSanityToRoom; }",
+        "utf8RowSha256": "7eb76002c8093d3cf6ffd2e6eca65f822b2712b5c04cc209d4584ddb779f4607"
+      },
+      {
+        "line": 25,
+        "text": "    if (e.capturedNodeMarkSeconds) { mark('node', e.capturedNodeMarkSeconds * 1000, { nodeRole: monster.nodeRole }); applied.nodeMarked = true; }",
+        "utf8RowSha256": "9327cb28befbacfb2a8895d30862938241ccf1a36358398b0c296a7c7999d40c"
+      },
+      {
+        "line": 26,
+        "text": "  }",
+        "utf8RowSha256": "737db166c79ae98e44bbe5ad43e03bf3774f7b3696068842d56a72e863dfeb20"
+      },
+      {
+        "line": 27,
+        "text": "  if (actor.classId === 'profession-79') {",
+        "utf8RowSha256": "4a66f6f497240fa00ed8c982d3424d6a55604732e039084ee3801dbf77eeb698"
+      },
+      {
+        "line": 28,
+        "text": "    if (e.captureRealFakeSeconds) { mark('real-fake', e.captureRealFakeSeconds * 1000, { real: monster.fake !== true }); applied.revealed = true; }",
+        "utf8RowSha256": "6908379201f2f29163d4b293e38c2aabd4e92eae50dd26986708d17046e00208"
+      },
+      {
+        "line": 29,
+        "text": "    if (e.captureRoomSanity) { heal(roomOf(rt, actor.nodeRole), e.captureRoomSanity); applied.sanity = e.captureRoomSanity; }",
+        "utf8RowSha256": "04a8e0e6037ac108cf8cdef0bcde3ded05bc2e03c1ff9efa67247fb9e02dc06d"
+      },
+      {
+        "line": 30,
+        "text": "    // captureCountsAsProof has no consumer: no ritual/banish Proof counter exists yet.",
+        "utf8RowSha256": "80d3ca0a90b749679c7b1e1e5b96a764c566377ff2274277ddd65cae66bd9f7d"
+      },
+      {
+        "line": 31,
+        "text": "  }",
+        "utf8RowSha256": "737db166c79ae98e44bbe5ad43e03bf3774f7b3696068842d56a72e863dfeb20"
+      },
+      {
+        "line": 32,
+        "text": "  rt.event('dev-world-stimulus', actorId, { action: 'capture', monsterId, applied: Object.keys(applied).length > 0, simulated: true });",
+        "utf8RowSha256": "059bda4a1d8200fc7f9dfb1a1c2c2e6ef0414a78994a525c20772b70f65a9bd7"
+      },
+      {
+        "line": 33,
+        "text": "  return { action: 'capture', monsterId, applied };",
+        "utf8RowSha256": "ea2d607485130dc1aa8a265239e1ef4b3b32203c85aa5b99428ec03b9f2e48a7"
+      },
+      {
+        "line": 34,
+        "text": "}",
+        "utf8RowSha256": "d10b36aa74a59bcf4a88185837f658afaf3646eff2bb16c3928d0e9335e945d2"
+      },
+      {
+        "line": 35,
+        "text": "function scare(rt, actorId) {",
+        "utf8RowSha256": "99b200bc4ce42088dfcf6e0a876b04152b6de2cd2e9b3144a30142c46ab49b95"
+      },
+      {
+        "line": 36,
+        "text": "  const actor = rt.state.players[actorId];",
+        "utf8RowSha256": "faa28b298f19b6e74083c59aaeb8b13e5e509707a1869da305e883fedff39549"
+      },
+      {
+        "line": 37,
+        "text": "  if (!alive(actor)) fail('Connected living participant required');",
+        "utf8RowSha256": "5b471494d33a83a9e461976546d5bff0dc1882fdd62641e69065e331f5528f33"
+      },
+      {
+        "line": 38,
+        "text": "  const room = roomOf(rt, actor.nodeRole);",
+        "utf8RowSha256": "fb3b9aaa3b6f3768a52137b6e2dc881f58c0165c26d5d0411a14d2bbdbcf2953"
+      },
+      {
+        "line": 39,
+        "text": "  // One Comedian per scare: the best tier in the room, no stacking.",
+        "utf8RowSha256": "bd8e0d705ef3d665cb7a9d53538305ee9073db9a77526fd62a6b3991bc64ee6e"
+      },
+      {
+        "line": 40,
+        "text": "  const n = Math.max(0, ...room.filter(p => p.classId === 'profession-86').map(p => rowOf(p)?.postScareRoomSanity || 0));",
+        "utf8RowSha256": "28f370c8b14b60781c35ce1be851f24fd702a8d0f9e59153f8cba773bc7c6fa5"
+      },
+      {
+        "line": 41,
+        "text": "  if (n) heal(room, n);",
+        "utf8RowSha256": "54cd2a0d19ac4bb5379489db805e3506155eb7692293dfa8d310c54512666286"
+      },
+      {
+        "line": 42,
+        "text": "  // nextTauntFails has no consumer: the runtime has no taunt producer.",
+        "utf8RowSha256": "06a3bef8ade9c3c5d689eeb208c8b1186f5c4a2578e78a756e2a33bff3a3278d"
+      },
+      {
+        "line": 43,
+        "text": "  rt.event('dev-world-stimulus', actorId, { action: 'scare', nodeRole: actor.nodeRole, applied: n > 0, simulated: true });",
+        "utf8RowSha256": "899237edd14563092226376eecd7eab97e41508218ae03aae7f39afeabd1df65"
+      },
+      {
+        "line": 44,
+        "text": "  return { action: 'scare', applied: n > 0, sanity: n };",
+        "utf8RowSha256": "92943487f108de22c5e669b2457c5dda87fddb88669cc442f0dbd89af0637438"
+      },
+      {
+        "line": 45,
+        "text": "}",
+        "utf8RowSha256": "d10b36aa74a59bcf4a88185837f658afaf3646eff2bb16c3928d0e9335e945d2"
+      },
+      {
+        "line": 46,
+        "text": "function snapshot(rt, viewerId) {",
+        "utf8RowSha256": "55751f1b450f69b636c1073954b0b9acad1295ec570e68cb120137dc7d310189"
+      },
+      {
+        "line": 47,
+        "text": "  prune(rt);",
+        "utf8RowSha256": "3c7b346fdd1f472280390045339a76d6f37ce0ca9c6589f031e0fb2243163d0a"
+      },
+      {
+        "line": 48,
+        "text": "  const now = rt.now(), mine = (rt.state[KEY]?.marks || []).filter(m => m.viewerId === viewerId);",
+        "utf8RowSha256": "591f368c5e04aa11d5aff9f4313f62596363bb7ce4fd11c05f14cc1a5f8e9e84"
+      },
+      {
+        "line": 49,
+        "text": "  const rem = m => m.expiresAt - now;",
+        "utf8RowSha256": "fdcac176e509510ac2eab475a933e9d857235cb96035c783cec1990c58606216"
+      },
+      {
+        "line": 50,
+        "text": "  return {",
+        "utf8RowSha256": "16766aa3913c819cde85614a0ab8d5eaf4c462b970d03d6d12a35f0d9150827b"
+      },
+      {
+        "line": 51,
+        "text": "    revealed: mine.filter(m => m.kind === 'real-fake').map(m => ({ monsterId: m.monsterId, real: m.real, remainingMs: rem(m) })),",
+        "utf8RowSha256": "9cb443507ead469c6dff5176353fcb8cdf8c6a147e88f903079a0831ed56d53b"
+      },
+      {
+        "line": 52,
+        "text": "    marks: mine.filter(m => m.kind === 'node').map(m => ({ monsterId: m.monsterId, nodeRole: m.nodeRole, remainingMs: rem(m) }))",
+        "utf8RowSha256": "5455aa61b273b9a9aa1a7f38d88994c28d5918f0249113266f31b6a8f42231c4"
+      },
+      {
+        "line": 53,
+        "text": "  };",
+        "utf8RowSha256": "5c0254acd0251619029b7742ce33ed692f1099571cf182117eb4e87b71bcf031"
+      },
+      {
+        "line": 54,
+        "text": "}",
+        "utf8RowSha256": "d10b36aa74a59bcf4a88185837f658afaf3646eff2bb16c3928d0e9335e945d2"
+      },
+      {
+        "line": 55,
+        "text": "const reset = rt => { delete rt.state[KEY]; };",
+        "utf8RowSha256": "7faad8f3804f2175402c4beb0fb2da41f92aa0ec29b7f6db3e36e7641ca6eab7"
+      }
+    ]
+  }
+]

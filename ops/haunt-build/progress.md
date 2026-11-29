@@ -1,6 +1,6 @@
 # HAUNT full-roster build — checkpoint
 
-**Resume 2026-11-28:** the checkout moved to `C:/AR-Party-Horror`; the active native P2 checkpoint is `docs/build/HAUNT_CHECKPOINT.md`. Resume there, not from the historical next-queue list below. Later commits already completed H010 and accepted the P010 module. Native P2 still waits for its physical-phone checklist; the roster scheduler remains disabled. Fresh Minotaur 141/141 and native host typecheck passed. Evidence: `test_runs/resume-relocation-20261128/result.json`.
+**Resume 2026-11-28, roster authorization:** use `C:/AR-Party-Horror`, branch `build/haunt-full-roster-20261121`. Ian explicitly resumed independent H/I/P work. Current worker identities, exclusive paths, source bindings and next tasks are in `continuation.json`. D213/D227 isolated candidate committed `d9e3bb53a808a27c9b6a1ee9d55f6d2c44502ddf` after 11/11 tests; Sol review pending. Root P010 gated server consumer committed `320478e0d10ce9cbab12f8ebd6e2e3d5a62a9ec2` with 37 focused tests and 976/976 stable-source server checks; H011 Pharaoh fire-contact authoring uses the new Sol source contract. Native P2 remains at its physical-phone gate. No preview restart, public deployment, formal Grok acceptance or whole-roster completion. The entries below are historical checkpoints, not current worker/next-task instructions.
 
 Updated 2026-11-22 ~19:30 PST by Claude (takeover lead). GPT history: `git log`, `refs/takeover/gpt-wip-20261122`, reviews/.
 
