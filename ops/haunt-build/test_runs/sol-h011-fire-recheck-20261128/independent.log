@@ -1,0 +1,158 @@
+PASS trio-pharaoh-chamber-layout-a: three actors issue a frozen scoped receipt, no cost or global outcome
+PASS trio-pharaoh-chamber-layout-b: three actors issue a frozen scoped receipt, no cost or global outcome
+PASS count-0: insufficient simultaneous actor count
+PASS count-1: insufficient simultaneous actor count
+PASS count-2: insufficient simultaneous actor count
+PASS duplicate-actor: duplicate contacts count one actor
+PASS setup-1: one/two actor fixtures fail
+PASS setup-2: one/two actor fixtures fail
+PASS release: current contact invalidation rejects without receipt
+PASS expiry: current contact invalidation rejects without receipt
+PASS future-action: current contact invalidation rejects without receipt
+PASS resource-revoked: current contact invalidation rejects without receipt
+PASS source-owner: current contact invalidation rejects without receipt
+PASS source-id: current contact invalidation rejects without receipt
+PASS item-namespace: current contact invalidation rejects without receipt
+PASS action-id: current contact invalidation rejects without receipt
+PASS source-provider-object: current contact invalidation rejects without receipt
+PASS provider-function: current contact invalidation rejects without receipt
+PASS monster-clone: current contact invalidation rejects without receipt
+PASS monster-id: current contact invalidation rejects without receipt
+PASS monster-species: current contact invalidation rejects without receipt
+PASS action-target-clone: current contact invalidation rejects without receipt
+PASS physical-room: current contact invalidation rejects without receipt
+PASS frame: current contact invalidation rejects without receipt
+PASS revision: current contact invalidation rejects without receipt
+PASS layout: current contact invalidation rejects without receipt
+PASS phase: current contact invalidation rejects without receipt
+PASS generation: current contact invalidation rejects without receipt
+PASS run: current contact invalidation rejects without receipt
+PASS scenario: current contact invalidation rejects without receipt
+PASS STOP: current contact invalidation rejects without receipt
+PASS reset: current contact invalidation rejects without receipt
+PASS actor-replaced: current contact invalidation rejects without receipt
+PASS dead: current contact invalidation rejects without receipt
+PASS disconnected: current contact invalidation rejects without receipt
+PASS actor-physical-room-moved: actor moving to another physical room invalidates contact
+PASS last-callback-release-earlier: last provider callback cannot invalidate an already-checked actor/clock then issue receipt
+PASS last-callback-revoke-earlier: last provider callback cannot invalidate an already-checked actor/clock then issue receipt
+PASS last-callback-disconnect-earlier: last provider callback cannot invalidate an already-checked actor/clock then issue receipt
+PASS last-callback-replace-clock: last provider callback cannot invalidate an already-checked actor/clock then issue receipt
+PASS last-callback-replace-earlier-provider: last provider callback cannot invalidate an already-checked actor/clock then issue receipt
+PASS clock-replacement-in-clock: clock replacing itself must reject
+PASS clock-throw-retry: throwing clock leaves no receipt and can retry
+PASS provider-throw-retry: throwing provider leaves no receipt and no debit
+PASS observer-throw-retry: throwing observer leaves no receipt and can retry
+PASS provider-reentrant-commit-then-throw: resource callback cannot commit a nested receipt and then fail outer transaction
+PASS clock-reentrant-commit-then-throw: clock callback cannot commit nested receipt before outer failure
+PASS historic-context: a token from an earlier sample is rejected
+PASS json-clone-token: JSON token clones cannot authorize contact
+PASS json-clone-producer-fixture: JSON producer/fixture clones cannot restore authority
+PASS observer-context-closed: captured observer context cannot mint fresh contacts after observer returns
+PASS read-pure-no-cost: snapshot cannot alter state, action, stock or public outcome
+PASS readonly-destinations: frozen public state/outcome and source data work with private-only receipt and no debit
+PASS post-success-snapshot-throws-retry: fallible viewer check after staging does not duplicate receipt
+PASS post-success-stale-phase: retry rejects stale phase
+PASS post-success-clock-replacement: O1 accepted policy: same-command phase-bound retry returns saved receipt without sampling
+PASS definition-mutation: exported definition mutation cannot change canonical receipt provenance
+PASS bad-clock-NaN: invalid clock rejects
+PASS bad-clock-Infinity: invalid clock rejects
+PASS bad-clock--1: invalid clock rejects
+PASS bad-clock-9007199254740992: invalid clock rejects
+PASS backward-clock: backwards observed sample rejects
+PASS release-no-history: past two contacts plus later third never accumulate
+PASS final-fence-actor-room: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-actor-physical-room: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-actor-death: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-actor-instance: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-source-id: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-source-owner: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-source-item: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-source-resource-object: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-action-id: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-action-actor: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-action-source: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-action-target: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-action-room: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-action-phase: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-action-generation: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-room-id: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-room-frame: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-room-revision: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-room-layout: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-room-physical-id: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-room-instance: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-target-instance: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-target-active: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-target-room: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-target-species: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-state-instance: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-state-phase: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-state-run: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-state-scenario: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-state-generation: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-state-STOP: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-resource-replacement-identical-fields: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-resource-authorized-false: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-resource-future-start: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-resource-exclusive-end: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-resource-other-action: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-resource-unfrozen: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-resource-proxy: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-resource-field-accessor: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-resource-current-accessor: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-action-active-accessor: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-actor-placement-accessor: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-clock-accessor: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-players-proxy: Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry
+PASS final-fence-reset: Reset in the final callback invalidates producer and clears mint context
+PASS reentry-clock-commit-return: Whole-runtime guard blocks observe, direct commit and snapshot during all callbacks; clean retry after throw
+PASS reentry-clock-commit-throw: Whole-runtime guard blocks observe, direct commit and snapshot during all callbacks; clean retry after throw
+PASS reentry-clock-snapshot-return: Whole-runtime guard blocks observe, direct commit and snapshot during all callbacks; clean retry after throw
+PASS reentry-clock-snapshot-throw: Whole-runtime guard blocks observe, direct commit and snapshot during all callbacks; clean retry after throw
+PASS reentry-observer-commit-return: Whole-runtime guard blocks observe, direct commit and snapshot during all callbacks; clean retry after throw
+PASS reentry-observer-commit-throw: Whole-runtime guard blocks observe, direct commit and snapshot during all callbacks; clean retry after throw
+PASS reentry-observer-snapshot-return: Whole-runtime guard blocks observe, direct commit and snapshot during all callbacks; clean retry after throw
+PASS reentry-observer-snapshot-throw: Whole-runtime guard blocks observe, direct commit and snapshot during all callbacks; clean retry after throw
+PASS reentry-provider-commit-return: Whole-runtime guard blocks observe, direct commit and snapshot during all callbacks; clean retry after throw
+PASS reentry-provider-commit-throw: Whole-runtime guard blocks observe, direct commit and snapshot during all callbacks; clean retry after throw
+PASS reentry-provider-snapshot-return: Whole-runtime guard blocks observe, direct commit and snapshot during all callbacks; clean retry after throw
+PASS reentry-provider-snapshot-throw: Whole-runtime guard blocks observe, direct commit and snapshot during all callbacks; clean retry after throw
+PASS escaped-context-return: Mint context closes even after observer failure; later sample has distinct context and rejects stale context
+PASS escaped-context-throw: Mint context closes even after observer failure; later sample has distinct context and rejects stale context
+PASS invalid-record-version: Malformed/ineligible provider own-data record rejects despite true callback
+PASS invalid-record-revision-negative: Malformed/ineligible provider own-data record rejects despite true callback
+PASS invalid-record-revision-overflow: Malformed/ineligible provider own-data record rejects despite true callback
+PASS invalid-record-revision-nan: Malformed/ineligible provider own-data record rejects despite true callback
+PASS invalid-record-authorized-string: Malformed/ineligible provider own-data record rejects despite true callback
+PASS invalid-record-startsAt-negative: Malformed/ineligible provider own-data record rejects despite true callback
+PASS invalid-record-startsAt-future: Malformed/ineligible provider own-data record rejects despite true callback
+PASS invalid-record-startsAt-fractional: Malformed/ineligible provider own-data record rejects despite true callback
+PASS invalid-record-expiresAt-exclusive: Malformed/ineligible provider own-data record rejects despite true callback
+PASS invalid-record-expiresAt-before-start: Malformed/ineligible provider own-data record rejects despite true callback
+PASS invalid-record-expiresAt-infinite: Malformed/ineligible provider own-data record rejects despite true callback
+PASS invalid-record-expiresAt-undefined: Malformed/ineligible provider own-data record rejects despite true callback
+PASS invalid-record-expiresAt-fractional: Malformed/ineligible provider own-data record rejects despite true callback
+PASS invalid-record-actionId-other: Malformed/ineligible provider own-data record rejects despite true callback
+PASS legacy-boolean-only-reject: Legacy opaque stock-only callback cannot authorize without current record
+PASS accessor-never-read-current: Accessor replacement is rejected without executing getter
+PASS accessor-never-read-isCurrent: Accessor replacement is rejected without executing getter
+PASS accessor-never-read-record-field: Accessor replacement is rejected without executing getter
+PASS proxy-never-read-current: Proxy replacements reject without invoking get/descriptor traps
+PASS proxy-never-read-authority: Proxy replacements reject without invoking get/descriptor traps
+PASS provider-rejection-with-authorized-record: isCurrent false remains a rejection veto; record alone cannot mint contact
+PASS provider-final-throws-clean-retry: Final provider throw fires at final callback and does not stage a receipt
+PASS four-distinct-actors: Four eligible distinct actors all count in one sorted receipt
+PASS same-clock-advances-one-sample: Ordinarily advancing clock sampled once; no module hold timer or extra clock sampling
+PASS provider-interval-boundaries: Provider absolute validity interval start inclusive and end exclusive; unbounded null accepted
+PASS snapshot-full-trio-no-receipt: Snapshot of a valid trio reports count without staging completion or blocking a different subsequent command
+PASS snapshot-privacy-no-observe-for-outsider: Outsider/dead/disconnected viewer rejected before observer/provider sampling
+PASS deep-definition-and-cache-isolation: Deep exported freeze and post-initialization JSON require-cache changes cannot change provenance
+PASS no-invented-burnDurationMs: Definition leaves unspecified source timing/solo policy null
+PASS no-invented-overlapToleranceMs: Definition leaves unspecified source timing/solo policy null
+PASS no-invented-contactDurationMs: Definition leaves unspecified source timing/solo policy null
+PASS no-invented-cooldownMs: Definition leaves unspecified source timing/solo policy null
+PASS no-invented-soloAdaptation: Definition leaves unspecified source timing/solo policy null
+PASS reset-rebind-reentry: Reset/rebind during final provider callback cannot bypass runtime-wide guard via new producer
+PASS legacy-boolean-only-reject-at-bind: Boolean-only opaque stock fixture rejects during creation
+PASS placement-required-at-bind: Fixture without explicit actor physicalRoomId rejects at creation

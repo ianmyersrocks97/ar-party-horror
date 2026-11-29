@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "C:/Program Files/nodejs/node.exe",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/review.cjs"
+  ],
+  "cwd": "C:\\AR-Party-Horror",
+  "startedAt": "2026-11-29T01:00:36.787925+00:00",
+  "finishedAt": "2026-11-29T01:00:37.341953+00:00",
+  "exitCode": 1,
+  "rawLog": "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/runner.raw.log",
+  "logSha256": "5f62db88bdf0c435aa02a46e09b28fa8ef40d9758426374860798f336bf0e408"
+}

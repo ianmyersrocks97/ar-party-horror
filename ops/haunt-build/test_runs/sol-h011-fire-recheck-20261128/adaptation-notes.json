@@ -1,0 +1,26 @@
+{
+  "originalRunner": "ops/haunt-build/test_runs/sol-h011-fire-review-20261128/review.cjs",
+  "originalSha256": "509e493cfe522160a2b06becc60887d55bd6380414db7e9ec6a7e334e5dc709f",
+  "originalProbeCount": 63,
+  "notes": [
+    "Only the new assigned output directory is used; original runner and sealed artifacts are never executed or overwritten.",
+    "Candidate comes from root repair frozen manifest, not old author manifest.",
+    "Fixture current is the complete authoritative eligibility record, frozen own data fields with provider intervals. isCurrent observes/rejects it; opaque stock is no longer authority.",
+    "Every simulated stock revocation replaces current at a new revision. Expiry/future-action mutations now change provider-owned intervals in current. No production debit is invented.",
+    "All original final-provider attacks retain the same third-call trigger and now explicitly assert it fired.",
+    "O1 remains nonblocking accepted retry policy; test now checks exact receipt reuse without clock/provider sampling.",
+    "Deep-frozen definition mutation is expected to throw; no splice attempts against frozen data and provenance still verified."
+  ],
+  "placement": "Original review fixture already explicitly supplies actor.room and actor.physicalRoomId. Retained and now required by module; no production field assumption.",
+  "harnessCorrection": {
+    "firstRun": "initial-harness-run/runner.raw.log",
+    "firstCounts": {
+      "total": 155,
+      "pass": 152,
+      "fail": 3
+    },
+    "cause": "Three malformed revision probes passed through setResource, which intentionally increments revision last and replaced the invalid patch revisions with 1. Candidate therefore correctly accepted valid records.",
+    "correction": "Inject raw frozen records directly for malformed record schema probes. Keep eligibility-change helper revision increments for normal trusted provider changes. No candidate edits."
+  },
+  "finalStrengthening": "Kept exact original 63 probe IDs/order; added real rejection veto to original bound callback (no function identity change), and explicit legacy/placement rejection at fixture creation."
+}

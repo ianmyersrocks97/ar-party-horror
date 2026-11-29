@@ -1,0 +1,13 @@
+{
+  "report": "ops/haunt-build/reviews/sol-h011-fire-recheck-20261128.json",
+  "reportSha256": "58c5ac77159ccb8432f28be7d5655e84920ad52ce97bcd4b80a26c06d7844108",
+  "at": "2026-11-29T01:03:46.192916+00:00",
+  "verdict": "BOUNDED_PASS_ISOLATED_SOURCE_CONTRACT_RECHECK",
+  "tests": 19,
+  "independentProbes": 158,
+  "candidateFiles": {
+    "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.cjs": "f84a4614e85ab2050d2395ddc73831a1c0ff1e1cdca0d2155d729179edf67256",
+    "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.json": "eb2dbc44f974a629e8e4976d97770738ceeed3693cf4ea9fe00b007304b8e6a6",
+    "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.test.cjs": "ecacbfbfc5dbac942324e8737c13ebc7c270505614f3c98aeb4b7b6852cc69fd"
+  }
+}

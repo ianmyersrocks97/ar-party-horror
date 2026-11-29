@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: three distinct current burners in pharaoh-chamber-layout-a record one scoped receipt
+ok 1 - three distinct current burners in pharaoh-chamber-layout-a record one scoped receipt
+  ---
+  duration_ms: 11.0288
+  type: 'test'
+  ...
+# Subtest: three distinct current burners in pharaoh-chamber-layout-b record one scoped receipt
+ok 2 - three distinct current burners in pharaoh-chamber-layout-b record one scoped receipt
+  ---
+  duration_ms: 0.8944
+  type: 'test'
+  ...
+# Subtest: no contact, one, and two current actors do not record; a later genuine three-way sample does
+ok 3 - no contact, one, and two current actors do not record; a later genuine three-way sample does
+  ---
+  duration_ms: 0.6967
+  type: 'test'
+  ...
+# Subtest: same actor duplicate opaque contacts are deduplicated
+ok 4 - same actor duplicate opaque contacts are deduplicated
+  ---
+  duration_ms: 0.4112
+  type: 'test'
+  ...
+# Subtest: contacts to different target identities, room, phase, or generation fail
+ok 5 - contacts to different target identities, room, phase, or generation fail
+  ---
+  duration_ms: 0.3679
+  type: 'test'
+  ...
+# Subtest: stale, cloned, arbitrary client-shaped, and historic tokens cannot count
+ok 6 - stale, cloned, arbitrary client-shaped, and historic tokens cannot count
+  ---
+  duration_ms: 0.6806
+  type: 'test'
+  ...
+# Subtest: equipped/lit item without current target contact, nonfire source, wrong owner, or inactive action cannot satisfy
+ok 7 - equipped/lit item without current target contact, nonfire source, wrong owner, or inactive action cannot satisfy
+  ---
+  duration_ms: 0.4077
+  type: 'test'
+  ...
+# Subtest: dead, disconnected, replaced, or down actor cannot count
+ok 8 - dead, disconnected, replaced, or down actor cannot count
+  ---
+  duration_ms: 0.6153
+  type: 'test'
+  ...
+# Subtest: server callback mutation of lifecycle, frame, revision, target, actor, source, phase, or epoch fails atomically
+ok 9 - server callback mutation of lifecycle, frame, revision, target, actor, source, phase, or epoch fails atomically
+  ---
+  duration_ms: 1.4347
+  type: 'test'
+  ...
+# Subtest: current-fire provider callback throw creates no receipt or stock debit
+ok 10 - current-fire provider callback throw creates no receipt or stock debit
+  ---
+  duration_ms: 0.2602
+  type: 'test'
+  ...
+# Subtest: nonfinite, negative, overflow, and backward clock samples fail without contact accumulation
+ok 11 - nonfinite, negative, overflow, and backward clock samples fail without contact accumulation
+  ---
+  duration_ms: 0.3959
+  type: 'test'
+  ...
+# Subtest: one and two player fixture setup fails explicitly; unsupported layout and copied target fail
+ok 12 - one and two player fixture setup fails explicitly; unsupported layout and copied target fail
+  ---
+  duration_ms: 0.2788
+  type: 'test'
+  ...
+# Subtest: snapshot samples current contacts, limits viewer, and never exposes opaque tokens
+ok 13 - snapshot samples current contacts, limits viewer, and never exposes opaque tokens
+  ---
+  duration_ms: 0.3915
+  type: 'test'
+  ...
+# Subtest: the final provider callback cannot invalidate any earlier contact or authority
+ok 14 - the final provider callback cannot invalidate any earlier contact or authority
+  ---
+  duration_ms: 1.8694
+  type: 'test'
+  ...
+# Subtest: resource records are frozen complete authority; callback booleans cannot replace them
+ok 15 - resource records are frozen complete authority; callback booleans cannot replace them
+  ---
+  duration_ms: 0.6806
+  type: 'test'
+  ...
+# Subtest: clock, observer and final provider callbacks cannot reenter any transaction
+ok 16 - clock, observer and final provider callbacks cannot reenter any transaction
+  ---
+  duration_ms: 0.8276
+  type: 'test'
+  ...
+# Subtest: observer mint authority closes on return and throw while returned proofs still validate
+ok 17 - observer mint authority closes on return and throw while returned proofs still validate
+  ---
+  duration_ms: 0.8477
+  type: 'test'
+  ...
+# Subtest: exported definition and require-cache mutations cannot forge receipt provenance
+ok 18 - exported definition and require-cache mutations cannot forge receipt provenance
+  ---
+  duration_ms: 0.2424
+  type: 'test'
+  ...
+# Subtest: reset and JSON/process restoration cannot revive an active contact or producer
+ok 19 - reset and JSON/process restoration cannot revive an active contact or producer
+  ---
+  duration_ms: 0.1596
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 95.4966

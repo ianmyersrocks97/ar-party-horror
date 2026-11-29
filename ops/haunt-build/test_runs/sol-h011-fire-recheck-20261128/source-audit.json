@@ -1,0 +1,39 @@
+{
+  "sourceFilesVerified": 7,
+  "sourceRowsVerified": 36,
+  "exactSourceRowsReadDirectly": true,
+  "rowHashConvention": "SHA-256 of the exact UTF-8 row without newline or BOM; file hashes use exact bytes. Source replacement glyphs, if present, are preserved, not normalized.",
+  "decisions": [
+    {
+      "source": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md:358,363",
+      "assessment": "DRAFT Pharaoh clause is three distinct actors using fire at once. Current sample counts actor identities; no historical contact accumulation or HP/death/global completion inference."
+    },
+    {
+      "source": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md:360,364",
+      "assessment": "One explicit simulated chamber and both fixture layouts accepted. One/two-player fixtures rejected. Ambiguous solo two-fire rule remains unimplemented."
+    },
+    {
+      "source": "sim/part2/hidden_files/gap-lane-11-animation-authoring-fleshed-20261110.md:232; sim/part2/hidden_files/decisions-20261110-user-locks.md:317",
+      "assessment": "COM-84 is fire; light/candle IDs cannot substitute. Torch swing/damage/uses/source resource integration is not inferred from a boolean. Module neither debits nor reserves stock."
+    },
+    {
+      "source": "Entire exact moduleContract and acceptanceProbesRequiredForFutureAuthor",
+      "assessment": "Own-data identity fences, closed mint lifetime, whole transaction guard, phase/STOP/reset rejection, private staged receipt, snapshot privacy and saved-receipt retry satisfy bounded isolated API. API has no public emit/reservation/outcome destination seam; those consumer failure modes remain unavailable, not represented as tested."
+    }
+  ],
+  "resourceSeam": {
+    "verdict": "SUFFICIENT_UNDER_EXPLICIT_TRUSTED_SIMULATED_PROVIDER_CONTRACT",
+    "reason": "current is the complete authoritative eligibility record, not a cache of opaque stock. It is frozen with own data fields and exact identity captured by each token. Provider must replace it at a new revision on every eligibility change. The final callback-free global fence therefore detects a later provider revocation/change to any earlier counted record without an infinite cycle of mutable callbacks. isCurrent can reject but cannot substitute a boolean for missing eligibility authority.",
+    "validated": [
+      "Version/revision/actionId/authorized/start/end schema and inclusive start/exclusive end",
+      "Legacy callback-only fixture rejected at creation and during observation",
+      "A same-fields replacement record at a new revision invalidates already-captured contact",
+      "Accessor/proxy replacement rejected without getter/proxy traps at final fence",
+      "Frozen unbounded expiresAt:null record is provider eligibility, not source duration or infinite stock policy",
+      "Provider veto executes through the original bound function while record remains authorized"
+    ],
+    "trustLimit": "This is conditional on a truthful trusted provider replacing current on every eligibility change. Opaque mutable stock that does not replace current violates the explicit provider contract and is not accepted production integration. Native COM-84 provider remains absent."
+  },
+  "sampleClock": "One frozen context.at is the authoritative sampled instant. Monotonic safe nonnegative checks and clock identity fence apply. Normally advancing time is sampled once; provider-chosen start/end replacement in the final callback invalidates earlier records. No second sampling timer, grace window, hold duration or tolerance introduced.",
+  "nativeAndPublicConsumers": "Absent/unavailable. No claim to full H8, DRAFT promotion, native runtime, UI, phone, physical AR or Grok acceptance."
+}

@@ -1,0 +1,2009 @@
+{
+  "candidate": {
+    "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.cjs": "f84a4614e85ab2050d2395ddc73831a1c0ff1e1cdca0d2155d729179edf67256",
+    "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.json": "eb2dbc44f974a629e8e4976d97770738ceeed3693cf4ea9fe00b007304b8e6a6",
+    "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.test.cjs": "ecacbfbfc5dbac942324e8737c13ebc7c270505614f3c98aeb4b7b6852cc69fd"
+  },
+  "total": 155,
+  "pass": 152,
+  "fail": 3,
+  "results": [
+    {
+      "id": "trio-pharaoh-chamber-layout-a",
+      "description": "three actors issue a frozen scoped receipt, no cost or global outcome",
+      "pass": true,
+      "detail": {
+        "type": "PHARAOH_BURN_RECORDED",
+        "canonicalEntryId": "finale:H8-02",
+        "sourceHashes": [
+          "e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b",
+          "1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848",
+          "ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7",
+          "0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7"
+        ],
+        "runId": "run",
+        "phaseId": "burn",
+        "generation": 1,
+        "roomId": "chamber",
+        "physicalRoomId": "physical-1",
+        "targetId": "pharaoh",
+        "actorIds": [
+          "p1",
+          "p2",
+          "p3"
+        ],
+        "sourceIds": [
+          "s1",
+          "s2",
+          "s3"
+        ],
+        "actionIds": [
+          "a1",
+          "a2",
+          "a3"
+        ],
+        "observedAt": 100,
+        "simulatedFixture": true
+      }
+    },
+    {
+      "id": "trio-pharaoh-chamber-layout-b",
+      "description": "three actors issue a frozen scoped receipt, no cost or global outcome",
+      "pass": true,
+      "detail": {
+        "type": "PHARAOH_BURN_RECORDED",
+        "canonicalEntryId": "finale:H8-02",
+        "sourceHashes": [
+          "e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b",
+          "1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848",
+          "ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7",
+          "0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7"
+        ],
+        "runId": "run",
+        "phaseId": "burn",
+        "generation": 1,
+        "roomId": "chamber",
+        "physicalRoomId": "physical-1",
+        "targetId": "pharaoh",
+        "actorIds": [
+          "p1",
+          "p2",
+          "p3"
+        ],
+        "sourceIds": [
+          "s1",
+          "s2",
+          "s3"
+        ],
+        "actionIds": [
+          "a1",
+          "a2",
+          "a3"
+        ],
+        "observedAt": 100,
+        "simulatedFixture": true
+      }
+    },
+    {
+      "id": "count-0",
+      "description": "insufficient simultaneous actor count",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "count-1",
+      "description": "insufficient simultaneous actor count",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "count-2",
+      "description": "insufficient simultaneous actor count",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "duplicate-actor",
+      "description": "duplicate contacts count one actor",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "setup-1",
+      "description": "one/two actor fixtures fail",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "setup-2",
+      "description": "one/two actor fixtures fail",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "release",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "expiry",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "future-action",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "resource-revoked",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "id": "source-owner",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "source-id",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "item-namespace",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "action-id",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "source-provider-object",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "provider-function",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "monster-clone",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 fixture context changed or is no longer current",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "monster-id",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 fixture context changed or is no longer current",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "monster-species",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 fixture context changed or is no longer current",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "action-target-clone",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "physical-room",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 fixture context changed or is no longer current",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "frame",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 fixture context changed or is no longer current",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "revision",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 fixture context changed or is no longer current",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "layout",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 fixture context changed or is no longer current",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "phase",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 fixture context changed or is no longer current",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "generation",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 fixture context changed or is no longer current",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "run",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 fixture context changed or is no longer current",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "scenario",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 fixture context changed or is no longer current",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "STOP",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 fixture context changed or is no longer current",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "reset",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current process-local H8-02 fire producer is required",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "actor-replaced",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 actor identity changed",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "dead",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "disconnected",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "actor-physical-room-moved",
+      "description": "actor moving to another physical room invalidates contact",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "last-callback-release-earlier",
+      "description": "last provider callback cannot invalidate an already-checked actor/clock then issue receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 contact/resource authority changed during sampling",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "triggered": true,
+        "calls": [
+          3,
+          3,
+          3,
+          0
+        ]
+      }
+    },
+    {
+      "id": "last-callback-revoke-earlier",
+      "description": "last provider callback cannot invalidate an already-checked actor/clock then issue receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 contact/resource authority changed during sampling",
+        "stock": [
+          0,
+          3,
+          3,
+          3
+        ],
+        "triggered": true,
+        "calls": [
+          3,
+          3,
+          3,
+          0
+        ]
+      }
+    },
+    {
+      "id": "last-callback-disconnect-earlier",
+      "description": "last provider callback cannot invalidate an already-checked actor/clock then issue receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 contact/resource authority changed during sampling",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "triggered": true,
+        "calls": [
+          3,
+          3,
+          3,
+          0
+        ]
+      }
+    },
+    {
+      "id": "last-callback-replace-clock",
+      "description": "last provider callback cannot invalidate an already-checked actor/clock then issue receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 contact/resource authority changed during sampling",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "triggered": true,
+        "calls": [
+          3,
+          3,
+          3,
+          0
+        ]
+      }
+    },
+    {
+      "id": "last-callback-replace-earlier-provider",
+      "description": "last provider callback cannot invalidate an already-checked actor/clock then issue receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 contact/resource authority changed during sampling",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "triggered": true,
+        "calls": [
+          3,
+          3,
+          3,
+          0
+        ]
+      }
+    },
+    {
+      "id": "clock-replacement-in-clock",
+      "description": "clock replacing itself must reject",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "clock-throw-retry",
+      "description": "throwing clock leaves no receipt and can retry",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "provider-throw-retry",
+      "description": "throwing provider leaves no receipt and no debit",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "observer-throw-retry",
+      "description": "throwing observer leaves no receipt and can retry",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "provider-reentrant-commit-then-throw",
+      "description": "resource callback cannot commit a nested receipt and then fail outer transaction",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "clock-reentrant-commit-then-throw",
+      "description": "clock callback cannot commit nested receipt before outer failure",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "historic-context",
+      "description": "a token from an earlier sample is rejected",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "A cloned, historic, or invalid current-contact proof was supplied",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "json-clone-token",
+      "description": "JSON token clones cannot authorize contact",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "A cloned, historic, or invalid current-contact proof was supplied",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "json-clone-producer-fixture",
+      "description": "JSON producer/fixture clones cannot restore authority",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "observer-context-closed",
+      "description": "captured observer context cannot mint fresh contacts after observer returns",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "read-pure-no-cost",
+      "description": "snapshot cannot alter state, action, stock or public outcome",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "readonly-destinations",
+      "description": "frozen public state/outcome and source data work with private-only receipt and no debit",
+      "pass": true,
+      "detail": {
+        "note": "API has no public outcome/event destination; validates only private receipt atomicity."
+      }
+    },
+    {
+      "id": "post-success-snapshot-throws-retry",
+      "description": "fallible viewer check after staging does not duplicate receipt",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "post-success-stale-phase",
+      "description": "retry rejects stale phase",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "post-success-clock-replacement",
+      "description": "O1 accepted policy: same-command phase-bound retry returns saved receipt without sampling",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "definition-mutation",
+      "description": "exported definition mutation cannot change canonical receipt provenance",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "bad-clock-NaN",
+      "description": "invalid clock rejects",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current contact sample requires a finite safe nonnegative monotonic instant",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "bad-clock-Infinity",
+      "description": "invalid clock rejects",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current contact sample requires a finite safe nonnegative monotonic instant",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "bad-clock--1",
+      "description": "invalid clock rejects",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current contact sample requires a finite safe nonnegative monotonic instant",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "bad-clock-9007199254740992",
+      "description": "invalid clock rejects",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current contact sample requires a finite safe nonnegative monotonic instant",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "backward-clock",
+      "description": "backwards observed sample rejects",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current contact sample requires a finite safe nonnegative monotonic instant",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "release-no-history",
+      "description": "past two contacts plus later third never accumulate",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "final-fence-actor-room",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 contact/resource authority changed during sampling",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-actor-physical-room",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 contact/resource authority changed during sampling",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-actor-death",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 contact/resource authority changed during sampling",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-actor-instance",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 fixture context changed or is no longer current",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-source-id",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 contact/resource authority changed during sampling",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-source-owner",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 contact/resource authority changed during sampling",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-source-item",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 contact/resource authority changed during sampling",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-source-resource-object",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 contact/resource authority changed during sampling",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-action-id",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 contact/resource authority changed during sampling",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-action-actor",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 contact/resource authority changed during sampling",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-action-source",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 contact/resource authority changed during sampling",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-action-target",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 contact/resource authority changed during sampling",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-action-room",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 contact/resource authority changed during sampling",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-action-phase",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 contact/resource authority changed during sampling",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-action-generation",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 contact/resource authority changed during sampling",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-room-id",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 fixture context changed or is no longer current",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-room-frame",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 fixture context changed or is no longer current",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-room-revision",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 fixture context changed or is no longer current",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-room-layout",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 fixture context changed or is no longer current",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-room-physical-id",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 fixture context changed or is no longer current",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-room-instance",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 fixture context changed or is no longer current",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-target-instance",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 fixture context changed or is no longer current",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-target-active",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 fixture context changed or is no longer current",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-target-room",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 fixture context changed or is no longer current",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-target-species",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 fixture context changed or is no longer current",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-state-instance",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 fixture context changed or is no longer current",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-state-phase",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 fixture context changed or is no longer current",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-state-run",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 fixture context changed or is no longer current",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-state-scenario",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 fixture context changed or is no longer current",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-state-generation",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 fixture context changed or is no longer current",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-state-STOP",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 fixture context changed or is no longer current",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-resource-replacement-identical-fields",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 contact/resource authority changed during sampling",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-resource-authorized-false",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 contact/resource authority changed during sampling",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-resource-future-start",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 contact/resource authority changed during sampling",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-resource-exclusive-end",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 contact/resource authority changed during sampling",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-resource-other-action",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 contact/resource authority changed during sampling",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-resource-unfrozen",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 contact/resource authority changed during sampling",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-resource-proxy",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 contact/resource authority changed during sampling",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-resource-field-accessor",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 contact/resource authority changed during sampling",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-resource-current-accessor",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 contact/resource authority changed during sampling",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-action-active-accessor",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 contact/resource authority changed during sampling",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-actor-placement-accessor",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 actor identity changed",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-clock-accessor",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "Runtime state and monotonic clock are required",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-players-proxy",
+      "description": "Final s3 provider callback invalidates earlier authority; explicit trigger, no receipt, clean changed-command retry",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "callsBeforeFence": [
+          3,
+          3,
+          3
+        ],
+        "failure": "H8-02 fixture context changed or is no longer current",
+        "retry": "PHARAOH_BURN_RECORDED"
+      }
+    },
+    {
+      "id": "final-fence-reset",
+      "description": "Reset in the final callback invalidates producer and clears mint context",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "reentry-clock-commit-return",
+      "description": "Whole-runtime guard blocks observe, direct commit and snapshot during all callbacks; clean retry after throw",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "blockedNestedCalls": 3
+      }
+    },
+    {
+      "id": "reentry-clock-commit-throw",
+      "description": "Whole-runtime guard blocks observe, direct commit and snapshot during all callbacks; clean retry after throw",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "blockedNestedCalls": 3
+      }
+    },
+    {
+      "id": "reentry-clock-snapshot-return",
+      "description": "Whole-runtime guard blocks observe, direct commit and snapshot during all callbacks; clean retry after throw",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "blockedNestedCalls": 3
+      }
+    },
+    {
+      "id": "reentry-clock-snapshot-throw",
+      "description": "Whole-runtime guard blocks observe, direct commit and snapshot during all callbacks; clean retry after throw",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "blockedNestedCalls": 3
+      }
+    },
+    {
+      "id": "reentry-observer-commit-return",
+      "description": "Whole-runtime guard blocks observe, direct commit and snapshot during all callbacks; clean retry after throw",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "blockedNestedCalls": 3
+      }
+    },
+    {
+      "id": "reentry-observer-commit-throw",
+      "description": "Whole-runtime guard blocks observe, direct commit and snapshot during all callbacks; clean retry after throw",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "blockedNestedCalls": 3
+      }
+    },
+    {
+      "id": "reentry-observer-snapshot-return",
+      "description": "Whole-runtime guard blocks observe, direct commit and snapshot during all callbacks; clean retry after throw",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "blockedNestedCalls": 3
+      }
+    },
+    {
+      "id": "reentry-observer-snapshot-throw",
+      "description": "Whole-runtime guard blocks observe, direct commit and snapshot during all callbacks; clean retry after throw",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "blockedNestedCalls": 3
+      }
+    },
+    {
+      "id": "reentry-provider-commit-return",
+      "description": "Whole-runtime guard blocks observe, direct commit and snapshot during all callbacks; clean retry after throw",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "blockedNestedCalls": 3
+      }
+    },
+    {
+      "id": "reentry-provider-commit-throw",
+      "description": "Whole-runtime guard blocks observe, direct commit and snapshot during all callbacks; clean retry after throw",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "blockedNestedCalls": 3
+      }
+    },
+    {
+      "id": "reentry-provider-snapshot-return",
+      "description": "Whole-runtime guard blocks observe, direct commit and snapshot during all callbacks; clean retry after throw",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "blockedNestedCalls": 3
+      }
+    },
+    {
+      "id": "reentry-provider-snapshot-throw",
+      "description": "Whole-runtime guard blocks observe, direct commit and snapshot during all callbacks; clean retry after throw",
+      "pass": true,
+      "detail": {
+        "triggered": 1,
+        "blockedNestedCalls": 3
+      }
+    },
+    {
+      "id": "escaped-context-return",
+      "description": "Mint context closes even after observer failure; later sample has distinct context and rejects stale context",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "escaped-context-throw",
+      "description": "Mint context closes even after observer failure; later sample has distinct context and rejects stale context",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "invalid-record-version",
+      "description": "Malformed/ineligible provider own-data record rejects despite true callback",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "invalid-record-revision-negative",
+      "description": "Malformed/ineligible provider own-data record rejects despite true callback",
+      "pass": false,
+      "error": "unexpected receipt: {\"type\":\"PHARAOH_BURN_RECORDED\",\"canonicalEntryId\":\"finale:H8-02\",\"sourceHashes\":[\"e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b\",\"1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848\",\"ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7\",\"0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7\"],\"runId\":\"run\",\"phaseId\":\"burn\",\"generation\":1,\"roomId\":\"chamber\",\"physicalRoomId\":\"physical-1\",\"targetId\":\"pharaoh\",\"actorIds\":[\"p1\",\"p2\",\"p3\"],\"sourceIds\":[\"s1\",\"s2\",\"s3\"],\"actionIds\":[\"a1\",\"a2\",\"a3\"],\"observedAt\":100,\"simulatedFixture\":true}",
+      "stack": "AssertionError [ERR_ASSERTION]: unexpected receipt: {\"type\":\"PHARAOH_BURN_RECORDED\",\"canonicalEntryId\":\"finale:H8-02\",\"sourceHashes\":[\"e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b\",\"1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848\",\"ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7\",\"0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7\"],\"runId\":\"run\",\"phaseId\":\"burn\",\"generation\":1,\"roomId\":\"chamber\",\"physicalRoomId\":\"physical-1\",\"targetId\":\"pharaoh\",\"actorIds\":[\"p1\",\"p2\",\"p3\"],\"sourceIds\":[\"s1\",\"s2\",\"s3\"],\"actionIds\":[\"a1\",\"a2\",\"a3\"],\"observedAt\":100,\"simulatedFixture\":true}\n    at rejects (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-recheck-20261128\\review.cjs:82:93)\n    at C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-recheck-20261128\\extra-probes.cjs:91:210\n    at probe (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-recheck-20261128\\review.cjs:81:52)\n    at module.exports (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-recheck-20261128\\extra-probes.cjs:91:52)\n    at Object.<anonymous> (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-recheck-20261128\\review.cjs:115:30)\n    at Module._compile (node:internal/modules/cjs/loader:1872:14)\n    at Object..js (node:internal/modules/cjs/loader:2003:10)\n    at Module.load (node:internal/modules/cjs/loader:1594:32)\n    at Module._load (node:internal/modules/cjs/loader:1396:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)"
+    },
+    {
+      "id": "invalid-record-revision-overflow",
+      "description": "Malformed/ineligible provider own-data record rejects despite true callback",
+      "pass": false,
+      "error": "unexpected receipt: {\"type\":\"PHARAOH_BURN_RECORDED\",\"canonicalEntryId\":\"finale:H8-02\",\"sourceHashes\":[\"e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b\",\"1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848\",\"ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7\",\"0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7\"],\"runId\":\"run\",\"phaseId\":\"burn\",\"generation\":1,\"roomId\":\"chamber\",\"physicalRoomId\":\"physical-1\",\"targetId\":\"pharaoh\",\"actorIds\":[\"p1\",\"p2\",\"p3\"],\"sourceIds\":[\"s1\",\"s2\",\"s3\"],\"actionIds\":[\"a1\",\"a2\",\"a3\"],\"observedAt\":100,\"simulatedFixture\":true}",
+      "stack": "AssertionError [ERR_ASSERTION]: unexpected receipt: {\"type\":\"PHARAOH_BURN_RECORDED\",\"canonicalEntryId\":\"finale:H8-02\",\"sourceHashes\":[\"e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b\",\"1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848\",\"ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7\",\"0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7\"],\"runId\":\"run\",\"phaseId\":\"burn\",\"generation\":1,\"roomId\":\"chamber\",\"physicalRoomId\":\"physical-1\",\"targetId\":\"pharaoh\",\"actorIds\":[\"p1\",\"p2\",\"p3\"],\"sourceIds\":[\"s1\",\"s2\",\"s3\"],\"actionIds\":[\"a1\",\"a2\",\"a3\"],\"observedAt\":100,\"simulatedFixture\":true}\n    at rejects (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-recheck-20261128\\review.cjs:82:93)\n    at C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-recheck-20261128\\extra-probes.cjs:91:210\n    at probe (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-recheck-20261128\\review.cjs:81:52)\n    at module.exports (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-recheck-20261128\\extra-probes.cjs:91:52)\n    at Object.<anonymous> (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-recheck-20261128\\review.cjs:115:30)\n    at Module._compile (node:internal/modules/cjs/loader:1872:14)\n    at Object..js (node:internal/modules/cjs/loader:2003:10)\n    at Module.load (node:internal/modules/cjs/loader:1594:32)\n    at Module._load (node:internal/modules/cjs/loader:1396:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)"
+    },
+    {
+      "id": "invalid-record-revision-nan",
+      "description": "Malformed/ineligible provider own-data record rejects despite true callback",
+      "pass": false,
+      "error": "unexpected receipt: {\"type\":\"PHARAOH_BURN_RECORDED\",\"canonicalEntryId\":\"finale:H8-02\",\"sourceHashes\":[\"e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b\",\"1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848\",\"ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7\",\"0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7\"],\"runId\":\"run\",\"phaseId\":\"burn\",\"generation\":1,\"roomId\":\"chamber\",\"physicalRoomId\":\"physical-1\",\"targetId\":\"pharaoh\",\"actorIds\":[\"p1\",\"p2\",\"p3\"],\"sourceIds\":[\"s1\",\"s2\",\"s3\"],\"actionIds\":[\"a1\",\"a2\",\"a3\"],\"observedAt\":100,\"simulatedFixture\":true}",
+      "stack": "AssertionError [ERR_ASSERTION]: unexpected receipt: {\"type\":\"PHARAOH_BURN_RECORDED\",\"canonicalEntryId\":\"finale:H8-02\",\"sourceHashes\":[\"e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b\",\"1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848\",\"ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7\",\"0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7\"],\"runId\":\"run\",\"phaseId\":\"burn\",\"generation\":1,\"roomId\":\"chamber\",\"physicalRoomId\":\"physical-1\",\"targetId\":\"pharaoh\",\"actorIds\":[\"p1\",\"p2\",\"p3\"],\"sourceIds\":[\"s1\",\"s2\",\"s3\"],\"actionIds\":[\"a1\",\"a2\",\"a3\"],\"observedAt\":100,\"simulatedFixture\":true}\n    at rejects (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-recheck-20261128\\review.cjs:82:93)\n    at C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-recheck-20261128\\extra-probes.cjs:91:210\n    at probe (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-recheck-20261128\\review.cjs:81:52)\n    at module.exports (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-recheck-20261128\\extra-probes.cjs:91:52)\n    at Object.<anonymous> (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-recheck-20261128\\review.cjs:115:30)\n    at Module._compile (node:internal/modules/cjs/loader:1872:14)\n    at Object..js (node:internal/modules/cjs/loader:2003:10)\n    at Module.load (node:internal/modules/cjs/loader:1594:32)\n    at Module._load (node:internal/modules/cjs/loader:1396:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)"
+    },
+    {
+      "id": "invalid-record-authorized-string",
+      "description": "Malformed/ineligible provider own-data record rejects despite true callback",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "invalid-record-startsAt-negative",
+      "description": "Malformed/ineligible provider own-data record rejects despite true callback",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "invalid-record-startsAt-future",
+      "description": "Malformed/ineligible provider own-data record rejects despite true callback",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "invalid-record-startsAt-fractional",
+      "description": "Malformed/ineligible provider own-data record rejects despite true callback",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "invalid-record-expiresAt-exclusive",
+      "description": "Malformed/ineligible provider own-data record rejects despite true callback",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "invalid-record-expiresAt-before-start",
+      "description": "Malformed/ineligible provider own-data record rejects despite true callback",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "invalid-record-expiresAt-infinite",
+      "description": "Malformed/ineligible provider own-data record rejects despite true callback",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "invalid-record-expiresAt-undefined",
+      "description": "Malformed/ineligible provider own-data record rejects despite true callback",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "invalid-record-expiresAt-fractional",
+      "description": "Malformed/ineligible provider own-data record rejects despite true callback",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "invalid-record-actionId-other",
+      "description": "Malformed/ineligible provider own-data record rejects despite true callback",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "legacy-boolean-only-reject",
+      "description": "Legacy opaque stock-only callback cannot authorize without current record",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "accessor-never-read-current",
+      "description": "Accessor replacement is rejected without executing getter",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "accessor-never-read-isCurrent",
+      "description": "Accessor replacement is rejected without executing getter",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "accessor-never-read-record-field",
+      "description": "Accessor replacement is rejected without executing getter",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "proxy-never-read-current",
+      "description": "Proxy replacements reject without invoking get/descriptor traps",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "proxy-never-read-authority",
+      "description": "Proxy replacements reject without invoking get/descriptor traps",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "provider-rejection-with-authorized-record",
+      "description": "isCurrent false remains a rejection veto; record alone cannot mint contact",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "provider-final-throws-clean-retry",
+      "description": "Final provider throw fires at final callback and does not stage a receipt",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "four-distinct-actors",
+      "description": "Four eligible distinct actors all count in one sorted receipt",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "same-clock-advances-one-sample",
+      "description": "Ordinarily advancing clock sampled once; no module hold timer or extra clock sampling",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "provider-interval-boundaries",
+      "description": "Provider absolute validity interval start inclusive and end exclusive; unbounded null accepted",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "snapshot-full-trio-no-receipt",
+      "description": "Snapshot of a valid trio reports count without staging completion or blocking a different subsequent command",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "snapshot-privacy-no-observe-for-outsider",
+      "description": "Outsider/dead/disconnected viewer rejected before observer/provider sampling",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "deep-definition-and-cache-isolation",
+      "description": "Deep exported freeze and post-initialization JSON require-cache changes cannot change provenance",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "no-invented-burnDurationMs",
+      "description": "Definition leaves unspecified source timing/solo policy null",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "no-invented-overlapToleranceMs",
+      "description": "Definition leaves unspecified source timing/solo policy null",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "no-invented-contactDurationMs",
+      "description": "Definition leaves unspecified source timing/solo policy null",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "no-invented-cooldownMs",
+      "description": "Definition leaves unspecified source timing/solo policy null",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "no-invented-soloAdaptation",
+      "description": "Definition leaves unspecified source timing/solo policy null",
+      "pass": true,
+      "detail": null
+    }
+  ]
+}

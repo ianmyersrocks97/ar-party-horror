@@ -1,0 +1,22 @@
+{
+  "originalExit": 0,
+  "total": 155,
+  "pass": 152,
+  "fail": 3,
+  "failed": [
+    {
+      "id": "invalid-record-revision-negative",
+      "error": "unexpected receipt: {\"type\":\"PHARAOH_BURN_RECORDED\",\"canonicalEntryId\":\"finale:H8-02\",\"sourceHashes\":[\"e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b\",\"1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848\",\"ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7\",\"0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7\"],\"runId\":\"run\",\"phaseId\":\"burn\",\"generation\":1,\"roomId\":\"chamber\",\"physicalRoomId\":\"physical-1\",\"targetId\":\"pharaoh\",\"actorIds\":[\"p1\",\"p2\",\"p3\"],\"sourceIds\":[\"s1\",\"s2\",\"s3\"],\"actionIds\":[\"a1\",\"a2\",\"a3\"],\"observedAt\":100,\"simulatedFixture\":true}"
+    },
+    {
+      "id": "invalid-record-revision-overflow",
+      "error": "unexpected receipt: {\"type\":\"PHARAOH_BURN_RECORDED\",\"canonicalEntryId\":\"finale:H8-02\",\"sourceHashes\":[\"e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b\",\"1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848\",\"ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7\",\"0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7\"],\"runId\":\"run\",\"phaseId\":\"burn\",\"generation\":1,\"roomId\":\"chamber\",\"physicalRoomId\":\"physical-1\",\"targetId\":\"pharaoh\",\"actorIds\":[\"p1\",\"p2\",\"p3\"],\"sourceIds\":[\"s1\",\"s2\",\"s3\"],\"actionIds\":[\"a1\",\"a2\",\"a3\"],\"observedAt\":100,\"simulatedFixture\":true}"
+    },
+    {
+      "id": "invalid-record-revision-nan",
+      "error": "unexpected receipt: {\"type\":\"PHARAOH_BURN_RECORDED\",\"canonicalEntryId\":\"finale:H8-02\",\"sourceHashes\":[\"e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b\",\"1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848\",\"ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7\",\"0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7\"],\"runId\":\"run\",\"phaseId\":\"burn\",\"generation\":1,\"roomId\":\"chamber\",\"physicalRoomId\":\"physical-1\",\"targetId\":\"pharaoh\",\"actorIds\":[\"p1\",\"p2\",\"p3\"],\"sourceIds\":[\"s1\",\"s2\",\"s3\"],\"actionIds\":[\"a1\",\"a2\",\"a3\"],\"observedAt\":100,\"simulatedFixture\":true}"
+    }
+  ],
+  "beforeHead": "2bba17a20adccac409436ac72268fc9bd8286a9b",
+  "afterHead": "2bba17a20adccac409436ac72268fc9bd8286a9b"
+}

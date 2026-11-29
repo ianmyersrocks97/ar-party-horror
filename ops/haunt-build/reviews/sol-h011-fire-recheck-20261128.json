@@ -1,0 +1,317 @@
+{
+  "schema": "haunt-build/sol-h011-fire-recheck/1",
+  "recordedAt": "2026-11-29T01:03:46.184812+00:00",
+  "completionSignal": "RECHECK_COMPLETE_ROOT_MAY_PROCEED_NO_WAIT",
+  "verdict": "BOUNDED_PASS_ISOLATED_SOURCE_CONTRACT_RECHECK",
+  "reviewer": {
+    "role": "Fresh independent Sol source-contract review sub-agent",
+    "model": "gpt-6.1-sol",
+    "noDelegation": true,
+    "noAdditionalAPISpend": true,
+    "routing": "ops/haunt-build/test_runs/hi-followup-20261128/recheck-routing.json; weak memory/opus advisory mapped to assigned available Codex subscription"
+  },
+  "workspace": {
+    "root": "C:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "candidateCommit": "2bba17a20adccac409436ac72268fc9bd8286a9b",
+    "beforeHead": "2bba17a20adccac409436ac72268fc9bd8286a9b",
+    "afterHead": "2bba17a20adccac409436ac72268fc9bd8286a9b",
+    "preflightBeforeWrites": true,
+    "allShellCommandsExplicitCwd": true,
+    "staleDParentNotRebound": true,
+    "sharedExclusiveLane": true,
+    "liveReleaseBaseOrURL": "None selected or used; isolated module review only"
+  },
+  "identity": {
+    "frozenManifest": "ops/haunt-build/test_runs/h011-root-repair-20261128/candidate.json",
+    "candidateFiles": {
+      "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.cjs": "f84a4614e85ab2050d2395ddc73831a1c0ff1e1cdca0d2155d729179edf67256",
+      "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.json": "eb2dbc44f974a629e8e4976d97770738ceeed3693cf4ea9fe00b007304b8e6a6",
+      "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.test.cjs": "ecacbfbfc5dbac942324e8737c13ebc7c270505614f3c98aeb4b7b6852cc69fd"
+    },
+    "candidateFilesMatchCommittedCandidate": true,
+    "contractPath": "ops/haunt-build/reviews/sol-h011-resume-source-contract-20261128.json",
+    "contractSha256": "c864738bd59a85bc1d2aeed2e1b73b24ddd380cb2a85530539cc701a77939cf9",
+    "canonicalEntryId": "finale:H8-02",
+    "canonicalSourceHash": "e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b",
+    "sourceFilesVerified": 7,
+    "sourceRowsVerified": 36
+  },
+  "inputsRead": {
+    "entireExactSourceContract": true,
+    "allNamedSourceRowsReadDirectly": true,
+    "originalReview": "ops/haunt-build/reviews/sol-h011-fire-review-20261128.json",
+    "rootRepairReport": "ops/haunt-build/reviews/root-h011-authority-repair-20261128.json",
+    "candidateCjsJsonAndTestsRead": true,
+    "rootRepairReportHashNote": "Root report source.candidateFiles is its old before snapshot. The review binds candidate.json plus report.afterHashes and exact committed three-file hashes, which agree."
+  },
+  "checks": {
+    "candidate": {
+      "tests": 19,
+      "pass": 19,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "argv": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--test",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.test.cjs"
+      ],
+      "exitCode": 0,
+      "logSha256": "9b3df711cd66dae6c77e4945703f0bb50ed59f515a26a6c4fea22dbeed0575a7",
+      "log": "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/original.tap"
+    },
+    "independent": {
+      "total": 158,
+      "pass": 158,
+      "fail": 0,
+      "retainedOriginalProbeIDsInOrder": 63,
+      "addedFreshProbes": 95,
+      "results": "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/probes.json",
+      "log": "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/independent.log",
+      "runner": "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/review.cjs",
+      "extraRunner": "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/extra-probes.cjs",
+      "command": {
+        "argv": [
+          "C:/Program Files/nodejs/node.exe",
+          "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/review.cjs"
+        ],
+        "cwd": "C:\\AR-Party-Horror",
+        "startedAt": "2026-11-29T01:02:11.590973+00:00",
+        "finishedAt": "2026-11-29T01:02:12.130753+00:00",
+        "exitCode": 0,
+        "rawLog": "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/runner.raw.log",
+        "logSha256": "8ce7c8714683188e41a04f8dc8577819000ec9fb093f169389f03d0156d97b47"
+      },
+      "exitMeaning": "Runner exits nonzero on any independent failure; acceptance checked results counts as well."
+    },
+    "adaptation": {
+      "notes": "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/adaptation-notes.json",
+      "originalRunnerNeverExecutedInPlace": true,
+      "firstRun": "initial-harness-run: 152/155; three malformed-revision probes were corrected because fixture helper overwrote injected invalid revision. All raw logs/runners retained.",
+      "correctedIntermediateRun": "corrected-harness-run: 156/156; final pass adds real bound provider veto and explicit bind-time legacy/placement checks.",
+      "sourceChanges": false
+    }
+  },
+  "originalFindings": [
+    {
+      "id": "F1",
+      "status": "RESOLVED",
+      "locations": [
+        "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.cjs:72",
+        "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.cjs:206"
+      ],
+      "evidence": "Each proof captures exact frozen resource record identity. After the last provider callback, makeContext and resourceRecord revalidate every counted actor/source/action/target/placement/record and rt.now identity without authority accessors or proxies. Original final-callback trigger assertions all fired. Added final-fence mutations reject; repairing mutable fixture data then using a different command succeeds, demonstrating no private receipt was staged on failure.",
+      "probes": [
+        "last-callback-release-earlier",
+        "last-callback-revoke-earlier",
+        "last-callback-disconnect-earlier",
+        "last-callback-replace-clock",
+        "last-callback-replace-earlier-provider",
+        "final-fence-actor-room",
+        "final-fence-actor-physical-room",
+        "final-fence-actor-death",
+        "final-fence-actor-instance",
+        "final-fence-source-id",
+        "final-fence-source-owner",
+        "final-fence-source-item",
+        "final-fence-source-resource-object",
+        "final-fence-action-id",
+        "final-fence-action-actor",
+        "final-fence-action-source",
+        "final-fence-action-target",
+        "final-fence-action-room",
+        "final-fence-action-phase",
+        "final-fence-action-generation",
+        "final-fence-room-id",
+        "final-fence-room-frame",
+        "final-fence-room-revision",
+        "final-fence-room-layout",
+        "final-fence-room-physical-id",
+        "final-fence-room-instance",
+        "final-fence-target-instance",
+        "final-fence-target-active",
+        "final-fence-target-room",
+        "final-fence-target-species",
+        "final-fence-state-instance",
+        "final-fence-state-phase",
+        "final-fence-state-run",
+        "final-fence-state-scenario",
+        "final-fence-state-generation",
+        "final-fence-state-STOP",
+        "final-fence-resource-replacement-identical-fields",
+        "final-fence-resource-authorized-false",
+        "final-fence-resource-future-start",
+        "final-fence-resource-exclusive-end",
+        "final-fence-resource-other-action",
+        "final-fence-resource-unfrozen",
+        "final-fence-resource-proxy",
+        "final-fence-resource-field-accessor",
+        "final-fence-resource-current-accessor",
+        "final-fence-action-active-accessor",
+        "final-fence-actor-placement-accessor",
+        "final-fence-clock-accessor",
+        "final-fence-players-proxy",
+        "final-fence-reset"
+      ]
+    },
+    {
+      "id": "F2",
+      "status": "RESOLVED",
+      "locations": [
+        "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.cjs:180",
+        "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.cjs:214",
+        "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.cjs:237"
+      ],
+      "evidence": "Busy flags are set before sample invokes rt.now, remain through observer/provider callbacks and staging, and release in finally. Nested observe/direct commit/snapshot reject on clock, observer and final provider seams for both outer commit and snapshot, with return and throw. Reset/rebind to a new producer cannot evade runtime-wide guard; clean retry succeeds.",
+      "probes": [
+        "reentry-clock-commit-return",
+        "reentry-clock-commit-throw",
+        "reentry-clock-snapshot-return",
+        "reentry-clock-snapshot-throw",
+        "reentry-observer-commit-return",
+        "reentry-observer-commit-throw",
+        "reentry-observer-snapshot-return",
+        "reentry-observer-snapshot-throw",
+        "reentry-provider-commit-return",
+        "reentry-provider-commit-throw",
+        "reentry-provider-snapshot-return",
+        "reentry-provider-snapshot-throw",
+        "reset-rebind-reentry",
+        "provider-reentrant-commit-then-throw",
+        "clock-reentrant-commit-then-throw"
+      ]
+    },
+    {
+      "id": "F3",
+      "status": "RESOLVED",
+      "locations": [
+        "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.cjs:192"
+      ],
+      "evidence": "Context mint capability is deleted in observer finally on both return and throw. Escaped contexts reject before and during a later sample, while legitimate returned proofs still validate.",
+      "probes": [
+        "observer-context-closed",
+        "escaped-context-return",
+        "escaped-context-throw"
+      ]
+    },
+    {
+      "id": "F4",
+      "status": "RESOLVED",
+      "locations": [
+        "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.cjs:3",
+        "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.cjs:226"
+      ],
+      "evidence": "Module captures a private deep-frozen JSON copy at initialization. Exported nested mutations throw; subsequent JSON require-cache mutations do not change receipt hashes. Original mutation intent retained with expected frozen-write throw.",
+      "probes": [
+        "definition-mutation",
+        "deep-definition-and-cache-isolation"
+      ]
+    },
+    {
+      "id": "G1",
+      "status": "RESOLVED_EXPLICIT_SIMULATED_PLACEMENT",
+      "locations": [
+        "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.cjs:84",
+        "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.cjs:119"
+      ],
+      "evidence": "The public fixture JSON explicitly requires actor.room exact chamber identity and actor.physicalRoomId matching chamber physical ID. Missing placement fails fixture creation; changing either field before or during final provider validation rejects. These are documented fixture fields, not inferred native schema.",
+      "probes": [
+        "placement-required-at-bind",
+        "actor-physical-room-moved",
+        "final-fence-actor-room",
+        "final-fence-actor-physical-room"
+      ]
+    }
+  ],
+  "findings": [],
+  "contractGaps": [],
+  "sourceAudit": "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/source-audit.json",
+  "observations": [
+    {
+      "id": "O1",
+      "status": "ACCEPTED_NONBLOCKING_POLICY",
+      "assessment": "Exact same-command completed receipt retry remains phase-bound and returns identical saved receipt without sampling clock/provider or charging again. Replacement of clock after success is not an actionable finding."
+    },
+    {
+      "id": "O2",
+      "status": "PRIVATE_RESULT_ONLY",
+      "assessment": "No public event, payment reservation, or destination callback exists. Frozen public state succeeds with private-only receipt and no stock debit. Cannot claim transaction integration/rollback of an absent production provider."
+    },
+    {
+      "id": "O3",
+      "status": "SAMPLED_READ_WITH_PRIVATE_PROGRESS",
+      "assessment": "Snapshot samples current contacts and updates private lastAt/count; no runtime/action/source/stock/outcome mutation or private completion receipt. It is not a callback-free read. Outsider/dead/disconnected viewers reject before sampling; result exposes only canonicalEntryId,phaseId,actorCount,complete."
+    }
+  ],
+  "inputStability": {
+    "candidateUnchanged": true,
+    "contractUnchanged": true,
+    "sealedOriginalArtifactsUnchanged": true,
+    "monitoredChanges": [],
+    "before": "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/before.json",
+    "after": "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/after.json",
+    "final": "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/final-stability.json",
+    "note": "All monitored files stayed byte-identical in this bounded run. Other lanes were authorized to advance HEAD/shared files; no whole dirty-workspace immutability claim."
+  },
+  "authorizedWrites": [
+    "ops/haunt-build/reviews/sol-h011-fire-recheck-20261128.json",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/**"
+  ],
+  "scopeLimits": [
+    "DRAFT isolated finale:H8-02 three-distinct-current-fire source clause only.",
+    "No source/gameplay/queue/shared file edits, commits, switches, servers, restarts, deploy or subdelegation.",
+    "No actual native COM-84 provider, runtime/UI/phone/full-H8/physical AR/Grok/SYSTEM_VERIFIED or source-entry promotion acceptance.",
+    "No invented burn timer, tolerance, cooldown, solo adaptation, stock debit, global COMPLETE or campaign advance.",
+    "Public event/destination/payment failure handling remains unavailable and requires separate production consumer review.",
+    "P010 and independent I011 reviewers can proceed; no running-task polling or waiting on other lanes."
+  ],
+  "evidenceHashes": {
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/adaptation-notes.json": "d92f5fd2d3ac64a5546b26d4b3eb88f6aa75860a02f253c1b3bfca395f5d3829",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/after.json": "d56a3ce5a404ffa49bd01e4d7e9b1d2235e014167da5bd80a000825a10a82cb2",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/before.json": "57349f07fd67460827731d19aade512488462580330daaf96ef800dba07dcbe5",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/corrected-harness-run/adaptation-notes.json": "d338c1e33af4be5ab0c1605eb02010bdd8b69b0815ee17b9f0e8ae0090b6736f",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/corrected-harness-run/after.json": "ca6c5d6ea8888f6a27af5d3956b12f85f32b173c1b45e1cfede435accc62a3aa",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/corrected-harness-run/before.json": "4b650272c87412fbded08d2791f27708a20a5380680edbc8174344e87a77276c",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/corrected-harness-run/extra-probes.cjs": "8ed40e3b00043f0a64684abc2a99f21e460c22432c7c811d3b20ba542f2a3cb6",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/corrected-harness-run/independent.log": "43e4e0c5884e06d710a923cdd7ca60dbf7aa28307b11f787146adec7cdc7addd",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/corrected-harness-run/original-command.json": "018ed252fe39d4c97326308bf5118a96b403dd2d7014f70419d025c84952a064",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/corrected-harness-run/original.tap": "0f366c361781387a60db9c80a5c5ed924c835c2caa758a11d2304201818cd085",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/corrected-harness-run/preflight.json": "705c116570e275e52fae17993badcc3568f3e6974740feb42e91d60cd004f984",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/corrected-harness-run/probes.json": "be5729a54666cd7344cd53f646dfdd759bc52eb622dad82f92faba690c849e5e",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/corrected-harness-run/review.cjs": "f16452a62e4550080cd08698de69354125b2e92ac828f0092aa130c4830c39a7",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/corrected-harness-run/runner-command.json": "aad667c076d7edfd466842104372a5ef4b81a5f964b9ae280eb21bb180cd5c3c",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/corrected-harness-run/runner.raw.log": "4d755593c4eb3c89078e73af67a8cacf9acb70c24d451bcfefc086007e3dabf4",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/corrected-harness-run/source-rows-verified.json": "9cf78ae7e6b5e2e2776f042e210056fe22fcc8f88cc749c78d53b60a795ab40f",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/corrected-harness-run/stability.json": "80f49409b47ce2325b2822bfa2eb62427abc9632157340800393e4efbc0d9477",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/extra-probes.cjs": "1af80f5839911b83b9e79c11588083ff78b9c0603c10f89f0c5ff1748c46f064",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/final-stability.json": "995be4ba2f40e15865e6ab3920ef869e62076dab5fe1b0c1666191315a6994cb",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/finalize.py": "aaf7d5e177851e8b1fd2bd77b722354424f0bb86f8ddc8803175c04dee133f21",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/independent.log": "4215fa92e21bc0d1c8f3a9eb62a822f5f24c1d6ca56c2be97a82241e6e1a976a",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/initial-harness-run/adaptation-notes.json": "d06a69f9dbe301df41d218981e551f7e85dad58bcd0e38e947d01e977d42093d",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/initial-harness-run/after.json": "737eba203708c854dbbb62067df85fc0c95caa9a3ffe2fc54b7f4b47a3f01e96",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/initial-harness-run/before.json": "887303aa6fe516f5012b901b57485abfebd3c98ac9aa409be0f7ca000a7d2fe6",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/initial-harness-run/extra-probes.cjs": "4f1f27a443b2b6833de2e1177d6a46703859ae86f6d30aa70ec558037e54efdb",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/initial-harness-run/independent.log": "e475b4c5bbca7a2263352857103633459e3bad732355f3698cc4c071a042583a",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/initial-harness-run/original-command.json": "df21608b0b21101dd68e42c4a6cc010b78f9eda4e84e9afed988cb985b63f081",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/initial-harness-run/original.tap": "409b28ce818ec22e1a765b4809334f0585a3673bdec30f9c3ec7fdd172188236",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/initial-harness-run/preflight.json": "705c116570e275e52fae17993badcc3568f3e6974740feb42e91d60cd004f984",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/initial-harness-run/probes.json": "9f46b024c3f4fb303ec10bee65922c4f500ceefd68ac03c00aa8ebe5625b5f77",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/initial-harness-run/review.cjs": "f16452a62e4550080cd08698de69354125b2e92ac828f0092aa130c4830c39a7",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/initial-harness-run/runner-command.json": "62ccb962a95e76ecb55f0f3260509848e82394b7c1985b386ec84f93ccaa5797",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/initial-harness-run/runner.raw.log": "5f62db88bdf0c435aa02a46e09b28fa8ef40d9758426374860798f336bf0e408",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/initial-harness-run/source-rows-verified.json": "9cf78ae7e6b5e2e2776f042e210056fe22fcc8f88cc749c78d53b60a795ab40f",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/initial-harness-run/stability.json": "80f49409b47ce2325b2822bfa2eb62427abc9632157340800393e4efbc0d9477",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/original-command.json": "e4e900e8ad9084d569ae958138acfaa034b070117c85ecc3222e078c0575393e",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/original.tap": "9b3df711cd66dae6c77e4945703f0bb50ed59f515a26a6c4fea22dbeed0575a7",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/preflight.json": "705c116570e275e52fae17993badcc3568f3e6974740feb42e91d60cd004f984",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/probes.json": "1e24ef54eee5b335c9a30b71415d1b210a1d9a7d0addfc9cd646916789a14e78",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/review.cjs": "3b3755ef66b6f189ecf2111c6b78490d8facaad2a034a6bd95cfafbafce25825",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/runner-command.json": "4f8812c666925f2914f213113dfccca4fbb68c497059ecb88cd19845c8410a17",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/runner.raw.log": "8ce7c8714683188e41a04f8dc8577819000ec9fb093f169389f03d0156d97b47",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/source-audit.json": "225b29770a64041ed5f60ad7734f8a9d91c0402158a4a9d03c928ee3bbe5b231",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/source-rows-verified.json": "9cf78ae7e6b5e2e2776f042e210056fe22fcc8f88cc749c78d53b60a795ab40f",
+    "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/stability.json": "80f49409b47ce2325b2822bfa2eb62427abc9632157340800393e4efbc0d9477"
+  }
+}

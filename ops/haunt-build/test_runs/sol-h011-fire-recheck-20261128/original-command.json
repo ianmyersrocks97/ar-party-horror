@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "C:\\Program Files\\nodejs\\node.exe",
+    "--test",
+    "--test-reporter=tap",
+    "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.test.cjs"
+  ],
+  "exitCode": 0,
+  "logSha256": "9b3df711cd66dae6c77e4945703f0bb50ed59f515a26a6c4fea22dbeed0575a7"
+}

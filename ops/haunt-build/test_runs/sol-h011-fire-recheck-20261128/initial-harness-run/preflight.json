@@ -1,0 +1,8 @@
+{
+  "at": "2026-11-29T00:58:42.632750+00:00",
+  "cwd": "C:\\AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "2bba17a20adccac409436ac72268fc9bd8286a9b",
+  "command": "Python bootstrap: verify cwd/branch; read-only source adaptation; writes only new assigned test directory",
+  "node": "C:\\Program Files\\nodejs\\node.exe"
+}
