@@ -1,0 +1,102 @@
+{
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/adapted-independent-probes.cjs": {
+    "sha256": "bb59168ea226ad2fec90b8d90af2af7fa394e10b972ebd04bee1ba39e5966d96",
+    "size": 13191
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/adapted-independent.tap": {
+    "sha256": "b7c87f059192c840aa08f466a37b6c9bf9c0dbe1b4d667f81f05906ebc5c5275",
+    "size": 6648
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/commands.json": {
+    "sha256": "4a310225ab72bd62bb021a69d0b28b9dbded32c5c3ae52c38fd11a57ccc97406",
+    "size": 3410
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/contract-probes.cjs": {
+    "sha256": "f1b1de32267230a9944070efd7159b3410d01614a4482d65a4b03e628fdbaecf",
+    "size": 20676
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/copy-audit.json": {
+    "sha256": "559e19f320bab4178aee0160a6e45cfd1cea4c42928b9cee0c8866eb94d7f0da",
+    "size": 1547
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/diagnostic-expectations.diff": {
+    "sha256": "c623b7f5ade2b9759538501476eb64f4564239d7b6c3bdd6958943a991eb46fd",
+    "size": 3150
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/finalize-review.py": {
+    "sha256": "3c418981e7b9fbee1c35b6c51c6a6578bf78cb1b2c9852e750b5ef41696e701d",
+    "size": 12399
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/fresh-residual-probes.cjs": {
+    "sha256": "e080119f4421232d4efc686a7aa59fd5431ff36a5a1bfca9c062eff099a94318",
+    "size": 9408
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/fresh-residual.tap": {
+    "sha256": "9d0426dede491c6b4b797477779a5deb7300d43d79a5f245cbab9c9887505d2a",
+    "size": 8221
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/independent-observations.json": {
+    "sha256": "95debecf7187bd354f0fc57e881e54d8b106d14b4dcace03265103858e4ebd0b",
+    "size": 24534
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/inputs-after.json": {
+    "sha256": "0ed7e63afbe6f57571539a3ca89071d47ff21674bba79d6d15b0be187c9879f4",
+    "size": 12418
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/inputs-before.json": {
+    "sha256": "0ed7e63afbe6f57571539a3ca89071d47ff21674bba79d6d15b0be187c9879f4",
+    "size": 12418
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/inputs-final.json": {
+    "sha256": "0ed7e63afbe6f57571539a3ca89071d47ff21674bba79d6d15b0be187c9879f4",
+    "size": 12418
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/inspection.json": {
+    "sha256": "02009dfe21b88efad4ef1c46286e44da430a6bb133391f3566cead4a7a561096",
+    "size": 10368
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/module-original.test.cjs": {
+    "sha256": "3dedefd91734d5922120d7d49e07059bda4675d6bb7e67c46e1875756e54dc8d",
+    "size": 22183
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/module.tap": {
+    "sha256": "d9ce2aaf816e85671824db6c85a2a956022f84304ab02739fed785e2b2db7469",
+    "size": 4544
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/module.test.cjs": {
+    "sha256": "45fd634efcaf6a1e4cd8574dcdd4f38b5f6d978cb5f64f3889a668f16f40c4aa",
+    "size": 22732
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/observations.json": {
+    "sha256": "28d90e23e1ad3bbe11fe628b65796d7364b818fb3f7e64998fc3b88118bee5b2",
+    "size": 4548
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/original-contract.tap": {
+    "sha256": "9ac833796feaac9f859409d02ede8bc4d2668ccc43c874436ec8c90e1b73ebb8",
+    "size": 10802
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/original-independent-probes.cjs": {
+    "sha256": "e87f838849dc8d86d3157e8632c3fa1d2e9bdb1f8bef38d6701a626dfcdb7fb7",
+    "size": 13260
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/preflight.json": {
+    "sha256": "4f4a2362de75cfc48137b9a94d2d8ee86caadfb46d32823ce73b0c0b155a970d",
+    "size": 868
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/preservation.json": {
+    "sha256": "f0188686e6134623a1da6e2d9770496ec46ab3f20e82d69be219fee57ac24f5a",
+    "size": 213
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/raw-old-diagnostics.tap": {
+    "sha256": "ec49232ef8d1d1efaa863233ccab1a4053ead73f6d11848967ed88a00ced87e1",
+    "size": 8444
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/raw-old-observations.json": {
+    "sha256": "fc5594c960f6c565b093213935c3b6f89f2cc5b46c978faad95d967f51cdc885",
+    "size": 23310
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/run-review.py": {
+    "sha256": "0e20c1bdea05b64891fd7d906c0a7a5cba9587c00675bcc4c9b5b859d8a68d08",
+    "size": 7446
+  }
+}

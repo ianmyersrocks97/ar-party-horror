@@ -1,0 +1,18 @@
+{
+  "at": "2026-11-29T01:17:16.941360+00:00",
+  "actualCwd": "C:\\AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "9a1c959e1737f7fdb38a550e3f07575467e66b63",
+  "node": "C:\\Program Files\\nodejs\\node.EXE",
+  "nodeVersion": "v24.19.0",
+  "candidateMatchesManifest": {
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs": true,
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.json": true,
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs": true
+  },
+  "candidateCommitMatchesFiles": {
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs": true,
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.json": true,
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs": true
+  }
+}

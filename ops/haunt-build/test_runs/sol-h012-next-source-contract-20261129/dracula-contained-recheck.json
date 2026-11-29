@@ -1,0 +1,26 @@
+{
+  "at": "2026-11-29T01:14:17.047973+00:00",
+  "argv": [
+    "C:/Program Files/nodejs/node.exe",
+    "--test",
+    "--test-reporter=tap",
+    "--test-skip-pattern=prior 107",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-runtime.test.cjs"
+  ],
+  "cwd": "C:\\AR-Party-Horror",
+  "envOverrides": {
+    "TEMP": "C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h012-next-source-contract-20261129\\tmp",
+    "TMP": "C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h012-next-source-contract-20261129\\tmp"
+  },
+  "exitCode": 0,
+  "counts": {
+    "tests": 12,
+    "pass": 12,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "logSha256": "cc3bebe3fee686e546811702b23b384241ec0ea69eaac4b6bca76b4706540273",
+  "firstRunDeviation": "The negative name filter matched the parent file; two prior-107 migration fixtures executed, created then removed os.tmpdir dracula-layout-* directories. No gameplay/source/queue files were written by those fixtures. Retained original TAP. Corrected by explicit skip plus TEMP/TMP confined to owned evidence.",
+  "tmpRemainingChildren": []
+}

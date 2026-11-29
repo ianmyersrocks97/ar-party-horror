@@ -1,0 +1,411 @@
+[
+  {
+    "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+    "sha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+    "bytes": 112632,
+    "rows": [
+      {
+        "line": 3,
+        "text": "**Date:** 2026-11-10. **Status: DRAFT — nothing in this file is user-locked unless marked LOCKED with its source.** This file fleshes out the boss-fight lane the user picked as B2-04. It does NOT edit any master file. It is a gap-filling companion to `boss-fights-r3-20261110.md` (R3, 514 lines) and `numbers-economy-fleshed-20261110.md` (B2-01), which were read in full first; where this file proposes a number that replaces or narrows an R3 DRAFT, the R3 reading is quoted and the change is stated — nothing is silently overwritten.",
+        "utf8RowSha256": "bd0e2b2bf52d7c02345e01ea878d054b97fdb16eb43707c47cd7ddcc8af7f284"
+      },
+      {
+        "line": 21,
+        "text": "| Stun threshold | 50 damage in 5s = 2s stun | **USER-LOCKED 2026-11-10** — numbers §4.5 |",
+        "utf8RowSha256": "70efc2203701c3c753299b13681064dd631a09544bc46df56048c2051114df31"
+      },
+      {
+        "line": 68,
+        "text": "Solo 100 is LOCKED, but solo is not the same fight at 100 HP: R3 §0.1 requires the game to say \"solo: hard\" before the haunt starts, and to declare impossible-solo before the haunt starts (never after R3 begins) where a haunt cannot be done alone. Per-haunt solo rules from R3: H2-02 impossible solo as written (circle + speaker needs 2; No-Traitor walk offered); H9-02 not soloable; H10-03 not solo (4+ players); H7-01 3 simultaneous seals impossible alone (solo rule OPEN, R3 OQ-05); H9-03 riddle parts sequential in solo (DRAFT, user to lock); H8-02 Pharaoh solo uses the 2-fire rule (DRAFT); H4 solo uses a 5s hold-down on the mirror anchor instead of a second circle-holder (DRAFT, user to lock); H6 solo restraint needs a ward pre-placed in R2 (allowed, logged). **PROPOSED:** the solo HP value (100) rides with whichever solo adaptation the haunt declares — the HP number does not change between solo adaptations; the adaptation changes the roles, not the pool. If a haunt is declared impossible-solo, its solo HP is moot and is not shown.",
+        "utf8RowSha256": "56957a4facefcf4eb643082b77a4ad56998d11ff007411b72e30df95de7fd864"
+      },
+      {
+        "line": 87,
+        "text": "- **Damage from any number of players pools together (PROPOSED).** The threshold is damage to the boss, not damage by one player — two players landing 30 + 30 in the same 5s window (e.g. two L3 Belief katana hits at 30 each = 60) meet it. Ground: R3 H10-03 explicitly requires it — \"two players stun the mech (combined 50 damage in 5s)\" and \"solo damage does not count\" for that haunt. This lane proposes the H10-03 combined-damage reading as the general rule, with H10-03 as the precedent. Consequence for the no-solo-carry rule (§4): pooling lets a team stun fast, but the stun is only the setup — the finisher still needs simultaneous roles, so pooling does not let one player carry the win.",
+        "utf8RowSha256": "5eb8ab69d1adb82850371418f2a66697d7a86aec7c4291ce6cf81cc788269f0b"
+      },
+      {
+        "line": 171,
+        "text": "5. **Dead/flipped players cannot fill roles (LOCKED structure, R3 §0.2 + numbers §3.5).** A downed player is revivable (3s LOCKED, 50 Health, 0 Sanity); a dead player flips to the haunt side (Ghost Vote, M-45) and earns no further survival XP for rounds after death (numbers §3.5 USER-LOCKED). A flipped player is on the haunt side — they cannot hold a hero role in the finisher, and the win conditions count *living* players (H8-03 Flood: \"all living players in the high room\"; H10: \"all surviving players simultaneous-hold\"). A team that loses a role-holder mid-finisher must revive them (3s channel, itself interruptible) or the attempt pauses. This is the anti-carry backstop: a carry who lets teammates die cannot finish alone, because the finisher counts the living.",
+        "utf8RowSha256": "58d9b0929e0e8e4e7b789dca34d64bdd7097a10cd48143d86d8e548738f554d1"
+      },
+      {
+        "line": 234,
+        "text": "- **Reuses systems that already exist.** Forbidden/cursed items, burial offerings (H1-02 win: \"find the 3 burial offerings and place each at its anchor\"), and item-carrying with channel penalties (carrying +50% channel time, numbers §4.3) are all already in the design. The trigger is one rule on top of them, not a new system.",
+        "utf8RowSha256": "e241a827c99111368325cf817a43b79011e0117692486f19649885e17b18a045"
+      },
+      {
+        "line": 269,
+        "text": "- **Canonical boss:** Minotaur (M01, re-anchored), H0-01. Alternates: Crimson Jack / Draugr revenant (H0-02, A2 Returning Killer), clown killer (H0-03, Humming Throw), scarecrow harvest spirit (H0-04). **Variant:** (a) one big guy. H0-02 adds A2 return flavour (comes back one tier higher each time it is laid to rest wrong).",
+        "utf8RowSha256": "e2527bae4ef932138d2d6500295e72e703b23a11139b2d101f6e9ad045d16ee1"
+      },
+      {
+        "line": 270,
+        "text": "- **Behaviour / phases (R3 H0):** Phase 1, the charge — straight line down a hallway/node line, fast, loud, cannot turn fast; one charge, then recovery at the end of the line. Phase 2, chained charges — up to 2 in a row (DRAFT), shorter recovery; Watcher's Tier (M-10): if he watches a player silently for 10s he gains a tier (faster charge, larger Dread Field). Phase 3, the narrowing — after the second chained charge he is stunned by his own impact if he hits a wall/barricade node; that is the finisher window.",
+        "utf8RowSha256": "b7a383aceefa999a8c7041b6b9611be83295515a3ba522dc23a841f19627f8b7"
+      },
+      {
+        "line": 271,
+        "text": "- **HP:** §1 table (100/140/170/200/200). The 3-falls win (R3 H0) counts stun-window strikes, not HP depletion — HP is the pool the strikes draw from, the falls are the counted events. **Stun application:** the threshold stun (2s) and the impact stun (hitting a wall/barricade) are the same window by different causes; strikes during the window count, strikes outside it do not (R3 H0). A threshold stun that lands mid-charge does not stop the charge — the charge resolves (the boss is committed to the line), and the stun applies on arrival (PROPOSED: a charge is a committed movement, like the Noise Dash; stunning mid-line would contradict \"cannot turn fast\" by stopping him faster than turning would).",
+        "utf8RowSha256": "2b458abba54355d31574584f4fbcbd5fa58d2dc91f3d7cc99e22b3835bd86680"
+      },
+      {
+        "line": 272,
+        "text": "- **Arena use:** hallway/node-line charge lanes — the arena is the house's longest straight run, not a single room. The thread is laid at the exit door (Thread-layer, hold-tap 5s DRAFT); the TV room is the staging room (breather, shop, box, table) and the exit door is the win anchor. The boss comes to your room at R3 (R3 §0.2) — in H0 that means he enters the charge lane from the far end, so the team sees the lane, not the boss, first.",
+        "utf8RowSha256": "ea1adc504257de397108a089a8258764529c055f6964fac423d68e9a56d7be55"
+      },
+      {
+        "line": 275,
+        "text": "- **Teamwork roles (R3 H0, simultaneous):** Thread-layer (lays thread to exit door) + Bait (stands in the lane, sidesteps) + Striker (strikes while stunned; 3 falls win, or thread + all living players through the exit door) + Watcher (holds off supporting monsters / decoys with a thrown item at a far node; thrown item 2s stun LOCKED).",
+        "utf8RowSha256": "9a007153364ad83add350ef36490d5493e2afa5aca75bc30ee4f5ad687e6410c"
+      },
+      {
+        "line": 276,
+        "text": "- **Solo rule (R3 H0):** possible but really difficult — boss HP 100, supporting 0 (see §9 B2-04-OQ-02 for the 0-vs-1 conflict), charge speed −1 tier DRAFT; game must say \"solo: hard\" before the haunt starts. H0-02 solo variant OPEN (no human traitor; the Heir IS the solo player, Jack is AI, no vote — win by door + rite).",
+        "utf8RowSha256": "5be5d5054fc06ed34499f9981d6e0c8674ea6042a1c591ebcc5ab84df949eb05"
+      },
+      {
+        "line": 280,
+        "text": "- **Canonical boss:** Hulking Brute, Golem-form (M07), H1-02 \"Lay them to rest\". Alternates: the Darkness itself as a Runner-form boss (H1-01, boss-sends-waves), spitter/plague boss (H1-03). **Variant:** (a) one big guy (H1-02) / (b) boss that sends waves (H1-01, H1-03).",
+        "utf8RowSha256": "334f564ae16d7ea0ac890d16b2ef696cb3d065fe15c5bb5ba02e7f4bce2d4589"
+      },
+      {
+        "line": 281,
+        "text": "- **Behaviour / phases (R3 H1):** Phase 1 — the brute blocks a door node (Node Snare logic, M-04: the node is unusable until cleared); slow, heavy, loud; shamblers converge on the loudest ping from different nodes (M-13 Chain Tag: tagging one player lets the horde chain to the next player at a neighbouring node within 5s DRAFT). Phase 2 — Rot Spread (M-14): infection/fire spreads by tag; the brute breaks a barricade section (barricade Health 50 DRAFT; brute hit 20 per the ×10 rewrite, R3 H1); players re-board (hold hand out over the pieces, 10s DRAFT) or seal the entry with a ward — a vent is NOT boardable by hand, it needs a ward/seal. Phase 3 — lay to rest: hit it until it falls (threshold stun), then wipe/remove the word (3s hold while down, DRAFT) while teammates hold off the shamblers. H1-01 finisher differs: burn out all 5 anchor nodes (each extinguished once) while the Runner-form Darkness hunts and sends shambler waves (1/player every 30s DRAFT).",
+        "utf8RowSha256": "f6f4df63c03959a661fc837769674368f6e5c6bc516278f4e908f97ba2141708"
+      },
+      {
+        "line": 282,
+        "text": "- **HP:** §1 table. The brute's HP is the depletion pool for the \"hit until it falls\" phase; the win is the word-removal (H1-02) or the node-burn (H1-01), not HP depletion. **Stun application:** threshold stun = the fall; the 3s word-wipe must run inside the fall window — if the wipe is interrupted, the brute recovers and the attempt resets (R3 H1). The wipe channel is itself interruptible by a hit (numbers §5.3 DRAFT), so the Watchers' job is to keep shamblers off the Wiper for 3s.",
+        "utf8RowSha256": "d1ae516e444c6ee17e53a2cf84b744cba889efdf6c42dc010c5c1ab94024437c"
+      },
+      {
+        "line": 286,
+        "text": "- **Teamwork roles (R3 H1, simultaneous):** Striker(s) + Word-remover (3s hold while down) + Boarders (re-board 10s DRAFT per section; vent needs ward/seal) + Burners for H1-01 (hold-tap 5s DRAFT per node) + Watchers (hold off waves; thrown item 2s stun).",
+        "utf8RowSha256": "72c167e69bd6bd3cf8817bbb325d98a02e755fe48a2fc8246ec58accdf41826a"
+      },
+      {
+        "line": 287,
+        "text": "- **Solo rule (R3 H1):** possible but really difficult — boss HP 100, waves 1/player. H1-01 solo: the Director is the Darkness; the player must burn out 5 nodes before being tagged 3 times (DRAFT). Game must say \"solo: hard\" before the haunt starts.",
+        "utf8RowSha256": "b155f73ff66e5bebd9ca592cc16ce80147760c621d97863f60fb9eca8149e79a"
+      },
+      {
+        "line": 335,
+        "text": "- **Canonical boss:** M27 hulking werewolf (Lycaon / Fenrir) as the boss form, with M28 mid-transformation werewolf as the traitor player's transforming form, H6-03. Alternates: Dracula count (H6-01, A1 Powerful Roamer), Camazotz bat-vampire (H6-02). **Variant:** (a) one big guy + A10 Transformation layer (the traitor transforms; the pack can turn players).",
+        "utf8RowSha256": "202ea164e067352287669b2f9ade610419da7ed12de142f4880790f003ba2806"
+      },
+      {
+        "line": 336,
+        "text": "- **Behaviour / phases (R3 H6):** Phase 1 — the fastest chase: the werewolf sprints on any loud noise (Noise Dash, M-16: absorbs 3 noise pings, then dashes in a straight line node-to-node, loud ~10m); counterplay is silence + hiding, not outrunning; Fear Glow (M-36): a panicked/low-sanity player glows in AR to the monster — calm down by holding still/hiding; Dread Field (M-01) is largest here. Phase 2 — the turn: the traitor (M28 form) can turn a second player — only if the traitor completes a turn objective (logged); Marked (M-15): the boss watches a player for 5s, they become Marked — take +1 damage if tagged next (DRAFT). The pack grows; the team shrinks. Phase 3 — restraint / the stake: win by restraint — silver-stun (threshold stun, silver is the stun condition, not just damage) → Singing Bowl D72 ring (calm, clears fake noise, +20 Sanity DRAFT) → two teammates hold him (hold-down grapple 1s + hold 3s DRAFT, C4) until the dawn timer ends; if the hold breaks, he rises and the count resets. Alternate win: silver-stake him (3 silver hits while stunned, DRAFT). Dracula variant (H6-01): banish by Crucifix + Holy Water at a mirror anchor, or survive until dawn (timer 20 min DRAFT). Camazotz variant (H6-02): light ritual at the vent — one player holds light on him 3s × 3, while teammates stay silent (any scream resets the count — logged) and hold off bat swarms.",
+        "utf8RowSha256": "3be6f415e83fbcea9f0b31cb4b8f79035c895976d3d37335d3c72d70c8a318ef"
+      },
+      {
+        "line": 338,
+        "text": "- **Arena use:** open floor — the chase needs room, and the hold needs two holders on one body. The dawn timer is the arena's clock (20 min DRAFT for Dracula). The TV room is the hold site when the TV is in the set (the TV shows the dawn timer and the hold count); the vent anchor is the Camazotz ritual site (light ritual at the vent). Silence is the arena rule for H6-02: whisper ~3m / talk ~6m / scream whole house (R3 H6) — a scream resets the light count.",
+        "utf8RowSha256": "31948377d641f97d1ef286285210085baea15bd6d9429d3a699b306b54549faf"
+      },
+      {
+        "line": 341,
+        "text": "- **Teamwork roles (R3 H6, simultaneous):** Silver-stunner (threshold stun with silver) + Calmer (Singing Bowl D72 ring, use/activate 3s default; must land while he is stunned) + Holders ×2 (grapple 1s + hold 3s DRAFT until dawn; grapple = hold on the monster in camera, close, Might check — push back 1 node, costs 10 Health if you fail, DRAFT; only Might 6+ players, once per monster per haunt) + Light-holder (H6-02: 3s × 3) + Silent team (H6-02) + Bride-watchers (H6-01: spot the bride — she moves differently at a mirror; Knowledge helps).",
+        "utf8RowSha256": "6123e432f810368ea6380abff10179c170435d25e339ca4477a226b78eb256b3"
+      },
+      {
+        "line": 342,
+        "text": "- **Solo rule (R3 H6):** possible but really difficult — boss HP 100, restraint is one player + a ward already placed (pre-place the ward in R2 — allowed, logged). H6-02 solo: light holds are 2s × 3. Game must say \"solo: hard\" before the haunt starts.",
+        "utf8RowSha256": "dec5f475f8dba54462cd879f09ccecb04577463e35a04fa636de26d2ef1d5e57"
+      },
+      {
+        "line": 346,
+        "text": "- **Canonical boss:** Leviathan serpent (M29, Jörmungandr), H7-01 \"The coil closes\". Alternates: Kraken (H7-02, \"The head comes up\"), Arachne/Anansi spider + Talos stone guardian (H7-03, \"The guardian wakes\"). **Variant:** (a) one big guy, house-scale (Leviathan, Kraken) / (a) + secondary (H7-03: Talos boss + spider secondary).",
+        "utf8RowSha256": "6951c99b27a853759373d08955a29248c81bd6192adda6d2d7f0d11832aa5bf6"
+      },
+      {
+        "line": 347,
+        "text": "- **Behaviour / phases (R3 H7):** Phase 1 — the coil closes: 1 big Leviathan (Health 200 DRAFT, dmg 20 DRAFT per ×10 rule, Dodge 10%, Fear 30%) + flood-spawn 1/player DRAFT; it crushes a door node shut (Tentacle Denial, M-21 — that node is unusable until cleared by a teammate hold-tap), roars (whole-house noise ping), coils around the TV room. Scale is the fear: the floor shakes, a door node crushes shut, the house is suddenly too small for what is in it. Phase 2 — the head comes up (Kraken): Kraken head at the largest window (Health 200 DRAFT) + remaining tentacles 1/player DRAFT + the Hidden Traitor is now known to the Director only (still hidden to players until vote/reveal); if the traitor is still hidden at R3, the traitor may sabotage one seal (Director-logged, shown in debrief). Phase 3 — the guardian wakes: the web wakes the stone guardian M32 Talos (Health 200 DRAFT, dmg 20 DRAFT, Dodge 10%, slow, blocks the door node) + spider (Health 100 DRAFT as a secondary, fast, Dodge 25%) + spiderlings 1/player DRAFT. Win: cut the 3rd anchor-web, speak the true name at the mirror anchor (tap in real space, DRAFT), and unmake the guardian — hit it until it falls (threshold stun), then wipe its forehead / remove its word (rub hand above head, 3s hold while down).",
+        "utf8RowSha256": "2b07934aed879c16ea9de9d2c5ef32e72e6a59c6b741b7befd227a004f6c708f"
+      },
+      {
+        "line": 348,
+        "text": "- **HP:** §1 table. The Leviathan/Kraken HP (200 DRAFT in R3 H7) matches the §1 4–5-player value; the spider secondary is 100 HP (normal-monster pool, LOCKED 100). The coil-close win is a non-combat win (sealing 3 floodgates wins with no boss kill, R3 H7) — HP is vestigial for H7-01 and H7-02, operative only for the Talos unmaking in H7-03. **Stun application:** combat only stuns the serpent (50 in 5s → it withdraws for 2s DRAFT, R3 H7); it cannot be killed. The 2s withdrawal is the threshold stun with a movement flavour — the serpent leaves the node for 2s, which is the window to seal or to cut a web.",
+        "utf8RowSha256": "32fe7db88d69421b1cccef7eef04440b16cc246c722ebc1ca031b65f6f443648"
+      },
+      {
+        "line": 349,
+        "text": "- **Arena use:** the TV room, explicitly — the Leviathan \"coils around the TV room\" (R3 H7). The three TV-room anchors are the fight's geography: the floodgates are sealed at three anchors simultaneously (Sealers ×3, hold-tap 5s DRAFT each; simultaneity is the win — sequential seals do not count, R3 H7), the largest window is the Kraken head's anchor (2 light-holders + 1 blessed-water thrower), and the door node is what Talos blocks. The TV shows the coil (which nodes are denied) so the team can route around it. The crafting table (right) is the fallback if a seal item must be combined mid-fight — but leaving a seal to craft pauses that seal (§4.3).",
+        "utf8RowSha256": "292a8bc0b5b3bef9169164b07c3a84ba3cf9912c75fc0c8e629678c68709598b"
+      },
+      {
+        "line": 352,
+        "text": "- **Teamwork roles (R3 H7, simultaneous):** Sealers ×3 (H7-01, simultaneous 5s hold-taps) + Light-holders ×2 + blessed-water thrower (H7-02) + Tentacle-holders (H7-02) + Web-cutters (H7-03, cut 3 anchor-webs; a webbed node is unusable until cut, M-07 Web Trip) + Striker + Wiper (H7-03, two different players, same window) + Node-clearers.",
+        "utf8RowSha256": "8c3824eb8f7827bbced25be8123075f7aa1d104d7835d749d7bbd49f750de454"
+      },
+      {
+        "line": 353,
+        "text": "- **Solo rule (R3 H7):** possible but really difficult — boss HP 100. H7-01 solo: 3 simultaneous seals is impossible alone — the solo version must be declared before the haunt starts; DRAFT solo rule: seals are sequential in solo with a longer timer (user to lock — R3 OQ-05). If a run is impossible solo, the game must say so BEFORE the haunt starts.",
+        "utf8RowSha256": "b7be99f29456ea1a2b6dc1db25bda021b633577c74d3e8b4ffdbaa9ab39d78b5"
+      },
+      {
+        "line": 357,
+        "text": "- **Canonical boss:** Golem (H8-01, one big guy) / Pharaoh Mummy (H8-02, boss-sends-waves) / the Flood itself (H8-03, boss-is-a-timer). Three canonical bosses because the genre's rule is \"the story IS the haunt\" — each haunt's boss is its event (R3 H8). **Variant:** (a) one big guy (Golem) / (b) boss that sends waves (Pharaoh) / (d) boss that is a timer (Flood).",
+        "utf8RowSha256": "5993bad62bec09a9c3cbb55c5db745d951f0a0484bc85a571f30ab1a3c44f644"
+      },
+      {
+        "line": 358,
+        "text": "- **Behaviour / phases (R3 H8):** Golem Phase 1, the fall — one big Golem (Health 200, solo 100, dmg 20 DRAFT per ×10 rule), fast in a straight line, slow to turn, running/walking around trying to get you; hit him enough that he falls over (threshold stun). Golem Phase 2, the wipe — wipe his forehead (3s hold, DRAFT) while he is down; teamwork: one hits until he falls, one wipes while he is down, one blocks/distracts; if the Golem recovers from stun three times without a wipe, the haunt ends (DRAFT — logged as `GOLEM_RECOVERED_X3`). Pharaoh Phase 1, the send — slow, but sends regular human mummies, 1 per player every 30s (DRAFT); human mummies Health 20, fire 1 hit, normal 2 hits; Pharaoh: fire damage ×2, normal damage ×0.5 (DRAFT). Pharaoh Phase 2, the burn — burn the Pharaoh with 3 players using fire at once (DRAFT) while the others hold off the human mummies. Flood Phase 1, the rise — all play rooms flood in sequence; the only dry node is the high room (the room farthest from the Starting Hall, DRAFT — the Director marks it on the TV map at Haunt Roll); the Watchman (M-42) gets each rise warning 5s early as a private view and must call it out — if the Watchman is downed, the warning goes to all players at once and the timer does not pause. Flood Phase 2, the seal — all living players in the high room + seal its final entrance before the timer hits zero (timer length DRAFT, per-haunt tunable — default 180s for 5 players, 240s solo, DRAFT); a sealed door is a barricade (Health 50 DRAFT); the flood \"hits\" it like a zombie hit (10 damage per rise, DRAFT) and a broken seal must be re-sealed by hold-tap.",
+        "utf8RowSha256": "1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848"
+      },
+      {
+        "line": 359,
+        "text": "- **HP:** §1 table for the Golem and Pharaoh (200/100 LOCKED values are stated in R3 H8 itself). The Flood has no HP — it is a timer (variant (d)); the flood \"hits\" the seal for 10 damage per rise (DRAFT), which is barricade damage, not boss damage. **Stun application:** Golem — the threshold stun IS the fall; the 3s wipe must run inside it, and three recoveries without a wipe end the haunt (the recovery counter is the fail state, not HP). Pharaoh — fire ×2 / normal ×0.5 (DRAFT) are damage modifiers that feed the threshold calculation (§2.2: post-tier damage counts; the ×2/×0.5 apply to the damage before it is counted — PROPOSED, since the modifiers are stated as damage modifiers, not threshold modifiers). Flood — no stun applies; there is no monster to stun.",
+        "utf8RowSha256": "b8b69ac7703074ea89977106d61895b6033da80def0e4ce496cc5ed60ea928ef"
+      },
+      {
+        "line": 360,
+        "text": "- **Arena use:** the final room (Golem — the trigger room, §6), the Pharaoh's chamber (mummy send + 3-fire burn), and the high room (Flood — the room farthest from the Starting Hall, marked on the TV map at Haunt Roll). The TV map is the Flood's arena display: it shows which rooms are flooded, which is dry, and the timer. The Watchman's 5s-early private warning (M-42) is the Flood's telegraph.",
+        "utf8RowSha256": "1b547e12904604d348de219bb980cd8cdf444dbbaca7a04c250790862220dd20"
+      },
+      {
+        "line": 362,
+        "text": "- **Damage / telegraphs:** Golem hit 20 LOCKED (R3 H8 writes 20 per ×10); Pharaoh's danger is the mummies (10 damage each, swarm damage LOCKED); Flood \"hits\" the seal for 10 per rise (DRAFT). Tell for the Golem is the straight-line run (fast in a straight line, slow to turn — sidestep like H0). Tell for the Flood is the Watchman's 5s-early call — if the Watchman is downed, the warning goes to everyone and the timer does not pause (R3 H8).",
+        "utf8RowSha256": "22e3e4128b89179db975de7fa5078af57f3ed9b7c3af92290245811d3f3a22f5"
+      },
+      {
+        "line": 363,
+        "text": "- **Teamwork roles (R3 H8, simultaneous):** Hitter + Wiper (3s hold while down) + Blocker (Golem) / Burners ×3 (Pharaoh, fire AT ONCE; simultaneity is the win — 2 fires do not count; solo: 2-fire rule, DRAFT) + Mummy-holders (Pharaoh) / Watchman (Flood, calls the 5s-early warning) + Sealers (Flood, hold-tap 2s DRAFT per seal; re-seal if the flood breaks it).",
+        "utf8RowSha256": "ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7"
+      },
+      {
+        "line": 364,
+        "text": "- **Solo rule (R3 H8):** Golem solo not impossible but really difficult; game must say so before the haunt starts. Pharaoh solo: 1 human mummy every 30s, fire threshold 2 players with fire at once (DRAFT 2-fire rule, because 3 is impossible alone; game must state the solo rule before the haunt starts). Flood solo: same, 1 entrance; timer 240s DRAFT.",
+        "utf8RowSha256": "a2a26a7aac864ac0cb53b26de9cfd4594ef61b032c3f7e9d9cca5569f2ea6a91"
+      },
+      {
+        "line": 380,
+        "text": "- **Canonical boss:** Talos, the bronze automaton (M37), H10-01. Alternates: android mimic (H10-02, \"3rd call\"), heavy combat mech (H10-03, \"core word\", not soloable). **Variant:** (a) one big guy + sentry sweeps (H10-01) / (a) + A2 Returning Killer (H10-02, returns faster after each stun) / (a) + Hidden Traitor layer (H10-03).",
+        "utf8RowSha256": "b9837a41828474425c303e609f92dbcc4e354dbb3409a34212dea1650a923822"
+      },
+      {
+        "line": 381,
+        "text": "- **Behaviour / phases (R3 H10):** Phase 1 — the sweep: Talos becomes the boss (Health 200, solo 100, dmg 20 DRAFT per ×10 rule, fast in a straight line, slow to turn); sentry sweeps all 3 rooms — the sentry's scan is visible/audible, so players time movement between sweeps (M-31 Heavy Steps for the mech: footsteps audible ~10m when running, directional in spatial audio); timer 45s DRAFT per segment. Phase 2 — the charge / the call: Talos charges in a straight line; the android (H10-02) mimics a player (Prop Hide, M-37 — hide as a prop / in a corner node; works once per hunt, then the monster learns it via Hunter Memory, M-23); the android makes the final call as bait — one player makes the call, the android copies it; the mech (H10-03) smashes through a node (Tentacle Denial, M-21 — a node becomes unusable until cleared) while the sentry joins the hunt. Phase 3 — the defuse / the shutdown: H10-01 — stun Talos (50 in 5s → falls), then all surviving players simultaneous-hold the final anchor 5s to defuse. H10-02 — 3rd call + shutdown simultaneous hold: one player makes the final call as bait, one player power-cuts the vent as it arrives, one player captures the proof / pulls the core while it is down. H10-03 — two players stun the mech (combined 50 in 5s), one player removes the core word (hold 3s in real space on the chest core), one player watches the traitor / holds the final anchor — then all surviving players simultaneous-hold the final anchor 5s to defuse.",
+        "utf8RowSha256": "18bcf8e75ccde805ca460a4d7854cb39104ede875b58fda4a1e71194d6c3879f"
+      },
+      {
+        "line": 382,
+        "text": "- **HP:** §1 table (200/100 are stated in R3 H10 itself). The win is the defuse/shutdown, not HP depletion. **Stun application:** H10-03 is the precedent for pooled threshold damage (§2.2: \"combined 50 damage in 5s\", \"solo damage does not count\"). H10-02's A2 layer: the android returns faster after each stun (R3 H10) — each threshold stun makes the next phase faster, so stunning is a trade (time now, speed later), not a free win. **PROPOSED:** the A2 speed gain is one tier per return (R3 H0-02's A2 wording: \"comes back one tier higher each time it is laid to rest wrong\" — the tier language is the files' own; the H10-02 speed gain per return is not quantified anywhere, so \"one tier\" is PROPOSED by analogy, not locked).",
+        "utf8RowSha256": "2223a04207045e7e63f0f3f11a26757a8cce6fcd3adb44ee0a7e0166fea302e1"
+      },
+      {
+        "line": 383,
+        "text": "- **Arena use:** the final anchor (defuse site — all surviving players simultaneous-hold 5s; if one player drops, the defuse pauses, never auto-completes, R3 H10) and the vent (H10-02 power-cut) and the chest core (H10-03 core word, hold 3s in real space). The sentry sweeps all 3 rooms — the arena is the whole house, and the TV shows the sweep pattern (visible/audible scan) so players can time movement. The TV room is the defuse room when the TV is in the set; the final anchor is at the TV (the defuse is watched on the central screen, per the TV's role as the party's shared display).",
+        "utf8RowSha256": "2fbd19a62192a9c0ba62baec3a937c88e07e2eabad2037bf2f01afc51785787c"
+      },
+      {
+        "line": 386,
+        "text": "- **Teamwork roles (R3 H10, simultaneous):** Bait (baits the charge / makes the final call) + Ankle-striker (H10-01: hits the ankle as Talos passes; the ankle is the weak point — Knowledge / a clue shows it) + Stunners ×2 (H10-03: combined 50 in 5s) + Core-puller (removes the core word, hold 3s; the core word is the Golem word, machine-skinned — the word unmakes the guardian) + Vent-cutter (H10-02: power-cuts the vent as the android arrives) + Proof-capturer (H10-02: Volume DOWN = capture, photo/sound evidence, M-28 Proof Kit) + Traitor-watcher (H10-03: Circle Vote M-44 if the traitor acts; the traitor may sabotage one seal, Director-logged, shown in debrief) + Defusers (all surviving players, simultaneous-hold 5s).",
+        "utf8RowSha256": "6e0935717041a67cd4ac6339d7e2ec055eb2e1d0485a245d5eb5612d56bf51e7"
+      },
+      {
+        "line": 387,
+        "text": "- **Solo rule (R3 H10):** H10-01 solo possible but really difficult — stated before the haunt starts, per C5. H10-02 solo possible but really difficult — the mimic has no one else to copy, so it copies you; stated before the haunt starts. H10-03 solo: N/A — not solo (4+ players, boss Health stays 200, supporting drones 1/player DRAFT); game must declare impossible-solo BEFORE the haunt starts.",
+        "utf8RowSha256": "2af6481d775c93e182f426c128ba93f7892e5a209f9cf76fcf40ef0e2349d155"
+      },
+      {
+        "line": 398,
+        "text": "- **The TV as the shared display (PROPOSED, grounded in the TV's stated role).** The TV shows what no single phone can: the boss's denied nodes (H7 coil), the circle state (H2/H4 — whose hands are in view), the flood map and high room (H8-03, marked at Haunt Roll), the sweep pattern (H10), the dawn/defuse timer (H6/H10), and the falls/stakes count (H0/H6) — but not boss HP for ritual bosses (§1.2). The TV never shows a private view (M-42 Two Books: the Director sees both and never leaks — R3 H5). The TV is the reason the L-formation matters: the three anchors are arranged around the screen the whole party watches, so the shop, the box, and the table are all visible choices, not hidden ones.",
+        "utf8RowSha256": "79af65a7ca554c5b59fac2f20e8163ba5079c98afa2dae9d3aea29b35c56fbcc"
+      },
+      {
+        "line": 412,
+        "text": "- **B2-04-OQ-07 — Fear % on the boss full reveal: per-genre or flat 30%? (R3 OQ-15 carried.)** §3.5 proposes 30% for H2/H5 (the files' named 30% class), 10% for the other eight genres, 0% Kid tier, H7-01/H7-02 at 30% (R3 H7 states Fear 30% DRAFT for the Leviathan), and no save for the H8-03 Flood (no monster). The alternative is flat 30% for every R3 boss. User to lock; the Sanity-save roll frequency (once per haunt per boss, §3.5 PROPOSED, vs once per phase) rides on the same decision.",
+        "utf8RowSha256": "3e3a2a9e8475a64bbfb9fdd98ab529a8c3c567576be59058d7f2b5e3577d31e9"
+      },
+      {
+        "line": 415,
+        "text": "- **B2-04-OQ-10 — Boss milestone frequency for A2 Returning Killer bosses (numbers O-31 carried).** The 10-coin damage milestone pays once per haunt (§2.5 PROPOSED). H10-02's android returns faster after each stun (A2) — does each return pay a new milestone, or is it still once per haunt? User to lock.",
+        "utf8RowSha256": "6a19e205998d6ba3a722ac367b0a61bd925c24639ba15deae3988cc81733d206"
+      },
+      {
+        "line": 418,
+        "text": "- **B2-04-OQ-13 — Silver damage / stake rule (R3 OQ-07 carried).** H6-03: \"3 silver hits while stunned\" and \"silver = generic modifier, DRAFT damage\". §7 H6 proposes the threshold fires on 50 damage but the *restraint* only begins if the stunning damage was silver. Open: is a silver stake a generic item + silver material tag (multi-use materials audit: SILVER — E42, Block Glock), and does silver add damage or only satisfy the stun/restraint condition? What is the silver-stake damage number (×10)? The Marked +1 damage (R3 H6, DRAFT) is also non-×10 — re-base it or lock it as an exception?",
+        "utf8RowSha256": "6997698f26a5aea27e09961803d97220510e7625abc88ef528f9d8b96f457fb3"
+      },
+      {
+        "line": 421,
+        "text": "- **B2-04-OQ-16 — H4-03 flood timer vs H8-03 flood timer (R3 OQ-13 carried).** Two flood bosses (ghost drowned + historical flood) use the same rising-water mechanic with different timers and different finishers (seal + pour + carry vs reach high room + seal). Are these two distinct haunts or one mechanic with two skins? If distinct, do their timers share a default (180s/240s DRAFT) or differ? User to lock.",
+        "utf8RowSha256": "991207c11f197d4feb519db355ec6c50da8084aec53740836bdffe5f495eef8b"
+      },
+      {
+        "line": 422,
+        "text": "- **B2-04-OQ-17 — \"3 falls\" vs \"1 wipe\" win counting (R3 OQ-14 carried).** H0-01 wins on 3 falls; H8-01 wins on 1 wipe after a fall. Is the fall count (3) a per-haunt tunable, or should all (a)-variant bosses use the same fall count? Does a fall count persist across phases or reset when the boss recovers? (H8's three-recoveries-without-a-wipe lose suggests the recovery count persists — but the fall count's persistence is unstated.) User to lock.",
+        "utf8RowSha256": "6fbde2ca1eec19c4cd78b174937f46d9491f0ae53197e75c786d467b0561c58e"
+      }
+    ]
+  },
+  {
+    "path": "sim/part2/hidden_files/gap-lane-11-animation-authoring-fleshed-20261110.md",
+    "sha256": "e1f5628ada691f99fc625ac7ec0fd85619fe04bf5a95a28cbccdb45ee2b89b69",
+    "bytes": 157112,
+    "rows": [
+      {
+        "line": 3,
+        "text": "**Date:** 2026-11-10. **Status:** DRAFT — all values proposed unless marked LOCKED with a file+line citation. **Do NOT edit any master from this file.**",
+        "utf8RowSha256": "3330fff776c14abd69a7a2efcaee7ea300bd0bac756ab0788e82783513748886"
+      },
+      {
+        "line": 13,
+        "text": "- **Numbers:** a number is cited LOCKED only with a file+section/line. Everything else is PROPOSED (DRAFT) or marked \"—\" where this file states no number at all (effect/damage/duration lives in the buff table / weapons master / catalogue and is NOT re-stated here, so nothing is invented). ×10 rule applies to base magnitudes; affinity/tier true percentages may produce non-×10 results.",
+        "utf8RowSha256": "f9faa533dd8802c88e6ab47bd2d4e22b3f3d963697eeb18684c182c9b3178e2a"
+      },
+      {
+        "line": 41,
+        "text": "| G01 Overhead slash (katana/sword/axe/dagger) | **Strike phone downward overhead, arc >60°, pull back up to ready** | SLASH-FAST / SLASH-MED / SLASH-SLOW (speed = the parameter) | 3 beats: wind-up → strike (real motion) → recovery | All slash weapons: COM-21–26, COM-32/33/35/37/38/45/46/48/49/50/51/52/55/56/57/59, D15, D20, E11, E55, E59, D201 (chain), Skateboard |",
+        "utf8RowSha256": "2c300156d1aa6c9c6992c7de26fb622050b1cfec70a9e754eb6440cd34a3e977"
+      },
+      {
+        "line": 57,
+        "text": "| G17 Equip/draw (melee + tools) | Tap inventory slot; item rises into the fist from below frame with its own weight (heavy +3 frames/step, light −2) | EQUIP (parameterized by weight) | Equip 1s, cannot attack while equipping (DRAFT) | Every row (equip is the entry pose for all items) |",
+        "utf8RowSha256": "90bc31dc753c0924e53fce9cc0f1f39b44221af45e7534590d0168a10528402c"
+      },
+      {
+        "line": 232,
+        "text": "| C-45 | COM-84 Fire Torch (USER-LOCKED 2026-11-10, C15: spec COM-84; candle option rejected — candles are light, not fire) | fist-top / fist | F-GENERAL | Upright, centre, lower 3rd; flame above the fist | Torch tilts, flame leans L/R, steadies | SLASH-MED swing, 1.0×; 10 dmg as a burning stick; lights the wielder's anchor (light, +10 Sanity/30s); 3 uses (+1/level); numbers DRAFT; the fire source for the Fire Hammer (crafting M-02) | Flame bloom on the swing; fire crackle | Fire-out: holy water shaken over AR fire reuses the pour (multi-use §3b) |",
+        "utf8RowSha256": "0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7"
+      }
+    ]
+  },
+  {
+    "path": "sim/part2/hidden_files/decisions-20261110-user-locks.md",
+    "sha256": "6774c3c0a11b58d4470d70a093b4c0475baaab90cf8cb2f20e0e7e637a023d6b",
+    "bytes": 90029,
+    "rows": [
+      {
+        "line": 305,
+        "text": "- Recommendations, one line each: C01 myth/crime 150% (130 + 20, tier math pins it); C05 50% failure, both items DESTROYED (E44 repairable-break alternative recorded, recommended against — it turns the throttle into a fetch quest; E44's reforge already has a job); C06 no un-combining; C07 nailed bat pulled out on a 10s channel, back to a plain bat, loses the nails, keeps remaining hits (C16); G-12 same rule; C08 table placed per haunt file, like chests/sigils; C09 both items consumed; C10 material combos L1-available; C11 no guessing a weapon recipe below L3 (table rejects, nothing breaks); C12 fire hammer burn 10 total damage over 10s (one tick of 10) + +10 hit damage, wielder's anchor lit; C13 salt split — weak spirits ignore you, full ghosts/demons become allies for 30s; C15 spec COM-84 Fire Torch (common item, next free COM number — the brief said D-number, the catalogue convention puts generic tools in COM; candle option rejected, candles are light not fire); C16 combined weapon keeps the base weapon's remaining uses (does NOT resolve the D94/D164/D176 base-uses mismatch); C17 combined pawn = locked formula on (base shop price + 20): own-class 40, off-class 100, gold +10, spent 10 flat (spec's \"sum of parts\" superseded — most second items have no shop price); C18 Block Glock chain-fed 10s of unlimited fire (\"one phase\" has no defined duration); C20 Sikh projectile OPTIONS, NO PICK — (A) Khanda Chakram D38 / (B) Langar Bowl Toss D37; C21 other-sect recipes learned by watching or by finding the recipe as a clue item (a memory); C22 table channels shake 2s / pick up 1s / hold together 10s / dust 3s (total 19s, each matching an existing combat §6.5 channel class); C23 table usable in ANY phase (refines the spec's DRAFT — the stricter between-rounds/Prep reading recorded as the alternative); C24 no second combination; C25 the Director decides (host enforces).",
+        "utf8RowSha256": "c1ae7040a4f18000c803649a89768c96c7ccc7a576b91308c057a0a8b50efdb4"
+      },
+      {
+        "line": 317,
+        "text": "**All 19 crafting recommendations LOCKED as recommended** (the 18 open rows: C01 150%, C05 50% fail both destroyed, C06 no un-combining, C07 nailed-bat pull-out 10s, C09 both items consumed, C10 material combos L1, C11 no guessing below L3, C12 fire-hammer burn 10 total/10s + anchor lit, C13 salt split, C15 COM-84 Fire Torch, C16 combined keeps base remaining uses, C17 combined pawn = base + 20 (40 own-class / 100 off-class), C18 Block Glock chain-fed 10s, C21 recipes by watching/clue item, C22 channels 2s/1s/10s/3s, C23 table usable in any phase, C24 no second combination, C25 the Director decides). E44 repairable-break alternative SUPERSEDED (C05); stricter between-rounds reading SUPERSEDED (C23); \"one phase\" superseded for C18 (no defined duration). Crafting spec §10 open count is now **0** — all 25 OQ-C questions resolved. Cross-file: COM-84 Fire Torch added to the catalogue (84 common items); numbers file §2.4 gains the combined-pawn rows (40/100) and the OQ-C14 mislabel is fixed to OQ-C17. Combat file §6.5 was NOT edited — it does not list crafting channels, and the resolution file defers them to the §6 fold-in. Open flags carried: table access vs shop access (C08); salt in Spicy Pocket Sand vs M-01; D294 mapping rows; D201–D293 buff-table rows missing.",
+        "utf8RowSha256": "b626ac152aa558bd0bd7dd8d51c3e226679affb6bdb25865ddbd370bed0309b9"
+      }
+    ]
+  },
+  {
+    "path": "sim/part2/hidden_files/gap-lane-17-small-locks-bundle-20261110.md",
+    "sha256": "ee3a38ac72acfa1f9f85a0e5e5d4401ee5004031b8d48e5a2e828fea7741d94c",
+    "bytes": 35377,
+    "rows": [
+      {
+        "line": 396,
+        "text": "- **AR fire exists in the game.** A5 Curse/Environment House Events: \"a room burns (AR",
+        "utf8RowSha256": "8aac7c99069580704a3306894e177de7fb2c14af7e8c361772c374a6b135c8da"
+      },
+      {
+        "line": 397,
+        "text": "  fire on a wall, no real fire). House Events fire on a timer\"",
+        "utf8RowSha256": "363da488dc0f8d0207813b9eacb17e3cba03e3a15238360f87edf22fffa35e8e"
+      },
+      {
+        "line": 401,
+        "text": "  E33 Tlaloc Rain Jar (\"Pour the rain: douse fire/hellfire in the room\", 2 uses);",
+        "utf8RowSha256": "0b857e2d7cdc25154faa72e224a97179538e61339787a6ef4892fc8a3b18532e"
+      },
+      {
+        "line": 402,
+        "text": "  the holy-water contextual interaction (shake the bottle over AR fire, puts the fire",
+        "utf8RowSha256": "eed6ccd4927e61576c4d06ec7dbb70b07042ef2b559d5ade15787dc1dc9abb7e"
+      },
+      {
+        "line": 403,
+        "text": "  out — decisions log §L, multi-use spec); COM-84 Fire Torch is a fire *source*, not",
+        "utf8RowSha256": "cc2a27696927064695be7103d03df3f03df8d0300568cd9b65d2df4e6db77442"
+      },
+      {
+        "line": 404,
+        "text": "  a fire *extinguisher*. A dedicated extinguisher spray fills a real gap: a common,",
+        "utf8RowSha256": "879ffa825924fc8a65af1e4c4d9f57c93f711735feb359bd476fe434180f7b44"
+      }
+    ]
+  },
+  {
+    "path": "gameplay-dev/full-roster-20261121/Horror Assets Full List.md",
+    "sha256": "fd255894ee376fda6a69d94927a91e7e6d4d41ffc4da36f941c9123a094d95cf",
+    "bytes": 54043,
+    "rows": [
+      {
+        "line": 196,
+        "text": "## 7. Common items — COM-01–COM-84 (84, anyone can use, no belief needed)",
+        "utf8RowSha256": "aefcd6f76f51b7c3ca0c968dac58b33d131a2eb93483a6d13cacb702f24fb4af"
+      },
+      {
+        "line": 204,
+        "text": "- **New basics COM-64–COM-84 (useful):** COM-64 Binoculars · COM-65 Magnetic Compass · COM-66 Plug-in Nightlight · COM-67 Painkillers · COM-68 Bandage Roll · COM-69 Energy Bar · COM-70 Box of Matches · COM-71 Tripwire String · COM-72 Spray Bottle · COM-73 UV Light · COM-74 Doorstop · COM-75 Baby Monitor · COM-76 Takeaway Coffee · COM-77 Work Gloves · COM-78 Dust Mask · COM-79 Measuring Tape · COM-80 Mop · COM-81 Laser Pointer · COM-82 Bag of Marbles · COM-83 Firecrackers · COM-84 Fire Torch",
+        "utf8RowSha256": "d21db270bf82c295f4cca491251b7d4f532e5cea362a41674ba3b71ab21f4242"
+      }
+    ]
+  },
+  {
+    "path": "sim/part2/hidden_files/gap-lane-07-haunt-recipe-minotaur-fleshed-20261110.md",
+    "sha256": "9c2f5afa1502c37cb264eacd75da6ca94f0549dd3d5938292510a3dcfed99052",
+    "bytes": 84514,
+    "rows": [
+      {
+        "line": 145,
+        "text": "- **What it is:** a generic thread item, **no D-number** (mapping file §1 candidate",
+        "utf8RowSha256": "01e6c06d7268eb7064d480ce01b634ced56bad4ef7338e9fe35f9861044dca63"
+      },
+      {
+        "line": 146,
+        "text": "  notes; run file §10/§11). Spawns at a **corner anchor in R1** (same spawn as H0-1).",
+        "utf8RowSha256": "db5e707f12286612c565080a87d197541ce153702bd055f36d35381c447cd826"
+      },
+      {
+        "line": 147,
+        "text": "- **Primary use:** lay the exit path, node to node, from the tribute door to the exit",
+        "utf8RowSha256": "dabf7abaa9f26f4ba9c580432bd1ca6f50191be672700cea47168a08dc71a985"
+      },
+      {
+        "line": 148,
+        "text": "  door. The thread IS the win path together with the 10 tributes (run file §10).",
+        "utf8RowSha256": "274ab93710df3a55680faad006fc9c441f2b856a5b68289778191b3604c59c5b"
+      },
+      {
+        "line": 151,
+        "text": "  **5s DRAFT** hold-tap at the door anchor for laying thread",
+        "utf8RowSha256": "c28a40df24500057d6eba2f851a20867e8769d65ade3b253fd08e8750c286ea2"
+      },
+      {
+        "line": 477,
+        "text": "| Win | ALL living players reach the exit door with the thread laid, OR fell the Minotaur 3 times and lay the thread on the third fall | Deliver all 10 tributes to the tribute door, each with a witness, AND lay the thread at the exit door. Felling buys a 10s delivery window only — never a win |",
+        "utf8RowSha256": "38dabb55578103b21c337094598dff5ac96f2ca91fad30e4a5857ecc0ee12ad8"
+      },
+      {
+        "line": 479,
+        "text": "| Weakness | He cannot turn fast — sidestep behind a door/corner anchor breaks the charge; overshoots, stumbles, stunned 2s | SAME weakness (same monster, same movement truth) |",
+        "utf8RowSha256": "0fec69584904eccf0eb322917757acd041f74f65244c8a86d1c719778d1b36db"
+      },
+      {
+        "line": 484,
+        "text": "| R3 Minotaur | 3 falls win, or thread + all living players through the exit door (boss file H0) | One big guy; fells buy 10s delivery windows (PROPOSED, §1.5); win is delivery, not falls |",
+        "utf8RowSha256": "459b11b4c46ab0824411cdfef3b28d11729d906d8abb8560afa1a0668c70c434"
+      }
+    ]
+  },
+  {
+    "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+    "sha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+    "bytes": 97029,
+    "rows": [
+      {
+        "line": 62,
+        "text": "| D203 | Vigil Candle | Cartel / Hood Brotherhood | Place at an anchor: the candlelight holds the spot for 30s — ghosts cannot cross the light. | 2 | 30s / 30s | 10 | Ghost, Demon / A5, A6 | Ghost entry, sanity drain | Light family (shared with D03/D65/D70/D95/D113) | A vigil candle marks a spot somebody is watching, so a light that holds a spot is what the candle already does on the corner. | new-beliefs-master L50 |",
+        "utf8RowSha256": "5e29ec82c9e9a8ee80699573cf9e1cad639fee617c8963236e3efae059b23d28"
+      },
+      {
+        "line": 210,
+        "text": "| D261 | Golem Emet Scroll | Jewish | Command-word shutdown: hold the scroll up and wipe the word off a machine's forehead / core — one drone or mech shuts down for 10s. In H10-3, used on the stunned mech's glowing core, it counts as the win step of removing the core word. NOT a spirit banish (banish does not work on machines — H10-1 rule). **Tier: L3 Belief 150% / 180% on match.** | 3 | 10s shutdown / 20s | 10 | Robots Future / H10-1, H10-3; also H7-3 (Talos guardian) / Archetype NOT ASSIGNED in source | Drone or mech in view; Talos guardian (H7-3) | Unique | Everyone knows the golem wakes when EMET (truth) is written on its forehead and stops when the word is wiped away — so wiping the word off a machine stops the machine. | thin-genre L41 |",
+        "utf8RowSha256": "2ab0e15b979d15c650d57c418e7e5de6090311866be6bbc6697703b214b2b0e7"
+      }
+    ]
+  }
+]

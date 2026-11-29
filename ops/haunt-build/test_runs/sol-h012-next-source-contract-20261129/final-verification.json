@@ -1,0 +1,39 @@
+{
+  "status": "CONTRACT_VALIDATED",
+  "at": "2026-11-29T01:18:09.131834+00:00",
+  "cwd": "C:\\AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "observedHead": "9a1c959e1737f7fdb38a550e3f07575467e66b63",
+  "contract": {
+    "path": "ops/haunt-build/reviews/sol-h012-next-source-contract-20261129.json",
+    "sha256": "7a75967b08c02f84afae716ad32e3a26c3f79bc3f47351d4f9ce5b08b4c47b20"
+  },
+  "sourceFilesVerified": 7,
+  "exactSourceRowsVerified": 72,
+  "focusedTests": 137,
+  "focusedPass": 137,
+  "focusedFail": 0,
+  "containedDraculaRepeatPass": 12,
+  "probeGroups": 5,
+  "proposedFilesStillAbsent": true,
+  "sealedH011ArtifactsUnchanged": true,
+  "testContainmentDeviation": "See dracula-contained-recheck.json. Initial two migration tests created/removed OS temp fixtures; corrected rerun forced TEMP/TMP to owned evidence.",
+  "evidenceHashes": {
+    "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/check-1.tap": "1e099639e212a15704370b75b98543f04681d78147a630bb82f5c808f55d8cba",
+    "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/check-2.tap": "4034922750974b7847274e881348212d38e4026a1a8a96224d8495cc2d549ce0",
+    "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/check-3.tap": "75134f1272bf6e1a5f9809ace5838556a5990c82d7cef6f64675ca62a51eed5c",
+    "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/checks.json": "7f714cf3e47220055272631426eafe51dda41835af9fe4bbf7a1bf14b3e1cba3",
+    "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/collect.py": "8e3a29c72218445551e16262a0dc85893d5b5b135286f85a045cf4b7a9955575",
+    "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/dracula-contained-recheck.json": "30410cf74be27bd856e1af410c9540198e7c2231f315f31482df881272b2e4f8",
+    "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/dracula-contained-recheck.tap": "cc3bebe3fee686e546811702b23b384241ec0ea69eaac4b6bca76b4706540273",
+    "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/input-hashes-after.json": "61758ce5b3a0b88351de2bc8ae7d8c6b007ff31389111880328ef7c86a817160",
+    "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/input-hashes-before.json": "61758ce5b3a0b88351de2bc8ae7d8c6b007ff31389111880328ef7c86a817160",
+    "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/manifest-candidates.json": "9c66cf165ba96a8e328c2fed87c1d1ed2a76ae8eb948d84596be9a9ef4079e43",
+    "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/preflight.json": "37243bb2904aaf5587f0a996181f5ee5d5991edc84a1d151c0e1f749da6b368d",
+    "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/probe-results.json": "2e0b768ff30e9792fd69b21db7bc83bdd27c2705b5a2de319b3d1375d630d4a6",
+    "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/queue-snapshot.json": "bf5d3784f1511ae8afbf7c14de31374b571fe2b998215ba8f5986c67081cd887",
+    "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/reconciliation-probe.cjs": "1490176e84c567eb617330a9d75e0981f196bd0fe5bf93ba67193292176c6838",
+    "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/source-rows.json": "bc83aaacb09e58d555710f7a9f4e43d0cdbce206ad07954ffd440e79d1003577",
+    "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/stability.json": "aaf42388001733729b7e50434ab027c1878c5b0c27d33a2aa7215c399bdb7d43"
+  }
+}

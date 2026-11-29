@@ -1,0 +1,65 @@
+[
+  {
+    "argv": [
+      "C:/Program Files/nodejs/node.exe",
+      "--test",
+      "--test-reporter=tap",
+      "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-event-hooks.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.test.cjs",
+      "gameplay-dev/minotaur/haunt-p1.test.js"
+    ],
+    "cwd": "C:\\AR-Party-Horror",
+    "start": "2026-11-29T01:13:42.576263+00:00",
+    "end": "2026-11-29T01:13:43.970832+00:00",
+    "exitCode": 0,
+    "counts": {
+      "tests": 123,
+      "pass": 123,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "log": "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/check-1.tap",
+    "logSha256": "1e099639e212a15704370b75b98543f04681d78147a630bb82f5c808f55d8cba",
+    "changedInputs": []
+  },
+  {
+    "argv": [
+      "C:/Program Files/nodejs/node.exe",
+      "--test",
+      "--test-reporter=tap",
+      "--test-name-pattern=^(?!prior 107)",
+      "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-runtime.test.cjs"
+    ],
+    "cwd": "C:\\AR-Party-Horror",
+    "start": "2026-11-29T01:13:44.007755+00:00",
+    "end": "2026-11-29T01:13:45.158524+00:00",
+    "exitCode": 0,
+    "counts": {
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "log": "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/check-2.tap",
+    "logSha256": "4034922750974b7847274e881348212d38e4026a1a8a96224d8495cc2d549ce0",
+    "changedInputs": []
+  },
+  {
+    "argv": [
+      "C:/Program Files/nodejs/node.exe",
+      "C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h012-next-source-contract-20261129\\reconciliation-probe.cjs"
+    ],
+    "cwd": "C:\\AR-Party-Horror",
+    "start": "2026-11-29T01:13:45.199138+00:00",
+    "end": "2026-11-29T01:13:45.359998+00:00",
+    "exitCode": 0,
+    "counts": {},
+    "log": "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/check-3.tap",
+    "logSha256": "75134f1272bf6e1a5f9809ace5838556a5990c82d7cef6f64675ca62a51eed5c",
+    "changedInputs": []
+  }
+]

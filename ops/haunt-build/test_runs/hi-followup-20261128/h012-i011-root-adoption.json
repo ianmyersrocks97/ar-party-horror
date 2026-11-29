@@ -1,0 +1,17 @@
+{
+  "at": "2026-11-29T01:24:36.608660+00:00",
+  "h012": {
+    "reportSha256": "7a75967b08c02f84afae716ad32e3a26c3f79bc3f47351d4f9ce5b08b4c47b20",
+    "files": 7,
+    "rows": 72,
+    "evidenceHashes": 16,
+    "filesAbsent": true
+  },
+  "i011": {
+    "reportSha256": "6c4dcf7d73d0aaae471328ba7afd51d1f41ef15f4a08afb3556f8d9c34ea2126",
+    "verifiedHashes": 90,
+    "verdict": "PASS_BOUNDED_ISOLATED_RESIDUAL_CONTRACT",
+    "tests": "18/18 module,50/50 original,29/29 adapted,34/34 fresh; old bug assertions retained27/29"
+  },
+  "sourceManifestSha256": "1fbc989e1530fcd260d5e60dcb0dcc45d5756cdfd03de2fa1da165e6f9e21b27"
+}

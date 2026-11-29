@@ -1,0 +1,726 @@
+{
+  "invalid-actor-phase-mutation": {
+    "result": {
+      "error": "Connected living owner in the same room required"
+    },
+    "before": {
+      "version": 1,
+      "stateId": "recheck-i011",
+      "scenarioId": "isolated-contract",
+      "generation": 1,
+      "roomId": "minotaur-room-a",
+      "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "roomRevision": 0,
+      "runId": "review-run",
+      "phaseId": "one",
+      "phaseClosed": true,
+      "nextId": 2,
+      "effects": [],
+      "receipts": [
+        {
+          "commandId": "paid-one",
+          "signature": "authenticated-one",
+          "sourceId": "D227",
+          "sourceSha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+          "sourceRowSha256": "99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38",
+          "stateId": "recheck-i011",
+          "scenarioId": "isolated-contract",
+          "generation": 1,
+          "runId": "review-run",
+          "roomId": "minotaur-room-a",
+          "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "roomRevision": 0,
+          "actorId": "a",
+          "itemId": "i",
+          "monsterId": "x",
+          "monsterInstanceId": "recheck-i011:monster:x:1",
+          "monsterProvider": "state.monsters",
+          "effectId": "recheck-i011:mc:1",
+          "phaseId": "one",
+          "startedAt": 0,
+          "expiresAt": 10000,
+          "readyAt": 30000,
+          "sanityBefore": 100,
+          "sanityAfter": 90,
+          "usesAfter": 1
+        }
+      ],
+      "archivedPhases": [],
+      "identities": [
+        {
+          "monsterId": "x",
+          "monsterInstanceId": "recheck-i011:monster:x:1",
+          "monsterProvider": "state.monsters"
+        }
+      ]
+    },
+    "after": {
+      "version": 1,
+      "stateId": "recheck-i011",
+      "scenarioId": "isolated-contract",
+      "generation": 1,
+      "roomId": "minotaur-room-a",
+      "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "roomRevision": 0,
+      "runId": "review-run",
+      "phaseId": "one",
+      "phaseClosed": true,
+      "nextId": 2,
+      "effects": [],
+      "receipts": [
+        {
+          "commandId": "paid-one",
+          "signature": "authenticated-one",
+          "sourceId": "D227",
+          "sourceSha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+          "sourceRowSha256": "99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38",
+          "stateId": "recheck-i011",
+          "scenarioId": "isolated-contract",
+          "generation": 1,
+          "runId": "review-run",
+          "roomId": "minotaur-room-a",
+          "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "roomRevision": 0,
+          "actorId": "a",
+          "itemId": "i",
+          "monsterId": "x",
+          "monsterInstanceId": "recheck-i011:monster:x:1",
+          "monsterProvider": "state.monsters",
+          "effectId": "recheck-i011:mc:1",
+          "phaseId": "one",
+          "startedAt": 0,
+          "expiresAt": 10000,
+          "readyAt": 30000,
+          "sanityBefore": 100,
+          "sanityAfter": 90,
+          "usesAfter": 1
+        }
+      ],
+      "archivedPhases": [],
+      "identities": [
+        {
+          "monsterId": "x",
+          "monsterInstanceId": "recheck-i011:monster:x:1",
+          "monsterProvider": "state.monsters"
+        }
+      ]
+    }
+  },
+  "invalid-target-phase-mutation": {
+    "result": {
+      "error": "Choose a current monster in this physical room"
+    },
+    "before": {
+      "version": 1,
+      "stateId": "recheck-i011",
+      "scenarioId": "isolated-contract",
+      "generation": 1,
+      "roomId": "minotaur-room-a",
+      "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "roomRevision": 0,
+      "runId": "review-run",
+      "phaseId": "one",
+      "phaseClosed": true,
+      "nextId": 2,
+      "effects": [],
+      "receipts": [
+        {
+          "commandId": "paid-one",
+          "signature": "authenticated-one",
+          "sourceId": "D227",
+          "sourceSha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+          "sourceRowSha256": "99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38",
+          "stateId": "recheck-i011",
+          "scenarioId": "isolated-contract",
+          "generation": 1,
+          "runId": "review-run",
+          "roomId": "minotaur-room-a",
+          "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "roomRevision": 0,
+          "actorId": "a",
+          "itemId": "i",
+          "monsterId": "x",
+          "monsterInstanceId": "recheck-i011:monster:x:1",
+          "monsterProvider": "state.monsters",
+          "effectId": "recheck-i011:mc:1",
+          "phaseId": "one",
+          "startedAt": 0,
+          "expiresAt": 10000,
+          "readyAt": 30000,
+          "sanityBefore": 100,
+          "sanityAfter": 90,
+          "usesAfter": 1
+        }
+      ],
+      "archivedPhases": [],
+      "identities": [
+        {
+          "monsterId": "x",
+          "monsterInstanceId": "recheck-i011:monster:x:1",
+          "monsterProvider": "state.monsters"
+        }
+      ]
+    },
+    "after": {
+      "version": 1,
+      "stateId": "recheck-i011",
+      "scenarioId": "isolated-contract",
+      "generation": 1,
+      "roomId": "minotaur-room-a",
+      "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "roomRevision": 0,
+      "runId": "review-run",
+      "phaseId": "one",
+      "phaseClosed": true,
+      "nextId": 2,
+      "effects": [],
+      "receipts": [
+        {
+          "commandId": "paid-one",
+          "signature": "authenticated-one",
+          "sourceId": "D227",
+          "sourceSha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+          "sourceRowSha256": "99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38",
+          "stateId": "recheck-i011",
+          "scenarioId": "isolated-contract",
+          "generation": 1,
+          "runId": "review-run",
+          "roomId": "minotaur-room-a",
+          "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "roomRevision": 0,
+          "actorId": "a",
+          "itemId": "i",
+          "monsterId": "x",
+          "monsterInstanceId": "recheck-i011:monster:x:1",
+          "monsterProvider": "state.monsters",
+          "effectId": "recheck-i011:mc:1",
+          "phaseId": "one",
+          "startedAt": 0,
+          "expiresAt": 10000,
+          "readyAt": 30000,
+          "sanityBefore": 100,
+          "sanityAfter": 90,
+          "usesAfter": 1
+        }
+      ],
+      "archivedPhases": [],
+      "identities": [
+        {
+          "monsterId": "x",
+          "monsterInstanceId": "recheck-i011:monster:x:1",
+          "monsterProvider": "state.monsters"
+        }
+      ]
+    }
+  },
+  "invalid-cooldown-phase-mutation": {
+    "result": {
+      "error": "Item cooling down"
+    },
+    "before": {
+      "version": 1,
+      "stateId": "recheck-i011",
+      "scenarioId": "isolated-contract",
+      "generation": 1,
+      "roomId": "minotaur-room-a",
+      "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "roomRevision": 0,
+      "runId": "review-run",
+      "phaseId": "one",
+      "phaseClosed": true,
+      "nextId": 2,
+      "effects": [],
+      "receipts": [
+        {
+          "commandId": "paid-one",
+          "signature": "authenticated-one",
+          "sourceId": "D227",
+          "sourceSha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+          "sourceRowSha256": "99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38",
+          "stateId": "recheck-i011",
+          "scenarioId": "isolated-contract",
+          "generation": 1,
+          "runId": "review-run",
+          "roomId": "minotaur-room-a",
+          "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "roomRevision": 0,
+          "actorId": "a",
+          "itemId": "i",
+          "monsterId": "x",
+          "monsterInstanceId": "recheck-i011:monster:x:1",
+          "monsterProvider": "state.monsters",
+          "effectId": "recheck-i011:mc:1",
+          "phaseId": "one",
+          "startedAt": 0,
+          "expiresAt": 10000,
+          "readyAt": 30000,
+          "sanityBefore": 100,
+          "sanityAfter": 90,
+          "usesAfter": 1
+        }
+      ],
+      "archivedPhases": [],
+      "identities": [
+        {
+          "monsterId": "x",
+          "monsterInstanceId": "recheck-i011:monster:x:1",
+          "monsterProvider": "state.monsters"
+        }
+      ]
+    },
+    "after": {
+      "version": 1,
+      "stateId": "recheck-i011",
+      "scenarioId": "isolated-contract",
+      "generation": 1,
+      "roomId": "minotaur-room-a",
+      "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "roomRevision": 0,
+      "runId": "review-run",
+      "phaseId": "one",
+      "phaseClosed": true,
+      "nextId": 2,
+      "effects": [],
+      "receipts": [
+        {
+          "commandId": "paid-one",
+          "signature": "authenticated-one",
+          "sourceId": "D227",
+          "sourceSha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+          "sourceRowSha256": "99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38",
+          "stateId": "recheck-i011",
+          "scenarioId": "isolated-contract",
+          "generation": 1,
+          "runId": "review-run",
+          "roomId": "minotaur-room-a",
+          "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "roomRevision": 0,
+          "actorId": "a",
+          "itemId": "i",
+          "monsterId": "x",
+          "monsterInstanceId": "recheck-i011:monster:x:1",
+          "monsterProvider": "state.monsters",
+          "effectId": "recheck-i011:mc:1",
+          "phaseId": "one",
+          "startedAt": 0,
+          "expiresAt": 10000,
+          "readyAt": 30000,
+          "sanityBefore": 100,
+          "sanityAfter": 90,
+          "usesAfter": 1
+        }
+      ],
+      "archivedPhases": [],
+      "identities": [
+        {
+          "monsterId": "x",
+          "monsterInstanceId": "recheck-i011:monster:x:1",
+          "monsterProvider": "state.monsters"
+        }
+      ]
+    }
+  },
+  "invalid-clock-phase-mutation": {
+    "result": {
+      "error": "Stale or invalid prepare context"
+    },
+    "before": {
+      "version": 1,
+      "stateId": "recheck-i011",
+      "scenarioId": "isolated-contract",
+      "generation": 1,
+      "roomId": "minotaur-room-a",
+      "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "roomRevision": 0,
+      "runId": "review-run",
+      "phaseId": "one",
+      "phaseClosed": true,
+      "nextId": 2,
+      "effects": [],
+      "receipts": [
+        {
+          "commandId": "paid-one",
+          "signature": "authenticated-one",
+          "sourceId": "D227",
+          "sourceSha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+          "sourceRowSha256": "99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38",
+          "stateId": "recheck-i011",
+          "scenarioId": "isolated-contract",
+          "generation": 1,
+          "runId": "review-run",
+          "roomId": "minotaur-room-a",
+          "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "roomRevision": 0,
+          "actorId": "a",
+          "itemId": "i",
+          "monsterId": "x",
+          "monsterInstanceId": "recheck-i011:monster:x:1",
+          "monsterProvider": "state.monsters",
+          "effectId": "recheck-i011:mc:1",
+          "phaseId": "one",
+          "startedAt": 0,
+          "expiresAt": 10000,
+          "readyAt": 30000,
+          "sanityBefore": 100,
+          "sanityAfter": 90,
+          "usesAfter": 1
+        }
+      ],
+      "archivedPhases": [],
+      "identities": [
+        {
+          "monsterId": "x",
+          "monsterInstanceId": "recheck-i011:monster:x:1",
+          "monsterProvider": "state.monsters"
+        }
+      ]
+    },
+    "after": {
+      "version": 1,
+      "stateId": "recheck-i011",
+      "scenarioId": "isolated-contract",
+      "generation": 1,
+      "roomId": "minotaur-room-a",
+      "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "roomRevision": 0,
+      "runId": "review-run",
+      "phaseId": "one",
+      "phaseClosed": true,
+      "nextId": 2,
+      "effects": [],
+      "receipts": [
+        {
+          "commandId": "paid-one",
+          "signature": "authenticated-one",
+          "sourceId": "D227",
+          "sourceSha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+          "sourceRowSha256": "99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38",
+          "stateId": "recheck-i011",
+          "scenarioId": "isolated-contract",
+          "generation": 1,
+          "runId": "review-run",
+          "roomId": "minotaur-room-a",
+          "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "roomRevision": 0,
+          "actorId": "a",
+          "itemId": "i",
+          "monsterId": "x",
+          "monsterInstanceId": "recheck-i011:monster:x:1",
+          "monsterProvider": "state.monsters",
+          "effectId": "recheck-i011:mc:1",
+          "phaseId": "one",
+          "startedAt": 0,
+          "expiresAt": 10000,
+          "readyAt": 30000,
+          "sanityBefore": 100,
+          "sanityAfter": 90,
+          "usesAfter": 1
+        }
+      ],
+      "archivedPhases": [],
+      "identities": [
+        {
+          "monsterId": "x",
+          "monsterInstanceId": "recheck-i011:monster:x:1",
+          "monsterProvider": "state.monsters"
+        }
+      ]
+    }
+  },
+  "invalid-lifecycle-phase-mutation": {
+    "result": {
+      "error": "Monster-control runtime must be running"
+    },
+    "before": {
+      "version": 1,
+      "stateId": "recheck-i011",
+      "scenarioId": "isolated-contract",
+      "generation": 1,
+      "roomId": "minotaur-room-a",
+      "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "roomRevision": 0,
+      "runId": "review-run",
+      "phaseId": "one",
+      "phaseClosed": true,
+      "nextId": 2,
+      "effects": [],
+      "receipts": [
+        {
+          "commandId": "paid-one",
+          "signature": "authenticated-one",
+          "sourceId": "D227",
+          "sourceSha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+          "sourceRowSha256": "99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38",
+          "stateId": "recheck-i011",
+          "scenarioId": "isolated-contract",
+          "generation": 1,
+          "runId": "review-run",
+          "roomId": "minotaur-room-a",
+          "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "roomRevision": 0,
+          "actorId": "a",
+          "itemId": "i",
+          "monsterId": "x",
+          "monsterInstanceId": "recheck-i011:monster:x:1",
+          "monsterProvider": "state.monsters",
+          "effectId": "recheck-i011:mc:1",
+          "phaseId": "one",
+          "startedAt": 0,
+          "expiresAt": 10000,
+          "readyAt": 30000,
+          "sanityBefore": 100,
+          "sanityAfter": 90,
+          "usesAfter": 1
+        }
+      ],
+      "archivedPhases": [],
+      "identities": [
+        {
+          "monsterId": "x",
+          "monsterInstanceId": "recheck-i011:monster:x:1",
+          "monsterProvider": "state.monsters"
+        }
+      ]
+    },
+    "after": {
+      "version": 1,
+      "stateId": "recheck-i011",
+      "scenarioId": "isolated-contract",
+      "generation": 1,
+      "roomId": "minotaur-room-a",
+      "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "roomRevision": 0,
+      "runId": "review-run",
+      "phaseId": "one",
+      "phaseClosed": true,
+      "nextId": 2,
+      "effects": [],
+      "receipts": [
+        {
+          "commandId": "paid-one",
+          "signature": "authenticated-one",
+          "sourceId": "D227",
+          "sourceSha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+          "sourceRowSha256": "99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38",
+          "stateId": "recheck-i011",
+          "scenarioId": "isolated-contract",
+          "generation": 1,
+          "runId": "review-run",
+          "roomId": "minotaur-room-a",
+          "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "roomRevision": 0,
+          "actorId": "a",
+          "itemId": "i",
+          "monsterId": "x",
+          "monsterInstanceId": "recheck-i011:monster:x:1",
+          "monsterProvider": "state.monsters",
+          "effectId": "recheck-i011:mc:1",
+          "phaseId": "one",
+          "startedAt": 0,
+          "expiresAt": 10000,
+          "readyAt": 30000,
+          "sanityBefore": 100,
+          "sanityAfter": 90,
+          "usesAfter": 1
+        }
+      ],
+      "archivedPhases": [],
+      "identities": [
+        {
+          "monsterId": "x",
+          "monsterInstanceId": "recheck-i011:monster:x:1",
+          "monsterProvider": "state.monsters"
+        }
+      ]
+    }
+  },
+  "restored-expiry-tick-new-payment": {
+    "result": {
+      "committed": true,
+      "duplicate": false,
+      "receipt": {
+        "commandId": "new-paid",
+        "signature": "new-signed",
+        "sourceId": "D227",
+        "sourceSha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+        "sourceRowSha256": "99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38",
+        "stateId": "recheck-i011",
+        "scenarioId": "isolated-contract",
+        "generation": 1,
+        "runId": "review-run",
+        "roomId": "minotaur-room-a",
+        "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "roomRevision": 0,
+        "actorId": "a",
+        "itemId": "i",
+        "monsterId": "x",
+        "monsterInstanceId": "recheck-i011:monster:x:2",
+        "monsterProvider": "state.monsters",
+        "effectId": "recheck-i011:mc:2",
+        "phaseId": "one",
+        "startedAt": 30000,
+        "expiresAt": 40000,
+        "readyAt": 60000,
+        "sanityBefore": 90,
+        "sanityAfter": 80,
+        "usesAfter": 0
+      },
+      "event": {
+        "type": "monster-control-item-committed",
+        "actorId": "a",
+        "data": {
+          "sourceId": "D227",
+          "itemId": "i",
+          "monsterId": "x",
+          "effectId": "recheck-i011:mc:2",
+          "expiresAt": 40000
+        }
+      }
+    }
+  },
+  "restored-reset-same-phase-new-payment": {
+    "result": {
+      "committed": true,
+      "duplicate": false,
+      "receipt": {
+        "commandId": "new-paid",
+        "signature": "new-signed",
+        "sourceId": "D227",
+        "sourceSha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+        "sourceRowSha256": "99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38",
+        "stateId": "recheck-i011",
+        "scenarioId": "isolated-contract",
+        "generation": 1,
+        "runId": "review-run",
+        "roomId": "minotaur-room-a",
+        "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "roomRevision": 0,
+        "actorId": "a",
+        "itemId": "i",
+        "monsterId": "x",
+        "monsterInstanceId": "recheck-i011:monster:x:2",
+        "monsterProvider": "state.monsters",
+        "effectId": "recheck-i011:mc:2",
+        "phaseId": "one",
+        "startedAt": 30000,
+        "expiresAt": 40000,
+        "readyAt": 60000,
+        "sanityBefore": 90,
+        "sanityAfter": 80,
+        "usesAfter": 0
+      },
+      "event": {
+        "type": "monster-control-item-committed",
+        "actorId": "a",
+        "data": {
+          "sourceId": "D227",
+          "itemId": "i",
+          "monsterId": "x",
+          "effectId": "recheck-i011:mc:2",
+          "expiresAt": 40000
+        }
+      }
+    }
+  },
+  "restored-reset-transition-new-payment": {
+    "result": {
+      "committed": true,
+      "duplicate": false,
+      "receipt": {
+        "commandId": "new-paid",
+        "signature": "new-signed",
+        "sourceId": "D227",
+        "sourceSha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+        "sourceRowSha256": "99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38",
+        "stateId": "recheck-i011",
+        "scenarioId": "isolated-contract",
+        "generation": 1,
+        "runId": "review-run",
+        "roomId": "minotaur-room-a",
+        "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "roomRevision": 0,
+        "actorId": "a",
+        "itemId": "i",
+        "monsterId": "x",
+        "monsterInstanceId": "recheck-i011:monster:x:2",
+        "monsterProvider": "state.monsters",
+        "effectId": "recheck-i011:mc:2",
+        "phaseId": "two",
+        "startedAt": 30000,
+        "expiresAt": 40000,
+        "readyAt": 60000,
+        "sanityBefore": 90,
+        "sanityAfter": 80,
+        "usesAfter": 0
+      },
+      "event": {
+        "type": "monster-control-item-committed",
+        "actorId": "a",
+        "data": {
+          "sourceId": "D227",
+          "itemId": "i",
+          "monsterId": "x",
+          "effectId": "recheck-i011:mc:2",
+          "expiresAt": 40000
+        }
+      }
+    }
+  },
+  "copied-marker-new-payment": {
+    "result": {
+      "committed": true,
+      "duplicate": false,
+      "receipt": {
+        "commandId": "new-entity",
+        "signature": "new-entity-signature",
+        "sourceId": "D227",
+        "sourceSha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+        "sourceRowSha256": "99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38",
+        "stateId": "recheck-i011",
+        "scenarioId": "isolated-contract",
+        "generation": 1,
+        "runId": "review-run",
+        "roomId": "minotaur-room-a",
+        "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "roomRevision": 0,
+        "actorId": "a",
+        "itemId": "i",
+        "monsterId": "x",
+        "monsterInstanceId": "recheck-i011:monster:x:2",
+        "monsterProvider": "state.monsters",
+        "effectId": "recheck-i011:mc:2",
+        "phaseId": "one",
+        "startedAt": 30000,
+        "expiresAt": 40000,
+        "readyAt": 60000,
+        "sanityBefore": 90,
+        "sanityAfter": 80,
+        "usesAfter": 0
+      },
+      "event": {
+        "type": "monster-control-item-committed",
+        "actorId": "a",
+        "data": {
+          "sourceId": "D227",
+          "itemId": "i",
+          "monsterId": "x",
+          "effectId": "recheck-i011:mc:2",
+          "expiresAt": 40000
+        }
+      }
+    }
+  },
+  "increasing-paid-stock-history": {
+    "accepted": false,
+    "receipts": [
+      {
+        "startedAt": 0,
+        "usesAfter": 1
+      },
+      {
+        "startedAt": 30000,
+        "usesAfter": 2
+      }
+    ]
+  }
+}

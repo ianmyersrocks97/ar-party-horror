@@ -1,0 +1,985 @@
+{
+  "schema": "haunt-build/sol-h012-next-source-contract/1",
+  "recordedAt": "2026-11-29T01:17:19.636680+00:00",
+  "verdict": "READY_FOR_ISOLATED_H8_03_PER_RISE_WARNING_PRODUCER; H011_AUTHENTIC_FIRE_PROVIDER_SOURCE_INCOMPLETE; NO_PUBLIC_OR_FORMAL_PROMOTION",
+  "reviewer": {
+    "role": "Ian-assigned research sub-agent",
+    "provider": "Codex",
+    "model": "gpt-6.1-sol",
+    "reasoningEffort": "high",
+    "noDelegation": true,
+    "newApiSpend": false,
+    "routingEvidence": "ops/haunt-build/test_runs/hi-followup-20261128/next-h-source-routing.json",
+    "routingReconciliation": "Ruflo no-match coder 0.3 / opus heuristic was consulted before launch. User-assigned actual Sol/high retained. No fresh routing or provider fallback."
+  },
+  "workspace": {
+    "cwd": "C:\\AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "2bba17a20adccac409436ac72268fc9bd8286a9b",
+    "at": "2026-11-29T01:13:42.339408+00:00",
+    "actualRoot": "C:/AR-Party-Horror",
+    "requiredBranch": "build/haunt-full-roster-20261121",
+    "preflightBeforeWork": true,
+    "parentProject": "D:/ is stale and was not used as checkout",
+    "targetsFromContinuation": {
+      "preview": "http://127.0.0.1:3222/sandbox/content/",
+      "public": "https://mominc.online/download/haunt/"
+    },
+    "taskTarget": "Local source contract only; no live URL opened, restart, deploy, commit, branch switch, worktree or queue mutation."
+  },
+  "sourceManifest": {
+    "path": "gameplay-dev/full-roster-20261121/source-manifest.json",
+    "sha256": "1fbc989e1530fcd260d5e60dcb0dcc45d5756cdfd03de2fa1da165e6f9e21b27",
+    "expected": "1fbc989e1530fcd260d5e60dcb0dcc45d5756cdfd03de2fa1da165e6f9e21b27"
+  },
+  "catalogManifest": {
+    "path": "ops/haunt-build/catalog_manifest.json",
+    "sha256": "52ef590ec5594e00f474ba4f6e2956484248e7d6bf2276cb2bbf04f76fe4575b",
+    "warning": "Historical D:/ root/commit and DISCOVERED statuses are intake metadata. Current C:/ runtime implementation evidence below overrides absence inference. Registry presence does not prove a source entry."
+  },
+  "nextTask": {
+    "id": "H012 proposal (not a queue job claim)",
+    "canonicalSourceId": "H8-03",
+    "canonicalEntryIds": [
+      "haunt:H8-03",
+      "finale:H8-03"
+    ],
+    "entryBindings": [
+      {
+        "entryKey": "haunt:H8-03",
+        "sourceHash": "2b4f949e8dc1502509b02eb3887d7a80fd068066aa5bbadb8b24081b3375a853",
+        "status": "DISCOVERED"
+      },
+      {
+        "entryKey": "finale:H8-03",
+        "sourceHash": "2b4f949e8dc1502509b02eb3887d7a80fd068066aa5bbadb8b24081b3375a853",
+        "status": "DISCOVERED"
+      }
+    ],
+    "title": "Author a server-only per-rise Watchman warning producer with downed fallback",
+    "deliverable": "New independent module, source definition JSON and focused tests. Given an authoritative planned rise instant, produce a phase-bound warning at riseAt minus 5000ms, private to the designated Watchman; if that Watchman is downed, make the same impending-rise warning available to all session participants together. Do not advance, pause, damage or complete Flood gameplay.",
+    "readyWhy": "L02:358/360/362/363 supplies the recipient, exact five-second lead, downed fallback and no-pause rule. This bounded warning transformation needs no item stock, fire-contact lifetime, combat stun exception or guessed flood interval. Existing Flood already owns deadline/seal/DEV rise mechanics but explicitly lacks this warning producer.",
+    "sourceStatus": "DESIGN DRAFT as source header; do not call the five-second rule user-locked.",
+    "scopeComplete": "The per-rise warning rule can be implemented completely now for an explicitly assigned Watchman and a trusted planned rise. This is component readiness, not source completeness of the full Flood encounter.",
+    "productionBoundary": "A real automatic flood schedule and transport/UI subscribers do not exist. The new module must not label a caller-supplied test schedule physical/production proof, and cannot announce a warning five seconds before an immediate arbitrary DEV click retroactively.",
+    "notAnotherH011Fixture": "The author should implement the actual deterministic scheduling/recipient/outbox logic, not merely accept a client warning=true boolean or mint an unverifiable warning receipt. Explicit simulated server plans are sufficient for isolated tests; honest actual-runtime adoption remains root-owned."
+  },
+  "ownership": {
+    "thisTaskWritesOnly": [
+      "ops/haunt-build/reviews/sol-h012-next-source-contract-20261129.json",
+      "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/**"
+    ],
+    "proposedFutureExclusiveFiles": [
+      "gameplay-dev/minotaur-scene/sandbox/content/flood-rise-warning.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/flood-rise-warning.json",
+      "gameplay-dev/minotaur-scene/sandbox/content/flood-rise-warning.test.cjs"
+    ],
+    "futureFilesAbsentAtInspection": true,
+    "proposedFutureEvidenceOnly": [
+      "ops/haunt-build/reviews/h012-flood-warning-author.json",
+      "ops/haunt-build/test_runs/h012-flood-warning-author-20261129/**"
+    ],
+    "sharedFilesReadOnly": [
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/app.mjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/index.html",
+      "gameplay-dev/minotaur-scene/server.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs"
+    ],
+    "otherForbiddenWrites": [
+      "gameplay-dev/minotaur/**",
+      "host/**",
+      "phone/**",
+      "native trees",
+      "ops/haunt-build/continuation.json",
+      "ops/haunt-build/work_queue.jsonl",
+      "ops/haunt-build/queue.sqlite3",
+      "ops/haunt-build/catalog_manifest.json",
+      "all original source/review artifacts"
+    ],
+    "coordination": "Root owns P010 shared client/server and serializes integration. Terra owns monster-control-items.cjs/test. This contract has no dependency on their current candidate hashes and asks neither owner to stop. H-013-source-batch already reserves finale:H8-03 with haunt-handlers.cjs; root must split/revise that existing entry reservation before assigning this isolated lane. Do not create duplicate proof ownership or claim READY from this report.",
+    "queueEvidence": "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/queue-snapshot.json",
+    "relevantQueueRows": [
+      {
+        "id": "AUTO-655ee9320f71dcd25327",
+        "revision": "19266ee57fa0ef9a282f3d63773138e66f3d03388fe70d67cab084a49d2ae2ab",
+        "stream": "H",
+        "entries": "[\"haunt:H8-03\"]",
+        "deps": "[]",
+        "owned_paths": "[]",
+        "state": "DISCOVERED",
+        "owner": null,
+        "reason": "Bootstrap source entry; dependencies/ownership must be assigned before READY"
+      },
+      {
+        "id": "H-011-pharaoh-fire-contact",
+        "revision": "6f04f174942e47edd6aa656ffdc593b4edf026faeb70c3b97b82874be64b328b",
+        "stream": "H011fire",
+        "entries": "[\"finale:H8-02\"]",
+        "deps": "[]",
+        "owned_paths": "[\"gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.json\",\"gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.test.cjs\",\"ops/haunt-build/reviews/luna-pharaoh-fire-contact-author.json\"]",
+        "state": "REVIEW",
+        "owner": null,
+        "reason": "Sol bounded source-contract PASS on2bba17a:19/19 focused+158/158 independent. No actionable findings; no native COM84/UI/phone/fullH8/Grok acceptance. Next independent source route selection; producer gate remains."
+      },
+      {
+        "id": "H-013-source-batch",
+        "revision": "d601043ceab78a11c1fc13d1b29e2822679e9031d44f63090e72949a0ef77347",
+        "stream": "H",
+        "entries": "[\"finale:H8-03\"]",
+        "deps": "[\"C-contracts-v1\",\"H-001-objectives\"]",
+        "owned_paths": "[\"gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs\"]",
+        "state": "READY",
+        "owner": null,
+        "reason": "H8-02 split to bounded isolated H011 fire-contact candidate after current Sol source audit. H8-03 remains on original dependencies/ownership; no acceptance inferred."
+      }
+    ],
+    "observedH803EntryLocks": []
+  },
+  "implementationContract": {
+    "status": "Proposed API/ownership; no new gameplay implementation in this research task.",
+    "sourceFacts": [
+      "Each planned rise has a Watchman warning five seconds early (L02:358).",
+      "Warning is private and the Watchman must call it out (L02:358/360/363). Do not auto-broadcast while the Watchman is healthy.",
+      "If the Watchman is downed, warn all players at once and keep the timer moving (L02:358/362).",
+      "Flood has no monster HP or stun (L02:359). Warning never suppresses a boss, seals an entrance or satisfies all-living high-room escape."
+    ],
+    "bindingPreconditions": [
+      "Bind from server-only code to exact current runtime state, RUNNING H8-03 phase/run/generation and canonical room/layout/revision. Existing public ID is H8-03.high-water; record canonical source ID H8-03 separately. No changes to shared runtime schema are authorized here.",
+      "Require explicit current phase participant identities and one server-designated Watchman actor identity. Watchman is the source role, not an inferred profession number or M-42 item. Preserve source M-42 label only as provenance.",
+      "Require a trusted monotonic safe nonnegative millisecond clock. Bind clock/state/room/phase and actor objects by identity, not matching copied JSON IDs. Revalidate after clock callbacks before changing private outbox.",
+      "Require an authoritative server plan with unique rise identity, exact target room/node identity and absolute riseAt. Refuse a client plan or an already-too-late initial plan. Initial scheduling needs at least 5000ms lead; riseAt minus 5000 must be safe. No default rise interval, room sequence, rise damage or new overall deadline.",
+      "Future integration must provide canonical room identity and explicit actor status mapping (existing content runtime uses health<=0 for downed). Do not invent a physicalRoomId field on shared player state or rely on node equality as physical-device proof."
+    ],
+    "proposedApi": [
+      {
+        "signature": "bindPhase(runtime, serverSpec) -> opaque producer",
+        "effect": "Bind and validate the above context. Keep authority/outbox in private WeakMap storage. This is never exported through world payload/RPC. Module imports existing source/room contracts read-only or uses explicit immutable binding descriptors in isolated tests."
+      },
+      {
+        "signature": "producer.planRise(serverRiseSpec) -> opaque rise token",
+        "effect": "Stage a unique trusted pending rise with riseAt, warningAt=riseAt-5000 and target identity. Exact retry returns same token; changed reuse rejects. This plans a warning for an externally owned rise; it does not implement flood cadence or mutate its deadline. JSON copies cannot mint authority."
+      },
+      {
+        "signature": "producer.advance() -> frozen internal result",
+        "effect": "Sample time/current phase/status, stage due warnings once per rise. At warningAt, healthy Watchman receives private warning. A downed Watchman routes to all bound phase participants together, including the Watchman. This describes a server audience, not proof that disconnected clients received packets. Do not silently drop required participant IDs due to disconnection."
+      },
+      {
+        "signature": "producer.projectFor(authenticatedViewerId) -> private warning descriptors",
+        "effect": "Read-only projection of staged due warnings for that exact current member. Outsiders/spectators/anonymous public snapshots get no private rise schedule, Watchman identity or capability tokens. A healthy non-Watchman gets no early warning until the source downed fallback occurs. No rt.event/public event call carries the private warning."
+      },
+      {
+        "signature": "producer.cancelRise(token) / invalidatePhase()",
+        "effect": "Server cancel removes a future plan; STOP/lifecycle exit/phase/run/generation/room or actor identity replacement invalidates authority. No live warning/schedule capabilities survive checkpoint serialization or process restore. Recovery/rebinding of a future schedule is a later root-owned integration contract."
+      }
+    ],
+    "timeBoundaries": {
+      "leadMs": 5000,
+      "warningDueAt": "riseAt-5000",
+      "beforeWarning": "At warningAt-1, no warning is visible to any actor.",
+      "exactWarning": "At warningAt, expose exactly one private warning, or one shared fallback audience if downed.",
+      "repeatAndLate": "Repeated advance/project cannot duplicate receipt identities. If sampled late within [warningAt,riseAt), record actual observedAt and lateByMs honestly; never claim an exact five-second delivery. Scheduling lateness is diagnostics, not a timer extension.",
+      "atRise": "At now>=riseAt do not issue a fresh warning or retroactively fake a lead. Mark missed if not delivered, end the impending warning. The module returns metadata; the external flood owner decides/executes the actual rise.",
+      "downedAfterPrivate": "While a rise is still pending, first observed transition to downed makes that same warning available to all at that instant without changing riseAt, overall deadline or granting a fresh five seconds. This is an explicit implementation reading of the unconditional downed fallback, not a newly sourced extra lead time. Revive cannot erase knowledge already broadcast.",
+      "invalidTime": "Reject backward, nonfinite, unsafe, overflow or changed-clock/state observations with no partial warning. A callback that changes context must fail before staging.",
+      "unspecified": "Disconnect-only/dead/flipped/reassignment/unknown Watchman policy is not supplied by this source. Do not invent automatic reassignment or make disconnected equal downed. Bound author scope is one designated living Watchman plus explicit downed status; unsupported role state reports policy-unset and never pauses/reschedules Flood."
+    },
+    "effectsAndAtomicity": "Private deterministic per-rise outbox only: frozen descriptors carry canonical source/hash, run/phase/generation, riseId, target, scheduledWarningAt, riseAt, actualObservedAt, audience mode and dedupe identity. Stage a complete validated outbox record before response construction. No resource reservation/cost, stock, Health/Sanity, seal damage, global COMPLETE, campaign advancement, public callback or network send in this module. Repeated reads do not advance time or fabricate receipt proof. A future transport failure can retry stable outbox identities; no assertion of delivery success until transport exists.",
+    "explicitDependencies": [
+      {
+        "dependency": "Authoritative future rise schedule and Watchman assignment",
+        "neededFor": "Live adoption",
+        "currentEvidence": "Existing extra-haunts action flood-rise is an immediate simulated command, not a future schedule. The source does not quantify the cadence.",
+        "authorNow": "Tests provide explicit server-owned schedules, with chosen times labeled fixtures. New module derives only five-second warning relation."
+      },
+      {
+        "dependency": "Current participant/downed status and phase identity",
+        "neededFor": "Both isolated module and later integration",
+        "currentEvidence": "ContentRuntime players carry connected/health/id and scenario lifecycle; new isolated binding can consume snapshots without editing those fields."
+      },
+      {
+        "dependency": "Private authenticated snapshot/transport subscriber",
+        "neededFor": "Live display/phone delivery",
+        "currentEvidence": "No Flood warning field/consumer exists. Root later integrates projectFor into an authenticated viewer projection; never plain public events."
+      },
+      {
+        "dependency": "Root entry ownership reconciliation",
+        "neededFor": "Dispatch/integration",
+        "currentEvidence": "H-013-source-batch retains finale:H8-03; this report does not mutate it."
+      }
+    ],
+    "sourceBlockersForSelectedSlice": [],
+    "sourceBlockersOutsideSlice": [
+      "Automatic rise spacing and room order are not quantified by L02:358; default 180s/240s is the overall DRAFT timer, not a rise interval.",
+      "Watchman selection/reassignment and disconnect/dead/flipped routing policy remain unspecified. They are not required to implement the explicitly bounded healthy/downed role behavior.",
+      "Overall Flood implementation/phone/full-haunt acceptance remains pending; this warning producer cannot promote finale:H8-03."
+    ]
+  },
+  "requiredAuthorTests": [
+    "Both canonical room layouts, server plan riseAt=10000: now4999 no warnings; now5000 private Watchman warning; other actor/public/outsider projections contain no schedule or role leakage; now9999 pending; now10000 no fresh warning.",
+    "Downed before due: all bound participants receive same warning identity at5000; no private-only leak. Downed after private at6000: fallback visible to party at6000 with unchanged riseAt10000 and unchanged external deadline. Repeated calls/revive cannot duplicate or retract shared warning.",
+    "No plan/no Watchman/no explicit phase mapping reject; arbitrary client flags, forged/cloned tokens, another rise/target/room/phase/state/actor/clock identity, changed payload under same riseId reject. Future plans for different rises stay separate.",
+    "Initial lead <5000 rejects rather than silently shifting rise. Late callback records actual lateness or missed status, never counterfeit five-second proof. No arbitrary grace, pause or reschedule on down/disconnect. Wrong input clock, backward/nonfinite/unsafe time and context-mutating clock callback leave no staged record.",
+    "STOP/reset/new phase/generation/room/replaced runtime and serialization/restore invalidate transient producer and pending tokens. A JSON schedule clone from a client cannot rebind or bypass server role ownership.",
+    "Warning and fallback do not mutate objective deadlineAt/remainingMs/rises/sealHealth, party resources, events, catalog or lifecycle; the existing Flood independent rules remain unchanged. No global finish or transport-delivery claim.",
+    "Production adapter is explicitly absent: immediate DEV flood-rise cannot retroactively satisfy early-warning acceptance. Fixture scheduled times remain labeled simulated in evidence."
+  ],
+  "futureCommandContract": {
+    "cwd": "C:/AR-Party-Horror",
+    "preflight": [
+      "git branch --show-current",
+      "git rev-parse HEAD"
+    ],
+    "authorFocused": [
+      "C:/Program Files/nodejs/node.exe",
+      "--test",
+      "gameplay-dev/minotaur-scene/sandbox/content/flood-rise-warning.test.cjs"
+    ],
+    "affectedRegression": [
+      "C:/Program Files/nodejs/node.exe",
+      "--test",
+      "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.test.cjs"
+    ],
+    "scope": "Pure clock-injected isolated tests, no persistent server. Evidence and TEMP/TMP, if needed, confined to the author-owned evidence directory. Root integration review is separate; no broad suites requested."
+  },
+  "reconciliation": [
+    {
+      "id": "H011 / H8-02 / COM-84",
+      "entryBindings": [
+        {
+          "entryKey": "haunt:H8-02",
+          "sourceHash": "e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b",
+          "status": "DISCOVERED"
+        },
+        {
+          "entryKey": "finale:H8-02",
+          "sourceHash": "e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b",
+          "status": "DISCOVERED"
+        },
+        {
+          "entryKey": "item:COM-84",
+          "sourceHash": "6db5c3bc05b850a0878b03885cb611bf1942fd7b60c7ffbf9a0b2b943a5f131a",
+          "status": "SPEC_BLOCKED"
+        }
+      ],
+      "decision": "SKIP_AUTHENTIC_FIRE_PROVIDER_FOR_NOW; RETAIN_BOUNDED_PASS",
+      "completedReview": {
+        "path": "ops/haunt-build/reviews/sol-h011-fire-recheck-20261128.json",
+        "sha256": "58c5ac77159ccb8432f28be7d5655e84920ad52ce97bcd4b80a26c06d7844108",
+        "verdict": "BOUNDED_PASS_ISOLATED_SOURCE_CONTRACT_RECHECK",
+        "moduleTests": {
+          "tests": 19,
+          "pass": 19,
+          "fail": 0
+        },
+        "independent": {
+          "total": 158,
+          "pass": 158,
+          "fail": 0
+        }
+      },
+      "exactPriorContract": {
+        "path": "ops/haunt-build/reviews/sol-h011-resume-source-contract-20261128.json",
+        "sha256": "c864738bd59a85bc1d2aeed2e1b73b24ddd380cb2a85530539cc701a77939cf9"
+      },
+      "actualImplementation": "pharaoh-fire-contact.cjs/.json explicitly requires simulated fixture, opaque same-sample COM-84 action/resource/contact tokens. It is not imported by runtime.cjs; COM-84 absent catalog itemTypes. Source review correctly passes only this isolated authority. Current19 module tests rerun passed.",
+      "sourceCompleteParts": "ASSETS196/204 names common Fire Torch. LOCKS317 locks C15 COM-84 choice, rejecting candle substitution. L11:232 gives SLASH-MED swing1.0x, burning-stick10damage,3uses(+1/level), light+10Sanity/30s, fire-hammer ingredient, dousing via Holy Water; numeric row data are DRAFT. Generic L11:41 describes slash beats and motion, not torch-to-Pharaoh contact duration.",
+      "exactMissingForAuthenticCurrentContact": [
+        "No sourced torch swing-to-current-target contact interval/impact lifetime or geometry input binding; SLASH-MED1.0x and three beats do not supply milliseconds.",
+        "No torch-specific cooldown/equip/contact cancellation and resource transaction protocol proving authorized current contact from an actual owned item. An absent cooldown must not become a silent zero cooldown.",
+        "L02:358/363 requires three current simultaneous fire users, but supplies no grace/overlap tolerance/continuous burn hold. Historical hits, light, mere equip, candleD03/D65/D203 and Fire Hammer DOT10s cannot fill that gap.",
+        "Solo L02:364 says two players at once while solo; no one-actor/two-torches/NPC reinterpretation."
+      ],
+      "assessment": "An isolated resource or discrete swing component could use DRAFT10damage/3uses as scoped source data, but current item rows do not define a source-faithful authenticated simultaneous current-fire producer. Do not relabel sampled fixture eligibility as production or invent a contact lease. Broader COM-84 SPEC_BLOCKED index is overly name-only relative to L11, yet neither detailed row nor registry status authorizes missing contact semantics.",
+      "sourceRefs": [
+        {
+          "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+          "wholeFileSha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+          "rows": [
+            {
+              "line": 357,
+              "utf8RowSha256": "5993bad62bec09a9c3cbb55c5db745d951f0a0484bc85a571f30ab1a3c44f644"
+            },
+            {
+              "line": 358,
+              "utf8RowSha256": "1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848"
+            },
+            {
+              "line": 359,
+              "utf8RowSha256": "b8b69ac7703074ea89977106d61895b6033da80def0e4ce496cc5ed60ea928ef"
+            },
+            {
+              "line": 360,
+              "utf8RowSha256": "1b547e12904604d348de219bb980cd8cdf444dbbaca7a04c250790862220dd20"
+            },
+            {
+              "line": 363,
+              "utf8RowSha256": "ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7"
+            },
+            {
+              "line": 364,
+              "utf8RowSha256": "a2a26a7aac864ac0cb53b26de9cfd4594ef61b032c3f7e9d9cca5569f2ea6a91"
+            }
+          ]
+        },
+        {
+          "path": "sim/part2/hidden_files/gap-lane-11-animation-authoring-fleshed-20261110.md",
+          "wholeFileSha256": "e1f5628ada691f99fc625ac7ec0fd85619fe04bf5a95a28cbccdb45ee2b89b69",
+          "rows": [
+            {
+              "line": 3,
+              "utf8RowSha256": "3330fff776c14abd69a7a2efcaee7ea300bd0bac756ab0788e82783513748886"
+            },
+            {
+              "line": 13,
+              "utf8RowSha256": "f9faa533dd8802c88e6ab47bd2d4e22b3f3d963697eeb18684c182c9b3178e2a"
+            },
+            {
+              "line": 41,
+              "utf8RowSha256": "2c300156d1aa6c9c6992c7de26fb622050b1cfec70a9e754eb6440cd34a3e977"
+            },
+            {
+              "line": 57,
+              "utf8RowSha256": "90bc31dc753c0924e53fce9cc0f1f39b44221af45e7534590d0168a10528402c"
+            },
+            {
+              "line": 232,
+              "utf8RowSha256": "0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7"
+            }
+          ]
+        },
+        {
+          "path": "sim/part2/hidden_files/decisions-20261110-user-locks.md",
+          "wholeFileSha256": "6774c3c0a11b58d4470d70a093b4c0475baaab90cf8cb2f20e0e7e637a023d6b",
+          "rows": [
+            {
+              "line": 317,
+              "utf8RowSha256": "b626ac152aa558bd0bd7dd8d51c3e226679affb6bdb25865ddbd370bed0309b9"
+            }
+          ]
+        },
+        {
+          "path": "gameplay-dev/full-roster-20261121/Horror Assets Full List.md",
+          "wholeFileSha256": "fd255894ee376fda6a69d94927a91e7e6d4d41ffc4da36f941c9123a094d95cf",
+          "rows": [
+            {
+              "line": 196,
+              "utf8RowSha256": "aefcd6f76f51b7c3ca0c968dac58b33d131a2eb93483a6d13cacb702f24fb4af"
+            },
+            {
+              "line": 204,
+              "utf8RowSha256": "d21db270bf82c295f4cca491251b7d4f532e5cea362a41674ba3b71ab21f4242"
+            }
+          ]
+        },
+        {
+          "path": "sim/part2/hidden_files/gap-lane-17-small-locks-bundle-20261110.md",
+          "wholeFileSha256": "ee3a38ac72acfa1f9f85a0e5e5d4401ee5004031b8d48e5a2e828fea7741d94c",
+          "rows": [
+            {
+              "line": 401,
+              "utf8RowSha256": "0b857e2d7cdc25154faa72e224a97179538e61339787a6ef4892fc8a3b18532e"
+            },
+            {
+              "line": 402,
+              "utf8RowSha256": "eed6ccd4927e61576c4d06ec7dbb70b07042ef2b559d5ade15787dc1dc9abb7e"
+            },
+            {
+              "line": 403,
+              "utf8RowSha256": "cc2a27696927064695be7103d03df3f03df8d0300568cd9b65d2df4e6db77442"
+            },
+            {
+              "line": 404,
+              "utf8RowSha256": "879ffa825924fc8a65af1e4c4d9f57c93f711735feb359bd476fe434180f7b44"
+            }
+          ]
+        },
+        {
+          "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+          "wholeFileSha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+          "rows": [
+            {
+              "line": 62,
+              "utf8RowSha256": "5e29ec82c9e9a8ee80699573cf9e1cad639fee617c8963236e3efae059b23d28"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "H0 / new Minotaur",
+      "decision": "DO_NOT_REDO_SOLVED_THREAD_OR_TRIBUTE_DIRECTOR",
+      "evidence": "Current gameplay-dev/minotaur/haunt.js identifies campaign.tribute-is-due.draft, ten true tributes plus thread; five-second lay, down/revive/checkpoint and attack consumers exist. Current25 P1 tests passed as part of123. L07:477/479/484 separates source H0 all-living exit/three-falls from Tribute Is Due. New director OPEN10s fell is not a source lock for H0/H10/H8.",
+      "sourceRefs": [
+        {
+          "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+          "wholeFileSha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+          "rows": [
+            {
+              "line": 269,
+              "utf8RowSha256": "e2527bae4ef932138d2d6500295e72e703b23a11139b2d101f6e9ad045d16ee1"
+            },
+            {
+              "line": 270,
+              "utf8RowSha256": "b7a383aceefa999a8c7041b6b9611be83295515a3ba522dc23a841f19627f8b7"
+            },
+            {
+              "line": 271,
+              "utf8RowSha256": "2b458abba54355d31574584f4fbcbd5fa58d2dc91f3d7cc99e22b3835bd86680"
+            },
+            {
+              "line": 272,
+              "utf8RowSha256": "ea1adc504257de397108a089a8258764529c055f6964fac423d68e9a56d7be55"
+            },
+            {
+              "line": 275,
+              "utf8RowSha256": "9a007153364ad83add350ef36490d5493e2afa5aca75bc30ee4f5ad687e6410c"
+            },
+            {
+              "line": 276,
+              "utf8RowSha256": "5be5d5054fc06ed34499f9981d6e0c8674ea6042a1c591ebcc5ab84df949eb05"
+            }
+          ]
+        },
+        {
+          "path": "sim/part2/hidden_files/gap-lane-07-haunt-recipe-minotaur-fleshed-20261110.md",
+          "wholeFileSha256": "9c2f5afa1502c37cb264eacd75da6ca94f0549dd3d5938292510a3dcfed99052",
+          "rows": [
+            {
+              "line": 145,
+              "utf8RowSha256": "01e6c06d7268eb7064d480ce01b634ced56bad4ef7338e9fe35f9861044dca63"
+            },
+            {
+              "line": 146,
+              "utf8RowSha256": "db5e707f12286612c565080a87d197541ce153702bd055f36d35381c447cd826"
+            },
+            {
+              "line": 147,
+              "utf8RowSha256": "dabf7abaa9f26f4ba9c580432bd1ca6f50191be672700cea47168a08dc71a985"
+            },
+            {
+              "line": 148,
+              "utf8RowSha256": "274ab93710df3a55680faad006fc9c441f2b856a5b68289778191b3604c59c5b"
+            },
+            {
+              "line": 151,
+              "utf8RowSha256": "c28a40df24500057d6eba2f851a20867e8769d65ade3b253fd08e8750c286ea2"
+            },
+            {
+              "line": 477,
+              "utf8RowSha256": "38dabb55578103b21c337094598dff5ac96f2ca91fad30e4a5857ecc0ee12ad8"
+            },
+            {
+              "line": 479,
+              "utf8RowSha256": "0fec69584904eccf0eb322917757acd041f74f65244c8a86d1c719778d1b36db"
+            },
+            {
+              "line": 484,
+              "utf8RowSha256": "459b11b4c46ab0824411cdfef3b28d11729d906d8abb8560afa1a0668c70c434"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "H6-01 Dracula",
+      "decision": "BOUNDED_MIRROR_ROUTE_IMPLEMENTED_DO_NOT_RESELECT",
+      "evidence": "dracula-mirror-ritual.cjs + dracula-mirror-runtime.cjs already own actual paid D02/D01 contributions, vertical2s, private result, command retry and checkpoint validation. Real-command suite14/14; constrained followup12/12. DRAFT20-minute dawn/full encounter remains outside this route. DISCOVERED manifest is not absence proof.",
+      "sourceRefs": [
+        {
+          "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+          "wholeFileSha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+          "rows": [
+            {
+              "line": 335,
+              "utf8RowSha256": "202ea164e067352287669b2f9ade610419da7ed12de142f4880790f003ba2806"
+            },
+            {
+              "line": 336,
+              "utf8RowSha256": "3be6f415e83fbcea9f0b31cb4b8f79035c895976d3d37335d3c72d70c8a318ef"
+            },
+            {
+              "line": 338,
+              "utf8RowSha256": "31948377d641f97d1ef286285210085baea15bd6d9429d3a699b306b54549faf"
+            },
+            {
+              "line": 341,
+              "utf8RowSha256": "6123e432f810368ea6380abff10179c170435d25e339ca4477a226b78eb256b3"
+            }
+          ]
+        },
+        {
+          "path": "sim/part2/hidden_files/gap-lane-11-animation-authoring-fleshed-20261110.md",
+          "wholeFileSha256": "e1f5628ada691f99fc625ac7ec0fd85619fe04bf5a95a28cbccdb45ee2b89b69",
+          "rows": [
+            {
+              "line": 41,
+              "utf8RowSha256": "2c300156d1aa6c9c6992c7de26fb622050b1cfec70a9e754eb6440cd34a3e977"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C006 / H10-02",
+      "entryBindings": [
+        {
+          "entryKey": "haunt:H10-02",
+          "sourceHash": "aa00f44a4647c749cc75bdd5bd6c57124c7216d02fa436ed5750d13efd76d1f3",
+          "status": "DISCOVERED"
+        },
+        {
+          "entryKey": "finale:H10-02",
+          "sourceHash": "aa00f44a4647c749cc75bdd5bd6c57124c7216d02fa436ed5750d13efd76d1f3",
+          "status": "DISCOVERED"
+        }
+      ],
+      "decision": "ACTUAL_AUTHENTICATED_CAPTURE_DOWN_ARRIVAL_PRODUCERS_STILL_MISSING",
+      "evidence": "Hooks.capture accepts monsterId+adjacency and returns {action,monsterId,applied}; world-runtime routes DEV capture directly. Probe confirms absence of volumeDown,captureType,captureContext,receiptId,capturedAt,arrivalId. It does not attest Android down, arrival, phone input or capture type. Photographer T3 Proof consumer remains absent. robot-haunts requires exact context identity, PHOTO/SOUND, volumeDown true, target android-proof, observed capture time, live down callbacks and matching arrival/vent/hold identities. robot-catalog filters H10-02; robot-runtime binds only H10-03 D261 producer.",
+      "missingPerId": [
+        "Qualifying player third call, actual mimic copy and current Android arrival (source phrase/lore undefined).",
+        "Authenticated hardware Volume DOWN/type and one-use capture receipt for that exact actor,target,arrival,captureContext/time. C006 monster-in-frame DEV event is insufficient.",
+        "Current Android-down observation at capture, core-pull and commit; vent-cut must coincide with trusted arrival instant.",
+        "No source numeric vent-cut/shutdown overlap duration; do not adopt45s segment as an input window. Solo multi-role orchestration and faster-return amount remain partial."
+      ],
+      "sourceVsImplementation": "Source authentic input requirements are explicit; missing capture/down/arrival bindings are runtime dependencies. Call content, overlap duration and return-speed amount are source-unset. Existing producer is evidence-only simulated shutdown step, not a whole-haunt win.",
+      "sourceRefs": [
+        {
+          "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+          "wholeFileSha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+          "rows": [
+            {
+              "line": 380,
+              "utf8RowSha256": "b9837a41828474425c303e609f92dbcc4e354dbb3409a34212dea1650a923822"
+            },
+            {
+              "line": 381,
+              "utf8RowSha256": "18bcf8e75ccde805ca460a4d7854cb39104ede875b58fda4a1e71194d6c3879f"
+            },
+            {
+              "line": 382,
+              "utf8RowSha256": "2223a04207045e7e63f0f3f11a26757a8cce6fcd3adb44ee0a7e0166fea302e1"
+            },
+            {
+              "line": 383,
+              "utf8RowSha256": "2fbd19a62192a9c0ba62baec3a937c88e07e2eabad2037bf2f01afc51785787c"
+            },
+            {
+              "line": 386,
+              "utf8RowSha256": "6e0935717041a67cd4ac6339d7e2ec055eb2e1d0485a245d5eb5612d56bf51e7"
+            },
+            {
+              "line": 387,
+              "utf8RowSha256": "2af6481d775c93e182f426c128ba93f7892e5a209f9cf76fcf40ef0e2349d155"
+            },
+            {
+              "line": 415,
+              "utf8RowSha256": "6a19e205998d6ba3a722ac367b0a61bd925c24639ba15deae3988cc81733d206"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "H10-03",
+      "entryBindings": [
+        {
+          "entryKey": "haunt:H10-03",
+          "sourceHash": "a7b500333f55935f95bc8922dfc62336fce5ea8ed643cd9565351f715d536a29",
+          "status": "DISCOVERED"
+        },
+        {
+          "entryKey": "finale:H10-03",
+          "sourceHash": "a7b500333f55935f95bc8922dfc62336fce5ea8ed643cd9565351f715d536a29",
+          "status": "DISCOVERED"
+        }
+      ],
+      "decision": "GENERIC_3S_CORE_HOLD_CONFLICT_UNRESOLVED; OPTIONAL_D261_ALREADY_IMPLEMENTED",
+      "evidence": "robot-haunt-definitions parameters have locked shared stun2000ms, coreHold3000ms, coreHoldAcrossFalls=null. Current robot source/runtime tests and independent parameter probe retain this boundary. Optional D261 actual lab consumer has its own sourced10s shutdown; it does not extend every generic fall, auto-remove a word or settle carry-between-falls.",
+      "sourceBlocker": "L02:21 shared USER-LOCKED50damage/5s ->2s stun versus L02:381/383/386 hold core3s while down. No source rule allows carrying across falls, stacking stuns, 3s extension or importing Minotaur OPEN10s. Preserve blocked generic route.",
+      "sourceRefs": [
+        {
+          "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+          "wholeFileSha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+          "rows": [
+            {
+              "line": 21,
+              "utf8RowSha256": "70efc2203701c3c753299b13681064dd631a09544bc46df56048c2051114df31"
+            },
+            {
+              "line": 87,
+              "utf8RowSha256": "5eb8ab69d1adb82850371418f2a66697d7a86aec7c4291ce6cf81cc788269f0b"
+            },
+            {
+              "line": 381,
+              "utf8RowSha256": "18bcf8e75ccde805ca460a4d7854cb39104ede875b58fda4a1e71194d6c3879f"
+            },
+            {
+              "line": 383,
+              "utf8RowSha256": "2fbd19a62192a9c0ba62baec3a937c88e07e2eabad2037bf2f01afc51785787c"
+            },
+            {
+              "line": 386,
+              "utf8RowSha256": "6e0935717041a67cd4ac6339d7e2ec055eb2e1d0485a245d5eb5612d56bf51e7"
+            },
+            {
+              "line": 387,
+              "utf8RowSha256": "2af6481d775c93e182f426c128ba93f7892e5a209f9cf76fcf40ef0e2349d155"
+            }
+          ]
+        },
+        {
+          "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+          "wholeFileSha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+          "rows": [
+            {
+              "line": 210,
+              "utf8RowSha256": "2ab0e15b979d15c650d57c418e7e5de6090311866be6bbc6697703b214b2b0e7"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "H6-02",
+      "decision": "DO_NOT_DUPLICATE_EXISTING_LIGHT_COUNTER",
+      "evidence": "catalog/runtime already implement vent light holds, progress and scream-reset. L02:336/338/341/342 supplies3sx3 party and2sx3 solo. Complete bat-swarm/physical-light encounter remains separate; warning module does not reuse this source timer.",
+      "sourceRefs": [
+        {
+          "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+          "wholeFileSha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+          "rows": [
+            {
+              "line": 336,
+              "utf8RowSha256": "3be6f415e83fbcea9f0b31cb4b8f79035c895976d3d37335d3c72d70c8a318ef"
+            },
+            {
+              "line": 338,
+              "utf8RowSha256": "31948377d641f97d1ef286285210085baea15bd6d9429d3a699b306b54549faf"
+            },
+            {
+              "line": 341,
+              "utf8RowSha256": "6123e432f810368ea6380abff10179c170435d25e339ca4477a226b78eb256b3"
+            },
+            {
+              "line": 342,
+              "utf8RowSha256": "dec5f475f8dba54462cd879f09ccecb04577463e35a04fa636de26d2ef1d5e57"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "H1-02",
+      "decision": "INDEPENDENT_OFFERING_PRODUCER_POSSIBLE_BUT_NOT_SELECTED_OVER_WARNING",
+      "entryBindings": [
+        {
+          "entryKey": "haunt:H1-02",
+          "sourceHash": "2a6cb3aa7b38f81ea5a5a3eba14d3e77520ac36741ed6c935ac53bed71bd09c2",
+          "status": "DISCOVERED"
+        },
+        {
+          "entryKey": "finale:H1-02",
+          "sourceHash": "2a6cb3aa7b38f81ea5a5a3eba14d3e77520ac36741ed6c935ac53bed71bd09c2",
+          "status": "DISCOVERED"
+        }
+      ],
+      "eligibleAlternative": "Three unique burial offerings each placed at its assigned anchor can yield BURIAL_OFFERINGS_PLACED descriptor in new burial-offering-placement files; no witness, delivery time, D-number or full-finale win invented. It needs explicit server item/anchor mappings and actual placement authority.",
+      "wholeRouteBlocker": "L02:234 calls3offerings a win, while281/282/286 describe3s wipe inside generic2s fall. Relationship alternative/phase/skin and timing are not resolved. Do not reject the independent placement clause solely because full finale is unresolved.",
+      "sourceRefs": [
+        {
+          "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+          "wholeFileSha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+          "rows": [
+            {
+              "line": 21,
+              "utf8RowSha256": "70efc2203701c3c753299b13681064dd631a09544bc46df56048c2051114df31"
+            },
+            {
+              "line": 234,
+              "utf8RowSha256": "e241a827c99111368325cf817a43b79011e0117692486f19649885e17b18a045"
+            },
+            {
+              "line": 280,
+              "utf8RowSha256": "334f564ae16d7ea0ac890d16b2ef696cb3d065fe15c5bb5ba02e7f4bce2d4589"
+            },
+            {
+              "line": 281,
+              "utf8RowSha256": "f6f4df63c03959a661fc837769674368f6e5c6bc516278f4e908f97ba2141708"
+            },
+            {
+              "line": 282,
+              "utf8RowSha256": "d1ae516e444c6ee17e53a2cf84b744cba889efdf6c42dc010c5c1ab94024437c"
+            },
+            {
+              "line": 286,
+              "utf8RowSha256": "72c167e69bd6bd3cf8817bbb325d98a02e755fe48a2fc8246ec58accdf41826a"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "H7-03 / H8-01",
+      "decision": "FULL_WIPE_ROUTES_NOT_SELECTED_DUE_PER_ID_TIMING",
+      "evidence": "H7-03 L02:347/352 requires3s word wipe while down with different striker/wiper; H8-01 L02:358/359 requires3s wipe within threshold fall and three recoveries fail. Shared2s stun cannot contain3s. Golem trigger remains explicitly undecided in L02 section6.",
+      "independentSmallClauses": "H7-03 three anchor-web cuts or H8-01 exact recovery-count descriptor remain possible components once their trusted events are provided. No blanket all-remaining-blocked assertion.",
+      "sourceRefs": [
+        {
+          "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+          "wholeFileSha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+          "rows": [
+            {
+              "line": 21,
+              "utf8RowSha256": "70efc2203701c3c753299b13681064dd631a09544bc46df56048c2051114df31"
+            },
+            {
+              "line": 347,
+              "utf8RowSha256": "2b07934aed879c16ea9de9d2c5ef32e72e6a59c6b741b7befd227a004f6c708f"
+            },
+            {
+              "line": 348,
+              "utf8RowSha256": "32fe7db88d69421b1cccef7eef04440b16cc246c722ebc1ca031b65f6f443648"
+            },
+            {
+              "line": 352,
+              "utf8RowSha256": "8c3824eb8f7827bbced25be8123075f7aa1d104d7835d749d7bbd49f750de454"
+            },
+            {
+              "line": 357,
+              "utf8RowSha256": "5993bad62bec09a9c3cbb55c5db745d951f0a0484bc85a571f30ab1a3c44f644"
+            },
+            {
+              "line": 358,
+              "utf8RowSha256": "1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848"
+            },
+            {
+              "line": 359,
+              "utf8RowSha256": "b8b69ac7703074ea89977106d61895b6033da80def0e4ce496cc5ed60ea928ef"
+            },
+            {
+              "line": 422,
+              "utf8RowSha256": "6fbde2ca1eec19c4cd78b174937f46d9491f0ae53197e75c786d467b0561c58e"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "H8-03",
+      "decision": "SELECT_MISSING_WARNING_COMPONENT_PRESERVE_EXISTING_FLOOD",
+      "evidence": "extra-haunts.start computes high room/deadline; tick decrements remainingMs and checks seal/all-living; action flood-rise increments simulated rises and damages seal immediately. Source/limits explicitly say Watchman private warnings and automatic flooding are absent. New probe confirms no automatic rises at5000ms, no warning on DEV rise, and unchanged deadline after downing an actor in both layouts.",
+      "sourceRefs": [
+        {
+          "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+          "wholeFileSha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+          "rows": [
+            {
+              "line": 171,
+              "utf8RowSha256": "58d9b0929e0e8e4e7b789dca34d64bdd7097a10cd48143d86d8e548738f554d1"
+            },
+            {
+              "line": 357,
+              "utf8RowSha256": "5993bad62bec09a9c3cbb55c5db745d951f0a0484bc85a571f30ab1a3c44f644"
+            },
+            {
+              "line": 358,
+              "utf8RowSha256": "1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848"
+            },
+            {
+              "line": 359,
+              "utf8RowSha256": "b8b69ac7703074ea89977106d61895b6033da80def0e4ce496cc5ed60ea928ef"
+            },
+            {
+              "line": 360,
+              "utf8RowSha256": "1b547e12904604d348de219bb980cd8cdf444dbbaca7a04c250790862220dd20"
+            },
+            {
+              "line": 362,
+              "utf8RowSha256": "22e3e4128b89179db975de7fa5078af57f3ed9b7c3af92290245811d3f3a22f5"
+            },
+            {
+              "line": 363,
+              "utf8RowSha256": "ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7"
+            },
+            {
+              "line": 364,
+              "utf8RowSha256": "a2a26a7aac864ac0cb53b26de9cfd4594ef61b032c3f7e9d9cca5569f2ea6a91"
+            },
+            {
+              "line": 398,
+              "utf8RowSha256": "79af65a7ca554c5b59fac2f20e8163ba5079c98afa2dae9d3aea29b35c56fbcc"
+            },
+            {
+              "line": 412,
+              "utf8RowSha256": "3e3a2a9e8475a64bbfb9fdd98ab529a8c3c567576be59058d7f2b5e3577d31e9"
+            },
+            {
+              "line": 421,
+              "utf8RowSha256": "991207c11f197d4feb519db355ec6c50da8084aec53740836bdffe5f495eef8b"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "coverageLimits": "Candidates above were reconciled per-ID; other H0-H10 entries in the compact durable queue were read for selection, not independently adjudicated as blocked or complete. No registry coverage or full-roster acceptance claim.",
+  "existingChecksRunNow": [
+    {
+      "argv": [
+        "C:/Program Files/nodejs/node.exe",
+        "--test",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-event-hooks.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.test.cjs",
+        "gameplay-dev/minotaur/haunt-p1.test.js"
+      ],
+      "cwd": "C:\\AR-Party-Horror",
+      "start": "2026-11-29T01:13:42.576263+00:00",
+      "end": "2026-11-29T01:13:43.970832+00:00",
+      "exitCode": 0,
+      "counts": {
+        "tests": 123,
+        "pass": 123,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "log": "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/check-1.tap",
+      "logSha256": "1e099639e212a15704370b75b98543f04681d78147a630bb82f5c808f55d8cba",
+      "changedInputs": []
+    },
+    {
+      "argv": [
+        "C:/Program Files/nodejs/node.exe",
+        "--test",
+        "--test-reporter=tap",
+        "--test-name-pattern=^(?!prior 107)",
+        "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-runtime.test.cjs"
+      ],
+      "cwd": "C:\\AR-Party-Horror",
+      "start": "2026-11-29T01:13:44.007755+00:00",
+      "end": "2026-11-29T01:13:45.158524+00:00",
+      "exitCode": 0,
+      "counts": {
+        "tests": 14,
+        "pass": 14,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "log": "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/check-2.tap",
+      "logSha256": "4034922750974b7847274e881348212d38e4026a1a8a96224d8495cc2d549ce0",
+      "changedInputs": []
+    },
+    {
+      "argv": [
+        "C:/Program Files/nodejs/node.exe",
+        "C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h012-next-source-contract-20261129\\reconciliation-probe.cjs"
+      ],
+      "cwd": "C:\\AR-Party-Horror",
+      "start": "2026-11-29T01:13:45.199138+00:00",
+      "end": "2026-11-29T01:13:45.359998+00:00",
+      "exitCode": 0,
+      "counts": {},
+      "log": "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/check-3.tap",
+      "logSha256": "75134f1272bf6e1a5f9809ace5838556a5990c82d7cef6f64675ca62a51eed5c",
+      "changedInputs": []
+    }
+  ],
+  "containedDraculaRecheck": {
+    "at": "2026-11-29T01:14:17.047973+00:00",
+    "argv": [
+      "C:/Program Files/nodejs/node.exe",
+      "--test",
+      "--test-reporter=tap",
+      "--test-skip-pattern=prior 107",
+      "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-runtime.test.cjs"
+    ],
+    "cwd": "C:\\AR-Party-Horror",
+    "envOverrides": {
+      "TEMP": "C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h012-next-source-contract-20261129\\tmp",
+      "TMP": "C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h012-next-source-contract-20261129\\tmp"
+    },
+    "exitCode": 0,
+    "counts": {
+      "tests": 12,
+      "pass": 12,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "logSha256": "cc3bebe3fee686e546811702b23b384241ec0ea69eaac4b6bca76b4706540273",
+    "firstRunDeviation": "The negative name filter matched the parent file; two prior-107 migration fixtures executed, created then removed os.tmpdir dracula-layout-* directories. No gameplay/source/queue files were written by those fixtures. Retained original TAP. Corrected by explicit skip plus TEMP/TMP confined to owned evidence.",
+    "tmpRemainingChildren": []
+  },
+  "verificationSummary": {
+    "focusedUniqueTests": 137,
+    "focusedUniquePass": 137,
+    "focusedUniqueFail": 0,
+    "containedDraculaRepeat": {
+      "pass": 12,
+      "fail": 0
+    },
+    "independentProbeGroups": 5,
+    "probePass": 5,
+    "newFeatureTests": "Not applicable: research contract only; author tests specified above, no implementation acceptance.",
+    "priorH011Review": "19/19 module +158/158 independent bounded pass consumed, not rerun the independent reviewer. Current19 module tests included in123.",
+    "noBrowserNativePhoneOrGrok": true
+  },
+  "evidence": {
+    "sourceRows": "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/source-rows.json",
+    "manifestCandidates": "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/manifest-candidates.json",
+    "queueSnapshot": "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/queue-snapshot.json",
+    "reconciliationProbe": "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/probe-results.json",
+    "checks": "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/checks.json",
+    "stability": "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/stability.json",
+    "rowHashConvention": "SHA-256 exact UTF-8 line excluding newline/BOM; full-file hashes exact bytes. Existing replacement characters are preserved.",
+    "finalVerification": "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/final-verification.json"
+  },
+  "constraintsObserved": [
+    "No gameplay/source/queue/continuation/original-review/native changes.",
+    "No commits, switches, worktrees, servers, restarts, deployments, delegation, running-task polling or added API spend.",
+    "Grok ENV_BLOCKED; not retried. No source promotion, physical AR, native, real phone, full-haunt or SYSTEM_VERIFIED acceptance.",
+    "Existing Dracula migration fixtures unexpectedly used and removed OS temp in initial run; exact deviation and safely contained rerun recorded, not represented as allowed-path-only execution."
+  ],
+  "inputStability": {
+    "beforeHead": "2bba17a20adccac409436ac72268fc9bd8286a9b",
+    "afterHead": "2bba17a20adccac409436ac72268fc9bd8286a9b",
+    "changedInputs": [],
+    "scope": "Observed hashes are evidence of each snapshot only; no dependency on mutable root/Terra hashes, no gameplay writes."
+  },
+  "observedImplementationHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "e0c94b6791fb34cfcd304b6b900e907c18611cc456209b953ac5371cdb2998e3",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.cjs": "58f14f27c2e9ccf5d9dfbdcb70f763317e143b778b4a5eb9be621c6a470bcef7",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-runtime.cjs": "a0037b452572ae6089f9449a7cce5059fe3107ee5e530909c653b6ed5fdcdfac",
+    "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs": "08eef2f7f57b5394e936a4333dfe7c8da9b757bc5fbf917c7c3d30afa535f4b3",
+    "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.cjs": "f84a4614e85ab2050d2395ddc73831a1c0ff1e1cdca0d2155d729179edf67256",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-event-hooks.cjs": "4317863f26657aa59f242cce0bdca161d2ed976fbeb3e55594016ed3d035a6a6",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-catalog.cjs": "aca6a4acc438f273111f45dfc19d48c54ecd28f601b6cd77736825a6e1bde06a",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.cjs": "4842b3bb7b6ce3e5483bef20b6e5493ba344f34db675baf1a501df8e704bc094",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.cjs": "d4cf9830ede23402db448511110f610c46c2688a25d3a51a2e7cf5b3b1486fcd",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "ce794e0d6951a4fd3e252100f1dbef1dc6fbe590553caf45582bcdf9a2fc3924",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "c209f96109265abaa468e0d3b78b5dd750d28994b68c2a4f8af8b3bfdc02ce7a",
+    "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.json": "eb2dbc44f974a629e8e4976d97770738ceeed3693cf4ea9fe00b007304b8e6a6",
+    "gameplay-dev/minotaur-scene/sandbox/content/robot-haunt-definitions.json": "318fb80963bb14eeaa53cabea3c5dec04a41f7874b425bf988ebe5aaf3f4597b",
+    "gameplay-dev/minotaur/haunt.js": "e1e5e20740d18179355dad2c315cac51e05dfdf575a90aac4f29ff5f66d470f4"
+  },
+  "hashDependencyPolicy": "Runtime hashes document inspected snapshot only. H012 implementation depends on source rows and explicit binding contract, not mutable P010/Terra candidate hashes.",
+  "unavailableOriginals": "Available L02/L11 companions cite boss-fights-r3, common-items-catalogue, weapons-master and mapping originals. Exact named originals were not found under sim/part2 or full-roster intake; no claim to have read their unavailable details. Source-rows.json retains exact available row text.",
+  "finalObservation": {
+    "head": "9a1c959e1737f7fdb38a550e3f07575467e66b63",
+    "at": "2026-11-29T01:18:09.131834+00:00",
+    "note": "Root advanced HEAD after the bounded stable test snapshot. No commit performed by this research lane. Seven source files/72 rows and sealed H011 artifacts revalidated at finalization. Owner source may continue changing; these tests attest the recorded snapshots, not unseen later integrations."
+  }
+}

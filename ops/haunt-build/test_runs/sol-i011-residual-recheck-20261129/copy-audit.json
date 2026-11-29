@@ -1,0 +1,21 @@
+{
+  "sources": {
+    "contract-probes.cjs": {
+      "source": "ops/haunt-build/test_runs/sol-i011-review-20261128/contract-probes.cjs",
+      "sourceSha256": "f1b1de32267230a9944070efd7159b3410d01614a4482d65a4b03e628fdbaecf",
+      "copySha256": "f1b1de32267230a9944070efd7159b3410d01614a4482d65a4b03e628fdbaecf"
+    },
+    "original-independent-probes.cjs": {
+      "source": "ops/haunt-build/test_runs/sol-i011-lifecycle-recheck-20261128/independent-probes.cjs",
+      "sourceSha256": "e87f838849dc8d86d3157e8632c3fa1d2e9bdb1f8bef38d6701a626dfcdb7fb7",
+      "copySha256": "e87f838849dc8d86d3157e8632c3fa1d2e9bdb1f8bef38d6701a626dfcdb7fb7"
+    },
+    "module-original.test.cjs": {
+      "source": "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs",
+      "sourceSha256": "3dedefd91734d5922120d7d49e07059bda4675d6bb7e67c46e1875756e54dc8d",
+      "copySha256": "3dedefd91734d5922120d7d49e07059bda4675d6bb7e67c46e1875756e54dc8d"
+    }
+  },
+  "writePathInspection": "Only contract and independent probes call fs.writeFileSync, with path.join(__dirname, observations filename). Module tests read the draft source relative to cwd; no file writes. Same-depth copies resolve repository root using ../../../... Supplemental probes have no file writes. Runner writes only OWN.",
+  "adaptations": "Module: three require paths only. Independent: only diagnostics 27 and 29 updated to required fixed behavior; original remains exact, raw run retained. Titles made truthful. See diagnostic-expectations.diff."
+}

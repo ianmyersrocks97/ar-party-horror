@@ -1,0 +1,184 @@
+TAP version 13
+# Subtest: D213 live absent marker replacement isolates unrelated entities through expiry
+ok 1 - D213 live absent marker replacement isolates unrelated entities through expiry
+  ---
+  duration_ms: 15.4265
+  type: 'test'
+  ...
+# Subtest: D213 live copied marker replacement isolates unrelated entities through expiry
+ok 2 - D213 live copied marker replacement isolates unrelated entities through expiry
+  ---
+  duration_ms: 8.7254
+  type: 'test'
+  ...
+# Subtest: D227 live absent marker replacement isolates unrelated entities through expiry
+ok 3 - D227 live absent marker replacement isolates unrelated entities through expiry
+  ---
+  duration_ms: 7.2495
+  type: 'test'
+  ...
+# Subtest: D227 live copied marker replacement isolates unrelated entities through expiry
+ok 4 - D227 live copied marker replacement isolates unrelated entities through expiry
+  ---
+  duration_ms: 9.8566
+  type: 'test'
+  ...
+# Subtest: detached malicious replacement mismatches remain strict and binding is atomic
+ok 5 - detached malicious replacement mismatches remain strict and binding is atomic
+  ---
+  duration_ms: 4.9058
+  type: 'test'
+  ...
+# Subtest: phase cleanup before advancement retains exact paid history and revokes plans
+ok 6 - phase cleanup before advancement retains exact paid history and revokes plans
+  ---
+  duration_ms: 6.0783
+  type: 'test'
+  ...
+# Subtest: phase cleanup after advancement retains exact paid history and revokes plans
+ok 7 - phase cleanup after advancement retains exact paid history and revokes plans
+  ---
+  duration_ms: 5.0805
+  type: 'test'
+  ...
+# Subtest: multiple archived phases are unique, reject return to old namespace without mutation
+ok 8 - multiple archived phases are unique, reject return to old namespace without mutation
+  ---
+  duration_ms: 2.5537
+  type: 'test'
+  ...
+# Subtest: older schema fails closed without mutation or implicit promotion
+ok 9 - older schema fails closed without mutation or implicit promotion
+  ---
+  duration_ms: 6.9068
+  type: 'test'
+  ...
+# Subtest: resource and entity tamper matrix rejects atomically; historical retired identity remains valid
+ok 10 - resource and entity tamper matrix rejects atomically; historical retired identity remains valid
+  ---
+  duration_ms: 7.7646
+  type: 'test'
+  ...
+# Subtest: reset callback epoch rejects prepare returning without debit
+ok 11 - reset callback epoch rejects prepare returning without debit
+  ---
+  duration_ms: 0.4317
+  type: 'test'
+  ...
+# Subtest: reset callback epoch rejects prepare throwing without debit
+ok 12 - reset callback epoch rejects prepare throwing without debit
+  ---
+  duration_ms: 0.298
+  type: 'test'
+  ...
+# Subtest: duplicate recognized plan remains immutable and exact-retryable then revoked by reset
+ok 13 - duplicate recognized plan remains immutable and exact-retryable then revoked by reset
+  ---
+  duration_ms: 2.8054
+  type: 'test'
+  ...
+# Subtest: reentrant phase cleanup during clock rejects outer debit while retaining nested lifecycle
+ok 14 - reentrant phase cleanup during clock rejects outer debit while retaining nested lifecycle
+  ---
+  duration_ms: 3.0318
+  type: 'test'
+  ...
+# Subtest: reentrant different token valid payment is retained and outer stale transaction does not debit
+ok 15 - reentrant different token valid payment is retained and outer stale transaction does not debit
+  ---
+  duration_ms: 2.084
+  type: 'test'
+  ...
+# Subtest: rejected actor operation must not perform implicit phase transition
+ok 16 - rejected actor operation must not perform implicit phase transition
+  ---
+  duration_ms: 2.1473
+  type: 'test'
+  ...
+# Subtest: rejected target operation must not perform implicit phase transition
+ok 17 - rejected target operation must not perform implicit phase transition
+  ---
+  duration_ms: 1.7628
+  type: 'test'
+  ...
+# Subtest: rejected cooldown operation must not perform implicit phase transition
+ok 18 - rejected cooldown operation must not perform implicit phase transition
+  ---
+  duration_ms: 2.5624
+  type: 'test'
+  ...
+# Subtest: rejected clock operation must not perform implicit phase transition
+ok 19 - rejected clock operation must not perform implicit phase transition
+  ---
+  duration_ms: 1.7688
+  type: 'test'
+  ...
+# Subtest: rejected lifecycle operation must not perform implicit phase transition
+ok 20 - rejected lifecycle operation must not perform implicit phase transition
+  ---
+  duration_ms: 1.7913
+  type: 'test'
+  ...
+# Subtest: fresh payment after restored expiry-tick can assign current instance identity
+ok 21 - fresh payment after restored expiry-tick can assign current instance identity
+  ---
+  duration_ms: 3.6589
+  type: 'test'
+  ...
+# Subtest: fresh payment after restored reset-same-phase can assign current instance identity
+ok 22 - fresh payment after restored reset-same-phase can assign current instance identity
+  ---
+  duration_ms: 3.1606
+  type: 'test'
+  ...
+# Subtest: fresh payment after restored reset-transition can assign current instance identity
+ok 23 - fresh payment after restored reset-transition can assign current instance identity
+  ---
+  duration_ms: 4.4041
+  type: 'test'
+  ...
+# Subtest: live copied-marker replacement can receive a new paid effect with fresh instance identity
+ok 24 - live copied-marker replacement can receive a new paid effect with fresh instance identity
+  ---
+  duration_ms: 3.8672
+  type: 'test'
+  ...
+# Subtest: history rejects a later paid receipt increasing stock for the same item
+ok 25 - history rejects a later paid receipt increasing stock for the same item
+  ---
+  duration_ms: 3.4732
+  type: 'test'
+  ...
+# Subtest: malformed transition is rejected atomically including returning to archived phase
+ok 26 - malformed transition is rejected atomically including returning to archived phase
+  ---
+  duration_ms: 1.6646
+  type: 'test'
+  ...
+# Subtest: updated diagnostic: restored and live entities permit the identical eligible payment
+ok 27 - updated diagnostic: restored and live entities permit the identical eligible payment
+  ---
+  duration_ms: 5.0698
+  type: 'test'
+  ...
+# Subtest: diagnostic: no-marker live replacement accepts a new payment and records distinct history
+ok 28 - diagnostic: no-marker live replacement accepts a new payment and records distinct history
+  ---
+  duration_ms: 3.0099
+  type: 'test'
+  ...
+# Subtest: updated diagnostic: altered historical stock and increased present stock both reject
+ok 29 - updated diagnostic: altered historical stock and increased present stock both reject
+  ---
+  duration_ms: 3.4584
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 242.0088

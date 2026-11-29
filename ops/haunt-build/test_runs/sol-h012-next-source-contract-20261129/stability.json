@@ -1,0 +1,6 @@
+{
+  "beforeHead": "2bba17a20adccac409436ac72268fc9bd8286a9b",
+  "afterHead": "2bba17a20adccac409436ac72268fc9bd8286a9b",
+  "changedInputs": [],
+  "scope": "Observed hashes are evidence of each snapshot only; no dependency on mutable root/Terra hashes, no gameplay writes."
+}

@@ -1,0 +1,223 @@
+TAP version 13
+# Subtest: D213 live absent marker replacement isolates unrelated entities through expiry
+ok 1 - D213 live absent marker replacement isolates unrelated entities through expiry
+  ---
+  duration_ms: 18.1324
+  type: 'test'
+  ...
+# Subtest: D213 live copied marker replacement isolates unrelated entities through expiry
+ok 2 - D213 live copied marker replacement isolates unrelated entities through expiry
+  ---
+  duration_ms: 10.7871
+  type: 'test'
+  ...
+# Subtest: D227 live absent marker replacement isolates unrelated entities through expiry
+ok 3 - D227 live absent marker replacement isolates unrelated entities through expiry
+  ---
+  duration_ms: 11.7879
+  type: 'test'
+  ...
+# Subtest: D227 live copied marker replacement isolates unrelated entities through expiry
+ok 4 - D227 live copied marker replacement isolates unrelated entities through expiry
+  ---
+  duration_ms: 8.2274
+  type: 'test'
+  ...
+# Subtest: detached malicious replacement mismatches remain strict and binding is atomic
+ok 5 - detached malicious replacement mismatches remain strict and binding is atomic
+  ---
+  duration_ms: 5.2273
+  type: 'test'
+  ...
+# Subtest: phase cleanup before advancement retains exact paid history and revokes plans
+ok 6 - phase cleanup before advancement retains exact paid history and revokes plans
+  ---
+  duration_ms: 8.9838
+  type: 'test'
+  ...
+# Subtest: phase cleanup after advancement retains exact paid history and revokes plans
+ok 7 - phase cleanup after advancement retains exact paid history and revokes plans
+  ---
+  duration_ms: 7.1917
+  type: 'test'
+  ...
+# Subtest: multiple archived phases are unique, reject return to old namespace without mutation
+ok 8 - multiple archived phases are unique, reject return to old namespace without mutation
+  ---
+  duration_ms: 3.8074
+  type: 'test'
+  ...
+# Subtest: older schema fails closed without mutation or implicit promotion
+ok 9 - older schema fails closed without mutation or implicit promotion
+  ---
+  duration_ms: 7.5464
+  type: 'test'
+  ...
+# Subtest: resource and entity tamper matrix rejects atomically; historical retired identity remains valid
+ok 10 - resource and entity tamper matrix rejects atomically; historical retired identity remains valid
+  ---
+  duration_ms: 9.3293
+  type: 'test'
+  ...
+# Subtest: reset callback epoch rejects prepare returning without debit
+ok 11 - reset callback epoch rejects prepare returning without debit
+  ---
+  duration_ms: 0.6246
+  type: 'test'
+  ...
+# Subtest: reset callback epoch rejects prepare throwing without debit
+ok 12 - reset callback epoch rejects prepare throwing without debit
+  ---
+  duration_ms: 0.511
+  type: 'test'
+  ...
+# Subtest: duplicate recognized plan remains immutable and exact-retryable then revoked by reset
+ok 13 - duplicate recognized plan remains immutable and exact-retryable then revoked by reset
+  ---
+  duration_ms: 4.5194
+  type: 'test'
+  ...
+# Subtest: reentrant phase cleanup during clock rejects outer debit while retaining nested lifecycle
+ok 14 - reentrant phase cleanup during clock rejects outer debit while retaining nested lifecycle
+  ---
+  duration_ms: 5.6986
+  type: 'test'
+  ...
+# Subtest: reentrant different token valid payment is retained and outer stale transaction does not debit
+ok 15 - reentrant different token valid payment is retained and outer stale transaction does not debit
+  ---
+  duration_ms: 3.1621
+  type: 'test'
+  ...
+# Subtest: rejected actor operation must not perform implicit phase transition
+ok 16 - rejected actor operation must not perform implicit phase transition
+  ---
+  duration_ms: 2.9785
+  type: 'test'
+  ...
+# Subtest: rejected target operation must not perform implicit phase transition
+ok 17 - rejected target operation must not perform implicit phase transition
+  ---
+  duration_ms: 1.843
+  type: 'test'
+  ...
+# Subtest: rejected cooldown operation must not perform implicit phase transition
+ok 18 - rejected cooldown operation must not perform implicit phase transition
+  ---
+  duration_ms: 2.7458
+  type: 'test'
+  ...
+# Subtest: rejected clock operation must not perform implicit phase transition
+ok 19 - rejected clock operation must not perform implicit phase transition
+  ---
+  duration_ms: 1.8365
+  type: 'test'
+  ...
+# Subtest: rejected lifecycle operation must not perform implicit phase transition
+ok 20 - rejected lifecycle operation must not perform implicit phase transition
+  ---
+  duration_ms: 1.3991
+  type: 'test'
+  ...
+# Subtest: fresh payment after restored expiry-tick can assign current instance identity
+ok 21 - fresh payment after restored expiry-tick can assign current instance identity
+  ---
+  duration_ms: 4.0388
+  type: 'test'
+  ...
+# Subtest: fresh payment after restored reset-same-phase can assign current instance identity
+ok 22 - fresh payment after restored reset-same-phase can assign current instance identity
+  ---
+  duration_ms: 3.8415
+  type: 'test'
+  ...
+# Subtest: fresh payment after restored reset-transition can assign current instance identity
+ok 23 - fresh payment after restored reset-transition can assign current instance identity
+  ---
+  duration_ms: 4.7627
+  type: 'test'
+  ...
+# Subtest: live copied-marker replacement can receive a new paid effect with fresh instance identity
+ok 24 - live copied-marker replacement can receive a new paid effect with fresh instance identity
+  ---
+  duration_ms: 2.9978
+  type: 'test'
+  ...
+# Subtest: history rejects a later paid receipt increasing stock for the same item
+ok 25 - history rejects a later paid receipt increasing stock for the same item
+  ---
+  duration_ms: 4.7704
+  type: 'test'
+  ...
+# Subtest: malformed transition is rejected atomically including returning to archived phase
+ok 26 - malformed transition is rejected atomically including returning to archived phase
+  ---
+  duration_ms: 2.3022
+  type: 'test'
+  ...
+# Subtest: diagnostic: live binding or absent retired marker permits the identical eligible payment
+not ok 27 - diagnostic: live binding or absent retired marker permits the identical eligible payment
+  ---
+  duration_ms: 7.2993
+  type: 'test'
+  location: 'C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-i011-residual-recheck-20261129\\original-independent-probes.cjs:121:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      A.ok(rejected.error)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (C:\AR-Party-Horror\ops\haunt-build\test_runs\sol-i011-residual-recheck-20261129\original-independent-probes.cjs:125:78)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: diagnostic: no-marker live replacement accepts a new payment and records distinct history
+ok 28 - diagnostic: no-marker live replacement accepts a new payment and records distinct history
+  ---
+  duration_ms: 3.0239
+  type: 'test'
+  ...
+# Subtest: diagnostic: altered historical stock passes while increased present stock remains rejected
+not ok 29 - diagnostic: altered historical stock passes while increased present stock remains rejected
+  ---
+  duration_ms: 3.4195
+  type: 'test'
+  location: 'C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-i011-residual-recheck-20261129\\original-independent-probes.cjs:137:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\AR-Party-Horror\ops\haunt-build\test_runs\sol-i011-residual-recheck-20261129\original-independent-probes.cjs:139:71)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 27
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 266.6413

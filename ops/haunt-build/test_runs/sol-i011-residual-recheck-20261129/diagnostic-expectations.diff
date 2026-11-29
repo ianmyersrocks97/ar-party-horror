@@ -1,0 +1,34 @@
+--- original-independent-probes.cjs
++++ adapted-independent-probes.cjs
+@@ -118,25 +118,22 @@
+  const r=paid();M.reset(r.rt);r.state.extensions.campaign.phaseId='two';r.state[K].identities[0].monsterId='unknown';const before=wire(r);
+  A.equal(M.transitionPhase(r.rt),false);A.equal(wire(r),before);
+ });
+-test('diagnostic: live binding or absent retired marker permits the identical eligible payment',()=>{
++test('updated diagnostic: restored and live entities permit the identical eligible payment',()=>{
+  const r=paid();r.time(30000);M.tick(r.rt);
+  const rt=restored(r),req={...r.req,commandId:'new-paid',signature:'new-signed'};
+  A.equal(M.validateState(rt,rt.state[K],30000),true);A.equal(M.bindRestored(rt,30000),true);
+- const before=JSON.stringify(rt.state),rejected=attempt(()=>M.use(rt,req));A.ok(rejected.error);A.equal(JSON.stringify(rt.state),before);
++ const accepted=attempt(()=>M.use(rt,req));A.equal(accepted.result?.committed,true);A.notEqual(accepted.result.receipt.monsterInstanceId,r.result.receipt.monsterInstanceId);
+  A.equal(M.use(r.rt,req).committed,true,'live private binding survives cleanup');
+- // Diagnostic only: do not apply this mutation to gameplay or recommend bypassing validation.
+- delete rt.state.monsters.x.controlInstanceId;
+- const accepted=attempt(()=>M.use(rt,req));A.equal(accepted.result?.committed,true);
+- observations['restore-marker-cause-control']={rejected,acceptedReceipt:accepted.result.receipt,liveCommitted:true};
++ observations['restore-marker-cause-control']={acceptedReceipt:accepted.result.receipt,liveCommitted:true};
+ });
+ test('diagnostic: no-marker live replacement accepts a new payment and records distinct history',()=>{
+  const r=paid();r.state.monsters.x={id:'x',nodeRole:'hall',targetId:'a'};r.time(30000);
+  const result=M.use(r.rt,{...r.req,commandId:'new-instance',signature:'new-instance-signature'});
+  A.notEqual(result.receipt.monsterInstanceId,r.result.receipt.monsterInstanceId);A.equal(r.state[K].identities.length,2);A.equal(M.validateState(r.rt,r.state[K],30000),true);
+ });
+-test('diagnostic: altered historical stock passes while increased present stock remains rejected',()=>{
++test('updated diagnostic: altered historical stock and increased present stock both reject',()=>{
+  const r=paid();r.time(30000);M.use(r.rt,{...r.req,commandId:'second',signature:'second-signed'});M.reset(r.rt);
+- const candidate=copy(r.state[K]);candidate.receipts[1].usesAfter=2;A.equal(M.validateState(r.rt,candidate,30000),true);
++ const candidate=copy(r.state[K]);candidate.receipts[1].usesAfter=2;A.equal(M.validateState(r.rt,candidate,30000),false);
+  r.state.items.i.uses=2;r.state.items.i.spent=false;A.equal(M.validateState(r.rt,candidate,30000),false);
+- observations['history-boundary-control']={historicalContradictionAccepted:true,currentRefillRejected:true,note:'structural consistency only; no authentication or refund exploit claimed'};
++ observations['history-boundary-control']={historicalContradictionAccepted:false,currentRefillRejected:true,note:'structural consistency only; no authentication or refund exploit claimed'};
+ });

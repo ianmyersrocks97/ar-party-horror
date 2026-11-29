@@ -1,0 +1,15 @@
+{
+  "atUtc": "2026-11-29T01:19:02.094713+00:00",
+  "report": "ops/haunt-build/reviews/sol-i011-residual-recheck-20261129.json",
+  "reportSha256": "6c4dcf7d73d0aaae471328ba7afd51d1f41ef15f4a08afb3556f8d9c34ea2126",
+  "reportParses": true,
+  "protectedFileCount": 65,
+  "changedInputs": [],
+  "candidateHashesVerified": {
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs": "7c8361af9eea89fd09373550a373a7431dbb9c483f2eff360a591c202ff0739b",
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.json": "81d3df24037112f0bd7a7761aa48c6ea48170623e1acffff47ff6f1e013cf128",
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs": "3dedefd91734d5922120d7d49e07059bda4675d6bb7e67c46e1875756e54dc8d"
+  },
+  "artifactManifestSha256": "eecd193ab2f386c458d37dcfc6cb207cafe7071e5793097c004e3ac8c57f1542",
+  "headObserved": "9a1c959e1737f7fdb38a550e3f07575467e66b63"
+}

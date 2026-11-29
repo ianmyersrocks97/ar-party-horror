@@ -1,0 +1,58 @@
+{
+  "groups": 5,
+  "passed": 5,
+  "results": [
+    {
+      "group": "existing-flood-contract",
+      "room": "minotaur-room-a",
+      "highRoom": "mouth",
+      "deadlineAt": 181000,
+      "automaticRisesAfter5000ms": 0,
+      "devRiseImmediate": true,
+      "devRiseSimulated": true,
+      "watchmanWarningAbsent": true,
+      "downedActorDoesNotPauseDeadline": true
+    },
+    {
+      "group": "existing-flood-contract",
+      "room": "minotaur-room-b",
+      "highRoom": "mouth",
+      "deadlineAt": 181000,
+      "automaticRisesAfter5000ms": 0,
+      "devRiseImmediate": true,
+      "devRiseSimulated": true,
+      "watchmanWarningAbsent": true,
+      "downedActorDoesNotPauseDeadline": true
+    },
+    {
+      "group": "H10-boundaries",
+      "H1002Public": false,
+      "sharedStunMs": 2000,
+      "genericCoreHoldMs": 3000,
+      "acrossFalls": null,
+      "D261Optional": true
+    },
+    {
+      "group": "C006-shape",
+      "returnKeys": [
+        "action",
+        "monsterId",
+        "applied"
+      ],
+      "missingH1002Authority": [
+        "volumeDown",
+        "captureType",
+        "captureContext",
+        "receiptId",
+        "capturedAt",
+        "arrivalId"
+      ]
+    },
+    {
+      "group": "H011-boundary",
+      "COM84PublicItem": false,
+      "fixtureOnly": true,
+      "proof": "Static module/source contract and existing tests; not physical hit proof"
+    }
+  ]
+}

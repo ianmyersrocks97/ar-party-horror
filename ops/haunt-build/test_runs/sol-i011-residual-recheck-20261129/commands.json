@@ -1,0 +1,102 @@
+[
+  {
+    "label": "module",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.EXE",
+      "--test",
+      "--test-reporter=tap",
+      "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/module.test.cjs"
+    ],
+    "cwd": "C:\\AR-Party-Horror",
+    "startedAt": "2026-11-29T01:17:17.281087+00:00",
+    "finishedAt": "2026-11-29T01:17:17.544143+00:00",
+    "exitCode": 0,
+    "counts": {
+      "tests": 18,
+      "pass": 18,
+      "fail": 0
+    },
+    "log": "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/module.tap",
+    "sha256": "d9ce2aaf816e85671824db6c85a2a956022f84304ab02739fed785e2b2db7469"
+  },
+  {
+    "label": "original-contract",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.EXE",
+      "--test",
+      "--test-reporter=tap",
+      "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/contract-probes.cjs"
+    ],
+    "cwd": "C:\\AR-Party-Horror",
+    "startedAt": "2026-11-29T01:17:17.554776+00:00",
+    "finishedAt": "2026-11-29T01:17:17.910648+00:00",
+    "exitCode": 0,
+    "counts": {
+      "tests": 50,
+      "pass": 50,
+      "fail": 0
+    },
+    "log": "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/original-contract.tap",
+    "sha256": "9ac833796feaac9f859409d02ede8bc4d2668ccc43c874436ec8c90e1b73ebb8"
+  },
+  {
+    "label": "raw-old-diagnostics",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.EXE",
+      "--test",
+      "--test-reporter=tap",
+      "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/original-independent-probes.cjs"
+    ],
+    "cwd": "C:\\AR-Party-Horror",
+    "startedAt": "2026-11-29T01:17:17.918372+00:00",
+    "finishedAt": "2026-11-29T01:17:18.238766+00:00",
+    "exitCode": 1,
+    "counts": {
+      "tests": 29,
+      "pass": 27,
+      "fail": 2
+    },
+    "log": "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/raw-old-diagnostics.tap",
+    "sha256": "ec49232ef8d1d1efaa863233ccab1a4053ead73f6d11848967ed88a00ced87e1"
+  },
+  {
+    "label": "adapted-independent",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.EXE",
+      "--test",
+      "--test-reporter=tap",
+      "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/adapted-independent-probes.cjs"
+    ],
+    "cwd": "C:\\AR-Party-Horror",
+    "startedAt": "2026-11-29T01:17:18.264695+00:00",
+    "finishedAt": "2026-11-29T01:17:18.560917+00:00",
+    "exitCode": 0,
+    "counts": {
+      "tests": 29,
+      "pass": 29,
+      "fail": 0
+    },
+    "log": "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/adapted-independent.tap",
+    "sha256": "b7c87f059192c840aa08f466a37b6c9bf9c0dbe1b4d667f81f05906ebc5c5275"
+  },
+  {
+    "label": "fresh-residual",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.EXE",
+      "--test",
+      "--test-reporter=tap",
+      "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/fresh-residual-probes.cjs"
+    ],
+    "cwd": "C:\\AR-Party-Horror",
+    "startedAt": "2026-11-29T01:17:18.572813+00:00",
+    "finishedAt": "2026-11-29T01:17:18.888468+00:00",
+    "exitCode": 0,
+    "counts": {
+      "tests": 34,
+      "pass": 34,
+      "fail": 0
+    },
+    "log": "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/fresh-residual.tap",
+    "sha256": "9d0426dede491c6b4b797477779a5deb7300d43d79a5f245cbab9c9887505d2a"
+  }
+]

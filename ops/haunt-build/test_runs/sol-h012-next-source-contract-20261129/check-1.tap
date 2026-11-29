@@ -1,0 +1,759 @@
+TAP version 13
+# Subtest: Hunter needs a separate live mirror holder; retries, release and STOP cannot tag minotaur-room-a
+ok 1 - Hunter needs a separate live mirror holder; retries, release and STOP cannot tag minotaur-room-a
+  ---
+  duration_ms: 67.3609
+  type: 'test'
+  ...
+# Subtest: Flood requires a full live seal, every living participant, and survives reconnect minotaur-room-a
+ok 2 - Flood requires a full live seal, every living participant, and survives reconnect minotaur-room-a
+  ---
+  duration_ms: 47.6666
+  type: 'test'
+  ...
+# Subtest: Flood release, expiry and STOP invalidate unfinished seals minotaur-room-a
+ok 3 - Flood release, expiry and STOP invalidate unfinished seals minotaur-room-a
+  ---
+  duration_ms: 16.9842
+  type: 'test'
+  ...
+# Subtest: Flood deadline wins over a late seal confirmation and replay clears failure minotaur-room-a
+ok 4 - Flood deadline wins over a late seal confirmation and replay clears failure minotaur-room-a
+  ---
+  duration_ms: 13.6192
+  type: 'test'
+  ...
+# Subtest: Hunter needs a separate live mirror holder; retries, release and STOP cannot tag minotaur-room-b
+ok 5 - Hunter needs a separate live mirror holder; retries, release and STOP cannot tag minotaur-room-b
+  ---
+  duration_ms: 34.3567
+  type: 'test'
+  ...
+# Subtest: Flood requires a full live seal, every living participant, and survives reconnect minotaur-room-b
+ok 6 - Flood requires a full live seal, every living participant, and survives reconnect minotaur-room-b
+  ---
+  duration_ms: 25.6803
+  type: 'test'
+  ...
+# Subtest: Flood release, expiry and STOP invalidate unfinished seals minotaur-room-b
+ok 7 - Flood release, expiry and STOP invalidate unfinished seals minotaur-room-b
+  ---
+  duration_ms: 12.9477
+  type: 'test'
+  ...
+# Subtest: Flood deadline wins over a late seal confirmation and replay clears failure minotaur-room-b
+ok 8 - Flood deadline wins over a late seal confirmation and replay clears failure minotaur-room-b
+  ---
+  duration_ms: 11.901
+  type: 'test'
+  ...
+# Subtest: new scenario commands reject invalid payloads and actions outside their objective
+ok 9 - new scenario commands reject invalid payloads and actions outside their objective
+  ---
+  duration_ms: 23.7363
+  type: 'test'
+  ...
+# Subtest: high room comes from graph distances and disconnected room graphs reject before start
+ok 10 - high room comes from graph distances and disconnected room graphs reject before start
+  ---
+  duration_ms: 16.5265
+  type: 'test'
+  ...
+# Subtest: downed players cannot reveal or tag; damage interrupts the new finale holds
+ok 11 - downed players cannot reveal or tag; damage interrupts the new finale holds
+  ---
+  duration_ms: 22.5301
+  type: 'test'
+  ...
+# Subtest: Flood has no damageable boss and downed quorum never becomes an empty victory
+ok 12 - Flood has no damageable boss and downed quorum never becomes an empty victory
+  ---
+  duration_ms: 11.6235
+  type: 'test'
+  ...
+# Subtest: three distinct current burners in pharaoh-chamber-layout-a record one scoped receipt
+ok 13 - three distinct current burners in pharaoh-chamber-layout-a record one scoped receipt
+  ---
+  duration_ms: 16.4776
+  type: 'test'
+  ...
+# Subtest: three distinct current burners in pharaoh-chamber-layout-b record one scoped receipt
+ok 14 - three distinct current burners in pharaoh-chamber-layout-b record one scoped receipt
+  ---
+  duration_ms: 1.0985
+  type: 'test'
+  ...
+# Subtest: no contact, one, and two current actors do not record; a later genuine three-way sample does
+ok 15 - no contact, one, and two current actors do not record; a later genuine three-way sample does
+  ---
+  duration_ms: 0.5619
+  type: 'test'
+  ...
+# Subtest: same actor duplicate opaque contacts are deduplicated
+ok 16 - same actor duplicate opaque contacts are deduplicated
+  ---
+  duration_ms: 0.3253
+  type: 'test'
+  ...
+# Subtest: contacts to different target identities, room, phase, or generation fail
+ok 17 - contacts to different target identities, room, phase, or generation fail
+  ---
+  duration_ms: 0.4243
+  type: 'test'
+  ...
+# Subtest: stale, cloned, arbitrary client-shaped, and historic tokens cannot count
+ok 18 - stale, cloned, arbitrary client-shaped, and historic tokens cannot count
+  ---
+  duration_ms: 0.6478
+  type: 'test'
+  ...
+# Subtest: equipped/lit item without current target contact, nonfire source, wrong owner, or inactive action cannot satisfy
+ok 19 - equipped/lit item without current target contact, nonfire source, wrong owner, or inactive action cannot satisfy
+  ---
+  duration_ms: 0.4676
+  type: 'test'
+  ...
+# Subtest: dead, disconnected, replaced, or down actor cannot count
+ok 20 - dead, disconnected, replaced, or down actor cannot count
+  ---
+  duration_ms: 0.5934
+  type: 'test'
+  ...
+# Subtest: server callback mutation of lifecycle, frame, revision, target, actor, source, phase, or epoch fails atomically
+ok 21 - server callback mutation of lifecycle, frame, revision, target, actor, source, phase, or epoch fails atomically
+  ---
+  duration_ms: 1.5043
+  type: 'test'
+  ...
+# Subtest: current-fire provider callback throw creates no receipt or stock debit
+ok 22 - current-fire provider callback throw creates no receipt or stock debit
+  ---
+  duration_ms: 0.2846
+  type: 'test'
+  ...
+# Subtest: nonfinite, negative, overflow, and backward clock samples fail without contact accumulation
+ok 23 - nonfinite, negative, overflow, and backward clock samples fail without contact accumulation
+  ---
+  duration_ms: 0.4397
+  type: 'test'
+  ...
+# Subtest: one and two player fixture setup fails explicitly; unsupported layout and copied target fail
+ok 24 - one and two player fixture setup fails explicitly; unsupported layout and copied target fail
+  ---
+  duration_ms: 0.2844
+  type: 'test'
+  ...
+# Subtest: snapshot samples current contacts, limits viewer, and never exposes opaque tokens
+ok 25 - snapshot samples current contacts, limits viewer, and never exposes opaque tokens
+  ---
+  duration_ms: 0.4383
+  type: 'test'
+  ...
+# Subtest: the final provider callback cannot invalidate any earlier contact or authority
+ok 26 - the final provider callback cannot invalidate any earlier contact or authority
+  ---
+  duration_ms: 2.4563
+  type: 'test'
+  ...
+# Subtest: resource records are frozen complete authority; callback booleans cannot replace them
+ok 27 - resource records are frozen complete authority; callback booleans cannot replace them
+  ---
+  duration_ms: 1.1336
+  type: 'test'
+  ...
+# Subtest: clock, observer and final provider callbacks cannot reenter any transaction
+ok 28 - clock, observer and final provider callbacks cannot reenter any transaction
+  ---
+  duration_ms: 1.4641
+  type: 'test'
+  ...
+# Subtest: observer mint authority closes on return and throw while returned proofs still validate
+ok 29 - observer mint authority closes on return and throw while returned proofs still validate
+  ---
+  duration_ms: 1.1176
+  type: 'test'
+  ...
+# Subtest: exported definition and require-cache mutations cannot forge receipt provenance
+ok 30 - exported definition and require-cache mutations cannot forge receipt provenance
+  ---
+  duration_ms: 0.4006
+  type: 'test'
+  ...
+# Subtest: reset and JSON/process restoration cannot revive an active contact or producer
+ok 31 - reset and JSON/process restoration cannot revive an active contact or producer
+  ---
+  duration_ms: 0.2332
+  type: 'test'
+  ...
+# Subtest: YouTuber T1 capture sanity, room only, downed excluded: minotaur-room-a
+ok 32 - YouTuber T1 capture sanity, room only, downed excluded: minotaur-room-a
+  ---
+  duration_ms: 53.7168
+  type: 'test'
+  ...
+# Subtest: YouTuber T2 capture sanity, room only, downed excluded: minotaur-room-a
+ok 33 - YouTuber T2 capture sanity, room only, downed excluded: minotaur-room-a
+  ---
+  duration_ms: 34.454
+  type: 'test'
+  ...
+# Subtest: YouTuber T3 capture sanity, room only, downed excluded: minotaur-room-a
+ok 34 - YouTuber T3 capture sanity, room only, downed excluded: minotaur-room-a
+  ---
+  duration_ms: 39.5436
+  type: 'test'
+  ...
+# Subtest: YouTuber T3 node mark is private and expires at exactly 10s: minotaur-room-a
+ok 35 - YouTuber T3 node mark is private and expires at exactly 10s: minotaur-room-a
+  ---
+  duration_ms: 35.3829
+  type: 'test'
+  ...
+# Subtest: YouTuber T1/T2 leave no node mark: minotaur-room-a
+ok 36 - YouTuber T1/T2 leave no node mark: minotaur-room-a
+  ---
+  duration_ms: 68.8703
+  type: 'test'
+  ...
+# Subtest: YouTuber sanity caps at 100: minotaur-room-a
+ok 37 - YouTuber sanity caps at 100: minotaur-room-a
+  ---
+  duration_ms: 29.0153
+  type: 'test'
+  ...
+# Subtest: Photographer T1 real/fake 10s private, room +0: minotaur-room-a
+ok 38 - Photographer T1 real/fake 10s private, room +0: minotaur-room-a
+  ---
+  duration_ms: 36.7942
+  type: 'test'
+  ...
+# Subtest: Photographer T2 real/fake 20s private, room +10: minotaur-room-a
+ok 39 - Photographer T2 real/fake 20s private, room +10: minotaur-room-a
+  ---
+  duration_ms: 32.1666
+  type: 'test'
+  ...
+# Subtest: Photographer T3 real/fake 30s private, room +10: minotaur-room-a
+ok 40 - Photographer T3 real/fake 30s private, room +10: minotaur-room-a
+  ---
+  duration_ms: 31.0911
+  type: 'test'
+  ...
+# Subtest: Photographer T3 Proof credit is not produced (pending): minotaur-room-a
+ok 41 - Photographer T3 Proof credit is not produced (pending): minotaur-room-a
+  ---
+  duration_ms: 31.9446
+  type: 'test'
+  ...
+# Subtest: Comedian T1 scare heals the room +10, caps, excludes other room: minotaur-room-a
+ok 42 - Comedian T1 scare heals the room +10, caps, excludes other room: minotaur-room-a
+  ---
+  duration_ms: 32.3109
+  type: 'test'
+  ...
+# Subtest: Comedian T2 scare heals the room +20, caps, excludes other room: minotaur-room-a
+ok 43 - Comedian T2 scare heals the room +20, caps, excludes other room: minotaur-room-a
+  ---
+  duration_ms: 31.8647
+  type: 'test'
+  ...
+# Subtest: Comedian T3 scare heals the room +30, caps, excludes other room: minotaur-room-a
+ok 44 - Comedian T3 scare heals the room +30, caps, excludes other room: minotaur-room-a
+  ---
+  duration_ms: 30.9651
+  type: 'test'
+  ...
+# Subtest: Comedian does not stack and other-room scare does nothing: minotaur-room-a
+ok 45 - Comedian does not stack and other-room scare does nothing: minotaur-room-a
+  ---
+  duration_ms: 30.2204
+  type: 'test'
+  ...
+# Subtest: non-profession gets nothing: minotaur-room-a
+ok 46 - non-profession gets nothing: minotaur-room-a
+  ---
+  duration_ms: 28.7326
+  type: 'test'
+  ...
+# Subtest: capture needs a monster in frame: minotaur-room-a
+ok 47 - capture needs a monster in frame: minotaur-room-a
+  ---
+  duration_ms: 26.4636
+  type: 'test'
+  ...
+# Subtest: stale generation and duplicate commandId are rejected: minotaur-room-a
+ok 48 - stale generation and duplicate commandId are rejected: minotaur-room-a
+  ---
+  duration_ms: 26.4558
+  type: 'test'
+  ...
+# Subtest: new session and temporary clear leave no state: minotaur-room-a
+ok 49 - new session and temporary clear leave no state: minotaur-room-a
+  ---
+  duration_ms: 28.412
+  type: 'test'
+  ...
+# Subtest: YouTuber T1 capture sanity, room only, downed excluded: minotaur-room-b
+ok 50 - YouTuber T1 capture sanity, room only, downed excluded: minotaur-room-b
+  ---
+  duration_ms: 28.9048
+  type: 'test'
+  ...
+# Subtest: YouTuber T2 capture sanity, room only, downed excluded: minotaur-room-b
+ok 51 - YouTuber T2 capture sanity, room only, downed excluded: minotaur-room-b
+  ---
+  duration_ms: 27.1828
+  type: 'test'
+  ...
+# Subtest: YouTuber T3 capture sanity, room only, downed excluded: minotaur-room-b
+ok 52 - YouTuber T3 capture sanity, room only, downed excluded: minotaur-room-b
+  ---
+  duration_ms: 27.0192
+  type: 'test'
+  ...
+# Subtest: YouTuber T3 node mark is private and expires at exactly 10s: minotaur-room-b
+ok 53 - YouTuber T3 node mark is private and expires at exactly 10s: minotaur-room-b
+  ---
+  duration_ms: 33.023
+  type: 'test'
+  ...
+# Subtest: YouTuber T1/T2 leave no node mark: minotaur-room-b
+ok 54 - YouTuber T1/T2 leave no node mark: minotaur-room-b
+  ---
+  duration_ms: 57.4833
+  type: 'test'
+  ...
+# Subtest: YouTuber sanity caps at 100: minotaur-room-b
+ok 55 - YouTuber sanity caps at 100: minotaur-room-b
+  ---
+  duration_ms: 26.1993
+  type: 'test'
+  ...
+# Subtest: Photographer T1 real/fake 10s private, room +0: minotaur-room-b
+ok 56 - Photographer T1 real/fake 10s private, room +0: minotaur-room-b
+  ---
+  duration_ms: 28.3143
+  type: 'test'
+  ...
+# Subtest: Photographer T2 real/fake 20s private, room +10: minotaur-room-b
+ok 57 - Photographer T2 real/fake 20s private, room +10: minotaur-room-b
+  ---
+  duration_ms: 31.5107
+  type: 'test'
+  ...
+# Subtest: Photographer T3 real/fake 30s private, room +10: minotaur-room-b
+ok 58 - Photographer T3 real/fake 30s private, room +10: minotaur-room-b
+  ---
+  duration_ms: 30.7037
+  type: 'test'
+  ...
+# Subtest: Photographer T3 Proof credit is not produced (pending): minotaur-room-b
+ok 59 - Photographer T3 Proof credit is not produced (pending): minotaur-room-b
+  ---
+  duration_ms: 33.0807
+  type: 'test'
+  ...
+# Subtest: Comedian T1 scare heals the room +10, caps, excludes other room: minotaur-room-b
+ok 60 - Comedian T1 scare heals the room +10, caps, excludes other room: minotaur-room-b
+  ---
+  duration_ms: 28.6406
+  type: 'test'
+  ...
+# Subtest: Comedian T2 scare heals the room +20, caps, excludes other room: minotaur-room-b
+ok 61 - Comedian T2 scare heals the room +20, caps, excludes other room: minotaur-room-b
+  ---
+  duration_ms: 26.6195
+  type: 'test'
+  ...
+# Subtest: Comedian T3 scare heals the room +30, caps, excludes other room: minotaur-room-b
+ok 62 - Comedian T3 scare heals the room +30, caps, excludes other room: minotaur-room-b
+  ---
+  duration_ms: 27.0552
+  type: 'test'
+  ...
+# Subtest: Comedian does not stack and other-room scare does nothing: minotaur-room-b
+ok 63 - Comedian does not stack and other-room scare does nothing: minotaur-room-b
+  ---
+  duration_ms: 25.8446
+  type: 'test'
+  ...
+# Subtest: non-profession gets nothing: minotaur-room-b
+ok 64 - non-profession gets nothing: minotaur-room-b
+  ---
+  duration_ms: 29.0652
+  type: 'test'
+  ...
+# Subtest: capture needs a monster in frame: minotaur-room-b
+ok 65 - capture needs a monster in frame: minotaur-room-b
+  ---
+  duration_ms: 25.7726
+  type: 'test'
+  ...
+# Subtest: stale generation and duplicate commandId are rejected: minotaur-room-b
+ok 66 - stale generation and duplicate commandId are rejected: minotaur-room-b
+  ---
+  duration_ms: 26.0084
+  type: 'test'
+  ...
+# Subtest: new session and temporary clear leave no state: minotaur-room-b
+ok 67 - new session and temporary clear leave no state: minotaur-room-b
+  ---
+  duration_ms: 27.202
+  type: 'test'
+  ...
+# Subtest: definitions are source-hashed and preserve source blockers
+ok 68 - definitions are source-hashed and preserve source blockers
+  ---
+  duration_ms: 3.9051
+  type: 'test'
+  ...
+# Subtest: H10-01 requires real suppression, then all living participants hold defuse for five seconds in each named layout
+ok 69 - H10-01 requires real suppression, then all living participants hold defuse for five seconds in each named layout
+  ---
+  duration_ms: 44.1258
+  type: 'test'
+  ...
+# Subtest: H10-01 pauses on disconnect and cancellation, then excludes a dead participant as a survivor
+ok 70 - H10-01 pauses on disconnect and cancellation, then excludes a dead participant as a survivor
+  ---
+  duration_ms: 26.1447
+  type: 'test'
+  ...
+# Subtest: expired hold identity cannot advance the simultaneous defuse
+ok 71 - expired hold identity cannot advance the simultaneous defuse
+  ---
+  duration_ms: 21.2434
+  type: 'test'
+  ...
+# Subtest: late-created holds do not inherit idle time; progress begins at the latest actual hold start
+ok 72 - late-created holds do not inherit idle time; progress begins at the latest actual hold start
+  ---
+  duration_ms: 16.2115
+  type: 'test'
+  ...
+# Subtest: damage dealt before the H10 phase cannot satisfy the phase stun gate
+ok 73 - damage dealt before the H10 phase cannot satisfy the phase stun gate
+  ---
+  duration_ms: 20.1127
+  type: 'test'
+  ...
+# Subtest: same-millisecond pre-start hits stay excluded even when the 500-event log rotates
+ok 74 - same-millisecond pre-start hits stay excluded even when the 500-event log rotates
+  ---
+  duration_ms: 14.8924
+  type: 'test'
+  ...
+# Subtest: a disconnected living party member blocks solo declaration and blocks party defuse until reconnect
+ok 75 - a disconnected living party member blocks solo declaration and blocks party defuse until reconnect
+  ---
+  duration_ms: 32.5096
+  type: 'test'
+  ...
+# Subtest: defuse holds renewed before the fall gain zero credit until fellAt, then exactly five seconds
+ok 76 - defuse holds renewed before the fall gain zero credit until fellAt, then exactly five seconds
+  ---
+  duration_ms: 27.1726
+  type: 'test'
+  ...
+# Subtest: H10-03 requires distinct stunners, core remover and watcher on start and replacement
+ok 77 - H10-03 requires distinct stunners, core remover and watcher on start and replacement
+  ---
+  duration_ms: 30.1883
+  type: 'test'
+  ...
+# Subtest: solo declaration and H10-03 four-player guard are checked before module mutation
+ok 78 - solo declaration and H10-03 four-player guard are checked before module mutation
+  ---
+  duration_ms: 67.9722
+  type: 'test'
+  ...
+# Subtest: H10-03 authenticates pooled hits from two actors but blocks the 3s core hold at the real 2s suppression boundary
+ok 79 - H10-03 authenticates pooled hits from two actors but blocks the 3s core hold at the real 2s suppression boundary
+  ---
+  duration_ms: 29.4722
+  type: 'test'
+  ...
+# Subtest: H10-03 replacement watcher cannot continue a continuous core hold
+ok 80 - H10-03 replacement watcher cannot continue a continuous core hold
+  ---
+  duration_ms: 27.9197
+  type: 'test'
+  ...
+# Subtest: H10-02 records trusted third-call copy, arrival/live vent, Volume DOWN proof and core pull without public win
+ok 81 - H10-02 records trusted third-call copy, arrival/live vent, Volume DOWN proof and core pull without public win
+  ---
+  duration_ms: 44.037
+  type: 'test'
+  ...
+# Subtest: H10-02 requires same arrival instant, current hold identity and trusted capture data
+ok 82 - H10-02 requires same arrival instant, current hold identity and trusted capture data
+  ---
+  duration_ms: 20.7145
+  type: 'test'
+  ...
+# Subtest: H10-02 rejects producer use after stop, lost phase authority, one/two-player branches, and client-created prior events
+ok 83 - H10-02 rejects producer use after stop, lost phase authority, one/two-player branches, and client-created prior events
+  ---
+  duration_ms: 43.1277
+  type: 'test'
+  ...
+# Subtest: D261 optional shortcut uses opaque server target proof and leaves plan retryable when resource callback throws
+ok 84 - D261 optional shortcut uses opaque server target proof and leaves plan retryable when resource callback throws
+  ---
+  duration_ms: 27.8662
+  type: 'test'
+  ...
+# Subtest: D261 rejects client target claims and stale or replaced role leases without charging, in both layouts
+ok 85 - D261 rejects client target claims and stale or replaced role leases without charging, in both layouts
+  ---
+  duration_ms: 51.7867
+  type: 'test'
+  ...
+# Subtest: D261 rejects a stunner, missing transaction and invalid receipts without changing state or global stun rules
+ok 86 - D261 rejects a stunner, missing transaction and invalid receipts without changing state or global stun rules
+  ---
+  duration_ms: 25.3181
+  type: 'test'
+  ...
+# Subtest: restored state without process-local phase authority is inert for tick and fails closed for mutation
+ok 87 - restored state without process-local phase authority is inert for tick and fails closed for mutation
+  ---
+  duration_ms: 12.3683
+  type: 'test'
+  ...
+# Subtest: D261 final defuse excludes pre-core time and completes only at five seconds of simultaneous survivor holds
+ok 88 - D261 final defuse excludes pre-core time and completes only at five seconds of simultaneous survivor holds
+  ---
+  duration_ms: 24.7542
+  type: 'test'
+  ...
+# Subtest: stale confirmations, stop, reset, serialization and replay never create a public win
+ok 89 - stale confirmations, stop, reset, serialization and replay never create a public win
+  ---
+  duration_ms: 13.2706
+  type: 'test'
+  ...
+# Subtest: terminal runtime lifecycle makes robot tick and mutation adapters inert
+ok 90 - terminal runtime lifecycle makes robot tick and mutation adapters inert
+  ---
+  duration_ms: 13.0239
+  type: 'test'
+  ...
+# Subtest: same source events and clock produce an identical serialized H10-01 receipt
+ok 91 - same source events and clock produce an identical serialized H10-01 receipt
+  ---
+  duration_ms: 27.5655
+  type: 'test'
+  ...
+# Subtest: declared solo and party expose their exact source boss Health
+ok 92 - declared solo and party expose their exact source boss Health
+  ---
+  duration_ms: 19.5785
+  type: 'test'
+  ...
+# Subtest: H10-02 private sequence, atomic arrival, fresh capture, idempotent commit and reset
+ok 93 - H10-02 private sequence, atomic arrival, fresh capture, idempotent commit and reset
+  ---
+  duration_ms: 20.0528
+  type: 'test'
+  ...
+# Subtest: D261 observer clock advance and staged transaction revalidation roll back costs
+ok 94 - D261 observer clock advance and staged transaction revalidation roll back costs
+  ---
+  duration_ms: 79.9303
+  type: 'test'
+  ...
+# Subtest: D261 operation namespace is unique per phase and STOP gates active effect
+ok 95 - D261 operation namespace is unique per phase and STOP gates active effect
+  ---
+  duration_ms: 50.1044
+  type: 'test'
+  ...
+# Subtest: D261 advancing clock cannot charge and apply at or after stun expiry
+ok 96 - D261 advancing clock cannot charge and apply at or after stun expiry
+  ---
+  duration_ms: 31.3461
+  type: 'test'
+  ...
+# Subtest: D261 finalization at exact exclusive stun boundary rolls back reservation
+ok 97 - D261 finalization at exact exclusive stun boundary rolls back reservation
+  ---
+  duration_ms: 27.9617
+  type: 'test'
+  ...
+# Subtest: generic core hold chooses an eligible watcher when a stunner also holds watcher
+ok 98 - generic core hold chooses an eligible watcher when a stunner also holds watcher
+  ---
+  duration_ms: 33.7753
+  type: 'test'
+  ...
+# Subtest: calf charge that is not sidestepped hits for the calf damage (TR.resolveCalfSidestep TOO_LATE)
+ok 99 - calf charge that is not sidestepped hits for the calf damage (TR.resolveCalfSidestep TOO_LATE)
+  ---
+  duration_ms: 9.851
+  type: 'test'
+  ...
+# Subtest: calf sidestep: too early turns it, last moment stumbles it, neither hurts
+ok 100 - calf sidestep: too early turns it, last moment stumbles it, neither hurts
+  ---
+  duration_ms: 5.027
+  type: 'test'
+  ...
+# Subtest: Minotaur charge: unsidestepped hit is 50 (DRAFT); sidestep at the last moment stumbles him; too early only turns him
+ok 101 - Minotaur charge: unsidestepped hit is 50 (DRAFT); sidestep at the last moment stumbles him; too early only turns him
+  ---
+  duration_ms: 29.5998
+  type: 'test'
+  ...
+# Subtest: same seed, same script: attack events are byte-identical across runs
+ok 102 - same seed, same script: attack events are byte-identical across runs
+  ---
+  duration_ms: 63.3133
+  type: 'test'
+  ...
+# Subtest: downed players cannot be hit again; a party that never dodges loses
+ok 103 - downed players cannot be hit again; a party that never dodges loses
+  ---
+  duration_ms: 4.5786
+  type: 'test'
+  ...
+# Subtest: STOP freezes attacks and cancels pending ones; they do not land after resume
+ok 104 - STOP freezes attacks and cancels pending ones; they do not land after resume
+  ---
+  duration_ms: 2.8364
+  type: 'test'
+  ...
+# Subtest: a stopGeneration bump alone cancels pending charges and refuses a late sidestep
+ok 105 - a stopGeneration bump alone cancels pending charges and refuses a late sidestep
+  ---
+  duration_ms: 2.6441
+  type: 'test'
+  ...
+# Subtest: strike: validated command applies base damage 20 through TR.damageCreature
+ok 106 - strike: validated command applies base damage 20 through TR.damageCreature
+  ---
+  duration_ms: 8.9694
+  type: 'test'
+  ...
+# Subtest: strike rejects: wrong phase, out-of-wave, unknown, dead, out of range, downed striker, cooldown
+ok 107 - strike rejects: wrong phase, out-of-wave, unknown, dead, out of range, downed striker, cooldown
+  ---
+  duration_ms: 30.73
+  type: 'test'
+  ...
+# Subtest: WIN overlay state: COMPLETE snapshot is the same for every phone
+ok 108 - WIN overlay state: COMPLETE snapshot is the same for every phone
+  ---
+  duration_ms: 17.2285
+  type: 'test'
+  ...
+# Subtest: LOSE overlay state: FAILED snapshot, everyone downed, nothing more accepted
+ok 109 - LOSE overlay state: FAILED snapshot, everyone downed, nothing more accepted
+  ---
+  duration_ms: 3.1141
+  type: 'test'
+  ...
+# Subtest: reset after WIN and after LOSE returns to a clean LOBBY that can run again
+ok 110 - reset after WIN and after LOSE returns to a clean LOBBY that can run again
+  ---
+  duration_ms: 22.4562
+  type: 'test'
+  ...
+# Subtest: STOP during a held delivery cancels the hold; the old channel cannot finish afterwards
+ok 111 - STOP during a held delivery cancels the hold; the old channel cannot finish afterwards
+  ---
+  duration_ms: 1.7205
+  type: 'test'
+  ...
+# Subtest: STOP during a thread-lay hold cancels it; the thread is not laid until a fresh hold completes
+ok 112 - STOP during a thread-lay hold cancels it; the thread is not laid until a fresh hold completes
+  ---
+  duration_ms: 24.8491
+  type: 'test'
+  ...
+# Subtest: STOP after a reconnect still latches: generation +1, channel gone, old commands refused
+ok 113 - STOP after a reconnect still latches: generation +1, channel gone, old commands refused
+  ---
+  duration_ms: 1.7497
+  type: 'test'
+  ...
+# Subtest: duplicate commandId replays the first result; a different id out of order is judged on its own
+ok 114 - duplicate commandId replays the first result; a different id out of order is judged on its own
+  ---
+  duration_ms: 5.1796
+  type: 'test'
+  ...
+# Subtest: stale channel and stale stopGeneration are refused
+ok 115 - stale channel and stale stopGeneration are refused
+  ---
+  duration_ms: 1.5152
+  type: 'test'
+  ...
+# Subtest: begin and the final-room open (start) are host-only
+ok 116 - begin and the final-room open (start) are host-only
+  ---
+  duration_ms: 0.4536
+  type: 'test'
+  ...
+# Subtest: private snapshot: one phone never sees another phone's private fields
+ok 117 - private snapshot: one phone never sees another phone's private fields
+  ---
+  duration_ms: 1.5497
+  type: 'test'
+  ...
+# Subtest: regression: sidestep after the charging calf was struck dead fails cleanly, never throws
+ok 118 - regression: sidestep after the charging calf was struck dead fails cleanly, never throws
+  ---
+  duration_ms: 1.4298
+  type: 'test'
+  ...
+# dispatch failed for p1 begin: Error: boom
+#     at dev.haunt.dispatch (C:\\AR-Party-Horror\\gameplay-dev\\minotaur\\haunt-p1.test.js:425:38)
+#     at WebSocket.<anonymous> (C:\\AR-Party-Horror\\gameplay-dev\\minotaur\\server.js:282:32)
+#     at WebSocket.emit (node:events:509:28)
+#     at Receiver.receiverOnMessage (C:\\AR-Party-Horror\\host\\node_modules\\ws\\lib\\websocket.js:1239:20)
+#     at Receiver.emit (node:events:509:28)
+#     at Receiver.dataMessage (C:\\AR-Party-Horror\\host\\node_modules\\ws\\lib\\receiver.js:633:14)
+#     at Receiver.getData (C:\\AR-Party-Horror\\host\\node_modules\\ws\\lib\\receiver.js:532:10)
+#     at Receiver.startLoop (C:\\AR-Party-Horror\\host\\node_modules\\ws\\lib\\receiver.js:190:16)
+#     at Receiver._write (C:\\AR-Party-Horror\\host\\node_modules\\ws\\lib\\receiver.js:117:10)
+#     at writeOrBuffer (node:internal/streams/writable:570:12)
+# Subtest: a throwing dispatch gets an INTERNAL error frame and the LAN server keeps serving
+ok 119 - a throwing dispatch gets an INTERNAL error frame and the LAN server keeps serving
+  ---
+  duration_ms: 196.1591
+  type: 'test'
+  ...
+# Subtest: R3: a dodged series still triggers the 12 s cooldown; charges never run back to back
+ok 120 - R3: a dodged series still triggers the 12 s cooldown; charges never run back to back
+  ---
+  duration_ms: 47.4662
+  type: 'test'
+  ...
+# Subtest: no chain while he is stunned: a LAST_MOMENT dodge ends the series and TR agrees he is stunned
+ok 121 - no chain while he is stunned: a LAST_MOMENT dodge ends the series and TR agrees he is stunned
+  ---
+  duration_ms: 5.9749
+  type: 'test'
+  ...
+# Subtest: Minotaur charges need a straight lane: nobody within MINOTAUR_LANE_HOPS means no charge
+ok 122 - Minotaur charges need a straight lane: nobody within MINOTAUR_LANE_HOPS means no charge
+  ---
+  duration_ms: 4.8198
+  type: 'test'
+  ...
+# Subtest: a replayed commandId after checkpoint -> restore does not apply twice
+ok 123 - a replayed commandId after checkpoint -> restore does not apply twice
+  ---
+  duration_ms: 5.0813
+  type: 'test'
+  ...
+1..123
+# tests 123
+# suites 0
+# pass 123
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1316.4752

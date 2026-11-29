@@ -1,0 +1,314 @@
+{
+  "schema": "haunt-build/sol-i011-residual-recheck/1",
+  "atUtc": "2026-11-29T01:19:02.092968+00:00",
+  "reviewer": "Fresh user-assigned independent bounded Codex gpt-6.1-sol/high source-contract reviewer; no subdelegation or other-lane polling",
+  "verdict": "PASS_BOUNDED_ISOLATED_RESIDUAL_CONTRACT",
+  "summary": "No findings. RECHECK01/02/03 satisfy their correction contracts on exact frozen candidate files. No new validation/staging/identity/phase/callback regression demonstrated. Runtime and full acceptance remain outside scope.",
+  "findings": [],
+  "minimalCorrectionsRequired": [],
+  "workspace": {
+    "actualCwd": "C:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "requestedCandidate": "52dff31c5649b2c5401c0e6a8468336e0439bbd4",
+    "firstToolPreflight": {
+      "command": "Get-Location; git branch --show-current; git rev-parse HEAD; git status --short",
+      "cwd": "C:/AR-Party-Horror",
+      "observedBranch": "build/haunt-full-roster-20261121",
+      "observedHead": "52dff31c5649b2c5401c0e6a8468336e0439bbd4",
+      "timestampQualification": "Executed first actual workdir command in this review. No separate UTC start/end timestamp captured for this preliminary read; not fabricated."
+    },
+    "testExecutionPreflight": {
+      "at": "2026-11-29T01:17:16.941360+00:00",
+      "actualCwd": "C:\\AR-Party-Horror",
+      "branch": "build/haunt-full-roster-20261121",
+      "head": "9a1c959e1737f7fdb38a550e3f07575467e66b63",
+      "node": "C:\\Program Files\\nodejs\\node.EXE",
+      "nodeVersion": "v24.19.0",
+      "candidateMatchesManifest": {
+        "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs": true,
+        "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.json": true,
+        "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs": true
+      },
+      "candidateCommitMatchesFiles": {
+        "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs": true,
+        "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.json": true,
+        "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs": true
+      }
+    },
+    "headAfterTests": "9a1c959e1737f7fdb38a550e3f07575467e66b63",
+    "headMovementQualification": "Concurrent shared campaign advanced HEAD from initially observed candidate to 9a1c959e1737f7fdb38a550e3f07575467e66b63 before probe execution. All three I011 files match frozen manifest and git-show candidate blobs exactly; protected sources/evidence unchanged during tests and final verification. No commit/branch switch performed by reviewer.",
+    "staleParentDUsed": false,
+    "url": "Not applicable: bounded local source/API review; no live release requested"
+  },
+  "integrity": {
+    "frozenManifest": "ops/haunt-build/test_runs/i011-root-residual-20261129/candidate.json",
+    "frozenManifestSha256": "be0bdf958934881ec9fbfdd9ea8c1e8f3adb024c0b4a5b49ad109649c7720dc9",
+    "candidateHashes": {
+      "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs": "7c8361af9eea89fd09373550a373a7431dbb9c483f2eff360a591c202ff0739b",
+      "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.json": "81d3df24037112f0bd7a7761aa48c6ea48170623e1acffff47ff6f1e013cf128",
+      "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs": "3dedefd91734d5922120d7d49e07059bda4675d6bb7e67c46e1875756e54dc8d"
+    },
+    "allThreeMatchWorkingFilesAndCandidateCommit": true,
+    "protectedFileCount": 65,
+    "changedInputs": [],
+    "protectedOriginalSolTerraRootReportsScriptsAndLogsUnchanged": true,
+    "beforeManifest": "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/inputs-before.json",
+    "afterManifest": "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/inputs-after.json",
+    "finalManifest": "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/inputs-final.json",
+    "artifactManifest": "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/artifact-manifest.json",
+    "copyAudit": "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/copy-audit.json",
+    "originalInPlaceExecution": false
+  },
+  "reviewedContracts": [
+    {
+      "path": "ops/haunt-build/reviews/terra-i011-residual-repair-20261129.json",
+      "sha256": "bdf8045b1eeaab2ba9b8e559821024219a8d3f74cf0fc034bfd47f4ca4fa4faa"
+    },
+    {
+      "path": "ops/haunt-build/reviews/sol-i011-lifecycle-recheck-20261128.json",
+      "sha256": "eab56dc01b42b79e5c38bf5c5cf66fd9d54a14fe6e04484927d6ddb478298df6"
+    },
+    {
+      "path": "ops/haunt-build/reviews/sol-i011-monster-control-source-contract.json",
+      "sha256": "843788a6631df70cf4a02d4f3e43cb4bbe09988d508fd67b9704c43f1bac7ba8"
+    }
+  ],
+  "rechecks": [
+    {
+      "id": "I011-RECHECK-01",
+      "status": "PASS",
+      "source": "monster-control-items.cjs: phaseView/collect/prepare/commit; full candidate parent diff inspected",
+      "evidence": [
+        "module tests 17 and original phase-cleanup controls",
+        "adapted rechecks 6-8,11-15,16-20,26",
+        "fresh residual probes 1-16"
+      ],
+      "conclusion": "prepare stages a cloned phase view without publishing store/archive/closed-state or changing RESET authority. Successful and rejected prepare preserve ledger bytes, store reference and nested arrays. Invalid actor/target/CD/clock/lifecycle and throwing clock callbacks leave ledger unchanged; existing peer token still commits after restored admission context. Writability failures and throwing commit clock publish no payment, phase or marker; peer token remains valid. Successful payment publishes phase once, revokes peer pending authority, retains exact completed-token retry and retryPaid. Explicit transitionPhase and reset before/after phase advancement pass. Callback-owned lifecycle mutations are retained while outer stale payment rejects."
+    },
+    {
+      "id": "I011-RECHECK-02",
+      "status": "PASS",
+      "source": "monster-control-items.cjs: stagedMonster/stagedContext validation followed by atomic write and private binding",
+      "evidence": [
+        "original probes 32-34,38,39",
+        "adapted rechecks 1-5,21-24,27-28",
+        "fresh residual probes 17-25"
+      ],
+      "conclusion": "D213 and D227 fresh paid use succeeds after validated restored expiry/reset/reset-transition with effects=[], preserving old receipt and minting fresh identity. Copied old marker replacements receive new identity. During old active interval, copied replacement cannot inherit old pair/position authority; separate valid source item can pay for a new effect with old effect retired and old receipt/entity preserved. Read-only marker failure stages no binding/payment; later valid use succeeds. Detached malformed active state still rejects validateState/bindRestored atomically. Trusted bindRestored remains loader-only; no untrusted JSON authority claim."
+    },
+    {
+      "id": "I011-RECHECK-03",
+      "status": "PASS",
+      "source": "monster-control-items.cjs: canonical positive effect ID regex and per-item sorted stock map",
+      "evidence": [
+        "module test18",
+        "adapted rechecks25 and29",
+        "fresh residual probes26-34"
+      ],
+      "conclusion": "Per-item usesAfter strictly decreases in canonical numeric effect-sequence order; equal/increasing stock rejects. Receipt array reorder and sequence/stock gaps remain valid. Zero, padded, signed, decimal, exponential and unsafe effect sequences reject. Cross-receipt time or Sanity continuity constraints were not invented; exact per-row time/cost arithmetic and present-resource bounds remain enforced. This is structural validation, not cryptographic provenance or a missing-history solution."
+    }
+  ],
+  "sourceParameters": {
+    "sourcePath": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+    "sourceSha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+    "status": "DRAFT proposal, not user-locked; available=false",
+    "D213": {
+      "line": 81,
+      "baseUsesPreAffinity": 3,
+      "sanityCost": 10,
+      "durationMs": 10000,
+      "cooldownMs": 20000,
+      "rowSha256": "b797ba46664c1f884a8186ea837b05bb322388a65cec5a4b9d1f91c3b31ef3e8"
+    },
+    "D227": {
+      "line": 108,
+      "baseUsesPreAffinity": 2,
+      "sanityCost": 10,
+      "durationMs": 10000,
+      "cooldownMs": 30000,
+      "rowSha256": "99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38"
+    },
+    "exactSourceBytesRowsAndBothRoomParametersVerifiedByCopiedModuleAndOriginalProbes": true,
+    "newSpeciesHpLosRangeAttackOrResourceTimeConstraintsInvented": false
+  },
+  "verification": {
+    "driverCommand": [
+      "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+      "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/run-review.py"
+    ],
+    "driverCwd": "C:/AR-Party-Horror",
+    "commands": [
+      {
+        "label": "module",
+        "command": [
+          "C:\\Program Files\\nodejs\\node.EXE",
+          "--test",
+          "--test-reporter=tap",
+          "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/module.test.cjs"
+        ],
+        "cwd": "C:\\AR-Party-Horror",
+        "startedAt": "2026-11-29T01:17:17.281087+00:00",
+        "finishedAt": "2026-11-29T01:17:17.544143+00:00",
+        "exitCode": 0,
+        "counts": {
+          "tests": 18,
+          "pass": 18,
+          "fail": 0
+        },
+        "log": "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/module.tap",
+        "sha256": "d9ce2aaf816e85671824db6c85a2a956022f84304ab02739fed785e2b2db7469"
+      },
+      {
+        "label": "original-contract",
+        "command": [
+          "C:\\Program Files\\nodejs\\node.EXE",
+          "--test",
+          "--test-reporter=tap",
+          "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/contract-probes.cjs"
+        ],
+        "cwd": "C:\\AR-Party-Horror",
+        "startedAt": "2026-11-29T01:17:17.554776+00:00",
+        "finishedAt": "2026-11-29T01:17:17.910648+00:00",
+        "exitCode": 0,
+        "counts": {
+          "tests": 50,
+          "pass": 50,
+          "fail": 0
+        },
+        "log": "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/original-contract.tap",
+        "sha256": "9ac833796feaac9f859409d02ede8bc4d2668ccc43c874436ec8c90e1b73ebb8"
+      },
+      {
+        "label": "raw-old-diagnostics",
+        "command": [
+          "C:\\Program Files\\nodejs\\node.EXE",
+          "--test",
+          "--test-reporter=tap",
+          "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/original-independent-probes.cjs"
+        ],
+        "cwd": "C:\\AR-Party-Horror",
+        "startedAt": "2026-11-29T01:17:17.918372+00:00",
+        "finishedAt": "2026-11-29T01:17:18.238766+00:00",
+        "exitCode": 1,
+        "counts": {
+          "tests": 29,
+          "pass": 27,
+          "fail": 2
+        },
+        "log": "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/raw-old-diagnostics.tap",
+        "sha256": "ec49232ef8d1d1efaa863233ccab1a4053ead73f6d11848967ed88a00ced87e1"
+      },
+      {
+        "label": "adapted-independent",
+        "command": [
+          "C:\\Program Files\\nodejs\\node.EXE",
+          "--test",
+          "--test-reporter=tap",
+          "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/adapted-independent-probes.cjs"
+        ],
+        "cwd": "C:\\AR-Party-Horror",
+        "startedAt": "2026-11-29T01:17:18.264695+00:00",
+        "finishedAt": "2026-11-29T01:17:18.560917+00:00",
+        "exitCode": 0,
+        "counts": {
+          "tests": 29,
+          "pass": 29,
+          "fail": 0
+        },
+        "log": "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/adapted-independent.tap",
+        "sha256": "b7c87f059192c840aa08f466a37b6c9bf9c0dbe1b4d667f81f05906ebc5c5275"
+      },
+      {
+        "label": "fresh-residual",
+        "command": [
+          "C:\\Program Files\\nodejs\\node.EXE",
+          "--test",
+          "--test-reporter=tap",
+          "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/fresh-residual-probes.cjs"
+        ],
+        "cwd": "C:\\AR-Party-Horror",
+        "startedAt": "2026-11-29T01:17:18.572813+00:00",
+        "finishedAt": "2026-11-29T01:17:18.888468+00:00",
+        "exitCode": 0,
+        "counts": {
+          "tests": 34,
+          "pass": 34,
+          "fail": 0
+        },
+        "log": "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/fresh-residual.tap",
+        "sha256": "9d0426dede491c6b4b797477779a5deb7300d43d79a5f245cbab9c9887505d2a"
+      }
+    ],
+    "freshFocusedProbeCount": 34,
+    "probeCopying": "Every probe executed from reviewer-owned same-depth folder. Original module test preserved byte-exact then copied with only three require-path adjustments; original 50 and raw29 copies byte-exact. All prior sealed evidence read-only.",
+    "writePathInspection": "contract and independent scripts write only observations under their own __dirname; module tests only read source. Supplemental script has no file writes. Drivers write only owned evidence and this assigned report.",
+    "rawOldDiagnostics": {
+      "tests": 29,
+      "pass": 27,
+      "fail": 2,
+      "exitCode": 1,
+      "failedProbeNumbers": [
+        27,
+        29
+      ],
+      "classification": "Expected old-bug assertions, not new gameplay defects. #27 asserts restored fresh payment must fail; candidate succeeds. #29 asserts contradictory stock must validate; candidate correctly rejects.",
+      "rawLog": "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/raw-old-diagnostics.tap",
+      "rawObservationCopy": "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/raw-old-observations.json"
+    },
+    "adaptedDiagnostics": {
+      "tests": 29,
+      "pass": 29,
+      "fail": 0,
+      "exitCode": 0,
+      "changes": "Only diagnostic27 now requires restored success/fresh identity, removing obsolete marker-deletion workaround; diagnostic29 now requires contradictory history rejection. Observation booleans/titles updated honestly. All other tests unchanged.",
+      "diff": "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/diagnostic-expectations.diff",
+      "qualification": "The second rejection in diagnostic29 is not independently attributed to current-resource bounds because its candidate also contains contradictory history. Separate untouched original resource-tamper tests verify current refill/CD/spent rejection."
+    },
+    "inspection": "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/inspection.json",
+    "testScope": "Useful focused isolated module/contract probes only. No broad unrelated suite or root broad-server run claimed."
+  },
+  "routing": {
+    "path": "ops/haunt-build/test_runs/i011-root-residual-20261129/routing.json",
+    "sha256": "fce0ccb68077bc47767f01f949349d4f1175e5a80fe934093d44ad3abdc6d9d1",
+    "actual": "Root consulted no-match coder/opus heuristic, mapped explicitly authorized available Codex gpt-6.1-sol/high. No new route, model switch, delegate or added API spend."
+  },
+  "acceptance": {
+    "boundedResidualSourceContract": true,
+    "isolatedCandidateWithinReviewedScope": true,
+    "available": false,
+    "sourceIdPromotion": false,
+    "runtimeConsumers": false,
+    "worldIntegration": false,
+    "checkpointLoader": false,
+    "ui": false,
+    "catalog": false,
+    "native": false,
+    "physicalPhone": false,
+    "grok": false,
+    "grokStatus": "ENV_BLOCKED_SEPARATE_GATE",
+    "fullI011": false,
+    "fullHaunt": false,
+    "restart": false,
+    "deployed": false
+  },
+  "limits": [
+    "Review covers exact I011 candidate module/test/metadata and stated residual contracts; API fixture behavior does not prove actual runtime or World consumers.",
+    "Checkpoint loader atomic resource/state validation and trusted binding remain root integration responsibilities. No checkpoint-loader acceptance.",
+    "D213/D227 remain unavailable DRAFT. Alternate entity providers, real knowledge/movement producer gates, authenticated runtime retry ordering and public privacy projections require separate integration review.",
+    "No global shared-workspace preservation claim: other lanes may change unrelated files/HEAD. 65 listed protected source/evidence inputs remained byte-identical.",
+    "No runtime/World/UI/catalog/native/phone/Grok/full-I011 or deployment acceptance."
+  ],
+  "ownership": {
+    "onlyWritten": [
+      "ops/haunt-build/reviews/sol-i011-residual-recheck-20261129.json",
+      "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/**"
+    ],
+    "sourceCodeQueueContinuationReadOnly": true,
+    "noOriginalEvidenceOverwrite": true,
+    "noCommitBranchSwitchWorktreeRestartDeploySubdelegation": true,
+    "noOtherLanePolling": true,
+    "studioBrainContextReadOnlyConsulted": true,
+    "noBrainWritebackBecauseOutsideAuthorizedWriteScope": true
+  },
+  "disposition": "Bounded review complete. No source correction requested. Root may use this as isolated residual-contract evidence only; retain all separate consumer/release gates."
+}
