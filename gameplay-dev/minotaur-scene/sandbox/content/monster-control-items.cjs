@@ -19,6 +19,7 @@ const PLANS = new WeakMap();
 const CLOCK = new WeakMap();
 const RESET = new WeakMap();
 const MONSTER_INSTANCES = new WeakMap();
+const LIVE_INSTANCES = new WeakMap();
 const STORE_KEY = 'monsterControlItemsI011';
 const EFFECT_MS = 10000;
 const SOURCE_SHA256 = '57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b';
@@ -131,19 +132,31 @@ function parseTarget(target) {
 function empty(ctx) {
   return { version: 1, stateId: ctx.stateId, scenarioId: ctx.scenarioId, generation: ctx.generation,
     roomId: ctx.roomId, frameId: ctx.frameId, roomRevision: ctx.roomRevision, runId: ctx.runId,
-    phaseId: ctx.phaseId, nextId: 1, effects: [], receipts: [] };
+    phaseId: ctx.phaseId, phaseClosed: false, nextId: 1, effects: [], receipts: [], archivedPhases: [], identities: [] };
 }
 
-const STORE_KEYS = 'effects,frameId,generation,nextId,phaseId,receipts,roomId,roomRevision,runId,scenarioId,stateId,version';
+const STORE_KEYS = 'archivedPhases,effects,frameId,generation,identities,nextId,phaseClosed,phaseId,receipts,roomId,roomRevision,runId,scenarioId,stateId,version';
 const EFFECT_KEYS = 'actorId,effectId,expiresAt,frameId,generation,itemId,mode,monsterId,monsterInstanceId,monsterProvider,phaseId,pinnedNode,roomId,roomRevision,runId,scenarioId,sourceId,sourceRowSha256,sourceSha256,startedAt,stateId';
 const RECEIPT_KEYS = 'actorId,commandId,effectId,expiresAt,frameId,generation,itemId,monsterId,monsterInstanceId,monsterProvider,phaseId,readyAt,roomId,roomRevision,runId,sanityAfter,sanityBefore,scenarioId,signature,sourceId,sourceRowSha256,sourceSha256,startedAt,stateId,usesAfter';
 
-function validStore(value, ctx, savedAt, { allowUnboundInstance = false } = {}) {
+function validStore(value, ctx, savedAt, { allowUnboundInstance = false, pendingPayment = false } = {}) {
   if (!safe(savedAt) || !keysAre(value, STORE_KEYS) || value.version !== 1 || value.stateId !== ctx.stateId
     || value.scenarioId !== ctx.scenarioId || value.generation !== ctx.generation || value.roomId !== ctx.roomId
     || value.frameId !== ctx.frameId || value.roomRevision !== ctx.roomRevision || value.runId !== ctx.runId
     || value.phaseId !== ctx.phaseId || !Number.isSafeInteger(value.nextId) || value.nextId < 1
-    || !Array.isArray(value.effects) || !Array.isArray(value.receipts)) return false;
+    || !Array.isArray(value.effects) || !Array.isArray(value.receipts) || !Array.isArray(value.archivedPhases)
+    || !Array.isArray(value.identities) || typeof value.phaseClosed !== 'boolean' || value.phaseClosed && value.effects.length !== 0
+    || value.archivedPhases.some(p => !text(p) || p === value.phaseId)
+    || new Set(value.archivedPhases).size !== value.archivedPhases.length) return false;
+  const identities = new Map();
+  for (const identity of value.identities) {
+    if (!keysAre(identity, 'monsterId,monsterInstanceId,monsterProvider') || !text(identity.monsterId)
+      || !text(identity.monsterInstanceId) || identity.monsterProvider !== 'state.monsters'
+      || identities.has(identity.monsterInstanceId)) return false;
+    const match = identity.monsterInstanceId.match(new RegExp(`^${escapeRe(ctx.stateId)}:monster:${escapeRe(identity.monsterId)}:(\\d+)$`));
+    if (!match || !Number.isSafeInteger(Number(match[1])) || Number(match[1]) < 1 || Number(match[1]) >= value.nextId) return false;
+    identities.set(identity.monsterInstanceId, identity.monsterId);
+  }
   const effectIds = new Set(), effectsById = new Map(), receiptIds = new Set(), receiptEffectIds = new Set();
   for (const effect of value.effects) {
     const definition = ITEMS.get(effect?.sourceId), monster = ctx.state.monsters?.[effect?.monsterId];
@@ -159,9 +172,9 @@ function validStore(value, ctx, savedAt, { allowUnboundInstance = false } = {}) 
       || !safe(effect.expiresAt) || effect.expiresAt !== latestExpiry
       || effect.sourceId === 'D213' && effect.pinnedNode !== null
       || effect.sourceId === 'D227' && (!C.roles.includes(effect.pinnedNode) || effect.startedAt <= savedAt && savedAt < effect.expiresAt && monster?.nodeRole !== effect.pinnedNode)
-      || !monster || monster.id !== effect.monsterId
+      || !monsterAllowed(ctx, effect.monsterId)
       || (monster.controlInstanceId !== effect.monsterInstanceId && !(allowUnboundInstance && monster.controlInstanceId === undefined))
-      || !ctx.state.players?.[effect.actorId] || ctx.state.players[effect.actorId].id !== effect.actorId
+      || !currentActorIdentity(ctx.state, effect.actorId, ctx.roomId)
       || !ctx.state.items?.[effect.itemId] || ctx.state.items[effect.itemId].id !== effect.itemId
       || ctx.state.items[effect.itemId].typeId !== effect.sourceId || effectIds.has(effect.effectId)) return false;
     const match = effect.effectId.match(new RegExp(`^${escapeRe(ctx.stateId)}:mc:(\\d+)$`));
@@ -178,7 +191,7 @@ function validStore(value, ctx, savedAt, { allowUnboundInstance = false } = {}) 
       || !text(receipt.commandId) || !text(receipt.signature) || !text(receipt.effectId) || !definition
       || receipt.stateId !== ctx.stateId || receipt.scenarioId !== ctx.scenarioId || receipt.generation !== ctx.generation
       || receipt.runId !== ctx.runId || receipt.roomId !== ctx.roomId || receipt.frameId !== ctx.frameId
-      || receipt.roomRevision !== ctx.roomRevision || receipt.phaseId !== ctx.phaseId
+      || receipt.roomRevision !== ctx.roomRevision || (receipt.phaseId !== ctx.phaseId && !value.archivedPhases.includes(receipt.phaseId))
       || !text(receipt.monsterInstanceId) || receipt.monsterProvider !== 'state.monsters'
       || receipt.sourceSha256 !== SOURCE_SHA256 || receipt.sourceRowSha256 !== definition.source.rowSha256
       || !safe(receipt.startedAt) || receipt.startedAt > savedAt || latestExpiry === null || latestReady === null
@@ -187,7 +200,9 @@ function validStore(value, ctx, savedAt, { allowUnboundInstance = false } = {}) 
       || !Number.isFinite(receipt.sanityBefore) || receipt.sanityBefore < 10 || receipt.sanityBefore > 100
       || !Number.isFinite(receipt.sanityAfter) || receipt.sanityAfter !== receipt.sanityBefore - 10
       || !Number.isSafeInteger(receipt.usesAfter) || receipt.usesAfter < 0
-      || !ctx.state.players?.[receipt.actorId] || ctx.state.players[receipt.actorId].id !== receipt.actorId
+      || identities.get(receipt.monsterInstanceId) !== receipt.monsterId
+      || !currentActorIdentity(ctx.state, receipt.actorId, ctx.roomId)
+      || (ctx.state.monsters?.[receipt.monsterId] && !monsterAllowed(ctx, receipt.monsterId))
       || !ctx.state.items?.[receipt.itemId] || ctx.state.items[receipt.itemId].id !== receipt.itemId
       || ctx.state.items[receipt.itemId].typeId !== receipt.sourceId
       || receiptIds.has(receipt.commandId) || receiptEffectIds.has(receipt.effectId)) return false;
@@ -206,6 +221,37 @@ function validStore(value, ctx, savedAt, { allowUnboundInstance = false } = {}) 
     receiptEffectIds.add(receipt.effectId);
   }
   for (const effectId of effectsById.keys()) if (!receiptEffectIds.has(effectId)) return false;
+  for (const identity of value.identities) if (!value.receipts.some(r => r.monsterInstanceId === identity.monsterInstanceId && r.monsterId === identity.monsterId)) return false;
+  if (!pendingPayment) for (const receipt of value.receipts) {
+    const item = ctx.state.items[receipt.itemId];
+    if (!safe(item.uses) || typeof item.spent !== 'boolean' || item.spent !== (item.uses === 0)
+      || !safe(item.readyAt) || item.uses > receipt.usesAfter || item.readyAt < receipt.readyAt) return false;
+  }
+  return true;
+}
+
+// Only privately bound in-process instances can be retired this way. Detached
+// candidates always go through validStore unmodified.
+function liveView(rt, store) {
+  const bindings = LIVE_INSTANCES.get(rt);
+  if (!bindings || !store || !Array.isArray(store.effects)) return store;
+  const effects = store.effects.filter(e => !bindings.has(e.monsterInstanceId)
+    || bindings.get(e.monsterInstanceId) === rt.state.monsters?.[e.monsterId]);
+  return effects.length === store.effects.length ? store : { ...store, effects };
+}
+
+function transition(rt) {
+  const ctx = context(rt), store = rt?.state?.[STORE_KEY];
+  if (!ctx || !store || store.phaseId === ctx.phaseId) return !!ctx;
+  if (!store.phaseClosed || store.effects.length || !writable(rt.state, STORE_KEY)
+    || !validStore(store, { ...ctx, phaseId: store.phaseId }, Number.MAX_SAFE_INTEGER)) return false;
+  const next = clone(store);
+  if (next.archivedPhases.includes(ctx.phaseId)) return false;
+  next.archivedPhases.push(next.phaseId);
+  next.phaseId = ctx.phaseId;
+  next.phaseClosed = false;
+  rt.state[STORE_KEY] = next;
+  RESET.set(rt, (RESET.get(rt) || 0) + 1);
   return true;
 }
 
@@ -229,6 +275,7 @@ function restoreProperty(object, key, descriptor) {
 }
 
 function collect(rt, actorId, itemId, target) {
+  if (rt?.state?.[STORE_KEY] && !transition(rt)) fail('Invalid monster-control phase transition');
   const ctx = context(rt, true);
   if (!ctx || typeof rt.now !== 'function') fail('Monster-control runtime must be running');
   const source = rt.state.items?.[itemId]?.typeId, definition = ITEMS.get(source);
@@ -242,7 +289,7 @@ function collect(rt, actorId, itemId, target) {
   if (!monster) fail('Choose a current monster in this physical room');
   if (definition.id === 'D213' && monster.targetId !== actorId) fail('The selected monster is not locked on to you');
   const store = rt.state[STORE_KEY];
-  if (store !== undefined && !validStore(store, ctx, Number.MAX_SAFE_INTEGER)) fail('Invalid monster-control state');
+  if (store !== undefined && !validStore(liveView(rt, store), ctx, Number.MAX_SAFE_INTEGER)) fail('Invalid monster-control state');
   return { ctx, definition, actor, item, monster, monsterId, target, store };
 }
 
@@ -294,7 +341,7 @@ function prepare(rt, { actorId, itemId, target } = {}) {
   try { now = rawNow(rt); }
   catch (error) { if ((RESET.get(rt) || 0) !== resetVersion || !captureMatches(capture, rt)) fail('Authority changed during prepare clock callback'); throw error; }
   if ((RESET.get(rt) || 0) !== resetVersion || !captureMatches(capture, rt) || !clockAccept(rt, rt.state, now, true)) fail('Stale or invalid prepare context');
-  if (selection.store !== undefined && !validStore(selection.store, context(rt, true), now)) fail('Invalid active monster-control state');
+  if (selection.store !== undefined && !validStore(liveView(rt, selection.store), context(rt, true), now)) fail('Invalid active monster-control state');
   if (selection.item.readyAt !== undefined && selection.item.readyAt > now) fail('Item cooling down');
   if (selection.actor.sanity < selection.definition.sanityCost) fail('Insufficient Sanity');
   const token = Object.freeze(Object.create(null));
@@ -337,7 +384,7 @@ function commit(rt, token, request = {}) {
   if (!captureMatches(auth.capture, rt) || !captureMatches(beforeClock, rt) || !clockAccept(rt, state, now, true)
     || now < auth.preparedAt || (RESET.get(rt) || 0) !== auth.resetVersion) fail('Stale or non-monotonic monster-control commit');
   const store = state[STORE_KEY];
-  if (store !== undefined && !validStore(store, context(rt, true), now)) fail('Invalid monster-control ledger at commit');
+  if (store !== undefined && !validStore(liveView(rt, store), context(rt, true), now)) fail('Invalid monster-control ledger at commit');
   const priorReceipt = store?.receipts.find(x => x.commandId === request.commandId);
   if (priorReceipt) {
     if (priorReceipt.signature !== request.signature || priorReceipt.sourceId !== definition.id
@@ -353,7 +400,7 @@ function commit(rt, token, request = {}) {
     || !monsterAllowed(context(rt, true), monster.id)) fail('Source eligibility changed before payment');
   if (definition.id === 'D213' && monster.targetId !== actor.id) fail('Selected lock-on ended before payment');
   if (!Number.isSafeInteger(now + EFFECT_MS) || !Number.isSafeInteger(now + definition.cooldownMs)) fail('Clock exceeds safe effect range');
-  const current = store === undefined ? empty(context(rt, true)) : clone(store);
+  const current = store === undefined ? empty(context(rt, true)) : clone(liveView(rt, store));
   if (!Number.isSafeInteger(current.nextId + 1)) fail('Monster-control sequence exhausted');
   const effectId = `${state.id}:mc:${current.nextId}`;
   const instanceId = MONSTER_INSTANCES.get(monster) || `${state.id}:monster:${monster.id}:${current.nextId}`;
@@ -374,10 +421,12 @@ function commit(rt, token, request = {}) {
     startedAt: now, expiresAt: now + EFFECT_MS, readyAt: now + definition.cooldownMs,
     sanityBefore, sanityAfter, usesAfter };
   current.nextId += 1;
+  current.phaseClosed = false;
   current.effects.push(effect);
   current.receipts.push(receipt);
+  if (!current.identities.some(x => x.monsterInstanceId === instanceId)) current.identities.push({ monsterId: monster.id, monsterInstanceId: instanceId, monsterProvider: 'state.monsters' });
   const validatedContext = context(rt, true);
-  if (!validStore(current, validatedContext, now, { allowUnboundInstance: true }) || !writable(actor, 'sanity') || !writable(item, 'uses')
+  if (!validStore(current, validatedContext, now, { allowUnboundInstance: true, pendingPayment: true }) || !writable(actor, 'sanity') || !writable(item, 'uses')
     || !writable(item, 'spent', true) || !writable(item, 'readyAt', true)
     || !writable(monster, 'controlInstanceId', true)
     || definition.id === 'D213' && (!writable(monster, 'targetId')
@@ -414,6 +463,8 @@ function commit(rt, token, request = {}) {
     throw error;
   }
   MONSTER_INSTANCES.set(monster, instanceId);
+  if (!LIVE_INSTANCES.has(rt)) LIVE_INSTANCES.set(rt, new Map());
+  LIVE_INSTANCES.get(rt).set(instanceId, monster);
   auth.completed = receipt;
   auth.commandId = request.commandId;
   auth.signature = request.signature;
@@ -425,12 +476,25 @@ function use(rt, request) {
   return commit(rt, token, request.command || { commandId: request.commandId, signature: request.signature });
 }
 
+// Exact historical retries do not require a fresh eligible item or actor. The
+// caller still authenticates the envelope and supplies the trusted save time.
+function retryPaid(rt, request, { at } = {}) {
+  const ctx = context(rt), store = rt?.state?.[STORE_KEY];
+  if (!ctx || !safe(at) || !record(request) || !text(request.commandId) || !text(request.signature)
+    || !store || !validStore(liveView(rt, store), ctx, at)) fail('Invalid paid retry context');
+  const receipt = store.receipts.find(r => r.commandId === request.commandId);
+  if (!receipt || receipt.signature !== request.signature || receipt.actorId !== request.actorId
+    || receipt.itemId !== request.itemId || `monster:${receipt.monsterId}` !== request.target) fail('Paid retry does not match its original command');
+  return response(receipt, true);
+}
+
 function liveEffects(rt, at) {
   const ctx = context(rt, true), store = rt?.state?.[STORE_KEY];
   if (!ctx || !safe(at)) return null;
   if (store === undefined) return [];
-  if (!validStore(store, ctx, at)) return null;
-  return store.effects.filter(effect => effect.phaseId === ctx.phaseId && effect.roomId === ctx.roomId
+  const view = liveView(rt, store);
+  if (!validStore(view, ctx, at)) return null;
+  return view.effects.filter(effect => effect.phaseId === ctx.phaseId && effect.roomId === ctx.roomId
     && at < effect.expiresAt && rt.state.monsters?.[effect.monsterId]?.controlInstanceId === effect.monsterInstanceId
     && MONSTER_INSTANCES.get(rt.state.monsters[effect.monsterId]) === effect.monsterInstanceId);
 }
@@ -446,7 +510,8 @@ function bindRestored(rt, savedAt) {
     if (!monster || monster.id !== effect.monsterId || monster.controlInstanceId !== effect.monsterInstanceId) return false;
     bindings.push([monster, effect.monsterInstanceId]);
   }
-  for (const [monster, instanceId] of bindings) MONSTER_INSTANCES.set(monster, instanceId);
+  if (!LIVE_INSTANCES.has(rt)) LIVE_INSTANCES.set(rt, new Map());
+  for (const [monster, instanceId] of bindings) { MONSTER_INSTANCES.set(monster, instanceId); LIVE_INSTANCES.get(rt).set(instanceId, monster); }
   return true;
 }
 
@@ -454,7 +519,8 @@ function currentActorIdentity(state, actorId, roomId) {
   const actor = state.players?.[actorId];
   return actor && actor.id === actorId
     && (actor.roomId === undefined || actor.roomId === roomId)
-    && (actor.physicalRoomId === undefined || actor.physicalRoomId === roomId) ? actor : null;
+    && (actor.physicalRoomId === undefined || actor.physicalRoomId === roomId)
+    && (actor.nodeRole === undefined || C.roles.includes(actor.nodeRole)) ? actor : null;
 }
 
 function losesNode(rt, monsterId, actorId, { at } = {}) {
@@ -503,9 +569,10 @@ function tick(rt) {
     || !clockAccept(rt, boundState, now, true)) return 0;
   const store = rt.state[STORE_KEY];
   if (!store) return 0;
-  if (!validStore(store, ctx, now) || !writable(store, 'effects')) return 0;
+  const view = liveView(rt, store);
+  if (!validStore(view, ctx, now) || !writable(store, 'effects')) return 0;
   const prior = store.effects.length;
-  store.effects = store.effects.filter(x => now < x.expiresAt);
+  store.effects = view.effects.filter(x => now < x.expiresAt);
   return prior - store.effects.length;
 }
 
@@ -514,11 +581,14 @@ function reset(rt) {
   RESET.set(rt, (RESET.get(rt) || 0) + 1);
   const current = rt.state[STORE_KEY];
   if (current === undefined) return true;
-  if (!record(current) || !Array.isArray(current.effects) || !Array.isArray(current.receipts) || !writable(rt.state, STORE_KEY)) return false;
-  const next = clone(current);
+  const ctx = context(rt);
+  if (!ctx || !record(current) || !Array.isArray(current.effects) || !Array.isArray(current.receipts) || !writable(rt.state, STORE_KEY)
+    || !validStore(liveView(rt, current), { ...ctx, phaseId: current.phaseId }, Number.MAX_SAFE_INTEGER)) return false;
+  const next = clone(liveView(rt, current));
   next.effects = [];
+  next.phaseClosed = true;
   rt.state[STORE_KEY] = next;
-  return true;
+  return next.phaseId === ctx.phaseId || transition(rt);
 }
 
 function snapshot(rt, viewerId, { at } = {}) {
@@ -531,5 +601,5 @@ function snapshot(rt, viewerId, { at } = {}) {
   })) };
 }
 
-module.exports = { DATA, STORE_KEY, validateDefinition, prepare, commit, use, validateState, canTarget, losesNode,
-  canMoveNode, tick, reset, snapshot, bindRestored };
+module.exports = { DATA, STORE_KEY, validateDefinition, prepare, commit, use, retryPaid, transitionPhase: transition,
+  validateState, canTarget, losesNode, canMoveNode, tick, reset, snapshot, bindRestored };

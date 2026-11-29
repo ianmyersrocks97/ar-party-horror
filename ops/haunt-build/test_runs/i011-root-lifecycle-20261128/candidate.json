@@ -1,0 +1,44 @@
+{
+  "at": "2026-11-29T00:55:08.671737+00:00",
+  "files": {
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs": "bd6d273c4c10995153ac1e5437d238d3ae0f29bafcdec9fe869d54a9ecde8adf",
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs": "124eda802f22df26cd91a4a2afa30d54c09f16a286239ad90a6d80e2b4e968a4",
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.json": "81d3df24037112f0bd7a7761aa48c6ea48170623e1acffff47ff6f1e013cf128"
+  },
+  "sourceReview": "ops/haunt-build/reviews/sol-i011-review-20261128.json",
+  "repairReport": "ops/haunt-build/reviews/terra-i011-lifecycle-repair-20261128.json",
+  "tests": [
+    {
+      "label": "focused",
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "tests": 16,
+        "pass": 16,
+        "fail": 0
+      },
+      "sha256": "825bbd9c2ff4c3a338d8a20a5db5769813b3d55a753c4508f94a2007f9fe86ab"
+    },
+    {
+      "label": "probes",
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "ops/haunt-build/test_runs/i011-root-lifecycle-20261128/contract-probes.cjs"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "tests": 50,
+        "pass": 50,
+        "fail": 0
+      },
+      "sha256": "ba68ac988951e276938909fb4974f9dd9fe56d0833637ca9d2f57603d4579dbb"
+    }
+  ]
+}

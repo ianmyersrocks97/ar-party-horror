@@ -298,3 +298,71 @@ test('read-only payment destinations reject without a partial charge', () => {
   assert.equal(r.state.monsters.m1.targetId, 'p1');
   assert.equal(r.state.monsterControlItemsI011, undefined);
 });
+
+test('replacement retires only the privately bound instance and detached validation remains strict', () => {
+  const r = rig({ sourceId: 'D227', now: 0 }), req = request('D227');
+  Control.use(r.rt, req);
+  const paid = structuredClone(r.state[Control.STORE_KEY]);
+  r.state.monsters.m1 = { id: 'm1', nodeRole: 'hall', roomId: r.rt.room.roomId };
+  assert.equal(Control.validateState(r.rt, paid, 1), false);
+  assert.equal(Control.canMoveNode(r.rt, { monsterId: 'm1', fromNode: 'hall', toNode: 'mouth', at: 1 }), true);
+  assert.equal(Control.canMoveNode(r.rt, { monsterId: 'm2', fromNode: 'hall', toNode: 'mouth', at: 1 }), true);
+  assert.equal(Control.canTarget(r.rt, 'm2', 'p2', { at: 1 }), true);
+  r.setNow(40000);
+  assert.equal(Control.tick(r.rt), 1);
+  assert.equal(Control.validateState(r.rt, r.state[Control.STORE_KEY], 40000), true);
+  assert.equal(r.state.items['item-1'].uses, 1);
+  assert.equal(r.state[Control.STORE_KEY].receipts.length, 1);
+});
+
+test('cleanup on either side of phase advancement archives paid authority and revokes tokens', () => {
+  for (const advanceFirst of [false, true]) {
+    const r = rig({ sourceId: 'D227', now: 0 }), req = request('D227');
+    const paid = Control.use(r.rt, req);
+    r.setNow(30000);
+    const pending = Control.prepare(r.rt, req);
+    if (advanceFirst) r.state.extensions.campaign.phaseId = 'phase-2';
+    assert.equal(Control.reset(r.rt), true);
+    if (!advanceFirst) {
+      const restoredClosed = { state: structuredClone(r.state), room: structuredClone(r.rt.room), now: () => 30000 };
+      assert.equal(Control.validateState(restoredClosed, restoredClosed.state[Control.STORE_KEY], 30000), true);
+      restoredClosed.state.extensions.campaign.phaseId = 'phase-2';
+      assert.equal(Control.transitionPhase(restoredClosed), true);
+      assert.deepEqual(Control.retryPaid(restoredClosed, req, { at: 30000 }).receipt, paid.receipt);
+    }
+    if (!advanceFirst) r.state.extensions.campaign.phaseId = 'phase-2';
+    assert.equal(Control.transitionPhase(r.rt), true);
+    assert.throws(() => Control.commit(r.rt, pending, req));
+    assert.deepEqual(Control.retryPaid(r.rt, req, { at: 30000 }).receipt, paid.receipt);
+    assert.throws(() => Control.retryPaid(r.rt, { ...req, signature: 'different' }, { at: 30000 }));
+    const next = { ...req, commandId: 'phase-two', signature: 'signed-two' };
+    assert.equal(Control.use(r.rt, next).committed, true);
+    assert.equal(r.state.items['item-1'].uses, 0);
+    assert.equal(r.state[Control.STORE_KEY].receipts.length, 2);
+    assert.deepEqual(r.state[Control.STORE_KEY].archivedPhases, ['phase-1']);
+    const restored = { state: structuredClone(r.state), room: structuredClone(r.rt.room), now: () => 30000 };
+    assert.equal(Control.validateState(restored, restored.state[Control.STORE_KEY], 30000), true);
+    assert.equal(Control.bindRestored(restored, 30000), true);
+    assert.deepEqual(Control.retryPaid(restored, req, { at: 30000 }).receipt, paid.receipt);
+  }
+});
+
+test('detached validation enforces paid resource bounds and structural historical references', () => {
+  const r = rig({ sourceId: 'D227', now: 0 }), req = request('D227');
+  Control.use(r.rt, req);
+  const check = mutate => {
+    const copy = { state: structuredClone(r.state), room: structuredClone(r.rt.room) };
+    mutate(copy.state);
+    return Control.validateState(copy, copy.state[Control.STORE_KEY], 1);
+  };
+  assert.equal(check(s => { s.items['item-1'].uses = 2; }), false);
+  assert.equal(check(s => { s.items['item-1'].readyAt = 0; }), false);
+  assert.equal(check(s => { s.items['item-1'].uses = 0; s.items['item-1'].spent = false; }), false);
+  assert.equal(check(s => { s.players.p1.physicalRoomId = 'elsewhere'; }), false);
+  assert.equal(check(s => { s.monsters.m1.physicalRoomId = 'elsewhere'; }), false);
+  assert.equal(check(s => { s.monsters.m1.nodeRole = 'invalid'; }), false);
+  assert.equal(check(s => { s.items['item-1'].owner = 'p2'; s.players.p1.connected = false; s.players.p1.sanity = 100; s.items['item-1'].uses = 0; s.items['item-1'].spent = true; }), true);
+  Control.reset(r.rt);
+  assert.equal(check(s => { s[Control.STORE_KEY].receipts[0].monsterId = 'invented'; }), false);
+  assert.equal(check(s => { delete s.monsters.m1; }), true, 'recorded historical identity survives retirement');
+});

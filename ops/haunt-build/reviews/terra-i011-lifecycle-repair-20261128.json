@@ -1,0 +1,38 @@
+﻿{
+  "schema": "haunt-build/terra-i011-lifecycle-repair/1",
+  "owner": "terra:I011-lifecycle-20261128",
+  "status": "ISOLATED_REPAIR_TESTED_INTEGRATION_PENDING",
+  "workspace": "C:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "findings": {
+    "I011-SOL-01": "Live private bindings filter effects belonging to departed objects; detached validation remains strict and tick retires expired/departed effects without refund.",
+    "I011-SOL-02": "Reset validates and closes the phase; transitionPhase archives its namespace, preserves receipts/resources, and revokes pending tokens. Closed phase survives save/restore. retryPaid resolves an exact authenticated historical envelope without requiring an eligible item.",
+    "I011-SOL-03": "Saved uses, spent and readyAt are checked against all paid receipts while allowing later consumption, transfer and changed current sanity.",
+    "I011-SOL-04": "Receipts reference explicit instance identity records; current actor and monster physical descriptors and canonical nodes are checked. A retired monster can remain in validated history. Identity records are structural provenance, not cryptographic authentication."
+  },
+  "integrationAPI": [
+    "Store version 1 has new required phaseClosed, archivedPhases and identities fields; older serialized I011 stores fail strict validation. Root must explicitly design trusted migration or discard only with appropriate product authority; no automatic migration is supplied.",
+    "Call reset at cleanup and transitionPhase after phase advancement (reset also transitions if called after advancement); a later use transitions a closed prior phase. No reset may erase paid history.",
+    "retryPaid(rt, request, {at}) returns the immutable prior receipt only for matching commandId, signature, actorId, itemId and monster target; caller authenticates envelope and supplies trusted time. It does not charge. Do not expose ledger to clients.",
+    "Trusted checkpoint loader must validate state and resources atomically and call bindRestored for active effects; never trust detached client data as proof of payment. Pending tokens cannot be restored.",
+    "Module owns the atomic item and sanity debit; consumer must not doublecharge. D213 pair knowledge and D227 actual movement gates still need all real consumers wired."
+  ],
+  "hashes": {
+    "moduleBefore": "59f3e0b2306aa5586cc72ed118d6bcdb28258c9b03e864332e24b0f6aaa82cc7",
+    "moduleAfter": "bd6d273c4c10995153ac1e5437d238d3ae0f29bafcdec9fe869d54a9ecde8adf",
+    "testsBefore": "9cf38613b2072e2facf89f1636905d68a849088d040cb129e8dea9d73144d9ed",
+    "testsAfter": "124eda802f22df26cd91a4a2afa30d54c09f16a286239ad90a6d80e2b4e968a4",
+    "metadataBeforeAfter": "81d3df24037112f0bd7a7761aa48c6ea48170623e1acffff47ff6f1e013cf128",
+    "sourceBeforeAfter": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+  },
+  "tests": [
+    { "command": "node --test --test-reporter=tap gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs", "exit": 0, "pass": 16, "fail": 0, "log": "ops/haunt-build/test_runs/terra-i011-lifecycle-repair-20261128/focused.tap" },
+    { "command": "node --test --test-reporter=tap ops/haunt-build/test_runs/terra-i011-lifecycle-repair-20261128/contract-probes.cjs", "exit": 0, "pass": 50, "fail": 0, "log": "ops/haunt-build/test_runs/terra-i011-lifecycle-repair-20261128/probes.tap", "note": "Sol probe copied to same-depth owned directory before execution; original observations untouched." }
+  ],
+  "limitations": [
+    "Isolated module tests only; no live World/runtime/catalog/UI/checkpoint consumers or physical phone tested.",
+    "D213 and D227 remain DRAFT and unavailable; source IDs not promoted. Alternate monster providers and affinity scaling remain pending.",
+    "Structural ledger validation cannot authenticate forged server-side save data or prove omitted history; trusted storage and atomic loader remain required.",
+    "No whole-I011, whole-HAUNT, phone, or Grok acceptance claimed; Grok ENV_BLOCKED remains separate. No server restart or deployment."
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "label": "focused",
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs"
+  ],
+  "exitCode": 0,
+  "counts": {
+    "tests": 16,
+    "pass": 16,
+    "fail": 0
+  },
+  "sha256": "825bbd9c2ff4c3a338d8a20a5db5769813b3d55a753c4508f94a2007f9fe86ab"
+}
