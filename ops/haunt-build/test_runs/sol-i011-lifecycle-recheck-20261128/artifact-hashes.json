@@ -1,0 +1,19 @@
+{
+  "ops/haunt-build/reviews/sol-i011-lifecycle-recheck-20261128.json": "eab56dc01b42b79e5c38bf5c5cf66fd9d54a14fe6e04484927d6ddb478298df6",
+  "ops/haunt-build/test_runs/sol-i011-lifecycle-recheck-20261128/ancestry-control.cjs": "3c45bf0db6b9ae8e770ddb3f73995c171cc3ee51fd65b00ec488f089b46e718d",
+  "ops/haunt-build/test_runs/sol-i011-lifecycle-recheck-20261128/ancestry-control.json": "bc9337f2d3b7363a336677eee57763788a83a3647f4036ef8cfb764537a49acc",
+  "ops/haunt-build/test_runs/sol-i011-lifecycle-recheck-20261128/commands.json": "de30281d521ecf669dd6b9aa21ddd8c7b06f517530a8ca589a42db9503bf6d17",
+  "ops/haunt-build/test_runs/sol-i011-lifecycle-recheck-20261128/contract-probes.cjs": "f1b1de32267230a9944070efd7159b3410d01614a4482d65a4b03e628fdbaecf",
+  "ops/haunt-build/test_runs/sol-i011-lifecycle-recheck-20261128/focused.tap": "d64dcbc833b749d27f0feaec744a02e2976ecaf139bb92db02487e501d65f8a6",
+  "ops/haunt-build/test_runs/sol-i011-lifecycle-recheck-20261128/independent-observations.json": "a788eaddfae0c100187c54732f66f6399305bb685af854770c65297680f4e91f",
+  "ops/haunt-build/test_runs/sol-i011-lifecycle-recheck-20261128/independent-probes.cjs": "e87f838849dc8d86d3157e8632c3fa1d2e9bdb1f8bef38d6701a626dfcdb7fb7",
+  "ops/haunt-build/test_runs/sol-i011-lifecycle-recheck-20261128/independent.tap": "44dc745904f4b41527e19b322802e5519536f7458ebbaca508a6f130c157772d",
+  "ops/haunt-build/test_runs/sol-i011-lifecycle-recheck-20261128/inputs-after.json": "5d4b49f53a149faaa30c4b07144704331c4619a22c5653436b8a090e35805a20",
+  "ops/haunt-build/test_runs/sol-i011-lifecycle-recheck-20261128/inputs-before.json": "1430c93e37e23cd42a42cd465842fbb9d91b2990b20b18e69f5ae35678fc33c7",
+  "ops/haunt-build/test_runs/sol-i011-lifecycle-recheck-20261128/inspection.raw.txt": "69f2d3c1dec270342e3f5481648c6daa4806b89d948cba0eb6a5c0fb24729dc4",
+  "ops/haunt-build/test_runs/sol-i011-lifecycle-recheck-20261128/observations.json": "28d90e23e1ad3bbe11fe628b65796d7364b818fb3f7e64998fc3b88118bee5b2",
+  "ops/haunt-build/test_runs/sol-i011-lifecycle-recheck-20261128/original-copied.tap": "f189b387dae8a220a5914291e03a0b657d608ae40cfb5dddbf78a37dd71d3cd1",
+  "ops/haunt-build/test_runs/sol-i011-lifecycle-recheck-20261128/run-review.cjs": "dadb7d9e99b2995963700af551bebb5e1af0bd8e6956ea89a48f59acd7595d8c",
+  "ops/haunt-build/test_runs/sol-i011-lifecycle-recheck-20261128/source-evidence.json": "af4324f0bbbcc3498b85d449f8cb6157a38a579255dbb94e4946311dd9970247",
+  "ops/haunt-build/test_runs/sol-i011-lifecycle-recheck-20261128/write-report.cjs": "7aca24a291d8ab634a7b3c0ccfac5c7687649f20aff51c1035f66695bd56da0d"
+}

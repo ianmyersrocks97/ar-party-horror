@@ -1,0 +1,37 @@
+{
+  "cwd": "C:\\AR-Party-Horror",
+  "command": "node ops/haunt-build/test_runs/sol-i011-lifecycle-recheck-20261128/ancestry-control.cjs",
+  "method": "git show blobs compiled in memory at original module filename for dependency resolution; no source checkout/write",
+  "results": [
+    {
+      "ref": "a97617b^",
+      "sourceSha256": "59f3e0b2306aa5586cc72ed118d6bcdb28258c9b03e864332e24b0f6aaa82cc7",
+      "invalidTransition": {
+        "error": "Connected living owner in the same room required",
+        "mutated": false,
+        "phase": "one"
+      },
+      "restoreNewUse": {
+        "valid": true,
+        "bound": true,
+        "error": "Monster-control transaction destination is not writable"
+      },
+      "corruptHistoryAccepted": true
+    },
+    {
+      "ref": "a97617b",
+      "sourceSha256": "bd6d273c4c10995153ac1e5437d238d3ae0f29bafcdec9fe869d54a9ecde8adf",
+      "invalidTransition": {
+        "error": "Connected living owner in the same room required",
+        "mutated": true,
+        "phase": "two"
+      },
+      "restoreNewUse": {
+        "valid": true,
+        "bound": true,
+        "error": "Monster-control transaction destination is not writable"
+      },
+      "corruptHistoryAccepted": true
+    }
+  ]
+}

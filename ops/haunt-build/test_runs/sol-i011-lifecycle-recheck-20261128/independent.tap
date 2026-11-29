@@ -1,0 +1,398 @@
+TAP version 13
+# Subtest: D213 live absent marker replacement isolates unrelated entities through expiry
+ok 1 - D213 live absent marker replacement isolates unrelated entities through expiry
+  ---
+  duration_ms: 14.1465
+  type: 'test'
+  ...
+# Subtest: D213 live copied marker replacement isolates unrelated entities through expiry
+ok 2 - D213 live copied marker replacement isolates unrelated entities through expiry
+  ---
+  duration_ms: 8.0117
+  type: 'test'
+  ...
+# Subtest: D227 live absent marker replacement isolates unrelated entities through expiry
+ok 3 - D227 live absent marker replacement isolates unrelated entities through expiry
+  ---
+  duration_ms: 6.7005
+  type: 'test'
+  ...
+# Subtest: D227 live copied marker replacement isolates unrelated entities through expiry
+ok 4 - D227 live copied marker replacement isolates unrelated entities through expiry
+  ---
+  duration_ms: 7.4157
+  type: 'test'
+  ...
+# Subtest: detached malicious replacement mismatches remain strict and binding is atomic
+ok 5 - detached malicious replacement mismatches remain strict and binding is atomic
+  ---
+  duration_ms: 4.5542
+  type: 'test'
+  ...
+# Subtest: phase cleanup before advancement retains exact paid history and revokes plans
+ok 6 - phase cleanup before advancement retains exact paid history and revokes plans
+  ---
+  duration_ms: 5.0942
+  type: 'test'
+  ...
+# Subtest: phase cleanup after advancement retains exact paid history and revokes plans
+ok 7 - phase cleanup after advancement retains exact paid history and revokes plans
+  ---
+  duration_ms: 4.2701
+  type: 'test'
+  ...
+# Subtest: multiple archived phases are unique, reject return to old namespace without mutation
+ok 8 - multiple archived phases are unique, reject return to old namespace without mutation
+  ---
+  duration_ms: 2.0796
+  type: 'test'
+  ...
+# Subtest: older schema fails closed without mutation or implicit promotion
+ok 9 - older schema fails closed without mutation or implicit promotion
+  ---
+  duration_ms: 6.0612
+  type: 'test'
+  ...
+# Subtest: resource and entity tamper matrix rejects atomically; historical retired identity remains valid
+ok 10 - resource and entity tamper matrix rejects atomically; historical retired identity remains valid
+  ---
+  duration_ms: 5.3621
+  type: 'test'
+  ...
+# Subtest: reset callback epoch rejects prepare returning without debit
+ok 11 - reset callback epoch rejects prepare returning without debit
+  ---
+  duration_ms: 0.3539
+  type: 'test'
+  ...
+# Subtest: reset callback epoch rejects prepare throwing without debit
+ok 12 - reset callback epoch rejects prepare throwing without debit
+  ---
+  duration_ms: 0.2819
+  type: 'test'
+  ...
+# Subtest: duplicate recognized plan remains immutable and exact-retryable then revoked by reset
+ok 13 - duplicate recognized plan remains immutable and exact-retryable then revoked by reset
+  ---
+  duration_ms: 2.6104
+  type: 'test'
+  ...
+# Subtest: reentrant phase cleanup during clock rejects outer debit while retaining nested lifecycle
+ok 14 - reentrant phase cleanup during clock rejects outer debit while retaining nested lifecycle
+  ---
+  duration_ms: 2.6228
+  type: 'test'
+  ...
+# Subtest: reentrant different token valid payment is retained and outer stale transaction does not debit
+ok 15 - reentrant different token valid payment is retained and outer stale transaction does not debit
+  ---
+  duration_ms: 1.9352
+  type: 'test'
+  ...
+# Subtest: rejected actor operation must not perform implicit phase transition
+not ok 16 - rejected actor operation must not perform implicit phase transition
+  ---
+  duration_ms: 2.3505
+  type: 'test'
+  location: 'C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-i011-lifecycle-recheck-20261128\\independent-probes.cjs:92:73'
+  failureType: 'testCodeFailure'
+  error: |-
+    invalid operation must not mutate namespace or archive history
+    + actual - expected
+    
+    + '{"id":"recheck-i011","scenarioId":"isolated-contract","generation":1,"lifecycle":"RUNNING","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"extensions":{"campaign":{"runId":"review-run","phaseId":"two"}},"players":{"a":{"id":"a","connected":true,"health":100,"sanity":90,"nodeRole":"hall","inventory":["i"]},"b":{"id":"b","connected":true,"health":100,"sanity":100,"nodeRole":"spine","inventory":[]}},"items":{"i":{"id":"i","typeId":"D227","owner":"a","uses":1,"spent":false,"readyAt":30000}},"monsters":{"x":{"id":"x","nodeRole":"hall","targetId":"a","chasingActorId":"a","controlInstanceId":"recheck-i011:monster:x:1"},"y":{"id":"y","nodeRole":"spine","targetId":"b"}},"monsterControlItemsI011":{"version":1,"stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"runId":"review-run","phaseId":"two","phaseClosed":false,"nextId":2,"effects":[],"receipts":[{"commandId":"paid-one","signature":"authenticated-one","sourceId":"D227","sourceSha256":"57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b","sourceRowSha256":"99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38","stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"runId":"review-run","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"actorId":"a","itemId":"i","monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters","effectId":"recheck-i011:mc:1","phaseId":"one","startedAt":0,"expiresAt":10000,"readyAt":30000,"sanityBefore":100,"sanityAfter":90,"usesAfter":1}],"archivedPhases":["one"],"identities":[{"monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters"}]}}'
+    - '{"id":"recheck-i011","scenarioId":"isolated-contract","generation":1,"lifecycle":"RUNNING","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"extensions":{"campaign":{"runId":"review-run","phaseId":"two"}},"players":{"a":{"id":"a","connected":true,"health":100,"sanity":90,"nodeRole":"hall","inventory":["i"]},"b":{"id":"b","connected":true,"health":100,"sanity":100,"nodeRole":"spine","inventory":[]}},"items":{"i":{"id":"i","typeId":"D227","owner":"a","uses":1,"spent":false,"readyAt":30000}},"monsters":{"x":{"id":"x","nodeRole":"hall","targetId":"a","chasingActorId":"a","controlInstanceId":"recheck-i011:monster:x:1"},"y":{"id":"y","nodeRole":"spine","targetId":"b"}},"monsterControlItemsI011":{"version":1,"stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"runId":"review-run","phaseId":"one","phaseClosed":true,"nextId":2,"effects":[],"receipts":[{"commandId":"paid-one","signature":"authenticated-one","sourceId":"D227","sourceSha256":"57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b","sourceRowSha256":"99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38","stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"runId":"review-run","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"actorId":"a","itemId":"i","monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters","effectId":"recheck-i011:mc:1","phaseId":"one","startedAt":0,"expiresAt":10000,"readyAt":30000,"sanityBefore":100,"sanityAfter":90,"usesAfter":1}],"archivedPhases":[],"identities":[{"monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters"}]}}'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '{"id":"recheck-i011","scenarioId":"isolated-contract","generation":1,"lifecycle":"RUNNING","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"extensions":{"campaign":{"runId":"review-run","phaseId":"two"}},"players":{"a":{"id":"a","connected":true,"health":100,"sanity":90,"nodeRole":"hall","inventory":["i"]},"b":{"id":"b","connected":true,"health":100,"sanity":100,"nodeRole":"spine","inventory":[]}},"items":{"i":{"id":"i","typeId":"D227","owner":"a","uses":1,"spent":false,"readyAt":30000}},"monsters":{"x":{"id":"x","nodeRole":"hall","targetId":"a","chasingActorId":"a","controlInstanceId":"recheck-i011:monster:x:1"},"y":{"id":"y","nodeRole":"spine","targetId":"b"}},"monsterControlItemsI011":{"version":1,"stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"runId":"review-run","phaseId":"one","phaseClosed":true,"nextId":2,"effects":[],"receipts":[{"commandId":"paid-one","signature":"authenticated-one","sourceId":"D227","sourceSha256":"57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b","sourceRowSha256":"99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38","stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"runId":"review-run","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"actorId":"a","itemId":"i","monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters","effectId":"recheck-i011:mc:1","phaseId":"one","startedAt":0,"expiresAt":10000,"readyAt":30000,"sanityBefore":100,"sanityAfter":90,"usesAfter":1}],"archivedPhases":[],"identities":[{"monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters"}]}}'
+  actual: '{"id":"recheck-i011","scenarioId":"isolated-contract","generation":1,"lifecycle":"RUNNING","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"extensions":{"campaign":{"runId":"review-run","phaseId":"two"}},"players":{"a":{"id":"a","connected":true,"health":100,"sanity":90,"nodeRole":"hall","inventory":["i"]},"b":{"id":"b","connected":true,"health":100,"sanity":100,"nodeRole":"spine","inventory":[]}},"items":{"i":{"id":"i","typeId":"D227","owner":"a","uses":1,"spent":false,"readyAt":30000}},"monsters":{"x":{"id":"x","nodeRole":"hall","targetId":"a","chasingActorId":"a","controlInstanceId":"recheck-i011:monster:x:1"},"y":{"id":"y","nodeRole":"spine","targetId":"b"}},"monsterControlItemsI011":{"version":1,"stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"runId":"review-run","phaseId":"two","phaseClosed":false,"nextId":2,"effects":[],"receipts":[{"commandId":"paid-one","signature":"authenticated-one","sourceId":"D227","sourceSha256":"57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b","sourceRowSha256":"99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38","stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"runId":"review-run","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"actorId":"a","itemId":"i","monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters","effectId":"recheck-i011:mc:1","phaseId":"one","startedAt":0,"expiresAt":10000,"readyAt":30000,"sanityBefore":100,"sanityAfter":90,"usesAfter":1}],"archivedPhases":["one"],"identities":[{"monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters"}]}}'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\AR-Party-Horror\ops\haunt-build\test_runs\sol-i011-lifecycle-recheck-20261128\independent-probes.cjs:97:23)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: rejected target operation must not perform implicit phase transition
+not ok 17 - rejected target operation must not perform implicit phase transition
+  ---
+  duration_ms: 2.2723
+  type: 'test'
+  location: 'C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-i011-lifecycle-recheck-20261128\\independent-probes.cjs:92:73'
+  failureType: 'testCodeFailure'
+  error: |-
+    invalid operation must not mutate namespace or archive history
+    + actual - expected
+    
+    + '{"id":"recheck-i011","scenarioId":"isolated-contract","generation":1,"lifecycle":"RUNNING","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"extensions":{"campaign":{"runId":"review-run","phaseId":"two"}},"players":{"a":{"id":"a","connected":true,"health":100,"sanity":90,"nodeRole":"hall","inventory":["i"]},"b":{"id":"b","connected":true,"health":100,"sanity":100,"nodeRole":"spine","inventory":[]}},"items":{"i":{"id":"i","typeId":"D227","owner":"a","uses":1,"spent":false,"readyAt":30000}},"monsters":{"x":{"id":"x","nodeRole":"hall","targetId":"a","chasingActorId":"a","controlInstanceId":"recheck-i011:monster:x:1"},"y":{"id":"y","nodeRole":"spine","targetId":"b"}},"monsterControlItemsI011":{"version":1,"stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"runId":"review-run","phaseId":"two","phaseClosed":false,"nextId":2,"effects":[],"receipts":[{"commandId":"paid-one","signature":"authenticated-one","sourceId":"D227","sourceSha256":"57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b","sourceRowSha256":"99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38","stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"runId":"review-run","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"actorId":"a","itemId":"i","monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters","effectId":"recheck-i011:mc:1","phaseId":"one","startedAt":0,"expiresAt":10000,"readyAt":30000,"sanityBefore":100,"sanityAfter":90,"usesAfter":1}],"archivedPhases":["one"],"identities":[{"monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters"}]}}'
+    - '{"id":"recheck-i011","scenarioId":"isolated-contract","generation":1,"lifecycle":"RUNNING","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"extensions":{"campaign":{"runId":"review-run","phaseId":"two"}},"players":{"a":{"id":"a","connected":true,"health":100,"sanity":90,"nodeRole":"hall","inventory":["i"]},"b":{"id":"b","connected":true,"health":100,"sanity":100,"nodeRole":"spine","inventory":[]}},"items":{"i":{"id":"i","typeId":"D227","owner":"a","uses":1,"spent":false,"readyAt":30000}},"monsters":{"x":{"id":"x","nodeRole":"hall","targetId":"a","chasingActorId":"a","controlInstanceId":"recheck-i011:monster:x:1"},"y":{"id":"y","nodeRole":"spine","targetId":"b"}},"monsterControlItemsI011":{"version":1,"stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"runId":"review-run","phaseId":"one","phaseClosed":true,"nextId":2,"effects":[],"receipts":[{"commandId":"paid-one","signature":"authenticated-one","sourceId":"D227","sourceSha256":"57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b","sourceRowSha256":"99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38","stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"runId":"review-run","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"actorId":"a","itemId":"i","monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters","effectId":"recheck-i011:mc:1","phaseId":"one","startedAt":0,"expiresAt":10000,"readyAt":30000,"sanityBefore":100,"sanityAfter":90,"usesAfter":1}],"archivedPhases":[],"identities":[{"monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters"}]}}'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '{"id":"recheck-i011","scenarioId":"isolated-contract","generation":1,"lifecycle":"RUNNING","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"extensions":{"campaign":{"runId":"review-run","phaseId":"two"}},"players":{"a":{"id":"a","connected":true,"health":100,"sanity":90,"nodeRole":"hall","inventory":["i"]},"b":{"id":"b","connected":true,"health":100,"sanity":100,"nodeRole":"spine","inventory":[]}},"items":{"i":{"id":"i","typeId":"D227","owner":"a","uses":1,"spent":false,"readyAt":30000}},"monsters":{"x":{"id":"x","nodeRole":"hall","targetId":"a","chasingActorId":"a","controlInstanceId":"recheck-i011:monster:x:1"},"y":{"id":"y","nodeRole":"spine","targetId":"b"}},"monsterControlItemsI011":{"version":1,"stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"runId":"review-run","phaseId":"one","phaseClosed":true,"nextId":2,"effects":[],"receipts":[{"commandId":"paid-one","signature":"authenticated-one","sourceId":"D227","sourceSha256":"57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b","sourceRowSha256":"99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38","stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"runId":"review-run","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"actorId":"a","itemId":"i","monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters","effectId":"recheck-i011:mc:1","phaseId":"one","startedAt":0,"expiresAt":10000,"readyAt":30000,"sanityBefore":100,"sanityAfter":90,"usesAfter":1}],"archivedPhases":[],"identities":[{"monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters"}]}}'
+  actual: '{"id":"recheck-i011","scenarioId":"isolated-contract","generation":1,"lifecycle":"RUNNING","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"extensions":{"campaign":{"runId":"review-run","phaseId":"two"}},"players":{"a":{"id":"a","connected":true,"health":100,"sanity":90,"nodeRole":"hall","inventory":["i"]},"b":{"id":"b","connected":true,"health":100,"sanity":100,"nodeRole":"spine","inventory":[]}},"items":{"i":{"id":"i","typeId":"D227","owner":"a","uses":1,"spent":false,"readyAt":30000}},"monsters":{"x":{"id":"x","nodeRole":"hall","targetId":"a","chasingActorId":"a","controlInstanceId":"recheck-i011:monster:x:1"},"y":{"id":"y","nodeRole":"spine","targetId":"b"}},"monsterControlItemsI011":{"version":1,"stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"runId":"review-run","phaseId":"two","phaseClosed":false,"nextId":2,"effects":[],"receipts":[{"commandId":"paid-one","signature":"authenticated-one","sourceId":"D227","sourceSha256":"57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b","sourceRowSha256":"99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38","stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"runId":"review-run","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"actorId":"a","itemId":"i","monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters","effectId":"recheck-i011:mc:1","phaseId":"one","startedAt":0,"expiresAt":10000,"readyAt":30000,"sanityBefore":100,"sanityAfter":90,"usesAfter":1}],"archivedPhases":["one"],"identities":[{"monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters"}]}}'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\AR-Party-Horror\ops\haunt-build\test_runs\sol-i011-lifecycle-recheck-20261128\independent-probes.cjs:97:23)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: rejected cooldown operation must not perform implicit phase transition
+not ok 18 - rejected cooldown operation must not perform implicit phase transition
+  ---
+  duration_ms: 1.978
+  type: 'test'
+  location: 'C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-i011-lifecycle-recheck-20261128\\independent-probes.cjs:92:73'
+  failureType: 'testCodeFailure'
+  error: |-
+    invalid operation must not mutate namespace or archive history
+    + actual - expected
+    
+    + '{"id":"recheck-i011","scenarioId":"isolated-contract","generation":1,"lifecycle":"RUNNING","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"extensions":{"campaign":{"runId":"review-run","phaseId":"two"}},"players":{"a":{"id":"a","connected":true,"health":100,"sanity":90,"nodeRole":"hall","inventory":["i"]},"b":{"id":"b","connected":true,"health":100,"sanity":100,"nodeRole":"spine","inventory":[]}},"items":{"i":{"id":"i","typeId":"D227","owner":"a","uses":1,"spent":false,"readyAt":30000}},"monsters":{"x":{"id":"x","nodeRole":"hall","targetId":"a","chasingActorId":"a","controlInstanceId":"recheck-i011:monster:x:1"},"y":{"id":"y","nodeRole":"spine","targetId":"b"}},"monsterControlItemsI011":{"version":1,"stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"runId":"review-run","phaseId":"two","phaseClosed":false,"nextId":2,"effects":[],"receipts":[{"commandId":"paid-one","signature":"authenticated-one","sourceId":"D227","sourceSha256":"57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b","sourceRowSha256":"99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38","stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"runId":"review-run","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"actorId":"a","itemId":"i","monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters","effectId":"recheck-i011:mc:1","phaseId":"one","startedAt":0,"expiresAt":10000,"readyAt":30000,"sanityBefore":100,"sanityAfter":90,"usesAfter":1}],"archivedPhases":["one"],"identities":[{"monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters"}]}}'
+    - '{"id":"recheck-i011","scenarioId":"isolated-contract","generation":1,"lifecycle":"RUNNING","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"extensions":{"campaign":{"runId":"review-run","phaseId":"two"}},"players":{"a":{"id":"a","connected":true,"health":100,"sanity":90,"nodeRole":"hall","inventory":["i"]},"b":{"id":"b","connected":true,"health":100,"sanity":100,"nodeRole":"spine","inventory":[]}},"items":{"i":{"id":"i","typeId":"D227","owner":"a","uses":1,"spent":false,"readyAt":30000}},"monsters":{"x":{"id":"x","nodeRole":"hall","targetId":"a","chasingActorId":"a","controlInstanceId":"recheck-i011:monster:x:1"},"y":{"id":"y","nodeRole":"spine","targetId":"b"}},"monsterControlItemsI011":{"version":1,"stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"runId":"review-run","phaseId":"one","phaseClosed":true,"nextId":2,"effects":[],"receipts":[{"commandId":"paid-one","signature":"authenticated-one","sourceId":"D227","sourceSha256":"57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b","sourceRowSha256":"99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38","stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"runId":"review-run","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"actorId":"a","itemId":"i","monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters","effectId":"recheck-i011:mc:1","phaseId":"one","startedAt":0,"expiresAt":10000,"readyAt":30000,"sanityBefore":100,"sanityAfter":90,"usesAfter":1}],"archivedPhases":[],"identities":[{"monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters"}]}}'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '{"id":"recheck-i011","scenarioId":"isolated-contract","generation":1,"lifecycle":"RUNNING","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"extensions":{"campaign":{"runId":"review-run","phaseId":"two"}},"players":{"a":{"id":"a","connected":true,"health":100,"sanity":90,"nodeRole":"hall","inventory":["i"]},"b":{"id":"b","connected":true,"health":100,"sanity":100,"nodeRole":"spine","inventory":[]}},"items":{"i":{"id":"i","typeId":"D227","owner":"a","uses":1,"spent":false,"readyAt":30000}},"monsters":{"x":{"id":"x","nodeRole":"hall","targetId":"a","chasingActorId":"a","controlInstanceId":"recheck-i011:monster:x:1"},"y":{"id":"y","nodeRole":"spine","targetId":"b"}},"monsterControlItemsI011":{"version":1,"stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"runId":"review-run","phaseId":"one","phaseClosed":true,"nextId":2,"effects":[],"receipts":[{"commandId":"paid-one","signature":"authenticated-one","sourceId":"D227","sourceSha256":"57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b","sourceRowSha256":"99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38","stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"runId":"review-run","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"actorId":"a","itemId":"i","monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters","effectId":"recheck-i011:mc:1","phaseId":"one","startedAt":0,"expiresAt":10000,"readyAt":30000,"sanityBefore":100,"sanityAfter":90,"usesAfter":1}],"archivedPhases":[],"identities":[{"monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters"}]}}'
+  actual: '{"id":"recheck-i011","scenarioId":"isolated-contract","generation":1,"lifecycle":"RUNNING","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"extensions":{"campaign":{"runId":"review-run","phaseId":"two"}},"players":{"a":{"id":"a","connected":true,"health":100,"sanity":90,"nodeRole":"hall","inventory":["i"]},"b":{"id":"b","connected":true,"health":100,"sanity":100,"nodeRole":"spine","inventory":[]}},"items":{"i":{"id":"i","typeId":"D227","owner":"a","uses":1,"spent":false,"readyAt":30000}},"monsters":{"x":{"id":"x","nodeRole":"hall","targetId":"a","chasingActorId":"a","controlInstanceId":"recheck-i011:monster:x:1"},"y":{"id":"y","nodeRole":"spine","targetId":"b"}},"monsterControlItemsI011":{"version":1,"stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"runId":"review-run","phaseId":"two","phaseClosed":false,"nextId":2,"effects":[],"receipts":[{"commandId":"paid-one","signature":"authenticated-one","sourceId":"D227","sourceSha256":"57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b","sourceRowSha256":"99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38","stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"runId":"review-run","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"actorId":"a","itemId":"i","monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters","effectId":"recheck-i011:mc:1","phaseId":"one","startedAt":0,"expiresAt":10000,"readyAt":30000,"sanityBefore":100,"sanityAfter":90,"usesAfter":1}],"archivedPhases":["one"],"identities":[{"monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters"}]}}'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\AR-Party-Horror\ops\haunt-build\test_runs\sol-i011-lifecycle-recheck-20261128\independent-probes.cjs:97:23)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: rejected clock operation must not perform implicit phase transition
+not ok 19 - rejected clock operation must not perform implicit phase transition
+  ---
+  duration_ms: 1.9093
+  type: 'test'
+  location: 'C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-i011-lifecycle-recheck-20261128\\independent-probes.cjs:92:73'
+  failureType: 'testCodeFailure'
+  error: |-
+    invalid operation must not mutate namespace or archive history
+    + actual - expected
+    
+    + '{"id":"recheck-i011","scenarioId":"isolated-contract","generation":1,"lifecycle":"RUNNING","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"extensions":{"campaign":{"runId":"review-run","phaseId":"two"}},"players":{"a":{"id":"a","connected":true,"health":100,"sanity":90,"nodeRole":"hall","inventory":["i"]},"b":{"id":"b","connected":true,"health":100,"sanity":100,"nodeRole":"spine","inventory":[]}},"items":{"i":{"id":"i","typeId":"D227","owner":"a","uses":1,"spent":false,"readyAt":30000}},"monsters":{"x":{"id":"x","nodeRole":"hall","targetId":"a","chasingActorId":"a","controlInstanceId":"recheck-i011:monster:x:1"},"y":{"id":"y","nodeRole":"spine","targetId":"b"}},"monsterControlItemsI011":{"version":1,"stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"runId":"review-run","phaseId":"two","phaseClosed":false,"nextId":2,"effects":[],"receipts":[{"commandId":"paid-one","signature":"authenticated-one","sourceId":"D227","sourceSha256":"57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b","sourceRowSha256":"99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38","stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"runId":"review-run","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"actorId":"a","itemId":"i","monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters","effectId":"recheck-i011:mc:1","phaseId":"one","startedAt":0,"expiresAt":10000,"readyAt":30000,"sanityBefore":100,"sanityAfter":90,"usesAfter":1}],"archivedPhases":["one"],"identities":[{"monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters"}]}}'
+    - '{"id":"recheck-i011","scenarioId":"isolated-contract","generation":1,"lifecycle":"RUNNING","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"extensions":{"campaign":{"runId":"review-run","phaseId":"two"}},"players":{"a":{"id":"a","connected":true,"health":100,"sanity":90,"nodeRole":"hall","inventory":["i"]},"b":{"id":"b","connected":true,"health":100,"sanity":100,"nodeRole":"spine","inventory":[]}},"items":{"i":{"id":"i","typeId":"D227","owner":"a","uses":1,"spent":false,"readyAt":30000}},"monsters":{"x":{"id":"x","nodeRole":"hall","targetId":"a","chasingActorId":"a","controlInstanceId":"recheck-i011:monster:x:1"},"y":{"id":"y","nodeRole":"spine","targetId":"b"}},"monsterControlItemsI011":{"version":1,"stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"runId":"review-run","phaseId":"one","phaseClosed":true,"nextId":2,"effects":[],"receipts":[{"commandId":"paid-one","signature":"authenticated-one","sourceId":"D227","sourceSha256":"57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b","sourceRowSha256":"99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38","stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"runId":"review-run","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"actorId":"a","itemId":"i","monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters","effectId":"recheck-i011:mc:1","phaseId":"one","startedAt":0,"expiresAt":10000,"readyAt":30000,"sanityBefore":100,"sanityAfter":90,"usesAfter":1}],"archivedPhases":[],"identities":[{"monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters"}]}}'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '{"id":"recheck-i011","scenarioId":"isolated-contract","generation":1,"lifecycle":"RUNNING","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"extensions":{"campaign":{"runId":"review-run","phaseId":"two"}},"players":{"a":{"id":"a","connected":true,"health":100,"sanity":90,"nodeRole":"hall","inventory":["i"]},"b":{"id":"b","connected":true,"health":100,"sanity":100,"nodeRole":"spine","inventory":[]}},"items":{"i":{"id":"i","typeId":"D227","owner":"a","uses":1,"spent":false,"readyAt":30000}},"monsters":{"x":{"id":"x","nodeRole":"hall","targetId":"a","chasingActorId":"a","controlInstanceId":"recheck-i011:monster:x:1"},"y":{"id":"y","nodeRole":"spine","targetId":"b"}},"monsterControlItemsI011":{"version":1,"stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"runId":"review-run","phaseId":"one","phaseClosed":true,"nextId":2,"effects":[],"receipts":[{"commandId":"paid-one","signature":"authenticated-one","sourceId":"D227","sourceSha256":"57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b","sourceRowSha256":"99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38","stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"runId":"review-run","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"actorId":"a","itemId":"i","monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters","effectId":"recheck-i011:mc:1","phaseId":"one","startedAt":0,"expiresAt":10000,"readyAt":30000,"sanityBefore":100,"sanityAfter":90,"usesAfter":1}],"archivedPhases":[],"identities":[{"monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters"}]}}'
+  actual: '{"id":"recheck-i011","scenarioId":"isolated-contract","generation":1,"lifecycle":"RUNNING","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"extensions":{"campaign":{"runId":"review-run","phaseId":"two"}},"players":{"a":{"id":"a","connected":true,"health":100,"sanity":90,"nodeRole":"hall","inventory":["i"]},"b":{"id":"b","connected":true,"health":100,"sanity":100,"nodeRole":"spine","inventory":[]}},"items":{"i":{"id":"i","typeId":"D227","owner":"a","uses":1,"spent":false,"readyAt":30000}},"monsters":{"x":{"id":"x","nodeRole":"hall","targetId":"a","chasingActorId":"a","controlInstanceId":"recheck-i011:monster:x:1"},"y":{"id":"y","nodeRole":"spine","targetId":"b"}},"monsterControlItemsI011":{"version":1,"stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"runId":"review-run","phaseId":"two","phaseClosed":false,"nextId":2,"effects":[],"receipts":[{"commandId":"paid-one","signature":"authenticated-one","sourceId":"D227","sourceSha256":"57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b","sourceRowSha256":"99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38","stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"runId":"review-run","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"actorId":"a","itemId":"i","monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters","effectId":"recheck-i011:mc:1","phaseId":"one","startedAt":0,"expiresAt":10000,"readyAt":30000,"sanityBefore":100,"sanityAfter":90,"usesAfter":1}],"archivedPhases":["one"],"identities":[{"monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters"}]}}'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\AR-Party-Horror\ops\haunt-build\test_runs\sol-i011-lifecycle-recheck-20261128\independent-probes.cjs:97:23)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: rejected lifecycle operation must not perform implicit phase transition
+not ok 20 - rejected lifecycle operation must not perform implicit phase transition
+  ---
+  duration_ms: 1.4123
+  type: 'test'
+  location: 'C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-i011-lifecycle-recheck-20261128\\independent-probes.cjs:92:73'
+  failureType: 'testCodeFailure'
+  error: |-
+    invalid operation must not mutate namespace or archive history
+    + actual - expected
+    
+    + '{"id":"recheck-i011","scenarioId":"isolated-contract","generation":1,"lifecycle":"ENDED","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"extensions":{"campaign":{"runId":"review-run","phaseId":"two"}},"players":{"a":{"id":"a","connected":true,"health":100,"sanity":90,"nodeRole":"hall","inventory":["i"]},"b":{"id":"b","connected":true,"health":100,"sanity":100,"nodeRole":"spine","inventory":[]}},"items":{"i":{"id":"i","typeId":"D227","owner":"a","uses":1,"spent":false,"readyAt":30000}},"monsters":{"x":{"id":"x","nodeRole":"hall","targetId":"a","chasingActorId":"a","controlInstanceId":"recheck-i011:monster:x:1"},"y":{"id":"y","nodeRole":"spine","targetId":"b"}},"monsterControlItemsI011":{"version":1,"stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"runId":"review-run","phaseId":"two","phaseClosed":false,"nextId":2,"effects":[],"receipts":[{"commandId":"paid-one","signature":"authenticated-one","sourceId":"D227","sourceSha256":"57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b","sourceRowSha256":"99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38","stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"runId":"review-run","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"actorId":"a","itemId":"i","monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters","effectId":"recheck-i011:mc:1","phaseId":"one","startedAt":0,"expiresAt":10000,"readyAt":30000,"sanityBefore":100,"sanityAfter":90,"usesAfter":1}],"archivedPhases":["one"],"identities":[{"monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters"}]}}'
+    - '{"id":"recheck-i011","scenarioId":"isolated-contract","generation":1,"lifecycle":"ENDED","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"extensions":{"campaign":{"runId":"review-run","phaseId":"two"}},"players":{"a":{"id":"a","connected":true,"health":100,"sanity":90,"nodeRole":"hall","inventory":["i"]},"b":{"id":"b","connected":true,"health":100,"sanity":100,"nodeRole":"spine","inventory":[]}},"items":{"i":{"id":"i","typeId":"D227","owner":"a","uses":1,"spent":false,"readyAt":30000}},"monsters":{"x":{"id":"x","nodeRole":"hall","targetId":"a","chasingActorId":"a","controlInstanceId":"recheck-i011:monster:x:1"},"y":{"id":"y","nodeRole":"spine","targetId":"b"}},"monsterControlItemsI011":{"version":1,"stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"runId":"review-run","phaseId":"one","phaseClosed":true,"nextId":2,"effects":[],"receipts":[{"commandId":"paid-one","signature":"authenticated-one","sourceId":"D227","sourceSha256":"57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b","sourceRowSha256":"99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38","stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"runId":"review-run","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"actorId":"a","itemId":"i","monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters","effectId":"recheck-i011:mc:1","phaseId":"one","startedAt":0,"expiresAt":10000,"readyAt":30000,"sanityBefore":100,"sanityAfter":90,"usesAfter":1}],"archivedPhases":[],"identities":[{"monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters"}]}}'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '{"id":"recheck-i011","scenarioId":"isolated-contract","generation":1,"lifecycle":"ENDED","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"extensions":{"campaign":{"runId":"review-run","phaseId":"two"}},"players":{"a":{"id":"a","connected":true,"health":100,"sanity":90,"nodeRole":"hall","inventory":["i"]},"b":{"id":"b","connected":true,"health":100,"sanity":100,"nodeRole":"spine","inventory":[]}},"items":{"i":{"id":"i","typeId":"D227","owner":"a","uses":1,"spent":false,"readyAt":30000}},"monsters":{"x":{"id":"x","nodeRole":"hall","targetId":"a","chasingActorId":"a","controlInstanceId":"recheck-i011:monster:x:1"},"y":{"id":"y","nodeRole":"spine","targetId":"b"}},"monsterControlItemsI011":{"version":1,"stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"runId":"review-run","phaseId":"one","phaseClosed":true,"nextId":2,"effects":[],"receipts":[{"commandId":"paid-one","signature":"authenticated-one","sourceId":"D227","sourceSha256":"57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b","sourceRowSha256":"99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38","stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"runId":"review-run","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"actorId":"a","itemId":"i","monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters","effectId":"recheck-i011:mc:1","phaseId":"one","startedAt":0,"expiresAt":10000,"readyAt":30000,"sanityBefore":100,"sanityAfter":90,"usesAfter":1}],"archivedPhases":[],"identities":[{"monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters"}]}}'
+  actual: '{"id":"recheck-i011","scenarioId":"isolated-contract","generation":1,"lifecycle":"ENDED","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"extensions":{"campaign":{"runId":"review-run","phaseId":"two"}},"players":{"a":{"id":"a","connected":true,"health":100,"sanity":90,"nodeRole":"hall","inventory":["i"]},"b":{"id":"b","connected":true,"health":100,"sanity":100,"nodeRole":"spine","inventory":[]}},"items":{"i":{"id":"i","typeId":"D227","owner":"a","uses":1,"spent":false,"readyAt":30000}},"monsters":{"x":{"id":"x","nodeRole":"hall","targetId":"a","chasingActorId":"a","controlInstanceId":"recheck-i011:monster:x:1"},"y":{"id":"y","nodeRole":"spine","targetId":"b"}},"monsterControlItemsI011":{"version":1,"stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"runId":"review-run","phaseId":"two","phaseClosed":false,"nextId":2,"effects":[],"receipts":[{"commandId":"paid-one","signature":"authenticated-one","sourceId":"D227","sourceSha256":"57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b","sourceRowSha256":"99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38","stateId":"recheck-i011","scenarioId":"isolated-contract","generation":1,"runId":"review-run","roomId":"minotaur-room-a","frameId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","roomRevision":0,"actorId":"a","itemId":"i","monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters","effectId":"recheck-i011:mc:1","phaseId":"one","startedAt":0,"expiresAt":10000,"readyAt":30000,"sanityBefore":100,"sanityAfter":90,"usesAfter":1}],"archivedPhases":["one"],"identities":[{"monsterId":"x","monsterInstanceId":"recheck-i011:monster:x:1","monsterProvider":"state.monsters"}]}}'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\AR-Party-Horror\ops\haunt-build\test_runs\sol-i011-lifecycle-recheck-20261128\independent-probes.cjs:97:23)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: fresh payment after restored expiry-tick can assign current instance identity
+not ok 21 - fresh payment after restored expiry-tick can assign current instance identity
+  ---
+  duration_ms: 3.3328
+  type: 'test'
+  location: 'C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-i011-lifecycle-recheck-20261128\\independent-probes.cjs:99:77'
+  failureType: 'testCodeFailure'
+  error: |-
+    validated restored current entity with remaining stock must allow a new paid use
+    + actual - expected
+    
+    + undefined
+    - true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\AR-Party-Horror\ops\haunt-build\test_runs\sol-i011-lifecycle-recheck-20261128\independent-probes.cjs:105:4)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: fresh payment after restored reset-same-phase can assign current instance identity
+not ok 22 - fresh payment after restored reset-same-phase can assign current instance identity
+  ---
+  duration_ms: 3.0278
+  type: 'test'
+  location: 'C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-i011-lifecycle-recheck-20261128\\independent-probes.cjs:99:77'
+  failureType: 'testCodeFailure'
+  error: |-
+    validated restored current entity with remaining stock must allow a new paid use
+    + actual - expected
+    
+    + undefined
+    - true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\AR-Party-Horror\ops\haunt-build\test_runs\sol-i011-lifecycle-recheck-20261128\independent-probes.cjs:105:4)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: fresh payment after restored reset-transition can assign current instance identity
+not ok 23 - fresh payment after restored reset-transition can assign current instance identity
+  ---
+  duration_ms: 2.8578
+  type: 'test'
+  location: 'C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-i011-lifecycle-recheck-20261128\\independent-probes.cjs:99:77'
+  failureType: 'testCodeFailure'
+  error: |-
+    validated restored current entity with remaining stock must allow a new paid use
+    + actual - expected
+    
+    + undefined
+    - true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\AR-Party-Horror\ops\haunt-build\test_runs\sol-i011-lifecycle-recheck-20261128\independent-probes.cjs:105:4)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: live copied-marker replacement can receive a new paid effect with fresh instance identity
+not ok 24 - live copied-marker replacement can receive a new paid effect with fresh instance identity
+  ---
+  duration_ms: 2.6386
+  type: 'test'
+  location: 'C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-i011-lifecycle-recheck-20261128\\independent-probes.cjs:107:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\AR-Party-Horror\ops\haunt-build\test_runs\sol-i011-lifecycle-recheck-20261128\independent-probes.cjs:110:4)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: history rejects a later paid receipt increasing stock for the same item
+not ok 25 - history rejects a later paid receipt increasing stock for the same item
+  ---
+  duration_ms: 2.96
+  type: 'test'
+  location: 'C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-i011-lifecycle-recheck-20261128\\independent-probes.cjs:112:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\AR-Party-Horror\ops\haunt-build\test_runs\sol-i011-lifecycle-recheck-20261128\independent-probes.cjs:115:198)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: malformed transition is rejected atomically including returning to archived phase
+ok 26 - malformed transition is rejected atomically including returning to archived phase
+  ---
+  duration_ms: 1.482
+  type: 'test'
+  ...
+# Subtest: diagnostic: live binding or absent retired marker permits the identical eligible payment
+ok 27 - diagnostic: live binding or absent retired marker permits the identical eligible payment
+  ---
+  duration_ms: 6.4006
+  type: 'test'
+  ...
+# Subtest: diagnostic: no-marker live replacement accepts a new payment and records distinct history
+ok 28 - diagnostic: no-marker live replacement accepts a new payment and records distinct history
+  ---
+  duration_ms: 2.7352
+  type: 'test'
+  ...
+# Subtest: diagnostic: altered historical stock passes while increased present stock remains rejected
+ok 29 - diagnostic: altered historical stock passes while increased present stock remains rejected
+  ---
+  duration_ms: 2.6968
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 19
+# fail 10
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 209.4704

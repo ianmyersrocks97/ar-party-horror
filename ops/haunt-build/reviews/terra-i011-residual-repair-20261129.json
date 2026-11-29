@@ -1,0 +1,159 @@
+{
+  "atUtc": "2026-11-29T01:11:08.660349+00:00",
+  "cwd": "C:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "2bba17a20adccac409436ac72268fc9bd8286a9b",
+  "beforeHashes": {
+    "module": "bd6d273c4c10995153ac1e5437d238d3ae0f29bafcdec9fe869d54a9ecde8adf",
+    "tests": "124eda802f22df26cd91a4a2afa30d54c09f16a286239ad90a6d80e2b4e968a4",
+    "review": "eab56dc01b42b79e5c38bf5c5cf66fd9d54a14fe6e04484927d6ddb478298df6"
+  },
+  "changes": [
+    "Phase namespace staged without mutation during prepare; transition published with successful commit and epoch revocation. Explicit transitionPhase retained.",
+    "Stage fresh identity marker in validation context; copied or retired marker does not bind prior authority; detached active-state validation unchanged.",
+    "Validate per-item stock in canonical positive effect sequence; allow stock gaps and receipt array reordering."
+  ],
+  "integrationContract": "Isolated API only. DRAFT metadata remains unavailable. Root owns runtime/World/checkpoint/UI/catalog wiring, integration and independent review. bindRestored remains trusted loader-only, after validated save. transitionPhase remains explicit and automatic transition is published only on paid commit. No deployment, restart, native, phone, Grok, or full acceptance; Grok ENV_BLOCKED.",
+  "commands": [
+    [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs"
+    ],
+    [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "ops\\haunt-build\\test_runs\\terra-i011-residual-repair-20261129\\contract-probes.cjs"
+    ],
+    [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "ops\\haunt-build\\test_runs\\terra-i011-residual-repair-20261129\\independent-probes.cjs"
+    ]
+  ],
+  "testResults": {
+    "before": {
+      "module": "16/16",
+      "original": "50/50",
+      "independent": "19/29; probes 16-25 reproduce defects"
+    },
+    "afterOriginalIndependent": "27/29; two diagnostic assertions 27 and 29 intentionally assert the old defects; raw after-independent.tap retained",
+    "final": {
+      "module": "18/18",
+      "original": "50/50",
+      "independent": "29/29 after updating only two copied diagnostic expectations"
+    }
+  },
+  "evidenceNotes": "Scripts inspected: both write observations to __dirname only. Original copied probes and logs remain untouched. The copied independent diagnostics were modified after the raw after run; original exact script remains in the source folder. Logs retain command output; individual start times and shell exit codes were not separately captured, TAP counts supply results. File timestamps are UTC last-modified times, not claimed command start times. Report cannot contain its own stable hash.",
+  "hashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs": {
+      "sha256": "7c8361af9eea89fd09373550a373a7431dbb9c483f2eff360a591c202ff0739b",
+      "mtimeUtc": "2026-11-29T01:10:29.210503+00:00"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs": {
+      "sha256": "3dedefd91734d5922120d7d49e07059bda4675d6bb7e67c46e1875756e54dc8d",
+      "mtimeUtc": "2026-11-29T01:10:14.844349+00:00"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.json": {
+      "sha256": "81d3df24037112f0bd7a7761aa48c6ea48170623e1acffff47ff6f1e013cf128",
+      "mtimeUtc": "2026-11-29T00:07:13.717782+00:00"
+    },
+    "ops/haunt-build/reviews/sol-i011-lifecycle-recheck-20261128.json": {
+      "sha256": "eab56dc01b42b79e5c38bf5c5cf66fd9d54a14fe6e04484927d6ddb478298df6",
+      "mtimeUtc": "2026-11-29T01:01:58.656653+00:00"
+    },
+    "ops/haunt-build/reviews/sol-i011-monster-control-source-contract.json": {
+      "sha256": "843788a6631df70cf4a02d4f3e43cb4bbe09988d508fd67b9704c43f1bac7ba8",
+      "mtimeUtc": "2026-11-22T09:49:47.862584+00:00"
+    },
+    "ops/haunt-build/reviews/sol-i011-review-20261128.json": {
+      "sha256": "57e53ed5bc8e5cc4f42482699806a0f38156b8b7566aa9a92d1c54475ab62630",
+      "mtimeUtc": "2026-11-29T00:21:33.262266+00:00"
+    },
+    "ops/haunt-build/reviews/terra-i011-lifecycle-repair-20261128.json": {
+      "sha256": "743d6b0cd18c17547234a0485cb4c1e364e8139f1e705dded1bf51a6e1df77fc",
+      "mtimeUtc": "2026-11-29T00:50:13.691437+00:00"
+    },
+    "ops/haunt-build/test_runs/i011-root-lifecycle-20261128/candidate.json": {
+      "sha256": "2831c1e94c3deea2a87e3cd59d768575ce5c88d51add596a1ed67c5f4cf2fcd5",
+      "mtimeUtc": "2026-11-29T00:55:08.671737+00:00"
+    },
+    "ops/haunt-build/test_runs/sol-i011-review-20261128/contract-probes.cjs": {
+      "sha256": "f1b1de32267230a9944070efd7159b3410d01614a4482d65a4b03e628fdbaecf",
+      "mtimeUtc": "2026-11-29T00:17:36.859163+00:00"
+    },
+    "ops/haunt-build/test_runs/sol-i011-lifecycle-recheck-20261128/independent-probes.cjs": {
+      "sha256": "e87f838849dc8d86d3157e8632c3fa1d2e9bdb1f8bef38d6701a626dfcdb7fb7",
+      "mtimeUtc": "2026-11-29T00:59:38.833315+00:00"
+    },
+    "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": {
+      "sha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+      "mtimeUtc": "2026-11-11T20:44:34+00:00"
+    }
+  },
+  "ownedArtifacts": {
+    "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/after-contract.tap": {
+      "sha256": "b6bf5681e6f569c97dd08bc0686c377a9af704f67f306750bfc8ed62d6aee7c9",
+      "mtimeUtc": "2026-11-29T01:09:45.475355+00:00"
+    },
+    "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/after-focused.tap": {
+      "sha256": "677b1864717a2bc65ae40ecdfb52b20b074eff10880780967063c872896d1076",
+      "mtimeUtc": "2026-11-29T01:09:45.196177+00:00"
+    },
+    "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/after-independent.tap": {
+      "sha256": "59a22ef70c0491cd0160dba90f3a1b74b4dc7acdd6c35e7631204ee0f9baee36",
+      "mtimeUtc": "2026-11-29T01:09:45.764960+00:00"
+    },
+    "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/before-contract.tap": {
+      "sha256": "65d210ad49b0d4bafda364fb341c50f46fca525fc6d7759e883b0535b2cd856b",
+      "mtimeUtc": "2026-11-29T01:09:20.093994+00:00"
+    },
+    "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/before-focused.tap": {
+      "sha256": "4d9b29a4638be3ca5436b7aae1fcb941d91a19137c34b496d9d80498383a6461",
+      "mtimeUtc": "2026-11-29T01:09:19.833533+00:00"
+    },
+    "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/before-independent-observations.json": {
+      "sha256": "a788eaddfae0c100187c54732f66f6399305bb685af854770c65297680f4e91f",
+      "mtimeUtc": "2026-11-29T01:09:20.361261+00:00"
+    },
+    "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/before-independent.tap": {
+      "sha256": "dda7ea0c22a9c264db1fe7d1321009536d0912a41c477c6723ce46780ecc01cb",
+      "mtimeUtc": "2026-11-29T01:09:20.393034+00:00"
+    },
+    "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/before-observations.json": {
+      "sha256": "28d90e23e1ad3bbe11fe628b65796d7364b818fb3f7e64998fc3b88118bee5b2",
+      "mtimeUtc": "2026-11-29T01:09:20.072571+00:00"
+    },
+    "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/contract-probes.cjs": {
+      "sha256": "f1b1de32267230a9944070efd7159b3410d01614a4482d65a4b03e628fdbaecf",
+      "mtimeUtc": "2026-11-29T00:17:36.859163+00:00"
+    },
+    "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/final-contract.tap": {
+      "sha256": "9f01b549c34380d1689e9da2d2656f309a09fd4a36fa34f6abf50c25d128b7f8",
+      "mtimeUtc": "2026-11-29T01:10:39.145877+00:00"
+    },
+    "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/final-focused.tap": {
+      "sha256": "8ddbc9a1af37808050bb6e660e41472454bf402612ddc84dcf51f63586a51e77",
+      "mtimeUtc": "2026-11-29T01:10:38.883880+00:00"
+    },
+    "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/final-independent.tap": {
+      "sha256": "3a9d5fe3e40516e175d43314d2512eb1fa6d43d10faac2f58f3a293f49438a0a",
+      "mtimeUtc": "2026-11-29T01:10:39.423230+00:00"
+    },
+    "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/independent-observations.json": {
+      "sha256": "95debecf7187bd354f0fc57e881e54d8b106d14b4dcace03265103858e4ebd0b",
+      "mtimeUtc": "2026-11-29T01:10:39.395397+00:00"
+    },
+    "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/independent-probes.cjs": {
+      "sha256": "7dec3b4e4f59a7c775ff67d6f7dce8a581fdaa2ddec41a4767eaa365a5b95484",
+      "mtimeUtc": "2026-11-29T01:10:14.865129+00:00"
+    },
+    "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/observations.json": {
+      "sha256": "28d90e23e1ad3bbe11fe628b65796d7364b818fb3f7e64998fc3b88118bee5b2",
+      "mtimeUtc": "2026-11-29T01:10:39.123486+00:00"
+    }
+  }
+}

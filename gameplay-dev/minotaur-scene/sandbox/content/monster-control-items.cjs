@@ -177,7 +177,7 @@ function validStore(value, ctx, savedAt, { allowUnboundInstance = false, pending
       || !currentActorIdentity(ctx.state, effect.actorId, ctx.roomId)
       || !ctx.state.items?.[effect.itemId] || ctx.state.items[effect.itemId].id !== effect.itemId
       || ctx.state.items[effect.itemId].typeId !== effect.sourceId || effectIds.has(effect.effectId)) return false;
-    const match = effect.effectId.match(new RegExp(`^${escapeRe(ctx.stateId)}:mc:(\\d+)$`));
+    const match = effect.effectId.match(new RegExp(`^${escapeRe(ctx.stateId)}:mc:([1-9]\\d*)$`));
     if (!match || !Number.isSafeInteger(Number(match[1])) || Number(match[1]) >= value.nextId) return false;
     effectIds.add(effect.effectId);
     effectsById.set(effect.effectId, effect);
@@ -206,7 +206,7 @@ function validStore(value, ctx, savedAt, { allowUnboundInstance = false, pending
       || !ctx.state.items?.[receipt.itemId] || ctx.state.items[receipt.itemId].id !== receipt.itemId
       || ctx.state.items[receipt.itemId].typeId !== receipt.sourceId
       || receiptIds.has(receipt.commandId) || receiptEffectIds.has(receipt.effectId)) return false;
-    const match = receipt.effectId.match(new RegExp(`^${escapeRe(ctx.stateId)}:mc:(\\d+)$`));
+    const match = receipt.effectId.match(new RegExp(`^${escapeRe(ctx.stateId)}:mc:([1-9]\\d*)$`));
     if (!match || !Number.isSafeInteger(Number(match[1])) || Number(match[1]) >= value.nextId) return false;
     const effect = effectsById.get(receipt.effectId);
     if (effect && (effect.sourceId !== receipt.sourceId || effect.sourceSha256 !== receipt.sourceSha256
@@ -219,6 +219,12 @@ function validStore(value, ctx, savedAt, { allowUnboundInstance = false, pending
       || effect.startedAt !== receipt.startedAt || effect.expiresAt !== receipt.expiresAt)) return false;
     receiptIds.add(receipt.commandId);
     receiptEffectIds.add(receipt.effectId);
+  }
+  // Sequence numbers, not receipt array order or wall clock, establish paid stock history.
+  const stock = new Map();
+  for (const receipt of [...value.receipts].sort((a, b) => Number(a.effectId.slice(a.effectId.lastIndexOf(':') + 1)) - Number(b.effectId.slice(b.effectId.lastIndexOf(':') + 1)))) {
+    if (stock.has(receipt.itemId) && receipt.usesAfter >= stock.get(receipt.itemId)) return false;
+    stock.set(receipt.itemId, receipt.usesAfter);
   }
   for (const effectId of effectsById.keys()) if (!receiptEffectIds.has(effectId)) return false;
   for (const identity of value.identities) if (!value.receipts.some(r => r.monsterInstanceId === identity.monsterInstanceId && r.monsterId === identity.monsterId)) return false;
@@ -274,8 +280,18 @@ function restoreProperty(object, key, descriptor) {
   else delete object[key];
 }
 
+function phaseView(rt, store, ctx) {
+  if (!store || store.phaseId === ctx.phaseId) return store;
+  if (!store.phaseClosed || store.effects.length || store.archivedPhases.includes(ctx.phaseId)
+    || !validStore(store, { ...ctx, phaseId: store.phaseId }, Number.MAX_SAFE_INTEGER)) fail('Invalid monster-control phase transition');
+  const next = clone(store);
+  next.archivedPhases.push(next.phaseId);
+  next.phaseId = ctx.phaseId;
+  next.phaseClosed = false;
+  return next;
+}
+
 function collect(rt, actorId, itemId, target) {
-  if (rt?.state?.[STORE_KEY] && !transition(rt)) fail('Invalid monster-control phase transition');
   const ctx = context(rt, true);
   if (!ctx || typeof rt.now !== 'function') fail('Monster-control runtime must be running');
   const source = rt.state.items?.[itemId]?.typeId, definition = ITEMS.get(source);
@@ -288,7 +304,7 @@ function collect(rt, actorId, itemId, target) {
   const monsterId = parseTarget(target), monster = monsterAllowed(ctx, monsterId);
   if (!monster) fail('Choose a current monster in this physical room');
   if (definition.id === 'D213' && monster.targetId !== actorId) fail('The selected monster is not locked on to you');
-  const store = rt.state[STORE_KEY];
+  const store = phaseView(rt, rt.state[STORE_KEY], ctx);
   if (store !== undefined && !validStore(liveView(rt, store), ctx, Number.MAX_SAFE_INTEGER)) fail('Invalid monster-control state');
   return { ctx, definition, actor, item, monster, monsterId, target, store };
 }
@@ -383,7 +399,8 @@ function commit(rt, token, request = {}) {
   catch (error) { if (!captureMatches(auth.capture, rt)) fail('Authority changed during commit clock callback'); throw error; }
   if (!captureMatches(auth.capture, rt) || !captureMatches(beforeClock, rt) || !clockAccept(rt, state, now, true)
     || now < auth.preparedAt || (RESET.get(rt) || 0) !== auth.resetVersion) fail('Stale or non-monotonic monster-control commit');
-  const store = state[STORE_KEY];
+  const stored = state[STORE_KEY];
+  const store = phaseView(rt, stored, context(rt, true));
   if (store !== undefined && !validStore(liveView(rt, store), context(rt, true), now)) fail('Invalid monster-control ledger at commit');
   const priorReceipt = store?.receipts.find(x => x.commandId === request.commandId);
   if (priorReceipt) {
@@ -426,7 +443,10 @@ function commit(rt, token, request = {}) {
   current.receipts.push(receipt);
   if (!current.identities.some(x => x.monsterInstanceId === instanceId)) current.identities.push({ monsterId: monster.id, monsterInstanceId: instanceId, monsterProvider: 'state.monsters' });
   const validatedContext = context(rt, true);
-  if (!validStore(current, validatedContext, now, { allowUnboundInstance: true, pendingPayment: true }) || !writable(actor, 'sanity') || !writable(item, 'uses')
+  // Validate the prospective marker without granting the old marker any authority.
+  const stagedMonster = { ...monster, controlInstanceId: instanceId };
+  const stagedContext = { ...validatedContext, state: { ...state, monsters: { ...state.monsters, [monster.id]: stagedMonster } } };
+  if (!validStore(current, stagedContext, now, { pendingPayment: true }) || !writable(actor, 'sanity') || !writable(item, 'uses')
     || !writable(item, 'spent', true) || !writable(item, 'readyAt', true)
     || !writable(monster, 'controlInstanceId', true)
     || definition.id === 'D213' && (!writable(monster, 'targetId')
@@ -461,6 +481,10 @@ function commit(rt, token, request = {}) {
       try { restoreProperty(object, key, descriptor); } catch { /* Best-effort rollback; prevalidated data objects are expected. */ }
     }
     throw error;
+  }
+  if (stored && stored.phaseId !== current.phaseId) {
+    RESET.set(rt, (RESET.get(rt) || 0) + 1);
+    auth.resetVersion = RESET.get(rt);
   }
   MONSTER_INSTANCES.set(monster, instanceId);
   if (!LIVE_INSTANCES.has(rt)) LIVE_INSTANCES.set(rt, new Map());

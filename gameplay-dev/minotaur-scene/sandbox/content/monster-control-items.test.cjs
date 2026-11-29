@@ -366,3 +366,31 @@ test('detached validation enforces paid resource bounds and structural historica
   assert.equal(check(s => { s[Control.STORE_KEY].receipts[0].monsterId = 'invented'; }), false);
   assert.equal(check(s => { delete s.monsters.m1; }), true, 'recorded historical identity survives retirement');
 });
+
+
+test('staged phase prepare is pure, including throwing clocks, and preserves pending authority', () => {
+  const r = rig({ sourceId: 'D227', now: 0 }), req = request('D227');
+  Control.use(r.rt, req); Control.reset(r.rt);
+  r.state.extensions.campaign.phaseId = 'phase-2'; r.setNow(30000);
+  const store = r.state[Control.STORE_KEY], before = JSON.stringify(r.state);
+  const plan = Control.prepare(r.rt, req);
+  assert.equal(r.state[Control.STORE_KEY], store); assert.equal(JSON.stringify(r.state), before);
+  r.onNow(() => { throw Error('clock failure'); });
+  assert.throws(() => Control.prepare(r.rt, req), /clock failure/);
+  assert.equal(r.state[Control.STORE_KEY], store); assert.equal(JSON.stringify(r.state), before);
+  const result = Control.commit(r.rt, plan, { ...req, commandId: 'new-phase', signature: 'new-sig' });
+  assert.equal(result.committed, true); assert.deepEqual(r.state[Control.STORE_KEY].archivedPhases, ['phase-1']);
+  assert.equal(Control.commit(r.rt, plan, { ...req, commandId: 'new-phase', signature: 'new-sig' }).duplicate, true);
+});
+
+test('receipt stock follows sequence while allowing intervening consumption and reordered arrays', () => {
+  const r = rig({ sourceId: 'D213', now: 0 }), req = request();
+  Control.use(r.rt, req); r.state.items['item-1'].uses = 1; r.setNow(20000);
+  r.state.monsters.m1.targetId = 'p1';
+  Control.use(r.rt, { ...req, commandId: 'second', signature: 'second-sig' });
+  Control.reset(r.rt);
+  const ledger = structuredClone(r.state[Control.STORE_KEY]); ledger.receipts.reverse();
+  assert.equal(Control.validateState(r.rt, ledger, 20000), true);
+  ledger.receipts[0].usesAfter = 2;
+  assert.equal(Control.validateState(r.rt, ledger, 20000), false);
+});

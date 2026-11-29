@@ -1,0 +1,56 @@
+[
+  {
+    "label": "focused",
+    "cwd": "C:\\AR-Party-Horror",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "--test",
+      "--test-reporter=tap",
+      "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs"
+    ],
+    "exitCode": 0,
+    "counts": {
+      "tests": 16,
+      "pass": 16,
+      "fail": 0
+    },
+    "log": "focused.tap",
+    "sha256": "d64dcbc833b749d27f0feaec744a02e2976ecaf139bb92db02487e501d65f8a6"
+  },
+  {
+    "label": "original-copied",
+    "cwd": "C:\\AR-Party-Horror",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "--test",
+      "--test-reporter=tap",
+      "ops\\haunt-build\\test_runs\\sol-i011-lifecycle-recheck-20261128\\contract-probes.cjs"
+    ],
+    "exitCode": 0,
+    "counts": {
+      "tests": 50,
+      "pass": 50,
+      "fail": 0
+    },
+    "log": "original-copied.tap",
+    "sha256": "f189b387dae8a220a5914291e03a0b657d608ae40cfb5dddbf78a37dd71d3cd1"
+  },
+  {
+    "label": "independent",
+    "cwd": "C:\\AR-Party-Horror",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "--test",
+      "--test-reporter=tap",
+      "ops\\haunt-build\\test_runs\\sol-i011-lifecycle-recheck-20261128\\independent-probes.cjs"
+    ],
+    "exitCode": 1,
+    "counts": {
+      "tests": 29,
+      "pass": 19,
+      "fail": 10
+    },
+    "log": "independent.tap",
+    "sha256": "44dc745904f4b41527e19b322802e5519536f7458ebbaca508a6f130c157772d"
+  }
+]

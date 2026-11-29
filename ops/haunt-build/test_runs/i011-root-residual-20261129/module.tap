@@ -1,0 +1,118 @@
+TAP version 13
+# Subtest: reset during the first prepare clock revokes its authority before any payment
+ok 1 - reset during the first prepare clock revokes its authority before any payment
+  ---
+  duration_ms: 9.1445
+  type: 'test'
+  ...
+# Subtest: a fresh token recognizing a paid command remains exact-retryable and reset-bound
+ok 2 - a fresh token recognizing a paid command remains exact-retryable and reset-bound
+  ---
+  duration_ms: 4.5628
+  type: 'test'
+  ...
+# Subtest: D213 and D227 preserve exact DRAFT source rows, hashes and source parameters
+ok 3 - D213 and D227 preserve exact DRAFT source rows, hashes and source parameters
+  ---
+  duration_ms: 1.1983
+  type: 'test'
+  ...
+# Subtest: D213 atomically pays, clears only the selected lock, and forgets only that actor-monster pair for 10s in both rooms
+ok 4 - D213 atomically pays, clears only the selected lock, and forgets only that actor-monster pair for 10s in both rooms
+  ---
+  duration_ms: 6.8046
+  type: 'test'
+  ...
+# Subtest: D227 pins the same monster instance node but leaves same-node bookkeeping possible
+ok 5 - D227 pins the same monster instance node but leaves same-node bookkeeping possible
+  ---
+  duration_ms: 6.4313
+  type: 'test'
+  ...
+# Subtest: bad actor, item, lock, target, cooldown, and stale-plan changes reject without partial payment
+ok 6 - bad actor, item, lock, target, cooldown, and stale-plan changes reject without partial payment
+  ---
+  duration_ms: 4.4103
+  type: 'test'
+  ...
+# Subtest: opaque capability rejects tamper, foreign runtime, and invalid exact retry without charging twice
+ok 7 - opaque capability rejects tamper, foreign runtime, and invalid exact retry without charging twice
+  ---
+  duration_ms: 2.0834
+  type: 'test'
+  ...
+# Subtest: clock callbacks cannot replace authority, and backward/unsafe time rejects before payment
+ok 8 - clock callbacks cannot replace authority, and backward/unsafe time rejects before payment
+  ---
+  duration_ms: 2.8813
+  type: 'test'
+  ...
+# Subtest: effects persist through item transfer, checkpoint validation is pure, and restored binds require exact entity instance
+ok 9 - effects persist through item transfer, checkpoint validation is pure, and restored binds require exact entity instance
+  ---
+  duration_ms: 3.7384
+  type: 'test'
+  ...
+# Subtest: detached saved validation rejects forged provenance, future time, and moved active binds without clock or mutation
+ok 10 - detached saved validation rejects forged provenance, future time, and moved active binds without clock or mutation
+  ---
+  duration_ms: 2.6449
+  type: 'test'
+  ...
+# Subtest: public item metadata and projections remain explicitly gated
+ok 11 - public item metadata and projections remain explicitly gated
+  ---
+  duration_ms: 0.454
+  type: 'test'
+  ...
+# Subtest: reset clears only active temporary effects and keeps spent stock/cooldown/receipts
+ok 12 - reset clears only active temporary effects and keeps spent stock/cooldown/receipts
+  ---
+  duration_ms: 2.1093
+  type: 'test'
+  ...
+# Subtest: read-only payment destinations reject without a partial charge
+ok 13 - read-only payment destinations reject without a partial charge
+  ---
+  duration_ms: 1.3707
+  type: 'test'
+  ...
+# Subtest: replacement retires only the privately bound instance and detached validation remains strict
+ok 14 - replacement retires only the privately bound instance and detached validation remains strict
+  ---
+  duration_ms: 2.6238
+  type: 'test'
+  ...
+# Subtest: cleanup on either side of phase advancement archives paid authority and revokes tokens
+ok 15 - cleanup on either side of phase advancement archives paid authority and revokes tokens
+  ---
+  duration_ms: 9.6528
+  type: 'test'
+  ...
+# Subtest: detached validation enforces paid resource bounds and structural historical references
+ok 16 - detached validation enforces paid resource bounds and structural historical references
+  ---
+  duration_ms: 4.5687
+  type: 'test'
+  ...
+# Subtest: staged phase prepare is pure, including throwing clocks, and preserves pending authority
+ok 17 - staged phase prepare is pure, including throwing clocks, and preserves pending authority
+  ---
+  duration_ms: 3.843
+  type: 'test'
+  ...
+# Subtest: receipt stock follows sequence while allowing intervening consumption and reordered arrays
+ok 18 - receipt stock follows sequence while allowing intervening consumption and reordered arrays
+  ---
+  duration_ms: 3.0841
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 177.1297

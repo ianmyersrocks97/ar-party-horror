@@ -1,0 +1,98 @@
+{
+  "sourceFiles": {
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs": "7c8361af9eea89fd09373550a373a7431dbb9c483f2eff360a591c202ff0739b",
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.json": "81d3df24037112f0bd7a7761aa48c6ea48170623e1acffff47ff6f1e013cf128",
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs": "3dedefd91734d5922120d7d49e07059bda4675d6bb7e67c46e1875756e54dc8d"
+  },
+  "baseCommit": "2bba17a20adccac409436ac72268fc9bd8286a9b",
+  "report": "ops/haunt-build/reviews/terra-i011-residual-repair-20261129.json",
+  "reportSha256": "bdf8045b1eeaab2ba9b8e559821024219a8d3f74cf0fc034bfd47f4ca4fa4faa",
+  "verifiedArtifacts": [
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.json",
+    "ops/haunt-build/reviews/sol-i011-lifecycle-recheck-20261128.json",
+    "ops/haunt-build/reviews/sol-i011-monster-control-source-contract.json",
+    "ops/haunt-build/reviews/sol-i011-review-20261128.json",
+    "ops/haunt-build/reviews/terra-i011-lifecycle-repair-20261128.json",
+    "ops/haunt-build/test_runs/i011-root-lifecycle-20261128/candidate.json",
+    "ops/haunt-build/test_runs/sol-i011-review-20261128/contract-probes.cjs",
+    "ops/haunt-build/test_runs/sol-i011-lifecycle-recheck-20261128/independent-probes.cjs",
+    "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+    "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/after-contract.tap",
+    "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/after-focused.tap",
+    "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/after-independent.tap",
+    "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/before-contract.tap",
+    "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/before-focused.tap",
+    "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/before-independent-observations.json",
+    "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/before-independent.tap",
+    "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/before-observations.json",
+    "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/contract-probes.cjs",
+    "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/final-contract.tap",
+    "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/final-focused.tap",
+    "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/final-independent.tap",
+    "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/independent-observations.json",
+    "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/independent-probes.cjs",
+    "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/observations.json"
+  ],
+  "results": [
+    {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs"
+      ],
+      "cwd": "C:/AR-Party-Horror",
+      "startedAt": "2026-11-29T01:13:07.860922+00:00",
+      "finishedAt": "2026-11-29T01:13:08.087751+00:00",
+      "exitCode": 0,
+      "counts": {
+        "tests": 18,
+        "pass": 18,
+        "fail": 0
+      },
+      "log": "ops/haunt-build/test_runs/i011-root-residual-20261129/module.tap",
+      "sha256": "cdbef8ffa2343402f84bff6ffa4555265e7ffbbc62c1875fab6eaa00a24aad70"
+    },
+    {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "ops/haunt-build/test_runs/i011-root-residual-20261129/contract-probes.cjs"
+      ],
+      "cwd": "C:/AR-Party-Horror",
+      "startedAt": "2026-11-29T01:13:08.087751+00:00",
+      "finishedAt": "2026-11-29T01:13:08.354838+00:00",
+      "exitCode": 0,
+      "counts": {
+        "tests": 50,
+        "pass": 50,
+        "fail": 0
+      },
+      "log": "ops/haunt-build/test_runs/i011-root-residual-20261129/original.tap",
+      "sha256": "c0213f48fc1b1a86e953599e2fde603a66f0d1d34f313ee7c6fbdf07a4c922ab"
+    },
+    {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "ops/haunt-build/test_runs/i011-root-residual-20261129/independent-probes.cjs"
+      ],
+      "cwd": "C:/AR-Party-Horror",
+      "startedAt": "2026-11-29T01:13:08.354838+00:00",
+      "finishedAt": "2026-11-29T01:13:08.634203+00:00",
+      "exitCode": 0,
+      "counts": {
+        "tests": 29,
+        "pass": 29,
+        "fail": 0
+      },
+      "log": "ops/haunt-build/test_runs/i011-root-residual-20261129/independent.tap",
+      "sha256": "d1b126b8f24dd98f66db19f6eb54340337ec69b0f324e02a0554834af2b01542"
+    }
+  ],
+  "scope": "Root bounded isolated check; fresh independent review pending; copied two adjusted diagnostic expectations preserved with original failing log."
+}

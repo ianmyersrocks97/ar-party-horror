@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: reset during the first prepare clock revokes its authority before any payment
+ok 1 - reset during the first prepare clock revokes its authority before any payment
+  ---
+  duration_ms: 9.3138
+  type: 'test'
+  ...
+# Subtest: a fresh token recognizing a paid command remains exact-retryable and reset-bound
+ok 2 - a fresh token recognizing a paid command remains exact-retryable and reset-bound
+  ---
+  duration_ms: 4.8176
+  type: 'test'
+  ...
+# Subtest: D213 and D227 preserve exact DRAFT source rows, hashes and source parameters
+ok 3 - D213 and D227 preserve exact DRAFT source rows, hashes and source parameters
+  ---
+  duration_ms: 1.4414
+  type: 'test'
+  ...
+# Subtest: D213 atomically pays, clears only the selected lock, and forgets only that actor-monster pair for 10s in both rooms
+ok 4 - D213 atomically pays, clears only the selected lock, and forgets only that actor-monster pair for 10s in both rooms
+  ---
+  duration_ms: 6.9166
+  type: 'test'
+  ...
+# Subtest: D227 pins the same monster instance node but leaves same-node bookkeeping possible
+ok 5 - D227 pins the same monster instance node but leaves same-node bookkeeping possible
+  ---
+  duration_ms: 8.0589
+  type: 'test'
+  ...
+# Subtest: bad actor, item, lock, target, cooldown, and stale-plan changes reject without partial payment
+ok 6 - bad actor, item, lock, target, cooldown, and stale-plan changes reject without partial payment
+  ---
+  duration_ms: 4.3978
+  type: 'test'
+  ...
+# Subtest: opaque capability rejects tamper, foreign runtime, and invalid exact retry without charging twice
+ok 7 - opaque capability rejects tamper, foreign runtime, and invalid exact retry without charging twice
+  ---
+  duration_ms: 2.1842
+  type: 'test'
+  ...
+# Subtest: clock callbacks cannot replace authority, and backward/unsafe time rejects before payment
+ok 8 - clock callbacks cannot replace authority, and backward/unsafe time rejects before payment
+  ---
+  duration_ms: 3.5157
+  type: 'test'
+  ...
+# Subtest: effects persist through item transfer, checkpoint validation is pure, and restored binds require exact entity instance
+ok 9 - effects persist through item transfer, checkpoint validation is pure, and restored binds require exact entity instance
+  ---
+  duration_ms: 4.1179
+  type: 'test'
+  ...
+# Subtest: detached saved validation rejects forged provenance, future time, and moved active binds without clock or mutation
+ok 10 - detached saved validation rejects forged provenance, future time, and moved active binds without clock or mutation
+  ---
+  duration_ms: 2.5133
+  type: 'test'
+  ...
+# Subtest: public item metadata and projections remain explicitly gated
+ok 11 - public item metadata and projections remain explicitly gated
+  ---
+  duration_ms: 0.4905
+  type: 'test'
+  ...
+# Subtest: reset clears only active temporary effects and keeps spent stock/cooldown/receipts
+ok 12 - reset clears only active temporary effects and keeps spent stock/cooldown/receipts
+  ---
+  duration_ms: 2.1418
+  type: 'test'
+  ...
+# Subtest: read-only payment destinations reject without a partial charge
+ok 13 - read-only payment destinations reject without a partial charge
+  ---
+  duration_ms: 1.9361
+  type: 'test'
+  ...
+# Subtest: replacement retires only the privately bound instance and detached validation remains strict
+ok 14 - replacement retires only the privately bound instance and detached validation remains strict
+  ---
+  duration_ms: 2.4788
+  type: 'test'
+  ...
+# Subtest: cleanup on either side of phase advancement archives paid authority and revokes tokens
+ok 15 - cleanup on either side of phase advancement archives paid authority and revokes tokens
+  ---
+  duration_ms: 11.5199
+  type: 'test'
+  ...
+# Subtest: detached validation enforces paid resource bounds and structural historical references
+ok 16 - detached validation enforces paid resource bounds and structural historical references
+  ---
+  duration_ms: 4.9211
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 169.6276
