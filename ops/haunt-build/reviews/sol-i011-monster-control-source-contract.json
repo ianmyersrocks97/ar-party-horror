@@ -1,0 +1,454 @@
+{
+  "schema": "haunt-build/sol-i011-monster-control-source-contract/1",
+  "at": "2026-11-22T09:49:47.736914+00:00",
+  "workspace": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "8226233c2614c7cc9a1976ac1477ae4341eae35b"
+  },
+  "reviewer": "Existing authorized Sol source/API reviewer; no new provider/model/agent",
+  "verdict": "AUTHOR_NARROW_ISOLATED_D213_D227_WITH_PAIR_KNOWLEDGE_AND_ALL_NODE_MUTATION_CONSUMERS; NO_CURRENT_IMPLEMENTED_ACCEPTANCE",
+  "selection": {
+    "path": "ops/haunt-build/reviews/luna-i011-item-batch-selection.json",
+    "sha256": "75c2f60862e9d2ac0f3b828c74013a9fc955870808853f505f8caa20ef65a313",
+    "judgment": "Exact source rows/numbers are present and source-ready DRAFT. Amend target-lockout-only D213 support to real knowledge loss; crossing-only D227 support is incomplete until direct pushback/live placement and any targetable alternate monster producer are guarded."
+  },
+  "sourceEvidence": [
+    {
+      "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "fileSha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "rows": [
+        {
+          "line": 14,
+          "text": "One related file is **not** folded into either source yet, so it is not reproduced here: the D201–D293 buff rows exist only as a separate draft in `hidden_files/gap-lane-14-buff-table-additions-20261110.md` (93 rows, ready to fold, not folded). D294 Spicy Pocket Sand is already in the buff table below, appended after the D200 row in the source.",
+          "utf8RowSha256": "b9492c9a7d5628fed81918dc4c9bcf81839ee84afc409a7f701bae2a43a8901f"
+        },
+        {
+          "line": 34,
+          "text": "- **Uses (USER-LOCKED 2026-11-10 — uses-mismatch lock):** each belief item has a BASE uses value (1–3, then discarded; uses stated PRE-affinity), and the locked integer rule adds +1 use per affinity level (L0 base, L1 base+1, L2 base+2, L3 base+3). \"Normal uses = 3\" is the standard for items without a stated value (all new items D292/D293/D294 were specced at 3). **Uses are NOT durability:** the weapons master's Durability/Ammo column (swings/throws before the weapon breaks, ×10 counts 10/20/30) is a different quantity — both numbers stand. D94/D164/D176: base uses 2 (L0 2 / L1 3 / L2 4 / L3 5); durability 20 throws / 10 bolts / 10 throws.",
+          "utf8RowSha256": "6875b630475137245e6ef245b32c7d1dfae896f2caf9a9eb0337850cd80b203b"
+        }
+      ]
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+      "fileSha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+      "rows": [
+        {
+          "line": 1,
+          "text": "# Buff-Table Additions — D201–D293 (Gap Lane L14, DRAFT 2026-11-10)",
+          "utf8RowSha256": "98fa3011c1b5745abb85d454ffcd4c05f70d9f9619ada5591a3827b3f07f1697"
+        },
+        {
+          "line": 3,
+          "text": "**Status: DRAFT proposal, NOT user-locked. Ready-to-fold additions file — DO NOT edit any master file from here.**",
+          "utf8RowSha256": "260c69f4a9b4a088429ae2b4b070f41cae61c8a8f9b301d9860466f324dd6e91"
+        },
+        {
+          "line": 77,
+          "text": "| D# | Item | Belief | Primary effect (ONE thing, plain words) | Uses (pre-affinity) | Duration / Cooldown (DRAFT) | Sanity cost (DRAFT) | Primary haunt / Genre / Archetype | Counter target | Reskin of / Canonical | Why the player already knows (1 sentence) | Source |",
+          "utf8RowSha256": "8cbbe162849ca8b62a6b00930c3b88678a6614dce040695700e39ce2806fa83f"
+        },
+        {
+          "line": 81,
+          "text": "| D213 | Flashlight with Dying Batteries | Homeless / Addict | Flicker it on purpose: the dying light breaks a monster's lock-on and it loses your node for 10s. | 3 | 10s / 20s | 10 | Lovecraft / A1 Powerful Roamer | A roamer that moves when unlooked-at | Unique | Your light always dies at the worst moment — here you use the dying on purpose. | new-beliefs-master L116 |",
+          "utf8RowSha256": "b797ba46664c1f884a8186ea837b05bb322388a65cec5a4b9d1f91c3b31ef3e8"
+        },
+        {
+          "line": 100,
+          "text": "| D# | Item | Belief | Primary effect (ONE thing, plain words) | Uses (pre-affinity) | Duration / Cooldown (DRAFT) | Sanity cost (DRAFT) | Primary haunt / Genre / Archetype | Counter target | Reskin of / Canonical | Why the player already knows (1 sentence) | Source |",
+          "utf8RowSha256": "8cbbe162849ca8b62a6b00930c3b88678a6614dce040695700e39ce2806fa83f"
+        },
+        {
+          "line": 108,
+          "text": "| D227 | Flaxseed Egg | Vegan | Splash: bind a monster in place for 10s (it cannot move nodes). | 2 | 10s / 30s | 10 | Robots Future / A9 | Fast monster, drone | Unique | A flax egg binds a cake so it holds together — splashing it on a monster binds the monster the same way. | new-beliefs-master L198 |",
+          "utf8RowSha256": "99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38"
+        }
+      ]
+    }
+  ],
+  "literalFacts": {
+    "D213": {
+      "name": "Flashlight with Dying Batteries",
+      "sourceLine": 81,
+      "usesBasePreAffinity": 3,
+      "durationMs": 10000,
+      "cooldownMs": 20000,
+      "sanityCost": 10,
+      "operation": "Deliberate flicker breaks one monster lock-on and it loses YOUR node for10s.",
+      "scope": "One selected monster + using actor pair. Not party-wide invisibility, all-monster vanish, generic light buff, permanent memory erasure or damage reduction."
+    },
+    "D227": {
+      "name": "Flaxseed Egg",
+      "sourceLine": 108,
+      "usesBasePreAffinity": 2,
+      "durationMs": 10000,
+      "cooldownMs": 30000,
+      "sanityCost": 10,
+      "operation": "Splash binds one monster in place for10s; it cannot move nodes.",
+      "scope": "No movement across nodes, including forced node relocation while same monster remains bound. No source statement of attack/targeting/Health suppression, damage, stun or frozen animation."
+    },
+    "provenance": "Both rows are L14 DRAFT proposals, not user-locked item abilities; master14 explicitly points D201?D293 to this separate file. Uses are pre-affinity source values; this bounded L0 DEV slice is not proof of general affinity scaling.",
+    "counterColumns": "Lovecraft/A1/unlooked-at roamer and Robots/A9/fast monster/drone are context/counter examples, not literal species/genre/HP/LOS restrictions on a monster. No numerical range, distance, gaze, splash radius or health threshold is supplied."
+  },
+  "reviewedDevInterpretations": [
+    {
+      "topic": "Targeting/admission",
+      "decision": "Explicit monster:<trustedId> selects a real current server entity in the same authoritative physical room. Actor follows standard connected/living/FREE owned-item action rules. Do not require same node, distance, camera LOS, a species whitelist, target positiveHP or active===true when optional fields are absent. Current DEV entities lack some of those fields."
+    },
+    {
+      "topic": "D213 meaningful lock",
+      "decision": "For initial World entity consumer require selected current monster.targetId===using actor before any cost, so use actually breaks a lock. Multiple monsters require explicit choice; no chosen active lock rejects0cost. This is a conservative DEV admission mapping of lock-on, not a separate verbatim source condition. targetId is the only current non-null targeting producer found; chasingActorId is only cleared by existing profession code. Clear chasingActorId too if it refers to this same user; never wipe an unrelated target/pointer."
+    },
+    {
+      "topic": "D213 knowledge representation",
+      "decision": "An active pair effect makes World.trackNode(monster,user) return null/unknown before glow, distraction-to-user knowledge or last-known fallback. World.canTarget denies reacquiring that pair and current target lock is cleared on paid commit. Preserve other monsters and other players. No saved old target is reinstated at expiry; normal fresh target/knowledge queries may resume."
+    },
+    {
+      "topic": "D227 actual vs intended node",
+      "decision": "While active, no producer may change the bound same-instance monster actual node. nextNode/phone investigation intent may still change without relocation; target assignment and attacks are not automatically blocked. At expiry do not replay a queued movement or teleport back. Different copies may overlap as active intervals; no additive duration or source-invented charge cap."
+    },
+    {
+      "topic": "Placement lifetime",
+      "decision": "Both are completed use effects, not held/worn effects. Dropping/transferring the used item does not cancel10s, refund stock or transfer D213 protection to its new owner. Actor movement within the same room does not cancel D213 user-pair forgetting. Explicit terminal/new-run/phase cleanup follows the declared room temporary-effect boundary; preserve consumed resource and paid retry history."
+    }
+  ],
+  "actualKnowledgeAndTargetConsumers": [
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs",
+      "lines": [
+        145,
+        150,
+        154,
+        156,
+        424,
+        428,
+        429,
+        430,
+        514,
+        516
+      ],
+      "finding": "canTarget composes machine disable/distraction/World unnoticed/vanish/wards. trackNode currently returns distraction phoneNode, then real actor node for glow, then null if vanished, then World.monsterTrackNode. monster-target stimulus assigns targetId and immediately queries knownNode; snapshot publishes per-viewer canTarget/knownNode. D213 must cover both entry points; a canTarget flag alone still leaks/retains knownNode."
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs",
+      "lines": [
+        270,
+        274,
+        276,
+        280,
+        284,
+        285,
+        345
+      ],
+      "finding": "lastKnownNodes is actor-keyed GLOBAL World memory shared by every monster; monsterTrackNode has no monsterId and can fall straight back to player.nodeRole. Deleting this shared actor entry would affect unrelated monsters and is insufficient because fallback knows current node. Minimum truthful pair forgetting is a null knowledge mask at World.trackNode plus any future per-monster memory read/write gateway, represented by a typed pair interval. Do not claim a new full monster AI/memory model."
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs",
+      "lines": [
+        55,
+        56,
+        77
+      ],
+      "finding": "Existing vanish/distraction can clear locks; neither implements D213 exact pair+knowledge semantics. Preserve those existing source effects and their targets."
+    }
+  ],
+  "allCurrentMonsterNodeProducerInventory": {
+    "scope": "Production top-level room content CJS scan plus manual Web alias path; current public room runtime only, not an unclaimed autonomous AI engine or arbitrary future code.",
+    "filesScanned": 45,
+    "writeMatches": [
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-runtime.cjs",
+        "line": 8,
+        "text": "function start(rt){if(!own(rt))fail();const s=rt.state;s.monsters.dracula={id:'dracula',species:'dracula',kind:'boss',active:true,roomId:s.roomId,nodeRole:'spine',previousNode:'hall-fork',nextNode:'corner-a',targetId:null};R.setup(rt,R.createFixture(rt,spec(rt)));pending.set(rt,new Map());}",
+        "sha256": "213d181da35c4d6e315be639dbbe1e419e11eb7e4b3156b21e35b85f93f4a79b"
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs",
+        "line": 64,
+        "text": "addUses(state,key,s.uses); const from=m.nodeRole; m.nodeRole=m.previousNode;",
+        "sha256": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4"
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs",
+        "line": 96,
+        "text": "for(const e of a.effects)if(e.expiresAt<=nowMs&&e.kind==='distraction'&&e.investigate){const m=state.monsters?.[e.monsterId];if(m)m.nextNode=e.phoneNode;events.push(emit(ctx,'profession-monster-investigates-phone',e.actorId,{monsterId:e.monsterId,nodeRole:e.phoneNode}));}",
+        "sha256": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4"
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.cjs",
+        "line": 31,
+        "text": "Object.assign(rt.state.monsters[monsterId], { kind: 'boss', species: 'mech', nodeRole: 'mouth', previousNode: 'spine', nextNode: 'spine', targetId: null });",
+        "sha256": "d4cf9830ede23402db448511110f610c46c2688a25d3a51a2e7cf5b3b1486fcd"
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs",
+        "line": 91,
+        "text": "status: 'ACTIVE', currentMonsterNodeRole: fixture.initialMonsterNodeRole,",
+        "sha256": "58b73ac791f43f8fa8a0de71412468cd08ace771280a3f2d2c36a6ed08d26c4a"
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs",
+        "line": 234,
+        "text": "emit(rt, 'h3-web-reel-captured', targetId, { by: actorId, currentMonsterNodeRole: monsterNode, fromNodeRole: status.webReeledFrom });",
+        "sha256": "58b73ac791f43f8fa8a0de71412468cd08ace771280a3f2d2c36a6ed08d26c4a"
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs",
+        "line": 312,
+        "text": "const from = o.currentMonsterNodeRole; o.currentMonsterNodeRole = nextRole; o.nextMonsterNodeRole = null;",
+        "sha256": "58b73ac791f43f8fa8a0de71412468cd08ace771280a3f2d2c36a6ed08d26c4a"
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs",
+        "line": 93,
+        "text": "rt.state.monsters[DEV_MONSTER_ID] ??= {",
+        "sha256": "04625586ac12fe96cbb55c69a5d8bffc9fb02b7242822d4aa98b4663be0ef553"
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs",
+        "line": 216,
+        "text": "monster.nextNode = active.phoneNode;",
+        "sha256": "04625586ac12fe96cbb55c69a5d8bffc9fb02b7242822d4aa98b4663be0ef553"
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs",
+        "line": 226,
+        "text": "monster.previousNode = previousNode;",
+        "sha256": "04625586ac12fe96cbb55c69a5d8bffc9fb02b7242822d4aa98b4663be0ef553"
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs",
+        "line": 227,
+        "text": "monster.nodeRole = nodeRole;",
+        "sha256": "04625586ac12fe96cbb55c69a5d8bffc9fb02b7242822d4aa98b4663be0ef553"
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs",
+        "line": 229,
+        "text": "monster.nextNode = nextNode;",
+        "sha256": "04625586ac12fe96cbb55c69a5d8bffc9fb02b7242822d4aa98b4663be0ef553"
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs",
+        "line": 419,
+        "text": "Object.assign(rt.state.monsters[DEV_MONSTER_ID], { kind, species, nodeRole, previousNode, nextNode, targetId: null });",
+        "sha256": "04625586ac12fe96cbb55c69a5d8bffc9fb02b7242822d4aa98b4663be0ef553"
+      }
+    ],
+    "classifications": [
+      {
+        "producer": "World.crossMonster",
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs",
+        "lines": [
+          204,
+          211,
+          214,
+          216,
+          221,
+          224,
+          226,
+          227,
+          229,
+          232,
+          233,
+          234
+        ],
+        "classification": "Actual node movement at227; previousNode/nextNode writes and Spatial/Tracking/alarm effects accompany accepted crossing. D227 gate immediately before any actual node-change/consumptive ward/trail/alarm path, at one captured current instant. Distraction branch214?219 changes intent/lock only and returns crossedfalse, so do not invent a ban on that intent change."
+      },
+      {
+        "producer": "P7 scold forced pushback",
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs",
+        "lines": [
+          58,
+          62,
+          64,
+          65,
+          66
+        ],
+        "classification": "Direct m.nodeRole=m.previousNode bypasses World.crossMonster. Must consult same movement gate before addUses or any primary/secondary side effects. Suggested declared DEV failure policy: bound monster makes this pushback action invalid0profession-use/0pulse, preserving existing invalid-primary-action transaction pattern; other composition policies need explicit review, not silent partial effects."
+      },
+      {
+        "producer": "Live monster-fixture reposition",
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs",
+        "lines": [
+          416,
+          418,
+          419,
+          420
+        ],
+        "classification": "Object.assign moves existing dev-haunt in RUNNING; it is not automatically a new entity. Guard actual node changes before kind/species/target/position mutation. Do not let ordinary DEV fixture button silently bypass a live bind. If a separate explicit fixture reset destroys/replaces encounter, it must create a genuine new namespace and clear effects under documented debug/lifecycle policy, not relabel same object as exempt."
+      },
+      {
+        "producer": "P9 distraction and delayed phone investigation",
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs",
+        "lines": [
+          77,
+          79,
+          96
+        ],
+        "classification": "Changes target/chasing or nextNode intent only; does not change actual node. Preserve while bound. A later producer executing that intent must pass movement gate. Spatial.tick immediately follows current intent updates; retain existing D136 coherence hooks."
+      },
+      {
+        "producer": "H3 Web monster movement",
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs",
+        "lines": [
+          91,
+          308,
+          311,
+          312,
+          313,
+          314
+        ],
+        "classification": "Separate extensions.webHaunts.currentMonsterNodeRole/nextMonsterNodeRole entity; h3-monster-move updates actual node and role directly. It is not state.monsters.dev-haunt. To claim these items affect that actual H3 entity, root needs a trusted identity bridge and the same gate before its node/role/event writes. If v1 only models state.monsters entities, this provider must remain explicitly PENDING_DEPENDENCY/unselectable, not counted as covered or a fictional species ban."
+      },
+      {
+        "producer": "World initial default placement",
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs",
+        "lines": [
+          90,
+          93,
+          94
+        ],
+        "classification": "Creation when missing, not ordinary movement. New session/start may establish fresh position; no target effects exist before creation. Same-instance setup/restart during RUNNING must not reset bind or typed identity accidentally."
+      },
+      {
+        "producer": "Robot start placement",
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.cjs",
+        "lines": [
+          22,
+          31
+        ],
+        "classification": "Start fixture sets existing dev monster mech/mouth. Valid initial encounter setup before item effects; a later reinitialization of the same active encounter must not serve as teleport escape. Actual D261 machine disable is broader than node bind and must not be reused as D227 implementation."
+      },
+      {
+        "producer": "Dracula start placement under active authoring",
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-runtime.cjs",
+        "lines": [
+          8
+        ],
+        "classification": "Trusted start creates monsters.dracula at spine. Point-in-time new H010 consumer under Terra edits, not accepted/frozen by this report. Initial creation can reset namespace; subsequent same-target relocation must consult gate. Normal Dracula movement must still preserve its accepted mirror ritual semantic identity/observer behavior."
+      },
+      {
+        "producer": "Checkpoint restore/newSession/STOP",
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs",
+        "lines": [
+          53,
+          55,
+          58,
+          61
+        ],
+        "classification": "Restore assigns saved whole state then ticks; validate active bound monster stays at pinned saved node, restore remaining absolute interval, clear only pending authority/holds, never resetcharges. New session/terminal explicit cleanup destroys old namespace/effects. State replacement is lifecycle work, not a source gameplay movement exemption."
+      }
+    ],
+    "notMonsterMovement": "runtime.move changes a PLAYER; Web-Reel capture changes a player to the monster node. These are not monster-node producers and D227 must not block player passage/capture merely by reusing a broad movement suppression flag. Future monster transitions must route through the same gate before any direct write."
+  },
+  "narrowIsolatedAuthorAPI": {
+    "newOwnedFiles": [
+      "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.json",
+      "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs"
+    ],
+    "noSharedAuthorWrites": "Root owns World/Profession/Web/runtime/catalog/checkpoint/UI integration after independent module review. Do not import a mutable whole runtime or claim consumers from helper-only tests.",
+    "data": "Versioned exact source row/hash/uses/cost/CD/duration and typed operations lose-user-node and bind-monster-node. available/playable integration remains pending. Do not map either to generic light/unnoticed/stun/machineDisabled.",
+    "functions": [
+      "prepare(rt,{actorId,itemId,target}) -> opaque WeakMap token. Validate actual runtime/state/room/source/actor/item/entity identity and current D213 lock or D227 actual node. Capture primitive namespace, exact maps/store/entity/item refs BEFORE any external clock/provider call, then revalidate. No mutations.",
+      "commit(rt,token,{commandId,signature}) -> immutable JSON-safe paid receipt plus event descriptor, no event callback inside. Module owns COMPLETE cost/use/spent/readyAt/effect transaction; root must not precharge. Revalidate semantic eligibility at a fresh finite safe monotonic instant and all resource/store writability before first write; stage source-safe expiresAt=at+10000, readyAt=at+CD and unique IDs without overflow; atomic no partial debit. Commit D213 exact target/chasing clear and pair knowledge interval, or D227 exact monster-instance pinned-node interval with receipt. Exact valid retry returns same receipt without extra debit.",
+      "canTarget(rt,monsterId,actorId,{at}) -> pure pair eligibility modifier; losesNode(rt,monsterId,actorId,{at}) -> pure bool. World applies null/unknown at real trackNode knowledge boundary; other monsters/actors unaffected. Require true current entity/actor context and explicit captured at for integration; no read-side setup/reset/budget or high-water mutation.",
+      "canMoveNode(rt,{monsterId,fromNode,toNode,at}) -> pure gate for actual node change. Validate fromNode against authoritative current entity; active matching D227 blocks any different actual node, including pushback. Same-node bookkeeping/nextNode intent/attack are not movement. Query consumes no item/effect/one-hit ward.",
+      "tick(rt)/reset(rt): expire using absolute time; explicit terminal/newnamespace cleanup revokes private plans and temporary effects. Preserve paid source item resources, cooldowns and retry receipt history. No automatic move at expiration.",
+      "validateState(rt,candidate,savedAt) pure detached structural/source/provenance/time consistency. Root trusted restore may bind validated deployed effects to exact restored entity instances; JSON cannot revive pending token or mint genuine paid provenance. snapshot(rt,viewerId) exposes only declared current-viewer use feedback; raw effects/paid receipts stay private."
+    ],
+    "entityBoundary": "Initial narrow module may use actual state.monsters identities with canonical node/room descriptors. A normalized trusted provider is needed for alternate Web entity representation; do not accept arbitrary client IDs or untrusted resolver booleans as real monster identity. Record this provider gap explicitly instead of inventing robot-only or non-Web source restrictions."
+  },
+  "completeIntegrationContract": [
+    "Use the SAME actual runtime object for opaque prepare/commit and observer state; do not wrap with Object.create(rt) as older World transaction paths do. Root adapter must route these items before generic cost/use paths, and pass the actual authenticated command metadata. Authentication/signature JSON trust is caller-owned, not cryptographic proof.",
+    "After successful module commit, write exact native command/producer retry ledger BEFORE profession-after-item hooks, event emission, snapshot, checkpoint serialization or other reentrant callback. Capture live state/generation/namespace/ledger identity; after any callback do not emit/mutate into replacement session. D213 lock clearing/effect payment are one commit; do not debit then discover adapter-specific context invalidity.",
+    "Compose D213 losesNode BEFORE World.trackNode glow/current-node/last-known fallback (and before an overlapping distraction result is interpreted as knowledge of this protected user). During active pair, target and knowledge query are consistently false/null at at<expiresAt; at===expiresAt normal current queries may resume. Preserve existing glow/scent/noise/other actor tracking rather than cancel those source statuses.",
+    "Pair forgetting must not globally erase worldEffects.lastKnownNodes[actorId]. Any future actual per-monster memory cache/read/write must honor same paired unknown interval. Returning null at World.trackNode is the current model's truthful unknown-node behavior; target immunity alone is not.",
+    "Centralize an actual node-change admission operation, not merely an action label check: apply before World crossing movement/consumptive wards/Tracking/alarm, P7 direct pushback/use debit, live fixture reposition and targetable Web actual-node mutation. Keep blocked paths no node/previousNode trail/alarms/success event, and do not claim generic World crossing covers all other producers.",
+    "For World crossing retain existing one checked clock transaction and expand its captured predicate inputs/bindings for the control store. A clock callback cannot alter monster/effects/phase/room identity then debit or move using stale eligibility. Snapshot/read queries use captured final-time predicates; do not require clock literal equality.",
+    "For P7 direct module calls too, inject/use trusted shared movement gate at its pre-use mutation boundary; an adapter-only UI check leaves direct shared helper unguarded. Do not silently add attack suppression. P9 intent updates remain allowed; eventual actual traversal is guarded.",
+    "A same-instance fixture reposition is movement even if initiated from a DEV control. Initial encounter creation and genuine explicit reset/replace are separate namespace operations; preserve Spatial.tick/Tracking coherence and invalidate old entity-bound control effects/plans through proper lifecycle, never reset resources or migrate effect to unrelated same string ID.",
+    "Root catalog appends new item types/instances after current deployed order; determine current historical placement migration sets at integration time (Terra H010 source is changing now), not stale selection counts. Preserve old bytes until explicit Save. No invented live count/migration proof in this contract.",
+    "Wire World.tick/temporaryClear/checkpoint/current-epoch projection/phone targets and exact cooldown text. Show active10s source effect and precise blocked outcome without pretending full AI, AR gaze/LOS/physical splash, complete monsters or whole-haunt progress."
+  ],
+  "saveRestoreProvenanceAndClock": [
+    "Versioned effect records: source row/hash, unique effect/receipt identity, itemId, actorId, monster identity/provider+session instance, run/state/generation/scenario/phase, physical room/frame/revision, startedAt/expiresAt, D227 pinned node, paid stock/CD receipt. Validate finite safe nonnegative times and exact expiresAt-startedAt10000; startedAt<=savedAt, no future-dated receipt, cooldown arithmetic and counters overflow-safe.",
+    "Every ID must resolve to expected source type/actual namespace; reject unknown actor/item/entity, mismatched source/phase/room/node/provenance, duplicate IDs, unsafe counter, NaN/future/overflow times. Active D227 saved entity at a different actual node is inconsistent; fail closed rather than teleport back. Expired records can be historical but cannot become active again.",
+    "Transfer/drop preserve original effect actor/entity and remaining absolute duration; current owner need not equal historical actor. A later item use may legitimately decrease stock further; saved payment structural consistency is not cryptographic authorship proof. Never restore from public clone/client-supplied status JSON.",
+    "Trusted loader validates state+source resources+retry ledger+control store atomically at savedAt before resume tick, restores only valid remaining interval, revokes opaque pending plans. Reconnect/samephase reset cannot re-use charged command or reset cooldown. New session/explicit phase cleanup removes temporary effects without refund.",
+    "Use fresh captured finite safe monotonic commit time and revalidate around external clock/provider callbacks, including throws. Pure validation/projection/admission with explicit savedAt/at must not seed high-water clock or mutate state. Ordinary forward clocks succeed; backward/negative/unsafe clocks or reset/state/map/entity replacement reject no new cost/effect."
+  ],
+  "privacyBoundary": {
+    "rawPrivate": "Delete new raw monster-control effects/receipt/provenance/transaction fields and forged per-player projections from all public clones; only current authenticated epoch gets its own detailed item-use receipt/remaining timer feedback. Anonymous/other/stale cannot retrieve another user's private receipt or metadata through a nested player HUD/event.",
+    "observableMechanics": "Existing DEV monster position/target fixtures and observable movement/targetability outcomes are already shared test data. This contract does not claim complete hidden-information gameplay or hide a player-visible bound monster. Root must explicitly choose what generic bind timer is shared; do not accidentally publish private actor/item/command relations while adding it.",
+    "events": "Use post-ledger privacy-scoped descriptors, no raw state/status/old node-memory/whole prepare plans or before/after private resource history in global events. A blocked movement can report generic reason and actual monster ID under existing DEV policy; detailed paid ownership remains owner-only."
+  },
+  "meaningfulFutureTests": [
+    "Both rooms exact costs3/2uses/10Sanity/20s or30sCD; D213 selected real active lock and D227 named monster; invalid target/no lock/actor/FREE/stock/CD/source/readonly state =>0 mutation.",
+    "D213 clears only selected current user lock and matching chasing pointer; World.canTarget false AND World.trackNode null through9999ms, including glow/scent and movement/last-known fallback; other actor/monster retains normal knowledge/targeting; exactly10000ms ordinary queries may resume without old lock auto-restored.",
+    "D227 actual normal crossing, directP7pushback, livefixture same-instance teleport and each targetable Web-node producer blocked before side effects. Player movement, combat/target assignment, P9 intent updates and blocked-move no-trail/no-alarm controls remain valid. Exact9999/10000; no queued teleport on expiry.",
+    "Genuine initial spawn vs same-instance live reset; robot/Dracula/Web identity providers, explicit unavailable alternate entities if pending. New session/phase/entity replacement revokes old typed effects; same-ID different object cannot inherit old authority.",
+    "Ordinary advancing commit/cross clocks, exact final-time expiration, callback mutation/throw/nested retry/state+room+maps+actor+item+monster+store replacement, readonly debit/array/counter and safe integer boundary; zero partial transaction and ledger-before-event/snapshot failure retry.",
+    "Drop/transfer/current owner mismatch positives, multiple copies/overlap max active interval not sum; checkpoint exact absolute remaining time, future/negative/unsafe/provenance/tamper rejection, no validation clock contamination, no serialized plan authority, no reset/refill.",
+    "Actual current-epoch owner/peer/anonymous/stale HTTP+phone projection, forged nested private HUD/event fields; prior P3vanish/P9distraction/D88glow/D211unnoticed/D261disable/doorwards/Tracking/Spatial invariants preserved."
+  ],
+  "queueDisposition": "Read-only observation only: selector placesD213 in ownerless I-011-source-batch andD227 in ownerless I-012-source-batch. Root must reconcile/split reservations before authoring; no queue mutation performed or conflict treated as missing design.",
+  "commandEvidence": [
+    {
+      "command": "git rev-parse --show-toplevel; git branch --show-current; git rev-parse HEAD",
+      "result": "D:/AR-Party-Horror / build/haunt-full-roster-20261121 /8226233c2614c7cc9a1976ac1477ae4341eae35b"
+    },
+    {
+      "command": "rg D213|D227 master +L14, numbered UTF8 source reads, selection SHA verification",
+      "result": "Master14 defers rows; exactL14:81/108DRAFT effects/numbers/row digests verified."
+    },
+    {
+      "command": "rg nodeRole/nextNode/target/chasing/lastKnown in current World/Profession/runtime paths; read numbered canTarget,trackNode,crossingCommit,crossMonster,monster-fixture,P7/P9,Web movement and robot/H010 starts",
+      "result": "Knowledge boundary and all enumerated actual producer classes identified; query-only/intent/player movement separated."
+    },
+    {
+      "command": "Read-only Python production CJS direct-write regex scan plus manual Web currentMonsterNodeRole alias inventory",
+      "result": {
+        "filesScanned": 45,
+        "writeMatches": 13,
+        "qualification": "Search/read judgment only, not executed behavior or static completeness proof of arbitrary future code."
+      }
+    }
+  ],
+  "observedHashes": {
+    "hashes": {
+      "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "04625586ac12fe96cbb55c69a5d8bffc9fb02b7242822d4aa98b4663be0ef553",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "dd403f6fd3557aa8b09cdd84a6aaec5005ef816b6367c89a3a02bc09363f9509",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "4bf45b5bd5bae9ac493272399941a1e759f8f48f9220f0252df69945b0fa9072",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "dc251a0ce578099d3c0cd1ab5780b8ecdb17059229f2acdc5d043201736f09b5",
+      "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs": "034c9ee87567c23d8438ff1c16a10b01eff2571e1eea17114dee27dd83fe3c87",
+      "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "e0c94b6791fb34cfcd304b6b900e907c18611cc456209b953ac5371cdb2998e3",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "58b73ac791f43f8fa8a0de71412468cd08ace771280a3f2d2c36a6ed08d26c4a",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-haunt-definitions.json": "f8abdcf78836d7bb8e6b7b05d49f988788e93b4e7f6b035d012fcc0dccf1ed62",
+      "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.cjs": "d4cf9830ede23402db448511110f610c46c2688a25d3a51a2e7cf5b3b1486fcd",
+      "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-runtime.cjs": "213d181da35c4d6e315be639dbbe1e419e11eb7e4b3156b21e35b85f93f4a79b",
+      "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.cjs": "a08389f0ecd8b38986c4b99e806c520c65d88c739473d5fb4d2c4fa5ad375a0e",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.cjs": "99afd18a203d74c45c9f09787b305de64026a34381220ddb539e3e3451c82335",
+      "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da",
+      "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.cjs": "cfe1813a6aa481c757368b4825c53bafae26185bd47a09eb10bcea13f1e6bda9",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "a6cb4ab1492ddeb3ea40ebdac8526804e859127b272bc2d398539d9a8b9c8f1a",
+      "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "cd368b0079928a07de35fe4e5a9d513ed3cab1adea91dfe0f0504d25dcaf63e7",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-controls.mjs": "ded38427b17ce331e8fb524d6cf8ac8104240195cce4f8668c7c5773224d3578",
+      "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "75263fdeee41ad454901be7312b611085c4a60f2212deb04887171f11e27729a",
+      "gameplay-dev/minotaur-scene/sandbox/content/phase-identity.cjs": "ace2b3b47797ac3fdfa6d1d032196ae2f6450eb424b717f719acc0a7d746d2f8",
+      "ops/haunt-build/reviews/luna-i011-item-batch-selection.json": "75c2f60862e9d2ac0f3b828c74013a9fc955870808853f505f8caa20ef65a313",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+    },
+    "qualification": "Point-in-time source byte snapshots/read-only interpretation; Terra actively authors H010 shared consumers and Luna isolatedP010. No spanning freeze, source runtime tests, actual new item implementation or consumer acceptance is claimed."
+  },
+  "limits": [
+    "No gameplay/content/queue/service/server/commit or original receipt edits. Only this new source/API report is written.",
+    "No numerical distance/LOS/species/monsterHP restriction, extra light buff, attack suppression, arbitrary survival/phase success or full-memory/AI fiction.",
+    "All missing named consumers are PENDING_DEPENDENCY, not absent source. Counter labels do not prevent generic monster semantics.",
+    "No implemented/fullitem/fullroster/fullhaunt/Grok/SYSTEM/physicalAR acceptance."
+  ]
+}

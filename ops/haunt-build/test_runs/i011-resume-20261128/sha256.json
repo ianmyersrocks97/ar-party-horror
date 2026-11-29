@@ -1,0 +1,34 @@
+﻿[
+    {
+        "Path":  "C:\\AR-Party-Horror\\sim\\part2\\hidden_files\\gap-lane-14-buff-table-additions-20261110.md",
+        "Hash":  "57B6E81F25E720A9E7D17FE9C9FCA53DA9D2324A989AE861E4236188FEC7184B"
+    },
+    {
+        "Path":  "C:\\AR-Party-Horror\\ops\\haunt-build\\reviews\\sol-i011-monster-control-source-contract.json",
+        "Hash":  "843788A6631DF70CF4A02D4F3E43CB4BBE09988D508FD67B9704C43F1BAC7BA8"
+    },
+    {
+        "Path":  "C:\\AR-Party-Horror\\gameplay-dev\\minotaur-scene\\sandbox\\content\\monster-control-items.cjs",
+        "Hash":  "0DC844A36E4B7E60E30DA4B5689D3D2EA80EE373DDBF89A7C7A8EFAC8E2B5E27"
+    },
+    {
+        "Path":  "C:\\AR-Party-Horror\\gameplay-dev\\minotaur-scene\\sandbox\\content\\monster-control-items.json",
+        "Hash":  "81D3DF24037112F0BD7A7761AA48C6EA48170623E1ACFFFF47FF6F1E013CF128"
+    },
+    {
+        "Path":  "C:\\AR-Party-Horror\\gameplay-dev\\minotaur-scene\\sandbox\\content\\monster-control-items.test.cjs",
+        "Hash":  "5A29E89A5F8152E5527F2204DA73D736A973E0ED89779C03BCA85C40383ABE46"
+    },
+    {
+        "Path":  "C:\\AR-Party-Horror\\ops\\haunt-build\\reviews\\luna-monster-control-author.json",
+        "Hash":  "CA5DAD9526B55E76158BC229FB1F375B4710188BB8E2083ECC81906A3CF08803"
+    },
+    {
+        "Path":  "C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\i011-resume-20261128\\final.tap",
+        "Hash":  "712ECCAF4F887CF34890715B55C2162D3768B8A289A22CE93427EA41013E4DF1"
+    },
+    {
+        "Path":  "C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\i011-resume-20261128\\commands.raw.txt",
+        "Hash":  "08C4F3FAABF87C1CD1FEABDF65CF3A2F8A745A2DF20D2B03305CD9EF46E5A474"
+    }
+]

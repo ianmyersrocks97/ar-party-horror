@@ -1,0 +1,6 @@
+﻿git -C C:/AR-Party-Horror rev-parse --show-toplevel
+git -C C:/AR-Party-Horror branch --show-current
+git -C C:/AR-Party-Horror rev-parse HEAD
+Get-FileHash -Algorithm SHA256 ops/haunt-build/reviews/sol-i011-monster-control-source-contract.json
+node --test gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs
+Get-FileHash -Algorithm SHA256 sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md ops/haunt-build/reviews/sol-i011-monster-control-source-contract.json gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.json gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs

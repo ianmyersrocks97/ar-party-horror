@@ -1,0 +1,64 @@
+{
+  "schema": "haunt-build/i011-monster-control-author/1",
+  "at": "2026-11-28",
+  "author": "luna:I011-resume-20261128",
+  "status": "ISOLATED_SOURCE_COMPLETE_PENDING_INTEGRATION",
+  "workspace": {
+    "root": "C:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "startingHead": "2cc1bea59a2fc9da21af34af2ccfec305a77a419"
+  },
+  "sourceContract": {
+    "path": "ops/haunt-build/reviews/sol-i011-monster-control-source-contract.json",
+    "sha256": "843788a6631df70cf4a02d4f3e43cb4bbe09988d508fd67b9704c43f1bac7ba8",
+    "verdict": "AUTHOR_NARROW_ISOLATED_D213_D227_WITH_PAIR_KNOWLEDGE_AND_ALL_NODE_MUTATION_CONSUMERS; NO_CURRENT_IMPLEMENTED_ACCEPTANCE"
+  },
+  "source": {
+    "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+    "sha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+    "rowsVerified": 2,
+    "rowIds": ["D213", "D227"],
+    "status": "DRAFT; no availability claim"
+  },
+  "implementation": {
+    "files": [
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs",
+        "sha256": "0dc844a36e4b7e60e30da4b5689d3d2ea80ee373ddbf89a7c7a8efac8e2b5e27"
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.json",
+        "sha256": "81d3df24037112f0bd7a7761aa48c6ea48170623e1acffff47ff6f1e013cf128"
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs",
+        "sha256": "5a29e89a5f8152e5527f2204da73d736a973e0ed89779c03bca85c40383abe46"
+      }
+    ],
+    "findings": [
+      "D213 requires the selected current monster to be locked onto the actor, then clears only that actor's target/chasing pointers and stores a pair-scoped 10s knowledge interval.",
+      "D227 stores a 10s pin against the same monster instance and actual node; node-change admission is explicit and does not imply attack or target suppression.",
+      "Prepare/commit uses an opaque in-process token, validates captured state and monotonic clock identity, and atomically records sanity, use, spent state, cooldown, effect, and immutable retry receipt/event data.",
+      "Saved validation checks source and row hashes, state/run/phase/room/provider/entity identity, safe time arithmetic, D227 pinned node, unique IDs, and active effect-to-paid-receipt linkage without reading the clock or mutating state.",
+      "Reset and expiry remove temporary effects while retaining paid stock, cooldown, and retry history. Source metadata and source rows are frozen in memory."
+    ]
+  },
+  "testRun": {
+    "command": "node --test gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs",
+    "result": "PASS",
+    "tests": 11,
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "exitCode": 0,
+    "rawLog": "ops/haunt-build/test_runs/i011-resume-20261128/final.tap",
+    "commandsLog": "ops/haunt-build/test_runs/i011-resume-20261128/commands.raw.txt",
+    "hashManifest": "ops/haunt-build/test_runs/i011-resume-20261128/sha256.json"
+  },
+  "limitations": [
+    "D213 and D227 remain DRAFT and unavailable; this isolated module is not registered as playable content.",
+    "No World, profession, Web, runtime, catalog, UI, or checkpoint consumer was wired in this lane. Pure predicates do not count as live consumers.",
+    "Only authoritative state.monsters entities are represented. Alternate Web, robot, and Dracula providers remain pending until a trusted identity bridge exists.",
+    "No full AI/memory model, full-haunt coverage, affinity scaling, physical AR behavior, or producer-inventory acceptance is claimed. Root integration and independent review remain outstanding."
+  ]
+}
