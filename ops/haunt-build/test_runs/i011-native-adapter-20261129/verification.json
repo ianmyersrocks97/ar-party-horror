@@ -1,0 +1,25 @@
+{
+  "at": "2026-11-29T01:34:29.303202+00:00",
+  "protectedHashesChecked": 17,
+  "changed": [],
+  "syntax": [
+    {
+      "command": [
+        "node",
+        "--check",
+        "gameplay-dev/minotaur-scene/sandbox/content/monster-control-runtime.cjs"
+      ],
+      "exitCode": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "node",
+        "--check",
+        "gameplay-dev/minotaur-scene/sandbox/content/monster-control-runtime.test.cjs"
+      ],
+      "exitCode": 0,
+      "output": ""
+    }
+  ]
+}

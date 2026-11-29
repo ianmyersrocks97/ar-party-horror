@@ -1,0 +1,14 @@
+{
+  "candidateHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-runtime.cjs": "bc774fed0a1cb882f9334fad17f2b912cd916be6ec3948da910fbe5c1eecac4d",
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-runtime.test.cjs": "04fce31a6cf754ac455a46b4cc67d467e60c304657a625a70967799746283ea8"
+  },
+  "unchangedCoreHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs": "7c8361af9eea89fd09373550a373a7431dbb9c483f2eff360a591c202ff0739b",
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.json": "81d3df24037112f0bd7a7761aa48c6ea48170623e1acffff47ff6f1e013cf128",
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs": "3dedefd91734d5922120d7d49e07059bda4675d6bb7e67c46e1875756e54dc8d"
+  },
+  "report": "ops/haunt-build/reviews/root-i011-native-adapter-20261129.json",
+  "reportSha256": "eab5d47e06e5dbccbac4ef24f8d85b6a0459931a4c1490dca12838e276bd17f3",
+  "sourceManifestSha256": "1fbc989e1530fcd260d5e60dcb0dcc45d5756cdfd03de2fa1da165e6f9e21b27"
+}

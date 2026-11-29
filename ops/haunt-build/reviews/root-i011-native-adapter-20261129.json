@@ -1,0 +1,107 @@
+{
+  "schema": "haunt-root-i011-native-adapter/1",
+  "at": "2026-11-29T01:35:41.158572+00:00",
+  "status": "FOCUSED_PASS_FRESH_SOL_REVIEW_NEXT",
+  "workspace": "C:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "baseCommit": "17797ddf38d18120d9e04a247d11be18efb49a84",
+  "sourceIds": [
+    "item_rule:D213",
+    "item_rule:D227"
+  ],
+  "sourceStatus": "DRAFT, unavailable",
+  "sourceContract": {
+    "path": "ops/haunt-build/reviews/sol-i011-monster-control-source-contract.json",
+    "sha256": "843788a6631df70cf4a02d4f3e43cb4bbe09988d508fd67b9704c43f1bac7ba8",
+    "sourceFilesVerified": 2,
+    "exactRowsVerified": 8
+  },
+  "existingModuleReview": {
+    "path": "ops/haunt-build/reviews/sol-i011-residual-recheck-20261129.json",
+    "sha256": "6c4dcf7d73d0aaae471328ba7afd51d1f41ef15f4a08afb3556f8d9c34ea2126",
+    "scope": "Prior core module bounded PASS18+50+29+34; not adapter acceptance"
+  },
+  "candidateHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-runtime.cjs": "bc774fed0a1cb882f9334fad17f2b912cd916be6ec3948da910fbe5c1eecac4d",
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-runtime.test.cjs": "04fce31a6cf754ac455a46b4cc67d467e60c304657a625a70967799746283ea8"
+  },
+  "unchangedCoreHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs": "7c8361af9eea89fd09373550a373a7431dbb9c483f2eff360a591c202ff0739b",
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.json": "81d3df24037112f0bd7a7761aa48c6ea48170623e1acffff47ff6f1e013cf128",
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs": "3dedefd91734d5922120d7d49e07059bda4675d6bb7e67c46e1875756e54dc8d"
+  },
+  "implemented": [
+    "Server-only native use envelope validation, hashed bounded receipt identity/signature linked to original native Map entry. Actual runtime object reaches core prepare/commit; no second cost/use debit.",
+    "Native Map insertion occurs with intrinsic method before downstream callback, snapshot or event. Exact retries return historical paid receipt even after cooldown/lock eligibility changes; downstream hooks never replay on paid retry.",
+    "Runtime-wide reentry rejection and checked clock bind state/room/namespace/maps/entity/native ledger/command identities across each external clock. Monotonic safe forward time accepted. Callback replacement fails before new payment or prevents post-payment response into replacement state.",
+    "Pure checkpoint validator checks source store and one-to-one exact native-envelope/receipt correspondence. Trusted restore binds current restored entity and absolute remaining duration. Empty legacy stores permitted only when no I011 native payment; incomplete pre-schema I011 stores reject explicitly without refunds or discarded history.",
+    "Detached clone projection removes raw control store, instance markers, forged per-player feedback and raw control receipt events; only authenticated caller-selected viewer obtains own source effect feedback. Authentication/epoch validation remains HTTP caller-owned."
+  ],
+  "verification": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "gameplay-dev/minotaur-scene/sandbox/content/monster-control-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs"
+    ],
+    "cwd": "C:\\AR-Party-Horror",
+    "startedAt": "2026-11-29T01:33:21.552466+00:00",
+    "finishedAt": "2026-11-29T01:33:22.408043+00:00",
+    "exitCode": 0,
+    "counts": {
+      "tests": 31,
+      "pass": 31,
+      "fail": 0
+    },
+    "log": "ops/haunt-build/test_runs/i011-native-adapter-20261129/focused-1.tap",
+    "sha256": "7c5f327c7d7a4601f9815e582d0227198f24f904954dfb977068017904e724b9"
+  },
+  "syntaxAndPreservation": {
+    "at": "2026-11-29T01:34:29.303202+00:00",
+    "protectedHashesChecked": 17,
+    "changed": [],
+    "syntax": [
+      {
+        "command": [
+          "node",
+          "--check",
+          "gameplay-dev/minotaur-scene/sandbox/content/monster-control-runtime.cjs"
+        ],
+        "exitCode": 0,
+        "output": ""
+      },
+      {
+        "command": [
+          "node",
+          "--check",
+          "gameplay-dev/minotaur-scene/sandbox/content/monster-control-runtime.test.cjs"
+        ],
+        "exitCode": 0,
+        "output": ""
+      }
+    ]
+  },
+  "meaningfulChecks": [
+    "Both actual ContentRuntime room layouts; exact D213/D227 resources and source timers; actual native retry short circuit consumes recorded Map entry.",
+    "Maximum40-character actor plus120-character command ID and real UUID run work through bounded hashed module envelope.",
+    "Hook throws, swallowed reentry, state replacement and overridden Map.set cannot cause a second charge or write into a new session.",
+    "Callback replacements tested at both prepare and commit clock samples; command, room, ledger, monster map, generation and clock replacement reject before cost.",
+    "Pure checkpoint mismatch/legacy/tamper failures; trusted restore preserves absolute expiry through10999/11000 and completed phase receipt remains idempotent.",
+    "Detached public clone privacy for owner/peer/outsider/anonymous, no read-side clock sample."
+  ],
+  "remainingIntegration": [
+    "ContentRuntime.command/use must route before generic cost/eligibility paths and carry native guard across the first tick; current adapter is directly tested but NOT imported by shared runtime.",
+    "Compose D213 at actual World.canTarget and World.trackNode before glow/distraction/current-node memory fallbacks. Do not erase global lastKnownNodes.",
+    "D227 shared movement admission must cover World.crossMonster, direct P7 pushback, same-instance DEV fixture reposition, and each targetable provider. Web alternate entity identity bridge remains pending; no fictional species restriction.",
+    "Wire explicit phase/reset/terminal cleanup and trusted checkpoint validation/restore with rulesHash versioning; no source resource reset.",
+    "Use clone projection at authenticated epoch boundary; catalog append/migration, app target choices and both emulated phone flows follow only after consumers complete.",
+    "Preserve P010 twelve frozen review inputs. No modifications to runtime, World, catalog, checkpoint, routes, app or source module in this batch."
+  ],
+  "limits": [
+    "Production D213/D227 remain absent/unavailable. No actual HTTP first-use, shared World movement/targeting, physical phone, native AR, full-haunt or full-roster acceptance.",
+    "Grok ENV_BLOCKED; no deployment or persistent preview restart.",
+    "After-payment downstream failure retains committed effect and native retry identity; automatic replay of downstream hook side effects is intentionally prohibited."
+  ],
+  "evidenceDirectory": "ops/haunt-build/test_runs/i011-native-adapter-20261129"
+}

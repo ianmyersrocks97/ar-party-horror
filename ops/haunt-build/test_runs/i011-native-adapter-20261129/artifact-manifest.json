@@ -1,0 +1,26 @@
+{
+  "ops/haunt-build/test_runs/i011-native-adapter-20261129/before.json": {
+    "sha256": "f50177a4af9a3df3511535457c07f4f9b5cb98d3e55e50c1bc831df9e548aa04",
+    "size": 2418
+  },
+  "ops/haunt-build/test_runs/i011-native-adapter-20261129/candidate.json": {
+    "sha256": "cda67f0cec2a1715de48422cd155f335e3958a522b77f9e0da3fbd1ac9bb567d",
+    "size": 1073
+  },
+  "ops/haunt-build/test_runs/i011-native-adapter-20261129/focused-1-result.json": {
+    "sha256": "1e747ca1b7e86c4ac1e713ff518ee4b10eea4d871243d4e0c0736263e48d20f0",
+    "size": 640
+  },
+  "ops/haunt-build/test_runs/i011-native-adapter-20261129/focused-1.tap": {
+    "sha256": "7c5f327c7d7a4601f9815e582d0227198f24f904954dfb977068017904e724b9",
+    "size": 7888
+  },
+  "ops/haunt-build/test_runs/i011-native-adapter-20261129/routing.json": {
+    "sha256": "4e71d0e80cbece1dbd595e8519e3af308b027203560dbdcef7ea5d267600f796",
+    "size": 3217
+  },
+  "ops/haunt-build/test_runs/i011-native-adapter-20261129/verification.json": {
+    "sha256": "255ca93716acad045e9b35f47e062f5d4b4cf16a0f0fdf158e2f9e415242ad13",
+    "size": 540
+  }
+}

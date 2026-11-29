@@ -1,0 +1,19 @@
+{
+  "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "43a122110a2b44a74b858fff4c6b7f757ed1425c35e3935b6e1ffabe563c28b5",
+  "gameplay-dev/minotaur-scene/sandbox/content/index.html": "e2ccf4fa984d118f1b8d2616d54f48d6d1b1d77b73ea0ee2626873f3e7bfdcb3",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs": "d00cb85242f67d5c6b7a62b0d897715b690001021f6250deb451da59859fe3ce",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs": "87ad36236b458140bf8991deca2c30a6ba4982440e302f482ebe011008c9a641",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs": "3c3cc8899a94d0d0f31cbbacf47a4fb330e544c6430f16e476c948f91c459d8b",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs": "2b8d15a0f50a3369a1bfca557a752af1986a80483157100b37abaa7abad87211",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-controls.mjs": "6150a1a479537eb38ac34ece4eb4da2a94336498bbdc949a2fb28421084913a7",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-controls.test.cjs": "4396a812b1a668d04afcb5032a9175fd25848d828ba111bf41cc94a6f311c77d",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.browser.test.cjs": "91a14e0589dfcea141bb6d0d49234ad2e5da6cb9efb1d5e9951e06291e39bd23",
+  "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs": "354bd6849c12cda418bfb246aa1935760d6ef999336867442b93fcc04dcb0281",
+  "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "c209f96109265abaa468e0d3b78b5dd750d28994b68c2a4f8af8b3bfdc02ce7a",
+  "gameplay-dev/minotaur-scene/server.cjs": "bf2eda3390be68cea76c2396ef75e8cbe962899abfcf4e9a0d0d6a9513943d8f",
+  "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs": "7c8361af9eea89fd09373550a373a7431dbb9c483f2eff360a591c202ff0739b",
+  "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.json": "81d3df24037112f0bd7a7761aa48c6ea48170623e1acffff47ff6f1e013cf128",
+  "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs": "3dedefd91734d5922120d7d49e07059bda4675d6bb7e67c46e1875756e54dc8d",
+  "gameplay-dev/full-roster-20261121/source-manifest.json": "1fbc989e1530fcd260d5e60dcb0dcc45d5756cdfd03de2fa1da165e6f9e21b27",
+  "ops/haunt-build/test_runs/baseline-MCiRgE/summary.json": "4b54abe38f9d8910bff133402991f3b12b526334e7e0ecce75efdd7176ef7c60"
+}

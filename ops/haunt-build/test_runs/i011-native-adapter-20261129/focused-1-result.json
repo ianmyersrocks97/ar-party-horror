@@ -1,0 +1,20 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-runtime.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs"
+  ],
+  "cwd": "C:\\AR-Party-Horror",
+  "startedAt": "2026-11-29T01:33:21.552466+00:00",
+  "finishedAt": "2026-11-29T01:33:22.408043+00:00",
+  "exitCode": 0,
+  "counts": {
+    "tests": 31,
+    "pass": 31,
+    "fail": 0
+  },
+  "log": "ops/haunt-build/test_runs/i011-native-adapter-20261129/focused-1.tap",
+  "sha256": "7c5f327c7d7a4601f9815e582d0227198f24f904954dfb977068017904e724b9"
+}
