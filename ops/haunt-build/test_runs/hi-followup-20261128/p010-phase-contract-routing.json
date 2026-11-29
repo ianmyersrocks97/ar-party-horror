@@ -1,0 +1,32 @@
+{
+  "route": {
+    "status": "fulfilled",
+    "value": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"task\": \"P010 source/runtime contract for real campaign phase history before activating Faith Leader: inspect actual campaign start/advance/close/retry/checkpoint consumers, reconcile current isolated phase ledger, exact source and queue, produce minimal source-faithful archive integration plan with probes. Read-only source contract, no duplicate module authoring.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching (no match)\",\n    \"latencyMs\": 0.2777999993413687,\n    \"throughput\": \"3600 routes/s\"\n  },\n  \"matchedPattern\": \"no-match-default\",\n  \"matched\": false,\n  \"reason\": \"no-match-default\",\n  \"note\": \"No keyword or learned pattern matched.\",\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"frontend-task\",\n      \"score\": 0.15\n    },\n    {\n      \"pattern\": \"database-task\",\n      \"score\": 0.12\n    },\n    {\n      \"pattern\": \"swarm-task\",\n      \"score\": 0.1\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"coder\",\n    \"confidence\": 0.3,\n    \"reason\": \"Nothing matched; default suggestion only. No keyword or learned pattern matched.\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"researcher\",\n      \"confidence\": 0.2,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.1,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": null,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"coder\",\n      \"researcher\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  "modelRoute": {
+    "status": "fulfilled",
+    "value": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"model\": \"sonnet\",\n  \"confidence\": 0.8516429595678735,\n  \"uncertainty\": 0,\n  \"complexity\": 0.4842149825783972,\n  \"reasoning\": \"Complexity: 48% | High-complexity indicators: integration | Confidence: 85% | Model: sonnet - Balanced capability and cost | Cost: 0.2x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"opus\",\n      \"score\": 0.7263224738675957\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.03157003484320564\n    }\n  ],\n  \"inferenceTimeUs\": 169.80000026524067,\n  \"costMultiplier\": 0.2,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  "actual": {
+    "provider": "codex",
+    "model": "gpt-6.1-sol",
+    "reasoningEffort": "high"
+  },
+  "fallback": "Weak no-match/hash coder suggestion plus sonnet heuristic. User-assigned available Sol subscription source-contract worker for concrete remaining campaign archive dependency. Existing P010 reviewer completed and reconciled, no duplicate gameplay owner. No added API spend or Grok substitution."
+}

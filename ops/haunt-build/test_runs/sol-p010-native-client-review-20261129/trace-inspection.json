@@ -1,0 +1,58 @@
+[
+  {
+    "path": "ops/haunt-build/test_runs/sol-p010-native-client-review-20261129/browser/minotaur-room-a-giFpxG/trace.zip",
+    "sha256": "fad728c3fb6ba8d92cf8685cfe726714e235cc81d97c6fa35d98440e3b07e989",
+    "entries": 954,
+    "pageErrorEvents": 0,
+    "httpFailures": [
+      {
+        "url": "http://127.0.0.1:64660/sandbox/content/api/dressing/asset/arched-black-cat-407cf6",
+        "status": 403
+      },
+      {
+        "url": "http://127.0.0.1:64660/sandbox/content/api/dressing/asset/arched-black-cat-407cf6",
+        "status": 403
+      }
+    ]
+  },
+  {
+    "path": "ops/haunt-build/test_runs/sol-p010-native-client-review-20261129/browser/minotaur-room-b-TGZd1D/trace.zip",
+    "sha256": "031f2f4d80b588bd628362c730e3ec1af64f0a1451748f44c082ddcba3b387f2",
+    "entries": 952,
+    "pageErrorEvents": 0,
+    "httpFailures": [
+      {
+        "url": "http://127.0.0.1:49930/sandbox/content/api/dressing/asset/arched-black-cat-407cf6",
+        "status": 403
+      },
+      {
+        "url": "http://127.0.0.1:49930/sandbox/content/api/dressing/asset/arched-black-cat-407cf6",
+        "status": 403
+      }
+    ]
+  },
+  {
+    "path": "ops/haunt-build/test_runs/sol-p010-native-client-review-20261129/independent-browser/minotaur-room-a/trace.zip",
+    "sha256": "139cda8d7d2f616726e3042fa8566ac50c52f5b456551986701a75239ba23c5e",
+    "entries": 675,
+    "pageErrorEvents": 0,
+    "httpFailures": [
+      {
+        "url": "http://127.0.0.1:59786/sandbox/content/api/dressing/asset/arched-black-cat-407cf6",
+        "status": 403
+      }
+    ]
+  },
+  {
+    "path": "ops/haunt-build/test_runs/sol-p010-native-client-review-20261129/independent-browser/minotaur-room-b/trace.zip",
+    "sha256": "3b22ded73ff02d0939b9dfdb8b60296876d83437e4b8c3a78496efc58ff365fd",
+    "entries": 675,
+    "pageErrorEvents": 0,
+    "httpFailures": [
+      {
+        "url": "http://127.0.0.1:51199/sandbox/content/api/dressing/asset/arched-black-cat-407cf6",
+        "status": 403
+      }
+    ]
+  }
+]

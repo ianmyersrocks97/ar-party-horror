@@ -1,0 +1,11 @@
+{
+  "at": "2026-11-29T01:38:12.801029+00:00",
+  "report": "ops/haunt-build/reviews/sol-p010-native-client-review-20261129.json",
+  "sha256": "889e495446bb61597b1a5142d4ca5e8ca785b3604b10959d2f3c8706a269763f",
+  "verifiedCandidateDependencyArtifactHashes": 68,
+  "sourceRows": 4,
+  "currentTests": 133,
+  "currentFail": 0,
+  "verdict": "PASS_BOUNDED_SOURCE_CONTRACT_GATED_NATIVE_CLIENT",
+  "retention": "Text/screenshots committed; reviewer raw trace ZIPs retained at hashed local paths from original artifact manifest."
+}

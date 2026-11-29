@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: independent authenticated resume cancels partial input and restores private floor minotaur-room-a
+ok 1 - independent authenticated resume cancels partial input and restores private floor minotaur-room-a
+  ---
+  duration_ms: 402.6286
+  type: 'test'
+  ...
+# Subtest: independent authenticated resume cancels partial input and restores private floor minotaur-room-b
+ok 2 - independent authenticated resume cancels partial input and restores private floor minotaur-room-b
+  ---
+  duration_ms: 352.6606
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 903.8577

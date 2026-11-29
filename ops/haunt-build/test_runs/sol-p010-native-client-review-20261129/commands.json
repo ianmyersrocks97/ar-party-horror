@@ -1,0 +1,51 @@
+[
+  {
+    "label": "focused",
+    "command": [
+      "C:/Program Files/nodejs/node.exe",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-controls.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs"
+    ],
+    "cwd": "C:\\AR-Party-Horror",
+    "startedAt": "2026-11-29T01:28:27.669249+00:00",
+    "finishedAt": "2026-11-29T01:28:31.695991+00:00",
+    "exitCode": 0,
+    "counts": {
+      "tests": 109,
+      "pass": 109,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "log": "ops/haunt-build/test_runs/sol-p010-native-client-review-20261129/focused.tap",
+    "sha256": "f7801cdd1d715820eda00f0f4f833972c78ec08186ec5f08737485d24118ddee"
+  },
+  {
+    "label": "browser",
+    "command": [
+      "C:/Program Files/nodejs/node.exe",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-p010-native-client-review-20261129\\browser-loader.cjs"
+    ],
+    "cwd": "C:\\AR-Party-Horror",
+    "startedAt": "2026-11-29T01:28:31.695991+00:00",
+    "finishedAt": "2026-11-29T01:28:43.896641+00:00",
+    "exitCode": 0,
+    "counts": {
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "log": "ops/haunt-build/test_runs/sol-p010-native-client-review-20261129/browser.tap",
+    "sha256": "55dd5afdf410b580a7838a7fb59845ec87611c588fb13a634e2e49ba106d77b5"
+  }
+]

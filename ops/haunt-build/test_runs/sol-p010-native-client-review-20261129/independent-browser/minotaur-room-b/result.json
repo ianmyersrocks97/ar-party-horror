@@ -1,0 +1,18 @@
+{
+  "room": "minotaur-room-b",
+  "viewport": 390,
+  "physicalPhone": false,
+  "enterSeq": 1,
+  "pointerSeq": 2,
+  "staleSeq": 3,
+  "enterBlurReleased": true,
+  "pointerCancelReleased": true,
+  "staleTargetReleased": true,
+  "sourceGateHides": true,
+  "semanticLabels": true,
+  "ariaLiveStatus": true,
+  "nameRenderedAsText": true,
+  "sanity": 25,
+  "receipts": 0,
+  "pageErrors": []
+}

@@ -1,0 +1,30 @@
+{
+  "initialCommand": [
+    "C:/Program Files/nodejs/node.exe",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=1",
+    "ops/haunt-build/test_runs/sol-p010-native-client-review-20261129/independent-probes.cjs"
+  ],
+  "initialNodeExitCode": 1,
+  "initialCounts": {
+    "tests": 18,
+    "pass": 14,
+    "fail": 4
+  },
+  "initialSource": "ops/haunt-build/test_runs/sol-p010-native-client-review-20261129/independent-probes.initial.cjs",
+  "initialSourceSha256": "01ff04208d624b4a185320301f67a23f8d27a9621753e79400e2c70aeb86ea55",
+  "initialLog": "ops/haunt-build/test_runs/sol-p010-native-client-review-20261129/independent-probes.initial.tap",
+  "initialLogSha256": "4d07469adcbe01589fb79607dc1b0c34a0364d67fb062b0666cb226a0be0cdba",
+  "explanation": [
+    "The progression source row has no availableTiers field. Corrected the assertion to check the actual tier-runtime.available API; Faith Leader metadata availableTiers[] assertion retained.",
+    "The actual ContentRuntime reset operation is newSession(), not reset(). Corrected method name in two room tests.",
+    "Windows ESM import requires pathToFileURL().href. Corrected the helper import."
+  ],
+  "candidateChanged": false,
+  "finalCounts": {
+    "tests": 18,
+    "pass": 18,
+    "fail": 0
+  }
+}

@@ -1,0 +1,130 @@
+[
+  {
+    "name": "UUID-source-boundary",
+    "room": "minotaur-room-a",
+    "tier": 1,
+    "receiptLength": 161,
+    "sanity": 50,
+    "health": 0,
+    "clear": null,
+    "exactRetryCount": 1
+  },
+  {
+    "name": "UUID-source-boundary",
+    "room": "minotaur-room-a",
+    "tier": 2,
+    "receiptLength": 161,
+    "sanity": 60,
+    "health": 0,
+    "clear": null,
+    "exactRetryCount": 1
+  },
+  {
+    "name": "UUID-source-boundary",
+    "room": "minotaur-room-a",
+    "tier": 3,
+    "receiptLength": 161,
+    "sanity": 70,
+    "health": 0,
+    "clear": "fear",
+    "exactRetryCount": 1
+  },
+  {
+    "name": "alias-and-stale-target",
+    "room": "minotaur-room-a",
+    "roles": [
+      "hall",
+      "corner-a"
+    ],
+    "activeElapsed": 1999,
+    "disconnectedTargetRemoved": true,
+    "paid": 0
+  },
+  {
+    "name": "partial-save-floor",
+    "room": "minotaur-room-a",
+    "consumed": 7,
+    "fresh": 8,
+    "restoredHolds": 0,
+    "sanity": 70
+  },
+  {
+    "name": "release",
+    "room": "minotaur-room-a",
+    "partialNotBanked": true,
+    "oldBeginRetryRevives": false,
+    "freshPaysAfter3000": true
+  },
+  {
+    "name": "canonical-checkpoint",
+    "room": "minotaur-room-a",
+    "uuidCompositeLength": 161,
+    "tamperCasesRejected": 6,
+    "paidRetrySanity": 22,
+    "paidReceiptCount": 1
+  },
+  {
+    "name": "UUID-source-boundary",
+    "room": "minotaur-room-b",
+    "tier": 1,
+    "receiptLength": 161,
+    "sanity": 50,
+    "health": 0,
+    "clear": null,
+    "exactRetryCount": 1
+  },
+  {
+    "name": "UUID-source-boundary",
+    "room": "minotaur-room-b",
+    "tier": 2,
+    "receiptLength": 161,
+    "sanity": 60,
+    "health": 0,
+    "clear": null,
+    "exactRetryCount": 1
+  },
+  {
+    "name": "UUID-source-boundary",
+    "room": "minotaur-room-b",
+    "tier": 3,
+    "receiptLength": 161,
+    "sanity": 70,
+    "health": 0,
+    "clear": "fear",
+    "exactRetryCount": 1
+  },
+  {
+    "name": "alias-and-stale-target",
+    "room": "minotaur-room-b",
+    "roles": [
+      "hall",
+      "hall-fork"
+    ],
+    "activeElapsed": 1999,
+    "disconnectedTargetRemoved": true,
+    "paid": 0
+  },
+  {
+    "name": "partial-save-floor",
+    "room": "minotaur-room-b",
+    "consumed": 7,
+    "fresh": 8,
+    "restoredHolds": 0,
+    "sanity": 70
+  },
+  {
+    "name": "release",
+    "room": "minotaur-room-b",
+    "partialNotBanked": true,
+    "oldBeginRetryRevives": false,
+    "freshPaysAfter3000": true
+  },
+  {
+    "name": "canonical-checkpoint",
+    "room": "minotaur-room-b",
+    "uuidCompositeLength": 161,
+    "tamperCasesRejected": 6,
+    "paidRetrySanity": 22,
+    "paidReceiptCount": 1
+  }
+]

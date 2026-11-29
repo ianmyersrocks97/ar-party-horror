@@ -1,0 +1,12 @@
+{
+  "source": "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.browser.test.cjs",
+  "sourceSha256": "91a14e0589dfcea141bb6d0d49234ad2e5da6cb9efb1d5e9951e06291e39bd23",
+  "executedSource": "ops/haunt-build/test_runs/sol-p010-native-client-review-20261129/browser-executed.cjs",
+  "executedSha256": "66dd68d80bf835ff1b626f6dc4c4bf1ca6f8933a017fd6291bc244e0606a274b",
+  "onlyReplacement": {
+    "from": "../../../../ops/haunt-build/test_runs/p010-native-client-20261128",
+    "to": "../../../../ops/haunt-build/test_runs/sol-p010-native-client-review-20261129/browser"
+  },
+  "importsAssertionsUnchanged": true,
+  "framework": "existing node:test + Playwright; e2e skill/running guidance read; no framework or model added"
+}

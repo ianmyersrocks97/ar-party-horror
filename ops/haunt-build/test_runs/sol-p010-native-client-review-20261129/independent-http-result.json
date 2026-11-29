@@ -1,0 +1,23 @@
+{
+  "command": [
+    "C:/Program Files/nodejs/node.exe",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=1",
+    "ops/haunt-build/test_runs/sol-p010-native-client-review-20261129/independent-http.cjs"
+  ],
+  "cwd": "C:\\AR-Party-Horror",
+  "startedAt": "2026-11-29T01:32:29.267257+00:00",
+  "finishedAt": "2026-11-29T01:32:30.229193+00:00",
+  "exitCode": 0,
+  "counts": {
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "log": "ops/haunt-build/test_runs/sol-p010-native-client-review-20261129/independent-http.tap",
+  "logSha256": "142d302f29a6bc72432c75a11282e68614b312d01573ce775024cccffdc5e623",
+  "sourceSha256": "8b3cb131ca2964fb672403c5d7e94f5bd4a5dc824e212587ad0f04087408ab0a"
+}

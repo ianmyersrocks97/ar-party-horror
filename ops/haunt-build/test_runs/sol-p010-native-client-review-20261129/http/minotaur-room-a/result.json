@@ -1,0 +1,14 @@
+{
+  "roomId": "minotaur-room-a",
+  "partialSeq": 12,
+  "freshSeq": 13,
+  "oldEpoch": 1,
+  "newEpoch": 3,
+  "oldEpochConfirm": 401,
+  "oldSeqBegin": 400,
+  "restoredFloor": 12,
+  "sanity": 50,
+  "paidReceipts": 1,
+  "exactPaidRetryPaysAgain": false,
+  "anonymousPeerStalePrivateDTOAbsent": true
+}
