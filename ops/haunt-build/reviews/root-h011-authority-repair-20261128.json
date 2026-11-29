@@ -1,0 +1,64 @@
+{
+  "schema": "haunt-build/root-h011-authority-repair/1",
+  "at": "2026-11-29T00:56:27.061793+00:00",
+  "workspace": "C:\\AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "status": "ISOLATED_REPAIR_TESTED_FRESH_REVIEW_PENDING",
+  "source": {
+    "candidateFiles": {
+      "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.cjs": "d199305a373231855f70cddfb064443e6b77a332be04a513cd7cf77722254674",
+      "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.json": "1171c72e0d6ecedfec4be21aaf261b649e20d2f8dc7371e43f825131a609b9ba",
+      "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.test.cjs": "9db11f2b2d4030a06d9ceb37798c2ce49bae4e21133ff1ad5076e0069c9fa48a"
+    },
+    "contractPath": "ops/haunt-build/reviews/sol-h011-resume-source-contract-20261128.json",
+    "contractSha256": "c864738bd59a85bc1d2aeed2e1b73b24ddd380cb2a85530539cc701a77939cf9",
+    "canonicalEntryId": "finale:H8-02",
+    "canonicalSourceHash": "e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b",
+    "exactFrozenManifestMatched": true,
+    "sourceFilesVerified": 7,
+    "sourceRowsVerified": 36
+  },
+  "review": "ops/haunt-build/reviews/sol-h011-fire-review-20261128.json",
+  "resolved": {
+    "F1": "Every token binds a frozen complete provider eligibility record. After all fallible callbacks, a callback-free global fence revalidates all counted actions, actors, placement, resource record identity and clock. Accessor/proxy authority records reject. Boolean-only opaque resource providers cannot bind.",
+    "F2": "Runtime-wide busy guard begins before clock sampling and lasts through private staging, blocking observe/commit/snapshot reentry; finally releases guard after exceptions.",
+    "F3": "Minting context deleted in observer finally on return or throw; returned opaque token proof remains separate.",
+    "F4": "Module initialization validates and deeply freezes a private JSON definition copy; exported definition and require-cache changes cannot forge receipt provenance.",
+    "G1": "Explicit simulated actor.room and actor.physicalRoomId must match chamber and are checked again for every counted contact."
+  },
+  "providerContractChange": "Resource authority now requires a frozen current record {version,revision,actionId,authorized,startsAt,expiresAt}. The record is the complete provider-owned eligibility fence; provider must replace it on every eligibility change. Optional provider absolute validity interval is not a source-invented fire duration. Real COM-84 cost/contact provider remains absent. Legacy callback-only fixtures reject; old probes require an explicit fixture-contract adaptation, never treating unchanged old-schema failures as gameplay faults.",
+  "unchangedPolicy": "Completed exact same-command retry returns the saved receipt within the bound phase even if later clock changes; it does not resample or pay. Original Sol O1 was nonblocking.",
+  "beforeHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.cjs": "d199305a373231855f70cddfb064443e6b77a332be04a513cd7cf77722254674",
+    "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.json": "1171c72e0d6ecedfec4be21aaf261b649e20d2f8dc7371e43f825131a609b9ba",
+    "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.test.cjs": "9db11f2b2d4030a06d9ceb37798c2ce49bae4e21133ff1ad5076e0069c9fa48a"
+  },
+  "afterHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.cjs": "f84a4614e85ab2050d2395ddc73831a1c0ff1e1cdca0d2155d729179edf67256",
+    "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.json": "eb2dbc44f974a629e8e4976d97770738ceeed3693cf4ea9fe00b007304b8e6a6",
+    "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.test.cjs": "ecacbfbfc5dbac942324e8737c13ebc7c270505614f3c98aeb4b7b6852cc69fd"
+  },
+  "tests": {
+    "at": "2026-11-29T00:54:01.154652+00:00",
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.test.cjs"
+    ],
+    "exitCode": 0,
+    "counts": {
+      "tests": 19,
+      "pass": 19,
+      "fail": 0
+    },
+    "logSha256": "124213afbebffc4737a34220967188ac722008373cff6185667f9e2ebc93f9c0"
+  },
+  "originalIndependentReview": "Original63 probes52 pass,11 failed assertions preserved in sealed Sol report; not rerun unmodified against new provider contract. Fresh independent recheck next.",
+  "limits": [
+    "DRAFT isolated finale:H8-02 three-distinct-current-fire clause only",
+    "No burn timer/tolerance/solo adaptation/cost debit/global COMPLETE invented",
+    "No actual COM-84 provider/runtime/UI/catalog/checkpoint/native integration",
+    "No source-ID promotion/Grok/fullhaunt/phone/deployment acceptance"
+  ]
+}

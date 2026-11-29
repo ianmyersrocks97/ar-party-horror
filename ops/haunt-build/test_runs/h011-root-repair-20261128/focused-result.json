@@ -1,0 +1,16 @@
+{
+  "at": "2026-11-29T00:54:01.154652+00:00",
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.test.cjs"
+  ],
+  "exitCode": 0,
+  "counts": {
+    "tests": 19,
+    "pass": 19,
+    "fail": 0
+  },
+  "logSha256": "124213afbebffc4737a34220967188ac722008373cff6185667f9e2ebc93f9c0"
+}

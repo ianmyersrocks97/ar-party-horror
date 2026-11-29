@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -11,11 +11,12 @@ function build({ layoutId = 'pharaoh-chamber-layout-a', count = 3, producer: bin
   const actors = [];
   const sources = [];
   for (let i = 1; i <= count; i += 1) {
-    const actor = { id: `p${i}`, connected: true, alive: true };
+    const actor = { id: `p${i}`, connected: true, alive: true, room, physicalRoomId: room.physicalRoomId };
     players[actor.id] = actor;
     actors.push(actor);
-    const resourceAuthority = { calls: 0, isCurrent(action, context) {
+    const resourceAuthority = { current: Object.freeze({ version: 1, revision: 0, actionId: `a${i}`, authorized: true, startsAt: 0, expiresAt: null }), calls: 0, isCurrent(action, context) {
       this.calls += 1;
+      this.onCurrent?.(action, context, this.calls);
       return action.active === true && action.target === target && context.phaseId === 'phase-3' && context.generation === 8;
     } };
     const source = { id: `s${i}`, itemId: 'COM-84', ownerActorId: actor.id, resourceAuthority };
@@ -202,6 +203,95 @@ test('snapshot samples current contacts, limits viewer, and never exposes opaque
   assert.throws(() => H.snapshot(w.rt, w.producer, 'outsider'), /eligible living connected fixture actor/);
 });
 
+test('the final provider callback cannot invalidate any earlier contact or authority', () => {
+  for (const mutate of [
+    w => { w.sources[0].action.active = false; },
+    w => { const a = w.sources[0].resourceAuthority; a.current = Object.freeze({ ...a.current, revision: 1, authorized: false }); },
+    w => { w.actors[0].connected = false; },
+    w => { w.actors[0].physicalRoomId = 'elsewhere'; },
+    w => { w.actors[0].room = { ...w.room }; },
+    w => { w.rt.now = () => 100; },
+    w => { w.sources[0].resourceAuthority.isCurrent = () => true; },
+    w => { Object.defineProperty(w.sources[0].action, 'active', { get() { throw Error('must not execute'); } }); }
+  ]) {
+    const w = build(); w.setActive(['p1', 'p2', 'p3']);
+    let triggered = false;
+    w.sources[2].resourceAuthority.onCurrent = (a, c, n) => { if (n === 3) { triggered = true; mutate(w); } };
+    assert.throws(() => w.producer.observe('last-callback'), /authority changed|not authorized|identity changed/);
+    assert.equal(triggered, true);
+    assert.equal(w.state.outcome, null);
+  }
+});
+
+test('resource records are frozen complete authority; callback booleans cannot replace them', () => {
+  for (const makeInvalid of [
+    a => { a.current = undefined; },
+    a => { a.current = { ...a.current }; },
+    a => { a.current = Object.freeze({ ...a.current, authorized: false }); },
+    a => { a.current = Object.freeze({ ...a.current, startsAt: 101 }); },
+    a => { a.current = Object.freeze({ ...a.current, expiresAt: 100 }); },
+    a => { a.current = Object.freeze({ ...a.current, actionId: 'other' }); },
+    a => { a.current = Object.freeze({ ...a.current, revision: -1 }); }
+  ]) {
+    const w = build(); w.setActive(['p1', 'p2', 'p3']);
+    makeInvalid(w.sources[0].resourceAuthority);
+    assert.throws(() => w.producer.observe('invalid-resource'), /not authorized/);
+  }
+  const w = build(); w.setActive(['p1', 'p2', 'p3']);
+  const a = w.sources[0].resourceAuthority;
+  a.current = Object.freeze({ ...a.current, startsAt: 100, expiresAt: 101 });
+  assert.equal(w.producer.observe('provider-interval').observedAt, 100);
+});
+
+test('clock, observer and final provider callbacks cannot reenter any transaction', () => {
+  for (const seam of ['clock', 'observer', 'provider']) {
+    const w = build({ producer: false }); w.setActive(['p1', 'p2', 'p3']);
+    let armed = true, producer, nested;
+    const attack = () => {
+      if (!armed) return; armed = false;
+      assert.throws(() => H.snapshot(w.rt, producer, 'p1'), /already in progress/);
+      try { nested = producer.observe('nested'); } finally { throw Error('outer callback failed'); }
+    };
+    w.rt.now = () => { if (seam === 'clock') attack(); return 100; };
+    producer = H.createFireProducer(w.rt, w.fixture, context => {
+      if (seam === 'observer') attack();
+      return w.sources.map(x => w.fixture.contact(context, x.actorId, x.source.id));
+    });
+    if (seam === 'provider') w.sources[2].resourceAuthority.onCurrent = (a, c, n) => { if (n === 3) attack(); };
+    assert.throws(() => producer.observe('outer'), /outer callback failed/);
+    assert.equal(nested, undefined);
+    assert.equal(producer.observe('clean-retry').type, 'PHARAOH_BURN_RECORDED');
+  }
+});
+
+test('observer mint authority closes on return and throw while returned proofs still validate', () => {
+  for (const throws of [false, true]) {
+    const w = build({ producer: false }); w.setActive(['p1', 'p2', 'p3']);
+    let captured, first = true;
+    const producer = H.createFireProducer(w.rt, w.fixture, context => {
+      captured = context;
+      if (first) { first = false; if (throws) throw Error('observer failed'); return []; }
+      return w.sources.map(x => w.fixture.contact(context, x.actorId, x.source.id));
+    });
+    if (throws) assert.throws(() => producer.observe('empty'), /observer failed/);
+    else assert.equal(producer.observe('empty'), null);
+    assert.throws(() => w.fixture.contact(captured, 'p1', 's1'), /current observer callback/);
+    assert.equal(producer.observe('valid').actorIds.length, 3);
+    assert.throws(() => w.fixture.contact(captured, 'p1', 's1'), /current observer callback/);
+  }
+});
+
+test('exported definition and require-cache mutations cannot forge receipt provenance', () => {
+  const expected = H.definition.sourceHashes[0], json = require('./pharaoh-fire-contact.json'), original = json.sourceHashes[0];
+  assert.throws(() => { H.definition.sourceHashes[0] = 'forged'; }, TypeError);
+  assert.throws(() => { H.definition.clause.predicate = 'forged'; }, TypeError);
+  try {
+    json.sourceHashes[0] = 'forged';
+    const w = build(); w.setActive(['p1', 'p2', 'p3']);
+    assert.equal(w.producer.observe('provenance').sourceHashes[0], expected);
+  } finally { json.sourceHashes[0] = original; }
+});
+
 test('reset and JSON/process restoration cannot revive an active contact or producer', () => {
   const w = build();
   w.setActive(['p1', 'p2', 'p3']);
@@ -211,17 +301,3 @@ test('reset and JSON/process restoration cannot revive an active contact or prod
   assert.throws(() => w.producer.observe('after-reset'), /process-local/);
   assert.throws(() => H.setup(w.rt, w.fixture), /process-local/);
 });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
