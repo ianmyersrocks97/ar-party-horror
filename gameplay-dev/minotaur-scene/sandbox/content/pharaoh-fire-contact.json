@@ -1,0 +1,29 @@
+﻿{
+  "schema": "haunt-build/pharaoh-fire-contact/1",
+  "status": "DRAFT",
+  "canonicalEntryId": "finale:H8-02",
+  "canonicalSourceHash": "e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b",
+  "sourceHashes": [
+    "e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b",
+    "1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848",
+    "ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7",
+    "0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7"
+  ],
+  "simulatedLayouts": ["pharaoh-chamber-layout-a", "pharaoh-chamber-layout-b"],
+  "clause": {
+    "phase": "Pharaoh Phase 2: the burn",
+    "predicate": "At one current sample instant, at least three distinct eligible living connected actors each have a current valid COM-84 fire action contacting the same exact current Pharaoh object in the same physical chamber and phase.",
+    "twoActors": "insufficient",
+    "soloAdaptation": null,
+    "burnDurationMs": null,
+    "overlapToleranceMs": null,
+    "contactDurationMs": null,
+    "cooldownMs": null,
+    "costs": "Provider-owned; this module does not debit, reserve, or infer cost, stock, or cooldown.",
+    "result": "One process-local PHARAOH_BURN_RECORDED receipt; no global COMPLETE or campaign advance."
+  },
+  "fixtureBoundary": "Only explicit server-created simulated fixtures may mint opaque current-sample contacts. This is a test authority, not a real COM-84 weapon, hit-detection, command, UI, HTTP, phone, or native producer.",
+  "contactAuthority": "Opaque WeakMap-backed tokens bind exact fixture, sample context, actor, COM-84 source object, current action object, target, room, phase, generation, and provider-owned resource authority. No raw client flags, JSON copies, or historical contact list are accepted.",
+  "restore": "No active contact, producer, fixture, or token may be restored from JSON. A new process or reset requires a new fixture and producer.",
+  "consumerAvailability": "Public consumers remain absent/unavailable. This isolated module is not wired to runtime, registry, UI, checkpoints, or campaign completion."
+}

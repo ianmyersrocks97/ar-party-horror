@@ -1,0 +1,108 @@
+﻿{
+    "schema":  "haunt-build/pharaoh-fire-contact-author/1",
+    "lane":  "finale:H8-02 only",
+    "owner":  "Luna",
+    "checkout":  {
+                     "root":  "C:/AR-Party-Horror",
+                     "branch":  "build/haunt-full-roster-20261121",
+                     "preWriteHead":  "d9e3bb53a808a27c9b6a1ee9d55f6d2c44502ddf",
+                     "preflightCommand":  "git -C C:\\AR-Party-Horror rev-parse --show-toplevel; git -C C:\\AR-Party-Horror branch --show-current; git -C C:\\AR-Party-Horror rev-parse HEAD; git -C C:\\AR-Party-Horror status --short",
+                     "preflightLog":  "ops/haunt-build/test_runs/h011-fire-author-20261128/preflight-before-writes.log",
+                     "priorContractVerifiedHead":  "2cc1bea59a2fc9da21af34af2ccfec305a77a419",
+                     "priorContractHeadMatchesCurrent":  false
+                 },
+    "sourceContract":  {
+                           "path":  "ops/haunt-build/reviews/sol-h011-resume-source-contract-20261128.json",
+                           "sha256":  "c864738bd59a85bc1d2aeed2e1b73b24ddd380cb2a85530539cc701a77939cf9",
+                           "readEntireContract":  true,
+                           "allNamedSourceFileHashesMatch":  true,
+                           "allNamedRowHashesMatch":  true,
+                           "sourceFilesVerified":  7,
+                           "rowsVerified":  36
+                       },
+    "manifest":  {
+                     "path":  "ops/haunt-build/catalog_manifest.json",
+                     "entry":  "finale:H8-02",
+                     "status":  "DISCOVERED",
+                     "sourceHash":  "e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b",
+                     "modified":  false
+                 },
+    "outputSha256":  {
+                         "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.cjs":  "d199305a373231855f70cddfb064443e6b77a332be04a513cd7cf77722254674",
+                         "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.json":  "1171c72e0d6ecedfec4be21aaf261b649e20d2f8dc7371e43f825131a609b9ba",
+                         "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.test.cjs":  "9db11f2b2d4030a06d9ceb37798c2ce49bae4e21133ff1ad5076e0069c9fa48a"
+                     },
+    "commands":  [
+                     {
+                         "argv":  [
+                                      "node",
+                                      "--test",
+                                      "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.test.cjs"
+                                  ],
+                         "cwd":  "C:\\AR-Party-Horror",
+                         "exitCode":  0,
+                         "tests":  14,
+                         "pass":  14,
+                         "fail":  0,
+                         "startedAt":  "2026-11-29T00:25:31.1421213Z",
+                         "finishedAt":  "2026-11-29T00:25:31.3315969Z",
+                         "log":  "ops/haunt-build/test_runs/h011-fire-author-20261128/focused-test.log",
+                         "logSha256":  "e7c79caac5e1b2b1f985e958c672937d0c0d722e6f2426524cff1fb19c1e1b08"
+                     },
+                     {
+                         "argv":  [
+                                      "node",
+                                      "--check",
+                                      "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.cjs"
+                                  ],
+                         "cwd":  "C:\\AR-Party-Horror",
+                         "exitCode":  0,
+                         "log":  "ops/haunt-build/test_runs/h011-fire-author-20261128/syntax-check.log",
+                         "logSha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                     },
+                     {
+                         "argv":  [
+                                      "node",
+                                      "--check",
+                                      "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.test.cjs"
+                                  ],
+                         "cwd":  "C:\\AR-Party-Horror",
+                         "exitCode":  0,
+                         "log":  "ops/haunt-build/test_runs/h011-fire-author-20261128/syntax-check.log",
+                         "logSha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                     }
+                 ],
+    "rawLogs":  {
+                    "ops/haunt-build/test_runs/h011-fire-author-20261128/preflight-before-writes.log":  "96ddb4c2c263b7c6253a6e741b04b3147dbeb207fe76a93420911b7de519bbb4",
+                    "ops/haunt-build/test_runs/h011-fire-author-20261128/focused-test.log":  "e7c79caac5e1b2b1f985e958c672937d0c0d722e6f2426524cff1fb19c1e1b08",
+                    "ops/haunt-build/test_runs/h011-fire-author-20261128/syntax-check.log":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+    "behavior":  {
+                     "distinctLivingConnectedActors":  3,
+                     "sameCurrentPharaoh":  true,
+                     "samePhysicalRoom":  true,
+                     "samePhaseAndSample":  true,
+                     "noHistoricAccumulation":  true,
+                     "soloAndTwoActorAdaptation":  false,
+                     "receipt":  "PHARAOH_BURN_RECORDED",
+                     "receiptProcessLocal":  true,
+                     "singleCommandRetryIdempotent":  true,
+                     "globalCompleteOrCampaignAdvance":  false,
+                     "stockDebit":  "none; provider-owned costs remain untouched",
+                     "publicConsumers":  "absent/unavailable"
+                 },
+    "limitations":  [
+                        "Explicit simulated COM-84 fixture authority only; no accepted item runtime, real command-to-contact adapter, physical hit detection, or native input.",
+                        "No runtime/world/registry/UI/checkpoint/catalog/queue/commit/server/deployment integration.",
+                        "No Grok review, public integration, system verification, or whole-haunt acceptance.",
+                        "Prior Sol source-contract HEAD differs from this assigned checkout HEAD; all named source file and row hashes were verified against the current checkout.",
+                        "No existing runtime regression suite was rerun because the isolated module is not wired to runtime; focused adversarial tests and syntax checks passed."
+                    ],
+    "ownedWrites":  [
+                        "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.cjs",
+                        "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.json",
+                        "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.test.cjs",
+                        "ops/haunt-build/reviews/luna-pharaoh-fire-contact-author.json",
+                        "ops/haunt-build/test_runs/h011-fire-author-20261128/**"
+                    ]
+}

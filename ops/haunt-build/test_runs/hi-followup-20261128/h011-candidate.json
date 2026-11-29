@@ -1,0 +1,22 @@
+{
+  "files": {
+    "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.cjs": "d199305a373231855f70cddfb064443e6b77a332be04a513cd7cf77722254674",
+    "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.json": "1171c72e0d6ecedfec4be21aaf261b649e20d2f8dc7371e43f825131a609b9ba",
+    "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.test.cjs": "9db11f2b2d4030a06d9ceb37798c2ce49bae4e21133ff1ad5076e0069c9fa48a"
+  },
+  "contract": {
+    "path": "ops/haunt-build/reviews/sol-h011-resume-source-contract-20261128.json",
+    "sha256": "c864738bd59a85bc1d2aeed2e1b73b24ddd380cb2a85530539cc701a77939cf9",
+    "readEntireContract": true,
+    "allNamedSourceFileHashesMatch": true,
+    "allNamedRowHashesMatch": true,
+    "sourceFilesVerified": 7,
+    "rowsVerified": 36
+  },
+  "checks": {
+    "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.cjs": true,
+    "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.json": true,
+    "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.test.cjs": true,
+    "sourceContract": true
+  }
+}

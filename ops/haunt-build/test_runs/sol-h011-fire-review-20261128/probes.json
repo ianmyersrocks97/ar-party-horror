@@ -1,0 +1,782 @@
+{
+  "candidate": {
+    "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.cjs": "d199305a373231855f70cddfb064443e6b77a332be04a513cd7cf77722254674",
+    "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.json": "1171c72e0d6ecedfec4be21aaf261b649e20d2f8dc7371e43f825131a609b9ba",
+    "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.test.cjs": "9db11f2b2d4030a06d9ceb37798c2ce49bae4e21133ff1ad5076e0069c9fa48a"
+  },
+  "total": 63,
+  "pass": 52,
+  "fail": 11,
+  "results": [
+    {
+      "id": "trio-pharaoh-chamber-layout-a",
+      "description": "three actors issue a frozen scoped receipt, no cost or global outcome",
+      "pass": true,
+      "detail": {
+        "type": "PHARAOH_BURN_RECORDED",
+        "canonicalEntryId": "finale:H8-02",
+        "sourceHashes": [
+          "e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b",
+          "1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848",
+          "ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7",
+          "0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7"
+        ],
+        "runId": "run",
+        "phaseId": "burn",
+        "generation": 1,
+        "roomId": "chamber",
+        "physicalRoomId": "physical-1",
+        "targetId": "pharaoh",
+        "actorIds": [
+          "p1",
+          "p2",
+          "p3"
+        ],
+        "sourceIds": [
+          "s1",
+          "s2",
+          "s3"
+        ],
+        "actionIds": [
+          "a1",
+          "a2",
+          "a3"
+        ],
+        "observedAt": 100,
+        "simulatedFixture": true
+      }
+    },
+    {
+      "id": "trio-pharaoh-chamber-layout-b",
+      "description": "three actors issue a frozen scoped receipt, no cost or global outcome",
+      "pass": true,
+      "detail": {
+        "type": "PHARAOH_BURN_RECORDED",
+        "canonicalEntryId": "finale:H8-02",
+        "sourceHashes": [
+          "e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b",
+          "1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848",
+          "ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7",
+          "0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7"
+        ],
+        "runId": "run",
+        "phaseId": "burn",
+        "generation": 1,
+        "roomId": "chamber",
+        "physicalRoomId": "physical-1",
+        "targetId": "pharaoh",
+        "actorIds": [
+          "p1",
+          "p2",
+          "p3"
+        ],
+        "sourceIds": [
+          "s1",
+          "s2",
+          "s3"
+        ],
+        "actionIds": [
+          "a1",
+          "a2",
+          "a3"
+        ],
+        "observedAt": 100,
+        "simulatedFixture": true
+      }
+    },
+    {
+      "id": "count-0",
+      "description": "insufficient simultaneous actor count",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "count-1",
+      "description": "insufficient simultaneous actor count",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "count-2",
+      "description": "insufficient simultaneous actor count",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "duplicate-actor",
+      "description": "duplicate contacts count one actor",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "setup-1",
+      "description": "one/two actor fixtures fail",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "setup-2",
+      "description": "one/two actor fixtures fail",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "release",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "expiry",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "future-action",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "resource-revoked",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "id": "source-owner",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "source-id",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "item-namespace",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "action-id",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "source-provider-object",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "provider-function",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "monster-clone",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 fixture context changed or is no longer current",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "monster-id",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 fixture context changed or is no longer current",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "monster-species",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 fixture context changed or is no longer current",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "action-target-clone",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "physical-room",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 fixture context changed or is no longer current",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "frame",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 fixture context changed or is no longer current",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "revision",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 fixture context changed or is no longer current",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "layout",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 fixture context changed or is no longer current",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "phase",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 fixture context changed or is no longer current",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "generation",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 fixture context changed or is no longer current",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "run",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 fixture context changed or is no longer current",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "scenario",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 fixture context changed or is no longer current",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "STOP",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 fixture context changed or is no longer current",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "reset",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current process-local H8-02 fire producer is required",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "actor-replaced",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 actor identity changed",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "dead",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "disconnected",
+      "description": "current contact invalidation rejects without receipt",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current owned COM-84 contact is not authorized",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "actor-physical-room-moved",
+      "description": "actor moving to another physical room invalidates contact",
+      "pass": false,
+      "error": "unexpected receipt: {\"type\":\"PHARAOH_BURN_RECORDED\",\"canonicalEntryId\":\"finale:H8-02\",\"sourceHashes\":[\"e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b\",\"1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848\",\"ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7\",\"0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7\"],\"runId\":\"run\",\"phaseId\":\"burn\",\"generation\":1,\"roomId\":\"chamber\",\"physicalRoomId\":\"physical-1\",\"targetId\":\"pharaoh\",\"actorIds\":[\"p1\",\"p2\",\"p3\"],\"sourceIds\":[\"s1\",\"s2\",\"s3\"],\"actionIds\":[\"a1\",\"a2\",\"a3\"],\"observedAt\":100,\"simulatedFixture\":true}",
+      "stack": "AssertionError [ERR_ASSERTION]: unexpected receipt: {\"type\":\"PHARAOH_BURN_RECORDED\",\"canonicalEntryId\":\"finale:H8-02\",\"sourceHashes\":[\"e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b\",\"1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848\",\"ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7\",\"0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7\"],\"runId\":\"run\",\"phaseId\":\"burn\",\"generation\":1,\"roomId\":\"chamber\",\"physicalRoomId\":\"physical-1\",\"targetId\":\"pharaoh\",\"actorIds\":[\"p1\",\"p2\",\"p3\"],\"sourceIds\":[\"s1\",\"s2\",\"s3\"],\"actionIds\":[\"a1\",\"a2\",\"a3\"],\"observedAt\":100,\"simulatedFixture\":true}\n    at rejects (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:73:93)\n    at C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:82:235\n    at probe (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:72:52)\n    at Object.<anonymous> (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:82:1)\n    at Module._compile (node:internal/modules/cjs/loader:1872:14)\n    at Object..js (node:internal/modules/cjs/loader:2003:10)\n    at Module.load (node:internal/modules/cjs/loader:1594:32)\n    at Module._load (node:internal/modules/cjs/loader:1396:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)"
+    },
+    {
+      "id": "last-callback-release-earlier",
+      "description": "last provider callback cannot invalidate an already-checked actor/clock then issue receipt",
+      "pass": false,
+      "error": "unexpected receipt: {\"type\":\"PHARAOH_BURN_RECORDED\",\"canonicalEntryId\":\"finale:H8-02\",\"sourceHashes\":[\"e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b\",\"1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848\",\"ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7\",\"0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7\"],\"runId\":\"run\",\"phaseId\":\"burn\",\"generation\":1,\"roomId\":\"chamber\",\"physicalRoomId\":\"physical-1\",\"targetId\":\"pharaoh\",\"actorIds\":[\"p1\",\"p2\",\"p3\"],\"sourceIds\":[\"s1\",\"s2\",\"s3\"],\"actionIds\":[\"a1\",\"a2\",\"a3\"],\"observedAt\":100,\"simulatedFixture\":true}",
+      "stack": "AssertionError [ERR_ASSERTION]: unexpected receipt: {\"type\":\"PHARAOH_BURN_RECORDED\",\"canonicalEntryId\":\"finale:H8-02\",\"sourceHashes\":[\"e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b\",\"1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848\",\"ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7\",\"0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7\"],\"runId\":\"run\",\"phaseId\":\"burn\",\"generation\":1,\"roomId\":\"chamber\",\"physicalRoomId\":\"physical-1\",\"targetId\":\"pharaoh\",\"actorIds\":[\"p1\",\"p2\",\"p3\"],\"sourceIds\":[\"s1\",\"s2\",\"s3\"],\"actionIds\":[\"a1\",\"a2\",\"a3\"],\"observedAt\":100,\"simulatedFixture\":true}\n    at rejects (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:73:93)\n    at C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:84:194\n    at probe (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:72:52)\n    at Object.<anonymous> (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:84:2)\n    at Module._compile (node:internal/modules/cjs/loader:1872:14)\n    at Object..js (node:internal/modules/cjs/loader:2003:10)\n    at Module.load (node:internal/modules/cjs/loader:1594:32)\n    at Module._load (node:internal/modules/cjs/loader:1396:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)"
+    },
+    {
+      "id": "last-callback-revoke-earlier",
+      "description": "last provider callback cannot invalidate an already-checked actor/clock then issue receipt",
+      "pass": false,
+      "error": "unexpected receipt: {\"type\":\"PHARAOH_BURN_RECORDED\",\"canonicalEntryId\":\"finale:H8-02\",\"sourceHashes\":[\"e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b\",\"1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848\",\"ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7\",\"0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7\"],\"runId\":\"run\",\"phaseId\":\"burn\",\"generation\":1,\"roomId\":\"chamber\",\"physicalRoomId\":\"physical-1\",\"targetId\":\"pharaoh\",\"actorIds\":[\"p1\",\"p2\",\"p3\"],\"sourceIds\":[\"s1\",\"s2\",\"s3\"],\"actionIds\":[\"a1\",\"a2\",\"a3\"],\"observedAt\":100,\"simulatedFixture\":true}",
+      "stack": "AssertionError [ERR_ASSERTION]: unexpected receipt: {\"type\":\"PHARAOH_BURN_RECORDED\",\"canonicalEntryId\":\"finale:H8-02\",\"sourceHashes\":[\"e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b\",\"1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848\",\"ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7\",\"0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7\"],\"runId\":\"run\",\"phaseId\":\"burn\",\"generation\":1,\"roomId\":\"chamber\",\"physicalRoomId\":\"physical-1\",\"targetId\":\"pharaoh\",\"actorIds\":[\"p1\",\"p2\",\"p3\"],\"sourceIds\":[\"s1\",\"s2\",\"s3\"],\"actionIds\":[\"a1\",\"a2\",\"a3\"],\"observedAt\":100,\"simulatedFixture\":true}\n    at rejects (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:73:93)\n    at C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:84:194\n    at probe (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:72:52)\n    at Object.<anonymous> (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:84:2)\n    at Module._compile (node:internal/modules/cjs/loader:1872:14)\n    at Object..js (node:internal/modules/cjs/loader:2003:10)\n    at Module.load (node:internal/modules/cjs/loader:1594:32)\n    at Module._load (node:internal/modules/cjs/loader:1396:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)"
+    },
+    {
+      "id": "last-callback-disconnect-earlier",
+      "description": "last provider callback cannot invalidate an already-checked actor/clock then issue receipt",
+      "pass": false,
+      "error": "unexpected receipt: {\"type\":\"PHARAOH_BURN_RECORDED\",\"canonicalEntryId\":\"finale:H8-02\",\"sourceHashes\":[\"e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b\",\"1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848\",\"ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7\",\"0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7\"],\"runId\":\"run\",\"phaseId\":\"burn\",\"generation\":1,\"roomId\":\"chamber\",\"physicalRoomId\":\"physical-1\",\"targetId\":\"pharaoh\",\"actorIds\":[\"p1\",\"p2\",\"p3\"],\"sourceIds\":[\"s1\",\"s2\",\"s3\"],\"actionIds\":[\"a1\",\"a2\",\"a3\"],\"observedAt\":100,\"simulatedFixture\":true}",
+      "stack": "AssertionError [ERR_ASSERTION]: unexpected receipt: {\"type\":\"PHARAOH_BURN_RECORDED\",\"canonicalEntryId\":\"finale:H8-02\",\"sourceHashes\":[\"e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b\",\"1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848\",\"ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7\",\"0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7\"],\"runId\":\"run\",\"phaseId\":\"burn\",\"generation\":1,\"roomId\":\"chamber\",\"physicalRoomId\":\"physical-1\",\"targetId\":\"pharaoh\",\"actorIds\":[\"p1\",\"p2\",\"p3\"],\"sourceIds\":[\"s1\",\"s2\",\"s3\"],\"actionIds\":[\"a1\",\"a2\",\"a3\"],\"observedAt\":100,\"simulatedFixture\":true}\n    at rejects (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:73:93)\n    at C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:84:194\n    at probe (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:72:52)\n    at Object.<anonymous> (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:84:2)\n    at Module._compile (node:internal/modules/cjs/loader:1872:14)\n    at Object..js (node:internal/modules/cjs/loader:2003:10)\n    at Module.load (node:internal/modules/cjs/loader:1594:32)\n    at Module._load (node:internal/modules/cjs/loader:1396:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)"
+    },
+    {
+      "id": "last-callback-replace-clock",
+      "description": "last provider callback cannot invalidate an already-checked actor/clock then issue receipt",
+      "pass": false,
+      "error": "unexpected receipt: {\"type\":\"PHARAOH_BURN_RECORDED\",\"canonicalEntryId\":\"finale:H8-02\",\"sourceHashes\":[\"e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b\",\"1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848\",\"ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7\",\"0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7\"],\"runId\":\"run\",\"phaseId\":\"burn\",\"generation\":1,\"roomId\":\"chamber\",\"physicalRoomId\":\"physical-1\",\"targetId\":\"pharaoh\",\"actorIds\":[\"p1\",\"p2\",\"p3\"],\"sourceIds\":[\"s1\",\"s2\",\"s3\"],\"actionIds\":[\"a1\",\"a2\",\"a3\"],\"observedAt\":100,\"simulatedFixture\":true}",
+      "stack": "AssertionError [ERR_ASSERTION]: unexpected receipt: {\"type\":\"PHARAOH_BURN_RECORDED\",\"canonicalEntryId\":\"finale:H8-02\",\"sourceHashes\":[\"e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b\",\"1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848\",\"ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7\",\"0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7\"],\"runId\":\"run\",\"phaseId\":\"burn\",\"generation\":1,\"roomId\":\"chamber\",\"physicalRoomId\":\"physical-1\",\"targetId\":\"pharaoh\",\"actorIds\":[\"p1\",\"p2\",\"p3\"],\"sourceIds\":[\"s1\",\"s2\",\"s3\"],\"actionIds\":[\"a1\",\"a2\",\"a3\"],\"observedAt\":100,\"simulatedFixture\":true}\n    at rejects (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:73:93)\n    at C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:84:194\n    at probe (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:72:52)\n    at Object.<anonymous> (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:84:2)\n    at Module._compile (node:internal/modules/cjs/loader:1872:14)\n    at Object..js (node:internal/modules/cjs/loader:2003:10)\n    at Module.load (node:internal/modules/cjs/loader:1594:32)\n    at Module._load (node:internal/modules/cjs/loader:1396:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)"
+    },
+    {
+      "id": "last-callback-replace-earlier-provider",
+      "description": "last provider callback cannot invalidate an already-checked actor/clock then issue receipt",
+      "pass": false,
+      "error": "unexpected receipt: {\"type\":\"PHARAOH_BURN_RECORDED\",\"canonicalEntryId\":\"finale:H8-02\",\"sourceHashes\":[\"e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b\",\"1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848\",\"ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7\",\"0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7\"],\"runId\":\"run\",\"phaseId\":\"burn\",\"generation\":1,\"roomId\":\"chamber\",\"physicalRoomId\":\"physical-1\",\"targetId\":\"pharaoh\",\"actorIds\":[\"p1\",\"p2\",\"p3\"],\"sourceIds\":[\"s1\",\"s2\",\"s3\"],\"actionIds\":[\"a1\",\"a2\",\"a3\"],\"observedAt\":100,\"simulatedFixture\":true}",
+      "stack": "AssertionError [ERR_ASSERTION]: unexpected receipt: {\"type\":\"PHARAOH_BURN_RECORDED\",\"canonicalEntryId\":\"finale:H8-02\",\"sourceHashes\":[\"e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b\",\"1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848\",\"ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7\",\"0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7\"],\"runId\":\"run\",\"phaseId\":\"burn\",\"generation\":1,\"roomId\":\"chamber\",\"physicalRoomId\":\"physical-1\",\"targetId\":\"pharaoh\",\"actorIds\":[\"p1\",\"p2\",\"p3\"],\"sourceIds\":[\"s1\",\"s2\",\"s3\"],\"actionIds\":[\"a1\",\"a2\",\"a3\"],\"observedAt\":100,\"simulatedFixture\":true}\n    at rejects (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:73:93)\n    at C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:84:194\n    at probe (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:72:52)\n    at Object.<anonymous> (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:84:2)\n    at Module._compile (node:internal/modules/cjs/loader:1872:14)\n    at Object..js (node:internal/modules/cjs/loader:2003:10)\n    at Module.load (node:internal/modules/cjs/loader:1594:32)\n    at Module._load (node:internal/modules/cjs/loader:1396:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)"
+    },
+    {
+      "id": "clock-replacement-in-clock",
+      "description": "clock replacing itself must reject",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "H8-02 observer or context authority changed during sampling",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "clock-throw-retry",
+      "description": "throwing clock leaves no receipt and can retry",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "provider-throw-retry",
+      "description": "throwing provider leaves no receipt and no debit",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "observer-throw-retry",
+      "description": "throwing observer leaves no receipt and can retry",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "provider-reentrant-commit-then-throw",
+      "description": "resource callback cannot commit a nested receipt and then fail outer transaction",
+      "pass": false,
+      "error": "nested receipt survived failed outer callback: {\"type\":\"PHARAOH_BURN_RECORDED\",\"canonicalEntryId\":\"finale:H8-02\",\"sourceHashes\":[\"e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b\",\"1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848\",\"ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7\",\"0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7\"],\"runId\":\"run\",\"phaseId\":\"burn\",\"generation\":1,\"roomId\":\"chamber\",\"physicalRoomId\":\"physical-1\",\"targetId\":\"pharaoh\",\"actorIds\":[\"p1\",\"p2\",\"p3\"],\"sourceIds\":[\"s1\",\"s2\",\"s3\"],\"actionIds\":[\"a1\",\"a2\",\"a3\"],\"observedAt\":100,\"simulatedFixture\":true}",
+      "stack": "AssertionError [ERR_ASSERTION]: nested receipt survived failed outer callback: {\"type\":\"PHARAOH_BURN_RECORDED\",\"canonicalEntryId\":\"finale:H8-02\",\"sourceHashes\":[\"e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b\",\"1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848\",\"ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7\",\"0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7\"],\"runId\":\"run\",\"phaseId\":\"burn\",\"generation\":1,\"roomId\":\"chamber\",\"physicalRoomId\":\"physical-1\",\"targetId\":\"pharaoh\",\"actorIds\":[\"p1\",\"p2\",\"p3\"],\"sourceIds\":[\"s1\",\"s2\",\"s3\"],\"actionIds\":[\"a1\",\"a2\",\"a3\"],\"observedAt\":100,\"simulatedFixture\":true}\n    at C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:90:406\n    at probe (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:72:52)\n    at Object.<anonymous> (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:90:1)\n    at Module._compile (node:internal/modules/cjs/loader:1872:14)\n    at Object..js (node:internal/modules/cjs/loader:2003:10)\n    at Module.load (node:internal/modules/cjs/loader:1594:32)\n    at Module._load (node:internal/modules/cjs/loader:1396:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47"
+    },
+    {
+      "id": "clock-reentrant-commit-then-throw",
+      "description": "clock callback cannot commit nested receipt before outer failure",
+      "pass": false,
+      "error": "nested receipt survived clock failure: {\"type\":\"PHARAOH_BURN_RECORDED\",\"canonicalEntryId\":\"finale:H8-02\",\"sourceHashes\":[\"e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b\",\"1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848\",\"ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7\",\"0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7\"],\"runId\":\"run\",\"phaseId\":\"burn\",\"generation\":1,\"roomId\":\"chamber\",\"physicalRoomId\":\"physical-1\",\"targetId\":\"pharaoh\",\"actorIds\":[\"p1\",\"p2\",\"p3\"],\"sourceIds\":[\"s1\",\"s2\",\"s3\"],\"actionIds\":[\"a1\",\"a2\",\"a3\"],\"observedAt\":100,\"simulatedFixture\":true}",
+      "stack": "AssertionError [ERR_ASSERTION]: nested receipt survived clock failure: {\"type\":\"PHARAOH_BURN_RECORDED\",\"canonicalEntryId\":\"finale:H8-02\",\"sourceHashes\":[\"e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b\",\"1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848\",\"ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7\",\"0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7\"],\"runId\":\"run\",\"phaseId\":\"burn\",\"generation\":1,\"roomId\":\"chamber\",\"physicalRoomId\":\"physical-1\",\"targetId\":\"pharaoh\",\"actorIds\":[\"p1\",\"p2\",\"p3\"],\"sourceIds\":[\"s1\",\"s2\",\"s3\"],\"actionIds\":[\"a1\",\"a2\",\"a3\"],\"observedAt\":100,\"simulatedFixture\":true}\n    at C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:91:374\n    at probe (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:72:52)\n    at Object.<anonymous> (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:91:1)\n    at Module._compile (node:internal/modules/cjs/loader:1872:14)\n    at Object..js (node:internal/modules/cjs/loader:2003:10)\n    at Module.load (node:internal/modules/cjs/loader:1594:32)\n    at Module._load (node:internal/modules/cjs/loader:1396:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47"
+    },
+    {
+      "id": "historic-context",
+      "description": "a token from an earlier sample is rejected",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "A cloned, historic, or invalid current-contact proof was supplied",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "json-clone-token",
+      "description": "JSON token clones cannot authorize contact",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "A cloned, historic, or invalid current-contact proof was supplied",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "json-clone-producer-fixture",
+      "description": "JSON producer/fixture clones cannot restore authority",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "observer-context-closed",
+      "description": "captured observer context cannot mint fresh contacts after observer returns",
+      "pass": false,
+      "error": "Missing expected exception: observer context remained open after callback",
+      "stack": "AssertionError [ERR_ASSERTION]: Missing expected exception: observer context remained open after callback\n    at C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:95:241\n    at probe (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:72:52)\n    at Object.<anonymous> (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:95:1)\n    at Module._compile (node:internal/modules/cjs/loader:1872:14)\n    at Object..js (node:internal/modules/cjs/loader:2003:10)\n    at Module.load (node:internal/modules/cjs/loader:1594:32)\n    at Module._load (node:internal/modules/cjs/loader:1396:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47"
+    },
+    {
+      "id": "read-pure-no-cost",
+      "description": "snapshot cannot alter state, action, stock or public outcome",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "readonly-destinations",
+      "description": "frozen public state/outcome and source data work with private-only receipt and no debit",
+      "pass": true,
+      "detail": {
+        "note": "API has no public outcome/event destination; validates only private receipt atomicity."
+      }
+    },
+    {
+      "id": "post-success-snapshot-throws-retry",
+      "description": "fallible viewer check after staging does not duplicate receipt",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "post-success-stale-phase",
+      "description": "retry rejects stale phase",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "id": "post-success-clock-replacement",
+      "description": "same-command retry must reject replaced clock authority",
+      "pass": false,
+      "error": "unexpected receipt: {\"type\":\"PHARAOH_BURN_RECORDED\",\"canonicalEntryId\":\"finale:H8-02\",\"sourceHashes\":[\"e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b\",\"1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848\",\"ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7\",\"0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7\"],\"runId\":\"run\",\"phaseId\":\"burn\",\"generation\":1,\"roomId\":\"chamber\",\"physicalRoomId\":\"physical-1\",\"targetId\":\"pharaoh\",\"actorIds\":[\"p1\",\"p2\",\"p3\"],\"sourceIds\":[\"s1\",\"s2\",\"s3\"],\"actionIds\":[\"a1\",\"a2\",\"a3\"],\"observedAt\":100,\"simulatedFixture\":true}",
+      "stack": "AssertionError [ERR_ASSERTION]: unexpected receipt: {\"type\":\"PHARAOH_BURN_RECORDED\",\"canonicalEntryId\":\"finale:H8-02\",\"sourceHashes\":[\"e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b\",\"1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848\",\"ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7\",\"0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7\"],\"runId\":\"run\",\"phaseId\":\"burn\",\"generation\":1,\"roomId\":\"chamber\",\"physicalRoomId\":\"physical-1\",\"targetId\":\"pharaoh\",\"actorIds\":[\"p1\",\"p2\",\"p3\"],\"sourceIds\":[\"s1\",\"s2\",\"s3\"],\"actionIds\":[\"a1\",\"a2\",\"a3\"],\"observedAt\":100,\"simulatedFixture\":true}\n    at rejects (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:73:93)\n    at C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:100:170\n    at probe (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:72:52)\n    at Object.<anonymous> (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:100:1)\n    at Module._compile (node:internal/modules/cjs/loader:1872:14)\n    at Object..js (node:internal/modules/cjs/loader:2003:10)\n    at Module.load (node:internal/modules/cjs/loader:1594:32)\n    at Module._load (node:internal/modules/cjs/loader:1396:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)"
+    },
+    {
+      "id": "definition-mutation",
+      "description": "exported definition mutation cannot change canonical receipt provenance",
+      "pass": false,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'forged'\n- 'e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b'\n",
+      "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'forged'\n- 'e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b'\n\n    at C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:101:249\n    at probe (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:72:52)\n    at Object.<anonymous> (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-h011-fire-review-20261128\\review.cjs:101:1)\n    at Module._compile (node:internal/modules/cjs/loader:1872:14)\n    at Object..js (node:internal/modules/cjs/loader:2003:10)\n    at Module.load (node:internal/modules/cjs/loader:1594:32)\n    at Module._load (node:internal/modules/cjs/loader:1396:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47"
+    },
+    {
+      "id": "bad-clock-NaN",
+      "description": "invalid clock rejects",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current contact sample requires a finite safe nonnegative monotonic instant",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "bad-clock-Infinity",
+      "description": "invalid clock rejects",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current contact sample requires a finite safe nonnegative monotonic instant",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "bad-clock--1",
+      "description": "invalid clock rejects",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current contact sample requires a finite safe nonnegative monotonic instant",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "bad-clock-9007199254740992",
+      "description": "invalid clock rejects",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current contact sample requires a finite safe nonnegative monotonic instant",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "backward-clock",
+      "description": "backwards observed sample rejects",
+      "pass": true,
+      "detail": {
+        "result": null,
+        "error": "Current contact sample requires a finite safe nonnegative monotonic instant",
+        "stock": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "release-no-history",
+      "description": "past two contacts plus later third never accumulate",
+      "pass": true,
+      "detail": null
+    }
+  ]
+}

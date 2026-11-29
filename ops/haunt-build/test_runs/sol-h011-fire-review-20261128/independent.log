@@ -1,0 +1,79 @@
+PASS trio-pharaoh-chamber-layout-a: three actors issue a frozen scoped receipt, no cost or global outcome
+PASS trio-pharaoh-chamber-layout-b: three actors issue a frozen scoped receipt, no cost or global outcome
+PASS count-0: insufficient simultaneous actor count
+PASS count-1: insufficient simultaneous actor count
+PASS count-2: insufficient simultaneous actor count
+PASS duplicate-actor: duplicate contacts count one actor
+PASS setup-1: one/two actor fixtures fail
+PASS setup-2: one/two actor fixtures fail
+PASS release: current contact invalidation rejects without receipt
+PASS expiry: current contact invalidation rejects without receipt
+PASS future-action: current contact invalidation rejects without receipt
+PASS resource-revoked: current contact invalidation rejects without receipt
+PASS source-owner: current contact invalidation rejects without receipt
+PASS source-id: current contact invalidation rejects without receipt
+PASS item-namespace: current contact invalidation rejects without receipt
+PASS action-id: current contact invalidation rejects without receipt
+PASS source-provider-object: current contact invalidation rejects without receipt
+PASS provider-function: current contact invalidation rejects without receipt
+PASS monster-clone: current contact invalidation rejects without receipt
+PASS monster-id: current contact invalidation rejects without receipt
+PASS monster-species: current contact invalidation rejects without receipt
+PASS action-target-clone: current contact invalidation rejects without receipt
+PASS physical-room: current contact invalidation rejects without receipt
+PASS frame: current contact invalidation rejects without receipt
+PASS revision: current contact invalidation rejects without receipt
+PASS layout: current contact invalidation rejects without receipt
+PASS phase: current contact invalidation rejects without receipt
+PASS generation: current contact invalidation rejects without receipt
+PASS run: current contact invalidation rejects without receipt
+PASS scenario: current contact invalidation rejects without receipt
+PASS STOP: current contact invalidation rejects without receipt
+PASS reset: current contact invalidation rejects without receipt
+PASS actor-replaced: current contact invalidation rejects without receipt
+PASS dead: current contact invalidation rejects without receipt
+PASS disconnected: current contact invalidation rejects without receipt
+FAIL actor-physical-room-moved: actor moving to another physical room invalidates contact
+unexpected receipt: {"type":"PHARAOH_BURN_RECORDED","canonicalEntryId":"finale:H8-02","sourceHashes":["e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b","1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848","ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7","0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7"],"runId":"run","phaseId":"burn","generation":1,"roomId":"chamber","physicalRoomId":"physical-1","targetId":"pharaoh","actorIds":["p1","p2","p3"],"sourceIds":["s1","s2","s3"],"actionIds":["a1","a2","a3"],"observedAt":100,"simulatedFixture":true}
+FAIL last-callback-release-earlier: last provider callback cannot invalidate an already-checked actor/clock then issue receipt
+unexpected receipt: {"type":"PHARAOH_BURN_RECORDED","canonicalEntryId":"finale:H8-02","sourceHashes":["e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b","1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848","ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7","0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7"],"runId":"run","phaseId":"burn","generation":1,"roomId":"chamber","physicalRoomId":"physical-1","targetId":"pharaoh","actorIds":["p1","p2","p3"],"sourceIds":["s1","s2","s3"],"actionIds":["a1","a2","a3"],"observedAt":100,"simulatedFixture":true}
+FAIL last-callback-revoke-earlier: last provider callback cannot invalidate an already-checked actor/clock then issue receipt
+unexpected receipt: {"type":"PHARAOH_BURN_RECORDED","canonicalEntryId":"finale:H8-02","sourceHashes":["e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b","1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848","ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7","0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7"],"runId":"run","phaseId":"burn","generation":1,"roomId":"chamber","physicalRoomId":"physical-1","targetId":"pharaoh","actorIds":["p1","p2","p3"],"sourceIds":["s1","s2","s3"],"actionIds":["a1","a2","a3"],"observedAt":100,"simulatedFixture":true}
+FAIL last-callback-disconnect-earlier: last provider callback cannot invalidate an already-checked actor/clock then issue receipt
+unexpected receipt: {"type":"PHARAOH_BURN_RECORDED","canonicalEntryId":"finale:H8-02","sourceHashes":["e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b","1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848","ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7","0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7"],"runId":"run","phaseId":"burn","generation":1,"roomId":"chamber","physicalRoomId":"physical-1","targetId":"pharaoh","actorIds":["p1","p2","p3"],"sourceIds":["s1","s2","s3"],"actionIds":["a1","a2","a3"],"observedAt":100,"simulatedFixture":true}
+FAIL last-callback-replace-clock: last provider callback cannot invalidate an already-checked actor/clock then issue receipt
+unexpected receipt: {"type":"PHARAOH_BURN_RECORDED","canonicalEntryId":"finale:H8-02","sourceHashes":["e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b","1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848","ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7","0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7"],"runId":"run","phaseId":"burn","generation":1,"roomId":"chamber","physicalRoomId":"physical-1","targetId":"pharaoh","actorIds":["p1","p2","p3"],"sourceIds":["s1","s2","s3"],"actionIds":["a1","a2","a3"],"observedAt":100,"simulatedFixture":true}
+FAIL last-callback-replace-earlier-provider: last provider callback cannot invalidate an already-checked actor/clock then issue receipt
+unexpected receipt: {"type":"PHARAOH_BURN_RECORDED","canonicalEntryId":"finale:H8-02","sourceHashes":["e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b","1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848","ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7","0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7"],"runId":"run","phaseId":"burn","generation":1,"roomId":"chamber","physicalRoomId":"physical-1","targetId":"pharaoh","actorIds":["p1","p2","p3"],"sourceIds":["s1","s2","s3"],"actionIds":["a1","a2","a3"],"observedAt":100,"simulatedFixture":true}
+PASS clock-replacement-in-clock: clock replacing itself must reject
+PASS clock-throw-retry: throwing clock leaves no receipt and can retry
+PASS provider-throw-retry: throwing provider leaves no receipt and no debit
+PASS observer-throw-retry: throwing observer leaves no receipt and can retry
+FAIL provider-reentrant-commit-then-throw: resource callback cannot commit a nested receipt and then fail outer transaction
+nested receipt survived failed outer callback: {"type":"PHARAOH_BURN_RECORDED","canonicalEntryId":"finale:H8-02","sourceHashes":["e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b","1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848","ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7","0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7"],"runId":"run","phaseId":"burn","generation":1,"roomId":"chamber","physicalRoomId":"physical-1","targetId":"pharaoh","actorIds":["p1","p2","p3"],"sourceIds":["s1","s2","s3"],"actionIds":["a1","a2","a3"],"observedAt":100,"simulatedFixture":true}
+FAIL clock-reentrant-commit-then-throw: clock callback cannot commit nested receipt before outer failure
+nested receipt survived clock failure: {"type":"PHARAOH_BURN_RECORDED","canonicalEntryId":"finale:H8-02","sourceHashes":["e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b","1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848","ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7","0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7"],"runId":"run","phaseId":"burn","generation":1,"roomId":"chamber","physicalRoomId":"physical-1","targetId":"pharaoh","actorIds":["p1","p2","p3"],"sourceIds":["s1","s2","s3"],"actionIds":["a1","a2","a3"],"observedAt":100,"simulatedFixture":true}
+PASS historic-context: a token from an earlier sample is rejected
+PASS json-clone-token: JSON token clones cannot authorize contact
+PASS json-clone-producer-fixture: JSON producer/fixture clones cannot restore authority
+FAIL observer-context-closed: captured observer context cannot mint fresh contacts after observer returns
+Missing expected exception: observer context remained open after callback
+PASS read-pure-no-cost: snapshot cannot alter state, action, stock or public outcome
+PASS readonly-destinations: frozen public state/outcome and source data work with private-only receipt and no debit
+PASS post-success-snapshot-throws-retry: fallible viewer check after staging does not duplicate receipt
+PASS post-success-stale-phase: retry rejects stale phase
+FAIL post-success-clock-replacement: same-command retry must reject replaced clock authority
+unexpected receipt: {"type":"PHARAOH_BURN_RECORDED","canonicalEntryId":"finale:H8-02","sourceHashes":["e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b","1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848","ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7","0a81acd5ac464bc99d3ed15ca44311464777f99024587aa26e95df3078dc48e7"],"runId":"run","phaseId":"burn","generation":1,"roomId":"chamber","physicalRoomId":"physical-1","targetId":"pharaoh","actorIds":["p1","p2","p3"],"sourceIds":["s1","s2","s3"],"actionIds":["a1","a2","a3"],"observedAt":100,"simulatedFixture":true}
+FAIL definition-mutation: exported definition mutation cannot change canonical receipt provenance
+Expected values to be strictly equal:
++ actual - expected
+
++ 'forged'
+- 'e2b4fb6ec31850b33bfc9457ca3bced6acb2a53e6ab7bd41b1da8af331c2963b'
+
+PASS bad-clock-NaN: invalid clock rejects
+PASS bad-clock-Infinity: invalid clock rejects
+PASS bad-clock--1: invalid clock rejects
+PASS bad-clock-9007199254740992: invalid clock rejects
+PASS backward-clock: backwards observed sample rejects
+PASS release-no-history: past two contacts plus later third never accumulate

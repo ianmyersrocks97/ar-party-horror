@@ -1,0 +1,15 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.test.cjs"
+  ],
+  "exitCode": 0,
+  "counts": {
+    "tests": 14,
+    "pass": 14,
+    "fail": 0
+  },
+  "logSha256": "dd09d81a41581e679ddc6b8927590ca1555931d99d234b888c3fc164e01471a8"
+}
