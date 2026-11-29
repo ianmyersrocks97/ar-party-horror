@@ -1,0 +1,381 @@
+{
+  "schema": "haunt-build/sol-i011-review/1",
+  "reviewer": "Independent assigned Sol source/contract reviewer; no delegation",
+  "verdict": "NEEDS_CORRECTION_ISOLATED_CONTRACT",
+  "findings": [
+    {
+      "id": "I011-SOL-01",
+      "priority": "P2",
+      "title": "Retire replaced-monster effects without suppressing unrelated monsters",
+      "location": {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs",
+        "lineStart": 428,
+        "lineEnd": 431
+      },
+      "reproduction": "Pay D227 on x at t=0; replace monsters.x with a fresh current object having the same ID and node but no old controlInstanceId. Query unrelated monster y and actor b at t=1, then tick at t=40000 and query again.",
+      "actual": "canTarget(y,b)=false, losesNode(y,b)=true, and canMoveNode(y)=false. The new unbound x is also blocked. At t=40000 the old effect remains and unrelated targeting/movement are still blocked.",
+      "cause": "validStore rejects the retained effect against the new entity marker, liveEffects returns null for the whole ledger, all predicates suppress unrelated pairs, and tick refuses to expire the stale record.",
+      "contract": "A paid effect belongs to one current monster instance; replacement cannot inherit it, unrelated entities remain unaffected, and the interval ends after 10s.",
+      "minimalCorrectionContract": "Separate live retirement of replaced entities from rejection of malformed detached checkpoints. Retire or ignore only effects bound to the departed in-process instance, preserve paid resources/history, and keep unrelated queries and absolute expiry operational. Do not weaken checkpoint validation. Cover replacement without a copied marker and post-expiry unrelated queries.",
+      "failingProbes": [
+        33,
+        34
+      ]
+    },
+    {
+      "id": "I011-SOL-02",
+      "priority": "P2",
+      "title": "Preserve usable paid history across explicit phase cleanup",
+      "location": {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs",
+        "lineStart": 514,
+        "lineEnd": 516
+      },
+      "reproduction": "Pay D227 in phase one, call reset, advance campaign.phaseId to two, advance time to the 30000ms cooldown boundary, and use remaining stock with a new command.",
+      "actual": "prepare throws Invalid monster-control state; sanity remains90, uses1, receipts1. All later valid uses remain blocked by the retained old-phase store.",
+      "cause": "reset retains the old namespace and receipts, but validStore requires the store and every receipt to match the current phase. Deleting the ledger would lose required paid retry history.",
+      "contract": "Explicit terminal/newnamespace cleanup revokes temporary effects/plans while preserving paid stock, cooldowns and retry history.",
+      "minimalCorrectionContract": "Define an explicit namespace-transition operation that archives validated prior-phase receipts while establishing a valid empty active namespace. Keep historical provenance unchanged, preserve resources/cooldowns, and revoke old pending authority. Do not require deleting paid history. Test cleanup before and after phase advancement.",
+      "failingProbes": [
+        50
+      ]
+    },
+    {
+      "id": "I011-SOL-03",
+      "priority": "P2",
+      "title": "Reconcile saved item resources with paid receipts",
+      "location": {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs",
+        "lineStart": 189,
+        "lineEnd": 193
+      },
+      "reproduction": "After paid D227, change saved item uses1 to2 and readyAt30000 to0, retain the genuine effect/receipt, and validate at exact savedAt1. Separately pay both uses, change spent=true tofalse with uses0, and validate at savedAt30000.",
+      "actual": "validateState returns true for both inconsistent saved states.",
+      "cause": "Receipt arithmetic and source type are checked, but saved stock, spent and cooldown fields are never reconciled with the paid history.",
+      "contract": "Saved validation checks source resources and payment consistency; restore cannot refill consumed stock or erase a paid cooldown. Later valid consumption and transfer remain permitted.",
+      "minimalCorrectionContract": "Reject invalid resource fields, stock exceeding the proven post-payment bound, readyAt preceding the proven paid cooldown, and incoherent zero-stock/spent state. Preserve valid later consumption, drop and transfer. Do not require historical actor ownership or current sanity to equal a past receipt after legitimate healing.",
+      "failingProbes": [
+        37,
+        48
+      ]
+    },
+    {
+      "id": "I011-SOL-04",
+      "priority": "P2",
+      "title": "Resolve saved entities and validate present physical room descriptors",
+      "location": {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs",
+        "lineStart": 190,
+        "lineEnd": 193
+      },
+      "reproduction": "After reset removes the active effect, set the remaining receipt monsterId to does-not-exist and validate at savedAt1. Independently keep a genuine effect/receipt and set the referenced actor or monster physicalRoomId to another-room.",
+      "actual": "validateState returns true for all three candidates.",
+      "cause": "Historical receipt monsterId is not resolved, and effect/receipt entity resolution bypasses the room checks used by live admission.",
+      "contract": "Reject unknown actor/item/entity and mismatched namespace/physical-room provenance. Missing optional physical descriptors are valid; present mismatches are not.",
+      "minimalCorrectionContract": "Use consistent detached structural validators for every required reference, including current canonical node and present physical-room fields. If retired historical entities must survive, validate an explicit historical identity record instead of accepting arbitrary unknown IDs. Do not impose current living/connected/ownership eligibility on historical actors or transferred items.",
+      "failingProbes": [
+        38,
+        47
+      ]
+    },
+    {
+      "id": "I011-SOL-05",
+      "priority": "P2",
+      "title": "Capture the reset epoch before calling the prepare clock",
+      "location": {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs",
+        "lineStart": 293,
+        "lineEnd": 300
+      },
+      "reproduction": "On an unused runtime at t=0, let the prepare rt.now callback call reset(rt) once and then return0. Commit the returned prepare token.",
+      "actual": "prepare succeeds and commit debits sanity100 to90 and uses2 to1, adding a 10s D227 effect after the reset boundary.",
+      "cause": "prepare captures RESET only after the external clock callback. A reset with no existing store changes no captured state, so its new epoch is adopted as the token baseline.",
+      "contract": "Reset revokes in-flight/pending authority; capture authority before external callbacks and reject boundary changes without new cost/effect.",
+      "minimalCorrectionContract": "Capture RESET before invoking rt.now and require it unchanged on normal and throwing prepare callback paths. Store that captured epoch in the token. Preserve valid zero-based and ordinary forward clocks.",
+      "failingProbes": [
+        22
+      ]
+    },
+    {
+      "id": "I011-SOL-06",
+      "priority": "P2",
+      "title": "Memoize a token that recognizes a previously paid command",
+      "location": {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs",
+        "lineStart": 340,
+        "lineEnd": 344
+      },
+      "reproduction": "Pay cmd-1, advance to t=30000, prepare a fresh token and commit the same command/signature. It returns duplicate=true. Repeat commit with that same new token and unchanged envelope.",
+      "actual": "The second exact retry throws Monster-control plan was already consumed. There is no additional payment.",
+      "cause": "consumePlan marks the fresh token used, but the priorReceipt branch returns without setting auth.completed, commandId and signature as the first-payment branch does.",
+      "contract": "An exact valid retry returns the same immutable paid receipt without extra debit; conflicting payloads reject.",
+      "minimalCorrectionContract": "Bind a recognized prior receipt and exact envelope to the token before returning, using the same completed-token retry rules as a new payment. Retain reset revocation and payload-conflict rejection.",
+      "failingProbes": [
+        30
+      ]
+    }
+  ],
+  "workspace": {
+    "actualRoot": "C:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "reviewedCommit": "d9e3bb53a808a27c9b6a1ee9d55f6d2c44502ddf",
+    "staleParentRootUsed": false,
+    "headBefore": "d9e3bb53a808a27c9b6a1ee9d55f6d2c44502ddf",
+    "headAfter": "1f13b903d912b698f173365ef4f6685bcb8cbc7c"
+  },
+  "scope": {
+    "sourceStatus": "L14 DRAFT proposal, not user-locked",
+    "level": "Isolated module/API only; source requirements, not author claims",
+    "ownedReport": "ops/haunt-build/reviews/sol-i011-review-20261128.json",
+    "ownedProbesAndLogs": "ops/haunt-build/test_runs/sol-i011-review-20261128/",
+    "runtimeConsumersTested": false,
+    "sourceIdOrSystemVerification": false,
+    "grokAcceptance": false,
+    "fullHauntAcceptance": false,
+    "nativeAcceptance": false,
+    "gameplayRuntimeQueueCommitServerDeploymentOrSubagentActions": false
+  },
+  "sourceContract": {
+    "path": "ops/haunt-build/reviews/sol-i011-monster-control-source-contract.json",
+    "sha256": "843788a6631df70cf4a02d4f3e43cb4bbe09988d508fd67b9704c43f1bac7ba8",
+    "expectedHashMatched": true
+  },
+  "sourceRequirementsVerified": {
+    "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+    "sha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+    "D213": {
+      "line": 81,
+      "rowSha256": "b797ba46664c1f884a8186ea837b05bb322388a65cec5a4b9d1f91c3b31ef3e8",
+      "baseUsesPreAffinity": 3,
+      "sanityCost": 10,
+      "durationMs": 10000,
+      "cooldownMs": 20000,
+      "operation": "Current selected monster lock is cleared; only using-actor/monster pair loses knowledge for10s. Pure helper coverage is not actual World knowledge coverage."
+    },
+    "D227": {
+      "line": 108,
+      "rowSha256": "99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38",
+      "baseUsesPreAffinity": 2,
+      "sanityCost": 10,
+      "durationMs": 10000,
+      "cooldownMs": 30000,
+      "operation": "Current selected monster instance cannot change actual nodes for10s; targeting remains permitted. No attack consumer or suppression claim."
+    },
+    "availability": "available=false; PENDING_ROOT_CONSUMER_WIRING"
+  },
+  "testRuns": [
+    {
+      "kind": "Author raw evidence read",
+      "rawLog": "ops/haunt-build/test_runs/i011-resume-20261128/final.tap",
+      "tests": 11,
+      "passed": 11,
+      "failed": 0
+    },
+    {
+      "kind": "Root raw evidence read",
+      "rawLog": "ops/haunt-build/test_runs/roster-resume-20261128/i011-root-check.tap",
+      "tests": 11,
+      "passed": 11,
+      "failed": 0
+    },
+    {
+      "kind": "Independent original-suite rerun",
+      "command": "node --test --test-reporter=tap gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs",
+      "rawLog": "ops/haunt-build/test_runs/sol-i011-review-20261128/original-tests.tap",
+      "exitCode": 0,
+      "tests": 11,
+      "passed": 11,
+      "failed": 0
+    },
+    {
+      "kind": "Independent original-contract probes",
+      "command": "node --test --test-reporter=tap ops/haunt-build/test_runs/sol-i011-review-20261128/contract-probes.cjs",
+      "probeFile": "ops/haunt-build/test_runs/sol-i011-review-20261128/contract-probes.cjs",
+      "rawLog": "ops/haunt-build/test_runs/sol-i011-review-20261128/contract-probes.tap",
+      "observations": "ops/haunt-build/test_runs/sol-i011-review-20261128/observations.json",
+      "exitCode": 1,
+      "tests": 50,
+      "passed": 41,
+      "failed": 9,
+      "failingTests": [
+        22,
+        30,
+        33,
+        34,
+        37,
+        38,
+        47,
+        48,
+        50
+      ],
+      "interpretation": "Required-behavior assertions reproduce six defects; no unexpected harness failures."
+    }
+  ],
+  "boundedPasses": [
+    "Exact DRAFT source file/row bytes and hashes, parameters and gated metadata; both supported room fixtures and zero-based clock.",
+    "Missing optional physical fields remain valid; no invented monster HP/activity/species/gaze or actor-node admission restriction. Invalid actor/item/target/stock/cooldown/physical room and Web non-FREE actor contexts reject before payment.",
+    "D213 selected current lock and matching chasing-pointer clear, unrelated chasing pointer preserved, selected pair only through9999ms with intact entities, expiry at10000ms without restoring old lock.",
+    "D227 same-instance actual-node gate, same-node bookkeeping allowance, targeting unchanged, exact expiry without teleport and overlapping copies ending at final absolute expiry rather than adding durations.",
+    "Opaque token clone/foreign runtime rejection; actor/item/monster/maps/state/room/store replacement before commit rejects without debit. Clock callback authority replacement with and without throws rejects. Same-token reentrancy rejects; nested valid different-token payment followed by outer throw leaves exactly the legitimate nested transaction.",
+    "Readonly payment destinations and negative/backward/fractional/unsafe/overflow clocks reject without partial debit. Completed original-token exact retries are immutable and conflicting signatures reject. First fresh-plan duplicate recognition does not charge again.",
+    "Drop/transfer preserve original paid effect and D213 actor movement does not cancel it. Copied monster marker alone cannot inherit private in-process binding.",
+    "Queries and detached validation do not read clocks, mutate state or seed highwater. Exact explicit savedAt required; safe start/expiry boundaries, source/row tamper, future times, duplicate IDs, unknown active actor/item/monster and mismatched active receipt provenance reject. Trusted restore retains absolute remaining interval and requires explicit binding.",
+    "Same-phase reset removes effects and revokes existing pending/completed plans while preserving stock/cooldown/paid receipts."
+  ],
+  "integrationGaps": [
+    "No actual World.trackNode/canTarget consumer: knowledge loss through glow/distraction/current-node/last-known fallback and any per-monster memory gateway remains unverified.",
+    "No actual movement producer consumes the gate: World crossing, direct P7 pushback, same-instance fixture placement and alternate targetable Web node mutation need real-path checks before cost/trail/alarm/event side effects.",
+    "Runtime/catalog/UI, authenticated command/native retry-ledger ordering, privacy-scoped post-ledger events and owner/peer/anonymous/stale projections, and atomic checkpoint consumer validation/binding remain absent from this isolated scope.",
+    "Only canonical state.monsters entities are modeled; alternate representations require a trusted identity bridge. No species restriction, full AI/memory implementation, physical AR splash/gaze or affinity-scaling acceptance is inferred.",
+    "Root P010 and Luna H011 are separate moving lanes. This review grants no deployed source-ID/system verification, Grok acceptance substitute, full-haunt or native certification."
+  ],
+  "routing": {
+    "consultedExistingRecord": "ops/haunt-build/test_runs/roster-resume-20261128/next-routing.json",
+    "actual": "Existing user-assigned independent Sol lane retained; no new delegate/model. Grok remains a separate gate.",
+    "sha256": "a4413e427a2027ca7a7773b5da7df788bd683863081c86b7152f8fed6ee58647"
+  },
+  "disposition": "Keep I011 gated/unavailable. Correct the six reproduced isolated API/validation defects, rerun original and independent probes, then independently verify actual consumer integration. No root polling.",
+  "at": "2026-11-29T00:21:33.187649+00:00",
+  "inputIntegrity": {
+    "authorImplementationHashesMatched": true,
+    "sourceContractHashMatched": true,
+    "allInputsStableBeforeAfter": true,
+    "inputCount": 15,
+    "beforeManifest": "ops/haunt-build/test_runs/sol-i011-review-20261128/inputs-before.json",
+    "afterManifest": "ops/haunt-build/test_runs/sol-i011-review-20261128/inputs-after.json",
+    "changedInputs": [],
+    "hashes": {
+      "ops/haunt-build/reviews/sol-i011-monster-control-source-contract.json": "843788a6631df70cf4a02d4f3e43cb4bbe09988d508fd67b9704c43f1bac7ba8",
+      "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "ops/haunt-build/reviews/luna-monster-control-author.json": "ca5dad9526b55e76158bc229fb1f375b4710188bb8e2083ecc81906a3cf08803",
+      "ops/haunt-build/test_runs/i011-resume-20261128/final.tap": "712eccaf4f887cf34890715b55c2162d3768b8a289a22ce93427ea41013e4df1",
+      "ops/haunt-build/test_runs/i011-resume-20261128/commands.raw.txt": "08c4f3faabf87c1cd1feabdf65cf3a2f8a745a2df20d2b03305cd9ef46e5a474",
+      "ops/haunt-build/test_runs/i011-resume-20261128/sha256.json": "47c08fe1bfd1f4021518811749d8cdc420b9bca67fdb3e0ff675d07bf7c373be",
+      "ops/haunt-build/test_runs/roster-resume-20261128/i011-root-check.tap": "a070c4a6902ddb0a9dda9aaf809ad51c232daa6a948f6e50b9061d91682566df",
+      "ops/haunt-build/test_runs/roster-resume-20261128/next-routing.json": "a4413e427a2027ca7a7773b5da7df788bd683863081c86b7152f8fed6ee58647",
+      "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs": "0dc844a36e4b7e60e30da4b5689d3d2ea80ee373ddbf89a7c7a8efac8e2b5e27",
+      "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.json": "81d3df24037112f0bd7a7761aa48c6ea48170623e1acffff47ff6f1e013cf128",
+      "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs": "5a29e89a5f8152e5527f2204da73d736a973e0ed89779c03bca85c40383abe46",
+      "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "e0c94b6791fb34cfcd304b6b900e907c18611cc456209b953ac5371cdb2998e3",
+      "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "58b73ac791f43f8fa8a0de71412468cd08ace771280a3f2d2c36a6ed08d26c4a",
+      "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c"
+    }
+  },
+  "rawObservations": {
+    "reset-during-prepare": {
+      "result": {
+        "committed": true,
+        "duplicate": false,
+        "receipt": {
+          "commandId": "cmd-1",
+          "signature": "signed-payload-1",
+          "sourceId": "D227",
+          "sourceSha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+          "sourceRowSha256": "99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38",
+          "stateId": "sol-i011",
+          "scenarioId": "isolated-contract",
+          "generation": 1,
+          "runId": "sol-run",
+          "roomId": "minotaur-room-a",
+          "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "roomRevision": 0,
+          "actorId": "a",
+          "itemId": "i",
+          "monsterId": "x",
+          "monsterInstanceId": "sol-i011:monster:x:1",
+          "monsterProvider": "state.monsters",
+          "effectId": "sol-i011:mc:1",
+          "phaseId": "one",
+          "startedAt": 0,
+          "expiresAt": 10000,
+          "readyAt": 30000,
+          "sanityBefore": 100,
+          "sanityAfter": 90,
+          "usesAfter": 1
+        },
+        "event": {
+          "type": "monster-control-item-committed",
+          "actorId": "a",
+          "data": {
+            "sourceId": "D227",
+            "itemId": "i",
+            "monsterId": "x",
+            "effectId": "sol-i011:mc:1",
+            "expiresAt": 10000
+          }
+        }
+      },
+      "sanity": 90,
+      "uses": 1
+    },
+    "repeated-deduplicated-token": {
+      "error": "Monster-control plan was already consumed"
+    },
+    "fresh-replacement-global-poison": {
+      "newMonsterCanMove": false,
+      "unrelatedCanMove": false,
+      "unrelatedCanTarget": false,
+      "unrelatedLosesNode": true
+    },
+    "expired-replacement": {
+      "remainingEffects": 1,
+      "unrelatedCanTarget": false,
+      "unrelatedCanMove": false
+    },
+    "restored-resources-refilled": {
+      "accepted": true,
+      "item": {
+        "id": "i",
+        "typeId": "D227",
+        "owner": "a",
+        "uses": 2,
+        "spent": false,
+        "readyAt": 0
+      },
+      "receipt": {
+        "commandId": "cmd-1",
+        "signature": "signed-payload-1",
+        "sourceId": "D227",
+        "sourceSha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+        "sourceRowSha256": "99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38",
+        "stateId": "sol-i011",
+        "scenarioId": "isolated-contract",
+        "generation": 1,
+        "runId": "sol-run",
+        "roomId": "minotaur-room-a",
+        "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "roomRevision": 0,
+        "actorId": "a",
+        "itemId": "i",
+        "monsterId": "x",
+        "monsterInstanceId": "sol-i011:monster:x:1",
+        "monsterProvider": "state.monsters",
+        "effectId": "sol-i011:mc:1",
+        "phaseId": "one",
+        "startedAt": 0,
+        "expiresAt": 10000,
+        "readyAt": 30000,
+        "sanityBefore": 100,
+        "sanityAfter": 90,
+        "usesAfter": 1
+      }
+    },
+    "unknown-receipt-monster": {
+      "accepted": true
+    },
+    "checkpoint-entity-room-mismatch": {
+      "actor": true,
+      "monster": true
+    },
+    "checkpoint-unspent-zero-stock": {
+      "accepted": true
+    },
+    "phase-cleanup-reuse": {
+      "error": "Invalid monster-control state",
+      "sanity": 90,
+      "uses": 1,
+      "receipts": 1
+    }
+  }
+}

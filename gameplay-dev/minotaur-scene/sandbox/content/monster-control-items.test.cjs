@@ -37,6 +37,37 @@ function request(sourceId = 'D213') {
   return { actorId: 'p1', itemId: 'item-1', target: 'monster:m1', commandId: `cmd-${sourceId}-1`, signature: `sig-${sourceId}-signed` };
 }
 
+test('reset during the first prepare clock revokes its authority before any payment', () => {
+  for (const throws of [false, true]) {
+    const r = rig({ sourceId: 'D227', now: 0 }), req = request('D227');
+    r.onNow(() => { Control.reset(r.rt); if (throws) throw Error('clock failed after reset'); });
+    assert.throws(() => Control.prepare(r.rt, req), /Authority changed|Stale or invalid/);
+    assert.equal(r.state.players.p1.sanity, 100);
+    assert.equal(r.state.items['item-1'].uses, 2);
+    assert.equal(r.state[Control.STORE_KEY], undefined);
+    assert.equal(Control.use(r.rt, req).committed, true);
+  }
+});
+
+test('a fresh token recognizing a paid command remains exact-retryable and reset-bound', () => {
+  const r = rig({ sourceId: 'D227', now: 0 }), req = request('D227');
+  const paid = Control.use(r.rt, req);
+  r.setNow(30000);
+  const token = Control.prepare(r.rt, req), before = JSON.stringify(r.state);
+  for (let n = 0; n < 3; n++) {
+    const reply = Control.commit(r.rt, token, req);
+    assert.equal(reply.duplicate, true);
+    assert.equal(Object.isFrozen(reply.receipt), true);
+    assert.deepEqual(reply.receipt, paid.receipt);
+    assert.equal(JSON.stringify(r.state), before);
+  }
+  assert.throws(() => Control.commit(r.rt, token, { ...req, signature: 'conflict' }), /Paid retry/);
+  Control.reset(r.rt);
+  assert.throws(() => Control.commit(r.rt, token, req), /Paid retry/);
+  assert.equal(r.state.players.p1.sanity, 90);
+  assert.equal(r.state.items['item-1'].uses, 1);
+});
+
 test('D213 and D227 preserve exact DRAFT source rows, hashes and source parameters', () => {
   const rows = fs.readFileSync(sourcePath, 'utf8').split('\n');
   const sourceFile = fs.readFileSync(sourcePath);

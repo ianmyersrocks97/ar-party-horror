@@ -1,0 +1,116 @@
+{
+  "reset-during-prepare": {
+    "result": {
+      "committed": true,
+      "duplicate": false,
+      "receipt": {
+        "commandId": "cmd-1",
+        "signature": "signed-payload-1",
+        "sourceId": "D227",
+        "sourceSha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+        "sourceRowSha256": "99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38",
+        "stateId": "sol-i011",
+        "scenarioId": "isolated-contract",
+        "generation": 1,
+        "runId": "sol-run",
+        "roomId": "minotaur-room-a",
+        "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "roomRevision": 0,
+        "actorId": "a",
+        "itemId": "i",
+        "monsterId": "x",
+        "monsterInstanceId": "sol-i011:monster:x:1",
+        "monsterProvider": "state.monsters",
+        "effectId": "sol-i011:mc:1",
+        "phaseId": "one",
+        "startedAt": 0,
+        "expiresAt": 10000,
+        "readyAt": 30000,
+        "sanityBefore": 100,
+        "sanityAfter": 90,
+        "usesAfter": 1
+      },
+      "event": {
+        "type": "monster-control-item-committed",
+        "actorId": "a",
+        "data": {
+          "sourceId": "D227",
+          "itemId": "i",
+          "monsterId": "x",
+          "effectId": "sol-i011:mc:1",
+          "expiresAt": 10000
+        }
+      }
+    },
+    "sanity": 90,
+    "uses": 1
+  },
+  "repeated-deduplicated-token": {
+    "error": "Monster-control plan was already consumed"
+  },
+  "fresh-replacement-global-poison": {
+    "newMonsterCanMove": false,
+    "unrelatedCanMove": false,
+    "unrelatedCanTarget": false,
+    "unrelatedLosesNode": true
+  },
+  "expired-replacement": {
+    "remainingEffects": 1,
+    "unrelatedCanTarget": false,
+    "unrelatedCanMove": false
+  },
+  "restored-resources-refilled": {
+    "accepted": true,
+    "item": {
+      "id": "i",
+      "typeId": "D227",
+      "owner": "a",
+      "uses": 2,
+      "spent": false,
+      "readyAt": 0
+    },
+    "receipt": {
+      "commandId": "cmd-1",
+      "signature": "signed-payload-1",
+      "sourceId": "D227",
+      "sourceSha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+      "sourceRowSha256": "99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38",
+      "stateId": "sol-i011",
+      "scenarioId": "isolated-contract",
+      "generation": 1,
+      "runId": "sol-run",
+      "roomId": "minotaur-room-a",
+      "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "roomRevision": 0,
+      "actorId": "a",
+      "itemId": "i",
+      "monsterId": "x",
+      "monsterInstanceId": "sol-i011:monster:x:1",
+      "monsterProvider": "state.monsters",
+      "effectId": "sol-i011:mc:1",
+      "phaseId": "one",
+      "startedAt": 0,
+      "expiresAt": 10000,
+      "readyAt": 30000,
+      "sanityBefore": 100,
+      "sanityAfter": 90,
+      "usesAfter": 1
+    }
+  },
+  "unknown-receipt-monster": {
+    "accepted": true
+  },
+  "checkpoint-entity-room-mismatch": {
+    "actor": true,
+    "monster": true
+  },
+  "checkpoint-unspent-zero-stock": {
+    "accepted": true
+  },
+  "phase-cleanup-reuse": {
+    "error": "Invalid monster-control state",
+    "sanity": 90,
+    "uses": 1,
+    "receipts": 1
+  }
+}

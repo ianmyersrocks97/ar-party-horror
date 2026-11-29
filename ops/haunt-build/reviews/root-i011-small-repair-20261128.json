@@ -1,0 +1,105 @@
+{
+  "schema": "haunt-build/root-i011-small-repair/1",
+  "at": "2026-11-29T00:45:55.939139+00:00",
+  "workspace": "C:\\AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "baseCommit": "b9c5ccec3979bfc93903f897874b85afc68a2512",
+  "status": "PARTIAL_REPAIR_FOUR_FINDINGS_REMAIN",
+  "sourceReview": "ops/haunt-build/reviews/sol-i011-review-20261128.json",
+  "sourceContract": {
+    "path": "ops/haunt-build/reviews/sol-i011-monster-control-source-contract.json",
+    "sha256": "843788a6631df70cf4a02d4f3e43cb4bbe09988d508fd67b9704c43f1bac7ba8",
+    "expectedHashMatched": true
+  },
+  "sourceRequirements": {
+    "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+    "sha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+    "D213": {
+      "line": 81,
+      "rowSha256": "b797ba46664c1f884a8186ea837b05bb322388a65cec5a4b9d1f91c3b31ef3e8",
+      "baseUsesPreAffinity": 3,
+      "sanityCost": 10,
+      "durationMs": 10000,
+      "cooldownMs": 20000,
+      "operation": "Current selected monster lock is cleared; only using-actor/monster pair loses knowledge for10s. Pure helper coverage is not actual World knowledge coverage."
+    },
+    "D227": {
+      "line": 108,
+      "rowSha256": "99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38",
+      "baseUsesPreAffinity": 2,
+      "sanityCost": 10,
+      "durationMs": 10000,
+      "cooldownMs": 30000,
+      "operation": "Current selected monster instance cannot change actual nodes for10s; targeting remains permitted. No attack consumer or suppression claim."
+    },
+    "availability": "available=false; PENDING_ROOT_CONSUMER_WIRING"
+  },
+  "resolved": [
+    "I011-SOL-05: capture reset epoch before prepare clock; reject reset callback including throwing path before token/payment",
+    "I011-SOL-06: bind recognized prior paid receipt to fresh token for immutable repeated exact retries, preserving conflict/reset rejection"
+  ],
+  "remaining": [
+    "I011-SOL-01",
+    "I011-SOL-02",
+    "I011-SOL-03",
+    "I011-SOL-04"
+  ],
+  "beforeHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs": "0dc844a36e4b7e60e30da4b5689d3d2ea80ee373ddbf89a7c7a8efac8e2b5e27",
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs": "5a29e89a5f8152e5527f2204da73d736a973e0ed89779c03bca85c40383abe46"
+  },
+  "afterHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs": "59f3e0b2306aa5586cc72ed118d6bcdb28258c9b03e864332e24b0f6aaa82cc7",
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs": "9cf38613b2072e2facf89f1636905d68a849088d040cb129e8dea9d73144d9ed"
+  },
+  "tests": [
+    {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "tests": 13,
+        "pass": 13,
+        "fail": 0
+      },
+      "logSha256": "ce79cda74d795c9edbe1461d9eca565e8c3942a5c2509ba420e15eaaff8aeb80"
+    },
+    {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "ops/haunt-build/test_runs/hi-followup-20261128/i011-contract-probes.cjs"
+      ],
+      "exitCode": 1,
+      "counts": {
+        "tests": 50,
+        "pass": 43,
+        "fail": 7
+      },
+      "logSha256": "d732ca3c41fe57c1828eb4367afa413785f725ad260d9ec9c637e31b7f997320"
+    }
+  ],
+  "expectedRemainingFailingProbes": [
+    33,
+    34,
+    37,
+    38,
+    47,
+    48,
+    50
+  ],
+  "evidencePolicy": "Original Sol probes copied to root-owned same-depth directory before rerunning; sealed original evidence preserved. Raw failing TAP retained verbatim.",
+  "acceptance": {
+    "wholeModule": false,
+    "runtimeConsumers": false,
+    "grok": false,
+    "wholeHaunt": false,
+    "deployment": false
+  },
+  "next": "Transfer substantive lifecycle/checkpoint findings01..04 to exclusive Terra lane; root serializes integration. D213/D227 stay unavailable."
+}

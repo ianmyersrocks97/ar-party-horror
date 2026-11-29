@@ -1,0 +1,23 @@
+{
+  "at": "2026-11-29T00:13:20.085317+00:00",
+  "root": "C:\\AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "d9e3bb53a808a27c9b6a1ee9d55f6d2c44502ddf",
+  "hashes": {
+    "ops/haunt-build/reviews/sol-i011-monster-control-source-contract.json": "843788a6631df70cf4a02d4f3e43cb4bbe09988d508fd67b9704c43f1bac7ba8",
+    "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "ops/haunt-build/reviews/luna-monster-control-author.json": "ca5dad9526b55e76158bc229fb1f375b4710188bb8e2083ecc81906a3cf08803",
+    "ops/haunt-build/test_runs/i011-resume-20261128/final.tap": "712eccaf4f887cf34890715b55c2162d3768b8a289a22ce93427ea41013e4df1",
+    "ops/haunt-build/test_runs/i011-resume-20261128/commands.raw.txt": "08c4f3faabf87c1cd1feabdf65cf3a2f8a745a2df20d2b03305cd9ef46e5a474",
+    "ops/haunt-build/test_runs/i011-resume-20261128/sha256.json": "47c08fe1bfd1f4021518811749d8cdc420b9bca67fdb3e0ff675d07bf7c373be",
+    "ops/haunt-build/test_runs/roster-resume-20261128/i011-root-check.tap": "a070c4a6902ddb0a9dda9aaf809ad51c232daa6a948f6e50b9061d91682566df",
+    "ops/haunt-build/test_runs/roster-resume-20261128/next-routing.json": "a4413e427a2027ca7a7773b5da7df788bd683863081c86b7152f8fed6ee58647",
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs": "0dc844a36e4b7e60e30da4b5689d3d2ea80ee373ddbf89a7c7a8efac8e2b5e27",
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.json": "81d3df24037112f0bd7a7761aa48c6ea48170623e1acffff47ff6f1e013cf128",
+    "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs": "5a29e89a5f8152e5527f2204da73d736a973e0ed89779c03bca85c40383abe46",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "e0c94b6791fb34cfcd304b6b900e907c18611cc456209b953ac5371cdb2998e3",
+    "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "58b73ac791f43f8fa8a0de71412468cd08ace771280a3f2d2c36a6ed08d26c4a",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c"
+  }
+}

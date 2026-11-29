@@ -1,0 +1,492 @@
+TAP version 13
+# Subtest: zero-based clock, optional physical fields, exact payment and expiry in both rooms
+ok 1 - zero-based clock, optional physical fields, exact payment and expiry in both rooms
+  ---
+  duration_ms: 15.0139
+  type: 'test'
+  ...
+# Subtest: D213 rejects absent lock and preserves unrelated chasing pointer
+ok 2 - D213 rejects absent lock and preserves unrelated chasing pointer
+  ---
+  duration_ms: 2.2747
+  type: 'test'
+  ...
+# Subtest: opaque token rejects clones and foreign runtime without consuming original authority
+ok 3 - opaque token rejects clones and foreign runtime without consuming original authority
+  ---
+  duration_ms: 2.4715
+  type: 'test'
+  ...
+# Subtest: replaced actor between prepare and commit rejects no additional payment
+ok 4 - replaced actor between prepare and commit rejects no additional payment
+  ---
+  duration_ms: 1.0283
+  type: 'test'
+  ...
+# Subtest: clock callback replaces actor and throws: no module payment
+ok 5 - clock callback replaces actor and throws: no module payment
+  ---
+  duration_ms: 1.132
+  type: 'test'
+  ...
+# Subtest: replaced item between prepare and commit rejects no additional payment
+ok 6 - replaced item between prepare and commit rejects no additional payment
+  ---
+  duration_ms: 1.0035
+  type: 'test'
+  ...
+# Subtest: clock callback replaces item and throws: no module payment
+ok 7 - clock callback replaces item and throws: no module payment
+  ---
+  duration_ms: 0.8334
+  type: 'test'
+  ...
+# Subtest: replaced monster between prepare and commit rejects no additional payment
+ok 8 - replaced monster between prepare and commit rejects no additional payment
+  ---
+  duration_ms: 0.7922
+  type: 'test'
+  ...
+# Subtest: clock callback replaces monster and throws: no module payment
+ok 9 - clock callback replaces monster and throws: no module payment
+  ---
+  duration_ms: 0.9844
+  type: 'test'
+  ...
+# Subtest: replaced players between prepare and commit rejects no additional payment
+ok 10 - replaced players between prepare and commit rejects no additional payment
+  ---
+  duration_ms: 0.6938
+  type: 'test'
+  ...
+# Subtest: clock callback replaces players and throws: no module payment
+ok 11 - clock callback replaces players and throws: no module payment
+  ---
+  duration_ms: 0.6367
+  type: 'test'
+  ...
+# Subtest: replaced items between prepare and commit rejects no additional payment
+ok 12 - replaced items between prepare and commit rejects no additional payment
+  ---
+  duration_ms: 0.7006
+  type: 'test'
+  ...
+# Subtest: clock callback replaces items and throws: no module payment
+ok 13 - clock callback replaces items and throws: no module payment
+  ---
+  duration_ms: 0.7249
+  type: 'test'
+  ...
+# Subtest: replaced monsters between prepare and commit rejects no additional payment
+ok 14 - replaced monsters between prepare and commit rejects no additional payment
+  ---
+  duration_ms: 0.8516
+  type: 'test'
+  ...
+# Subtest: clock callback replaces monsters and throws: no module payment
+ok 15 - clock callback replaces monsters and throws: no module payment
+  ---
+  duration_ms: 0.5927
+  type: 'test'
+  ...
+# Subtest: replaced state between prepare and commit rejects no additional payment
+ok 16 - replaced state between prepare and commit rejects no additional payment
+  ---
+  duration_ms: 0.4026
+  type: 'test'
+  ...
+# Subtest: clock callback replaces state and throws: no module payment
+ok 17 - clock callback replaces state and throws: no module payment
+  ---
+  duration_ms: 0.6045
+  type: 'test'
+  ...
+# Subtest: replaced room between prepare and commit rejects no additional payment
+ok 18 - replaced room between prepare and commit rejects no additional payment
+  ---
+  duration_ms: 1.0536
+  type: 'test'
+  ...
+# Subtest: clock callback replaces room and throws: no module payment
+ok 19 - clock callback replaces room and throws: no module payment
+  ---
+  duration_ms: 0.8098
+  type: 'test'
+  ...
+# Subtest: replaced store between prepare and commit rejects no additional payment
+ok 20 - replaced store between prepare and commit rejects no additional payment
+  ---
+  duration_ms: 1.0361
+  type: 'test'
+  ...
+# Subtest: clock callback replaces store and throws: no module payment
+ok 21 - clock callback replaces store and throws: no module payment
+  ---
+  duration_ms: 1.1371
+  type: 'test'
+  ...
+# Subtest: clock callback reset during prepare revokes in-flight authority
+not ok 22 - clock callback reset during prepare revokes in-flight authority
+  ---
+  duration_ms: 2.3949
+  type: 'test'
+  location: 'C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-i011-review-20261128\\contract-probes.cjs:103:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    reset inside prepare clock must prevent later debit
+    
+    90 !== 100
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 100
+  actual: 90
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\AR-Party-Horror\ops\haunt-build\test_runs\sol-i011-review-20261128\contract-probes.cjs:107:5)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: clock callback reset during commit rejects no payment
+ok 23 - clock callback reset during commit rejects no payment
+  ---
+  duration_ms: 0.8051
+  type: 'test'
+  ...
+# Subtest: reentrant same token rejects and outer commit pays exactly once
+ok 24 - reentrant same token rejects and outer commit pays exactly once
+  ---
+  duration_ms: 1.4155
+  type: 'test'
+  ...
+# Subtest: reentrant different token payment survives throwing outer callback without second debit
+ok 25 - reentrant different token payment survives throwing outer callback without second debit
+  ---
+  duration_ms: 1.7789
+  type: 'test'
+  ...
+# Subtest: invalid negative, backward, fractional, unsafe and overflowing clocks reject before payment
+ok 26 - invalid negative, backward, fractional, unsafe and overflowing clocks reject before payment
+  ---
+  duration_ms: 5.8065
+  type: 'test'
+  ...
+# Subtest: readonly payment fields reject atomically
+ok 27 - readonly payment fields reject atomically
+  ---
+  duration_ms: 7.1412
+  type: 'test'
+  ...
+# Subtest: paid token exact retries are immutable and mismatching signature rejects
+ok 28 - paid token exact retries are immutable and mismatching signature rejects
+  ---
+  duration_ms: 1.6962
+  type: 'test'
+  ...
+# Subtest: fresh plan duplicate command after cooldown returns old receipt with no new debit
+ok 29 - fresh plan duplicate command after cooldown returns old receipt with no new debit
+  ---
+  duration_ms: 3.22
+  type: 'test'
+  ...
+# Subtest: token that recognized prior paid command remains exact-retryable
+not ok 30 - token that recognized prior paid command remains exact-retryable
+  ---
+  duration_ms: 2.9064
+  type: 'test'
+  location: 'C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-i011-review-20261128\\contract-probes.cjs:153:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\AR-Party-Horror\ops\haunt-build\test_runs\sol-i011-review-20261128\contract-probes.cjs:157:60)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: paid effects survive item drop/transfer and D213 actor movement
+ok 31 - paid effects survive item drop/transfer and D213 actor movement
+  ---
+  duration_ms: 4.5048
+  type: 'test'
+  ...
+# Subtest: same-ID cloned marker does not inherit paid monster effect
+ok 32 - same-ID cloned marker does not inherit paid monster effect
+  ---
+  duration_ms: 1.6764
+  type: 'test'
+  ...
+# Subtest: fresh same-ID monster replacement must not suppress unrelated targets or nodes
+not ok 33 - fresh same-ID monster replacement must not suppress unrelated targets or nodes
+  ---
+  duration_ms: 2.1579
+  type: 'test'
+  location: 'C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-i011-review-20261128\\contract-probes.cjs:172:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\AR-Party-Horror\ops\haunt-build\test_runs\sol-i011-review-20261128\contract-probes.cjs:175:5)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: expired replaced monster record does not permanently block unrelated queries
+not ok 34 - expired replaced monster record does not permanently block unrelated queries
+  ---
+  duration_ms: 1.8645
+  type: 'test'
+  location: 'C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-i011-review-20261128\\contract-probes.cjs:177:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\AR-Party-Horror\ops\haunt-build\test_runs\sol-i011-review-20261128\contract-probes.cjs:180:5)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: pure queries and checkpoint validation never read clock, mutate state, or advance clock highwater
+ok 35 - pure queries and checkpoint validation never read clock, mutate state, or advance clock highwater
+  ---
+  duration_ms: 2.9372
+  type: 'test'
+  ...
+# Subtest: savedAt exact start/expiry, source tamper, duplicate IDs, missing receipt reject without side effects
+ok 36 - savedAt exact start/expiry, source tamper, duplicate IDs, missing receipt reject without side effects
+  ---
+  duration_ms: 3.1497
+  type: 'test'
+  ...
+# Subtest: saved resource refill and cooldown erasure must fail paid receipt consistency
+not ok 37 - saved resource refill and cooldown erasure must fail paid receipt consistency
+  ---
+  duration_ms: 2.0422
+  type: 'test'
+  location: 'C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-i011-review-20261128\\contract-probes.cjs:198:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\AR-Party-Horror\ops\haunt-build\test_runs\sol-i011-review-20261128\contract-probes.cjs:201:5)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: historical paid receipt must reject an unknown monster ID
+not ok 38 - historical paid receipt must reject an unknown monster ID
+  ---
+  duration_ms: 1.467
+  type: 'test'
+  location: 'C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-i011-review-20261128\\contract-probes.cjs:203:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\AR-Party-Horror\ops\haunt-build\test_runs\sol-i011-review-20261128\contract-probes.cjs:205:101)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: detached restored effects need trusted binding; exact remaining interval survives restore
+ok 39 - detached restored effects need trusted binding; exact remaining interval survives restore
+  ---
+  duration_ms: 2.1039
+  type: 'test'
+  ...
+# Subtest: reset preserves resources/history and revokes existing pending and completed plans
+ok 40 - reset preserves resources/history and revokes existing pending and completed plans
+  ---
+  duration_ms: 1.6441
+  type: 'test'
+  ...
+# Subtest: overlapping copies pin until last absolute expiry without adding durations
+ok 41 - overlapping copies pin until last absolute expiry without adding durations
+  ---
+  duration_ms: 2.6978
+  type: 'test'
+  ...
+# Subtest: actor/item/target admission matrix rejects invalid contexts without mutation
+ok 42 - actor/item/target admission matrix rejects invalid contexts without mutation
+  ---
+  duration_ms: 3.121
+  type: 'test'
+  ...
+# Subtest: optional monster HP, activity, species, gaze, and actor node are not invented admission limits
+ok 43 - optional monster HP, activity, species, gaze, and actor node are not invented admission limits
+  ---
+  duration_ms: 1.4042
+  type: 'test'
+  ...
+# Subtest: all callback authority replacements without throws reject at prepare and commit
+ok 44 - all callback authority replacements without throws reject at prepare and commit
+  ---
+  duration_ms: 7.6157
+  type: 'test'
+  ...
+# Subtest: prepare callbacks that throw, including reset, cannot produce a token or payment
+ok 45 - prepare callbacks that throw, including reset, cannot produce a token or payment
+  ---
+  duration_ms: 0.6423
+  type: 'test'
+  ...
+# Subtest: effect provenance rejects unknown actor, item, monster, mismatched paid receipt and future times
+ok 46 - effect provenance rejects unknown actor, item, monster, mismatched paid receipt and future times
+  ---
+  duration_ms: 2.2923
+  type: 'test'
+  ...
+# Subtest: checkpoint actor and monster physical room mismatches must reject
+not ok 47 - checkpoint actor and monster physical room mismatches must reject
+  ---
+  duration_ms: 2.5826
+  type: 'test'
+  location: 'C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-i011-review-20261128\\contract-probes.cjs:272:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\AR-Party-Horror\ops\haunt-build\test_runs\sol-i011-review-20261128\contract-probes.cjs:278:53)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: zero-stock checkpoint cannot remain unspent against its paid receipt
+not ok 48 - zero-stock checkpoint cannot remain unspent against its paid receipt
+  ---
+  duration_ms: 2.6245
+  type: 'test'
+  location: 'C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-i011-review-20261128\\contract-probes.cjs:280:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\AR-Party-Horror\ops\haunt-build\test_runs\sol-i011-review-20261128\contract-probes.cjs:285:57)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: Web actor FREE rule is enforced before payment without inventing a provider bridge
+ok 49 - Web actor FREE rule is enforced before payment without inventing a provider bridge
+  ---
+  duration_ms: 1.8081
+  type: 'test'
+  ...
+# Subtest: phase cleanup preserves paid history without preventing eligible later-phase use
+not ok 50 - phase cleanup preserves paid history without preventing eligible later-phase use
+  ---
+  duration_ms: 1.4806
+  type: 'test'
+  location: 'C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-i011-review-20261128\\contract-probes.cjs:295:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    retained old receipts must not invalidate the new phase store
+    + actual - expected
+    
+    + undefined
+    - true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\AR-Party-Horror\ops\haunt-build\test_runs\sol-i011-review-20261128\contract-probes.cjs:301:5)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+1..50
+# tests 50
+# suites 0
+# pass 41
+# fail 9
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 211.7664

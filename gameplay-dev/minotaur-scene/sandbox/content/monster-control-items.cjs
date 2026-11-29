@@ -289,15 +289,16 @@ function captureMatches(capture, rt, { requireStore = true } = {}) {
 function prepare(rt, { actorId, itemId, target } = {}) {
   const selection = collect(rt, actorId, itemId, target);
   const capture = snapshotCapture(rt, selection);
+  const resetVersion = RESET.get(rt) || 0;
   let now;
   try { now = rawNow(rt); }
-  catch (error) { if (!captureMatches(capture, rt)) fail('Authority changed during prepare clock callback'); throw error; }
-  if (!captureMatches(capture, rt) || !clockAccept(rt, rt.state, now, true)) fail('Stale or invalid prepare context');
+  catch (error) { if ((RESET.get(rt) || 0) !== resetVersion || !captureMatches(capture, rt)) fail('Authority changed during prepare clock callback'); throw error; }
+  if ((RESET.get(rt) || 0) !== resetVersion || !captureMatches(capture, rt) || !clockAccept(rt, rt.state, now, true)) fail('Stale or invalid prepare context');
   if (selection.store !== undefined && !validStore(selection.store, context(rt, true), now)) fail('Invalid active monster-control state');
   if (selection.item.readyAt !== undefined && selection.item.readyAt > now) fail('Item cooling down');
   if (selection.actor.sanity < selection.definition.sanityCost) fail('Insufficient Sanity');
   const token = Object.freeze(Object.create(null));
-  PLANS.set(token, { ...selection, capture, runtime: rt, preparedAt: now, resetVersion: RESET.get(rt) || 0, used: false });
+  PLANS.set(token, { ...selection, capture, runtime: rt, preparedAt: now, resetVersion, used: false });
   return token;
 }
 
@@ -341,6 +342,9 @@ function commit(rt, token, request = {}) {
   if (priorReceipt) {
     if (priorReceipt.signature !== request.signature || priorReceipt.sourceId !== definition.id
       || priorReceipt.actorId !== actor.id || priorReceipt.itemId !== item.id || priorReceipt.monsterId !== monster.id) fail('Paid command ID conflicts with an existing receipt');
+    auth.completed = priorReceipt;
+    auth.commandId = request.commandId;
+    auth.signature = request.signature;
     return response(priorReceipt, true);
   }
   if (now < (item.readyAt || 0) || !actorAllowed(state, actor.id) || actor.sanity < definition.sanityCost

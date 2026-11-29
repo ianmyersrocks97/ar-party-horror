@@ -1,0 +1,18 @@
+{
+  "rootVerification": {
+    "root": "C:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "1f13b903d912b698f173365ef4f6685bcb8cbc7c"
+  },
+  "commands": [
+    "node --test --test-reporter=tap gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs",
+    "node --test --test-reporter=tap ops/haunt-build/test_runs/sol-i011-review-20261128/contract-probes.cjs"
+  ],
+  "inputHashesBeforeAfter": "15/15 unchanged",
+  "onlyWrittenPaths": [
+    "ops/haunt-build/reviews/sol-i011-review-20261128.json",
+    "ops/haunt-build/test_runs/sol-i011-review-20261128/*"
+  ],
+  "rawLogEncoding": "PowerShell redirection retained raw TAP as UTF-16LE with BOM",
+  "qa": "Report JSON parsed, six findings map exactly to nine failing probes; original suite11/11, probes41/50."
+}

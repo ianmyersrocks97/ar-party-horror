@@ -1,0 +1,12 @@
+{
+  "ops/haunt-build/test_runs/sol-i011-review-20261128/commands.json": "c24e81d080c3aa0533913909faedf8c26c14280900e5474c64f9b5bf620b2cc1",
+  "ops/haunt-build/test_runs/sol-i011-review-20261128/contract-probes.cjs": "f1b1de32267230a9944070efd7159b3410d01614a4482d65a4b03e628fdbaecf",
+  "ops/haunt-build/test_runs/sol-i011-review-20261128/contract-probes.exit.txt": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04",
+  "ops/haunt-build/test_runs/sol-i011-review-20261128/contract-probes.tap": "5a0246f02ce06f72a6cb01496e3fcb0ed0744df1fc52b30d05c1200c5e010b38",
+  "ops/haunt-build/test_runs/sol-i011-review-20261128/inputs-after.json": "fe0bc1e2932757f28391f4b9b8c9382b4485c10fc6ff80642f00c32232b64717",
+  "ops/haunt-build/test_runs/sol-i011-review-20261128/inputs-before.json": "65f33632d72f53da84734680989a2ce82894c2fb1abff4cb22357ec43a25cc4d",
+  "ops/haunt-build/test_runs/sol-i011-review-20261128/observations.json": "83935bb96b604b0b807c3d37465802c9c80f05e86bd8b83efa6dbe347d6e1122",
+  "ops/haunt-build/test_runs/sol-i011-review-20261128/original-tests.exit.txt": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+  "ops/haunt-build/test_runs/sol-i011-review-20261128/original-tests.tap": "cffd4f773c4ae9f3636a06913756e0e777121350e71e8e288e48577bcb206a52",
+  "ops/haunt-build/reviews/sol-i011-review-20261128.json": "57e53ed5bc8e5cc4f42482699806a0f38156b8b7566aa9a92d1c54475ab62630"
+}
