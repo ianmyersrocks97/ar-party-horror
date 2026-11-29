@@ -1,0 +1,18 @@
+{
+  "commit": "ef0fc21f8d44f3f9545f5771043e9d40a48eff46",
+  "candidateManifest": "ops/haunt-build/test_runs/p010-root-repair-20261128/recheck-candidate-v2.json",
+  "committedBytesMatchTestedHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs": true,
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs": true,
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": true,
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": true,
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": true,
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs": true,
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json": true
+  },
+  "serverTests": 998,
+  "passed": 998,
+  "failed": 0,
+  "formalAcceptance": false,
+  "review": "Fresh Sol pending; Grok ENV_BLOCKED"
+}

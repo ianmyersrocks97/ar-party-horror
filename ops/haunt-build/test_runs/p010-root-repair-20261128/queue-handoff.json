@@ -1,0 +1,62 @@
+{
+  "at": "2026-11-29T00:37:57.957269+00:00",
+  "jobs": [
+    {
+      "id": "AUTO-f9f9c385780dbe31e2d3",
+      "revision": "257473055517e40c6eba802010cd02fdda0e7255361e55b5be924443a57580c8",
+      "state": "REVIEW",
+      "owner": null,
+      "lease_until": null,
+      "reason": "Gated repaired server candidate committed ef0fc21f8d44f3f9545f5771043e9d40a48eff46;99 focused and998 stable server tests pass. Fresh Sol residual recheck active; no Grok/whole-P91/public activation."
+    },
+    {
+      "id": "H-011-pharaoh-fire-contact",
+      "revision": "6f04f174942e47edd6aa656ffdc593b4edf026faeb70c3b97b82874be64b328b",
+      "state": "IMPLEMENTING",
+      "owner": "luna:H011-fire-20261128",
+      "lease_until": 1795914477.939814,
+      "reason": "Dispatch Luna to four exclusive new paths from exact Sol contract. No shared runtime modifications."
+    },
+    {
+      "id": "I-011-monster-control",
+      "revision": "b6f6d5e2192ce0b987e110a03c4fe2002c7c86b2b27547cffd95b2f03872f4da",
+      "state": "REVIEW",
+      "owner": null,
+      "lease_until": null,
+      "reason": "Actual T3 Luna completion delivered and executedModel gpt-6-luna verified; three owned file hashes match author report, root reran11/11. Independent Sol source review next; Grok ENV_BLOCKED; no source promotion or consumers."
+    }
+  ],
+  "workers": [
+    {
+      "role": "Luna H011 author",
+      "model": "gpt-6-luna",
+      "taskId": "node:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3Ac63a5d73-96c4-492d-8e12-3b809c19a7c6",
+      "task": "finale:H8-02 isolated current-fire contact",
+      "stallDeadlineUtc": "2026-11-29T01:30:00Z",
+      "resume": "Completion signal only; do not poll. One launcher diagnosis after stall deadline."
+    },
+    {
+      "role": "Sol I011 contract review",
+      "model": "gpt-6.1-sol",
+      "taskId": "node:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3Aaf99f52c-933f-48f2-a958-9fd5c182d7d8",
+      "task": "item_rule:D213,item_rule:D227",
+      "stallDeadlineUtc": "2026-11-29T01:30:00Z",
+      "resume": "Completion signal only; do not poll. One launcher diagnosis after stall deadline."
+    },
+    {
+      "role": "Sol P010 residual recheck",
+      "model": "gpt-6.1-sol",
+      "taskId": "node:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3A04e219ea-ecea-45ca-a000-ad14b54fba88",
+      "task": "P010 minimal shared status markers and rejected-first-input watermark persistence",
+      "stallDeadlineUtc": "2026-11-29T01:30:00Z",
+      "resume": "Completion signal only; do not poll. One launcher diagnosis after stall deadline."
+    }
+  ],
+  "nextTasks": [
+    "Consume fresh Sol P010 residual review for committed ef0fc21; repair only reproduced remaining findings, preserving source module and gate. No current review acceptance claim.",
+    "Consume Luna H011 completion; verify exact source/file hashes, run scoped tests and dispatch fresh Sol contract review. Isolated3-fire producer does not imply full H8-02 playability.",
+    "Consume Sol I011 review; resolve reproduced module findings before root-serialized World consumers for D213/D227. Avoid generic double charging and cover every actual node/knowledge producer.",
+    "After bounded P010 source contract passes, implement native target chooser/progress/release and actual current-epoch HTTP/390px/reload paths; phase receipt archive remains required before campaign phase integration.",
+    "Continue precise remaining H/I/P source reconciliation within capacity; no blanket all-IDs-blocked or full-game-complete claim."
+  ]
+}
