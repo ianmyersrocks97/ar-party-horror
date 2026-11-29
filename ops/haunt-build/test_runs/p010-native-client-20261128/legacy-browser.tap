@@ -1,0 +1,118 @@
+TAP version 13
+# Subtest: Programmer T1/T2 phone and Night Owl compatibility: minotaur-room-a
+ok 1 - Programmer T1/T2 phone and Night Owl compatibility: minotaur-room-a
+  ---
+  duration_ms: 4405.8374
+  type: 'test'
+  ...
+# Subtest: Programmer T1/T2 phone and Night Owl compatibility: minotaur-room-b
+ok 2 - Programmer T1/T2 phone and Night Owl compatibility: minotaur-room-b
+  ---
+  duration_ms: 4322.9499
+  type: 'test'
+  ...
+# Subtest: Hunter tier 1 phone lifecycle: minotaur-room-a
+ok 3 - Hunter tier 1 phone lifecycle: minotaur-room-a
+  ---
+  duration_ms: 3749.7588
+  type: 'test'
+  ...
+# Subtest: Hunter tier 2 phone lifecycle: minotaur-room-a
+ok 4 - Hunter tier 2 phone lifecycle: minotaur-room-a
+  ---
+  duration_ms: 3751.8399
+  type: 'test'
+  ...
+# Subtest: Hunter tier 1 phone lifecycle: minotaur-room-b
+ok 5 - Hunter tier 1 phone lifecycle: minotaur-room-b
+  ---
+  duration_ms: 3741.1452
+  type: 'test'
+  ...
+# Subtest: Hunter tier 2 phone lifecycle: minotaur-room-b
+ok 6 - Hunter tier 2 phone lifecycle: minotaur-room-b
+  ---
+  duration_ms: 3738.6502
+  type: 'test'
+  ...
+# Subtest: Thick Skin warning remains private through phone lifecycle: minotaur-room-a
+ok 7 - Thick Skin warning remains private through phone lifecycle: minotaur-room-a
+  ---
+  duration_ms: 4063.18
+  type: 'test'
+  ...
+# Subtest: Thick Skin warning remains private through phone lifecycle: minotaur-room-b
+ok 8 - Thick Skin warning remains private through phone lifecycle: minotaur-room-b
+  ---
+  duration_ms: 4116.263
+  type: 'test'
+  ...
+# Subtest: Scenario limits and ordinary Moult start: minotaur-room-a
+ok 9 - Scenario limits and ordinary Moult start: minotaur-room-a
+  ---
+  duration_ms: 1185.3128
+  type: 'test'
+  ...
+# Subtest: Scenario limits and ordinary Moult start: minotaur-room-b
+ok 10 - Scenario limits and ordinary Moult start: minotaur-room-b
+  ---
+  duration_ms: 1151.8965
+  type: 'test'
+  ...
+# Subtest: Spatial items phone paths and privacy: minotaur-room-a
+ok 11 - Spatial items phone paths and privacy: minotaur-room-a
+  ---
+  duration_ms: 12394.1884
+  type: 'test'
+  ...
+# Subtest: Spatial items phone paths and privacy: minotaur-room-b
+ok 12 - Spatial items phone paths and privacy: minotaur-room-b
+  ---
+  duration_ms: 12540.2799
+  type: 'test'
+  ...
+# Subtest: I008 player support phone path minotaur-room-a
+ok 13 - I008 player support phone path minotaur-room-a
+  ---
+  duration_ms: 34818.3341
+  type: 'test'
+  ...
+# Subtest: I008 player support phone path minotaur-room-b
+ok 14 - I008 player support phone path minotaur-room-b
+  ---
+  duration_ms: 34277.1386
+  type: 'test'
+  ...
+# Subtest: Fisherman T1 phone path: minotaur-room-a
+ok 15 - Fisherman T1 phone path: minotaur-room-a
+  ---
+  duration_ms: 5272.5433
+  type: 'test'
+  ...
+# Subtest: Fisherman T2 phone path: minotaur-room-b
+ok 16 - Fisherman T2 phone path: minotaur-room-b
+  ---
+  duration_ms: 5378.4426
+  type: 'test'
+  ...
+# Subtest: Queen vent paid native hold D02: minotaur-room-a
+ok 17 - Queen vent paid native hold D02: minotaur-room-a
+  ---
+  duration_ms: 9329.4081
+  type: 'test'
+  ...
+# Subtest: Queen vent paid native hold D23: minotaur-room-b
+ok 18 - Queen vent paid native hold D23: minotaur-room-b
+  ---
+  duration_ms: 10216.4128
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 158871.1008

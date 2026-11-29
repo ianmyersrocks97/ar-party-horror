@@ -518,7 +518,7 @@ function publicSnapshot(rt, state, viewerId) {
     return true;
   });
   if (viewerId && state.players?.[viewerId]) {
-    if (rt.state.professionFaithLeader) state.players[viewerId].faithLeader = require('./profession-faith-leader-runtime.cjs').snapshot(rt, viewerId);
+    if (rt.state.professionFaithLeader || rt.state.players[viewerId].classId === 'profession-91') state.players[viewerId].faithLeader = require('./profession-faith-leader-runtime.cjs').snapshot(rt, viewerId);
     if (rt.state.scenarioId === 'H6-01.dracula') state.players[viewerId].draculaMirror = require('./dracula-mirror-runtime.cjs').snapshot(rt, viewerId);
     if (rt.state.scenarioId === 'H3-01.the-queen') state.players[viewerId].queenVent = require('./queen-vent-runtime.cjs').snapshot(rt, viewerId);
     state.players[viewerId].cleanse = Cleanse.snapshot(rt, viewerId);

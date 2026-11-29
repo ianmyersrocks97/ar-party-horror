@@ -58,6 +58,36 @@ function sourceRow(line) {
   return fs.readFileSync('gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md', 'utf8').split(/\r?\n/)[line - 1];
 }
 
+test('real HTTP UUID identities complete care and preserve canonical receipt validation', () => {
+  for (const room of Room.layouts) {
+    const r = rig({ room, tier: 3 });
+    const ids = [1, 2, 3, 4].map(n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`);
+    const [stateId, actorId, targetId, holdId] = ids;
+    Faith.reset(r.rt);
+    r.state.id = stateId;
+    r.state.players = {
+      [actorId]: { ...r.state.players.leader, id: actorId },
+      [targetId]: { ...r.state.players.teammate, id: targetId, sanity: 95 }
+    };
+    delete r.state.professionFaithLeader;
+    assert.equal(Faith.setup(r.rt), true);
+    const { hold, token } = r.startHold({ actorId, targetId, holdId });
+    for (const at of [2000, 3000, 4000]) {
+      r.setNow(at); hold.lastAt = at;
+      assert.equal(Faith.observe(r.rt, token), true);
+    }
+    const paid = Faith.confirm(r.rt, token);
+    assert.equal(paid.committed, true);
+    assert.equal(paid.receipt.commandId.length, 161);
+    assert.equal(r.state.players[targetId].sanity, 100);
+    assert.equal(Faith.snapshot(r.rt, actorId).results[0].sanityRestored, 5);
+    assert.equal(Faith.validateState(r.rt, r.state.professionFaithLeader, 4000), true);
+    const corrupt = structuredClone(r.state.professionFaithLeader);
+    corrupt.receipts[0].commandId += 'x';
+    assert.equal(Faith.validateState(r.rt, corrupt, 4000), false);
+  }
+});
+
 test('P91 facts and locked provenance match exact UTF-8 source rows', () => {
   assert.equal(Faith.definitionValid(), true);
   assert.equal(Faith.DATA.sourceStatus, 'USER_LOCKED_2026-11-10');

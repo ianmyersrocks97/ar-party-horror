@@ -1,0 +1,504 @@
+{
+  "schema": "haunt-build/sol-p010-runtime-recheck-v2/1",
+  "at": "2026-11-29T00:41:40.238Z",
+  "reviewer": {
+    "provider": "codex",
+    "model": "gpt-6.1-sol",
+    "role": "fresh independent bounded review sub-agent",
+    "grokSubstitute": false
+  },
+  "verdict": "PASS_BOUNDED_SOURCE_CONTRACT_RECHECK_GATED_FOUNDATION",
+  "findings": [],
+  "actionableDefects": [],
+  "workspace": {
+    "root": "C:/AR-Party-Horror",
+    "actualCwdAtEntry": "C:\\AR-Party-Horror",
+    "actualCwdAtSeal": "C:\\AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "headAtEntry": "1f13b903d912b698f173365ef4f6685bcb8cbc7c",
+    "headAtSeal": "b9c5ccec3979bfc93903f897874b85afc68a2512",
+    "identityVerifiedBeforeReadingOrWriting": true,
+    "candidateIdentity": "Frozen exact seven-file SHA256 manifest, not mutable branch HEAD",
+    "noWorktreeOrBranchSwitch": true
+  },
+  "candidate": {
+    "manifest": "ops/haunt-build/test_runs/p010-root-repair-20261128/recheck-candidate-v2.json",
+    "manifestSha256": "9b49e4cd526ec11e9aeb327d17c97ad2530a1c8580cc1ece262912640328defb",
+    "hashesBefore": {
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs": "129cda1dbdf261b2c7149e2bd51059f8533bf8d4ae636396d9102efd2f762893",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs": "d24615b3bf1f8ea1cc93a68ec7a12cfe823d1178f554dd7fb6222f82a98bc7c0",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "ce794e0d6951a4fd3e252100f1dbef1dc6fbe590553caf45582bcdf9a2fc3924",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "dae275ecc55ccad2316910ee43273981544b54adcc85f40daad57e42bf087146",
+      "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "d2d556f97c1f1c4f381a85dc8b41f02302c61f508647e245d438e67a3f4e52ab",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs": "e1f4edc8ffd7b52a5fb0ee612bfc52b0ee83d310b91bc433eac53ed96b4fcce0",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json": "5bb932eee4a75ac18e51bc85b14e880045c24574e405e0b61b887e268b674bf7"
+    },
+    "hashesAfter": {
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs": "129cda1dbdf261b2c7149e2bd51059f8533bf8d4ae636396d9102efd2f762893",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs": "d24615b3bf1f8ea1cc93a68ec7a12cfe823d1178f554dd7fb6222f82a98bc7c0",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "ce794e0d6951a4fd3e252100f1dbef1dc6fbe590553caf45582bcdf9a2fc3924",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "dae275ecc55ccad2316910ee43273981544b54adcc85f40daad57e42bf087146",
+      "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "d2d556f97c1f1c4f381a85dc8b41f02302c61f508647e245d438e67a3f4e52ab",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs": "e1f4edc8ffd7b52a5fb0ee612bfc52b0ee83d310b91bc433eac53ed96b4fcce0",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json": "5bb932eee4a75ac18e51bc85b14e880045c24574e405e0b61b887e268b674bf7"
+    },
+    "exactManifestMatchedBeforeAndAfter": true,
+    "sourceModuleUnchanged": true
+  },
+  "sourceContract": {
+    "sourceContract": "ops/haunt-build/reviews/sol-p010-faith-leader-source-contract.json",
+    "consumerContract": "ops/haunt-build/reviews/terra-faith-leader-consumer-contract.json",
+    "master": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "masterSha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "row": 1081,
+    "rowSha256": "73bf77df239d2fbfea5aff8e7aacf4df99920006356dd4f676f34efb941bb7ae",
+    "mechanic": "Distinct teammate, continuous 3000ms native hold, T1/T2/T3 +10/+20/+30 Sanity; T3 clears exactly one current fear OR curse, never panic. No HP change, self/party heal, source-invented resource cost, budget or cooldown. Connected downed recipient eligible.",
+    "provenance": "Master1197/1198 retain explicit USER-LOCKED profession mechanic approval and checked movement-speed condition. Historical shared-faith label question is not a cancellation of the source row.",
+    "policy": "Same resolved authoritative room/frame/anchor, living/FREE connected actor, World-before-Cleanse selection, heal-only if none eligible and 1500ms exclusive native lease are documented implementation policies; no physical AR claim."
+  },
+  "remainingFindingRecheck": {
+    "P010-SOL-RECHECK-R1": {
+      "status": "CLOSED_BOUNDED",
+      "location": "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs:480",
+      "observed": "Recipient-own full records survive. Unrelated/anonymous World player statuses expose curse/panic only with exactly subjectType,subjectId,type. Fear remains absent before/after native T3 care. Public World anchor/room records retain full data. Projection does not mutate authoritative records. T3 clears exactly one fear, preserves remaining curse/panic, heals 40->70; actor and recipient receive private results; anonymous/peer receive no private receipt, clear result or provenance.",
+      "clientCompatibility": "Actual unchanged app.mjs cleanseItemRule offers player:b for D08/D72/D92 on real runtime snapshots. Existing committed HTTP/current-epoch status-cleanse tests pass unchanged.",
+      "visibilityBoundary": "Public curse/panic eligibility and its disappearance are intentionally observable; no concealment claim."
+    },
+    "P010-SOL-RECHECK-R2": {
+      "status": "CLOSED_BOUNDED",
+      "locations": [
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs:224",
+        "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs:12"
+      ],
+      "observed": "Both first Module.setup failure and pre-install construction-clock failure consume input with no source ledger, installed actor hold, accepted begin signature, receipt, heal or clear. Checkpoint.pack/validate/unpack plus disk Checkpoint.save/load/rejoin preserve private floor even after live native watermark deletion. Consumed seq1 is rejected on the original probe; expanded seq3 cases reject seq1/2/3 with fresh hold/command IDs in both rooms, then seq4 completes once for +10. No module ledger or paid provenance is fabricated by restore. Recipient and unrelated actor holds/stats remain intact through failed begin; restore correctly drops all native holds.",
+      "validation": "16 malformed watermark-only cases reject in validate and unpack: zero, negative, fractional, unsafe, string/null sequence, unknown actor, empty/array/null watermarks, wrong version, extra key, invented completion, malformed invented source ledger, non-array completions, forbidden key.",
+      "trustBoundary": "Checkpoint validation establishes saved JSON consistency, not cryptographic authenticity or unsaved crash durability."
+    }
+  },
+  "originalFourRecheck": {
+    "P010-SOL-R1": "CLOSED_BOUNDED by exact minimal shared-marker policy and recipient privacy described above; unchanged cleanse compatibility passes.",
+    "P010-SOL-R2": "CLOSED_BOUNDED. Ledger replacement, begin signature deletion/alteration, watermark deletion/rollback/forward mutation and watermark container replacement reject before payment with zero heal/clear/receipt. Swept 35 confirm clock injection indices. Throwing outer Map.set leaves fully bound saveable begin/confirm provenance and one receipt; lost-response retry and restore never double heal. Completed receipt/provenance tampering rejects; historic current Sanity may differ.",
+    "P010-SOL-R3": "PASS. Actual native authenticated begin/renew/confirm completes Room.validateRoom-approved differing-role same-anchor aliases in both room fixtures. Distinct positions, foreign room/frame, disconnected target and invalid actor reject.",
+    "P010-SOL-R4": "PASS. Semantic rejection preserves existing actor/recipient holds and other leader completion. Setup/begin/clock failure removes provisional actor hold; unaccepted confirm cannot pay, fresh input works. Expanded failed-first-input cases preserve unrelated actors and recipient holds and restore input authority."
+  },
+  "validation": {
+    "focused": {
+      "label": "focused",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs"
+      ],
+      "cwd": "C:/AR-Party-Horror",
+      "startedAt": "2026-11-29T00:38:29.223Z",
+      "finishedAt": "2026-11-29T00:38:33.247Z",
+      "exitCode": 0,
+      "error": null,
+      "counts": {
+        "tests": 99,
+        "pass": 99,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "log": "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/focused.tap",
+      "sha256": "ba657012b565bdd3946a91c540cf59316b2632875048718fd04e0138e323022d",
+      "interpretation": "Independently executed unchanged affected suite: 99 passed, 0 failed; includes original 17 cleanse tests and their owned ephemeral port0 HTTP servers."
+    },
+    "independentNative": {
+      "recheck": {
+        "label": "recheck-probes",
+        "command": [
+          "C:\\Program Files\\nodejs\\node.exe",
+          "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/recheck-probes.cjs"
+        ],
+        "cwd": "C:/AR-Party-Horror",
+        "startedAt": "2026-11-29T00:39:50.596Z",
+        "finishedAt": "2026-11-29T00:39:53.606Z",
+        "exitCode": 0,
+        "error": null,
+        "counts": {},
+        "log": "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/recheck-probes.log",
+        "sha256": "40b550276700a737f4ff0a762fdf42790d46dfa4943d141904d009121b06eaa6",
+        "probeCount": 30,
+        "passed": 30,
+        "results": "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/recheck-results.json"
+      },
+      "supplemental": {
+        "label": "v2-probes",
+        "command": [
+          "C:\\Program Files\\nodejs\\node.exe",
+          "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/v2-probes.cjs"
+        ],
+        "cwd": "C:/AR-Party-Horror",
+        "startedAt": "2026-11-29T00:38:28.650Z",
+        "finishedAt": "2026-11-29T00:38:29.222Z",
+        "exitCode": 0,
+        "error": null,
+        "counts": {},
+        "log": "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/v2-probes.log",
+        "sha256": "5e72556b389be9fcbe8d78b397caef5ab7a832e473eb462dc3fdf437afba7853",
+        "probeCount": 5,
+        "passed": 5,
+        "results": "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/v2-results.json"
+      },
+      "totalPassed": 35
+    },
+    "originalExactProbes": {
+      "label": "original-probes",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/original-probes.cjs"
+      ],
+      "cwd": "C:/AR-Party-Horror",
+      "startedAt": "2026-11-29T00:38:24.805Z",
+      "finishedAt": "2026-11-29T00:38:25.730Z",
+      "exitCode": 1,
+      "error": null,
+      "counts": {},
+      "log": "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/original-probes.log",
+      "sha256": "c4360f2ad3c68759c70230023ce25fd271719186c094f0bbfa0f6954c0bde26d",
+      "probeCount": 14,
+      "observationsPreserved": 14,
+      "expectedObsoleteFailures": [
+        {
+          "name": "canonical same-anchor alias through real native command",
+          "error": "Error: Pastoral Care hold lapsed; start a new hold\n    at fail (C:\\AR-Party-Horror\\gameplay-dev\\minotaur-scene\\sandbox\\content\\profession-faith-leader.cjs:19:33)\n    at Object.begin (C:\\AR-Party-Horror\\gameplay-dev\\minotaur-scene\\sandbox\\content\\profession-faith-leader.cjs:299:67)\n    at C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-p010-runtime-recheck-v2-20261128\\original-probes.cjs:82:26\n    at probe (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-p010-runtime-recheck-v2-20261128\\original-probes.cjs:24:26)\n    at Object.<anonymous> (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-p010-runtime-recheck-v2-20261128\\original-probes.cjs:68:3)\n    at Module._compile (node:internal/modules/cjs/loader:1872:14)\n    at Object..js (node:internal/modules/cjs/loader:2003:10)\n    at Module.load (node:internal/modules/cjs/loader:1594:32)\n    at Module._load (node:internal/modules/cjs/loader:1396:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)"
+        },
+        {
+          "name": "raw World player statuses disclose recipient affliction and clear to peer and anonymous snapshots",
+          "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(before.every(view => view.statuses.some(s => s.subjectId === 'b' && s.type === 'fear')))\n\n    at C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-p010-runtime-recheck-v2-20261128\\original-probes.cjs:154:12\n    at probe (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-p010-runtime-recheck-v2-20261128\\original-probes.cjs:24:26)\n    at Object.<anonymous> (C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-p010-runtime-recheck-v2-20261128\\original-probes.cjs:150:3)\n    at Module._compile (node:internal/modules/cjs/loader:1872:14)\n    at Object..js (node:internal/modules/cjs/loader:2003:10)\n    at Module.load (node:internal/modules/cjs/loader:1594:32)\n    at Module._load (node:internal/modules/cjs/loader:1396:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47"
+        }
+      ],
+      "interpretation": "Manifest path only adapted. Two prior obsolete assertions retained: old private fear disclosure is now absent; old alias probe overwrites the newly accepted native hold with a synthetic direct-module hold and correctly lapses. The adapted independent native probes separately verify the corrected contracts. This exit1 is not a new candidate defect."
+    },
+    "rootFocused": {
+      "result": "ops/haunt-build/test_runs/p010-root-repair-20261128/repaired-v2-focused-final-result.json",
+      "resultSha256": "8ba1d7cdea8724507d9cb7396d664b27c8c2ae4e7ae8086a8c2623499bc91c85",
+      "reportedCounts": {
+        "tests": 99,
+        "pass": 99,
+        "fail": 0
+      },
+      "interpretation": "Root 99/99 corroborated by independent same unchanged 99-test execution."
+    },
+    "rootBroaderRegression": {
+      "adopted": true,
+      "result": "ops/haunt-build/test_runs/p010-root-repair-20261128/server-regression-v2-result.json",
+      "resultSha256": "20bae5a64bec2c4d31fc4f7a4ee305f30adc95cb20ba6c799d3030783f041a96",
+      "log": "ops/haunt-build/test_runs/p010-root-repair-20261128/server-regression-v2.tap",
+      "logSha256": "191a5af4634e7460f7172cce011ad823bb2474bdeafe688edeb0e48820539800",
+      "baseline": "ops/haunt-build/test_runs/p010-root-repair-20261128/candidate-v2-before.json",
+      "baselineSha256": "5f425f6f850766bd211cd5cf29a53504da70f64efcd3a6997112c5a2de187bd2",
+      "independentlyVerifiedSourceCount": 194,
+      "independentSourceChanges": [],
+      "actualCounts": {
+        "tests": 998,
+        "pass": 998,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "resultDetails": {
+        "command": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "--test-concurrency=1",
+          "gameplay-dev/minotaur-scene/bridge.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/burn-haunt.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/campaign-integration.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/campaign-lifecycle.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/dressing/catalog-api.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/dressing/placement-api.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/dressing/scheduler.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/item-effects.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/item-progression-repair.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/lifecycle.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/player-support-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/profession-event-hooks.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/profession-information-integration.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/profession-information.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/profession-reg3.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/profession-reg4.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/profession-reg5.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/profession-warning-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/progression-batch2.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-consumer.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/repair.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/roster-compatibility.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/roster.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/spatial-items-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/tribute-rounds.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/ward-integration.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/ward-items.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/world-effects.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/world-integration.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/contract.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/http.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/portability.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/storage.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/terra-cycle1.test.cjs"
+        ],
+        "cwd": "C:\\AR-Party-Horror",
+        "startedAt": "2026-11-29T00:34:27.847011+00:00",
+        "finishedAt": "2026-11-29T00:36:10.035542+00:00",
+        "exitCode": 0,
+        "counts": {
+          "tests": 998,
+          "pass": 998,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0
+        },
+        "logSha256": "191a5af4634e7460f7172cce011ad823bb2474bdeafe688edeb0e48820539800",
+        "changedDuringRun": [],
+        "passed": true,
+        "scope": "Server regression after four P010 contract repairs; no H011 active-author, browser or physical device coverage."
+      },
+      "interpretation": "Adopted only as completed root-run server regression evidence with exact source and raw-log hashes verified; independently reran the affected 99-test subset, not the unrelated giant suite."
+    },
+    "allActualTestCommands": [
+      {
+        "label": "original-probes",
+        "command": [
+          "C:\\Program Files\\nodejs\\node.exe",
+          "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/original-probes.cjs"
+        ],
+        "cwd": "C:/AR-Party-Horror",
+        "startedAt": "2026-11-29T00:38:24.805Z",
+        "finishedAt": "2026-11-29T00:38:25.730Z",
+        "exitCode": 1,
+        "error": null,
+        "counts": {},
+        "log": "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/original-probes.log",
+        "sha256": "c4360f2ad3c68759c70230023ce25fd271719186c094f0bbfa0f6954c0bde26d"
+      },
+      {
+        "label": "recheck-probes",
+        "command": [
+          "C:\\Program Files\\nodejs\\node.exe",
+          "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/recheck-probes.cjs"
+        ],
+        "cwd": "C:/AR-Party-Horror",
+        "startedAt": "2026-11-29T00:38:25.733Z",
+        "finishedAt": "2026-11-29T00:38:28.650Z",
+        "exitCode": 1,
+        "error": null,
+        "counts": {},
+        "log": "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/recheck-probes.log",
+        "sha256": "92cd6a3daebefd007e9763ecfd6ff6f69564f2d480483a2d376ff8e68d969648"
+      },
+      {
+        "label": "v2-probes",
+        "command": [
+          "C:\\Program Files\\nodejs\\node.exe",
+          "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/v2-probes.cjs"
+        ],
+        "cwd": "C:/AR-Party-Horror",
+        "startedAt": "2026-11-29T00:38:28.650Z",
+        "finishedAt": "2026-11-29T00:38:29.222Z",
+        "exitCode": 0,
+        "error": null,
+        "counts": {},
+        "log": "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/v2-probes.log",
+        "sha256": "5e72556b389be9fcbe8d78b397caef5ab7a832e473eb462dc3fdf437afba7853"
+      },
+      {
+        "label": "focused",
+        "command": [
+          "C:\\Program Files\\nodejs\\node.exe",
+          "--test",
+          "--test-reporter=tap",
+          "--test-concurrency=1",
+          "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs",
+          "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs"
+        ],
+        "cwd": "C:/AR-Party-Horror",
+        "startedAt": "2026-11-29T00:38:29.223Z",
+        "finishedAt": "2026-11-29T00:38:33.247Z",
+        "exitCode": 0,
+        "error": null,
+        "counts": {
+          "tests": 99,
+          "pass": 99,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0
+        },
+        "log": "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/focused.tap",
+        "sha256": "ba657012b565bdd3946a91c540cf59316b2632875048718fd04e0138e323022d"
+      },
+      {
+        "label": "recheck-probes",
+        "command": [
+          "C:\\Program Files\\nodejs\\node.exe",
+          "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/recheck-probes.cjs"
+        ],
+        "cwd": "C:/AR-Party-Horror",
+        "startedAt": "2026-11-29T00:39:06.868Z",
+        "finishedAt": "2026-11-29T00:39:10.028Z",
+        "exitCode": 1,
+        "error": null,
+        "counts": {},
+        "log": "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/recheck-probes.log",
+        "sha256": "894b015fad405fb14c7319e76152aa4947c2b2bc4d7e939d9dc13fea9521af7d"
+      },
+      {
+        "label": "recheck-probes",
+        "command": [
+          "C:\\Program Files\\nodejs\\node.exe",
+          "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/recheck-probes.cjs"
+        ],
+        "cwd": "C:/AR-Party-Horror",
+        "startedAt": "2026-11-29T00:39:33.802Z",
+        "finishedAt": "2026-11-29T00:39:37.116Z",
+        "exitCode": 1,
+        "error": null,
+        "counts": {},
+        "log": "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/recheck-probes.log",
+        "sha256": "2b4c6b912226e79734a0d3aee5fcf879fb6b9e5839a5a0065e36fe6fe50407d2"
+      },
+      {
+        "label": "recheck-probes",
+        "command": [
+          "C:\\Program Files\\nodejs\\node.exe",
+          "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/recheck-probes.cjs"
+        ],
+        "cwd": "C:/AR-Party-Horror",
+        "startedAt": "2026-11-29T00:39:50.596Z",
+        "finishedAt": "2026-11-29T00:39:53.606Z",
+        "exitCode": 0,
+        "error": null,
+        "counts": {},
+        "log": "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/recheck-probes.log",
+        "sha256": "40b550276700a737f4ff0a762fdf42790d46dfa4943d141904d009121b06eaa6"
+      }
+    ],
+    "adaptiveProbeCorrections": {
+      "preservedLogs": [
+        "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/initial-recheck-probes.log",
+        "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/routing-correction-recheck-probes.log",
+        "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/empty-own-result-correction-recheck-probes.log"
+      ],
+      "explanation": "Added assertions initially assumed poison/infection and room curse used World rather than their existing Cleanse route; corrected to filter each store and seeded an explicit World room projection fixture. A peer may receive its own empty unavailable faithLeader result object; corrected to require empty own results while excluding actor/recipient private results. No candidate changes. Intermediate outputs and commands retained; final 30/30 passes."
+    }
+  },
+  "phaseHistoryArchive": {
+    "status": "EXPLICIT_FUTURE_CAMPAIGN_DEPENDENCY",
+    "observed": "Manual phase changes after first incomplete begin or paid completion still reject checkpoint context; existing receipt history is retained. Reproduced both cases in the independent recheck. Current DEV_FINALE/STOP/current-phase save behavior is bounded, not campaign acceptance.",
+    "requiredFutureContract": "Archive completed per-phase receipts/provenance while preserving run retry and monotonic input authority; revoke active gestures and permit current phase setup/checkpoint. Never silently delete committed history or invent ability budget."
+  },
+  "preservation": {
+    "before": "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/before.json",
+    "beforeSha256": "52c96b6d48fed865b00dbc1dae8d9022fcd2cbe217cab32d91c254535b8ca65d",
+    "after": "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/after.json",
+    "afterSha256": "5be44825ebbc65a6be74670a81746b6bc19514878f2b00dfc539fba6befd3e54",
+    "exactTrackedAndCandidateSourceHashCount": 227,
+    "changedPaths": [],
+    "sourceManifestSha256": "1fbc989e1530fcd260d5e60dcb0dcc45d5756cdfd03de2fa1da165e6f9e21b27",
+    "candidateSourceAndSharedTrackedHostPhoneUnchanged": true
+  },
+  "scope": {
+    "productionP91Present": false,
+    "fixture": "Explicit temporary in-process C.professions row only; genuine profile/progression commands and primitive with explicitly selected unpublished tier fixture, then real ContentRuntime.command for behavior. Restored fixture in finally. No production catalog/tier activation.",
+    "writes": [
+      "ops/haunt-build/reviews/sol-p010-runtime-recheck-v2-20261128.json",
+      "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/"
+    ],
+    "servers": "Only existing unchanged tests create and close owned ephemeral port0 servers; reviewer launched no persistent server.",
+    "noGameplayQueueCommitDeploymentSubagentOrBranchEdits": true,
+    "noWaitingOrPolling": true,
+    "excludedClaims": [
+      "Grok acceptance",
+      "whole P91",
+      "whole roster",
+      "P91 publication",
+      "browser/390px acceptance",
+      "physical phone/AR touch",
+      "campaign phase integration",
+      "deployment/live release"
+    ]
+  },
+  "artifacts": {
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/adaptations.json": "2a0a02c5f12fe03c564322f5c94eed75015ac24aca0ef64b024a54c805fb5892",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/adopted-root-server-regression-result.json": "20bae5a64bec2c4d31fc4f7a4ee305f30adc95cb20ba6c799d3030783f041a96",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/adopted-root-server-regression.tap": "191a5af4634e7460f7172cce011ad823bb2474bdeafe688edeb0e48820539800",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/adopted-root-source-before.json": "5f425f6f850766bd211cd5cf29a53504da70f64efcd3a6997112c5a2de187bd2",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/after.json": "5be44825ebbc65a6be74670a81746b6bc19514878f2b00dfc539fba6befd3e54",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/before.json": "52c96b6d48fed865b00dbc1dae8d9022fcd2cbe217cab32d91c254535b8ca65d",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/commands.json": "528c3dbc33968ed75eb50034a5f6b702af047280933c56ff8e32e3daa9a12937",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/disk-minotaur-room-a-construction-clock/content/checkpoints/1f37ab3e-76c5-4cb8-9f9e-22cfd5f1c8b2.json": "4a23897714845cbae768e7bb4665c682a2db63ac6c581bcd2185b29b80558ad8",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/disk-minotaur-room-a-setup-throw/content/checkpoints/2fafe69a-2f7e-4029-bb22-990f94ca85d2.json": "f9f775cb9859c840aab1704304c0a81b93ed9393bd572381f311c63d26fa95e4",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/disk-minotaur-room-b-construction-clock/content/checkpoints/7d47ca98-bc9e-4caf-ab95-6327b99edfeb.json": "476174f4dc95325e8279c831480806fbdc53dab9a7c265d8c8bf95831d196b33",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/disk-minotaur-room-b-setup-throw/content/checkpoints/bb8e2502-8455-47a5-a1f8-f1df69296516.json": "66fd3278cc1dc3d3d56cd0497d3c803233e57c138d21d7608bdf32f994fe7567",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/empty-own-result-correction-recheck-probes.log": "2b4c6b912226e79734a0d3aee5fcf879fb6b9e5839a5a0065e36fe6fe50407d2",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/empty-own-result-correction-recheck-results.json": "5b1c04b4641d46d14bb67d1f71bf715f3c3b18a442cb1407f2afd0d453fb4d25",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/first-setup-watermark-observations.json": "0850428346ae2b3151ba4d4e4c3826e9fa12438d8a061de041f6094a3f65d8f7",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/focused.tap": "ba657012b565bdd3946a91c540cf59316b2632875048718fd04e0138e323022d",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/harness.cjs": "e8c580d346b22a5a33f16c6172d73cf961c1e42f6d778a1ea3b972bd571bcac5",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/initial-commands.json": "ad9480ce19c78b066e1a18e61bb510b0532ba2d64bcc545032784bd5edc81062",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/initial-recheck-probes.log": "92cd6a3daebefd007e9763ecfd6ff6f69564f2d480483a2d376ff8e68d969648",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/initial-recheck-results.json": "7ce7b35b3b520a01611bf91236881f3c1c0fb621866d4c327bdb961072549473",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/original-probes.cjs": "e1d73749b7d01f1d65d88c0e4a025b1c92e3f65366102a706816a2b5a4145471",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/original-probes.log": "c4360f2ad3c68759c70230023ce25fd271719186c094f0bbfa0f6954c0bde26d",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/prepare.cjs": "2c0e813ab1807f6859348bfccd312d02acdcd52b84362a06c8485546e26cd3d5",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/probe-results.json": "0cd76a26917afa46b138487118806678c75ec165380039eea5c92e46bafe66ce",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/recheck-probes.cjs": "9a85ba367742e6511cdcdba20156aec2f34133efadd3b077ec529b1ae86ede9b",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/recheck-probes.log": "40b550276700a737f4ff0a762fdf42790d46dfa4943d141904d009121b06eaa6",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/recheck-results.json": "7d2e32d7fed3d0f7d524e93cfef73a4d8c64d04cc9b09a9e5e26826db93af382",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/routing-correction-recheck-probes.log": "894b015fad405fb14c7319e76152aa4947c2b2bc4d7e939d9dc13fea9521af7d",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/routing-correction-recheck-results.json": "e361f9630a33ad870f2cb65b136197741a668a42176a88adac6fe7ec980e0254",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/run-checks.cjs": "2927ee76451cdccac709f6d07dace7d7a1e7856969bea075ea40892ebb2b1fb4",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/seal.cjs": "4364c43d1af22ef3d878a46bcf51e36a09ef8a6dc2cf14dc3d95babf82927aa4",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/v2-probes.cjs": "d61dc9547a5d0d70e49e940f985d905fbaa02f80e604b9f8167e6c611542e376",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/v2-probes.log": "5e72556b389be9fcbe8d78b397caef5ab7a832e473eb462dc3fdf437afba7853",
+    "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/v2-results.json": "8d83cce3a7b74bdea1257d826d512461e5c4dc2eb4cf37cbc66c87682924f8ca"
+  }
+}

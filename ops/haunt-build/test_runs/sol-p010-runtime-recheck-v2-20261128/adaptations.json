@@ -1,0 +1,4 @@
+{
+  "originalProbes": "Only frozen manifest path changed; obsolete disclosure and direct-module alias assertions preserved with expected failures.",
+  "recheckProbes": "Copy then update only compatibility policy from simulated to implemented, and add corrected watermark lifecycle/tamper assertions. Original prior evidence is read-only and remains preserved."
+}

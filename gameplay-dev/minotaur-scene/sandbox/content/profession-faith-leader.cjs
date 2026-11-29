@@ -195,7 +195,9 @@ function validateLedger(value, ctx, savedAt) {
       || !Number.isFinite(receipt.sanityAfter) || receipt.sanityAfter !== Math.min(100, receipt.sanityBefore + receipt.sourceDelta)
       || !Number.isFinite(receipt.sanityRestored) || receipt.sanityRestored !== receipt.sanityAfter - receipt.sanityBefore
       || ![null, 'fear', 'curse'].includes(receipt.clearedType) || receipt.tier !== 3 && receipt.clearedType !== null
-      || !text(receipt.commandId) || receipt.commandId !== commandId(ctx, receipt.actorId, receipt.targetId, receipt.holdId, receipt.seq)
+      // This composite contains several individually bounded IDs; real UUIDs
+      // already produce 161 characters. Validate its exact canonical value.
+      || receipt.commandId !== commandId(ctx, receipt.actorId, receipt.targetId, receipt.holdId, receipt.seq)
       || ids.has(receipt.commandId) || !ctx.state.players?.[receipt.actorId] || !ctx.state.players?.[receipt.targetId]) return false;
     ids.add(receipt.commandId);
   }

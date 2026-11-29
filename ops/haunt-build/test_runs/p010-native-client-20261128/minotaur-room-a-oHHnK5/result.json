@@ -1,0 +1,12 @@
+{
+  "roomId": "minotaur-room-a",
+  "viewport": 390,
+  "physicalPhone": false,
+  "sourceTier": 3,
+  "nativeKeyboardAndPointer": true,
+  "paidReceipts": 2,
+  "reloadInputSequence": 3,
+  "priorSequence": 2,
+  "privacy": "actor/recipient/peer/anonymous/stale epoch checked",
+  "errors": []
+}

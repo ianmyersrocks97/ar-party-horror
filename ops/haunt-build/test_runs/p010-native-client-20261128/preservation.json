@@ -1,0 +1,44 @@
+{
+  "checkedAt": "2026-11-29T01:18:49.061181+00:00",
+  "protectedPreexistingFilesChecked": 71,
+  "changedProtectedFiles": [],
+  "sourceManifestSha256": "1fbc989e1530fcd260d5e60dcb0dcc45d5756cdfd03de2fa1da165e6f9e21b27",
+  "frozenBaseline": {
+    "path": "ops/haunt-build/test_runs/baseline-MCiRgE/summary.json",
+    "sha256": "4b54abe38f9d8910bff133402991f3b12b526334e7e0ecce75efdd7176ef7c60",
+    "tests": 308,
+    "scope": "Historical frozen baseline, not rerun or full roster proof"
+  },
+  "native": {
+    "path": "C:/haunt-work/native-p2",
+    "commit": "d5ce628b1924e0d5ecc94392dc68d9f2301bc9d5",
+    "clean": true
+  },
+  "professionSource": {
+    "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "rows": [
+      {
+        "line": 1081,
+        "rowSha256": "73bf77df239d2fbfea5aff8e7aacf4df99920006356dd4f676f34efb941bb7ae",
+        "text": "| 91. Faith Leader | **Pastoral Care** \u2014 hold on a teammate for 3s to restore +10 Sanity to them (you counsel them through the fear). | **Pastoral Care** \u2014 hold on a teammate for 3s to restore +20 Sanity to them. | **Pastoral Care** \u2014 hold on a teammate for 3s to restore +30 Sanity and clear one fear or curse on them. | A Sanity healer with hands, not items: the Faith Leader is the party's walking medicine cabinet for fear. |"
+      },
+      {
+        "line": 1197,
+        "rowSha256": "193cef08ad5aca4d3ab0b1dff2dd66774a71f4b4baa6355ab649d00779ec506c",
+        "text": "37. **All 300 passives USER-LOCKED 2026-11-10 (approved, conditional on no movement/player-speed buffs \u2014 verified, see lock 38).** Karen's base purse passive was already user-locked. The CEO structure is REPLACED (see \u00a761 note 2026-11-10) \u2014 the old salary-list version no longer stands."
+      },
+      {
+        "line": 1198,
+        "rowSha256": "3521be51f809a2bef003d888bdd9ff301624bc1e4f41c8bf92741c7bb246255e",
+        "text": "38. **Movement-speed ban conversions (2026-11-09, user-locked):** Barista, Mailman, Actor, Foster Parent converted to item-use speed \u2014 see combat file \u00a714 conversion table. Delivery Driver Shortcut reviewed and kept (a node jump, not a speed buff); its silent-move question stays open (see lock 18). Base channel times, interrupt rules, and use-speed stacking are DRAFT in combat file \u00a76.5. **VERIFICATION 2026-11-10 (approval condition checked):** grep across all 300 passives for move/speed/sprint/walk/faster/slower/quick found NO passive that buffs movement or player speed. Delivery Driver Shortcut and Plumber vent travel are node jumps (instant relocation), not speed buffs \u2014 already reviewed and kept (combat \u00a714). Basement Boy \"Sanity drain slower\" is a Sanity-drain rate; Nurse \"recovers faster\" is a recovery rate; dodge bonuses (Physical Therapist, Gamer, Roofer) are dodge chance, not movement. No conversions were needed \u2014 the condition is met."
+      }
+    ],
+    "historicalLabelNote": {
+      "line": 1194,
+      "rowSha256": "c08c98a2fd3a9722c60afe4abe6ced26783b4e42fa8f7a2038e9a7e3e112dcea",
+      "interpretation": "Historical question about one generic Faith Leader label is documentary context. Keep the existing canonical shared profession; do not split or block the source-defined mechanics."
+    }
+  },
+  "productionGate": "Metadata availableTiers[] unchanged, productioncatalogP91 absent; scoped catalog fixture only in ephemeral test process"
+}

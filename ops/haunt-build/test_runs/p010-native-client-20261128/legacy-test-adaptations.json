@@ -1,0 +1,50 @@
+[
+  {
+    "path": "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.browser.test.cjs",
+    "sourceSha256": "acfdb1d8c6453882e86d023c0ebb81c04899324900c5a4426d5d2662e8cb5cf8",
+    "executedSha256": "4a9006d24554334ea395684197025fb8fc71a383f0f8665c3d3c4f0502eaf826",
+    "adaptation": "Fixed evidence path prefix only"
+  },
+  {
+    "path": "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.browser.test.cjs",
+    "sourceSha256": "85a216732fc48421f835b977d03de2df87590b46478a1a09b54f07a0dfc6d207",
+    "executedSha256": "3660c64af40eb30db46ebd47c1c7bcfb7273667a3d0e630958c968dbdeeacbbe",
+    "adaptation": "Fixed evidence path prefix only"
+  },
+  {
+    "path": "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.browser.test.cjs",
+    "sourceSha256": "c25f41d84dbeb25205ed6a912a2bc8a7ff012293846c1fdb15254547db15e10d",
+    "executedSha256": "aef93ab03043120c2b58612a950365196338498cd1cea411eb0ad594e5d65ebb",
+    "adaptation": "Fixed evidence path prefix only"
+  },
+  {
+    "path": "gameplay-dev/minotaur-scene/sandbox/content/scenario-limits.browser.test.cjs",
+    "sourceSha256": "e4edf2218c9361888062fb3570fd744969233686c45a4b6bfcbf7a1d527344ac",
+    "executedSha256": "836c2335e31da183a958d60e1d6af39bce4fc0086f6eaf86d12cf68239f63b61",
+    "adaptation": "Fixed evidence path prefix only"
+  },
+  {
+    "path": "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.browser.test.cjs",
+    "sourceSha256": "4a824bda78e9b63259e34d5d45f0d76a0b8cbe64f04fb88900f567889ecd9d4a",
+    "executedSha256": "1894fa5f956754730f8951cee1bb509c73efc6607d46c7489de4e69def443463",
+    "adaptation": "Fixed evidence path prefix only"
+  },
+  {
+    "path": "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.browser.test.cjs",
+    "sourceSha256": "b96b536cfff9ab8c1d60dd35e35d6598857ed610aa92493b5c41cadc68456b4e",
+    "executedSha256": "6fb2bf3cc6c48297daa92f49d298296f30bc10e46d8326abdf30e8550b6d0455",
+    "adaptation": "Fixed evidence path prefix only"
+  },
+  {
+    "path": "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.browser.test.cjs",
+    "sourceSha256": "4a1fda190f2e32ded31035aa2bd3030f79b2787c64c5297e9f2ac8f66261d10d",
+    "executedSha256": "f8dc755944269cf9542d2aa254d29651d4b26c5263a02cd7393233b33ccc3d8e",
+    "adaptation": "Fixed evidence path prefix only"
+  },
+  {
+    "path": "gameplay-dev/minotaur-scene/sandbox/content/queen-vent.browser.test.cjs",
+    "sourceSha256": "05ebfb7292f9a8b128647f4e2b4d586a1270b4bdae69e2d41d7e1249cf82dcec",
+    "executedSha256": "67210fa8837f207adfefbcc012488718cd580f4ea1e78b4a477ebb4890a899a4",
+    "adaptation": "Fixed evidence path prefix only"
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs": "129cda1dbdf261b2c7149e2bd51059f8533bf8d4ae636396d9102efd2f762893",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs": "d24615b3bf1f8ea1cc93a68ec7a12cfe823d1178f554dd7fb6222f82a98bc7c0",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-controls.mjs": "ee264fcca5e5d17c9d4d1b044d2a3e0aa85212d3fd92131bc1c632dca41bb9bc",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-controls.test.cjs": "3970075752ef9dcfd29e557b9152027345a0e191028a1a53f608b04413149c82",
+  "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "dae275ecc55ccad2316910ee43273981544b54adcc85f40daad57e42bf087146",
+  "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "2f5e042435702ba70e6f8b0c81b29db8e6ac442869627674dae4aeb0d29e60ad",
+  "gameplay-dev/minotaur-scene/sandbox/content/index.html": "b286f01c1a32458d7da114c5ac4d11747c2f22bf9589f967d977622b475070fa",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs": "e1f4edc8ffd7b52a5fb0ee612bfc52b0ee83d310b91bc433eac53ed96b4fcce0",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json": "5bb932eee4a75ac18e51bc85b14e880045c24574e405e0b61b887e268b674bf7",
+  "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "ce794e0d6951a4fd3e252100f1dbef1dc6fbe590553caf45582bcdf9a2fc3924",
+  "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "d2d556f97c1f1c4f381a85dc8b41f02302c61f508647e245d438e67a3f4e52ab",
+  "gameplay-dev/minotaur-scene/server.cjs": "7991a5ea9ff3cf424109b314a28fe72ab18f9f57ef9ce6619dadef5d976bfac3"
+}

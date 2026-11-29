@@ -1,0 +1,16 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=1",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.browser.test.cjs"
+  ],
+  "exitCode": 0,
+  "counts": {
+    "tests": 2,
+    "pass": 2,
+    "fail": 0
+  },
+  "sha256": "0b1fdb84ccba2780362676c05e605193a00863b8d70b7b846acda2ea2d4b2dfb"
+}

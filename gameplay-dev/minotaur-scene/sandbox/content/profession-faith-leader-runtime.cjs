@@ -63,6 +63,13 @@ function inputCommitted(rt, actorId, seq) {
   guards.get(rt)?.input(actorId, seq);
 }
 
+// The authenticated resume route starts a new connection, not a new gesture
+// history. Restore this floor before accepting any fresh native input.
+function inputFloor(rt, actorId) {
+  const s = sessions.get(rt);
+  return s?.state === rt.state ? mapGet(s.watermarks, actorId) || 0 : 0;
+}
+
 function stats(p) { return [p.health, p.sanity]; }
 function damaged(before, p) { return !p || p.health < before[0] || p.sanity < before[1]; }
 
@@ -183,8 +190,34 @@ function guard(rt, cmd, operation) {
 
 function snapshot(rt, viewerId) {
   const view = F.snapshot(rt, viewerId);
-  // Explicitly unavailable until roster activation; results are participant-only.
-  return { available: false, availableTiers: [], results: view.results };
+  const prior = sessions.get(rt), s = prior?.state === rt.state ? prior : null;
+  const floor = Math.max(rt.inputWatermarks?.[viewerId] || 0, inputFloor(rt, viewerId));
+  const result = { available: false, availableTiers: [], targets: [], active: null,
+    inputSeq: Number.isSafeInteger(floor) && floor >= 0 ? floor : 0, results: view.results };
+  if (rt.state.lifecycle !== 'RUNNING') return result;
+  let actor;
+  try {
+    actor = allowed(rt, viewerId);
+    if (!actor.connected || actor.health <= 0) return result;
+    rt.requireWebFree(viewerId);
+  } catch { return result; }
+  // Only actual catalog/progression availability opens this presentation gate.
+  // Production P91 remains absent; tests inject a scoped catalog fixture.
+  result.available = true;
+  result.availableTiers = C.professions.find(x => x.id === actor.classId).availableTiers
+    .filter(tier => [1, 2, 3].includes(tier) && tier <= P.effectTier(actor.progression, actor.classId));
+  for (const target of Object.values(rt.state.players)) {
+    try { validateBegin(rt, viewerId, `${PREFIX}${target.id}`); }
+    catch { continue; }
+    result.targets.push({ id: target.id, name: target.name || target.id });
+  }
+  const attempt = s && mapGet(s.pending, viewerId), hold = rt.state.objective?.holds?.[viewerId];
+  if (attempt && hold && hold.holdId === attempt.begin.payload.holdId && hold.seq === attempt.begin.payload.seq
+    && result.targets.some(target => target.id === attempt.targetId)
+    && Number.isSafeInteger(hold.lastAt) && Number.isSafeInteger(hold.startedAt) && hold.lastAt >= hold.startedAt) {
+    result.active = { targetId: attempt.targetId, elapsedMs: Math.min(3000, hold.lastAt - hold.startedAt), durationMs: 3000 };
+  }
+  return result;
 }
 
 function validateCheckpoint(state, room, record, ledger, savedAt) {
@@ -242,5 +275,5 @@ function restoreCheckpoint(rt, record, savedAt) {
   }
 }
 
-module.exports = { own, roleNode, validateBegin, inputCommitted, begin, confirm, observe, cancel, interrupt, reset, clearPending, guard,
+module.exports = { own, roleNode, validateBegin, inputCommitted, inputFloor, begin, confirm, observe, cancel, interrupt, reset, clearPending, guard,
   snapshot, exportCheckpoint, validateCheckpoint, restoreCheckpoint };

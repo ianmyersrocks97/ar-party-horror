@@ -1,0 +1,251 @@
+{
+  "schema": "haunt-root-p010-client/1",
+  "at": "2026-11-29T01:26:07.413732+00:00",
+  "status": "VERIFIED_CANDIDATE_FRESH_REVIEW_NEXT",
+  "workspace": "C:/AR-Party-Horror",
+  "branch": "build/haunt-full-roster-20261121",
+  "baseHead": "fa748389e7091458aa750ca41621054d8ba78213",
+  "sourceIds": [
+    "profession:profession-91",
+    "tier:profession-91:1",
+    "tier:profession-91:2",
+    "tier:profession-91:3"
+  ],
+  "sourceBinding": {
+    "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "rows": [
+      {
+        "line": 1081,
+        "rowSha256": "73bf77df239d2fbfea5aff8e7aacf4df99920006356dd4f676f34efb941bb7ae",
+        "text": "| 91. Faith Leader | **Pastoral Care** — hold on a teammate for 3s to restore +10 Sanity to them (you counsel them through the fear). | **Pastoral Care** — hold on a teammate for 3s to restore +20 Sanity to them. | **Pastoral Care** — hold on a teammate for 3s to restore +30 Sanity and clear one fear or curse on them. | A Sanity healer with hands, not items: the Faith Leader is the party's walking medicine cabinet for fear. |"
+      },
+      {
+        "line": 1197,
+        "rowSha256": "193cef08ad5aca4d3ab0b1dff2dd66774a71f4b4baa6355ab649d00779ec506c",
+        "text": "37. **All 300 passives USER-LOCKED 2026-11-10 (approved, conditional on no movement/player-speed buffs — verified, see lock 38).** Karen's base purse passive was already user-locked. The CEO structure is REPLACED (see §61 note 2026-11-10) — the old salary-list version no longer stands."
+      },
+      {
+        "line": 1198,
+        "rowSha256": "3521be51f809a2bef003d888bdd9ff301624bc1e4f41c8bf92741c7bb246255e",
+        "text": "38. **Movement-speed ban conversions (2026-11-09, user-locked):** Barista, Mailman, Actor, Foster Parent converted to item-use speed — see combat file §14 conversion table. Delivery Driver Shortcut reviewed and kept (a node jump, not a speed buff); its silent-move question stays open (see lock 18). Base channel times, interrupt rules, and use-speed stacking are DRAFT in combat file §6.5. **VERIFICATION 2026-11-10 (approval condition checked):** grep across all 300 passives for move/speed/sprint/walk/faster/slower/quick found NO passive that buffs movement or player speed. Delivery Driver Shortcut and Plumber vent travel are node jumps (instant relocation), not speed buffs — already reviewed and kept (combat §14). Basement Boy \"Sanity drain slower\" is a Sanity-drain rate; Nurse \"recovers faster\" is a recovery rate; dodge bonuses (Physical Therapist, Gamer, Roofer) are dodge chance, not movement. No conversions were needed — the condition is met."
+      }
+    ],
+    "historicalLabelNote": {
+      "line": 1194,
+      "rowSha256": "c08c98a2fd3a9722c60afe4abe6ced26783b4e42fa8f7a2038e9a7e3e112dcea",
+      "interpretation": "Historical question about one generic Faith Leader label is documentary context. Keep the existing canonical shared profession; do not split or block the source-defined mechanics."
+    }
+  },
+  "candidateHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "43a122110a2b44a74b858fff4c6b7f757ed1425c35e3935b6e1ffabe563c28b5",
+    "gameplay-dev/minotaur-scene/sandbox/content/index.html": "e2ccf4fa984d118f1b8d2616d54f48d6d1b1d77b73ea0ee2626873f3e7bfdcb3",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs": "d00cb85242f67d5c6b7a62b0d897715b690001021f6250deb451da59859fe3ce",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs": "87ad36236b458140bf8991deca2c30a6ba4982440e302f482ebe011008c9a641",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs": "3c3cc8899a94d0d0f31cbbacf47a4fb330e544c6430f16e476c948f91c459d8b",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs": "2b8d15a0f50a3369a1bfca557a752af1986a80483157100b37abaa7abad87211",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-controls.mjs": "6150a1a479537eb38ac34ece4eb4da2a94336498bbdc949a2fb28421084913a7",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-controls.test.cjs": "4396a812b1a668d04afcb5032a9175fd25848d828ba111bf41cc94a6f311c77d",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.browser.test.cjs": "91a14e0589dfcea141bb6d0d49234ad2e5da6cb9efb1d5e9951e06291e39bd23",
+    "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs": "354bd6849c12cda418bfb246aa1935760d6ef999336867442b93fcc04dcb0281",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "c209f96109265abaa468e0d3b78b5dd750d28994b68c2a4f8af8b3bfdc02ce7a",
+    "gameplay-dev/minotaur-scene/server.cjs": "bf2eda3390be68cea76c2396ef75e8cbe962899abfcf4e9a0d0d6a9513943d8f"
+  },
+  "changes": [
+    "Own authenticated server DTO supplies source-gated teammate options, server hold progress and authorized results, including connected downed targets. Canonical same-anchor semantics and existing per-recipient privacy retained.",
+    "Luna pure client helper integrated with existing native pointer/keyboard hold, renewal/release and stale-target handling; no client gameplay timer. Fixed helper to display actual capped Sanity restored, including zero, and reject mismatched viewer identity.",
+    "Actual UUID command envelope generated161-character composite receipt; replaced erroneous160-character aggregate bound with strict canonical equality of individually validated IDs. Real UUID regression retained.",
+    "Authenticated resume preserves existing private care input floor instead of resetting generic native floor to zero; client starts above it. Old first-begin sequences still fail, exact completed retry does not pay again, fresh sequence succeeds after Save/reload."
+  ],
+  "author": "Luna gpt-6-luna isolated helper6/6; root integration and resulting focused helper7/7",
+  "verification": [
+    {
+      "label": "server-regression",
+      "result": "ops/haunt-build/test_runs/p010-native-client-20261128/server-regression-result.json",
+      "resultSha256": "b80eeadcbfa480302b4007be8da16c3e2311a07755bdc848b3e82eda4e990eae",
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "gameplay-dev/minotaur-scene/bridge.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/burn-haunt.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/campaign-integration.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/campaign-lifecycle.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/checkpoints.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-items.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/crossing-ward-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/dressing/catalog-api.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/dressing/placement-api.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/dressing/scheduler.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-items.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/garment-ward-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/item-effects.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/item-progression-repair.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/lifecycle.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/player-support-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-event-hooks.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-information-integration.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-information.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-reg3.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-reg4.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-reg5.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-warning-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/progression-batch2.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-consumer.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/queen-vent-ward.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/repair.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-haunts.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/robot-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/roster-compatibility.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/roster.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/spatial-items-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/tribute-rounds.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-items.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-integration.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/ward-items.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/web-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-effects.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-integration.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/contract.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/http.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/portability.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/storage.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/terra-cycle1.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-controls.test.cjs"
+      ],
+      "tests": {
+        "tests": 1034,
+        "pass": 1034,
+        "fail": 0
+      },
+      "log": "ops/haunt-build/test_runs/p010-native-client-20261128/server-regression.tap",
+      "logSha256": "352c7edf7a953c4e460b8a3b3ea6bc7e1ce0e7f5fdf45d63c0ee30c943ff864b",
+      "qualification": null
+    },
+    {
+      "label": "legacy-browser",
+      "result": "ops/haunt-build/test_runs/p010-native-client-20261128/legacy-browser-result.json",
+      "resultSha256": "fc52232115b3f29ef8000f6fe100237bcbe8cec24a2abb637a84a0aa60257d96",
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "ops/haunt-build/test_runs/p010-native-client-20261128/legacy-browser.cjs"
+      ],
+      "tests": {
+        "tests": 18,
+        "pass": 18,
+        "fail": 0
+      },
+      "log": "ops/haunt-build/test_runs/p010-native-client-20261128/legacy-browser.tap",
+      "logSha256": "a1a5ba1445da774a963ae5f1a841d1eba290cf9b5b23846233da7dfa146c63d0",
+      "qualification": null
+    },
+    {
+      "label": "phone-attempt3",
+      "result": "ops/haunt-build/test_runs/p010-native-client-20261128/phone-attempt3-result.json",
+      "resultSha256": "54f01ae5c0ef845acbe1cc8c707fcf8972cdd8bedfca9c127edf99e33db151ba",
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.browser.test.cjs"
+      ],
+      "tests": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0
+      },
+      "log": "ops/haunt-build/test_runs/p010-native-client-20261128/phone-attempt3.tap",
+      "logSha256": "0b1fdb84ccba2780362676c05e605193a00863b8d70b7b846acda2ea2d4b2dfb",
+      "qualification": null
+    },
+    {
+      "label": "focused-uuid",
+      "result": "ops/haunt-build/test_runs/p010-native-client-20261128/focused-uuid-result.json",
+      "resultSha256": "0d8a50cd915b1cf0794560e39cd24798052d4878fcd4f12ccef8ad2731d34086",
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-controls.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs"
+      ],
+      "tests": {
+        "tests": 109,
+        "pass": 109,
+        "fail": 0
+      },
+      "log": "ops/haunt-build/test_runs/p010-native-client-20261128/focused-uuid.tap",
+      "logSha256": "e33eaa33a5f36b9ee3848e81b2bc5074afa6bcfc5861b030b5a9164409915126",
+      "qualification": "109 focused preceded resume route repair; final1034 and2browser runs include it."
+    }
+  ],
+  "actualBrowserBehavior": [
+    "390x844 real application in both canonical rooms on owned port0 servers, scoped fixture catalog P91 only.",
+    "Keyboard partial hold release no effect;2999ms no payment,3000ms capped+5Sanity and exactly one fear cleared on connected downed recipient, Health remains0.",
+    "Actor/recipient/peer/anonymous/stale-epoch projections verified; stale epoch command401.",
+    "Save to actual checkpoint, delete owned manager cache, page reload/authenticated resume; exact completed retry no duplicate effect. Stale native begin sequence400; new pointer sequence completes+0receipt. STOP and no horizontal overflow/pageerrors."
+  ],
+  "failedAttemptsRetained": {
+    "phone1": "Real UUID receipt rejected; captured before correction.",
+    "phone2": "Fresh post-reload native begin rejected due to restored input floor mismatch; captured before correction.",
+    "uuidBefore": "Meaningful unit regression fails on old composite bound.",
+    "paths": [
+      "phone-attempt1-result.json",
+      "phone-attempt2-result.json",
+      "uuid-before.tap"
+    ]
+  },
+  "legacyRegression": "18 existing client journeys passed. Wrapper redirected only fixed artifact destinations to new owned directory; assertions and imports unchanged. Source/executed hashes in legacy-test-adaptations.json.",
+  "preservation": "71 preexisting protected paths unchanged; native tree clean; source manifest and frozen308 baseline unchanged. Exact evidence in preservation.json.",
+  "evidenceManifest": "ops/haunt-build/test_runs/p010-native-client-20261128/artifact-manifest.json",
+  "evidenceManifestSha256": "c472fc5bc3af555840fb0dff5ba40397471f0ae89dce4d07d3f4994ca367fe27",
+  "previousIndependentReview": "ops/haunt-build/reviews/sol-p010-runtime-recheck-v2-20261128.json",
+  "remainingGates": [
+    "Fresh independent review of new client/projection/resume behavior pending.",
+    "P91 production catalog absent and metadata availableTiers[] unchanged; test fixture is not activation.",
+    "Phase history archive and campaign integration remain future dependency before activation.",
+    "Physical phone and native acceptance unverified; Grok ENV_BLOCKED; no persistent preview restart or deployment."
+  ],
+  "visualLimitation": "Completed screenshots inspected at390px: care panel readable/no horizontal overflow. Existing unrelated asset fetch403 warning remains visible above controls; no asset repair claimed.",
+  "scope": "Bounded source-defined pastoral care client/server candidate. No whole profession/full roster proof minted."
+}

@@ -1,0 +1,797 @@
+{
+  "schema": "haunt-artifact-manifest/1",
+  "sealedAt": "2026-11-29T01:26:07.413732+00:00",
+  "policy": "All raw artifacts retained on disk. Text evidence and screenshots committed; large Playwright trace ZIPs retained locally at exact hashed paths. No previous evidence overwritten.",
+  "files": {
+    "ops/haunt-build/test_runs/p010-native-client-20261128/before.json": {
+      "sha256": "910963748a48b0cc430901333e559855bf88628b7a0bf7e99b01150d42a4b95b",
+      "bytes": 1702,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/focused-result.json": {
+      "sha256": "9d5db3f7ae84b1d76fcc62b7ee5dc71a65e02d3498e6f163bf2f5fdb3cb17320",
+      "bytes": 639,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/focused-uuid-result.json": {
+      "sha256": "0d8a50cd915b1cf0794560e39cd24798052d4878fcd4f12ccef8ad2731d34086",
+      "bytes": 639,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/focused-uuid.tap": {
+      "sha256": "e33eaa33a5f36b9ee3848e81b2bc5074afa6bcfc5861b030b5a9164409915126",
+      "bytes": 22569,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/focused.tap": {
+      "sha256": "974bfbb704860b4269bcaf15a1f61116fa152c120821e666b9db1d223b02de53",
+      "bytes": 22342,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-player-support/minotaur-room-a-grinder-disabled.png": {
+      "sha256": "501df81c63f91b8a55f7f924d3504a9631f2e9e30fc6db2eb6cb6ff0c56188b7",
+      "bytes": 38640,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-player-support/minotaur-room-a-grinder-used.png": {
+      "sha256": "9231f304bf9843e2ee56480ae51a17d9d03cc0e5f599612758472988e0dbc1da",
+      "bytes": 39602,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-player-support/minotaur-room-a-owner-trace.zip": {
+      "sha256": "2471eecc17b67d4821c9c381dc97fb90c254a58df7fe52145cd23ff1a602191f",
+      "bytes": 7777586,
+      "gitRetention": "local-raw-trace"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-player-support/minotaur-room-a-peer-trace.zip": {
+      "sha256": "97723ea9b6835e1c36131ed3bfc6a914c95441a4f62e00381465b840ba05d050",
+      "bytes": 5418324,
+      "gitRetention": "local-raw-trace"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-player-support/minotaur-room-a-recipient-guard.png": {
+      "sha256": "a830d59a6a1a671f1d44c4b254fec2779ca9dfd1068cf12d792d1d6f1cfaccdd",
+      "bytes": 40578,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-player-support/minotaur-room-a-stopped.png": {
+      "sha256": "1064f15c109a9ad0f2d9c83f2f886cb62164f3dbf3ee01389154ba1bd614437d",
+      "bytes": 40971,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-player-support/minotaur-room-b-grinder-disabled.png": {
+      "sha256": "45396aa5cdc636ac265c004f62e62ae075dbb99d4a2458c5ec5e247b247b9adc",
+      "bytes": 38489,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-player-support/minotaur-room-b-grinder-used.png": {
+      "sha256": "a8141052e0792258d870934aa2dcaec1064f20e6f343129997b65f979acf9d67",
+      "bytes": 39450,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-player-support/minotaur-room-b-owner-trace.zip": {
+      "sha256": "b7c60c4b733c952670dd5535351d44b81644e2ab56bd753bb7ef31ba3477f78e",
+      "bytes": 7755940,
+      "gitRetention": "local-raw-trace"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-player-support/minotaur-room-b-peer-trace.zip": {
+      "sha256": "4b3953bcfbd82cd58e5be954bc2065912e55e71292505270f226b2c9f40ec3cf",
+      "bytes": 5390585,
+      "gitRetention": "local-raw-trace"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-player-support/minotaur-room-b-recipient-guard.png": {
+      "sha256": "84e3950caa115f24cc67d4f3ea9c4b73a3c8604cc2d571c1186e3ab09a962e1e",
+      "bytes": 40282,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-player-support/minotaur-room-b-stopped.png": {
+      "sha256": "49b92b0616685ad4a51083baba9c9a6976f4e59edd872bc230b7297d7da11bf9",
+      "bytes": 40798,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-fisherman/minotaur-room-a-owner-trace.zip": {
+      "sha256": "256a51c95d738ed31360cc230250da5604a725f13fe344cf70c682c98049dc6d",
+      "bytes": 3267941,
+      "gitRetention": "local-raw-trace"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-fisherman/minotaur-room-a-peer-trace.zip": {
+      "sha256": "6543946245fbb7d97debf7d45f2da70aeee08817fe61a413619ce9a36e5dcd17",
+      "bytes": 1226940,
+      "gitRetention": "local-raw-trace"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-fisherman/minotaur-room-a-t1-active.png": {
+      "sha256": "3c767127a5b4ef29d7cc691d52b6eb167ed51f99ff27d3f4066ded73e4abf3fd",
+      "bytes": 40803,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-fisherman/minotaur-room-a-t1-completed.png": {
+      "sha256": "9bab1225423369c2743b65ebe55ee3c483dfb62da888ebac84ba31729c770584",
+      "bytes": 40851,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-fisherman/minotaur-room-a-t1-stopped.png": {
+      "sha256": "ca787b46176bcd22c42694903a9244278f771656313029887ba2451eb4204c9f",
+      "bytes": 42740,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-fisherman/minotaur-room-b-owner-trace.zip": {
+      "sha256": "19535db48d203b5851ce2749d55060411d9a60bb2c9eaa9e3ede37403ed737f7",
+      "bytes": 3397330,
+      "gitRetention": "local-raw-trace"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-fisherman/minotaur-room-b-peer-trace.zip": {
+      "sha256": "c4dca01f4501337df2499d6c9f7f7eb4fa84fbd74a5a50f903325d3743398796",
+      "bytes": 1279223,
+      "gitRetention": "local-raw-trace"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-fisherman/minotaur-room-b-t2-active.png": {
+      "sha256": "088f6de7e023b073524ad408b9432344a69e4f99039d4d21e582ab568446891b",
+      "bytes": 40695,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-fisherman/minotaur-room-b-t2-completed.png": {
+      "sha256": "e69f085be8c6e52f52bfb71c29feebd959c6bbeb2d85772e1c74d5059f18ee61",
+      "bytes": 40744,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-fisherman/minotaur-room-b-t2-stopped.png": {
+      "sha256": "da1c4f26069e0575d966bc80f346d9acfcc20ffb8b52ad1810a9147cd6b7bfd1",
+      "bytes": 42747,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-programmer/minotaur-room-a-darkness-stimulus.png": {
+      "sha256": "dbb47ddabab7ee865bec2351ddf01db2db7698a21db8f72544827d72ddaaa4c7",
+      "bytes": 30933,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-programmer/minotaur-room-a-reloaded.png": {
+      "sha256": "472b2444816f0775cea059ca153352e3f1ac1746d664f99f8295d7e6493b5a9e",
+      "bytes": 38702,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-programmer/minotaur-room-a-stopped.png": {
+      "sha256": "11f628184e731b7a2b60146c072d71d398d20e51368a812458c8cc62b146fa24",
+      "bytes": 38764,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-programmer/minotaur-room-a-t1.png": {
+      "sha256": "32b32b4e61628c924907fae33938ff92a54e792c54831e0680dfc55e0a7a995d",
+      "bytes": 38940,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-programmer/minotaur-room-a-t2.png": {
+      "sha256": "e17d1f27f0309fffa72d327783572d32afff035a9f4bb3f571110bbac2e6e444",
+      "bytes": 39487,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-programmer/minotaur-room-a-t3-disabled.png": {
+      "sha256": "e9137e336c923611cdf7cb1b43071e3bdee560f11e329a3fa64eba9bf281ab5d",
+      "bytes": 36438,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-programmer/minotaur-room-a-trace.zip": {
+      "sha256": "e13eaf57ac0d2e5fd304ab50c65318690d2b1eecabfc4297c82c0023aefccce5",
+      "bytes": 2172908,
+      "gitRetention": "local-raw-trace"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-programmer/minotaur-room-b-darkness-stimulus.png": {
+      "sha256": "15f5bead5f261fdd35ff49ef6ae184d012016fc1e76161b41bcd93e32bdba245",
+      "bytes": 30837,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-programmer/minotaur-room-b-reloaded.png": {
+      "sha256": "64076d574443268d62d850e8a6edbb4d394da6b1e2b6e1d7022c3a50866f18c4",
+      "bytes": 38551,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-programmer/minotaur-room-b-stopped.png": {
+      "sha256": "273bb5e7575e2b60fcf3b921f7b557f48e69efc245268ac9cbd0eec4eb0f33cc",
+      "bytes": 38729,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-programmer/minotaur-room-b-t1.png": {
+      "sha256": "b0d425acd9b3a47d76f6d5b7eb384f79e1cc68754921ad1ea8d860d83f1c8ea8",
+      "bytes": 38744,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-programmer/minotaur-room-b-t2.png": {
+      "sha256": "38123af3c816e8d70173db770b71d11abff91de9fbe85494443324da6ec210e2",
+      "bytes": 39291,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-programmer/minotaur-room-b-t3-disabled.png": {
+      "sha256": "110b2d59ef6d3dfcc00fcba4a9d30a174d82a3a349ebaef26f37eaec87356de6",
+      "bytes": 36243,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-programmer/minotaur-room-b-trace.zip": {
+      "sha256": "c233151eb9383dca6d6255bb32a75dbcd283ffce0c93ebfe2eb5b8b38df04c3d",
+      "bytes": 2189483,
+      "gitRetention": "local-raw-trace"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-tracking/minotaur-room-a-t1-expired-phone.png": {
+      "sha256": "112122bc5966381ea5399cc0c90bb04cbe2da1d3bee68f2806e36789a1c620f2",
+      "bytes": 34717,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-tracking/minotaur-room-a-t1-expired-scene.png": {
+      "sha256": "0712c12d808fcc26f996f6c9ffee8107f573f1e46c5005331698a33d1a1093d9",
+      "bytes": 15657,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-tracking/minotaur-room-a-t1-stopped-phone.png": {
+      "sha256": "8d619e10d7ef4577be9189fbd778f4d1da7b36cecd79a1a3c0d376fbf626031c",
+      "bytes": 35228,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-tracking/minotaur-room-a-t1-stopped-scene.png": {
+      "sha256": "0712c12d808fcc26f996f6c9ffee8107f573f1e46c5005331698a33d1a1093d9",
+      "bytes": 15657,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-tracking/minotaur-room-a-t1-track-phone.png": {
+      "sha256": "9fb88091dd3e6c0399cbd7493402db48e8f1035417eb1f3223c4f937b8499760",
+      "bytes": 42098,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-tracking/minotaur-room-a-t1-track-scene.png": {
+      "sha256": "23906b4ef8ee5d4d27848006a5ea4d952f37bb73a140a35602502e77b673c740",
+      "bytes": 16095,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-tracking/minotaur-room-a-t2-expired-phone.png": {
+      "sha256": "0281e2bfce7ebda015b8efa97f2564306eea8e91df5d28e67c9670690c619e9e",
+      "bytes": 34937,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-tracking/minotaur-room-a-t2-expired-scene.png": {
+      "sha256": "0712c12d808fcc26f996f6c9ffee8107f573f1e46c5005331698a33d1a1093d9",
+      "bytes": 15657,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-tracking/minotaur-room-a-t2-stopped-phone.png": {
+      "sha256": "30848546e381df346e62dce2ff5be1fd089e2e500a07497d1921fda4abc7438a",
+      "bytes": 36711,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-tracking/minotaur-room-a-t2-stopped-scene.png": {
+      "sha256": "0712c12d808fcc26f996f6c9ffee8107f573f1e46c5005331698a33d1a1093d9",
+      "bytes": 15657,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-tracking/minotaur-room-a-t2-track-phone.png": {
+      "sha256": "3ae26ddbef3e78d63dc180b455a7c10ff100e4efe7bdf1acbbedcc0817cd120e",
+      "bytes": 43156,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-tracking/minotaur-room-a-t2-track-scene.png": {
+      "sha256": "c0445b785257d6aa53218fa9d3fcd02ac87ae4e396649e516680b7e780cab45d",
+      "bytes": 18552,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-tracking/minotaur-room-b-t1-expired-phone.png": {
+      "sha256": "d700224ab456ac9b36a234a1acb8fea726b95de42f15c1df1a2584a878699f31",
+      "bytes": 34562,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-tracking/minotaur-room-b-t1-expired-scene.png": {
+      "sha256": "f1c78fe53d550e7af3949a0f8b181bb64dda08ea93df41c7591d49160330d797",
+      "bytes": 16425,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-tracking/minotaur-room-b-t1-stopped-phone.png": {
+      "sha256": "3c3a55276868b31c76daaceef1a96578e51c42db20d569d07935b676f3cc246e",
+      "bytes": 35193,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-tracking/minotaur-room-b-t1-stopped-scene.png": {
+      "sha256": "f1c78fe53d550e7af3949a0f8b181bb64dda08ea93df41c7591d49160330d797",
+      "bytes": 16425,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-tracking/minotaur-room-b-t1-track-phone.png": {
+      "sha256": "acd614218bfca6e075fdf66f7e14f1bc7b48fd31b8f9e3f8b6d720c8632ea6ff",
+      "bytes": 41949,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-tracking/minotaur-room-b-t1-track-scene.png": {
+      "sha256": "d923f4087aeb55c906a443d3e23ca1828ee2ea08e122c997e8276c673ddb45e0",
+      "bytes": 17148,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-tracking/minotaur-room-b-t2-expired-phone.png": {
+      "sha256": "fdea8a7eaff70c58ddfa0285dce22693dd796ed67c53dd84ea7bac90c0ab6b9b",
+      "bytes": 34786,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-tracking/minotaur-room-b-t2-expired-scene.png": {
+      "sha256": "f1c78fe53d550e7af3949a0f8b181bb64dda08ea93df41c7591d49160330d797",
+      "bytes": 16425,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-tracking/minotaur-room-b-t2-stopped-phone.png": {
+      "sha256": "835869a4ed3d238f49175b579eb6f56e4bf3feb8eb1770b3e5c7f727c511d1e7",
+      "bytes": 36678,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-tracking/minotaur-room-b-t2-stopped-scene.png": {
+      "sha256": "f1c78fe53d550e7af3949a0f8b181bb64dda08ea93df41c7591d49160330d797",
+      "bytes": 16425,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-tracking/minotaur-room-b-t2-track-phone.png": {
+      "sha256": "37b5240d760eed91d9d3d3f0f974eb0b9c8f70247e16b128d5791b4f28acd857",
+      "bytes": 43394,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-tracking/minotaur-room-b-t2-track-scene.png": {
+      "sha256": "ca24eedc0c7c27a6c693115f9bcd5cde35f5efbc3ddce437bd72822794bdcb1c",
+      "bytes": 19578,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-warning/minotaur-room-a-glow-controls.png": {
+      "sha256": "42162a76ad0283ddec7300592570081f85fac671d9b82dc902144965cec3e6fd",
+      "bytes": 33170,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-warning/minotaur-room-a-glow-scene.png": {
+      "sha256": "ae478ad6bc614307e31728cf5b64544774c8e3fba9cf3e9e7a28b01df297ea6e",
+      "bytes": 18126,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-warning/minotaur-room-a-quiet-controls.png": {
+      "sha256": "f75e266a06a93f4bad1b0a7bd9fc5401fc5018df66bfa3267af9ab006a41052e",
+      "bytes": 32039,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-warning/minotaur-room-a-quiet-scene.png": {
+      "sha256": "9c9e6dd4183623b0699236c0c7de09b94c2d60262c8141ef9e6faf88a2f9bea5",
+      "bytes": 17847,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-warning/minotaur-room-a-stopped-controls.png": {
+      "sha256": "54fb5da2930c93f194ec162cd9837f73a2e5fbbda9ffcb3e9ecb9ef81cdfa089",
+      "bytes": 29442,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-warning/minotaur-room-a-stopped-scene.png": {
+      "sha256": "14543efe7d6f666f8406e210f8b698c452df93deb3972e3191271b1400f1b307",
+      "bytes": 18088,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-warning/minotaur-room-b-glow-controls.png": {
+      "sha256": "42162a76ad0283ddec7300592570081f85fac671d9b82dc902144965cec3e6fd",
+      "bytes": 33170,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-warning/minotaur-room-b-glow-scene.png": {
+      "sha256": "fed09cb5ba9a7fc805dd3f6482a6dc8c9153c3f086198b12d9e0c23ea1a12567",
+      "bytes": 18824,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-warning/minotaur-room-b-quiet-controls.png": {
+      "sha256": "119d100768845a5c192acf31e7ccc99ee9880724406e6f147a1b7021f92d3255",
+      "bytes": 31887,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-warning/minotaur-room-b-quiet-scene.png": {
+      "sha256": "13ab12448c1658cfbe24f3b33c898cc1deec39246fedfb905d785d0064ab8f6b",
+      "bytes": 18558,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-warning/minotaur-room-b-stopped-controls.png": {
+      "sha256": "113f6283805724bc95e1d59cf8cd6dd1b44b3634b0eb754db02b43258056e8b2",
+      "bytes": 29457,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-profession-warning/minotaur-room-b-stopped-scene.png": {
+      "sha256": "c25b8389af474dfa2b9b89adcdc9081e957066e1bc3464ae185a1413ed827dcf",
+      "bytes": 18883,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-queen-vent/minotaur-room-a-0-trace.zip": {
+      "sha256": "80d52f066ef63f774a7149b328a51db07bd6498e6372a43b7ab04edda87923d1",
+      "bytes": 4776378,
+      "gitRetention": "local-raw-trace"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-queen-vent/minotaur-room-a-1-trace.zip": {
+      "sha256": "0790e8a132b2bdcd3d10aa28a9f0f0db184762481c253ca8d2faa2e02a3da7d0",
+      "bytes": 2357823,
+      "gitRetention": "local-raw-trace"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-queen-vent/minotaur-room-a-2-trace.zip": {
+      "sha256": "891664a32e7a4228815df2e6cf362b5ecd8ad44b99e6271ec4ac2327cfac3f31",
+      "bytes": 1217147,
+      "gitRetention": "local-raw-trace"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-queen-vent/minotaur-room-a-armed.png": {
+      "sha256": "181791692b6c5740105bb20b6cb5a3e7ca83e9b7db5d482ddd7489513f08f781",
+      "bytes": 39394,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-queen-vent/minotaur-room-a-sealed.png": {
+      "sha256": "1fcb54d307d848978a1d1c188cc65c35b4b63df46e334e8cd5ffbb5260e37255",
+      "bytes": 38748,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-queen-vent/minotaur-room-b-0-trace.zip": {
+      "sha256": "24bfc0b832dcc2dcaa3068baeef4378584251e15765dcea3cb6d066ea94a75c5",
+      "bytes": 5497621,
+      "gitRetention": "local-raw-trace"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-queen-vent/minotaur-room-b-1-trace.zip": {
+      "sha256": "0ff85ef7627ba2076ba3d89122b01480b907afcb06ca7700216008414e2697ae",
+      "bytes": 2451509,
+      "gitRetention": "local-raw-trace"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-queen-vent/minotaur-room-b-2-trace.zip": {
+      "sha256": "efb7251aa7e0bdfc74fabe431883a8f0c5719b4e2d98cae29a128012f5054ec0",
+      "bytes": 1268015,
+      "gitRetention": "local-raw-trace"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-queen-vent/minotaur-room-b-armed.png": {
+      "sha256": "2bf0777f9a2e070bd2be9f1c7079b884cd9d974316b90b7ec45884e4c01470c3",
+      "bytes": 39247,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-queen-vent/minotaur-room-b-sealed.png": {
+      "sha256": "5591c23869eccee85113857cec3b81e5cc2829ee4c787c352e00dac21819b5b4",
+      "bytes": 38599,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-scenario-limits/minotaur-room-a-H3-03.the-moult.png": {
+      "sha256": "2f5c98797fd4ca0348b985c6a3ced4c43f0b14b5cfc7c1488daa3f5fbccca1f3",
+      "bytes": 39763,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-scenario-limits/minotaur-room-a-H4-01.seance-banish.png": {
+      "sha256": "00b9a9c253ea4348e48c2e9be538f1f44b00a3beaf2099d873e0bf45c3b46c1a",
+      "bytes": 39854,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-scenario-limits/minotaur-room-a-H4-02.noose-cut.png": {
+      "sha256": "c568852d0a3d8bdced83828aec473ac884ac10038c36ca9bf9c6fb49bb372a34",
+      "bytes": 39655,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-scenario-limits/minotaur-room-a-moult-running.png": {
+      "sha256": "09f2ec38eec86ffeb0a06f09b645c8850f8845e628978a6ba9e40fa677c41cc9",
+      "bytes": 36680,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-scenario-limits/minotaur-room-b-H3-03.the-moult.png": {
+      "sha256": "a396303d7e41ecd89637f04aa8901992321611e4df8a388da3d0577382898a92",
+      "bytes": 40288,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-scenario-limits/minotaur-room-b-H4-01.seance-banish.png": {
+      "sha256": "1f1a3cab8012d36169d2c2eeafac5875820a198b7956ba697d25d2632071945e",
+      "bytes": 40379,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-scenario-limits/minotaur-room-b-H4-02.noose-cut.png": {
+      "sha256": "9102c4dd615084d232fdca5254d3eb6c38adb570ec78557af47f082b4da2ac5f",
+      "bytes": 40189,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-scenario-limits/minotaur-room-b-moult-running.png": {
+      "sha256": "663a6b78144628e1a0de51d86d090bad9eba372d461728861987a43cd3b29795",
+      "bytes": 36529,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-spatial-items/minotaur-room-a-D208-phone.png": {
+      "sha256": "9f78bd5ba1b4f61b3a681e1e05d1b07b8a10d265c21d330fe0606be71258fa5e",
+      "bytes": 41270,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-spatial-items/minotaur-room-a-D208-scene.png": {
+      "sha256": "5ad055984cbf3cf1393ceb789fb94893f9f3ee16430be178c8096ae22b221e6e",
+      "bytes": 15845,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-spatial-items/minotaur-room-a-D212-phone.png": {
+      "sha256": "25a39bffd4d2da21ae7f83a3223fdb750cbe51ac85ff4fa9ce0cc4a3bd1375b6",
+      "bytes": 41546,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-spatial-items/minotaur-room-a-D212-scene.png": {
+      "sha256": "5ad055984cbf3cf1393ceb789fb94893f9f3ee16430be178c8096ae22b221e6e",
+      "bytes": 15845,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-spatial-items/minotaur-room-a-overhead-phone.png": {
+      "sha256": "b0e3e7a7ebff2e49d13699e27250fed72da3e10e11cc34a314b72160ea7cc1e9",
+      "bytes": 41331,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-spatial-items/minotaur-room-a-overhead-scene.png": {
+      "sha256": "91e36ee312ec96ffa600dd8f24ce9d0362cf45f1607a5eaf114e1e7a82ee361e",
+      "bytes": 16310,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-spatial-items/minotaur-room-a-party-phone.png": {
+      "sha256": "6fc4bebe126ba75b2ada8cf79a8bcad9802314635bd253d64cf565dbebf5f90c",
+      "bytes": 41815,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-spatial-items/minotaur-room-a-party-scene.png": {
+      "sha256": "e09f9b94f859de27be82a867780083b526edd8680c9842be8231a93a4d96fd40",
+      "bytes": 15735,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-spatial-items/minotaur-room-a-prediction-phone.png": {
+      "sha256": "0dc15b3e9936089a31eb47ed399218fc270d319b96242a79fd01fbfe6d14dc3d",
+      "bytes": 41360,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-spatial-items/minotaur-room-a-prediction-scene.png": {
+      "sha256": "413a158dc652098ded64c76b922694abc376db4685250101f4acc81a22745767",
+      "bytes": 16329,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-spatial-items/minotaur-room-a-stopped-phone.png": {
+      "sha256": "100d1e40cc5c8d1d573ee56a6f0872783c9ecaec97b69a4695ebdf49a2a6dba7",
+      "bytes": 40636,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-spatial-items/minotaur-room-a-stopped-scene.png": {
+      "sha256": "5ad055984cbf3cf1393ceb789fb94893f9f3ee16430be178c8096ae22b221e6e",
+      "bytes": 15845,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-spatial-items/minotaur-room-a-trace.zip": {
+      "sha256": "0a75091b37394f414afb7214ac5b7f7f6b49629190757b7157b055d8de6b58da",
+      "bytes": 7520840,
+      "gitRetention": "local-raw-trace"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-spatial-items/minotaur-room-b-D208-phone.png": {
+      "sha256": "4982518d39e3f4a71d33b8738502923b6c122544a280ad05b9942b460a130df1",
+      "bytes": 41107,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-spatial-items/minotaur-room-b-D208-scene.png": {
+      "sha256": "e94aaf7d7d8628c1158f17200aed4efa91000e5349b9f45e5accf9d790a18ba3",
+      "bytes": 16777,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-spatial-items/minotaur-room-b-D212-phone.png": {
+      "sha256": "fa626dd9b78ab0227f3e8541dceb7d2aafb7a8d3674bf6c44a5d99687bf618b3",
+      "bytes": 41385,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-spatial-items/minotaur-room-b-D212-scene.png": {
+      "sha256": "e94aaf7d7d8628c1158f17200aed4efa91000e5349b9f45e5accf9d790a18ba3",
+      "bytes": 16777,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-spatial-items/minotaur-room-b-overhead-phone.png": {
+      "sha256": "eace0f89c5ec0ee4638bdef36e84392f43305aebb747a0688787e2fe597298a0",
+      "bytes": 41178,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-spatial-items/minotaur-room-b-overhead-scene.png": {
+      "sha256": "e6f8df60e9d16aa846742fa189b5b249708013f920bbd4cf92ee91a973ca26e3",
+      "bytes": 17273,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-spatial-items/minotaur-room-b-party-phone.png": {
+      "sha256": "92410e508e3ac30696ee725fa266b1f5409a4476591076e158de65bfcdbe7877",
+      "bytes": 41667,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-spatial-items/minotaur-room-b-party-scene.png": {
+      "sha256": "64dada3ada9f49cfc94e7c30f76c728fa98219eafb03516195b0f2586ccb45a6",
+      "bytes": 16445,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-spatial-items/minotaur-room-b-prediction-phone.png": {
+      "sha256": "fba50a0578a559e1e98e0d53ca0921be9706fa31b329793521e9caa3a3d3b40c",
+      "bytes": 41212,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-spatial-items/minotaur-room-b-prediction-scene.png": {
+      "sha256": "a7aa3e1e4926eabb9bd84386a0450417840aa1a90f147da54e543cf1859661dd",
+      "bytes": 17187,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-spatial-items/minotaur-room-b-stopped-phone.png": {
+      "sha256": "d867a3065cb4ac473f855171a26f5d9c151099fd8ea23ac55253ca56ef3db412",
+      "bytes": 40577,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-spatial-items/minotaur-room-b-stopped-scene.png": {
+      "sha256": "e94aaf7d7d8628c1158f17200aed4efa91000e5349b9f45e5accf9d790a18ba3",
+      "bytes": 16777,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy/browser-spatial-items/minotaur-room-b-trace.zip": {
+      "sha256": "cdf187296efd6131c519ce40447afbac205479837e0d756a3badc4748195c8fc",
+      "bytes": 7324193,
+      "gitRetention": "local-raw-trace"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy-browser-result.json": {
+      "sha256": "fc52232115b3f29ef8000f6fe100237bcbe8cec24a2abb637a84a0aa60257d96",
+      "bytes": 627,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy-browser.cjs": {
+      "sha256": "fe4b5f6dac1c9bb5b31b7420f59478c7c7c5014bfe5d4f94f690239eade7ab85",
+      "bytes": 1302,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy-browser.tap": {
+      "sha256": "a1a5ba1445da774a963ae5f1a841d1eba290cf9b5b23846233da7dfa146c63d0",
+      "bytes": 3346,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy-files.json": {
+      "sha256": "656a6df86e31af6eee2e7c17a439ccf233bb5ddde09a3168e3e6d736723fd00d",
+      "bytes": 685,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/legacy-test-adaptations.json": {
+      "sha256": "2e5486fe374f664cd92a5c1409db8020fc68b36f1d1661bf019731a01c96cef3",
+      "bytes": 2667,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/minotaur-room-a-635DuT/ready.png": {
+      "sha256": "8b27709f45ddb6c966d734cb7ba313eda9477c1c50681255fa486cb4763fb805",
+      "bytes": 36865,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/minotaur-room-a-635DuT/trace.zip": {
+      "sha256": "3ca0bc56d68c03399dd3ceb4e73182dca1dc2f38dc85b5662d79727ef89de05b",
+      "bytes": 5688643,
+      "gitRetention": "local-raw-trace"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/minotaur-room-a-oHHnK5/completed.png": {
+      "sha256": "aeadb9b172847547c5c47aa5513b67450780e6bf2ad15f34c5cca6d5fe63485c",
+      "bytes": 38723,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/minotaur-room-a-oHHnK5/ready.png": {
+      "sha256": "1dc02ea870ab5d8736b11f48598d35cc4da108d50677514bd08474ffa4fec09b",
+      "bytes": 37442,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/minotaur-room-a-oHHnK5/result.json": {
+      "sha256": "238aee1b25f53a1389198fda8769882118bb4f45a284facc9b6cd2473b454216",
+      "bytes": 287,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/minotaur-room-a-oHHnK5/trace.zip": {
+      "sha256": "53be8002e7b79ef559ba92ba801e4024274193fe44c5255f1011b41a4e38a660",
+      "bytes": 3189713,
+      "gitRetention": "local-raw-trace"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/minotaur-room-a-Tj7dxQ/completed.png": {
+      "sha256": "fef1c71d6e6852009c45a4bad617e174b5663a63584afc77cf963897548bea15",
+      "bytes": 38748,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/minotaur-room-a-Tj7dxQ/ready.png": {
+      "sha256": "e91c636b95c3b5fae23ddc0607bb12e5ce84f089e10102998b23e1c8636ca0bf",
+      "bytes": 36945,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/minotaur-room-a-Tj7dxQ/trace.zip": {
+      "sha256": "e2dc76abde2e022d4ad1ea26fe2b93ca83292bd0f862a411f3b8e97b428fafc5",
+      "bytes": 2624030,
+      "gitRetention": "local-raw-trace"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/minotaur-room-b-f11f4l/completed.png": {
+      "sha256": "524974ea1198b12f3d9f143b98bad02f04332ac63ecddd14fd866a4b13b691e9",
+      "bytes": 38532,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/minotaur-room-b-f11f4l/ready.png": {
+      "sha256": "aed960c14d356ed02b139ec664d3a1ba674a13ad4b4fa8cde55aec9cbf453e1b",
+      "bytes": 37254,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/minotaur-room-b-f11f4l/trace.zip": {
+      "sha256": "fcc0053296e886f4bbcfbb9ad13dcb5f3ce8c3de50cdd2c1359c2b37a918a721",
+      "bytes": 2618193,
+      "gitRetention": "local-raw-trace"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/minotaur-room-b-SsNGRf/ready.png": {
+      "sha256": "053f508ba78f7e78c3ba2a7be151dae760bb320f7312e29a2677384b0adb6c41",
+      "bytes": 36745,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/minotaur-room-b-SsNGRf/trace.zip": {
+      "sha256": "24a3eb8df5ec96644fb20e377cf7d27bb555362832e796eb6ccf47b88ca50ecc",
+      "bytes": 5697756,
+      "gitRetention": "local-raw-trace"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/minotaur-room-b-TElJxN/completed.png": {
+      "sha256": "b51adf01eecea546d76ab4246add038a98fe5e5160c2ef8846a27a702eef94fd",
+      "bytes": 38630,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/minotaur-room-b-TElJxN/ready.png": {
+      "sha256": "d97a1a400be0ac7e32b944f5a2d777fd671e785bc65817853eec0ccb4f7feefe",
+      "bytes": 37352,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/minotaur-room-b-TElJxN/result.json": {
+      "sha256": "17a80bf4e9c560920461bcbf3288f5d06f64a6a30952138fd2f2a376dfdf61c0",
+      "bytes": 287,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/minotaur-room-b-TElJxN/trace.zip": {
+      "sha256": "df6e6b9cc25381b2fc94b6befac683d19191c9d1f202114135ebfa9b8d611aec",
+      "bytes": 3145042,
+      "gitRetention": "local-raw-trace"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/p010-source-hashes.json": {
+      "sha256": "25743d8335b4bd29d306ed15c3dfc217f87dd1dabcaeb2e698002341d384f1ff",
+      "bytes": 1722,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/phone-attempt1-result.json": {
+      "sha256": "db808f6188d9130dca7f57a5ff8525f6de616c0a2094485d64b143cd6a3eb79c",
+      "bytes": 372,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/phone-attempt1.tap": {
+      "sha256": "d61875bdd5a627bba19081ba2f70386dd28e50ec79e8bd39a679b3dd95e3b240",
+      "bytes": 1435,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/phone-attempt2-result.json": {
+      "sha256": "0917751bc386a10203af8ef0d3a02ead7221817a3b298980bbdd1e2623793d08",
+      "bytes": 372,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/phone-attempt2.tap": {
+      "sha256": "c4991e6e1cf41529c21ff7411f2c02469eca189ac901927e498c0206b22b77da",
+      "bytes": 2247,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/phone-attempt3-result.json": {
+      "sha256": "54f01ae5c0ef845acbe1cc8c707fcf8972cdd8bedfca9c127edf99e33db151ba",
+      "bytes": 372,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/phone-attempt3.tap": {
+      "sha256": "0b1fdb84ccba2780362676c05e605193a00863b8d70b7b846acda2ea2d4b2dfb",
+      "bytes": 579,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/preservation.json": {
+      "sha256": "7b6768a18aba80fea25cd0f62bd52b79743cee6fa2dcaebadd7a89e41de6a866",
+      "bytes": 3562,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/routes-change.json": {
+      "sha256": "eccd3f0efdeba1de1aa471778d3c5a5539c70c343bce5d6b9427b33b7c17d0c2",
+      "bytes": 385,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/routing.json": {
+      "sha256": "4076d3d9290324843336fcca108adf8d56d14bc3f6ec0fbdc6376879b687d5a6",
+      "bytes": 3128,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/server-regression-result.json": {
+      "sha256": "b80eeadcbfa480302b4007be8da16c3e2311a07755bdc848b3e82eda4e990eae",
+      "bytes": 6620,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/server-regression.tap": {
+      "sha256": "352c7edf7a953c4e460b8a3b3ea6bc7e1ce0e7f5fdf45d63c0ee30c943ff864b",
+      "bytes": 240968,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/server-source-hashes.json": {
+      "sha256": "5e84f8147a6d740126b65fc61272b5d46768305365347ab89db44a695ca7f8df",
+      "bytes": 28654,
+      "gitRetention": "commit"
+    },
+    "ops/haunt-build/test_runs/p010-native-client-20261128/uuid-before.tap": {
+      "sha256": "a22eef9d3e5868c02bbe7f4c8eb4069ad75b4701b27794fded276e3465c57607",
+      "bytes": 1091,
+      "gitRetention": "commit"
+    }
+  }
+}

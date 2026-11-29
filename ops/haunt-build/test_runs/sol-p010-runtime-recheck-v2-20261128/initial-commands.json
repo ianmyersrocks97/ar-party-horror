@@ -1,0 +1,73 @@
+[
+  {
+    "label": "original-probes",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/original-probes.cjs"
+    ],
+    "cwd": "C:/AR-Party-Horror",
+    "startedAt": "2026-11-29T00:38:24.805Z",
+    "finishedAt": "2026-11-29T00:38:25.730Z",
+    "exitCode": 1,
+    "error": null,
+    "counts": {},
+    "log": "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/original-probes.log",
+    "sha256": "c4360f2ad3c68759c70230023ce25fd271719186c094f0bbfa0f6954c0bde26d"
+  },
+  {
+    "label": "recheck-probes",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/recheck-probes.cjs"
+    ],
+    "cwd": "C:/AR-Party-Horror",
+    "startedAt": "2026-11-29T00:38:25.733Z",
+    "finishedAt": "2026-11-29T00:38:28.650Z",
+    "exitCode": 1,
+    "error": null,
+    "counts": {},
+    "log": "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/recheck-probes.log",
+    "sha256": "92cd6a3daebefd007e9763ecfd6ff6f69564f2d480483a2d376ff8e68d969648"
+  },
+  {
+    "label": "v2-probes",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/v2-probes.cjs"
+    ],
+    "cwd": "C:/AR-Party-Horror",
+    "startedAt": "2026-11-29T00:38:28.650Z",
+    "finishedAt": "2026-11-29T00:38:29.222Z",
+    "exitCode": 0,
+    "error": null,
+    "counts": {},
+    "log": "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/v2-probes.log",
+    "sha256": "5e72556b389be9fcbe8d78b397caef5ab7a832e473eb462dc3fdf437afba7853"
+  },
+  {
+    "label": "focused",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs"
+    ],
+    "cwd": "C:/AR-Party-Horror",
+    "startedAt": "2026-11-29T00:38:29.223Z",
+    "finishedAt": "2026-11-29T00:38:33.247Z",
+    "exitCode": 0,
+    "error": null,
+    "counts": {
+      "tests": 99,
+      "pass": 99,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "log": "ops/haunt-build/test_runs/sol-p010-runtime-recheck-v2-20261128/focused.tap",
+    "sha256": "ba657012b565bdd3946a91c540cf59316b2632875048718fd04e0138e323022d"
+  }
+]

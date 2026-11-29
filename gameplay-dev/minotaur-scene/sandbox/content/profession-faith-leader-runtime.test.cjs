@@ -44,7 +44,36 @@ test('unpublished Faith Leader tiers reject authenticated begin without changing
   assert.throws(() => begin(x), /unavailable/);
   assert.deepEqual(x.rt.state.objective.holds, {});
   assert.equal(x.rt.state.professionFaithLeader, undefined);
+  assert.equal(x.rt.snapshot('a').players.a.faithLeader.available, false);
+  assert.deepEqual(x.rt.snapshot('a').players.a.faithLeader.targets, []);
 });
+
+for (const room of layouts) test(`private native care chooser, progress and restored input floor: ${room.roomId}`, () => enabled(() => {
+  const x = rig(room, 3), p = x.rt.state.players;
+  p.b.health = 0;
+  let view = x.rt.snapshot('a').players.a.faithLeader;
+  assert.equal(view.available, true);
+  assert.deepEqual(view.availableTiers, [1, 2, 3]);
+  assert.equal(view.targets.some(t => t.id === 'b'), true);
+  assert.equal(view.targets.some(t => t.id === 'a'), false);
+  assert.equal(x.rt.snapshot().players.a.faithLeader, undefined);
+  assert.equal(x.rt.snapshot('c').players.a.faithLeader, undefined);
+  begin(x); advance(x, 2500);
+  view = x.rt.snapshot('a').players.a.faithLeader;
+  assert.deepEqual(view.active, { targetId: 'b', elapsedMs: 1500, durationMs: 3000 });
+  assert.equal(view.inputSeq, 1);
+  assert.equal(x.rt.snapshot('b').players.b.faithLeader.active, null);
+  advance(x, 4000); x.send('confirm', x.h, 'paid');
+  const restored = Checkpoint.unpack(Checkpoint.pack(entry(x.rt)), { now: () => 4000 }).runtime;
+  restored.join('a'); restored.join('b');
+  view = restored.snapshot('a').players.a.faithLeader;
+  assert.equal(view.inputSeq, 1);
+  assert.equal(view.active, null);
+  assert.equal(view.results.length, 1);
+  assert.equal(view.targets.some(t => t.id === 'b'), true);
+  restored.disconnect('b');
+  assert.equal(restored.snapshot('a').players.a.faithLeader.targets.some(t => t.id === 'b'), false);
+}));
 
 for (const room of layouts) for (const tier of [1, 2, 3]) test(`authenticated 2999/3000ms T${tier}, ${room.roomId}`, () => enabled(() => {
   const x = rig(room, tier), p = x.rt.state.players;

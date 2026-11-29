@@ -1,0 +1,109 @@
+{
+  "schema": "haunt-build/luna-p010-client-author/1",
+  "at": "2026-11-29T00:53:17Z",
+  "author": {
+    "provider": "codex",
+    "model": "gpt-6-luna",
+    "lane": "User-assigned subscription; no new paid API"
+  },
+  "workspace": {
+    "cwd": "C:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "headAtEntry": "adbab18bb8e8df245c8caf8c0fb0b7baf44af347",
+    "writesRestrictedTo": [
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-controls.mjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-controls.test.cjs",
+      "ops/haunt-build/reviews/luna-p010-client-author-20261128.json",
+      "ops/haunt-build/test_runs/luna-p010-client-author-20261128/"
+    ],
+    "sharedIntegrationFilesChanged": false
+  },
+  "reviewedContracts": {
+    "source": {
+      "path": "ops/haunt-build/reviews/sol-p010-faith-leader-source-contract.json",
+      "sha256": "7867a2e076819be40f6e2662d6cf7076275e57fa8aca45a83c4b78eecfeb405c",
+      "sourceMaster": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "sourceMasterSha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "p010Row": 1081,
+      "p010RowSha256": "73bf77df239d2fbfea5aff8e7aacf4df99920006356dd4f676f34efb941bb7ae"
+    },
+    "consumer": {
+      "path": "ops/haunt-build/reviews/terra-faith-leader-consumer-contract.json",
+      "sha256": "0e45b1db3a21011135602b6ae21e69379c1b5a9938f99513d89ae2d80824ed33"
+    },
+    "serverRecheck": {
+      "path": "ops/haunt-build/reviews/sol-p010-runtime-recheck-v2-20261128.json",
+      "sha256": "0af24c21f352a056b297dbf4103251a4544b18795f9b4e8e7022e7ada9a0c934",
+      "verdict": "PASS_BOUNDED_SOURCE_CONTRACT_RECHECK_GATED_FOUNDATION",
+      "focusedTests": "99 passed",
+      "nativeProbes": "35 passed"
+    },
+    "routing": "ops/haunt-build/test_runs/hi-followup-20261128/p010-client-routing.json"
+  },
+  "api": {
+    "export": "pastoralCareView(state, actorId)",
+    "returns": "{ visible, options, allowedRoles, progressText, resultText }",
+    "options": "Fresh [role,label] tuples for supplied, current, connected, distinct teammate targets only; role is pastoral-care:<opaque target id>.",
+    "eligibility": "RUNNING state, current connected living profession-91 actor, actual selected professionTier in supplied availableTiers, and projection.available === true.",
+    "targetPolicy": "Uses only state.players[actorId].faithLeader.targets and current player id/connectivity. Connected downed recipients and differing nodeRole aliases remain eligible. Missing, malformed, duplicate, self, stale, or disconnected targets are filtered.",
+    "progressPolicy": "Uses active.elapsedMs only, finite-clamped to 0..3000; reports the supplied duration capped at 3000ms. No local clock or timer.",
+    "resultsPolicy": "Displays only valid results whose actorId or targetId matches the viewer; excludes malformed or peer-only rows. No command IDs or status provenance are rendered.",
+    "purity": "No DOM, network, timer, storage, callback, retained state, mutation, hidden status scan, or target inference. Returns fresh arrays and object."
+  },
+  "sourceHashes": {
+    "basis": "Frozen seven-file manifest in sol-p010-runtime-recheck-v2-20261128.json; before and after match exactly.",
+    "before": {
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs": "129cda1dbdf261b2c7149e2bd51059f8533bf8d4ae636396d9102efd2f762893",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs": "d24615b3bf1f8ea1cc93a68ec7a12cfe823d1178f554dd7fb6222f82a98bc7c0",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "ce794e0d6951a4fd3e252100f1dbef1dc6fbe590553caf45582bcdf9a2fc3924",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "dae275ecc55ccad2316910ee43273981544b54adcc85f40daad57e42bf087146",
+      "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "d2d556f97c1f1c4f381a85dc8b41f02302c61f508647e245d438e67a3f4e52ab",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs": "e1f4edc8ffd7b52a5fb0ee612bfc52b0ee83d310b91bc433eac53ed96b4fcce0",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json": "5bb932eee4a75ac18e51bc85b14e880045c24574e405e0b61b887e268b674bf7",
+      "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "2f5e042435702ba70e6f8b0c81b29db8e6ac442869627674dae4aeb0d29e60ad"
+    },
+    "after": {
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs": "129cda1dbdf261b2c7149e2bd51059f8533bf8d4ae636396d9102efd2f762893",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs": "d24615b3bf1f8ea1cc93a68ec7a12cfe823d1178f554dd7fb6222f82a98bc7c0",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "ce794e0d6951a4fd3e252100f1dbef1dc6fbe590553caf45582bcdf9a2fc3924",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "dae275ecc55ccad2316910ee43273981544b54adcc85f40daad57e42bf087146",
+      "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "d2d556f97c1f1c4f381a85dc8b41f02302c61f508647e245d438e67a3f4e52ab",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs": "e1f4edc8ffd7b52a5fb0ee612bfc52b0ee83d310b91bc433eac53ed96b4fcce0",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json": "5bb932eee4a75ac18e51bc85b14e880045c24574e405e0b61b887e268b674bf7",
+      "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "2f5e042435702ba70e6f8b0c81b29db8e6ac442869627674dae4aeb0d29e60ad"
+    },
+    "unchanged": true
+  },
+  "validation": {
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "--test",
+      "--test-reporter=tap",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-controls.test.cjs"
+    ],
+    "cwd": "C:/AR-Party-Horror",
+    "exitCode": 0,
+    "counts": { "tests": 6, "pass": 6, "fail": 0 },
+    "rawLog": "ops/haunt-build/test_runs/luna-p010-client-author-20261128/focused.tap",
+    "rawLogSha256": "e70ec62deb49513a8cc1891a8d008c48cb7c88178d99b5f56c7ce9473564454a"
+  },
+  "authorArtifacts": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-controls.mjs": {
+      "before": "absent",
+      "afterSha256": "ee264fcca5e5d17c9d4d1b044d2a3e0aa85212d3fd92131bc1c632dca41bb9bc"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-controls.test.cjs": {
+      "before": "absent",
+      "afterSha256": "3970075752ef9dcfd29e557b9152027345a0e191028a1a53f608b04413149c82"
+    },
+    "ops/haunt-build/reviews/luna-p010-client-author-20261128.json": {
+      "before": "absent",
+      "after": "self-referential; hash not embedded"
+    }
+  },
+  "limits": [
+    "This helper does not prove browser UI integration, native command behavior, physical phone behavior, or a live release.",
+    "The private server projection remains unavailable until root wires the gated projection; production P91 remains unavailable and was not activated.",
+    "Root owns shared app/runtime integration and independent review."
+  ]
+}

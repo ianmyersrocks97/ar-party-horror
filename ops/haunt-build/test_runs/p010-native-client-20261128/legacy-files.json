@@ -1,0 +1,10 @@
+[
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-programmer.browser.test.cjs",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-tracking.browser.test.cjs",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-warning.browser.test.cjs",
+  "gameplay-dev/minotaur-scene/sandbox/content/scenario-limits.browser.test.cjs",
+  "gameplay-dev/minotaur-scene/sandbox/content/spatial-items.browser.test.cjs",
+  "gameplay-dev/minotaur-scene/sandbox/content/player-support-items.browser.test.cjs",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.browser.test.cjs",
+  "gameplay-dev/minotaur-scene/sandbox/content/queen-vent.browser.test.cjs"
+]
