@@ -468,6 +468,7 @@ function publicSnapshot(rt, state, viewerId) {
   delete state.playerSupportI008;
   delete state.garmentWardItems;
   delete state.crossingWardItemsI010;
+  delete state.professionFaithLeader;
   delete state.professionTracking;
   delete state.professionFisherman;
   delete state.professionEventHooks;
@@ -484,6 +485,7 @@ function publicSnapshot(rt, state, viewerId) {
     delete actor.tattooWarning;
     delete actor.hunterTrail;
     delete actor.fisherman;
+    delete actor.faithLeader;
     delete actor.eventHooks;
     delete actor.queenVent;
     delete actor.draculaMirror;
@@ -492,7 +494,11 @@ function publicSnapshot(rt, state, viewerId) {
       delete actor.world.devStatuses;
     }
   }
+  if (state.objective?.holds) for (const [id,h] of Object.entries(state.objective.holds)) {
+    if (h.role?.startsWith('pastoral-care:') && id !== viewerId && h.role.slice('pastoral-care:'.length) !== viewerId) delete state.objective.holds[id];
+  }
   if (state.events) state.events = state.events.filter(event => {
+    if (event.role?.startsWith('pastoral-care:')) return event.actor === viewerId || event.role.slice('pastoral-care:'.length) === viewerId;
     if (event.action === 'apply-status' && event.subjectType === 'player') return event.subjectId === viewerId;
     if (event.type === 'queen-vent-ward-used') return event.actor === viewerId;
     if (event.type?.startsWith('profession-fisherman-')) return event.actor === viewerId;
@@ -504,6 +510,7 @@ function publicSnapshot(rt, state, viewerId) {
     return true;
   });
   if (viewerId && state.players?.[viewerId]) {
+    if (rt.state.professionFaithLeader) state.players[viewerId].faithLeader = require('./profession-faith-leader-runtime.cjs').snapshot(rt, viewerId);
     if (rt.state.scenarioId === 'H6-01.dracula') state.players[viewerId].draculaMirror = require('./dracula-mirror-runtime.cjs').snapshot(rt, viewerId);
     if (rt.state.scenarioId === 'H3-01.the-queen') state.players[viewerId].queenVent = require('./queen-vent-runtime.cjs').snapshot(rt, viewerId);
     state.players[viewerId].cleanse = Cleanse.snapshot(rt, viewerId);

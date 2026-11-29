@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-29T00:10:12.170061+00:00",
+  "files": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs": "bb2e44daf1fab4d201239db37a0415d972501ab6a62e0614bf47e245bedf9254",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs": "382b27984d9a0200391c9ebcec40484da2539f4dfe2fed7d8731984eae2bec03",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "45cbf623a4b4fb7beb9d917178e1e1b7b6aa73cb246bd36b4e84991de58081d7",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "8d34e5fc7da22b3586da4bfef6034ae2bdf984e771447011d7e3289d9bb49cc6",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "ce3595564d75b836b2423b70dab47d49cd4b6e76caca84a1964ad47160b6ba48",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs": "e1f4edc8ffd7b52a5fb0ee612bfc52b0ee83d310b91bc433eac53ed96b4fcce0",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json": "5bb932eee4a75ac18e51bc85b14e880045c24574e405e0b61b887e268b674bf7"
+  },
+  "scope": "Gated server consumer candidate; P91 not published in catalog. UI and actual 390px checks remain queued. Source adapter validation only, not Grok acceptance."
+}

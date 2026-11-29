@@ -9,6 +9,7 @@ function finiteJSON(value,depth=0){if(depth>35)throw Error('Checkpoint nesting l
 function pack(entry){
   const rt=entry.runtime;rt.tick();finiteJSON(rt.state);finiteJSON(rt.room);finiteJSON(rt.layout);
   const record={schema:'haunt-session-checkpoint/1',rulesHash:rulesHash(),savedAt:rt.now(),opened:entry.opened,room:clone(rt.room),layout:clone(rt.layout),state:clone(rt.state),revision:rt.revision,seen:[...rt.seen],terminalSeen:[...rt.terminalSeen],tokens:[...entry.tokens],dressing:entry.dressing||null,dressingCatalog:entry.dressingCatalog||null};
+  if(rt.state.professionFaithLeader!==undefined)record.faithLeader=require('./profession-faith-leader-runtime.cjs').exportCheckpoint(rt,record.savedAt);
   if(rt.state.scenarioId==='H6-01.dracula'&&rt.state.lifecycle==='RUNNING')record.draculaMirror=require('./dracula-mirror-runtime.cjs').exportCheckpoint(rt,record.savedAt);finiteJSON(record);return record;
 }
 function validate(r){
@@ -46,6 +47,7 @@ function validate(r){
     if(!Array.isArray(r[name])||r[name].length>max||new Map(r[name]).size!==r[name].length)throw Error('Invalid checkpoint retry ledger');
     for(const pair of r[name]){if(!Array.isArray(pair)||pair.length!==2||pair.some(x=>typeof x!=='string'))throw Error('Invalid checkpoint retry record');const c=JSON.parse(pair[1]);if(c.generation!==s.generation||!s.players[c.actor]||`${c.actor}:${c.commandId}`!==pair[0])throw Error('Checkpoint retry identity mismatch');}
   }
+  require('./profession-faith-leader-runtime.cjs').validateCheckpoint(s,r.room,r.faithLeader,new Map(r.seen),r.savedAt);
   if(!Array.isArray(r.tokens)||r.tokens.length!==players.length||new Map(r.tokens).size!==r.tokens.length||new Set(r.tokens.map(x=>x[1]?.actor)).size!==players.length)throw Error('Invalid checkpoint credentials');
   for(const [token,c]of r.tokens)if(!/^[0-9a-f]{48}$/.test(token)||!s.players[c.actor]||!Number.isSafeInteger(c.epoch)||c.epoch<1)throw Error('Invalid checkpoint credential');
   if(s.scenarioId==='H6-01.dracula'&&s.lifecycle==='RUNNING'){if(!r.draculaMirror)throw Error('Missing Dracula checkpoint');require('./dracula-mirror-runtime.cjs').validateCheckpoint(s,r.room,r.draculaMirror,new Map(r.seen),r.savedAt);}else if(r.draculaMirror!==undefined)throw Error('Unexpected Dracula checkpoint');
@@ -59,6 +61,7 @@ function unpack(record,{now=()=>Date.now()}={}){
   for(const p of Object.values(rt.state.players)){p.connected=false;rt.cancel(p.id);}
   if(rt.state.professionFisherman)require('./profession-fisherman.cjs').temporaryClear(rt.state);
   if(r.draculaMirror)require('./dracula-mirror-runtime.cjs').restoreCheckpoint(rt,r.draculaMirror,r.savedAt);
+  if(r.faithLeader)require('./profession-faith-leader-runtime.cjs').restoreCheckpoint(rt,r.faithLeader,r.savedAt);
   const tokens=new Map(r.tokens.map(([token,c])=>[token,{...c,lastSeen:0}]));
   rt.event('checkpoint-restored',null,{savedAt:r.savedAt});rt.tick();
   return {runtime:rt,tokens,opened:r.opened,dressing:r.dressing,dressingCatalog:r.dressingCatalog};
