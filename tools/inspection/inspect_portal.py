@@ -359,7 +359,7 @@ def status_label(s):
 
 # ---------------------------------------------------------------- build (public)
 CSS = ("body{background:#111;color:#ddd;font:16px/1.5 system-ui,sans-serif;margin:0;padding:0 16px 40px;max-width:52rem}"
-       "a{color:#7cb7ff}nav a{margin-right:12px;white-space:nowrap}code,pre{background:#1c1c1c;border-radius:4px}"
+       "a{color:#7cb7ff}nav{display:flex;flex-wrap:wrap;gap:0 12px}nav a{white-space:nowrap}code,pre{background:#1c1c1c;border-radius:4px}code{overflow-wrap:anywhere}"
        "code{padding:0 3px}pre{padding:10px;overflow:auto}.t{overflow:auto}table{border-collapse:collapse}"
        "td,th{border:1px solid #444;padding:4px 8px;text-align:left}.meta{color:#999;font-size:14px}"
        ".preview{background:#7a2a00;color:#fff;padding:6px 10px;font-weight:bold}")
