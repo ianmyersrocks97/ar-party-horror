@@ -15,7 +15,7 @@ system_id: haunt-runtime
 
 **Dependencies:** content runtime (campaign lifecycle, tribute rounds, checkpoints); `ws`, `socket.io`, `zod`.
 
-**Evidence:** Minotaur core suites (engine, brain, haunt, hold protocol, rejoin, transport) are in `TEST_RESULTS.json` as suite `minotaur-core`. Seeded replays are kept with the build's test runs. Browser safety test needs Playwright and is not in the recorded suites.
+**Evidence:** Minotaur core suites (engine, brain, haunt, hold protocol, rejoin, transport) are in `ops/inspection/evidence/tests.json` as suite `minotaur-core`. Seeded replays are kept with the build's test runs. Browser safety test needs Playwright and is not in the recorded suites.
 
 **Limitations:** see KNOWN_ISSUES 1–4. Not yet played on physical phones.
 

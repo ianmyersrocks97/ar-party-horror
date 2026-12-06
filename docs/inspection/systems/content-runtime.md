@@ -15,7 +15,7 @@ system_id: content-runtime
 
 **Dependencies:** Node; scene server; item, profession and haunt modules.
 
-**Evidence:** non-browser content suites are in `TEST_RESULTS.json` as suite `content-runtime`. Browser and emulated-phone suites run separately and are not recorded here yet.
+**Evidence:** non-browser content suites are in `ops/inspection/evidence/tests.json` as suite `content-runtime`. Browser and emulated-phone suites run separately and are not recorded here yet.
 
 **Limitations:** the persistent local preview can be stale; a page answering at `/` does not prove the current source is loaded.
 
