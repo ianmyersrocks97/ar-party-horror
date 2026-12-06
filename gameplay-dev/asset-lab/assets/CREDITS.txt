@@ -1,0 +1,12 @@
+Polyfork free mesh starter set. CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Downloaded unmodified. Catalog snapshot commit 2415051f2dcb4d7dac8c4e6c83379514fd6ceab3.
+This is a selected 8-model set, not a mirror of the full catalog.
+
+Black Cat by Polyfork (https://polyfork.dev/asset/arched-black-cat-407cf6), CC BY 4.0. Unmodified.
+Bubbling Tripod Cauldron by Polyfork (https://polyfork.dev/asset/bubbling-tripod-cauldron-124e15), CC BY 4.0. Unmodified.
+Carved Headstone by Polyfork (https://polyfork.dev/asset/carved-headstone-09d9f8), CC BY 4.0. Unmodified.
+Cemetery Lantern Post by Polyfork (https://polyfork.dev/asset/cemetery-lantern-post-fed352), CC BY 4.0. Unmodified.
+Coffin Prop by Polyfork (https://polyfork.dev/asset/coffin-prop-d62082), CC BY 4.0. Unmodified.
+Coin Pouch by Polyfork (https://polyfork.dev/asset/coin-pouch-be4dd8), CC BY 4.0. Unmodified.
+Copper Coin by Polyfork (https://polyfork.dev/asset/copper-coin-b4ebbb), CC BY 4.0. Unmodified.
+Giant Yard Skeleton by Polyfork (https://polyfork.dev/asset/giant-yard-skeleton-770f04), CC BY 4.0. Unmodified.
