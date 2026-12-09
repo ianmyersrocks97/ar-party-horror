@@ -1,0 +1,432 @@
+[
+  {
+    "path": "tests/content.exit",
+    "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "bytes": 2
+  },
+  {
+    "path": "tests/content.tap",
+    "sha256": "97b3df15e9dc95056826d31c18d256e4d6073b21cade7b28b4201f659c5b6fcd",
+    "bytes": 30890
+  },
+  {
+    "path": "tests/current-browser-evidence/authoring-1280.png",
+    "sha256": "6c431659d7a12d88e2c9093060dd028c5de06a3b6941e18c28c9e114518a6af3",
+    "bytes": 79839
+  },
+  {
+    "path": "tests/current-browser-evidence/authoring-390.png",
+    "sha256": "bfc12083e6c8725bc3a9099124c452fa37dd56e46b2cab3156ff5940093e709e",
+    "bytes": 37797
+  },
+  {
+    "path": "tests/current-browser-evidence/authoring-scene-1280.png",
+    "sha256": "18a102bea74e416ce65f00c93c1b9889f80653ee052490963b9e49f98bd8b723",
+    "bytes": 32964
+  },
+  {
+    "path": "tests/current-browser-evidence/authoring-scene-390.png",
+    "sha256": "451e8fa16b9a56853ed75f560b34fa532f70e6bfeea263c431b3729767ec7ab8",
+    "bytes": 17365
+  },
+  {
+    "path": "tests/current-browser-evidence/light-ritual-ash-hall.png",
+    "sha256": "9c63ada8f0d830f75ece507a858321e37faddfad45c624e4218dfec40a0acb6e",
+    "bytes": 198069
+  },
+  {
+    "path": "tests/current-browser-evidence/light-ritual-ritual-reversal.png",
+    "sha256": "441e4a817f636701b3cce1aeaf273541cfa353185e036703cd13eb757f01349a",
+    "bytes": 200974
+  },
+  {
+    "path": "tests/current-browser-evidence/name-and-wards-ash-hall.png",
+    "sha256": "74884b6a6902435b751114b8ebd08c8273d89140e2eabe2db81f66887fce46de",
+    "bytes": 199484
+  },
+  {
+    "path": "tests/current-browser-evidence/name-and-wards-ritual-reversal.png",
+    "sha256": "07853491075b804ebb76f5e9f435f3afc91035d6413a3ca2acd5ab76ef68b3f9",
+    "bytes": 202376
+  },
+  {
+    "path": "tests/current-browser-evidence/three-seals-ash-hall.png",
+    "sha256": "72dddcd74785cdff383b7a85764c9cde554d99381df4c46c7dbb5d70637fffc5",
+    "bytes": 199710
+  },
+  {
+    "path": "tests/current-browser-evidence/three-seals-ritual-reversal.png",
+    "sha256": "68af37e83407830e5d213dc01aa984832976a3742289e839d3c16a1b76ebfb36",
+    "bytes": 202791
+  },
+  {
+    "path": "tests/engine-full.tap",
+    "sha256": "d30c46fad1648cd16034aaf8fbf6ed635d7c43c2cdf37b5b950eb1458406e421",
+    "bytes": 10983
+  },
+  {
+    "path": "tests/engine.exit",
+    "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "bytes": 2
+  },
+  {
+    "path": "tests/engine.tap",
+    "sha256": "752d5c4833289ba5353dd720003734b3262580ac099555ba8c5855cd8295d929",
+    "bytes": 127
+  },
+  {
+    "path": "tests/prior-browser-evidence/authoring-1280.png",
+    "sha256": "47cfcf5921ebcc78f2d55271d7c52c8f8a8d082b91537319dc87db8bf5c2a7ad",
+    "bytes": 66393
+  },
+  {
+    "path": "tests/prior-browser-evidence/authoring-390.png",
+    "sha256": "0a3887ad094d9c4219006cdb521b122e69adeabf285320aeb98f78ef3c6b259b",
+    "bytes": 33657
+  },
+  {
+    "path": "tests/prior-browser-evidence/authoring-scene-1280.png",
+    "sha256": "edb02bfb871c67c40e1465f740138d3360d628adea6fac52518fc715ee0c92c2",
+    "bytes": 24270
+  },
+  {
+    "path": "tests/prior-browser-evidence/authoring-scene-390.png",
+    "sha256": "941896b2fbddc3e3d937e69f1126cb9f41d1e0ab2a24e77148bc47a7b059fd6b",
+    "bytes": 13769
+  },
+  {
+    "path": "tests/prior-browser-evidence/light-ritual-ash-hall.png",
+    "sha256": "12239b5eb2b175c6875d8df2581e46b95ac0dafc83b4710cfc08697e7c9703fc",
+    "bytes": 121854
+  },
+  {
+    "path": "tests/prior-browser-evidence/light-ritual-ritual-reversal.png",
+    "sha256": "b0b910f421ac5ac7fa6d26c666eb83f600f597eafb9b985654f94a460528af9c",
+    "bytes": 122971
+  },
+  {
+    "path": "tests/prior-browser-evidence/name-and-wards-ash-hall.png",
+    "sha256": "35f93dea2662a20aa5092f3951a78171f85e0efe03bc6a0e0e9304d64ef2cf87",
+    "bytes": 121883
+  },
+  {
+    "path": "tests/prior-browser-evidence/name-and-wards-ritual-reversal.png",
+    "sha256": "d37bdab8c57ae7f0637bee04d855be7133063045ddde425177874787d5e5d62b",
+    "bytes": 122260
+  },
+  {
+    "path": "tests/prior-browser-evidence/three-seals-ash-hall.png",
+    "sha256": "2b3828f1c1c00621b8cd64ebdaf7d61fc43ba591d825afce22c96786f9f0dc9f",
+    "bytes": 123363
+  },
+  {
+    "path": "tests/prior-browser-evidence/three-seals-ritual-reversal.png",
+    "sha256": "e6f76d79f0f7b88973fac619387675582eef615be719987e32942547fe4da20a",
+    "bytes": 123611
+  },
+  {
+    "path": "tests/prior-sandbox.exit",
+    "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "bytes": 2
+  },
+  {
+    "path": "tests/prior-sandbox.tap",
+    "sha256": "46bbe3f1e2e0b4992164fbd9a185508cb17b9fcc2fd81be63f62ec8ad5e9272f",
+    "bytes": 4788
+  },
+  {
+    "path": "tests/results.json",
+    "sha256": "ab9fed82fce694164825dd39b65f1b542d7ddbea15f863f8b8fd4c4c76417d6b",
+    "bytes": 2204
+  },
+  {
+    "path": "tests/scene.exit",
+    "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "bytes": 2
+  },
+  {
+    "path": "tests/scene.tap",
+    "sha256": "e3de3d0a120552a4824763cd7e2931f34a5e3d826f5e72f13aa59f13d4a1e7b8",
+    "bytes": 3051
+  },
+  {
+    "path": "repair-evidence/cycle3-diff.patch",
+    "sha256": "05ba556bbba846941072f1d5200f7d7e16a675c4560a8e43576bfb8faaf6c069",
+    "bytes": 39140
+  },
+  {
+    "path": "repair-evidence/downloads-desktop.png",
+    "sha256": "57561d29f002104765c47b0878d33e98a2be0c98e52568162ad4d5f3e0533014",
+    "bytes": 202889
+  },
+  {
+    "path": "repair-evidence/downloads-invalid-390.png",
+    "sha256": "92ae1a8a5cfa42fcda74e1070ea74e1bb779f012e0e3f4dd9ac490954c0b0a1f",
+    "bytes": 40759
+  },
+  {
+    "path": "repair-evidence/downloads-valid-390.png",
+    "sha256": "e274acf2bbcc818f05a1f9a3fe32d98a288739d678fceb51444af4d8184c87df",
+    "bytes": 39873
+  },
+  {
+    "path": "repair-evidence/focused-attempt1.tap",
+    "sha256": "f6f8335b0747743cf055f63cb1f5e519db2a0b9049a705decd07705e2c1495e9",
+    "bytes": 3732
+  },
+  {
+    "path": "repair-evidence/focused-attempt2.tap",
+    "sha256": "e842f8270d59870b7455464474ffbc5fba56e2d13ca4153e80816bd2123fef73",
+    "bytes": 1204
+  },
+  {
+    "path": "repair-evidence/focused-attempt3.tap",
+    "sha256": "96c79e196c09fd326828259ecbc232b625b7afb21aadfce1da9d5f485b24e23e",
+    "bytes": 2872
+  },
+  {
+    "path": "repair-evidence/full-gate-command.log",
+    "sha256": "7a943ec17d12a2157d74e610a014eaee35deeb87530afe16a9f0497facf3dba4",
+    "bytes": 3492
+  },
+  {
+    "path": "repair-evidence/post-gate-source-check.json",
+    "sha256": "9d628cb68443bc82dbc4f7d8e26631583824d6f303f5886e5702dc7a4ddfba39",
+    "bytes": 1335
+  },
+  {
+    "path": "repair-evidence/preservation-vs-root-cycle2.json",
+    "sha256": "0f0741fc752deb1d244b73e2c4c2b672184eb0ee9313cf9ded7fa28ca930b039",
+    "bytes": 864
+  },
+  {
+    "path": "repair-evidence/recovered-author-desktop.png",
+    "sha256": "cccbf8c8d08bd2a6cb23c8be9f9de53bb363a5324a621e59e7c6ef56f0d7efa1",
+    "bytes": 206757
+  },
+  {
+    "path": "repair-evidence/report-integrity.json",
+    "sha256": "00d188efeef3b29b9e366853e3eab60f2847a1f5a62a1d40602e961df3cfc9e1",
+    "bytes": 120
+  },
+  {
+    "path": "repair-evidence/report.md",
+    "sha256": "f5bf8b9c0d0cb36a9d73c9a21ad331ab045457e6f715e53aa333795c94256233",
+    "bytes": 7290
+  },
+  {
+    "path": "repair-evidence/source-freeze.json",
+    "sha256": "da7d8b00886ab51c117304594ab7a01302dc887fea1c4b4813536fd993d1a43d",
+    "bytes": 1217
+  },
+  {
+    "path": "dressing-evidence/actual-browser-bounds-ash-hall.json",
+    "sha256": "6b13b46aaa3935eae1b78fa99cdf87c1fce62f2d732220ee19c42e3c43acb0fe",
+    "bytes": 10205
+  },
+  {
+    "path": "dressing-evidence/actual-browser-bounds-ritual-reversal.json",
+    "sha256": "396b2231d7750a4dd2a363948bae11c9bd8ad83fcc6feb998f6973c728b8cd62",
+    "bytes": 10216
+  },
+  {
+    "path": "dressing-evidence/author-ash-hall.png",
+    "sha256": "1b6b0b32fdfd67657dfa31267a44b6b946cdf6e494a10a41c41489f843834821",
+    "bytes": 208683
+  },
+  {
+    "path": "dressing-evidence/author-panel-390-ash-hall.png",
+    "sha256": "50ff16a1b61982876bfc52c6e7359904777c7e73d3093bc9e82aad4a9fec2f73",
+    "bytes": 49473
+  },
+  {
+    "path": "dressing-evidence/author-panel-390-ritual-reversal.png",
+    "sha256": "a381a69e2967bed88b36337314743adc281b1bb74cc5f6a96b5e0402d4b528b8",
+    "bytes": 48754
+  },
+  {
+    "path": "dressing-evidence/author-panel-actions-390-ash-hall.png",
+    "sha256": "316ee04e858e95961761866f01b8e23ca3a9fcc4e88eeb7e32b06e414cc172f6",
+    "bytes": 37288
+  },
+  {
+    "path": "dressing-evidence/author-panel-actions-390-ritual-reversal.png",
+    "sha256": "9461743399d2d1c12e309f5db91799481ef91374c5391a47153d1c48f82d1041",
+    "bytes": 37241
+  },
+  {
+    "path": "dressing-evidence/author-panel-top-390-ash-hall.png",
+    "sha256": "b7baa9cfb92e2b23b4e4a3fb918ae1f8edae0e39b3ef9484062d1f8d26c08287",
+    "bytes": 40191
+  },
+  {
+    "path": "dressing-evidence/author-panel-top-390-ritual-reversal.png",
+    "sha256": "1936b098b7f627145f9fc7019bcd6cf8502b83a94c70fc7f27922dcd08432260",
+    "bytes": 40499
+  },
+  {
+    "path": "dressing-evidence/author-ritual-reversal.png",
+    "sha256": "c2d1c3e48183ea69be2f5e15c28dbf3cd3bce8189f138a21de2ed0152ca6327e",
+    "bytes": 208629
+  },
+  {
+    "path": "dressing-evidence/catalog-api/coverage.md",
+    "sha256": "d8d7428eb44bc0ec94b557e30653795162804a7b0d553a086f915911cc069223",
+    "bytes": 1328
+  },
+  {
+    "path": "dressing-evidence/catalog-api/run.tap.txt",
+    "sha256": "cb9e7fd7ca0f68323a023ba3c2af6f610a8f5e4120b4b86a131385bf7b77b479",
+    "bytes": 1248
+  },
+  {
+    "path": "dressing-evidence/dim-grounding-ash-hall.png",
+    "sha256": "ee38dc65ca08b3b44165a9af76b7295c23ef52012534e31aecfeb97d9963a1a3",
+    "bytes": 21832
+  },
+  {
+    "path": "dressing-evidence/implementation-report.md",
+    "sha256": "06f8cd3be717a7b865dc78053d73b0162a50b7208d893f13671bd79ed50c38b1",
+    "bytes": 7836
+  },
+  {
+    "path": "dressing-evidence/invalid-diagnostic-390-ash-hall.png",
+    "sha256": "56dbbce51f200f2c0494329a9a8a7f1a95e48f3a12cb7623329e812a1244df96",
+    "bytes": 37478
+  },
+  {
+    "path": "dressing-evidence/invalid-route-ash-hall.png",
+    "sha256": "5ac3528fe671586ae8908e4977180c4e6ee015463cc2346d55ccf7a8b519b84b",
+    "bytes": 26031
+  },
+  {
+    "path": "dressing-evidence/placement-api/coverage.md",
+    "sha256": "32c9a4006c29d868c735e64a33ef863e77800466ea498f766f36e2e9c6ffb0e9",
+    "bytes": 1577
+  },
+  {
+    "path": "dressing-evidence/placement-api/run.tap.txt",
+    "sha256": "f07a5f511ae640f01cbd59946537dc15666c42ccf2fa57112b06a660947eaf39",
+    "bytes": 2312
+  },
+  {
+    "path": "dressing-evidence/scene-ash-hall.png",
+    "sha256": "80702e60835cb542a2c8d86973cca8f2c5c36b7910fc4d9697dd1c3785c9c255",
+    "bytes": 31413
+  },
+  {
+    "path": "dressing-evidence/scene-ritual-reversal.png",
+    "sha256": "4be5ccd29255c375b1d331f20442a8a37394cfb37922a418dfe3a1fc5293ae7f",
+    "bytes": 32992
+  },
+  {
+    "path": "dressing-evidence/textured-downloads-prop.png",
+    "sha256": "bfaaa5c91514f62fad4ab3829800daf69a874a635631eb540abbde32a1b266db",
+    "bytes": 32457
+  },
+  {
+    "path": "review-inputs/CONTRACT.md",
+    "sha256": "921bcaa77a81af6222a941c170238a873fd24259403774cac079502ad993e6de",
+    "bytes": 3089
+  },
+  {
+    "path": "review-inputs/GROK-CYCLE1-REVIEW-CONTRACT.md",
+    "sha256": "af4cafa93909f882ce1e198c156332d0725132dff95da2921e0295d0f0fb61b9",
+    "bytes": 4852
+  },
+  {
+    "path": "review-inputs/GROK-CYCLE3-REVIEW-CONTRACT.md",
+    "sha256": "f564542e5504eefdeb4587b8aa7dbb1d49f583ab04d921082d8ceb568f9e3903",
+    "bytes": 3438
+  },
+  {
+    "path": "review-inputs/grok-review-bound1/report.md",
+    "sha256": "34fc04eb98a8d468d97037c23af41dafcb1597fdc8eaa64c8e1495a2ca2294e8",
+    "bytes": 16308
+  },
+  {
+    "path": "review-inputs/grok-review-root-cycle2/report.md",
+    "sha256": "38eb95e030917e0b8775282dcecc69562be41c10b1049ce0e5b5ddd88d2fc828",
+    "bytes": 28951
+  },
+  {
+    "path": "review-inputs/intake-input-hashes.json",
+    "sha256": "0eeee2aa2e92e7cb51fa42e44fd37b7c780c4f0c61b4c8c58e3485ac1965cea9",
+    "bytes": 904
+  },
+  {
+    "path": "review-inputs/inventory/local-library.json",
+    "sha256": "7a1ce1e5396a6d2f40f060936b15e29b937d9fc8b75e43638dd5b317b7c03417",
+    "bytes": 1359747
+  },
+  {
+    "path": "review-inputs/library-preflight.json",
+    "sha256": "aa283b32dba2e99522db37ce981a581253ed05c91504cb0771473c629dfdfbbd",
+    "bytes": 509784
+  },
+  {
+    "path": "review-inputs/measure-library.cjs",
+    "sha256": "929e36df01b1b78ff0b5f96ca43eb0bd87425934c2d298d6503091034fb9ab39",
+    "bytes": 6006
+  },
+  {
+    "path": "review-inputs/RECOVERY-AMENDMENT.md",
+    "sha256": "946a466f99397d7504e0e221392da8fcbf8332bea490d3ff55149d6abf5ac689",
+    "bytes": 3194
+  },
+  {
+    "path": "review-inputs/ROOT-CYCLE2-REVIEW-CONTRACT.md",
+    "sha256": "dd71eb046e16b907b2c2abade07c4cd7fd961f45cde0968918e8efabf61a5d36",
+    "bytes": 3656
+  },
+  {
+    "path": "review-inputs/ROOT-REVIEW-NOTES.md",
+    "sha256": "b43b19bf4f5d78336052a207fd6343611dd5ba83645ab06ff83be0c9949dcefe",
+    "bytes": 1564
+  },
+  {
+    "path": "review-inputs/ROOT-REVIEW1-CLARIFICATION-APPROVAL.md",
+    "sha256": "dc5a7114982ac9e2e2564a8ac79fb09137ab620d6cdd196dd922e8150cea74cf",
+    "bytes": 1623
+  },
+  {
+    "path": "review-inputs/sol-acceptance-final/report.md",
+    "sha256": "4241f7d484dbc0f484125b70a4a51cc9430e589b8532346ee9eef20d042160ef",
+    "bytes": 19440
+  },
+  {
+    "path": "review-inputs/sol-diagnosis1/report.md",
+    "sha256": "371b8dacbed37f877f344d60a2c3eef32524625a297382e034d9b30a50832d58",
+    "bytes": 35349
+  },
+  {
+    "path": "review-inputs/SOL-REVIEW1-CLARIFICATIONS.md",
+    "sha256": "b0411c546c28b97e0f178834a7157dd37840a7b8cdef75a3d041b6483cddb1f5",
+    "bytes": 12559
+  },
+  {
+    "path": "review-inputs/SOL-SPEC.md",
+    "sha256": "b384b8ba49189297bc10f36be4643590f5ecc01f9b4d8ff7e0237a7ae35eff50",
+    "bytes": 36507
+  },
+  {
+    "path": "review-inputs/TERRA-CYCLE1-HANDOFF.md",
+    "sha256": "1e3b2e52554a9ea1adce7a62be9cfac774a37d20903d0ff7649e27ff4525e885",
+    "bytes": 6175
+  },
+  {
+    "path": "review-inputs/TERRA-CYCLE3-HANDOFF.md",
+    "sha256": "517eb968d7ca35cfd6f9e9606b6858d848ea57b2ba78d1ebbc86b5d8b73cfdb2",
+    "bytes": 4766
+  },
+  {
+    "path": "review-inputs/TEST-OWNERSHIP.md",
+    "sha256": "0bccaa438b339acee2a6809061b3ce60425a7f2597f693267fe74704c2e0e7ec",
+    "bytes": 1548
+  },
+  {
+    "path": "review-inputs/USER-CONFIRMATION.md",
+    "sha256": "35eb00b222df559c1b4f9067afd3a4065fe9bfc92d65e7bd0bffe7c160dd73db",
+    "bytes": 878
+  }
+]

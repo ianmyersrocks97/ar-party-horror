@@ -1,0 +1,41 @@
+{
+  "jobId": "384TGS-set-1794944404249-qv3c1dm-job-1794944518658-4y4y7ky",
+  "backend": "room-splat",
+  "cameraViews": 64,
+  "gaussianCount": 642176,
+  "objectCount": 11,
+  "persistentObjectIds": [
+    "d8072ed82ec74a1e",
+    "805fe2970d254a45",
+    "a55584b40705428d",
+    "fea64bb2bad7486a",
+    "cf4f2ff6f0e74332",
+    "93e2de0872774cfa",
+    "2dab32121f7b413a",
+    "e30f65aece174142",
+    "b83916b65f7d496a",
+    "eb412f5538924e35",
+    "35db15f7c3604b2e"
+  ],
+  "segmentedFraction": 0.6701496163045645,
+  "meshBytes": 74075880,
+  "heldOutEvaluation": {
+    "iteration": 10000,
+    "psnr": 20.380363,
+    "ssim": 0.8622706
+  },
+  "checks": [
+    "camera/image correspondence",
+    "isolated training inputs",
+    "training seed used",
+    "lossless object split with local pivots",
+    "multi-view semantic support",
+    "persistent RTSM IDs and observations",
+    "native unlit double-sided mesh"
+  ],
+  "limitations": [
+    "Estimated scale and labels",
+    "Blur and ghosting remain in some views",
+    "Physical phone display not verified by this check"
+  ]
+}

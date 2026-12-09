@@ -1,0 +1,40 @@
+{
+  "pass": true,
+  "scope": "Actual original MP4 bytes via HTTP to isolated real host, GPU and authenticated download; no browser/phone qualification",
+  "identity": {
+    "app": "haunt-room-mapper",
+    "backendConfigured": true,
+    "reconstructionBackend": "mapanything-apache",
+    "maxFrames": 12
+  },
+  "jobId": "PZ2JNU-set-1794971137945-ajak62z-job-1794971139041-bhszdmo",
+  "source": [
+    {
+      "bytes": 103190420,
+      "sha256": "03d5786e6b6a59de73ec362eab66b32fb7c4c11b3712f348d903ddf4300546e0"
+    },
+    {
+      "bytes": 86746699,
+      "sha256": "996a8e7bdba56db3d27a50479bee270b23e682fd75e531c395159b3082963613"
+    }
+  ],
+  "output": "D:\\AR-Party-Horror\\gameplay-dev\\reconstruction-overseer-20261117\\http-real-room-b9xSjk\\maps\\map-qOiWss\\output",
+  "glbBytes": 71100592,
+  "glbSha256": "c74f25a589ac40eb361bd4573a8199da212a1fbfad7d2ed397ff23a747e05100",
+  "result": {
+    "backend": "mapanything-apache",
+    "frameCount": 12,
+    "clipCount": 2,
+    "vertexCount": 1788530,
+    "faceCount": 3539408,
+    "warnings": [
+      "AI-estimated geometry; scale/coverage not calibrated",
+      "Physical localization not connected"
+    ]
+  },
+  "sourceAndPackageHashesMatch": true,
+  "missingCapabilityDenied": true,
+  "physicalPhoneQualified": false,
+  "checkedAt": "2026-11-18T03:08:29.886Z",
+  "sameJobAndDownloadedBytesAfterRestart": true
+}

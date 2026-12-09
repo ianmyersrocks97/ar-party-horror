@@ -1,0 +1,781 @@
+{
+  "timestamp": "2026-11-15T10:10:37.690Z",
+  "checks": [
+    {
+      "name": "asset identity: arched-black-cat-407cf6",
+      "passed": true,
+      "details": {
+        "ready": true,
+        "asset": "arched-black-cat-407cf6",
+        "animations": 4,
+        "paused": false,
+        "stopped": false,
+        "disposed": false
+      }
+    },
+    {
+      "name": "model fits Front: arched-black-cat-407cf6",
+      "passed": true,
+      "details": {
+        "maxX": 0.10008171107785789,
+        "maxY": 0.47617647305727273,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "model fits Side: arched-black-cat-407cf6",
+      "passed": true,
+      "details": {
+        "maxX": 0.29330633224866876,
+        "maxY": 0.36641304058315216,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "model fits Top: arched-black-cat-407cf6",
+      "passed": true,
+      "details": {
+        "maxX": 0.09072844760427563,
+        "maxY": 0.5724210533759558,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "model fits Three quarter: arched-black-cat-407cf6",
+      "passed": true,
+      "details": {
+        "maxX": 0.29684777601505774,
+        "maxY": 0.5598769732877412,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "asset identity: bubbling-tripod-cauldron-124e15",
+      "passed": true,
+      "details": {
+        "ready": true,
+        "asset": "bubbling-tripod-cauldron-124e15",
+        "animations": 1,
+        "paused": false,
+        "stopped": false,
+        "disposed": false
+      }
+    },
+    {
+      "name": "model fits Front: bubbling-tripod-cauldron-124e15",
+      "passed": true,
+      "details": {
+        "maxX": 0.2479874797411654,
+        "maxY": 0.43763800832882466,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "model fits Side: bubbling-tripod-cauldron-124e15",
+      "passed": true,
+      "details": {
+        "maxX": 0.22285560665846482,
+        "maxY": 0.4530541906792239,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "model fits Top: bubbling-tripod-cauldron-124e15",
+      "passed": true,
+      "details": {
+        "maxX": 0.24842665484791063,
+        "maxY": 0.3870691812948131,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "model fits Three quarter: bubbling-tripod-cauldron-124e15",
+      "passed": true,
+      "details": {
+        "maxX": 0.30129688627656515,
+        "maxY": 0.6141650418901498,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "asset identity: carved-headstone-09d9f8",
+      "passed": true,
+      "details": {
+        "ready": true,
+        "asset": "carved-headstone-09d9f8",
+        "animations": 0,
+        "paused": false,
+        "stopped": false,
+        "disposed": false
+      }
+    },
+    {
+      "name": "model fits Front: carved-headstone-09d9f8",
+      "passed": true,
+      "details": {
+        "maxX": 0.20487967507157057,
+        "maxY": 0.5212973624856653,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "model fits Side: carved-headstone-09d9f8",
+      "passed": true,
+      "details": {
+        "maxX": 0.11452811450771712,
+        "maxY": 0.5810121962570062,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "model fits Top: carved-headstone-09d9f8",
+      "passed": true,
+      "details": {
+        "maxX": 0.23825287328265776,
+        "maxY": 0.21781585703646966,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "model fits Three quarter: carved-headstone-09d9f8",
+      "passed": true,
+      "details": {
+        "maxX": 0.23200121804919824,
+        "maxY": 0.6140330945728892,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "asset identity: cemetery-lantern-post-fed352",
+      "passed": true,
+      "details": {
+        "ready": true,
+        "asset": "cemetery-lantern-post-fed352",
+        "animations": 0,
+        "paused": false,
+        "stopped": false,
+        "disposed": false
+      }
+    },
+    {
+      "name": "model fits Front: cemetery-lantern-post-fed352",
+      "passed": true,
+      "details": {
+        "maxX": 0.0895150587973505,
+        "maxY": 0.6080068190591078,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "model fits Side: cemetery-lantern-post-fed352",
+      "passed": true,
+      "details": {
+        "maxX": 0.05508382841153392,
+        "maxY": 0.6214166526695851,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "model fits Top: cemetery-lantern-post-fed352",
+      "passed": true,
+      "details": {
+        "maxX": 0.11489349385706474,
+        "maxY": 0.12272195605336375,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "model fits Three quarter: cemetery-lantern-post-fed352",
+      "passed": true,
+      "details": {
+        "maxX": 0.10982452684587973,
+        "maxY": 0.6241413372640893,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "asset identity: coffin-prop-d62082",
+      "passed": true,
+      "details": {
+        "ready": true,
+        "asset": "coffin-prop-d62082",
+        "animations": 0,
+        "paused": false,
+        "stopped": false,
+        "disposed": false
+      }
+    },
+    {
+      "name": "model fits Front: coffin-prop-d62082",
+      "passed": true,
+      "details": {
+        "maxX": 0.33638747306358935,
+        "maxY": 0.2049893297935892,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "model fits Side: coffin-prop-d62082",
+      "passed": true,
+      "details": {
+        "maxX": 0.18965592275611332,
+        "maxY": 0.26722228429138956,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "model fits Top: coffin-prop-d62082",
+      "passed": true,
+      "details": {
+        "maxX": 0.31900166022057275,
+        "maxY": 0.27387152067684406,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "model fits Three quarter: coffin-prop-d62082",
+      "passed": true,
+      "details": {
+        "maxX": 0.34873791100190304,
+        "maxY": 0.48428937544708955,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "asset identity: coin-pouch-be4dd8",
+      "passed": true,
+      "details": {
+        "ready": true,
+        "asset": "coin-pouch-be4dd8",
+        "animations": 0,
+        "paused": false,
+        "stopped": false,
+        "disposed": false
+      }
+    },
+    {
+      "name": "model fits Front: coin-pouch-be4dd8",
+      "passed": true,
+      "details": {
+        "maxX": 0.21895355481449544,
+        "maxY": 0.4823204818445626,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "model fits Side: coin-pouch-be4dd8",
+      "passed": true,
+      "details": {
+        "maxX": 0.22004923264784354,
+        "maxY": 0.48162202508516133,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "model fits Top: coin-pouch-be4dd8",
+      "passed": true,
+      "details": {
+        "maxX": 0.22332700004845707,
+        "maxY": 0.39978378787828067,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "model fits Three quarter: coin-pouch-be4dd8",
+      "passed": true,
+      "details": {
+        "maxX": 0.28192562432905777,
+        "maxY": 0.6245333289851192,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "asset identity: copper-coin-b4ebbb",
+      "passed": true,
+      "details": {
+        "ready": true,
+        "asset": "copper-coin-b4ebbb",
+        "animations": 0,
+        "paused": false,
+        "stopped": false,
+        "disposed": false
+      }
+    },
+    {
+      "name": "model fits Front: copper-coin-b4ebbb",
+      "passed": true,
+      "details": {
+        "maxX": 0.2578063387234636,
+        "maxY": 0.4275926878760782,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "model fits Side: copper-coin-b4ebbb",
+      "passed": true,
+      "details": {
+        "maxX": 0.05926120173496017,
+        "maxY": 0.5477967502301899,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "model fits Top: copper-coin-b4ebbb",
+      "passed": true,
+      "details": {
+        "maxX": 0.30208199256060925,
+        "maxY": 0.1026509851465257,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "model fits Three quarter: copper-coin-b4ebbb",
+      "passed": true,
+      "details": {
+        "maxX": 0.25320894725734505,
+        "maxY": 0.5699169589236405,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "asset identity: giant-yard-skeleton-770f04",
+      "passed": true,
+      "details": {
+        "ready": true,
+        "asset": "giant-yard-skeleton-770f04",
+        "animations": 0,
+        "paused": false,
+        "stopped": false,
+        "disposed": false
+      }
+    },
+    {
+      "name": "model fits Front: giant-yard-skeleton-770f04",
+      "passed": true,
+      "details": {
+        "maxX": 0.15399967072702664,
+        "maxY": 0.5713881829737222,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "model fits Side: giant-yard-skeleton-770f04",
+      "passed": true,
+      "details": {
+        "maxX": 0.11776508205957857,
+        "maxY": 0.5957857292050959,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "model fits Top: giant-yard-skeleton-770f04",
+      "passed": true,
+      "details": {
+        "maxX": 0.18239498833233284,
+        "maxY": 0.24037331668274284,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "model fits Three quarter: giant-yard-skeleton-770f04",
+      "passed": true,
+      "details": {
+        "maxX": 0.19440454823558107,
+        "maxY": 0.6124157174727025,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "ready is published only after the loaded model rendered",
+      "passed": true,
+      "details": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "preview changes the actual model transform",
+      "passed": true,
+      "details": {
+        "before": 0,
+        "during": 0.17828053950336759,
+        "after": 0
+      }
+    },
+    {
+      "name": "pause freezes an active preview transform",
+      "passed": true,
+      "details": {
+        "pauseBefore": 0.020148644622954584,
+        "pauseAfter": 0.020148644622954584
+      }
+    },
+    {
+      "name": "resumed preview finishes at its rest pose",
+      "passed": true,
+      "details": 0
+    },
+    {
+      "name": "reduced motion stops an active procedural preview",
+      "passed": true,
+      "details": {
+        "reducedBefore": 0.020406576181052797,
+        "reducedAfter": 0.020406576181052797
+      }
+    },
+    {
+      "name": "no autonomous clip playback before preview is requested",
+      "passed": true,
+      "details": {
+        "idleBefore": 0,
+        "idleAfter": 0
+      }
+    },
+    {
+      "name": "changing reduced motion raises no runtime error",
+      "passed": true,
+      "details": []
+    },
+    {
+      "name": "a late old load cannot overwrite the newest selection",
+      "passed": true,
+      "details": {
+        "ready": true,
+        "asset": "copper-coin-b4ebbb",
+        "animations": 0,
+        "paused": false,
+        "stopped": false,
+        "disposed": false
+      }
+    },
+    {
+      "name": "STOP remains latched across an in-flight load completion",
+      "passed": true,
+      "details": {
+        "ready": false,
+        "asset": "copper-coin-b4ebbb",
+        "animations": 0,
+        "paused": false,
+        "stopped": true,
+        "disposed": false
+      }
+    },
+    {
+      "name": "disposed viewer removes its reduced-motion listener",
+      "passed": true,
+      "details": 0
+    },
+    {
+      "name": "390px model fits Front: arched-black-cat-407cf6",
+      "passed": true,
+      "details": {
+        "maxX": 0.16609210566351176,
+        "maxY": 0.20919670137867727,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Side: arched-black-cat-407cf6",
+      "passed": true,
+      "details": {
+        "maxX": 0.5402342585825994,
+        "maxY": 0.17787464493291946,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Top: arched-black-cat-407cf6",
+      "passed": true,
+      "details": {
+        "maxX": 0.15902059783597552,
+        "maxY": 0.26085330422401687,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Three quarter: arched-black-cat-407cf6",
+      "passed": true,
+      "details": {
+        "maxX": 0.5154293766011274,
+        "maxY": 0.2623513489584694,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Front: bubbling-tripod-cauldron-124e15",
+      "passed": true,
+      "details": {
+        "maxX": 0.433130080375676,
+        "maxY": 0.20203361268542053,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Side: bubbling-tripod-cauldron-124e15",
+      "passed": true,
+      "details": {
+        "maxX": 0.38376187536627543,
+        "maxY": 0.20633937461319296,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Top: bubbling-tripod-cauldron-124e15",
+      "passed": true,
+      "details": {
+        "maxX": 0.43347796868275434,
+        "maxY": 0.1755851186583658,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Three quarter: bubbling-tripod-cauldron-124e15",
+      "passed": true,
+      "details": {
+        "maxX": 0.5515344470005183,
+        "maxY": 0.2845121340449663,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Front: carved-headstone-09d9f8",
+      "passed": true,
+      "details": {
+        "maxX": 0.3729464813189569,
+        "maxY": 0.25166326835402547,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Side: carved-headstone-09d9f8",
+      "passed": true,
+      "details": {
+        "maxX": 0.19905199677886043,
+        "maxY": 0.2685210836640266,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Top: carved-headstone-09d9f8",
+      "passed": true,
+      "details": {
+        "maxX": 0.3994180509538391,
+        "maxY": 0.09492341706677053,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Three quarter: carved-headstone-09d9f8",
+      "passed": true,
+      "details": {
+        "maxX": 0.4096869606425327,
+        "maxY": 0.29843815227857945,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Front: cemetery-lantern-post-fed352",
+      "passed": true,
+      "details": {
+        "maxX": 0.16605860060178212,
+        "maxY": 0.293965573575687,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Side: cemetery-lantern-post-fed352",
+      "passed": true,
+      "details": {
+        "maxX": 0.10058521431915164,
+        "maxY": 0.3006051654630653,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Top: cemetery-lantern-post-fed352",
+      "passed": true,
+      "details": {
+        "maxX": 0.1858533371042074,
+        "maxY": 0.05160247177838994,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Three quarter: cemetery-lantern-post-fed352",
+      "passed": true,
+      "details": {
+        "maxX": 0.19500514204148284,
+        "maxY": 0.3031904554419051,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Front: coffin-prop-d62082",
+      "passed": true,
+      "details": {
+        "maxX": 0.6024108729248197,
+        "maxY": 0.09611640948216274,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Side: coffin-prop-d62082",
+      "passed": true,
+      "details": {
+        "maxX": 0.3116642039843377,
+        "maxY": 0.11518571352516194,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Top: coffin-prop-d62082",
+      "passed": true,
+      "details": {
+        "maxX": 0.5875065435533883,
+        "maxY": 0.13112005344305963,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Three quarter: coffin-prop-d62082",
+      "passed": true,
+      "details": {
+        "maxX": 0.628287879685251,
+        "maxY": 0.2150741611855363,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Front: coin-pouch-be4dd8",
+      "passed": true,
+      "details": {
+        "maxX": 0.3816638860774359,
+        "maxY": 0.22263681232208782,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Side: coin-pouch-be4dd8",
+      "passed": true,
+      "details": {
+        "maxX": 0.3838058325925292,
+        "maxY": 0.22244233650283765,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Top: coin-pouch-be4dd8",
+      "passed": true,
+      "details": {
+        "maxX": 0.38508059394696903,
+        "maxY": 0.1792130047722118,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Three quarter: coin-pouch-be4dd8",
+      "passed": true,
+      "details": {
+        "maxX": 0.5175595788433864,
+        "maxY": 0.2928569390780177,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Front: copper-coin-b4ebbb",
+      "passed": true,
+      "details": {
+        "maxX": 0.48067877736299064,
+        "maxY": 0.21063080081077548,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Side: copper-coin-b4ebbb",
+      "passed": true,
+      "details": {
+        "maxX": 0.09977205584023968,
+        "maxY": 0.2449116969632182,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Top: copper-coin-b4ebbb",
+      "passed": true,
+      "details": {
+        "maxX": 0.5174323687803556,
+        "maxY": 0.04570455834558498,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Three quarter: copper-coin-b4ebbb",
+      "passed": true,
+      "details": {
+        "maxX": 0.43469084516365486,
+        "maxY": 0.27414603537198295,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Front: giant-yard-skeleton-770f04",
+      "passed": true,
+      "details": {
+        "maxX": 0.27910177700637534,
+        "maxY": 0.27520250878159674,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Side: giant-yard-skeleton-770f04",
+      "passed": true,
+      "details": {
+        "maxX": 0.20962784812858357,
+        "maxY": 0.2821504348390697,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Top: giant-yard-skeleton-770f04",
+      "passed": true,
+      "details": {
+        "maxX": 0.30119006018362565,
+        "maxY": 0.10318441172546985,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "390px model fits Three quarter: giant-yard-skeleton-770f04",
+      "passed": true,
+      "details": {
+        "maxX": 0.3474778405469737,
+        "maxY": 0.30241725707460376,
+        "depthValid": true
+      }
+    },
+    {
+      "name": "asset selector fits a 390px viewport",
+      "passed": true,
+      "details": {
+        "x": 192,
+        "y": 35.59375,
+        "width": 186,
+        "height": 29
+      }
+    },
+    {
+      "name": "all controls fit a 390px viewport",
+      "passed": true,
+      "details": []
+    }
+  ],
+  "errors": [],
+  "passed": 84,
+  "failed": 0
+}

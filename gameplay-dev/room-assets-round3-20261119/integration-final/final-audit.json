@@ -1,0 +1,48 @@
+{
+  "at": "2026-11-20T03:36:05.772754+00:00",
+  "status": "PASS",
+  "seal": "terra-cycle3",
+  "uniqueTests": 233,
+  "fail": 0,
+  "counts": {
+    "engine-full": 52,
+    "scene": 14,
+    "prior-sandbox": 21,
+    "content": 146
+  },
+  "oldSnapshots": {
+    "luna-sealed": {
+      "files": 15,
+      "drift": []
+    },
+    "terra-cycle1": {
+      "files": 16,
+      "drift": []
+    },
+    "root-cycle2": {
+      "files": 16,
+      "drift": []
+    },
+    "terra-cycle3": {
+      "files": 17,
+      "drift": []
+    }
+  },
+  "reviewReports": {
+    "grok-review-terra-cycle3-complete": {
+      "sha256": "9d05ff0b9bc90f213304888fbb53224fc3436fff09de74676f6dedede7976f08",
+      "bytes": 17258
+    },
+    "sol-acceptance-cycle3": {
+      "sha256": "b06a14a06b260a1f7c4cb4c60d0b3e74dbe3fa8d808769473e411feef8901c20",
+      "bytes": 18049
+    }
+  },
+  "protected": 107,
+  "inputs": 7,
+  "sourceFiles": 17,
+  "sourceDrift": [],
+  "symlinkSubcase": "EPERM; not executed",
+  "activation": "NOT_PERFORMED",
+  "physicalDevice": "UNQUALIFIED"
+}

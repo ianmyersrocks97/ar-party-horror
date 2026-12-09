@@ -1,0 +1,142 @@
+{
+  "status": "complete",
+  "sourceClipSha256": "03d5786e6b6a59de73ec362eab66b32fb7c4c11b3712f348d903ddf4300546e0",
+  "sourceClipIndex": 0,
+  "availableFrames": 92,
+  "selectedFrames": [
+    {
+      "name": "frame_00061.jpg",
+      "sha256": "2e68eafc2a4d3836a130a55e614a78ab64ee0836dc226b95fe2ec1da905a7971"
+    },
+    {
+      "name": "frame_00097.jpg",
+      "sha256": "5eda7cb566aa3131792b678290a878159d671fcf5f7460df6b4fa64c5bd101a9"
+    },
+    {
+      "name": "frame_00145.jpg",
+      "sha256": "73bc261d52c2cc42fc672d6c9f03d5e398a23d73fb8b5beda757e3a8621afabb"
+    },
+    {
+      "name": "frame_00193.jpg",
+      "sha256": "ca61a8b9719d5654386586b5f0586dd7c47a2dacfc6862af233374e944118663"
+    },
+    {
+      "name": "frame_00241.jpg",
+      "sha256": "6254f4962d6abc50340caf838aaca52cf79b47e73c1e2cf540fe637b13d3940d"
+    },
+    {
+      "name": "frame_00289.jpg",
+      "sha256": "43cdfc2d72568301aa82d0343c43889546c5cf3dac9b8e0c15ce6f23010d494f"
+    },
+    {
+      "name": "frame_00337.jpg",
+      "sha256": "3b07d6d845d9da97a777044fe1926829e265c39c393d397cf6eedea84ab4a9ed"
+    },
+    {
+      "name": "frame_00385.jpg",
+      "sha256": "0812cc96671dffb7ea70ec4bde816d63113a9aef6cffd6126ba94329ca05c4b4"
+    },
+    {
+      "name": "frame_00433.jpg",
+      "sha256": "8dceea10f5ac97e63b630d6f6e02845cd6890e41aee372285ad6d522ec9f9a01"
+    },
+    {
+      "name": "frame_00481.jpg",
+      "sha256": "fd7f9c00583e20fc90a178b771723f6c3d96fb30dd5527115d9f231818c784b9"
+    },
+    {
+      "name": "frame_00529.jpg",
+      "sha256": "b4c3f6e0a24a3feab94a5894c3d52d290a0ff562318fb2cf79260a4f9e8ab4da"
+    },
+    {
+      "name": "frame_00577.jpg",
+      "sha256": "bf5ed592d1cfce2cba618aab0df59a5c5ec69510a12f55143bda039ec6c9a7fe"
+    },
+    {
+      "name": "frame_00625.jpg",
+      "sha256": "403aed28a9a0c9c3ad772b3020b53781b617ef1aed8818ec3adf3987daf104b5"
+    },
+    {
+      "name": "frame_00673.jpg",
+      "sha256": "0361dd2153b72729d4629f14664e4ded575729a6c9d46d8136af0dfdbf398994"
+    },
+    {
+      "name": "frame_00721.jpg",
+      "sha256": "b78b393feccce7df34d4981b6f9da8d3d04b5fa0e3b4312f904d1dc2dc9c2eee"
+    },
+    {
+      "name": "frame_00769.jpg",
+      "sha256": "dd8748d012f033a3dfc5b7babd4cfe22ab1f6cc6c1469a0b81e9e7cfe99ac89c"
+    },
+    {
+      "name": "frame_00817.jpg",
+      "sha256": "e84c869aad591fe492c20672da44898735d3bff07dd644ff1474e8bde467b22c"
+    },
+    {
+      "name": "frame_00865.jpg",
+      "sha256": "3be9788308cf13ab041c93cff50122a7b111e971c9f19c0e70dee0de8cac34b5"
+    },
+    {
+      "name": "frame_00913.jpg",
+      "sha256": "464647b24026cf94fbabd5fdb1bfbb4f459d9014d88d2998cd240804704fefdb"
+    },
+    {
+      "name": "frame_00961.jpg",
+      "sha256": "5301f591fc468d43d920547b124a101051aa49dd45df30c55f9da783071d3f02"
+    },
+    {
+      "name": "frame_01009.jpg",
+      "sha256": "31af0ac4cb1bdd86d6c7e609c755ee0654e467f79c3aca8b8ad6cc850972b88e"
+    },
+    {
+      "name": "frame_01057.jpg",
+      "sha256": "2d3512083d20db206defcafd148101b29b451a1260c19c8f567f6dfd4c17ad7b"
+    },
+    {
+      "name": "frame_01105.jpg",
+      "sha256": "d927321ac65e41af34ec9194c4b94144217889e66498aa2988eb15b50a29d992"
+    },
+    {
+      "name": "frame_01153.jpg",
+      "sha256": "98901607e0b1e8842925c474b3edcc50d3732ce067e5798d6b2f6ab50a8e8607"
+    }
+  ],
+  "upstreamRepo": "https://github.com/naver/mast3r",
+  "upstreamCommit": "f5209afc300cec36239a7ac992263f36847bbba0",
+  "upstreamSourceSha256": {
+    "mast3r\\demo.py": "ec4b6bef3bc6237dc37272e07b5bc32b18dfb036e931c74b43a8d0ad311cac22",
+    "mast3r\\cloud_opt\\sparse_ga.py": "b717f211f118ff517295db98bf489b2e13e7878d340a7583452b35a963d0a87a"
+  },
+  "parameters": {
+    "imageSize": 512,
+    "sceneGraph": "complete",
+    "optimLevel": "refine+depth",
+    "niter1": 300,
+    "niter2": 300,
+    "matchingConfidenceThreshold": 0,
+    "minimumConfidence": 1.5,
+    "sharedIntrinsics": false,
+    "cleanDepth": true
+  },
+  "runtime": {
+    "torch": "2.9.0+cu128",
+    "scipy": "1.18.1",
+    "gradio": "6.32.0"
+  },
+  "compatibilityAdapters": [
+    "Restore legacy scipy.cluster.hierarchy.distance alias to scipy.spatial.distance"
+  ],
+  "scope": "Original upstream demo functions, selected saved-video frames, estimated scale; no game conversion, no physical-device qualification.",
+  "resumed": true,
+  "elapsedSeconds": 125.94,
+  "artifacts": {
+    "upstream-pointcloud.glb": {
+      "bytes": 16107404,
+      "sha256": "e44b417e05a3f666ce79f9a04c31f9af17315f1c6d7c3b1c2ad9857915e49adf"
+    },
+    "upstream-mesh.glb": {
+      "bytes": 59454092,
+      "sha256": "e36e63e2b2ef0a75e09e66f3e35c7badfc9a69aa0853d5ece2c0112881ca95d9"
+    }
+  }
+}

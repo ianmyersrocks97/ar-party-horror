@@ -1,0 +1,27 @@
+﻿[
+    {
+        "archive":  "D:\\AR-Party-Horror\\gameplay-dev\\scene-recovery-20261115\\rejected\\scene-server.cjs",
+        "source":  "D:\\AR-Party-Horror\\gameplay-dev\\minotaur\\scene-server.cjs",
+        "sha256":  "47115E61EB28122DE34B0D896B1043BB8033CC1697E16E7A2C693AFA78987F07"
+    },
+    {
+        "archive":  "D:\\AR-Party-Horror\\gameplay-dev\\scene-recovery-20261115\\rejected\\scene.mjs",
+        "source":  "D:\\AR-Party-Horror\\gameplay-dev\\minotaur\\scene.mjs",
+        "sha256":  "259F1BF64C9B41B53F9144FE0EC47AEA8B76196180DD959B45650EF73E3DA808"
+    },
+    {
+        "archive":  "D:\\AR-Party-Horror\\gameplay-dev\\scene-recovery-20261115\\rejected\\scene-fixture.mjs",
+        "source":  "D:\\AR-Party-Horror\\gameplay-dev\\minotaur\\scene-fixture.mjs",
+        "sha256":  "E00F3988087EA39E041095735258AF2E58C107644190539F5D7D7FCC6F642639"
+    },
+    {
+        "archive":  "D:\\AR-Party-Horror\\gameplay-dev\\scene-recovery-20261115\\rejected\\scene-result.json",
+        "source":  "D:\\AR-Party-Horror\\gameplay-dev\\minotaur\\scene-result.json",
+        "sha256":  "1E0046D7707F55ACC7D99867DDACEC7A86F7DC5AD0C2A9C4795A1922B7B83C55"
+    },
+    {
+        "archive":  "D:\\AR-Party-Horror\\gameplay-dev\\scene-recovery-20261115\\rejected\\minotaur-dev-scene.browser.test.mjs",
+        "source":  "D:\\coach-live\\tests\\minotaur-dev-scene.browser.test.mjs",
+        "sha256":  "C0A1A21D72899A61F2FA2604C91790694C1446CB04E34B0F97F70DF4EA8D585E"
+    }
+]

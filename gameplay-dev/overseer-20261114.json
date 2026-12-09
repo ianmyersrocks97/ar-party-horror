@@ -1,0 +1,62 @@
+{
+  "ownerThreadId": "1afa253f-c77d-45a8-bc04-8d11d7cefd7a",
+  "request": "Take over as overseer using NVIDIA coding agents and use the newly downloaded repositories for concrete next steps.",
+  "projectRoot": "D:/AR-Party-Horror",
+  "projectId": "mcp:a3966f1a-6df5-41ac-86d6-d5d0eebc2071",
+  "branch": "master",
+  "head": "4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76",
+  "workingTree": "Pre-existing dirty tracked and untracked work; preserve in place. No reset, cleanup, commit, branch switch or production release.",
+  "scope": "Haunt / AR Party Horror. Unity remains the phone engine. This takeover does not migrate MYR5.",
+  "bundle": "C:/Users/ianmy/Downloads/Studio-Toolbox-2026-11-14",
+  "baseline": {
+    "command": "node --test engine.test.js transport.test.js",
+    "workdir": "D:/AR-Party-Horror/gameplay-dev/minotaur",
+    "exitCode": 1,
+    "tests": 28,
+    "passed": 24,
+    "failed": 4,
+    "failures": ["second-delivery journey timeout", "early-release assertion read stale snapshot", "STOP journey assertion read stale snapshot", "malformed-command test assigns a const"],
+    "previousWorker": "Interrupted with partial edits; no running child remains at takeover. README claims are stale.",
+    "phoneTest": "v4 APK and host were previously available at 192.168.0.7:3219 and :3000. Takeover HEAD probes to loopback :3219 and :3000 could not connect; do not describe those services as currently live. Physical AR, common coordinate frame and real STOP timing remain unverified."
+  },
+  "routing": {
+    "hooksRoute": "coder confidence 0.3; no-match-default for both lanes",
+    "hooksModelRoute": "haiku for repair, sonnet for visual lab; heuristic recommendations only",
+    "actualProvider": "opencode",
+    "actualModel": "nvidia/deepseek-ai/deepseek-v4.1-flash",
+    "reason": "Explicit NVIDIA coding preference. Applying the available NVIDIA coding catalogue model because the agent route is a weak default and Claude is unauthenticated. No provider substitution.",
+    "maxConcurrentNvidiaWorkers": 2
+  },
+  "lanes": [
+    {
+      "id": "minotaur-repair",
+      "status": "ready_to_dispatch",
+      "writeScope": "gameplay-dev/minotaur/ only",
+      "goal": "Complete interrupted repair; truthful full-round transport and client STOP/hold checks.",
+      "acceptance": ["All existing and repaired checks pass", "Two real clients complete two distinct deliveries", "Early release and disconnect cancel safely", "STOP latches immediately without server acknowledgement and survives stale snapshots/reconnect", "Server STOP survives reconnect and later ticks", "Document actual results and DEV/DRAFT rules"]
+    },
+    {
+      "id": "downloaded-repo-asset-lab",
+      "status": "ready_to_dispatch",
+      "writeScope": "gameplay-dev/asset-lab/ only",
+      "goal": "Self-contained offline Three.js lab for the eight downloaded Polyfork props with bounded inspection, named views and finite motion/FX.",
+      "sources": ["Polyfork-starter GLBs and CC BY credits", "3dviz-pro-max camera/viewer contracts", "diorama inspection and event-lifecycle patterns", "line-art-animation motion.ts spring/pendulum behavior"],
+      "acceptance": ["No CDN or new installs", "Use existing Three 0.169.0 with its license", "All eight GLBs selectable and credited", "Reset and named camera views, reduced motion and disposal", "Animation respects pause/STOP; effects terminate", "Runnable source/asset checks and reproducible visual QA instructions"],
+      "boundary": "Asset/animation qualification lab, not a Minotaur character pack or Unity/phone integration. A skeleton is not silently relabeled a Minotaur."
+    }
+  ],
+  "next": [
+    "Independently verify both terminal results; worker completion text alone is not acceptance.",
+    "Connect qualified visual behavior to real Minotaur snapshots in a separate bounded NVIDIA package.",
+    "Integrate the accepted gameplay/visual slice into Unity through the existing host protocol after checking current Phase 1 gates.",
+    "Build a new test APK only after host/phone regression checks; retain physical two-phone AR/alignment/STOP gates."
+  ],
+  "deferred": {
+    "estella": "Separate non-AR pilot only; no current Unity migration.",
+    "jolt": "Unity physics covers the present need; borrow grounded movement/constraint concepts only when relevant.",
+    "ralph": "Use small bounded stories and independent checks; do not activate the shell loop or trust a model completion token.",
+    "scenemosaic_reshot_instanthmr": "Offline authoring or later tracking experiments; no heavy model/environment setup or phone-runtime replacement in this package.",
+    "livliv": "Runtime reference only; restricted sample character art excluded from horror integration.",
+    "gpuUnlock": "No driver changes; downloaded source does not support this Windows RTX 5070 Ti system."
+  }
+}

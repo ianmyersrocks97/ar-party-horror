@@ -1,0 +1,81 @@
+{
+  "at": "2026-11-20T22:18:05.316Z",
+  "target": {
+    "repository": "D:/AR-Party-Horror",
+    "branch": "master",
+    "head": "4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76",
+    "remote": null
+  },
+  "changes": [
+    "Installed setup doctor and 30-second isolated save/reload smoke checker in repository.",
+    "Added sequential regression supervisor with streaming raw TAP, progress reports, owned-process cancellation and a 30-minute hard deadline.",
+    "Added separate 12-prop Ash Hall and Ritual Reversal candidate data rehearsal, current-validator and 14-model hash checks, save/reload and rejected-save preservation.",
+    "Added real Chromium rehearsal of assembled rooms, author saves, frozen old runs, fresh runs and isolated server restart."
+  ],
+  "validation": {
+    "regression": {
+      "passed": 233,
+      "expected": 233,
+      "summary": "regression-8tCTwi/summary.json",
+      "sourceSealAfter": "regression-8tCTwi/seals-after.json",
+      "originalEvidenceFilesRestored": 44
+    },
+    "helperTests": {
+      "passed": 5,
+      "failed": 0
+    },
+    "browser": {
+      "passed": 1,
+      "rooms": 2,
+      "result": "room-plan/browser-SsyT2h/result.json",
+      "log": "room-plan/browser-run-e7VL3S/browser.tap",
+      "screenshotsInspected": true,
+      "widths": [
+        1280,
+        390
+      ]
+    },
+    "smoke": {
+      "passed": 9,
+      "failed": 0
+    }
+  },
+  "sourceIntegrity": {
+    "source": 17,
+    "protected": 107,
+    "inputs": 7,
+    "drift": 0
+  },
+  "roomPlan": {
+    "candidate": "room-plan/runs/2026-11-20T22-11-07-673Z-136f4d4576/data",
+    "report": "room-plan/runs/2026-11-20T22-11-07-673Z-136f4d4576/report.json",
+    "objectsPerRoom": 12,
+    "originalObjectsPreservedPerRoom": 8,
+    "selectedAssetsVerified": 14,
+    "oldPlanHashDrift": [
+      "gameplay-dev/minotaur-scene/sandbox/content/dressing/storage.cjs"
+    ],
+    "revalidatedAgainstCurrentCode": true,
+    "defaultSavedRoomDirectoryCreated": false
+  },
+  "limits": [
+    "No physical phone alignment or device-performance qualification.",
+    "Historical symlink EPERM subcase remains disclosed; full TAP counts do not imply that subcase executed.",
+    "Local art uses the approved Downloads catalog; no model publication or commercial-rights claim.",
+    "No persistent preview activation or public deployment."
+  ],
+  "blocker": {
+    "action": "Restart persistent scene preview on port3222",
+    "state": "Ian explicitly approved a restart. One normal retry was rejected before execution; see APPROVAL-FOLLOWUP.json. No alternate persistent port.",
+    "reason": "Sandbox approvals disabled",
+    "evidence": "../room-assets-round3-20261119/ACTIVATION-STATUS.md",
+    "currentStatus": "doctor-final.json"
+  },
+  "next": "Run Restart Haunt Preview.cmd locally, or resolve the environment's activation restriction. Verify /sandbox/content/ and catalog return200, then author approved room additions through the normal UI. Keep customized saved data and accepted source intact. See APPROVAL-FOLLOWUP.json for the explicit approval and latest rejection.",
+  "routing": {
+    "ruflo": "keyword fallback architect; model-route Sonnet31% complexity",
+    "actual": "native Luna for bounded stdlib room-plan rehearsal, root review and corrections",
+    "laya": "down; heuristic-only advisory",
+    "recurringLLMPolling": false
+  }
+}

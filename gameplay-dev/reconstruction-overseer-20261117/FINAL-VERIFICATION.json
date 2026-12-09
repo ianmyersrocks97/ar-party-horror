@@ -1,0 +1,59 @@
+{
+  "checkedAt": "2026-11-18T03:19:21.140650+00:00",
+  "sourceBase": "dirty master 4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76; no remote",
+  "mapper": {
+    "app": "haunt-room-mapper",
+    "backendConfigured": true,
+    "reconstructionBackend": "mapanything-apache",
+    "maxFrames": 12
+  },
+  "mapperUrl": "http://localhost:61469/map",
+  "houseHealth": 200,
+  "checks": {
+    "typeScript": "pass",
+    "realServerPolicyTests": 3,
+    "selectedHostRegressions": 30,
+    "packageMeshPackagingTrackedInputTests": 15,
+    "materialTest": 1,
+    "benchmarkBehaviorTests": 6,
+    "sourceImageIntrinsicsSelfCheck": "pass",
+    "originalVideoHttpGpuDownload": "pass",
+    "newRoomRestartAndDownload": "pass",
+    "originalRoomPreservedAcrossRestart": "pass",
+    "realBenchmarkCliFourFrames": "pass",
+    "realBenchmarkReadOnlyTwelveFrameAnalysis": "pass"
+  },
+  "roomQualityAccepted": false,
+  "physicalPhoneQualified": false,
+  "qualityEvidence": "Recorded-camera vertex projections contain inconsistent overlapping geometry; no metric/physics/AR acceptance",
+  "primaryRun": {
+    "elapsedSeconds": 126.05,
+    "peakCudaAllocatedBytes": 8284523520,
+    "peakCudaReservedBytes": 8615100416,
+    "gpuMemoryScope": "This Python process, including model; excludes other applications"
+  },
+  "benchmarkSmoke": {
+    "elapsedSeconds": 108.891,
+    "measurements": {
+      "elapsedSeconds": 106.42,
+      "peakCudaAllocatedBytes": 7781937152,
+      "peakCudaReservedBytes": 8216641536,
+      "gpuMemoryScope": "This Python process, including model; excludes other applications"
+    }
+  },
+  "sourceHashes": {
+    "host/run-room-mapper.mjs": "b394526da1f0b2159eb0baea54e0640d795bbb2d9890fd60ec37e66ca9671b01",
+    "host/src/server.ts": "727cd7901b4631beb131d2d3c2915878e222e1ad2e7538fa9879e4083d4ec210",
+    "host/src/desktop-routes.ts": "aa9fa380d9c849f7b07b7dd2d3dbd516e2267fa4e34384fec26f3146083fdc23",
+    "host/test/reconstruction-license-policy.test.mjs": "fa832e21479e513f4b11598bd2d0a09570d2d8ee956cbcd988af6faf4bbacf20",
+    "reconstruction/reconstruct.py": "2bb0cb641dcdec9e0936e5058571d4b21234e23f82a5c330019e4a91a6619249",
+    "reconstruction/room_package.py": "015e2cb9e03af41fa8157dd778fb26d64f76009a4d79e38440db5f2236006ee2",
+    "reconstruction/test_room_package.py": "488a3eaf9527c8ac360bd69f145dc339faef6e0d99e513de04d25c89977f8216",
+    "reconstruction/tools/benchmark_room.py": "35372f4138ba69871323e5aeae06e31be464fe74eeb504f0f1b95516e299f6d9",
+    "reconstruction/test_benchmark_room.py": "4ef6008c3693d64afd2f8838deabf7a335f9927175b6a96a6b9aec1328aac36a"
+  },
+  "licenseAuditSha256": "750ceba588664601b8628b18fa283af9f29767675a668a90aaf75b213fd0145b",
+  "workerDisposition": "Three NVIDIA Lightning tasks completed; SuperVL repair stopped after real-check defects; final corrections reviewed/executed by root; no active workers",
+  "publicPublicationPerformed": false,
+  "commitOrPrCreated": false
+}

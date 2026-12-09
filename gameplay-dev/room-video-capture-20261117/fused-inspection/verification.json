@@ -1,0 +1,64 @@
+{
+  "artifactIntegrity": "pass",
+  "sourceVideoHashes": [
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "sha256": "03d5786e6b6a59de73ec362eab66b32fb7c4c11b3712f348d903ddf4300546e0",
+      "bytes": 103190420
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "sha256": "996a8e7bdba56db3d27a50479bee270b23e682fd75e531c395159b3082963613",
+      "bytes": 86746699
+    }
+  ],
+  "vertexCount": 10140447,
+  "faceCount": 24662101,
+  "recordedCameraProjections": [
+    {
+      "viewIndex": 19,
+      "sourceTimestamp": 10.31638888888889,
+      "rasterizedVertexPixels": 152281,
+      "imagePixels": 152292,
+      "meanAbsoluteRgbError": 53.14796330468016
+    },
+    {
+      "viewIndex": 30,
+      "sourceTimestamp": 13.97391111111111,
+      "rasterizedVertexPixels": 143227,
+      "imagePixels": 152292,
+      "meanAbsoluteRgbError": 17.266769999138894
+    },
+    {
+      "viewIndex": 59,
+      "sourceTimestamp": 24.017877777777777,
+      "rasterizedVertexPixels": 117975,
+      "imagePixels": 152292,
+      "meanAbsoluteRgbError": 54.721573779755595
+    },
+    {
+      "viewIndex": 72,
+      "sourceTimestamp": 35.23833333333334,
+      "rasterizedVertexPixels": 137304,
+      "imagePixels": 152292,
+      "meanAbsoluteRgbError": 26.260116238419858
+    },
+    {
+      "viewIndex": 107,
+      "sourceTimestamp": 5.776055555555556,
+      "rasterizedVertexPixels": 152285,
+      "imagePixels": 152292,
+      "meanAbsoluteRgbError": 31.557710871064124
+    },
+    {
+      "viewIndex": 140,
+      "sourceTimestamp": 18.0033,
+      "rasterizedVertexPixels": 141805,
+      "imagePixels": 152292,
+      "meanAbsoluteRgbError": 14.712490156670546
+    }
+  ],
+  "scope": "CPU depth-tested vertices at recorded input cameras. This checks visible consistency, not held-out views, measured scale or physical-phone AR.",
+  "physicalPhoneQualified": false,
+  "unitsMeasured": false
+}

@@ -1,0 +1,80 @@
+HAUNT APK V4 - GUIDED PHYSICAL PHONE TEST
+Target: D:/AR-Party-Horror, master 4e9c21f plus existing uncommitted changes.
+APK: com.horror.party.test, version 4; https://mominc.online/download/haunt/
+House host: http://192.168.0.7:3000 (existing LAN service, PID 38028).
+PC test player: http://127.0.0.1:3220 (network guest, not a second AR device).
+
+Run one step at a time. A check passes only after the actual result is seen.
+Existing evidence: Ian already confirmed connection works; room creation reached HOST/lobby in the previous testing thread. Recheck both for this session.
+
+1. CONNECT
+   Phone on same home Wi-Fi. Open Haunt, URL http://192.168.0.7:3000,
+   name ian, CONNECT. Expect CONNECTED. Confirm no frozen or obscured controls.
+
+2. CREATE / JOIN / READY
+   Phone taps CREATE ROOM (HOST), remains foreground.
+   PC automatically discovers Ian's new lobby and joins as PC Test Guest.
+   Expect two players on PC, guest READY, and phase scan on both.
+   No need to switch back to chat to copy the room code.
+
+3. CAMERA / TRACKING
+   Allow camera permission if asked. Expect live rear-camera movement.
+   Slowly scan a well-lit, textured surface until planes > 0 and SessionTracking.
+   Check UI is legible, taps work, and camera view stays live.
+   Unsupported / camera permission / no-plane messages are failures to record,
+   not evidence of tracking success.
+
+4. SCAN GUARDS
+   Before any tags, DONE should be disabled. Tap a detected surface with a
+   selected type; expect confirmation, count 1/5, and corresponding PC tag.
+   A tap where no surface is detected should show No plane hit and add nothing.
+
+5. FIVE TYPES
+   Select and tag exactly one each: door, window, mirror, vent, corner.
+   After each, check phone count increases and PC receives the same type.
+   Already accepted type should be disabled; tapping its button should add no
+   duplicate. DONE stays disabled below 5/5. Complete all five, expect 5/5.
+   Use detected surfaces at the chosen locations. Do not assume a mirror or
+   window itself will track reliably.
+
+6. PLAY GATE
+   Phone host taps DONE. Expect phase play on phone and PC.
+   Tag controls should stop accepting new anchors; five accepted types remain.
+   PLAY in v4 is a session state. Full monster/combat/content integration is
+   separate and must not be marked tested by reaching this state.
+
+7. PHONE ALL STOP
+   Phone taps ALL STOP. Expect STOPPED/ended, markers cleared, tagging disabled.
+   PC must log all_stop and phase ended. Record any visible delay or mismatch.
+   PC receipt timestamps alone do not measure physical tap-to-stop latency.
+
+8. PC ALL STOP
+   PC Leave room, then Wait for next phone room. Reopen/reconnect the phone
+   and CREATE ROOM. Repeat enough setup to test the intended active phase.
+   PC presses ALL STOP. Expect both views ended and phone interaction stopped.
+
+9. BACKGROUND / NETWORK LOSS
+   Use a fresh session. Background the phone, return after about a minute.
+   Check whether it disconnects, leaves the room, loses host role or loses tags.
+   Try the recovery offered by the app. Record the exact state/error.
+   Current server removes disconnected players, so seamless recovery is unproven.
+   Repeat Wi-Fi off/on. Expect clear disconnected state; verify recovery rather
+   than assuming old room codes/tokens survive.
+
+10. COLD REOPEN / SAVED INPUT
+    Close and reopen the app. Confirm saved URL and name, responsive CONNECT,
+    and ability to create a fresh room. Re-arm PC guest before the next room.
+
+11. PERMISSION RECOVERY
+    On a fresh run, deny camera access and check that the problem is explained.
+    Grant camera access in Android settings, reopen, verify real camera/tracking.
+
+12. STILL REQUIRES A SECOND REAL AR PHONE
+    APK guest join/QR input UI; guest-camera/marker rendering; shared spatial
+    frame alignment; anchor stability from two viewpoints; physical STOP timing;
+    dark-room tracking; actual monster/gesture/combat gameplay once integrated.
+    PC network guest cannot qualify these capabilities.
+
+Results: mark each PASS / FAIL / BLOCKED with actual observed phone result.
+PC network evidence: events.jsonl and state.json beside this checklist.
+Do not mark the whole app passed from a protocol guest or simulated anchors.

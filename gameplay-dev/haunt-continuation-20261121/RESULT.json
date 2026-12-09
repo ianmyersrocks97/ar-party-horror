@@ -1,0 +1,279 @@
+{
+    "at":  "2026-11-21T20:01:38.4202241Z",
+    "status":  "SOURCE_COMPLETE_AND_VERIFIED",
+    "target":  {
+                   "repo":  "D:/AR-Party-Horror",
+                   "branch":  "master",
+                   "baseCommit":  "4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76",
+                   "remote":  null,
+                   "preview":  "http://127.0.0.1:3222/sandbox/content/"
+               },
+    "added":  "H1-01.burn-the-darkness",
+    "playableFinaleCount":  6,
+    "scope":  "Simulated finale objective loop with five distinct interrupted holds, solo three-tag loss, fixed start mode, tag interruption, STOP/replay, progress controls and completed markers.",
+    "source":  {
+                   "path":  "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+                   "lines":  [
+                                 116,
+                                 280,
+                                 281,
+                                 285,
+                                 287
+                             ],
+                   "status":  "DESIGN DRAFT",
+                   "physicalNodeBindings":  "Development choices; no physical measurement claim"
+               },
+    "verification":  {
+                         "fullRegression":  {
+                                                "accepted":  true,
+                                                "passed":  264,
+                                                "expected":  264,
+                                                "preservedEvidenceFiles":  44,
+                                                "preservation":  true,
+                                                "output":  "D:\\AR-Party-Horror\\gameplay-dev\\overseer-20261120\\regression-Fcys1P",
+                                                "limits":  [
+                                                               "Chromium desktop and 390px emulation only; no physical phone qualification.",
+                                                               "Historical Windows symlink subcase may report EPERM inside a passing test; junction case remains distinct."
+                                                           ]
+                                            },
+                         "suites":  {
+                                        "value":  [
+                                                      {
+                                                          "name":  "engine",
+                                                          "startedAt":  "2026-11-21T19:53:03.889Z",
+                                                          "finishedAt":  "2026-11-21T19:54:03.725Z",
+                                                          "pid":  46260,
+                                                          "exit":  0,
+                                                          "signal":  null,
+                                                          "timedOut":  false,
+                                                          "interrupted":  false,
+                                                          "bytes":  10981,
+                                                          "log":  "D:\\AR-Party-Horror\\gameplay-dev\\overseer-20261120\\regression-Fcys1P\\engine.tap",
+                                                          "tests":  52,
+                                                          "pass":  52,
+                                                          "fail":  0,
+                                                          "skipped":  0,
+                                                          "cancelled":  0,
+                                                          "todo":  0,
+                                                          "expected":  52,
+                                                          "accepted":  true
+                                                      },
+                                                      {
+                                                          "name":  "scene",
+                                                          "startedAt":  "2026-11-21T19:54:03.726Z",
+                                                          "finishedAt":  "2026-11-21T19:54:30.629Z",
+                                                          "pid":  49124,
+                                                          "exit":  0,
+                                                          "signal":  null,
+                                                          "timedOut":  false,
+                                                          "interrupted":  false,
+                                                          "bytes":  3048,
+                                                          "log":  "D:\\AR-Party-Horror\\gameplay-dev\\overseer-20261120\\regression-Fcys1P\\scene.tap",
+                                                          "tests":  14,
+                                                          "pass":  14,
+                                                          "fail":  0,
+                                                          "skipped":  0,
+                                                          "cancelled":  0,
+                                                          "todo":  0,
+                                                          "expected":  14,
+                                                          "accepted":  true
+                                                      },
+                                                      {
+                                                          "name":  "prior-sandbox",
+                                                          "startedAt":  "2026-11-21T19:54:30.630Z",
+                                                          "finishedAt":  "2026-11-21T19:55:02.830Z",
+                                                          "pid":  20200,
+                                                          "exit":  0,
+                                                          "signal":  null,
+                                                          "timedOut":  false,
+                                                          "interrupted":  false,
+                                                          "bytes":  4787,
+                                                          "log":  "D:\\AR-Party-Horror\\gameplay-dev\\overseer-20261120\\regression-Fcys1P\\prior-sandbox.tap",
+                                                          "tests":  21,
+                                                          "pass":  21,
+                                                          "fail":  0,
+                                                          "skipped":  0,
+                                                          "cancelled":  0,
+                                                          "todo":  0,
+                                                          "expected":  21,
+                                                          "accepted":  true
+                                                      },
+                                                      {
+                                                          "name":  "content",
+                                                          "startedAt":  "2026-11-21T19:55:02.830Z",
+                                                          "finishedAt":  "2026-11-21T20:00:53.628Z",
+                                                          "pid":  49432,
+                                                          "exit":  0,
+                                                          "signal":  null,
+                                                          "timedOut":  false,
+                                                          "interrupted":  false,
+                                                          "bytes":  38280,
+                                                          "log":  "D:\\AR-Party-Horror\\gameplay-dev\\overseer-20261120\\regression-Fcys1P\\content.tap",
+                                                          "tests":  177,
+                                                          "pass":  177,
+                                                          "fail":  0,
+                                                          "skipped":  0,
+                                                          "cancelled":  0,
+                                                          "todo":  0,
+                                                          "expected":  177,
+                                                          "accepted":  true
+                                                      }
+                                                  ],
+                                        "Count":  4
+                                    },
+                         "sourceSeals":  {
+                                             "at":  "2026-11-21T20:00:53.690Z",
+                                             "baseline":  "haunt-continuation-20261121",
+                                             "contentTests":  177,
+                                             "passed":  true,
+                                             "groups":  [
+                                                            {
+                                                                "name":  "source",
+                                                                "count":  17,
+                                                                "expected":  17,
+                                                                "drift":  [
+
+                                                                          ]
+                                                            },
+                                                            {
+                                                                "name":  "protected",
+                                                                "count":  107,
+                                                                "expected":  107,
+                                                                "drift":  [
+
+                                                                          ]
+                                                            },
+                                                            {
+                                                                "name":  "inputs",
+                                                                "count":  7,
+                                                                "expected":  7,
+                                                                "drift":  [
+
+                                                                          ]
+                                                            },
+                                                            {
+                                                                "name":  "prior-source-archive",
+                                                                "count":  17,
+                                                                "expected":  17,
+                                                                "drift":  [
+
+                                                                          ]
+                                                            },
+                                                            {
+                                                                "name":  "previous-expansion-archive",
+                                                                "count":  12,
+                                                                "expected":  12,
+                                                                "drift":  [
+
+                                                                          ]
+                                                            },
+                                                            {
+                                                                "name":  "expansion",
+                                                                "count":  15,
+                                                                "expected":  15,
+                                                                "drift":  [
+
+                                                                          ]
+                                                            }
+                                                        ]
+                                         },
+                         "focusedReviewFixes":  {
+                                                    "path":  "review-fixes.tap",
+                                                    "failed":  0,
+                                                    "passed":  56
+                                                },
+                         "catalogFollowup":  {
+                                                 "path":  "catalog-followup.tap",
+                                                 "failed":  0,
+                                                 "passed":  21
+                                             },
+                         "browserJourney":  {
+                                                "path":  "evidence/burn-haunt.browser.log",
+                                                "viewport":  "390x844 Chromium",
+                                                "failed":  0,
+                                                "passed":  2
+                                            },
+                         "helperChecks":  {
+                                              "path":  "helper-checks.tap",
+                                              "failed":  0,
+                                              "passed":  4
+                                          },
+                         "temporaryServerSmoke":  "PASS; source routes, room save/reload, stale-save rejection and owned cleanup",
+                         "restartCheckOnly":  "PASS; no service started/stopped"
+                     },
+    "review":  [
+                   {
+                       "resolution":  "Count connected starters, preserve mode across reconnect",
+                       "regression":  "Darkness mode uses connected starters and stays fixed on reconnect, both rooms",
+                       "finding":  "Disconnected pre-start participant disabled solo loss",
+                       "severity":  "P2"
+                   },
+                   {
+                       "resolution":  "Cancel holder input before recording the tag",
+                       "regression":  "Darkness tag revokes a mature hold and retry does not tag twice, both rooms",
+                       "finding":  "Darkness tag left an active burn hold alive",
+                       "severity":  "P2"
+                   }
+               ],
+    "delegation":  {
+                       "workersActive":  0,
+                       "provider":  "codex",
+                       "root":  "Integration review, two small review fixes, catalog expectations, source seals, full regression and handoff",
+                       "completedLanes":  [
+                                              "source audit",
+                                              "runtime implementation",
+                                              "controls and browser verification",
+                                              "independent runtime review"
+                                          ],
+                       "model":  "gpt-6-luna",
+                       "effort":  "high"
+                   },
+    "persistentPreview":  {
+                              "httpChecks":  [
+                                                 {
+                                                     "name":  "http-scene",
+                                                     "ok":  true,
+                                                     "detail":  "HTTP 200"
+                                                 },
+                                                 {
+                                                     "name":  "http-content",
+                                                     "ok":  false,
+                                                     "detail":  "HTTP 404"
+                                                 },
+                                                 {
+                                                     "name":  "http-dressing-client",
+                                                     "ok":  false,
+                                                     "detail":  "HTTP 404"
+                                                 },
+                                                 {
+                                                     "name":  "http-catalog",
+                                                     "ok":  false,
+                                                     "detail":  "HTTP 404"
+                                                 },
+                                                 {
+                                                     "name":  "http-mapper",
+                                                     "ok":  true,
+                                                     "detail":  "HTTP 200"
+                                                 }
+                                             ],
+                              "manualLauncher":  "D:/AR-Party-Horror/Restart Haunt Preview.cmd",
+                              "activated":  false,
+                              "priorAutomaticRejection":  "approval required by policy, but AskForApproval::Granular.sandbox_approval is false",
+                              "contentHttp":  404,
+                              "actionThisPass":  "Read-only checks only"
+                          },
+    "publicRelease":  {
+                          "changed":  false,
+                          "newApkBuilt":  false,
+                          "url":  "https://mominc.online/download/haunt/",
+                          "versionCode":  6,
+                          "metadataChecked":  "https://mominc.online/download/haunt/release.json"
+                      },
+    "limits":  [
+                   "Finale objective only; R1/R2 and full haunt integration remain unfinished",
+                   "No Darkness chase, shambler waves or physical fire; tags are explicit DEV inputs",
+                   "No native Unity gameplay or physical-phone validation in this pass",
+                   "Multiplayer tags interrupt holds but have no source-defined loss threshold"
+               ],
+    "nextCandidate":  "H10-01 Talos defuse; source-audited only, resolve fall-window semantics before combat integration"
+}

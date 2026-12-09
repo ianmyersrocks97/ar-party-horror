@@ -1,0 +1,8 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:child_process');
+const root=path.resolve(__dirname,'../..'),out=path.join(__dirname,'integration');fs.mkdirSync(out,{recursive:true});
+const scene=path.join(root,'gameplay-dev/minotaur-scene');
+const sandboxTests=fs.readdirSync(path.join(scene,'sandbox')).filter(f=>f.endsWith('.test.cjs')).sort().map(f=>'sandbox/'+f);
+const jobs=[['engine',path.join(root,'gameplay-dev/minotaur'),['qualify.cjs']],['scene',scene,['--test','--test-reporter=tap','--test-concurrency=1','bridge.test.cjs','scene.browser.test.cjs']],['sandbox',scene,['--test','--test-reporter=tap','--test-concurrency=1',...sandboxTests]]];
+const results=[];
+for(const [name,cwd,args] of jobs){const startedAt=new Date().toISOString();const r=spawnSync(process.execPath,args,{cwd,encoding:'utf8',maxBuffer:16*1024*1024});fs.writeFileSync(path.join(out,name+'.tap'),(r.stdout||'')+(r.stderr||''));fs.writeFileSync(path.join(out,name+'.exit'),String(r.status)+'\n');if(name==='engine')fs.copyFileSync(path.join(cwd,'qualification.tap'),path.join(out,'engine-full.tap'));const log=fs.readFileSync(path.join(out,name==='engine'?'engine-full.tap':name+'.tap'),'utf8');const result={name,startedAt,finishedAt:new Date().toISOString(),command:[process.execPath,...args],cwd,exit:r.status,pass:Number(log.match(/^# pass (\d+)/m)?.[1]),fail:Number(log.match(/^# fail (\d+)/m)?.[1])};results.push(result);fs.writeFileSync(path.join(out,'results.json'),JSON.stringify(results,null,2)+'\n');console.log(JSON.stringify(result));if(r.status!==0){process.exitCode=1;break;}}

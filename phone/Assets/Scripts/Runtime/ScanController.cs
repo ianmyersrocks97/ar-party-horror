@@ -77,28 +77,14 @@ namespace ARPartyHorror
         private void OnPlanesChanged(ARPlanesChangedEventArgs args)
         {
             foreach (var plane in args.added)
-            {
                 trackedPlanes.Add(plane);
-                plane.boundaryChanged += OnPlaneBoundaryChanged;
-            }
             foreach (var plane in args.updated)
             {
                 if (!trackedPlanes.Contains(plane))
-                {
                     trackedPlanes.Add(plane);
-                    plane.boundaryChanged += OnPlaneBoundaryChanged;
-                }
             }
             foreach (var plane in args.removed)
-            {
                 trackedPlanes.Remove(plane);
-                plane.boundaryChanged -= OnPlaneBoundaryChanged;
-            }
-        }
-
-        private void OnPlaneBoundaryChanged(ARPlane plane)
-        {
-            // Plane updated, could update visualizer
         }
 
         private void Update()
@@ -138,25 +124,25 @@ namespace ARPartyHorror
         private void TagAnchorAtHit(ARRaycastHit hit, ARPlane plane)
         {
             var anchorName = $"{selectedAnchorType}_{anchorMap.Anchors.Count + 1}";
-            var anchorData = new SocketClient.AnchorData
+            var anchorData = new AnchorData
             {
                 id = System.Guid.NewGuid().ToString(),
                 type = selectedAnchorType,
                 name = anchorName,
-                position = new SocketClient.Vector3Data
+                position = new Vector3Data
                 {
                     x = hit.pose.position.x,
                     y = hit.pose.position.y,
                     z = hit.pose.position.z
                 },
-                rotation = new SocketClient.QuaternionData
+                rotation = new QuaternionData
                 {
                     x = hit.pose.rotation.x,
                     y = hit.pose.rotation.y,
                     z = hit.pose.rotation.z,
                     w = hit.pose.rotation.w
                 },
-                scale = new SocketClient.Vector3Data { x = 1, y = 1, z = 1 },
+                scale = new Vector3Data { x = 1, y = 1, z = 1 },
                 trackableId = plane.trackableId.ToString()
             };
 
@@ -181,7 +167,7 @@ namespace ARPartyHorror
             SetStatus("Tap surfaces to tag anchors. Start with DOOR.");
         }
 
-        private void OnAnchorMapUpdateReceived(SocketClient.AnchorMapData anchorMapData)
+        private void OnAnchorMapUpdateReceived(AnchorMapData anchorMapData)
         {
             anchorMap.LoadAnchorMap(anchorMapData);
             SetStatus($"Anchor map v{anchorMapData.version} received: {anchorMapData.anchors.Length} anchors");

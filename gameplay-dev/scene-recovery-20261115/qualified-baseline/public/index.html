@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minotaur R1 LEARN - DEV HARNESS</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px;
+    background: #14161a; color: #e7e9ee;
+    font: 14px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  h1 { font-size: 16px; margin: 0 0 4px; letter-spacing: .02em; }
+  h2 { font-size: 13px; margin: 0 0 8px; color: #9aa4b2; text-transform: uppercase; letter-spacing: .08em; }
+  .banner {
+    border: 1px solid #7a5c1e; background: #2a2313; color: #f2d38a;
+    padding: 8px 10px; border-radius: 6px; margin: 10px 0 14px;
+  }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .card { border: 1px solid #2a2f38; background: #1b1f25; border-radius: 6px; padding: 12px; }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+  input {
+    flex: 1; min-width: 120px; padding: 6px 8px; border-radius: 4px;
+    border: 1px solid #333a45; background: #101317; color: inherit; font: inherit;
+  }
+  button {
+    padding: 6px 10px; border-radius: 4px; border: 1px solid #3a4250;
+    background: #232936; color: inherit; font: inherit; cursor: pointer;
+  }
+  button:hover:enabled { background: #2c3443; }
+  button:disabled { opacity: .35; cursor: not-allowed; }
+  button.current { border-color: #4c8bf5; background: #1d2a41; }
+  button.danger { border-color: #a33; background: #3a1c1c; }
+  .muted { color: #8b95a3; }
+  .stat { display: flex; justify-content: space-between; gap: 8px; }
+  .node-list, .list { display: flex; flex-direction: column; gap: 4px; }
+  .node-row { display: flex; align-items: center; gap: 6px; }
+  .node-row .tag { font-size: 11px; color: #8b95a3; }
+  #events { max-height: 240px; overflow: auto; display: flex; flex-direction: column-reverse; gap: 2px; }
+  #events div { border-bottom: 1px solid #232936; padding: 2px 0; }
+  code { color: #b9c4d4; }
+</style>
+</head>
+<body>
+  <h1>Minotaur R1 LEARN - DEV HARNESS</h1>
+  <div class="muted">Loopback development slice. Server-authoritative engine, plain WebSocket.</div>
+
+  <div class="banner">
+    SIMULATED DEVELOPMENT INPUT - not AR tracking and not a weapon gesture. Not the finished phone game.
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Session</h2>
+      <div class="row">
+        <input id="name" maxlength="24" placeholder="name" value="">
+        <button id="connect">Connect</button>
+      </div>
+      <div class="stat"><span class="muted">status</span><span id="status">idle</span></div>
+      <div class="stat"><span class="muted">you</span><span id="me">-</span></div>
+      <div class="stat"><span class="muted">node</span><span id="my-node">-</span></div>
+      <div class="stat"><span class="muted">carrying</span><span id="carrying">-</span></div>
+    </section>
+
+    <section class="card">
+      <h2>Round</h2>
+      <div class="stat"><span class="muted">state</span><span id="round-state">-</span></div>
+      <div class="stat"><span class="muted">deliveries</span><span id="deliveries">-</span></div>
+      <div class="stat"><span class="muted">stop</span><span id="stop-state">-</span></div>
+      <div class="stat"><span class="muted">generation</span><span id="generation">-</span></div>
+      <div class="row" style="margin-top:10px">
+        <button id="all-stop" class="danger" disabled>ALL-STOP</button>
+      </div>
+      <div class="muted" style="font-size:12px">ALL-STOP applies to the whole session and cannot be undone here.</div>
+    </section>
+
+    <section class="card">
+      <h2>Creature (dev model)</h2>
+      <div class="stat"><span class="muted">state</span><span id="creature-state">-</span></div>
+      <div class="stat"><span class="muted">node (graph position)</span><span id="creature-real-node">-</span></div>
+      <div class="stat"><span class="muted">last-known node</span><span id="creature-node">-</span></div>
+      <div class="stat"><span class="muted">confidence</span><span id="creature-confidence">-</span></div>
+      <div class="muted" style="font-size:12px; margin-top:6px">Graph position vs fading last-known cue, not a live player position.</div>
+    </section>
+
+    <section class="card">
+      <h2>Move</h2>
+      <div class="node-list" id="nodes"></div>
+    </section>
+
+    <section class="card">
+      <h2>Action</h2>
+      <div class="list" id="pickups"></div>
+      <div class="row" style="margin-top:10px">
+        <button id="deliver" disabled>Deliver carried offering (3s + witness)</button>
+      </div>
+      <div class="muted" style="font-size:12px" id="channel">no channel</div>
+    </section>
+
+    <section class="card">
+      <h2>Players</h2>
+      <div class="list" id="players"></div>
+    </section>
+
+    <section class="card">
+      <h2>Offerings</h2>
+      <div class="list" id="offerings"></div>
+    </section>
+
+    <section class="card" style="grid-column: 1 / -1">
+      <h2>Events</h2>
+      <div id="events"></div>
+    </section>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+
+  const els = {
+    name: document.getElementById('name'),
+    connect: document.getElementById('connect'),
+    status: document.getElementById('status'),
+    me: document.getElementById('me'),
+    myNode: document.getElementById('my-node'),
+    carrying: document.getElementById('carrying'),
+    roundState: document.getElementById('round-state'),
+    deliveries: document.getElementById('deliveries'),
+    stopState: document.getElementById('stop-state'),
+    generation: document.getElementById('generation'),
+    allStop: document.getElementById('all-stop'),
+    creatureState: document.getElementById('creature-state'),
+    creatureNode: document.getElementById('creature-node'),
+    creatureRealNode: document.getElementById('creature-real-node'),
+    creatureConfidence: document.getElementById('creature-confidence'),
+    nodes: document.getElementById('nodes'),
+    pickups: document.getElementById('pickups'),
+    deliver: document.getElementById('deliver'),
+    channel: document.getElementById('channel'),
+    players: document.getElementById('players'),
+    offerings: document.getElementById('offerings'),
+    events: document.getElementById('events'),
+  };
+
+  let socket = null;
+  let snapshot = null;
+  let playerId = null;
+  let commandCounter = 0;
+  let locallyStopped = false;
+  let holdingOfferingId = null;
+  let holdingChannelId = null;
+  let holdSeen = false;
+  let finishSent = false;
+  let holdInput = null;
+  let activePointerId = null;
+  let holdAckInterval = null;
+  let isHolding = false;
+  let socketClosing = false;
+  let actionRenderKey = null;
+
+  window.__testState = {
+    getSnapshot: () => snapshot,
+    getPlayerId: () => playerId,
+    getLocallyStopped: () => locallyStopped,
+    getIsHolding: () => isHolding,
+  };
+
+  function setStatus(text) { els.status.textContent = text; }
+
+  function connect() {
+    if (socket && (socket.readyState === 0 || socket.readyState === 1)) return;
+    const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    socket = new WebSocket(protocol + '//' + location.host);
+    snapshot = null;
+    playerId = null;
+    socketClosing = false;
+    setStatus('connecting');
+
+    socket.addEventListener('open', () => {
+      setStatus('joined-pending');
+      const name = els.name.value.trim().slice(0, 24);
+      socket.send(JSON.stringify(name ? { type: 'join', name } : { type: 'join' }));
+    });
+    socket.addEventListener('message', (event) => {
+      let message;
+      try { message = JSON.parse(event.data); } catch (_) { return; }
+      if (message.type === 'joined') {
+        playerId = message.playerId;
+        els.me.textContent = playerId + ' (' + message.name + ')';
+        setStatus('connected');
+        return;
+      }
+      if (message.type === 'snapshot') {
+        snapshot = message;
+        render();
+        return;
+      }
+      if (message.type === 'error') {
+        cancelLocalHold();
+        render();
+        setStatus('error: ' + message.code);
+        return;
+      }
+      if (message.type === 'command-replayed') {
+        setStatus('replayed ' + message.commandId);
+      }
+    });
+    socket.addEventListener('close', () => {
+      // DEV safety: disconnect keeps the local stop latch and leaves gameplay disabled.
+      // No local Resume. Reconnect creates a new participant identity.
+      // Stop holdAck immediately to prevent races with close handshake.
+      socketClosing = true;
+      stopHoldAck();
+      setStatus('disconnected');
+      cancelLocalHold();
+      locallyStopped = true;
+      setGameplayEnabled(false);
+      els.allStop.disabled = true;
+      els.deliver.disabled = true;
+    });
+    socket.addEventListener('error', () => {
+      socketClosing = true;
+      stopHoldAck();
+      applyLocalStop();
+      setStatus('socket error');
+    });
+  }
+
+  function nextCommandId() { return 'c-' + Date.now() + '-' + (++commandCounter); }
+
+  function sendCommand(type, extra) {
+    if (!socket || socket.readyState !== 1 || !snapshot) return;
+    if (locallyStopped && type !== 'allStop') return;
+    const payload = Object.assign({
+      type,
+      commandId: nextCommandId(),
+      stopGeneration: snapshot.stop.generation,
+    }, extra || {});
+    socket.send(JSON.stringify(payload));
+    return payload.commandId;
+  }
+
+  function setGameplayEnabled(enabled) {
+    els.deliver.disabled = !enabled;
+    for (const btn of els.nodes.querySelectorAll('button')) {
+      btn.disabled = !enabled;
+    }
+    for (const btn of els.pickups.querySelectorAll('button')) {
+      btn.disabled = !enabled;
+    }
+  }
+
+  function stopHoldAck() {
+    if (holdAckInterval) { clearInterval(holdAckInterval); holdAckInterval = null; }
+  }
+
+  function cancelLocalHold() {
+    stopHoldAck();
+    holdingOfferingId = null;
+    holdingChannelId = null;
+    isHolding = false;
+    holdSeen = false;
+    finishSent = false;
+    holdInput = null;
+    const pointerId = activePointerId;
+    activePointerId = null;
+    if (pointerId !== null && els.deliver.hasPointerCapture(pointerId)) els.deliver.releasePointerCapture(pointerId);
+    els.channel.textContent = 'no channel';
+  }
+
+  function sendHoldAck() {
+    if (!socket || socket.readyState !== 1 || socketClosing || locallyStopped || !isHolding) return;
+    sendCommand('holdAck', { channelId: holdingChannelId });
+  }
+
+  function startHoldAck() {
+    stopHoldAck();
+    sendHoldAck();
+    holdAckInterval = setInterval(sendHoldAck, 250);
+  }
+
+  function startLocalHold(offeringId) {
+    if (locallyStopped) return;
+    if (isHolding) return;
+    holdingOfferingId = offeringId;
+    isHolding = true;
+    // Keep other gameplay controls disabled, but keep deliver button enabled/focusable
+    for (const btn of els.nodes.querySelectorAll('button')) btn.disabled = true;
+    for (const btn of els.pickups.querySelectorAll('button')) btn.disabled = true;
+    els.channel.textContent = 'holding - release to cancel';
+  }
+
+  function applyLocalStop() {
+    if (locallyStopped) return;
+    locallyStopped = true;
+    cancelLocalHold();
+    setGameplayEnabled(false);
+    els.allStop.disabled = true;
+    els.deliver.disabled = true;
+    for (const btn of els.nodes.querySelectorAll('button')) btn.disabled = true;
+    setStatus('stopped locally (awaiting server)');
+  }
+
+  function button(text, onClick, options) {
+    const opts = options || {};
+    const el = document.createElement('button');
+    el.textContent = text;
+    if (opts.className) el.className = opts.className;
+    el.disabled = Boolean(opts.disabled);
+    el.addEventListener('click', onClick);
+    return el;
+  }
+
+  function render() {
+    if (!snapshot) return;
+    const me = snapshot.you;
+    const round = snapshot.round;
+    const nodes = snapshot.nodes;
+    const byId = new Map(snapshot.nodes.map((n) => [n.id, n]));
+
+    const stopped = snapshot.stop.stopped || locallyStopped;
+    els.roundState.textContent = round.state;
+    els.deliveries.textContent = round.deliveries + ' / ' + round.target;
+    els.stopState.textContent = stopped ? 'STOPPED' : 'running';
+    els.generation.textContent = String(snapshot.stop.generation);
+    els.allStop.disabled = stopped;
+
+    if (me) {
+      // The server is authoritative for completion/cancellation.
+      // Local hold state (isHolding) is NOT cleared by a stale snapshot.
+      // Only explicit release/cancel/stop/blur/visibility events clear it.
+      // Observed authoritative STOP latches monotonically; stale pre-STOP snapshot cannot enable UI.
+      if (snapshot.stop.stopped && !locallyStopped) {
+        locallyStopped = true;
+        cancelLocalHold();
+        setGameplayEnabled(false);
+        els.allStop.disabled = true;
+        els.deliver.disabled = true;
+        for (const btn of els.nodes.querySelectorAll('button')) btn.disabled = true;
+        for (const btn of els.pickups.querySelectorAll('button')) btn.disabled = true;
+        setStatus('stopped (server)');
+      }
+      if (me.channel && isHolding && me.channel.id === holdingChannelId) {
+        holdSeen = true;
+        if (me.channel.progress >= 1 && !finishSent && !stopped) {
+          finishSent = true;
+          sendCommand('finishDelivery', { channelId: holdingChannelId });
+        }
+      } else if (me.channel && isHolding && holdSeen) {
+        // Server started a different channel - cancel local hold
+        cancelLocalHold();
+      } else if (!me.channel && isHolding && holdSeen) {
+        // Channel completed successfully (offering delivered) - clear hold state
+        cancelLocalHold();
+      } else if (!me.channel && !isHolding && holdingOfferingId) {
+        // Server has no channel and we're not holding - clear stale reference
+        holdingOfferingId = null;
+      }
+      els.myNode.textContent = me.nodeId + ' - ' + (byId.get(me.nodeId) || {}).label;
+      els.carrying.textContent = me.carryingOfferingId || '-';
+      if (isHolding && holdingOfferingId) {
+        els.channel.textContent = 'holding ' + holdingOfferingId + ' - release to cancel';
+      } else if (me.channel) {
+        els.channel.textContent = 'channel ' + me.channel.offeringId + ' ' + Math.round(me.channel.progress * 100) + '%';
+      } else {
+        els.channel.textContent = 'no channel';
+      }
+      els.deliver.disabled = !me.carryingOfferingId || stopped || round.complete;
+    }
+
+    const creature = snapshot.creature;
+    els.creatureState.textContent = creature.state;
+    els.creatureRealNode.textContent = creature.nodeId || '-';
+    els.creatureNode.textContent = creature.lastKnown ? creature.lastKnown.nodeId : '-';
+    els.creatureConfidence.textContent = creature.lastKnown
+      ? Math.round(creature.lastKnown.confidence * 100) + '%'
+      : '-';
+
+    // Avoid replacing focused/clicked action nodes on every network tick.
+    const actionKey = JSON.stringify([me && me.nodeId, me && me.carryingOfferingId, stopped, round.complete, isHolding, snapshot.offerings]);
+    if (actionKey !== actionRenderKey) {
+    actionRenderKey = actionKey;
+    els.nodes.textContent = '';
+    for (const node of nodes) {
+      const adjacent = me && node.connections.indexOf(me.nodeId) !== -1;
+      const here = me && node.id === me.nodeId;
+      const label = node.label + (node.forbidden ? ' (off limits)' : '');
+      const btn = button(label, () => sendCommand('move', { toNodeId: node.id }), {
+        disabled: !adjacent || node.forbidden || stopped || round.complete || isHolding,
+        className: here ? 'current' : '',
+      });
+      btn.dataset.nodeId = node.id;
+      const row = document.createElement('div');
+      row.className = 'node-row';
+      row.appendChild(btn);
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.textContent = node.forbidden ? 'off-limits' : (here ? 'you are here' : '');
+      row.appendChild(tag);
+      els.nodes.appendChild(row);
+    }
+
+    els.pickups.textContent = '';
+    const here = snapshot.offerings.filter((o) => o.state === 'STAGED' && me && o.nodeId === me.nodeId);
+    if (here.length === 0) {
+      const div = document.createElement('div');
+      div.className = 'muted';
+      div.textContent = 'No staged offering on this node.';
+      els.pickups.appendChild(div);
+    }
+    for (const offering of here) {
+      const btn = button('Pick up ' + offering.label, () => {
+        sendCommand('pickup', { offeringId: offering.id });
+      }, { disabled: Boolean(me.carryingOfferingId) || stopped || round.complete || isHolding });
+      btn.dataset.offeringId = offering.id;
+      els.pickups.appendChild(btn);
+    }
+
+    }
+
+    els.players.textContent = '';
+    for (const player of snapshot.players) {
+      const div = document.createElement('div');
+      div.textContent = (player.id === (me && me.id) ? '* ' : '  ') +
+        player.id + ' ' + player.name +
+        ' @ ' + player.nodeId +
+        (player.connected ? '' : ' (disconnected)') +
+        (player.carryingOfferingId ? ' carrying ' + player.carryingOfferingId : '');
+      els.players.appendChild(div);
+    }
+
+    els.offerings.textContent = '';
+    for (const offering of snapshot.offerings) {
+      const div = document.createElement('div');
+      div.textContent = offering.id + ' ' + offering.state +
+        ' @ ' + offering.nodeId +
+        (offering.carriedBy ? ' by ' + offering.carriedBy : '');
+      els.offerings.appendChild(div);
+    }
+
+    els.events.textContent = '';
+    for (const event of snapshot.recentEvents.slice().reverse()) {
+      const div = document.createElement('div');
+      const details = Object.assign({}, event);
+      delete details.seq;
+      delete details.at;
+      delete details.type;
+      div.textContent = '#' + event.seq + ' ' + event.type + ' ' + JSON.stringify(details);
+      els.events.appendChild(div);
+    }
+  }
+
+  els.connect.addEventListener('click', connect);
+  els.allStop.addEventListener('click', () => {
+    applyLocalStop();
+    sendCommand('allStop');
+  });
+
+  function deliverPressed(input) {
+    if (!snapshot || !snapshot.you || !snapshot.you.carryingOfferingId || locallyStopped || isHolding || socketClosing || socket.readyState !== 1) return false;
+    holdingChannelId = nextCommandId();
+    holdInput = input;
+    startLocalHold(snapshot.you.carryingOfferingId);
+    sendCommand('deliver', { offeringId: snapshot.you.carryingOfferingId, commandId: holdingChannelId });
+    startHoldAck();
+    return true;
+  }
+  function deliverReleased() {
+    if (!isHolding || !holdingOfferingId) return;
+    sendCommand('cancel', { channelId: holdingChannelId });
+    cancelLocalHold();
+    render();
+  }
+
+  // Pointer hold: press starts hold, release/lost capture/pointercancel cancels channel
+  // without consuming the offering or progress. Hold starts once per press.
+  els.deliver.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    if (!deliverPressed('pointer')) return;
+    activePointerId = event.pointerId;
+    try {
+      els.deliver.setPointerCapture(event.pointerId);
+    } catch (_) {
+      // setPointerCapture may fail in test environments with synthetic events
+    }
+  });
+  els.deliver.addEventListener('pointerup', () => { if (holdInput === 'pointer') deliverReleased(); });
+  els.deliver.addEventListener('pointercancel', deliverReleased);
+  els.deliver.addEventListener('lostpointercapture', deliverReleased);
+
+  // Keyboard hold on the deliver button: keydown starts, keyup/blur cancels.
+  els.deliver.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      if (!event.repeat) deliverPressed(event.key);
+    }
+  });
+  els.deliver.addEventListener('keyup', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      if (holdInput === event.key) deliverReleased();
+    }
+  });
+  els.deliver.addEventListener('blur', deliverReleased);
+  window.addEventListener('blur', deliverReleased);
+
+  // Visibility loss cancels the in-flight hold without consuming progress.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && isHolding) {
+      deliverReleased();
+    }
+  });
+})();
+</script>
+</body>
+</html>

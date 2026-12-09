@@ -1,0 +1,14 @@
+{
+  "matches": [
+    {
+      "room": "22AGFV",
+      "status": "reconstruction_preview",
+      "frames": 6,
+      "vertices": 1108898,
+      "faces": 2155964,
+      "sceneBytes": 43619432,
+      "seconds": 34.88,
+      "fixture": "encoded official public Desk example images; not physical phone room footage"
+    }
+  ]
+}

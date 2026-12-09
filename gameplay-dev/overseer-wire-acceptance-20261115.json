@@ -1,0 +1,58 @@
+{
+  "wireReview": {
+    "child": "node:delegated-task:command%3Amcp%3A4f82c484-6f69-4f0e-8057-158d4d923552%3Adelegate-task%3Ahaunt-minotaur-wire-lightning-high-20261115-r2",
+    "reportedResult": "5transport tests pass with100ms delays; async engine propagation explanation rejected.",
+    "parentCorrection": "Removed3fixed100ms waits and3debug logs; fixed per-client snapshot cursors for cancellation/repeated moves/deliveries/STOP and completion; replaced4second wait with later-server-tick predicate; confirmed actual creature movement before STOP and frozen state after.",
+    "acceptedVerification": {
+      "command": "node --test --test-reporter=tap engine.test.js transport.test.js",
+      "exitCode": 0,
+      "engineTests": 23,
+      "transportTests": 5,
+      "totalPassed": 28,
+      "failed": 0,
+      "output": "minotaur/wire-test-output.tap",
+      "hashRecord": "minotaur/wire-repair-result.json"
+    },
+    "boundary": "Engine/wire prototype accepted. Browser input/STOP and phone/Unity remain pending."
+  },
+  "next": {
+    "taskId": "node:delegated-task:command%3Amcp%3A4f82c484-6f69-4f0e-8057-158d4d923552%3Adelegate-task%3Ahaunt-minotaur-browser-stop-hold-ultra-high-20261115-r3",
+    "childThreadId": "thread:delegated-task:command%3Amcp%3A4f82c484-6f69-4f0e-8057-158d4d923552%3Adelegate-task%3Ahaunt-minotaur-browser-stop-hold-ultra-high-20261115-r3",
+    "link": "[Nemotron Ultra high: qualify browser STOP and held deliveries](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3A4f82c484-6f69-4f0e-8057-158d4d923552%3Adelegate-task%3Ahaunt-minotaur-browser-stop-hold-ultra-high-20261115-r3)",
+    "childRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A4f82c484-6f69-4f0e-8057-158d4d923552%253Adelegate-task%253Ahaunt-minotaur-browser-stop-hold-ultra-high-20261115-r3:ordinal:1",
+    "childNodeId": "node:delegated-task:command%3Amcp%3A4f82c484-6f69-4f0e-8057-158d4d923552%3Adelegate-task%3Ahaunt-minotaur-browser-stop-hold-ultra-high-20261115-r3",
+    "status": "running",
+    "workState": "working",
+    "hasPendingChildRuns": false,
+    "latestTerminalRunId": null,
+    "latestTerminalStatus": null,
+    "latestTerminalSummary": null,
+    "latestTerminalResultContextTransferId": null,
+    "providerInstanceId": "opencode",
+    "model": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+    "executedModel": null,
+    "options": [
+      {
+        "id": "agent",
+        "value": "build"
+      },
+      {
+        "id": "variant",
+        "value": "high"
+      }
+    ],
+    "summary": null,
+    "resultContextTransferId": null,
+    "hasPendingQuestion": false,
+    "pendingApproval": null,
+    "waitTimedOut": false,
+    "next": "Completion wakes this thread, so end your turn. Do not wait on it or poll it."
+  },
+  "routing": {
+    "hooksRoute": "tester confidence0.95",
+    "hooksModelRoute": "heuristic sonnet0.96",
+    "actual": "NVIDIA Nemotron3Ultra high",
+    "reason": "Explicit NVIDIA coding route; more complex client safety work after Lightning's timing-only fix needed parent correction. Fresh implementation package, not another delegate for small review findings."
+  },
+  "parallelScope": "Asset-lab repair stays separate and was not polled.2workersmaximum."
+}

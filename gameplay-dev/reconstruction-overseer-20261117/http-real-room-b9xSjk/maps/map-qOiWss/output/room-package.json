@@ -1,0 +1,99 @@
+{
+  "version": "1.0",
+  "roomId": "PZ2JNU-set-1794971137945-ajak62z",
+  "setId": "PZ2JNU-set-1794971137945-ajak62z",
+  "jobId": "PZ2JNU-set-1794971137945-ajak62z-job-1794971139041-bhszdmo",
+  "revision": 2,
+  "reconstructionBackend": "mapanything-apache",
+  "sourceClips": [
+    {
+      "clipId": "6ee09d24-9a71-4211-86ac-328627273d83",
+      "sha256": "03d5786e6b6a59de73ec362eab66b32fb7c4c11b3712f348d903ddf4300546e0",
+      "bytes": 103190420
+    },
+    {
+      "clipId": "6dab1c3e-7c2e-4389-84ff-4bf54ec13cf6",
+      "sha256": "996a8e7bdba56db3d27a50479bee270b23e682fd75e531c395159b3082963613",
+      "bytes": 86746699
+    }
+  ],
+  "units": "estimated_reconstruction_units",
+  "scaleConfidence": null,
+  "coordinateSystem": "right-handed GLB scene frame; gravity alignment unverified",
+  "matrixConvention": "row-major nested arrays; column vectors; left multiplication",
+  "reconstructionToRoom": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      -1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      -1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "roomToReconstruction": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      -0.0,
+      -1.0,
+      -0.0,
+      -0.0
+    ],
+    [
+      -0.0,
+      -0.0,
+      -1.0,
+      -0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "roomToARWorld": null,
+  "assets": {
+    "visual": "scene.glb",
+    "collision": null,
+    "occlusion": null,
+    "cameras": "cameras.json",
+    "frames": "frames.json"
+  },
+  "assetChecksums": {
+    "scene.glb": "c74f25a589ac40eb361bd4573a8199da212a1fbfad7d2ed397ff23a747e05100",
+    "frames.json": "36fa1aa924fab7fd39944bccb780250324638a34b47928d4da71e360c5d56b34",
+    "cameras.json": "946dd4effda406b21b30351f503ce91b8adeb4a8f81b6751791dddf38679d326"
+  },
+  "cameraConvention": "OpenCV camera to world; intrinsics match processed view images",
+  "sourceViewCount": 12,
+  "surfaces": [],
+  "objects": [],
+  "spawnZones": [],
+  "tracking": {
+    "relocalizationMethod": null,
+    "readiness": "unqualified"
+  },
+  "physicsReadiness": "unqualified"
+}

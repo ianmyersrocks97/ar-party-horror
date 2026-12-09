@@ -1,0 +1,49 @@
+{
+  "at": "2026-11-29T00:48:35.559399+00:00",
+  "H": {
+    "id": "H-011-pharaoh-fire-contact",
+    "revision": "6f04f174942e47edd6aa656ffdc593b4edf026faeb70c3b97b82874be64b328b",
+    "contract": "haunt-build/1",
+    "stream": "H011fire",
+    "entries": "[\"finale:H8-02\"]",
+    "deps": "[]",
+    "owned_paths": "[\"gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.json\",\"gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.test.cjs\",\"ops/haunt-build/reviews/luna-pharaoh-fire-contact-author.json\"]",
+    "state": "CLAIMED",
+    "reason": "Mutable exported definition can forge source provenance in a new receipt; original source review artifact sol-h011-fire-review-20261128.json",
+    "owner": "root:H011-authority-repair-20261128",
+    "lease_until": 1795915115.5813084,
+    "attempts": 2,
+    "evidence": "[\"ops/haunt-build/reviews/luna-pharaoh-fire-contact-author.json\",\"ops/haunt-build/test_runs/hi-followup-20261128/h011-candidate.json\",\"ops/haunt-build/test_runs/hi-followup-20261128/h011-root-check-result.json\"]",
+    "updated": 1795913315.5813084
+  },
+  "P": {
+    "id": "AUTO-f9f9c385780dbe31e2d3",
+    "revision": "257473055517e40c6eba802010cd02fdda0e7255361e55b5be924443a57580c8",
+    "contract": "haunt-build/1",
+    "stream": "P010faith",
+    "entries": "[\"profession:profession-91\",\"tier:profession-91:1\",\"tier:profession-91:2\",\"tier:profession-91:3\"]",
+    "deps": "[]",
+    "owned_paths": "[\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs\",\"ops/haunt-build/profession-faith-leader-lane.json\",\"ops/haunt-build/reviews/luna-faith-leader-author.json\",\"ops/haunt-build/reviews/root-p010-runtime-20261128.json\"]",
+    "state": "CLAIMED",
+    "reason": "Fresh bounded Sol contract PASS allows queued gated consumer implementation; not a promotion and no production tier activation.",
+    "owner": "root:P010-native-client-20261128",
+    "lease_until": 1795915115.646598,
+    "attempts": 7,
+    "evidence": "[\"ops/haunt-build/reviews/sol-p010-runtime-recheck-v2-20261128.json\"]",
+    "updated": 1795913315.646598
+  },
+  "I": {
+    "role": "Terra I011 substantive lifecycle/checkpoint repair",
+    "model": "gpt-6.1-terra",
+    "taskId": "node:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3A8ae9e5bc-e4ed-4f8c-ba68-e9bf95ff6782",
+    "ownedPaths": [
+      "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.json",
+      "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs",
+      "ops/haunt-build/reviews/terra-i011-lifecycle-repair-20261128.json",
+      "ops/haunt-build/test_runs/terra-i011-lifecycle-repair-20261128/"
+    ],
+    "stallDeadlineUtc": "2026-11-29T02:00:00Z",
+    "resume": "Completion signal only; do not poll; never replace based on expired lease."
+  }
+}

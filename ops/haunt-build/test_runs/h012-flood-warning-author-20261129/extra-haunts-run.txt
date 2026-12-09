@@ -1,0 +1,5 @@
+start=2026-11-29T01:36:40.8599717Z
+end=2026-11-29T01:36:41.2991822Z
+exitCode=0
+command=node --test --test-reporter=tap gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.test.cjs
+cwd=C:\AR-Party-Horror

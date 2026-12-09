@@ -1,0 +1,5923 @@
+{
+  "startedAt": "2026-11-20T02:34:39.916Z",
+  "requests": [
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:59801/sandbox/content/api/dressing/validate",
+      "data": {
+        "schemaVersion": "haunt-room-dressing/1",
+        "roomId": "minotaur-room-a",
+        "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "revision": 0,
+        "roomRevision": 0,
+        "objects": [
+          {
+            "id": "dress-arched-black-cat-407cf6",
+            "assetId": "arched-black-cat-407cf6",
+            "nodeRole": "hall",
+            "offsetMeters": [
+              -1,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-bubbling-tripod-cauldron-124e15",
+            "assetId": "bubbling-tripod-cauldron-124e15",
+            "nodeRole": "hall-fork",
+            "offsetMeters": [
+              -1,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-carved-headstone-09d9f8",
+            "assetId": "carved-headstone-09d9f8",
+            "nodeRole": "tribute-door",
+            "offsetMeters": [
+              -1,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-cemetery-lantern-post-fed352",
+            "assetId": "cemetery-lantern-post-fed352",
+            "nodeRole": "tribute-door",
+            "offsetMeters": [
+              2,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-coffin-prop-d62082",
+            "assetId": "coffin-prop-d62082",
+            "nodeRole": "corner-b",
+            "offsetMeters": [
+              -1,
+              0,
+              2.4
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.6
+          },
+          {
+            "id": "dress-coin-pouch-be4dd8",
+            "assetId": "coin-pouch-be4dd8",
+            "nodeRole": "corner-b",
+            "offsetMeters": [
+              2,
+              0,
+              2.4
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.16
+          },
+          {
+            "id": "dress-copper-coin-b4ebbb",
+            "assetId": "copper-coin-b4ebbb",
+            "nodeRole": "mouth",
+            "offsetMeters": [
+              -1,
+              0,
+              1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.12
+          },
+          {
+            "id": "dress-giant-yard-skeleton-770f04",
+            "assetId": "giant-yard-skeleton-770f04",
+            "nodeRole": "mouth",
+            "offsetMeters": [
+              2,
+              0,
+              1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:59801/sandbox/content/api/dressing/validate",
+      "data": {
+        "schemaVersion": "haunt-room-dressing/1",
+        "roomId": "minotaur-room-a",
+        "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "revision": 0,
+        "roomRevision": 0,
+        "objects": [
+          {
+            "id": "dress-arched-black-cat-407cf6",
+            "assetId": "arched-black-cat-407cf6",
+            "nodeRole": "hall",
+            "offsetMeters": [
+              -1,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-bubbling-tripod-cauldron-124e15",
+            "assetId": "bubbling-tripod-cauldron-124e15",
+            "nodeRole": "hall-fork",
+            "offsetMeters": [
+              -1,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-carved-headstone-09d9f8",
+            "assetId": "carved-headstone-09d9f8",
+            "nodeRole": "tribute-door",
+            "offsetMeters": [
+              -1,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-cemetery-lantern-post-fed352",
+            "assetId": "cemetery-lantern-post-fed352",
+            "nodeRole": "tribute-door",
+            "offsetMeters": [
+              2,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-coffin-prop-d62082",
+            "assetId": "coffin-prop-d62082",
+            "nodeRole": "corner-b",
+            "offsetMeters": [
+              -1,
+              0,
+              2.4
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.6
+          },
+          {
+            "id": "dress-coin-pouch-be4dd8",
+            "assetId": "coin-pouch-be4dd8",
+            "nodeRole": "corner-b",
+            "offsetMeters": [
+              2,
+              0,
+              2.4
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.16
+          },
+          {
+            "id": "dress-copper-coin-b4ebbb",
+            "assetId": "copper-coin-b4ebbb",
+            "nodeRole": "mouth",
+            "offsetMeters": [
+              -1,
+              0,
+              1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.12
+          },
+          {
+            "id": "dress-giant-yard-skeleton-770f04",
+            "assetId": "giant-yard-skeleton-770f04",
+            "nodeRole": "mouth",
+            "offsetMeters": [
+              2,
+              0,
+              1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "method": "PUT",
+      "url": "http://127.0.0.1:59801/sandbox/content/api/dressing",
+      "data": {
+        "schemaVersion": "haunt-room-dressing/1",
+        "roomId": "minotaur-room-a",
+        "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "revision": 0,
+        "roomRevision": 0,
+        "objects": [
+          {
+            "id": "dress-arched-black-cat-407cf6",
+            "assetId": "arched-black-cat-407cf6",
+            "nodeRole": "hall",
+            "offsetMeters": [
+              -1,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-bubbling-tripod-cauldron-124e15",
+            "assetId": "bubbling-tripod-cauldron-124e15",
+            "nodeRole": "hall-fork",
+            "offsetMeters": [
+              -1,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-carved-headstone-09d9f8",
+            "assetId": "carved-headstone-09d9f8",
+            "nodeRole": "tribute-door",
+            "offsetMeters": [
+              -1,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-cemetery-lantern-post-fed352",
+            "assetId": "cemetery-lantern-post-fed352",
+            "nodeRole": "tribute-door",
+            "offsetMeters": [
+              2,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-coffin-prop-d62082",
+            "assetId": "coffin-prop-d62082",
+            "nodeRole": "corner-b",
+            "offsetMeters": [
+              -1,
+              0,
+              2.4
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.6
+          },
+          {
+            "id": "dress-coin-pouch-be4dd8",
+            "assetId": "coin-pouch-be4dd8",
+            "nodeRole": "corner-b",
+            "offsetMeters": [
+              2,
+              0,
+              2.4
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.16
+          },
+          {
+            "id": "dress-copper-coin-b4ebbb",
+            "assetId": "copper-coin-b4ebbb",
+            "nodeRole": "mouth",
+            "offsetMeters": [
+              -1,
+              0,
+              1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.12
+          },
+          {
+            "id": "dress-giant-yard-skeleton-770f04",
+            "assetId": "giant-yard-skeleton-770f04",
+            "nodeRole": "mouth",
+            "offsetMeters": [
+              2,
+              0,
+              1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:59801/sandbox/content/api/dressing/validate",
+      "data": {
+        "schemaVersion": "haunt-room-dressing/1",
+        "roomId": "minotaur-room-a",
+        "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "revision": 1,
+        "roomRevision": 0,
+        "objects": [
+          {
+            "id": "dress-arched-black-cat-407cf6",
+            "assetId": "arched-black-cat-407cf6",
+            "nodeRole": "hall",
+            "offsetMeters": [
+              -1,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-bubbling-tripod-cauldron-124e15",
+            "assetId": "bubbling-tripod-cauldron-124e15",
+            "nodeRole": "hall-fork",
+            "offsetMeters": [
+              -1,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-carved-headstone-09d9f8",
+            "assetId": "carved-headstone-09d9f8",
+            "nodeRole": "tribute-door",
+            "offsetMeters": [
+              -1,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-cemetery-lantern-post-fed352",
+            "assetId": "cemetery-lantern-post-fed352",
+            "nodeRole": "tribute-door",
+            "offsetMeters": [
+              2,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-coffin-prop-d62082",
+            "assetId": "coffin-prop-d62082",
+            "nodeRole": "corner-b",
+            "offsetMeters": [
+              -1,
+              0,
+              2.4
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.6
+          },
+          {
+            "id": "dress-coin-pouch-be4dd8",
+            "assetId": "coin-pouch-be4dd8",
+            "nodeRole": "corner-b",
+            "offsetMeters": [
+              2,
+              0,
+              2.4
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.16
+          },
+          {
+            "id": "dress-copper-coin-b4ebbb",
+            "assetId": "copper-coin-b4ebbb",
+            "nodeRole": "mouth",
+            "offsetMeters": [
+              -1,
+              0,
+              1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.12
+          },
+          {
+            "id": "dress-giant-yard-skeleton-770f04",
+            "assetId": "giant-yard-skeleton-770f04",
+            "nodeRole": "mouth",
+            "offsetMeters": [
+              2,
+              0,
+              1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:59801/sandbox/content/api/dressing/validate",
+      "data": {
+        "schemaVersion": "haunt-room-dressing/1",
+        "roomId": "minotaur-room-a",
+        "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "revision": 1,
+        "roomRevision": 1,
+        "objects": [
+          {
+            "id": "dress-arched-black-cat-407cf6",
+            "assetId": "arched-black-cat-407cf6",
+            "nodeRole": "hall",
+            "offsetMeters": [
+              -1,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-bubbling-tripod-cauldron-124e15",
+            "assetId": "bubbling-tripod-cauldron-124e15",
+            "nodeRole": "hall-fork",
+            "offsetMeters": [
+              -1,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-carved-headstone-09d9f8",
+            "assetId": "carved-headstone-09d9f8",
+            "nodeRole": "tribute-door",
+            "offsetMeters": [
+              -1,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-cemetery-lantern-post-fed352",
+            "assetId": "cemetery-lantern-post-fed352",
+            "nodeRole": "tribute-door",
+            "offsetMeters": [
+              2,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-coffin-prop-d62082",
+            "assetId": "coffin-prop-d62082",
+            "nodeRole": "corner-b",
+            "offsetMeters": [
+              -1,
+              0,
+              2.4
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.6
+          },
+          {
+            "id": "dress-coin-pouch-be4dd8",
+            "assetId": "coin-pouch-be4dd8",
+            "nodeRole": "corner-b",
+            "offsetMeters": [
+              2,
+              0,
+              2.4
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.16
+          },
+          {
+            "id": "dress-copper-coin-b4ebbb",
+            "assetId": "copper-coin-b4ebbb",
+            "nodeRole": "mouth",
+            "offsetMeters": [
+              -1,
+              0,
+              1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.12
+          },
+          {
+            "id": "dress-giant-yard-skeleton-770f04",
+            "assetId": "giant-yard-skeleton-770f04",
+            "nodeRole": "mouth",
+            "offsetMeters": [
+              2,
+              0,
+              1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:59801/sandbox/content/api/dressing/validate",
+      "data": {
+        "schemaVersion": "haunt-room-dressing/1",
+        "roomId": "minotaur-room-a",
+        "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "revision": 1,
+        "roomRevision": 1,
+        "objects": [
+          {
+            "id": "dress-arched-black-cat-407cf6",
+            "assetId": "arched-black-cat-407cf6",
+            "nodeRole": "hall",
+            "offsetMeters": [
+              -1,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-bubbling-tripod-cauldron-124e15",
+            "assetId": "bubbling-tripod-cauldron-124e15",
+            "nodeRole": "hall-fork",
+            "offsetMeters": [
+              -1,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-carved-headstone-09d9f8",
+            "assetId": "carved-headstone-09d9f8",
+            "nodeRole": "tribute-door",
+            "offsetMeters": [
+              -1,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-cemetery-lantern-post-fed352",
+            "assetId": "cemetery-lantern-post-fed352",
+            "nodeRole": "tribute-door",
+            "offsetMeters": [
+              2,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-coffin-prop-d62082",
+            "assetId": "coffin-prop-d62082",
+            "nodeRole": "corner-b",
+            "offsetMeters": [
+              -1,
+              0,
+              2.4
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.6
+          },
+          {
+            "id": "dress-coin-pouch-be4dd8",
+            "assetId": "coin-pouch-be4dd8",
+            "nodeRole": "corner-b",
+            "offsetMeters": [
+              2,
+              0,
+              2.4
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.16
+          },
+          {
+            "id": "dress-copper-coin-b4ebbb",
+            "assetId": "copper-coin-b4ebbb",
+            "nodeRole": "mouth",
+            "offsetMeters": [
+              -1,
+              0,
+              1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.12
+          },
+          {
+            "id": "dress-giant-yard-skeleton-770f04",
+            "assetId": "giant-yard-skeleton-770f04",
+            "nodeRole": "mouth",
+            "offsetMeters": [
+              2,
+              0,
+              1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "method": "PUT",
+      "url": "http://127.0.0.1:59801/sandbox/content/api/dressing",
+      "data": {
+        "schemaVersion": "haunt-room-dressing/1",
+        "roomId": "minotaur-room-a",
+        "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "revision": 1,
+        "roomRevision": 1,
+        "objects": [
+          {
+            "id": "dress-arched-black-cat-407cf6",
+            "assetId": "arched-black-cat-407cf6",
+            "nodeRole": "hall",
+            "offsetMeters": [
+              -1,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-bubbling-tripod-cauldron-124e15",
+            "assetId": "bubbling-tripod-cauldron-124e15",
+            "nodeRole": "hall-fork",
+            "offsetMeters": [
+              -1,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-carved-headstone-09d9f8",
+            "assetId": "carved-headstone-09d9f8",
+            "nodeRole": "tribute-door",
+            "offsetMeters": [
+              -1,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-cemetery-lantern-post-fed352",
+            "assetId": "cemetery-lantern-post-fed352",
+            "nodeRole": "tribute-door",
+            "offsetMeters": [
+              2,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-coffin-prop-d62082",
+            "assetId": "coffin-prop-d62082",
+            "nodeRole": "corner-b",
+            "offsetMeters": [
+              -1,
+              0,
+              2.4
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.6
+          },
+          {
+            "id": "dress-coin-pouch-be4dd8",
+            "assetId": "coin-pouch-be4dd8",
+            "nodeRole": "corner-b",
+            "offsetMeters": [
+              2,
+              0,
+              2.4
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.16
+          },
+          {
+            "id": "dress-copper-coin-b4ebbb",
+            "assetId": "copper-coin-b4ebbb",
+            "nodeRole": "mouth",
+            "offsetMeters": [
+              -1,
+              0,
+              1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.12
+          },
+          {
+            "id": "dress-giant-yard-skeleton-770f04",
+            "assetId": "giant-yard-skeleton-770f04",
+            "nodeRole": "mouth",
+            "offsetMeters": [
+              2,
+              0,
+              1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:59801/sandbox/content/api/dressing/validate",
+      "data": {
+        "schemaVersion": "haunt-room-dressing/1",
+        "roomId": "minotaur-room-a",
+        "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "revision": 2,
+        "roomRevision": 1,
+        "objects": [
+          {
+            "id": "dress-arched-black-cat-407cf6",
+            "assetId": "arched-black-cat-407cf6",
+            "nodeRole": "hall",
+            "offsetMeters": [
+              -1,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-bubbling-tripod-cauldron-124e15",
+            "assetId": "bubbling-tripod-cauldron-124e15",
+            "nodeRole": "hall-fork",
+            "offsetMeters": [
+              -1,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-carved-headstone-09d9f8",
+            "assetId": "carved-headstone-09d9f8",
+            "nodeRole": "tribute-door",
+            "offsetMeters": [
+              -1,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-cemetery-lantern-post-fed352",
+            "assetId": "cemetery-lantern-post-fed352",
+            "nodeRole": "tribute-door",
+            "offsetMeters": [
+              2,
+              0,
+              -1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.55
+          },
+          {
+            "id": "dress-coffin-prop-d62082",
+            "assetId": "coffin-prop-d62082",
+            "nodeRole": "corner-b",
+            "offsetMeters": [
+              -1,
+              0,
+              2.4
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.6
+          },
+          {
+            "id": "dress-coin-pouch-be4dd8",
+            "assetId": "coin-pouch-be4dd8",
+            "nodeRole": "corner-b",
+            "offsetMeters": [
+              2,
+              0,
+              2.4
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.16
+          },
+          {
+            "id": "dress-copper-coin-b4ebbb",
+            "assetId": "copper-coin-b4ebbb",
+            "nodeRole": "mouth",
+            "offsetMeters": [
+              -1,
+              0,
+              1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.12
+          },
+          {
+            "id": "dress-giant-yard-skeleton-770f04",
+            "assetId": "giant-yard-skeleton-770f04",
+            "nodeRole": "mouth",
+            "offsetMeters": [
+              2,
+              0,
+              1
+            ],
+            "yawRadians": 0,
+            "sizeMeters": 0.85
+          }
+        ]
+      }
+    }
+  ],
+  "url": "http://127.0.0.1:59801",
+  "savedBefore": {
+    "schemaVersion": "haunt-room-dressing/1",
+    "roomId": "minotaur-room-a",
+    "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "revision": 1,
+    "roomRevision": 0,
+    "objects": [
+      {
+        "id": "dress-arched-black-cat-407cf6",
+        "assetId": "arched-black-cat-407cf6",
+        "nodeRole": "hall",
+        "offsetMeters": [
+          -1,
+          0,
+          -1
+        ],
+        "yawRadians": 0,
+        "sizeMeters": 0.55
+      },
+      {
+        "id": "dress-bubbling-tripod-cauldron-124e15",
+        "assetId": "bubbling-tripod-cauldron-124e15",
+        "nodeRole": "hall-fork",
+        "offsetMeters": [
+          -1,
+          0,
+          -1
+        ],
+        "yawRadians": 0,
+        "sizeMeters": 0.55
+      },
+      {
+        "id": "dress-carved-headstone-09d9f8",
+        "assetId": "carved-headstone-09d9f8",
+        "nodeRole": "tribute-door",
+        "offsetMeters": [
+          -1,
+          0,
+          -1
+        ],
+        "yawRadians": 0,
+        "sizeMeters": 0.55
+      },
+      {
+        "id": "dress-cemetery-lantern-post-fed352",
+        "assetId": "cemetery-lantern-post-fed352",
+        "nodeRole": "tribute-door",
+        "offsetMeters": [
+          2,
+          0,
+          -1
+        ],
+        "yawRadians": 0,
+        "sizeMeters": 0.55
+      },
+      {
+        "id": "dress-coffin-prop-d62082",
+        "assetId": "coffin-prop-d62082",
+        "nodeRole": "corner-b",
+        "offsetMeters": [
+          -1,
+          0,
+          2.4
+        ],
+        "yawRadians": 0,
+        "sizeMeters": 0.6
+      },
+      {
+        "id": "dress-coin-pouch-be4dd8",
+        "assetId": "coin-pouch-be4dd8",
+        "nodeRole": "corner-b",
+        "offsetMeters": [
+          2,
+          0,
+          2.4
+        ],
+        "yawRadians": 0,
+        "sizeMeters": 0.16
+      },
+      {
+        "id": "dress-copper-coin-b4ebbb",
+        "assetId": "copper-coin-b4ebbb",
+        "nodeRole": "mouth",
+        "offsetMeters": [
+          -1,
+          0,
+          1
+        ],
+        "yawRadians": 0,
+        "sizeMeters": 0.12
+      },
+      {
+        "id": "dress-giant-yard-skeleton-770f04",
+        "assetId": "giant-yard-skeleton-770f04",
+        "nodeRole": "mouth",
+        "offsetMeters": [
+          2,
+          0,
+          1
+        ],
+        "yawRadians": 0,
+        "sizeMeters": 0.85
+      }
+    ]
+  },
+  "before": {
+    "room": {
+      "status": 200,
+      "body": {
+        "room": {
+          "schemaVersion": "haunt-metric-sandbox/1",
+          "roomId": "minotaur-room-a",
+          "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "revision": 0,
+          "units": "meters",
+          "metersPerUnit": 1,
+          "coordinateSystem": "right-handed; +X right; +Y up; -Z forward",
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "matrixConvention": "row-major nested 4x4, column vectors, left multiplication",
+          "roomToARWorld": null,
+          "tracking": {
+            "readiness": "simulated"
+          },
+          "bounds": {
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              12,
+              2.8,
+              12
+            ]
+          },
+          "actorClearanceMeters": 0.3,
+          "visualGeometry": [
+            {
+              "id": "floor",
+              "type": "box",
+              "min": [
+                0,
+                -0.12,
+                0
+              ],
+              "max": [
+                12,
+                0,
+                12
+              ],
+              "material": "slate"
+            },
+            {
+              "id": "north-west",
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                4.6,
+                2.8,
+                0.18
+              ],
+              "kind": "wall"
+            },
+            {
+              "id": "north-east",
+              "min": [
+                7.4,
+                0,
+                0
+              ],
+              "max": [
+                12,
+                2.8,
+                0.18
+              ],
+              "kind": "wall"
+            },
+            {
+              "id": "south-west",
+              "min": [
+                0,
+                0,
+                12
+              ],
+              "max": [
+                4.6,
+                2.8,
+                12.18
+              ],
+              "kind": "wall"
+            },
+            {
+              "id": "south-east",
+              "min": [
+                7.4,
+                0,
+                12
+              ],
+              "max": [
+                12,
+                2.8,
+                12.18
+              ],
+              "kind": "wall"
+            },
+            {
+              "id": "west",
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                0.18,
+                2.8,
+                12
+              ],
+              "kind": "wall"
+            },
+            {
+              "id": "east",
+              "min": [
+                11.82,
+                0,
+                0
+              ],
+              "max": [
+                12,
+                2.8,
+                12
+              ],
+              "kind": "wall"
+            },
+            {
+              "id": "table",
+              "min": [
+                3,
+                0,
+                3.4
+              ],
+              "max": [
+                4.5,
+                1,
+                4.8
+              ],
+              "kind": "furniture"
+            },
+            {
+              "id": "cabinet",
+              "min": [
+                7.8,
+                0,
+                6.4
+              ],
+              "max": [
+                9.3,
+                2,
+                7.4
+              ],
+              "kind": "furniture"
+            }
+          ],
+          "collisionGeometry": [
+            {
+              "id": "north-west",
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                4.6,
+                2.8,
+                0.18
+              ],
+              "kind": "wall"
+            },
+            {
+              "id": "north-east",
+              "min": [
+                7.4,
+                0,
+                0
+              ],
+              "max": [
+                12,
+                2.8,
+                0.18
+              ],
+              "kind": "wall"
+            },
+            {
+              "id": "south-west",
+              "min": [
+                0,
+                0,
+                12
+              ],
+              "max": [
+                4.6,
+                2.8,
+                12.18
+              ],
+              "kind": "wall"
+            },
+            {
+              "id": "south-east",
+              "min": [
+                7.4,
+                0,
+                12
+              ],
+              "max": [
+                12,
+                2.8,
+                12.18
+              ],
+              "kind": "wall"
+            },
+            {
+              "id": "west",
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                0.18,
+                2.8,
+                12
+              ],
+              "kind": "wall"
+            },
+            {
+              "id": "east",
+              "min": [
+                11.82,
+                0,
+                0
+              ],
+              "max": [
+                12,
+                2.8,
+                12
+              ],
+              "kind": "wall"
+            },
+            {
+              "id": "table",
+              "min": [
+                3,
+                0,
+                3.4
+              ],
+              "max": [
+                4.5,
+                1,
+                4.8
+              ],
+              "kind": "furniture"
+            },
+            {
+              "id": "cabinet",
+              "min": [
+                7.8,
+                0,
+                6.4
+              ],
+              "max": [
+                9.3,
+                2,
+                7.4
+              ],
+              "kind": "furniture"
+            }
+          ],
+          "occlusionGeometry": [
+            {
+              "id": "north-west",
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                4.6,
+                2.8,
+                0.18
+              ],
+              "kind": "wall"
+            },
+            {
+              "id": "north-east",
+              "min": [
+                7.4,
+                0,
+                0
+              ],
+              "max": [
+                12,
+                2.8,
+                0.18
+              ],
+              "kind": "wall"
+            },
+            {
+              "id": "south-west",
+              "min": [
+                0,
+                0,
+                12
+              ],
+              "max": [
+                4.6,
+                2.8,
+                12.18
+              ],
+              "kind": "wall"
+            },
+            {
+              "id": "south-east",
+              "min": [
+                7.4,
+                0,
+                12
+              ],
+              "max": [
+                12,
+                2.8,
+                12.18
+              ],
+              "kind": "wall"
+            },
+            {
+              "id": "west",
+              "min": [
+                0,
+                0,
+                0
+              ],
+              "max": [
+                0.18,
+                2.8,
+                12
+              ],
+              "kind": "wall"
+            },
+            {
+              "id": "east",
+              "min": [
+                11.82,
+                0,
+                0
+              ],
+              "max": [
+                12,
+                2.8,
+                12
+              ],
+              "kind": "wall"
+            },
+            {
+              "id": "table",
+              "min": [
+                3,
+                0,
+                3.4
+              ],
+              "max": [
+                4.5,
+                1,
+                4.8
+              ],
+              "kind": "furniture"
+            },
+            {
+              "id": "cabinet",
+              "min": [
+                7.8,
+                0,
+                6.4
+              ],
+              "max": [
+                9.3,
+                2,
+                7.4
+              ],
+              "kind": "furniture"
+            }
+          ],
+          "anchors": [
+            {
+              "id": "hall",
+              "label": "Starting Hall (DEV)",
+              "position": [
+                2,
+                0,
+                2
+              ]
+            },
+            {
+              "id": "hall-fork",
+              "label": "Hall Fork (DEV)",
+              "position": [
+                5,
+                0,
+                2
+              ]
+            },
+            {
+              "id": "tribute-door",
+              "label": "Tribute Door (DEV anchor)",
+              "position": [
+                8,
+                0,
+                2
+              ]
+            },
+            {
+              "id": "spine",
+              "label": "Central Spine (DEV)",
+              "position": [
+                5,
+                0,
+                5
+              ]
+            },
+            {
+              "id": "corner-a",
+              "label": "Corner Anchor A (DEV)",
+              "position": [
+                2,
+                0,
+                5
+              ]
+            },
+            {
+              "id": "corner-b",
+              "label": "Corner Anchor B (DEV)",
+              "position": [
+                2,
+                0,
+                8
+              ]
+            },
+            {
+              "id": "mouth",
+              "label": "Dead-End Mouth (DEV)",
+              "position": [
+                8,
+                0,
+                5
+              ]
+            },
+            {
+              "id": "cellar-mouth",
+              "label": "Cellar Mouth (DEV no-go)",
+              "position": [
+                10,
+                0,
+                5
+              ]
+            },
+            {
+              "id": "stairwell",
+              "label": "Stairwell (DEV stairs)",
+              "position": [
+                5,
+                0,
+                8
+              ]
+            },
+            {
+              "id": "yard",
+              "label": "Back Yard (DEV outside)",
+              "position": [
+                2,
+                0,
+                10
+              ]
+            },
+            {
+              "id": "sealed",
+              "label": "Sealed Room (DEV locked)",
+              "position": [
+                8,
+                0,
+                8
+              ]
+            }
+          ],
+          "placements": {
+            "hall": "hall",
+            "hall-fork": "hall-fork",
+            "tribute-door": "tribute-door",
+            "spine": "spine",
+            "corner-a": "corner-a",
+            "corner-b": "corner-b",
+            "mouth": "mouth",
+            "cellar-mouth": "cellar-mouth",
+            "stairwell": "stairwell",
+            "yard": "yard",
+            "sealed": "sealed"
+          },
+          "graph": {
+            "nodes": [
+              {
+                "id": "hall",
+                "label": "Starting Hall (DEV)",
+                "forbidden": false
+              },
+              {
+                "id": "hall-fork",
+                "label": "Hall Fork (DEV)",
+                "forbidden": false
+              },
+              {
+                "id": "tribute-door",
+                "label": "Tribute Door (DEV anchor)",
+                "forbidden": false
+              },
+              {
+                "id": "spine",
+                "label": "Central Spine (DEV)",
+                "forbidden": false
+              },
+              {
+                "id": "corner-a",
+                "label": "Corner Anchor A (DEV)",
+                "forbidden": false
+              },
+              {
+                "id": "corner-b",
+                "label": "Corner Anchor B (DEV)",
+                "forbidden": false
+              },
+              {
+                "id": "mouth",
+                "label": "Dead-End Mouth (DEV)",
+                "forbidden": false
+              },
+              {
+                "id": "cellar-mouth",
+                "label": "Cellar Mouth (DEV no-go)",
+                "forbidden": true
+              },
+              {
+                "id": "stairwell",
+                "label": "Stairwell (DEV stairs)",
+                "forbidden": true
+              },
+              {
+                "id": "yard",
+                "label": "Back Yard (DEV outside)",
+                "forbidden": true
+              },
+              {
+                "id": "sealed",
+                "label": "Sealed Room (DEV locked)",
+                "forbidden": true
+              }
+            ],
+            "edges": [
+              [
+                "hall",
+                "hall-fork"
+              ],
+              [
+                "corner-a",
+                "hall"
+              ],
+              [
+                "hall-fork",
+                "tribute-door"
+              ],
+              [
+                "hall-fork",
+                "spine"
+              ],
+              [
+                "spine",
+                "tribute-door"
+              ],
+              [
+                "corner-b",
+                "spine"
+              ],
+              [
+                "mouth",
+                "spine"
+              ],
+              [
+                "spine",
+                "stairwell"
+              ],
+              [
+                "sealed",
+                "spine"
+              ],
+              [
+                "corner-a",
+                "corner-b"
+              ],
+              [
+                "corner-b",
+                "yard"
+              ],
+              [
+                "cellar-mouth",
+                "mouth"
+              ]
+            ]
+          },
+          "scaleChecks": {
+            "referenceCubeMeters": 1,
+            "markers": [
+              [
+                1,
+                0,
+                1
+              ],
+              [
+                3,
+                0,
+                1
+              ]
+            ],
+            "separationMeters": 2
+          },
+          "variant": false,
+          "label": "Ash Hall"
+        }
+      }
+    },
+    "dressing": {
+      "status": 200,
+      "body": {
+        "manifest": {
+          "schemaVersion": "haunt-room-dressing/1",
+          "source": "Polyfork free mesh starter set",
+          "license": "CC BY 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "transformNotice": "Models are unchanged local GLB sources. Room dressing applies authored uniform scale, yaw, and role-relative placement.",
+          "assets": [
+            {
+              "id": "arched-black-cat-407cf6",
+              "name": "Arched Black Cat",
+              "file": "arched-black-cat-407cf6.glb",
+              "credit": "Black Cat by Polyfork",
+              "url": "https://polyfork.dev/asset/arched-black-cat-407cf6",
+              "sourceSha256": "8575f4549ed84e8845a0613c3be34f5e442499f7c13f1e411ade4231d086d52f",
+              "sourceBounds": {
+                "min": [
+                  -0.07241999999401703,
+                  -1.5199184411063271e-9,
+                  -0.25696888905763626
+                ],
+                "max": [
+                  0.07241999999401703,
+                  0.36056958162567343,
+                  0.25696888464689255
+                ],
+                "size": [
+                  0.14483999998803407,
+                  0.36056958314559184,
+                  0.5139377737045288
+                ]
+              },
+              "bytes": 1847100,
+              "license": "CC BY 4.0",
+              "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+              "rightsStatus": "Polyfork · CC BY 4.0",
+              "scope": "approved-polyfork",
+              "activeBytes": 1847100
+            },
+            {
+              "id": "bubbling-tripod-cauldron-124e15",
+              "name": "Bubbling Tripod Cauldron",
+              "file": "bubbling-tripod-cauldron-124e15.glb",
+              "credit": "Bubbling Tripod Cauldron by Polyfork",
+              "url": "https://polyfork.dev/asset/bubbling-tripod-cauldron-124e15",
+              "sourceSha256": "0f49f9189b2bc706a66926ee910a83539629826e2d2e0cc42e71d0ff8a4e1c6d",
+              "sourceBounds": {
+                "min": [
+                  -0.6783062219619751,
+                  -1.734723475976807e-18,
+                  -0.7745802998542786
+                ],
+                "max": [
+                  0.6783062219619751,
+                  1.2983250617980957,
+                  0.4135149121284485
+                ],
+                "size": [
+                  1.3566124439239502,
+                  1.2983250617980957,
+                  1.188095211982727
+                ]
+              },
+              "bytes": 108764,
+              "license": "CC BY 4.0",
+              "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+              "rightsStatus": "Polyfork · CC BY 4.0",
+              "scope": "approved-polyfork",
+              "activeBytes": 108764
+            },
+            {
+              "id": "carved-headstone-09d9f8",
+              "name": "Carved Headstone",
+              "file": "carved-headstone-09d9f8.glb",
+              "credit": "Carved Headstone by Polyfork",
+              "url": "https://polyfork.dev/asset/carved-headstone-09d9f8",
+              "sourceSha256": "c507ee1b5548890d842710a22c4e47c90a16ad62ae825a4ad9305072722cd759",
+              "sourceBounds": {
+                "min": [
+                  -0.36000001430511475,
+                  0,
+                  -0.18000000715255737
+                ],
+                "max": [
+                  0.36000001430511475,
+                  1.0448729991912842,
+                  0.18928997218608856
+                ],
+                "size": [
+                  0.7200000286102295,
+                  1.0448729991912842,
+                  0.36928997933864594
+                ]
+              },
+              "bytes": 51600,
+              "license": "CC BY 4.0",
+              "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+              "rightsStatus": "Polyfork · CC BY 4.0",
+              "scope": "approved-polyfork",
+              "activeBytes": 51600
+            },
+            {
+              "id": "cemetery-lantern-post-fed352",
+              "name": "Cemetery Lantern Post",
+              "file": "cemetery-lantern-post-fed352.glb",
+              "credit": "Cemetery Lantern Post by Polyfork",
+              "url": "https://polyfork.dev/asset/cemetery-lantern-post-fed352",
+              "sourceSha256": "c48e6e4a6263bd81e7e493ee1db5c6329035c60ba31d30acd2ab5414efe2ab0e",
+              "sourceBounds": {
+                "min": [
+                  -0.33500000834465027,
+                  0,
+                  -0.20000000298023224
+                ],
+                "max": [
+                  0.33500000834465027,
+                  2.5999999046325684,
+                  0.20000000298023224
+                ],
+                "size": [
+                  0.6700000166893005,
+                  2.5999999046325684,
+                  0.4000000059604645
+                ]
+              },
+              "bytes": 95680,
+              "license": "CC BY 4.0",
+              "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+              "rightsStatus": "Polyfork · CC BY 4.0",
+              "scope": "approved-polyfork",
+              "activeBytes": 95680
+            },
+            {
+              "id": "coffin-prop-d62082",
+              "name": "Coffin Prop",
+              "file": "coffin-prop-d62082.glb",
+              "credit": "Coffin Prop by Polyfork",
+              "url": "https://polyfork.dev/asset/coffin-prop-d62082",
+              "sourceSha256": "b9959a5ee2015f5c13e8e08fd9af147cb3c316af1a7e71e636f9b7255f3d8c2c",
+              "sourceBounds": {
+                "min": [
+                  -0.9680000218907501,
+                  0,
+                  -0.3818284273147583
+                ],
+                "max": [
+                  0.9679999947547913,
+                  0.6189999964237214,
+                  0.3818284273147583
+                ],
+                "size": [
+                  1.9360000166455413,
+                  0.6189999964237214,
+                  0.7636568546295166
+                ]
+              },
+              "bytes": 83048,
+              "license": "CC BY 4.0",
+              "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+              "rightsStatus": "Polyfork · CC BY 4.0",
+              "scope": "approved-polyfork",
+              "activeBytes": 83048
+            },
+            {
+              "id": "coin-pouch-be4dd8",
+              "name": "Coin Pouch",
+              "file": "coin-pouch-be4dd8.glb",
+              "credit": "Coin Pouch by Polyfork",
+              "url": "https://polyfork.dev/asset/coin-pouch-be4dd8",
+              "sourceSha256": "8bd02ec5da5353d98d0d972dfd34aae85964ed251252e4082f7d984b0cd67c10",
+              "sourceBounds": {
+                "min": [
+                  -0.14285172522068024,
+                  0,
+                  -0.1437254548072815
+                ],
+                "max": [
+                  0.14285172522068024,
+                  0.3445487916469574,
+                  0.1437254548072815
+                ],
+                "size": [
+                  0.2857034504413605,
+                  0.3445487916469574,
+                  0.287450909614563
+                ]
+              },
+              "bytes": 40484,
+              "license": "CC BY 4.0",
+              "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+              "rightsStatus": "Polyfork · CC BY 4.0",
+              "scope": "approved-polyfork",
+              "activeBytes": 40484
+            },
+            {
+              "id": "copper-coin-b4ebbb",
+              "name": "Copper Coin",
+              "file": "copper-coin-b4ebbb.glb",
+              "credit": "Copper Coin by Polyfork",
+              "url": "https://polyfork.dev/asset/copper-coin-b4ebbb",
+              "sourceSha256": "57fb6d16e5b38e44ab6d05d2f13952031fbe1a161072f4aa8cadbbba04b40857",
+              "sourceBounds": {
+                "min": [
+                  -0.03154386579990387,
+                  -6.938893903907228e-18,
+                  -0.006000000052154064
+                ],
+                "max": [
+                  0.03154386579990387,
+                  0.05999999865889549,
+                  0.006000000052154064
+                ],
+                "size": [
+                  0.06308773159980774,
+                  0.0599999986588955,
+                  0.012000000104308128
+                ]
+              },
+              "bytes": 50928,
+              "license": "CC BY 4.0",
+              "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+              "rightsStatus": "Polyfork · CC BY 4.0",
+              "scope": "approved-polyfork",
+              "activeBytes": 50928
+            },
+            {
+              "id": "giant-yard-skeleton-770f04",
+              "name": "Giant Yard Skeleton",
+              "file": "giant-yard-skeleton-770f04.glb",
+              "credit": "Giant Yard Skeleton by Polyfork",
+              "url": "https://polyfork.dev/asset/giant-yard-skeleton-770f04",
+              "sourceSha256": "dd402d5903bae913df036e10a9f26b0b76571603535f667c859d27d1793aef6d",
+              "sourceBounds": {
+                "min": [
+                  -0.699999988079071,
+                  0,
+                  -0.625
+                ],
+                "max": [
+                  1.038324236869812,
+                  3.6942410469055176,
+                  0.6602198481559753
+                ],
+                "size": [
+                  1.738324224948883,
+                  3.6942410469055176,
+                  1.2852198481559753
+                ]
+              },
+              "bytes": 161176,
+              "license": "CC BY 4.0",
+              "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+              "rightsStatus": "Polyfork · CC BY 4.0",
+              "scope": "approved-polyfork",
+              "activeBytes": 161176
+            }
+          ]
+        },
+        "dressing": {
+          "schemaVersion": "haunt-room-dressing/1",
+          "roomId": "minotaur-room-a",
+          "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "revision": 1,
+          "roomRevision": 0,
+          "objects": [
+            {
+              "id": "dress-arched-black-cat-407cf6",
+              "assetId": "arched-black-cat-407cf6",
+              "nodeRole": "hall",
+              "offsetMeters": [
+                -1,
+                0,
+                -1
+              ],
+              "yawRadians": 0,
+              "sizeMeters": 0.55
+            },
+            {
+              "id": "dress-bubbling-tripod-cauldron-124e15",
+              "assetId": "bubbling-tripod-cauldron-124e15",
+              "nodeRole": "hall-fork",
+              "offsetMeters": [
+                -1,
+                0,
+                -1
+              ],
+              "yawRadians": 0,
+              "sizeMeters": 0.55
+            },
+            {
+              "id": "dress-carved-headstone-09d9f8",
+              "assetId": "carved-headstone-09d9f8",
+              "nodeRole": "tribute-door",
+              "offsetMeters": [
+                -1,
+                0,
+                -1
+              ],
+              "yawRadians": 0,
+              "sizeMeters": 0.55
+            },
+            {
+              "id": "dress-cemetery-lantern-post-fed352",
+              "assetId": "cemetery-lantern-post-fed352",
+              "nodeRole": "tribute-door",
+              "offsetMeters": [
+                2,
+                0,
+                -1
+              ],
+              "yawRadians": 0,
+              "sizeMeters": 0.55
+            },
+            {
+              "id": "dress-coffin-prop-d62082",
+              "assetId": "coffin-prop-d62082",
+              "nodeRole": "corner-b",
+              "offsetMeters": [
+                -1,
+                0,
+                2.4
+              ],
+              "yawRadians": 0,
+              "sizeMeters": 0.6
+            },
+            {
+              "id": "dress-coin-pouch-be4dd8",
+              "assetId": "coin-pouch-be4dd8",
+              "nodeRole": "corner-b",
+              "offsetMeters": [
+                2,
+                0,
+                2.4
+              ],
+              "yawRadians": 0,
+              "sizeMeters": 0.16
+            },
+            {
+              "id": "dress-copper-coin-b4ebbb",
+              "assetId": "copper-coin-b4ebbb",
+              "nodeRole": "mouth",
+              "offsetMeters": [
+                -1,
+                0,
+                1
+              ],
+              "yawRadians": 0,
+              "sizeMeters": 0.12
+            },
+            {
+              "id": "dress-giant-yard-skeleton-770f04",
+              "assetId": "giant-yard-skeleton-770f04",
+              "nodeRole": "mouth",
+              "offsetMeters": [
+                2,
+                0,
+                1
+              ],
+              "yawRadians": 0,
+              "sizeMeters": 0.85
+            }
+          ]
+        },
+        "revalidation": {
+          "stale": false,
+          "currentRoomRevision": 0,
+          "valid": true,
+          "diagnostics": []
+        }
+      }
+    },
+    "live": [
+      {
+        "id": "dress-arched-black-cat-407cf6",
+        "assetId": "arched-black-cat-407cf6",
+        "position": [
+          1,
+          0,
+          1
+        ],
+        "size": [
+          0.1550032009112794,
+          0.38587019844952875,
+          0.5499999999999999
+        ],
+        "worldBounds": {
+          "min": [
+            0.9224983697420379,
+            -2.0816681918516838e-17,
+            0.725
+          ],
+          "max": [
+            1.0775015706533173,
+            0.38587019844952875,
+            1.275
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.07241999999401703,
+            -1.5199184411063271e-9,
+            -0.25696888905763626
+          ],
+          "max": [
+            0.07241999999401703,
+            0.36056958162567343,
+            0.25696888464689255
+          ],
+          "size": [
+            0.14483999998803407,
+            0.36056958314559184,
+            0.5139377737045288
+          ]
+        },
+        "footprintSize": [
+          0.15500320091127945,
+          0.38587019844952875,
+          0.55
+        ],
+        "footprintPreview": {
+          "position": [
+            1,
+            0.008,
+            1
+          ],
+          "color": 6349055,
+          "opacity": 0.18
+        },
+        "groundError": 2.0816681918516838e-17,
+        "meshes": 1,
+        "skinnedMeshes": 1,
+        "skeletonIds": [
+          "400d9d81-5fec-4fde-846a-71fcfc121eef"
+        ]
+      },
+      {
+        "id": "dress-bubbling-tripod-cauldron-124e15",
+        "assetId": "bubbling-tripod-cauldron-124e15",
+        "position": [
+          4,
+          0,
+          1
+        ],
+        "size": [
+          0.5500000000000003,
+          0.526369035745763,
+          0.4816794726579491
+        ],
+        "worldBounds": {
+          "min": [
+            3.725,
+            0,
+            0.7591602636710254
+          ],
+          "max": [
+            4.275,
+            0.526369035745763,
+            1.2408397363289745
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.6783062219619751,
+            -1.734723475976807e-18,
+            -0.7745802998542786
+          ],
+          "max": [
+            0.6783062219619751,
+            1.2983250617980957,
+            0.4135149121284485
+          ],
+          "size": [
+            1.3566124439239502,
+            1.2983250617980957,
+            1.188095211982727
+          ]
+        },
+        "footprintSize": [
+          0.55,
+          0.526369035745763,
+          0.48167947265794914
+        ],
+        "footprintPreview": {
+          "position": [
+            4,
+            0.008,
+            1
+          ],
+          "color": 8692914,
+          "opacity": 0.08
+        },
+        "groundError": 0,
+        "meshes": 8,
+        "skinnedMeshes": 0,
+        "skeletonIds": []
+      },
+      {
+        "id": "dress-carved-headstone-09d9f8",
+        "assetId": "carved-headstone-09d9f8",
+        "position": [
+          7,
+          0,
+          1
+        ],
+        "size": [
+          0.3789934432626012,
+          0.55,
+          0.19438677120899772
+        ],
+        "worldBounds": {
+          "min": [
+            6.810503278368699,
+            0,
+            0.9028066143955011
+          ],
+          "max": [
+            7.189496721631301,
+            0.55,
+            1.0971933856044989
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.36000001430511475,
+            0,
+            -0.18000000715255737
+          ],
+          "max": [
+            0.36000001430511475,
+            1.0448729991912842,
+            0.18928997218608856
+          ],
+          "size": [
+            0.7200000286102295,
+            1.0448729991912842,
+            0.36928997933864594
+          ]
+        },
+        "footprintSize": [
+          0.37899344326260154,
+          0.55,
+          0.1943867712089976
+        ],
+        "footprintPreview": {
+          "position": [
+            7,
+            0.008,
+            1
+          ],
+          "color": 8692914,
+          "opacity": 0.08
+        },
+        "groundError": 0,
+        "meshes": 1,
+        "skinnedMeshes": 0,
+        "skeletonIds": []
+      },
+      {
+        "id": "dress-cemetery-lantern-post-fed352",
+        "assetId": "cemetery-lantern-post-fed352",
+        "position": [
+          10,
+          0,
+          1
+        ],
+        "size": [
+          0.14173077795985378,
+          0.55,
+          0.08461538897992604
+        ],
+        "worldBounds": {
+          "min": [
+            9.929134611020073,
+            0,
+            0.9576923055100369
+          ],
+          "max": [
+            10.070865388979927,
+            0.55,
+            1.042307694489963
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.33500000834465027,
+            0,
+            -0.20000000298023224
+          ],
+          "max": [
+            0.33500000834465027,
+            2.5999999046325684,
+            0.20000000298023224
+          ],
+          "size": [
+            0.6700000166893005,
+            2.5999999046325684,
+            0.4000000059604645
+          ]
+        },
+        "footprintSize": [
+          0.14173077795985214,
+          0.55,
+          0.08461538897992607
+        ],
+        "footprintPreview": {
+          "position": [
+            10,
+            0.008,
+            1
+          ],
+          "color": 8692914,
+          "opacity": 0.08
+        },
+        "groundError": 0,
+        "meshes": 2,
+        "skinnedMeshes": 0,
+        "skeletonIds": []
+      },
+      {
+        "id": "dress-coffin-prop-d62082",
+        "assetId": "coffin-prop-d62082",
+        "position": [
+          1,
+          0,
+          10.4
+        ],
+        "size": [
+          0.5999999999999999,
+          0.1918388402174439,
+          0.23667051076353474
+        ],
+        "worldBounds": {
+          "min": [
+            0.7,
+            0,
+            10.281664744618233
+          ],
+          "max": [
+            1.2999999999999998,
+            0.1918388402174439,
+            10.518335255381768
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.9680000218907501,
+            0,
+            -0.3818284273147583
+          ],
+          "max": [
+            0.9679999947547913,
+            0.6189999964237214,
+            0.3818284273147583
+          ],
+          "size": [
+            1.9360000166455413,
+            0.6189999964237214,
+            0.7636568546295166
+          ]
+        },
+        "footprintSize": [
+          0.6,
+          0.19183884021744393,
+          0.23667051076353365
+        ],
+        "footprintPreview": {
+          "position": [
+            1,
+            0.008,
+            10.4
+          ],
+          "color": 8692914,
+          "opacity": 0.08
+        },
+        "groundError": 0,
+        "meshes": 2,
+        "skinnedMeshes": 0,
+        "skeletonIds": []
+      },
+      {
+        "id": "dress-coin-pouch-be4dd8",
+        "assetId": "coin-pouch-be4dd8",
+        "position": [
+          4,
+          0,
+          10.4
+        ],
+        "size": [
+          0.13267366822594218,
+          0.16,
+          0.1334851453650039
+        ],
+        "worldBounds": {
+          "min": [
+            3.933663165887029,
+            0,
+            10.333257427317498
+          ],
+          "max": [
+            4.066336834112971,
+            0.16,
+            10.466742572682502
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.14285172522068024,
+            0,
+            -0.1437254548072815
+          ],
+          "max": [
+            0.14285172522068024,
+            0.3445487916469574,
+            0.1437254548072815
+          ],
+          "size": [
+            0.2857034504413605,
+            0.3445487916469574,
+            0.287450909614563
+          ]
+        },
+        "footprintSize": [
+          0.1326736682259421,
+          0.16,
+          0.13348514536500253
+        ],
+        "footprintPreview": {
+          "position": [
+            4,
+            0.008,
+            10.4
+          ],
+          "color": 8692914,
+          "opacity": 0.08
+        },
+        "groundError": 0,
+        "meshes": 1,
+        "skinnedMeshes": 0,
+        "skeletonIds": []
+      },
+      {
+        "id": "dress-copper-coin-b4ebbb",
+        "assetId": "copper-coin-b4ebbb",
+        "position": [
+          7,
+          0,
+          6
+        ],
+        "size": [
+          0.11999999999999922,
+          0.11412678275928695,
+          0.022825357260449763
+        ],
+        "worldBounds": {
+          "min": [
+            6.94,
+            0,
+            5.988587321369775
+          ],
+          "max": [
+            7.06,
+            0.11412678275928695,
+            6.011412678630225
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.03154386579990387,
+            -6.938893903907228e-18,
+            -0.006000000052154064
+          ],
+          "max": [
+            0.03154386579990387,
+            0.05999999865889549,
+            0.006000000052154064
+          ],
+          "size": [
+            0.06308773159980774,
+            0.0599999986588955,
+            0.012000000104308128
+          ]
+        },
+        "footprintSize": [
+          0.12,
+          0.11412678275928695,
+          0.02282535726044973
+        ],
+        "footprintPreview": {
+          "position": [
+            7,
+            0.008,
+            6
+          ],
+          "color": 8692914,
+          "opacity": 0.08
+        },
+        "groundError": 0,
+        "meshes": 1,
+        "skinnedMeshes": 0,
+        "skeletonIds": []
+      },
+      {
+        "id": "dress-giant-yard-skeleton-770f04",
+        "assetId": "giant-yard-skeleton-770f04",
+        "position": [
+          10,
+          0,
+          6
+        ],
+        "size": [
+          0.39996729299628164,
+          0.85,
+          0.2957134786447302
+        ],
+        "worldBounds": {
+          "min": [
+            9.80001635350186,
+            0,
+            5.852143260677635
+          ],
+          "max": [
+            10.199983646498142,
+            0.85,
+            6.147856739322365
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.699999988079071,
+            0,
+            -0.625
+          ],
+          "max": [
+            1.038324236869812,
+            3.6942410469055176,
+            0.6602198481559753
+          ],
+          "size": [
+            1.738324224948883,
+            3.6942410469055176,
+            1.2852198481559753
+          ]
+        },
+        "footprintSize": [
+          0.3999672929962819,
+          0.85,
+          0.2957134786447298
+        ],
+        "footprintPreview": {
+          "position": [
+            10,
+            0.008,
+            6
+          ],
+          "color": 8692914,
+          "opacity": 0.08
+        },
+        "groundError": 0,
+        "meshes": 2,
+        "skinnedMeshes": 0,
+        "skeletonIds": []
+      }
+    ]
+  },
+  "currentRoom": {
+    "status": 200,
+    "body": {
+      "room": {
+        "schemaVersion": "haunt-metric-sandbox/1",
+        "roomId": "minotaur-room-a",
+        "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "revision": 1,
+        "units": "meters",
+        "metersPerUnit": 1,
+        "coordinateSystem": "right-handed; +X right; +Y up; -Z forward",
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "matrixConvention": "row-major nested 4x4, column vectors, left multiplication",
+        "roomToARWorld": null,
+        "tracking": {
+          "readiness": "simulated"
+        },
+        "bounds": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            12,
+            2.8,
+            12
+          ]
+        },
+        "actorClearanceMeters": 0.3,
+        "visualGeometry": [
+          {
+            "id": "floor",
+            "type": "box",
+            "min": [
+              0,
+              -0.12,
+              0
+            ],
+            "max": [
+              12,
+              0,
+              12
+            ],
+            "material": "slate"
+          },
+          {
+            "id": "north-west",
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              4.6,
+              2.8,
+              0.18
+            ],
+            "kind": "wall"
+          },
+          {
+            "id": "north-east",
+            "min": [
+              7.4,
+              0,
+              0
+            ],
+            "max": [
+              12,
+              2.8,
+              0.18
+            ],
+            "kind": "wall"
+          },
+          {
+            "id": "south-west",
+            "min": [
+              0,
+              0,
+              12
+            ],
+            "max": [
+              4.6,
+              2.8,
+              12.18
+            ],
+            "kind": "wall"
+          },
+          {
+            "id": "south-east",
+            "min": [
+              7.4,
+              0,
+              12
+            ],
+            "max": [
+              12,
+              2.8,
+              12.18
+            ],
+            "kind": "wall"
+          },
+          {
+            "id": "west",
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              0.18,
+              2.8,
+              12
+            ],
+            "kind": "wall"
+          },
+          {
+            "id": "east",
+            "min": [
+              11.82,
+              0,
+              0
+            ],
+            "max": [
+              12,
+              2.8,
+              12
+            ],
+            "kind": "wall"
+          },
+          {
+            "id": "table",
+            "min": [
+              3,
+              0,
+              3.4
+            ],
+            "max": [
+              4.5,
+              1,
+              4.8
+            ],
+            "kind": "furniture"
+          },
+          {
+            "id": "cabinet",
+            "min": [
+              7.8,
+              0,
+              6.4
+            ],
+            "max": [
+              9.3,
+              2,
+              7.4
+            ],
+            "kind": "furniture"
+          }
+        ],
+        "collisionGeometry": [
+          {
+            "id": "north-west",
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              4.6,
+              2.8,
+              0.18
+            ],
+            "kind": "wall"
+          },
+          {
+            "id": "north-east",
+            "min": [
+              7.4,
+              0,
+              0
+            ],
+            "max": [
+              12,
+              2.8,
+              0.18
+            ],
+            "kind": "wall"
+          },
+          {
+            "id": "south-west",
+            "min": [
+              0,
+              0,
+              12
+            ],
+            "max": [
+              4.6,
+              2.8,
+              12.18
+            ],
+            "kind": "wall"
+          },
+          {
+            "id": "south-east",
+            "min": [
+              7.4,
+              0,
+              12
+            ],
+            "max": [
+              12,
+              2.8,
+              12.18
+            ],
+            "kind": "wall"
+          },
+          {
+            "id": "west",
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              0.18,
+              2.8,
+              12
+            ],
+            "kind": "wall"
+          },
+          {
+            "id": "east",
+            "min": [
+              11.82,
+              0,
+              0
+            ],
+            "max": [
+              12,
+              2.8,
+              12
+            ],
+            "kind": "wall"
+          },
+          {
+            "id": "table",
+            "min": [
+              3,
+              0,
+              3.4
+            ],
+            "max": [
+              4.5,
+              1,
+              4.8
+            ],
+            "kind": "furniture"
+          },
+          {
+            "id": "cabinet",
+            "min": [
+              7.8,
+              0,
+              6.4
+            ],
+            "max": [
+              9.3,
+              2,
+              7.4
+            ],
+            "kind": "furniture"
+          }
+        ],
+        "occlusionGeometry": [
+          {
+            "id": "north-west",
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              4.6,
+              2.8,
+              0.18
+            ],
+            "kind": "wall"
+          },
+          {
+            "id": "north-east",
+            "min": [
+              7.4,
+              0,
+              0
+            ],
+            "max": [
+              12,
+              2.8,
+              0.18
+            ],
+            "kind": "wall"
+          },
+          {
+            "id": "south-west",
+            "min": [
+              0,
+              0,
+              12
+            ],
+            "max": [
+              4.6,
+              2.8,
+              12.18
+            ],
+            "kind": "wall"
+          },
+          {
+            "id": "south-east",
+            "min": [
+              7.4,
+              0,
+              12
+            ],
+            "max": [
+              12,
+              2.8,
+              12.18
+            ],
+            "kind": "wall"
+          },
+          {
+            "id": "west",
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              0.18,
+              2.8,
+              12
+            ],
+            "kind": "wall"
+          },
+          {
+            "id": "east",
+            "min": [
+              11.82,
+              0,
+              0
+            ],
+            "max": [
+              12,
+              2.8,
+              12
+            ],
+            "kind": "wall"
+          },
+          {
+            "id": "table",
+            "min": [
+              3,
+              0,
+              3.4
+            ],
+            "max": [
+              4.5,
+              1,
+              4.8
+            ],
+            "kind": "furniture"
+          },
+          {
+            "id": "cabinet",
+            "min": [
+              7.8,
+              0,
+              6.4
+            ],
+            "max": [
+              9.3,
+              2,
+              7.4
+            ],
+            "kind": "furniture"
+          }
+        ],
+        "anchors": [
+          {
+            "id": "hall",
+            "label": "Starting Hall (DEV)",
+            "position": [
+              2.2,
+              0,
+              2
+            ]
+          },
+          {
+            "id": "hall-fork",
+            "label": "Hall Fork (DEV)",
+            "position": [
+              5,
+              0,
+              2
+            ]
+          },
+          {
+            "id": "tribute-door",
+            "label": "Tribute Door (DEV anchor)",
+            "position": [
+              8,
+              0,
+              2
+            ]
+          },
+          {
+            "id": "spine",
+            "label": "Central Spine (DEV)",
+            "position": [
+              5,
+              0,
+              5
+            ]
+          },
+          {
+            "id": "corner-a",
+            "label": "Corner Anchor A (DEV)",
+            "position": [
+              2,
+              0,
+              5
+            ]
+          },
+          {
+            "id": "corner-b",
+            "label": "Corner Anchor B (DEV)",
+            "position": [
+              2,
+              0,
+              8
+            ]
+          },
+          {
+            "id": "mouth",
+            "label": "Dead-End Mouth (DEV)",
+            "position": [
+              8,
+              0,
+              5
+            ]
+          },
+          {
+            "id": "cellar-mouth",
+            "label": "Cellar Mouth (DEV no-go)",
+            "position": [
+              10,
+              0,
+              5
+            ]
+          },
+          {
+            "id": "stairwell",
+            "label": "Stairwell (DEV stairs)",
+            "position": [
+              5,
+              0,
+              8
+            ]
+          },
+          {
+            "id": "yard",
+            "label": "Back Yard (DEV outside)",
+            "position": [
+              2,
+              0,
+              10
+            ]
+          },
+          {
+            "id": "sealed",
+            "label": "Sealed Room (DEV locked)",
+            "position": [
+              8,
+              0,
+              8
+            ]
+          }
+        ],
+        "placements": {
+          "hall": "hall",
+          "hall-fork": "hall-fork",
+          "tribute-door": "tribute-door",
+          "spine": "spine",
+          "corner-a": "corner-a",
+          "corner-b": "corner-b",
+          "mouth": "mouth",
+          "cellar-mouth": "cellar-mouth",
+          "stairwell": "stairwell",
+          "yard": "yard",
+          "sealed": "sealed"
+        },
+        "graph": {
+          "nodes": [
+            {
+              "id": "hall",
+              "label": "Starting Hall (DEV)",
+              "forbidden": false
+            },
+            {
+              "id": "hall-fork",
+              "label": "Hall Fork (DEV)",
+              "forbidden": false
+            },
+            {
+              "id": "tribute-door",
+              "label": "Tribute Door (DEV anchor)",
+              "forbidden": false
+            },
+            {
+              "id": "spine",
+              "label": "Central Spine (DEV)",
+              "forbidden": false
+            },
+            {
+              "id": "corner-a",
+              "label": "Corner Anchor A (DEV)",
+              "forbidden": false
+            },
+            {
+              "id": "corner-b",
+              "label": "Corner Anchor B (DEV)",
+              "forbidden": false
+            },
+            {
+              "id": "mouth",
+              "label": "Dead-End Mouth (DEV)",
+              "forbidden": false
+            },
+            {
+              "id": "cellar-mouth",
+              "label": "Cellar Mouth (DEV no-go)",
+              "forbidden": true
+            },
+            {
+              "id": "stairwell",
+              "label": "Stairwell (DEV stairs)",
+              "forbidden": true
+            },
+            {
+              "id": "yard",
+              "label": "Back Yard (DEV outside)",
+              "forbidden": true
+            },
+            {
+              "id": "sealed",
+              "label": "Sealed Room (DEV locked)",
+              "forbidden": true
+            }
+          ],
+          "edges": [
+            [
+              "hall",
+              "hall-fork"
+            ],
+            [
+              "corner-a",
+              "hall"
+            ],
+            [
+              "hall-fork",
+              "tribute-door"
+            ],
+            [
+              "hall-fork",
+              "spine"
+            ],
+            [
+              "spine",
+              "tribute-door"
+            ],
+            [
+              "corner-b",
+              "spine"
+            ],
+            [
+              "mouth",
+              "spine"
+            ],
+            [
+              "spine",
+              "stairwell"
+            ],
+            [
+              "sealed",
+              "spine"
+            ],
+            [
+              "corner-a",
+              "corner-b"
+            ],
+            [
+              "corner-b",
+              "yard"
+            ],
+            [
+              "cellar-mouth",
+              "mouth"
+            ]
+          ]
+        },
+        "scaleChecks": {
+          "referenceCubeMeters": 1,
+          "markers": [
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              3,
+              0,
+              1
+            ]
+          ],
+          "separationMeters": 2
+        },
+        "variant": false,
+        "label": "Ash Hall"
+      }
+    }
+  },
+  "afterReload": {
+    "intake": {
+      "status": 200,
+      "body": {
+        "manifest": {
+          "schemaVersion": "haunt-room-dressing/1",
+          "source": "Polyfork free mesh starter set",
+          "license": "CC BY 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "transformNotice": "Models are unchanged local GLB sources. Room dressing applies authored uniform scale, yaw, and role-relative placement.",
+          "assets": [
+            {
+              "id": "arched-black-cat-407cf6",
+              "name": "Arched Black Cat",
+              "file": "arched-black-cat-407cf6.glb",
+              "credit": "Black Cat by Polyfork",
+              "url": "https://polyfork.dev/asset/arched-black-cat-407cf6",
+              "sourceSha256": "8575f4549ed84e8845a0613c3be34f5e442499f7c13f1e411ade4231d086d52f",
+              "sourceBounds": {
+                "min": [
+                  -0.07241999999401703,
+                  -1.5199184411063271e-9,
+                  -0.25696888905763626
+                ],
+                "max": [
+                  0.07241999999401703,
+                  0.36056958162567343,
+                  0.25696888464689255
+                ],
+                "size": [
+                  0.14483999998803407,
+                  0.36056958314559184,
+                  0.5139377737045288
+                ]
+              },
+              "bytes": 1847100,
+              "license": "CC BY 4.0",
+              "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+              "rightsStatus": "Polyfork · CC BY 4.0",
+              "scope": "approved-polyfork",
+              "activeBytes": 1847100
+            },
+            {
+              "id": "bubbling-tripod-cauldron-124e15",
+              "name": "Bubbling Tripod Cauldron",
+              "file": "bubbling-tripod-cauldron-124e15.glb",
+              "credit": "Bubbling Tripod Cauldron by Polyfork",
+              "url": "https://polyfork.dev/asset/bubbling-tripod-cauldron-124e15",
+              "sourceSha256": "0f49f9189b2bc706a66926ee910a83539629826e2d2e0cc42e71d0ff8a4e1c6d",
+              "sourceBounds": {
+                "min": [
+                  -0.6783062219619751,
+                  -1.734723475976807e-18,
+                  -0.7745802998542786
+                ],
+                "max": [
+                  0.6783062219619751,
+                  1.2983250617980957,
+                  0.4135149121284485
+                ],
+                "size": [
+                  1.3566124439239502,
+                  1.2983250617980957,
+                  1.188095211982727
+                ]
+              },
+              "bytes": 108764,
+              "license": "CC BY 4.0",
+              "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+              "rightsStatus": "Polyfork · CC BY 4.0",
+              "scope": "approved-polyfork",
+              "activeBytes": 108764
+            },
+            {
+              "id": "carved-headstone-09d9f8",
+              "name": "Carved Headstone",
+              "file": "carved-headstone-09d9f8.glb",
+              "credit": "Carved Headstone by Polyfork",
+              "url": "https://polyfork.dev/asset/carved-headstone-09d9f8",
+              "sourceSha256": "c507ee1b5548890d842710a22c4e47c90a16ad62ae825a4ad9305072722cd759",
+              "sourceBounds": {
+                "min": [
+                  -0.36000001430511475,
+                  0,
+                  -0.18000000715255737
+                ],
+                "max": [
+                  0.36000001430511475,
+                  1.0448729991912842,
+                  0.18928997218608856
+                ],
+                "size": [
+                  0.7200000286102295,
+                  1.0448729991912842,
+                  0.36928997933864594
+                ]
+              },
+              "bytes": 51600,
+              "license": "CC BY 4.0",
+              "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+              "rightsStatus": "Polyfork · CC BY 4.0",
+              "scope": "approved-polyfork",
+              "activeBytes": 51600
+            },
+            {
+              "id": "cemetery-lantern-post-fed352",
+              "name": "Cemetery Lantern Post",
+              "file": "cemetery-lantern-post-fed352.glb",
+              "credit": "Cemetery Lantern Post by Polyfork",
+              "url": "https://polyfork.dev/asset/cemetery-lantern-post-fed352",
+              "sourceSha256": "c48e6e4a6263bd81e7e493ee1db5c6329035c60ba31d30acd2ab5414efe2ab0e",
+              "sourceBounds": {
+                "min": [
+                  -0.33500000834465027,
+                  0,
+                  -0.20000000298023224
+                ],
+                "max": [
+                  0.33500000834465027,
+                  2.5999999046325684,
+                  0.20000000298023224
+                ],
+                "size": [
+                  0.6700000166893005,
+                  2.5999999046325684,
+                  0.4000000059604645
+                ]
+              },
+              "bytes": 95680,
+              "license": "CC BY 4.0",
+              "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+              "rightsStatus": "Polyfork · CC BY 4.0",
+              "scope": "approved-polyfork",
+              "activeBytes": 95680
+            },
+            {
+              "id": "coffin-prop-d62082",
+              "name": "Coffin Prop",
+              "file": "coffin-prop-d62082.glb",
+              "credit": "Coffin Prop by Polyfork",
+              "url": "https://polyfork.dev/asset/coffin-prop-d62082",
+              "sourceSha256": "b9959a5ee2015f5c13e8e08fd9af147cb3c316af1a7e71e636f9b7255f3d8c2c",
+              "sourceBounds": {
+                "min": [
+                  -0.9680000218907501,
+                  0,
+                  -0.3818284273147583
+                ],
+                "max": [
+                  0.9679999947547913,
+                  0.6189999964237214,
+                  0.3818284273147583
+                ],
+                "size": [
+                  1.9360000166455413,
+                  0.6189999964237214,
+                  0.7636568546295166
+                ]
+              },
+              "bytes": 83048,
+              "license": "CC BY 4.0",
+              "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+              "rightsStatus": "Polyfork · CC BY 4.0",
+              "scope": "approved-polyfork",
+              "activeBytes": 83048
+            },
+            {
+              "id": "coin-pouch-be4dd8",
+              "name": "Coin Pouch",
+              "file": "coin-pouch-be4dd8.glb",
+              "credit": "Coin Pouch by Polyfork",
+              "url": "https://polyfork.dev/asset/coin-pouch-be4dd8",
+              "sourceSha256": "8bd02ec5da5353d98d0d972dfd34aae85964ed251252e4082f7d984b0cd67c10",
+              "sourceBounds": {
+                "min": [
+                  -0.14285172522068024,
+                  0,
+                  -0.1437254548072815
+                ],
+                "max": [
+                  0.14285172522068024,
+                  0.3445487916469574,
+                  0.1437254548072815
+                ],
+                "size": [
+                  0.2857034504413605,
+                  0.3445487916469574,
+                  0.287450909614563
+                ]
+              },
+              "bytes": 40484,
+              "license": "CC BY 4.0",
+              "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+              "rightsStatus": "Polyfork · CC BY 4.0",
+              "scope": "approved-polyfork",
+              "activeBytes": 40484
+            },
+            {
+              "id": "copper-coin-b4ebbb",
+              "name": "Copper Coin",
+              "file": "copper-coin-b4ebbb.glb",
+              "credit": "Copper Coin by Polyfork",
+              "url": "https://polyfork.dev/asset/copper-coin-b4ebbb",
+              "sourceSha256": "57fb6d16e5b38e44ab6d05d2f13952031fbe1a161072f4aa8cadbbba04b40857",
+              "sourceBounds": {
+                "min": [
+                  -0.03154386579990387,
+                  -6.938893903907228e-18,
+                  -0.006000000052154064
+                ],
+                "max": [
+                  0.03154386579990387,
+                  0.05999999865889549,
+                  0.006000000052154064
+                ],
+                "size": [
+                  0.06308773159980774,
+                  0.0599999986588955,
+                  0.012000000104308128
+                ]
+              },
+              "bytes": 50928,
+              "license": "CC BY 4.0",
+              "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+              "rightsStatus": "Polyfork · CC BY 4.0",
+              "scope": "approved-polyfork",
+              "activeBytes": 50928
+            },
+            {
+              "id": "giant-yard-skeleton-770f04",
+              "name": "Giant Yard Skeleton",
+              "file": "giant-yard-skeleton-770f04.glb",
+              "credit": "Giant Yard Skeleton by Polyfork",
+              "url": "https://polyfork.dev/asset/giant-yard-skeleton-770f04",
+              "sourceSha256": "dd402d5903bae913df036e10a9f26b0b76571603535f667c859d27d1793aef6d",
+              "sourceBounds": {
+                "min": [
+                  -0.699999988079071,
+                  0,
+                  -0.625
+                ],
+                "max": [
+                  1.038324236869812,
+                  3.6942410469055176,
+                  0.6602198481559753
+                ],
+                "size": [
+                  1.738324224948883,
+                  3.6942410469055176,
+                  1.2852198481559753
+                ]
+              },
+              "bytes": 161176,
+              "license": "CC BY 4.0",
+              "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+              "rightsStatus": "Polyfork · CC BY 4.0",
+              "scope": "approved-polyfork",
+              "activeBytes": 161176
+            }
+          ]
+        },
+        "dressing": {
+          "schemaVersion": "haunt-room-dressing/1",
+          "roomId": "minotaur-room-a",
+          "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "revision": 1,
+          "roomRevision": 0,
+          "objects": [
+            {
+              "id": "dress-arched-black-cat-407cf6",
+              "assetId": "arched-black-cat-407cf6",
+              "nodeRole": "hall",
+              "offsetMeters": [
+                -1,
+                0,
+                -1
+              ],
+              "yawRadians": 0,
+              "sizeMeters": 0.55
+            },
+            {
+              "id": "dress-bubbling-tripod-cauldron-124e15",
+              "assetId": "bubbling-tripod-cauldron-124e15",
+              "nodeRole": "hall-fork",
+              "offsetMeters": [
+                -1,
+                0,
+                -1
+              ],
+              "yawRadians": 0,
+              "sizeMeters": 0.55
+            },
+            {
+              "id": "dress-carved-headstone-09d9f8",
+              "assetId": "carved-headstone-09d9f8",
+              "nodeRole": "tribute-door",
+              "offsetMeters": [
+                -1,
+                0,
+                -1
+              ],
+              "yawRadians": 0,
+              "sizeMeters": 0.55
+            },
+            {
+              "id": "dress-cemetery-lantern-post-fed352",
+              "assetId": "cemetery-lantern-post-fed352",
+              "nodeRole": "tribute-door",
+              "offsetMeters": [
+                2,
+                0,
+                -1
+              ],
+              "yawRadians": 0,
+              "sizeMeters": 0.55
+            },
+            {
+              "id": "dress-coffin-prop-d62082",
+              "assetId": "coffin-prop-d62082",
+              "nodeRole": "corner-b",
+              "offsetMeters": [
+                -1,
+                0,
+                2.4
+              ],
+              "yawRadians": 0,
+              "sizeMeters": 0.6
+            },
+            {
+              "id": "dress-coin-pouch-be4dd8",
+              "assetId": "coin-pouch-be4dd8",
+              "nodeRole": "corner-b",
+              "offsetMeters": [
+                2,
+                0,
+                2.4
+              ],
+              "yawRadians": 0,
+              "sizeMeters": 0.16
+            },
+            {
+              "id": "dress-copper-coin-b4ebbb",
+              "assetId": "copper-coin-b4ebbb",
+              "nodeRole": "mouth",
+              "offsetMeters": [
+                -1,
+                0,
+                1
+              ],
+              "yawRadians": 0,
+              "sizeMeters": 0.12
+            },
+            {
+              "id": "dress-giant-yard-skeleton-770f04",
+              "assetId": "giant-yard-skeleton-770f04",
+              "nodeRole": "mouth",
+              "offsetMeters": [
+                2,
+                0,
+                1
+              ],
+              "yawRadians": 0,
+              "sizeMeters": 0.85
+            }
+          ]
+        },
+        "revalidation": {
+          "stale": true,
+          "currentRoomRevision": 1,
+          "valid": false,
+          "diagnostics": [
+            {
+              "message": "Saved dressing room revision 0 differs from current room revision 1",
+              "code": "STALE",
+              "diagnostic": null
+            }
+          ]
+        }
+      }
+    },
+    "message": "Saved dressing needs review: saved room rev 0, current room rev 1. 1 placement diagnostic(s); no data was changed.",
+    "draft": {
+      "schemaVersion": "haunt-room-dressing/1",
+      "roomId": "minotaur-room-a",
+      "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "revision": 1,
+      "roomRevision": 0,
+      "objects": [
+        {
+          "id": "dress-arched-black-cat-407cf6",
+          "assetId": "arched-black-cat-407cf6",
+          "nodeRole": "hall",
+          "offsetMeters": [
+            -1,
+            0,
+            -1
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.55
+        },
+        {
+          "id": "dress-bubbling-tripod-cauldron-124e15",
+          "assetId": "bubbling-tripod-cauldron-124e15",
+          "nodeRole": "hall-fork",
+          "offsetMeters": [
+            -1,
+            0,
+            -1
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.55
+        },
+        {
+          "id": "dress-carved-headstone-09d9f8",
+          "assetId": "carved-headstone-09d9f8",
+          "nodeRole": "tribute-door",
+          "offsetMeters": [
+            -1,
+            0,
+            -1
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.55
+        },
+        {
+          "id": "dress-cemetery-lantern-post-fed352",
+          "assetId": "cemetery-lantern-post-fed352",
+          "nodeRole": "tribute-door",
+          "offsetMeters": [
+            2,
+            0,
+            -1
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.55
+        },
+        {
+          "id": "dress-coffin-prop-d62082",
+          "assetId": "coffin-prop-d62082",
+          "nodeRole": "corner-b",
+          "offsetMeters": [
+            -1,
+            0,
+            2.4
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.6
+        },
+        {
+          "id": "dress-coin-pouch-be4dd8",
+          "assetId": "coin-pouch-be4dd8",
+          "nodeRole": "corner-b",
+          "offsetMeters": [
+            2,
+            0,
+            2.4
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.16
+        },
+        {
+          "id": "dress-copper-coin-b4ebbb",
+          "assetId": "copper-coin-b4ebbb",
+          "nodeRole": "mouth",
+          "offsetMeters": [
+            -1,
+            0,
+            1
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.12
+        },
+        {
+          "id": "dress-giant-yard-skeleton-770f04",
+          "assetId": "giant-yard-skeleton-770f04",
+          "nodeRole": "mouth",
+          "offsetMeters": [
+            2,
+            0,
+            1
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.85
+        }
+      ]
+    },
+    "live": [
+      {
+        "id": "dress-arched-black-cat-407cf6",
+        "assetId": "arched-black-cat-407cf6",
+        "position": [
+          1,
+          0,
+          1
+        ],
+        "size": [
+          0.1550032009112794,
+          0.38587019844952875,
+          0.5499999999999999
+        ],
+        "worldBounds": {
+          "min": [
+            0.9224983697420379,
+            -2.0816681918516838e-17,
+            0.725
+          ],
+          "max": [
+            1.0775015706533173,
+            0.38587019844952875,
+            1.275
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.07241999999401703,
+            -1.5199184411063271e-9,
+            -0.25696888905763626
+          ],
+          "max": [
+            0.07241999999401703,
+            0.36056958162567343,
+            0.25696888464689255
+          ],
+          "size": [
+            0.14483999998803407,
+            0.36056958314559184,
+            0.5139377737045288
+          ]
+        },
+        "footprintSize": [
+          0.15500320091127945,
+          0.38587019844952875,
+          0.55
+        ],
+        "footprintPreview": {
+          "position": [
+            1,
+            0.008,
+            1
+          ],
+          "color": 6349055,
+          "opacity": 0.18
+        },
+        "groundError": 2.0816681918516838e-17,
+        "meshes": 1,
+        "skinnedMeshes": 1,
+        "skeletonIds": [
+          "92f6ae15-364a-4a60-b3ef-3b8056e00807"
+        ]
+      },
+      {
+        "id": "dress-bubbling-tripod-cauldron-124e15",
+        "assetId": "bubbling-tripod-cauldron-124e15",
+        "position": [
+          4,
+          0,
+          1
+        ],
+        "size": [
+          0.5500000000000003,
+          0.526369035745763,
+          0.4816794726579491
+        ],
+        "worldBounds": {
+          "min": [
+            3.725,
+            0,
+            0.7591602636710254
+          ],
+          "max": [
+            4.275,
+            0.526369035745763,
+            1.2408397363289745
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.6783062219619751,
+            -1.734723475976807e-18,
+            -0.7745802998542786
+          ],
+          "max": [
+            0.6783062219619751,
+            1.2983250617980957,
+            0.4135149121284485
+          ],
+          "size": [
+            1.3566124439239502,
+            1.2983250617980957,
+            1.188095211982727
+          ]
+        },
+        "footprintSize": [
+          0.55,
+          0.526369035745763,
+          0.48167947265794914
+        ],
+        "footprintPreview": {
+          "position": [
+            4,
+            0.008,
+            1
+          ],
+          "color": 8692914,
+          "opacity": 0.08
+        },
+        "groundError": 0,
+        "meshes": 8,
+        "skinnedMeshes": 0,
+        "skeletonIds": []
+      },
+      {
+        "id": "dress-carved-headstone-09d9f8",
+        "assetId": "carved-headstone-09d9f8",
+        "position": [
+          7,
+          0,
+          1
+        ],
+        "size": [
+          0.3789934432626012,
+          0.55,
+          0.19438677120899772
+        ],
+        "worldBounds": {
+          "min": [
+            6.810503278368699,
+            0,
+            0.9028066143955011
+          ],
+          "max": [
+            7.189496721631301,
+            0.55,
+            1.0971933856044989
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.36000001430511475,
+            0,
+            -0.18000000715255737
+          ],
+          "max": [
+            0.36000001430511475,
+            1.0448729991912842,
+            0.18928997218608856
+          ],
+          "size": [
+            0.7200000286102295,
+            1.0448729991912842,
+            0.36928997933864594
+          ]
+        },
+        "footprintSize": [
+          0.37899344326260154,
+          0.55,
+          0.1943867712089976
+        ],
+        "footprintPreview": {
+          "position": [
+            7,
+            0.008,
+            1
+          ],
+          "color": 8692914,
+          "opacity": 0.08
+        },
+        "groundError": 0,
+        "meshes": 1,
+        "skinnedMeshes": 0,
+        "skeletonIds": []
+      },
+      {
+        "id": "dress-cemetery-lantern-post-fed352",
+        "assetId": "cemetery-lantern-post-fed352",
+        "position": [
+          10,
+          0,
+          1
+        ],
+        "size": [
+          0.14173077795985378,
+          0.55,
+          0.08461538897992604
+        ],
+        "worldBounds": {
+          "min": [
+            9.929134611020073,
+            0,
+            0.9576923055100369
+          ],
+          "max": [
+            10.070865388979927,
+            0.55,
+            1.042307694489963
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.33500000834465027,
+            0,
+            -0.20000000298023224
+          ],
+          "max": [
+            0.33500000834465027,
+            2.5999999046325684,
+            0.20000000298023224
+          ],
+          "size": [
+            0.6700000166893005,
+            2.5999999046325684,
+            0.4000000059604645
+          ]
+        },
+        "footprintSize": [
+          0.14173077795985214,
+          0.55,
+          0.08461538897992607
+        ],
+        "footprintPreview": {
+          "position": [
+            10,
+            0.008,
+            1
+          ],
+          "color": 8692914,
+          "opacity": 0.08
+        },
+        "groundError": 0,
+        "meshes": 2,
+        "skinnedMeshes": 0,
+        "skeletonIds": []
+      },
+      {
+        "id": "dress-coffin-prop-d62082",
+        "assetId": "coffin-prop-d62082",
+        "position": [
+          1,
+          0,
+          10.4
+        ],
+        "size": [
+          0.5999999999999999,
+          0.1918388402174439,
+          0.23667051076353474
+        ],
+        "worldBounds": {
+          "min": [
+            0.7,
+            0,
+            10.281664744618233
+          ],
+          "max": [
+            1.2999999999999998,
+            0.1918388402174439,
+            10.518335255381768
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.9680000218907501,
+            0,
+            -0.3818284273147583
+          ],
+          "max": [
+            0.9679999947547913,
+            0.6189999964237214,
+            0.3818284273147583
+          ],
+          "size": [
+            1.9360000166455413,
+            0.6189999964237214,
+            0.7636568546295166
+          ]
+        },
+        "footprintSize": [
+          0.6,
+          0.19183884021744393,
+          0.23667051076353365
+        ],
+        "footprintPreview": {
+          "position": [
+            1,
+            0.008,
+            10.4
+          ],
+          "color": 8692914,
+          "opacity": 0.08
+        },
+        "groundError": 0,
+        "meshes": 2,
+        "skinnedMeshes": 0,
+        "skeletonIds": []
+      },
+      {
+        "id": "dress-coin-pouch-be4dd8",
+        "assetId": "coin-pouch-be4dd8",
+        "position": [
+          4,
+          0,
+          10.4
+        ],
+        "size": [
+          0.13267366822594218,
+          0.16,
+          0.1334851453650039
+        ],
+        "worldBounds": {
+          "min": [
+            3.933663165887029,
+            0,
+            10.333257427317498
+          ],
+          "max": [
+            4.066336834112971,
+            0.16,
+            10.466742572682502
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.14285172522068024,
+            0,
+            -0.1437254548072815
+          ],
+          "max": [
+            0.14285172522068024,
+            0.3445487916469574,
+            0.1437254548072815
+          ],
+          "size": [
+            0.2857034504413605,
+            0.3445487916469574,
+            0.287450909614563
+          ]
+        },
+        "footprintSize": [
+          0.1326736682259421,
+          0.16,
+          0.13348514536500253
+        ],
+        "footprintPreview": {
+          "position": [
+            4,
+            0.008,
+            10.4
+          ],
+          "color": 8692914,
+          "opacity": 0.08
+        },
+        "groundError": 0,
+        "meshes": 1,
+        "skinnedMeshes": 0,
+        "skeletonIds": []
+      },
+      {
+        "id": "dress-copper-coin-b4ebbb",
+        "assetId": "copper-coin-b4ebbb",
+        "position": [
+          7,
+          0,
+          6
+        ],
+        "size": [
+          0.11999999999999922,
+          0.11412678275928695,
+          0.022825357260449763
+        ],
+        "worldBounds": {
+          "min": [
+            6.94,
+            0,
+            5.988587321369775
+          ],
+          "max": [
+            7.06,
+            0.11412678275928695,
+            6.011412678630225
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.03154386579990387,
+            -6.938893903907228e-18,
+            -0.006000000052154064
+          ],
+          "max": [
+            0.03154386579990387,
+            0.05999999865889549,
+            0.006000000052154064
+          ],
+          "size": [
+            0.06308773159980774,
+            0.0599999986588955,
+            0.012000000104308128
+          ]
+        },
+        "footprintSize": [
+          0.12,
+          0.11412678275928695,
+          0.02282535726044973
+        ],
+        "footprintPreview": {
+          "position": [
+            7,
+            0.008,
+            6
+          ],
+          "color": 8692914,
+          "opacity": 0.08
+        },
+        "groundError": 0,
+        "meshes": 1,
+        "skinnedMeshes": 0,
+        "skeletonIds": []
+      },
+      {
+        "id": "dress-giant-yard-skeleton-770f04",
+        "assetId": "giant-yard-skeleton-770f04",
+        "position": [
+          10,
+          0,
+          6
+        ],
+        "size": [
+          0.39996729299628164,
+          0.85,
+          0.2957134786447302
+        ],
+        "worldBounds": {
+          "min": [
+            9.80001635350186,
+            0,
+            5.852143260677635
+          ],
+          "max": [
+            10.199983646498142,
+            0.85,
+            6.147856739322365
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.699999988079071,
+            0,
+            -0.625
+          ],
+          "max": [
+            1.038324236869812,
+            3.6942410469055176,
+            0.6602198481559753
+          ],
+          "size": [
+            1.738324224948883,
+            3.6942410469055176,
+            1.2852198481559753
+          ]
+        },
+        "footprintSize": [
+          0.3999672929962819,
+          0.85,
+          0.2957134786447298
+        ],
+        "footprintPreview": {
+          "position": [
+            10,
+            0.008,
+            6
+          ],
+          "color": 8692914,
+          "opacity": 0.08
+        },
+        "groundError": 0,
+        "meshes": 2,
+        "skinnedMeshes": 0,
+        "skeletonIds": []
+      }
+    ]
+  },
+  "afterReview": {
+    "message": "Reviewed against room rev 0. All placements are valid. You can save this dressing.",
+    "draft": {
+      "schemaVersion": "haunt-room-dressing/1",
+      "roomId": "minotaur-room-a",
+      "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "revision": 1,
+      "roomRevision": 1,
+      "objects": [
+        {
+          "id": "dress-arched-black-cat-407cf6",
+          "assetId": "arched-black-cat-407cf6",
+          "nodeRole": "hall",
+          "offsetMeters": [
+            -1,
+            0,
+            -1
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.55
+        },
+        {
+          "id": "dress-bubbling-tripod-cauldron-124e15",
+          "assetId": "bubbling-tripod-cauldron-124e15",
+          "nodeRole": "hall-fork",
+          "offsetMeters": [
+            -1,
+            0,
+            -1
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.55
+        },
+        {
+          "id": "dress-carved-headstone-09d9f8",
+          "assetId": "carved-headstone-09d9f8",
+          "nodeRole": "tribute-door",
+          "offsetMeters": [
+            -1,
+            0,
+            -1
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.55
+        },
+        {
+          "id": "dress-cemetery-lantern-post-fed352",
+          "assetId": "cemetery-lantern-post-fed352",
+          "nodeRole": "tribute-door",
+          "offsetMeters": [
+            2,
+            0,
+            -1
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.55
+        },
+        {
+          "id": "dress-coffin-prop-d62082",
+          "assetId": "coffin-prop-d62082",
+          "nodeRole": "corner-b",
+          "offsetMeters": [
+            -1,
+            0,
+            2.4
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.6
+        },
+        {
+          "id": "dress-coin-pouch-be4dd8",
+          "assetId": "coin-pouch-be4dd8",
+          "nodeRole": "corner-b",
+          "offsetMeters": [
+            2,
+            0,
+            2.4
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.16
+        },
+        {
+          "id": "dress-copper-coin-b4ebbb",
+          "assetId": "copper-coin-b4ebbb",
+          "nodeRole": "mouth",
+          "offsetMeters": [
+            -1,
+            0,
+            1
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.12
+        },
+        {
+          "id": "dress-giant-yard-skeleton-770f04",
+          "assetId": "giant-yard-skeleton-770f04",
+          "nodeRole": "mouth",
+          "offsetMeters": [
+            2,
+            0,
+            1
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.85
+        }
+      ]
+    },
+    "live": [
+      {
+        "id": "dress-arched-black-cat-407cf6",
+        "assetId": "arched-black-cat-407cf6",
+        "position": [
+          1,
+          0,
+          1
+        ],
+        "size": [
+          0.1550032009112794,
+          0.38587019844952875,
+          0.5499999999999999
+        ],
+        "worldBounds": {
+          "min": [
+            0.9224983697420379,
+            -2.0816681918516838e-17,
+            0.725
+          ],
+          "max": [
+            1.0775015706533173,
+            0.38587019844952875,
+            1.275
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.07241999999401703,
+            -1.5199184411063271e-9,
+            -0.25696888905763626
+          ],
+          "max": [
+            0.07241999999401703,
+            0.36056958162567343,
+            0.25696888464689255
+          ],
+          "size": [
+            0.14483999998803407,
+            0.36056958314559184,
+            0.5139377737045288
+          ]
+        },
+        "footprintSize": [
+          0.15500320091127945,
+          0.38587019844952875,
+          0.55
+        ],
+        "footprintPreview": {
+          "position": [
+            1,
+            0.008,
+            1
+          ],
+          "color": 6349055,
+          "opacity": 0.18
+        },
+        "groundError": 2.0816681918516838e-17,
+        "meshes": 1,
+        "skinnedMeshes": 1,
+        "skeletonIds": [
+          "9c482aef-d741-4751-9123-48b011a7a632"
+        ]
+      },
+      {
+        "id": "dress-bubbling-tripod-cauldron-124e15",
+        "assetId": "bubbling-tripod-cauldron-124e15",
+        "position": [
+          4,
+          0,
+          1
+        ],
+        "size": [
+          0.5500000000000003,
+          0.526369035745763,
+          0.4816794726579491
+        ],
+        "worldBounds": {
+          "min": [
+            3.725,
+            0,
+            0.7591602636710254
+          ],
+          "max": [
+            4.275,
+            0.526369035745763,
+            1.2408397363289745
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.6783062219619751,
+            -1.734723475976807e-18,
+            -0.7745802998542786
+          ],
+          "max": [
+            0.6783062219619751,
+            1.2983250617980957,
+            0.4135149121284485
+          ],
+          "size": [
+            1.3566124439239502,
+            1.2983250617980957,
+            1.188095211982727
+          ]
+        },
+        "footprintSize": [
+          0.55,
+          0.526369035745763,
+          0.48167947265794914
+        ],
+        "footprintPreview": {
+          "position": [
+            4,
+            0.008,
+            1
+          ],
+          "color": 8692914,
+          "opacity": 0.08
+        },
+        "groundError": 0,
+        "meshes": 8,
+        "skinnedMeshes": 0,
+        "skeletonIds": []
+      },
+      {
+        "id": "dress-carved-headstone-09d9f8",
+        "assetId": "carved-headstone-09d9f8",
+        "position": [
+          7,
+          0,
+          1
+        ],
+        "size": [
+          0.3789934432626012,
+          0.55,
+          0.19438677120899772
+        ],
+        "worldBounds": {
+          "min": [
+            6.810503278368699,
+            0,
+            0.9028066143955011
+          ],
+          "max": [
+            7.189496721631301,
+            0.55,
+            1.0971933856044989
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.36000001430511475,
+            0,
+            -0.18000000715255737
+          ],
+          "max": [
+            0.36000001430511475,
+            1.0448729991912842,
+            0.18928997218608856
+          ],
+          "size": [
+            0.7200000286102295,
+            1.0448729991912842,
+            0.36928997933864594
+          ]
+        },
+        "footprintSize": [
+          0.37899344326260154,
+          0.55,
+          0.1943867712089976
+        ],
+        "footprintPreview": {
+          "position": [
+            7,
+            0.008,
+            1
+          ],
+          "color": 8692914,
+          "opacity": 0.08
+        },
+        "groundError": 0,
+        "meshes": 1,
+        "skinnedMeshes": 0,
+        "skeletonIds": []
+      },
+      {
+        "id": "dress-cemetery-lantern-post-fed352",
+        "assetId": "cemetery-lantern-post-fed352",
+        "position": [
+          10,
+          0,
+          1
+        ],
+        "size": [
+          0.14173077795985378,
+          0.55,
+          0.08461538897992604
+        ],
+        "worldBounds": {
+          "min": [
+            9.929134611020073,
+            0,
+            0.9576923055100369
+          ],
+          "max": [
+            10.070865388979927,
+            0.55,
+            1.042307694489963
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.33500000834465027,
+            0,
+            -0.20000000298023224
+          ],
+          "max": [
+            0.33500000834465027,
+            2.5999999046325684,
+            0.20000000298023224
+          ],
+          "size": [
+            0.6700000166893005,
+            2.5999999046325684,
+            0.4000000059604645
+          ]
+        },
+        "footprintSize": [
+          0.14173077795985214,
+          0.55,
+          0.08461538897992607
+        ],
+        "footprintPreview": {
+          "position": [
+            10,
+            0.008,
+            1
+          ],
+          "color": 8692914,
+          "opacity": 0.08
+        },
+        "groundError": 0,
+        "meshes": 2,
+        "skinnedMeshes": 0,
+        "skeletonIds": []
+      },
+      {
+        "id": "dress-coffin-prop-d62082",
+        "assetId": "coffin-prop-d62082",
+        "position": [
+          1,
+          0,
+          10.4
+        ],
+        "size": [
+          0.5999999999999999,
+          0.1918388402174439,
+          0.23667051076353474
+        ],
+        "worldBounds": {
+          "min": [
+            0.7,
+            0,
+            10.281664744618233
+          ],
+          "max": [
+            1.2999999999999998,
+            0.1918388402174439,
+            10.518335255381768
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.9680000218907501,
+            0,
+            -0.3818284273147583
+          ],
+          "max": [
+            0.9679999947547913,
+            0.6189999964237214,
+            0.3818284273147583
+          ],
+          "size": [
+            1.9360000166455413,
+            0.6189999964237214,
+            0.7636568546295166
+          ]
+        },
+        "footprintSize": [
+          0.6,
+          0.19183884021744393,
+          0.23667051076353365
+        ],
+        "footprintPreview": {
+          "position": [
+            1,
+            0.008,
+            10.4
+          ],
+          "color": 8692914,
+          "opacity": 0.08
+        },
+        "groundError": 0,
+        "meshes": 2,
+        "skinnedMeshes": 0,
+        "skeletonIds": []
+      },
+      {
+        "id": "dress-coin-pouch-be4dd8",
+        "assetId": "coin-pouch-be4dd8",
+        "position": [
+          4,
+          0,
+          10.4
+        ],
+        "size": [
+          0.13267366822594218,
+          0.16,
+          0.1334851453650039
+        ],
+        "worldBounds": {
+          "min": [
+            3.933663165887029,
+            0,
+            10.333257427317498
+          ],
+          "max": [
+            4.066336834112971,
+            0.16,
+            10.466742572682502
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.14285172522068024,
+            0,
+            -0.1437254548072815
+          ],
+          "max": [
+            0.14285172522068024,
+            0.3445487916469574,
+            0.1437254548072815
+          ],
+          "size": [
+            0.2857034504413605,
+            0.3445487916469574,
+            0.287450909614563
+          ]
+        },
+        "footprintSize": [
+          0.1326736682259421,
+          0.16,
+          0.13348514536500253
+        ],
+        "footprintPreview": {
+          "position": [
+            4,
+            0.008,
+            10.4
+          ],
+          "color": 8692914,
+          "opacity": 0.08
+        },
+        "groundError": 0,
+        "meshes": 1,
+        "skinnedMeshes": 0,
+        "skeletonIds": []
+      },
+      {
+        "id": "dress-copper-coin-b4ebbb",
+        "assetId": "copper-coin-b4ebbb",
+        "position": [
+          7,
+          0,
+          6
+        ],
+        "size": [
+          0.11999999999999922,
+          0.11412678275928695,
+          0.022825357260449763
+        ],
+        "worldBounds": {
+          "min": [
+            6.94,
+            0,
+            5.988587321369775
+          ],
+          "max": [
+            7.06,
+            0.11412678275928695,
+            6.011412678630225
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.03154386579990387,
+            -6.938893903907228e-18,
+            -0.006000000052154064
+          ],
+          "max": [
+            0.03154386579990387,
+            0.05999999865889549,
+            0.006000000052154064
+          ],
+          "size": [
+            0.06308773159980774,
+            0.0599999986588955,
+            0.012000000104308128
+          ]
+        },
+        "footprintSize": [
+          0.12,
+          0.11412678275928695,
+          0.02282535726044973
+        ],
+        "footprintPreview": {
+          "position": [
+            7,
+            0.008,
+            6
+          ],
+          "color": 8692914,
+          "opacity": 0.08
+        },
+        "groundError": 0,
+        "meshes": 1,
+        "skinnedMeshes": 0,
+        "skeletonIds": []
+      },
+      {
+        "id": "dress-giant-yard-skeleton-770f04",
+        "assetId": "giant-yard-skeleton-770f04",
+        "position": [
+          10,
+          0,
+          6
+        ],
+        "size": [
+          0.39996729299628164,
+          0.85,
+          0.2957134786447302
+        ],
+        "worldBounds": {
+          "min": [
+            9.80001635350186,
+            0,
+            5.852143260677635
+          ],
+          "max": [
+            10.199983646498142,
+            0.85,
+            6.147856739322365
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.699999988079071,
+            0,
+            -0.625
+          ],
+          "max": [
+            1.038324236869812,
+            3.6942410469055176,
+            0.6602198481559753
+          ],
+          "size": [
+            1.738324224948883,
+            3.6942410469055176,
+            1.2852198481559753
+          ]
+        },
+        "footprintSize": [
+          0.3999672929962819,
+          0.85,
+          0.2957134786447298
+        ],
+        "footprintPreview": {
+          "position": [
+            10,
+            0.008,
+            6
+          ],
+          "color": 8692914,
+          "opacity": 0.08
+        },
+        "groundError": 0,
+        "meshes": 2,
+        "skinnedMeshes": 0,
+        "skeletonIds": []
+      }
+    ]
+  },
+  "saveResponse": {
+    "status": 200,
+    "body": {
+      "schemaVersion": "haunt-room-dressing/1",
+      "roomId": "minotaur-room-a",
+      "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "revision": 2,
+      "roomRevision": 1,
+      "objects": [
+        {
+          "id": "dress-arched-black-cat-407cf6",
+          "assetId": "arched-black-cat-407cf6",
+          "nodeRole": "hall",
+          "offsetMeters": [
+            -1,
+            0,
+            -1
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.55
+        },
+        {
+          "id": "dress-bubbling-tripod-cauldron-124e15",
+          "assetId": "bubbling-tripod-cauldron-124e15",
+          "nodeRole": "hall-fork",
+          "offsetMeters": [
+            -1,
+            0,
+            -1
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.55
+        },
+        {
+          "id": "dress-carved-headstone-09d9f8",
+          "assetId": "carved-headstone-09d9f8",
+          "nodeRole": "tribute-door",
+          "offsetMeters": [
+            -1,
+            0,
+            -1
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.55
+        },
+        {
+          "id": "dress-cemetery-lantern-post-fed352",
+          "assetId": "cemetery-lantern-post-fed352",
+          "nodeRole": "tribute-door",
+          "offsetMeters": [
+            2,
+            0,
+            -1
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.55
+        },
+        {
+          "id": "dress-coffin-prop-d62082",
+          "assetId": "coffin-prop-d62082",
+          "nodeRole": "corner-b",
+          "offsetMeters": [
+            -1,
+            0,
+            2.4
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.6
+        },
+        {
+          "id": "dress-coin-pouch-be4dd8",
+          "assetId": "coin-pouch-be4dd8",
+          "nodeRole": "corner-b",
+          "offsetMeters": [
+            2,
+            0,
+            2.4
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.16
+        },
+        {
+          "id": "dress-copper-coin-b4ebbb",
+          "assetId": "copper-coin-b4ebbb",
+          "nodeRole": "mouth",
+          "offsetMeters": [
+            -1,
+            0,
+            1
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.12
+        },
+        {
+          "id": "dress-giant-yard-skeleton-770f04",
+          "assetId": "giant-yard-skeleton-770f04",
+          "nodeRole": "mouth",
+          "offsetMeters": [
+            2,
+            0,
+            1
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.85
+        }
+      ]
+    }
+  },
+  "afterSave": {
+    "draft": {
+      "schemaVersion": "haunt-room-dressing/1",
+      "roomId": "minotaur-room-a",
+      "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "revision": 2,
+      "roomRevision": 1,
+      "objects": [
+        {
+          "id": "dress-arched-black-cat-407cf6",
+          "assetId": "arched-black-cat-407cf6",
+          "nodeRole": "hall",
+          "offsetMeters": [
+            -1,
+            0,
+            -1
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.55
+        },
+        {
+          "id": "dress-bubbling-tripod-cauldron-124e15",
+          "assetId": "bubbling-tripod-cauldron-124e15",
+          "nodeRole": "hall-fork",
+          "offsetMeters": [
+            -1,
+            0,
+            -1
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.55
+        },
+        {
+          "id": "dress-carved-headstone-09d9f8",
+          "assetId": "carved-headstone-09d9f8",
+          "nodeRole": "tribute-door",
+          "offsetMeters": [
+            -1,
+            0,
+            -1
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.55
+        },
+        {
+          "id": "dress-cemetery-lantern-post-fed352",
+          "assetId": "cemetery-lantern-post-fed352",
+          "nodeRole": "tribute-door",
+          "offsetMeters": [
+            2,
+            0,
+            -1
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.55
+        },
+        {
+          "id": "dress-coffin-prop-d62082",
+          "assetId": "coffin-prop-d62082",
+          "nodeRole": "corner-b",
+          "offsetMeters": [
+            -1,
+            0,
+            2.4
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.6
+        },
+        {
+          "id": "dress-coin-pouch-be4dd8",
+          "assetId": "coin-pouch-be4dd8",
+          "nodeRole": "corner-b",
+          "offsetMeters": [
+            2,
+            0,
+            2.4
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.16
+        },
+        {
+          "id": "dress-copper-coin-b4ebbb",
+          "assetId": "copper-coin-b4ebbb",
+          "nodeRole": "mouth",
+          "offsetMeters": [
+            -1,
+            0,
+            1
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.12
+        },
+        {
+          "id": "dress-giant-yard-skeleton-770f04",
+          "assetId": "giant-yard-skeleton-770f04",
+          "nodeRole": "mouth",
+          "offsetMeters": [
+            2,
+            0,
+            1
+          ],
+          "yawRadians": 0,
+          "sizeMeters": 0.85
+        }
+      ]
+    },
+    "live": [
+      {
+        "id": "dress-arched-black-cat-407cf6",
+        "assetId": "arched-black-cat-407cf6",
+        "position": [
+          1,
+          0,
+          1
+        ],
+        "size": [
+          0.1550032009112794,
+          0.38587019844952875,
+          0.5499999999999999
+        ],
+        "worldBounds": {
+          "min": [
+            0.9224983697420379,
+            -2.0816681918516838e-17,
+            0.725
+          ],
+          "max": [
+            1.0775015706533173,
+            0.38587019844952875,
+            1.275
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.07241999999401703,
+            -1.5199184411063271e-9,
+            -0.25696888905763626
+          ],
+          "max": [
+            0.07241999999401703,
+            0.36056958162567343,
+            0.25696888464689255
+          ],
+          "size": [
+            0.14483999998803407,
+            0.36056958314559184,
+            0.5139377737045288
+          ]
+        },
+        "footprintSize": [
+          0.15500320091127945,
+          0.38587019844952875,
+          0.55
+        ],
+        "footprintPreview": {
+          "position": [
+            1,
+            0.008,
+            1
+          ],
+          "color": 6349055,
+          "opacity": 0.18
+        },
+        "groundError": 2.0816681918516838e-17,
+        "meshes": 1,
+        "skinnedMeshes": 1,
+        "skeletonIds": [
+          "68874ad4-2f3f-4e13-a182-3eb3ec3d0cc7"
+        ]
+      },
+      {
+        "id": "dress-bubbling-tripod-cauldron-124e15",
+        "assetId": "bubbling-tripod-cauldron-124e15",
+        "position": [
+          4,
+          0,
+          1
+        ],
+        "size": [
+          0.5500000000000003,
+          0.526369035745763,
+          0.4816794726579491
+        ],
+        "worldBounds": {
+          "min": [
+            3.725,
+            0,
+            0.7591602636710254
+          ],
+          "max": [
+            4.275,
+            0.526369035745763,
+            1.2408397363289745
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.6783062219619751,
+            -1.734723475976807e-18,
+            -0.7745802998542786
+          ],
+          "max": [
+            0.6783062219619751,
+            1.2983250617980957,
+            0.4135149121284485
+          ],
+          "size": [
+            1.3566124439239502,
+            1.2983250617980957,
+            1.188095211982727
+          ]
+        },
+        "footprintSize": [
+          0.55,
+          0.526369035745763,
+          0.48167947265794914
+        ],
+        "footprintPreview": {
+          "position": [
+            4,
+            0.008,
+            1
+          ],
+          "color": 8692914,
+          "opacity": 0.08
+        },
+        "groundError": 0,
+        "meshes": 8,
+        "skinnedMeshes": 0,
+        "skeletonIds": []
+      },
+      {
+        "id": "dress-carved-headstone-09d9f8",
+        "assetId": "carved-headstone-09d9f8",
+        "position": [
+          7,
+          0,
+          1
+        ],
+        "size": [
+          0.3789934432626012,
+          0.55,
+          0.19438677120899772
+        ],
+        "worldBounds": {
+          "min": [
+            6.810503278368699,
+            0,
+            0.9028066143955011
+          ],
+          "max": [
+            7.189496721631301,
+            0.55,
+            1.0971933856044989
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.36000001430511475,
+            0,
+            -0.18000000715255737
+          ],
+          "max": [
+            0.36000001430511475,
+            1.0448729991912842,
+            0.18928997218608856
+          ],
+          "size": [
+            0.7200000286102295,
+            1.0448729991912842,
+            0.36928997933864594
+          ]
+        },
+        "footprintSize": [
+          0.37899344326260154,
+          0.55,
+          0.1943867712089976
+        ],
+        "footprintPreview": {
+          "position": [
+            7,
+            0.008,
+            1
+          ],
+          "color": 8692914,
+          "opacity": 0.08
+        },
+        "groundError": 0,
+        "meshes": 1,
+        "skinnedMeshes": 0,
+        "skeletonIds": []
+      },
+      {
+        "id": "dress-cemetery-lantern-post-fed352",
+        "assetId": "cemetery-lantern-post-fed352",
+        "position": [
+          10,
+          0,
+          1
+        ],
+        "size": [
+          0.14173077795985378,
+          0.55,
+          0.08461538897992604
+        ],
+        "worldBounds": {
+          "min": [
+            9.929134611020073,
+            0,
+            0.9576923055100369
+          ],
+          "max": [
+            10.070865388979927,
+            0.55,
+            1.042307694489963
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.33500000834465027,
+            0,
+            -0.20000000298023224
+          ],
+          "max": [
+            0.33500000834465027,
+            2.5999999046325684,
+            0.20000000298023224
+          ],
+          "size": [
+            0.6700000166893005,
+            2.5999999046325684,
+            0.4000000059604645
+          ]
+        },
+        "footprintSize": [
+          0.14173077795985214,
+          0.55,
+          0.08461538897992607
+        ],
+        "footprintPreview": {
+          "position": [
+            10,
+            0.008,
+            1
+          ],
+          "color": 8692914,
+          "opacity": 0.08
+        },
+        "groundError": 0,
+        "meshes": 2,
+        "skinnedMeshes": 0,
+        "skeletonIds": []
+      },
+      {
+        "id": "dress-coffin-prop-d62082",
+        "assetId": "coffin-prop-d62082",
+        "position": [
+          1,
+          0,
+          10.4
+        ],
+        "size": [
+          0.5999999999999999,
+          0.1918388402174439,
+          0.23667051076353474
+        ],
+        "worldBounds": {
+          "min": [
+            0.7,
+            0,
+            10.281664744618233
+          ],
+          "max": [
+            1.2999999999999998,
+            0.1918388402174439,
+            10.518335255381768
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.9680000218907501,
+            0,
+            -0.3818284273147583
+          ],
+          "max": [
+            0.9679999947547913,
+            0.6189999964237214,
+            0.3818284273147583
+          ],
+          "size": [
+            1.9360000166455413,
+            0.6189999964237214,
+            0.7636568546295166
+          ]
+        },
+        "footprintSize": [
+          0.6,
+          0.19183884021744393,
+          0.23667051076353365
+        ],
+        "footprintPreview": {
+          "position": [
+            1,
+            0.008,
+            10.4
+          ],
+          "color": 8692914,
+          "opacity": 0.08
+        },
+        "groundError": 0,
+        "meshes": 2,
+        "skinnedMeshes": 0,
+        "skeletonIds": []
+      },
+      {
+        "id": "dress-coin-pouch-be4dd8",
+        "assetId": "coin-pouch-be4dd8",
+        "position": [
+          4,
+          0,
+          10.4
+        ],
+        "size": [
+          0.13267366822594218,
+          0.16,
+          0.1334851453650039
+        ],
+        "worldBounds": {
+          "min": [
+            3.933663165887029,
+            0,
+            10.333257427317498
+          ],
+          "max": [
+            4.066336834112971,
+            0.16,
+            10.466742572682502
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.14285172522068024,
+            0,
+            -0.1437254548072815
+          ],
+          "max": [
+            0.14285172522068024,
+            0.3445487916469574,
+            0.1437254548072815
+          ],
+          "size": [
+            0.2857034504413605,
+            0.3445487916469574,
+            0.287450909614563
+          ]
+        },
+        "footprintSize": [
+          0.1326736682259421,
+          0.16,
+          0.13348514536500253
+        ],
+        "footprintPreview": {
+          "position": [
+            4,
+            0.008,
+            10.4
+          ],
+          "color": 8692914,
+          "opacity": 0.08
+        },
+        "groundError": 0,
+        "meshes": 1,
+        "skinnedMeshes": 0,
+        "skeletonIds": []
+      },
+      {
+        "id": "dress-copper-coin-b4ebbb",
+        "assetId": "copper-coin-b4ebbb",
+        "position": [
+          7,
+          0,
+          6
+        ],
+        "size": [
+          0.11999999999999922,
+          0.11412678275928695,
+          0.022825357260449763
+        ],
+        "worldBounds": {
+          "min": [
+            6.94,
+            0,
+            5.988587321369775
+          ],
+          "max": [
+            7.06,
+            0.11412678275928695,
+            6.011412678630225
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.03154386579990387,
+            -6.938893903907228e-18,
+            -0.006000000052154064
+          ],
+          "max": [
+            0.03154386579990387,
+            0.05999999865889549,
+            0.006000000052154064
+          ],
+          "size": [
+            0.06308773159980774,
+            0.0599999986588955,
+            0.012000000104308128
+          ]
+        },
+        "footprintSize": [
+          0.12,
+          0.11412678275928695,
+          0.02282535726044973
+        ],
+        "footprintPreview": {
+          "position": [
+            7,
+            0.008,
+            6
+          ],
+          "color": 8692914,
+          "opacity": 0.08
+        },
+        "groundError": 0,
+        "meshes": 1,
+        "skinnedMeshes": 0,
+        "skeletonIds": []
+      },
+      {
+        "id": "dress-giant-yard-skeleton-770f04",
+        "assetId": "giant-yard-skeleton-770f04",
+        "position": [
+          10,
+          0,
+          6
+        ],
+        "size": [
+          0.39996729299628164,
+          0.85,
+          0.2957134786447302
+        ],
+        "worldBounds": {
+          "min": [
+            9.80001635350186,
+            0,
+            5.852143260677635
+          ],
+          "max": [
+            10.199983646498142,
+            0.85,
+            6.147856739322365
+          ]
+        },
+        "sourceBounds": {
+          "min": [
+            -0.699999988079071,
+            0,
+            -0.625
+          ],
+          "max": [
+            1.038324236869812,
+            3.6942410469055176,
+            0.6602198481559753
+          ],
+          "size": [
+            1.738324224948883,
+            3.6942410469055176,
+            1.2852198481559753
+          ]
+        },
+        "footprintSize": [
+          0.3999672929962819,
+          0.85,
+          0.2957134786447298
+        ],
+        "footprintPreview": {
+          "position": [
+            10,
+            0.008,
+            6
+          ],
+          "color": 8692914,
+          "opacity": 0.08
+        },
+        "groundError": 0,
+        "meshes": 2,
+        "skinnedMeshes": 0,
+        "skeletonIds": []
+      }
+    ]
+  },
+  "expectedCat": {
+    "min": [
+      1.1224983995443605,
+      0,
+      0.725
+    ],
+    "max": [
+      1.2775016004556399,
+      0.38587019844952875,
+      1.275
+    ],
+    "center": [
+      1.2000000000000002,
+      0,
+      1
+    ],
+    "size": [
+      0.15500320091127945,
+      0.38587019844952875,
+      0.55
+    ]
+  },
+  "afterPageReload": [
+    {
+      "id": "dress-arched-black-cat-407cf6",
+      "assetId": "arched-black-cat-407cf6",
+      "position": [
+        1.2000000000000002,
+        0,
+        1
+      ],
+      "size": [
+        0.1550032009112794,
+        0.38587019844952875,
+        0.5499999999999999
+      ],
+      "worldBounds": {
+        "min": [
+          1.1224983637815737,
+          -2.0816681918516838e-17,
+          0.725
+        ],
+        "max": [
+          1.2775015646928531,
+          0.38587019844952875,
+          1.275
+        ]
+      },
+      "sourceBounds": {
+        "min": [
+          -0.07241999999401703,
+          -1.5199184411063271e-9,
+          -0.25696888905763626
+        ],
+        "max": [
+          0.07241999999401703,
+          0.36056958162567343,
+          0.25696888464689255
+        ],
+        "size": [
+          0.14483999998803407,
+          0.36056958314559184,
+          0.5139377737045288
+        ]
+      },
+      "footprintSize": [
+        0.15500320091127945,
+        0.38587019844952875,
+        0.55
+      ],
+      "footprintPreview": {
+        "position": [
+          1.2000000000000002,
+          0.008,
+          1
+        ],
+        "color": 6349055,
+        "opacity": 0.18
+      },
+      "groundError": 2.0816681918516838e-17,
+      "meshes": 1,
+      "skinnedMeshes": 1,
+      "skeletonIds": [
+        "51dddf6d-8373-439a-bf07-a3c74c038beb"
+      ]
+    },
+    {
+      "id": "dress-bubbling-tripod-cauldron-124e15",
+      "assetId": "bubbling-tripod-cauldron-124e15",
+      "position": [
+        4,
+        0,
+        1
+      ],
+      "size": [
+        0.5500000000000003,
+        0.526369035745763,
+        0.4816794726579491
+      ],
+      "worldBounds": {
+        "min": [
+          3.725,
+          0,
+          0.7591602636710254
+        ],
+        "max": [
+          4.275,
+          0.526369035745763,
+          1.2408397363289745
+        ]
+      },
+      "sourceBounds": {
+        "min": [
+          -0.6783062219619751,
+          -1.734723475976807e-18,
+          -0.7745802998542786
+        ],
+        "max": [
+          0.6783062219619751,
+          1.2983250617980957,
+          0.4135149121284485
+        ],
+        "size": [
+          1.3566124439239502,
+          1.2983250617980957,
+          1.188095211982727
+        ]
+      },
+      "footprintSize": [
+        0.55,
+        0.526369035745763,
+        0.48167947265794914
+      ],
+      "footprintPreview": {
+        "position": [
+          4,
+          0.008,
+          1
+        ],
+        "color": 8692914,
+        "opacity": 0.08
+      },
+      "groundError": 0,
+      "meshes": 8,
+      "skinnedMeshes": 0,
+      "skeletonIds": []
+    },
+    {
+      "id": "dress-carved-headstone-09d9f8",
+      "assetId": "carved-headstone-09d9f8",
+      "position": [
+        7,
+        0,
+        1
+      ],
+      "size": [
+        0.3789934432626012,
+        0.55,
+        0.19438677120899772
+      ],
+      "worldBounds": {
+        "min": [
+          6.810503278368699,
+          0,
+          0.9028066143955011
+        ],
+        "max": [
+          7.189496721631301,
+          0.55,
+          1.0971933856044989
+        ]
+      },
+      "sourceBounds": {
+        "min": [
+          -0.36000001430511475,
+          0,
+          -0.18000000715255737
+        ],
+        "max": [
+          0.36000001430511475,
+          1.0448729991912842,
+          0.18928997218608856
+        ],
+        "size": [
+          0.7200000286102295,
+          1.0448729991912842,
+          0.36928997933864594
+        ]
+      },
+      "footprintSize": [
+        0.37899344326260154,
+        0.55,
+        0.1943867712089976
+      ],
+      "footprintPreview": {
+        "position": [
+          7,
+          0.008,
+          1
+        ],
+        "color": 8692914,
+        "opacity": 0.08
+      },
+      "groundError": 0,
+      "meshes": 1,
+      "skinnedMeshes": 0,
+      "skeletonIds": []
+    },
+    {
+      "id": "dress-cemetery-lantern-post-fed352",
+      "assetId": "cemetery-lantern-post-fed352",
+      "position": [
+        10,
+        0,
+        1
+      ],
+      "size": [
+        0.14173077795985378,
+        0.55,
+        0.08461538897992604
+      ],
+      "worldBounds": {
+        "min": [
+          9.929134611020073,
+          0,
+          0.9576923055100369
+        ],
+        "max": [
+          10.070865388979927,
+          0.55,
+          1.042307694489963
+        ]
+      },
+      "sourceBounds": {
+        "min": [
+          -0.33500000834465027,
+          0,
+          -0.20000000298023224
+        ],
+        "max": [
+          0.33500000834465027,
+          2.5999999046325684,
+          0.20000000298023224
+        ],
+        "size": [
+          0.6700000166893005,
+          2.5999999046325684,
+          0.4000000059604645
+        ]
+      },
+      "footprintSize": [
+        0.14173077795985214,
+        0.55,
+        0.08461538897992607
+      ],
+      "footprintPreview": {
+        "position": [
+          10,
+          0.008,
+          1
+        ],
+        "color": 8692914,
+        "opacity": 0.08
+      },
+      "groundError": 0,
+      "meshes": 2,
+      "skinnedMeshes": 0,
+      "skeletonIds": []
+    },
+    {
+      "id": "dress-coffin-prop-d62082",
+      "assetId": "coffin-prop-d62082",
+      "position": [
+        1,
+        0,
+        10.4
+      ],
+      "size": [
+        0.5999999999999999,
+        0.1918388402174439,
+        0.23667051076353474
+      ],
+      "worldBounds": {
+        "min": [
+          0.7,
+          0,
+          10.281664744618233
+        ],
+        "max": [
+          1.2999999999999998,
+          0.1918388402174439,
+          10.518335255381768
+        ]
+      },
+      "sourceBounds": {
+        "min": [
+          -0.9680000218907501,
+          0,
+          -0.3818284273147583
+        ],
+        "max": [
+          0.9679999947547913,
+          0.6189999964237214,
+          0.3818284273147583
+        ],
+        "size": [
+          1.9360000166455413,
+          0.6189999964237214,
+          0.7636568546295166
+        ]
+      },
+      "footprintSize": [
+        0.6,
+        0.19183884021744393,
+        0.23667051076353365
+      ],
+      "footprintPreview": {
+        "position": [
+          1,
+          0.008,
+          10.4
+        ],
+        "color": 8692914,
+        "opacity": 0.08
+      },
+      "groundError": 0,
+      "meshes": 2,
+      "skinnedMeshes": 0,
+      "skeletonIds": []
+    },
+    {
+      "id": "dress-coin-pouch-be4dd8",
+      "assetId": "coin-pouch-be4dd8",
+      "position": [
+        4,
+        0,
+        10.4
+      ],
+      "size": [
+        0.13267366822594218,
+        0.16,
+        0.1334851453650039
+      ],
+      "worldBounds": {
+        "min": [
+          3.933663165887029,
+          0,
+          10.333257427317498
+        ],
+        "max": [
+          4.066336834112971,
+          0.16,
+          10.466742572682502
+        ]
+      },
+      "sourceBounds": {
+        "min": [
+          -0.14285172522068024,
+          0,
+          -0.1437254548072815
+        ],
+        "max": [
+          0.14285172522068024,
+          0.3445487916469574,
+          0.1437254548072815
+        ],
+        "size": [
+          0.2857034504413605,
+          0.3445487916469574,
+          0.287450909614563
+        ]
+      },
+      "footprintSize": [
+        0.1326736682259421,
+        0.16,
+        0.13348514536500253
+      ],
+      "footprintPreview": {
+        "position": [
+          4,
+          0.008,
+          10.4
+        ],
+        "color": 8692914,
+        "opacity": 0.08
+      },
+      "groundError": 0,
+      "meshes": 1,
+      "skinnedMeshes": 0,
+      "skeletonIds": []
+    },
+    {
+      "id": "dress-copper-coin-b4ebbb",
+      "assetId": "copper-coin-b4ebbb",
+      "position": [
+        7,
+        0,
+        6
+      ],
+      "size": [
+        0.11999999999999922,
+        0.11412678275928695,
+        0.022825357260449763
+      ],
+      "worldBounds": {
+        "min": [
+          6.94,
+          0,
+          5.988587321369775
+        ],
+        "max": [
+          7.06,
+          0.11412678275928695,
+          6.011412678630225
+        ]
+      },
+      "sourceBounds": {
+        "min": [
+          -0.03154386579990387,
+          -6.938893903907228e-18,
+          -0.006000000052154064
+        ],
+        "max": [
+          0.03154386579990387,
+          0.05999999865889549,
+          0.006000000052154064
+        ],
+        "size": [
+          0.06308773159980774,
+          0.0599999986588955,
+          0.012000000104308128
+        ]
+      },
+      "footprintSize": [
+        0.12,
+        0.11412678275928695,
+        0.02282535726044973
+      ],
+      "footprintPreview": {
+        "position": [
+          7,
+          0.008,
+          6
+        ],
+        "color": 8692914,
+        "opacity": 0.08
+      },
+      "groundError": 0,
+      "meshes": 1,
+      "skinnedMeshes": 0,
+      "skeletonIds": []
+    },
+    {
+      "id": "dress-giant-yard-skeleton-770f04",
+      "assetId": "giant-yard-skeleton-770f04",
+      "position": [
+        10,
+        0,
+        6
+      ],
+      "size": [
+        0.39996729299628164,
+        0.85,
+        0.2957134786447302
+      ],
+      "worldBounds": {
+        "min": [
+          9.80001635350186,
+          0,
+          5.852143260677635
+        ],
+        "max": [
+          10.199983646498142,
+          0.85,
+          6.147856739322365
+        ]
+      },
+      "sourceBounds": {
+        "min": [
+          -0.699999988079071,
+          0,
+          -0.625
+        ],
+        "max": [
+          1.038324236869812,
+          3.6942410469055176,
+          0.6602198481559753
+        ],
+        "size": [
+          1.738324224948883,
+          3.6942410469055176,
+          1.2852198481559753
+        ]
+      },
+      "footprintSize": [
+        0.3999672929962819,
+        0.85,
+        0.2957134786447298
+      ],
+      "footprintPreview": {
+        "position": [
+          10,
+          0.008,
+          6
+        ],
+        "color": 8692914,
+        "opacity": 0.08
+      },
+      "groundError": 0,
+      "meshes": 2,
+      "skinnedMeshes": 0,
+      "skeletonIds": []
+    }
+  ],
+  "confirmed": true,
+  "finishedAt": "2026-11-20T02:34:42.634Z",
+  "cleanup": true
+}

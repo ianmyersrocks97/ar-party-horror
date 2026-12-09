@@ -1,0 +1,35 @@
+{
+  "at": "2026-11-22",
+  "task": "P009 Therapist actual trusted phase-boundary consumer design contract; existing Sol read-only source/runtime review while root repairs I010.",
+  "recommendations": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"P009 Therapist actual trusted phase-boundary consumer design contract; existing Sol read-only source/runtime review while root repairs I010.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching (no match)\",\n    \"latencyMs\": 0.2636999972164631,\n    \"throughput\": \"3792 routes/s\"\n  },\n  \"matchedPattern\": \"no-match-default\",\n  \"matched\": false,\n  \"reason\": \"no-match-default\",\n  \"note\": \"No keyword or learned pattern matched.\",\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"devops-task\",\n      \"score\": 0.1\n    },\n    {\n      \"pattern\": \"security-task\",\n      \"score\": 0.09\n    },\n    {\n      \"pattern\": \"refactor-task\",\n      \"score\": 0.09\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"coder\",\n    \"confidence\": 0.3,\n    \"reason\": \"Nothing matched; default suggestion only. No keyword or learned pattern matched.\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"researcher\",\n      \"confidence\": 0.2,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.1,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": null,\n    \"estimatedDuration\": \"30-60 min\",\n    \"complexity\": \"medium\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"coder\",\n      \"researcher\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"sonnet\",\n  \"confidence\": 0.9093298463558229,\n  \"uncertainty\": 0,\n  \"complexity\": 0.40581344537815117,\n  \"reasoning\": \"Complexity: 41% | High-complexity indicators: design | Confidence: 91% | Model: sonnet - Balanced capability and cost | Cost: 0.2x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"opus\",\n      \"score\": 0.6087201680672267\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.18837310924369766\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 100.80000013113022,\n  \"costMultiplier\": 0.2,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "actual": {
+    "worker": "/root/sol_contracts",
+    "model": "gpt-6.1-sol",
+    "fallback": "Reuse existing explicitly authorized idle Sol worker with source/API expertise. Weak/default router is advisory; no new provider or spend."
+  }
+}

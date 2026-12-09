@@ -1,0 +1,22 @@
+[
+  {
+    "line": 1081,
+    "text": "| 91. Faith Leader | **Pastoral Care** — hold on a teammate for 3s to restore +10 Sanity to them (you counsel them through the fear). | **Pastoral Care** — hold on a teammate for 3s to restore +20 Sanity to them. | **Pastoral Care** — hold on a teammate for 3s to restore +30 Sanity and clear one fear or curse on them. | A Sanity healer with hands, not items: the Faith Leader is the party's walking medicine cabinet for fear. |",
+    "sha256": "73bf77df239d2fbfea5aff8e7aacf4df99920006356dd4f676f34efb941bb7ae"
+  },
+  {
+    "line": 1194,
+    "text": "34. **Faith Leader generic label:** #91 covers Pastor / Priest / Rabbi / Imam as one generic profession. Confirm one shared passive is right, or split it by faith (would need 4 separate passives).",
+    "sha256": "c08c98a2fd3a9722c60afe4abe6ced26783b4e42fa8f7a2038e9a7e3e112dcea"
+  },
+  {
+    "line": 1197,
+    "text": "37. **All 300 passives USER-LOCKED 2026-11-10 (approved, conditional on no movement/player-speed buffs — verified, see lock 38).** Karen's base purse passive was already user-locked. The CEO structure is REPLACED (see §61 note 2026-11-10) — the old salary-list version no longer stands.",
+    "sha256": "193cef08ad5aca4d3ab0b1dff2dd66774a71f4b4baa6355ab649d00779ec506c"
+  },
+  {
+    "line": 1198,
+    "text": "38. **Movement-speed ban conversions (2026-11-09, user-locked):** Barista, Mailman, Actor, Foster Parent converted to item-use speed — see combat file §14 conversion table. Delivery Driver Shortcut reviewed and kept (a node jump, not a speed buff); its silent-move question stays open (see lock 18). Base channel times, interrupt rules, and use-speed stacking are DRAFT in combat file §6.5. **VERIFICATION 2026-11-10 (approval condition checked):** grep across all 300 passives for move/speed/sprint/walk/faster/slower/quick found NO passive that buffs movement or player speed. Delivery Driver Shortcut and Plumber vent travel are node jumps (instant relocation), not speed buffs — already reviewed and kept (combat §14). Basement Boy \"Sanity drain slower\" is a Sanity-drain rate; Nurse \"recovers faster\" is a recovery rate; dodge bonuses (Physical Therapist, Gamer, Roofer) are dodge chance, not movement. No conversions were needed — the condition is met.",
+    "sha256": "3521be51f809a2bef003d888bdd9ff301624bc1e4f41c8bf92741c7bb246255e"
+  }
+]

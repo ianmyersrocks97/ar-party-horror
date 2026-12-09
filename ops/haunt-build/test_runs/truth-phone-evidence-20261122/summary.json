@@ -1,0 +1,123 @@
+{
+  "command": [
+    "node",
+    "ops/haunt-build/run-checks.cjs",
+    "truth-commit-phone",
+    "node",
+    "--test",
+    "gameplay-dev/minotaur-scene/sandbox/content/truth-reveal.browser.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse.browser.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-information.browser.test.cjs"
+  ],
+  "exitCode": 0,
+  "files": [
+    {
+      "path": "ops/haunt-build/test_runs/browser-truth-reveal/minotaur-room-a-hint.png",
+      "beforeSha256": "5ee065fd0d9cca93444de32e7c3db841b55abf79fb9bd99071da56f9a3056874",
+      "currentSha256": "73a9ac6840c309143fcb34218dc9c0c51b99a0e427961a921a4830f48767ae90",
+      "restored": true
+    },
+    {
+      "path": "ops/haunt-build/test_runs/browser-truth-reveal/minotaur-room-a-next-node.png",
+      "beforeSha256": "c759d11cf603b16d8650891d8a874c3ff4795831eeaf3a7c577c950ad3444a8e",
+      "currentSha256": "c759d11cf603b16d8650891d8a874c3ff4795831eeaf3a7c577c950ad3444a8e",
+      "restored": true
+    },
+    {
+      "path": "ops/haunt-build/test_runs/browser-truth-reveal/minotaur-room-b-hint.png",
+      "beforeSha256": "5ee065fd0d9cca93444de32e7c3db841b55abf79fb9bd99071da56f9a3056874",
+      "currentSha256": "5ee065fd0d9cca93444de32e7c3db841b55abf79fb9bd99071da56f9a3056874",
+      "restored": true
+    },
+    {
+      "path": "ops/haunt-build/test_runs/browser-truth-reveal/minotaur-room-b-next-node.png",
+      "beforeSha256": "c759d11cf603b16d8650891d8a874c3ff4795831eeaf3a7c577c950ad3444a8e",
+      "currentSha256": "c759d11cf603b16d8650891d8a874c3ff4795831eeaf3a7c577c950ad3444a8e",
+      "restored": true
+    },
+    {
+      "path": "ops/haunt-build/test_runs/browser-truth-reveal/terra-browser.tap",
+      "beforeSha256": "4155ecec9c9c4e224c517670a2611fde2ae7c4ead94d7c16c55cfb5e29de9771",
+      "currentSha256": "4155ecec9c9c4e224c517670a2611fde2ae7c4ead94d7c16c55cfb5e29de9771",
+      "restored": true
+    },
+    {
+      "path": "ops/haunt-build/test_runs/browser-cleanse/minotaur-room-a-after-glow.png",
+      "beforeSha256": "2c66e9265dc2bcfb948415e1152ad23a43895578588b0dc5565971047ee1a82d",
+      "currentSha256": "ed849940a8c6287ba03e0f53d6756ec8cf54378e28c16384737bb93d2093b86e",
+      "restored": true
+    },
+    {
+      "path": "ops/haunt-build/test_runs/browser-cleanse/minotaur-room-a-before-glow.png",
+      "beforeSha256": "797b3d537157ad8ed8161fde67a32ec1b736b39311500354e10bb7522e438c77",
+      "currentSha256": "e6b028a9249604f22ccfb688ba350753a109511913ac0fab7566a57ac445baba",
+      "restored": true
+    },
+    {
+      "path": "ops/haunt-build/test_runs/browser-cleanse/minotaur-room-a-controls.png",
+      "beforeSha256": "806d6b8fbb3fbc121b3d98e8b99f838530b15b538052175850d3fd250c0df8b1",
+      "currentSha256": "806d6b8fbb3fbc121b3d98e8b99f838530b15b538052175850d3fd250c0df8b1",
+      "restored": true
+    },
+    {
+      "path": "ops/haunt-build/test_runs/browser-cleanse/minotaur-room-a-glow.png",
+      "beforeSha256": "093a32ff81817a87a8f0e470a7dc5ff75ebe7cf3d954fa77bde7b345a5b543c5",
+      "currentSha256": "76b0ae7fff37841829be71fb1affa5c9f563b0d192464330025722bc946955b6",
+      "restored": true
+    },
+    {
+      "path": "ops/haunt-build/test_runs/browser-cleanse/minotaur-room-b-after-glow.png",
+      "beforeSha256": "b4ae8e16bacd1196d2f2d97e5617cd7fc7f32bf62f0317fef19615648ec48f22",
+      "currentSha256": "505dc96a9f13b4e670baec2ad9a13438c41d760cbba106b1f2ad7cc482c2fc33",
+      "restored": true
+    },
+    {
+      "path": "ops/haunt-build/test_runs/browser-cleanse/minotaur-room-b-before-glow.png",
+      "beforeSha256": "bba428383293e1cd14b07f1429c7f474cb96a0269e55072e2ab67b0720b14666",
+      "currentSha256": "c766260b50fafc9a8c3e803e28700acb39b98796bd2c20b1294712d322af2e09",
+      "restored": true
+    },
+    {
+      "path": "ops/haunt-build/test_runs/browser-cleanse/minotaur-room-b-controls.png",
+      "beforeSha256": "173555f33b748f7b05a42506f077c56ece9513e808e7319d0c7220a8cabb807b",
+      "currentSha256": "173555f33b748f7b05a42506f077c56ece9513e808e7319d0c7220a8cabb807b",
+      "restored": true
+    },
+    {
+      "path": "ops/haunt-build/test_runs/browser-cleanse/minotaur-room-b-glow.png",
+      "beforeSha256": "7690e537c345b6abdbb0e0919727883d80ce5ed58be5fe73b5a70a93a12c5016",
+      "currentSha256": "1cf7c44a76237380587f0a63f743ace230fddde6c9dd64026c482a9ce2e917ae",
+      "restored": true
+    },
+    {
+      "path": "ops/haunt-build/test_runs/browser-cleanse/terra-browser.tap",
+      "beforeSha256": "92fd97036027aff5d47ca743cfe241b4908fd3dfb6ca26795a97b0fa7472ec86",
+      "currentSha256": "92fd97036027aff5d47ca743cfe241b4908fd3dfb6ca26795a97b0fa7472ec86",
+      "restored": true
+    },
+    {
+      "path": "ops/haunt-build/test_runs/browser-information/minotaur-room-a-librarian.png",
+      "beforeSha256": "80148e41c91110c35e1d7778f8524d527f0711e9eaf6d3fcc1e9bebaf324eb4e",
+      "currentSha256": "80148e41c91110c35e1d7778f8524d527f0711e9eaf6d3fcc1e9bebaf324eb4e",
+      "restored": true
+    },
+    {
+      "path": "ops/haunt-build/test_runs/browser-information/minotaur-room-a-retail.png",
+      "beforeSha256": "5a2cc59f781d6ce1ea9f24cee043736b3dcd3d2577e0e5f04cb3922eeeafaeb9",
+      "currentSha256": "5a2cc59f781d6ce1ea9f24cee043736b3dcd3d2577e0e5f04cb3922eeeafaeb9",
+      "restored": true
+    },
+    {
+      "path": "ops/haunt-build/test_runs/browser-information/minotaur-room-b-librarian.png",
+      "beforeSha256": "ada20ed0a4ba4644604f2b62961b17ead2994d137e745518b996c51eaff81653",
+      "currentSha256": "ada20ed0a4ba4644604f2b62961b17ead2994d137e745518b996c51eaff81653",
+      "restored": true
+    },
+    {
+      "path": "ops/haunt-build/test_runs/browser-information/minotaur-room-b-retail.png",
+      "beforeSha256": "fa2c98a1784e07562a342fc899c0a3ccac84e484be645d6552ec033ae5ffc6f3",
+      "currentSha256": "fa2c98a1784e07562a342fc899c0a3ccac84e484be645d6552ec033ae5ffc6f3",
+      "restored": true
+    }
+  ]
+}

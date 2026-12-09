@@ -1,0 +1,38 @@
+[
+    {
+        "Path":  "D:\\AR-Party-Horror\\gameplay-dev\\pc-video-map-plan-20261116\\coding-baseline-20261116\\src\\audit.ts",
+        "Hash":  "FBA1A36CD24DD39F03AC74C05DE6DA6C94B60CD574A426566AB803EC9DAFF485"
+    },
+    {
+        "Path":  "D:\\AR-Party-Horror\\gameplay-dev\\pc-video-map-plan-20261116\\coding-baseline-20261116\\src\\database.ts",
+        "Hash":  "DE6FAC8D6C5D0BDDB4418C731EC84886C6281C7CB205B02F48E7E322928A48EA"
+    },
+    {
+        "Path":  "D:\\AR-Party-Horror\\gameplay-dev\\pc-video-map-plan-20261116\\coding-baseline-20261116\\src\\events.ts",
+        "Hash":  "210DF7F37213757F5944E5AABBD4BC8190B7E5B28D935BE61BBE8DE61294FC68"
+    },
+    {
+        "Path":  "D:\\AR-Party-Horror\\gameplay-dev\\pc-video-map-plan-20261116\\coding-baseline-20261116\\src\\machine.ts",
+        "Hash":  "5DBF2F58FCF30BCEF1A374B78E6A4B3353F8783295B215679113368066650BB8"
+    },
+    {
+        "Path":  "D:\\AR-Party-Horror\\gameplay-dev\\pc-video-map-plan-20261116\\coding-baseline-20261116\\src\\machine.ts.bak",
+        "Hash":  "4638156925D172B7997EDF9178B0078BEFA51C99BA2C40F796FAA7EC0F61C350"
+    },
+    {
+        "Path":  "D:\\AR-Party-Horror\\gameplay-dev\\pc-video-map-plan-20261116\\coding-baseline-20261116\\src\\rooms.ts",
+        "Hash":  "C81D6F92D7C150B4DB8E3B198F92A772BA61CAFC196994343A8D0CA728A97D39"
+    },
+    {
+        "Path":  "D:\\AR-Party-Horror\\gameplay-dev\\pc-video-map-plan-20261116\\coding-baseline-20261116\\src\\server.ts",
+        "Hash":  "99CB6AAD7D65D07D007FF582C5F17AEF9D4B9E8C890B3FEC06D7E0A9929D08EE"
+    },
+    {
+        "Path":  "D:\\AR-Party-Horror\\gameplay-dev\\pc-video-map-plan-20261116\\coding-baseline-20261116\\src\\socket.ts",
+        "Hash":  "38EF77AB1124F65E522D9D4EA1428871622E56CB6DDCAA8BC4400CD8C78432F5"
+    },
+    {
+        "Path":  "D:\\AR-Party-Horror\\gameplay-dev\\pc-video-map-plan-20261116\\coding-baseline-20261116\\src\\views.ts",
+        "Hash":  "64BB329CBEBD34ACD6EF7A573F471EECDB9BAB456A0B97D933979F48FCAA2435"
+    }
+]

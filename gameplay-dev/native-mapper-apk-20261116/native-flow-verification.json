@@ -1,0 +1,10 @@
+{
+  "scope": "Unity Editor native flow with actual PC GPU reconstruction and official example MP4; Android picker/device not verified",
+  "androidPickerVerified": false,
+  "connected": true,
+  "downloadBytes": 87231864,
+  "nativeMeshCount": 12,
+  "nativeVertexCount": 2217350,
+  "visibleMapPixels": 19002,
+  "pass": true
+}

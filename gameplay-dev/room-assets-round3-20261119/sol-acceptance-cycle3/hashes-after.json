@@ -1,0 +1,700 @@
+{
+  "at": "2026-11-20T03:26:05.920Z",
+  "root": "D:\\AR-Party-Horror",
+  "source": [
+    {
+      "path": "gameplay-dev/minotaur-scene/PREPARED.md",
+      "sha256": "ddcdfbceac44cd6a418c834bb78f71e9f4ef1171519ddc67480b93037cd1931a",
+      "bytes": 5147,
+      "live": "ddcdfbceac44cd6a418c834bb78f71e9f4ef1171519ddc67480b93037cd1931a",
+      "snapshot": "ddcdfbceac44cd6a418c834bb78f71e9f4ef1171519ddc67480b93037cd1931a"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/app.mjs",
+      "sha256": "2b4cdd920b3233d2f10d0b8cb412e6da772738710bd84dda7d95e99b98dbcfe9",
+      "bytes": 22063,
+      "live": "2b4cdd920b3233d2f10d0b8cb412e6da772738710bd84dda7d95e99b98dbcfe9",
+      "snapshot": "2b4cdd920b3233d2f10d0b8cb412e6da772738710bd84dda7d95e99b98dbcfe9"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/budget.mjs",
+      "sha256": "50881404e692a5292b77f3de396beb0040d746ea6add0055ec2cff0a114fa7a9",
+      "bytes": 1567,
+      "live": "50881404e692a5292b77f3de396beb0040d746ea6add0055ec2cff0a114fa7a9",
+      "snapshot": "50881404e692a5292b77f3de396beb0040d746ea6add0055ec2cff0a114fa7a9"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/catalog-api.test.cjs",
+      "sha256": "1ab3b989435c33f863b86fc0cf05a48f12d490acf8c0181ccd8b1b38ec7024d9",
+      "bytes": 13835,
+      "live": "1ab3b989435c33f863b86fc0cf05a48f12d490acf8c0181ccd8b1b38ec7024d9",
+      "snapshot": "1ab3b989435c33f863b86fc0cf05a48f12d490acf8c0181ccd8b1b38ec7024d9"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/catalog.private.json",
+      "sha256": "c9c2659a0585a1cf184e34527fe3b0de492a58b9a3ec6985d047876a0337729f",
+      "bytes": 1020697,
+      "live": "c9c2659a0585a1cf184e34527fe3b0de492a58b9a3ec6985d047876a0337729f",
+      "snapshot": "c9c2659a0585a1cf184e34527fe3b0de492a58b9a3ec6985d047876a0337729f"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/client.mjs",
+      "sha256": "fae8e59c84ddbbf137b45b5eb63e39188a8869fa54a1dd887644e6e4797f2cd3",
+      "bytes": 28374,
+      "live": "fae8e59c84ddbbf137b45b5eb63e39188a8869fa54a1dd887644e6e4797f2cd3",
+      "snapshot": "fae8e59c84ddbbf137b45b5eb63e39188a8869fa54a1dd887644e6e4797f2cd3"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/cycle3.browser.test.cjs",
+      "sha256": "bccd27f8670832d67989b8f6df5210228ba0dde07e08c7564e3faa738f819df1",
+      "bytes": 13903,
+      "live": "bccd27f8670832d67989b8f6df5210228ba0dde07e08c7564e3faa738f819df1",
+      "snapshot": "bccd27f8670832d67989b8f6df5210228ba0dde07e08c7564e3faa738f819df1"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/dressing.browser.test.cjs",
+      "sha256": "8545987343dfaf154bcccbdc72c6d7da2f46b473b8a59283aba8ab3e397174b8",
+      "bytes": 81161,
+      "live": "8545987343dfaf154bcccbdc72c6d7da2f46b473b8a59283aba8ab3e397174b8",
+      "snapshot": "8545987343dfaf154bcccbdc72c6d7da2f46b473b8a59283aba8ab3e397174b8"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/generate-registry.cjs",
+      "sha256": "2178ef1b90d1b3c5a21cb502e75d4565e0cd73a233beb22b8249492b191c8753",
+      "bytes": 6441,
+      "live": "2178ef1b90d1b3c5a21cb502e75d4565e0cd73a233beb22b8249492b191c8753",
+      "snapshot": "2178ef1b90d1b3c5a21cb502e75d4565e0cd73a233beb22b8249492b191c8753"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/manifest.json",
+      "sha256": "66470b0bc7c4ef9f83360edacdc966c21bfd499b228028bce68012fdf27f5a3a",
+      "bytes": 7899,
+      "live": "66470b0bc7c4ef9f83360edacdc966c21bfd499b228028bce68012fdf27f5a3a",
+      "snapshot": "66470b0bc7c4ef9f83360edacdc966c21bfd499b228028bce68012fdf27f5a3a"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/placement-api.test.cjs",
+      "sha256": "ff5223545a1fc87a1394c00b4764b731fff3ea5650ebfb00468b4396d103d47e",
+      "bytes": 14014,
+      "live": "ff5223545a1fc87a1394c00b4764b731fff3ea5650ebfb00468b4396d103d47e",
+      "snapshot": "ff5223545a1fc87a1394c00b4764b731fff3ea5650ebfb00468b4396d103d47e"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/scheduler.test.cjs",
+      "sha256": "26c85269f347a9cc3790be398ca5e34889db43634bfdf360b07c6665ec82aa32",
+      "bytes": 2664,
+      "live": "26c85269f347a9cc3790be398ca5e34889db43634bfdf360b07c6665ec82aa32",
+      "snapshot": "26c85269f347a9cc3790be398ca5e34889db43634bfdf360b07c6665ec82aa32"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/storage.cjs",
+      "sha256": "9fb2ada2199e4d3f77ea1ed7c281adb2b6c1953c9f015c6d7ffb6720d94b1557",
+      "bytes": 11191,
+      "live": "9fb2ada2199e4d3f77ea1ed7c281adb2b6c1953c9f015c6d7ffb6720d94b1557",
+      "snapshot": "9fb2ada2199e4d3f77ea1ed7c281adb2b6c1953c9f015c6d7ffb6720d94b1557"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/index.html",
+      "sha256": "7edd7f9f75b297f87f22368d805205d50010d40d507736fd60efea45c2d7ca3b",
+      "bytes": 4768,
+      "live": "7edd7f9f75b297f87f22368d805205d50010d40d507736fd60efea45c2d7ca3b",
+      "snapshot": "7edd7f9f75b297f87f22368d805205d50010d40d507736fd60efea45c2d7ca3b"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs",
+      "sha256": "69c72e3d78c1686754d8c62e2a6a54633e63e3c83252f0a2621eda40e079a51c",
+      "bytes": 12570,
+      "live": "69c72e3d78c1686754d8c62e2a6a54633e63e3c83252f0a2621eda40e079a51c",
+      "snapshot": "69c72e3d78c1686754d8c62e2a6a54633e63e3c83252f0a2621eda40e079a51c"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/style.css",
+      "sha256": "8f19ce1c465cb8ac640024c061666d82767f95f7ed64823fd58fef3c1072295c",
+      "bytes": 2678,
+      "live": "8f19ce1c465cb8ac640024c061666d82767f95f7ed64823fd58fef3c1072295c",
+      "snapshot": "8f19ce1c465cb8ac640024c061666d82767f95f7ed64823fd58fef3c1072295c"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/server.cjs",
+      "sha256": "a2743c6bd2c629d3ed56a44b9835c1a307eef12ca06966ea3fc0edc5b11f90f1",
+      "bytes": 11991,
+      "live": "a2743c6bd2c629d3ed56a44b9835c1a307eef12ca06966ea3fc0edc5b11f90f1",
+      "snapshot": "a2743c6bd2c629d3ed56a44b9835c1a307eef12ca06966ea3fc0edc5b11f90f1"
+    }
+  ],
+  "protectedFiles": [
+    {
+      "path": "gameplay-dev/asset-lab/assets/arched-black-cat-407cf6.glb",
+      "sha256": "8575f4549ed84e8845a0613c3be34f5e442499f7c13f1e411ade4231d086d52f",
+      "live": "8575f4549ed84e8845a0613c3be34f5e442499f7c13f1e411ade4231d086d52f"
+    },
+    {
+      "path": "gameplay-dev/asset-lab/assets/bubbling-tripod-cauldron-124e15.glb",
+      "sha256": "0f49f9189b2bc706a66926ee910a83539629826e2d2e0cc42e71d0ff8a4e1c6d",
+      "live": "0f49f9189b2bc706a66926ee910a83539629826e2d2e0cc42e71d0ff8a4e1c6d"
+    },
+    {
+      "path": "gameplay-dev/asset-lab/assets/carved-headstone-09d9f8.glb",
+      "sha256": "c507ee1b5548890d842710a22c4e47c90a16ad62ae825a4ad9305072722cd759",
+      "live": "c507ee1b5548890d842710a22c4e47c90a16ad62ae825a4ad9305072722cd759"
+    },
+    {
+      "path": "gameplay-dev/asset-lab/assets/cemetery-lantern-post-fed352.glb",
+      "sha256": "c48e6e4a6263bd81e7e493ee1db5c6329035c60ba31d30acd2ab5414efe2ab0e",
+      "live": "c48e6e4a6263bd81e7e493ee1db5c6329035c60ba31d30acd2ab5414efe2ab0e"
+    },
+    {
+      "path": "gameplay-dev/asset-lab/assets/coffin-prop-d62082.glb",
+      "sha256": "b9959a5ee2015f5c13e8e08fd9af147cb3c316af1a7e71e636f9b7255f3d8c2c",
+      "live": "b9959a5ee2015f5c13e8e08fd9af147cb3c316af1a7e71e636f9b7255f3d8c2c"
+    },
+    {
+      "path": "gameplay-dev/asset-lab/assets/coin-pouch-be4dd8.glb",
+      "sha256": "8bd02ec5da5353d98d0d972dfd34aae85964ed251252e4082f7d984b0cd67c10",
+      "live": "8bd02ec5da5353d98d0d972dfd34aae85964ed251252e4082f7d984b0cd67c10"
+    },
+    {
+      "path": "gameplay-dev/asset-lab/assets/copper-coin-b4ebbb.glb",
+      "sha256": "57fb6d16e5b38e44ab6d05d2f13952031fbe1a161072f4aa8cadbbba04b40857",
+      "live": "57fb6d16e5b38e44ab6d05d2f13952031fbe1a161072f4aa8cadbbba04b40857"
+    },
+    {
+      "path": "gameplay-dev/asset-lab/assets/giant-yard-skeleton-770f04.glb",
+      "sha256": "dd402d5903bae913df036e10a9f26b0b76571603535f667c859d27d1793aef6d",
+      "live": "dd402d5903bae913df036e10a9f26b0b76571603535f667c859d27d1793aef6d"
+    },
+    {
+      "path": "gameplay-dev/asset-lab/vendor/three/build/three.module.js",
+      "sha256": "0a3368c165eea773490aec7b77c22de70e3eac288503409256fdbf4d12578416",
+      "live": "0a3368c165eea773490aec7b77c22de70e3eac288503409256fdbf4d12578416"
+    },
+    {
+      "path": "gameplay-dev/asset-lab/vendor/three/examples/jsm/controls/OrbitControls.js",
+      "sha256": "80efaadea4f8a636a65fb0bd08bfef62f3d93a0bb94e2e7500f23176c5c07f4e",
+      "live": "80efaadea4f8a636a65fb0bd08bfef62f3d93a0bb94e2e7500f23176c5c07f4e"
+    },
+    {
+      "path": "gameplay-dev/asset-lab/vendor/three/examples/jsm/loaders/GLTFLoader.js",
+      "sha256": "6f1719dcc6a179d30273dfb0de07a8c898a7981f7b08e600b446387f5967371f",
+      "live": "6f1719dcc6a179d30273dfb0de07a8c898a7981f7b08e600b446387f5967371f"
+    },
+    {
+      "path": "gameplay-dev/asset-lab/vendor/three/examples/jsm/utils/BufferGeometryUtils.js",
+      "sha256": "c25b7930e570e9ec56173cd3b866ec8d2e10016630db3937efb439daf1cedbf6",
+      "live": "c25b7930e570e9ec56173cd3b866ec8d2e10016630db3937efb439daf1cedbf6"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/index.html",
+      "sha256": "ca0244948b060e52862e5cf745186234395bfddb5a7ea97a74e1a54e9537d09e",
+      "live": "ca0244948b060e52862e5cf745186234395bfddb5a7ea97a74e1a54e9537d09e"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/README.md",
+      "sha256": "af28eb42782c5e91e5ceac2c1ab210411422105db1726d7ca0ee0c598bef16f0",
+      "live": "af28eb42782c5e91e5ceac2c1ab210411422105db1726d7ca0ee0c598bef16f0"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/app.mjs",
+      "sha256": "c18e30cebd0b0e8ec3d7ecc22e4e966919746c3b207a43f01d09bf6b675fd7b2",
+      "live": "c18e30cebd0b0e8ec3d7ecc22e4e966919746c3b207a43f01d09bf6b675fd7b2"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/browser.test.cjs",
+      "sha256": "d53b721c015830c9518ec37fe6b93e844d80f4dbd8016c64c2bd589b6c15abb3",
+      "live": "d53b721c015830c9518ec37fe6b93e844d80f4dbd8016c64c2bd589b6c15abb3"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/browser.test.cjs",
+      "sha256": "acb86e6fc6a6239cdff9e7cf352f1981f2cbd3b762114f22b54266011ccc72f4",
+      "live": "acb86e6fc6a6239cdff9e7cf352f1981f2cbd3b762114f22b54266011ccc72f4"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs",
+      "sha256": "5c58787a0bd2410ebd818979dfc0524d1bbca47df1ed688264d05d6b237e371d",
+      "live": "5c58787a0bd2410ebd818979dfc0524d1bbca47df1ed688264d05d6b237e371d"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs",
+      "sha256": "14163938d2d148760ebff7b4d8b914b8474cf3dbcb48f1829fd56c9bdf977948",
+      "live": "14163938d2d148760ebff7b4d8b914b8474cf3dbcb48f1829fd56c9bdf977948"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/repair.test.cjs",
+      "sha256": "ce7f2895564e3e997b909c40b91dfdd17dbd8bdc395ddd17916a8d116041da86",
+      "live": "ce7f2895564e3e997b909c40b91dfdd17dbd8bdc395ddd17916a8d116041da86"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs",
+      "sha256": "09814113ce9ddc348e27050b301beff7a4001905f3af797f909d8b904fcbd13c",
+      "live": "09814113ce9ddc348e27050b301beff7a4001905f3af797f909d8b904fcbd13c"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs",
+      "sha256": "fd313cf6aeed5b2725e417ff9e48b56702d153d58bfb380a8f291e254cf7be55",
+      "live": "fd313cf6aeed5b2725e417ff9e48b56702d153d58bfb380a8f291e254cf7be55"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs",
+      "sha256": "978ffa8626a1178196d42285c9ce632274161baa7a5a4bbe24b663526bc4415e",
+      "live": "978ffa8626a1178196d42285c9ce632274161baa7a5a4bbe24b663526bc4415e"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs",
+      "sha256": "af418e95b28e297c0efc2d03a8af3cb0916fea34680a99bbc8882ef41328643f",
+      "live": "af418e95b28e297c0efc2d03a8af3cb0916fea34680a99bbc8882ef41328643f"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/contract.cjs",
+      "sha256": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+      "live": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/contract.mjs",
+      "sha256": "4cebe04d30fe6c02abfd6dd97d95c211af9334e5281e461008038adde852836d",
+      "live": "4cebe04d30fe6c02abfd6dd97d95c211af9334e5281e461008038adde852836d"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/contract.test.cjs",
+      "sha256": "5219bb125340ad3cd5816332f00ba8af36ed2d43c41f188424e8691d5f27ebfc",
+      "live": "5219bb125340ad3cd5816332f00ba8af36ed2d43c41f188424e8691d5f27ebfc"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/http.test.cjs",
+      "sha256": "80191c677f62b54dfafb1e09672d399ddfbb32b4c2e89efb1741f0bf8683c354",
+      "live": "80191c677f62b54dfafb1e09672d399ddfbb32b4c2e89efb1741f0bf8683c354"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/index.html",
+      "sha256": "4d67b2f4ad67cf12f2a43d5e4e29a2d1b6a9ad1b59669bf8b353419fc5cf812a",
+      "live": "4d67b2f4ad67cf12f2a43d5e4e29a2d1b6a9ad1b59669bf8b353419fc5cf812a"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/portability.test.cjs",
+      "sha256": "0de7e08c30c59fe2aa7904ed5f409f2acb3d1af73083c2dd3c37ef787cb04395",
+      "live": "0de7e08c30c59fe2aa7904ed5f409f2acb3d1af73083c2dd3c37ef787cb04395"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/storage.cjs",
+      "sha256": "d5311f0e17c4855ec5b4ac139a60fd1a9e2b2f118bb6f650531af6f2f6a0b647",
+      "live": "d5311f0e17c4855ec5b4ac139a60fd1a9e2b2f118bb6f650531af6f2f6a0b647"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/storage.test.cjs",
+      "sha256": "c11b4b50d93dbfb5fdce43efe7ebbe77d09af6c88abb847c2310f7b0485be3a1",
+      "live": "c11b4b50d93dbfb5fdce43efe7ebbe77d09af6c88abb847c2310f7b0485be3a1"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/style.css",
+      "sha256": "609c745972eb6d3932f23dcf0380dc4a045df33fa6ab23dafa7a8f20930df77d",
+      "live": "609c745972eb6d3932f23dcf0380dc4a045df33fa6ab23dafa7a8f20930df77d"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/terra-cycle1.test.cjs",
+      "sha256": "232390391e33db62319ac6bfa5acbfa9f2a11038490c8ad4d94e941896cb4213",
+      "live": "232390391e33db62319ac6bfa5acbfa9f2a11038490c8ad4d94e941896cb4213"
+    },
+    {
+      "path": "gameplay-dev/minotaur/browser-safety.test.js",
+      "sha256": "1691fa51c818c041c9860511a8769f1a86417d5499cdcd9c5f79e62ecc5d0ea0",
+      "live": "1691fa51c818c041c9860511a8769f1a86417d5499cdcd9c5f79e62ecc5d0ea0"
+    },
+    {
+      "path": "gameplay-dev/minotaur/engine.js",
+      "sha256": "dc26a96a1752dc142068105e9a50507770ccf06c79a1f33310939f10cc2afd11",
+      "live": "dc26a96a1752dc142068105e9a50507770ccf06c79a1f33310939f10cc2afd11"
+    },
+    {
+      "path": "gameplay-dev/minotaur/engine.test.js",
+      "sha256": "21b86c206d06c76b7753c60d34e4ef6799ed43991b9e52176ee5617a1253c985",
+      "live": "21b86c206d06c76b7753c60d34e4ef6799ed43991b9e52176ee5617a1253c985"
+    },
+    {
+      "path": "gameplay-dev/minotaur/fixture.js",
+      "sha256": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+      "live": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e"
+    },
+    {
+      "path": "gameplay-dev/minotaur/hold-protocol.test.js",
+      "sha256": "52c864509a55c196eab8bbff67cc9df887fbf8e8f00ca2624b936eba6e3c67e8",
+      "live": "52c864509a55c196eab8bbff67cc9df887fbf8e8f00ca2624b936eba6e3c67e8"
+    },
+    {
+      "path": "gameplay-dev/minotaur/qualify.cjs",
+      "sha256": "bce998c1d6c0312d7c7e9d896129480c06878af60bfb7e19534920908e43b482",
+      "live": "bce998c1d6c0312d7c7e9d896129480c06878af60bfb7e19534920908e43b482"
+    },
+    {
+      "path": "gameplay-dev/minotaur/server.js",
+      "sha256": "5f85c6165e5881164ae4e7937ea49c410469944e45b4c3c7465d474e9d5498c2",
+      "live": "5f85c6165e5881164ae4e7937ea49c410469944e45b4c3c7465d474e9d5498c2"
+    },
+    {
+      "path": "gameplay-dev/minotaur/transport.test.js",
+      "sha256": "0b37dca8276ab824567e8a944c624b528c378fcaf48cde96bb5b4e2a279c1169",
+      "live": "0b37dca8276ab824567e8a944c624b528c378fcaf48cde96bb5b4e2a279c1169"
+    },
+    {
+      "path": "host/src/audit.ts",
+      "sha256": "a910127e3d665e642bf3a1621de168e01558e9d4d87432649f20ab29a35fe63a",
+      "live": "a910127e3d665e642bf3a1621de168e01558e9d4d87432649f20ab29a35fe63a"
+    },
+    {
+      "path": "host/src/capture-store.ts",
+      "sha256": "be5f836a1fe8e9733bff15db7991018ee45bede2b6e537efb6d5ffd790bba540",
+      "live": "be5f836a1fe8e9733bff15db7991018ee45bede2b6e537efb6d5ffd790bba540"
+    },
+    {
+      "path": "host/src/database.ts",
+      "sha256": "ecbc8e8c965e508ab7a66385aab79883585d73edd4301aabcc537daf1dfb3eb9",
+      "live": "ecbc8e8c965e508ab7a66385aab79883585d73edd4301aabcc537daf1dfb3eb9"
+    },
+    {
+      "path": "host/src/desktop-pages.ts",
+      "sha256": "691b76c406cac6c87d98e18a4dd9e8abb4289a1793b4eb98faad697d6bd0523e",
+      "live": "691b76c406cac6c87d98e18a4dd9e8abb4289a1793b4eb98faad697d6bd0523e"
+    },
+    {
+      "path": "host/src/desktop-routes.ts",
+      "sha256": "3492c146f9a5520e953a2c7139b53550b470a97966b5035ee8ead0cf2ec86250",
+      "live": "3492c146f9a5520e953a2c7139b53550b470a97966b5035ee8ead0cf2ec86250"
+    },
+    {
+      "path": "host/src/events.ts",
+      "sha256": "74f15e0bdcca6b7393ff590dd4bc6077164afe74b1c8782e1619e1c83aa76e08",
+      "live": "74f15e0bdcca6b7393ff590dd4bc6077164afe74b1c8782e1619e1c83aa76e08"
+    },
+    {
+      "path": "host/src/location-alignment.ts",
+      "sha256": "ad47888f44ab3d9b7198a8397bdfdb4ef12d196891551394c4aa8f154e58aa23",
+      "live": "ad47888f44ab3d9b7198a8397bdfdb4ef12d196891551394c4aa8f154e58aa23"
+    },
+    {
+      "path": "host/src/location-routes.ts",
+      "sha256": "64cc1def4c3c50039072caf3ac22ec169bb9627fb2e41ef4ebb74f5924a34bab",
+      "live": "64cc1def4c3c50039072caf3ac22ec169bb9627fb2e41ef4ebb74f5924a34bab"
+    },
+    {
+      "path": "host/src/location-runtime.ts",
+      "sha256": "c94577248719107abe978c7e00bb3b8761db051d0acb0fb1ebf5d5c9590c4fcb",
+      "live": "c94577248719107abe978c7e00bb3b8761db051d0acb0fb1ebf5d5c9590c4fcb"
+    },
+    {
+      "path": "host/src/machine.ts",
+      "sha256": "4051813ad1441eec947274120713482eba69855a35752a7b008078a76182aba0",
+      "live": "4051813ad1441eec947274120713482eba69855a35752a7b008078a76182aba0"
+    },
+    {
+      "path": "host/src/map-runner.ts",
+      "sha256": "3728f011f99dac1e13197e406eecf3ae3cb837513464cefda95b43ad0fe775a5",
+      "live": "3728f011f99dac1e13197e406eecf3ae3cb837513464cefda95b43ad0fe775a5"
+    },
+    {
+      "path": "host/src/map-viewer.ts",
+      "sha256": "89603fc9ba47203059319148b0fa5d2006d55d19776cf8393e78c385840e7f4a",
+      "live": "89603fc9ba47203059319148b0fa5d2006d55d19776cf8393e78c385840e7f4a"
+    },
+    {
+      "path": "host/src/room-anchors.ts",
+      "sha256": "97b32437aa697b801e911f3ebc58ad475927988787eb6380ed2bbaa75166fa7d",
+      "live": "97b32437aa697b801e911f3ebc58ad475927988787eb6380ed2bbaa75166fa7d"
+    },
+    {
+      "path": "host/src/room-editor.mjs",
+      "sha256": "9eb6dbe60b83b50f616306ff50f6f31cb4d5fd9e6687fbcdb9e6aea65a55ad06",
+      "live": "9eb6dbe60b83b50f616306ff50f6f31cb4d5fd9e6687fbcdb9e6aea65a55ad06"
+    },
+    {
+      "path": "host/src/room-frame.ts",
+      "sha256": "dab2d409ba32a9e0efe0cf3b36c97e8dfe1ae75e209dc71abe7341d1e9a8731b",
+      "live": "dab2d409ba32a9e0efe0cf3b36c97e8dfe1ae75e209dc71abe7341d1e9a8731b"
+    },
+    {
+      "path": "host/src/room-localizer.ts",
+      "sha256": "768f9a451a32b5f3c163002e76ea7509a607f04e4fb67f9b0857925c1c179e33",
+      "live": "768f9a451a32b5f3c163002e76ea7509a607f04e4fb67f9b0857925c1c179e33"
+    },
+    {
+      "path": "host/src/room-location-panel.mjs",
+      "sha256": "90f5c00c59ff87d32b91d9414d95499e73193fc5e491cc64034b09b1d212ec35",
+      "live": "90f5c00c59ff87d32b91d9414d95499e73193fc5e491cc64034b09b1d212ec35"
+    },
+    {
+      "path": "host/src/room-mesh-editor.mjs",
+      "sha256": "0e51d76962f102febc22565ebfc7ed62b134ab6962c6df4af347936b7f6d7208",
+      "live": "0e51d76962f102febc22565ebfc7ed62b134ab6962c6df4af347936b7f6d7208"
+    },
+    {
+      "path": "host/src/room-paint.mjs",
+      "sha256": "9f879fd1089513779f931fd6d483644eabb2e038eae4678d1a66575ec23707c1",
+      "live": "9f879fd1089513779f931fd6d483644eabb2e038eae4678d1a66575ec23707c1"
+    },
+    {
+      "path": "host/src/room-scene-routes.ts",
+      "sha256": "18f5e5ce47366323fc2432ea542de03a98246e9c93742b1ae6fcbcac5abc9a31",
+      "live": "18f5e5ce47366323fc2432ea542de03a98246e9c93742b1ae6fcbcac5abc9a31"
+    },
+    {
+      "path": "host/src/room-spatial-panel.mjs",
+      "sha256": "60c4725e37ea99457e12958302077535abf9d28b5e712c4ebc365180a68cbc71",
+      "live": "60c4725e37ea99457e12958302077535abf9d28b5e712c4ebc365180a68cbc71"
+    },
+    {
+      "path": "host/src/room-spatial.ts",
+      "sha256": "313a474d2704cd74b2272dc2740ae9c7de4eadf96a9d465b67e55ddec49df17f",
+      "live": "313a474d2704cd74b2272dc2740ae9c7de4eadf96a9d465b67e55ddec49df17f"
+    },
+    {
+      "path": "host/src/rooms.ts",
+      "sha256": "3da2dedf5f3cc21c3af7f01a988b78e54067ada94bb501ff892d028e41b4c377",
+      "live": "3da2dedf5f3cc21c3af7f01a988b78e54067ada94bb501ff892d028e41b4c377"
+    },
+    {
+      "path": "host/src/server.ts",
+      "sha256": "2697065027ca75bf600ab42f8688e83566a21229e0439b6fefc1b5b4f2b37178",
+      "live": "2697065027ca75bf600ab42f8688e83566a21229e0439b6fefc1b5b4f2b37178"
+    },
+    {
+      "path": "host/src/socket.ts",
+      "sha256": "4bd172778b178e6d98e85888a9d238dfb5522f646517d3b5d692e189b407da0f",
+      "live": "4bd172778b178e6d98e85888a9d238dfb5522f646517d3b5d692e189b407da0f"
+    },
+    {
+      "path": "host/src/views.ts",
+      "sha256": "d314adfe458915db4f54055e83e1e748ddbba82d09030d3e2c125a52fc01dc90",
+      "live": "d314adfe458915db4f54055e83e1e748ddbba82d09030d3e2c125a52fc01dc90"
+    },
+    {
+      "path": "phone/Assets/Scripts/AnchorMap.cs",
+      "sha256": "8311bf74910d3f34134e66ded3f90c63dd0dd12b7a0c4900838aa83eb8400be7",
+      "live": "8311bf74910d3f34134e66ded3f90c63dd0dd12b7a0c4900838aa83eb8400be7"
+    },
+    {
+      "path": "phone/Assets/Scripts/QRJoin.cs",
+      "sha256": "2f809f742a45803874defc767b5631ffdeddc951f3c6db9b45ba919f8f4679b9",
+      "live": "2f809f742a45803874defc767b5631ffdeddc951f3c6db9b45ba919f8f4679b9"
+    },
+    {
+      "path": "phone/Assets/Scripts/Runtime/LobbyController.cs",
+      "sha256": "563980eba7befd445007bd9b8146483a29a4959fcbdff1fdbdbaad2eb94f5cc2",
+      "live": "563980eba7befd445007bd9b8146483a29a4959fcbdff1fdbdbaad2eb94f5cc2"
+    },
+    {
+      "path": "phone/Assets/Scripts/Runtime/Phase1Bootstrap.cs",
+      "sha256": "68dbad353253c50e2b302e8b8041702abae5e513ed496062750cbe8d2542c21e",
+      "live": "68dbad353253c50e2b302e8b8041702abae5e513ed496062750cbe8d2542c21e"
+    },
+    {
+      "path": "phone/Assets/Scripts/Runtime/Phase1Flow.cs",
+      "sha256": "09b2e00b67805e2b602f31d51a82e84a9b306687c3d5c42d08496d715940e180",
+      "live": "09b2e00b67805e2b602f31d51a82e84a9b306687c3d5c42d08496d715940e180"
+    },
+    {
+      "path": "phone/Assets/Scripts/Runtime/PlayController.cs",
+      "sha256": "6d32a3439bf739391323b9a929f96afaba2da86d7f93004d5cdbdcc30d528e02",
+      "live": "6d32a3439bf739391323b9a929f96afaba2da86d7f93004d5cdbdcc30d528e02"
+    },
+    {
+      "path": "phone/Assets/Scripts/Runtime/RoomGameLocation.cs",
+      "sha256": "d93e6324b7711ff0d53bc46b9a532ea599ff5249a954f2de4e09a0cfa96cd6cb",
+      "live": "d93e6324b7711ff0d53bc46b9a532ea599ff5249a954f2de4e09a0cfa96cd6cb"
+    },
+    {
+      "path": "phone/Assets/Scripts/Runtime/RoomLocationTracker.cs",
+      "sha256": "03adfeb9f9a6ce9ee07366079c74b8393b390b62eee46b34ddc5b0a88abdc7ca",
+      "live": "03adfeb9f9a6ce9ee07366079c74b8393b390b62eee46b34ddc5b0a88abdc7ca"
+    },
+    {
+      "path": "phone/Assets/Scripts/Runtime/RoomMapViewer.cs",
+      "sha256": "3e49b5536474a6721bfb290b7cda80dbe6dfdb08aaaf89f3ac24cfa7f9f92918",
+      "live": "3e49b5536474a6721bfb290b7cda80dbe6dfdb08aaaf89f3ac24cfa7f9f92918"
+    },
+    {
+      "path": "phone/Assets/Scripts/Runtime/RoomMapperBootstrap.cs",
+      "sha256": "b20b983e829513e8386310a338465e3c680c187387c1f213f2857f73cf6a53a0",
+      "live": "b20b983e829513e8386310a338465e3c680c187387c1f213f2857f73cf6a53a0"
+    },
+    {
+      "path": "phone/Assets/Scripts/Runtime/RoomMapperFlow.cs",
+      "sha256": "6f39d859d1afac0e992c38bd8d9119889de3beb8c96faae8b67801a7a8daa9f4",
+      "live": "6f39d859d1afac0e992c38bd8d9119889de3beb8c96faae8b67801a7a8daa9f4"
+    },
+    {
+      "path": "phone/Assets/Scripts/Runtime/RoomTrackedScan.cs",
+      "sha256": "76e98ca126c14d931b768fa5a1f7c438d944cd1620e0b6b7818f2c2200946d2b",
+      "live": "76e98ca126c14d931b768fa5a1f7c438d944cd1620e0b6b7818f2c2200946d2b"
+    },
+    {
+      "path": "phone/Assets/Scripts/Runtime/ScanController.cs",
+      "sha256": "9b1d7d5f8e7a635c408d1e76f2d3490fe5942a1698e2fcb85289cf833322fccb",
+      "live": "9b1d7d5f8e7a635c408d1e76f2d3490fe5942a1698e2fcb85289cf833322fccb"
+    },
+    {
+      "path": "phone/Assets/Scripts/SocketClient.cs",
+      "sha256": "377ee231938c533ce217d3bc53f6a5b44569249e90a0d058fb5cb6fc57800b85",
+      "live": "377ee231938c533ce217d3bc53f6a5b44569249e90a0d058fb5cb6fc57800b85"
+    },
+    {
+      "path": "reconstruction/full_pass.py",
+      "sha256": "e5d60f4ba43b9cf7bfa58e01794191fec281cc49c5a089fc2637d6f8e8d869dc",
+      "live": "e5d60f4ba43b9cf7bfa58e01794191fec281cc49c5a089fc2637d6f8e8d869dc"
+    },
+    {
+      "path": "reconstruction/full_pass_depth.py",
+      "sha256": "86409d48da1f6922a783e47a0b40c08a82d76a780da9e7d490cd5779e75803b5",
+      "live": "86409d48da1f6922a783e47a0b40c08a82d76a780da9e7d490cd5779e75803b5"
+    },
+    {
+      "path": "reconstruction/full_pass_sfm.py",
+      "sha256": "3b923c18f0df1ac4ec8574a355d7fa7107fd70a31bd21b72dd93d7ff6f120687",
+      "live": "3b923c18f0df1ac4ec8574a355d7fa7107fd70a31bd21b72dd93d7ff6f120687"
+    },
+    {
+      "path": "reconstruction/localize_room.py",
+      "sha256": "87c5af2ef176e1eca52487e5564e5d4439483e0bacd9555212bff3b8f00986de",
+      "live": "87c5af2ef176e1eca52487e5564e5d4439483e0bacd9555212bff3b8f00986de"
+    },
+    {
+      "path": "reconstruction/reconstruct.py",
+      "sha256": "2bb0cb641dcdec9e0936e5058571d4b21234e23f82a5c330019e4a91a6619249",
+      "live": "2bb0cb641dcdec9e0936e5058571d4b21234e23f82a5c330019e4a91a6619249"
+    },
+    {
+      "path": "reconstruction/room_cameras.py",
+      "sha256": "9becc56db4422ad2e23627224e551e5c5b43397cf1b3286c665a6032851daa82",
+      "live": "9becc56db4422ad2e23627224e551e5c5b43397cf1b3286c665a6032851daa82"
+    },
+    {
+      "path": "reconstruction/room_mesh.py",
+      "sha256": "08981010d974a68e920e0494b5fcd170364126854c46f9a322fbffd30df5ac19",
+      "live": "08981010d974a68e920e0494b5fcd170364126854c46f9a322fbffd30df5ac19"
+    },
+    {
+      "path": "reconstruction/room_objects.py",
+      "sha256": "ac818088c2c7a13cacc2ed3e5334614a4ef5021c1403429c03fea9e75545b947",
+      "live": "ac818088c2c7a13cacc2ed3e5334614a4ef5021c1403429c03fea9e75545b947"
+    },
+    {
+      "path": "reconstruction/room_package.py",
+      "sha256": "015e2cb9e03af41fa8157dd778fb26d64f76009a4d79e38440db5f2236006ee2",
+      "live": "015e2cb9e03af41fa8157dd778fb26d64f76009a4d79e38440db5f2236006ee2"
+    },
+    {
+      "path": "reconstruction/room_poses.py",
+      "sha256": "369e2501f644c0cb716ba2df04f0e1d5de2a462fa905da06d92011eea0f4a400",
+      "live": "369e2501f644c0cb716ba2df04f0e1d5de2a462fa905da06d92011eea0f4a400"
+    },
+    {
+      "path": "reconstruction/room_scene.py",
+      "sha256": "0eea0d648e3fb2c186150ae10950369dd110312b39d00dbf033a8ad45bb02db6",
+      "live": "0eea0d648e3fb2c186150ae10950369dd110312b39d00dbf033a8ad45bb02db6"
+    },
+    {
+      "path": "reconstruction/test_benchmark_room.py",
+      "sha256": "4ef6008c3693d64afd2f8838deabf7a335f9927175b6a96a6b9aec1328aac36a",
+      "live": "4ef6008c3693d64afd2f8838deabf7a335f9927175b6a96a6b9aec1328aac36a"
+    },
+    {
+      "path": "reconstruction/test_full_pass.py",
+      "sha256": "752db760ee7ffbbc33791aba23d3b0bdfdf19580281a141645ed1273c1e988ad",
+      "live": "752db760ee7ffbbc33791aba23d3b0bdfdf19580281a141645ed1273c1e988ad"
+    },
+    {
+      "path": "reconstruction/test_room_intrinsics.py",
+      "sha256": "4b4a326b86df2c6f30b9db43d9f625aa30ecccc376e2c093ccf194283d3c173f",
+      "live": "4b4a326b86df2c6f30b9db43d9f625aa30ecccc376e2c093ccf194283d3c173f"
+    },
+    {
+      "path": "reconstruction/test_room_localizer.py",
+      "sha256": "e6bf8de81bef17abfac1c1a3b9bb652109e80e65c7e8656c05a3128ebd95cd7a",
+      "live": "e6bf8de81bef17abfac1c1a3b9bb652109e80e65c7e8656c05a3128ebd95cd7a"
+    },
+    {
+      "path": "reconstruction/test_room_materials.py",
+      "sha256": "c3d7e789186a5a1c7466310a825a9d0fb00d21ce3f86f5e208e39d9e8abce151",
+      "live": "c3d7e789186a5a1c7466310a825a9d0fb00d21ce3f86f5e208e39d9e8abce151"
+    },
+    {
+      "path": "reconstruction/test_room_mesh.py",
+      "sha256": "ae01b0dbaff87fb91cdef626359a8018ef6cc3952dc631a0e00effb8ff7cef4b",
+      "live": "ae01b0dbaff87fb91cdef626359a8018ef6cc3952dc631a0e00effb8ff7cef4b"
+    },
+    {
+      "path": "reconstruction/test_room_package.py",
+      "sha256": "488a3eaf9527c8ac360bd69f145dc339faef6e0d99e513de04d25c89977f8216",
+      "live": "488a3eaf9527c8ac360bd69f145dc339faef6e0d99e513de04d25c89977f8216"
+    },
+    {
+      "path": "reconstruction/test_room_packaging.py",
+      "sha256": "3e12e6c011025b623bca9a079eb441d9f05d1caec4c91152123c5297fce2dc29",
+      "live": "3e12e6c011025b623bca9a079eb441d9f05d1caec4c91152123c5297fce2dc29"
+    },
+    {
+      "path": "reconstruction/test_tracked_scan.py",
+      "sha256": "8403b158f40d05f1d132b2cf2eefc0a79a31a545676e4b1e21eae18ad72978dd",
+      "live": "8403b158f40d05f1d132b2cf2eefc0a79a31a545676e4b1e21eae18ad72978dd"
+    },
+    {
+      "path": "reconstruction/tools/benchmark_room.py",
+      "sha256": "35372f4138ba69871323e5aeae06e31be464fe74eeb504f0f1b95516e299f6d9",
+      "live": "35372f4138ba69871323e5aeae06e31be464fe74eeb504f0f1b95516e299f6d9"
+    },
+    {
+      "path": "reconstruction/tools/upstream_room_baseline.py",
+      "sha256": "d57e58887b6697937702b62a9b434a8331b212d05ce2b89cc97e8776bc0f2544",
+      "live": "d57e58887b6697937702b62a9b434a8331b212d05ce2b89cc97e8776bc0f2544"
+    },
+    {
+      "path": "reconstruction/tracked_scan.py",
+      "sha256": "bb17123e676659961810efde0a8b710edab5ad87a99a325006022bfcc2311aea",
+      "live": "bb17123e676659961810efde0a8b710edab5ad87a99a325006022bfcc2311aea"
+    },
+    {
+      "path": "reconstruction/verify_room_scene.py",
+      "sha256": "cbc9fd12bd5b90602be60d293deb81a02242861ceb5dc49cdb978c7f5d491fac",
+      "live": "cbc9fd12bd5b90602be60d293deb81a02242861ceb5dc49cdb978c7f5d491fac"
+    },
+    {
+      "path": "reconstruction/video_frames.py",
+      "sha256": "7593a0da9b026b85ca1bb24a1efde64867993a9e2f67abfb009e32832efb1e6d",
+      "live": "7593a0da9b026b85ca1bb24a1efde64867993a9e2f67abfb009e32832efb1e6d"
+    }
+  ],
+  "inputFiles": [
+    {
+      "path": "SOL-SPEC.md",
+      "sha256": "b384b8ba49189297bc10f36be4643590f5ecc01f9b4d8ff7e0237a7ae35eff50",
+      "live": "b384b8ba49189297bc10f36be4643590f5ecc01f9b4d8ff7e0237a7ae35eff50"
+    },
+    {
+      "path": "CONTRACT.md",
+      "sha256": "921bcaa77a81af6222a941c170238a873fd24259403774cac079502ad993e6de",
+      "live": "921bcaa77a81af6222a941c170238a873fd24259403774cac079502ad993e6de"
+    },
+    {
+      "path": "RECOVERY-AMENDMENT.md",
+      "sha256": "946a466f99397d7504e0e221392da8fcbf8332bea490d3ff55149d6abf5ac689",
+      "live": "946a466f99397d7504e0e221392da8fcbf8332bea490d3ff55149d6abf5ac689"
+    },
+    {
+      "path": "inventory/local-library.json",
+      "sha256": "7a1ce1e5396a6d2f40f060936b15e29b937d9fc8b75e43638dd5b317b7c03417",
+      "live": "7a1ce1e5396a6d2f40f060936b15e29b937d9fc8b75e43638dd5b317b7c03417"
+    },
+    {
+      "path": "library-preflight.json",
+      "sha256": "aa283b32dba2e99522db37ce981a581253ed05c91504cb0771473c629dfdfbbd",
+      "live": "aa283b32dba2e99522db37ce981a581253ed05c91504cb0771473c629dfdfbbd"
+    },
+    {
+      "path": "measure-library.cjs",
+      "sha256": "929e36df01b1b78ff0b5f96ca43eb0bd87425934c2d298d6503091034fb9ab39",
+      "live": "929e36df01b1b78ff0b5f96ca43eb0bd87425934c2d298d6503091034fb9ab39"
+    },
+    {
+      "path": "TEST-OWNERSHIP.md",
+      "sha256": "0bccaa438b339acee2a6809061b3ce60425a7f2597f693267fe74704c2e0e7ec",
+      "live": "0bccaa438b339acee2a6809061b3ce60425a7f2597f693267fe74704c2e0e7ec"
+    }
+  ],
+  "passed": true
+}

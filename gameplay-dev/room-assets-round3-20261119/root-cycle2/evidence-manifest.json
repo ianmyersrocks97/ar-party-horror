@@ -1,0 +1,22 @@
+[
+  {
+    "path": "repair-evidence/apply-copy-fix.py",
+    "bytes": 1303,
+    "sha256": "bb8f6dd03a466e5506d3b193de31d6f88c5979cfeaf8d1c50497b088ac7e84a5"
+  },
+  {
+    "path": "repair-evidence/browser-run.json",
+    "bytes": 346,
+    "sha256": "89116b01fb5a375ab70a174caa6b8009dc7311ac8cd44d51857c486e91fe81ef"
+  },
+  {
+    "path": "repair-evidence/browser.tap",
+    "bytes": 8859,
+    "sha256": "8be13750367974b93c46e0f008cecc6e71cb55c35288b88e3238c9a825e5c109"
+  },
+  {
+    "path": "repair-evidence/report.md",
+    "bytes": 2868,
+    "sha256": "a50623bb017dab54039d267273e23d406a1f4ec15d34f9f994cdf70b6b1ef3e2"
+  }
+]

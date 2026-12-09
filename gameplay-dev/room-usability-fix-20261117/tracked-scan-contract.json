@@ -1,0 +1,30 @@
+{
+  "schema": "haunt-tracked-scan/v1",
+  "mime": "application/vnd.haunt.tracked-scan+zip",
+  "archive": "ZIP with scan.json, rgb/0000.jpg and depth/0000.f32 for each frame",
+  "limits": {"minFrames": 8, "maxFrames": 64, "maxUncompressedBytes": 268435456, "maxRgbDimension": 960, "maxDepthDimension": 640, "maxTimestampDeltaSeconds": 0.05, "minimumBaselineMeters": 0.4},
+  "scanJson": {
+    "schema": "haunt-tracked-scan/v1",
+    "units": "meters",
+    "coordinateSystem": "right-handed-y-up",
+    "cameraConvention": "opencv",
+    "source": "arcore-environment-depth",
+    "up": [0, 1, 0],
+    "worldToGlb": [[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]],
+    "physicalPhoneQualified": false,
+    "frames": [{
+      "rgb": "rgb/0000.jpg", "width": 640, "height": 480,
+      "depth": "depth/0000.f32", "depthWidth": 160, "depthHeight": 120,
+      "intrinsics": [500,0,320,0,500,240,0,0,1],
+      "depthIntrinsics": [125,0,80,0,125,60,0,0,1],
+      "worldFromCamera": [-1,0,0,0,0,-1,0,0,0,0,1,0,0,0,0,1],
+      "cameraTimestampSeconds": 1.0, "depthTimestampSeconds": 1.0,
+      "trackingState": "tracking"
+    }]
+  },
+  "depthEncoding": "little-endian float32 meters, tightly packed top-down rows in raw CPU camera sensor orientation; zero means unavailable",
+  "rgbEncoding": "JPEG in raw CPU camera sensor orientation, no display crop/rotation; copy the tested MirrorX -> Texture2D -> EncodeToJPG path in RoomLocationTracker",
+  "poseConversion": "worldFromCamera = Scale(-1,1,1) * Unity AR camera.localToWorldMatrix * Scale(1,-1,1); flatten row-major",
+  "depthIntrinsics": "Scale RGB camera intrinsics independently by depthWidth/rgbWidth and depthHeight/rgbHeight; RGB intrinsics already scaled to saved JPEG resolution",
+  "qualification": "Tracked SDK measurements are metric estimates. Compile, synthetic fixtures and Editor renders do not establish real-phone geometric accuracy. Abort scan on tracking loss or pause; never append a new tracking origin to the same scan."
+}

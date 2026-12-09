@@ -1,0 +1,85 @@
+{
+    "name":  "haunt-continuation-20261121",
+    "at":  "2026-11-21T19:53:03.1791401Z",
+    "base":  "haunt-expansion-20261120",
+    "branch":  "master",
+    "baseCommit":  "4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76",
+    "contentTests":  177,
+    "files":  [
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/app.mjs",
+                      "bytes":  25952,
+                      "sha256":  "ceeeb55010218817f7ab5af721578070c6484e8d8247828de231ddf5e0acd77d"
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/burn-haunt.browser.test.cjs",
+                      "bytes":  9079,
+                      "sha256":  "1db9a6edfecc182363de64dd733ce1e18a419697e78ec8d9275327f237fc7c6c"
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/burn-haunt.test.cjs",
+                      "bytes":  7760,
+                      "sha256":  "c0c7e989025ec37ea5c375881a77d9b060f67c9c6567f6c1e0666f32133bfacb"
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs",
+                      "bytes":  2468,
+                      "sha256":  "d104cef982a9174a2f4b1e3a365c94adaaa9054989d2b00f71ac63fee19e4aac"
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.browser.test.cjs",
+                      "bytes":  10332,
+                      "sha256":  "1e9969ce3cbc281e316eee5e5099465799bbc41cc82a75d7c8837310b844c476"
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs",
+                      "bytes":  7080,
+                      "sha256":  "d791d3bbb9a0e00e5dfb5cbbaac977619114e36b250f4ed96e74e0185e35421b"
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.test.cjs",
+                      "bytes":  7443,
+                      "sha256":  "5f3e812dcd1a2d2a334efbfe2de0a4625a7bbece763f43c32a1fde7e09df0204"
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs",
+                      "bytes":  9367,
+                      "sha256":  "a87b59b75f4c9c3a50db65a6ebd341cdd20ff59191a73b9a6405690cd5dd2de6"
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/index.html",
+                      "bytes":  5219,
+                      "sha256":  "6899e57ab991eac9aa40e2f609d79bc734d208afc4f72fdb925bb636ec9a7837"
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs",
+                      "bytes":  18860,
+                      "sha256":  "caa3ba099b0f1c9fc3ebf0f6aff6fec9b5a1486d8479271c40019d5bae35aaa5"
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs",
+                      "bytes":  13280,
+                      "sha256":  "b70531b9ba5f98d5bb48c2ce47340802de2188f882ffa5593fd414bbf0628c06"
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/style.css",
+                      "bytes":  3058,
+                      "sha256":  "8b9f1561e54d07140011e0deab66f58c78e76004889e31104cd7ce3fb0554968"
+                  },
+                  {
+                      "path":  "tools/haunt-dev.cjs",
+                      "bytes":  8095,
+                      "sha256":  "cc36811b9653219c19b8afe1ec54e111175bfe7339eacbc725427d58ff187a1b"
+                  },
+                  {
+                      "path":  "tools/haunt-regression.cjs",
+                      "bytes":  7743,
+                      "sha256":  "c3a0ed78fc144d141151964851fcc7ebdde82162ac079aae9571c68da09ffba4"
+                  },
+                  {
+                      "path":  "tools/haunt-source.cjs",
+                      "bytes":  1993,
+                      "sha256":  "671bca41535ff9d4bb6ddc330172a046ae0449f83b11d1623ce804bbb2abfd51"
+                  }
+              ]
+}

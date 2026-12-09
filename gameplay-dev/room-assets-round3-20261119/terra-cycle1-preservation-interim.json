@@ -1,0 +1,17 @@
+﻿{
+    "at":  "2026-11-20T01:21:20.5703611Z",
+    "kind":  "Parent interim preservation only; live owned source intentionally changing",
+    "protectedCount":  107,
+    "protectedDrift":  [
+
+                       ],
+    "inputCount":  7,
+    "inputDrift":  [
+
+                   ],
+    "lunaSnapshotCount":  15,
+    "lunaSnapshotDrift":  [
+
+                          ],
+    "passed":  true
+}

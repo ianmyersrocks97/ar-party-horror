@@ -1,0 +1,1341 @@
+{
+  "createdAt": "2026-11-19T20:36:13.030Z",
+  "method": "Local ephemeral HTTP server + existing Three.js r169 + GLTFLoader + headless Chromium WebGL; original GLB material assignments retained; green-lattice-brick is the textured exception, the other 16 have no material or image records and use loader fallback.",
+  "scope": "Seventeen selected files from Downloads root. This verifies load/render only; human visual observations are added after contact sheet inspection.",
+  "entries": [
+    {
+      "label": "VAMPIRE COUNT",
+      "name": "vampire count 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\vampire count 3d model.glb",
+      "bytes": 175100,
+      "sha256": "7c404a746cee6aa5b2065271e3e4fbb0dcf3844eb295c3568a64637e35199ddd",
+      "stable_id": "sha256:7c404a746cee6aa5b2065271e3e4fbb0dcf3844eb295c3568a64637e35199ddd",
+      "question": "Tripo candidate; requested-form review only",
+      "meta": {
+        "format": "GLB",
+        "glb_version": 2,
+        "asset": {
+          "generator": "Tripo",
+          "version": "2.0"
+        },
+        "scene_count": 1,
+        "node_count": 1,
+        "mesh_count": 1,
+        "primitive_count": 1,
+        "animation_count": 0,
+        "material_count": 0,
+        "texture_count": 0,
+        "image_count": 0,
+        "images": [],
+        "texture_total_pixels": 0,
+        "external_dependencies": [],
+        "names": [
+          "tripo_node_e879d5b0-185b-4649-b9aa-58b96d901db5"
+        ],
+        "extensions_used": [],
+        "extensions_required": [],
+        "skin_count": 0,
+        "buffer_uris": [],
+        "image_uris": [],
+        "embedded_image_count": 0
+      },
+      "threeRender": {
+        "canvasCapture": {
+          "width": 380,
+          "height": 360,
+          "webglPngDataUrlLength": 39394,
+          "readbackPngDataUrlLength": 39394,
+          "distinctSampleColors": 122,
+          "glError": 0
+        },
+        "label": "VAMPIRE COUNT",
+        "filename": "vampire count 3d model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.15380859375,
+            0,
+            -0.2279510498046875
+          ],
+          "max": [
+            0.1540069580078125,
+            0.980377197265625,
+            0.2258148193359375
+          ],
+          "size": [
+            0.3078155517578125,
+            0.980377197265625,
+            0.453765869140625
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4854,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 9605,
+          "textures": 0,
+          "geometries": 1
+        }
+      }
+    },
+    {
+      "label": "WEREWOLF",
+      "name": "werewolf 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\werewolf 3d model.glb",
+      "bytes": 171812,
+      "sha256": "3d25166a22e6a1200e24f8a278d75167d519fe6162cc3f0ff73ca5383fda9742",
+      "stable_id": "sha256:3d25166a22e6a1200e24f8a278d75167d519fe6162cc3f0ff73ca5383fda9742",
+      "question": "Tripo candidate; requested-form review only",
+      "meta": {
+        "format": "GLB",
+        "glb_version": 2,
+        "asset": {
+          "generator": "Tripo",
+          "version": "2.0"
+        },
+        "scene_count": 1,
+        "node_count": 1,
+        "mesh_count": 1,
+        "primitive_count": 1,
+        "animation_count": 0,
+        "material_count": 0,
+        "texture_count": 0,
+        "image_count": 0,
+        "images": [],
+        "texture_total_pixels": 0,
+        "external_dependencies": [],
+        "names": [
+          "tripo_node_125ac3d8-6b22-4703-bc75-152ef803d64b"
+        ],
+        "extensions_used": [],
+        "extensions_required": [],
+        "skin_count": 0,
+        "buffer_uris": [],
+        "image_uris": [],
+        "embedded_image_count": 0
+      },
+      "threeRender": {
+        "canvasCapture": {
+          "width": 380,
+          "height": 360,
+          "webglPngDataUrlLength": 45702,
+          "readbackPngDataUrlLength": 45702,
+          "distinctSampleColors": 133,
+          "glError": 0
+        },
+        "label": "WEREWOLF",
+        "filename": "werewolf 3d model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.2857666015625,
+            0,
+            -0.42730712890625
+          ],
+          "max": [
+            0.285980224609375,
+            0.980010986328125,
+            0.42779541015625
+          ],
+          "size": [
+            0.571746826171875,
+            0.980010986328125,
+            0.8551025390625
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4748,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 9483,
+          "textures": 0,
+          "geometries": 1
+        }
+      }
+    },
+    {
+      "label": "WEREWOLF ALT",
+      "name": "werewolf 3d model (1).glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\werewolf 3d model (1).glb",
+      "bytes": 174168,
+      "sha256": "ae79e83a5f18bba7a13aeb2a63c9a5649f59d3ecabc6850a0dd956fcc4c227e6",
+      "stable_id": "sha256:ae79e83a5f18bba7a13aeb2a63c9a5649f59d3ecabc6850a0dd956fcc4c227e6",
+      "question": "Tripo candidate; requested-form review only",
+      "meta": {
+        "format": "GLB",
+        "glb_version": 2,
+        "asset": {
+          "generator": "Tripo",
+          "version": "2.0"
+        },
+        "scene_count": 1,
+        "node_count": 1,
+        "mesh_count": 1,
+        "primitive_count": 1,
+        "animation_count": 0,
+        "material_count": 0,
+        "texture_count": 0,
+        "image_count": 0,
+        "images": [],
+        "texture_total_pixels": 0,
+        "external_dependencies": [],
+        "names": [
+          "tripo_node_a7ccb1dc-377f-4748-a777-e7eb00ae1fd5"
+        ],
+        "extensions_used": [],
+        "extensions_required": [],
+        "skin_count": 0,
+        "buffer_uris": [],
+        "image_uris": [],
+        "embedded_image_count": 0
+      },
+      "threeRender": {
+        "canvasCapture": {
+          "width": 380,
+          "height": 360,
+          "webglPngDataUrlLength": 52702,
+          "readbackPngDataUrlLength": 52702,
+          "distinctSampleColors": 163,
+          "glError": 0
+        },
+        "label": "WEREWOLF ALT",
+        "filename": "werewolf 3d model (1).glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.250152587890625,
+            0,
+            -0.37945556640625
+          ],
+          "max": [
+            0.2484130859375,
+            0.980804443359375,
+            0.382537841796875
+          ],
+          "size": [
+            0.498565673828125,
+            0.980804443359375,
+            0.761993408203125
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4796,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 9682,
+          "textures": 0,
+          "geometries": 1
+        }
+      }
+    },
+    {
+      "label": "VAMPIRE WEREWOLF",
+      "name": "vampire werewolf 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\vampire werewolf 3d model.glb",
+      "bytes": 171036,
+      "sha256": "da9ee06075ef3f966b3363ad698483c0c19d303d0033fcd00b1533c6efcfc8b3",
+      "stable_id": "sha256:da9ee06075ef3f966b3363ad698483c0c19d303d0033fcd00b1533c6efcfc8b3",
+      "question": "Tripo candidate; requested-form review only",
+      "meta": {
+        "format": "GLB",
+        "glb_version": 2,
+        "asset": {
+          "generator": "Tripo",
+          "version": "2.0"
+        },
+        "scene_count": 1,
+        "node_count": 1,
+        "mesh_count": 1,
+        "primitive_count": 1,
+        "animation_count": 0,
+        "material_count": 0,
+        "texture_count": 0,
+        "image_count": 0,
+        "images": [],
+        "texture_total_pixels": 0,
+        "external_dependencies": [],
+        "names": [
+          "tripo_node_90228f39-820c-414f-aea4-99b9fa47a3d1"
+        ],
+        "extensions_used": [],
+        "extensions_required": [],
+        "skin_count": 0,
+        "buffer_uris": [],
+        "image_uris": [],
+        "embedded_image_count": 0
+      },
+      "threeRender": {
+        "canvasCapture": {
+          "width": 380,
+          "height": 360,
+          "webglPngDataUrlLength": 45182,
+          "readbackPngDataUrlLength": 45182,
+          "distinctSampleColors": 141,
+          "glError": 0
+        },
+        "label": "VAMPIRE WEREWOLF",
+        "filename": "vampire werewolf 3d model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.35302734375,
+            0,
+            -0.48382568359375
+          ],
+          "max": [
+            0.352630615234375,
+            0.925048828125,
+            0.48870849609375
+          ],
+          "size": [
+            0.705657958984375,
+            0.925048828125,
+            0.9725341796875
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4732,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 9418,
+          "textures": 0,
+          "geometries": 1
+        }
+      }
+    },
+    {
+      "label": "LEVIATHAN ALT",
+      "name": "monster leviathan 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\monster leviathan 3d model.glb",
+      "bytes": 180048,
+      "sha256": "878437b30fc630489e523dbf45ee3f6f64cc2f170c86e95e8954bc38b47ccd65",
+      "stable_id": "sha256:878437b30fc630489e523dbf45ee3f6f64cc2f170c86e95e8954bc38b47ccd65",
+      "question": "Tripo candidate; requested-form review only",
+      "meta": {
+        "format": "GLB",
+        "glb_version": 2,
+        "asset": {
+          "generator": "Tripo",
+          "version": "2.0"
+        },
+        "scene_count": 1,
+        "node_count": 1,
+        "mesh_count": 1,
+        "primitive_count": 1,
+        "animation_count": 0,
+        "material_count": 0,
+        "texture_count": 0,
+        "image_count": 0,
+        "images": [],
+        "texture_total_pixels": 0,
+        "external_dependencies": [],
+        "names": [
+          "tripo_node_8f09f69a-82fd-4967-a734-9a80c9b98dee"
+        ],
+        "extensions_used": [],
+        "extensions_required": [],
+        "skin_count": 0,
+        "buffer_uris": [],
+        "image_uris": [],
+        "embedded_image_count": 0
+      },
+      "threeRender": {
+        "canvasCapture": {
+          "width": 380,
+          "height": 360,
+          "webglPngDataUrlLength": 39682,
+          "readbackPngDataUrlLength": 39682,
+          "distinctSampleColors": 111,
+          "glError": 0
+        },
+        "label": "LEVIATHAN ALT",
+        "filename": "monster leviathan 3d model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.179840087890625,
+            0,
+            -0.489410400390625
+          ],
+          "max": [
+            0.1806182861328125,
+            0.6263427734375,
+            0.49200439453125
+          ],
+          "size": [
+            0.3604583740234375,
+            0.6263427734375,
+            0.981414794921875
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4969,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 9970,
+          "textures": 0,
+          "geometries": 1
+        }
+      }
+    },
+    {
+      "label": "DEEP SEA MONSTER",
+      "name": "deep sea monster 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\deep sea monster 3d model.glb",
+      "bytes": 177808,
+      "sha256": "4c4b7403e1d518387bf95807f9b29de78c40c94b1602e2cb846c5c1a94c58e56",
+      "stable_id": "sha256:4c4b7403e1d518387bf95807f9b29de78c40c94b1602e2cb846c5c1a94c58e56",
+      "question": "Tripo candidate; requested-form review only",
+      "meta": {
+        "format": "GLB",
+        "glb_version": 2,
+        "asset": {
+          "generator": "Tripo",
+          "version": "2.0"
+        },
+        "scene_count": 1,
+        "node_count": 1,
+        "mesh_count": 1,
+        "primitive_count": 1,
+        "animation_count": 0,
+        "material_count": 0,
+        "texture_count": 0,
+        "image_count": 0,
+        "images": [],
+        "texture_total_pixels": 0,
+        "external_dependencies": [],
+        "names": [
+          "tripo_node_a91e1b5b-9d14-4802-8816-ce39877f6935"
+        ],
+        "extensions_used": [],
+        "extensions_required": [],
+        "skin_count": 0,
+        "buffer_uris": [],
+        "image_uris": [],
+        "embedded_image_count": 0
+      },
+      "threeRender": {
+        "canvasCapture": {
+          "width": 380,
+          "height": 360,
+          "webglPngDataUrlLength": 54102,
+          "readbackPngDataUrlLength": 54102,
+          "distinctSampleColors": 141,
+          "glError": 0
+        },
+        "label": "DEEP SEA MONSTER",
+        "filename": "deep sea monster 3d model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.271240234375,
+            0,
+            -0.414520263671875
+          ],
+          "max": [
+            0.26483154296875,
+            0.97760009765625,
+            0.4169921875
+          ],
+          "size": [
+            0.53607177734375,
+            0.97760009765625,
+            0.831512451171875
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4891,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 9909,
+          "textures": 0,
+          "geometries": 1
+        }
+      }
+    },
+    {
+      "label": "KRAKEN",
+      "name": "kraken monster 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\kraken monster 3d model.glb",
+      "bytes": 177400,
+      "sha256": "29ef95f8fc80dd5fa113519de4c3b9520e9c9f0a60c65e4d8e91182b99df53da",
+      "stable_id": "sha256:29ef95f8fc80dd5fa113519de4c3b9520e9c9f0a60c65e4d8e91182b99df53da",
+      "question": "Tripo candidate; requested-form review only",
+      "meta": {
+        "format": "GLB",
+        "glb_version": 2,
+        "asset": {
+          "generator": "Tripo",
+          "version": "2.0"
+        },
+        "scene_count": 1,
+        "node_count": 1,
+        "mesh_count": 1,
+        "primitive_count": 1,
+        "animation_count": 0,
+        "material_count": 0,
+        "texture_count": 0,
+        "image_count": 0,
+        "images": [],
+        "texture_total_pixels": 0,
+        "external_dependencies": [],
+        "names": [
+          "tripo_node_42322890-ffeb-4429-b147-9aca5b88a8a0"
+        ],
+        "extensions_used": [],
+        "extensions_required": [],
+        "skin_count": 0,
+        "buffer_uris": [],
+        "image_uris": [],
+        "embedded_image_count": 0
+      },
+      "threeRender": {
+        "canvasCapture": {
+          "width": 380,
+          "height": 360,
+          "webglPngDataUrlLength": 43670,
+          "readbackPngDataUrlLength": 43670,
+          "distinctSampleColors": 150,
+          "glError": 0
+        },
+        "label": "KRAKEN",
+        "filename": "kraken monster 3d model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.450653076171875,
+            0,
+            -0.490386962890625
+          ],
+          "max": [
+            0.44671630859375,
+            0.6617431640625,
+            0.492156982421875
+          ],
+          "size": [
+            0.897369384765625,
+            0.6617431640625,
+            0.9825439453125
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4901,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 9802,
+          "textures": 0,
+          "geometries": 1
+        }
+      }
+    },
+    {
+      "label": "OCTOPUS",
+      "name": "stylized+octopus+3d+model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\stylized+octopus+3d+model.glb",
+      "bytes": 7969248,
+      "sha256": "925dcf84e82fe28cd8579493eda094eb6c3815bdd553112f5dd18b554fbd2032",
+      "stable_id": "sha256:925dcf84e82fe28cd8579493eda094eb6c3815bdd553112f5dd18b554fbd2032",
+      "question": "Tripo candidate; requested-form review only",
+      "meta": {
+        "format": "GLB",
+        "glb_version": 2,
+        "asset": {
+          "generator": "Tripo",
+          "version": "2.0"
+        },
+        "scene_count": 1,
+        "node_count": 1,
+        "mesh_count": 1,
+        "primitive_count": 1,
+        "animation_count": 0,
+        "material_count": 0,
+        "texture_count": 0,
+        "image_count": 0,
+        "images": [],
+        "texture_total_pixels": 0,
+        "external_dependencies": [],
+        "names": [
+          "tripo_node_2dcff518-24cf-459f-98ee-21bca7f2f4f1"
+        ],
+        "extensions_used": [],
+        "extensions_required": [],
+        "skin_count": 0,
+        "buffer_uris": [],
+        "image_uris": [],
+        "embedded_image_count": 0
+      },
+      "threeRender": {
+        "canvasCapture": {
+          "width": 380,
+          "height": 360,
+          "webglPngDataUrlLength": 35574,
+          "readbackPngDataUrlLength": 35574,
+          "distinctSampleColors": 107,
+          "glError": 0
+        },
+        "label": "OCTOPUS",
+        "filename": "stylized+octopus+3d+model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.128875732421875,
+            0,
+            -0.35260009765625
+          ],
+          "max": [
+            0.1282501220703125,
+            0.981536865234375,
+            0.352783203125
+          ],
+          "size": [
+            0.2571258544921875,
+            0.981536865234375,
+            0.70538330078125
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 176855,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 310312,
+          "textures": 0,
+          "geometries": 1
+        }
+      }
+    },
+    {
+      "label": "GIANT SPIDER",
+      "name": "giant spider monster 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\giant spider monster 3d model.glb",
+      "bytes": 173940,
+      "sha256": "82191e55c49f24f4ab210296435ac0e0fed6bf12961857f0a91009e5afefd690",
+      "stable_id": "sha256:82191e55c49f24f4ab210296435ac0e0fed6bf12961857f0a91009e5afefd690",
+      "question": "Tripo candidate; requested-form review only",
+      "meta": {
+        "format": "GLB",
+        "glb_version": 2,
+        "asset": {
+          "generator": "Tripo",
+          "version": "2.0"
+        },
+        "scene_count": 1,
+        "node_count": 1,
+        "mesh_count": 1,
+        "primitive_count": 1,
+        "animation_count": 0,
+        "material_count": 0,
+        "texture_count": 0,
+        "image_count": 0,
+        "images": [],
+        "texture_total_pixels": 0,
+        "external_dependencies": [],
+        "names": [
+          "tripo_node_a6983e56-71cf-4d2e-b23c-140c622d3c98"
+        ],
+        "extensions_used": [],
+        "extensions_required": [],
+        "skin_count": 0,
+        "buffer_uris": [],
+        "image_uris": [],
+        "embedded_image_count": 0
+      },
+      "threeRender": {
+        "canvasCapture": {
+          "width": 380,
+          "height": 360,
+          "webglPngDataUrlLength": 42798,
+          "readbackPngDataUrlLength": 42798,
+          "distinctSampleColors": 136,
+          "glError": 0
+        },
+        "label": "GIANT SPIDER",
+        "filename": "giant spider monster 3d model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.42462158203125,
+            0,
+            -0.490478515625
+          ],
+          "max": [
+            0.42510986328125,
+            0.4487457275390625,
+            0.490020751953125
+          ],
+          "size": [
+            0.8497314453125,
+            0.4487457275390625,
+            0.980499267578125
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4805,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 9609,
+          "textures": 0,
+          "geometries": 1
+        }
+      }
+    },
+    {
+      "label": "SPIDER DRONE",
+      "name": "spider drone 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\spider drone 3d model.glb",
+      "bytes": 167720,
+      "sha256": "0729e9667d92ae070e37f768f94f188cfcbb3ddccaf2d9d1652c04ea61f6e7c8",
+      "stable_id": "sha256:0729e9667d92ae070e37f768f94f188cfcbb3ddccaf2d9d1652c04ea61f6e7c8",
+      "question": "Tripo candidate; requested-form review only",
+      "meta": {
+        "format": "GLB",
+        "glb_version": 2,
+        "asset": {
+          "generator": "Tripo",
+          "version": "2.0"
+        },
+        "scene_count": 1,
+        "node_count": 1,
+        "mesh_count": 1,
+        "primitive_count": 1,
+        "animation_count": 0,
+        "material_count": 0,
+        "texture_count": 0,
+        "image_count": 0,
+        "images": [],
+        "texture_total_pixels": 0,
+        "external_dependencies": [],
+        "names": [
+          "tripo_node_3dd8f92c-ecb8-4885-be0f-b7251de08c3e"
+        ],
+        "extensions_used": [],
+        "extensions_required": [],
+        "skin_count": 0,
+        "buffer_uris": [],
+        "image_uris": [],
+        "embedded_image_count": 0
+      },
+      "threeRender": {
+        "canvasCapture": {
+          "width": 380,
+          "height": 360,
+          "webglPngDataUrlLength": 40698,
+          "readbackPngDataUrlLength": 40698,
+          "distinctSampleColors": 156,
+          "glError": 0
+        },
+        "label": "SPIDER DRONE",
+        "filename": "spider drone 3d model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.3883056640625,
+            0,
+            -0.4913330078125
+          ],
+          "max": [
+            0.388336181640625,
+            0.52685546875,
+            0.4896240234375
+          ],
+          "size": [
+            0.776641845703125,
+            0.52685546875,
+            0.98095703125
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4604,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 9378,
+          "textures": 0,
+          "geometries": 1
+        }
+      }
+    },
+    {
+      "label": "FANTASY WIZARD",
+      "name": "fantasy wizard 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\fantasy wizard 3d model.glb",
+      "bytes": 175180,
+      "sha256": "772f9fa0696a90761528f0bf731e0573cf920e0d66ba62cad5fe8a026a17ba74",
+      "stable_id": "sha256:772f9fa0696a90761528f0bf731e0573cf920e0d66ba62cad5fe8a026a17ba74",
+      "question": "Tripo candidate; requested-form review only",
+      "meta": {
+        "format": "GLB",
+        "glb_version": 2,
+        "asset": {
+          "generator": "Tripo",
+          "version": "2.0"
+        },
+        "scene_count": 1,
+        "node_count": 1,
+        "mesh_count": 1,
+        "primitive_count": 1,
+        "animation_count": 0,
+        "material_count": 0,
+        "texture_count": 0,
+        "image_count": 0,
+        "images": [],
+        "texture_total_pixels": 0,
+        "external_dependencies": [],
+        "names": [
+          "tripo_node_54261cad-c098-4391-b53f-c261cc9fa4e6"
+        ],
+        "extensions_used": [],
+        "extensions_required": [],
+        "skin_count": 0,
+        "buffer_uris": [],
+        "image_uris": [],
+        "embedded_image_count": 0
+      },
+      "threeRender": {
+        "canvasCapture": {
+          "width": 380,
+          "height": 360,
+          "webglPngDataUrlLength": 46702,
+          "readbackPngDataUrlLength": 46702,
+          "distinctSampleColors": 127,
+          "glError": 0
+        },
+        "label": "FANTASY WIZARD",
+        "filename": "fantasy wizard 3d model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.229949951171875,
+            0,
+            -0.449676513671875
+          ],
+          "max": [
+            0.2293853759765625,
+            0.9779052734375,
+            0.450042724609375
+          ],
+          "size": [
+            0.4593353271484375,
+            0.9779052734375,
+            0.89971923828125
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4871,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 9551,
+          "textures": 0,
+          "geometries": 1
+        }
+      }
+    },
+    {
+      "label": "FAIRY",
+      "name": "fairy 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\fairy 3d model.glb",
+      "bytes": 171480,
+      "sha256": "03ed09aa020c6485443b48ca289c8fc099525396530d020f25ac1cc3c724f853",
+      "stable_id": "sha256:03ed09aa020c6485443b48ca289c8fc099525396530d020f25ac1cc3c724f853",
+      "question": "Tripo candidate; requested-form review only",
+      "meta": {
+        "format": "GLB",
+        "glb_version": 2,
+        "asset": {
+          "generator": "Tripo",
+          "version": "2.0"
+        },
+        "scene_count": 1,
+        "node_count": 1,
+        "mesh_count": 1,
+        "primitive_count": 1,
+        "animation_count": 0,
+        "material_count": 0,
+        "texture_count": 0,
+        "image_count": 0,
+        "images": [],
+        "texture_total_pixels": 0,
+        "external_dependencies": [],
+        "names": [
+          "tripo_node_a78ddefc-fc21-461f-990b-b54e7c009a2b"
+        ],
+        "extensions_used": [],
+        "extensions_required": [],
+        "skin_count": 0,
+        "buffer_uris": [],
+        "image_uris": [],
+        "embedded_image_count": 0
+      },
+      "threeRender": {
+        "canvasCapture": {
+          "width": 380,
+          "height": 360,
+          "webglPngDataUrlLength": 44198,
+          "readbackPngDataUrlLength": 44198,
+          "distinctSampleColors": 134,
+          "glError": 0
+        },
+        "label": "FAIRY",
+        "filename": "fairy 3d model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.13037109375,
+            0,
+            -0.446868896484375
+          ],
+          "max": [
+            0.12921142578125,
+            0.97998046875,
+            0.44757080078125
+          ],
+          "size": [
+            0.25958251953125,
+            0.97998046875,
+            0.894439697265625
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4704,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 9603,
+          "textures": 0,
+          "geometries": 1
+        }
+      }
+    },
+    {
+      "label": "TROLL",
+      "name": "troll monster 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\troll monster 3d model.glb",
+      "bytes": 178280,
+      "sha256": "dcbc27cb27c0351bbc6226f2d613a668d3f445d3d297152080f0933f758fdc36",
+      "stable_id": "sha256:dcbc27cb27c0351bbc6226f2d613a668d3f445d3d297152080f0933f758fdc36",
+      "question": "Tripo candidate; requested-form review only",
+      "meta": {
+        "format": "GLB",
+        "glb_version": 2,
+        "asset": {
+          "generator": "Tripo",
+          "version": "2.0"
+        },
+        "scene_count": 1,
+        "node_count": 1,
+        "mesh_count": 1,
+        "primitive_count": 1,
+        "animation_count": 0,
+        "material_count": 0,
+        "texture_count": 0,
+        "image_count": 0,
+        "images": [],
+        "texture_total_pixels": 0,
+        "external_dependencies": [],
+        "names": [
+          "tripo_node_bd5a019a-bd8f-438f-ab73-199583887089"
+        ],
+        "extensions_used": [],
+        "extensions_required": [],
+        "skin_count": 0,
+        "buffer_uris": [],
+        "image_uris": [],
+        "embedded_image_count": 0
+      },
+      "threeRender": {
+        "canvasCapture": {
+          "width": 380,
+          "height": 360,
+          "webglPngDataUrlLength": 46462,
+          "readbackPngDataUrlLength": 46462,
+          "distinctSampleColors": 145,
+          "glError": 0
+        },
+        "label": "TROLL",
+        "filename": "troll monster 3d model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.3033447265625,
+            0,
+            -0.490753173828125
+          ],
+          "max": [
+            0.300323486328125,
+            0.85443115234375,
+            0.49072265625
+          ],
+          "size": [
+            0.603668212890625,
+            0.85443115234375,
+            0.981475830078125
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4915,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 9892,
+          "textures": 0,
+          "geometries": 1
+        }
+      }
+    },
+    {
+      "label": "BRICK WALL",
+      "name": "brick wall 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\brick wall 3d model.glb",
+      "bytes": 172764,
+      "sha256": "79bdd0b70ddecb92c675b677933fed9fca1501ef8ed0ca75131f4b2c979a42e8",
+      "stable_id": "sha256:79bdd0b70ddecb92c675b677933fed9fca1501ef8ed0ca75131f4b2c979a42e8",
+      "question": "Tripo candidate; form review only",
+      "meta": {
+        "format": "GLB",
+        "glb_version": 2,
+        "asset": {
+          "generator": "Tripo",
+          "version": "2.0"
+        },
+        "scene_count": 1,
+        "node_count": 1,
+        "mesh_count": 1,
+        "primitive_count": 1,
+        "animation_count": 0,
+        "material_count": 0,
+        "texture_count": 0,
+        "image_count": 0,
+        "images": [],
+        "texture_total_pixels": 0,
+        "external_dependencies": [],
+        "names": [
+          "tripo_node_ec8dbea7-fd9a-4528-88b6-236660a8411f"
+        ],
+        "extensions_used": [],
+        "extensions_required": [],
+        "skin_count": 0,
+        "buffer_uris": [],
+        "image_uris": [],
+        "embedded_image_count": 0
+      },
+      "threeRender": {
+        "canvasCapture": {
+          "width": 380,
+          "height": 360,
+          "webglPngDataUrlLength": 87406,
+          "readbackPngDataUrlLength": 87406,
+          "distinctSampleColors": 191,
+          "glError": 0
+        },
+        "label": "BRICK WALL",
+        "filename": "brick wall 3d model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.369537353515625,
+            0,
+            -0.4183349609375
+          ],
+          "max": [
+            0.399749755859375,
+            0.98272705078125,
+            0.418670654296875
+          ],
+          "size": [
+            0.769287109375,
+            0.98272705078125,
+            0.837005615234375
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4789,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 9478,
+          "textures": 0,
+          "geometries": 1
+        }
+      }
+    },
+    {
+      "label": "BRICK WALL ALT",
+      "name": "brick wall 3d model (1).glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\brick wall 3d model (1).glb",
+      "bytes": 169688,
+      "sha256": "6f193d88e01be22a9440bc1221772d5d3427ee17d200091fbadcfecc12620585",
+      "stable_id": "sha256:6f193d88e01be22a9440bc1221772d5d3427ee17d200091fbadcfecc12620585",
+      "question": "Tripo candidate; form review only",
+      "meta": {
+        "format": "GLB",
+        "glb_version": 2,
+        "asset": {
+          "generator": "Tripo",
+          "version": "2.0"
+        },
+        "scene_count": 1,
+        "node_count": 1,
+        "mesh_count": 1,
+        "primitive_count": 1,
+        "animation_count": 0,
+        "material_count": 0,
+        "texture_count": 0,
+        "image_count": 0,
+        "images": [],
+        "texture_total_pixels": 0,
+        "external_dependencies": [],
+        "names": [
+          "tripo_node_89fdf655-8e4e-44f0-b65d-4ebbca62dd0b"
+        ],
+        "extensions_used": [],
+        "extensions_required": [],
+        "skin_count": 0,
+        "buffer_uris": [],
+        "image_uris": [],
+        "embedded_image_count": 0
+      },
+      "threeRender": {
+        "canvasCapture": {
+          "width": 380,
+          "height": 360,
+          "webglPngDataUrlLength": 72698,
+          "readbackPngDataUrlLength": 72698,
+          "distinctSampleColors": 176,
+          "glError": 0
+        },
+        "label": "BRICK WALL ALT",
+        "filename": "brick wall 3d model (1).glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.10549163818359375,
+            0,
+            -0.490875244140625
+          ],
+          "max": [
+            0.10567474365234375,
+            0.8173828125,
+            0.489959716796875
+          ],
+          "size": [
+            0.2111663818359375,
+            0.8173828125,
+            0.9808349609375
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4691,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 9357,
+          "textures": 0,
+          "geometries": 1
+        }
+      }
+    },
+    {
+      "label": "GREEN LATTICE BRICK",
+      "name": "green+lattice+brick+3d+model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\green+lattice+brick+3d+model.glb",
+      "bytes": 59406000,
+      "sha256": "3fc5db3c32da2c00a587cda671b97e81ebd2e78c4a3fa3a20f172f5173a29138",
+      "stable_id": "sha256:3fc5db3c32da2c00a587cda671b97e81ebd2e78c4a3fa3a20f172f5173a29138",
+      "question": "Tripo candidate; form review only",
+      "meta": {
+        "format": "GLB",
+        "glb_version": 2,
+        "asset": {
+          "generator": "Tripo",
+          "version": "2.0"
+        },
+        "scene_count": 1,
+        "node_count": 1,
+        "mesh_count": 1,
+        "primitive_count": 1,
+        "animation_count": 0,
+        "material_count": 1,
+        "texture_count": 3,
+        "image_count": 3,
+        "images": [
+          {
+            "name": "tripo_image_1a03b74a-96e8-4756-9ae7-0119e32ca418_2",
+            "mimeType": "image/jpeg",
+            "bytes": 0,
+            "dimensions": null
+          },
+          {
+            "name": "tripo_image_1a03b74a-96e8-4756-9ae7-0119e32ca418_0",
+            "mimeType": "image/jpeg",
+            "bytes": 0,
+            "dimensions": null
+          },
+          {
+            "name": "tripo_image_1a03b74a-96e8-4756-9ae7-0119e32ca418_1",
+            "mimeType": "image/jpeg",
+            "bytes": 0,
+            "dimensions": null
+          }
+        ],
+        "texture_total_pixels": 0,
+        "external_dependencies": [],
+        "names": [
+          "tripo_node_1a03b74a-96e8-4756-9ae7-0119e32ca418"
+        ],
+        "extensions_used": [],
+        "extensions_required": [],
+        "skin_count": 0,
+        "buffer_uris": [],
+        "image_uris": [],
+        "embedded_image_count": 3
+      },
+      "threeRender": {
+        "canvasCapture": {
+          "width": 380,
+          "height": 360,
+          "webglPngDataUrlLength": 139690,
+          "readbackPngDataUrlLength": 139690,
+          "distinctSampleColors": 1060,
+          "glError": 0
+        },
+        "label": "GREEN LATTICE BRICK",
+        "filename": "green+lattice+brick+3d+model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.1223907470703125,
+            0,
+            -0.288421630859375
+          ],
+          "max": [
+            0.122467041015625,
+            0.9801025390625,
+            0.28826904296875
+          ],
+          "size": [
+            0.2448577880859375,
+            0.9801025390625,
+            0.576690673828125
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 1098201,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 1931300,
+          "textures": 3,
+          "geometries": 1
+        }
+      }
+    },
+    {
+      "label": "BRAIDED BREAD",
+      "name": "braided bread 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\braided bread 3d model.glb",
+      "bytes": 170632,
+      "sha256": "fc8f1b527757e7055c523b2af5d27b0145b9eac56573845a8ab48826df6f2fc4",
+      "stable_id": "sha256:fc8f1b527757e7055c523b2af5d27b0145b9eac56573845a8ab48826df6f2fc4",
+      "question": "Tripo candidate; garlic-braid form review only",
+      "meta": {
+        "format": "GLB",
+        "glb_version": 2,
+        "asset": {
+          "generator": "Tripo",
+          "version": "2.0"
+        },
+        "scene_count": 1,
+        "node_count": 1,
+        "mesh_count": 1,
+        "primitive_count": 1,
+        "animation_count": 0,
+        "material_count": 0,
+        "texture_count": 0,
+        "image_count": 0,
+        "images": [],
+        "texture_total_pixels": 0,
+        "external_dependencies": [],
+        "names": [
+          "tripo_node_3ade92c7-0f90-41c2-a581-ef7a62a751da"
+        ],
+        "extensions_used": [],
+        "extensions_required": [],
+        "skin_count": 0,
+        "buffer_uris": [],
+        "image_uris": [],
+        "embedded_image_count": 0
+      },
+      "threeRender": {
+        "canvasCapture": {
+          "width": 380,
+          "height": 360,
+          "webglPngDataUrlLength": 45226,
+          "readbackPngDataUrlLength": 45226,
+          "distinctSampleColors": 153,
+          "glError": 0
+        },
+        "label": "BRAIDED BREAD",
+        "filename": "braided bread 3d model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.490631103515625,
+            0,
+            -0.239837646484375
+          ],
+          "max": [
+            0.49029541015625,
+            0.3785552978515625,
+            0.2396087646484375
+          ],
+          "size": [
+            0.980926513671875,
+            0.3785552978515625,
+            0.4794464111328125
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4699,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 9480,
+          "textures": 0,
+          "geometries": 1
+        }
+      }
+    }
+  ],
+  "pageErrors": [],
+  "summary": {
+    "count": 17,
+    "rendered": 17,
+    "failed": 0
+  }
+}

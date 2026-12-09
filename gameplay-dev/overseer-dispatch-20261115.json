@@ -1,0 +1,76 @@
+{
+  "runtimeProjectId": "3b11b8d1-435f-4a96-a791-355c84f0a75c",
+  "runtimeWorkspace": "D:/",
+  "workspaceConstraint": "T3 rejected local cross-project dispatch twice, including explicit same-environment targeting. Delegates inherit D:/; both must verify and use explicit D:/AR-Party-Horror workdirs. Registered Haunt project retained unchanged.",
+  "workers": [
+    {
+      "lane": "minotaur-repair",
+      "taskId": "node:delegated-task:command%3Amcp%3Ac1d472eb-df4f-4b27-8521-dbeeb6d2a284%3Adelegate-task%3Ahaunt-overseer-minotaur-repair-nvidia-20261115-r1",
+      "childThreadId": "thread:delegated-task:command%3Amcp%3Ac1d472eb-df4f-4b27-8521-dbeeb6d2a284%3Adelegate-task%3Ahaunt-overseer-minotaur-repair-nvidia-20261115-r1",
+      "link": "[NVIDIA: finish Minotaur round repair](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3Ac1d472eb-df4f-4b27-8521-dbeeb6d2a284%3Adelegate-task%3Ahaunt-overseer-minotaur-repair-nvidia-20261115-r1)",
+      "childRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ac1d472eb-df4f-4b27-8521-dbeeb6d2a284%253Adelegate-task%253Ahaunt-overseer-minotaur-repair-nvidia-20261115-r1:ordinal:1",
+      "childNodeId": "node:delegated-task:command%3Amcp%3Ac1d472eb-df4f-4b27-8521-dbeeb6d2a284%3Adelegate-task%3Ahaunt-overseer-minotaur-repair-nvidia-20261115-r1",
+      "status": "running",
+      "workState": "working",
+      "hasPendingChildRuns": false,
+      "latestTerminalRunId": null,
+      "latestTerminalStatus": null,
+      "latestTerminalSummary": null,
+      "latestTerminalResultContextTransferId": null,
+      "providerInstanceId": "opencode",
+      "model": "nvidia/deepseek-ai/deepseek-v4.1-flash",
+      "executedModel": null,
+      "options": [
+        {
+          "id": "agent",
+          "value": "build"
+        },
+        {
+          "id": "variant",
+          "value": "low"
+        }
+      ],
+      "summary": null,
+      "resultContextTransferId": null,
+      "hasPendingQuestion": false,
+      "pendingApproval": null,
+      "waitTimedOut": false,
+      "next": "Completion wakes this thread, so end your turn. Do not wait on it or poll it."
+    },
+    {
+      "lane": "downloaded-repo-asset-lab",
+      "taskId": "node:delegated-task:command%3Amcp%3Ac1d472eb-df4f-4b27-8521-dbeeb6d2a284%3Adelegate-task%3Ahaunt-overseer-downloaded-repo-asset-lab-nvidia-20261115-r1",
+      "childThreadId": "thread:delegated-task:command%3Amcp%3Ac1d472eb-df4f-4b27-8521-dbeeb6d2a284%3Adelegate-task%3Ahaunt-overseer-downloaded-repo-asset-lab-nvidia-20261115-r1",
+      "link": "[NVIDIA: turn downloaded repos into a 3D asset lab](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3Ac1d472eb-df4f-4b27-8521-dbeeb6d2a284%3Adelegate-task%3Ahaunt-overseer-downloaded-repo-asset-lab-nvidia-20261115-r1)",
+      "childRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ac1d472eb-df4f-4b27-8521-dbeeb6d2a284%253Adelegate-task%253Ahaunt-overseer-downloaded-repo-asset-lab-nvidia-20261115-r1:ordinal:1",
+      "childNodeId": "node:delegated-task:command%3Amcp%3Ac1d472eb-df4f-4b27-8521-dbeeb6d2a284%3Adelegate-task%3Ahaunt-overseer-downloaded-repo-asset-lab-nvidia-20261115-r1",
+      "status": "running",
+      "workState": "working",
+      "hasPendingChildRuns": false,
+      "latestTerminalRunId": null,
+      "latestTerminalStatus": null,
+      "latestTerminalSummary": null,
+      "latestTerminalResultContextTransferId": null,
+      "providerInstanceId": "opencode",
+      "model": "nvidia/deepseek-ai/deepseek-v4.1-flash",
+      "executedModel": null,
+      "options": [
+        {
+          "id": "agent",
+          "value": "build"
+        },
+        {
+          "id": "variant",
+          "value": "low"
+        }
+      ],
+      "summary": null,
+      "resultContextTransferId": null,
+      "hasPendingQuestion": false,
+      "pendingApproval": null,
+      "waitTimedOut": false,
+      "next": "Completion wakes this thread, so end your turn. Do not wait on it or poll it."
+    }
+  ],
+  "acceptance": "Launched/running reported by orchestrator; substantive tool output, edits and results not yet independently verified. Completion will wake the overseer; no polling."
+}

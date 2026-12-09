@@ -1,0 +1,641 @@
+{
+  "at": "2026-11-20T03:00:41.595911+00:00",
+  "sourceFiles": 17,
+  "sourceRows": [
+    {
+      "path": "gameplay-dev/minotaur-scene/PREPARED.md",
+      "manifest": "ddcdfbceac44cd6a418c834bb78f71e9f4ef1171519ddc67480b93037cd1931a",
+      "bytes": 5147,
+      "live": "ddcdfbceac44cd6a418c834bb78f71e9f4ef1171519ddc67480b93037cd1931a",
+      "snap": "ddcdfbceac44cd6a418c834bb78f71e9f4ef1171519ddc67480b93037cd1931a",
+      "liveBytes": 5147,
+      "snapBytes": 5147,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/app.mjs",
+      "manifest": "2b4cdd920b3233d2f10d0b8cb412e6da772738710bd84dda7d95e99b98dbcfe9",
+      "bytes": 22063,
+      "live": "2b4cdd920b3233d2f10d0b8cb412e6da772738710bd84dda7d95e99b98dbcfe9",
+      "snap": "2b4cdd920b3233d2f10d0b8cb412e6da772738710bd84dda7d95e99b98dbcfe9",
+      "liveBytes": 22063,
+      "snapBytes": 22063,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/budget.mjs",
+      "manifest": "50881404e692a5292b77f3de396beb0040d746ea6add0055ec2cff0a114fa7a9",
+      "bytes": 1567,
+      "live": "50881404e692a5292b77f3de396beb0040d746ea6add0055ec2cff0a114fa7a9",
+      "snap": "50881404e692a5292b77f3de396beb0040d746ea6add0055ec2cff0a114fa7a9",
+      "liveBytes": 1567,
+      "snapBytes": 1567,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/catalog-api.test.cjs",
+      "manifest": "1ab3b989435c33f863b86fc0cf05a48f12d490acf8c0181ccd8b1b38ec7024d9",
+      "bytes": 13835,
+      "live": "1ab3b989435c33f863b86fc0cf05a48f12d490acf8c0181ccd8b1b38ec7024d9",
+      "snap": "1ab3b989435c33f863b86fc0cf05a48f12d490acf8c0181ccd8b1b38ec7024d9",
+      "liveBytes": 13835,
+      "snapBytes": 13835,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/catalog.private.json",
+      "manifest": "c9c2659a0585a1cf184e34527fe3b0de492a58b9a3ec6985d047876a0337729f",
+      "bytes": 1020697,
+      "live": "c9c2659a0585a1cf184e34527fe3b0de492a58b9a3ec6985d047876a0337729f",
+      "snap": "c9c2659a0585a1cf184e34527fe3b0de492a58b9a3ec6985d047876a0337729f",
+      "liveBytes": 1020697,
+      "snapBytes": 1020697,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/client.mjs",
+      "manifest": "fae8e59c84ddbbf137b45b5eb63e39188a8869fa54a1dd887644e6e4797f2cd3",
+      "bytes": 28374,
+      "live": "fae8e59c84ddbbf137b45b5eb63e39188a8869fa54a1dd887644e6e4797f2cd3",
+      "snap": "fae8e59c84ddbbf137b45b5eb63e39188a8869fa54a1dd887644e6e4797f2cd3",
+      "liveBytes": 28374,
+      "snapBytes": 28374,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/cycle3.browser.test.cjs",
+      "manifest": "bccd27f8670832d67989b8f6df5210228ba0dde07e08c7564e3faa738f819df1",
+      "bytes": 13903,
+      "live": "bccd27f8670832d67989b8f6df5210228ba0dde07e08c7564e3faa738f819df1",
+      "snap": "bccd27f8670832d67989b8f6df5210228ba0dde07e08c7564e3faa738f819df1",
+      "liveBytes": 13903,
+      "snapBytes": 13903,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/dressing.browser.test.cjs",
+      "manifest": "8545987343dfaf154bcccbdc72c6d7da2f46b473b8a59283aba8ab3e397174b8",
+      "bytes": 81161,
+      "live": "8545987343dfaf154bcccbdc72c6d7da2f46b473b8a59283aba8ab3e397174b8",
+      "snap": "8545987343dfaf154bcccbdc72c6d7da2f46b473b8a59283aba8ab3e397174b8",
+      "liveBytes": 81161,
+      "snapBytes": 81161,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/generate-registry.cjs",
+      "manifest": "2178ef1b90d1b3c5a21cb502e75d4565e0cd73a233beb22b8249492b191c8753",
+      "bytes": 6441,
+      "live": "2178ef1b90d1b3c5a21cb502e75d4565e0cd73a233beb22b8249492b191c8753",
+      "snap": "2178ef1b90d1b3c5a21cb502e75d4565e0cd73a233beb22b8249492b191c8753",
+      "liveBytes": 6441,
+      "snapBytes": 6441,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/manifest.json",
+      "manifest": "66470b0bc7c4ef9f83360edacdc966c21bfd499b228028bce68012fdf27f5a3a",
+      "bytes": 7899,
+      "live": "66470b0bc7c4ef9f83360edacdc966c21bfd499b228028bce68012fdf27f5a3a",
+      "snap": "66470b0bc7c4ef9f83360edacdc966c21bfd499b228028bce68012fdf27f5a3a",
+      "liveBytes": 7899,
+      "snapBytes": 7899,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/placement-api.test.cjs",
+      "manifest": "ff5223545a1fc87a1394c00b4764b731fff3ea5650ebfb00468b4396d103d47e",
+      "bytes": 14014,
+      "live": "ff5223545a1fc87a1394c00b4764b731fff3ea5650ebfb00468b4396d103d47e",
+      "snap": "ff5223545a1fc87a1394c00b4764b731fff3ea5650ebfb00468b4396d103d47e",
+      "liveBytes": 14014,
+      "snapBytes": 14014,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/scheduler.test.cjs",
+      "manifest": "26c85269f347a9cc3790be398ca5e34889db43634bfdf360b07c6665ec82aa32",
+      "bytes": 2664,
+      "live": "26c85269f347a9cc3790be398ca5e34889db43634bfdf360b07c6665ec82aa32",
+      "snap": "26c85269f347a9cc3790be398ca5e34889db43634bfdf360b07c6665ec82aa32",
+      "liveBytes": 2664,
+      "snapBytes": 2664,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/storage.cjs",
+      "manifest": "9fb2ada2199e4d3f77ea1ed7c281adb2b6c1953c9f015c6d7ffb6720d94b1557",
+      "bytes": 11191,
+      "live": "9fb2ada2199e4d3f77ea1ed7c281adb2b6c1953c9f015c6d7ffb6720d94b1557",
+      "snap": "9fb2ada2199e4d3f77ea1ed7c281adb2b6c1953c9f015c6d7ffb6720d94b1557",
+      "liveBytes": 11191,
+      "snapBytes": 11191,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/index.html",
+      "manifest": "7edd7f9f75b297f87f22368d805205d50010d40d507736fd60efea45c2d7ca3b",
+      "bytes": 4768,
+      "live": "7edd7f9f75b297f87f22368d805205d50010d40d507736fd60efea45c2d7ca3b",
+      "snap": "7edd7f9f75b297f87f22368d805205d50010d40d507736fd60efea45c2d7ca3b",
+      "liveBytes": 4768,
+      "snapBytes": 4768,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs",
+      "manifest": "69c72e3d78c1686754d8c62e2a6a54633e63e3c83252f0a2621eda40e079a51c",
+      "bytes": 12570,
+      "live": "69c72e3d78c1686754d8c62e2a6a54633e63e3c83252f0a2621eda40e079a51c",
+      "snap": "69c72e3d78c1686754d8c62e2a6a54633e63e3c83252f0a2621eda40e079a51c",
+      "liveBytes": 12570,
+      "snapBytes": 12570,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/style.css",
+      "manifest": "8f19ce1c465cb8ac640024c061666d82767f95f7ed64823fd58fef3c1072295c",
+      "bytes": 2678,
+      "live": "8f19ce1c465cb8ac640024c061666d82767f95f7ed64823fd58fef3c1072295c",
+      "snap": "8f19ce1c465cb8ac640024c061666d82767f95f7ed64823fd58fef3c1072295c",
+      "liveBytes": 2678,
+      "snapBytes": 2678,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/server.cjs",
+      "manifest": "a2743c6bd2c629d3ed56a44b9835c1a307eef12ca06966ea3fc0edc5b11f90f1",
+      "bytes": 11991,
+      "live": "a2743c6bd2c629d3ed56a44b9835c1a307eef12ca06966ea3fc0edc5b11f90f1",
+      "snap": "a2743c6bd2c629d3ed56a44b9835c1a307eef12ca06966ea3fc0edc5b11f90f1",
+      "liveBytes": 11991,
+      "snapBytes": 11991,
+      "ok": true
+    }
+  ],
+  "sourceDrift": [],
+  "baselineFiles": 113,
+  "protectedFiles": 107,
+  "protectedDriftCount": 0,
+  "protectedDrift": [],
+  "inputs": 7,
+  "inputDrift": [],
+  "oldSeals": {
+    "luna-sealed": {
+      "files": 15,
+      "snapshotDrift": []
+    },
+    "terra-cycle1": {
+      "files": 16,
+      "snapshotDrift": []
+    },
+    "root-cycle2": {
+      "files": 16,
+      "snapshotDrift": []
+    }
+  },
+  "deltaVsRootCycle2": [
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/app.mjs",
+      "cycle3": "2b4cdd920b3233d2f10d0b8cb412e6da772738710bd84dda7d95e99b98dbcfe9",
+      "rootCycle2": "8cb6a8aa32ca19108cb78fe1883d8d7e7ec3ed03c70f7c163364ed2f98f3ca34",
+      "bytes": 22063
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/client.mjs",
+      "cycle3": "fae8e59c84ddbbf137b45b5eb63e39188a8869fa54a1dd887644e6e4797f2cd3",
+      "rootCycle2": "069496b1743f7c054e58185b6682a67637dfad39e8b0f6c55355a8bcf974fbdc",
+      "bytes": 28374
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/cycle3.browser.test.cjs",
+      "cycle3": "bccd27f8670832d67989b8f6df5210228ba0dde07e08c7564e3faa738f819df1",
+      "rootCycle2": null,
+      "bytes": 13903
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/style.css",
+      "cycle3": "8f19ce1c465cb8ac640024c061666d82767f95f7ed64823fd58fef3c1072295c",
+      "rootCycle2": "895d886d604871cbb3ed3d70111d065f0f6a7659f3e8a87e3ce53907df091039",
+      "bytes": 2678
+    }
+  ],
+  "passed": true,
+  "catalog": {
+    "sha256": "c9c2659a0585a1cf184e34527fe3b0de492a58b9a3ec6985d047876a0337729f",
+    "bytes": 1020697,
+    "topKeys": [
+      "builtAt",
+      "counts",
+      "entries",
+      "input",
+      "schemaVersion"
+    ],
+    "assetCount": null,
+    "missingRequiredKeys": [],
+    "manifestMatch": true
+  },
+  "handwrittenDiff": {
+    "bytes": 245110,
+    "sha256": "4b990f362a2d16ad4ebb32c26a69392b45551bcda7b342624cf2ec77b5d82ec0",
+    "files": [
+      {
+        "path": "gameplay-dev/minotaur-scene/PREPARED.md",
+        "adds": 19,
+        "dels": 0
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/app.mjs",
+        "adds": 12,
+        "dels": 9
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/budget.mjs",
+        "adds": 12,
+        "dels": 0
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/catalog-api.test.cjs",
+        "adds": 215,
+        "dels": 0
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/client.mjs",
+        "adds": 134,
+        "dels": 0
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/cycle3.browser.test.cjs",
+        "adds": 32,
+        "dels": 0
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/dressing.browser.test.cjs",
+        "adds": 192,
+        "dels": 0
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/generate-registry.cjs",
+        "adds": 14,
+        "dels": 0
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/manifest.json",
+        "adds": 257,
+        "dels": 0
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/placement-api.test.cjs",
+        "adds": 225,
+        "dels": 0
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/scheduler.test.cjs",
+        "adds": 17,
+        "dels": 0
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/storage.cjs",
+        "adds": 42,
+        "dels": 0
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/index.html",
+        "adds": 11,
+        "dels": 1
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs",
+        "adds": 36,
+        "dels": 4
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/style.css",
+        "adds": 7,
+        "dels": 1
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/server.cjs",
+        "adds": 4,
+        "dels": 1
+      }
+    ]
+  },
+  "cycle3Delta": {
+    "bytes": 39109,
+    "sha256": "35c22f8a123d50ac1c27050ca5caad47a57a928a955ee624f718586bc7f3ec3b",
+    "files": [
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/app.mjs",
+        "adds": 2,
+        "dels": 2
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/client.mjs",
+        "adds": 8,
+        "dels": 8
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/cycle3.browser.test.cjs",
+        "adds": 32,
+        "dels": 0
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/style.css",
+        "adds": 3,
+        "dels": 0
+      }
+    ]
+  },
+  "sourceLines": {
+    "gameplay-dev/minotaur-scene/PREPARED.md": {
+      "lines": 86,
+      "bytes": 5147,
+      "sha256": "ddcdfbceac44cd6a418c834bb78f71e9f4ef1171519ddc67480b93037cd1931a"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": {
+      "lines": 38,
+      "bytes": 22063,
+      "sha256": "2b4cdd920b3233d2f10d0b8cb412e6da772738710bd84dda7d95e99b98dbcfe9"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/dressing/budget.mjs": {
+      "lines": 12,
+      "bytes": 1567,
+      "sha256": "50881404e692a5292b77f3de396beb0040d746ea6add0055ec2cff0a114fa7a9"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/dressing/catalog-api.test.cjs": {
+      "lines": 215,
+      "bytes": 13835,
+      "sha256": "1ab3b989435c33f863b86fc0cf05a48f12d490acf8c0181ccd8b1b38ec7024d9"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/dressing/catalog.private.json": "generated",
+    "gameplay-dev/minotaur-scene/sandbox/content/dressing/client.mjs": {
+      "lines": 134,
+      "bytes": 28374,
+      "sha256": "fae8e59c84ddbbf137b45b5eb63e39188a8869fa54a1dd887644e6e4797f2cd3"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/dressing/cycle3.browser.test.cjs": {
+      "lines": 32,
+      "bytes": 13903,
+      "sha256": "bccd27f8670832d67989b8f6df5210228ba0dde07e08c7564e3faa738f819df1"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/dressing/dressing.browser.test.cjs": {
+      "lines": 192,
+      "bytes": 81161,
+      "sha256": "8545987343dfaf154bcccbdc72c6d7da2f46b473b8a59283aba8ab3e397174b8"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/dressing/generate-registry.cjs": {
+      "lines": 14,
+      "bytes": 6441,
+      "sha256": "2178ef1b90d1b3c5a21cb502e75d4565e0cd73a233beb22b8249492b191c8753"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/dressing/manifest.json": {
+      "lines": 257,
+      "bytes": 7899,
+      "sha256": "66470b0bc7c4ef9f83360edacdc966c21bfd499b228028bce68012fdf27f5a3a"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/dressing/placement-api.test.cjs": {
+      "lines": 225,
+      "bytes": 14014,
+      "sha256": "ff5223545a1fc87a1394c00b4764b731fff3ea5650ebfb00468b4396d103d47e"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/dressing/scheduler.test.cjs": {
+      "lines": 17,
+      "bytes": 2664,
+      "sha256": "26c85269f347a9cc3790be398ca5e34889db43634bfdf360b07c6665ec82aa32"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/dressing/storage.cjs": {
+      "lines": 42,
+      "bytes": 11191,
+      "sha256": "9fb2ada2199e4d3f77ea1ed7c281adb2b6c1953c9f015c6d7ffb6720d94b1557"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/index.html": {
+      "lines": 11,
+      "bytes": 4768,
+      "sha256": "7edd7f9f75b297f87f22368d805205d50010d40d507736fd60efea45c2d7ca3b"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs": {
+      "lines": 52,
+      "bytes": 12570,
+      "sha256": "69c72e3d78c1686754d8c62e2a6a54633e63e3c83252f0a2621eda40e079a51c"
+    },
+    "gameplay-dev/minotaur-scene/sandbox/content/style.css": {
+      "lines": 7,
+      "bytes": 2678,
+      "sha256": "8f19ce1c465cb8ac640024c061666d82767f95f7ed64823fd58fef3c1072295c"
+    },
+    "gameplay-dev/minotaur-scene/server.cjs": {
+      "lines": 181,
+      "bytes": 11991,
+      "sha256": "a2743c6bd2c629d3ed56a44b9835c1a307eef12ca06966ea3fc0edc5b11f90f1"
+    }
+  },
+  "sealTests": {
+    "taps": [
+      {
+        "file": "content.tap",
+        "bytes": 30890,
+        "sha256": "97b3df15e9dc95056826d31c18d256e4d6073b21cade7b28b4201f659c5b6fcd",
+        "ok": 146,
+        "notOk": 0,
+        "skip": 0,
+        "epermLines": 1
+      },
+      {
+        "file": "engine-full.tap",
+        "bytes": 10983,
+        "sha256": "d30c46fad1648cd16034aaf8fbf6ed635d7c43c2cdf37b5b950eb1458406e421",
+        "ok": 52,
+        "notOk": 0,
+        "skip": 0,
+        "epermLines": 0
+      },
+      {
+        "file": "engine.tap",
+        "bytes": 127,
+        "sha256": "752d5c4833289ba5353dd720003734b3262580ac099555ba8c5855cd8295d929",
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0,
+        "epermLines": 0
+      },
+      {
+        "file": "prior-sandbox.tap",
+        "bytes": 4788,
+        "sha256": "46bbe3f1e2e0b4992164fbd9a185508cb17b9fcc2fd81be63f62ec8ad5e9272f",
+        "ok": 21,
+        "notOk": 0,
+        "skip": 0,
+        "epermLines": 0
+      },
+      {
+        "file": "scene.tap",
+        "bytes": 3051,
+        "sha256": "e3de3d0a120552a4824763cd7e2931f34a5e3d826f5e72f13aa59f13d4a1e7b8",
+        "ok": 14,
+        "notOk": 0,
+        "skip": 0,
+        "epermLines": 0
+      }
+    ],
+    "exits": {
+      "content.exit": "0",
+      "engine.exit": "0",
+      "prior-sandbox.exit": "0",
+      "scene.exit": "0"
+    },
+    "ok": 233,
+    "notOk": 0,
+    "skip": 0
+  },
+  "isolatedGate": {
+    "taps": [
+      {
+        "file": "content.tap",
+        "bytes": 30890,
+        "sha256": "97b3df15e9dc95056826d31c18d256e4d6073b21cade7b28b4201f659c5b6fcd",
+        "ok": 146,
+        "notOk": 0,
+        "skip": 0,
+        "epermLines": 1
+      },
+      {
+        "file": "engine-full.tap",
+        "bytes": 10983,
+        "sha256": "d30c46fad1648cd16034aaf8fbf6ed635d7c43c2cdf37b5b950eb1458406e421",
+        "ok": 52,
+        "notOk": 0,
+        "skip": 0,
+        "epermLines": 0
+      },
+      {
+        "file": "engine.tap",
+        "bytes": 127,
+        "sha256": "752d5c4833289ba5353dd720003734b3262580ac099555ba8c5855cd8295d929",
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0,
+        "epermLines": 0
+      },
+      {
+        "file": "prior-sandbox.tap",
+        "bytes": 4788,
+        "sha256": "46bbe3f1e2e0b4992164fbd9a185508cb17b9fcc2fd81be63f62ec8ad5e9272f",
+        "ok": 21,
+        "notOk": 0,
+        "skip": 0,
+        "epermLines": 0
+      },
+      {
+        "file": "scene.tap",
+        "bytes": 3051,
+        "sha256": "e3de3d0a120552a4824763cd7e2931f34a5e3d826f5e72f13aa59f13d4a1e7b8",
+        "ok": 14,
+        "notOk": 0,
+        "skip": 0,
+        "epermLines": 0
+      }
+    ],
+    "exits": {
+      "content.exit": "0",
+      "engine.exit": "0",
+      "prior-sandbox.exit": "0",
+      "scene.exit": "0"
+    },
+    "ok": 233,
+    "notOk": 0,
+    "skip": 0
+  },
+  "uniqueOkExcludingEngineTrailer": 233,
+  "uniqueFiles": [
+    "content.tap",
+    "engine-full.tap",
+    "prior-sandbox.tap",
+    "scene.tap"
+  ],
+  "focused": [
+    {
+      "file": "focused-attempt1.tap",
+      "ok": 0,
+      "notOk": 0,
+      "bytes": 3732,
+      "sha256": "f6f8335b0747743cf055f63cb1f5e519db2a0b9049a705decd07705e2c1495e9"
+    },
+    {
+      "file": "focused-attempt2.tap",
+      "ok": 0,
+      "notOk": 0,
+      "bytes": 1204,
+      "sha256": "e842f8270d59870b7455464474ffbc5fba56e2d13ca4153e80816bd2123fef73"
+    },
+    {
+      "file": "focused-attempt3.tap",
+      "ok": 0,
+      "notOk": 0,
+      "bytes": 2872,
+      "sha256": "96c79e196c09fd326828259ecbc232b625b7afb21aadfce1da9d5f485b24e23e"
+    }
+  ],
+  "epermSamples": [
+    "# symlink case skipped by OS: EPERM"
+  ],
+  "terraReport": {
+    "bytes": 7290,
+    "sha256": "f5bf8b9c0d0cb36a9d73c9a21ad331ab045457e6f715e53aa333795c94256233"
+  },
+  "evidenceManifestCount": 86,
+  "evidenceDriftCount": 0,
+  "evidenceDrift": [],
+  "rootHashCheck": {
+    "at": "2026-11-20T02:51:13.855049+00:00",
+    "seal": "terra-cycle3",
+    "sourceFiles": 17,
+    "sourceDrift": [],
+    "protectedFiles": 107,
+    "protectedDrift": [],
+    "intakeInputs": 7,
+    "inputDrift": [],
+    "passed": true
+  },
+  "preseal": {
+    "at": "2026-11-20T02:51:12.372524+00:00",
+    "freezeMatches": 4,
+    "expectedRuntimeDelta": [
+      "gameplay-dev/minotaur-scene/sandbox/content/app.mjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/dressing/client.mjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/style.css"
+    ],
+    "oldSnapshots": {
+      "luna-sealed": {
+        "files": 15,
+        "snapshotDrift": []
+      },
+      "terra-cycle1": {
+        "files": 16,
+        "snapshotDrift": []
+      },
+      "root-cycle2": {
+        "files": 16,
+        "snapshotDrift": []
+      }
+    },
+    "protected": 107,
+    "inputs": 7,
+    "passed": true
+  },
+  "preservation": {
+    "at": "2026-11-20T02:50:01.973859+00:00",
+    "seal": "root-cycle2",
+    "sourceFiles": 16,
+    "sourceDrift": [
+      "gameplay-dev/minotaur-scene/sandbox/content/app.mjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/dressing/client.mjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/style.css"
+    ],
+    "protectedFiles": 107,
+    "protectedDrift": [],
+    "intakeInputs": 7,
+    "inputDrift": [],
+    "passed": false
+  }
+}

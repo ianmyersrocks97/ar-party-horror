@@ -1,0 +1,14 @@
+{
+  "job_id": "384TGS-set-1794944404249-qv3c1dm-job-1794944518658-4y4y7ky",
+  "set_id": "384TGS-set-1794944404249-qv3c1dm",
+  "status": "reconstruction_preview",
+  "created_at": 1794944518658,
+  "updated_at": 1794944703063,
+  "revision": 1,
+  "result_json": "{\"backend\":\"mapanything-apache\",\"frameCount\":12,\"clipCount\":1,\"vertexCount\":1742339,\"faceCount\":3433236,\"warnings\":[\"AI-estimated geometry; scale/coverage not calibrated\",\"Physical localization not connected\"]}",
+  "error_text": null,
+  "output_directory": "C:\\Users\\ianmy\\AppData\\Local\\Haunt\\RoomMapper\\data\\maps\\map-Ohv3xF\\output",
+  "current_revision": 1,
+  "party_id": "384TGS",
+  "phase": "lobby"
+}

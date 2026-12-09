@@ -1,0 +1,11 @@
+# Independent round 2 review
+
+Read CONTRACT.md and SOL-ROUND2-SPEC.md beside this file. Review the frozen source-manifest.json/source-diff.patch and Luna's executed evidence in evidence/luna-round2 beside this file (use Luna's handoff for any additional evidence paths). Verify hashes before attributing results. This is a read-only source review; write only your report/evidence in the assigned review directory. Do not modify implementation, install packages, launch live processes, stage, commit, or delegate.
+
+The user authorized three NEW DEV objective slices, six functional T1 classes, and thirty independently editable item instances in each of two existing room frames. Review against this bounded contract, not full boss AI or physical AR. Preserve source PROPOSED/DRAFT status. Original Minotaur is protected and not one of the new three.
+
+Prioritize observable defects: authoritative identity/ownership and clocks; real renewed holds, simultaneous H7 common interval and H9 human Wards; cancellation/disconnection and terminal STOP; isolated replay; all six class effects; all three item effects, charges, cooldowns, costs and restrictions; source-bound placement/frame/revision validation and atomic persistence; stale async response and shutdown lifecycle; actual thirty meshes and responsive authoring controls. Check the precise source/spec before claiming a missing behavior. A control with equivalent verified behavior is not a defect merely because its label differs.
+
+Distinguish implemented behavior, executed evidence, and unverified claims. Six real Chromium cooperative completion journeys (three scenarios times two rooms) and the original 87 regression checks are required. Assess tests for meaningful assertions and paths, not just a green count. Do not count overlapping suites twice. Claims need exact current file:line references and a reproducible trigger/expected/actual consequence. Run bounded independent probes when useful; keep raw evidence and exit status. No speculative requirement inflation.
+
+Report PASS or CHANGES REQUIRED, each finding with severity and concrete evidence, an acceptance matrix, unique test counts and remaining limits. If no defect exists, say so. Review may identify test gaps that the explicit contract requires. The root coordinates diagnosis/repair after your report; do not implement repairs yourself.

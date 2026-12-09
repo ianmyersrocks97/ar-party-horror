@@ -65,6 +65,7 @@ export const RoomSchema = z.object({
   createdAt: z.number(),
   anchorMapVersion: z.number().default(0),
   anchorMap: AnchorMapSchema.optional(),
+  hostKind: z.literal('desktop').optional(),
 });
 export type Room = z.infer<typeof RoomSchema>;
 
@@ -76,6 +77,7 @@ export const PublicRoomSchema = z.object({
   createdAt: z.number(),
   anchorMapVersion: z.number().default(0),
   anchorMap: AnchorMapSchema.optional(),
+  hostKind: z.literal('desktop').optional(),
 });
 export type PublicRoom = z.infer<typeof PublicRoomSchema>;
 

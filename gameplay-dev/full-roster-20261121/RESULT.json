@@ -1,0 +1,300 @@
+{
+  "status": "Source masters imported; supported current-finale roster expanded and verified",
+  "fullUserRequestComplete": false,
+  "root": "D:\\AR-Party-Horror",
+  "branch": "master",
+  "baseCommit": "4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76",
+  "worker": "User-selected Codex Luna; root oversaw source reconciliation, review and integration",
+  "verifiedAt": "2026-11-21T23:12:57.050Z",
+  "sources": {
+    "copies": {
+      "at": "2026-11-21T22:39:37.020Z",
+      "branch": "master",
+      "base": "4e9c21f6",
+      "priorFiles": 20,
+      "attachment": {
+        "file": "Horror Assets Full List.md",
+        "sha256": "fd255894ee376fda6a69d94927a91e7e6d4d41ffc4da36f941c9123a094d95cf"
+      },
+      "routing": {
+        "hooksRoute": "no-match-default confidence 0.3",
+        "hooksModel": "opus heuristic 66%",
+        "actual": "gpt-6-luna",
+        "reason": "Ian explicitly selected Codex Luna; root review and integration"
+      },
+      "detailedAttachment": {
+        "file": "Item Buff Table and Profession Passives.md",
+        "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+      }
+    },
+    "registry": "gameplay-dev/minotaur-scene/sandbox/content/full-roster.json",
+    "audit": "gameplay-dev/full-roster-20261121/roster-audit.json",
+    "headlineIds": 546,
+    "headlineIncludesDropped": 8,
+    "detailedItemRules": 294,
+    "coreProfessionsWithRules": 100,
+    "professionTierRules": 300,
+    "beliefs": 26
+  },
+  "runtime": {
+    "scope": "Local objective-only content lab, two room frames, six finales; separate original Minotaur engine preserved",
+    "itemTypes": 16,
+    "instancesPerRoom": 43,
+    "tier1Professions": 27,
+    "finales": 6,
+    "newItemTypes": 13,
+    "newProfessions": 21,
+    "itemIds": [
+      "D209",
+      "D270",
+      "D279",
+      "D218",
+      "D221",
+      "D228",
+      "D231",
+      "D233",
+      "D255",
+      "D258",
+      "D271",
+      "D283",
+      "D172",
+      "D183",
+      "D198",
+      "D199"
+    ],
+    "professionIds": [
+      "profession-1",
+      "profession-4",
+      "profession-5",
+      "profession-6",
+      "profession-69",
+      "profession-70",
+      "profession-11",
+      "profession-14",
+      "profession-21",
+      "profession-22",
+      "profession-23",
+      "profession-24",
+      "profession-26",
+      "profession-37",
+      "profession-46",
+      "profession-47",
+      "profession-52",
+      "profession-62",
+      "profession-67",
+      "profession-71",
+      "profession-75",
+      "profession-90",
+      "profession-94",
+      "profession-95",
+      "profession-97",
+      "profession-99",
+      "profession-100"
+    ]
+  },
+  "changes": [
+    "Healing and Sanity support, one-hit protection, temporary damage reduction, teammate and anchor-group targets, and two scenario-specific weapon stimuli.",
+    "Tier 1 class healing bonuses, melee damage, room Sanity reduction, income, inventory capacity, lethal-hit protection and eight once-per-run active abilities.",
+    "Factual objective/item hints, authenticated idempotent ability commands, reconnect-preserved resource state and terminal effect cleanup.",
+    "Full searchable roster with exact source rules and status, Tier 1 playability labels, unavailable item/class separation, and rule disclosures.",
+    "Exact original 30 instance IDs and placements preserved; validated migration adds thirteen defaults in memory and saves 43 instances atomically."
+  ],
+  "verification": {
+    "focusedNewUnitChecks": 29,
+    "focusedNewBrowserChecks": 2,
+    "existingRuntimeStorageHttpChecks": 23,
+    "fullRegression": {
+      "accepted": true,
+      "passed": 308,
+      "expected": 308,
+      "preservedEvidenceFiles": 44,
+      "preservation": true,
+      "output": "D:\\AR-Party-Horror\\gameplay-dev\\overseer-20261120\\regression-l2cZug",
+      "limits": [
+        "Chromium desktop and 390px emulation only; no physical phone qualification.",
+        "Historical Windows symlink subcase may report EPERM inside a passing test; junction case remains distinct."
+      ]
+    },
+    "suites": [
+      {
+        "name": "engine",
+        "startedAt": "2026-11-21T23:03:42.018Z",
+        "finishedAt": "2026-11-21T23:04:41.660Z",
+        "pid": 56172,
+        "exit": 0,
+        "signal": null,
+        "timedOut": false,
+        "interrupted": false,
+        "bytes": 10980,
+        "log": "D:\\AR-Party-Horror\\gameplay-dev\\overseer-20261120\\regression-l2cZug\\engine.tap",
+        "tests": 52,
+        "pass": 52,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0,
+        "expected": 52,
+        "accepted": true
+      },
+      {
+        "name": "scene",
+        "startedAt": "2026-11-21T23:04:41.661Z",
+        "finishedAt": "2026-11-21T23:05:09.673Z",
+        "pid": 37768,
+        "exit": 0,
+        "signal": null,
+        "timedOut": false,
+        "interrupted": false,
+        "bytes": 3051,
+        "log": "D:\\AR-Party-Horror\\gameplay-dev\\overseer-20261120\\regression-l2cZug\\scene.tap",
+        "tests": 14,
+        "pass": 14,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0,
+        "expected": 14,
+        "accepted": true
+      },
+      {
+        "name": "prior-sandbox",
+        "startedAt": "2026-11-21T23:05:09.674Z",
+        "finishedAt": "2026-11-21T23:05:41.685Z",
+        "pid": 21072,
+        "exit": 0,
+        "signal": null,
+        "timedOut": false,
+        "interrupted": false,
+        "bytes": 4789,
+        "log": "D:\\AR-Party-Horror\\gameplay-dev\\overseer-20261120\\regression-l2cZug\\prior-sandbox.tap",
+        "tests": 21,
+        "pass": 21,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0,
+        "expected": 21,
+        "accepted": true
+      },
+      {
+        "name": "content",
+        "startedAt": "2026-11-21T23:05:41.686Z",
+        "finishedAt": "2026-11-21T23:12:03.763Z",
+        "pid": 35756,
+        "exit": 0,
+        "signal": null,
+        "timedOut": false,
+        "interrupted": false,
+        "bytes": 49770,
+        "log": "D:\\AR-Party-Horror\\gameplay-dev\\overseer-20261120\\regression-l2cZug\\content.tap",
+        "tests": 221,
+        "pass": 221,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0,
+        "expected": 221,
+        "accepted": true
+      }
+    ],
+    "sourceSeals": {
+      "at": "2026-11-21T23:12:03.833Z",
+      "baseline": "full-roster-20261121",
+      "contentTests": 221,
+      "passed": true,
+      "groups": [
+        {
+          "name": "source",
+          "count": 17,
+          "expected": 17,
+          "drift": []
+        },
+        {
+          "name": "protected",
+          "count": 107,
+          "expected": 107,
+          "drift": []
+        },
+        {
+          "name": "inputs",
+          "count": 7,
+          "expected": 7,
+          "drift": []
+        },
+        {
+          "name": "prior-source-archive",
+          "count": 17,
+          "expected": 17,
+          "drift": []
+        },
+        {
+          "name": "previous-expansion-archive",
+          "count": 12,
+          "expected": 12,
+          "drift": []
+        },
+        {
+          "name": "prior-continuation-archive",
+          "count": 15,
+          "expected": 15,
+          "drift": []
+        },
+        {
+          "name": "prior-items-classes-archive",
+          "count": 20,
+          "expected": 20,
+          "drift": []
+        },
+        {
+          "name": "expansion",
+          "count": 38,
+          "expected": 38,
+          "drift": []
+        }
+      ]
+    },
+    "smoke": "PASS: gameplay-dev/full-roster-20261121/smoke-final.log",
+    "doctor": "gameplay-dev/full-roster-20261121/doctor-final.json",
+    "browserEvidence": [
+      {
+        "file": "gameplay-dev/full-roster-20261121/evidence/baker-ability-desktop.png",
+        "sha256": "d2ee9d3d1dd0529cba47981c4ce556c9c87e1d29824509ca45c7df63bedb75be"
+      },
+      {
+        "file": "gameplay-dev/full-roster-20261121/evidence/baker-ability-mobile-390.png",
+        "sha256": "de35655d21644ed659c9e6318255f97a944e406bc0921e785819581a46e6f12a"
+      },
+      {
+        "file": "gameplay-dev/full-roster-20261121/evidence/roster-item-rules-desktop.png",
+        "sha256": "2d676e3b429eb95d16ccfc4532716ec8470bf1886d5bea8432ce54c5a5764ef0"
+      }
+    ],
+    "review": "Root inspected source mappings and runtime/UI integration, corrected ability targeting, lethal-hit protection, source status labels, and browser synchronization/selectors. Desktop and 390px screenshots inspected. Full suite passed after final code changes."
+  },
+  "activation": {
+    "persistentPreview": "http://127.0.0.1:3222/sandbox/content/",
+    "persistentContentHttp": 404,
+    "mapperHttp": 200,
+    "publicApkVersion": 6,
+    "publicReleaseChanged": false,
+    "physicalPhoneTested": false,
+    "note": "A prior automatic approval review rejected the persistent preview service restart because sandbox approvals are disabled. This pass used temporary HTTP servers for tests and did not bypass that rejection. The existing Restart Haunt Preview.cmd is the manual activation path."
+  },
+  "remaining": {
+    "sourceDefinedActiveItemsAwaitingRuntime": 268,
+    "coreTier1ProfessionsAwaitingRuntime": 73,
+    "higherTierRulesAwaitingRuntime": 200,
+    "proposedExpansionProfessions": 5,
+    "missingSources": [
+      "common-items-catalogue-20261109.md: detailed E/COM effects",
+      "sarcastic-items-master: S01-S130 effects",
+      "weapons-master-20261109.md: remaining durability, combat and secondary-use rules"
+    ],
+    "systems": [
+      "Remaining source-specific mechanics: combat/monster AI, noise and stealth, hidden information, doors, traps, shops, durability, equipment progression and multi-round campaigns.",
+      "Belief affinity charge progression and other belief passives are not implemented by this pass.",
+      "Activate the accepted preview through the authorized restart path and qualify on a physical phone."
+    ]
+  },
+  "integrationDecisions": "gameplay-dev/full-roster-20261121/integration-decisions.json"
+}

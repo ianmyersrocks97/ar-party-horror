@@ -1,0 +1,11 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const routes = fs.readFileSync(path.resolve(__dirname, '../../../minotaur-scene/sandbox/content/routes.cjs'), 'utf8');
+const marker = "m[2]==='command'";
+const at = routes.indexOf(marker);
+if (at < 0) throw Error('command branch missing');
+const slice = routes.slice(at, at + 1600);
+const out = path.join(__dirname, 'routes-command-slice.txt');
+fs.writeFileSync(out, slice);
+console.log(slice);

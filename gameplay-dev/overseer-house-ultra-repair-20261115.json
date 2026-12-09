@@ -1,0 +1,68 @@
+{
+  "recordedAtUtc": "2026-11-15T20:42:27.395Z",
+  "status": "Lightning output rejected; focused repair running",
+  "review": "gameplay-dev/house-preflight-review-20261115.json",
+  "evidence": {
+    "psVersion": "5.1.26100.9818",
+    "startParseErrors": 4,
+    "startParseErrorLines": [
+      88,
+      96
+    ],
+    "originalServicePids": [
+      38028,
+      11832
+    ],
+    "originalWorkerBackups": "house-test/review-evidence/rejected-r3",
+    "protectedBaseline": "gameplay-dev/house-preflight-protected-20261115.json"
+  },
+  "routing": {
+    "hooksRoute": "semantic tester0.41, weak; no swarm",
+    "hooksModelRoute": "heuristic sonnet0.7081",
+    "actual": "nvidia/nvidia/nemotron-3-ultra-550b-a55b high/build",
+    "reason": "Explicit NVIDIA coding preference; escalate substantive process-control and truthful-verification defects after cheaper Lightning medium failed actual PS5.1 parse. Catalog checked after verification error."
+  },
+  "worker": {
+    "taskId": "node:delegated-task:command%3Amcp%3A03fec01e-9bd7-4193-a70a-0bdd3b810083%3Adelegate-task%3Ahaunt-house-preflight-ultra-high-repair-20261115-r4",
+    "childThreadId": "thread:delegated-task:command%3Amcp%3A03fec01e-9bd7-4193-a70a-0bdd3b810083%3Adelegate-task%3Ahaunt-house-preflight-ultra-high-repair-20261115-r4",
+    "link": "[Nemotron Ultra high: repair house launch safety](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3A03fec01e-9bd7-4193-a70a-0bdd3b810083%3Adelegate-task%3Ahaunt-house-preflight-ultra-high-repair-20261115-r4)",
+    "childRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A03fec01e-9bd7-4193-a70a-0bdd3b810083%253Adelegate-task%253Ahaunt-house-preflight-ultra-high-repair-20261115-r4:ordinal:1",
+    "childNodeId": "node:delegated-task:command%3Amcp%3A03fec01e-9bd7-4193-a70a-0bdd3b810083%3Adelegate-task%3Ahaunt-house-preflight-ultra-high-repair-20261115-r4",
+    "status": "running",
+    "workState": "working",
+    "hasPendingChildRuns": false,
+    "latestTerminalRunId": null,
+    "latestTerminalStatus": null,
+    "latestTerminalSummary": null,
+    "latestTerminalResultContextTransferId": null,
+    "providerInstanceId": "opencode",
+    "model": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+    "executedModel": null,
+    "options": [
+      {
+        "id": "agent",
+        "value": "build"
+      },
+      {
+        "id": "variant",
+        "value": "high"
+      }
+    ],
+    "summary": null,
+    "resultContextTransferId": null,
+    "hasPendingQuestion": false,
+    "pendingApproval": null,
+    "waitTimedOut": false,
+    "next": "Completion wakes this thread, so end your turn. Do not wait on it or poll it."
+  },
+  "maxCodingWorkers": 2,
+  "activeCodingWorkers": 1,
+  "ownership": "house-test only, no edits outside; prior worker completed and no duplicate writer",
+  "publicRelease": "https://mominc.online/download/haunt/ live; source/hash verified",
+  "remaining": [
+    "Accept safe repeatable house scripts",
+    "Physical phone/shared AR qualification",
+    "Native Minotaur integration"
+  ],
+  "noMonitor": true
+}

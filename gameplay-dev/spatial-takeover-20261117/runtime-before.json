@@ -1,0 +1,15 @@
+{
+  "jobId": "384TGS-set-1794944404249-qv3c1dm-job-1794944518658-4y4y7ky",
+  "setId": "384TGS-set-1794944404249-qv3c1dm",
+  "status": "reconstruction_preview",
+  "captureRevision": 1,
+  "sourcePlySha256": "8d80ff045e1e3d73ea3bd8beb99254a25145947c26603f07af4a5d184e41fc96",
+  "gaussianCount": 642176,
+  "objectCount": 11,
+  "up": [
+    0.011125765546853681,
+    -0.9666289170708625,
+    -0.2559389654261498
+  ],
+  "scaleCalibrated": false
+}

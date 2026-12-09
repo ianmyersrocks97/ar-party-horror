@@ -1,0 +1,23 @@
+{
+  "at": "2026-11-29T01:07:41.765056+00:00",
+  "task": "I011 RECHECK01..03 isolated lifecycle repair",
+  "route": {
+    "method": "keyword-fallback",
+    "primaryAgent": "tester",
+    "confidence": 0.95,
+    "complexity": "high",
+    "embedder": "hash"
+  },
+  "modelRoute": {
+    "model": "sonnet",
+    "confidence": 0.8819883978782117,
+    "complexity": 0.4149809523809524,
+    "implementation": "heuristic-thompson-bandit"
+  },
+  "actual": {
+    "provider": "codex",
+    "model": "gpt-6.1-terra",
+    "reasoningEffort": "high"
+  },
+  "fallback": "Weak role keyword/Claude heuristic mapped to Ian assigned available Terra subscription repair role; no additional paid API. Prior actual worker completions release paths."
+}

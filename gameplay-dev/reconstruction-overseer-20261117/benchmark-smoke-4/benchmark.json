@@ -1,0 +1,140 @@
+{
+  "benchmarkStatus": "success",
+  "mode": "run",
+  "scaleConfidence": null,
+  "physicsReady": false,
+  "arAlignmentVerified": false,
+  "physicalPhoneQualified": false,
+  "topologyOnly": true,
+  "sourceManifestSha256": "8057721d2a5fa1cb415404130cb73dc568e3e6f250200813b74e687982208f47",
+  "sourceVideoHashes": {
+    "87f7ac74-d08d-4708-8de7-7ba018b09a1c": "03d5786e6b6a59de73ec362eab66b32fb7c4c11b3712f348d903ddf4300546e0",
+    "31131665-f8e8-4367-8648-64153682dcc0": "996a8e7bdba56db3d27a50479bee270b23e682fd75e531c395159b3082963613"
+  },
+  "reconstructScriptSha256": "2bb0cb641dcdec9e0936e5058571d4b21234e23f82a5c330019e4a91a6619249",
+  "command": [
+    "D:\\AR-Party-Horror\\reconstruction\\.venv\\Scripts\\python.exe",
+    "-X",
+    "utf8",
+    "D:\\AR-Party-Horror\\reconstruction\\reconstruct.py",
+    "--manifest",
+    "D:\\AR-Party-Horror\\gameplay-dev\\reconstruction-overseer-20261117\\benchmark-smoke-4\\input-manifest.json",
+    "--output-dir",
+    "D:\\AR-Party-Horror\\gameplay-dev\\reconstruction-overseer-20261117\\benchmark-smoke-4\\reconstruction",
+    "--max-frames",
+    "4"
+  ],
+  "processExitCode": 0,
+  "analysis": {
+    "backend": "mapanything-apache",
+    "identity": {
+      "jobId": "384TGS-set-1794944404249-qv3c1dm-job-1794965336949-geometry",
+      "setId": "384TGS-set-1794944404249-qv3c1dm",
+      "revision": 3
+    },
+    "frameCount": 4,
+    "clipCount": 2,
+    "cameraConvention": "OpenCV camera to world; intrinsics match processed view images",
+    "worldToGlb": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        -1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        -1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "finitePoseCount": 4,
+    "selectedFrames": [
+      {
+        "viewIndex": 0,
+        "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+        "frameIndex": 0,
+        "timestampSeconds": 0.0,
+        "imageSha256": "b0aecb0de47b3ddafd17fc7724ae0907258f794228f959d64685b5c3f941dfef"
+      },
+      {
+        "viewIndex": 1,
+        "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+        "frameIndex": 1221,
+        "timestampSeconds": 40.95241111111111,
+        "imageSha256": "c3ff10ee91d9fbecbff68839d70aa8ddcbfe86f3ecf01147cfcedfa248a2bc43"
+      },
+      {
+        "viewIndex": 2,
+        "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+        "frameIndex": 0,
+        "timestampSeconds": 0.0,
+        "imageSha256": "6cf13541c3a8ff9c60a193c7fb55eeae18e529e1fb1e9b8ca7295c39f101e400"
+      },
+      {
+        "viewIndex": 3,
+        "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+        "frameIndex": 1029,
+        "timestampSeconds": 34.31462222222222,
+        "imageSha256": "9cf56964e8291862ac12f6f1bdf18ddf22f45f6f5c4c00cecbd4c219d08d7f93"
+      }
+    ],
+    "artifactHashes": {
+      "result.json": {
+        "bytes": 823,
+        "sha256": "699d3e96cfaedabc8a0e62439c15be6761c62b7847ac51c80cc2092996759c11"
+      },
+      "scene.glb": {
+        "bytes": 23672796,
+        "sha256": "cd4f79caec4b52d292b1c8e7d83a58fa0e15edcb1b09dcb1bfcfe58de238f52c"
+      },
+      "cameras.json": {
+        "bytes": 6882,
+        "sha256": "cd6f590a2fe5651a0c29714ab1573be75f76497b87ae28310134261ca59d9a30"
+      },
+      "frames.json": {
+        "bytes": 1389,
+        "sha256": "6013d89db5a7967c3b6d22bce5e1c44f887ce2af6af7cc156bf9e66c90ee27e9"
+      }
+    },
+    "measurements": {
+      "elapsedSeconds": 106.42,
+      "peakCudaAllocatedBytes": 7781937152,
+      "peakCudaReservedBytes": 8216641536,
+      "gpuMemoryScope": "This Python process, including model; excludes other applications"
+    },
+    "vertexCount": 595821,
+    "faceCount": 1177970,
+    "boundsScene": [
+      [
+        -3.6193432807922363,
+        -1.853168725967407,
+        -2.290835380554199
+      ],
+      [
+        0.536716639995575,
+        1.3159062862396242,
+        3.151689291000366
+      ]
+    ],
+    "componentCount": 50,
+    "largestComponentFaces": 302948,
+    "largestFaceFraction": 0.2571780266050918,
+    "componentScope": "Face adjacency within each stored mesh; no spatial welding; not room coverage"
+  },
+  "elapsedSeconds": 108.891,
+  "exitCode": 0
+}

@@ -1,0 +1,12 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs"
+  ],
+  "exit": 0,
+  "log": "ops/haunt-build/test_runs/faith-leader-independent-review/author.tap",
+  "sha256": "2857231f36a4c764b93aac69b5b59f7338d89b8fe6975e614cce57d9bd477e9c",
+  "summary": "1..17\n# tests 17\n# suites 0\n# pass 17\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 155.9611\n"
+}

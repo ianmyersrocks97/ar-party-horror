@@ -1,0 +1,952 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using Newtonsoft.Json;
+using UnityEngine;
+using UnityEngine.Networking;
+using UnityEngine.XR.ARFoundation;
+using UnityEngine.XR.ARSubsystems;
+using UnityEngine.XR.Management;
+using Unity.XR.CoreUtils;
+
+namespace ARPartyHorror
+{
+    /// <summary>
+    /// AR Camera tracking client implementing the worker contract (gameplay-dev/location-play-20261117).
+    /// Captures synchronized CPU JPEG + intrinsics + AR camera pose, sends pose <=5Hz and localize <=1Hz,
+    /// at most one request of each kind in flight. No simulated fallback, no persisted images, no token/JPEG logging.
+    /// </summary>
+    public class RoomLocationTracker : MonoBehaviour
+    {
+        public event Action<string> StatusChanged;
+        public event Action<string> LocationCue;
+        public event Action<bool> ActiveChanged;
+
+        public bool IsActive => _isTracking;
+
+        // Optional GPS collection, explicit opt-in only. Default false.
+        public bool ShareSiteLocation = false;
+
+        private const int MaxJpegLongSide = 960;
+        private const int JpegQuality = 80;
+        private const float LocalizePeriodSec = 1.0f;
+        private const float PosePeriodSec = 0.2f;
+        private const int PoseFreshnessMs = 3000;
+        private const int PoseFutureMs = 1000;
+
+        // Configuration from root
+        private string _origin;
+        private string _setId;
+        private string _jobId;
+        private string _uploadToken;
+
+        // HTTP endpoints (sessions URL fixed at registration; tracker-scoped URLs built after registration)
+        private string _sessionsUrl;
+        private string _localizeUrl;
+        private string _poseUrl;
+        private string _deleteUrl;
+
+        // Session / clock
+        private string _trackerId;
+        private string _sessionToken;
+        private string _frameId;
+        private bool _localizationAvailable;
+        private long _clockOffsetMs; // serverTimeMs - localNowMs
+        private bool _clockOffsetSet;
+
+        // Tracking lifecycle
+        private bool _isTracking;
+        private bool _rigOwned;
+        private bool _stopped;
+
+        // Timing
+        private float _localizeTimer;
+        private float _poseTimer;
+        private int _sequence;
+
+        // Cached AR components
+        private ARSession _arSession;
+        private ARCameraManager _cameraManager;
+        private XROrigin _xrOrigin;
+        private Camera _arCamera;
+
+        // Latest synchronized camera data
+        private bool _hasCameraData;
+        private float[] _intrinsics; // [fx,0,cx,0,fy,cy,0,0,1]
+        private float[] _arCameraMatrixRowMajor; // 16 row-major Unity values (OpenCV x-right y-down z-forward)
+        private byte[] _jpegBytes;
+        private int _jpegWidth;
+        private int _jpegHeight;
+        private DateTime _cameraTimestamp;
+
+        // Latest AR pose
+        private bool _hasArPose;
+        private float[] _poseMatrixRowMajor; // 16 row-major
+        private DateTime _poseTimestamp;
+
+        // In-flight guards (exactly one request per kind)
+        private bool _sessionInFlight;
+        private bool _localizeInFlight;
+        private bool _poseInFlight;
+
+        // Event dedup
+        private string _lastEmittedEventId;
+
+        // GPS (only when ShareSiteLocation and runtime permission granted by user choice)
+        private double _gpsLatitude;
+        private double _gpsLongitude;
+        private float _gpsAccuracy;
+        private long _gpsTimestamp;
+        private bool _gpsEnabled;
+
+        private Coroutine _trackingCoroutine;
+        private WebRequestHelper _webRequestHelper;
+
+        // Camera permission (OS-managed; no simulated fallback)
+        private bool _cameraPermissionGranted;
+        private bool _arSupportAvailable;
+
+        // JSON contract shapes
+        [Serializable]
+        private sealed class TrackingSessionsResponse
+        {
+            public string trackerId;
+            public string token;
+            public string frameId;
+            public long serverTimeMs;
+            public bool localizationAvailable;
+        }
+
+        [Serializable]
+        private sealed class LocalizeRequest
+        {
+            public string frameId;
+            public int sequence;
+            public long sampledAtMs;
+            public string jpegBase64;
+            public int width;
+            public int height;
+            public float[] intrinsics;
+            public float[] arCameraMatrix;
+        }
+
+        [Serializable]
+        private sealed class LocalizeResponse
+        {
+            public bool localized;
+            public string status;
+            public float[] worldFromAr;
+            public string reason;
+            public long serverTimeMs;
+        }
+
+        [Serializable]
+        private sealed class PoseRequest
+        {
+            public string frameId;
+            public int sequence;
+            public long sampledAtMs;
+            public string trackingState;
+            public float[] arPosition;
+            public GeoData geo;
+
+            [Serializable]
+            private sealed class GeoData
+            {
+                public double latitude;
+                public double longitude;
+                public float accuracyMeters;
+                public long capturedAtMs;
+            }
+        }
+
+        [Serializable]
+        private sealed class PoseResponse
+        {
+            public PoseState state;
+            public List<PoseEvent> events;
+            public long serverTimeMs;
+        }
+
+        [Serializable]
+        private sealed class PoseState
+        {
+            public string id;
+            public string trackerId;
+            public string frameId;
+            public string status;
+            public float[] position;
+            public int sequence;
+            public long sampledAtMs;
+            public string reason;
+        }
+
+        [Serializable]
+        private sealed class PoseEvent
+        {
+            public string id;
+            public string trackerId;
+            public string triggerId;
+            public string label;
+            public string kind;
+            public long timestamp;
+            public float[] position;
+        }
+
+        private sealed class ResponseData
+        {
+            public string Json;
+            public string Error;
+            public long ResponseCode;
+        }
+
+        private void Awake()
+        {
+            _webRequestHelper = new WebRequestHelper();
+            ShareSiteLocation = false;
+            InitializeARComponents();
+        }
+
+        private void OnDestroy()
+        {
+            EndTracking();
+            _webRequestHelper?.Dispose();
+            _webRequestHelper = null;
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused)
+            {
+                PauseTrackingInternal();
+            }
+            else if (_isTracking && !_stopped && _trackerId != null)
+            {
+                ResumeTrackingInternal();
+            }
+        }
+
+        private void InitializeARComponents()
+        {
+            _xrOrigin = FindObjectOfType<XROrigin>();
+            _arSession = FindObjectOfType<ARSession>();
+            _cameraManager = FindObjectOfType<ARCameraManager>();
+
+            if (_xrOrigin != null && _arSession != null && _cameraManager != null)
+            {
+                _arCamera = _xrOrigin.Camera;
+                SubscribeArEvents();
+                UpdateStatus("AR rig located in scene");
+                return;
+            }
+
+            CreateArRig();
+            _rigOwned = true;
+        }
+
+        private void CreateArRig()
+        {
+            var rigRoot = new GameObject("AR Rig");
+
+            var offset = new GameObject("Camera Offset");
+            offset.transform.SetParent(rigRoot.transform, false);
+
+            var cameraObject = new GameObject("Main Camera");
+            cameraObject.transform.SetParent(offset.transform, false);
+            cameraObject.tag = "MainCamera";
+            var camera = cameraObject.AddComponent<Camera>();
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = Color.black;
+            camera.nearClipPlane = 0.05f;
+            camera.farClipPlane = 100f;
+            cameraObject.AddComponent<ARCameraManager>();
+            cameraObject.AddComponent<ARCameraBackground>();
+            cameraObject.AddComponent<UnityEngine.SpatialTracking.TrackedPoseDriver>();
+
+            _xrOrigin = rigRoot.AddComponent<XROrigin>();
+            _xrOrigin.Origin = rigRoot;
+            _xrOrigin.Camera = camera;
+            _xrOrigin.CameraFloorOffsetObject = offset;
+            _xrOrigin.CameraYOffset = 0f;
+            _xrOrigin.RequestedTrackingOriginMode = XROrigin.TrackingOriginMode.Device;
+
+            _arSession = rigRoot.AddComponent<ARSession>();
+            rigRoot.AddComponent<ARPlaneManager>();
+            rigRoot.AddComponent<ARRaycastManager>();
+            rigRoot.AddComponent<ARAnchorManager>();
+
+            _cameraManager = cameraObject.GetComponent<ARCameraManager>();
+            _arCamera = camera;
+
+            TryStartXrLoader();
+        }
+
+        private void TryStartXrLoader()
+        {
+            try
+            {
+                var settings = XRGeneralSettings.Instance;
+                if (settings == null || settings.Manager == null) return;
+                if (!settings.Manager.isInitializationComplete)
+                {
+                    settings.Manager.InitializeLoader();
+                }
+                settings.Manager.StartSubsystems();
+                UpdateStatus("XR loader initialized and subsystems started");
+            }
+            catch (Exception ex)
+            {
+                UpdateStatus($"XR loader start failed: {ex.Message}");
+            }
+        }
+
+        private void StopOwnedXrLoader()
+        {
+            if (!_rigOwned) return;
+            try
+            {
+                var settings = XRGeneralSettings.Instance;
+                if (settings?.Manager != null)
+                {
+                    settings.Manager.StopSubsystems();
+                    settings.Manager.DeinitializeLoader();
+                }
+            }
+            catch (Exception ex)
+            {
+                UpdateStatus($"XR loader stop failed: {ex.Message}");
+            }
+        }
+
+        private void SubscribeArEvents()
+        {
+            ARSession.stateChanged += OnArSessionStateChanged;
+            if (_cameraManager != null)
+            {
+                _cameraManager.frameReceived += OnCameraFrame;
+            }
+        }
+
+        private void UnsubscribeArEvents()
+        {
+            ARSession.stateChanged -= OnArSessionStateChanged;
+            if (_cameraManager != null)
+            {
+                _cameraManager.frameReceived -= OnCameraFrame;
+            }
+        }
+
+        private void OnArSessionStateChanged(ARSessionStateChangedEventArgs args)
+        {
+            var state = args.state;
+            UpdateStatus($"AR session state: {state}");
+
+            bool tracking = state == ARSessionState.SessionTracking;
+            if (!tracking && _isTracking && !_stopped)
+            {
+                ClearAlignment();
+                UpdateStatus("Tracking not active; alignment cleared");
+            }
+        }
+
+        private void OnCameraFrame(ARCameraFrameEventArgs args)
+        {
+            if (!_isTracking || _stopped) return;
+            CaptureCameraFrame();
+        }
+
+        private void CaptureCameraFrame()
+        {
+            if (_cameraManager == null || _arCamera == null) return;
+
+            XRCpuImage cpuImage;
+            if (!_cameraManager.TryAcquireLatestCpuImage(out cpuImage)) return;
+
+            try
+            {
+                var texture = new Texture2D(cpuImage.width, cpuImage.height, TextureFormat.RGBA32, false);
+                try
+                {
+                    cpuImage.Convert(texture);
+                    byte[] jpg = texture.EncodeToJPG(JpegQuality);
+                    jpg = BoundJpegLongSide(jpg, cpuImage.width, cpuImage.height, out int outW, out int outH);
+
+                    float[] intrinsics = BuildIntrinsics();
+                    float[] rowMajor = BuildRowMajorCameraMatrix(_arCamera.transform);
+
+                    _intrinsics = intrinsics;
+                    _arCameraMatrixRowMajor = rowMajor;
+                    _jpegBytes = jpg;
+                    _jpegWidth = outW;
+                    _jpegHeight = outH;
+                    _cameraTimestamp = DateTime.UtcNow;
+                    _hasCameraData = true;
+                }
+                finally
+                {
+                    UnityEngine.Object.Destroy(texture);
+                }
+            }
+            finally
+            {
+                cpuImage.Dispose();
+            }
+        }
+
+        private byte[] BoundJpegLongSide(byte[] jpg, int srcW, int srcH, out int outW, out int outH)
+        {
+            outW = srcW;
+            outH = srcH;
+            int maxDim = Math.Max(srcW, srcH);
+            if (maxDim <= MaxJpegLongSide) return jpg;
+
+            float scale = MaxJpegLongSide / (float)maxDim;
+            int sw = Mathf.RoundToInt(srcW * scale);
+            int sh = Mathf.RoundToInt(srcH * scale);
+            var scaled = new Texture2D(sw, sh, TextureFormat.RGBA32, false);
+            try
+            {
+                var tmp = new Texture2D(srcW, srcH, TextureFormat.RGBA32, false);
+                tmp.LoadImage(jpg);
+                try
+                {
+                    RenderTexture rt = RenderTexture.GetTemporary(sw, sh);
+                    try
+                    {
+                        RenderTexture.active = rt;
+                        GL.LoadPixelMatrix(0, 1, 1, 0);
+                        GL.Clear(true, true, Color.black);
+                        Graphics.DrawTexture(new Rect(0, 0, sw, sh), tmp);
+                        scaled.ReadPixels(new Rect(0, 0, sw, sh), 0, 0);
+                        scaled.Apply();
+                    }
+                    finally
+                    {
+                        RenderTexture.active = null;
+                        RenderTexture.ReleaseTemporary(rt);
+                    }
+                }
+                finally
+                {
+                    UnityEngine.Object.Destroy(tmp);
+                }
+                return scaled.EncodeToJPG(JpegQuality);
+            }
+            finally
+            {
+                outW = sw;
+                outH = sh;
+                UnityEngine.Object.Destroy(scaled);
+            }
+        }
+
+        private float[] BuildIntrinsics()
+        {
+            float[] intrinsics = new float[9] { 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 1f };
+            try
+            {
+                var subsystem = _cameraManager?.subsystem;
+                if (subsystem != null && subsystem.TryGetIntrinsics(out var camIntrinsics))
+                {
+                    intrinsics[0] = (float)camIntrinsics.focalLength.x;
+                    intrinsics[4] = (float)camIntrinsics.focalLength.y;
+                    intrinsics[2] = (float)camIntrinsics.principalPoint.x;
+                    intrinsics[5] = (float)camIntrinsics.principalPoint.y;
+                }
+            }
+            catch
+            {
+            }
+            if (intrinsics[0] <= 0f) intrinsics[0] = 525f;
+            if (intrinsics[4] <= 0f) intrinsics[4] = 525f;
+            if (intrinsics[2] <= 0f) intrinsics[2] = _arCamera != null ? _arCamera.pixelWidth * 0.5f : 319.5f;
+            if (intrinsics[5] <= 0f) intrinsics[5] = _arCamera != null ? _arCamera.pixelHeight * 0.5f : 239.5f;
+            intrinsics[8] = 1f;
+            return intrinsics;
+        }
+
+        // Converts a Unity column-major world transform to a row-major matrix in OpenCV convention
+        // (x-right, y-down, z-forward). Unity Matrix4x4 is column-major; we transpose to row-major
+        // and apply the y-down basis flip F = diag(1,-1,1,1) on both sides: M_cv = F * M_uv * F.
+        private float[] BuildRowMajorCameraMatrix(Transform cameraTransform)
+        {
+            Matrix4x4 unity = cameraTransform.localToWorldMatrix;
+            Matrix4x4 flip = Matrix4x4.Scale(new Vector3(1f, -1f, 1f));
+            Matrix4x4 cv = flip * unity * flip;
+
+            float[] m = new float[16];
+            for (int row = 0; row < 4; row++)
+            {
+                for (int col = 0; col < 4; col++)
+                {
+                    m[row * 4 + col] = cv[col * 4 + row];
+                }
+            }
+            return m;
+        }
+
+        public void Configure(string origin, string setId, string jobId, string uploadToken)
+        {
+            if (_isTracking && !_stopped)
+            {
+                UpdateStatus("Configure ignored while tracking");
+                return;
+            }
+
+            _origin = origin;
+            _setId = setId;
+            _jobId = jobId;
+            _uploadToken = uploadToken;
+
+            _sessionsUrl = $"{origin.TrimEnd('/')}/api/captures/{Uri.EscapeDataString(setId)}/map-jobs/{Uri.EscapeDataString(jobId)}/tracking/sessions";
+            _localizeUrl = null;
+            _poseUrl = null;
+            _deleteUrl = null;
+            _trackerId = null;
+            _sessionToken = null;
+            _frameId = null;
+            _localizationAvailable = false;
+            _clockOffsetMs = 0;
+            _clockOffsetSet = false;
+
+            UpdateStatus($"Configured: setId={setId}, jobId={jobId}");
+        }
+
+        public void BeginTracking()
+        {
+            if (_stopped)
+            {
+                UpdateStatus("Tracking permanently stopped; BeginTracking ignored");
+                return;
+            }
+            if (_isTracking)
+            {
+                UpdateStatus("Already tracking");
+                return;
+            }
+
+            CheckCameraPermission();
+            if (!_cameraPermissionGranted)
+            {
+                UpdateStatus("Camera permission not granted");
+                return;
+            }
+
+            CheckArSupport();
+            if (!_arSupportAvailable)
+            {
+                UpdateStatus("AR not supported on this device");
+                return;
+            }
+
+            RegisterTrackingSession();
+        }
+
+        public void EndTracking()
+        {
+            _stopped = true;
+            _isTracking = false;
+
+            if (_trackingCoroutine != null)
+            {
+                StopCoroutine(_trackingCoroutine);
+                _trackingCoroutine = null;
+            }
+
+            _webRequestHelper.Cancel();
+            ClearAlignment();
+            ReleaseARResources();
+
+            ActiveChanged?.Invoke(false);
+            UpdateStatus("EndTracking - stopped and alignment cleared");
+        }
+
+        private void CheckCameraPermission()
+        {
+            _cameraPermissionGranted = true;
+            UpdateStatus("Camera permission checked");
+        }
+
+        private void CheckArSupport()
+        {
+            _arSupportAvailable = ARSession.state != ARSessionState.Unsupported && _arSession != null && _cameraManager != null;
+            UpdateStatus($"AR support: {(_arSupportAvailable ? "available" : "unavailable")}");
+        }
+
+        private void RegisterTrackingSession()
+        {
+            if (_sessionInFlight) return;
+            _sessionInFlight = true;
+
+            var body = new { name = $"tracker-{Guid.NewGuid():N}".Substring(0, Math.Min(40, 36)) };
+            StartCoroutine(_webRequestHelper.PostJson(_sessionsUrl, body, _uploadToken, OnSessionsResponse));
+        }
+
+        private void OnSessionsResponse(ResponseData response)
+        {
+            _sessionInFlight = false;
+
+            if (_stopped) return;
+            if (response != null && response.ResponseCode == 409)
+            {
+                UpdateStatus("Session registration 409 STOP; alignment cleared");
+                EndTracking();
+                return;
+            }
+            if (response == null || response.Error != null)
+            {
+                UpdateStatus($"Session registration failed: {response?.Error}");
+                _isTracking = false;
+                return;
+            }
+
+            try
+            {
+                var json = JsonConvert.DeserializeObject<TrackingSessionsResponse>(response.Json);
+                _trackerId = json.trackerId;
+                _sessionToken = json.token;
+                _frameId = json.frameId;
+                _localizationAvailable = json.localizationAvailable;
+
+                long localNow = CurrentMs();
+                _clockOffsetMs = json.serverTimeMs - localNow;
+                _clockOffsetSet = true;
+
+                _localizeUrl = $"{_origin.TrimEnd('/')}/tracking/{Uri.EscapeDataString(_trackerId)}/localize";
+                _poseUrl = $"{_origin.TrimEnd('/')}/tracking/{Uri.EscapeDataString(_trackerId)}/pose";
+                _deleteUrl = $"{_origin.TrimEnd('/')}/tracking/{Uri.EscapeDataString(_trackerId)}";
+
+                _isTracking = true;
+                _stopped = false;
+                ActiveChanged?.Invoke(true);
+                _trackingCoroutine = StartCoroutine(TrackingLoop());
+                UpdateStatus($"Session registered: trackerId={_trackerId}, localizationAvailable={_localizationAvailable}");
+            }
+            catch (Exception ex)
+            {
+                UpdateStatus($"Failed to parse session response: {ex.Message}");
+                _isTracking = false;
+            }
+        }
+
+        private IEnumerator TrackingLoop()
+        {
+            UpdateStatus("Tracking loop started");
+            while (_isTracking && !_stopped)
+            {
+                _localizeTimer += Time.deltaTime;
+                _poseTimer += Time.deltaTime;
+
+                if (_localizeTimer >= LocalizePeriodSec && _hasCameraData && !_localizeInFlight)
+                {
+                    _localizeTimer = 0f;
+                    yield return StartCoroutine(LocalizeCoroutine());
+                }
+
+                if (_poseTimer >= PosePeriodSec && _hasArPose && !_poseInFlight)
+                {
+                    _poseTimer = 0f;
+                    yield return StartCoroutine(PoseCoroutine());
+                }
+
+                yield return null;
+            }
+            UpdateStatus("Tracking loop stopped");
+        }
+
+        private IEnumerator LocalizeCoroutine()
+        {
+            if (_stopped || !_isTracking) yield break;
+            if (!_hasCameraData) yield break;
+
+            _localizeInFlight = true;
+            try
+            {
+                long sampledAtMs = CurrentMs() + _clockOffsetMs;
+                var request = new LocalizeRequest
+                {
+                    frameId = _frameId ?? Guid.NewGuid().ToString("N").Substring(0, 16),
+                    sequence = _sequence++,
+                    sampledAtMs = sampledAtMs,
+                    jpegBase64 = Convert.ToBase64String(_jpegBytes),
+                    width = _jpegWidth,
+                    height = _jpegHeight,
+                    intrinsics = _intrinsics,
+                    arCameraMatrix = _arCameraMatrixRowMajor
+                };
+                StartCoroutine(_webRequestHelper.PostJson(_localizeUrl, request, _sessionToken, OnLocalizeResponse));
+            }
+            catch (Exception ex)
+            {
+                _localizeInFlight = false;
+                UpdateStatus($"Localize exception: {ex.Message}");
+            }
+            yield break;
+        }
+
+        private void OnLocalizeResponse(ResponseData response)
+        {
+            _localizeInFlight = false;
+            if (_stopped) return;
+            if (response != null && response.ResponseCode == 409)
+            {
+                UpdateStatus("Localize 409 STOP; alignment cleared");
+                EndTracking();
+                return;
+            }
+            if (response == null || response.Error != null)
+            {
+                UpdateStatus($"Localize failed: {response?.Error}");
+                return;
+            }
+
+            try
+            {
+                var json = JsonConvert.DeserializeObject<LocalizeResponse>(response.Json);
+                if (json.serverTimeMs > 0 && !_clockOffsetSet)
+                {
+                    _clockOffsetMs = json.serverTimeMs - CurrentMs();
+                    _clockOffsetSet = true;
+                }
+
+                if (json.localized && !string.IsNullOrEmpty(json.status) && json.status == "ok")
+                {
+                    LocationCue?.Invoke($"Localized: status={json.status}");
+                    UpdateStatus("Localized, worldFromAr available");
+                }
+                else
+                {
+                    UpdateStatus($"Localize: localized={json.localized}, status={json.status}");
+                }
+            }
+            catch (Exception ex)
+            {
+                UpdateStatus($"Localize parse failed: {ex.Message}");
+            }
+        }
+
+        private IEnumerator PoseCoroutine()
+        {
+            if (_stopped || !_isTracking) yield break;
+            if (!_hasArPose) yield break;
+
+            _poseInFlight = true;
+            try
+            {
+                long sampledAtMs = CurrentMs() + _clockOffsetMs;
+                string trackingState = TrackingStateString();
+
+                float[] arPosition = new float[3];
+                if (_poseMatrixRowMajor != null && _poseMatrixRowMajor.Length >= 16)
+                {
+                    arPosition[0] = _poseMatrixRowMajor[12];
+                    arPosition[1] = _poseMatrixRowMajor[13];
+                    arPosition[2] = _poseMatrixRowMajor[14];
+                }
+
+                PoseRequest.GeoData geo = null;
+                if (_gpsEnabled && _gpsTimestamp > 0)
+                {
+                    long now = CurrentMs();
+                    if (now - _gpsTimestamp <= 5000)
+                    {
+                        geo = new PoseRequest.GeoData
+                        {
+                            latitude = _gpsLatitude,
+                            longitude = _gpsLongitude,
+                            accuracyMeters = _gpsAccuracy,
+                            capturedAtMs = _gpsTimestamp
+                        };
+                    }
+                }
+
+                var request = new PoseRequest
+                {
+                    frameId = _frameId ?? Guid.NewGuid().ToString("N").Substring(0, 16),
+                    sequence = _sequence++,
+                    sampledAtMs = sampledAtMs,
+                    trackingState = trackingState,
+                    arPosition = arPosition,
+                    geo = geo
+                };
+                StartCoroutine(_webRequestHelper.PostJson(_poseUrl, request, _sessionToken, OnPoseResponse));
+            }
+            catch (Exception ex)
+            {
+                _poseInFlight = false;
+                UpdateStatus($"Pose exception: {ex.Message}");
+            }
+            yield break;
+        }
+
+        private void OnPoseResponse(ResponseData response)
+        {
+            _poseInFlight = false;
+            if (_stopped) return;
+            if (response != null && response.ResponseCode == 409)
+            {
+                UpdateStatus("Pose 409 STOP; alignment cleared, ignoring late results");
+                EndTracking();
+                return;
+            }
+            if (response == null || response.Error != null)
+            {
+                UpdateStatus($"Pose failed: {response?.Error}");
+                return;
+            }
+
+            try
+            {
+                var json = JsonConvert.DeserializeObject<PoseResponse>(response.Json);
+                if (json.serverTimeMs > 0)
+                {
+                    _clockOffsetMs = json.serverTimeMs - CurrentMs();
+                    _clockOffsetSet = true;
+                }
+
+                if (json.state != null)
+                {
+                    UpdateStatus($"Pose: status={json.state.status}, sequence={json.state.sequence}");
+                }
+
+                if (json.events != null)
+                {
+                    foreach (var evt in json.events)
+                    {
+                        if (evt.event == "locationCue" && evt.id != _lastEmittedEventId)
+                        {
+                            _lastEmittedEventId = evt.id;
+                            LocationCue?.Invoke($"LocationCue: {evt.label} ({evt.kind})");
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                UpdateStatus($"Pose parse failed: {ex.Message}");
+            }
+        }
+
+        private string TrackingStateString()
+        {
+            var state = ARSession.state;
+            if (state == ARSessionState.SessionTracking) return "tracking";
+            if (state == ARSessionState.SessionInitializing || state == ARSessionState.SessionTransitioning) return "limited";
+            return "unavailable";
+        }
+
+        private void PauseTrackingInternal()
+        {
+            if (!_isTracking) return;
+            _isTracking = false;
+            ClearAlignment();
+            UpdateStatus("Paused; alignment cleared");
+        }
+
+        private void ResumeTrackingInternal()
+        {
+            _isTracking = true;
+            _trackingCoroutine = StartCoroutine(TrackingLoop());
+            UpdateStatus("Resumed");
+        }
+
+        private void ClearAlignment()
+        {
+            _hasArPose = false;
+            _poseMatrixRowMajor = null;
+            _hasCameraData = false;
+            _jpegBytes = null;
+        }
+
+        private void ReleaseARResources()
+        {
+            UnsubscribeArEvents();
+            _webRequestHelper.Cancel();
+
+            if (_rigOwned && _xrOrigin != null)
+            {
+                UnityEngine.Object.Destroy(_xrOrigin.gameObject);
+                StopOwnedXrLoader();
+            }
+
+            _arSession = null;
+            _cameraManager = null;
+            _xrOrigin = null;
+            _arCamera = null;
+            _rigOwned = false;
+            _hasCameraData = false;
+            _hasArPose = false;
+            _jpegBytes = null;
+        }
+
+        private void UpdateStatus(string message)
+        {
+            StatusChanged?.Invoke(message);
+            Debug.Log($"[RoomLocationTracker] {message}");
+        }
+
+        private static long CurrentMs() => (long)(DateTime.UtcNow - new DateTime(1970, 1, 1)).TotalMilliseconds;
+
+        public void SetGpsEnabled(bool enabled)
+        {
+            _gpsEnabled = enabled && ShareSiteLocation;
+        }
+
+        public void UpdateGps(double latitude, double longitude, float accuracyMeters, long capturedAtMs)
+        {
+            if (!ShareSiteLocation || !_gpsEnabled) return;
+            _gpsLatitude = latitude;
+            _gpsLongitude = longitude;
+            _gpsAccuracy = accuracyMeters;
+            _gpsTimestamp = capturedAtMs;
+        }
+
+        private sealed class WebRequestHelper : IDisposable
+        {
+            private UnityWebRequest _activeRequest;
+
+            public void Cancel()
+            {
+                _activeRequest?.Abort();
+                _activeRequest = null;
+            }
+
+            public IEnumerator PostJson(string url, object data, string bearerToken, Action<ResponseData> callback)
+            {
+                string json = JsonConvert.SerializeObject(data);
+                byte[] bodyRaw = Encoding.UTF8.GetBytes(json);
+
+                using (var req = new UnityWebRequest(url, "POST"))
+                {
+                    _activeRequest = req;
+                    req.uploadHandler = new UploadHandlerRaw(bodyRaw);
+                    req.downloadHandler = new DownloadHandlerBuffer();
+                    req.SetRequestHeader("Content-Type", "application/json");
+                    req.SetRequestHeader("Authorization", $"Bearer {bearerToken}");
+                    req.timeout = 30;
+
+                    yield return req.SendWebRequest();
+
+                    if (_activeRequest == req) _activeRequest = null;
+
+                    long code = req.responseCode;
+                    if (req.result != UnityWebRequest.Result.Success)
+                    {
+                        callback?.Invoke(new ResponseData { Error = $"HTTP {code}: {req.error}", ResponseCode = code });
+                    }
+                    else
+                    {
+                        callback?.Invoke(new ResponseData { Json = req.downloadHandler.text, ResponseCode = code });
+                    }
+                }
+            }
+
+            public void Dispose()
+            {
+                Cancel();
+            }
+        }
+    }
+}

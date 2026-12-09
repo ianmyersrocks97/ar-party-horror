@@ -1,0 +1,9 @@
+{
+  "result": "PASS",
+  "artifactsVerified": 7,
+  "stockVideoViews": 24,
+  "stockControlViews": 7,
+  "sameSourceFramesForSharedCalibration": true,
+  "originalDemoAndOptimizerUnchanged": true,
+  "qualification": "Artifact integrity and source identity only. Not a visual or physical-map acceptance."
+}

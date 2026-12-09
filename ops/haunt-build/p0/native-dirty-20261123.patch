@@ -1,0 +1,3617 @@
+diff --git a/.gitignore b/.gitignore
+index 2fe19f8..22ecb7a 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -4,6 +4,10 @@ node_modules/
+ 
+ # Build outputs
+ /host/dist/
++/host/.qa/
++/host/.room-mapper/
++**/*-private.json
++/host/data/
+ *.tsbuildinfo
+ 
+ # Database
+@@ -38,4 +42,4 @@ npm-debug.log*
+ 
+ # Environment
+ .env
+-.env.local
+\ No newline at end of file
++.env.local
+diff --git a/host/package-lock.json b/host/package-lock.json
+index db12512..8c15050 100644
+--- a/host/package-lock.json
++++ b/host/package-lock.json
+@@ -8,7 +8,7 @@
+       "name": "ar-party-horror-host",
+       "version": "0.0.1",
+       "dependencies": {
+-        "better-sqlite3": "^11.0.0",
++        "better-sqlite3": "13.2.0",
+         "express": "^4.19.2",
+         "qrcode": "^1.5.3",
+         "socket.io": "^4.7.5",
+@@ -339,55 +339,16 @@
+       "integrity": "sha512-PCVAQswWemu6UdxsDFFX/+gVeYqKAod3D3UVm91jHwynguOwAvYPhx8nNlM++NqRcK6CxxpUafjmhIdKiHibqg==",
+       "license": "MIT"
+     },
+-    "node_modules/base64-js": {
+-      "version": "1.5.1",
+-      "resolved": "https://registry.npmjs.org/base64-js/-/base64-js-1.5.1.tgz",
+-      "integrity": "sha512-AKpaYlHn8t4SVbOHCy+b5+KKgvR4vrsD8vbvrbiQJps7fKDTkjkDry6ji0rUJjC0kzbNePLwzxq8iypo41qeWA==",
+-      "funding": [
+-        {
+-          "type": "github",
+-          "url": "https://github.com/sponsors/feross"
+-        },
+-        {
+-          "type": "patreon",
+-          "url": "https://www.patreon.com/feross"
+-        },
+-        {
+-          "type": "consulting",
+-          "url": "https://feross.org/support"
+-        }
+-      ],
+-      "license": "MIT"
+-    },
+     "node_modules/better-sqlite3": {
+-      "version": "11.10.0",
+-      "resolved": "https://registry.npmjs.org/better-sqlite3/-/better-sqlite3-11.10.0.tgz",
+-      "integrity": "sha512-EwhOpyXiOEL/lKzHz9AW1msWFNzGc/z+LzeB3/jnFJpxu+th2yqvzsSWas1v9jgs9+xiXJcD5A8CJxAG2TaghQ==",
+-      "hasInstallScript": true,
+-      "license": "MIT",
+-      "dependencies": {
+-        "bindings": "^1.5.0",
+-        "prebuild-install": "^7.1.1"
+-      }
+-    },
+-    "node_modules/bindings": {
+-      "version": "1.5.0",
+-      "resolved": "https://registry.npmjs.org/bindings/-/bindings-1.5.0.tgz",
+-      "integrity": "sha512-p2q/t/mhvuOj/UeLlV6566GD/guowlr0hHxClI0W9m7MWYkL1F0hLo+0Aexs9HSPCtR1SXQ0TD3MMKrXZajbiQ==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "file-uri-to-path": "1.0.0"
+-      }
+-    },
+-    "node_modules/bl": {
+-      "version": "4.1.0",
+-      "resolved": "https://registry.npmjs.org/bl/-/bl-4.1.0.tgz",
+-      "integrity": "sha512-1W07cM9gS6DcLperZfFSj+bWLtaPGSOHWhPiGzXmvVJbRLdG82sH/Kn8EtW1VqWVA54AKf2h5k5BbnIbwF3h6w==",
++      "version": "13.2.0",
++      "resolved": "https://registry.npmjs.org/better-sqlite3/-/better-sqlite3-13.2.0.tgz",
++      "integrity": "sha512-Z8Q/9x/uNyKxA1v4FNodyItRVRw1TeKBrmj32JhxhR0ceNcBY+wMobt/Bv7M7TzwPAXjnZRtNaEsATnUZSKWZQ==",
+       "license": "MIT",
+       "dependencies": {
+-        "buffer": "^5.5.0",
+-        "inherits": "^2.0.4",
+-        "readable-stream": "^3.4.0"
++        "node-addon-api": "^8.0.0"
++      },
++      "engines": {
++        "node": ">=22"
+       }
+     },
+     "node_modules/body-parser": {
+@@ -414,30 +375,6 @@
+         "npm": "1.2.8000 || >= 1.4.16"
+       }
+     },
+-    "node_modules/buffer": {
+-      "version": "5.7.1",
+-      "resolved": "https://registry.npmjs.org/buffer/-/buffer-5.7.1.tgz",
+-      "integrity": "sha512-EHcyIPBQ4BSGlvjB16k5KgAJ27CIsHY/2JBmCRReo48y9rQ3MaUzWX3KVlBa4U7MyX02HdVj0K7C3WaB3ju7FQ==",
+-      "funding": [
+-        {
+-          "type": "github",
+-          "url": "https://github.com/sponsors/feross"
+-        },
+-        {
+-          "type": "patreon",
+-          "url": "https://www.patreon.com/feross"
+-        },
+-        {
+-          "type": "consulting",
+-          "url": "https://feross.org/support"
+-        }
+-      ],
+-      "license": "MIT",
+-      "dependencies": {
+-        "base64-js": "^1.3.1",
+-        "ieee754": "^1.1.13"
+-      }
+-    },
+     "node_modules/bytes": {
+       "version": "3.1.2",
+       "resolved": "https://registry.npmjs.org/bytes/-/bytes-3.1.2.tgz",
+@@ -485,12 +422,6 @@
+         "node": ">=6"
+       }
+     },
+-    "node_modules/chownr": {
+-      "version": "1.1.4",
+-      "resolved": "https://registry.npmjs.org/chownr/-/chownr-1.1.4.tgz",
+-      "integrity": "sha512-jJ0bqzaylmJtVnNgzTeSOs8DPavpbYgEr/b0YL8/2GO3xJEhInFmhKMUnEJQjZumK7KXGFhUy89PrsJWlakBVg==",
+-      "license": "ISC"
+-    },
+     "node_modules/cliui": {
+       "version": "6.0.0",
+       "resolved": "https://registry.npmjs.org/cliui/-/cliui-6.0.0.tgz",
+@@ -598,30 +529,6 @@
+         "node": ">=0.10.0"
+       }
+     },
+-    "node_modules/decompress-response": {
+-      "version": "6.0.0",
+-      "resolved": "https://registry.npmjs.org/decompress-response/-/decompress-response-6.0.0.tgz",
+-      "integrity": "sha512-aW35yZM6Bb/4oJlZncMH2LCoZtJXTRxES17vE3hoRiowU2kWHaJKFkSBDnDR+cm9J+9QhXmREyIfv0pji9ejCQ==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "mimic-response": "^3.1.0"
+-      },
+-      "engines": {
+-        "node": ">=10"
+-      },
+-      "funding": {
+-        "url": "https://github.com/sponsors/sindresorhus"
+-      }
+-    },
+-    "node_modules/deep-extend": {
+-      "version": "0.6.0",
+-      "resolved": "https://registry.npmjs.org/deep-extend/-/deep-extend-0.6.0.tgz",
+-      "integrity": "sha512-LOHxIOaPYdHlJRtCQfDIVZtfw/ufM8+rVj649RIHzcm/vGwQRXFt6OPqIFWsm2XEMrNIEtWR64sY1LEKD2vAOA==",
+-      "license": "MIT",
+-      "engines": {
+-        "node": ">=4.0.0"
+-      }
+-    },
+     "node_modules/depd": {
+       "version": "2.0.0",
+       "resolved": "https://registry.npmjs.org/depd/-/depd-2.0.0.tgz",
+@@ -641,15 +548,6 @@
+         "npm": "1.2.8000 || >= 1.4.16"
+       }
+     },
+-    "node_modules/detect-libc": {
+-      "version": "2.1.2",
+-      "resolved": "https://registry.npmjs.org/detect-libc/-/detect-libc-2.1.2.tgz",
+-      "integrity": "sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==",
+-      "license": "Apache-2.0",
+-      "engines": {
+-        "node": ">=8"
+-      }
+-    },
+     "node_modules/diff": {
+       "version": "4.0.4",
+       "resolved": "https://registry.npmjs.org/diff/-/diff-4.0.4.tgz",
+@@ -705,15 +603,6 @@
+         "url": "https://opencollective.com/express"
+       }
+     },
+-    "node_modules/end-of-stream": {
+-      "version": "1.4.5",
+-      "resolved": "https://registry.npmjs.org/end-of-stream/-/end-of-stream-1.4.5.tgz",
+-      "integrity": "sha512-ooEGc6HP26xXq/N+GCGOT0JKCLDGrq2bQUZrQ7gyrJiZANJ/8YDTxTpQBXGMn+WbIQXNVpyWymm7KYVICQnyOg==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "once": "^1.4.0"
+-      }
+-    },
+     "node_modules/engine.io": {
+       "version": "6.6.11",
+       "resolved": "https://registry.npmjs.org/engine.io/-/engine.io-6.6.11.tgz",
+@@ -811,15 +700,6 @@
+         "node": ">= 0.6"
+       }
+     },
+-    "node_modules/expand-template": {
+-      "version": "2.0.3",
+-      "resolved": "https://registry.npmjs.org/expand-template/-/expand-template-2.0.3.tgz",
+-      "integrity": "sha512-XYfuKMvj4O35f/pOXLObndIRvyQ+/+6AhODh+OKWj9S9498pHHn/IMszH+gt0fBCRWMNfk1ZSp5x3AifmnI2vg==",
+-      "license": "(MIT OR WTFPL)",
+-      "engines": {
+-        "node": ">=6"
+-      }
+-    },
+     "node_modules/express": {
+       "version": "4.22.3",
+       "resolved": "https://registry.npmjs.org/express/-/express-4.22.3.tgz",
+@@ -866,12 +746,6 @@
+         "url": "https://opencollective.com/express"
+       }
+     },
+-    "node_modules/file-uri-to-path": {
+-      "version": "1.0.0",
+-      "resolved": "https://registry.npmjs.org/file-uri-to-path/-/file-uri-to-path-1.0.0.tgz",
+-      "integrity": "sha512-0Zt+s3L7Vf1biwWZ29aARiVYLx7iMGnEUl9x33fbB/j3jR81u/O2LbqK+Bm1CDSNDKVtJ/YjwY7TUd5SkeLQLw==",
+-      "license": "MIT"
+-    },
+     "node_modules/finalhandler": {
+       "version": "1.3.2",
+       "resolved": "https://registry.npmjs.org/finalhandler/-/finalhandler-1.3.2.tgz",
+@@ -921,12 +795,6 @@
+         "node": ">= 0.6"
+       }
+     },
+-    "node_modules/fs-constants": {
+-      "version": "1.0.0",
+-      "resolved": "https://registry.npmjs.org/fs-constants/-/fs-constants-1.0.0.tgz",
+-      "integrity": "sha512-y6OAwoSIf7FyjMIv94u+b5rdheZEjzR63GTyZJm5qh4Bi+2YgwLCcI/fPFZkL5PSixOt6ZNKm+w+Hfp/Bciwow==",
+-      "license": "MIT"
+-    },
+     "node_modules/function-bind": {
+       "version": "1.1.2",
+       "resolved": "https://registry.npmjs.org/function-bind/-/function-bind-1.1.2.tgz",
+@@ -982,12 +850,6 @@
+         "node": ">= 0.4"
+       }
+     },
+-    "node_modules/github-from-package": {
+-      "version": "0.0.0",
+-      "resolved": "https://registry.npmjs.org/github-from-package/-/github-from-package-0.0.0.tgz",
+-      "integrity": "sha512-SyHy3T1v2NUXn29OsWdxmK6RwHD+vkj3v8en8AOBZ1wBQ/hCAQ5bAQTD02kW4W9tUp/3Qh6J8r9EvntiyCmOOw==",
+-      "license": "MIT"
+-    },
+     "node_modules/gopd": {
+       "version": "1.2.0",
+       "resolved": "https://registry.npmjs.org/gopd/-/gopd-1.2.0.tgz",
+@@ -1056,38 +918,12 @@
+         "node": ">=0.10.0"
+       }
+     },
+-    "node_modules/ieee754": {
+-      "version": "1.2.1",
+-      "resolved": "https://registry.npmjs.org/ieee754/-/ieee754-1.2.1.tgz",
+-      "integrity": "sha512-dcyqhDvX1C46lXZcVqCpK+FtMRQVdIMN6/Df5js2zouUsqG7I6sFxitIC+7KYK29KdXOLHdu9zL4sFnoVQnqaA==",
+-      "funding": [
+-        {
+-          "type": "github",
+-          "url": "https://github.com/sponsors/feross"
+-        },
+-        {
+-          "type": "patreon",
+-          "url": "https://www.patreon.com/feross"
+-        },
+-        {
+-          "type": "consulting",
+-          "url": "https://feross.org/support"
+-        }
+-      ],
+-      "license": "BSD-3-Clause"
+-    },
+     "node_modules/inherits": {
+       "version": "2.0.4",
+       "resolved": "https://registry.npmjs.org/inherits/-/inherits-2.0.4.tgz",
+       "integrity": "sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ==",
+       "license": "ISC"
+     },
+-    "node_modules/ini": {
+-      "version": "1.3.8",
+-      "resolved": "https://registry.npmjs.org/ini/-/ini-1.3.8.tgz",
+-      "integrity": "sha512-JV/yugV2uzW5iMRSiZAyDtQd+nxtUnjeLt0acNdw98kKLrvuRVyB80tsREOE7yvGVgalhZ6RNXCmEHkUKBKxew==",
+-      "license": "ISC"
+-    },
+     "node_modules/ipaddr.js": {
+       "version": "1.9.1",
+       "resolved": "https://registry.npmjs.org/ipaddr.js/-/ipaddr.js-1.9.1.tgz",
+@@ -1194,45 +1030,12 @@
+         "node": ">= 0.6"
+       }
+     },
+-    "node_modules/mimic-response": {
+-      "version": "3.1.0",
+-      "resolved": "https://registry.npmjs.org/mimic-response/-/mimic-response-3.1.0.tgz",
+-      "integrity": "sha512-z0yWI+4FDrrweS8Zmt4Ej5HdJmky15+L2e6Wgn3+iK5fWzb6T3fhNFq2+MeTRb064c6Wr4N/wv0DzQTjNzHNGQ==",
+-      "license": "MIT",
+-      "engines": {
+-        "node": ">=10"
+-      },
+-      "funding": {
+-        "url": "https://github.com/sponsors/sindresorhus"
+-      }
+-    },
+-    "node_modules/minimist": {
+-      "version": "1.2.8",
+-      "resolved": "https://registry.npmjs.org/minimist/-/minimist-1.2.8.tgz",
+-      "integrity": "sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA==",
+-      "license": "MIT",
+-      "funding": {
+-        "url": "https://github.com/sponsors/ljharb"
+-      }
+-    },
+-    "node_modules/mkdirp-classic": {
+-      "version": "0.5.3",
+-      "resolved": "https://registry.npmjs.org/mkdirp-classic/-/mkdirp-classic-0.5.3.tgz",
+-      "integrity": "sha512-gKLcREMhtuZRwRAfqP3RFW+TK4JqApVBtOIftVgjuABpAtpxhPGaDcfvbhNvD0B8iD1oUr/txX35NjcaY6Ns/A==",
+-      "license": "MIT"
+-    },
+     "node_modules/ms": {
+       "version": "2.0.0",
+       "resolved": "https://registry.npmjs.org/ms/-/ms-2.0.0.tgz",
+       "integrity": "sha512-Tpp60P6IUJDTuOq/5Z8cdskzJujfwqfOTkrwIwj7IRISpnkJnT6SyJ4PCPnGMoFjC9ddhal5KVIYtAt97ix05A==",
+       "license": "MIT"
+     },
+-    "node_modules/napi-build-utils": {
+-      "version": "2.0.0",
+-      "resolved": "https://registry.npmjs.org/napi-build-utils/-/napi-build-utils-2.0.0.tgz",
+-      "integrity": "sha512-GEbrYkbfF7MoNaoh2iGG84Mnf/WZfB0GdGEsM8wz7Expx/LlWf5U8t9nvJKXSp3qr5IsEbK04cBGhol/KwOsWA==",
+-      "license": "MIT"
+-    },
+     "node_modules/negotiator": {
+       "version": "0.6.3",
+       "resolved": "https://registry.npmjs.org/negotiator/-/negotiator-0.6.3.tgz",
+@@ -1242,16 +1045,13 @@
+         "node": ">= 0.6"
+       }
+     },
+-    "node_modules/node-abi": {
+-      "version": "3.101.0",
+-      "resolved": "https://registry.npmjs.org/node-abi/-/node-abi-3.101.0.tgz",
+-      "integrity": "sha512-bkb/RkuWCE64eWu1PCh3Fu2pGc9mKRs+kOE+FU2bGHRYlQa86/D321DSATV54AsCQMKz3/xSt9sRgraZTpqdhQ==",
++    "node_modules/node-addon-api": {
++      "version": "8.9.2",
++      "resolved": "https://registry.npmjs.org/node-addon-api/-/node-addon-api-8.9.2.tgz",
++      "integrity": "sha512-VijLXbi3UACN69I0JVXJsX4tjACjNoQDgv2gTF6sx2wWEi8tkSg2eX8p5gSIFi8z2+DL3oHmY6OyKce38SDolg==",
+       "license": "MIT",
+-      "dependencies": {
+-        "semver": "^7.3.5"
+-      },
+       "engines": {
+-        "node": ">=10"
++        "node": "^18 || ^20 || >= 21"
+       }
+     },
+     "node_modules/object-assign": {
+@@ -1291,15 +1091,6 @@
+         "url": "https://opencollective.com/express"
+       }
+     },
+-    "node_modules/once": {
+-      "version": "1.4.0",
+-      "resolved": "https://registry.npmjs.org/once/-/once-1.4.0.tgz",
+-      "integrity": "sha512-lNaJgI+2Q5URQBkccEKHTQOPaXdUxnZZElQTZY0MFUAuaEqe1E+Nyvgdz/aIyNi6Z9MzO5dv1H8n58/GELp3+w==",
+-      "license": "ISC",
+-      "dependencies": {
+-        "wrappy": "1"
+-      }
+-    },
+     "node_modules/p-limit": {
+       "version": "2.3.0",
+       "resolved": "https://registry.npmjs.org/p-limit/-/p-limit-2.3.0.tgz",
+@@ -1369,33 +1160,6 @@
+         "node": ">=10.13.0"
+       }
+     },
+-    "node_modules/prebuild-install": {
+-      "version": "7.1.3",
+-      "resolved": "https://registry.npmjs.org/prebuild-install/-/prebuild-install-7.1.3.tgz",
+-      "integrity": "sha512-8Mf2cbV7x1cXPUILADGI3wuhfqWvtiLA1iclTDbFRZkgRQS0NqsPZphna9V+HyTEadheuPmjaJMsbzKQFOzLug==",
+-      "deprecated": "No longer maintained. Please contact the author of the relevant native addon; alternatives are available.",
+-      "license": "MIT",
+-      "dependencies": {
+-        "detect-libc": "^2.0.0",
+-        "expand-template": "^2.0.3",
+-        "github-from-package": "0.0.0",
+-        "minimist": "^1.2.3",
+-        "mkdirp-classic": "^0.5.3",
+-        "napi-build-utils": "^2.0.0",
+-        "node-abi": "^3.3.0",
+-        "pump": "^3.0.0",
+-        "rc": "^1.2.7",
+-        "simple-get": "^4.0.0",
+-        "tar-fs": "^2.0.0",
+-        "tunnel-agent": "^0.6.0"
+-      },
+-      "bin": {
+-        "prebuild-install": "bin.js"
+-      },
+-      "engines": {
+-        "node": ">=10"
+-      }
+-    },
+     "node_modules/proxy-addr": {
+       "version": "2.0.8",
+       "resolved": "https://registry.npmjs.org/proxy-addr/-/proxy-addr-2.0.8.tgz",
+@@ -1413,16 +1177,6 @@
+         "url": "https://opencollective.com/express"
+       }
+     },
+-    "node_modules/pump": {
+-      "version": "3.0.4",
+-      "resolved": "https://registry.npmjs.org/pump/-/pump-3.0.4.tgz",
+-      "integrity": "sha512-VS7sjc6KR7e1ukRFhQSY5LM2uBWAUPiOPa/A3mkKmiMwSmRFUITt0xuj+/lesgnCv+dPIEYlkzrcyXgquIHMcA==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "end-of-stream": "^1.1.0",
+-        "once": "^1.3.1"
+-      }
+-    },
+     "node_modules/qrcode": {
+       "version": "1.5.4",
+       "resolved": "https://registry.npmjs.org/qrcode/-/qrcode-1.5.4.tgz",
+@@ -1480,35 +1234,6 @@
+         "node": ">= 0.8"
+       }
+     },
+-    "node_modules/rc": {
+-      "version": "1.2.8",
+-      "resolved": "https://registry.npmjs.org/rc/-/rc-1.2.8.tgz",
+-      "integrity": "sha512-y3bGgqKj3QBdxLbLkomlohkvsA8gdAiUQlSBJnBhfn+BPxg4bc62d8TcBW15wavDfgexCgccckhcZvywyQYPOw==",
+-      "license": "(BSD-2-Clause OR MIT OR Apache-2.0)",
+-      "dependencies": {
+-        "deep-extend": "^0.6.0",
+-        "ini": "~1.3.0",
+-        "minimist": "^1.2.0",
+-        "strip-json-comments": "~2.0.1"
+-      },
+-      "bin": {
+-        "rc": "cli.js"
+-      }
+-    },
+-    "node_modules/readable-stream": {
+-      "version": "3.6.2",
+-      "resolved": "https://registry.npmjs.org/readable-stream/-/readable-stream-3.6.2.tgz",
+-      "integrity": "sha512-9u/sniCrY3D5WdsERHzHE4G2YCXqoG5FTHUiCC4SIbr6XcLZBY05ya9EKjYek9O5xOAwjGq+1JdGBAS7Q9ScoA==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "inherits": "^2.0.3",
+-        "string_decoder": "^1.1.1",
+-        "util-deprecate": "^1.0.1"
+-      },
+-      "engines": {
+-        "node": ">= 6"
+-      }
+-    },
+     "node_modules/require-directory": {
+       "version": "2.1.1",
+       "resolved": "https://registry.npmjs.org/require-directory/-/require-directory-2.1.1.tgz",
+@@ -1550,18 +1275,6 @@
+       "integrity": "sha512-YZo3K82SD7Riyi0E1EQPojLz7kpepnSQI9IyPbHHg1XXXevb5dJI7tpyN2ADxGcQbHG7vcyRHk0cbwqcQriUtg==",
+       "license": "MIT"
+     },
+-    "node_modules/semver": {
+-      "version": "7.8.6",
+-      "resolved": "https://registry.npmjs.org/semver/-/semver-7.8.6.tgz",
+-      "integrity": "sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==",
+-      "license": "ISC",
+-      "bin": {
+-        "semver": "bin/semver.js"
+-      },
+-      "engines": {
+-        "node": ">=10"
+-      }
+-    },
+     "node_modules/send": {
+       "version": "0.19.2",
+       "resolved": "https://registry.npmjs.org/send/-/send-0.19.2.tgz",
+@@ -1691,51 +1404,6 @@
+         "url": "https://github.com/sponsors/ljharb"
+       }
+     },
+-    "node_modules/simple-concat": {
+-      "version": "1.0.1",
+-      "resolved": "https://registry.npmjs.org/simple-concat/-/simple-concat-1.0.1.tgz",
+-      "integrity": "sha512-cSFtAPtRhljv69IK0hTVZQ+OfE9nePi/rtJmw5UjHeVyVroEqJXP1sFztKUy1qU+xvz3u/sfYJLa947b7nAN2Q==",
+-      "funding": [
+-        {
+-          "type": "github",
+-          "url": "https://github.com/sponsors/feross"
+-        },
+-        {
+-          "type": "patreon",
+-          "url": "https://www.patreon.com/feross"
+-        },
+-        {
+-          "type": "consulting",
+-          "url": "https://feross.org/support"
+-        }
+-      ],
+-      "license": "MIT"
+-    },
+-    "node_modules/simple-get": {
+-      "version": "4.0.1",
+-      "resolved": "https://registry.npmjs.org/simple-get/-/simple-get-4.0.1.tgz",
+-      "integrity": "sha512-brv7p5WgH0jmQJr1ZDDfKDOSeWWg+OVypG99A/5vYGPqJ6pxiaHLy8nxtFjBA7oMa01ebA9gfh1uMCFqOuXxvA==",
+-      "funding": [
+-        {
+-          "type": "github",
+-          "url": "https://github.com/sponsors/feross"
+-        },
+-        {
+-          "type": "patreon",
+-          "url": "https://www.patreon.com/feross"
+-        },
+-        {
+-          "type": "consulting",
+-          "url": "https://feross.org/support"
+-        }
+-      ],
+-      "license": "MIT",
+-      "dependencies": {
+-        "decompress-response": "^6.0.0",
+-        "once": "^1.3.1",
+-        "simple-concat": "^1.0.0"
+-      }
+-    },
+     "node_modules/socket.io": {
+       "version": "4.8.4",
+       "resolved": "https://registry.npmjs.org/socket.io/-/socket.io-4.8.4.tgz",
+@@ -1854,15 +1522,6 @@
+         "node": ">= 0.8"
+       }
+     },
+-    "node_modules/string_decoder": {
+-      "version": "1.3.0",
+-      "resolved": "https://registry.npmjs.org/string_decoder/-/string_decoder-1.3.0.tgz",
+-      "integrity": "sha512-hkRX8U1WjJFd8LsDJ2yQ/wWWxaopEsABU1XfkM8A+j0+85JAGppt16cr1Whg6KIbb4okU6Mql6BOj+uup/wKeA==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "safe-buffer": "~5.2.0"
+-      }
+-    },
+     "node_modules/string-width": {
+       "version": "4.2.3",
+       "resolved": "https://registry.npmjs.org/string-width/-/string-width-4.2.3.tgz",
+@@ -1889,43 +1548,6 @@
+         "node": ">=8"
+       }
+     },
+-    "node_modules/strip-json-comments": {
+-      "version": "2.0.1",
+-      "resolved": "https://registry.npmjs.org/strip-json-comments/-/strip-json-comments-2.0.1.tgz",
+-      "integrity": "sha512-4gB8na07fecVVkOI6Rs4e7T6NOTki5EmL7TUduTs6bu3EdnSycntVJ4re8kgZA+wx9IueI2Y11bfbgwtzuE0KQ==",
+-      "license": "MIT",
+-      "engines": {
+-        "node": ">=0.10.0"
+-      }
+-    },
+-    "node_modules/tar-fs": {
+-      "version": "2.1.5",
+-      "resolved": "https://registry.npmjs.org/tar-fs/-/tar-fs-2.1.5.tgz",
+-      "integrity": "sha512-OboTd8mmMhZDNPV+UjQcK9yKAatXu2aJ+r1w4im1Otd4M4fl2hwvdoXUxIYHFTHWK/3y3FarBP70v3vwmGlOxw==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "chownr": "^1.1.1",
+-        "mkdirp-classic": "^0.5.2",
+-        "pump": "^3.0.0",
+-        "tar-stream": "^2.1.4"
+-      }
+-    },
+-    "node_modules/tar-stream": {
+-      "version": "2.2.0",
+-      "resolved": "https://registry.npmjs.org/tar-stream/-/tar-stream-2.2.0.tgz",
+-      "integrity": "sha512-ujeqbceABgwMZxEJnk2HDY2DlnUZ+9oEcb1KzTVfYHio0UE6dG71n60d8D2I4qNvleWrrXpmjpt7vZeF1LnMZQ==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "bl": "^4.0.3",
+-        "end-of-stream": "^1.4.1",
+-        "fs-constants": "^1.0.0",
+-        "inherits": "^2.0.3",
+-        "readable-stream": "^3.1.1"
+-      },
+-      "engines": {
+-        "node": ">=6"
+-      }
+-    },
+     "node_modules/toidentifier": {
+       "version": "1.0.1",
+       "resolved": "https://registry.npmjs.org/toidentifier/-/toidentifier-1.0.1.tgz",
+@@ -1979,18 +1601,6 @@
+         }
+       }
+     },
+-    "node_modules/tunnel-agent": {
+-      "version": "0.6.0",
+-      "resolved": "https://registry.npmjs.org/tunnel-agent/-/tunnel-agent-0.6.0.tgz",
+-      "integrity": "sha512-McnNiV1l8RYeY8tBgEpuodCC1mLUdbSN+CYBL7kJsJNInOP8UjDDEwdk6Mw60vdLLrr5NHKZhMAOSrR2NZuQ+w==",
+-      "license": "Apache-2.0",
+-      "dependencies": {
+-        "safe-buffer": "^5.0.1"
+-      },
+-      "engines": {
+-        "node": "*"
+-      }
+-    },
+     "node_modules/type-is": {
+       "version": "1.6.18",
+       "resolved": "https://registry.npmjs.org/type-is/-/type-is-1.6.18.tgz",
+@@ -2033,12 +1643,6 @@
+         "node": ">= 0.8"
+       }
+     },
+-    "node_modules/util-deprecate": {
+-      "version": "1.0.2",
+-      "resolved": "https://registry.npmjs.org/util-deprecate/-/util-deprecate-1.0.2.tgz",
+-      "integrity": "sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==",
+-      "license": "MIT"
+-    },
+     "node_modules/utils-merge": {
+       "version": "1.0.1",
+       "resolved": "https://registry.npmjs.org/utils-merge/-/utils-merge-1.0.1.tgz",
+@@ -2098,12 +1702,6 @@
+         "node": ">=8"
+       }
+     },
+-    "node_modules/wrappy": {
+-      "version": "1.0.2",
+-      "resolved": "https://registry.npmjs.org/wrappy/-/wrappy-1.0.2.tgz",
+-      "integrity": "sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==",
+-      "license": "ISC"
+-    },
+     "node_modules/ws": {
+       "version": "8.21.3",
+       "resolved": "https://registry.npmjs.org/ws/-/ws-8.21.3.tgz",
+diff --git a/host/package.json b/host/package.json
+index ad14946..7370272 100644
+--- a/host/package.json
++++ b/host/package.json
+@@ -9,21 +9,21 @@
+     "start": "node dist/server.js"
+   },
+   "dependencies": {
++    "better-sqlite3": "13.2.0",
++    "express": "^4.19.2",
++    "qrcode": "^1.5.3",
+     "socket.io": "^4.7.5",
+-    "better-sqlite3": "^11.0.0",
+-    "xstate": "^5.14.0",
+-    "zod": "^3.23.8",
+     "uuid": "^10.0.0",
+-    "express": "^4.19.2",
+-    "qrcode": "^1.5.3"
++    "xstate": "^5.14.0",
++    "zod": "^3.23.8"
+   },
+   "devDependencies": {
+-    "typescript": "^5.5.0",
+-    "ts-node": "^10.9.2",
+-    "@types/node": "^22.0.0",
+     "@types/better-sqlite3": "^7.6.11",
+-    "@types/uuid": "^10.0.0",
+     "@types/express": "^4.17.21",
+-    "@types/qrcode": "^1.5.5"
++    "@types/node": "^22.0.0",
++    "@types/qrcode": "^1.5.5",
++    "@types/uuid": "^10.0.0",
++    "ts-node": "^10.9.2",
++    "typescript": "^5.5.0"
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/host/src/audit.ts b/host/src/audit.ts
+index b9bccd1..2abc5bf 100644
+--- a/host/src/audit.ts
++++ b/host/src/audit.ts
+@@ -3,10 +3,10 @@ import {
+   getAuditLog,
+   verifyAuditChain as dbVerifyAuditChain,
+   tamperAuditLogForTest,
+-  AuditEntry as DBAuditEntry,
+ } from "./database.js";
++import type { AuditEntry } from "./database.js";
+ 
+-export type AuditEntry = DBAuditEntry;
++export type { AuditEntry } from "./database.js";
+ 
+ export function logRoomCreate(roomId: string, hostId: string, hostName: string) {
+   return appendAuditLog(roomId, "room_created", { hostId, hostName, timestamp: Date.now() });
+@@ -46,4 +46,4 @@ export function verifyAuditChain(roomId: string): { valid: boolean; brokenAt: nu
+ 
+ export function tamperAuditForTest(roomId: string, seq: number, newPayload: unknown): void {
+   tamperAuditLogForTest(roomId, seq, newPayload);
+-}
+\ No newline at end of file
++}
+diff --git a/host/src/database.ts b/host/src/database.ts
+index b28d700..06638e6 100644
+--- a/host/src/database.ts
++++ b/host/src/database.ts
+@@ -4,22 +4,33 @@ import { mkdirSync, existsSync } from "fs";
+ import { createHash } from "crypto";
+ import { AnchorMap } from "./events.js";
+ 
+-const DB_DIR = join(process.cwd(), "data");
+-const DB_PATH = join(DB_DIR, "ar-party-horror.db");
+-const BACKUP_DIR = join(DB_DIR, "backups");
+-
+-if (!existsSync(DB_DIR)) {
+-  mkdirSync(DB_DIR, { recursive: true });
+-}
+-if (!existsSync(BACKUP_DIR)) {
+-  mkdirSync(BACKUP_DIR, { recursive: true });
++export interface AuditEntry {
++  id: number;
++  seq: number;
++  roomId: string;
++  eventType: string;
++  payload: unknown;
++  prevHash: string | null;
++  hash: string;
++  timestamp: number;
+ }
+ 
+-const db = new Database(DB_PATH);
+-db.pragma("journal_mode = WAL");
+-db.pragma("foreign_keys = ON");
++function createDatabase(dbPath: string) {
++  const dbDir = join(dbPath, "..");
++  const backupDir = join(dbDir, "backups");
+ 
+-const initSchema = `
++  if (!existsSync(dbDir)) {
++    mkdirSync(dbDir, { recursive: true });
++  }
++  if (!existsSync(backupDir)) {
++    mkdirSync(backupDir, { recursive: true });
++  }
++
++  const db = new Database(dbPath);
++  db.pragma("journal_mode = WAL");
++  db.pragma("foreign_keys = ON");
++
++  const initSchema = `
+ CREATE TABLE IF NOT EXISTS rooms (
+   id TEXT PRIMARY KEY,
+   host_id TEXT NOT NULL,
+@@ -27,7 +38,8 @@ CREATE TABLE IF NOT EXISTS rooms (
+   anchor_map_version INTEGER NOT NULL DEFAULT 0,
+   anchor_map_json TEXT,
+   created_at INTEGER NOT NULL,
+-  updated_at INTEGER NOT NULL
++  updated_at INTEGER NOT NULL,
++  host_kind TEXT
+ );
+ 
+ CREATE TABLE IF NOT EXISTS players (
+@@ -61,209 +73,343 @@ CREATE TABLE IF NOT EXISTS audit_chain_head (
+ CREATE INDEX IF NOT EXISTS idx_players_room ON players(room_id);
+ CREATE INDEX IF NOT EXISTS idx_audit_room ON audit_log(room_id);
+ CREATE INDEX IF NOT EXISTS idx_audit_room_seq ON audit_log(room_id, seq);
++CREATE TABLE IF NOT EXISTS desktop_controllers (
++  controller_id TEXT PRIMARY KEY,
++  party_id TEXT NOT NULL REFERENCES rooms(id) ON DELETE CASCADE,
++  token_hash TEXT NOT NULL,
++  created_at INTEGER NOT NULL
++);
+ `;
+ 
+-db.exec(initSchema);
++  db.exec(initSchema);
++
++  // Checked additive migration for host_kind column (legacy schemas)
++  const roomCols = db.prepare("PRAGMA table_info(rooms)").all() as Array<{ name: string }>;
++  const hasHostKind = roomCols.some((c) => c.name === "host_kind");
++  if (!hasHostKind) {
++    db.prepare("ALTER TABLE rooms ADD COLUMN host_kind TEXT").run();
++    // Backfill desktop kind via existing desktop_controllers relation
++    db.prepare(`
++      UPDATE rooms
++      SET host_kind = 'desktop'
++      WHERE id IN (SELECT party_id FROM desktop_controllers)
++    `).run();
++  }
+ 
+-// Hydrate in-memory chain state from SQLite on startup
+-const roomSeq = new Map<string, number>();
+-const roomLastHash = new Map<string, string>();
++  // Hydrate in-memory chain state from SQLite on startup
++  const roomSeq = new Map<string, number>();
++  const roomLastHash = new Map<string, string>();
+ 
+-const chainHeads = db.prepare("SELECT room_id, last_seq, last_hash FROM audit_chain_head").all() as Array<{
+-  room_id: string;
+-  last_seq: number;
+-  last_hash: string;
+-}>;
+-for (const head of chainHeads) {
+-  roomSeq.set(head.room_id, head.last_seq);
+-  roomLastHash.set(head.room_id, head.last_hash);
+-}
++  const chainHeads = db.prepare("SELECT room_id, last_seq, last_hash FROM audit_chain_head").all() as Array<{
++    room_id: string;
++    last_seq: number;
++    last_hash: string;
++  }>;
++  for (const head of chainHeads) {
++    roomSeq.set(head.room_id, head.last_seq);
++    roomLastHash.set(head.room_id, head.last_hash);
++  }
+ 
+-export function getRoom(roomId: string) {
+-  const row = db.prepare("SELECT * FROM rooms WHERE id = ?").get(roomId) as
+-    | { id: string; host_id: string; phase: string; anchor_map_version: number; anchor_map_json: string | null; created_at: number; updated_at: number }
+-    | undefined;
+-  if (!row) return null;
+-  return {
+-    id: row.id,
+-    hostId: row.host_id,
+-    phase: row.phase,
+-    anchorMapVersion: row.anchor_map_version,
+-    anchorMap: row.anchor_map_json ? JSON.parse(row.anchor_map_json) : null,
+-    createdAt: row.created_at,
+-    updatedAt: row.updated_at,
+-  };
+-}
++  function getRoom(roomId: string) {
++    const row = db.prepare("SELECT * FROM rooms WHERE id = ?").get(roomId) as
++      | { id: string; host_id: string; phase: string; anchor_map_version: number; anchor_map_json: string | null; created_at: number; updated_at: number; host_kind: string | null }
++      | undefined;
++    if (!row) return null;
++    return {
++      id: row.id,
++      hostId: row.host_id,
++      phase: row.phase,
++      anchorMapVersion: row.anchor_map_version,
++      anchorMap: row.anchor_map_json ? JSON.parse(row.anchor_map_json) : null,
++      createdAt: row.created_at,
++      updatedAt: row.updated_at,
++      hostKind: row.host_kind || undefined,
++    };
++  }
+ 
+-export function createRoom(roomId: string, hostId: string, createdAt: number) {
+-  db.prepare(
+-    "INSERT INTO rooms (id, host_id, phase, anchor_map_version, created_at, updated_at) VALUES (?, ?, 'lobby', 0, ?, ?)"
+-  ).run(roomId, hostId, createdAt, createdAt);
+-}
++  function createRoom(roomId: string, hostId: string, createdAt: number, hostKind?: string) {
++    db.prepare(
++      "INSERT INTO rooms (id, host_id, phase, anchor_map_version, created_at, updated_at, host_kind) VALUES (?, ?, 'lobby', 0, ?, ?, ?)"
++    ).run(roomId, hostId, createdAt, createdAt, hostKind || null);
++  }
+ 
+-export function updateRoomPhase(roomId: string, phase: string, updatedAt: number) {
+-  db.prepare("UPDATE rooms SET phase = ?, updated_at = ? WHERE id = ?").run(phase, updatedAt, roomId);
+-}
++  function updateRoomPhase(roomId: string, phase: string, updatedAt: number) {
++    db.prepare("UPDATE rooms SET phase = ?, updated_at = ? WHERE id = ?").run(phase, updatedAt, roomId);
++  }
+ 
+-export function updateRoomAnchorMap(roomId: string, anchorMap: AnchorMap, version: number, updatedAt: number) {
+-  db.prepare("UPDATE rooms SET anchor_map_json = ?, anchor_map_version = ?, updated_at = ? WHERE id = ?")
+-    .run(JSON.stringify(anchorMap), version, updatedAt, roomId);
+-}
++  function updateRoomAnchorMap(roomId: string, anchorMap: AnchorMap, version: number, updatedAt: number) {
++    db.prepare("UPDATE rooms SET anchor_map_json = ?, anchor_map_version = ?, updated_at = ? WHERE id = ?")
++      .run(JSON.stringify(anchorMap), version, updatedAt, roomId);
++  }
+ 
+-export function getPlayers(roomId: string) {
+-  return db.prepare("SELECT * FROM players WHERE room_id = ?").all(roomId) as Array<{
+-    id: string;
+-    room_id: string;
+-    name: string;
+-    is_host: number;
+-    front_camera_opt_in: number;
+-    token: string | null;
+-    joined_at: number;
+-  }>;
+-}
++  function getPlayers(roomId: string) {
++    return db.prepare("SELECT * FROM players WHERE room_id = ?").all(roomId) as Array<{
++      id: string;
++      room_id: string;
++      name: string;
++      is_host: number;
++      front_camera_opt_in: number;
++      token: string | null;
++      joined_at: number;
++    }>;
++  }
+ 
+-export function addPlayer(player: { id: string; roomId: string; name: string; isHost: boolean; frontCameraOptIn: boolean; token: string; joinedAt: number }) {
+-  db.prepare(
+-    "INSERT INTO players (id, room_id, name, is_host, front_camera_opt_in, token, joined_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
+-  ).run(player.id, player.roomId, player.name, player.isHost ? 1 : 0, player.frontCameraOptIn ? 1 : 0, player.token, player.joinedAt);
+-}
++  function addPlayer(player: { id: string; roomId: string; name: string; isHost: boolean; frontCameraOptIn: boolean; token: string; joinedAt: number }) {
++    db.prepare(
++      "INSERT INTO players (id, room_id, name, is_host, front_camera_opt_in, token, joined_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
++    ).run(player.id, player.roomId, player.name, player.isHost ? 1 : 0, player.frontCameraOptIn ? 1 : 0, player.token, player.joinedAt);
++  }
+ 
+-export function updatePlayerToken(playerId: string, token: string) {
+-  db.prepare("UPDATE players SET token = ? WHERE id = ?").run(token, playerId);
+-}
++  function updatePlayerToken(playerId: string, token: string) {
++    db.prepare("UPDATE players SET token = ? WHERE id = ?").run(token, playerId);
++  }
+ 
+-export function removePlayer(playerId: string) {
+-  db.prepare("DELETE FROM players WHERE id = ?").run(playerId);
+-}
++  function removePlayer(playerId: string) {
++    db.prepare("DELETE FROM players WHERE id = ?").run(playerId);
++  }
+ 
+-function getNextSeq(roomId: string): number {
+-  const seq = (roomSeq.get(roomId) || 0) + 1;
+-  roomSeq.set(roomId, seq);
+-  return seq;
+-}
++  function getNextSeq(roomId: string): number {
++    const seq = (roomSeq.get(roomId) || 0) + 1;
++    roomSeq.set(roomId, seq);
++    return seq;
++  }
+ 
+-function getLastHash(roomId: string): string {
+-  return roomLastHash.get(roomId) || "";
+-}
++  function getLastHash(roomId: string): string {
++    return roomLastHash.get(roomId) || "";
++  }
+ 
+-function setLastHash(roomId: string, hash: string): void {
+-  roomLastHash.set(roomId, hash);
+-  // Persist to SQLite
+-  const seq = roomSeq.get(roomId) || 0;
+-  db.prepare(
+-    "INSERT INTO audit_chain_head (room_id, last_seq, last_hash, updated_at) VALUES (?, ?, ?, ?) " +
+-    "ON CONFLICT(room_id) DO UPDATE SET last_seq = excluded.last_seq, last_hash = excluded.last_hash, updated_at = excluded.updated_at"
+-  ).run(roomId, seq, hash, Date.now());
+-}
++  function setLastHash(roomId: string, hash: string): void {
++    roomLastHash.set(roomId, hash);
++    // Persist to SQLite
++    const seq = roomSeq.get(roomId) || 0;
++    db.prepare(
++      "INSERT INTO audit_chain_head (room_id, last_seq, last_hash, updated_at) VALUES (?, ?, ?, ?) " +
++      "ON CONFLICT(room_id) DO UPDATE SET last_seq = excluded.last_seq, last_hash = excluded.last_hash, updated_at = excluded.updated_at"
++    ).run(roomId, seq, hash, Date.now());
++  }
+ 
+-function computeSHA256(input: string): string {
+-  return createHash("sha256").update(input).digest("hex");
+-}
++  function computeSHA256(input: string): string {
++    return createHash("sha256").update(input).digest("hex");
++  }
+ 
+-function canonicalizeForHash(seq: number, roomId: string, eventType: string, payload: unknown, prevHash: string, timestamp: number): string {
+-  const payloadJson = JSON.stringify(payload);
+-  return `${seq}|${roomId}|${eventType}|${payloadJson}|${prevHash}|${timestamp}`;
+-}
++  function canonicalizeForHash(seq: number, roomId: string, eventType: string, payload: unknown, prevHash: string, timestamp: number): string {
++    const payloadJson = JSON.stringify(payload);
++    return `${seq}|${roomId}|${eventType}|${payloadJson}|${prevHash}|${timestamp}`;
++  }
+ 
+-export interface AuditEntry {
+-  id: number;
+-  seq: number;
+-  roomId: string;
+-  eventType: string;
+-  payload: unknown;
+-  prevHash: string | null;
+-  hash: string;
+-  timestamp: number;
+-}
++  function appendAuditLog(roomId: string, eventType: string, payload: unknown): { hash: string; timestamp: number; seq: number } {
++    const timestamp = Date.now();
++    const seq = getNextSeq(roomId);
++    const prevHash = getLastHash(roomId);
++    const canonical = canonicalizeForHash(seq, roomId, eventType, payload, prevHash, timestamp);
++    const hash = computeSHA256(canonical);
++    setLastHash(roomId, hash);
+ 
+-export function appendAuditLog(roomId: string, eventType: string, payload: unknown): { hash: string; timestamp: number; seq: number } {
+-  const timestamp = Date.now();
+-  const seq = getNextSeq(roomId);
+-  const prevHash = getLastHash(roomId);
+-  const canonical = canonicalizeForHash(seq, roomId, eventType, payload, prevHash, timestamp);
+-  const hash = computeSHA256(canonical);
+-  setLastHash(roomId, hash);
++    db.prepare(
++      "INSERT INTO audit_log (room_id, seq, event_type, payload_json, prev_hash, hash, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?)"
++    ).run(roomId, seq, eventType, JSON.stringify(payload), prevHash, hash, timestamp);
+ 
+-  db.prepare(
+-    "INSERT INTO audit_log (room_id, seq, event_type, payload_json, prev_hash, hash, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?)"
+-  ).run(roomId, seq, eventType, JSON.stringify(payload), prevHash || null, hash, timestamp);
++    return { hash, timestamp, seq };
++  }
+ 
+-  return { hash, timestamp, seq };
+-}
++  function getAuditLog(roomId: string, limit = 100): AuditEntry[] {
++    const rows = db.prepare("SELECT * FROM audit_log WHERE room_id = ? ORDER BY seq DESC LIMIT ?").all(roomId, limit) as Array<{
++      id: number;
++      seq: number;
++      room_id: string;
++      event_type: string;
++      payload_json: string;
++      prev_hash: string | null;
++      hash: string;
++      timestamp: number;
++    }>;
++
++    return rows.map((row) => ({
++      id: row.id,
++      seq: row.seq,
++      roomId: row.room_id,
++      eventType: row.event_type,
++      payload: JSON.parse(row.payload_json),
++      prevHash: row.prev_hash,
++      hash: row.hash,
++      timestamp: row.timestamp,
++    }));
++  }
+ 
+-export function getAuditLog(roomId: string, limit = 100): AuditEntry[] {
+-  const rows = db.prepare("SELECT * FROM audit_log WHERE room_id = ? ORDER BY seq DESC LIMIT ?").all(roomId, limit) as Array<{
+-    id: number;
+-    seq: number;
+-    room_id: string;
+-    event_type: string;
+-    payload_json: string;
+-    prev_hash: string | null;
+-    hash: string;
+-    timestamp: number;
+-  }>;
++  function verifyAuditChain(roomId: string): { valid: boolean; brokenAt: number | null; details: string } {
++    const rows = db.prepare("SELECT * FROM audit_log WHERE room_id = ? ORDER BY seq ASC").all(roomId) as Array<{
++      id: number;
++      seq: number;
++      room_id: string;
++      event_type: string;
++      payload_json: string;
++      prev_hash: string | null;
++      hash: string;
++      timestamp: number;
++    }>;
++    const entries: AuditEntry[] = rows.map((row) => ({
++      id: row.id,
++      seq: row.seq,
++      roomId: row.room_id,
++      eventType: row.event_type,
++      payload: JSON.parse(row.payload_json),
++      prevHash: row.prev_hash,
++      hash: row.hash,
++      timestamp: row.timestamp,
++    }));
++    let prevHash = "";
++
++    for (const entry of entries) {
++      if (entry.prevHash !== prevHash) {
++        return {
++          valid: false,
++          brokenAt: entry.seq,
++          details: `Hash chain broken at seq ${entry.seq}: expected prevHash ${prevHash}, got ${entry.prevHash}`,
++        };
++      }
++      // Recompute hash to verify integrity
++      const canonical = canonicalizeForHash(entry.seq, entry.roomId, entry.eventType, entry.payload, entry.prevHash || "", entry.timestamp);
++      const computedHash = computeSHA256(canonical);
++      if (computedHash !== entry.hash) {
++        return {
++          valid: false,
++          brokenAt: entry.seq,
++          details: `Hash mismatch at seq ${entry.seq}: stored ${entry.hash}, computed ${computedHash}`,
++        };
++      }
++      prevHash = entry.hash;
++    }
+ 
+-  return rows.map((row) => ({
+-    id: row.id,
+-    seq: row.seq,
+-    roomId: row.room_id,
+-    eventType: row.event_type,
+-    payload: JSON.parse(row.payload_json),
+-    prevHash: row.prev_hash,
+-    hash: row.hash,
+-    timestamp: row.timestamp,
+-  }));
+-}
++    return { valid: true, brokenAt: null, details: "Chain intact" };
++  }
+ 
+-export function verifyAuditChain(roomId: string): { valid: boolean; brokenAt: number | null; details: string } {
+-  const entries = getAuditLog(roomId, 10000).reverse(); // Oldest first
+-  let prevHash = "";
+-
+-  for (const entry of entries) {
+-    if (entry.prevHash !== prevHash) {
+-      return {
+-        valid: false,
+-        brokenAt: entry.seq,
+-        details: `Hash chain broken at seq ${entry.seq}: expected prevHash ${prevHash}, got ${entry.prevHash}`,
+-      };
+-    }
+-    // Recompute hash to verify integrity
+-    const canonical = canonicalizeForHash(entry.seq, entry.roomId, entry.eventType, entry.payload, entry.prevHash || "", entry.timestamp);
+-    const computedHash = computeSHA256(canonical);
+-    if (computedHash !== entry.hash) {
+-      return {
+-        valid: false,
+-        brokenAt: entry.seq,
+-        details: `Hash mismatch at seq ${entry.seq}: stored ${entry.hash}, computed ${computedHash}`,
+-      };
+-    }
+-    prevHash = entry.hash;
++  function tamperAuditLogForTest(roomId: string, seq: number, newPayload: unknown): void {
++    const entry = db.prepare("SELECT * FROM audit_log WHERE room_id = ? AND seq = ?").get(roomId, seq) as
++      | { id: number; room_id: string; seq: number; event_type: string; payload_json: string; prev_hash: string | null; hash: string; timestamp: number }
++      | undefined;
++    if (!entry) return;
++
++    db.prepare("UPDATE audit_log SET payload_json = ? WHERE id = ?").run(JSON.stringify(newPayload), entry.id);
+   }
+ 
+-  return { valid: true, brokenAt: null, details: "Chain intact" };
+-}
++  function backupDatabase(): string {
++    const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
++    const backupPath = join(backupDir, `ar-party-horror-${timestamp}.db`);
++    db.backup(backupPath);
++    return backupPath;
++  }
+ 
+-export function tamperAuditLogForTest(roomId: string, seq: number, newPayload: unknown): void {
+-  const entry = db.prepare("SELECT * FROM audit_log WHERE room_id = ? AND seq = ?").get(roomId, seq) as
+-    | { id: number; room_id: string; seq: number; event_type: string; payload_json: string; prev_hash: string | null; hash: string; timestamp: number }
+-    | undefined;
+-  if (!entry) return;
++  function closeDatabase(): void {
++    db.close();
++  }
+ 
+-  const canonical = canonicalizeForHash(entry.seq, entry.room_id, entry.event_type, newPayload, entry.prev_hash || "", entry.timestamp);
+-  const newHash = computeSHA256(canonical);
++  function storeDesktopController(controllerId: string, partyId: string, tokenHash: string, createdAt: number): void {
++    db.prepare(
++      "INSERT OR REPLACE INTO desktop_controllers (controller_id, party_id, token_hash, created_at) VALUES (?, ?, ?, ?)"
++    ).run(controllerId, partyId, tokenHash, createdAt);
++  }
+ 
+-  db.prepare("UPDATE audit_log SET payload_json = ?, hash = ? WHERE id = ?").run(JSON.stringify(newPayload), newHash, entry.id);
+-}
++  function getSavedDesktopRooms(): Array<{ partyId: string; controllerId: string; tokenHash: string; createdAt: number }> {
++    const rows = db.prepare(`
++      SELECT dc.party_id, dc.controller_id, dc.token_hash, dc.created_at
++      FROM desktop_controllers dc
++      JOIN rooms r ON r.id = dc.party_id
++      WHERE r.host_kind = 'desktop'
++    `).all() as Array<{ party_id: string; controller_id: string; token_hash: string; created_at: number }>;
++    return rows.map(r => ({
++      partyId: r.party_id,
++      controllerId: r.controller_id,
++      tokenHash: r.token_hash,
++      createdAt: r.created_at,
++    }));
++  }
+ 
+-export function backupDatabase(): string {
+-  const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+-  const backupPath = join(BACKUP_DIR, `ar-party-horror-${timestamp}.db`);
+-  db.backup(backupPath);
+-  return backupPath;
+-}
++  function clearStalePlayersForDesktopRooms(): void {
++    db.prepare(`
++      DELETE FROM players
++      WHERE room_id IN (
++        SELECT party_id FROM desktop_controllers dc
++        JOIN rooms r ON r.id = dc.party_id
++        WHERE r.host_kind = 'desktop'
++      )
++    `).run();
++  }
++
++  function getDesktopController(partyId: string): { controllerId: string; tokenHash: string } | null {
++    const row = db.prepare(
++      "SELECT controller_id, token_hash FROM desktop_controllers WHERE party_id = ?"
++    ).get(partyId) as { controller_id: string; token_hash: string } | undefined;
++    if (!row) return null;
++    return { controllerId: row.controller_id, tokenHash: row.token_hash };
++  }
+ 
+-export function closeDatabase(): void {
+-  db.close();
++  function verifyDesktopControllerToken(partyId: string, token: string): { controllerId: string } | null {
++    const controller = getDesktopController(partyId);
++    if (!controller) return null;
++    const computeHash = (input: string) => createHash("sha256").update(input).digest("hex");
++    if (computeHash(token) === controller.tokenHash) {
++      return { controllerId: controller.controllerId };
++    }
++    return null;
++  }
++
++  function removeDesktopController(controllerId: string): void {
++    db.prepare("DELETE FROM desktop_controllers WHERE controller_id = ?").run(controllerId);
++  }
++
++  return {
++    getRoom,
++    createRoom,
++    updateRoomPhase,
++    updateRoomAnchorMap,
++    getPlayers,
++    addPlayer,
++    updatePlayerToken,
++    removePlayer,
++    appendAuditLog,
++    getAuditLog,
++    verifyAuditChain,
++    tamperAuditLogForTest,
++    backupDatabase,
++    closeDatabase,
++    storeDesktopController,
++    getSavedDesktopRooms,
++    clearStalePlayersForDesktopRooms,
++    getDesktopController,
++    verifyDesktopControllerToken,
++    removeDesktopController,
++    getDatabasePath: () => dbPath,
++  };
+ }
+ 
+-// db instance is not exported to avoid type issues with better-sqlite3 types
+\ No newline at end of file
++// Default singleton instance for backward compatibility
++const DEFAULT_DB_DIR = join(process.cwd(), "data");
++const DEFAULT_DB_PATH = join(DEFAULT_DB_DIR, "ar-party-horror.db");
++export const defaultDb = createDatabase(DEFAULT_DB_PATH);
++
++export const {
++  getRoom,
++  createRoom,
++  updateRoomPhase,
++  updateRoomAnchorMap,
++  getPlayers,
++  addPlayer,
++  updatePlayerToken,
++  removePlayer,
++  appendAuditLog,
++  getAuditLog,
++  verifyAuditChain,
++  tamperAuditLogForTest,
++  backupDatabase,
++  closeDatabase,
++  storeDesktopController,
++  getSavedDesktopRooms,
++  clearStalePlayersForDesktopRooms,
++  getDesktopController,
++  verifyDesktopControllerToken,
++  removeDesktopController,
++  getDatabasePath,
++} = defaultDb;
++
++export { createDatabase };
++export type DatabaseAPI = ReturnType<typeof createDatabase>;
+\ No newline at end of file
+diff --git a/host/src/events.ts b/host/src/events.ts
+index 94b9b86..027518d 100644
+--- a/host/src/events.ts
++++ b/host/src/events.ts
+@@ -65,6 +65,7 @@ export const RoomSchema = z.object({
+   createdAt: z.number(),
+   anchorMapVersion: z.number().default(0),
+   anchorMap: AnchorMapSchema.optional(),
++  hostKind: z.literal('desktop').optional(),
+ });
+ export type Room = z.infer<typeof RoomSchema>;
+ 
+@@ -76,6 +77,7 @@ export const PublicRoomSchema = z.object({
+   createdAt: z.number(),
+   anchorMapVersion: z.number().default(0),
+   anchorMap: AnchorMapSchema.optional(),
++  hostKind: z.literal('desktop').optional(),
+ });
+ export type PublicRoom = z.infer<typeof PublicRoomSchema>;
+ 
+diff --git a/host/src/machine.ts b/host/src/machine.ts
+index 5a0ad22..920d0ff 100644
+--- a/host/src/machine.ts
++++ b/host/src/machine.ts
+@@ -1,4 +1,5 @@
+ import { createMachine, assign, setup } from "xstate";
++import { canEnterPlay } from "./rooms.js";
+ 
+ export interface PartyContext {
+   partyId: string;
+@@ -18,7 +19,7 @@ export type PartyEvent =
+   | { type: "ALL_READY" }
+   | { type: "ANCHOR_MAP_RECEIVED"; anchorMap: { version: number; anchors: unknown[] } }
+   | { type: "HOST_REQUESTS_PLAY" }
+-  | { type: "ALL_STOP"; reason: string; triggeredBy: string }
++  | { type: "ALL_STOP"; reason: string; triggeredBy: string; timestamp?: number }
+   | { type: "RESET" }
+   | { type: "SOCKET_DISCONNECTED" };
+ 
+@@ -27,6 +28,13 @@ export const partyMachine = setup({
+     context: {} as PartyContext,
+     events: {} as PartyEvent,
+   },
++  guards: {
++    anchorsAllowPlay: ({ context }): boolean => {
++      const map = context.anchorMap as { anchors?: { type?: string }[] } | null;
++      if (!map || !Array.isArray(map.anchors)) return false;
++      return canEnterPlay({ anchors: map.anchors } as never).ok === true;
++    },
++  },
+ }).createMachine({
+   id: "party",
+   initial: "lobby",
+@@ -42,10 +50,11 @@ export const partyMachine = setup({
+   } as PartyContext,
+   on: {
+     ALL_STOP: {
+-      target: "ended",
++      target: ".ended",
+       actions: assign({
+         allStopTriggered: true,
+         allStopReason: ({ event }) => event.reason,
++        socketGeneration: ({ context }) => context.socketGeneration + 1,
+       }),
+     },
+   },
+@@ -105,6 +114,7 @@ export const partyMachine = setup({
+         },
+         HOST_REQUESTS_PLAY: {
+           target: "play",
++          guard: "anchorsAllowPlay",
+         },
+       },
+     },
+@@ -115,6 +125,9 @@ export const partyMachine = setup({
+             players: ({ context, event }) => context.players.filter((p) => p.id !== event.playerId),
+           }),
+         },
++        HOST_REQUESTS_PLAY: {
++          target: "play",
++        },
+       },
+     },
+     ended: {
+diff --git a/host/src/rooms.ts b/host/src/rooms.ts
+index 2418e0a..b7de10a 100644
+--- a/host/src/rooms.ts
++++ b/host/src/rooms.ts
+@@ -1,4 +1,5 @@
+ import { v4 as uuidv4 } from "uuid";
++import { createHash } from "crypto";
+ import {
+   PartyId,
+   PlayerId,
+@@ -17,261 +18,457 @@ import {
+   Anchor,
+   AnchorMap,
+ } from "./events.js";
+-import {
+-  getRoom,
+-  createRoom,
+-  getPlayers,
+-  addPlayer,
+-  removePlayer,
+-  updateRoomPhase,
+-  updateRoomAnchorMap,
+-} from "./database.js";
++import { defaultDb, type DatabaseAPI } from "./database.js";
+ import { createPrivateView, stripPrivateFields } from "./views.js";
+ import type { PublicRoom } from "./events.js";
+ 
+-const rooms = new Map<string, Room>();
+-const playerTokens = new Map<string, PlayerToken>(); // playerId -> token
+-const tokenToPlayer = new Map<PlayerToken, PlayerId>(); // token -> playerId
+-
+-function generatePartyId(): PartyId {
+-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+-  let result = "";
+-  for (let i = 0; i < 6; i++) {
+-    result += chars.charAt(Math.floor(Math.random() * chars.length));
+-  }
+-  return result as PartyId;
+-}
+-
+-function generatePlayerId(): PlayerId {
+-  return uuidv4() as PlayerId;
++export type { Room } from "./events.js";
++
++export interface RoomsAPI {
++  createParty: (hostName: string, frontCameraOptIn: boolean) => CreateRoomResponse;
++  createDesktopParty: (hostName: string) => { ok: boolean; partyId?: string; controllerId?: string; controllerToken?: string; room?: Room; error?: string };
++  authenticateDesktopController: (partyId: string, token: string) => string | null;
++  joinParty: (request: JoinRequest) => JoinResponse;
++  reconnectParty: (request: ReconnectRequest) => ReconnectResponse;
++  setPlayerReady: (partyId: PartyId, playerId: PlayerId, token: PlayerToken, ready: boolean) => ReadyResponse;
++  leaveParty: (partyId: PartyId, playerId: PlayerId, token: PlayerToken) => boolean;
++  getParty: (partyId: PartyId) => Room | undefined;
++  setPartyPhase: (partyId: PartyId, phase: Room["phase"]) => Room | null;
++  setPartyAnchorMap: (partyId: PartyId, anchorMap: AnchorMap) => Room | null;
++  getPartyAnchorMap: (partyId: PartyId) => AnchorMap | null;
++  getAllParties: () => Room[];
++  findPartyByPlayer: (playerId: PlayerId) => Room | undefined;
++  isHost: (partyId: PartyId, playerId: PlayerId) => boolean;
++  getPlayerToken: (playerId: PlayerId) => PlayerToken | undefined;
++  getPlayerByToken: (token: PlayerToken) => PlayerId | null;
++  generatePartyId: () => PartyId;
++  generatePlayerId: () => PlayerId;
++  canEnterPlay: (anchorMap: AnchorMap | null) => { ok: true } | { ok: false; code: string; message: string };
++  logRoomCreate: (roomId: string, hostId: string, hostName: string) => { hash: string; timestamp: number; seq: number };
++  logPlayerJoin: (roomId: string, playerId: string, playerName: string, frontCameraOptIn: boolean) => { hash: string; timestamp: number; seq: number };
++  logPlayerReady: (roomId: string, playerId: string, ready: boolean) => { hash: string; timestamp: number; seq: number };
++  logPlayerLeave: (roomId: string, playerId: string) => { hash: string; timestamp: number; seq: number };
++  logAllStop: (roomId: string, reason: string, triggeredBy: string) => { hash: string; timestamp: number; seq: number };
++  logPhaseChange: (roomId: string, from: string, to: string) => { hash: string; timestamp: number; seq: number };
++  logAnchorMapUpdate: (roomId: string, anchors: unknown[], version: number) => { hash: string; timestamp: number; seq: number };
+ }
+ 
+-function generateToken(): PlayerToken {
+-  return uuidv4() as PlayerToken;
+-}
++function createRooms(db: DatabaseAPI): RoomsAPI {
++  const rooms = new Map<string, Room>();
++  const playerTokens = new Map<string, PlayerToken>();
++  const tokenToPlayer = new Map<PlayerToken, PlayerId>();
++  const playerReadyStates = new Map<PlayerId, boolean>();
++
++  function generatePartyId(): PartyId {
++    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
++    let result = "";
++    for (let i = 0; i < 6; i++) {
++      result += chars.charAt(Math.floor(Math.random() * chars.length));
++    }
++    return result as PartyId;
++  }
+ 
+-function issueToken(playerId: PlayerId): PlayerToken {
+-  const token = generateToken();
+-  playerTokens.set(playerId, token);
+-  tokenToPlayer.set(token, playerId);
+-  return token;
+-}
++  function generatePlayerId(): PlayerId {
++    return uuidv4() as PlayerId;
++  }
+ 
+-function validateToken(token: PlayerToken): PlayerId | null {
+-  return tokenToPlayer.get(token) || null;
+-}
++  function generateToken(): PlayerToken {
++    return uuidv4() as PlayerToken;
++  }
+ 
+-function revokeToken(playerId: PlayerId): void {
+-  const token = playerTokens.get(playerId);
+-  if (token) {
+-    tokenToPlayer.delete(token);
+-    playerTokens.delete(playerId);
++  function issueToken(playerId: PlayerId): PlayerToken {
++    const token = generateToken();
++    playerTokens.set(playerId, token);
++    tokenToPlayer.set(token, playerId);
++    return token;
+   }
+-}
+ 
+-export function createParty(hostName: string, frontCameraOptIn: boolean): CreateRoomResponse {
+-  const partyId = generatePartyId();
+-  const hostId = generatePlayerId();
+-  const now = Date.now();
+-  const hostToken = issueToken(hostId);
+-
+-  const hostPlayer: Player = {
+-    id: hostId,
+-    name: hostName,
+-    isHost: true,
+-    joinedAt: now,
+-    frontCameraOptIn,
+-    token: hostToken,
+-  };
++  function validateToken(token: PlayerToken): PlayerId | null {
++    return tokenToPlayer.get(token) || null;
++  }
+ 
+-  const room: Room = {
+-    id: partyId,
+-    hostId,
+-    players: [hostPlayer],
+-    phase: "lobby",
+-    createdAt: now,
+-    anchorMapVersion: 0,
+-    anchorMap: { version: 0, anchors: [] },
+-  };
++  function revokeToken(playerId: PlayerId): void {
++    const token = playerTokens.get(playerId);
++    if (token) {
++      tokenToPlayer.delete(token);
++      playerTokens.delete(playerId);
++    }
++  }
+ 
+-  rooms.set(partyId, room);
+-  createRoom(partyId, hostId, now);
+-  addPlayer({ id: hostId, roomId: partyId, name: hostName, isHost: true, frontCameraOptIn, token: hostToken, joinedAt: now });
++  function computeTokenHash(token: string): string {
++    return createHash("sha256").update(token).digest("hex");
++  }
+ 
+-  const publicRoom: PublicRoom = { ...room, players: room.players.map(stripPrivateFields) };
+-  return { ok: true, room: publicRoom, hostPlayer, partyId };
+-}
++  function hydrateSavedDesktopRooms(): void {
++    db.clearStalePlayersForDesktopRooms();
++    const savedRooms = db.getSavedDesktopRooms();
++    for (const saved of savedRooms) {
++      const roomData = db.getRoom(saved.partyId);
++      if (!roomData) continue;
++      
++      const room: Room = {
++        id: roomData.id,
++        hostId: roomData.hostId,
++        players: [],
++        phase: roomData.phase as "lobby" | "scan" | "play" | "ended",
++        createdAt: roomData.createdAt,
++        anchorMapVersion: roomData.anchorMapVersion,
++        anchorMap: roomData.anchorMap,
++        hostKind: 'desktop',
++      };
++      
++      rooms.set(saved.partyId, room);
++    }
++  }
+ 
+-export function joinParty(request: JoinRequest): JoinResponse {
+-  const room = rooms.get(request.partyId);
+-  if (!room) {
+-    return { ok: false, error: "Party not found" };
++  hydrateSavedDesktopRooms();
++
++  function createParty(hostName: string, frontCameraOptIn: boolean): CreateRoomResponse {
++    const partyId = generatePartyId();
++    const hostId = generatePlayerId();
++    const now = Date.now();
++    const hostToken = issueToken(hostId);
++
++    const hostPlayer: Player = {
++      id: hostId,
++      name: hostName,
++      isHost: true,
++      joinedAt: now,
++      frontCameraOptIn,
++      token: hostToken,
++    };
++
++    const room: Room = {
++      id: partyId,
++      hostId,
++      players: [hostPlayer],
++      phase: "lobby",
++      createdAt: now,
++      anchorMapVersion: 0,
++      anchorMap: { version: 0, anchors: [] },
++    };
++
++    rooms.set(partyId, room);
++    db.createRoom(partyId, hostId, now);
++    db.addPlayer({ id: hostId, roomId: partyId, name: hostName, isHost: true, frontCameraOptIn, token: hostToken, joinedAt: now });
++
++    const publicRoom: PublicRoom = { ...room, players: room.players.map(stripPrivateFields) };
++    return { ok: true, room: publicRoom, hostPlayer, partyId };
+   }
+-  if (room.phase !== "lobby") {
+-    return { ok: false, error: "Party already in progress" };
++
++  function createDesktopParty(hostName: string): { ok: boolean; partyId?: string; controllerId?: string; controllerToken?: string; room?: Room; error?: string } {
++    const partyId = generatePartyId();
++    const controllerId = generatePlayerId();
++    const now = Date.now();
++    const token = generateToken();
++    const tokenHash = computeTokenHash(token);
++
++    const desktopRoom: Room = {
++      id: partyId,
++      hostId: controllerId,
++      players: [] as Player[],
++      phase: "lobby",
++      createdAt: now,
++      anchorMapVersion: 0,
++      anchorMap: { version: 0, anchors: [] },
++      hostKind: 'desktop',
++    };
++
++    rooms.set(partyId, desktopRoom);
++    db.createRoom(partyId, desktopRoom.hostId, now, 'desktop');
++    db.storeDesktopController(desktopRoom.hostId, partyId, tokenHash, now);
++
++    return { ok: true, partyId, controllerId, controllerToken: token, room: desktopRoom, error: undefined } as {
++      ok: boolean;
++      partyId: string;
++      controllerId: string;
++      controllerToken: string;
++      room: Room;
++      error?: string | undefined;
++    };
+   }
+-  if (room.players.length >= 8) {
+-    return { ok: false, error: "Party full" };
++
++  function authenticateDesktopController(partyId: string, token: string): string | null {
++    const controller = db.verifyDesktopControllerToken(partyId, token);
++    return controller ? controller.controllerId : null;
+   }
+ 
+-  const playerId = generatePlayerId();
+-  const now = Date.now();
+-  const token = issueToken(playerId);
++  function joinParty(request: JoinRequest): JoinResponse {
++    const room = rooms.get(request.partyId);
++    if (!room) {
++      return { ok: false, error: "Party not found" };
++    }
++    if (room.phase !== "lobby") {
++      return { ok: false, error: "Party already in progress" };
++    }
++    if (room.players.length >= 8) {
++      return { ok: false, error: "Party full" };
++    }
+ 
+-  const newPlayer: Player = {
+-    id: playerId,
+-    name: request.playerName,
+-    isHost: false,
+-    joinedAt: now,
+-    frontCameraOptIn: request.frontCameraOptIn,
+-    token,
+-  };
++    const playerId = generatePlayerId();
++    const now = Date.now();
++    const token = issueToken(playerId);
++
++    const newPlayer: Player = {
++      id: playerId,
++      name: request.playerName,
++      isHost: false,
++      joinedAt: now,
++      frontCameraOptIn: request.frontCameraOptIn,
++      token,
++    };
++
++    room.players.push(newPlayer);
++    rooms.set(request.partyId, room);
++    db.addPlayer({ id: playerId, roomId: request.partyId, name: request.playerName, isHost: false, frontCameraOptIn: request.frontCameraOptIn, token, joinedAt: now });
++
++    const publicRoom: PublicRoom = { ...room, players: room.players.map(stripPrivateFields) };
++    return { ok: true, playerId, token, room: publicRoom };
++  }
+ 
+-  room.players.push(newPlayer);
+-  rooms.set(request.partyId, room);
+-  addPlayer({ id: playerId, roomId: request.partyId, name: request.playerName, isHost: false, frontCameraOptIn: request.frontCameraOptIn, token, joinedAt: now });
++  function reconnectParty(request: ReconnectRequest): ReconnectResponse {
++    const room = rooms.get(request.partyId);
++    if (!room) {
++      return { ok: false, error: "Party not found" };
++    }
+ 
+-  const publicRoom: PublicRoom = { ...room, players: room.players.map(stripPrivateFields) };
+-  return { ok: true, playerId, token, room: publicRoom };
+-}
++    const playerId = validateToken(request.token);
++    if (!playerId) {
++      return { ok: false, error: "Invalid or expired token" };
++    }
+ 
+-export function reconnectParty(request: ReconnectRequest): ReconnectResponse {
+-  const room = rooms.get(request.partyId);
+-  if (!room) {
+-    return { ok: false, error: "Party not found" };
+-  }
++    const player = room.players.find((p: Player) => p.id === playerId);
++    if (!player) {
++      return { ok: false, error: "Player not in party" };
++    }
+ 
+-  const playerId = validateToken(request.token);
+-  if (!playerId) {
+-    return { ok: false, error: "Invalid or expired token" };
+-  }
++    const privateView = createPrivateView(room, playerId);
++    const publicRoom: PublicRoom = { ...room, players: room.players.map(stripPrivateFields) };
+ 
+-  const player = room.players.find((p: Player) => p.id === playerId);
+-  if (!player) {
+-    return { ok: false, error: "Player not in party" };
++    return { ok: true, playerId, room: publicRoom, privateView };
+   }
+ 
+-  const privateView = createPrivateView(room, playerId);
+-  const publicRoom: PublicRoom = { ...room, players: room.players.map(stripPrivateFields) };
++  function setPlayerReady(partyId: PartyId, playerId: PlayerId, token: PlayerToken, ready: boolean): ReadyResponse {
++    const room = rooms.get(partyId);
++    if (!room) {
++      return { ok: false, error: "Party not found" };
++    }
+ 
+-  return { ok: true, playerId, room: publicRoom, privateView };
+-}
++    const validatedPlayerId = validateToken(token);
++    if (validatedPlayerId !== playerId) {
++      return { ok: false, error: "Invalid token" };
++    }
+ 
+-export function setPlayerReady(partyId: PartyId, playerId: PlayerId, token: PlayerToken, ready: boolean): ReadyResponse {
+-  const room = rooms.get(partyId);
+-  if (!room) {
+-    return { ok: false, error: "Party not found" };
+-  }
++    const player = room.players.find((p: Player) => p.id === playerId);
++    if (!player) {
++      return { ok: false, error: "Player not in party" };
++    }
+ 
+-  const validatedPlayerId = validateToken(token);
+-  if (validatedPlayerId !== playerId) {
+-    return { ok: false, error: "Invalid token" };
+-  }
++    playerReadyStates.set(playerId, ready);
++
++    const nonHostPlayers = room.players.filter((p: Player) => !p.isHost);
++    const allReady = nonHostPlayers.length > 0 && nonHostPlayers.every((p: Player) => playerReadyStates.get(p.id) === true);
+ 
+-  const player = room.players.find((p: Player) => p.id === playerId);
+-  if (!player) {
+-    return { ok: false, error: "Player not in party" };
++    return { ok: true, allReady };
+   }
+ 
+-  // In Phase 0, we track ready state in memory; could persist to DB if needed
+-  // For now, just check if all non-host players are ready
+-  const nonHostPlayers = room.players.filter((p: Player) => !p.isHost);
+-  const allReady = nonHostPlayers.length > 0 && nonHostPlayers.every((p: Player) => p.id === playerId || true); // Simplified for Phase 0
++  function leaveParty(partyId: PartyId, playerId: PlayerId, token: PlayerToken): boolean {
++    const validatedPlayerId = validateToken(token);
++    if (validatedPlayerId !== playerId) {
++      return false;
++    }
+ 
+-  return { ok: true, allReady };
+-}
++    const room = rooms.get(partyId);
++    if (!room) return false;
+ 
+-export function leaveParty(partyId: PartyId, playerId: PlayerId, token: PlayerToken): boolean {
+-  const validatedPlayerId = validateToken(token);
+-  if (validatedPlayerId !== playerId) {
+-    return false;
+-  }
++    const index = room.players.findIndex((p: Player) => p.id === playerId);
++    if (index === -1) return false;
+ 
+-  const room = rooms.get(partyId);
+-  if (!room) return false;
++    const leavingPlayer = room.players[index];
++    if (!leavingPlayer) return false;
+ 
+-  const index = room.players.findIndex((p: Player) => p.id === playerId);
+-  if (index === -1) return false;
++    const wasHost = leavingPlayer.isHost;
++    room.players.splice(index, 1);
++    db.removePlayer(playerId);
++    revokeToken(playerId);
++    playerReadyStates.delete(playerId);
+ 
+-  const leavingPlayer = room.players[index];
+-  if (!leavingPlayer) return false;
++    const isDesktopRoom = room.hostKind === 'desktop';
++    
++    if (room.players.length === 0) {
++      if (!isDesktopRoom) {
++        rooms.delete(partyId);
++      }
++      return true;
++    }
+ 
+-  const wasHost = leavingPlayer.isHost;
+-  room.players.splice(index, 1);
+-  removePlayer(playerId);
+-  revokeToken(playerId);
++    if (wasHost && room.players.length > 0 && !isDesktopRoom) {
++      const newHost = room.players[0];
++      if (newHost) {
++        newHost.isHost = true;
++        room.hostId = newHost.id;
++      }
++    }
+ 
+-  if (room.players.length === 0) {
+-    rooms.delete(partyId);
++    rooms.set(partyId, room);
+     return true;
+   }
+ 
+-  if (wasHost && room.players.length > 0) {
+-    const newHost = room.players[0];
+-    if (newHost) {
+-      newHost.isHost = true;
+-      room.hostId = newHost.id;
++  function getParty(partyId: PartyId): Room | undefined {
++    return rooms.get(partyId);
++  }
++
++  function setPartyPhase(partyId: PartyId, phase: Room["phase"]): Room | null {
++    const room = rooms.get(partyId);
++    if (!room) return null;
++
++    if (phase === "play") {
++      const canEnter = canEnterPlay(room.anchorMap ?? null);
++      if (!canEnter.ok) {
++        return null;
++      }
+     }
++
++    room.phase = phase;
++    db.updateRoomPhase(partyId, phase, Date.now());
++    rooms.set(partyId, room);
++    return room;
+   }
+ 
+-  rooms.set(partyId, room);
+-  return true;
+-}
++  function setPartyAnchorMap(partyId: PartyId, anchorMap: AnchorMap): Room | null {
++    const room = rooms.get(partyId);
++    if (!room) return null;
+ 
+-export function getParty(partyId: PartyId): Room | undefined {
+-  return rooms.get(partyId);
+-}
++    room.anchorMap = anchorMap;
++    room.anchorMapVersion = anchorMap.version;
++    db.updateRoomAnchorMap(partyId, anchorMap, anchorMap.version, Date.now());
++    rooms.set(partyId, room);
++    return room;
++  }
+ 
+-export function setPartyPhase(partyId: PartyId, phase: Room["phase"]): Room | null {
+-  const room = rooms.get(partyId);
+-  if (!room) return null;
++  function getPartyAnchorMap(partyId: PartyId): AnchorMap | null {
++    const room = rooms.get(partyId);
++    return room?.anchorMap || null;
++  }
+ 
+-  room.phase = phase;
+-  updateRoomPhase(partyId, phase, Date.now());
+-  rooms.set(partyId, room);
+-  return room;
+-}
++  function getAllParties(): Room[] {
++    return Array.from(rooms.values());
++  }
+ 
+-export function setPartyAnchorMap(partyId: PartyId, anchorMap: AnchorMap): Room | null {
+-  const room = rooms.get(partyId);
+-  if (!room) return null;
++  function findPartyByPlayer(playerId: PlayerId): Room | undefined {
++    for (const room of rooms.values()) {
++      if (room.players.some((p: Player) => p.id === playerId)) {
++        return room;
++      }
++    }
++    return undefined;
++  }
+ 
+-  room.anchorMap = anchorMap;
+-  room.anchorMapVersion = anchorMap.version;
+-  updateRoomAnchorMap(partyId, anchorMap, anchorMap.version, Date.now());
+-  rooms.set(partyId, room);
+-  return room;
+-}
++  function isHost(partyId: PartyId, playerId: PlayerId): boolean {
++    const room = rooms.get(partyId);
++    return room?.hostId === playerId;
++  }
+ 
+-export function getPartyAnchorMap(partyId: PartyId): AnchorMap | null {
+-  const room = rooms.get(partyId);
+-  return room?.anchorMap || null;
+-}
++  function getPlayerToken(playerId: PlayerId): PlayerToken | undefined {
++    return playerTokens.get(playerId);
++  }
+ 
+-export function getAllParties(): Room[] {
+-  return Array.from(rooms.values());
+-}
++  function getPlayerByToken(token: PlayerToken): PlayerId | null {
++    return validateToken(token);
++  }
+ 
+-export function findPartyByPlayer(playerId: PlayerId): Room | undefined {
+-  for (const room of rooms.values()) {
+-    if (room.players.some((p: Player) => p.id === playerId)) {
+-      return room;
++  function canEnterPlay(anchorMap: AnchorMap | null): { ok: true } | { ok: false; code: string; message: string } {
++    if (!anchorMap || anchorMap.anchors.length < 5) {
++      return { ok: false, code: "INSUFFICIENT_ANCHORS", message: "Must tag 5 anchors before starting play" };
+     }
+-  }
+-  return undefined;
+-}
+ 
+-export function isHost(partyId: PartyId, playerId: PlayerId): boolean {
+-  const room = rooms.get(partyId);
+-  return room?.hostId === playerId;
+-}
++    const types = new Set(anchorMap.anchors.map(a => a.type));
++    if (!types.has("door") || !types.has("window") || !types.has("mirror") || !types.has("vent") || !types.has("corner")) {
++      return { ok: false, code: "MISSING_ANCHOR_TYPES", message: "Must tag all 5 anchor types: door, window, mirror, vent, corner" };
++    }
+ 
+-export function getPlayerToken(playerId: PlayerId): PlayerToken | undefined {
+-  return playerTokens.get(playerId);
+-}
++    return { ok: true };
++  }
++
++  function logRoomCreate(roomId: string, hostId: string, hostName: string): { hash: string; timestamp: number; seq: number } {
++    return db.appendAuditLog(roomId, "room_created", { hostId, hostName, timestamp: Date.now() });
++  }
++  function logPlayerJoin(roomId: string, playerId: string, playerName: string, frontCameraOptIn: boolean): { hash: string; timestamp: number; seq: number } {
++    return db.appendAuditLog(roomId, "player_joined", { playerId, playerName, frontCameraOptIn, timestamp: Date.now() });
++  }
++  function logPlayerReady(roomId: string, playerId: string, ready: boolean): { hash: string; timestamp: number; seq: number } {
++    return db.appendAuditLog(roomId, "player_ready", { playerId, ready, timestamp: Date.now() });
++  }
++  function logPlayerLeave(roomId: string, playerId: string): { hash: string; timestamp: number; seq: number } {
++    return db.appendAuditLog(roomId, "player_left", { playerId, timestamp: Date.now() });
++  }
++  function logAllStop(roomId: string, reason: string, triggeredBy: string): { hash: string; timestamp: number; seq: number } {
++    return db.appendAuditLog(roomId, "all_stop", { reason, triggeredBy, timestamp: Date.now() });
++  }
++  function logPhaseChange(roomId: string, from: string, to: string): { hash: string; timestamp: number; seq: number } {
++    return db.appendAuditLog(roomId, "phase_changed", { from, to, timestamp: Date.now() });
++  }
++  function logAnchorMapUpdate(roomId: string, anchors: unknown[], version: number): { hash: string; timestamp: number; seq: number } {
++    return db.appendAuditLog(roomId, "anchor_map_update", { anchors, count: Array.isArray(anchors) ? anchors.length : 0, version, timestamp: Date.now() });
++  }
+ 
+-export function getPlayerByToken(token: PlayerToken): PlayerId | null {
+-  return validateToken(token);
++  return {
++    createParty,
++    createDesktopParty,
++    authenticateDesktopController,
++    joinParty,
++    reconnectParty,
++    setPlayerReady,
++    leaveParty,
++    getParty,
++    setPartyPhase,
++    setPartyAnchorMap,
++    getPartyAnchorMap,
++    getAllParties,
++    findPartyByPlayer,
++    isHost,
++    getPlayerToken,
++    getPlayerByToken,
++    generatePartyId,
++    generatePlayerId,
++    canEnterPlay,
++    logRoomCreate,
++    logPlayerJoin,
++    logPlayerReady,
++    logPlayerLeave,
++    logAllStop,
++    logPhaseChange,
++    logAnchorMapUpdate,
++  };
+ }
+ 
+-export { generatePartyId, generatePlayerId };
+\ No newline at end of file
++// Default singleton instance for backward compatibility
++const defaultRooms = createRooms(defaultDb);
++
++export const createParty = defaultRooms.createParty;
++export const createDesktopParty = defaultRooms.createDesktopParty;
++export const authenticateDesktopController = defaultRooms.authenticateDesktopController;
++export const joinParty = defaultRooms.joinParty;
++export const reconnectParty = defaultRooms.reconnectParty;
++export const setPlayerReady = defaultRooms.setPlayerReady;
++export const leaveParty = defaultRooms.leaveParty;
++export const getParty = defaultRooms.getParty;
++export const setPartyPhase = defaultRooms.setPartyPhase;
++export const setPartyAnchorMap = defaultRooms.setPartyAnchorMap;
++export const getPartyAnchorMap = defaultRooms.getPartyAnchorMap;
++export const getAllParties = defaultRooms.getAllParties;
++export const findPartyByPlayer = defaultRooms.findPartyByPlayer;
++export const isHost = defaultRooms.isHost;
++export const getPlayerToken = defaultRooms.getPlayerToken;
++export const getPlayerByToken = defaultRooms.getPlayerByToken;
++export const generatePartyId = defaultRooms.generatePartyId;
++export const generatePlayerId = defaultRooms.generatePlayerId;
++export const canEnterPlay = defaultRooms.canEnterPlay;
++export const logRoomCreate = defaultRooms.logRoomCreate;
++export const logPlayerJoin = defaultRooms.logPlayerJoin;
++export const logPlayerReady = defaultRooms.logPlayerReady;
++export const logPlayerLeave = defaultRooms.logPlayerLeave;
++export const logAllStop = defaultRooms.logAllStop;
++export const logPhaseChange = defaultRooms.logPhaseChange;
++export const logAnchorMapUpdate = defaultRooms.logAnchorMapUpdate;
++export { createRooms, defaultRooms };
+\ No newline at end of file
+diff --git a/host/src/server.ts b/host/src/server.ts
+index da299c5..56503da 100644
+--- a/host/src/server.ts
++++ b/host/src/server.ts
+@@ -1,15 +1,24 @@
+ import { createServer } from "http";
+-import express from "express";
++import os from "node:os";
++import express, { Request } from "express";
+ import QRCode from "qrcode";
+ import { Server } from "socket.io";
+-import { registerSocketHandlers } from "./socket.js";
+-import { closeDatabase, backupDatabase } from "./database.js";
++import { registerSocketHandlers, addPartyStopListener } from "./socket.js";
++import { safeParse, CreateRoomRequestSchema } from "./events.js";
++import { closeDatabase, backupDatabase, getDatabasePath } from "./database.js";
+ import { getParty, createParty } from "./rooms.js";
++import { CaptureStore } from "./capture-store.js";
++import { registerDesktopRoutes } from "./desktop-routes.js";
++import { mkdirSync, existsSync, statSync } from "fs";
++import { join, dirname, resolve } from "path";
++import { fileURLToPath } from "url";
++import { MapRunnerImpl, MapRunner } from "./map-runner.js";
+ 
+ const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
+ const HOST = process.env.HOST || "0.0.0.0";
+ 
+ const app = express();
++app.use('/api/captures/:setId/map-jobs/:jobId/tracking/:trackerId/localize',express.json({limit:'1500kb'}));
+ app.use(express.json());
+ 
+ const httpServer = createServer(app);
+@@ -21,16 +30,126 @@ const io = new Server(httpServer, {
+   transports: ["websocket", "polling"],
+ });
+ 
+-function getLocalIP(): string {
+-  const interfaces = require("os").networkInterfaces();
+-  for (const name of Object.keys(interfaces)) {
+-    for (const iface of interfaces[name]) {
+-      if (iface.family === "IPv4" && !iface.internal) {
+-        return iface.address;
+-      }
++// Initialize CaptureStore
++const dbPath = getDatabasePath();
++const mediaDir = join(dbPath, "..", "media");
++if (!existsSync(mediaDir)) {
++  mkdirSync(mediaDir, { recursive: true });
++}
++const captureStore = new CaptureStore({ databasePath: dbPath, mediaDirectory: mediaDir });
++
++// App root with HAUNT_APP_ROOT override
++const DEFAULT_APP_ROOT = fileURLToPath(new URL("../../", import.meta.url));
++const appRoot = resolve(process.env.HAUNT_APP_ROOT || DEFAULT_APP_ROOT);
++
++// Validate Python reconstruction environment
++function validateReconstructionEnv(): { valid: boolean; error?: string; pythonPath?: string; checkpointPath?: string; encoderSourcePath?: string; maxFrames?: number; pipeline?: 'full-pass-sfm-tsdf' } {
++  const backend = process.env.HAUNT_RECON_BACKEND;
++  if (backend === 'room-splat') {
++    throw new Error('HAUNT_RECON_BACKEND=room-splat is disabled: its MASt3R dependency has a noncommercial license. Use mapanything-apache.');
++  }
++  if (backend && backend !== 'mapanything-apache') {
++    throw new Error('Unknown room reconstruction backend: ' + backend + '. Use mapanything-apache.');
++  }
++  const pythonPath = process.env.HAUNT_RECON_PYTHON;
++  const checkpointPath = process.env.HAUNT_RECON_CHECKPOINT;
++  const encoderSourcePath = process.env.HAUNT_RECON_ENCODER;
++  const pipeline = process.env.HAUNT_RECON_PIPELINE;
++  if (pipeline && pipeline !== 'sampled' && pipeline !== 'full-pass-sfm-tsdf') throw new Error('Unknown reconstruction pipeline.');
++
++  if (![pythonPath, checkpointPath, encoderSourcePath].some(Boolean)) return { valid: false };
++  if (!pythonPath || !checkpointPath || !encoderSourcePath) throw new Error("Incomplete reconstruction configuration: set HAUNT_RECON_PYTHON, HAUNT_RECON_CHECKPOINT and HAUNT_RECON_ENCODER together.");
++  for (const required of [pythonPath, join(checkpointPath, "config.json"), join(checkpointPath, "model.safetensors"),
++    join(encoderSourcePath, "hubconf.py"), join(appRoot, "reconstruction", pipeline === 'full-pass-sfm-tsdf' ? 'full_pass.py' : 'reconstruct.py')]) {
++    if (!existsSync(required) || !statSync(required).isFile() || statSync(required).size === 0) {
++      throw new Error(`Required reconstruction file is unavailable: ${required}`);
+     }
+   }
+-  return "127.0.0.1";
++
++  let maxFrames = 12;
++  if (process.env.HAUNT_RECON_MAX_FRAMES) {
++    const parsed = Number(process.env.HAUNT_RECON_MAX_FRAMES);
++    if (!Number.isInteger(parsed) || parsed < 4 || parsed > 48) {
++      throw new Error('HAUNT_RECON_MAX_FRAMES must be an integer from 4 to 48');
++    }
++    maxFrames = parsed;
++  }
++
++  if (pipeline === 'full-pass-sfm-tsdf' && maxFrames > 12) throw new Error('Full-pass GPU batches support at most 12 views.');
++  return { valid: true, pythonPath, checkpointPath, encoderSourcePath, maxFrames, ...(pipeline === 'full-pass-sfm-tsdf' ? {pipeline} : {}) };
++}
++
++const reconEnv = validateReconstructionEnv();
++let mapRunner: MapRunner | null = null;
++let backendConfigured = false;
++let removePartyStopListener: (() => void) | null = null;
++
++if (reconEnv.valid) {
++  const legacyOutputRoot = join(dirname(dbPath), 'maps');
++  const outputRoot = process.env.HAUNT_MAP_OUTPUT_ROOT ? resolve(process.env.HAUNT_MAP_OUTPUT_ROOT) : legacyOutputRoot;
++  if (!existsSync(outputRoot)) {
++    mkdirSync(outputRoot, { recursive: true });
++  }
++
++  const backend = 'mapanything-apache';
++  const scriptPath = join(appRoot, 'reconstruction', reconEnv.pipeline ? 'full_pass.py' : 'reconstruct.py');
++
++  mapRunner = new MapRunnerImpl({
++    store: captureStore,
++    pythonPath: reconEnv.pythonPath!,
++    scriptPath,
++    checkpointPath: reconEnv.checkpointPath!,
++    encoderSourcePath: reconEnv.encoderSourcePath!,
++    outputRoot,
++    legacyOutputRoot,
++    backend,
++    maxFrames: reconEnv.maxFrames!,
++    pipeline: reconEnv.pipeline,
++    isPartyActive: (partyId: string) => {
++      const party = getParty(partyId as any);
++      return party !== undefined && party.phase !== "ended";
++    },
++  });
++
++  mapRunner.start();
++  backendConfigured = true;
++  console.log(`[AR Party Horror] Reconstruction backend configured: ${reconEnv.pythonPath}`);
++} else {
++  console.log("[AR Party Horror] Reconstruction backend is not configured");
++}
++
++// Register desktop routes
++function originCallback(req: Request) {
++  if (process.env.PUBLIC_ORIGIN) {
++    return process.env.PUBLIC_ORIGIN.replace(/\/$/, "");
++  }
++  const localIP = getLocalIP();
++  const address = httpServer.address();
++  const port = address && typeof address === 'object' ? address.port : (process.env.PORT ? parseInt(process.env.PORT, 10) : 3000);
++  return `http://${localIP}:${port}`;
++}
++registerDesktopRoutes(app, io, captureStore, originCallback, mapRunner ?? undefined, appRoot,
++  reconEnv.valid ? { backend: 'mapanything-apache', maxFrames: reconEnv.maxFrames!, pipeline: reconEnv.pipeline } : undefined);
++
++// Register party stop listener to cancel map jobs
++removePartyStopListener = addPartyStopListener((partyId: string) => {
++  if (mapRunner) {
++    mapRunner.cancelParty(partyId);
++  }
++});
++
++function getLocalIP(): string {
++  const interfaces = os.networkInterfaces();
++  const addresses = Object.entries(interfaces).flatMap(([name, values]) =>
++    (values ?? []).filter(iface => iface.family === "IPv4" && !iface.internal)
++      .map(iface => ({ name, address: iface.address }))
++  );
++  const privateAddress = (address: string) => /^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\./.test(address);
++  const virtualAdapter = /tailscale|wireguard|virtual|vethernet|docker|wsl|hyper-v|vpn/i;
++  return addresses.find(iface => privateAddress(iface.address) && !virtualAdapter.test(iface.name))?.address
++    ?? addresses.find(iface => privateAddress(iface.address))?.address
++    ?? addresses[0]?.address
++    ?? "127.0.0.1";
+ }
+ 
+ app.get("/health", (_req, res) => {
+@@ -95,11 +214,13 @@ app.get("/party/:partyId/qr", async (req, res) => {
+ });
+ 
+ app.post("/party/create", async (req, res) => {
+-  const { hostName, frontCameraOptIn } = req.body;
+-  if (!hostName || typeof hostName !== "string") {
+-    return res.status(400).json({ error: "hostName required" });
++  const result = safeParse(CreateRoomRequestSchema, req.body);
++  if (!result.success) {
++    return res.status(400).json({ error: "Invalid input" });
+   }
+ 
++  const { hostName, frontCameraOptIn } = result.data;
++
+   const response = createParty(hostName, frontCameraOptIn || false);
+ 
+   if (!response.ok) {
+@@ -130,6 +251,7 @@ app.post("/party/create", async (req, res) => {
+   }
+ });
+ 
++// Register socket handlers using shared default rooms instance
+ registerSocketHandlers(io);
+ 
+ httpServer.listen(PORT, HOST, () => {
+@@ -142,26 +264,37 @@ httpServer.listen(PORT, HOST, () => {
+   console.log(`[AR Party Horror] Create party: POST http://${localIP}:${PORT}/party/create`);
+ });
+ 
+-process.on("SIGINT", async () => {
++async function shutdown(): Promise<void> {
+   console.log("\n[AR Party Horror] Shutting down...");
++  
++  if (mapRunner) {
++    mapRunner.close();
++  }
++  if (removePartyStopListener) {
++    removePartyStopListener();
++  }
++  
++  captureStore.close();
+   backupDatabase();
+   closeDatabase();
+   io.close();
+   httpServer.close();
+   process.exit(0);
++}
++
++process.on("SIGINT", async () => {
++  await shutdown();
+ });
+ 
+ process.on("SIGTERM", async () => {
+-  console.log("\n[AR Party Horror] Shutting down...");
+-  backupDatabase();
+-  closeDatabase();
+-  io.close();
+-  httpServer.close();
+-  process.exit(0);
++  await shutdown();
+ });
+ 
+ process.on("uncaughtException", (err) => {
+   console.error("[AR Party Horror] Uncaught exception:", err);
++  mapRunner?.close();
++  removePartyStopListener?.();
++  captureStore.close();
+   backupDatabase();
+   closeDatabase();
+   process.exit(1);
+@@ -171,4 +304,4 @@ process.on("unhandledRejection", (reason) => {
+   console.error("[AR Party Horror] Unhandled rejection:", reason);
+ });
+ 
+-export { io, httpServer, app };
+\ No newline at end of file
++export { io, httpServer, app };
+diff --git a/host/src/socket.ts b/host/src/socket.ts
+index a5a1eb1..de4bf45 100644
+--- a/host/src/socket.ts
++++ b/host/src/socket.ts
+@@ -13,23 +13,12 @@ import {
+   AllStop,
+   Anchor,
+ } from "./events.js";
+-import {
+-  createParty,
+-  joinParty,
+-  reconnectParty,
+-  leaveParty,
+-  setPlayerReady,
+-  getParty,
+-  setPartyPhase,
+-  setPartyAnchorMap,
+-  getPartyAnchorMap,
+-  isHost,
+-  getPlayerToken,
+-} from "./rooms.js";
++import type { RoomsAPI } from "./rooms.js";
+ import { logRoomCreate, logPlayerJoin, logPlayerReady, logPlayerLeave, logAllStop, logPhaseChange, logAnchorMapUpdate } from "./audit.js";
+ import { createPrivateView, createRoomStateSnapshot, stripPrivateFields, type PublicPlayer } from "./views.js";
+ import { partyMachine, type PartyContext } from "./machine.js";
+-import { createActor, fromPromise } from "xstate";
++import { createActor } from "xstate";
++import { defaultRooms } from "./rooms.js";
+ 
+ type AnySocket = Socket<any, any>;
+ 
+@@ -43,360 +32,412 @@ interface PartyActorEntry {
+   generation: number;
+ }
+ 
++export interface SocketHandlersDeps {
++  rooms: RoomsAPI;
++}
++
++// Module-level singleton state
+ const playerSockets = new Map<PlayerId, PlayerSocketEntry>();
+ const partyActors = new Map<PartyId, PartyActorEntry>();
++const partyStopListeners = new Set<(partyId: string) => void>();
+ 
+-function emitToParty(io: Server, partyId: PartyId, event: string, payload: unknown): void {
+-  io.to(`room:${partyId}`).emit(event, payload);
+-}
++function createSocketHandlers(deps: SocketHandlersDeps) {
++  const { rooms } = deps;
+ 
+-function emitPlayerJoined(io: Server, partyId: PartyId, player: unknown): void {
+-  (io.to(`room:${partyId}`) as any).emit("playerJoined", player);
+-}
+-
+-function emitPrivateView(io: Server, partyId: PartyId, playerId: PlayerId): void {
+-  const room = getParty(partyId);
+-  if (!room) return;
+-  const privateView = createPrivateView(room, playerId);
+-  const socketEntry = playerSockets.get(playerId);
+-  if (socketEntry) {
+-    socketEntry.socket.emit("privateView", privateView);
++  function emitToParty(io: Server, partyId: PartyId, event: string, payload: unknown): void {
++    io.to(`room:${partyId}`).emit(event, payload);
+   }
+-}
+ 
+-function broadcastRoomState(io: Server, partyId: PartyId): void {
+-  const room = getParty(partyId);
+-  if (!room) return;
+-  const snapshot = createRoomStateSnapshot(room);
+-  io.to(`room:${partyId}`).emit("roomState", snapshot);
+-}
+-
+-function getOrCreatePartyActor(partyId: PartyId): ReturnType<typeof createActor<typeof partyMachine>> {
+-  let entry = partyActors.get(partyId);
+-  if (!entry) {
+-    const room = getParty(partyId);
+-    if (!room) throw new Error("Party not found");
+-    
+-    const initialContext: PartyContext = {
+-      partyId: room.id,
+-      hostId: room.hostId,
+-      players: room.players.map(p => ({ id: p.id, name: p.name, isHost: p.isHost, frontCameraOptIn: p.frontCameraOptIn })),
+-      anchorMapVersion: room.anchorMapVersion,
+-      anchorMap: room.anchorMap,
+-      allStopTriggered: false,
+-      allStopReason: null,
+-      socketGeneration: 0,
+-    };
+-    
+-    const actor = createActor(partyMachine, { input: initialContext });
+-    actor.start();
+-    partyActors.set(partyId, { actor, generation: 1 });
+-    return actor;
++  function emitPlayerJoined(io: Server, partyId: PartyId, player: unknown): void {
++    (io.to(`room:${partyId}`) as any).emit("playerJoined", player);
+   }
+-  return entry.actor;
+-}
+ 
+-function validateEvent<T>(socket: AnySocket, eventName: keyof typeof EventSchemas, data: unknown): { success: true; data: T } | { success: false; error: any } {
+-  const schema = EventSchemas[eventName] as unknown as z.ZodSchema<T>;
+-  const parsed = safeParse(schema, data);
+-  if (!parsed.success) {
+-    socket.emit("error", { code: "INVALID_REQUEST", message: `Invalid ${String(eventName)} request` });
+-    return { success: false, error: parsed.error };
++  function emitPrivateView(io: Server, partyId: PartyId, playerId: PlayerId): void {
++    const room = rooms.getParty(partyId);
++    if (!room) return;
++    const privateView = createPrivateView(room, playerId);
++    const socketEntry = playerSockets.get(playerId);
++    if (socketEntry) {
++      socketEntry.socket.emit("privateView", privateView);
++    }
+   }
+-  return { success: true, data: parsed.data as T };
+-}
+ 
+-export function registerSocketHandlers(io: Server): void {
+-  io.on("connection", (socket: AnySocket) => {
+-    let currentPlayerId: PlayerId | null = null;
+-    let currentPartyId: PartyId | null = null;
+-    let currentGeneration = 0;
++  function broadcastRoomState(io: Server, partyId: PartyId): void {
++    const room = rooms.getParty(partyId);
++    if (!room) return;
++    const snapshot = createRoomStateSnapshot(room);
++    io.to(`room:${partyId}`).emit("roomState", snapshot);
++  }
+ 
+-    socket.on("createRoom", (data: unknown) => {
+-      const result = validateEvent<CreateRoomRequest>(socket, "createRoom", data);
+-      if (!result.success) return;
++  function getOrCreatePartyActor(partyId: PartyId): ReturnType<typeof createActor<typeof partyMachine>> {
++    let entry = partyActors.get(partyId);
++    if (!entry) {
++      const room = rooms.getParty(partyId);
++      if (!room) throw new Error("Party not found");
++      
++      const initialContext: PartyContext = {
++        partyId: room.id,
++        hostId: room.hostId,
++        players: room.players.map(p => ({ id: p.id, name: p.name, isHost: p.isHost, frontCameraOptIn: p.frontCameraOptIn })),
++        anchorMapVersion: room.anchorMapVersion,
++        anchorMap: room.anchorMap,
++        allStopTriggered: false,
++        allStopReason: null,
++        socketGeneration: 0,
++      };
++      
++      const actor = createActor(partyMachine, { input: initialContext });
++      actor.start();
++      partyActors.set(partyId, { actor, generation: 1 });
++      return actor;
++    }
++    return entry.actor;
++  }
+ 
+-      const response = createParty(result.data.hostName, result.data.frontCameraOptIn);
+-      if (!response.ok) {
+-        socket.emit("roomCreated", response);
+-        return;
+-      }
++  function getPartyActorInternal(partyId: PartyId): PartyActorEntry | undefined {
++    return partyActors.get(partyId);
++  }
+ 
+-      currentPlayerId = response.hostPlayer!.id;
+-      currentPartyId = response.partyId!;
+-      currentGeneration = 1;
++  function setPartyActorInternal(partyId: PartyId, actor: unknown, generation: number): void {
++    partyActors.set(partyId, { actor: actor as ReturnType<typeof createActor<typeof partyMachine>>, generation });
++  }
+ 
+-      const token = getPlayerToken(currentPlayerId);
+-      playerSockets.set(currentPlayerId, { socket, generation: currentGeneration });
+-      socket.join(`room:${currentPartyId}`);
++  function incrementPartyGenerationInternal(partyId: PartyId): void {
++    const entry = partyActors.get(partyId);
++    if (entry) {
++      partyActors.set(partyId, { actor: entry.actor, generation: entry.generation + 1 });
++    }
++  }
+ 
+-      // Initialize XState actor for this party
+-      getOrCreatePartyActor(currentPartyId);
++  function validateEvent<T>(socket: AnySocket, eventName: keyof typeof EventSchemas, data: unknown): { success: true; data: T } | { success: false; error: any } {
++    const schema = EventSchemas[eventName] as unknown as z.ZodSchema<T>;
++    const parsed = safeParse(schema, data);
++    if (!parsed.success) {
++      socket.emit("error", { code: "INVALID_REQUEST", message: `Invalid ${String(eventName)} request` });
++      return { success: false, error: parsed.error };
++    }
++    return { success: true, data: parsed.data as T };
++  }
+ 
+-      socket.emit("roomCreated", response);
+-      logRoomCreate(currentPartyId, currentPlayerId, result.data.hostName);
+-      emitPrivateView(io, currentPartyId, currentPlayerId);
++  function triggerPartyAllStop(io: Server, partyId: PartyId, triggeredBy: PlayerId, reason: string): void {
++    if (!partyId || !triggeredBy) return;
++
++    const timestamp = Date.now();
++    const allStopEvent = { reason, triggeredBy, timestamp };
++
++    const actor = partyActors.get(partyId)?.actor;
++    if (actor) {
++      actor.send({ type: "ALL_STOP", reason, triggeredBy, timestamp });
++    }
++
++    emitToParty(io, partyId, "allStop", allStopEvent);
++    const room = rooms.getParty(partyId);
++    const fromPhase = room?.phase || "lobby";
++    rooms.setPartyPhase(partyId, "ended");
++    emitToParty(io, partyId, "phaseChanged", {
++      from: fromPhase,
++      to: "ended",
++      timestamp,
+     });
+ 
+-    socket.on("join", (data: unknown) => {
+-      const result = validateEvent<JoinRequest>(socket, "join", data);
+-      if (!result.success) return;
++    rooms.logAllStop(partyId, reason, triggeredBy);
+ 
+-      const response = joinParty(result.data);
+-      if (!response.ok) {
+-        socket.emit("joined", response);
+-        return;
+-      }
++    const entry = partyActors.get(partyId);
++    if (entry) {
++      partyActors.set(partyId, { actor: entry.actor, generation: entry.generation + 1 });
++    }
+ 
+-      currentPlayerId = response.playerId!;
+-      currentPartyId = result.data.partyId;
+-      currentGeneration = 1;
++    // Invoke party stop listeners
++    for (const listener of partyStopListeners) {
++      try {
++        listener(partyId);
++      } catch (err) {
++        console.error(`[AR Party Horror] Party stop listener error:`, err);
++      }
++    }
++  }
+ 
+-      playerSockets.set(currentPlayerId, { socket, generation: currentGeneration });
+-      socket.join(`room:${currentPartyId}`);
++  function registerSocketHandlers(io: Server): void {
++    io.on("connection", (socket: AnySocket) => {
++      let currentPlayerId: PlayerId | null = null;
++      let currentPartyId: PartyId | null = null;
++      let currentGeneration = 0;
+ 
+-      // Initialize XState actor if not exists
+-      getOrCreatePartyActor(currentPartyId);
++      socket.on("createRoom", (data: unknown) => {
++        const result = validateEvent<CreateRoomRequest>(socket, "createRoom", data);
++        if (!result.success) return;
+ 
+-      socket.emit("joined", response);
+-      const partyRoom = getParty(currentPartyId)!;
+-      const joinedPlayerRaw = partyRoom.players.find((p) => p.id === currentPlayerId)!;
+-      const joinedPlayer = { id: joinedPlayerRaw.id, name: joinedPlayerRaw.name, isHost: joinedPlayerRaw.isHost, joinedAt: joinedPlayerRaw.joinedAt, frontCameraOptIn: joinedPlayerRaw.frontCameraOptIn };
+-      emitPlayerJoined(io, currentPartyId, joinedPlayer);
+-      broadcastRoomState(io, currentPartyId);
++        const response = rooms.createParty(result.data.hostName, result.data.frontCameraOptIn);
++        if (!response.ok) {
++          socket.emit("roomCreated", response);
++          return;
++        }
+ 
+-      logPlayerJoin(currentPartyId, currentPlayerId, result.data.playerName, result.data.frontCameraOptIn);
+-      emitPrivateView(io, currentPartyId, currentPlayerId);
+-    });
++        currentPlayerId = response.hostPlayer!.id;
++        currentPartyId = response.partyId!;
++        currentGeneration = 1;
+ 
+-    socket.on("reconnect", (data: unknown) => {
+-      const result = validateEvent<ReconnectRequest>(socket, "reconnect", data);
+-      if (!result.success) return;
++        const token = rooms.getPlayerToken(currentPlayerId);
++        playerSockets.set(currentPlayerId, { socket, generation: currentGeneration });
++        socket.join(`room:${currentPartyId}`);
+ 
+-      const response = reconnectParty(result.data);
+-      if (!response.ok) {
+-        socket.emit("reconnected", response);
+-        return;
+-      }
++        getOrCreatePartyActor(currentPartyId);
+ 
+-      currentPlayerId = response.playerId!;
+-      currentPartyId = result.data.partyId;
+-      currentGeneration = (partyActors.get(currentPartyId)?.generation || 0) + 1;
++        socket.emit("roomCreated", response);
++        rooms.logRoomCreate(currentPartyId, currentPlayerId, result.data.hostName);
++        emitPrivateView(io, currentPartyId, currentPlayerId);
++      });
+ 
+-      playerSockets.set(currentPlayerId, { socket, generation: currentGeneration });
+-      socket.join(`room:${currentPartyId}`);
++      socket.on("join", (data: unknown) => {
++        const result = validateEvent<JoinRequest>(socket, "join", data);
++        if (!result.success) return;
+ 
+-      // Ensure XState actor exists
+-      getOrCreatePartyActor(currentPartyId);
++        const response = rooms.joinParty(result.data);
++        if (!response.ok) {
++          socket.emit("joined", response);
++          return;
++        }
+ 
+-      socket.emit("reconnected", response); // includes privateView
+-      logPlayerJoin(currentPartyId, currentPlayerId, "reconnect", false);
+-      // privateView already sent via "reconnected" event — no duplicate emit
+-    });
++        currentPlayerId = response.playerId!;
++        currentPartyId = result.data.partyId;
++        currentGeneration = 1;
+ 
+-    socket.on("leave", (data: unknown) => {
+-      if (!currentPartyId || !currentPlayerId) return;
++        playerSockets.set(currentPlayerId, { socket, generation: currentGeneration });
++        socket.join(`room:${currentPartyId}`);
+ 
+-      const result = validateEvent<{ playerId: PlayerId; token: PlayerToken }>(socket, "leave", data);
+-      if (!result.success) return;
++        getOrCreatePartyActor(currentPartyId);
+ 
+-      const { playerId: validatedPlayerId, token } = result.data;
++        socket.emit("joined", response);
++        const partyRoom = rooms.getParty(currentPartyId)!;
++        const joinedPlayerRaw = partyRoom.players.find((p) => p.id === currentPlayerId)!;
++        const { frontCameraOptIn: _fcoi, ...joinedPlayer } = { id: joinedPlayerRaw.id, name: joinedPlayerRaw.name, isHost: joinedPlayerRaw.isHost, joinedAt: joinedPlayerRaw.joinedAt, frontCameraOptIn: joinedPlayerRaw.frontCameraOptIn };
++        emitPlayerJoined(io, currentPartyId, joinedPlayer);
++        broadcastRoomState(io, currentPartyId);
+ 
+-      if (validatedPlayerId !== currentPlayerId) {
+-        socket.emit("error", { code: "UNAUTHORIZED", message: "Player ID mismatch" });
+-        return;
+-      }
++        rooms.logPlayerJoin(currentPartyId, currentPlayerId, result.data.playerName, result.data.frontCameraOptIn);
++        emitPrivateView(io, currentPartyId, currentPlayerId);
++      });
+ 
+-      leaveParty(currentPartyId, currentPlayerId, token);
+-      playerSockets.delete(currentPlayerId);
+-      socket.leave(`room:${currentPartyId}`);
+-      socket.to(`room:${currentPartyId}`).emit("playerLeft", { playerId: currentPlayerId });
+-      broadcastRoomState(io, currentPartyId);
++      socket.on("reconnect", (data: unknown) => {
++        const result = validateEvent<ReconnectRequest>(socket, "reconnect", data);
++        if (!result.success) return;
+ 
+-      logPlayerLeave(currentPartyId, currentPlayerId);
++        const response = rooms.reconnectParty(result.data);
++        if (!response.ok) {
++          socket.emit("reconnected", response);
++          return;
++        }
+ 
+-      currentPartyId = null;
+-      currentPlayerId = null;
+-    });
++        currentPlayerId = response.playerId!;
++        currentPartyId = result.data.partyId;
++        currentGeneration = (partyActors.get(currentPartyId)?.generation || 0) + 1;
+ 
+-    socket.on("ready", (data: unknown) => {
+-      if (!currentPartyId || !currentPlayerId) return;
++        playerSockets.set(currentPlayerId, { socket, generation: currentGeneration });
++        socket.join(`room:${currentPartyId}`);
+ 
+-      const result = validateEvent<ReadyRequest>(socket, "ready", data);
+-      if (!result.success) return;
++        getOrCreatePartyActor(currentPartyId);
+ 
+-      const { playerId, token, ready } = result.data;
+-      if (playerId !== currentPlayerId) {
+-        socket.emit("error", { code: "UNAUTHORIZED", message: "Player ID mismatch" });
+-        return;
+-      }
++        socket.emit("reconnected", response);
++        rooms.logPlayerJoin(currentPartyId, currentPlayerId, "reconnect", false);
++      });
+ 
+-      const response = setPlayerReady(currentPartyId, playerId, token, ready);
+-      if (!response.ok) {
+-        socket.emit("readyUpdate", { playerId, ready, allReady: false, error: response.error });
+-        return;
+-      }
++      socket.on("leave", (data: unknown) => {
++        const result = validateEvent<{ playerId: PlayerId; token: PlayerToken }>(socket, "leave", data);
++        if (!result.success) return;
+ 
+-      io.to(`room:${currentPartyId}`).emit("readyUpdate", { playerId, ready, allReady: response.allReady });
+-      logPlayerReady(currentPartyId, playerId, ready);
+-
+-      const actor = partyActors.get(currentPartyId)?.actor;
+-      if (actor && response.allReady) {
+-        actor.send({ type: "ALL_READY" });
+-        const snapshot = actor.getSnapshot();
+-        if (snapshot.value === "scan") {
+-          emitToParty(io, currentPartyId, "phaseChanged", {
+-            from: "lobby",
+-            to: "scan",
+-            timestamp: Date.now(),
+-          });
+-          logPhaseChange(currentPartyId, "lobby", "scan");
+-          broadcastRoomState(io, currentPartyId);
+-        }
+-      }
+-    });
++        if (!currentPartyId || !currentPlayerId) return;
+ 
+-    socket.on("allStop", (data: unknown) => {
+-      if (!currentPartyId || !currentPlayerId) return;
++        const { playerId: validatedPlayerId, token } = result.data;
+ 
+-      const result = validateEvent<AllStop>(socket, "allStop", data);
+-      if (!result.success) return;
++        if (validatedPlayerId !== currentPlayerId) {
++          socket.emit("error", { code: "UNAUTHORIZED", message: "Player ID mismatch" });
++          return;
++        }
+ 
+-      const allStopEvent = result.data;
+-      allStopEvent.triggeredBy = currentPlayerId;
++        rooms.leaveParty(currentPartyId, currentPlayerId, token);
++        playerSockets.delete(currentPlayerId);
++        socket.leave(`room:${currentPartyId}`);
++        socket.to(`room:${currentPartyId}`).emit("playerLeft", { playerId: currentPlayerId });
++        broadcastRoomState(io, currentPartyId);
+ 
+-      // Route through XState machine
+-      const actor = partyActors.get(currentPartyId)?.actor;
+-      if (actor) {
+-        actor.send({ type: "ALL_STOP", reason: allStopEvent.reason, triggeredBy: allStopEvent.triggeredBy });
+-      }
++        rooms.logPlayerLeave(currentPartyId, currentPlayerId);
+ 
+-      // Also emit directly for immediate client response
+-      emitToParty(io, currentPartyId, "allStop", allStopEvent);
+-      setPartyPhase(currentPartyId, "ended");
+-      emitToParty(io, currentPartyId, "phaseChanged", {
+-        from: "play",
+-        to: "ended",
+-        timestamp: Date.now(),
++        currentPartyId = null;
++        currentPlayerId = null;
+       });
+ 
+-      logAllStop(currentPartyId, allStopEvent.reason, allStopEvent.triggeredBy);
+-    });
+-
+-    socket.on("anchorTagged", (data: unknown) => {
+-      if (!currentPartyId || !currentPlayerId) return;
+-      if (!isHost(currentPartyId, currentPlayerId)) return;
++      socket.on("ready", (data: unknown) => {
++        const result = validateEvent<ReadyRequest>(socket, "ready", data);
++        if (!result.success) return;
+ 
+-      const room = getParty(currentPartyId);
+-      if (!room || room.phase !== "scan") return;
++        if (!currentPartyId || !currentPlayerId) return;
+ 
+-      const result = validateEvent<{ anchor: Anchor }>(socket, "anchorTagged", data);
+-      if (!result.success) return;
++        const { playerId, token, ready } = result.data;
++        if (playerId !== currentPlayerId) {
++          socket.emit("error", { code: "UNAUTHORIZED", message: "Player ID mismatch" });
++          return;
++        }
+ 
+-      const { anchor } = result.data;
++        const room = rooms.getParty(currentPartyId);
++        const isDesktopHost = room?.hostKind === 'desktop';
++        
++        const response = rooms.setPlayerReady(currentPartyId, playerId, token, ready);
++        if (!response.ok) {
++          socket.emit("readyUpdate", { playerId, ready, allReady: false, error: response.error });
++          return;
++        }
+ 
+-      // Validate: max 5 anchors, no duplicate type, same room
+-      const anchorMap = getPartyAnchorMap(currentPartyId);
+-      const existingAnchors = anchorMap?.anchors || [];
++        io.to(`room:${currentPartyId}`).emit("readyUpdate", { playerId, ready, allReady: response.allReady });
++        rooms.logPlayerReady(currentPartyId, playerId, ready);
+ 
+-      if (existingAnchors.length >= 5) {
+-        socket.emit("error", { code: "MAX_ANCHORS", message: "Maximum 5 anchors reached" });
+-        return;
+-      }
++        const actor = partyActors.get(currentPartyId)?.actor;
++        if (actor && response.allReady && !isDesktopHost) {
++          actor.send({ type: "ALL_READY" });
++          const snapshot = actor.getSnapshot();
++          if (snapshot.value === "scan") {
++            const entry = partyActors.get(currentPartyId);
++            if (entry) {
++              partyActors.set(currentPartyId, { actor: entry.actor, generation: entry.generation + 1 });
++            }
++            emitToParty(io, currentPartyId, "phaseChanged", {
++              from: "lobby",
++              to: "scan",
++              timestamp: Date.now(),
++            });
++            rooms.logPhaseChange(currentPartyId, "lobby", "scan");
++            rooms.setPartyPhase(currentPartyId, "scan");
++            broadcastRoomState(io, currentPartyId);
++          }
++        }
++      });
+ 
+-      if (existingAnchors.some(a => a.type === anchor.type)) {
+-        socket.emit("error", { code: "DUPLICATE_ANCHOR_TYPE", message: `Anchor type ${anchor.type} already tagged` });
+-        return;
+-      }
++      socket.on("allStop", (data: unknown) => {
++        const result = validateEvent<AllStop>(socket, "allStop", data);
++        if (!result.success) return;
+ 
+-      if (anchor.name && !anchor.name.startsWith(currentPartyId)) {
+-        // Optional: could enforce room ID in anchor name, but type uniqueness is the main gate
+-      }
++        if (!currentPartyId || !currentPlayerId) return;
+ 
+-      const newAnchors = [...existingAnchors, anchor];
+-      const newAnchorMap = { version: (anchorMap?.version || 0) + 1, anchors: newAnchors };
++        triggerPartyAllStop(io, currentPartyId, currentPlayerId, result.data.reason);
++      });
+ 
+-      const updated = setPartyAnchorMap(currentPartyId, newAnchorMap);
+-      if (updated) {
+-        // Update XState machine
+-        const actor = partyActors.get(currentPartyId)?.actor;
+-        if (actor) {
+-          actor.send({ type: "ANCHOR_MAP_RECEIVED", anchorMap: newAnchorMap });
+-        }
++      socket.on("anchorTagged", (data: unknown) => {
++        const result = validateEvent<{ anchor: Anchor }>(socket, "anchorTagged", data);
++        if (!result.success) return;
+ 
+-        emitToParty(io, currentPartyId, "anchorMapUpdate", newAnchorMap);
+-        logAnchorMapUpdate(currentPartyId, newAnchors, newAnchorMap.version);
+-        broadcastRoomState(io, currentPartyId);
+-      }
+-    });
++        if (!currentPartyId || !currentPlayerId) return;
++        if (!rooms.isHost(currentPartyId, currentPlayerId)) return;
+ 
+-    socket.on("phaseRequest", (data: unknown) => {
+-      if (!currentPartyId || !currentPlayerId) return;
+-      if (!isHost(currentPartyId, currentPlayerId)) return;
++        const room = rooms.getParty(currentPartyId);
++        if (!room || room.phase !== "scan") return;
+ 
+-      const result = validateEvent<{ targetPhase: "scan" | "play" }>(socket, "phaseRequest", data);
+-      if (!result.success) return;
++        const { anchor } = result.data;
+ 
+-      const room = getParty(currentPartyId);
+-      if (!room) return;
++        const anchorMap = rooms.getPartyAnchorMap(currentPartyId);
++        const existingAnchors = anchorMap?.anchors || [];
+ 
+-      if (result.data.targetPhase === "play" && room.phase === "scan") {
+-        const anchorMap = getPartyAnchorMap(currentPartyId);
+-        if (!anchorMap || anchorMap.anchors.length < 5) {
+-          socket.emit("error", { code: "INSUFFICIENT_ANCHORS", message: "Must tag 5 anchors before starting play" });
++        if (existingAnchors.length >= 5) {
++          socket.emit("error", { code: "MAX_ANCHORS", message: "Maximum 5 anchors reached" });
+           return;
+         }
+ 
+-        // Check all 5 types present
+-        const types = new Set(anchorMap.anchors.map(a => a.type));
+-        if (!types.has("door") || !types.has("window") || !types.has("mirror") || !types.has("vent") || !types.has("corner")) {
+-          socket.emit("error", { code: "MISSING_ANCHOR_TYPES", message: "Must tag all 5 anchor types: door, window, mirror, vent, corner" });
++        if (existingAnchors.some(a => a.type === anchor.type)) {
++          socket.emit("error", { code: "DUPLICATE_ANCHOR_TYPE", message: `Anchor type ${anchor.type} already tagged` });
+           return;
+         }
+ 
+-        const actor = partyActors.get(currentPartyId)?.actor;
+-        if (actor) {
+-          actor.send({ type: "HOST_REQUESTS_PLAY" });
+-          const snapshot = actor.getSnapshot();
+-          if (snapshot.value === "play") {
+-            emitToParty(io, currentPartyId, "phaseChanged", {
+-              from: "scan",
+-              to: "play",
+-              timestamp: Date.now(),
+-            });
+-            logPhaseChange(currentPartyId, "scan", "play");
+-            broadcastRoomState(io, currentPartyId);
++        if (anchor.name && !anchor.name.startsWith(currentPartyId)) {
++        }
++
++        const newAnchors = [...existingAnchors, anchor];
++        const newAnchorMap = { version: (anchorMap?.version || 0) + 1, anchors: newAnchors };
++
++        const updated = rooms.setPartyAnchorMap(currentPartyId, newAnchorMap);
++        if (updated) {
++          const actor = partyActors.get(currentPartyId)?.actor;
++          if (actor) {
++            actor.send({ type: "ANCHOR_MAP_RECEIVED", anchorMap: newAnchorMap });
+           }
++
++          emitToParty(io, currentPartyId, "anchorMapUpdate", newAnchorMap);
++          rooms.logAnchorMapUpdate(currentPartyId, newAnchors, newAnchorMap.version);
++          broadcastRoomState(io, currentPartyId);
+         }
+-      }
+-    });
++      });
+ 
+-    socket.on("disconnect", () => {
+-      if (currentPartyId && currentPlayerId) {
+-        const token = getPlayerToken(currentPlayerId);
+-        if (token) {
+-          leaveParty(currentPartyId, currentPlayerId, token);
++      socket.on("phaseRequest", (data: unknown) => {
++        const result = validateEvent<{ targetPhase: "scan" | "play" }>(socket, "phaseRequest", data);
++        if (!result.success) return;
++
++        if (!currentPartyId || !currentPlayerId) return;
++        if (!rooms.isHost(currentPartyId, currentPlayerId)) return;
++
++        const room = rooms.getParty(currentPartyId);
++        if (!room) return;
++
++        if (result.data.targetPhase === "play" && room.phase === "scan") {
++          const anchorMap = rooms.getPartyAnchorMap(currentPartyId);
++          const gate = rooms.canEnterPlay(anchorMap);
++          if (!gate.ok) {
++            socket.emit("error", { code: gate.code, message: gate.message });
++            return;
++          }
++
++          const actor = partyActors.get(currentPartyId)?.actor;
++          if (actor) {
++            actor.send({ type: "HOST_REQUESTS_PLAY" });
++            const snapshot = actor.getSnapshot();
++            if (snapshot.value === "play") {
++              const updatedRoom = rooms.setPartyPhase(currentPartyId, "play");
++              if (!updatedRoom) return;
++              emitToParty(io, currentPartyId, "phaseChanged", {
++                from: "scan",
++                to: "play",
++                timestamp: Date.now(),
++              });
++              rooms.logPhaseChange(currentPartyId, "scan", "play");
++              broadcastRoomState(io, currentPartyId);
++            }
++          }
+         }
+-        playerSockets.delete(currentPlayerId);
+-        io.to(`room:${currentPartyId}`).emit("playerLeft", { playerId: currentPlayerId });
+-        broadcastRoomState(io, currentPartyId);
+-        logPlayerLeave(currentPartyId, currentPlayerId);
+-      }
+-    });
+-  });
+-}
++      });
+ 
+-export function getPartyActor(partyId: PartyId): { actor: unknown; generation: number } | undefined {
+-  return partyActors.get(partyId);
+-}
++      socket.on("disconnect", () => {
++        if (currentPartyId && currentPlayerId) {
++          const token = rooms.getPlayerToken(currentPlayerId);
++          if (token) {
++            rooms.leaveParty(currentPartyId, currentPlayerId, token);
++          }
++          playerSockets.delete(currentPlayerId);
++          io.to(`room:${currentPartyId}`).emit("playerLeft", { playerId: currentPlayerId });
++          broadcastRoomState(io, currentPartyId);
++          rooms.logPlayerLeave(currentPartyId, currentPlayerId);
++        }
++      });
++    });
++  }
+ 
+-export function setPartyActor(partyId: PartyId, actor: unknown, generation: number): void {
+-  partyActors.set(partyId, { actor: actor as ReturnType<typeof createActor<typeof partyMachine>>, generation });
++  return {
++    registerSocketHandlers,
++    triggerPartyAllStop,
++    getPartyActor: getPartyActorInternal,
++    setPartyActor: setPartyActorInternal,
++    incrementPartyGeneration: incrementPartyGenerationInternal,
++  };
+ }
+ 
+-export function incrementPartyGeneration(partyId: PartyId): void {
+-  const entry = partyActors.get(partyId);
+-  if (entry) {
+-    partyActors.set(partyId, { actor: entry.actor, generation: entry.generation + 1 });
+-  }
++// Create singleton instance using defaultRooms (shared with desktop/API)
++const defaultHandlers = createSocketHandlers({ rooms: defaultRooms });
++
++export const registerSocketHandlers = defaultHandlers.registerSocketHandlers;
++export const triggerPartyAllStop = defaultHandlers.triggerPartyAllStop;
++export const getPartyActor = defaultHandlers.getPartyActor;
++export const setPartyActor = defaultHandlers.setPartyActor;
++export const incrementPartyGeneration = defaultHandlers.incrementPartyGeneration;
++export { createSocketHandlers };
++
++export function addPartyStopListener(fn: (partyId: string) => void): () => void {
++  partyStopListeners.add(fn);
++  return () => {
++    partyStopListeners.delete(fn);
++  };
+ }
+\ No newline at end of file
+diff --git a/host/src/views.ts b/host/src/views.ts
+index c411daf..a7a89e1 100644
+--- a/host/src/views.ts
++++ b/host/src/views.ts
+@@ -35,7 +35,7 @@ export function filterAnchorMapForPlayer(anchorMap: AnchorMap | null, playerId:
+   return anchorMap.anchors;
+ }
+ 
+-export function createRoomStateSnapshot(room: { players: Player[]; phase: string; anchorMapVersion: number; id: string; hostId: string; createdAt: number }): unknown {
++export function createRoomStateSnapshot(room: { players: Player[]; phase: string; anchorMapVersion: number; id: string; hostId: string; createdAt: number; hostKind?: string }): unknown {
+   return {
+     id: room.id,
+     hostId: room.hostId,
+@@ -43,5 +43,6 @@ export function createRoomStateSnapshot(room: { players: Player[]; phase: string
+     phase: room.phase,
+     createdAt: room.createdAt,
+     anchorMapVersion: room.anchorMapVersion,
++    ...(room.hostKind ? { hostKind: room.hostKind } : {}),
+   };
+ }
+\ No newline at end of file
+diff --git a/host/tsconfig.json b/host/tsconfig.json
+index cf21760..6904a93 100644
+--- a/host/tsconfig.json
++++ b/host/tsconfig.json
+@@ -16,7 +16,8 @@
+     "resolveJsonModule": true,
+     "isolatedModules": true,
+     "noEmit": false,
+-    "noUncheckedIndexedAccess": true
++    "noUncheckedIndexedAccess": true,
++    "incremental": false
+   },
+   "include": ["src/**/*"],
+   "exclude": ["node_modules", "dist"]
+diff --git a/phone/Assets/Scripts/QRJoin.cs b/phone/Assets/Scripts/QRJoin.cs
+index 52f917b..12d6636 100644
+--- a/phone/Assets/Scripts/QRJoin.cs
++++ b/phone/Assets/Scripts/QRJoin.cs
+@@ -1,8 +1,9 @@
+ using UnityEngine;
+ using System.Threading.Tasks;
+ using ZXing;
+-using ZXing.QrCode;
++using ZXing.Common;
+ using System.Collections;
++using System.Collections.Generic;
+ 
+ public class QRJoin : MonoBehaviour
+ {
+@@ -12,7 +13,7 @@ public class QRJoin : MonoBehaviour
+     public bool useFrontCamera = false;
+ 
+     private WebCamTexture webcamTexture;
+-    private IBarcodeReader<Color32> barcodeReader;
++    private IBarcodeReader barcodeReader;
+     private bool isScanning = false;
+     private Coroutine scanCoroutine;
+ 
+@@ -24,14 +25,15 @@ public class QRJoin : MonoBehaviour
+ 
+     private void Awake()
+     {
+-        barcodeReader = new BarcodeReader<Color32>
++        barcodeReader = new BarcodeReader
+         {
+             AutoRotate = true,
+-            Options = new QrCodeDecodingOptions
++            Options = new DecodingOptions
+             {
+                 TryHarder = true,
+                 PureBarcode = false,
+-                TryInverted = true
++                TryInverted = true,
++                PossibleFormats = new List<BarcodeFormat> { BarcodeFormat.QR_CODE }
+             }
+         };
+     }
+diff --git a/phone/Assets/Scripts/Runtime/ARPartyHorror.Runtime.asmdef b/phone/Assets/Scripts/Runtime/ARPartyHorror.Runtime.asmdef
+deleted file mode 100644
+index fa8d4b1..0000000
+--- a/phone/Assets/Scripts/Runtime/ARPartyHorror.Runtime.asmdef
++++ /dev/null
+@@ -1,20 +0,0 @@
+-{
+-  "name": "ARPartyHorror.Runtime",
+-  "rootNamespace": "ARPartyHorror",
+-  "references": [
+-    "SocketIOClient",
+-    "NativeWebSocket",
+-    "ZXing.Net",
+-    "UnityEngine.CoreModule",
+-    "UnityEngine.UIModule",
+-    "UnityEngine.XR.ARFoundation",
+-    "UnityEngine.XR.ARSubsystems"
+-  ],
+-  "includePlatforms": [],
+-  "excludePlatforms": [],
+-  "allowUnsafeCode": false,
+-  "overrideReferences": false,
+-  "precompiledReferences": [],
+-  "autoReferenced": true,
+-  "defineConstraints": []
+-}
+\ No newline at end of file
+diff --git a/phone/Assets/Scripts/Runtime/LobbyController.cs b/phone/Assets/Scripts/Runtime/LobbyController.cs
+index ae09c62..d2a734f 100644
+--- a/phone/Assets/Scripts/Runtime/LobbyController.cs
++++ b/phone/Assets/Scripts/Runtime/LobbyController.cs
+@@ -156,7 +156,7 @@ namespace ARPartyHorror
+             SetStatus($"QR scan error: {error}");
+         }
+ 
+-        private void OnRoomCreated(bool success, string error, string playerId, string token, SocketClient.RoomData room, string joinUrl, string qrSvg)
++        private void OnRoomCreated(bool success, string error, string playerId, string token, RoomData room, string joinUrl, string qrSvg)
+         {
+             if (success)
+             {
+@@ -170,7 +170,7 @@ namespace ARPartyHorror
+             }
+         }
+ 
+-        private void OnJoined(bool success, string error, string playerId, string token, SocketClient.RoomData room)
++        private void OnJoined(bool success, string error, string playerId, string token, RoomData room)
+         {
+             if (success)
+             {
+@@ -183,7 +183,7 @@ namespace ARPartyHorror
+             }
+         }
+ 
+-        private void OnReconnected(bool success, string error, string playerId, SocketClient.RoomData room, SocketClient.PrivateViewData privateView)
++        private void OnReconnected(bool success, string error, string playerId, RoomData room, PrivateViewData privateView)
+         {
+             if (success)
+             {
+@@ -233,7 +233,7 @@ namespace ARPartyHorror
+             SetStatus($"ALL STOP triggered by {triggeredBy}: {reason}");
+         }
+ 
+-        private void OnPrivateView(SocketClient.PrivateViewData view)
++        private void OnPrivateView(PrivateViewData view)
+         {
+             Debug.Log($"[LobbyController] Private view received: phase={view.phase}, isHost={view.isHost}");
+         }
+diff --git a/phone/Assets/Scripts/Runtime/PlayController.cs b/phone/Assets/Scripts/Runtime/PlayController.cs
+index 8db8984..d3b9c08 100644
+--- a/phone/Assets/Scripts/Runtime/PlayController.cs
++++ b/phone/Assets/Scripts/Runtime/PlayController.cs
+@@ -56,14 +56,14 @@ namespace ARPartyHorror
+             }
+         }
+ 
+-        private void OnAnchorMapUpdate(SocketClient.AnchorMapData anchorMapData)
++        private void OnAnchorMapUpdate(AnchorMapData anchorMapData)
+         {
+             anchorMap.LoadAnchorMap(anchorMapData);
+             anchorMap.RelocalizeAnchors();
+             SetStatus($"Anchor map v{anchorMapData.version} loaded, {anchorMapData.anchors.Length} anchors relocalized");
+         }
+ 
+-        private void OnPrivateViewReceived(SocketClient.PrivateViewData view)
++        private void OnPrivateViewReceived(PrivateViewData view)
+         {
+             if (view.phase == "play" && !isInPlay)
+             {
+diff --git a/phone/Assets/Scripts/Runtime/ScanController.cs b/phone/Assets/Scripts/Runtime/ScanController.cs
+index 3cb98ec..c0832cd 100644
+--- a/phone/Assets/Scripts/Runtime/ScanController.cs
++++ b/phone/Assets/Scripts/Runtime/ScanController.cs
+@@ -77,28 +77,14 @@ namespace ARPartyHorror
+         private void OnPlanesChanged(ARPlanesChangedEventArgs args)
+         {
+             foreach (var plane in args.added)
+-            {
+                 trackedPlanes.Add(plane);
+-                plane.boundaryChanged += OnPlaneBoundaryChanged;
+-            }
+             foreach (var plane in args.updated)
+             {
+                 if (!trackedPlanes.Contains(plane))
+-                {
+                     trackedPlanes.Add(plane);
+-                    plane.boundaryChanged += OnPlaneBoundaryChanged;
+-                }
+             }
+             foreach (var plane in args.removed)
+-            {
+                 trackedPlanes.Remove(plane);
+-                plane.boundaryChanged -= OnPlaneBoundaryChanged;
+-            }
+-        }
+-
+-        private void OnPlaneBoundaryChanged(ARPlane plane)
+-        {
+-            // Plane updated, could update visualizer
+         }
+ 
+         private void Update()
+@@ -138,25 +124,25 @@ namespace ARPartyHorror
+         private void TagAnchorAtHit(ARRaycastHit hit, ARPlane plane)
+         {
+             var anchorName = $"{selectedAnchorType}_{anchorMap.Anchors.Count + 1}";
+-            var anchorData = new SocketClient.AnchorData
++            var anchorData = new AnchorData
+             {
+                 id = System.Guid.NewGuid().ToString(),
+                 type = selectedAnchorType,
+                 name = anchorName,
+-                position = new SocketClient.Vector3Data
++                position = new Vector3Data
+                 {
+                     x = hit.pose.position.x,
+                     y = hit.pose.position.y,
+                     z = hit.pose.position.z
+                 },
+-                rotation = new SocketClient.QuaternionData
++                rotation = new QuaternionData
+                 {
+                     x = hit.pose.rotation.x,
+                     y = hit.pose.rotation.y,
+                     z = hit.pose.rotation.z,
+                     w = hit.pose.rotation.w
+                 },
+-                scale = new SocketClient.Vector3Data { x = 1, y = 1, z = 1 },
++                scale = new Vector3Data { x = 1, y = 1, z = 1 },
+                 trackableId = plane.trackableId.ToString()
+             };
+ 
+@@ -181,7 +167,7 @@ namespace ARPartyHorror
+             SetStatus("Tap surfaces to tag anchors. Start with DOOR.");
+         }
+ 
+-        private void OnAnchorMapUpdateReceived(SocketClient.AnchorMapData anchorMapData)
++        private void OnAnchorMapUpdateReceived(AnchorMapData anchorMapData)
+         {
+             anchorMap.LoadAnchorMap(anchorMapData);
+             SetStatus($"Anchor map v{anchorMapData.version} received: {anchorMapData.anchors.Length} anchors");
+diff --git a/phone/Assets/Scripts/SocketClient.cs b/phone/Assets/Scripts/SocketClient.cs
+index 1ee10ff..cce842b 100644
+--- a/phone/Assets/Scripts/SocketClient.cs
++++ b/phone/Assets/Scripts/SocketClient.cs
+@@ -1,7 +1,9 @@
+ using UnityEngine;
++using System;
+ using System.Collections.Generic;
+ using SocketIOClient;
+-using SocketIOClient.NewtonsoftJson;
++using SocketIOClient.Newtonsoft.Json;
++using SocketIOClient.Transport;
+ using Newtonsoft.Json;
+ using System.Threading.Tasks;
+ 
+@@ -13,6 +15,10 @@ public class SocketClient : MonoBehaviour
+     private string playerId;
+     private string playerToken;
+     private bool isConnected = false;
++    private bool isConnecting = false;
++    private int socketGeneration = 0;
++    private float connectStartedAt = 0f;
++    private const float ConnectTimeoutSeconds = 12f;
+ 
+     public delegate void OnRoomCreatedHandler(bool success, string error, string playerId, string token, RoomData room, string joinUrl, string qrSvg);
+     public event OnRoomCreatedHandler OnRoomCreated;
+@@ -47,84 +53,74 @@ public class SocketClient : MonoBehaviour
+     public delegate void OnReadyUpdateHandler(string playerId, bool ready, bool allReady);
+     public event OnReadyUpdateHandler OnReadyUpdate;
+ 
+-    private void Awake()
++    public event Action Connected;
++    public event Action<string> Disconnected;
++
++    private void EnsureSocket()
+     {
+-        var uri = new System.Uri(serverUrl);
++        if (socket != null) return;
++        if (!TryGetServerUri(out var uri))
++        {
++            Debug.LogError("[SocketClient] Invalid server URL: " + serverUrl);
++            return;
++        }
++
++        socketGeneration++;
++        var generation = socketGeneration;
++
+         socket = new SocketIOUnity(uri, new SocketIOOptions
+         {
+-            Query = new Dictionary<string, string>
+-            {
+-                { "EIO", "4" },
+-                { "transport", "websocket" }
+-            },
+-            JsonSerializer = new NewtonsoftJsonSerializer(),
++            Transport = TransportProtocol.WebSocket,
+             Reconnection = true,
+             ReconnectionAttempts = 5,
+             ReconnectionDelay = 1000
+         });
+-
+-        socket.OnConnected += OnSocketConnected;
+-        socket.OnDisconnected += OnSocketDisconnected;
+-        socket.OnError += OnSocketError;
+-
+-        socket.On("roomCreated", OnRoomCreatedReceived);
+-        socket.On("joined", OnJoinedReceived);
+-        socket.On("reconnected", OnReconnectedReceived);
+-        socket.On("playerJoined", OnPlayerJoinedReceived);
+-        socket.On("playerLeft", OnPlayerLeftReceived);
+-        socket.On("phaseChanged", OnPhaseChangedReceived);
+-        socket.On("anchorMapUpdate", OnAnchorMapUpdateReceived);
+-        socket.On("allStop", OnAllStopReceived);
+-        socket.On("error", OnErrorReceived);
+-        socket.On("privateView", OnPrivateViewReceived);
+-        socket.On("readyUpdate", OnReadyUpdateReceived);
++        socket.JsonSerializer = new NewtonsoftJsonSerializer();
++
++        socket.OnConnected += (sender, e) => UnityThread.executeInUpdate(() => HandleConnected(generation));
++        socket.OnDisconnected += (sender, reason) => UnityThread.executeInUpdate(() => HandleDisconnected(generation, reason));
++        socket.OnError += (sender, error) => UnityThread.executeInUpdate(() => HandleError(generation, error));
++
++        socket.OnUnityThread("roomCreated", response => { if (generation == socketGeneration) OnRoomCreatedReceived(response); });
++        socket.OnUnityThread("joined", response => { if (generation == socketGeneration) OnJoinedReceived(response); });
++        socket.OnUnityThread("reconnected", response => { if (generation == socketGeneration) OnReconnectedReceived(response); });
++        socket.OnUnityThread("playerJoined", response => { if (generation == socketGeneration) OnPlayerJoinedReceived(response); });
++        socket.OnUnityThread("playerLeft", response => { if (generation == socketGeneration) OnPlayerLeftReceived(response); });
++        socket.OnUnityThread("phaseChanged", response => { if (generation == socketGeneration) OnPhaseChangedReceived(response); });
++        socket.OnUnityThread("anchorMapUpdate", response => { if (generation == socketGeneration) OnAnchorMapUpdateReceived(response); });
++        socket.OnUnityThread("allStop", response => { if (generation == socketGeneration) OnAllStopReceived(response); });
++        socket.OnUnityThread("error", response => { if (generation == socketGeneration) OnErrorReceived(response); });
++        socket.OnUnityThread("privateView", response => { if (generation == socketGeneration) OnPrivateViewReceived(response); });
++        socket.OnUnityThread("readyUpdate", response => { if (generation == socketGeneration) OnReadyUpdateReceived(response); });
+     }
+ 
+     public void SetServerUrl(string url)
+     {
++        if (string.IsNullOrWhiteSpace(url)) return;
++        url = url.Trim();
++        if (!IsAbsoluteHttpUrl(url))
++        {
++            Debug.LogWarning("[SocketClient] Rejected invalid URL: " + url);
++            return;
++        }
++        if (url == serverUrl) return;
++        if (socket != null) DisposeSocket();
+         serverUrl = url;
+     }
+ 
+     public void Connect()
+     {
+-        if (!isConnected)
+-        {
+-            var uri = new System.Uri(serverUrl);
+-            socket = new SocketIOUnity(uri, new SocketIOOptions
+-            {
+-                Query = new Dictionary<string, string>
+-                {
+-                    { "EIO", "4" },
+-                    { "transport", "websocket" }
+-                },
+-                JsonSerializer = new NewtonsoftJsonSerializer(),
+-                Reconnection = true,
+-                ReconnectionAttempts = 5,
+-                ReconnectionDelay = 1000
+-            });
+-
+-            socket.OnConnected += OnSocketConnected;
+-            socket.OnDisconnected += OnSocketDisconnected;
+-            socket.OnError += OnSocketError;
+-
+-            socket.On("roomCreated", OnRoomCreatedReceived);
+-            socket.On("joined", OnJoinedReceived);
+-            socket.On("reconnected", OnReconnectedReceived);
+-            socket.On("playerJoined", OnPlayerJoinedReceived);
+-            socket.On("playerLeft", OnPlayerLeftReceived);
+-            socket.On("phaseChanged", OnPhaseChangedReceived);
+-            socket.On("anchorMapUpdate", OnAnchorMapUpdateReceived);
+-            socket.On("allStop", OnAllStopReceived);
+-            socket.On("error", OnErrorReceived);
+-            socket.On("privateView", OnPrivateViewReceived);
+-            socket.On("readyUpdate", OnReadyUpdateReceived);
+-
+-            socket.Connect();
+-        }
++        if (isConnected || isConnecting) return;
++        EnsureSocket();
++        if (socket == null) return;
++        isConnecting = true;
++        connectStartedAt = Time.realtimeSinceStartup;
++        socket.Connect();
+     }
+ 
+     public void CreateParty(string hostName, bool frontCameraOptIn)
+     {
++        if (!CanEmit("createRoom")) return;
+         var request = new CreateRoomRequest
+         {
+             hostName = hostName,
+@@ -135,7 +131,13 @@ public class SocketClient : MonoBehaviour
+ 
+     public void JoinParty(string partyId, string playerName, bool frontCameraOptIn, string token = null)
+     {
++        if (!CanEmit("join")) return;
+         this.partyId = partyId;
++        if (string.IsNullOrEmpty(token))
++        {
++            socket.Emit("join", new { partyId, playerName, frontCameraOptIn });
++            return;
++        }
+         var request = new JoinRequest
+         {
+             partyId = partyId,
+@@ -148,6 +150,7 @@ public class SocketClient : MonoBehaviour
+ 
+     public void ReconnectParty(string partyId, string token)
+     {
++        if (!CanEmit("reconnect")) return;
+         this.partyId = partyId;
+         var request = new ReconnectRequest
+         {
+@@ -159,6 +162,7 @@ public class SocketClient : MonoBehaviour
+ 
+     public void LeaveParty()
+     {
++        if (!CanEmit("leave")) return;
+         if (!string.IsNullOrEmpty(playerId) && !string.IsNullOrEmpty(playerToken))
+         {
+             socket.Emit("leave", new { playerId, token = playerToken });
+@@ -167,6 +171,7 @@ public class SocketClient : MonoBehaviour
+ 
+     public void SendReady(bool ready)
+     {
++        if (!CanEmit("ready")) return;
+         if (!string.IsNullOrEmpty(playerId) && !string.IsNullOrEmpty(playerToken))
+         {
+             socket.Emit("ready", new { playerId, token = playerToken, ready });
+@@ -175,6 +180,7 @@ public class SocketClient : MonoBehaviour
+ 
+     public void SendAnchorTagged(AnchorData anchor)
+     {
++        if (!CanEmit("anchorTagged")) return;
+         if (!string.IsNullOrEmpty(playerId))
+         {
+             socket.Emit("anchorTagged", new { anchor, taggedBy = playerId });
+@@ -183,6 +189,7 @@ public class SocketClient : MonoBehaviour
+ 
+     public void SendAllStop(string reason)
+     {
++        if (!CanEmit("allStop")) return;
+         if (!string.IsNullOrEmpty(playerId))
+         {
+             socket.Emit("allStop", new { reason, triggeredBy = playerId, timestamp = System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() });
+@@ -191,36 +198,117 @@ public class SocketClient : MonoBehaviour
+ 
+     public void RequestPhase(string targetPhase)
+     {
++        if (!CanEmit("phaseRequest")) return;
+         if (!string.IsNullOrEmpty(playerId))
+         {
+             socket.Emit("phaseRequest", new { targetPhase, requestedBy = playerId });
+         }
+     }
+ 
+-    private void OnSocketConnected(object sender, System.EventArgs e)
++    private void Update()
++    {
++        if (!isConnecting || socket == null) return;
++        if (Time.realtimeSinceStartup - connectStartedAt < ConnectTimeoutSeconds) return;
++        Debug.LogWarning("[SocketClient] Connect timed out");
++        DisposeSocket();
++        Disconnected?.Invoke("Connection timed out after " + ConnectTimeoutSeconds + "s.");
++    }
++
++    private bool CanEmit(string action)
++    {
++        if (socket != null && isConnected) return true;
++        Debug.LogWarning("[SocketClient] Not connected; dropped " + action);
++        return false;
++    }
++
++    public static bool IsAbsoluteHttpUrl(string url)
++    {
++        if (string.IsNullOrWhiteSpace(url)) return false;
++        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)) return false;
++        return (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps) && !string.IsNullOrEmpty(uri.Host);
++    }
++
++    private bool TryGetServerUri(out Uri uri)
++    {
++        if (IsAbsoluteHttpUrl(serverUrl))
++        {
++            uri = new Uri(serverUrl);
++            return true;
++        }
++        uri = null;
++        return false;
++    }
++
++    private void HandleConnected(int generation)
+     {
++        if (generation != socketGeneration) return;
+         isConnected = true;
++        isConnecting = false;
+         Debug.Log("[SocketClient] Connected to host");
++        Connected?.Invoke();
+     }
+ 
+-    private void OnSocketDisconnected(object sender, string e)
++    private void HandleDisconnected(int generation, string reason)
+     {
++        if (generation != socketGeneration) return;
+         isConnected = false;
+-        Debug.Log($"[SocketClient] Disconnected: {e}");
++        isConnecting = false;
++        Debug.Log($"[SocketClient] Disconnected: {reason}");
++        Disconnected?.Invoke(reason);
+     }
+ 
+-    private void OnSocketError(object sender, string e)
++    private void HandleError(int generation, string error)
+     {
+-        Debug.LogError($"[SocketClient] Error: {e}");
++        if (generation != socketGeneration) return;
++        Debug.LogError($"[SocketClient] Error: {error}");
++        if (!isConnecting) return;
++        isConnecting = false;
++        Disconnected?.Invoke("Connection error: " + error);
++    }
++
++    private void DisposeSocket()
++    {
++        socketGeneration++;
++        isConnected = false;
++        isConnecting = false;
++        var oldSocket = socket;
++        socket = null;
++        if (oldSocket == null) return;
++        try
++        {
++            oldSocket.Disconnect();
++        }
++        catch (Exception e)
++        {
++            Debug.LogWarning("[SocketClient] Disconnect failed: " + e.Message);
++        }
++        try
++        {
++            oldSocket.Dispose();
++        }
++        catch (Exception e)
++        {
++            Debug.LogWarning("[SocketClient] Dispose failed: " + e.Message);
++        }
+     }
+ 
+     private void OnRoomCreatedReceived(SocketIOResponse response)
+     {
+         var data = response.GetValue<CreateRoomResponse>();
++        if (data == null)
++        {
++            OnRoomCreated?.Invoke(false, "Malformed roomCreated response", null, null, null, null, null);
++            return;
++        }
+         if (data.ok)
+         {
+-            playerId = data.hostPlayer.id;
+-            playerToken = data.hostPlayer.token;
++            if (data.hostPlayer != null)
++            {
++                playerId = data.hostPlayer.id;
++                playerToken = data.hostPlayer.token;
++            }
++            if (!string.IsNullOrEmpty(data.partyId)) partyId = data.partyId;
++            else if (data.room != null) partyId = data.room.id;
+         }
+         OnRoomCreated?.Invoke(data.ok, data.error, data.hostPlayer?.id, data.hostPlayer?.token, data.room, data.joinUrl, data.qrSvg);
+     }
+@@ -232,6 +320,7 @@ public class SocketClient : MonoBehaviour
+         {
+             playerId = data.playerId;
+             playerToken = data.token;
++            if (string.IsNullOrEmpty(partyId) && data.room != null) partyId = data.room.id;
+         }
+         OnJoined?.Invoke(data.ok, data.error, data.playerId, data.token, data.room);
+     }
+@@ -296,14 +385,11 @@ public class SocketClient : MonoBehaviour
+ 
+     private void OnDestroy()
+     {
+-        if (socket != null)
+-        {
+-            socket.Disconnect();
+-            socket.Dispose();
+-        }
++        DisposeSocket();
+     }
+ 
+     public bool IsConnected => isConnected;
++    public bool IsConnecting => isConnecting;
+     public string PlayerId => playerId;
+     public string PlayerToken => playerToken;
+     public string PartyId => partyId;
+@@ -478,4 +564,4 @@ public class ReadyUpdateData
+     public string playerId;
+     public bool ready;
+     public bool allReady;
+-}
+\ No newline at end of file
++}

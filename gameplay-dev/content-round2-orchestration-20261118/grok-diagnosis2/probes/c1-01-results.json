@@ -1,0 +1,72 @@
+{
+  "beginCached": true,
+  "seen": 4096,
+  "lifecycleBefore": "RUNNING",
+  "holdBefore": "hold-1",
+  "watermarkBefore": 1,
+  "gameplayRejected": {
+    "ok": false,
+    "error": "Command retry capacity reached"
+  },
+  "stopRejected": {
+    "ok": false,
+    "error": "Command retry capacity reached"
+  },
+  "releaseRejected": {
+    "ok": false,
+    "error": "Command retry capacity reached"
+  },
+  "seenAfterRejections": 4096,
+  "lifecycleAfter": "RUNNING",
+  "holdAfterReleaseAttempt": "hold-1",
+  "watermarkAfterReleaseAttempt": 1,
+  "staleStop": {
+    "ok": false,
+    "error": "Stale generation"
+  },
+  "foreignStop": {
+    "ok": false,
+    "error": "Connected participant required"
+  },
+  "disconnectedStop": {
+    "ok": false,
+    "error": "Connected participant required"
+  },
+  "duplicateExact": {
+    "ok": true,
+    "lifecycle": "RUNNING",
+    "holds": [
+      "a"
+    ]
+  },
+  "duplicateMismatch": {
+    "ok": false,
+    "error": "Duplicate command mismatch"
+  },
+  "invalidStopShape": {
+    "ok": false,
+    "error": "Invalid payload shape"
+  },
+  "directReleaseBypassingDispatcher": {
+    "seen": 4096,
+    "holdBefore": "hold-raw",
+    "holdAfter": null,
+    "watermark": 1,
+    "lifecycle": "RUNNING"
+  },
+  "directStopBypassingDispatcher": {
+    "seen": 4096,
+    "lifecycle": "STOPPED",
+    "holds": [],
+    "effects": {
+      "suppressionUntil": 0
+    }
+  },
+  "directCancel": {
+    "holdBefore": "hold-1",
+    "holdAfter": null,
+    "connected": false,
+    "lifecycle": "RUNNING",
+    "seen": 4096
+  }
+}

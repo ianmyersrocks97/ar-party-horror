@@ -1,0 +1,55 @@
+{
+  "at": "2026-11-21T03:46:33.340Z",
+  "command": "smoke",
+  "root": "D:\\AR-Party-Horror",
+  "checks": [
+    {
+      "name": "smoke-scene",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "smoke-content",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "smoke-dressing-client",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "smoke-catalog",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "smoke-layout-read",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "smoke-layout-save",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "smoke-layout-reload",
+      "ok": true,
+      "detail": "revision=1; temporary room only"
+    },
+    {
+      "name": "smoke-stale-save-rejected",
+      "ok": true,
+      "detail": "HTTP 409"
+    },
+    {
+      "name": "smoke-cleanup",
+      "ok": true,
+      "detail": "Owned server closed; temporary data removed"
+    }
+  ],
+  "blockers": [],
+  "advice": [],
+  "ok": true
+}

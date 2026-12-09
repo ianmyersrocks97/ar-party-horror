@@ -1,0 +1,306 @@
+HAUNT: PC HOST, VIDEO ROOM MAPPING, PHONE PLAYERS
+Prepared 2026-11-16. Source-based implementation plan; changes below are not shipped.
+
+PRIORITY CORRECTION — 2026-11-17
+Ian's current direction prioritizes location-based gameplay: connected phones
+must locate themselves in the saved space, report movement in a shared room
+frame and drive gameplay from actual player locations. M3 phone localization
+and M4 map-backed gameplay below are already direct requirements; a new room
+localization prompt is not needed. Carry these through before further optional
+reconstruction polish. Earlier mapper-first pauses do not defer this priority.
+
+Source audit: the current browser spatial controls save a one-time GPS site
+fix. Spatial-map exports explicitly report phoneAligned:false; the native
+mapper is an orbit viewer, and the phone/host protocol has no live localization
+sample or continuous player-pose stream. Room reconstruction and saved object
+coordinates do not complete phone tracking or location-triggered gameplay.
+Acceptance remains the real-phone M3/M4 checks below, including trustworthy
+shared alignment, tracking-loss recovery and ALL STOP.
+
+GPS/geofence-specific build notes were not found in the checked build prompts.
+Older sim/part2/Build-Outlines-20261110.md and Part-2 build notes explicitly say
+"no live GPS". Ian's current direction takes priority, but his message does not
+define a complete latitude/longitude geofence-trigger contract. Report that
+missing specification so he can supply the build notes he offered; do not
+substitute a saved site fix for working indoor tracking or invent GPS behavior.
+This priority update does not implement tracking or change a deployed release.
+
+IMPLEMENTATION UPDATE — 2026-11-17
+The location foundation is now implemented in the existing source/runtime:
+private per-phone sessions; CPU image-to-map localization using OpenCV SIFT
+and PnP-RANSAC; shared similarity alignment with scale derived from actual AR
+motion; fresh pose transport; room-proximity and optional GPS-circle cues;
+per-phone occupancy, accuracy gates, hysteresis/cooldown and STOP suppression.
+The native v6 development build adds explicit real-camera tracking, optional
+foreground GPS and shared room markers. The PC editor configures cues and
+shows phone positions/events. Cues currently display named events; this does
+not complete the Minotaur/haunt engine adapter or surveyed collision mapping.
+No physical phone was connected for qualification. Two-phone alignment,
+camera orientation, scale accuracy and the complete M3/M4 physical acceptance
+below remain open. Public download remains v5; v6 is a LAN test build.
+
+Ian's existing room384TGS video produced the retained64-view,642176-Gaussian,
+11-object map. Deliverables: D:/outputs/haunt-room-384TGS-20261117. The original
+room/job/source hash and revision were verified unchanged after host restart.
+Recorded self-reference-excluded image localization matched3/5 and correctly
+rejected2; real Node-to-Python JPEG transport returned305inliers in1421ms.
+These are recorded/browser/synthetic-pose checks, not physical tracking proof.
+
+TARGET AND AUTHORITY
+Project: D:/AR-Party-Horror
+Base: master, 4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76 plus existing dirty work.
+Current APK: com.horror.party.test v5, https://mominc.online/download/haunt/
+  Public release.json rechecked 2026-11-17: versionCode 5, native room mapper.
+Dedicated mapper: http://localhost:61469/map (identity API verified HTTP 200).
+Existing house server: http://192.168.0.7:3000; loopback health verified HTTP 200.
+Preserve existing app/game work. Implementation workers: NVIDIA Nemotron only.
+
+Ian's current instruction controls this redesign: the PC or Xbox running the
+game owns the session and room reconstruction. Phones capture or submit videos
+and join as players. One video should be sufficient when it has good coverage;
+accept additional overlapping videos when needed. Mapping is automatic. Manual
+door/window/mirror/vent/corner placement is removed from the consumer flow.
+This supersedes treating the current five-tag test as the intended product.
+
+THE EXPERIENCE WE ARE BUILDING
+1. Launch Haunt on PC. Choose Create game / Set up my space.
+2. Record or select video on a phone and send it to that host; PC file import
+   also works. Pair through the host's QR/code, without typing a LAN URL.
+3. PC processes the video and shows the reconstructed room and coverage.
+   If a section is missing, ask for a specific additional view, such as
+   "Record the doorway and the wall beside it." Uploading more video updates
+   the same room, with no manual anchor placement or 3D editing required.
+4. PC saves the accepted room, creates the session and displays the join code.
+5. Phones join, briefly look around to locate themselves in that saved room,
+   then play. The host shows who is connected and whose tracking needs help.
+6. Returning users select their saved space. Rebuild only when the room changes.
+
+WHAT IS WRONG TODAY: VERIFIED SOURCE FINDINGS
+A. PC networking already exists. host/src/server.ts:38,42,68,99 defines health,
+   join QR and party creation routes. The missing feature is desktop session
+   ownership and video mapping, not moving an existing phone server to PC.
+B. createParty in host/src/rooms.ts creates a host PLAYER. leaveParty at :189
+   removes a disconnected player, deletes the in-memory room when empty and
+   promotes another player when the host leaves. The PC needs ownership that
+   exists independently of any phone or player connection.
+C. rooms.ts:291 canEnterPlay requires the five anchor types. machine.ts calls
+   that guard; socket.ts accepts anchorTagged only from the host player.
+   Phase1Flow.cs exposes phone CREATE ROOM and host-only manual scan/DONE.
+D. SocketClient.cs:121-204 sends create/join/reconnect/leave/ready/tag/stop/phase
+   messages. host/src/events.ts:219 has the matching event list. Neither has
+   a live camera-frame, camera-pose, intrinsics or tracking-telemetry contract.
+   The PC cannot receive tracking data that the APK never sends.
+E. AnchorMap.cs:51 constructs poses directly from received coordinates and
+   tries phone-local trackable IDs. There is no transform from each phone's
+   AR origin into a shared reconstructed world. Anchor JSON is not alignment.
+F. AR camera/session setup does exist in Phase1Bootstrap.cs:53 and the APK
+   build config enables the ARCore loader (HorrorApkBuild.cs:89-126). Source
+   alone does not establish why Ian's actual phone sees no tracking. Capture
+   permission, camera frames, AR session state and failure reason on-device.
+G. The Minotaur engine and qualified scene work are separate development
+   slices. Their README files explicitly say simulated coordinates and no
+   physical AR integration. Preserve that work and its STOP/hold protocol;
+   reaching the current PLAY phase does not load that entire game into APK v4.
+
+REUSE INVENTORY: KEEP THE WORK THAT FITS
+- Existing host: Socket.IO handlers, Zod validation, private/public views,
+  SQLite storage/audit, XState transitions, STOP path and protocol tests.
+- Existing phone: Unity/AR Foundation/ARCore, camera rig, SocketClient, QRJoin
+  parsing/decoder and Unity rendering. Rework onboarding and map placement.
+  Feed QR decoding from the active AR camera rather than opening a competing
+  WebCamTexture stream during AR play; verify this camera handoff on-device.
+- Existing gameplay: Minotaur engine, authoritative command/snapshot and
+  generation/hold/STOP behavior, plus accepted scene/assets and their tests.
+  Connect via an explicit world-map adapter; do not recreate the game engine.
+- WorldSculpt at D:/Repos/WorldSculpt:
+  * prepare_crops_video.py main(:137) handles pose-aware per-object RGBA crops.
+  * reconstruct_batch.py main(:31), reconstruct_object.build_models(:145)
+    and run_instance(:206) handle model reuse and actual mesh generation.
+  * compose_scene.py main(:83) places reconstructed instances in a shared
+    metric frame and exports scene.glb / scene_mesh.glb.
+  * Use these modules after preparing their real input contracts. Do not
+    duplicate crop math, model loaders, object inference or GLB composition.
+- SceneMosaic is downloaded with SAM-related sources. Reuse relevant
+  segmentation/scene-understanding adapters where the installed dependencies
+  and model terms permit. Its full default pipeline lists Linux and >=32 GB
+  VRAM, with an observed peak around 38 GB. This PC has an RTX 5070 Ti with
+  about 16 GB; the full default stack is not a verified local solution.
+- 4DAnyone is a person/avatar video pipeline. Its README requires one person,
+  body framing and mild camera motion. Keep it for character work; it does not
+  establish a ready room scanner. TRELLIS2's inspected local directory contains
+  an archive, not a verified running reconstruction environment.
+- Asset-lab, Polyfork and scene/viewer code remain useful for owned props and
+  room previews. Preview/orbit coordinates cannot be used as real player poses.
+
+RECONSTRUCTION SEAM: AUTOMATE THE WHOLE CHAIN
+The local WorldSculpt video crop path expects frames, instance masks,
+vipe_out.npz, da3_out.npz, moge_anchor.npz and per-instance transforms.npz
+(prepare_crops_video.py:179-199). The downloaded code does not provide a
+complete raw-phone-video front end for those inputs. compose_scene requires
+mesh.pt produced by reconstruction; it cannot generate meshes from masks.
+
+Required host job stages:
+  upload -> decode/select frames -> estimate cameras/depth/scale -> register
+  clips -> fuse room geometry -> segment/classify objects -> fit instance
+  transforms -> WorldSculpt crops/reconstruct/compose -> validate -> publish.
+
+For the first measured-geometry spike, evaluate MapAnything's Apache model
+through its upstream API, not a new reconstruction algorithm. It supports
+multi-image metric reconstruction and explicit poses/depth/calibration.
+It is an ADDITIONAL dependency: not found in the inspected local inventory;
+do not label it installed. Start with the minimum runtime, a bounded frame
+batch and memory-efficient inference on the actual 16 GB GPU. No '[all]'
+dependency install or parallel collection of reconstruction models.
+
+This is a proposed backend choice, pending a real clip and memory/accuracy
+benchmark. The existing WorldSculpt input names are not a requirement to run
+three separate new neural stacks: an adapter may derive their documented
+arrays from the chosen upstream geometry output, with schema/projection tests.
+NVIDIA ViPE is a possible video pose/depth alternative, and DA3 has smaller
+Apache model variants. Use them only if the first spike exposes a concrete
+missing capability; inspect the exact model terms and dependencies first.
+
+Clip handling:
+- Preserve per-frame camera intrinsics, orientation, timestamps, clip identity
+  and source frame indexes. Prefer camera/IMU metadata from in-app capture
+  when available; ordinary gallery video remains a supported input.
+- Additional clips must register against overlapping observed features in the
+  existing room. Use established feature matching/SfM/optimization components.
+  Do not concatenate independently scaled reconstructions or invent positions
+  for videos with no overlap. Ask for an overlapping doorway/connecting view.
+- Maintain one metric world frame, axis convention, gravity/up direction,
+  map ID/version and per-clip transforms. Validate round trips into Unity.
+- Retain original keyframes, camera poses, feature-to-3D associations and
+  confidence. A final GLB alone is insufficient for phone localization.
+- Keep observation-supported structure and generated visual completion
+  identified separately. WorldSculpt meshes come from a generative prior;
+  mesh.pt is not automatically a measured collision survey. Unknown or
+  hallucinated surfaces must not create walkable floor or hide a real obstacle.
+- Publish quality/coverage information. Incomplete reconstruction requests a
+  useful extra video and preserves the previous accepted map on failure.
+
+PHONE LOCALIZATION: HOW THE ROOM MAP SUPPLEMENTS TRACKING
+ARCore continues to supply short-term phone motion. A host localizer matches
+selected live phone frames to retained room keyframes/3D features and solves
+the phone's pose in that room. Reuse a standard localization implementation
+such as hloc/pycolmap; do not write feature matching or pose solvers from scratch.
+This is also an additional dependency to verify, not already integrated code.
+
+Capture frame + camera intrinsics + AR pose + timestamp together. The host
+returns world-from-AR-origin, map version, confidence/inliers and sample time.
+Unity applies that transform to a common world root and continues rendering
+from current local AR motion between corrections. Remote corrections need
+age/outlier checks. Map mismatch, AR reset and stale pose must be explicit.
+For a synchronized sample, world-from-AR equals world-from-camera multiplied
+by the inverse of AR-from-camera, after explicit coordinate-convention conversion.
+Do not transmit or treat ARCore trackable IDs as shared world identities.
+When localization is weak, show a useful "Look toward the doorway" recovery
+prompt and stop location-dependent actions until the pose is trustworthy.
+
+Make missing input observable: phone camera-frame count, permission state,
+AR session state/reason, pose age, last transmitted frame/pose, and PC received
+frame count. Keep these details in diagnostics; regular players see a simple
+connection/tracking status and a recovery instruction.
+
+IMPLEMENTATION ORDER AND ACCEPTANCE
+M1. Actual PC-owned session + video ingestion (first coding package).
+  Reuse server.ts and room/storage/auth code. Add a desktop host control
+  surface and host identity independent of players; no synthetic phone host.
+  Phone CREATE ROOM/manual tag flow becomes an internal legacy test path.
+  Add video upload/import, persisted map jobs, progress, cancel/retry and
+  content hashes. Stage/status must honestly say when reconstruction is absent.
+  PASS: PC creates and retains room when every phone disconnects. A phone joins
+  as player through QR/code. One/three videos arrive intact and a failed upload
+  retries without duplicated jobs. No entered IP or manual physical tags in
+  the normal flow. No 'map ready' result without an actual processed map.
+
+M2. One real room video -> saved 3D map and coverage (second package).
+  Establish the smallest geometry runtime and adapter. Produce a room preview,
+  source-associated geometry, map manifest and localization references. Integrate
+  WorldSculpt's reconstruction/composition when inputs/runtime are qualified;
+  optional detailed object generation must not block the usable room structure.
+  PASS: process a real house clip on this PC, record GPU memory/time and inspect
+  reconstructed scale/layout against the room. An inadequate clip yields a
+  targeted request for another video, not manual anchor placement.
+
+M3. Multiple clips + actual phone localization.
+  Register two and three overlapping clips; keep a stable world frame/version.
+  Add frame/pose transport and the existing-solver localization service.
+  PASS: two real phones independently localize to the same physical locations;
+  markers align from both viewpoints. Exercise drift, occlusion, room changes,
+  background/foreground and Wi-Fi interruption. Record measured alignment error
+  and recovery time; do not declare physical tracking from synthetic test poses.
+
+M4. Map-backed gameplay + consumer packaging.
+  Derive collision/walkable regions and supported interaction candidates from
+  validated observed geometry. Reuse Unity navigation/colliders and the existing
+  Minotaur/game command logic. Replace the five-type PLAY gate with map quality,
+  actual game space requirements and player-localization readiness. Never require
+  a vent or mirror merely to satisfy the old prototype enum.
+  PASS: an unfamiliar person can install, submit clips, join, play and use ALL STOP
+  without a terminal, manual tagging or developer help. Phone- and host-triggered
+  STOP cancel local/queued effects, and disconnect recovery preserves ownership.
+
+M5. Xbox host target.
+  Keep the same host-owned session/map-job and map-bundle contracts. Establish
+  GDKX/Unity Xbox access, native runtime and reconstruction-compute feasibility.
+  A Windows Node/Python/CUDA stack is not an Xbox implementation. Xbox must own
+  its session; a PC/cloud reconstruction service is a different product choice,
+  not an assumed substitute for on-host processing. Do not advertise Xbox support
+  before a real console build and end-to-end video/map/player test.
+
+CODE CONTRACTS TO ADD (PROPOSED NAMES, NOT IMPLEMENTED APIs)
+- Host instance/controller identity separate from player ID and phone sockets.
+- CaptureSet: clips, hash, orientation, intrinsics/pose metadata and job status.
+- MapBundle: ID/version, meters, axis/gravity convention, clip registrations,
+  observed geometry, visual meshes, game regions, localization references,
+  confidence/coverage and provenance/model versions.
+- LocalizationSample: player/session/map IDs, frame sequence/time, intrinsics,
+  AR pose and tracking quality; server returns validated alignment/age/confidence.
+- A map publication is atomic. Cancellation, failure or old jobs cannot replace
+  the accepted map. Keep schema versioning for legacy protocol tests.
+- Retain local processing/storage as default. Cache shared models once; videos
+  are inputs to the host, not implicitly sent to the coding-model provider.
+
+REGRESSION AND RELEASE GATES
+Preserve and run the existing host build/protocol/privacy/STOP tests in scratch
+data directories. Add tests for PC ownership across player disconnects, job
+retry/cancel/stale publication, multiple-clip registration, transform conventions,
+map-version mismatch and tracking loss. Keep the existing qualified gameplay
+tests and recheck them when its adapter changes. Test the new desktop/phone
+journey through the existing e2e workflow and then on actual phones.
+No replacement APK/public deployment occurred in preparing this plan. A successful
+model import, GLB export, unit test or Editor test is not physical-room acceptance.
+
+AUDIT CORRECTIONS
+The first Nemotron report was checked against source. Its claim that mesh.pt is
+measured geometry is rejected: reconstruct_object.py:280 invokes the generative
+pipeline. Its suggested masks -> crops -> compose shortcut omits camera/depth/
+scale/instance transforms and the reconstruct_batch/run_instance stage. Processing
+multiple scenes also does not prove registration of multiple videos of one room.
+The second Nemotron report incorrectly calls a tapped anchor's raycast-hit pose
+a camera-frame/pose stream. SocketClient sends that one anchorTagged payload;
+it sends no camera image or continuous camera tracking sample. Its suggestion
+to activate the existing five-tag path is not the requested PC/video redesign.
+Both reports were reviewed; these unsupported conclusions are not accepted.
+
+PRIMARY SOURCES CHECKED 2026-11-16
+Local files above are the evidence for installed-source status and current gaps.
+Upstream capability/model details were checked separately; no new model was run.
+WorldSculpt: https://github.com/AlayaLab/WorldSculpt
+WorldSculpt terms: local LICENSE, NOTICE and THIRD_PARTY_LICENSES.md; DINOv3
+  access/weights have separate terms. A repository's code license is not all weights.
+4DAnyone: https://github.com/ant-research/4DAnyone
+MapAnything: https://github.com/facebookresearch/map-anything
+  Its default model is noncommercial; the proposed spike explicitly selects
+  facebook/map-anything-apache, identified upstream as Apache 2.0.
+ViPE: https://github.com/nv-tlabs/vipe
+  Source and incorporated models have distinct terms; do not assume a blanket
+  Apache grant for every selectable pipeline/weight.
+DA3: https://github.com/ByteDance-Seed/Depth-Anything-3
+  BASE/SMALL and METRIC-LARGE are listed as Apache variants; larger model
+  variants have different terms. Check the exact selected artifact.
+Localization: https://github.com/cvg/Hierarchical-Localization
+Console: https://github.com/microsoft/GDK/blob/Main/README.MD
+  Public GDK does not contain all Xbox-specific tools; console GDKX access is
+  restricted to licensed partners. Platform qualification remains open.

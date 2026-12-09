@@ -1,0 +1,54 @@
+{
+  "authoring": {
+    "before": [
+      1.9,
+      0.53,
+      2.25
+    ],
+    "afterApply": [
+      1.9,
+      0.53,
+      2.25
+    ],
+    "draftOffsetAfterApply": [
+      0.08,
+      0.15,
+      0.25
+    ],
+    "feedback": "Applied: 2.08, 0.15, 2.25m · aaaaaaaaaaaa",
+    "afterSaveReload": [
+      1.9,
+      0.53,
+      2.25
+    ],
+    "savedOffset": [
+      0.08,
+      0.15,
+      0.25
+    ],
+    "status": "READY · minotaur-room-a · room rev 0 · item rev 0 | author preview rev 1",
+    "buttons": [
+      "Join / refresh identity",
+      "Select profession",
+      "Start objective",
+      "Move one graph edge",
+      "Hold while pressed",
+      "Scream stimulus",
+      "Submit name",
+      "Apply DEV stimulus",
+      "STOP",
+      "Fresh isolated replay",
+      "Pick up at anchor",
+      "Drop selected instance",
+      "Use selected instance",
+      "Attempt selected target",
+      "Apply",
+      "Save",
+      "Reload"
+    ]
+  },
+  "pendingLoadDispose": {
+    "before": "READY · minotaur-room-a · room rev 0 · item rev 0 | author preview rev 1",
+    "after": "signal is aborted without reason"
+  }
+}

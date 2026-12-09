@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "frameId": "0a45111f0d46d8491197f8150d4679d7b66e431a6ccf6301ce81136af14479cf",
+  "revision": 3,
+  "triggers": [
+    {
+      "id": "7e5d11a3-c72d-4e7c-8a9f-a65974f3c870",
+      "label": "Doorway test cue",
+      "cooldownMs": 10000,
+      "event": "locationCue",
+      "enabled": true,
+      "kind": "room",
+      "center": [
+        0.03719307482242584,
+        -0.21509800851345062,
+        1.121982216835022
+      ],
+      "radius": 0.75,
+      "exitPadding": 0.15000000000000002
+    }
+  ]
+}

@@ -1,0 +1,558 @@
+{
+  "evidenceCount": 69,
+  "evidenceOk": 116,
+  "evidenceNotOk": 1,
+  "evidenceSkip": 0,
+  "evidenceFails": [
+    {
+      "file": "evidence/terra-cycle1/dressing-combined-attempt1.tap",
+      "bytes": 64492,
+      "encoding": "utf-16-bom",
+      "ok": 56,
+      "notOk": 1,
+      "skip": 0,
+      "plans": [
+        "1..57",
+        "# tests 57",
+        "# pass 56",
+        "# fail 1",
+        "# skipped 0"
+      ],
+      "fails": [
+        "not ok 30 - browser reconnect restores frozen run after a fresh run uses edited dressing"
+      ],
+      "head": [
+        "TAP version 13",
+        "# Subtest: catalog HTTP publishes stable safe metadata, accurate totals, search and pagination",
+        "ok 1 - catalog HTTP publishes stable safe metadata, accurate totals, search and pagination",
+        "---",
+        "duration_ms: 149.7979",
+        "type: 'test'"
+      ],
+      "tail": [
+        "# tests 57",
+        "# suites 0",
+        "# pass 56",
+        "# fail 1",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0",
+        "# duration_ms 101704.3305"
+      ]
+    }
+  ],
+  "finalTransform": {
+    "file": "evidence/terra-cycle1/two-room-transform-final.tap",
+    "bytes": 716,
+    "encoding": "utf-16-bom",
+    "ok": 1,
+    "notOk": 0,
+    "skip": 0,
+    "plans": [
+      "1..1",
+      "# tests 1",
+      "# pass 1",
+      "# fail 0",
+      "# skipped 0"
+    ],
+    "fails": [],
+    "head": [
+      "TAP version 13",
+      "# Subtest: both sidecars survive restart and retained run resumes its original dressing",
+      "ok 1 - both sidecars survive restart and retained run resumes its original dressing",
+      "---",
+      "duration_ms: 4047.133",
+      "type: 'test'"
+    ],
+    "tail": [
+      "# tests 1",
+      "# suites 0",
+      "# pass 1",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0",
+      "# duration_ms 4442.6793"
+    ]
+  },
+  "protected": [
+    {
+      "file": "evidence/terra-cycle1/protected-room-b-attempt1.tap",
+      "bytes": 332,
+      "encoding": "utf-8",
+      "ok": 1,
+      "notOk": 0,
+      "skip": 0,
+      "plans": [
+        "1..1",
+        "# tests 1",
+        "# pass 1",
+        "# fail 0",
+        "# skipped 0"
+      ],
+      "fails": [],
+      "head": [
+        "TAP version 13",
+        "# Subtest: six class effects and three item effects through UI in minotaur-room-b",
+        "ok 1 - six class effects and three item effects through UI in minotaur-room-b",
+        "---",
+        "duration_ms: 14415.1205",
+        "type: 'test'"
+      ],
+      "tail": [
+        "# tests 1",
+        "# suites 0",
+        "# pass 1",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0",
+        "# duration_ms 14796.0525"
+      ]
+    },
+    {
+      "file": "evidence/terra-cycle1/protected-room-b-failed-original.tap",
+      "bytes": 332,
+      "encoding": "utf-8",
+      "ok": 1,
+      "notOk": 0,
+      "skip": 0,
+      "plans": [
+        "1..1",
+        "# tests 1",
+        "# pass 1",
+        "# fail 0",
+        "# skipped 0"
+      ],
+      "fails": [],
+      "head": [
+        "TAP version 13",
+        "# Subtest: six class effects and three item effects through UI in minotaur-room-b",
+        "ok 1 - six class effects and three item effects through UI in minotaur-room-b",
+        "---",
+        "duration_ms: 14415.1205",
+        "type: 'test'"
+      ],
+      "tail": [
+        "# tests 1",
+        "# suites 0",
+        "# pass 1",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0",
+        "# duration_ms 14796.0525"
+      ]
+    }
+  ],
+  "isolated": [
+    {
+      "file": "terra-cycle1-isolated-gate/content.tap",
+      "bytes": 29599,
+      "encoding": "utf-8",
+      "ok": 140,
+      "notOk": 0,
+      "skip": 0,
+      "plans": [
+        "1..140",
+        "# tests 140",
+        "# pass 140",
+        "# fail 0",
+        "# skipped 0"
+      ],
+      "fails": [],
+      "head": [
+        "TAP version 13",
+        "# Subtest: real cooperative H6-02.light-ritual journey in minotaur-room-a",
+        "ok 1 - real cooperative H6-02.light-ritual journey in minotaur-room-a",
+        "---",
+        "duration_ms: 13731.9149",
+        "type: 'test'"
+      ],
+      "tail": [
+        "# tests 140",
+        "# suites 0",
+        "# pass 140",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0",
+        "# duration_ms 283721.738"
+      ]
+    },
+    {
+      "file": "terra-cycle1-isolated-gate/engine-full.tap",
+      "bytes": 10982,
+      "encoding": "utf-8",
+      "ok": 52,
+      "notOk": 0,
+      "skip": 0,
+      "plans": [
+        "1..52",
+        "# tests 52",
+        "# pass 52",
+        "# fail 0",
+        "# skipped 0"
+      ],
+      "fails": [],
+      "head": [
+        "TAP version 13",
+        "# Subtest: pointer: real press, early release, immediate retry and held completion",
+        "ok 1 - pointer: real press, early release, immediate retry and held completion",
+        "---",
+        "duration_ms: 4114.684",
+        "type: 'test'"
+      ],
+      "tail": [
+        "# tests 52",
+        "# suites 0",
+        "# pass 52",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0",
+        "# duration_ms 60817.3998"
+      ]
+    },
+    {
+      "file": "terra-cycle1-isolated-gate/engine.tap",
+      "bytes": 128,
+      "encoding": "utf-8",
+      "ok": 0,
+      "notOk": 0,
+      "skip": 0,
+      "plans": [
+        "1..52",
+        "# tests 52",
+        "# pass 52",
+        "# fail 0",
+        "# skipped 0"
+      ],
+      "fails": [],
+      "head": [
+        "type: 'test'",
+        "...",
+        "1..52",
+        "# tests 52",
+        "# suites 0",
+        "# pass 52"
+      ],
+      "tail": [
+        "# tests 52",
+        "# suites 0",
+        "# pass 52",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0",
+        "# duration_ms 60817.3998"
+      ]
+    },
+    {
+      "file": "terra-cycle1-isolated-gate/prior-sandbox.tap",
+      "bytes": 4789,
+      "encoding": "utf-8",
+      "ok": 21,
+      "notOk": 0,
+      "skip": 0,
+      "plans": [
+        "1..21",
+        "# tests 21",
+        "# pass 21",
+        "# fail 0",
+        "# skipped 0"
+      ],
+      "fails": [],
+      "head": [
+        "TAP version 13",
+        "# Subtest: Chromium edits/reloads two layouts, renders actual state, completes R1, terminal STOP and isolated replay",
+        "ok 1 - Chromium edits/reloads two layouts, renders actual state, completes R1, terminal STOP and isolated replay",
+        "---",
+        "duration_ms: 18604.5768",
+        "type: 'test'"
+      ],
+      "tail": [
+        "# tests 21",
+        "# suites 0",
+        "# pass 21",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0",
+        "# duration_ms 34983.9625"
+      ]
+    },
+    {
+      "file": "terra-cycle1-isolated-gate/scene.tap",
+      "bytes": 3050,
+      "encoding": "utf-8",
+      "ok": 14,
+      "notOk": 0,
+      "skip": 0,
+      "plans": [
+        "1..14",
+        "# tests 14",
+        "# pass 14",
+        "# fail 0",
+        "# skipped 0"
+      ],
+      "fails": [],
+      "head": [
+        "TAP version 13",
+        "# Subtest: controls are byte-identical and prepared GLB/license routes serve actual files",
+        "ok 1 - controls are byte-identical and prepared GLB/license routes serve actual files",
+        "---",
+        "duration_ms: 43.6512",
+        "type: 'test'"
+      ],
+      "tail": [
+        "# tests 14",
+        "# suites 0",
+        "# pass 14",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0",
+        "# duration_ms 29562.0489"
+      ]
+    }
+  ],
+  "seal": [
+    {
+      "file": "terra-cycle1/tests/content.tap",
+      "bytes": 29599,
+      "encoding": "utf-8",
+      "ok": 140,
+      "notOk": 0,
+      "skip": 0,
+      "plans": [
+        "1..140",
+        "# tests 140",
+        "# pass 140",
+        "# fail 0",
+        "# skipped 0"
+      ],
+      "fails": [],
+      "head": [
+        "TAP version 13",
+        "# Subtest: real cooperative H6-02.light-ritual journey in minotaur-room-a",
+        "ok 1 - real cooperative H6-02.light-ritual journey in minotaur-room-a",
+        "---",
+        "duration_ms: 13731.9149",
+        "type: 'test'"
+      ],
+      "tail": [
+        "# tests 140",
+        "# suites 0",
+        "# pass 140",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0",
+        "# duration_ms 283721.738"
+      ]
+    },
+    {
+      "file": "terra-cycle1/tests/engine-full.tap",
+      "bytes": 10982,
+      "encoding": "utf-8",
+      "ok": 52,
+      "notOk": 0,
+      "skip": 0,
+      "plans": [
+        "1..52",
+        "# tests 52",
+        "# pass 52",
+        "# fail 0",
+        "# skipped 0"
+      ],
+      "fails": [],
+      "head": [
+        "TAP version 13",
+        "# Subtest: pointer: real press, early release, immediate retry and held completion",
+        "ok 1 - pointer: real press, early release, immediate retry and held completion",
+        "---",
+        "duration_ms: 4114.684",
+        "type: 'test'"
+      ],
+      "tail": [
+        "# tests 52",
+        "# suites 0",
+        "# pass 52",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0",
+        "# duration_ms 60817.3998"
+      ]
+    },
+    {
+      "file": "terra-cycle1/tests/engine.tap",
+      "bytes": 128,
+      "encoding": "utf-8",
+      "ok": 0,
+      "notOk": 0,
+      "skip": 0,
+      "plans": [
+        "1..52",
+        "# tests 52",
+        "# pass 52",
+        "# fail 0",
+        "# skipped 0"
+      ],
+      "fails": [],
+      "head": [
+        "type: 'test'",
+        "...",
+        "1..52",
+        "# tests 52",
+        "# suites 0",
+        "# pass 52"
+      ],
+      "tail": [
+        "# tests 52",
+        "# suites 0",
+        "# pass 52",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0",
+        "# duration_ms 60817.3998"
+      ]
+    },
+    {
+      "file": "terra-cycle1/tests/prior-sandbox.tap",
+      "bytes": 4789,
+      "encoding": "utf-8",
+      "ok": 21,
+      "notOk": 0,
+      "skip": 0,
+      "plans": [
+        "1..21",
+        "# tests 21",
+        "# pass 21",
+        "# fail 0",
+        "# skipped 0"
+      ],
+      "fails": [],
+      "head": [
+        "TAP version 13",
+        "# Subtest: Chromium edits/reloads two layouts, renders actual state, completes R1, terminal STOP and isolated replay",
+        "ok 1 - Chromium edits/reloads two layouts, renders actual state, completes R1, terminal STOP and isolated replay",
+        "---",
+        "duration_ms: 18604.5768",
+        "type: 'test'"
+      ],
+      "tail": [
+        "# tests 21",
+        "# suites 0",
+        "# pass 21",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0",
+        "# duration_ms 34983.9625"
+      ]
+    },
+    {
+      "file": "terra-cycle1/tests/scene.tap",
+      "bytes": 3050,
+      "encoding": "utf-8",
+      "ok": 14,
+      "notOk": 0,
+      "skip": 0,
+      "plans": [
+        "1..14",
+        "# tests 14",
+        "# pass 14",
+        "# fail 0",
+        "# skipped 0"
+      ],
+      "fails": [],
+      "head": [
+        "TAP version 13",
+        "# Subtest: controls are byte-identical and prepared GLB/license routes serve actual files",
+        "ok 1 - controls are byte-identical and prepared GLB/license routes serve actual files",
+        "---",
+        "duration_ms: 43.6512",
+        "type: 'test'"
+      ],
+      "tail": [
+        "# tests 14",
+        "# suites 0",
+        "# pass 14",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0",
+        "# duration_ms 29562.0489"
+      ]
+    }
+  ],
+  "zeroOkEvidence": [
+    "evidence/terra-cycle1/browser-attempt1.tap",
+    "evidence/terra-cycle1/browser-attempt2.tap",
+    "evidence/terra-cycle1/browser-attempt3.tap",
+    "evidence/terra-cycle1/catalog-attempt1.tap",
+    "evidence/terra-cycle1/client-orders-attempt1.tap",
+    "evidence/terra-cycle1/coin-attempt1.tap",
+    "evidence/terra-cycle1/coin-attempt2.tap",
+    "evidence/terra-cycle1/credits-attempt1.tap",
+    "evidence/terra-cycle1/dispose-failure-attempt1.tap",
+    "evidence/terra-cycle1/effect-attempt1.tap",
+    "evidence/terra-cycle1/http-cap-attempt1.tap",
+    "evidence/terra-cycle1/intake-attempt1.tap",
+    "evidence/terra-cycle1/invalid-apply-attempt1.tap",
+    "evidence/terra-cycle1/invalid-apply-attempt2.tap",
+    "evidence/terra-cycle1/largest-attempt1.tap",
+    "evidence/terra-cycle1/legacy-run-attempt1.tap",
+    "evidence/terra-cycle1/limit-attempt1.tap",
+    "evidence/terra-cycle1/listeners-attempt1.tap",
+    "evidence/terra-cycle1/missing-browser-attempt1.tap",
+    "evidence/terra-cycle1/missing-browser-attempt2.tap",
+    "evidence/terra-cycle1/multi-repair-attempt1.tap",
+    "evidence/terra-cycle1/overlap-ui-attempt1.tap",
+    "evidence/terra-cycle1/ownership-attempt1.tap",
+    "evidence/terra-cycle1/ownership-attempt2.tap",
+    "evidence/terra-cycle1/ownership-attempt3.tap",
+    "evidence/terra-cycle1/panel-attempt1.tap",
+    "evidence/terra-cycle1/panel-attempt2.tap",
+    "evidence/terra-cycle1/panel-attempt3.tap",
+    "evidence/terra-cycle1/parse-attempt1.tap",
+    "evidence/terra-cycle1/parse-attempt2.tap",
+    "evidence/terra-cycle1/placement-attempt1.tap",
+    "evidence/terra-cycle1/placement-attempt2.tap",
+    "evidence/terra-cycle1/placement-attempt3.tap",
+    "evidence/terra-cycle1/reconnect-attempt1.tap",
+    "evidence/terra-cycle1/reconnect-attempt2.tap",
+    "evidence/terra-cycle1/retry-dispose-attempt1.tap",
+    "evidence/terra-cycle1/robot-attempt1.tap",
+    "evidence/terra-cycle1/room-cycles-attempt1.tap",
+    "evidence/terra-cycle1/route-browser-attempt1.tap",
+    "evidence/terra-cycle1/route-browser-attempt2.tap",
+    "evidence/terra-cycle1/route-browser-attempt3.tap",
+    "evidence/terra-cycle1/save-race-attempt1.tap",
+    "evidence/terra-cycle1/scheduler-attempt1.tap",
+    "evidence/terra-cycle1/scheduler-attempt2.tap",
+    "evidence/terra-cycle1/scheduler-attempt3.tap",
+    "evidence/terra-cycle1/screenshot-current-attempt1.tap",
+    "evidence/terra-cycle1/screenshot-current-attempt2.tap",
+    "evidence/terra-cycle1/server-close-attempt2.tap",
+    "evidence/terra-cycle1/spatial-ui-attempt1.tap",
+    "evidence/terra-cycle1/spatial-ui-attempt2.tap",
+    "evidence/terra-cycle1/stability-attempt1.tap",
+    "evidence/terra-cycle1/stability-attempt2.tap",
+    "evidence/terra-cycle1/stability-attempt3.tap",
+    "evidence/terra-cycle1/stability-attempt4.tap",
+    "evidence/terra-cycle1/stability-attempt5.tap",
+    "evidence/terra-cycle1/stale-callbacks-attempt2.tap",
+    "evidence/terra-cycle1/stale-save-attempt1.tap",
+    "evidence/terra-cycle1/stale-validation-attempt1.tap",
+    "evidence/terra-cycle1/stop-failed-attempt1.tap",
+    "evidence/terra-cycle1/stop-held-attempt1.tap",
+    "evidence/terra-cycle1/stop-held-attempt2.tap",
+    "evidence/terra-cycle1/streams-attempt1.tap",
+    "evidence/terra-cycle1/two-room-attempt1.tap",
+    "evidence/terra-cycle1/two-room-attempt2.tap"
+  ]
+}

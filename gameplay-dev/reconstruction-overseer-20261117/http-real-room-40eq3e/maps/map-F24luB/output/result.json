@@ -1,0 +1,27 @@
+{
+  "status": "reconstruction_preview",
+  "jobId": "HR4MP7-set-1794970937743-qtd65ax-job-1794970938753-ks4d3sc",
+  "setId": "HR4MP7-set-1794970937743-qtd65ax",
+  "revision": 2,
+  "backend": "mapanything-apache",
+  "frameCount": 12,
+  "clipCount": 2,
+  "vertexCount": 1788530,
+  "faceCount": 3539408,
+  "measurements": {
+    "elapsedSeconds": 121.72,
+    "peakCudaAllocatedBytes": 8284523520,
+    "peakCudaReservedBytes": 8615100416,
+    "gpuMemoryScope": "This Python process, including model; excludes other applications"
+  },
+  "artifacts": {
+    "scene": "scene.glb",
+    "frames": "frames.json",
+    "cameras": "cameras.json",
+    "roomPackage": "room-package.json"
+  },
+  "warnings": [
+    "AI-estimated geometry; scale/coverage not calibrated",
+    "Physical localization not connected"
+  ]
+}

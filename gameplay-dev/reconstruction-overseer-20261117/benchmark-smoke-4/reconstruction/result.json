@@ -1,0 +1,27 @@
+{
+  "status": "reconstruction_preview",
+  "jobId": "384TGS-set-1794944404249-qv3c1dm-job-1794965336949-geometry",
+  "setId": "384TGS-set-1794944404249-qv3c1dm",
+  "revision": 3,
+  "backend": "mapanything-apache",
+  "frameCount": 4,
+  "clipCount": 2,
+  "vertexCount": 595821,
+  "faceCount": 1177970,
+  "measurements": {
+    "elapsedSeconds": 106.42,
+    "peakCudaAllocatedBytes": 7781937152,
+    "peakCudaReservedBytes": 8216641536,
+    "gpuMemoryScope": "This Python process, including model; excludes other applications"
+  },
+  "artifacts": {
+    "scene": "scene.glb",
+    "frames": "frames.json",
+    "cameras": "cameras.json",
+    "roomPackage": "room-package.json"
+  },
+  "warnings": [
+    "AI-estimated geometry; scale/coverage not calibrated",
+    "Physical localization not connected"
+  ]
+}

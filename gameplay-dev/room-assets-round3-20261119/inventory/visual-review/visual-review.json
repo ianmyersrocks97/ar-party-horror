@@ -1,0 +1,896 @@
+{
+  "createdAt": "2026-11-19T19:54:38.089Z",
+  "render_method": "Local ephemeral HTTP server + existing Three.js r169 + GLTFLoader + headless Chromium WebGL; original GLB material assignments retained (these selected models have none); standard loader fallback under neutral lights.",
+  "normal_diagnostic_method": "Local ephemeral HTTP server + existing Three.js r169 + GLTFLoader + headless Chromium WebGL; materials overridden by MeshNormalMaterial for shape diagnosis only; colors are surface-normal visualization.",
+  "contact_sheet_original": "contact-sheet-original.png",
+  "contact_sheet_normal_diagnostic": "contact-sheet-normals.png",
+  "camera": "Each model fit to its own bounds in a fixed oblique perspective view; no rotations/animation played.",
+  "observations_scope": "Visual description of visible geometry only. Not a gameplay assignment, license opinion, source ownership claim, complete model inspection, or device-performance qualification.",
+  "common_model_metadata": {
+    "all_8_parser_valid": true,
+    "source_materials": 0,
+    "source_textures": 0,
+    "animations": 0,
+    "license": "not established by these local files",
+    "render_qualified_for_gameplay": false
+  },
+  "entries": [
+    {
+      "label": "BAT MONSTER",
+      "name": "vampire bat monster 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\vampire bat monster 3d model.glb",
+      "bytes": 177308,
+      "sha256": "cd88fc6c68d1cd3cfc2972c41da17fd2b6c1ea3fe18ea598162a277186aaf421",
+      "stable_id": "sha256:cd88fc6c68d1cd3cfc2972c41da17fd2b6c1ea3fe18ea598162a277186aaf421",
+      "question": "bat / vampire silhouette",
+      "meta": {
+        "format": "GLB",
+        "glb_version": 2,
+        "asset": {
+          "generator": "Tripo",
+          "version": "2.0"
+        },
+        "scene_count": 1,
+        "node_count": 1,
+        "mesh_count": 1,
+        "primitive_count": 1,
+        "animation_count": 0,
+        "material_count": 0,
+        "texture_count": 0,
+        "image_count": 0,
+        "images": [],
+        "texture_total_pixels": 0,
+        "external_dependencies": [],
+        "names": [
+          "tripo_node_26e8dc47-caec-45a7-96f9-9ba1615353b5"
+        ],
+        "extensions_used": [],
+        "extensions_required": [],
+        "skin_count": 0,
+        "buffer_uris": [],
+        "image_uris": [],
+        "embedded_image_count": 0
+      },
+      "threeRender": {
+        "label": "BAT MONSTER",
+        "filename": "vampire bat monster 3d model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.17645263671875,
+            0,
+            -0.4893798828125
+          ],
+          "max": [
+            0.1768646240234375,
+            0.63079833984375,
+            0.488372802734375
+          ],
+          "size": [
+            0.3533172607421875,
+            0.63079833984375,
+            0.977752685546875
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4965,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 9529,
+          "textures": 0,
+          "geometries": 1
+        }
+      },
+      "visual_observation": {
+        "visible_form": "Hunched humanoid creature with long pointed ears, large paired membrane wings, long hands/claws and digitigrade legs.",
+        "filename_fit": "Clearly batlike; name is a plausible silhouette description, but there is no vampire/character identity evidence beyond appearance.",
+        "fit_notes": "Useful flying bat-creature form. Static mesh; no animation."
+      },
+      "provenance_limit": "Downloads-root path + Tripo 2.0 generator metadata only; source prompt/author/license not recorded.",
+      "visual_status": "human inspected from original-material contact sheet; renderer used GLTFLoader fallback because GLB declares zero materials and zero textures.",
+      "normal_diagnostic_render": {
+        "label": "BAT MONSTER",
+        "filename": "vampire bat monster 3d model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.17645263671875,
+            0,
+            -0.4893798828125
+          ],
+          "max": [
+            0.1768646240234375,
+            0.63079833984375,
+            0.488372802734375
+          ],
+          "size": [
+            0.3533172607421875,
+            0.63079833984375,
+            0.977752685546875
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4965,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 9529,
+          "textures": 0,
+          "geometries": 1
+        }
+      }
+    },
+    {
+      "label": "SEA LEVIATHAN",
+      "name": "giant sea leviathan 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\giant sea leviathan 3d model.glb",
+      "bytes": 172224,
+      "sha256": "ef84d665784da352dfc978f74e65ba418f650d5df641a211452f03f5e2a6b067",
+      "stable_id": "sha256:ef84d665784da352dfc978f74e65ba418f650d5df641a211452f03f5e2a6b067",
+      "question": "leviathan / sea-creature form",
+      "meta": {
+        "format": "GLB",
+        "glb_version": 2,
+        "asset": {
+          "generator": "Tripo",
+          "version": "2.0"
+        },
+        "scene_count": 1,
+        "node_count": 1,
+        "mesh_count": 1,
+        "primitive_count": 1,
+        "animation_count": 0,
+        "material_count": 0,
+        "texture_count": 0,
+        "image_count": 0,
+        "images": [],
+        "texture_total_pixels": 0,
+        "external_dependencies": [],
+        "names": [
+          "tripo_node_4a5ff9cc-3bdb-4b53-9380-97ad2edeb887"
+        ],
+        "extensions_used": [],
+        "extensions_required": [],
+        "skin_count": 0,
+        "buffer_uris": [],
+        "image_uris": [],
+        "embedded_image_count": 0
+      },
+      "threeRender": {
+        "label": "SEA LEVIATHAN",
+        "filename": "giant sea leviathan 3d model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.4412841796875,
+            0,
+            -0.489471435546875
+          ],
+          "max": [
+            0.437225341796875,
+            0.907745361328125,
+            0.49346923828125
+          ],
+          "size": [
+            0.878509521484375,
+            0.907745361328125,
+            0.982940673828125
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4755,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 9522,
+          "textures": 0,
+          "geometries": 1
+        }
+      },
+      "visual_observation": {
+        "visible_form": "Large coiled serpentine/dragon-like creature with a raised head, dorsal spines, and small limbs/feet.",
+        "filename_fit": "Leviathan/sea-monster silhouette is plausible. No water context, scale reference, or identity features establish a specific mythological creature.",
+        "fit_notes": "Good coiled monster silhouette; untextured white mesh loses sea coloration and details."
+      },
+      "provenance_limit": "Downloads-root path + Tripo 2.0 generator metadata only; source prompt/author/license not recorded.",
+      "visual_status": "human inspected from original-material contact sheet; renderer used GLTFLoader fallback because GLB declares zero materials and zero textures.",
+      "normal_diagnostic_render": {
+        "label": "SEA LEVIATHAN",
+        "filename": "giant sea leviathan 3d model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.4412841796875,
+            0,
+            -0.489471435546875
+          ],
+          "max": [
+            0.437225341796875,
+            0.907745361328125,
+            0.49346923828125
+          ],
+          "size": [
+            0.878509521484375,
+            0.907745361328125,
+            0.982940673828125
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4755,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 9522,
+          "textures": 0,
+          "geometries": 1
+        }
+      }
+    },
+    {
+      "label": "DARK WIZARD",
+      "name": "dark wizard 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\dark wizard 3d model.glb",
+      "bytes": 168132,
+      "sha256": "3fe08021fa11a4cb8a600c7514da4a67e7d02ce560edff1f6a40e6a4bce1244e",
+      "stable_id": "sha256:3fe08021fa11a4cb8a600c7514da4a67e7d02ce560edff1f6a40e6a4bce1244e",
+      "question": "wizard silhouette / robe and staff",
+      "meta": {
+        "format": "GLB",
+        "glb_version": 2,
+        "asset": {
+          "generator": "Tripo",
+          "version": "2.0"
+        },
+        "scene_count": 1,
+        "node_count": 1,
+        "mesh_count": 1,
+        "primitive_count": 1,
+        "animation_count": 0,
+        "material_count": 0,
+        "texture_count": 0,
+        "image_count": 0,
+        "images": [],
+        "texture_total_pixels": 0,
+        "external_dependencies": [],
+        "names": [
+          "tripo_node_df0681ac-f79a-4889-bb29-49b9f0f38a65"
+        ],
+        "extensions_used": [],
+        "extensions_required": [],
+        "skin_count": 0,
+        "buffer_uris": [],
+        "image_uris": [],
+        "embedded_image_count": 0
+      },
+      "threeRender": {
+        "label": "DARK WIZARD",
+        "filename": "dark wizard 3d model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.27301025390625,
+            0,
+            -0.374847412109375
+          ],
+          "max": [
+            0.273529052734375,
+            0.97784423828125,
+            0.375030517578125
+          ],
+          "size": [
+            0.546539306640625,
+            0.97784423828125,
+            0.7498779296875
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4668,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 9189,
+          "textures": 0,
+          "geometries": 1
+        }
+      },
+      "visual_observation": {
+        "visible_form": "Tall humanoid concealed by a floor-length robe/cloak with a peaked hood/head silhouette; one arm appears to hold a narrow staff-like object.",
+        "filename_fit": "Wizard-like by robe and staff silhouette. No face, magical glow, symbols, or narrative identity visible.",
+        "fit_notes": "Static, fairly narrow front-facing figure; source image is an oblique view, so back/side details are not assessed."
+      },
+      "provenance_limit": "Downloads-root path + Tripo 2.0 generator metadata only; source prompt/author/license not recorded.",
+      "visual_status": "human inspected from original-material contact sheet; renderer used GLTFLoader fallback because GLB declares zero materials and zero textures.",
+      "normal_diagnostic_render": {
+        "label": "DARK WIZARD",
+        "filename": "dark wizard 3d model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.27301025390625,
+            0,
+            -0.374847412109375
+          ],
+          "max": [
+            0.273529052734375,
+            0.97784423828125,
+            0.375030517578125
+          ],
+          "size": [
+            0.546539306640625,
+            0.97784423828125,
+            0.7498779296875
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4668,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 9189,
+          "textures": 0,
+          "geometries": 1
+        }
+      }
+    },
+    {
+      "label": "SALT BAG",
+      "name": "salt bag 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\salt bag 3d model.glb",
+      "bytes": 178224,
+      "sha256": "9dc504ee32d6acb7e7b490f6874d58787f50a8f6364e81bd796655aa29728399",
+      "stable_id": "sha256:9dc504ee32d6acb7e7b490f6874d58787f50a8f6364e81bd796655aa29728399",
+      "question": "bag / loose salt prop",
+      "meta": {
+        "format": "GLB",
+        "glb_version": 2,
+        "asset": {
+          "generator": "Tripo",
+          "version": "2.0"
+        },
+        "scene_count": 1,
+        "node_count": 1,
+        "mesh_count": 1,
+        "primitive_count": 1,
+        "animation_count": 0,
+        "material_count": 0,
+        "texture_count": 0,
+        "image_count": 0,
+        "images": [],
+        "texture_total_pixels": 0,
+        "external_dependencies": [],
+        "names": [
+          "tripo_node_30868102-731c-49d5-a715-1f177439d1d8"
+        ],
+        "extensions_used": [],
+        "extensions_required": [],
+        "skin_count": 0,
+        "buffer_uris": [],
+        "image_uris": [],
+        "embedded_image_count": 0
+      },
+      "threeRender": {
+        "label": "SALT BAG",
+        "filename": "salt bag 3d model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.28802490234375,
+            0,
+            -0.33062744140625
+          ],
+          "max": [
+            0.288482666015625,
+            0.980377197265625,
+            0.329620361328125
+          ],
+          "size": [
+            0.576507568359375,
+            0.980377197265625,
+            0.660247802734375
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4931,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 9818,
+          "textures": 0,
+          "geometries": 1
+        }
+      },
+      "visual_observation": {
+        "visible_form": "Single large cloth-like sack with a gathered/tied narrow neck and an open-looking irregular top.",
+        "filename_fit": "Bag form matches; no visible salt grains, salt circle, label, or contents can be identified.",
+        "fit_notes": "Could serve as a generic bag prop after separate review; does not visually represent a salt circle."
+      },
+      "provenance_limit": "Downloads-root path + Tripo 2.0 generator metadata only; source prompt/author/license not recorded.",
+      "visual_status": "human inspected from original-material contact sheet; renderer used GLTFLoader fallback because GLB declares zero materials and zero textures.",
+      "normal_diagnostic_render": {
+        "label": "SALT BAG",
+        "filename": "salt bag 3d model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.28802490234375,
+            0,
+            -0.33062744140625
+          ],
+          "max": [
+            0.288482666015625,
+            0.980377197265625,
+            0.329620361328125
+          ],
+          "size": [
+            0.576507568359375,
+            0.980377197265625,
+            0.660247802734375
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4931,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 9818,
+          "textures": 0,
+          "geometries": 1
+        }
+      }
+    },
+    {
+      "label": "BURNING SAGE",
+      "name": "burning sage bundle 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\burning sage bundle 3d model.glb",
+      "bytes": 173976,
+      "sha256": "bb5f9166132653ac4c24e272f10cb595a43e0f3858a3f8e65edadb7678027dab",
+      "stable_id": "sha256:bb5f9166132653ac4c24e272f10cb595a43e0f3858a3f8e65edadb7678027dab",
+      "question": "sage bundle / smoke or ember cues",
+      "meta": {
+        "format": "GLB",
+        "glb_version": 2,
+        "asset": {
+          "generator": "Tripo",
+          "version": "2.0"
+        },
+        "scene_count": 1,
+        "node_count": 1,
+        "mesh_count": 1,
+        "primitive_count": 1,
+        "animation_count": 0,
+        "material_count": 0,
+        "texture_count": 0,
+        "image_count": 0,
+        "images": [],
+        "texture_total_pixels": 0,
+        "external_dependencies": [],
+        "names": [
+          "tripo_node_b192961c-b2ce-4754-b654-1634f587c6e1"
+        ],
+        "extensions_used": [],
+        "extensions_required": [],
+        "skin_count": 0,
+        "buffer_uris": [],
+        "image_uris": [],
+        "embedded_image_count": 0
+      },
+      "threeRender": {
+        "label": "BURNING SAGE",
+        "filename": "burning sage bundle 3d model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.1842803955078125,
+            0,
+            -0.171783447265625
+          ],
+          "max": [
+            0.1834869384765625,
+            0.9791259765625,
+            0.1709136962890625
+          ],
+          "size": [
+            0.367767333984375,
+            0.9791259765625,
+            0.3426971435546875
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4805,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 9614,
+          "textures": 0,
+          "geometries": 1
+        }
+      },
+      "visual_observation": {
+        "visible_form": "Low bowl/bundle base with a vertical leafy/herb-like cluster and a thin rising smoke-like assembly. The rising smoke is detached geometry above the base.",
+        "filename_fit": "Burning sage concept is suggested by bowl/herb/smoke shape; there are no visible ember or flame cues in the untextured render.",
+        "fit_notes": "Detached smoke pieces may need separate inspection/assembly handling; no animation or material effects."
+      },
+      "provenance_limit": "Downloads-root path + Tripo 2.0 generator metadata only; source prompt/author/license not recorded.",
+      "visual_status": "human inspected from original-material contact sheet; renderer used GLTFLoader fallback because GLB declares zero materials and zero textures.",
+      "normal_diagnostic_render": {
+        "label": "BURNING SAGE",
+        "filename": "burning sage bundle 3d model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.1842803955078125,
+            0,
+            -0.171783447265625
+          ],
+          "max": [
+            0.1834869384765625,
+            0.9791259765625,
+            0.1709136962890625
+          ],
+          "size": [
+            0.367767333984375,
+            0.9791259765625,
+            0.3426971435546875
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4805,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 9614,
+          "textures": 0,
+          "geometries": 1
+        }
+      }
+    },
+    {
+      "label": "ANCHOR MIRROR",
+      "name": "anchor mirror 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\anchor mirror 3d model.glb",
+      "bytes": 170868,
+      "sha256": "55746e61f23773b750916af20b291f681cf5a244ad3044b3037c7f0621ac891c",
+      "stable_id": "sha256:55746e61f23773b750916af20b291f681cf5a244ad3044b3037c7f0621ac891c",
+      "question": "mirror candidate / frame or anchor cues",
+      "meta": {
+        "format": "GLB",
+        "glb_version": 2,
+        "asset": {
+          "generator": "Tripo",
+          "version": "2.0"
+        },
+        "scene_count": 1,
+        "node_count": 1,
+        "mesh_count": 1,
+        "primitive_count": 1,
+        "animation_count": 0,
+        "material_count": 0,
+        "texture_count": 0,
+        "image_count": 0,
+        "images": [],
+        "texture_total_pixels": 0,
+        "external_dependencies": [],
+        "names": [
+          "tripo_node_e7516432-7be8-462e-a060-880dc41f41f5"
+        ],
+        "extensions_used": [],
+        "extensions_required": [],
+        "skin_count": 0,
+        "buffer_uris": [],
+        "image_uris": [],
+        "embedded_image_count": 0
+      },
+      "threeRender": {
+        "label": "ANCHOR MIRROR",
+        "filename": "anchor mirror 3d model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.10699462890625,
+            0,
+            -0.3433837890625
+          ],
+          "max": [
+            0.107421875,
+            0.979644775390625,
+            0.34454345703125
+          ],
+          "size": [
+            0.21441650390625,
+            0.979644775390625,
+            0.68792724609375
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4764,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 9261,
+          "textures": 0,
+          "geometries": 1
+        }
+      },
+      "visual_observation": {
+        "visible_form": "A vertical object with an unmistakably anchor-shaped body: top ring, crossbar, long central shaft, and curved lower flukes; a narrow panel sits within the body.",
+        "filename_fit": "Filename matches the anchor silhouette; the mirror-like panel is small/unclear in the untextured view. It is not a broken mirror.",
+        "fit_notes": "The anchor dominates the form, so this should not be treated as a generic framed mirror."
+      },
+      "provenance_limit": "Downloads-root path + Tripo 2.0 generator metadata only; source prompt/author/license not recorded.",
+      "visual_status": "human inspected from original-material contact sheet; renderer used GLTFLoader fallback because GLB declares zero materials and zero textures.",
+      "normal_diagnostic_render": {
+        "label": "ANCHOR MIRROR",
+        "filename": "anchor mirror 3d model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.10699462890625,
+            0,
+            -0.3433837890625
+          ],
+          "max": [
+            0.107421875,
+            0.979644775390625,
+            0.34454345703125
+          ],
+          "size": [
+            0.21441650390625,
+            0.979644775390625,
+            0.68792724609375
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4764,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 9261,
+          "textures": 0,
+          "geometries": 1
+        }
+      }
+    },
+    {
+      "label": "BAGUA MIRROR",
+      "name": "bagua mirror 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\bagua mirror 3d model.glb",
+      "bytes": 163016,
+      "sha256": "81e7fc098f3c4dfe83a252b2d784daab636ddda1f784d24f1fb80537c4eb18f3",
+      "stable_id": "sha256:81e7fc098f3c4dfe83a252b2d784daab636ddda1f784d24f1fb80537c4eb18f3",
+      "question": "mirror candidate / frame or octagonal cues",
+      "meta": {
+        "format": "GLB",
+        "glb_version": 2,
+        "asset": {
+          "generator": "Tripo",
+          "version": "2.0"
+        },
+        "scene_count": 1,
+        "node_count": 1,
+        "mesh_count": 1,
+        "primitive_count": 1,
+        "animation_count": 0,
+        "material_count": 0,
+        "texture_count": 0,
+        "image_count": 0,
+        "images": [],
+        "texture_total_pixels": 0,
+        "external_dependencies": [],
+        "names": [
+          "tripo_node_d852fb53-094c-4d08-b1b5-c2cfc2edc2ba"
+        ],
+        "extensions_used": [],
+        "extensions_required": [],
+        "skin_count": 0,
+        "buffer_uris": [],
+        "image_uris": [],
+        "embedded_image_count": 0
+      },
+      "threeRender": {
+        "label": "BAGUA MIRROR",
+        "filename": "bagua mirror 3d model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.11583709716796875,
+            0,
+            -0.48956298828125
+          ],
+          "max": [
+            0.1145172119140625,
+            0.97784423828125,
+            0.4892578125
+          ],
+          "size": [
+            0.23035430908203125,
+            0.97784423828125,
+            0.97882080078125
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4545,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 8827,
+          "textures": 0,
+          "geometries": 1
+        }
+      },
+      "visual_observation": {
+        "visible_form": "Large intact octagonal frame with layered/ribbed border and an inset central panel.",
+        "filename_fit": "Bagua-style octagonal mirror frame is plausible; no reflective surface, trigram markings, or clear material can be confirmed from the untextured view.",
+        "fit_notes": "Candidate for an intact octagonal mirror frame only; not broken glass."
+      },
+      "provenance_limit": "Downloads-root path + Tripo 2.0 generator metadata only; source prompt/author/license not recorded.",
+      "visual_status": "human inspected from original-material contact sheet; renderer used GLTFLoader fallback because GLB declares zero materials and zero textures.",
+      "normal_diagnostic_render": {
+        "label": "BAGUA MIRROR",
+        "filename": "bagua mirror 3d model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.11583709716796875,
+            0,
+            -0.48956298828125
+          ],
+          "max": [
+            0.1145172119140625,
+            0.97784423828125,
+            0.4892578125
+          ],
+          "size": [
+            0.23035430908203125,
+            0.97784423828125,
+            0.97882080078125
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4545,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 8827,
+          "textures": 0,
+          "geometries": 1
+        }
+      }
+    },
+    {
+      "label": "MIRROR SHARD",
+      "name": "mirror shard 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\mirror shard 3d model.glb",
+      "bytes": 166644,
+      "sha256": "42e9ab8fe85d23272aff4a253de32340a78f830550f080afab5fd6985c5c258e",
+      "stable_id": "sha256:42e9ab8fe85d23272aff4a253de32340a78f830550f080afab5fd6985c5c258e",
+      "question": "broken-glass / shard candidate",
+      "meta": {
+        "format": "GLB",
+        "glb_version": 2,
+        "asset": {
+          "generator": "Tripo",
+          "version": "2.0"
+        },
+        "scene_count": 1,
+        "node_count": 1,
+        "mesh_count": 1,
+        "primitive_count": 1,
+        "animation_count": 0,
+        "material_count": 0,
+        "texture_count": 0,
+        "image_count": 0,
+        "images": [],
+        "texture_total_pixels": 0,
+        "external_dependencies": [],
+        "names": [
+          "tripo_node_2c5f4c5d-571c-4c29-ab15-0a5914032c66"
+        ],
+        "extensions_used": [],
+        "extensions_required": [],
+        "skin_count": 0,
+        "buffer_uris": [],
+        "image_uris": [],
+        "embedded_image_count": 0
+      },
+      "threeRender": {
+        "label": "MIRROR SHARD",
+        "filename": "mirror shard 3d model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.07093048095703125,
+            0,
+            -0.406005859375
+          ],
+          "max": [
+            0.1153717041015625,
+            0.97967529296875,
+            0.405731201171875
+          ],
+          "size": [
+            0.18630218505859375,
+            0.97967529296875,
+            0.811737060546875
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4632,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 9084,
+          "textures": 0,
+          "geometries": 1
+        }
+      },
+      "visual_observation": {
+        "visible_form": "Several separate angular polygonal shard pieces, visibly disconnected and arranged as a loose group.",
+        "filename_fit": "Shard filename is consistent with the visible pieces. No complete frame or single assembled mirror is present.",
+        "fit_notes": "Potential shard component after fit review; static untextured geometry."
+      },
+      "provenance_limit": "Downloads-root path + Tripo 2.0 generator metadata only; source prompt/author/license not recorded.",
+      "visual_status": "human inspected from original-material contact sheet; renderer used GLTFLoader fallback because GLB declares zero materials and zero textures.",
+      "normal_diagnostic_render": {
+        "label": "MIRROR SHARD",
+        "filename": "mirror shard 3d model.glb",
+        "ok": true,
+        "threeBounds": {
+          "min": [
+            -0.07093048095703125,
+            0,
+            -0.406005859375
+          ],
+          "max": [
+            0.1153717041015625,
+            0.97967529296875,
+            0.405731201171875
+          ],
+          "size": [
+            0.18630218505859375,
+            0.97967529296875,
+            0.811737060546875
+          ]
+        },
+        "three": {
+          "meshCount": 1,
+          "skinnedMeshCount": 0,
+          "vertices": 4632,
+          "animations": 0,
+          "drawCalls": 1,
+          "triangles": 9084,
+          "textures": 0,
+          "geometries": 1
+        }
+      }
+    }
+  ],
+  "summary": {
+    "count": 8,
+    "original_materials_rendered": {
+      "count": 8,
+      "rendered": 8,
+      "failed": 0
+    },
+    "normal_diagnostic_rendered": {
+      "count": 8,
+      "rendered": 8,
+      "failed": 0
+    }
+  }
+}

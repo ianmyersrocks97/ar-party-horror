@@ -1,0 +1,217 @@
+{
+  "schema": "haunt-room-plan-rehearsal/1",
+  "createdAt": "2026-11-20T22:11:07.712Z",
+  "candidateDirectory": "D:\\AR-Party-Horror\\gameplay-dev\\overseer-20261120\\room-plan\\runs\\2026-11-20T22-11-07-673Z-136f4d4576\\data",
+  "sourceEvidence": {
+    "inputs": [
+      {
+        "file": "gameplay-dev/minotaur-scene/sandbox/contract.cjs",
+        "expected": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+        "actual": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+        "matches": true
+      },
+      {
+        "file": "gameplay-dev/minotaur-scene/sandbox/content/dressing/storage.cjs",
+        "expected": "f74ac0ceb6392b5cc622090ac4857d161cf76c21b5a61c9e844b1ab0a1b4a55a",
+        "actual": "9fb2ada2199e4d3f77ea1ed7c281adb2b6c1953c9f015c6d7ffb6720d94b1557",
+        "matches": false
+      },
+      {
+        "file": "gameplay-dev/minotaur-scene/sandbox/content/dressing/catalog.private.json",
+        "expected": "c9c2659a0585a1cf184e34527fe3b0de492a58b9a3ec6985d047876a0337729f",
+        "actual": "c9c2659a0585a1cf184e34527fe3b0de492a58b9a3ec6985d047876a0337729f",
+        "matches": true
+      },
+      {
+        "file": "gameplay-dev/room-assets-round3-20261119/CONTRACT.md",
+        "expected": "921bcaa77a81af6222a941c170238a873fd24259403774cac079502ad993e6de",
+        "actual": "921bcaa77a81af6222a941c170238a873fd24259403774cac079502ad993e6de",
+        "matches": true
+      },
+      {
+        "file": "gameplay-dev/room-assets-round3-20261119/SOL-SPEC.md",
+        "expected": "b384b8ba49189297bc10f36be4643590f5ecc01f9b4d8ff7e0237a7ae35eff50",
+        "actual": "b384b8ba49189297bc10f36be4643590f5ecc01f9b4d8ff7e0237a7ae35eff50",
+        "matches": true
+      },
+      {
+        "file": "gameplay-dev/room-assets-round3-20261119/library-preflight.json",
+        "expected": "aa283b32dba2e99522db37ce981a581253ed05c91504cb0771473c629dfdfbbd",
+        "actual": "aa283b32dba2e99522db37ce981a581253ed05c91504cb0771473c629dfdfbbd",
+        "matches": true
+      },
+      {
+        "file": "gameplay-dev/room-assets-round3-20261119/inventory/curation/CURATION.md",
+        "expected": "f425508699f3d6d601f64fe48aeb563e2b7c8c4961d910ac86ff63c7cb8666f9",
+        "actual": "f425508699f3d6d601f64fe48aeb563e2b7c8c4961d910ac86ff63c7cb8666f9",
+        "matches": true
+      }
+    ],
+    "assets": [
+      {
+        "id": "arched-black-cat-407cf6",
+        "file": "arched-black-cat-407cf6.glb",
+        "expected": "8575f4549ed84e8845a0613c3be34f5e442499f7c13f1e411ade4231d086d52f",
+        "registry": "8575f4549ed84e8845a0613c3be34f5e442499f7c13f1e411ade4231d086d52f",
+        "actual": "8575f4549ed84e8845a0613c3be34f5e442499f7c13f1e411ade4231d086d52f",
+        "matchesPlan": true,
+        "matchesRegistry": true
+      },
+      {
+        "id": "bubbling-tripod-cauldron-124e15",
+        "file": "bubbling-tripod-cauldron-124e15.glb",
+        "expected": "0f49f9189b2bc706a66926ee910a83539629826e2d2e0cc42e71d0ff8a4e1c6d",
+        "registry": "0f49f9189b2bc706a66926ee910a83539629826e2d2e0cc42e71d0ff8a4e1c6d",
+        "actual": "0f49f9189b2bc706a66926ee910a83539629826e2d2e0cc42e71d0ff8a4e1c6d",
+        "matchesPlan": true,
+        "matchesRegistry": true
+      },
+      {
+        "id": "carved-headstone-09d9f8",
+        "file": "carved-headstone-09d9f8.glb",
+        "expected": "c507ee1b5548890d842710a22c4e47c90a16ad62ae825a4ad9305072722cd759",
+        "registry": "c507ee1b5548890d842710a22c4e47c90a16ad62ae825a4ad9305072722cd759",
+        "actual": "c507ee1b5548890d842710a22c4e47c90a16ad62ae825a4ad9305072722cd759",
+        "matchesPlan": true,
+        "matchesRegistry": true
+      },
+      {
+        "id": "cemetery-lantern-post-fed352",
+        "file": "cemetery-lantern-post-fed352.glb",
+        "expected": "c48e6e4a6263bd81e7e493ee1db5c6329035c60ba31d30acd2ab5414efe2ab0e",
+        "registry": "c48e6e4a6263bd81e7e493ee1db5c6329035c60ba31d30acd2ab5414efe2ab0e",
+        "actual": "c48e6e4a6263bd81e7e493ee1db5c6329035c60ba31d30acd2ab5414efe2ab0e",
+        "matchesPlan": true,
+        "matchesRegistry": true
+      },
+      {
+        "id": "coffin-prop-d62082",
+        "file": "coffin-prop-d62082.glb",
+        "expected": "b9959a5ee2015f5c13e8e08fd9af147cb3c316af1a7e71e636f9b7255f3d8c2c",
+        "registry": "b9959a5ee2015f5c13e8e08fd9af147cb3c316af1a7e71e636f9b7255f3d8c2c",
+        "actual": "b9959a5ee2015f5c13e8e08fd9af147cb3c316af1a7e71e636f9b7255f3d8c2c",
+        "matchesPlan": true,
+        "matchesRegistry": true
+      },
+      {
+        "id": "coin-pouch-be4dd8",
+        "file": "coin-pouch-be4dd8.glb",
+        "expected": "8bd02ec5da5353d98d0d972dfd34aae85964ed251252e4082f7d984b0cd67c10",
+        "registry": "8bd02ec5da5353d98d0d972dfd34aae85964ed251252e4082f7d984b0cd67c10",
+        "actual": "8bd02ec5da5353d98d0d972dfd34aae85964ed251252e4082f7d984b0cd67c10",
+        "matchesPlan": true,
+        "matchesRegistry": true
+      },
+      {
+        "id": "copper-coin-b4ebbb",
+        "file": "copper-coin-b4ebbb.glb",
+        "expected": "57fb6d16e5b38e44ab6d05d2f13952031fbe1a161072f4aa8cadbbba04b40857",
+        "registry": "57fb6d16e5b38e44ab6d05d2f13952031fbe1a161072f4aa8cadbbba04b40857",
+        "actual": "57fb6d16e5b38e44ab6d05d2f13952031fbe1a161072f4aa8cadbbba04b40857",
+        "matchesPlan": true,
+        "matchesRegistry": true
+      },
+      {
+        "id": "giant-yard-skeleton-770f04",
+        "file": "giant-yard-skeleton-770f04.glb",
+        "expected": "dd402d5903bae913df036e10a9f26b0b76571603535f667c859d27d1793aef6d",
+        "registry": "dd402d5903bae913df036e10a9f26b0b76571603535f667c859d27d1793aef6d",
+        "actual": "dd402d5903bae913df036e10a9f26b0b76571603535f667c859d27d1793aef6d",
+        "matchesPlan": true,
+        "matchesRegistry": true
+      },
+      {
+        "id": "sha256:7c404a746cee6aa5b2065271e3e4fbb0dcf3844eb295c3568a64637e35199ddd",
+        "file": "vampire count 3d model.glb",
+        "expected": "7c404a746cee6aa5b2065271e3e4fbb0dcf3844eb295c3568a64637e35199ddd",
+        "registry": "7c404a746cee6aa5b2065271e3e4fbb0dcf3844eb295c3568a64637e35199ddd",
+        "actual": "7c404a746cee6aa5b2065271e3e4fbb0dcf3844eb295c3568a64637e35199ddd",
+        "matchesPlan": true,
+        "matchesRegistry": true
+      },
+      {
+        "id": "sha256:82191e55c49f24f4ab210296435ac0e0fed6bf12961857f0a91009e5afefd690",
+        "file": "giant spider monster 3d model.glb",
+        "expected": "82191e55c49f24f4ab210296435ac0e0fed6bf12961857f0a91009e5afefd690",
+        "registry": "82191e55c49f24f4ab210296435ac0e0fed6bf12961857f0a91009e5afefd690",
+        "actual": "82191e55c49f24f4ab210296435ac0e0fed6bf12961857f0a91009e5afefd690",
+        "matchesPlan": true,
+        "matchesRegistry": true
+      },
+      {
+        "id": "sha256:bb5f9166132653ac4c24e272f10cb595a43e0f3858a3f8e65edadb7678027dab",
+        "file": "burning sage bundle 3d model.glb",
+        "expected": "bb5f9166132653ac4c24e272f10cb595a43e0f3858a3f8e65edadb7678027dab",
+        "registry": "bb5f9166132653ac4c24e272f10cb595a43e0f3858a3f8e65edadb7678027dab",
+        "actual": "bb5f9166132653ac4c24e272f10cb595a43e0f3858a3f8e65edadb7678027dab",
+        "matchesPlan": true,
+        "matchesRegistry": true
+      },
+      {
+        "id": "sha256:81e7fc098f3c4dfe83a252b2d784daab636ddda1f784d24f1fb80537c4eb18f3",
+        "file": "bagua mirror 3d model.glb",
+        "expected": "81e7fc098f3c4dfe83a252b2d784daab636ddda1f784d24f1fb80537c4eb18f3",
+        "registry": "81e7fc098f3c4dfe83a252b2d784daab636ddda1f784d24f1fb80537c4eb18f3",
+        "actual": "81e7fc098f3c4dfe83a252b2d784daab636ddda1f784d24f1fb80537c4eb18f3",
+        "matchesPlan": true,
+        "matchesRegistry": true
+      },
+      {
+        "id": "sha256:772f9fa0696a90761528f0bf731e0573cf920e0d66ba62cad5fe8a026a17ba74",
+        "file": "fantasy wizard 3d model.glb",
+        "expected": "772f9fa0696a90761528f0bf731e0573cf920e0d66ba62cad5fe8a026a17ba74",
+        "registry": "772f9fa0696a90761528f0bf731e0573cf920e0d66ba62cad5fe8a026a17ba74",
+        "actual": "772f9fa0696a90761528f0bf731e0573cf920e0d66ba62cad5fe8a026a17ba74",
+        "matchesPlan": true,
+        "matchesRegistry": true
+      },
+      {
+        "id": "sha256:29ef95f8fc80dd5fa113519de4c3b9520e9c9f0a60c65e4d8e91182b99df53da",
+        "file": "kraken monster 3d model.glb",
+        "expected": "29ef95f8fc80dd5fa113519de4c3b9520e9c9f0a60c65e4d8e91182b99df53da",
+        "registry": "29ef95f8fc80dd5fa113519de4c3b9520e9c9f0a60c65e4d8e91182b99df53da",
+        "actual": "29ef95f8fc80dd5fa113519de4c3b9520e9c9f0a60c65e4d8e91182b99df53da",
+        "matchesPlan": true,
+        "matchesRegistry": true
+      }
+    ],
+    "inputHashesAllMatch": false,
+    "assetHashesAllMatch": true
+  },
+  "rooms": [
+    {
+      "roomId": "minotaur-room-a",
+      "layoutRevision": 1,
+      "dressingRevision": 1,
+      "objectCount": 12,
+      "originalEightRetainedExactly": true,
+      "readbackMatchesSaved": true,
+      "staleDressingRejected": true,
+      "staleLayoutRejected": true,
+      "invalidDressingRejected": true,
+      "rejectedSavesPreservedBytes": true,
+      "dataFiles": [
+        "minotaur-room-a.json",
+        "dressing\\minotaur-room-a.json"
+      ]
+    },
+    {
+      "roomId": "minotaur-room-b",
+      "layoutRevision": 1,
+      "dressingRevision": 1,
+      "objectCount": 12,
+      "originalEightRetainedExactly": true,
+      "readbackMatchesSaved": true,
+      "staleDressingRejected": true,
+      "staleLayoutRejected": true,
+      "invalidDressingRejected": true,
+      "rejectedSavesPreservedBytes": true,
+      "dataFiles": [
+        "minotaur-room-b.json",
+        "dressing\\minotaur-room-b.json"
+      ]
+    }
+  ],
+  "roomsIndependent": true,
+  "visualAcceptance": false
+}

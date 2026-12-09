@@ -1,0 +1,24 @@
+{
+  "qualification": "Accepted isolated offline asset lab; not Unity/phone integration.",
+  "checks": {
+    "command": "node overseer-review.mjs",
+    "exitCode": 0,
+    "total": 84,
+    "passed": 84,
+    "failed": 0,
+    "browserErrors": 0,
+    "framingChecks": 64,
+    "assetCount": 8,
+    "viewCount": 4,
+    "viewports": [
+      "1280x720",
+      "390x844"
+    ]
+  },
+  "evidence": "asset-lab/asset-lab-result.json and review-evidence/overseer-review.json",
+  "parentFindingsAndCorrections": "The worker's17greenchecks omitted actual framing and active-preview pause/reduced-motion. Added those checks, reproduced26failures (24framing+2motion), corrected bothFOV fit/grounded targets/UI margins, finite preview pause/reduced-motion, stale readiness, cleanup, and restored all22preparedfiles to exact originalhashes. Final84checks pass. Desktop/mobile screenshots visually inspected.",
+  "sourceReuse": "Polyfork8creditedGLBs; original3DViz camera rig and capture helper; line-art spring/minJerk; diorama inspection/lifecycle constraints; existing Three0.169.0, no installs.",
+  "next": "Minotaur browser STOP/hold/lease qualification task remains the next dependency. Do not poll it. After its result is accepted, connect qualified assets to actual game state in a bounded NVIDIA package.",
+  "pendingSafetyTaskId": "node:delegated-task:command%3Amcp%3A4f82c484-6f69-4f0e-8057-158d4d923552%3Adelegate-task%3Ahaunt-minotaur-browser-stop-hold-ultra-high-20261115-r3",
+  "release": "No production deployment. Physical device/AR alignment/safety qualification pending."
+}

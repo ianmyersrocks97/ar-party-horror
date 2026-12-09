@@ -1,0 +1,52 @@
+{
+  "scratch": "C:\\Users\\ianmy\\AppData\\Local\\Temp\\haunt-map-http-Q6JQtF",
+  "scope": "HTTP authorization and process fixture; not real geometry",
+  "passed": 11,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "PC session reports configured backend",
+      "pass": true
+    },
+    {
+      "name": "phone upload starts PC-owned reconstruction",
+      "pass": true
+    },
+    {
+      "name": "public result exposes counts and no paths or capabilities",
+      "pass": true
+    },
+    {
+      "name": "owner can fetch GLB with private no-store headers",
+      "pass": true
+    },
+    {
+      "name": "scene denies missing controller",
+      "pass": true
+    },
+    {
+      "name": "scene denies phone upload capability",
+      "pass": true
+    },
+    {
+      "name": "scene denies other PC controller",
+      "pass": true
+    },
+    {
+      "name": "scene denies LAN controls and foreign Origin",
+      "pass": true
+    },
+    {
+      "name": "existing local Three, loader, orbit rig and viewer are served",
+      "pass": true
+    },
+    {
+      "name": "cancel hides artifact; retry preserves job identity",
+      "pass": true
+    },
+    {
+      "name": "phone STOP cancels running reconstruction and blocks retry",
+      "pass": true
+    }
+  ]
+}

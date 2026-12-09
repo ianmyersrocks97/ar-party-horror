@@ -1,0 +1,20 @@
+﻿{
+    "timestampUtc":  "2026-11-15T20:35:33.1716257Z",
+    "apkSha256":  "3E93C103BFFAADE8A76E804FFCF34A1323F01A66EF6EE90A0018A304C0910481",
+    "apkHeadStatus":  200,
+    "apkBytes":  32308367,
+    "physicalTags":  [
+                         "door",
+                         "window",
+                         "mirror",
+                         "vent",
+                         "corner"
+                     ],
+    "hostPid":  null,
+    "constraintsMet":  true,
+    "expectedDownloadPidVerified":  true,
+    "port3000InUse":  true,
+    "port3219InUse":  true,
+    "hostHealthStatus":  200,
+    "expectedHostPidVerified":  true
+}

@@ -1,0 +1,943 @@
+{
+  "at": "2026-11-20T01:44:23.025092+00:00",
+  "sourceFiles": 16,
+  "sourceRows": [
+    {
+      "path": "gameplay-dev/minotaur-scene/PREPARED.md",
+      "manifest": "ddcdfbceac44cd6a418c834bb78f71e9f4ef1171519ddc67480b93037cd1931a",
+      "bytes": 5147,
+      "live": "ddcdfbceac44cd6a418c834bb78f71e9f4ef1171519ddc67480b93037cd1931a",
+      "snap": "ddcdfbceac44cd6a418c834bb78f71e9f4ef1171519ddc67480b93037cd1931a",
+      "liveBytes": 5147,
+      "snapBytes": 5147,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/app.mjs",
+      "manifest": "8cb6a8aa32ca19108cb78fe1883d8d7e7ec3ed03c70f7c163364ed2f98f3ca34",
+      "bytes": 21970,
+      "live": "8cb6a8aa32ca19108cb78fe1883d8d7e7ec3ed03c70f7c163364ed2f98f3ca34",
+      "snap": "8cb6a8aa32ca19108cb78fe1883d8d7e7ec3ed03c70f7c163364ed2f98f3ca34",
+      "liveBytes": 21970,
+      "snapBytes": 21970,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/budget.mjs",
+      "manifest": "50881404e692a5292b77f3de396beb0040d746ea6add0055ec2cff0a114fa7a9",
+      "bytes": 1567,
+      "live": "50881404e692a5292b77f3de396beb0040d746ea6add0055ec2cff0a114fa7a9",
+      "snap": "50881404e692a5292b77f3de396beb0040d746ea6add0055ec2cff0a114fa7a9",
+      "liveBytes": 1567,
+      "snapBytes": 1567,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/catalog-api.test.cjs",
+      "manifest": "1ab3b989435c33f863b86fc0cf05a48f12d490acf8c0181ccd8b1b38ec7024d9",
+      "bytes": 13835,
+      "live": "1ab3b989435c33f863b86fc0cf05a48f12d490acf8c0181ccd8b1b38ec7024d9",
+      "snap": "1ab3b989435c33f863b86fc0cf05a48f12d490acf8c0181ccd8b1b38ec7024d9",
+      "liveBytes": 13835,
+      "snapBytes": 13835,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/catalog.private.json",
+      "manifest": "c9c2659a0585a1cf184e34527fe3b0de492a58b9a3ec6985d047876a0337729f",
+      "bytes": 1020697,
+      "live": "c9c2659a0585a1cf184e34527fe3b0de492a58b9a3ec6985d047876a0337729f",
+      "snap": "c9c2659a0585a1cf184e34527fe3b0de492a58b9a3ec6985d047876a0337729f",
+      "liveBytes": 1020697,
+      "snapBytes": 1020697,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/client.mjs",
+      "manifest": "c14bb7b040ed7d28e5decac1b0d5cc8b0a214428524d739481b25e98319a29fe",
+      "bytes": 28244,
+      "live": "c14bb7b040ed7d28e5decac1b0d5cc8b0a214428524d739481b25e98319a29fe",
+      "snap": "c14bb7b040ed7d28e5decac1b0d5cc8b0a214428524d739481b25e98319a29fe",
+      "liveBytes": 28244,
+      "snapBytes": 28244,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/dressing.browser.test.cjs",
+      "manifest": "0c29c1ac2a0baf2796d7ee0bb08438b143317c612216af21e72ea757b8b576ef",
+      "bytes": 80912,
+      "live": "0c29c1ac2a0baf2796d7ee0bb08438b143317c612216af21e72ea757b8b576ef",
+      "snap": "0c29c1ac2a0baf2796d7ee0bb08438b143317c612216af21e72ea757b8b576ef",
+      "liveBytes": 80912,
+      "snapBytes": 80912,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/generate-registry.cjs",
+      "manifest": "2178ef1b90d1b3c5a21cb502e75d4565e0cd73a233beb22b8249492b191c8753",
+      "bytes": 6441,
+      "live": "2178ef1b90d1b3c5a21cb502e75d4565e0cd73a233beb22b8249492b191c8753",
+      "snap": "2178ef1b90d1b3c5a21cb502e75d4565e0cd73a233beb22b8249492b191c8753",
+      "liveBytes": 6441,
+      "snapBytes": 6441,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/manifest.json",
+      "manifest": "66470b0bc7c4ef9f83360edacdc966c21bfd499b228028bce68012fdf27f5a3a",
+      "bytes": 7899,
+      "live": "66470b0bc7c4ef9f83360edacdc966c21bfd499b228028bce68012fdf27f5a3a",
+      "snap": "66470b0bc7c4ef9f83360edacdc966c21bfd499b228028bce68012fdf27f5a3a",
+      "liveBytes": 7899,
+      "snapBytes": 7899,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/placement-api.test.cjs",
+      "manifest": "ff5223545a1fc87a1394c00b4764b731fff3ea5650ebfb00468b4396d103d47e",
+      "bytes": 14014,
+      "live": "ff5223545a1fc87a1394c00b4764b731fff3ea5650ebfb00468b4396d103d47e",
+      "snap": "ff5223545a1fc87a1394c00b4764b731fff3ea5650ebfb00468b4396d103d47e",
+      "liveBytes": 14014,
+      "snapBytes": 14014,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/scheduler.test.cjs",
+      "manifest": "26c85269f347a9cc3790be398ca5e34889db43634bfdf360b07c6665ec82aa32",
+      "bytes": 2664,
+      "live": "26c85269f347a9cc3790be398ca5e34889db43634bfdf360b07c6665ec82aa32",
+      "snap": "26c85269f347a9cc3790be398ca5e34889db43634bfdf360b07c6665ec82aa32",
+      "liveBytes": 2664,
+      "snapBytes": 2664,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/storage.cjs",
+      "manifest": "9fb2ada2199e4d3f77ea1ed7c281adb2b6c1953c9f015c6d7ffb6720d94b1557",
+      "bytes": 11191,
+      "live": "9fb2ada2199e4d3f77ea1ed7c281adb2b6c1953c9f015c6d7ffb6720d94b1557",
+      "snap": "9fb2ada2199e4d3f77ea1ed7c281adb2b6c1953c9f015c6d7ffb6720d94b1557",
+      "liveBytes": 11191,
+      "snapBytes": 11191,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/index.html",
+      "manifest": "7edd7f9f75b297f87f22368d805205d50010d40d507736fd60efea45c2d7ca3b",
+      "bytes": 4768,
+      "live": "7edd7f9f75b297f87f22368d805205d50010d40d507736fd60efea45c2d7ca3b",
+      "snap": "7edd7f9f75b297f87f22368d805205d50010d40d507736fd60efea45c2d7ca3b",
+      "liveBytes": 4768,
+      "snapBytes": 4768,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs",
+      "manifest": "69c72e3d78c1686754d8c62e2a6a54633e63e3c83252f0a2621eda40e079a51c",
+      "bytes": 12570,
+      "live": "69c72e3d78c1686754d8c62e2a6a54633e63e3c83252f0a2621eda40e079a51c",
+      "snap": "69c72e3d78c1686754d8c62e2a6a54633e63e3c83252f0a2621eda40e079a51c",
+      "liveBytes": 12570,
+      "snapBytes": 12570,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/style.css",
+      "manifest": "895d886d604871cbb3ed3d70111d065f0f6a7659f3e8a87e3ce53907df091039",
+      "bytes": 2400,
+      "live": "895d886d604871cbb3ed3d70111d065f0f6a7659f3e8a87e3ce53907df091039",
+      "snap": "895d886d604871cbb3ed3d70111d065f0f6a7659f3e8a87e3ce53907df091039",
+      "liveBytes": 2400,
+      "snapBytes": 2400,
+      "ok": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/server.cjs",
+      "manifest": "a2743c6bd2c629d3ed56a44b9835c1a307eef12ca06966ea3fc0edc5b11f90f1",
+      "bytes": 11991,
+      "live": "a2743c6bd2c629d3ed56a44b9835c1a307eef12ca06966ea3fc0edc5b11f90f1",
+      "snap": "a2743c6bd2c629d3ed56a44b9835c1a307eef12ca06966ea3fc0edc5b11f90f1",
+      "liveBytes": 11991,
+      "snapBytes": 11991,
+      "ok": true
+    }
+  ],
+  "sourceDrift": [],
+  "protectedBaselineFiles": 113,
+  "protectedFiles": 107,
+  "protectedDriftCount": 0,
+  "protectedDrift": [],
+  "intakeInputs": 7,
+  "inputPaths": [
+    "SOL-SPEC.md",
+    "CONTRACT.md",
+    "RECOVERY-AMENDMENT.md",
+    "inventory/local-library.json",
+    "library-preflight.json",
+    "measure-library.cjs",
+    "TEST-OWNERSHIP.md"
+  ],
+  "inputDrift": [],
+  "passed": true,
+  "luna": {
+    "lunaFiles": 15,
+    "terraFiles": 16,
+    "hashDiffer": [
+      "gameplay-dev/minotaur-scene/sandbox/content/app.mjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/dressing/budget.mjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/dressing/catalog-api.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/dressing/client.mjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/dressing/dressing.browser.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/dressing/placement-api.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/dressing/scheduler.test.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/dressing/storage.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/style.css"
+    ],
+    "onlyTerra": [
+      "gameplay-dev/minotaur-scene/sandbox/content/dressing/scheduler.test.cjs"
+    ],
+    "onlyLuna": []
+  },
+  "report": {
+    "bytes": 10684,
+    "sha256": "f50fad94223cc9984cc08676b8a6f39eb2080795a3c42596f81ce8812e71f824",
+    "expectedBytes": 10684,
+    "expectedSha": "f50fad94223cc9984cc08676b8a6f39eb2080795a3c42596f81ce8812e71f824"
+  },
+  "catalog": {
+    "bytes": 1020697,
+    "sha256": "c9c2659a0585a1cf184e34527fe3b0de492a58b9a3ec6985d047876a0337729f",
+    "summary": {
+      "type": "object",
+      "keys": [
+        "builtAt",
+        "counts",
+        "entries",
+        "input",
+        "schemaVersion"
+      ],
+      "nkeys": 5
+    },
+    "assets": {
+      "key": "entries",
+      "count": 647,
+      "sample": [
+        {
+          "id": "arched-black-cat-407cf6",
+          "name": "Arched Black Cat",
+          "bytes": 1847100
+        },
+        {
+          "id": "bubbling-tripod-cauldron-124e15",
+          "name": "Bubbling Tripod Cauldron",
+          "bytes": 108764
+        },
+        {
+          "id": "carved-headstone-09d9f8",
+          "name": "Carved Headstone",
+          "bytes": 51600
+        },
+        {
+          "id": "cemetery-lantern-post-fed352",
+          "name": "Cemetery Lantern Post",
+          "bytes": 95680
+        },
+        {
+          "id": "coffin-prop-d62082",
+          "name": "Coffin Prop",
+          "bytes": 83048
+        },
+        {
+          "id": "coin-pouch-be4dd8",
+          "name": "Coin Pouch",
+          "bytes": 40484
+        },
+        {
+          "id": "copper-coin-b4ebbb",
+          "name": "Copper Coin",
+          "bytes": 50928
+        },
+        {
+          "id": "giant-yard-skeleton-770f04",
+          "name": "Giant Yard Skeleton",
+          "bytes": 161176
+        },
+        {
+          "id": "sha256:49d9ab3f28e3d2304413df9ed1f8d6bd88fdc16dcb655c1dc0b2a9a2905610a4",
+          "name": "3d accessory set (1)",
+          "bytes": 172136
+        },
+        {
+          "id": "sha256:eb382731d2075da0efe1addd54d18a72ac43182aa6f7e8f9432f60b27383c80a",
+          "name": "3d accessory set (2)",
+          "bytes": 170156
+        },
+        {
+          "id": "sha256:95b02bcf3b3fb927659ac84ad72e795da75ec0da1ff641f5bce476ce3fe5a373",
+          "name": "3d accessory set (3)",
+          "bytes": 164488
+        },
+        {
+          "id": "sha256:62dc79494a1aba1630a0509d767b459c1ec396c992cad7a966eae5b63ec49c6e",
+          "name": "3d accessory set (4)",
+          "bytes": 174632
+        }
+      ]
+    }
+  },
+  "sourceLines": {
+    "gameplay-dev/minotaur-scene/PREPARED.md": 86,
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": 38,
+    "gameplay-dev/minotaur-scene/sandbox/content/dressing/budget.mjs": 12,
+    "gameplay-dev/minotaur-scene/sandbox/content/dressing/catalog-api.test.cjs": 215,
+    "gameplay-dev/minotaur-scene/sandbox/content/dressing/catalog.private.json": "generated",
+    "gameplay-dev/minotaur-scene/sandbox/content/dressing/client.mjs": 134,
+    "gameplay-dev/minotaur-scene/sandbox/content/dressing/dressing.browser.test.cjs": 192,
+    "gameplay-dev/minotaur-scene/sandbox/content/dressing/generate-registry.cjs": 14,
+    "gameplay-dev/minotaur-scene/sandbox/content/dressing/manifest.json": 257,
+    "gameplay-dev/minotaur-scene/sandbox/content/dressing/placement-api.test.cjs": 225,
+    "gameplay-dev/minotaur-scene/sandbox/content/dressing/scheduler.test.cjs": 17,
+    "gameplay-dev/minotaur-scene/sandbox/content/dressing/storage.cjs": 42,
+    "gameplay-dev/minotaur-scene/sandbox/content/index.html": 11,
+    "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs": 52,
+    "gameplay-dev/minotaur-scene/sandbox/content/style.css": 4,
+    "gameplay-dev/minotaur-scene/server.cjs": 181
+  },
+  "diffs": {
+    "terra-cycle1/source-diff.patch": {
+      "bytes": 1356980,
+      "sha256": "a639bd6bdb867539028903123322be20842c2cffb66cc199bbd85258036c55d5",
+      "lines": 37056
+    },
+    "evidence/terra-cycle1/handwritten-diff-final.patch": {
+      "bytes": 172868,
+      "sha256": "e35ae050a9865cd31c9256c677a079e805c529a0ff06c56e44302439c6795983",
+      "lines": 547
+    },
+    "evidence/terra-cycle1/handwritten-diff.patch": {
+      "bytes": 172307,
+      "sha256": "e03f1ef7b669e499ed8e21c26ab976723c039c5023895251f54e125c9f84d507",
+      "lines": 547
+    },
+    "evidence/terra-cycle1/restart-assertion-diff.patch": {
+      "bytes": 8020,
+      "sha256": "041f96f190899b4455dfc16006674c32f1c293020cb40a46c0e37dbee6b3bc7f",
+      "lines": 16
+    }
+  },
+  "isolatedGate": {
+    "taps": [
+      {
+        "file": "content.tap",
+        "bytes": 29599,
+        "ok": 140,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "engine-full.tap",
+        "bytes": 10982,
+        "ok": 52,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "engine.tap",
+        "bytes": 128,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "prior-sandbox.tap",
+        "bytes": 4789,
+        "ok": 21,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "scene.tap",
+        "bytes": 3050,
+        "ok": 14,
+        "notOk": 0,
+        "skip": 0
+      }
+    ],
+    "exits": {
+      "content.exit": "0",
+      "engine.exit": "0",
+      "prior-sandbox.exit": "0",
+      "scene.exit": "0"
+    },
+    "ok": 227,
+    "notOk": 0,
+    "skip": 0
+  },
+  "sealTests": {
+    "taps": [
+      {
+        "file": "content.tap",
+        "bytes": 29599,
+        "ok": 140,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "engine-full.tap",
+        "bytes": 10982,
+        "ok": 52,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "engine.tap",
+        "bytes": 128,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "prior-sandbox.tap",
+        "bytes": 4789,
+        "ok": 21,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "scene.tap",
+        "bytes": 3050,
+        "ok": 14,
+        "notOk": 0,
+        "skip": 0
+      }
+    ],
+    "exits": {
+      "content.exit": "0",
+      "engine.exit": "0",
+      "prior-sandbox.exit": "0",
+      "scene.exit": "0"
+    },
+    "ok": 227,
+    "notOk": 0,
+    "skip": 0
+  },
+  "evidenceTapSummary": {
+    "ok": 2,
+    "notOk": 0,
+    "skip": 0,
+    "files": 69,
+    "notOkFiles": [],
+    "filesDetail": [
+      {
+        "file": "browser-attempt1.tap",
+        "bytes": 3552,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "browser-attempt2.tap",
+        "bytes": 1652,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "browser-attempt3.tap",
+        "bytes": 3574,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "catalog-attempt1.tap",
+        "bytes": 3184,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "client-orders-attempt1.tap",
+        "bytes": 486,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "coin-attempt1.tap",
+        "bytes": 1246,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "coin-attempt2.tap",
+        "bytes": 370,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "credits-attempt1.tap",
+        "bytes": 582,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "dispose-failure-attempt1.tap",
+        "bytes": 384,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "dressing-combined-attempt1.tap",
+        "bytes": 64492,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "dressing-combined-attempt2.tap",
+        "bytes": 25790,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "effect-attempt1.tap",
+        "bytes": 372,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "http-cap-attempt1.tap",
+        "bytes": 370,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "intake-attempt1.tap",
+        "bytes": 502,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "invalid-apply-attempt1.tap",
+        "bytes": 3200,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "invalid-apply-attempt2.tap",
+        "bytes": 384,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "largest-attempt1.tap",
+        "bytes": 358,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "legacy-run-attempt1.tap",
+        "bytes": 422,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "limit-attempt1.tap",
+        "bytes": 376,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "listeners-attempt1.tap",
+        "bytes": 372,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "missing-browser-attempt1.tap",
+        "bytes": 2020,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "missing-browser-attempt2.tap",
+        "bytes": 410,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "multi-repair-attempt1.tap",
+        "bytes": 412,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "overlap-ui-attempt1.tap",
+        "bytes": 392,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "ownership-attempt1.tap",
+        "bytes": 420,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "ownership-attempt2.tap",
+        "bytes": 1888,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "ownership-attempt3.tap",
+        "bytes": 420,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "panel-attempt1.tap",
+        "bytes": 582,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "panel-attempt2.tap",
+        "bytes": 582,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "panel-attempt3.tap",
+        "bytes": 4362,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "parse-attempt1.tap",
+        "bytes": 1376,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "parse-attempt2.tap",
+        "bytes": 438,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "placement-attempt1.tap",
+        "bytes": 1270,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "placement-attempt2.tap",
+        "bytes": 1438,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "placement-attempt3.tap",
+        "bytes": 1438,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "protected-room-b-attempt1.tap",
+        "bytes": 332,
+        "ok": 1,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "protected-room-b-failed-original.tap",
+        "bytes": 332,
+        "ok": 1,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "reconnect-attempt1.tap",
+        "bytes": 10620,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "reconnect-attempt2.tap",
+        "bytes": 402,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "retry-dispose-attempt1.tap",
+        "bytes": 604,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "robot-attempt1.tap",
+        "bytes": 416,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "room-cycles-attempt1.tap",
+        "bytes": 400,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "route-browser-attempt1.tap",
+        "bytes": 422,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "route-browser-attempt2.tap",
+        "bytes": 422,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "route-browser-attempt3.tap",
+        "bytes": 590,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "save-race-attempt1.tap",
+        "bytes": 386,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "scheduler-attempt1.tap",
+        "bytes": 418,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "scheduler-attempt2.tap",
+        "bytes": 584,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "scheduler-attempt3.tap",
+        "bytes": 774,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "screenshot-current-attempt1.tap",
+        "bytes": 752,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "screenshot-current-attempt2.tap",
+        "bytes": 750,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "server-close-attempt2.tap",
+        "bytes": 376,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "spatial-ui-attempt1.tap",
+        "bytes": 410,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "spatial-ui-attempt2.tap",
+        "bytes": 408,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "stability-attempt1.tap",
+        "bytes": 410,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "stability-attempt2.tap",
+        "bytes": 412,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "stability-attempt3.tap",
+        "bytes": 412,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "stability-attempt4.tap",
+        "bytes": 412,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "stability-attempt5.tap",
+        "bytes": 412,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "stale-callbacks-attempt2.tap",
+        "bytes": 810,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "stale-save-attempt1.tap",
+        "bytes": 474,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "stale-validation-attempt1.tap",
+        "bytes": 548,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "stop-failed-attempt1.tap",
+        "bytes": 354,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "stop-held-attempt1.tap",
+        "bytes": 2110,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "stop-held-attempt2.tap",
+        "bytes": 464,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "streams-attempt1.tap",
+        "bytes": 380,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "two-room-attempt1.tap",
+        "bytes": 402,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "two-room-attempt2.tap",
+        "bytes": 400,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      },
+      {
+        "file": "two-room-transform-final.tap",
+        "bytes": 716,
+        "ok": 0,
+        "notOk": 0,
+        "skip": 0
+      }
+    ]
+  },
+  "logs": {
+    "evidence/terra-cycle1/isolated-gate-command.log": {
+      "bytes": 3390,
+      "sha256": "09034924b5b7289907acfee23d8c1fe3e75791cc58c9171cdc5b8ef387a22816",
+      "head": "\ufffd\ufffd{\u0000\"\u0000n\u0000a\u0000m\u0000e\u0000\"\u0000:\u0000\"\u0000e\u0000n\u0000g\u0000i\u0000n\u0000e\u0000\"\u0000,\u0000\"\u0000s\u0000t\u0000a\u0000r\u0000t\u0000e\u0000d\u0000A\u0000t\u0000\"\u0000:\u0000\"\u00002\u00000\u00002\u00006\u0000-\u00001\u00001\u0000-\u00002\u00000\u0000T\u00000\u00001\u0000:\u00003\u00000\u0000:\u00002\u00007\u0000.\u00008\u00004\u00002\u0000Z\u0000\"\u0000,\u0000\"\u0000f\u0000i\u0000n\u0000i\u0000s\u0000h\u0000e\u0000d\u0000A\u0000t\u0000\"\u0000:\u0000\"\u00002\u00000\u00002\u00006\u0000-\u00001\u00001\u0000-\u00002\u00000\u0000T\u00000\u00001\u0000:\u00003\u00001\u0000:\u00002\u00008\u0000.\u00008\u00001\u00009\u0000Z\u0000\"\u0000,\u0000\"\u0000c\u0000o\u0000m\u0000m\u0000a\u0000n\u0000d\u0000\"\u0000:\u0000[\u0000\"\u0000C\u0000:\u0000\\\u0000\\\u0000P\u0000r\u0000o\u0000g\u0000r\u0000a\u0000m\u0000 \u0000F\u0000i\u0000l\u0000e\u0000s\u0000\\\u0000\\\u0000n\u0000o\u0000d\u0000e\u0000j\u0000s\u0000\\\u0000\\\u0000n\u0000o\u0000d\u0000e\u0000.\u0000e\u0000x\u0000e\u0000\"\u0000,\u0000\"\u0000q\u0000u\u0000a\u0000l\u0000i\u0000f\u0000y\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000]\u0000,\u0000\"\u0000c\u0000w\u0000d\u0000\"\u0000:\u0000\"\u0000D\u0000:\u0000\\\u0000\\\u0000A\u0000R\u0000-\u0000P\u0000a\u0000r\u0000t\u0000y\u0000-\u0000H\u0000o\u0000r\u0000r\u0000o\u0000r\u0000\\\u0000\\\u0000g\u0000a\u0000m\u0000e\u0000p\u0000l\u0000a\u0000y\u0000-\u0000d\u0000e\u0000v\u0000\\\u0000\\\u0000m\u0000i\u0000n\u0000o\u0000t\u0000a\u0000u\u0000r\u0000\"\u0000,\u0000\"\u0000e\u0000x\u0000i\u0000t\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000p\u0000a\u0000s\u0000s\u0000\"\u0000:\u00005\u00002\u0000,\u0000\"\u0000f\u0000a\u0000i\u0000l\u0000\"\u0000:\u00000\u0000}\u0000\n\u0000\n\u0000{\u0000\"\u0000n\u0000a\u0000m\u0000e\u0000\"\u0000:\u0000\"\u0000s\u0000c\u0000e\u0000n\u0000e\u0000\"\u0000,\u0000\"\u0000s\u0000t\u0000a\u0000r\u0000t\u0000e\u0000d\u0000A\u0000t\u0000\"\u0000:\u0000\"\u00002\u00000\u00002\u00006\u0000-\u00001\u00001\u0000-\u00002\u00000\u0000T\u00000\u00001\u0000:\u00003\u00001\u0000:\u00002\u00008\u0000.\u00008\u00002\u00001\u0000Z\u0000\"\u0000,\u0000\"\u0000f\u0000i\u0000n\u0000i\u0000s\u0000h\u0000e\u0000d\u0000A\u0000t\u0000\"\u0000:\u0000\"\u00002\u00000\u00002\u00006\u0000-\u00001\u00001\u0000-\u00002\u00000\u0000T\u00000\u00001\u0000:\u00003\u00001\u0000:\u00005\u00008\u0000.\u00004\u00007\u00005\u0000Z\u0000\"\u0000,\u0000\"\u0000c\u0000o\u0000m\u0000m\u0000a\u0000n\u0000d\u0000\"\u0000:\u0000[\u0000\"\u0000C\u0000:\u0000\\\u0000\\\u0000P\u0000r\u0000o\u0000g\u0000r\u0000a\u0000m\u0000 \u0000F\u0000i\u0000l\u0000e\u0000s\u0000\\\u0000\\\u0000n\u0000o\u0000d\u0000e\u0000j\u0000s\u0000\\\u0000\\\u0000n\u0000o\u0000d\u0000e\u0000.\u0000e\u0000x\u0000e\u0000\"\u0000,\u0000\"\u0000-\u0000-\u0000t\u0000e\u0000s\u0000t\u0000\"\u0000,\u0000\"\u0000-\u0000-\u0000t\u0000e\u0000s\u0000t\u0000-\u0000r\u0000e\u0000p\u0000o\u0000r\u0000t\u0000e\u0000r\u0000=\u0000t\u0000a\u0000p\u0000\"\u0000,\u0000\"\u0000-\u0000-\u0000t\u0000e\u0000s\u0000t\u0000-\u0000c\u0000o\u0000n\u0000c\u0000u\u0000r\u0000r\u0000e\u0000n\u0000c\u0000y\u0000=\u00001\u0000\"\u0000,\u0000\"\u0000b\u0000r\u0000i\u0000d\u0000g\u0000e\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000,\u0000\"\u0000s\u0000c\u0000e\u0000n\u0000e\u0000.\u0000b\u0000r\u0000o\u0000w\u0000s\u0000e\u0000r\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000]\u0000,\u0000\"\u0000c\u0000w\u0000d\u0000\"\u0000:\u0000\"\u0000D\u0000:\u0000\\\u0000\\\u0000A\u0000R\u0000-\u0000P\u0000a\u0000r\u0000t\u0000y\u0000-\u0000H\u0000o\u0000r\u0000r\u0000o\u0000r\u0000\\\u0000\\\u0000g\u0000a\u0000m\u0000e\u0000p\u0000l\u0000a\u0000y\u0000-\u0000d\u0000e\u0000v\u0000\\\u0000\\\u0000m\u0000i\u0000n\u0000o\u0000t\u0000a\u0000u\u0000r\u0000-\u0000s\u0000c\u0000e\u0000n\u0000e\u0000\"\u0000,\u0000\"\u0000e\u0000x\u0000i\u0000t\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000p\u0000a\u0000s\u0000s\u0000\"\u0000:\u00001\u00004\u0000,\u0000\"\u0000f\u0000a\u0000i\u0000l\u0000\"\u0000:\u00000\u0000}\u0000\n\u0000\n\u0000{\u0000\"\u0000n\u0000a\u0000m\u0000e\u0000\"\u0000:\u0000\"\u0000p\u0000r\u0000i\u0000o\u0000r\u0000-\u0000s\u0000a\u0000n\u0000d\u0000b\u0000o\u0000x\u0000\"\u0000,\u0000\"\u0000s\u0000t\u0000",
+      "tail": "f\u0000i\u0000n\u0000i\u0000s\u0000h\u0000e\u0000d\u0000A\u0000t\u0000\"\u0000:\u0000\"\u00002\u00000\u00002\u00006\u0000-\u00001\u00001\u0000-\u00002\u00000\u0000T\u00000\u00001\u0000:\u00003\u00007\u0000:\u00001\u00007\u0000.\u00003\u00005\u00006\u0000Z\u0000\"\u0000,\u0000\"\u0000c\u0000o\u0000m\u0000m\u0000a\u0000n\u0000d\u0000\"\u0000:\u0000[\u0000\"\u0000C\u0000:\u0000\\\u0000\\\u0000P\u0000r\u0000o\u0000g\u0000r\u0000a\u0000m\u0000 \u0000F\u0000i\u0000l\u0000e\u0000s\u0000\\\u0000\\\u0000n\u0000o\u0000d\u0000e\u0000j\u0000s\u0000\\\u0000\\\u0000n\u0000o\u0000d\u0000e\u0000.\u0000e\u0000x\u0000e\u0000\"\u0000,\u0000\"\u0000-\u0000-\u0000t\u0000e\u0000s\u0000t\u0000\"\u0000,\u0000\"\u0000-\u0000-\u0000t\u0000e\u0000s\u0000t\u0000-\u0000r\u0000e\u0000p\u0000o\u0000r\u0000t\u0000e\u0000r\u0000=\u0000t\u0000a\u0000p\u0000\"\u0000,\u0000\"\u0000-\u0000-\u0000t\u0000e\u0000s\u0000t\u0000-\u0000c\u0000o\u0000n\u0000c\u0000u\u0000r\u0000r\u0000e\u0000n\u0000c\u0000y\u0000=\u00001\u0000\"\u0000,\u0000\"\u0000s\u0000a\u0000n\u0000d\u0000b\u0000o\u0000x\u0000/\u0000c\u0000o\u0000n\u0000t\u0000e\u0000n\u0000t\u0000/\u0000b\u0000r\u0000o\u0000w\u0000s\u0000e\u0000r\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000,\u0000\"\u0000s\u0000a\u0000n\u0000d\u0000b\u0000o\u0000x\u0000/\u0000c\u0000o\u0000n\u0000t\u0000e\u0000n\u0000t\u0000/\u0000d\u0000r\u0000e\u0000s\u0000s\u0000i\u0000n\u0000g\u0000/\u0000c\u0000a\u0000t\u0000a\u0000l\u0000o\u0000g\u0000-\u0000a\u0000p\u0000i\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000,\u0000\"\u0000s\u0000a\u0000n\u0000d\u0000b\u0000o\u0000x\u0000/\u0000c\u0000o\u0000n\u0000t\u0000e\u0000n\u0000t\u0000/\u0000d\u0000r\u0000e\u0000s\u0000s\u0000i\u0000n\u0000g\u0000/\u0000d\u0000r\u0000e\u0000s\u0000s\u0000i\u0000n\u0000g\u0000.\u0000b\u0000r\u0000o\u0000w\u0000s\u0000e\u0000r\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000,\u0000\"\u0000s\u0000a\u0000n\u0000d\u0000b\u0000o\u0000x\u0000/\u0000c\u0000o\u0000n\u0000t\u0000e\u0000n\u0000t\u0000/\u0000d\u0000r\u0000e\u0000s\u0000s\u0000i\u0000n\u0000g\u0000/\u0000p\u0000l\u0000a\u0000c\u0000e\u0000m\u0000e\u0000n\u0000t\u0000-\u0000a\u0000p\u0000i\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000,\u0000\"\u0000s\u0000a\u0000n\u0000d\u0000b\u0000o\u0000x\u0000/\u0000c\u0000o\u0000n\u0000t\u0000e\u0000n\u0000t\u0000/\u0000d\u0000r\u0000e\u0000s\u0000s\u0000i\u0000n\u0000g\u0000/\u0000s\u0000c\u0000h\u0000e\u0000d\u0000u\u0000l\u0000e\u0000r\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000,\u0000\"\u0000s\u0000a\u0000n\u0000d\u0000b\u0000o\u0000x\u0000/\u0000c\u0000o\u0000n\u0000t\u0000e\u0000n\u0000t\u0000/\u0000h\u0000t\u0000t\u0000p\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000,\u0000\"\u0000s\u0000a\u0000n\u0000d\u0000b\u0000o\u0000x\u0000/\u0000c\u0000o\u0000n\u0000t\u0000e\u0000n\u0000t\u0000/\u0000r\u0000e\u0000p\u0000a\u0000i\u0000r\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000,\u0000\"\u0000s\u0000a\u0000n\u0000d\u0000b\u0000o\u0000x\u0000/\u0000c\u0000o\u0000n\u0000t\u0000e\u0000n\u0000t\u0000/\u0000r\u0000u\u0000n\u0000t\u0000i\u0000m\u0000e\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000,\u0000\"\u0000s\u0000a\u0000n\u0000d\u0000b\u0000o\u0000x\u0000/\u0000c\u0000o\u0000n\u0000t\u0000e\u0000n\u0000t\u0000/\u0000s\u0000t\u0000o\u0000r\u0000a\u0000g\u0000e\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000]\u0000,\u0000\"\u0000c\u0000w\u0000d\u0000\"\u0000:\u0000\"\u0000D\u0000:\u0000\\\u0000\\\u0000A\u0000R\u0000-\u0000P\u0000a\u0000r\u0000t\u0000y\u0000-\u0000H\u0000o\u0000r\u0000r\u0000o\u0000r\u0000\\\u0000\\\u0000g\u0000a\u0000m\u0000e\u0000p\u0000l\u0000a\u0000y\u0000-\u0000d\u0000e\u0000v\u0000\\\u0000\\\u0000m\u0000i\u0000n\u0000o\u0000t\u0000a\u0000u\u0000r\u0000-\u0000s\u0000c\u0000e\u0000n\u0000e\u0000\"\u0000,\u0000\"\u0000e\u0000x\u0000i\u0000t\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000p\u0000a\u0000s\u0000s\u0000\"\u0000:\u00001\u00004\u00000\u0000,\u0000\"\u0000f\u0000a\u0000i\u0000l\u0000\"\u0000:\u00000\u0000}\u0000\n\u0000\n\u0000"
+    },
+    "evidence/terra-cycle1/final-command.log": {
+      "bytes": 3390,
+      "sha256": "e80bdc6cc41dbd633a805073f61b2a222f0656b82de826edfdb13e5590786532",
+      "head": "\ufffd\ufffd{\u0000\"\u0000n\u0000a\u0000m\u0000e\u0000\"\u0000:\u0000\"\u0000e\u0000n\u0000g\u0000i\u0000n\u0000e\u0000\"\u0000,\u0000\"\u0000s\u0000t\u0000a\u0000r\u0000t\u0000e\u0000d\u0000A\u0000t\u0000\"\u0000:\u0000\"\u00002\u00000\u00002\u00006\u0000-\u00001\u00001\u0000-\u00002\u00000\u0000T\u00000\u00000\u0000:\u00005\u00007\u0000:\u00004\u00009\u0000.\u00007\u00009\u00003\u0000Z\u0000\"\u0000,\u0000\"\u0000f\u0000i\u0000n\u0000i\u0000s\u0000h\u0000e\u0000d\u0000A\u0000t\u0000\"\u0000:\u0000\"\u00002\u00000\u00002\u00006\u0000-\u00001\u00001\u0000-\u00002\u00000\u0000T\u00000\u00000\u0000:\u00005\u00008\u0000:\u00005\u00001\u0000.\u00000\u00003\u00007\u0000Z\u0000\"\u0000,\u0000\"\u0000c\u0000o\u0000m\u0000m\u0000a\u0000n\u0000d\u0000\"\u0000:\u0000[\u0000\"\u0000C\u0000:\u0000\\\u0000\\\u0000P\u0000r\u0000o\u0000g\u0000r\u0000a\u0000m\u0000 \u0000F\u0000i\u0000l\u0000e\u0000s\u0000\\\u0000\\\u0000n\u0000o\u0000d\u0000e\u0000j\u0000s\u0000\\\u0000\\\u0000n\u0000o\u0000d\u0000e\u0000.\u0000e\u0000x\u0000e\u0000\"\u0000,\u0000\"\u0000q\u0000u\u0000a\u0000l\u0000i\u0000f\u0000y\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000]\u0000,\u0000\"\u0000c\u0000w\u0000d\u0000\"\u0000:\u0000\"\u0000D\u0000:\u0000\\\u0000\\\u0000A\u0000R\u0000-\u0000P\u0000a\u0000r\u0000t\u0000y\u0000-\u0000H\u0000o\u0000r\u0000r\u0000o\u0000r\u0000\\\u0000\\\u0000g\u0000a\u0000m\u0000e\u0000p\u0000l\u0000a\u0000y\u0000-\u0000d\u0000e\u0000v\u0000\\\u0000\\\u0000m\u0000i\u0000n\u0000o\u0000t\u0000a\u0000u\u0000r\u0000\"\u0000,\u0000\"\u0000e\u0000x\u0000i\u0000t\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000p\u0000a\u0000s\u0000s\u0000\"\u0000:\u00005\u00002\u0000,\u0000\"\u0000f\u0000a\u0000i\u0000l\u0000\"\u0000:\u00000\u0000}\u0000\n\u0000\n\u0000{\u0000\"\u0000n\u0000a\u0000m\u0000e\u0000\"\u0000:\u0000\"\u0000s\u0000c\u0000e\u0000n\u0000e\u0000\"\u0000,\u0000\"\u0000s\u0000t\u0000a\u0000r\u0000t\u0000e\u0000d\u0000A\u0000t\u0000\"\u0000:\u0000\"\u00002\u00000\u00002\u00006\u0000-\u00001\u00001\u0000-\u00002\u00000\u0000T\u00000\u00000\u0000:\u00005\u00008\u0000:\u00005\u00001\u0000.\u00000\u00003\u00009\u0000Z\u0000\"\u0000,\u0000\"\u0000f\u0000i\u0000n\u0000i\u0000s\u0000h\u0000e\u0000d\u0000A\u0000t\u0000\"\u0000:\u0000\"\u00002\u00000\u00002\u00006\u0000-\u00001\u00001\u0000-\u00002\u00000\u0000T\u00000\u00000\u0000:\u00005\u00009\u0000:\u00002\u00001\u0000.\u00002\u00007\u00005\u0000Z\u0000\"\u0000,\u0000\"\u0000c\u0000o\u0000m\u0000m\u0000a\u0000n\u0000d\u0000\"\u0000:\u0000[\u0000\"\u0000C\u0000:\u0000\\\u0000\\\u0000P\u0000r\u0000o\u0000g\u0000r\u0000a\u0000m\u0000 \u0000F\u0000i\u0000l\u0000e\u0000s\u0000\\\u0000\\\u0000n\u0000o\u0000d\u0000e\u0000j\u0000s\u0000\\\u0000\\\u0000n\u0000o\u0000d\u0000e\u0000.\u0000e\u0000x\u0000e\u0000\"\u0000,\u0000\"\u0000-\u0000-\u0000t\u0000e\u0000s\u0000t\u0000\"\u0000,\u0000\"\u0000-\u0000-\u0000t\u0000e\u0000s\u0000t\u0000-\u0000r\u0000e\u0000p\u0000o\u0000r\u0000t\u0000e\u0000r\u0000=\u0000t\u0000a\u0000p\u0000\"\u0000,\u0000\"\u0000-\u0000-\u0000t\u0000e\u0000s\u0000t\u0000-\u0000c\u0000o\u0000n\u0000c\u0000u\u0000r\u0000r\u0000e\u0000n\u0000c\u0000y\u0000=\u00001\u0000\"\u0000,\u0000\"\u0000b\u0000r\u0000i\u0000d\u0000g\u0000e\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000,\u0000\"\u0000s\u0000c\u0000e\u0000n\u0000e\u0000.\u0000b\u0000r\u0000o\u0000w\u0000s\u0000e\u0000r\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000]\u0000,\u0000\"\u0000c\u0000w\u0000d\u0000\"\u0000:\u0000\"\u0000D\u0000:\u0000\\\u0000\\\u0000A\u0000R\u0000-\u0000P\u0000a\u0000r\u0000t\u0000y\u0000-\u0000H\u0000o\u0000r\u0000r\u0000o\u0000r\u0000\\\u0000\\\u0000g\u0000a\u0000m\u0000e\u0000p\u0000l\u0000a\u0000y\u0000-\u0000d\u0000e\u0000v\u0000\\\u0000\\\u0000m\u0000i\u0000n\u0000o\u0000t\u0000a\u0000u\u0000r\u0000-\u0000s\u0000c\u0000e\u0000n\u0000e\u0000\"\u0000,\u0000\"\u0000e\u0000x\u0000i\u0000t\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000p\u0000a\u0000s\u0000s\u0000\"\u0000:\u00001\u00004\u0000,\u0000\"\u0000f\u0000a\u0000i\u0000l\u0000\"\u0000:\u00000\u0000}\u0000\n\u0000\n\u0000{\u0000\"\u0000n\u0000a\u0000m\u0000e\u0000\"\u0000:\u0000\"\u0000p\u0000r\u0000i\u0000o\u0000r\u0000-\u0000s\u0000a\u0000n\u0000d\u0000b\u0000o\u0000x\u0000\"\u0000,\u0000\"\u0000s\u0000t\u0000",
+      "tail": "f\u0000i\u0000n\u0000i\u0000s\u0000h\u0000e\u0000d\u0000A\u0000t\u0000\"\u0000:\u0000\"\u00002\u00000\u00002\u00006\u0000-\u00001\u00001\u0000-\u00002\u00000\u0000T\u00000\u00001\u0000:\u00000\u00004\u0000:\u00002\u00002\u0000.\u00004\u00006\u00009\u0000Z\u0000\"\u0000,\u0000\"\u0000c\u0000o\u0000m\u0000m\u0000a\u0000n\u0000d\u0000\"\u0000:\u0000[\u0000\"\u0000C\u0000:\u0000\\\u0000\\\u0000P\u0000r\u0000o\u0000g\u0000r\u0000a\u0000m\u0000 \u0000F\u0000i\u0000l\u0000e\u0000s\u0000\\\u0000\\\u0000n\u0000o\u0000d\u0000e\u0000j\u0000s\u0000\\\u0000\\\u0000n\u0000o\u0000d\u0000e\u0000.\u0000e\u0000x\u0000e\u0000\"\u0000,\u0000\"\u0000-\u0000-\u0000t\u0000e\u0000s\u0000t\u0000\"\u0000,\u0000\"\u0000-\u0000-\u0000t\u0000e\u0000s\u0000t\u0000-\u0000r\u0000e\u0000p\u0000o\u0000r\u0000t\u0000e\u0000r\u0000=\u0000t\u0000a\u0000p\u0000\"\u0000,\u0000\"\u0000-\u0000-\u0000t\u0000e\u0000s\u0000t\u0000-\u0000c\u0000o\u0000n\u0000c\u0000u\u0000r\u0000r\u0000e\u0000n\u0000c\u0000y\u0000=\u00001\u0000\"\u0000,\u0000\"\u0000s\u0000a\u0000n\u0000d\u0000b\u0000o\u0000x\u0000/\u0000c\u0000o\u0000n\u0000t\u0000e\u0000n\u0000t\u0000/\u0000b\u0000r\u0000o\u0000w\u0000s\u0000e\u0000r\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000,\u0000\"\u0000s\u0000a\u0000n\u0000d\u0000b\u0000o\u0000x\u0000/\u0000c\u0000o\u0000n\u0000t\u0000e\u0000n\u0000t\u0000/\u0000d\u0000r\u0000e\u0000s\u0000s\u0000i\u0000n\u0000g\u0000/\u0000c\u0000a\u0000t\u0000a\u0000l\u0000o\u0000g\u0000-\u0000a\u0000p\u0000i\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000,\u0000\"\u0000s\u0000a\u0000n\u0000d\u0000b\u0000o\u0000x\u0000/\u0000c\u0000o\u0000n\u0000t\u0000e\u0000n\u0000t\u0000/\u0000d\u0000r\u0000e\u0000s\u0000s\u0000i\u0000n\u0000g\u0000/\u0000d\u0000r\u0000e\u0000s\u0000s\u0000i\u0000n\u0000g\u0000.\u0000b\u0000r\u0000o\u0000w\u0000s\u0000e\u0000r\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000,\u0000\"\u0000s\u0000a\u0000n\u0000d\u0000b\u0000o\u0000x\u0000/\u0000c\u0000o\u0000n\u0000t\u0000e\u0000n\u0000t\u0000/\u0000d\u0000r\u0000e\u0000s\u0000s\u0000i\u0000n\u0000g\u0000/\u0000p\u0000l\u0000a\u0000c\u0000e\u0000m\u0000e\u0000n\u0000t\u0000-\u0000a\u0000p\u0000i\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000,\u0000\"\u0000s\u0000a\u0000n\u0000d\u0000b\u0000o\u0000x\u0000/\u0000c\u0000o\u0000n\u0000t\u0000e\u0000n\u0000t\u0000/\u0000d\u0000r\u0000e\u0000s\u0000s\u0000i\u0000n\u0000g\u0000/\u0000s\u0000c\u0000h\u0000e\u0000d\u0000u\u0000l\u0000e\u0000r\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000,\u0000\"\u0000s\u0000a\u0000n\u0000d\u0000b\u0000o\u0000x\u0000/\u0000c\u0000o\u0000n\u0000t\u0000e\u0000n\u0000t\u0000/\u0000h\u0000t\u0000t\u0000p\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000,\u0000\"\u0000s\u0000a\u0000n\u0000d\u0000b\u0000o\u0000x\u0000/\u0000c\u0000o\u0000n\u0000t\u0000e\u0000n\u0000t\u0000/\u0000r\u0000e\u0000p\u0000a\u0000i\u0000r\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000,\u0000\"\u0000s\u0000a\u0000n\u0000d\u0000b\u0000o\u0000x\u0000/\u0000c\u0000o\u0000n\u0000t\u0000e\u0000n\u0000t\u0000/\u0000r\u0000u\u0000n\u0000t\u0000i\u0000m\u0000e\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000,\u0000\"\u0000s\u0000a\u0000n\u0000d\u0000b\u0000o\u0000x\u0000/\u0000c\u0000o\u0000n\u0000t\u0000e\u0000n\u0000t\u0000/\u0000s\u0000t\u0000o\u0000r\u0000a\u0000g\u0000e\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000]\u0000,\u0000\"\u0000c\u0000w\u0000d\u0000\"\u0000:\u0000\"\u0000D\u0000:\u0000\\\u0000\\\u0000A\u0000R\u0000-\u0000P\u0000a\u0000r\u0000t\u0000y\u0000-\u0000H\u0000o\u0000r\u0000r\u0000o\u0000r\u0000\\\u0000\\\u0000g\u0000a\u0000m\u0000e\u0000p\u0000l\u0000a\u0000y\u0000-\u0000d\u0000e\u0000v\u0000\\\u0000\\\u0000m\u0000i\u0000n\u0000o\u0000t\u0000a\u0000u\u0000r\u0000-\u0000s\u0000c\u0000e\u0000n\u0000e\u0000\"\u0000,\u0000\"\u0000e\u0000x\u0000i\u0000t\u0000\"\u0000:\u00001\u0000,\u0000\"\u0000p\u0000a\u0000s\u0000s\u0000\"\u0000:\u00001\u00000\u00009\u0000,\u0000\"\u0000f\u0000a\u0000i\u0000l\u0000\"\u0000:\u00004\u0000}\u0000\n\u0000\n\u0000"
+    },
+    "evidence/terra-cycle1/integration-command.log": {
+      "bytes": 3298,
+      "sha256": "5d8894ec9f1846c94a868b20a5b145afb4b0ee8ac87587c84d3bcf58d56f56d8",
+      "head": "\ufffd\ufffd{\u0000\"\u0000n\u0000a\u0000m\u0000e\u0000\"\u0000:\u0000\"\u0000e\u0000n\u0000g\u0000i\u0000n\u0000e\u0000\"\u0000,\u0000\"\u0000s\u0000t\u0000a\u0000r\u0000t\u0000e\u0000d\u0000A\u0000t\u0000\"\u0000:\u0000\"\u00002\u00000\u00002\u00006\u0000-\u00001\u00001\u0000-\u00002\u00000\u0000T\u00000\u00000\u0000:\u00004\u00000\u0000:\u00000\u00007\u0000.\u00009\u00003\u00000\u0000Z\u0000\"\u0000,\u0000\"\u0000f\u0000i\u0000n\u0000i\u0000s\u0000h\u0000e\u0000d\u0000A\u0000t\u0000\"\u0000:\u0000\"\u00002\u00000\u00002\u00006\u0000-\u00001\u00001\u0000-\u00002\u00000\u0000T\u00000\u00000\u0000:\u00004\u00001\u0000:\u00000\u00008\u0000.\u00008\u00000\u00008\u0000Z\u0000\"\u0000,\u0000\"\u0000c\u0000o\u0000m\u0000m\u0000a\u0000n\u0000d\u0000\"\u0000:\u0000[\u0000\"\u0000C\u0000:\u0000\\\u0000\\\u0000P\u0000r\u0000o\u0000g\u0000r\u0000a\u0000m\u0000 \u0000F\u0000i\u0000l\u0000e\u0000s\u0000\\\u0000\\\u0000n\u0000o\u0000d\u0000e\u0000j\u0000s\u0000\\\u0000\\\u0000n\u0000o\u0000d\u0000e\u0000.\u0000e\u0000x\u0000e\u0000\"\u0000,\u0000\"\u0000q\u0000u\u0000a\u0000l\u0000i\u0000f\u0000y\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000]\u0000,\u0000\"\u0000c\u0000w\u0000d\u0000\"\u0000:\u0000\"\u0000D\u0000:\u0000\\\u0000\\\u0000A\u0000R\u0000-\u0000P\u0000a\u0000r\u0000t\u0000y\u0000-\u0000H\u0000o\u0000r\u0000r\u0000o\u0000r\u0000\\\u0000\\\u0000g\u0000a\u0000m\u0000e\u0000p\u0000l\u0000a\u0000y\u0000-\u0000d\u0000e\u0000v\u0000\\\u0000\\\u0000m\u0000i\u0000n\u0000o\u0000t\u0000a\u0000u\u0000r\u0000\"\u0000,\u0000\"\u0000e\u0000x\u0000i\u0000t\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000p\u0000a\u0000s\u0000s\u0000\"\u0000:\u00005\u00002\u0000,\u0000\"\u0000f\u0000a\u0000i\u0000l\u0000\"\u0000:\u00000\u0000}\u0000\n\u0000\n\u0000{\u0000\"\u0000n\u0000a\u0000m\u0000e\u0000\"\u0000:\u0000\"\u0000s\u0000c\u0000e\u0000n\u0000e\u0000\"\u0000,\u0000\"\u0000s\u0000t\u0000a\u0000r\u0000t\u0000e\u0000d\u0000A\u0000t\u0000\"\u0000:\u0000\"\u00002\u00000\u00002\u00006\u0000-\u00001\u00001\u0000-\u00002\u00000\u0000T\u00000\u00000\u0000:\u00004\u00001\u0000:\u00000\u00008\u0000.\u00008\u00001\u00000\u0000Z\u0000\"\u0000,\u0000\"\u0000f\u0000i\u0000n\u0000i\u0000s\u0000h\u0000e\u0000d\u0000A\u0000t\u0000\"\u0000:\u0000\"\u00002\u00000\u00002\u00006\u0000-\u00001\u00001\u0000-\u00002\u00000\u0000T\u00000\u00000\u0000:\u00004\u00001\u0000:\u00003\u00009\u0000.\u00001\u00008\u00000\u0000Z\u0000\"\u0000,\u0000\"\u0000c\u0000o\u0000m\u0000m\u0000a\u0000n\u0000d\u0000\"\u0000:\u0000[\u0000\"\u0000C\u0000:\u0000\\\u0000\\\u0000P\u0000r\u0000o\u0000g\u0000r\u0000a\u0000m\u0000 \u0000F\u0000i\u0000l\u0000e\u0000s\u0000\\\u0000\\\u0000n\u0000o\u0000d\u0000e\u0000j\u0000s\u0000\\\u0000\\\u0000n\u0000o\u0000d\u0000e\u0000.\u0000e\u0000x\u0000e\u0000\"\u0000,\u0000\"\u0000-\u0000-\u0000t\u0000e\u0000s\u0000t\u0000\"\u0000,\u0000\"\u0000-\u0000-\u0000t\u0000e\u0000s\u0000t\u0000-\u0000r\u0000e\u0000p\u0000o\u0000r\u0000t\u0000e\u0000r\u0000=\u0000t\u0000a\u0000p\u0000\"\u0000,\u0000\"\u0000-\u0000-\u0000t\u0000e\u0000s\u0000t\u0000-\u0000c\u0000o\u0000n\u0000c\u0000u\u0000r\u0000r\u0000e\u0000n\u0000c\u0000y\u0000=\u00001\u0000\"\u0000,\u0000\"\u0000b\u0000r\u0000i\u0000d\u0000g\u0000e\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000,\u0000\"\u0000s\u0000c\u0000e\u0000n\u0000e\u0000.\u0000b\u0000r\u0000o\u0000w\u0000s\u0000e\u0000r\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000]\u0000,\u0000\"\u0000c\u0000w\u0000d\u0000\"\u0000:\u0000\"\u0000D\u0000:\u0000\\\u0000\\\u0000A\u0000R\u0000-\u0000P\u0000a\u0000r\u0000t\u0000y\u0000-\u0000H\u0000o\u0000r\u0000r\u0000o\u0000r\u0000\\\u0000\\\u0000g\u0000a\u0000m\u0000e\u0000p\u0000l\u0000a\u0000y\u0000-\u0000d\u0000e\u0000v\u0000\\\u0000\\\u0000m\u0000i\u0000n\u0000o\u0000t\u0000a\u0000u\u0000r\u0000-\u0000s\u0000c\u0000e\u0000n\u0000e\u0000\"\u0000,\u0000\"\u0000e\u0000x\u0000i\u0000t\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000p\u0000a\u0000s\u0000s\u0000\"\u0000:\u00001\u00004\u0000,\u0000\"\u0000f\u0000a\u0000i\u0000l\u0000\"\u0000:\u00000\u0000}\u0000\n\u0000\n\u0000{\u0000\"\u0000n\u0000a\u0000m\u0000e\u0000\"\u0000:\u0000\"\u0000p\u0000r\u0000i\u0000o\u0000r\u0000-\u0000s\u0000a\u0000n\u0000d\u0000b\u0000o\u0000x\u0000\"\u0000,\u0000\"\u0000s\u0000t\u0000",
+      "tail": "t\u0000e\u0000n\u0000t\u0000\"\u0000,\u0000\"\u0000s\u0000t\u0000a\u0000r\u0000t\u0000e\u0000d\u0000A\u0000t\u0000\"\u0000:\u0000\"\u00002\u00000\u00002\u00006\u0000-\u00001\u00001\u0000-\u00002\u00000\u0000T\u00000\u00000\u0000:\u00004\u00002\u0000:\u00001\u00004\u0000.\u00009\u00005\u00003\u0000Z\u0000\"\u0000,\u0000\"\u0000f\u0000i\u0000n\u0000i\u0000s\u0000h\u0000e\u0000d\u0000A\u0000t\u0000\"\u0000:\u0000\"\u00002\u00000\u00002\u00006\u0000-\u00001\u00001\u0000-\u00002\u00000\u0000T\u00000\u00000\u0000:\u00004\u00005\u0000:\u00003\u00007\u0000.\u00006\u00005\u00005\u0000Z\u0000\"\u0000,\u0000\"\u0000c\u0000o\u0000m\u0000m\u0000a\u0000n\u0000d\u0000\"\u0000:\u0000[\u0000\"\u0000C\u0000:\u0000\\\u0000\\\u0000P\u0000r\u0000o\u0000g\u0000r\u0000a\u0000m\u0000 \u0000F\u0000i\u0000l\u0000e\u0000s\u0000\\\u0000\\\u0000n\u0000o\u0000d\u0000e\u0000j\u0000s\u0000\\\u0000\\\u0000n\u0000o\u0000d\u0000e\u0000.\u0000e\u0000x\u0000e\u0000\"\u0000,\u0000\"\u0000-\u0000-\u0000t\u0000e\u0000s\u0000t\u0000\"\u0000,\u0000\"\u0000-\u0000-\u0000t\u0000e\u0000s\u0000t\u0000-\u0000r\u0000e\u0000p\u0000o\u0000r\u0000t\u0000e\u0000r\u0000=\u0000t\u0000a\u0000p\u0000\"\u0000,\u0000\"\u0000-\u0000-\u0000t\u0000e\u0000s\u0000t\u0000-\u0000c\u0000o\u0000n\u0000c\u0000u\u0000r\u0000r\u0000e\u0000n\u0000c\u0000y\u0000=\u00001\u0000\"\u0000,\u0000\"\u0000s\u0000a\u0000n\u0000d\u0000b\u0000o\u0000x\u0000/\u0000c\u0000o\u0000n\u0000t\u0000e\u0000n\u0000t\u0000/\u0000b\u0000r\u0000o\u0000w\u0000s\u0000e\u0000r\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000,\u0000\"\u0000s\u0000a\u0000n\u0000d\u0000b\u0000o\u0000x\u0000/\u0000c\u0000o\u0000n\u0000t\u0000e\u0000n\u0000t\u0000/\u0000d\u0000r\u0000e\u0000s\u0000s\u0000i\u0000n\u0000g\u0000/\u0000c\u0000a\u0000t\u0000a\u0000l\u0000o\u0000g\u0000-\u0000a\u0000p\u0000i\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000,\u0000\"\u0000s\u0000a\u0000n\u0000d\u0000b\u0000o\u0000x\u0000/\u0000c\u0000o\u0000n\u0000t\u0000e\u0000n\u0000t\u0000/\u0000d\u0000r\u0000e\u0000s\u0000s\u0000i\u0000n\u0000g\u0000/\u0000d\u0000r\u0000e\u0000s\u0000s\u0000i\u0000n\u0000g\u0000.\u0000b\u0000r\u0000o\u0000w\u0000s\u0000e\u0000r\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000,\u0000\"\u0000s\u0000a\u0000n\u0000d\u0000b\u0000o\u0000x\u0000/\u0000c\u0000o\u0000n\u0000t\u0000e\u0000n\u0000t\u0000/\u0000d\u0000r\u0000e\u0000s\u0000s\u0000i\u0000n\u0000g\u0000/\u0000p\u0000l\u0000a\u0000c\u0000e\u0000m\u0000e\u0000n\u0000t\u0000-\u0000a\u0000p\u0000i\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000,\u0000\"\u0000s\u0000a\u0000n\u0000d\u0000b\u0000o\u0000x\u0000/\u0000c\u0000o\u0000n\u0000t\u0000e\u0000n\u0000t\u0000/\u0000h\u0000t\u0000t\u0000p\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000,\u0000\"\u0000s\u0000a\u0000n\u0000d\u0000b\u0000o\u0000x\u0000/\u0000c\u0000o\u0000n\u0000t\u0000e\u0000n\u0000t\u0000/\u0000r\u0000e\u0000p\u0000a\u0000i\u0000r\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000,\u0000\"\u0000s\u0000a\u0000n\u0000d\u0000b\u0000o\u0000x\u0000/\u0000c\u0000o\u0000n\u0000t\u0000e\u0000n\u0000t\u0000/\u0000r\u0000u\u0000n\u0000t\u0000i\u0000m\u0000e\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000,\u0000\"\u0000s\u0000a\u0000n\u0000d\u0000b\u0000o\u0000x\u0000/\u0000c\u0000o\u0000n\u0000t\u0000e\u0000n\u0000t\u0000/\u0000s\u0000t\u0000o\u0000r\u0000a\u0000g\u0000e\u0000.\u0000t\u0000e\u0000s\u0000t\u0000.\u0000c\u0000j\u0000s\u0000\"\u0000]\u0000,\u0000\"\u0000c\u0000w\u0000d\u0000\"\u0000:\u0000\"\u0000D\u0000:\u0000\\\u0000\\\u0000A\u0000R\u0000-\u0000P\u0000a\u0000r\u0000t\u0000y\u0000-\u0000H\u0000o\u0000r\u0000r\u0000o\u0000r\u0000\\\u0000\\\u0000g\u0000a\u0000m\u0000e\u0000p\u0000l\u0000a\u0000y\u0000-\u0000d\u0000e\u0000v\u0000\\\u0000\\\u0000m\u0000i\u0000n\u0000o\u0000t\u0000a\u0000u\u0000r\u0000-\u0000s\u0000c\u0000e\u0000n\u0000e\u0000\"\u0000,\u0000\"\u0000e\u0000x\u0000i\u0000t\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000p\u0000a\u0000s\u0000s\u0000\"\u0000:\u00001\u00000\u00000\u0000,\u0000\"\u0000f\u0000a\u0000i\u0000l\u0000\"\u0000:\u00000\u0000}\u0000\n\u0000\n\u0000"
+    }
+  },
+  "evidenceManifestShape": {
+    "type": "array",
+    "len": 156
+  },
+  "evidenceManifestCount": 156
+}

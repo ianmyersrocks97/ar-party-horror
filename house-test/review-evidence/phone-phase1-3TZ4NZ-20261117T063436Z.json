@@ -1,0 +1,114 @@
+{
+  "verifiedAtUtc": "2026-11-17T06:34:36.254992+00:00",
+  "room": "3TZ4NZ",
+  "apkVersion": 4,
+  "hostUrl": "http://192.168.0.7:3000",
+  "phase": "ended",
+  "anchorMapVersion": 5,
+  "acceptedCount": 5,
+  "anchorTypes": [
+    "corner",
+    "door",
+    "mirror",
+    "vent",
+    "window"
+  ],
+  "allStopRecorded": true,
+  "stopEvents": [
+    {
+      "seq": 12,
+      "type": "all_stop",
+      "timestamp": 1794897088441,
+      "reason": "Player pressed ALL STOP"
+    }
+  ],
+  "auditEvents": [
+    {
+      "seq": 1,
+      "type": "room_created",
+      "timestamp": 1794896347543
+    },
+    {
+      "seq": 2,
+      "type": "player_joined",
+      "timestamp": 1794896607451
+    },
+    {
+      "seq": 3,
+      "type": "player_ready",
+      "timestamp": 1794896607452
+    },
+    {
+      "seq": 4,
+      "type": "phase_changed",
+      "timestamp": 1794896607452,
+      "from": "lobby",
+      "to": "scan"
+    },
+    {
+      "seq": 5,
+      "type": "player_left",
+      "timestamp": 1794896607454
+    },
+    {
+      "seq": 6,
+      "type": "anchor_map_update",
+      "timestamp": 1794896757255
+    },
+    {
+      "seq": 7,
+      "type": "anchor_map_update",
+      "timestamp": 1794896777384
+    },
+    {
+      "seq": 8,
+      "type": "anchor_map_update",
+      "timestamp": 1794896827896
+    },
+    {
+      "seq": 9,
+      "type": "anchor_map_update",
+      "timestamp": 1794896861790
+    },
+    {
+      "seq": 10,
+      "type": "anchor_map_update",
+      "timestamp": 1794896927494
+    },
+    {
+      "seq": 11,
+      "type": "phase_changed",
+      "timestamp": 1794896931168,
+      "from": "scan",
+      "to": "play"
+    },
+    {
+      "seq": 12,
+      "type": "all_stop",
+      "timestamp": 1794897088441,
+      "reason": "Player pressed ALL STOP"
+    },
+    {
+      "seq": 13,
+      "type": "player_left",
+      "timestamp": 1794897145177
+    }
+  ],
+  "hostHealth": {
+    "httpStatus": 200,
+    "body": {
+      "status": "ok",
+      "timestamp": 1794897276253
+    }
+  },
+  "checks": {
+    "fiveRequiredTypes": true,
+    "playTransitionRecorded": true,
+    "allStopRecorded": true,
+    "phaseEnded": true,
+    "hostHealthy": true
+  },
+  "phoneEvidence": "Ian reported done after tagging/locking, then done after instructed ALL STOP; phone marker clearance was not directly observed.",
+  "scope": "Native Phase 1 host-phone create, ready guest, scan/tag, play and stop. Guest is a protocol test client. Shared physical coordinates, multi-phone alignment and Minotaur gameplay were not tested.",
+  "pass": true
+}

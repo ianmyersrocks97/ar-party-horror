@@ -1,0 +1,94 @@
+{
+  "recordedAt": "2026-11-15T13:09:41.324Z",
+  "workspace": "D:/AR-Party-Horror",
+  "branch": "master",
+  "head": "4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76",
+  "previous": {
+    "taskId": "node:delegated-task:command%3Amcp%3A8959f953-dda0-4528-8934-0ca4969513f4%3Adelegate-task%3Ahaunt-minotaur-scene-lightning-medium-20261115-r1",
+    "terminalStatus": "completed",
+    "activeRunId": null,
+    "accepted": false,
+    "cancellation": "Not needed: completed/no active run before replacement."
+  },
+  "findings": [
+    "Wrong-directory writes in minotaur/ and coach-live/tests/ despite minotaur-scene ownership.",
+    "Actual require fails MODULE_NOT_FOUND ws.",
+    "Fake echo server, recursive controls HTML, missing module wiring and base64 placeholders; no acceptedGLBrender.",
+    "Browser test hosts separate mock page; result labels timeout exit0 and uses future timestamp.",
+    "Tool evidence shows PowerShell5.1 shell syntax errors followed by implementation drift; inherited runtime D:/ remains explicit."
+  ],
+  "recovery": {
+    "quarantine": "scene-recovery-20261115/rejected/",
+    "moveHashes": "scene-recovery-20261115/quarantine.json",
+    "qualifiedSourceBackup": "scene-recovery-20261115/qualified-baseline/",
+    "restoredReadmeSHA256": "68a17d2dbc721f76e99c1ab87b37d74430cafa95a770d347d0cf7ef42cf0253f",
+    "protectedBaseline": "scene-recovery-20261115/baseline.json",
+    "protectedFiles": 36,
+    "protectedMismatches": 0,
+    "leftoverMatchingWorkerProcesses": 0
+  },
+  "parentPreparation": {
+    "files": [
+      "minotaur-scene/server.cjs",
+      "minotaur-scene/index.html",
+      "minotaur-scene/bridge.test.cjs",
+      "minotaur-scene/PREPARED.md"
+    ],
+    "tests": 4,
+    "passed": 4,
+    "failed": 0,
+    "exitCode": 0,
+    "rawOutput": "minotaur-scene/bridge.tap",
+    "scope": "Actual loopback bridge, byte-identical qualified controls, real asset routes, authoritative wire delivery/STOP, bounded queue, static allowlist and full cleanup. No rendered scene yet."
+  },
+  "routing": {
+    "hooksRoute": "tester0.95",
+    "hooksModelRoute": "sonnet0.872",
+    "capabilities": "Refreshed after actual implementation failure; NVIDIA Nemotron3Ultra variants none/medium/high available.",
+    "previousModel": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+    "previousVariant": "medium",
+    "chosenModel": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+    "chosenVariant": "high",
+    "reason": "Authorized NVIDIA coding route; different model+supported reasoning after unusable terminal output, narrower prepared scope."
+  },
+  "next": {
+    "taskId": "node:delegated-task:command%3Amcp%3A8959f953-dda0-4528-8934-0ca4969513f4%3Adelegate-task%3Ahaunt-scene-renderer-ultra-high-prepared-20261115-r2",
+    "childThreadId": "thread:delegated-task:command%3Amcp%3A8959f953-dda0-4528-8934-0ca4969513f4%3Adelegate-task%3Ahaunt-scene-renderer-ultra-high-prepared-20261115-r2",
+    "link": "[Nemotron Ultra high: implement prepared scene renderer](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3A8959f953-dda0-4528-8934-0ca4969513f4%3Adelegate-task%3Ahaunt-scene-renderer-ultra-high-prepared-20261115-r2)",
+    "childRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A8959f953-dda0-4528-8934-0ca4969513f4%253Adelegate-task%253Ahaunt-scene-renderer-ultra-high-prepared-20261115-r2:ordinal:1",
+    "childNodeId": "node:delegated-task:command%3Amcp%3A8959f953-dda0-4528-8934-0ca4969513f4%3Adelegate-task%3Ahaunt-scene-renderer-ultra-high-prepared-20261115-r2",
+    "status": "running",
+    "workState": "working",
+    "hasPendingChildRuns": false,
+    "latestTerminalRunId": null,
+    "latestTerminalStatus": null,
+    "latestTerminalSummary": null,
+    "latestTerminalResultContextTransferId": null,
+    "providerInstanceId": "opencode",
+    "model": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+    "executedModel": null,
+    "options": [
+      {
+        "id": "agent",
+        "value": "build"
+      },
+      {
+        "id": "variant",
+        "value": "high"
+      }
+    ],
+    "summary": null,
+    "resultContextTransferId": null,
+    "hasPendingQuestion": false,
+    "pendingApproval": null,
+    "waitTimedOut": false,
+    "next": "Completion wakes this thread, so end your turn. Do not wait on it or poll it."
+  },
+  "ownership": "Worker only scene.mjs, scene.browser.test.cjs and named own result/log/docs under gameplay-dev/minotaur-scene. Parent prepared/protected sources read-only.",
+  "capacity": {
+    "activeCodingWorkers": 1,
+    "maxCodingWorkers": 2
+  },
+  "monitoring": "No polling/new schedule. One-time30minute check already fulfilled; completion wakes parent.",
+  "remaining": "Scene unaccepted until actual render and gameplay/browser evidence. No Unity or physical phone qualification; no production release."
+}

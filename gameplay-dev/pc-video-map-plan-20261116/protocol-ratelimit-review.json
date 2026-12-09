@@ -1,0 +1,7 @@
+{
+  "registerSocketHandlers": "undefined",
+  "getPartyActor": "undefined",
+  "setPartyActor": "undefined",
+  "incrementPartyGeneration": "undefined",
+  "triggerPartyAllStop": "function"
+}

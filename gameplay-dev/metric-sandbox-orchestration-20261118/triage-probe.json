@@ -1,0 +1,23 @@
+{
+  "visualDescriptors": 9,
+  "renderedByCurrentTypeFilter": [
+    "floor"
+  ],
+  "skipped": [
+    "north-west",
+    "north-east",
+    "south-west",
+    "south-east",
+    "west",
+    "east",
+    "table",
+    "cabinet"
+  ],
+  "missingMapping": {
+    "name": "TypeError",
+    "code": null,
+    "message": "Cannot read properties of undefined (reading '0')"
+  },
+  "unknownRole": "ACCEPTED",
+  "rebound": "Route corner-a → hall lacks actor clearance"
+}

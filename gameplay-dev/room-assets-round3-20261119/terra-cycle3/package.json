@@ -1,0 +1,10 @@
+{
+  "at": "2026-11-20T02:51:13.403716+00:00",
+  "seal": "terra-cycle3",
+  "testSource": "terra-cycle3-isolated-gate",
+  "sourceFiles": 17,
+  "evidenceFiles": 86,
+  "pass": 233,
+  "fail": 0,
+  "limitations": "Source/test evidence only; Grok review, independent Sol acceptance and root integration pending. No persistent activation or physical-device qualification."
+}

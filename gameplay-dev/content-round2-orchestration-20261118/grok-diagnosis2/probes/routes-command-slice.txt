@@ -1,0 +1,5 @@
+m[2]==='command'&&req.method==='POST'){const input=await body(req),credential=entry.tokens.get(req.headers.authorization?.replace(/^Bearer /,'')),actor=credential?.actor;if(manager.closed)throw Error('Server closing');if(!actor||input.actor!==actor||Number(req.headers['x-connection-epoch'])!==credential.epoch)throw Object.assign(Error('Participant authentication failed'),{status:401});credential.lastSeen=Date.now();const state=entry.runtime.command(input);send(res,200,state);return true;}}
+    return false;
+  }catch(e){send(res,e.status||((e.code==='CONFLICT')?409:400),{error:e.message,code:e.code||'INVALID'});return true;}
+}
+module.exports={handle,createManager,pruneRuns,MAX_RUNS,MAX_RUN_AGE_MS};

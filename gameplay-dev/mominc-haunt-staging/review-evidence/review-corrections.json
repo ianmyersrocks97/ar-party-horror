@@ -1,0 +1,25 @@
+{
+  "worker": "opencode/nemotron-3.5-lightning-free medium",
+  "workerReportAcceptedAsEvidence": false,
+  "reasons": [
+    "Original native download element was a button with href, which cannot download. Changed to a real anchor and tested by clicking in Chromium.",
+    "Original displayed checksum had an inserted space; corrected to the actual full SHA256.",
+    "Original result timestamp was June 15 despite this November 15 run; replaced by separately generated actual-time parent evidence.",
+    "Original report did not verify actual APK disk bytes; parent checked source, staged copy, and browser-downloaded bytes.",
+    "Original canonical URL was only prose; added a canonical link.",
+    "Original skip-link CSS targeted an element rather than its class; corrected focus styles.",
+    "Original muted text contrast and unwrapped checksum were inadequate; corrected and checked at 320px, 390px and 1280px.",
+    "Removed unsupported camera streaming claim and copied implementation instructions from public prose."
+  ],
+  "acceptanceEvidence": "parent-verification.json: eight checks passed; physical phone test false",
+  "manifestGeneration": "Original tools/gen_game_packs.py executed successfully; generated Git blobs unchanged, included in staging review.",
+  "existingWebsiteTests": "node --test tools/check_game_loading.test.mjs: 25 passed, zero failed",
+  "publishedCommit": "6337cc5b003de99d419eb65e5e6c6a9b2ee2814a",
+  "publishedFiles": [
+    "download/haunt/index.html",
+    "download/haunt/release.json",
+    "download/haunt/haunt-v4.apk",
+    "download/haunt/haunt-v4.apk.sha256"
+  ],
+  "scope": "Native Phase1 development APK; Minotaur native integration and physical house qualification pending"
+}

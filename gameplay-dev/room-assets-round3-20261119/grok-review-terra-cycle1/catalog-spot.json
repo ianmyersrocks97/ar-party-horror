@@ -1,0 +1,336 @@
+{
+  "schemaVersion": "haunt-local-catalog/1",
+  "counts": {
+    "readyGlb": 646,
+    "requiresConversion": 1,
+    "quarantined": 0
+  },
+  "entries": 647,
+  "readiness": {
+    "ready-local": 646,
+    "requires-conversion": 1
+  },
+  "robotCount": 37,
+  "robots": [
+    {
+      "id": "sha256:69a8f9d67e5ec9efe404c14c72aedd207c65303f5f7d61a14e521bf3223e21c6",
+      "name": "3d+robot+model",
+      "bytes": 59906332,
+      "activeBytes": 94633308,
+      "readiness": "ready-local",
+      "sha256": "69a8f9d67e5ec9efe404c14c72aedd207c65303f5f7d61a14e521bf3223e21c6"
+    },
+    {
+      "id": "sha256:9aa3e4e96eb4291f8e79d977ae40649c6a48a837c775456ccd3535177c44a198",
+      "name": "camera robot 3d model (1)",
+      "bytes": 180996,
+      "activeBytes": 347652,
+      "readiness": "ready-local",
+      "sha256": "9aa3e4e96eb4291f8e79d977ae40649c6a48a837c775456ccd3535177c44a198"
+    },
+    {
+      "id": "sha256:b7ca41e10a0c3dbdbd57373132bd9dd94cdf4289cc0af548a0cd286c3bbea15c",
+      "name": "camera robot 3d model",
+      "bytes": 158812,
+      "activeBytes": 300188,
+      "readiness": "ready-local",
+      "sha256": "b7ca41e10a0c3dbdbd57373132bd9dd94cdf4289cc0af548a0cd286c3bbea15c"
+    },
+    {
+      "id": "sha256:9b0a91b19e00547383701b4ed0ff7c369f39cc71bdfe91518b248383a6f84a39",
+      "name": "clay-style+robot+3d+model",
+      "bytes": 3028588,
+      "activeBytes": 93953683,
+      "readiness": "ready-local",
+      "sha256": "9b0a91b19e00547383701b4ed0ff7c369f39cc71bdfe91518b248383a6f84a39"
+    },
+    {
+      "id": "sha256:da0a39f8845feff759980d2ec3ceadf011cad4d162d4cf7350b275079623bbf4",
+      "name": "cracked robot 3d model",
+      "bytes": 178896,
+      "activeBytes": 339280,
+      "readiness": "ready-local",
+      "sha256": "da0a39f8845feff759980d2ec3ceadf011cad4d162d4cf7350b275079623bbf4"
+    },
+    {
+      "id": "sha256:bf962084e721041fcec19210b65016d62b0be1e67d1a5f88184237f17c643049",
+      "name": "cute+robot+3d+model",
+      "bytes": 10517372,
+      "activeBytes": 84566633,
+      "readiness": "ready-local",
+      "sha256": "bf962084e721041fcec19210b65016d62b0be1e67d1a5f88184237f17c643049"
+    },
+    {
+      "id": "sha256:8c8c28986fd973ad9ec28f8ae736af4113bb51049f05580de11527311044c862",
+      "name": "four-legged+robot+3d+model",
+      "bytes": 10172612,
+      "activeBytes": 84133489,
+      "readiness": "ready-local",
+      "sha256": "8c8c28986fd973ad9ec28f8ae736af4113bb51049f05580de11527311044c862"
+    },
+    {
+      "id": "sha256:14b1eaa6f45de083e7015161f8affd9b87892944e5d0cc3c9daa390e58f8abc1",
+      "name": "futuristic+spherical+robot+3d+model",
+      "bytes": 10311200,
+      "activeBytes": 84127213,
+      "readiness": "ready-local",
+      "sha256": "14b1eaa6f45de083e7015161f8affd9b87892944e5d0cc3c9daa390e58f8abc1"
+    },
+    {
+      "id": "sha256:1201afc40a9491cd32a2cceffcabde48ffbde1e2080172fc3144b3e5774e9fb3",
+      "name": "geometric+robot+3d+model (1)",
+      "bytes": 10315964,
+      "activeBytes": 38596406,
+      "readiness": "ready-local",
+      "sha256": "1201afc40a9491cd32a2cceffcabde48ffbde1e2080172fc3144b3e5774e9fb3"
+    },
+    {
+      "id": "sha256:bcc7be52b22070518f20e1de98e93e44203ff2ae9bba43b00fd183062ae0b626",
+      "name": "geometric+robot+3d+model",
+      "bytes": 8320792,
+      "activeBytes": 14232408,
+      "readiness": "ready-local",
+      "sha256": "bcc7be52b22070518f20e1de98e93e44203ff2ae9bba43b00fd183062ae0b626"
+    },
+    {
+      "id": "sha256:8f33fa6c491cde34c01656ce90325ff7c8e164e70ee676cc104e472aa1eeaaaf",
+      "name": "humanoid robot 3d model",
+      "bytes": 169332,
+      "activeBytes": 318964,
+      "readiness": "ready-local",
+      "sha256": "8f33fa6c491cde34c01656ce90325ff7c8e164e70ee676cc104e472aa1eeaaaf"
+    },
+    {
+      "id": "sha256:95c432c7d13a8dc52f02f72179a8c2932faac7fc94e6c2cab45b27ca0dcdc1b7",
+      "name": "humanoid+robot+3d+model (1)",
+      "bytes": 8151500,
+      "activeBytes": 13871884,
+      "readiness": "ready-local",
+      "sha256": "95c432c7d13a8dc52f02f72179a8c2932faac7fc94e6c2cab45b27ca0dcdc1b7"
+    },
+    {
+      "id": "sha256:0cc3bdf1d52d45f0cfcb62ef6291f8b19c5128473a4a67f3d6416f32e404d11d",
+      "name": "humanoid+robot+3d+model",
+      "bytes": 10188500,
+      "activeBytes": 83994209,
+      "readiness": "ready-local",
+      "sha256": "0cc3bdf1d52d45f0cfcb62ef6291f8b19c5128473a4a67f3d6416f32e404d11d"
+    },
+    {
+      "id": "sha256:20a0388d8aba73a29c2c78d7b78c3285f0e706c7a775a7c1b6862a3598c8d42e",
+      "name": "low+poly+robot+3d+model",
+      "bytes": 53575524,
+      "activeBytes": 93218692,
+      "readiness": "ready-local",
+      "sha256": "20a0388d8aba73a29c2c78d7b78c3285f0e706c7a775a7c1b6862a3598c8d42e"
+    },
+    {
+      "id": "sha256:96ed4b7655a4b2c9cf9432846fffa706b38c5143c98bb7c9bd03e7b9b3741552",
+      "name": "low-poly humanoid robot 3d model",
+      "bytes": 177480,
+      "activeBytes": 335176,
+      "readiness": "ready-local",
+      "sha256": "96ed4b7655a4b2c9cf9432846fffa706b38c5143c98bb7c9bd03e7b9b3741552"
+    },
+    {
+      "id": "sha256:0bc36945e8d2b460d5639d693828b52039e94cf82e90da505cf14de12c1ed5ac",
+      "name": "mini+robot+3d+model",
+      "bytes": 53535544,
+      "activeBytes": 92958968,
+      "readiness": "ready-local",
+      "sha256": "0bc36945e8d2b460d5639d693828b52039e94cf82e90da505cf14de12c1ed5ac"
+    },
+    {
+      "id": "sha256:ad5d3f1e120a7244f5ef68025a2d1e2164c40c808f288200fcc85351916bb51c",
+      "name": "mushroom+robot+3d+model",
+      "bytes": 52660268,
+      "activeBytes": 90941420,
+      "readiness": "ready-local",
+      "sha256": "ad5d3f1e120a7244f5ef68025a2d1e2164c40c808f288200fcc85351916bb51c"
+    },
+    {
+      "id": "sha256:872de8ec39405f315f4b4af05e9e19ec289bffa667e287982090d73296ff7a41",
+      "name": "pyramid+nutrition+robot+3d+model",
+      "bytes": 10581492,
+      "activeBytes": 33427880,
+      "readiness": "ready-local",
+      "sha256": "872de8ec39405f315f4b4af05e9e19ec289bffa667e287982090d73296ff7a41"
+    },
+    {
+      "id": "sha256:a2e3636e0e40d36182abb724b1bfa4d8a17ebb7487ccdc31a82a0b634977cb09",
+      "name": "quadruped+robot+3d+model (1)",
+      "bytes": 8164968,
+      "activeBytes": 13845352,
+      "readiness": "ready-local",
+      "sha256": "a2e3636e0e40d36182abb724b1bfa4d8a17ebb7487ccdc31a82a0b634977cb09"
+    },
+    {
+      "id": "sha256:3b56762bc88ec25040089972b2121697ae1968fa4aed23008d0ac909f29d971f",
+      "name": "quadruped+robot+3d+model",
+      "bytes": 10102088,
+      "activeBytes": 83927221,
+      "readiness": "ready-local",
+      "sha256": "3b56762bc88ec25040089972b2121697ae1968fa4aed23008d0ac909f29d971f"
+    },
+    {
+      "id": "sha256:d878a3b20b187a21ffbe99796052a4da070bdd386b56757a4ca4a8ed458096f5",
+      "name": "ramen cup robot 3d model",
+      "bytes": 191772,
+      "activeBytes": 366396,
+      "readiness": "ready-local",
+      "sha256": "d878a3b20b187a21ffbe99796052a4da070bdd386b56757a4ca4a8ed458096f5"
+    },
+    {
+      "id": "sha256:c2df60d2db6cd75b9b8261b0e4f15c104d7b21080340d9c5660d822a63ec3ed8",
+      "name": "robot+3d+model (1)",
+      "bytes": 8323940,
+      "activeBytes": 14225092,
+      "readiness": "ready-local",
+      "sha256": "c2df60d2db6cd75b9b8261b0e4f15c104d7b21080340d9c5660d822a63ec3ed8"
+    },
+    {
+      "id": "sha256:03e2dd31e87da29b7edd86972e0e184424ad527aa6b9045cd26ecc221ac0f2cf",
+      "name": "robot+3d+model (2)",
+      "bytes": 1309384,
+      "activeBytes": 24266498,
+      "readiness": "ready-local",
+      "sha256": "03e2dd31e87da29b7edd86972e0e184424ad527aa6b9045cd26ecc221ac0f2cf"
+    },
+    {
+      "id": "sha256:6f97d7a733bed029c5f426a5dfd1162856b89e618ae44fb28ca92dcf26c7cde2",
+      "name": "robot+3d+model (3)",
+      "bytes": 59357204,
+      "activeBytes": 94095444,
+      "readiness": "ready-local",
+      "sha256": "6f97d7a733bed029c5f426a5dfd1162856b89e618ae44fb28ca92dcf26c7cde2"
+    },
+    {
+      "id": "sha256:e071276d7a74f1166d63f7c1138527b5b4b3efe273402ea04530a5f8d808316c",
+      "name": "robot+3d+model (4)",
+      "bytes": 17170980,
+      "activeBytes": 384839198,
+      "readiness": "ready-local",
+      "sha256": "e071276d7a74f1166d63f7c1138527b5b4b3efe273402ea04530a5f8d808316c"
+    },
+    {
+      "id": "sha256:e2e6654560dd7fcb93657f2e06737a2f8db99becdb2ca89f90b1102462a3fceb",
+      "name": "robot+3d+model",
+      "bytes": 8232072,
+      "activeBytes": 14031784,
+      "readiness": "ready-local",
+      "sha256": "e2e6654560dd7fcb93657f2e06737a2f8db99becdb2ca89f90b1102462a3fceb"
+    },
+    {
+      "id": "sha256:5878caac2059bb664182636d0abf8e68a226512e56a783080157c9b80976ff11",
+      "name": "robot+character+3d+model",
+      "bytes": 51883308,
+      "activeBytes": 89990572,
+      "readiness": "ready-local",
+      "sha256": "5878caac2059bb664182636d0abf8e68a226512e56a783080157c9b80976ff11"
+    },
+    {
+      "id": "sha256:dff54df8e950ab19f7e3acb86e71d3fdbf8eb5843477de26abfdf6426ada0864",
+      "name": "robot+creature+3d+model",
+      "bytes": 15543136,
+      "activeBytes": 383563930,
+      "readiness": "ready-local",
+      "sha256": "dff54df8e950ab19f7e3acb86e71d3fdbf8eb5843477de26abfdf6426ada0864"
+    },
+    {
+      "id": "sha256:25211fa47bad48979815dd192d11947a10046245d237fc786057d770b676b296",
+      "name": "robotic humanoid 3d model (1)",
+      "bytes": 162904,
+      "activeBytes": 307352,
+      "readiness": "ready-local",
+      "sha256": "25211fa47bad48979815dd192d11947a10046245d237fc786057d770b676b296"
+    },
+    {
+      "id": "sha256:0497f983e841af78f6ea4125991890a94c81be893b0f0c0787374f243d624ef3",
+      "name": "robotic humanoid 3d model",
+      "bytes": 162904,
+      "activeBytes": 307352,
+      "readiness": "ready-local",
+      "sha256": "0497f983e841af78f6ea4125991890a94c81be893b0f0c0787374f243d624ef3"
+    },
+    {
+      "id": "sha256:45bf66ea7b0bcfc6f58d47e8ca2ce748adb30f9fada231f900f481b16b05684b",
+      "name": "robotic+dog+3d+model",
+      "bytes": 8078472,
+      "activeBytes": 13693544,
+      "readiness": "ready-local",
+      "sha256": "45bf66ea7b0bcfc6f58d47e8ca2ce748adb30f9fada231f900f481b16b05684b"
+    },
+    {
+      "id": "sha256:4034dbfa443ca20c3006d3e8d44c3b5992247e9d39e3ece7ec51c48774065941",
+      "name": "robotic+figure+3d+model",
+      "bytes": 8425120,
+      "activeBytes": 14424192,
+      "readiness": "ready-local",
+      "sha256": "4034dbfa443ca20c3006d3e8d44c3b5992247e9d39e3ece7ec51c48774065941"
+    },
+    {
+      "id": "sha256:ce0ae6c85f9ce506b2e84cd2ac94de762953e2c6120413ecd46a19c290d5197d",
+      "name": "spherical+robot+3d+model (1)",
+      "bytes": 9828568,
+      "activeBytes": 83384549,
+      "readiness": "ready-local",
+      "sha256": "ce0ae6c85f9ce506b2e84cd2ac94de762953e2c6120413ecd46a19c290d5197d"
+    },
+    {
+      "id": "sha256:4746e16ca25cf5bd8505a64bd9d86fb45b6a945ffe828768b476a36f31686226",
+      "name": "spherical+robot+3d+model",
+      "bytes": 10051224,
+      "activeBytes": 83667557,
+      "readiness": "ready-local",
+      "sha256": "4746e16ca25cf5bd8505a64bd9d86fb45b6a945ffe828768b476a36f31686226"
+    },
+    {
+      "id": "sha256:338e723e7f668de0e720a3fa95d08e32aadd7b5133a3fa33ef7b3f479b38a698",
+      "name": "white+horned+robot+3d+model",
+      "bytes": 7952848,
+      "activeBytes": 13553040,
+      "readiness": "ready-local",
+      "sha256": "338e723e7f668de0e720a3fa95d08e32aadd7b5133a3fa33ef7b3f479b38a698"
+    },
+    {
+      "id": "sha256:b0ea6e1cf6d19510e5ce1af58a20caea9dc2813cd743f09a9ee3c4ced0faf713",
+      "name": "wooden+four-legged+robot+3d+model",
+      "bytes": 9824288,
+      "activeBytes": 83477677,
+      "readiness": "ready-local",
+      "sha256": "b0ea6e1cf6d19510e5ce1af58a20caea9dc2813cd743f09a9ee3c4ced0faf713"
+    },
+    {
+      "id": "sha256:bd445185dfbdf90d3d68c4e8b2002fd8ae41d2125b7f6a1dfa241bc9e61a36d1",
+      "name": "wooden+robot+3d+model",
+      "bytes": 9920260,
+      "activeBytes": 83683249,
+      "readiness": "ready-local",
+      "sha256": "bd445185dfbdf90d3d68c4e8b2002fd8ae41d2125b7f6a1dfa241bc9e61a36d1"
+    }
+  ],
+  "largest": {
+    "id": "sha256:a34454bf5bdbf233c33bf6fde622022bc2d2b13ee841b82585148010231d6e9b",
+    "name": "ice+block+3d+model",
+    "bytes": 67289824,
+    "activeBytes": 109910688,
+    "readiness": "ready-local"
+  },
+  "bytesOver32MiB": 40,
+  "bytesOver96MiB": 0,
+  "readyLocalActiveOver96MiB": 6,
+  "gateLogChars": 1694,
+  "gateLogHead": "{\"name\":\"engine\",\"startedAt\":\"2026-11-20T01:30:27.842Z\",\"finishedAt\":\"2026-11-20T01:31:28.819Z\",\"command\":[\"C:\\\\Program Files\\\\nodejs\\\\node.exe\",\"qualify.cjs\"],\"cwd\":\"D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur\",\"exit\":0,\"pass\":52,\"fail\":0}\r\n{\"name\":\"scene\",\"startedAt\":\"2026-11-20T01:31:28.821Z\",\"finishedAt\":\"2026-11-20T01:31:58.475Z\",\"command\":[\"C:\\\\Program Files\\\\nodejs\\\\node.exe\",\"--test\",\"--test-reporter=tap\",\"--test-concurrency=1\",\"bridge.test.cjs\",\"scene.browser.test.cjs\"],\"cwd\":\"D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\",\"exit\":0,\"pass\":14,\"fail\":0}\r\n{\"name\":\"prior-sandbox\",\"startedAt\":\"2026-11-20T01:31:58.475Z\",\"finishedAt\":\"2026-11-20T01:32:33.540Z\",\"command\":[\"C:\\\\Program Files\\\\nodejs\\\\node.exe\",\"--test\",\"--test-reporter=tap\",\"--test-concurrency=1\",\"sandbox/browser.test.cjs\",\"sandbox/contract.test.cjs\",\"sandbox/http.test.cjs\",\"sandbox/portability.test.cjs\",\"sandbox/storage.test.cjs\",\"sandbox/terra-cycle1.test.cjs\"],\"cwd\":\"D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\",\"exit\":0,\"pass\":21,\"fail\":0}\r\n{\"name\":\"content\",\"startedAt\":\"2026-11-20T01:32:33.541Z\",\"finishedAt\":\"2026-11-20T01:37:17.356Z\",\"command\":[\"C:\\\\Program Files\\\\nodejs\\\\node.exe\",\"--test\",\"--test-reporter=tap\",\"--test-concurrency=1\",\"sandbox/content/browser.test.cjs\",\"sandbox/content/dressing/catalog-api.test.cjs\",\"sandbox/content/dressing/dressing.browser.test.cjs\",\"sandbox/content/dressing/placement-api.test.cjs\",\"sandbox/content/dressing/scheduler.test.cjs\",\"sandbox/content/http.test.cjs\",\"sandbox/content/repair.test.cjs\",\"sandbox/content/runtime.test.cjs\",\"sandbox/content/storage.test.cjs\"],\"cwd\":\"D:\\\\AR-Party-Horror\\\\gameplay-dev\\\\minotaur-scene\",\"exit\":0,\"pass\":140,\"fail\":0}\r\n",
+  "reviewAsserts": [
+    {
+      "line": 58,
+      "hasBlockedPhrase": false,
+      "snippet": "Reviewed against room rev 1'));"
+    },
+    {
+      "line": 151,
+      "hasBlockedPhrase": false,
+      "snippet": "Reviewed against room rev 1.'));const [response]=await Promise.all([p.waitForResponse(r=>r.url().endsWith('/api/dressing')&&r.request().method()==='PUT'),p.locator('#dressingSave')"
+    }
+  ]
+}

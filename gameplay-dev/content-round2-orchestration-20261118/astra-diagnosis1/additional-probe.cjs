@@ -1,0 +1,25 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const base='D:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content';
+const {ContentRuntime}=require(base+'/runtime.cjs'),S=require(base+'/storage.cjs'),{layouts}=require(base+'/../contract.cjs');
+const {createSceneServer}=require(base+'/../../server.cjs'),routes=require(base+'/routes.cjs');
+const {chromium}=require('D:/coach-live/node_modules/playwright');
+function rig(){let now=100;const r=new ContentRuntime({room:layouts[0],layout:S.fixture(layouts[0]),now:()=>now});r.join('a');r.join('b');r.start('a');r.state.players.a.nodeRole='mouth';return {r,time:n=>now=n};}
+(async()=>{const out={};
+ let {r,time}=rig();r.begin('a','vent');time(3100);r.renew('a');out.lateRenewWithoutIntermediateTick={progress:r.state.objective.progress,leaseGapMs:3000};
+ ({r,time}=rig());r.begin('a','vent');r.release('a');r.begin('a','vent');r.command({commandId:'late-release-for-previous-input',actor:'a',generation:1,type:'release',payload:{holdId:'old'}});out.staleReleaseCancelsRetry=!r.state.objective.holds.a;
+ ({r,time}=rig());const before=r.state.players.a.health;r.command({commandId:'extra',actor:'a',generation:1,type:'damage',payload:{kind:'health',amount:20,unexpected:true}});out.extraPayloadAccepted=r.state.players.a.health===before-20;
+ const malformed=r.command({actor:'a',generation:1,type:'damage',payload:{kind:'health',amount:20}});out.missingCommandIdReturnsSuccess=!!malformed;
+ const layout=S.fixture(layouts[0]);layout.unexpected='accepted';out.extraLayoutRootAccepted=!!S.validate(layout,layouts[0]);
+ const root=fs.mkdtempSync(path.join(__dirname,'ephemeral-additional-')),server=createSceneServer({port:0,sandboxDataRoot:root});let browser;
+ try{const {port}=await server.whenReady,origin=`http://127.0.0.1:${port}`,api='/sandbox/content/api';const call=async(p,body,token)=>{const res=await fetch(origin+api+p,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});return {status:res.status,j:await res.json()};};
+ const run=(await call('/run',{roomId:'minotaur-room-b'})).j;const a=(await call(`/run/${run.id}/join`,{name:'A'})).j,b=(await call(`/run/${run.id}/join`,{name:'B'})).j;await call(`/run/${run.id}/command`,{commandId:'start',actor:a.actor,generation:1,type:'start',payload:{}},a.token);
+ const entry=routes.runs.get(run.id),beforeTokens=entry.tokens.size;const failStatuses=[];for(let n=0;n<3;n++)failStatuses.push((await call(`/run/${run.id}/join`,{name:'fail'})).status);out.failedJoinTokens={before:beforeTokens,after:entry.tokens.size,statuses:failStatuses};
+ browser=await chromium.launch({headless:true});const page=await browser.newPage(),pageErrors=[];page.on('pageerror',e=>pageErrors.push(e.message));await page.goto(origin+`/sandbox/content?run=${run.id}`);await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('RUNNING'));out.shareUrlRoomMismatch=await page.evaluate(()=>({authoritative:document.querySelector('#status').textContent,rendered:window.__contentDebug.getRoom().roomId,frame:window.__contentDebug.getRoom().frameId}));
+ const page2=await browser.newPage();await page2.goto(origin+'/sandbox/content');await page2.waitForFunction(()=>document.querySelector('#status').textContent.includes('READY'));await page2.locator('#join').click();await page2.waitForFunction(()=>JSON.parse(document.querySelector('#state').textContent).players.length===1);const ownRun=new URL(page2.url()).searchParams.get('run'),ownEntry=routes.runs.get(ownRun),ownActor=Object.keys(ownEntry.runtime.state.players)[0];await page2.close();out.closedPageStillConnected=ownEntry.runtime.state.players[ownActor].connected;
+ const oldPoint=await page.evaluate(()=>window.__contentDebug.getMarkers().find(m=>m.id==='r2-d209-01').position);await page.locator('#editItem').selectOption('r2-d209-01');await page.locator('#editRole').selectOption('mouth');await page.locator('#x').fill('0');await page.locator('#y').fill('.15');await page.locator('#z').fill('.25');await page.locator('#apply').click();out.runningAuthorChange={before:oldPoint,after:await page.evaluate(()=>window.__contentDebug.getMarkers().find(m=>m.id==='r2-d209-01').position),runtimeNode:entry.runtime.state.items['r2-d209-01'].nodeRole};
+ const beforeInvalid=await page.evaluate(()=>window.__contentDebug.getLayout().instances[0].offsetMeters);await page.locator('#y').fill('-1');await page.locator('#apply').click();out.rejectedApplyMutatesDraft={before:beforeInvalid,after:await page.evaluate(()=>window.__contentDebug.getLayout().instances[0].offsetMeters),feedback:await page.locator('#feedback').textContent()};
+ out.pageErrors=pageErrors;
+ }finally{if(browser)await browser.close();await server.close();out.managerEntriesAfterServerClose=routes.runs.size;fs.rmSync(root,{recursive:true,force:true});}
+ fs.writeFileSync(path.join(__dirname,'additional-results.json'),JSON.stringify(out,null,2));console.log(JSON.stringify(out,null,2));
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,0 +1,88 @@
+{
+  "schema": "haunt-build/terra-therapist-review/1",
+  "verdict": "CHANGES_REQUESTED",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "9f66ad825ebefaf6e9d3cb397d92e442134805b0",
+  "scope": "Independent isolated P51 T1/T2 module, synthetic registered lifecycle reporters; no live campaign consumer acceptance.",
+  "execution": {
+    "command": "node --test --test-concurrency=1 --test-reporter=tap gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.test.cjs ops/haunt-build/reviews/terra-therapist-probe.cjs",
+    "tests": 30,
+    "pass": 18,
+    "fail": 12,
+    "explanation": "15/15 author tests pass; independent probe 3/15 pass including explicit observed-bug confirmation, 12 fail.",
+    "log": "ops/haunt-build/test_runs/therapist-independent-review/probe-final.tap"
+  },
+  "findings": [
+    {
+      "id": "P009-TERRA-01",
+      "title": "Clock callback state replacement splits atomic transition",
+      "repro": "At commit, rt.now replaces rt.state with equal clone. Commit returns accepted; old detached campaign advances to BREATHER_1, replacement campaign remains R1, replacement players heal and replacement ledger is ahead. Explicit OBSERVED probe confirms.",
+      "correction": "After every fallible callback, including clock, revalidate exact runtime/state/campaign holder, participants, ledger and room identities and epoch immediately before any writes; leave legitimate callback state changes intact."
+    },
+    {
+      "id": "P009-TERRA-02",
+      "title": "Equal-clone player/room replacements escape opaque authority",
+      "repro": "Replacing recipient with equal clone after prepare or within reporter and replacing rt.room with equal clone after prepare all permit stale authority.",
+      "correction": "Bind exact live room and every roster participant identity across reporter and commit, as well as state/ledger/epoch; no detached actor writes."
+    },
+    {
+      "id": "P009-TERRA-03",
+      "title": "Reset in reporter fails to revoke pending entry",
+      "repro": "Reporter calls Therapist.reset then returns true; prepare and commit still succeed and heal because epoch captured after callback.",
+      "correction": "Capture epoch before any callback and verify unchanged after callback and before commit."
+    },
+    {
+      "id": "P009-TERRA-04",
+      "title": "Runtime room aliases disagree but local healing proceeds",
+      "repro": "state.roomId room-a and rt.room.roomId room-b still heal room-a.",
+      "correction": "Validate all present canonical room aliases and participant presence consistently without inventing proximity or living requirement."
+    },
+    {
+      "id": "P009-TERRA-05",
+      "title": "Same-object dual campaign attachment splits on commit",
+      "repro": "Set state.campaign and extensions.campaign to same object; accepted commit updates only extensions pointer, leaving direct campaign in R1 and resulting conflicting authority.",
+      "correction": "Either reject dual attachments before mutation or atomically update both writable fields with identical installed object and rollback; no divergent state."
+    },
+    {
+      "id": "P009-TERRA-06",
+      "title": "Checkpoint receipt accepts forged nonparty source and recipient",
+      "repro": "After valid transaction change source/entry key and corresponding recipient to intruder, or independently change second recipient to intruder; validateState accepts both.",
+      "correction": "Validate receipt actor and recipient IDs against trusted immutable campaign party and coherent per-entry data while permitting legitimate later class/connection changes."
+    },
+    {
+      "id": "P009-TERRA-07",
+      "title": "Active breather with removed entry ledger accepted",
+      "repro": "After genuine entry, clear entries; validateState still true, losing evidence of already-applied healing.",
+      "correction": "Preserve a typed, validated processed-entry marker recording zero-source as distinct from missing/unapplied entry; cannot blanket-reject empty receipts because no Therapist at entry is valid. Fail closed or explicit migration for ambiguous old save, without retroactive healing."
+    },
+    {
+      "id": "P009-TERRA-08",
+      "title": "Stored source text diverges from canonical T3 row",
+      "repro": "Exact UTF8 comparison shows JSON says Panicked player in the room; locked canonical says in your room while recorded row hash is canonical.",
+      "correction": "Copy exact canonical source text without promoting T3 or changing locked semantics."
+    }
+  ],
+  "positive": [
+    "Author 15 tests pass, including T1/T2 values, self/downed recipients, source reporter, retry rejection and frozen direct fields.",
+    "Independent valid source wrapper heals downed source/recipient once; nonwritable recipient prevents partial change."
+  ],
+  "sourceChanges": [],
+  "watch": {
+    "before": "ops/haunt-build/test_runs/therapist-independent-review/sources-before.json",
+    "after": "ops/haunt-build/test_runs/therapist-independent-review/sources-after.json",
+    "finishNotified": true
+  },
+  "hashes": {
+    "ops/haunt-build/reviews/terra-therapist-probe.cjs": "8894903c26247b9be301fb7896cdfdfa132be27a17148552196daf02235123e9",
+    "ops/haunt-build/test_runs/therapist-independent-review/probe-01.tap": "66dc6dcf5a747779ddae45d1544b51084c9b111718c00366acc3be84829837b8",
+    "ops/haunt-build/test_runs/therapist-independent-review/probe-02.tap": "b39c3d26dcf44808aede8ac481accbeeec9c00771401e7f59d03e5e76f095e84",
+    "ops/haunt-build/test_runs/therapist-independent-review/probe-final.tap": "3da0d29544708c7635e3ea76e9a0f7bf21e7d09400d42d111306b502a07ce622",
+    "ops/haunt-build/test_runs/therapist-independent-review/sources-before.json": "e3d91677b9e2154d36d235cd31676d18209197332a574b2b585a8f26fe48861a",
+    "ops/haunt-build/test_runs/therapist-independent-review/sources-after.json": "e3d91677b9e2154d36d235cd31676d18209197332a574b2b585a8f26fe48861a"
+  },
+  "limits": [
+    "No changes to author artifacts or content files.",
+    "No public tier, live campaign, full-haunt, device or provider acceptance.",
+    "Current no-source breather must remain valid; missing ledger ambiguity requires explicit provenance mechanism."
+  ]
+}

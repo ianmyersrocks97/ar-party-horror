@@ -1,0 +1,23 @@
+{
+  "command": [
+    "C:\\Program Files\\nodejs\\node.EXE",
+    "--test",
+    "--test-reporter=tap",
+    "ops/haunt-build/test_runs/sol-i011-native-adapter-review-20261129/independent-probes.cjs"
+  ],
+  "cwd": "C:\\AR-Party-Horror",
+  "TEMP": "C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-i011-native-adapter-review-20261129\\tmp",
+  "TMP": "C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-i011-native-adapter-review-20261129\\tmp",
+  "startedAt": "2026-11-29T01:40:39.127684+00:00",
+  "finishedAt": "2026-11-29T01:40:40.510744+00:00",
+  "exitCode": 0,
+  "counts": {
+    "tests": 28,
+    "pass": 28,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "log": "ops/haunt-build/test_runs/sol-i011-native-adapter-review-20261129/independent.tap",
+  "sha256": "bb3a72d3973976a47a943222a03b8a18c6024d20486301a9c070d68a04918b65"
+}

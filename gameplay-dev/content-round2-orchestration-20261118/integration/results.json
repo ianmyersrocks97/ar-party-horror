@@ -1,0 +1,73 @@
+[
+  {
+    "name": "engine",
+    "startedAt": "2026-11-19T18:31:39.042Z",
+    "finishedAt": "2026-11-19T18:32:39.761Z",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "qualify.cjs"
+    ],
+    "cwd": "D:\\AR-Party-Horror\\gameplay-dev\\minotaur",
+    "exit": 0,
+    "pass": 52,
+    "fail": 0
+  },
+  {
+    "name": "scene",
+    "startedAt": "2026-11-19T18:32:39.764Z",
+    "finishedAt": "2026-11-19T18:33:09.717Z",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "bridge.test.cjs",
+      "scene.browser.test.cjs"
+    ],
+    "cwd": "D:\\AR-Party-Horror\\gameplay-dev\\minotaur-scene",
+    "exit": 0,
+    "pass": 14,
+    "fail": 0
+  },
+  {
+    "name": "prior-sandbox",
+    "startedAt": "2026-11-19T18:33:09.717Z",
+    "finishedAt": "2026-11-19T18:33:45.230Z",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "sandbox/browser.test.cjs",
+      "sandbox/contract.test.cjs",
+      "sandbox/http.test.cjs",
+      "sandbox/portability.test.cjs",
+      "sandbox/storage.test.cjs",
+      "sandbox/terra-cycle1.test.cjs"
+    ],
+    "cwd": "D:\\AR-Party-Horror\\gameplay-dev\\minotaur-scene",
+    "exit": 0,
+    "pass": 21,
+    "fail": 0
+  },
+  {
+    "name": "content",
+    "startedAt": "2026-11-19T18:33:45.230Z",
+    "finishedAt": "2026-11-19T18:36:12.144Z",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "sandbox/content/browser.test.cjs",
+      "sandbox/content/http.test.cjs",
+      "sandbox/content/repair.test.cjs",
+      "sandbox/content/runtime.test.cjs",
+      "sandbox/content/storage.test.cjs"
+    ],
+    "cwd": "D:\\AR-Party-Horror\\gameplay-dev\\minotaur-scene",
+    "exit": 0,
+    "pass": 83,
+    "fail": 0
+  }
+]

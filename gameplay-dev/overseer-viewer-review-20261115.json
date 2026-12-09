@@ -1,0 +1,61 @@
+{
+  "implementationTask": "node:delegated-task:command%3Amcp%3A4f82c484-6f69-4f0e-8057-158d4d923552%3Adelegate-task%3Ahaunt-asset-viewer-ultra-medium-20261115-r3",
+  "implementationState": "Completed with real code; broad verified/all-required-features claims rejected by independent review.",
+  "parentVerification": {
+    "command": "node overseer-review.mjs",
+    "workdir": "D:/AR-Party-Horror/gameplay-dev/asset-lab",
+    "exitCode": 1,
+    "checks": 17,
+    "passed": 10,
+    "failed": 7,
+    "pageErrors": 2,
+    "evidence": "review-evidence/overseer-review.json",
+    "positive": "All8exactassetidentitiesloaded;22preparedsource/vendorfilesstillhashmatch.",
+    "failedChecks": [
+      "ready before rendered model",
+      "preview does not change model transform",
+      "autonomous embedded-clip playback",
+      "stale load overwrites latest selection",
+      "STOP not latched across in-flight load",
+      "reduced-motion listener survives disposal",
+      "four controls clipped at390px"
+    ],
+    "runtimeError": "Invalid native button:contains selector on media preference changes; delivery timing means one individual error check may return early. Global errors show2exceptions.",
+    "limits": "Loaded identity does not prove all8visuallyqualified. Parent inspected desktop/mobile screenshots; model fit/readiness and responsive issues remain. Source review additionally found incomplete texture disposal and static named view targets."
+  },
+  "nextReview": {
+    "taskId": "node:delegated-task:command%3Amcp%3A4f82c484-6f69-4f0e-8057-158d4d923552%3Adelegate-task%3Ahaunt-asset-lab-ultra-targeted-review-fix-20261115-r4",
+    "childThreadId": "thread:delegated-task:command%3Amcp%3A4f82c484-6f69-4f0e-8057-158d4d923552%3Adelegate-task%3Ahaunt-asset-lab-ultra-targeted-review-fix-20261115-r4",
+    "link": "[Nemotron Ultra: repair independently reproduced viewer defects](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3A4f82c484-6f69-4f0e-8057-158d4d923552%3Adelegate-task%3Ahaunt-asset-lab-ultra-targeted-review-fix-20261115-r4)",
+    "childRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A4f82c484-6f69-4f0e-8057-158d4d923552%253Adelegate-task%253Ahaunt-asset-lab-ultra-targeted-review-fix-20261115-r4:ordinal:1",
+    "childNodeId": "node:delegated-task:command%3Amcp%3A4f82c484-6f69-4f0e-8057-158d4d923552%3Adelegate-task%3Ahaunt-asset-lab-ultra-targeted-review-fix-20261115-r4",
+    "status": "running",
+    "workState": "working",
+    "hasPendingChildRuns": false,
+    "latestTerminalRunId": null,
+    "latestTerminalStatus": null,
+    "latestTerminalSummary": null,
+    "latestTerminalResultContextTransferId": null,
+    "providerInstanceId": "opencode",
+    "model": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+    "executedModel": null,
+    "options": [
+      {
+        "id": "agent",
+        "value": "build"
+      },
+      {
+        "id": "variant",
+        "value": "medium"
+      }
+    ],
+    "summary": null,
+    "resultContextTransferId": null,
+    "hasPendingQuestion": false,
+    "pendingApproval": null,
+    "waitTimedOut": false,
+    "next": "Completion wakes this thread, so end your turn. Do not wait on it or poll it."
+  },
+  "routing": "Ruflo weak coderdefault0.3, model heuristicsonnet0.97. Keep productive authorized NVIDIA Ultra medium for a new bounded review/repair; peer Lightning remains separate and was not polled.",
+  "acceptance": "Not accepted for gameplay/Unity integration. No deployment, phone/AR or full-game completion."
+}

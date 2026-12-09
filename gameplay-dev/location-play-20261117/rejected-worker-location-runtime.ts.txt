@@ -1,0 +1,508 @@
+import { z } from "zod";
+
+/** Flat row-major 4x4 homogeneous transformation matrix (row-major). */
+type Matrix4 = readonly [
+  number, number, number, number,
+  number, number, number, number,
+  number, number, number, number,
+  number, number, number, number,
+];
+
+/** World-from-AR similarity transform matrix. */
+type WorldFromAR = Matrix4;
+
+/** Location sample input shape. */
+const LocationSampleZod = z.object({
+  frameId: z.string(),
+  sequence: z.number().int().min(0),
+  sampledAtMs: z.number().int().positive(),
+  trackingState: z.enum(['tracking', 'limited', 'unavailable']),
+  arPosition: z.tuple([z.number(), z.number(), z.number()]),
+  geo: z.null().optional().or(
+    z.object({
+      latitude: z.number(),
+      longitude: z.number(),
+      accuracyMeters: z.number(),
+      capturedAtMs: z.number()
+    })
+  ),
+});
+
+/** Room trigger schema. */
+const RoomTriggerSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  kind: z.literal('room'),
+  center: z.tuple([z.number(), z.number(), z.number()]),
+  radius: z.number().positive(),
+  exitPadding: z.number().min(0),
+  cooldownMs: z.number().int().min(0),
+  event: z.literal('locationCue'),
+  enabled: z.boolean(),
+});
+
+/** Geo trigger schema. */
+const GeoTriggerSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  kind: z.literal('geo'),
+  latitude: z.number(),
+  longitude: z.number(),
+  radiusMeters: z.number().positive(),
+  exitPaddingMeters: z.number().min(0),
+  maxAccuracyMeters: z.number().positive(),
+  cooldownMs: z.number().int().min(0),
+  event: z.literal('locationCue'),
+  enabled: z.boolean(),
+});
+
+/** Location trigger schema - exported as discriminated union for JSON schema compatibility. */
+export const LocationTriggerSchema = z.discriminatedUnion('kind', [
+  RoomTriggerSchema,
+  GeoTriggerSchema,
+]);
+
+/** Alias for backward compatibility - exported as LocationTrigger */
+export type { LocationTriggerSchema as LocationTrigger };
+
+/** Location update Zod schema. */
+const LocationUpdateZod = z.object({
+  state: z.object({
+    id: z.string(),
+    frameId: z.string(),
+    status: z.enum(['unlocalized', 'tracking', 'limited', 'stale', 'stopped']),
+    position: z.tuple([z.number(), z.number(), z.number()]).optional(),
+    sequence: z.number().int().min(0),
+    sampledAtMs: z.number().int().positive(),
+    reason: z.string().optional(),
+  }),
+  events: z.array(z.object({
+    id: z.string(),
+    trackerId: z.string(),
+    triggerId: z.string(),
+    label: z.string(),
+    event: z.literal('locationCue'),
+    kind: z.enum(['room', 'geo']),
+    timestamp: z.number().int().positive(),
+    position: z.tuple([z.number(), z.number(), z.number()]).optional(),
+  })),
+});
+
+/** Inferred types. */
+type LocationSampleInput = z.infer<typeof LocationSampleZod>;
+type LocationTriggerInput = z.infer<typeof LocationTriggerSchema>;
+type LocationUpdateInput = z.infer<typeof LocationUpdateZod>;
+
+/** Tracker state. */
+interface TrackerState {
+  id: string;
+  status: 'unlocalized' | 'tracking' | 'limited' | 'stale' | 'stopped';
+  lastSample: LocationSampleInput | null;
+  alignment: WorldFromAR | null;
+  lastEnteredZone: number; // timestampMs
+  lastExitedZone: number; // timestampMs
+}
+
+/** Runtime status. */
+type RuntimeStatus = 'unlocalized' | 'tracking' | 'limited' | 'stale' | 'stopped';
+
+/** Homogeneous matrix transform: apply 4x4 row-major matrix to 3D point (w=1). */
+function transformPoint(matrix: WorldFromAR, point: [number, number, number]): [number, number, number] {
+  const [x, y, z] = point;
+  const w = matrix[3] * x + matrix[7] * y + matrix[11] * z + matrix[15];
+  const iw = w !== 0 ? 1 / w : 1;
+  return [
+    (matrix[0] * x + matrix[4] * y + matrix[8] * z + matrix[12]) * iw,
+    (matrix[1] * x + matrix[5] * y + matrix[9] * z + matrix[13]) * iw,
+    (matrix[2] * x + matrix[6] * y + matrix[10] * z + matrix[14]) * iw,
+  ];
+}
+
+/** Validate 4x4 row-major matrix as valid similarity transform. */
+function isValidSimilarityMatrix(m: Matrix4): boolean {
+  for (let i = 0; i < 16; i++) {
+    if (!Number.isFinite(m[i])) return false;
+  }
+  if (m[12] !== 0 || m[13] !== 0 || m[14] !== 0 || m[15] !== 1) return false;
+
+  const m00 = m[0], m01 = m[1], m02 = m[2];
+  const m10 = m[4], m11 = m[5], m12 = m[6];
+  const m20 = m[8], m21 = m[9], m22 = m[10];
+
+  // Column norms = 1
+  const col0NormSq = m00 * m00 + m10 * m10 + m20 * m20;
+  const col1NormSq = m01 * m01 + m11 * m11 + m21 * m21;
+  const col2NormSq = m02 * m02 + m12 * m12 + m22 * m22;
+  if (Math.abs(col0NormSq - 1) > 1e-6) return false;
+  if (Math.abs(col1NormSq - 1) > 1e-6) return false;
+  if (Math.abs(col2NormSq - 1) > 1e-6) return false;
+
+  // Columns mutually orthogonal
+  if (Math.abs(m00 * m01 + m10 * m11 + m20 * m21) > 1e-6) return false;
+  if (Math.abs(m00 * m02 + m10 * m12 + m20 * m22) > 1e-6) return false;
+  if (Math.abs(m01 * m02 + m11 * m12 + m21 * m22) > 1e-6) return false;
+
+  // Uniform scale: column norms equal
+  const col0Norm = Math.sqrt(col0NormSq);
+  const col1Norm = Math.sqrt(col1NormSq);
+  const col2Norm = Math.sqrt(col2NormSq);
+  const scaleEps = 1e-4;
+  if (Math.abs(col0Norm - col1Norm) > scaleEps * col0Norm) return false;
+  if (Math.abs(col1Norm - col2Norm) > scaleEps * col1Norm) return false;
+
+  return true;
+}
+
+/** Haversine distance in meters. */
+function haversineMetersFn(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const R = 6371000;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+    + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180)
+    * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
+
+/** RoomLocationRuntime implements the host-side location tracking contract. */
+export class RoomLocationRuntime {
+  public readonly frameId: string;
+  private readonly now: () => number;
+  private trackers: Map<string, TrackerState> = new Map();
+  private triggers: LocationTriggerInput[] = [];
+  private stopped: boolean = false;
+  private zoneEntered: Map<string, number> = new Map(); // triggerId -> timestampMs
+  private zoneExited: Map<string, number> = new Map(); // triggerId -> timestampMs
+
+  constructor(frameId: string, now?: () => number) {
+    this.frameId = frameId;
+    this.now = now || (() => Date.now());
+  }
+
+  public register(id: string): void {
+    if (this.trackers.has(id)) {
+      throw new Error(`Tracker ID "${id}" is already registered`);
+    }
+    this.trackers.set(id, {
+      id,
+      status: 'unlocalized',
+      lastSample: null,
+      alignment: null,
+      lastEnteredZone: 0,
+      lastExitedZone: 0,
+    });
+  }
+
+  public align(id: string, worldFromAr: WorldFromAR): void {
+    const tracker = this.trackers.get(id);
+    if (!tracker) {
+      throw new Error(`Tracker ID "${id}" is not registered`);
+    }
+    if (this.stopped) return;
+
+    if (!isValidSimilarityMatrix(worldFromAr)) {
+      throw new Error(
+        'Alignment matrix must be a valid similarity transform: ' +
+        'rejects non-finite, non-uniform scale, and non-orthogonal matrices.'
+      );
+    }
+
+    tracker.alignment = worldFromAr;
+    if (tracker.status === 'unlocalized') {
+      tracker.status = 'tracking';
+    }
+  }
+
+  public update(id: string, sample: LocationSampleInput): LocationUpdateInput {
+    if (this.stopped) {
+      return {
+        state: {
+          id: this.frameId,
+          frameId: this.frameId,
+          status: 'stopped',
+          position: undefined,
+          sequence: 0,
+          sampledAtMs: 0,
+          reason: 'stopped',
+        },
+        events: [],
+      };
+    }
+
+    const tracker = this.trackers.get(id);
+    if (!tracker) {
+      throw new Error(`Tracker ID "${id}" is not registered`);
+    }
+
+    // Validate with Zod
+    const validated = LocationSampleZod.parse(sample);
+
+    // Freshness check: <= 3000ms old, <= 1000ms future
+    const now = this.now();
+    const sampleAge = now - validated.sampledAtMs;
+    const tooOld = sampleAge > 3000;
+    const tooFuture = sampleAge < -1000;
+
+    if (tooOld || tooFuture) {
+      tracker.status = 'stale';
+    }
+
+    // Increasing sequence check
+    if (tracker.lastSample && validated.sequence <= tracker.lastSample.sequence) {
+      return this.lastValidUpdate(tracker);
+    }
+
+    tracker.lastSample = validated;
+
+    // Derive world position by matrix transform
+    let position: [number, number, number] | null = null;
+    if (validated.arPosition && tracker.alignment) {
+      position = transformPoint(tracker.alignment, validated.arPosition);
+      tracker.status = 'tracking';
+    } else if (!tracker.alignment && validated.trackingState !== 'unavailable') {
+      tracker.status = 'limited';
+    }
+
+    // Evaluate triggers — collect events
+    const events: any[] = [];
+
+    // GPS geofence triggers (kind:'geo')
+    const geoTriggers = this.triggers.filter((t: any) => t.kind === 'geo');
+    const gps = validated.geo ?? null;
+
+    for (const trigger of geoTriggers) {
+      // Trigger is known to be 'geo' kind from filter
+      const gTrigger = trigger as const;
+
+      // Skip if GPS accuracy exceeds max allowed
+      if (gps && gps.accuracyMeters > gTrigger.maxAccuracyMeters) {
+        continue;
+      }
+
+      if (!gps) continue;
+
+      const lat = gps.latitude;
+      const lon = gps.longitude;
+      const distance = haversineMetersFn(lat, lon, gTrigger.latitude, gTrigger.longitude);
+
+      // Enter: complete accuracy circle inside geofence
+      const enterCondition = distance + gps.accuracyMeters <= gTrigger.radiusMeters - gTrigger.exitPaddingMeters;
+
+      // Exit: completely outside expanded radius
+      const exitCondition = distance >= gTrigger.radiusMeters + gTrigger.exitPaddingMeters + gps.accuracyMeters;
+
+      const nowMs = now;
+
+      // Check enter (only if not in cooldown)
+      const lastEntered = this.zoneEntered.get(trigger.id);
+      const inCooldown = lastEntered && nowMs - lastEntered < trigger.cooldownMs;
+
+      if (enterCondition && !inCooldown) {
+        events.push({
+          id: `enter-${trigger.id}-${validated.sequence}`,
+          trackerId: tracker.id,
+          triggerId: trigger.id,
+          label: trigger.label,
+          event: 'locationCue',
+          kind: 'geo',
+          timestamp: nowMs,
+          position: [lat, lon, gps.accuracyMeters] as [number, number, number],
+        });
+        this.zoneEntered.set(trigger.id, nowMs);
+        this.zoneExited.delete(trigger.id);
+      } else if (exitCondition) {
+        // Check exit (only if previously entered)
+        const lastExited = this.zoneExited.get(trigger.id);
+        const wasEntered = lastEntered && nowMs - lastEntered > 0;
+
+        if (wasEntered && !lastExited) {
+          events.push({
+            id: `exit-${trigger.id}-${validated.sequence}`,
+            trackerId: tracker.id,
+            triggerId: trigger.id,
+            label: trigger.label,
+            event: 'locationCue',
+            kind: 'geo',
+            timestamp: nowMs,
+            position: [lat, lon, gps.accuracyMeters] as [number, number, number],
+          });
+          this.zoneExited.set(trigger.id, nowMs);
+          this.zoneEntered.delete(trigger.id);
+        }
+      }
+    }
+
+    // Room triggers (kind:'room')
+    const roomTriggers = this.triggers.filter((t: any) => t.kind === 'room');
+
+    for (const trigger of roomTriggers) {
+      // Trigger is known to be 'room' kind from filter
+      const rTrigger = trigger as const;
+
+      // Skip if no alignment or no AR position
+      if (!tracker.alignment || !validated.arPosition) continue;
+
+      const worldPos = transformPoint(tracker.alignment, validated.arPosition);
+
+      // Check if inside: distance to center <= radius + exitPadding
+      const dx = worldPos[0] - rTrigger.center[0];
+      const dy = worldPos[1] - rTrigger.center[1];
+      const dz = worldPos[2] - rTrigger.center[2];
+      const distanceSq = dx * dx + dy * dy + dz * dz;
+      const radiusSq = (rTrigger.radius + rTrigger.exitPadding) ** 2;
+      const inside = distanceSq <= radiusSq;
+
+      const nowMs = now;
+
+      // Hysteresis: tracking loss preserves occupancy
+      const lastEntered = this.zoneEntered.get(trigger.id);
+      const inCooldown = lastEntered && nowMs - lastEntered < trigger.cooldownMs;
+      const wasExited = this.zoneExited.has(trigger.id);
+
+      if (inside && !inCooldown && !wasExited) {
+        events.push({
+          id: `enter-${trigger.id}-${validated.sequence}`,
+          trackerId: tracker.id,
+          triggerId: trigger.id,
+          label: trigger.label,
+          event: 'locationCue',
+          kind: 'room',
+          timestamp: nowMs,
+          position: worldPos,
+        });
+        this.zoneEntered.set(trigger.id, nowMs);
+        this.zoneExited.delete(trigger.id);
+      } else if (!inside && wasExited) {
+        // Check exit: position completely outside radius + exitPadding
+        const exitMarginSq = (trigger.radius + 2 * trigger.exitPadding) ** 2;
+        if (distanceSq > exitMarginSq) {
+          events.push({
+            id: `exit-${trigger.id}-${validated.sequence}`,
+            trackerId: tracker.id,
+            triggerId: trigger.id,
+            label: trigger.label,
+            event: 'locationCue',
+            kind: 'room',
+            timestamp: nowMs,
+            position: worldPos,
+          });
+          this.zoneExited.set(trigger.id, nowMs);
+          this.zoneEntered.delete(trigger.id);
+        }
+      }
+    }
+
+    // Build the LocationUpdate
+    const update: LocationUpdateInput = {
+      state: {
+        id: tracker.id,
+        frameId: validated.frameId,
+        status: tracker.status,
+        position: position ?? undefined,
+        sequence: validated.sequence,
+        sampledAtMs: validated.sampledAtMs,
+        reason: tooOld || tooFuture ? 'stale-data' : undefined,
+      },
+      events,
+    };
+
+    return update;
+  }
+
+  public invalidate(id: string, reason: string): void {
+    const tracker = this.trackers.get(id);
+    if (tracker) {
+      tracker.status = 'stale';
+      tracker.lastSample = null;
+    }
+  }
+
+  public remove(id: string): void {
+    this.trackers.delete(id);
+  }
+
+  public stop(): void {
+    this.stopped = true;
+    for (const tracker of this.trackers.values()) {
+      tracker.status = 'stopped';
+    }
+    this.triggers = [];
+    this.zoneEntered.clear();
+    this.zoneExited.clear();
+  }
+
+  public snapshot(): Array<{
+    id: string;
+    status: RuntimeStatus;
+    position: [number, number, number] | null;
+    sequence: number;
+    sampledAtMs: number;
+  }> {
+    const result: Array<{
+      id: string;
+      status: RuntimeStatus;
+      position: [number, number, number] | null;
+      sequence: number;
+      sampledAtMs: number;
+    }> = [];
+
+    for (const tracker of this.trackers.values()) {
+      result.push({
+        id: tracker.id,
+        status: tracker.status,
+        position: tracker.lastSample?.arPosition ?? null,
+        sequence: tracker.lastSample?.sequence ?? 0,
+        sampledAtMs: tracker.lastSample?.sampledAtMs ?? 0,
+      });
+    }
+
+    return result;
+  }
+
+  public setTriggers(triggers: LocationTriggerInput[]): void {
+    const valid: LocationTriggerInput[] = [];
+    for (const t of triggers) {
+      try {
+        LocationTriggerSchema.parse(t);
+        valid.push(t);
+      } catch {
+        // Silently drop invalid triggers
+      }
+    }
+    this.triggers = valid;
+  }
+
+  private lastValidUpdate(tracker: TrackerState): LocationUpdateInput {
+    const last = tracker.lastSample;
+    if (!last) {
+      return {
+        state: {
+          id: tracker.id,
+          frameId: this.frameId,
+          status: tracker.status,
+          position: undefined,
+          sequence: 0,
+          sampledAtMs: 0,
+          reason: 'no-previous-sample',
+        },
+        events: [],
+      };
+    }
+    return {
+      state: {
+        id: tracker.id,
+        frameId: last.frameId,
+        status: tracker.status,
+        position: last.arPosition!,
+        sequence: last.sequence,
+        sampledAtMs: last.sampledAtMs,
+        reason: undefined,
+      },
+      events: [],
+    };
+  }
+}
+
+/** Export types for backward compatibility with location-routes.ts */
+export type { LocationTriggerInput, LocationUpdateInput, RuntimeStatus };

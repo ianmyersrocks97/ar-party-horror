@@ -1,0 +1,31 @@
+{
+  "scope": "Existing reconstruction diagnostics; original clips and live maps untouched.",
+  "sparseComponents": [
+    {
+      "component": "0",
+      "registeredCameras": 27,
+      "triangulatedPoints": 2408,
+      "camerasByClip": {
+        "clip00": 27
+      }
+    },
+    {
+      "component": "1",
+      "registeredCameras": 14,
+      "triangulatedPoints": 393,
+      "camerasByClip": {
+        "clip00": 14
+      }
+    }
+  ],
+  "sourceFrames": 92,
+  "verifiedPairs": 291,
+  "pairsWithAtLeast30Inliers": 191,
+  "candidateMesh": {
+    "views": 64,
+    "supportedPixels": 821301,
+    "totalViewPixels": 9437184,
+    "supportedFractionOfAllImagePixels": 0.08702818552652995,
+    "viewsWithNoSupportedPoints": 12
+  }
+}

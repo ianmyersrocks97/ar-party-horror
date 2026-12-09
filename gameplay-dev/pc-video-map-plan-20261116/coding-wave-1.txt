@@ -1,0 +1,70 @@
+HAUNT CODING WAVE 1 - 2026-11-16
+Authorized by Ian: begin coding as overseer with NVIDIA coders. Nemotron only.
+Runtime workspace: T3 project 3b11b8d1-435f-4a96-a791-355c84f0a75c, D:/.
+App: D:/AR-Party-Horror, dirty master 4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76.
+Live reference: APK v4 https://mominc.online/download/haunt/;
+LAN host http://192.168.0.7:3000, existing owner 38028.
+Do not restart, duplicate or mutate the live runtime/data. Use fresh QA CWDs.
+
+Baseline before edits: npm run build exit 0; node --test --test-reporter=tap
+test/socket-phase1-journey.test.mjs: 1 pass, 0 failures.
+Source copy + hashes: coding-baseline-20261116/ beside this document.
+Ruflo route had no learned match; model route suggested Sonnet. Actual selection
+follows Ian's explicit NVIDIA Nemotron requirement: OpenCode provider,
+nvidia/nvidia/nemotron-3.5-lightning-30b-a3b, no inherited effort/variant override.
+
+WORKER A OWNS ONLY
+host/src/database.ts, events.ts, rooms.ts, socket.ts, views.ts;
+host/test/desktop-ownership.test.mjs.
+Add desktop ownership without a fake host player, persisted independently from
+phone connections. Preserve legacy createParty and its current semantics/tests.
+Optional public Room/PublicRoom hostKind:'desktop' distinguishes the new path.
+Controller secret hashes belong in private SQLite data, never public snapshots.
+PC rooms remain when empty and reload after restart; phone players are ephemeral.
+Desktop READY must not enter legacy manual scanning or bypass map readiness.
+
+Required exports for the integration worker in the next wave:
+database.ts: getDatabasePath(): string
+rooms.ts: createDesktopParty(hostName: string) ->
+  {ok:boolean, partyId?, controllerId?, controllerToken?, room?, error?}
+rooms.ts: authenticateDesktopController(partyId: string, token: string) ->
+  controllerId string on success, null on failure
+socket.ts: triggerPartyAllStop(io, partyId, triggeredBy, reason): void
+  Extract and reuse existing player allStop behavior for this function; preserve
+  current audit, generation, phase and broadcast behavior.
+Use existing getParty/joinParty/leaveParty, public view and token helpers.
+
+WORKER B OWNS ONLY
+host/src/capture-store.ts and host/test/capture-store.test.mjs.
+Use existing better-sqlite3 and Node streams/fs/crypto, with explicit constructor
+paths so imports do not touch live/default data. Same application DB, new tables.
+Class CaptureStore({databasePath, mediaDirectory, maxClipBytes?}) exposes:
+- createSet(partyId) -> set info plus a NEW uploadToken shown only at creation.
+- authenticateUpload(setId, token) -> boolean; persist only token hash.
+- getSet(setId) -> public info/clips; no token hashes or filesystem paths.
+- addClip(setId, {filename, contentType, stream, declaredLength?}) -> Promise<clip>
+  Stream to owned temporary storage, hash and validate, atomically commit file
+  and metadata; enforce configurable byte limit and support at least 3 clips.
+  Repeated identical content is idempotent. Abort/error leaves no partial clip.
+- createJob(setId) -> persisted idempotent job for the current capture revision.
+- getJob(jobId), cancelJob(jobId), retryJob(jobId), close().
+Job status must remain awaiting_backend until a real reconstruction worker exists;
+cancel/retry must not fabricate processing, a map asset, or ready/success status.
+Opaque upload tokens are distinct from desktop controller credentials. Caller/API
+authorization will be wired by the integration worker, not duplicated here.
+
+COLLABORATION AND VERIFICATION
+Both workers implement directly, no further agents. No installs, Git operations,
+GPU use, model downloads, deployment, phone changes or edits outside ownership.
+Keep each package bounded; report concrete changed files and failed checks if a
+boundary blocks progress. Do not loop on a peer's incomplete module.
+Workers may typecheck with --noEmit. Parent alone rebuilds shared host/dist after
+both changes land. New tests must use unique scratch directories and ephemeral
+ports; do not run old tests that write the default app data directory.
+
+NEXT WAVE
+After parent checks both packages, a separate bounded Nemotron task integrates
+the desktop page/API, upload capability QR and phone video selection page into
+existing Express server.ts using these exports. Then verify the actual HTTP /
+Socket.IO path and the existing regression journey in isolated runtime data.
+No consumer mapping success or replacement APK is claimed by this wave.

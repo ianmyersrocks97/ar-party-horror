@@ -1,0 +1,53 @@
+{
+  "failedTaskId": "node:delegated-task:command%3Amcp%3Ac1d472eb-df4f-4b27-8521-dbeeb6d2a284%3Adelegate-task%3Ahaunt-overseer-downloaded-repo-asset-lab-nvidia-20261115-r1",
+  "failure": "Provider response headers timed out after300000ms. Thread terminal failed, no child runs or active run, task_cancel confirmed failed.",
+  "diagnosis": "Worker verified correct app workdir and inspected sources; oversized recursive bundle output and repeated compactions preceded failure. No asset-lab folder existed. Endpoint HTTP HEAD returned405 in202ms, proving host reachability only; inference health remains unproven.",
+  "preparation": {
+    "path": "gameplay-dev/asset-lab/preparation.json",
+    "copiedFiles": 22,
+    "byteIdenticalSha256Matches": 22,
+    "glbStructureAndSelfContainedChecksPassed": 8,
+    "totalBytes": 3936914,
+    "finalVerificationExitCode": 0,
+    "note": "Initial copy completed, but its reporting command exited1 because Measure-Object did not read hashtable bytes; separate rehash/GLB verification completed with exit0. No viewer code/rendering accepted."
+  },
+  "routing": {
+    "hooksRoute": "no-match-default/coder0.3",
+    "hooksModelRoute": "heuristic sonnet0.84",
+    "actual": "same opencode NVIDIA DeepSeek V4.1 Flash, variant none; one narrowed prepared-input recovery"
+  },
+  "replacement": {
+    "taskId": "node:delegated-task:command%3Amcp%3A4f82c484-6f69-4f0e-8057-158d4d923552%3Adelegate-task%3Ahaunt-asset-lab-nvidia-prepared-recovery-20261115-r2",
+    "childThreadId": "thread:delegated-task:command%3Amcp%3A4f82c484-6f69-4f0e-8057-158d4d923552%3Adelegate-task%3Ahaunt-asset-lab-nvidia-prepared-recovery-20261115-r2",
+    "link": "[NVIDIA: build viewer from prepared local assets](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3A4f82c484-6f69-4f0e-8057-158d4d923552%3Adelegate-task%3Ahaunt-asset-lab-nvidia-prepared-recovery-20261115-r2)",
+    "childRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A4f82c484-6f69-4f0e-8057-158d4d923552%253Adelegate-task%253Ahaunt-asset-lab-nvidia-prepared-recovery-20261115-r2:ordinal:1",
+    "childNodeId": "node:delegated-task:command%3Amcp%3A4f82c484-6f69-4f0e-8057-158d4d923552%3Adelegate-task%3Ahaunt-asset-lab-nvidia-prepared-recovery-20261115-r2",
+    "status": "running",
+    "workState": "working",
+    "hasPendingChildRuns": false,
+    "latestTerminalRunId": null,
+    "latestTerminalStatus": null,
+    "latestTerminalSummary": null,
+    "latestTerminalResultContextTransferId": null,
+    "providerInstanceId": "opencode",
+    "model": "nvidia/deepseek-ai/deepseek-v4.1-flash",
+    "executedModel": null,
+    "options": [
+      {
+        "id": "agent",
+        "value": "build"
+      },
+      {
+        "id": "variant",
+        "value": "none"
+      }
+    ],
+    "summary": null,
+    "resultContextTransferId": null,
+    "hasPendingQuestion": false,
+    "pendingApproval": null,
+    "waitTimedOut": false,
+    "next": "Completion wakes this thread, so end your turn. Do not wait on it or poll it."
+  },
+  "next": "Await automatic completion wake; independently verify results. Do not poll either running task. Do not repeat retries or change provider/model without user direction if this recovery repeats the provider failure."
+}

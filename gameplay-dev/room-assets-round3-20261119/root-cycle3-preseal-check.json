@@ -1,0 +1,26 @@
+{
+  "at": "2026-11-20T02:51:12.372524+00:00",
+  "freezeMatches": 4,
+  "expectedRuntimeDelta": [
+    "gameplay-dev/minotaur-scene/sandbox/content/app.mjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/dressing/client.mjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/style.css"
+  ],
+  "oldSnapshots": {
+    "luna-sealed": {
+      "files": 15,
+      "snapshotDrift": []
+    },
+    "terra-cycle1": {
+      "files": 16,
+      "snapshotDrift": []
+    },
+    "root-cycle2": {
+      "files": 16,
+      "snapshotDrift": []
+    }
+  },
+  "protected": 107,
+  "inputs": 7,
+  "passed": true
+}

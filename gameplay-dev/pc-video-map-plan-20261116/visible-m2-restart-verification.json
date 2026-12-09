@@ -1,0 +1,30 @@
+{
+  "status": "pass",
+  "qaHost": "http://localhost:61468/host",
+  "qaPid": 54164,
+  "housePidPreserved": 38028,
+  "host": {
+    "backendConfigured": true,
+    "canvasCount": 1,
+    "controllerAuthorized": true,
+    "job": "3D room preview ready",
+    "phase": "lobby",
+    "players": [
+      {
+        "isHost": false,
+        "name": "PC Player 2"
+      }
+    ],
+    "previewState": "loaded",
+    "room": "22AGFV",
+    "vertices": 1108898
+  },
+  "player": {
+    "connection": "Joined the PC session",
+    "lobbyMessage": "Waiting for the PC room map and phone alignment.",
+    "phase": "lobby",
+    "players": "PC Player 2 (You) - Ready"
+  },
+  "reconstructionRerunOnRestart": false,
+  "fixture": "encoded official public Desk example images; not physical room footage"
+}

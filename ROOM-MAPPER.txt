@@ -1,0 +1,67 @@
+HAUNT ROOM MAPPER
+
+Double-click Start Room Mapper.cmd on this PC, or open http://localhost:61469/map
+while it is running. This is the dedicated video-to-map app.
+
+1. Name the room and click Create room map.
+2. Put the phone on the PC's Wi-Fi and scan the upload QR.
+3. Tap Record Video, or Pick Files for an existing recording.
+   Walk slowly around the room and capture overlapping views of the floor,
+   walls and furniture. Use 1 to 3 videos, under 512 MB each.
+4. Tap Upload & build 3D map. Upload progress and reconstruction status appear
+   on the phone. Keep this page open, or reopen the same private link later.
+5. Inspect the 3D map on the phone or PC. Drag to rotate and pinch to zoom.
+   In the browser room editor, select labeled parts to inspect their saved IDs,
+   move, hide, recolor or replace them, then Save changes to PC.
+   Download 3D map (.glb) saves the reconstructed mesh for use in other tools.
+   Failed maps offer Retry map; display failures offer Retry 3D view.
+6. Browser location controls show object positions in the saved room frame.
+   Positions use estimated reconstruction units until you optionally select
+   two estimated object centers and enter their measured physical distance.
+   Save measured scale stores that uniform scale for the same reconstruction.
+   Save object edits before downloading the spatial map JSON.
+7. Use this device location can save a coarse site fix with its reported
+   accuracy and timestamp. Browsers require HTTPS or localhost for location;
+   a plain HTTP phone LAN link cannot provide GPS. Indoor map positions still
+   work. GPS does not establish the phone's position or heading inside a room.
+
+Reconstruction uses the installed learned camera, Gaussian splat and semantic
+object pipeline on this PC's GPU, with a mesh export for the native viewer.
+Recordings stay on this PC. Keep the app running while the phone uses it.
+Maps and recordings persist in %LOCALAPPDATA%\Haunt\RoomMapper\data.
+Runtime dependencies are isolated in host\.room-mapper.
+
+This app produces estimated geometry and labels. Inspect room coverage and
+dimensions. Object IDs and calibration persist within the same reconstruction;
+a rebuild gets its own coordinate frame. The spatial JSON contains saved
+object positions/bounds and explicit calibration/alignment status. It is not
+a physically qualified collision map or proof of shared phone alignment.
+Ian's uploaded room video has been reconstructed and browser-viewed. Physical
+phone display, tracking and shared spatial alignment still need qualification.
+
+The existing house host and public APK are separate releases.
+
+LOCATION TEST BUILD — 2026-11-17
+The v6 development APK adds Track this phone in room. It uses the same private
+room link, starts real AR camera tracking only after that button is pressed,
+and sends temporary camera frames to the paired PC for visual localization.
+Look around the room and slowly move sideways so the host can establish map
+scale from actual AR movement. Lost/stale tracking pauses room location cues.
+Shared room markers then appear over the live camera for alignment checks.
+GPS location starts off; enable it separately for GPS-area cues. It preserves
+the phone's reported accuracy and does not replace indoor room localization.
+Stop tracking releases camera/GPS; ALL STOP ends the shared room session.
+
+The browser room editor now saves room-object proximity cues or GPS-area cues
+and shows connected location phones and recent cue events. Cues are evaluated
+on the host with hysteresis, per-phone occupancy, freshness and accuracy checks.
+The current cue displays a named location event; it is not a completed haunt.
+
+Local test APK: http://192.168.0.7:61469/downloads/haunt-v6-location-test.apk
+Map files from Ian's submitted video: D:\outputs\haunt-room-384TGS-20261117
+Physical-phone alignment and camera orientation are not yet qualified. The
+public mominc.online download remains a separate release; v6 is a LAN test.
+
+Runnable HTTP regression check (after the launcher has built the runtime):
+  cd host
+  node --test test/phone-map-flow.test.mjs

@@ -1,0 +1,18 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {chromium}=require('D:/coach-live/node_modules/playwright');
+const origin='http://127.0.0.1:3223',out=path.join(__dirname,'integration'),sessions=new Set(),errors=[];
+(async()=>{const browser=await chromium.launch({headless:true});const report={startedAt:new Date().toISOString(),origin};
+try{const page=await browser.newPage({viewport:{width:1280,height:950}});page.on('pageerror',e=>errors.push(e.message));
+const original=await fetch(origin+'/');assert.equal(original.status,200);assert.match(await original.text(),/href="\/sandbox"/);
+await page.goto(origin+'/sandbox');await page.waitForFunction(()=>window.__metricSandbox?.getRoom()&&window.__metricSandbox?.getSessionId());sessions.add(await page.evaluate(()=>window.__metricSandbox.getSessionId()));
+const before=await page.evaluate(()=>window.__metricSandbox.getRoom());
+await page.locator('#apply').click();await page.locator('#save').click();await page.waitForFunction(revision=>Number(document.querySelector('#revision').textContent)===revision,before.revision+1);
+await page.reload();await page.waitForFunction(()=>window.__metricSandbox?.getRoom()&&window.__metricSandbox?.getSessionId());sessions.add(await page.evaluate(()=>window.__metricSandbox.getSessionId()));
+const restored=await page.evaluate(()=>window.__metricSandbox.getRoom());assert.equal(restored.revision,before.revision+1);assert.deepEqual(restored.anchors,before.anchors);assert.deepEqual(restored.placements,before.placements);report.saveReload={roomId:restored.roomId,revision:restored.revision,coordinatesPreserved:true};
+for(const id of ['toggleNames','toggleCollision','toggleOcclusion','toggleRoutes','toggleLos'])await page.locator('#'+id).uncheck();
+await page.screenshot({path:path.join(out,'live-room-a.png'),fullPage:true});
+await page.selectOption('#layout','minotaur-room-b');await page.waitForFunction(()=>window.__metricSandbox.getRoom().roomId==='minotaur-room-b');await page.screenshot({path:path.join(out,'live-room-b.png'),fullPage:true});
+await page.setViewportSize({width:390,height:844});assert.ok(await page.locator('#stage canvas').evaluate(c=>c.getBoundingClientRect().width>300));await page.screenshot({path:path.join(out,'live-mobile-390.png'),fullPage:true});
+assert.deepEqual(errors,[]);report.result='PASS';report.errors=errors;report.layouts=['minotaur-room-a','minotaur-room-b'];report.finishedAt=new Date().toISOString();
+}finally{await browser.close();for(const id of sessions)await fetch(origin+'/sandbox/api/session/'+id,{method:'DELETE'});fs.writeFileSync(path.join(out,'live-smoke.json'),JSON.stringify(report,null,2)+'\n');}console.log(JSON.stringify(report));})().catch(e=>{console.error(e);process.exitCode=1;});

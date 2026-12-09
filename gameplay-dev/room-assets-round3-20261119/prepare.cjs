@@ -1,0 +1,14 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const root=path.resolve(__dirname,'../..'),old=path.join(root,'gameplay-dev/content-round2-orchestration-20261118');
+const read=p=>JSON.parse(fs.readFileSync(p,'utf8').replace(/^\uFEFF/,''));
+const b=read(path.join(old,'baseline-manifest.json')),s=read(path.join(old,'terra-cycle2-sealed/source-manifest.json'));
+const files=[...new Set([...b.protectedFiles,...b.priorAcceptedSource,...s.files].map(x=>x.path))].sort();
+const rows=files.map(p=>{const bytes=fs.readFileSync(path.join(root,p));const out=path.join(__dirname,'baseline',p);fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,bytes);return {path:p,sha256:crypto.createHash('sha256').update(bytes).digest('hex')};});
+const drift=s.files.filter(x=>rows.find(y=>y.path===x.path)?.sha256!==x.sha256);
+if(drift.length)throw Error('Round2 source differs from sealed package: '+JSON.stringify(drift));
+fs.writeFileSync(path.join(__dirname,'baseline-manifest.json'),JSON.stringify({recordedAt:new Date().toISOString(),branch:'master',baseCommit:'4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76',files:rows,priorSealedMatches:s.files.length},null,2)+'\n');
+let script=fs.readFileSync(path.join(old,'integration-check.cjs'),'utf8');
+script=script.replace("out=path.join(__dirname,'integration')","out=path.join(__dirname,process.argv[2]||'integration')");
+fs.writeFileSync(path.join(__dirname,'integration-check.cjs'),script);
+console.log(JSON.stringify({files:rows.length,priorSealedMatches:s.files.length}));

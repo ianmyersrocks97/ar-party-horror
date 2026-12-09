@@ -1,0 +1,11 @@
+{
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.cjs": "5d770ca17d45228da5c9bb2b9474810d326273b4bd3c63bdefe2389c8a2aea0e",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.json": "8889c5972a09448d0adfb007731dddecc621bff83df8a4fc3920b93cdf932685",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.test.cjs": "f515b37429b8ac90fd5f26077fe888a03f98126a4294d3fa55f49d00eaf8e2b0",
+  "gameplay-dev/minotaur-scene/sandbox/content/campaign-lifecycle.cjs": "53ba4555d9a6164f65ddfc5ebb9796d17445df4c38438fabf611d8e0df7f72e6",
+  "gameplay-dev/minotaur-scene/sandbox/content/campaign-definitions.json": "55c33560e3fc7900070bc1c65a6028942875cd145dfcd0662807c37c9b2b8d35",
+  "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+  "ops/haunt-build/reviews/terra-therapist-probe.cjs": "8894903c26247b9be301fb7896cdfdfa132be27a17148552196daf02235123e9",
+  "ops/haunt-build/reviews/terra-therapist-retest-probe.cjs": "8fbd5f76506c3fb01866e44a1ac058a09e6c9d9fe829931b586f7aed958d9582",
+  "ops/haunt-build/reviews/luna-therapist-repair-v2.json": "cc33ae91577f17420ca2b1033ffb1e8b6e0d2be21d5d741bcb46081eabeb8204"
+}

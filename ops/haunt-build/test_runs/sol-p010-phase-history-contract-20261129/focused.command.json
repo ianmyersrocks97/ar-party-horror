@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "C:/Program Files/nodejs/node.exe",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=1",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-controls.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-runtime.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/campaign-lifecycle.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/campaign-integration.test.cjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.test.cjs"
+  ],
+  "cwd": "C:\\AR-Party-Horror",
+  "startedAt": "2026-11-29T01:40:59.797440+00:00",
+  "finishedAt": "2026-11-29T01:41:04.468822+00:00",
+  "exitCode": 0,
+  "log": "ops/haunt-build/test_runs/sol-p010-phase-history-contract-20261129/focused.log",
+  "sha256": "38133b60dd37f404bcfba23648822b35f4ac5b7fa1128c714add6c040a036785",
+  "TEMP": "C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-p010-phase-history-contract-20261129\\tmp",
+  "TMP": "C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-p010-phase-history-contract-20261129\\tmp"
+}

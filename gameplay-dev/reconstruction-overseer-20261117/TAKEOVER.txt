@@ -1,0 +1,166 @@
+AR HORROR MAPPING: OVERSEER TAKEOVER, 2026-11-17 PST
+==================================================
+
+Target and authority
+--------------------
+Source: D:/AR-Party-Horror, dirty master 4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76.
+No git remote is configured. Existing source, captures, saved maps and edits
+were preserved. The local mapper is http://localhost:61469/map; the separate
+house server is localhost:3000. Latest direct public checks identify APK v6
+at https://mominc.online/download/haunt/haunt-v6-location-test.apk. The page
+also offers the previous v5. Older shared-brain v5 statements were stale.
+This takeover did not build, replace or publish an APK, commit, PR or website.
+
+Ian supplied both attached handoffs, requested an overseer with NVIDIA coding
+agents, and said to skip components with licensing issues. Both documents
+were read completely. Their proposed technologies and phases are engineering
+inputs, not proof of installed or qualified behavior.
+
+Worker routing and acceptance
+-----------------------------
+Ruflo routing was weak/default; its model heuristic suggested Opus. Ian's
+explicit NVIDIA instruction determined actual workers: OpenCode's NVIDIA
+Nemotron 3.5 Lightning30B, with SuperVL120B coding variant for benchmark repair.
+No other provider fallback or local GPU model swap was performed.
+The parent T3 workspace is D:/; all worker ownership was restricted to the
+nested existing Haunt checkout. Separate file ownership avoided source races.
+
+Root review rejected substantial worker defects: startup policy after an early
+return, tests that repeated invented logic, a package reader expecting absent
+per-view transforms, overwriting publication, and a nonfunctional benchmark
+command/analyzer. Root repaired policy/package and their checks. The benchmark
+received a separate NVIDIA repair task. That repair still accepted malformed
+outputs and had failing real subprocess tests; root stopped it and finished a
+smaller validator using the verified package helpers. No worker remains active.
+Worker assertions alone are not passes.
+
+License selection
+-----------------
+Full pinned audit: license-audit.json. The current room-splat default depended
+on MASt3R's CC-BY-NC-SA-4.0 code. New app jobs now use the already installed
+MapAnything Apache code AND explicit Apache weight variant, default12frames.
+Explicit restricted or unknown backends fail clearly; no silent fallback.
+The running local mapper was restarted and its identity API reports the Apache
+backend. Old saved-room/splat/editor/location read paths remain available.
+
+Skip SLAM3R/MASt3R noncommercial code, proprietary view-only AETHER-SLAM, VGGT
+custom terms pending clearance, and unclear-license wrappers. DROID-Splat and
+SplatSLAM are not cleared by their permissive root licenses because their
+selected dependencies include restricted Gaussian/MASt3R components.
+video-to-3dgs's wrapper is MIT; its optional OpenMVS branch is AGPL and is
+omitted in this sprint. Nerfstudio remains an optional uninstalled candidate.
+This is an engineering exclusion decision, not a blanket legal opinion that
+copyleft tools cannot be used commercially.
+
+Verified local Apache checkpoint SHA256:
+fa06c0fdccefc5048e072c85935d5789b1e36b307f3859033c17f9dcb9fd5201
+Source commit: map-anything 3d10cf7a3016fc0f9bb13a071ee66c47b10be0d9.
+Checkpoint revision: 00f9c245bbcb60522d1ed7f9e9d88462c6e3f38a.
+
+Phase 0: baseline and audit
+---------------------------
+Implemented: current Unity/AR Foundation phone, Node/SQLite host, active
+MASt3R/Brush path, existing Apache runtime, hardware and historical failure
+evidence inspected. Source videos are the two original saved384TGS clips,
+103190420 and86746699bytes, not a synthetic room or downloaded demo.
+Verified on device: no physical-device verification.
+Blocked: device discovery listed no devices and reported
+"Could not list Android virtual devices (emulator -list-avds, exit code 124)."
+Evidence/paths: before.json, pre-restart.json, after-restart.json;
+historical room-baseline-takeover-20261117/TAKEOVER.txt and numeric diagnostics.
+Next action: keep the same original hashes for subsequent cleared-backend runs.
+
+Phase 1: reconstruction benchmark
+---------------------------------
+Implemented: actual offline Apache run on the original two source clips;
+12sampled views,1788530vertices,3539408faces,126.05seconds Python wall time.
+Peak CUDA allocation8284523520bytes, reservation8615100416bytes; this Python
+process only, excluding other applications. RTX5070Ti16303MiB was checked;
+no other application's GPU process was stopped or model unloaded.
+Verified on device: none; this is desktop reconstruction.
+Blocked: room quality is NOT ACCEPTED. CPU projections at input camera3
+show unrelated geometry in an empty-corner view; other views show overlap.
+The near-full projected pixel count is NOT physical coverage or quality.
+These input-camera projections are not held-out novel-view or AR evidence.
+Evidence/paths: apache-room-12/{result.json,scene.glb,cameras.json,frames.json};
+apache-room-12.stdout.log, projection-inspection.json,
+apache-reprojected-view-{0,3,6,9}.png and original views inside the output.
+Next action: diagnose per-clip/global camera consistency using the benchmark,
+then compare a fully audited COLMAP/Brush-only path if the Apache geometry is
+still unsuitable. Do not call this backend a quality winner or a playable map.
+
+Phase 2: room package foundation
+--------------------------------
+Implemented: successful Apache builds emit room-package.json before publishing
+result.json. Stable set/job/revision and real source clip hashes, local asset
+checksums, cameras/frames references, explicit row-major/column-vector
+convention, reconstruction-to-room transform and verified inverse are included.
+Visual, collision and occlusion representations are separate. Collision and
+occlusion are null; scale confidence and room-to-AR-world are null; semantic
+arrays are empty. No calibrated units, labels, or physics readiness is invented.
+Real artifact references, source IDs, camera-transform direction, finite affine
+matrices and no-overwrite publication are checked.
+Verified on device: none; existing phone GLB path retained.
+Blocked: usable collision/occlusion geometry and semantic extraction on the
+new Apache path are not implemented or qualified.
+Evidence/paths: reconstruction/room_package.py, test_room_package.py,
+apache-room-12/room-package.json. CPU reprojection is inspection only.
+Next action: qualify coherent geometry before deriving gameplay surfaces.
+
+Phases 3-6: explicit remaining boundaries
+-----------------------------------------
+Implemented: existing phone-location/cue/STOP source and old saved-room editor
+were preserved; selected regression checks were rerun. New measurements above
+cover desktop inference only.
+Verified on device: none in this takeover.
+Blocked: new Apache output is not connected to a qualified shared-phone
+localization index, surveyed metric alignment, collision/occlusion, Minotaur
+adapter or complete horror encounter. No FPS, drift, phone heat or battery
+budgets have been qualified. Numeric physical acceptance thresholds remain
+unset; no success thresholds were invented from repository descriptions.
+Evidence/paths: existing implementation-plan.txt M3/M4; device discovery result;
+host-regressions.log and package/geometry checks below.
+Next action: geometry qualification, then the actual phone tracking/occlusion/
+STOP/persistence encounter and measured physical-device acceptance.
+
+Validation and preservation
+----------------------------
+Host TypeScript build passes. Actual server/launcher policy probes pass3checks.
+Selected host regressions pass30checks: capture durability, desktop ownership
+and restart/migration, LAN map auth, saved Gaussian edits, shared alignment,
+room/GPS cues, stale tracking and STOP. Use HAUNT_TEST_DIST=host/.room-mapper/dist
+for these checks: the older host/node_modules SQLite11.10 with Node24 reproduces
+a native shutdown assertion. The actual dedicated runtime pins13.2.0 and passes;
+the old house runtime/dependencies were not modified to accommodate tests.
+Python package/mesh/packaging/tracked-input suite passes15checks, plus the
+source-image intrinsics round-trip. Existing color material test also retained.
+Before/after actual mapper restart: both original clip hashes, nine retained
+map/edit artifacts, two job statuses/revisions/timestamps agree exactly. Mapper
+identity and separate house health return200. No saved reconstruction was rerun.
+
+Authoritative follow-up evidence
+--------------------------------
+real-flow-verification.json records the actual original-video isolated HTTP
+upload -> GPU job -> authenticated71100592byte scene download, missing-capability
+denial and correct source/package hashes. real-flow-restart-verification.json
+proves identical job/result/download SHA256 after a fresh host process without
+rerunning reconstruction. Earlier fixture failures are retained as diagnostic
+history and are not success evidence.
+Final benchmark analysis: apache-final-analysis-12/benchmark.json. It checks
+real scene-node transforms, finite data, all face-adjacency components (including
+isolated triangles), view identities and artifact hashes. Six behavioral checks
+pass, including actual CLI analysis, malformed-output failure reports, command
+and identity validation, timeout/nonzero logs, and overwrite protection.
+Final commands/results and the real benchmark CLI smoke run are recorded in
+FINAL-VERIFICATION.json. Execution success never qualifies physical room quality.
+
+Final acceptance
+-----------------
+The repaired benchmark was run through its actual CLI on4sampled frames from
+the SAME two original videos. It invoked the real Apache script, retained logs,
+verified unchanged source hashes and validated exported scene/camera/frame
+identities; exit0 and benchmarkStatus=success. Its separate12-view analysis also
+passes. This closes this sprint's executable benchmark/package foundation and
+overseer takeover. It does not close the room geometry or physical AR gates.
+Next implementation priority is the per-clip/global camera-consistency defect,
+with no restricted-backend execution and no promotion of these meshes to physics.

@@ -1,0 +1,33 @@
+{
+  "id": "i011-source-contract-routing-20261122",
+  "task": "Independent I011 D213/D227 source/API contract and all actual target/tracking/movement consumer inventory; read-only source, existing Sol.",
+  "worker": "/root/sol_contracts",
+  "model": "gpt-6.1-sol",
+  "recommendations": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Independent I011 D213/D227 source/API contract and all actual target/tracking/movement consumer inventory; read-only source, existing Sol.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching\",\n    \"latencyMs\": 0.15870000049471855,\n    \"throughput\": \"6301 routes/s\"\n  },\n  \"matchedPattern\": \"keyword-fallback\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"performance-task\",\n      \"score\": 0.38\n    },\n    {\n      \"pattern\": \"devops-task\",\n      \"score\": 0.36\n    },\n    {\n      \"pattern\": \"api-task\",\n      \"score\": 0.36\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"architect\",\n    \"confidence\": 0.85,\n    \"reason\": \"Task contains keywords matching architect specialization\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"coder\",\n      \"confidence\": 0.75,\n      \"reason\": \"Alternative agent for coder capabilities\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.65,\n      \"reason\": \"Alternative agent for tester capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.85,\n    \"estimatedDuration\": \"30-60 min\",\n    \"complexity\": \"medium\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"architect\",\n      \"coder\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"haiku\",\n  \"confidence\": 0.7814994552710479,\n  \"uncertainty\": 0,\n  \"complexity\": 0.22178571428571428,\n  \"reasoning\": \"Complexity: 22% | Confidence: 78% | Model: haiku - Fast, cost-effective for simple tasks | Cost: 0.04x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 1.197642857142857\n    },\n    {\n      \"model\": \"opus\",\n      \"score\": 0.33267857142857143\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 67.80000030994415,\n  \"costMultiplier\": 0.04,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "fallback": "Reuse existing explicitly authorized worker with task context and independent roles. Router advice is advisory; no added provider or spend."
+}

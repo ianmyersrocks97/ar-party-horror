@@ -1,0 +1,26 @@
+{
+  "status": "reconstruction_preview",
+  "jobId": "full-pass-game-qualification-20261117",
+  "setId": "384TGS-set-1794944404249-qv3c1dm",
+  "revision": 3,
+  "backend": "mapanything-apache",
+  "pipeline": "full-pass-sfm-tsdf",
+  "frameCount": 172,
+  "clipCount": 2,
+  "sourceFramesDecoded": 2252,
+  "cameraCandidates": 226,
+  "vertexCount": 429522,
+  "faceCount": 810844,
+  "elapsedSeconds": 0.0,
+  "warnings": [
+    "Estimated reconstruction geometry; metric scale is not measured.",
+    "Physical phone localization and AR tracking are not qualified."
+  ],
+  "artifacts": {
+    "scene": "scene.glb",
+    "frames": "frames.json",
+    "cameras": "cameras.json",
+    "room": "room/scene-index.json",
+    "localization": "localization-index.npz"
+  }
+}

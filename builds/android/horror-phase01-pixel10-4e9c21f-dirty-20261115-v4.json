@@ -1,0 +1,38 @@
+{
+  "apk": "D:/AR-Party-Horror/builds/android/horror-phase01-pixel10-4e9c21f-dirty-20261115-v4.apk",
+  "bytes": 32308367,
+  "sha256": "3E93C103BFFAADE8A76E804FFCF34A1323F01A66EF6EE90A0018A304C0910481",
+  "package": "com.horror.party.test",
+  "versionCode": 4,
+  "versionName": "4",
+  "minSdk": 24,
+  "targetSdk": 34,
+  "abi": ["arm64-v8a"],
+  "buildType": "development-apk",
+  "scriptingBackend": "IL2CPP",
+  "appBundle": false,
+  "permissions": ["android.permission.INTERNET", "android.permission.CAMERA"],
+  "xrLoader": "UnityEngine.XR.ARCore.ARCoreLoader",
+  "xrLoaderCount": 1,
+  "usesCleartextTraffic": true,
+  "buildExitCode": 0,
+  "buildLog": "C:/Users/ianmy/AppData/Local/Temp/haunt-phase01-apk-v4-20261115.log",
+  "previousV3Sha256": "CBBD9FAB57BBB3D9605608A3A651582EF3996BA7F09D25A153145207607EA056",
+  "previousV3Unchanged": true,
+  "sourceBase": "4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76",
+  "dirty": true,
+  "runtimeSourceSha256": {
+    "phone/Assets/Scripts/Runtime/Phase1Bootstrap.cs": "432393ED592294EFDD62524A492269DEA9329D46A6B19E640D20B0CF74F8AA05",
+    "phone/Assets/Scripts/Runtime/Phase1Flow.cs": "09B2E00B67805E2B602F31D51A82E84A9B306687C3D5C42D08496D715940E180",
+    "phone/Assets/Scripts/SocketClient.cs": "377EE231938C533CE217D3BC53F6A5B44569249E90A0D058FB5CB6FC57800B85"
+  },
+  "apkRuntimeEntries": [
+    "assets/bin/Data/globalgamemanagers",
+    "assets/bin/Data/Managed/Metadata/global-metadata.dat",
+    "lib/arm64-v8a/libil2cpp.so",
+    "lib/arm64-v8a/libUnityARCore.so",
+    "lib/arm64-v8a/libunity.so",
+    "classes.dex"
+  ],
+  "builtAtLocal": "2026-11-14T17:55:05"
+}

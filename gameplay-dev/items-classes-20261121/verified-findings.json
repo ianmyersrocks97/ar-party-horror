@@ -1,0 +1,98 @@
+{
+  "date": "2026-11-21",
+  "status": "current-roster fixes verified; full roster awaits missing masters",
+  "root": "D:/AR-Party-Horror",
+  "branch": "master",
+  "baseCommit": "4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76",
+  "remote": null,
+  "target": "http://127.0.0.1:3222/sandbox/content/",
+  "persistentContentHttp": 404,
+  "currentRuntime": {
+    "finaleObjectives": 6,
+    "itemTypes": 3,
+    "itemInstancesPerRoom": 30,
+    "professions": 6
+  },
+  "verifiedLocalSources": [
+    {
+      "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+      "uniqueItemRows": 93,
+      "idRange": "D201-D293",
+      "verification": "Parsed exact D-number table rows; 93 rows and 93 unique IDs."
+    },
+    {
+      "path": "sim/professions/professions.json",
+      "professionIdentities": 95,
+      "idRange": "0-94",
+      "limitation": "Identity and sparse traits do not provide the complete passive rule set."
+    },
+    {
+      "path": "sim/part2/b2-18-professions/index.js",
+      "additionalProfessions": 5,
+      "idRange": "101-105",
+      "status": "PROPOSED"
+    }
+  ],
+  "missingSourceSearch": {
+    "searched": [
+      "D:/AR-Party-Horror",
+      "D:/MIcroMillionaire",
+      "C:/Users/ianmy/Downloads",
+      "accessible ChatGPT Pages",
+      "C:/Users/ianmy/Documents",
+      "C:/Users/ianmy/OneDrive/Documents",
+      "D:/outputs",
+      "D:/work"
+    ],
+    "notLocated": [
+      "profession-passives-master-20261109.md",
+      "item-buff-table-full-200-20261109.md",
+      "common-items-catalogue-20261109.md",
+      "complete 435-item tag table",
+      "class-system-beliefs-professions-haunt-math.md",
+      "weapons-master-20261109.md",
+      "multi-use-followups-20261110.md"
+    ],
+    "limitation": "Not found in searched locations; not a claim that files do not exist elsewhere. Source location requested from Ian."
+  },
+  "reproducedDefects": [
+    {
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs",
+      "finding": "A player reduced to zero Health can still acquire D209 and use it, consuming a charge.",
+      "reproduction": "New H6-02 run, join p/helper, damage(p,health,100), acquire(p,r2-d209-01), use(p,r2-d209-01,boss); observed health=0 and uses=2."
+    },
+    {
+      "file": "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs",
+      "finding": "20 Health damage leaves objective holds active in H6-02, H7-01 and H9-01, while canceling them in H3-02, H8-03 and H1-01.",
+      "verification": "Executed the same live runtime probe across all six objectives in both room frames."
+    }
+  ],
+  "baseline": {
+    "initialRun": "gameplay-dev/overseer-20261120/regression-kW1Td0",
+    "initialResult": "52 engine passes; scene 13/14, failed outer STOP entity comparison; later suites not run.",
+    "focusedRetry": "node --test --test-name-pattern='outer STOP' gameplay-dev/minotaur-scene/scene.browser.test.cjs: 1 pass, exit 0.",
+    "fullRetry": "gameplay-dev/overseer-20261120/regression-Dtyr71",
+    "fullRetryStatus": "PASS: 264 tests, 264 passed, no failures/skips/cancellations; 44 original evidence files preserved; all source seals passed.",
+    "smoke": "PASS: temporary routes, layout save/reload, stale-save rejection, owned cleanup."
+  },
+  "delegation": {
+    "nemotronAudit": "Returned but REJECTED as incomplete/inaccurate; source-audit.md explicitly marked rejected.",
+    "deepseekImplementation": "Failed before code with HTTP 410: model deepseek-ai/deepseek-v4.1-flash retired 2026-11-16T08:00:00Z.",
+    "replacement": "Ian explicitly selected Codex Luna; native Luna runtime and controls workers produced candidates; root and independent Luna review in progress."
+  },
+  "next": [
+    "Locate complete item/passive masters to implement the remaining full roster.",
+    "Persistent preview remains stale; use the existing manual restart path.",
+    "Physical phone qualification and native full-haunt integration remain separate unfinished work."
+  ],
+  "sourceChanges": true,
+  "publicReleaseChanged": false,
+  "implementation": {
+    "runtimeChecks": 56,
+    "servedBrowserChecks": 3,
+    "fullRegression": "gameplay-dev/overseer-20261120/regression-AkQWd3",
+    "expectedChecks": 277,
+    "manifestFiles": 20,
+    "result": "PASS: 277/277, zero skipped or failed, all seven source seal groups pass, 44 prior evidence files preserved."
+  }
+}

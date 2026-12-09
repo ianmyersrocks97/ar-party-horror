@@ -1,0 +1,200 @@
+{
+  "name": "full-roster-20261121",
+  "at": "2026-11-21T23:03:37.746Z",
+  "base": "items-classes-20261121",
+  "branch": "master",
+  "baseCommit": "4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76",
+  "contentTests": 221,
+  "files": [
+    {
+      "path": "HAUNT-DEVELOPMENT.md",
+      "bytes": 6660,
+      "sha256": "d7338e651236c7267a96b4e4a53871184ca09791ee328d10677fb21dc9fc36ae"
+    },
+    {
+      "path": "gameplay-dev/full-roster-20261121/Horror Assets Full List.md",
+      "bytes": 54043,
+      "sha256": "fd255894ee376fda6a69d94927a91e7e6d4d41ffc4da36f941c9123a094d95cf"
+    },
+    {
+      "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "bytes": 177934,
+      "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+    },
+    {
+      "path": "gameplay-dev/full-roster-20261121/build-roster.cjs",
+      "bytes": 22340,
+      "sha256": "45b206c6e85575ead9bab0679380ba974e1311b45e503aef8ceafe696c8b07f6"
+    },
+    {
+      "path": "gameplay-dev/full-roster-20261121/integration-decisions.json",
+      "bytes": 4983,
+      "sha256": "58b1746630ce48ae2589d45ca118f4518ed9ffdf423370990e6a556570c40c25"
+    },
+    {
+      "path": "gameplay-dev/items-classes-20261121/verified-source-roster.json",
+      "bytes": 115330,
+      "sha256": "67c55ba8702e0565ee4fe2e9d51adf5bd3d318437725c87636b36d02e374ecbc"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/app.mjs",
+      "bytes": 42467,
+      "sha256": "10eaef7110fa0acf4393efe19197c6ee90b26052995ecd936fc07c3c86e777b7"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/browser.test.cjs",
+      "bytes": 43110,
+      "sha256": "d8397977ddce4c8afcd70d298a1ea3b5eb907bc89e17e2f31a200e084a0d8374"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/burn-haunt.browser.test.cjs",
+      "bytes": 9079,
+      "sha256": "1db9a6edfecc182363de64dd733ce1e18a419697e78ec8d9275327f237fc7c6c"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/burn-haunt.test.cjs",
+      "bytes": 7760,
+      "sha256": "c0c7e989025ec37ea5c375881a77d9b060f67c9c6567f6c1e0666f32133bfacb"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs",
+      "bytes": 6558,
+      "sha256": "ad788441fc69f91007e68210c181ca0838375d0a2f24e671c94b1f44160b0b17"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/controls.browser.test.cjs",
+      "bytes": 8559,
+      "sha256": "778651c45882fc8154429bfc804752132715b5e523abea568c485be5050457f6"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/dressing.browser.test.cjs",
+      "bytes": 81637,
+      "sha256": "a321a3699c399f2714d42c0abca62154d0ac98b2ef667d4bc56a577fe95fcd09"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.browser.test.cjs",
+      "bytes": 10332,
+      "sha256": "1e9969ce3cbc281e316eee5e5099465799bbc41cc82a75d7c8837310b844c476"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs",
+      "bytes": 6952,
+      "sha256": "2b460d15e2e7ea9cdd6d17701cb3d319081617ef7fc610e1fde8f5746d9437cf"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.test.cjs",
+      "bytes": 7443,
+      "sha256": "5f3e812dcd1a2d2a334efbfe2de0a4625a7bbece763f43c32a1fde7e09df0204"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/full-roster.json",
+      "bytes": 792323,
+      "sha256": "f1a244ab511a9985d226132de153e4e1b80b7f0cf12a8b28c87f3fed72b05235"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs",
+      "bytes": 9368,
+      "sha256": "b3b353cbff2e686592ef8e0cc1ccd409c78c612b9da202ff74325ca292d0c00a"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/index.html",
+      "bytes": 6583,
+      "sha256": "5985473cd3585342908c529981ddbe2070c7f73398ce773cf3d8cca0b18d0f1a"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/lifecycle.test.cjs",
+      "bytes": 7547,
+      "sha256": "5ea45d36e2a43644630498e2eddb7e46113a8b24a35dc4a8554c2f3b291485bd"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/professions.cjs",
+      "bytes": 10571,
+      "sha256": "0678561355dc3027ff261508d6cfabf5bcd2675169714054c1c432a69180d03c"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs",
+      "bytes": 11491,
+      "sha256": "48e11b05def2565488f6591ad4c2faf3b0ec2b8dfbefeeab29af76811e677a7b"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/roster-compatibility.test.cjs",
+      "bytes": 2505,
+      "sha256": "fd95c430ed2a6fae9ae285b763ceb9ca0ea5ee5753f77ed7ee855bc432ae2651"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/roster-controls.browser.test.cjs",
+      "bytes": 11673,
+      "sha256": "0a4faf418d24c7fc95dc55443a25905288b97bb99f883e425c8fe25d602b3758"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs",
+      "bytes": 1980,
+      "sha256": "63b0540dbf7fce453273188d2cc067948fdcb03ff9058fd04d85b19a9542dc4d"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/roster.test.cjs",
+      "bytes": 3483,
+      "sha256": "e68534463ac2b4ed22818cf3f8bcbc02dd2e0b7b67b38755b8590cc445d61377"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs",
+      "bytes": 13509,
+      "sha256": "3955d9a8cc59110febb69b730f61f49a1ffbe748e4169b6d78179bc6e3c2ded0"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs",
+      "bytes": 23391,
+      "sha256": "15accb90caa7c847ffaeaa7656534bc0166a324d70879a12ad1d4c936ae5c593"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs",
+      "bytes": 13362,
+      "sha256": "42fa380361a94fba9f7fc7248fda24d866bd3eda127608108aa83aa79757761f"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs",
+      "bytes": 4339,
+      "sha256": "c3ae2c76ff34473241394fe7d877df270b0767b0139d53253afd1b008a644ee4"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs",
+      "bytes": 2569,
+      "sha256": "f20f71b69bb4019262228e0ac018d7771138b36db54641b8e1e1be5e15378ceb"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/style.css",
+      "bytes": 4352,
+      "sha256": "f5f907e5be617bcdbc4909d3d4f2bb492ffb7efb4d71e483a25b683f068e112d"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs",
+      "bytes": 9230,
+      "sha256": "76a69041cc3fc3e1185e568b83aba52b279fabbe99d53d84ea60ad42d3f40e49"
+    },
+    {
+      "path": "sim/part2/Build-Plan-Professions-Bodycam-Filter-20261111.md",
+      "bytes": 42370,
+      "sha256": "012695ad2fb971e854662e072aa39c8beb8487120d556eee5cbde8aed29bac16"
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+      "bytes": 97029,
+      "sha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b"
+    },
+    {
+      "path": "tools/haunt-dev.cjs",
+      "bytes": 8095,
+      "sha256": "cc36811b9653219c19b8afe1ec54e111175bfe7339eacbc725427d58ff187a1b"
+    },
+    {
+      "path": "tools/haunt-regression.cjs",
+      "bytes": 7743,
+      "sha256": "c3a0ed78fc144d141151964851fcc7ebdde82162ac079aae9571c68da09ffba4"
+    },
+    {
+      "path": "tools/haunt-source.cjs",
+      "bytes": 2393,
+      "sha256": "556ea10ee4f43e58cbb946075092c78c68295c8f15215cb17890b8558cc37b67"
+    }
+  ]
+}

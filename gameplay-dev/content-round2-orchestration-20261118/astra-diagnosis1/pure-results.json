@@ -1,0 +1,12 @@
+{
+  "h9Cancel": {
+    "bankedAfterBanisherRelease": 1000,
+    "lifecycleAfterTwoSeparate1000msHolds": "COMPLETE"
+  },
+  "h9ContinuousCompleteEvents": 2,
+  "garlic": {
+    "wearer": true,
+    "nonWearer": true
+  },
+  "validReboundHallToCornerA": "Movement must follow an adjacent allowed graph edge"
+}

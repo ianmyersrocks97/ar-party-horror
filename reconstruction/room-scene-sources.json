@@ -1,0 +1,63 @@
+{
+  "repositories": [
+    {
+      "repository": "TNZRalf/Video-to-3D-Reconstruction",
+      "path": "D:\\Repos\\Video-to-3D-Reconstruction",
+      "commit": "7535a17b1fd51dc9bd11b8320fd5042ec9889375",
+      "role": "semantic projection and multiview voting",
+      "status": "source acquired; integration verification pending"
+    },
+    {
+      "repository": "al-fayed1998/gaussian-interior-editor",
+      "path": "D:\\Repos\\gaussian-interior-editor",
+      "commit": "6709837109b42dd5c1270abb686d750a4f53ad85",
+      "role": "object orientation and viewer editing",
+      "status": "source acquired; integration verification pending"
+    },
+    {
+      "repository": "lucastsui/splat-room-edit",
+      "path": "D:\\Repos\\splat-room-edit",
+      "commit": "e14dff95febc6f197bfe25ae841b299cee7b0119",
+      "role": "object mask tracking and shading-preserving recolor",
+      "status": "source acquired; integration verification pending"
+    },
+    {
+      "repository": "calabi-inc/rtsm",
+      "path": "D:\\Repos\\rtsm",
+      "commit": "7156c50529bcbea65eef844608e5a93827a3e712",
+      "role": "persistent spatial object memory",
+      "status": "source acquired; integration verification pending"
+    },
+    {
+      "repository": "Ahmedn1/roomsplat",
+      "path": "D:\\Repos\\roomsplat",
+      "commit": "9cee329a1cea3d6faaffb569eb826cca131b9359",
+      "role": "video extraction, camera recovery, splat export and viewing",
+      "status": "source acquired; integration verification pending"
+    },
+    {
+      "repository": "imcmurray/video-to-3dgs",
+      "path": "D:\\Repos\\video-to-3dgs",
+      "commit": "0d60760fb4581fe18fb45fcf1046119a3973a08c",
+      "role": "Brush splat training route",
+      "status": "source acquired; integration verification pending"
+    },
+    {
+      "repository": "samuelm2/vid2scene",
+      "path": "D:\\Repos\\vid2scene",
+      "commit": "04559366ce7b3bb4a2ef261f364379c9761623b6",
+      "role": "scene packaging and browser navigation",
+      "status": "source acquired; integration verification pending"
+    }
+  ],
+  "trainer": {
+    "name": "Brush",
+    "version": "v0.3.0",
+    "path": "D:/AR-Party-Horror/reconstruction/tools/brush-v0.3.0/brush_app.exe"
+  },
+  "routing": {
+    "recommendation": "Ruflo no-match default, model-route heuristic opus52%",
+    "actual": "opencode NVIDIA Nemotron Lightning30B source audits; root independently verifies"
+  },
+  "realRoomCase": "D:/AR-Party-Horror/gameplay-dev/gaussian-integration-20261117/runtime-384TGS"
+}

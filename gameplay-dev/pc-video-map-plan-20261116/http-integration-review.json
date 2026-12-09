@@ -1,0 +1,63 @@
+{
+  "scratch": "C:\\Users\\ianmy\\AppData\\Local\\Temp\\haunt-http-verify-yQxhtJ",
+  "passed": 14,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "PC creates real desktop session",
+      "pass": true
+    },
+    {
+      "name": "remote host controls denied",
+      "pass": true
+    },
+    {
+      "name": "foreign browser Origin denied",
+      "pass": true
+    },
+    {
+      "name": "upload QR and separate capability",
+      "pass": true
+    },
+    {
+      "name": "unauthorized capture reads denied",
+      "pass": true
+    },
+    {
+      "name": "PC can read capture with controller",
+      "pass": true
+    },
+    {
+      "name": "three phone videos arrive intact and dedup",
+      "pass": true
+    },
+    {
+      "name": "map request persists one honest job",
+      "pass": true
+    },
+    {
+      "name": "job read cancel retry authorized",
+      "pass": true
+    },
+    {
+      "name": "phone and PC second player join shared room",
+      "pass": true
+    },
+    {
+      "name": "desktop READY stays lobby",
+      "pass": true
+    },
+    {
+      "name": "PC STOP reaches both players with timestamp",
+      "pass": true
+    },
+    {
+      "name": "all phone disconnects retain PC owner",
+      "pass": true
+    },
+    {
+      "name": "host page no-store headers",
+      "pass": true
+    }
+  ]
+}

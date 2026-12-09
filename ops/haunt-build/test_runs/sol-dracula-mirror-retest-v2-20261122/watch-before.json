@@ -1,0 +1,23 @@
+{
+  "at": "2026-11-22T09:03:11.721500+00:00",
+  "head": "d4fab8bbff010fd8074182df6075598e2ff3e230",
+  "files": {
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.cjs": "fa94ca297494e302071c80bb60fd359cf69f25fc3c4492b2e6cd664e4f6bed04",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.json": "3defcf6b7c1db42ce5ce474186f34522a09b87bc8eb31461766d88810845ab50",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.test.cjs": "5f16e19fb4db2777022a8d184c7a5c95c5dee2d1c61bf91f0c14264e668f4507",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "gameplay-dev/minotaur/fixture.js": "cdb2599421cb970a542ec578070ba22a1af9930a94bdc469a4ede7fcd3b5bc1e",
+    "ops/haunt-build/reviews/sol-dracula-mirror-command.log": "c6ed94a2776c658d6f3377d6f84ef98ee3fc94b42fb14c43742eb5fa2bae8a16",
+    "ops/haunt-build/reviews/sol-dracula-mirror-probe.cjs": "47ca40779102b29ed6494ccad3c95e9256997495eb00e9179dfcb82e5187d5d9",
+    "ops/haunt-build/reviews/sol-dracula-mirror-retest.json": "a88846916094d8b0d3a3795f0a83220ba341884848964ae3fa93778ed46ae381",
+    "ops/haunt-build/reviews/sol-dracula-mirror-review.json": "df06e845cd324d18bb3b2cbe41e647353fb56d2d29731e4a4c35ce14f99c4f7f",
+    "ops/haunt-build/reviews/sol-h010-dracula-source-contract.json": "ab18c4d55dd10bfe29b6facc29811004d03fb119273dbc8b14edee5514d574ad",
+    "ops/haunt-build/reviews/terra-dracula-mirror-author.json": "33b75dcaeac6b261f2fa48a17ef6bfd6e55dcd193b9f04aaf6bf25dde56b3a1c",
+    "ops/haunt-build/reviews/terra-dracula-mirror-repair-v2.json": "a2e6fb8f5e0956af54eb672b94411328eb3984e556c3bc89305c1931830afb9f",
+    "ops/haunt-build/reviews/terra-dracula-mirror-repair.json": "d40dd8cc943f6ac6ccb2a63b229b4a45271deb9e30b16f76c6a0306acf6494fd",
+    "ops/haunt-build/test_runs/sol-dracula-mirror-retest-20261122/command.log": "e17fdb25475b2a77054ba8a3fa59fbe4c2bd2edfa907fd2d2dce03126b8fbba4",
+    "ops/haunt-build/test_runs/sol-dracula-mirror-retest-20261122/probe.cjs": "6053967ba7f4c4ee7306bffe68ab8fc7b2abc8bddb17dbc35172c9f756924548",
+    "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb"
+  }
+}

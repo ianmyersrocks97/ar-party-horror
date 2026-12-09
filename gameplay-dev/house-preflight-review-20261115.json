@@ -1,0 +1,23 @@
+{
+  "status": "rejected pending repair",
+  "reviewedAtUtc": "2026-11-15T20:39:24.7568518Z",
+  "worker": "opencode/nemotron-3.5-lightning-free medium",
+  "originalServicesMustRemain": {"hostPid":38028,"downloadPid":11832},
+  "parserEvidence": {"powershell":"5.1.26100.9818","Start-House.ps1Errors":4,"Test-House.ps1Errors":0,"exitCode":1,"lines":[88,96]},
+  "findings": [
+    "Start-House.ps1 is not parsable: if -not syntax lacks parentheses at lines88/96.",
+    "Launcher returns as soon as old host PID exists, skipping APK server and accepting a failed health request.",
+    "Both scripts trust historical PIDs, not actual LISTEN port owners/expected executables and entrypoints; PID reuse is unsafe.",
+    "Unsupported PS5.1 Start-Process Environment/CreateNoWindow parameters and duplicate Argument/ArgumentList.",
+    "Launcher never sets HOST/PORT and reuses a fixed runtime folder instead of a fresh SQLite CWD.",
+    "Launcher references nonexistent download_apk.py instead of Python -m http.server.",
+    "Test only warns on required metadata, APK HEAD/length and missing service failures, then exits0 and constraintsMettrue.",
+    "Health response has status/timestamp, no pidAtAudit; current hostPid result is null.",
+    "No explicit LAN interface/address validation or bounded timeout on .NET requests.",
+    "Tag loop only repeats constants; it does not qualify physical tags or AR.",
+    "README incorrectly starts with QR scanning rather than native v4 manual Host URL/name/Connect/Create or Join/Ready flow; QR LAN-IP selection is not verified and may choose another interface.",
+    "Worker's all-passed/launcher qualification claim withdrawn; original live services still healthy and untouched."
+  ],
+  "required": "Repair only house-test files, run real PS5.1 parse and current-service reuse checks, preserve all parties/data and originalPIDs; document unexercised absent-launch path truthfully.",
+  "publicReleaseUnaffected": "https://mominc.online/download/haunt/ remains verified native v4"
+}

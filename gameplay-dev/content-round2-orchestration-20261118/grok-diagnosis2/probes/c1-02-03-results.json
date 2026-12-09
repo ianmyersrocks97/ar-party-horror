@@ -1,0 +1,217 @@
+{
+  "readyAuthoring": {
+    "before": {
+      "marker": [
+        1.9,
+        0.53,
+        2.25
+      ],
+      "room": "minotaur-room-a",
+      "children": 40,
+      "buttons": [
+        {
+          "id": "room",
+          "text": "Ash HallRitual Reversal"
+        },
+        {
+          "id": "scenario",
+          "text": "Light the Ritual — DESIGN DRAFTThree Seals — DESIGN DRAFTName and Wards — DESIGN"
+        },
+        {
+          "id": "join",
+          "text": "Join / refresh identity"
+        },
+        {
+          "id": "profession",
+          "text": "Karen — LOCKEDLocksmith — PROPOSEDTattoo Artist — PROPOSEDMortician — PROPOSEDEn"
+        },
+        {
+          "id": "selectClass",
+          "text": "Select profession"
+        },
+        {
+          "id": "start",
+          "text": "Start objective"
+        },
+        {
+          "id": "movement",
+          "text": "hallhall-forktribute-doorspinecorner-acorner-bmouth"
+        },
+        {
+          "id": "move",
+          "text": "Move one graph edge"
+        },
+        {
+          "id": "holdRole",
+          "text": "ventseal-aseal-bseal-cfragment-1fragment-2fragment-3ward-doorward-mirrorsage"
+        },
+        {
+          "id": "hold",
+          "text": "Hold while pressed"
+        },
+        {
+          "id": "scream",
+          "text": "Scream stimulus"
+        },
+        {
+          "id": "nameSeq",
+          "text": "Fragment 1 → 2 → 3Wrong order"
+        },
+        {
+          "id": "submitName",
+          "text": "Submit name"
+        },
+        {
+          "id": "stimulus",
+          "text": "20 Health damage20 Sanity scare"
+        },
+        {
+          "id": "damage",
+          "text": "Apply DEV stimulus"
+        },
+        {
+          "id": "stop",
+          "text": "STOP"
+        },
+        {
+          "id": "replay",
+          "text": "Fresh isolated replay"
+        },
+        {
+          "id": "item",
+          "text": "r2-d209-01 · D209 · hallr2-d209-02 · D209 · hall-forkr2-d209-03 · D209 · tribute"
+        },
+        {
+          "id": "acquire",
+          "text": "Pick up at anchor"
+        },
+        {
+          "id": "drop",
+          "text": "Drop selected instance"
+        },
+        {
+          "id": "target",
+          "text": "Named creature (Brick)Vampire bite (Garlic)Vampire doorway (Garlic)Wizard doorwa"
+        },
+        {
+          "id": "use",
+          "text": "Use selected instance"
+        },
+        {
+          "id": "contact",
+          "text": "Attempt selected target"
+        },
+        {
+          "id": "editItem",
+          "text": "r2-d209-01 · D209 · hallr2-d209-02 · D209 · hall-forkr2-d209-03 · D209 · tribute"
+        },
+        {
+          "id": "editRole",
+          "text": "hallhall-forktribute-doorspinecorner-acorner-bmouth"
+        },
+        {
+          "id": "apply",
+          "text": "Apply"
+        },
+        {
+          "id": "save",
+          "text": "Save"
+        },
+        {
+          "id": "reload",
+          "text": "Reload"
+        }
+      ],
+      "status": "READY · minotaur-room-a · room rev 0 · item rev 0 | author preview rev 0"
+    },
+    "applied": {
+      "marker": [
+        1.9,
+        0.53,
+        2.25
+      ],
+      "offset": [
+        0.08,
+        0.15,
+        0.25
+      ],
+      "feedback": "Applied: 2.08, 0.15, 2.25m · aaaaaaaaaaaa",
+      "room": "minotaur-room-a"
+    },
+    "saved": {
+      "marker": [
+        1.9,
+        0.53,
+        2.25
+      ],
+      "offset": [
+        0.08,
+        0.15,
+        0.25
+      ],
+      "status": "READY · minotaur-room-a · room rev 0 · item rev 0 | author preview rev 1",
+      "room": "minotaur-room-a"
+    },
+    "pinnedBeforeRoomChange": [
+      1.9,
+      0.53,
+      2.25
+    ],
+    "authorRoom": {
+      "marker": [
+        1.9,
+        0.53,
+        2.25
+      ],
+      "authorRoom": "minotaur-room-b",
+      "renderedRoom": "minotaur-room-a",
+      "status": "READY · minotaur-room-a · room rev 0 · item rev 0 | author preview rev 0"
+    }
+  },
+  "runningAuthoring": {
+    "before": [
+      1.9,
+      0.53,
+      2.25
+    ],
+    "after": [
+      1.9,
+      0.53,
+      2.25
+    ],
+    "offset": [
+      0.08,
+      0.15,
+      0.25
+    ],
+    "feedback": "Applied: 2.08, 0.15, 2.25m · aaaaaaaaaaaa",
+    "status": "RUNNING · minotaur-room-a · room rev 0 · item rev 0 | author preview rev 0",
+    "renderedRoom": "minotaur-room-a",
+    "lifecycle": "RUNNING"
+  },
+  "pendingLoadDispose": {
+    "before": "READY · minotaur-room-a · room rev 0 · item rev 1 | author preview rev 1",
+    "domBefore": {
+      "status": "READY · minotaur-room-a · room rev 0 · item rev 1 | author preview rev 1",
+      "children": 40
+    },
+    "after": {
+      "status": "signal is aborted without reason",
+      "children": "canvas-present"
+    }
+  },
+  "pendingSaveDispose": {
+    "before": {
+      "feedback": "Applied: 2.08, 0.15, 2.25m · aaaaaaaaaaaa",
+      "status": "READY · minotaur-room-a · room rev 0 · item rev 1 | author preview rev 1"
+    },
+    "after": {
+      "feedback": "signal is aborted without reason",
+      "status": "READY · minotaur-room-a · room rev 0 · item rev 1 | author preview rev 1"
+    }
+  },
+  "pendingCommandDispose": {
+    "before": "READY · minotaur-room-a · room rev 0 · item rev 1 | author preview rev 1",
+    "after": "signal is aborted without reason"
+  }
+}

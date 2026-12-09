@@ -1,0 +1,43 @@
+'use strict';
+// Server-only isolated DEV composition. Call observe around every authority-changing
+// input, and record successful command receipts before emitting or taking snapshots.
+const {layouts,validateRoom}=require('../contract.cjs');
+const DATA=require('./dracula-mirror-ritual.json');
+const fixtures=new WeakMap(),rituals=new WeakMap(),plans=new WeakMap(),casts=new WeakMap(),epochs=new WeakMap();
+const fail=()=>{throw new Error('Invalid Dracula mirror ritual authority');};
+const epoch=rt=>epochs.get(rt)||0;
+const serial=x=>JSON.stringify(x);
+const text=x=>typeof x==='string'&&x.length>0;
+function writable(o,k){const d=Object.getOwnPropertyDescriptor(o,k);return !!d&&'value'in d&&d.writable;}
+function actorAt(s,id,role){const a=s.players?.[id];if(!a||a.id!==id||a.connected!==true||!(a.health>0)||a.nodeRole!==role||!Number.isFinite(a.sanity)||a.sanity<0||a.sanity>100)return null;for(const k of ['roomId','physicalRoomId'])if(a[k]!=null&&a[k]!==s.roomId)return null;return a;}
+function itemAt(s,a,id,type){const i=s.items?.[id];if(!i||i.id!==id||i.owner!==a.id||i.typeId!==type||!Array.isArray(a.inventory)||!a.inventory.includes(id)||!Number.isSafeInteger(i.uses)||i.uses<1||i.uses>2||i.spent!==false||!Number.isSafeInteger(i.readyAt)||i.readyAt<0)return null;return i;}
+function validateFixture(rt,spec){
+ const s=rt?.state,r=rt?.room,b=layouts.find(x=>x.roomId===r?.roomId);
+ if(!s||!r||!b||s.lifecycle!=='RUNNING'||s.scenarioId!==DATA.scenarioId||!text(s.id)||!Number.isSafeInteger(s.generation)||s.generation<0||s.roomId!==r.roomId||s.frameId!==r.frameId||s.roomRevision!==r.revision||!s.players||!s.items||!s.objective?.holds)fail();
+ validateRoom(r,b);
+ if(!spec||!text(spec.ritualId)||!text(spec.encounterId)||!text(spec.mirrorId)||!text(spec.anchorRole)||spec.kind!=='mirror'||spec.simulated!==true||spec.roomId!==s.roomId||!r.placements?.[spec.anchorRole]||!r.anchors.some(a=>a.id===r.placements[spec.anchorRole]))fail();
+ const m=s.monsters?.[spec.encounterId];if(!m||m.id!==spec.encounterId||m.species!=='dracula'||m.active!==true||m.roomId!==s.roomId||(m.physicalRoomId!=null&&m.physicalRoomId!==s.roomId))fail();
+ return {s,r,m};
+}
+// Only a trusted server producer may create a fixture; never pass client JSON here.
+function createFixture(rt,spec){const {s,r,m}=validateFixture(rt,spec),token=Object.freeze({});fixtures.set(token,{rt,s,r,m,spec,ep:epoch(rt),room:serial(r),specValue:serial(spec),stateValue:serial([s.id,s.generation,s.scenarioId,s.lifecycle,s.roomId,s.frameId,s.roomRevision,s.phaseId,s.extensions?.campaign,s.campaign]),monsterValue:serial(m),players:s.players,items:s.items,objective:s.objective,holds:s.objective.holds,monsters:s.monsters});return token;}
+function current(rt,f){try{const {s,r,m}=validateFixture(rt,f.spec);return f.rt===rt&&f.ep===epoch(rt)&&s===f.s&&r===f.r&&m===f.m&&s.players===f.players&&s.items===f.items&&s.objective===f.objective&&s.objective.holds===f.holds&&s.monsters===f.monsters&&serial(r)===f.room&&serial(f.spec)===f.specValue&&serial(m)===f.monsterValue&&serial([s.id,s.generation,s.scenarioId,s.lifecycle,s.roomId,s.frameId,s.roomRevision,s.phaseId,s.extensions?.campaign,s.campaign])===f.stateValue;}catch{return false;}}
+function setup(rt,token){const f=fixtures.get(token);if(!f||f.used||!current(rt,f)||rituals.has(rt)||Object.hasOwn(rt.state,'draculaMirrorOutcome'))fail();f.used=true;rituals.set(rt,{f,water:null,cross:null,done:null,lastNow:-1});}
+function get(rt){const r=rituals.get(rt);if(!r||!current(rt,r.f))fail();return r;}
+function clock(rt,r,check=()=>true){if(!current(rt,r.f)||!check())fail();const n=rt.now();if(!Number.isSafeInteger(n)||n<0||n<r.lastNow||!current(rt,r.f)||!check())fail();r.lastNow=n;return n;}
+function subject(rt,r,actorId,itemId,type){const s=r.f.s,a=actorAt(s,actorId,r.f.spec.anchorRole),i=a&&itemAt(s,a,itemId,type);if(!i)fail();return {a,i,actorId,itemId,av:serial(a),iv:serial(i)};}
+function same(rt,r,x,type){return r.f.s.players[x.actorId]===x.a&&r.f.s.items[x.itemId]===x.i&&actorAt(r.f.s,x.actorId,r.f.spec.anchorRole)===x.a&&itemAt(r.f.s,x.a,x.itemId,type)===x.i&&serial(x.a)===x.av&&serial(x.i)===x.iv;}
+function canPay(x,c,n){return x.a.sanity>=c.sanityCost&&x.i.readyAt<=n&&Number.isSafeInteger(n+c.cooldownMs)&&writable(x.a,'sanity')&&['uses','spent','readyAt'].every(k=>writable(x.i,k));}
+function pay(x,c,n){x.a.sanity-=c.sanityCost;x.i.uses--;x.i.spent=x.i.uses===0;x.i.readyAt=n+c.cooldownMs;}
+function receipt(r,source,x,commandId,n){return Object.freeze({source,commandId,actorId:x.actorId,itemId:x.itemId,ritualId:r.f.spec.ritualId,encounterId:r.f.spec.encounterId,mirrorId:r.f.spec.mirrorId,at:n});}
+function prepareHolyWater(rt,{actorId,itemId,mirrorId,commandId}){const r=get(rt);if(!text(commandId)||mirrorId!==r.f.spec.mirrorId)fail();if(r.water){if(r.water.commandId!==commandId||r.water.actorId!==actorId||r.water.itemId!==itemId)fail();const token=Object.freeze({});plans.set(token,{rt,r,result:r.water});return token;}if(r.done)fail();const x=subject(rt,r,actorId,itemId,'D02');const n=clock(rt,r,()=>same(rt,r,x,'D02'));if(!canPay(x,DATA.D02,n))fail();const token=Object.freeze({});plans.set(token,{rt,r,x,commandId});return token;}
+function commitHolyWater(rt,token){const p=plans.get(token),r=get(rt);if(!p||p.rt!==rt||p.r!==r)fail();if(p.result)return p.result;if(r.water)fail();const n=clock(rt,r,()=>!r.water&&!r.done&&same(rt,r,p.x,'D02'));if(!canPay(p.x,DATA.D02,n))fail();const out=receipt(r,'D02_HOLY_WATER_PURIFY',p.x,p.commandId,n);pay(p.x,DATA.D02,n);r.water=out;p.result=out;return out;}
+function holdValid(r,c,n){const h=r.f.holds[c.actorId];return h===c.h&&h.actor===c.actorId&&h.holdId===c.holdId&&h.seq===c.seq&&h.role==='dracula-mirror-vertical'&&h.nodeRole===r.f.spec.anchorRole&&h.startedAt===c.startedAt&&Number.isSafeInteger(h.lastAt)&&h.lastAt>=c.lastAt&&h.lastAt<=n&&n-h.lastAt<DATA.inputLeaseMs&&(h.lastAt===c.lastAt||h.lastAt-c.lastAt<DATA.inputLeaseMs);}
+function beginCrucifix(rt,{actorId,itemId,mirrorId,commandId,holdId,seq}){const r=get(rt);if(r.done||r.cross||!text(commandId)||mirrorId!==r.f.spec.mirrorId)fail();const x=subject(rt,r,actorId,itemId,'D01'),h=r.f.holds[actorId];if(!h||!text(holdId)||!Number.isSafeInteger(seq)||h.holdId!==holdId||h.seq!==seq||!Number.isSafeInteger(h.startedAt)||!Number.isSafeInteger(h.lastAt))fail();const c={rt,r,x,actorId,commandId,h,holdId,seq,startedAt:h.startedAt,lastAt:h.lastAt,valid:true};const check=()=>same(rt,r,x,'D01')&&holdValid(r,c,Math.max(c.lastAt,c.startedAt));if(!check())fail();const n=clock(rt,r,()=>same(rt,r,x,'D01')&&h===r.f.holds[actorId]&&h.lastAt===c.lastAt&&h.startedAt===c.startedAt&&h.role==='dracula-mirror-vertical'&&h.nodeRole===r.f.spec.anchorRole&&h.actor===actorId&&h.holdId===holdId&&h.seq===seq);if(!holdValid(r,c,n)||!canPay(x,DATA.D01,n)||!Number.isSafeInteger(n+DATA.D01.verticalHoldMs))fail();c.beginAt=n;const token=Object.freeze({});casts.set(token,c);return token;}
+function castClock(rt,c){const r=get(rt);if(c.rt!==rt||c.r!==r||!c.valid||r.done||r.cross)fail();const last=c.lastAt,h=c.h,hn=h.lastAt;const n=clock(rt,r,()=>!r.cross&&!r.done&&c.valid&&same(rt,r,c.x,'D01')&&h.lastAt===hn&&holdValid(r,c,Math.max(hn,c.startedAt)));if(!holdValid(r,c,n)||h.lastAt<last)fail();c.lastAt=h.lastAt;return n;}
+function observeCrucifix(rt,token){const c=casts.get(token);if(!c)return false;try{castClock(rt,c);return true;}catch{c.valid=false;return false;}}
+function confirmCrucifix(rt,token){const c=casts.get(token);if(!c)fail();if(c.result){if(c.rt!==rt||get(rt)!==c.r)fail();return c.result;}let n;try{n=castClock(rt,c);}catch(e){c.valid=false;throw e;}if(n-c.beginAt<DATA.D01.verticalHoldMs)return null;if(!canPay(c.x,DATA.D01,n)) {c.valid=false;fail();}const out=receipt(c.r,'D01_VERTICAL_BANISH',c.x,c.commandId,n);pay(c.x,DATA.D01,n);c.r.cross=out;c.result=out;return out;}
+function finishIfReady(rt){const r=get(rt);if(r.done)return r.done;if(!r.water||!r.cross)return null;const s=r.f.s;if(Object.hasOwn(s,'draculaMirrorOutcome')||!Object.isExtensible(s))fail();const n=clock(rt,r,()=>!Object.hasOwn(s,'draculaMirrorOutcome')&&Object.isExtensible(s)&&!!r.water&&!!r.cross);const out=Object.freeze({type:DATA.outcome,ritualId:r.f.spec.ritualId,encounterId:r.f.spec.encounterId,mirrorId:r.f.spec.mirrorId,at:n});s.draculaMirrorOutcome=out;r.done=out;return out;}
+function snapshot(rt){try{const r=get(rt);return {water:!!r.water,crucifix:!!r.cross,completed:!!r.done};}catch{return null;}}
+function reset(rt){epochs.set(rt,epoch(rt)+1);rituals.delete(rt);}
+module.exports={DATA,createFixture,setup,prepareHolyWater,commitHolyWater,beginCrucifix,observeCrucifix,confirmCrucifix,finishIfReady,snapshot,reset};

@@ -1,0 +1,13 @@
+M2 parent verification, 2026-11-16 PST
+
+The Nemotron inventory final report was rejected as environment evidence. Its requested m2-runtime-inventory.txt file does not exist, its named soup-p02-gpu and laya Python environments have no av/cv2, and it misdescribes inference.sh cropping. Those environments DO have torch/transformers. Global Python311 actually imports av18.1.0, cv2 5.0.0 and trimesh5.1.0. D:/External Tools/ComfyUI/.venv has av/torch/transformers, and downloaded ComfyUI includes nodes_moge.py and nodes_sam3.py. Its geometry_estimation/detection model directories contain only placeholders, not usable weights. D:/hf-cache/hub has no verified room-geometry checkpoint. Source code is not an installed model.
+
+Verified working CUDA: D:/envs/soup-p02-gpu/Scripts/python.exe imports torch2.9.0+cu128, CUDA12.8, cuda.is_available True. Its base Python3.12.10. Initial Torch import took several minutes, finally succeeded. GPU RTX5070Ti16303MiB, used1810MiB; no loaded local inference-model process observed, no processes stopped.
+
+MapAnything is the existing upstream implementation selected in the plan for missing camera/geometry conditioning. New official source checkout D:/Repos/map-anything at3d10cf7a3016fc0f9bb13a071ee66c47b10be0d9 (Apache2.0) is now staged. It provides MapAnything.from_pretrained/model.infer, load_images, depthmap_to_world_frame, predictions_to_glb. API/example inspected directly. It returns estimated metric geometry, poses, depth, validity/confidence. This does not certify collision truth or physical localization.
+
+Dedicated app runtime reconstruction/.venv is being installed with upstream base requirements+av. It reuses D:/envs/soup-p02-gpu/Lib/site-packages via .pth for the verified CUDA Torch; that existing environment is not modified. No external-model [all] extras and no unrelated model swaps. D has only3.34GB free, so the4.91GB model is being staged on C, which had20.18GB free. No user files deleted.
+
+Official public nongated Apache checkpoint: facebook/map-anything-apache revision00f9c245bbcb60522d1ed7f9e9d88462c6e3f38a, C:/Users/ianmy/.cache/haunt/map-anything-apache. Download initiated; completion/model import/inference NOT YET VERIFIED.
+
+Sources: https://github.com/facebookresearch/map-anything ; https://huggingface.co/facebook/map-anything-apache ; official HuggingFace model API showed gated:false and revision above. Node house PID38028 and isolated QA13208 port61468 remain untouched by M2 setup.

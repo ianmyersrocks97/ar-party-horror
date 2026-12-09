@@ -1,0 +1,55 @@
+﻿{
+    "files":  [
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/app.mjs",
+                      "sha256":  "a6eb13057f2bb937b4cb715857af87a7e5ff30366ba82ac729f5c8116a7dc092",
+                      "bytes":  21538
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs",
+                      "sha256":  "69c72e3d78c1686754d8c62e2a6a54633e63e3c83252f0a2621eda40e079a51c",
+                      "bytes":  12570
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/style.css",
+                      "sha256":  "895d886d604871cbb3ed3d70111d065f0f6a7659f3e8a87e3ce53907df091039",
+                      "bytes":  2400
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/dressing/storage.cjs",
+                      "sha256":  "9fb2ada2199e4d3f77ea1ed7c281adb2b6c1953c9f015c6d7ffb6720d94b1557",
+                      "bytes":  11191
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/dressing/client.mjs",
+                      "sha256":  "11cb7f30cedeeba607dcc351e1ebf67ce2626a75b524c7a8446427f52ce15f3c",
+                      "bytes":  27092
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/dressing/budget.mjs",
+                      "sha256":  "50881404e692a5292b77f3de396beb0040d746ea6add0055ec2cff0a114fa7a9",
+                      "bytes":  1567
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/dressing/catalog-api.test.cjs",
+                      "sha256":  "735813205766d3ad181b38e693451907397d879c0952dfbdea194951b39498fa",
+                      "bytes":  11883
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/dressing/placement-api.test.cjs",
+                      "sha256":  "3628cebf0af84c161fa5c091a8883699fdb8cd2d5867db6ae8fca0c9f194ed34",
+                      "bytes":  13153
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/dressing/dressing.browser.test.cjs",
+                      "sha256":  "23c3da0a436ac25429834911e8323bf9c6c41643ce8e8e0c1ac33e8d5f572054",
+                      "bytes":  40115
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/dressing/scheduler.test.cjs",
+                      "sha256":  "3232015242f7eec5b260588c41c467dd73811ec2fce72721e2761b066c224fe1",
+                      "bytes":  1262
+                  }
+              ],
+    "stoppedAtUtc":  "2026-11-20T00:57:49.5096877Z"
+}

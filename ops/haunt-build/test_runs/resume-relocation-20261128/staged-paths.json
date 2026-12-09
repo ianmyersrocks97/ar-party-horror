@@ -1,0 +1,23 @@
+[
+  "docs/build/HAUNT_CHECKPOINT.md",
+  "docs/inspection/architecture.md",
+  "docs/inspection/current-build.md",
+  "docs/inspection/known-issues.md",
+  "docs/inspection/mechanics.md",
+  "docs/inspection/next-work-item.md",
+  "docs/inspection/private/source-pointers.md",
+  "docs/inspection/roadmap.md",
+  "docs/inspection/status.md",
+  "docs/inspection/systems/haunt-runtime.md",
+  "docs/inspection/systems/phone-host.md",
+  "ops/haunt-build/progress.md",
+  "Start Minotaur Haunt.cmd",
+  "ops/haunt-build/test_runs/resume-relocation-20261128/before.json",
+  "ops/haunt-build/test_runs/resume-relocation-20261128/device-discovery.json",
+  "ops/haunt-build/test_runs/resume-relocation-20261128/launcher-path.log",
+  "ops/haunt-build/test_runs/resume-relocation-20261128/minotaur.log",
+  "ops/haunt-build/test_runs/resume-relocation-20261128/native-host-typecheck.log",
+  "ops/haunt-build/test_runs/resume-relocation-20261128/result.json",
+  "ops/haunt-build/test_runs/resume-relocation-20261128/run-checks.py",
+  "ops/haunt-build/test_runs/resume-relocation-20261128/source-before.json"
+]

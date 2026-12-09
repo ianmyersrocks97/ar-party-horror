@@ -1,0 +1,442 @@
+{
+  "at": "2026-11-18T21:21:01.515Z",
+  "checks": {
+    "initial": {
+      "actual": {
+        "geometry": [
+          {
+            "type": "Mesh",
+            "size": {
+              "width": 12,
+              "height": 0.12,
+              "depth": 12,
+              "widthSegments": 1,
+              "heightSegments": 1,
+              "depthSegments": 1
+            },
+            "position": [
+              6,
+              -0.06,
+              6
+            ]
+          },
+          {
+            "type": "GridHelper",
+            "position": [
+              6,
+              0.012,
+              6
+            ]
+          },
+          {
+            "type": "Mesh",
+            "size": {
+              "width": 1,
+              "height": 1,
+              "depth": 1,
+              "widthSegments": 1,
+              "heightSegments": 1,
+              "depthSegments": 1
+            },
+            "position": [
+              1.5,
+              0.5,
+              1.5
+            ]
+          }
+        ],
+        "player": [
+          {
+            "attached": true,
+            "position": [
+              5,
+              1,
+              2
+            ]
+          }
+        ],
+        "creature": {
+          "attached": true,
+          "position": [
+            5,
+            0.75,
+            2
+          ]
+        },
+        "offering": [
+          {
+            "attached": true,
+            "position": [
+              5.34,
+              0.55,
+              2.3
+            ]
+          }
+        ],
+        "routeRefs": 12,
+        "overlayChildren": 46,
+        "losLabel": "clear",
+        "disposed": false
+      },
+      "pose": {
+        "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "source": "simulated-node",
+        "playerId": "p1",
+        "sequence": 1,
+        "sampledAtMs": 1,
+        "position": [
+          5,
+          0,
+          2
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "status": "active"
+      },
+      "form": [
+        "5",
+        "0",
+        "2"
+      ]
+    },
+    "afterRebuild": {
+      "geometry": [
+        {
+          "type": "Mesh",
+          "size": {
+            "width": 12,
+            "height": 0.12,
+            "depth": 12,
+            "widthSegments": 1,
+            "heightSegments": 1,
+            "depthSegments": 1
+          },
+          "position": [
+            6,
+            -0.06,
+            6
+          ]
+        },
+        {
+          "type": "GridHelper",
+          "position": [
+            6,
+            0.012,
+            6
+          ]
+        },
+        {
+          "type": "Mesh",
+          "size": {
+            "width": 1,
+            "height": 1,
+            "depth": 1,
+            "widthSegments": 1,
+            "heightSegments": 1,
+            "depthSegments": 1
+          },
+          "position": [
+            1.5,
+            0.5,
+            1.5
+          ]
+        }
+      ],
+      "player": [
+        {
+          "attached": false,
+          "position": [
+            5,
+            1,
+            2
+          ]
+        }
+      ],
+      "creature": {
+        "attached": false,
+        "position": [
+          5,
+          0.75,
+          2
+        ]
+      },
+      "offering": [
+        {
+          "attached": false,
+          "position": [
+            5.34,
+            0.55,
+            2.3
+          ]
+        }
+      ],
+      "routeRefs": 24,
+      "overlayChildren": 35,
+      "losLabel": "clear",
+      "disposed": false
+    },
+    "losDisabled": {
+      "geometry": [
+        {
+          "type": "Mesh",
+          "size": {
+            "width": 12,
+            "height": 0.12,
+            "depth": 12,
+            "widthSegments": 1,
+            "heightSegments": 1,
+            "depthSegments": 1
+          },
+          "position": [
+            6,
+            -0.06,
+            6
+          ]
+        },
+        {
+          "type": "GridHelper",
+          "position": [
+            6,
+            0.012,
+            6
+          ]
+        },
+        {
+          "type": "Mesh",
+          "size": {
+            "width": 1,
+            "height": 1,
+            "depth": 1,
+            "widthSegments": 1,
+            "heightSegments": 1,
+            "depthSegments": 1
+          },
+          "position": [
+            1.5,
+            0.5,
+            1.5
+          ]
+        }
+      ],
+      "player": [
+        {
+          "attached": false,
+          "position": [
+            5,
+            1,
+            2
+          ]
+        }
+      ],
+      "creature": {
+        "attached": false,
+        "position": [
+          5,
+          0.75,
+          2
+        ]
+      },
+      "offering": [
+        {
+          "attached": false,
+          "position": [
+            5.34,
+            0.55,
+            2.3
+          ]
+        }
+      ],
+      "routeRefs": 36,
+      "overlayChildren": 34,
+      "losLabel": "clear",
+      "disposed": false
+    },
+    "stopRegressed": {
+      "snapshot": {
+        "at": 2,
+        "you": {
+          "id": "p1",
+          "connected": true,
+          "nodeId": "hall"
+        },
+        "players": [
+          {
+            "id": "p1",
+            "nodeId": "hall",
+            "connected": true
+          }
+        ],
+        "creature": {
+          "nodeId": "hall"
+        },
+        "offerings": [
+          {
+            "id": "o1",
+            "nodeId": "hall",
+            "state": "AVAILABLE",
+            "carriedBy": null
+          }
+        ],
+        "round": {
+          "deliveries": 0,
+          "target": 2,
+          "state": "R1_LEARN"
+        },
+        "stop": {
+          "stopped": false
+        }
+      },
+      "state": "R1_LEARN · 0/2 deliveries · 1 connected · simulated pose hall"
+    },
+    "oldSessionApplied": {
+      "oldId": "950d7ce3-1800-45fc-8374-760ceefadbc3",
+      "newId": "5b7c5097-4569-4bec-adc4-ebbc9101205a",
+      "snapshot": {
+        "at": 4,
+        "you": {
+          "id": "p1",
+          "connected": true,
+          "nodeId": "hall"
+        },
+        "players": [
+          {
+            "id": "p1",
+            "nodeId": "hall",
+            "connected": true
+          }
+        ],
+        "creature": {
+          "nodeId": "hall"
+        },
+        "offerings": [
+          {
+            "id": "o1",
+            "nodeId": "hall",
+            "state": "AVAILABLE",
+            "carriedBy": null
+          }
+        ],
+        "round": {
+          "deliveries": 0,
+          "target": 2,
+          "state": "R1_LEARN"
+        },
+        "stop": {
+          "stopped": true
+        }
+      }
+    },
+    "afterDisposeMutation": {
+      "before": {
+        "geometry": [],
+        "player": [
+          {
+            "attached": false,
+            "position": [
+              5,
+              1,
+              2
+            ]
+          }
+        ],
+        "creature": {
+          "attached": false,
+          "position": [
+            5,
+            0.75,
+            2
+          ]
+        },
+        "offering": [
+          {
+            "attached": false,
+            "position": [
+              5.34,
+              0.55,
+              2.3
+            ]
+          }
+        ],
+        "routeRefs": 48,
+        "overlayChildren": 0,
+        "losLabel": "clear",
+        "disposed": true
+      },
+      "after": {
+        "geometry": [],
+        "player": [
+          {
+            "attached": false,
+            "position": [
+              5,
+              1,
+              2
+            ]
+          }
+        ],
+        "creature": {
+          "attached": false,
+          "position": [
+            5,
+            0.75,
+            2
+          ]
+        },
+        "offering": [
+          {
+            "attached": false,
+            "position": [
+              5.34,
+              0.55,
+              2.3
+            ]
+          }
+        ],
+        "routeRefs": 48,
+        "overlayChildren": 0,
+        "losLabel": "clear",
+        "disposed": true
+      },
+      "snapshot": {
+        "at": 5,
+        "you": {
+          "id": "p1",
+          "connected": true,
+          "nodeId": "hall"
+        },
+        "players": [
+          {
+            "id": "p1",
+            "nodeId": "hall",
+            "connected": true
+          }
+        ],
+        "creature": {
+          "nodeId": "hall"
+        },
+        "offerings": [
+          {
+            "id": "o1",
+            "nodeId": "hall",
+            "state": "AVAILABLE",
+            "carriedBy": null
+          }
+        ],
+        "round": {
+          "deliveries": 0,
+          "target": 2,
+          "state": "R1_LEARN"
+        },
+        "stop": {
+          "stopped": false
+        }
+      }
+    }
+  },
+  "pageErrors": [],
+  "port": 53156
+}

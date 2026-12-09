@@ -1,0 +1,68 @@
+{
+  "recommendations": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "key": "h011",
+        "task": "User-assigned Sol independent source contract review of Luna isolated finale:H8-02 Pharaoh current fire-contact module. Verify exact DRAFT source clause three distinct simultaneous burners, opaque fixture/provider authority, callback and retry boundaries.14 original tests pass, no runtime/UI/catalog integration. Read-only gameplay, write fresh report and probes.",
+        "route": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\n  \"task\": \"User-assigned Sol independent source contract review of Luna isolated finale:H8-02 Pharaoh current fire-contact module. Verify exact DRAFT source clause three distinct simultaneous burners, opaque fixture/provider authority, callback and retry boundaries.14 original tests pass, no runtime/UI/catalog integration. Read-only gameplay, write fresh report and probes.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching\",\n    \"latencyMs\": 0.21909999987110496,\n    \"throughput\": \"4564 routes/s\"\n  },\n  \"matchedPattern\": \"keyword-fallback\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"database-task\",\n      \"score\": 0.15\n    },\n    {\n      \"pattern\": \"swarm-task\",\n      \"score\": 0.15\n    },\n    {\n      \"pattern\": \"frontend-task\",\n      \"score\": 0.14\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"tester\",\n    \"confidence\": 0.95,\n    \"reason\": \"Task contains keywords matching tester specialization\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"reviewer\",\n      \"confidence\": 0.85,\n      \"reason\": \"Alternative agent for reviewer capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.95,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": null,\n  \"embedder\": \"hash\"\n}"
+            }
+          ],
+          "isError": false
+        },
+        "model": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\n  \"model\": \"sonnet\",\n  \"confidence\": 0.8293673118476856,\n  \"uncertainty\": 0,\n  \"complexity\": 0.5707435215946843,\n  \"reasoning\": \"Complexity: 57% | High-complexity indicators: integration | Confidence: 83% | Model: sonnet - Balanced capability and cost | Cost: 0.2x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"opus\",\n      \"score\": 0.8561152823920265\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0\n    }\n  ],\n  \"inferenceTimeUs\": 385.80000028014183,\n  \"costMultiplier\": 0.2,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+            }
+          ],
+          "isError": false
+        }
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "key": "i011",
+        "task": "User-assigned Terra repair of four substantive I011 D213/D227 module lifecycle/provenance defects: entity replacement retirement without unrelated suppression; explicit phase transition with preserved paid history; detached resource/payment consistency; current/historical entity validation. Root handles two small reset-epoch/exact-retry findings first. Exclusive isolated module/test/metadata lane; no shared runtime edits, all source effects gated.",
+        "route": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\n  \"task\": \"User-assigned Terra repair of four substantive I011 D213/D227 module lifecycle/provenance defects: entity replacement retirement without unrelated suppression; explicit phase transition with preserved paid history; detached resource/payment consistency; current/historical entity validation. Root handles two small reset-epoch/exact-retry findings first. Exclusive isolated module/test/metadata lane; no shared runtime edits, all source effects gated.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching\",\n    \"latencyMs\": 0.21640000026673079,\n    \"throughput\": \"4621 routes/s\"\n  },\n  \"matchedPattern\": \"keyword-fallback\",\n  \"matched\": true,\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"bugfix-task\",\n      \"score\": 0.37\n    },\n    {\n      \"pattern\": \"performance-task\",\n      \"score\": 0.27\n    },\n    {\n      \"pattern\": \"memory-task\",\n      \"score\": 0.27\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"tester\",\n    \"confidence\": 0.95,\n    \"reason\": \"Task contains keywords matching tester specialization\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"reviewer\",\n      \"confidence\": 0.85,\n      \"reason\": \"Alternative agent for reviewer capabilities\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": 0.95,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": null,\n  \"embedder\": \"hash\"\n}"
+            }
+          ],
+          "isError": false
+        },
+        "model": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\n  \"model\": \"opus\",\n  \"confidence\": 0.5325923764336553,\n  \"uncertainty\": 0.6895375411560002,\n  \"complexity\": 0.40046268221574344,\n  \"reasoning\": \"Complexity: 40% | Confidence: 53% | Model: opus - Most capable for complex reasoning | Cost: 1x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"sonnet\",\n      \"score\": 1.4416656559766765\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.19907463556851313\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    }\n  ],\n  \"inferenceTimeUs\": 469.80000007897615,\n  \"costMultiplier\": 1,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+            }
+          ],
+          "isError": false
+        }
+      }
+    }
+  ],
+  "actual": {
+    "h011": {
+      "provider": "codex",
+      "model": "gpt-6.1-sol",
+      "role": "User-assigned source/contract reviewer",
+      "reason": "Ruflo tester/sonnet advisory mapped to assigned available subscription Sol."
+    },
+    "i011": {
+      "provider": "codex",
+      "model": "gpt-6.1-terra",
+      "role": "User-assigned substantial repair lane after root05/06 fixes",
+      "reason": "Ruflo tester/opus weak heuristic remains advisory; actual Terra catalog availability verified after earlier thread_not_sendable error. No extra paid API."
+    }
+  }
+}

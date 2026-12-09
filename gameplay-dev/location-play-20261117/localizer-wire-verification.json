@@ -1,0 +1,9 @@
+{
+  "source": "Recorded submitted video camera image, resized/JPEG encoded like the phone contract",
+  "frameId": "8d80ff045e1e3d73ea3bd8beb99254a25145947c26603f07af4a5d184e41fc96",
+  "pythonTransport": "Real persistent JSON-line child process",
+  "inliers": 305,
+  "medianReprojectionPixels": 0.8776320585161166,
+  "elapsedMs": 1421,
+  "physicalPhoneQualified": false
+}

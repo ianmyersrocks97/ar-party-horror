@@ -1,0 +1,98 @@
+3D HOUSE MAPPING TAKEOVER - VERIFIED 2026-11-17
+=============================================
+
+Target: D:/AR-Party-Horror, existing dirty master 4e9c21f.
+PC mapper: http://localhost:61469/map. Separate house host: localhost:3000.
+Public download page https://mominc.online/download/haunt/ still serves v5.
+No public deployment, APK replacement, commit or PR was made in this takeover.
+
+Finding
+-------
+The previous pipeline did not establish one intact working reference before
+combining camera recovery, mesh conversion, splat training and native viewing.
+Passing upload/download/render plumbing was not acceptance of room geometry.
+The reference implementations' point/splat output and a solid triangle room
+mesh are different representations. Our native mesh path obscured that.
+
+Original MASt3R optimizer/demo/export code was run directly on 24 views from
+Ian's first saved clip, then the seven original NLE_tower example images.
+The demo and optimizer remain unchanged at upstream f5209af. SciPy 1.18.1
+removed hierarchy.distance; the diagnostic wrapper restores the old alias to
+scipy.spatial.distance and records the adapter. Cached matching was resumed.
+Gradio demo dependencies were installed in the dedicated reconstruction venv;
+no demo server was started and no room recording was uploaded to a cloud model.
+
+An additional run used the original demo's shared-intrinsics option on the
+same 24 image hashes and matching cache. This fixes the inferred focal-length
+variation as a configuration choice; it does not measure room dimensions.
+
+Native inspection found that the original GLBs have vertex colors and no
+explicit material. Unity's default lit path rendered them poorly. Applying
+the existing captured-surface unlit material restores colors, with original
+binary geometry buffers, indices and vertex attributes unchanged. The original
+point-cloud representation displays the reference tower coherently. The mesh
+representation still connects depth gaps into elongated triangles. Do not
+interpret those triangles as measured walls or use them as collision truth.
+
+The actual room recording remains incomplete and misaligned in the original
+point-cloud result. It has not passed room geometry or gameplay acceptance.
+The original first selected frame is a close-up of a dark door; it is preserved
+in the evidence. No blanket conclusion that all failures are Ian's footage is
+supported: dependency, build, material and representation defects also existed.
+
+Existing geometry evidence: the older COLMAP attempt registered a largest
+component of 27/92 images; another component contains 14. The later custom mesh
+supported 821301/9437184 total sampled image pixels (8.7%); 12 views had no
+supported pixels. Its 38.2% figure counted only candidate points and overstated
+coverage if presented as a percentage of the room. These statistics do not
+measure physical dimensions or establish a surveyed map.
+
+Repairs
+-------
+- room_poses.write_room_geometry now imports Rotation and the binary writers
+  in its own scope. Both normal and cached packaging could otherwise fail.
+- RoomTrackedScan uses the SDK's RGB24 conversion-capability check, yields
+  outside try/catch through an iterator wrapper, and qualifies ZIP compression.
+  These repair four real C# compilation errors. Real depth capture is unqualified.
+- RoomMapCoverageCheck can render actual saved camera positions, directions,
+  up vectors and field of view for comparisons beyond an orbit screenshot.
+- reconstruction/README.txt now documents the actual active backend and baseline.
+
+Verification
+------------
+6 Python packaging/surface checks pass; the source-image intrinsics round-trip
+script passes. Packaging exercises geometry, real GLB/COLMAP output, readers and
+Brush training camera inputs. 8 Node checks pass for LAN phone map authorization,
+save/retry/download, shared alignment, trigger behavior and STOP.
+Unity's actual shipping viewer compiled and rendered original meshes and point
+clouds, including the material-corrected control and actual room. Final native
+checks exit 0. These were Unity Editor renders, never a physical Android pass.
+Seven original artifacts passed size, SHA256, GLB structure and upstream-source
+identity verification. Material-only output copies assert unchanged mesh buffers.
+PC mapper identity and separate house health both return 200; public page is 200/v5.
+
+Files
+-----
+Original engine: reconstruction/tools/upstream_room_baseline.py
+Original results: upstream-clip1, upstream-control, upstream-clip1-shared-camera
+Artifact checks: artifact-verification.json
+Coverage evidence: existing-geometry-evidence.json
+Material identity: material-check-evidence.json
+Native logs/results: native-points.log, native-material.json
+Native reference image: control-points.png
+Native room image: room-points.png
+
+Next acceptance boundary
+------------------------
+Keep the original point/splat renderer as the visual reference. Prove coherent
+coverage and camera positions on the actual room before converting to gameplay
+surfaces or promoting a new release. Indoor alignment, metric dimensions and
+collision geometry each require their own measured acceptance. A successful
+reference demo does not qualify the actual room map.
+
+Worker routing
+--------------
+Ruflo route was no-match-default; model-route suggested Sonnet, whose provider
+was unauthenticated. The stated fallback used one low-cost Codex gpt-6-luna
+worker for read-only source comparison; root checked the findings and executed
+all GPU, fixes and acceptance work. No background worker remains running.

@@ -1,0 +1,13 @@
+{
+    "recordedAt":  "2026-11-19T18:36:31.8190625Z",
+    "sourceFiles":  15,
+    "sourceDrift":  0,
+    "protectedFiles":  98,
+    "protectedDrift":  0,
+    "passed":  170,
+    "failed":  0,
+    "allExitZero":  true,
+    "cycles":  2,
+    "acceptance":  "ACCEPTED",
+    "activation":  "BLOCKED; live service not launched or restarted"
+}

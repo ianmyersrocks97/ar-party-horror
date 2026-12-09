@@ -1,0 +1,1619 @@
+{
+  "pycolmapVersion": "3.13.0",
+  "sourceManifest": {
+    "jobId": "384TGS-set-1794944404249-qv3c1dm-job-1794965336949-geometry",
+    "setId": "384TGS-set-1794944404249-qv3c1dm",
+    "revision": 3,
+    "clips": [
+      {
+        "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+        "filePath": "C:\\Users\\ianmy\\AppData\\Local\\Haunt\\RoomMapper\\data\\media\\87f7ac74-d08d-4708-8de7-7ba018b09a1c"
+      },
+      {
+        "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+        "filePath": "C:\\Users\\ianmy\\AppData\\Local\\Haunt\\RoomMapper\\data\\media\\31131665-f8e8-4367-8648-64153682dcc0"
+      }
+    ]
+  },
+  "intervalSeconds": 0.3333333333333333,
+  "unitsMeasured": false,
+  "roomQualityAccepted": false,
+  "frames": [
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000000.jpg",
+      "frameIndex": 0,
+      "timestampSeconds": 0.0,
+      "sharpness": 93.26166631331965
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000019.jpg",
+      "frameIndex": 19,
+      "timestampSeconds": 0.6334555555555555,
+      "sharpness": 49.551506709488514
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000029.jpg",
+      "frameIndex": 29,
+      "timestampSeconds": 0.9668444444444444,
+      "sharpness": 72.03078035067445
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000035.jpg",
+      "frameIndex": 35,
+      "timestampSeconds": 1.1668777777777777,
+      "sharpness": 85.62151077647268
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000047.jpg",
+      "frameIndex": 47,
+      "timestampSeconds": 1.5669555555555557,
+      "sharpness": 82.09783426113138
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000051.jpg",
+      "frameIndex": 51,
+      "timestampSeconds": 1.700311111111111,
+      "sharpness": 70.28247747642712
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000066.jpg",
+      "frameIndex": 66,
+      "timestampSeconds": 2.2724333333333333,
+      "sharpness": 37.349102427076296
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000075.jpg",
+      "frameIndex": 75,
+      "timestampSeconds": 2.634011111111111,
+      "sharpness": 43.267223775107986
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000077.jpg",
+      "frameIndex": 77,
+      "timestampSeconds": 2.714366666666667,
+      "sharpness": 40.786792318368285
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000090.jpg",
+      "frameIndex": 90,
+      "timestampSeconds": 3.2224666666666666,
+      "sharpness": 4.989944448001843
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000103.jpg",
+      "frameIndex": 103,
+      "timestampSeconds": 3.665877777777778,
+      "sharpness": 4.0004299297744845
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000112.jpg",
+      "frameIndex": 112,
+      "timestampSeconds": 3.9659222222222223,
+      "sharpness": 39.31226215786358
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000120.jpg",
+      "frameIndex": 120,
+      "timestampSeconds": 4.232644444444444,
+      "sharpness": 108.261597979466
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000133.jpg",
+      "frameIndex": 133,
+      "timestampSeconds": 4.666055555555555,
+      "sharpness": 115.5354121156284
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000136.jpg",
+      "frameIndex": 136,
+      "timestampSeconds": 4.766077777777777,
+      "sharpness": 124.66465417024058
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000145.jpg",
+      "frameIndex": 145,
+      "timestampSeconds": 5.066133333333333,
+      "sharpness": 114.85669920006823
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000161.jpg",
+      "frameIndex": 161,
+      "timestampSeconds": 5.599555555555556,
+      "sharpness": 141.5335167778863
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000172.jpg",
+      "frameIndex": 172,
+      "timestampSeconds": 5.966288888888889,
+      "sharpness": 147.10085809888477
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000180.jpg",
+      "frameIndex": 180,
+      "timestampSeconds": 6.233011111111111,
+      "sharpness": 164.92955151821175
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000184.jpg",
+      "frameIndex": 184,
+      "timestampSeconds": 6.366366666666667,
+      "sharpness": 160.80674292284846
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000201.jpg",
+      "frameIndex": 201,
+      "timestampSeconds": 6.947811111111111,
+      "sharpness": 124.41422166002707
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000210.jpg",
+      "frameIndex": 210,
+      "timestampSeconds": 7.246655555555556,
+      "sharpness": 135.50076167981922
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000213.jpg",
+      "frameIndex": 213,
+      "timestampSeconds": 7.3465,
+      "sharpness": 129.48936846766932
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000225.jpg",
+      "frameIndex": 225,
+      "timestampSeconds": 7.735311111111111,
+      "sharpness": 58.95605153392679
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000240.jpg",
+      "frameIndex": 240,
+      "timestampSeconds": 8.239055555555556,
+      "sharpness": 80.628405268534
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000248.jpg",
+      "frameIndex": 248,
+      "timestampSeconds": 8.515,
+      "sharpness": 78.50104415719109
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000262.jpg",
+      "frameIndex": 262,
+      "timestampSeconds": 8.982455555555555,
+      "sharpness": 125.65129916727498
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000270.jpg",
+      "frameIndex": 270,
+      "timestampSeconds": 9.249222222222222,
+      "sharpness": 189.7689782674223
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000278.jpg",
+      "frameIndex": 278,
+      "timestampSeconds": 9.516066666666667,
+      "sharpness": 189.93428709702624
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000283.jpg",
+      "frameIndex": 283,
+      "timestampSeconds": 9.682977777777777,
+      "sharpness": 166.96381745220702
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000302.jpg",
+      "frameIndex": 302,
+      "timestampSeconds": 10.31638888888889,
+      "sharpness": 282.6095727047406
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000309.jpg",
+      "frameIndex": 309,
+      "timestampSeconds": 10.549988888888889,
+      "sharpness": 324.3966448585629
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000313.jpg",
+      "frameIndex": 313,
+      "timestampSeconds": 10.683388888888889,
+      "sharpness": 230.53827322191663
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000332.jpg",
+      "frameIndex": 332,
+      "timestampSeconds": 11.315633333333333,
+      "sharpness": 135.7736135403752
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000341.jpg",
+      "frameIndex": 341,
+      "timestampSeconds": 11.613577777777778,
+      "sharpness": 162.1362505786834
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000343.jpg",
+      "frameIndex": 343,
+      "timestampSeconds": 11.678377777777778,
+      "sharpness": 161.419930289991
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000353.jpg",
+      "frameIndex": 353,
+      "timestampSeconds": 12.008011111111111,
+      "sharpness": 137.0433447484134
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000363.jpg",
+      "frameIndex": 363,
+      "timestampSeconds": 12.348922222222223,
+      "sharpness": 105.99363823896158
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000373.jpg",
+      "frameIndex": 373,
+      "timestampSeconds": 12.682322222222222,
+      "sharpness": 101.22148745090493
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000391.jpg",
+      "frameIndex": 391,
+      "timestampSeconds": 13.278577777777778,
+      "sharpness": 100.28100900847556
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000393.jpg",
+      "frameIndex": 393,
+      "timestampSeconds": 13.3416,
+      "sharpness": 42.60405331330063
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000412.jpg",
+      "frameIndex": 412,
+      "timestampSeconds": 13.97391111111111,
+      "sharpness": 28.987196966269867
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000422.jpg",
+      "frameIndex": 422,
+      "timestampSeconds": 14.311922222222222,
+      "sharpness": 127.63112651928971
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000432.jpg",
+      "frameIndex": 432,
+      "timestampSeconds": 14.649377777777778,
+      "sharpness": 380.3362863328722
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000442.jpg",
+      "frameIndex": 442,
+      "timestampSeconds": 14.983833333333333,
+      "sharpness": 455.24396852741626
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000443.jpg",
+      "frameIndex": 443,
+      "timestampSeconds": 15.017188888888889,
+      "sharpness": 452.0669934677828
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000453.jpg",
+      "frameIndex": 453,
+      "timestampSeconds": 15.350488888888888,
+      "sharpness": 207.38079629028732
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000472.jpg",
+      "frameIndex": 472,
+      "timestampSeconds": 15.979577777777777,
+      "sharpness": 64.28284245876618
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000480.jpg",
+      "frameIndex": 480,
+      "timestampSeconds": 16.240011111111112,
+      "sharpness": 91.80337719142977
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000484.jpg",
+      "frameIndex": 484,
+      "timestampSeconds": 16.370955555555554,
+      "sharpness": 97.1768086883297
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000501.jpg",
+      "frameIndex": 501,
+      "timestampSeconds": 16.935122222222223,
+      "sharpness": 56.683636447181925
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000507.jpg",
+      "frameIndex": 507,
+      "timestampSeconds": 17.13562222222222,
+      "sharpness": 52.80081784300919
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000514.jpg",
+      "frameIndex": 514,
+      "timestampSeconds": 17.368955555555555,
+      "sharpness": 48.79722442684614
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000532.jpg",
+      "frameIndex": 532,
+      "timestampSeconds": 17.9807,
+      "sharpness": 54.782504118875494
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000533.jpg",
+      "frameIndex": 533,
+      "timestampSeconds": 18.015777777777778,
+      "sharpness": 52.81316891105351
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000548.jpg",
+      "frameIndex": 548,
+      "timestampSeconds": 18.517555555555557,
+      "sharpness": 37.30472304506148
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000562.jpg",
+      "frameIndex": 562,
+      "timestampSeconds": 18.976355555555557,
+      "sharpness": 59.27134353425757
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000563.jpg",
+      "frameIndex": 563,
+      "timestampSeconds": 19.005777777777777,
+      "sharpness": 41.24733903691069
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000582.jpg",
+      "frameIndex": 582,
+      "timestampSeconds": 19.63532222222222,
+      "sharpness": 27.933790796812918
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000592.jpg",
+      "frameIndex": 592,
+      "timestampSeconds": 19.968733333333333,
+      "sharpness": 88.05198497351627
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000599.jpg",
+      "frameIndex": 599,
+      "timestampSeconds": 20.2021,
+      "sharpness": 112.16623043554064
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000604.jpg",
+      "frameIndex": 604,
+      "timestampSeconds": 20.376533333333334,
+      "sharpness": 114.18353330315216
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000622.jpg",
+      "frameIndex": 622,
+      "timestampSeconds": 20.984222222222222,
+      "sharpness": 89.4198086714188
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000630.jpg",
+      "frameIndex": 630,
+      "timestampSeconds": 21.24971111111111,
+      "sharpness": 107.81749109408739
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000642.jpg",
+      "frameIndex": 642,
+      "timestampSeconds": 21.642833333333332,
+      "sharpness": 105.51815617753388
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000643.jpg",
+      "frameIndex": 643,
+      "timestampSeconds": 21.672666666666668,
+      "sharpness": 70.86173821263658
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000660.jpg",
+      "frameIndex": 660,
+      "timestampSeconds": 22.251022222222222,
+      "sharpness": 49.776219053604976
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000664.jpg",
+      "frameIndex": 664,
+      "timestampSeconds": 22.377766666666666,
+      "sharpness": 43.14490254510505
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000677.jpg",
+      "frameIndex": 677,
+      "timestampSeconds": 22.80612222222222,
+      "sharpness": 44.347739192757786
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000683.jpg",
+      "frameIndex": 683,
+      "timestampSeconds": 23.007066666666667,
+      "sharpness": 36.55334959859546
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000702.jpg",
+      "frameIndex": 702,
+      "timestampSeconds": 23.647066666666667,
+      "sharpness": 152.96956719263792
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000711.jpg",
+      "frameIndex": 711,
+      "timestampSeconds": 23.950977777777776,
+      "sharpness": 329.97764967763686
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000713.jpg",
+      "frameIndex": 713,
+      "timestampSeconds": 24.017877777777777,
+      "sharpness": 292.5667928152769
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000723.jpg",
+      "frameIndex": 723,
+      "timestampSeconds": 24.351377777777778,
+      "sharpness": 78.29105384440885
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000740.jpg",
+      "frameIndex": 740,
+      "timestampSeconds": 24.91298888888889,
+      "sharpness": 20.682898085966798
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000746.jpg",
+      "frameIndex": 746,
+      "timestampSeconds": 25.10962222222222,
+      "sharpness": 15.03330895952869
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000753.jpg",
+      "frameIndex": 753,
+      "timestampSeconds": 25.340588888888888,
+      "sharpness": 5.355980065674233
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000763.jpg",
+      "frameIndex": 763,
+      "timestampSeconds": 25.672533333333334,
+      "sharpness": 4.411634387965831
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000777.jpg",
+      "frameIndex": 777,
+      "timestampSeconds": 26.137666666666668,
+      "sharpness": 4.2137569633778185
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000786.jpg",
+      "frameIndex": 786,
+      "timestampSeconds": 26.436677777777778,
+      "sharpness": 3.6137373143157436
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000799.jpg",
+      "frameIndex": 799,
+      "timestampSeconds": 26.87012222222222,
+      "sharpness": 3.1864097949640575
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000806.jpg",
+      "frameIndex": 806,
+      "timestampSeconds": 27.1035,
+      "sharpness": 5.96824815519798
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000815.jpg",
+      "frameIndex": 815,
+      "timestampSeconds": 27.40352222222222,
+      "sharpness": 4.091751024124132
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000831.jpg",
+      "frameIndex": 831,
+      "timestampSeconds": 27.9377,
+      "sharpness": 5.752119274315551
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000839.jpg",
+      "frameIndex": 839,
+      "timestampSeconds": 28.20588888888889,
+      "sharpness": 7.622361821145464
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000851.jpg",
+      "frameIndex": 851,
+      "timestampSeconds": 28.60831111111111,
+      "sharpness": 7.012741391753985
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000861.jpg",
+      "frameIndex": 861,
+      "timestampSeconds": 28.94238888888889,
+      "sharpness": 7.8247476948632135
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000872.jpg",
+      "frameIndex": 872,
+      "timestampSeconds": 29.30798888888889,
+      "sharpness": 15.509729885803766
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000873.jpg",
+      "frameIndex": 873,
+      "timestampSeconds": 29.341144444444446,
+      "sharpness": 15.990563277005688
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000892.jpg",
+      "frameIndex": 892,
+      "timestampSeconds": 29.971722222222223,
+      "sharpness": 29.186818332572315
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000900.jpg",
+      "frameIndex": 900,
+      "timestampSeconds": 30.2373,
+      "sharpness": 46.3627929687385
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000904.jpg",
+      "frameIndex": 904,
+      "timestampSeconds": 30.370644444444444,
+      "sharpness": 61.75029667273428
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000922.jpg",
+      "frameIndex": 922,
+      "timestampSeconds": 30.9707,
+      "sharpness": 62.195741101168096
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000923.jpg",
+      "frameIndex": 923,
+      "timestampSeconds": 31.004044444444446,
+      "sharpness": 66.2582623658466
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000936.jpg",
+      "frameIndex": 936,
+      "timestampSeconds": 31.4376,
+      "sharpness": 67.41589961775843
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000943.jpg",
+      "frameIndex": 943,
+      "timestampSeconds": 31.671,
+      "sharpness": 45.46839446646886
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000954.jpg",
+      "frameIndex": 954,
+      "timestampSeconds": 32.03787777777778,
+      "sharpness": 26.67542148845983
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000964.jpg",
+      "frameIndex": 964,
+      "timestampSeconds": 32.3741,
+      "sharpness": 14.193618737710178
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000982.jpg",
+      "frameIndex": 982,
+      "timestampSeconds": 32.97672222222222,
+      "sharpness": 13.188466384903425
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000988.jpg",
+      "frameIndex": 988,
+      "timestampSeconds": 33.1757,
+      "sharpness": 17.685512869262404
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame000998.jpg",
+      "frameIndex": 998,
+      "timestampSeconds": 33.505722222222225,
+      "sharpness": 14.638924486380368
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame001011.jpg",
+      "frameIndex": 1011,
+      "timestampSeconds": 33.93791111111111,
+      "sharpness": 21.46010822174714
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame001015.jpg",
+      "frameIndex": 1015,
+      "timestampSeconds": 34.071266666666666,
+      "sharpness": 38.00917730250189
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame001027.jpg",
+      "frameIndex": 1027,
+      "timestampSeconds": 34.47134444444445,
+      "sharpness": 18.239535847460317
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame001034.jpg",
+      "frameIndex": 1034,
+      "timestampSeconds": 34.70488888888889,
+      "sharpness": 17.595828586143014
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame001050.jpg",
+      "frameIndex": 1050,
+      "timestampSeconds": 35.23833333333334,
+      "sharpness": 17.304190741504115
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame001059.jpg",
+      "frameIndex": 1059,
+      "timestampSeconds": 35.538377777777775,
+      "sharpness": 15.896823285251028
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame001072.jpg",
+      "frameIndex": 1072,
+      "timestampSeconds": 35.97221111111111,
+      "sharpness": 16.336373221678198
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame001076.jpg",
+      "frameIndex": 1076,
+      "timestampSeconds": 36.10556666666667,
+      "sharpness": 18.745832386012708
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame001092.jpg",
+      "frameIndex": 1092,
+      "timestampSeconds": 36.64474444444444,
+      "sharpness": 30.376391918889972
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame001102.jpg",
+      "frameIndex": 1102,
+      "timestampSeconds": 36.98576666666666,
+      "sharpness": 187.87067821311166
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame001105.jpg",
+      "frameIndex": 1105,
+      "timestampSeconds": 37.08674444444444,
+      "sharpness": 236.2948189870351
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame001113.jpg",
+      "frameIndex": 1113,
+      "timestampSeconds": 37.35441111111111,
+      "sharpness": 170.4170917078686
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame001132.jpg",
+      "frameIndex": 1132,
+      "timestampSeconds": 37.98786666666667,
+      "sharpness": 109.20402689710156
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame001140.jpg",
+      "frameIndex": 1140,
+      "timestampSeconds": 38.254577777777776,
+      "sharpness": 126.82998657032249
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame001143.jpg",
+      "frameIndex": 1143,
+      "timestampSeconds": 38.3546,
+      "sharpness": 125.82612760567369
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame001153.jpg",
+      "frameIndex": 1153,
+      "timestampSeconds": 38.68793333333333,
+      "sharpness": 112.3340345579602
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame001163.jpg",
+      "frameIndex": 1163,
+      "timestampSeconds": 39.0213,
+      "sharpness": 88.98899988954265
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame001173.jpg",
+      "frameIndex": 1173,
+      "timestampSeconds": 39.35516666666667,
+      "sharpness": 70.31042813592487
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame001185.jpg",
+      "frameIndex": 1185,
+      "timestampSeconds": 39.7547,
+      "sharpness": 69.06927150045234
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame001193.jpg",
+      "frameIndex": 1193,
+      "timestampSeconds": 40.021144444444445,
+      "sharpness": 71.25216323758166
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame001210.jpg",
+      "frameIndex": 1210,
+      "timestampSeconds": 40.587244444444444,
+      "sharpness": 71.12279561253976
+    },
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "image": "clip0/frame001221.jpg",
+      "frameIndex": 1221,
+      "timestampSeconds": 40.95241111111111,
+      "sharpness": 68.82779266395502
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000007.jpg",
+      "frameIndex": 7,
+      "timestampSeconds": 0.23337777777777777,
+      "sharpness": 59.74344537802684
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000011.jpg",
+      "frameIndex": 11,
+      "timestampSeconds": 0.36674444444444443,
+      "sharpness": 58.54496419323712
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000023.jpg",
+      "frameIndex": 23,
+      "timestampSeconds": 0.7668111111111111,
+      "sharpness": 50.49308596936595
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000033.jpg",
+      "frameIndex": 33,
+      "timestampSeconds": 1.100211111111111,
+      "sharpness": 47.68453284766939
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000043.jpg",
+      "frameIndex": 43,
+      "timestampSeconds": 1.4419333333333333,
+      "sharpness": 38.10865384574554
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000054.jpg",
+      "frameIndex": 54,
+      "timestampSeconds": 1.8086666666666666,
+      "sharpness": 37.06360521889292
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000060.jpg",
+      "frameIndex": 60,
+      "timestampSeconds": 2.0087,
+      "sharpness": 39.07914917488054
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000070.jpg",
+      "frameIndex": 70,
+      "timestampSeconds": 2.3421,
+      "sharpness": 27.487466554878925
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000088.jpg",
+      "frameIndex": 88,
+      "timestampSeconds": 2.9422111111111113,
+      "sharpness": 26.056504934980175
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000090.jpg",
+      "frameIndex": 90,
+      "timestampSeconds": 3.008888888888889,
+      "sharpness": 27.352296390326373
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000103.jpg",
+      "frameIndex": 103,
+      "timestampSeconds": 3.4423,
+      "sharpness": 24.211194914429342
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000119.jpg",
+      "frameIndex": 119,
+      "timestampSeconds": 3.9757333333333333,
+      "sharpness": 23.15196512027839
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000120.jpg",
+      "frameIndex": 120,
+      "timestampSeconds": 4.009066666666667,
+      "sharpness": 25.777135101661525
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000138.jpg",
+      "frameIndex": 138,
+      "timestampSeconds": 4.609177777777778,
+      "sharpness": 27.74913297482927
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000149.jpg",
+      "frameIndex": 149,
+      "timestampSeconds": 4.975911111111111,
+      "sharpness": 34.38222247320745
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000150.jpg",
+      "frameIndex": 150,
+      "timestampSeconds": 5.009255555555556,
+      "sharpness": 40.87309746847799
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000168.jpg",
+      "frameIndex": 168,
+      "timestampSeconds": 5.609366666666666,
+      "sharpness": 77.72201515227142
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000173.jpg",
+      "frameIndex": 173,
+      "timestampSeconds": 5.776055555555556,
+      "sharpness": 82.42348052567894
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000187.jpg",
+      "frameIndex": 187,
+      "timestampSeconds": 6.242811111111111,
+      "sharpness": 72.4906201477473
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000192.jpg",
+      "frameIndex": 192,
+      "timestampSeconds": 6.409511111111111,
+      "sharpness": 107.84096847577767
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000206.jpg",
+      "frameIndex": 206,
+      "timestampSeconds": 6.876255555555556,
+      "sharpness": 53.600078952668326
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000218.jpg",
+      "frameIndex": 218,
+      "timestampSeconds": 7.268,
+      "sharpness": 55.41666816022925
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000229.jpg",
+      "frameIndex": 229,
+      "timestampSeconds": 7.634733333333333,
+      "sharpness": 59.57893199813955
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000230.jpg",
+      "frameIndex": 230,
+      "timestampSeconds": 7.6680777777777775,
+      "sharpness": 53.39508703506241
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000244.jpg",
+      "frameIndex": 244,
+      "timestampSeconds": 8.134833333333333,
+      "sharpness": 49.19029042123598
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000250.jpg",
+      "frameIndex": 250,
+      "timestampSeconds": 8.334866666666667,
+      "sharpness": 28.740144147224335
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000260.jpg",
+      "frameIndex": 260,
+      "timestampSeconds": 8.668255555555556,
+      "sharpness": 22.98218789971491
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000271.jpg",
+      "frameIndex": 271,
+      "timestampSeconds": 9.034988888888888,
+      "sharpness": 19.47346648729096
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000282.jpg",
+      "frameIndex": 282,
+      "timestampSeconds": 9.398388888888888,
+      "sharpness": 8.497351732105017
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000294.jpg",
+      "frameIndex": 294,
+      "timestampSeconds": 9.798466666666666,
+      "sharpness": 7.866671856895181
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000309.jpg",
+      "frameIndex": 309,
+      "timestampSeconds": 10.30188888888889,
+      "sharpness": 12.731468862945926
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000312.jpg",
+      "frameIndex": 312,
+      "timestampSeconds": 10.401911111111112,
+      "sharpness": 11.164699913623432
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000329.jpg",
+      "frameIndex": 329,
+      "timestampSeconds": 10.97701111111111,
+      "sharpness": 8.507953205453463
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000330.jpg",
+      "frameIndex": 330,
+      "timestampSeconds": 11.010355555555556,
+      "sharpness": 22.07065148898803
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000349.jpg",
+      "frameIndex": 349,
+      "timestampSeconds": 11.635466666666666,
+      "sharpness": 30.493508087445257
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000350.jpg",
+      "frameIndex": 350,
+      "timestampSeconds": 11.668811111111111,
+      "sharpness": 35.922051319185606
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000363.jpg",
+      "frameIndex": 363,
+      "timestampSeconds": 12.102222222222222,
+      "sharpness": 38.52040243423601
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000377.jpg",
+      "frameIndex": 377,
+      "timestampSeconds": 12.568977777777778,
+      "sharpness": 56.44418481481837
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000390.jpg",
+      "frameIndex": 390,
+      "timestampSeconds": 12.999055555555556,
+      "sharpness": 68.31509735020175
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000399.jpg",
+      "frameIndex": 399,
+      "timestampSeconds": 13.299111111111111,
+      "sharpness": 68.76122876895694
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000406.jpg",
+      "frameIndex": 406,
+      "timestampSeconds": 13.535822222222222,
+      "sharpness": 64.24562573459367
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000414.jpg",
+      "frameIndex": 414,
+      "timestampSeconds": 13.810866666666668,
+      "sharpness": 37.24255028141685
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000425.jpg",
+      "frameIndex": 425,
+      "timestampSeconds": 14.1776,
+      "sharpness": 40.91412516503687
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000434.jpg",
+      "frameIndex": 434,
+      "timestampSeconds": 14.475988888888889,
+      "sharpness": 37.53821133569251
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000440.jpg",
+      "frameIndex": 440,
+      "timestampSeconds": 14.676022222222223,
+      "sharpness": 38.371005587371776
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000451.jpg",
+      "frameIndex": 451,
+      "timestampSeconds": 15.036088888888889,
+      "sharpness": 33.37885199634381
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000464.jpg",
+      "frameIndex": 464,
+      "timestampSeconds": 15.469366666666666,
+      "sharpness": 24.634207830658
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000476.jpg",
+      "frameIndex": 476,
+      "timestampSeconds": 15.872022222222222,
+      "sharpness": 41.53472500483011
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000485.jpg",
+      "frameIndex": 485,
+      "timestampSeconds": 16.16947777777778,
+      "sharpness": 51.479264897317336
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000491.jpg",
+      "frameIndex": 491,
+      "timestampSeconds": 16.3695,
+      "sharpness": 50.45434552917464
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000509.jpg",
+      "frameIndex": 509,
+      "timestampSeconds": 16.96977777777778,
+      "sharpness": 44.86213514521534
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000510.jpg",
+      "frameIndex": 510,
+      "timestampSeconds": 17.00312222222222,
+      "sharpness": 48.717413998576866
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000520.jpg",
+      "frameIndex": 520,
+      "timestampSeconds": 17.33651111111111,
+      "sharpness": 25.511391303533642
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000530.jpg",
+      "frameIndex": 530,
+      "timestampSeconds": 17.669911111111112,
+      "sharpness": 17.63265141706488
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000540.jpg",
+      "frameIndex": 540,
+      "timestampSeconds": 18.0033,
+      "sharpness": 16.921059399817345
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000558.jpg",
+      "frameIndex": 558,
+      "timestampSeconds": 18.60341111111111,
+      "sharpness": 19.218771879017975
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000567.jpg",
+      "frameIndex": 567,
+      "timestampSeconds": 18.903466666666667,
+      "sharpness": 25.281420143249292
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000570.jpg",
+      "frameIndex": 570,
+      "timestampSeconds": 19.004155555555556,
+      "sharpness": 24.334243478227613
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000583.jpg",
+      "frameIndex": 583,
+      "timestampSeconds": 19.433566666666668,
+      "sharpness": 23.26762557029724
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000591.jpg",
+      "frameIndex": 591,
+      "timestampSeconds": 19.700277777777778,
+      "sharpness": 17.785286353668198
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000608.jpg",
+      "frameIndex": 608,
+      "timestampSeconds": 20.267044444444444,
+      "sharpness": 16.652307395578973
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000616.jpg",
+      "frameIndex": 616,
+      "timestampSeconds": 20.533766666666665,
+      "sharpness": 13.430479548549577
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000622.jpg",
+      "frameIndex": 622,
+      "timestampSeconds": 20.7338,
+      "sharpness": 23.03592222328528
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000638.jpg",
+      "frameIndex": 638,
+      "timestampSeconds": 21.267233333333333,
+      "sharpness": 18.422527668028955
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000641.jpg",
+      "frameIndex": 641,
+      "timestampSeconds": 21.367255555555555,
+      "sharpness": 14.882586936337045
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000659.jpg",
+      "frameIndex": 659,
+      "timestampSeconds": 21.967366666666667,
+      "sharpness": 17.41599866112027
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000660.jpg",
+      "frameIndex": 660,
+      "timestampSeconds": 22.0007,
+      "sharpness": 16.221488075603926
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000670.jpg",
+      "frameIndex": 670,
+      "timestampSeconds": 22.3341,
+      "sharpness": 4.267678038708659
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000683.jpg",
+      "frameIndex": 683,
+      "timestampSeconds": 22.770977777777777,
+      "sharpness": 3.996778652991777
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000690.jpg",
+      "frameIndex": 690,
+      "timestampSeconds": 23.00422222222222,
+      "sharpness": 4.407198221307754
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000703.jpg",
+      "frameIndex": 703,
+      "timestampSeconds": 23.4343,
+      "sharpness": 4.495542737824934
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000719.jpg",
+      "frameIndex": 719,
+      "timestampSeconds": 23.96773333333333,
+      "sharpness": 4.956081800944643
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000727.jpg",
+      "frameIndex": 727,
+      "timestampSeconds": 24.234444444444446,
+      "sharpness": 6.060400908697902
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000730.jpg",
+      "frameIndex": 730,
+      "timestampSeconds": 24.334466666666668,
+      "sharpness": 5.632710763690188
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000747.jpg",
+      "frameIndex": 747,
+      "timestampSeconds": 24.901233333333334,
+      "sharpness": 4.348086883210474
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000750.jpg",
+      "frameIndex": 750,
+      "timestampSeconds": 25.001244444444445,
+      "sharpness": 5.743440413706717
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000768.jpg",
+      "frameIndex": 768,
+      "timestampSeconds": 25.601355555555557,
+      "sharpness": 6.204432110816678
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000779.jpg",
+      "frameIndex": 779,
+      "timestampSeconds": 25.96808888888889,
+      "sharpness": 15.750618761379478
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000780.jpg",
+      "frameIndex": 780,
+      "timestampSeconds": 26.001433333333335,
+      "sharpness": 17.14017895875602
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000799.jpg",
+      "frameIndex": 799,
+      "timestampSeconds": 26.634877777777778,
+      "sharpness": 28.74784850894566
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000800.jpg",
+      "frameIndex": 800,
+      "timestampSeconds": 26.668222222222223,
+      "sharpness": 26.92415534125147
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000817.jpg",
+      "frameIndex": 817,
+      "timestampSeconds": 27.23498888888889,
+      "sharpness": 25.068834092594503
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000823.jpg",
+      "frameIndex": 823,
+      "timestampSeconds": 27.435033333333333,
+      "sharpness": 23.18556532277266
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000836.jpg",
+      "frameIndex": 836,
+      "timestampSeconds": 27.871577777777777,
+      "sharpness": 7.413948801929637
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000840.jpg",
+      "frameIndex": 840,
+      "timestampSeconds": 28.004955555555554,
+      "sharpness": 9.936969325748374
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000859.jpg",
+      "frameIndex": 859,
+      "timestampSeconds": 28.645244444444444,
+      "sharpness": 5.715716003957721
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000867.jpg",
+      "frameIndex": 867,
+      "timestampSeconds": 28.911966666666668,
+      "sharpness": 9.72351178358723
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000870.jpg",
+      "frameIndex": 870,
+      "timestampSeconds": 29.011977777777776,
+      "sharpness": 11.277370783603853
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000889.jpg",
+      "frameIndex": 889,
+      "timestampSeconds": 29.645433333333333,
+      "sharpness": 22.222561283140546
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000896.jpg",
+      "frameIndex": 896,
+      "timestampSeconds": 29.878811111111112,
+      "sharpness": 36.22280517789639
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000905.jpg",
+      "frameIndex": 905,
+      "timestampSeconds": 30.178855555555554,
+      "sharpness": 38.60884433257807
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000910.jpg",
+      "frameIndex": 910,
+      "timestampSeconds": 30.345555555555556,
+      "sharpness": 23.93823411336088
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000921.jpg",
+      "frameIndex": 921,
+      "timestampSeconds": 30.71228888888889,
+      "sharpness": 19.195980383186704
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000930.jpg",
+      "frameIndex": 930,
+      "timestampSeconds": 31.012344444444444,
+      "sharpness": 17.865052892283227
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000949.jpg",
+      "frameIndex": 949,
+      "timestampSeconds": 31.6398,
+      "sharpness": 14.178183459708423
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000950.jpg",
+      "frameIndex": 950,
+      "timestampSeconds": 31.672466666666665,
+      "sharpness": 15.681243884710618
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000960.jpg",
+      "frameIndex": 960,
+      "timestampSeconds": 32.00586666666667,
+      "sharpness": 17.257424247068823
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000972.jpg",
+      "frameIndex": 972,
+      "timestampSeconds": 32.40593333333333,
+      "sharpness": 21.641676118240955
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000984.jpg",
+      "frameIndex": 984,
+      "timestampSeconds": 32.80267777777778,
+      "sharpness": 24.988429756901215
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame000992.jpg",
+      "frameIndex": 992,
+      "timestampSeconds": 33.079388888888886,
+      "sharpness": 26.93665312485551
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame001005.jpg",
+      "frameIndex": 1005,
+      "timestampSeconds": 33.5128,
+      "sharpness": 28.89129305278802
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame001018.jpg",
+      "frameIndex": 1018,
+      "timestampSeconds": 33.946222222222225,
+      "sharpness": 22.695061559294476
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "image": "clip1/frame001028.jpg",
+      "frameIndex": 1028,
+      "timestampSeconds": 34.28127777777778,
+      "sharpness": 29.447477412234736
+    }
+  ],
+  "sources": [
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "sha256": "03d5786e6b6a59de73ec362eab66b32fb7c4c11b3712f348d903ddf4300546e0",
+      "decodedFrames": 1222,
+      "selectedFrames": 123
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "sha256": "996a8e7bdba56db3d27a50479bee270b23e682fd75e531c395159b3082963613",
+      "decodedFrames": 1030,
+      "selectedFrames": 103
+    }
+  ]
+}

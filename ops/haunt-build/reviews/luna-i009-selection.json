@@ -1,0 +1,186 @@
+{
+    "schema":  "haunt-build/i009-source-selection/1",
+    "observed":  {
+                     "root":  "D:/AR-Party-Horror",
+                     "branch":  "build/haunt-full-roster-20261121",
+                     "head":  "ea63016e2c5111b54643fd59a84c155520447317",
+                     "sourceMaster":  {
+                                          "path":  "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+                                          "sha256":  "AD0E29D731CA8B7EADB8A050351FAC6BFB5CF0AD81A107A8741E22D8085DE779"
+                                      },
+                     "catalog":  {
+                                     "itemTypes":  77,
+                                     "placements":  104,
+                                     "path":  "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs",
+                                     "sha256":  "11DF1BD020C94522A95448F33E6DC83EEC19063B22E7E380D7C27FB664F92602"
+                                 },
+                     "consumerHashes":  {
+                                            "runtime.cjs":  "B38E17F8CF8EDB75E8152A989E710436ED2CFB282C749592EE965A489553E125",
+                                            "world-runtime.cjs":  "791D752E779ACC4A8BA2B442ADB9D4CD30EB74EDBED22E7309789A2E382F054D",
+                                            "world-effects.cjs":  "29317A7AA036C028B58CC9DBC7960C7EDE7593784E666E1DEE3D51C1F60B31D2",
+                                            "item-effects.cjs":  "DEA6CDEB29A5795706FF881891CC27E83F69214E28E1B9C31DEBB4C6E0730053",
+                                            "work_queue.jsonl":  "7D38AF940DB71712B19C570EB9B0B204236AA44D7E07428A90BBD4AED8132868"
+                                        }
+                 },
+    "verdict":  "Three source-complete candidates are worth bounded follow-up: D56 and D146 through typed status guards, plus D27 through existing group healing. None is claimed. Root must reconcile stale READY item_rule reservations before assigning author ownership.",
+    "queue":  {
+                  "job":  "I-009-source-batch",
+                  "state":  "READY",
+                  "owner":  null,
+                  "lease_until":  null,
+                  "entries":  "item_rule:D150-D168 and D170",
+                  "meaning":  "Stale broad reservation, not proof of source or runtime blockage. D150 is already registered in the current catalog; D153, D163 and D170 are also registered; D158 is covered by I006 and D168 by I007. Root should split/reconcile before dispatch.",
+                  "otherOverlaps":  "D27 is in READY I-003; D56 in READY I-004; D146 in READY I-008. Those jobs have no owner/lease at scan time.",
+                  "registeredExcluded":  [
+                                             "D150",
+                                             "D153",
+                                             "D163",
+                                             "D170"
+                                         ]
+              },
+    "candidates":  [
+                       {
+                           "id":  "D56",
+                           "name":  "Garment Token",
+                           "source":  {
+                                          "line":  113,
+                                          "rowSha256":  "7DA616751151B2882E1BDF2133994B56573D3A75AD0A461EE714202490DFE050"
+                                      },
+                           "sourceText":  "Worn under your clothes: the first curse that would grab you is blocked, once per haunt",
+                           "sourceValues":  {
+                                                "uses":  1,
+                                                "lifetime":  "once per haunt",
+                                                "passive":  true,
+                                                "sanityCost":  0
+                                            },
+                           "consumer":  "World.applyStatus/canApplyStatus in world-effects.cjs accepts typed curse status; runtime item state provides owner/inventory. Add a D56-specific predicate before curse application, bind one protection to actor+haunt, and consume it only when an eligible curse is actually blocked.",
+                           "newWork":  "Small typed-status guard module/data/tests plus root hook at World.canApplyStatus/applyStatus and checkpoint/reset validation. No new status vocabulary is required.",
+                           "boundary":  "Source says worn, so the guard must require authoritative worn/equipped state; current DEV wear-item allowlist does not include D56. No curse-grab AI producer is active; the typed world-status path is the available consumer hook."
+                       },
+                       {
+                           "id":  "D146",
+                           "name":  "Sea Org Uniform Token",
+                           "source":  {
+                                          "line":  203,
+                                          "rowSha256":  "04CE56C8254D46DB40B589F976B84BA2F5065D338F5FEFE997EEC2E85EC71CBF"
+                                      },
+                           "sourceText":  "Wear the uniform and hold formation: the wearer cannot be panicked for one phase.",
+                           "sourceValues":  {
+                                                "uses":  2,
+                                                "duration":  "1 phase",
+                                                "cooldown":  "15s",
+                                                "sanityCost":  10
+                                            },
+                           "consumer":  "world-effects.cjs already has phase-scoped panic-guard and canApplyStatus rejects panic while the guard is active; runtime.use provides source cost/use/cooldown handling.",
+                           "newWork":  "Add D146 item definition/typed operation that installs panic-guard for the authoritative phase, with tests of panic rejected, unrelated status admitted, and expiry at phase change.",
+                           "boundary":  "Exact source numbers are present. Source verb is \u0027wear\u0027 while row also defines two uses and a cooldown; root should choose the existing consumable-use command as activation or wire wear state explicitly, without treating passive wearing as free unlimited activations."
+                       },
+                       {
+                           "id":  "D27",
+                           "name":  "Date of Breaking Fast",
+                           "source":  {
+                                          "line":  84,
+                                          "rowSha256":  "A5E62906D96D9A7274E13BB60317499287B5A0EB185FDCEE88C95BAC3C7DBDEE"
+                                      },
+                           "sourceText":  "Shared food â€” heals the group +10 Health / +10 Sanity DRAFT each, only if eaten together in one room.",
+                           "sourceValues":  {
+                                                "uses":  2,
+                                                "cooldown":  "20s",
+                                                "sanityCost":  0,
+                                                "healthDelta":  10,
+                                                "sanityDelta":  10,
+                                                "sourceStatus":  "DRAFT amounts"
+                                            },
+                           "consumer":  "item-effects.cjs already performs bounded health/Sanity restoration with profession bonuses, and runtime.use supports group-targeted healing. A room-scoped group target can call that effect once per eligible participant.",
+                           "newWork":  "Add D27 source data/dispatch and tests for one-room recipients, caps, per-recipient bonuses, cost/uses/cooldown and no revival.",
+                           "boundary":  "The row says \u0027every group\u0027 and \u0027one room\u0027, while current `anchor-group` scopes to a single nodeRole; current layout has one physical room across seven anchors. Define whether all connected participants in that room, including downed, receive the heal; never revive. Keep the numerical values labeled DRAFT."
+                       }
+                   ],
+    "notSelected":  [
+                        {
+                            "id":  "D151",
+                            "line":  208,
+                            "rowSha256":  "31D97DD4887ADB646180F3746B2D2213444F83F100067202ED0A8F842F400055",
+                            "reason":  "The one mind-read/whisper guard can use typed status admission, but the same row also requires wearer to be louder/easier to spot; no sourced radius/spotting consumer currently represents that clause."
+                        },
+                        {
+                            "id":  "D152",
+                            "line":  209,
+                            "rowSha256":  "3A0E6860B770F7D2C6AE01DF783ED9D80AC39F35C1DDC269256FF389F6668D2F",
+                            "reason":  "Needs table-anchor placement and visited-room history. P006 tracking records only the latest monster departure, not an authoritative visited-room set; the current seven anchors form one physical room."
+                        },
+                        {
+                            "id":  "D154",
+                            "line":  211,
+                            "rowSha256":  "D3F437A2BD00C5B35E49415EC0C5011D836D0119ACA4604F15E04390D0CE51E0",
+                            "reason":  "Needs true/fake classification and a trusted crossing trigger; no complete crossing-bound placement/trigger lifecycle exists. Round-end expiry authority also needs the campaign round provider."
+                        },
+                        {
+                            "id":  "D155",
+                            "line":  212,
+                            "rowSha256":  "8D617E276D173F4A9E341BEE929F0EFF7D203045AA2B8CC5B73A2AB82992EF82",
+                            "reason":  "No typed Director-message object with authoritative true/plant provenance exists. directorMessage is scenario instruction text, not a message truth oracle."
+                        },
+                        {
+                            "id":  "D156",
+                            "line":  213,
+                            "rowSha256":  "6F337D7F1F435416AA6CB1056E373FDF8E8961CF03C89BF9985A45E453582C4E",
+                            "reason":  "Sanity restoration is supported, but the monster-cannot-enter effect is physical-room scoped; current one-room fixture and anchor-level timed ward cannot represent an external room boundary."
+                        },
+                        {
+                            "id":  "D157",
+                            "line":  214,
+                            "rowSha256":  "9C9C1D543228FA898140820D363CCC4599AADF1853F8D85CC324D0C1F1E0F097",
+                            "reason":  "No source-backed question schema or Director truth-answer provider exists; a free-form guessed answer would invent content."
+                        },
+                        {
+                            "id":  "D159",
+                            "line":  216,
+                            "rowSha256":  "090E166ACE21F3840D289BED150AAEBBA25E606F185D609DE202D18D92F56C1E",
+                            "reason":  "No authoritative supporting-monster/servant class or action-suppression producer; current DEV monster kinds are normal, boss, or swarm-weakling."
+                        },
+                        {
+                            "id":  "D160",
+                            "line":  217,
+                            "rowSha256":  "57875D3F0BD50AFDE0A704ABBAB16C548D8BA877085B8546805208AD64F15F44",
+                            "reason":  "Needs a source-backed true clue provider and group audio/projection consumer. No generic true-clue inventory currently exists."
+                        },
+                        {
+                            "id":  "D161",
+                            "line":  218,
+                            "rowSha256":  "AF2593506DAB691D92CEF6D80398C9F648F05D7EE6DB4432FEDDBF6C5C99BA70",
+                            "reason":  "Lure/leave-room-alone needs monster target-selection AI plus physical room-boundary semantics; there is no source-backed room-entry consumer in the current one-room fixture."
+                        },
+                        {
+                            "id":  "D162",
+                            "line":  219,
+                            "rowSha256":  "99149080D06547B6F90C5A66C46947AEA4C6F4236C0F95AE8DC0634688254416",
+                            "reason":  "Requires an authoritative extra-item acquisition producer and a monster speed-tier consumer. Both are absent; only one partial clause would be implementable."
+                        },
+                        {
+                            "id":  "D165",
+                            "line":  222,
+                            "rowSha256":  "A9D1A5A5AB304BDDD52C582A29D782F78AD188EC536F5F09F5EAB993DDE929D2",
+                            "reason":  "Ceasefire is scoped to not entering a room for 30s; the current fixture has one physical room and no room-boundary crossing simulation."
+                        },
+                        {
+                            "id":  "D166",
+                            "line":  223,
+                            "rowSha256":  "1646F2F7089F7CAEBAF3A6E23A7D7C5B822095062C235E689E951157B2C315CC",
+                            "reason":  "Source effect is explicit, but runtime.damage applies the hit to one actor at a time and no transaction currently divides one hit across the party. Party inclusion and fractional remainder semantics need an authoritative damage-distribution consumer before this is complete."
+                        },
+                        {
+                            "id":  "D167",
+                            "line":  224,
+                            "rowSha256":  "1027417EC20749DA1BA3E0140535D711A035A95DBC0C187415F68F97CADAA215",
+                            "reason":  "Depends on authoritative true/fake monster classification; I006 truth-test operations remain provider-backed/pending where classification has no trusted source."
+                        },
+                        {
+                            "id":  "D168",
+                            "line":  225,
+                            "rowSha256":  "2D65790E9936352FA95CFB59F94601EEBCF9DF181C342C275217EF7D3AA3F61D",
+                            "reason":  "Source explicitly says build Tarot first; forecast also needs a trusted next-node intent provider. I007 keeps it pending pending Tarot/true-prediction authority."
+                        }
+                    ],
+    "sourceState":  "Source-backed values remain at their literal master status, including D27\u0027s explicit DRAFT numbers. This report is selection only; it adds no source status, mechanic, implementation, or queue change."
+}

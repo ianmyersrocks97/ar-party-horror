@@ -1,0 +1,38 @@
+{
+  "kind": "parent-preparation-not-worker-code",
+  "decision": "Ian chose to host the Unity APK download; keep native AR",
+  "publicationUrl": "https://mominc.online/download/haunt/",
+  "apkUrl": "./haunt-v4.apk",
+  "releaseInfoUrl": "./release.json",
+  "checksumUrl": "./haunt-v4.apk.sha256",
+  "apkLocalPath": "D:/AR-Party-Horror/builds/android/v4-download/haunt-v4.apk",
+  "filename": "haunt-v4.apk",
+  "bytes": 32308367,
+  "sha256": "3e93c103bffaadE8a76e804ffcf34a1323f01a66ef6ee90a0018a304c0910481",
+  "package": "com.horror.party.test",
+  "versionCode": 4,
+  "versionName": "4",
+  "minSdk": 24,
+  "targetSdk": 34,
+  "abi": ["arm64-v8a"],
+  "buildType": "development-apk",
+  "permissions": ["android.permission.INTERNET", "android.permission.CAMERA"],
+  "capabilities": {
+    "phase1JoinScanPlayStop": true,
+    "minotaurPhoneGameplayIntegrated": false,
+    "physicalHouseQualificationComplete": false
+  },
+  "physicalTags": ["door", "window", "mirror", "vent", "corner"],
+  "layout": "Small static accessible mobile page; dark Haunt identity with existing MOM Inc links. Native HTML download link; no JS needed.",
+  "ownership": "Worker only creates index.html, release.json and result.json in this staging folder. Parent owns the separate website publication checkout and all Git/deployment actions. Do not copy this prepared JSON into the public website.",
+  "constraints": [
+    "Do not edit house-test/, other gameplay code, website checkout or existing MYR5 /download/index.html.",
+    "Page link to ./haunt-v4.apk is the native Unity download, not PWA or WebAPK.",
+    "Parent will copy exact APK and create checksum sidecar; do not claim physical phone installation.",
+    "Public release metadata must not contain local paths, machine/user names, logs or private host data.",
+    "Use generic host PC LAN address instructions on the public page; do not hardcode a home IP.",
+    "No external libraries, fonts, analytics, dependencies, installs, Git mutations or deployment by worker.",
+    "Explain Android arm64 ARCore-capable phone and camera access. No unsupported iPhone install claim.",
+    "One concise house test setup: install, same WiFi as host, set app Host URL to host PC LAN address, create/join then follow on-screen room/scan steps; STOP ends play. Do not promise Minotaur game on the phone."
+  ]
+}

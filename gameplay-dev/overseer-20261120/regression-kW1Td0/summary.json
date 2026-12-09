@@ -1,0 +1,12 @@
+{
+  "accepted": false,
+  "passed": 65,
+  "expected": 264,
+  "preservedEvidenceFiles": 44,
+  "preservation": true,
+  "output": "D:\\AR-Party-Horror\\gameplay-dev\\overseer-20261120\\regression-kW1Td0",
+  "limits": [
+    "Chromium desktop and 390px emulation only; no physical phone qualification.",
+    "Historical Windows symlink subcase may report EPERM inside a passing test; junction case remains distinct."
+  ]
+}

@@ -1,0 +1,39 @@
+[
+  {
+    "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "rows": [
+      {
+        "line": 28,
+        "text": "**Status: DRAFT proposal, NOT user-locked.** Built 2026-11-09 from the class file (names + D-numbers verbatim), the C4 starter table (24 items preserved exactly), the rated v2 list, and the haunt-lane counters. All numbers are DRAFT tunables. Final abilities are the user's to lock.",
+        "utf8RowSha256": "a509143cc8b5bf4d037ebcd9ae182d5c923603b757e5f22aa54513c2be721cbf"
+      },
+      {
+        "line": 58,
+        "text": "| D01 | Crucifix | Catholic | Banish — hold up vertical 2s, drive a ghost/demon/spirit out of the room. | 2 | Instant / 30s | 20 | Demon, Ghost Curse / A1, A6 | Demon Lord, vengeful ghost | Canonical D6 Exorcism/Banish | Catholics hold a crucifix up in prayer and exorcism, so holding it up to drive evil out of a room needs no explanation. |",
+        "utf8RowSha256": "bf290675060a0d5e72e26785a1811f68a5fa2f7e7106b94118fef061de20c04e"
+      },
+      {
+        "line": 59,
+        "text": "| D02 | Holy Water | Catholic | Splash purify one anchor, clear a curse on it. | 2 | Instant / 20s | 10 | Demon, Ghost / A6 | Demon, ghost, cursed door | Canonical D1 Blessing Water | Blessed water is sprinkled to bless and cleanse, so splashing it to purify a cursed spot is the same gesture. |",
+        "utf8RowSha256": "1fd430edd5499e2890df1e146d5e60704dc28fa87ac9faf82f17108cf23d4d5c"
+      }
+    ]
+  },
+  {
+    "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+    "sha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+    "rows": [
+      {
+        "line": 3,
+        "text": "**Date:** 2026-11-10. **Status: DRAFT — nothing in this file is user-locked unless marked LOCKED with its source.** This file fleshes out the boss-fight lane the user picked as B2-04. It does NOT edit any master file. It is a gap-filling companion to `boss-fights-r3-20261110.md` (R3, 514 lines) and `numbers-economy-fleshed-20261110.md` (B2-01), which were read in full first; where this file proposes a number that replaces or narrows an R3 DRAFT, the R3 reading is quoted and the change is stated — nothing is silently overwritten.",
+        "utf8RowSha256": "bd0e2b2bf52d7c02345e01ea878d054b97fdb16eb43707c47cd7ddcc8af7f284"
+      },
+      {
+        "line": 336,
+        "text": "- **Behaviour / phases (R3 H6):** Phase 1 — the fastest chase: the werewolf sprints on any loud noise (Noise Dash, M-16: absorbs 3 noise pings, then dashes in a straight line node-to-node, loud ~10m); counterplay is silence + hiding, not outrunning; Fear Glow (M-36): a panicked/low-sanity player glows in AR to the monster — calm down by holding still/hiding; Dread Field (M-01) is largest here. Phase 2 — the turn: the traitor (M28 form) can turn a second player — only if the traitor completes a turn objective (logged); Marked (M-15): the boss watches a player for 5s, they become Marked — take +1 damage if tagged next (DRAFT). The pack grows; the team shrinks. Phase 3 — restraint / the stake: win by restraint — silver-stun (threshold stun, silver is the stun condition, not just damage) → Singing Bowl D72 ring (calm, clears fake noise, +20 Sanity DRAFT) → two teammates hold him (hold-down grapple 1s + hold 3s DRAFT, C4) until the dawn timer ends; if the hold breaks, he rises and the count resets. Alternate win: silver-stake him (3 silver hits while stunned, DRAFT). Dracula variant (H6-01): banish by Crucifix + Holy Water at a mirror anchor, or survive until dawn (timer 20 min DRAFT). Camazotz variant (H6-02): light ritual at the vent — one player holds light on him 3s × 3, while teammates stay silent (any scream resets the count — logged) and hold off bat swarms.",
+        "utf8RowSha256": "3be6f415e83fbcea9f0b31cb4b8f79035c895976d3d37335d3c72d70c8a318ef"
+      }
+    ]
+  }
+]

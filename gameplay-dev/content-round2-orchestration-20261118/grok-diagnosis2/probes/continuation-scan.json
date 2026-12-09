@@ -1,0 +1,175 @@
+{
+  "file": "D:\\AR-Party-Horror\\gameplay-dev\\minotaur-scene\\sandbox\\content\\app.mjs",
+  "hits": [
+    {
+      "line": 10,
+      "writesStatus": false,
+      "writesFeedback": false,
+      "mentionsAlive": false,
+      "mentionsEpoch": false,
+      "mentionsLoadEpoch": false,
+      "removesSession": false,
+      "callsDraw": true
+    },
+    {
+      "line": 12,
+      "writesStatus": false,
+      "writesFeedback": false,
+      "mentionsAlive": true,
+      "mentionsEpoch": false,
+      "mentionsLoadEpoch": true,
+      "removesSession": false,
+      "callsDraw": true
+    },
+    {
+      "line": 14,
+      "writesStatus": true,
+      "writesFeedback": false,
+      "mentionsAlive": false,
+      "mentionsEpoch": false,
+      "mentionsLoadEpoch": false,
+      "removesSession": false,
+      "callsDraw": true
+    },
+    {
+      "line": 17,
+      "writesStatus": false,
+      "writesFeedback": false,
+      "mentionsAlive": true,
+      "mentionsEpoch": true,
+      "mentionsLoadEpoch": false,
+      "removesSession": true,
+      "callsDraw": false
+    },
+    {
+      "line": 22,
+      "writesStatus": true,
+      "writesFeedback": false,
+      "mentionsAlive": false,
+      "mentionsEpoch": false,
+      "mentionsLoadEpoch": false,
+      "removesSession": false,
+      "callsDraw": false
+    },
+    {
+      "line": 24,
+      "writesStatus": true,
+      "writesFeedback": false,
+      "mentionsAlive": true,
+      "mentionsEpoch": true,
+      "mentionsLoadEpoch": false,
+      "removesSession": false,
+      "callsDraw": false
+    },
+    {
+      "line": 25,
+      "writesStatus": true,
+      "writesFeedback": false,
+      "mentionsAlive": false,
+      "mentionsEpoch": false,
+      "mentionsLoadEpoch": false,
+      "removesSession": false,
+      "callsDraw": false
+    },
+    {
+      "line": 26,
+      "writesStatus": true,
+      "writesFeedback": false,
+      "mentionsAlive": false,
+      "mentionsEpoch": false,
+      "mentionsLoadEpoch": false,
+      "removesSession": false,
+      "callsDraw": false
+    },
+    {
+      "line": 27,
+      "writesStatus": true,
+      "writesFeedback": false,
+      "mentionsAlive": false,
+      "mentionsEpoch": false,
+      "mentionsLoadEpoch": false,
+      "removesSession": false,
+      "callsDraw": false
+    },
+    {
+      "line": 28,
+      "writesStatus": false,
+      "writesFeedback": false,
+      "mentionsAlive": false,
+      "mentionsEpoch": false,
+      "mentionsLoadEpoch": false,
+      "removesSession": false,
+      "callsDraw": false
+    },
+    {
+      "line": 29,
+      "writesStatus": true,
+      "writesFeedback": false,
+      "mentionsAlive": false,
+      "mentionsEpoch": false,
+      "mentionsLoadEpoch": false,
+      "removesSession": false,
+      "callsDraw": false
+    },
+    {
+      "line": 30,
+      "writesStatus": true,
+      "writesFeedback": false,
+      "mentionsAlive": false,
+      "mentionsEpoch": false,
+      "mentionsLoadEpoch": false,
+      "removesSession": false,
+      "callsDraw": false
+    },
+    {
+      "line": 31,
+      "writesStatus": true,
+      "writesFeedback": false,
+      "mentionsAlive": false,
+      "mentionsEpoch": false,
+      "mentionsLoadEpoch": false,
+      "removesSession": false,
+      "callsDraw": false
+    },
+    {
+      "line": 32,
+      "writesStatus": false,
+      "writesFeedback": true,
+      "mentionsAlive": true,
+      "mentionsEpoch": false,
+      "mentionsLoadEpoch": true,
+      "removesSession": false,
+      "callsDraw": true
+    },
+    {
+      "line": 33,
+      "writesStatus": false,
+      "writesFeedback": false,
+      "mentionsAlive": true,
+      "mentionsEpoch": true,
+      "mentionsLoadEpoch": false,
+      "removesSession": false,
+      "callsDraw": false
+    },
+    {
+      "line": 34,
+      "writesStatus": false,
+      "writesFeedback": false,
+      "mentionsAlive": true,
+      "mentionsEpoch": true,
+      "mentionsLoadEpoch": false,
+      "removesSession": false,
+      "callsDraw": false
+    },
+    {
+      "line": 35,
+      "writesStatus": true,
+      "writesFeedback": false,
+      "mentionsAlive": true,
+      "mentionsEpoch": false,
+      "mentionsLoadEpoch": false,
+      "removesSession": false,
+      "callsDraw": false
+    }
+  ]
+}

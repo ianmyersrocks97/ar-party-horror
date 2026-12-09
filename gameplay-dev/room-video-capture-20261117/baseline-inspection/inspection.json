@@ -1,0 +1,126 @@
+{
+  "source": "D:\\AR-Party-Horror\\gameplay-dev\\reconstruction-overseer-20261117\\apache-room-12",
+  "sourceSceneSha256": "c74f25a589ac40eb361bd4573a8199da212a1fbfad7d2ed397ff23a747e05100",
+  "frameCount": 12,
+  "sampleSpacing": [
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "sampleCount": 6,
+      "medianSecondsBetweenSamples": 8.141855555555559
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "sampleCount": 6,
+      "medianSecondsBetweenSamples": 6.867933333333333
+    }
+  ],
+  "metrics": {
+    "vertexCount": 166162,
+    "faceCount": 315352,
+    "candidateCount": 1790501,
+    "supportedCount": 169693,
+    "supportedFraction": 0.09477403251938983,
+    "imagePixelCount": 1827504,
+    "imageSupportedFraction": 0.09285506351832883,
+    "supportedViewFraction": 0.25,
+    "perViewSupport": [
+      38421,
+      21895,
+      29586,
+      5034,
+      37941,
+      4501,
+      2632,
+      22299,
+      3155,
+      2336,
+      1861,
+      32
+    ],
+    "withinClip": {
+      "pairCount": 2,
+      "medianOfPairReprojectionMediansPixels": 207.45813937211506
+    },
+    "acrossClips": {
+      "pairCount": 4,
+      "medianOfPairReprojectionMediansPixels": 2513.1143658157616
+    }
+  },
+  "pairs": [
+    {
+      "a": 4,
+      "b": 9,
+      "sameClip": false,
+      "fundamentalInlierMatches": 9,
+      "validPredictedMatches": 8,
+      "medianReprojectionErrorPixels": 3206.041242996326,
+      "fractionWithin3Pixels": 0.0,
+      "modelRayAngleDegreesMedian": 73.83859459612518
+    },
+    {
+      "a": 5,
+      "b": 6,
+      "sameClip": false,
+      "fundamentalInlierMatches": 67,
+      "validPredictedMatches": 67,
+      "medianReprojectionErrorPixels": 271.46796644691506,
+      "fractionWithin3Pixels": 0.0,
+      "modelRayAngleDegreesMedian": 79.93051854367032
+    },
+    {
+      "a": 5,
+      "b": 7,
+      "sameClip": false,
+      "fundamentalInlierMatches": 13,
+      "validPredictedMatches": 7,
+      "medianReprojectionErrorPixels": 3008.4489683883457,
+      "fractionWithin3Pixels": 0.0,
+      "modelRayAngleDegreesMedian": 44.41997563299426
+    },
+    {
+      "a": 5,
+      "b": 11,
+      "sameClip": false,
+      "fundamentalInlierMatches": 10,
+      "validPredictedMatches": 6,
+      "medianReprojectionErrorPixels": 2017.779763243177,
+      "fractionWithin3Pixels": 0.0,
+      "modelRayAngleDegreesMedian": 59.86800097346364
+    },
+    {
+      "a": 7,
+      "b": 8,
+      "sameClip": true,
+      "fundamentalInlierMatches": 9,
+      "validPredictedMatches": 7,
+      "medianReprojectionErrorPixels": 206.82232296405496,
+      "fractionWithin3Pixels": 0.0,
+      "modelRayAngleDegreesMedian": 93.24309166023272
+    },
+    {
+      "a": 7,
+      "b": 9,
+      "sameClip": true,
+      "fundamentalInlierMatches": 11,
+      "validPredictedMatches": 0,
+      "medianReprojectionErrorPixels": null,
+      "fractionWithin3Pixels": null,
+      "modelRayAngleDegreesMedian": null
+    },
+    {
+      "a": 9,
+      "b": 11,
+      "sameClip": true,
+      "fundamentalInlierMatches": 14,
+      "validPredictedMatches": 14,
+      "medianReprojectionErrorPixels": 208.09395578017518,
+      "fractionWithin3Pixels": 0.0,
+      "modelRayAngleDegreesMedian": 5.925634680817666
+    }
+  ],
+  "exportSha256": "97390443a8d1d70aad4c4836bc2760b324323df47bdead15a35f7f28bd13f97c",
+  "physicalPhoneQualified": false,
+  "roomQualityAccepted": false,
+  "unitsMeasured": false,
+  "scope": "Recorded-view geometry agreement and SIFT correspondences only. Filtering keeps depth-supported surfaces and leaves holes; this is not a complete surveyed room or an independent ground-truth test."
+}

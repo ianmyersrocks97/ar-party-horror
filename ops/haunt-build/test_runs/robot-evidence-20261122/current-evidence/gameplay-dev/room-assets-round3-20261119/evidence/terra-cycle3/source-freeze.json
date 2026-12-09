@@ -1,0 +1,25 @@
+﻿{
+    "frozenAtUtc":  "2026-11-20T02:42:13.8778213Z",
+    "files":  [
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/app.mjs",
+                      "sha256":  "2b4cdd920b3233d2f10d0b8cb412e6da772738710bd84dda7d95e99b98dbcfe9",
+                      "bytes":  22063
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/style.css",
+                      "sha256":  "8f19ce1c465cb8ac640024c061666d82767f95f7ed64823fd58fef3c1072295c",
+                      "bytes":  2678
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/dressing/client.mjs",
+                      "sha256":  "fae8e59c84ddbbf137b45b5eb63e39188a8869fa54a1dd887644e6e4797f2cd3",
+                      "bytes":  28374
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/dressing/cycle3.browser.test.cjs",
+                      "sha256":  "bccd27f8670832d67989b8f6df5210228ba0dde07e08c7564e3faa738f819df1",
+                      "bytes":  13903
+                  }
+              ]
+}

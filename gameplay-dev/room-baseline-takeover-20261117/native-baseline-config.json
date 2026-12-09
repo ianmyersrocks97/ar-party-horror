@@ -1,0 +1,8 @@
+{
+  "output": "D:/AR-Party-Horror/gameplay-dev/room-baseline-takeover-20261117",
+  "report": "native-baseline.json",
+  "files": [
+    {"name": "previous-room", "file": "D:/AR-Party-Horror/reconstruction/output/map-fny8WH/output/scene.glb"},
+    {"name": "upstream-room", "file": "D:/AR-Party-Horror/gameplay-dev/room-baseline-takeover-20261117/upstream-clip1/upstream-mesh.glb"}
+  ]
+}

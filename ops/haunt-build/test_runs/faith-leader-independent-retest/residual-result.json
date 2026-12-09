@@ -1,0 +1,13 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "ops\\haunt-build\\test_runs\\faith-leader-independent-retest\\residual-probe.cjs"
+  ],
+  "exit": 1,
+  "log": "ops/haunt-build/test_runs/faith-leader-independent-retest/residual.tap",
+  "sha256": "fdcb2ee0b2356ece96b9d40898631bf0587dc048e9c4d192afecc06d53df2086",
+  "probeSha256": "bd2aaba814e7956e4a6fbdd93fb93fdbee24659028280c82f2d17ea0462d5d17",
+  "summary": "1..12\n# tests 12\n# suites 0\n# pass 6\n# fail 6\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 191.8986\n"
+}

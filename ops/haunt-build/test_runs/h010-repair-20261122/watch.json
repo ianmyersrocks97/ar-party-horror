@@ -1,0 +1,43 @@
+{
+  "before": {
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.cjs": "52dd1f7e31c58fa3f016fe6625cf7a4372e96a555b348587e3b22bc78ea79cc0",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.json": "3defcf6b7c1db42ce5ce474186f34522a09b87bc8eb31461766d88810845ab50",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.test.cjs": "277836c0293355a0f28e4ec28bfd5cfa6d83ea9cf90739d8fac28ccbfd6814a8",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "ops/haunt-build/reviews/sol-dracula-mirror-probe.cjs": "47ca40779102b29ed6494ccad3c95e9256997495eb00e9179dfcb82e5187d5d9",
+    "ops/haunt-build/reviews/sol-dracula-mirror-review.json": "df06e845cd324d18bb3b2cbe41e647353fb56d2d29731e4a4c35ce14f99c4f7f"
+  },
+  "after": {
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.cjs": "52dd1f7e31c58fa3f016fe6625cf7a4372e96a555b348587e3b22bc78ea79cc0",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.json": "3defcf6b7c1db42ce5ce474186f34522a09b87bc8eb31461766d88810845ab50",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.test.cjs": "277836c0293355a0f28e4ec28bfd5cfa6d83ea9cf90739d8fac28ccbfd6814a8",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "ops/haunt-build/reviews/sol-dracula-mirror-probe.cjs": "47ca40779102b29ed6494ccad3c95e9256997495eb00e9179dfcb82e5187d5d9",
+    "ops/haunt-build/reviews/sol-dracula-mirror-review.json": "df06e845cd324d18bb3b2cbe41e647353fb56d2d29731e4a4c35ce14f99c4f7f"
+  },
+  "changed": [],
+  "runs": [
+    {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.test.cjs"
+      ],
+      "exit": 0,
+      "log": "ops/haunt-build/test_runs/h010-repair-20261122/author-final.tap",
+      "sha256": "e87f502acdb930f2309fc16047c6e6f87198b8a68301ee54db2c0ff5bd068700"
+    },
+    {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "ops/haunt-build/reviews/sol-dracula-mirror-probe.cjs"
+      ],
+      "exit": 0,
+      "log": "ops/haunt-build/test_runs/h010-repair-20261122/sol-final.tap",
+      "sha256": "ffabbb63a4748ab251cd6129aedd549600b9adcdd6ac9f16563a25f5c1cab3bf"
+    }
+  ]
+}

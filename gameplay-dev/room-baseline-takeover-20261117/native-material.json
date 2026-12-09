@@ -1,0 +1,38 @@
+[
+  {
+    "name": "control-unlit",
+    "visiblePixels": 213425,
+    "visibleFraction": 0.526975334,
+    "radius": 11.7291317,
+    "distance": 58.4235725,
+    "center": "(-1.440, -1.809, 9.059)",
+    "scope": "Unity Editor shipping viewer, portrait render; not a physical Android check"
+  },
+  {
+    "name": "room-unlit",
+    "visiblePixels": 401779,
+    "visibleFraction": 0.9920469,
+    "radius": 4.646056,
+    "distance": 23.14231,
+    "center": "(0.134, 0.022, 2.843)",
+    "scope": "Unity Editor shipping viewer, portrait render; not a physical Android check"
+  },
+  {
+    "name": "control-points",
+    "visiblePixels": 108858,
+    "visibleFraction": 0.268785179,
+    "radius": 11.7319384,
+    "distance": 58.4375534,
+    "center": "(-1.440, -1.801, 9.059)",
+    "scope": "Unity Editor shipping viewer, portrait render; not a physical Android check"
+  },
+  {
+    "name": "room-points",
+    "visiblePixels": 179095,
+    "visibleFraction": 0.44220987,
+    "radius": 4.589673,
+    "distance": 22.8614616,
+    "center": "(0.144, -0.123, 2.843)",
+    "scope": "Unity Editor shipping viewer, portrait render; not a physical Android check"
+  }
+]

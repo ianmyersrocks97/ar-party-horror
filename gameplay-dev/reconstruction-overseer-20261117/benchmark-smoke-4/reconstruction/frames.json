@@ -1,0 +1,50 @@
+[
+  {
+    "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+    "frameIndex": 0,
+    "timestampSeconds": 0.0,
+    "sourceImage": "frames/global0000.png",
+    "image": "views/view0000.png",
+    "numeric": "views/view0000.npz",
+    "rotationDegreesCCW": -90,
+    "imageWidth": 294,
+    "imageHeight": 518,
+    "viewIndex": 0
+  },
+  {
+    "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+    "frameIndex": 1221,
+    "timestampSeconds": 40.95241111111111,
+    "sourceImage": "frames/global0001.png",
+    "image": "views/view0001.png",
+    "numeric": "views/view0001.npz",
+    "rotationDegreesCCW": -90,
+    "imageWidth": 294,
+    "imageHeight": 518,
+    "viewIndex": 1
+  },
+  {
+    "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+    "frameIndex": 0,
+    "timestampSeconds": 0.0,
+    "sourceImage": "frames/global0002.png",
+    "image": "views/view0002.png",
+    "numeric": "views/view0002.npz",
+    "rotationDegreesCCW": -90,
+    "imageWidth": 294,
+    "imageHeight": 518,
+    "viewIndex": 2
+  },
+  {
+    "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+    "frameIndex": 1029,
+    "timestampSeconds": 34.31462222222222,
+    "sourceImage": "frames/global0003.png",
+    "image": "views/view0003.png",
+    "numeric": "views/view0003.npz",
+    "rotationDegreesCCW": -90,
+    "imageWidth": 294,
+    "imageHeight": 518,
+    "viewIndex": 3
+  }
+]

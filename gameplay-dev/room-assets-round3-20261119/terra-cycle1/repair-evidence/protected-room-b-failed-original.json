@@ -1,0 +1,14 @@
+{
+  "started": "2026-11-20T01:06:54.646766+00:00",
+  "finished": "2026-11-20T01:07:09.507928+00:00",
+  "command": [
+    "C:/Program Files/nodejs/node.exe",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=1",
+    "--test-name-pattern=six class effects and three item effects through UI in minotaur-room-b",
+    "sandbox/content/browser.test.cjs"
+  ],
+  "exit": 0,
+  "legacyPngCount": 10
+}

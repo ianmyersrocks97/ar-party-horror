@@ -1,0 +1,56 @@
+{
+  "at": "2026-11-21T23:12:03.833Z",
+  "baseline": "full-roster-20261121",
+  "contentTests": 221,
+  "passed": true,
+  "groups": [
+    {
+      "name": "source",
+      "count": 17,
+      "expected": 17,
+      "drift": []
+    },
+    {
+      "name": "protected",
+      "count": 107,
+      "expected": 107,
+      "drift": []
+    },
+    {
+      "name": "inputs",
+      "count": 7,
+      "expected": 7,
+      "drift": []
+    },
+    {
+      "name": "prior-source-archive",
+      "count": 17,
+      "expected": 17,
+      "drift": []
+    },
+    {
+      "name": "previous-expansion-archive",
+      "count": 12,
+      "expected": 12,
+      "drift": []
+    },
+    {
+      "name": "prior-continuation-archive",
+      "count": 15,
+      "expected": 15,
+      "drift": []
+    },
+    {
+      "name": "prior-items-classes-archive",
+      "count": 20,
+      "expected": 20,
+      "drift": []
+    },
+    {
+      "name": "expansion",
+      "count": 38,
+      "expected": 38,
+      "drift": []
+    }
+  ]
+}

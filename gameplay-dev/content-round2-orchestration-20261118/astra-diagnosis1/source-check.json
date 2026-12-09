@@ -1,0 +1,91 @@
+{
+    "checkedAt":  "2026-11-19T00:34:07.1973020Z",
+    "reviewedCount":  14,
+    "matches":  14,
+    "files":  [
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/server.cjs",
+                      "expected":  "5d6748013b1004ec8da1661aeafffdb91a9d86e9988348f6c39707eb1c373325",
+                      "actual":  "5d6748013b1004ec8da1661aeafffdb91a9d86e9988348f6c39707eb1c373325",
+                      "matches":  true
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/index.html",
+                      "expected":  "4d67b2f4ad67cf12f2a43d5e4e29a2d1b6a9ad1b59669bf8b353419fc5cf812a",
+                      "actual":  "4d67b2f4ad67cf12f2a43d5e4e29a2d1b6a9ad1b59669bf8b353419fc5cf812a",
+                      "matches":  true
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/PREPARED.md",
+                      "expected":  "63e6885c4e70bce04b46e3f89986191c8c04b94f2372acbe6fb1e900926e0c95",
+                      "actual":  "63e6885c4e70bce04b46e3f89986191c8c04b94f2372acbe6fb1e900926e0c95",
+                      "matches":  true
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/app.mjs",
+                      "expected":  "df17e1c11fd4c82070766504f5c56b6e72b83571f027d9c5da0ccfac7009c71d",
+                      "actual":  "df17e1c11fd4c82070766504f5c56b6e72b83571f027d9c5da0ccfac7009c71d",
+                      "matches":  true
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/browser.test.cjs",
+                      "expected":  "0bb25b088b217bba89c91b94d29a032f383208676132f5bfcd8858d3cd673898",
+                      "actual":  "0bb25b088b217bba89c91b94d29a032f383208676132f5bfcd8858d3cd673898",
+                      "matches":  true
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs",
+                      "expected":  "2ec31e3e15a89f15666c6bf8954f42ec1d8e859cfc9fac564f48d043b26c0dba",
+                      "actual":  "2ec31e3e15a89f15666c6bf8954f42ec1d8e859cfc9fac564f48d043b26c0dba",
+                      "matches":  true
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs",
+                      "expected":  "3dd255537ab0ac0ca9849b88e1948c762dbff6d82ad1870062946314b1b5647e",
+                      "actual":  "3dd255537ab0ac0ca9849b88e1948c762dbff6d82ad1870062946314b1b5647e",
+                      "matches":  true
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/index.html",
+                      "expected":  "a4fa06a6f0e437b4a778f0c49fc9ab346744e569174cc4b06e03f3a5d3ab1d79",
+                      "actual":  "a4fa06a6f0e437b4a778f0c49fc9ab346744e569174cc4b06e03f3a5d3ab1d79",
+                      "matches":  true
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs",
+                      "expected":  "597d57f23140112d6546d785e3c23aacee0a1527c311ef2a6577a2a7800626c4",
+                      "actual":  "597d57f23140112d6546d785e3c23aacee0a1527c311ef2a6577a2a7800626c4",
+                      "matches":  true
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs",
+                      "expected":  "d1a9969810218b4fb6ba86645edcc75d54fb3e9ae7264912ddb5828b85bbfa40",
+                      "actual":  "d1a9969810218b4fb6ba86645edcc75d54fb3e9ae7264912ddb5828b85bbfa40",
+                      "matches":  true
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs",
+                      "expected":  "67fe3101845aab95a8322e6ce813cec85c41d80d557fbc4e9ca8c7a58fc9fa86",
+                      "actual":  "67fe3101845aab95a8322e6ce813cec85c41d80d557fbc4e9ca8c7a58fc9fa86",
+                      "matches":  true
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs",
+                      "expected":  "0785f5912e38637f114d06a4c218d3bc1993de224deec0bb5c4f2450e9fba288",
+                      "actual":  "0785f5912e38637f114d06a4c218d3bc1993de224deec0bb5c4f2450e9fba288",
+                      "matches":  true
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs",
+                      "expected":  "af418e95b28e297c0efc2d03a8af3cb0916fea34680a99bbc8882ef41328643f",
+                      "actual":  "af418e95b28e297c0efc2d03a8af3cb0916fea34680a99bbc8882ef41328643f",
+                      "matches":  true
+                  },
+                  {
+                      "path":  "gameplay-dev/minotaur-scene/sandbox/content/style.css",
+                      "expected":  "0b5f821ace6358fa752a09524226fd6ec607f0b524112f24426f9e30b01e5b82",
+                      "actual":  "0b5f821ace6358fa752a09524226fd6ec607f0b524112f24426f9e30b01e5b82",
+                      "matches":  true
+                  }
+              ]
+}

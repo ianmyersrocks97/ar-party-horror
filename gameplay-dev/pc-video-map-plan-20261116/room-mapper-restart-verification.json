@@ -1,0 +1,24 @@
+{
+  "pass": true,
+  "scope": "Actual dedicated app process restart; official public demo MP4, not a physical room scan",
+  "result": {
+    "jobId": "U3KXNN-set-1794897794887-tf2puej-job-1794897795230-v8wlsh0",
+    "updatedAt": 1794897834736,
+    "bytes": 87231864,
+    "sha256": "d0da0badcf745d23478aa5f4eaa6ce3d20a11e0fa62f42c6f08e4c9d643593ba",
+    "result": {
+      "backend": "mapanything-apache",
+      "frameCount": 12,
+      "clipCount": 1,
+      "vertexCount": 2217350,
+      "faceCount": 4311956,
+      "warnings": [
+        "AI-estimated geometry; scale/coverage not calibrated",
+        "Physical localization not connected"
+      ]
+    }
+  },
+  "backendConfigured": true,
+  "appUrl": "http://localhost:61469/map",
+  "checkedAt": "2026-11-17T06:46:40.642Z"
+}

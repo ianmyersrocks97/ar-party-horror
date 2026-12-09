@@ -1,0 +1,61 @@
+{
+  "trigger": "Actual user-delivered completion signals; one terminal status read each",
+  "workers": [
+    {
+      "taskId": "node:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3Ac63a5d73-96c4-492d-8e12-3b809c19a7c6",
+      "childThreadId": "thread:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3Ac63a5d73-96c4-492d-8e12-3b809c19a7c6",
+      "link": "[Luna H011: Pharaoh fire-contact module](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3Ac63a5d73-96c4-492d-8e12-3b809c19a7c6)",
+      "childRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%253Adelegate-task%253Ac63a5d73-96c4-492d-8e12-3b809c19a7c6:ordinal:1",
+      "childNodeId": "node:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3Ac63a5d73-96c4-492d-8e12-3b809c19a7c6",
+      "status": "completed",
+      "workState": "result_available",
+      "hasPendingChildRuns": false,
+      "latestTerminalRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%253Adelegate-task%253Ac63a5d73-96c4-492d-8e12-3b809c19a7c6:ordinal:1",
+      "latestTerminalStatus": "completed",
+      "latestTerminalSummary": null,
+      "latestTerminalResultContextTransferId": null,
+      "providerInstanceId": "codex",
+      "model": "gpt-6-luna",
+      "executedModel": "gpt-6-luna",
+      "options": [
+        {
+          "id": "reasoningEffort",
+          "value": "high"
+        }
+      ],
+      "summary": "Implemented the isolated finale:H8-02 DRAFT fire-contact module. Three distinct living, connected actors must apply current fire to the same Pharaoh in the same room, phase, and sample. The result is one process-local receipt; costs remain provider-owned, and there is no runtime integration or public consumer.\n\nThe specified checkout passed preflight. All 36 named source-row hashes matched. The manifest remains `DISCOVERED`; nothing was promoted or deployed. The prior Sol contract’s HEAD differs from this checkout, as recorded in the author report.\n\nThe focused adversarial suite passed **14/14**, and both syntax checks passed.\n\n- [Module](C:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.cjs)\n- [Clause definition](C:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.json)\n- [Tests](C:/AR-Party-Horror/gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.test.cjs)\n- [Author report](C:/AR-Party-Horror/ops/haunt-build/reviews/luna-pharaoh-fire-contact-author.json)\n- [Raw test log](C:/AR-Party-Horror/ops/haunt-build/test_runs/h011-fire-author-20261128/focused-test.log)\n\nProvider/model: **Codex / gpt-6-luna**; no substitution or Grok review.",
+      "resultContextTransferId": "context-transfer:type:subagent_result:source-thread:thread%3Adelegated-task%3Acommand%253Amcp%253Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%253Adelegate-task%253Ac63a5d73-96c4-492d-8e12-3b809c19a7c6:target-thread:9c74d05e-accc-4a44-9c39-0a2a0d08a2ec:6b572f5d-33b2-40e5-a7fd-a98afdaf43b3",
+      "hasPendingQuestion": false,
+      "pendingApproval": null,
+      "waitTimedOut": false
+    },
+    {
+      "taskId": "node:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3Aaf99f52c-933f-48f2-a958-9fd5c182d7d8",
+      "childThreadId": "thread:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3Aaf99f52c-933f-48f2-a958-9fd5c182d7d8",
+      "link": "[Sol I011: monster-control contract review](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3Aaf99f52c-933f-48f2-a958-9fd5c182d7d8)",
+      "childRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%253Adelegate-task%253Aaf99f52c-933f-48f2-a958-9fd5c182d7d8:ordinal:1",
+      "childNodeId": "node:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3Aaf99f52c-933f-48f2-a958-9fd5c182d7d8",
+      "status": "completed",
+      "workState": "result_available",
+      "hasPendingChildRuns": false,
+      "latestTerminalRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%253Adelegate-task%253Aaf99f52c-933f-48f2-a958-9fd5c182d7d8:ordinal:1",
+      "latestTerminalStatus": "completed",
+      "latestTerminalSummary": null,
+      "latestTerminalResultContextTransferId": null,
+      "providerInstanceId": "codex",
+      "model": "gpt-6.1-sol",
+      "executedModel": "gpt-6.1-sol",
+      "options": [
+        {
+          "id": "reasoningEffort",
+          "value": "high"
+        }
+      ],
+      "summary": "Saved [review](C:/AR-Party-Horror/ops/haunt-build/reviews/sol-i011-review-20261128.json): six reproduced defects covering entity replacement, phase/reset boundaries, checkpoint validation, and exact retries.\n\nOriginal tests: **11/11**. Independent probes: **41/50**, with nine failures. All 15 input hashes remained unchanged.\n\nKeep I011 gated. No Grok, full-haunt, or native acceptance granted.",
+      "resultContextTransferId": "context-transfer:type:subagent_result:source-thread:thread%3Adelegated-task%3Acommand%253Amcp%253Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%253Adelegate-task%253Aaf99f52c-933f-48f2-a958-9fd5c182d7d8:target-thread:9c74d05e-accc-4a44-9c39-0a2a0d08a2ec:3e6c3f25-5c15-4060-93a1-8a7b4650c346",
+      "hasPendingQuestion": false,
+      "pendingApproval": null,
+      "waitTimedOut": false
+    }
+  ]
+}

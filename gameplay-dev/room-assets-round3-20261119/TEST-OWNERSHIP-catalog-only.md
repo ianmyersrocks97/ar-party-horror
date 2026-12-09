@@ -1,0 +1,5 @@
+# Bounded parallel Luna test ownership
+
+Before source freeze, Astra assigns the existing Luna inventory worker the single new file `gameplay-dev/minotaur-scene/sandbox/content/dressing/catalog-api.test.cjs`. The primary Luna worker agreed on the API and will not edit this test while the test worker owns it. That worker must not modify runtime, other tests, manifests, original assets or pinned input files. Primary Luna retains sole runtime and browser-test ownership. This is the same initial Luna implementation role, not a reviewer substitution or concurrent runtime writer. Grok, conditional Nemotron/Terra, Sol and Astra gates remain unchanged.
+
+Ruflo is consulted before dispatch. Explicit bounded file ownership and the existing low-cost Luna worker are selected rather than creating a new provider lane. The API tests must execute against actual ephemeral HTTP, close their resources, use existing dependencies, and test observable invariants rather than mirror implementation details. Tests can initially expose real implementation failures; no weakening assertions to get green.

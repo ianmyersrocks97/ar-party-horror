@@ -1,0 +1,20 @@
+[
+  {
+    "name": "previous-native-room",
+    "visiblePixels": 17071,
+    "visibleFraction": 0.0421506166,
+    "radius": 2.509025,
+    "distance": 12.4976177,
+    "center": "(-0.081, 0.327, -1.137)",
+    "scope": "Unity Editor shipping viewer, portrait render; not a physical Android check"
+  },
+  {
+    "name": "matched-native-room",
+    "visiblePixels": 14519,
+    "visibleFraction": 0.03584938,
+    "radius": 3.53606153,
+    "distance": 17.6133537,
+    "center": "(0.977, -0.534, -0.048)",
+    "scope": "Unity Editor shipping viewer, portrait render; not a physical Android check"
+  }
+]

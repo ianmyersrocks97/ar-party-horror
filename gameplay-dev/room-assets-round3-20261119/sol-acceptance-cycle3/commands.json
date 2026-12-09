@@ -1,0 +1,41 @@
+[
+  {
+    "command": [
+      "C:/Program Files/nodejs/node.exe",
+      "gameplay-dev\\room-assets-round3-20261119\\sol-acceptance-cycle3\\acceptance-probe.cjs"
+    ],
+    "cwd": "D:\\AR-Party-Horror",
+    "start": "2026-11-20T03:23:49.384509+00:00",
+    "end": "2026-11-20T03:24:04.759288+00:00",
+    "exit": 0,
+    "log": "probe-run.log"
+  },
+  {
+    "command": [
+      "C:/Program Files/nodejs/node.exe",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "gameplay-dev\\room-assets-round3-20261119\\sol-acceptance-cycle3\\focused-closure.test.cjs"
+    ],
+    "cwd": "D:\\AR-Party-Horror",
+    "start": "2026-11-20T03:24:04.760810+00:00",
+    "end": "2026-11-20T03:24:20.187733+00:00",
+    "exit": 0,
+    "log": "focused-closure.tap"
+  },
+  {
+    "command": [
+      "C:/Program Files/nodejs/node.exe",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "gameplay-dev\\room-assets-round3-20261119\\sol-acceptance-cycle3\\lifecycle-selected.test.cjs"
+    ],
+    "cwd": "D:\\AR-Party-Horror",
+    "start": "2026-11-20T03:24:56.042108+00:00",
+    "end": "2026-11-20T03:25:17.772411+00:00",
+    "exit": 0,
+    "log": "lifecycle-selected.tap"
+  }
+]

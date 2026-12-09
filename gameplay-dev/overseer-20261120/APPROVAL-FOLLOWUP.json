@@ -1,0 +1,49 @@
+{
+  "at": "2026-11-20T23:17:13.269Z",
+  "target": {
+    "repository": "D:/AR-Party-Horror",
+    "branch": "master",
+    "head": "4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76",
+    "url": "http://127.0.0.1:3222/sandbox/content/"
+  },
+  "userApproval": "Continue with the build and I aprove",
+  "attempt": {
+    "executed": false,
+    "action": "Stop the identified stale preview PID 50216 and launch current scene source on port 3222",
+    "result": "Automatic approval rejection before execution",
+    "reason": "approval required by policy, but AskForApproval::Granular.sandbox_approval is false"
+  },
+  "manualLauncher": {
+    "path": "../../Restart Haunt Preview.cmd",
+    "script": "../../tools/restart-haunt-preview.ps1",
+    "readOnlyPreflight": "passed",
+    "changedListenerGuard": "passed",
+    "changedProcessIdentityGuard": "passed",
+    "restartPathExecuted": false
+  },
+  "preserved": {
+    "previewPid": 50216,
+    "previewCreationUnixMilliseconds": 1794751104755,
+    "mapperHttpStatus": 200,
+    "persistentDataDirectoryExisted": false,
+    "sourceFiles": 17,
+    "protectedFiles": 107,
+    "inputFiles": 7,
+    "hashDrift": 0
+  },
+  "routes": {
+    "scene": 200,
+    "content": 404,
+    "dressingClient": 404,
+    "catalog": 404,
+    "mapper": 200
+  },
+  "priorBuildEvidence": {
+    "passed": 233,
+    "expected": 233,
+    "path": "regression-8tCTwi/summary.json",
+    "rerunThisFollowUp": false,
+    "sourceStillMatches": true
+  },
+  "next": "Ian can run the manual launcher locally. Then verify content routes, author the approved 12-prop plans into persistent rooms through normal revision-checked saves, and verify reload/restart. Candidate room data has not been imported."
+}

@@ -1,0 +1,259 @@
+{
+  "label": "localizer-queryfeatures-2400-trial",
+  "indexFrameId": "be556d863d5383e2de9117c2c8492b3ec8575b85d84e3db737ea2a88cdf93a3a",
+  "references": 111,
+  "queryCount": 10,
+  "captureExtentUnits": 14.809469494232152,
+  "featureCounts": [
+    {
+      "query": "clip0/frame000184.jpg",
+      "features1800": 1080
+    },
+    {
+      "query": "clip0/frame000353.jpg",
+      "features1800": 1026
+    },
+    {
+      "query": "clip0/frame000532.jpg",
+      "features1800": 103
+    },
+    {
+      "query": "clip0/frame000713.jpg",
+      "features1800": 1800
+    },
+    {
+      "query": "clip0/frame001092.jpg",
+      "features1800": 500
+    },
+    {
+      "query": "clip1/frame000043.jpg",
+      "features1800": 632
+    },
+    {
+      "query": "clip1/frame000218.jpg",
+      "features1800": 625
+    },
+    {
+      "query": "clip1/frame000425.jpg",
+      "features1800": 716
+    },
+    {
+      "query": "clip1/frame000591.jpg",
+      "features1800": 308
+    },
+    {
+      "query": "clip1/frame000949.jpg",
+      "features1800": 201
+    }
+  ],
+  "negativeInputs": [
+    {
+      "input": "blank",
+      "localized": false
+    },
+    {
+      "input": "unrelated-noise",
+      "localized": false
+    }
+  ],
+  "runs": [
+    {
+      "label": "seed27-1800",
+      "siftNfeatures": 1800,
+      "retrievalTopK": 8,
+      "elapsedSeconds": 8.812,
+      "accepted": 7,
+      "poseConsistentAccepted": 6,
+      "rows": [
+        {
+          "query": "clip0/frame000184.jpg",
+          "localized": true,
+          "inliers": 141,
+          "matches": 310,
+          "coverage": 10,
+          "rotationErrorDegrees": 0.0538644070791607,
+          "positionErrorUnits": 0.006494679479039904,
+          "positionErrorCaptureExtent": 0.0004385490973575649,
+          "poseConsistent": true
+        },
+        {
+          "query": "clip0/frame000353.jpg",
+          "localized": true,
+          "inliers": 53,
+          "matches": 74,
+          "coverage": 6,
+          "rotationErrorDegrees": 0.10989787174442657,
+          "positionErrorUnits": 0.012124592929847746,
+          "positionErrorCaptureExtent": 0.0008187054191623754,
+          "poseConsistent": true
+        },
+        {
+          "query": "clip0/frame000532.jpg",
+          "localized": true,
+          "inliers": 20,
+          "matches": 48,
+          "coverage": 7,
+          "rotationErrorDegrees": 0.2668604625576732,
+          "positionErrorUnits": 0.044942447163794925,
+          "positionErrorCaptureExtent": 0.0030347101347079765,
+          "poseConsistent": false
+        },
+        {
+          "query": "clip0/frame000713.jpg",
+          "localized": false
+        },
+        {
+          "query": "clip0/frame001092.jpg",
+          "localized": true,
+          "inliers": 47,
+          "matches": 63,
+          "coverage": 7,
+          "rotationErrorDegrees": 0.21401701174045035,
+          "positionErrorUnits": 0.015449568845155366,
+          "positionErrorCaptureExtent": 0.0010432223011886087,
+          "poseConsistent": true
+        },
+        {
+          "query": "clip1/frame000043.jpg",
+          "localized": true,
+          "inliers": 100,
+          "matches": 228,
+          "coverage": 12,
+          "rotationErrorDegrees": 0.04000068883211838,
+          "positionErrorUnits": 0.0044354726000252025,
+          "positionErrorCaptureExtent": 0.00029950246372786594,
+          "poseConsistent": true
+        },
+        {
+          "query": "clip1/frame000218.jpg",
+          "localized": false
+        },
+        {
+          "query": "clip1/frame000425.jpg",
+          "localized": true,
+          "inliers": 20,
+          "matches": 44,
+          "coverage": 6,
+          "rotationErrorDegrees": 0.2834907112266038,
+          "positionErrorUnits": 0.04106385869782679,
+          "positionErrorCaptureExtent": 0.0027728109176240203,
+          "poseConsistent": true
+        },
+        {
+          "query": "clip1/frame000591.jpg",
+          "localized": true,
+          "inliers": 61,
+          "matches": 123,
+          "coverage": 6,
+          "rotationErrorDegrees": 0.07368807176479587,
+          "positionErrorUnits": 0.01385685910234301,
+          "positionErrorCaptureExtent": 0.0009356755897123692,
+          "poseConsistent": true
+        },
+        {
+          "query": "clip1/frame000949.jpg",
+          "localized": false
+        }
+      ]
+    },
+    {
+      "label": "seed27-2400",
+      "siftNfeatures": 2400,
+      "retrievalTopK": 8,
+      "elapsedSeconds": 6.547,
+      "accepted": 7,
+      "poseConsistentAccepted": 6,
+      "rows": [
+        {
+          "query": "clip0/frame000184.jpg",
+          "localized": true,
+          "inliers": 141,
+          "matches": 310,
+          "coverage": 10,
+          "rotationErrorDegrees": 0.0538644070791607,
+          "positionErrorUnits": 0.006494679479039904,
+          "positionErrorCaptureExtent": 0.0004385490973575649,
+          "poseConsistent": true
+        },
+        {
+          "query": "clip0/frame000353.jpg",
+          "localized": true,
+          "inliers": 53,
+          "matches": 74,
+          "coverage": 6,
+          "rotationErrorDegrees": 0.10989787174442657,
+          "positionErrorUnits": 0.012124592929847746,
+          "positionErrorCaptureExtent": 0.0008187054191623754,
+          "poseConsistent": true
+        },
+        {
+          "query": "clip0/frame000532.jpg",
+          "localized": true,
+          "inliers": 20,
+          "matches": 48,
+          "coverage": 7,
+          "rotationErrorDegrees": 0.2668604625576732,
+          "positionErrorUnits": 0.044942447163794925,
+          "positionErrorCaptureExtent": 0.0030347101347079765,
+          "poseConsistent": false
+        },
+        {
+          "query": "clip0/frame000713.jpg",
+          "localized": false
+        },
+        {
+          "query": "clip0/frame001092.jpg",
+          "localized": true,
+          "inliers": 47,
+          "matches": 63,
+          "coverage": 7,
+          "rotationErrorDegrees": 0.21401701174045035,
+          "positionErrorUnits": 0.015449568845155366,
+          "positionErrorCaptureExtent": 0.0010432223011886087,
+          "poseConsistent": true
+        },
+        {
+          "query": "clip1/frame000043.jpg",
+          "localized": true,
+          "inliers": 100,
+          "matches": 228,
+          "coverage": 12,
+          "rotationErrorDegrees": 0.04000068883211838,
+          "positionErrorUnits": 0.0044354726000252025,
+          "positionErrorCaptureExtent": 0.00029950246372786594,
+          "poseConsistent": true
+        },
+        {
+          "query": "clip1/frame000218.jpg",
+          "localized": false
+        },
+        {
+          "query": "clip1/frame000425.jpg",
+          "localized": true,
+          "inliers": 20,
+          "matches": 44,
+          "coverage": 6,
+          "rotationErrorDegrees": 0.2834907112266038,
+          "positionErrorUnits": 0.04106385869782679,
+          "positionErrorCaptureExtent": 0.0027728109176240203,
+          "poseConsistent": true
+        },
+        {
+          "query": "clip1/frame000591.jpg",
+          "localized": true,
+          "inliers": 61,
+          "matches": 123,
+          "coverage": 6,
+          "rotationErrorDegrees": 0.07368807176479587,
+          "positionErrorUnits": 0.01385685910234301,
+          "positionErrorCaptureExtent": 0.0009356755897123692,
+          "poseConsistent": true
+        },
+        {
+          "query": "clip1/frame000949.jpg",
+          "localized": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "at": "2026-11-22T07:45:39.453Z",
+  "task": "Read-only next haunt batch selection from authoritative HAUNT design files and existing local runtime. Find source-complete bounded finale or round outcomes beyond current H3/H4/H10 work, prioritize actual missing IDs. Compare queue H-002 through H-016 with current definitions; give exact source paths/line hashes, consumer hooks and genuine missing source facts. No code, runtime or review artifact rewrites. Existing Sol.",
+  "advisories": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"task\": \"Read-only next haunt batch selection from authoritative HAUNT design files and existing local runtime. Find source-complete bounded finale or round outcomes beyond current H3/H4/H10 work, prioritize actual missing IDs. Compare queue H-002 through H-016 with current definitions; give exact source paths/line hashes, consumer hooks and genuine missing source facts. No code, runtime or review artifact rewrites. Existing Sol.\",\n  \"routing\": {\n    \"method\": \"keyword\",\n    \"backend\": \"keyword matching (no match)\",\n    \"latencyMs\": 0.24630000069737434,\n    \"throughput\": \"4060 routes/s\"\n  },\n  \"matchedPattern\": \"no-match-default\",\n  \"matched\": false,\n  \"reason\": \"no-match-default\",\n  \"note\": \"No keyword or learned pattern matched.\",\n  \"semanticMatches\": [\n    {\n      \"pattern\": \"refactor-task\",\n      \"score\": 0.16\n    },\n    {\n      \"pattern\": \"devops-task\",\n      \"score\": 0.12\n    },\n    {\n      \"pattern\": \"feature-task\",\n      \"score\": 0.11\n    }\n  ],\n  \"primaryAgent\": {\n    \"type\": \"coder\",\n    \"confidence\": 0.3,\n    \"reason\": \"Nothing matched; default suggestion only. No keyword or learned pattern matched.\"\n  },\n  \"alternativeAgents\": [\n    {\n      \"type\": \"researcher\",\n      \"confidence\": 0.2,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    },\n    {\n      \"type\": \"tester\",\n      \"confidence\": 0.1,\n      \"reason\": \"Default suggestion (nothing matched)\"\n    }\n  ],\n  \"estimatedMetrics\": {\n    \"successProbability\": null,\n    \"estimatedDuration\": \"2-4 hours\",\n    \"complexity\": \"high\"\n  },\n  \"swarmRecommendation\": {\n    \"topology\": \"hierarchical\",\n    \"agents\": [\n      \"coder\",\n      \"researcher\",\n      \"tester\"\n    ],\n    \"coordination\": \"queen-led\"\n  },\n  \"embedder\": \"hash\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"model\": \"sonnet\",\n  \"confidence\": 0.822623889266124,\n  \"uncertainty\": 0,\n  \"complexity\": 0.47454433497536946,\n  \"reasoning\": \"Complexity: 47% | High-complexity indicators: design | Confidence: 82% | Model: sonnet - Balanced capability and cost | Cost: 0.2x baseline\",\n  \"alternatives\": [\n    {\n      \"model\": \"opus\",\n      \"score\": 0.7118165024630542\n    },\n    {\n      \"model\": \"inherit\",\n      \"score\": 0.1\n    },\n    {\n      \"model\": \"haiku\",\n      \"score\": 0.05091133004926107\n    }\n  ],\n  \"inferenceTimeUs\": 113.19999769330025,\n  \"costMultiplier\": 0.2,\n  \"implementation\": \"heuristic-thompson-bandit\"\n}"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "actualChoice": {
+    "worker": "/root/sol_contracts",
+    "reason": "Existing authorized design contract reviewer; no provider or spend change. Separate read-only source selection while Terra repairs Queen and Luna repairs Therapist."
+  }
+}

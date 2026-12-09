@@ -1,0 +1,151 @@
+{
+  "schema": "haunt-build/i011-item-batch-selection/1",
+  "observed": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "8226233c2614c7cc9a1976ac1477ae4341eae35b",
+    "worker": "Existing authorized Luna for bounded source/catalog scan; no new provider or spend.",
+    "routing": "ops/haunt-build/reviews/i011-selection-routing-20261122.json",
+    "catalog": {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs",
+      "itemTypes": 80,
+      "sha256": "7b183abb0283ad4bd487ba9188503c03617688a8a9f98220424fa16e91246c11"
+    },
+    "sources": {
+      "master": {
+        "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+        "note": "Master states D201-D293 are held in the separate Gap Lane 14 draft and are not folded into this table."
+      },
+      "gapLane14": {
+        "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+        "sha256": "57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b",
+        "status": "DRAFT 2026-11-10; preserve source status and proposed values."
+      }
+    },
+    "consumerHashes": {
+      "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "96ccf7ab3bdeea3756e59e7372079509def57a2be8da1f8d5f5a4549a02c2f6a",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "dd403f6fd3557aa8b09cdd84a6aaec5005ef816b6367c89a3a02bc09363f9509",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-actions.cjs": "41fbdc890d64c78e16a17581318d5f6fe39dd2679e03d7d96e37b755ead7b3d4",
+      "ops/haunt-build/work_queue.jsonl": "3227b94c3000fac9a851c756e3f71db94e7b7688d4c7a9687a457cea54bd9f5b",
+      "ops/haunt-build/catalog_manifest.json": "5b9b16fdcc7f8984da4cee31ad68f91ab1fed548bb890bc4856a24838a721b83"
+    }
+  },
+  "recommendation": {
+    "ids": ["D213", "D227"],
+    "batch": "Timed monster-control items: break one active monster-to-user lock for 10 seconds, or bind one named monster so it cannot cross nodes for 10 seconds.",
+    "status": "Source-defined clauses and numerical values are present in the DRAFT source. This is an implementation proposal, not a registration or playability claim.",
+    "items": [
+      {
+        "id": "D213",
+        "name": "Flashlight with Dying Batteries",
+        "source": {
+          "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+          "line": 81,
+          "rowSha256": "b797ba46664c1f884a8186ea837b05bb322388a65cec5a4b9d1f91c3b31ef3e8",
+          "text": "| D213 | Flashlight with Dying Batteries | Homeless / Addict | Flicker it on purpose: the dying light breaks a monster's lock-on and it loses your node for 10s. | 3 | 10s / 20s | 10 | Lovecraft / A1 Powerful Roamer | A roamer that moves when unlooked-at | Unique | Your light always dies at the worst moment — here you use the dying on purpose. | new-beliefs-master L116 |"
+        },
+        "values": { "uses": 3, "durationMs": 10000, "cooldownMs": 20000, "sanityCost": 10 },
+        "consumer": {
+          "existingCallsites": [
+            "world-runtime.cjs:145 World.canTarget(rt,monsterId,actorId) is the authoritative target query used by the monster-target stimulus at lines 424-431.",
+            "world-runtime.cjs:424-431 sets or clears the server-owned monster.targetId after the target predicate succeeds."
+          ],
+          "support": "The current target assignment and gate exist, but no D213 effect is registered. Add a typed, expiring monsterId+actorId target lockout; on a successful use clear only that monster's current targetId, and have World.canTarget deny only that same actor/monster pair until expiry. Other players remain targetable.",
+          "selectionRule": "Accept an explicit monster:<id> only when that server-owned monster currently targets the item user. If there is no current lock-on, reject before cost/uses; if several monsters target the user, the user selects which one. This binds 'breaks a monster's lock-on' to an actual lock rather than inventing a monster target."
+        },
+        "dependencies": ["World.use/catalog/phone target registration", "target-lockout tick/reset/checkpoint validation", "real DEV command regression through World.canTarget"]
+      },
+      {
+        "id": "D227",
+        "name": "Flaxseed Egg",
+        "source": {
+          "path": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
+          "line": 108,
+          "rowSha256": "99278d2f8c019b111ab90fdea015139fa5333a3a8a0287650054d617ce4fbf38",
+          "text": "| D227 | Flaxseed Egg | Vegan | Splash: bind a monster in place for 10s (it cannot move nodes). | 2 | 10s / 30s | 10 | Robots Future / A9 | Fast monster, drone | Unique | A flax egg binds a cake so it holds together — splashing it on a monster binds the monster the same way. | new-beliefs-master L198 |"
+        },
+        "values": { "uses": 2, "durationMs": 10000, "cooldownMs": 30000, "sanityCost": 10 },
+        "consumer": {
+          "existingCallsites": [
+            "world-runtime.cjs:204 World.crossMonster validates the authoritative monster, destination, and adjacent graph edge.",
+            "world-runtime.cjs:221-222 runs crossing ward predicates before movement; accepted movement updates nodeRole at lines 225-226."
+          ],
+          "support": "The accepted monster-crossing gate exists, but no immobilization status is registered. Add a typed expiring bind keyed to a real monster ID; have World.crossMonster reject movement while active. Preserve combat/target state: this row says it cannot move nodes, not that it cannot attack or be targeted.",
+          "targetRule": "Use a named server-owned monster in the current session. The row gives no distance or line-of-sight value, so do not invent one. Do not restrict the effect to a newly fabricated robot class; its literal effect says 'a monster.'"
+        },
+        "dependencies": ["World.use/catalog/phone target registration", "bind tick/reset/checkpoint validation", "real DEV crossing regression through World.crossMonster"]
+      }
+    ],
+    "sharedSupport": "No generic monster-control status currently backs either item. The source-facing hooks exist: target eligibility in World.canTarget and movement in World.crossMonster. ProfessionActions has a previous-node pushback for a different action; it does not implement either source mechanic and should not be reused as a fake item effect.",
+    "suggestedOwnedFiles": [
+      "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.json",
+      "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs"
+    ],
+    "rootIntegration": [
+      "Route World.use to an opaque, validated prepare/commit handler with cost, uses and cooldown written once by the runtime transaction.",
+      "Compose D213's typed pair lockout in World.canTarget and clear the current target only after successful payment/effect commit.",
+      "Compose D227's typed binding in World.crossMonster before accepted movement, departure tracking, and crossing alarm writes.",
+      "Wire effect tick/reset/checkpoint validation, catalog registration and bounded phone targets; preserve DRAFT provenance."
+    ],
+    "acceptanceTests": [
+      "Both room graphs: D213 rejects when its chosen monster is not currently targeting the actor with no charge; success clears that target, blocks retargeting that actor through 9,999ms, leaves a different player targetable, and permits the actor again at exactly 10,000ms.",
+      "Both room graphs: D227 blocks an otherwise valid adjacent monster crossing through 9,999ms without changing node/trail/alarm state, then permits it at exactly 10,000ms.",
+      "For both: exact source costs/uses/cooldowns; invalid actor/item/target/STOP, stale or forged/replayed plans, callback replacement, unsafe clock, reset and checkpoint restore reject or preserve only valid remaining duration without partial charge.",
+      "D227 does not block target assignment or fabricate attack suppression; D213 blocks only the chosen monster targeting the user, not unrelated targets."
+    ]
+  },
+  "queue": {
+    "I-011-source-batch": {
+      "state": "READY",
+      "owner": null,
+      "revision": "4a7f42e69f0da6a9969e711de5872abab3c3422cab7a4a99a07d8b09f7cd7e39",
+      "reservation": "item_rule:D213",
+      "otherRelevantReservedEntries": ["D201", "D205", "D207", "D210", "D211", "D214"]
+    },
+    "I-012-source-batch": {
+      "state": "READY",
+      "owner": null,
+      "revision": "da45388992bf831c612ea0e27211959ab79decadbdf964aa235620fea4161afa",
+      "reservation": "item_rule:D227",
+      "otherRelevantReservedEntries": ["D222", "D223", "D224", "D225", "D226", "D229"]
+    },
+    "disposition": "These are broad unowned READY reservations, not source/runtime blockers. Root should split/reconcile both entries before any implementation claim; this read-only task made no queue edits."
+  },
+  "rankedAlternatives": [
+    {
+      "rank": 2,
+      "id": "D207",
+      "name": "Old Head's Word",
+      "source": { "line": 66, "rowSha256": "8bb0bfee3b42fd2b57b8feaeaeb8c1507f28af2e5a04e284bf320d5af5c22c1a" },
+      "values": { "uses": 1, "cooldown": "none stated", "sanityCost": 20, "scope": "once" },
+      "reasonNotSelected": "The literal requested answer is the haunt's weakness hint. Professions.objectiveHint currently returns next-objective instructions, not a source-authoritative monster weakness. The truth/reveal module has an objective-hint provider path but no weakness-hint provider; do not substitute one for the other. PENDING_IMPLEMENTATION of a trusted weakness producer, not missing source values. Reserved by ownerless READY I-011."
+    },
+    {
+      "rank": 3,
+      "id": "D222",
+      "name": "Firm Tofu Block",
+      "source": { "line": 103, "rowSha256": "786e9ed2c79cee9aaae9e61de6b904dfba96af8c94941aaaff73b94445354347" },
+      "values": { "damage": 10, "markDurationMs": 30000, "uses": 3, "cooldownMs": 10000, "sanityCost": 10 },
+      "reasonNotSelected": "Current simulated damage is a boss event/suppression path and current world reveals show next-node knowledge; neither is the source's persistent current-monster mark visible through walls. This needs a real monster-mark presentation/query consumer. Reserved by ownerless READY I-012."
+    },
+    {
+      "rank": 4,
+      "id": "D205",
+      "name": "The Handshake",
+      "source": { "line": 64, "rowSha256": "dea359c8c5907e3864b59e43e0942040d9a83959dad3739d8b126d6aac8b0ba7" },
+      "values": { "durationMs": 10000, "uses": 1, "sanityCost": 20, "cooldown": "none stated" },
+      "reasonNotSelected": "The crossing gate could enforce 'cannot move', but the source also explicitly says the monster cannot attack. There is no monster attack scheduler/consumer in this simulation, so an immobilization-only implementation would omit a material clause. Reserved by ownerless READY I-011."
+    },
+    {
+      "rank": 5,
+      "id": "D214",
+      "name": "Backpack of Everything",
+      "source": { "line": 82, "rowSha256": "db01dcc8f5c9e94e20e10d39bfbfa0fca007fc5a56fc3bc592a11e86db1484b8" },
+      "values": { "uses": 3, "cooldownMs": 30000, "sanityCost": 0, "pool": ["battery", "bandage", "food"] },
+      "reasonNotSelected": "The source note OQ-07 explicitly leaves the pool contents and whether the player chooses or receives a random found item undefined. This is a genuine narrow source ambiguity. Reserved by ownerless READY I-011."
+    }
+  ],
+  "readOnlyBoundary": "Selection only. No gameplay, tests, catalog, manifest, queue or runtime files changed; no mechanics are registered or accepted by this report."
+}

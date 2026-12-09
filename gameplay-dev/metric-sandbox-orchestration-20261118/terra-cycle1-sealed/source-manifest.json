@@ -1,0 +1,74 @@
+{
+  "generatedAt": "2026-11-18T21:33:35.482Z",
+  "baselineCommit": "4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76",
+  "baselineBranch": "master",
+  "interfaceVersion": "haunt-metric-sandbox/1",
+  "protectedFileCount": 85,
+  "protectedChanges": [],
+  "files": [
+    {
+      "path": "gameplay-dev/minotaur-scene/server.cjs",
+      "sha256": "54b96cd5debb4230b6ee29357072e379f2ec72c9e2cbcf542b8e21b860355cd2"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/index.html",
+      "sha256": "ca0244948b060e52862e5cf745186234395bfddb5a7ea97a74e1a54e9537d09e"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/PREPARED.md",
+      "sha256": "f8e127531113585f8ab6ca528a36799c0c0eca51fc77fbd9ae01fb040c6c3b4d"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/app.mjs",
+      "sha256": "c18e30cebd0b0e8ec3d7ecc22e4e966919746c3b207a43f01d09bf6b675fd7b2"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/browser.test.cjs",
+      "sha256": "d53b721c015830c9518ec37fe6b93e844d80f4dbd8016c64c2bd589b6c15abb3"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/contract.cjs",
+      "sha256": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/contract.mjs",
+      "sha256": "4cebe04d30fe6c02abfd6dd97d95c211af9334e5281e461008038adde852836d"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/contract.test.cjs",
+      "sha256": "5219bb125340ad3cd5816332f00ba8af36ed2d43c41f188424e8691d5f27ebfc"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/http.test.cjs",
+      "sha256": "80191c677f62b54dfafb1e09672d399ddfbb32b4c2e89efb1741f0bf8683c354"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/index.html",
+      "sha256": "f7cfedca13d38b7431a24f4354ce5f401cea8d2b2ee99cd873fc4e75af2cc901"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/portability.test.cjs",
+      "sha256": "0de7e08c30c59fe2aa7904ed5f409f2acb3d1af73083c2dd3c37ef787cb04395"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/README.md",
+      "sha256": "af28eb42782c5e91e5ceac2c1ab210411422105db1726d7ca0ee0c598bef16f0"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/storage.cjs",
+      "sha256": "d5311f0e17c4855ec5b4ac139a60fd1a9e2b2f118bb6f650531af6f2f6a0b647"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/storage.test.cjs",
+      "sha256": "c11b4b50d93dbfb5fdce43efe7ebbe77d09af6c88abb847c2310f7b0485be3a1"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/style.css",
+      "sha256": "609c745972eb6d3932f23dcf0380dc4a045df33fa6ab23dafa7a8f20930df77d"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/terra-cycle1.test.cjs",
+      "sha256": "232390391e33db62319ac6bfa5acbfa9f2a11038490c8ad4d94e941896cb4213"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "checkedAtUtc": "2026-11-15T20:19:11.301Z",
+  "checks": [
+    "APK bytes, SHA256 and release identity",
+    "Checksum sidecar matches APK",
+    "Public metadata excludes local paths and invalid setup claims",
+    "Real Chromium 320px: native download link, canonical URL, full checksum and no overflow",
+    "Real Chromium 390px: native download link, canonical URL, full checksum and no overflow",
+    "Real Chromium 1280px: native download link, canonical URL, full checksum and no overflow",
+    "Native link click produces exact APK download",
+    "No browser page errors"
+  ],
+  "errors": [],
+  "physicalPhoneTested": false,
+  "completedAtUtc": "2026-11-15T20:19:11.974Z",
+  "pass": true
+}

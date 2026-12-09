@@ -1,0 +1,38 @@
+[
+    {
+        "path":  "sandbox/app.mjs",
+        "sha256":  "ea0a4ae6161e139052e07ae97aced501670b747ff1f059f45705cdc4a73c0f2d"
+    },
+    {
+        "path":  "sandbox/contract.cjs",
+        "sha256":  "908d43ec3405abd2a3365ad2837716a39c2e7885d09cea18179b8827acb873e0"
+    },
+    {
+        "path":  "sandbox/contract.mjs",
+        "sha256":  "0b84c8abe39d0127fa846b61a02a8eb062fd624a9ca6ef540f88c8117a77a7e6"
+    },
+    {
+        "path":  "sandbox/storage.cjs",
+        "sha256":  "d5311f0e17c4855ec5b4ac139a60fd1a9e2b2f118bb6f650531af6f2f6a0b647"
+    },
+    {
+        "path":  "server.cjs",
+        "sha256":  "3aacaa5f377f29ca48cbfc1e78ed2e22966b71b970183c1fe38b133ef32eda05"
+    },
+    {
+        "path":  "sandbox/browser.test.cjs",
+        "sha256":  "d53b721c015830c9518ec37fe6b93e844d80f4dbd8016c64c2bd589b6c15abb3"
+    },
+    {
+        "path":  "sandbox/contract.test.cjs",
+        "sha256":  "5219bb125340ad3cd5816332f00ba8af36ed2d43c41f188424e8691d5f27ebfc"
+    },
+    {
+        "path":  "sandbox/storage.test.cjs",
+        "sha256":  "c11b4b50d93dbfb5fdce43efe7ebbe77d09af6c88abb847c2310f7b0485be3a1"
+    },
+    {
+        "path":  "sandbox/portability.test.cjs",
+        "sha256":  "0de7e08c30c59fe2aa7904ed5f409f2acb3d1af73083c2dd3c37ef787cb04395"
+    }
+]

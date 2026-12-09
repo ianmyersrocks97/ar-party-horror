@@ -1,0 +1,86 @@
+Implement the first actual PC host/video upload UI/API, using existing code.
+Runtime T3 root D:/; app D:/AR-Party-Horror dirty master4e9c21f. Live host
+192.168.0.7:3000 PID38028 must remain untouched. No installs/new frameworks.
+Own ONLY host/src/server.ts and NEW host/src/desktop-routes.ts,
+host/src/desktop-pages.ts. Parent handles tests/build/release.
+Peer is finishing database/socket/views; consume the contracts, do not edit them.
+Read server.ts, the two API modules rooms.ts/capture-store.ts for interfaces;
+then write code directly. No audits or package discovery.
+
+Already available exports:
+- database.getDatabasePath(), rooms.createDesktopParty(hostName),
+  authenticateDesktopController(partyId,token), getParty(partyId)
+- views.createRoomStateSnapshot(room) removes player secrets, includes hostKind
+- socket.triggerPartyAllStop(io,partyId,controllerId,reason) exported by peer
+- CaptureStore explicit {databasePath,mediaDirectory,maxClipBytes?},
+  createSet,authenticateUpload,getSet,addClip,createJob,getJob,cancelJob,retryJob,close.
+  getSet has partyId,revision,byteLength,clipCount,clips with actual byteLength;
+  jobs have jobId,setId,revision,status(awaiting_backend/cancelled), timestamps.
+  Stream addClip directly from req. No multipart or whole-video buffering.
+
+Use a small registerDesktopRoutes(app,io,store,originCallback) adapter called
+by existing server.ts. Construct store on existing getDatabasePath(), media
+under that DB's directory. Close store at existing shutdown paths. Preserve
+legacy APIs, health, Socket.IO and exports. Source only, no service launch.
+Public origin is explicit PUBLIC_ORIGIN when set, otherwise existing LAN IP
+and ACTUAL bound HTTP port (supports PORT=0 tests), never a caller's Host header.
+
+Routes to implement, with validation and clear JSON errors:
+GET /host: desktop controls, loopback only.
+POST /api/desktop/parties: loopback only, createDesktopParty, hostName <=20.
+  Return controller token only to PC creator plus public snapshot and join QR.
+GET /api/desktop/parties/:partyId: local controller auth, public snapshot.
+POST /api/desktop/parties/:partyId/captures: local controller auth, create set;
+  return setId,uploadToken and upload URL+QR (distinct capability).
+GET /api/captures/:setId: upload bearer token OR same-party local controller;
+  return public set metadata, no secrets/paths.
+POST /api/captures/:setId/clips: upload capability required; raw video body,
+  allowed video MIME types, decoded X-Filename with bounded length/safe basename,
+  Content-Length validated when present, stream=req. Error/abort/413 must settle
+  without crashing server or leaking internals. At least three clips supported.
+POST /api/desktop/parties/:partyId/map-jobs: local controller bearer,
+  body.setId must belong to that party and contain >=1 clip. createJob idempotent.
+GET /api/map-jobs/:jobId and POST .../:jobId/cancel or /retry:
+  local controller bearer for the job's capture set's party only.
+POST /api/desktop/parties/:partyId/stop: local controller auth, bounded reason,
+  invoke shared STOP helper and return ended public snapshot.
+GET /capture/:setId: phone video selection/upload HTML, accessible on LAN.
+GET /player/:partyId: simple browser lobby for joining/testing a second player,
+  via same-origin served /socket.io/socket.io.js (no CDN/deps), supports name,
+  join, READY, ALL STOP, connection/phase status. No pretend AR/map/game success.
+GET / can redirect /host. Keep existing /join and legacy QR routes unchanged.
+
+Authorization: local check req.socket.remoteAddress only (127/::1/mapped127),
+never trust forwarded headers. Controller token only Authorization Bearer, no
+URL/query token. Reject foreign browser Origin on desktop writes. Validate
+party/set/job association. Upload bearer is upload-only, cannot control/STOP.
+Do not leak either capability into public roomState, errors or other QR.
+Phone upload link uses #token=... fragment, JS sends it in Authorization; never
+put PC token into that link. Add no-referrer/no-store headers for these pages.
+
+UI uses plain accessible responsive HTML/CSS/JS, no framework. Clear numbered
+flow: PC starts session; phone scans upload QR and selects/records room videos;
+PC receives clips then requests map. File inputs allow multiple video/* clips;
+optional capture input for recording. Show per-file upload progress/error/retry,
+uploaded clip count and bytes; preserve successful files on retry/dedup. Use
+XHR upload progress if needed, server streams raw body. No manual physical tags.
+PC can also import video(s) with same upload capability. Save PC session control
+and selected capture IDs locally so reload recovers same session; show room
+code, APK-compatible join QR and separate upload QR. Existing QRJoin.cs parses
+http://LAN:port/.../ABCDEF or ?partyId=ABCDEF; use /player/ABCDEF for join QR:
+APK scanner extracts server+code, browser scanner opens the simple player page.
+Host has 'Open second player' link/button to /player/<code> in another tab.
+Cancel/retry and STOP remain available with meaningful status. Disabled map
+request until a clip exists; don't disable STOP. UI state awaiting_backend reads
+'Videos saved on this PC. Room reconstruction is not connected yet.' No fake
+progress, map ready, PLAY, tracking, Xbox support or new APK claims.
+Use textContent for untrusted filenames/names/errors. Don't embed tokens as
+inline server-rendered strings. Keep technical details out of normal flow.
+
+After editing run tsc --noEmit via existing node node_modules/typescript/bin/tsc
+from host; a peer's temporary type error is a remaining gap, don't edit peer.
+No tests/source changes outside ownership, no Git, agents, installs, GPU,
+shared dist builds, server launches/restarts or deployment. Parent will run real
+HTTP, browser and multi-client checks. Report concrete changed files/typecheck.
+Routing: Ruflo architect/Sonnet, overridden by Ian's NVIDIA Nemotron-only rule.
+Actual OpenCode Nemotron Ultra none, productive after Super no-edit failures.
