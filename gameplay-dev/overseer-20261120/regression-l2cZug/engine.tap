@@ -1,0 +1,322 @@
+TAP version 13
+# Subtest: pointer: real press, early release, immediate retry and held completion
+ok 1 - pointer: real press, early release, immediate retry and held completion
+  ---
+  duration_ms: 4231.0253
+  type: 'test'
+  ...
+# Subtest: Enter: real press, early release, immediate retry and held completion
+ok 2 - Enter: real press, early release, immediate retry and held completion
+  ---
+  duration_ms: 4082.9887
+  type: 'test'
+  ...
+# Subtest: Space: real press, early release, immediate retry and held completion
+ok 3 - Space: real press, early release, immediate retry and held completion
+  ---
+  duration_ms: 4067.6389
+  type: 'test'
+  ...
+# Subtest: button-blur: cancels the actual held channel without consumption
+ok 4 - button-blur: cancels the actual held channel without consumption
+  ---
+  duration_ms: 830.275
+  type: 'test'
+  ...
+# Subtest: window-blur: cancels the actual held channel without consumption
+ok 5 - window-blur: cancels the actual held channel without consumption
+  ---
+  duration_ms: 830.7707
+  type: 'test'
+  ...
+# Subtest: hidden: cancels the actual held channel without consumption
+ok 6 - hidden: cancels the actual held channel without consumption
+  ---
+  duration_ms: 837.7183
+  type: 'test'
+  ...
+# Subtest: pointercancel: cancels the actual held channel without consumption
+ok 7 - pointercancel: cancels the actual held channel without consumption
+  ---
+  duration_ms: 863.1399
+  type: 'test'
+  ...
+# Subtest: lostpointercapture: cancels the actual held channel without consumption
+ok 8 - lostpointercapture: cancels the actual held channel without consumption
+  ---
+  duration_ms: 865.5648
+  type: 'test'
+  ...
+# Subtest: local STOP during a hold disables before its command and responses arrive
+ok 9 - local STOP during a hold disables before its command and responses arrive
+  ---
+  duration_ms: 3985.7521
+  type: 'test'
+  ...
+# Subtest: peer STOP freezes the hold; injected stale running snapshot cannot unlatch either client
+ok 10 - peer STOP freezes the hold; injected stale running snapshot cannot unlatch either client
+  ---
+  duration_ms: 3961.0349
+  type: 'test'
+  ...
+# Subtest: reload joins with a new identity and cannot escape authoritative STOP
+ok 11 - reload joins with a new identity and cannot escape authoritative STOP
+  ---
+  duration_ms: 653.7412
+  type: 'test'
+  ...
+# Subtest: same-page disconnect/reconnect preserves local STOP latch
+ok 12 - same-page disconnect/reconnect preserves local STOP latch
+  ---
+  duration_ms: 531.6753
+  type: 'test'
+  ...
+# Subtest: no-heartbeats: dropped frames cannot consume and late final cannot revive
+ok 13 - no-heartbeats: dropped frames cannot consume and late final cannot revive
+  ---
+  duration_ms: 2138.4442
+  type: 'test'
+  ...
+# Subtest: withheld-final: dropped frames cannot consume and late final cannot revive
+ok 14 - withheld-final: dropped frames cannot consume and late final cannot revive
+  ---
+  duration_ms: 4980.352
+  type: 'test'
+  ...
+# Subtest: stale channel traffic cannot cancel or renew the retry
+ok 15 - stale channel traffic cannot cancel or renew the retry
+  ---
+  duration_ms: 1058.1644
+  type: 'test'
+  ...
+# Subtest: two distinct real held deliveries reach R1_COMPLETE on both clients
+ok 16 - two distinct real held deliveries reach R1_COMPLETE on both clients
+  ---
+  duration_ms: 7249.7882
+  type: 'test'
+  ...
+# Subtest: 390px emulated viewport operates STOP and keyboard hold controls
+ok 17 - 390px emulated viewport operates STOP and keyboard hold controls
+  ---
+  duration_ms: 905.2381
+  type: 'test'
+  ...
+# Subtest: graph rejects unknown connections and duplicate ids
+ok 18 - graph rejects unknown connections and duplicate ids
+  ---
+  duration_ms: 2.9919
+  type: 'test'
+  ...
+# Subtest: fixture tags the four forbidden kinds and keeps door on an allowed node
+ok 19 - fixture tags the four forbidden kinds and keeps door on an allowed node
+  ---
+  duration_ms: 2.0358
+  type: 'test'
+  ...
+# Subtest: creature never steps onto a forbidden node while patrolling
+ok 20 - creature never steps onto a forbidden node while patrolling
+  ---
+  duration_ms: 1.0141
+  type: 'test'
+  ...
+# Subtest: fake lure to a forbidden node is ignored (regression)
+ok 21 - fake lure to a forbidden node is ignored (regression)
+  ---
+  duration_ms: 0.4947
+  type: 'test'
+  ...
+# Subtest: a noise trail fades: last-known confidence reaches zero and the creature loses it
+ok 22 - a noise trail fades: last-known confidence reaches zero and the creature loses it
+  ---
+  duration_ms: 0.9069
+  type: 'test'
+  ...
+# Subtest: move rejects non-adjacent and forbidden nodes, accepts adjacency
+ok 23 - move rejects non-adjacent and forbidden nodes, accepts adjacency
+  ---
+  duration_ms: 0.9959
+  type: 'test'
+  ...
+# Subtest: pickup is single-owner and wrong-node safe
+ok 24 - pickup is single-owner and wrong-node safe
+  ---
+  duration_ms: 1.4787
+  type: 'test'
+  ...
+# Subtest: pickup command is idempotent and cannot duplicate ownership
+ok 25 - pickup command is idempotent and cannot duplicate ownership
+  ---
+  duration_ms: 0.2497
+  type: 'test'
+  ...
+# Subtest: delivery without a second player at the door is refused
+ok 26 - delivery without a second player at the door is refused
+  ---
+  duration_ms: 0.4171
+  type: 'test'
+  ...
+# Subtest: 3s channel plus same-node witness completes exactly once
+ok 27 - 3s channel plus same-node witness completes exactly once
+  ---
+  duration_ms: 0.8475
+  type: 'test'
+  ...
+# Subtest: duplicate deliver command does not start two channels or double progress
+ok 28 - duplicate deliver command does not start two channels or double progress
+  ---
+  duration_ms: 0.3726
+  type: 'test'
+  ...
+# Subtest: bearer moving interrupts the channel without consuming the offering
+ok 29 - bearer moving interrupts the channel without consuming the offering
+  ---
+  duration_ms: 0.3115
+  type: 'test'
+  ...
+# Subtest: witness leaving mid-channel cancels; a late arrival cannot rescue it
+ok 30 - witness leaving mid-channel cancels; a late arrival cannot rescue it
+  ---
+  duration_ms: 0.3334
+  type: 'test'
+  ...
+# Subtest: disconnecting the witness cancels the channel and drops their carried offering
+ok 31 - disconnecting the witness cancels the channel and drops their carried offering
+  ---
+  duration_ms: 0.361
+  type: 'test'
+  ...
+# Subtest: ALL-STOP latches, increments generation, and rejects stale commands
+ok 32 - ALL-STOP latches, increments generation, and rejects stale commands
+  ---
+  duration_ms: 0.4514
+  type: 'test'
+  ...
+# Subtest: R1 completes at two deliveries and is not a full-haunt win
+ok 33 - R1 completes at two deliveries and is not a full-haunt win
+  ---
+  duration_ms: 0.6644
+  type: 'test'
+  ...
+# Subtest: stale generation and malformed commands fail cleanly
+ok 34 - stale generation and malformed commands fail cleanly
+  ---
+  duration_ms: 0.2078
+  type: 'test'
+  ...
+# Subtest: snapshots expose the caller channel only and no credential fields
+ok 35 - snapshots expose the caller channel only and no credential fields
+  ---
+  duration_ms: 0.3526
+  type: 'test'
+  ...
+# Subtest: noise only becomes a fading last-known node, never a player position feed
+ok 36 - noise only becomes a fading last-known node, never a player position feed
+  ---
+  duration_ms: 0.2082
+  type: 'test'
+  ...
+# Subtest: cancel command cancels a channel without consuming the offering and is idempotent
+ok 37 - cancel command cancels a channel without consuming the offering and is idempotent
+  ---
+  duration_ms: 0.3198
+  type: 'test'
+  ...
+# Subtest: cancel respects stop generation and is a safe no-op after all-stop
+ok 38 - cancel respects stop generation and is a safe no-op after all-stop
+  ---
+  duration_ms: 0.2297
+  type: 'test'
+  ...
+# Subtest: continuous witness: departure of all initial witnesses cancels; re-entry does not revive
+ok 39 - continuous witness: departure of all initial witnesses cancels; re-entry does not revive
+  ---
+  duration_ms: 0.3242
+  type: 'test'
+  ...
+# Subtest: creature moves to last-known node, dwells, then loses on noise decay and returns to patrol; allowed edges only
+ok 40 - creature moves to last-known node, dwells, then loses on noise decay and returns to patrol; allowed edges only
+  ---
+  duration_ms: 0.1967
+  type: 'test'
+  ...
+# Subtest: zero heartbeats expires at the exact lease boundary and never consumes
+ok 41 - zero heartbeats expires at the exact lease boundary and never consumes
+  ---
+  duration_ms: 2.0624
+  type: 'test'
+  ...
+# Subtest: late heartbeat between ticks cannot revive an expired lease
+ok 42 - late heartbeat between ticks cannot revive an expired lease
+  ---
+  duration_ms: 1.183
+  type: 'test'
+  ...
+# Subtest: old hold heartbeat, cancel, and finish cannot affect an immediate retry
+ok 43 - old hold heartbeat, cancel, and finish cannot affect an immediate retry
+  ---
+  duration_ms: 0.382
+  type: 'test'
+  ...
+# Subtest: early or foreign final confirmation cannot consume or shorten the hold
+ok 44 - early or foreign final confirmation cannot consume or shorten the hold
+  ---
+  duration_ms: 0.2716
+  type: 'test'
+  ...
+# Subtest: heartbeats through the deadline without final confirmation never auto-consume
+ok 45 - heartbeats through the deadline without final confirmation never auto-consume
+  ---
+  duration_ms: 0.4699
+  type: 'test'
+  ...
+# Subtest: matching final confirmation at the deadline completes once under a live lease
+ok 46 - matching final confirmation at the deadline completes once under a live lease
+  ---
+  duration_ms: 0.3745
+  type: 'test'
+  ...
+# Subtest: STOP before final confirmation cannot be escaped by fresh or stale generations
+ok 47 - STOP before final confirmation cannot be escaped by fresh or stale generations
+  ---
+  duration_ms: 0.2675
+  type: 'test'
+  ...
+# Subtest: two real clients drive the R1 LEARN journey and ALL-STOP
+ok 48 - two real clients drive the R1 LEARN journey and ALL-STOP
+  ---
+  duration_ms: 3214.1329
+  type: 'test'
+  ...
+# Subtest: two distinct deliveries reach the same R1_COMPLETE; a duplicate command cannot double count
+ok 49 - two distinct deliveries reach the same R1_COMPLETE; a duplicate command cannot double count
+  ---
+  duration_ms: 6200.5542
+  type: 'test'
+  ...
+# Subtest: early release cancels a channel without consuming; a retry then succeeds
+ok 50 - early release cancels a channel without consuming; a retry then succeeds
+  ---
+  duration_ms: 3071.5531
+  type: 'test'
+  ...
+# Subtest: STOP persists across reconnect; a fresh participant cannot escape a stopped session
+ok 51 - STOP persists across reconnect; a fresh participant cannot escape a stopped session
+  ---
+  duration_ms: 4380.6223
+  type: 'test'
+  ...
+# Subtest: malformed and unknown commands do not mutate ownership, crash the server, or close a valid client
+ok 52 - malformed and unknown commands do not mutate ownership, crash the server, or close a valid client
+  ---
+  duration_ms: 9.2981
+  type: 'test'
+  ...
+1..52
+# tests 52
+# suites 0
+# pass 52
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 59577.336

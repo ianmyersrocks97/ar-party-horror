@@ -1,0 +1,20 @@
+{
+  "at": "2026-11-21T22:39:37.020Z",
+  "branch": "master",
+  "base": "4e9c21f6",
+  "priorFiles": 20,
+  "attachment": {
+    "file": "Horror Assets Full List.md",
+    "sha256": "fd255894ee376fda6a69d94927a91e7e6d4d41ffc4da36f941c9123a094d95cf"
+  },
+  "routing": {
+    "hooksRoute": "no-match-default confidence 0.3",
+    "hooksModel": "opus heuristic 66%",
+    "actual": "gpt-6-luna",
+    "reason": "Ian explicitly selected Codex Luna; root review and integration"
+  },
+  "detailedAttachment": {
+    "file": "Item Buff Table and Profession Passives.md",
+    "sha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779"
+  }
+}

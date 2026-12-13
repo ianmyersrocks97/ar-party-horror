@@ -1,0 +1,248 @@
+{
+  "saturatedEffectStop": {
+    "before": {
+      "worn": {
+        "target": "vampire-bite",
+        "phase": "f1417311-748a-4dfa-9cc1-5e03523acd83",
+        "wearer": "a"
+      },
+      "deployed": [
+        {
+          "target": "vampire-door",
+          "phase": "f1417311-748a-4dfa-9cc1-5e03523acd83",
+          "nodeRole": "tribute-door",
+          "itemId": "r2-d270-08"
+        }
+      ],
+      "suppression": 2000,
+      "holds": {
+        "a": {
+          "actor": "a",
+          "role": "vent",
+          "nodeRole": "mouth",
+          "holdId": "held",
+          "seq": 1,
+          "startedAt": 0,
+          "lastAt": 0,
+          "elapsed": 0,
+          "accountedAt": 0
+        }
+      }
+    },
+    "after": {
+      "life": "STOPPED",
+      "effects": {
+        "suppressionUntil": 0
+      },
+      "worn": null,
+      "holds": {}
+    }
+  },
+  "visual": {
+    "marker": {
+      "id": "r2-d209-01",
+      "position": [
+        2.08,
+        0.53,
+        2.25
+      ],
+      "visible": true
+    },
+    "info": {
+      "canvas": {
+        "x": 29,
+        "y": -1503,
+        "width": 702,
+        "height": 618,
+        "top": -1503,
+        "right": 731,
+        "bottom": -885,
+        "left": 29
+      },
+      "render": {
+        "frame": 6,
+        "calls": 39,
+        "triangles": 348,
+        "points": 0,
+        "lines": 0
+      },
+      "children": 39,
+      "geometries": 39,
+      "materials": 39,
+      "gpuGeometries": 39,
+      "camera": {
+        "position": [
+          16,
+          14,
+          17
+        ],
+        "target": [
+          -0.4897021068743918,
+          -0.6855829496241485,
+          -0.5386723175618311
+        ]
+      }
+    },
+    "status": "READY | minotaur-room-a | room rev 0 | item rev 0 | Author preview minotaur-room-a | draft rev 0 | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "scope": {
+    "scenarioIds": [
+      "H6-02.light-ritual",
+      "H7-01.three-seals",
+      "H9-01.name-and-wards"
+    ],
+    "classes": [
+      1,
+      4,
+      5,
+      6,
+      69,
+      70
+    ],
+    "instances": 30,
+    "perRoom": [
+      {
+        "roomId": "minotaur-room-a",
+        "ids": [
+          "r2-d209-01",
+          "r2-d209-02",
+          "r2-d209-03",
+          "r2-d209-04",
+          "r2-d209-05",
+          "r2-d209-06",
+          "r2-d209-07",
+          "r2-d209-08",
+          "r2-d209-09",
+          "r2-d209-10",
+          "r2-d270-01",
+          "r2-d270-02",
+          "r2-d270-03",
+          "r2-d270-04",
+          "r2-d270-05",
+          "r2-d270-06",
+          "r2-d270-07",
+          "r2-d270-08",
+          "r2-d270-09",
+          "r2-d270-10",
+          "r2-d279-01",
+          "r2-d279-02",
+          "r2-d279-03",
+          "r2-d279-04",
+          "r2-d279-05",
+          "r2-d279-06",
+          "r2-d279-07",
+          "r2-d279-08",
+          "r2-d279-09",
+          "r2-d279-10"
+        ],
+        "counts": {
+          "D209": 10,
+          "D270": 10,
+          "D279": 10
+        }
+      },
+      {
+        "roomId": "minotaur-room-b",
+        "ids": [
+          "r2-d209-01",
+          "r2-d209-02",
+          "r2-d209-03",
+          "r2-d209-04",
+          "r2-d209-05",
+          "r2-d209-06",
+          "r2-d209-07",
+          "r2-d209-08",
+          "r2-d209-09",
+          "r2-d209-10",
+          "r2-d270-01",
+          "r2-d270-02",
+          "r2-d270-03",
+          "r2-d270-04",
+          "r2-d270-05",
+          "r2-d270-06",
+          "r2-d270-07",
+          "r2-d270-08",
+          "r2-d270-09",
+          "r2-d270-10",
+          "r2-d279-01",
+          "r2-d279-02",
+          "r2-d279-03",
+          "r2-d279-04",
+          "r2-d279-05",
+          "r2-d279-06",
+          "r2-d279-07",
+          "r2-d279-08",
+          "r2-d279-09",
+          "r2-d279-10"
+        ],
+        "counts": {
+          "D209": 10,
+          "D270": 10,
+          "D279": 10
+        }
+      }
+    ]
+  },
+  "postProbeSeal": [
+    {
+      "path": "gameplay-dev/minotaur-scene/server.cjs",
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/index.html",
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/PREPARED.md",
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/app.mjs",
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/browser.test.cjs",
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs",
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs",
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/index.html",
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/repair.test.cjs",
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs",
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs",
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs",
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs",
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs",
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/style.css",
+      "match": true
+    }
+  ]
+}

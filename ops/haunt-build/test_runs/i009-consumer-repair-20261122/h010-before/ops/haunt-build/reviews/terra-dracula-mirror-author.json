@@ -1,0 +1,38 @@
+{
+  "schema": "haunt-build/terra-dracula-mirror-author/1",
+  "status": "FROZEN_FOR_INDEPENDENT_REVIEW",
+  "workspace": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "591ab7ae9226940f48780786426a901da78760bd"
+  },
+  "hashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.cjs": "946064a992105bea975364707d00bfcdf5dd14248f6961358c323f72a446eb49",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.json": "3defcf6b7c1db42ce5ce474186f34522a09b87bc8eb31461766d88810845ab50",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.test.cjs": "dd196c3d36d9a5893f571a051b8cd2306e5344eb6df856c78f2b00ddc9a0b682",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "ops/haunt-build/reviews/sol-h010-dracula-source-contract.json": "ab18c4d55dd10bfe29b6facc29811004d03fb119273dbc8b14edee5514d574ad",
+    "ops/haunt-build/test_runs/h010-author/focused-final.tap": "7f932839c187f9358323f6d209ba2bb846746f322414289935b12eb0d006ce27"
+  },
+  "verification": {
+    "command": "node --test gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.test.cjs",
+    "result": "15/15 passed, 0 failed",
+    "rawLog": "ops/haunt-build/test_runs/h010-author/focused-final.tap",
+    "limitations": "Hashes were recorded after execution; no formal before/after dependency watch was captured. Initial local run had two retry-after-outcome failures; the prepare replay gate was fixed before the final run."
+  },
+  "interpretation": "DRAFT H6-01 mirror-only banish: either order of completed D01 and D02 in one trusted ritual; no TTL or quorum. Canceled partial D01 has no cost, completed uses are not refunded. D02-only alias coverage. No full phase, dawn timer or campaign completion.",
+  "integrationContract": [
+    "Server-only createFixture(rt,spec) must be called by a trusted producer, never client fixture JSON. It binds an explicit simulated mirror, room, anchor, live typed Dracula, ritual and phase. Current scenario identifier H6-01.dracula is a module DEV identifier, not a registered scenario.",
+    "setup(rt,fixture) creates private authority; prepareHolyWater/commitHolyWater and beginCrucifix/observeCrucifix/confirmCrucifix own resource payment. Clock callbacks are revalidated before debit.",
+    "Native hold role dracula-mirror-vertical; 2000 ms completion and existing 1500 ms input lease. Observe before and after every movement, disconnect, damage, release, hold replacement, or other interrupt; incomplete gestures do not pay.",
+    "finishIfReady persists bounded typed outcome once; caller records paid command/outcome receipts before fallible events or snapshot. Root must own retry ledger, privacy projections, checkpoints and real producers. Reset and restored JSON cannot restore capabilities.",
+    "Current context freezes the whole target object and canonical room contents: consumers must observe any target or fixture change, and a legitimate target mutation currently invalidates the ritual. This conservative limitation needs independent review before integration."
+  ],
+  "notClaimed": [
+    "physical AR",
+    "live/public consumer",
+    "full H6 lifecycle",
+    "Grok or independent acceptance"
+  ],
+  "sourceStatus": "DRAFT; source contract SHA in hashes; source rows L02:336 and item master 58-59."
+}

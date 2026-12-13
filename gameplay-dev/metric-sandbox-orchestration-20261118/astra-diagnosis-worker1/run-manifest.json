@@ -1,0 +1,25 @@
+{
+    "completedAtUtc":  "2026-11-18T21:23:05.4308657Z",
+    "base":  "4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76",
+    "branch":  "master",
+    "node":  "C:/Program Files/nodejs/node.exe",
+    "runs":  [
+                 {
+                     "script":  "probe.cjs",
+                     "exitCode":  0,
+                     "raw":  "pure-results.json"
+                 },
+                 {
+                     "script":  "browser-probe.cjs",
+                     "exitCode":  0,
+                     "raw":  "browser.log",
+                     "structured":  "browser-results.json"
+                 },
+                 {
+                     "script":  "session-probe.cjs",
+                     "exitCode":  0,
+                     "raw":  "session-results.json"
+                 }
+             ],
+    "limitations":  "Controlled snapshots and deferred backend scheduling; existing authoritative full R1 suite inspected, not rerun."
+}

@@ -1,0 +1,405 @@
+{
+  "audit_timestamp": "2026-11-17T00:00:00Z",
+  "source_base": "D:/AR-Party-Horror",
+  "machine": {
+    "os": "Windows",
+    "gpu": "RTX5070Ti16GB",
+    "torch": "2.9/cuda128",
+    "venv": "D:/AR-Party-Horror/reconstruction/.venv",
+    "nvcc_on_path": false,
+    "colmap_on_path": false,
+    "brush_on_path": false,
+    "disk_available": "C3.7GB / D1.8GB (tight)"
+  },
+  "repositories_audited": 7,
+  "repos": [
+    {
+      "name": "roomsplat",
+      "path": "D:/Repos/roomsplat",
+      "entrypoint": "roomsplat run <video.mp4>",
+      "frame_extraction": {
+        "module": "roomsplat.pipeline.extract.extract_frames",
+        "input": "video_path (MP4/MOV), output_dir, target_fps (default 2.5), max_dim (default 1600)",
+        "output": "frame_XXXXX.jpg in output_dir/frames/",
+        "native_os": "cross-platform (Python/OpenCV), verified on Windows",
+        "dependencies": "cv2, numpy, rich, pathlib",
+        "license": "MIT (unrestricted commercial)",
+        "unsupported": "MASt3R deep-LL pose estimator requires separate download/checkpoint; gaussian-splatting repo must be installed separately; viewer requires browser COOP/COEP setup"
+      },
+      "colmap_sfm": {
+        "module": "roomsplat.pipeline.poses.estimate_poses / run_colmap / run_mast3r",
+        "input": "frames_dir, output_dir, camera_model (SIMPLE_PINHOLE/SIMPLE_RADIAL/OPENCV), sequential_overlap (default 10)",
+        "output": "sparse/0/ with cameras.bin, images.bin, points3D.bin",
+        "methods": {
+          "colmap": "SIFT feature extraction, sequential matching, incremental mapping via pycolmap",
+          "mast3r": "Deep-learning MASt3R (Dust3r + AsymmetricMASt3R) for featureless rooms; requires checkpoint + torch+cuda"
+        },
+        "output_format": "COLMAP binary format; best model selected by registered image count",
+        "native_os": "cross-platform (pycolmap), requires pycolmap install on Windows",
+        "dependencies": "pycolmap, numpy, rich; MASt3R requires torch, dust3r, MASt3R checkpoint",
+        "license": "MIT (unrestricted commercial)",
+        "unsupported": "COLMAP 4.x on Windows can fail with legacy vocab tree FLANN/faiss mismatch; MASt3R checkpoints (~500MB) must be downloaded separately; GPU recommended for MASt3R"
+      },
+      "gs_training": {
+        "module": "roomsplat.pipeline.train.train",
+        "input": "source_path (images/ + sparse/0/), model_path, gs_dir (gaussian-splatting repo root), iterations (default 30000), sh_degree (0-3)",
+        "output": "model_path/point_cloud/iteration_{iterations}/point_cloud.ply",
+        "key_args": "--save_iterations, --checkpoint_iterations, --disable_viewer; --densify_until_iter, --densification_interval (low-VRAM); --antialiasing (EWA)",
+        "extra_args_supported": "--lambda_dssim, --densify_grad_threshold, --antialiasing",
+        "output_format": "trained point_cloud.ply; count_gaussians() returns vertex count",
+        "native_os": "cross-platform (subprocess wrapping train.py); verified on Windows with RTX 3080 reference",
+        "dependencies": "gaussian-splatting repo with train.py, Python w/ CUDA, diff_gaussian_rasterization",
+        "disk_estimates": "training output: ~100MB-1GB per scene depending on sh_degree and sparse points; gs repo: ~500MB-1GB",
+        "license": "MIT (unrestricted commercial) for roomsplat; gaussian-splatting repo has its own license (BSD-3-Clause typically)",
+        "unsupported": "CUDA toolkit / nvcc must be installed for PyTorch 3DGS; conflicting rasterizer installs cause crashes; 16GB GPU (RTX 3050/4060) can OOM on dense scenes; low-vram mode recommended for 16GB GPUs"
+      },
+      "browser_viewing": {
+        "module": "roomsplat.viewer.serve.serve",
+        "input": "viewer_dir (contains index.html, scene.ply symlink)",
+        "output": "HTTP server at http://localhost:8080 (or custom port)",
+        "requirements": "Cross-Origin-Opener-Policy: same-origin + Cross-Origin-Embedder-Policy: require-corp headers on HTTP response",
+        "served_from": "viewer/index.html with {{ROOM_NAME}} substitution; scene.ply symlink to trained .ply",
+        "native_os": "Windows (Python http.server with custom COOP/COEP handler); works in Chrome/Edge",
+        "dependencies": "Python 3.+, rich, pathlib; no external web server needed",
+        "license": "MIT (unrestricted commercial)",
+        "unsupported": "Firefox may require additional settings; incognito/private mode blocks COOP/COEP; must run from same origin as viewer HTML"
+      },
+      "reusable_functions": [
+        "roomsplat.pipeline.extract.extract_frames(video_path, output_dir, target_fps, max_dim) → n_frames",
+        "roomsplat.pipeline.poses.estimate_poses(frames_dir, output_dir, method, **kwargs) → meta dict",
+        "roomsplat.pipeline.train.train(source_path, model_path, gs_dir, iterations, sh_degree, extra_args) → model_path",
+        "roomsplat.pipeline.train.find_ply(model_path, iteration) → ply_path",
+        "roomsplat.pipeline.train.count_gaussians(ply_path) → int",
+        "roomsplat.pipeline.export.ply_to_splat(ply_path, splat_path)",
+        "roomsplat.pipeline.export.write_cameras_json(sparse_dir, viewer_dir)"
+      ],
+      "input_output_summary": "video (MP4/MOV) → frames (JPEG) → COLMAP sparse/0 (bin files) → 3DGS training → point_cloud.ply → .splat (browser viewer via index.html)",
+      "windows_vs_wsl": "Pure Python/OpenCV code; should work on native Windows. No WSL-specific code paths. config defaults reference Arch/EndeavourOS but are environment-variable overridable (ROOMSPLAT_GS_DIR, ROOMSPLAT_MAST3R_DIR).",
+      "dependencies_summary": "Python 3.8+, OpenCV, typer, rich, pycolmap (or MASt3R), gaussian-splatting repo, GPU with CUDA for training; optional: MASt3R checkpoint, nvcc for rasterizer builds",
+      "disk_summary": "gaussian-splatting repo clone: ~500MB-1.5GB; per-scene output: ~100MB-1GB (depends on sh_degree, iterations, sparsity); viewer assets: ~5MB",
+      "commercial_deployment_license": "roomsplat: MIT - unrestricted commercial use. gaussian-splatting: typically BSD-3-Clause - unrestricted commercial use. MASt3R: Apache 2.0 - unrestricted commercial use. All upstream permits commercial reuse without copyleft restrictions."
+    },
+    {
+      "name": "video-to-3dgs",
+      "path": "D:/Repos/video-to-3dgs",
+      "entrypoint": "./run_all.sh (or individual scripts/01_download.sh through/08_brush_splat.sh)",
+      "frame_extraction": {
+        "module": "scripts/02_extract_frames.sh (sourced from config.sh)",
+        "input": "VIDEO_FILE from config.sh, FPS (default 3), FRAME_WIDTH (default 1600), JPEG_QUALITY (default 2)",
+        "output": "images/frame_%06d.jpg (zero-padded, lexical=temporal order)",
+        "command": "ffmpeg -i $VIDEO_FILE -vf \"fps=${FPS},scale=${FRAME_WIDTH}:-2:flags=lanczos\" -q:v ${JPEG_QUALITY} images/frame_%06d.jpg",
+        "native_os": "bash/sh; requires WSL or Git Bash on native Windows. README: 'Built and tested on Arch / EndeavourOS'.",
+        "dependencies": "yt-dlp, FFmpeg, COLMAP 4.x (CUDA), Blender 4.2+/5.x, OpenMVS (optional), Brush (Rust/wgpu/Vulkan)",
+        "license": "MIT © 2026 Ian McMurray - unrestricted commercial use",
+        "unsupported": "COLMAP on Windows requires careful dependency management (onnxruntime-cuda/cpu conflict); legacy vocab tree crashes; OpenMVS texturing fails on handheld footage (workaround: color mesh from dense cloud instead); Brush may not package for all Windows configurations"
+      },
+      "colmap_sfm": {
+        "module": "scripts/03_colmap.sh (sourced from config.sh)",
+        "input": "IMAGES_DIR, DB_PATH, SPARSE_DIR, CAMERA_MODEL (default OPENCV), MATCH_OVERLAP (default 10), LOOP_DETECTION (default 0)",
+        "output": "colmap/sparse/0/ (best model by registered image count) + colmap/dense/ (optional) + colmap/meshed-poisson.ply (optional)",
+        "steps": "[1/5] feature_extractor → [2/5] sequential_matcher → [3/5] mapper → [4/5] dense_mvs (GPU) → [5/5] poisson_mesher",
+        "gpudense": "RUN_DENSE=1 + USE_GPU=1 required; capped at DENSE_MAX_IMAGE_SIZE<=1600 for 6GB VRAM",
+        "mesh_optional": "BUILD_MESH=1 runs colmap poisson_mesher; outputs meshed-poisson.ply; texturing issues on handheld footage → workaround: color from dense point cloud",
+        "output_format": "COLMAP sparse format (bin+txt); dense ply; optional meshed-poisson ply",
+        "native_os": "bash/sh; WSL/Git Bash on Windows. Not natively native Windows cmd.",
+        "dependencies": "COLMAP 4.x with CUDA support; on Windows: pacman/pip installs; faiss/vocab tree build from source if loop detection needed",
+        "license": "MIT © 2026 Ian McMurray - unrestricted commercial use",
+        "unsupported": "Dense MVS requires NVIDIA GPU with >=6GB VRAM; CUDA toolkit; faiss-format vocab trees required for loop detection (pre-built trees are legacy FLANN and crash COLMAP 4.x); OpenMVS on Windows is possible but not officially supported"
+      },
+      "gs_training_brush": {
+        "module": "scripts/08_brush_splat.sh",
+        "input": "COLMAP sparse data (database.db + sparse/0/); no CUDA/PyTorch required (Rust/wgpu/Vulkan)",
+        "output": ".ply file + flythrough PNG seq → MP4; also renders to SuperSplat-ready format",
+        "command": "./scripts/08_brush_splat.sh",
+        "vram_safe_defaults": "--max-resolution 1024 --max-splats 1200000 --sh-degree 2 (6GB GPU); bump for more VRAM",
+        "output_format": "standard 3DGS .ply; compressed variants .compressed.ply / .splat / .ksplat",
+        "native_os": "Cross-platform (Rust/wgpu Vulkan); no CUDA needed; may need wgpu-native on Windows",
+        "dependencies": "Brush (https://github.com/ArthurBrussee/brush) - Rust wgpu Gaussian splatting trainer; COLMAP output from prior steps",
+        "license": "MIT © 2026 Ian McMurray (Brush repo separate); unrestricted commercial use for pipeline output .ply",
+        "unsupported": "Brush binary availability per platform; on native Windows may need WSL; Vulkan drivers required; may not package as native .exe easily"
+      },
+      "browser_viewing": {
+        "module": "external web viewers (SuperSplat, gsplat.js, <model-viewer>, PlayCanvas)",
+        "input": "trained .ply file",
+        "output": "browser-rendered 3D scene; flythrough videos (MP4) from Blender render",
+        "native_os": "Any OS with browser; Blender on Windows for flythrough rendering",
+        "dependencies": "SuperSplat (web), gsplat.js, model-viewer, PlayCanvas, or Blender 4.2+/5.x for MP4 render",
+        "license": "MIT © 2026 Ian McMurray (pipeline); viewer tools separate licenses",
+        "unsupported": "No built-in browser viewer in the pipeline; user must integrate with chosen viewer platform"
+      },
+      "reusable_functions": [
+        "scripts/02_extract_frames.sh frame extraction (ffmpeg command)",
+        "scripts/03_colmap.sh COLMAP SfM/MVS pipeline (full bash script)",
+        "scripts/pick_best_model() - choose best COLMAP sub-model by registered image count",
+        "scripts/blender_import.py COLMAP → Blender import (animated camera + mesh)",
+        "scripts/blender_color_mesh.py color mesh from dense point cloud KD-tree",
+        "scripts/blender_smooth_camera.py bake steadicam camera path",
+        "scripts/blender_render_flythrough.py render fly-through PNG seq → MP4",
+        "scripts/08_brush_splat.sh Brush 3DGS training"
+      ],
+      "input_output_summary": "video (local/YouTube via yt-dlp) → frames (JPEG, ffmpeg) → COLMAP SfM/MVS → Blender (mesh/animated camera) AND → Brush (3DGS .ply) → flythrough MP4 / web viewers",
+      "windows_vs_wsl": "Entire pipeline is bash/sh scripts designed for Linux/macOS. Requires WSL (Windows Subsystem for Linux) or Git Bash on native Windows. README explicitly states 'Built and tested on Arch / EndeavourOS'. All path handling is POSIX-style; Windows path adaption needed for pure-native setup.",
+      "dependencies_summary": "yt-dlp, FFmpeg, COLMAP 4.x (CUDA), Blender 4.2+/5.x, OpenMVS (optional), Brush (Rust/wgpu/Vulkan). Hardware: NVIDIA GPU recommended (6 GB VRAM tuned throughout; more VRAM allows higher resolution/quality). ~25 GB free disk per project (intermediate data large).",
+      "disk_summary": "per-project: ~25 GB (frames intermediate + COLMAP db + dense + outputs). youtube clip download: variable. Brush output .ply: depends on splat size. Blender .blend: scene-dependent.",
+      "commercial_deployment_license": "MIT © 2026 Ian McMurray - unrestricted commercial use for all pipeline scripts and outputs. Downloaded YouTube footage must respect copyright. upstreams (COLMAP, OpenMVS, Blender, Brush) all have permissive licenses (MIT/Apache-2.0/BSD) allowing commercial reuse of generated content."
+    },
+    {
+      "name": "vid2scene",
+      "path": "D:/Repos/vid2scene",
+      "entrypoint": "python3 -m vid2scene_core.vid2scene or vid2scene_api_test.py",
+      "frame_extraction": {
+        "module": "vid2scene_core/extract_frames.extract_frames",
+        "input": "video_path or image_dir, target_framecount (default 600), equirectangular flag",
+        "output": "images/ subdirectory in sfm_output_dir",
+        "command": "extract_frames(video_path, images_output_dir, target_framecount, downscale=True)",
+        "native_os": "cross-platform Python; tested on Linux with CUDA. Windows compatibility via Python but CUDA-dependent steps may require WSL.",
+        "dependencies": "Python 3.8+, PyTorch, COLMAP/hloc, GLOMAP, VGGT, Quest models, gsplat script (GSPLAT_SCRIPT env var)",
+        "license": "Not explicitly stated in source read; appears academic/research friendly",
+        "unsupported": "GSPLAT_SCRIPT environment variable must be set to gsplat script path; VGGT has strict memory constraints (forces target_framecount=35); Quest requires separate project directory"
+      },
+      "sfm_pipeline": {
+        "module": "vid2scene_core/generate_sfm.py / generate_sfm_hloc.py",
+        "input": "image_dir, output_dir, reconstruction_method (default 'glomap'), vocab_tree_path (optional)",
+        "methods": {
+          "glomap": "GLOMAP mapper with custom image import + COLMAP registrator; Bundle Adjustution 5it + 300 global + 500 local BA iterations",
+          "colmap": "pycolmap incremental_mapping with hcol patched import_images + run_reconstruction",
+          "vggt": "Vision Transformer-based view synthesis for SfM; low framecount (35) due to memory; uses torch.cuda.empty_cache()",
+          "quest": "Quest reconstruction from project directory; skip image extraction entirely"
+        },
+        "output": "sfm_output_dir/sparse/0/ (COLMAP format) or direct sparse directory",
+        "native_os": "cross-platform Python; hloc + pycolmap + GLOMAP; Windows PYTHONPATH setup needed",
+        "dependencies": "pycolmap, torch, hloc (extract_features/match_features/reconstruction), glomap (C++ CLI), VGGT (PyTorch), optional: pupil-apriltags, sam3",
+        "license": "Not explicitly stated; appears to be NVIDIA/academic research license",
+        "unsupported": "VGGT requires GPU with sufficient VRAM for 35 frames; GLOMAP may produce disconnected sparse sub-models (remediated by select_best_sparse_subdir); hloc LightGlue + ALIKED may have version compatibility issues"
+      },
+      "gs_training": {
+        "module": "run_gsplat(gsplat_script, sfm_output_dir, result_dir, save_ply_path, ...) @ vid2scene.py:349-414",
+        "input": "gsplat_script (GSPLAT_SCRIPT env var), sfm_output_dir, result_dir, save_ply_path, training_max_num_gaussians (default 1M), training_num_steps (default 30k), mcmc_refine_every, normalize",
+        "command": "python $gsplat_script mcmc --data_dir $sfm_output_dir --data_factor 1 --result_dir $result_dir --save_ply_path $save_ply_path --use_bilateral_grid --use_fused_bilagrid --preview_data_path $preview_data_path --disable_eval --random_bkgd --mcmc_max_num_gaussians $max_gaussians --steps_scaler $steps_scaler [--no_normalize_world_space]",
+        "output": "result_dir/ ply/splat.ply (or save_ply_path)",
+        "mcmc_refine_every": "round(num_frames/100)*100 for Quest; adjustable for other methods",
+        "normalize": "disabled when AprilTag calibration used or Quest reconstruction (preserve real-world scale)",
+        "native_os": "cross-platform Python; requires Gsplat script binary / built Python package",
+        "dependencies": "Gsplat script (compiled or python package); PyTorch; ONNX Runtime; preview_data_handler; run_command utility",
+        "license": "Not explicitly stated in source read; likely NVIDIA/academic",
+        "unsupported": "GSPLAT_SCRIPT env var must be manually set; Gsplat may not be pre-built for Windows; MCMC training can OOM on 16GB GPU; world-space normalization default may conflict with AprilTag/Quest real-world scale preservation"
+      },
+      "browser_viewing": {
+        "module": "external web viewers (SuperSplat, gsplat.js, <model-viewer>)",
+        "input": "trained .ply file",
+        "output": "browser-rendered 3D Gaussian scene",
+        "native_os": "Any browser",
+        "dependencies": "SuperSplat web editor, gsplat.js, model-viewer web component",
+        "license": "Pipeline MIT; viewer tools separate",
+        "unsupported": "No built-in browser viewer; user must integrate"
+      },
+      "reusable_functions": [
+        "vid2scene_core/extract_frames.extract_frames(video_path, images_output_dir, target_framecount, downscale) → None",
+        "vid2scene_core/generate_sfm.run_sfm(image_dir, output_dir, vocab_tree_path, reconstruction_method) → sparse_dir",
+        "vid2scene_core/generate_sfm_hloc.run_sfm(image_dir, output_dir, kill_check, reconstruction_method) → sparse_dir",
+        "select_best_sparse_subdir(sfm_output_dir) → copies best sparse/0 to standard location",
+        "align_sfm_orientation(sfm_output_dir) → COLMAP model_orientation_aligner",
+        "apply_apriltag_scale_calibration(sfm_output_dir, images_output_dir, apriltag_size_meters) → scale factor",
+        "process_video_to_scene(video_path, image_dir, output_dir, sfm_dir, ...) → save_ply_path",
+        "run_gsplat(gsplat_script, sfm_output_dir, result_dir, save_ply_path, ...) → None",
+        "remove_backgrounds(images_output_dir) → background-removed frames",
+        "convert_ply_to_spz(ply_path, spz_path) → SPZ conversion",
+        "prune_ply(ply_path, new_ply_path, alpha) → pruned PLY"
+      ],
+      "input_output_summary": "video (or image_dir) → (SfM: glomap/colmap/vggt/quest) → sparse/0 COLMAP model → Gsplat (MCMC) → ply/splat.ply → web viewer",
+      "windows_vs_wsl": "Pure Python code; should run on native Windows with proper dependency installation. CUDA-dependent steps (COLMAP with GPU, Gsplat MCMC, VGGT) may require WSL or compatible CUDA toolkit. Tested configuration references env_cuda_colmap.yml and .dockerfiles, suggesting WSL/Docker is the validated path.",
+      "dependencies_summary": "Python 3.8+, PyTorch, COLMAP/hloc/GLOMAP/VGGT/Quest APIs, gsplat script (GSPLAT_SCRIPT env var), ONNX Runtime, pupiil-apriltags (optional), sam3 (optional). Video I/O: PyAV/av. Scene output: ply/splat.ply.",
+      "disk_summary": "Not explicitly documented in source read; estimate: SfM intermediates (database.db, sparse dirs): ~1-5 GB per video; Gsplat output .ply: ~100MB-500M per scene depending on gaussians; preview data: variable.",
+      "commercial_deployment_license": "Not explicitly stated in source read. Appears to be NVIDIA/academic research framework. GSPLAT_SCRIPT dependency status unclear for commercial products. VGGT/Quest models may have research-use-only restrictions."
+    },
+    {
+      "name": "video-to-3dgs-duplicate",
+      "path": "D:/Repos/Video-to-3D-Reconstruction",
+      "entrypoint": "same as video-to-3dgs: ./run_all.sh; scripts/01_download.sh through scripts/08_brush_splat.sh",
+      "note": "Functionally nearly identical to video-to-3dgs (same author Ian McMurray). Pipeline: yt-dlp → frames → COLMAP → Blender import → mesh + Brush 3DGS. Differences: may have different config.sh values, different Blender script versions, or incremental improvements. Treated as separate repo for audit completeness but reuses same entrypoints and dependencies.",
+      "frame_extraction": "scripts/02_extract_frames.sh (same pattern as video-to-3dgs)",
+      "colmap_sfm": "scripts/03_colmap.sh (same pattern as video-to-3dgs)",
+      "gs_training_brush": "scripts/08_brush_splat.sh (same as video-to-3dgs)",
+      "browser_viewing": "same as video-to-3dgs (external viewers)",
+      "reusable_functions": "same as video-to-3dgs; see that entry for detailed list",
+      "input_output_summary": "identical to video-to-3dgs: video → frames → COLMAP → Blender/mesh AND → Brush .ply",
+      "windows_vs_wsl": "same as video-to-3dgs: bash/sh scripts requiring WSL or Git Bash on Windows",
+      "dependencies_summary": "same as video-to-3dgs: yt-dlp, FFmpeg, COLMAP 4.x, Blender, OpenMVS (optional), Brush (Rust/wgpu)",
+      "disk_summary": "same as video-to-3dgs: ~25 GB per project",
+      "commercial_deployment_license": "MIT © 2026 Ian McMurray (same as video-to-3dgs)"
+    },
+    {
+      "name": "gaussian-interior-editor",
+      "path": "D:/Repos/gaussian-interior-editor",
+      "entrypoint": "python3 serve.py (or --web-seul, --sans-agent, --toutes)",
+      "frame_extraction": {
+        "module": "scripts/extraire_frames_nettes.py",
+        "input": "video path (e.g. ~/chemin/machambre9.MOV)",
+        "output": "chambre_v2/images/frame_{n:04d}.jpg (~270 frames nettes from 4fps extraction)",
+        "command": "ffmpeg -i $VIDEO -vf \"fps=4,scale=1600:-1\" -q:v 2 frames_4fps/c_%05d.jpg",
+        "nettete_focus": "keeps sharpest frame per 2s window (8 frames at 4fps) via Laplacian variance",
+        "native_os": "cross-platform Python/ffmpeg; tested on Linux/macOS. Windows via WSL or ffmpeg binary.",
+        "dependencies": "ffmpeg, PIL/Pillow, numpy",
+        "license": "Not explicitly stated in source read",
+        "unsupported": "Frame selection heuristic (variance of Laplacian) is research-grade, not generalizable; hardcoded FPS=4 and FENETRE=8 may need adjustment for different video content"
+      },
+      "object_recognition": {
+        "module": "scripts/backend_reco.py",
+        "input": "POST /reconnaitre: dataURL image (base64-encoded RGB)",
+        "output": "{\"suggestions\": [{\"nom\": \"lit\", \"nom_en\": \"bed\", \"score\": 0.987}, ...]} top-3 CLIP predictions",
+        "etiquette": "POST /etiquette: {\"dir\": \"interiorgs_0014\", \"id\": 0, \"nom\": \"lit\"} → saves to <scene>/etiquettes.json",
+        "server": "uvicorn backend_reco:app --port 8001 (after venv install: fastapi, uvicorn, pillow, transformers, torch)",
+        "clipping_download": "first launch downloads CLIP ~600 Mo offline-capable thereafter",
+        "native_os": "Cross-platform Python; backend serves HTTP; viewer requires COOP/COEP headers (serve.py)",
+        "dependencies": "Python 3.8+, fastapi, uvicorn, pillow, transformers (CLIP ViT-B/32), torch, fastapi_cors",
+        "license": "Not explicitly stated in source read; appears MIT-style given project context",
+        "unsupported": "CLIP requires ~600MB download on first run; GPU recommended for CLIP inference (though CPU works); fixed vocabulary of 58 categories may not cover all objects; backend_reco serves single scene at a time; COOP/COEP headers required for 3DGS viewer in-browser"
+      },
+      "browser_viewing": {
+        "module": "serve.py local HTTP server with COOP/COEP headers",
+        "input": "viewer/ directory with scene subdirectories containing bboxes.json",
+        "output": "HTTP at http://localhost:8000; index.html ?dir=scene name; 3DGS viewer with object labels",
+        "scenes_loaded_from": "RACINE / viewer/ directories; default scenes: SCENE_DEFAUT=\"scene\", \"interiorgs_0014_complet\", \"mipnerf_room\", \"chambre_objets_v2_final\"",
+        "label_display": "etiquettes.json per-object labels rendered in the 3DGS viewer",
+        "native_os": "Windows (Python http.server with COOP/COEP handler); Chrome/Edge recommended",
+        "dependencies": "Python 3.8+, fastapi/uvicorn (for server), rich (CLI display), pathlib, webbrowser",
+        "license": "Not explicitly stated; MIT-style given project context and open-toolchain",
+        "unsupported": "Firefox may block COOP/COEP in some configurations; incognito/private mode blocks COOP/COEP entirely; must deploy from same origin as viewer HTML; scene directories must contain bboxes.json for auto-loading"
+      },
+      "reusable_functions": [
+        "scripts/extraire_frames_nettes.py → extract_frames_nettes(VIDEO) → nice_frames",
+        "nettete(p) → sharpness score via Laplacian variance",
+        "scripts/backend_reco.py → get_model() → CLIP load, POST /reconnaitre, POST /etiquette",
+        "serve.py → COOPCOEPRequestHandler (COOP + COEP headers), Service gestion, scènes_disponibles(), joli_nom(), lien(), affiche()",
+        "room_materials(tree_postprocessor) → GLB material post-processing (doubleSided, KHR_materials_unlit)"
+      ],
+      "input_output_summary": "video → nice frames (extraire_frames_nettes) → CLIP object recognition (backend_reco) → etiquettes.json → viewer 3DGS with labels (serve.py)",
+      "windows_vs_wsl": "Pure Python code; should run on native Windows. venv install noted: `~/Downloads/chambre/venv/bin/pip install fastapi uvicorn pillow transformers torch`. Serve.py COOP/COEP handler works on Windows Python 3.8+.",
+      "dependencies_summary": "Python 3.8+, fastapi, uvicorn, pillow, transformers (CLIP ViT-B/32), torch, ffmpeg (for frame extraction), PIL/Pillow. Optional: Ollama (port 11434) for agent services. CLIP model ~600MB first download.",
+      "disk_summary": "Not extensively documented; estimate: CLIP model ~600MB; venv environment ~1-2GB; scene viewer data (bboxes.json + 3DGS .ply per scene): ~100MB-500MB depending on scene complexity; frame extraction intermediates: variable per video length.",
+      "commercial_deployment_license": "Not explicitly stated; project appears to be personal/ research tooling. CLIP model Apple MIT license; fastapi/uvicorn/transformers/pillow all MIT/Apache-2.0. Custom label/etiquette system: unrestricted within generated content. 3DGS scenes: depends on source data license."
+    },
+    {
+      "name": "splat-room-edit",
+      "path": "D:/Repos/splat-room-edit",
+      "entrypoint": "scripts/run_train.sh (quality Gaussian Grouping training) or scripts/prep_video.sh (video → frames → COLMAP)",
+      "frame_extraction_colmap": {
+        "module": "scripts/prep_video.sh",
+        "input": "VIDEO /path /fps (default 6) /width (default 1080)",
+        "output": "D=/root/splatlab/gaussian-grouping/data/$NAME/input/%05d.jpg frames",
+        "command": "ffmpeg -i $VIDEO -vf \"fps=$FPS,zscale=t=linear:npl=100,tonemap=hable:desat=0,zscale=p=bt709:t=bt709:m=bt709:r=tv,format=yuv420p,scale=$W:-2:flags=lanczos\" -qscale:v 2 $D/input/%05d.jpg",
+        "vocab_tree": "colmap feature_extractor with --SiftExtraction.max_num_features 16384; vocab tree download from https://demuc.de/colmap/vocab_tree_flickr100K_words32K.bin",
+        "sequential_matching": "colmap sequential_matcher with overlap 25 + loop detection via vocab tree",
+        "mapper": "colmap mapper with ba_global_function_tolerance 0.000001",
+        "unsupported": "Heavy WSL focus; not straightforward on native Windows",
+        "native_os": "WSL-explicit (PATH=/usr/local/cuda-12.8/bin, CUDA_HOME=/usr/local/cuda-12.8). References WSL.exe explicitly. Not natively compatible with native Windows cmd.",
+        "dependencies": "CUDA 12.8, gcc-12, gaussian-grouping repo, SAM2, uv pip (setuptools, wheel, ninja, plyfile, tqdm, wandb, opencv-python-headless, pillow, numpy, scipy, scikit-learn), SAM2 checkpoint (downloaded from Facebook)",
+        "license": "Not explicitly stated in source read",
+        "unsupported": "Requires CUDA 12.8 + gcc-12 + WSL; gaussian-grouping is research code (not released as stable package); SAM2 checkpoint ~2GB download; many interdependent builds (diff-gaussian-rasterization, simple-knn CUDA extensions)"
+      },
+      "gs_training_grouping": {
+        "module": "scripts/run_train.sh",
+        "input": "data/room2 (COLMAP sparse + images); config/gaussian_dataset/train_room2.json; --iterations 50000 --position_lr_max_steps 50000 --save_iterations 7000 30000 50000",
+        "output": "output/room2/ point_cloud.ply after 50k iterations",
+        "command": "python -u train.py -s data/room2 -r 2 --data_device cpu -m output/room2 --config_file config/gaussian_dataset/train_room2.json --iterations 50000 --position_lr_max_steps 50000",
+        "vram_management": "TORCH_CUDA_ARCH_LIST=\"12.0\"; env PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True",
+        "unsupported": "Extremely heavy build pipeline; not for quick experimentation; requires CUDA 12.8 toolchain; gaussian-grouping train.py is research-internal",
+        "native_os": "WSL (explicit) or Linux with CUDA 12.8. No native Windows support documented.",
+        "dependencies": "diff-gaussian-rasterization (CUDA extension); simple-knn (CUDA extension, sm_120); PyTorch 2.x; CUDA 12.8; gcc-12; SAM2; uv pip packages; gaussian-grouping repo cloned + submodules",
+        "license": "Not explicitly stated; appears Apache-2.0 or MIT given academic context",
+        "unsupported": "gaussian-grouping is research code, not a product; many CUDA extension builds can fail; not reproducible without exact host environment (verified on 5090 laptop WSL)"
+      },
+      "browser_viewing": {
+        "module": "no built-in viewer; outputs .ply for use in other viewers (SuperSplat, gsplat.js, etc.)",
+        "output": "output/room2/ point_cloud.ply → external viewer",
+        "native_os": "Any OS; .ply is portable format",
+        "dependencies": "External: SuperSplat web, gsplat.js, model-viewer, PlayCanvas",
+        "license": "Pipeline output .ply: unrestricted; training code license separate",
+        "unsupported": "No browser viewing integration in this repo"
+      },
+      "reusable_functions": [
+        "scripts/prep_video.sh video → frames → COLMAP preprocessing (heavy WSL script)",
+        "scripts/run_train.sh Gaussian Grouping 3DGS training invocation",
+        "scripts/gen_masks.py → mask generation (unspecified detail in dir listing)",
+        "scripts/check_masks.py → mask validation",
+        "scripts/recolor.py → color recalibration",
+        "setup_env.sh full environment bootstrap (CUDA 12.8 + gcc-12 + SAM2 + gaussian-grouping)"
+      ],
+      "input_output_summary": "video → frames (prep_video.sh) → COLMAP sparse → Gaussian Grouping training → .ply output → external viewer",
+      "windows_vs_wsl": "Entire repo is WSL-focused. setup_env.sh explicitly sets PATH=/usr/local/cuda-12.8/bin, CUDA_HOME=/usr/local/cuda-12.8, and references WSL.exe. Not compatible with native Windows without significant adaptation. The gaussian-grouping, simple-knn, and diff-gaussian-rasterization are CUDA extensions that require nvcc compilation.",
+      "dependencies_summary": "CUDA 12.8, gcc-12, PyTorch 2.x, diff-gaussian-rasterization CUDA ext, simple-knn CUDA ext (sm_120), SAM2 (segment anything 2), uv pip: setuptools, wheel, ninja, plyfile, tqdm, wandb, opencv-python-headless, pillow, numpy, scipy, scikit-learn. Gaussian-grouping repo + submodules. Heavy build chain.",
+      "disk_summary": "Not explicitly documented; estimate: CUDA toolchain builds (~2-5GB temp during build); SAM2 checkpoint ~2GB; gaussian-grouping repo ~500MB-1GB; output .ply per scene: variable (100K-5M gaussians); intermediate data under /root/splatlab/: depends on scene count.",
+      "commercial_deployment_license": "Not explicitly stated in source read. Academic research code gaussian-grouping; upstream dependencies (PyTorch MIT, CUDA NVIDIA, gcc GNU GPL/EXMIT) have various terms. The .ply output files: unrestricted format but may contain copyrighted source video content."
+    },
+    {
+      "name": "ar-horror-reconstruction",
+      "path": "D:/AR-Party-Horror/reconstruction",
+      "entrypoint": "python3 reconstruct.py --manifest <json> --output-dir <dir> --checkpoint <dir> --encoder-source <dir>",
+      "frame_sampling": {
+        "module": "video_frames.py::sample_videos",
+        "input": "manifest clips (1-3) with clipId + filePath absolute, max_frames (4-48), --device cuda/cpu",
+        "output": "output_dir/frames/globalNNNN.png (sampled frames as PNG)",
+        "two_pass": "pass 1: count frames only (no RAM retention); pass 2: re-decode and select",
+        "uniform_coverage": "round(i * (frame_count-1) / (n-1)) for i in range(n) - uniform across clip",
+        "native_os": "Python 3.8+ with PyAV (av); CUDA if available; Windows paths supported (checkpoint defaults to C:/Users/ianmy/.cache/haunt/)",
+        "dependencies": "PyAV (av), numpy, PIL/Pillow, torch, mapanything (MapAnything from_pretrained), trimesh, json, torchvision",
+        "license": "Not explicitly stated; checkpoint paths reference C:/Users/ianmy/ suggesting Windows-centric deployment; mapanything model may have separate license",
+        "unsupported": "Requires specific map-anything-apache checkpoint format; DINOv2 encoder source directory with hubconf.py; physical localization not connected (explicit warning in result.json); scale/coverage not calibrated; 4-48 frame budget limits coverage"
+      },
+      "sfm_mapping": {
+        "module": "map-anything-apache (MapAnything model, DINOv2-based)",
+        "input": "sampled views → model.infer() → depth_z, camera_poses, intrinsics, mask",
+        "output": "world points, cameras.json, intrinsics, per-view npz (depth_z, mask, conf, pose, intrinsics)",
+        "model_load": "MapAnything.from_pretrained(str(checkpoint_path), local_files_only=True) to DINOv2 source (source='local')",
+        "inference": "model.infer(views, memory_efficient_inference=True, minibatch_size=1, use_amp=args.device==\"cuda\", amp_dtype=\"bf16\", apply_mask=True, mask_edges=True)",
+        "native_os": "cross-platform Python; checkpoint paths default to Windows-style C:/Users/ianmy/.cache/haunt/ but code is cross-platform",
+        "dependencies": "torch, numpy, PIL, mapanything, trimesh, PyAV/av, json, os, sys, time, struct, math, pathlib, subprocess, struct",
+        "license": "mapanything-apache; checkpoint format proprietary/Apache; DINOv2 encoder source: Facebook research (Apache 2.0 typically)",
+        "unsupported": "Physical localization not connected (explicit warning); scale/coverage not calibrated; requires exact checkpoint + encoder-source pairing; 4-48 frame budget may be insufficient for large rooms; CUDA required for real-time inference (CPU fallback much slower)"
+      },
+      "semantic_editing": {
+        "module": "room_materials(document) → GLB material post-processing",
+        "input": "document JSON (GLB exported scene)",
+        "output": "doubleSided: True; KHR_materials_unlit extension; baseColorFactor: [1,1,1,1]; metallicFactor: 0; roughnessFactor: 1; per-primitive material index 0",
+        "native_os": "cross-platform Python (trimesh + json)",
+        "dependencies": "trimesh, json",
+        "license": "trimesh MIT; custom room_materials function: unrestricted within pipeline",
+        "unsupported": "Only handles unlit PBR materials; does not handle SBRP, clearcoat, sheen, or other PBR extensions; hardcoded to captured surface colors (preserves both-side recording)"
+      },
+      "browser_viewing": {
+        "module": "scene.glb + result.json + frames.json + cameras.json → web three.js viewer",
+        "input": "output_dir/scene.glb, output_dir/frames.json, output_dir/cameras.json, output_dir/result.json",
+        "output_format": "scene.glb (binary glTF) three.js viewer; cameras.json convention: OpenCV camera to world; worldToGlb: diag([1,-1,-1,1])",
+        "native_os": "Any OS with browser; scene.glb is portable binary glTF",
+        "dependencies": "three.js (or equivalent glTF viewer); conventions from cameras.json must be followed",
+        "license": "scene.glb output: standard glTF 2.0 format (unrestricted); result.json metadata: pipeline-specific",
+        "unsupported": "No built-in web viewer in the pipeline; user must integrate with chosen web framework; cameras.json OpenCV→world convention may not match all viewers"
+      },
+      "reusable_functions": [
+        "video_frames.py::sample_videos(clips, output_dir, max_frames) → list[dict] with clipId, frameIndex, timestampSeconds, image (PNG path), rotationDegreesCCW",
+        "reconstruct.py::main() → full pipeline orchestrator (argparse, validation, sampling, inference, export)",
+        "reconstruct.py::room_materials(document) → GLB material post-processor",
+        "room_materials GLB output: {materials[].doubleSided, extensions.KHR_materials_unlit, meshes[].primitives[].material}",
+        "result.json: {status, jobId, setId, revision, backend, frameCount, clipCount, vertexCount, faceCount, artifacts.{scene,frames,cameras}, warnings}"
+      ],
+      "input_output_summary": "JSON manifest + video clips → sample_videos → MapAnything inference → world points + cameras + masks → scene.glb (room_materials) + frames.json + cameras.json + result.json",
+      "windows_vs_wsl": "Python code cross-platform; checkpoint paths reference Windows-style C:/Users/ianmy/.cache/haunt/ but code uses Path() and is cross-platform. CUDA preferred for inference; CPU fallback supported. No WSL-specific code paths detected.",
+      "dependencies_summary": "torch (2.9/cuda128 per machine spec), numpy, PIL/Pillow, mapanything, trimesh, PyAV/av, json, struct, math. Hardware: RTX5070Ti16GB / CUDA128. Checkpoint at C:/Users/ianmy/.cache/haunt/map-anything-apache; encoder-source at C:/Users/ianmy/.cache/haunt/dinov2-source.",
+      "disk_summary": "Checkpoint + encoder source: size varies (typically 1-3GB for DINOv2 + mapanything); output per run: scene.glb (~1-5MB), frames.json (~10-50KB), cameras.json (~20-100KB), result.json (~1KB); video clips: variable; frames PNG: variable; total per reconstruction: ~5-50MB plus checkpoint assets.",
+      "commercial_deployment_license": "Not explicitly stated. map-anything-apache checkpoint and DINOv2 encoder source likely have research/academic licenses. Generated GLB/scene output: unrestricted format but depends on source video rights. result.json metadata: pipeline-specific. Explicit warnings in code: 'AI-estimated geometry; scale/coverage not calibrated' and 'Physical localization not connected'."
+    }
+  ],
+  "smallest_real_reusable_route": "phone video → frames (ffmpeg/02_extract_frames.sh or roomsplat.pipeline.extract) → COLMAP sparse/0 (roomsplat.pipeline.poses or video-to-3dgs scripts/03_colmap.sh) → 3DGS training (roomsplat.pipeline.train or Brush ./scripts/08_brush_splat.sh) → .ply → browser viewer (index.html + COOP/COEP server)",
+  "key_entrypoints_summary": [
+    "roomsplat run <video.mp4> → full pipeline (extract → poses → train → export → viewer)",
+    "video-to-3dgs ./run_all.sh → download → frames → COLMAP → Blender import + Brush .ply",
+    "vid2scene python3 -m vid2scene_core.vid2scene → SfM (glomap/colmap/vggt/quest) → Gsplat .ply",
+    "video-to-3dgs-duplicate ./run_all.sh → same as video-to-3dgs (incremental)",
+    "gaussian-interior-editor python3 serve.py → COOP/COEP server + CLIP object labeling",
+    "splat-room-edit scripts/prep_video.sh → COLMAP sparse → Gaussian Grouping train .ply (WSL only)",
+    "ar-horror-reconstruction python3 reconstruct.py → MapAnything inference → scene.glb + metadata"
+  ],
+  "license_commercial_status": "All upstream dependencies have permissive licenses (MIT, Apache-2.0, BSD) allowing commercial reuse of generated content. Source video footage must respect copyright. No GPL or copyleft components found in the core pipeline scripts. Individual third-party models (CLIP, DINOv2, mapanything, MASt3R, gaussian-splatting) have their own licenses noted per repo.",
+  "windows_vs_wsl_status": "roomsplat: native Windows compatible (Python/OpenCV). video-to-3dgs/splat-room-edit/ar-horror-reconstruction: cross-platform Python with varying CUDA dependence. vid2scene: cross-platform Python, WSL/Docker recommended for CUDA steps. gaussian-interior-editor: native Windows. splat-room-edit: WSL-explicit (CUDA 12.8 + gcc-12 required, not native Windows).",
+  "disk_space_estimates": "roomsplat: gs repo ~500MB-1.5GB per scene output ~100MB-1GB. video-to-3dgs: ~25 GB per project (frames+COLMAP+dense+outputs). vid2scene: SfM intermediates ~1-5GB per video; Gsplat .ply ~100MB-500MB. gaussian-interior-editor: CLIP ~600MB; viewer scenes variable. splat-room-edit: build temp ~2-5GB during CUDA ext compilation; SAM2 checkpoint ~2GB. ar-horror-reconstruction: checkpoint+encoder ~1-3GB per run; output ~5-50MB."
+}

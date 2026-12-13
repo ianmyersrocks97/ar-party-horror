@@ -1,0 +1,65 @@
+{
+  "name": "haunt-expansion-20261120",
+  "at": "2026-11-21T03:38:36.912711+00:00",
+  "base": "terra-cycle3",
+  "branch": "master",
+  "baseCommit": "4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76",
+  "contentTests": 162,
+  "files": [
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/app.mjs",
+      "bytes": 24203,
+      "sha256": "ed9668d3d388fa646903d0e6fc988c9a94713a164dd29e73ff9691cf6056326a"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs",
+      "bytes": 2468,
+      "sha256": "d104cef982a9174a2f4b1e3a365c94adaaa9054989d2b00f71ac63fee19e4aac"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.browser.test.cjs",
+      "bytes": 10332,
+      "sha256": "1e9969ce3cbc281e316eee5e5099465799bbc41cc82a75d7c8837310b844c476"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.cjs",
+      "bytes": 4916,
+      "sha256": "07226ffa929abad4ca997b8b9eeea3cb33a092377175f1e0cd15d05963616c97"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.test.cjs",
+      "bytes": 7443,
+      "sha256": "5f3e812dcd1a2d2a334efbfe2de0a4625a7bbece763f43c32a1fde7e09df0204"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/index.html",
+      "bytes": 5067,
+      "sha256": "3a3058a5a051795cf571dcf57277b3644b84f2cac91f5f057e61d8f534c3d391"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs",
+      "bytes": 18860,
+      "sha256": "caa3ba099b0f1c9fc3ebf0f6aff6fec9b5a1486d8479271c40019d5bae35aaa5"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs",
+      "bytes": 13281,
+      "sha256": "43268153cc33538b193210b3a35807831dff8471bf5a8086503b919db524eb60"
+    },
+    {
+      "path": "tools/haunt-dev.cjs",
+      "bytes": 8065,
+      "sha256": "02113d836e6aebaf391dda0e1eb5ce0e7fa13c9967817434fc7d7e6d60b24f8c"
+    },
+    {
+      "path": "tools/haunt-regression.cjs",
+      "bytes": 7743,
+      "sha256": "c3a0ed78fc144d141151964851fcc7ebdde82162ac079aae9571c68da09ffba4"
+    },
+    {
+      "path": "tools/haunt-source.cjs",
+      "bytes": 1775,
+      "sha256": "b530abffa297d4909949b62e494cb8a6b0cd029078165d694d7be51f0521f27d"
+    }
+  ]
+}

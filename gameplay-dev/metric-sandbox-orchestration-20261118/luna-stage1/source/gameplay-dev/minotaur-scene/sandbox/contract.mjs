@@ -1,0 +1,3 @@
+export function contains(box,p){return p.every((n,i)=>n>=box.min[i]&&n<=box.max[i]);}
+export function segmentIntersectsAabb(a,b,box){let lo=0,hi=1;for(let i=0;i<3;i++){const d=b[i]-a[i];if(Math.abs(d)<1e-9){if(a[i]<box.min[i]||a[i]>box.max[i])return false;continue;}let x=(box.min[i]-a[i])/d,y=(box.max[i]-a[i])/d;if(x>y)[x,y]=[y,x];lo=Math.max(lo,x);hi=Math.min(hi,y);if(lo>hi)return false;}return hi>=0&&lo<=1;}
+export function lineOfSight(room,a,b){const blockers=room.occlusionGeometry.filter(box=>segmentIntersectsAabb(a,b,box));return{visible:blockers.length===0,blockers:blockers.map(x=>x.id)};}

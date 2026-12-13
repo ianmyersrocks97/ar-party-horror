@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: full roster search labels nonselectable entries and expands rules only when requested
+ok 1 - full roster search labels nonselectable entries and expands rules only when requested
+  ---
+  duration_ms: 1185.6825
+  type: 'test'
+  ...
+# Subtest: item controls preserve dynamic placements while Chef food healing and Baker ability work in one run
+ok 2 - item controls preserve dynamic placements while Chef food healing and Baker ability work in one run
+  ---
+  duration_ms: 4292.9591
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5802.8946

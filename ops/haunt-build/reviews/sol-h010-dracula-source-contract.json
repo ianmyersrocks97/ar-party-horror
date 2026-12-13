@@ -1,0 +1,193 @@
+{
+  "schema": "haunt-build/sol-h010-dracula-source-contract/1",
+  "at": "2026-11-22T08:04:59.522607+00:00",
+  "workspace": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "9f66ad825ebefaf6e9d3cb397d92e442134805b0"
+  },
+  "reviewer": "Existing authorized Sol, read-only source judgment; no additional model/provider/agent",
+  "verdict": "AUTHOR_ISOLATED_H6_01_MIRROR_BANISH_CONTRIBUTION_SLICE_WITH_EXPLICIT_DRAFT_INTERPRETATION",
+  "baseSelection": {
+    "path": "ops/haunt-build/reviews/sol-next-haunt-source-selection.json",
+    "sha256": "664a4354c3f41eacbe01be5b5cb5c0f7bb39c004dca53ef6804ba166223e93ce"
+  },
+  "sourceEvidence": [
+    {
+      "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "fileSha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "rows": [
+        {
+          "line": 28,
+          "text": "**Status: DRAFT proposal, NOT user-locked.** Built 2026-11-09 from the class file (names + D-numbers verbatim), the C4 starter table (24 items preserved exactly), the rated v2 list, and the haunt-lane counters. All numbers are DRAFT tunables. Final abilities are the user's to lock.",
+          "utf8RowSha256": "a509143cc8b5bf4d037ebcd9ae182d5c923603b757e5f22aa54513c2be721cbf"
+        },
+        {
+          "line": 58,
+          "text": "| D01 | Crucifix | Catholic | Banish — hold up vertical 2s, drive a ghost/demon/spirit out of the room. | 2 | Instant / 30s | 20 | Demon, Ghost Curse / A1, A6 | Demon Lord, vengeful ghost | Canonical D6 Exorcism/Banish | Catholics hold a crucifix up in prayer and exorcism, so holding it up to drive evil out of a room needs no explanation. |",
+          "utf8RowSha256": "bf290675060a0d5e72e26785a1811f68a5fa2f7e7106b94118fef061de20c04e"
+        },
+        {
+          "line": 59,
+          "text": "| D02 | Holy Water | Catholic | Splash purify one anchor, clear a curse on it. | 2 | Instant / 20s | 10 | Demon, Ghost / A6 | Demon, ghost, cursed door | Canonical D1 Blessing Water | Blessed water is sprinkled to bless and cleanse, so splashing it to purify a cursed spot is the same gesture. |",
+          "utf8RowSha256": "1fd430edd5499e2890df1e146d5e60704dc28fa87ac9faf82f17108cf23d4d5c"
+        }
+      ]
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+      "fileSha256": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+      "rows": [
+        {
+          "line": 3,
+          "text": "**Date:** 2026-11-10. **Status: DRAFT — nothing in this file is user-locked unless marked LOCKED with its source.** This file fleshes out the boss-fight lane the user picked as B2-04. It does NOT edit any master file. It is a gap-filling companion to `boss-fights-r3-20261110.md` (R3, 514 lines) and `numbers-economy-fleshed-20261110.md` (B2-01), which were read in full first; where this file proposes a number that replaces or narrows an R3 DRAFT, the R3 reading is quoted and the change is stated — nothing is silently overwritten.",
+          "utf8RowSha256": "bd0e2b2bf52d7c02345e01ea878d054b97fdb16eb43707c47cd7ddcc8af7f284"
+        },
+        {
+          "line": 335,
+          "text": "- **Canonical boss:** M27 hulking werewolf (Lycaon / Fenrir) as the boss form, with M28 mid-transformation werewolf as the traitor player's transforming form, H6-03. Alternates: Dracula count (H6-01, A1 Powerful Roamer), Camazotz bat-vampire (H6-02). **Variant:** (a) one big guy + A10 Transformation layer (the traitor transforms; the pack can turn players).",
+          "utf8RowSha256": "202ea164e067352287669b2f9ade610419da7ed12de142f4880790f003ba2806"
+        },
+        {
+          "line": 336,
+          "text": "- **Behaviour / phases (R3 H6):** Phase 1 — the fastest chase: the werewolf sprints on any loud noise (Noise Dash, M-16: absorbs 3 noise pings, then dashes in a straight line node-to-node, loud ~10m); counterplay is silence + hiding, not outrunning; Fear Glow (M-36): a panicked/low-sanity player glows in AR to the monster — calm down by holding still/hiding; Dread Field (M-01) is largest here. Phase 2 — the turn: the traitor (M28 form) can turn a second player — only if the traitor completes a turn objective (logged); Marked (M-15): the boss watches a player for 5s, they become Marked — take +1 damage if tagged next (DRAFT). The pack grows; the team shrinks. Phase 3 — restraint / the stake: win by restraint — silver-stun (threshold stun, silver is the stun condition, not just damage) → Singing Bowl D72 ring (calm, clears fake noise, +20 Sanity DRAFT) → two teammates hold him (hold-down grapple 1s + hold 3s DRAFT, C4) until the dawn timer ends; if the hold breaks, he rises and the count resets. Alternate win: silver-stake him (3 silver hits while stunned, DRAFT). Dracula variant (H6-01): banish by Crucifix + Holy Water at a mirror anchor, or survive until dawn (timer 20 min DRAFT). Camazotz variant (H6-02): light ritual at the vent — one player holds light on him 3s × 3, while teammates stay silent (any scream resets the count — logged) and hold off bat swarms.",
+          "utf8RowSha256": "3be6f415e83fbcea9f0b31cb4b8f79035c895976d3d37335d3c72d70c8a318ef"
+        },
+        {
+          "line": 338,
+          "text": "- **Arena use:** open floor — the chase needs room, and the hold needs two holders on one body. The dawn timer is the arena's clock (20 min DRAFT for Dracula). The TV room is the hold site when the TV is in the set (the TV shows the dawn timer and the hold count); the vent anchor is the Camazotz ritual site (light ritual at the vent). Silence is the arena rule for H6-02: whisper ~3m / talk ~6m / scream whole house (R3 H6) — a scream resets the light count.",
+          "utf8RowSha256": "31948377d641f97d1ef286285210085baea15bd6d9429d3a699b306b54549faf"
+        },
+        {
+          "line": 341,
+          "text": "- **Teamwork roles (R3 H6, simultaneous):** Silver-stunner (threshold stun with silver) + Calmer (Singing Bowl D72 ring, use/activate 3s default; must land while he is stunned) + Holders ×2 (grapple 1s + hold 3s DRAFT until dawn; grapple = hold on the monster in camera, close, Might check — push back 1 node, costs 10 Health if you fail, DRAFT; only Might 6+ players, once per monster per haunt) + Light-holder (H6-02: 3s × 3) + Silent team (H6-02) + Bride-watchers (H6-01: spot the bride — she moves differently at a mirror; Knowledge helps).",
+          "utf8RowSha256": "6123e432f810368ea6380abff10179c170435d25e339ca4477a226b78eb256b3"
+        },
+        {
+          "line": 342,
+          "text": "- **Solo rule (R3 H6):** possible but really difficult — boss HP 100, restraint is one player + a ward already placed (pre-place the ward in R2 — allowed, logged). H6-02 solo: light holds are 2s × 3. Game must say \"solo: hard\" before the haunt starts.",
+          "utf8RowSha256": "dec5f475f8dba54462cd879f09ccecb04577463e35a04fa636de26d2ef1d5e57"
+        }
+      ]
+    }
+  ],
+  "explicitRequirements": {
+    "haunt": "H6-01 Dracula count/A1 Powerful Roamer; named alternative to H6-03 werewolf and H6-02 Camazotz. Do not import werewolf silver/Bowl/two-holder restraint rules or Camazotz3xlight/scream reset.",
+    "finisher": "L02:336 explicitly says banish by Crucifix + Holy Water at a mirror anchor. Both canonical contributions target the SAME trusted Dracula encounter and SAME real mirror anchor in the same physical room. Merely owning both items is not use.",
+    "D01": {
+      "name": "Crucifix",
+      "sourceLine": 58,
+      "utf8RowSha256": "bf290675060a0d5e72e26785a1811f68a5fa2f7e7106b94118fef061de20c04e",
+      "uses": 2,
+      "sanityCost": 20,
+      "cooldownMs": 30000,
+      "gestureBaseMs": 2000,
+      "operation": "Banish by holding up vertical2s; drive ghost/demon/spirit out of room.",
+      "interpretation": "The effect text supplies2s gesture; Instant/30s means instantaneous resulting effect after that gesture, not a zero-duration cast.20 is Sanity cost, not damage. Source item row is DRAFT; no generic damage or HP-zero kill invented."
+    },
+    "D02": {
+      "name": "Holy Water",
+      "sourceLine": 59,
+      "utf8RowSha256": "1fd430edd5499e2890df1e146d5e60704dc28fa87ac9faf82f17108cf23d4d5c",
+      "uses": 2,
+      "sanityCost": 10,
+      "cooldownMs": 20000,
+      "operation": "Instant splash purifies one anchor, clearing a curse on it.",
+      "interpretation": "Exact H6 contextual water-at-mirror ritual must be supported without requiring an existing typed anchor curse; source finisher does not require one. Preserve current generic clear-active-curse route separately."
+    },
+    "scopeOverride": "D01 generic target genres are ghost/demon/spirit, but the explicit H6-01 combo authorizes the Dracula-specific contextual contribution. This does not globally broaden D01 to all vampires, arbitrary bosses or any monster room.",
+    "party": "No source says two distinct ritual users or all living players must hold/present at mirror for H6-01. Same actor can carry/use both; cooperative different actors also possible. Only active item users need normal living/connected eligibility and validated local anchor context; do not require downed teammates to act or erase them from party. No Queen door holder/circle/light/witness quorum transplanted.",
+    "solo": "L02:342 says solo hard and declaration before haunt. This supports one-person banish adaptation without inventing a second actor. Full solo encounter pressure/traitor/bride/AI is outside bounded slice.",
+    "alternative": "Survive until dawn,20min DRAFT explicitly appears at L02:336 and338. It is not a missing numeric duration. No survival branch is authored in this batch; timer start milestone/pause/failure/survivor quorum must be documented and actually consumed before public claim.",
+    "sourceStatus": "Master28 and L02:3 mark DRAFT proposals unless separately locked; preserve base item row numbers and proposed ritual. Neither D01 nor D02 is listed as a genuine guess by the Part1 guess list; do not copy D56 GENUINE_GUESS label."
+  },
+  "preciseAmbiguities": [
+    {
+      "id": "H010-ORDER-CURRENCY",
+      "sourceOmission": "The plus sign does not specify water-before-cross, cross-before-water, simultaneous overlap, receipt expiration, mandatory continued holding after a completed cast, or an extra sequence between them.",
+      "consequence": "Do not invent a ward lifetime, hardcoded cast-to-splash window, five-second channel or mandatory two people. This is not automatically a SPEC_BLOCKED entire finisher. An explicit conservative DEV interpretation can be authored and reviewed.",
+      "recommendedV1Decision": "Treat both as successfully completed contributions within ONE explicit server-owned ritual instance tied to encounter/phase/mirror. Accept either order, consume each item only on its valid source-defined completed use, and complete once when both exist. No time TTL; current ritual identity and explicit interruption/reset are the boundary. State this as a DEV composition decision, not a verbatim source order rule.",
+      "remainingChoice": "A stricter live-cross-while-splash reading is also possible; if selected instead, document it before authoring and test its overlap. Do not silently switch interpretations or claim both are source-locked."
+    },
+    {
+      "id": "H010-CANCELED-USE-PAYMENT",
+      "sourceOmission": "D01 row does not specify debit/refund moment for a canceled partial2s gesture.",
+      "recommendedV1Decision": "Begin/renew prepares a potential cast; successful validated completion commits one D01 use/20Sanity/30sCD once. Interrupted/invalid pre-completion cast consumes0. A successful D02 splash is already a paid completed contribution and is not refunded by later ritual cancellation. This is an explicit transaction policy, not a new source channel or refund ability."
+    },
+    {
+      "id": "H010-WATER-ALIASES",
+      "sourceOmission": "H6-01 names Holy Water; other rows mark D19/D23 canonical reskins.",
+      "recommendedV1Decision": "Implement D02 only for this first declared slice. A later canonical-effect provider can admit source-verified Holy Water reskins explicitly; do not accept any object labelled water or arbitrary sourceId. D02-only is scoped alias coverage, not proof every source-equivalent counter is integrated."
+    },
+    {
+      "id": "H010-MIRROR-BINDING",
+      "sourceOmission": "Current seven named nodes do not themselves establish a physical mirror.",
+      "recommendedV1Decision": "Root owns explicit validated DEV mirror fixture binding, e.g. one chosen anchor with mirror-type metadata and position in each existing physical room. Binding is a simulation mapping, not a physical scan claim. Both contributions must use that exact anchor/room, not merely same nodeRole name in different rooms."
+    }
+  ],
+  "minimalAuthorAPI": {
+    "futureOwnedFiles": [
+      "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.json",
+      "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.test.cjs",
+      "ops/haunt-build/dracula-mirror-lane.json"
+    ],
+    "sharedWrites": "None during isolated author batch. Root later owns D01 catalog/placement/runtime/routes/UI/checkpoint integration after independent review.",
+    "shape": [
+      "setup(rt, trustedEncounterFixture) validates exact H6-01 runtime, living connected actor roster, immutable encounter/ritual identity and canonical same-room mirror. It creates no earned campaign progress.",
+      "prepareHolyWater(rt,{actorId,itemId,mirrorId}) -> opaque plan; commitHolyWater(rt,plan) performs exact D02 stock/cost/CD and stores typed completed contribution bound to runtime,stateID,generation,room revision,phase,DraculaID,ritualID,anchor and source item. It owns full transaction; generic World.use must not precharge.",
+      "beginCrucifix/observeCrucifix/confirmCrucifix use native held-input identity and renewals, authoritative mirror location and2s vertical-gesture DEV proxy. Commit exact D01 costs only once on valid completion. If ordinary source-authorized use-speed modifiers are supported, identify their shared item-use hook and test them explicitly; never borrow Queen5s or objective-duration rules automatically.",
+      "Pure readiness/snapshot functions never consume, establish contribution or create a receipt. Opaque capabilities live in WeakMaps and JSON/public fields never create authority.",
+      "finishIfReady validates both contributions for same explicit live ritual; commits DRACULA_MIRROR_BANISHED once plus retry/outcome ledger BEFORE fallible callbacks/events/snapshot. Shared target typed identity is required, not item name/target label/boolean success.",
+      "Every external clock/provider callback is followed by validation of primitive IDs/generation/room revision/phase, exact actor/item/status/hold/ritual references, full scenario/fixture/anchor fields, source resources and writability BEFORE debit. Revalidate again before publishing outcome; do not compare mutable aliases and discover invalidity only after paying.",
+      "Reset/STOP/scenario/phase/encounter/room replacement revokes pending cast/plans/ritual authority; no completed item charge refunded. Reconnect cannot recreate held inputs or duplicate paid contributions. Dropping a paid item does not retroactively refund its completed action; any additional live-holding requirement belongs to the explicit chosen composition policy."
+    ],
+    "proposedTyping": "Contributions contain exact canonical source kind D01_VERTICAL_BANISH or D02_HOLY_WATER_PURIFY, producer command/event identity and encounter/mirror identity. Root internal trusted producers mint these; client payloads cannot forge their source. A live Dracula target and validated mirror provider are dependencies to implement, not absent source requirements.",
+    "outcomeLimit": "Persist only bounded vent-equivalent mirror-banish slice outcome. Do not automatically call finishDebrief, award XP/coins/crime ties, claim full H6-01/R1/R2, or emit fake phase completion. Future real R3 reporter may consume outcome only after its full source contract is met."
+  },
+  "existingHooksObserved": {
+    "WardD02": "ward-items.json sourceLine59 is executable cleanse_anchor_curse; ward-items.cjs:116 rejects anchor with no active curse. A separate exact Dracula contextual target adapter is needed, as Queen has a separate paid route. Do not disable existing no-curse rejection for generic item use.",
+    "Mirror": "Existing H4/H9 named mirror-role holds and explicit room fixture approach are reusable mechanics; no current runtime H6-01 scenario or Dracula target exists.",
+    "PaymentAndHolds": "Runtime native begin/renew/release/cancel/tick/retry infrastructure is available. Queen callback repair is actively changing runtime, so observations are point-in-time architecture only, not stable test/acceptance evidence. Reuse repaired boundary pattern after acceptance.",
+    "Checkpoint": "Current strict source/rules hash/stock/retry validators can be extended later; no D01 catalog entry or new serializer should be added by this source review."
+  },
+  "testMatrix": {
+    "positive": [
+      "Both actual room fixtures; one actor uses D02 then completes2s D01, exact30totalSanity split10+20, each stock2?1 and its own20s/30sCD.",
+      "Reverse contribution order and different cooperative users under documented order-agnostic DEV policy; same encounter/mirror outcome once.",
+      "Exact1999/2000ms completion with fresh valid held lease; ordinary advancing clocks succeed without literal clock equality.",
+      "Valid absent-curse contextual D02 completes purify contribution; existing generic World clear-curse behavior unchanged.",
+      "Lost-response event/snapshot failure and exact command retry, save/restore outcome/stock and STOP/new ritual boundaries preserve no double payment."
+    ],
+    "negative": [
+      "D01 ownership alone, incomplete/invalid/interrupted2s gesture or D02 alone never banishes.",
+      "Different encounter, mirror, physical room, phase, stale ritual or alias conflict cannot combine; no copied/forged/serialized receipt.",
+      "Wrong item/source/actor/target, insufficient cost, exhausted stock/CD, downed/disconnected user, movement/damage/release/stale input reject with no invalid precommit charge.",
+      "Provider/clock/reset callbacks mutate generation,stateID,room revision pair, scenario/schema/branch/roles/outcome writability or replace actors/items/contexts: no stale debit, outcome or ledger; authoritative caller changes not undone.",
+      "Same actor two water copies or repeated D01 never substitute missing other source; repeated exact receipt cannot charge/complete twice.",
+      "Checkpoint cannot restore opaque cast authority or held inputs; reconnect cannot re-credit paid action. Raw ritual/receipts omitted for peers/anonymous/stale epoch; no private paid-event leak.",
+      "HP damage, silver hits, D72, light, Queen5s/door hold, arbitrary client success or20-minute fixture clock cannot satisfy this banish route."
+    ]
+  },
+  "consumerIntegrationMustProve": [
+    "Actual D01 item definition/owned placements and physical-input DEV vertical2s consumer; source clause not merely module helper.",
+    "Actual D02 contextual mirror use routes to ritual full payment once without also invoking generic Ward.use or requiring/clearing unrelated anchor/player curse.",
+    "Actual run selection/start creates authoritative exact H6-01 Dracula/mirror fixture before any item use; same-target identity persists across contribution path.",
+    "Native action interruption, root retry ledger at commit, current-epoch HTTP privacy, source words/partial scope UI and save/reload/STOP on real public command path in both rooms.",
+    "Source and dependency hashes stable for execution, independent module/consumer checks and actual emulated phone evidence; no broad acceptance from this read-only contract."
+  ],
+  "observedHashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-items.json": "4e527c08a681d73321bb87d794c58846d986fc24b08d216ad4e7638e24aff3fb",
+    "gameplay-dev/minotaur-scene/sandbox/content/ward-items.cjs": "219509a8fa305ca0db52906195c197e5c7a97ec13105df16d42d5606a67162da",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "8e22eeebccee8f0469ad66465c405cbac43de8c0a883121b1f5c91184e0c03b7",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "71fd830f5cc0a79332047c8a59c43cd685da09d9879b531d51731ba12e637901",
+    "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e"
+  },
+  "verification": "Read source bytes and current narrow hooks only. No tests, global source watch, runtime experiments, code/catalog/queue changes, browser/server, services or commits performed.",
+  "limits": [
+    "All new APIs/file names are proposed isolated contract, not implemented current consumers.",
+    "No invented ward duration, order window, simultaneous headcount, full phase reporter, XP or full-haunt win.",
+    "No Grok/SYSTEM_VERIFIED/full-roster/physical AR acceptance.",
+    "Queen v2 repair remains a separate future independent retest."
+  ]
+}

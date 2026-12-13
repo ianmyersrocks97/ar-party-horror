@@ -1,0 +1,274 @@
+TAP version 13
+# Subtest: P51 canonical UTF-8 row, exact hash, user-locked status, and tier availability remain explicit
+ok 1 - P51 canonical UTF-8 row, exact hash, user-locked status, and tier availability remain explicit
+  ---
+  duration_ms: 3.0656
+  type: 'test'
+  ...
+# Subtest: accepted R1 completion atomically applies exact T1 pulse to every connected party player in the physical room
+ok 2 - accepted R1 completion atomically applies exact T1 pulse to every connected party player in the physical room
+  ---
+  duration_ms: 10.6258
+  type: 'test'
+  ...
+# Subtest: two source Therapists each contribute their tier pulse, sequentially capped at 100
+ok 3 - two source Therapists each contribute their tier pulse, sequentially capped at 100
+  ---
+  duration_ms: 1.07
+  type: 'test'
+  ...
+# Subtest: T2 restores exactly 20 at the second accepted breather; same room spans anchor roles
+ok 4 - T2 restores exactly 20 at the second accepted breather; same room spans anchor roles
+  ---
+  duration_ms: 1.5357
+  type: 'test'
+  ...
+# Subtest: same-run phase progression produces distinct once-per-entry budgets, while restored entry cannot be replayed
+ok 5 - same-run phase progression produces distinct once-per-entry budgets, while restored entry cannot be replayed
+  ---
+  duration_ms: 2.1434
+  type: 'test'
+  ...
+# Subtest: campaign report requires an opaque registered source reporter and a passed real predicate
+ok 6 - campaign report requires an opaque registered source reporter and a passed real predicate
+  ---
+  duration_ms: 0.528
+  type: 'test'
+  ...
+# Subtest: R1/R2 entry only: no heal on PREP, breather exit, R3, DEV_FINALE, STOP, or late manual callback
+ok 7 - R1/R2 entry only: no heal on PREP, breather exit, R3, DEV_FINALE, STOP, or late manual callback
+  ---
+  duration_ms: 1.3879
+  type: 'test'
+  ...
+# Subtest: ordinary forward clock between plan and commit is allowed; rollback and unsafe samples reject before mutation
+ok 8 - ordinary forward clock between plan and commit is allowed; rollback and unsafe samples reject before mutation
+  ---
+  duration_ms: 1.3278
+  type: 'test'
+  ...
+# Subtest: state, campaign, room, participant presence, class, tier, or Sanity mutation invalidates an opaque plan without pulse
+ok 9 - state, campaign, room, participant presence, class, tier, or Sanity mutation invalidates an opaque plan without pulse
+  ---
+  duration_ms: 1.6839
+  type: 'test'
+  ...
+# Subtest: reset revokes plans, forged/foreign/replayed plans fail, and a retry cannot apply twice
+ok 10 - reset revokes plans, forged/foreign/replayed plans fail, and a retry cannot apply twice
+  ---
+  duration_ms: 1.1366
+  type: 'test'
+  ...
+# Subtest: cleanup preserves same-run budgets; only an explicit new PREP run can reset their ledger
+ok 11 - cleanup preserves same-run budgets; only an explicit new PREP run can reset their ledger
+  ---
+  duration_ms: 0.6046
+  type: 'test'
+  ...
+# Subtest: readonly campaign or recipient fields reject before any partial campaign/health/sanity change
+ok 12 - readonly campaign or recipient fields reject before any partial campaign/health/sanity change
+  ---
+  duration_ms: 0.8848
+  type: 'test'
+  ...
+# Subtest: checkpoint validation is pure, run/definition bound, and snapshot exposes only own source receipts
+ok 13 - checkpoint validation is pure, run/definition bound, and snapshot exposes only own source receipts
+  ---
+  duration_ms: 1.0959
+  type: 'test'
+  ...
+# Subtest: extensions.campaign is supported as an authoritative attachment and conflicting aliases fail closed
+ok 14 - extensions.campaign is supported as an authoritative attachment and conflicting aliases fail closed
+  ---
+  duration_ms: 0.5922
+  type: 'test'
+  ...
+# Subtest: reporter, clock and equal-clone replacements cannot detach campaign, roster, room or ledger authority
+ok 15 - reporter, clock and equal-clone replacements cannot detach campaign, roster, room or ledger authority
+  ---
+  duration_ms: 1.1307
+  type: 'test'
+  ...
+# Subtest: all runtime and participant room aliases agree before the room pulse
+ok 16 - all runtime and participant room aliases agree before the room pulse
+  ---
+  duration_ms: 0.7328
+  type: 'test'
+  ...
+# Subtest: single authoritative campaign attachment is required even when both aliases point to the same object
+ok 17 - single authoritative campaign attachment is required even when both aliases point to the same object
+  ---
+  duration_ms: 0.1616
+  type: 'test'
+  ...
+# Subtest: checkpoint receipts require campaign-party source and recipient IDs
+ok 18 - checkpoint receipts require campaign-party source and recipient IDs
+  ---
+  duration_ms: 1.1894
+  type: 'test'
+  ...
+# Subtest: zero-source accepted breather has a durable processed marker; deleting it fails closed
+ok 19 - zero-source accepted breather has a durable processed marker; deleting it fails closed
+  ---
+  duration_ms: 0.5905
+  type: 'test'
+  ...
+# Subtest: no timers, status cleanup, cost, uses, or health changes are invented
+ok 20 - no timers, status cleanup, cost, uses, or health changes are invented
+  ---
+  duration_ms: 0.6009
+  type: 'test'
+  ...
+# Subtest: checkpoint rejects receipt room drift while retaining valid historical room receipts
+ok 21 - checkpoint rejects receipt room drift while retaining valid historical room receipts
+  ---
+  duration_ms: 0.5864
+  type: 'test'
+  ...
+# Subtest: checkpoint requires identical frozen recipients for every source pulse in one entry
+ok 22 - checkpoint requires identical frozen recipients for every source pulse in one entry
+  ---
+  duration_ms: 0.8838
+  type: 'test'
+  ...
+# Subtest: checkpoint requires source-order Sanity pulses to form one capped sequence
+ok 23 - checkpoint requires source-order Sanity pulses to form one capped sequence
+  ---
+  duration_ms: 0.7167
+  type: 'test'
+  ...
+# Subtest: trusted accepted source heals downed source and party once only
+ok 24 - trusted accepted source heals downed source and party once only
+  ---
+  duration_ms: 13.9466
+  type: 'test'
+  ...
+# Subtest: equal-clone participant replacement after prepare revokes plan
+ok 25 - equal-clone participant replacement after prepare revokes plan
+  ---
+  duration_ms: 1.3293
+  type: 'test'
+  ...
+# Subtest: equal-clone participant replacement within reporter revokes preparation
+ok 26 - equal-clone participant replacement within reporter revokes preparation
+  ---
+  duration_ms: 0.6894
+  type: 'test'
+  ...
+# Subtest: reset inside reporter revokes authority even when serialized state unchanged
+ok 27 - reset inside reporter revokes authority even when serialized state unchanged
+  ---
+  duration_ms: 0.8282
+  type: 'test'
+  ...
+# Subtest: equal-clone room replacement after prepare revokes plan
+ok 28 - equal-clone room replacement after prepare revokes plan
+  ---
+  duration_ms: 0.7691
+  type: 'test'
+  ...
+# Subtest: conflicting runtime room object cannot receive local pulse
+ok 29 - conflicting runtime room object cannot receive local pulse
+  ---
+  duration_ms: 0.3791
+  type: 'test'
+  ...
+# Subtest: dual campaign aliases cannot commit divergent campaign pointers
+ok 30 - dual campaign aliases cannot commit divergent campaign pointers
+  ---
+  duration_ms: 0.2313
+  type: 'test'
+  ...
+# Subtest: forged checkpoint source and recipient outside trusted campaign party rejected
+ok 31 - forged checkpoint source and recipient outside trusted campaign party rejected
+  ---
+  duration_ms: 1.6698
+  type: 'test'
+  ...
+# Subtest: nonwritable recipient is rejected without any change
+ok 32 - nonwritable recipient is rejected without any change
+  ---
+  duration_ms: 1.3737
+  type: 'test'
+  ...
+# Subtest: clock callback state replacement cannot split campaign and healing
+ok 33 - clock callback state replacement cannot split campaign and healing
+  ---
+  duration_ms: 0.6867
+  type: 'test'
+  ...
+# Subtest: forged checkpoint nonparty recipient rejected independently
+ok 34 - forged checkpoint nonparty recipient rejected independently
+  ---
+  duration_ms: 0.6825
+  type: 'test'
+  ...
+# Subtest: reset during reporter actually allows old transition commit
+ok 35 - reset during reporter actually allows old transition commit
+  ---
+  duration_ms: 0.4395
+  type: 'test'
+  ...
+# Subtest: restored active breather without any ledger cannot be validated as complete
+ok 36 - restored active breather without any ledger cannot be validated as complete
+  ---
+  duration_ms: 0.781
+  type: 'test'
+  ...
+# Subtest: canonical source text matches locked UTF8 row exactly
+ok 37 - canonical source text matches locked UTF8 row exactly
+  ---
+  duration_ms: 1.4627
+  type: 'test'
+  ...
+# Subtest: zero-therapist breather remains valid after checkpoint and phase progression
+ok 38 - zero-therapist breather remains valid after checkpoint and phase progression
+  ---
+  duration_ms: 12.4851
+  type: 'test'
+  ...
+# Subtest: two downed therapists and same-room recipients receive exact additive capped pulses
+ok 39 - two downed therapists and same-room recipients receive exact additive capped pulses
+  ---
+  duration_ms: 1.7316
+  type: 'test'
+  ...
+# Subtest: same-run checkpoint preserves entry across phase and second breather
+ok 40 - same-run checkpoint preserves entry across phase and second breather
+  ---
+  duration_ms: 1.6354
+  type: 'test'
+  ...
+# Subtest: nonparty present therapist never becomes a pulse source
+ok 41 - nonparty present therapist never becomes a pulse source
+  ---
+  duration_ms: 0.6912
+  type: 'test'
+  ...
+# Subtest: checkpoint receipt room must agree with its accepted breather marker
+ok 42 - checkpoint receipt room must agree with its accepted breather marker
+  ---
+  duration_ms: 0.768
+  type: 'test'
+  ...
+# Subtest: checkpoint simultaneous therapist pulses retain identical room recipient snapshot
+ok 43 - checkpoint simultaneous therapist pulses retain identical room recipient snapshot
+  ---
+  duration_ms: 0.994
+  type: 'test'
+  ...
+# Subtest: checkpoint simultaneous therapist pulses have coherent sequential Sanity values
+ok 44 - checkpoint simultaneous therapist pulses have coherent sequential Sanity values
+  ---
+  duration_ms: 0.7271
+  type: 'test'
+  ...
+1..44
+# tests 44
+# suites 0
+# pass 44
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 406.1972

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "AUTO-f9f9c385780dbe31e2d3",
+    "revision": "257473055517e40c6eba802010cd02fdda0e7255361e55b5be924443a57580c8",
+    "contract": "haunt-build/1",
+    "stream": "P010faith",
+    "entries": "[\"profession:profession-91\",\"tier:profession-91:1\",\"tier:profession-91:2\",\"tier:profession-91:3\"]",
+    "deps": "[]",
+    "owned_paths": "[\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs\",\"ops/haunt-build/profession-faith-leader-lane.json\",\"ops/haunt-build/reviews/luna-faith-leader-author.json\",\"ops/haunt-build/reviews/root-p010-runtime-20261128.json\"]",
+    "state": "REVIEW",
+    "reason": "Gated repaired server candidate committed ef0fc21f8d44f3f9545f5771043e9d40a48eff46;99 focused and998 stable server tests pass. Fresh Sol residual recheck active; no Grok/whole-P91/public activation.",
+    "owner": null,
+    "lease_until": null,
+    "attempts": 6,
+    "evidence": "[\"ops/haunt-build/reviews/root-p010-runtime-repair-20261128.json\",\"ops/haunt-build/test_runs/p010-root-repair-20261128/commit-result.json\",\"ops/haunt-build/test_runs/p010-root-repair-20261128/server-regression-v2-result.json\"]",
+    "updated": 1795912677.930761
+  },
+  {
+    "id": "H-011-pharaoh-fire-contact",
+    "revision": "6f04f174942e47edd6aa656ffdc593b4edf026faeb70c3b97b82874be64b328b",
+    "contract": "haunt-build/1",
+    "stream": "H011fire",
+    "entries": "[\"finale:H8-02\"]",
+    "deps": "[]",
+    "owned_paths": "[\"gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.json\",\"gameplay-dev/minotaur-scene/sandbox/content/pharaoh-fire-contact.test.cjs\",\"ops/haunt-build/reviews/luna-pharaoh-fire-contact-author.json\"]",
+    "state": "IMPLEMENTING",
+    "reason": "Dispatch Luna to four exclusive new paths from exact Sol contract. No shared runtime modifications.",
+    "owner": "luna:H011-fire-20261128",
+    "lease_until": 1795914477.939814,
+    "attempts": 1,
+    "evidence": "[]",
+    "updated": 1795912677.939814
+  },
+  {
+    "id": "I-011-monster-control",
+    "revision": "b6f6d5e2192ce0b987e110a03c4fe2002c7c86b2b27547cffd95b2f03872f4da",
+    "contract": "haunt-build/1",
+    "stream": "I011control",
+    "entries": "[\"item_rule:D213\",\"item_rule:D227\"]",
+    "deps": "[]",
+    "owned_paths": "[\"gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.json\",\"gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs\",\"ops/haunt-build/reviews/luna-monster-control-author.json\"]",
+    "state": "REVIEW",
+    "reason": "Actual T3 Luna completion delivered and executedModel gpt-6-luna verified; three owned file hashes match author report, root reran11/11. Independent Sol source review next; Grok ENV_BLOCKED; no source promotion or consumers.",
+    "owner": null,
+    "lease_until": null,
+    "attempts": 2,
+    "evidence": "[\"ops/haunt-build/reviews/luna-monster-control-author.json\",\"ops/haunt-build/test_runs/roster-resume-20261128/completed-workers.json\",\"ops/haunt-build/test_runs/roster-resume-20261128/i011-root-check.tap\"]",
+    "updated": 1795911088.702458
+  }
+]

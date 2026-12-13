@@ -1,0 +1,30 @@
+{
+  "at": "2026-11-22T08:01:27.188240+00:00",
+  "head": "9f66ad825ebefaf6e9d3cb397d92e442134805b0",
+  "files": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.cjs": "c76c453484f3d8a7ebdc3b77cc63680c9f67a9aabde5166803b5ed55b76eccce",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.json": "8889c5972a09448d0adfb007731dddecc621bff83df8a4fc3920b93cdf932685",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.test.cjs": "de1d9ca5fb45dcad8bfc60d7fb533cc070e670b49fa393ee0ec8619329498a7b",
+    "ops/haunt-build/profession-therapist-lane.json": "73e939f1d4fcd0db1c19f76e2c2e23982a143eb36e9e17ee53035042259b88b1",
+    "ops/haunt-build/reviews/luna-therapist-repair.json": "01e786e0c166950b000c6a76363e2c8221958bf02a373d63441ac84a66025728",
+    "ops/haunt-build/reviews/terra-therapist-retest-probe.cjs": "8fbd5f76506c3fb01866e44a1ac058a09e6c9d9fe829931b586f7aed958d9582",
+    "ops/haunt-build/reviews/terra-therapist-retest.json": "4147097cdc5c98c32bb6d314ce95332362bc90d0c98a24bd858a43357b3accbe",
+    "ops/haunt-build/test_runs/therapist-independent-retest/run-02.tap": "2c848928256aea2e36465c025667315188eff5710350140b6e5ae4396504a379"
+  },
+  "queueBefore": {
+    "id": "P-009-therapist",
+    "revision": "c3b3bbf00de751e8152c6b691441ef0d40cba4718805f5a68ca160c5baec2dfc",
+    "contract": "haunt-build/1",
+    "stream": "P009therapist",
+    "entries": "[\"profession:profession-51\",\"tier:profession-51:1\",\"tier:profession-51:2\",\"tier:profession-51:3\"]",
+    "deps": "[]",
+    "owned_paths": "[\"gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.json\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.test.cjs\",\"ops/haunt-build/profession-therapist-lane.json\",\"ops/haunt-build/reviews/luna-therapist-repair.json\"]",
+    "state": "CLAIMED",
+    "reason": "Repair exact eight independent Therapist findings; no shared consumer edits.",
+    "owner": "Luna:P009-repair",
+    "lease_until": 1795335198.8473377,
+    "attempts": 2,
+    "evidence": "[]",
+    "updated": 1795333398.8473377
+  }
+}

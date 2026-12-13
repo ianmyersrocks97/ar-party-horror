@@ -1,0 +1,96 @@
+{
+  "matched": 15,
+  "changed": [],
+  "files": [
+    {
+      "path": "gameplay-dev/minotaur-scene/server.cjs",
+      "expected": "aba4ae4ba08b42580256632afd8c329936f169dafe2bdce87c343edb6681268a",
+      "actual": "aba4ae4ba08b42580256632afd8c329936f169dafe2bdce87c343edb6681268a",
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/index.html",
+      "expected": "4d67b2f4ad67cf12f2a43d5e4e29a2d1b6a9ad1b59669bf8b353419fc5cf812a",
+      "actual": "4d67b2f4ad67cf12f2a43d5e4e29a2d1b6a9ad1b59669bf8b353419fc5cf812a",
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/PREPARED.md",
+      "expected": "63e6885c4e70bce04b46e3f89986191c8c04b94f2372acbe6fb1e900926e0c95",
+      "actual": "63e6885c4e70bce04b46e3f89986191c8c04b94f2372acbe6fb1e900926e0c95",
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/app.mjs",
+      "expected": "a4fed6230d0bb1ba66e998353e5f0cd5652c9a2acf52a364e1c9f8a70e9afbc3",
+      "actual": "a4fed6230d0bb1ba66e998353e5f0cd5652c9a2acf52a364e1c9f8a70e9afbc3",
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/browser.test.cjs",
+      "expected": "6dc7ce9a9d7bda3f3ffb16f04ea24da8f917279c9ea31ec7f04c9df31842f393",
+      "actual": "6dc7ce9a9d7bda3f3ffb16f04ea24da8f917279c9ea31ec7f04c9df31842f393",
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs",
+      "expected": "5c58787a0bd2410ebd818979dfc0524d1bbca47df1ed688264d05d6b237e371d",
+      "actual": "5c58787a0bd2410ebd818979dfc0524d1bbca47df1ed688264d05d6b237e371d",
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs",
+      "expected": "1837057a45fe1b369ef8792d302001c0584c91b72cd7390a2695076167909aef",
+      "actual": "1837057a45fe1b369ef8792d302001c0584c91b72cd7390a2695076167909aef",
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/index.html",
+      "expected": "03d2cadd697559d8048d76aa487a4aa570a532087f3cb5ae5c469b20e7aacd5d",
+      "actual": "03d2cadd697559d8048d76aa487a4aa570a532087f3cb5ae5c469b20e7aacd5d",
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/repair.test.cjs",
+      "expected": "f9d143fea6f8c1c63c72e8e85d690def7b654f37626c07a47255492a1f44a8ce",
+      "actual": "f9d143fea6f8c1c63c72e8e85d690def7b654f37626c07a47255492a1f44a8ce",
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs",
+      "expected": "065117b893f431af082f4653dbe8b2a166755f17e86427e1659328f92b1329a9",
+      "actual": "065117b893f431af082f4653dbe8b2a166755f17e86427e1659328f92b1329a9",
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs",
+      "expected": "30086ccc3d7ae7ce750ce0d6007247c71550c12965c5f8b4c4c437e8a01ac836",
+      "actual": "30086ccc3d7ae7ce750ce0d6007247c71550c12965c5f8b4c4c437e8a01ac836",
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs",
+      "expected": "fd313cf6aeed5b2725e417ff9e48b56702d153d58bfb380a8f291e254cf7be55",
+      "actual": "fd313cf6aeed5b2725e417ff9e48b56702d153d58bfb380a8f291e254cf7be55",
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs",
+      "expected": "978ffa8626a1178196d42285c9ce632274161baa7a5a4bbe24b663526bc4415e",
+      "actual": "978ffa8626a1178196d42285c9ce632274161baa7a5a4bbe24b663526bc4415e",
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs",
+      "expected": "af418e95b28e297c0efc2d03a8af3cb0916fea34680a99bbc8882ef41328643f",
+      "actual": "af418e95b28e297c0efc2d03a8af3cb0916fea34680a99bbc8882ef41328643f",
+      "match": true
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/style.css",
+      "expected": "0b5f821ace6358fa752a09524226fd6ec607f0b524112f24426f9e30b01e5b82",
+      "actual": "0b5f821ace6358fa752a09524226fd6ec607f0b524112f24426f9e30b01e5b82",
+      "match": true
+    }
+  ]
+}

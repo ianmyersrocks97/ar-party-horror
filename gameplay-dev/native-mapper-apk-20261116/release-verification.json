@@ -1,0 +1,60 @@
+{
+  "pass_": true,
+  "release": {
+    "schema": "release-metadata/v1",
+    "name": "Haunt Room Mapper",
+    "filename": "haunt-v5.apk",
+    "bytes": 71260901,
+    "sha256": "f4ba347bdbc8c5f110e2bf35081ba060f84f8ed7dafb3610737728efa8f5adf0",
+    "package": "com.horror.party.test",
+    "versionCode": 5,
+    "versionName": "5",
+    "minSdk": 24,
+    "targetSdk": 34,
+    "abi": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "buildType": "development-apk",
+    "permissions": [
+      "android.permission.INTERNET",
+      "android.permission.CAMERA",
+      "android.permission.READ_EXTERNAL_STORAGE",
+      "android.permission.WRITE_EXTERNAL_STORAGE"
+    ],
+    "signingCertificateSha256": "8cd664e6f34dbb8bf0560552a40f2eab661ea65c497a9ee970810acaeaefa753",
+    "capabilities": {
+      "phoneVideoRecording": true,
+      "videoLibrarySelection": true,
+      "pcLocalMapReconstruction": true,
+      "native3DMapViewer": true,
+      "glbDownloadAndShare": true,
+      "manualAnchorsRequired": false,
+      "physicalRoomQualificationComplete": false
+    },
+    "verification": {
+      "nativeUnityFlow": true,
+      "publicExampleVideo": true,
+      "androidPickerDeviceVerified": false
+    },
+    "canonicalDownloadUrl": "https://mominc.online/download/haunt/haunt-v5.apk",
+    "releaseUrl": "https://mominc.online/download/haunt/release.json"
+  },
+  "sourceSha256": {
+    "phone\\Assets\\Scripts\\Runtime\\RoomMapperBootstrap.cs": "b20b983e829513e8386310a338465e3c680c187387c1f213f2857f73cf6a53a0",
+    "phone\\Assets\\Scripts\\Runtime\\RoomMapperFlow.cs": "a368bb3cdef7e07239b3bc728bc13f2f1d8a7f04ca0de1d1361a2cef954cd11e",
+    "phone\\Assets\\Scripts\\Runtime\\RoomMapViewer.cs": "61ac2564a3df92cd4e9dbc173bd10d8ce9fbb2657ccc18be0389cbf73f17c1ce"
+  },
+  "nativeFlow": {
+    "scope": "Unity Editor native flow with actual PC GPU reconstruction and official example MP4; Android picker/device not verified",
+    "androidPickerVerified": false,
+    "connected": true,
+    "downloadBytes": 87231864,
+    "nativeMeshCount": 12,
+    "nativeVertexCount": 2217350,
+    "visibleMapPixels": 19002,
+    "pass": true
+  },
+  "sourceBase": "4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76",
+  "dirty": true
+}

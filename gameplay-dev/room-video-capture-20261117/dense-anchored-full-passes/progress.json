@@ -1,0 +1,1936 @@
+{
+  "completedViews": 172,
+  "totalViews": 172,
+  "batches": [
+    {
+      "start": 0,
+      "end": 8,
+      "predictedCameraDiagnostic": "Conditioned cameras disagree: scale=2.5212953218130654, centerError=0.05630507222168673, rotationDegrees=0.2948278065134786",
+      "cameraSource": "exact COLMAP camera poses and preprocessed intrinsics",
+      "calibration": [
+        {
+          "viewIndex": 0,
+          "anchors": 281,
+          "depthScale": 2.835623350591683,
+          "medianRelativeAnchorResidual": 0.008614028551643928
+        },
+        {
+          "viewIndex": 1,
+          "anchors": 376,
+          "depthScale": 2.727863662072008,
+          "medianRelativeAnchorResidual": 0.005738205273584224
+        },
+        {
+          "viewIndex": 2,
+          "anchors": 503,
+          "depthScale": 2.721878149722929,
+          "medianRelativeAnchorResidual": 0.0054045746620722986
+        },
+        {
+          "viewIndex": 3,
+          "anchors": 487,
+          "depthScale": 2.721735627874202,
+          "medianRelativeAnchorResidual": 0.005779334713126004
+        },
+        {
+          "viewIndex": 4,
+          "anchors": 622,
+          "depthScale": 2.7173812708937195,
+          "medianRelativeAnchorResidual": 0.005978775590747918
+        },
+        {
+          "viewIndex": 5,
+          "anchors": 675,
+          "depthScale": 2.712350437228458,
+          "medianRelativeAnchorResidual": 0.00907709483152161
+        },
+        {
+          "viewIndex": 6,
+          "anchors": 655,
+          "depthScale": 2.7170490109047245,
+          "medianRelativeAnchorResidual": 0.008892941152632337
+        },
+        {
+          "viewIndex": 7,
+          "anchors": 579,
+          "depthScale": 2.706800625001273,
+          "medianRelativeAnchorResidual": 0.009741697712903773
+        },
+        {
+          "viewIndex": 8,
+          "anchors": 616,
+          "depthScale": 2.7138256900317312,
+          "medianRelativeAnchorResidual": 0.009799851460227972
+        },
+        {
+          "viewIndex": 9,
+          "anchors": 634,
+          "depthScale": 2.71912634703659,
+          "medianRelativeAnchorResidual": 0.009559384528760647
+        }
+      ],
+      "supportedPixels": [
+        128341,
+        136615,
+        136053,
+        134581,
+        129394,
+        127073,
+        131063,
+        132068
+      ]
+    },
+    {
+      "start": 8,
+      "end": 16,
+      "predictedCameraDiagnostic": "Conditioned cameras disagree: scale=2.6686900830765503, centerError=0.03398628502310578, rotationDegrees=0.39057402876028796",
+      "cameraSource": "exact COLMAP camera poses and preprocessed intrinsics",
+      "calibration": [
+        {
+          "viewIndex": 6,
+          "anchors": 649,
+          "depthScale": 2.7070866748137874,
+          "medianRelativeAnchorResidual": 0.009626414225275413
+        },
+        {
+          "viewIndex": 7,
+          "anchors": 581,
+          "depthScale": 2.709274170959296,
+          "medianRelativeAnchorResidual": 0.012477343795465877
+        },
+        {
+          "viewIndex": 8,
+          "anchors": 605,
+          "depthScale": 2.712375762766444,
+          "medianRelativeAnchorResidual": 0.010982639671406015
+        },
+        {
+          "viewIndex": 9,
+          "anchors": 635,
+          "depthScale": 2.738179709004688,
+          "medianRelativeAnchorResidual": 0.011093614938835455
+        },
+        {
+          "viewIndex": 10,
+          "anchors": 444,
+          "depthScale": 2.6919643297571776,
+          "medianRelativeAnchorResidual": 0.009328574954157575
+        },
+        {
+          "viewIndex": 11,
+          "anchors": 351,
+          "depthScale": 2.7015728339694847,
+          "medianRelativeAnchorResidual": 0.008982900787895794
+        },
+        {
+          "viewIndex": 12,
+          "anchors": 192,
+          "depthScale": 2.6808816119351047,
+          "medianRelativeAnchorResidual": 0.01750112169925452
+        },
+        {
+          "viewIndex": 13,
+          "anchors": 148,
+          "depthScale": 2.7205396009637264,
+          "medianRelativeAnchorResidual": 0.019787212145955062
+        },
+        {
+          "viewIndex": 14,
+          "anchors": 135,
+          "depthScale": 2.7084844731394457,
+          "medianRelativeAnchorResidual": 0.019913983389787723
+        },
+        {
+          "viewIndex": 15,
+          "anchors": 215,
+          "depthScale": 2.619790523143981,
+          "medianRelativeAnchorResidual": 0.03001194850381037
+        },
+        {
+          "viewIndex": 16,
+          "anchors": 424,
+          "depthScale": 2.5797953437840837,
+          "medianRelativeAnchorResidual": 0.025908570655925136
+        },
+        {
+          "viewIndex": 17,
+          "anchors": 458,
+          "depthScale": 2.588661217882387,
+          "medianRelativeAnchorResidual": 0.026300727711506697
+        }
+      ],
+      "supportedPixels": [
+        130134,
+        131682,
+        132393,
+        132341,
+        117523,
+        130315,
+        136794,
+        136561
+      ]
+    },
+    {
+      "start": 16,
+      "end": 24,
+      "predictedCameraDiagnostic": "Conditioned cameras disagree: scale=2.3628103726072944, centerError=0.13942474119550002, rotationDegrees=0.45419588394472715",
+      "cameraSource": "exact COLMAP camera poses and preprocessed intrinsics",
+      "calibration": [
+        {
+          "viewIndex": 14,
+          "anchors": 154,
+          "depthScale": 2.4342891736178363,
+          "medianRelativeAnchorResidual": 0.010217119225280055
+        },
+        {
+          "viewIndex": 15,
+          "anchors": 276,
+          "depthScale": 2.4377003989723747,
+          "medianRelativeAnchorResidual": 0.019516730997584164
+        },
+        {
+          "viewIndex": 16,
+          "anchors": 460,
+          "depthScale": 2.4413261279665344,
+          "medianRelativeAnchorResidual": 0.019378510223277187
+        },
+        {
+          "viewIndex": 17,
+          "anchors": 492,
+          "depthScale": 2.458390140997905,
+          "medianRelativeAnchorResidual": 0.018994985205035154
+        },
+        {
+          "viewIndex": 18,
+          "anchors": 484,
+          "depthScale": 2.452574482831262,
+          "medianRelativeAnchorResidual": 0.014903053913456296
+        },
+        {
+          "viewIndex": 19,
+          "anchors": 827,
+          "depthScale": 2.4894506319913705,
+          "medianRelativeAnchorResidual": 0.013640332452518717
+        },
+        {
+          "viewIndex": 20,
+          "anchors": 1071,
+          "depthScale": 2.5122933087073687,
+          "medianRelativeAnchorResidual": 0.010788557197035932
+        },
+        {
+          "viewIndex": 21,
+          "anchors": 722,
+          "depthScale": 2.5301744121960703,
+          "medianRelativeAnchorResidual": 0.007931871128050355
+        },
+        {
+          "viewIndex": 22,
+          "anchors": 468,
+          "depthScale": 2.5185678735609884,
+          "medianRelativeAnchorResidual": 0.007043709947056056
+        },
+        {
+          "viewIndex": 23,
+          "anchors": 381,
+          "depthScale": 2.566606629459483,
+          "medianRelativeAnchorResidual": 0.01717503963010349
+        },
+        {
+          "viewIndex": 24,
+          "anchors": 344,
+          "depthScale": 2.5677090986657953,
+          "medianRelativeAnchorResidual": 0.01614881349090981
+        },
+        {
+          "viewIndex": 25,
+          "anchors": 416,
+          "depthScale": 2.5728733767622165,
+          "medianRelativeAnchorResidual": 0.011464797202727741
+        }
+      ],
+      "supportedPixels": [
+        136512,
+        131475,
+        136289,
+        114871,
+        129129,
+        106485,
+        102047,
+        124111
+      ]
+    },
+    {
+      "start": 24,
+      "end": 32,
+      "predictedCameraDiagnostic": "Conditioned cameras disagree: scale=2.517275539793567, centerError=0.037550162851229696, rotationDegrees=0.5350190802641224",
+      "cameraSource": "exact COLMAP camera poses and preprocessed intrinsics",
+      "calibration": [
+        {
+          "viewIndex": 22,
+          "anchors": 490,
+          "depthScale": 2.53018851524602,
+          "medianRelativeAnchorResidual": 0.006229275047462233
+        },
+        {
+          "viewIndex": 23,
+          "anchors": 431,
+          "depthScale": 2.535277767412698,
+          "medianRelativeAnchorResidual": 0.012025402966310963
+        },
+        {
+          "viewIndex": 24,
+          "anchors": 424,
+          "depthScale": 2.526944824424791,
+          "medianRelativeAnchorResidual": 0.010967143102035018
+        },
+        {
+          "viewIndex": 25,
+          "anchors": 449,
+          "depthScale": 2.552882142749125,
+          "medianRelativeAnchorResidual": 0.008853405545077206
+        },
+        {
+          "viewIndex": 26,
+          "anchors": 464,
+          "depthScale": 2.5644420186542782,
+          "medianRelativeAnchorResidual": 0.007630608831027902
+        },
+        {
+          "viewIndex": 27,
+          "anchors": 471,
+          "depthScale": 2.5747336096167515,
+          "medianRelativeAnchorResidual": 0.006858688500982529
+        },
+        {
+          "viewIndex": 28,
+          "anchors": 379,
+          "depthScale": 2.6132798385341682,
+          "medianRelativeAnchorResidual": 0.005402828584646725
+        },
+        {
+          "viewIndex": 29,
+          "anchors": 336,
+          "depthScale": 2.6098789356197716,
+          "medianRelativeAnchorResidual": 0.00528509994827122
+        },
+        {
+          "viewIndex": 30,
+          "anchors": 261,
+          "depthScale": 2.5437241358825706,
+          "medianRelativeAnchorResidual": 0.006126212744375726
+        },
+        {
+          "viewIndex": 31,
+          "anchors": 438,
+          "depthScale": 2.5019406505012984,
+          "medianRelativeAnchorResidual": 0.006986635099727284
+        },
+        {
+          "viewIndex": 32,
+          "anchors": 604,
+          "depthScale": 2.477706571680022,
+          "medianRelativeAnchorResidual": 0.007320977298091055
+        },
+        {
+          "viewIndex": 33,
+          "anchors": 694,
+          "depthScale": 2.506686960957446,
+          "medianRelativeAnchorResidual": 0.010265529121557572
+        }
+      ],
+      "supportedPixels": [
+        131484,
+        134486,
+        128698,
+        136219,
+        135974,
+        134281,
+        105291,
+        121730
+      ]
+    },
+    {
+      "start": 32,
+      "end": 40,
+      "predictedCameraDiagnostic": "Conditioned cameras disagree: scale=1.554500217711027, centerError=0.27008709212877485, rotationDegrees=1.2697822426476275",
+      "cameraSource": "exact COLMAP camera poses and preprocessed intrinsics",
+      "calibration": [
+        {
+          "viewIndex": 30,
+          "anchors": 302,
+          "depthScale": 2.242761285404683,
+          "medianRelativeAnchorResidual": 0.005634682841268269
+        },
+        {
+          "viewIndex": 31,
+          "anchors": 453,
+          "depthScale": 2.1913165977071305,
+          "medianRelativeAnchorResidual": 0.0076646211792410655
+        },
+        {
+          "viewIndex": 32,
+          "anchors": 571,
+          "depthScale": 2.170646044729099,
+          "medianRelativeAnchorResidual": 0.010641165601357897
+        },
+        {
+          "viewIndex": 33,
+          "anchors": 655,
+          "depthScale": 2.218778499590747,
+          "medianRelativeAnchorResidual": 0.014789521205567448
+        },
+        {
+          "viewIndex": 34,
+          "anchors": 639,
+          "depthScale": 2.271846761091123,
+          "medianRelativeAnchorResidual": 0.01237072610960265
+        },
+        {
+          "viewIndex": 35,
+          "anchors": 360,
+          "depthScale": 2.2239061167082466,
+          "medianRelativeAnchorResidual": 0.01118949058116269
+        },
+        {
+          "viewIndex": 36,
+          "anchors": 255,
+          "depthScale": 2.4313304574467316,
+          "medianRelativeAnchorResidual": 0.011921657359489097
+        },
+        {
+          "viewIndex": 37,
+          "anchors": 271,
+          "depthScale": 2.440561667207842,
+          "medianRelativeAnchorResidual": 0.015087082361600277
+        },
+        {
+          "viewIndex": 38,
+          "anchors": 279,
+          "depthScale": 2.4695106683222057,
+          "medianRelativeAnchorResidual": 0.014817050041098453
+        },
+        {
+          "viewIndex": 39,
+          "anchors": 141,
+          "depthScale": 2.531958806533461,
+          "medianRelativeAnchorResidual": 0.02426976287141361
+        },
+        {
+          "viewIndex": 40,
+          "anchors": 122,
+          "depthScale": 2.46188078694305,
+          "medianRelativeAnchorResidual": 0.02079013499257449
+        },
+        {
+          "viewIndex": 41,
+          "anchors": 90,
+          "depthScale": 2.52223729076821,
+          "medianRelativeAnchorResidual": 0.02035863145859247
+        }
+      ],
+      "supportedPixels": [
+        110785,
+        111447,
+        112166,
+        109625,
+        125877,
+        127141,
+        111513,
+        52640
+      ]
+    },
+    {
+      "start": 40,
+      "end": 48,
+      "predictedCameraDiagnostic": "Conditioned cameras disagree: scale=2.6648041336883965, centerError=0.082981855825468, rotationDegrees=0.21399803393614486",
+      "cameraSource": "exact COLMAP camera poses and preprocessed intrinsics",
+      "calibration": [
+        {
+          "viewIndex": 38,
+          "anchors": 281,
+          "depthScale": 2.72561577502993,
+          "medianRelativeAnchorResidual": 0.012389631852416375
+        },
+        {
+          "viewIndex": 39,
+          "anchors": 140,
+          "depthScale": 2.728770381743039,
+          "medianRelativeAnchorResidual": 0.021268513516285024
+        },
+        {
+          "viewIndex": 40,
+          "anchors": 120,
+          "depthScale": 2.6700780180031725,
+          "medianRelativeAnchorResidual": 0.015235699810733722
+        },
+        {
+          "viewIndex": 41,
+          "anchors": 108,
+          "depthScale": 2.6249178748337316,
+          "medianRelativeAnchorResidual": 0.03354951421028461
+        },
+        {
+          "viewIndex": 42,
+          "anchors": 67,
+          "depthScale": 2.6293560475508255,
+          "medianRelativeAnchorResidual": 0.0512448458394194
+        },
+        {
+          "viewIndex": 43,
+          "anchors": 60,
+          "depthScale": 2.6379055797808446,
+          "medianRelativeAnchorResidual": 0.05250711776531025
+        },
+        {
+          "viewIndex": 44,
+          "anchors": 72,
+          "depthScale": 2.632058119354822,
+          "medianRelativeAnchorResidual": 0.04319260322267082
+        },
+        {
+          "viewIndex": 45,
+          "anchors": 146,
+          "depthScale": 2.63959338278534,
+          "medianRelativeAnchorResidual": 0.014763603432828754
+        },
+        {
+          "viewIndex": 46,
+          "anchors": 128,
+          "depthScale": 2.631226950753211,
+          "medianRelativeAnchorResidual": 0.017836598584872083
+        },
+        {
+          "viewIndex": 47,
+          "anchors": 261,
+          "depthScale": 2.58646168932588,
+          "medianRelativeAnchorResidual": 0.012478359082216789
+        },
+        {
+          "viewIndex": 48,
+          "anchors": 332,
+          "depthScale": 2.6211459996564845,
+          "medianRelativeAnchorResidual": 0.01045444176904366
+        },
+        {
+          "viewIndex": 49,
+          "anchors": 339,
+          "depthScale": 2.6241502381394817,
+          "medianRelativeAnchorResidual": 0.011485393500384062
+        }
+      ],
+      "supportedPixels": [
+        112680,
+        130291,
+        126042,
+        127333,
+        135163,
+        135834,
+        134347,
+        132110
+      ]
+    },
+    {
+      "start": 48,
+      "end": 56,
+      "predictedCameraDiagnostic": "Conditioned cameras disagree: scale=2.5694291428393576, centerError=0.4366447166245459, rotationDegrees=0.4334250129122063",
+      "cameraSource": "exact COLMAP camera poses and preprocessed intrinsics",
+      "calibration": [
+        {
+          "viewIndex": 46,
+          "anchors": 136,
+          "depthScale": 2.4711763827349738,
+          "medianRelativeAnchorResidual": 0.009594284301964111
+        },
+        {
+          "viewIndex": 47,
+          "anchors": 252,
+          "depthScale": 2.418539198171969,
+          "medianRelativeAnchorResidual": 0.01233806441140585
+        },
+        {
+          "viewIndex": 48,
+          "anchors": 335,
+          "depthScale": 2.452505329487337,
+          "medianRelativeAnchorResidual": 0.011124515710194943
+        },
+        {
+          "viewIndex": 49,
+          "anchors": 333,
+          "depthScale": 2.4811162041508847,
+          "medianRelativeAnchorResidual": 0.011500056084006444
+        },
+        {
+          "viewIndex": 50,
+          "anchors": 311,
+          "depthScale": 2.4863023047761756,
+          "medianRelativeAnchorResidual": 0.012472049552203003
+        },
+        {
+          "viewIndex": 51,
+          "anchors": 231,
+          "depthScale": 2.5024704490159877,
+          "medianRelativeAnchorResidual": 0.011684524943292699
+        },
+        {
+          "viewIndex": 52,
+          "anchors": 159,
+          "depthScale": 2.4593516874351087,
+          "medianRelativeAnchorResidual": 0.025865408552298463
+        },
+        {
+          "viewIndex": 53,
+          "anchors": 122,
+          "depthScale": 2.432392921999812,
+          "medianRelativeAnchorResidual": 0.03812690380707491
+        },
+        {
+          "viewIndex": 54,
+          "anchors": 140,
+          "depthScale": 2.441684749919111,
+          "medianRelativeAnchorResidual": 0.03513682444527671
+        },
+        {
+          "viewIndex": 55,
+          "anchors": 24,
+          "depthScale": 2.298156908743304,
+          "medianRelativeAnchorResidual": 0.04082974592492668
+        },
+        {
+          "viewIndex": 56,
+          "anchors": 23,
+          "depthScale": 2.6273384467959793,
+          "medianRelativeAnchorResidual": 0.1067174301292204
+        },
+        {
+          "viewIndex": 57,
+          "anchors": 17,
+          "depthScale": 2.2240096935413862,
+          "medianRelativeAnchorResidual": 0.022377100814106737
+        }
+      ],
+      "supportedPixels": [
+        135652,
+        135532,
+        134669,
+        135222,
+        129211,
+        101159,
+        101429,
+        31
+      ]
+    },
+    {
+      "start": 56,
+      "end": 64,
+      "predictedCameraDiagnostic": "Conditioned cameras disagree: scale=1.6096623447017588, centerError=0.273571104478995, rotationDegrees=0.6435431809776248",
+      "cameraSource": "exact COLMAP camera poses and preprocessed intrinsics",
+      "calibration": [
+        {
+          "viewIndex": 54,
+          "anchors": 134,
+          "depthScale": 2.423675968926086,
+          "medianRelativeAnchorResidual": 0.0373210639995198
+        },
+        {
+          "viewIndex": 55,
+          "anchors": 23,
+          "depthScale": 2.2156716961910043,
+          "medianRelativeAnchorResidual": 0.026208556096645862
+        },
+        {
+          "viewIndex": 56,
+          "anchors": 18,
+          "depthScale": 2.6273027885255718,
+          "medianRelativeAnchorResidual": 0.12187317035810907
+        },
+        {
+          "viewIndex": 57,
+          "anchors": 20,
+          "depthScale": 1.87423232350376,
+          "medianRelativeAnchorResidual": 0.039829803516816975
+        },
+        {
+          "viewIndex": 58,
+          "anchors": 70,
+          "depthScale": 2.203257562612614,
+          "medianRelativeAnchorResidual": 0.02814046321743122
+        },
+        {
+          "viewIndex": 59,
+          "anchors": 60,
+          "depthScale": 2.1515954850006844,
+          "medianRelativeAnchorResidual": 0.029502858691978766
+        },
+        {
+          "viewIndex": 60,
+          "anchors": 19,
+          "depthScale": 2.3739080845533627,
+          "medianRelativeAnchorResidual": 0.04584956733865437
+        },
+        {
+          "viewIndex": 61,
+          "anchors": 70,
+          "depthScale": 2.4700107955677266,
+          "medianRelativeAnchorResidual": 0.02872713630616129
+        },
+        {
+          "viewIndex": 62,
+          "anchors": 50,
+          "depthScale": 2.477026077033865,
+          "medianRelativeAnchorResidual": 0.02554520505825803
+        },
+        {
+          "viewIndex": 63,
+          "anchors": 53,
+          "depthScale": 2.477198460499282,
+          "medianRelativeAnchorResidual": 0.019686555689662245
+        },
+        {
+          "viewIndex": 64,
+          "anchors": 118,
+          "depthScale": 2.4367584212494355,
+          "medianRelativeAnchorResidual": 0.023879674121448202
+        },
+        {
+          "viewIndex": 65,
+          "anchors": 184,
+          "depthScale": 2.3940337070158035,
+          "medianRelativeAnchorResidual": 0.017419660360949586
+        }
+      ],
+      "supportedPixels": [
+        17796,
+        9501,
+        85849,
+        83333,
+        63477,
+        115420,
+        116363,
+        120262
+      ]
+    },
+    {
+      "start": 64,
+      "end": 72,
+      "predictedCameraDiagnostic": "Conditioned cameras disagree: scale=1.3499388785881699, centerError=0.05642702140649639, rotationDegrees=1.115228890698894",
+      "cameraSource": "exact COLMAP camera poses and preprocessed intrinsics",
+      "calibration": [
+        {
+          "viewIndex": 62,
+          "anchors": 61,
+          "depthScale": 2.451530267705633,
+          "medianRelativeAnchorResidual": 0.01879937713156355
+        },
+        {
+          "viewIndex": 63,
+          "anchors": 54,
+          "depthScale": 2.5102725629731832,
+          "medianRelativeAnchorResidual": 0.016018196514312803
+        },
+        {
+          "viewIndex": 64,
+          "anchors": 107,
+          "depthScale": 2.5294020194915707,
+          "medianRelativeAnchorResidual": 0.024208253834126083
+        },
+        {
+          "viewIndex": 65,
+          "anchors": 174,
+          "depthScale": 2.506758804514556,
+          "medianRelativeAnchorResidual": 0.018396039838823083
+        },
+        {
+          "viewIndex": 66,
+          "anchors": 201,
+          "depthScale": 2.6231078117345397,
+          "medianRelativeAnchorResidual": 0.01582667614653832
+        },
+        {
+          "viewIndex": 67,
+          "anchors": 237,
+          "depthScale": 2.6376874522037292,
+          "medianRelativeAnchorResidual": 0.015954978581644307
+        },
+        {
+          "viewIndex": 68,
+          "anchors": 698,
+          "depthScale": 2.692038542584654,
+          "medianRelativeAnchorResidual": 0.013340259883126942
+        },
+        {
+          "viewIndex": 69,
+          "anchors": 445,
+          "depthScale": 2.6665014153523305,
+          "medianRelativeAnchorResidual": 0.012315876018851974
+        },
+        {
+          "viewIndex": 70,
+          "anchors": 153,
+          "depthScale": 2.729391550603745,
+          "medianRelativeAnchorResidual": 0.009502418905282679
+        },
+        {
+          "viewIndex": 71,
+          "anchors": 69,
+          "depthScale": 2.7333432024064517,
+          "medianRelativeAnchorResidual": 0.0075891064210070625
+        },
+        {
+          "viewIndex": 72,
+          "anchors": 30,
+          "depthScale": 2.7738457318257437,
+          "medianRelativeAnchorResidual": 0.012390743604189784
+        },
+        {
+          "viewIndex": 73,
+          "anchors": 115,
+          "depthScale": 2.9590341034768874,
+          "medianRelativeAnchorResidual": 0.01061350363831245
+        }
+      ],
+      "supportedPixels": [
+        132762,
+        128924,
+        109763,
+        112270,
+        132730,
+        128842,
+        116795,
+        62163
+      ]
+    },
+    {
+      "start": 72,
+      "end": 80,
+      "predictedCameraDiagnostic": "Conditioned cameras disagree: scale=1.0723887678655355, centerError=0.05891115213288444, rotationDegrees=0.6223245684825475",
+      "cameraSource": "exact COLMAP camera poses and preprocessed intrinsics",
+      "calibration": [
+        {
+          "viewIndex": 70,
+          "anchors": 165,
+          "depthScale": 2.2414932266375382,
+          "medianRelativeAnchorResidual": 0.008021255661658074
+        },
+        {
+          "viewIndex": 71,
+          "anchors": 72,
+          "depthScale": 2.195480768135445,
+          "medianRelativeAnchorResidual": 0.008343823862005093
+        },
+        {
+          "viewIndex": 72,
+          "anchors": 52,
+          "depthScale": 2.1565005910382267,
+          "medianRelativeAnchorResidual": 0.013600089656876778
+        },
+        {
+          "viewIndex": 73,
+          "anchors": 109,
+          "depthScale": 2.255996081553099,
+          "medianRelativeAnchorResidual": 0.008307557963520281
+        },
+        {
+          "viewIndex": 74,
+          "anchors": 184,
+          "depthScale": 2.2142513870081872,
+          "medianRelativeAnchorResidual": 0.00819164740144557
+        },
+        {
+          "viewIndex": 75,
+          "anchors": 200,
+          "depthScale": 2.2093398787075045,
+          "medianRelativeAnchorResidual": 0.012126339027712598
+        },
+        {
+          "viewIndex": 76,
+          "anchors": 295,
+          "depthScale": 2.1383973873825015,
+          "medianRelativeAnchorResidual": 0.021246403313851428
+        },
+        {
+          "viewIndex": 77,
+          "anchors": 580,
+          "depthScale": 2.0715062346637936,
+          "medianRelativeAnchorResidual": 0.016332503513351797
+        },
+        {
+          "viewIndex": 78,
+          "anchors": 583,
+          "depthScale": 2.042287559248743,
+          "medianRelativeAnchorResidual": 0.015542410019844825
+        },
+        {
+          "viewIndex": 79,
+          "anchors": 580,
+          "depthScale": 2.0618688353139225,
+          "medianRelativeAnchorResidual": 0.008792980053544994
+        },
+        {
+          "viewIndex": 80,
+          "anchors": 715,
+          "depthScale": 2.1114215834064987,
+          "medianRelativeAnchorResidual": 0.007212560764823577
+        },
+        {
+          "viewIndex": 81,
+          "anchors": 905,
+          "depthScale": 2.1409051876593175,
+          "medianRelativeAnchorResidual": 0.011155341677431905
+        }
+      ],
+      "supportedPixels": [
+        47793,
+        76456,
+        116121,
+        125656,
+        97561,
+        124783,
+        130735,
+        115454
+      ]
+    },
+    {
+      "start": 80,
+      "end": 88,
+      "predictedCameraDiagnostic": "Conditioned cameras disagree: scale=1.2436248146106603, centerError=0.11551323831192405, rotationDegrees=0.390345281351894",
+      "cameraSource": "exact COLMAP camera poses and preprocessed intrinsics",
+      "calibration": [
+        {
+          "viewIndex": 78,
+          "anchors": 602,
+          "depthScale": 1.808439642535515,
+          "medianRelativeAnchorResidual": 0.011863348611940785
+        },
+        {
+          "viewIndex": 79,
+          "anchors": 691,
+          "depthScale": 1.8370049960031245,
+          "medianRelativeAnchorResidual": 0.007551608003300202
+        },
+        {
+          "viewIndex": 80,
+          "anchors": 790,
+          "depthScale": 1.829878563568134,
+          "medianRelativeAnchorResidual": 0.00935491944158276
+        },
+        {
+          "viewIndex": 81,
+          "anchors": 955,
+          "depthScale": 1.8542031786811777,
+          "medianRelativeAnchorResidual": 0.012658383103152546
+        },
+        {
+          "viewIndex": 82,
+          "anchors": 964,
+          "depthScale": 1.8360888777021196,
+          "medianRelativeAnchorResidual": 0.016109219920728925
+        },
+        {
+          "viewIndex": 83,
+          "anchors": 920,
+          "depthScale": 1.849588954387872,
+          "medianRelativeAnchorResidual": 0.0112153799827192
+        },
+        {
+          "viewIndex": 84,
+          "anchors": 685,
+          "depthScale": 1.8380378200283738,
+          "medianRelativeAnchorResidual": 0.009019933363396966
+        },
+        {
+          "viewIndex": 85,
+          "anchors": 667,
+          "depthScale": 1.8295425077264778,
+          "medianRelativeAnchorResidual": 0.015370883101447795
+        },
+        {
+          "viewIndex": 86,
+          "anchors": 589,
+          "depthScale": 1.8687650753513976,
+          "medianRelativeAnchorResidual": 0.016378625696359683
+        },
+        {
+          "viewIndex": 87,
+          "anchors": 493,
+          "depthScale": 1.9214055796797507,
+          "medianRelativeAnchorResidual": 0.007099813961985339
+        },
+        {
+          "viewIndex": 88,
+          "anchors": 256,
+          "depthScale": 1.9632504439405434,
+          "medianRelativeAnchorResidual": 0.009673925747968975
+        },
+        {
+          "viewIndex": 89,
+          "anchors": 238,
+          "depthScale": 1.9936903906415435,
+          "medianRelativeAnchorResidual": 0.011625341608797198
+        }
+      ],
+      "supportedPixels": [
+        115440,
+        129888,
+        132561,
+        127440,
+        127919,
+        128895,
+        119518,
+        117023
+      ]
+    },
+    {
+      "start": 88,
+      "end": 96,
+      "scaleToSfm": 2.8299017214330218,
+      "maxRelativeCenterError": 0.012227691718658274,
+      "maxRotationErrorDegrees": 0.4865520111890584,
+      "cameraSource": "exact COLMAP camera poses and preprocessed intrinsics",
+      "calibration": [
+        {
+          "viewIndex": 86,
+          "anchors": 576,
+          "depthScale": 2.7896646870536728,
+          "medianRelativeAnchorResidual": 0.009403504664650968
+        },
+        {
+          "viewIndex": 87,
+          "anchors": 489,
+          "depthScale": 2.769751883659371,
+          "medianRelativeAnchorResidual": 0.009390396324239374
+        },
+        {
+          "viewIndex": 88,
+          "anchors": 282,
+          "depthScale": 2.741903429990817,
+          "medianRelativeAnchorResidual": 0.012223495894626419
+        },
+        {
+          "viewIndex": 89,
+          "anchors": 281,
+          "depthScale": 2.721235097851033,
+          "medianRelativeAnchorResidual": 0.012749354784460981
+        },
+        {
+          "viewIndex": 90,
+          "anchors": 423,
+          "depthScale": 2.9150644926073346,
+          "medianRelativeAnchorResidual": 0.020184939958960625
+        },
+        {
+          "viewIndex": 91,
+          "anchors": 426,
+          "depthScale": 2.9209740187759365,
+          "medianRelativeAnchorResidual": 0.021630764388537713
+        },
+        {
+          "viewIndex": 92,
+          "anchors": 450,
+          "depthScale": 2.9484089145526484,
+          "medianRelativeAnchorResidual": 0.022709744869806796
+        },
+        {
+          "viewIndex": 93,
+          "anchors": 475,
+          "depthScale": 2.916143482390966,
+          "medianRelativeAnchorResidual": 0.015585248544945118
+        },
+        {
+          "viewIndex": 94,
+          "anchors": 482,
+          "depthScale": 2.913022296912211,
+          "medianRelativeAnchorResidual": 0.013790968267036142
+        },
+        {
+          "viewIndex": 95,
+          "anchors": 471,
+          "depthScale": 2.895795030705539,
+          "medianRelativeAnchorResidual": 0.011619014375352508
+        },
+        {
+          "viewIndex": 96,
+          "anchors": 575,
+          "depthScale": 2.887575873480312,
+          "medianRelativeAnchorResidual": 0.012640016564382342
+        },
+        {
+          "viewIndex": 97,
+          "anchors": 564,
+          "depthScale": 2.8565033330045764,
+          "medianRelativeAnchorResidual": 0.009978035170030992
+        }
+      ],
+      "supportedPixels": [
+        107261,
+        95341,
+        132180,
+        133735,
+        133909,
+        133686,
+        134205,
+        134231
+      ]
+    },
+    {
+      "start": 96,
+      "end": 104,
+      "predictedCameraDiagnostic": "Conditioned cameras disagree: scale=3.007410114473856, centerError=0.034540559957986966, rotationDegrees=0.20689828392454218",
+      "cameraSource": "exact COLMAP camera poses and preprocessed intrinsics",
+      "calibration": [
+        {
+          "viewIndex": 94,
+          "anchors": 491,
+          "depthScale": 2.8700136761290205,
+          "medianRelativeAnchorResidual": 0.009105774654063658
+        },
+        {
+          "viewIndex": 95,
+          "anchors": 500,
+          "depthScale": 2.852497496860302,
+          "medianRelativeAnchorResidual": 0.0083609262380002
+        },
+        {
+          "viewIndex": 96,
+          "anchors": 584,
+          "depthScale": 2.8565517289566547,
+          "medianRelativeAnchorResidual": 0.008613086771713708
+        },
+        {
+          "viewIndex": 97,
+          "anchors": 576,
+          "depthScale": 2.8592428194804707,
+          "medianRelativeAnchorResidual": 0.010019026458989895
+        },
+        {
+          "viewIndex": 98,
+          "anchors": 412,
+          "depthScale": 2.844951576425929,
+          "medianRelativeAnchorResidual": 0.008879687713326864
+        },
+        {
+          "viewIndex": 99,
+          "anchors": 437,
+          "depthScale": 2.849945452171185,
+          "medianRelativeAnchorResidual": 0.008236767796148807
+        },
+        {
+          "viewIndex": 100,
+          "anchors": 314,
+          "depthScale": 2.8577883099260966,
+          "medianRelativeAnchorResidual": 0.010693845067774592
+        },
+        {
+          "viewIndex": 101,
+          "anchors": 241,
+          "depthScale": 2.84380958858598,
+          "medianRelativeAnchorResidual": 0.011437833198291
+        },
+        {
+          "viewIndex": 102,
+          "anchors": 309,
+          "depthScale": 2.8370257837970487,
+          "medianRelativeAnchorResidual": 0.009667526778514266
+        },
+        {
+          "viewIndex": 103,
+          "anchors": 195,
+          "depthScale": 2.7979847519378342,
+          "medianRelativeAnchorResidual": 0.010610478609868447
+        },
+        {
+          "viewIndex": 104,
+          "anchors": 336,
+          "depthScale": 2.764547532066886,
+          "medianRelativeAnchorResidual": 0.01291677988784222
+        },
+        {
+          "viewIndex": 105,
+          "anchors": 350,
+          "depthScale": 2.7533558034766816,
+          "medianRelativeAnchorResidual": 0.01963985082366954
+        }
+      ],
+      "supportedPixels": [
+        134836,
+        132973,
+        133186,
+        134384,
+        132367,
+        136263,
+        136521,
+        137004
+      ]
+    },
+    {
+      "start": 104,
+      "end": 112,
+      "predictedCameraDiagnostic": "Conditioned cameras disagree: scale=2.9732422712721895, centerError=0.18068024192211682, rotationDegrees=0.8542548945003753",
+      "cameraSource": "exact COLMAP camera poses and preprocessed intrinsics",
+      "calibration": [
+        {
+          "viewIndex": 102,
+          "anchors": 313,
+          "depthScale": 2.7463681057395637,
+          "medianRelativeAnchorResidual": 0.010172222324154939
+        },
+        {
+          "viewIndex": 103,
+          "anchors": 213,
+          "depthScale": 2.7563811731278305,
+          "medianRelativeAnchorResidual": 0.014270476650176629
+        },
+        {
+          "viewIndex": 104,
+          "anchors": 352,
+          "depthScale": 2.7509999617206606,
+          "medianRelativeAnchorResidual": 0.013621563465499425
+        },
+        {
+          "viewIndex": 105,
+          "anchors": 393,
+          "depthScale": 2.7206181734010864,
+          "medianRelativeAnchorResidual": 0.022936924196791775
+        },
+        {
+          "viewIndex": 106,
+          "anchors": 581,
+          "depthScale": 2.698380668300223,
+          "medianRelativeAnchorResidual": 0.02119051823324375
+        },
+        {
+          "viewIndex": 107,
+          "anchors": 606,
+          "depthScale": 2.6950281798264237,
+          "medianRelativeAnchorResidual": 0.023130442463491094
+        },
+        {
+          "viewIndex": 108,
+          "anchors": 636,
+          "depthScale": 2.796864146354859,
+          "medianRelativeAnchorResidual": 0.02863369821731851
+        },
+        {
+          "viewIndex": 109,
+          "anchors": 631,
+          "depthScale": 2.751128564685358,
+          "medianRelativeAnchorResidual": 0.01495828975679525
+        },
+        {
+          "viewIndex": 110,
+          "anchors": 586,
+          "depthScale": 2.8612510027922333,
+          "medianRelativeAnchorResidual": 0.01998277963931895
+        },
+        {
+          "viewIndex": 111,
+          "anchors": 396,
+          "depthScale": 2.7300833687991557,
+          "medianRelativeAnchorResidual": 0.012025311924749253
+        },
+        {
+          "viewIndex": 112,
+          "anchors": 716,
+          "depthScale": 2.7153777409089637,
+          "medianRelativeAnchorResidual": 0.010965484786736958
+        },
+        {
+          "viewIndex": 113,
+          "anchors": 746,
+          "depthScale": 2.739875071895063,
+          "medianRelativeAnchorResidual": 0.01183972972110326
+        }
+      ],
+      "supportedPixels": [
+        136956,
+        135408,
+        134198,
+        134312,
+        134763,
+        134886,
+        125663,
+        127158
+      ]
+    },
+    {
+      "start": 112,
+      "end": 120,
+      "predictedCameraDiagnostic": "Conditioned cameras disagree: scale=2.328313150311041, centerError=0.45396884533492343, rotationDegrees=0.8487072749709005",
+      "cameraSource": "exact COLMAP camera poses and preprocessed intrinsics",
+      "calibration": [
+        {
+          "viewIndex": 110,
+          "anchors": 599,
+          "depthScale": 2.771656088112224,
+          "medianRelativeAnchorResidual": 0.011335089754789475
+        },
+        {
+          "viewIndex": 111,
+          "anchors": 461,
+          "depthScale": 2.658883468277008,
+          "medianRelativeAnchorResidual": 0.009989333922737946
+        },
+        {
+          "viewIndex": 112,
+          "anchors": 754,
+          "depthScale": 2.61377818889465,
+          "medianRelativeAnchorResidual": 0.008265194215400952
+        },
+        {
+          "viewIndex": 113,
+          "anchors": 768,
+          "depthScale": 2.6294082849942955,
+          "medianRelativeAnchorResidual": 0.009537079774370738
+        },
+        {
+          "viewIndex": 114,
+          "anchors": 807,
+          "depthScale": 2.639137705751036,
+          "medianRelativeAnchorResidual": 0.007690262272188615
+        },
+        {
+          "viewIndex": 115,
+          "anchors": 515,
+          "depthScale": 2.6069221739956845,
+          "medianRelativeAnchorResidual": 0.00902986289831722
+        },
+        {
+          "viewIndex": 116,
+          "anchors": 544,
+          "depthScale": 2.6406360527366743,
+          "medianRelativeAnchorResidual": 0.009631823950777593
+        },
+        {
+          "viewIndex": 117,
+          "anchors": 364,
+          "depthScale": 2.638538564258931,
+          "medianRelativeAnchorResidual": 0.011668057576964527
+        },
+        {
+          "viewIndex": 118,
+          "anchors": 77,
+          "depthScale": 2.714031379693021,
+          "medianRelativeAnchorResidual": 0.024472385681558045
+        },
+        {
+          "viewIndex": 119,
+          "anchors": 48,
+          "depthScale": 2.6798949180016813,
+          "medianRelativeAnchorResidual": 0.10681200392949344
+        },
+        {
+          "viewIndex": 120,
+          "anchors": 449,
+          "depthScale": 2.605731981802935,
+          "medianRelativeAnchorResidual": 0.008822987208116714
+        },
+        {
+          "viewIndex": 121,
+          "anchors": 489,
+          "depthScale": 2.644089110841857,
+          "medianRelativeAnchorResidual": 0.008456956824594936
+        }
+      ],
+      "supportedPixels": [
+        136358,
+        136326,
+        127653,
+        131147,
+        113485,
+        105387,
+        8280,
+        75980
+      ]
+    },
+    {
+      "start": 120,
+      "end": 128,
+      "predictedCameraDiagnostic": "Conditioned cameras disagree: scale=2.5922418074596667, centerError=0.09939833582277935, rotationDegrees=0.5187276863714723",
+      "cameraSource": "exact COLMAP camera poses and preprocessed intrinsics",
+      "calibration": [
+        {
+          "viewIndex": 118,
+          "anchors": 90,
+          "depthScale": 2.6285913852012923,
+          "medianRelativeAnchorResidual": 0.020798856095113404
+        },
+        {
+          "viewIndex": 119,
+          "anchors": 50,
+          "depthScale": 2.628984185930661,
+          "medianRelativeAnchorResidual": 0.09522640253494027
+        },
+        {
+          "viewIndex": 120,
+          "anchors": 470,
+          "depthScale": 2.570146265292755,
+          "medianRelativeAnchorResidual": 0.00835677877520173
+        },
+        {
+          "viewIndex": 121,
+          "anchors": 472,
+          "depthScale": 2.5927903780088277,
+          "medianRelativeAnchorResidual": 0.009161829015539292
+        },
+        {
+          "viewIndex": 122,
+          "anchors": 648,
+          "depthScale": 2.6039595233908823,
+          "medianRelativeAnchorResidual": 0.008074428440468587
+        },
+        {
+          "viewIndex": 123,
+          "anchors": 809,
+          "depthScale": 2.627568328306654,
+          "medianRelativeAnchorResidual": 0.009085622274907076
+        },
+        {
+          "viewIndex": 124,
+          "anchors": 869,
+          "depthScale": 2.6144529966108125,
+          "medianRelativeAnchorResidual": 0.007420780302769295
+        },
+        {
+          "viewIndex": 125,
+          "anchors": 750,
+          "depthScale": 2.6367942262669604,
+          "medianRelativeAnchorResidual": 0.006232667217398584
+        },
+        {
+          "viewIndex": 126,
+          "anchors": 672,
+          "depthScale": 2.623838591154941,
+          "medianRelativeAnchorResidual": 0.006816728687741046
+        },
+        {
+          "viewIndex": 127,
+          "anchors": 646,
+          "depthScale": 2.6324786310200183,
+          "medianRelativeAnchorResidual": 0.013182116677845692
+        },
+        {
+          "viewIndex": 128,
+          "anchors": 601,
+          "depthScale": 2.646955372235247,
+          "medianRelativeAnchorResidual": 0.011003819994181346
+        },
+        {
+          "viewIndex": 129,
+          "anchors": 579,
+          "depthScale": 2.654883748741671,
+          "medianRelativeAnchorResidual": 0.013223916929754222
+        }
+      ],
+      "supportedPixels": [
+        125311,
+        124389,
+        134281,
+        133093,
+        135792,
+        136037,
+        136197,
+        134961
+      ]
+    },
+    {
+      "start": 128,
+      "end": 136,
+      "predictedCameraDiagnostic": "Conditioned cameras disagree: scale=2.8668741816164847, centerError=0.20177929260031482, rotationDegrees=0.7834074361511999",
+      "cameraSource": "exact COLMAP camera poses and preprocessed intrinsics",
+      "calibration": [
+        {
+          "viewIndex": 126,
+          "anchors": 722,
+          "depthScale": 2.507514664959745,
+          "medianRelativeAnchorResidual": 0.00642578232947367
+        },
+        {
+          "viewIndex": 127,
+          "anchors": 685,
+          "depthScale": 2.545018708290288,
+          "medianRelativeAnchorResidual": 0.01299881320758257
+        },
+        {
+          "viewIndex": 128,
+          "anchors": 626,
+          "depthScale": 2.5515917275979003,
+          "medianRelativeAnchorResidual": 0.010382983399122069
+        },
+        {
+          "viewIndex": 129,
+          "anchors": 622,
+          "depthScale": 2.551193894788172,
+          "medianRelativeAnchorResidual": 0.012247136951844179
+        },
+        {
+          "viewIndex": 130,
+          "anchors": 552,
+          "depthScale": 2.574986365609517,
+          "medianRelativeAnchorResidual": 0.011108929714339338
+        },
+        {
+          "viewIndex": 131,
+          "anchors": 427,
+          "depthScale": 2.572120673082009,
+          "medianRelativeAnchorResidual": 0.007833965624832179
+        },
+        {
+          "viewIndex": 132,
+          "anchors": 293,
+          "depthScale": 2.603260747175964,
+          "medianRelativeAnchorResidual": 0.006704180999435584
+        },
+        {
+          "viewIndex": 133,
+          "anchors": 392,
+          "depthScale": 2.591566064019671,
+          "medianRelativeAnchorResidual": 0.010696675924806881
+        },
+        {
+          "viewIndex": 134,
+          "anchors": 450,
+          "depthScale": 2.6067421247203115,
+          "medianRelativeAnchorResidual": 0.008825974570474671
+        },
+        {
+          "viewIndex": 135,
+          "anchors": 493,
+          "depthScale": 2.6474168702502823,
+          "medianRelativeAnchorResidual": 0.008922695891742313
+        },
+        {
+          "viewIndex": 136,
+          "anchors": 273,
+          "depthScale": 2.983598201171952,
+          "medianRelativeAnchorResidual": 0.023460370206805265
+        },
+        {
+          "viewIndex": 137,
+          "anchors": 413,
+          "depthScale": 2.6372160200673616,
+          "medianRelativeAnchorResidual": 0.009634810567450499
+        }
+      ],
+      "supportedPixels": [
+        136064,
+        135987,
+        136833,
+        132683,
+        130254,
+        135619,
+        135958,
+        135143
+      ]
+    },
+    {
+      "start": 136,
+      "end": 144,
+      "predictedCameraDiagnostic": "Conditioned cameras disagree: scale=2.4839306784897417, centerError=0.22640575828435378, rotationDegrees=0.9598634590248374",
+      "cameraSource": "exact COLMAP camera poses and preprocessed intrinsics",
+      "calibration": [
+        {
+          "viewIndex": 134,
+          "anchors": 370,
+          "depthScale": 2.5184792816219046,
+          "medianRelativeAnchorResidual": 0.013471769091507033
+        },
+        {
+          "viewIndex": 135,
+          "anchors": 513,
+          "depthScale": 2.557440091529746,
+          "medianRelativeAnchorResidual": 0.012626722374933518
+        },
+        {
+          "viewIndex": 136,
+          "anchors": 287,
+          "depthScale": 3.0069196949924297,
+          "medianRelativeAnchorResidual": 0.02316580255193062
+        },
+        {
+          "viewIndex": 137,
+          "anchors": 385,
+          "depthScale": 2.5470893291157815,
+          "medianRelativeAnchorResidual": 0.011284963197250862
+        },
+        {
+          "viewIndex": 138,
+          "anchors": 323,
+          "depthScale": 2.7373835974332934,
+          "medianRelativeAnchorResidual": 0.011438508481942843
+        },
+        {
+          "viewIndex": 139,
+          "anchors": 231,
+          "depthScale": 2.7642088023391453,
+          "medianRelativeAnchorResidual": 0.01189635295264769
+        },
+        {
+          "viewIndex": 140,
+          "anchors": 276,
+          "depthScale": 2.674017350365782,
+          "medianRelativeAnchorResidual": 0.009204469759146794
+        },
+        {
+          "viewIndex": 141,
+          "anchors": 149,
+          "depthScale": 3.109752742687835,
+          "medianRelativeAnchorResidual": 0.022007347782648182
+        },
+        {
+          "viewIndex": 142,
+          "anchors": 154,
+          "depthScale": 2.734911579051645,
+          "medianRelativeAnchorResidual": 0.01461057249751722
+        },
+        {
+          "viewIndex": 143,
+          "anchors": 131,
+          "depthScale": 2.698368102413518,
+          "medianRelativeAnchorResidual": 0.01782069085652575
+        },
+        {
+          "viewIndex": 144,
+          "anchors": 276,
+          "depthScale": 2.6156936896744463,
+          "medianRelativeAnchorResidual": 0.020621351470244353
+        },
+        {
+          "viewIndex": 145,
+          "anchors": 226,
+          "depthScale": 2.7142963850411927,
+          "medianRelativeAnchorResidual": 0.018369900944068512
+        }
+      ],
+      "supportedPixels": [
+        104723,
+        131278,
+        132666,
+        130865,
+        111897,
+        63657,
+        112499,
+        113039
+      ]
+    },
+    {
+      "start": 144,
+      "end": 152,
+      "predictedCameraDiagnostic": "Conditioned cameras disagree: scale=1.082952885646898, centerError=0.35096188922462146, rotationDegrees=0.5096746115280547",
+      "cameraSource": "exact COLMAP camera poses and preprocessed intrinsics",
+      "calibration": [
+        {
+          "viewIndex": 142,
+          "anchors": 159,
+          "depthScale": 2.748016591296112,
+          "medianRelativeAnchorResidual": 0.019488231499701233
+        },
+        {
+          "viewIndex": 143,
+          "anchors": 137,
+          "depthScale": 2.7204108354563594,
+          "medianRelativeAnchorResidual": 0.015172051943618542
+        },
+        {
+          "viewIndex": 144,
+          "anchors": 278,
+          "depthScale": 2.7501857891588344,
+          "medianRelativeAnchorResidual": 0.022686732376063945
+        },
+        {
+          "viewIndex": 145,
+          "anchors": 269,
+          "depthScale": 2.7548209429266906,
+          "medianRelativeAnchorResidual": 0.017749124471368245
+        },
+        {
+          "viewIndex": 146,
+          "anchors": 446,
+          "depthScale": 2.766790288237605,
+          "medianRelativeAnchorResidual": 0.01590914976325311
+        },
+        {
+          "viewIndex": 147,
+          "anchors": 338,
+          "depthScale": 2.834867192978642,
+          "medianRelativeAnchorResidual": 0.014465453492903032
+        },
+        {
+          "viewIndex": 148,
+          "anchors": 373,
+          "depthScale": 2.9562654141294287,
+          "medianRelativeAnchorResidual": 0.012912238386219266
+        },
+        {
+          "viewIndex": 149,
+          "anchors": 285,
+          "depthScale": 3.088062916481165,
+          "medianRelativeAnchorResidual": 0.02977658143804939
+        },
+        {
+          "viewIndex": 150,
+          "anchors": 243,
+          "depthScale": 3.0425181121016434,
+          "medianRelativeAnchorResidual": 0.024608257603612172
+        },
+        {
+          "viewIndex": 151,
+          "anchors": 163,
+          "depthScale": 2.9814428025093376,
+          "medianRelativeAnchorResidual": 0.022877694936085012
+        },
+        {
+          "viewIndex": 152,
+          "anchors": 196,
+          "depthScale": 2.8672085734630794,
+          "medianRelativeAnchorResidual": 0.01658607932873498
+        },
+        {
+          "viewIndex": 153,
+          "anchors": 47,
+          "depthScale": 2.8457061761013276,
+          "medianRelativeAnchorResidual": 0.01565523737411783
+        }
+      ],
+      "supportedPixels": [
+        120149,
+        124555,
+        122184,
+        128910,
+        133240,
+        129132,
+        102403,
+        136364
+      ]
+    },
+    {
+      "start": 152,
+      "end": 160,
+      "predictedCameraDiagnostic": "Conditioned cameras disagree: scale=0.7922138287752136, centerError=0.19669473058624729, rotationDegrees=0.6385979133665665",
+      "cameraSource": "exact COLMAP camera poses and preprocessed intrinsics",
+      "calibration": [
+        {
+          "viewIndex": 150,
+          "anchors": 275,
+          "depthScale": 2.9623294589075653,
+          "medianRelativeAnchorResidual": 0.015672965761029577
+        },
+        {
+          "viewIndex": 151,
+          "anchors": 190,
+          "depthScale": 3.028660097655664,
+          "medianRelativeAnchorResidual": 0.016195659575571793
+        },
+        {
+          "viewIndex": 152,
+          "anchors": 222,
+          "depthScale": 2.8245827260090532,
+          "medianRelativeAnchorResidual": 0.012088197772520737
+        },
+        {
+          "viewIndex": 153,
+          "anchors": 48,
+          "depthScale": 2.810263797420219,
+          "medianRelativeAnchorResidual": 0.015299912763674725
+        },
+        {
+          "viewIndex": 154,
+          "anchors": 32,
+          "depthScale": 2.802198361546092,
+          "medianRelativeAnchorResidual": 0.008102437204407321
+        },
+        {
+          "viewIndex": 155,
+          "anchors": 113,
+          "depthScale": 2.7482532831833315,
+          "medianRelativeAnchorResidual": 0.00810137010134465
+        },
+        {
+          "viewIndex": 156,
+          "anchors": 151,
+          "depthScale": 2.6699029671530377,
+          "medianRelativeAnchorResidual": 0.005913144519169616
+        },
+        {
+          "viewIndex": 157,
+          "anchors": 255,
+          "depthScale": 3.122200392967539,
+          "medianRelativeAnchorResidual": 0.024307033436448838
+        },
+        {
+          "viewIndex": 158,
+          "anchors": 271,
+          "depthScale": 3.2237716811810775,
+          "medianRelativeAnchorResidual": 0.036690711264895766
+        },
+        {
+          "viewIndex": 159,
+          "anchors": 250,
+          "depthScale": 2.989718896375801,
+          "medianRelativeAnchorResidual": 0.01683698582787384
+        },
+        {
+          "viewIndex": 160,
+          "anchors": 250,
+          "depthScale": 2.992446356916246,
+          "medianRelativeAnchorResidual": 0.02294754811282835
+        },
+        {
+          "viewIndex": 161,
+          "anchors": 235,
+          "depthScale": 3.153637628226784,
+          "medianRelativeAnchorResidual": 0.017124675564584208
+        }
+      ],
+      "supportedPixels": [
+        134299,
+        103064,
+        101006,
+        129742,
+        125667,
+        90831,
+        119569,
+        130397
+      ]
+    },
+    {
+      "start": 160,
+      "end": 168,
+      "predictedCameraDiagnostic": "Conditioned cameras disagree: scale=1.165966718354954, centerError=0.23626261113891883, rotationDegrees=0.8874821306318349",
+      "cameraSource": "exact COLMAP camera poses and preprocessed intrinsics",
+      "calibration": [
+        {
+          "viewIndex": 158,
+          "anchors": 260,
+          "depthScale": 2.6038707106126253,
+          "medianRelativeAnchorResidual": 0.03238447663633171
+        },
+        {
+          "viewIndex": 159,
+          "anchors": 233,
+          "depthScale": 2.482986100422368,
+          "medianRelativeAnchorResidual": 0.014144447262752822
+        },
+        {
+          "viewIndex": 160,
+          "anchors": 237,
+          "depthScale": 2.536116425992377,
+          "medianRelativeAnchorResidual": 0.017853963765851504
+        },
+        {
+          "viewIndex": 161,
+          "anchors": 293,
+          "depthScale": 2.7256819971861477,
+          "medianRelativeAnchorResidual": 0.013100818418171735
+        },
+        {
+          "viewIndex": 162,
+          "anchors": 226,
+          "depthScale": 2.6985268482984415,
+          "medianRelativeAnchorResidual": 0.017670155462743933
+        },
+        {
+          "viewIndex": 163,
+          "anchors": 97,
+          "depthScale": 2.6953796148337914,
+          "medianRelativeAnchorResidual": 0.021055543474087845
+        },
+        {
+          "viewIndex": 164,
+          "anchors": 76,
+          "depthScale": 2.692623628730715,
+          "medianRelativeAnchorResidual": 0.015287256794716507
+        },
+        {
+          "viewIndex": 165,
+          "anchors": 74,
+          "depthScale": 2.8173997565834683,
+          "medianRelativeAnchorResidual": 0.027492923965886717
+        },
+        {
+          "viewIndex": 166,
+          "anchors": 381,
+          "depthScale": 2.71219360558386,
+          "medianRelativeAnchorResidual": 0.023960684772515967
+        },
+        {
+          "viewIndex": 167,
+          "anchors": 333,
+          "depthScale": 2.690539522356258,
+          "medianRelativeAnchorResidual": 0.022345444563646878
+        },
+        {
+          "viewIndex": 168,
+          "anchors": 351,
+          "depthScale": 2.701600125986837,
+          "medianRelativeAnchorResidual": 0.018486426118657338
+        },
+        {
+          "viewIndex": 169,
+          "anchors": 250,
+          "depthScale": 2.816398325953483,
+          "medianRelativeAnchorResidual": 0.01539848243030762
+        }
+      ],
+      "supportedPixels": [
+        122166,
+        66116,
+        36238,
+        114962,
+        124566,
+        63401,
+        48180,
+        108846
+      ]
+    },
+    {
+      "start": 168,
+      "end": 172,
+      "predictedCameraDiagnostic": "Conditioned cameras disagree: scale=2.122384530511485, centerError=0.07555664996932931, rotationDegrees=0.2543188173874304",
+      "cameraSource": "exact COLMAP camera poses and preprocessed intrinsics",
+      "calibration": [
+        {
+          "viewIndex": 166,
+          "anchors": 500,
+          "depthScale": 2.5268647677366705,
+          "medianRelativeAnchorResidual": 0.01934833431855246
+        },
+        {
+          "viewIndex": 167,
+          "anchors": 407,
+          "depthScale": 2.4964291569159873,
+          "medianRelativeAnchorResidual": 0.019849165644871828
+        },
+        {
+          "viewIndex": 168,
+          "anchors": 370,
+          "depthScale": 2.494164546415547,
+          "medianRelativeAnchorResidual": 0.018124240519257925
+        },
+        {
+          "viewIndex": 169,
+          "anchors": 248,
+          "depthScale": 2.477624200135579,
+          "medianRelativeAnchorResidual": 0.02492197910988285
+        },
+        {
+          "viewIndex": 170,
+          "anchors": 131,
+          "depthScale": 2.5645439197162627,
+          "medianRelativeAnchorResidual": 0.025182005451103707
+        },
+        {
+          "viewIndex": 171,
+          "anchors": 327,
+          "depthScale": 2.5418297284177975,
+          "medianRelativeAnchorResidual": 0.011526215151083012
+        }
+      ],
+      "supportedPixels": [
+        133486,
+        124920,
+        122960,
+        122742
+      ]
+    }
+  ]
+}

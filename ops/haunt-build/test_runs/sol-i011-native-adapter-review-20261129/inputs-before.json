@@ -1,0 +1,212 @@
+{
+  "gameplay-dev/minotaur-scene/sandbox/content/monster-control-runtime.cjs": {
+    "expected": "bc774fed0a1cb882f9334fad17f2b912cd916be6ec3948da910fbe5c1eecac4d",
+    "actual": "bc774fed0a1cb882f9334fad17f2b912cd916be6ec3948da910fbe5c1eecac4d",
+    "matches": true
+  },
+  "gameplay-dev/minotaur-scene/sandbox/content/monster-control-runtime.test.cjs": {
+    "expected": "04fce31a6cf754ac455a46b4cc67d467e60c304657a625a70967799746283ea8",
+    "actual": "04fce31a6cf754ac455a46b4cc67d467e60c304657a625a70967799746283ea8",
+    "matches": true
+  },
+  "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs": {
+    "expected": "7c8361af9eea89fd09373550a373a7431dbb9c483f2eff360a591c202ff0739b",
+    "actual": "7c8361af9eea89fd09373550a373a7431dbb9c483f2eff360a591c202ff0739b",
+    "matches": true
+  },
+  "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.json": {
+    "expected": "81d3df24037112f0bd7a7761aa48c6ea48170623e1acffff47ff6f1e013cf128",
+    "actual": "81d3df24037112f0bd7a7761aa48c6ea48170623e1acffff47ff6f1e013cf128",
+    "matches": true
+  },
+  "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs": {
+    "expected": "3dedefd91734d5922120d7d49e07059bda4675d6bb7e67c46e1875756e54dc8d",
+    "actual": "3dedefd91734d5922120d7d49e07059bda4675d6bb7e67c46e1875756e54dc8d",
+    "matches": true
+  },
+  "ops/haunt-build/reviews/root-i011-native-adapter-20261129.json": {
+    "expected": "eab5d47e06e5dbccbac4ef24f8d85b6a0459931a4c1490dca12838e276bd17f3",
+    "actual": "eab5d47e06e5dbccbac4ef24f8d85b6a0459931a4c1490dca12838e276bd17f3",
+    "matches": true
+  },
+  "ops/haunt-build/reviews/sol-i011-monster-control-source-contract.json": {
+    "expected": "843788a6631df70cf4a02d4f3e43cb4bbe09988d508fd67b9704c43f1bac7ba8",
+    "actual": "843788a6631df70cf4a02d4f3e43cb4bbe09988d508fd67b9704c43f1bac7ba8",
+    "matches": true
+  },
+  "ops/haunt-build/reviews/sol-i011-residual-recheck-20261129.json": {
+    "expected": "6c4dcf7d73d0aaae471328ba7afd51d1f41ef15f4a08afb3556f8d9c34ea2126",
+    "actual": "6c4dcf7d73d0aaae471328ba7afd51d1f41ef15f4a08afb3556f8d9c34ea2126",
+    "matches": true
+  },
+  "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": {
+    "expected": "ce794e0d6951a4fd3e252100f1dbef1dc6fbe590553caf45582bcdf9a2fc3924",
+    "actual": "ce794e0d6951a4fd3e252100f1dbef1dc6fbe590553caf45582bcdf9a2fc3924",
+    "matches": true
+  },
+  "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": {
+    "expected": "e0c94b6791fb34cfcd304b6b900e907c18611cc456209b953ac5371cdb2998e3",
+    "actual": "e0c94b6791fb34cfcd304b6b900e907c18611cc456209b953ac5371cdb2998e3",
+    "matches": true
+  },
+  "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": {
+    "expected": "c209f96109265abaa468e0d3b78b5dd750d28994b68c2a4f8af8b3bfdc02ce7a",
+    "actual": "c209f96109265abaa468e0d3b78b5dd750d28994b68c2a4f8af8b3bfdc02ce7a",
+    "matches": true
+  },
+  "gameplay-dev/minotaur-scene/sandbox/content/storage.cjs": {
+    "expected": "f575d0d7b0b261958aca2c63a2203bc49a3f3a52ad7a0751b2f8b8802aabaa48",
+    "actual": "f575d0d7b0b261958aca2c63a2203bc49a3f3a52ad7a0751b2f8b8802aabaa48",
+    "matches": true
+  },
+  "gameplay-dev/minotaur-scene/sandbox/contract.cjs": {
+    "expected": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "actual": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "matches": true
+  },
+  "ops/haunt-build/test_runs/i011-native-adapter-20261129/candidate.json": {
+    "expected": "cda67f0cec2a1715de48422cd155f335e3958a522b77f9e0da3fbd1ac9bb567d",
+    "actual": "cda67f0cec2a1715de48422cd155f335e3958a522b77f9e0da3fbd1ac9bb567d",
+    "matches": true
+  },
+  "ops/haunt-build/test_runs/i011-native-adapter-20261129/routing.json": {
+    "expected": "4e71d0e80cbece1dbd595e8519e3af308b027203560dbdcef7ea5d267600f796",
+    "actual": "4e71d0e80cbece1dbd595e8519e3af308b027203560dbdcef7ea5d267600f796",
+    "matches": true
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/adapted-independent-probes.cjs": {
+    "expected": "bb59168ea226ad2fec90b8d90af2af7fa394e10b972ebd04bee1ba39e5966d96",
+    "actual": "bb59168ea226ad2fec90b8d90af2af7fa394e10b972ebd04bee1ba39e5966d96",
+    "matches": true
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/adapted-independent.tap": {
+    "expected": "b7c87f059192c840aa08f466a37b6c9bf9c0dbe1b4d667f81f05906ebc5c5275",
+    "actual": "b7c87f059192c840aa08f466a37b6c9bf9c0dbe1b4d667f81f05906ebc5c5275",
+    "matches": true
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/artifact-manifest.json": {
+    "expected": "eecd193ab2f386c458d37dcfc6cb207cafe7071e5793097c004e3ac8c57f1542",
+    "actual": "eecd193ab2f386c458d37dcfc6cb207cafe7071e5793097c004e3ac8c57f1542",
+    "matches": true
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/commands.json": {
+    "expected": "4a310225ab72bd62bb021a69d0b28b9dbded32c5c3ae52c38fd11a57ccc97406",
+    "actual": "4a310225ab72bd62bb021a69d0b28b9dbded32c5c3ae52c38fd11a57ccc97406",
+    "matches": true
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/contract-probes.cjs": {
+    "expected": "f1b1de32267230a9944070efd7159b3410d01614a4482d65a4b03e628fdbaecf",
+    "actual": "f1b1de32267230a9944070efd7159b3410d01614a4482d65a4b03e628fdbaecf",
+    "matches": true
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/copy-audit.json": {
+    "expected": "559e19f320bab4178aee0160a6e45cfd1cea4c42928b9cee0c8866eb94d7f0da",
+    "actual": "559e19f320bab4178aee0160a6e45cfd1cea4c42928b9cee0c8866eb94d7f0da",
+    "matches": true
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/diagnostic-expectations.diff": {
+    "expected": "c623b7f5ade2b9759538501476eb64f4564239d7b6c3bdd6958943a991eb46fd",
+    "actual": "c623b7f5ade2b9759538501476eb64f4564239d7b6c3bdd6958943a991eb46fd",
+    "matches": true
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/final-verification.json": {
+    "expected": "bc2da83f2f1af6b5806b659f7944ad3f31de2b5f81d20dfbfda3aab294382aac",
+    "actual": "bc2da83f2f1af6b5806b659f7944ad3f31de2b5f81d20dfbfda3aab294382aac",
+    "matches": true
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/finalize-review.py": {
+    "expected": "3c418981e7b9fbee1c35b6c51c6a6578bf78cb1b2c9852e750b5ef41696e701d",
+    "actual": "3c418981e7b9fbee1c35b6c51c6a6578bf78cb1b2c9852e750b5ef41696e701d",
+    "matches": true
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/fresh-residual-probes.cjs": {
+    "expected": "e080119f4421232d4efc686a7aa59fd5431ff36a5a1bfca9c062eff099a94318",
+    "actual": "e080119f4421232d4efc686a7aa59fd5431ff36a5a1bfca9c062eff099a94318",
+    "matches": true
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/fresh-residual.tap": {
+    "expected": "9d0426dede491c6b4b797477779a5deb7300d43d79a5f245cbab9c9887505d2a",
+    "actual": "9d0426dede491c6b4b797477779a5deb7300d43d79a5f245cbab9c9887505d2a",
+    "matches": true
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/independent-observations.json": {
+    "expected": "95debecf7187bd354f0fc57e881e54d8b106d14b4dcace03265103858e4ebd0b",
+    "actual": "95debecf7187bd354f0fc57e881e54d8b106d14b4dcace03265103858e4ebd0b",
+    "matches": true
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/inputs-after.json": {
+    "expected": "0ed7e63afbe6f57571539a3ca89071d47ff21674bba79d6d15b0be187c9879f4",
+    "actual": "0ed7e63afbe6f57571539a3ca89071d47ff21674bba79d6d15b0be187c9879f4",
+    "matches": true
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/inputs-before.json": {
+    "expected": "0ed7e63afbe6f57571539a3ca89071d47ff21674bba79d6d15b0be187c9879f4",
+    "actual": "0ed7e63afbe6f57571539a3ca89071d47ff21674bba79d6d15b0be187c9879f4",
+    "matches": true
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/inputs-final.json": {
+    "expected": "0ed7e63afbe6f57571539a3ca89071d47ff21674bba79d6d15b0be187c9879f4",
+    "actual": "0ed7e63afbe6f57571539a3ca89071d47ff21674bba79d6d15b0be187c9879f4",
+    "matches": true
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/inspection.json": {
+    "expected": "02009dfe21b88efad4ef1c46286e44da430a6bb133391f3566cead4a7a561096",
+    "actual": "02009dfe21b88efad4ef1c46286e44da430a6bb133391f3566cead4a7a561096",
+    "matches": true
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/module-original.test.cjs": {
+    "expected": "3dedefd91734d5922120d7d49e07059bda4675d6bb7e67c46e1875756e54dc8d",
+    "actual": "3dedefd91734d5922120d7d49e07059bda4675d6bb7e67c46e1875756e54dc8d",
+    "matches": true
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/module.tap": {
+    "expected": "d9ce2aaf816e85671824db6c85a2a956022f84304ab02739fed785e2b2db7469",
+    "actual": "d9ce2aaf816e85671824db6c85a2a956022f84304ab02739fed785e2b2db7469",
+    "matches": true
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/module.test.cjs": {
+    "expected": "45fd634efcaf6a1e4cd8574dcdd4f38b5f6d978cb5f64f3889a668f16f40c4aa",
+    "actual": "45fd634efcaf6a1e4cd8574dcdd4f38b5f6d978cb5f64f3889a668f16f40c4aa",
+    "matches": true
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/observations.json": {
+    "expected": "28d90e23e1ad3bbe11fe628b65796d7364b818fb3f7e64998fc3b88118bee5b2",
+    "actual": "28d90e23e1ad3bbe11fe628b65796d7364b818fb3f7e64998fc3b88118bee5b2",
+    "matches": true
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/original-contract.tap": {
+    "expected": "9ac833796feaac9f859409d02ede8bc4d2668ccc43c874436ec8c90e1b73ebb8",
+    "actual": "9ac833796feaac9f859409d02ede8bc4d2668ccc43c874436ec8c90e1b73ebb8",
+    "matches": true
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/original-independent-probes.cjs": {
+    "expected": "e87f838849dc8d86d3157e8632c3fa1d2e9bdb1f8bef38d6701a626dfcdb7fb7",
+    "actual": "e87f838849dc8d86d3157e8632c3fa1d2e9bdb1f8bef38d6701a626dfcdb7fb7",
+    "matches": true
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/preflight.json": {
+    "expected": "4f4a2362de75cfc48137b9a94d2d8ee86caadfb46d32823ce73b0c0b155a970d",
+    "actual": "4f4a2362de75cfc48137b9a94d2d8ee86caadfb46d32823ce73b0c0b155a970d",
+    "matches": true
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/preservation.json": {
+    "expected": "f0188686e6134623a1da6e2d9770496ec46ab3f20e82d69be219fee57ac24f5a",
+    "actual": "f0188686e6134623a1da6e2d9770496ec46ab3f20e82d69be219fee57ac24f5a",
+    "matches": true
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/raw-old-diagnostics.tap": {
+    "expected": "ec49232ef8d1d1efaa863233ccab1a4053ead73f6d11848967ed88a00ced87e1",
+    "actual": "ec49232ef8d1d1efaa863233ccab1a4053ead73f6d11848967ed88a00ced87e1",
+    "matches": true
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/raw-old-observations.json": {
+    "expected": "fc5594c960f6c565b093213935c3b6f89f2cc5b46c978faad95d967f51cdc885",
+    "actual": "fc5594c960f6c565b093213935c3b6f89f2cc5b46c978faad95d967f51cdc885",
+    "matches": true
+  },
+  "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/run-review.py": {
+    "expected": "0e20c1bdea05b64891fd7d906c0a7a5cba9587c00675bcc4c9b5b859d8a68d08",
+    "actual": "0e20c1bdea05b64891fd7d906c0a7a5cba9587c00675bcc4c9b5b859d8a68d08",
+    "matches": true
+  }
+}

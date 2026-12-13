@@ -1,0 +1,9 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "ops/haunt-build/reviews/sol-dracula-mirror-probe.cjs"
+  ],
+  "exit": 1
+}

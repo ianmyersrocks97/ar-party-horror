@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: content catalog, authenticated participant commands and editable room layouts are served over ephemeral HTTP
+ok 1 - content catalog, authenticated participant commands and editable room layouts are served over ephemeral HTTP
+  ---
+  duration_ms: 123.1291
+  type: 'test'
+  ...
+# Subtest: HTTP body limit and one-hour content-session pruning keep the DEV manager bounded
+ok 2 - HTTP body limit and one-hour content-session pruning keep the DEV manager bounded
+  ---
+  duration_ms: 44.1444
+  type: 'test'
+  ...
+# Subtest: resume preserves actor, rejects stale connection and close clears only its manager
+ok 3 - resume preserves actor, rejects stale connection and close clears only its manager
+  ---
+  duration_ms: 35.6579
+  type: 'test'
+  ...
+# Subtest: idle lease disconnects an actor and cancels its active hold
+ok 4 - idle lease disconnects an actor and cancels its active hold
+  ---
+  duration_ms: 43.2519
+  type: 'test'
+  ...
+# Subtest: failed joins never allocate credentials and manager cap remains bounded
+ok 5 - failed joins never allocate credentials and manager cap remains bounded
+  ---
+  duration_ms: 392.0899
+  type: 'test'
+  ...
+# Subtest: unauthenticated STOP cannot bypass a full retry cache
+ok 6 - unauthenticated STOP cannot bypass a full retry cache
+  ---
+  duration_ms: 1084.8529
+  type: 'test'
+  ...
+# Subtest: diagnostics terminate on slow, oversized, broken and refused HTTP responses
+ok 7 - diagnostics terminate on slow, oversized, broken and refused HTTP responses
+  ---
+  duration_ms: 142.9002
+  type: 'test'
+  ...
+# Subtest: CLI rejects a missing root value without touching the repository
+ok 8 - CLI rejects a missing root value without touching the repository
+  ---
+  duration_ms: 74.3286
+  type: 'test'
+  ...
+# Subtest: deadline stops an owned stalled process and retains its partial log
+ok 9 - deadline stops an owned stalled process and retains its partial log
+  ---
+  duration_ms: 847.5546
+  type: 'test'
+  ...
+# Subtest: successful job exits normally and retains raw output
+ok 10 - successful job exits normally and retains raw output
+  ---
+  duration_ms: 58.7035
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1828.671

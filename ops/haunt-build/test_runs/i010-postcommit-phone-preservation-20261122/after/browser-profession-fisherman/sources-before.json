@@ -1,0 +1,21 @@
+{
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.test.cjs": "75e4206e6fc149de0eecac406e249a11d1abcd3c9f1e02f9cbd783326ba586df",
+  "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "0f0e8152f351021e393f449dc59edc0c86d937bc3218e172d54a92fe1b75cc4e",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "1f95d158582fad2557a28cbcaa90b1424b3a042aca08fff3ddf669357a6b1049",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman-runtime.test.cjs": "3735a03129a8026f9a4c3c7434fcd6536f0607a6c1ea696e851c9997a7078285",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.cjs": "079f3b64b91b1b57908d47916c4e71913ed653bf03742a26222bcb6cf9c72aad",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "be5e433eb51d51a8d08a8a8e1b2c1256b7d62aea114c4e2ccf83b02b0bebdd60",
+  "gameplay-dev/minotaur-scene/sandbox/content/index.html": "b286f01c1a32458d7da114c5ac4d11747c2f22bf9589f967d977622b475070fa",
+  "gameplay-dev/minotaur-scene/sandbox/content/app.mjs": "79bddea300f053a14b89dfc121e1bc15211b190d49a2a574fc38cab53cbcfa97",
+  "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs": "6a06f5bdda089acc607e45f6d7018ed0905f49e141fa519e031c09785fffa759",
+  "gameplay-dev/minotaur-scene/sandbox/content/profession-fisherman.json": "6390face1bdb3fb4e6708b7b0c1afba4bcd548f6b2fdd5c901d8f3e338f4ce53",
+  "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs": "e0ac948520739c983ddf7b23fe89bcce32418c82fa86e4d0f570c7b9cc0e3c15",
+  "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "3489c8ba6cf3756bf14e34702a5aea9466819227d7acd7f74219892f281de356",
+  "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs": "2835d7b22bb850145e9cc40b3882747ce8abbfc909aafae36354ea8277b6356d",
+  "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs": "160f329214072208913e92f15538b6b2981347b1d3e61be8334cb125c25c97b7",
+  "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "f64420ccf5b106f6d7ecb63288a441cec8d5a80c29a78230107684897f47e4dd",
+  "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "776d6a69d3adcbab3cf37cb51156072f82d70abe98d0412b7015593ae5113164",
+  "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs": "35a5ec75532073ecb3bdd540d493b5a4b58dc75026520ab52720d3dc21dff3dd",
+  "gameplay-dev/minotaur-scene/sandbox/content/progression.test.cjs": "b67592b75b9e48d826b3fee872a51bf19e20f924d9646df1492cdbf939e5e194",
+  "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99"
+}

@@ -1,0 +1,23 @@
+{
+  "source": "Existing actual phone upload, inspected locally with PyAV",
+  "clips": [
+    {
+      "durationSeconds": 40.985511,
+      "metadataKeys": [
+        "com.android.capture.fps",
+        "com.android.manufacturer",
+        "com.android.model",
+        "compatible_brands",
+        "creation_time",
+        "handler_name",
+        "language",
+        "major_brand",
+        "minor_version"
+      ],
+      "hasLocationMetadata": false,
+      "locationKeys": []
+    }
+  ],
+  "coordinatesLogged": false,
+  "gpsInferred": false
+}

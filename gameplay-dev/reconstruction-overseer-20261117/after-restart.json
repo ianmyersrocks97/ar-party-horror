@@ -1,0 +1,104 @@
+{
+  "createdAt": "2026-11-18T02:59:00.688117+00:00",
+  "sourceManifest": {
+    "path": "D:\\AR-Party-Horror\\gameplay-dev\\room-usability-fix-20261117\\candidate\\manifest.json",
+    "bytes": 555,
+    "sha256": "8057721d2a5fa1cb415404130cb73dc568e3e6f250200813b74e687982208f47"
+  },
+  "sourceClips": [
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "path": "C:\\Users\\ianmy\\AppData\\Local\\Haunt\\RoomMapper\\data\\media\\87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "bytes": 103190420,
+      "sha256": "03d5786e6b6a59de73ec362eab66b32fb7c4c11b3712f348d903ddf4300546e0"
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "path": "C:\\Users\\ianmy\\AppData\\Local\\Haunt\\RoomMapper\\data\\media\\31131665-f8e8-4367-8648-64153682dcc0",
+      "bytes": 86746699,
+      "sha256": "996a8e7bdba56db3d27a50479bee270b23e682fd75e531c395159b3082963613"
+    }
+  ],
+  "activeJobs": [],
+  "retainedJobs": [
+    {
+      "job_id": "384TGS-set-1794944404249-qv3c1dm-job-1794944518658-4y4y7ky",
+      "set_id": "384TGS-set-1794944404249-qv3c1dm",
+      "status": "reconstruction_preview",
+      "revision": 1,
+      "updated_at": 1794953854523,
+      "output_directory": "D:\\AR-Party-Horror\\reconstruction\\output\\map-m2b76n\\output"
+    },
+    {
+      "job_id": "384TGS-set-1794944404249-qv3c1dm-job-1794963826903-sxd3cgg",
+      "set_id": "384TGS-set-1794944404249-qv3c1dm",
+      "status": "reconstruction_preview",
+      "revision": 2,
+      "updated_at": 1794964245757,
+      "output_directory": "D:\\AR-Party-Horror\\reconstruction\\output\\map-fny8WH\\output"
+    }
+  ],
+  "retainedArtifacts": [
+    {
+      "path": "D:\\AR-Party-Horror\\reconstruction\\output\\map-m2b76n\\output\\result.json",
+      "bytes": 713,
+      "sha256": "0178bea4232e004ca731887798f8db376a459d9ff21bb5edd5e6499eb313e292"
+    },
+    {
+      "path": "D:\\AR-Party-Horror\\reconstruction\\output\\map-m2b76n\\output\\scene.glb",
+      "bytes": 74075880,
+      "sha256": "021071b3a7e822ba2d709380bfadb546623b58ce039595baff7c052d4614d6a9"
+    },
+    {
+      "path": "D:\\AR-Party-Horror\\reconstruction\\output\\map-m2b76n\\output\\cameras.json",
+      "bytes": 60887,
+      "sha256": "1c71f0c9207d0b196691b499cbd2cb03938e85c45546fc1382cad9f3f2813e69"
+    },
+    {
+      "path": "D:\\AR-Party-Horror\\reconstruction\\output\\map-m2b76n\\output\\room\\scene-index.json",
+      "bytes": 35929,
+      "sha256": "7847ad9ddeb90361a281b73c4017f6ce174d4f1aa5975b4838d23b0c7ae36fc9"
+    },
+    {
+      "path": "D:\\AR-Party-Horror\\reconstruction\\output\\map-m2b76n\\output\\room\\edits.json",
+      "bytes": 52,
+      "sha256": "2df25cc4ad83c4eb96e1c4aa4af64d4f9aa6af85f63aabe9052f00a6b695e571"
+    },
+    {
+      "path": "D:\\AR-Party-Horror\\reconstruction\\output\\map-fny8WH\\output\\result.json",
+      "bytes": 713,
+      "sha256": "89d82dac744d7b582bcdcb44a9cf1c81fe30216c47c31ca74b8fdbd927eeb81e"
+    },
+    {
+      "path": "D:\\AR-Party-Horror\\reconstruction\\output\\map-fny8WH\\output\\scene.glb",
+      "bytes": 74037348,
+      "sha256": "5a9d2ae2d204e25ba9990afe59ff942cccdd6c7626836c631e89f52ed40c8a5a"
+    },
+    {
+      "path": "D:\\AR-Party-Horror\\reconstruction\\output\\map-fny8WH\\output\\cameras.json",
+      "bytes": 60662,
+      "sha256": "454ce52991cfa91a573d9eb73c93990f41db1cc026307cfb7898259c86983e42"
+    },
+    {
+      "path": "D:\\AR-Party-Horror\\reconstruction\\output\\map-fny8WH\\output\\room\\scene-index.json",
+      "bytes": 34029,
+      "sha256": "10b5bb270d93fee65b66abf49b9b773d46b80fe5ad901a1fbbdd62e3c4cd9a5b"
+    }
+  ],
+  "mapper": {
+    "status": 200,
+    "json": {
+      "app": "haunt-room-mapper",
+      "backendConfigured": true,
+      "reconstructionBackend": "mapanything-apache",
+      "maxFrames": 12
+    }
+  },
+  "house": {
+    "status": 200,
+    "json": {
+      "status": "ok",
+      "timestamp": 1794970740980
+    }
+  }
+}

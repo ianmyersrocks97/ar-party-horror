@@ -1,0 +1,98 @@
+﻿{
+  "at": "2026-11-20T22:18:00.757Z",
+  "command": "doctor",
+  "root": "D:\\AR-Party-Horror",
+  "checks": [
+    {
+      "name": "git-root",
+      "ok": true,
+      "detail": "D:/AR-Party-Horror"
+    },
+    {
+      "name": "git-state",
+      "ok": true,
+      "detail": "branch=master HEAD=4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76 dirty=118; workspace changes are expected"
+    },
+    {
+      "name": "git-remotes",
+      "ok": true,
+      "detail": "(none)"
+    },
+    {
+      "name": "disk-project",
+      "ok": true,
+      "detail": "35823 MiB free"
+    },
+    {
+      "name": "disk-temp",
+      "ok": true,
+      "detail": "54666 MiB free"
+    },
+    {
+      "name": "node",
+      "ok": true,
+      "detail": "v24.19.0"
+    },
+    {
+      "name": "dependency-ws",
+      "ok": true,
+      "detail": "D:\\AR-Party-Horror\\host\\node_modules\\ws\\package.json"
+    },
+    {
+      "name": "dependency-playwright",
+      "ok": true,
+      "detail": "D:\\coach-live\\node_modules\\playwright\\package.json"
+    },
+    {
+      "name": "source-seal",
+      "ok": true,
+      "detail": "terra-cycle3 17 files; drift=0"
+    },
+    {
+      "name": "protected-seal",
+      "ok": true,
+      "detail": "107 protected files; drift=0"
+    },
+    {
+      "name": "input-seal",
+      "ok": true,
+      "detail": "7 pinned inputs; drift=0"
+    },
+    {
+      "name": "http-scene",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "http-content",
+      "ok": false,
+      "detail": "HTTP 404"
+    },
+    {
+      "name": "http-dressing-client",
+      "ok": false,
+      "detail": "HTTP 404"
+    },
+    {
+      "name": "http-catalog",
+      "ok": false,
+      "detail": "HTTP 404"
+    },
+    {
+      "name": "http-mapper",
+      "ok": true,
+      "detail": "HTTP 200"
+    }
+  ],
+  "blockers": [
+    "http-content",
+    "http-dressing-client",
+    "http-catalog"
+  ],
+  "advice": [
+    "Port 3222 preview is stale: content route returns 404. Do not treat an HTTP 200 on / as the accepted source.",
+    "Inspect the listening service and route responses; doctor never stops or restarts processes.",
+    "Run `node tools/haunt-dev.cjs smoke` for a temporary isolated route and storage check."
+  ],
+  "ok": false
+}

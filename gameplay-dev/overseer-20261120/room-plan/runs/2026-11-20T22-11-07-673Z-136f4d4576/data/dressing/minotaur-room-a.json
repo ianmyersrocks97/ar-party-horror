@@ -1,0 +1,153 @@
+{
+  "schemaVersion": "haunt-room-dressing/1",
+  "roomId": "minotaur-room-a",
+  "frameId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "revision": 1,
+  "roomRevision": 1,
+  "objects": [
+    {
+      "id": "dress-arched-black-cat-407cf6",
+      "assetId": "arched-black-cat-407cf6",
+      "nodeRole": "hall",
+      "offsetMeters": [
+        -1,
+        0,
+        -1
+      ],
+      "yawRadians": 0,
+      "sizeMeters": 0.55
+    },
+    {
+      "id": "dress-bubbling-tripod-cauldron-124e15",
+      "assetId": "bubbling-tripod-cauldron-124e15",
+      "nodeRole": "hall-fork",
+      "offsetMeters": [
+        -1,
+        0,
+        -1
+      ],
+      "yawRadians": 0,
+      "sizeMeters": 0.55
+    },
+    {
+      "id": "dress-carved-headstone-09d9f8",
+      "assetId": "carved-headstone-09d9f8",
+      "nodeRole": "tribute-door",
+      "offsetMeters": [
+        -1,
+        0,
+        -1
+      ],
+      "yawRadians": 0,
+      "sizeMeters": 0.55
+    },
+    {
+      "id": "dress-cemetery-lantern-post-fed352",
+      "assetId": "cemetery-lantern-post-fed352",
+      "nodeRole": "tribute-door",
+      "offsetMeters": [
+        2,
+        0,
+        -1
+      ],
+      "yawRadians": 0,
+      "sizeMeters": 0.55
+    },
+    {
+      "id": "dress-coffin-prop-d62082",
+      "assetId": "coffin-prop-d62082",
+      "nodeRole": "corner-b",
+      "offsetMeters": [
+        -1,
+        0,
+        2.4
+      ],
+      "yawRadians": 0,
+      "sizeMeters": 0.6
+    },
+    {
+      "id": "dress-coin-pouch-be4dd8",
+      "assetId": "coin-pouch-be4dd8",
+      "nodeRole": "corner-b",
+      "offsetMeters": [
+        2,
+        0,
+        2.4
+      ],
+      "yawRadians": 0,
+      "sizeMeters": 0.16
+    },
+    {
+      "id": "dress-copper-coin-b4ebbb",
+      "assetId": "copper-coin-b4ebbb",
+      "nodeRole": "mouth",
+      "offsetMeters": [
+        -1,
+        0,
+        1
+      ],
+      "yawRadians": 0,
+      "sizeMeters": 0.12
+    },
+    {
+      "id": "dress-giant-yard-skeleton-770f04",
+      "assetId": "giant-yard-skeleton-770f04",
+      "nodeRole": "mouth",
+      "offsetMeters": [
+        2,
+        0,
+        1
+      ],
+      "yawRadians": 0,
+      "sizeMeters": 0.85
+    },
+    {
+      "id": "dress-plan-count",
+      "assetId": "sha256:7c404a746cee6aa5b2065271e3e4fbb0dcf3844eb295c3568a64637e35199ddd",
+      "nodeRole": "tribute-door",
+      "offsetMeters": [
+        2.2,
+        0,
+        1.3
+      ],
+      "sizeMeters": 1.8,
+      "yawRadians": 3.141592653589793
+    },
+    {
+      "id": "dress-plan-spider",
+      "assetId": "sha256:82191e55c49f24f4ab210296435ac0e0fed6bf12961857f0a91009e5afefd690",
+      "nodeRole": "corner-b",
+      "offsetMeters": [
+        2.1,
+        0,
+        0.5
+      ],
+      "sizeMeters": 1,
+      "yawRadians": 0
+    },
+    {
+      "id": "dress-plan-sage",
+      "assetId": "sha256:bb5f9166132653ac4c24e272f10cb595a43e0f3858a3f8e65edadb7678027dab",
+      "nodeRole": "mouth",
+      "offsetMeters": [
+        2,
+        0,
+        3
+      ],
+      "sizeMeters": 0.45,
+      "yawRadians": 0
+    },
+    {
+      "id": "dress-plan-mirror",
+      "assetId": "sha256:81e7fc098f3c4dfe83a252b2d784daab636ddda1f784d24f1fb80537c4eb18f3",
+      "nodeRole": "corner-b",
+      "offsetMeters": [
+        1.25,
+        0,
+        1.4
+      ],
+      "sizeMeters": 0.65,
+      "yawRadians": 0
+    }
+  ]
+}

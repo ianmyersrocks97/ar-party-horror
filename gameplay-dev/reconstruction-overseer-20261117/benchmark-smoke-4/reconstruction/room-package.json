@@ -1,0 +1,99 @@
+{
+  "version": "1.0",
+  "roomId": "384TGS-set-1794944404249-qv3c1dm",
+  "setId": "384TGS-set-1794944404249-qv3c1dm",
+  "jobId": "384TGS-set-1794944404249-qv3c1dm-job-1794965336949-geometry",
+  "revision": 3,
+  "reconstructionBackend": "mapanything-apache",
+  "sourceClips": [
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "sha256": "03d5786e6b6a59de73ec362eab66b32fb7c4c11b3712f348d903ddf4300546e0",
+      "bytes": 103190420
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "sha256": "996a8e7bdba56db3d27a50479bee270b23e682fd75e531c395159b3082963613",
+      "bytes": 86746699
+    }
+  ],
+  "units": "estimated_reconstruction_units",
+  "scaleConfidence": null,
+  "coordinateSystem": "right-handed GLB scene frame; gravity alignment unverified",
+  "matrixConvention": "row-major nested arrays; column vectors; left multiplication",
+  "reconstructionToRoom": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      -1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      -1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "roomToReconstruction": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      -0.0,
+      -1.0,
+      -0.0,
+      -0.0
+    ],
+    [
+      -0.0,
+      -0.0,
+      -1.0,
+      -0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "roomToARWorld": null,
+  "assets": {
+    "visual": "scene.glb",
+    "collision": null,
+    "occlusion": null,
+    "cameras": "cameras.json",
+    "frames": "frames.json"
+  },
+  "assetChecksums": {
+    "scene.glb": "cd4f79caec4b52d292b1c8e7d83a58fa0e15edcb1b09dcb1bfcfe58de238f52c",
+    "frames.json": "6013d89db5a7967c3b6d22bce5e1c44f887ce2af6af7cc156bf9e66c90ee27e9",
+    "cameras.json": "cd6f590a2fe5651a0c29714ab1573be75f76497b87ae28310134261ca59d9a30"
+  },
+  "cameraConvention": "OpenCV camera to world; intrinsics match processed view images",
+  "sourceViewCount": 4,
+  "surfaces": [],
+  "objects": [],
+  "spawnZones": [],
+  "tracking": {
+    "relocalizationMethod": null,
+    "readiness": "unqualified"
+  },
+  "physicsReadiness": "unqualified"
+}

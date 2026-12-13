@@ -1,0 +1,250 @@
+﻿TAP version 13
+# Subtest: staged scene swaps count the visible model budget until replacement succeeds
+ok 1 - staged scene swaps count the visible model budget until replacement succeeds
+  ---
+  duration_ms: 2.8309
+  type: 'test'
+  ...
+# Subtest: real GLB dressing authoring, persistence and frozen run in minotaur-room-a
+ok 2 - real GLB dressing authoring, persistence and frozen run in minotaur-room-a
+  ---
+  duration_ms: 4009.0695
+  type: 'test'
+  ...
+# Subtest: real GLB dressing authoring, persistence and frozen run in minotaur-room-b
+ok 3 - real GLB dressing authoring, persistence and frozen run in minotaur-room-b
+  ---
+  duration_ms: 3042.7703
+  type: 'test'
+  ...
+# Subtest: Downloads textured GLB add, transform, duplicate, pick, remove, redraw and server-restart persistence
+ok 4 - Downloads textured GLB add, transform, duplicate, pick, remove, redraw and server-restart persistence
+  ---
+  duration_ms: 5950.5624
+  type: 'test'
+  ...
+# Subtest: saved stale sidecar stays tied to original anchors during explicit room-revision repair
+ok 5 - saved stale sidecar stays tied to original anchors during explicit room-revision repair
+  ---
+  duration_ms: 946.266
+  type: 'test'
+  ...
+# Subtest: component disposal during an in-flight asset fetch clears live props and ignores the late GLB callback
+ok 6 - component disposal during an in-flight asset fetch clears live props and ignores the late GLB callback
+  ---
+  duration_ms: 1250.5406
+  type: 'test'
+  ...
+# Subtest: STOP stays available for an active run when the newly selected room item layer fails
+ok 7 - STOP stays available for an active run when the newly selected room item layer fails
+  ---
+  duration_ms: 1062.1059
+  type: 'test'
+  ...
+# Subtest: both sidecars survive restart and retained run resumes its original dressing
+ok 8 - both sidecars survive restart and retained run resumes its original dressing
+  ---
+  duration_ms: 4558.1475
+  type: 'test'
+  ...
+# Subtest: one robot loads in a light scene and a second robot is refused without replacing it
+ok 9 - one robot loads in a light scene and a second robot is refused without replacing it
+  ---
+  duration_ms: 4756.0261
+  type: 'test'
+  ...
+# Subtest: client permit stays occupied through held GLB parse and superseded redraw coalesces the source
+ok 10 - client permit stays occupied through held GLB parse and superseded redraw coalesces the source
+  ---
+  duration_ms: 2078.4963
+  type: 'test'
+  ...
+# Subtest: settled redraws keep one grounded blob per displayed marker and stable GPU counts
+ok 11 - settled redraws keep one grounded blob per displayed marker and stable GPU counts
+  ---
+  duration_ms: 4038.177
+  type: 'test'
+  ...
+# Subtest: clicking decorative coin and pouch sends no gameplay commands
+ok 12 - clicking decorative coin and pouch sends no gameplay commands
+  ---
+  duration_ms: 1005.3863
+  type: 'test'
+  ...
+# Subtest: STOP and room switch fence a late GLB success
+ok 13 - STOP and room switch fence a late GLB success
+  ---
+  duration_ms: 2438.5217
+  type: 'test'
+  ...
+# Subtest: STOP and room switch fence a late GLB failure
+ok 14 - STOP and room switch fence a late GLB failure
+  ---
+  duration_ms: 2277.5073
+  type: 'test'
+  ...
+# Subtest: late failed GLB after dispose cannot restore canvas, resources or UI
+ok 15 - late failed GLB after dispose cannot restore canvas, resources or UI
+  ---
+  duration_ms: 1110.2509
+  type: 'test'
+  ...
+# Subtest: delayed dressing save advances baseline while preserving newer edits
+ok 16 - delayed dressing save advances baseline while preserving newer edits
+  ---
+  duration_ms: 1545.5458
+  type: 'test'
+  ...
+# Subtest: 32 valid editable props refuse a 33rd and empty sidecar reloads
+ok 17 - 32 valid editable props refuse a 33rd and empty sidecar reloads
+  ---
+  duration_ms: 7499.1138
+  type: 'test'
+  ...
+# Subtest: invalid Apply restores committed geometry and cannot save candidate
+ok 18 - invalid Apply restores committed geometry and cannot save candidate
+  ---
+  duration_ms: 1304.0765
+  type: 'test'
+  ...
+# Subtest: shared model geometry and textures survive clone removal and release once at disposal
+ok 19 - shared model geometry and textures survive clone removal and release once at disposal
+  ---
+  duration_ms: 2516.5772
+  type: 'test'
+  ...
+# Subtest: largest indexed source renders as a real grounded model
+ok 20 - largest indexed source renders as a real grounded model
+  ---
+  duration_ms: 3009.3601
+  type: 'test'
+  ...
+# Subtest: deployed effect blob tracks its marker and disappears on STOP
+ok 21 - deployed effect blob tracks its marker and disappears on STOP
+  ---
+  duration_ms: 3126.1053
+  type: 'test'
+  ...
+# Subtest: browser reconnect restores frozen run after a fresh run uses edited dressing
+ok 22 - browser reconnect restores frozen run after a fresh run uses edited dressing
+  ---
+  duration_ms: 1980.4832
+  type: 'test'
+  ...
+# Subtest: late success save cannot overwrite A after A-B-A
+ok 23 - late success save cannot overwrite A after A-B-A
+  ---
+  duration_ms: 1591.1342
+  type: 'test'
+  ...
+# Subtest: late error save cannot overwrite A after A-B-A
+ok 24 - late error save cannot overwrite A after A-B-A
+  ---
+  duration_ms: 1542.3254
+  type: 'test'
+  ...
+# Subtest: actual client load and parse isolation heavy-small
+ok 25 - actual client load and parse isolation heavy-small
+  ---
+  duration_ms: 4110.646
+  type: 'test'
+  ...
+# Subtest: actual client load and parse isolation small-heavy
+ok 26 - actual client load and parse isolation small-heavy
+  ---
+  duration_ms: 3974.4621
+  type: 'test'
+  ...
+# Subtest: failed source load releases its permit and can be retried
+ok 27 - failed source load releases its permit and can be retried
+  ---
+  duration_ms: 2351.7253
+  type: 'test'
+  ...
+# Subtest: multiple room-revision repairs retain earlier edits until all footprints validate
+ok 28 - multiple room-revision repairs retain earlier edits until all footprints validate
+  ---
+  duration_ms: 1675.9786
+  type: 'test'
+  ...
+# Subtest: invalid route candidate is marked and cannot replace committed geometry or saved bytes
+ok 29 - invalid route candidate is marked and cannot replace committed geometry or saved bytes
+  ---
+  duration_ms: 1219.305
+  type: 'test'
+  ...
+# Subtest: late success form validation cannot publish after room supersession
+ok 30 - late success form validation cannot publish after room supersession
+  ---
+  duration_ms: 1447.9767
+  type: 'test'
+  ...
+# Subtest: late error form validation cannot publish after room supersession
+ok 31 - late error form validation cannot publish after room supersession
+  ---
+  duration_ms: 1449.9542
+  type: 'test'
+  ...
+# Subtest: browser spatial candidates report real blockers without changing committed draft
+ok 32 - browser spatial candidates report real blockers without changing committed draft
+  ---
+  duration_ms: 2288.186
+  type: 'test'
+  ...
+# Subtest: browser overlap, yaw and offset invalid inputs do not alter saved draft
+ok 33 - browser overlap, yaw and offset invalid inputs do not alter saved draft
+  ---
+  duration_ms: 1260.8503
+  type: 'test'
+  ...
+# Subtest: browser missing fixture uses current revision without writing or silently rebasing
+ok 34 - browser missing fixture uses current revision without writing or silently rebasing
+  ---
+  duration_ms: 495.7066
+  type: 'test'
+  ...
+# Subtest: retained legacy run without dressing metadata renders no props rather than live fixture
+ok 35 - retained legacy run without dressing metadata renders no props rather than live fixture
+  ---
+  duration_ms: 625.6515
+  type: 'test'
+  ...
+# Subtest: late success dressing intake cannot publish after A-B-A
+ok 36 - late success dressing intake cannot publish after A-B-A
+  ---
+  duration_ms: 1164.0017
+  type: 'test'
+  ...
+# Subtest: late error dressing intake cannot publish after A-B-A
+ok 37 - late error dressing intake cannot publish after A-B-A
+  ---
+  duration_ms: 1383.5385
+  type: 'test'
+  ...
+# Subtest: room switches and saves return to stable pinned object, blob and GPU counts
+ok 38 - room switches and saves return to stable pinned object, blob and GPU counts
+  ---
+  duration_ms: 5327.6995
+  type: 'test'
+  ...
+# Subtest: dispose detaches scene listeners, observer and renderer canvas
+ok 39 - dispose detaches scene listeners, observer and renderer canvas
+  ---
+  duration_ms: 791.4244
+  type: 'test'
+  ...
+# Subtest: STOP remains usable after a current GLB load failure
+ok 40 - STOP remains usable after a current GLB load failure
+  ---
+  duration_ms: 2162.8139
+  type: 'test'
+  ...
+1..40
+# tests 40
+# suites 0
+# pass 40
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 94745.838

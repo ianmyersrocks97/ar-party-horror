@@ -1,0 +1,101 @@
+{
+  "deadlineUtc": "2026-11-15T09:13:21Z",
+  "inspection": {
+    "minotaur": "All7files predate06:51Z worker launch, latestmtime05:51:17Z; no new implementation/result artifact.",
+    "assetLab": "No authored files, no modified source/vendor files; only22parent-preparedfiles pluspreparation.json.",
+    "branch": "master",
+    "head": "4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76"
+  },
+  "stopped": [
+    {
+      "taskId": "node:delegated-task:command%3Amcp%3Ac1d472eb-df4f-4b27-8521-dbeeb6d2a284%3Adelegate-task%3Ahaunt-overseer-minotaur-repair-nvidia-20261115-r1",
+      "taskCancel": "cancel_requested",
+      "confirmedThreadStatus": "interrupted",
+      "activeRunId": null
+    },
+    {
+      "taskId": "node:delegated-task:command%3Amcp%3A4f82c484-6f69-4f0e-8057-158d4d923552%3Adelegate-task%3Ahaunt-asset-lab-nvidia-prepared-recovery-20261115-r2",
+      "taskCancel": "cancel_requested",
+      "confirmedThreadStatus": "interrupted",
+      "activeRunId": null
+    }
+  ],
+  "diagnosis": "Both launchers reached the correct app source, but repeated context summaries/compactions and NVIDIA DeepSeek latency produced no patch. Replacement allowed by Ian's explicit30-minute instruction.",
+  "routing": {
+    "hooksRoute": "weak no-match-default/coder0.3",
+    "hooksModelRoute": "heuristic sonnet0.96",
+    "decision": "Use available NVIDIA coding catalogue alternatives under user's model-switch authorization; smaller scopes; keep two-worker cap."
+  },
+  "replacements": [
+    {
+      "lane": "minotaur-wire-repair",
+      "taskId": "node:delegated-task:command%3Amcp%3A4f82c484-6f69-4f0e-8057-158d4d923552%3Adelegate-task%3Ahaunt-minotaur-wire-lightning-high-20261115-r2",
+      "childThreadId": "thread:delegated-task:command%3Amcp%3A4f82c484-6f69-4f0e-8057-158d4d923552%3Adelegate-task%3Ahaunt-minotaur-wire-lightning-high-20261115-r2",
+      "link": "[Nemotron Lightning high: repair Minotaur network checks](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3A4f82c484-6f69-4f0e-8057-158d4d923552%3Adelegate-task%3Ahaunt-minotaur-wire-lightning-high-20261115-r2)",
+      "childRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A4f82c484-6f69-4f0e-8057-158d4d923552%253Adelegate-task%253Ahaunt-minotaur-wire-lightning-high-20261115-r2:ordinal:1",
+      "childNodeId": "node:delegated-task:command%3Amcp%3A4f82c484-6f69-4f0e-8057-158d4d923552%3Adelegate-task%3Ahaunt-minotaur-wire-lightning-high-20261115-r2",
+      "status": "running",
+      "workState": "working",
+      "hasPendingChildRuns": false,
+      "latestTerminalRunId": null,
+      "latestTerminalStatus": null,
+      "latestTerminalSummary": null,
+      "latestTerminalResultContextTransferId": null,
+      "providerInstanceId": "opencode",
+      "model": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "executedModel": null,
+      "options": [
+        {
+          "id": "agent",
+          "value": "build"
+        },
+        {
+          "id": "variant",
+          "value": "high"
+        }
+      ],
+      "summary": null,
+      "resultContextTransferId": null,
+      "hasPendingQuestion": false,
+      "pendingApproval": null,
+      "waitTimedOut": false,
+      "next": "Completion wakes this thread, so end your turn. Do not wait on it or poll it."
+    },
+    {
+      "lane": "asset-viewer",
+      "taskId": "node:delegated-task:command%3Amcp%3A4f82c484-6f69-4f0e-8057-158d4d923552%3Adelegate-task%3Ahaunt-asset-viewer-ultra-medium-20261115-r3",
+      "childThreadId": "thread:delegated-task:command%3Amcp%3A4f82c484-6f69-4f0e-8057-158d4d923552%3Adelegate-task%3Ahaunt-asset-viewer-ultra-medium-20261115-r3",
+      "link": "[Nemotron Ultra medium: implement offline Haunt viewer](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3A4f82c484-6f69-4f0e-8057-158d4d923552%3Adelegate-task%3Ahaunt-asset-viewer-ultra-medium-20261115-r3)",
+      "childRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A4f82c484-6f69-4f0e-8057-158d4d923552%253Adelegate-task%253Ahaunt-asset-viewer-ultra-medium-20261115-r3:ordinal:1",
+      "childNodeId": "node:delegated-task:command%3Amcp%3A4f82c484-6f69-4f0e-8057-158d4d923552%3Adelegate-task%3Ahaunt-asset-viewer-ultra-medium-20261115-r3",
+      "status": "running",
+      "workState": "working",
+      "hasPendingChildRuns": false,
+      "latestTerminalRunId": null,
+      "latestTerminalStatus": null,
+      "latestTerminalSummary": null,
+      "latestTerminalResultContextTransferId": null,
+      "providerInstanceId": "opencode",
+      "model": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "executedModel": null,
+      "options": [
+        {
+          "id": "agent",
+          "value": "build"
+        },
+        {
+          "id": "variant",
+          "value": "medium"
+        }
+      ],
+      "summary": null,
+      "resultContextTransferId": null,
+      "hasPendingQuestion": false,
+      "pendingApproval": null,
+      "waitTimedOut": false,
+      "next": "Completion wakes this thread, so end your turn. Do not wait on it or poll it."
+    }
+  ],
+  "acceptance": "Both dispatched/running only; no new implementation accepted. Client held-delivery/STOP runtime check still awaits a later bounded package after transport repair. No production/Unity/phone qualification or release.",
+  "next": "Automatic delegate completion wakes overseer. No further polling or recurring schedule."
+}

@@ -1,0 +1,94 @@
+{
+  "version": "1.0",
+  "roomId": "384TGS-set-1794944404249-qv3c1dm",
+  "setId": "384TGS-set-1794944404249-qv3c1dm",
+  "jobId": "capture-clip1-12-20261117",
+  "revision": 3,
+  "reconstructionBackend": "mapanything-apache",
+  "sourceClips": [
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "sha256": "03d5786e6b6a59de73ec362eab66b32fb7c4c11b3712f348d903ddf4300546e0",
+      "bytes": 103190420
+    }
+  ],
+  "units": "estimated_reconstruction_units",
+  "scaleConfidence": null,
+  "coordinateSystem": "right-handed GLB scene frame; gravity alignment unverified",
+  "matrixConvention": "row-major nested arrays; column vectors; left multiplication",
+  "reconstructionToRoom": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      -1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      -1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "roomToReconstruction": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      -0.0,
+      -1.0,
+      -0.0,
+      -0.0
+    ],
+    [
+      -0.0,
+      -0.0,
+      -1.0,
+      -0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "roomToARWorld": null,
+  "assets": {
+    "visual": "scene.glb",
+    "collision": null,
+    "occlusion": null,
+    "cameras": "cameras.json",
+    "frames": "frames.json"
+  },
+  "assetChecksums": {
+    "scene.glb": "4414e45538cacc3f32d82ade920b34a479ccc31d50b7ad2bc170456129cd4db2",
+    "frames.json": "d763457c718d1a8b86f133f1b707e6b822a0094bcc85a442767e77579ca0977f",
+    "cameras.json": "f3c9258ea7268cd349520e3da3d86ad1576a9046ff8feb5ddfc035b9c9553064"
+  },
+  "cameraConvention": "OpenCV camera to world; intrinsics match processed view images",
+  "sourceViewCount": 12,
+  "surfaces": [],
+  "objects": [],
+  "spawnZones": [],
+  "tracking": {
+    "relocalizationMethod": null,
+    "readiness": "unqualified"
+  },
+  "physicsReadiness": "unqualified"
+}

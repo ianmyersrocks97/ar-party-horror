@@ -1,0 +1,13 @@
+{
+    "recordedAt":  "2026-11-19T17:49:49.5769035Z",
+    "cwd":  "D:\\AR-Party-Horror",
+    "projectId":  "mcp:a3966f1a-6df5-41ac-86d6-d5d0eebc2071",
+    "sourceFiles":  15,
+    "sourceDrift":  0,
+    "protectedFiles":  98,
+    "protectedDrift":  0,
+    "archivedIntegration":  "D:/AR-Party-Horror/gameplay-dev/content-round2-orchestration-20261118/terra-cycle1-sealed/integration",
+    "routing":  "Ruflo hooks_route/hooks_model_route unavailable in active tools; preserved advisory generic. Explicit user-selected Grok retained. Laya deterministic strong-local fallback, advisory only.",
+    "grokHealthTaskId":  "node:delegated-task:command%3Amcp%3Aeba11225-baca-4a0a-814c-4d69f17728eb%3Adelegate-task%3A3efe9e95-e3d1-42a1-b24e-ee5bee41d873",
+    "healthStatus":  "PASS: Grok actual cwd D:/AR-Party-Horror, git root and HEAD correct; command and Read returned first try"
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs"
+    ],
+    "exit": 0,
+    "log": "ops/haunt-build/test_runs/faith-leader-independent-retest/author.tap",
+    "sha256": "4910c244e997820f94a1dd535ca15df833fd59eeb7e737327b29a75e3fba9832",
+    "summary": "1..17\n# tests 17\n# suites 0\n# pass 17\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 152.4498\n"
+  },
+  {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "ops/haunt-build/test_runs/faith-leader-independent-review/probe.cjs"
+    ],
+    "exit": 0,
+    "log": "ops/haunt-build/test_runs/faith-leader-independent-retest/unchanged.tap",
+    "sha256": "c5191b67634648ef7f9bd4e2ab6ded96a6f1b5fc005ef88951f226d2d3372677",
+    "summary": "1..36\n# tests 36\n# suites 0\n# pass 36\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 174.2495\n"
+  }
+]

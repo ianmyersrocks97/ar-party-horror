@@ -1,0 +1,82 @@
+{
+    "recordedAtUtc":  "2026-11-15T20:13:38.491Z",
+    "decision":  "Ian chose native Unity APK hosted under mominc.online; no PWA/WebAPK migration.",
+    "target":  {
+                   "domain":  "https://mominc.online/download/haunt/",
+                   "repo":  "MomInc-MBS/mominc-mbs.github.io",
+                   "branch":  "main",
+                   "base":  "0b4d5fdc8ff88b29ffb72a71e06805664005986f",
+                   "parentPublicationCheckout":  "C:/Users/ianmy/AppData/Local/Temp/haunt-mominc-publish-20261115",
+                   "workerStaging":  "D:/AR-Party-Horror/gameplay-dev/mominc-haunt-staging"
+               },
+    "apk":  {
+                "bytes":  32308367,
+                "sha256":  "3e93c103bffaade8a76e804ffcf34a1323f01a66ef6ee90a0018a304c0910481",
+                "versionCode":  4,
+                "buildType":  "development-apk",
+                "phase1Only":  true
+            },
+    "routing":  {
+                    "hooksRoute":  "no-match default coder0.3; weak suggestion, no swarm used",
+                    "hooksModelRoute":  "heuristic sonnet0.6704",
+                    "actual":  "opencode/nemotron-3.5-lightning-free medium/build",
+                    "fallback":  "Use available inexpensive NVIDIA Nemotron coding model for bounded static page per Ian\u0027s explicit NVIDIA preference; parent verifies. No subscription/API account fallback."
+                },
+    "worker":  {
+                   "taskId":  "node:delegated-task:command%3Amcp%3A03fec01e-9bd7-4193-a70a-0bdd3b810083%3Adelegate-task%3Ahaunt-mominc-apk-page-lightning-medium-20261115-r1",
+                   "childThreadId":  "thread:delegated-task:command%3Amcp%3A03fec01e-9bd7-4193-a70a-0bdd3b810083%3Adelegate-task%3Ahaunt-mominc-apk-page-lightning-medium-20261115-r1",
+                   "link":  "[Nemotron Lightning medium: prepare native APK download page](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3A03fec01e-9bd7-4193-a70a-0bdd3b810083%3Adelegate-task%3Ahaunt-mominc-apk-page-lightning-medium-20261115-r1)",
+                   "childRunId":  "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A03fec01e-9bd7-4193-a70a-0bdd3b810083%253Adelegate-task%253Ahaunt-mominc-apk-page-lightning-medium-20261115-r1:ordinal:1",
+                   "childNodeId":  "node:delegated-task:command%3Amcp%3A03fec01e-9bd7-4193-a70a-0bdd3b810083%3Adelegate-task%3Ahaunt-mominc-apk-page-lightning-medium-20261115-r1",
+                   "status":  "running",
+                   "workState":  "working",
+                   "hasPendingChildRuns":  false,
+                   "latestTerminalRunId":  null,
+                   "latestTerminalStatus":  null,
+                   "latestTerminalSummary":  null,
+                   "latestTerminalResultContextTransferId":  null,
+                   "providerInstanceId":  "opencode",
+                   "model":  "opencode/nemotron-3.5-lightning-free",
+                   "executedModel":  null,
+                   "options":  [
+                                   {
+                                       "id":  "agent",
+                                       "value":  "build"
+                                   },
+                                   {
+                                       "id":  "variant",
+                                       "value":  "medium"
+                                   }
+                               ],
+                   "summary":  null,
+                   "resultContextTransferId":  null,
+                   "hasPendingQuestion":  false,
+                   "pendingApproval":  null,
+                   "waitTimedOut":  true,
+                   "next":  "Completion wakes this thread, so end your turn. Do not wait on it or poll it."
+               },
+    "otherWorker":  "haunt-house-preflight-deepseek-high-20261115-r2 owns house-test only; no polling, duplicate or interruption",
+    "maxCodingWorkers":  2,
+    "status":  "LIVE; public APK downloaded and verified",
+    "scopeLimits":  [
+                        "Current APK is Phase1 join/scan/PLAY/STOP development build",
+                        "Minotaur native integration pending",
+                        "Physical house AR/tracking/STOP qualification pending"
+                    ],
+    "publishedCommit":  "6337cc5b003de99d419eb65e5e6c6a9b2ee2814a",
+    "verification":  {
+                         "utc":  "2026-11-15T20:29:02.3942814Z",
+                         "publicPageHttp":  200,
+                         "publicMetadataHttp":  200,
+                         "publicChecksumHttp":  200,
+                         "apkBytes":  32308367,
+                         "apkSha256":  "3e93c103bffaade8a76e804ffcf34a1323f01a66ef6ee90a0018a304c0910481",
+                         "newChecksPass":  8,
+                         "existingGameTestsPass":  25,
+                         "manifestGeneratorExit":  0,
+                         "generatedManifestGitBlobsUnchanged":  true,
+                         "originalMyr5DownloadPreserved":  true,
+                         "rawEvidence":  "gameplay-dev/mominc-haunt-staging/review-evidence"
+                     },
+    "reviewCorrections":  "Worker report not accepted: repaired nonfunctional button download, malformed checksum, missing canonical, skip-link class, contrast, private instruction prose and unsupported camera claim; separate actual-time parent checks passed."
+}

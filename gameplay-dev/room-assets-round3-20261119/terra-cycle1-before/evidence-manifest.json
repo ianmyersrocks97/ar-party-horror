@@ -1,0 +1,66 @@
+﻿{
+    "recordedAt":  "2026-11-20T00:30:51.6820179Z",
+    "purpose":  "Preserve existing mutable dressing test outputs before Terra cycle1; luna-sealed unchanged",
+    "files":  [
+                  {
+                      "path":  "dressing-evidence/actual-browser-bounds-ash-hall.json",
+                      "bytes":  8901,
+                      "sha256":  "4e23e2b40afc40cce443a6abd3610a1cd5b5e7b2ea5daf02e8d67e0628be85a4"
+                  },
+                  {
+                      "path":  "dressing-evidence/actual-browser-bounds-ritual-reversal.json",
+                      "bytes":  8905,
+                      "sha256":  "86fbf8330be520a99bd9abbab84283c5bb16d3864656de8613add0a845a163a7"
+                  },
+                  {
+                      "path":  "dressing-evidence/author-ash-hall.png",
+                      "bytes":  209254,
+                      "sha256":  "242f0ffb85720107b541d6aa703ad767adca902f289009970b80baca3d5b7f1f"
+                  },
+                  {
+                      "path":  "dressing-evidence/author-ritual-reversal.png",
+                      "bytes":  209291,
+                      "sha256":  "5c19e671d9470eb60e6178b95afcef3c4b602f4cb1720b77da489fa07d37adfe"
+                  },
+                  {
+                      "path":  "dressing-evidence/implementation-report.md",
+                      "bytes":  7836,
+                      "sha256":  "06f8cd3be717a7b865dc78053d73b0162a50b7208d893f13671bd79ed50c38b1"
+                  },
+                  {
+                      "path":  "dressing-evidence/scene-ash-hall.png",
+                      "bytes":  31326,
+                      "sha256":  "a6efe1e576b1f0a40a8956a7d092ce453c6e546bf1c4647b958c3260a4f55617"
+                  },
+                  {
+                      "path":  "dressing-evidence/scene-ritual-reversal.png",
+                      "bytes":  32838,
+                      "sha256":  "2f39960877b0db3cad2a5bd5489ade015a7960e21b882524074a0da2c8f640e1"
+                  },
+                  {
+                      "path":  "dressing-evidence/textured-downloads-prop.png",
+                      "bytes":  32412,
+                      "sha256":  "c997acc3581b5e2950835afdf9f0c2aea89b379fff4a6d20352d938ff8d2f36f"
+                  },
+                  {
+                      "path":  "dressing-evidence/catalog-api/coverage.md",
+                      "bytes":  1328,
+                      "sha256":  "d8d7428eb44bc0ec94b557e30653795162804a7b0d553a086f915911cc069223"
+                  },
+                  {
+                      "path":  "dressing-evidence/catalog-api/run.tap.txt",
+                      "bytes":  1248,
+                      "sha256":  "cb9e7fd7ca0f68323a023ba3c2af6f610a8f5e4120b4b86a131385bf7b77b479"
+                  },
+                  {
+                      "path":  "dressing-evidence/placement-api/coverage.md",
+                      "bytes":  1577,
+                      "sha256":  "32c9a4006c29d868c735e64a33ef863e77800466ea498f766f36e2e9c6ffb0e9"
+                  },
+                  {
+                      "path":  "dressing-evidence/placement-api/run.tap.txt",
+                      "bytes":  2312,
+                      "sha256":  "f07a5f511ae640f01cbd59946537dc15666c42ccf2fa57112b06a660947eaf39"
+                  }
+              ]
+}

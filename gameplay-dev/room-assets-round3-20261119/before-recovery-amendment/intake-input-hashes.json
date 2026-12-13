@@ -1,0 +1,22 @@
+[
+  {
+    "path": "SOL-SPEC.md",
+    "sha256": "b384b8ba49189297bc10f36be4643590f5ecc01f9b4d8ff7e0237a7ae35eff50"
+  },
+  {
+    "path": "CONTRACT.md",
+    "sha256": "6309f01e8afd933fb257764629e7f3d515fc3d0057a888f29958429fd461102d"
+  },
+  {
+    "path": "inventory/local-library.json",
+    "sha256": "7a1ce1e5396a6d2f40f060936b15e29b937d9fc8b75e43638dd5b317b7c03417"
+  },
+  {
+    "path": "library-preflight.json",
+    "sha256": "aa283b32dba2e99522db37ce981a581253ed05c91504cb0771473c629dfdfbbd"
+  },
+  {
+    "path": "measure-library.cjs",
+    "sha256": "929e36df01b1b78ff0b5f96ca43eb0bd87425934c2d298d6503091034fb9ab39"
+  }
+]

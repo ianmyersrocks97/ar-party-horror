@@ -1,0 +1,12 @@
+{
+  "name": "assembled-rooms",
+  "startedAt": "2026-11-20T22:16:59.611Z",
+  "finishedAt": "2026-11-20T22:17:04.976Z",
+  "pid": 7684,
+  "exit": 0,
+  "signal": null,
+  "timedOut": false,
+  "interrupted": false,
+  "bytes": 493,
+  "log": "D:\\AR-Party-Horror\\gameplay-dev\\overseer-20261120\\room-plan\\browser-run-e7VL3S\\browser.tap"
+}

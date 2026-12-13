@@ -1,0 +1,52 @@
+{
+  "schema": "haunt-build/luna-therapist-repair/1",
+  "task": "P-009-therapist independent findings repair",
+  "workspace": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "9f66ad825ebefaf6e9d3cb397d92e442134805b0"
+  },
+  "inputReview": {
+    "path": "ops/haunt-build/reviews/terra-therapist-review.json",
+    "sha256": "04a77a68085e7aeda741d5585737bc987d7e70f3f34dde618a09064b6f0bfad9",
+    "verdict": "CHANGES_REQUESTED"
+  },
+  "scope": "Only the isolated Therapist module, its data and tests were changed; no live runtime, registry, catalog, checkpoint, campaign or UI integration was added.",
+  "repairs": [
+    { "finding": "P009-TERRA-01", "change": "Captured exact runtime/state/room/campaign/player-map/player/ledger identities and serialized values plus reset epoch before clock/reporter callbacks; revalidated after each callback and before writes." },
+    { "finding": "P009-TERRA-02", "change": "Opaque plan now rejects equal-clone state, room, participant, or campaign replacement, including room/participant changes made before reporter return." },
+    { "finding": "P009-TERRA-03", "change": "Epoch is captured before callbacks; reset during reporter invalidates prepare and cannot produce a valid commit plan." },
+    { "finding": "P009-TERRA-04", "change": "Runtime room identity checks all present state.roomId, state.physicalRoomId, rt.room.roomId and rt.room.id aliases; participant room aliases are also checked." },
+    { "finding": "P009-TERRA-05", "change": "Any simultaneous direct and extension campaign attachments now fail closed, even if they point to the same object." },
+    { "finding": "P009-TERRA-06", "change": "Checkpoint validation restricts Therapist source and recipient IDs to immutable campaign.partyAtStart." },
+    { "finding": "P009-TERRA-07", "change": "Ledger schema v2 records one processed marker for every accepted breather, including zero-source entries. Missing markers/ledger after completed rounds fail closed; zero-source valid entries do not heal retroactively." },
+    { "finding": "P009-TERRA-08", "change": "Copied exact canonical UTF-8 Therapist row text from master line 801; canonical master and row hashes remain unchanged." }
+  ],
+  "source": {
+    "master": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "masterSha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "line": 801,
+    "rowSha256": "b7a26df02242b0a68a781d9f910045808fd31fd4026d78f0dd8857b21139391e",
+    "sourceStatus": "USER-LOCKED source retained; availableTiers remains empty; T3 remains pending."
+  },
+  "verification": {
+    "authorCommand": "node --test gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.test.cjs",
+    "authorResult": "20 passed, 0 failed",
+    "authorLog": "ops/haunt-build/test_runs/luna-therapist-repair-20261122/author.tap",
+    "terraCommand": "node --test --test-name-pattern='^(trusted accepted source|equal-clone participant|reset inside reporter|equal-clone room|conflicting runtime|dual campaign|forged checkpoint|nonwritable recipient|clock callback|reset during reporter|restored active breather|canonical source)' ops/haunt-build/reviews/terra-therapist-probe.cjs",
+    "terraResult": "14 passed, 0 failed",
+    "terraLog": "ops/haunt-build/test_runs/luna-therapist-repair-20261122/terra-correctness.tap",
+    "excludedProbe": "OBSERVED clock replacement splits campaign and healing was intentionally excluded by the test-name allowlist because it asserts the old bug (commit must succeed while detached campaign and runtime split). The unchanged reproducer now throws before mutation; Terra's corresponding correctness test 'clock callback state replacement cannot split campaign and healing' passes."
+  },
+  "hashes": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.cjs": "c76c453484f3d8a7ebdc3b77cc63680c9f67a9aabde5166803b5ed55b76eccce",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.json": "8889c5972a09448d0adfb007731dddecc621bff83df8a4fc3920b93cdf932685",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.test.cjs": "de1d9ca5fb45dcad8bfc60d7fb533cc070e670b49fa393ee0ec8619329498a7b",
+    "ops/haunt-build/test_runs/luna-therapist-repair-20261122/author.tap": "caa2171a7078849ac5bb517b13c3bf5781b6c48c808f0da4c3bf05053c37d520",
+    "ops/haunt-build/test_runs/luna-therapist-repair-20261122/terra-correctness.tap": "9959c4cd2bce2e115fa7da8b2d9fa8cdd4adc5bc4d8bbda10ac727cf482fd232"
+  },
+  "limitations": [
+    "This remains an isolated module with synthetic registered phase reporters; no live campaign producer, production recipient routing, or browser acceptance is claimed.",
+    "Old v1 ledger/checkpoint data has no zero-source provenance; schema v2 fails closed instead of inferring that an accepted breather was processed."
+  ]
+}

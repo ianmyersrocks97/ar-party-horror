@@ -1,0 +1,75 @@
+FULL-PASS ROOM MODEL — 2026-11-17 PST
+
+Target: D:/AR-Party-Horror, existing dirty master 4e9c21f, no remote.
+Dedicated mapper: http://localhost:61469/map. Separate house: localhost:3000.
+This run generated local model artifacts; it did not replace a saved live-room
+job, its edits, the automatic mapper pipeline, or an APK/site release.
+
+Ian's correction: the existing videos already include high, middle and low
+passes. Use every frame needed; do not ask him to repeat the capture pattern
+without first checking the saved footage and processing.
+
+Final files
+  D:/outputs/haunt-room-full-passes-20261117/viewable/room-map.glb
+    16,603,708 bytes; SHA256
+    be556d863d5383e2de9117c2c8492b3ec8575b85d84e3db737ea2a88cdf93a3a
+    429,522 vertices; 810,844 triangles. Colored TSDF room surface.
+  D:/outputs/haunt-room-full-passes-20261117/clean/room-map.glb
+    261,723,296 bytes. Finer TSDF surface retained separately.
+  Parent room-map.glb retains the initial 458MB welded observation mesh.
+  Each output has source/camera/transform/provenance metadata in room-map.json.
+
+Actual processing
+  Decoded every frame from BOTH original saved videos: 1,222 + 1,030 = 2,252.
+  Selected the sharpest frame per short 1/3-second window: 123 + 103 = 226.
+  No 12-view total limit was applied to this reconstruction.
+  Installed PyCOLMAP 3.13 recovered 172 views in one connected camera network,
+  with 14,667 triangulated points and mean reprojection error 0.92519 pixels.
+  A separate 3-view model was not arbitrarily merged into that coordinate frame.
+  The remaining candidates were not assigned invented camera positions.
+
+  Reused the local Apache MapAnything checkpoint in GPU batches of 6–12 views.
+  These batches bound GPU memory; they do not cap total reconstructed views.
+  Soft learned camera predictions did not exactly preserve the supplied poses.
+  Final geometry therefore uses exact COLMAP poses and processed calibration,
+  with learned depth calibrated per view against real triangulated landmarks.
+  Median relative sparse-depth anchor residual was 0.0126492. Only mutually
+  depth-supported surface pixels were exported; sparse anchors are not dense
+  ground truth. Densification: 132.67s; peak allocation 8,365,392,896 bytes in
+  that Python process only. Other applications' GPU use was preserved.
+
+  Open3D 0.19 scalable TSDF integrates every registered RGB-D view into one
+  surface. The finer and viewable variants use 1.25 and 3.75 image-pixel voxel
+  factors in ESTIMATED reconstruction units, respectively. No room dimensions
+  or simple replacement box were invented. MIT Open3D and its supporting
+  packages are isolated in reconstruction/.fusion-runtime; existing runtime
+  packages were not upgraded. That generated directory is git-ignored.
+
+Verification and actual limits
+  viewable-inspection/verification.json verifies both final asset hashes,
+  indexed finite geometry, and six actual recorded-camera projections.
+  mesh preview renders the actual room mesh (30,000-triangle presentation copy)
+  at desktop728px and phone390px widths; no JavaScript errors were reported.
+  Phone-width preview is emulation, not a physical-phone or native AR pass.
+  TSDF runs returned child exit0. The initial camera-report exporter hit a
+  PyCOLMAP binding-name mismatch after saving the successful solve; the saved
+  models were exported without repeating reconstruction. That source mismatch
+  is corrected in solve_video_cameras.py.
+  Both original video hashes still match their source/provenance records.
+  Mapper identity and separate house health remained HTTP200.
+
+  This is an inspectable VISUAL DRAFT. Holes, warped edges, ghosting, and
+  inconsistent day/night appearance remain. Neither surveyed metric scale,
+  held-out novel views, collision/occlusion surfaces, semantic labels, shared
+  phone localization nor physical-phone display/tracking is qualified here.
+  Current automatic mapper still identifies mapanything-apache/maxFrames12.
+  The full-pass candidate below has not been promoted into that live job path.
+
+Reproduce (new output directories required, from D:/AR-Party-Horror)
+  reconstruction/.venv/Scripts/python.exe -X utf8 -u gameplay-dev/room-video-capture-20261117/solve_video_cameras.py --manifest gameplay-dev/room-usability-fix-20261117/candidate/manifest.json --output NEW_SFM_DIR
+  reconstruction/.venv/Scripts/python.exe -X utf8 -u gameplay-dev/room-video-capture-20261117/densify_sfm_room.py --sfm NEW_SFM_DIR --output NEW_DENSE_DIR
+  reconstruction/.venv/Scripts/python.exe -X utf8 -u gameplay-dev/room-video-capture-20261117/fuse_room.py --source NEW_DENSE_DIR --output NEW_PORTABLE_DIR
+  reconstruction/.venv/Scripts/python.exe -X utf8 -u gameplay-dev/room-video-capture-20261117/fuse_tsdf_room.py --source NEW_DENSE_DIR --portable NEW_PORTABLE_DIR --output NEW_VIEWABLE_DIR --voxel-factor 3
+
+The original source manifest identifies private local recordings. Keep videos
+and reconstructed room geometry local unless Ian authorizes a destination.

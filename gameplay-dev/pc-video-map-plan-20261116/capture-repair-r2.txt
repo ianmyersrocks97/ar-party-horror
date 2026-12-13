@@ -1,0 +1,43 @@
+Repair B only: host/src/capture-store.ts and host/test/capture-store.test.mjs.
+App D:/AR-Party-Horror dirty master 4e9c21f. Preserve other work. Windows
+PowerShell; use read/edit/write tools directly. No dependency discovery needed.
+Read capture-review-r1.json: native SQLite opens successfully; actual upload
+fails ReferenceError require is not defined, saves zero bytes, creates duplicate
+jobs for one revision. The claimed Node/OpenSSL incompatibility is not proven.
+
+Implement correct stream storage using existing Node/SQLite deps:
+- Keep explicit constructor paths; no import-time DB side effects. Use ES imports.
+- Single-pass pipeline to owned temporary file, hashing/counting bytes through a
+  Transform. No Buffer[]/whole-file buffering or second pass of consumed stream.
+- Configurable positive maxClipBytes with finite default (512 MiB is adequate).
+  Reject empty, oversize, invalid length/mismatched declaredLength, errored or
+  prematurely closed streams and unknown sets; remove all owned partial files.
+- Commit a permanent UUID-named file and private file-path metadata; safe display
+  filename independent of disk paths. getSet never exposes paths/token hashes.
+- Record actual byteLength/content hash; hash-based same-set dedup is enforced
+  transactionally, including concurrent identical uploads. Duplicate requests
+  must keep one file/clip and not advance revision. Support 3+ distinct clips.
+- SQLite revision for each capture set advances only on successful unique clip.
+  createJob returns same persisted job for same set+revision, including restart.
+  A new unique clip yields a new revision/job. Persist only honest awaiting_backend
+  or cancelled; cancel/retry idempotent. No invented map/processing/success state.
+- File/metadata failure must clean up owned artifacts; do not delete unknown files.
+  This is not shipped yet, so new schema can be corrected but no destructive
+  migration against any existing/live database. Tests always use fresh scratch.
+
+Replace failing tests: ES Readable imports, one mkdtemp per test, close store
+BEFORE cleanup on Windows. Directory readFileSync/assert true are invalid tests.
+Verify permanent bytes/hash after close/reopen; duplicate/concurrent uploads;
+3+ distinct clips; bounded/abort/error/length-mismatch cleanup; token hash privacy;
+same revision job identity across restart; new clip/new job; cancel/retry.
+Support HAUNT_TEST_DIST pointing to the private build root.
+
+Known-good from D:/AR-Party-Horror/host (no tsc.exe exists):
+node node_modules/typescript/bin/tsc --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --esModuleInterop --skipLibCheck --noUncheckedIndexedAccess --outDir .qa/capture-r2/dist --rootDir src src/capture-store.ts
+Then set $env:HAUNT_TEST_DIST to absolute private dist; run node --test test/capture-store.test.mjs.
+No installs, Git, other source edits, agents, GPU, shared dist builds, live runtime
+or default data changes. Edit now; don't stall on environment research. Report
+exact test output and remaining failures honestly.
+
+Routing: Ruflo no-match/default; model route Opus. User requires NVIDIA Nemotron.
+Actual provider OpenCode, Nemotron Super 120B, low variant to bound reasoning.

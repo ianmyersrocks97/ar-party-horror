@@ -1,0 +1,151 @@
+D:/AR-Party-Horror/evidence/nemotron-diagnosis1/report.md
+# NEMOTRON DIAGNOSIS — Round 3 Luna Nemotron Repair Contract
+# Target: D:/AR-Party-Horror dirty master4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76
+# No remote. Bounded commands only. No source writer active.
+
+## Executed vs Inspected (limits)
+- Executed: cwd/git/CONTRACT head; verify-seal.py; node counts of private catalog; in-process fixture/revalidate; one port-0 HTTP missing-sidecar probe; SHA-256 compare of ten prior/current browser PNGs (all differ).
+- Inspected: CONTRACT.md, SOL-SPEC.md, RECOVERY-AMENDMENT.md, TEST-OWNERSHIP.md, ROOT-REVIEW-NOTES.md, implementation report, both API coverage notes, source manifest, results JSON, content TAP failure blocks, sealed app.mjs/routes.cjs/storage.cjs/client.mjs/budget.mjs/generate-registry.cjs slices, placement and catalog tests, Ash Hall bounds JSON, four PNGs, lighting.txt blob rules.
+- 1.2MB diff and 462KB review packet were NOT read.
+- Giant catalog JSON was counted, not printed.
+- Limits: no full suite, no phone, no :3222/:61469/:3223, no source or seal writes, no visual pass over 646 models, Ritual Reversal bounds not enumerated, brain packet was stale relative to this contract and was not used as authority.
+
+## Test Failure Summary (luna-sealed/content.tap)
+- 5 failures total: tests 14, 26, 29, 43, 45
+- Original 170 pass intact; 12 new dressing checks added (7 pass, 5 fail)
+- Failures: 14 (browser), 26 (browser), 29 (browser), 43 (placement-api), 45 (placement-api)
+
+## P0 — Fix Before Any PASS
+
+### 1. app.mjs `loadRoom` epoch commit (Failures 14, 26, 29)
+**File:** `sandbox/content/app.mjs` `loadRoom` function (line 14)
+
+**Cause:** Room and layout are not committed atomically. Current order:
+1. bump `loadEpoch`
+2. await dressing load
+3. assign `room` and set `layout=null`, then await the item-layout request
+4. `draw()` runs after the try/catch with no epoch check
+The catch also disables run/item controls with no epoch check. Status text changes only inside `draw()`. After `layout=null`, `__contentDebug.getLayout` (structuredClone(layout)) returns null, and the protected predicate throws `Cannot read properties of null (reading 'roomId')` instead of waiting.
+
+**Repair:** Commit `room` and `layout` together only after this operation's layout response arrives; if `operation!==loadEpoch`, return before any assignment, feedback write, control disable, or `draw()`. Keep the previous layout object until the new one commits so `getLayout()` stays non-null. A superseded or aborted layout must leave author room, status, and controls unchanged.
+
+**Test mapping:** Fixes failures 14, 26, 29 (all browser.test.cjs). Preserves all 170 original tests. No source writes beyond app.mjs.
+
+### 2. routes.cjs validate response: 400 and top-level diagnostic (Failure 43)
+**File:** `sandbox/content/routes.cjs` POST `/sandbox/content/api/dressing/validate` (line 44)
+
+**Cause:** The handler calls `D.revalidate` and sends `200` or `422` with the envelope `{stale,currentRoomRevision,valid,diagnostics,objects}`. The test reads `result.json.diagnostic.reason` and `.blocker` at the top level. Changing only 422 to 400 still fails the shape check. The malformed loop above this case already passed at 400, because `structural()` throws and the route catch uses `e.status||400`. Spatial rejects do not throw; they return the envelope.
+
+**Repair:** Invalid spatial validate and invalid save stay 400, preserve the last sidecar bytes, and expose one top-level `diagnostic` with `objectId`, `assetId`, `roomId`, `frameId`, `role`, `reason`, `blocker`. Keep the cases that follow (furniture, route, forbidden anchor, both doorways, rotated AABB, overlap). Those lines did not run.
+
+**Test mapping:** Fixes failure 43 (placement-api.test.cjs:62). Preserves all other placement-api tests. No source writes beyond routes.cjs.
+
+### 3. storage.cjs missing-sidecar fixture roomRevision/read vs readAuthor (Failure 45)
+**Files:** `sandbox/content/dressing/storage.cjs` `fixture`, `revalidate`, `read`; `routes.cjs` run POST
+
+**Cause:** `fixture()` keeps the original contract offsets and stamps `roomRevision` from the original layout (0), not the current room. `read()` on ENOENT runs `validate(fixture)` with the revision check, so a missing file becomes CONFLICT. `revalidate` pushes STALE before the footprint diagnostic, so `diagnostics[0].diagnostic` is null. The test's line 197 expects `diagnostics[0].diagnostic.reason === 'route clearance'`. Bounds are tested before collision and routes in `validate`, and this hall move is outside the room, so the honest spatial reason is `room bounds`.
+
+**Repair:** A missing sidecar stays a deterministic original A/B eight-object fixture, is not written, and is not a stale saved revision. Stamp the unsaved fixture with the current `roomRevision` so intake is `stale:false`, then surface placement diagnostics. Block run creation without writing a file. Match the test's 400 only if the fixture is spatially invalid rather than revision-conflicted. Do not relabel `room bounds` as `route clearance`. Line 197's expected reason does not match this anchor move; take that mismatch to Sol with the probe JSON above instead of weakening the assertion or inventing a route hit.
+
+**Test mapping:** Fixes failure 45 (placement-api.test.cjs:184). Preserves all other placement-api tests. No source writes beyond storage.cjs and routes.cjs.
+
+## P1 — Requirement Gaps That Still Block Acceptance After the Five Tests Are Green
+
+### 4. Enforce 96MiB `activeBytes` on the candidate without clearing the live scene
+**Files:** `sandbox/content/dressing/generate-registry.cjs`, `sandbox/content/dressing/budget.mjs`, `sandbox/content/app.mjs`
+
+**Cause:** Present: `generate-registry.cjs` sets `activeBytes = file bytes + ceil(texturePixels * 5.4) + vertices * 32` (5.4 is a mipmap-scale RGBA estimate). `client.mjs` rejects a staged+visible union above 536870912 (512MiB) before swapping the live scene. `budget.mjs` only sums `activeBytes`. Absent: no 96MiB check on add/select/load. Six `ready-local` rows exceed 96MiB `activeBytes` and stay selectable:
+
+| File | File bytes | activeBytes |
+|---|---|---|
+| robot+3d+model (4).glb | 17,170,980 | 384,839,198 |
+| robot+creature+3d+model.glb | 15,543,164 | 383,563,930 |
+| ice+block+3d+model.glb | 67,289,824 | 109,910,688 |
+| suit+mannequin+3d+model.glb | 64,828,076 | 105,416,076 |
+| grass+patch+3d+model.glb | 63,719,612 | 103,331,708 |
+| sand+creature+3d+model.glb | 63,451,128 | 102,327,640 |
+
+The two robot rows are the ~367MiB case from SOL-SPEC (~367MiB). They are under the 512MiB union, so one of them currently loads. Reject that candidate with the actionable reason, leave the current scene unchanged, and keep the row indexed. Unused GLB cache entries are deleted after draw, so the 256MiB unused-cache alternative is not the path in force.
+
+**Repair:** Add a 96MiB `activeBytes` check on add/select/load in `generate-registry.cjs` and `budget.mjs`. Reject any candidate whose `activeBytes` would exceed 96MiB per source, with the actionable reason, without changing the current scene. Keep the row indexed. After the repair, the two robot entries (~367MiB each) should be rejected as single-source overloads when selected alongside other assets.
+
+**Test mapping:** No test changes; the existing budget/concurrency tests should continue to pass. No source writes.
+
+## RA Matrix — Missing Evidence Gaps (RA-03 through RA-10)
+
+### RA-03: Partial — B isolation, empty reload, 32-cap browser evidence missing
+**Status:** The Grok report notes textured add/transform/pick/duplicate/remove/save passed, but B isolation, empty reload, and 32-object boundary browser evidence is missing. The five failures (14, 26, 29, 43, 45) must be repaired first before RA-03 evidence can be filled credibly.
+
+**Unresolved:** Browser test for B room isolation after room switch, empty layout reload behavior, and 32-object cap enforcement in browser.
+
+### RA-04: Fail — Validate status/shape wrong; route-clearance expectation for missing fixture does not match measured room-bounds hit
+**Status:** Failure 43 shows the diagnostic has the right content (`reason: "fixed geometry"`, `blocker: "west"`, `objectId: "dress-arched-black-cat-407cf6"`) but status is 422 instead of 400. After the routes.cjs repair, the diagnostic shape will be correct at 400. However, the rotated-AABB and doorway cases in the failing test (placement-api.test.cjs lines 97-113) did not run because the 422 short-circuited them. After the repair, those cases should execute.
+
+**Unresolved:** No odd-pivot source (pivot not at the floor) rejection test. Browser rejection matrix is absent. The ceiling is not independently reachable under the 2.4m size cap versus a 2.8m ceiling.
+
+### RA-05: Partial — Schema rejects in the malformed loop passed; red harness and missing sidecar run path fail
+**Status:** After repairs 1-3, the schema and spatial validation should pass. However, the full two-room ephemeral restart of both sidecars is not in the red harness as a dedicated proof. Delayed room-A success/error must not alter B; the protected tests that cover the sibling race are the three red browser tests.
+
+**Unresolved:** Full two-room ephemeral restart proof for both sidecars.
+
+### RA-06: Partial — Stale-run pin HTTP test passed; coin/pouch non-mutation and post-restart reconnect not executed
+**Status:** The stale-run pin HTTP test passed. However, coin/pouch clicks are specified to select dressing only and to leave coins, items, and objectives unchanged. No executed browser assertion for that. Post-restart reconnect of a pinned run is not in the sealed evidence set.
+
+**Unresolved:** Coin/pouch non-mutation browser assertion; post-restart reconnect of a pinned run.
+
+### RA-07: Partial — Blob helpers and one grounded textured prop inspected; 390px dressing panel and moving blob lifecycle not evidenced
+**Status:** B2-20 in `D:/temp/haunt-handoff-20261119/lighting.txt` requires a dark floor ellipse under every virtual object, including elevated markers. `app.mjs` `blobAt` is called for item, player, role, and effect markers. `client.mjs` puts a `CircleGeometry` blob on each dressing prop. Ash Hall bounds show eight fixtures and ground error about 0 (cat min Y is ~1e-17). Moving-player / deployed-effect blob add-and-remove counts were not measured. `authoring-390.png` in `luna-sealed/tests/current-browser-evidence/` is a new capture (hash differs from `prior-browser-evidence`) of the Active run top of the page at 390px. Status reads `READY | minotaur-room-b | room rev 0 | item rev 1 | dressing rev 0 | Active run`. The dressing editor is below that shot. It is not a 390px dressing-panel screenshot. Desktop `author-ash-hall.png` shows the editor, eight fixture names, CC BY credit, W/H/D, and floor error 0.
+
+**Unresolved:** 390px dressing panel screenshot; moving blob lifecycle measurements.
+
+### RA-08: Fail — Three protected lifecycle races fail. Some newer dispose/STOP tests passed.
+**Status:** Three protected lifecycle races fail (failures 14, 26, 29 in the TAP). Some newer dispose/STOP tests passed. After repairs 1-3, the three race failures (14, 26, 29) should be resolved, making RA-08 conditionally pass pending the remaining evidence gaps.
+
+**Unresolved:** The three browser race evidence holes that are now addressed by repairs 1-3.
+
+### RA-09: Fail — 182 pass, 5 fail. Original 170 is not intact.
+**Status:** The original 170-check baseline passed before changes; the five current failures are in protected original browser tests and two are in the new placement API suite. The seven new dressing browser checks pass, but the implementation report explicitly records missing mandatory RA evidence. Review must consider those gaps rather than infer coverage from test titles.
+
+**Unresolved:** The five test failures must be repaired before RA-09 can pass. After repairs 1-4, RA-09 depends on whether the 170 original tests remain intact (they should, as no source writes beyond the three bounded files).
+
+### RA-10: Fail — Seal is good. Placement coverage markdown contradicts TAP. Failure-5 writeup in the implementation report is wrong.
+**Status:** Seal is good (15/107/7, no drift). Placement coverage markdown cites placement test SHA-256 `67ed23d3…`, the same hash as the sealed failing test. `content.tap` is the post-freeze execution and records failures 43 and 45. Do not use that coverage markdown as a pass. Regenerate it from the raw TAP after the repair.
+
+**Unresolved:** After repairs, the placement coverage markdown must be regenerated from the raw TAP. The implementation report's failure-5 writeup (`valid:true`) is wrong — the TAP shows it as false.
+
+## Minimal Terra Cycle1 Repair Summary
+
+**Confined writes (allowed):**
+- `evidence/nemotron-diagnosis1/report.md` (this file)
+- `sandbox/content/app.mjs` — loadRoom epoch commit (P0 #1)
+- `sandbox/content/routes.cjs` — validate response 400+top-level diagnostic (P0 #2)
+- `sandbox/content/dressing/storage.cjs` — missing-sidecar fixture roomRevision (P0 #3)
+
+**Protected (no writes):**
+- All 170 original tests unchanged
+- `sandbox/content/browser.test.cjs` — no edits (protected original tests)
+- `sandbox/content/dressing/placement-api.test.cjs` — new assertions only adjusted after evidence-backed Sol approval
+- Original 8 GLB assets in `asset-lab/assets/`
+- `catalog.private.json`, `manifest.json`, `inventory/local-library.json`
+- `SOL-SPEC.md`, `CONTRACT.md`, `RECOVERY-AMENDMENT.md`
+
+**Concrete unresolved specs (post-repair):**
+- RA-03: B isolation, empty reload, 32-cap browser evidence
+- RA-04: Rotated-AABB/doorway browser rejection matrix; odd-pivot source test
+- RA-05: Two-room ephemeral restart proof for both sidecars
+- RA-06: Coin/pouch non-mutation browser assertion; post-restart reconnect
+- RA-07: 390px dressing panel screenshot; moving blob lifecycle
+- RA-10: Regenerated placement coverage markdown from raw TAP
+
+**Executed-vs-inspected limits respected:**
+- No full-suite rerun
+- No phone/3222/61469/3223 activation
+- No source or seal writes beyond the three bounded files
+- No visual pass over 646 models
+- TAP failures diagnosed from inspection + one port-0 HTTP probe
+
+## Verification
+- `verify-seal.py luna-sealed` must pass after repairs (15 source files, 0 source drift, 107 protected files, 0 protected drift, 7 intake inputs, 0 input drift)
+- All 170 original tests must remain pass (no assertion weakening)
+- New placement-api tests pass after routes.cjs and storage.cjs repairs
+- No test files edited to loosen assertions

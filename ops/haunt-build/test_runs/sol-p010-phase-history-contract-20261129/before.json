@@ -1,0 +1,60 @@
+{
+  "head": "a5c0a74f802c116d034cff240b3d353e3323e340",
+  "files": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs": "3c3cc8899a94d0d0f31cbbacf47a4fb330e544c6430f16e476c948f91c459d8b",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs": "d00cb85242f67d5c6b7a62b0d897715b690001021f6250deb451da59859fe3ce",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json": "5bb932eee4a75ac18e51bc85b14e880045c24574e405e0b61b887e268b674bf7",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs": "2b8d15a0f50a3369a1bfca557a752af1986a80483157100b37abaa7abad87211",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs": "87ad36236b458140bf8991deca2c30a6ba4982440e302f482ebe011008c9a641",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-controls.mjs": "6150a1a479537eb38ac34ece4eb4da2a94336498bbdc949a2fb28421084913a7",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-controls.test.cjs": "4396a812b1a668d04afcb5032a9175fd25848d828ba111bf41cc94a6f311c77d",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.browser.test.cjs": "91a14e0589dfcea141bb6d0d49234ad2e5da6cb9efb1d5e9951e06291e39bd23",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "ce794e0d6951a4fd3e252100f1dbef1dc6fbe590553caf45582bcdf9a2fc3924",
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "d2d556f97c1f1c4f381a85dc8b41f02302c61f508647e245d438e67a3f4e52ab",
+    "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs": "354bd6849c12cda418bfb246aa1935760d6ef999336867442b93fcc04dcb0281",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "c209f96109265abaa468e0d3b78b5dd750d28994b68c2a4f8af8b3bfdc02ce7a",
+    "gameplay-dev/minotaur-scene/sandbox/content/catalog.cjs": "e0c94b6791fb34cfcd304b6b900e907c18611cc456209b953ac5371cdb2998e3",
+    "gameplay-dev/minotaur-scene/sandbox/content/progression.cjs": "ba7be8c2791db381b5c11fbd18088bdd58e0388dfb9fbcaea89ded0e966e6441",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "d55ad9891a996ccd7893f37ada104e1eb345ad42ea4755aa7a07bfacff230865",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-tiers.json": "ff95abc52ffc97762d0d2cd12b09ac457778b74b3142e4103d8289feeb6b7f16",
+    "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+    "gameplay-dev/minotaur-scene/sandbox/content/campaign-lifecycle.cjs": "53ba4555d9a6164f65ddfc5ebb9796d17445df4c38438fabf611d8e0df7f72e6",
+    "gameplay-dev/minotaur-scene/sandbox/content/campaign-lifecycle.test.cjs": "972f55d97730776c8ce2ebc102258bae8e7e2ee5c1a7c54d56fdfeca49e5068d",
+    "gameplay-dev/minotaur-scene/sandbox/content/campaign-integration.test.cjs": "3ca1ecd8ad42dda1bc0758187e9d39e68a31805f4cf3fe58a7a347cc3e7dcee7",
+    "gameplay-dev/minotaur-scene/sandbox/content/campaign-controls.mjs": "80c37795231dadd9151f44ecc8a1dff2dfbdcf32c51646c75652da3dd577126d",
+    "gameplay-dev/minotaur-scene/sandbox/content/campaign-definitions.json": "55c33560e3fc7900070bc1c65a6028942875cd145dfcd0662807c37c9b2b8d35",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.cjs": "5d770ca17d45228da5c9bb2b9474810d326273b4bd3c63bdefe2389c8a2aea0e",
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.test.cjs": "f515b37429b8ac90fd5f26077fe888a03f98126a4294d3fa55f49d00eaf8e2b0",
+    "gameplay-dev/minotaur-scene/sandbox/content/full-roster.json": "f1a244ab511a9985d226132de153e4e1b80b7f0cf12a8b28c87f3fed72b05235",
+    "gameplay-dev/minotaur-scene/sandbox/contract.cjs": "e5b9bdde1f8a8bb8c7be462be0cea3e1dedee1ada847f0da92fcf09f900c1a2c",
+    "gameplay-dev/minotaur-scene/server.cjs": "bf2eda3390be68cea76c2396ef75e8cbe962899abfcf4e9a0d0d6a9513943d8f",
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "sim/part2/hidden_files/gap-lane-01-roguelite-fleshed-20261110.md": "4b5a0d09014e98151d45c0cdfebadca5c19d93a03e8856bccac917184be341fb",
+    "sim/part2/hidden_files/gap-lane-07-haunt-recipe-minotaur-fleshed-20261110.md": "9c2f5afa1502c37cb264eacd75da6ca94f0549dd3d5938292510a3dcfed99052",
+    "ops/haunt-build/reviews/sol-p010-native-client-review-20261129.json": "889e495446bb61597b1a5142d4ca5e8ca785b3604b10959d2f3c8706a269763f",
+    "ops/haunt-build/reviews/root-p010-native-client-20261129.json": "1c164f0a6ed0f8e61ac41f33272869727fc9b055b4da31846be2fb961d30ca4b",
+    "ops/haunt-build/test_runs/hi-followup-20261128/p010-phase-contract-routing.json": "9c37504665bdbc12e6ea80d7d783476e009849e8993bc6478d1584c9ac23b27f",
+    "ops/haunt-build/continuation.json": "cbfb3dafe4602b08a35b3718faafe5e4803a3c4314a324673e3272399a0d8ca6",
+    "ops/haunt-build/work_queue.jsonl": "b6232dfcb4ca22d35973b20bf520006963812e5b004c1b36f137255122e46d6a"
+  },
+  "queueReadOnly": {
+    "jobs": [
+      {
+        "id": "AUTO-f9f9c385780dbe31e2d3",
+        "revision": "257473055517e40c6eba802010cd02fdda0e7255361e55b5be924443a57580c8",
+        "contract": "haunt-build/1",
+        "stream": "P010faith",
+        "entries": "[\"profession:profession-91\",\"tier:profession-91:1\",\"tier:profession-91:2\",\"tier:profession-91:3\"]",
+        "deps": "[]",
+        "owned_paths": "[\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json\",\"gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.test.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs\",\"ops/haunt-build/profession-faith-leader-lane.json\",\"ops/haunt-build/reviews/luna-faith-leader-author.json\",\"ops/haunt-build/reviews/root-p010-runtime-20261128.json\"]",
+        "state": "REVIEW",
+        "reason": "Sol gated native client bounded PASS133/133; adopted1034broad+18legacy after hashchecks. Candidate17797ddf. Next source/runtime phase-history archive contract; no P91activation, physicalphone, Grok or fullroster promotion.",
+        "owner": null,
+        "lease_until": null,
+        "attempts": 7,
+        "evidence": "[\"ops/haunt-build/reviews/sol-p010-native-client-review-20261129.json\",\"ops/haunt-build/reviews/root-p010-native-client-20261129.json\"]",
+        "updated": 1795916293.399671
+      }
+    ]
+  }
+}

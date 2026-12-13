@@ -1,0 +1,53 @@
+{
+  "lateRenewWithoutIntermediateTick": {
+    "progress": 1,
+    "leaseGapMs": 3000
+  },
+  "staleReleaseCancelsRetry": true,
+  "extraPayloadAccepted": true,
+  "missingCommandIdReturnsSuccess": true,
+  "extraLayoutRootAccepted": true,
+  "failedJoinTokens": {
+    "before": 2,
+    "after": 5,
+    "statuses": [
+      400,
+      400,
+      400
+    ]
+  },
+  "shareUrlRoomMismatch": {
+    "authoritative": "RUNNING · minotaur-room-b · room rev 0 · item rev 0",
+    "rendered": "minotaur-room-a",
+    "frame": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "closedPageStillConnected": true,
+  "runningAuthorChange": {
+    "before": [
+      1.9,
+      0.53,
+      2.25
+    ],
+    "after": [
+      8,
+      0.53,
+      5.25
+    ],
+    "runtimeNode": "hall"
+  },
+  "rejectedApplyMutatesDraft": {
+    "before": [
+      0,
+      0.15,
+      0.25
+    ],
+    "after": [
+      0,
+      -1,
+      0.25
+    ],
+    "feedback": "Resolved point outside room frame"
+  },
+  "pageErrors": [],
+  "managerEntriesAfterServerClose": 2
+}

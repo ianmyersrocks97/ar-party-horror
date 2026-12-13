@@ -1,0 +1,8 @@
+.venv/
+.fusion-runtime/
+__pycache__/
+*.pyc
+output/
+outputs/
+tools/*
+!tools/upstream_room_baseline.py

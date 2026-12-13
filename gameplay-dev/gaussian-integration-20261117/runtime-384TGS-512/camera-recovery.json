@@ -1,0 +1,10 @@
+{
+  "method": "mast3r",
+  "n_frames": 92,
+  "frames_used": 64,
+  "n_points3D": 50000,
+  "final_loss": 0.011429745703935623,
+  "vertexCount": 1886132,
+  "faceCount": 3653310,
+  "poseSource": "learned jointly aligned geometry; estimated scale"
+}

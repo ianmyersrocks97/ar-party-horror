@@ -1,0 +1,99 @@
+{
+  "version": "1.0",
+  "roomId": "384TGS-set-1794944404249-qv3c1dm",
+  "setId": "384TGS-set-1794944404249-qv3c1dm",
+  "jobId": "full-pass-room-20261117",
+  "revision": 3,
+  "reconstructionBackend": "mapanything-apache",
+  "sourceClips": [
+    {
+      "clipId": "87f7ac74-d08d-4708-8de7-7ba018b09a1c",
+      "sha256": "03d5786e6b6a59de73ec362eab66b32fb7c4c11b3712f348d903ddf4300546e0",
+      "bytes": 103190420
+    },
+    {
+      "clipId": "31131665-f8e8-4367-8648-64153682dcc0",
+      "sha256": "996a8e7bdba56db3d27a50479bee270b23e682fd75e531c395159b3082963613",
+      "bytes": 86746699
+    }
+  ],
+  "units": "estimated_reconstruction_units",
+  "scaleConfidence": null,
+  "coordinateSystem": "right-handed GLB scene frame; gravity alignment unverified",
+  "matrixConvention": "row-major nested arrays; column vectors; left multiplication",
+  "reconstructionToRoom": [
+    [
+      0.999230009090124,
+      -0.013310044214059907,
+      0.036908422572229246,
+      -1.0505376892487603
+    ],
+    [
+      -0.011423355058867475,
+      -0.9986401517418231,
+      -0.05086604258508423,
+      0.03139896487979631
+    ],
+    [
+      0.037535261993884066,
+      0.05040525817896706,
+      -0.9980232532636512,
+      0.7667527020379887
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "roomToReconstruction": [
+    [
+      0.9992300090901242,
+      -0.011423355058867476,
+      0.03753526199388407,
+      1.0213072027463452
+    ],
+    [
+      -0.013310044214059909,
+      -0.9986401517418232,
+      0.05040525817896707,
+      -0.021274803945986798
+    ],
+    [
+      0.03690842257222925,
+      -0.05086604258508424,
+      -0.9980232532636514,
+      0.8056078561841984
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "roomToARWorld": null,
+  "assets": {
+    "visual": "scene.glb",
+    "collision": null,
+    "occlusion": null,
+    "cameras": "cameras.json",
+    "frames": "frames.json"
+  },
+  "assetChecksums": {
+    "scene.glb": "b279799f7609461604b7f069c758379724ef110fb02259dcd402af8871fa6538",
+    "frames.json": "3166d2367bc72ea485a32df579c47d2d803380c52c2c2897ab8a6f7d73dcbdb1",
+    "cameras.json": "a2b2cc79011d0f5ee89ced2dcb04868d71f3fc05987035dfac8b01c4f61e6ba8"
+  },
+  "cameraConvention": "OpenCV camera to world; intrinsics match processed view images",
+  "sourceViewCount": 172,
+  "surfaces": [],
+  "objects": [],
+  "spawnZones": [],
+  "tracking": {
+    "relocalizationMethod": null,
+    "readiness": "unqualified"
+  },
+  "physicsReadiness": "unqualified"
+}

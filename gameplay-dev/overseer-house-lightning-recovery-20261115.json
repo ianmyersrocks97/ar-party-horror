@@ -1,0 +1,74 @@
+{
+  "recordedAtUtc": "2026-11-15T20:32:22.685Z",
+  "publicRelease": {
+    "url": "https://mominc.online/download/haunt/",
+    "commit": "6337cc5b003de99d419eb65e5e6c6a9b2ee2814a",
+    "verified": true,
+    "sha256": "3e93c103bffaade8a76e804ffcf34a1323f01a66ef6ee90a0018a304c0910481"
+  },
+  "replaced": {
+    "taskId": "node:delegated-task:command%3Amcp%3Ace07a8e2-e291-4ed9-b71f-03573dba86a1%3Adelegate-task%3Ahaunt-house-preflight-deepseek-high-20261115-r2",
+    "model": "nvidia/deepseek-ai/deepseek-v4.1-flash",
+    "variant": "high",
+    "startedAtUtc": "2026-11-15T17:15:45.992Z",
+    "terminalAtUtc": "2026-11-15T20:28:31.303Z",
+    "status": "interrupted",
+    "activeRunId": null,
+    "taskCancelCalled": true,
+    "evidence": "Actual owned files only parent prepared-context.json. Terminal child tool successfully read that exact file; workspace path worked. Subsequent transcript compaction/summaries, no code. No provider failure assumed."
+  },
+  "routing": {
+    "hooksRoute": "keyword tester0.95/no swarm",
+    "hooksModelRoute": "heuristic sonnet0.89527",
+    "actual": "opencode/nemotron-3.5-lightning-free medium/build",
+    "reason": "Different available NVIDIA coding model and intelligence from unproductive DeepSeek high, per Ian's authorization. Tiny prepared scope; recent page worker on this route produced real code, parent will independently verify."
+  },
+  "worker": {
+    "taskId": "node:delegated-task:command%3Amcp%3A03fec01e-9bd7-4193-a70a-0bdd3b810083%3Adelegate-task%3Ahaunt-house-preflight-lightning-medium-20261115-r3",
+    "childThreadId": "thread:delegated-task:command%3Amcp%3A03fec01e-9bd7-4193-a70a-0bdd3b810083%3Adelegate-task%3Ahaunt-house-preflight-lightning-medium-20261115-r3",
+    "link": "[Nemotron Lightning medium: finish house preflight scripts](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3A03fec01e-9bd7-4193-a70a-0bdd3b810083%3Adelegate-task%3Ahaunt-house-preflight-lightning-medium-20261115-r3)",
+    "childRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A03fec01e-9bd7-4193-a70a-0bdd3b810083%253Adelegate-task%253Ahaunt-house-preflight-lightning-medium-20261115-r3:ordinal:1",
+    "childNodeId": "node:delegated-task:command%3Amcp%3A03fec01e-9bd7-4193-a70a-0bdd3b810083%3Adelegate-task%3Ahaunt-house-preflight-lightning-medium-20261115-r3",
+    "status": "running",
+    "workState": "working",
+    "hasPendingChildRuns": false,
+    "latestTerminalRunId": null,
+    "latestTerminalStatus": null,
+    "latestTerminalSummary": null,
+    "latestTerminalResultContextTransferId": null,
+    "providerInstanceId": "opencode",
+    "model": "opencode/nemotron-3.5-lightning-free",
+    "executedModel": null,
+    "options": [
+      {
+        "id": "agent",
+        "value": "build"
+      },
+      {
+        "id": "variant",
+        "value": "medium"
+      }
+    ],
+    "summary": null,
+    "resultContextTransferId": null,
+    "hasPendingQuestion": false,
+    "pendingApproval": null,
+    "waitTimedOut": false,
+    "next": "Completion wakes this thread, so end your turn. Do not wait on it or poll it."
+  },
+  "ownership": "Only house-test new files; all app/source/build/site read-only",
+  "preserve": {
+    "hostPid": 38028,
+    "downloadPid": 11832,
+    "partyData": true,
+    "dirtyMaster": true
+  },
+  "maxCodingWorkers": 2,
+  "activeCodingWorkers": 1,
+  "remaining": [
+    "Verify repeatable house scripts",
+    "Physical phone house qualification",
+    "Minotaur native integration"
+  ],
+  "noNewMonitor": true
+}

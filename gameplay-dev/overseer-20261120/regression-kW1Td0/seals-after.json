@@ -1,0 +1,44 @@
+{
+  "at": "2026-11-21T20:59:36.877Z",
+  "baseline": "haunt-continuation-20261121",
+  "contentTests": 177,
+  "passed": true,
+  "groups": [
+    {
+      "name": "source",
+      "count": 17,
+      "expected": 17,
+      "drift": []
+    },
+    {
+      "name": "protected",
+      "count": 107,
+      "expected": 107,
+      "drift": []
+    },
+    {
+      "name": "inputs",
+      "count": 7,
+      "expected": 7,
+      "drift": []
+    },
+    {
+      "name": "prior-source-archive",
+      "count": 17,
+      "expected": 17,
+      "drift": []
+    },
+    {
+      "name": "previous-expansion-archive",
+      "count": 12,
+      "expected": 12,
+      "drift": []
+    },
+    {
+      "name": "expansion",
+      "count": 15,
+      "expected": 15,
+      "drift": []
+    }
+  ]
+}

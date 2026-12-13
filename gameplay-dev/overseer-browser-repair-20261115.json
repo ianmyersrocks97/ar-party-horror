@@ -1,0 +1,91 @@
+{
+  "recordedAt": "2026-11-15T11:32:04.659Z",
+  "target": {
+    "workspace": "D:/AR-Party-Horror",
+    "branch": "master",
+    "head": "4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76",
+    "preserveDirtyWork": true,
+    "productionChanges": false
+  },
+  "reviewedTask": {
+    "taskId": "node:delegated-task:command%3Amcp%3A4f82c484-6f69-4f0e-8057-158d4d923552%3Adelegate-task%3Ahaunt-minotaur-browser-stop-hold-ultra-high-20261115-r3",
+    "terminalStatus": "completed",
+    "accepted": false,
+    "cancellation": "Not needed: completed with no active run before fresh repair."
+  },
+  "evidence": [
+    {
+      "kind": "parent-test",
+      "command": "node --test --test-reporter=tap --test-concurrency=1 --test-name-pattern='pointer press|keyboard hold' browser-safety.test.js",
+      "workdir": "D:/AR-Party-Horror/gameplay-dev/minotaur",
+      "exitCode": 1,
+      "tests": 2,
+      "pass": 0,
+      "fail": 2,
+      "result": "Both retry completion predicates timed out after15000ms; process duration34039.55ms."
+    },
+    {
+      "kind": "parent-engine-reproduction",
+      "result": "startAt1000; pickup off-01; both players to tribute-door; deliver yields completeAt4000 leaseExpiresAt5000; no holdAck ever; advanceTo4000 yields deliveries1 and off-01 DELIVERED."
+    },
+    {
+      "kind": "source-review",
+      "defects": [
+        "Client unconditional cancel at3000 races completion.",
+        "Deliver button disabled while held, invalidating real keyboard/focus lifecycle.",
+        "Purported keyboard test substitutes pointer events.",
+        "STOP predicate refers to stoppedA without page argument; delayed/stale claims not actually injected.",
+        "setOffline alone does not prove existing WebSocket frame loss.",
+        "Result summary exitCode0 contradicts5failed and hashes are placeholders."
+      ]
+    }
+  ],
+  "routing": {
+    "hooksRoute": "no-match-default coder0.3",
+    "hooksModelRoute": "heuristic sonnet0.55",
+    "actual": "opencode nvidia/nvidia/nemotron-3-ultra-550b-a55b build medium",
+    "reason": "User requires NVIDIA coding. Fresh bounded protocol repair after substantive failures; Ultra medium previously produced asset viewer promptly. High worker output exists but required browser checks remain failing."
+  },
+  "repair": {
+    "taskId": "node:delegated-task:command%3Amcp%3Aa6bc676e-5701-461b-ae85-f2adc81ddc20%3Adelegate-task%3Ahaunt-minotaur-hold-protocol-ultra-medium-20261115-r4",
+    "childThreadId": "thread:delegated-task:command%3Amcp%3Aa6bc676e-5701-461b-ae85-f2adc81ddc20%3Adelegate-task%3Ahaunt-minotaur-hold-protocol-ultra-medium-20261115-r4",
+    "link": "[Nemotron Ultra medium: repair held-delivery protocol](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3Aa6bc676e-5701-461b-ae85-f2adc81ddc20%3Adelegate-task%3Ahaunt-minotaur-hold-protocol-ultra-medium-20261115-r4)",
+    "childRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Aa6bc676e-5701-461b-ae85-f2adc81ddc20%253Adelegate-task%253Ahaunt-minotaur-hold-protocol-ultra-medium-20261115-r4:ordinal:1",
+    "childNodeId": "node:delegated-task:command%3Amcp%3Aa6bc676e-5701-461b-ae85-f2adc81ddc20%3Adelegate-task%3Ahaunt-minotaur-hold-protocol-ultra-medium-20261115-r4",
+    "status": "running",
+    "workState": "working",
+    "hasPendingChildRuns": false,
+    "latestTerminalRunId": null,
+    "latestTerminalStatus": null,
+    "latestTerminalSummary": null,
+    "latestTerminalResultContextTransferId": null,
+    "providerInstanceId": "opencode",
+    "model": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+    "executedModel": null,
+    "options": [
+      {
+        "id": "agent",
+        "value": "build"
+      },
+      {
+        "id": "variant",
+        "value": "medium"
+      }
+    ],
+    "summary": null,
+    "resultContextTransferId": null,
+    "hasPendingQuestion": false,
+    "pendingApproval": null,
+    "waitTimedOut": false,
+    "next": "Completion wakes this thread, so end your turn. Do not wait on it or poll it."
+  },
+  "ownership": {
+    "maxCodingWorkers": 2,
+    "activeCodingWorkersAtDispatch": 1,
+    "worker": "gameplay-dev/minotaur only",
+    "parent": "gameplay-dev/overseer*.json",
+    "assetLab": "accepted84/84; untouched"
+  },
+  "acceptance": "Unaccepted until independently rerun engine/wire/browser suites with true input and network fault evidence. Unity, physical phone and deployment remain pending.",
+  "monitoring": "One-time30minute deadline already fulfilled earlier; no new monitor, no polling. Delegate completion wakes parent."
+}

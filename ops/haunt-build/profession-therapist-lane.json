@@ -1,0 +1,65 @@
+﻿{
+    "schema":  "haunt-build/profession-therapist-lane/1",
+    "job":  "P-009-therapist",
+    "revision":  "5636b6263561b1e00468892bfbb78d5b410711c1e20bc3912528c5762912a498",
+    "owner":  "luna:P009",
+    "workspace":  "D:/AR-Party-Horror",
+    "branch":  "build/haunt-full-roster-20261121",
+    "headAtStart":  "9f66ad825ebefaf6e9d3cb397d92e442134805b0",
+    "status":  "AUTHOR_FROZEN_FOR_REVIEW",
+    "scope":  "Isolated Therapist P51 T1/T2 automatic breather-entry transaction. No shared runtime, campaign route, catalog, registry, UI, checkpoint, source, or queue edits. No available tier or playable campaign claim.",
+    "source":  {
+                   "path":  "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+                   "masterSha256":  "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+                   "line":  801,
+                   "rowSha256":  "b7a26df02242b0a68a781d9f910045808fd31fd4026d78f0dd8857b21139391e",
+                   "status":  "USER-LOCKED profession passive source",
+                   "limits":  [
+                                  "T1 restores exactly +10 Sanity; T2 restores exactly +20 Sanity to every currently present campaign party member in the Therapist\u0027s same physical room at accepted breather entry.",
+                                  "Sanity caps at 100; downed/Health-zero participants are eligible; no Health, revival, cost, uses, cooldown, XP, or duration behavior is added.",
+                                  "Each T1/T2 Therapist has an independent source receipt at each breather; multiple sources contribute sequentially, each capped at 100.",
+                                  "T3 stays pending authoritative Panic/calming consumer and composition review; availableTiers remains empty."
+                              ]
+               },
+    "api":  {
+                "setup":  "setup(rt) creates/validates the JSON-safe per-run ledger.",
+                "prepare":  "prepareBreatherEntry(rt,{reporter,evidence,at?}) delegates to Campaign.reportPhaseOutcome using the supplied opaque registered source reporter. It accepts only a valid R1/R2 to matching BREATHER_1/2 transition and computes source/room receipts without mutating runtime state.",
+                "commit":  "commitBreatherEntry(rt,opaquePlan) revalidates campaign/state/presence/class/tier/Sanity and clock binding, then installs accepted campaign state, capped Sanity writes, and per-source idempotency receipts synchronously with no observer callback.",
+                "convenience":  "applyBreatherEntry(rt,input) performs prepare+commit synchronously.",
+                "validation":  "validateState(rt,candidate?) is pure and binds schema/source/run/definition/phase receipts.",
+                "reset":  "reset(rt) revokes pending plans while preserving same-run receipts; it initializes a fresh empty ledger only for an explicit different run still in PREP.",
+                "privateProjection":  "snapshot(rt,actorId) returns only the requesting source actor\u0027s own phase/tier/delta/recipient-count receipts; raw state.professionTherapist contains participant IDs and must be stripped from public snapshots."
+            },
+    "integrationBoundary":  {
+                                "trustedInput":  "Only a server-registered Campaign.createPhaseReporter capability passed by root\u0027s real source-backed R1/R2 handler is suitable. Campaign lifecycle synthetic fixture reporters are tests only; no public route/button may construct or supply an arbitrary reporter/evidence predicate.",
+                                "realConsumerPending":  "The current public runtime is DEV_FINALE and has no production R1/R2 reporter or live campaign-to-player bridge. Root must wire an actual accepted Campaign.reportPhaseOutcome call with authenticated room/presence roster, atomic checkpoint, private projection/redaction, and runtime campaign storage before registering or exposing tiers.",
+                                "presencePolicy":  "Current connected=true plus authoritative campaign partyAtStart and validated room aliases is the explicit DEV presence proxy; anchors do not define rooms. Downed connected party players remain recipients. Disconnected/offline/stale nonparty actors are excluded by current presence; this is an integration proxy, not a source claim that disconnected players are absent.",
+                                "noExitTrigger":  "No pulse on advanceBreather, tick/poll, R1/R2 entry, arbitrary phase edit, STOP, DEV_FINALE, restore, or later join/reconnect within an active breather."
+                            },
+    "verification":  {
+                         "command":  "node --test --test-reporter=tap gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.test.cjs",
+                         "result":  "PASS: 15 tests, 0 failures",
+                         "rawLog":  "ops/haunt-build/reviews/luna-p009-therapist-tests.tap",
+                         "rawLogSha256":  "9ef7f306598c361af9786baa2f9aa05b57de274a7307c75a3e0e7637cd292154",
+                         "additionalChecks":  [
+                                                  "node --check gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.cjs",
+                                                  "node --check gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.test.cjs",
+                                                  "profession-therapist.json parsed with PowerShell ConvertFrom-Json"
+                                              ],
+                         "coverage":  [
+                                          "UTF-8 source/master digest, exact T1/T2 amounts, empty available tier list and T3 pending status",
+                                          "accepted R1 and R2 transitions, per-source T1/T2 increments, sequential cap, connected same-room party and multiple sources",
+                                          "same physical room across anchor roles, downed recipient/source, disconnected/late/nonparty exclusion, no Health/revival/cost/item/status side effects",
+                                          "invalid or unregistered reporter, predicate failure, wrong lifecycle/phase and DEV_FINALE rejection",
+                                          "forward/rollback/unsafe clock, stale campaign/presence/room/class/tier/Sanity, reset/replay/foreign plan checks",
+                                          "pure checkpoint validation, same-run receipt preservation, explicit new-PREP reset, private snapshot and alias-conflict rejection",
+                                          "read-only transaction preflight prevents partial campaign or recipient mutation"
+                                      ]
+                     },
+    "files":  {
+                  "gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.cjs":  "6fbd47b4c3696a3dc4c422e20aaab1dc54d4a655882b71749161025da254a97b",
+                  "gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.json":  "6dbdbaafd57f5076163dcfafafe646d75038d0417dc419bc35d306b95414f4e6",
+                  "gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.test.cjs":  "f23500663da2eb056e7099423bc074cd18d78481632f7dc5dc149b6c1b575feb"
+              },
+    "review":  "Independent Sol review required. This module consumes isolated synthetic reporter fixtures only and makes no whole-tier, roster, live-campaign, or system-verification claim."
+}

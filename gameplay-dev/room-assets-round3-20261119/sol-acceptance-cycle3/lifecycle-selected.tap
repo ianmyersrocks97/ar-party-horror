@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: component disposal during an in-flight asset fetch clears live props and ignores the late GLB callback
+ok 1 - component disposal during an in-flight asset fetch clears live props and ignores the late GLB callback
+  ---
+  duration_ms: 1261.472
+  type: 'test'
+  ...
+# Subtest: STOP and room switch fence a late GLB success
+ok 2 - STOP and room switch fence a late GLB success
+  ---
+  duration_ms: 2505.4036
+  type: 'test'
+  ...
+# Subtest: STOP and room switch fence a late GLB failure
+ok 3 - STOP and room switch fence a late GLB failure
+  ---
+  duration_ms: 2450.1035
+  type: 'test'
+  ...
+# Subtest: late failed GLB after dispose cannot restore canvas, resources or UI
+ok 4 - late failed GLB after dispose cannot restore canvas, resources or UI
+  ---
+  duration_ms: 1132.5392
+  type: 'test'
+  ...
+# Subtest: shared model geometry and textures survive clone removal and release once at disposal
+ok 5 - shared model geometry and textures survive clone removal and release once at disposal
+  ---
+  duration_ms: 2555.0629
+  type: 'test'
+  ...
+# Subtest: deployed effect blob tracks its marker and disappears on STOP
+ok 6 - deployed effect blob tracks its marker and disappears on STOP
+  ---
+  duration_ms: 3041.725
+  type: 'test'
+  ...
+# Subtest: room switches and saves return to stable pinned object, blob and GPU counts
+ok 7 - room switches and saves return to stable pinned object, blob and GPU counts
+  ---
+  duration_ms: 5226.6523
+  type: 'test'
+  ...
+# Subtest: dispose detaches scene listeners, observer and renderer canvas
+ok 8 - dispose detaches scene listeners, observer and renderer canvas
+  ---
+  duration_ms: 991.487
+  type: 'test'
+  ...
+# Subtest: STOP remains usable after a current GLB load failure
+ok 9 - STOP remains usable after a current GLB load failure
+  ---
+  duration_ms: 2135.1004
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21672.7282

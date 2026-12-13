@@ -32,13 +32,12 @@
     "evidence": "ops/haunt-build/test_runs/baseline-MCiRgE/summary.json",
     "scope": "Frozen previous engine/scene/sandbox/content regression; not full roster coverage"
   },
-  "lastBrowserEvidence": "ops/haunt-build/test_runs/queen-commit-phone-1muo0L/result.json",
+  "lastBrowserEvidence": "ops/haunt-build/test_runs/p010-native-client-20261128/phone-attempt3-result.json",
   "next": [
-    "Consume fresh Sol P010 residual review for committed ef0fc21; repair only reproduced remaining findings, preserving source module and gate. No current review acceptance claim.",
-    "Consume Luna H011 completion; verify exact source/file hashes, run scoped tests and dispatch fresh Sol contract review. Isolated3-fire producer does not imply full H8-02 playability.",
-    "Consume Sol I011 review; resolve reproduced module findings before root-serialized World consumers for D213/D227. Avoid generic double charging and cover every actual node/knowledge producer.",
-    "After bounded P010 source contract passes, implement native target chooser/progress/release and actual current-epoch HTTP/390px/reload paths; phase receipt archive remains required before campaign phase integration.",
-    "Continue precise remaining H/I/P source reconciliation within capacity; no blanket all-IDs-blocked or full-game-complete claim."
+    "Root finish isolated I011 native command and checkpoint adapter tests; preserve twelve frozen P010 review files.",
+    "Consume Luna H012 warning author and fresh Sol P010 native client review completion signals; never poll.",
+    "Then root serialize I011 World movement/target knowledge, lifecycle/checkpoint, catalog/UI consumers; keep D213/D227 unavailable until verified.",
+    "Save exact commits/tests/blockers to continuation and durable queue after each bounded batch."
   ],
   "reviewBlocker": "ENV_BLOCKED: all three bounded Grok attempts produced no usable review, including no-tools inline retry. See reviews/grok-environment-blocker.json. Fix provider before retry; no invented reviewer acceptance.",
   "preciseSourceBlockers": [
@@ -48,7 +47,7 @@
     "Other historical source blockers require per-ID fresh reconciliation; see historicalSourceBlockers20261122. No blanket all-remaining-blocked claim."
   ],
   "safety": "Preserve unrelated dirty host/phone/mapper/reconstruction files. No git add -A. Reconcile lease owner/task identity before recovery; do not cancel productive workers or unknown processes. Stop this scheduler when no independent eligible work remains and every remaining ID has a precise escalated blocker.",
-  "updatedAt": "2026-11-29T00:37:57.957269+00:00",
+  "updatedAt": "2026-11-29T01:38:13.429251+00:00",
   "queue": {
     "schema": "haunt-promotion/2",
     "migrationBackup": "ops/haunt-build/queue-before-v2-20261122T012753Z.sqlite3",
@@ -247,6 +246,30 @@
       "candidateCommit": "ef0fc21f8d44f3f9545f5771043e9d40a48eff46",
       "sourceChanges": [],
       "evidence": "ops/haunt-build/test_runs/p010-root-repair-20261128/server-regression-v2-result.json"
+    },
+    {
+      "scope": "server-regression P010 gated candidate",
+      "tests": 1034,
+      "passed": 1034,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/p010-native-client-20261128/server-regression-result.json",
+      "candidateCommit": "17797ddf38d18120d9e04a247d11be18efb49a84"
+    },
+    {
+      "scope": "legacy-browser P010 gated candidate",
+      "tests": 18,
+      "passed": 18,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/p010-native-client-20261128/legacy-browser-result.json",
+      "candidateCommit": "17797ddf38d18120d9e04a247d11be18efb49a84"
+    },
+    {
+      "scope": "phone-attempt3 P010 gated candidate",
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "evidence": "ops/haunt-build/test_runs/p010-native-client-20261128/phone-attempt3-result.json",
+      "candidateCommit": "17797ddf38d18120d9e04a247d11be18efb49a84"
     }
   ],
   "observedRuns": [
@@ -279,37 +302,38 @@
   "diagnosisNote": "Nemotron world/web harness output remains incomplete/unvalidated; see reviews/nemotron-world-web-harness-status.json. Root and Sol actual reproductions plus Terra repairs are trusted separately; no fabricated Nemotron acceptance.",
   "activeWorkers": [
     {
-      "role": "Luna H011 author",
+      "role": "Luna H012 Watchman warning author",
       "model": "gpt-6-luna",
-      "taskId": "node:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3Ac63a5d73-96c4-492d-8e12-3b809c19a7c6",
-      "task": "finale:H8-02 isolated current-fire contact",
-      "stallDeadlineUtc": "2026-11-29T01:30:00Z",
-      "resume": "Completion signal only; do not poll. One launcher diagnosis after stall deadline."
+      "taskId": "node:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3Ahaunt-h012-warning-author-20261129-01",
+      "ownedPaths": [
+        "gameplay-dev/minotaur-scene/sandbox/content/flood-rise-warning.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/flood-rise-warning.json",
+        "gameplay-dev/minotaur-scene/sandbox/content/flood-rise-warning.test.cjs",
+        "ops/haunt-build/reviews/h012-flood-warning-author.json",
+        "ops/haunt-build/test_runs/h012-flood-warning-author-20261129/"
+      ],
+      "stallDeadlineUtc": "2026-11-29T02:20:00Z",
+      "resume": "Completion signal only; no polling."
     },
     {
-      "role": "Sol I011 contract review",
+      "role": "Sol I011 native adapter review",
       "model": "gpt-6.1-sol",
-      "taskId": "node:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3Aaf99f52c-933f-48f2-a958-9fd5c182d7d8",
-      "task": "item_rule:D213,item_rule:D227",
-      "stallDeadlineUtc": "2026-11-29T01:30:00Z",
-      "resume": "Completion signal only; do not poll. One launcher diagnosis after stall deadline."
-    },
-    {
-      "role": "Sol P010 residual recheck",
-      "model": "gpt-6.1-sol",
-      "taskId": "node:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3A04e219ea-ecea-45ca-a000-ad14b54fba88",
-      "task": "P010 minimal shared status markers and rejected-first-input watermark persistence",
-      "stallDeadlineUtc": "2026-11-29T01:30:00Z",
-      "resume": "Completion signal only; do not poll. One launcher diagnosis after stall deadline."
+      "taskId": "node:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3Ahaunt-i011-native-adapter-review-20261129-01",
+      "ownedPaths": [
+        "ops/haunt-build/reviews/sol-i011-native-adapter-review-20261129.json",
+        "ops/haunt-build/test_runs/sol-i011-native-adapter-review-20261129/"
+      ],
+      "stallDeadlineUtc": "2026-11-29T02:30:00Z",
+      "resume": "Completion signal only; no polling."
     }
   ],
   "evidencePreservation": "ops/haunt-build/test_runs/robot-evidence-20261122/summary.json",
-  "lastCommittedCandidate": "ef0fc21f8d44f3f9545f5771043e9d40a48eff46",
+  "lastCommittedCandidate": "a5c0a74f802c116d034cff240b3d353e3323e340",
   "workingBatch": {
     "id": "roster-resume-20261128",
     "baseCommit": "2cc1bea59a2fc9da21af34af2ccfec305a77a419",
     "evidence": "ops/haunt-build/test_runs/roster-resume-20261128",
-    "status": "P010_REPAIR_COMMITTED_WITH_WORKERS_ACTIVE",
+    "status": "H_I_REPAIRS_COMMITTED_P_NATIVE_CLIENT_IN_PROGRESS",
     "scope": "I011 isolated module and P010 bounded server adapter, H011 next-source contract. No tier/playable or formal acceptance promotion.",
     "completed": {
       "I011": {
@@ -324,23 +348,61 @@
       }
     },
     "P010": {
-      "status": "REPAIRED_GATED_CANDIDATE_COMMITTED_FRESH_SOL_PENDING",
-      "focusedTests": "99/99;59 adapter +23 source module +17 unchanged cleanse/HTTP/client",
+      "status": "BOUNDED_CLIENT_SOL_PASS_PHASE_ARCHIVE_NEXT",
+      "focusedTests": "109/109 prior to resume route fix",
       "serverGate": "P91 absent from live catalog; injected fixture only",
-      "candidateHashes": "ops/haunt-build/test_runs/p010-root-repair-20261128/recheck-candidate-v2.json",
-      "fullRegression": "998/998,0 failed,stable tracked source bytes",
-      "candidateCommit": "ef0fc21f8d44f3f9545f5771043e9d40a48eff46",
-      "review": "Prior original and residual findings repaired; fresh Sol task04e219ea-ecea-45ca-a000-ad14b54fba88 pending; Grok ENV_BLOCKED",
-      "owner": null
+      "candidateHashes": "ops/haunt-build/test_runs/p010-native-client-20261128/p010-source-hashes.json",
+      "fullRegression": "1034/1034 stable broad regression",
+      "candidateCommit": "17797ddf38d18120d9e04a247d11be18efb49a84",
+      "review": "PASS133/133 current;1034broad+18legacy adopted",
+      "owner": null,
+      "reviewArtifact": "ops/haunt-build/reviews/sol-p010-native-client-review-20261129.json",
+      "clientAuthor": "Luna helper plus root native integration complete",
+      "browserFinding": "UUID composite receipt and resume input floor defects repaired; first two failed attempts retained",
+      "browserTests": "2/2 new and18/18 legacy emulated390px",
+      "browserEvidence": "ops/haunt-build/test_runs/p010-native-client-20261128/phone-attempt3-result.json",
+      "report": "ops/haunt-build/reviews/root-p010-native-client-20261129.json",
+      "reviewCommit": "a5c0a74f802c116d034cff240b3d353e3323e340",
+      "next": "Source/runtime phase-history archive contract and implementation before campaign activation"
+    },
+    "I011": {
+      "status": "FRESH_SOL_NATIVE_ADAPTER_REVIEW_RUNNING",
+      "candidateCommit": "f8a0911520907b55460324bfbf1aa8947e9de965",
+      "tests": "31/31 focused adapter+core; prior source module18+50+29+34 boundedPASS",
+      "report": "ops/haunt-build/reviews/root-i011-native-adapter-20261129.json",
+      "gate": "D213/D227 unavailable; no consumers",
+      "owner": null,
+      "schemaDependency": "New phaseClosed/archivedPhases/identities required; transitionPhase/retryPaid APIs; legacy trusted store policy and real consumers still pending.",
+      "review": "ops/haunt-build/reviews/sol-i011-residual-recheck-20261129.json",
+      "reviewCommit": "fa748389e7091458aa750ca41621054d8ba78213",
+      "next": "Fresh independent native adapter review, then serialize shared World/runtime/checkpoint consumers after P010 review is adopted"
+    },
+    "H011": {
+      "status": "BOUNDED_SOL_PASS_NO_CONSUMERS",
+      "candidateCommit": "2bba17a20adccac409436ac72268fc9bd8286a9b",
+      "review": "ops/haunt-build/reviews/sol-h011-fire-recheck-20261128.json",
+      "tests": "19/19 module and158/158 independent",
+      "owner": null,
+      "scope": "Isolated finale:H8-02 DRAFT, no consumers",
+      "report": "ops/haunt-build/reviews/root-h011-authority-repair-20261128.json",
+      "reviewCommit": "9a1c959e1737f7fdb38a550e3f07575467e66b63",
+      "sourceVerified": "36 rows across7 sources verified bySol; root candidate+all evidence hashes match"
+    },
+    "H012": {
+      "status": "LUNA_AUTHOR_RUNNING",
+      "queueId": "H-013-source-batch",
+      "sourceContract": "ops/haunt-build/reviews/sol-h012-next-source-contract-20261129.json",
+      "contractCommit": "fa748389e7091458aa750ca41621054d8ba78213",
+      "owner": "luna:H012-warning-author-20261129",
+      "next": "Fresh Luna isolated flood-rise-warning author"
     }
   },
   "legacyWorkspace": "D:/AR-Party-Horror (moved; parent project still D:/ and user cannot rebind)",
   "nextTasks": [
-    "Consume fresh Sol P010 residual review for committed ef0fc21; repair only reproduced remaining findings, preserving source module and gate. No current review acceptance claim.",
-    "Consume Luna H011 completion; verify exact source/file hashes, run scoped tests and dispatch fresh Sol contract review. Isolated3-fire producer does not imply full H8-02 playability.",
-    "Consume Sol I011 review; resolve reproduced module findings before root-serialized World consumers for D213/D227. Avoid generic double charging and cover every actual node/knowledge producer.",
-    "After bounded P010 source contract passes, implement native target chooser/progress/release and actual current-epoch HTTP/390px/reload paths; phase receipt archive remains required before campaign phase integration.",
-    "Continue precise remaining H/I/P source reconciliation within capacity; no blanket all-IDs-blocked or full-game-complete claim."
+    "Root finish isolated I011 native command and checkpoint adapter tests; preserve twelve frozen P010 review files.",
+    "Consume Luna H012 warning author and fresh Sol P010 native client review completion signals; never poll.",
+    "Then root serialize I011 World movement/target knowledge, lifecycle/checkpoint, catalog/UI consumers; keep D213/D227 unavailable until verified.",
+    "Save exact commits/tests/blockers to continuation and durable queue after each bounded batch."
   ],
   "schedulerObservation": "Prior enabled/nextRunAt fields are historical Nov22; current Nov28 resumed task is authorized implementation. No current enabled-state claim.",
   "historicalSourceBlockers20261122": [
@@ -373,32 +435,155 @@
       "scope": "P010 review repairs: private statuses, command provenance, canonical aliases, native hold cleanup and watermark-only restore",
       "commit": "ef0fc21f8d44f3f9545f5771043e9d40a48eff46",
       "state": "REVIEW"
+    },
+    {
+      "scope": "I011 small prepare-reset and repeated paid retry repairs;four lifecycle/checkpoint findings remain",
+      "commit": "0b10208dd09cd8f2d30dd03dd3b4c075fd1a28f4",
+      "state": "REPAIR"
+    },
+    {
+      "scope": "H011 isolated Pharaoh candidate plus actual Sol changes-required report",
+      "commit": "adbab18bb8e8df245c8caf8c0fb0b7baf44af347",
+      "state": "REPAIR"
+    },
+    {
+      "scope": "I011 substantive lifecycle/checkpoint repairs; isolated, consumers pending",
+      "commit": "a97617b83bb8e047a471da130291f6566e9c9750",
+      "state": "REVIEW"
+    },
+    {
+      "scope": "H011 authority repairs with explicit simulated resource and actor placement contract",
+      "commit": "2bba17a20adccac409436ac72268fc9bd8286a9b",
+      "state": "REVIEW"
+    },
+    {
+      "scope": "I011 residual phase/restore/stock repair",
+      "commit": "52dff31c5649b2c5401c0e6a8468336e0439bbd4",
+      "state": "REVIEW"
+    },
+    {
+      "scope": "H011 bounded isolated Sol pass",
+      "commit": "9a1c959e1737f7fdb38a550e3f07575467e66b63",
+      "state": "REVIEW"
+    },
+    {
+      "scope": "H012 source contract andI011 residual bounded review",
+      "commit": "fa748389e7091458aa750ca41621054d8ba78213",
+      "state": "REVIEW"
+    },
+    {
+      "scope": "P010 gated native client, UUID receipt and authenticated resume repair",
+      "commit": "17797ddf38d18120d9e04a247d11be18efb49a84",
+      "state": "REVIEW"
+    },
+    {
+      "scope": "I011 isolated native payment/checkpoint/private projection adapter, shared wiring pending",
+      "commit": "f8a0911520907b55460324bfbf1aa8947e9de965",
+      "state": "REVIEW"
+    },
+    {
+      "scope": "P010 bounded native client independent review sealed",
+      "commit": "a5c0a74f802c116d034cff240b3d353e3323e340",
+      "state": "REVIEW"
     }
   ],
   "noEligibleWorkConclusion": false,
-  "scheduleDisposition": "Not disabled: H011 author plus I011/P010 independent reviews are active and consumer implementation remains queued. No running task polls or LLM watcher loop.",
+  "scheduleDisposition": "Not disabled: independent H012 author, P010 review and root I011 adapter implementation eligible.",
   "lastCompletedBatch": {
-    "id": "p010-root-repair-20261128",
-    "candidateCommit": "ef0fc21f8d44f3f9545f5771043e9d40a48eff46",
-    "report": "ops/haunt-build/reviews/root-p010-runtime-repair-20261128.json",
-    "focused": {
-      "tests": 99,
-      "passed": 99,
-      "failed": 0
-    },
-    "server": {
-      "tests": 998,
-      "passed": 998,
-      "failed": 0
-    },
-    "preserved": "ops/haunt-build/test_runs/p010-root-repair-20261128/preservation.json",
-    "remaining": [
-      "Fresh Sol residual recheck",
-      "P010 UI/current-epoch HTTP/390px native journey and phase ledger archive before public tier activation",
-      "H011 isolated author completion and independent review",
-      "I011 isolated contract review then actual World consumers",
-      "Grok ENV_BLOCKED",
-      "Physical phone verification and historical deployment approval gate"
+    "id": "i011-native-adapter-20261129",
+    "commits": [
+      "f8a0911520907b55460324bfbf1aa8947e9de965",
+      "17797ddf38d18120d9e04a247d11be18efb49a84",
+      "fa748389e7091458aa750ca41621054d8ba78213"
+    ],
+    "tests": "31/31 isolated native+core; P1034/1034 broad,18/18 oldbrowser+2/2 newbrowser",
+    "next": "Fresh Sol adapter review; LunaH012 completion signal; adopt completed SolP010 review; root-serialized shared consumers",
+    "blockers": [
+      "I011 shared World movement/knowledge, alternate Web identity provider, runtime/lifecycle/checkpoint wiring, catalog/migration/UI pending",
+      "H011 COM84 source incomplete; H012 trusted rise schedule pending",
+      "GrokENV_BLOCKED; no physicalphone or deployment"
     ]
-  }
+  },
+  "reconciledWorkers20261129": [
+    {
+      "role": "Sol I011 repaired lifecycle contract recheck",
+      "model": "gpt-6.1-sol",
+      "taskId": "node:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3A94b64808-4561-4e40-a618-9c0b1c3c9fe1",
+      "ownedPaths": [
+        "ops/haunt-build/reviews/sol-i011-lifecycle-recheck-20261128.json",
+        "ops/haunt-build/test_runs/sol-i011-lifecycle-recheck-20261128/"
+      ],
+      "stallDeadlineUtc": "2026-11-29T02:00:00Z",
+      "resume": "Completion signal only; no polling.",
+      "status": "COMPLETED",
+      "observedCompletion": true
+    },
+    {
+      "role": "Sol H011 repaired authority contract recheck",
+      "model": "gpt-6.1-sol",
+      "taskId": "node:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3Af0ff9402-c49a-463b-ba37-8fd6425868df",
+      "ownedPaths": [
+        "ops/haunt-build/reviews/sol-h011-fire-recheck-20261128.json",
+        "ops/haunt-build/test_runs/sol-h011-fire-recheck-20261128/"
+      ],
+      "stallDeadlineUtc": "2026-11-29T02:00:00Z",
+      "resume": "Completion signal only; no polling.",
+      "status": "COMPLETED",
+      "observedCompletion": true
+    },
+    {
+      "role": "Terra I011 residual lifecycle repair",
+      "model": "gpt-6.1-terra",
+      "taskId": "node:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3Ahaunt-i011-residual-repair-20261129-01",
+      "ownedPaths": [
+        "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs",
+        "ops/haunt-build/reviews/terra-i011-residual-repair-20261129.json",
+        "ops/haunt-build/test_runs/terra-i011-residual-repair-20261129/"
+      ],
+      "stallDeadlineUtc": "2026-11-29T02:20:00Z",
+      "resume": "Completion signal only; no polling.",
+      "status": "COMPLETED",
+      "observedCompletion": true
+    },
+    {
+      "role": "Sol H012 next source-ready contract",
+      "model": "gpt-6.1-sol",
+      "taskId": "node:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3Ahaunt-h012-source-contract-20261129-01",
+      "ownedPaths": [
+        "ops/haunt-build/reviews/sol-h012-next-source-contract-20261129.json",
+        "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/"
+      ],
+      "stallDeadlineUtc": "2026-11-29T02:20:00Z",
+      "resume": "Completion signal only; no polling.",
+      "status": "COMPLETED",
+      "observedCompletion": true
+    },
+    {
+      "role": "Sol I011 residual lifecycle recheck",
+      "model": "gpt-6.1-sol",
+      "taskId": "node:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3Ahaunt-i011-residual-recheck-20261129-01",
+      "ownedPaths": [
+        "ops/haunt-build/reviews/sol-i011-residual-recheck-20261129.json",
+        "ops/haunt-build/test_runs/sol-i011-residual-recheck-20261129/"
+      ],
+      "stallDeadlineUtc": "2026-11-29T02:20:00Z",
+      "resume": "Completion signal only; no polling.",
+      "status": "COMPLETED",
+      "observedCompletion": true
+    },
+    {
+      "role": "Sol P010 native client review",
+      "model": "gpt-6.1-sol",
+      "taskId": "node:delegated-task:command%3Amcp%3Aa29ce7d5-c3d5-4af6-9811-01bd92a4991a%3Adelegate-task%3Ahaunt-p010-native-client-review-20261129-01",
+      "ownedPaths": [
+        "ops/haunt-build/reviews/sol-p010-native-client-review-20261129.json",
+        "ops/haunt-build/test_runs/sol-p010-native-client-review-20261129/"
+      ],
+      "stallDeadlineUtc": "2026-11-29T02:30:00Z",
+      "resume": "Completion signal only; no polling.",
+      "status": "COMPLETED",
+      "observedCompletion": true
+    }
+  ]
 }

@@ -1,0 +1,93 @@
+{
+  "at": "2026-11-21T03:47:46.118986+00:00",
+  "status": "SOURCE_COMPLETE_AND_VERIFIED",
+  "target": {
+    "repo": "D:/AR-Party-Horror",
+    "branch": "master",
+    "head": "4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76",
+    "preview": "http://127.0.0.1:3222/sandbox/content/"
+  },
+  "added": [
+    "H3-02.no-more-hiding",
+    "H8-03.high-water"
+  ],
+  "playableFinaleCount": 5,
+  "verification": {
+    "initialFullRegression": {
+      "accepted": false,
+      "passed": 248,
+      "expected": 249,
+      "preservedEvidenceFiles": 44,
+      "preservation": true,
+      "output": "D:\\AR-Party-Horror\\gameplay-dev\\overseer-20261120\\regression-DlOln7",
+      "limits": [
+        "Chromium desktop and 390px emulation only; no physical phone qualification.",
+        "Historical Windows symlink subcase may report EPERM inside a passing test; junction case remains distinct."
+      ]
+    },
+    "focusedRerun": {
+      "path": "gameplay-dev\\haunt-expansion-20261120\\final-followup.tap",
+      "passed": 10,
+      "failed": 0,
+      "httpChecks": 6,
+      "helperChecks": 4
+    },
+    "resolvedFailure": "HTTP test still expected 3 catalog entries; updated to 5. No application change required.",
+    "distinctRegressionChecksVerified": 249,
+    "applicationHashesUnchangedAfterFullRun": true,
+    "postRunToolFix": "Doctor preserves input-seal label expected by existing manual restart helper.",
+    "restartCheckOnly": "PASS; no process started/stopped",
+    "temporaryServerSmoke": "PASS; routes, save/reload and stale-revision rejection",
+    "sourceSeals": [
+      {
+        "name": "source-seal",
+        "ok": true,
+        "detail": "haunt-expansion-20261120 17 files; drift=0"
+      },
+      {
+        "name": "protected-seal",
+        "ok": true,
+        "detail": "haunt-expansion-20261120 107 files; drift=0"
+      },
+      {
+        "name": "input-seal",
+        "ok": true,
+        "detail": "haunt-expansion-20261120 7 files; drift=0"
+      },
+      {
+        "name": "prior-source-archive-seal",
+        "ok": true,
+        "detail": "haunt-expansion-20261120 17 files; drift=0"
+      },
+      {
+        "name": "expansion-seal",
+        "ok": true,
+        "detail": "haunt-expansion-20261120 12 files; drift=0"
+      }
+    ]
+  },
+  "persistentPreview": {
+    "activated": false,
+    "contentHttp": 404,
+    "manualLauncher": "D:/AR-Party-Horror/Restart Haunt Preview.cmd",
+    "priorAutomaticRejection": "approval required by policy, but AskForApproval::Granular.sandbox_approval is false"
+  },
+  "publicRelease": {
+    "changed": false,
+    "versionCode": 6,
+    "url": "https://mominc.online/download/haunt/",
+    "metadataChecked": "https://mominc.online/download/haunt/release.json",
+    "fullHauntIntegrationComplete": false
+  },
+  "limits": [
+    "Finale objective loops only, not full R1/R2/R3 campaigns.",
+    "Graph positions and player inputs are simulated.",
+    "No monster chase/freeze AI, automatic flood cadence or private Watchman warnings.",
+    "Physical phone alignment and native Unity gameplay integration remain unqualified."
+  ],
+  "routing": {
+    "ruflo": "generic keyword fallback; model route heuristic",
+    "actual": "native Luna for bounded source audit and browser-test implementation; root implementation/integration",
+    "workersActive": 0
+  }
+}

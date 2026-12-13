@@ -1,0 +1,50 @@
+﻿[
+    {
+        "path":  "gameplay-dev/minotaur-scene/server.cjs",
+        "sha256":  "6571875a70692f9f519d8ffd3e891b082bce166e28330544a97a4d7e4aaba847"
+    },
+    {
+        "path":  "gameplay-dev/minotaur-scene/index.html",
+        "sha256":  "7568457254f39bf0c0be85253292a525cf0d523d67fb18c74f4cb0872b78f532"
+    },
+    {
+        "path":  "gameplay-dev/minotaur-scene/scene.mjs",
+        "sha256":  "bd506a7a5d2514d206fa17280d97985cf6307974eb9dd93cd9a4ce20beb7351e"
+    },
+    {
+        "path":  "gameplay-dev/minotaur-scene/bridge.test.cjs",
+        "sha256":  "d82195ac6daf867cfe570bfc89f3283ff50379a0be2d2340d39ba3a254e26c40"
+    },
+    {
+        "path":  "gameplay-dev/minotaur-scene/scene.browser.test.cjs",
+        "sha256":  "48facae7e53e5f11e249b42edba26c62239a16efb33111bf03007912567d444a"
+    },
+    {
+        "path":  "gameplay-dev/minotaur-scene/PREPARED.md",
+        "sha256":  "249192cac7ec19fa8c6f69bac383c75caec64c745cc72dd4cff2da7b7053865e"
+    },
+    {
+        "path":  "gameplay-dev/minotaur-scene/qualify.cjs",
+        "sha256":  "2b637e30c1e9a23fe390838d9599e41e7fd6e907a0a73ba9a4d2497f6b9ab3e9"
+    },
+    {
+        "path":  "gameplay-dev/minotaur/server.js",
+        "sha256":  "5f85c6165e5881164ae4e7937ea49c410469944e45b4c3c7465d474e9d5498c2"
+    },
+    {
+        "path":  "gameplay-dev/minotaur/public/index.html",
+        "sha256":  "6a9e04cd7b18439a397ac83e8c88a4c8f9b1127166f022bd711a10c0efd9cf38"
+    },
+    {
+        "path":  "reconstruction/room_package.py",
+        "sha256":  "015e2cb9e03af41fa8157dd778fb26d64f76009a4d79e38440db5f2236006ee2"
+    },
+    {
+        "path":  "host/src/desktop-pages.ts",
+        "sha256":  "691b76c406cac6c87d98e18a4dd9e8abb4289a1793b4eb98faad697d6bd0523e"
+    },
+    {
+        "path":  "host/src/map-viewer.ts",
+        "sha256":  "89603fc9ba47203059319148b0fa5d2006d55d19776cf8393e78c385840e7f4a"
+    }
+]

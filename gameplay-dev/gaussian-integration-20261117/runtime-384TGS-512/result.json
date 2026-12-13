@@ -1,0 +1,24 @@
+{
+  "jobId": "384TGS-set-1794944404249-qv3c1dm-job-1794944518658-4y4y7ky",
+  "setId": "384TGS-set-1794944404249-qv3c1dm",
+  "revision": 1,
+  "status": "reconstruction_preview",
+  "backend": "room-splat",
+  "frameCount": 64,
+  "clipCount": 1,
+  "vertexCount": 1886132,
+  "faceCount": 3653310,
+  "gaussianCount": 633198,
+  "objectCount": 11,
+  "warnings": [
+    "Geometry and labels are estimated from video; scale is not calibrated.",
+    "Inspect the room coverage and correct object names before using this map."
+  ],
+  "elapsedSeconds": 11.78,
+  "artifacts": {
+    "scene": "scene.glb",
+    "frames": "frames.json",
+    "cameras": "cameras.json",
+    "room": "room/scene-index.json"
+  }
+}

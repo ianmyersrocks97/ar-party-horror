@@ -1,0 +1,99 @@
+{
+  "recordedAt": "2026-11-15T12:35:16.361Z",
+  "target": {
+    "workspace": "D:/AR-Party-Horror",
+    "branch": "master",
+    "head": "4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76",
+    "dirtyWorkPreserved": true,
+    "productionRelease": false
+  },
+  "review": {
+    "previousTask": "node:delegated-task:command%3Amcp%3Aa6bc676e-5701-461b-ae85-f2adc81ddc20%3Adelegate-task%3Ahaunt-minotaur-hold-protocol-ultra-medium-20261115-r4",
+    "terminalStatus": "completed",
+    "initialAccepted": false,
+    "parentReproduction": "Both reported remaining browser journeys independently failed0/2. Source lacked channel identity; late ACK at2500 revived a lease expiring2000; old cancel cancelled retry."
+  },
+  "parentCorrections": [
+    "Channel identity derived from deliver commandId, mandatory in server hold/cancel/finish schemas and owner snapshot.",
+    "Expired channels cancelled at command boundary as well as tick; late ACK cannot revive.",
+    "Separate finishDelivery after server deadline under active lease; ticks and heartbeats never consume.",
+    "Client correlates holds, sends final while still held, clears on cancellation/completion and releases pointer capture; stable action menus.",
+    "Replaced misleading browser suite with17 causal journeys including actual Enter/Space and WebSocket frame gates;7 deterministic lease tests.",
+    "Removed hand-entered future timestamp/placeholder hash report; qualify.cjs writes actual timestamps/SHA256/raw TAP."
+  ],
+  "qualification": {
+    "command": "node qualify.cjs",
+    "underlyingCommand": "node --test --test-reporter=tap --test-concurrency=1 engine.test.js hold-protocol.test.js transport.test.js browser-safety.test.js",
+    "workdir": "D:/AR-Party-Horror/gameplay-dev/minotaur",
+    "startedAt": "2026-11-15T12:30:41.434Z",
+    "finishedAt": "2026-11-15T12:31:40.389Z",
+    "exitCode": 0,
+    "tests": 52,
+    "passed": 52,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0,
+    "suites": {
+      "engine": 23,
+      "holdProtocol": 7,
+      "transport": 5,
+      "browser": 17
+    },
+    "rawOutput": "minotaur/qualification.tap",
+    "resultAndSourceHashes": "minotaur/browser-safety-result.json",
+    "independentHashMismatches": 0,
+    "status": "accepted isolated engine/wire/browser development prototype"
+  },
+  "limits": [
+    "Chromium and390px emulation only; OS blur/hidden/pointercancel notifications synthetic.",
+    "Broken network may delay remote STOP; no unattended delivery without live lease plus final confirmation.",
+    "Unity integration, physical two-phone AR/common-frame/STOP checks, full game and production release pending."
+  ],
+  "next": {
+    "routing": {
+      "hooksRoute": "no-match-default coder0.3",
+      "hooksModelRoute": "heuristic opus0.515",
+      "actual": "opencode nvidia/nvidia/nemotron-3.5-lightning-30b-a3b build medium",
+      "reason": "NVIDIA requested; bounded visual slice uses already verified engine/client and prepared assets, cheap available coding model. Router is advisory and weak."
+    },
+    "task": {
+      "taskId": "node:delegated-task:command%3Amcp%3A8959f953-dda0-4528-8934-0ca4969513f4%3Adelegate-task%3Ahaunt-minotaur-scene-lightning-medium-20261115-r1",
+      "childThreadId": "thread:delegated-task:command%3Amcp%3A8959f953-dda0-4528-8934-0ca4969513f4%3Adelegate-task%3Ahaunt-minotaur-scene-lightning-medium-20261115-r1",
+      "link": "[Nemotron Lightning medium: connect assets to visual round](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3A8959f953-dda0-4528-8934-0ca4969513f4%3Adelegate-task%3Ahaunt-minotaur-scene-lightning-medium-20261115-r1)",
+      "childRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253A8959f953-dda0-4528-8934-0ca4969513f4%253Adelegate-task%253Ahaunt-minotaur-scene-lightning-medium-20261115-r1:ordinal:1",
+      "childNodeId": "node:delegated-task:command%3Amcp%3A8959f953-dda0-4528-8934-0ca4969513f4%3Adelegate-task%3Ahaunt-minotaur-scene-lightning-medium-20261115-r1",
+      "status": "running",
+      "workState": "working",
+      "hasPendingChildRuns": false,
+      "latestTerminalRunId": null,
+      "latestTerminalStatus": null,
+      "latestTerminalSummary": null,
+      "latestTerminalResultContextTransferId": null,
+      "providerInstanceId": "opencode",
+      "model": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "executedModel": null,
+      "options": [
+        {
+          "id": "agent",
+          "value": "build"
+        },
+        {
+          "id": "variant",
+          "value": "medium"
+        }
+      ],
+      "summary": null,
+      "resultContextTransferId": null,
+      "hasPendingQuestion": false,
+      "pendingApproval": null,
+      "waitTimedOut": false,
+      "next": "Completion wakes this thread, so end your turn. Do not wait on it or poll it."
+    },
+    "writeOwnership": "gameplay-dev/minotaur-scene only; qualified minotaur and asset-lab read-only",
+    "workersActiveAtDispatch": 1,
+    "maxCodingWorkers": 2,
+    "cancellation": "No cancellation needed: all prior workers terminal.",
+    "monitoring": "No polling or new schedule; completion wakes parent."
+  }
+}

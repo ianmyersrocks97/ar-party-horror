@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;background:transparent}</style></head><body>
+<div id="haunt-room-inspection">
+  <canvas aria-label="Interactive 3D reconstruction of the room. Use the rotation, tilt, zoom and cutaway controls below." role="img"></canvas>
+  <div class="room-controls">
+    <label>Rotate <input type="range" min="-180" max="180" value="-35" data-control="yaw"></label>
+    <label>Tilt <input type="range" min="-85" max="85" value="40" data-control="pitch"></label>
+    <label>Zoom <input type="range" min="15" max="75" value="26" data-control="zoom"></label>
+    <label><input type="checkbox" checked data-control="cutaway">Cutaway</label>
+  </div>
+  <div class="room-caption" aria-live="polite">__CAPTION__</div>
+</div>
+<style>
+#haunt-room-inspection{width:100%;color:var(--foreground);font-family:var(--font-sans)}
+#haunt-room-inspection canvas{display:block;width:100%;height:420px;border-radius:var(--radius);touch-action:none;cursor:grab}
+#haunt-room-inspection .room-controls{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0 6px}
+#haunt-room-inspection label{display:flex;align-items:center;gap:8px;font-size:13px;flex:1;min-width:150px}
+#haunt-room-inspection input{min-width:70px;width:100%;accent-color:var(--primary)}
+#haunt-room-inspection input[type=checkbox]{width:auto;min-width:auto}
+#haunt-room-inspection .room-caption{font-size:12px;color:var(--muted-foreground);line-height:1.5}
+@media(max-width:440px){#haunt-room-inspection canvas{height:350px}#haunt-room-inspection .room-controls{gap:7px}#haunt-room-inspection label{min-width:100%;min-height:44px}}
+</style>
+<script>
+(()=>{
+const root=document.getElementById('haunt-room-inspection'),canvas=root.querySelector('canvas');
+const data=__POINT_DATA__;
+const gl=canvas.getContext('webgl',{alpha:true,antialias:true,preserveDrawingBuffer:true});
+if(!gl){root.querySelector('.room-caption').textContent='WebGL is unavailable on this device.';return;}
+const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const packed=decode(data.positions),quantized=new Uint16Array(packed.buffer),positions=new Float32Array(quantized.length);
+for(let i=0;i<positions.length;i++){const j=i%3;positions[i]=(data.min[j]+quantized[i]/65535*data.span[j]-data.center[j])/data.radius;}
+const colors=decode(data.colors);
+const compile=(type,source)=>{const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));return shader;};
+const program=gl.createProgram();
+gl.attachShader(program,compile(gl.VERTEX_SHADER,'attribute vec3 position;attribute vec3 color;uniform mat4 matrix;uniform float size;varying vec3 rgb;varying float level;void main(){gl_Position=matrix*vec4(position,1.);gl_PointSize=size;rgb=color;level=position.y;}'));
+gl.attachShader(program,compile(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 rgb;varying float level;uniform float cutoff;uniform float pointMode;void main(){if(level>cutoff)discard;if(pointMode>.5){vec2 p=gl_PointCoord-vec2(.5);if(dot(p,p)>.25)discard;}gl_FragColor=vec4(rgb,1.);}'));
+gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
+const bind=(name,array,type,normalized)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,array,gl.STATIC_DRAW);const location=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(location);gl.vertexAttribPointer(location,3,type,normalized,0,0);};
+bind('position',positions,gl.FLOAT,false);bind('color',colors,gl.UNSIGNED_BYTE,true);
+const matrix=gl.getUniformLocation(program,'matrix'),size=gl.getUniformLocation(program,'size');
+const cutoff=gl.getUniformLocation(program,'cutoff'),pointMode=gl.getUniformLocation(program,'pointMode');
+let indices=null;
+if(data.indices){const raw=decode(data.indices);indices=new Uint16Array(raw.buffer);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);}
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=a=>{const n=Math.hypot(...a);return a.map(v=>v/n);};
+const dot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0);
+const multiply=(a,b)=>{const c=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)c[j*4+i]+=a[k*4+i]*b[j*4+k];return c;};
+const controls=Object.fromEntries([...root.querySelectorAll('input')].map(e=>[e.dataset.control,e]));
+function draw(){
+ const ratio=Math.min(window.devicePixelRatio||1,2),w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio);
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
+ const yaw=Number(controls.yaw.value)*Math.PI/180,pitch=Number(controls.pitch.value)*Math.PI/180,distance=Number(controls.zoom.value)/10;
+ const eye=[distance*Math.cos(pitch)*Math.sin(yaw),distance*Math.sin(pitch),distance*Math.cos(pitch)*Math.cos(yaw)];
+ const z=norm(eye),x=norm(cross([0,1,0],z)),y=cross(z,x);
+ const view=[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1];
+ const f=1/Math.tan(Math.PI/8),near=.01,far=100;
+ const projection=[f/(w/h),0,0,0,0,f,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0];
+ gl.uniformMatrix4fv(matrix,false,multiply(projection,view));gl.uniform1f(size,Math.max(1.8,ratio*1.7));
+ gl.uniform1f(cutoff,controls.cutaway.checked?(data.min[1]+data.span[1]*.72-data.center[1])/data.radius:1e6);gl.uniform1f(pointMode,indices?0:1);
+ if(indices)gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);else gl.drawArrays(gl.POINTS,0,positions.length/3);
+ root.dataset.renderedPoints=String(positions.length/3);
+}
+for(const element of Object.values(controls))element.addEventListener('input',draw);
+let drag=null;
+canvas.addEventListener('pointerdown',event=>{drag={id:event.pointerId,x:event.clientX,y:event.clientY,yaw:Number(controls.yaw.value),pitch:Number(controls.pitch.value)};canvas.setPointerCapture(event.pointerId);});
+canvas.addEventListener('pointermove',event=>{if(!drag||drag.id!==event.pointerId)return;controls.yaw.value=String(((drag.yaw+(event.clientX-drag.x)*.5+540)%360)-180);controls.pitch.value=String(Math.max(-85,Math.min(85,drag.pitch+(event.clientY-drag.y)*.4)));draw();});
+canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('pointercancel',()=>drag=null);
+canvas.addEventListener('wheel',event=>{event.preventDefault();controls.zoom.value=String(Math.max(15,Math.min(75,Number(controls.zoom.value)+event.deltaY*.02)));draw();},{passive:false});
+new ResizeObserver(draw).observe(canvas);draw();
+})();
+</script>
+</body></html>

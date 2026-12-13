@@ -1,0 +1,11 @@
+﻿{
+  "at": "2026-11-20T03:28:28.151894+00:00",
+  "seal": "terra-cycle3",
+  "sourceFiles": 17,
+  "sourceDrift": [],
+  "protectedFiles": 107,
+  "protectedDrift": [],
+  "intakeInputs": 7,
+  "inputDrift": [],
+  "passed": true
+}

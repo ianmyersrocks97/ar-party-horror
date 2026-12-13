@@ -1,0 +1,13 @@
+{
+  "activation": "BLOCKED",
+  "reason": "Automatic approval review rejected process-launch commands: approval required by policy, but AskForApproval::Granular.sandbox_approval is false",
+  "rejectedActions": [
+    "Restart identified original local scene PID50216 on port3222",
+    "Safer alternative: start separate reviewed local scene on port3223 without stopping original"
+  ],
+  "processChangesPerformed": false,
+  "liveSmokePerformed": false,
+  "preparedLauncher": "Start-Reviewed-Sandbox.cmd",
+  "expectedUrlAfterManualLaunch": "http://127.0.0.1:3223/sandbox",
+  "existingScenePreserved": "http://127.0.0.1:3222/"
+}

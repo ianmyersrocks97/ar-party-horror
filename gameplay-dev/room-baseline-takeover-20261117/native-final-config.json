@@ -1,0 +1,68 @@
+{
+  "output": "D:\\AR-Party-Horror\\gameplay-dev\\room-baseline-takeover-20261117",
+  "report": "native-final.json",
+  "files": [
+    {
+      "name": "stock-default-inside",
+      "file": "D:\\AR-Party-Horror\\gameplay-dev\\room-baseline-takeover-20261117\\upstream-clip1\\upstream-mesh.glb",
+      "cameraPosition": [
+        0,
+        0,
+        0
+      ],
+      "cameraForward": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "stock-control",
+      "file": "D:\\AR-Party-Horror\\gameplay-dev\\room-baseline-takeover-20261117\\upstream-control\\upstream-mesh.glb"
+    },
+    {
+      "name": "shared-camera-overview",
+      "file": "D:\\AR-Party-Horror\\gameplay-dev\\room-baseline-takeover-20261117\\upstream-clip1-shared-camera\\upstream-mesh.glb"
+    },
+    {
+      "name": "shared-camera-view-0",
+      "file": "D:\\AR-Party-Horror\\gameplay-dev\\room-baseline-takeover-20261117\\upstream-clip1-shared-camera\\upstream-mesh.glb",
+      "cameraPosition": [
+        0.0,
+        -5.551115123125783e-17,
+        0.0
+      ],
+      "cameraForward": [
+        -8.919294654023715e-17,
+        2.9888457516374445e-17,
+        1.0
+      ],
+      "cameraUp": [
+        -2.102757140889208e-17,
+        1.0,
+        -1.9954836441238398e-17
+      ],
+      "verticalFieldOfView": 59.63857015293645
+    },
+    {
+      "name": "shared-camera-view-12",
+      "file": "D:\\AR-Party-Horror\\gameplay-dev\\room-baseline-takeover-20261117\\upstream-clip1-shared-camera\\upstream-mesh.glb",
+      "cameraPosition": [
+        1.644281756575324,
+        -0.22475870928915437,
+        2.801816743193506
+      ],
+      "cameraForward": [
+        -0.8201336631177882,
+        0.10634783216906077,
+        -0.562869647225549
+      ],
+      "cameraUp": [
+        0.33864799680312424,
+        0.8826985929500022,
+        -0.32723817863201876
+      ],
+      "verticalFieldOfView": 59.63857015293645
+    }
+  ]
+}

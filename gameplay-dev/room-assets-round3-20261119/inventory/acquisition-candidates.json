@@ -1,0 +1,206 @@
+{
+  "title": "Actionable asset candidates for current H6/H7/H9 and selected item IDs",
+  "scope": "Source-backed queue only. Candidate license/match statements are copied from the 2026-11-10 design PDF/gap note and have not been live-verified. No downloads performed.",
+  "source_documents": [
+    {
+      "path": "C:/Users/ianmy/.t3/userdata/attachments/6a2e3702-7ce1-4e60-9ad7-963a68bb1633-4fde23b5-33e8-4ef9-ad78-d71cc56c6e1d-pdf.pdf",
+      "appendix_pages": "491-683",
+      "printed_pages_cited": [
+        7,
+        518,
+        519,
+        522,
+        537,
+        539,
+        540,
+        577
+      ]
+    },
+    {
+      "path": "D:/AR-Party-Horror/sim/part2/hidden_files/gap-lane-15-3d-asset-gaps-20261110.md"
+    },
+    {
+      "path": "D:/temp/haunt-handoff-20261119/decisions.txt",
+      "printed_pages_cited": [
+        7,
+        8,
+        430
+      ]
+    }
+  ],
+  "haunt_names_from_decisions": {
+    "H6-A": "Tomb of Dracula",
+    "H6-B": "Camazotz, the Death Bat",
+    "H6-C": "The Full Moon",
+    "H7-1": "The Flood in the Walls",
+    "H7-2": "Eight Arms Through the Vent",
+    "H7-3": "Arachne's House",
+    "H9-1": "The Dark Sage's Bargain",
+    "H9-2": "The Sidhe's Bargain",
+    "H9-3": "The Bridge Troll's Riddle"
+  },
+  "candidate_count": 16,
+  "candidates": [
+    {
+      "id": "H6-A monster M25",
+      "name": "Aristocratic vampire count / Dracula",
+      "source_status": "Appendix A candidate, exact match; source-reported CC-BY (T-Art), 2.2k tris",
+      "local_status": "not present among 8 asset-lab GLBs",
+      "source_pdf_page": 518,
+      "source_snippet": "Aristocratic vampire count / Dracula; M25; CC-BY (T-Art); GLB 2.2k; Sketchfab Dracula; exact.",
+      "url": "https://sketchfab.com/3d-models/dracula-a20207b281e94e618581c2a8a5bbe961",
+      "next_action": "Verify current model page identity/license and download only if H6-A is in the build slice."
+    },
+    {
+      "id": "H6-B monster M26",
+      "name": "Feral bat-vampire / Camazotz",
+      "source_status": "Explicit gap in monster source list; no candidate URL given",
+      "local_status": "not present among 8 asset-lab GLBs",
+      "source_pdf_page": 518,
+      "source_snippet": "Gaps, M01-M40: ... M26 feral bat-vampire / Camazotz ...",
+      "url": null,
+      "next_action": "New targeted search required if H6-B is in the build slice; do not substitute another creature without a deliberate stand-in decision."
+    },
+    {
+      "id": "H6-C monster M27",
+      "name": "Hulking werewolf / Lycaon / Fenrir",
+      "source_status": "Appendix A candidate, exact match; source-reported CC-BY (k13473117), 32.4k tris",
+      "local_status": "not present among 8 asset-lab GLBs",
+      "source_pdf_page": 518,
+      "source_snippet": "Hulking werewolf / Lycaon / Fenrir; M27; CC-BY (k13473117); GLB 32.4k; Mythical Werewolf Creature; exact.",
+      "url": "https://sketchfab.com/3d-models/mythical-werewolf-creature-254d685f74c8438bb529c0c7b4754061",
+      "next_action": "Verify current page identity/license and decimate per source note if selected."
+    },
+    {
+      "id": "H7-1 monster M29",
+      "name": "Leviathan serpent / Jormungandr",
+      "source_status": "Appendix A candidate, exact match; source-reported CC-BY (OfficialBadRabbit), 20.8k tris",
+      "local_status": "not present among 8 asset-lab GLBs",
+      "source_pdf_page": 518,
+      "source_snippet": "Leviathan serpent; M29; CC-BY (OfficialBadRabbit); GLB 20.8k; Leviathan Sea Monster; exact, inspired by biblical Leviathan.",
+      "url": "https://sketchfab.com/3d-models/leviathan-sea-monster-creature-model-3b7de5c0c4c747b686bf7527ea99e741",
+      "next_action": "Verify current page identity/license before acquiring."
+    },
+    {
+      "id": "H7-2 monster M30",
+      "name": "Kraken / Typhon",
+      "source_status": "Appendix A candidate, exact Kraken model; source-reported CC-BY (mrkblckwd), 50.2k tris. Haunt table labels the role Kraken (Typhon), while this candidate is only titled The Kraken; not evidence it depicts Typhon.",
+      "local_status": "not present among 8 asset-lab GLBs",
+      "source_pdf_page": 519,
+      "source_snippet": "Kraken; M30; CC-BY (mrkblckwd); GLB 50.2k; Sketchfab The Kraken; exact. The H7-2 haunt summary says M30 Kraken (Typhon).",
+      "url": "https://sketchfab.com/3d-models/the-kraken-0558079e9d9745adb8144f70ea3b30a4",
+      "next_action": "Verify current page license and determine whether the actual model visual matches H7-2; do not treat it as full-body Typhon."
+    },
+    {
+      "id": "M31 candidate for H7-3 Arachne's House (association unconfirmed)",
+      "name": "Giant spider / Arachne / Anansi",
+      "source_status": "Appendix A candidate, exact spider match; source-reported CC-BY (Josean_3dev), 4.1k tris, animated for games. H7-3 haunt summary leaves the Monster field as ?; the M31/Arachne association is a thematic candidate only, not a confirmed mapping.",
+      "local_status": "not present among 8 asset-lab GLBs",
+      "source_pdf_page": 519,
+      "source_snippet": "M31 Giant spider / Arachne / Anansi; CC-BY (Josean_3dev); GLB 4.1k; Black Giant Spider; exact. H7-3 summary title is Arachne's House but its Monster field is ?.",
+      "url": "https://sketchfab.com/3d-models/black-giant-spider-arana-gigante-negra-5ce2a6c5b4ba4b848bdbf915e65916cd",
+      "next_action": "Verify page identity/license before acquisition if H7-3 is selected."
+    },
+    {
+      "id": "H9-1 monster M33",
+      "name": "Scary dark wizard / Dark Elf Wizard",
+      "source_status": "Appendix A candidate, close match; source-reported CC-BY (jdshipp07), 2.3k tris; other variants are also listed",
+      "local_status": "not present among 8 asset-lab GLBs",
+      "source_pdf_page": 519,
+      "source_snippet": "Scary dark wizard - Dark Elf Wizard; M33; CC-BY (jdshipp07); GLB 2.3k; best pick, licence clean/poly clean; close match. Gap note says full brief needs additional staff and glowing-eye treatment.",
+      "url": "https://sketchfab.com/3d-models/dark-elf-wizard-864b0bfea6684da7b3a77ef7d8516214",
+      "next_action": "Verify current page; source complete character brief still needs Blender/FX work."
+    },
+    {
+      "id": "H9-2 monster M34",
+      "name": "Evil fairy queen / Sidhe",
+      "source_status": "Explicit gap in monster source list; no verified candidate URL given",
+      "local_status": "not present among 8 asset-lab GLBs",
+      "source_pdf_page": 522,
+      "source_snippet": "Gaps, M01-M40: ... M34 evil fairy / Sidhe ...",
+      "url": null,
+      "next_action": "New targeted search required if H9-2 is selected."
+    },
+    {
+      "id": "H9-3 monster M35",
+      "name": "Evil troll / Bridge Troll",
+      "source_status": "Appendix A candidates; Troll Rigged is source-reported CC-BY (WielkiB), 4.7k tris, rigged, exact-ish; source says Pigcraft is closest full visual match. Haunt table names Bridge Troll but does not specify M35 there.",
+      "local_status": "not present among 8 asset-lab GLBs",
+      "source_pdf_page": 519,
+      "source_snippet": "Evil troll - Troll Rigged; M35; CC-BY (WielkiB); GLB 4.7k; best pick, licence clean, poly clean, rigged; exact-ish. H9-3 title is The Bridge Troll's Riddle.",
+      "url": "https://sketchfab.com/3d-models/troll-rigged-40f5242892e949bf9f7d5200888f1677",
+      "next_action": "Verify current page license and compare to the Bridge Troll concept before acquisition."
+    },
+    {
+      "id": "Horror-house prop: broken mirror with frame (not assigned to H9-1/2/3)",
+      "name": "Broken mirror with frame (parts route)",
+      "source_status": "Still gap as a single model; broken-glass part candidate is source-reported CC-BY (8.9k tris), but framed-mirror part is not identified in the retained source text.",
+      "local_status": "not present among 8 asset-lab GLBs",
+      "source_pdf_page": 540,
+      "source_snippet": "Broken glass ... CC-BY ... stand-in - no broken-mirror-with-frame. Gap summary: broken-mirror-with-frame still gap (parts route: framed mirror + broken-glass shards).",
+      "url": "https://sketchfab.com/3d-models/broken-glass-d85f9be8fd3e4a10a8dd2886dac074c5",
+      "next_action": "Find/verify a separate framed mirror source; verify current license for the glass candidate; assemble only if still desired."
+    },
+    {
+      "id": "Horror prop: black/scrying mirror (not assigned to H9-1/2/3)",
+      "name": "Black Mirror",
+      "source_status": "Partly filled candidate only; UNKNOWN license; source explicitly says blocked from use and gap stands until license confirmed.",
+      "local_status": "not present among 8 asset-lab GLBs",
+      "source_pdf_page": 539,
+      "source_snippet": "Black Mirror by alessandro.aceti; embed-only; UNKNOWN; PARTLY FILLED candidate only, license UNKNOWN, blocks use; gap stands until license confirmed.",
+      "url": "https://sketchfab.com/models/145018ef7123454c992a5080a9c70693/embed?autostart=1",
+      "next_action": "Do not acquire unless an author/model page and acceptable license can be verified; prefer new clean-license candidate."
+    },
+    {
+      "id": "Horror weapon gap: Garrote wire (not assigned to H6 haunt)",
+      "name": "Garrote wire",
+      "source_status": "No model found; explicitly marked Blender construction only (~50 tris)",
+      "local_status": "not present among 8 asset-lab GLBs",
+      "source_pdf_page": 537,
+      "source_snippet": "Garrote wire - STILL GAP (Blender build only, ~50 tris).",
+      "url": null,
+      "next_action": "Build a simple wire and grips in Blender if required; no model acquisition is indicated."
+    },
+    {
+      "id": "Ritual-prop gap: Salt Circle (not assigned to H7 haunt)",
+      "name": "Salt Circle",
+      "source_status": "No model found; Lane 15 documents a Blender torus + white granular material construction route. D279 is a draft new item and is outside this PDF asset table.",
+      "local_status": "not present among 8 asset-lab GLBs",
+      "source_pdf_page": 539,
+      "source_snippet": "Salt circle - STILL GAP (no model found). Lane 15: Blender torus + white granular salt material; scatter loose grains.",
+      "url": null,
+      "next_action": "Use procedural construction if D279 is selected; no third-party model candidate found in bounded sources."
+    },
+    {
+      "id": "D209",
+      "name": "The Brick",
+      "source_status": "Appendix A reuse candidate; source says CC-BY, cinderblock/concrete brick, reuse from master and retexture red. Current page license not verified.",
+      "local_status": "not present among 8 asset-lab GLBs",
+      "source_pdf_page": 577,
+      "source_snippet": "Cinderblock / Concrete Brick (flewfatoo) - D209 The Brick; REUSE from 3d-assets-master (D175/D185 line); retexture red brick.",
+      "url": "https://sketchfab.com/3d-models/cinderblockconcrete-brick-2358b37cb7d142dca00aff66c678f5cd",
+      "next_action": "Verify current page license and match before acquisition; red retexture per source note."
+    },
+    {
+      "id": "D270",
+      "name": "Garlic Braid",
+      "source_status": "New thin-genre draft item (L1 Basic); no item-specific asset candidate appears in Appendix A.",
+      "local_status": "not present among 8 asset-lab GLBs",
+      "source_pdf_page": 7,
+      "source_snippet": "L1 Basic 100% - D270 Garlic Braid ... D261-D286 are 26 thin-genre draft items; Appendix A asset tables predate and do not cover these additions.",
+      "url": null,
+      "next_action": "If selected for the playable slice, run a new targeted search for a garlic braid; no model is assigned."
+    },
+    {
+      "id": "D279",
+      "name": "Salt Circle",
+      "source_status": "New thin-genre draft item (L1 Basic); no item-specific asset candidate appears in Appendix A. Separate Lane 15 haunt gap has a procedural construction recipe, not a downloaded model.",
+      "local_status": "not present among 8 asset-lab GLBs",
+      "source_pdf_page": 7,
+      "source_snippet": "L1 Basic 100% - ... D279 Salt Circle ... D261-D286 are 26 thin-genre draft items. Lane 15 H7 salt circle route is a torus + salt material.",
+      "url": null,
+      "next_action": "If selected, consider procedural torus build; do not claim a downloadable/source asset."
+    }
+  ],
+  "caveat": "Haunt summary monster associations are explicit for H6-A/B/C (M25/M26/M27), H7-1/2 (M29/M30), and H9-1/2 (M33/M34). H7-3 summary leaves its Monster field as ?; M31 is only a thematic Arachne candidate. H9-3 is Bridge Troll but its summary does not specify M35, so the M35 association is a candidate to compare, not a source mapping. The standalone horror prop gaps are not thereby assigned to any H6/H7/H9 haunt. The record calls H7-2 M30 Kraken (Typhon), but the asset table only claims a Kraken and does not establish Typhon identity."
+}

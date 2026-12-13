@@ -1,0 +1,79 @@
+{
+  "at": "2026-11-18T21:20:59.259Z",
+  "target": "D:/AR-Party-Horror/gameplay-dev/minotaur-scene",
+  "checks": {
+    "minotaur-room-a visuals": {
+      "total": 9,
+      "drawn": [
+        "floor"
+      ],
+      "omitted": [
+        "north-west",
+        "north-east",
+        "south-west",
+        "south-east",
+        "west",
+        "east",
+        "table",
+        "cabinet"
+      ]
+    },
+    "minotaur-room-a valid binding": {
+      "valid": true,
+      "resolver": [
+        2,
+        0.4,
+        2
+      ],
+      "appLookup": [
+        5,
+        0,
+        2
+      ]
+    },
+    "minotaur-room-b visuals": {
+      "total": 9,
+      "drawn": [
+        "floor"
+      ],
+      "omitted": [
+        "north-west",
+        "north-east",
+        "south-west",
+        "south-east",
+        "west",
+        "east",
+        "altar",
+        "bench"
+      ]
+    },
+    "minotaur-room-b valid binding": {
+      "valid": true,
+      "resolver": [
+        2,
+        0.4,
+        10
+      ],
+      "appLookup": [
+        5,
+        0,
+        10
+      ]
+    },
+    "missing mapping": {
+      "error": "Cannot read properties of undefined (reading '0')",
+      "name": "TypeError"
+    },
+    "unknown mapping": {
+      "accepted": true
+    },
+    "invalid geometry input": {
+      "emptyPointContained": true,
+      "nanSegmentIntersects": false,
+      "nanLos": {
+        "visible": true,
+        "blockers": []
+      }
+    }
+  }
+}

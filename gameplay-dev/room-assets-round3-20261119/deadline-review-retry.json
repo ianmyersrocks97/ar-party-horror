@@ -1,0 +1,24 @@
+﻿{
+    "at":  "2026-11-19T22:49:51.364Z",
+    "reason":  "30-minute bounded review deadline; preserve partial findings and source; no unbounded tool stall",
+    "result":  {
+                   "content":  [
+                                   {
+                                       "type":  "text",
+                                       "text":  "{\"taskId\":\"node:delegated-task:command%3Amcp%3Ab12492e7-ca25-45ac-83c2-dbe83f38bf85%3Adelegate-task%3Af0fd91fa-5bc7-4b63-bc4b-717bb5c3becb\",\"status\":\"cancel_requested\"}"
+                                   }
+                               ],
+                   "structuredContent":  {
+                                             "taskId":  "node:delegated-task:command%3Amcp%3Ab12492e7-ca25-45ac-83c2-dbe83f38bf85%3Adelegate-task%3Af0fd91fa-5bc7-4b63-bc4b-717bb5c3becb",
+                                             "status":  "cancel_requested"
+                                         },
+                   "isError":  false
+               },
+    "confirmation":  {
+                         "status":  "interrupted",
+                         "activeRunId":  null,
+                         "completedAt":  "2026-11-19T22:49:45.445Z",
+                         "reviewVerdict":  "NONE",
+                         "visibleProviderOutput":  "NONE"
+                     }
+}

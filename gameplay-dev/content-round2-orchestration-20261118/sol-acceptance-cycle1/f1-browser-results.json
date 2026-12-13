@@ -1,0 +1,50 @@
+{
+  "earlyRelease": {
+    "pointerUpBeforeBeginResponse": true,
+    "progressAfterRelease": 0,
+    "events": [
+      {
+        "at": 1795051234512,
+        "type": "start",
+        "actor": "ef6e193c-2f79-4313-a862-6449bf221ea0",
+        "scenarioId": "H6-02.light-ritual"
+      },
+      {
+        "at": 1795051234643,
+        "type": "move",
+        "actor": "ef6e193c-2f79-4313-a862-6449bf221ea0",
+        "from": "hall",
+        "to": "hall-fork"
+      },
+      {
+        "at": 1795051234792,
+        "type": "move",
+        "actor": "ef6e193c-2f79-4313-a862-6449bf221ea0",
+        "from": "hall-fork",
+        "to": "spine"
+      },
+      {
+        "at": 1795051234946,
+        "type": "move",
+        "actor": "ef6e193c-2f79-4313-a862-6449bf221ea0",
+        "from": "spine",
+        "to": "mouth"
+      },
+      {
+        "at": 1795051235115,
+        "type": "hold-begin",
+        "actor": "ef6e193c-2f79-4313-a862-6449bf221ea0",
+        "role": "vent"
+      },
+      {
+        "at": 1795051235124,
+        "type": "hold-cancel",
+        "actor": "ef6e193c-2f79-4313-a862-6449bf221ea0"
+      }
+    ]
+  },
+  "geometryLeak": {
+    "childrenBefore": 42,
+    "childrenAfterTwoApply": 42
+  }
+}

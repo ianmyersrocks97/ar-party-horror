@@ -1,0 +1,22 @@
+{
+  "verifiedAt": "2026-11-17T01:24:00Z",
+  "hostUrl": "http://localhost:61468/host",
+  "roomId": "22AGFV",
+  "before": {
+    "controllerId": "ce1c4613-c71e-4344-afe5-69d33f68e37e",
+    "hostKind": "desktop",
+    "partyId": "22AGFV",
+    "players": 1,
+    "setId": "22AGFV-set-1794877898687-kce1kzn"
+  },
+  "after": {
+    "captureAuthValid": true,
+    "controllerId": "ce1c4613-c71e-4344-afe5-69d33f68e37e",
+    "hostKind": "desktop",
+    "partyId": "22AGFV",
+    "players": 0,
+    "setId": "22AGFV-set-1794877898687-kce1kzn"
+  },
+  "physicalPhoneTested": false,
+  "automaticReconstructionConnected": false
+}

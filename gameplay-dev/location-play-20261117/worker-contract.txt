@@ -1,0 +1,86 @@
+HAUNT LOCATION PLAY — 2026-11-17
+Source: D:/AR-Party-Horror dirty master 4e9c21f. No commits, PRs or deployment.
+NVIDIA workers use the registered Haunt project, shared isolation; own only
+the files named by their task. Parent owns HTTP integration, localizer, mapper
+runtime restart, reconstruction output and map delivery. Never start another
+worker, change a model/GPU owner, stop a process or edit existing work outside
+your assigned files. Produce source plus runnable checks, then report evidence.
+
+Host engine: host/src/location-runtime.ts and host/test/location-runtime.test.mjs
+only. Export RoomLocationRuntime and validation schemas. Constructor signature:
+new RoomLocationRuntime(frameId:string, now?:()=>number).
+Methods: register(id:string), align(id:string, worldFromAr:number[16],
+sampledAtMs:number), update(id:string, sample:LocationSample):LocationUpdate,
+invalidate(id:string, reason:string), remove(id:string), stop(), snapshot().
+setTriggers(triggers:LocationTrigger[]) validates and replaces config atomically.
+Frame ID is constructor's immutable reconstruction identity (sha256).
+Use flat row-major homogeneous matrices. World is reconstruction coordinates;
+AR is Unity coordinates in meters; the alignment is a similarity transform and
+may reflect handedness. Reject nonfinite/nonuniform/nonorthogonal matrices.
+The root computes alignment from authenticated camera localization, never client
+claims of already localized world coordinates. Engine is auth-agnostic; root
+validates ownership before calling. Registering an existing id is an error.
+
+LocationSample: {frameId:string,sequence:integer>=0,sampledAtMs:number,
+trackingState:'tracking'|'limited'|'unavailable',
+arPosition:[x,y,z],geo?:null|{latitude,longitude,accuracyMeters,capturedAtMs}}.
+Root corrects clock offset at registration. Require freshness (<=3000ms old,
+<=1000ms future), increasing sequence, valid frame and fresh alignment (<=30000ms)
+for room triggers. GPS is independent and optional, with original accuracy and
+<=5000ms freshness. Invalid/lost/stale poses must not trigger or replay effects.
+World position is derived by matrix transform. Tracking loss preserves occupancy
+so reappearing inside a zone does not duplicate a previous enter. Hysteresis is
+exitPadding, reentry is subject to cooldown. First trustworthy inside may enter.
+stop() is permanent for this instance and suppresses all further updates/events.
+Snapshot contains current states but no history of raw camera images.
+
+LocationTrigger discriminated union:
+{id,label,kind:'room',center:[x,y,z],radius:number>0,exitPadding:number>=0,
+cooldownMs:integer>=0,event:'locationCue',enabled:boolean}
+or {id,label,kind:'geo',latitude,longitude,radiusMeters:number>0,
+exitPaddingMeters:number>=0,maxAccuracyMeters:number>0,
+cooldownMs:integer>=0,event:'locationCue',enabled:boolean}.
+Use actual reported GPS accuracy: enter only when the complete accuracy circle
+is inside the geofence, exit only when completely outside expanded radius.
+Do not feed GPS to monsters or make it mandatory for indoor tracking.
+LocationUpdate: {state: {id,frameId,status,position:null|[x,y,z],sequence,
+sampledAtMs,reason?},events:[{id,trackerId,triggerId,label,event:'locationCue',
+kind:'room'|'geo',timestamp:number,position?:[x,y,z]}]}.
+Status: 'unlocalized'|'tracking'|'limited'|'stale'|'stopped'. snapshot(): array
+of the same current state type. Zod available; no new dependencies.
+
+Native worker: ONLY new RoomLocationTracker.cs plus its .meta and isolated
+Editor check file. Do NOT edit RoomMapperFlow/Bootstrap/build settings; root
+connects buttons. Public Configure(string origin,string setId,string jobId,
+string uploadToken), BeginTracking(), EndTracking(); event Action<string>
+StatusChanged and event Action<string> LocationCue. Root handles UI. No fake
+AR fallback. Explicit BeginTracking starts camera/XR, checks permission and
+AR support, registers its own tracker session, captures JPEGs+intrinsics+
+synchronized Unity AR camera pose, sends pose at <=5Hz and localizes <=1Hz,
+at most one request of each kind in flight. Stop/pause/disconnect must cancel
+effects and clear alignment. XR startup manual (v5 InitManagerOnStart=false).
+
+HTTP contract (root implements):
+POST /api/captures/{setId}/map-jobs/{jobId}/tracking/sessions
+Bearer uploadToken, JSON {name:string<=40}, returns
+{trackerId,token,frameId,serverTimeMs,localizationAvailable:boolean}.
+Use returned token for all remaining requests at same prefix:
+POST /tracking/{trackerId}/localize JSON
+{frameId,sequence,sampledAtMs,jpegBase64,width,height,
+intrinsics:[fx,0,cx,0,fy,cy,0,0,1],arCameraMatrix:[16 row-major Unity values]}.
+JPEG must match intrinsics: no unexplained portrait rotation, no mirroring.
+Response {localized:boolean,status:string,worldFromAr?:[16],
+reason?:string,serverTimeMs:number}. worldFromAr is server-computed; do not
+apply to camera transform. Host tracks from current local AR camera position.
+POST /tracking/{trackerId}/pose JSON LocationSample as above; returns
+LocationUpdate plus serverTimeMs. Read and emit each fresh event once.
+DELETE /tracking/{trackerId} ends registration.
+No body secrets/logging. Do not use simulated orbit camera as AR camera.
+Tracking state must come from ARSession state/tracking reason. GPS collection
+is optional via public bool ShareSiteLocation (default false) and runtime
+permission only after user chooses it. No background collection.
+
+Root will check actual camera orientation/intrinsics using the installed
+AR Foundation 5.2 source. Reuse that API, XR management and Json.NET. Dispose
+every XRCpuImage and UnityWebRequest; destroy transient textures. Do not store
+captured live JPEGs on disk, in logs, or in PlayerPrefs.

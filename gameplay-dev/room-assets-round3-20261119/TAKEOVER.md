@@ -1,0 +1,13 @@
+# Haunt room assets round 3
+
+2026-11-19. Ian requested continued overseer work on 3D asset intake, haunt formation, location placements and room crafting using the four attached handoff documents.
+
+Verified target: D:/AR-Party-Horror, dirty master at 4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76, no remote. Round2 sealed source matched 15/15 before work. Baseline preserves 113 source/asset files. Existing scene http://127.0.0.1:3222/ and mapper http://127.0.0.1:61469/map returned 200; port3223 was closed. Public release.json at https://mominc.online/download/haunt/release.json returned version6 and fullHauntIntegrationComplete:false. No release is part of this source round.
+
+Sol specifies and independently accepts; Luna is sole initial source writer; Grok4.7 reviews actual diff, source requirements and executed tests. If substantive changes are required, Nemotron diagnoses and Terra repairs, with at most three cycles. Missing provider gates remain explicitly blocked. Root owns freeze/evidence/integration. Inventory worker owns only inventory/.
+
+Routing: Ruflo semantic coder confidence0.42 and model heuristic Opus0.63 were generic advisory recommendations. Explicit user-selected Sol/Luna/Grok roles take precedence. Inventory routing returned default coder0.3/Opus0.66; bounded extraction assigned to Luna. Native workers inherit D:/ and explicitly verify repository commands against D:/AR-Party-Horror. T3 rejected a local cross-project target: "A local task runs in this thread's project. Omit target.projectId, or pass target.environmentId to run it in that environment's project." No child was created by that rejection. Capabilities were refreshed and the same Grok provider/model was dispatched within the actual parent D:/ runtime. Its health check must verify process cwd and repo identity using explicit command workdir D:/AR-Party-Horror; this is source read access, not a claim of independent checkout binding. No model/provider substitution.
+
+Original room/placement and gameplay interfaces stay unchanged. New room dressing is visual authoring; it must not pretend props are source item identities or change collision/traversal without a separately versioned contract. All eight verified local GLBs must remain byte-identical, licensed/credited and separately identified. All catalog acquisition gaps remain visible.
+
+Prior persistent-service activation was rejected by automatic approval review because sandbox approvals were disabled. No launch/restart retry or bypass is authorized by this record. Ephemeral automated-test servers remain allowed. Physical AR, surveyed scale, shared-phone shadows, full B2-20 and full-haunt completion are not implied by desktop checks.

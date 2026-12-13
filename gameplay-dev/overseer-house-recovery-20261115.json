@@ -1,0 +1,80 @@
+{
+  "recordedAtUtc": "2026-11-15T17:15:41.610Z",
+  "task": "Haunt house host preflight failure recovery",
+  "target": {
+    "project": "D:/AR-Party-Horror",
+    "runtime": "D:/",
+    "branch": "master",
+    "head": "4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76",
+    "domain": "https://mominc.online",
+    "websiteRepo": "MomInc-MBS/mominc-mbs.github.io",
+    "websiteBranch": "main",
+    "preserveDirtyWork": true
+  },
+  "failedLane": {
+    "taskId": "node:delegated-task:command%3Amcp%3Ace07a8e2-e291-4ed9-b71f-03573dba86a1%3Adelegate-task%3Ahaunt-house-host-preflight-ultra-medium-20261115-r1",
+    "model": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+    "variant": "medium",
+    "status": "failed",
+    "reason": "Service Unavailable: Service temporarily overloaded",
+    "terminalAtUtc": "2026-11-15T17:10:25.533Z",
+    "filesystemEvidence": "house-test directory absent before parent preparation; no substantive worker output",
+    "terminalRead": true,
+    "taskCancelCalled": true,
+    "cancelReturnedStatus": "failed",
+    "activeRunId": null
+  },
+  "preparation": {
+    "path": "house-test/prepared-context.json",
+    "countsAsWorkerOutput": false
+  },
+  "routing": {
+    "hooksRoute": "keyword tester0.95, no swarm",
+    "hooksModelRoute": "heuristic opus0.6103; sonnet alternative",
+    "actual": "NVIDIA DeepSeek V4.1 Flash / high / build",
+    "reason": "User-authorized model/intelligence switch; different coding model and reasoning than failed Ultra medium, available NVIDIA route. No subscription/local fallback."
+  },
+  "worker": {
+    "taskId": "node:delegated-task:command%3Amcp%3Ace07a8e2-e291-4ed9-b71f-03573dba86a1%3Adelegate-task%3Ahaunt-house-preflight-deepseek-high-20261115-r2",
+    "childThreadId": "thread:delegated-task:command%3Amcp%3Ace07a8e2-e291-4ed9-b71f-03573dba86a1%3Adelegate-task%3Ahaunt-house-preflight-deepseek-high-20261115-r2",
+    "link": "[NVIDIA DeepSeek high: prepare safe house host checks](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3Ace07a8e2-e291-4ed9-b71f-03573dba86a1%3Adelegate-task%3Ahaunt-house-preflight-deepseek-high-20261115-r2)",
+    "childRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ace07a8e2-e291-4ed9-b71f-03573dba86a1%253Adelegate-task%253Ahaunt-house-preflight-deepseek-high-20261115-r2:ordinal:1",
+    "childNodeId": "node:delegated-task:command%3Amcp%3Ace07a8e2-e291-4ed9-b71f-03573dba86a1%3Adelegate-task%3Ahaunt-house-preflight-deepseek-high-20261115-r2",
+    "status": "running",
+    "workState": "working",
+    "hasPendingChildRuns": false,
+    "latestTerminalRunId": null,
+    "latestTerminalStatus": null,
+    "latestTerminalSummary": null,
+    "latestTerminalResultContextTransferId": null,
+    "providerInstanceId": "opencode",
+    "model": "nvidia/deepseek-ai/deepseek-v4.1-flash",
+    "executedModel": null,
+    "options": [
+      {
+        "id": "agent",
+        "value": "build"
+      },
+      {
+        "id": "variant",
+        "value": "high"
+      }
+    ],
+    "summary": null,
+    "resultContextTransferId": null,
+    "hasPendingQuestion": false,
+    "pendingApproval": null,
+    "waitTimedOut": false,
+    "next": "Completion wakes this thread, so end your turn. Do not wait on it or poll it."
+  },
+  "ownership": "Only new house-test/ files. Existing app/website/builds and running services read-only.",
+  "activeCodingWorkers": 1,
+  "maxCodingWorkers": 2,
+  "preservedServices": {
+    "hostPid": 38028,
+    "apkDownloadPid": 11832,
+    "lan": "192.168.0.7"
+  },
+  "pending": "User's native APK download vs browser-installable PWA/WebAPK choice remains unanswered. No public release yet. Full game integration/physical qualification not complete.",
+  "noMonitor": true
+}

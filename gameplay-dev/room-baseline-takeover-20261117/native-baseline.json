@@ -1,0 +1,20 @@
+[
+  {
+    "name": "previous-room",
+    "visiblePixels": 17071,
+    "visibleFraction": 0.0421506166,
+    "radius": 2.509025,
+    "distance": 12.4976177,
+    "center": "(-0.081, 0.327, -1.137)",
+    "scope": "Unity Editor shipping viewer, portrait render; not a physical Android check"
+  },
+  {
+    "name": "upstream-room",
+    "visiblePixels": 8263,
+    "visibleFraction": 0.0204024687,
+    "radius": 4.977653,
+    "distance": 24.7940159,
+    "center": "(-0.868, -1.745, 3.079)",
+    "scope": "Unity Editor shipping viewer, portrait render; not a physical Android check"
+  }
+]

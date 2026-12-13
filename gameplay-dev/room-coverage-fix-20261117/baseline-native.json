@@ -1,0 +1,18 @@
+[
+  {
+    "name": "original-native",
+    "visiblePixels": 1892,
+    "visibleFraction": 0.004671605,
+    "radius": 15.1570873,
+    "distance": 75.49844,
+    "scope": "Unity Editor shipping viewer, portrait render; not a physical Android check"
+  },
+  {
+    "name": "visible-material-native",
+    "visiblePixels": 2655,
+    "visibleFraction": 0.00655555539,
+    "radius": 15.1570873,
+    "distance": 75.49844,
+    "scope": "Unity Editor shipping viewer, portrait render; not a physical Android check"
+  }
+]

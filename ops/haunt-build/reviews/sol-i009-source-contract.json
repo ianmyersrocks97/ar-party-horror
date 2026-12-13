@@ -1,0 +1,164 @@
+{
+  "schema": "sol-i009-source-contract/v1",
+  "at": "2026-11-22T06:50:05.203461+00:00",
+  "reviewer": "Sol source-contract judgment; existing authorized reviewer, no new provider/spend",
+  "workspace": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "1925aef6dbd7154d79070fe49889888c25883c72"
+  },
+  "verdict": "AUTHOR_D56_COMPLETE_BOUNDED_DEV_SLICE; D27_PARTIAL_OR_DEPENDENCY_WORK; D146_FORMATION_SPEC_REQUIRED",
+  "noVerificationPromotion": "Read-only source/code judgment only. No gameplay tests, browser reruns, runtime experiments or acceptance proof executed for this task. No queue/source/service changes.",
+  "sourceSnapshotsSha256": {
+    "ops/haunt-build/reviews/luna-i009-selection.json": "96c816674ff91acc5a9587450a14269d2fe0c26e2863f82eae8e8696d3554096",
+    "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md": "bc5898e013e4c72b74bcc339cc4931fee9f642a1657afe6879c70acaceb99aeb",
+    "sim/part2/hidden_files/gap-lane-06-space-axis-fleshed-20261110.md": "88516c8b3ac6e0f72263e2df4fd950e5ebab37ae67ee88c95fd6aaa802f7a664",
+    "sim/part2/hidden_files/gap-lane-09-multi-use-followups-fleshed-20261110.md": "a88232489e7fc5dffa9b54eaac0e39955c059b0fb1f46e9f79c0420803bb5314",
+    "sim/part2/hidden_files/gap-lane-11-animation-authoring-fleshed-20261110.md": "e1f5628ada691f99fc625ac7ec0fd85619fe04bf5a95a28cbccdb45ee2b89b69",
+    "sim/downed-rules/index.js": "a887c216c842a841cbca7af4d770c0c66045d86bb529b9f18bb3fa3fcc5d05fa",
+    "gameplay-dev/full-roster-20261121/integration-decisions.json": "58b1746630ce48ae2589d45ca118f4518ed9ffdf423370990e6a556570c40c25",
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "b38e17f8cf8edb75e8152a989e710436ed2cfb282c749592ee965a489553e125",
+    "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "29317a7aa036c028b58cc9dbc7960c7ede7593784e666e1dee3d51c1f60b31d2",
+    "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "cf0b557702d74be50797406b171dc7827282054d8abd466c411db5d525042b7f",
+    "gameplay-dev/minotaur-scene/sandbox/content/campaign-lifecycle.cjs": "53ba4555d9a6164f65ddfc5ebb9796d17445df4c38438fabf611d8e0df7f72e6"
+  },
+  "literalRows": [
+    {
+      "id": "D27",
+      "line": 84,
+      "rowText": "| D27 | Date of Breaking Fast | Muslim | Shared food \u2014 heals the group +10 Health / +10 Sanity DRAFT each, only if eaten together in one room. | 2 | Instant / 20s | 0 | Any / A6 | Downed / panicked group | Unique (shared meal) | Dates break the Ramadan fast together at iftar, so food that only heals when shared is the fast-breaking itself. |",
+      "utf8RowSha256": "d217c5a9561162574035fb7ce35dd298890bf56f867553f2234082401a6718ac",
+      "selectionRowSha256": "a5e62906d96d9a7274e13bb60317499287b5a0eb185fdcee88c95bac3c7dbdee",
+      "selectionHashMatches": false,
+      "diagnosis": "Original selection exactly hashed UTF8 bytes misdecoded as cp1252 then reencoded UTF8; original selector left untouched.",
+      "mojibakeReproductionMatchesSelection": true
+    },
+    {
+      "id": "D56",
+      "line": 113,
+      "rowText": "| D56 | Garment Token | Mormon | Worn under your clothes: the first curse that would grab you is blocked, once per haunt | 1 | Passive until used / \u2014 | 0 | Demon / A5 Curse/Environment | Curse grab | Unique | Temple garments are worn close to the body as a constant reminder and protection, so they block the first curse that reaches you. |",
+      "utf8RowSha256": "5484efb8879b639209a6462a27ac93b660cc32486a281d9305e5358209f8ba13",
+      "selectionRowSha256": "7da616751151b2882e1bdf2133994b56573d3a75ad0a461ee714202490dfe050",
+      "selectionHashMatches": false,
+      "diagnosis": "Original selection exactly hashed UTF8 bytes misdecoded as cp1252 then reencoded UTF8; original selector left untouched.",
+      "mojibakeReproductionMatchesSelection": true
+    },
+    {
+      "id": "D146",
+      "line": 203,
+      "rowText": "| D146 | Sea Org Uniform Token | Scientology | Wear the uniform and hold formation: the wearer cannot be panicked for one phase. | 2 | 1 phase / 15s cooldown | 10 | Zombies, A3 Swarm | Panic / sanity drain | Unique | A naval-style uniform marks a disciplined religious order, so players know it means holding your ground. |",
+      "utf8RowSha256": "04ce56c8254d46db40b589f976b84ba2f5065d338f5fefe997eec2e85ec71cbf",
+      "selectionRowSha256": "04ce56c8254d46db40b589f976b84ba2f5065d338f5fefe997eec2e85ec71cbf",
+      "selectionHashMatches": true,
+      "diagnosis": null,
+      "mojibakeReproductionMatchesSelection": true
+    }
+  ],
+  "inputCorrections": [
+    {
+      "id": "I009-UTF8-ROW-HASH",
+      "finding": "D27 andD56 selection row hashes are mojibake-derived and do not match actual canonical UTF8 rows. MasterSHA and D146 row hash match. New author must copy actual UTF8 row text and corrected hash above, without rewriting old selector."
+    },
+    {
+      "id": "I009-D56-SOURCE-STATUS",
+      "finding": "Master28 says table DRAFT; master261 explicitly lists D56 among Genuine guesses. Preserve GENUINE_GUESS provenance plus DRAFT/table status; do not promote because implementation is bounded."
+    },
+    {
+      "id": "I009-D27-DOWNED-OMISSION",
+      "finding": "Selection suggests never revive/living-only as though it settles full D27. Literal target column is Downed / panicked group; living-only is a partial lab scope, not full row acceptance."
+    },
+    {
+      "id": "I009-D146-FORMATION-OMISSION",
+      "finding": "Wear alone omits hold formation. L06:124 repeats that condition; L11:334 only supplies wear animation, no formation predicate."
+    }
+  ],
+  "globalSourceInterpretation": [
+    {
+      "source": "L02:28,42,111; L09:191",
+      "meaning": "Downed at Health0 cannot move/attack/use items. Normal revive is locked3s restoring50Health/0Sanity; do not invent an instant food revive."
+    },
+    {
+      "source": "L09:195,201,203,205,207",
+      "meaning": "Contextual medicine modifies revive explicitly; FirstAid instant revive and MoonMedicine exception are specifically defined/proposed. These do not grant an undocumented D27 exception."
+    },
+    {
+      "source": "Master1089 (SocialWorker); master1165",
+      "meaning": "Downed teammates can recover Health until revived. Thus Health restoration and leaving downed state are distinct source concepts. Current runtime action gating uses health>0 with no separate downed authority; positive Health on a downed D27 recipient would currently auto-enable actions. Preserving Health0 instead would omit its +10Health."
+    },
+    {
+      "source": "integration-decisions.json:28,37",
+      "meaning": "Historical lab living-only support/no-new-revive rule and capped healing are implementation decisions for its scoped items, not a source override deleting D27 explicit downed targets. Keep no-revive boundary without silently deleting Health restoration."
+    },
+    {
+      "source": "Master1164",
+      "meaning": "Multi-provider food bonus stacking cap remains open. Reuse already accepted giver/recipient healing hook once per recipient; do not invent party-wide stacking/cap logic."
+    },
+    {
+      "source": "L11:50,256",
+      "meaning": "D27 uses EAT raise/bite; generic3s food channel is DRAFT or instant per item. D27 row explicitly says Instant, so no new channel/hold/synchrony window number."
+    },
+    {
+      "source": "L09:339,353",
+      "meaning": "D27 is semantically food for existing healing calculations; FOOD is not a newly locked material taxonomy tag. Internal food category metadata must not be claimed as a material-system source lock."
+    }
+  ],
+  "recommendedAuthorBatch": {
+    "primary": [
+      "D56"
+    ],
+    "shape": "New isolated data/module/tests for first-curse passive; root later owns all shared World/Cleanse/DEV/wear/catalog/checkpoint/UI integration. Use current typed curse producer as explicit DEV proxy; do not claim physical curse-grab AI.",
+    "parallelOptional": "D27 source/data and isolated living-meal partial may proceed with explicit incomplete labels and downed clause retained. Do not add unconditional D146 immunity.",
+    "notBlockedByEngineAbsence": "D56 needs no new status vocabulary or numerical design. Missing worn allowlist, incoming status transaction, retry persistence and guard projection are concrete implementation tasks, not missing specifications."
+  },
+  "D56FrozenV1": {
+    "source": "Master113: authoritative worn garment; first incoming curse blocked once per haunt. Base1use,0Sanity,passive until consumed, no timed cooldown invented.",
+    "identity": "Actor-plus-haunt budget, not copy/party/phase budget. Campaign identity uses structured [runId,sourceHauntId]; standalone explicit lab session uses [state.id,generation]. Present malformed campaign authority fails closed; never use phaseId as the per-haunt reset key or concatenate ambiguous colon strings.",
+    "wear": "Owned inventory item with authoritative worn=true; merely carried is insufficient. Wear/unwear/drop/reacquire/transfer/reconnect/phase changes do not restore actor-haunt budget. Wearing itself neither spends a use nor blocks an already existing curse.",
+    "eligibility": "Exact incoming player curse status, source/provenance/type/duration/subject validated first. No fear/panic/mind-read/grapple or Sanity-damage reduction inferred. This is passive protection: do not require a downed wearer to invoke an item-use action; align recipient eligibility with trusted status producer, without inventing a living-only passive condition.",
+    "pureQuery": "queryIncomingCurse(rt,request) or equivalent pure canApplyStatus reports wouldBlock without setup/lazy writes, time-authority mutation, use spending or budget consumption. Repeated UI/admission reads must be pure. A query is not a paid block receipt.",
+    "blockingCommit": "prepareBlock(rt,validatedIncoming) -> opaque token; commitBlock(rt,token) -> {blocked,sourceId,itemId,incomingId}. Revalidate exact runtime/state/room/actor/item/worn ownership/haunt/clock/remaining use/actor budget, then atomically decrement one item use and mark actor-haunt used. Cost remains0. No generic item precharge. Frozen resources or stale/forged/reset/serialized/replayed tokens must cause no partial charge.",
+    "centralIntegration": [
+      "Separate pure query from final incoming-status resolution. World.applyStatus must not just return protected because canApplyStatus said false, or it would grant free infinite D56 blocks.",
+      "Validate incoming source and subject first; if another existing protection already rejects the event, D56 must not spend. Resolve first applicable D56 block exactly once immediately before any insertion; on blocked commit insert no curse.",
+      "Cleanse.recordStatus and DEV apply-status must reach the same commit primitive. Avoid double commit when DEV prechecks then World/Cleanse rechecks. Distinct new valid curses after D56 is spent must apply normally.",
+      "Use trusted stable incomingId/command signature. Persist blocked result/retry identity before fallible event/snapshot/response. A retry of the blocked incoming event must return its original blocked result, never apply it after D56 budget is now spent.",
+      "Commit consumption and blocked receipt before callbacks. Revalidate after any earlier external callback; no callback-created reset/replacement/time boundary can consume a detached item or restore budget."
+    ],
+    "resetSaveProjection": [
+      "Temporary phase cleanup revokes transient plans, preserves per-haunt consumed budget. Genuine new haunt/session may reset actor budget. Multiple owned copies never grant multiple blocks to the same actor in one haunt.",
+      "Save source-contract version, actor/haunt keys, consumed state, item stock and bounded processed incoming receipt. Restore validates exact source/state identities and recreates no opaque plan. Reconnect restores neither item charge nor actor budget.",
+      "Expose only authenticated current-epoch own worn/ready/used result, strip raw module state and forged player fields. Never expose opaque tokens or private blocked-event receipts to peers/anonymous/stale epochs.",
+      "Runtime command ledger must record the passive blocking outcome before any fallible observer/event/projection; source-only pure query cannot provide retry correctness."
+    ],
+    "futureAcceptanceChecks": [
+      "Repeated pure queries consume0; exactly first valid curse consumes1; next different curse passes",
+      "Invalid/expired/foreign/malformed incoming event consumes0; unrelated statuses/damage consume0; already-present curse is not cleansed",
+      "World direct/Cleanse direct/DEV path each block exactly once; parent/child prechecks cannot double-spend",
+      "Two copies, unwear/rewear/drop/reacquire/transfer/reconnect and phase change cannot refill actor budget; separate actor has separate budget",
+      "Event/snapshot throw, command retry, save/restore preserve same blocked event result; forged/JSON/stale plans fail closed",
+      "Canonical room/actor/item replacement, invalid campaign authority, advancing/backward clocks and STOP do not fabricate a block"
+    ]
+  },
+  "D27Boundary": {
+    "known": "2uses,0Sanity,20sCD,instant +10Health/+10Sanity DRAFT to group eating together in one physical room. Include actor in eating group. Different named anchors within that room are not different rooms. Do not silently make it anchor-group/teammates-only or clear typed panic merely from counter-column wording.",
+    "boundedNow": "Can author positive-stat living-recipient meal slice using existing per-recipient healing/caps and documented food category. Must have explicit trusted shared-eating gesture/DEV meal participation receipt; solitary self snack does not meet together/group. Do not invent a channel duration, distance radius, mandatory whole-party-across-rooms quorum or numerical synchrony window.",
+    "pendingImplementation": "Downed target clause needs authoritative downed/healing state distinct from health>0 action gating, plus recipient-side meal delivery/participation support. Preserve literal +10Health and +10Sanity while keeping downed state until legitimate revive; never simulate the clause by discarding Health or setting Health10 and enabling actions.",
+    "preciseSourceOmission": "No explicit D27 feeding/downed eating procedure, consent/participant gesture protocol or item-specific instant revive exception is stated in reviewed sources. A documented one-command shared-meal DEV proxy may cover the living slice; downed delivery cannot be advertised as solved from the brief selector alone.",
+    "classification": "Living slice implementable; full D27 PENDING_DEPENDENCY on downed/meal consumers, with precise shared-meal/downed-delivery interpretation still recorded. No fabricated revival policy. If root exposes living-only scope, explicitly retain blocked downed clause and do not mark full item complete."
+  },
+  "D146Boundary": {
+    "known": "Wear uniform AND hold formation; wearer panic protection one phase,2uses,10Sanity,15sCD. L06 repeats formation; L11 gives only wear gesture.",
+    "trueSpecGap": [
+      "What constitutes formation: members/quorum, positioning/spacing/roles or individual posture not defined. Significance holding your ground does not specify a mechanical predicate.",
+      "Whether breaking formation ends an active phase buff or formation is only activation requirement is unstated. Do not invent standing-still-alone, two-at-anchor, fixed seconds or permanent wearing immunity."
+    ],
+    "classification": "SPEC_BLOCKED_FORMATION_PREDICATE; separately PENDING_DEPENDENCY on eventual trusted formation producer/phase consumer. Known source numbers can be stored read-only, and a future trusted provider API may be sketched, but a hardcoded true/merely worn provider is not source completion.",
+    "safeUntilResolved": "No charge or immunity for unavailable formation. No executable catalog promotion from wear alone; closed provider absence returns unavailable, not successful activation."
+  },
+  "limits": [
+    "Source review only, no acceptance execution or proof promotion",
+    "No queue, production code, sealed evidence, persistent service or browser changes",
+    "No Grok verdict/SYSTEM_VERIFIED/full-roster/full-haunt/physical AR claim"
+  ]
+}

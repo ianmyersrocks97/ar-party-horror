@@ -1,0 +1,25 @@
+{
+  "at": "2026-11-29T00:45:55.939139+00:00",
+  "report": "ops/haunt-build/reviews/sol-p010-runtime-recheck-v2-20261128.json",
+  "reportSha256": "0af24c21f352a056b297dbf4103251a4544b18795f9b4e8e7022e7ada9a0c934",
+  "verdict": "PASS_BOUNDED_SOURCE_CONTRACT_RECHECK_GATED_FOUNDATION",
+  "focused": {
+    "tests": 99,
+    "pass": 99,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "independentPassed": 35,
+  "frozenCandidateHashesMatch": {
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.cjs": true,
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader-runtime.test.cjs": true,
+    "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": true,
+    "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": true,
+    "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": true,
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.cjs": true,
+    "gameplay-dev/minotaur-scene/sandbox/content/profession-faith-leader.json": true
+  },
+  "sourceModuleUnchanged": true,
+  "remaining": "Phase history archive and actual native UI/HTTP consumer work; P91 gated; Grok ENV_BLOCKED."
+}

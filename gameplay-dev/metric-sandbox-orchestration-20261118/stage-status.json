@@ -1,0 +1,37 @@
+﻿{
+    "recordedAt":  "2026-11-18T21:34:40.7808625Z",
+    "base":  "4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76",
+    "branch":  "master",
+    "interfaceVersion":  "haunt-metric-sandbox/1",
+    "initialCoder":  "gpt-6-luna",
+    "sectionOverseer":  "gpt-6.1-sol",
+    "reviewer":  "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+    "reviewStatus":  "PASS - Nemotron cycle1 re-review",
+    "acceptance":  "PASS - independent Sol; Astra integration87/87 passed",
+    "activation":  "BLOCKED - process restart and separate launch rejected by automatic approval policy; no process changed",
+    "checks":  {
+                   "finalSandboxAndHttp":  21,
+                   "originalScene":  14,
+                   "originalGameplay":  52,
+                   "failed":  0
+               },
+    "protectedFiles":  85,
+    "protectedChanges":  0,
+    "correctiveCycles":  1,
+    "reviewTaskId":  "node:delegated-task:command%3Amcp%3A0143ec7b-283d-403e-a3db-0ac53399b2be%3Adelegate-task%3Af8d240eb-f21d-4fb8-8a1b-9165a8747368",
+    "reviewThreadId":  "thread:delegated-task:command%3Amcp%3A0143ec7b-283d-403e-a3db-0ac53399b2be%3Adelegate-task%3Af8d240eb-f21d-4fb8-8a1b-9165a8747368",
+    "next":  "Manual launch using Start-Reviewed-Sandbox.cmd or enable process-launch approvals, then run prepared live-smoke.cjs on3223. No live activation claimed.",
+    "previousReview":  {
+                           "taskId":  "node:delegated-task:command%3Amcp%3A0143ec7b-283d-403e-a3db-0ac53399b2be%3Adelegate-task%3Aab9a0f7e-0867-464e-92b3-2abf3cff91bd",
+                           "threadId":  "thread:delegated-task:command%3Amcp%3A0143ec7b-283d-403e-a3db-0ac53399b2be%3Adelegate-task%3Aab9a0f7e-0867-464e-92b3-2abf3cff91bd",
+                           "reviewer":  "grok-4.7",
+                           "disposition":  "Cancellation requested on explicit user role swap; no verdict received"
+                       },
+    "diagnostician":  "separate gpt-6-astra (temporary user-approved Grok replacement)",
+    "diagnosisTaskId":  "node:delegated-task:command%3Amcp%3A0143ec7b-283d-403e-a3db-0ac53399b2be%3Adelegate-task%3Ae1f15d01-a827-410c-8ef7-65513d599720",
+    "diagnosisStatus":  "COMPLETE - separate Astra verified D1-D6",
+    "grokRecheckAfterUtc":  "2026-11-19T01:19:07.8900175Z",
+    "diagnosisAgent":  "/root/astra_diagnosis",
+    "repairAgent":  "/root/terra_repair1",
+    "diagnosisReport":  "astra-diagnosis-worker1/diagnosis.md"
+}

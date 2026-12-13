@@ -1,0 +1,47 @@
+[
+  {
+    "name": "stock-default-inside",
+    "visiblePixels": 83913,
+    "visibleFraction": 0.2071926,
+    "radius": 4.977653,
+    "distance": 24.7940159,
+    "center": "(-0.868, -1.745, 3.079)",
+    "scope": "Unity Editor shipping viewer, portrait render; not a physical Android check"
+  },
+  {
+    "name": "stock-control",
+    "visiblePixels": 1781,
+    "visibleFraction": 0.004397531,
+    "radius": 11.7291317,
+    "distance": 58.4235725,
+    "center": "(-1.440, -1.809, 9.059)",
+    "scope": "Unity Editor shipping viewer, portrait render; not a physical Android check"
+  },
+  {
+    "name": "shared-camera-overview",
+    "visiblePixels": 11488,
+    "visibleFraction": 0.0283654314,
+    "radius": 4.646056,
+    "distance": 23.14231,
+    "center": "(0.134, 0.022, 2.843)",
+    "scope": "Unity Editor shipping viewer, portrait render; not a physical Android check"
+  },
+  {
+    "name": "shared-camera-view-0",
+    "visiblePixels": 135904,
+    "visibleFraction": 0.335565418,
+    "radius": 4.646056,
+    "distance": 23.14231,
+    "center": "(0.134, 0.022, 2.843)",
+    "scope": "Unity Editor shipping viewer, portrait render; not a physical Android check"
+  },
+  {
+    "name": "shared-camera-view-12",
+    "visiblePixels": 122729,
+    "visibleFraction": 0.303034574,
+    "radius": 4.646056,
+    "distance": 23.14231,
+    "center": "(0.134, 0.022, 2.843)",
+    "scope": "Unity Editor shipping viewer, portrait render; not a physical Android check"
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "schemaValid": false,
+  "hostKind": null,
+  "survivesLastGuest": false,
+  "stopHelperExported": false,
+  "restart": {
+    "persistedRow": true,
+    "reloadedRoom": false
+  }
+}

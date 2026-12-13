@@ -1,0 +1,34 @@
+REPAIR ONLY WORKER A - parent verification rejected r1
+Ownership unchanged: host/src/{database,events,rooms,socket,views}.ts and
+host/test/desktop-ownership.test.mjs. Preserve all earlier dirty work.
+
+Proven failures in ownership-review-r1.json (actual isolated compiled source):
+schemaValid=false; hostKind=null; survivesLastGuest=false;
+stopHelperExported=false; DB row survives but getParty after restart is absent.
+
+Required fixes:
+1. Desktop controller ID must satisfy the existing UUID hostId schema. Add
+   optional hostKind:'desktop' to Room/PublicRoom schemas and public snapshots.
+   The desktop room has zero synthetic players; phones always join as guests.
+2. Persist the desktop distinction/controller and actually hydrate PC rooms
+   from SQLite after process restart. Phone connections/tokens are ephemeral.
+   A new process must getParty and join the saved PC room successfully.
+3. Last-phone leave/disconnect must retain desktop rooms and controller
+   ownership. Preserve legacy last-player deletion/host promotion behavior.
+4. Socket ready for desktop room must not send ALL_READY into manual scanning.
+   It stays lobby pending a real map. Do not synthesize anchors or ready maps.
+5. Export triggerPartyAllStop as contracted; restore timestamp in allStop
+   payload. Preserve generation, ended state and audit behavior.
+6. Replace misleading tests: unused SCRATCH_DIR does not isolate imports;
+   string includes 'data' is not a restart test. Use mkdtemp + chdir BEFORE
+   dynamic imports, real second-process hydration, last-guest leave and real
+   Socket.IO READY/disconnect. Test schema validity, private secrets, and STOP
+   event timestamp. Do not create any default/live data or use fixed ports.
+
+No changes to server.ts, capture-store.ts or capture tests (peer ownership).
+No installs, Git, live restart or shared dist builds. Use a unique
+host/.qa/ownership-r2/dist build if needed, or tsc --noEmit; parent owns final
+shared build. Tests may support HAUNT_TEST_DIST for a private build root.
+Finish with actual test output/remaining failures, not a broad completion claim.
+Routing after failed verification recommends stronger judgment. Actual worker
+selected: NVIDIA Nemotron 3.5 Super VL 120B, medium variant; no DeepSeek.

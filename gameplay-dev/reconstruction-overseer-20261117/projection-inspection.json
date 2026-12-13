@@ -1,0 +1,30 @@
+{
+  "scope": "CPU depth-tested vertices at recorded input cameras; no triangle rasterization or held-out/physical AR qualification",
+  "vertices": 1788530,
+  "views": [
+    {
+      "viewIndex": 0,
+      "image": "apache-reprojected-view-0.png",
+      "projectedPixels": 152287,
+      "imagePixels": 152292
+    },
+    {
+      "viewIndex": 3,
+      "image": "apache-reprojected-view-3.png",
+      "projectedPixels": 152212,
+      "imagePixels": 152292
+    },
+    {
+      "viewIndex": 6,
+      "image": "apache-reprojected-view-6.png",
+      "projectedPixels": 148025,
+      "imagePixels": 152292
+    },
+    {
+      "viewIndex": 9,
+      "image": "apache-reprojected-view-9.png",
+      "projectedPixels": 148927,
+      "imagePixels": 152292
+    }
+  ]
+}

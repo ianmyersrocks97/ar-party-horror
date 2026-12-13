@@ -1,0 +1,8 @@
+﻿{
+    "scope":  "loopback development preview only",
+    "startedAtUtc":  "2026-11-15T13:58:24.7608242Z",
+    "pid":  50216,
+    "script":  "server.cjs",
+    "workdir":  "D:/AR-Party-Horror/gameplay-dev/minotaur-scene",
+    "url":  "http://127.0.0.1:3222"
+}

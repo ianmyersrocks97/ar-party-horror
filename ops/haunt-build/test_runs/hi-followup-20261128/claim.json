@@ -1,0 +1,45 @@
+{
+  "at": "2026-11-29T00:41:06.802201+00:00",
+  "findings": [
+    {
+      "id": "I011-SOL-01",
+      "state": "REPAIR"
+    },
+    {
+      "id": "I011-SOL-02",
+      "state": "REPAIR"
+    },
+    {
+      "id": "I011-SOL-03",
+      "state": "REPAIR"
+    },
+    {
+      "id": "I011-SOL-04",
+      "state": "REPAIR"
+    },
+    {
+      "id": "I011-SOL-05",
+      "state": "REPAIR"
+    },
+    {
+      "id": "I011-SOL-06",
+      "state": "REPAIR"
+    }
+  ],
+  "claim": {
+    "id": "I-011-monster-control",
+    "revision": "b6f6d5e2192ce0b987e110a03c4fe2002c7c86b2b27547cffd95b2f03872f4da",
+    "contract": "haunt-build/1",
+    "stream": "I011control",
+    "entries": "[\"item_rule:D213\",\"item_rule:D227\"]",
+    "deps": "[]",
+    "owned_paths": "[\"gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.cjs\",\"gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.json\",\"gameplay-dev/minotaur-scene/sandbox/content/monster-control-items.test.cjs\",\"ops/haunt-build/reviews/luna-monster-control-author.json\"]",
+    "state": "CLAIMED",
+    "reason": "Memoize a token that recognizes a previously paid command; root reran original50 probes,41pass9fail; see Sol source contract and original raw repro.",
+    "owner": "root:I011-small-fixes-20261128",
+    "lease_until": 1795914666.753925,
+    "attempts": 3,
+    "evidence": "[\"ops/haunt-build/reviews/luna-monster-control-author.json\",\"ops/haunt-build/test_runs/roster-resume-20261128/completed-workers.json\",\"ops/haunt-build/test_runs/roster-resume-20261128/i011-root-check.tap\"]",
+    "updated": 1795912866.753925
+  }
+}

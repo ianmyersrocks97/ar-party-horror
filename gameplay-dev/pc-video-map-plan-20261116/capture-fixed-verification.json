@@ -1,0 +1,63 @@
+{
+  "scratch": "C:\\Users\\ianmy\\AppData\\Local\\Temp\\haunt-capture-fixed-sl1zOr",
+  "passed": 14,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "bytes and hash retained",
+      "pass": true
+    },
+    {
+      "name": "concurrent duplicate clips",
+      "pass": true
+    },
+    {
+      "name": "cancel retry job identity",
+      "pass": true
+    },
+    {
+      "name": "three videos new revision job",
+      "pass": true
+    },
+    {
+      "name": "empty rejects/cleans",
+      "pass": true
+    },
+    {
+      "name": "oversize rejects/cleans",
+      "pass": true
+    },
+    {
+      "name": "length mismatch rejects/cleans",
+      "pass": true
+    },
+    {
+      "name": "invalid length rejects/cleans",
+      "pass": true
+    },
+    {
+      "name": "unknown set rejects/cleans",
+      "pass": true
+    },
+    {
+      "name": "source error rejects/cleans",
+      "pass": true
+    },
+    {
+      "name": "premature close rejects/cleans",
+      "pass": true
+    },
+    {
+      "name": "DB rollback removes renamed file",
+      "pass": true
+    },
+    {
+      "name": "public privacy and hash-only token",
+      "pass": true
+    },
+    {
+      "name": "reopen bytes auth jobs",
+      "pass": true
+    }
+  ]
+}

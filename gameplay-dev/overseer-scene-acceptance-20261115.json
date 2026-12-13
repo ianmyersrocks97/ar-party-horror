@@ -1,0 +1,100 @@
+{
+  "recordedAt": "2026-11-15T14:00:08.753Z",
+  "target": {
+    "workspace": "D:/AR-Party-Horror",
+    "branch": "master",
+    "head": "4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76",
+    "dirtyWorkPreserved": true,
+    "productionRelease": false
+  },
+  "worker": {
+    "taskId": "node:delegated-task:command%3Amcp%3A8959f953-dda0-4528-8934-0ca4969513f4%3Adelegate-task%3Ahaunt-scene-renderer-ultra-high-prepared-20261115-r2",
+    "status": "completed",
+    "activeRunId": null,
+    "model": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+    "variant": "high",
+    "finding": "Sparse completion text omitted actual18KB renderer/28KB test. Substantive source exists; reviewed rather than killing/replacing a productive contribution.",
+    "initialEvidence": "Worker result3/4 with1failure; TAP plan10 only2checks present. No acceptance from those files."
+  },
+  "parentReview": {
+    "reproduced": "Actual page loaded models without JS errors, but camera moved from[0,1.4769,0.2623] to[0,0.1385,1.4936] across one second; screenshot showed clipped graph; outerSTOP remaineddisabled.",
+    "corrections": [
+      "Bounds-fit home camera/reset, above-ground orbit limits, no per-snapshot camera chase.",
+      "Normalized and grounded actual GLBs, observed mesh draws, brighter graph/compact mobile labels.",
+      "Actual offering state/node markers and carried pouch; only allowed travel edges.",
+      "Enabled/delegated outerSTOP, monotonic scene latch, frozen entity transforms.",
+      "SingleRAF reads iframe getters; removed duplicate load/timer loops; full and late-load disposal.",
+      "Replaced weak custom/mock/raw-client browser tests with10 real iframe/browser/fault-injection journeys; proper nonzero canonical runner."
+    ]
+  },
+  "qualification": {
+    "startedAt": "2026-11-15T13:57:22.420Z",
+    "finishedAt": "2026-11-15T13:57:50.457Z",
+    "verifiedBy": "Parent overseer, actual source/browser/wire checks",
+    "command": "node --test --test-reporter=tap --test-concurrency=1 bridge.test.cjs scene.browser.test.cjs",
+    "workdir": "D:\\AR-Party-Horror\\gameplay-dev\\minotaur-scene",
+    "processExitCode": 0,
+    "runnerExitCode": 0,
+    "accepted": true,
+    "summary": {
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0
+    },
+    "protectedMismatches": [],
+    "preparedMismatches": [],
+    "hashes": {
+      "server.cjs": "6571875a70692f9f519d8ffd3e891b082bce166e28330544a97a4d7e4aaba847",
+      "index.html": "7568457254f39bf0c0be85253292a525cf0d523d67fb18c74f4cb0872b78f532",
+      "scene.mjs": "bd506a7a5d2514d206fa17280d97985cf6307974eb9dd93cd9a4ce20beb7351e",
+      "scene.browser.test.cjs": "48facae7e53e5f11e249b42edba26c62239a16efb33111bf03007912567d444a",
+      "bridge.test.cjs": "d82195ac6daf867cfe570bfc89f3283ff50379a0be2d2340d39ba3a254e26c40",
+      "PREPARED.md": "249192cac7ec19fa8c6f69bac383c75caec64c745cc72dd4cff2da7b7053865e",
+      "README.md": "3449e9385c55e724c9160e8e9f0b1cec4d589dca28088cb26238d8b7eb48cd2a",
+      "qualify.cjs": "2b637e30c1e9a23fe390838d9599e41e7fd6e907a0a73ba9a4d2497f6b9ab3e9"
+    },
+    "rawOutput": "scene-browser.tap",
+    "screenshots": [
+      "review-evidence/scene-1280.png",
+      "review-evidence/scene-390.png"
+    ],
+    "scope": "Isolated loopback visual prototype; no Unity, physical phone or production qualification.",
+    "error": null
+  },
+  "currentHashMismatches": [],
+  "baselines": {
+    "gameplay": "52/52 accepted; source hashes unchanged",
+    "assetLab": "84/84 accepted; source/vendor/asset hashes unchanged",
+    "protectedFiles": 36,
+    "preparedFiles": 4,
+    "hashMismatches": 0
+  },
+  "preview": {
+    "scope": "loopback development preview only",
+    "startedAtUtc": "2026-11-15T13:58:24.7608242Z",
+    "pid": 50216,
+    "script": "server.cjs",
+    "workdir": "D:/AR-Party-Horror/gameplay-dev/minotaur-scene",
+    "url": "http://127.0.0.1:3222",
+    "verifiedHTTP": 200,
+    "actualBrowserGLBDraws": [
+      "coin-pouch-be4dd8.glb",
+      "cemetery-lantern-post-fed352.glb"
+    ],
+    "browserErrors": 0,
+    "note": "Own hidden Node CLI process left for local user review. No joined smoke-test spectator. Do not kill other processes; verify PID/script before stopping."
+  },
+  "boundaries": [
+    "Isolated loopback visual development round, not Unity/physicalAR/production.",
+    "Mobile390px is emulation; physical touch, OS lifecycle, common coordinates and real-device performance remain pending.",
+    "No full-haunt win, combat/boss/economy rules introduced."
+  ],
+  "workers": {
+    "active": 0,
+    "max": 2
+  },
+  "monitoring": "No new schedule or task polling."
+}

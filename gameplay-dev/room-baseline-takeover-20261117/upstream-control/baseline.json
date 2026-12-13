@@ -1,0 +1,74 @@
+{
+  "status": "complete",
+  "sourceClipSha256": null,
+  "sourceClipIndex": null,
+  "availableFrames": 7,
+  "sourceType": "example-images",
+  "selectedFrames": [
+    {
+      "name": "01D90321-69C8-439F-B0B0-E87E7634741C-83120-000041DAE419D7AE.jpg",
+      "sha256": "09facfdf35aa2f047104108d5c72a2a280df5621c22630774629d8ad1000ab22"
+    },
+    {
+      "name": "1AD85EF5-B651-4291-A5C0-7BDB7D966384-83120-000041DADF639E09.jpg",
+      "sha256": "757ce3334fe5384fe5ea894ae57517c5c5c0fff70dca035b5e32986945d37658"
+    },
+    {
+      "name": "2679C386-1DC0-4443-81B5-93D7EDE4AB37-83120-000041DADB2EA917.jpg",
+      "sha256": "cbb0484bdd923843030acbf9c4e7f0b54b22ede657ce9f11afeb413bb680c417"
+    },
+    {
+      "name": "28EDBB63-B9F9-42FB-AC86-4852A33ED71B-83120-000041DAF22407A1.jpg",
+      "sha256": "e0615b731161063e5fdcbbc8ed5fba30ec27bb0866bba2d364285ecc2c331037"
+    },
+    {
+      "name": "91E9B685-7A7D-42D7-B933-23A800EE4129-83120-000041DAE12C8176.jpg",
+      "sha256": "3df9a79b7256f7cb51f713af1115a2ea04a32963ad697eb741cb0b916b6ae706"
+    },
+    {
+      "name": "CDBBD885-54C3-4EB4-9181-226059A60EE0-83120-000041DAE0C3D612.jpg",
+      "sha256": "3d41a16810a3b59389dd7d8291341a3bdf037a8cc8a9d9a7ac75694517a0bd5c"
+    },
+    {
+      "name": "FF5599FD-768B-431A-AB83-BDA5FB44CB9D-83120-000041DADDE35483.jpg",
+      "sha256": "c060178a3e35c3bdfe92003e45c2e450e7a24932e4c46ddf12cc221b64c90159"
+    }
+  ],
+  "upstreamRepo": "https://github.com/naver/mast3r",
+  "upstreamCommit": "f5209afc300cec36239a7ac992263f36847bbba0",
+  "upstreamSourceSha256": {
+    "mast3r\\demo.py": "ec4b6bef3bc6237dc37272e07b5bc32b18dfb036e931c74b43a8d0ad311cac22",
+    "mast3r\\cloud_opt\\sparse_ga.py": "b717f211f118ff517295db98bf489b2e13e7878d340a7583452b35a963d0a87a"
+  },
+  "parameters": {
+    "imageSize": 512,
+    "sceneGraph": "complete",
+    "optimLevel": "refine+depth",
+    "niter1": 300,
+    "niter2": 300,
+    "matchingConfidenceThreshold": 0,
+    "minimumConfidence": 1.5,
+    "sharedIntrinsics": false,
+    "cleanDepth": true
+  },
+  "runtime": {
+    "torch": "2.9.0+cu128",
+    "scipy": "1.18.1",
+    "gradio": "6.32.0"
+  },
+  "compatibilityAdapters": [
+    "Restore legacy scipy.cluster.hierarchy.distance alias to scipy.spatial.distance"
+  ],
+  "scope": "Original upstream demo functions, selected saved-video frames, estimated scale; no game conversion, no physical-device qualification.",
+  "elapsedSeconds": 69.44,
+  "artifacts": {
+    "upstream-pointcloud.glb": {
+      "bytes": 7537228,
+      "sha256": "e43a577048338bab210bc1e48276a1827a3ba666b1604951b313b80d80e84b2b"
+    },
+    "upstream-mesh.glb": {
+      "bytes": 28325280,
+      "sha256": "e4c0879e7ae9955867fec95bb48c94b3392226d86676752c2f2bb5d455da14d0"
+    }
+  }
+}

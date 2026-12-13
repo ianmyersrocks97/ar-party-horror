@@ -1,0 +1,10 @@
+{
+  "schema": "haunt-build/dracula-mirror-ritual/1",
+  "status": "DRAFT",
+  "scenarioId": "H6-01.dracula",
+  "interpretation": "Order-agnostic completed contributions in one server-owned ritual; no contribution TTL or required quorum.",
+  "D01": {"uses":2,"sanityCost":20,"cooldownMs":30000,"verticalHoldMs":2000},
+  "D02": {"uses":2,"sanityCost":10,"cooldownMs":20000},
+  "inputLeaseMs":1500,
+  "outcome": "DRACULA_MIRROR_BANISHED"
+}

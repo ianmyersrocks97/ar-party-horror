@@ -1,0 +1,105 @@
+{
+  "recordedAt": "2026-11-15T16:47:59.665Z",
+  "request": "Prepare APK as web APK under mominc domain and host brain for testing in Ian's house",
+  "target": {
+    "app": "D:/AR-Party-Horror",
+    "branch": "master",
+    "head": "4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76",
+    "preserveDirtyWork": true,
+    "websiteRepo": "MomInc-MBS/mominc-mbs.github.io",
+    "websiteBranch": "main",
+    "websiteHeadAtAudit": "0b4d5fdc8ff88b29ffb72a71e06805664005986f",
+    "domain": "https://mominc.online",
+    "publishing": "Existing GitHub Pages legacy/main/root; preserve. Connected Sites account only Ghost Trail, so not the MOM publishing route."
+  },
+  "verified": {
+    "apk": {
+      "path": "builds/android/v4-download/haunt-v4.apk",
+      "bytes": 32308367,
+      "sha256": "3E93C103BFFAADE8A76E804FFCF34A1323F01A66EF6EE90A0018A304C0910481",
+      "version": 4,
+      "package": "com.horror.party.test",
+      "scope": "Unity ARCore Phase1 join/scan/PLAY/STOP; no Minotaur game integration"
+    },
+    "host": {
+      "url": "http://192.168.0.7:3000",
+      "healthStatus": 200,
+      "pid": 38028,
+      "bind": "192.168.0.7",
+      "data": "C:/Users/ianmy/AppData/Local/Temp/haunt-phone-test-v4-20261115"
+    },
+    "download": {
+      "url": "http://192.168.0.7:3219/haunt-v4.apk",
+      "status": 200,
+      "pid": 11832,
+      "bytes": 32308367
+    },
+    "websiteHEAD": 200,
+    "build": {
+      "command": "npm run build",
+      "workdir": "host",
+      "exitCode": 0
+    },
+    "wire": {
+      "command": "node --test --test-reporter=tap test/socket-phase1-journey.test.mjs",
+      "workdir": "host",
+      "exitCode": 0,
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "durationMs": 244.174
+    }
+  },
+  "correction": "LAN host/download are running and bound specifically192.168.0.7; loopback connection failures from earlier takeover did not prove service absent.",
+  "openChoice": "Async clarification pending: Unity APK hosted download vs installable browser PWA/WebAPK. No architecture migration/publication performed while this remains unresolved.",
+  "integrationGaps": [
+    "Phone scans door/window/mirror/vent/corner but no Minotaur gameplay; host room machine not wired to separate Minotaur engine.",
+    "Physical shared AR coordinates/tracking/STOP remain unqualified.",
+    "Device tool lists only unbooted MYR5_Pixel_API35 emulator, no physical device."
+  ],
+  "websiteInstructions": "After website HTML/JS/CSS/assets edits run python tools/gen_game_packs.py and include generated manifests in same commit. Run node --test tools/check_game_loading.test.mjs for loading worker/game entrypoint changes.",
+  "routing": {
+    "hooksRoute": "tester0.95",
+    "hooksModelRoute": "heuristic sonnet0.872",
+    "actual": "NVIDIA Nemotron3Ultra build medium",
+    "reason": "User's NVIDIA overseer preference; bounded scripts/preflight packet preserving live services."
+  },
+  "worker": {
+    "taskId": "node:delegated-task:command%3Amcp%3Ace07a8e2-e291-4ed9-b71f-03573dba86a1%3Adelegate-task%3Ahaunt-house-host-preflight-ultra-medium-20261115-r1",
+    "childThreadId": "thread:delegated-task:command%3Amcp%3Ace07a8e2-e291-4ed9-b71f-03573dba86a1%3Adelegate-task%3Ahaunt-house-host-preflight-ultra-medium-20261115-r1",
+    "link": "[Nemotron Ultra medium: prepare house host preflight](t3-thread://v2/50b34497-15f3-472e-bf5c-62b0014ba111/thread:delegated-task:command%3Amcp%3Ace07a8e2-e291-4ed9-b71f-03573dba86a1%3Adelegate-task%3Ahaunt-house-host-preflight-ultra-medium-20261115-r1)",
+    "childRunId": "run:thread:thread%3Adelegated-task%3Acommand%253Amcp%253Ace07a8e2-e291-4ed9-b71f-03573dba86a1%253Adelegate-task%253Ahaunt-house-host-preflight-ultra-medium-20261115-r1:ordinal:1",
+    "childNodeId": "node:delegated-task:command%3Amcp%3Ace07a8e2-e291-4ed9-b71f-03573dba86a1%3Adelegate-task%3Ahaunt-house-host-preflight-ultra-medium-20261115-r1",
+    "status": "running",
+    "workState": "working",
+    "hasPendingChildRuns": false,
+    "latestTerminalRunId": null,
+    "latestTerminalStatus": null,
+    "latestTerminalSummary": null,
+    "latestTerminalResultContextTransferId": null,
+    "providerInstanceId": "opencode",
+    "model": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+    "executedModel": null,
+    "options": [
+      {
+        "id": "agent",
+        "value": "build"
+      },
+      {
+        "id": "variant",
+        "value": "medium"
+      }
+    ],
+    "summary": null,
+    "resultContextTransferId": null,
+    "hasPendingQuestion": false,
+    "pendingApproval": null,
+    "waitTimedOut": false,
+    "next": "Completion wakes this thread, so end your turn. Do not wait on it or poll it."
+  },
+  "ownership": "Worker ONLY newhouse-test/; host/phone/builds/gameplay-dev/publicwebsite read-only. Parent publishes targetedmomincroute after platform clarification.",
+  "maxCodingWorkers": 2,
+  "activeCodingWorkers": 1,
+  "noNewMonitor": true,
+  "noPublicationYet": true
+}

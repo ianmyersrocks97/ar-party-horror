@@ -1,0 +1,33 @@
+{
+  "at": "2026-11-20T22:17:04.904Z",
+  "passed": true,
+  "results": [
+    {
+      "roomId": "minotaur-room-a",
+      "objects": 12,
+      "measuredBounds": true,
+      "grounded": true,
+      "desktopWidth": 1280,
+      "emulatedWidth": 390,
+      "savedRevision": 2,
+      "oldRunRevision": 1,
+      "freshRunRevision": 2,
+      "browserErrors": [],
+      "survivedRestart": true
+    },
+    {
+      "roomId": "minotaur-room-b",
+      "objects": 12,
+      "measuredBounds": true,
+      "grounded": true,
+      "desktopWidth": 1280,
+      "emulatedWidth": 390,
+      "savedRevision": 2,
+      "oldRunRevision": 1,
+      "freshRunRevision": 2,
+      "browserErrors": [],
+      "survivedRestart": true
+    }
+  ],
+  "scope": "Temporary server and room data; Chromium desktop/mobile emulation. No persistent activation or physical phone qualification."
+}

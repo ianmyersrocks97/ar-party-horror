@@ -1,0 +1,8 @@
+{
+  "output": "D:/AR-Party-Horror/gameplay-dev/room-usability-fix-20261117",
+  "report": "native-compare.json",
+  "files": [
+    {"name": "previous-native-room", "file": "D:/AR-Party-Horror/reconstruction/output/map-fny8WH/output/scene.glb"},
+    {"name": "matched-native-room", "file": "D:/AR-Party-Horror/gameplay-dev/room-usability-fix-20261117/candidate/output/scene.glb"}
+  ]
+}

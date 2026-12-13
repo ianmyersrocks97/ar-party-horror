@@ -1,0 +1,13 @@
+# Frozen Terra cycle1 review locator
+
+Source writer released all writes. Review `terra-cycle1/`, newly created 2026-11-20T01:39Z. It contains source-manifest.json (16 files), source/ snapshots, source-diff.patch against the original pre-Round3 baseline, review-source-index.json, tests/results.json and raw TAP, repair-evidence/, dressing-evidence/, frozen review-inputs/, and evidence-manifest.json (156 entries). Read GROK-CYCLE1-REVIEW-CONTRACT.md before review. No reviewer edits outside grok-review-terra-cycle1/.
+
+Root executed verification: hash-check.json passes16 source/107 protected/7 pinned inputs. root-preservation-check.json confirms all15 original Luna snapshot files unchanged and exactly ten authorized changed/new files versus Luna. Original immutable luna-sealed remains historical. The generated catalog/private data is the only source indexed for generated-data review; all other handwritten source and full handwritten diff require complete coverage, including tests.
+
+Full isolated gate:227/227 (52 engine,14 scene,21 prior sandbox,140 content); all exits0, no skipped TAP tests. This reconciles170 original +17 original Round3 +40 additional. One internal Windows file-symlink subcase emitted EPERM; junction coverage executed. Review raw logs rather than inferring all subcases from TAP totals.
+
+The full227 gate precedes one approved test-only assertion addition: dressing.browser.test.cjs SHA ec0830aa77a0f934f25c5fb3e69eae645c99a64732545b8ecb873cfdb45725dc became0c29c1ac2a0baf2796d7ee0bb08438b143317c612216af21e72ea757b8b576ef. The delta adds actual A/B pre/post ephemeral-restart model transform comparisons; its focused final execution passed1/1. All other nine writer file hashes match the full-gate freeze. See repair-evidence/source-final-freeze.json, source-post-assertion-freeze.json, restart-assertion-diff.patch and two-room-transform-final.tap. This addition is not counted as a228th distinct test. Parent's post-acceptance full integration will run the exact final sealed test file.
+
+Terra report: repair-evidence/report.md,10684bytes,SHA256 f50fad94223cc9984cc08676b8a6f39eb2080795a3c42596f81ce8812e71f824. Root read the complete final report and verified hash/size. Its title still says pending gate result, a clerical leftover; body/raw gate records completion. No report was overwritten to conceal it. Limited callback-dispose combinations remain inspection rather than executed evidence; assess against exact contract. Source code has no acceptance verdict yet.
+
+Current source/tests are frozen; no active source writer. Actual Grok review remains required, then fresh independent Sol acceptance and root integration. No persistent3222/61469 activation/restart, no3223, no public release or physical-device qualification.

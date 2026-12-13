@@ -1,0 +1,21 @@
+binding-check 2026-11-19
+reviewer=grok-4.7
+cwd=D:\AR-Party-Horror
+git_root=D:/AR-Party-Horror
+paths_match=yes
+slash_style_only_difference=yes
+HEAD=4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76
+branch=master
+contract=gameplay-dev/room-assets-round3-20261119/CONTRACT.md
+contract_line1=# Frozen Round3 contract
+contract_exists=True
+tool=powershell: Get-Location; git rev-parse --show-toplevel; git rev-parse HEAD; git rev-parse --abbrev-ref HEAD; Get-Content -TotalCount 1 CONTRACT.md
+verdict=BOUND_OK
+chdir=not performed
+owned_dir=gameplay-dev/room-assets-round3-20261119/grok-review-terra-cycle1/
+parent=mcp:launch:2755c00d8ddf3d73ad4daaa412d47b64ccac27a0560293ed31fbb517eab1b455
+report=gameplay-dev/room-assets-round3-20261119/grok-review-terra-cycle1/report.md
+report_bytes=18414
+report_sha256=530298aefa480373d5b6d3df7359ef694d9d3c02102fad6fe0d1553fc9b01602
+verdict_report=CHANGES_REQUIRED
+finding=client.mjs:119 review success text claims save remains blocked after recovery=false and valid:true

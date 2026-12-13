@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "frameId": "be556d863d5383e2de9117c2c8492b3ec8575b85d84e3db737ea2a88cdf93a3a",
+  "revision": 1,
+  "anchors": [
+    {
+      "id": "4698fb1c2a14474db162500e28e09047",
+      "label": "Doorway test point",
+      "position": [
+        1.7721715607066781,
+        -2.9119815801937254,
+        6.729749832497626
+      ]
+    }
+  ]
+}

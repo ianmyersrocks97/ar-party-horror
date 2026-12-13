@@ -1,0 +1,310 @@
+TAP version 13
+# Subtest: controls are byte-identical and prepared GLB/license routes serve actual files
+ok 1 - controls are byte-identical and prepared GLB/license routes serve actual files
+  ---
+  duration_ms: 39.2222
+  type: 'test'
+  ...
+# Subtest: static allowlist rejects traversal, source disclosure and mutation methods
+ok 2 - static allowlist rejects traversal, source disclosure and mutation methods
+  ---
+  duration_ms: 8.5164
+  type: 'test'
+  ...
+# Subtest: bridge preserves authoritative held delivery and STOP with exactly two participants
+ok 3 - bridge preserves authoritative held delivery and STOP with exactly two participants
+  ---
+  duration_ms: 3041.3282
+  type: 'test'
+  ...
+# Subtest: close terminates bridge sockets and both listeners and is idempotent
+ok 4 - close terminates bridge sockets and both listeners and is idempotent
+  ---
+  duration_ms: 8.7751
+  type: 'test'
+  ...
+# Subtest: 1280px: both actual GLBs draw and graph bounds fit
+ok 5 - 1280px: both actual GLBs draw and graph bounds fit
+  ---
+  duration_ms: 970.1413
+  type: 'test'
+  ...
+# Subtest: 390px: both actual GLBs draw and graph bounds fit
+ok 6 - 390px: both actual GLBs draw and graph bounds fit
+  ---
+  duration_ms: 829.6929
+  type: 'test'
+  ...
+# Subtest: real iframe movement updates marker and offering; exactly two participants, no camera drift
+ok 7 - real iframe movement updates marker and offering; exactly two participants, no camera drift
+  ---
+  duration_ms: 2224.7472
+  type: 'test'
+  ...
+# Subtest: two distinct real held deliveries drive both scenes to R1_COMPLETE
+ok 8 - two distinct real held deliveries drive both scenes to R1_COMPLETE
+  ---
+  duration_ms: 9310.6052
+  type: 'test'
+  ...
+# Subtest: outer STOP freezes an active hold before acknowledgement and ignores injected stale movement
+not ok 9 - outer STOP freezes an active hold before acknowledgement and ignores injected stale movement
+  ---
+  duration_ms: 2587.416
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\gameplay-dev\\minotaur-scene\\scene.browser.test.cjs:138:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+        creature: [
+    +     12,
+    -     6,
+          1,
+    +     0
+    -     6
+        ],
+        offerings: {
+          'off-01': {
+            nodeId: 'tribute-door',
+            position: [
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    participants:
+      p1:
+        0: 12
+        1: 1
+        2: 0
+      p2:
+        0: 12
+        1: 1
+        2: 0
+    creature:
+      0: 6
+      1: 1
+      2: 6
+    offerings:
+      off-01:
+        visible: true
+        state: 'CARRIED'
+        nodeId: 'tribute-door'
+        position:
+          0: 12.45
+          1: 1.65
+          2: 0.4
+      off-02:
+        visible: true
+        state: 'STAGED'
+        nodeId: 'hall'
+        position:
+          0: 0.8
+          1: 0.6
+          2: 0.4
+      off-03:
+        visible: true
+        state: 'STAGED'
+        nodeId: 'hall-fork'
+        position:
+          0: 7.15
+          1: 0.6
+          2: 0.4
+      off-04:
+        visible: true
+        state: 'STAGED'
+        nodeId: 'corner-a'
+        position:
+          0: 0.45
+          1: 0.6
+          2: 6.4
+      off-05:
+        visible: true
+        state: 'STAGED'
+        nodeId: 'corner-a'
+        position:
+          0: 0.8
+          1: 0.6
+          2: 6.4
+      off-06:
+        visible: true
+        state: 'STAGED'
+        nodeId: 'corner-b'
+        position:
+          0: 1.15
+          1: 0.6
+          2: 12.4
+      off-07:
+        visible: true
+        state: 'STAGED'
+        nodeId: 'corner-b'
+        position:
+          0: 0.45
+          1: 0.6
+          2: 12.4
+      off-08:
+        visible: true
+        state: 'STAGED'
+        nodeId: 'spine'
+        position:
+          0: 6.8
+          1: 0.6
+          2: 6.4
+      off-09:
+        visible: true
+        state: 'STAGED'
+        nodeId: 'spine'
+        position:
+          0: 7.15
+          1: 0.6
+          2: 6.4
+      off-10:
+        visible: true
+        state: 'STAGED'
+        nodeId: 'mouth'
+        position:
+          0: 12.45
+          1: 0.6
+          2: 6.4
+  actual:
+    participants:
+      p1:
+        0: 12
+        1: 1
+        2: 0
+      p2:
+        0: 12
+        1: 1
+        2: 0
+    creature:
+      0: 12
+      1: 1
+      2: 0
+    offerings:
+      off-01:
+        visible: true
+        state: 'CARRIED'
+        nodeId: 'tribute-door'
+        position:
+          0: 12.45
+          1: 1.65
+          2: 0.4
+      off-02:
+        visible: true
+        state: 'STAGED'
+        nodeId: 'hall'
+        position:
+          0: 0.8
+          1: 0.6
+          2: 0.4
+      off-03:
+        visible: true
+        state: 'STAGED'
+        nodeId: 'hall-fork'
+        position:
+          0: 7.15
+          1: 0.6
+          2: 0.4
+      off-04:
+        visible: true
+        state: 'STAGED'
+        nodeId: 'corner-a'
+        position:
+          0: 0.45
+          1: 0.6
+          2: 6.4
+      off-05:
+        visible: true
+        state: 'STAGED'
+        nodeId: 'corner-a'
+        position:
+          0: 0.8
+          1: 0.6
+          2: 6.4
+      off-06:
+        visible: true
+        state: 'STAGED'
+        nodeId: 'corner-b'
+        position:
+          0: 1.15
+          1: 0.6
+          2: 12.4
+      off-07:
+        visible: true
+        state: 'STAGED'
+        nodeId: 'corner-b'
+        position:
+          0: 0.45
+          1: 0.6
+          2: 12.4
+      off-08:
+        visible: true
+        state: 'STAGED'
+        nodeId: 'spine'
+        position:
+          0: 6.8
+          1: 0.6
+          2: 6.4
+      off-09:
+        visible: true
+        state: 'STAGED'
+        nodeId: 'spine'
+        position:
+          0: 7.15
+          1: 0.6
+          2: 6.4
+      off-10:
+        visible: true
+        state: 'STAGED'
+        nodeId: 'mouth'
+        position:
+          0: 12.45
+          1: 0.6
+          2: 6.4
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\gameplay-dev\minotaur-scene\scene.browser.test.cjs:149:10)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: peer STOP and iframe reconnect never restart the latched scene
+ok 10 - peer STOP and iframe reconnect never restart the latched scene
+  ---
+  duration_ms: 1769.9344
+  type: 'test'
+  ...
+# Subtest: reduced motion keeps the camera still across authoritative ticks
+ok 11 - reduced motion keeps the camera still across authoritative ticks
+  ---
+  duration_ms: 1274.4875
+  type: 'test'
+  ...
+# Subtest: dispose releases actual resources, removes callbacks and leaves no RAF
+ok 12 - dispose releases actual resources, removes callbacks and leaves no RAF
+  ---
+  duration_ms: 752.6281
+  type: 'test'
+  ...
+# Subtest: late GLB loads after stop are released without restarting
+ok 13 - late GLB loads after stop are released without restarting
+  ---
+  duration_ms: 677.2895
+  type: 'test'
+  ...
+# Subtest: late GLB loads after dispose are released without restarting
+ok 14 - late GLB loads after dispose are released without restarting
+  ---
+  duration_ms: 691.5376
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 13
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 24639.7311

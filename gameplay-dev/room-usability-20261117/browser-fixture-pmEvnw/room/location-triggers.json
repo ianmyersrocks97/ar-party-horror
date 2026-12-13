@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "frameId": "be556d863d5383e2de9117c2c8492b3ec8575b85d84e3db737ea2a88cdf93a3a",
+  "revision": 2,
+  "triggers": [
+    {
+      "id": "2a4ee440-79e5-41c3-929a-b18682779459",
+      "label": "Room game cue",
+      "cooldownMs": 10000,
+      "event": "locationCue",
+      "enabled": true,
+      "kind": "room",
+      "center": [
+        1.7721715607066781,
+        -2.9119815801937254,
+        6.729749832497626
+      ],
+      "radius": 0.5,
+      "exitPadding": 0.1
+    },
+    {
+      "id": "480a9094-2090-4281-af59-cb4edb76262a",
+      "label": "GPS site cue",
+      "cooldownMs": 10000,
+      "event": "locationCue",
+      "enabled": true,
+      "kind": "geo",
+      "latitude": 0,
+      "longitude": 0,
+      "radiusMeters": 50,
+      "exitPaddingMeters": 5,
+      "maxAccuracyMeters": 15
+    }
+  ]
+}

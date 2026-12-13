@@ -1,0 +1,80 @@
+{
+  "benchmark_status": "success",
+  "mode": "analyze",
+  "analyze_dir": "D:\\AR-Party-Horror\\gameplay-dev\\reconstruction-overseer-20261117\\apache-room-12",
+  "output_dir": "D:\\AR-Party-Horror\\gameplay-dev\\reconstruction-overseer-20261117\\apache-benchmark-12",
+  "elapsed_seconds": 0.0,
+  "exit_code": 0,
+  "source_video_hashes": {},
+  "scaleConfidence": null,
+  "tracking": {
+    "readiness": "unqualified"
+  },
+  "physicsReadiness": "unqualified",
+  "identityValid": true,
+  "identity": {
+    "jobId": "384TGS-set-1794944404249-qv3c1dm-job-1794965336949-geometry",
+    "setId": "384TGS-set-1794944404249-qv3c1dm",
+    "revision": 3
+  },
+  "backend": "mapanything-apache",
+  "frameCount": 12,
+  "clipCount": 2,
+  "vertexCount": 1788530,
+  "faceCount": 3539408,
+  "cameraConvention": null,
+  "worldToGlb": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      -1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      -1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "worldToGlbFinite": true,
+  "cameraCount": 12,
+  "finitePoses": 12,
+  "meshVertexCount": 1788530,
+  "meshFaceCount": 3539408,
+  "boundsScene": [
+    [
+      -3.717869281768799,
+      -2.2711493968963623,
+      -2.625127077102661
+    ],
+    [
+      3.6366047859191895,
+      2.446859121322632,
+      3.612075090408325
+    ]
+  ],
+  "boundsSceneFinite": true,
+  "componentCount": 99,
+  "largestComponentFaces": 302866,
+  "largestFaceFraction": 0.08556967718895363,
+  "topologyOnly": true,
+  "warnings": [
+    "AI-estimated geometry; scale/coverage not calibrated",
+    "Physical localization not connected",
+    "Topology-only component stats; not physical room coverage or AR acceptance"
+  ],
+  "poseErrors": []
+}

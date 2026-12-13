@@ -1,0 +1,64 @@
+{
+  "commit": "7ff83304edc7cfbc281e8ab06ee69d9b820bee9c",
+  "plan": [
+    [
+      "engine",
+      [
+        "gameplay-dev/minotaur/engine.test.js",
+        "gameplay-dev/minotaur/hold-protocol.test.js",
+        "gameplay-dev/minotaur/transport.test.js",
+        "gameplay-dev/minotaur/browser-safety.test.js"
+      ],
+      52
+    ],
+    [
+      "scene",
+      [
+        "gameplay-dev/minotaur-scene/bridge.test.cjs",
+        "gameplay-dev/minotaur-scene/scene.browser.test.cjs"
+      ],
+      14
+    ],
+    [
+      "sandbox",
+      [
+        "gameplay-dev/minotaur-scene/sandbox/browser.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/contract.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/http.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/portability.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/storage.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/terra-cycle1.test.cjs"
+      ],
+      21
+    ],
+    [
+      "content",
+      [
+        "gameplay-dev/minotaur-scene/sandbox/content/browser.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/burn-haunt.browser.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/burn-haunt.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/controls.browser.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/dressing/catalog-api.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/dressing/cycle3.browser.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/dressing/dressing.browser.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/dressing/placement-api.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/dressing/scheduler.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.browser.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/http.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/lifecycle.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/professions.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/repair.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/roster-compatibility.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/roster-controls.browser.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/roster-http.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/roster.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/runtime.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/storage.test.cjs",
+        "gameplay-dev/minotaur-scene/sandbox/content/support-items.test.cjs"
+      ],
+      221
+    ]
+  ],
+  "output": "D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\baseline-MCiRgE"
+}

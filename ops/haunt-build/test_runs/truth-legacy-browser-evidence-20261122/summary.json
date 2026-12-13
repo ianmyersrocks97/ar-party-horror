@@ -1,0 +1,68 @@
+{
+  "at": "2026-11-22T04:09:55.262335+00:00",
+  "source": "ops/haunt-build/test_runs/baseline-MCiRgE/prior-evidence",
+  "run": "ops/haunt-build/test_runs/truth-commit-semantic-2kRAcm/result.json",
+  "note": "Generic browser.test.cjs was included by initial filename filter; actual492passed includes463nonbrowser and29legacy browser tests. New captures archived and historical bytes restored from prior sealed backup.",
+  "files": [
+    {
+      "path": "gameplay-dev/content-round2-orchestration-20261118/evidence/terra-cycle2/authoring-1280.png",
+      "originalSha256": "47cfcf5921ebcc78f2d55271d7c52c8f8a8d082b91537319dc87db8bf5c2a7ad",
+      "currentSha256": "d3abb233d57fbb1042af2f98304341e7457ea8d02986096364007c5b9855a5b5",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/content-round2-orchestration-20261118/evidence/terra-cycle2/authoring-390.png",
+      "originalSha256": "0a3887ad094d9c4219006cdb521b122e69adeabf285320aeb98f78ef3c6b259b",
+      "currentSha256": "1f92cee49c18a27d1f11cfc6235b97e3640093b4f7411953ad4a3b8b28b11c21",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/content-round2-orchestration-20261118/evidence/terra-cycle2/authoring-scene-1280.png",
+      "originalSha256": "edb02bfb871c67c40e1465f740138d3360d628adea6fac52518fc715ee0c92c2",
+      "currentSha256": "f01ee6b20f3e8a2e85c70688800d6cf57f40c03db1915863c8e10491727ac38d",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/content-round2-orchestration-20261118/evidence/terra-cycle2/authoring-scene-390.png",
+      "originalSha256": "941896b2fbddc3e3d937e69f1126cb9f41d1e0ab2a24e77148bc47a7b059fd6b",
+      "currentSha256": "a40fa45d4eaa07736cdc91ac445b0054c88d98829634195c4aa37d76e152f1d9",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/content-round2-orchestration-20261118/evidence/terra-cycle2/light-ritual-ash-hall.png",
+      "originalSha256": "12239b5eb2b175c6875d8df2581e46b95ac0dafc83b4710cfc08697e7c9703fc",
+      "currentSha256": "c8f47e0ae86b7a255b9a9147d03377ffcfaf48f9dea61e727eec2839ab138c52",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/content-round2-orchestration-20261118/evidence/terra-cycle2/light-ritual-ritual-reversal.png",
+      "originalSha256": "b0b910f421ac5ac7fa6d26c666eb83f600f597eafb9b985654f94a460528af9c",
+      "currentSha256": "74dc167c387b402c6a22939b942fabf33b4b9b930c5d834efdaaf8a47fe8f7b1",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/content-round2-orchestration-20261118/evidence/terra-cycle2/name-and-wards-ash-hall.png",
+      "originalSha256": "35f93dea2662a20aa5092f3951a78171f85e0efe03bc6a0e0e9304d64ef2cf87",
+      "currentSha256": "f872859900fd95cbcb905b52b0b0258ee755de673f69448249a8daeda1dc7ee3",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/content-round2-orchestration-20261118/evidence/terra-cycle2/name-and-wards-ritual-reversal.png",
+      "originalSha256": "d37bdab8c57ae7f0637bee04d855be7133063045ddde425177874787d5e5d62b",
+      "currentSha256": "467d054dbd2eccbc0e4de09b041db117f2cb64601c9e95626cf46b89b533c7fb",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/content-round2-orchestration-20261118/evidence/terra-cycle2/three-seals-ash-hall.png",
+      "originalSha256": "2b3828f1c1c00621b8cd64ebdaf7d61fc43ba591d825afce22c96786f9f0dc9f",
+      "currentSha256": "52a8d6f57a8f2ffa4172015b8bb44d3ee20bcb0a1c9006197e8913a5f0decf5e",
+      "restored": true
+    },
+    {
+      "path": "gameplay-dev/content-round2-orchestration-20261118/evidence/terra-cycle2/three-seals-ritual-reversal.png",
+      "originalSha256": "e6f76d79f0f7b88973fac619387675582eef615be719987e32942547fe4da20a",
+      "currentSha256": "e983bb42caf3c124339168f7ce62693fd11b2b2ea5ae855db34d4dcee07cb1cc",
+      "restored": true
+    }
+  ]
+}

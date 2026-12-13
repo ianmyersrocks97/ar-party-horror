@@ -1,0 +1,4 @@
+{
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n401 !== 403\n",
+  "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n401 !== 403\n\n    at file:///D:/AR-Party-Horror/gameplay-dev/reconstruction-overseer-20261117/verify-real-flow.mjs:68:10\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"
+}

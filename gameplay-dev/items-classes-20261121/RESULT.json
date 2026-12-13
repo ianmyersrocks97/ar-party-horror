@@ -1,0 +1,110 @@
+{
+  "status": "current-roster fixes verified; full roster awaits missing masters",
+  "scope": "Current content lab roster only: three item types, six professions, six finale objectives, two room frames.",
+  "root": "D:/AR-Party-Horror",
+  "branch": "master",
+  "baseCommit": "4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76",
+  "worker": "Codex Luna, explicitly selected by Ian after DeepSeek retirement",
+  "changes": [
+    "Shared downed-action guards for movement, holds, names, screams, item pickup/drop/use/contact and extra finale actions; connected downed participants retain STOP.",
+    "Positive damage after class reduction interrupts holds in all six finales. Fully absorbed Tattoo/Mortician damage does not interrupt. H7 requires a fresh full simultaneous interval; H9 Ward loss pauses and Banisher damage resets that hold.",
+    "Terminal release no longer changes input watermarks.",
+    "Live class, bag capacity, inventory, ownership, uses, cooldown, Sanity cost and finale-specific item actions are visible. Disabled controls follow participant/lifecycle state while STOP survives author-room failures.",
+    "Active item guidance reads the pinned run layout. Existing timing/cancellation tests now start valid runs before exercising gameplay controls.",
+    "Profession selection waits for the participant join to complete, preventing a delayed join response from silently replacing the chosen profession."
+  ],
+  "verification": {
+    "focusedRuntimeAndHttp": {
+      "passed": 56,
+      "failed": 0
+    },
+    "focusedServedBrowser": {
+      "passed": 3,
+      "failed": 0,
+      "usesActualServedAssets": true
+    },
+    "smoke": "PASS: smoke-final.log; temporary route, save/reload, stale-save and cleanup checks",
+    "fullRegression": "gameplay-dev/overseer-20261120/regression-AkQWd3",
+    "expectedChecks": 277,
+    "sourceManifest": "source-manifest.json",
+    "review": "Root reviewed worker diffs and independently verified fixes. Read-only Luna review found the mutable-author-layout UI issue, which was corrected. Root caught and repaired an undefined UI variable introduced in final candidate edits before accepting browser checks.",
+    "firstIntegratedRegression": {
+      "path": "gameplay-dev/overseer-20261120/regression-FLEnbQ",
+      "passed": 274,
+      "expected": 277,
+      "failed": 3,
+      "cause": "Late join response reset the selected profession before selection was submitted.",
+      "fixed": "Profession selection is disabled until joined; repaired targeted class/item and Investor reload checks pass 3/3."
+    },
+    "repairedClassBrowser": {
+      "passed": 3,
+      "failed": 0
+    },
+    "fullRegressionSummary": {
+      "accepted": true,
+      "passed": 277,
+      "expected": 277,
+      "preservedEvidenceFiles": 44,
+      "preservation": true,
+      "output": "D:\\AR-Party-Horror\\gameplay-dev\\overseer-20261120\\regression-AkQWd3",
+      "limits": [
+        "Chromium desktop and 390px emulation only; no physical phone qualification.",
+        "Historical Windows symlink subcase may report EPERM inside a passing test; junction case remains distinct."
+      ]
+    },
+    "sourceSeals": [
+      {
+        "name": "source",
+        "count": 17,
+        "drift": []
+      },
+      {
+        "name": "protected",
+        "count": 107,
+        "drift": []
+      },
+      {
+        "name": "inputs",
+        "count": 7,
+        "drift": []
+      },
+      {
+        "name": "prior-source-archive",
+        "count": 17,
+        "drift": []
+      },
+      {
+        "name": "previous-expansion-archive",
+        "count": 12,
+        "drift": []
+      },
+      {
+        "name": "prior-continuation-archive",
+        "count": 15,
+        "drift": []
+      },
+      {
+        "name": "expansion",
+        "count": 20,
+        "drift": []
+      }
+    ]
+  },
+  "activation": {
+    "persistentPreview": "http://127.0.0.1:3222/sandbox/content/",
+    "persistentContentHttp": 404,
+    "mapperHttp": 200,
+    "publicApkVersion": 6,
+    "publicReleaseChanged": false,
+    "physicalPhoneTested": false,
+    "note": "Source was exercised through temporary real HTTP servers and Chromium. The existing persistent preview remains stale. A prior automatic approval review rejected the service restart because sandbox approvals are disabled; the agent did not bypass that block. Existing Restart Haunt Preview.cmd is the manual recovery path."
+  },
+  "remaining": [
+    "Locate the complete item and profession-passive master documents requested from Ian; the local source search found 93 D201-D293 rows, 95 base profession identities, and five proposed extra profession identities, not the full roster and effect rules.",
+    "Implement and verify the remaining source-backed roster after those definitions are available.",
+    "Activate the accepted local preview through the existing restart path, then perform physical-phone qualification separately."
+  ],
+  "sourceAudit": "verified-source-roster.json is the verified source inventory. source-audit.md is explicitly marked REJECTED and must not be treated as a complete roster/specification.",
+  "fullUserRequestComplete": false,
+  "verifiedAt": "2026-11-21T21:42:00.223Z"
+}

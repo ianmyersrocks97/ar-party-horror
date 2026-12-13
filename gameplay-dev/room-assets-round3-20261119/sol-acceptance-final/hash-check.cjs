@@ -1,0 +1,7 @@
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const root=path.resolve(__dirname,'../../..'),home=path.dirname(__dirname),seal=path.join(home,'root-cycle2');
+const sha=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+const manifest=JSON.parse(fs.readFileSync(path.join(seal,'source-manifest.json'))),baseline=JSON.parse(fs.readFileSync(path.join(home,'baseline-manifest.json'))),inputs=JSON.parse(fs.readFileSync(path.join(home,'intake-input-hashes.json'))),owned=new Set(manifest.files.map(x=>x.path));
+const source=manifest.files.map(x=>({...x,live:sha(path.join(root,x.path)),snapshot:sha(path.join(seal,'source',x.path))})),protectedFiles=baseline.files.filter(x=>!owned.has(x.path)).map(x=>({...x,live:sha(path.join(root,x.path))})),inputFiles=inputs.map(x=>({...x,live:sha(path.join(home,x.path))}));
+const result={at:new Date().toISOString(),root,source,protectedFiles,inputFiles,passed:source.every(x=>x.live===x.sha256&&x.snapshot===x.sha256)&&protectedFiles.every(x=>x.live===x.sha256)&&inputFiles.every(x=>x.live===x.sha256)};
+const target=path.join(__dirname,process.argv[2]||'hashes-before.json');fs.writeFileSync(target,JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify({at:result.at,source:source.length,protectedFiles:protectedFiles.length,inputs:inputFiles.length,passed:result.passed,target}));if(!result.passed)process.exitCode=1;

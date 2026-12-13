@@ -1,0 +1,36 @@
+{
+  "schema": "haunt-profession-therapist-p009/2",
+  "professionId": "profession-51",
+  "name": "Therapist",
+  "passive": "Talk It Through",
+  "sourceStatus": "USER-LOCKED profession passive source; implementation remains isolated and does not register playable tiers.",
+  "availableTiers": [],
+  "source": {
+    "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+    "line": 801,
+    "masterSha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+    "rowSha256": "b7a26df02242b0a68a781d9f910045808fd31fd4026d78f0dd8857b21139391e",
+    "text": "| Therapist | **Talk It Through** — At the start of each breather, every player in your room recovers +10 Sanity. | **Talk It Through** — +20 Sanity to every player in your room at each breather. | **Talk It Through** — +30 Sanity to every player in your room at each breather, and one Panicked player in your room is calmed (Sanity set to 20) instead of waiting for light or medicine. | A therapist calms people down after a scare — the breather is the therapy session, and the whole room leaves it steadier. |"
+  },
+  "tiers": [
+    {
+      "tier": 1,
+      "sanity": 10,
+      "cadence": "every accepted breather entry",
+      "status": "ISOLATED_PENDING_LIVE_CAMPAIGN_CONSUMER"
+    },
+    {
+      "tier": 2,
+      "sanity": 20,
+      "cadence": "every accepted breather entry",
+      "status": "ISOLATED_PENDING_LIVE_CAMPAIGN_CONSUMER"
+    },
+    {
+      "tier": 3,
+      "sanity": 30,
+      "calmOnePanickedTo": 20,
+      "status": "PENDING_CALM_CONSUMER_AND_COMPOSITION_REVIEW"
+    }
+  ],
+  "integrationLimit": "No public campaign route, R1/R2 reporter, available tier, button, XP or completion proof is added by this module. Root must wire a real accepted campaign transition and typed same-room player roster before T1/T2 are playable."
+}

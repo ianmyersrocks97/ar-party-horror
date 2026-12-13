@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: six class effects and three item effects through UI in minotaur-room-b
+ok 1 - six class effects and three item effects through UI in minotaur-room-b
+  ---
+  duration_ms: 14415.1205
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14796.0525

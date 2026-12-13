@@ -1,0 +1,77 @@
+[
+  {
+    "name": "engine",
+    "startedAt": "2026-11-20T01:30:27.842Z",
+    "finishedAt": "2026-11-20T01:31:28.819Z",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "qualify.cjs"
+    ],
+    "cwd": "D:\\AR-Party-Horror\\gameplay-dev\\minotaur",
+    "exit": 0,
+    "pass": 52,
+    "fail": 0
+  },
+  {
+    "name": "scene",
+    "startedAt": "2026-11-20T01:31:28.821Z",
+    "finishedAt": "2026-11-20T01:31:58.475Z",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "bridge.test.cjs",
+      "scene.browser.test.cjs"
+    ],
+    "cwd": "D:\\AR-Party-Horror\\gameplay-dev\\minotaur-scene",
+    "exit": 0,
+    "pass": 14,
+    "fail": 0
+  },
+  {
+    "name": "prior-sandbox",
+    "startedAt": "2026-11-20T01:31:58.475Z",
+    "finishedAt": "2026-11-20T01:32:33.540Z",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "sandbox/browser.test.cjs",
+      "sandbox/contract.test.cjs",
+      "sandbox/http.test.cjs",
+      "sandbox/portability.test.cjs",
+      "sandbox/storage.test.cjs",
+      "sandbox/terra-cycle1.test.cjs"
+    ],
+    "cwd": "D:\\AR-Party-Horror\\gameplay-dev\\minotaur-scene",
+    "exit": 0,
+    "pass": 21,
+    "fail": 0
+  },
+  {
+    "name": "content",
+    "startedAt": "2026-11-20T01:32:33.541Z",
+    "finishedAt": "2026-11-20T01:37:17.356Z",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "sandbox/content/browser.test.cjs",
+      "sandbox/content/dressing/catalog-api.test.cjs",
+      "sandbox/content/dressing/dressing.browser.test.cjs",
+      "sandbox/content/dressing/placement-api.test.cjs",
+      "sandbox/content/dressing/scheduler.test.cjs",
+      "sandbox/content/http.test.cjs",
+      "sandbox/content/repair.test.cjs",
+      "sandbox/content/runtime.test.cjs",
+      "sandbox/content/storage.test.cjs"
+    ],
+    "cwd": "D:\\AR-Party-Horror\\gameplay-dev\\minotaur-scene",
+    "exit": 0,
+    "pass": 140,
+    "fail": 0
+  }
+]

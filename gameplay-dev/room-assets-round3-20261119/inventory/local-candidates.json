@@ -1,0 +1,449 @@
+{
+  "title": "Prioritized local filename candidates (no automatic mapping)",
+  "policy": "All entries are local Downloads files with Tripo exporter metadata. Role is only the query that selected a filename; it is not a verified association. Confirm visually and with prompt/source records before using. Rights remain unknown.",
+  "candidate_count": 23,
+  "candidates": [
+    {
+      "requested_slice_role": "H6-A/Tomb of Dracula",
+      "filename": "vampire count 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\vampire count 3d model.glb",
+      "stable_id": "sha256:7c404a746cee6aa5b2065271e3e4fbb0dcf3844eb295c3568a64637e35199ddd",
+      "bytes": 175100,
+      "sha256": "7c404a746cee6aa5b2065271e3e4fbb0dcf3844eb295c3568a64637e35199ddd",
+      "generator_metadata": "Tripo",
+      "glb_metadata_name": [
+        "tripo_node_e879d5b0-185b-4649-b9aa-58b96d901db5"
+      ],
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "animation_count": 0,
+      "image_count": 0,
+      "texture_total_pixels": 0,
+      "candidate_status": "filename-only possibility; model not visually inspected; no D/M/haunt association is asserted",
+      "license_status": "unknown; Tripo metadata does not provide usage rights"
+    },
+    {
+      "requested_slice_role": "H6-B/Camazotz",
+      "filename": "vampire bat monster 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\vampire bat monster 3d model.glb",
+      "stable_id": "sha256:cd88fc6c68d1cd3cfc2972c41da17fd2b6c1ea3fe18ea598162a277186aaf421",
+      "bytes": 177308,
+      "sha256": "cd88fc6c68d1cd3cfc2972c41da17fd2b6c1ea3fe18ea598162a277186aaf421",
+      "generator_metadata": "Tripo",
+      "glb_metadata_name": [
+        "tripo_node_26e8dc47-caec-45a7-96f9-9ba1615353b5"
+      ],
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "animation_count": 0,
+      "image_count": 0,
+      "texture_total_pixels": 0,
+      "candidate_status": "filename-only possibility; model not visually inspected; no D/M/haunt association is asserted",
+      "license_status": "unknown; Tripo metadata does not provide usage rights"
+    },
+    {
+      "requested_slice_role": "H6-C/werewolf",
+      "filename": "werewolf 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\werewolf 3d model.glb",
+      "stable_id": "sha256:3d25166a22e6a1200e24f8a278d75167d519fe6162cc3f0ff73ca5383fda9742",
+      "bytes": 171812,
+      "sha256": "3d25166a22e6a1200e24f8a278d75167d519fe6162cc3f0ff73ca5383fda9742",
+      "generator_metadata": "Tripo",
+      "glb_metadata_name": [
+        "tripo_node_125ac3d8-6b22-4703-bc75-152ef803d64b"
+      ],
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "animation_count": 0,
+      "image_count": 0,
+      "texture_total_pixels": 0,
+      "candidate_status": "filename-only possibility; model not visually inspected; no D/M/haunt association is asserted",
+      "license_status": "unknown; Tripo metadata does not provide usage rights"
+    },
+    {
+      "requested_slice_role": "H6-C/werewolf",
+      "filename": "werewolf 3d model (1).glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\werewolf 3d model (1).glb",
+      "stable_id": "sha256:ae79e83a5f18bba7a13aeb2a63c9a5649f59d3ecabc6850a0dd956fcc4c227e6",
+      "bytes": 174168,
+      "sha256": "ae79e83a5f18bba7a13aeb2a63c9a5649f59d3ecabc6850a0dd956fcc4c227e6",
+      "generator_metadata": "Tripo",
+      "glb_metadata_name": [
+        "tripo_node_a7ccb1dc-377f-4748-a777-e7eb00ae1fd5"
+      ],
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "animation_count": 0,
+      "image_count": 0,
+      "texture_total_pixels": 0,
+      "candidate_status": "filename-only possibility; model not visually inspected; no D/M/haunt association is asserted",
+      "license_status": "unknown; Tripo metadata does not provide usage rights"
+    },
+    {
+      "requested_slice_role": "H6-C/werewolf",
+      "filename": "vampire werewolf 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\vampire werewolf 3d model.glb",
+      "stable_id": "sha256:da9ee06075ef3f966b3363ad698483c0c19d303d0033fcd00b1533c6efcfc8b3",
+      "bytes": 171036,
+      "sha256": "da9ee06075ef3f966b3363ad698483c0c19d303d0033fcd00b1533c6efcfc8b3",
+      "generator_metadata": "Tripo",
+      "glb_metadata_name": [
+        "tripo_node_90228f39-820c-414f-aea4-99b9fa47a3d1"
+      ],
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "animation_count": 0,
+      "image_count": 0,
+      "texture_total_pixels": 0,
+      "candidate_status": "filename-only possibility; model not visually inspected; no D/M/haunt association is asserted",
+      "license_status": "unknown; Tripo metadata does not provide usage rights"
+    },
+    {
+      "requested_slice_role": "H7-1/Leviathan",
+      "filename": "giant sea leviathan 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\giant sea leviathan 3d model.glb",
+      "stable_id": "sha256:ef84d665784da352dfc978f74e65ba418f650d5df641a211452f03f5e2a6b067",
+      "bytes": 172224,
+      "sha256": "ef84d665784da352dfc978f74e65ba418f650d5df641a211452f03f5e2a6b067",
+      "generator_metadata": "Tripo",
+      "glb_metadata_name": [
+        "tripo_node_4a5ff9cc-3bdb-4b53-9380-97ad2edeb887"
+      ],
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "animation_count": 0,
+      "image_count": 0,
+      "texture_total_pixels": 0,
+      "candidate_status": "filename-only possibility; model not visually inspected; no D/M/haunt association is asserted",
+      "license_status": "unknown; Tripo metadata does not provide usage rights"
+    },
+    {
+      "requested_slice_role": "H7-1/Leviathan",
+      "filename": "monster leviathan 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\monster leviathan 3d model.glb",
+      "stable_id": "sha256:878437b30fc630489e523dbf45ee3f6f64cc2f170c86e95e8954bc38b47ccd65",
+      "bytes": 180048,
+      "sha256": "878437b30fc630489e523dbf45ee3f6f64cc2f170c86e95e8954bc38b47ccd65",
+      "generator_metadata": "Tripo",
+      "glb_metadata_name": [
+        "tripo_node_8f09f69a-82fd-4967-a734-9a80c9b98dee"
+      ],
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "animation_count": 0,
+      "image_count": 0,
+      "texture_total_pixels": 0,
+      "candidate_status": "filename-only possibility; model not visually inspected; no D/M/haunt association is asserted",
+      "license_status": "unknown; Tripo metadata does not provide usage rights"
+    },
+    {
+      "requested_slice_role": "H7-1/Leviathan",
+      "filename": "deep sea monster 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\deep sea monster 3d model.glb",
+      "stable_id": "sha256:4c4b7403e1d518387bf95807f9b29de78c40c94b1602e2cb846c5c1a94c58e56",
+      "bytes": 177808,
+      "sha256": "4c4b7403e1d518387bf95807f9b29de78c40c94b1602e2cb846c5c1a94c58e56",
+      "generator_metadata": "Tripo",
+      "glb_metadata_name": [
+        "tripo_node_a91e1b5b-9d14-4802-8816-ce39877f6935"
+      ],
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "animation_count": 0,
+      "image_count": 0,
+      "texture_total_pixels": 0,
+      "candidate_status": "filename-only possibility; model not visually inspected; no D/M/haunt association is asserted",
+      "license_status": "unknown; Tripo metadata does not provide usage rights"
+    },
+    {
+      "requested_slice_role": "H7-2/Kraken",
+      "filename": "kraken monster 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\kraken monster 3d model.glb",
+      "stable_id": "sha256:29ef95f8fc80dd5fa113519de4c3b9520e9c9f0a60c65e4d8e91182b99df53da",
+      "bytes": 177400,
+      "sha256": "29ef95f8fc80dd5fa113519de4c3b9520e9c9f0a60c65e4d8e91182b99df53da",
+      "generator_metadata": "Tripo",
+      "glb_metadata_name": [
+        "tripo_node_42322890-ffeb-4429-b147-9aca5b88a8a0"
+      ],
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "animation_count": 0,
+      "image_count": 0,
+      "texture_total_pixels": 0,
+      "candidate_status": "filename-only possibility; model not visually inspected; no D/M/haunt association is asserted",
+      "license_status": "unknown; Tripo metadata does not provide usage rights"
+    },
+    {
+      "requested_slice_role": "H7-2/Kraken",
+      "filename": "stylized+octopus+3d+model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\stylized+octopus+3d+model.glb",
+      "stable_id": "sha256:925dcf84e82fe28cd8579493eda094eb6c3815bdd553112f5dd18b554fbd2032",
+      "bytes": 7969248,
+      "sha256": "925dcf84e82fe28cd8579493eda094eb6c3815bdd553112f5dd18b554fbd2032",
+      "generator_metadata": "Tripo",
+      "glb_metadata_name": [
+        "tripo_node_2dcff518-24cf-459f-98ee-21bca7f2f4f1"
+      ],
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "animation_count": 0,
+      "image_count": 0,
+      "texture_total_pixels": 0,
+      "candidate_status": "filename-only possibility; model not visually inspected; no D/M/haunt association is asserted",
+      "license_status": "unknown; Tripo metadata does not provide usage rights"
+    },
+    {
+      "requested_slice_role": "H7-3/Arachne/spider",
+      "filename": "giant spider monster 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\giant spider monster 3d model.glb",
+      "stable_id": "sha256:82191e55c49f24f4ab210296435ac0e0fed6bf12961857f0a91009e5afefd690",
+      "bytes": 173940,
+      "sha256": "82191e55c49f24f4ab210296435ac0e0fed6bf12961857f0a91009e5afefd690",
+      "generator_metadata": "Tripo",
+      "glb_metadata_name": [
+        "tripo_node_a6983e56-71cf-4d2e-b23c-140c622d3c98"
+      ],
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "animation_count": 0,
+      "image_count": 0,
+      "texture_total_pixels": 0,
+      "candidate_status": "filename-only possibility; model not visually inspected; no D/M/haunt association is asserted",
+      "license_status": "unknown; Tripo metadata does not provide usage rights"
+    },
+    {
+      "requested_slice_role": "H7-3/Arachne/spider",
+      "filename": "spider drone 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\spider drone 3d model.glb",
+      "stable_id": "sha256:0729e9667d92ae070e37f768f94f188cfcbb3ddccaf2d9d1652c04ea61f6e7c8",
+      "bytes": 167720,
+      "sha256": "0729e9667d92ae070e37f768f94f188cfcbb3ddccaf2d9d1652c04ea61f6e7c8",
+      "generator_metadata": "Tripo",
+      "glb_metadata_name": [
+        "tripo_node_3dd8f92c-ecb8-4885-be0f-b7251de08c3e"
+      ],
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "animation_count": 0,
+      "image_count": 0,
+      "texture_total_pixels": 0,
+      "candidate_status": "filename-only possibility; model not visually inspected; no D/M/haunt association is asserted",
+      "license_status": "unknown; Tripo metadata does not provide usage rights"
+    },
+    {
+      "requested_slice_role": "H9-1/dark wizard",
+      "filename": "dark wizard 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\dark wizard 3d model.glb",
+      "stable_id": "sha256:3fe08021fa11a4cb8a600c7514da4a67e7d02ce560edff1f6a40e6a4bce1244e",
+      "bytes": 168132,
+      "sha256": "3fe08021fa11a4cb8a600c7514da4a67e7d02ce560edff1f6a40e6a4bce1244e",
+      "generator_metadata": "Tripo",
+      "glb_metadata_name": [
+        "tripo_node_df0681ac-f79a-4889-bb29-49b9f0f38a65"
+      ],
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "animation_count": 0,
+      "image_count": 0,
+      "texture_total_pixels": 0,
+      "candidate_status": "filename-only possibility; model not visually inspected; no D/M/haunt association is asserted",
+      "license_status": "unknown; Tripo metadata does not provide usage rights"
+    },
+    {
+      "requested_slice_role": "H9-1/dark wizard",
+      "filename": "fantasy wizard 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\fantasy wizard 3d model.glb",
+      "stable_id": "sha256:772f9fa0696a90761528f0bf731e0573cf920e0d66ba62cad5fe8a026a17ba74",
+      "bytes": 175180,
+      "sha256": "772f9fa0696a90761528f0bf731e0573cf920e0d66ba62cad5fe8a026a17ba74",
+      "generator_metadata": "Tripo",
+      "glb_metadata_name": [
+        "tripo_node_54261cad-c098-4391-b53f-c261cc9fa4e6"
+      ],
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "animation_count": 0,
+      "image_count": 0,
+      "texture_total_pixels": 0,
+      "candidate_status": "filename-only possibility; model not visually inspected; no D/M/haunt association is asserted",
+      "license_status": "unknown; Tripo metadata does not provide usage rights"
+    },
+    {
+      "requested_slice_role": "H9-2/Sidhe",
+      "filename": "fairy 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\fairy 3d model.glb",
+      "stable_id": "sha256:03ed09aa020c6485443b48ca289c8fc099525396530d020f25ac1cc3c724f853",
+      "bytes": 171480,
+      "sha256": "03ed09aa020c6485443b48ca289c8fc099525396530d020f25ac1cc3c724f853",
+      "generator_metadata": "Tripo",
+      "glb_metadata_name": [
+        "tripo_node_a78ddefc-fc21-461f-990b-b54e7c009a2b"
+      ],
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "animation_count": 0,
+      "image_count": 0,
+      "texture_total_pixels": 0,
+      "candidate_status": "filename-only possibility; model not visually inspected; no D/M/haunt association is asserted",
+      "license_status": "unknown; Tripo metadata does not provide usage rights"
+    },
+    {
+      "requested_slice_role": "H9-3/Bridge Troll",
+      "filename": "troll monster 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\troll monster 3d model.glb",
+      "stable_id": "sha256:dcbc27cb27c0351bbc6226f2d613a668d3f445d3d297152080f0933f758fdc36",
+      "bytes": 178280,
+      "sha256": "dcbc27cb27c0351bbc6226f2d613a668d3f445d3d297152080f0933f758fdc36",
+      "generator_metadata": "Tripo",
+      "glb_metadata_name": [
+        "tripo_node_bd5a019a-bd8f-438f-ab73-199583887089"
+      ],
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "animation_count": 0,
+      "image_count": 0,
+      "texture_total_pixels": 0,
+      "candidate_status": "filename-only possibility; model not visually inspected; no D/M/haunt association is asserted",
+      "license_status": "unknown; Tripo metadata does not provide usage rights"
+    },
+    {
+      "requested_slice_role": "H9 related mirror prop (unassigned)",
+      "filename": "anchor mirror 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\anchor mirror 3d model.glb",
+      "stable_id": "sha256:55746e61f23773b750916af20b291f681cf5a244ad3044b3037c7f0621ac891c",
+      "bytes": 170868,
+      "sha256": "55746e61f23773b750916af20b291f681cf5a244ad3044b3037c7f0621ac891c",
+      "generator_metadata": "Tripo",
+      "glb_metadata_name": [
+        "tripo_node_e7516432-7be8-462e-a060-880dc41f41f5"
+      ],
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "animation_count": 0,
+      "image_count": 0,
+      "texture_total_pixels": 0,
+      "candidate_status": "filename-only possibility; model not visually inspected; no D/M/haunt association is asserted",
+      "license_status": "unknown; Tripo metadata does not provide usage rights"
+    },
+    {
+      "requested_slice_role": "H9 related mirror prop (unassigned)",
+      "filename": "mirror shard 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\mirror shard 3d model.glb",
+      "stable_id": "sha256:42e9ab8fe85d23272aff4a253de32340a78f830550f080afab5fd6985c5c258e",
+      "bytes": 166644,
+      "sha256": "42e9ab8fe85d23272aff4a253de32340a78f830550f080afab5fd6985c5c258e",
+      "generator_metadata": "Tripo",
+      "glb_metadata_name": [
+        "tripo_node_2c5f4c5d-571c-4c29-ab15-0a5914032c66"
+      ],
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "animation_count": 0,
+      "image_count": 0,
+      "texture_total_pixels": 0,
+      "candidate_status": "filename-only possibility; model not visually inspected; no D/M/haunt association is asserted",
+      "license_status": "unknown; Tripo metadata does not provide usage rights"
+    },
+    {
+      "requested_slice_role": "D209 brick",
+      "filename": "brick wall 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\brick wall 3d model.glb",
+      "stable_id": "sha256:79bdd0b70ddecb92c675b677933fed9fca1501ef8ed0ca75131f4b2c979a42e8",
+      "bytes": 172764,
+      "sha256": "79bdd0b70ddecb92c675b677933fed9fca1501ef8ed0ca75131f4b2c979a42e8",
+      "generator_metadata": "Tripo",
+      "glb_metadata_name": [
+        "tripo_node_ec8dbea7-fd9a-4528-88b6-236660a8411f"
+      ],
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "animation_count": 0,
+      "image_count": 0,
+      "texture_total_pixels": 0,
+      "candidate_status": "filename-only possibility; model not visually inspected; no D/M/haunt association is asserted",
+      "license_status": "unknown; Tripo metadata does not provide usage rights"
+    },
+    {
+      "requested_slice_role": "D209 brick",
+      "filename": "brick wall 3d model (1).glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\brick wall 3d model (1).glb",
+      "stable_id": "sha256:6f193d88e01be22a9440bc1221772d5d3427ee17d200091fbadcfecc12620585",
+      "bytes": 169688,
+      "sha256": "6f193d88e01be22a9440bc1221772d5d3427ee17d200091fbadcfecc12620585",
+      "generator_metadata": "Tripo",
+      "glb_metadata_name": [
+        "tripo_node_89fdf655-8e4e-44f0-b65d-4ebbca62dd0b"
+      ],
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "animation_count": 0,
+      "image_count": 0,
+      "texture_total_pixels": 0,
+      "candidate_status": "filename-only possibility; model not visually inspected; no D/M/haunt association is asserted",
+      "license_status": "unknown; Tripo metadata does not provide usage rights"
+    },
+    {
+      "requested_slice_role": "D209 brick",
+      "filename": "green+lattice+brick+3d+model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\green+lattice+brick+3d+model.glb",
+      "stable_id": "sha256:3fc5db3c32da2c00a587cda671b97e81ebd2e78c4a3fa3a20f172f5173a29138",
+      "bytes": 59406000,
+      "sha256": "3fc5db3c32da2c00a587cda671b97e81ebd2e78c4a3fa3a20f172f5173a29138",
+      "generator_metadata": "Tripo",
+      "glb_metadata_name": [
+        "tripo_node_1a03b74a-96e8-4756-9ae7-0119e32ca418"
+      ],
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "animation_count": 0,
+      "image_count": 3,
+      "texture_total_pixels": 0,
+      "candidate_status": "filename-only possibility; model not visually inspected; no D/M/haunt association is asserted",
+      "license_status": "unknown; Tripo metadata does not provide usage rights"
+    },
+    {
+      "requested_slice_role": "D270 Garlic Braid",
+      "filename": "braided bread 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\braided bread 3d model.glb",
+      "stable_id": "sha256:fc8f1b527757e7055c523b2af5d27b0145b9eac56573845a8ab48826df6f2fc4",
+      "bytes": 170632,
+      "sha256": "fc8f1b527757e7055c523b2af5d27b0145b9eac56573845a8ab48826df6f2fc4",
+      "generator_metadata": "Tripo",
+      "glb_metadata_name": [
+        "tripo_node_3ade92c7-0f90-41c2-a581-ef7a62a751da"
+      ],
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "animation_count": 0,
+      "image_count": 0,
+      "texture_total_pixels": 0,
+      "candidate_status": "filename-only possibility; model not visually inspected; no D/M/haunt association is asserted",
+      "license_status": "unknown; Tripo metadata does not provide usage rights"
+    },
+    {
+      "requested_slice_role": "D279 Salt Circle",
+      "filename": "salt bag 3d model.glb",
+      "path": "C:\\Users\\ianmy\\Downloads\\salt bag 3d model.glb",
+      "stable_id": "sha256:9dc504ee32d6acb7e7b490f6874d58787f50a8f6364e81bd796655aa29728399",
+      "bytes": 178224,
+      "sha256": "9dc504ee32d6acb7e7b490f6874d58787f50a8f6364e81bd796655aa29728399",
+      "generator_metadata": "Tripo",
+      "glb_metadata_name": [
+        "tripo_node_30868102-731c-49d5-a715-1f177439d1d8"
+      ],
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "animation_count": 0,
+      "image_count": 0,
+      "texture_total_pixels": 0,
+      "candidate_status": "filename-only possibility; model not visually inspected; no D/M/haunt association is asserted",
+      "license_status": "unknown; Tripo metadata does not provide usage rights"
+    }
+  ],
+  "not_found_by_literal_filename": {
+    "D270 Garlic Braid": "No filename containing garlic; braided bread is a false-positive candidate only, not a match.",
+    "D279 Salt Circle": "No filename containing salt circle; a salt bag exists but is a different object name.",
+    "Broken mirror": "No exact filename found; anchor mirror and mirror shard are non-exact filename hints."
+  }
+}

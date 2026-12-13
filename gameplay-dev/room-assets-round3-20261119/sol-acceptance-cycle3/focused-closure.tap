@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: same-page reload refreshes Author room without changing the retained Active run
+ok 1 - same-page reload refreshes Author room without changing the retained Active run
+  ---
+  duration_ms: 3297.5609
+  type: 'test'
+  ...
+# Subtest: long Downloads identity wraps at 390px and every author action remains clickable
+ok 2 - long Downloads identity wraps at 390px and every author action remains clickable
+  ---
+  duration_ms: 4994.8008
+  type: 'test'
+  ...
+# Subtest: obsolete success room reload cannot replace a newer room
+ok 3 - obsolete success room reload cannot replace a newer room
+  ---
+  duration_ms: 1273.7787
+  type: 'test'
+  ...
+# Subtest: obsolete error room reload cannot replace a newer room
+ok 4 - obsolete error room reload cannot replace a newer room
+  ---
+  duration_ms: 1384.5066
+  type: 'test'
+  ...
+# Subtest: an edit made during held reload is not discarded by the late response
+ok 5 - an edit made during held reload is not discarded by the late response
+  ---
+  duration_ms: 1310.5104
+  type: 'test'
+  ...
+# Subtest: reload commits current Author dressing even when item intake fails and STOP works
+ok 6 - reload commits current Author dressing even when item intake fails and STOP works
+  ---
+  duration_ms: 2620.687
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15340.5254

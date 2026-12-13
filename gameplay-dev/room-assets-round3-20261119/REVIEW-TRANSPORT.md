@@ -1,0 +1,11 @@
+# Review transport diagnosis
+
+2026-11-19: Grok 4.7 source-access health check was cancelled after approximately eleven minutes without tool output. T3 activity confirms full-access mode, zero pending approval requests, parent project D:/, and one interrupted command (`Get-Location`). There was no completed repository read and no review verdict. Task id: node:delegated-task:command%3Amcp%3A69aaabfc-1355-4eff-935e-40a35bdb68d7%3Adelegate-task%3Ab178c501-dcda-4890-b764-f330bd6ba331.
+
+This diagnoses the observed boundary as unproductive child command execution, not a demonstrated model outage or approval request. Do not claim a more specific launcher root cause without evidence. Native Luna/Sol and parent command execution work against D:/AR-Party-Horror.
+
+For the actual frozen review, the same configured Grok 4.7 can receive the complete bounded source, actual diff, original requirements and executed test output directly in its task text, with hashes and provenance. This changes evidence transport, not provider or reviewer. No tool execution is required by the supplied orchestration's reviewer role: it must inspect actual source/diff/requirements/executed evidence; parent and coder execute tests. Grok must explicitly state it did not independently run tests, and return BLOCKED if the supplied packet is incomplete. Do not substitute summaries for full review inputs. Source remains sealed throughout review.
+
+The failed health check is not an acceptance gate PASS. Actual review remains pending.
+
+Actual first-review dispatch: source sealed under `luna-sealed/` with 15 files, 107 protected matches and seven pinned input matches. Complete review text exceeded T3's 120,000-character message limit; the rejected oversized send created no run. The identical packet was sent in five ordered parts (each at most 115,000 source characters plus wrapper), using fresh context for part one and queued continuations for the remaining parts. The reviewer is explicitly instructed to retain parts one through four and issue a verdict only after the final part. This is still the same configured Grok 4.7 provider and role, with no command execution claim. Runs 2 through 6 are the ordered packet transport; run 6 is the final review request. All five source failures and missing RA evidence are included. No source edits are allowed during review.

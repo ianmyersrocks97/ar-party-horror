@@ -1,0 +1,88 @@
+{
+  "name": "PC Test Guest",
+  "host": "http://192.168.0.7:3000",
+  "connected": true,
+  "joined": false,
+  "ready": false,
+  "room": null,
+  "phase": null,
+  "players": [],
+  "anchorTypes": [],
+  "anchorVersion": 0,
+  "autoJoin": false,
+  "expectedPhoneName": "ian",
+  "status": "PC guest left. Re-arm for a new room.",
+  "startedAt": "2026-11-16T21:11:07.376Z",
+  "lastHeartbeat": "2026-11-16T21:22:22.663Z",
+  "allStop": null,
+  "physicalARPlayer": false,
+  "events": [
+    {
+      "at": "2026-11-16T21:22:30.753Z",
+      "event": "left"
+    },
+    {
+      "at": "2026-11-16T21:17:28.101Z",
+      "event": "room_state",
+      "phase": "ended",
+      "players": 1
+    },
+    {
+      "at": "2026-11-16T21:17:15.864Z",
+      "event": "phase_changed",
+      "from": "scan",
+      "to": "ended"
+    },
+    {
+      "at": "2026-11-16T21:17:15.863Z",
+      "event": "all_stop",
+      "receivedAt": "2026-11-16T21:17:15.863Z",
+      "reason": "Player pressed ALL STOP",
+      "triggeredBy": "1a6cc51f-035b-4549-a9bc-7de86edfb81e"
+    },
+    {
+      "at": "2026-11-16T21:13:31.323Z",
+      "event": "room_state",
+      "phase": "scan",
+      "players": 2
+    },
+    {
+      "at": "2026-11-16T21:13:31.323Z",
+      "event": "phase_changed",
+      "from": "lobby",
+      "to": "scan"
+    },
+    {
+      "at": "2026-11-16T21:13:31.321Z",
+      "event": "ready_update",
+      "ready": true,
+      "allReady": true
+    },
+    {
+      "at": "2026-11-16T21:13:31.320Z",
+      "event": "room_state",
+      "phase": "lobby",
+      "players": 2
+    },
+    {
+      "at": "2026-11-16T21:13:31.319Z",
+      "event": "joined",
+      "room": "TDK668",
+      "players": 2
+    },
+    {
+      "at": "2026-11-16T21:13:31.318Z",
+      "event": "join_sent",
+      "room": "TDK668"
+    },
+    {
+      "at": "2026-11-16T21:11:07.421Z",
+      "event": "connected"
+    },
+    {
+      "at": "2026-11-16T21:11:07.389Z",
+      "event": "pc_player_opened",
+      "url": "http://127.0.0.1:3220"
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+[
+  {
+    "name": "upstream-control",
+    "kind": 1313821514,
+    "meshBinaryUnchanged": true,
+    "meshBinarySha256": "394dc2ff6c7dfdaa95b8c40446fbe63646a20991b4b8aba26738ceb751b3b819",
+    "originalMaterials": null,
+    "patchedMaterials": [
+      {
+        "name": "Captured room surfaces",
+        "doubleSided": true,
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 1
+        },
+        "extensions": {
+          "KHR_materials_unlit": {}
+        }
+      }
+    ],
+    "originalAttributes": {
+      "POSITION": 1,
+      "COLOR_0": 2
+    }
+  },
+  {
+    "name": "upstream-control",
+    "kind": 1313821514,
+    "meshBinaryUnchanged": true,
+    "meshBinarySha256": "590f88d4ba022d46dcb664b68553a58e13e8be89f3c090cf69fa8b707608e85e",
+    "originalMaterials": [
+      {
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 0
+        }
+      }
+    ],
+    "patchedMaterials": [
+      {
+        "name": "Captured room surfaces",
+        "doubleSided": true,
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 1
+        },
+        "extensions": {
+          "KHR_materials_unlit": {}
+        }
+      }
+    ],
+    "originalAttributes": {
+      "POSITION": 0,
+      "COLOR_0": 1
+    }
+  },
+  {
+    "name": "upstream-clip1-shared-camera",
+    "kind": 1313821514,
+    "meshBinaryUnchanged": true,
+    "meshBinarySha256": "6eb5644de286c60dcfdf89d8750ca1824760f6006d09ac480157d882c99fe539",
+    "originalMaterials": null,
+    "patchedMaterials": [
+      {
+        "name": "Captured room surfaces",
+        "doubleSided": true,
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 1
+        },
+        "extensions": {
+          "KHR_materials_unlit": {}
+        }
+      }
+    ],
+    "originalAttributes": {
+      "POSITION": 1,
+      "COLOR_0": 2
+    }
+  },
+  {
+    "name": "upstream-clip1-shared-camera",
+    "kind": 1313821514,
+    "meshBinaryUnchanged": true,
+    "meshBinarySha256": "8a219c2375ad55a9b226a76ec747b8085ef5cf405d2d205dbb728d3925f674d0",
+    "originalMaterials": [
+      {
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 0
+        }
+      }
+    ],
+    "patchedMaterials": [
+      {
+        "name": "Captured room surfaces",
+        "doubleSided": true,
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 1
+        },
+        "extensions": {
+          "KHR_materials_unlit": {}
+        }
+      }
+    ],
+    "originalAttributes": {
+      "POSITION": 0,
+      "COLOR_0": 1
+    }
+  }
+]

@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: both approved metric layouts validate with fixture graph and immutable meter frame
+ok 1 - both approved metric layouts validate with fixture graph and immutable meter frame
+  ---
+  duration_ms: 3.1358
+  type: 'test'
+  ...
+# Subtest: placement resolver returns copied points or explicit frame and role diagnostics
+ok 2 - placement resolver returns copied points or explicit frame and role diagnostics
+  ---
+  duration_ms: 0.37
+  type: 'test'
+  ...
+# Subtest: finite geometry queries cover bounds, segment collision, and line of sight
+ok 3 - finite geometry queries cover bounds, segment collision, and line of sight
+  ---
+  duration_ms: 0.2675
+  type: 'test'
+  ...
+# Subtest: validation rejects incompatible frame, role duplicates, unsafe numbers, and forged geometry
+ok 4 - validation rejects incompatible frame, role duplicates, unsafe numbers, and forged geometry
+  ---
+  duration_ms: 1.9871
+  type: 'test'
+  ...
+# Subtest: actor clearance rejects colliding anchors and blocked walkable routes
+ok 5 - actor clearance rejects colliding anchors and blocked walkable routes
+  ---
+  duration_ms: 0.5584
+  type: 'test'
+  ...
+# Subtest: same fixture roles and edges resolve in two separately authored arrangements
+ok 6 - same fixture roles and edges resolve in two separately authored arrangements
+  ---
+  duration_ms: 3.3901
+  type: 'test'
+  ...
+# Subtest: source fixture keeps two-offering R1 target and three-second witnessed channel
+ok 7 - source fixture keeps two-offering R1 target and three-second witnessed channel
+  ---
+  duration_ms: 0.1416
+  type: 'test'
+  ...
+# Subtest: atomic layout save, reload, optimistic conflict, and failed-save preservation
+ok 8 - atomic layout save, reload, optimistic conflict, and failed-save preservation
+  ---
+  duration_ms: 11.1793
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 244.2436

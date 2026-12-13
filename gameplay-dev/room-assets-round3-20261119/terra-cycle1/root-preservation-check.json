@@ -1,0 +1,28 @@
+﻿{
+    "at":  "2026-11-20T01:40:04.3645159Z",
+    "oldLunaSnapshotFiles":  15,
+    "oldLunaSnapshotDrift":  [
+
+                             ],
+    "changedFromLuna":  [
+                            "gameplay-dev/minotaur-scene/sandbox/content/app.mjs",
+                            "gameplay-dev/minotaur-scene/sandbox/content/dressing/budget.mjs",
+                            "gameplay-dev/minotaur-scene/sandbox/content/dressing/catalog-api.test.cjs",
+                            "gameplay-dev/minotaur-scene/sandbox/content/dressing/client.mjs",
+                            "gameplay-dev/minotaur-scene/sandbox/content/dressing/dressing.browser.test.cjs",
+                            "gameplay-dev/minotaur-scene/sandbox/content/dressing/placement-api.test.cjs",
+                            "gameplay-dev/minotaur-scene/sandbox/content/dressing/scheduler.test.cjs",
+                            "gameplay-dev/minotaur-scene/sandbox/content/dressing/storage.cjs",
+                            "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs",
+                            "gameplay-dev/minotaur-scene/sandbox/content/style.css"
+                        ],
+    "unexpectedSourceChanges":  [
+
+                                ],
+    "postFullGateHashChanges":  [
+                                    "gameplay-dev/minotaur-scene/sandbox/content/dressing/dressing.browser.test.cjs"
+                                ],
+    "reportSha256":  "f50fad94223cc9984cc08676b8a6f39eb2080795a3c42596f81ce8812e71f824",
+    "reportBytes":  10684,
+    "passed":  true
+}

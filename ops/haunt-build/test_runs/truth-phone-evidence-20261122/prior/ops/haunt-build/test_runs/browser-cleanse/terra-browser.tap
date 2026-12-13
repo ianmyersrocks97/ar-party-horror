@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: cleanse effects through phone controls: minotaur-room-a
+ok 1 - cleanse effects through phone controls: minotaur-room-a
+  ---
+  duration_ms: 5656.4689
+  type: 'test'
+  ...
+# Subtest: cleanse effects through phone controls: minotaur-room-b
+ok 2 - cleanse effects through phone controls: minotaur-room-b
+  ---
+  duration_ms: 5654.2394
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11657.0825

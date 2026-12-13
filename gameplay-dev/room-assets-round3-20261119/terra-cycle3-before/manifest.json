@@ -1,0 +1,107 @@
+﻿[
+    {
+        "path":  "dressing-evidence/actual-browser-bounds-ash-hall.json",
+        "bytes":  10205,
+        "sha256":  "abd261ee24c6d59a6ca01808f68b2e0aeeb1fef5c104cf9cdbed5221fa83f835"
+    },
+    {
+        "path":  "dressing-evidence/actual-browser-bounds-ritual-reversal.json",
+        "bytes":  10216,
+        "sha256":  "24a33afca97ebbeb1ce8d839373741ccf7380085f1f16913cc9786027576b52d"
+    },
+    {
+        "path":  "dressing-evidence/author-ash-hall.png",
+        "bytes":  208635,
+        "sha256":  "aa2e6f5303648185772a182cd712268a6e1eb97f300b302d4fedf6d88ea1fb47"
+    },
+    {
+        "path":  "dressing-evidence/author-panel-390-ash-hall.png",
+        "bytes":  49473,
+        "sha256":  "50ff16a1b61982876bfc52c6e7359904777c7e73d3093bc9e82aad4a9fec2f73"
+    },
+    {
+        "path":  "dressing-evidence/author-panel-390-ritual-reversal.png",
+        "bytes":  48754,
+        "sha256":  "a381a69e2967bed88b36337314743adc281b1bb74cc5f6a96b5e0402d4b528b8"
+    },
+    {
+        "path":  "dressing-evidence/author-panel-actions-390-ash-hall.png",
+        "bytes":  37288,
+        "sha256":  "316ee04e858e95961761866f01b8e23ca3a9fcc4e88eeb7e32b06e414cc172f6"
+    },
+    {
+        "path":  "dressing-evidence/author-panel-actions-390-ritual-reversal.png",
+        "bytes":  37236,
+        "sha256":  "c68b9f893fd82d9ebc0e88283822be531683db7e423a1da715a06b21177a4721"
+    },
+    {
+        "path":  "dressing-evidence/author-panel-top-390-ash-hall.png",
+        "bytes":  40191,
+        "sha256":  "b7baa9cfb92e2b23b4e4a3fb918ae1f8edae0e39b3ef9484062d1f8d26c08287"
+    },
+    {
+        "path":  "dressing-evidence/author-panel-top-390-ritual-reversal.png",
+        "bytes":  40495,
+        "sha256":  "26086a26427019b5f8d41a07ac037f864cafc1f9538a3d1baa7b3b436f1a08d8"
+    },
+    {
+        "path":  "dressing-evidence/author-ritual-reversal.png",
+        "bytes":  208664,
+        "sha256":  "9aee2cfad293bf674268c677674776087ca5905451aee7b574958ab8e2d7cb2a"
+    },
+    {
+        "path":  "dressing-evidence/dim-grounding-ash-hall.png",
+        "bytes":  21832,
+        "sha256":  "ee38dc65ca08b3b44165a9af76b7295c23ef52012534e31aecfeb97d9963a1a3"
+    },
+    {
+        "path":  "dressing-evidence/implementation-report.md",
+        "bytes":  7836,
+        "sha256":  "06f8cd3be717a7b865dc78053d73b0162a50b7208d893f13671bd79ed50c38b1"
+    },
+    {
+        "path":  "dressing-evidence/invalid-diagnostic-390-ash-hall.png",
+        "bytes":  37478,
+        "sha256":  "56dbbce51f200f2c0494329a9a8a7f1a95e48f3a12cb7623329e812a1244df96"
+    },
+    {
+        "path":  "dressing-evidence/invalid-route-ash-hall.png",
+        "bytes":  26031,
+        "sha256":  "5ac3528fe671586ae8908e4977180c4e6ee015463cc2346d55ccf7a8b519b84b"
+    },
+    {
+        "path":  "dressing-evidence/scene-ash-hall.png",
+        "bytes":  31413,
+        "sha256":  "80702e60835cb542a2c8d86973cca8f2c5c36b7910fc4d9697dd1c3785c9c255"
+    },
+    {
+        "path":  "dressing-evidence/scene-ritual-reversal.png",
+        "bytes":  32992,
+        "sha256":  "4be5ccd29255c375b1d331f20442a8a37394cfb37922a418dfe3a1fc5293ae7f"
+    },
+    {
+        "path":  "dressing-evidence/textured-downloads-prop.png",
+        "bytes":  32457,
+        "sha256":  "bfaaa5c91514f62fad4ab3829800daf69a874a635631eb540abbde32a1b266db"
+    },
+    {
+        "path":  "dressing-evidence/catalog-api/coverage.md",
+        "bytes":  1328,
+        "sha256":  "d8d7428eb44bc0ec94b557e30653795162804a7b0d553a086f915911cc069223"
+    },
+    {
+        "path":  "dressing-evidence/catalog-api/run.tap.txt",
+        "bytes":  1248,
+        "sha256":  "cb9e7fd7ca0f68323a023ba3c2af6f610a8f5e4120b4b86a131385bf7b77b479"
+    },
+    {
+        "path":  "dressing-evidence/placement-api/coverage.md",
+        "bytes":  1577,
+        "sha256":  "32c9a4006c29d868c735e64a33ef863e77800466ea498f766f36e2e9c6ffb0e9"
+    },
+    {
+        "path":  "dressing-evidence/placement-api/run.tap.txt",
+        "bytes":  2312,
+        "sha256":  "f07a5f511ae640f01cbd59946537dc15666c42ccf2fa57112b06a660947eaf39"
+    }
+]

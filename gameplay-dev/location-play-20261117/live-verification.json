@@ -1,0 +1,33 @@
+{
+  "mapper": {
+    "status": 200
+  },
+  "house": {
+    "status": 200
+  },
+  "locationAsset": {
+    "status": 200
+  },
+  "publicRelease": {
+    "status": 200,
+    "versionCode": 5
+  },
+  "lanApk": {
+    "status": 200,
+    "bytes": 74488985,
+    "sha256": "4a23f8d0d4a1d7487b72cb3ac4a83462d9cd62aa811e881daf7656c073351bab",
+    "contentType": "application/vnd.android.package-archive"
+  },
+  "submittedRoom": {
+    "jobId": "384TGS-set-1794944404249-qv3c1dm-job-1794944518658-4y4y7ky",
+    "status": "reconstruction_preview",
+    "revision": 1,
+    "frameId": "8d80ff045e1e3d73ea3bd8beb99254a25145947c26603f07af4a5d184e41fc96",
+    "gaussianCount": 642176,
+    "objects": 11
+  },
+  "runtime": {
+    "pid": 50896,
+    "port": "61469"
+  }
+}

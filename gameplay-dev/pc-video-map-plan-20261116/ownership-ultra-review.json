@@ -1,0 +1,23 @@
+{
+  "scratch": "C:\\Users\\ianmy\\AppData\\Local\\Temp\\haunt-ownership-ultra-SnI0OX",
+  "firstProcessExit": 0,
+  "lastGuestRetainsDesktop": true,
+  "legacyLastLeaves": true,
+  "secondProcessExit": 0,
+  "restart": {
+    "reloaded": true,
+    "controllerSame": true,
+    "hostKind": "desktop",
+    "oldPhonePlayers": 0,
+    "staleSqlPlayers": 0,
+    "oldTokenRejected": true,
+    "controllerAuthenticates": true,
+    "createdAtPreserved": true,
+    "mapVersion": 3,
+    "guestCanJoin": true,
+    "guestIsHost": false,
+    "endedPreserved": true
+  },
+  "oldSchemaStarts": false,
+  "oldSchemaError": "\r\nD:\\AR-Party-Horror\\host\\node_modules\\better-sqlite3\\lib\\methods\\wrappers.js:5\r\n\treturn this[cppdb].prepare(sql, this, false);\r\n\t                   ^\r\nSqliteError: no such column: r.host_kind\r\n    at Database.prepare (D:\\AR-Party-Horror\\host\\node_modules\\better-sqlite3\\lib\\methods\\wrappers.js:5:21)\r\n    at clearStalePlayersForDesktopRooms (file:///D:/AR-Party-Horror/host/.qa/ownership-ultra/dist/database.js:226:8)\r\n    at hydrateSavedDesktopRooms (file:///D:/AR-Party-Horror/host/.qa/ownership-ultra/dist/rooms.js:68:5)\r\n    at file:///D:/AR-Party-Horror/host/.qa/ownership-ultra/dist/rooms.js:88:1\r\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\r\n    at async node:internal/modules/esm/loader:643:26\r\n    at async file:///C:/Users/ianmy/AppData/Local/Temp/haunt-old-schema-l"
+}

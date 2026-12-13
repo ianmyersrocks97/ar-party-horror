@@ -1,0 +1,45 @@
+﻿{
+    "section":  "room-assets-round3-20261119",
+    "repository":  "D:/AR-Party-Horror",
+    "branch":  "master",
+    "baseCommit":  "4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76",
+    "interfaceVersion":  "haunt-room-dressing/1",
+    "baseline":  {
+                     "status":  "PASS",
+                     "tests":  170,
+                     "evidence":  "baseline-tests/results.json"
+                 },
+    "sourceAssetPreflight":  {
+                                 "status":  "PASS",
+                                 "glbs":  646,
+                                 "failed":  0,
+                                 "evidence":  "library-preflight.json"
+                             },
+    "catalog":  {
+                    "originalGlb":  8,
+                    "downloadsGlb":  638,
+                    "requiresObjConversion":  1
+                },
+    "solSpecification":  "APPROVED with CONTRACT, RECOVERY-AMENDMENT, TEST-OWNERSHIP and SOL-REVIEW1-CLARIFICATIONS.md; protected inputs unchanged",
+    "lunaImplementation":  "FROZEN luna-sealed: 182 passed, 5 failed; no promotion",
+    "grokReview":  "PASS complete actual Grok4.7 review: grok-review-terra-cycle3-complete/report.md17258bytes SHA9d05ff0b9bc90f213304888fbb53224fc3436fff09de74676f6dedede7976f08. Root read complete report, full16handwritten+1345linepatch coverage closed, fresh17/107/7zero drift. Cutoff disabled.",
+    "nemotronDiagnosis":  "Completed three actual attempts; not accepted. Ian explicitly authorized Sol diagnosis validation/correction",
+    "terraRepair":  "COMPLETE cycle3: 233/233 full gate; 6/6 focused subset. All writes released. New terra-cycle3 seal17source/107protected/7inputs zero drift; old snapshots unchanged. Detailed report7290bytes SHA f5bf8b9c0d0cb36a9d73c9a21ad331ab045457e6f715e53aa333795c94256233.",
+    "solAcceptance":  "ACCEPTED exact terra-cycle3: sol-acceptance-cycle3/report.md18049bytes SHAb06a14a06b260a1f7c4cb4c60d0b3e74dbe3fa8d808769473e411feef8901c20. Root complete report read/hash verified. Own13broad+6closure+9lifecycle passed; subsets not added to233. Before/after17/107/7 and86evidence pass, allwrites/resources released.",
+    "astraIntegration":  "PASS final integration-final233/233 exit0 (52engine+14scene+21prior-sandbox+146content), exact accepted terra-cycle3; before/after17source/107protected/7inputs zero drift, oldseals unchanged,86repair+28acceptance artifacts verified. Completed03:36UTC. See ROUND3-COMPLETION.md.",
+    "persistentActivation":  "NOT_PERFORMED; prior automatic activation rejection remains",
+    "publicRelease":  "UNCHANGED v6 location-test APK",
+    "physicalAR":  "UNQUALIFIED",
+    "fullHauntIntegration":  false,
+    "downloadsIntent":  "CONFIRMED by Ian: Yes, use that Downloads library",
+    "updatedAt":  "2026-11-20T03:36:47.4384634Z",
+    "boundReviewTaskId":  "node:delegated-task:command%3Amcp%3A797fcc64-29aa-42f5-b04a-5ba7f86503f0%3Adelegate-task%3A378603e9-fcbe-4e93-80bf-c922bdd7b0af",
+    "boundReviewDeadlineId":  "scheduled-task:b431f66c-1ba2-49c0-90bd-c97d8181af01",
+    "diagnosisTaskId":  "node:delegated-task:command%3Amcp%3Aa4498dd6-86b3-4612-ba80-d2b85f7776b3%3Adelegate-task%3Ae9337ca7-d47e-4e96-aaaa-e0721dd8fe5e",
+    "correctiveCycles":  3,
+    "diagnosisDeadlineId":  "scheduled-task:fa36721e-fb13-4dc9-ba08-510adb6ae296",
+    "solDiagnosis":  "COMPLETE and root-approved: sol-diagnosis1/report.md SHA256371b8dacbed37f877f344d60a2c3eef32524625a297382e034d9b30a50832d58;35349bytes",
+    "minorCycle2Repair":  "COMPLETE root small copy correction; full final dressing browser40/40 exit0; new root-cycle2 seal16source/107protected/7inputs passes; old Luna/Terra snapshots unchanged. Only client.mjs sentence and2NEWbrowserwaits changed.",
+    "sectionStatus":  "COMPLETE_SOURCE_REVIEW_INTEGRATION; NOT_ACTIVATED",
+    "completionReport":  "ROUND3-COMPLETION.md"
+}

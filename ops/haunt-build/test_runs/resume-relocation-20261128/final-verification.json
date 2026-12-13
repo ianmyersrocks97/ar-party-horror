@@ -1,0 +1,20 @@
+{
+  "finishedAt": "2026-11-28T23:53:56.329447+00:00",
+  "root": "C:\\AR-Party-Horror",
+  "head": "2cc1bea59a2fc9da21af34af2ccfec305a77a419",
+  "nativeHead": "d5ce628b1924e0d5ecc94392dc68d9f2301bc9d5",
+  "nativeTreeClean": true,
+  "inspection": {
+    "source_revision": "2cc1bea59a2fc9da21af34af2ccfec305a77a419",
+    "preview": false,
+    "build_status": "passed",
+    "bundle": "build/inspection-resume-20261128",
+    "generateLog": "inspection-final-0.log",
+    "validateLog": "inspection-final-1.log",
+    "published": false
+  },
+  "protectedChanges": [],
+  "physicalDeviceGate": "PENDING_OWNER_RESULT",
+  "persistentServicesStarted": false,
+  "receiptMetadataCorrection": "Initial receipt reader expected revision; corrected to the existing manifest source_revision field. Generate and validate had already succeeded; neither was rerun."
+}

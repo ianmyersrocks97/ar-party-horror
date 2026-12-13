@@ -1,0 +1,291 @@
+'use strict';
+
+/*
+ * Loopback-only development harness for the Minotaur R1 LEARN slice.
+ *
+ * Uses the host project's installed `ws` and `zod` (no new dependencies, no
+ * npm install). Binds 127.0.0.1 only. This is NOT the production host and is
+ * never loaded by the shipping APK.
+ */
+
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const { WebSocketServer } = require('../../host/node_modules/ws');
+const { z } = require('../../host/node_modules/zod');
+const { createEngine } = require('./engine.js');
+const fixture = require('./fixture.js');
+
+const HOST = '127.0.0.1';
+const MAX_CLIENTS = 8;
+const JOIN_TIMEOUT_MS = 10000;
+const MAX_PAYLOAD = 4096;
+
+const commandId = z.string().min(1).max(128);
+const stopGeneration = z.number().int().min(0);
+const type = (name) => z.literal(name);
+
+const MoveSchema = z.object({
+  type: type('move'),
+  commandId,
+  stopGeneration,
+  toNodeId: z.string().min(1).max(64),
+}).strict();
+
+const PickupSchema = z.object({
+  type: type('pickup'),
+  commandId,
+  stopGeneration,
+  offeringId: z.string().min(1).max(64),
+}).strict();
+
+const DeliverSchema = z.object({
+  type: type('deliver'),
+  commandId,
+  stopGeneration,
+  offeringId: z.string().min(1).max(64),
+}).strict();
+
+const AllStopSchema = z.object({
+  type: type('allStop'),
+  commandId,
+  stopGeneration,
+}).strict();
+
+const CancelSchema = z.object({
+  type: type('cancel'),
+  commandId,
+  stopGeneration,
+  channelId: commandId,
+}).strict();
+
+const HoldAckSchema = z.object({
+  type: type('holdAck'),
+  commandId,
+  stopGeneration,
+  channelId: commandId,
+}).strict();
+
+const FinishSchema = HoldAckSchema.extend({ type: type('finishDelivery') }).strict();
+
+const CommandSchema = z.discriminatedUnion('type', [
+  MoveSchema,
+  PickupSchema,
+  DeliverSchema,
+  CancelSchema,
+  AllStopSchema,
+  HoldAckSchema,
+  FinishSchema,
+]);
+
+const JoinSchema = z.object({
+  type: type('join'),
+  name: z.string().max(24).optional(),
+}).strict();
+
+function loadIndexHtml() {
+  return fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
+}
+
+function sanitizeName(value) {
+  if (typeof value !== 'string') return '';
+  return value.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 24);
+}
+
+function createDevServer(options) {
+  const opts = options || {};
+  const tickMs = Number.isFinite(opts.tickMs) && opts.tickMs > 0 ? opts.tickMs : 100;
+  const port = Number.isInteger(opts.port) ? opts.port : 3220;
+  const engine = createEngine(Object.assign(fixture.config(), {
+    startAt: Date.now(),
+    players: [],
+  }));
+
+  const indexHtml = loadIndexHtml();
+  let clientCounter = 0;
+  const clients = new Map();
+
+  const server = http.createServer((req, res) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      res.writeHead(405, { 'content-type': 'text/plain; charset=utf-8', allow: 'GET, HEAD' });
+      res.end('method not allowed');
+      return;
+    }
+    const url = (req.url || '/').split('?')[0];
+    if (url === '/' || url === '/index.html') {
+      res.writeHead(200, {
+        'content-type': 'text/html; charset=utf-8',
+        'cache-control': 'no-store',
+      });
+      res.end(req.method === 'HEAD' ? undefined : indexHtml);
+      return;
+    }
+    if (url === '/health') {
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(JSON.stringify({ ok: true, clients: clients.size }));
+      return;
+    }
+    res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+    res.end('not found');
+  });
+
+  const wss = new WebSocketServer({ server, maxPayload: MAX_PAYLOAD, clientTracking: true });
+
+  function send(socket, payload) {
+    if (socket.readyState !== 1) return;
+    try {
+      socket.send(JSON.stringify(payload));
+    } catch (_) {
+      socket.terminate();
+    }
+  }
+
+  function broadcastSnapshots() {
+    for (const entry of clients.values()) {
+      if (!entry.joined) continue;
+      send(entry.socket, engine.getSnapshot(entry.playerId));
+    }
+  }
+
+  function sendError(socket, code, message) {
+    send(socket, { type: 'error', code, message });
+  }
+
+  wss.on('connection', (socket) => {
+    if (clients.size >= MAX_CLIENTS) {
+      socket.close(1013, 'server full');
+      return;
+    }
+    clientCounter += 1;
+    const playerId = `p${clientCounter}`;
+    const entry = { socket, playerId, joined: false, name: '' };
+    clients.set(socket, entry);
+
+    const joinTimer = setTimeout(() => {
+      if (!entry.joined) {
+        sendError(socket, 'JOIN_TIMEOUT', 'send join first');
+        socket.close(1008, 'join required');
+      }
+    }, JOIN_TIMEOUT_MS);
+    joinTimer.unref();
+
+    socket.on('message', (data, isBinary) => {
+      if (isBinary) {
+        sendError(socket, 'BAD_MESSAGE', 'text frames only');
+        return;
+      }
+      let parsed;
+      try {
+        parsed = JSON.parse(String(data));
+      } catch (_) {
+        sendError(socket, 'BAD_MESSAGE', 'invalid JSON');
+        return;
+      }
+
+      if (!entry.joined) {
+        const join = JoinSchema.safeParse(parsed);
+        if (!join.success) {
+          sendError(socket, 'BAD_JOIN', 'first message must be a join');
+          return;
+        }
+        const name = sanitizeName(join.data.name) || playerId;
+        const added = engine.addPlayer({ id: playerId, name, nodeId: 'hall' });
+        if (!added.ok) {
+          sendError(socket, added.error.code, added.error.message);
+          socket.close(1011, 'join failed');
+          return;
+        }
+        entry.joined = true;
+        entry.name = name;
+        clearTimeout(joinTimer);
+        send(socket, { type: 'joined', playerId, name });
+        broadcastSnapshots();
+        return;
+      }
+
+      const parsedCommand = CommandSchema.safeParse(parsed);
+      if (!parsedCommand.success) {
+        sendError(socket, 'BAD_COMMAND', 'command failed schema validation');
+        return;
+      }
+      const result = engine.dispatch(entry.playerId, parsedCommand.data, Date.now());
+      if (!result.ok) {
+        sendError(socket, result.error.code, result.error.message);
+      } else if (result.replayed) {
+        send(socket, { type: 'command-replayed', commandId: parsedCommand.data.commandId });
+      }
+      broadcastSnapshots();
+    });
+
+    socket.on('close', () => {
+      clearTimeout(joinTimer);
+      clients.delete(socket);
+      if (entry.joined) {
+        engine.setConnected(entry.playerId, false);
+        broadcastSnapshots();
+      }
+    });
+
+    socket.on('error', () => {
+      socket.terminate();
+    });
+  });
+
+  const timer = setInterval(() => {
+    engine.advanceTo(Date.now());
+    broadcastSnapshots();
+  }, tickMs);
+  timer.unref();
+
+  const whenReady = new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(port, HOST, () => {
+      server.removeListener('error', reject);
+      resolve(server.address());
+    });
+  });
+
+  async function close() {
+    clearInterval(timer);
+    for (const entry of clients.values()) {
+      try {
+        entry.socket.terminate();
+      } catch (_) {
+        // already gone
+      }
+    }
+    clients.clear();
+    await new Promise((resolve) => wss.close(() => resolve()));
+    await new Promise((resolve) => server.close(() => resolve()));
+  }
+
+  return {
+    server,
+    wss,
+    engine,
+    whenReady,
+    get port() {
+      const address = server.address();
+      return address && typeof address === 'object' ? address.port : port;
+    },
+    close,
+  };
+}
+
+if (require.main === module) {
+  const requested = Number.parseInt(process.env.PORT || '3220', 10);
+  const dev = createDevServer({ port: Number.isInteger(requested) ? requested : 3220 });
+  dev.whenReady.then((address) => {
+    process.stdout.write(`${JSON.stringify({ listening: true, host: HOST, port: address.port })}\n`);
+  }).catch((error) => {
+    process.stderr.write(`dev server failed to listen: ${error.message}\n`);
+    process.exitCode = 1;
+  });
+  const shutdown = () => {
+    dev.close().then(() => process.exit(0)).catch(() => process.exit(1));
+  };
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
+}
+
+module.exports = { createDevServer, MAX_CLIENTS };

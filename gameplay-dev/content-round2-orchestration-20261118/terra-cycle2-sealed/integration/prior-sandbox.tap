@@ -1,0 +1,136 @@
+TAP version 13
+# Subtest: Chromium edits/reloads two layouts, renders actual state, completes R1, terminal STOP and isolated replay
+ok 1 - Chromium edits/reloads two layouts, renders actual state, completes R1, terminal STOP and isolated replay
+  ---
+  duration_ms: 18577.2651
+  type: 'test'
+  ...
+# Subtest: both approved metric layouts validate with fixture graph and immutable meter frame
+ok 2 - both approved metric layouts validate with fixture graph and immutable meter frame
+  ---
+  duration_ms: 4.5159
+  type: 'test'
+  ...
+# Subtest: placement resolver returns copied points or explicit frame and role diagnostics
+ok 3 - placement resolver returns copied points or explicit frame and role diagnostics
+  ---
+  duration_ms: 0.3673
+  type: 'test'
+  ...
+# Subtest: finite geometry queries cover bounds, segment collision, and line of sight
+ok 4 - finite geometry queries cover bounds, segment collision, and line of sight
+  ---
+  duration_ms: 0.2342
+  type: 'test'
+  ...
+# Subtest: validation rejects incompatible frame, role duplicates, unsafe numbers, and forged geometry
+ok 5 - validation rejects incompatible frame, role duplicates, unsafe numbers, and forged geometry
+  ---
+  duration_ms: 1.4989
+  type: 'test'
+  ...
+# Subtest: actor clearance rejects colliding anchors and blocked walkable routes
+ok 6 - actor clearance rejects colliding anchors and blocked walkable routes
+  ---
+  duration_ms: 0.5975
+  type: 'test'
+  ...
+# Subtest: additive sandbox HTTP allowlists, exact existing controls, isolated sessions and revision API
+ok 7 - additive sandbox HTTP allowlists, exact existing controls, isolated sessions and revision API
+  ---
+  duration_ms: 232.3722
+  type: 'test'
+  ...
+# Subtest: same fixture roles and edges resolve in two separately authored arrangements
+ok 8 - same fixture roles and edges resolve in two separately authored arrangements
+  ---
+  duration_ms: 3.1912
+  type: 'test'
+  ...
+# Subtest: source fixture keeps two-offering R1 target and three-second witnessed channel
+ok 9 - source fixture keeps two-offering R1 target and three-second witnessed channel
+  ---
+  duration_ms: 0.1369
+  type: 'test'
+  ...
+# Subtest: atomic layout save, reload, optimistic conflict, and failed-save preservation
+ok 10 - atomic layout save, reload, optimistic conflict, and failed-save preservation
+  ---
+  duration_ms: 10.5502
+  type: 'test'
+  ...
+# Subtest: mapping and geometry reject invalid input and preserve old descriptors
+ok 11 - mapping and geometry reject invalid input and preserve old descriptors
+  ---
+  duration_ms: 7.5833
+  type: 'test'
+  ...
+# Subtest: actual meshes follow rebound elevated roles across rebuild and save
+ok 12 - actual meshes follow rebound elevated roles across rebuild and save
+  ---
+  duration_ms: 2426.2768
+  type: 'test'
+  ...
+# Subtest: deferred polls cannot cross STOP, replacement, or disposal
+ok 13 - deferred polls cannot cross STOP, replacement, or disposal
+  ---
+  duration_ms: 1915.4152
+  type: 'test'
+  ...
+# Subtest: pending sessions count toward cap and shutdown owns pending backend
+ok 14 - pending sessions count toward cap and shutdown owns pending backend
+  ---
+  duration_ms: 4.5661
+  type: 'test'
+  ...
+# Subtest: delayed save preserves newer typed edit and committed revision
+ok 15 - delayed save preserves newer typed edit and committed revision
+  ---
+  duration_ms: 1604.2205
+  type: 'test'
+  ...
+# Subtest: both rebound layouts render elevated graph routes and LOS in real THREE geometry
+ok 16 - both rebound layouts render elevated graph routes and LOS in real THREE geometry
+  ---
+  duration_ms: 2944.0418
+  type: 'test'
+  ...
+# Subtest: HTTP rejects malformed mappings without modifying saved bytes or revision
+ok 17 - HTTP rejects malformed mappings without modifying saved bytes or revision
+  ---
+  duration_ms: 116.8341
+  type: 'test'
+  ...
+# Subtest: late layout and save responses cannot replace a newer selected layout
+ok 18 - late layout and save responses cannot replace a newer selected layout
+  ---
+  duration_ms: 1863.7177
+  type: 'test'
+  ...
+# Subtest: fresh creation is single-flight and failure retains the usable session
+ok 19 - fresh creation is single-flight and failure retains the usable session
+  ---
+  duration_ms: 1243.6263
+  type: 'test'
+  ...
+# Subtest: pending init, load, and save cannot mutate state or DOM after disposal
+ok 20 - pending init, load, and save cannot mutate state or DOM after disposal
+  ---
+  duration_ms: 2730.4214
+  type: 'test'
+  ...
+# Subtest: identity binding independently preserves elevation in simulated pose and mesh
+ok 21 - identity binding independently preserves elevation in simulated pose and mesh
+  ---
+  duration_ms: 610.6133
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35444.4157

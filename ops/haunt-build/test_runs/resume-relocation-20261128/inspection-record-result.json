@@ -1,0 +1,15 @@
+{
+  "command": [
+    "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+    "tools/inspection/inspect_portal.py",
+    "record-tests",
+    "--config",
+    "inspection.config.json"
+  ],
+  "startedAt": "2026-11-28T23:50:53.407051+00:00",
+  "finishedAt": "2026-11-28T23:51:46.826261+00:00",
+  "exitCode": 0,
+  "historicalReplaysRestored": 2,
+  "testedRevision": "cf8dbf3cc61fb8c5eb748d2b84159f52c28f142a",
+  "evidence": "C:\\AR-Party-Horror\\ops\\inspection\\evidence\\tests.json"
+}

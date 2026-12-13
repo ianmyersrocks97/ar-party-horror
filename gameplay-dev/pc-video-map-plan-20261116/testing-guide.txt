@@ -1,0 +1,44 @@
+HAUNT PC HOST / VIDEO MAPPING TEST GUIDE
+Verified 2026-11-16 PST. Source D:/AR-Party-Horror, master 4e9c21f (working changes).
+
+The isolated PC prototype now accepts videos, reconstructs an estimated 3D scene locally, and displays an interactive preview. The public v4 APK and house host on port 3000 are unchanged. APK tracking, physical phone alignment, map-backed gameplay and native Xbox hosting are still unfinished.
+
+1. Open the existing HOST tab at http://localhost:61468/host . Room 22AGFV currently contains a public Desk example video and its reconstructed preview. Drag the preview to rotate, scroll to zoom, and use Reset View. This demo is not a scan of your own room. For your own videos, click Start a new session first; use that new room code and its QR codes throughout the remaining steps. Another browser/profile has its own saved controller state.
+
+2. Put the phone and PC on the same network. Scan UPLOAD QR with the phone camera. This opens the phone browser upload page. JOIN QR is separate and joins a player. Keep the complete upload link private.
+
+3. Tap Record Video to use the phone camera picker, or Pick Files to select a recording. Slowly capture overlapping views of the area. Use one video initially; you can add a second or third overlapping video. No manual door/window/anchor tagging is required. Current limit: 1-3 videos per room preview, 512 MiB per video. Actual phone camera-picker behavior still needs a physical-phone check.
+
+4. Tap Upload All. Expect byte progress and then Videos saved on your PC. Confirm the PC accepted count. Failed/cancelled uploads must not count. Cancel and Retry remaining videos should work; submitting identical bytes twice must not increase the accepted count.
+
+5. On the PC, click Request Map. Expect Queued for reconstruction on this PC, then Building your room preview on this PC, then 3D room preview ready. The tested public MP4 took about 37 seconds for six sampled frames on this PC; other recordings can take longer or fail. Inspect the actual scene with drag/zoom/reset. A preview fetch error stays visible and Retry preview reloads the completed scene. A reconstruction failure offers Retry Job. For an unreadable video, start a fresh session with a new recording.
+
+6. If coverage is incomplete, upload another overlapping view (up to three videos total), then request the new video revision after the prior job finishes. Reloading the host must retain the room, accepted videos, job state and completed preview. Reconstruction runs on the PC. Geometry and scale are AI estimates; the preview is not calibrated collision geometry or a shared phone coordinate system.
+
+7. The requested second PC player is open at http://localhost:61468/player/22AGFV as PC Player 2, joined and Ready. For a new room, click Open Second Player on its host page, enter a name, then Join and I'm Ready. Phones can scan JOIN QR. Leave and Join again should work. Players currently remain in the lobby while phone alignment/gameplay integration is unfinished; Ready does not require the legacy manual scan flow.
+
+8. Test ALL STOP from the PC or a joined player. Players should see Session Ended; queued/running reconstruction is cancelled and the preview is cleared. Retry/map requests are blocked for an ended session. Start a new session to continue. This preserves PC ownership even when every phone leaves.
+
+Verification completed:
+- npm run build passes.
+- 19 existing Node checks for video durability, ownership, restart/migration and two-client protocol.
+- 6 job-storage checks and 6 process-control checks, including serial GPU queue, cancellation/retry races, timeout recovery and invalid output rejection.
+- 2 startup checks covering unconfigured/configured behavior and invalid configuration.
+- 14 existing HTTP/protocol checks plus 11 reconstruction HTTP checks, including private map access and phone STOP cancellation.
+- 4 headed browser regression journeys pass.
+- 1 headed browser journey passes actual MP4 upload -> GPU reconstruction -> rendered scene, injected preview-fetch failure/retry, reload retention and STOP cleanup.
+- Visible room 22AGFV has the reconstructed public example and the second PC player rejoined/Ready after the isolated test-host restart.
+
+Verification limits:
+- Geometry tests use a real MP4 encoded from official public MapAnything Desk example images, not physical-phone footage of your room.
+- Phone-browser layout was emulated; physical camera capture, real room coverage/scale and two-phone localization remain unverified.
+- No replacement APK, native Xbox runtime or map-backed AR gameplay is claimed.
+- Local reconstruction dependencies/checkpoint are staged on this PC; a consumer installer is not packaged yet.
+- Test Node runtime uses staged better-sqlite3 13.2.0. Root node_modules was left intact for the running house process.
+
+Evidence:
+D:/AR-Party-Horror/host/.qa/.e2e-m2/report.json
+D:/AR-Party-Horror/host/.qa/.e2e-m2-regression/report.json
+D:/AR-Party-Horror/host/.qa/m2-smoke/cli-video-verification.json
+D:/AR-Party-Horror/gameplay-dev/pc-video-map-plan-20261116/http-reconstruction-review.json
+D:/AR-Party-Horror/gameplay-dev/pc-video-map-plan-20261116/visible-m2-map-verification.json

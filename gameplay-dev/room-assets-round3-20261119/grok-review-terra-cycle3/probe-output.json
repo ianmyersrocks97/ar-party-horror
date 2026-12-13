@@ -1,0 +1,241 @@
+{
+  "startedAt": "2026-11-20T02:58:49.279Z",
+  "concerns": [
+    "F1-390-credit",
+    "F2-same-page-recovery",
+    "header-revision"
+  ],
+  "base": "http://127.0.0.1:54655",
+  "f2": {
+    "reloadMessage": "Saved dressing needs review: saved room rev 0, current room rev 1. 1 placement diagnostic(s); no data was changed.",
+    "reloadStatus": "READY | minotaur-room-a | room rev 0 | item rev 0 | dressing rev 1 | Author preview minotaur-room-a | dressing draft rev 1 | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "reloadPosition": [
+      1.2000000000000002,
+      0,
+      1
+    ],
+    "reloadMinX": 1.1224983637815737,
+    "expectedCenter": [
+      1.2000000000000002,
+      0,
+      1
+    ],
+    "expectedMin": [
+      1.1224983995443605,
+      0,
+      0.725
+    ],
+    "reviewMessage": "Reviewed against room rev 1. All placements are valid. You can save this dressing.",
+    "reviewStatus": "READY | minotaur-room-a | room rev 0 | item rev 0 | dressing rev 1 | Author preview minotaur-room-a | dressing draft rev 1 | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "saveStatus": 200,
+    "savedRoomRevision": 1,
+    "savedRevision": 2,
+    "offsetsUnchanged": true,
+    "activeUnchanged": true,
+    "runDressingUnchanged": true,
+    "runCatalogUnchanged": true,
+    "runStatus": "READY | minotaur-room-a | room rev 0 | item rev 0 | dressing rev 0 | Active run",
+    "reconnectUnchanged": true,
+    "pageReloadAgrees": true,
+    "authorStatusAfterReload": "READY | minotaur-room-a | room rev 0 | item rev 0 | dressing rev 2 | Author preview minotaur-room-a | dressing draft rev 2 | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "authorMessageAfterReload": "8 visual props · minotaur-room-a · saved rev 0 (pinned run)"
+  },
+  "f1": {
+    "valid": {
+      "viewport": 390,
+      "doc": 390,
+      "panel": {
+        "left": 8,
+        "right": 382,
+        "top": -427.34375,
+        "bottom": 646.578125,
+        "width": 374,
+        "height": 1073.921875
+      },
+      "main": {
+        "left": 0,
+        "right": 390,
+        "top": -1475,
+        "bottom": 2341.21875,
+        "width": 390,
+        "height": 3816.21875
+      },
+      "mainMin": "0px",
+      "mainCols": "374px",
+      "credit": {
+        "left": 19,
+        "right": 371,
+        "top": 269.75,
+        "bottom": 392.578125,
+        "width": 352,
+        "height": 122.828125
+      },
+      "wrap": "anywhere",
+      "wordBreak": "normal",
+      "overflow": "visible",
+      "text": "clay-style+robot+3d+model · User-local source; commercial clearance not establishedsha256:9b0a91b19e00547383701b4ed0ff7c369f39cc71bdfe91518b248383a6f84a39 · W/H/D 0.336m / 0.541m / 0.582m · floor error 0.0000mPreview changes placement, rotation and scale; source file is unchanged.",
+      "controls": {
+        "#dressingApply": {
+          "left": 19,
+          "right": 371,
+          "top": 404.578125,
+          "bottom": 439.578125,
+          "width": 352,
+          "height": 35,
+          "hit": true,
+          "text": "Apply to Author preview"
+        },
+        "#dressingDuplicate": {
+          "left": 19,
+          "right": 192.5,
+          "top": 443.578125,
+          "bottom": 478.578125,
+          "width": 173.5,
+          "height": 35,
+          "hit": true,
+          "text": "Duplicate"
+        },
+        "#dressingRemove": {
+          "left": 197.5,
+          "right": 371,
+          "top": 443.578125,
+          "bottom": 478.578125,
+          "width": 173.5,
+          "height": 35,
+          "hit": true,
+          "text": "Remove"
+        },
+        "#dressingReview": {
+          "left": 19,
+          "right": 192.5,
+          "top": 482.578125,
+          "bottom": 536.578125,
+          "width": 173.5,
+          "height": 54,
+          "hit": true,
+          "text": "Review current room revision"
+        },
+        "#dressingSave": {
+          "left": 197.5,
+          "right": 371,
+          "top": 482.578125,
+          "bottom": 536.578125,
+          "width": 173.5,
+          "height": 54,
+          "hit": true,
+          "text": "Save room dressing"
+        },
+        "#dressingReload": {
+          "left": 19,
+          "right": 371,
+          "top": 540.578125,
+          "bottom": 575.578125,
+          "width": 352,
+          "height": 35,
+          "hit": true,
+          "text": "Reload saved dressing"
+        }
+      },
+      "status": "READY | minotaur-room-a | room rev 0 | item rev 0 | dressing rev 2 | Author preview minotaur-room-a | dressing draft rev 2 | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "invalid": {
+      "viewport": 390,
+      "doc": 390,
+      "panel": {
+        "left": 8,
+        "right": 382,
+        "top": -427.34375,
+        "bottom": 646.578125,
+        "width": 374,
+        "height": 1073.921875
+      },
+      "main": {
+        "left": 0,
+        "right": 390,
+        "top": -1475,
+        "bottom": 2341.21875,
+        "width": 390,
+        "height": 3816.21875
+      },
+      "mainMin": "0px",
+      "mainCols": "374px",
+      "credit": {
+        "left": 19,
+        "right": 371,
+        "top": 269.75,
+        "bottom": 392.578125,
+        "width": 352,
+        "height": 122.828125
+      },
+      "wrap": "anywhere",
+      "wordBreak": "normal",
+      "overflow": "visible",
+      "text": "clay-style+robot+3d+model · User-local source; commercial clearance not establishedsha256:9b0a91b19e00547383701b4ed0ff7c369f39cc71bdfe91518b248383a6f84a39 · W/H/D 1.681m / 2.704m / 2.912m · floor error 0.0000mPreview changes placement, rotation and scale; source file is unchanged.",
+      "controls": {
+        "#dressingApply": {
+          "left": 19,
+          "right": 371,
+          "top": 404.578125,
+          "bottom": 439.578125,
+          "width": 352,
+          "height": 35,
+          "hit": true,
+          "text": "Apply to Author preview"
+        },
+        "#dressingDuplicate": {
+          "left": 19,
+          "right": 192.5,
+          "top": 443.578125,
+          "bottom": 478.578125,
+          "width": 173.5,
+          "height": 35,
+          "hit": true,
+          "text": "Duplicate"
+        },
+        "#dressingRemove": {
+          "left": 197.5,
+          "right": 371,
+          "top": 443.578125,
+          "bottom": 478.578125,
+          "width": 173.5,
+          "height": 35,
+          "hit": true,
+          "text": "Remove"
+        },
+        "#dressingReview": {
+          "left": 19,
+          "right": 192.5,
+          "top": 482.578125,
+          "bottom": 536.578125,
+          "width": 173.5,
+          "height": 54,
+          "hit": true,
+          "text": "Review current room revision"
+        },
+        "#dressingSave": {
+          "left": 197.5,
+          "right": 371,
+          "top": 482.578125,
+          "bottom": 536.578125,
+          "width": 173.5,
+          "height": 54,
+          "hit": true,
+          "text": "Save room dressing"
+        },
+        "#dressingReload": {
+          "left": 19,
+          "right": 371,
+          "top": 540.578125,
+          "bottom": 575.578125,
+          "width": 352,
+          "height": 35,
+          "hit": true,
+          "text": "Reload saved dressing"
+        }
+      },
+      "status": "READY | minotaur-room-a | room rev 0 | item rev 0 | dressing rev 2 | Author preview minotaur-room-a | dressing draft rev 2 | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  "passed": true,
+  "finishedAt": "2026-11-20T02:58:54.297Z"
+}

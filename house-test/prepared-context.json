@@ -1,0 +1,56 @@
+{
+  "preparedAtUtc": "2026-11-15T17:14:16Z",
+  "kind": "parent-preparation-only-not-worker-output",
+  "runtimeWorkspace": "D:/",
+  "project": "D:/AR-Party-Horror",
+  "branch": "master",
+  "head": "4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76",
+  "preserveDirtyWork": true,
+  "workerOwnership": "Only new files in D:/AR-Party-Horror/house-test; do not overwrite this prepared context",
+  "existingServices": {
+    "host": {
+      "url": "http://192.168.0.7:3000",
+      "healthPath": "/health",
+      "pidAtAudit": 38028,
+      "entrypoint": "D:/AR-Party-Horror/host/dist/server.js",
+      "runtimeDirectory": "C:/Users/ianmy/AppData/Local/Temp/haunt-phone-test-v4-20261115",
+      "node": "C:/Program Files/nodejs/node.exe",
+      "lastHealthStatus": 200
+    },
+    "download": {
+      "url": "http://192.168.0.7:3219/haunt-v4.apk",
+      "pidAtAudit": 11832,
+      "python": "C:/Users/ianmy/AppData/Local/Programs/Python/Python311/python.exe",
+      "directory": "D:/AR-Party-Horror/builds/android/v4-download",
+      "lastHeadStatus": 200
+    }
+  },
+  "apk": {
+    "path": "D:/AR-Party-Horror/builds/android/v4-download/haunt-v4.apk",
+    "metadata": "D:/AR-Party-Horror/builds/android/horror-phase01-pixel10-4e9c21f-dirty-20261115-v4.json",
+    "sha256": "3E93C103BFFAADE8A76E804FFCF34A1323F01A66EF6EE90A0018A304C0910481",
+    "bytes": 32308367,
+    "package": "com.horror.party.test",
+    "version": 4
+  },
+  "capabilities": {
+    "phase1JoinScanPlayStop": true,
+    "minotaurPhoneIntegration": false,
+    "sharedPhysicalFrameQualified": false,
+    "physicalPhoneQualified": false,
+    "publicMomincRelease": false
+  },
+  "physicalTags": ["door", "window", "mirror", "vent", "corner"],
+  "previousVerification": {
+    "hostBuild": "npm run build in host: exit 0",
+    "hostJourney": "node --test --test-reporter=tap test/socket-phase1-journey.test.mjs in host: 1 passed, 0 failed, scratch database"
+  },
+  "constraints": [
+    "Reuse healthy known service owners; do not kill, restart, duplicate or reset parties/data.",
+    "Host SQLite data path is relative to process CWD. Any absent-service launch must use an explicit fresh owned runtime directory, never an existing database by accident.",
+    "LAN address is 192.168.0.7. These services bind LAN specifically; loopback failure does not prove absence.",
+    "No installs, Git changes, public deployment, firewall, DNS, tunnel, device automation or monitoring.",
+    "Do not invent mappings between five physical tags and the isolated Minotaur graph.",
+    "Native APK download versus installable browser app is a pending user choice. Prepare only the common house host checks."
+  ]
+}

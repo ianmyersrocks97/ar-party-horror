@@ -1,0 +1,16 @@
+[
+  {
+    "version": "11.10.0",
+    "exit": 134,
+    "signal": null,
+    "stdout": "",
+    "stderr": "\r\n  #  C:\\Program Files\\nodejs\\node.exe[28820]: void __cdecl node::RemoveEnvironmentCleanupHook(Isolate *, CleanupHook, void *) at src\\api\\hooks.cc:142\r\n  #  Assertion failed: (env) != nullptr\r\n\r\n----- Native stack trace -----\r\n\r\n 1: 00007FF7CFBA474A node::MultiIsolatePlatform::DisposeIsolate+754058\r\n 2: 00007FF7CFCB68FA node::RemoveEnvironmentCleanupHook+234\r\n 3: 00007FFA354B6B10 Statement::`scalar deleting destructor'+144\r\n 4: 00007FF7CE63C9AA v8::ResourceConstraints::ResourceConstraints+6346\r\n 5: 00007FF7CE5D0144 X509_STORE_get_lookup_certs+61556\r\n 6: 00007FF7CE5E0EF2 v8::internal::StrongRootAllocatorBase::deallocate_impl+15858\r\n 7: 00007F"
+  },
+  {
+    "version": "13.2.0",
+    "exit": 0,
+    "signal": null,
+    "stdout": "100000 statements completed",
+    "stderr": ""
+  }
+]

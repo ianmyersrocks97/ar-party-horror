@@ -1,0 +1,25 @@
+{
+  "at": "2026-11-20T02:10:02.641867+00:00",
+  "changedFiles": [
+    "gameplay-dev/minotaur-scene/sandbox/content/dressing/client.mjs",
+    "gameplay-dev/minotaur-scene/sandbox/content/dressing/dressing.browser.test.cjs"
+  ],
+  "browserPass": 40,
+  "browserFail": 0,
+  "browserRun": {
+    "startedAt": "2026-11-20T02:08:03.9521773Z",
+    "finishedAt": "2026-11-20T02:09:38.8244645Z",
+    "command": "C:/Program Files/nodejs/node.exe --test --test-reporter=tap --test-concurrency=1 sandbox/content/dressing/dressing.browser.test.cjs",
+    "cwd": "D:\\AR-Party-Horror\\gameplay-dev\\minotaur-scene",
+    "exit": 0
+  },
+  "sourceFiles": 16,
+  "fullHandwrittenDiffBytes": 230470,
+  "cycleDeltaBytes": 14740,
+  "priorFullGate": "terra-cycle1/tests/results.json;227/227 on prior source, not this version",
+  "remainingGates": [
+    "actual Grok PASS",
+    "independent Sol acceptance",
+    "fresh full root integration/hash"
+  ]
+}

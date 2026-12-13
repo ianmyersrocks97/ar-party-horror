@@ -1,0 +1,24 @@
+'use strict';
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),assert=require('node:assert/strict');
+const {chromium}=require('D:/coach-live/node_modules/playwright');
+const src=path.resolve(__dirname,'../../minotaur-scene'),{createSceneServer}=require(path.join(src,'server.cjs')),rooms=require(path.join(src,'sandbox/storage.cjs')),D=require(path.join(src,'sandbox/content/dressing/storage.cjs'));
+const root=fs.mkdtempSync(path.join(os.tmpdir(),'sol-recovery-repro-')),id='minotaur-room-a',cat='dress-arched-black-cat-407cf6';
+const out={startedAt:new Date().toISOString(),requests:[]};let browser,server;
+(async()=>{try{
+ server=createSceneServer({port:0,sandboxDataRoot:root});const a=await server.whenReady,base=`http://127.0.0.1:${a.port}`;out.url=base;
+ browser=await chromium.launch({headless:true});const p=await browser.newPage({viewport:{width:1280,height:900}});p.setDefaultTimeout(10000);
+ p.on('request',r=>{if(['/sandbox/content/api/dressing','/sandbox/content/api/dressing/validate'].some(s=>new URL(r.url()).pathname===s)&&r.method()!=='GET')out.requests.push({method:r.method(),url:r.url(),data:r.postDataJSON()});});
+ const get=async route=>{const r=await fetch(base+route);return {status:r.status,body:await r.json()};};
+ const live=()=>p.evaluate(()=>window.__contentDebug.getDressing());
+ await p.goto(base+'/sandbox/content?room='+id);await p.waitForFunction(()=>document.querySelector('#status').textContent.includes('READY'));await p.waitForFunction(()=>window.__contentDebug.getDressing().length===8);await p.locator('#sceneView').selectOption('author');
+ let response=p.waitForResponse(r=>new URL(r.url()).pathname==='/sandbox/content/api/dressing'&&r.request().method()==='PUT');await p.locator('#dressingSave').click();const save1=await response;assert.equal(save1.status(),200);out.savedBefore=await save1.json();const bytesBefore=fs.readFileSync(path.join(root,'dressing',id+'.json'));
+ out.before={room:await get('/sandbox/content/api/room?roomId='+id),dressing:await get('/sandbox/content/api/dressing?roomId='+id),live:await live()};
+ const updated=rooms.readLayout(root,id);updated.anchors.find(x=>x.id==='hall').position[0]=2.2;rooms.saveLayout(root,id,updated);
+ out.currentRoom=await get('/sandbox/content/api/room?roomId='+id);assert.equal(out.currentRoom.body.room.revision,1);
+ await p.locator('#dressingReload').click();await p.waitForFunction(()=>document.querySelector('#dressingMessage').textContent.includes('needs review'));out.afterReload={intake:await get('/sandbox/content/api/dressing?roomId='+id),message:await p.locator('#dressingMessage').textContent(),draft:await p.evaluate(()=>window.__contentDebug.getDressingDraft()),live:await live()};assert.equal(out.afterReload.intake.body.revalidation.currentRoomRevision,1);assert.equal(out.afterReload.intake.body.revalidation.stale,true);assert.ok(bytesBefore.equals(fs.readFileSync(path.join(root,'dressing',id+'.json'))));
+ await p.locator('#dressingReview').click();await p.waitForFunction(()=>document.querySelector('#dressingMessage').textContent.includes('All placements are valid. You can save this dressing.'));out.afterReview={message:await p.locator('#dressingMessage').textContent(),draft:await p.evaluate(()=>window.__contentDebug.getDressingDraft()),live:await live()};assert.equal(out.afterReview.draft.roomRevision,1);
+ response=p.waitForResponse(r=>new URL(r.url()).pathname==='/sandbox/content/api/dressing'&&r.request().method()==='PUT');await p.locator('#dressingSave').click();const save2=await response;out.saveResponse={status:save2.status(),body:await save2.json()};assert.equal(out.saveResponse.status,200);await p.waitForFunction(()=>document.querySelector('#dressingMessage').textContent==='Saved dressing revision 2');out.afterSave={draft:await p.evaluate(()=>window.__contentDebug.getDressingDraft()),live:await live()};out.expectedCat=D.bounds(out.currentRoom.body.room,out.saveResponse.body.objects.find(x=>x.id===cat));
+ assert.equal(out.afterSave.live.find(x=>x.id===cat).position[0],1);assert.ok(Math.abs(out.expectedCat.center[0]-1.2)<1e-10);await p.screenshot({path:path.join(__dirname,'recovery-repro-stale-author.png'),fullPage:true});
+ await p.goto(base+'/sandbox/content?room='+id);await p.waitForFunction(()=>window.__contentDebug?.getDressing()?.length===8);out.afterPageReload=await live();assert.ok(Math.abs(out.afterPageReload.find(x=>x.id===cat).position[0]-1.2)<1e-10);
+ out.confirmed=true;console.log('CONFIRMED: API/current draft roomRevision1, Save200, Author cat x1; full page reload cat x1.2.');
+}catch(e){out.error={message:e.message,stack:e.stack};process.exitCode=1;}finally{if(browser)await browser.close();if(server)await server.close();fs.rmSync(root,{recursive:true,force:true});out.finishedAt=new Date().toISOString();out.cleanup=true;fs.writeFileSync(path.join(__dirname,'recovery-repro-output.json'),JSON.stringify(out,null,2)+'\n');}})();

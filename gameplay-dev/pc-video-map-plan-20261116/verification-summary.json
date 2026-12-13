@@ -1,0 +1,40 @@
+{
+  "verifiedAt": "2026-11-17T01:24:10.071502+00:00",
+  "sourceBase": "master 4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76 + dirty work",
+  "build": "npm run build passed",
+  "nodeChecks": {
+    "passed": 19,
+    "failed": 0,
+    "runtime": "staged better-sqlite3 13.2.0"
+  },
+  "httpChecks": {
+    "passed": 14,
+    "failed": 0
+  },
+  "browserJourneys": {
+    "passed": 4,
+    "failed": 0,
+    "physicalPhone": false,
+    "fixtures": "synthetic transport bytes"
+  },
+  "automaticReconstruction": false,
+  "newApk": false,
+  "houseProcessPreserved": 38028,
+  "sha256": {
+    "host\\src\\audit.ts": "a910127e3d665e642bf3a1621de168e01558e9d4d87432649f20ab29a35fe63a",
+    "host\\src\\capture-store.ts": "766a59d4f8cd43988ea62f8c2f55d62a1607a2c6ec8d149c3f5f9971af58a8d8",
+    "host\\src\\database.ts": "ecbc8e8c965e508ab7a66385aab79883585d73edd4301aabcc537daf1dfb3eb9",
+    "host\\src\\desktop-pages.ts": "df9df0e68d8b470ecd2fa1788a98a1193bf1ab691ff543c066560eb2b6746f71",
+    "host\\src\\desktop-routes.ts": "0ce3cc96cd4ea04e85e34f12d2d0faea00ba4c590134b9631c5650352992507e",
+    "host\\src\\events.ts": "74f15e0bdcca6b7393ff590dd4bc6077164afe74b1c8782e1619e1c83aa76e08",
+    "host\\src\\machine.ts": "4051813ad1441eec947274120713482eba69855a35752a7b008078a76182aba0",
+    "host\\src\\rooms.ts": "3da2dedf5f3cc21c3af7f01a988b78e54067ada94bb501ff892d028e41b4c377",
+    "host\\src\\server.ts": "c88100011f0dc16503506c352de288fcec3083430cb6a3df14490eafe84880f7",
+    "host\\src\\socket.ts": "c0060d2b71f6c6c0b388d6a9e6ff1c10da019712a75c1919b2b7221b4a3e939f",
+    "host\\src\\views.ts": "d314adfe458915db4f54055e83e1e748ddbba82d09030d3e2c125a52fc01dc90",
+    "host\\package.json": "85c2c9eb3ca407fc60ee6bc0033479560ea0bb4c1cb636893c05f8f453c67cd7",
+    "host\\package-lock.json": "8fd8d4548a07ea1c3984a79120324d1b0a15846b613a147c90ac6da8f1856745",
+    "host\\test\\capture-store.test.mjs": "e8ec7486b39b98df35d7cc409cd20620a211b1863ff215cd9441feaf5c134c95",
+    "host\\test\\desktop-ownership.test.mjs": "d86c557bb8e510b92066952c1fe340662dba78865a7238285e2c46cbc0c20724"
+  }
+}

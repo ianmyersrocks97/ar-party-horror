@@ -1,0 +1,15 @@
+NVIDIA NEMOTRON M2: LOCATE A RUNNABLE RECONSTRUCTION PATH
+Shared workspace D:/, app D:/AR-Party-Horror dirty master4e9c21f.
+M1 is verified: PC owns sessions; video bytes reach PC with persisted honest awaiting_backend jobs. No mapper has run.
+
+Do not repeat the WorldSculpt contract audit. Verified already: prepare_crops_video expects frames/masks/VIPE/DA3/MoGe/transforms; reconstruct_batch/build_models/run_instance generates mesh.pt; compose_scene merges meshes. No raw-video-to-masks front end. SceneMosaic full default32-38GB exceeds local5070Ti16GB; 4DAnyone targets people. Proposed MapAnything/hloc are NOT installed claims.
+
+Need concrete local inventory before integrating M2. Reuse downloaded repos, Python environments, binaries and checkpoints. Search bounded relevant roots: D:/Repos, D:/reference-repos, D:/Tools, D:/External Tools, D:/models, D:/hf-cache, D:/Caches, D:/envs, D:/4D Captures, and named reconstruction subdirectories in D:/Research or D:/Tripo Pilot if found. Avoid unrelated user documents, credentials, private character/agent brains, and broad whole-drive recursive reads. First list directory names, then rg --files only in promising named subdirectories, then inspect a few relevant setup/model config files.
+
+Read-only research except one evidence artifact gameplay-dev/pc-video-map-plan-20261116/m2-runtime-inventory.txt. No app edits, dependency installs, downloads, GPU inference, launching/swapping LLMs, server restarts, or delegates. Six to eight tool calls maximum. Use fast deterministic commands and report missing evidence rather than loops. Never list secret env values or config credentials.
+
+Return exact paths for relevant repos/env python executables/checkpoints and what was verified by a command vs inferred. A Python exists does not prove CUDA/package imports; check at most two promising envs with one short non-inference import/version command each. Do not import huge checkpoints. No need nvidia-smi stress: device known5070Ti16303MiB. Inspect cached model filenames/config metadata, not binary contents. Distinguish video camera/geometry models from avatar/object generators and LLMweights.
+
+Final artifact: existing usable pieces, missing prerequisites, a SINGLE next bounded implementation task using existing functions for actual raw-video geometry (or an honest prerequisite blockage with exact missing pieces). Include actual smallest smoke command if an installed path exists, without running inference. No web research or generic tool recommendations. Stop after inventory; do not invent a ready backend or mark a map completed.
+
+Routing: Ruflo hooks_route gave weak default coder, hooks_model_route opus; actual worker follows Ian's explicit NVIDIA Nemotron-only instruction, Lightning low for bounded filesystem evidence.

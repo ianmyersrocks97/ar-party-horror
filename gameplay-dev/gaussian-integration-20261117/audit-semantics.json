@@ -1,0 +1,111 @@
+{
+  "repositories_audited": {
+    "Video-to-3D-Reconstruction": {
+      "path": "D:/Repos/Video-to-3D-Reconstruction",
+      "license": "NOT FOUND in directory; likely MIT or CC-BY-NC (per README SOTA claims)",
+      "key_module": "semantic_lifter.py",
+      "semantic_lifter": {
+        "entry_point": "main()",
+        "inputs": ["--ply Input/splat_final.ply", "--transforms transforms.json", "--frames-dir extracted_frames_v2", "--model YOLO spec"],
+        "output_schemas": {
+          "semantic_ply": "Vertex properties: f_dc_0/1/2 (SH colors), f_rest_* (optional), obj_dc_* (added per-class); written via PlyData.write()",
+          "labels_npz": "Compressed npz: label_class_id(int16), label_score(float32), label_support_frames(uint16), class_ids(int16), class_names(str[])",
+          "stats_json": "Full metadata: input_ply, transforms, frames_dir, model_requested, model_loaded, output, point_count, candidate_frames, used_frames, total_labeled, min_vote_score, min_consensus_frames, min_frame_gap, min_mask_area, max_mask_area, max_hit_ratio, classes_filter, classes[].{id,name,labeled_splats,mean_vote_score,mean_support_frames,rgb}"
+        },
+        "d2_3d_lifting": "YOLOv8-seg masks projected into 2D via z-buffered camera projection (project_points()). Splats receive accumulated votes (np.add.at votes[class_id] hit_indices conf) only if mask hit_ratio <= max_hit_ratio (default 0.35) and mask area within [min_mask_area, max_mask_area]. Minimum vote threshold --min-vote-score (default 1.50) and minimum consensus frames --min-consensus-frames (default 2) gate final labeling. Stable object IDs derived from per-splat class voting, not from a persistent ID scheme.",
+        "object_id_association": "No persistent object IDs across sessions. IDs are splat-vertex-relative; each run re-labels based on frame voting. Output labels NPZ stores best_class per splat but has no session scope.",
+        "requires_rgbd_or_arkit": "NO. Uses MP4-derived frames + COLMAP transforms.json (world->camera matrices). Depth/poses come from Nerfstudio COLMAP SfM, not RGB-D or ARKit. YOLO runs on 2D RGB frames only.",
+        "dependencies": "opencv-python, numpy, plyfile, ultralytics (YOLOv8), transforms.json from Nerfstudio/COLMAP",
+        "upstream_constraints": "Requires Nerfstudio 3DGS training output (splat_final.ply + transforms.json). YOLO model weights specified via --model flag (e.g., yolo26x-seg.pt). Uses OpenCV lens distortion projection. Z-buffer solves occlusion but depends on correct COLMAP poses."
+      },
+      "related_scripts": ["Frame_extractor.py", "nerfstudio-3dgs-pipeline-v3.ipynb"]
+    },
+    "gaussian-interior-editor": {
+      "path": "D:/Repos/gaussian-interior-editor",
+      "license": "MIT (see LICENSE)",
+      "key_modules": ["decoupe_interiorgs_complet.py", "ancrage.py", "reassigne.py", "fusionne.py"],
+      "object_segmentation_to_3d_labels": "Pipeline: SAM2 per-image masks (scripts/extraire_frames_nettes.py) -> Gaussian Grouping training (train.py) -> identity vectors per Gaussian (obj_dc_0/1/2 fields in PLY) -> decoupe_interiorgs_complet.py assigns gaussians to annotated bounding boxes from labels.json -> ancrage.py computes yaw/dims/sol per object via PCA on Gaussian positions. Object IDs are per-file identifiers from SAM2 mask propagation (integer IDs printed on seed_overlays/seed_<idx>.png).",
+      "stable_object_ids": "SAM2 mask propagation produces integer object IDs per frame. These are baked into per-object .ply files (obj_*.ply) during decoupe. IDs are stable within a scene but not across sessions/reconstructions. Ancrage adds yaw/dims but does not change the ID scheme.",
+      "per_object_splat_ids_and_editing": "recolor.py selects Gaussians by --id OBJECT_ID against classifier.pth logits: prob = softmax(obj_dc @ Wt.T + b), sel = prob[:, id] > --thresh. Edited gaussians have f_dc_* rewritten luminance-preservingly: lum = rgb@[0.2126,0.7152,0.0722], rel = (lum/median(lum)).clip(0.25,1.6)[:,None], new_rgb = tgt[None,:] * rel. Viewer PLY written without obj_dc fields for SuperSplat compatibility. Id association: object ID comes from SAM2 overlay (seed_overlays/seed_<idx>.png), not from a global registry.",
+      "requires_rgbd_or_arkit": "NO. Reconstruction uses COLMAP (SfM from standard video). RGB-D/ARKit not required. The interior editor runs entirely on pre-trained 3DGS + Gaussian Grouping models. Segmentation masks from SAM2 are 2D mask propagation on video frames.",
+      "dependencies": "Gaussian Grouping (train.py), SAM2 (sam2.1_hiera_l), PyTorch, CUDA, COLMAP, Ollama (8001/8002), FastAPI/uvicorn, Three.js, WebGL viewer",
+      "upstream_constraints": "Gaussian Grouping license: INRIA non-commercial restriction noted in splat-room-edit LICENSE §27. SAM2 from Meta AI. 3D Gaussian Splatting from INRIA. COLMAP BSD-3-Clause. Interior editor scripts MIT-licensed. Viewer uses mkkellogg/GaussianSplats3D (MIT, vendored)."
+    },
+    "splat-room-edit": {
+      "path": "D:/Repos/splat-room-edit",
+      "license": "MIT (see LICENSE; upstream projects have separate licenses)",
+      "key_modules": ["gen_masks.py", "recolor.py", "run_train.sh"],
+      "d2_3d_label_lifting": "gen_masks.py runs SAM2 automatic mask generation on seed frames, propagates masks bidirectionally through video via SAM2 video predictor, composes into global integer ID maps (earlier rounds win pixel conflicts). Outputs: object_mask/<frame>.png (per-frame ID map) + seed_overlays/seed_<idx>.png (annotated overlays with ID text). IDs are integers printed on overlays; --id passed to recolor.py selects object. recolor.py loads classifier.pth (Conv2d(16,num_classes,1) per Gaussian), computes logits = obj @ Wt.T + b, prob = softmax(logits), selects gaussians where prob[:, args.id] > --thresh.",
+      "stable_object_ids": "SAM2 propagation gives integer IDs per scene. IDs are not globally persistent across reconstructions; each run starts from next_id=1. The overlay pngs (seed_<idx>.png) are the human-readable reference for --id. In the larger room2 scene (352 frames), IDs go up to at least 35 based on seed overlays.",
+      "per_object_splat_ids_and_editing": "recolor.py: --id OBJECT_ID selects gaussians by classifier threshold. --color HEX rewrites f_dc_* with luminance preservation (see exact formula in recolor.py §78-82). --thresh 0.6 default; --flat flag replaces with flat color. Writes edited_viewer.ply (clean, no obj_dc fields) + original_viewer.ply (baseline). Editing is instantaneous (no retraining).",
+      "requires_rgbd_or_arkit": "NO. Pipeline: video -> prep_video.sh (ffmpeg + COLMAP sequential matching) -> gen_masks.py (SAM2 on 2D frames) -> train.py (Gaussian Grouping, 3DGS + identity features, ~45 min on RTX 5090) -> recolor.py (instant edit). No RGB-D or ARKit at any stage. Depth/poses from COLMAP SfM on video frames.",
+      "dependencies": "SAM2 (checkpoint + config), ffmpeg, COLMAP, Gaussian Grouping (cloned + patched), CUDA 12.8, PyTorch 2.11, patches/patch_build.sh, patches/patch_maskres.sh, uvicorn, FastAPI",
+      "upstream_constraints": "SAM2 checkpoint (/root/splatlab/checkpoints/sam2.1_hiera_large.pt) + config. Gaussian Grouping repo with 2023-era CUDA submodules requiring two patches (patch_build.sh, patch_maskres.sh). CUDA 12.8 / sm_120 (RTX 5090). VRAM cliff at 24 GB portrait 1080p -r 1; fix is -r 2 + densify_until_iter. MIT license covers glue tooling; upstream Gaussian Grouping, SAM2, 3D GS have their own."
+    },
+    "rtsm": {
+      "path": "D:/Repos/rtsm",
+      "license": "Apache-2.0 (see LICENSE)",
+      "key_modules": ["core/association.py", "core/datamodel.py", "core/pipeline.py", "models/segmentation/", "stores/working_memory.py"],
+      "d2_3d_label_lifting": "Pipeline: segmentation backend (grounded_sam2/sam2/fastsam/yoloe/dual) -> mask heuristics (area, border, depth, planarity) -> CLIP encode per mask -> association (core/association.py) matches candidates to working memory objects via 3D distance + reprojection px error + cosine similarity (gating: gate_dist_base_m=0.20m, gate_z_m=1e9, gate_reproj_px=30) -> ObjectState persisted with id, centroid_w, clip_vec, label, primary_bucket, last_seen, stability, hits. Association produces confirmed objects (hits>=2, stability>=0.55, >=1 view bin) or protos (transient). API: GET /objects, GET /search/semantic?query=...&top_k=5.",
+      "stable_object_ids": "Object IDs are strings (e.g., generated from keyframe + proximity). Objects confirmed when hits>=2, stability>=0.55, >=1 view bin. IDs persist in working memory and LTM (FAISS/Milvus). Per-frame candidates duck-typed with .stats.centroid_cam (3,) camera-frame, .emb_vis (D,) L2-normalized CLIP embedding. Proximity index (grid cell) enables spatial lookup. IDs are NOT per-frame; they survive across frames via association gate.",
+      "per_object_splat_ids_and_editing": "RTSM does not use splats or Gaussian editing. It works with RGB-D + pose streams. Object IDs are textual/labels (e.g., 'tissue box', 'lamp') with CLIP embeddings. No per-splat ID editing; the system tracks object-centric state (ObjectState: id, centroid_w, size, clip_vec, label, stability, hits, view_bins). API edit would be via external records or LLM-guided action planning, not splat color rewriting.",
+      "requires_rgbd_or_arkit": "YES. RTSM explicitly requires RGB-D + pose streams. Default sources: ARKit iPhone (WebSocket), RealSense D435i + RTAB-Map, or recorded ROS bags/MCAP. The io/ front-end adapters (WebSocket/ZeroMQ/bag) deliver FramePacket with depth_m, intrinsics, pose. Without depth, the pipeline cannot compute 3D positions or run the associator. The --no-viz flag gives API-only mode.",
+      "dependencies": "FastAPI, uvicorn, numpy, torch, cv2, pytsdl3 (for viz), FAISS or Milvus for LTM, ruvector, onnx runtime for CLIP/GDINO/SAM2, zeromq, WebSocket. Segmented backends: grounded_sam2 (Apache 2.0), sam2 (Apache 2.0), fastsam (AGPL-3.0), yoloe (AGPL-3.0), dual (AGPL-3.0).",
+      "upstream_constraints": "Apache-2.0 licensed. Dependencies include SAM2/GroundingDINO (Apache 2.0 FastAI), FastSAM/YOLOE (AGPL-3.0). CLI: rtsm demo runs 50-frame pre-recorded indoor scene. API at localhost:8000/8002. Session management via rtsm/core/sessions.py. Docker image ghcr.io/calabi-inc/rtsm per release."
+    }
+  },
+  "comparative_analysis": {
+    "object_id_schemes": {
+      "video-to-3d": "Per-splat class voting, no persistent IDs across runs; each execution re-labels based on frame voting. Output labels.npz maps splat indices -> class_id but has no session scope.",
+      "gaussian-interior": "SAM2 integer IDs per scene, baked into per-object .ply files via decoupe_interiorgs_complet.py. Stable within scene but not across reconstructions. Ancrage adds yaw/dims.",
+      "splat-room-edit": "SAM2 integer IDs from gen_masks.py overlays (seed_<idx>.png). --id passed to recolor.py. IDs reset per run (next_id=1). Human-readable reference only.",
+      "rtsm": "String object IDs persisted in WorkingMemory and LTM (FAISS/Milvus). Confirmed when hits>=2, stability>=0.55, >=1 view bin. Survive across frames via association gate. Text labels like 'tissue box', 'lamp'."
+    },
+    "d2_3d_lifting_approaches": {
+      "video-to-3d": "YOLOv8-seg masks -> z-buffered multi-view voting -> accumulate votes per splat -> threshold min-vote-score (1.50) + min-consensus-frames (2). No persistent ID scheme. Works with standard video + COLMAP.",
+      "gaussian-interior": "SAM2 mask propagation -> Gaussian Grouping training (identity vectors obj_dc_*) -> decoupe assigns gaussians to annotated boxes -> ancrage computes yaw/dims. Object IDs from SAM2 overlays.",
+      "splat-room-edit": "SAM2 masks -> global ID maps (object_mask/<frame>.png) -> --id to recolor.py -> luminance-preserving f_dc_* rewrite. Instant, no retrain.",
+      "rtsm": "Segmentation backend masks -> CLIP encode -> association (3D distance + reprojection gate + cosine sim) -> ObjectState with embeddings, labels, stability. Confirmed objects persist. No splat-level editing."
+    },
+    "hardware_requirements": {
+      "video-to-3d": "MP4 video + standard GPU for YOLO inference. No RGB-D/ARKit needed. COLMAP SfM on video frames provides poses.",
+      "gaussian-interior": "Standard GPU for 3DGS + Gaussian Grouping training (~45 min on RTX 5090). SAM2 segmentation on CPU/GPU. No RGB-D/ARKit needed. COLMAP SfM from video.",
+      "splat-room-edit": "Same as gaussian-interior. RTX 5090 (24 GB VRAM) required for training; VRAM cliff at 24 GB portrait 1080p -r 1. No RGB-D/ARKit.",
+      "rtsm": "REQUIRES RGB-D + pose. Default: ARKit iPhone WebSocket (localhost:8002), RealSense D435i + RTAB-Map, or recorded ROS bags/MCAP. No depth = no 3D position. Cannot run on video alone."
+    },
+    "license_summary": {
+      "video-to-3d": "LICENSE not found in directory; likely MIT or CC-BY-NC based on README academic style. Upstream YOLO/Ultralytics AGPL-3.0 / GPL-3.0 possible.",
+      "gaussian-interior": "MIT (Copyright 2026 Mouhammad Thahir OUSMANE). Upstream: INRIA 3D GS non-commercial, SAM2 Meta AI, CLIP OpenAI, Gaussian Grouping ECCV 2024.",
+      "splat-room-edit": "MIT (Copyright 2026 Ming Leong Tsui). Covers pipeline glue, patches, tooling. Upstream: INRIA 3D GS non-commercial license, SAM2 Meta AI, COLMAP BSD-3-Clause.",
+      "rtsm": "Apache-2.0 (Version 2.0, January 2004). Upstream: SAM2/GroundingDINO Apache 2.0, FastSAM/YOLOE AGPL-3.0, CLIP OpenAI."
+    }
+  },
+  "identified_reusable_interfaces": {
+    "common_patterns": [
+      "SAM2 mask propagation -> integer object ID mapping (used by gaussian-interior-editor, splat-room-edit, rtsm)",
+      "Classifier per-Gaussian (Conv2d(16, num_classes, 1)) -> softmax -> select by ID+threshold (gaussian-interior-editor recolor.py, splat-room-edit recolor.py)",
+      "PLY vertex color editing via f_dc_0/1/2 SH coefficients (all three 3DGS-based projects)",
+      "COLMAP transforms.json providing camera poses (video-to-3d, gaussian-interior-editor, splat-room-edit)",
+      "YOLOv8-seg mask projection + z-buffer voting (video-to-3d unique pattern)"
+    ],
+    "interfaces_can_run_on_mp4_depth_poses_only": [
+      "video-to-3d semantic_lifter.py: full pipeline on MP4 + COLMAP transforms (no RGB-D)",
+      "splat-room-edit: video -> COLMAP -> SAM2 masks -> Gaussian Grouping -> recolor (all MP4-derived)",
+      "gaussian-interior-editor: COLMAP + Gaussian Grouping + SAM2, all on video-derived data (no RGB-D)"
+    ],
+    "interfaces_require_hardware_rgbd_arkit": [
+      "rtsm: explicitly requires RGB-D + pose streams (ARKit, RealSense, or recorded bags)"
+    ],
+    "components_only_support_pre_existing_splats": [
+      "gaussian-interior-editor: viewer manipulation of pre-trained 3DGS splats only; no online capture->3D pipeline",
+      "splat-room-edit: same - training required before editing (45 min on 5090 per scene)",
+      "rtsm: works with live RGB-D streams, not pre-recorded video->3DGS conversion"
+    ]
+  },
+  "findings": {
+    "object_id_association_summary": "No cross-session persistent object ID scheme exists across the three 3DGS-based projects. IDs are scene-relative and reconstruction-dependent. rtsm is the only system with persistent object IDs (via working memory + LTM), but its IDs are text labels tied to RGB-D streams, not splat-vertex assignments.",
+    "d2_3d_lifting_reusability": "The video-to-3d semantic_lifter.py pipeline (YOLO proj + z-buffer voting) is the most reusable 2D->3D lifting module. It requires only: (1) a 3D PLY, (2) COLMAP transforms.json, (3) a YOLO segmentation model. It outputs labeled PLY + NPZ labels. The gaussian-interior-editor and splat-room-edit both build on similar foundations (SAM2 masks + 3DGS) but are scene-specific workflows, not general-purpose lifting modules.",
+    "editing_capabilities": "recolor.py (splat-room-edit) provides the most general per-object splat editing interface: --id OBJECT_ID --color HEX [--thresh FLOAT] produces a clean viewer PLY instantly. gaussian-interior-editor has more complex manipulation (move/rotate/hide/replace) but requires prior object separation (decoupe) and anchoring (ancrage). rtsm has no splat editing capability.",
+    "license_constraints_fact": "Three of four repos use permissive licenses (MIT: video-to-3d likely, gaussian-interior-editor, splat-room-edit). rtsm uses Apache-2.0. Upstream non-commercial constraints exist for INRIA 3D Gaussian Splatting in splat-room-edit and gaussian-interior-editor."
+  }
+}

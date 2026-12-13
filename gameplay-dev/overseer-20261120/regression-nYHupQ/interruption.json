@@ -1,0 +1,8 @@
+{
+  "state": "INTERRUPTED",
+  "reason": "Parent turn interrupted; runner and test processes no longer present; unified exec session is gone. Engine 52 and scene14 passed; remaining suites have no completion proof.",
+  "restored_prior_evidence": [
+    "gameplay-dev\\minotaur-scene\\sandbox\\evidence\\desktop-ritual-reversal.png"
+  ],
+  "next": "Run node tools/haunt-regression.cjs before integration, excluding concurrent candidate module tests."
+}

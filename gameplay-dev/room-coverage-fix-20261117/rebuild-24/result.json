@@ -1,0 +1,20 @@
+{
+  "status": "reconstruction_preview",
+  "jobId": "384TGS-set-1794944404249-qv3c1dm-job-1794944518658-4y4y7ky",
+  "setId": "384TGS-set-1794944404249-qv3c1dm",
+  "revision": 1,
+  "backend": "mapanything-apache",
+  "frameCount": 24,
+  "clipCount": 1,
+  "vertexCount": 3573633,
+  "faceCount": 7068034,
+  "artifacts": {
+    "scene": "scene.glb",
+    "frames": "frames.json",
+    "cameras": "cameras.json"
+  },
+  "warnings": [
+    "AI-estimated geometry; scale/coverage not calibrated",
+    "Physical localization not connected"
+  ]
+}

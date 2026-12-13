@@ -1,0 +1,257 @@
+{
+  "schemaVersion": "haunt-room-dressing/1",
+  "source": "Polyfork free mesh starter set",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "transformNotice": "Models are unchanged local GLB sources. Room dressing applies authored uniform scale, yaw, and role-relative placement.",
+  "assets": [
+    {
+      "id": "arched-black-cat-407cf6",
+      "name": "Arched Black Cat",
+      "file": "arched-black-cat-407cf6.glb",
+      "credit": "Black Cat by Polyfork",
+      "url": "https://polyfork.dev/asset/arched-black-cat-407cf6",
+      "sourceSha256": "8575f4549ed84e8845a0613c3be34f5e442499f7c13f1e411ade4231d086d52f",
+      "sourceBounds": {
+        "min": [
+          -0.07241999999401703,
+          -1.5199184411063271e-9,
+          -0.25696888905763626
+        ],
+        "max": [
+          0.07241999999401703,
+          0.36056958162567343,
+          0.25696888464689255
+        ],
+        "size": [
+          0.14483999998803407,
+          0.36056958314559184,
+          0.5139377737045288
+        ]
+      },
+      "bytes": 1847100,
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "rightsStatus": "Polyfork · CC BY 4.0",
+      "scope": "approved-polyfork",
+      "activeBytes": 1847100
+    },
+    {
+      "id": "bubbling-tripod-cauldron-124e15",
+      "name": "Bubbling Tripod Cauldron",
+      "file": "bubbling-tripod-cauldron-124e15.glb",
+      "credit": "Bubbling Tripod Cauldron by Polyfork",
+      "url": "https://polyfork.dev/asset/bubbling-tripod-cauldron-124e15",
+      "sourceSha256": "0f49f9189b2bc706a66926ee910a83539629826e2d2e0cc42e71d0ff8a4e1c6d",
+      "sourceBounds": {
+        "min": [
+          -0.6783062219619751,
+          -1.734723475976807e-18,
+          -0.7745802998542786
+        ],
+        "max": [
+          0.6783062219619751,
+          1.2983250617980957,
+          0.4135149121284485
+        ],
+        "size": [
+          1.3566124439239502,
+          1.2983250617980957,
+          1.188095211982727
+        ]
+      },
+      "bytes": 108764,
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "rightsStatus": "Polyfork · CC BY 4.0",
+      "scope": "approved-polyfork",
+      "activeBytes": 108764
+    },
+    {
+      "id": "carved-headstone-09d9f8",
+      "name": "Carved Headstone",
+      "file": "carved-headstone-09d9f8.glb",
+      "credit": "Carved Headstone by Polyfork",
+      "url": "https://polyfork.dev/asset/carved-headstone-09d9f8",
+      "sourceSha256": "c507ee1b5548890d842710a22c4e47c90a16ad62ae825a4ad9305072722cd759",
+      "sourceBounds": {
+        "min": [
+          -0.36000001430511475,
+          0,
+          -0.18000000715255737
+        ],
+        "max": [
+          0.36000001430511475,
+          1.0448729991912842,
+          0.18928997218608856
+        ],
+        "size": [
+          0.7200000286102295,
+          1.0448729991912842,
+          0.36928997933864594
+        ]
+      },
+      "bytes": 51600,
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "rightsStatus": "Polyfork · CC BY 4.0",
+      "scope": "approved-polyfork",
+      "activeBytes": 51600
+    },
+    {
+      "id": "cemetery-lantern-post-fed352",
+      "name": "Cemetery Lantern Post",
+      "file": "cemetery-lantern-post-fed352.glb",
+      "credit": "Cemetery Lantern Post by Polyfork",
+      "url": "https://polyfork.dev/asset/cemetery-lantern-post-fed352",
+      "sourceSha256": "c48e6e4a6263bd81e7e493ee1db5c6329035c60ba31d30acd2ab5414efe2ab0e",
+      "sourceBounds": {
+        "min": [
+          -0.33500000834465027,
+          0,
+          -0.20000000298023224
+        ],
+        "max": [
+          0.33500000834465027,
+          2.5999999046325684,
+          0.20000000298023224
+        ],
+        "size": [
+          0.6700000166893005,
+          2.5999999046325684,
+          0.4000000059604645
+        ]
+      },
+      "bytes": 95680,
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "rightsStatus": "Polyfork · CC BY 4.0",
+      "scope": "approved-polyfork",
+      "activeBytes": 95680
+    },
+    {
+      "id": "coffin-prop-d62082",
+      "name": "Coffin Prop",
+      "file": "coffin-prop-d62082.glb",
+      "credit": "Coffin Prop by Polyfork",
+      "url": "https://polyfork.dev/asset/coffin-prop-d62082",
+      "sourceSha256": "b9959a5ee2015f5c13e8e08fd9af147cb3c316af1a7e71e636f9b7255f3d8c2c",
+      "sourceBounds": {
+        "min": [
+          -0.9680000218907501,
+          0,
+          -0.3818284273147583
+        ],
+        "max": [
+          0.9679999947547913,
+          0.6189999964237214,
+          0.3818284273147583
+        ],
+        "size": [
+          1.9360000166455413,
+          0.6189999964237214,
+          0.7636568546295166
+        ]
+      },
+      "bytes": 83048,
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "rightsStatus": "Polyfork · CC BY 4.0",
+      "scope": "approved-polyfork",
+      "activeBytes": 83048
+    },
+    {
+      "id": "coin-pouch-be4dd8",
+      "name": "Coin Pouch",
+      "file": "coin-pouch-be4dd8.glb",
+      "credit": "Coin Pouch by Polyfork",
+      "url": "https://polyfork.dev/asset/coin-pouch-be4dd8",
+      "sourceSha256": "8bd02ec5da5353d98d0d972dfd34aae85964ed251252e4082f7d984b0cd67c10",
+      "sourceBounds": {
+        "min": [
+          -0.14285172522068024,
+          0,
+          -0.1437254548072815
+        ],
+        "max": [
+          0.14285172522068024,
+          0.3445487916469574,
+          0.1437254548072815
+        ],
+        "size": [
+          0.2857034504413605,
+          0.3445487916469574,
+          0.287450909614563
+        ]
+      },
+      "bytes": 40484,
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "rightsStatus": "Polyfork · CC BY 4.0",
+      "scope": "approved-polyfork",
+      "activeBytes": 40484
+    },
+    {
+      "id": "copper-coin-b4ebbb",
+      "name": "Copper Coin",
+      "file": "copper-coin-b4ebbb.glb",
+      "credit": "Copper Coin by Polyfork",
+      "url": "https://polyfork.dev/asset/copper-coin-b4ebbb",
+      "sourceSha256": "57fb6d16e5b38e44ab6d05d2f13952031fbe1a161072f4aa8cadbbba04b40857",
+      "sourceBounds": {
+        "min": [
+          -0.03154386579990387,
+          -6.938893903907228e-18,
+          -0.006000000052154064
+        ],
+        "max": [
+          0.03154386579990387,
+          0.05999999865889549,
+          0.006000000052154064
+        ],
+        "size": [
+          0.06308773159980774,
+          0.0599999986588955,
+          0.012000000104308128
+        ]
+      },
+      "bytes": 50928,
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "rightsStatus": "Polyfork · CC BY 4.0",
+      "scope": "approved-polyfork",
+      "activeBytes": 50928
+    },
+    {
+      "id": "giant-yard-skeleton-770f04",
+      "name": "Giant Yard Skeleton",
+      "file": "giant-yard-skeleton-770f04.glb",
+      "credit": "Giant Yard Skeleton by Polyfork",
+      "url": "https://polyfork.dev/asset/giant-yard-skeleton-770f04",
+      "sourceSha256": "dd402d5903bae913df036e10a9f26b0b76571603535f667c859d27d1793aef6d",
+      "sourceBounds": {
+        "min": [
+          -0.699999988079071,
+          0,
+          -0.625
+        ],
+        "max": [
+          1.038324236869812,
+          3.6942410469055176,
+          0.6602198481559753
+        ],
+        "size": [
+          1.738324224948883,
+          3.6942410469055176,
+          1.2852198481559753
+        ]
+      },
+      "bytes": 161176,
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "rightsStatus": "Polyfork · CC BY 4.0",
+      "scope": "approved-polyfork",
+      "activeBytes": 161176
+    }
+  ]
+}

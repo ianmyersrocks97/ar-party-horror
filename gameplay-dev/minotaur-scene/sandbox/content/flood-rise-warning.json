@@ -1,0 +1,18 @@
+{
+  "schema": "haunt-build/flood-rise-warning/1",
+  "status": "DRAFT",
+  "canonicalEntryId": "finale:H8-03",
+  "canonicalSourceId": "H8-03",
+  "canonicalSourceHash": "2b4f949e8dc1502509b02eb3887d7a80fd068066aa5bbadb8b24081b3375a853",
+  "sourceHashes": [
+    "2b4f949e8dc1502509b02eb3887d7a80fd068066aa5bbadb8b24081b3375a853",
+    "1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848",
+    "1b547e12904604d348de219bb980cd8cdf444dbbaca7a04c250790862220dd20",
+    "22e3e4128b89179db975de7fa5078af57f3ed9b7c3af92290245811d3f3a22f5",
+    "ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7"
+  ],
+  "leadMs": 5000,
+  "simulatedLayouts": ["minotaur-room-a", "minotaur-room-b"],
+  "authorityBoundary": "Server-only module; schedules are accepted only from the authoritative caller. Client payloads and serialized tokens cannot create or restore authority.",
+  "consumerAvailability": "No runtime, transport, UI, phone or native consumer is wired. Immediate DEV flood-rise cannot satisfy a prior warning."
+}

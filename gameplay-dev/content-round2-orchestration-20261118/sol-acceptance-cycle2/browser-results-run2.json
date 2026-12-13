@@ -1,0 +1,168 @@
+{
+  "preview": [
+    {
+      "life": "READY",
+      "roomId": "minotaur-room-a",
+      "pinned": [
+        1.9,
+        0.53,
+        2.25
+      ],
+      "applied": [
+        1.98,
+        0.53,
+        2.25
+      ],
+      "savedRevision": 1,
+      "frame": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "otherRoom": "minotaur-room-b",
+      "otherFrame": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "runPreserved": true,
+      "actorsPreserved": 0,
+      "children": 40
+    },
+    {
+      "life": "READY",
+      "roomId": "minotaur-room-b",
+      "pinned": [
+        1.9,
+        0.53,
+        10.25
+      ],
+      "applied": [
+        1.98,
+        0.53,
+        10.25
+      ],
+      "savedRevision": 1,
+      "frame": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "otherRoom": "minotaur-room-a",
+      "otherFrame": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "runPreserved": true,
+      "actorsPreserved": 0,
+      "children": 40
+    },
+    {
+      "life": "RUNNING",
+      "roomId": "minotaur-room-a",
+      "pinned": [
+        1.98,
+        0.53,
+        2.25
+      ],
+      "applied": [
+        2.06,
+        0.53,
+        2.25
+      ],
+      "savedRevision": 2,
+      "frame": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "otherRoom": "minotaur-room-b",
+      "otherFrame": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "runPreserved": true,
+      "actorsPreserved": 2,
+      "children": 42
+    },
+    {
+      "life": "RUNNING",
+      "roomId": "minotaur-room-b",
+      "pinned": [
+        1.98,
+        0.53,
+        10.25
+      ],
+      "applied": [
+        2.06,
+        0.53,
+        10.25
+      ],
+      "savedRevision": 2,
+      "frame": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "otherRoom": "minotaur-room-a",
+      "otherFrame": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "runPreserved": true,
+      "actorsPreserved": 2,
+      "children": 42
+    }
+  ],
+  "disposed": [
+    {
+      "kind": "load",
+      "matched": true,
+      "unchanged": true,
+      "children": 0,
+      "storagePreserved": true
+    },
+    {
+      "kind": "save",
+      "matched": true,
+      "unchanged": true,
+      "children": 0,
+      "storagePreserved": true
+    },
+    {
+      "kind": "command",
+      "matched": true,
+      "unchanged": true,
+      "children": 0,
+      "storagePreserved": true
+    },
+    {
+      "kind": "join",
+      "matched": true,
+      "unchanged": true,
+      "children": 0,
+      "storagePreserved": true
+    },
+    {
+      "kind": "fresh",
+      "matched": true,
+      "unchanged": true,
+      "children": 0,
+      "storagePreserved": true
+    },
+    {
+      "kind": "contact",
+      "matched": true,
+      "unchanged": true,
+      "children": 0,
+      "storagePreserved": true
+    },
+    {
+      "kind": "resume",
+      "matched": true,
+      "unchanged": true,
+      "children": 0,
+      "storagePreserved": true
+    }
+  ],
+  "superseded": [
+    {
+      "kind": "load",
+      "unchanged": true
+    },
+    {
+      "kind": "save",
+      "unchanged": true
+    },
+    {
+      "kind": "command",
+      "unchanged": true
+    },
+    {
+      "kind": "join",
+      "unchanged": true
+    }
+  ],
+  "activeErrors": [
+    {
+      "kind": "command",
+      "message": "Terminal scenario cannot change"
+    },
+    {
+      "kind": "save",
+      "message": "Storage temporarily unavailable"
+    }
+  ],
+  "errors": []
+}

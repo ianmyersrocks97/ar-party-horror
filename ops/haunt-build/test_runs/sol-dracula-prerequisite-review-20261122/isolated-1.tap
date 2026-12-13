@@ -1,0 +1,208 @@
+TAP version 13
+# Subtest: both orders, same actor and idempotent outcome in minotaur-room-a
+ok 1 - both orders, same actor and idempotent outcome in minotaur-room-a
+  ---
+  duration_ms: 14.3397
+  type: 'test'
+  ...
+# Subtest: lease, reset and forgery fail closed in minotaur-room-a
+ok 2 - lease, reset and forgery fail closed in minotaur-room-a
+  ---
+  duration_ms: 2.0721
+  type: 'test'
+  ...
+# Subtest: clock callback cannot charge mutated authority in minotaur-room-a
+ok 3 - clock callback cannot charge mutated authority in minotaur-room-a
+  ---
+  duration_ms: 8.1753
+  type: 'test'
+  ...
+# Subtest: both orders, same actor and idempotent outcome in minotaur-room-b
+ok 4 - both orders, same actor and idempotent outcome in minotaur-room-b
+  ---
+  duration_ms: 7.897
+  type: 'test'
+  ...
+# Subtest: lease, reset and forgery fail closed in minotaur-room-b
+ok 5 - lease, reset and forgery fail closed in minotaur-room-b
+  ---
+  duration_ms: 2.1731
+  type: 'test'
+  ...
+# Subtest: clock callback cannot charge mutated authority in minotaur-room-b
+ok 6 - clock callback cannot charge mutated authority in minotaur-room-b
+  ---
+  duration_ms: 7.0319
+  type: 'test'
+  ...
+# Subtest: cooperative users, no curse needed, and paid water survives interrupted cast
+ok 7 - cooperative users, no curse needed, and paid water survives interrupted cast
+  ---
+  duration_ms: 2.201
+  type: 'test'
+  ...
+# Subtest: strict actor, item, ownership, aliases and source binding
+ok 8 - strict actor, item, ownership, aliases and source binding
+  ---
+  duration_ms: 4.1802
+  type: 'test'
+  ...
+# Subtest: copied, restored, stale and foreign capabilities never authorize
+ok 9 - copied, restored, stale and foreign capabilities never authorize
+  ---
+  duration_ms: 1.7331
+  type: 'test'
+  ...
+# Subtest: clock advancing and exact renewal gap remain bounded
+ok 10 - clock advancing and exact renewal gap remain bounded
+  ---
+  duration_ms: 3.3158
+  type: 'test'
+  ...
+# Subtest: finish and payment revalidate after clock callback and retain external changes
+ok 11 - finish and payment revalidate after clock callback and retain external changes
+  ---
+  duration_ms: 5.0327
+  type: 'test'
+  ...
+# Subtest: final vertical-gesture callback rejects stale authority in minotaur-room-a
+ok 12 - final vertical-gesture callback rejects stale authority in minotaur-room-a
+  ---
+  duration_ms: 13.065
+  type: 'test'
+  ...
+# Subtest: final vertical-gesture callback rejects stale authority in minotaur-room-b
+ok 13 - final vertical-gesture callback rejects stale authority in minotaur-room-b
+  ---
+  duration_ms: 12.115
+  type: 'test'
+  ...
+# Subtest: successful ordinary advancing clock and context-valid retry
+ok 14 - successful ordinary advancing clock and context-valid retry
+  ---
+  duration_ms: 1.5317
+  type: 'test'
+  ...
+# Subtest: ritual accepts only a single contribution per source and no serialized restoration
+ok 15 - ritual accepts only a single contribution per source and no serialized restoration
+  ---
+  duration_ms: 1.5822
+  type: 'test'
+  ...
+# Subtest: roaming target remains valid throughout vertical gesture: minotaur-room-a
+ok 16 - roaming target remains valid throughout vertical gesture: minotaur-room-a
+  ---
+  duration_ms: 2.7788
+  type: 'test'
+  ...
+# Subtest: native timing rejects malformed or future provenance: minotaur-room-a
+ok 17 - native timing rejects malformed or future provenance: minotaur-room-a
+  ---
+  duration_ms: 2.885
+  type: 'test'
+  ...
+# Subtest: observer permanently revokes true authority transitions without refund: minotaur-room-a
+ok 18 - observer permanently revokes true authority transitions without refund: minotaur-room-a
+  ---
+  duration_ms: 5.668
+  type: 'test'
+  ...
+# Subtest: roaming target remains valid throughout vertical gesture: minotaur-room-b
+ok 19 - roaming target remains valid throughout vertical gesture: minotaur-room-b
+  ---
+  duration_ms: 2.7319
+  type: 'test'
+  ...
+# Subtest: native timing rejects malformed or future provenance: minotaur-room-b
+ok 20 - native timing rejects malformed or future provenance: minotaur-room-b
+  ---
+  duration_ms: 2.9912
+  type: 'test'
+  ...
+# Subtest: observer permanently revokes true authority transitions without refund: minotaur-room-b
+ok 21 - observer permanently revokes true authority transitions without refund: minotaur-room-b
+  ---
+  duration_ms: 4.8547
+  type: 'test'
+  ...
+# Subtest: death and a throwing clock that changes phase permanently revoke observed authority
+ok 22 - death and a throwing clock that changes phase permanently revoke observed authority
+  ---
+  duration_ms: 2.5506
+  type: 'test'
+  ...
+# Subtest: invalid snapshot is pure but explicit observation revokes: minotaur-room-a
+ok 23 - invalid snapshot is pure but explicit observation revokes: minotaur-room-a
+  ---
+  duration_ms: 5.9706
+  type: 'test'
+  ...
+# Subtest: invalid snapshot is pure but explicit observation revokes: minotaur-room-b
+ok 24 - invalid snapshot is pure but explicit observation revokes: minotaur-room-b
+  ---
+  duration_ms: 6.4501
+  type: 'test'
+  ...
+# Subtest: durable paid water survives transfer and checkpoint without active hold: minotaur-room-a
+ok 25 - durable paid water survives transfer and checkpoint without active hold: minotaur-room-a
+  ---
+  duration_ms: 3.6919
+  type: 'test'
+  ...
+# Subtest: durable paid water survives transfer and checkpoint without active hold: minotaur-room-b
+ok 26 - durable paid water survives transfer and checkpoint without active hold: minotaur-room-b
+  ---
+  duration_ms: 2.0374
+  type: 'test'
+  ...
+# Subtest: durable crucifix confirms actual command and survives checkpoint: minotaur-room-a
+ok 27 - durable crucifix confirms actual command and survives checkpoint: minotaur-room-a
+  ---
+  duration_ms: 2.6875
+  type: 'test'
+  ...
+# Subtest: durable crucifix confirms actual command and survives checkpoint: minotaur-room-b
+ok 28 - durable crucifix confirms actual command and survives checkpoint: minotaur-room-b
+  ---
+  duration_ms: 2.3298
+  type: 'test'
+  ...
+# Subtest: checkpoint rejects fake, incomplete, future, mismatched ledger and legacy receipts purely
+ok 29 - checkpoint rejects fake, incomplete, future, mismatched ledger and legacy receipts purely
+  ---
+  duration_ms: 5.8819
+  type: 'test'
+  ...
+# Subtest: snapshot-derived actor projections do not invalidate an otherwise continuous cast
+ok 30 - snapshot-derived actor projections do not invalidate an otherwise continuous cast
+  ---
+  duration_ms: 1.7914
+  type: 'test'
+  ...
+# Subtest: both partial payment orders restore and finish without duplicate spend: minotaur-room-a
+ok 31 - both partial payment orders restore and finish without duplicate spend: minotaur-room-a
+  ---
+  duration_ms: 9.3142
+  type: 'test'
+  ...
+# Subtest: both partial payment orders restore and finish without duplicate spend: minotaur-room-b
+ok 32 - both partial payment orders restore and finish without duplicate spend: minotaur-room-b
+  ---
+  duration_ms: 9.6287
+  type: 'test'
+  ...
+# Subtest: paid signature mutation across clock rejects before cost; restored receipts remain immutable
+ok 33 - paid signature mutation across clock rejects before cost; restored receipts remain immutable
+  ---
+  duration_ms: 3.1891
+  type: 'test'
+  ...
+1..33
+# tests 33
+# suites 0
+# pass 33
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 260.3513

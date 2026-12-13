@@ -1,0 +1,16 @@
+{
+  "canceledH9": {
+    "lifecycle": "RUNNING",
+    "newCastElapsed": 1000
+  },
+  "garlic": {
+    "wearer": true,
+    "nonwearer": false
+  },
+  "reboundLegalMove": "corner-a",
+  "stopAtRetryCap": "Command retry capacity reached",
+  "retryCap": {
+    "commands": 4096,
+    "lifecycle": "RUNNING"
+  }
+}

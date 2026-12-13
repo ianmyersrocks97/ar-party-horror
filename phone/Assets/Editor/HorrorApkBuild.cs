@@ -1,0 +1,215 @@
+using System;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Android;
+using UnityEditor.Build.Reporting;
+using UnityEditor.XR.Management;
+using UnityEditor.XR.Management.Metadata;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.XR.Management;
+
+public static class HorrorApkBuild
+{
+    const string PackageName = "com.horror.party.test";
+    const string ApkPath = "D:/AR-Party-Horror/builds/android/horror-phase01-pixel10-4e9c21f-dirty-20261115-v4.apk";
+
+    public static void Build()
+    {
+        Configure();
+        Directory.CreateDirectory(Path.GetDirectoryName(ApkPath));
+        var report = BuildPipeline.BuildPlayer(
+            EditorBuildSettings.scenes,
+            ApkPath,
+            BuildTarget.Android,
+            BuildOptions.Development);
+        var summary = report.summary;
+        if (summary.result != BuildResult.Succeeded)
+        {
+            Debug.LogError("BUILD_FAILED " + summary.result + " errors=" + summary.totalErrors);
+            EditorApplication.Exit(1);
+            return;
+        }
+        Debug.Log("BUILD_OK " + ApkPath + " bytes=" + summary.totalSize);
+        EditorApplication.Exit(0);
+    }
+
+    public static void BuildMapper()
+    {
+        Configure(5, true);
+        const string output = "D:/AR-Party-Horror/builds/android/haunt-v5.apk";
+        Directory.CreateDirectory(Path.GetDirectoryName(output));
+        var report = BuildPipeline.BuildPlayer(EditorBuildSettings.scenes, output, BuildTarget.Android, BuildOptions.Development);
+        Debug.Log("MAPPER_BUILD_" + report.summary.result + " bytes=" + report.summary.totalSize + " errors=" + report.summary.totalErrors);
+        EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
+    }
+
+    public static void BuildLocationTest()
+    {
+        Debug.Log("LOCATION_TEST_BURST_DISABLED=" + Environment.GetCommandLineArgs().Contains("--burst-disable-compilation"));
+        ARPartyHorror.Editor.RoomLocationTrackerCheck.Validate();
+        Configure(6, true);
+        const string output = "D:/AR-Party-Horror/builds/android/haunt-v6-location-test.apk";
+        Directory.CreateDirectory(Path.GetDirectoryName(output));
+        var report = BuildPipeline.BuildPlayer(EditorBuildSettings.scenes, output, BuildTarget.Android, BuildOptions.Development);
+        Debug.Log("LOCATION_BUILD_" + report.summary.result + " bytes=" + report.summary.totalSize + " errors=" + report.summary.totalErrors);
+        EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
+    }
+
+    public static void BuildFullPassTest()
+    {
+        ARPartyHorror.Editor.RoomLocationTrackerCheck.Validate();
+        Configure(7, true);
+        const string output = "D:/AR-Party-Horror/builds/android/haunt-v7-full-pass-test.apk";
+        Directory.CreateDirectory(Path.GetDirectoryName(output));
+        var report = BuildPipeline.BuildPlayer(EditorBuildSettings.scenes, output, BuildTarget.Android, BuildOptions.Development);
+        Debug.Log("FULL_PASS_BUILD_" + report.summary.result + " apkBytes=" + (File.Exists(output) ? new FileInfo(output).Length : 0) + " errors=" + report.summary.totalErrors);
+        EditorApplication.Exit(report.summary.result == BuildResult.Succeeded && report.summary.totalErrors == 0 ? 0 : 1);
+    }
+
+    static void Configure(int version = 4, bool mapper = false)
+    {
+        if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
+        {
+            if (!EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android))
+                throw new Exception("SwitchActiveBuildTarget Android failed");
+        }
+
+        EditorBuildSettings.scenes = new[]
+        {
+            new EditorBuildSettingsScene("Assets/Scenes/Lobby.unity", true),
+            new EditorBuildSettingsScene("Assets/Scenes/Scan.unity", true),
+            new EditorBuildSettingsScene("Assets/Scenes/Play.unity", true)
+        };
+
+        PinUnityAndroidTools();
+        PlayerSettings.productName = mapper ? "Haunt Room Mapper" : "Horror Test";
+        PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, PackageName);
+        PlayerSettings.Android.bundleVersionCode = version;
+        PlayerSettings.bundleVersion = version.ToString();
+        PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
+        PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevel34;
+        PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
+        PlayerSettings.Android.targetArchitectures = mapper ? AndroidArchitecture.ARM64 | AndroidArchitecture.X86_64 : AndroidArchitecture.ARM64;
+        PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
+        PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.OpenGLES3 });
+        EditorUserBuildSettings.buildAppBundle = false;
+        EditorUserBuildSettings.development = true;
+        EditorUserBuildSettings.exportAsGoogleAndroidProject = false;
+
+        EnableArCoreOnly();
+        if (mapper)
+        {
+            PlayerSettings.insecureHttpOption = InsecureHttpOption.AlwaysAllowed;
+            PlayerSettings.Android.forceInternetPermission = true;
+            var xr = GetOrCreatePerBuildTarget().SettingsForBuildTarget(BuildTargetGroup.Android);
+            xr.InitManagerOnStart = false;
+            EditorUtility.SetDirty(xr);
+            IncludeMapperShaders();
+        }
+        AssetDatabase.SaveAssets();
+
+        Debug.Log("CONFIG package=" + PlayerSettings.GetApplicationIdentifier(BuildTargetGroup.Android)
+            + " minSdk=" + (int)PlayerSettings.Android.minSdkVersion
+            + " targetSdk=" + (int)PlayerSettings.Android.targetSdkVersion
+            + " versionCode=" + PlayerSettings.Android.bundleVersionCode
+            + " il2cpp=" + PlayerSettings.GetScriptingBackend(BuildTargetGroup.Android)
+            + " arch=" + PlayerSettings.Android.targetArchitectures
+            + " dev=" + EditorUserBuildSettings.development
+            + " aab=" + EditorUserBuildSettings.buildAppBundle);
+    }
+
+    static void IncludeMapperShaders()
+    {
+        var graphics = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset")[0]);
+        var included = graphics.FindProperty("m_AlwaysIncludedShaders");
+        foreach (var name in new[] { "glTF/PbrMetallicRoughness", "glTF/Unlit", "Unlit/Color" })
+        {
+            var shader = Shader.Find(name);
+            if (shader == null) throw new Exception("Required map shader is unavailable: " + name);
+            bool exists = false;
+            for (int i = 0; i < included.arraySize; i++) if (included.GetArrayElementAtIndex(i).objectReferenceValue == shader) exists = true;
+            if (!exists) { included.InsertArrayElementAtIndex(included.arraySize); included.GetArrayElementAtIndex(included.arraySize - 1).objectReferenceValue = shader; }
+        }
+        graphics.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    static void PinUnityAndroidTools()
+    {
+        const string root = @"C:\Users\ianmy\Unity\Hub\Editor\2022.3.62f3\Editor\Data\PlaybackEngines\AndroidPlayer";
+        AndroidExternalToolsSettings.sdkRootPath = root + @"\SDK";
+        AndroidExternalToolsSettings.ndkRootPath = root + @"\NDK";
+        AndroidExternalToolsSettings.jdkRootPath = root + @"\OpenJDK";
+    }
+
+    static void EnableArCoreOnly()
+    {
+        const string loaderName = "UnityEngine.XR.ARCore.ARCoreLoader";
+        var group = BuildTargetGroup.Android;
+        var perTarget = GetOrCreatePerBuildTarget();
+        if (!perTarget.HasSettingsForBuildTarget(group))
+            perTarget.CreateDefaultSettingsForBuildTarget(group);
+        if (!perTarget.HasManagerSettingsForBuildTarget(group))
+            perTarget.CreateDefaultManagerSettingsForBuildTarget(group);
+
+        var general = perTarget.SettingsForBuildTarget(group);
+        if (general == null || general.Manager == null)
+            throw new Exception("Android XR settings were not created");
+        general.InitManagerOnStart = true;
+
+        var manager = general.Manager;
+        var loaders = manager.activeLoaders;
+        if (loaders != null)
+        {
+            foreach (var existing in loaders.Where(loader => loader != null && loader.GetType().FullName != loaderName).ToList())
+            {
+                if (!XRPackageMetadataStore.RemoveLoader(manager, existing.GetType().FullName, group))
+                    throw new Exception("Could not remove XR loader " + existing.GetType().FullName);
+            }
+        }
+
+        var hasArCore = manager.activeLoaders != null && manager.activeLoaders.Any(loader => loader != null && loader.GetType().FullName == loaderName);
+        if (!hasArCore && !XRPackageMetadataStore.AssignLoader(manager, loaderName, group))
+            throw new Exception("Could not assign ARCore loader " + loaderName);
+
+        var names = (manager.activeLoaders ?? Enumerable.Empty<XRLoader>())
+            .Where(loader => loader != null)
+            .Select(loader => loader.GetType().FullName)
+            .ToList();
+        foreach (var name in names)
+            Debug.Log("XR loader " + name);
+        if (names.Count != 1 || names[0] != loaderName)
+            throw new Exception("Expected only ARCore loader, found: " + string.Join(",", names));
+
+        EditorUtility.SetDirty(manager);
+        EditorUtility.SetDirty(general);
+        EditorUtility.SetDirty(perTarget);
+    }
+
+    static XRGeneralSettingsPerBuildTarget GetOrCreatePerBuildTarget()
+    {
+        XRGeneralSettingsPerBuildTarget settings;
+        if (EditorBuildSettings.TryGetConfigObject(XRGeneralSettings.k_SettingsKey, out settings) && settings != null)
+            return settings;
+
+        var guids = AssetDatabase.FindAssets("t:XRGeneralSettingsPerBuildTarget");
+        if (guids.Length > 0)
+        {
+            settings = AssetDatabase.LoadAssetAtPath<XRGeneralSettingsPerBuildTarget>(AssetDatabase.GUIDToAssetPath(guids[0]));
+            if (settings != null)
+            {
+                EditorBuildSettings.AddConfigObject(XRGeneralSettings.k_SettingsKey, settings, true);
+                return settings;
+            }
+        }
+
+        if (!AssetDatabase.IsValidFolder("Assets/XR"))
+            AssetDatabase.CreateFolder("Assets", "XR");
+        settings = ScriptableObject.CreateInstance<XRGeneralSettingsPerBuildTarget>();
+        AssetDatabase.CreateAsset(settings, "Assets/XR/XRGeneralSettingsPerBuildTarget.asset");
+        EditorBuildSettings.AddConfigObject(XRGeneralSettings.k_SettingsKey, settings, true);
+        AssetDatabase.SaveAssets();
+        return settings;
+    }
+}

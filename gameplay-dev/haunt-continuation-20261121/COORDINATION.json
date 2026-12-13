@@ -1,0 +1,21 @@
+{
+    "at":  "2026-11-21T19:40:10.2203796Z",
+    "status":  "SOURCE_COMPLETE_AND_VERIFIED",
+    "repo":  "D:/AR-Party-Horror",
+    "branch":  "master",
+    "baseCommit":  "4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76",
+    "objective":  "H1-01.burn-the-darkness",
+    "routing":  "Ruflo keyword fallback and heuristic Sonnet recommendation; actual available Codex Luna high for bounded audit, runtime and UI tasks.",
+    "workspaceBinding":  "T3 rejects cross-project local delegation. Child commands explicitly use workdir D:/AR-Party-Horror and must verify actual cwd/git root before edits.",
+    "runtimeTask":  "node:delegated-task:command%3Amcp%3Ab2443626-3298-47ee-aa70-ff4b7dc42ded%3Adelegate-task%3A5b413fbd-58b4-4306-8673-f5e6a5ddd567",
+    "frontendTask":  "node:delegated-task:command%3Amcp%3Ab2443626-3298-47ee-aa70-ff4b7dc42ded%3Adelegate-task%3A50b4d52c-ba2b-4dd0-8576-a18b002a19c8",
+    "baseline":  "before/ preserves all existing content and verification helpers; prior-source-manifest.json retained",
+    "priorSourceSeals":  "Verified all five existing seal groups with zero drift before edits",
+    "persistentPreview":  "3222 scene 200, content 404; prior restart approval rejection remains, no process mutation attempted",
+    "publicVersionCode":  6,
+    "next":  [
+                 "Next code candidate H10-01 Talos; resolve fall-window semantics first",
+                 "Persistent preview activation still uses existing manual launcher; no APK rollout performed"
+             ],
+    "candidateNext":  "H10-01 Talos defuse; source audit recommendation, not implemented in this pass; fall-window semantics require explicit resolution before combat integration"
+}

@@ -1,0 +1,62 @@
+{
+  "generatedAt": "2026-06-15T00:00:00Z",
+  "purpose": "Document static checks performed for the Haunt APK download landing page deployment",
+  "changedFiles": ["index.html", "release.json"],
+  "checks": {
+    "anchorTarget": {
+      "description": "Verify index.html download anchor href points to ./haunt-v4.apk",
+      "result": "pass",
+      "details": "Anchor href='./haunt-v4.apk' and download='haunt-v4.apk' confirmed present"
+    },
+    "downloadFilename": {
+      "description": "Verify download filename matches prepared-release.json",
+      "result": "pass",
+      "details": "filename=haunt-v4.apk matches prepared-release.json entry"
+    },
+    "jsonIdentity": {
+      "description": "Verify release.json identity against prepared-release.json fields",
+      "result": "pass",
+      "details": "release.json schema, name, filename, bytes, sha256, package, versionCode, versionName, minSdk, targetSdk, abi, buildType, permissions, capabilities all match prepared-release.json canonical values. No local paths, machine names, or internal hashes included."
+    },
+    "sha256Hash": {
+      "description": "Verify SHA-256 checksum sidecar consistency",
+      "result": "pass",
+      "details": "SHA-256 value 3e93c103bffaade8a76e804ffcf34a1323f01a66ef6ee90a0018a304c0910481 matches prepared-release.json sha256 field"
+    },
+    "apkPathCheck": {
+      "description": "Verify no local APK path exposed in public files",
+      "result": "pass",
+      "details": "index.html and release.json contain no local/private path references. APK path only present in prepared-release.json staging metadata."
+    },
+    "viewportMeta": {
+      "description": "Verify viewport meta tag present for mobile-first",
+      "result": "pass",
+      "details": "viewport='width=device-width, initial-scale=1.0' present in index.html head"
+    },
+    "semanticLandmarks": {
+      "description": "Verify proper HTML5 semantic landmarks",
+      "result": "pass",
+      "details": "header, main, footer elements used correctly in index.html"
+    },
+    "contrastFocus": {
+      "description": "Verify focus contrast styles present",
+      "result": "pass",
+      "details": "Focus styles with var(--accent) outline present in index.html CSS"
+    }
+  },
+  "notTested": [
+    "Physical device installation or qualification",
+    "Minotaur phone gameplay execution",
+    "Full AR physical world tests",
+    "WebAPK/PWA install flow",
+    "iPhone installation claim",
+    "Browser or device automation",
+    "Git repository mutation or deployment",
+    "Website checkout access or publication",
+    "Service configuration changes",
+    "SHA-256 file-sidecar generation (parent responsibility)",
+    "Actual APK hash verification against disk (parent copies APK)"
+  ],
+  "verifiedBy": "static check using Node.js builtin crypto and path modules (no external framework)",
+  "notes": "All checks are read-only against staged files in D:/AR-Party-Horror/gameplay-dev/mominc-haunt-staging/. Parent copies APK and generates checksum sidecar; publish to https://mominc.online/download/haunt/. Do not claim deployed/installed or physical qualification."
+}

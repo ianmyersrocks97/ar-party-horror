@@ -1,0 +1,9 @@
+{
+  "desktopSchemaValid": true,
+  "desktopPublicSchemaValid": true,
+  "hostKind": "desktop",
+  "desktopPlayers": 0,
+  "controllerAuthenticates": true,
+  "legacySchemaValid": true,
+  "legacyPlayers": 1
+}

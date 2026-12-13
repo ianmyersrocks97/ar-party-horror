@@ -1,0 +1,13 @@
+﻿{
+    "pass":  true,
+    "page":  "https://mominc.online/download/haunt/",
+    "apk":  "https://mominc.online/download/haunt/haunt-v5.apk",
+    "versionCode":  5,
+    "bytes":  71260901,
+    "sha256":  "f4ba347bdbc8c5f110e2bf35081ba060f84f8ed7dafb3610737728efa8f5adf0",
+    "apkDownloadedAndVerified":  true,
+    "pageHttp":  200,
+    "checksumHttp":  200,
+    "commit":  "c69f39de68f5c96c81237aeca6caea2af659a9f1",
+    "checkedAtUtc":  "2026-11-17T07:30:18.0147042Z"
+}

@@ -1,0 +1,145 @@
+{
+  "at": "2026-11-20T03:27:57.562305+00:00",
+  "files": [
+    {
+      "path": "acceptance-probe.cjs",
+      "bytes": 21021,
+      "sha256": "2921b556df7bcd20ae5d2c7c580bb43dae37c59f3902a0bb1c535498c68c6392"
+    },
+    {
+      "path": "author-actions-390-B.png",
+      "bytes": 36908,
+      "sha256": "face26b2b04d216f62660cf1fc89b2d2fc9b7bdede24a46722b52d754590b520"
+    },
+    {
+      "path": "author-desktop-A.png",
+      "bytes": 200449,
+      "sha256": "d5cbd8af24b3e78a991b226d02390c20ccb55ddfca46ccd7c347f411a17f4f03"
+    },
+    {
+      "path": "author-desktop-B.png",
+      "bytes": 199485,
+      "sha256": "c4e479d9be2cbca839de714826f5592a62161c0e941fa7488737400265d55294"
+    },
+    {
+      "path": "commands.json",
+      "bytes": 1244,
+      "sha256": "5252d7ae392c7fe17e43ffb6f3af5ffbbf578883bc36c043858d052f051b24fa"
+    },
+    {
+      "path": "downloads-desktop.png",
+      "bytes": 202366,
+      "sha256": "d8ee9cf1f60dd7224bceabdca3e0017d080e8665e58bcfc377d6f4ac3b46d772"
+    },
+    {
+      "path": "downloads-invalid-390.png",
+      "bytes": 40846,
+      "sha256": "d08c7ceb6f17157abe987009e82fec075cd77dfa0d491ae24c7ee31eaffecd66"
+    },
+    {
+      "path": "downloads-valid-390.png",
+      "bytes": 39873,
+      "sha256": "e274acf2bbcc818f05a1f9a3fe32d98a288739d678fceb51444af4d8184c87df"
+    },
+    {
+      "path": "focused-closure.tap",
+      "bytes": 1434,
+      "sha256": "98e345b5108f5471b37df43d52f1018ce958969893654b4001ff37b40422ea3e"
+    },
+    {
+      "path": "focused-closure.test.cjs",
+      "bytes": 15019,
+      "sha256": "ddfd7f1d7e1a27625d6c7333b3761c2aeeacf8be93d84bfcf1f05cd237593d8e"
+    },
+    {
+      "path": "focused-observations.json",
+      "bytes": 30224,
+      "sha256": "872a823a56751a216049b5af135bdd9177c1618984c41d93e09918e9d9eda735"
+    },
+    {
+      "path": "grounding-dim-B.png",
+      "bytes": 27875,
+      "sha256": "968476867c207350b2f58142c3ebc80763a52f6cdf33a8a983be846580671bbc"
+    },
+    {
+      "path": "hash-check.cjs",
+      "bytes": 1433,
+      "sha256": "55518068a3070688ee6ac43bd8e50b8d6df28af7d9a3d371a188a5b8210cda41"
+    },
+    {
+      "path": "hashes-after.json",
+      "bytes": 33071,
+      "sha256": "ae5a6aa62daa2482a7d56c4b099b2186d111c015e933d9780c8a640443aca433"
+    },
+    {
+      "path": "hashes-before.json",
+      "bytes": 33071,
+      "sha256": "defed2cfb17a38d974784f0d827b9ec1602a56d99b1d88483c30116eeef808c4"
+    },
+    {
+      "path": "invalid-panel-390-A.png",
+      "bytes": 38904,
+      "sha256": "ab6a10b8b218f2aa980e9b4a8380cc60d58b596defe21d7ab5dc10e11367a124"
+    },
+    {
+      "path": "lifecycle-observations.json",
+      "bytes": 12649,
+      "sha256": "9a76d770ee09e2da91f908e3b150079f0ac230096d6869cf20bfb56bda6bee25"
+    },
+    {
+      "path": "lifecycle-selected.tap",
+      "bytes": 2017,
+      "sha256": "4d56a529fa1b7f297be1f1f2d6e56254ba0905c2977e88a90b734aa7e29da831"
+    },
+    {
+      "path": "lifecycle-selected.test.cjs",
+      "bytes": 18702,
+      "sha256": "e14ab80347cbd18e623e4666b9e246d9fd863a7daa970ba710b47208c16726c4"
+    },
+    {
+      "path": "packet-integrity.json",
+      "bytes": 29815,
+      "sha256": "5c441cda37eca741aa64242d619a70aab2ebc826073a0adc709a92a2bb94376a"
+    },
+    {
+      "path": "probe-output.json",
+      "bytes": 144632,
+      "sha256": "1abea0f19c312fee5557bd90f946c147d2031ed82dd28c7ac20cae9be5490872"
+    },
+    {
+      "path": "probe-run.log",
+      "bytes": 1411,
+      "sha256": "f09169428c935cf4fc695a4b49f28057f8475d137909ccb8169d4d84aad1f98e"
+    },
+    {
+      "path": "recovered-author-desktop.png",
+      "bytes": 206640,
+      "sha256": "68b076a800987c89309f319d518a89f6919f31f7e7916a44f26aa43118ebe8f7"
+    },
+    {
+      "path": "report.md",
+      "bytes": 18049,
+      "sha256": "b06a14a06b260a1f7c4cb4c60d0b3e74dbe3fa8d808769473e411feef8901c20"
+    },
+    {
+      "path": "report.sha256",
+      "bytes": 77,
+      "sha256": "709cd1171dfeec92678627038ea6c065f8797c0c7a140a0d50d228c8a82e9284"
+    },
+    {
+      "path": "review-current-room-correct-geometry.png",
+      "bytes": 204512,
+      "sha256": "6262ea3cfc68c9231c887a0d485f082dc3cb6449a7f28234d023df768a8ccd89"
+    },
+    {
+      "path": "valid-panel-390-A.png",
+      "bytes": 36928,
+      "sha256": "a4b6be14adb6df9f0578a7ee7cdb6a8a5eab198c9f6464a186bc63e1c303fb01"
+    },
+    {
+      "path": "verify-seal-after.json",
+      "bytes": 237,
+      "sha256": "03b1d3512587a7ad69d3bcc2139634314b0f88047fe2d483389cf4de37bedfdf"
+    }
+  ]
+}

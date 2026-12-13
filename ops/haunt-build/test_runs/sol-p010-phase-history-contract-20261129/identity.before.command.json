@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "git",
+    "status",
+    "--short",
+    "--branch"
+  ],
+  "cwd": "C:\\AR-Party-Horror",
+  "startedAt": "2026-11-29T01:40:47.835434+00:00",
+  "finishedAt": "2026-11-29T01:40:47.911409+00:00",
+  "exitCode": 0,
+  "log": "ops/haunt-build/test_runs/sol-p010-phase-history-contract-20261129/identity.before.log",
+  "sha256": "4bf51590ed37c495e149dfad87a4ae52acdd7172155c200ddd55944e87637573",
+  "TEMP": "C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-p010-phase-history-contract-20261129\\tmp",
+  "TMP": "C:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\sol-p010-phase-history-contract-20261129\\tmp"
+}

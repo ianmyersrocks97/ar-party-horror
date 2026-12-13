@@ -1,0 +1,11 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "--test-concurrency=1",
+    "--test-reporter=tap",
+    "gameplay-dev/minotaur-scene/sandbox/content/dracula-mirror-ritual.test.cjs",
+    "ops/haunt-build/reviews/sol-dracula-mirror-probe.cjs"
+  ],
+  "exit": 0
+}

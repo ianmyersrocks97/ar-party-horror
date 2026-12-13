@@ -1,0 +1,15 @@
+{
+  "at": "2026-11-18T21:21:28.354Z",
+  "method": "Exact production server.cjs VM evaluation, deferred createDevServer readiness, stub network surfaces; no production source edits.",
+  "concurrent": {
+    "pending": 12,
+    "preReadyRejections": 0,
+    "created": 12
+  },
+  "shutdown": {
+    "pendingBackendCloseCalls": 0,
+    "lateStatus": 201,
+    "snapshotAfterClose": 200,
+    "pendingBackendCloseCallsAfterLateReady": 0
+  }
+}

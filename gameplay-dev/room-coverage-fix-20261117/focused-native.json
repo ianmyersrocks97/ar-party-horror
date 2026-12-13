@@ -1,0 +1,29 @@
+[
+  {
+    "name": "rebuild24-default",
+    "visiblePixels": 32678,
+    "visibleFraction": 0.08068642,
+    "radius": 4.272655,
+    "distance": 21.2823734,
+    "center": "(-1.478, 0.351, -3.398)",
+    "scope": "Unity Editor shipping viewer, portrait render; not a physical Android check"
+  },
+  {
+    "name": "baseline-focus",
+    "visiblePixels": 34534,
+    "visibleFraction": 0.08526914,
+    "radius": 3.44771719,
+    "distance": 17.1733055,
+    "center": "(0.650, 0.221, -3.535)",
+    "scope": "Unity Editor shipping viewer, portrait render; not a physical Android check"
+  },
+  {
+    "name": "rebuild24-focus",
+    "visiblePixels": 32903,
+    "visibleFraction": 0.08124197,
+    "radius": 4.25653172,
+    "distance": 21.2020626,
+    "center": "(-1.449, 0.363, -3.410)",
+    "scope": "Unity Editor shipping viewer, portrait render; not a physical Android check"
+  }
+]

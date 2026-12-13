@@ -1,0 +1,45 @@
+{
+  "schema": "haunt-build/terra-therapist-retest-v2/1",
+  "verdict": "ACCEPTED_SCOPED_STANDALONE_T1_T2",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "9f66ad825ebefaf6e9d3cb397d92e442134805b0",
+  "scope": "Isolated module with synthetic registered lifecycle reporters, no public runtime consumer.",
+  "candidate": {
+    "module": "5d770ca17d45228da5c9bb2b9474810d326273b4bd3c63bdefe2389c8a2aea0e",
+    "json": "8889c5972a09448d0adfb007731dddecc621bff83df8a4fc3920b93cdf932685",
+    "test": "f515b37429b8ac90fd5f26077fe888a03f98126a4294d3fa55f49d00eaf8e2b0",
+    "authorReceipt": "cc33ae91577f17420ca2b1033ffb1e8b6e0d2be21d5d741bcb46081eabeb8204"
+  },
+  "execution": {
+    "command": "node --test --test-concurrency=1 --test-reporter=tap --test-skip-pattern=OBSERVED gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.test.cjs ops/haunt-build/reviews/terra-therapist-probe.cjs ops/haunt-build/reviews/terra-therapist-retest-probe.cjs ops/haunt-build/reviews/terra-therapist-retest-v2-probe.cjs",
+    "result": "48/48 pass: 23 author, 14 original correctness, 7 original retest, 4 new independent checks.",
+    "excluded": "One immutable OBSERVED test asserts the former defective split-transaction behavior; its paired correctness test passed.",
+    "log": "ops/haunt-build/test_runs/therapist-independent-retest-v2/final.tap"
+  },
+  "verified": [
+    "All 8 original review findings pass unchanged correctness tests including exact canonical UTF8 text.",
+    "All 3 prior saved receipt room, recipient snapshot, and sequential Sanity consistency findings reject.",
+    "Zero-source entry persists and does not trigger retroactive healing after class change; valid completed history survives later room/class/connection changes and phase transition.",
+    "Two source pulses include self/downed and cap at100; saved checkpoint and second breather remain valid.",
+    "Out-of-party identities are excluded, source order mismatch rejects."
+  ],
+  "watch": {
+    "before": "ops/haunt-build/test_runs/therapist-independent-retest-v2/before.json",
+    "after": "ops/haunt-build/test_runs/therapist-independent-retest-v2/after.json",
+    "changes": [],
+    "executionFinishedNotified": true
+  },
+  "hashes": {
+    "ops/haunt-build/reviews/terra-therapist-retest-v2-probe.cjs": "68009d349674dc205407bf550874a7880541f39f51ee30ed5c70a3f61026ac24",
+    "ops/haunt-build/test_runs/therapist-independent-retest-v2/before.json": "41e914c5db0bb97aa7addbd311f7b84b47676c68a141045202b38429a45b4cf8",
+    "ops/haunt-build/test_runs/therapist-independent-retest-v2/after.json": "41e914c5db0bb97aa7addbd311f7b84b47676c68a141045202b38429a45b4cf8",
+    "ops/haunt-build/test_runs/therapist-independent-retest-v2/final.tap": "72f606690494c9b6ae025c1dff3569724a1822d78616d636e9aa60ebcc1c0d7d",
+    "ops/haunt-build/reviews/terra-therapist-review.json": "04a77a68085e7aeda741d5585737bc987d7e70f3f34dde618a09064b6f0bfad9",
+    "ops/haunt-build/reviews/terra-therapist-retest.json": "4147097cdc5c98c32bb6d314ce95332362bc90d0c98a24bd858a43357b3accbe"
+  },
+  "limits": [
+    "No registered/live R1/R2 campaign producer, public tier, phone, full-haunt or Grok acceptance.",
+    "Synthetic reporters exercise lifecycle API only; no invented breather timing or T3 calm behavior.",
+    "Checkpoint structural validation is not cryptographic authenticity."
+  ]
+}

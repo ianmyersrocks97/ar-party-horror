@@ -1,0 +1,630 @@
+{
+  "schemaVersion": "haunt-metric-sandbox/1",
+  "roomId": "minotaur-room-b",
+  "frameId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "revision": 1,
+  "units": "meters",
+  "metersPerUnit": 1,
+  "coordinateSystem": "right-handed; +X right; +Y up; -Z forward",
+  "origin": [
+    0,
+    0,
+    0
+  ],
+  "matrixConvention": "row-major nested 4x4, column vectors, left multiplication",
+  "roomToARWorld": null,
+  "tracking": {
+    "readiness": "simulated"
+  },
+  "bounds": {
+    "min": [
+      0,
+      0,
+      0
+    ],
+    "max": [
+      12,
+      2.8,
+      12
+    ]
+  },
+  "actorClearanceMeters": 0.3,
+  "visualGeometry": [
+    {
+      "id": "floor",
+      "type": "box",
+      "min": [
+        0,
+        -0.12,
+        0
+      ],
+      "max": [
+        12,
+        0,
+        12
+      ],
+      "material": "slate"
+    },
+    {
+      "id": "north-west",
+      "min": [
+        0,
+        0,
+        0
+      ],
+      "max": [
+        4.6,
+        2.8,
+        0.18
+      ],
+      "kind": "wall"
+    },
+    {
+      "id": "north-east",
+      "min": [
+        7.4,
+        0,
+        0
+      ],
+      "max": [
+        12,
+        2.8,
+        0.18
+      ],
+      "kind": "wall"
+    },
+    {
+      "id": "south-west",
+      "min": [
+        0,
+        0,
+        12
+      ],
+      "max": [
+        4.6,
+        2.8,
+        12.18
+      ],
+      "kind": "wall"
+    },
+    {
+      "id": "south-east",
+      "min": [
+        7.4,
+        0,
+        12
+      ],
+      "max": [
+        12,
+        2.8,
+        12.18
+      ],
+      "kind": "wall"
+    },
+    {
+      "id": "west",
+      "min": [
+        0,
+        0,
+        0
+      ],
+      "max": [
+        0.18,
+        2.8,
+        12
+      ],
+      "kind": "wall"
+    },
+    {
+      "id": "east",
+      "min": [
+        11.82,
+        0,
+        0
+      ],
+      "max": [
+        12,
+        2.8,
+        12
+      ],
+      "kind": "wall"
+    },
+    {
+      "id": "altar",
+      "min": [
+        9,
+        0,
+        2.5
+      ],
+      "max": [
+        10.5,
+        1.2,
+        3.8
+      ],
+      "kind": "furniture"
+    },
+    {
+      "id": "bench",
+      "min": [
+        8.5,
+        0,
+        8.5
+      ],
+      "max": [
+        10.2,
+        0.75,
+        9.3
+      ],
+      "kind": "furniture"
+    }
+  ],
+  "collisionGeometry": [
+    {
+      "id": "north-west",
+      "min": [
+        0,
+        0,
+        0
+      ],
+      "max": [
+        4.6,
+        2.8,
+        0.18
+      ],
+      "kind": "wall"
+    },
+    {
+      "id": "north-east",
+      "min": [
+        7.4,
+        0,
+        0
+      ],
+      "max": [
+        12,
+        2.8,
+        0.18
+      ],
+      "kind": "wall"
+    },
+    {
+      "id": "south-west",
+      "min": [
+        0,
+        0,
+        12
+      ],
+      "max": [
+        4.6,
+        2.8,
+        12.18
+      ],
+      "kind": "wall"
+    },
+    {
+      "id": "south-east",
+      "min": [
+        7.4,
+        0,
+        12
+      ],
+      "max": [
+        12,
+        2.8,
+        12.18
+      ],
+      "kind": "wall"
+    },
+    {
+      "id": "west",
+      "min": [
+        0,
+        0,
+        0
+      ],
+      "max": [
+        0.18,
+        2.8,
+        12
+      ],
+      "kind": "wall"
+    },
+    {
+      "id": "east",
+      "min": [
+        11.82,
+        0,
+        0
+      ],
+      "max": [
+        12,
+        2.8,
+        12
+      ],
+      "kind": "wall"
+    },
+    {
+      "id": "altar",
+      "min": [
+        9,
+        0,
+        2.5
+      ],
+      "max": [
+        10.5,
+        1.2,
+        3.8
+      ],
+      "kind": "furniture"
+    },
+    {
+      "id": "bench",
+      "min": [
+        8.5,
+        0,
+        8.5
+      ],
+      "max": [
+        10.2,
+        0.75,
+        9.3
+      ],
+      "kind": "furniture"
+    }
+  ],
+  "occlusionGeometry": [
+    {
+      "id": "north-west",
+      "min": [
+        0,
+        0,
+        0
+      ],
+      "max": [
+        4.6,
+        2.8,
+        0.18
+      ],
+      "kind": "wall"
+    },
+    {
+      "id": "north-east",
+      "min": [
+        7.4,
+        0,
+        0
+      ],
+      "max": [
+        12,
+        2.8,
+        0.18
+      ],
+      "kind": "wall"
+    },
+    {
+      "id": "south-west",
+      "min": [
+        0,
+        0,
+        12
+      ],
+      "max": [
+        4.6,
+        2.8,
+        12.18
+      ],
+      "kind": "wall"
+    },
+    {
+      "id": "south-east",
+      "min": [
+        7.4,
+        0,
+        12
+      ],
+      "max": [
+        12,
+        2.8,
+        12.18
+      ],
+      "kind": "wall"
+    },
+    {
+      "id": "west",
+      "min": [
+        0,
+        0,
+        0
+      ],
+      "max": [
+        0.18,
+        2.8,
+        12
+      ],
+      "kind": "wall"
+    },
+    {
+      "id": "east",
+      "min": [
+        11.82,
+        0,
+        0
+      ],
+      "max": [
+        12,
+        2.8,
+        12
+      ],
+      "kind": "wall"
+    },
+    {
+      "id": "altar",
+      "min": [
+        9,
+        0,
+        2.5
+      ],
+      "max": [
+        10.5,
+        1.2,
+        3.8
+      ],
+      "kind": "furniture"
+    },
+    {
+      "id": "bench",
+      "min": [
+        8.5,
+        0,
+        8.5
+      ],
+      "max": [
+        10.2,
+        0.75,
+        9.3
+      ],
+      "kind": "furniture"
+    }
+  ],
+  "anchors": [
+    {
+      "id": "hall",
+      "label": "Starting Hall (DEV)",
+      "position": [
+        2,
+        0,
+        10
+      ]
+    },
+    {
+      "id": "hall-fork",
+      "label": "Hall Fork (DEV)",
+      "position": [
+        5,
+        0,
+        10
+      ]
+    },
+    {
+      "id": "tribute-door",
+      "label": "Tribute Door (DEV anchor)",
+      "position": [
+        8,
+        0,
+        10
+      ]
+    },
+    {
+      "id": "spine",
+      "label": "Central Spine (DEV)",
+      "position": [
+        5,
+        0,
+        7
+      ]
+    },
+    {
+      "id": "corner-a",
+      "label": "Corner Anchor A (DEV)",
+      "position": [
+        2,
+        0,
+        7
+      ]
+    },
+    {
+      "id": "corner-b",
+      "label": "Corner Anchor B (DEV)",
+      "position": [
+        2,
+        0,
+        4
+      ]
+    },
+    {
+      "id": "mouth",
+      "label": "Dead-End Mouth (DEV)",
+      "position": [
+        8,
+        0,
+        7
+      ]
+    },
+    {
+      "id": "cellar-mouth",
+      "label": "Cellar Mouth (DEV no-go)",
+      "position": [
+        10,
+        0,
+        7
+      ]
+    },
+    {
+      "id": "stairwell",
+      "label": "Stairwell (DEV stairs)",
+      "position": [
+        5,
+        0,
+        4
+      ]
+    },
+    {
+      "id": "yard",
+      "label": "Back Yard (DEV outside)",
+      "position": [
+        2,
+        0,
+        2
+      ]
+    },
+    {
+      "id": "sealed",
+      "label": "Sealed Room (DEV locked)",
+      "position": [
+        8,
+        0,
+        4
+      ]
+    }
+  ],
+  "placements": {
+    "hall": "hall",
+    "hall-fork": "hall-fork",
+    "tribute-door": "tribute-door",
+    "spine": "spine",
+    "corner-a": "corner-a",
+    "corner-b": "corner-b",
+    "mouth": "mouth",
+    "cellar-mouth": "cellar-mouth",
+    "stairwell": "stairwell",
+    "yard": "yard",
+    "sealed": "sealed"
+  },
+  "graph": {
+    "nodes": [
+      {
+        "id": "hall",
+        "label": "Starting Hall (DEV)",
+        "forbidden": false
+      },
+      {
+        "id": "hall-fork",
+        "label": "Hall Fork (DEV)",
+        "forbidden": false
+      },
+      {
+        "id": "tribute-door",
+        "label": "Tribute Door (DEV anchor)",
+        "forbidden": false
+      },
+      {
+        "id": "spine",
+        "label": "Central Spine (DEV)",
+        "forbidden": false
+      },
+      {
+        "id": "corner-a",
+        "label": "Corner Anchor A (DEV)",
+        "forbidden": false
+      },
+      {
+        "id": "corner-b",
+        "label": "Corner Anchor B (DEV)",
+        "forbidden": false
+      },
+      {
+        "id": "mouth",
+        "label": "Dead-End Mouth (DEV)",
+        "forbidden": false
+      },
+      {
+        "id": "cellar-mouth",
+        "label": "Cellar Mouth (DEV no-go)",
+        "forbidden": true
+      },
+      {
+        "id": "stairwell",
+        "label": "Stairwell (DEV stairs)",
+        "forbidden": true
+      },
+      {
+        "id": "yard",
+        "label": "Back Yard (DEV outside)",
+        "forbidden": true
+      },
+      {
+        "id": "sealed",
+        "label": "Sealed Room (DEV locked)",
+        "forbidden": true
+      }
+    ],
+    "edges": [
+      [
+        "hall",
+        "hall-fork"
+      ],
+      [
+        "corner-a",
+        "hall"
+      ],
+      [
+        "hall-fork",
+        "tribute-door"
+      ],
+      [
+        "hall-fork",
+        "spine"
+      ],
+      [
+        "spine",
+        "tribute-door"
+      ],
+      [
+        "corner-b",
+        "spine"
+      ],
+      [
+        "mouth",
+        "spine"
+      ],
+      [
+        "spine",
+        "stairwell"
+      ],
+      [
+        "sealed",
+        "spine"
+      ],
+      [
+        "corner-a",
+        "corner-b"
+      ],
+      [
+        "corner-b",
+        "yard"
+      ],
+      [
+        "cellar-mouth",
+        "mouth"
+      ]
+    ]
+  },
+  "scaleChecks": {
+    "referenceCubeMeters": 1,
+    "markers": [
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        3,
+        0,
+        1
+      ]
+    ],
+    "separationMeters": 2
+  },
+  "variant": true,
+  "label": "Ritual Reversal"
+}

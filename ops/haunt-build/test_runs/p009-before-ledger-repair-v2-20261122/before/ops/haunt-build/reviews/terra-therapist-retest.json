@@ -1,0 +1,64 @@
+{
+  "schema": "haunt-build/terra-therapist-retest/1",
+  "verdict": "CHANGES_REQUESTED_SAVED_LEDGER_COHERENCE",
+  "branch": "build/haunt-full-roster-20261121",
+  "head": "9f66ad825ebefaf6e9d3cb397d92e442134805b0",
+  "scope": "Frozen isolated T1/T2 Therapist module, synthetic registered lifecycle reporters; no live consumer or playable tier acceptance.",
+  "candidate": {
+    "module": "c76c453484f3d8a7ebdc3b77cc63680c9f67a9aabde5166803b5ed55b76eccce",
+    "json": "8889c5972a09448d0adfb007731dddecc621bff83df8a4fc3920b93cdf932685",
+    "test": "de1d9ca5fb45dcad8bfc60d7fb533cc070e670b49fa393ee0ec8619329498a7b",
+    "authorReceipt": "01e786e0c166950b000c6a76363e2c8221958bf02a373d63441ac84a66025728"
+  },
+  "execution": {
+    "command": "node --test --test-concurrency=1 --test-reporter=tap --test-skip-pattern=OBSERVED gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.test.cjs ops/haunt-build/reviews/terra-therapist-probe.cjs ops/haunt-build/reviews/terra-therapist-retest-probe.cjs",
+    "result": "38/41 pass; 3 fresh checkpoint consistency groups fail. Author 20, original correctness 14 and 4 fresh positive groups pass.",
+    "excluded": "One original OBSERVED test asserts old defective split transaction; retained unchanged and intentionally excluded. Original corresponding correct-behavior test ran and passed.",
+    "log": "ops/haunt-build/test_runs/therapist-independent-retest/run-02.tap"
+  },
+  "originalFindings": "All eight grouped P009-TERRA findings pass original correctness probes; exact canonical UTF8 source matches.",
+  "freshPositive": [
+    "Zero-Therapist entry persists valid processed marker across restore and phase advance without healing.",
+    "Two downed sources and recipients each receive correct additive capped pulses.",
+    "Same-run checkpoint and second breather preserve ledger and heal at correct entry.",
+    "Present nonparty Therapist does not become source."
+  ],
+  "newFindings": [
+    {
+      "id": "P009-RETEST-01",
+      "title": "Receipt room can disagree with processed entry room",
+      "repro": "Commit valid room-a entry, change only entry.roomId to foreign-room in a cloned candidate; validateState returns true.",
+      "expected": "Receipt room must agree with the accepted processed marker room; allow actual historical phase/room changes without comparing to current live room."
+    },
+    {
+      "id": "P009-RETEST-02",
+      "title": "Same-entry source receipts can name different recipient sets",
+      "repro": "With two same-room Therapists, remove actor a from second source receipt while retaining that receipt source b; validateState returns true.",
+      "expected": "All source receipts for same accepted room entry must match the frozen same-room recipient identity set, including downed and self."
+    },
+    {
+      "id": "P009-RETEST-03",
+      "title": "Same-entry source receipt Sanity sequence can be impossible",
+      "repro": "With two source pulses, change second receipt actor a before/after to 10/30, while first receipt establishes preceding after 85; validateState returns true.",
+      "expected": "For canonical source ordering, each subsequent source receipt before equals previous source receipt after per recipient and each after follows capped delta."
+    }
+  ],
+  "limits": [
+    "Demonstrated impossible persisted ledger acceptance only; no claim of live extra healing, stock changes, or checkpoint cryptographic authenticity.",
+    "Do not reject valid zero-source entry, phase movement, changed current player class/room, or legitimate capped pulses.",
+    "No real campaign producer, public tier, full-haunt, phone, or provider acceptance."
+  ],
+  "watch": {
+    "before": "ops/haunt-build/test_runs/therapist-independent-retest/before.json",
+    "after": "ops/haunt-build/test_runs/therapist-independent-retest/after.json",
+    "changes": [],
+    "executionFinishedNotified": true
+  },
+  "artifacts": {
+    "ops/haunt-build/reviews/terra-therapist-retest-probe.cjs": "8fbd5f76506c3fb01866e44a1ac058a09e6c9d9fe829931b586f7aed958d9582",
+    "ops/haunt-build/test_runs/therapist-independent-retest/before.json": "a4adc9dd95a77371ef92507564c45179906bee125047aa6ea95a1947fb32515a",
+    "ops/haunt-build/test_runs/therapist-independent-retest/after.json": "a4adc9dd95a77371ef92507564c45179906bee125047aa6ea95a1947fb32515a",
+    "ops/haunt-build/test_runs/therapist-independent-retest/run-01.tap": "e0c2543a728f326fdf311dd23f63b05059b500d7b88729ae776507a782381192",
+    "ops/haunt-build/test_runs/therapist-independent-retest/run-02.tap": "2c848928256aea2e36465c025667315188eff5710350140b6e5ae4396504a379"
+  }
+}

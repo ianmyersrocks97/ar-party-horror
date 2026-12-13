@@ -1,0 +1,38 @@
+[
+    {
+        "Path":  "D:\\AR-Party-Horror\\host\\src\\server.ts",
+        "Hash":  "99CB6AAD7D65D07D007FF582C5F17AEF9D4B9E8C890B3FEC06D7E0A9929D08EE"
+    },
+    {
+        "Path":  "D:\\AR-Party-Horror\\host\\src\\rooms.ts",
+        "Hash":  "C81D6F92D7C150B4DB8E3B198F92A772BA61CAFC196994343A8D0CA728A97D39"
+    },
+    {
+        "Path":  "D:\\AR-Party-Horror\\host\\src\\machine.ts",
+        "Hash":  "5DBF2F58FCF30BCEF1A374B78E6A4B3353F8783295B215679113368066650BB8"
+    },
+    {
+        "Path":  "D:\\AR-Party-Horror\\host\\src\\database.ts",
+        "Hash":  "DE6FAC8D6C5D0BDDB4418C731EC84886C6281C7CB205B02F48E7E322928A48EA"
+    },
+    {
+        "Path":  "D:\\AR-Party-Horror\\host\\src\\socket.ts",
+        "Hash":  "38EF77AB1124F65E522D9D4EA1428871622E56CB6DDCAA8BC4400CD8C78432F5"
+    },
+    {
+        "Path":  "D:\\AR-Party-Horror\\phone\\Assets\\Scripts\\Runtime\\Phase1Bootstrap.cs",
+        "Hash":  "432393ED592294EFDD62524A492269DEA9329D46A6B19E640D20B0CF74F8AA05"
+    },
+    {
+        "Path":  "D:\\AR-Party-Horror\\phone\\Assets\\Scripts\\Runtime\\Phase1Flow.cs",
+        "Hash":  "09B2E00B67805E2B602F31D51A82E84A9B306687C3D5C42D08496D715940E180"
+    },
+    {
+        "Path":  "D:\\AR-Party-Horror\\phone\\Assets\\Scripts\\SocketClient.cs",
+        "Hash":  "377EE231938C533CE217D3BC53F6A5B44569249E90A0D058FB5CB6FC57800B85"
+    },
+    {
+        "Path":  "D:\\AR-Party-Horror\\builds\\android\\v4-download\\haunt-v4.apk",
+        "Hash":  "3E93C103BFFAADE8A76E804FFCF34A1323F01A66EF6EE90A0018A304C0910481"
+    }
+]

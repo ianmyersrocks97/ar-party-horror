@@ -1,0 +1,116 @@
+{
+  "checkedDate": "2026-11-17",
+  "scope": "Engineering selection for this sprint; code, weights and transitive components are separate checks.",
+  "instruction": "Skip components with licensing issues. Do not request exceptions or substitute a research license for commercial permission.",
+  "enabledBackend": "mapanything-apache",
+  "backendSelectionStatus": "Installed permissive baseline, pending actual-room quality qualification; not a benchmark winner claim.",
+  "repositories": [
+    {
+      "repository": "PKU-VCL-3DV/SLAM3R",
+      "head": "f531d841ab743217a4464344119a350eb0556d17",
+      "codeLicense": "CC-BY-NC-SA-4.0",
+      "decision": "skip",
+      "reason": "Noncommercial restriction in upstream license; do not install or benchmark.",
+      "sources": ["https://github.com/PKU-VCL-3DV/SLAM3R/blob/f531d841ab743217a4464344119a350eb0556d17/LICENSE"]
+    },
+    {
+      "repository": "facebookresearch/vggt",
+      "head": "a288dd0f14786c93483e45524328726ab7b1b4ce",
+      "codeAndWeightLicense": "VGGT custom license v1, July 29 2025",
+      "decision": "skip",
+      "reason": "Custom agreement and acceptable-use terms, not Apache/MIT clearance. Do not describe the current license as an automatic noncommercial ban.",
+      "sources": ["https://github.com/facebookresearch/vggt/blob/a288dd0f14786c93483e45524328726ab7b1b4ce/LICENSE.txt"]
+    },
+    {
+      "repository": "imcmurray/video-to-3dgs",
+      "head": "0d60760fb4581fe18fb45fcf1046119a3973a08c",
+      "codeLicense": "MIT",
+      "decision": "candidate-subset-only",
+      "reason": "Wrapper license does not clear every external binary. Optional OpenMVS is AGPL-3.0; omit that branch in this sprint. COLMAP/Brush path requires its own pinned notices and runtime qualification. Existing source is retained, no full-pipeline clearance claimed.",
+      "sources": ["https://github.com/imcmurray/video-to-3dgs/blob/0d60760fb4581fe18fb45fcf1046119a3973a08c/LICENSE", "https://github.com/imcmurray/video-to-3dgs/blob/0d60760fb4581fe18fb45fcf1046119a3973a08c/README.md", "https://github.com/cdcseacave/openMVS/blob/master/LICENSE"]
+    },
+    {
+      "repository": "sahaj2310-tech/AETHER-SLAM",
+      "head": "f38a58c1a4a92113b1b62ca388235daafeb6c0d5",
+      "codeLicense": "Proprietary view-only",
+      "decision": "skip",
+      "reason": "License requires prior written permission to execute, copy or modify. No installation or execution.",
+      "sources": ["https://github.com/sahaj2310-tech/AETHER-SLAM/blob/f38a58c1a4a92113b1b62ca388235daafeb6c0d5/LICENSE"]
+    },
+    {
+      "repository": "ChenHoy/DROID-Splat",
+      "head": "f0cb0316e1ee7f88f8a63c37a6fe19dd623e6eb2",
+      "codeLicense": "Apache-2.0 at repository root",
+      "decision": "skip-integrated-pipeline",
+      "reason": "Includes separately licensed Gaussian rasterizer submodules. The listed w-pose rasterizer carries the Inria research/noncommercial license. Root Apache label does not clear those dependencies or depth-model weights.",
+      "sources": ["https://github.com/ChenHoy/DROID-Splat/blob/f0cb0316e1ee7f88f8a63c37a6fe19dd623e6eb2/LICENSE", "https://github.com/ChenHoy/DROID-Splat/blob/f0cb0316e1ee7f88f8a63c37a6fe19dd623e6eb2/.gitmodules", "https://github.com/rmurai0610/diff-gaussian-rasterization-w-pose/blob/main/LICENSE.md"]
+    },
+    {
+      "repository": "nerfstudio-project/nerfstudio",
+      "head": "50e0e3c70c775e89333256213363badbf074f29d",
+      "codeLicense": "Apache-2.0",
+      "decision": "optional-candidate-not-installed",
+      "reason": "Permissive root license; selected algorithm, dependencies and any weights still need a path-specific audit. No need to add a second visual renderer before geometry is qualified.",
+      "sources": ["https://github.com/nerfstudio-project/nerfstudio/blob/50e0e3c70c775e89333256213363badbf074f29d/LICENSE"]
+    },
+    {
+      "repository": "gzhangx/video2mesh",
+      "head": "afdafaea9661700cddad90d1958b0e07789ee899",
+      "codeLicense": null,
+      "decision": "skip-unclear-terms",
+      "reason": "GitHub repository metadata reported no declared license at this revision. Do not assume public source grants reuse permission.",
+      "sources": ["https://api.github.com/repos/gzhangx/video2mesh", "https://github.com/gzhangx/video2mesh/tree/afdafaea9661700cddad90d1958b0e07789ee899"]
+    },
+    {
+      "repository": "LLP17/Video-3d-Reconstruction",
+      "head": "51e8d69ef456cdad5bc2134b0e068f2f9fb1824a",
+      "codeLicense": null,
+      "decision": "skip-unclear-terms",
+      "reason": "GitHub metadata reported no declared license. This is a different repository from the already downloaded TNZRalf/Video-to-3D-Reconstruction.",
+      "sources": ["https://api.github.com/repos/LLP17/Video-3d-Reconstruction", "https://github.com/LLP17/Video-3d-Reconstruction/tree/51e8d69ef456cdad5bc2134b0e068f2f9fb1824a"]
+    },
+    {
+      "repository": "aivarsorups/photogrammetry_pipeline",
+      "head": "ec61b072c7d6d466b4027389ab1f6c01d3fbfe04",
+      "codeLicense": null,
+      "decision": "skip-unclear-terms",
+      "reason": "No declared repository license in GitHub metadata; full path also names OpenMVS. Do not install.",
+      "sources": ["https://api.github.com/repos/aivarsorups/photogrammetry_pipeline", "https://github.com/aivarsorups/photogrammetry_pipeline/tree/ec61b072c7d6d466b4027389ab1f6c01d3fbfe04"]
+    },
+    {
+      "repository": "Vedkhajone/Monocular-3D",
+      "head": "0ba494d599136ff7df9ced7c2fb09a3561531dd1",
+      "codeLicense": null,
+      "decision": "skip-unclear-terms",
+      "reason": "No declared repository license in GitHub metadata. Depth model terms do not supply a missing wrapper license.",
+      "sources": ["https://api.github.com/repos/Vedkhajone/Monocular-3D", "https://github.com/Vedkhajone/Monocular-3D/tree/0ba494d599136ff7df9ced7c2fb09a3561531dd1"]
+    },
+    {
+      "repository": "SplatSLAM-Project/SplatSLAM",
+      "head": "27454f58f27288cb3be828ec089521e62fab7b06",
+      "codeLicense": "MIT at repository root",
+      "decision": "skip-integrated-pipeline",
+      "reason": "README requires MASt3R-SLAM and original 3D Gaussian Splatting. A permissive wrapper does not remove restricted dependency terms.",
+      "sources": ["https://github.com/SplatSLAM-Project/SplatSLAM/blob/27454f58f27288cb3be828ec089521e62fab7b06/LICENSE", "https://github.com/SplatSLAM-Project/SplatSLAM/blob/27454f58f27288cb3be828ec089521e62fab7b06/README.md"]
+    },
+    {
+      "repository": "naver/mast3r",
+      "head": "f5209afc300cec36239a7ac992263f36847bbba0",
+      "codeLicense": "CC-BY-NC-SA-4.0",
+      "decision": "skip-new-execution",
+      "reason": "Existing room-splat default depends on this noncommercial code. Retain historical artifacts and source; disable new application jobs using it.",
+      "sources": ["https://github.com/naver/mast3r/blob/f5209afc300cec36239a7ac992263f36847bbba0/LICENSE"]
+    },
+    {
+      "repository": "facebookresearch/map-anything",
+      "head": "3d10cf7a3016fc0f9bb13a071ee66c47b10be0d9",
+      "codeLicense": "Apache-2.0",
+      "weights": "facebook/map-anything-apache",
+      "weightsLicense": "Apache-2.0",
+      "localWeightsRevision": "00f9c245bbcb60522d1ed7f9e9d88462c6e3f38a",
+      "decision": "enabled-installed-baseline",
+      "reason": "Existing local code and explicit Apache weight variant verified. Do not silently replace with a similarly named checkpoint. Existing DINOv2 source is used locally without downloading additional pretrained weights.",
+      "sources": ["https://github.com/facebookresearch/map-anything/blob/3d10cf7a3016fc0f9bb13a071ee66c47b10be0d9/LICENSE", "https://huggingface.co/facebook/map-anything-apache/tree/00f9c245bbcb60522d1ed7f9e9d88462c6e3f38a"]
+    }
+  ]
+}

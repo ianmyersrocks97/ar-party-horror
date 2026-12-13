@@ -1,0 +1,42 @@
+[
+  {
+    "name": "engine",
+    "startedAt": "2026-11-21T20:58:12.783Z",
+    "finishedAt": "2026-11-21T20:59:12.099Z",
+    "pid": 3176,
+    "exit": 0,
+    "signal": null,
+    "timedOut": false,
+    "interrupted": false,
+    "bytes": 10980,
+    "log": "D:\\AR-Party-Horror\\gameplay-dev\\overseer-20261120\\regression-kW1Td0\\engine.tap",
+    "tests": 52,
+    "pass": 52,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0,
+    "expected": 52,
+    "accepted": true
+  },
+  {
+    "name": "scene",
+    "startedAt": "2026-11-21T20:59:12.100Z",
+    "finishedAt": "2026-11-21T20:59:36.807Z",
+    "pid": 54460,
+    "exit": 1,
+    "signal": null,
+    "timedOut": false,
+    "interrupted": false,
+    "bytes": 7326,
+    "log": "D:\\AR-Party-Horror\\gameplay-dev\\overseer-20261120\\regression-kW1Td0\\scene.tap",
+    "tests": 14,
+    "pass": 13,
+    "fail": 1,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0,
+    "expected": 14,
+    "accepted": false
+  }
+]

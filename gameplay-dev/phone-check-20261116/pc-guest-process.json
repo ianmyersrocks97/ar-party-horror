@@ -1,0 +1,8 @@
+{
+    "Pid":  17712,
+    "Script":  "D:\\AR-Party-Horror\\gameplay-dev\\phone-check-20261116\\pc-guest.mjs",
+    "Room":  "NVDM5J",
+    "StartedAtUtc":  "2026-11-16T21:00:39.1759393Z",
+    "ExpectedLifetime":  "Until ALL STOP/disconnect or two-hour session expiry",
+    "PhysicalGuest":  false
+}

@@ -1,0 +1,46 @@
+{
+  "generatedBy": "gameplay-dev/full-roster-20261121/build-roster.cjs",
+  "counts": {
+    "D": 266,
+    "S": 130,
+    "E": 66,
+    "COM": 84
+  },
+  "headlineCount": 546,
+  "headlineIncludesDropped": 8,
+  "activeHeadlineNamedCount": 535,
+  "beliefs": 26,
+  "professionsCore": 100,
+  "professionsExpansion": 5,
+  "itemRuleRows": 201,
+  "verifiedItemRuleRows": 93,
+  "totalDetailedRuleRows": 294,
+  "professionBlocks": 100,
+  "professionTierRows": 300,
+  "supplemental": 26,
+  "superseded": 2,
+  "droppedIds": [
+    "D43",
+    "D49",
+    "D59",
+    "D60",
+    "D64",
+    "D80",
+    "D144",
+    "D148"
+  ],
+  "unresolvedPantheonIds": [
+    "E28",
+    "E29",
+    "E30"
+  ],
+  "discrepancies": [
+    "D241-D260 names/effects recovered from verified-source-roster; absent from attachment.",
+    "E28-E30 remain unresolved: Laurel/Pyramid/Rune Stone names have no proven ID mapping.",
+    "Headline 546 includes eight dropped history rows; 538 IDs remain in the active lane, including three unresolved E names (535 named active rows).",
+    "D261-D286 supplemental and superseded D287-D288 are outside 546.",
+    "201 rows from the supplied full table plus 93 verified D201-D293 rows provide 294 detailed D rules; this is not a live/playable count.",
+    "All 300 profession tiers imported; #4-6 are proposed, Lawyer is not locked, and CEO section 61 supersedes the stale open-lock summary.",
+    "Roster rows do not establish playability; runtime merges catalog state."
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "schema": "haunt-build/h012-flood-warning-author/1",
+  "recordedAt": "2026-11-29T01:38:00Z",
+  "status": "AUTHOR_CANDIDATE_COMPLETE; ROOT_CONSUMERS_PENDING; NO_PROMOTION",
+  "author": {
+    "provider": "OpenAI Codex",
+    "model": "gpt-6-luna",
+    "reasoningEffort": "medium",
+    "delegation": false,
+    "newApiSpend": false
+  },
+  "workspace": {
+    "cwd": "C:\\AR-Party-Horror",
+    "root": "C:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "headAtStart": "fa748389e7091458aa750ca41621054d8ba78213",
+    "headAtFinalObservation": "f8a0911520907b55460324bfbf1aa8947e9de965",
+    "headAdvancedDuringWork": "Yes, unrelated root changes; this author lane did not switch branches, create a worktree, or commit.",
+    "unrelatedSharedTreeChanges": "Present before author edits and left untouched."
+  },
+  "contractInputs": {
+    "contract": {
+      "path": "ops/haunt-build/reviews/sol-h012-next-source-contract-20261129.json",
+      "sha256": "7a75967b08c02f84afae716ad32e3a26c3f79bc3f47351d4f9ce5b08b4c47b20"
+    },
+    "exactSourceRows": {
+      "path": "ops/haunt-build/test_runs/sol-h012-next-source-contract-20261129/source-rows.json",
+      "sha256": "bc83aaacb09e58d555710f7a9f4e43d0cdbce206ad07954ffd440e79d1003577"
+    },
+    "canonicalSource": {
+      "id": "H8-03",
+      "entryId": "finale:H8-03",
+      "sha256": "2b4f949e8dc1502509b02eb3887d7a80fd068066aa5bbadb8b24081b3375a853",
+      "status": "DRAFT"
+    },
+    "sourceRows": [
+      { "line": 358, "sha256": "1196c35ade65ca4ab177ed90717feadb5481d04cd92e95608aabde4dee528848" },
+      { "line": 360, "sha256": "1b547e12904604d348de219bb980cd8cdf444dbbaca7a04c250790862220dd20" },
+      { "line": 362, "sha256": "22e3e4128b89179db975de7fa5078af57f3ed9b7c3af92290245811d3f3a22f5" },
+      { "line": 363, "sha256": "ae1aa1680656fe0e2c05756efcf5fdca7eae0010fd21509d1d0eb6f5a60625b7" }
+    ]
+  },
+  "candidateFiles": [
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/flood-rise-warning.cjs",
+      "before": "Absent at author intake",
+      "afterSha256": "9c13a13b58bcd2888ce6104e38b4d165d8e049e5957493ce1e028b25d5e6e5a7"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/flood-rise-warning.json",
+      "before": "Absent at author intake",
+      "afterSha256": "aa07e5d5b7522e834af8358b246a04340ed8accd990e79824c1bc376478f6f2a"
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/flood-rise-warning.test.cjs",
+      "before": "Absent at author intake",
+      "afterSha256": "62954f047c0956219fc5566b6a2dfb31f55fa45b790e59f5fd717fc3fb9019af"
+    }
+  ],
+  "implementation": {
+    "api": ["bindPhase", "planRise", "advance", "projectFor", "cancelRise", "invalidatePhase", "invalidateRuntime"],
+    "contract": "Server-owned runtime authority object identity; explicit H8-03 run/phase/generation/room/objective/clock/Watchman/participant identities; opaque WeakMap tokens and private outbox; exact 5000ms lead; immutable private per-viewer projections.",
+    "behavior": "At warningAt, a downed Watchman routes directly to the bound party; a later downed transition shares the already pending warning with the same dedupe identity and actual fallback observation time; healthy Watchman receives a private warning; honest observed lateness; missed at rise; disconnect/unknown status is policy-unset and does not become downed; invalid lifecycle or identity drops producer authority.",
+    "sideEffects": "No Flood cadence, role assignment, deadline change, objective/resource/event mutation, public broadcast, transport, UI, checkpoint restore, or global finish.",
+    "sourceDefinitionStatus": "DRAFT. The 5000ms rule is not represented as user-locked."
+  },
+  "checks": [
+    {
+      "command": "node --check gameplay-dev/minotaur-scene/sandbox/content/flood-rise-warning.cjs; node --check gameplay-dev/minotaur-scene/sandbox/content/flood-rise-warning.test.cjs",
+      "start": "2026-11-29T01:36:40.5856747Z",
+      "end": "2026-11-29T01:36:40.6777167Z",
+      "exitCode": 0,
+      "evidence": "ops/haunt-build/test_runs/h012-flood-warning-author-20261129/syntax-checks.txt"
+    },
+    {
+      "command": "node --test --test-reporter=tap gameplay-dev/minotaur-scene/sandbox/content/flood-rise-warning.test.cjs",
+      "start": "2026-11-29T01:36:40.6831289Z",
+      "end": "2026-11-29T01:36:40.8589092Z",
+      "exitCode": 0,
+      "counts": { "tests": 12, "pass": 12, "fail": 0 },
+      "evidence": "ops/haunt-build/test_runs/h012-flood-warning-author-20261129/focused.tap",
+      "sha256": "b1dca15ab7572c28f8606247afbd0abe400893f1c85d583ea4763fa395a0d7f4"
+    },
+    {
+      "command": "node --test --test-reporter=tap gameplay-dev/minotaur-scene/sandbox/content/extra-haunts.test.cjs",
+      "start": "2026-11-29T01:36:40.8599717Z",
+      "end": "2026-11-29T01:36:41.2991822Z",
+      "exitCode": 0,
+      "counts": { "tests": 12, "pass": 12, "fail": 0 },
+      "evidence": "ops/haunt-build/test_runs/h012-flood-warning-author-20261129/extra-haunts.tap",
+      "sha256": "2e3cab4289451c36dd03dc59f22eb5ded4fa61960e4458f108aa4879675fea88"
+    }
+  ],
+  "adverseProbes": [
+    "Client-shaped authority and nonidentical authority objects reject; copied/forged tokens reject.",
+    "Changed rise identity payload, too-short initial lead, wrong target identity, outsider projection, missing Watchman and Watchman absent from participant map reject or project empty.",
+    "Clock rollback/nonfinite value/reentry/context mutation reject before outbox staging.",
+    "Phase/run/generation/room/objective/clock identity replacement and STOP/process epoch invalidation reject stale producer and token use.",
+    "Watchman disconnect yields policy-unset, never downed fallback; unsupported status does not alter Flood deadline.",
+    "Repeated projection, retries, revive after party fallback, and observation at/after rise do not duplicate, retract, extend, or counterfeit a warning."
+  ],
+  "remainingRootConsumers": [
+    "A root-owned authoritative future-rise scheduler and server Watchman assignment must call this producer; current DEV flood-rise is immediate and cannot prove advance notice.",
+    "Root must integrate projectFor into authenticated private viewer snapshots/transport and a UI/phone consumer. No transport receipt or delivery proof exists here.",
+    "Root must wire lifecycle STOP/reset/rebind and decide checkpoint/process-restore behavior; this module intentionally cannot restore authority.",
+    "Root must reconcile H-013-source-batch / finale:H8-03 source ownership before dispatch or integration. This author report does not edit queue or continuation artifacts."
+  ],
+  "limitations": [
+    "This is an isolated simulated author candidate, not production integration or runtime playability evidence.",
+    "No metadata/playability promotion, Grok, native, full-haunt, physical-phone, deploy, or live-site claim.",
+    "Explicit source gaps remain for automatic rise spacing, Watchman assignment/reassignment, and disconnect/dead/flipped policy."
+  ],
+  "evidenceFiles": {
+    "focusedRunMetadata": "ops/haunt-build/test_runs/h012-flood-warning-author-20261129/focused-run.txt",
+    "existingRegressionRunMetadata": "ops/haunt-build/test_runs/h012-flood-warning-author-20261129/extra-haunts-run.txt",
+    "syntaxRun": "ops/haunt-build/test_runs/h012-flood-warning-author-20261129/syntax-checks.txt",
+    "tempRoot": "ops/haunt-build/test_runs/h012-flood-warning-author-20261129/tmp"
+  }
+}

@@ -1,0 +1,1214 @@
+TAP version 13
+# Subtest: positive all tiers continuous exact3s source values/downed/no-cost minotaur-room-a
+ok 1 - positive all tiers continuous exact3s source values/downed/no-cost minotaur-room-a
+  ---
+  duration_ms: 8.4271
+  type: 'test'
+  ...
+# Subtest: LEASE observed exact expiry permanently revokes before late renewal minotaur-room-a
+not ok 2 - LEASE observed exact expiry permanently revokes before late renewal minotaur-room-a
+  ---
+  duration_ms: 2.5232
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\faith-leader-independent-review\\probe.cjs:8:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+    +   committed: true,
+    +   observed: true,
+    +   sanity: 70
+    -   committed: false,
+    -   observed: false,
+    -   sanity: 40
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    observed: false
+    committed: false
+    sanity: 40
+  actual:
+    observed: true
+    committed: true
+    sanity: 70
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\faith-leader-independent-review\probe.cjs:8:287)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: LEASE late renewal gap cannot backfill continuous gesture minotaur-room-a
+not ok 3 - LEASE late renewal gap cannot backfill continuous gesture minotaur-room-a
+  ---
+  duration_ms: 1.6424
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\faith-leader-independent-review\\probe.cjs:9:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+    +   committed: true,
+    +   observed: true,
+    +   sanity: 70
+    -   committed: false,
+    -   observed: false,
+    -   sanity: 40
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    observed: false
+    committed: false
+    sanity: 40
+  actual:
+    observed: true
+    committed: true
+    sanity: 70
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\faith-leader-independent-review\probe.cjs:9:263)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: LEASE begin rejects already expired native input minotaur-room-a
+not ok 4 - LEASE begin rejects already expired native input minotaur-room-a
+  ---
+  duration_ms: 1.3197
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\faith-leader-independent-review\\probe.cjs:10:2'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\faith-leader-independent-review\probe.cjs:10:124)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: AUTHORITY begin clock cannot rebind old native input to new primitives minotaur-room-a
+not ok 5 - AUTHORITY begin clock cannot rebind old native input to new primitives minotaur-room-a
+  ---
+  duration_ms: 5.1449
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\faith-leader-independent-review\\probe.cjs:11:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    pre-clock primitive context must remain exact
+    + actual - expected
+    
+    + [
+    +   {
+    +     field: 'generation',
+    +     initialized: false
+    +   },
+    +   {
+    +     field: 'scenario',
+    +     initialized: false
+    +   },
+    +   {
+    +     field: 'phase',
+    +     initialized: false
+    +   },
+    +   {
+    +     field: 'stateId',
+    +     initialized: false
+    +   }
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      field: 'generation'
+      initialized: false
+    1:
+      field: 'scenario'
+      initialized: false
+    2:
+      field: 'phase'
+      initialized: false
+    3:
+      field: 'stateId'
+      initialized: false
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\faith-leader-independent-review\probe.cjs:11:669)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: AUTHORITY bound player objective and hold-map identity must survive minotaur-room-a
+not ok 6 - AUTHORITY bound player objective and hold-map identity must survive minotaur-room-a
+  ---
+  duration_ms: 5.7013
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\faith-leader-independent-review\\probe.cjs:12:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   'players',
+    +   'objective',
+    +   'holds'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'players'
+    1: 'objective'
+    2: 'holds'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\faith-leader-independent-review\probe.cjs:12:493)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: AUTHORITY actual state frame mismatch rejects without heal minotaur-room-a
+not ok 7 - AUTHORITY actual state frame mismatch rejects without heal minotaur-room-a
+  ---
+  duration_ms: 5.4458
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\faith-leader-independent-review\\probe.cjs:13:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + {
+    +   committed: true,
+    +   duplicate: false,
+    +   event: {
+    +     actorId: 'a',
+    +     data: {
+    +       clearedType: null,
+    +       commandId: '["ind-run",1,"a","b","hold",1]',
+    +       sanityRestored: 30,
+    +       sourceDelta: 30,
+    +       tier: 3
+    +     },
+    +     targetId: 'b',
+    +     type: 'pastoral-care-completed'
+    +   },
+    +   receipt: {
+    +     actorId: 'a',
+    +     clearedType: null,
+    +     commandId: '["ind-run",1,"a","b","hold",1]',
+    +     completedAt: 4000,
+    +     holdId: 'hold',
+    +     sanityAfter: 70,
+    +     sanityBefore: 40,
+    +     sanityRestored: 30,
+    +     seq: 1,
+    +     sourceDelta: 30,
+    +     targetId: 'b',
+    +     tier: 3
+    +   }
+    + }
+    - false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual:
+    committed: true
+    duplicate: false
+    receipt:
+      commandId: '["ind-run",1,"a","b","hold",1]'
+      actorId: 'a'
+      targetId: 'b'
+      holdId: 'hold'
+      seq: 1
+      tier: 3
+      sourceDelta: 30
+      sanityBefore: 40
+      sanityAfter: 70
+      sanityRestored: 30
+      clearedType: ~
+      completedAt: 4000
+    event:
+      type: 'pastoral-care-completed'
+      actorId: 'a'
+      targetId: 'b'
+      data:
+        commandId: '["ind-run",1,"a","b","hold",1]'
+        tier: 3
+        sourceDelta: 30
+        sanityRestored: 30
+        clearedType: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\faith-leader-independent-review\probe.cjs:13:221)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: AUTHORITY throwing clock observes changed phase permanently minotaur-room-a
+not ok 8 - AUTHORITY throwing clock observes changed phase permanently minotaur-room-a
+  ---
+  duration_ms: 1.7538
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\faith-leader-independent-review\\probe.cjs:14:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    old attempt cannot revive after observed failed mutation
+    + actual - expected
+    
+    + {
+    +   committed: true,
+    +   duplicate: false,
+    +   event: {
+    +     actorId: 'a',
+    +     data: {
+    +       clearedType: null,
+    +       commandId: '["ind-run",1,"a","b","hold",1]',
+    +       sanityRestored: 30,
+    +       sourceDelta: 30,
+    +       tier: 3
+    +     },
+    +     targetId: 'b',
+    +     type: 'pastoral-care-completed'
+    +   },
+    +   receipt: {
+    +     actorId: 'a',
+    +     clearedType: null,
+    +     commandId: '["ind-run",1,"a","b","hold",1]',
+    +     completedAt: 4000,
+    +     holdId: 'hold',
+    +     sanityAfter: 70,
+    +     sanityBefore: 40,
+    +     sanityRestored: 30,
+    +     seq: 1,
+    +     sourceDelta: 30,
+    +     targetId: 'b',
+    +     tier: 3
+    +   }
+    + }
+    - false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual:
+    committed: true
+    duplicate: false
+    receipt:
+      commandId: '["ind-run",1,"a","b","hold",1]'
+      actorId: 'a'
+      targetId: 'b'
+      holdId: 'hold'
+      seq: 1
+      tier: 3
+      sourceDelta: 30
+      sanityBefore: 40
+      sanityAfter: 70
+      sanityRestored: 30
+      clearedType: ~
+      completedAt: 4000
+    event:
+      type: 'pastoral-care-completed'
+      actorId: 'a'
+      targetId: 'b'
+      data:
+        commandId: '["ind-run",1,"a","b","hold",1]'
+        tier: 3
+        sourceDelta: 30
+        sanityRestored: 30
+        clearedType: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\faith-leader-independent-review\probe.cjs:14:369)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: AUTHORITY completed private token cannot project prior session after replacement minotaur-room-a
+not ok 9 - AUTHORITY completed private token cannot project prior session after replacement minotaur-room-a
+  ---
+  duration_ms: 1.7333
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\faith-leader-independent-review\\probe.cjs:15:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + {
+    +   committed: false,
+    +   duplicate: true,
+    +   event: {
+    +     actorId: 'a',
+    +     data: {
+    +       clearedType: null,
+    +       commandId: '["ind-run",1,"a","b","hold",1]',
+    +       sanityRestored: 30,
+    +       sourceDelta: 30,
+    +       tier: 3
+    +     },
+    +     targetId: 'b',
+    +     type: 'pastoral-care-completed'
+    +   },
+    +   receipt: {
+    +     actorId: 'a',
+    +     clearedType: null,
+    +     commandId: '["ind-run",1,"a","b","hold",1]',
+    +     completedAt: 4000,
+    +     holdId: 'hold',
+    +     sanityAfter: 70,
+    +     sanityBefore: 40,
+    +     sanityRestored: 30,
+    +     seq: 1,
+    +     sourceDelta: 30,
+    +     targetId: 'b',
+    +     tier: 3
+    +   }
+    + }
+    - false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual:
+    committed: false
+    duplicate: true
+    receipt:
+      commandId: '["ind-run",1,"a","b","hold",1]'
+      actorId: 'a'
+      targetId: 'b'
+      holdId: 'hold'
+      seq: 1
+      tier: 3
+      sourceDelta: 30
+      sanityBefore: 40
+      sanityAfter: 70
+      sanityRestored: 30
+      clearedType: ~
+      completedAt: 4000
+    event:
+      type: 'pastoral-care-completed'
+      actorId: 'a'
+      targetId: 'b'
+      data:
+        commandId: '["ind-run",1,"a","b","hold",1]'
+        tier: 3
+        sourceDelta: 30
+        sanityRestored: 30
+        clearedType: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\faith-leader-independent-review\probe.cjs:15:383)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: T3 conflicting explicit room metadata cannot outrank valid status minotaur-room-a
+not ok 10 - T3 conflicting explicit room metadata cannot outrank valid status minotaur-room-a
+  ---
+  duration_ms: 2.0369
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\faith-leader-independent-review\\probe.cjs:16:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    'fear' !== 'curse'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'curse'
+  actual: 'fear'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\faith-leader-independent-review\probe.cjs:16:336)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: PHASE canonical fallback selects current legacy-compatible status minotaur-room-a
+not ok 11 - PHASE canonical fallback selects current legacy-compatible status minotaur-room-a
+  ---
+  duration_ms: 1.406
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\faith-leader-independent-review\\probe.cjs:17:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    null !== 'curse'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'curse'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\faith-leader-independent-review\probe.cjs:17:557)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: PHASE changing authoritative standalone phase invalidates even with legacy campaign minotaur-room-a
+not ok 12 - PHASE changing authoritative standalone phase invalidates even with legacy campaign minotaur-room-a
+  ---
+  duration_ms: 1.7452
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\faith-leader-independent-review\\probe.cjs:18:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + {
+    +   committed: true,
+    +   duplicate: false,
+    +   event: {
+    +     actorId: 'a',
+    +     data: {
+    +       clearedType: null,
+    +       commandId: '["ind-run",1,"a","b","hold",1]',
+    +       sanityRestored: 30,
+    +       sourceDelta: 30,
+    +       tier: 3
+    +     },
+    +     targetId: 'b',
+    +     type: 'pastoral-care-completed'
+    +   },
+    +   receipt: {
+    +     actorId: 'a',
+    +     clearedType: null,
+    +     commandId: '["ind-run",1,"a","b","hold",1]',
+    +     completedAt: 4000,
+    +     holdId: 'hold',
+    +     sanityAfter: 70,
+    +     sanityBefore: 40,
+    +     sanityRestored: 30,
+    +     seq: 1,
+    +     sourceDelta: 30,
+    +     targetId: 'b',
+    +     tier: 3
+    +   }
+    + }
+    - false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual:
+    committed: true
+    duplicate: false
+    receipt:
+      commandId: '["ind-run",1,"a","b","hold",1]'
+      actorId: 'a'
+      targetId: 'b'
+      holdId: 'hold'
+      seq: 1
+      tier: 3
+      sourceDelta: 30
+      sanityBefore: 40
+      sanityAfter: 70
+      sanityRestored: 30
+      clearedType: ~
+      completedAt: 4000
+    event:
+      type: 'pastoral-care-completed'
+      actorId: 'a'
+      targetId: 'b'
+      data:
+        commandId: '["ind-run",1,"a","b","hold",1]'
+        tier: 3
+        sourceDelta: 30
+        sanityRestored: 30
+        clearedType: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\faith-leader-independent-review\probe.cjs:18:427)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: positive T3 chooses current arrival and expires literal boundary across both stores minotaur-room-a
+ok 13 - positive T3 chooses current arrival and expires literal boundary across both stores minotaur-room-a
+  ---
+  duration_ms: 2.5126
+  type: 'test'
+  ...
+# Subtest: positive one clear at cap, readonly selected store prevents partial heal minotaur-room-a
+ok 14 - positive one clear at cap, readonly selected store prevents partial heal minotaur-room-a
+  ---
+  duration_ms: 2.2501
+  type: 'test'
+  ...
+# Subtest: positive pending token forgery reset stale phase and readonly recipient fail minotaur-room-a
+ok 15 - positive pending token forgery reset stale phase and readonly recipient fail minotaur-room-a
+  ---
+  duration_ms: 4.4841
+  type: 'test'
+  ...
+# Subtest: positive pure detached checkpoint/privacy/restore lacks opaque authority minotaur-room-a
+ok 16 - positive pure detached checkpoint/privacy/restore lacks opaque authority minotaur-room-a
+  ---
+  duration_ms: 4.7282
+  type: 'test'
+  ...
+# Subtest: positive all tiers continuous exact3s source values/downed/no-cost minotaur-room-b
+ok 17 - positive all tiers continuous exact3s source values/downed/no-cost minotaur-room-b
+  ---
+  duration_ms: 4.0734
+  type: 'test'
+  ...
+# Subtest: LEASE observed exact expiry permanently revokes before late renewal minotaur-room-b
+not ok 18 - LEASE observed exact expiry permanently revokes before late renewal minotaur-room-b
+  ---
+  duration_ms: 1.1652
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\faith-leader-independent-review\\probe.cjs:8:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+    +   committed: true,
+    +   observed: true,
+    +   sanity: 70
+    -   committed: false,
+    -   observed: false,
+    -   sanity: 40
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    observed: false
+    committed: false
+    sanity: 40
+  actual:
+    observed: true
+    committed: true
+    sanity: 70
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\faith-leader-independent-review\probe.cjs:8:287)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: LEASE late renewal gap cannot backfill continuous gesture minotaur-room-b
+not ok 19 - LEASE late renewal gap cannot backfill continuous gesture minotaur-room-b
+  ---
+  duration_ms: 0.9435
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\faith-leader-independent-review\\probe.cjs:9:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+    +   committed: true,
+    +   observed: true,
+    +   sanity: 70
+    -   committed: false,
+    -   observed: false,
+    -   sanity: 40
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    observed: false
+    committed: false
+    sanity: 40
+  actual:
+    observed: true
+    committed: true
+    sanity: 70
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\faith-leader-independent-review\probe.cjs:9:263)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: LEASE begin rejects already expired native input minotaur-room-b
+not ok 20 - LEASE begin rejects already expired native input minotaur-room-b
+  ---
+  duration_ms: 0.7269
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\faith-leader-independent-review\\probe.cjs:10:2'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\faith-leader-independent-review\probe.cjs:10:124)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: AUTHORITY begin clock cannot rebind old native input to new primitives minotaur-room-b
+not ok 21 - AUTHORITY begin clock cannot rebind old native input to new primitives minotaur-room-b
+  ---
+  duration_ms: 2.3433
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\faith-leader-independent-review\\probe.cjs:11:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    pre-clock primitive context must remain exact
+    + actual - expected
+    
+    + [
+    +   {
+    +     field: 'generation',
+    +     initialized: false
+    +   },
+    +   {
+    +     field: 'scenario',
+    +     initialized: false
+    +   },
+    +   {
+    +     field: 'phase',
+    +     initialized: false
+    +   },
+    +   {
+    +     field: 'stateId',
+    +     initialized: false
+    +   }
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      field: 'generation'
+      initialized: false
+    1:
+      field: 'scenario'
+      initialized: false
+    2:
+      field: 'phase'
+      initialized: false
+    3:
+      field: 'stateId'
+      initialized: false
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\faith-leader-independent-review\probe.cjs:11:669)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: AUTHORITY bound player objective and hold-map identity must survive minotaur-room-b
+not ok 22 - AUTHORITY bound player objective and hold-map identity must survive minotaur-room-b
+  ---
+  duration_ms: 3.7397
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\faith-leader-independent-review\\probe.cjs:12:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   'players',
+    +   'objective',
+    +   'holds'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'players'
+    1: 'objective'
+    2: 'holds'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\faith-leader-independent-review\probe.cjs:12:493)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: AUTHORITY actual state frame mismatch rejects without heal minotaur-room-b
+not ok 23 - AUTHORITY actual state frame mismatch rejects without heal minotaur-room-b
+  ---
+  duration_ms: 1.3377
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\faith-leader-independent-review\\probe.cjs:13:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + {
+    +   committed: true,
+    +   duplicate: false,
+    +   event: {
+    +     actorId: 'a',
+    +     data: {
+    +       clearedType: null,
+    +       commandId: '["ind-run",1,"a","b","hold",1]',
+    +       sanityRestored: 30,
+    +       sourceDelta: 30,
+    +       tier: 3
+    +     },
+    +     targetId: 'b',
+    +     type: 'pastoral-care-completed'
+    +   },
+    +   receipt: {
+    +     actorId: 'a',
+    +     clearedType: null,
+    +     commandId: '["ind-run",1,"a","b","hold",1]',
+    +     completedAt: 4000,
+    +     holdId: 'hold',
+    +     sanityAfter: 70,
+    +     sanityBefore: 40,
+    +     sanityRestored: 30,
+    +     seq: 1,
+    +     sourceDelta: 30,
+    +     targetId: 'b',
+    +     tier: 3
+    +   }
+    + }
+    - false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual:
+    committed: true
+    duplicate: false
+    receipt:
+      commandId: '["ind-run",1,"a","b","hold",1]'
+      actorId: 'a'
+      targetId: 'b'
+      holdId: 'hold'
+      seq: 1
+      tier: 3
+      sourceDelta: 30
+      sanityBefore: 40
+      sanityAfter: 70
+      sanityRestored: 30
+      clearedType: ~
+      completedAt: 4000
+    event:
+      type: 'pastoral-care-completed'
+      actorId: 'a'
+      targetId: 'b'
+      data:
+        commandId: '["ind-run",1,"a","b","hold",1]'
+        tier: 3
+        sourceDelta: 30
+        sanityRestored: 30
+        clearedType: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\faith-leader-independent-review\probe.cjs:13:221)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: AUTHORITY throwing clock observes changed phase permanently minotaur-room-b
+not ok 24 - AUTHORITY throwing clock observes changed phase permanently minotaur-room-b
+  ---
+  duration_ms: 1.0794
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\faith-leader-independent-review\\probe.cjs:14:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    old attempt cannot revive after observed failed mutation
+    + actual - expected
+    
+    + {
+    +   committed: true,
+    +   duplicate: false,
+    +   event: {
+    +     actorId: 'a',
+    +     data: {
+    +       clearedType: null,
+    +       commandId: '["ind-run",1,"a","b","hold",1]',
+    +       sanityRestored: 30,
+    +       sourceDelta: 30,
+    +       tier: 3
+    +     },
+    +     targetId: 'b',
+    +     type: 'pastoral-care-completed'
+    +   },
+    +   receipt: {
+    +     actorId: 'a',
+    +     clearedType: null,
+    +     commandId: '["ind-run",1,"a","b","hold",1]',
+    +     completedAt: 4000,
+    +     holdId: 'hold',
+    +     sanityAfter: 70,
+    +     sanityBefore: 40,
+    +     sanityRestored: 30,
+    +     seq: 1,
+    +     sourceDelta: 30,
+    +     targetId: 'b',
+    +     tier: 3
+    +   }
+    + }
+    - false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual:
+    committed: true
+    duplicate: false
+    receipt:
+      commandId: '["ind-run",1,"a","b","hold",1]'
+      actorId: 'a'
+      targetId: 'b'
+      holdId: 'hold'
+      seq: 1
+      tier: 3
+      sourceDelta: 30
+      sanityBefore: 40
+      sanityAfter: 70
+      sanityRestored: 30
+      clearedType: ~
+      completedAt: 4000
+    event:
+      type: 'pastoral-care-completed'
+      actorId: 'a'
+      targetId: 'b'
+      data:
+        commandId: '["ind-run",1,"a","b","hold",1]'
+        tier: 3
+        sourceDelta: 30
+        sanityRestored: 30
+        clearedType: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\faith-leader-independent-review\probe.cjs:14:369)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: AUTHORITY completed private token cannot project prior session after replacement minotaur-room-b
+not ok 25 - AUTHORITY completed private token cannot project prior session after replacement minotaur-room-b
+  ---
+  duration_ms: 1.0485
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\faith-leader-independent-review\\probe.cjs:15:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + {
+    +   committed: false,
+    +   duplicate: true,
+    +   event: {
+    +     actorId: 'a',
+    +     data: {
+    +       clearedType: null,
+    +       commandId: '["ind-run",1,"a","b","hold",1]',
+    +       sanityRestored: 30,
+    +       sourceDelta: 30,
+    +       tier: 3
+    +     },
+    +     targetId: 'b',
+    +     type: 'pastoral-care-completed'
+    +   },
+    +   receipt: {
+    +     actorId: 'a',
+    +     clearedType: null,
+    +     commandId: '["ind-run",1,"a","b","hold",1]',
+    +     completedAt: 4000,
+    +     holdId: 'hold',
+    +     sanityAfter: 70,
+    +     sanityBefore: 40,
+    +     sanityRestored: 30,
+    +     seq: 1,
+    +     sourceDelta: 30,
+    +     targetId: 'b',
+    +     tier: 3
+    +   }
+    + }
+    - false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual:
+    committed: false
+    duplicate: true
+    receipt:
+      commandId: '["ind-run",1,"a","b","hold",1]'
+      actorId: 'a'
+      targetId: 'b'
+      holdId: 'hold'
+      seq: 1
+      tier: 3
+      sourceDelta: 30
+      sanityBefore: 40
+      sanityAfter: 70
+      sanityRestored: 30
+      clearedType: ~
+      completedAt: 4000
+    event:
+      type: 'pastoral-care-completed'
+      actorId: 'a'
+      targetId: 'b'
+      data:
+        commandId: '["ind-run",1,"a","b","hold",1]'
+        tier: 3
+        sourceDelta: 30
+        sanityRestored: 30
+        clearedType: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\faith-leader-independent-review\probe.cjs:15:383)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: T3 conflicting explicit room metadata cannot outrank valid status minotaur-room-b
+not ok 26 - T3 conflicting explicit room metadata cannot outrank valid status minotaur-room-b
+  ---
+  duration_ms: 0.9256
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\faith-leader-independent-review\\probe.cjs:16:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    'fear' !== 'curse'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'curse'
+  actual: 'fear'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\faith-leader-independent-review\probe.cjs:16:336)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: PHASE canonical fallback selects current legacy-compatible status minotaur-room-b
+not ok 27 - PHASE canonical fallback selects current legacy-compatible status minotaur-room-b
+  ---
+  duration_ms: 1.2945
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\faith-leader-independent-review\\probe.cjs:17:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    null !== 'curse'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'curse'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\faith-leader-independent-review\probe.cjs:17:557)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: PHASE changing authoritative standalone phase invalidates even with legacy campaign minotaur-room-b
+not ok 28 - PHASE changing authoritative standalone phase invalidates even with legacy campaign minotaur-room-b
+  ---
+  duration_ms: 1.125
+  type: 'test'
+  location: 'D:\\AR-Party-Horror\\ops\\haunt-build\\test_runs\\faith-leader-independent-review\\probe.cjs:18:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + {
+    +   committed: true,
+    +   duplicate: false,
+    +   event: {
+    +     actorId: 'a',
+    +     data: {
+    +       clearedType: null,
+    +       commandId: '["ind-run",1,"a","b","hold",1]',
+    +       sanityRestored: 30,
+    +       sourceDelta: 30,
+    +       tier: 3
+    +     },
+    +     targetId: 'b',
+    +     type: 'pastoral-care-completed'
+    +   },
+    +   receipt: {
+    +     actorId: 'a',
+    +     clearedType: null,
+    +     commandId: '["ind-run",1,"a","b","hold",1]',
+    +     completedAt: 4000,
+    +     holdId: 'hold',
+    +     sanityAfter: 70,
+    +     sanityBefore: 40,
+    +     sanityRestored: 30,
+    +     seq: 1,
+    +     sourceDelta: 30,
+    +     targetId: 'b',
+    +     tier: 3
+    +   }
+    + }
+    - false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual:
+    committed: true
+    duplicate: false
+    receipt:
+      commandId: '["ind-run",1,"a","b","hold",1]'
+      actorId: 'a'
+      targetId: 'b'
+      holdId: 'hold'
+      seq: 1
+      tier: 3
+      sourceDelta: 30
+      sanityBefore: 40
+      sanityAfter: 70
+      sanityRestored: 30
+      clearedType: ~
+      completedAt: 4000
+    event:
+      type: 'pastoral-care-completed'
+      actorId: 'a'
+      targetId: 'b'
+      data:
+        commandId: '["ind-run",1,"a","b","hold",1]'
+        tier: 3
+        sourceDelta: 30
+        sanityRestored: 30
+        clearedType: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\AR-Party-Horror\ops\haunt-build\test_runs\faith-leader-independent-review\probe.cjs:18:427)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: positive T3 chooses current arrival and expires literal boundary across both stores minotaur-room-b
+ok 29 - positive T3 chooses current arrival and expires literal boundary across both stores minotaur-room-b
+  ---
+  duration_ms: 2.1115
+  type: 'test'
+  ...
+# Subtest: positive one clear at cap, readonly selected store prevents partial heal minotaur-room-b
+ok 30 - positive one clear at cap, readonly selected store prevents partial heal minotaur-room-b
+  ---
+  duration_ms: 1.6552
+  type: 'test'
+  ...
+# Subtest: positive pending token forgery reset stale phase and readonly recipient fail minotaur-room-b
+ok 31 - positive pending token forgery reset stale phase and readonly recipient fail minotaur-room-b
+  ---
+  duration_ms: 3.2161
+  type: 'test'
+  ...
+# Subtest: positive pure detached checkpoint/privacy/restore lacks opaque authority minotaur-room-b
+ok 32 - positive pure detached checkpoint/privacy/restore lacks opaque authority minotaur-room-b
+  ---
+  duration_ms: 3.2684
+  type: 'test'
+  ...
+1..32
+# tests 32
+# suites 0
+# pass 10
+# fail 22
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 192.9603

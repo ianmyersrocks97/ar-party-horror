@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: controls are byte-identical and prepared GLB/license routes serve actual files
+ok 1 - controls are byte-identical and prepared GLB/license routes serve actual files
+  ---
+  duration_ms: 46.2454
+  type: 'test'
+  ...
+# Subtest: static allowlist rejects traversal, source disclosure and mutation methods
+ok 2 - static allowlist rejects traversal, source disclosure and mutation methods
+  ---
+  duration_ms: 10.1976
+  type: 'test'
+  ...
+# Subtest: bridge preserves authoritative held delivery and STOP with exactly two participants
+ok 3 - bridge preserves authoritative held delivery and STOP with exactly two participants
+  ---
+  duration_ms: 3044.1286
+  type: 'test'
+  ...
+# Subtest: close terminates bridge sockets and both listeners and is idempotent
+ok 4 - close terminates bridge sockets and both listeners and is idempotent
+  ---
+  duration_ms: 7.0621
+  type: 'test'
+  ...
+# Subtest: 1280px: both actual GLBs draw and graph bounds fit
+ok 5 - 1280px: both actual GLBs draw and graph bounds fit
+  ---
+  duration_ms: 1065.6722
+  type: 'test'
+  ...
+# Subtest: 390px: both actual GLBs draw and graph bounds fit
+ok 6 - 390px: both actual GLBs draw and graph bounds fit
+  ---
+  duration_ms: 886.1286
+  type: 'test'
+  ...
+# Subtest: real iframe movement updates marker and offering; exactly two participants, no camera drift
+ok 7 - real iframe movement updates marker and offering; exactly two participants, no camera drift
+  ---
+  duration_ms: 2486.1497
+  type: 'test'
+  ...
+# Subtest: two distinct real held deliveries drive both scenes to R1_COMPLETE
+ok 8 - two distinct real held deliveries drive both scenes to R1_COMPLETE
+  ---
+  duration_ms: 9357.6096
+  type: 'test'
+  ...
+# Subtest: outer STOP freezes an active hold before acknowledgement and ignores injected stale movement
+ok 9 - outer STOP freezes an active hold before acknowledgement and ignores injected stale movement
+  ---
+  duration_ms: 5687.3491
+  type: 'test'
+  ...
+# Subtest: peer STOP and iframe reconnect never restart the latched scene
+ok 10 - peer STOP and iframe reconnect never restart the latched scene
+  ---
+  duration_ms: 1634.5784
+  type: 'test'
+  ...
+# Subtest: reduced motion keeps the camera still across authoritative ticks
+ok 11 - reduced motion keeps the camera still across authoritative ticks
+  ---
+  duration_ms: 1197.5913
+  type: 'test'
+  ...
+# Subtest: dispose releases actual resources, removes callbacks and leaves no RAF
+ok 12 - dispose releases actual resources, removes callbacks and leaves no RAF
+  ---
+  duration_ms: 768.3455
+  type: 'test'
+  ...
+# Subtest: late GLB loads after stop are released without restarting
+ok 13 - late GLB loads after stop are released without restarting
+  ---
+  duration_ms: 637.0715
+  type: 'test'
+  ...
+# Subtest: late GLB loads after dispose are released without restarting
+ok 14 - late GLB loads after dispose are released without restarting
+  ---
+  duration_ms: 630.054
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27906.3588

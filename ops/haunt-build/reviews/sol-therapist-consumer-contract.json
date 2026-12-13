@@ -1,0 +1,408 @@
+{
+  "schema": "haunt-build/sol-therapist-consumer-contract/1",
+  "at": "2026-11-22T09:32:08.426797+00:00",
+  "workspace": {
+    "root": "D:/AR-Party-Horror",
+    "branch": "build/haunt-full-roster-20261121",
+    "head": "dd13aff5c5318c0aedabea64fe2bad7ed915edbb"
+  },
+  "reviewer": "Existing authorized Sol; bounded read-only source and actual call-path judgment; no new agent/provider/model",
+  "verdict": "AUTHOR_INTERNAL_CONSUMER_BRIDGE; REAL_SOURCE_ROUND_PRODUCERS_STILL_PENDING; NO_PUBLIC_TIER_PROMOTION",
+  "acceptedModule": {
+    "review": {
+      "path": "ops/haunt-build/reviews/terra-therapist-retest-v2.json",
+      "sha256": "d098fb41dbf22154c32daf57c0279354b2bfd756f1cc56e12433561b7acaf4fc"
+    },
+    "moduleSha256": "5d770ca17d45228da5c9bb2b9474810d326273b4bd3c63bdefe2389c8a2aea0e",
+    "jsonSha256": "8889c5972a09448d0adfb007731dddecc621bff83df8a4fc3920b93cdf932685",
+    "testSha256": "f515b37429b8ac90fd5f26077fe888a03f98126a4294d3fa55f49d00eaf8e2b0",
+    "scope": "Accepted standalone T1/T2 with synthetic registered reporters; this report does not rerun or extend that acceptance."
+  },
+  "sourceEvidence": [
+    {
+      "path": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+      "fileSha256": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "rows": [
+        {
+          "line": 19,
+          "text": "- **Profession passives:** all 300 passives are user-locked 2026-11-10, approved conditional on no movement or player-speed buffs — the source's verification note (lock 38) confirms none remain. Inside the source, the CEO row (§61) already carries the later user lock dated 2026-11-11: the CEO steals a single money denomination per minute automatically from others and makes 20% interest on their own money, with denomination and tier scaling still open where the row says so. The short lock list at the very end of the source still describes the CEO mechanic as open; §61 is the newer text and is the one that stands.",
+          "utf8RowSha256": "d51e2fa2e337eb8153b8f44089f695075ac4e70a91f8138484e103c543f8408d"
+        },
+        {
+          "line": 274,
+          "text": "**Status: USER-LOCKED 2026-11-10 — all 300 passives APPROVED, conditional on NO movement/player-speed buffs (see verification note in the open locks, lock 38).**",
+          "utf8RowSha256": "c0a8f62b2275065fc7e81db02498d9bbff7c9b3b079f991cb4591e07a5e32744"
+        },
+        {
+          "line": 801,
+          "text": "| Therapist | **Talk It Through** — At the start of each breather, every player in your room recovers +10 Sanity. | **Talk It Through** — +20 Sanity to every player in your room at each breather. | **Talk It Through** — +30 Sanity to every player in your room at each breather, and one Panicked player in your room is calmed (Sanity set to 20) instead of waiting for light or medicine. | A therapist calms people down after a scare — the breather is the therapy session, and the whole room leaves it steadier. |",
+          "utf8RowSha256": "b7a26df02242b0a68a781d9f910045808fd31fd4026d78f0dd8857b21139391e"
+        },
+        {
+          "line": 1197,
+          "text": "37. **All 300 passives USER-LOCKED 2026-11-10 (approved, conditional on no movement/player-speed buffs — verified, see lock 38).** Karen's base purse passive was already user-locked. The CEO structure is REPLACED (see §61 note 2026-11-10) — the old salary-list version no longer stands.",
+          "utf8RowSha256": "193cef08ad5aca4d3ab0b1dff2dd66774a71f4b4baa6355ab649d00779ec506c"
+        }
+      ]
+    },
+    {
+      "path": "sim/part2/hidden_files/gap-lane-07-haunt-recipe-minotaur-fleshed-20261110.md",
+      "fileSha256": "9c2f5afa1502c37cb264eacd75da6ca94f0549dd3d5938292510a3dcfed99052",
+      "rows": [
+        {
+          "line": 3,
+          "text": "**Date:** 2026-11-10. **Status: DESIGN DRAFT only — NOT Phase 2 code, NOT user-locked.**",
+          "utf8RowSha256": "e3c28348a24b686d3febc48d6fa5f446139600528ba447b46039eb944711af4b"
+        },
+        {
+          "line": 516,
+          "text": "### 4.1 Round structure (LOCKED structure, DRAFT counts)",
+          "utf8RowSha256": "3e60b19ec42b8f20ff699a0f3490d911cbfd439873bbd7728d5f18635676eeb5"
+        },
+        {
+          "line": 517,
+          "text": "- **Counts (PROPOSED, from the 3-round template via the numbers file §4.6):** R1 = 2",
+          "utf8RowSha256": "b37ab26bd11d5d3cf5a9531c4925a869dd151b06e8f29452e510dc123c5a11c0"
+        },
+        {
+          "line": 518,
+          "text": "  creatures per player (solo 5); R2 = 6 per player in waves of 10 (solo 15, waves of",
+          "utf8RowSha256": "e89242d4a5904c97ec9de26c36a9005895bc431b6e4fbf8b54c278aafd136108"
+        },
+        {
+          "line": 519,
+          "text": "  10 + 5); R3 = 1 boss + 1 supporting monster per player. Health 20 / damage 10 for",
+          "utf8RowSha256": "cb075de97a6d7ab29f791905f21be69263b4ebb71c6e24e5d9a310f3c7979b7b"
+        },
+        {
+          "line": 522,
+          "text": "- **Breather between rounds: 30–60s DRAFT** (run file §9; boss file §0.1), in the",
+          "utf8RowSha256": "9be3f8fa5343c15928954506c336385d21c914644d32c1d5f5f563688ef0f67f"
+        },
+        {
+          "line": 523,
+          "text": "  Starting Hall or a safe room. Shop access on TV between rounds (not during a round,",
+          "utf8RowSha256": "faa7db9c55274cab3090981baeb0df5003fd7c5e0a4d21081433de7d3b58046b"
+        },
+        {
+          "line": 524,
+          "text": "  unless belief/profession gated — run file §9). The Director does NOT attack during",
+          "utf8RowSha256": "10b233a4cfc24cf3636a3550fb21776a9716790d58c0f700b6607def5fa5d2f0"
+        },
+        {
+          "line": 525,
+          "text": "  the breather — that is the contract (run file §9).",
+          "utf8RowSha256": "fc3a8244ba86b8728aeaa870d729a38fe4d2075ae3b87f51cff7aebd5061851a"
+        },
+        {
+          "line": 553,
+          "text": "- **What R1 teaches (by DOING, or the haunt is NOT ready):** calves charge in straight",
+          "utf8RowSha256": "638016857c49b26da02d838934641cd6b89380aeecd0c8df4b63844300fb0385"
+        },
+        {
+          "line": 559,
+          "text": "- **Deliveries in R1 (PROPOSED pacing): 2 of 10.** First tribute deliveries happen",
+          "utf8RowSha256": "8d8aff29d00bc41a6c0d95d0fca71615fae3e950cdf98450fcf8480b5608b643"
+        },
+        {
+          "line": 560,
+          "text": "  here under no real pressure: deliver 1–2 tributes, learn the hold-tap + witness rule,",
+          "utf8RowSha256": "e9475ca451762db1c48ff21c04a1a777ab0c9e3e179f50baee69aaf22a523049"
+        },
+        {
+          "line": 561,
+          "text": "  learn that delivery vibrates the floor (run file §9 R1). **Recommendation: exactly 2",
+          "utf8RowSha256": "9d344bad86ddfc68aaf9abed210835c3214b9fa7d7ff5e0d98c145929732dcfb"
+        },
+        {
+          "line": 562,
+          "text": "  is the target, not a cap** — a fast party may deliver a 3rd in R1, but the R2 wave",
+          "utf8RowSha256": "8db033166f200839b7178325aa22ddc792ed275e2db225ad1f5a49eb1c1f9e80"
+        },
+        {
+          "line": 563,
+          "text": "  pressure is designed around ~8 remaining, and the R3 fell windows around 1–3",
+          "utf8RowSha256": "22c0ed8aacc88d033826eb40521e9803381737854ea22015ff4a21bfc3810237"
+        },
+        {
+          "line": 564,
+          "text": "  remaining (see §4.4). The Director should not force a cap; the pacing below is the",
+          "utf8RowSha256": "13a052f7dea15ab5e93bb806b07c8079a78bcf7ab91738ea947b4b83410c46fd"
+        },
+        {
+          "line": 565,
+          "text": "  design target.",
+          "utf8RowSha256": "6924721d43158fd144dc3404923dfb22f5555728e74af864d56ed0a447ee4084"
+        },
+        {
+          "line": 576,
+          "text": "- **Enemies:** 30 labyrinth creatures in 3 waves of 10 (6 per player at 5 players; 15",
+          "utf8RowSha256": "310bfb03045059fe895de433988c4b945fc4bcb64de05ec5c80c73154aa1337a"
+        },
+        {
+          "line": 577,
+          "text": "  solo, waves of 10 + 5, DRAFT). Health 20, damage 10, speed normal. Rushing the rooms,",
+          "utf8RowSha256": "a96ff9259ff6617fe06d3991abd1fd499b4c117c9cd528efb663d48c76b8d105"
+        },
+        {
+          "line": 578,
+          "text": "  zombie style (run file §9 R2).",
+          "utf8RowSha256": "32fcfef0fe5e9566b318615dc60ead543732c9a00e8f790869b7fa8ff622a38e"
+        },
+        {
+          "line": 579,
+          "text": "- **The Minotaur in R2 (DRAFT, run file §9 R2):** he makes **ONE charge pass per wave**",
+          "utf8RowSha256": "271758518fdc00808d32cd873513763eb1f31820a5fa28b391d9fa7182d2db29"
+        },
+        {
+          "line": 580,
+          "text": "  (3 total). He enters at a door node, charges one straight line across a room, and",
+          "utf8RowSha256": "ed52d61b2a927c0bce50c03cca5f9ef63eb67c91577c5d89b27221f4069eaa38"
+        },
+        {
+          "line": 581,
+          "text": "  leaves. He **cannot be felled in R2** — stuns only buy 2s. This is the roamer rule:",
+          "utf8RowSha256": "ffa1241cfbb05049be99498c1614453fd89a2e1cba479544476d4b4c1070142b"
+        },
+        {
+          "line": 582,
+          "text": "  R2 is NOT 30 Minotaurs; it is one Minotaur returning faster + supporting creatures",
+          "utf8RowSha256": "065ff2f49dd192c3c3b9cb20732a3968b97e8d0ad392fb8cac4e5f3605329f71"
+        },
+        {
+          "line": 583,
+          "text": "  in waves (mapping file §1 H0 shared rules). **PROPOSED: R2 stuns do NOT accumulate",
+          "utf8RowSha256": "04503c30b959127b94015a5a23f134d6e9c95b706b2e985a78ebee6e6e268eeb"
+        },
+        {
+          "line": 584,
+          "text": "  toward a fell** — falling only exists in R3. Reasoning: if R2 stun damage banked",
+          "utf8RowSha256": "e4087a9a574ba25d1c3267ed43badd106e5797deb43cbe166c2998d5912472ab"
+        },
+        {
+          "line": 585,
+          "text": "  toward a fell, a party could pre-damage him into R3 and skip the R3 teamwork loop;",
+          "utf8RowSha256": "29d2f6293b3fb5698e68ebf1dabb4bb96c240b7b4fa6b19aba3c648dd843bf24"
+        },
+        {
+          "line": 586,
+          "text": "  the fell is an R3 mechanic. User to lock (OPEN QUESTIONS OQ-L07-18; resolves run",
+          "utf8RowSha256": "38627e352f92e07425b87d3a7eca73963c0ad03a38cc1467f16727d4555001e6"
+        },
+        {
+          "line": 587,
+          "text": "  file OQ-14).",
+          "utf8RowSha256": "ad63ec66655791c28af77e399f65ee1d012ee623e409fbbef87ec249745e2d16"
+        }
+      ]
+    }
+  ],
+  "actualProducerConclusion": {
+    "exists": false,
+    "campaignRuntimeCjsExists": false,
+    "mechanism": "campaign-lifecycle.cjs:124-157 has opaque registered reporter authority and exact R1/R2?BREATHER_1/2 clone transition. profession-therapist.cjs:237-319 already wraps that real API and atomically installs campaign+Sanity+processed receipts. This is a transition mechanism, not a source gameplay producer.",
+    "actualRoom": "runtime.cjs:13 makes roundMode DEV_FINALE and a standalone roundKey; start:28 initializes finale handlers; finish:81 marks room lifecycle COMPLETE. No live attached campaign creator, real R1/R2 reporter, or accepted breather-entry call exists in this public path. campaign-controls.mjs only binds profile tier/finale controls. campaign-lifecycle.cjs:253 replay calls its own API but does not create a trusted live producer.",
+    "nonEquivalent": "web-haunts.cjs createPhaseReporter is private H3 scenario phase machinery, not Campaign round authority. Queen vent seal, robot core removal, H4 banish, standalone runtime.finish(), public action/World fixture and parsed client success are not evidence that R1/R2 of The Tribute Is Due completed.",
+    "searchEvidence": {
+      "command": "Python read-only glob of content/*.cjs excluding *.test.cjs/*.browser.test.cjs, regexp createPhaseReporter\\(|reportPhaseOutcome\\(|applyBreatherEntry\\(|prepareBreatherEntry\\(",
+      "filesScanned": 44,
+      "hits": [
+        {
+          "path": "gameplay-dev/minotaur-scene/sandbox/content/campaign-lifecycle.cjs",
+          "line": 124,
+          "text": "function createPhaseReporter(definitionId, phase, predicate) {"
+        },
+        {
+          "path": "gameplay-dev/minotaur-scene/sandbox/content/campaign-lifecycle.cjs",
+          "line": 132,
+          "text": "function reportPhaseOutcome(campaign, reporter, evidence, now) {"
+        },
+        {
+          "path": "gameplay-dev/minotaur-scene/sandbox/content/campaign-lifecycle.cjs",
+          "line": 253,
+          "text": "if (step.type === 'phase') s = reportPhaseOutcome(s, reporters?.[step.reporter], step.evidence, step.now);"
+        },
+        {
+          "path": "gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.cjs",
+          "line": 237,
+          "text": "function prepareBreatherEntry(rt, { reporter, evidence, at } = {}) {"
+        },
+        {
+          "path": "gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.cjs",
+          "line": 251,
+          "text": "const nextCampaign = Campaign.reportPhaseOutcome(campaign, reporter, evidence, sampledAt);"
+        },
+        {
+          "path": "gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.cjs",
+          "line": 318,
+          "text": "function applyBreatherEntry(rt, input) {"
+        },
+        {
+          "path": "gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.cjs",
+          "line": 319,
+          "text": "return commitBreatherEntry(rt, prepareBreatherEntry(rt, input).plan);"
+        },
+        {
+          "path": "gameplay-dev/minotaur-scene/sandbox/content/web-haunts.cjs",
+          "line": 102,
+          "text": "function createPhaseReporter(fromPhase, toPhase, predicate) {"
+        }
+      ]
+    }
+  },
+  "designVsImplementation": [
+    {
+      "id": "P009-ENTRY",
+      "classification": "SOURCE_COMPLETE; CONSUMER_PENDING_DEPENDENCY",
+      "fact": "P51 T1/T2 trigger at start of each breather and grant10/20Sanity to every player in that physical room. No duration is needed for this entry-only effect."
+    },
+    {
+      "id": "CAMPAIGN-PRODUCER",
+      "classification": "MISSING_IMPLEMENTATION",
+      "fact": "Lifecycle reporter/campaign attachment and module atomic entry API exist. Real room handlers, trusted evidence minting, handler round state and safe native mutation hook do not. They can be authored; no Grok/contract status makes their design inherently impossible."
+    },
+    {
+      "id": "TRIBUTE-R1-R2-CLEAR",
+      "classification": "PRECISE_AVAILABLE_SOURCE_OMISSION",
+      "fact": "L07 specifies finite DRAFT calves/waves, sidestep/Thread/Ganesh teaching beats and delivery pacing, but does not say exactly which set ends R1/R2. Exactly2 deliveries is explicitly a target not a cap;5?7 is pacing, and barricading explicitly does not win. Do not treat these as mandatory clear gates or silently choose a survival timer. campaign-definitions.json:21-22 labels missing predicates PENDING_DEPENDENCY; this is not evidence that a literal locked predicate was found.",
+      "action": "Author the actual round mechanics from their sourced counts/actions, then submit one explicit bounded round-clear interpretation (e.g. depletion of that finite round spawn roster, with source-required teaching behavior implemented separately) for design/source review before exposing genuine campaign progress. Such a declared DRAFT interpretation is possible; do not auto-SPEC_BLOCK all round work. Referenced original haunt-levels/run files were not present in the inspected authoritative source directories, so this report cannot quote an omitted original clear rule."
+    },
+    {
+      "id": "BREATHER-EXIT",
+      "classification": "NOT_REQUIRED_FOR_P009_ENTRY; SEPARATE_DURATION_POLICY",
+      "fact": "L07:522 supplies30?60s DRAFT safe breather and no Director attacks. No endpoint is selected; do not invent a countdown merely to trigger Therapist. Campaign.advanceBreather is exit, not the heal trigger; host advancing infrastructure is not proof of a source-complete timed safe round."
+    },
+    {
+      "id": "P009-T3",
+      "classification": "PENDING_TYPED_CALM_CONSUMER_AND_COMPOSITION_REVIEW",
+      "fact": "Source combines30Sanity room pulse with exactly one Panicked player calmed, Sanity SET TO20. Existing D72 clears one panic plus ADDS20; D92 clears one panic plus rally cue; neither implements this exact set-to20 combination. Do not reuse unchanged or exposeT3/fulltier. Selection among several valid players is an ordinary explicit target/deterministic policy, not an intrinsic specification block."
+    }
+  ],
+  "concreteNextAuthorBatch": {
+    "purpose": "A small server-only production bridge genuinely ready for an actual source round handler, plus checkpoint/private projection integration. Keep unreachable/unavailable through current public DEV finales until a real source-backed handler consumes it.",
+    "newOwnedPaths": [
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-therapist-runtime.cjs",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-therapist-runtime.test.cjs"
+    ],
+    "laterSourceRoundPaths": [
+      "A separately owned source-specific R1/R2 handler/data/test module; root must allocate it explicitly. No fictional existing campaign-runtime.cjs is assumed."
+    ],
+    "rootSharedPaths": [
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs",
+        "change": "Import bridge, attach exactly one authoritative extensions.campaign for a genuinely supported campaign run, install phase-aware round handler ownership, and call bridge internal round-outcome commit from the actual accepted native handler mutation. No new public phase-success command."
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs",
+        "change": "Include Therapist contract and campaign definition/source in rulesHash; pure Campaign.validateCampaign and Therapist.validateState against saved state; preserve processed receipts+stats atomically; reset private plan epoch without clearing same-run entry history before resumed tick."
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs",
+        "change": "Strip raw professionTherapist and all forged player.therapist projection fields before own-view projection, or use a dedicated final projection wrapper called by runtime.snapshot. Preserve existing other module privacy and shared party stats policy."
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs",
+        "change": "Merge T1/T2 implemented availability only after the real producer is consumed and command/checkpoint/phone evidence passes; leave isolated author JSON and T3 status honest."
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs",
+        "change": "Ensure P51 derived runtime tier is available/earned and immutable during active transition; no XP/EC grant or manual passive button."
+      },
+      {
+        "path": "gameplay-dev/minotaur-scene/sandbox/content/app.mjs",
+        "change": "Own current-epoch status text for actual room breather receipt and partial scope; no raw private HUD import or invented progress controls."
+      }
+    ],
+    "minimalBridgeAPI": [
+      "setup(rt): only initialize when an exact valid attached campaign is relevant. Use extensions.campaign as the one authority; reject simultaneous legacy campaign attachment. No unconditional strict setup/read on unrelated DEV_FINALE or malformed foreign fixtures (D56 regression lesson). Existing ledger is validated; never silently recreated from a view.",
+      "bindRoundHandler(rt,{definitionId,round,sourceContract,predicate}) -> private producer binding: server-only registration by the actual source round handler, held in WeakMap. Predicate validates real source handler state and exact state/run/generation/round/room. Do not construct a predicate from public boolean evidence. Root can use Campaign.createPhaseReporter internally; client JSON cannot register/mint authority.",
+      "commitRoundOutcome(rt,binding,handlerReceipt,{onCommitted?}): synchronous internal-only hook after source-specific native completion validation, before fallible event/snapshot. Verify receipt minted by that handler and binding, then call Therapist.prepareBreatherEntry + commitBreatherEntry (or applyBreatherEntry) exactly once. The module itself installs nextCampaign and all pulses/markers; do not call reportPhaseOutcome first or apply nextCampaign separately.",
+      "Use a structured server transaction key [runId,oldRoundKey,nextPhaseId] for callback retry even with no Therapist. Existing module records zero-source markers. Cache parent result/producer retry receipt before callbacks and check captured live state/campaign/ledger identity after every callback. Failed duplicate should return committed status, never create another entry or defer healing until class reconnect.",
+      "pure publicSnapshot(rt,clone,viewerId): delete raw ledger and every players[*].therapist field, then attach only Therapist.snapshot(rt,currentViewer) under a new explicit field if valid/relevant. Invalid view context is unavailable, not a budget refresh, strict module weakening or unrelated snapshot throw. Actual incoming transition/checkpoint validation remain strict.",
+      "temporaryClear/reset(rt): revoke pending plans on STOP/restore/phase replacement; preserve same-run processed entries. New run clears via explicit new PREP authority. Do not invoke applyBreatherEntry from tick, public projection, advanceBreather, reconnect or restore."
+    ],
+    "whyStillNotPlayable": "An internal adapter with synthetic tests alone does not create a breather producer or justify registry/public tier promotion. Root can execute this small bridge batch after I010, then separately author and bind real R1/R2 mechanics/outcome before claiming actual consumer completion."
+  },
+  "membershipAndEffectContract": {
+    "room": "One authoritative physical room, with matching state/runtime room aliases. Different anchor/nodeRole players in that same room are recipients; named anchors are not separate rooms.",
+    "everyPlayer": "Include the source Therapist itself and connected physically present campaign players including Health0/downed recipients and downed source Therapists. Add Sanity only; no Health/revive, actionPlayer/living-action filter, FREE input or voluntary item requirement.",
+    "presencePolicy": "Accepted module currently uses partyAtStart intersect current players+connected=true+valid room aliases, falling back to authoritative runtime physical room when player aliases absent. Explicit DEV presence proxy; missing/disconnected/foreign/unknown/spectator records receive no retrospective grant. Current runtime disallows new IDs after start, so this is coherent now. A later late-join/room-presence system must revise the roster contract rather than silently omit physically present game players outside partyAtStart.",
+    "multipleSources": "Each current P51T1/T2 source pulses once at accepted entry in canonical source order, capped100; all recipients receive10/20 per source with sequential coherent receipts. No item healing/food bonus, coins, XP, stock/cost/CD or strongest-only suppression.",
+    "entryFreeze": "Freeze source IDs/tiers and recipient identities/room at accepted entry; reconnect, tier/class change or moving into room during current breather does not grant another pulse. Marker exists even if no eligible Therapist."
+  },
+  "coldRestoreAndIdempotence": [
+    "Atomically persist accepted campaign, Sanity values, professionTherapist ledger and parent native/producer retry receipt before fallible callbacks. No loop of per-player callback mutations or stale events into replacement session.",
+    "Checkpoint validation is pure and uses exact run/definition/source/completedRounds, marker room/source set and per-source recipients/stat sequence. Completed breather without marker rejects; missing old state needs explicit version migration or no resume, never retroactive healing. A no-source marker is still required.",
+    "Cold loader validates before runtime tick, restores authoritative campaign+ledger+stats, invalidates pending private plans and held input, preserves same-run history. Restoring BREATHER_1/2 or R2/R3 is not entry. No saved WeakMap reporter/plan/cast or client receipt can resurrect authority.",
+    "Duplicate native completion, same plan replay, producer callback retry and reconnect must not heal twice. Parent ledger can return prior accepted result even though module consumed plan or live phase is already breather. Validate actual current state before any event after external callback.",
+    "Do not clear history at advanceBreather or generic terminal temporary cleanup. New campaign run gets new PREP runId and explicit reset. STOP does not award XP or create later round success."
+  ],
+  "T3CompositionBoundary": {
+    "source": "Exact+30 to every player, and one Panicked local player is calmed with Sanity set20. Current module purposely ignoresT3 source and availableTiers remains empty.",
+    "nextWork": "Need trusted active Panicked eligibility across authoritative panic providers and any canonical Sanity-broken state, selected before +30; atomic real panic cleanup and final Sanity set20 composed with room pulse. A final20 policy is a declared reading, not+50. Review whether all panic records or one status represents Panicked before reuse.",
+    "notBlocker": "Several eligible players or no selected target does not make T1/T2 impossible. Deterministic single target or explicit trusted source target can be selected as policy; do not invent T3 charges, duration or unrelated fear/curse clearing."
+  },
+  "minimumMeaningfulConsumerEvidence": [
+    "Actual source-backed native R1/R2 handler success yields matching breather entry once, with failed/forged/unbound handler/foreign runtime receipts rejecting without campaign/stat mutation.",
+    "Both room layouts, same room different anchors, self/downed source+recipient, foreign/disconnected and malformed alias cases; two Therapists exact sequential10/20 caps and no Health/revive.",
+    "Real retry before event/snapshot failures, reentrant STOP/state replacement/nested completion, ordinary advancing/backward clocks, nonwritable rollback and zero-source then later-class no retroactive grant.",
+    "No pulse on poll/tick/advanceBreather/R3 finale/debrief/restore/DEV_FINALE; no manual phase-success or invented survival timer.",
+    "Saved campaign+marker+receipt/stats consistency, absent-marker negative, cold restore in breather/R2/R3, same-run reset/reconnect and genuinely new PREP; available earned tiers only.",
+    "Actual HTTP owner/peer/anonymous/stale epoch and forged projection fields; no private recipient IDs or before/after stat history through global events. Own phone state concise, raw module ledger stripped.",
+    "Runtime pre-existing finalers, Fisherman/Retail campaign-authority checks and D56 unavailable projection preserved. Separately report actual emulated phone consumer evidence only after source-backed producer exists."
+  ],
+  "commandEvidence": [
+    {
+      "command": "git rev-parse --show-toplevel; git branch --show-current; git rev-parse HEAD",
+      "result": "D:/AR-Party-Horror / build/haunt-full-roster-20261121 / dd13aff5c5318c0aedabea64fe2bad7ed915edbb"
+    },
+    {
+      "command": "rg --files -uuu ... | rg therapist|campaign|lifecycle|breather",
+      "result": "Existing campaign-lifecycle/campaign-definitions/campaign-controls and isolated Therapist files located; no campaign-runtime.cjs."
+    },
+    {
+      "command": "Read numbered canonical L07:514-591, master19/274/801/1197/1198; actual Campaign124-168, Therapist237-326, runtime13/28/81/83, session-checkpoints7-61 and projection paths",
+      "result": "Source trigger/room effect is exact; transition authority exists; production native producer and Therapist projection/checkpoint hooks absent."
+    },
+    {
+      "command": "Read-only Python scan of44 top-level production CJS modules plus hashes; accepted module/review source reads",
+      "result": "Only lifecycle self/replay, isolated Therapist and unrelated Web phase factory match reporter/entry names. Accepted Therapist candidate hashes match Terra v2 receipt."
+    }
+  ],
+  "observedSourceHashes": {
+    "at": "2026-11-22T09:32:08.426797+00:00",
+    "hashes": {
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.cjs": "5d770ca17d45228da5c9bb2b9474810d326273b4bd3c63bdefe2389c8a2aea0e",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.json": "8889c5972a09448d0adfb007731dddecc621bff83df8a4fc3920b93cdf932685",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-therapist.test.cjs": "f515b37429b8ac90fd5f26077fe888a03f98126a4294d3fa55f49d00eaf8e2b0",
+      "gameplay-dev/minotaur-scene/sandbox/content/campaign-lifecycle.cjs": "53ba4555d9a6164f65ddfc5ebb9796d17445df4c38438fabf611d8e0df7f72e6",
+      "gameplay-dev/minotaur-scene/sandbox/content/campaign-definitions.json": "55c33560e3fc7900070bc1c65a6028942875cd145dfcd0662807c37c9b2b8d35",
+      "gameplay-dev/minotaur-scene/sandbox/content/runtime.cjs": "8e20adf5516d5e62de64cd9f754ce3bfd1b41d3be671b3e6b49336446f5e07c4",
+      "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs": "034c9ee87567c23d8438ff1c16a10b01eff2571e1eea17114dee27dd83fe3c87",
+      "gameplay-dev/minotaur-scene/sandbox/content/haunt-handlers.cjs": "b03555635958c27c24d28e9787e041c5a7246a9d4cea40889ca662e04d3fb07d",
+      "gameplay-dev/minotaur-scene/sandbox/content/haunt-definitions.json": "c76124539fbc6cc312fe16674a262de82120c38b37b6dc4a320c37692540267e",
+      "gameplay-dev/minotaur-scene/sandbox/content/campaign-controls.mjs": "80c37795231dadd9151f44ecc8a1dff2dfbdcf32c51646c75652da3dd577126d",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-action-runtime.cjs": "4bf45b5bd5bae9ac493272399941a1e759f8f48f9220f0252df69945b0fa9072",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-information-runtime.cjs": "da3a63726c7ba9e928511ebd4c542c06465e2335fba213980aa615f3bbb3982e",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-runtime.cjs": "96ccf7ab3bdeea3756e59e7372079509def57a2be8da1f8d5f5a4549a02c2f6a",
+      "gameplay-dev/minotaur-scene/sandbox/content/world-effects.cjs": "dd403f6fd3557aa8b09cdd84a6aaec5005ef816b6367c89a3a02bc09363f9509",
+      "gameplay-dev/minotaur-scene/sandbox/content/status-cleanse-items.cjs": "a6cb4ab1492ddeb3ea40ebdac8526804e859127b272bc2d398539d9a8b9c8f1a",
+      "gameplay-dev/minotaur-scene/sandbox/content/session-checkpoints.cjs": "63653b62e00f4398d530b23bb8770005deefd10af6e6b9efd0b4e7c1a1a13ebe",
+      "gameplay-dev/minotaur-scene/sandbox/content/tier-runtime.cjs": "a8a3eb933e310f57b40149a59c9a58bc0d28fec38e8716fb1a3e1b1900f28e99",
+      "gameplay-dev/minotaur-scene/sandbox/content/profession-registry.cjs": "be5e433eb51d51a8d08a8a8e1b2c1256b7d62aea114c4e2ccf83b02b0bebdd60",
+      "ops/haunt-build/reviews/sol-p009-source-contract.json": "1a2283d35101bf7efa22d11d6500a8b9b0868d881b84467d4fcbc56c6b0c9ed3",
+      "ops/haunt-build/reviews/terra-therapist-retest-v2.json": "d098fb41dbf22154c32daf57c0279354b2bfd756f1cc56e12433561b7acaf4fc",
+      "ops/haunt-build/profession-therapist-lane.json": "73e939f1d4fcd0db1c19f76e2c2e23982a143eb36e9e17ee53035042259b88b1",
+      "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md": "ad0e29d731ca8b7eadb8a050351fac6bfb5cf0ad81a107a8741e22d8085de779",
+      "sim/part2/hidden_files/gap-lane-07-haunt-recipe-minotaur-fleshed-20261110.md": "9c2f5afa1502c37cb264eacd75da6ca94f0549dd3d5938292510a3dcfed99052",
+      "sim/part2/hidden_files/gap-lane-01-roguelite-fleshed-20261110.md": "4b5a0d09014e98151d45c0cdfebadca5c19d93a03e8856bccac917184be341fb"
+    },
+    "qualification": "Point-in-time read-only design observations. Root is actively changing I010 shared files; no stable execution watch, gameplay test or consumer acceptance is claimed. Therapist accepted module/data/test match reviewed frozen candidates."
+  },
+  "limits": [
+    "No gameplay/content/queue/service/commit or historical receipt edits. Only this new design report is written.",
+    "No new durations, survival wins, arbitrary phase-success commands or assumed campaign-runtime.cjs.",
+    "No tests rerun for this design task; cited48/48 is Terra historical standalone evidence, not new Sol execution.",
+    "No actual consumer/tier/full-haunt/full-roster/Grok/SYSTEM/physical-device acceptance."
+  ]
+}

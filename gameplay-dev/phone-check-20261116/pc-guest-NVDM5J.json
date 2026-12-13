@@ -1,0 +1,15 @@
+{
+  "pid": 17712,
+  "room": "NVDM5J",
+  "name": "PC Test Guest",
+  "url": "http://192.168.0.7:3000",
+  "connected": false,
+  "joined": false,
+  "ready": false,
+  "phase": null,
+  "physicalGuest": false,
+  "startedAtUtc": "2026-11-16T21:00:39.232Z",
+  "updatedAtUtc": "2026-11-16T21:00:39.342Z",
+  "error": "Party not found",
+  "status": "join_failed"
+}

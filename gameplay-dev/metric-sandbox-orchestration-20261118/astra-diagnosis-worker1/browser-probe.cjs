@@ -1,0 +1,24 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {chromium}=require('D:/coach-live/node_modules/playwright');
+const root='D:/AR-Party-Horror/gameplay-dev/minotaur-scene';
+const {createSceneServer}=require(root+'/server.cjs');
+const evidence={at:new Date().toISOString(),checks:{},pageErrors:[]};
+const room=JSON.parse(fs.readFileSync(path.join(__dirname,'valid-rebound-room.json')));
+const dataRoot=path.join(__dirname,'browser-data');fs.mkdirSync(dataRoot,{recursive:true});fs.writeFileSync(path.join(dataRoot,room.roomId+'.json'),JSON.stringify(room));
+const snapshot=(at,stopped=false)=>({at,you:{id:'p1',connected:true,nodeId:'hall'},players:[{id:'p1',nodeId:'hall',connected:true}],creature:{nodeId:'hall'},offerings:[{id:'o1',nodeId:'hall',state:'AVAILABLE',carriedBy:null}],round:{deliveries:0,target:2,state:'R1_LEARN'},stop:{stopped}});
+async function main(){const dev=createSceneServer({port:0,sandboxDataRoot:dataRoot});let browser;try{
+ const addr=await dev.whenReady;evidence.port=addr.port;browser=await chromium.launch({headless:true});const page=await browser.newPage({viewport:{width:1280,height:950}});page.on('pageerror',e=>evidence.pageErrors.push(e.message));
+ await page.route('**/sandbox/app.mjs',async route=>{const src=fs.readFileSync(root+'/sandbox/app.mjs','utf8');await route.fulfill({contentType:'text/javascript',body:src+'\nwindow.__diag={read:()=>({geometry:geometryGroup.children.map(m=>({type:m.type,size:m.geometry?.parameters,position:m.position.toArray()})),player:[...playerMarkers.values()].map(m=>({attached:m.parent===overlays,position:m.position.toArray()})),creature:creatureMarker&&{attached:creatureMarker.parent===overlays,position:creatureMarker.position.toArray()},offering:[...offeringMarkers.values()].map(m=>({attached:m.parent===overlays,position:m.position.toArray()})),routeRefs:routeObjects.length,overlayChildren:overlays.children.length,losLabel,disposed})};'});});
+ let mode='static',pending=[];await page.route('**/sandbox/api/session/*/snapshot',async route=>{if(mode==='hold'){pending.push(route);return;}await route.fulfill({json:[snapshot(1)]});});
+ await page.goto(`http://127.0.0.1:${addr.port}/sandbox`);await page.waitForFunction(()=>window.__metricSandbox?.getSnapshot()?.at===1);
+ evidence.checks.initial=await page.evaluate(()=>({actual:window.__diag.read(),pose:window.__metricSandbox.getPose(),form:['x','y','z'].map(id=>document.getElementById(id).value)}));
+ await page.locator('#toggleCollision').uncheck();evidence.checks.afterRebuild=await page.evaluate(()=>window.__diag.read());
+ await page.locator('#toggleLos').uncheck();evidence.checks.losDisabled=await page.evaluate(()=>window.__diag.read());
+ await page.locator('#toggleOcclusion').uncheck();await page.locator('#toggleRoutes').uncheck();await page.locator('#toggleNames').uncheck();await page.screenshot({path:path.join(__dirname,'missing-visuals-overlays-off.png'),fullPage:true});
+ mode='hold';await assertPending(2);const older=pending.shift(),newer=pending.shift();await newer.fulfill({json:[snapshot(3,true)]});await page.waitForFunction(()=>window.__metricSandbox.getSnapshot().at===3);await older.fulfill({json:[snapshot(2,false)]});await page.waitForFunction(()=>window.__metricSandbox.getSnapshot().at===2);evidence.checks.stopRegressed=await page.evaluate(()=>({snapshot:window.__metricSandbox.getSnapshot(),state:document.getElementById('stateLine').textContent}));
+ await assertPending(1);const stale=pending.shift(),oldId=await page.evaluate(()=>window.__metricSandbox.getSessionId());await page.locator('#reloadPage').click();await page.waitForFunction(id=>window.__metricSandbox.getSessionId()!==id,oldId);await stale.fulfill({json:[snapshot(4,true)]});await page.waitForFunction(()=>window.__metricSandbox.getSnapshot()?.at===4);evidence.checks.oldSessionApplied={oldId,...await page.evaluate(()=>({newId:window.__metricSandbox.getSessionId(),snapshot:window.__metricSandbox.getSnapshot()}))};
+ await assertPending(1);const delayed=pending.shift();await page.evaluate(()=>window.__metricSandbox.dispose());const before=await page.evaluate(()=>window.__diag.read());await delayed.fulfill({json:[snapshot(5)]});await page.waitForFunction(()=>window.__metricSandbox.getSnapshot()?.at===5);evidence.checks.afterDisposeMutation={before,after:await page.evaluate(()=>window.__diag.read()),snapshot:await page.evaluate(()=>window.__metricSandbox.getSnapshot())};
+ async function assertPending(n){const deadline=Date.now()+5000;while(pending.length<n){if(Date.now()>deadline)throw Error('No deferred poll');await new Promise(r=>setTimeout(r,20));}}
+ }finally{if(browser)await browser.close();await dev.close();fs.writeFileSync(path.join(__dirname,'browser-results.json'),JSON.stringify(evidence,null,2));}console.log(JSON.stringify(evidence,null,2));}
+main().catch(e=>{console.error(e);process.exitCode=1;});

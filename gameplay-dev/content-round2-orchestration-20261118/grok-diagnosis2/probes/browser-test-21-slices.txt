@@ -1,0 +1,81 @@
+
+--- 0 ---
+test('author preview saves without moving pinned run, B share links and responsive scenes',async t=>{const root=fs.mkdtempSync(path.join(os.tmpdir(),'content-editor-')),server=createSceneServer({port:0,sandboxDataRoot:root}),browser=await chromium.launch({headless:true});
+
+--- 1 ---
+after(async()=>{await browser.close();await server.close();fs.rmSync(root,{recursive:true,force:true})});const addr=await server.whenReady,page=await browser.newPage({viewport:{width:1280,height:900}}),base=`http://127.0.0.1:${addr.port}`,evidence=path.join(__dirname,'../../../content-round2-orchestration-20261118/evidence/terra-cycle1');await page.goto(base+'/sandbox/content?room=minotaur-room-b');await page.waitForFunction(()=>documen
+
+--- 2 ---
+querySelector('#status').
+
+--- 3 ---
+.includes('READY'));const before=
+
+--- 4 ---
+(()=>window.__contentDebug.getMarkers().find(x=>x.id==='r2-d209-01').position),run=new URL(page.url()).searchParams.get('run');const share=await browser.newPage();await share.goto(`${base}/sandbox/content?run=${run}`);await share.waitForFunction(()=>documen
+
+--- 5 ---
+querySelector('#status').
+
+--- 6 ---
+.includes('READY'));
+
+--- 7 ---
+equal(await share.evaluate(()=>window.__contentDebug.getRoom().roomId),'minotaur-room-b');await page.locator('#editItem').selectOption('r2-d209-01');await page.locator('#editRole').selectOption('mouth');for(const [id,v] of [['x','.08'],['y','.15'],['z','.08']])await page.locator('#'+id).fill(v);await page.getByRole('button',{name:'Apply',exact:true}).click();
+
+--- 8 ---
+match(await page.locator('#feedback').
+
+--- 9 ---
+(),/Applied:/);
+
+--- 10 ---
+deepEqual(
+
+--- 11 ---
+(()=>window.__contentDebug.getMarkers().find(x=>x.id==='r2-d209-01').position),before);await page.getByRole('button',{name:'Save',exact:true}).click();await page.waitForFunction(()=>documen
+
+--- 12 ---
+querySelector('#feedback').
+
+--- 13 ---
+.includes('Saved revision'));
+
+--- 14 ---
+deepEqual(
+
+--- 15 ---
+(()=>window.__contentDebug.getMarkers().find(x=>x.id==='r2-d209-01').position),before);await page.getByRole('button',{name:'Fresh isolated replay'}).click();await page.waitForFunction(old=>new URL(location.href).searchParams.get('run')!==old,run);const changed=
+
+--- 16 ---
+(()=>window.__contentDebug.getMarkers().find(x=>x.id==='r2-d209-01').position);
+
+--- 17 ---
+notDeepEqual(changed,before);
+
+--- 18 ---
+(()=>window.scrollTo(0,0));await page.waitForFunction(()=>window.scrollY===0);await page.screenshot({path:path.join(evidence,'authoring-1280.png')});await page.locator('#stage').screenshot({path:path.join(evidence,'authoring-scene-1280.png')});await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>documen
+
+--- 19 ---
+documentElemen
+
+--- 20 ---
+clientWidth===390);const dims=
+
+--- 21 ---
+(()=>({width:documen
+
+--- 22 ---
+documentElemen
+
+--- 23 ---
+clientWidth,scroll:documen
+
+--- 24 ---
+documentElemen
+
+--- 25 ---
+scrollWidth}));
+
+--- 26 ---
+ok(dims.scroll<=dims.width);await page.screenshot({path:path.join(evidence,'authoring-390.png')});await page.locator('#stage').screenshot({path:path.join(evidence,'authoring-scene-390.png')});});

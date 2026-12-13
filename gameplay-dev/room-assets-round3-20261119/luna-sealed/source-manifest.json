@@ -1,0 +1,85 @@
+{
+  "recordedAt": "2026-11-19T20:42:57.304154+00:00",
+  "branch": "master",
+  "baseCommit": "4e9c21f6b79b7dc20f7c2d662908941a8d9cbf76",
+  "interfaceVersion": "haunt-room-dressing/1",
+  "files": [
+    {
+      "path": "gameplay-dev/minotaur-scene/PREPARED.md",
+      "sha256": "ddcdfbceac44cd6a418c834bb78f71e9f4ef1171519ddc67480b93037cd1931a",
+      "bytes": 5147
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/app.mjs",
+      "sha256": "63a7eb026d0b82975ea08e83e58869e05bf70fde9a5a41d5211eb4734eee034d",
+      "bytes": 20797
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/budget.mjs",
+      "sha256": "f470a68d5ffe69b9db67bb70170ec85bc36f1e33ea9c205da89e831929c8bf33",
+      "bytes": 323
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/catalog-api.test.cjs",
+      "sha256": "dbe6b244f745a47a868642fcf01ca141e5de3c13abcc46ae74cbb432c5515fc5",
+      "bytes": 10630
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/catalog.private.json",
+      "sha256": "c9c2659a0585a1cf184e34527fe3b0de492a58b9a3ec6985d047876a0337729f",
+      "bytes": 1020697
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/client.mjs",
+      "sha256": "93b548d3e7de454e6cdb7b4cd44c7536d9f6f530394c1f8833ae38d7199c9922",
+      "bytes": 24293
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/dressing.browser.test.cjs",
+      "sha256": "1050fb43d2db320a760f7e3b4515d46f4821d29d1b563f3846bedd6d57cf1cf9",
+      "bytes": 16003
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/generate-registry.cjs",
+      "sha256": "2178ef1b90d1b3c5a21cb502e75d4565e0cd73a233beb22b8249492b191c8753",
+      "bytes": 6441
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/manifest.json",
+      "sha256": "66470b0bc7c4ef9f83360edacdc966c21bfd499b228028bce68012fdf27f5a3a",
+      "bytes": 7899
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/placement-api.test.cjs",
+      "sha256": "67ed23d3b021cecfdd111a37f0087ed94423bfaa61cd154112b1b8fa672c4b54",
+      "bytes": 12600
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/dressing/storage.cjs",
+      "sha256": "f74ac0ceb6392b5cc622090ac4857d161cf76c21b5a61c9e844b1ab0a1b4a55a",
+      "bytes": 11149
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/index.html",
+      "sha256": "7edd7f9f75b297f87f22368d805205d50010d40d507736fd60efea45c2d7ca3b",
+      "bytes": 4768
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/routes.cjs",
+      "sha256": "88da5bb034f84e527711bd813b2bf014274c28ec0c47954b99e219100e211876",
+      "bytes": 12185
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/sandbox/content/style.css",
+      "sha256": "acad15459c78947d539f3962175b22f5de4de71fd0bdb7556768a21d7c7f6e06",
+      "bytes": 2233
+    },
+    {
+      "path": "gameplay-dev/minotaur-scene/server.cjs",
+      "sha256": "a2743c6bd2c629d3ed56a44b9835c1a307eef12ca06966ea3fc0edc5b11f90f1",
+      "bytes": 11991
+    }
+  ],
+  "protectedFiles": 107,
+  "protectedChanges": []
+}

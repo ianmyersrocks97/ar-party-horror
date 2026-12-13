@@ -3,10 +3,10 @@ import {
   getAuditLog,
   verifyAuditChain as dbVerifyAuditChain,
   tamperAuditLogForTest,
-  AuditEntry as DBAuditEntry,
 } from "./database.js";
+import type { AuditEntry } from "./database.js";
 
-export type AuditEntry = DBAuditEntry;
+export type { AuditEntry } from "./database.js";
 
 export function logRoomCreate(roomId: string, hostId: string, hostName: string) {
   return appendAuditLog(roomId, "room_created", { hostId, hostName, timestamp: Date.now() });
