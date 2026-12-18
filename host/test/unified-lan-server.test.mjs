@@ -1,0 +1,409 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import dgram from 'node:dgram';
+import { createServer } from 'node:http';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import WebSocket from 'ws';
+import { Server as IoServer } from 'socket.io';
+import { createUnifiedLanServer } from '../dist/unified-haunt.js';
+import { invertRigid4x4, identity4x4 } from '../dist/room-package-v2.js';
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+class SocketIoTestClient {
+  constructor(port, label) {
+    this.url = `ws://127.0.0.1:${port}/socket.io/?EIO=4&transport=websocket`;
+    this.label = label;
+    this.ws = null;
+    this.events = [];
+    this.frames = [];
+    this.waiters = [];
+    this.connected = false;
+  }
+
+  connect() {
+    return new Promise((resolve, reject) => {
+      const ws = new WebSocket(this.url);
+      this.ws = ws;
+      ws.once('error', reject);
+      ws.on('message', (data) => {
+        const text = data.toString();
+        const packets = text.includes('\x1e') ? text.split('\x1e') : [text];
+        for (const pkt of packets) {
+          if (!pkt) continue;
+          if (pkt.startsWith('0')) {
+            ws.send('40');
+          } else if (pkt === '2') {
+            ws.send('3');
+          } else if (pkt.startsWith('40')) {
+            this.connected = true;
+            resolve();
+          } else if (pkt.startsWith('42')) {
+            const [name, payload] = JSON.parse(pkt.slice(2));
+            this.events.push({ name, payload });
+            if (name === 'frame') {
+              const parsed = JSON.parse(payload);
+              this.frames.push(parsed);
+            }
+            this.flush();
+          }
+        }
+      });
+    });
+  }
+
+  flush() {
+    for (let i = this.waiters.length - 1; i >= 0; i -= 1) {
+      const w = this.waiters[i];
+      const match = w.kind === 'frame'
+        ? this.frames.find((m) => !m.__seen?.has(w.id) && w.pred(m))
+        : this.events.find((e) => !e.__seen?.has(w.id) && e.name === w.name && w.pred(e.payload));
+      if (match) {
+        if (!match.__seen) match.__seen = new Set();
+        match.__seen.add(w.id);
+        clearTimeout(w.timer);
+        this.waiters.splice(i, 1);
+        w.resolve(w.kind === 'frame' ? match : match.payload);
+      }
+    }
+  }
+
+  waitEvent(name, pred = () => true, timeoutMs = 4000) {
+    return new Promise((resolve, reject) => {
+      const id = Symbol();
+      const timer = setTimeout(() => reject(new Error(`${this.label}: timeout waiting for event ${name}`)), timeoutMs);
+      this.waiters.push({ kind: 'event', id, name, pred, resolve, timer });
+      this.flush();
+    });
+  }
+
+  waitFrame(pred, label = 'frame', timeoutMs = 4000) {
+    return new Promise((resolve, reject) => {
+      const id = Symbol();
+      const timer = setTimeout(() => reject(new Error(`${this.label}: timeout waiting for frame ${label}`)), timeoutMs);
+      this.waiters.push({ kind: 'frame', id, pred, resolve, timer });
+      this.flush();
+    });
+  }
+
+  emit(name, payload) {
+    this.ws.send(`42${JSON.stringify([name, payload])}`);
+  }
+
+  sendFrame(obj) {
+    this.emit('frame', JSON.stringify(obj));
+  }
+
+  lastSnapshot() {
+    for (let i = this.frames.length - 1; i >= 0; i -= 1) {
+      if (this.frames[i].type === 'snapshot') return this.frames[i];
+    }
+    return null;
+  }
+
+  close() {
+    return new Promise((resolve) => {
+      if (!this.ws || this.ws.readyState === WebSocket.CLOSED) return resolve();
+      this.ws.once('close', resolve);
+      this.ws.close();
+    });
+  }
+}
+
+test('native socket.ts: 10-min seat reservation on disconnect, host-drop pause, resume on reconnect, explicit leave revokes token', async () => {
+  const tempCwd = mkdtempSync(join(tmpdir(), 'haunt-a2-native-'));
+  const prevCwd = process.cwd();
+  process.chdir(tempCwd);
+  const { createSocketHandlers } = await import('../dist/socket.js');
+  const { createRooms } = await import('../dist/rooms.js');
+  const { defaultDb, closeDatabase } = await import('../dist/database.js');
+
+  let clock = 100000;
+  const rooms = createRooms(defaultDb, { seatReservationTtlMs: 600000, now: () => clock });
+  const handlers = createSocketHandlers({ rooms });
+  const httpServer = createServer();
+  const io = new IoServer(httpServer, { transports: ['websocket'] });
+  handlers.registerSocketHandlers(io);
+  await new Promise((r) => httpServer.listen(0, '127.0.0.1', r));
+  const port = httpServer.address().port;
+
+  const host = new SocketIoTestClient(port, 'host');
+  const guest = new SocketIoTestClient(port, 'guest');
+  const hostBack = new SocketIoTestClient(port, 'hostBack');
+  const guestBack = new SocketIoTestClient(port, 'guestBack');
+  const expiredClient = new SocketIoTestClient(port, 'expired');
+
+  try {
+    await Promise.all([host.connect(), guest.connect()]);
+    host.emit('createRoom', { hostName: 'Host', frontCameraOptIn: false });
+    const created = await host.waitEvent('roomCreated');
+    assert.equal(created.ok, true);
+    const partyId = created.partyId;
+    const hostToken = created.hostPlayer.token;
+
+    guest.emit('join', { partyId, playerName: 'Guest', frontCameraOptIn: false });
+    const joined = await guest.waitEvent('joined');
+    assert.equal(joined.ok, true);
+    const guestToken = joined.token;
+
+    // Disconnect host -> room pauses, token stays reserved!
+    await host.close();
+    const paused = await guest.waitEvent('hostPaused');
+    assert.equal(paused.paused, true);
+    assert.equal(rooms.getParty(partyId).hostPaused, true);
+    assert.equal(rooms.getPlayerByToken(hostToken), created.hostPlayer.id);
+
+    // Host reconnects within 10 minutes -> hostResumed emitted!
+    clock += 5 * 60 * 1000;
+    await hostBack.connect();
+    hostBack.emit('reconnect', { partyId, token: hostToken });
+    const hRec = await hostBack.waitEvent('reconnected');
+    assert.equal(hRec.ok, true);
+    assert.equal(hRec.hostResumed, true);
+    await guest.waitEvent('hostResumed');
+    assert.equal(rooms.getParty(partyId).hostPaused, false);
+
+    // Guest disconnects then expires after >10 minutes -> reconnect denied
+    await guest.close();
+    await hostBack.waitEvent('playerDisconnected', (p) => p.playerId === joined.playerId);
+    clock += 600001;
+    await guestBack.connect();
+    guestBack.emit('reconnect', { partyId, token: guestToken });
+    const gDenied = await guestBack.waitEvent('reconnected');
+    assert.equal(gDenied.ok, false);
+    assert.match(gDenied.error, /invalid or expired/i);
+
+    // Explicit leave revokes token immediately
+    hostBack.emit('leave', { playerId: created.hostPlayer.id, token: hostToken });
+    await sleep(60);
+    assert.equal(rooms.getPlayerByToken(hostToken), null);
+    await expiredClient.connect();
+  } finally {
+    await Promise.all([host.close(), guest.close(), hostBack.close(), guestBack.close(), expiredClient.close()]);
+    await new Promise((r) => io.close(r));
+    if (httpServer.listening) await new Promise((r) => httpServer.close(r));
+    closeDatabase();
+    process.chdir(prevCwd);
+    try { rmSync(tempCwd, { recursive: true, force: true }); } catch {}
+  }
+});
+
+test('unified LAN server: single ALL-STOP, host-only resume, 10m rejoin, host-drop pause, and tracking-loss anti-cheat', async (t) => {
+  const stopEvents = [];
+  const resumeEvents = [];
+  const srv = createUnifiedLanServer({
+    port: 0,
+    tickMs: 50,
+    trackingImmunityDelayMs: 200,
+    onAllStop: (e) => stopEvents.push(e),
+    onResume: (e) => resumeEvents.push(e),
+  });
+  t.after(() => srv.close());
+  const { port } = await srv.whenReady;
+
+  const host = new SocketIoTestClient(port, 'host');
+  const guest = new SocketIoTestClient(port, 'guest');
+  const witness = new SocketIoTestClient(port, 'witness');
+  const scout = new SocketIoTestClient(port, 'scout');
+  await Promise.all([host.connect(), guest.connect(), witness.connect(), scout.connect()]);
+
+  host.sendFrame({ type: 'join', name: 'Host' });
+  const hJoin = await host.waitFrame((m) => m.type === 'joined', 'host join');
+  guest.sendFrame({ type: 'join', name: 'Guest' });
+  const gJoin = await guest.waitFrame((m) => m.type === 'joined', 'guest join');
+  witness.sendFrame({ type: 'join', name: 'Witness' });
+  await witness.waitFrame((m) => m.type === 'joined', 'witness join');
+  scout.sendFrame({ type: 'join', name: 'Scout' });
+  await scout.waitFrame((m) => m.type === 'joined', 'scout join');
+  assert.equal(hJoin.isHost, true);
+  assert.equal(gJoin.isHost, false);
+
+  let cmdSeq = 0;
+  const cmd = (c, type, extra = {}, gen = srv.unified.haunt.engine._state.stopGeneration) =>
+    c.sendFrame({ type, commandId: `u-${++cmdSeq}`, stopGeneration: gen, ...extra });
+
+  cmd(host, 'begin');
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'PREP', 'PREP');
+
+  // Host disconnects -> match pauses
+  await host.close();
+  const pSnap = await guest.waitFrame((m) => m.type === 'snapshot' && m.haunt.hostPaused === true, 'host paused');
+  assert.equal(pSnap.haunt.pauseReason, 'host-disconnected');
+  cmd(guest, 'move', { toNodeId: 'hall-fork' });
+  assert.equal((await guest.waitFrame((m) => m.type === 'error' && m.code === 'HOST_PAUSED')).code, 'HOST_PAUSED');
+
+  // Host rejoins with secret -> resumes, secret never leaks to guest
+  const hostBack = new SocketIoTestClient(port, 'hostBack');
+  await hostBack.connect();
+  hostBack.sendFrame({ type: 'rejoin', playerId: hJoin.playerId, secret: hJoin.secret });
+  const hRejoin = await hostBack.waitFrame((m) => m.type === 'joined' && m.rejoined === true, 'host rejoin');
+  assert.equal(hRejoin.playerId, hJoin.playerId);
+  const gResumed = await guest.waitFrame((m) => m.type === 'snapshot' && m.haunt.hostPaused === false, 'host resumed');
+  assert.equal(JSON.stringify(gResumed).includes(hJoin.secret), false);
+
+  // Guest triggers unified ALL-STOP -> stopGeneration increments, onAllStop fires
+  cmd(guest, 'allStop');
+  const stopEv = await hostBack.waitEvent('unifiedAllStop');
+  assert.equal(stopEv.stopGeneration, 1);
+  assert.equal(stopEvents.length, 1);
+  await hostBack.waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'STOPPED', 'STOPPED');
+
+  // Stale generation rejected
+  cmd(guest, 'move', { toNodeId: 'hall-fork' }, 0);
+  assert.equal((await guest.waitFrame((m) => m.type === 'error' && m.code === 'STALE_GENERATION')).code, 'STALE_GENERATION');
+
+  // Guest cannot resume (host-only!)
+  cmd(guest, 'resume', {}, 1);
+  assert.equal((await guest.waitFrame((m) => m.type === 'error' && m.code === 'NOT_HOST')).code, 'NOT_HOST');
+
+  // Host resumes with new stopGeneration
+  cmd(hostBack, 'resume', {}, 1);
+  await hostBack.waitEvent('unifiedResumed');
+  assert.equal(resumeEvents.length, 1);
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'PREP', 'PREP after resume');
+
+  // Tracking-loss anti-cheat delay via poseUpdate
+  const pkg = srv.unified.getRoomPackage();
+  guest.emit('poseUpdate', {
+    frameId: pkg.frameId,
+    position: [2, 0, 2],
+    trackingState: 'lost',
+    timestampMs: Date.now(),
+  });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.you.trackingState === 'lost', 'tracking lost');
+  cmd(guest, 'move', { toNodeId: 'hall-fork' }, 1);
+  assert.equal((await guest.waitFrame((m) => m.type === 'error' && m.code === 'TRACKING_LOST')).code, 'TRACKING_LOST');
+
+  // Start R1 so play clock advances past the 200 ms immunity delay
+  cmd(hostBack, 'pickup', { offeringId: 'off-01' }, 1);
+  cmd(witness, 'pickup', { offeringId: 'off-02' }, 1);
+  cmd(scout, 'move', { toNodeId: 'hall-fork' }, 1);
+  await scout.waitFrame((m) => m.type === 'snapshot' && m.you.nodeId === 'hall-fork', 'scout moved');
+  cmd(scout, 'pickup', { offeringId: 'off-03' }, 1);
+  cmd(hostBack, 'start', {}, 1);
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'R1', 'R1');
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.you.trackingImmune === true, 'tracking immunity active');
+  assert.equal(hostBack.lastSnapshot().you.trackingImmune, false, 'host unaffected');
+
+  await Promise.all([guest.close(), hostBack.close(), witness.close(), scout.close()]);
+});
+
+test('unified LAN server: HTTP RoomPackage v2 (>4KB), landmark-to-node pose movement with hysteresis, forbidden safety, and UDP discovery', async (t) => {
+  const srv = createUnifiedLanServer({
+    port: 0,
+    tickMs: 50,
+    poseBroadcastIntervalMs: 0,
+    enableDiscovery: true,
+    udpDiscoveryPort: 0,
+    enableMulticast: false,
+    lanIp: '127.0.0.1',
+  });
+  t.after(() => srv.close());
+  const { port, udpPort } = await srv.whenReady;
+
+  // 1. GET initial package + ETag 304
+  const getRes = await fetch(`http://127.0.0.1:${port}/api/rooms/minotaur-room-a/package`);
+  assert.equal(getRes.status, 200);
+  const etag = getRes.headers.get('etag');
+  assert.ok(etag);
+  const pkg = await getRes.json();
+  const notMod = await fetch(`http://127.0.0.1:${port}/api/rooms/minotaur-room-a/package`, {
+    headers: { 'If-None-Match': etag },
+  });
+  assert.equal(notMod.status, 304);
+
+  // 2. PUT oversized (>4KB) valid RoomPackage v2 with custom landmarks
+  const extraLandmarks = [];
+  for (let i = 0; i < 20; i += 1) {
+    extraLandmarks.push({
+      id: `lm-extra-${i}`,
+      kind: i % 3 === 0 ? 'door' : i % 3 === 1 ? 'corner' : 'light_fixture',
+      label: `Detected landmark ${i} with descriptive metadata for the scanned house`,
+      position: [1 + (i % 8), 1.0, 1 + Math.floor(i / 8)],
+      rotation: [0, 0, 0, 1],
+      normal: [0, 1, 0],
+      bounds: null,
+      confidence: 0.9,
+      source: 'detected',
+      excludeFromLocalization: false,
+    });
+  }
+  const updatedPkg = {
+    ...pkg,
+    mapRevision: pkg.mapRevision + 1,
+    reconstructionToRoom: identity4x4(),
+    roomToReconstruction: invertRigid4x4(identity4x4()),
+    landmarks: [...pkg.landmarks, ...extraLandmarks],
+  };
+  assert.ok(Buffer.byteLength(JSON.stringify(updatedPkg), 'utf8') > 4096, 'must exceed 4KB frame cap');
+
+  const badPkg = { ...updatedPkg, roomToARWorld: identity4x4() };
+  assert.equal(
+    (await fetch(`http://127.0.0.1:${port}/api/rooms/minotaur-room-a/package`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(badPkg),
+    })).status,
+    400,
+  );
+
+  const putRes = await fetch(`http://127.0.0.1:${port}/api/rooms/minotaur-room-a/package`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(updatedPkg),
+  });
+  assert.equal(putRes.status, 200);
+
+  // 3. poseUpdate moves player hall -> hall-fork -> tribute-door with hysteresis and blocks forbidden node
+  const c = new SocketIoTestClient(port, 'walker');
+  await c.connect();
+  c.sendFrame({ type: 'join', name: 'Walker' });
+  await c.waitFrame((m) => m.type === 'joined', 'joined');
+  c.sendFrame({ type: 'begin', commandId: 'b1', stopGeneration: 0 });
+  await c.waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'PREP', 'PREP');
+
+  // Inside hall hysteresis band (enter 1.5 + hysteresis 0.4 = 1.9 m from [2,0,2]) -> stays at hall
+  c.emit('poseUpdate', { frameId: pkg.frameId, position: [3.7, 0, 2], trackingState: 'tracking', timestampMs: Date.now() });
+  await c.waitEvent('partyPoses');
+  assert.equal(c.lastSnapshot().you.nodeId, 'hall');
+
+  // Walk to hall-fork [5,0,2] -> moves to hall-fork
+  c.emit('poseUpdate', { frameId: pkg.frameId, position: [5, 0, 2], trackingState: 'tracking', timestampMs: Date.now() });
+  await c.waitFrame((m) => m.type === 'snapshot' && m.you.nodeId === 'hall-fork', 'moved to hall-fork');
+
+  // Walk onto forbidden cellar-mouth [10,0,5] -> warning emitted, NEVER enters cellar-mouth
+  c.emit('poseUpdate', { frameId: pkg.frameId, position: [10, 0, 5], trackingState: 'tracking', timestampMs: Date.now() });
+  const warn = await c.waitEvent('forbiddenZoneWarning');
+  assert.equal(warn.nodeId, 'cellar-mouth');
+  assert.notEqual(c.lastSnapshot().you.nodeId, 'cellar-mouth');
+
+  // Walk to tribute-door [8,0,2] -> moves to tribute-door
+  c.emit('poseUpdate', { frameId: pkg.frameId, position: [8, 0, 2], trackingState: 'tracking', timestampMs: Date.now() });
+  await c.waitFrame((m) => m.type === 'snapshot' && m.you.nodeId === 'tribute-door', 'moved to tribute-door');
+
+  // Frame mismatch rejected
+  c.emit('poseUpdate', { frameId: 'f'.repeat(64), position: [2, 0, 2], trackingState: 'tracking', timestampMs: Date.now() });
+  assert.equal((await c.waitEvent('poseError')).code, 'FRAME_MISMATCH');
+
+  await c.close();
+
+  // 4. UDP LAN discovery probe
+  const probeSock = dgram.createSocket('udp4');
+  const announce = await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('UDP discovery timeout')), 3000);
+    probeSock.once('message', (buf) => {
+      clearTimeout(timer);
+      resolve(JSON.parse(buf.toString('utf8')));
+    });
+    probeSock.send(Buffer.from(JSON.stringify({ type: 'HAUNT_DISCOVER_V1' })), udpPort, '127.0.0.1');
+  });
+  probeSock.close();
+  assert.equal(announce.type, 'HAUNT_SERVER_ANNOUNCE_V1');
+  assert.equal(announce.httpPort, port);
+  assert.equal(announce.wsPath, '/socket.io/');
+  assert.equal(announce.roomId, 'minotaur-room-a');
+  assert.equal(announce.mapRevision, 1);
+  assert.equal(/secret|token/i.test(JSON.stringify(announce)), false);
+});

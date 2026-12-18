@@ -89,6 +89,7 @@ const HauntSchema = z.discriminatedUnion('type', [
   z.object({ type: type('hitMinotaur'), commandId, stopGeneration, amount: z.number().int().min(1).max(200) }).strict(),
   z.object({ type: type('strike'), commandId, stopGeneration, targetId: z.string().min(1).max(64) }).strict(),
   z.object({ type: type('revive'), commandId, stopGeneration, targetId: z.string().min(1).max(64) }).strict(),
+  z.object({ type: type('trackingState'), commandId, stopGeneration, state: z.enum(['tracking', 'limited', 'lost']) }).strict(),
 ]);
 
 // A phone that dropped reclaims its player with the secret it was issued at join.

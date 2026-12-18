@@ -43,12 +43,16 @@ const HIT_RANGE_HOPS = 1;          // OPEN: hit/throw reach, in graph hops
 const R2_STUN_MS = 2000;           // LOCKED: R2 stun buys 2 s, no fell
 const MAX_PLAYERS = 8;
 const DISCONNECT_GRACE_MS = 60000; // OPEN: a lost game ends this long after the last live player is downed/gone; play clock, ALL-STOP and breathers pause it
+const TRACKING_IMMUNITY_DELAY_MS = 2500; // OPEN: anti-cheat delay before tracking-loss grants damage immunity (actions pause immediately)
 const BREATHER_FULL_HEAL = true;   // OPEN: breather restores everyone to full hp and revives the downed
 
 const PLAY = ['R1', 'R2', 'R3'];
 const MOVING = ['PREP', 'R1', 'BREATHER_1', 'R2', 'BREATHER_2', 'R3'];
 const TERMINAL = ['COMPLETE', 'FAILED', 'STOPPED'];
-const HAUNT_CMDS = new Set(['begin', 'start', 'pickThread', 'layThread', 'strike', 'sidestep', 'hitMinotaur', 'revive', 'resume']);
+const VALID_TRACKING_STATES = new Set(['tracking', 'limited', 'lost']);
+const TRACKING_ALLOWED_CMDS = new Set(['allStop', 'cancel', 'trackingState', 'resume']);
+const HOST_PAUSED_ALLOWED_CMDS = new Set(['allStop', 'cancel', 'trackingState']);
+const HAUNT_CMDS = new Set(['begin', 'start', 'pickThread', 'layThread', 'strike', 'sidestep', 'hitMinotaur', 'revive', 'resume', 'trackingState']);
 
 // Attack consumers + strike boundary. One object so Ian can tune it in one place.
 // Tags: LOCKED = user lock, DRAFT = source number not locked, OPEN = no source number.
@@ -86,14 +90,24 @@ function createHaunt(options = {}) {
     if (!layout) throw new TypeError(`unknown room ${opts.roomId}`);
     const seed = (Number.isInteger(opts.seed) ? opts.seed : 0) >>> 0;
     const startAt = Number.isInteger(opts.startAt) ? opts.startAt : 0;
+    const trackingImmunityDelayMs = Number.isFinite(opts.trackingImmunityDelayMs) && opts.trackingImmunityDelayMs >= 0
+      ? opts.trackingImmunityDelayMs
+      : TRACKING_IMMUNITY_DELAY_MS;
+    const pauseOnHostDisconnect = opts.pauseOnHostDisconnect !== false;
+    const savedOpts = { roomId: opts.roomId, seed, startAt };
+    if (opts.positions && typeof opts.positions === 'object') savedOpts.positions = clone(opts.positions);
+    const positions = opts.positions && typeof opts.positions === 'object'
+      ? Object.assign(brainLib.positionsFromLayout(layout), clone(opts.positions))
+      : brainLib.positionsFromLayout(layout);
     const st = {
-      opts: { roomId: opts.roomId, seed, startAt }, layout,
-      graph: fixture.config().graph, positions: brainLib.positionsFromLayout(layout),
+      opts: savedOpts, layout,
+      graph: fixture.config().graph, positions,
       real: startAt, lastReal: startAt, vt: 0, host: null, players: new Map(),
       camp: null, preStopCamp: null, tr: null, falseIds: [], found: [], delivered: [], falseLays: 0,
       thread: { nodeId: THREAD_NODE, carriedBy: null, laid: false, channel: null },
       fell: null, fells: 0, hitWindow: [], revives: [], breatherElapsed: 0, wavePassAt: null,
-      stopped: false, log: [], engSeq: 0, cmdN: 0, cur: null, savedBrain: null, eng: null, rep: null,
+      stopped: false, hostPaused: false, pauseOnHostDisconnect, trackingImmunityDelayMs,
+      log: [], engSeq: 0, cmdN: 0, cur: null, savedBrain: null, eng: null, rep: null,
       attacks: [], atkN: 0, cnodes: {}, nextCreatureAt: 0, chargeReadyAt: 0, strikeAt: {}, seen: new Map(),
     };
     // lane = [creature node, target node]: both placed in the layout and joined by real graph adjacency within reach
@@ -176,6 +190,10 @@ function createHaunt(options = {}) {
   function damage(pid, amount, source) {
     const p = player(pid);
     if (!p || p.downed || !isPlay(S) || !Number.isInteger(amount) || amount <= 0) return false;
+    if (p.trackingImmune) {
+      log('damage-blocked-tracking-loss', { playerId: pid, amount, source });
+      return false;
+    }
     p.hp = Math.max(0, p.hp - amount);
     log('damage', { playerId: pid, amount, hp: p.hp, source });
     if (p.hp === 0) goDown(p, source);
@@ -399,19 +417,67 @@ function createHaunt(options = {}) {
     }
   }
 
-  // ------------------------------------------------------------ clock
-  function advanceTo(real) {
-    if (!Number.isFinite(real) || real < S.lastReal) return false;
-    const dt = real - S.lastReal;
-    S.lastReal = real; S.real = real;
-    if (S.stopped || !S.camp || dt === 0) return true;
-    const ph = S.camp.phase;
-    if (ph === 'BREATHER_1' || ph === 'BREATHER_2') {
-      S.breatherElapsed += dt;
-      if (S.breatherElapsed >= BREATHER_MS) endBreather();
-      return true;
+  function cancelPlayerChannels(pid, reason) {
+    const ch = S.eng._state.channels.get(pid);
+    if (ch) {
+      S.eng.dispatch(pid, { type: 'cancel', commandId: `tl-${++S.cmdN}`, stopGeneration: S.eng._state.stopGeneration, channelId: ch.id }, S.vt);
     }
-    if (!PLAY.includes(ph)) return true;
+    if (S.thread.channel && S.thread.channel.playerId === pid) {
+      S.thread.channel = null;
+      log('thread-cancelled', { playerId: pid, reason });
+    }
+    const before = S.revives.length;
+    S.revives = S.revives.filter((r) => r.reviverId !== pid);
+    if (S.revives.length !== before) log('revive-cancelled', { reviverId: pid, reason });
+  }
+  function activateDueTrackingImmunities() {
+    for (const p of playersSorted()) {
+      if (p.trackingState !== 'tracking' && !p.trackingImmune && p.trackingLostAtVt !== null && S.vt - p.trackingLostAtVt >= S.trackingImmunityDelayMs) {
+        p.trackingImmune = true;
+        S.cur.ignorePlayer(p.id);
+        for (const a of S.attacks.slice()) {
+          if (a.targetId === p.id) dropAttack(a, 'target-tracking-immune');
+        }
+        log('tracking-immunity-active', { playerId: p.id, state: p.trackingState, delayMs: S.trackingImmunityDelayMs });
+      }
+    }
+  }
+  function applyTrackingState(p, state) {
+    if (!VALID_TRACKING_STATES.has(state)) return fail('INVALID_TRACKING_STATE', `invalid tracking state ${String(state)}`);
+    if (state === 'tracking') {
+      const wasLost = p.trackingState !== 'tracking';
+      p.trackingState = 'tracking';
+      p.trackingLostAtVt = null;
+      p.trackingImmune = false;
+      S.cur.unignorePlayer(p.id);
+      if (wasLost) log('tracking-recovered', { playerId: p.id });
+      return ok({ state: 'tracking', trackingImmune: false });
+    }
+    const wasTracking = p.trackingState === 'tracking';
+    p.trackingState = state;
+    if (wasTracking) {
+      p.trackingLostAtVt = S.vt;
+      cancelPlayerChannels(p.id, 'tracking-lost');
+      log('tracking-lost', { playerId: p.id, state, immunityDelayMs: S.trackingImmunityDelayMs });
+      if (S.trackingImmunityDelayMs === 0) {
+        p.trackingImmune = true;
+        S.cur.ignorePlayer(p.id);
+        for (const a of S.attacks.slice()) {
+          if (a.targetId === p.id) dropAttack(a, 'target-tracking-immune');
+        }
+        log('tracking-immunity-active', { playerId: p.id, state, delayMs: 0 });
+      }
+    }
+    return ok({ state: p.trackingState, trackingImmune: p.trackingImmune });
+  }
+  function setTrackingState(pid, state, real) {
+    if (Number.isFinite(real)) advanceTo(real);
+    const p = player(pid);
+    if (!p) return fail('UNKNOWN_PLAYER', `unknown player ${pid}`);
+    return applyTrackingState(p, state);
+  }
+  // ------------------------------------------------------------ clock
+  function advancePlayStep(dt) {
     S.vt += dt;
     for (const p of S.players.values()) if (!p.connected && !p.downed) p.goneMs = (p.goneMs || 0) + dt;
     S.eng.advanceTo(S.vt);
@@ -422,8 +488,36 @@ function createHaunt(options = {}) {
     completeChannels();
     if (phase() === 'R2') waveLogic();
     attackLogic();
+    activateDueTrackingImmunities();
     checkProgress();
     checkLose();
+  }
+  function advanceTo(real) {
+    if (!Number.isFinite(real) || real < S.lastReal) return false;
+    const totalDt = real - S.lastReal;
+    S.lastReal = real; S.real = real;
+    if (S.stopped || S.hostPaused || !S.camp || totalDt === 0) return true;
+    const ph = S.camp.phase;
+    if (ph === 'BREATHER_1' || ph === 'BREATHER_2') {
+      S.breatherElapsed += totalDt;
+      if (S.breatherElapsed >= BREATHER_MS) endBreather();
+      return true;
+    }
+    if (!PLAY.includes(ph)) return true;
+    let remaining = totalDt;
+    while (remaining > 0 && !S.stopped && !S.hostPaused && PLAY.includes(phase())) {
+      const targetVt = S.vt + remaining;
+      let nextDue = Infinity;
+      for (const p of S.players.values()) {
+        if (p.trackingState !== 'tracking' && !p.trackingImmune && p.trackingLostAtVt !== null) {
+          const due = p.trackingLostAtVt + S.trackingImmunityDelayMs;
+          if (due > S.vt && due < targetVt && due < nextDue) nextDue = due;
+        }
+      }
+      const stepDt = nextDue < targetVt ? nextDue - S.vt : remaining;
+      advancePlayStep(stepDt);
+      remaining -= stepDt;
+    }
     return true;
   }
 
@@ -435,7 +529,9 @@ function createHaunt(options = {}) {
     if (!p) return fail('UNKNOWN_PLAYER', `unknown player ${pid}`);
     if (!p.connected) return fail('NOT_CONNECTED', 'player is not connected');
     if (cmd.stopGeneration !== S.eng._state.stopGeneration) return fail('STALE_GENERATION', 'command belongs to an older stop generation');
-    if (S.stopped && cmd.type !== 'resume') return fail('STOPPED', 'the session is latched STOPPED');
+    if (S.hostPaused && !HOST_PAUSED_ALLOWED_CMDS.has(cmd.type)) return fail('HOST_PAUSED', 'match is paused until the host reconnects');
+    if (S.stopped && cmd.type !== 'resume' && cmd.type !== 'trackingState') return fail('STOPPED', 'the session is latched STOPPED');
+    if (p.trackingState !== 'tracking' && !TRACKING_ALLOWED_CMDS.has(cmd.type)) return fail('TRACKING_LOST', 'AR tracking lost; outgoing actions paused');
     return null;
   }
   function hops(a, b) { // BFS over allowed nodes: real graph distance (Infinity if unreachable)
@@ -574,6 +670,9 @@ function createHaunt(options = {}) {
         log('minotaur-hit', { playerId: pid, amount: cmd.amount });
         return ok();
       }
+      case 'trackingState': {
+        return applyTrackingState(p, cmd.state);
+      }
       case 'revive': {
         const d = needUp(); if (d) return d;
         const target = player(cmd.targetId);
@@ -606,6 +705,12 @@ function createHaunt(options = {}) {
     } else {
       const p = player(pid);
       const t = cmd.type;
+      if (p && S.hostPaused && !HOST_PAUSED_ALLOWED_CMDS.has(t)) {
+        return fail('HOST_PAUSED', 'match is paused until the host reconnects');
+      }
+      if (p && !S.stopped && p.trackingState !== 'tracking' && !TRACKING_ALLOWED_CMDS.has(t)) {
+        return fail('TRACKING_LOST', 'AR tracking lost; outgoing actions paused');
+      }
       if (p && ['move', 'pickup', 'deliver'].includes(t) && !S.stopped) {
         if (p.downed) return fail('PLAYER_DOWNED', 'you are down');
         if (ph === 'LOBBY') return fail('NOT_STARTED', 'the host has not begun the haunt');
@@ -640,7 +745,17 @@ function createHaunt(options = {}) {
     const id = String((input && input.id) || '').trim();
     const added = S.eng.addPlayer({ id, name: input && input.name, nodeId: 'hall' });
     if (!added.ok) return added;
-    S.players.set(id, { id, hp: PLAYER_HP, downed: false, downedBy: null, connected: true, goneMs: 0 });
+    S.players.set(id, {
+      id,
+      hp: PLAYER_HP,
+      downed: false,
+      downedBy: null,
+      connected: true,
+      goneMs: 0,
+      trackingState: 'tracking',
+      trackingLostAtVt: null,
+      trackingImmune: false,
+    });
     if (!S.host) S.host = id;
     return added;
   }
@@ -650,11 +765,27 @@ function createHaunt(options = {}) {
     const p = player(pid);
     if (!p) return fail('UNKNOWN_PLAYER', `unknown player ${pid}`);
     p.connected = !!connected;
-    if (connected) p.goneMs = 0;
+    if (connected) {
+      p.goneMs = 0;
+      p.trackingState = 'tracking';
+      p.trackingLostAtVt = null;
+      p.trackingImmune = false;
+      S.cur.unignorePlayer(pid);
+      if (pid === S.host && S.hostPaused) {
+        S.hostPaused = false;
+        log('host-resumed', { playerId: pid });
+      }
+    }
     const res = S.eng.setConnected(pid, engConnected(p));
     if (!connected) { // a stripped bearer loses the thread and any haunt-owned hold
       if (S.thread.carriedBy === pid) { S.thread.carriedBy = null; S.thread.nodeId = nodeOf(pid); }
-      validateChannels();
+      if (pid === S.host && S.pauseOnHostDisconnect && S.camp && !TERMINAL.includes(S.camp.phase) && !S.stopped && !S.hostPaused) {
+        S.hostPaused = true;
+        cancelChannels('host-disconnected');
+        log('host-paused', { playerId: pid });
+      } else {
+        validateChannels();
+      }
     }
     log(connected ? 'reconnected' : 'disconnected', { playerId: pid });
     process();
@@ -669,10 +800,25 @@ function createHaunt(options = {}) {
     snap.round = Object.assign(snap.round, {
       id: 'HAUNT', state: ph, deliveries: delivered, target: TRIBUTES_TO_WIN, complete: TERMINAL.includes(ph) && ph !== 'STOPPED',
     });
-    for (const sp of snap.players) { const hp = player(sp.id); sp.connected = hp.connected; sp.hp = hp.hp; sp.downed = hp.downed; }
-    if (snap.you && me) { snap.you.hp = me.hp; snap.you.downed = me.downed; snap.you.connected = me.connected; }
+    for (const sp of snap.players) {
+      const hp = player(sp.id);
+      sp.connected = hp.connected;
+      sp.hp = hp.hp;
+      sp.downed = hp.downed;
+      sp.trackingState = hp.trackingState;
+      sp.trackingImmune = hp.trackingImmune;
+    }
+    if (snap.you && me) {
+      snap.you.hp = me.hp;
+      snap.you.downed = me.downed;
+      snap.you.connected = me.connected;
+      snap.you.trackingState = me.trackingState;
+      snap.you.trackingImmune = me.trackingImmune;
+    }
     snap.haunt = {
       phase: ph,
+      hostPaused: S.hostPaused,
+      pauseReason: S.hostPaused ? 'host-disconnected' : null,
       tributesDelivered: delivered,
       tributesTarget: TRIBUTES_TO_WIN,
       tributesRemaining: Math.max(0, TRIBUTES_TO_WIN - delivered),
@@ -697,7 +843,8 @@ function createHaunt(options = {}) {
       players: Array.from(S.players.values()), camp: S.camp, preStopCamp: S.preStopCamp, tr: S.tr,
       falseIds: S.falseIds, found: S.found, delivered: S.delivered, falseLays: S.falseLays, thread: S.thread,
       fell: S.fell, fells: S.fells, hitWindow: S.hitWindow, revives: S.revives, breatherElapsed: S.breatherElapsed,
-      wavePassAt: S.wavePassAt, stopped: S.stopped, log: S.log, cmdN: S.cmdN,
+      wavePassAt: S.wavePassAt, stopped: S.stopped, hostPaused: S.hostPaused,
+      trackingImmunityDelayMs: S.trackingImmunityDelayMs, log: S.log, cmdN: S.cmdN,
       attacks: S.attacks, atkN: S.atkN, cnodes: S.cnodes, nextCreatureAt: S.nextCreatureAt, chargeReadyAt: S.chargeReadyAt, strikeAt: S.strikeAt, seen: Array.from(S.seen),
       brain: S.cur.toJSON(), savedBrain: S.savedBrain,
       engine: {
@@ -713,11 +860,19 @@ function createHaunt(options = {}) {
     const c = clone(typeof cp === 'string' ? JSON.parse(cp) : cp);
     S = build(c.opts);
     S.real = c.real; S.lastReal = c.lastReal; S.vt = c.vt; S.host = c.host;
-    S.players = new Map(c.players.map((p) => [p.id, p]));
+    S.players = new Map(c.players.map((p) => [p.id, Object.assign({}, p, {
+      trackingState: p.trackingState || 'tracking',
+      trackingLostAtVt: p.trackingLostAtVt ?? null,
+      trackingImmune: Boolean(p.trackingImmune),
+    })]));
     S.camp = c.camp ? CAMP.restoreCampaign(c.camp) : null;
     S.preStopCamp = c.preStopCamp ? CAMP.restoreCampaign(c.preStopCamp) : null;
     S.tr = c.tr;
     for (const k of ['falseIds', 'found', 'delivered', 'falseLays', 'thread', 'fell', 'fells', 'hitWindow', 'revives', 'breatherElapsed', 'wavePassAt', 'stopped', 'log', 'cmdN', 'savedBrain', 'attacks', 'atkN', 'cnodes', 'nextCreatureAt', 'chargeReadyAt', 'strikeAt']) S[k] = c[k];
+    S.hostPaused = Boolean(c.hostPaused);
+    if (Number.isFinite(c.trackingImmunityDelayMs) && c.trackingImmunityDelayMs >= 0) {
+      S.trackingImmunityDelayMs = c.trackingImmunityDelayMs;
+    }
     S.seen = new Map(c.seen || []);
     // brain continuity from toJSON; engine state overlaid (the engine has no serializer of its own)
     S.eng.advanceTo(S.vt);
@@ -735,11 +890,13 @@ function createHaunt(options = {}) {
 
   S = build(options);
   const api = {
-    addPlayer, setConnected, dispatch, advanceTo, getSnapshot, checkpoint,
+    addPlayer, setConnected, setTrackingState, dispatch, advanceTo, getSnapshot, checkpoint,
     restore: (cp) => restore(cp),
     reset: (opts) => { S = build(Object.assign({}, S.opts, opts || {})); return api; },
     getPhase: phase, getLog: () => clone(S.log), getNow: () => S.vt,
     getBrain: () => S.cur, getCampaign: () => clone(S.camp), getTribute: () => clone(S.tr),
+    isHostPaused: () => S.hostPaused,
+    setPositions: (pos) => { if (pos && typeof pos === 'object') Object.assign(S.positions, clone(pos)); },
     // test/Director only: which offerings are false (never in a snapshot)
     _secret: () => ({ falseIds: S.falseIds.slice() }),
     get engine() { return S.eng; },
@@ -752,6 +909,6 @@ function createHaunt(options = {}) {
 module.exports = {
   createHaunt, DEFINITION_ID,
   FELL_DOWN_MS, FELL_DAMAGE, FELL_WINDOW_MS, R1_CLEAR_DELIVERIES, R2_WAVES, BREATHER_MS, FALSE_OFFERINGS, TRIBUTES_TO_WIN,
-  PREP_FOUND_MIN, DISCONNECT_GRACE_MS, PLAYER_HP, REVIVE_MS, REVIVE_HP, THREAD_NODE, EXIT_NODE, THREAD_LAY_MS, WAVE_PASS_AFTER_MS,
+  PREP_FOUND_MIN, DISCONNECT_GRACE_MS, TRACKING_IMMUNITY_DELAY_MS, PLAYER_HP, REVIVE_MS, REVIVE_HP, THREAD_NODE, EXIT_NODE, THREAD_LAY_MS, WAVE_PASS_AFTER_MS,
   HIT_RANGE_HOPS, R2_STUN_MS, MAX_PLAYERS, BREATHER_FULL_HEAL, OFFERINGS, ATTACK_CONFIG,
 };

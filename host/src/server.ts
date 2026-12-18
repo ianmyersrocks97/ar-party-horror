@@ -3,7 +3,7 @@ import os from "node:os";
 import express, { Request } from "express";
 import QRCode from "qrcode";
 import { Server } from "socket.io";
-import { registerSocketHandlers, addPartyStopListener } from "./socket.js";
+import { registerSocketHandlers, addPartyStopListener, triggerPartyAllStop } from "./socket.js";
 import { safeParse, CreateRoomRequestSchema } from "./events.js";
 import { closeDatabase, backupDatabase, getDatabasePath } from "./database.js";
 import { getParty, createParty } from "./rooms.js";
@@ -13,12 +13,15 @@ import { mkdirSync, existsSync, statSync } from "fs";
 import { join, dirname, resolve } from "path";
 import { fileURLToPath } from "url";
 import { MapRunnerImpl, MapRunner } from "./map-runner.js";
+import { registerUnifiedHaunt } from "./unified-haunt.js";
+import { createLanDiscoveryBeacon, type LanDiscoveryBeacon } from "./lan-discovery.js";
 
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 const HOST = process.env.HOST || "0.0.0.0";
 
 const app = express();
 app.use('/api/captures/:setId/map-jobs/:jobId/tracking/:trackerId/localize',express.json({limit:'1500kb'}));
+app.use('/api/rooms', express.json({ limit: '2mb' }));
 app.use(express.json());
 
 const httpServer = createServer(app);
@@ -131,10 +134,40 @@ function originCallback(req: Request) {
 registerDesktopRoutes(app, io, captureStore, originCallback, mapRunner ?? undefined, appRoot,
   reconEnv.valid ? { backend: 'mapanything-apache', maxFrames: reconEnv.maxFrames!, pipeline: reconEnv.pipeline } : undefined);
 
-// Register party stop listener to cancel map jobs
+// Register party stop listener to cancel map jobs & latch unified haunt ALL-STOP
+let inUnifiedStop = false;
+const unifiedHaunt = registerUnifiedHaunt(app, io, {
+  appRoot,
+  roomId: process.env.HAUNT_ROOM || 'minotaur-room-a',
+  seed: Number.parseInt(process.env.HAUNT_SEED || '1', 10) || 1,
+  onAllStop: ({ triggeredBy, reason }) => {
+    if (inUnifiedStop) return;
+    inUnifiedStop = true;
+    try {
+      if (mapRunner) {
+        const party = getParty(triggeredBy as any);
+        if (party) mapRunner.cancelParty(party.id);
+      }
+      if (process.env.HAUNT_PARTY_ID) {
+        triggerPartyAllStop(io, process.env.HAUNT_PARTY_ID as any, triggeredBy as any, reason);
+      }
+    } finally {
+      inUnifiedStop = false;
+    }
+  },
+});
+
 removePartyStopListener = addPartyStopListener((partyId: string) => {
   if (mapRunner) {
     mapRunner.cancelParty(partyId);
+  }
+  if (!inUnifiedStop) {
+    inUnifiedStop = true;
+    try {
+      unifiedHaunt.triggerUnifiedAllStop(partyId, 'party-all-stop', { propagate: false });
+    } finally {
+      inUnifiedStop = false;
+    }
   }
 });
 
@@ -254,19 +287,44 @@ app.post("/party/create", async (req, res) => {
 // Register socket handlers using shared default rooms instance
 registerSocketHandlers(io);
 
+let lanBeacon: LanDiscoveryBeacon | null = null;
 httpServer.listen(PORT, HOST, () => {
   const localIP = getLocalIP();
-  console.log(`[AR Party Horror] Host server listening on ${HOST}:${PORT}`);
-  console.log(`[AR Party Horror] LAN IP: ${localIP}:${PORT}`);
+  const address = httpServer.address();
+  const listeningPort = address && typeof address === 'object' ? address.port : PORT;
+  if (process.env.HAUNT_DISABLE_DISCOVERY !== '1') {
+    lanBeacon = createLanDiscoveryBeacon({
+      httpPort: listeningPort,
+      lanIp: localIP,
+      getMetadata: () => {
+        const pkg = unifiedHaunt.getRoomPackage();
+        return {
+          roomId: pkg.roomId,
+          frameId: pkg.frameId,
+          mapRevision: pkg.mapRevision,
+          phase: unifiedHaunt.haunt.getPhase(),
+        };
+      },
+    });
+    lanBeacon.start().catch(() => {
+      // Discovery beacon is best-effort on restricted networks.
+    });
+  }
+  console.log(`[AR Party Horror] Host server listening on ${HOST}:${listeningPort}`);
+  console.log(`[AR Party Horror] LAN IP: ${localIP}:${listeningPort}`);
   console.log(`[AR Party Horror] Socket.IO ready`);
   console.log(`[AR Party Horror] LAN-only mode - no cloud dependencies`);
-  console.log(`[AR Party Horror] QR endpoint: http://${localIP}:${PORT}/party/<CODE>/qr`);
-  console.log(`[AR Party Horror] Create party: POST http://${localIP}:${PORT}/party/create`);
+  console.log(`[AR Party Horror] QR endpoint: http://${localIP}:${listeningPort}/party/<CODE>/qr`);
+  console.log(`[AR Party Horror] Create party: POST http://${localIP}:${listeningPort}/party/create`);
 });
 
 async function shutdown(): Promise<void> {
   console.log("\n[AR Party Horror] Shutting down...");
   
+  unifiedHaunt.close();
+  if (lanBeacon) {
+    await lanBeacon.stop();
+  }
   if (mapRunner) {
     mapRunner.close();
   }
@@ -304,4 +362,4 @@ process.on("unhandledRejection", (reason) => {
   console.error("[AR Party Horror] Unhandled rejection:", reason);
 });
 
-export { io, httpServer, app };
+export { io, httpServer, app, unifiedHaunt };

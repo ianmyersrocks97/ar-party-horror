@@ -3,8 +3,8 @@ import { PlayerId, Player, Anchor, AnchorMap, PrivateView as PrivateViewType, Pu
 export type PrivateView = PrivateViewType;
 export type { PublicPlayer };
 
-export function stripPrivateFields(player: Player): Omit<Player, "token" | "frontCameraOptIn"> {
-  const { token, frontCameraOptIn, ...rest } = player;
+export function stripPrivateFields(player: Player): Omit<Player, "token" | "frontCameraOptIn" | "disconnectedAt"> {
+  const { token, frontCameraOptIn, disconnectedAt, ...rest } = player;
   return rest;
 }
 
@@ -35,7 +35,7 @@ export function filterAnchorMapForPlayer(anchorMap: AnchorMap | null, playerId: 
   return anchorMap.anchors;
 }
 
-export function createRoomStateSnapshot(room: { players: Player[]; phase: string; anchorMapVersion: number; id: string; hostId: string; createdAt: number; hostKind?: string }): unknown {
+export function createRoomStateSnapshot(room: { players: Player[]; phase: string; anchorMapVersion: number; id: string; hostId: string; createdAt: number; hostKind?: string; hostPaused?: boolean }): unknown {
   return {
     id: room.id,
     hostId: room.hostId,
@@ -44,5 +44,6 @@ export function createRoomStateSnapshot(room: { players: Player[]; phase: string
     createdAt: room.createdAt,
     anchorMapVersion: room.anchorMapVersion,
     ...(room.hostKind ? { hostKind: room.hostKind } : {}),
+    ...(room.hostPaused !== undefined ? { hostPaused: room.hostPaused } : {}),
   };
 }

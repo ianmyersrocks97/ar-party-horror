@@ -24,12 +24,21 @@ import type { PublicRoom } from "./events.js";
 
 export type { Room } from "./events.js";
 
+export const DEFAULT_SEAT_RESERVATION_TTL_MS = 10 * 60 * 1000;
+
+export interface CreateRoomsOptions {
+  seatReservationTtlMs?: number;
+  now?: () => number;
+}
+
 export interface RoomsAPI {
   createParty: (hostName: string, frontCameraOptIn: boolean) => CreateRoomResponse;
   createDesktopParty: (hostName: string) => { ok: boolean; partyId?: string; controllerId?: string; controllerToken?: string; room?: Room; error?: string };
   authenticateDesktopController: (partyId: string, token: string) => string | null;
   joinParty: (request: JoinRequest) => JoinResponse;
-  reconnectParty: (request: ReconnectRequest) => ReconnectResponse;
+  reconnectParty: (request: ReconnectRequest, now?: number) => ReconnectResponse;
+  markPlayerDisconnected: (partyId: PartyId, playerId: PlayerId, now?: number) => { ok: boolean; reservedUntil?: number; hostPaused?: boolean };
+  pruneExpiredSeats: (partyId: PartyId, now?: number) => PlayerId[];
   setPlayerReady: (partyId: PartyId, playerId: PlayerId, token: PlayerToken, ready: boolean) => ReadyResponse;
   leaveParty: (partyId: PartyId, playerId: PlayerId, token: PlayerToken) => boolean;
   getParty: (partyId: PartyId) => Room | undefined;
@@ -53,11 +62,16 @@ export interface RoomsAPI {
   logAnchorMapUpdate: (roomId: string, anchors: unknown[], version: number) => { hash: string; timestamp: number; seq: number };
 }
 
-function createRooms(db: DatabaseAPI): RoomsAPI {
+function createRooms(db: DatabaseAPI, options: CreateRoomsOptions = {}): RoomsAPI {
   const rooms = new Map<string, Room>();
   const playerTokens = new Map<string, PlayerToken>();
   const tokenToPlayer = new Map<PlayerToken, PlayerId>();
   const playerReadyStates = new Map<PlayerId, boolean>();
+  const seatReservationTtlMs =
+    typeof options.seatReservationTtlMs === "number" && Number.isFinite(options.seatReservationTtlMs) && options.seatReservationTtlMs >= 0
+      ? options.seatReservationTtlMs
+      : DEFAULT_SEAT_RESERVATION_TTL_MS;
+  const clock = options.now ?? Date.now;
 
   function generatePartyId(): PartyId {
     const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -136,6 +150,7 @@ function createRooms(db: DatabaseAPI): RoomsAPI {
       joinedAt: now,
       frontCameraOptIn,
       token: hostToken,
+      connected: true,
     };
 
     const room: Room = {
@@ -216,6 +231,7 @@ function createRooms(db: DatabaseAPI): RoomsAPI {
       joinedAt: now,
       frontCameraOptIn: request.frontCameraOptIn,
       token,
+      connected: true,
     };
 
     room.players.push(newPlayer);
@@ -226,7 +242,56 @@ function createRooms(db: DatabaseAPI): RoomsAPI {
     return { ok: true, playerId, token, room: publicRoom };
   }
 
-  function reconnectParty(request: ReconnectRequest): ReconnectResponse {
+  function pruneExpiredSeats(partyId: PartyId, now: number = clock()): PlayerId[] {
+    const room = rooms.get(partyId);
+    if (!room) return [];
+    const expired: PlayerId[] = [];
+    for (let i = room.players.length - 1; i >= 0; i -= 1) {
+      const p = room.players[i]!;
+      if (p.connected === false && typeof p.disconnectedAt === "number" && now - p.disconnectedAt > seatReservationTtlMs) {
+        room.players.splice(i, 1);
+        db.removePlayer(p.id);
+        revokeToken(p.id);
+        playerReadyStates.delete(p.id);
+        expired.push(p.id);
+      }
+    }
+    if (expired.length > 0) {
+      if (room.players.length === 0 && room.hostKind !== "desktop") {
+        rooms.delete(partyId);
+      } else {
+        rooms.set(partyId, room);
+      }
+    }
+    return expired;
+  }
+
+  function markPlayerDisconnected(
+    partyId: PartyId,
+    playerId: PlayerId,
+    now: number = clock(),
+  ): { ok: boolean; reservedUntil?: number; hostPaused?: boolean } {
+    const room = rooms.get(partyId);
+    if (!room) return { ok: false };
+    const player = room.players.find((p: Player) => p.id === playerId);
+    if (!player) return { ok: false };
+    player.connected = false;
+    player.disconnectedAt = now;
+    let hostPaused = false;
+    if (player.isHost && room.hostKind !== "desktop" && room.phase !== "ended") {
+      room.hostPaused = true;
+      hostPaused = true;
+    }
+    rooms.set(partyId, room);
+    return {
+      ok: true,
+      reservedUntil: now + seatReservationTtlMs,
+      hostPaused,
+    };
+  }
+
+  function reconnectParty(request: ReconnectRequest, now: number = clock()): ReconnectResponse {
+    pruneExpiredSeats(request.partyId, now);
     const room = rooms.get(request.partyId);
     if (!room) {
       return { ok: false, error: "Party not found" };
@@ -242,10 +307,19 @@ function createRooms(db: DatabaseAPI): RoomsAPI {
       return { ok: false, error: "Player not in party" };
     }
 
+    player.connected = true;
+    delete player.disconnectedAt;
+    let hostResumed = false;
+    if (player.isHost && room.hostPaused) {
+      room.hostPaused = false;
+      hostResumed = true;
+    }
+    rooms.set(request.partyId, room);
+
     const privateView = createPrivateView(room, playerId);
     const publicRoom: PublicRoom = { ...room, players: room.players.map(stripPrivateFields) };
 
-    return { ok: true, playerId, room: publicRoom, privateView };
+    return { ok: true, playerId, room: publicRoom, privateView, ...(hostResumed ? { hostResumed: true } : {}) };
   }
 
   function setPlayerReady(partyId: PartyId, playerId: PlayerId, token: PlayerToken, ready: boolean): ReadyResponse {
@@ -418,6 +492,8 @@ function createRooms(db: DatabaseAPI): RoomsAPI {
     authenticateDesktopController,
     joinParty,
     reconnectParty,
+    markPlayerDisconnected,
+    pruneExpiredSeats,
     setPlayerReady,
     leaveParty,
     getParty,
@@ -450,6 +526,8 @@ export const createDesktopParty = defaultRooms.createDesktopParty;
 export const authenticateDesktopController = defaultRooms.authenticateDesktopController;
 export const joinParty = defaultRooms.joinParty;
 export const reconnectParty = defaultRooms.reconnectParty;
+export const markPlayerDisconnected = defaultRooms.markPlayerDisconnected;
+export const pruneExpiredSeats = defaultRooms.pruneExpiredSeats;
 export const setPlayerReady = defaultRooms.setPlayerReady;
 export const leaveParty = defaultRooms.leaveParty;
 export const getParty = defaultRooms.getParty;

@@ -16,10 +16,12 @@ export const PlayerSchema = z.object({
   joinedAt: z.number(),
   frontCameraOptIn: z.boolean().default(false),
   token: PlayerTokenSchema.optional(),
+  connected: z.boolean().optional(),
+  disconnectedAt: z.number().optional(),
 });
 export type Player = z.infer<typeof PlayerSchema>;
 
-export const PublicPlayerSchema = PlayerSchema.omit({ token: true, frontCameraOptIn: true });
+export const PublicPlayerSchema = PlayerSchema.omit({ token: true, frontCameraOptIn: true, disconnectedAt: true });
 export type PublicPlayer = z.infer<typeof PublicPlayerSchema>;
 
 export const AnchorSchema = z.object({
@@ -66,6 +68,7 @@ export const RoomSchema = z.object({
   anchorMapVersion: z.number().default(0),
   anchorMap: AnchorMapSchema.optional(),
   hostKind: z.literal('desktop').optional(),
+  hostPaused: z.boolean().optional(),
 });
 export type Room = z.infer<typeof RoomSchema>;
 
@@ -78,6 +81,7 @@ export const PublicRoomSchema = z.object({
   anchorMapVersion: z.number().default(0),
   anchorMap: AnchorMapSchema.optional(),
   hostKind: z.literal('desktop').optional(),
+  hostPaused: z.boolean().optional(),
 });
 export type PublicRoom = z.infer<typeof PublicRoomSchema>;
 
@@ -138,6 +142,7 @@ export const ReconnectResponseSchema = z.object({
   playerId: PlayerIdSchema.optional(),
   room: PublicRoomSchema.optional(),
   privateView: z.unknown().optional(),
+  hostResumed: z.boolean().optional(),
   error: z.string().optional(),
 });
 export type ReconnectResponse = z.infer<typeof ReconnectResponseSchema>;

@@ -40,6 +40,7 @@ export interface SocketHandlersDeps {
 const playerSockets = new Map<PlayerId, PlayerSocketEntry>();
 const partyActors = new Map<PartyId, PartyActorEntry>();
 const partyStopListeners = new Set<(partyId: string) => void>();
+const supersededSockets = new WeakSet<AnySocket>();
 
 function createSocketHandlers(deps: SocketHandlersDeps) {
   const { rooms } = deps;
@@ -232,12 +233,33 @@ function createSocketHandlers(deps: SocketHandlersDeps) {
         currentPartyId = result.data.partyId;
         currentGeneration = (partyActors.get(currentPartyId)?.generation || 0) + 1;
 
+        const existing = playerSockets.get(currentPlayerId);
+        if (existing && existing.socket !== socket) {
+          supersededSockets.add(existing.socket);
+          existing.socket.disconnect(true);
+        }
+
         playerSockets.set(currentPlayerId, { socket, generation: currentGeneration });
         socket.join(`room:${currentPartyId}`);
 
         getOrCreatePartyActor(currentPartyId);
 
         socket.emit("reconnected", response);
+        emitPrivateView(io, currentPartyId, currentPlayerId);
+        io.to(`room:${currentPartyId}`).emit("playerReconnected", {
+          playerId: currentPlayerId,
+          isHost: rooms.isHost(currentPartyId, currentPlayerId),
+          timestamp: Date.now(),
+        });
+        if (response.hostResumed) {
+          emitToParty(io, currentPartyId, "hostResumed", {
+            partyId: currentPartyId,
+            hostId: currentPlayerId,
+            paused: false,
+            timestamp: Date.now(),
+          });
+        }
+        broadcastRoomState(io, currentPartyId);
         rooms.logPlayerJoin(currentPartyId, currentPlayerId, "reconnect", false);
       });
 
@@ -402,15 +424,29 @@ function createSocketHandlers(deps: SocketHandlersDeps) {
       });
 
       socket.on("disconnect", () => {
+        if (supersededSockets.has(socket)) return;
         if (currentPartyId && currentPlayerId) {
-          const token = rooms.getPlayerToken(currentPlayerId);
-          if (token) {
-            rooms.leaveParty(currentPartyId, currentPlayerId, token);
-          }
+          const existing = playerSockets.get(currentPlayerId);
+          if (existing && existing.socket !== socket) return;
+          const result = rooms.markPlayerDisconnected(currentPartyId, currentPlayerId);
           playerSockets.delete(currentPlayerId);
-          io.to(`room:${currentPartyId}`).emit("playerLeft", { playerId: currentPlayerId });
+          if (result.ok) {
+            io.to(`room:${currentPartyId}`).emit("playerDisconnected", {
+              playerId: currentPlayerId,
+              reservedUntil: result.reservedUntil,
+              isHost: rooms.isHost(currentPartyId, currentPlayerId),
+            });
+            if (result.hostPaused) {
+              emitToParty(io, currentPartyId, "hostPaused", {
+                partyId: currentPartyId,
+                hostId: currentPlayerId,
+                paused: true,
+                reason: "host-disconnected",
+                timestamp: Date.now(),
+              });
+            }
+          }
           broadcastRoomState(io, currentPartyId);
-          rooms.logPlayerLeave(currentPartyId, currentPlayerId);
         }
       });
     });
