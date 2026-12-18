@@ -11,7 +11,7 @@ import {readRoomAnchors} from './room-anchors.js';
 
 type ResolvedMap={output:string;partyId:string};
 type MapResolver=(req:Request,res:Response,authorize:boolean)=>ResolvedMap|null;
-type Localizer={locate:(sample:Record<string,unknown>)=>Promise<LocalizationResult>;close:()=>void};
+type Localizer={locate:(sample:Record<string,unknown>,playerId?:string)=>Promise<LocalizationResult>;close:()=>void};
 interface Session {id:string;name:string;hash:Buffer;lastSeen:number;lastLocalization:number;localSequence:number;observations:AlignmentObservation[];generation:number;metersPerUnit?:number}
 interface Triggers {version:1;frameId:string;revision:number;triggers:LocationTrigger[]}
 interface Entry {output:string;partyId:string;frameId:string;runtime:RoomLocationRuntime;sessions:Map<string,Session>;localizer:Localizer|null;events:unknown[]}
@@ -19,7 +19,8 @@ const tokenHash=(value:string)=>createHash('sha256').update(value).digest();
 const nameSchema=z.object({name:z.string().trim().min(1).max(40)}).strict();
 const frameSchema=z.object({frameId:z.string().max(100),sequence:z.number().int().nonnegative().safe(),sampledAtMs:z.number().finite(),
   jpegBase64:z.string().min(4).max(1400000).regex(/^[A-Za-z0-9+/]*={0,2}$/),width:z.number().int().min(96).max(960),height:z.number().int().min(96).max(960),
-  intrinsics:z.array(z.number().finite()).length(9),arCameraMatrix:z.array(z.number().finite()).length(16)}).strict();
+  intrinsics:z.array(z.number().finite()).length(9),arCameraMatrix:z.array(z.number().finite()).length(16),
+  sensorRotationDegreesCW:z.union([z.literal(0),z.literal(90),z.literal(180),z.literal(270)]).optional()}).strict();
 const triggerDocument=z.object({version:z.literal(1),frameId:z.string().max(100),revision:z.number().int().nonnegative().safe(),triggers:z.array(LocationTriggerSchema).max(64)}).strict();
 function jsonFile(output:string,name:string,maxBytes=512*1024) {
   const file=realpathSync(join(output,name)),root=realpathSync(output),rel=relative(root,file);
@@ -105,17 +106,18 @@ export function registerRoomLocationRoutes(app:Express,options:{resolveMap:MapRe
       else if(options.python)entry.localizer=new RoomLocalizerProcess(options.python,join(options.appRoot,'reconstruction/localize_room.py'),join(entry.output,'localization-index.npz'));
       else {res.status(503).json({error:'PC visual localization is not configured.'});return;}
     }
-    const generation=session.generation,result=await entry.localizer.locate(sample);
+    const generation=session.generation,result=await entry.localizer.locate(sample,session.id);
     // STOP, pause, a map replacement or a deleted phone revokes an in-flight result.
     const stillCurrent=entryFor(req,res,false);if(!stillCurrent)return;
     if(stillCurrent!==entry||session.generation!==generation||!entry.sessions.has(session.id)||now()-sample.sampledAtMs>10000){res.status(409).json({error:'Tracking changed while locating. Look around again.'});return;}
+    if(result.superseded){res.json({localized:false,status:'superseded',reason:result.reason??'Superseded by a newer camera frame.',serverTimeMs:now()});return;}
     if(!result.localized||result.frameId!==entry.frameId||!isRigidPose(result.worldFromCamera)){res.json({localized:false,status:'unlocalized',reason:result.reason??'Look toward the saved room.',serverTimeMs:now()});return;}
     session.observations=session.observations.filter(o=>time-o.sampledAtMs<30000);
     session.observations.push({worldFromCamera:result.worldFromCamera,arCameraMatrix:sample.arCameraMatrix,sampledAtMs:sample.sampledAtMs});
     session.observations=session.observations.slice(-12);
     const alignment=deriveRoomAlignment(session.observations);
     if(!alignment){res.json({localized:false,status:'calibrating',reason:'Move the phone slowly sideways while looking at the room to establish shared scale.',serverTimeMs:now()});return;}
-    session.metersPerUnit=alignment.metersPerUnit;entry.runtime.align(session.id,alignment.worldFromAr,sample.sampledAtMs);
+    session.metersPerUnit=alignment.metersPerUnit;entry.runtime.align(session.id,alignment.roomFromAr,sample.sampledAtMs);
     const geometry=jsonFile(entry.output,'room/scene-index.json');
     const edits=existsSync(join(entry.output,'room/edits.json'))?jsonFile(entry.output,'room/edits.json',128*1024).objects:{};
     const objectMarkers=(Array.isArray(geometry.objects)?geometry.objects:[]).filter((object:any)=>!edits?.[object.id]?.hidden&&
@@ -124,7 +126,9 @@ export function registerRoomLocationRoutes(app:Express,options:{resolveMap:MapRe
       });
     const savedAnchors=readRoomAnchors(join(entry.output,'room'),entry.frameId);
     const roomMarkers=[...savedAnchors.anchors,...objectMarkers.filter((object:any)=>!savedAnchors.anchors.some(anchor=>anchor.id===object.id))].slice(0,64);
-    res.json({localized:true,status:'tracking',frameId:entry.frameId,anchorsRevision:savedAnchors.revision,worldFromAr:alignment.worldFromAr,metersPerUnit:alignment.metersPerUnit,inliers:result.inliers,
+    res.json({localized:true,status:'tracking',frameId:entry.frameId,anchorsRevision:savedAnchors.revision,worldFromAr:alignment.worldFromAr,
+      arFromUnityRoom:alignment.arFromUnityRoom,roomFromAr:alignment.roomFromAr,quaternion:alignment.quaternion,
+      metersPerUnit:alignment.metersPerUnit,inliers:result.inliers,
       roomMarkers,medianReprojectionPixels:result.medianReprojectionPixels,physicalPhoneQualified:false,serverTimeMs:now()});
   }));
   router.delete('/tracking/:trackerId',route((req,res)=>{const auth=tracker(req,res);if(!auth)return;auth.session.generation++;auth.entry.runtime.remove(auth.session.id);auth.entry.sessions.delete(auth.session.id);if(!auth.entry.sessions.size){auth.entry.localizer?.close();auth.entry.localizer=null;}res.json({stopped:true});}));

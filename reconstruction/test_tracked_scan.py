@@ -74,6 +74,57 @@ class TrackedScanValidationTests(unittest.TestCase):
         self.check_bad(lambda doc, files: doc['frames'][0].__setitem__('rgb', '../rgb.jpg'))
         self.check_bad(duplicate=True)
 
+    def test_rgb_only_depth_optional_scan_validates_and_exports_manifest(self):
+        def make_rgb_only(doc, files):
+            doc['schema'] = 'haunt-tracked-scan/v2'
+            doc['source'] = 'arcore-rgb-poses'
+            for i, f in enumerate(doc['frames']):
+                f.pop('depth', None)
+                f.pop('depthWidth', None)
+                f.pop('depthHeight', None)
+                f.pop('depthIntrinsics', None)
+                f.pop('depthTimestampSeconds', None)
+                f['sensorRotationDegreesCW'] = 90
+                files.pop(f'depth/{i:04d}.f32', None)
+
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / 'rgb_only.zip'
+            fixture(path, make_rgb_only)
+            out = Path(d) / 'room_rgb'
+            meta = import_tracked_scan(path, out)
+            self.assertEqual(meta['method'], 'arcore-rgb-poses')
+            self.assertEqual(meta['has_depth'], False)
+            self.assertEqual(meta['requiresGeometryReconstruction'], True)
+            self.assertEqual(meta['frames_used'], 8)
+            self.assertTrue((out / 'cameras.json').is_file())
+            self.assertTrue((out / 'frames.json').is_file())
+            self.assertTrue((out / 'sparse/0/cameras.bin').is_file())
+            self.assertTrue((out / 'sparse/0/images.bin').is_file())
+            self.assertTrue((out / 'sparse/0/points3D.bin').is_file())
+            cam_doc = json.loads((out / 'cameras.json').read_text(encoding='utf-8'))
+            self.assertEqual(cam_doc['views'][0]['sensorRotationDegreesCW'], 90)
+            self.assertEqual(cam_doc['views'][0]['hasDepth'], False)
+            src = json.loads((out / 'camera-source.json').read_text(encoding='utf-8'))
+            self.assertEqual(src['source'], 'arcore-rgb-poses')
+            self.assertEqual(src['hasDepth'], False)
+
+    def test_depth_source_missing_depth_or_mixed_frames_rejected(self):
+        def omit_one(doc, files):
+            doc['frames'][0].pop('depth', None)
+            files.pop('depth/0000.f32', None)
+        self.check_bad(omit_one)
+
+        def v2_depth_source_no_depth(doc, files):
+            doc['schema'] = 'haunt-tracked-scan/v2'
+            for i, f in enumerate(doc['frames']):
+                f.pop('depth', None)
+                files.pop(f'depth/{i:04d}.f32', None)
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / 'bad_src.zip'
+            fixture(path, v2_depth_source_no_depth)
+            with self.assertRaisesRegex(ValueError, 'require depth'):
+                import_tracked_scan(path, Path(d) / 'out')
+
 
 if __name__ == '__main__':
     unittest.main()
