@@ -1,0 +1,337 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ar-party-horror.local/room-package-v2.schema.json",
+  "title": "HAUNT RoomPackage v2",
+  "description": "Canonical metric room package contract reconciling reconstruction/room_package.py, sandbox/contract.cjs, and shared/anchor-schema.json. Rigid 4x4 matrix checks (det(R)=+1, R^T R=I), inverse checks, landmark bounds/uniqueness, and safe relative POSIX asset paths are enforced by the TypeScript and Python validators.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "version",
+    "roomId",
+    "frameId",
+    "mapRevision",
+    "jobId",
+    "setId",
+    "reconstructionBackend",
+    "units",
+    "metersPerUnit",
+    "scaleConfidence",
+    "coordinateSystem",
+    "up",
+    "matrixConvention",
+    "reconstructionToRoom",
+    "roomToReconstruction",
+    "roomToARWorld",
+    "bounds",
+    "actorClearanceMeters",
+    "assets",
+    "landmarks",
+    "nodeBindings",
+    "tracking",
+    "physicsReadiness",
+    "sourceClips"
+  ],
+  "definitions": {
+    "vec3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": { "type": "number" }
+    },
+    "quatXYZW": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": { "type": "number" }
+    },
+    "matrix4x4": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "array",
+        "minItems": 4,
+        "maxItems": 4,
+        "items": { "type": "number" }
+      }
+    },
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "safeId": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+      "not": {
+        "enum": ["__proto__", "constructor", "prototype"]
+      }
+    },
+    "aabb": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min", "max"],
+      "properties": {
+        "min": { "$ref": "#/definitions/vec3" },
+        "max": { "$ref": "#/definitions/vec3" }
+      }
+    },
+    "assetRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "bytes"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^(?!/)(?!.*\\\\)(?!.*\\.\\.(?:/|$))(?!^[A-Za-z]:)[A-Za-z0-9._/-]+$"
+        },
+        "sha256": { "$ref": "#/definitions/hex64" },
+        "bytes": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "nullableAssetRef": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/definitions/assetRef" }
+      ]
+    },
+    "landmark": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "label",
+        "position",
+        "rotation",
+        "normal",
+        "bounds",
+        "confidence",
+        "source",
+        "excludeFromLocalization"
+      ],
+      "properties": {
+        "id": { "$ref": "#/definitions/safeId" },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "door",
+            "corner",
+            "light_fixture",
+            "window",
+            "mirror",
+            "surface",
+            "vent",
+            "custom"
+          ]
+        },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "position": { "$ref": "#/definitions/vec3" },
+        "rotation": { "$ref": "#/definitions/quatXYZW" },
+        "normal": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/definitions/vec3" }
+          ]
+        },
+        "bounds": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/definitions/aabb" }
+          ]
+        },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "source": {
+          "type": "string",
+          "enum": ["detected", "host_placed", "migrated_anchor", "sandbox_fixture"]
+        },
+        "excludeFromLocalization": { "type": "boolean" }
+      }
+    },
+    "nodeBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nodeId",
+        "landmarkId",
+        "position",
+        "enterRadiusMeters",
+        "exitHysteresisMeters",
+        "forbidden",
+        "role",
+        "source"
+      ],
+      "properties": {
+        "nodeId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "landmarkId": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/definitions/safeId" }
+          ]
+        },
+        "position": { "$ref": "#/definitions/vec3" },
+        "enterRadiusMeters": { "type": "number", "minimum": 0.25, "maximum": 10 },
+        "exitHysteresisMeters": { "type": "number", "minimum": 0.05, "maximum": 5 },
+        "forbidden": { "type": "boolean" },
+        "role": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "string",
+              "enum": [
+                "spawn",
+                "tribute_door",
+                "exit_door",
+                "offering_spot",
+                "patrol",
+                "cover",
+                "hazard",
+                "forbidden"
+              ]
+            }
+          ]
+        },
+        "source": {
+          "type": "string",
+          "enum": ["auto_landmark", "host_placed", "sandbox_fixture"]
+        }
+      }
+    }
+  },
+  "properties": {
+    "schemaVersion": { "const": "haunt-room-package/2.0" },
+    "version": { "const": "2.0" },
+    "roomId": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "frameId": { "$ref": "#/definitions/hex64" },
+    "mapRevision": { "type": "integer", "minimum": 0 },
+    "jobId": {
+      "oneOf": [
+        { "type": "null" },
+        { "type": "string", "minLength": 1, "maxLength": 100 }
+      ]
+    },
+    "setId": {
+      "oneOf": [
+        { "type": "null" },
+        { "type": "string", "minLength": 1, "maxLength": 100 }
+      ]
+    },
+    "reconstructionBackend": {
+      "type": "string",
+      "enum": ["mapanything-apache", "arcore-tracked-scan", "sandbox-synthetic", "manual"]
+    },
+    "units": { "const": "meters" },
+    "metersPerUnit": { "const": 1 },
+    "scaleConfidence": {
+      "oneOf": [
+        { "type": "null" },
+        { "type": "number", "minimum": 0, "maximum": 1 }
+      ]
+    },
+    "coordinateSystem": { "const": "right-handed; +X right; +Y up; -Z forward" },
+    "up": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": [
+        { "const": 0 },
+        { "const": 1 },
+        { "const": 0 }
+      ]
+    },
+    "matrixConvention": {
+      "const": "row-major nested 4x4; column vectors; left multiplication"
+    },
+    "reconstructionToRoom": { "$ref": "#/definitions/matrix4x4" },
+    "roomToReconstruction": { "$ref": "#/definitions/matrix4x4" },
+    "roomToARWorld": { "type": "null" },
+    "bounds": { "$ref": "#/definitions/aabb" },
+    "actorClearanceMeters": { "type": "number", "minimum": 0.1, "maximum": 2.0 },
+    "assets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["visual", "collision", "occlusion", "cameras", "frames", "localizationIndex"],
+      "properties": {
+        "visual": { "$ref": "#/definitions/nullableAssetRef" },
+        "collision": { "$ref": "#/definitions/nullableAssetRef" },
+        "occlusion": { "$ref": "#/definitions/nullableAssetRef" },
+        "cameras": { "$ref": "#/definitions/nullableAssetRef" },
+        "frames": { "$ref": "#/definitions/nullableAssetRef" },
+        "localizationIndex": { "$ref": "#/definitions/nullableAssetRef" }
+      }
+    },
+    "landmarks": {
+      "type": "array",
+      "maxItems": 128,
+      "items": { "$ref": "#/definitions/landmark" }
+    },
+    "nodeBindings": {
+      "type": "array",
+      "maxItems": 64,
+      "items": { "$ref": "#/definitions/nodeBinding" }
+    },
+    "tracking": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["relocalizationMethod", "readiness", "physicalPhoneQualified"],
+      "properties": {
+        "relocalizationMethod": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "string",
+              "enum": [
+                "xfeat-lightglue-pnp",
+                "aliked-lightglue-pnp",
+                "opencv-sift-pnp",
+                "arcore-tracked-scan",
+                "simulated"
+              ]
+            }
+          ]
+        },
+        "readiness": {
+          "type": "string",
+          "enum": ["unqualified", "simulated", "pc_verified", "physical_qualified"]
+        },
+        "physicalPhoneQualified": { "type": "boolean" }
+      }
+    },
+    "physicsReadiness": {
+      "type": "string",
+      "enum": ["unqualified", "simulated", "mesh_verified"]
+    },
+    "sourceClips": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["clipId", "sha256", "bytes"],
+        "properties": {
+          "clipId": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "sha256": { "$ref": "#/definitions/hex64" },
+          "bytes": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "migratedFromVersion": {
+          "type": "string",
+          "enum": ["1.0", "anchor-schema", "haunt-metric-sandbox/1"]
+        },
+        "sourceScaleMetersPerUnit": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "number", "exclusiveMinimum": 0 }
+          ]
+        },
+        "notes": { "type": "string", "maxLength": 500 }
+      }
+    }
+  }
+}

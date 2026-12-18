@@ -122,3 +122,14 @@ def write_room_package(package, target):
     with destination.open('x', encoding='utf-8') as stream:
         stream.write(serialized)
     return destination
+
+
+from room_package_v2 import (  # noqa: E402,F401
+    SCHEMA_VERSION_V2,
+    build_room_package_v2,
+    is_rigid_transform_4x4,
+    migrate_v1_to_v2,
+    validate_room_package_v2,
+    write_room_package_v2,
+)
+
