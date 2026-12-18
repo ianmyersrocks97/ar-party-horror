@@ -6,7 +6,7 @@ import { Server } from "socket.io";
 import { registerSocketHandlers, addPartyStopListener, triggerPartyAllStop } from "./socket.js";
 import { safeParse, CreateRoomRequestSchema } from "./events.js";
 import { closeDatabase, backupDatabase, getDatabasePath } from "./database.js";
-import { getParty, createParty } from "./rooms.js";
+import { getAllParties, getParty, createParty } from "./rooms.js";
 import { CaptureStore } from "./capture-store.js";
 import { registerDesktopRoutes } from "./desktop-routes.js";
 import { mkdirSync, existsSync, statSync } from "fs";
@@ -140,16 +140,15 @@ const unifiedHaunt = registerUnifiedHaunt(app, io, {
   appRoot,
   roomId: process.env.HAUNT_ROOM || 'minotaur-room-a',
   seed: Number.parseInt(process.env.HAUNT_SEED || '1', 10) || 1,
-  onAllStop: ({ triggeredBy, reason }) => {
+  onAllStop: ({ reason }) => {
     if (inUnifiedStop) return;
     inUnifiedStop = true;
     try {
-      if (mapRunner) {
-        const party = getParty(triggeredBy as any);
-        if (party) mapRunner.cancelParty(party.id);
-      }
-      if (process.env.HAUNT_PARTY_ID) {
-        triggerPartyAllStop(io, process.env.HAUNT_PARTY_ID as any, triggeredBy as any, reason);
+      for (const party of getAllParties()) {
+        mapRunner?.cancelParty(party.id);
+        if (party.phase !== 'ended') {
+          triggerPartyAllStop(io, party.id, party.hostId, reason);
+        }
       }
     } finally {
       inUnifiedStop = false;
