@@ -54,6 +54,7 @@ namespace ARPartyHorror.Haunt
     {
         public string scenarioId = "minotaur";
         public bool IsDraculaHaunt => string.Equals(scenarioId, "H6-01.dracula", StringComparison.OrdinalIgnoreCase);
+        public bool IsQueenHaunt => string.Equals(scenarioId, "H3-01.the-queen", StringComparison.OrdinalIgnoreCase);
         public string phase;
         public string hostId;
         public bool hostPaused;
@@ -90,8 +91,8 @@ namespace ARPartyHorror.Haunt
         public const long RejoinTtlMs = 10 * 60 * 1000;
         public const string DefaultTributeDoorNodeId = "tribute-door"; // gameplay-dev/minotaur/haunt.js round.doorNodeId
 
-        static readonly HashSet<string> TrackingAllowed = new HashSet<string> { "allStop", "cancel", "cancelRevive", "trackingState", "resume" };
-        static readonly HashSet<string> HostPausedAllowed = new HashSet<string> { "allStop", "cancel", "cancelRevive", "trackingState" };
+        static readonly HashSet<string> TrackingAllowed = new HashSet<string> { "allStop", "cancel", "cancelRevive", "cancelThaw", "trackingState", "resume" };
+        static readonly HashSet<string> HostPausedAllowed = new HashSet<string> { "allStop", "cancel", "cancelRevive", "cancelThaw", "trackingState" };
         static readonly HashSet<string> StoppedAllowed = new HashSet<string> { "allStop", "cancel", "trackingState", "resume" };
 
         [Header("Connection")]
@@ -665,6 +666,43 @@ namespace ARPartyHorror.Haunt
         }
 
         public bool HitDracula(int amount) { return Send("hitDracula", o => o["amount"] = Mathf.Clamp(amount, 1, 200)); }
+
+        // ---- The Queen H3-01 Vent Seal commands (only cancelThaw is in Tracking/HostPaused allow-lists; never STOPPED) ----
+        public bool BeginSeal(string anchorNodeId = null, string itemId = null)
+        {
+            return Send("beginSeal", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(anchorNodeId)) o["anchorNodeId"] = anchorNodeId.Trim();
+                if (!string.IsNullOrWhiteSpace(itemId)) o["itemId"] = itemId.Trim();
+            });
+        }
+
+        public bool FinishSeal(string channelId = null)
+        {
+            return Send("finishSeal", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(channelId)) o["channelId"] = channelId.Trim();
+            });
+        }
+
+        public bool ThawTouch(string targetId)
+        {
+            if (string.IsNullOrWhiteSpace(targetId)) return false;
+            string trimmed = targetId.Trim();
+            return Send("thawTouch", o => o["targetId"] = trimmed);
+        }
+
+        public bool CancelThaw() { return Send("cancelThaw"); }
+
+        public bool CutWeb(string itemId = null)
+        {
+            return Send("cutWeb", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(itemId)) o["itemId"] = itemId.Trim();
+            });
+        }
+
+        public bool HitQueen(int amount) { return Send("hitQueen", o => o["amount"] = Mathf.Clamp(amount, 1, 200)); }
 
         // ---- unified ALL-STOP ----
         /// <summary>Always allowed (even tracking-lost / host-paused). Carries the current stopGeneration.</summary>
