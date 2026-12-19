@@ -30,6 +30,8 @@ class FakeElement {
     this.type = '';
     this.autocomplete = '';
     this.onclick = null;
+    this.oninput = null;
+    this.onchange = null;
   }
   setAttribute(k, v) { this.attributes[k] = String(v); }
   getAttribute(k) { return Object.prototype.hasOwnProperty.call(this.attributes, k) ? this.attributes[k] : null; }
@@ -607,6 +609,215 @@ test('2D SVG floorplan & telemetry overlay: nodes, forbidden zones, landmarks, p
   assert.ok(Number.isFinite(Number(centerNode.getAttribute('cx'))));
   assert.ok(Number.isFinite(Number(centerNode.getAttribute('cy'))));
   degPanel.dispose();
+});
+
+test('host-only live match controls, breather/revives/economy badges, and XSS-safe recentEvents timeline', async () => {
+  const doc = createFakeDoc();
+  const container = new FakeElement('div');
+  const actionRequests = [];
+  let statusRefreshCount = 0;
+  let nextActionMode = 'ok';
+
+  const currentStatus = {
+    roomId: 'minotaur-room-a',
+    frameId: 'room-rh-yup-meters',
+    mapRevision: 2,
+    phase: 'LOBBY',
+    round: null,
+    tributes: { delivered: 0, target: 10, remaining: 10 },
+    hostPaused: false,
+    stopped: false,
+    stopGeneration: 4,
+    landmarkCount: 2,
+    nodeBindingCount: 2,
+    connectedClients: 2,
+    breather: null,
+    revives: [],
+    recentEvents: [],
+    players: [
+      { id: 'p1', name: 'Host', nodeId: 'hall', connected: true, downed: false, trackingState: 'tracking', trackingImmune: false, coins: 40, professionId: 'locksmith', itemCount: 2 },
+      { id: 'p2', name: 'Ally', nodeId: 'hall', connected: true, downed: true, trackingState: 'tracking', trackingImmune: false, coins: 0, professionId: 'medic', itemCount: 1 },
+    ],
+  };
+
+  const fetchImpl = async (url, init = {}) => {
+    if (url === '/api/unified/status') {
+      statusRefreshCount += 1;
+      return fakeRes(200, JSON.parse(JSON.stringify(currentStatus)));
+    }
+    if (url === '/api/unified/action') {
+      const parsedBody = init.body ? JSON.parse(init.body) : null;
+      actionRequests.push({
+        method: init.method || 'GET',
+        headers: init.headers || {},
+        body: parsedBody,
+      });
+      if (nextActionMode === 403) return fakeRes(403, { error: 'Forbidden: host secret required' });
+      if (nextActionMode === 409) return fakeRes(409, { error: 'stale stopGeneration or wrong phase' });
+      const nextPhase = parsedBody.action === 'begin' ? 'PREP' : parsedBody.action === 'start' ? 'R1' : 'R2';
+      currentStatus.phase = nextPhase;
+      if (nextPhase === 'R2') currentStatus.breather = null;
+      return fakeRes(200, { ok: true, action: parsedBody.action, phase: nextPhase, stopGeneration: currentStatus.stopGeneration });
+    }
+    if (url === '/api/rooms/minotaur-room-a/package') {
+      return fakeRes(200, {
+        roomId: 'minotaur-room-a',
+        frameId: 'room-rh-yup-meters',
+        mapRevision: 2,
+        landmarks: [],
+        nodeBindings: [{ nodeId: 'hall', position: [0, 0, 0], enterRadiusMeters: 0.75, forbidden: false }],
+      });
+    }
+    return fakeRes(404, { error: 'not found' });
+  };
+
+  const panel = mountUnifiedPanel(container, {
+    getToken: () => 'ctrl-tok-actions',
+    fetchImpl,
+    pollMs: 60000,
+    doc,
+  });
+  await panel.refresh();
+
+  const summary = container.findByDataset('unifiedSummary');
+  const playersBox = container.findByDataset('unifiedPlayers');
+  const msg = container.findByDataset('unifiedMessage');
+  const secret = container.findByDataset('unifiedHostSecret');
+  const beginBtn = container.findByAttr('data-role', 'btn-begin');
+  const startBtn = container.findByAttr('data-role', 'btn-start');
+  const skipBreatherBtn = container.findByAttr('data-role', 'btn-skip-breather');
+  const eventsBox = container.findByAttr('data-role', 'unified-events');
+
+  assert.ok(beginBtn && startBtn && skipBreatherBtn && eventsBox, 'new host controls and events box rendered');
+
+  // Empty recentEvents renders graceful empty state.
+  assert.match(eventsBox.allText(), /No recent events\./);
+
+  // Player economy/profession/item badges render via textContent.
+  assert.match(playersBox.allText(), /40c/);
+  assert.match(playersBox.allText(), /locksmith/);
+  assert.match(playersBox.allText(), /2 items/);
+  assert.match(playersBox.allText(), /0c/);
+  assert.match(playersBox.allText(), /medic/);
+  assert.match(playersBox.allText(), /1 item/);
+
+  // Phase LOBBY with empty/whitespace secret -> all 3 match buttons disabled.
+  assert.equal(beginBtn.disabled, true);
+  assert.equal(startBtn.disabled, true);
+  assert.equal(skipBreatherBtn.disabled, true);
+  secret.value = '   ';
+  secret.oninput();
+  assert.equal(beginBtn.disabled, true, 'whitespace-only secret must keep Begin disabled');
+
+  // Phase LOBBY with host secret -> only Begin enabled.
+  secret.value = 'host-secret-1';
+  secret.oninput();
+  assert.equal(beginBtn.disabled, false);
+  assert.equal(startBtn.disabled, true);
+  assert.equal(skipBreatherBtn.disabled, true);
+
+  // Click Begin Haunt (200): sends X-Haunt-Host-Secret + stopGeneration, clears secret, refreshes status to PREP.
+  const refreshesBeforeBegin = statusRefreshCount;
+  await beginBtn.onclick();
+  assert.equal(secret.value, '', 'secret cleared after 200 action');
+  assert.equal(actionRequests.length, 1);
+  assert.equal(actionRequests[0].method, 'POST');
+  assert.equal(actionRequests[0].headers['Authorization'], 'Bearer ctrl-tok-actions');
+  assert.equal(actionRequests[0].headers['X-Haunt-Host-Secret'], 'host-secret-1');
+  assert.equal(actionRequests[0].headers['Content-Type'], 'application/json');
+  assert.deepEqual(actionRequests[0].body, { action: 'begin', stopGeneration: 4 });
+  assert.ok(statusRefreshCount > refreshesBeforeBegin, 'refresh called after action');
+  // Buttons disabled again because secret was cleared.
+  assert.equal(beginBtn.disabled, true);
+  assert.equal(startBtn.disabled, true);
+
+  // Now in PREP: entering secret enables only Start Round 1.
+  secret.value = 'wrong-secret';
+  secret.oninput();
+  assert.equal(beginBtn.disabled, true);
+  assert.equal(startBtn.disabled, false);
+  assert.equal(skipBreatherBtn.disabled, true);
+
+  // 403 Forbidden: clears secret, surfaces host-only message, refreshes.
+  nextActionMode = 403;
+  const refreshesBefore403 = statusRefreshCount;
+  await startBtn.onclick();
+  assert.equal(secret.value, '', 'secret cleared on 403 failure');
+  assert.match(msg.textContent, /host-only/i);
+  assert.ok(statusRefreshCount > refreshesBefore403);
+  assert.equal(startBtn.disabled, true);
+
+  // 409 Conflict: clears secret, surfaces stale or rejected; status refreshed message, refreshes.
+  secret.value = 'host-secret-1';
+  secret.oninput();
+  nextActionMode = 409;
+  const refreshesBefore409 = statusRefreshCount;
+  await startBtn.onclick();
+  assert.equal(secret.value, '', 'secret cleared on 409 failure');
+  assert.match(msg.textContent, /stale or rejected; status refreshed/i);
+  assert.ok(statusRefreshCount > refreshesBefore409);
+
+  // Start Round 1 (200) succeeds and transitions to R1.
+  secret.value = 'host-secret-1';
+  secret.oninput();
+  nextActionMode = 'ok';
+  await startBtn.onclick();
+  assert.equal(secret.value, '');
+  assert.deepEqual(actionRequests.at(-1).body, { action: 'start', stopGeneration: 4 });
+
+  // During R1 (play phase), all 3 host match buttons remain disabled even with secret.
+  secret.value = 'host-secret-1';
+  secret.oninput();
+  assert.equal(beginBtn.disabled, true);
+  assert.equal(startBtn.disabled, true);
+  assert.equal(skipBreatherBtn.disabled, true);
+
+  // BREATHER_1 with breather countdown, active revives, and XSS-bearing recentEvents (>12 capped to 12).
+  const xss = '<script>alert(1)</script>';
+  currentStatus.phase = 'BREATHER_1';
+  currentStatus.breather = { remainingMs: 14200 };
+  currentStatus.revives = [{ reviverId: 'p1', targetId: 'p2', remainingMs: 2400 }];
+  currentStatus.recentEvents = Array.from({ length: 15 }, (_, i) => ({
+    t: (i + 1) * 1000,
+    phase: 'R1',
+    type: i === 14 ? xss : `ev-${i + 1}`,
+    detail: i === 14 ? xss : `d-${i + 1}`,
+  }));
+  await panel.refresh();
+
+  assert.match(summary.allText(), /Breather: 15s remaining/);
+  assert.match(summary.allText(), /Reviving: p1 -> p2 \(3s\)/);
+  assert.equal(eventsBox.children.length, 12, 'recentEvents capped at 12 rendered entries');
+  assert.ok(eventsBox.allText().includes(xss), 'XSS payload rendered verbatim in textContent');
+  assert.equal(container.allDescendants().filter((el) => el.tagName === 'SCRIPT').length, 0, 'XSS payload must never create script elements');
+
+  // In BREATHER_1 with secret: only Skip Breather enabled.
+  assert.equal(beginBtn.disabled, true);
+  assert.equal(startBtn.disabled, true);
+  assert.equal(skipBreatherBtn.disabled, false);
+
+  // When stopped, even in BREATHER_1 with secret, Skip Breather must be disabled.
+  currentStatus.stopped = true;
+  await panel.refresh();
+  assert.equal(skipBreatherBtn.disabled, true, 'all match controls disabled while ALL-STOPped');
+  currentStatus.stopped = false;
+  await panel.refresh();
+  assert.equal(skipBreatherBtn.disabled, false);
+
+  // Click Skip Breather (200) sends skipBreather + clears secret.
+  await skipBreatherBtn.onclick();
+  assert.equal(secret.value, '');
+  assert.equal(actionRequests.at(-1).headers['X-Haunt-Host-Secret'], 'host-secret-1');
+  assert.deepEqual(actionRequests.at(-1).body, { action: 'skipBreather', stopGeneration: 4 });
+
+  // BREATHER_2 also enables Skip Breather when secret is entered.
+  currentStatus.phase = 'BREATHER_2';
+  await panel.refresh();
+  secret.value = 'host-secret-2';
+  secret.oninput();
+  assert.equal(skipBreatherBtn.disabled, false);
+
+  panel.dispose();
 });
 
 test('live authenticated status, RoomPackage v2 If-Match round-trip, ALL-STOP idempotency, and host-only resume', async () => {

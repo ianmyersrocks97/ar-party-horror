@@ -1,6 +1,6 @@
 // Unified Haunt Operator Console (desktop). DOM-safe: server data only ever reaches textContent.
 // Secrets: controller token is read via getToken() per request and sent only in Authorization headers;
-// the host secret lives in a password input, is sent only in X-Haunt-Host-Secret on resume, and is always cleared.
+// the host secret lives in a password input, is sent only in X-Haunt-Host-Secret on host-only actions/resume, and is always cleared.
 const SAFE_ROOM_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/;
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const MAP_WIDTH = 420;
@@ -23,6 +23,38 @@ function clampFinite(value, min, max, fallback) {
 function fmtNum(value, fallback = 0) {
   const n = finiteOr(value, fallback);
   return String(Number(n.toFixed(2)));
+}
+
+function fmtSeconds(ms) {
+  return String(Math.max(0, Math.ceil(ms / 1000)));
+}
+
+function formatEventLine(ev) {
+  if (!ev || typeof ev !== 'object') return String(ev ?? '');
+  const parts = [];
+  if (typeof ev.t === 'number' && Number.isFinite(ev.t)) {
+    parts.push('[' + fmtNum(ev.t / 1000) + 's]');
+  }
+  if (typeof ev.phase === 'string' && ev.phase) {
+    parts.push(ev.phase);
+  }
+  const typeText = typeof ev.type === 'string' && ev.type ? ev.type : 'event';
+  parts.push(typeText);
+  const extras = [];
+  for (const [k, v] of Object.entries(ev)) {
+    if (k === 't' || k === 'phase' || k === 'type') continue;
+    if (v === undefined || v === null) continue;
+    if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') {
+      extras.push(k + '=' + String(v));
+    } else if (typeof v === 'object') {
+      try {
+        extras.push(k + '=' + JSON.stringify(v));
+      } catch (_) {
+        // Ignore unserializable extra event fields.
+      }
+    }
+  }
+  return extras.length > 0 ? parts.join(' ') + ' — ' + extras.join(', ') : parts.join(' ');
 }
 
 function extractXZ(pos) {
@@ -156,7 +188,7 @@ export function mountUnifiedPanel(
   stopBtn.type = 'button';
   stopBtn.dataset.unifiedAllStop = '';
 
-  // Resume (host only)
+  // Host-only resume & live match controls
   const secret = el('input');
   secret.type = 'password';
   secret.autocomplete = 'new-password';
@@ -168,6 +200,23 @@ export function mountUnifiedPanel(
   resumeBtn.type = 'button';
   resumeBtn.disabled = true;
   resumeBtn.dataset.unifiedResume = '';
+  const beginBtn = el('button', 'Begin Haunt');
+  beginBtn.type = 'button';
+  beginBtn.disabled = true;
+  beginBtn.setAttribute('data-role', 'btn-begin');
+  const startBtn = el('button', 'Start Round 1');
+  startBtn.type = 'button';
+  startBtn.disabled = true;
+  startBtn.setAttribute('data-role', 'btn-start');
+  const skipBreatherBtn = el('button', 'Skip Breather');
+  skipBreatherBtn.type = 'button';
+  skipBreatherBtn.disabled = true;
+  skipBreatherBtn.setAttribute('data-role', 'btn-skip-breather');
+
+  // Recent Events timeline
+  const eventsBox = el('div', undefined, 'ub-events');
+  eventsBox.setAttribute('data-role', 'unified-events');
+  eventsBox.dataset.unifiedEvents = '';
 
   // RoomPackage v2
   const pkgInfo = el('pre', 'Room package: not loaded');
@@ -199,7 +248,7 @@ export function mountUnifiedPanel(
   };
   const style = el(
     'style',
-    '.ub{display:inline-block;padding:2px 8px;margin:0 6px 4px 0;border-radius:10px;font-size:12px;background:#333}.ub-bad{background:#7f1d1d}.ub-ok{background:#064e3b}.ub-warn{background:#78350f}.ub-map-wrap{margin:8px 0 10px 0}.ub-map-legend{margin-top:6px;font-size:11px;color:#cbd5e1;line-height:1.45}.ub-map-key{display:inline-flex;align-items:center;gap:4px;margin-right:10px}.ub-dot{display:inline-block;width:8px;height:8px;border-radius:50%}@keyframes ubPulse{0%,100%{opacity:1}50%{opacity:.3}}.ub-pulse{animation:ubPulse 1.2s ease-in-out infinite}',
+    '.ub{display:inline-block;padding:2px 8px;margin:0 6px 4px 0;border-radius:10px;font-size:12px;background:#333}.ub-bad{background:#7f1d1d}.ub-ok{background:#064e3b}.ub-warn{background:#78350f}.ub-meta{background:#1e293b;color:#e2e8f0}.ub-map-wrap{margin:8px 0 10px 0}.ub-map-legend{margin-top:6px;font-size:11px;color:#cbd5e1;line-height:1.45}.ub-map-key{display:inline-flex;align-items:center;gap:4px;margin-right:10px}.ub-dot{display:inline-block;width:8px;height:8px;border-radius:50%}@keyframes ubPulse{0%,100%{opacity:1}50%{opacity:.3}}.ub-pulse{animation:ubPulse 1.2s ease-in-out infinite}.ub-events{max-height:160px;overflow:auto;background:#111827;border:1px solid #334155;border-radius:4px;padding:6px 8px;font-family:monospace;font-size:11px;line-height:1.45;margin-bottom:8px}.ub-event{padding:2px 0;border-bottom:1px solid #1e293b;color:#e2e8f0;overflow-wrap:anywhere}.ub-event:last-child{border-bottom:none}.ub-event-empty{color:#94a3b8}',
   );
   container.replaceChildren(
     style,
@@ -210,7 +259,9 @@ export function mountUnifiedPanel(
     mapWrap,
     msg,
     row(stopBtn),
-    row(secret, resumeBtn),
+    row(secret, resumeBtn, beginBtn, startBtn, skipBreatherBtn),
+    el('h3', 'Recent Events'),
+    eventsBox,
     el('h3', 'RoomPackage v2'),
     pkgInfo,
     row(loadPkgBtn, copyPkgBtn),
@@ -262,10 +313,17 @@ export function mountUnifiedPanel(
   }
 
   function syncButtonStates() {
+    const hasSecret = secret.value.trim().length > 0;
+    const liveReady = Boolean(latest && !latest.stopped && hasSecret);
     resumeBtn.disabled = !(latest && latest.stopped === true);
+    beginBtn.disabled = !(liveReady && latest.phase === 'LOBBY');
+    startBtn.disabled = !(liveReady && latest.phase === 'PREP');
+    skipBreatherBtn.disabled = !(liveReady && (latest.phase === 'BREATHER_1' || latest.phase === 'BREATHER_2'));
     putBtn.disabled = !(latest && latest.phase === 'LOBBY');
     copyPkgBtn.disabled = !loadedPackage;
   }
+  secret.oninput = syncButtonStates;
+  secret.onchange = syncButtonStates;
 
   function legendKey(label, color) {
     const wrap = el('span', undefined, 'ub-map-key');
@@ -771,6 +829,16 @@ export function mountUnifiedPanel(
     await promise;
   }
 
+  function renderEvents(s) {
+    const raw = s && Array.isArray(s.recentEvents) ? s.recentEvents : [];
+    if (raw.length === 0) {
+      eventsBox.replaceChildren(el('div', 'No recent events.', 'ub-event-empty'));
+      return;
+    }
+    const entries = raw.slice(-12).reverse();
+    eventsBox.replaceChildren(...entries.map((ev) => el('div', formatEventLine(ev), 'ub-event')));
+  }
+
   function render(s) {
     latest = s;
     lastGoodAt = nowFn();
@@ -805,6 +873,21 @@ export function mountUnifiedPanel(
         ' · nodeBindings ' +
         s.nodeBindingCount,
     ];
+    if (s.breather && typeof s.breather === 'object' && typeof s.breather.remainingMs === 'number' && Number.isFinite(s.breather.remainingMs)) {
+      lines.push('Breather: ' + fmtSeconds(s.breather.remainingMs) + 's remaining');
+    }
+    if (Array.isArray(s.revives) && s.revives.length > 0) {
+      for (const rv of s.revives) {
+        if (!rv || typeof rv !== 'object') continue;
+        const reviver = String(rv.reviverId || '?');
+        const target = String(rv.targetId || '?');
+        const remText =
+          typeof rv.remainingMs === 'number' && Number.isFinite(rv.remainingMs)
+            ? ' (' + fmtSeconds(rv.remainingMs) + 's)'
+            : '';
+        lines.push('Reviving: ' + reviver + ' -> ' + target + remText);
+      }
+    }
     summary.replaceChildren(...lines.map((l) => el('div', l)));
     playersBox.replaceChildren(
       ...s.players.map((p) => {
@@ -816,9 +899,19 @@ export function mountUnifiedPanel(
           d.appendChild(badge('tracking ' + p.trackingState, p.trackingState === 'lost' ? 'bad' : 'warn'));
         }
         if (p.trackingImmune) d.appendChild(badge('immunity armed', 'warn'));
+        if (typeof p.professionId === 'string' && p.professionId.trim().length > 0) {
+          d.appendChild(badge(p.professionId, 'meta'));
+        }
+        if (typeof p.coins === 'number' && Number.isFinite(p.coins)) {
+          d.appendChild(badge(String(p.coins) + 'c', 'meta'));
+        }
+        if (typeof p.itemCount === 'number' && Number.isFinite(p.itemCount)) {
+          d.appendChild(badge(String(p.itemCount) + (p.itemCount === 1 ? ' item' : ' items'), 'meta'));
+        }
         return d;
       }),
     );
+    renderEvents(s);
     syncButtonStates();
     renderMap();
   }
@@ -830,6 +923,7 @@ export function mountUnifiedPanel(
       if (!latest) {
         summary.replaceChildren(el('div', 'Start a desktop room session to inspect live unified haunt status.'));
         playersBox.replaceChildren();
+        renderEvents(null);
         syncButtonStates();
         renderMap();
       }
@@ -904,6 +998,48 @@ export function mountUnifiedPanel(
     }
     await refresh();
   };
+
+  async function runHostAction(action, label) {
+    const hostSecret = secret.value.trim();
+    if (!hostSecret) {
+      secret.value = '';
+      syncButtonStates();
+      return say('Enter the host secret to run ' + label, 'err', 'action');
+    }
+    if (!latest || !Number.isInteger(latest.stopGeneration)) {
+      secret.value = '';
+      syncButtonStates();
+      return say('No status yet; wait for the next refresh', 'err', 'action');
+    }
+    beginBtn.disabled = true;
+    startBtn.disabled = true;
+    skipBreatherBtn.disabled = true;
+    try {
+      const { data: r } = await call(
+        'POST',
+        '/api/unified/action',
+        { action, stopGeneration: latest.stopGeneration },
+        { 'X-Haunt-Host-Secret': hostSecret },
+      );
+      say(label + ' succeeded (phase ' + (r && r.phase ? r.phase : 'updated') + ')', 'ok', 'action');
+    } catch (e) {
+      if (e.status === 403) {
+        say('Forbidden: ' + label + ' is host-only; the controller token cannot run host actions', 'err', 'action');
+      } else if (e.status === 409) {
+        say(label + ': stale or rejected; status refreshed (' + e.message + ')', 'err', 'action');
+      } else {
+        say(label + ' failed: ' + e.message, 'err', 'action');
+      }
+    } finally {
+      secret.value = '';
+      syncButtonStates();
+    }
+    await refresh();
+  }
+
+  beginBtn.onclick = () => runHostAction('begin', 'Begin Haunt');
+  startBtn.onclick = () => runHostAction('start', 'Start Round 1');
+  skipBreatherBtn.onclick = () => runHostAction('skipBreather', 'Skip Breather');
 
   async function loadPackage({ quiet = false } = {}) {
     const rid = roomId || (latest && latest.roomId);
