@@ -266,7 +266,7 @@ function createQueenHaunt(options = {}) {
     if (!p || !p.connected || p.downed || !p.webbed) return false;
     for (const o of S.players.values()) {
       if (o.id === p.id) continue;
-      if (o.connected && !o.downed && !o.webbed) return false;
+      if (o.connected && !o.downed && !o.webbed && o.trackingState === 'tracking') return false;
     }
     return true;
   }

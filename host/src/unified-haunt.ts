@@ -42,9 +42,9 @@ const commandId = z.string().min(1).max(128);
 const stopGenerationSchema = z.number().int().min(0);
 const lit = <T extends string>(name: T) => z.literal(name);
 
-export type HauntType = 'minotaur' | 'dracula';
+export type HauntType = 'minotaur' | 'dracula' | 'queen';
 
-const AVAILABLE_HAUNTS: readonly HauntType[] = ['minotaur', 'dracula'] as const;
+const AVAILABLE_HAUNTS: readonly HauntType[] = ['minotaur', 'dracula', 'queen'] as const;
 
 const CommandSchema = z.discriminatedUnion('type', [
   z.object({ type: lit('move'), commandId, stopGeneration: stopGenerationSchema, toNodeId: z.string().min(1).max(64) }).strict(),
@@ -86,6 +86,18 @@ const HauntSchema = z.discriminatedUnion('type', [
   z.object({ type: lit('beginCrucifixHold'), commandId, stopGeneration: stopGenerationSchema, itemId: z.string().min(1).max(64).optional() }).strict(),
   z.object({ type: lit('finishCrucifixHold'), commandId, stopGeneration: stopGenerationSchema, channelId: commandId.optional() }).strict(),
   z.object({ type: lit('hitDracula'), commandId, stopGeneration: stopGenerationSchema, amount: z.number().int().min(1).max(200) }).strict(),
+  z.object({
+    type: lit('beginSeal'),
+    commandId,
+    stopGeneration: stopGenerationSchema,
+    anchorNodeId: z.string().min(1).max(64).optional(),
+    itemId: z.string().min(1).max(64).optional(),
+  }).strict(),
+  z.object({ type: lit('finishSeal'), commandId, stopGeneration: stopGenerationSchema, channelId: commandId.optional() }).strict(),
+  z.object({ type: lit('thawTouch'), commandId, stopGeneration: stopGenerationSchema, targetId: z.string().min(1).max(64) }).strict(),
+  z.object({ type: lit('cancelThaw'), commandId, stopGeneration: stopGenerationSchema }).strict(),
+  z.object({ type: lit('cutWeb'), commandId, stopGeneration: stopGenerationSchema, itemId: z.string().min(1).max(64).optional() }).strict(),
+  z.object({ type: lit('hitQueen'), commandId, stopGeneration: stopGenerationSchema, amount: z.number().int().min(1).max(200) }).strict(),
 ]);
 
 const ALLOWED_HOST_ACTIONS = new Set(['begin', 'start', 'skipBreather']);
@@ -94,6 +106,7 @@ const SAFE_LOG_SUMMARY_KEYS = [
   'playerId',
   'targetId',
   'reviverId',
+  'helperId',
   'witnessId',
   'by',
   'previousHost',
@@ -101,12 +114,18 @@ const SAFE_LOG_SUMMARY_KEYS = [
   'itemId',
   'typeId',
   'nodeId',
+  'anchorNodeId',
+  'slot',
   'wardsPlaced',
+  'sealsCompleted',
+  'ventSealed',
+  'doorSealed',
   'enemyId',
   'enemyKind',
   'foundCount',
   'professionId',
   'waveId',
+  'waveIndex',
   'creatureId',
   'round',
   'count',
@@ -119,7 +138,11 @@ const SAFE_LOG_SUMMARY_KEYS = [
   'cost',
   'coins',
   'remainingUses',
+  'usesRemaining',
   'remainingHealth',
+  'dead',
+  'stunned',
+  'webReel',
   'fells',
   'source',
   'reason',
@@ -230,10 +253,11 @@ export function registerUnifiedHaunt(
   const repoRoot = findRepoRoot(options.appRoot);
   const { createHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'haunt.js'));
   const { createDraculaHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'dracula-haunt.js'));
+  const { createQueenHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'queen-haunt.js'));
   const contract = require(join(repoRoot, 'gameplay-dev', 'minotaur-scene', 'sandbox', 'contract.cjs'));
 
   const initialHauntType: HauntType = options.hauntType ?? 'minotaur';
-  if (initialHauntType !== 'minotaur' && initialHauntType !== 'dracula') {
+  if (!AVAILABLE_HAUNTS.includes(initialHauntType)) {
     throw new Error(`Invalid startup options.hauntType: ${String(options.hauntType)}`);
   }
 
@@ -271,6 +295,9 @@ export function registerUnifiedHaunt(
     };
     if (type === 'dracula') {
       return createDraculaHaunt(baseOpts);
+    }
+    if (type === 'queen') {
+      return createQueenHaunt(baseOpts);
     }
     return createHaunt({
       ...baseOpts,
@@ -632,6 +659,7 @@ export function registerUnifiedHaunt(
           name: p.name,
           connected: Boolean(p.connected),
           downed: Boolean(p.downed),
+          webbed: Boolean(p.webbed),
           nodeId: p.nodeId ?? null,
           trackingState: p.trackingState ?? 'tracking',
           trackingImmune: Boolean(p.trackingImmune),
@@ -643,7 +671,9 @@ export function registerUnifiedHaunt(
     const phase = haunt.getPhase();
     const roundMatch = /^R(\d+)$/.exec(phase);
     const round = roundMatch ? Number(roundMatch[1]) : null;
-    const scenarioId = refSnap?.scenarioId ?? (hauntType === 'dracula' ? 'H6-01.dracula' : 'minotaur');
+    const scenarioId =
+      refSnap?.scenarioId ??
+      (hauntType === 'dracula' ? 'H6-01.dracula' : hauntType === 'queen' ? 'H3-01.the-queen' : 'minotaur');
     const tributes = refSnap?.haunt
       ? {
           delivered: Number(refSnap.haunt.tributesDelivered ?? 0),
@@ -653,6 +683,8 @@ export function registerUnifiedHaunt(
       : { delivered: 0, target: 10, remaining: 10 };
     const wards = refSnap?.haunt?.wards ?? null;
     const mirror = refSnap?.haunt?.mirror ?? null;
+    const seals = refSnap?.haunt?.seals ?? null;
+    const thaws = Array.isArray(refSnap?.haunt?.thaws) ? refSnap.haunt.thaws : [];
     const creature = refSnap?.creature
       ? {
           nodeId: refSnap.creature.nodeId ?? null,
@@ -702,6 +734,8 @@ export function registerUnifiedHaunt(
       tributes,
       wards,
       mirror,
+      seals,
+      thaws,
       creature,
       creatures,
       attacks,
@@ -730,8 +764,8 @@ export function registerUnifiedHaunt(
       return;
     }
     const nextType = req.body?.hauntType;
-    if (nextType !== 'minotaur' && nextType !== 'dracula') {
-      res.status(400).json({ error: 'hauntType must be minotaur or dracula' });
+    if (!AVAILABLE_HAUNTS.includes(nextType)) {
+      res.status(400).json({ error: 'hauntType must be minotaur, dracula, or queen' });
       return;
     }
     if (haunt.getPhase() !== 'LOBBY') {
@@ -796,7 +830,9 @@ export function registerUnifiedHaunt(
     res.json({
       ok: true,
       hauntType,
-      scenarioId: nextSnap?.scenarioId ?? (hauntType === 'dracula' ? 'H6-01.dracula' : 'minotaur'),
+      scenarioId:
+        nextSnap?.scenarioId ??
+        (hauntType === 'dracula' ? 'H6-01.dracula' : hauntType === 'queen' ? 'H3-01.the-queen' : 'minotaur'),
       phase: haunt.getPhase(),
       stopGeneration: getHauntStopGeneration(),
     });

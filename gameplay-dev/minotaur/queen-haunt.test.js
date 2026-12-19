@@ -1126,3 +1126,43 @@ test('R3 Queen web-reel telegraph, hitQueen stun drops queen-web-reel, thawTouch
   assert.equal(g.h.getSnapshot('p1').haunt.thaws.length, 0, 'webbing helper must cancel active thawTouch');
 });
 
+// ---------------------------------------------------------------- 16. P2-4: teammate with trackingState !== 'tracking' does not block solo auto-struggle
+test('P2-4 regression: teammate with lost or limited tracking does not block solo auto-struggle', () => {
+  const g = setupPrepAndStartR1({ seed: 93, players: ['p1', 'p2'] });
+  parkQueenAt(g.h, 'mouth');
+
+  const cp = g.h.checkpoint();
+  cp.players.find((p) => p.id === 'p1').webbed = true;
+  cp.players.find((p) => p.id === 'p1').webbedAt = cp.vt;
+  cp.players.find((p) => p.id === 'p1').struggleElapsed = 0;
+  g.h.restore(cp);
+
+  // While teammate p2 is actively tracking, p1 cannot solo-struggle
+  assert.equal(g.h.getSnapshot('p1').you.struggleRemainingMs, null);
+  g.advance(2000);
+  assert.equal(g.h.getSnapshot('p1').you.webbed, true);
+  assert.equal(g.h.getSnapshot('p1').you.struggleRemainingMs, null);
+
+  // p2 loses tracking -> p2 is no longer counted as an available rescuer; p1 solo-struggle starts
+  assert.equal(g.cmd('p2', 'trackingState', { state: 'lost' }).ok, true);
+  assert.equal(g.h.getSnapshot('p1').you.struggleRemainingMs, Q.SOLO_STRUGGLE_MS);
+  g.advance(4000);
+  assert.equal(g.h.getSnapshot('p1').you.webbed, true);
+  assert.equal(g.h.getSnapshot('p1').you.struggleRemainingMs, Q.SOLO_STRUGGLE_MS - 4000);
+
+  // p2 recovers tracking -> solo-struggle pauses (teammate can rescue again)
+  assert.equal(g.cmd('p2', 'trackingState', { state: 'tracking' }).ok, true);
+  assert.equal(g.h.getSnapshot('p1').you.struggleRemainingMs, null);
+  g.advance(2000);
+  assert.equal(g.h.getSnapshot('p1').you.webbed, true);
+
+  // p2 degrades to 'limited' -> solo-struggle resumes and frees p1 at exact SOLO_STRUGGLE_MS
+  assert.equal(g.cmd('p2', 'trackingState', { state: 'limited' }).ok, true);
+  assert.equal(g.h.getSnapshot('p1').you.struggleRemainingMs, Q.SOLO_STRUGGLE_MS - 4000);
+  g.advance(Q.SOLO_STRUGGLE_MS - 4000 - 1);
+  assert.equal(g.h.getSnapshot('p1').you.webbed, true);
+  g.advance(1);
+  assert.equal(g.h.getSnapshot('p1').you.webbed, false, 'webbed player must struggle free when only teammate lacks tracking');
+  assert.ok(g.h.getLog().some((e) => e.type === 'web-struggled-free' && e.playerId === 'p1'));
+});
+

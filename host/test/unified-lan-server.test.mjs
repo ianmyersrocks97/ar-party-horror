@@ -1217,7 +1217,7 @@ test('Wave 6 W6-A: multi-haunt (minotaur + dracula) LOBBY switcher, Dracula Sock
   const initStatus = await getStatus();
   assert.equal(srv.unified.getHauntType(), 'minotaur');
   assert.equal(initStatus.hauntType, 'minotaur');
-  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula']);
+  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen']);
   assert.equal(initStatus.scenarioId, 'minotaur');
   assert.equal(initStatus.wards, null);
   assert.equal(initStatus.mirror, null);
@@ -1291,7 +1291,7 @@ test('Wave 6 W6-A: multi-haunt (minotaur + dracula) LOBBY switcher, Dracula Sock
   const lobbyStatus = await getStatus();
   assert.equal(lobbyStatus.hauntType, 'dracula');
   assert.equal(lobbyStatus.scenarioId, 'H6-01.dracula');
-  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula']);
+  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen']);
   assert.deepEqual(lobbyStatus.wards, {
     requiredNodes: ['tribute-door', 'hall-fork'],
     placedNodes: [],
@@ -1474,7 +1474,7 @@ test('Wave 6 W6-A: multi-haunt (minotaur + dracula) LOBBY switcher, Dracula Sock
   const directStatus = await directStatusRes.json();
   assert.equal(directStatus.hauntType, 'dracula');
   assert.equal(directStatus.scenarioId, 'H6-01.dracula');
-  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula']);
+  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen']);
 
   const directClient = new SocketIoTestClient(directPort, 'directHost');
   await directClient.connect();
@@ -1483,5 +1483,388 @@ test('Wave 6 W6-A: multi-haunt (minotaur + dracula) LOBBY switcher, Dracula Sock
   const directSnap = await directClient.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H6-01.dracula', 'direct dracula snapshot');
   assert.equal(directSnap.haunt.phase, 'LOBBY');
   assert.equal(directSnap.haunt.mirror.nodeId, 'spine');
+  await directClient.close();
+});
+
+test('Wave 7 W7-A: multi-haunt Queen (H3-01.the-queen) LOBBY switcher, Queen Socket.IO commands, status telemetry, and direct queen server', async (t) => {
+  let clock = 500000;
+  const stopEvents = [];
+  const resumeEvents = [];
+  const srv = createUnifiedLanServer({
+    port: 0,
+    tickMs: 50,
+    now: () => clock,
+    onAllStop: (e) => stopEvents.push(e),
+    onResume: (e) => resumeEvents.push(e),
+  });
+  t.after(() => srv.close());
+  const { port } = await srv.whenReady;
+
+  const getStatus = async () => {
+    const res = await fetch(`http://127.0.0.1:${port}/api/unified/status`, {
+      headers: { Authorization: `Bearer ${srv.unified.adminToken}` },
+    });
+    assert.equal(res.status, 200);
+    return res.json();
+  };
+
+  const postSwitch = (body, headers = {}) =>
+    fetch(`http://127.0.0.1:${port}/api/unified/switch-haunt`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify(body),
+    });
+
+  const postAction = (body, headers = {}) =>
+    fetch(`http://127.0.0.1:${port}/api/unified/action`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify(body),
+    });
+
+  // 1. Default Minotaur status lists all 3 haunts and null/empty Queen fields
+  const initStatus = await getStatus();
+  assert.equal(srv.unified.getHauntType(), 'minotaur');
+  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen']);
+  assert.equal(initStatus.seals, null);
+  assert.deepEqual(initStatus.thaws, []);
+
+  // Join host and guest in LOBBY
+  const host = new SocketIoTestClient(port, 'host');
+  const guest = new SocketIoTestClient(port, 'guest');
+  await Promise.all([host.connect(), guest.connect()]);
+
+  host.sendFrame({ type: 'join', name: 'Host' });
+  const hJoin = await host.waitFrame((m) => m.type === 'joined', 'host join');
+  guest.sendFrame({ type: 'join', name: 'Guest' });
+  const gJoin = await guest.waitFrame((m) => m.type === 'joined', 'guest join');
+  assert.equal(hJoin.isHost, true);
+  assert.equal(gJoin.isHost, false);
+
+  // Set guest trackingState to 'limited' to verify preservation across switch-haunt
+  guest.sendFrame({ type: 'trackingState', commandId: 'q-ts-pre', stopGeneration: 0, state: 'limited' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.you.trackingState === 'limited', 'guest limited before queen switch');
+
+  // 2. Host switches minotaur -> queen in LOBBY
+  const switchRes = await postSwitch({ hauntType: 'queen' }, { 'X-Haunt-Host-Secret': hJoin.secret });
+  assert.equal(switchRes.status, 200);
+  const switchJson = await switchRes.json();
+  assert.deepEqual(switchJson, {
+    ok: true,
+    hauntType: 'queen',
+    scenarioId: 'H3-01.the-queen',
+    phase: 'LOBBY',
+    stopGeneration: 0,
+  });
+  assert.equal(srv.unified.getHauntType(), 'queen');
+  assert.equal(srv.unified.haunt.engine, undefined, 'queen haunt must have no .engine');
+  assert.equal(srv.unified.haunt.getHost(), hJoin.playerId);
+
+  const [hQueenSnap, gQueenSnap] = await Promise.all([
+    host.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H3-01.the-queen' && m.haunt.phase === 'LOBBY', 'host queen lobby snap'),
+    guest.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H3-01.the-queen' && m.haunt.phase === 'LOBBY', 'guest queen lobby snap'),
+  ]);
+  assert.equal(hQueenSnap.haunt.host, hJoin.playerId);
+  assert.equal(hQueenSnap.players.length, 2);
+  assert.equal(gQueenSnap.you.trackingState, 'limited', 'trackingState preserved across switch to queen');
+
+  // Recover guest trackingState to tracking
+  guest.sendFrame({ type: 'trackingState', commandId: 'q-ts-post', stopGeneration: 0, state: 'tracking' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H3-01.the-queen' && m.you.trackingState === 'tracking', 'guest tracking recovered');
+
+  // Verify GET /api/unified/status in Queen LOBBY
+  const lobbyStatus = await getStatus();
+  assert.equal(lobbyStatus.hauntType, 'queen');
+  assert.equal(lobbyStatus.scenarioId, 'H3-01.the-queen');
+  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen']);
+  assert.equal(lobbyStatus.seals.vent.nodeId, 'mouth');
+  assert.equal(lobbyStatus.seals.vent.sealed, false);
+  assert.equal(lobbyStatus.seals.door.nodeId, 'tribute-door');
+  assert.equal(lobbyStatus.seals.door.sealed, false);
+  assert.equal(lobbyStatus.seals.outcome, null);
+  assert.deepEqual(lobbyStatus.thaws, []);
+  assert.equal(lobbyStatus.players.length, 2);
+  assert.equal(lobbyStatus.players.every((p) => p.webbed === false), true);
+
+  // 3. Begin PREP via POST /api/unified/action; switching out of PREP is rejected with 409
+  const beginRes = await postAction({ action: 'begin', stopGeneration: 0 }, { 'X-Haunt-Host-Secret': hJoin.secret });
+  assert.equal(beginRes.status, 200);
+  assert.deepEqual(await beginRes.json(), { ok: true, action: 'begin', phase: 'PREP', stopGeneration: 0 });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H3-01.the-queen' && m.haunt.phase === 'PREP', 'queen PREP');
+
+  const lateSwitch = await postSwitch({ hauntType: 'minotaur' }, { 'X-Haunt-Host-Secret': hJoin.secret });
+  assert.equal(lateSwitch.status, 409);
+  assert.equal((await lateSwitch.json()).code, 'WRONG_PHASE');
+
+  // 4. Live Socket.IO Queen commands + strict Zod validation
+  let seq = 0;
+  const send = (c, type, extra = {}, gen = srv.unified.haunt.getStopGeneration()) =>
+    c.sendFrame({ type, commandId: `w7-${++seq}`, stopGeneration: gen, ...extra });
+
+  // Strict Zod schema rejections
+  send(host, 'beginSeal', { anchorNodeId: 'mouth', bogus: true });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'strict beginSeal')).code, 'BAD_COMMAND');
+  send(host, 'thawTouch', { targetId: gJoin.playerId, extra: 1 });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'strict thawTouch')).code, 'BAD_COMMAND');
+  send(host, 'cutWeb', { extra: 'no' });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'strict cutWeb')).code, 'BAD_COMMAND');
+  send(host, 'hitQueen', { amount: 0 });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'hitQueen range')).code, 'BAD_COMMAND');
+
+  // Pickup web-cutter (host at hall) and holy-water (guest at corner-a)
+  send(host, 'pickupItem', { itemId: 'web-cutter' });
+  await host.waitFrame((m) => m.type === 'snapshot' && Array.isArray(m.you?.inventory) && m.you.inventory.includes('web-cutter'), 'host picked web-cutter');
+
+  send(guest, 'move', { toNodeId: 'corner-a' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H3-01.the-queen' && m.you?.nodeId === 'corner-a', 'guest moved to corner-a');
+  send(guest, 'pickupItem', { itemId: 'holy-water' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && Array.isArray(m.you?.inventory) && m.you.inventory.includes('holy-water'), 'guest picked holy-water');
+
+  // poseUpdate moves host from hall -> hall-fork without haunt.engine
+  const pkg = srv.unified.getRoomPackage();
+  host.emit('poseUpdate', {
+    frameId: pkg.frameId,
+    position: [5, 0, 2],
+    trackingState: 'tracking',
+    timestampMs: clock,
+  });
+  await host.waitFrame((m) => m.type === 'snapshot' && m.you.nodeId === 'hall-fork', 'host pose moved to hall-fork');
+
+  // Start R1 via POST /api/unified/action
+  const startRes = await postAction({ action: 'start', stopGeneration: 0 }, { 'X-Haunt-Host-Secret': hJoin.secret });
+  assert.equal(startRes.status, 200);
+  assert.equal((await startRes.json()).phase, 'R1');
+  await host.waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'R1', 'queen R1');
+
+  const r1Status = await getStatus();
+  assert.equal(r1Status.phase, 'R1');
+  assert.equal(r1Status.round, 1);
+  assert.equal(r1Status.creatures.length, 3, 'R1 spiderlings exposed via status.creatures');
+
+  // Position spiderling-01 at hall-fork, park Queen away, and test Socket.IO strike + thawTouch/cancelThaw + cutWeb
+  const cpR1 = srv.unified.haunt.checkpoint();
+  cpR1.brain.nodeId = 'mouth';
+  cpR1.brain.state = 'Patrol';
+  cpR1.brain.nextStepAt = cpR1.vt + 60000;
+  cpR1.spiderlings[0].nodeId = 'hall-fork';
+  cpR1.players.find((p) => p.id === gJoin.playerId).nodeId = 'hall-fork';
+  const hPlayerCp = cpR1.players.find((p) => p.id === hJoin.playerId);
+  hPlayerCp.nodeId = 'hall-fork';
+  hPlayerCp.webbed = true;
+  hPlayerCp.webbedAt = cpR1.vt;
+  srv.unified.haunt.restore(cpR1);
+  srv.unified.haunt.getBrain().ignorePlayer(hJoin.playerId);
+  srv.unified.haunt.getBrain().ignorePlayer(gJoin.playerId);
+
+  // Strike spiderling-01 over Socket.IO
+  send(guest, 'strike', { targetId: 'spiderling-01' });
+  const struckSnap = await guest.waitFrame(
+    (m) => m.type === 'snapshot' && m.haunt?.enemies?.find((e) => e.id === 'spiderling-01')?.health === 20,
+    'spiderling struck',
+  );
+  assert.equal(struckSnap.haunt.enemies.find((e) => e.id === 'spiderling-01').health, 20);
+
+  // Verify webbed + thawTouch + cancelThaw + cutWeb over Socket.IO & status telemetry
+  const webbedStatus = await getStatus();
+  assert.equal(webbedStatus.players.find((p) => p.id === hJoin.playerId).webbed, true);
+  assert.equal(webbedStatus.players.find((p) => p.id === gJoin.playerId).webbed, false);
+
+  send(guest, 'thawTouch', { targetId: hJoin.playerId });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.haunt?.thaws?.length === 1, 'thawTouch started');
+  const thawingStatus = await getStatus();
+  assert.equal(thawingStatus.thaws.length, 1);
+  assert.equal(thawingStatus.thaws[0].helperId, gJoin.playerId);
+  assert.equal(thawingStatus.thaws[0].targetId, hJoin.playerId);
+  assert.ok(thawingStatus.recentEvents.some((e) => e.type === 'thaw-started' && e.helperId === gJoin.playerId));
+
+  send(guest, 'cancelThaw');
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.haunt?.thaws?.length === 0, 'thawTouch cancelled');
+
+  send(host, 'cutWeb');
+  const freedSnap = await host.waitFrame((m) => m.type === 'snapshot' && m.you?.webbed === false, 'cutWeb freed host');
+  assert.equal(freedSnap.you.webbed, false);
+  const afterCutStatus = await getStatus();
+  assert.equal(afterCutStatus.players.find((p) => p.id === hJoin.playerId).webbed, false);
+  assert.ok(afterCutStatus.recentEvents.some((e) => e.type === 'web-cut' && e.usesRemaining === 2));
+
+  // 5. Advance into R3 to verify hitQueen stun + beginSeal/holdAck/finishSeal over Socket.IO
+  const cpClearR1 = srv.unified.haunt.checkpoint();
+  for (const e of cpClearR1.spiderlings) { e.health = 0; e.status = 'DEAD'; }
+  cpClearR1.spiderlings[0].health = 20;
+  cpClearR1.spiderlings[0].status = 'ALIVE';
+  cpClearR1.spiderlings[0].nodeId = 'hall-fork';
+  srv.unified.haunt.restore(cpClearR1);
+  clock += 1200;
+  srv.unified.haunt.advanceTo(clock);
+  assert.equal(srv.unified.haunt.dispatch(gJoin.playerId, { type: 'strike', commandId: 'q-clear-r1', stopGeneration: 0, targetId: 'spiderling-01' }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'BREATHER_1');
+  assert.equal(srv.unified.haunt.dispatch(hJoin.playerId, { type: 'skipBreather', commandId: 'q-skip-1', stopGeneration: 0 }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'R2');
+
+  const cpClearR2 = srv.unified.haunt.checkpoint();
+  for (const w of cpClearR2.broods.waves) {
+    for (const e of w.enemies) { e.health = 0; e.status = 'DEAD'; }
+  }
+  cpClearR2.broods.waves[0].status = 'COMPLETED';
+  cpClearR2.broods.currentWaveIndex = 1;
+  cpClearR2.broods.waves[1].status = 'ACTIVE';
+  cpClearR2.broods.waves[1].enemies[0].health = 20;
+  cpClearR2.broods.waves[1].enemies[0].status = 'ALIVE';
+  cpClearR2.broods.waves[1].enemies[0].nodeId = 'hall-fork';
+  srv.unified.haunt.restore(cpClearR2);
+  clock += 1200;
+  srv.unified.haunt.advanceTo(clock);
+  assert.equal(srv.unified.haunt.dispatch(gJoin.playerId, { type: 'strike', commandId: 'q-clear-r2', stopGeneration: 0, targetId: cpClearR2.broods.waves[1].enemies[0].id }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'BREATHER_2');
+  assert.equal(srv.unified.haunt.dispatch(hJoin.playerId, { type: 'skipBreather', commandId: 'q-skip-2', stopGeneration: 0 }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'R3');
+
+  // Position guest (with holy-water) and Queen at mouth; stun Queen via hitQueen, then complete 5s Vent seal
+  const cpR3 = srv.unified.haunt.checkpoint();
+  cpR3.players.find((p) => p.id === gJoin.playerId).nodeId = 'mouth';
+  cpR3.brain.nodeId = 'mouth';
+  cpR3.brain.state = 'Patrol';
+  cpR3.brain.nextStepAt = cpR3.vt + 60000;
+  cpR3.nextQueenWebAt = cpR3.vt + 60000;
+  srv.unified.haunt.restore(cpR3);
+  srv.unified.haunt.getBrain().ignorePlayer(hJoin.playerId);
+  srv.unified.haunt.getBrain().ignorePlayer(gJoin.playerId);
+
+  send(guest, 'hitQueen', { amount: 50 });
+  const stunnedSnap = await guest.waitFrame(
+    (m) => m.type === 'snapshot' && m.haunt?.phase === 'R3' && m.queen?.state === 'Stunned',
+    'queen stunned via hitQueen',
+  );
+  assert.equal(stunnedSnap.queen.state, 'Stunned');
+
+  send(guest, 'beginSeal', { anchorNodeId: 'mouth', itemId: 'holy-water' });
+  const sealHoldSnap = await guest.waitFrame(
+    (m) => m.type === 'snapshot' && m.you?.hold?.kind === 'seal' && m.you.hold.slot === 'vent',
+    'seal hold started',
+  );
+  const sealChannelId = sealHoldSnap.you.hold.id;
+  assert.ok(sealChannelId);
+
+  let prevLease = sealHoldSnap.you.hold.leaseExpiresAt;
+  for (let step = 0; step < 5; step += 1) {
+    clock += 1000;
+    srv.unified.haunt.advanceTo(clock);
+    if (step < 4) {
+      send(guest, 'holdAck', step === 0 ? {} : { channelId: sealChannelId });
+      const ackSnap = await guest.waitFrame(
+        (m) => m.type === 'snapshot' && m.you?.hold?.id === sealChannelId && m.you.hold.leaseExpiresAt > prevLease,
+        `seal holdAck ${step}`,
+      );
+      prevLease = ackSnap.you.hold.leaseExpiresAt;
+    }
+  }
+
+  send(guest, 'finishSeal', { channelId: sealChannelId });
+  const sealedSnap = await guest.waitFrame(
+    (m) => m.type === 'snapshot' && m.haunt?.seals?.vent?.sealed === true,
+    'vent sealed',
+  );
+  assert.equal(sealedSnap.haunt.seals.vent.sealed, true);
+  assert.equal(sealedSnap.haunt.seals.door.sealed, false);
+
+  const afterSealStatus = await getStatus();
+  assert.equal(afterSealStatus.seals.vent.sealed, true);
+  assert.equal(afterSealStatus.seals.door.sealed, false);
+  assert.ok(
+    afterSealStatus.recentEvents.some((e) => e.type === 'anchor-sealed' && e.slot === 'vent' && e.nodeId === 'mouth'),
+    'recentEvents includes safe Queen anchor-sealed summary',
+  );
+
+  // 6. ALL-STOP + host-only resume over Socket.IO and HTTP
+  send(guest, 'allStop');
+  const stopEv1 = await host.waitEvent('unifiedAllStop', (e) => e.stopGeneration === 1);
+  assert.equal(stopEv1.triggeredBy, gJoin.playerId);
+  assert.equal(stopEvents.length, 1);
+  await host.waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'STOPPED', 'queen STOPPED via socket');
+
+  assert.equal(
+    (await fetch(`http://127.0.0.1:${port}/api/unified/resume`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}` },
+      body: JSON.stringify({ stopGeneration: 1 }),
+    })).status,
+    403,
+  );
+  const httpResume = await fetch(`http://127.0.0.1:${port}/api/unified/resume`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Haunt-Host-Secret': hJoin.secret },
+    body: JSON.stringify({ stopGeneration: 1 }),
+  });
+  assert.equal(httpResume.status, 200);
+  const httpResumeJson = await httpResume.json();
+  assert.equal(httpResumeJson.ok, true);
+  assert.equal(httpResumeJson.phase, 'R3');
+  assert.equal(httpResumeJson.stopGeneration, 1);
+  await guest.waitEvent('unifiedResumed', (e) => e.stopGeneration === 1);
+  assert.equal(resumeEvents.length, 1);
+
+  const httpStop = await fetch(`http://127.0.0.1:${port}/api/unified/all-stop`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}` },
+    body: JSON.stringify({ reason: 'queen-http-stop' }),
+  });
+  assert.equal(httpStop.status, 200);
+  const httpStopJson = await httpStop.json();
+  assert.equal(httpStopJson.stopGeneration, 2);
+  assert.equal(httpStopJson.phase, 'STOPPED');
+  await guest.waitEvent('unifiedAllStop', (e) => e.stopGeneration === 2);
+
+  send(guest, 'resume', {}, 2);
+  assert.equal((await guest.waitFrame((m) => m.type === 'error' && m.code === 'NOT_HOST', 'guest queen resume denied')).code, 'NOT_HOST');
+
+  send(host, 'resume', {}, 2);
+  await guest.waitEvent('unifiedResumed', (e) => e.stopGeneration === 2);
+  await guest.waitFrame(
+    (m) => m.type === 'snapshot' && m.stopGeneration === 2 && m.haunt?.phase === 'R3',
+    'queen R3 resumed via socket',
+  );
+  assert.equal(resumeEvents.length, 2);
+
+  await Promise.all([host.close(), guest.close()]);
+
+  // 7. Direct startup with hauntType: 'queen'
+  const directSrv = createUnifiedLanServer({
+    port: 0,
+    tickMs: 50,
+    hauntType: 'queen',
+  });
+  t.after(() => directSrv.close());
+  const { port: directPort } = await directSrv.whenReady;
+
+  assert.equal(directSrv.unified.getHauntType(), 'queen');
+  assert.equal(directSrv.unified.haunt.engine, undefined);
+
+  const directStatusRes = await fetch(`http://127.0.0.1:${directPort}/api/unified/status`, {
+    headers: { Authorization: `Bearer ${directSrv.unified.adminToken}` },
+  });
+  assert.equal(directStatusRes.status, 200);
+  const directStatus = await directStatusRes.json();
+  assert.equal(directStatus.hauntType, 'queen');
+  assert.equal(directStatus.scenarioId, 'H3-01.the-queen');
+  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen']);
+  assert.equal(directStatus.seals, null);
+  assert.deepEqual(directStatus.thaws, []);
+
+  const directClient = new SocketIoTestClient(directPort, 'directQueenHost');
+  await directClient.connect();
+  directClient.sendFrame({ type: 'join', name: 'DirectQueenHost' });
+  await directClient.waitFrame((m) => m.type === 'joined' && m.isHost === true, 'direct queen join');
+  const directSnap = await directClient.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H3-01.the-queen', 'direct queen snapshot');
+  assert.equal(directSnap.haunt.phase, 'LOBBY');
+  assert.equal(directSnap.haunt.seals.vent.nodeId, 'mouth');
+  assert.equal(directSnap.haunt.seals.door.nodeId, 'tribute-door');
+
+  const joinedStatusRes = await fetch(`http://127.0.0.1:${directPort}/api/unified/status`, {
+    headers: { Authorization: `Bearer ${directSrv.unified.adminToken}` },
+  });
+  assert.equal(joinedStatusRes.status, 200);
+  const joinedStatus = await joinedStatusRes.json();
+  assert.equal(joinedStatus.seals.vent.nodeId, 'mouth');
+  assert.equal(joinedStatus.players[0].webbed, false);
   await directClient.close();
 });
