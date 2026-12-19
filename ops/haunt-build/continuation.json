@@ -42,11 +42,53 @@
       "verificationState": "CODE_COMMITTED_UNITY_BUILD_GATED"
     },
     "environmentAndHardwareGates": [
-      "Unity 2022.3.62f3 URP 14.0.12 asset import, shader compilation, and BuildP3 APK generation are gated on Genie OS GPU/RAM headroom.",
+      "Unity 2022.3.62f3 batch execution is currently blocked on local Unity Hub Personal/Pro license activation (no valid ULF/token in cache) plus Genie OS GPU/RAM headroom; once activated, run C:/haunt-work/native-urp/build-p3.cmd.",
       "Physical Android/Pixel two-phone LAN playtest, ARCore tracking (optional depth), markerless relocalization, portrait/landscape pixel-orientation parity, host-drop pause/handover, and ALL-STOP/resume remain pending on hardware.",
       "Public APK on https://mominc.online/download/haunt/ has NOT been updated.",
       "GPU-backed Florence-2/XFeat A4 inference remains environment-gated on GPU headroom (CPU structural landmarks, migration, and SIFT benchmark verified on CPU)."
     ]
+  },
+  "wave3Baseline20261218": {
+    "date": "2026-12-18",
+    "trackA": {
+      "workspace": "C:/AR-Party-Horror",
+      "branch": "track-a/unified-lan-v2",
+      "wave2And3Commits": [
+        {
+          "commit": "2fc6071",
+          "scope": "Desktop Unified Haunt Operator Console UI, If-Match ETag concurrency, and live round/tribute status (Claude Opus re-check PASS)"
+        },
+        {
+          "commit": "3bb24d6",
+          "scope": "Content Lab Wave 5 occult/science items and 20 professions with redaction, root guards, and checkpoints (Claude Sonnet re-check PASS)"
+        },
+        {
+          "commit": "a14405e",
+          "scope": "Content Lab Wave 6 community/everyday items (100% of 286 non-dropped detailed-rule items), final 34 professions (103 selectable + Faith Leader + CEO SPEC_BLOCKED = 100% of 105), live spray/acid damage-cause & mind-event producers, checkpoints, and http.test.cjs lease-flake fix (Claude Opus re-check PASS)"
+        }
+      ],
+      "contentLabCounts": {
+        "playableItemTypes": 266,
+        "legacyReservedImplementedItems": 20,
+        "totalDetailedRuleItemsImplemented": 286,
+        "itemInstances": 293,
+        "selectableProfessions": 103,
+        "separateFaithLeaderProfession": 1,
+        "specBlockedCeoProfession": 1,
+        "totalProfessionsImplemented": 105,
+        "playableFinaleScenarios": 27
+      },
+      "verificationState": "CPU_VERIFIED_WAVE3_CLAUDE_OPUS_RECHECK_PASS"
+    },
+    "trackB": {
+      "workspace": "C:/haunt-work/native-urp",
+      "branch": "native/urp-markerless-v2",
+      "headCommit": "77f6409",
+      "unityVersion": "2022.3.62f3",
+      "urpVersion": "14.0.12",
+      "scope": "AR world presenter, offering interactions, QR/manual join fallback, depth-only occlusion shader/generator, HIVE spatial engine interfaces & EditMode tests, UrpP3AssetSetup, HauntP3Bootstrap (41b5040, Claude Opus re-check PASS) + portable build-p3.cmd (77f6409)",
+      "verificationState": "CODE_COMMITTED_UNITY_HUB_LICENSE_AND_BUILD_GATED"
+    }
   },
   "objectiveStatus": "IN_PROGRESS",
   "scheduler": {
@@ -79,10 +121,10 @@
   },
   "lastBrowserEvidence": "ops/haunt-build/test_runs/p010-native-client-20261128/phone-attempt3-result.json",
   "next": [
-    "Complete Wave 2 CPU-safe lanes across track-a/unified-lan-v2 (including inspection docs & continuation update) and have orchestrator record final test evidence in ops/inspection/evidence/tests.json once all Wave 2 code lands.",
-    "Run Unity 2022.3.62f3 URP 14.0.12 asset import and HorrorApkBuild.BuildP3 on C:/haunt-work/native-urp (branch native/urp-markerless-v2) once Genie OS GPU/RAM headroom permits.",
+    "Activate/refresh Unity 2022.3.62f3 Personal/Pro license in Unity Hub, then run C:/haunt-work/native-urp/build-p3.cmd on branch native/urp-markerless-v2 (UrpP3AssetSetup, EditMode NUnit tests, and HorrorApkBuild.BuildP3 APK).",
     "Execute physical two-phone Android/Pixel LAN verification (camera/ARCore tracking, RoomPackage v2 sweep/relocalization, portrait/landscape pixel-orientation parity, 10-min reconnect/host-drop pause, 2.5s tracking-loss anti-cheat delay, single ALL-STOP + host-only resume) and record results against the BuildP3 APK identity.",
-    "Keep public APK on https://mominc.online/download/haunt/ unchanged until owner approves release."
+    "Resolve owner design lock on profession-61 (CEO) tier scaling and author effect text for the ~280 unclassified source item IDs.",
+    "Keep public APK on https://mominc.online/download/haunt/ and inspection site on mominc.online unchanged until owner approves release."
   ],
   "reviewBlocker": "ENV_BLOCKED: all three bounded Grok attempts produced no usable review, including no-tools inline retry. See reviews/grok-environment-blocker.json. Fix provider before retry; no invented reviewer acceptance.",
   "preciseSourceBlockers": [
@@ -92,7 +134,7 @@
     "Other historical source blockers require per-ID fresh reconciliation; see historicalSourceBlockers20261122. No blanket all-remaining-blocked claim."
   ],
   "safety": "Preserve unrelated dirty host/phone/mapper/reconstruction files. No git add -A. Reconcile lease owner/task identity before recovery; do not cancel productive workers or unknown processes. Stop this scheduler when no independent eligible work remains and every remaining ID has a precise escalated blocker.",
-  "updatedAt": "2026-12-19T05:00:00Z",
+  "updatedAt": "2026-12-19T06:55:00Z",
   "queue": {
     "schema": "haunt-promotion/2",
     "migrationBackup": "ops/haunt-build/queue-before-v2-20261122T012753Z.sqlite3",

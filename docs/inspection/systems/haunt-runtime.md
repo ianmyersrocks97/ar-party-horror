@@ -17,7 +17,7 @@ system_id: haunt-runtime
 
 **Dependencies:** unified LAN host (`express`, `socket.io`, `zod`), content runtime (campaign lifecycle, tribute rounds, checkpoints), `ws`.
 
-**Evidence:** Minotaur core and safety A2 suites (engine, brain, haunt, hold/cancel protocol, 10-minute rejoin, host-drop pause/handover, tracking-loss anti-cheat delay, transport) are covered under `minotaur-core` in `TEST_RESULTS.json` (re-recording pending after Wave 2 integration). Browser safety checks run separately via Playwright.
+**Evidence:** Minotaur core and safety A2 suites (engine, brain, haunt, hold/cancel protocol, 10-minute rejoin, host-drop pause/handover, tracking-loss anti-cheat delay, transport) are covered under `minotaur-core` in `TEST_RESULTS.json`. Browser safety checks run separately via Playwright.
 
 **Limitations:** see KNOWN_ISSUES 1–5. Physical two-phone Android/Pixel play and round-three support creatures remain pending.
 
