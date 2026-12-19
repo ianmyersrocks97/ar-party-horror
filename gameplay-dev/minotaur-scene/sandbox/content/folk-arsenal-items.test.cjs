@@ -120,8 +120,8 @@ test('D205 binds 10s, D210 repels + pins 3s, D223 blocks ghost/demon for 30s, an
 
   const saved = Checkpoints.pack({ runtime: r.rt, tokens: new Map([['a'.repeat(48), { actor: 'p1', epoch: 1 }], ['b'.repeat(48), { actor: 'p2', epoch: 1 }]]), opened: r.now });
   assert.doesNotThrow(() => Checkpoints.validate(saved));
-  assert.equal(C.itemTypes.length, 187);
-  assert.equal(C.instanceIds.length, 214);
+  assert.equal(C.itemTypes.length, 210);
+  assert.equal(C.instanceIds.length, 237);
 });
 
 test('D285 Jonah Prayer frees a WEB_REELED actor in H3-01 while FROZEN remains blocked', () => {

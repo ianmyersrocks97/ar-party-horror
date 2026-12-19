@@ -1,0 +1,305 @@
+{
+  "version": "haunt-ritual-blessing-items/1",
+  "status": "DRAFT",
+  "items": [
+    {
+      "id": "D26",
+      "name": "Attar Perfume",
+      "belief": "Muslim",
+      "status": "DRAFT",
+      "sourceStatus": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 83
+      },
+      "uses": 2,
+      "cooldownMs": 20000,
+      "sanityCost": 15,
+      "durationMs": 20000,
+      "trailDurationMs": 15000,
+      "target": "self",
+      "targets": ["self"],
+      "operation": "attar_scent_mask",
+      "effectText": "Scent masks the holder's noise for one crossing — then leaves a 15s sweet trail lure the monster follows."
+    },
+    {
+      "id": "D38",
+      "name": "Khanda Emblem",
+      "belief": "Sikh",
+      "status": "DRAFT",
+      "sourceStatus": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 95
+      },
+      "uses": 2,
+      "cooldownMs": 20000,
+      "sanityCost": 10,
+      "durationMs": 30000,
+      "target": "anchor:self",
+      "targets": ["anchor:self"],
+      "operation": "khanda_truth_cut",
+      "effectText": "Truth-cut — reveals true vs. false claims privately, clears fake view/noise at your anchor, and marks a safe threshold for 30s."
+    },
+    {
+      "id": "D40",
+      "name": "Seva Apron",
+      "belief": "Sikh",
+      "status": "DRAFT",
+      "sourceStatus": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 97
+      },
+      "uses": 3,
+      "cooldownMs": 15000,
+      "sanityCost": 0,
+      "sanityDelta": 10,
+      "lifetime": "phase",
+      "target": "player:<id>",
+      "targets": ["player:<id>", "self"],
+      "operation": "seva_service_aid",
+      "effectText": "Service — help a connected teammate at your anchor (or arm service for your next teammate aid) with no cost to helper, gaining +10 Sanity."
+    },
+    {
+      "id": "D43",
+      "name": "Coffee Cup Blessing",
+      "belief": "Mega Church",
+      "status": "DRAFT",
+      "sourceStatus": "DROPPED 2026-11-10",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 100
+      },
+      "uses": 2,
+      "cooldownMs": 20000,
+      "sanityCost": 0,
+      "sanityDelta": 10,
+      "durationMs": 30000,
+      "durationMultiplier": 0.9,
+      "tags": ["drink"],
+      "target": "self",
+      "targets": ["self"],
+      "operation": "coffee_wake_clear_sluggish",
+      "effectText": "Drink: wake up, clear one sluggish-hands affliction, steady channels for 30s, and restore +10 Sanity."
+    },
+    {
+      "id": "D44",
+      "name": "Testimony Mic",
+      "belief": "Mega Church",
+      "status": "DRAFT",
+      "sourceStatus": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 101
+      },
+      "uses": 2,
+      "cooldownMs": 20000,
+      "sanityCost": 15,
+      "durationMs": 20000,
+      "target": "room",
+      "targets": ["room"],
+      "operation": "testimony_expose_lie",
+      "effectText": "Speak one true statement into the mic: reveal and clear active fake view, fake noise, or garbled Director message and guard the room for 20s."
+    },
+    {
+      "id": "D45",
+      "name": "Life Group Notebook",
+      "belief": "Mega Church",
+      "status": "DRAFT",
+      "sourceStatus": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 102
+      },
+      "uses": 1,
+      "cooldownMs": 15000,
+      "sanityCost": 10,
+      "durationMs": 30000,
+      "target": "self",
+      "targets": ["self"],
+      "operation": "notebook_safe_clue",
+      "effectText": "Read the group's notes: privately reveal one true clue about a safe anchor or unfound item location for 30s."
+    },
+    {
+      "id": "D49",
+      "name": "Volunteer Lanyard",
+      "belief": "Mega Church",
+      "status": "DRAFT",
+      "sourceStatus": "DROPPED 2026-11-10",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 106
+      },
+      "uses": 1,
+      "cooldownMs": 0,
+      "sanityCost": 0,
+      "bonusSlots": 1,
+      "lifetime": "phase",
+      "target": "self",
+      "targets": ["self"],
+      "operation": "lanyard_capacity_slot",
+      "effectText": "Wear the lanyard for this phase: carry one extra item for the group (+1 equipment slot)."
+    },
+    {
+      "id": "D51",
+      "name": "Temple Recommend Card",
+      "belief": "Mormon",
+      "status": "DRAFT",
+      "sourceStatus": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 108
+      },
+      "uses": 1,
+      "cooldownMs": 0,
+      "sanityCost": 10,
+      "lifetime": "phase",
+      "target": "anchor:self",
+      "targets": ["anchor:self"],
+      "operation": "recommend_unlock_door",
+      "effectText": "Show the card at your anchor: open one locked or sealed door free for this phase."
+    },
+    {
+      "id": "D53",
+      "name": "Missionary Name Tag",
+      "belief": "Mormon",
+      "status": "DRAFT",
+      "sourceStatus": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 110
+      },
+      "uses": 1,
+      "cooldownMs": 0,
+      "sanityCost": 10,
+      "lifetime": "phase",
+      "target": "self",
+      "targets": ["self"],
+      "operation": "nametag_identity_guard",
+      "effectText": "Wear the tag for one phase: no possessor or shapeshifter can copy your face or voice while worn."
+    },
+    {
+      "id": "D54",
+      "name": "Family History Chart",
+      "belief": "Mormon",
+      "status": "DRAFT",
+      "sourceStatus": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 111
+      },
+      "uses": 1,
+      "cooldownMs": 15000,
+      "sanityCost": 10,
+      "durationMs": 30000,
+      "target": "room",
+      "targets": ["room"],
+      "operation": "chart_monster_history",
+      "effectText": "Unroll the chart over a table: privately show which anchors the monster visited and one clue left by the dead for 30s."
+    },
+    {
+      "id": "D55",
+      "name": "Word of Wisdom Tea Token",
+      "belief": "Mormon",
+      "status": "DRAFT",
+      "sourceStatus": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 112
+      },
+      "uses": 1,
+      "cooldownMs": 0,
+      "sanityCost": 0,
+      "lifetime": "phase",
+      "target": "self",
+      "targets": ["self"],
+      "operation": "wisdom_refuse_bargain",
+      "effectText": "Refuse what is offered: automatically refuse one monster bargain, drink, or curse/dread sanity trap at no cost."
+    },
+    {
+      "id": "D57",
+      "name": "Pioneer Handcart Wheel",
+      "belief": "Mormon",
+      "status": "DRAFT",
+      "sourceStatus": "DRAFT proposal",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 114
+      },
+      "uses": 1,
+      "cooldownMs": 0,
+      "sanityCost": 10,
+      "channelMs": 10000,
+      "durationMs": 10000,
+      "target": "anchor:<id>",
+      "targets": ["anchor:<id>"],
+      "operation": "handcart_push_group",
+      "effectText": "Push through one blocked adjacent anchor, dragging connected living teammates at your anchor with you — creates whole-house noise with 10s decay."
+    },
+    {
+      "id": "D59",
+      "name": "Relief Society Basket",
+      "belief": "Mormon",
+      "status": "DRAFT",
+      "sourceStatus": "DROPPED 2026-11-10",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 116
+      },
+      "uses": 1,
+      "cooldownMs": 20000,
+      "sanityCost": 10,
+      "healthDelta": 30,
+      "sanityDelta": 20,
+      "tags": ["food"],
+      "target": "player:<id>",
+      "targets": ["player:<id>"],
+      "operation": "basket_aid_teammate",
+      "effectText": "Give the basket to a downed or panicked teammate at your anchor: restore +30 Health or +20 Sanity (choose one via :health or :sanity)."
+    },
+    {
+      "id": "D60",
+      "name": "Deseret Honey Jar",
+      "belief": "Mormon",
+      "status": "DRAFT",
+      "sourceStatus": "DROPPED 2026-11-10",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 117
+      },
+      "uses": 2,
+      "cooldownMs": 20000,
+      "sanityCost": 0,
+      "healthDelta": 20,
+      "sanityDelta": 10,
+      "tags": ["food"],
+      "target": "self",
+      "targets": ["self"],
+      "operation": "honey_self_heal",
+      "effectText": "Eat the honey: restore +20 Health and +10 Sanity."
+    },
+    {
+      "id": "D64",
+      "name": "Challah Bread",
+      "belief": "Jewish",
+      "status": "DRAFT",
+      "sourceStatus": "DROPPED 2026-11-10",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "line": 121
+      },
+      "uses": 1,
+      "cooldownMs": 20000,
+      "sanityCost": 0,
+      "healthDelta": 10,
+      "sanityDelta": 10,
+      "minGathered": 2,
+      "tags": ["food"],
+      "target": "anchor-group",
+      "targets": ["anchor-group"],
+      "operation": "challah_room_meal",
+      "effectText": "Eat together in one room (at least two connected living players): everyone in the room heals +10 Health and +10 Sanity."
+    }
+  ]
+}

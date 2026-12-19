@@ -6,10 +6,12 @@ const Legacy = require('./professions.cjs');
 const byId = new Map(P.DATA.professions.map(p => [p.id, p]));
 const legacyIds = new Set([1,4,5,6,11,14,21,22,23,24,26,37,46,47,52,62,67,69,70,71,75,90,94,95,97,99,100].map(n=>`profession-${n}`));
 const actionTiers = new Map([2,3,7,8,9,10,13,25].map(n=>[`profession-${n}`,[1,2,3]]));
+const wave4Ids = new Set(require('./profession-wave4.json').professions.map(p => p.id));
 const tier = p => p.professionTier || 1;
 function row(p) { return byId.get(p.classId)?.tiers.find(t => t.tier === tier(p)); }
 function available(id) {
   if(actionTiers.has(id))return [...actionTiers.get(id)];
+  if(wave4Ids.has(id))return [1,2,3];
   return (byId.get(id)?.tiers || []).filter(t => t.status === 'implemented' || t.tier === 1 && legacyIds.has(id)).map(t => t.tier);
 }
 function fixture(level = 1) {
@@ -90,6 +92,8 @@ function discovery(rt,p,itemId,first) {
 function melee(p,base) { return P.meleeDamage(p.classId,tier(p),base); }
 function duration(p,base) { return base*(row(p)?.effects.holdDurationMultiplier || 1); }
 function abilitySpec(p) {
+  const wave4 = require('./profession-wave4.cjs').abilitySpec(p);
+  if (wave4) return wave4;
   const e=row(p)?.effects||{},base=Legacy.professions.find(x=>x.id===p.classId)?.ability;
   if (!base || !e.ability) return base || null;
   return {...base,uses:e.abilityUses,effect:row(p).effect || base.effect};

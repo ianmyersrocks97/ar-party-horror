@@ -154,8 +154,26 @@ for(const row of FolkArsenalData.items){
   if(itemTypes.some(t=>t.id===row.id))throw Error(`Duplicate folk arsenal item ${row.id}`);
   itemTypes.push({id:row.id,name:row.name,status:row.status,uses:row.uses,cooldownMs:row.cooldownMs,cost:row.sanityCost,targets:[row.target],eligibleScenarios:'any',source:`${row.source.file}:${row.source.line}`,effect:row.effectText,effectKey:row.operation,damage:row.damage,attackKind:row.attackKind,durationMs:row.durationMs,folkArsenalEffect:true,blockedClauses:[]});
 }
+const TWENTYFIRST_ROSTER_TYPES=itemTypes.map(t=>t.id);
+const RitualBlessingData=require('./ritual-blessing-items.json');
+// D44 and D54 remain reserved in truth-reveal-items.json; DROPPED items stay excluded.
+for(const row of RitualBlessingData.items){
+  if(/DROPPED/i.test(String(row.sourceStatus||row.status||''))||['D44','D54'].includes(row.id))continue;
+  if(itemTypes.some(t=>t.id===row.id))throw Error(`Duplicate ritual blessing item ${row.id}`);
+  itemTypes.push({id:row.id,name:row.name,status:row.status||row.sourceStatus||'DRAFT',uses:row.uses,cooldownMs:row.cooldownMs,cost:row.sanityCost,targets:[row.target],eligibleScenarios:'any',source:`${row.source.file}:${row.source.line}`,effect:row.effectText,effectKey:row.operation,durationMs:row.durationMs,ritualBlessingEffect:true,blockedClauses:[]});
+}
+const MysticCharmData=require('./mystic-charm-items.json');
+for(const row of MysticCharmData.items){
+  if(itemTypes.some(t=>t.id===row.id))throw Error(`Duplicate mystic charm item ${row.id}`);
+  itemTypes.push({id:row.id,name:row.name,status:row.status||'DRAFT',uses:row.uses,cooldownMs:row.cooldownMs,cost:row.sanityCost,targets:[row.target],eligibleScenarios:'any',source:`${row.source.file}:${row.source.line}`,effect:row.effectText,effectKey:row.operation,durationMs:row.durationMs,mysticCharmEffect:true,blockedClauses:[]});
+}
 const TierRuntime=require('./tier-runtime.cjs'),TierData=require('./profession-registry.cjs');
 for(const row of TierData.professions)if(TierRuntime.actionTiers.has(row.id))professions.push({id:row.id,sourceId:Number(row.id.split('-')[1]),name:row.name,status:'DEV action slice; source acceptance pending',effect:row.tiers[0].sourceText});
+const Wave4ProfData=require('./profession-wave4.json');
+for(const row of Wave4ProfData.professions){
+  if(professions.some(p=>p.id===row.id))throw Error(`Duplicate wave4 profession ${row.id}`);
+  professions.push({id:row.id,sourceId:row.sourceId??Number(row.id.split('-')[1]),name:row.name,status:row.status||'DEV wave4 slice; source acceptance pending',effect:row.effect||row.tiers?.[0]?.sourceText||'',wave4Profession:true});
+}
 for(const p of professions){p.availableTiers=TierRuntime.available(p.id);p.tiers=TierData.professions.find(x=>x.id===p.id)?.tiers||[];}
 const LEGACY_INSTANCE_IDS = itemTypes.slice(0,3).flatMap(t=>Array.from({length:10},(_,i)=>({id:`r2-${t.id.toLowerCase()}-${String(i+1).padStart(2,'0')}`,typeId:t.id})));
 const instanceIds = [...LEGACY_INSTANCE_IDS,...itemTypes.slice(3).map(t=>({id:`r2-${t.id.toLowerCase()}-01`,typeId:t.id}))];
@@ -179,5 +197,6 @@ const SEVENTEENTH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>SEVENTEENTH_ROSTER_T
 const EIGHTEENTH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>EIGHTEENTH_ROSTER_TYPES.includes(i.typeId));
 const NINETEENTH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>NINETEENTH_ROSTER_TYPES.includes(i.typeId));
 const TWENTIETH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>TWENTIETH_ROSTER_TYPES.includes(i.typeId));
+const TWENTYFIRST_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>TWENTYFIRST_ROSTER_TYPES.includes(i.typeId));
 const itemDefinition = id => itemTypes.find(t=>t.id===id);
-module.exports={VERSION:'horror-content/1',scenarios,professions,itemTypes,itemDefinition,LEGACY_INSTANCE_IDS,FIRST_ROSTER_INSTANCE_IDS,SECOND_ROSTER_INSTANCE_IDS,THIRD_ROSTER_INSTANCE_IDS,FOURTH_ROSTER_INSTANCE_IDS,FIFTH_ROSTER_INSTANCE_IDS,SIXTH_ROSTER_INSTANCE_IDS,SEVENTH_ROSTER_INSTANCE_IDS,EIGHTH_ROSTER_INSTANCE_IDS,NINTH_ROSTER_INSTANCE_IDS,TENTH_ROSTER_INSTANCE_IDS,ELEVENTH_ROSTER_INSTANCE_IDS,TWELFTH_ROSTER_INSTANCE_IDS,THIRTEENTH_ROSTER_INSTANCE_IDS,FOURTEENTH_ROSTER_INSTANCE_IDS,FIFTEENTH_ROSTER_INSTANCE_IDS,SIXTEENTH_ROSTER_INSTANCE_IDS,SEVENTEENTH_ROSTER_INSTANCE_IDS,EIGHTEENTH_ROSTER_INSTANCE_IDS,NINETEENTH_ROSTER_INSTANCE_IDS,TWENTIETH_ROSTER_INSTANCE_IDS,instanceIds,roles:['hall','hall-fork','tribute-door','spine','corner-a','corner-b','mouth']};
+module.exports={VERSION:'horror-content/1',scenarios,professions,itemTypes,itemDefinition,LEGACY_INSTANCE_IDS,FIRST_ROSTER_INSTANCE_IDS,SECOND_ROSTER_INSTANCE_IDS,THIRD_ROSTER_INSTANCE_IDS,FOURTH_ROSTER_INSTANCE_IDS,FIFTH_ROSTER_INSTANCE_IDS,SIXTH_ROSTER_INSTANCE_IDS,SEVENTH_ROSTER_INSTANCE_IDS,EIGHTH_ROSTER_INSTANCE_IDS,NINTH_ROSTER_INSTANCE_IDS,TENTH_ROSTER_INSTANCE_IDS,ELEVENTH_ROSTER_INSTANCE_IDS,TWELFTH_ROSTER_INSTANCE_IDS,THIRTEENTH_ROSTER_INSTANCE_IDS,FOURTEENTH_ROSTER_INSTANCE_IDS,FIFTEENTH_ROSTER_INSTANCE_IDS,SIXTEENTH_ROSTER_INSTANCE_IDS,SEVENTEENTH_ROSTER_INSTANCE_IDS,EIGHTEENTH_ROSTER_INSTANCE_IDS,NINETEENTH_ROSTER_INSTANCE_IDS,TWENTIETH_ROSTER_INSTANCE_IDS,TWENTYFIRST_ROSTER_INSTANCE_IDS,instanceIds,roles:['hall','hall-fork','tribute-door','spine','corner-a','corner-b','mouth']};

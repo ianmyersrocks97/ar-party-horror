@@ -25,6 +25,9 @@ const BondUtility = require('./bond-utility-items.cjs');
 const SacredWards = require('./sacred-ward-items.cjs');
 const RelicCounters = require('./relic-counter-items.cjs');
 const FolkArsenal = require('./folk-arsenal-items.cjs');
+const RitualBlessings = require('./ritual-blessing-items.cjs');
+const MysticCharms = require('./mystic-charm-items.cjs');
+const ProfessionWave4 = require('./profession-wave4.cjs');
 
 const DEV_MONSTER_ID = 'dev-haunt';
 const DEV_MONSTER_KIND = Object.freeze(['swarm-weakling','normal','boss']);
@@ -115,7 +118,7 @@ function setup(rt) {
 }
 function tick(rt) {
   if (!rt?.state || rt.state.lifecycle !== 'RUNNING') return 0;
-  const worldRemoved = (rt.state[FolkArsenal.STORE_KEY] ? FolkArsenal.tick(rt) : 0) + (rt.state[RelicCounters.STORE_KEY] ? RelicCounters.tick(rt) : 0) + (rt.state[SacredWards.STORE_KEY] ? SacredWards.tick(rt) : 0) + (rt.state[BondUtility.STORE_KEY] ? BondUtility.tick(rt) : 0) + (rt.state[LureCeasefire.STORE_KEY] ? LureCeasefire.tick(rt) : 0) + (rt.state[Arsenal.STORE_KEY] ? Arsenal.tick(rt) : 0) + (rt.state[TacticalWards.STORE_KEY] ? TacticalWards.tick(rt) : 0) + (rt.state[CombatMeals.STORE_KEY] ? CombatMeals.tick(rt) : 0) + (rt.state[MonsterControl.STORE_KEY] ? MonsterControl.tick(rt) : 0) + (rt.state.crossingWardItemsI010 ? Crossing.tick(rt) : 0) + W.tickWorldEffects(rt) + Wards.tick(rt) + Cleanse.tick(rt) + Truth.tick(rt) + Spatial.tick(rt) + (rt.state.playerSupportI008 ? PlayerSupport.tick(rt) : 0);
+  const worldRemoved = (rt.state[ProfessionWave4.STORE_KEY] ? ProfessionWave4.tick(rt) : 0) + (rt.state[MysticCharms.STORE_KEY] ? MysticCharms.tick(rt) : 0) + (rt.state[RitualBlessings.STORE_KEY] ? RitualBlessings.tick(rt) : 0) + (rt.state[FolkArsenal.STORE_KEY] ? FolkArsenal.tick(rt) : 0) + (rt.state[RelicCounters.STORE_KEY] ? RelicCounters.tick(rt) : 0) + (rt.state[SacredWards.STORE_KEY] ? SacredWards.tick(rt) : 0) + (rt.state[BondUtility.STORE_KEY] ? BondUtility.tick(rt) : 0) + (rt.state[LureCeasefire.STORE_KEY] ? LureCeasefire.tick(rt) : 0) + (rt.state[Arsenal.STORE_KEY] ? Arsenal.tick(rt) : 0) + (rt.state[TacticalWards.STORE_KEY] ? TacticalWards.tick(rt) : 0) + (rt.state[CombatMeals.STORE_KEY] ? CombatMeals.tick(rt) : 0) + (rt.state[MonsterControl.STORE_KEY] ? MonsterControl.tick(rt) : 0) + (rt.state.crossingWardItemsI010 ? Crossing.tick(rt) : 0) + W.tickWorldEffects(rt) + Wards.tick(rt) + Cleanse.tick(rt) + Truth.tick(rt) + Spatial.tick(rt) + (rt.state.playerSupportI008 ? PlayerSupport.tick(rt) : 0);
   Hooks.prune(rt);
   const state = config(rt), before = state.externalStatuses.length;
   state.externalStatuses = state.externalStatuses.filter(x => !Number.isFinite(x.expiresAt) || rt.now() < x.expiresAt);
@@ -141,6 +144,9 @@ function temporaryClear(rt) {
   if (rt.state[SacredWards.STORE_KEY]) SacredWards.reset(rt);
   if (rt.state[RelicCounters.STORE_KEY]) RelicCounters.reset(rt);
   if (rt.state[FolkArsenal.STORE_KEY]) FolkArsenal.reset(rt);
+  if (rt.state[RitualBlessings.STORE_KEY]) RitualBlessings.reset(rt);
+  if (rt.state[MysticCharms.STORE_KEY]) MysticCharms.reset(rt);
+  if (rt.state[ProfessionWave4.STORE_KEY]) ProfessionWave4.reset(rt);
   if (rt.state.professionTracking) Tracking.reset(rt);
   Hooks.reset(rt);
   for (const [id, state] of Object.entries(progress)) rt.state.items[id].worldEffectState = state;
@@ -168,13 +174,13 @@ function distraction(rt, monsterId) {
 function canTarget(rt, monsterId, actorId) {
   if (!rt.state.monsters?.[monsterId]) fail('Unknown monster');
   if (Robots.machineDisabled(rt, monsterId) || distraction(rt, monsterId)) return false;
-  return W.monsterCanTarget(rt, actorId) && !isVanished(rt, actorId) && (rt.state.lifecycle !== 'RUNNING' || Wards.canTarget(rt, actorId)) && (rt.state.lifecycle !== 'RUNNING' || !rt.state[MonsterControl.STORE_KEY] || MonsterControl.canTarget(rt, monsterId, actorId, { at: rt.now() })) && (rt.state.lifecycle !== 'RUNNING' || CombatMeals.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || TacticalWards.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || Arsenal.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || LureCeasefire.canTarget(rt, monsterId)) && (rt.state.lifecycle !== 'RUNNING' || BondUtility.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || SacredWards.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || RelicCounters.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || FolkArsenal.canTarget(rt, monsterId));
+  return W.monsterCanTarget(rt, actorId) && !isVanished(rt, actorId) && (rt.state.lifecycle !== 'RUNNING' || (!ProfessionWave4.isActorIgnored(rt, actorId) && !ProfessionWave4.isMonsterStunned(rt, monsterId))) && (rt.state.lifecycle !== 'RUNNING' || Wards.canTarget(rt, actorId)) && (rt.state.lifecycle !== 'RUNNING' || !rt.state[MonsterControl.STORE_KEY] || MonsterControl.canTarget(rt, monsterId, actorId, { at: rt.now() })) && (rt.state.lifecycle !== 'RUNNING' || CombatMeals.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || TacticalWards.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || Arsenal.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || LureCeasefire.canTarget(rt, monsterId)) && (rt.state.lifecycle !== 'RUNNING' || BondUtility.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || SacredWards.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || RelicCounters.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || FolkArsenal.canTarget(rt, monsterId)) && (rt.state.lifecycle !== 'RUNNING' || RitualBlessings.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || MysticCharms.canTarget(rt, monsterId, actorId));
 }
 function trackNode(rt, monsterId, actorId) {
   if (!rt.state.monsters?.[monsterId]) fail('Unknown monster');
   const activeDistraction = distraction(rt, monsterId);
   if (activeDistraction) return activeDistraction.phoneNode;
-  const lureAnchor = rt.state.lifecycle === 'RUNNING' ? (LureCeasefire.activeLureAnchor(rt) || FolkArsenal.activeLureAnchor(rt)) : null;
+  const lureAnchor = rt.state.lifecycle === 'RUNNING' ? (LureCeasefire.activeLureAnchor(rt) || FolkArsenal.activeLureAnchor(rt) || RitualBlessings.activeLureAnchor(rt) || MysticCharms.activeLureAnchor(rt)) : null;
   if (lureAnchor) return lureAnchor;
   if (rt.state.lifecycle === 'RUNNING' && (TacticalWards.isHidden(rt, actorId) || BondUtility.isHidden(rt, actorId) || SacredWards.isHidden(rt, actorId) || RelicCounters.isHidden(rt, actorId))) return null;
   if (rt.state.lifecycle === 'RUNNING' && rt.state[MonsterControl.STORE_KEY] && MonsterControl.losesNode(rt, monsterId, actorId, { at: rt.now() })) return null;
@@ -207,7 +213,7 @@ function crossingCommit(rt, monsterId, operation) {
   // These predicate inputs may legitimately change during commit (one-use
   // wards, for example), but never during the initial external clock callback.
   const predicateInputs = () => JSON.stringify([state.worldEffects, state.wardItemsI004,
-    state.professionActions, state.extensions, state.effects, state.robotHaunt, state[MonsterControl.STORE_KEY], state[CombatMeals.STORE_KEY], state[TacticalWards.STORE_KEY], state[Arsenal.STORE_KEY], state[LureCeasefire.STORE_KEY], state[SacredWards.STORE_KEY], state[RelicCounters.STORE_KEY], state[FolkArsenal.STORE_KEY]]);
+    state.professionActions, state.extensions, state.effects, state.robotHaunt, state[MonsterControl.STORE_KEY], state[CombatMeals.STORE_KEY], state[TacticalWards.STORE_KEY], state[Arsenal.STORE_KEY], state[LureCeasefire.STORE_KEY], state[SacredWards.STORE_KEY], state[RelicCounters.STORE_KEY], state[FolkArsenal.STORE_KEY], state[RitualBlessings.STORE_KEY], state[MysticCharms.STORE_KEY], state[ProfessionWave4.STORE_KEY]]);
   const before = predicateInputs();
   check();
   const now = clock.call(rt);
@@ -228,7 +234,7 @@ function crossingCommit(rt, monsterId, operation) {
     if (rt.event === deferEvent) rt.event = event;
   }
 }
-function blockReasonForMonsterStep(rt, monsterId, fromNode, toNode, { readOnly = false } = {}) {
+function blockReasonForMonsterStep(rt, monsterId, fromNode, toNode, { readOnly = false, onMonsterMutated = null } = {}) {
   if (!C.roles.includes(toNode) || !Array.isArray(rt.state.anchorIds) || !rt.state.anchorIds.includes(toNode)) return 'non-anchor';
   if (Robots.machineDisabled(rt, monsterId)) return 'machine-disabled';
   if (rt.state.crossingWardItemsI010 && !Crossing.canCross(rt,{monsterId,fromAnchorId:fromNode,toAnchorId:toNode})) return 'crossing-ward';
@@ -240,6 +246,19 @@ function blockReasonForMonsterStep(rt, monsterId, fromNode, toNode, { readOnly =
   if (rt.state[SacredWards.STORE_KEY] && !SacredWards.canCross(rt, monsterId, fromNode, toNode)) return 'sacred-ward';
   if (rt.state[RelicCounters.STORE_KEY] && !RelicCounters.canCross(rt, monsterId, fromNode, toNode)) return 'relic-counter';
   if (rt.state[FolkArsenal.STORE_KEY] && !FolkArsenal.canCross(rt, monsterId, fromNode, toNode)) return 'folk-arsenal';
+  if (rt.state[RitualBlessings.STORE_KEY] && !RitualBlessings.canCross(rt, monsterId, fromNode, toNode)) return 'ritual-blessing';
+  if (rt.state[MysticCharms.STORE_KEY] && !MysticCharms.canCross(rt, monsterId, fromNode, toNode)) return 'mystic-charm';
+  if (rt.state[ProfessionWave4.STORE_KEY]) {
+    if (ProfessionWave4.isMonsterStunned(rt, monsterId)) return 'profession-wave4';
+    if (ProfessionWave4.isDoorSealed(rt, toNode) && !RitualBlessings.isDoorUnlocked(rt, toNode)) return 'profession-wave4';
+    if (ProfessionWave4.isBarricadeBlocking(rt, toNode)) {
+      if (!readOnly) {
+        ProfessionWave4.consumeBarricadeOnStep(rt, toNode, monsterId);
+        onMonsterMutated?.();
+      }
+      return 'profession-wave4';
+    }
+  }
   if (!Wards.canCross(rt, monsterId, toNode)) return 'warded';
   if (!(readOnly ? W.canMonsterCrossReadOnly(rt, toNode, fromNode) : W.monsterCanCross(rt, toNode, fromNode))) return 'warded';
   return null;
@@ -264,7 +283,7 @@ function crossMonster(rt, monsterId, anchorId, nodeRole, nextNode) {
     Spatial.tick(rt);
     return { crossed: false, reason: 'distracted', monsterId, anchorId, nextNode: active.phoneNode };
   }
-  const blockReason = blockReasonForMonsterStep(rt, monsterId, monster.nodeRole, nodeRole);
+  const blockReason = blockReasonForMonsterStep(rt, monsterId, monster.nodeRole, nodeRole, { onMonsterMutated: acceptMovement });
   if (blockReason) return { crossed: false, reason: blockReason, monsterId, anchorId };
   // Record only this accepted crossing; blocked moves and fixture placement leave no new trail.
   const departure = Tracking.prepareDeparture(rt, monsterId, nodeRole);
@@ -287,7 +306,11 @@ function afterMove(rt, id, fromNodeRole, toNodeRole) {
   if (fromNodeRole === toNodeRole) return { moved: false, noise: false, knownNode: trackNode(rt, DEV_MONSTER_ID, id) };
   const vanished = isVanished(rt, id);
   const multiplier = P.vanishedNoiseRadiusMultiplier({ state: rt.state }, { actorId: id, nowMs: rt.now() });
-  const silenced = P.roomNoiseSilenced({ state: rt.state }, rt.state.players[id].roomId || rt.state.roomId, rt.now()) || BondUtility.isNoiseMasked(rt) || SacredWards.isNoiseMasked(rt, id);
+  const mysticSilenced = MysticCharms.isNoiseMasked(rt, id);
+  const silenced = P.roomNoiseSilenced({ state: rt.state }, rt.state.players[id].roomId || rt.state.roomId, rt.now()) || BondUtility.isNoiseMasked(rt) || SacredWards.isNoiseMasked(rt, id) || RitualBlessings.isNoiseMasked(rt, id) || mysticSilenced;
+  if (mysticSilenced) MysticCharms.consumeSilentStep(rt, id);
+  RitualBlessings.onMove(rt, id, fromNodeRole, toNodeRole);
+  if (rt.state.players[id]?.classId === 'profession-18') ProfessionWave4.markVisitedNode(rt, id, fromNodeRole);
   const noise = silenced ? { emitted: false, reason: 'room-silenced' } : W.emitMovementNoise(rt, { actorId: id, nodeRole: toNodeRole });
   if (noise.emitted && Array.isArray(rt.state.events)) {
     const emitted = rt.state.events.slice().reverse().find(event => event.type === 'movement-noise' && event.actor === id);
@@ -341,6 +364,14 @@ function use(rt, id, itemId, target, onCommitted) {
   }
   if (C.itemDefinition(item.typeId)?.folkArsenalEffect) {
     FolkArsenal.use(rt, { actorId: id, itemId, target });
+    return true;
+  }
+  if (C.itemDefinition(item.typeId)?.ritualBlessingEffect) {
+    RitualBlessings.use(rt, { actorId: id, itemId, target });
+    return true;
+  }
+  if (C.itemDefinition(item.typeId)?.mysticCharmEffect) {
+    MysticCharms.use(rt, { actorId: id, itemId, target });
     return true;
   }
   if (C.itemDefinition(item.typeId)?.playerSupportEffect) {
@@ -457,9 +488,9 @@ function stimulusBound(rt, id, action, payload = {}, context = {}) {
       if (!DEV_STATUS_SUBJECTS[subjectType]?.includes(type)) fail('DEV status type is not valid for that subject');
       if (!subjectExists(rt, subjectType, subjectId)) fail('Unknown DEV status subject');
       if (durationMs !== undefined && (!Number.isSafeInteger(durationMs) || durationMs < 1 || durationMs > 600000)) fail('DEV status duration must be 1..600000ms');
-      if (type === 'fake-view' && subjectType === 'player' && (Wards.blocksFakeView(rt, rt.state.players[subjectId].nodeRole) || SacredWards.blocksFakeView(rt, subjectId))) return { action, applied: false, reason: SacredWards.blocksFakeView(rt, subjectId) ? 'identity-guard' : 'truth-ward' };
-      if (type === 'fake-noise' && (Wards.blocksFakeNoise(rt, { anchorId: subjectType === 'anchor' ? subjectId : rt.state.players[subjectId]?.nodeRole || actor.nodeRole }) || SacredWards.blocksFakeNoise(rt, subjectType === 'anchor' ? subjectId : rt.state.players[subjectId]?.nodeRole || actor.nodeRole) || RelicCounters.blocksFakeNoise(rt, subjectType === 'anchor' ? subjectId : rt.state.players[subjectId]?.nodeRole || actor.nodeRole))) return { action, applied: false, reason: 'noise-ward' };
-      if (type === 'garbled-director-message' && Cleanse.interceptMessage(rt, { recipientId: subjectId, kind: type }).cleared) return { action, applied: false, reason: 'clear-message' };
+      if (type === 'fake-view' && subjectType === 'player' && (Wards.blocksFakeView(rt, rt.state.players[subjectId].nodeRole) || SacredWards.blocksFakeView(rt, subjectId) || RitualBlessings.blocksFakeView(rt, subjectId, rt.state.players[subjectId].nodeRole))) return { action, applied: false, reason: (SacredWards.blocksFakeView(rt, subjectId) || RitualBlessings.isIdentityProtected(rt, subjectId)) ? 'identity-guard' : 'truth-ward' };
+      if (type === 'fake-noise' && (Wards.blocksFakeNoise(rt, { anchorId: subjectType === 'anchor' ? subjectId : rt.state.players[subjectId]?.nodeRole || actor.nodeRole }) || SacredWards.blocksFakeNoise(rt, subjectType === 'anchor' ? subjectId : rt.state.players[subjectId]?.nodeRole || actor.nodeRole) || RelicCounters.blocksFakeNoise(rt, subjectType === 'anchor' ? subjectId : rt.state.players[subjectId]?.nodeRole || actor.nodeRole) || RitualBlessings.blocksFakeNoise(rt, subjectType === 'anchor' ? subjectId : rt.state.players[subjectId]?.nodeRole || actor.nodeRole))) return { action, applied: false, reason: 'noise-ward' };
+      if (type === 'garbled-director-message' && (Cleanse.interceptMessage(rt, { recipientId: subjectId, kind: type }).cleared || RitualBlessings.blocksGarbledMessage(rt, subjectId))) return { action, applied: false, reason: 'clear-message' };
       if (subjectType !== 'room' && W.STATUS_TYPES.has(type) && !W.canApplyStatus(rt, { subjectType, subjectId, type })) return { action, applied: false, reason: 'protected' };
       dev.stimulusSequence++;
       const stimulusId = context.incomingId ?? `dev-${rt.state.generation}-${dev.stimulusSequence}`;
@@ -486,7 +517,7 @@ function stimulusBound(rt, id, action, payload = {}, context = {}) {
     case 'fake-cue': {
       const { kind, anchorId } = payload;
       if (!['fake-whisper','fake-noise'].includes(kind) || !C.roles.includes(anchorId) || actor.nodeRole !== anchorId) fail('Invalid DEV fake cue');
-      const blocked = Wards.blocksFakeNoise(rt, { kind, anchorId }) || SacredWards.blocksFakeNoise(rt, anchorId) || RelicCounters.blocksFakeNoise(rt, anchorId);
+      const blocked = Wards.blocksFakeNoise(rt, { kind, anchorId }) || SacredWards.blocksFakeNoise(rt, anchorId) || RelicCounters.blocksFakeNoise(rt, anchorId) || RitualBlessings.blocksFakeNoise(rt, anchorId);
       dev.stimulusSequence++;
       rt.event('dev-fake-cue', id, { kind, anchorId, blocked, stimulusId:`dev-${rt.state.generation}-${dev.stimulusSequence}`, simulated: true });
       return { action, kind, anchorId, blocked };
@@ -550,6 +581,9 @@ function publicSnapshot(rt, state, viewerId) {
   delete state[SacredWards.STORE_KEY];
   delete state[RelicCounters.STORE_KEY];
   delete state[FolkArsenal.STORE_KEY];
+  delete state[RitualBlessings.STORE_KEY];
+  delete state[MysticCharms.STORE_KEY];
+  delete state[ProfessionWave4.STORE_KEY];
   delete state.professionFaithLeader;
   delete state.professionTracking;
   delete state.professionFisherman;
@@ -583,6 +617,10 @@ function publicSnapshot(rt, state, viewerId) {
     if (actor.id !== viewerId && actor.world) {
       delete actor.world.directorMessage;
       delete actor.world.devStatuses;
+      delete actor.world.relicCounter;
+      delete actor.world.ritualBlessing;
+      delete actor.world.mysticCharm;
+      delete actor.world.professionWave4;
     }
   }
   if (state.objective && Object.hasOwn(state.objective, 'watchmanId') && viewerId !== rt.state.objective?.watchmanId) {
@@ -593,6 +631,7 @@ function publicSnapshot(rt, state, viewerId) {
   }
   if (state.events) state.events = state.events.filter(event => {
     if (event.type === 'flood-rise-planned') return viewerId === rt.state.objective?.watchmanId;
+    if (event.type === 'wave4-podcaster-node-reveal') return event.actor === viewerId;
     if (event.role?.startsWith('pastoral-care:')) return event.actor === viewerId || event.role.slice('pastoral-care:'.length) === viewerId;
     if (event.action === 'apply-status' && event.subjectType === 'player') return event.subjectId === viewerId;
     if (event.type === 'queen-vent-ward-used') return event.actor === viewerId;
@@ -610,7 +649,7 @@ function publicSnapshot(rt, state, viewerId) {
       delete redacted.safeAnchor;
       return redacted;
     }
-    return event;
+    return RitualBlessings.redactEvent(event, viewerId);
   });
   if (viewerId && state.players?.[viewerId]) {
     if (rt.state.professionFaithLeader || rt.state.players[viewerId].classId === 'profession-91') state.players[viewerId].faithLeader = require('./profession-faith-leader-runtime.cjs').snapshot(rt, viewerId);
@@ -645,8 +684,8 @@ function snapshot(rt, participant) {
     darkness: Boolean(rt.state.worldEffectsDev?.darkness),
     light: W.hasLight(rt, id),
     glowing: glowing(rt, id),
-    directorMessage: Cleanse.snapshot(rt, id)?.statuses.some(x => x.type === 'garbled-director-message') ? '[garbled Director message]' : (C.scenarios.find(x => x.id === rt.state.scenarioId)?.instructions || C.scenarios.find(x => x.id === rt.state.scenarioId)?.title || ''),
-    litAnchors: C.roles.filter(anchor => Wards.lightAt(rt, anchor) || rt.state.crossingWardItemsI010 && Crossing.lightAt(rt,anchor) || CombatMeals.lightAt(rt, anchor) || TacticalWards.lightAt(rt, anchor) || LureCeasefire.lightAt(rt, anchor) || SacredWards.lightAt(rt, anchor)),
+    directorMessage: (Cleanse.snapshot(rt, id)?.statuses.some(x => x.type === 'garbled-director-message') && !RitualBlessings.blocksGarbledMessage(rt, id)) ? '[garbled Director message]' : (C.scenarios.find(x => x.id === rt.state.scenarioId)?.instructions || C.scenarios.find(x => x.id === rt.state.scenarioId)?.title || ''),
+    litAnchors: C.roles.filter(anchor => Wards.lightAt(rt, anchor) || rt.state.crossingWardItemsI010 && Crossing.lightAt(rt,anchor) || CombatMeals.lightAt(rt, anchor) || TacticalWards.lightAt(rt, anchor) || LureCeasefire.lightAt(rt, anchor) || SacredWards.lightAt(rt, anchor) || ProfessionWave4.isRoomLitByWeld(rt, anchor)),
     bunkerActive: CombatMeals.bunkerActive(rt),
     ceasefireActive: LureCeasefire.ceasefireActive(rt),
     tacticalWard: TacticalWards.snapshot(rt, id),
@@ -656,9 +695,12 @@ function snapshot(rt, participant) {
     sacredWard: SacredWards.snapshot(rt, id),
     relicCounter: RelicCounters.snapshot(rt, id),
     folkArsenal: FolkArsenal.snapshot(rt, id),
+    ritualBlessing: RitualBlessings.publicSummary(rt, id),
+    mysticCharm: MysticCharms.publicSummary(rt, id),
+    professionWave4: ProfessionWave4.snapshot(rt, id),
     crossingWards: rt.state.crossingWardItemsI010 ? Crossing.snapshot(rt).placements : [],
     checkedAnchors: C.roles.filter(anchor => Wards.anchorChecked(rt, anchor)),
-    fakeView: W.statusActive(rt, 'player', id, 'fake-view') && !Wards.blocksFakeView(rt, subject.nodeRole),
+    fakeView: W.statusActive(rt, 'player', id, 'fake-view') && !Wards.blocksFakeView(rt, subject.nodeRole) && !SacredWards.blocksFakeView(rt, id) && !RitualBlessings.blocksFakeView(rt, id, subject.nodeRole),
     audio: { whisperMuted: W.audioIsMuted(rt, id, 'whisper'), tauntMuted: W.audioIsMuted(rt, id, 'taunt') },
     knownNode: Object.values(rt.state.monsters || {}).map(monster => trackNode(rt, monster.id, id)).find(x => x !== null) ?? (isVanished(rt, id) ? null : W.monsterTrackNode(rt, id)),
     revealed: W.vision(rt, { viewerId: id }),

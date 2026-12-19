@@ -1,0 +1,700 @@
+{
+  "schema": "profession-wave4/1",
+  "wave": "4C",
+  "sourceDocument": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+  "professions": [
+    {
+      "id": "profession-12",
+      "sourceId": 12,
+      "name": "Foster Parent",
+      "effectName": "Nobody Gets Left Behind",
+      "status": "DEV wave4 slice; source-grounded T1-T3",
+      "effect": "Reviving a downed teammate restores 50 Health + 10/20/30 Sanity; T2/T3 remove carrying channel penalty; T3 remote stand-up once per haunt.",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "heading": "## 12. Foster Parent",
+        "headingLine": 407,
+        "sha256": "2a8d03431b6cc5bd5117a2bac7fb547068d31fffa0d96289573fd04db06cd219"
+      },
+      "hooks": [
+        "modifyHealAmount",
+        "modifyHoldDurationMs",
+        "activateAbility"
+      ],
+      "ability": {
+        "action": "remoteStandUp",
+        "cadence": "haunt",
+        "targets": [
+          "teammate"
+        ],
+        "minTier": 3
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "effectName": "Nobody Gets Left Behind",
+          "sourceLine": 413,
+          "sourceText": "reviving a downed teammate restores 50 Health + 10 Sanity (base revive is 50 Health, 0 Sanity).",
+          "effects": {
+            "reviveHealth": 50,
+            "reviveSanity": 10
+          }
+        },
+        {
+          "tier": 2,
+          "effectName": "Nobody Gets Left Behind",
+          "sourceLine": 413,
+          "sourceText": "reviving restores 50 Health + 20 Sanity, and you can carry a downed teammate with no extra channel time while carrying (carrying normally adds 50% to channel times — see combat file §6.5).",
+          "effects": {
+            "reviveHealth": 50,
+            "reviveSanity": 20,
+            "carryDownedTeammate": true,
+            "carryChannelPenaltyMultiplier": 1
+          }
+        },
+        {
+          "tier": 3,
+          "effectName": "Nobody Gets Left Behind",
+          "sourceLine": 413,
+          "sourceText": "reviving restores 50 Health + 30 Sanity, you can carry a downed teammate, and once per haunt a downed teammate within 10m stands up with 30 Health without a Hold.",
+          "effects": {
+            "reviveHealth": 50,
+            "reviveSanity": 30,
+            "carryDownedTeammate": true,
+            "carryChannelPenaltyMultiplier": 1,
+            "abilityUses": 1,
+            "ability": "remoteStandUp",
+            "targetRangeMeters": 10,
+            "standUpHealth": 30,
+            "requiresHold": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "profession-18",
+      "sourceId": 18,
+      "name": "Mailman",
+      "effectName": "Knows Every Route",
+      "status": "DEV wave4 slice; source-grounded T1-T3",
+      "effect": "Channels complete 10%/20%/30% faster in rooms you have already visited; T3 ignores house-event channel penalties.",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "heading": "## 18. Mailman",
+        "headingLine": 455,
+        "sha256": "bf247e82cba6c0c04aafbd0213e09bff67c09d57a1c12cd3a79e02a229afd5de"
+      },
+      "hooks": [
+        "modifyHoldDurationMs",
+        "onItemDiscovered"
+      ],
+      "ability": null,
+      "tiers": [
+        {
+          "tier": 1,
+          "effectName": "Knows Every Route",
+          "sourceLine": 461,
+          "sourceText": "your channels complete 10% faster in rooms you have already visited.",
+          "effects": {
+            "visitedRoomChannelDurationMultiplier": 0.9
+          }
+        },
+        {
+          "tier": 2,
+          "effectName": "Knows Every Route",
+          "sourceLine": 461,
+          "sourceText": "your channels complete 20% faster in rooms you have already visited.",
+          "effects": {
+            "visitedRoomChannelDurationMultiplier": 0.8
+          }
+        },
+        {
+          "tier": 3,
+          "effectName": "Knows Every Route",
+          "sourceLine": 461,
+          "sourceText": "your channels complete 30% faster in rooms you have already visited, and house events add no extra channel time for you.",
+          "effects": {
+            "visitedRoomChannelDurationMultiplier": 0.7,
+            "ignoresHouseEventChannelPenalty": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "profession-35",
+      "sourceId": 35,
+      "name": "Welder",
+      "effectName": "Seal It Shut",
+      "status": "DEV wave4 slice; source-grounded T1-T3",
+      "effect": "Seal a door shut 1/2/3 times per haunt for 10s/20s/30s; T3 spark flash lights the room for the duration.",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "heading": "## 35. Welder — \"Seal It Shut\"",
+        "headingLine": 620,
+        "sha256": "f3702422f5ad9adc2f76c5142c8bd9cf8f62339db8b27c0e3b8c8912d3f3510d"
+      },
+      "hooks": [
+        "activateAbility",
+        "tick"
+      ],
+      "ability": {
+        "action": "sealDoor",
+        "cadence": "haunt",
+        "targets": [
+          "door"
+        ],
+        "minTier": 1
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "effectName": "Seal It Shut",
+          "sourceLine": 625,
+          "sourceText": "Once per haunt, seal a door shut for 10s — no monster can pass it, and it cannot be opened from the other side.",
+          "effects": {
+            "abilityUses": 1,
+            "sealSeconds": 10
+          }
+        },
+        {
+          "tier": 2,
+          "effectName": "Seal It Shut",
+          "sourceLine": 626,
+          "sourceText": "Twice per haunt, seal a door for 20s each.",
+          "effects": {
+            "abilityUses": 2,
+            "sealSeconds": 20
+          }
+        },
+        {
+          "tier": 3,
+          "effectName": "Seal It Shut",
+          "sourceLine": 627,
+          "sourceText": "Three times per haunt, seal a door for 30s each, and sealing a door makes a spark flash that lights the room for the duration.",
+          "effects": {
+            "abilityUses": 3,
+            "sealSeconds": 30,
+            "sealLightsRoom": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "profession-40",
+      "sourceId": 40,
+      "name": "Truck Driver",
+      "effectName": "Breaker, Breaker",
+      "status": "DEV wave4 slice; source-grounded T1-T3",
+      "effect": "Silent radio call 1/2/3 times per round with no noise ping; T3 listeners gain +10 Sanity.",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "heading": "## 40. Truck Driver — \"Breaker, Breaker\"",
+        "headingLine": 673,
+        "sha256": "f3afb8d19f3227fdc71acd4cd3aa3f69f6255c68df450c71db5d1fdf3ed0cd10"
+      },
+      "hooks": [
+        "activateAbility"
+      ],
+      "ability": {
+        "action": "silentRadio",
+        "cadence": "round",
+        "targets": [
+          "party"
+        ],
+        "minTier": 1
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "effectName": "Breaker, Breaker",
+          "sourceLine": 679,
+          "sourceText": "Once per round, speak to your teammates over the radio — they hear you at any distance, and the monster hears nothing.",
+          "effects": {
+            "abilityUses": 1,
+            "silentRadio": true
+          }
+        },
+        {
+          "tier": 2,
+          "effectName": "Breaker, Breaker",
+          "sourceLine": 680,
+          "sourceText": "Twice per round, radio call with no noise ping.",
+          "effects": {
+            "abilityUses": 2,
+            "silentRadio": true
+          }
+        },
+        {
+          "tier": 3,
+          "effectName": "Breaker, Breaker",
+          "sourceLine": 681,
+          "sourceText": "Three times per round, radio call with no noise ping, and teammates who hear it gain 10 Sanity (someone is out there).",
+          "effects": {
+            "abilityUses": 3,
+            "silentRadio": true,
+            "listenerSanity": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "profession-42",
+      "sourceId": 42,
+      "name": "Pilot",
+      "effectName": "Calm in Crisis",
+      "status": "DEV wave4 slice; source-grounded T1-T3",
+      "effect": "Reviving a downed teammate restores +10/+20/+30 extra Health (60/70/80 total); T3 revived player cannot be downed for 10s.",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "heading": "## 42. Pilot — \"Calm in Crisis\"",
+        "headingLine": 695,
+        "sha256": "b07ae37185cf9de0300ec6db839907e1b91003b3f5c6f5aaa53beb6a1167bedc"
+      },
+      "hooks": [
+        "modifyHealAmount",
+        "mitigateHealthDamage",
+        "activateAbility",
+        "tick"
+      ],
+      "ability": {
+        "action": "calmRevive",
+        "cadence": "repeatable",
+        "targets": [
+          "teammate"
+        ],
+        "minTier": 1
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "effectName": "Calm in Crisis",
+          "sourceLine": 701,
+          "sourceText": "When you revive a downed teammate, they wake with +10 extra Health (60 total instead of 50).",
+          "effects": {
+            "reviveHealthBonus": 10
+          }
+        },
+        {
+          "tier": 2,
+          "effectName": "Calm in Crisis",
+          "sourceLine": 702,
+          "sourceText": "Your revives restore +20 extra Health (70 total).",
+          "effects": {
+            "reviveHealthBonus": 20
+          }
+        },
+        {
+          "tier": 3,
+          "effectName": "Calm in Crisis",
+          "sourceLine": 703,
+          "sourceText": "Your revives restore +30 extra Health (80 total), and the revived player cannot be downed again for 10s.",
+          "effects": {
+            "reviveHealthBonus": 30,
+            "reviveDownImmunitySeconds": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "profession-51",
+      "sourceId": 51,
+      "name": "Therapist",
+      "effectName": "Talk It Through",
+      "status": "DEV wave4 slice; source-grounded T1-T3",
+      "effect": "At each breather, every player in your room recovers +10/+20/+30 Sanity; T3 calms one Panicked player in your room to 20 Sanity.",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "heading": "## 51. Therapist — Listens deeply; asks how that feels; calm voice",
+        "headingLine": 797,
+        "sha256": "a95f7ae000cbfd7d81f6330338ea41fc14b91e2be23b0eba454db4904af671b3"
+      },
+      "hooks": [
+        "activateAbility"
+      ],
+      "ability": {
+        "action": "breatherCounsel",
+        "cadence": "round",
+        "targets": [
+          "room"
+        ],
+        "minTier": 1
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "effectName": "Talk It Through",
+          "sourceLine": 801,
+          "sourceText": "At the start of each breather, every player in your room recovers +10 Sanity.",
+          "effects": {
+            "breatherRoomSanity": 10
+          }
+        },
+        {
+          "tier": 2,
+          "effectName": "Talk It Through",
+          "sourceLine": 801,
+          "sourceText": "+20 Sanity to every player in your room at each breather.",
+          "effects": {
+            "breatherRoomSanity": 20
+          }
+        },
+        {
+          "tier": 3,
+          "effectName": "Talk It Through",
+          "sourceLine": 801,
+          "sourceText": "+30 Sanity to every player in your room at each breather, and one Panicked player in your room is calmed (Sanity set to 20) instead of waiting for light or medicine.",
+          "effects": {
+            "breatherRoomSanity": 30,
+            "calmPanickedSetSanity": 20,
+            "calmPanickedPlayers": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "profession-58",
+      "sourceId": 58,
+      "name": "Lab Technician",
+      "effectName": "Follow Protocol",
+      "status": "DEV wave4 slice; source-grounded T1-T3",
+      "effect": "Traps and curse grabs deal 10/20/20 less Health or Sanity damage to you; T3 disarms 1 trap per haunt (10s hold).",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "heading": "## 58. Lab Technician — Precise samples; gloves on; follows protocol",
+        "headingLine": 839,
+        "sha256": "675776d59cf9da47cf5825b689b4de73b42a6db94fc7a2429fa38ada08b69e7c"
+      },
+      "hooks": [
+        "mitigateHealthDamage",
+        "mitigateSanityDamage",
+        "activateAbility"
+      ],
+      "ability": {
+        "action": "disarmTrap",
+        "cadence": "haunt",
+        "targets": [
+          "trap"
+        ],
+        "minTier": 3
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "effectName": "Follow Protocol",
+          "sourceLine": 843,
+          "sourceText": "Traps and curse grabs deal 10 less damage to you (Sanity or Health, whichever the trap hits).",
+          "effects": {
+            "trapDamageReduction": 10
+          }
+        },
+        {
+          "tier": 2,
+          "effectName": "Follow Protocol",
+          "sourceLine": 843,
+          "sourceText": "Traps and curse grabs deal 20 less damage to you.",
+          "effects": {
+            "trapDamageReduction": 20
+          }
+        },
+        {
+          "tier": 3,
+          "effectName": "Follow Protocol",
+          "sourceLine": 843,
+          "sourceText": "Traps and curse grabs deal 20 less damage to you, and once per haunt you can disarm one trap by holding on it for 10s (it never fires).",
+          "effects": {
+            "trapDamageReduction": 20,
+            "trapDisarmsPerHaunt": 1,
+            "trapDisarmHoldSeconds": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "profession-60",
+      "sourceId": 60,
+      "name": "Judge",
+      "effectName": "Order in the Court",
+      "status": "DEV wave4 slice; source-grounded T1-T3",
+      "effect": "Gavel-stun (2s hold) a monster in your room 1/2/3 times per haunt for 10s; T3 drives the monster 1 node away when stun ends.",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "heading": "## 60. Judge — Decides fairly; gavel; reads fine print",
+        "headingLine": 853,
+        "sha256": "f28dc4f138396788b0bb4df38ef19051f34ad6e7c0dcdd1d3258b271660ad0db"
+      },
+      "hooks": [
+        "activateAbility",
+        "tick"
+      ],
+      "ability": {
+        "action": "gavelStun",
+        "cadence": "haunt",
+        "targets": [
+          "monster"
+        ],
+        "minTier": 1
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "effectName": "Order in the Court",
+          "sourceLine": 857,
+          "sourceText": "Once per haunt, bang the gavel (hold 2s): a monster in your room is stunned for 10s.",
+          "effects": {
+            "gavelStunsPerHaunt": 1,
+            "gavelStunSeconds": 10,
+            "gavelHoldSeconds": 2
+          }
+        },
+        {
+          "tier": 2,
+          "effectName": "Order in the Court",
+          "sourceLine": 857,
+          "sourceText": "Twice per haunt, gavel-stun a monster in your room for 10s.",
+          "effects": {
+            "gavelStunsPerHaunt": 2,
+            "gavelStunSeconds": 10,
+            "gavelHoldSeconds": 2
+          }
+        },
+        {
+          "tier": 3,
+          "effectName": "Order in the Court",
+          "sourceLine": 857,
+          "sourceText": "Three times per haunt, gavel-stun for 10s, and the stunned monster is also driven one node away when the stun ends.",
+          "effects": {
+            "gavelStunsPerHaunt": 3,
+            "gavelStunSeconds": 10,
+            "gavelHoldSeconds": 2,
+            "stunEndDisplaceNodes": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "profession-77",
+      "sourceId": 77,
+      "name": "Podcaster",
+      "effectName": "Talk It Out",
+      "status": "DEV wave4 slice; source-grounded T1-T3",
+      "effect": "Whispers and taunts deal 10/20 less (0 at T3) Sanity damage to you; T2 +10 Sanity when a whisper ends; T3 reveals monster node for 10s.",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "heading": "## 77. Podcaster",
+        "headingLine": 963,
+        "sha256": "ed0687c095986157c1469527fd87e167959408f07bef2f21707795328fc09b51"
+      },
+      "hooks": [
+        "mitigateSanityDamage",
+        "tick"
+      ],
+      "ability": null,
+      "tiers": [
+        {
+          "tier": 1,
+          "effectName": "Talk It Out",
+          "sourceLine": 969,
+          "sourceText": "whispers and taunts deal 10 less Sanity damage to you (you narrate over them).",
+          "effects": {
+            "whisperTauntSanityReduction": 10
+          }
+        },
+        {
+          "tier": 2,
+          "effectName": "Talk It Out",
+          "sourceLine": 969,
+          "sourceText": "whispers and taunts deal 20 less Sanity damage to you, and you gain +10 Sanity when a whisper ends.",
+          "effects": {
+            "whisperTauntSanityReduction": 20,
+            "whisperEndSanity": 10
+          }
+        },
+        {
+          "tier": 3,
+          "effectName": "Talk It Out",
+          "sourceLine": 969,
+          "sourceText": "whispers and taunts deal 0 Sanity damage to you, and each whisper reveals the monster's current node for 10s (you interview the ghost).",
+          "effects": {
+            "whisperTauntSanityDamage": 0,
+            "whisperRevealNodeSeconds": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "profession-82",
+      "sourceId": 82,
+      "name": "Actor",
+      "effectName": "Method Acting",
+      "status": "DEV wave4 slice; source-grounded T1-T3",
+      "effect": "Once per haunt, the monster ignores you for 10s/20s/30s; T2 channels uninterruptible; T3 30% faster channels and redirects monster.",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "heading": "## 82. Actor",
+        "headingLine": 1003,
+        "sha256": "70a5196fd577e26aa169c28b4fff35a8d0c1bf4ee8ca35fb5bbd89acf068165f"
+      },
+      "hooks": [
+        "activateAbility",
+        "modifyHoldDurationMs",
+        "tick"
+      ],
+      "ability": {
+        "action": "methodActing",
+        "cadence": "haunt",
+        "targets": [
+          "self"
+        ],
+        "minTier": 1
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "effectName": "Method Acting",
+          "sourceLine": 1009,
+          "sourceText": "once per haunt, play a prop: the monster ignores you completely for 10s.",
+          "effects": {
+            "ignoreSeconds": 10,
+            "usesPerHaunt": 1
+          }
+        },
+        {
+          "tier": 2,
+          "effectName": "Method Acting",
+          "sourceLine": 1009,
+          "sourceText": "once per haunt, the monster ignores you for 20s, and your channels cannot be interrupted by the monster while ignored.",
+          "effects": {
+            "ignoreSeconds": 20,
+            "usesPerHaunt": 1,
+            "channelUninterruptibleWhileIgnored": true
+          }
+        },
+        {
+          "tier": 3,
+          "effectName": "Method Acting",
+          "sourceLine": 1009,
+          "sourceText": "once per haunt, the monster ignores you for 30s, your channels complete 30% faster while ignored, and the monster investigates a different player's node instead.",
+          "effects": {
+            "ignoreSeconds": 30,
+            "usesPerHaunt": 1,
+            "channelSpeedBonusWhileIgnored": 0.3,
+            "redirectMonsterToOtherPlayerNode": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "profession-93",
+      "sourceId": 93,
+      "name": "Soldier / Veteran",
+      "effectName": "Stand Your Ground",
+      "status": "DEV wave4 slice; source-grounded T1-T3",
+      "effect": "Any barricade you hold lasts 10s/20s/30s longer; T3 first monster breaking it takes 10 damage.",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "heading": "## 93. Soldier / Veteran",
+        "headingLine": 1091,
+        "sha256": "3658de949edafa4965845abcb814270689f9882d05c7d2fe7ca7869fecacf9e9"
+      },
+      "hooks": [
+        "modifyWardDurationMs",
+        "activateAbility",
+        "tick"
+      ],
+      "ability": {
+        "action": "holdBarricade",
+        "cadence": "repeatable",
+        "targets": [
+          "ward"
+        ],
+        "minTier": 1
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "effectName": "Stand Your Ground",
+          "sourceLine": 1097,
+          "sourceText": "any barricade you hold lasts 10s longer.",
+          "effects": {
+            "barricadeExtraSeconds": 10
+          }
+        },
+        {
+          "tier": 2,
+          "effectName": "Stand Your Ground",
+          "sourceLine": 1097,
+          "sourceText": "any barricade you hold lasts 20s longer.",
+          "effects": {
+            "barricadeExtraSeconds": 20
+          }
+        },
+        {
+          "tier": 3,
+          "effectName": "Stand Your Ground",
+          "sourceLine": 1097,
+          "sourceText": "any barricade you hold lasts 30s longer, and the first monster that breaks it takes 10 damage.",
+          "effects": {
+            "barricadeExtraSeconds": 30,
+            "firstBreakerDamage": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "profession-98",
+      "sourceId": 98,
+      "name": "Unemployed",
+      "effectName": "Free Time",
+      "status": "DEV wave4 slice; source-grounded T1-T3",
+      "effect": "Every room you search gives +10/+20/+30 coins; T3 spawns 1 extra item for you per haunt.",
+      "source": {
+        "file": "gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md",
+        "heading": "## 98. Unemployed",
+        "headingLine": 1131,
+        "sha256": "73070ca79466203c91ef3cf51332661a15f1c296fda62a11a30c031a1be71c32"
+      },
+      "hooks": [
+        "onItemDiscovered",
+        "activateAbility"
+      ],
+      "ability": {
+        "action": "scavengeExtraItem",
+        "cadence": "haunt",
+        "targets": [
+          "self"
+        ],
+        "minTier": 3
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "effectName": "Free Time",
+          "sourceLine": 1137,
+          "sourceText": "every room you search gives you +10 coins (you had time to look properly).",
+          "effects": {
+            "coinsPerRoomSearched": 10
+          }
+        },
+        {
+          "tier": 2,
+          "effectName": "Free Time",
+          "sourceLine": 1137,
+          "sourceText": "every room you search gives you +20 coins.",
+          "effects": {
+            "coinsPerRoomSearched": 20
+          }
+        },
+        {
+          "tier": 3,
+          "effectName": "Free Time",
+          "sourceLine": 1137,
+          "sourceText": "every room you search gives you +30 coins, and one extra item spawns for you per haunt.",
+          "effects": {
+            "coinsPerRoomSearched": 30,
+            "extraItemSpawnsPerHaunt": 1
+          }
+        }
+      ]
+    }
+  ]
+}
