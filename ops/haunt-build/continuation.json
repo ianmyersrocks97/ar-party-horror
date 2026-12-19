@@ -235,6 +235,39 @@
       "verificationState": "CPU_STATIC_VERIFIED_CLAUDE_OPUS_PASS_UNITY_HUB_LICENSE_GATED"
     }
   },
+  "wave9Baseline20261219": {
+    "date": "2026-12-19",
+    "trackA": {
+      "workspace": "C:/AR-Party-Horror",
+      "branch": "track-a/unified-lan-v2",
+      "wave9Commits": [
+        {
+          "commit": "bb6d852",
+          "scope": "11 locked game types (B0-B10) & Haunt Math V2 location-first rules overlay (game-types.js + 19/19 tests, SplitMix32/mulberry32 matchNonce, zero sabotage nodeId leak, unified 0.35 m/s Red-Light threshold, tracking-state gating)"
+        },
+        {
+          "commit": "66b99f6",
+          "scope": "5th & 6th full multi-round haunts: The Golem H8-01 Fall and Wipe (golem-haunt.js + 18/18 tests) and Drowned Ghost H4-03 Salt, Pour, and Carry (drowned-haunt.js + 18/18 tests)"
+        },
+        {
+          "commit": "b67e4e6",
+          "scope": "6-haunt & 11-game-type unified LAN host (unified-haunt.ts + 13/13 tests) with poseUpdate physical motion extraction, windowed lateral sidestep, CSPRNG Mafia matchNonce, strict per-viewer redaction, and tracking-loss pose/baselineY reset (Claude Opus Re-Check 2 PASS)"
+        },
+        {
+          "commit": "7b2a702",
+          "scope": "Desktop Operator Console v7 6-haunt + 11-game-type LOBBY switcher, Golem/Drowned telemetry, and 2D SVG map overlays for Wipe/Salt/Pour/Place/Flood/Lava/Gas/Trap/Relic (13/13 subtests PASS)"
+        }
+      ],
+      "verificationState": "CPU_VERIFIED_WAVE9_CLAUDE_OPUS_PASS"
+    },
+    "trackB": {
+      "workspace": "C:/haunt-work/native-urp",
+      "branch": "native/urp-markerless-v2",
+      "headCommit": "220f93e",
+      "scope": "Location-first hands-free SpatialArHandsFreeController (pose stillness, lateral sidestep, vertical crouch, IMU slash/poke, gaze proximity auto-dwell, locked Volume UP/DOWN), GameTypeArOverlayPresenter (all 11 game types, safe-area directive strip, 12-slot floor rings), GolemWipeArPresenter (H8-01), DrownedSealArPresenter (H4-03), 6-haunt MinotaurClient/BreatherShopController/HauntP3Bootstrap wiring, and 50 EditMode NUnit tests (Claude Opus Re-Check 2 PASS)",
+      "verificationState": "CPU_STATIC_VERIFIED_CLAUDE_OPUS_PASS_UNITY_HUB_LICENSE_GATED"
+    }
+  },
   "objectiveStatus": "IN_PROGRESS",
   "scheduler": {
     "provider": "T3 application scheduler",
@@ -279,7 +312,7 @@
     "Other historical source blockers require per-ID fresh reconciliation; see historicalSourceBlockers20261122. No blanket all-remaining-blocked claim."
   ],
   "safety": "Preserve unrelated dirty host/phone/mapper/reconstruction files. No git add -A. Reconcile lease owner/task identity before recovery; do not cancel productive workers or unknown processes. Stop this scheduler when no independent eligible work remains and every remaining ID has a precise escalated blocker.",
-  "updatedAt": "2026-12-19T08:40:00Z",
+  "updatedAt": "2026-12-19T16:30:00Z",
   "queue": {
     "schema": "haunt-promotion/2",
     "migrationBackup": "ops/haunt-build/queue-before-v2-20261122T012753Z.sqlite3",
