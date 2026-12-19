@@ -42,9 +42,26 @@ const commandId = z.string().min(1).max(128);
 const stopGenerationSchema = z.number().int().min(0);
 const lit = <T extends string>(name: T) => z.literal(name);
 
-export type HauntType = 'minotaur' | 'dracula' | 'queen' | 'talos' | 'golem' | 'drowned';
+export type HauntType =
+  | 'minotaur'
+  | 'dracula'
+  | 'queen'
+  | 'talos'
+  | 'golem'
+  | 'drowned'
+  | 'clown'
+  | 'werewolf';
 
-const AVAILABLE_HAUNTS: readonly HauntType[] = ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned'] as const;
+const AVAILABLE_HAUNTS: readonly HauntType[] = [
+  'minotaur',
+  'dracula',
+  'queen',
+  'talos',
+  'golem',
+  'drowned',
+  'clown',
+  'werewolf',
+] as const;
 
 function defaultScenarioId(type: HauntType): string {
   if (type === 'dracula') return 'H6-01.dracula';
@@ -52,6 +69,8 @@ function defaultScenarioId(type: HauntType): string {
   if (type === 'talos') return 'H10-01.talos';
   if (type === 'golem') return 'H8-01.golem-wipe';
   if (type === 'drowned') return 'H4-03.drowned-seal';
+  if (type === 'clown') return 'H0-03.humming-clown';
+  if (type === 'werewolf') return 'H6-03.werewolf-restraint';
   return 'minotaur';
 }
 
@@ -146,6 +165,18 @@ const HauntSchema = z.discriminatedUnion('type', [
   z.object({ type: lit('finishPour'), commandId, stopGeneration: stopGenerationSchema, channelId: commandId.optional() }).strict(),
   z.object({ type: lit('beginPlace'), commandId, stopGeneration: stopGenerationSchema, itemId: z.string().min(1).max(64).optional() }).strict(),
   z.object({ type: lit('finishPlace'), commandId, stopGeneration: stopGenerationSchema, channelId: commandId.optional() }).strict(),
+  // Humming Clown (H0-03.humming-clown)
+  z.object({ type: lit('dodgeThrow'), commandId, stopGeneration: stopGenerationSchema }).strict(),
+  z.object({ type: lit('hitClown'), commandId, stopGeneration: stopGenerationSchema, amount: z.number().int().min(1).max(200) }).strict(),
+  z.object({ type: lit('useFlashBulb'), commandId, stopGeneration: stopGenerationSchema, itemId: z.string().min(1).max(64).optional() }).strict(),
+  z.object({ type: lit('beginClownStrike'), commandId, stopGeneration: stopGenerationSchema, itemId: z.string().min(1).max(64).optional() }).strict(),
+  z.object({ type: lit('finishClownStrike'), commandId, stopGeneration: stopGenerationSchema, channelId: commandId.optional() }).strict(),
+  // Werewolf (H6-03.werewolf-restraint)
+  z.object({ type: lit('hitWerewolf'), commandId, stopGeneration: stopGenerationSchema, amount: z.number().int().min(1).max(200), silver: z.boolean().optional() }).strict(),
+  z.object({ type: lit('silverStrike'), commandId, stopGeneration: stopGenerationSchema, itemId: z.string().min(1).max(64).optional() }).strict(),
+  z.object({ type: lit('calmBowl'), commandId, stopGeneration: stopGenerationSchema, itemId: z.string().min(1).max(64).optional() }).strict(),
+  z.object({ type: lit('beginRestraint'), commandId, stopGeneration: stopGenerationSchema }).strict(),
+  z.object({ type: lit('finishRestraint'), commandId, stopGeneration: stopGenerationSchema, channelId: commandId.optional() }).strict(),
   // Game-type Mafia emergency meeting vote
   z.object({ type: lit('castGameVote'), commandId, stopGeneration: stopGenerationSchema, targetId: z.string().min(1).max(64) }).strict(),
 ]);
@@ -219,6 +250,14 @@ const SAFE_LOG_SUMMARY_KEYS = [
   'salted',
   'poured',
   'placed',
+  'hitsLanded',
+  'hitsRequired',
+  'silverStunned',
+  'calmed',
+  'silverHitsLanded',
+  'silverHitsRequired',
+  'dualHoldOverlapMs',
+  'throwDodged',
 ] as const;
 
 const JoinSchema = z.object({
@@ -336,6 +375,8 @@ export function registerUnifiedHaunt(
   const { createTalosHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'talos-haunt.js'));
   const { createGolemHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'golem-haunt.js'));
   const { createDrownedHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'drowned-haunt.js'));
+  const { createClownHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'clown-haunt.js'));
+  const { createWerewolfHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'werewolf-haunt.js'));
   const {
     GAME_TYPES,
     DEFAULT_HAUNT_GAME_TYPE,
@@ -396,6 +437,12 @@ export function registerUnifiedHaunt(
     }
     if (type === 'drowned') {
       return createDrownedHaunt(baseOpts);
+    }
+    if (type === 'clown') {
+      return createClownHaunt(baseOpts);
+    }
+    if (type === 'werewolf') {
+      return createWerewolfHaunt(baseOpts);
     }
     return createHaunt({
       ...baseOpts,
@@ -923,6 +970,8 @@ export function registerUnifiedHaunt(
     const thaws = Array.isArray(refSnap?.haunt?.thaws) ? refSnap.haunt.thaws : [];
     const golem = refSnap?.haunt?.golem ?? null;
     const flood = refSnap?.haunt?.flood ?? null;
+    const clown = refSnap?.haunt?.clown ?? null;
+    const werewolf = refSnap?.haunt?.werewolf ?? null;
     const boss = refSnap?.haunt?.boss ?? null;
     const creature = refSnap?.creature
       ? {
@@ -998,6 +1047,8 @@ export function registerUnifiedHaunt(
       thaws,
       golem,
       flood,
+      clown,
+      werewolf,
       boss,
       creature,
       creatures,
@@ -1034,7 +1085,7 @@ export function registerUnifiedHaunt(
       return;
     }
     if (rawHauntType !== undefined && !AVAILABLE_HAUNTS.includes(rawHauntType)) {
-      res.status(400).json({ error: 'hauntType must be minotaur, dracula, queen, talos, golem, or drowned' });
+      res.status(400).json({ error: 'hauntType must be minotaur, dracula, queen, talos, golem, drowned, clown, or werewolf' });
       return;
     }
     if (rawGameType !== undefined && (typeof rawGameType !== 'string' || !rawGameType.trim())) {
@@ -1750,8 +1801,33 @@ export function registerUnifiedHaunt(
         }
       }
 
+      let forwardedClownDodge = false;
+      if (
+        hauntType === 'clown' &&
+        isPlayPhase &&
+        !haunt.isHostPaused() &&
+        (lateralImpulse >= 0.45 || verticalDipM >= 0.25)
+      ) {
+        const curSnap = haunt.getSnapshot(entry.playerId);
+        const activeThrow = curSnap?.haunt?.clown?.activeThrow;
+        if (activeThrow && activeThrow.targetId === entry.playerId) {
+          const dodgeRes = haunt.dispatch(
+            entry.playerId,
+            {
+              type: 'dodgeThrow',
+              commandId: `pose-dodge-${++internalCmdCounter}`,
+              stopGeneration: getHauntStopGeneration(),
+            },
+            t,
+          );
+          if (dodgeRes?.ok) {
+            forwardedClownDodge = true;
+          }
+        }
+      }
+
       const overlayEvents = advanceOverlay(t);
-      if (nodeChanged || forwardedGolemMotion || overlayEvents.length > 0) {
+      if (nodeChanged || forwardedGolemMotion || forwardedClownDodge || overlayEvents.length > 0) {
         broadcastSnapshots(true);
       }
       flushPartyPoses(false);

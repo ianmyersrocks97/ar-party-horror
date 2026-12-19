@@ -1217,7 +1217,7 @@ test('Wave 6 W6-A: multi-haunt (minotaur + dracula) LOBBY switcher, Dracula Sock
   const initStatus = await getStatus();
   assert.equal(srv.unified.getHauntType(), 'minotaur');
   assert.equal(initStatus.hauntType, 'minotaur');
-  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned']);
+  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf']);
   assert.equal(initStatus.scenarioId, 'minotaur');
   assert.deepEqual(initStatus.tributes, { delivered: 0, target: 10, remaining: 10 });
   assert.equal(initStatus.wards, null);
@@ -1296,7 +1296,7 @@ test('Wave 6 W6-A: multi-haunt (minotaur + dracula) LOBBY switcher, Dracula Sock
   const lobbyStatus = await getStatus();
   assert.equal(lobbyStatus.hauntType, 'dracula');
   assert.equal(lobbyStatus.scenarioId, 'H6-01.dracula');
-  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned']);
+  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf']);
   assert.equal(lobbyStatus.tributes, null);
   assert.deepEqual(lobbyStatus.wards, {
     requiredNodes: ['tribute-door', 'hall-fork'],
@@ -1480,7 +1480,7 @@ test('Wave 6 W6-A: multi-haunt (minotaur + dracula) LOBBY switcher, Dracula Sock
   const directStatus = await directStatusRes.json();
   assert.equal(directStatus.hauntType, 'dracula');
   assert.equal(directStatus.scenarioId, 'H6-01.dracula');
-  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned']);
+  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf']);
   assert.equal(directStatus.tributes, null);
 
   const directClient = new SocketIoTestClient(directPort, 'directHost');
@@ -1532,7 +1532,7 @@ test('Wave 7 W7-A: multi-haunt Queen (H3-01.the-queen) LOBBY switcher, Queen Soc
   // 1. Default Minotaur status lists all 4 haunts and null/empty Queen/Talos fields
   const initStatus = await getStatus();
   assert.equal(srv.unified.getHauntType(), 'minotaur');
-  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned']);
+  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf']);
   assert.equal(initStatus.seals, null);
   assert.deepEqual(initStatus.thaws, []);
   assert.equal(initStatus.boss, null);
@@ -1587,7 +1587,7 @@ test('Wave 7 W7-A: multi-haunt Queen (H3-01.the-queen) LOBBY switcher, Queen Soc
   const lobbyStatus = await getStatus();
   assert.equal(lobbyStatus.hauntType, 'queen');
   assert.equal(lobbyStatus.scenarioId, 'H3-01.the-queen');
-  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned']);
+  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf']);
   assert.equal(lobbyStatus.tributes, null);
   assert.equal(lobbyStatus.seals.vent.nodeId, 'mouth');
   assert.equal(lobbyStatus.seals.vent.sealed, false);
@@ -1858,7 +1858,7 @@ test('Wave 7 W7-A: multi-haunt Queen (H3-01.the-queen) LOBBY switcher, Queen Soc
   const directStatus = await directStatusRes.json();
   assert.equal(directStatus.hauntType, 'queen');
   assert.equal(directStatus.scenarioId, 'H3-01.the-queen');
-  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned']);
+  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf']);
   assert.equal(directStatus.tributes, null);
   assert.equal(directStatus.seals, null);
   assert.deepEqual(directStatus.thaws, []);
@@ -1914,7 +1914,7 @@ test('Wave 8 W8-A: multi-haunt Talos (H10-01.talos) LOBBY switcher, Talos Socket
   // 1. Default Minotaur status lists all 4 haunts, non-null tributes, null boss
   const initStatus = await getStatus();
   assert.equal(srv.unified.getHauntType(), 'minotaur');
-  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned']);
+  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf']);
   assert.deepEqual(initStatus.tributes, { delivered: 0, target: 10, remaining: 10 });
   assert.equal(initStatus.boss, null);
 
@@ -1968,7 +1968,7 @@ test('Wave 8 W8-A: multi-haunt Talos (H10-01.talos) LOBBY switcher, Talos Socket
   const lobbyStatus = await getStatus();
   assert.equal(lobbyStatus.hauntType, 'talos');
   assert.equal(lobbyStatus.scenarioId, 'H10-01.talos');
-  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned']);
+  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf']);
   assert.equal(lobbyStatus.tributes, null);
   assert.deepEqual(lobbyStatus.boss, {
     hp: 200,
@@ -2259,7 +2259,7 @@ test('Wave 8 W8-A: multi-haunt Talos (H10-01.talos) LOBBY switcher, Talos Socket
   const directStatus = await directStatusRes.json();
   assert.equal(directStatus.hauntType, 'talos');
   assert.equal(directStatus.scenarioId, 'H10-01.talos');
-  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned']);
+  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf']);
   assert.equal(directStatus.tributes, null);
   assert.equal(directStatus.boss, null);
 
@@ -2314,7 +2314,7 @@ test('Wave 9 W9-C1: Golem (H8-01.golem-wipe) LOBBY switcher, strict Zod validati
 
   // 1. Initial status exposes all 6 haunts and all 11 locked game types
   const initStatus = await getStatus();
-  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned']);
+  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf']);
   assert.equal(initStatus.availableGameTypes.length, 11);
   assert.equal(initStatus.availableGameTypes[0].id, 'hide_and_seek');
   assert.equal(initStatus.availableGameTypes[10].id, 'red_light_green_light');
@@ -3045,4 +3045,507 @@ test('Wave 9 W9-C1: 11 locked game types, Haunt Math V2 auto walk, poseUpdate RL
   assert.deepEqual(resolvedSnap.haunt.gameType.ejectedPlayerIds, [traitorId]);
 
   await Promise.all(players.map((c) => c.close()));
+});
+
+test('Wave 10 W10-B1: Humming Clown (H0-03.humming-clown) LOBBY switcher, strict Zod validation, poseUpdate sidestep throw-dodge, Flash Bulb suppression, 3x 1.5s strikes, and direct clown server', async (t) => {
+  let clock = 1000000;
+  const srv = createUnifiedLanServer({
+    port: 0,
+    tickMs: 50,
+    now: () => clock,
+  });
+  t.after(() => srv.close());
+  const { port } = await srv.whenReady;
+
+  const getStatus = async () => {
+    const res = await fetch(`http://127.0.0.1:${port}/api/unified/status`, {
+      headers: { Authorization: `Bearer ${srv.unified.adminToken}` },
+    });
+    assert.equal(res.status, 200);
+    return res.json();
+  };
+
+  const postSwitch = (body, headers = {}) =>
+    fetch(`http://127.0.0.1:${port}/api/unified/switch-haunt`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify(body),
+    });
+
+  // 1. Initial status exposes all 8 haunts
+  const initStatus = await getStatus();
+  assert.deepEqual(initStatus.availableHaunts, [
+    'minotaur',
+    'dracula',
+    'queen',
+    'talos',
+    'golem',
+    'drowned',
+    'clown',
+    'werewolf',
+  ]);
+  assert.equal(initStatus.clown, null);
+  assert.equal(initStatus.werewolf, null);
+
+  const host = new SocketIoTestClient(port, 'clownHost');
+  const guest = new SocketIoTestClient(port, 'clownGuest');
+  await Promise.all([host.connect(), guest.connect()]);
+
+  host.sendFrame({ type: 'join', name: 'Host' });
+  const hJoin = await host.waitFrame((m) => m.type === 'joined', 'host join');
+  guest.sendFrame({ type: 'join', name: 'Guest' });
+  const gJoin = await guest.waitFrame((m) => m.type === 'joined', 'guest join');
+
+  // 2. Host switches to clown in LOBBY -> default gameType tag
+  const switchRes = await postSwitch({ hauntType: 'clown' }, { 'X-Haunt-Host-Secret': hJoin.secret });
+  assert.equal(switchRes.status, 200);
+  const switchJson = await switchRes.json();
+  assert.equal(switchJson.ok, true);
+  assert.equal(switchJson.hauntType, 'clown');
+  assert.equal(switchJson.scenarioId, 'H0-03.humming-clown');
+  assert.equal(switchJson.gameType, 'tag');
+  assert.equal(srv.unified.getHauntType(), 'clown');
+  assert.equal(srv.unified.getGameType(), 'tag');
+
+  await Promise.all([
+    host.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H0-03.humming-clown' && m.haunt.phase === 'LOBBY', 'host clown lobby'),
+    guest.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H0-03.humming-clown' && m.haunt.phase === 'LOBBY', 'guest clown lobby'),
+  ]);
+
+  const lobbyStatus = await getStatus();
+  assert.equal(lobbyStatus.hauntType, 'clown');
+  assert.equal(lobbyStatus.scenarioId, 'H0-03.humming-clown');
+  assert.equal(lobbyStatus.gameType, 'tag');
+  assert.equal(lobbyStatus.tributes, null);
+  assert.equal(lobbyStatus.werewolf, null);
+  assert.equal(lobbyStatus.clown.maxHp, 200);
+  assert.equal(lobbyStatus.clown.hitsRequired, 3);
+  assert.equal(lobbyStatus.clown.strikeNodeId, 'mouth');
+  assert.equal(lobbyStatus.boss.maxHp, 200);
+
+  let seq = 0;
+  const send = (c, type, extra = {}, gen = srv.unified.haunt.getStopGeneration()) =>
+    c.sendFrame({ type, commandId: `c10-${++seq}`, stopGeneration: gen, ...extra });
+
+  // 3. Begin PREP and validate strict Zod schemas on all 5 Clown commands
+  send(host, 'begin');
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H0-03.humming-clown' && m.haunt.phase === 'PREP', 'clown PREP');
+
+  send(host, 'dodgeThrow', { bogus: true });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'dodgeThrow bogus')).code, 'BAD_COMMAND');
+  send(host, 'hitClown', { amount: 0 });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'hitClown 0')).code, 'BAD_COMMAND');
+  send(host, 'hitClown', { amount: 201 });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'hitClown 201')).code, 'BAD_COMMAND');
+  send(host, 'useFlashBulb', { bogus: true });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'useFlashBulb bogus')).code, 'BAD_COMMAND');
+  send(host, 'beginClownStrike', { bogus: 1 });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'beginClownStrike bogus')).code, 'BAD_COMMAND');
+  send(host, 'finishClownStrike', { extra: 'no' });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'finishClownStrike extra')).code, 'BAD_COMMAND');
+
+  // Pickup 2 items in PREP: sledge-prop (host at hall-fork) and flash-bulb (guest at corner-a)
+  send(host, 'move', { toNodeId: 'hall-fork' });
+  await host.waitFrame((m) => m.type === 'snapshot' && m.you?.nodeId === 'hall-fork', 'host hall-fork');
+  send(host, 'pickupItem', { itemId: 'sledge-prop' });
+  await host.waitFrame((m) => m.type === 'snapshot' && m.you?.inventory?.includes('sledge-prop'), 'host sledge-prop');
+
+  send(guest, 'move', { toNodeId: 'corner-a' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.you?.nodeId === 'corner-a', 'guest corner-a');
+  send(guest, 'pickupItem', { itemId: 'flash-bulb' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.you?.inventory?.includes('flash-bulb'), 'guest flash-bulb');
+
+  send(host, 'start');
+  await host.waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'R1', 'clown R1');
+
+  // Fast-forward R1 & R2 to R3
+  const cpR1 = srv.unified.haunt.checkpoint();
+  for (const e of cpR1.stalkers) { e.health = 0; e.status = 'DEAD'; }
+  cpR1.stalkers[0].health = 20;
+  cpR1.stalkers[0].status = 'ALIVE';
+  cpR1.stalkers[0].nodeId = 'hall-fork';
+  srv.unified.haunt.restore(cpR1);
+  clock += 1200;
+  srv.unified.haunt.advanceTo(clock);
+  assert.equal(srv.unified.haunt.dispatch(hJoin.playerId, { type: 'strike', commandId: 'c-clr-r1', stopGeneration: 0, targetId: 'stalker-01' }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'BREATHER_1');
+  assert.equal(srv.unified.haunt.dispatch(hJoin.playerId, { type: 'skipBreather', commandId: 'c-sk-1', stopGeneration: 0 }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'R2');
+
+  const cpR2 = srv.unified.haunt.checkpoint();
+  for (const w of cpR2.mimicWaves.waves) {
+    for (const e of w.enemies) { e.health = 0; e.status = 'DEAD'; }
+  }
+  cpR2.mimicWaves.waves[0].status = 'COMPLETED';
+  cpR2.mimicWaves.currentWaveIndex = 1;
+  cpR2.mimicWaves.waves[1].status = 'ACTIVE';
+  cpR2.mimicWaves.waves[1].enemies[0].health = 20;
+  cpR2.mimicWaves.waves[1].enemies[0].status = 'ALIVE';
+  cpR2.mimicWaves.waves[1].enemies[0].nodeId = 'hall-fork';
+  srv.unified.haunt.restore(cpR2);
+  clock += 1200;
+  srv.unified.haunt.advanceTo(clock);
+  assert.equal(srv.unified.haunt.dispatch(hJoin.playerId, { type: 'strike', commandId: 'c-clr-r2', stopGeneration: 0, targetId: cpR2.mimicWaves.waves[1].enemies[0].id }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'BREATHER_2');
+  assert.equal(srv.unified.haunt.dispatch(hJoin.playerId, { type: 'skipBreather', commandId: 'c-sk-2', stopGeneration: 0 }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'R3');
+
+  // Position host (sledge-prop) & guest (flash-bulb) at mouth with an active 1.0s Humming Throw targeting guest
+  const cpR3 = srv.unified.haunt.checkpoint();
+  cpR3.players.find((p) => p.id === hJoin.playerId).nodeId = 'mouth';
+  cpR3.players.find((p) => p.id === gJoin.playerId).nodeId = 'mouth';
+  cpR3.brain.nodeId = 'mouth';
+  cpR3.brain.state = 'Patrol';
+  cpR3.brain.nextStepAt = cpR3.vt + 60000;
+  cpR3.nextThrowAt = cpR3.vt + 60000;
+  cpR3.activeThrow = {
+    id: 'throw-pose-1',
+    targetId: gJoin.playerId,
+    startedAt: cpR3.vt,
+    hitAt: cpR3.vt + 1000,
+    gen: 0,
+  };
+  srv.unified.haunt.restore(cpR3);
+  srv.unified.haunt.getBrain().ignorePlayer(hJoin.playerId);
+  srv.unified.haunt.getBrain().ignorePlayer(gJoin.playerId);
+
+  // 4. Physical poseUpdate sidestep (>= 0.45m lateralImpulse) auto-dodges active Humming Throw hands-free!
+  const pkg = srv.unified.getRoomPackage();
+  const mouthBinding = pkg.nodeBindings.find((nb) => nb.nodeId === 'mouth');
+  assert.ok(mouthBinding);
+  guest.emit('poseUpdate', {
+    frameId: pkg.frameId,
+    position: [mouthBinding.position[0], 1.6, mouthBinding.position[2]],
+    trackingState: 'tracking',
+    timestampMs: clock,
+  });
+  await guest.waitEvent('partyPoses');
+
+  clock += 200;
+  const dodgeTargetVt = cpR3.vt + 200;
+  guest.emit('poseUpdate', {
+    frameId: pkg.frameId,
+    position: [mouthBinding.position[0] + 0.55, 1.6, mouthBinding.position[2]],
+    trackingState: 'tracking',
+    timestampMs: clock,
+  });
+  const dodgedSnap = await guest.waitFrame(
+    (m) => m.type === 'snapshot' && m.haunt?.phase === 'R3' && m.at >= dodgeTargetVt && m.haunt?.clown?.activeThrow === null,
+    'clown pose sidestep auto-dodge',
+  );
+  assert.equal(dodgedSnap.you.hp, 100, 'physical sidestep dodges 20 HP Humming Throw');
+  const postDodgeStatus = await getStatus();
+  assert.ok(postDodgeStatus.recentEvents.some((e) => e.type === 'clown-throw-dodged' && e.targetId === gJoin.playerId));
+
+  // 5. useFlashBulb (35 dmg) + hitClown (20 dmg) suppresses Clown, then 3 x 1.5s clown-strike holds -> COMPLETE CLOWN_BANISHED
+  send(guest, 'useFlashBulb', { itemId: 'flash-bulb' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.haunt?.clown?.hp === 165, 'clown flash bulb hit');
+
+  send(host, 'hitClown', { amount: 20 });
+  await host.waitFrame(
+    (m) => m.type === 'snapshot' && m.haunt?.clown?.suppressed === true && m.haunt?.clown?.strikeAvailable === true,
+    'clown suppressed 1',
+  );
+
+  for (let strikeNum = 1; strikeNum <= 3; strikeNum += 1) {
+    if (strikeNum > 1) {
+      send(host, 'hitClown', { amount: 50 });
+      await host.waitFrame(
+        (m) => m.type === 'snapshot' && m.haunt?.clown?.suppressed === true && m.haunt?.clown?.hitsLanded === strikeNum - 1,
+        `clown suppressed ${strikeNum}`,
+      );
+    }
+    send(host, 'beginClownStrike', { itemId: 'sledge-prop' });
+    const holdSnap = await host.waitFrame(
+      (m) => m.type === 'snapshot' && m.you?.hold?.kind === 'clown-strike' && m.haunt?.clown?.hitsLanded === strikeNum - 1,
+      `clown strike ${strikeNum} started`,
+    );
+    const channelId = holdSnap.you.hold.id;
+    const prevLease = holdSnap.you.hold.leaseExpiresAt;
+
+    clock += 1000;
+    srv.unified.haunt.advanceTo(clock);
+    send(host, 'holdAck', { channelId });
+    await host.waitFrame(
+      (m) => m.type === 'snapshot' && m.you?.hold?.id === channelId && m.you.hold.leaseExpiresAt > prevLease,
+      `clown strike ${strikeNum} holdAck`,
+    );
+
+    clock += 600;
+    srv.unified.haunt.advanceTo(clock);
+    send(host, 'finishClownStrike', { channelId });
+
+    if (strikeNum < 3) {
+      await host.waitFrame(
+        (m) => m.type === 'snapshot' && m.haunt?.clown?.hitsLanded === strikeNum,
+        `clown strike ${strikeNum} landed`,
+      );
+    } else {
+      const completeSnap = await host.waitFrame(
+        (m) => m.type === 'snapshot' && m.haunt?.phase === 'COMPLETE',
+        'clown COMPLETE',
+      );
+      assert.equal(completeSnap.haunt.clown.hitsLanded, 3);
+      assert.equal(completeSnap.haunt.clown.outcome, 'CLOWN_BANISHED');
+    }
+  }
+
+  const finalStatus = await getStatus();
+  assert.equal(finalStatus.phase, 'COMPLETE');
+  assert.equal(finalStatus.clown.hitsLanded, 3);
+  assert.equal(finalStatus.clown.hitsRequired, 3);
+  assert.equal(finalStatus.clown.outcome, 'CLOWN_BANISHED');
+  assert.equal(finalStatus.boss.outcome, 'CLOWN_BANISHED');
+  assert.equal(finalStatus.tributes, null);
+  assert.ok(finalStatus.recentEvents.some((e) => e.type === 'clown-banished' && e.hitsLanded === 3 && e.outcome === 'CLOWN_BANISHED'));
+
+  await Promise.all([host.close(), guest.close()]);
+
+  // 6. Direct startup with hauntType: 'clown'
+  const directSrv = createUnifiedLanServer({ port: 0, tickMs: 50, hauntType: 'clown' });
+  t.after(() => directSrv.close());
+  const { port: directPort } = await directSrv.whenReady;
+  assert.equal(directSrv.unified.getHauntType(), 'clown');
+  assert.equal(directSrv.unified.getGameType(), 'tag');
+  const directStatus = await (await fetch(`http://127.0.0.1:${directPort}/api/unified/status`, {
+    headers: { Authorization: `Bearer ${directSrv.unified.adminToken}` },
+  })).json();
+  assert.equal(directStatus.hauntType, 'clown');
+  assert.equal(directStatus.scenarioId, 'H0-03.humming-clown');
+  assert.equal(directStatus.gameType, 'tag');
+  assert.equal(directStatus.tributes, null);
+  assert.equal(directStatus.availableHaunts.length, 8);
+});
+
+test('Wave 10 W10-B1: Werewolf (H6-03.werewolf-restraint) LOBBY switcher, strict Zod validation, silverStrike stun + calmBowl D72 + 2-player 4s dual-hold restraint, and direct werewolf server', async (t) => {
+  let clock = 1100000;
+  const srv = createUnifiedLanServer({
+    port: 0,
+    tickMs: 50,
+    now: () => clock,
+  });
+  t.after(() => srv.close());
+  const { port } = await srv.whenReady;
+
+  const getStatus = async () => {
+    const res = await fetch(`http://127.0.0.1:${port}/api/unified/status`, {
+      headers: { Authorization: `Bearer ${srv.unified.adminToken}` },
+    });
+    assert.equal(res.status, 200);
+    return res.json();
+  };
+
+  const postSwitch = (body, headers = {}) =>
+    fetch(`http://127.0.0.1:${port}/api/unified/switch-haunt`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify(body),
+    });
+
+  const host = new SocketIoTestClient(port, 'wolfHost');
+  const guest = new SocketIoTestClient(port, 'wolfGuest');
+  await Promise.all([host.connect(), guest.connect()]);
+
+  host.sendFrame({ type: 'join', name: 'Host' });
+  const hJoin = await host.waitFrame((m) => m.type === 'joined', 'host join');
+  guest.sendFrame({ type: 'join', name: 'Guest' });
+  const gJoin = await guest.waitFrame((m) => m.type === 'joined', 'guest join');
+
+  // 1. Host switches to werewolf in LOBBY -> default gameType sardines
+  const switchRes = await postSwitch({ hauntType: 'werewolf' }, { 'X-Haunt-Host-Secret': hJoin.secret });
+  assert.equal(switchRes.status, 200);
+  const switchJson = await switchRes.json();
+  assert.equal(switchJson.ok, true);
+  assert.equal(switchJson.hauntType, 'werewolf');
+  assert.equal(switchJson.scenarioId, 'H6-03.werewolf-restraint');
+  assert.equal(switchJson.gameType, 'sardines');
+  assert.equal(srv.unified.getHauntType(), 'werewolf');
+  assert.equal(srv.unified.getGameType(), 'sardines');
+
+  await Promise.all([
+    host.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H6-03.werewolf-restraint' && m.haunt.phase === 'LOBBY', 'host werewolf lobby'),
+    guest.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H6-03.werewolf-restraint' && m.haunt.phase === 'LOBBY', 'guest werewolf lobby'),
+  ]);
+
+  const lobbyStatus = await getStatus();
+  assert.equal(lobbyStatus.hauntType, 'werewolf');
+  assert.equal(lobbyStatus.scenarioId, 'H6-03.werewolf-restraint');
+  assert.equal(lobbyStatus.gameType, 'sardines');
+  assert.equal(lobbyStatus.tributes, null);
+  assert.equal(lobbyStatus.clown, null);
+  assert.equal(lobbyStatus.werewolf.maxHp, 200);
+  assert.equal(lobbyStatus.werewolf.restraintNodeId, 'mouth');
+  assert.equal(lobbyStatus.werewolf.totalRestraintMs, 4000);
+  assert.equal(lobbyStatus.boss.maxHp, 200);
+
+  let seq = 0;
+  const send = (c, type, extra = {}, gen = srv.unified.haunt.getStopGeneration()) =>
+    c.sendFrame({ type, commandId: `w10-${++seq}`, stopGeneration: gen, ...extra });
+
+  // 2. Begin PREP and validate strict Zod schemas on all 5 Werewolf commands
+  send(host, 'begin');
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H6-03.werewolf-restraint' && m.haunt.phase === 'PREP', 'werewolf PREP');
+
+  send(host, 'hitWerewolf', { amount: 0 });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'hitWerewolf 0')).code, 'BAD_COMMAND');
+  send(host, 'hitWerewolf', { amount: 201 });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'hitWerewolf 201')).code, 'BAD_COMMAND');
+  send(host, 'hitWerewolf', { amount: 20, silver: 'yes' });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'hitWerewolf bad silver')).code, 'BAD_COMMAND');
+  send(host, 'silverStrike', { bogus: true });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'silverStrike bogus')).code, 'BAD_COMMAND');
+  send(host, 'calmBowl', { bogus: true });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'calmBowl bogus')).code, 'BAD_COMMAND');
+  send(host, 'beginRestraint', { bogus: 1 });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'beginRestraint bogus')).code, 'BAD_COMMAND');
+  send(host, 'finishRestraint', { extra: 'no' });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'finishRestraint extra')).code, 'BAD_COMMAND');
+
+  // Pickup 2 items in PREP: silver-blade (host at corner-a) and singing-bowl (guest at corner-b)
+  send(host, 'move', { toNodeId: 'corner-a' });
+  await host.waitFrame((m) => m.type === 'snapshot' && m.you?.nodeId === 'corner-a', 'host corner-a');
+  send(host, 'pickupItem', { itemId: 'silver-blade' });
+  await host.waitFrame((m) => m.type === 'snapshot' && m.you?.inventory?.includes('silver-blade'), 'host silver-blade');
+
+  send(guest, 'move', { toNodeId: 'corner-a' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.you?.nodeId === 'corner-a', 'guest corner-a');
+  send(guest, 'move', { toNodeId: 'corner-b' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.you?.nodeId === 'corner-b', 'guest corner-b');
+  send(guest, 'pickupItem', { itemId: 'singing-bowl' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.you?.inventory?.includes('singing-bowl'), 'guest singing-bowl');
+
+  send(host, 'start');
+  await host.waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'R1', 'werewolf R1');
+
+  // Fast-forward R1 & R2 to R3
+  const cpR1 = srv.unified.haunt.checkpoint();
+  for (const e of cpR1.hounds) { e.health = 0; e.status = 'DEAD'; }
+  cpR1.hounds[0].health = 20;
+  cpR1.hounds[0].status = 'ALIVE';
+  cpR1.hounds[0].nodeId = 'corner-a';
+  srv.unified.haunt.restore(cpR1);
+  clock += 1200;
+  srv.unified.haunt.advanceTo(clock);
+  assert.equal(srv.unified.haunt.dispatch(hJoin.playerId, { type: 'strike', commandId: 'w-clr-r1', stopGeneration: 0, targetId: 'hound-01' }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'BREATHER_1');
+  assert.equal(srv.unified.haunt.dispatch(hJoin.playerId, { type: 'skipBreather', commandId: 'w-sk-1', stopGeneration: 0 }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'R2');
+
+  const cpR2 = srv.unified.haunt.checkpoint();
+  for (const w of cpR2.stalkerWaves.waves) {
+    for (const e of w.enemies) { e.health = 0; e.status = 'DEAD'; }
+  }
+  cpR2.stalkerWaves.waves[0].status = 'COMPLETED';
+  cpR2.stalkerWaves.currentWaveIndex = 1;
+  cpR2.stalkerWaves.waves[1].status = 'ACTIVE';
+  cpR2.stalkerWaves.waves[1].enemies[0].health = 20;
+  cpR2.stalkerWaves.waves[1].enemies[0].status = 'ALIVE';
+  cpR2.stalkerWaves.waves[1].enemies[0].nodeId = 'corner-a';
+  srv.unified.haunt.restore(cpR2);
+  clock += 1200;
+  srv.unified.haunt.advanceTo(clock);
+  assert.equal(srv.unified.haunt.dispatch(hJoin.playerId, { type: 'strike', commandId: 'w-clr-r2', stopGeneration: 0, targetId: cpR2.stalkerWaves.waves[1].enemies[0].id }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'BREATHER_2');
+  assert.equal(srv.unified.haunt.dispatch(hJoin.playerId, { type: 'skipBreather', commandId: 'w-sk-2', stopGeneration: 0 }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'R3');
+
+  // Position host (silver-blade) & guest (singing-bowl) at mouth with Werewolf at mouth
+  const cpR3 = srv.unified.haunt.checkpoint();
+  cpR3.players.find((p) => p.id === hJoin.playerId).nodeId = 'mouth';
+  cpR3.players.find((p) => p.id === gJoin.playerId).nodeId = 'mouth';
+  cpR3.brain.nodeId = 'mouth';
+  cpR3.brain.state = 'Patrol';
+  cpR3.brain.nextStepAt = cpR3.vt + 60000;
+  cpR3.nextWerewolfLungeAt = cpR3.vt + 60000;
+  srv.unified.haunt.restore(cpR3);
+  srv.unified.haunt.getBrain().ignorePlayer(hJoin.playerId);
+  srv.unified.haunt.getBrain().ignorePlayer(gJoin.playerId);
+
+  // 3. silverStrike (40 silver dmg) + hitWerewolf (15 silver dmg) -> silverStunned!
+  send(host, 'silverStrike', { itemId: 'silver-blade' });
+  await host.waitFrame((m) => m.type === 'snapshot' && m.haunt?.werewolf?.hp === 160, 'werewolf silverStrike hit');
+
+  send(host, 'hitWerewolf', { amount: 15, silver: true });
+  await host.waitFrame(
+    (m) => m.type === 'snapshot' && m.haunt?.werewolf?.silverStunned === true,
+    'werewolf silverStunned',
+  );
+
+  // 4. calmBowl D72 -> calmed && restraintAvailable
+  send(guest, 'calmBowl', { itemId: 'singing-bowl' });
+  await guest.waitFrame(
+    (m) => m.type === 'snapshot' && m.haunt?.werewolf?.calmed === true && m.haunt?.werewolf?.restraintAvailable === true,
+    'werewolf calmed',
+  );
+
+  // 5. 2 distinct players simultaneous 4s beginRestraint / holdAck / finishRestraint at mouth -> COMPLETE WEREWOLF_RESTRAINED
+  send(host, 'beginRestraint');
+  const holdASnap = await host.waitFrame(
+    (m) => m.type === 'snapshot' && m.you?.hold?.kind === 'restraint' && m.you?.hold?.role === 'wolf-hold-a',
+    'wolf-hold-a started',
+  );
+  const holdAId = holdASnap.you.hold.id;
+  let prevLeaseA = holdASnap.you.hold.leaseExpiresAt;
+
+  send(guest, 'beginRestraint');
+  const holdBSnap = await guest.waitFrame(
+    (m) => m.type === 'snapshot' && m.you?.hold?.kind === 'restraint' && m.you?.hold?.role === 'wolf-hold-b',
+    'wolf-hold-b started',
+  );
+  const holdBId = holdBSnap.you.hold.id;
+  let prevLeaseB = holdBSnap.you.hold.leaseExpiresAt;
+
+  for (let step = 0; step < 4; step += 1) {
+    clock += 1000;
+    srv.unified.haunt.advanceTo(clock);
+    if (step < 3) {
+      send(host, 'holdAck', { channelId: holdAId });
+      send(guest, 'holdAck', { channelId: holdBId });
+      const [ackA, ackB] = await Promise.all([
+        host.waitFrame(
+          (m) => m.type === 'snapshot' && m.you?.hold?.id === holdAId && m.you.hold.leaseExpiresAt > prevLeaseA,
+          `restraint holdAck A ${step}`,
+        ),
+        guest.waitFrame(
+          (m) => m.type === 'snapshot' && m.you?.hold?.id === holdBId && m.you.hold.leaseExpiresAt > prevLeaseB,
+          `restraint holdAck B ${step}`,
+        ),
+      ]);
+      prevLeaseA = ackA.you.hold.leaseExpiresAt;
+      prevLeaseB = ackB.you.hold.leaseExpiresAt;
+    }
+  }
+
+  assert.equal(srv.unified.haunt.getSnapshot(hJoin.playerId).haunt.werewolf.dualHoldOverlapMs, 4000);
+
+  send(host, 'finishRestraint', { channelId: holdAId });
+  const restrainedSnap = await host.waitFrame(
+    (m) => m.type === 'snapshot' && m.haunt?.phase === 'COMPLETE',
+    'werewolf COMPLETE',
+  );
+  assert.equal(restrainedSnap.haunt.werewolf.outcome, 'WEREWOLF_RESTRAINED');
+
+  const finalStatus = await getStatus();
+  assert.equal(finalStatus.phase, 'COMPLETE');
+  assert.equal(finalStatus.werewolf.outcome, 'WEREWOLF_RESTRAINED');
+  assert.equal(finalStatus.boss.outcome, 'WEREWOLF_RESTRAINED');
+  assert.equal(finalStatus.tributes, null);
+  assert.ok(finalStatus.recentEvents.some((e) => e.type === 'werewolf-restrained' && e.dualHoldOverlapMs === 4000 && e.outcome === 'WEREWOLF_RESTRAINED'));
+
+  await Promise.all([host.close(), guest.close()]);
+
+  // 6. Direct startup with hauntType: 'werewolf'
+  const directSrv = createUnifiedLanServer({ port: 0, tickMs: 50, hauntType: 'werewolf' });
+  t.after(() => directSrv.close());
+  const { port: directPort } = await directSrv.whenReady;
+  assert.equal(directSrv.unified.getHauntType(), 'werewolf');
+  assert.equal(directSrv.unified.getGameType(), 'sardines');
+  const directStatus = await (await fetch(`http://127.0.0.1:${directPort}/api/unified/status`, {
+    headers: { Authorization: `Bearer ${directSrv.unified.adminToken}` },
+  })).json();
+  assert.equal(directStatus.hauntType, 'werewolf');
+  assert.equal(directStatus.scenarioId, 'H6-03.werewolf-restraint');
+  assert.equal(directStatus.gameType, 'sardines');
+  assert.equal(directStatus.tributes, null);
+  assert.equal(directStatus.availableHaunts.length, 8);
 });
