@@ -54,7 +54,11 @@ test('exports all 11 locked GAME_TYPES and DEFAULT_HAUNT_GAME_TYPE', () => {
     talos: 'obstacle_trap',
     golem: 'red_light_green_light',
     drowned: 'spreading_gas',
+    clown: 'tag',
+    werewolf: 'sardines',
   });
+  assert.equal(DEFAULT_HAUNT_GAME_TYPE.clown, 'tag');
+  assert.equal(DEFAULT_HAUNT_GAME_TYPE.werewolf, 'sardines');
 });
 
 test('game-types.js is pure: zero Date.now and zero Math.random', () => {
@@ -141,6 +145,14 @@ test('Haunt Math V2 player-count gate walking covers all 11 games and solo Slash
   const soloQueen = resolveGameType({ hauntType: 'queen', playerCount: 1, allowSoloFallback: true });
   assert.equal(soloQueen.gameTypeId, 'freeze_tag');
   assert.equal(soloQueen.walked, false);
+
+  const soloClown = resolveGameType({ hauntType: 'clown', playerCount: 1, allowSoloFallback: true });
+  assert.equal(soloClown.gameTypeId, 'tag');
+  assert.equal(soloClown.walked, false);
+
+  const soloWerewolf = resolveGameType({ hauntType: 'werewolf', playerCount: 1, allowSoloFallback: true });
+  assert.equal(soloWerewolf.gameTypeId, 'sardines');
+  assert.equal(soloWerewolf.walked, false);
 
   // Verify isGameLegal directly
   assert.equal(isGameLegal(7, 0, 1), true);

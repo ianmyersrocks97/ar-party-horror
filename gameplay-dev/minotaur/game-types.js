@@ -139,6 +139,8 @@ const DEFAULT_HAUNT_GAME_TYPE = Object.freeze({
   talos: 'obstacle_trap',
   golem: 'red_light_green_light',
   drowned: 'spreading_gas',
+  clown: 'tag',
+  werewolf: 'sardines',
 });
 
 // Modes with AI/solo fallback support when allowSoloFallback is explicitly enabled
