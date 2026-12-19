@@ -311,8 +311,8 @@ test('H8-03 Flood Watchman receives private 5s-lead warning and downed Watchman 
   assert.doesNotThrow(() => Checkpoints.validate(saved));
 });
 
-test('catalog exposes 22 scenarios including all 9 new haunt finales', () => {
-  assert.equal(C.scenarios.length, 22);
+test('catalog exposes 27 scenarios including all 9 Wave 1 haunt finales', () => {
+  assert.equal(C.scenarios.length, 27);
   for (const id of ['H8-01.golem-wipe', 'H1-02.lay-them-to-rest', 'H4-03.drowned-seal', 'H2-02.shoggoth-banish', 'H5-01.demon-banish', 'H6-03.werewolf-restraint', 'H7-03.guardian-wakes', 'H9-02.fairy-vote', 'H9-03.troll-toll']) {
     assert.ok(C.scenarios.some(s => s.id === id), id);
   }

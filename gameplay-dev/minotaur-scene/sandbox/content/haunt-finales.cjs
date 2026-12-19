@@ -1,9 +1,10 @@
 'use strict';
 
 const DATA = require('./haunt-finales.json');
-const scenarios = DATA.scenarios;
-const byId = new Map(scenarios.map(s => [s.id, s]));
-const owns = id => byId.has(id);
+const Wave2 = require('./haunt-finales-wave2.cjs');
+const scenarios = [...DATA.scenarios, ...Wave2.scenarios];
+const byId = new Map(DATA.scenarios.map(s => [s.id, s]));
+const owns = id => byId.has(id) || Wave2.owns(id);
 const current = rt => byId.get(rt.state.scenarioId);
 const living = rt => Object.values(rt.state.players).filter(p => p.health > 0);
 const held = (rt, role) => Object.values(rt.state.objective.holds || {}).filter(h => h.role === role);
@@ -19,6 +20,7 @@ function failObjective(rt, reason) {
 }
 
 function start(rt) {
+  if (Wave2.owns(rt.state.scenarioId)) return Wave2.start(rt);
   const s = current(rt);
   if (!s) return;
   const o = rt.state.objective;
@@ -50,6 +52,7 @@ function start(rt) {
 }
 
 function validateBegin(rt, actorId, role) {
+  if (Wave2.owns(rt.state.scenarioId)) return Wave2.validateBegin(rt, actorId, role);
   const s = current(rt);
   if (!s || rt.state.lifecycle !== 'RUNNING') return;
   const o = rt.state.objective;
@@ -97,6 +100,7 @@ function checkDownedWindow(rt, o, now, wipeRole, maxRecoveries, recoverEvent) {
 }
 
 function onHoldCancelled(rt, actorId, hold) {
+  if (Wave2.owns(rt.state.scenarioId)) return Wave2.onHoldCancelled(rt, actorId, hold);
   const s = current(rt);
   if (!s || !hold || rt.state.lifecycle !== 'RUNNING') return;
   const o = rt.state.objective;
@@ -120,6 +124,7 @@ function onHoldCancelled(rt, actorId, hold) {
 }
 
 function tick(rt, now) {
+  if (Wave2.owns(rt.state.scenarioId)) return Wave2.tick(rt, now);
   const s = current(rt);
   if (!s || rt.state.lifecycle !== 'RUNNING') return;
   const o = rt.state.objective;
@@ -255,6 +260,7 @@ function tick(rt, now) {
 }
 
 function confirm(rt, actorId, hold) {
+  if (Wave2.owns(rt.state.scenarioId)) return Wave2.confirm(rt, actorId, hold);
   const s = current(rt);
   if (!s || rt.state.lifecycle !== 'RUNNING') return;
   const o = rt.state.objective, now = rt.now();
@@ -390,6 +396,7 @@ function recordSilverHit(rt, actorId, durationMs = 10000) {
 }
 
 function afterCreatureDamage(rt, actorId, type) {
+  if (Wave2.owns(rt.state.scenarioId)) return Wave2.afterCreatureDamage(rt, actorId, type);
   const s = current(rt);
   if (!s || rt.state.lifecycle !== 'RUNNING') return;
   const o = rt.state.objective;
@@ -398,6 +405,7 @@ function afterCreatureDamage(rt, actorId, type) {
 }
 
 function onItemUsed(rt, actorId, type) {
+  if (Wave2.owns(rt.state.scenarioId)) return Wave2.onItemUsed(rt, actorId, type);
   const s = current(rt);
   if (!s || rt.state.lifecycle !== 'RUNNING' || !type) return;
   const o = rt.state.objective, now = rt.now();
@@ -422,6 +430,7 @@ function onItemUsed(rt, actorId, type) {
 }
 
 function action(rt, actorId, actionName) {
+  if (Wave2.owns(rt.state.scenarioId)) return Wave2.action(rt, actorId, actionName);
   const s = current(rt);
   if (!s || rt.state.lifecycle !== 'RUNNING') throw Error('Haunt action is unavailable');
   const p = rt.actionPlayer(actorId), o = rt.state.objective;

@@ -1,0 +1,77 @@
+{
+  "version": "haunt-finales-wave2/1",
+  "status": "DESIGN DRAFT",
+  "sourceDocument": "sim/part2/hidden_files/gap-lane-02-boss-fights-fleshed-20261110.md",
+  "scenarios": [
+    {
+      "id": "H0-01.minotaur-labyrinth",
+      "sourceHauntId": "H0-01",
+      "source": "S-BOSS H0-01; gap-lane-02:269-276",
+      "status": "DESIGN DRAFT",
+      "title": "Minotaur: Labyrinth Charge and Thread",
+      "minPlayers": 1,
+      "roles": { "thread-exit": "tribute-door", "minotaur-strike": "mouth" },
+      "threadDurationMs": 5000,
+      "strikeDurationMs": 1500,
+      "fallsRequired": 3,
+      "chargeTellMs": 2000,
+      "wallStunMs": 2000,
+      "instructions": "Either telegraph and sidestep the charge (h0-charge-telegraph, h0-sidestep) or suppress the Minotaur (50 damage in 5s), then land 3 stunned strikes (minotaur-strike hold 1.5s, h0-stun-strike, or creature hits while stunned). Alternate win: lay the thread at tribute-door (5s hold) and gather all living players there.",
+      "limits": "Simulated finale slice. Hallway straight-line AR pathing, Watcher's Tier gaze timer, and physical thread placement are outside this DEV slice."
+    },
+    {
+      "id": "H5-03.cerberus-gate",
+      "sourceHauntId": "H5-03",
+      "source": "S-BOSS H5-03; gap-lane-02:324-331",
+      "status": "DESIGN DRAFT",
+      "title": "Cerberus: Three-Headed Gate",
+      "minPlayers": 2,
+      "roles": { "cerberus-tribute": "tribute-door", "cerberus-gate": "tribute-door", "cerberus-mirror": "spine" },
+      "tributeDurationMs": 2000,
+      "gateDurationMs": 2000,
+      "banishDurationMs": 2000,
+      "tributesRequired": 3,
+      "maxMarkTags": 3,
+      "instructions": "Deliver 3 witnessed tributes at tribute-door (2s hold each with a distinct living witness at tribute-door) and pass cerberus-gate (2s hold with all living players at tribute-door). Alternate win: speak the true name at spine (h5-cerberus-true-name), suppress Cerberus, and hold cerberus-mirror for 2s. Three mark tags fail the haunt (CERBERUS_TRIBUTE_TAKEN).",
+      "limits": "Simulated finale slice. Cerberus pups, private Two-Books whispers, and Noise Dash kinematics are outside this DEV slice."
+    },
+    {
+      "id": "H7-02.kraken-head",
+      "sourceHauntId": "H7-02",
+      "source": "S-BOSS H7-02; gap-lane-02:346-353",
+      "status": "DESIGN DRAFT",
+      "title": "Kraken: The Head Comes Up",
+      "minPlayers": 3,
+      "roles": { "kraken-light-a": "mouth", "kraken-light-b": "mouth", "kraken-clear": "hall-fork" },
+      "clearDurationMs": 2000,
+      "instructions": "Clear the tentacle-denied hall-fork node (kraken-clear, 2s hold), then have two distinct teammates hold kraken-light-a and kraken-light-b at mouth while a third throws blessed water (h7-throw-water or items D02/D19/D23) at mouth.",
+      "limits": "Simulated finale slice. Window-scale Leviathan rendering, tentacle AI, and hidden traitor sabotage UI are outside this DEV slice."
+    },
+    {
+      "id": "H8-02.pharaoh-burn",
+      "sourceHauntId": "H8-02",
+      "source": "S-BOSS H8-02; gap-lane-02:357-364",
+      "status": "DESIGN DRAFT",
+      "title": "Pharaoh Mummy: Burn Together",
+      "minPlayers": 1,
+      "roles": { "pharaoh-fire-1": "mouth", "pharaoh-fire-2": "mouth", "pharaoh-fire-3": "mouth" },
+      "burnDurationMs": 3000,
+      "instructions": "Keep human mummies cleared (h8-clear-mummy). Multiplayer requires simultaneous 3s fire holds at mouth (3 players for 3+, 2 for 2-player). Solo uses the DRAFT two-fire rule (two sequential 3s holds on pharaoh-fire-1 and pharaoh-fire-2).",
+      "limits": "Simulated finale slice. Automatic 30s mummy spawn cadence, fire x2 / normal x0.5 damage table, and physical torch visuals are outside this DEV slice."
+    },
+    {
+      "id": "H0-03.humming-clown",
+      "sourceHauntId": "H0-03",
+      "source": "S-BOSS H0-03; gap-lane-02:269",
+      "status": "DESIGN DRAFT",
+      "title": "Humming Clown: Tell and Strike",
+      "minPlayers": 1,
+      "roles": { "clown-strike": "mouth" },
+      "strikeDurationMs": 1500,
+      "hitsRequired": 3,
+      "tellWindowMs": 1000,
+      "instructions": "Dodge the Humming Throw inside the 1s tell window (h0-clown-throw then h0-clown-dodge; failing deals 20 Health damage). Suppress the clown (50 damage in 5s) and land 3 clown-strike holds (1.5s each at mouth) while suppressed.",
+      "limits": "Simulated finale slice. Audio humming spatialization and physical dodging are outside this DEV slice."
+    }
+  ]
+}
