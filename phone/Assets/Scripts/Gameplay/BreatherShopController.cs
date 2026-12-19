@@ -102,6 +102,21 @@ namespace ARPartyHorror.Haunt
     public static class BreatherShopLogic
     {
         public const int DefaultItemCapacity = 2;
+        public const float DefaultBreatherPanelMinY = 0.33f;
+        public const float NonShopHauntBreatherPanelMinY = 0.44f;
+        public const float BreatherPanelMaxY = 0.86f;
+
+        /// <summary>
+        /// Resolves the bottom Y anchor of the breather panel so non-shop haunts
+        /// (Dracula, Queen, Talos, Golem, Drowned) or empty catalogs leave y 0.33..0.42 clear
+        /// for haunt-specific HUDs while keeping the breather panel in y 0.44..0.86.
+        /// </summary>
+        public static float ResolveBreatherPanelMinY(MinotaurView clientView, BreatherShopView shopView)
+        {
+            bool leaveHudBandClear = (clientView != null && clientView.IsNonMinotaurHaunt) ||
+                                     (shopView == null || shopView.catalog == null || shopView.catalog.Count == 0);
+            return leaveHudBandClear ? NonShopHauntBreatherPanelMinY : DefaultBreatherPanelMinY;
+        }
 
         /// <summary>
         /// Safely parses breather shop, profession, coin, and owned-item fields from a raw server snapshot.
@@ -818,11 +833,10 @@ namespace ARPartyHorror.Haunt
             if (_spotterBadge != null && _spotterBadge.activeSelf) _spotterBadge.SetActive(false);
             if (_breatherPanel != null)
             {
-                // Leave y 0.33..0.42 clear for non-shop haunt HUDs (e.g. Dracula/Queen/Talos PICK UP & banner during breathers)
+                // Leave y 0.33..0.42 clear for non-shop haunt HUDs (Dracula/Queen/Talos/Golem/Drowned)
                 // while keeping the host SKIP BREATHER button accessible above y = 0.44.
-                bool leaveHudBandClear = (client != null && client.View != null && (client.View.IsDraculaHaunt || client.View.IsQueenHaunt || client.View.IsTalosHaunt)) ||
-                                         (_shopView.catalog == null || _shopView.catalog.Count == 0);
-                B4Ui.Anchor((RectTransform)_breatherPanel.transform, 0.05f, leaveHudBandClear ? 0.44f : 0.33f, 0.95f, 0.86f);
+                float panelMinY = BreatherShopLogic.ResolveBreatherPanelMinY(client != null ? client.View : null, _shopView);
+                B4Ui.Anchor((RectTransform)_breatherPanel.transform, 0.05f, panelMinY, 0.95f, BreatherShopLogic.BreatherPanelMaxY);
                 if (!_breatherPanel.activeSelf) _breatherPanel.SetActive(true);
             }
 

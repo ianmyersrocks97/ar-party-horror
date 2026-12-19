@@ -12,8 +12,10 @@ namespace ARPartyHorror
     ///
     /// Wires LanBeaconDiscovery, MinotaurClient, RoomLocationTracker, RoomLocationPoseSource,
     /// RoomOcclusionMeshLoader, RecHudOverlay, AmbientLaneMixer, LandmarkEditorController,
-    /// PreHauntSweepCoach, MinotaurArWorldPresenter, SupportCreatureArPresenter, DraculaMirrorArPresenter,
-    /// QueenVentSealArPresenter, TalosDefuseArPresenter, OfferingInteractionController, and BreatherShopController.
+    /// PreHauntSweepCoach, SpatialArHandsFreeController, GameTypeArOverlayPresenter,
+    /// MinotaurArWorldPresenter, SupportCreatureArPresenter, DraculaMirrorArPresenter,
+    /// QueenVentSealArPresenter, TalosDefuseArPresenter, GolemWipeArPresenter, DrownedSealArPresenter,
+    /// OfferingInteractionController, and BreatherShopController.
     /// </summary>
     public sealed class HauntP3Bootstrap : MonoBehaviour
     {
@@ -48,11 +50,15 @@ namespace ARPartyHorror
         [SerializeField] private AmbientLaneMixer ambientMixer;
         [SerializeField] private LandmarkEditorController landmarkEditor;
         [SerializeField] private PreHauntSweepCoach sweepCoach;
+        [SerializeField] private SpatialArHandsFreeController handsFreeController;
+        [SerializeField] private GameTypeArOverlayPresenter gameTypePresenter;
         [SerializeField] private MinotaurArWorldPresenter worldPresenter;
         [SerializeField] private SupportCreatureArPresenter supportCreaturePresenter;
         [SerializeField] private DraculaMirrorArPresenter draculaPresenter;
         [SerializeField] private QueenVentSealArPresenter queenPresenter;
         [SerializeField] private TalosDefuseArPresenter talosPresenter;
+        [SerializeField] private GolemWipeArPresenter golemPresenter;
+        [SerializeField] private DrownedSealArPresenter drownedPresenter;
         [SerializeField] private RoomOcclusionMeshLoader occlusionMeshLoader;
         [SerializeField] private OfferingInteractionController interactionController;
         [SerializeField] private BreatherShopController breatherShop;
@@ -66,11 +72,15 @@ namespace ARPartyHorror
         public AmbientLaneMixer AmbientMixer => ambientMixer;
         public LandmarkEditorController LandmarkEditor => landmarkEditor;
         public PreHauntSweepCoach SweepCoach => sweepCoach;
+        public SpatialArHandsFreeController HandsFreeController => handsFreeController;
+        public GameTypeArOverlayPresenter GameTypePresenter => gameTypePresenter;
         public MinotaurArWorldPresenter WorldPresenter => worldPresenter;
         public SupportCreatureArPresenter SupportCreaturePresenter => supportCreaturePresenter;
         public DraculaMirrorArPresenter DraculaPresenter { get; private set; }
         public QueenVentSealArPresenter QueenPresenter { get; private set; }
         public TalosDefuseArPresenter TalosPresenter { get; private set; }
+        public GolemWipeArPresenter GolemPresenter { get; private set; }
+        public DrownedSealArPresenter DrownedPresenter { get; private set; }
         public RoomOcclusionMeshLoader OcclusionMeshLoader => occlusionMeshLoader;
         public OfferingInteractionController InteractionController => interactionController;
         public BreatherShopController ShopController => breatherShop;
@@ -257,6 +267,8 @@ namespace ARPartyHorror
             if (ambientMixer == null) ambientMixer = GetOrAddChildComponent<AmbientLaneMixer>("AmbientLaneMixer");
             if (landmarkEditor == null) landmarkEditor = GetOrAddChildComponent<LandmarkEditorController>("LandmarkEditorController");
             if (sweepCoach == null) sweepCoach = GetOrAddChildComponent<PreHauntSweepCoach>("PreHauntSweepCoach");
+            if (handsFreeController == null) handsFreeController = GetOrAddChildComponent<SpatialArHandsFreeController>("SpatialArHandsFreeController");
+            if (gameTypePresenter == null) gameTypePresenter = GetOrAddChildComponent<GameTypeArOverlayPresenter>("GameTypeArOverlayPresenter");
             if (worldPresenter == null) worldPresenter = GetOrAddChildComponent<MinotaurArWorldPresenter>("MinotaurArWorldPresenter");
             if (supportCreaturePresenter == null) supportCreaturePresenter = GetOrAddChildComponent<SupportCreatureArPresenter>("SupportCreatureArPresenter");
             if (draculaPresenter == null) draculaPresenter = GetOrAddChildComponent<DraculaMirrorArPresenter>("DraculaMirrorArPresenter");
@@ -265,6 +277,10 @@ namespace ARPartyHorror
             QueenPresenter = queenPresenter;
             if (talosPresenter == null) talosPresenter = GetOrAddChildComponent<TalosDefuseArPresenter>("TalosDefuseArPresenter");
             TalosPresenter = talosPresenter;
+            if (golemPresenter == null) golemPresenter = GetOrAddChildComponent<GolemWipeArPresenter>("GolemWipeArPresenter");
+            GolemPresenter = golemPresenter;
+            if (drownedPresenter == null) drownedPresenter = GetOrAddChildComponent<DrownedSealArPresenter>("DrownedSealArPresenter");
+            DrownedPresenter = drownedPresenter;
             if (occlusionMeshLoader == null) occlusionMeshLoader = GetOrAddChildComponent<RoomOcclusionMeshLoader>("RoomOcclusionMeshLoader");
             if (interactionController == null) interactionController = GetOrAddChildComponent<OfferingInteractionController>("OfferingInteractionController");
             if (breatherShop == null) breatherShop = GetOrAddChildComponent<BreatherShopController>("BreatherShopController");
@@ -297,6 +313,14 @@ namespace ARPartyHorror
             {
                 sweepCoach.SetLocationTracker(locationTracker);
             }
+            if (handsFreeController != null && minotaurClient != null)
+            {
+                handsFreeController.Bind(minotaurClient, locationTracker, poseSource);
+            }
+            if (gameTypePresenter != null && minotaurClient != null)
+            {
+                gameTypePresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
+            }
             if (worldPresenter != null && minotaurClient != null && locationTracker != null && poseSource != null)
             {
                 worldPresenter.Bind(minotaurClient, locationTracker, poseSource);
@@ -316,6 +340,14 @@ namespace ARPartyHorror
             if (talosPresenter != null && minotaurClient != null)
             {
                 talosPresenter.Bind(minotaurClient, locationTracker, poseSource);
+            }
+            if (golemPresenter != null && minotaurClient != null)
+            {
+                golemPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
+            }
+            if (drownedPresenter != null && minotaurClient != null)
+            {
+                drownedPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
             }
             if (occlusionMeshLoader != null && locationTracker != null)
             {
@@ -338,6 +370,7 @@ namespace ARPartyHorror
             {
                 BindTrackedCamera(locationTracker.TrackedCamera);
             }
+            UpdateActiveHauntVisibility(minotaurClient != null ? minotaurClient.View : null);
         }
 
         private void SubscribeEvents(bool subscribe)
@@ -453,7 +486,40 @@ namespace ARPartyHorror
 
         private void OnSnapshotReceived(MinotaurView view)
         {
+            UpdateActiveHauntVisibility(view);
             SyncLandmarkEditorCredentials();
+        }
+
+        private void UpdateActiveHauntVisibility(MinotaurView view)
+        {
+            bool hasView = view != null;
+            bool isDracula = hasView && view.IsDraculaHaunt;
+            bool isQueen = hasView && view.IsQueenHaunt;
+            bool isTalos = hasView && view.IsTalosHaunt;
+            bool isGolem = hasView && view.IsGolemHaunt;
+            bool isDrowned = hasView && view.IsDrownedHaunt;
+
+            // Keep worldPresenter enabled across all haunts so shared downed-teammate revive beacons stay visible.
+            if (worldPresenter != null && !worldPresenter.enabled)
+            {
+                worldPresenter.enabled = true;
+            }
+            if (draculaPresenter != null) draculaPresenter.SetUiVisible(isDracula);
+            if (queenPresenter != null) queenPresenter.SetUiVisible(isQueen);
+            if (talosPresenter != null) talosPresenter.SetUiVisible(isTalos);
+            if (golemPresenter != null) golemPresenter.SetUiVisible(isGolem);
+            if (drownedPresenter != null) drownedPresenter.SetUiVisible(isDrowned);
+
+            // Hands-free spatial input and 11-game-type overlay stay active across ALL 6 haunts.
+            if (handsFreeController != null && !handsFreeController.enabled)
+            {
+                handsFreeController.enabled = true;
+            }
+            if (gameTypePresenter != null)
+            {
+                if (!gameTypePresenter.enabled) gameTypePresenter.enabled = true;
+                gameTypePresenter.SetUiVisible(true);
+            }
         }
 
         private void OnRoomPackageReady(string json, MinotaurPackageHeader header, bool fromCache)

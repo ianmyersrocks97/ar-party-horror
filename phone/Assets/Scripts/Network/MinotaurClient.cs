@@ -56,6 +56,9 @@ namespace ARPartyHorror.Haunt
         public bool IsDraculaHaunt => string.Equals(scenarioId, "H6-01.dracula", StringComparison.OrdinalIgnoreCase);
         public bool IsQueenHaunt => string.Equals(scenarioId, "H3-01.the-queen", StringComparison.OrdinalIgnoreCase);
         public bool IsTalosHaunt => string.Equals(scenarioId, "H10-01.talos", StringComparison.OrdinalIgnoreCase);
+        public bool IsGolemHaunt => string.Equals(scenarioId, "H8-01.golem-wipe", StringComparison.OrdinalIgnoreCase);
+        public bool IsDrownedHaunt => string.Equals(scenarioId, "H4-03.drowned-seal", StringComparison.OrdinalIgnoreCase);
+        public bool IsNonMinotaurHaunt => IsDraculaHaunt || IsQueenHaunt || IsTalosHaunt || IsGolemHaunt || IsDrownedHaunt;
         public string phase;
         public string hostId;
         public bool hostPaused;
@@ -111,6 +114,9 @@ namespace ARPartyHorror.Haunt
         [SerializeField] float poseHeartbeatSeconds = 1f;
         [SerializeField] float poseMinMoveMeters = 0.02f;
         [SerializeField] float poseMinTurnDegrees = 1f;
+
+        [Header("Hands-free motion telemetry")]
+        [SerializeField] float motionReportIntervalSeconds = 0.2f;
 
         // ---- events (main thread) ----
         public event Action<HauntLinkState> LinkStateChanged;
@@ -168,6 +174,7 @@ namespace ARPartyHorror.Haunt
         bool _refetchQueued;
         float _nextPoseAt;
         float _lastPoseSentAt = -999f;
+        float _nextMotionReportAt;
         Vector3 _lastPosePos;
         Quaternion _lastPoseRot = Quaternion.identity;
 
@@ -738,6 +745,148 @@ namespace ARPartyHorror.Haunt
             {
                 if (!string.IsNullOrWhiteSpace(channelId)) o["channelId"] = channelId.Trim();
             });
+        }
+
+        // ---- Golem H8-01 Wipe commands (never added to Tracking/HostPaused/Stopped allow-lists) ----
+        public bool HitGolem(int amount) { return Send("hitGolem", o => o["amount"] = Mathf.Clamp(amount, 1, 200)); }
+
+        public bool UseMezuzah(string itemId = null)
+        {
+            return Send("useMezuzah", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(itemId)) o["itemId"] = itemId.Trim();
+            });
+        }
+
+        public bool BeginWipe(string itemId = null)
+        {
+            return Send("beginWipe", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(itemId)) o["itemId"] = itemId.Trim();
+            });
+        }
+
+        public bool FinishWipe(string channelId = null)
+        {
+            return Send("finishWipe", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(channelId)) o["channelId"] = channelId.Trim();
+            });
+        }
+
+        /// <summary>
+        /// Rate-limited hands-free pose/stillness/gaze telemetry frame.
+        /// Respects ActionsPaused, Stopped, HostPaused, and LocalTracking != Tracking without advancing the rate limiter when gated.
+        /// </summary>
+        public bool ReportMotion(
+            float speedMps,
+            float lateralImpulse,
+            float verticalDipM,
+            bool isStill,
+            int steadyMs,
+            string gazeNodeId = null,
+            bool gazeLocked = false,
+            int gazeDwellMs = 0)
+        {
+            if (_link != HauntLinkState.Joined) return false;
+            if (ActionsPaused || Stopped || HostPaused || _localTracking != HauntTracking.Tracking) return false;
+
+            float now = Time.realtimeSinceStartup;
+            if (now < _nextMotionReportAt) return false;
+
+            float safeSpeed = SanitizeFiniteFloat(speedMps, 0f, 20f);
+            float safeLateral = SanitizeFiniteFloat(lateralImpulse, 0f, 10f);
+            float safeDip = SanitizeFiniteFloat(verticalDipM, 0f, 3f);
+            int safeSteadyMs = Mathf.Clamp(steadyMs, 0, 600000);
+            int safeGazeDwellMs = Mathf.Clamp(gazeDwellMs, 0, 600000);
+            string trimmedNode = string.IsNullOrWhiteSpace(gazeNodeId) ? null : gazeNodeId.Trim();
+            if (trimmedNode != null && trimmedNode.Length > 64)
+            {
+                trimmedNode = trimmedNode.Substring(0, 64);
+            }
+
+            bool sent = Send("reportMotion", o =>
+            {
+                o["speedMps"] = safeSpeed;
+                o["lateralImpulse"] = safeLateral;
+                o["verticalDipM"] = safeDip;
+                o["isStill"] = isStill;
+                o["steadyMs"] = safeSteadyMs;
+                if (!string.IsNullOrEmpty(trimmedNode)) o["gazeNodeId"] = trimmedNode;
+                o["gazeLocked"] = gazeLocked;
+                o["gazeDwellMs"] = safeGazeDwellMs;
+            });
+
+            if (sent)
+            {
+                _nextMotionReportAt = now + Mathf.Max(0.05f, motionReportIntervalSeconds);
+            }
+            return sent;
+        }
+
+        // ---- Drowned H4-03 Seal commands (never added to Tracking/HostPaused/Stopped allow-lists) ----
+        public bool HitDrowned(int amount) { return Send("hitDrowned", o => o["amount"] = Mathf.Clamp(amount, 1, 200)); }
+
+        public bool BeginSalt(string itemId = null)
+        {
+            return Send("beginSalt", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(itemId)) o["itemId"] = itemId.Trim();
+            });
+        }
+
+        public bool FinishSalt(string channelId = null)
+        {
+            return Send("finishSalt", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(channelId)) o["channelId"] = channelId.Trim();
+            });
+        }
+
+        public bool BeginPour(string itemId = null)
+        {
+            return Send("beginPour", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(itemId)) o["itemId"] = itemId.Trim();
+            });
+        }
+
+        public bool FinishPour(string channelId = null)
+        {
+            return Send("finishPour", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(channelId)) o["channelId"] = channelId.Trim();
+            });
+        }
+
+        public bool BeginPlace(string itemId = null)
+        {
+            return Send("beginPlace", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(itemId)) o["itemId"] = itemId.Trim();
+            });
+        }
+
+        public bool FinishPlace(string channelId = null)
+        {
+            return Send("finishPlace", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(channelId)) o["channelId"] = channelId.Trim();
+            });
+        }
+
+        // ---- Game-type Mafia vote command (never added to Tracking/HostPaused/Stopped allow-lists) ----
+        public bool CastGameVote(string targetId)
+        {
+            if (string.IsNullOrWhiteSpace(targetId)) return false;
+            string trimmed = targetId.Trim();
+            return Send("castGameVote", o => o["targetId"] = trimmed);
+        }
+
+        static float SanitizeFiniteFloat(float value, float min, float max)
+        {
+            if (float.IsNaN(value) || float.IsInfinity(value)) return min;
+            return Mathf.Clamp(value, min, max);
         }
 
         // ---- unified ALL-STOP ----
