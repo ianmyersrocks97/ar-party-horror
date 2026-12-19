@@ -228,6 +228,23 @@ function crossingCommit(rt, monsterId, operation) {
     if (rt.event === deferEvent) rt.event = event;
   }
 }
+function blockReasonForMonsterStep(rt, monsterId, fromNode, toNode) {
+  if (Robots.machineDisabled(rt, monsterId)) return 'machine-disabled';
+  if (rt.state.crossingWardItemsI010 && !Crossing.canCross(rt,{monsterId,fromAnchorId:fromNode,toAnchorId:toNode})) return 'crossing-ward';
+  if (rt.state[MonsterControl.STORE_KEY] && !MonsterControl.canMoveNode(rt, { monsterId, fromNode, toNode, at: rt.now() })) return 'monster-bound';
+  if (rt.state[CombatMeals.STORE_KEY] && !CombatMeals.canCross(rt, monsterId, fromNode)) return 'combat-meal-ward';
+  if (rt.state[TacticalWards.STORE_KEY] && !TacticalWards.canCross(rt, monsterId, fromNode, toNode)) return 'tactical-ward';
+  if (rt.state[Arsenal.STORE_KEY] && !Arsenal.canCross(rt, monsterId, fromNode)) return 'arsenal-stun';
+  if (rt.state[LureCeasefire.STORE_KEY] && !LureCeasefire.canCross(rt, monsterId, fromNode, toNode)) return 'lure-ceasefire';
+  if (rt.state[SacredWards.STORE_KEY] && !SacredWards.canCross(rt, monsterId, fromNode, toNode)) return 'sacred-ward';
+  if (rt.state[RelicCounters.STORE_KEY] && !RelicCounters.canCross(rt, monsterId, fromNode, toNode)) return 'relic-counter';
+  if (rt.state[FolkArsenal.STORE_KEY] && !FolkArsenal.canCross(rt, monsterId, fromNode, toNode)) return 'folk-arsenal';
+  if (!Wards.canCross(rt, monsterId, toNode) || !W.monsterCanCross(rt, toNode, fromNode)) return 'warded';
+  return null;
+}
+function canMonsterStep(rt, monsterId, fromNode, toNode) {
+  return blockReasonForMonsterStep(rt, monsterId, fromNode, toNode) === null;
+}
 function crossMonster(rt, monsterId, anchorId, nodeRole, nextNode) {
   running(rt);
   const monster = rt.state.monsters?.[monsterId];
@@ -245,16 +262,8 @@ function crossMonster(rt, monsterId, anchorId, nodeRole, nextNode) {
     Spatial.tick(rt);
     return { crossed: false, reason: 'distracted', monsterId, anchorId, nextNode: active.phoneNode };
   }
-  if (rt.state.crossingWardItemsI010 && !Crossing.canCross(rt,{monsterId,fromAnchorId:monster.nodeRole,toAnchorId:nodeRole})) return {crossed:false,reason:'crossing-ward',monsterId,anchorId};
-  if (rt.state[MonsterControl.STORE_KEY] && !MonsterControl.canMoveNode(rt, { monsterId, fromNode: monster.nodeRole, toNode: nodeRole, at: rt.now() })) return { crossed: false, reason: 'monster-bound', monsterId, anchorId };
-  if (rt.state[CombatMeals.STORE_KEY] && !CombatMeals.canCross(rt, monsterId, monster.nodeRole)) return { crossed: false, reason: 'combat-meal-ward', monsterId, anchorId };
-  if (rt.state[TacticalWards.STORE_KEY] && !TacticalWards.canCross(rt, monsterId, monster.nodeRole, nodeRole)) return { crossed: false, reason: 'tactical-ward', monsterId, anchorId };
-  if (rt.state[Arsenal.STORE_KEY] && !Arsenal.canCross(rt, monsterId, monster.nodeRole)) return { crossed: false, reason: 'arsenal-stun', monsterId, anchorId };
-  if (rt.state[LureCeasefire.STORE_KEY] && !LureCeasefire.canCross(rt, monsterId, monster.nodeRole, nodeRole)) return { crossed: false, reason: 'lure-ceasefire', monsterId, anchorId };
-  if (rt.state[SacredWards.STORE_KEY] && !SacredWards.canCross(rt, monsterId, monster.nodeRole, nodeRole)) return { crossed: false, reason: 'sacred-ward', monsterId, anchorId };
-  if (rt.state[RelicCounters.STORE_KEY] && !RelicCounters.canCross(rt, monsterId, monster.nodeRole, nodeRole)) return { crossed: false, reason: 'relic-counter', monsterId, anchorId };
-  if (rt.state[FolkArsenal.STORE_KEY] && !FolkArsenal.canCross(rt, monsterId, monster.nodeRole, nodeRole)) return { crossed: false, reason: 'folk-arsenal', monsterId, anchorId };
-  if (!Wards.canCross(rt, monsterId, anchorId) || !W.monsterCanCross(rt, anchorId, monster.nodeRole)) return { crossed: false, reason: 'warded', monsterId, anchorId };
+  const blockReason = blockReasonForMonsterStep(rt, monsterId, monster.nodeRole, nodeRole);
+  if (blockReason) return { crossed: false, reason: blockReason, monsterId, anchorId };
   // Record only this accepted crossing; blocked moves and fixture placement leave no new trail.
   const departure = Tracking.prepareDeparture(rt, monsterId, nodeRole);
   const previousNode = monster.nodeRole;
@@ -574,10 +583,14 @@ function publicSnapshot(rt, state, viewerId) {
       delete actor.world.devStatuses;
     }
   }
+  if (state.objective && Object.hasOwn(state.objective, 'watchmanId') && viewerId !== rt.state.objective?.watchmanId) {
+    delete state.objective.watchmanId;
+  }
   if (state.objective?.holds) for (const [id,h] of Object.entries(state.objective.holds)) {
     if (h.role?.startsWith('pastoral-care:') && id !== viewerId && h.role.slice('pastoral-care:'.length) !== viewerId) delete state.objective.holds[id];
   }
   if (state.events) state.events = state.events.filter(event => {
+    if (event.type === 'flood-rise-planned') return viewerId === rt.state.objective?.watchmanId;
     if (event.role?.startsWith('pastoral-care:')) return event.actor === viewerId || event.role.slice('pastoral-care:'.length) === viewerId;
     if (event.action === 'apply-status' && event.subjectType === 'player') return event.subjectId === viewerId;
     if (event.type === 'queen-vent-ward-used') return event.actor === viewerId;
@@ -588,6 +601,14 @@ function publicSnapshot(rt, state, viewerId) {
       return !state.players?.[event.actor] || event.actor === viewerId;
     }
     return true;
+  }).map(event => {
+    if (event.type === 'relic-counter-item-used' && event.actor !== viewerId && (event.sourceId === 'D28' || event.sourceId === 'D94' || Object.hasOwn(event, 'monsterNodes') || Object.hasOwn(event, 'safeAnchor'))) {
+      const redacted = { ...event };
+      delete redacted.monsterNodes;
+      delete redacted.safeAnchor;
+      return redacted;
+    }
+    return event;
   });
   if (viewerId && state.players?.[viewerId]) {
     if (rt.state.professionFaithLeader || rt.state.players[viewerId].classId === 'profession-91') state.players[viewerId].faithLeader = require('./profession-faith-leader-runtime.cjs').snapshot(rt, viewerId);
@@ -648,5 +669,5 @@ function snapshot(rt, participant) {
 module.exports = {
   DEV_MONSTER_ID, DEV_MONSTER_KIND, DEV_MONSTER_SPECIES, DEV_EXTERNAL_STATUS_TYPES, DEV_STATUS_TYPES, DEV_STATUS_SUBJECTS, DEV_MOVEMENT_MODES,
   DEV_COMMANDS, DEV_WORLD_CONFIG, setup, tick, temporaryClear, beforeMove, afterMove,
-  modifySanityDamage, use, canTarget, trackNode, crossMonster, validateCommand, stimulus, command: stimulus, snapshot, publicSnapshot
+  modifySanityDamage, use, canTarget, canMonsterStep, trackNode, crossMonster, validateCommand, stimulus, command: stimulus, snapshot, publicSnapshot
 };

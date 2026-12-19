@@ -123,3 +123,29 @@ test('D205 binds 10s, D210 repels + pins 3s, D223 blocks ghost/demon for 30s, an
   assert.equal(C.itemTypes.length, 187);
   assert.equal(C.instanceIds.length, 214);
 });
+
+test('D285 Jonah Prayer frees a WEB_REELED actor in H3-01 while FROZEN remains blocked', () => {
+  const q = rig('H3-01.the-queen', 3);
+  const jonah = q.give('p1', 'D285');
+  const part = q.rt.state.extensions.webHaunts.participants.p1;
+  part.status = 'WEB_REELED';
+  part.webReeledAt = q.now;
+  part.webReeledFrom = 'hall';
+  q.cmd('p1', 'use', { itemId: jonah, target: 'self' });
+  assert.equal(part.status, 'FREE');
+  assert.equal(part.webReeledAt, undefined);
+  assert.equal(part.webReeledFrom, undefined);
+
+  part.status = 'FROZEN';
+  part.frozenAt = q.now;
+  q.advance(30000);
+  assert.throws(() => q.cmd('p1', 'use', { itemId: jonah, target: 'self' }), /Participant must be free/);
+});
+
+test('H8-03 Flood rejects D282, D13, and D289 weapons', () => {
+  for (const [typeId, target] of [['D282', 'boss'], ['D13', 'monster:dev-haunt'], ['D289', 'monster:dev-haunt']]) {
+    const f = rig('H8-03.high-water', 2);
+    const id = f.give('p1', typeId);
+    assert.throws(() => f.cmd('p1', 'use', { itemId: id, target }), /Flood has no creature/, typeId);
+  }
+});

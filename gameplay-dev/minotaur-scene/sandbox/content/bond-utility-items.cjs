@@ -103,42 +103,45 @@ function splitIncomingDamage(rt, actorId, kind, amount) {
     s.taiji.splice(taijiIdx, 1);
     const otherHalf = Math.floor(remaining / 2);
     remaining = remaining - otherHalf;
-    if (kind === 'health') primary.sanity = Math.max(0, primary.sanity - otherHalf);
-    else primary.health = Math.max(0, primary.health - otherHalf);
+    if (otherHalf > 0) {
+      rt.applyShareDamage(actorId, kind === 'health' ? 'sanity' : 'health', otherHalf, 'taiji-balance');
+    }
     rt.event('taiji-damage-balanced', actorId, { kind, primaryAmount: remaining, otherAmount: otherHalf, sourceId: 'D83' });
   }
 
   s.partySplits = activePhase(s.partySplits, rt);
   if (s.partySplits.length > 0 && remaining > 0) {
-    const entry = s.partySplits.shift();
-    const group = Object.values(rt.state.players || {}).filter(x => x.connected && x.health > 0);
-    if (group.length > 1) {
-      const share = Math.floor(remaining / group.length);
-      const actorShare = remaining - share * (group.length - 1);
-      for (const member of group) {
-        if (member.id === actorId) continue;
-        if (kind === 'health') member.health = Math.max(0, member.health - share);
-        else member.sanity = Math.max(0, member.sanity - share);
+    const peers = Object.values(rt.state.players || {}).filter(x => x.id !== actorId && x.connected && x.health > 0);
+    if (peers.length > 0) {
+      const entry = s.partySplits.shift();
+      const totalCount = peers.length + 1;
+      const share = Math.floor(remaining / totalCount);
+      const actorShare = remaining - share * peers.length;
+      if (share > 0) {
+        for (const member of peers) {
+          rt.applyShareDamage(member.id, kind, share, 'party-damage-split');
+        }
       }
       remaining = actorShare;
-      rt.event('party-damage-split', actorId, { kind, actorShare, peerShare: share, memberCount: group.length, sourceId: entry.sourceId });
+      rt.event('party-damage-split', actorId, { kind, actorShare, peerShare: share, memberCount: totalCount, sourceId: entry.sourceId });
     }
   }
 
   s.bonds = activePhase(s.bonds, rt);
   const bond = s.bonds.find(x => x.roomId === roomId && x.phaseId === phase && Array.isArray(x.memberIds) && x.memberIds.includes(actorId));
   if (bond && remaining > 0) {
-    const members = bond.memberIds.map(id => rt.state.players?.[id]).filter(x => x && x.connected && x.health > 0);
-    if (members.length > 1) {
-      const share = Math.floor(remaining / members.length);
-      const actorShare = remaining - share * (members.length - 1);
-      for (const member of members) {
-        if (member.id === actorId) continue;
-        if (kind === 'health') member.health = Math.max(0, member.health - share);
-        else member.sanity = Math.max(0, member.sanity - share);
+    const peers = bond.memberIds.filter(id => id !== actorId).map(id => rt.state.players?.[id]).filter(x => x && x.connected && x.health > 0);
+    if (peers.length > 0) {
+      const totalCount = peers.length + 1;
+      const share = Math.floor(remaining / totalCount);
+      const actorShare = remaining - share * peers.length;
+      if (share > 0) {
+        for (const member of peers) {
+          rt.applyShareDamage(member.id, kind, share, 'bond-damage-split');
+        }
       }
       remaining = actorShare;
-      rt.event('bond-damage-split', actorId, { kind, actorShare, peerShare: share, memberIds: members.map(x => x.id), sourceId: bond.sourceId });
+      rt.event('bond-damage-split', actorId, { kind, actorShare, peerShare: share, memberIds: [actorId, ...peers.map(x => x.id)], sourceId: bond.sourceId });
     }
   }
 
@@ -181,7 +184,7 @@ function use(rt, { actorId, itemId, target }) {
   const oldMonsters = clone(rt.state.monsters);
   const oldWorldEffects = rt.state.worldEffects ? clone(rt.state.worldEffects) : undefined;
   const oldCleanse = rt.state.statusCleanseItems ? clone(rt.state.statusCleanseItems) : undefined;
-  const oldEventCount = rt.state.events?.length;
+  const oldEvents = Array.isArray(rt.state.events) ? rt.state.events.slice() : null;
 
   try {
     const store = ensure(rt);
@@ -278,7 +281,7 @@ function use(rt, { actorId, itemId, target }) {
     rt.state.monsters = oldMonsters;
     if (oldWorldEffects !== undefined) rt.state.worldEffects = oldWorldEffects;
     if (oldCleanse !== undefined) rt.state.statusCleanseItems = oldCleanse;
-    if (Number.isSafeInteger(oldEventCount) && Array.isArray(rt.state.events)) rt.state.events.length = oldEventCount;
+    if (oldEvents && Array.isArray(rt.state.events)) rt.state.events.splice(0, rt.state.events.length, ...oldEvents);
     throw err;
   }
 }
@@ -288,12 +291,13 @@ function validateState(store) {
   if (!store || typeof store !== 'object' || Array.isArray(store)) fail('Invalid bond/utility checkpoint store');
   for (const k of STORE_LISTS) {
     if (!Array.isArray(store[k])) fail(`Invalid bond/utility checkpoint ${k}`);
+    for (const e of store[k]) if (!e || typeof e !== 'object' || Array.isArray(e)) fail(`Invalid bond/utility entry in ${k}`);
   }
   for (const k of ['hearingMasks', 'stillHides', 'roomHides', 'blankets']) {
-    for (const e of store[k]) if (!e || !safe(e.expiresAt)) fail(`Invalid bond/utility expiry in ${k}`);
+    for (const e of store[k]) if (!safe(e.expiresAt)) fail(`Invalid bond/utility expiry in ${k}`);
   }
   for (const b of store.bonds) {
-    if (!b || !Array.isArray(b.memberIds) || b.memberIds.length < 2) fail('Invalid bond entry');
+    if (!Array.isArray(b.memberIds) || b.memberIds.length < 2 || !b.memberIds.every(m => typeof m === 'string' && m.length > 0)) fail('Invalid bond entry');
   }
   return true;
 }

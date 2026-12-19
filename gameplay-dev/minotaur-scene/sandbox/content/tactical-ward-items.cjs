@@ -147,7 +147,7 @@ function use(rt, { actorId, itemId, target }) {
   const oldItem = clone(item);
   const oldMonsters = clone(rt.state.monsters);
   const oldEffects = clone(rt.state.effects);
-  const oldEventCount = rt.state.events?.length;
+  const oldEvents = Array.isArray(rt.state.events) ? rt.state.events.slice() : null;
 
   try {
     const store = ensure(rt);
@@ -225,7 +225,7 @@ function use(rt, { actorId, itemId, target }) {
     rt.state.items[itemId] = oldItem;
     rt.state.monsters = oldMonsters;
     rt.state.effects = oldEffects;
-    if (Number.isSafeInteger(oldEventCount) && Array.isArray(rt.state.events)) rt.state.events.length = oldEventCount;
+    if (oldEvents && Array.isArray(rt.state.events)) rt.state.events.splice(0, rt.state.events.length, ...oldEvents);
     throw err;
   }
 }
@@ -235,12 +235,15 @@ function validateState(store) {
   if (!store || typeof store !== 'object' || Array.isArray(store)) fail('Invalid tactical ward checkpoint store');
   for (const k of ['channelBoosts', 'safeNodes', 'karaShields', 'doorWards', 'frozenMonsters', 'sleepingBags']) {
     if (!Array.isArray(store[k])) fail(`Invalid tactical ward checkpoint ${k}`);
+    for (const e of store[k]) if (!e || typeof e !== 'object' || Array.isArray(e)) fail(`Invalid tactical ward entry in ${k}`);
   }
   for (const k of ['channelBoosts', 'frozenMonsters', 'sleepingBags']) {
-    for (const e of store[k]) if (!e || !safe(e.expiresAt)) fail(`Invalid tactical ward expiry in ${k}`);
+    for (const e of store[k]) if (!safe(e.expiresAt)) fail(`Invalid tactical ward expiry in ${k}`);
   }
+  for (const e of store.karaShields) if (typeof e.actorId !== 'string' || !e.actorId) fail('Invalid tactical ward karaShield actorId');
+  for (const e of store.doorWards) if (typeof e.anchorId !== 'string' || !e.anchorId) fail('Invalid tactical ward doorWard anchorId');
   for (const e of store.safeNodes) {
-    if (!e || !safe(e.nextPulseAt) || !Number.isSafeInteger(e.pulseMs) || e.pulseMs <= 0) fail('Invalid tactical ward safeNode pulse');
+    if (!safe(e.nextPulseAt) || !Number.isSafeInteger(e.pulseMs) || e.pulseMs < 100 || e.pulseMs > 600000) fail('Invalid tactical ward safeNode pulse');
   }
   return true;
 }

@@ -134,3 +134,35 @@ test('D42 cushion breaks on move; D50/D76/D105 hide room; D235 blocks move and h
   assert.equal(C.itemTypes.length, 187);
   assert.equal(C.instanceIds.length, 214);
 });
+
+test('splitIncomingDamage routes peer shares through Spotter save and interrupts, and solo hit preserves party split', () => {
+  const r = rig('H6-02.light-ritual', 2);
+  const ledger = r.give('p1', 'D166');
+  r.cmd('p1', 'use', { itemId: ledger, target: 'room' });
+  r.rt.state.players.p2.health = 10;
+  r.rt.state.players.p2.effects.spotterPhase = r.rt.state.id;
+  r.rt.state.objective.holds.p2 = { actor: 'p2', role: 'vent', nodeRole: 'hall', holdId: 'h1', seq: 1, startedAt: r.now, lastAt: r.now };
+  r.cmd('p1', 'damage', { kind: 'health', amount: 20 });
+  assert.equal(r.rt.state.players.p2.health, 10, 'Spotter save must rescue peer at 10 HP instead of downing');
+  assert.equal(r.rt.state.players.p2.effects.spotterPhase, undefined);
+  assert.equal(r.rt.state.objective.holds.p2, undefined, 'shared damage must interrupt peer hold');
+  assert.ok(r.rt.state.events.some(e => e.type === 'damage' && e.actor === 'p2' && e.spotterSaved === true));
+
+  // Solo player hit does not waste an active party split
+  const solo = rig('H6-02.light-ritual', 2);
+  const soloLedger = solo.give('p1', 'D166');
+  solo.cmd('p1', 'use', { itemId: soloLedger, target: 'room' });
+  solo.rt.state.players.p2.health = 0;
+  solo.cmd('p1', 'damage', { kind: 'health', amount: 20 });
+  assert.equal(solo.rt.state.players.p1.health, 80);
+  assert.equal(solo.rt.snapshot('p1').players.p1.world.bondUtility.partySplitActive, true, 'solo hit keeps partySplit armed');
+
+  // Taiji routes cross-stat health hit through Spotter save
+  const tj = rig('H6-02.light-ritual', 2);
+  const pend = tj.give('p1', 'D83');
+  tj.cmd('p1', 'use', { itemId: pend, target: 'self' });
+  tj.rt.state.players.p1.health = 10;
+  tj.rt.state.players.p1.effects.spotterPhase = tj.rt.state.id;
+  tj.cmd('p1', 'damage', { kind: 'sanity', amount: 20 });
+  assert.equal(tj.rt.state.players.p1.health, 10, 'Taiji cross-stat health share respects Spotter save');
+});

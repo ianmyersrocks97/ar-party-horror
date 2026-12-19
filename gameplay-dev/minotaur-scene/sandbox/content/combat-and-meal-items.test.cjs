@@ -183,3 +183,20 @@ test('110-instance thirteenth roster layout migrates cleanly on read without mut
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('D286 Athena Shuttle frees a WEB_REELED teammate in H3-01 and clears web timestamps', () => {
+  const q = rig('H3-01.the-queen', 3);
+  const d286 = q.give('p1', 'D286');
+  q.move('p1', 'hall');
+  q.move('p2', 'hall');
+  const part = q.rt.state.extensions.webHaunts.participants.p2;
+  part.status = 'WEB_REELED';
+  part.webReeledAt = q.now;
+  part.webReeledFrom = 'mouth';
+  part.frozenAt = q.now;
+  q.cmd('p1', 'use', { itemId: d286, target: 'anchor:hall' });
+  assert.equal(part.status, 'FREE');
+  assert.equal(part.webReeledAt, undefined);
+  assert.equal(part.webReeledFrom, undefined);
+  assert.equal(part.frozenAt, undefined);
+});

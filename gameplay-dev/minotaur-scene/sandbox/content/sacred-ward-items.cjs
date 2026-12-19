@@ -206,7 +206,7 @@ function use(rt, { actorId, itemId, target }) {
   const oldCleanse = rt.state.statusCleanseItems ? clone(rt.state.statusCleanseItems) : undefined;
   const hadExtensions = Object.hasOwn(rt.state, 'extensions');
   const oldExtensions = hadExtensions ? clone(rt.state.extensions) : undefined;
-  const oldEventCount = rt.state.events?.length;
+  const oldEvents = Array.isArray(rt.state.events) ? rt.state.events.slice() : null;
 
   try {
     const store = ensure(rt);
@@ -275,6 +275,7 @@ function use(rt, { actorId, itemId, target }) {
             rt.state.objective.websCut.push(web);
             rt.state.objective.websCut.sort();
             cut = web;
+            rt.event('guardian-web-cut', actorId, { web, sourceId: row.id, count: rt.state.objective.websCut.length, simulated: true });
           }
         } else if (rt.state.scenarioId === 'H5-01.demon-banish' && Array.isArray(rt.state.objective.signedBy) && rt.state.objective.signedBy.length > 0) {
           rt.state.objective.signedBy = [];
@@ -308,7 +309,10 @@ function use(rt, { actorId, itemId, target }) {
       if (target !== 'self') fail('Invalid item target');
       actor.sanity -= row.sanityCost;
       store.protectors.push({ actorId, roomId, phaseId, sourceId: row.id });
-      for (const m of Object.values(rt.state.monsters || {})) m.targetId = actorId;
+      const World = require('./world-runtime.cjs');
+      for (const m of Object.values(rt.state.monsters || {})) {
+        if (World.canTarget(rt, m.id, actorId)) m.targetId = actorId;
+      }
     } else if (row.operation === 'lotus_safe_node') {
       if (target !== `anchor:${actor.nodeRole}`) fail('Stand at your selected anchor to place the Lotus');
       actor.sanity -= row.sanityCost;
@@ -357,7 +361,7 @@ function use(rt, { actorId, itemId, target }) {
     if (oldWorldEffects !== undefined) rt.state.worldEffects = oldWorldEffects;
     if (oldCleanse !== undefined) rt.state.statusCleanseItems = oldCleanse;
     if (hadExtensions) rt.state.extensions = oldExtensions; else delete rt.state.extensions;
-    if (Number.isSafeInteger(oldEventCount) && Array.isArray(rt.state.events)) rt.state.events.length = oldEventCount;
+    if (oldEvents && Array.isArray(rt.state.events)) rt.state.events.splice(0, rt.state.events.length, ...oldEvents);
     throw err;
   }
 }
@@ -367,12 +371,13 @@ function validateState(store) {
   if (!store || typeof store !== 'object' || Array.isArray(store)) fail('Invalid sacred ward checkpoint store');
   for (const k of STORE_LISTS) {
     if (!Array.isArray(store[k])) fail(`Invalid sacred ward checkpoint ${k}`);
+    for (const e of store[k]) if (!e || typeof e !== 'object' || Array.isArray(e)) fail(`Invalid sacred ward entry in ${k}`);
   }
   for (const e of store.stealthBursts) {
-    if (!e || !safe(e.expiresAt) || !['hide', 'silent'].includes(e.kind)) fail('Invalid sacred ward stealthBurst');
+    if (!safe(e.expiresAt) || !['hide', 'silent'].includes(e.kind)) fail('Invalid sacred ward stealthBurst');
   }
   for (const e of store.safeNodes) {
-    if (!e || !safe(e.nextPulseAt) || !Number.isSafeInteger(e.pulseMs) || e.pulseMs <= 0) fail('Invalid sacred ward safeNode pulse');
+    if (!safe(e.nextPulseAt) || !Number.isSafeInteger(e.pulseMs) || e.pulseMs < 100 || e.pulseMs > 600000) fail('Invalid sacred ward safeNode pulse');
   }
   return true;
 }

@@ -48,7 +48,7 @@ function start(rt) {
   o.deadlineAt=rt.now()+(living(rt).length===1?240000:180000);
   o.remainingMs=o.deadlineAt-rt.now();o.sealHealth=0;o.rises=0;
   FloodWarning.bind(rt);
-  rt.event('high-room-marked',null,{nodeRole:o.highRoom,deadlineAt:o.deadlineAt,watchmanId:o.watchmanId||null});
+  rt.event('high-room-marked',null,{nodeRole:o.highRoom,deadlineAt:o.deadlineAt});
 }
 function fail(rt,reason) {
   FloodWarning.reset(rt);
@@ -106,7 +106,7 @@ function action(rt,id,action) {
     if(o.progress===3) rt.finish();
   } else if(action==='flood-plan-rise'&&rt.state.scenarioId===FLOOD) {
     const planned=FloodWarning.planRise(rt);
-    rt.event('flood-rise-planned',id,{...planned,simulated:true});
+    rt.event('flood-rise-planned',id,{riseId:planned.riseId,simulated:true});
   } else if(action==='flood-rise'&&rt.state.scenarioId===FLOOD) {
     o.rises++;o.sealHealth=Math.max(0,o.sealHealth-10);
     rt.event('flood-rise',id,{rise:o.rises,sealHealth:o.sealHealth,simulated:true});

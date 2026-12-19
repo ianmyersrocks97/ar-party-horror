@@ -144,3 +144,19 @@ test('D29 hides, D34 blocks fake-view, D35 silences, D36 protects, D73/D75 bless
   assert.equal(C.itemTypes.length, 187);
   assert.equal(C.instanceIds.length, 214);
 });
+
+test('D32 Kirpan emits guardian-web-cut and D36 protector taunt respects ceasefire canTarget', () => {
+  const g = rig('H7-03.guardian-wakes', 2);
+  g.rt.state.players.p1.nodeRole = 'hall-fork';
+  const kirpan = g.give('p1', 'D32');
+  g.cmd('p1', 'use', { itemId: kirpan, target: 'self' });
+  assert.ok(g.rt.state.events.some(e => e.type === 'guardian-web-cut' && e.web === 'web-1' && e.sourceId === 'D32'));
+
+  const c = rig('H6-02.light-ritual', 2);
+  c.rt.state.monsters['dev-haunt'].targetId = null;
+  const ceasefire = c.give('p1', 'D17');
+  const turban = c.give('p1', 'D36');
+  c.cmd('p1', 'use', { itemId: ceasefire, target: 'room' });
+  c.cmd('p1', 'use', { itemId: turban, target: 'self' });
+  assert.equal(c.rt.state.monsters['dev-haunt'].targetId, null, 'taunt must respect active ceasefire');
+});

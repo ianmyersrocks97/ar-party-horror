@@ -96,13 +96,15 @@ function distancesFrom(room, origin) {
 }
 
 function repelMonster(rt, monster, actorNode) {
+  const World = require('./world-runtime.cjs');
+  const from = monster.nodeRole;
   const adj = (rt.room?.graph?.edges || [])
-    .map(([a, b]) => (a === monster.nodeRole ? b : b === monster.nodeRole ? a : null))
-    .filter(n => n && C.roles.includes(n));
-  if (!adj.length) return monster.nodeRole;
+    .map(([a, b]) => (a === from ? b : b === from ? a : null))
+    .filter(n => n && C.roles.includes(n) && World.canMonsterStep(rt, monster.id, from, n));
+  if (!adj.length) return from;
   const dist = distancesFrom(rt.room, actorNode);
   adj.sort((a, b) => (dist.get(b) ?? -1) - (dist.get(a) ?? -1) || a.localeCompare(b));
-  monster.previousNode = monster.nodeRole;
+  monster.previousNode = from;
   monster.nodeRole = adj[0];
   monster.targetId = null;
   return monster.nodeRole;
@@ -129,7 +131,7 @@ function use(rt, { actorId, itemId, target }) {
   const oldEffects = clone(rt.state.effects);
   const oldObj = clone(rt.state.objective);
   const oldWeb = rt.state.extensions?.webHaunts ? clone(rt.state.extensions.webHaunts) : undefined;
-  const oldEventCount = rt.state.events?.length;
+  const oldEvents = Array.isArray(rt.state.events) ? rt.state.events.slice() : null;
 
   try {
     let result = { sourceId: row.id, operation: row.operation };
@@ -216,10 +218,14 @@ function use(rt, { actorId, itemId, target }) {
         rt.event('guardian-web-cut', actorId, { web: webRole, sourceId: row.id, count: rt.state.objective.websCut.length, simulated: true });
       } else if (rt.webActive && rt.webActive()) {
         const webState = rt.state.extensions.webHaunts;
-        const trapped = Object.values(rt.state.players).find(p => p.connected && p.nodeRole === actor.nodeRole && ['FROZEN', 'REELED'].includes(webState.participants?.[p.id]?.status));
+        const trapped = Object.values(rt.state.players).find(p => p.connected && p.nodeRole === actor.nodeRole && ['FROZEN', 'WEB_REELED'].includes(webState.participants?.[p.id]?.status));
         if (!trapped) fail('No trapped teammate at this anchor');
         actor.sanity -= row.sanityCost;
-        webState.participants[trapped.id].status = 'FREE';
+        const part = webState.participants[trapped.id];
+        part.status = 'FREE';
+        delete part.webReeledAt;
+        delete part.webReeledFrom;
+        delete part.frozenAt;
         result.freed = trapped.id;
       } else {
         fail('No anchor-web or trapped teammate at this anchor');
@@ -241,7 +247,7 @@ function use(rt, { actorId, itemId, target }) {
     rt.state.effects = oldEffects;
     rt.state.objective = oldObj;
     if (oldWeb !== undefined && rt.state.extensions) rt.state.extensions.webHaunts = oldWeb;
-    if (Number.isSafeInteger(oldEventCount) && Array.isArray(rt.state.events)) rt.state.events.length = oldEventCount;
+    if (oldEvents && Array.isArray(rt.state.events)) rt.state.events.splice(0, rt.state.events.length, ...oldEvents);
     throw err;
   }
 }

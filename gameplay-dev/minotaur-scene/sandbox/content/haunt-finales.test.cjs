@@ -303,12 +303,38 @@ test('H8-03 Flood Watchman receives private 5s-lead warning and downed Watchman 
   assert.equal(wView.players.p1.floodWarning[0].audienceMode, 'watchman');
   assert.equal(wView.players.p2.floodWarning, undefined);
   assert.equal(p2View.players.p2.floodWarning.length, 0);
+  assert.equal(p2View.objective.watchmanId, undefined, 'watchmanId must not leak to non-watchman');
+  assert.equal(p2View.events.some(e => e.type === 'flood-rise-planned'), false, 'flood-rise-planned must stay private to watchman');
+  assert.equal(JSON.stringify(p2View.events).includes('riseAt'), false);
+  assert.equal(JSON.stringify(p2View.events).includes('warningAt'), false);
+  assert.equal(JSON.stringify(p2View.events).includes('watchmanId'), false);
   for (let i = 0; i < 5; i++) r.cmd('p1', 'damage', { kind: 'health', amount: 20 });
   const afterDown = r.rt.snapshot('p2');
   assert.equal(afterDown.players.p2.floodWarning.length, 1);
   assert.equal(afterDown.players.p2.floodWarning[0].audienceMode, 'party');
   const saved = Checkpoints.pack({ runtime: r.rt, tokens: new Map([['a'.repeat(48), { actor: 'p1', epoch: 1 }], ['b'.repeat(48), { actor: 'p2', epoch: 1 }]]), opened: r.now });
   assert.doesNotThrow(() => Checkpoints.validate(saved));
+});
+
+test('checkpoint unpack cancels holds without firing H4-03 waterLevel or H8-01 recovery penalties', () => {
+  const d = rig(layouts[0], 'H4-03.drowned-seal', 2);
+  d.move('p1', 'tribute-door');
+  d.begin('p1', 'drowned-salt');
+  const dTokens = new Map([['a'.repeat(48), { actor: 'p1', epoch: 1 }], ['b'.repeat(48), { actor: 'p2', epoch: 1 }]]);
+  const dSaved = Checkpoints.pack({ runtime: d.rt, tokens: dTokens, opened: d.now });
+  const dRestored = Checkpoints.unpack(dSaved, { now: () => d.now });
+  assert.equal(dRestored.runtime.state.objective.waterLevel, 0);
+  assert.equal(dRestored.runtime.state.objective.attempt, 0);
+
+  const g = rig(layouts[0], 'H8-01.golem-wipe', 1);
+  g.rt.state.effects.suppressionUntil = g.now + 2000;
+  g.rt.tick();
+  g.move('p1', 'mouth');
+  g.begin('p1', 'golem-wipe');
+  const gTokens = new Map([['a'.repeat(48), { actor: 'p1', epoch: 1 }]]);
+  const gSaved = Checkpoints.pack({ runtime: g.rt, tokens: gTokens, opened: g.now });
+  const gRestored = Checkpoints.unpack(gSaved, { now: () => g.now });
+  assert.equal(gRestored.runtime.state.objective.recoveries, 0);
 });
 
 test('catalog exposes 27 scenarios including all 9 Wave 1 haunt finales', () => {

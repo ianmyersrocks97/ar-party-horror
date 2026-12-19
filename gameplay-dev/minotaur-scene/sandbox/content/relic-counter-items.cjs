@@ -153,7 +153,7 @@ function use(rt, { actorId, itemId, target }) {
   const oldObjective = clone(rt.state.objective);
   const oldWorldEffects = rt.state.worldEffects ? clone(rt.state.worldEffects) : undefined;
   const oldCleanse = rt.state.statusCleanseItems ? clone(rt.state.statusCleanseItems) : undefined;
-  const oldEventCount = rt.state.events?.length;
+  const oldEvents = Array.isArray(rt.state.events) ? rt.state.events.slice() : null;
 
   try {
     const store = ensure(rt);
@@ -279,7 +279,7 @@ function use(rt, { actorId, itemId, target }) {
     rt.state.objective = oldObjective;
     if (oldWorldEffects !== undefined) rt.state.worldEffects = oldWorldEffects;
     if (oldCleanse !== undefined) rt.state.statusCleanseItems = oldCleanse;
-    if (Number.isSafeInteger(oldEventCount) && Array.isArray(rt.state.events)) rt.state.events.length = oldEventCount;
+    if (oldEvents && Array.isArray(rt.state.events)) rt.state.events.splice(0, rt.state.events.length, ...oldEvents);
     throw err;
   }
 }
@@ -289,9 +289,10 @@ function validateState(store) {
   if (!store || typeof store !== 'object' || Array.isArray(store)) fail('Invalid relic/counter checkpoint store');
   for (const k of STORE_LISTS) {
     if (!Array.isArray(store[k])) fail(`Invalid relic/counter checkpoint ${k}`);
+    for (const e of store[k]) if (!e || typeof e !== 'object' || Array.isArray(e)) fail(`Invalid relic/counter entry in ${k}`);
   }
   for (const k of ['reveals', 'doorWards', 'blinds', 'freezes']) {
-    for (const e of store[k]) if (!e || !safe(e.expiresAt)) fail(`Invalid relic/counter expiry in ${k}`);
+    for (const e of store[k]) if (!safe(e.expiresAt)) fail(`Invalid relic/counter expiry in ${k}`);
   }
   return true;
 }

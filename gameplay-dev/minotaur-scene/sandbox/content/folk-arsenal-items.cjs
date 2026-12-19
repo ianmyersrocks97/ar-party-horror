@@ -102,9 +102,10 @@ function isAdjacent(rt, from, to) {
 }
 
 function repelMonster(rt, monster, actorNode) {
+  const World = require('./world-runtime.cjs');
   const from = monster.nodeRole;
   let to = null;
-  if (monster.previousNode && monster.previousNode !== from && isAdjacent(rt, from, monster.previousNode)) {
+  if (monster.previousNode && monster.previousNode !== from && isAdjacent(rt, from, monster.previousNode) && World.canMonsterStep(rt, monster.id, from, monster.previousNode)) {
     to = monster.previousNode;
   } else if (Array.isArray(rt.room?.graph?.edges)) {
     const neighbors = [];
@@ -112,7 +113,8 @@ function repelMonster(rt, monster, actorNode) {
       if (a === from && b !== from) neighbors.push(b);
       else if (b === from && a !== from) neighbors.push(a);
     }
-    to = neighbors.find(n => n !== actorNode) || neighbors[0] || null;
+    const allowed = neighbors.filter(n => World.canMonsterStep(rt, monster.id, from, n));
+    to = allowed.find(n => n !== actorNode) || allowed[0] || null;
   }
   if (!to) return null;
   monster.previousNode = from;
@@ -166,7 +168,7 @@ function use(rt, { actorId, itemId, target }) {
   const oldCleanse = rt.state.statusCleanseItems ? clone(rt.state.statusCleanseItems) : undefined;
   const hadExtensions = Object.hasOwn(rt.state, 'extensions');
   const oldExtensions = hadExtensions ? clone(rt.state.extensions) : undefined;
-  const oldEventCount = rt.state.events?.length;
+  const oldEvents = Array.isArray(rt.state.events) ? rt.state.events.slice() : null;
 
   try {
     const store = ensure(rt);
@@ -294,7 +296,7 @@ function use(rt, { actorId, itemId, target }) {
     if (oldWorldEffects !== undefined) rt.state.worldEffects = oldWorldEffects;
     if (oldCleanse !== undefined) rt.state.statusCleanseItems = oldCleanse;
     if (hadExtensions) rt.state.extensions = oldExtensions; else delete rt.state.extensions;
-    if (Number.isSafeInteger(oldEventCount) && Array.isArray(rt.state.events)) rt.state.events.length = oldEventCount;
+    if (oldEvents && Array.isArray(rt.state.events)) rt.state.events.splice(0, rt.state.events.length, ...oldEvents);
     throw err;
   }
 }
@@ -304,9 +306,10 @@ function validateState(store) {
   if (!store || typeof store !== 'object' || Array.isArray(store)) fail('Invalid folk arsenal checkpoint store');
   for (const k of STORE_LISTS) {
     if (!Array.isArray(store[k])) fail(`Invalid folk arsenal checkpoint ${k}`);
+    for (const e of store[k]) if (!e || typeof e !== 'object' || Array.isArray(e)) fail(`Invalid folk arsenal entry in ${k}`);
   }
   for (const k of ['binds', 'dots', 'blinds', 'circleWards']) {
-    for (const e of store[k]) if (!e || !safe(e.expiresAt)) fail(`Invalid folk arsenal expiry in ${k}`);
+    for (const e of store[k]) if (!safe(e.expiresAt)) fail(`Invalid folk arsenal expiry in ${k}`);
   }
   return true;
 }

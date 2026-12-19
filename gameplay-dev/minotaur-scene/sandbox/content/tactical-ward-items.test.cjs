@@ -199,3 +199,26 @@ test('124-instance fourteenth roster layout migrates cleanly on read without mut
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('repel respects warded nodes and checkpoints reject null entries and tiny pulseMs', () => {
+  const r = rig();
+  r.start();
+  // Ward every neighbor of mouth (only spine) with D102? D102 is tribute-door only; use D223 or D10 safeNode at spine!
+  const d10 = r.give('p1', 'D10');
+  r.move('p1', 'spine');
+  r.cmd('p1', 'use', { itemId: d10, target: 'anchor:spine' });
+  r.rt.state.monsters['dev-haunt'].species = 'ghost';
+  r.rt.state.monsters['dev-haunt'].nodeRole = 'mouth';
+  const d273 = r.give('p1', 'D273');
+  r.cmd('p1', 'use', { itemId: d273, target: 'monster:dev-haunt' });
+  assert.equal(r.rt.state.monsters['dev-haunt'].nodeRole, 'mouth', 'repel must not push ghost into warded spine');
+
+  const tokens = new Map([['a'.repeat(48), { actor: 'p1', epoch: 1 }], ['b'.repeat(48), { actor: 'p2', epoch: 1 }]]);
+  const packed = Checkpoints.pack({ runtime: r.rt, tokens, opened: r.now });
+  const badPulse = JSON.parse(JSON.stringify(packed));
+  badPulse.state.tacticalWardItems.safeNodes[0].pulseMs = 1;
+  assert.throws(() => Checkpoints.validate(badPulse), /pulse/i);
+  const badShield = JSON.parse(JSON.stringify(packed));
+  badShield.state.tacticalWardItems.karaShields.push(null);
+  assert.throws(() => Checkpoints.validate(badShield), /tactical ward/i);
+});
