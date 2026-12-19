@@ -60,7 +60,9 @@ namespace ARPartyHorror.Haunt
         public bool IsDrownedHaunt => string.Equals(scenarioId, "H4-03.drowned-seal", StringComparison.OrdinalIgnoreCase);
         public bool IsClownHaunt => string.Equals(scenarioId, "H0-03.humming-clown", StringComparison.OrdinalIgnoreCase);
         public bool IsWerewolfHaunt => string.Equals(scenarioId, "H6-03.werewolf-restraint", StringComparison.OrdinalIgnoreCase);
-        public bool IsNonMinotaurHaunt => IsDraculaHaunt || IsQueenHaunt || IsTalosHaunt || IsGolemHaunt || IsDrownedHaunt || IsClownHaunt || IsWerewolfHaunt;
+        public bool IsCerberusHaunt => string.Equals(scenarioId, "H5-03.cerberus-gate", StringComparison.OrdinalIgnoreCase);
+        public bool IsFairyHaunt => string.Equals(scenarioId, "H9-02.fairy-vote", StringComparison.OrdinalIgnoreCase);
+        public bool IsNonMinotaurHaunt => IsDraculaHaunt || IsQueenHaunt || IsTalosHaunt || IsGolemHaunt || IsDrownedHaunt || IsClownHaunt || IsWerewolfHaunt || IsCerberusHaunt || IsFairyHaunt;
         public string phase;
         public string hostId;
         public bool hostPaused;
@@ -937,6 +939,83 @@ namespace ARPartyHorror.Haunt
         public bool FinishRestraint(string channelId = null)
         {
             return Send("finishRestraint", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(channelId)) o["channelId"] = channelId.Trim();
+            });
+        }
+
+        // ---- Cerberus H5-03 Three-Headed Gate commands (never added to Tracking/HostPaused/Stopped allow-lists) ----
+        public bool HitCerberus(int amount) { return Send("hitCerberus", o => o["amount"] = Mathf.Clamp(amount, 1, 200)); }
+
+        public bool SpeakTrueName() { return Send("speakTrueName"); }
+
+        public bool BeginCerberusTribute(string itemId = null)
+        {
+            return Send("beginCerberusTribute", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(itemId)) o["itemId"] = itemId.Trim();
+            });
+        }
+
+        public bool FinishCerberusTribute(string channelId = null)
+        {
+            return Send("finishCerberusTribute", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(channelId)) o["channelId"] = channelId.Trim();
+            });
+        }
+
+        public bool BeginGatePass() { return Send("beginGatePass"); }
+
+        public bool FinishGatePass(string channelId = null)
+        {
+            return Send("finishGatePass", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(channelId)) o["channelId"] = channelId.Trim();
+            });
+        }
+
+        public bool BeginMirrorBanish(string itemId = null)
+        {
+            return Send("beginMirrorBanish", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(itemId)) o["itemId"] = itemId.Trim();
+            });
+        }
+
+        public bool FinishMirrorBanish(string channelId = null)
+        {
+            return Send("finishMirrorBanish", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(channelId)) o["channelId"] = channelId.Trim();
+            });
+        }
+
+        // ---- Sidhe Fairy Queen H9-02 Circle Vote & Banish commands (never added to Tracking/HostPaused/Stopped allow-lists) ----
+        public bool HitFairy(int amount) { return Send("hitFairy", o => o["amount"] = Mathf.Clamp(amount, 1, 200)); }
+
+        public bool UseRowanCharm(string itemId = null)
+        {
+            return Send("useRowanCharm", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(itemId)) o["itemId"] = itemId.Trim();
+            });
+        }
+
+        public bool VoteChangeling(string targetId)
+        {
+            if (string.IsNullOrWhiteSpace(targetId)) return false;
+            string trimmed = targetId.Trim();
+            return Send("voteChangeling", o => o["targetId"] = trimmed);
+        }
+
+        public bool BeginFairyWard() { return Send("beginFairyWard"); }
+
+        public bool BeginFairyBanish() { return Send("beginFairyBanish"); }
+
+        public bool FinishFairyBanish(string channelId = null)
+        {
+            return Send("finishFairyBanish", o =>
             {
                 if (!string.IsNullOrWhiteSpace(channelId)) o["channelId"] = channelId.Trim();
             });

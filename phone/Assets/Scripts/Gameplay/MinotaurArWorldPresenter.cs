@@ -82,6 +82,7 @@ namespace ARPartyHorror.Haunt
         string _roleDoorNode;
 
         // ---- snapshot state ----
+        MinotaurView _view;
         string _phase, _minoNode, _laneFrom, _laneTo, _doorNode;
         bool _minoHas, _laneActive, _laneAtMe, _carrying, _lastPlay;
         float _laneStartedAt, _laneHitAt;
@@ -94,6 +95,16 @@ namespace ARPartyHorror.Haunt
         int _planeSearchAttempts;
 
         public bool IsShowing => _shown;
+
+        /// <summary>
+        /// Pure-C# check for Wave 10 P2-5 polish: returns true on all 9 non-Minotaur haunts so Minotaur-only
+        /// visuals (bull proxy, charge lane, offering markers, tribute-door beacon) stay hidden while shared
+        /// downed-teammate revive beacons remain active across all 10 haunts.
+        /// </summary>
+        public static bool ShouldHideMinotaurOnlyVisuals(MinotaurView view)
+        {
+            return view != null && view.IsNonMinotaurHaunt;
+        }
 
         public void Bind(MinotaurClient c, RoomLocationTracker t, RoomLocationPoseSource p, ARPlaneManager planes = null)
         {
@@ -191,12 +202,43 @@ namespace ARPartyHorror.Haunt
 
         void OnSnapshot(MinotaurView v)
         {
+            if (v == null) return;
+            _view = v;
             EnsureObjects();
             var raw = v.raw;
             _phase = v.phase;
-            _lastPlay = _phase == "R1" || _phase == "R2" || _phase == "R3" || (_phase == "STOPPED" && _lastPlay);
-            _carrying = !string.IsNullOrEmpty(v.carryingOfferingId);
+            bool nonMinotaur = ShouldHideMinotaurOnlyVisuals(v);
+            _lastPlay = !nonMinotaur && (_phase == "R1" || _phase == "R2" || _phase == "R3" || (_phase == "STOPPED" && _lastPlay));
+            _carrying = !nonMinotaur && !string.IsNullOrEmpty(v.carryingOfferingId);
             string myId = Str((raw?["you"] as JObject)?["id"]) ?? (client != null ? client.PlayerId : null);
+
+            if (nonMinotaur)
+            {
+                _minoNode = null;
+                _minoHas = false;
+                _laneActive = false;
+                for (int i = 0; i < _offerList.Count; i++) _offerList[i].active = false;
+                HideMinotaurOnlyVisuals();
+
+                // Shared downed-teammate revive beacons stay active across all 10 haunts.
+                int reviveIdx = 0;
+                for (int i = 0; i < _revive.Count; i++) _revive[i].active = false;
+                if (raw?["players"] is JArray nonMinoPlayers)
+                {
+                    for (int i = 0; i < nonMinoPlayers.Count; i++)
+                    {
+                        if (!(nonMinoPlayers[i] is JObject p)) continue;
+                        string id = Str(p["id"]);
+                        string node = Str(p["nodeId"]);
+                        bool downed = (bool?)p["downed"] ?? false;
+                        if (!downed || id == myId || string.IsNullOrEmpty(node) || reviveIdx >= _revive.Count) continue;
+                        _revive[reviveIdx].nodeId = node;
+                        _revive[reviveIdx].active = true;
+                        reviveIdx++;
+                    }
+                }
+                return;
+            }
 
             // minotaur
             _minoNode = Str((raw?["creature"] as JObject)?["nodeId"]);
@@ -279,6 +321,14 @@ namespace ARPartyHorror.Haunt
             float dt = frozen ? 0f : Time.unscaledDeltaTime;
             _animT += dt;
             float pulse = 0.5f + 0.5f * Mathf.Sin(_animT * Mathf.PI * 1.0f); // <= 0.5 Hz breathing, never a strobe
+
+            MinotaurView activeView = _view != null ? _view : client.View;
+            if (ShouldHideMinotaurOnlyVisuals(activeView))
+            {
+                HideMinotaurOnlyVisuals();
+                PlaceRevive(pulse);
+                return;
+            }
 
             PlaceMinotaur(dt, now);
             PlaceLane(now, frozen, pulse);
@@ -502,15 +552,20 @@ namespace ARPartyHorror.Haunt
             a.mat.SetColor(ColorId, c);
         }
 
-        void HideAll()
+        void HideMinotaurOnlyVisuals()
         {
-            _shown = false;
             _minoInit = false;
             SetShown(_minotaur, false);
             SetShown(_lane, false);
             SetShown(_door, false);
-            for (int i = 0; i < _revive.Count; i++) SetShown(_revive[i].anchor, false);
             for (int i = 0; i < _offerList.Count; i++) SetShown(_offerList[i].anchor, false);
+        }
+
+        void HideAll()
+        {
+            _shown = false;
+            HideMinotaurOnlyVisuals();
+            for (int i = 0; i < _revive.Count; i++) SetShown(_revive[i].anchor, false);
         }
     }
 }
