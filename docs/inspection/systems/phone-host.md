@@ -5,14 +5,16 @@ system_id: phone-host
 ---
 # Phone and host
 
-**Purpose:** the native Unity and AR Foundation product, with a TypeScript Socket.IO host. The browser runtime is a separate simulator.
+**Purpose:** the native Unity 2022.3.62f3 (URP 14.0.12 + AR Foundation 5.2, optional ARCore depth) phone client, the unified TypeScript Socket.IO LAN host, and the markerless RoomPackage v2 spatial pipeline. The browser runtime remains a separate simulator.
 
-**P2 state:** the Unity project was recovered on the native branch and an Android diagnostics APK was built. It provides camera and tracking diagnostics, origin/test markers, a boundary pause and host connection status.
+**Track A — Unified LAN host & spatial v2 (built & CPU-verified):**
+- Single unified Socket.IO LAN server bridging the authoritative Minotaur runtime, party pose relay, UDP LAN discovery beacon, versioned RoomPackage v2 HTTP routes (`If-Match` ETag concurrency on package PUTs, `expectedRevision` on landmark PUTs, 2 MB JSON cap separate from the 4 KB gameplay frame limit), and hardened desktop Unified Haunt Operator Console UI (live round/tributes/player tracking status, ALL-STOP, host-only resume, and RoomPackage v2 inspector/upload).
+- Safety and session contract: single ALL-STOP propagating across active host parties and map jobs, strictly host-only resume, 10-minute reconnect TTL with host-drop pause and seat-expiry host handover, and 2.5 s anti-cheat tracking-loss immunity delay.
+- Markerless RoomPackage v2 and A4 pipeline: canonical schema with TypeScript and Python validators, proper `det(R)=+1` OpenCV-to-Unity coordinate alignment (with portrait orientation parity), per-player localizer queue, optional-depth tracked scans, CPU structural landmarks, Florence-2/XFeat A4 adapters with commercial license audit, real-room v1-to-v2 migration CLI, and CPU-only relocalization benchmark.
 
-**Interfaces:** Socket.IO remains the native contract. The Minotaur simulator also has a Socket.IO bridge to its existing authoritative game; no second simulation is introduced.
+**Track B — Native Unity URP markerless v2 client (code committed, build gated):**
+- Separate native branch adds URP 14.0.12 package configuration, automated `UrpP3AssetSetup` Editor tool, markerless spatial v2 (`RoomPackageV2`, coordinate frame math, SE(3) pose filter, pre-haunt sweep coach, landmark editor), reusable HIVE spatial engine interfaces and pure-C# confidence gate, EditMode NUnit test suites, Socket.IO Minotaur client and LAN discovery, AR world presenter, offering/tribute interaction controller, QR/manual URL join fallback, depth-only occlusion shader/generator, bodycam darkness render feature/shader and REC HUD, ambient lane audio mixer, P3 bootstrap, and Android `BuildP3` target.
 
-**Evidence:** the saved P2 checkpoint records successful Unity import, compile and APK build, host typecheck, and simulated transport checks. Those are build and automated results, not native device acceptance.
+**Evidence & limitations:** host typecheck, unified LAN tests, portrait/alignment parity tests, and CPU A4 migration/benchmark tests are verified on CPU. Unity 2022.3.62f3 URP asset import and `BuildP3` APK generation are gated on Genie OS GPU/RAM headroom. No physical Android/Pixel two-phone LAN or pixel-orientation verification is recorded, and the public APK on mominc.online has not been updated.
 
-**Limitations:** the APK has not passed the physical-phone checklist. Anchors are session-only, and graph-to-room mapping and the native Minotaur gameplay adapter remain unfinished.
-
-**Next:** physical Phase 0/1 verification, then a minimal native Minotaur interaction.
+**Next:** run Unity URP import and `BuildP3` once headroom permits, then complete physical two-phone Android/Pixel LAN and orientation verification.

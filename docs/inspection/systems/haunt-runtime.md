@@ -5,18 +5,20 @@ system_id: haunt-runtime
 ---
 # Haunt runtime (Minotaur)
 
-**Purpose:** run one complete haunt: the Minotaur engine, the monster brain and the haunt loop, served through the browser simulator. The native product connects through Socket.IO; its gameplay adapter still awaits the physical P2 gate.
+**Purpose:** run one complete authoritative haunt — Minotaur engine, seeded monster brain, and multi-round haunt loop — exposed through the unified Socket.IO LAN server v2 (for native Unity phones) and the browser simulator.
 
 **Interfaces**
-- Commands from phones: join, resume, move, pick up, deliver (hold), witness, stop. Commands carry an identity and the current stop generation. Unknown fields are rejected.
-- Snapshots to phones: phase, round, nodes, offerings, creatures, the phone's own channel progress.
+- Commands from phones: join, rejoin (10-minute TTL with per-seat secret), begin, start, move, pickup, deliver (hold), holdAck, finishDelivery, cancel (with channel bookkeeping), sidestep, hitMinotaur, strike, revive, pickThread, layThread, trackingState (`tracking`/`limited`/`lost`), allStop, and resume (host-only). Commands carry identity and the current stop generation; strict schemas reject unknown fields.
+- Snapshots to phones: phase, round, nodes, offerings, creatures, host pause state, tracking immunity state, and the phone's own channel progress.
+- Safety & pause rules: single ALL-STOP latches the haunt and propagates across active host parties and map jobs; resume requires the active host and current stop generation. Host disconnect freezes the play clock (`hostPaused`) until host reconnect or seat-expiry handover (including during breathers). Tracking loss blocks outgoing actions immediately and delays damage immunity by 2.5 s (anti-cheat).
+- Spatial bindings: graph node positions update dynamically from RoomPackage v2 bindings (up to 11 Minotaur nodes: 7 playable and 4 forbidden with >= 1.0 m radius).
 - Brain: pure function of state and runtime clock (`advanceTo(ms)`), seeded RNG. No wall clock, no unseeded randomness.
-- Haunt loop phases: PREP, R1, BREATHER_1, R2, BREATHER_2, R3, DEBRIEF, COMPLETE, FAILED, STOPPED.
+- Haunt loop phases: LOBBY, PREP, R1, BREATHER_1, R2, BREATHER_2, R3, DEBRIEF, COMPLETE, FAILED, STOPPED.
 
-**Dependencies:** content runtime (campaign lifecycle, tribute rounds, checkpoints); `ws`, `socket.io`, `zod`.
+**Dependencies:** unified LAN host (`express`, `socket.io`, `zod`), content runtime (campaign lifecycle, tribute rounds, checkpoints), `ws`.
 
-**Evidence:** Minotaur core suites (engine, brain, haunt, hold protocol, rejoin, transport) are in `TEST_RESULTS.json` as suite `minotaur-core`. Seeded replays are kept with the build's test runs. Browser safety test needs Playwright and is not in the recorded suites.
+**Evidence:** Minotaur core and safety A2 suites (engine, brain, haunt, hold/cancel protocol, 10-minute rejoin, host-drop pause/handover, tracking-loss anti-cheat delay, transport) are covered under `minotaur-core` in `TEST_RESULTS.json` (re-recording pending after Wave 2 integration). Browser safety checks run separately via Playwright.
 
-**Limitations:** see KNOWN_ISSUES 1–4. Not yet played on physical phones.
+**Limitations:** see KNOWN_ISSUES 1–5. Physical two-phone Android/Pixel play and round-three support creatures remain pending.
 
-**Next:** native P2 physical-phone checklist ([NEXT_WORK_ITEM](../NEXT_WORK_ITEM.md)).
+**Next:** Unity `BuildP3` and physical two-phone Android/Pixel verification ([NEXT_WORK_ITEM](../NEXT_WORK_ITEM.md)).

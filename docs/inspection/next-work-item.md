@@ -4,14 +4,14 @@ title: Next work item
 ---
 # Next work item
 
-**Objective:** run the native P2 diagnostics build on a physical phone and record the result.
+**Gate 1 (Environment-gated):** run Unity 2022.3.62f3 URP 14.0.12 asset import, shader compilation, and `BuildP3` Android APK generation on the native URP branch once Genie OS GPU/RAM headroom permits.
 
-**Check:** camera deny/retry/allow; AR tracking and frame timing; origin and test markers; drift; boundary pause; tracking loss and recovery; background/resume; offline/online host connection; session reset.
+**Gate 2 (Hardware-gated):** run a physical two-phone Android/Pixel LAN verification against the unified Socket.IO LAN server v2 and record results against the `BuildP3` APK identity.
 
-**Done when:** those hardware results are recorded against the APK build identity. Browser and emulator checks cannot satisfy this gate.
+**Physical checklist:** camera deny/retry/allow; ARCore tracking (optional depth) and frame timing; markerless RoomPackage v2 pre-haunt sweep and relocalization drift; portrait and landscape pixel-orientation alignment parity; pose relay and node resolution; 10-minute reconnect and host-drop pause/handover; 2.5 s tracking-loss anti-cheat delay; single ALL-STOP and strictly host-only resume; session reset.
 
-**After the gate:** add the smallest native Minotaur adapter over Socket.IO, covering join, one movement and one offering interaction before expanding gameplay.
+**Done when:** the `BuildP3` APK compiles cleanly and those physical two-phone Android/Pixel results are recorded against its build identity. CPU, browser, and emulator checks cannot satisfy either gate.
 
-**Constraints:** keep ALL-STOP latched, preserve the authoritative server and seeded determinism, and retain the item roles usable, ambiance and hazard-cover.
+**Parallel CPU-safe work:** finish Wave 2 hardening across unified LAN, A4 migration/benchmark, and Content Lab suites, then re-record automated test evidence for the integrated revision.
 
-Independent roster work resumed with Ian's explicit authorization on 28 Nov. The D213/D227 module (`d9e3bb5`) and Faith Leader server foundation (`320478e`) are local gated candidates under contract review; H8-02's isolated fire-contact clause is being authored. The frozen candidate server suite passed 976/976 checks. Exact source bindings and next tasks live in `ops/haunt-build/continuation.json`; this work does not satisfy the native phone gate.
+**Constraints:** keep single ALL-STOP latched with strictly host-only resume, preserve the authoritative server, seeded determinism, and `det(R)=+1` coordinate alignment, retain the item roles `usable`, `ambiance`, and `hazard-cover`, and do not update the public APK on mominc.online without owner approval.
