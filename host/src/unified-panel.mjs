@@ -6,6 +6,28 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const MAP_WIDTH = 420;
 const MAP_HEIGHT = 260;
 const MAP_PAD = 24;
+const DEFAULT_AVAILABLE_HAUNTS = ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned'];
+const HAUNT_LABELS = {
+  minotaur: 'Minotaur',
+  dracula: 'Dracula',
+  queen: 'Queen',
+  talos: 'Talos',
+  golem: 'Golem',
+  drowned: 'Drowned',
+};
+const DEFAULT_GAME_TYPES = [
+  { index: 0, id: 'hide_and_seek', name: 'Hide and Seek / Prop Hunt', minPlayers: 1 },
+  { index: 1, id: 'sardines', name: 'Sardines', minPlayers: 3 },
+  { index: 2, id: 'duck_duck_goose', name: 'Duck Duck Goose', minPlayers: 4 },
+  { index: 3, id: 'freeze_tag', name: 'Freeze Tag', minPlayers: 3 },
+  { index: 4, id: 'zombie_lava', name: 'Zombie Tag / Floor is Lava', minPlayers: 1 },
+  { index: 5, id: 'scavenger_hunt', name: 'Scavenger Hunt', minPlayers: 1 },
+  { index: 6, id: 'obstacle_trap', name: 'Obstacle Trap', minPlayers: 1 },
+  { index: 7, id: 'spreading_gas', name: 'Spreading Gas', minPlayers: 2 },
+  { index: 8, id: 'tag', name: 'Tag', minPlayers: 2 },
+  { index: 9, id: 'mafia', name: 'Mafia / Among Us', minPlayers: 4 },
+  { index: 10, id: 'red_light_green_light', name: 'Red Light Green Light', minPlayers: 1 },
+];
 
 function isSafeRoomId(id) {
   return typeof id === 'string' && SAFE_ROOM_ID_RE.test(id);
@@ -84,9 +106,203 @@ function isQueenStatus(s) {
   return resolveHauntType(s) === 'queen' || Boolean(s.seals);
 }
 
+function toStringArray(arr) {
+  return Array.isArray(arr)
+    ? arr.filter((x) => typeof x === 'string' && x.trim().length > 0).map((x) => x.trim())
+    : [];
+}
+
+function isGolemStatus(s) {
+  if (!s || typeof s !== 'object') return false;
+  return resolveHauntType(s) === 'golem' || Boolean(s.golem);
+}
+
+function isDrownedStatus(s) {
+  if (!s || typeof s !== 'object') return false;
+  return resolveHauntType(s) === 'drowned' || Boolean(s.flood);
+}
+
 function isTalosStatus(s) {
   if (!s || typeof s !== 'object') return false;
+  if (isGolemStatus(s) || isDrownedStatus(s)) return false;
   return resolveHauntType(s) === 'talos' || Boolean(s.boss);
+}
+
+function describeGolem(golem) {
+  if (!golem || typeof golem !== 'object') return null;
+  const maxHp = Math.max(0, finiteOr(golem.maxHp, 200));
+  const hp = Math.max(0, finiteOr(golem.hp, maxHp));
+  const suppressed = Boolean(golem.suppressed);
+  const suppressedRemainingMs = Math.max(0, finiteOr(golem.suppressedRemainingMs, 0));
+  const suppressionWindowDamage = Math.max(0, finiteOr(golem.suppressionWindowDamage, 0));
+  const suppressionThreshold = Math.max(0, finiteOr(golem.suppressionThreshold, 0));
+  const recoveries = Math.max(0, Math.floor(finiteOr(golem.recoveries, 0)));
+  const maxRecoveries = Math.max(0, Math.floor(finiteOr(golem.maxRecoveries, 3)));
+  const wipeAvailable = Boolean(golem.wipeAvailable);
+  const wipeNodeId =
+    typeof golem.wipeNodeId === 'string' && golem.wipeNodeId.trim().length > 0 ? golem.wipeNodeId.trim() : 'mouth';
+  const rawLight =
+    typeof golem.lightState === 'string' && golem.lightState.trim().length > 0
+      ? golem.lightState.trim().toUpperCase()
+      : '';
+  const lightState = rawLight === 'GREEN' || rawLight === 'YELLOW' || rawLight === 'RED' ? rawLight : '';
+  const lightRemainingMs =
+    typeof golem.lightRemainingMs === 'number' && Number.isFinite(golem.lightRemainingMs)
+      ? Math.max(0, golem.lightRemainingMs)
+      : null;
+  const outcome = typeof golem.outcome === 'string' && golem.outcome.trim().length > 0 ? golem.outcome.trim() : '';
+  const wiped = outcome === 'GOLEM_WIPED' || outcome === 'wiped';
+  const wipeState = wiped ? 'wiped' : wipeAvailable ? 'ready' : 'locked';
+  return {
+    hp,
+    maxHp,
+    suppressed,
+    suppressedRemainingMs,
+    suppressionWindowDamage,
+    suppressionThreshold,
+    recoveries,
+    maxRecoveries,
+    wipeAvailable,
+    wipeNodeId,
+    lightState,
+    lightRemainingMs,
+    outcome,
+    wiped,
+    wipeState,
+  };
+}
+
+function describeFlood(flood) {
+  if (!flood || typeof flood !== 'object') return null;
+  const maxWaterLevel = Math.max(0, finiteOr(flood.maxWaterLevel, 5));
+  const waterLevel = Math.max(0, finiteOr(flood.waterLevel, 0));
+  const floodedNodes = toStringArray(flood.floodedNodes);
+  const timerRemainingMs =
+    typeof flood.timerRemainingMs === 'number' && Number.isFinite(flood.timerRemainingMs)
+      ? Math.max(0, flood.timerRemainingMs)
+      : null;
+  const salted = Boolean(flood.salted);
+  const saltedBy = typeof flood.saltedBy === 'string' && flood.saltedBy.trim().length > 0 ? flood.saltedBy.trim() : null;
+  const poured = Boolean(flood.poured);
+  const pouredBy = typeof flood.pouredBy === 'string' && flood.pouredBy.trim().length > 0 ? flood.pouredBy.trim() : null;
+  const relicCarriedBy =
+    typeof flood.relicCarriedBy === 'string' && flood.relicCarriedBy.trim().length > 0
+      ? flood.relicCarriedBy.trim()
+      : null;
+  const relicNodeId =
+    typeof flood.relicNodeId === 'string' && flood.relicNodeId.trim().length > 0 ? flood.relicNodeId.trim() : null;
+  const placed = Boolean(flood.placed);
+  const saltNodeId =
+    typeof flood.saltNodeId === 'string' && flood.saltNodeId.trim().length > 0
+      ? flood.saltNodeId.trim()
+      : 'tribute-door';
+  const pourNodeId =
+    typeof flood.pourNodeId === 'string' && flood.pourNodeId.trim().length > 0 ? flood.pourNodeId.trim() : 'mouth';
+  const placeNodeId =
+    typeof flood.placeNodeId === 'string' && flood.placeNodeId.trim().length > 0
+      ? flood.placeNodeId.trim()
+      : 'corner-b';
+  const outcome = typeof flood.outcome === 'string' && flood.outcome.trim().length > 0 ? flood.outcome.trim() : '';
+  return {
+    waterLevel,
+    maxWaterLevel,
+    floodedNodes,
+    timerRemainingMs,
+    salted,
+    saltedBy,
+    poured,
+    pouredBy,
+    relicCarriedBy,
+    relicNodeId,
+    placed,
+    saltNodeId,
+    pourNodeId,
+    placeNodeId,
+    outcome,
+  };
+}
+
+function describeGameType(s) {
+  if (!s || typeof s !== 'object') return null;
+  const gts = s.gameTypeState && typeof s.gameTypeState === 'object' ? s.gameTypeState : null;
+  const id =
+    (typeof s.gameType === 'string' && s.gameType.trim()) ||
+    (gts && typeof gts.gameType === 'string' && gts.gameType.trim()) ||
+    '';
+  const catalogMatch = id ? DEFAULT_GAME_TYPES.find((gt) => gt.id === id) : null;
+  const name =
+    (typeof s.gameTypeName === 'string' && s.gameTypeName.trim()) ||
+    (gts && typeof gts.gameName === 'string' && gts.gameName.trim()) ||
+    (catalogMatch ? catalogMatch.name : '') ||
+    id;
+  if (!id && !name && !gts) return null;
+
+  const rawWalk =
+    (typeof s.gameTypeWalkLog === 'string' && s.gameTypeWalkLog.trim()) ||
+    (gts && typeof gts.walkLog === 'string' && gts.walkLog.trim()) ||
+    '';
+  const walked = Boolean(rawWalk && !/^no walk needed$/i.test(rawWalk));
+
+  const lightRaw =
+    gts && typeof gts.lightState === 'string' && gts.lightState.trim().length > 0
+      ? gts.lightState.trim().toUpperCase()
+      : '';
+  const lightState = lightRaw === 'GREEN' || lightRaw === 'YELLOW' || lightRaw === 'RED' ? lightRaw : '';
+  const lightRemainingMs =
+    gts && typeof gts.lightRemainingMs === 'number' && Number.isFinite(gts.lightRemainingMs)
+      ? Math.max(0, gts.lightRemainingMs)
+      : null;
+
+  const hazardNodes = toStringArray(gts && gts.hazardNodes);
+  const safeNodes = toStringArray(gts && gts.safeNodes);
+  const trapNodes = toStringArray(gts && gts.trapNodes);
+  const gasNodes = toStringArray(gts && gts.gasNodes);
+  const lavaNodes = toStringArray(gts && gts.lavaNodes);
+  const relicNodes = toStringArray(gts && gts.relicNodes);
+  const hazardUnion = new Set([...hazardNodes, ...trapNodes, ...gasNodes, ...lavaNodes]);
+  const hazardCount = Math.max(hazardNodes.length, hazardUnion.size);
+
+  const concealedIds = new Set(toStringArray(gts && gts.concealedPlayerIds));
+  const frozenIds = new Set(toStringArray(gts && gts.frozenPlayerIds));
+  const zombieIds = new Set(toStringArray(gts && gts.zombiePlayerIds));
+  const itPlayerId = gts && typeof gts.itPlayerId === 'string' && gts.itPlayerId.trim() ? gts.itPlayerId.trim() : null;
+  const gooseTargetId =
+    gts && typeof gts.gooseTargetId === 'string' && gts.gooseTargetId.trim() ? gts.gooseTargetId.trim() : null;
+  const gooseSafeNodeId =
+    gts && typeof gts.gooseSafeNodeId === 'string' && gts.gooseSafeNodeId.trim() ? gts.gooseSafeNodeId.trim() : null;
+  const sardinesAnchorId =
+    gts && typeof gts.sardinesAnchorId === 'string' && gts.sardinesAnchorId.trim()
+      ? gts.sardinesAnchorId.trim()
+      : null;
+  const meetingActive = Boolean(gts && gts.meetingActive);
+  const sabotageCount =
+    gts && typeof gts.sabotageCount === 'number' && Number.isFinite(gts.sabotageCount) ? gts.sabotageCount : 0;
+
+  return {
+    id,
+    name,
+    walkLog: rawWalk,
+    walked,
+    active: Boolean(gts && gts.active),
+    lightState,
+    lightRemainingMs,
+    hazardNodes,
+    safeNodes,
+    trapNodes,
+    gasNodes,
+    lavaNodes,
+    relicNodes,
+    hazardCount,
+    concealedIds,
+    frozenIds,
+    zombieIds,
+    itPlayerId,
+    gooseTargetId,
+    gooseSafeNodeId,
+    sardinesAnchorId,
+    meetingActive,
+    sabotageCount,
+  };
 }
 
 function describeBoss(boss) {
@@ -243,6 +459,7 @@ export function mountUnifiedPanel(
   let lastRenderedSeq = 0;
   let lastHauntsKey = null;
   let prevActiveHaunt = null;
+  let lastGameTypesKey = null;
 
   const banner = el('div', '', 'status err');
   banner.dataset.unifiedBanner = '';
@@ -311,7 +528,7 @@ export function mountUnifiedPanel(
   skipBreatherBtn.disabled = true;
   skipBreatherBtn.setAttribute('data-role', 'btn-skip-breather');
 
-  // Host-only live haunt switcher (LOBBY only)
+  // Host-only live haunt & game-type switcher (LOBBY only)
   const hauntLabel = el('span', 'Haunt:', 'ub ub-meta');
   hauntLabel.setAttribute('data-role', 'haunt-label');
   const hauntSelect = el('select');
@@ -321,6 +538,15 @@ export function mountUnifiedPanel(
   hauntSelect.setAttribute('title', 'Switch Haunt (LOBBY only)');
   hauntSelect.style.cssText = inputStyle;
   hauntSelect.dataset.unifiedHauntSelect = '';
+  const gameTypeLabel = el('span', 'Game Type:', 'ub ub-meta');
+  gameTypeLabel.setAttribute('data-role', 'game-type-label');
+  const gameTypeSelect = el('select');
+  gameTypeSelect.disabled = true;
+  gameTypeSelect.setAttribute('aria-label', 'Select game type');
+  gameTypeSelect.setAttribute('data-role', 'game-type-select');
+  gameTypeSelect.setAttribute('title', 'Select Game Type (LOBBY only)');
+  gameTypeSelect.style.cssText = inputStyle;
+  gameTypeSelect.dataset.unifiedGameTypeSelect = '';
   const switchHauntBtn = el('button', 'Switch Haunt (LOBBY only)');
   switchHauntBtn.type = 'button';
   switchHauntBtn.disabled = true;
@@ -375,7 +601,7 @@ export function mountUnifiedPanel(
     msg,
     row(stopBtn),
     row(secret, resumeBtn, beginBtn, startBtn, skipBreatherBtn),
-    row(hauntLabel, hauntSelect, switchHauntBtn),
+    row(hauntLabel, hauntSelect, gameTypeLabel, gameTypeSelect, switchHauntBtn),
     el('h3', 'Recent Events'),
     eventsBox,
     el('h3', 'RoomPackage v2'),
@@ -433,7 +659,7 @@ export function mountUnifiedPanel(
     const list = raw
       ? raw.filter((h) => typeof h === 'string' && h.trim().length > 0).map((h) => h.trim())
       : [];
-    const haunts = list.length > 0 ? [...list] : ['minotaur', 'dracula', 'queen', 'talos'];
+    const haunts = list.length > 0 ? [...list] : [...DEFAULT_AVAILABLE_HAUNTS];
     const active = resolveHauntType(s);
     if (!haunts.includes(active)) haunts.push(active);
     const key = haunts.join('|');
@@ -442,7 +668,7 @@ export function mountUnifiedPanel(
       lastHauntsKey = key;
       hauntSelect.replaceChildren(
         ...haunts.map((h) => {
-          const opt = el('option', h);
+          const opt = el('option', HAUNT_LABELS[h] || h);
           opt.value = h;
           return opt;
         }),
@@ -454,6 +680,39 @@ export function mountUnifiedPanel(
     prevActiveHaunt = active;
   }
 
+  function syncGameTypeOptions(s) {
+    const raw = s && Array.isArray(s.availableGameTypes) ? s.availableGameTypes : null;
+    const parsed = raw
+      ? raw
+          .filter((gt) => gt && typeof gt === 'object' && typeof gt.id === 'string' && gt.id.trim().length > 0)
+          .map((gt, idx) => ({
+            index: typeof gt.index === 'number' && Number.isFinite(gt.index) ? gt.index : idx,
+            id: gt.id.trim(),
+            name: typeof gt.name === 'string' && gt.name.trim().length > 0 ? gt.name.trim() : gt.id.trim(),
+          }))
+      : [];
+    const gameTypes = parsed.length > 0 ? parsed : DEFAULT_GAME_TYPES;
+    const key = gameTypes.map((gt) => gt.index + ':' + gt.id + ':' + gt.name).join('|');
+    const validValues = new Set(['default', 'auto', ...gameTypes.map((gt) => gt.id)]);
+    const prevVal = gameTypeSelect.value;
+    if (key !== lastGameTypesKey) {
+      lastGameTypesKey = key;
+      const defaultOpt = el('option', 'Default (Haunt Canonical)');
+      defaultOpt.value = 'default';
+      const autoOpt = el('option', 'Auto (Haunt Math V2)');
+      autoOpt.value = 'auto';
+      const gtOpts = gameTypes.map((gt) => {
+        const opt = el('option', 'B' + String(gt.index) + ': ' + gt.name);
+        opt.value = gt.id;
+        return opt;
+      });
+      gameTypeSelect.replaceChildren(defaultOpt, autoOpt, ...gtOpts);
+    }
+    if (!prevVal || !validValues.has(prevVal)) {
+      gameTypeSelect.value = 'default';
+    }
+  }
+
   function syncButtonStates() {
     const hasSecret = secret.value.trim().length > 0;
     const liveReady = Boolean(latest && !latest.stopped && hasSecret);
@@ -463,17 +722,20 @@ export function mountUnifiedPanel(
     startBtn.disabled = !(liveReady && latest.phase === 'PREP');
     skipBreatherBtn.disabled = !(liveReady && (latest.phase === 'BREATHER_1' || latest.phase === 'BREATHER_2'));
     hauntSelect.disabled = !inLobby;
+    gameTypeSelect.disabled = !inLobby;
     switchHauntBtn.disabled = !inLobby;
     switchHauntBtn.textContent = inLobby ? 'Switch Haunt' : 'Switch Haunt (LOBBY only)';
     switchHauntBtn.setAttribute(
       'title',
-      inLobby ? 'Switch active haunt (host-only, LOBBY only)' : 'Switch Haunt (LOBBY only)',
+      inLobby ? 'Switch active haunt & game type (host-only, LOBBY only)' : 'Switch Haunt (LOBBY only)',
     );
     hauntSelect.setAttribute('title', inLobby ? 'Select haunt (LOBBY only)' : 'Switch Haunt (LOBBY only)');
+    gameTypeSelect.setAttribute('title', inLobby ? 'Select game type (LOBBY only)' : 'Select Game Type (LOBBY only)');
     putBtn.disabled = !(latest && latest.phase === 'LOBBY');
     copyPkgBtn.disabled = !loadedPackage;
   }
   syncHauntOptions(null);
+  syncGameTypeOptions(null);
   secret.oninput = syncButtonStates;
   secret.onchange = syncButtonStates;
 
@@ -563,17 +825,25 @@ export function mountUnifiedPanel(
     const nodePosMap = new Map();
     const isDracula = isDraculaStatus(latest);
     const isQueen = isQueenStatus(latest);
+    const isGolem = isGolemStatus(latest);
+    const isDrowned = isDrownedStatus(latest);
     const isTalos = isTalosStatus(latest);
     const wards = isDracula ? normalizeWards(latest && latest.wards) : null;
     const mirror = isDracula ? describeMirror(latest && latest.mirror) : null;
     const seals = isQueen ? describeSeals(latest && latest.seals) : null;
     const boss = isTalos ? describeBoss(latest && latest.boss) || describeBoss({}) : null;
+    const golem = isGolem ? describeGolem(latest && latest.golem) || describeGolem({}) : null;
+    const flood = isDrowned ? describeFlood(latest && latest.flood) || describeFlood({}) : null;
+    const gt = describeGameType(latest);
     const forbiddenLayer = svgEl('g', { 'data-layer': 'forbidden' });
     const playableLayer = svgEl('g', { 'data-layer': 'playable' });
     const wardLayer = svgEl('g', { 'data-layer': 'wards' });
     const mirrorLayer = svgEl('g', { 'data-layer': 'mirror' });
     const sealLayer = svgEl('g', { 'data-layer': 'seals' });
     const talosLayer = svgEl('g', { 'data-layer': 'talos' });
+    const golemLayer = svgEl('g', { 'data-layer': 'golem' });
+    const drownedLayer = svgEl('g', { 'data-layer': 'drowned' });
+    const gameTypeLayer = svgEl('g', { 'data-layer': 'game-type' });
     const landmarkLayer = svgEl('g', { 'data-layer': 'landmarks' });
     const attackLayer = svgEl('g', { 'data-layer': 'attacks' });
     const creatureLayer = svgEl('g', { 'data-layer': 'creatures' });
@@ -584,6 +854,14 @@ export function mountUnifiedPanel(
     let hasSealMarkers = false;
     let hasDefuseMarker = false;
     let hasAnkleMarker = false;
+    let hasGolemWipeMarker = false;
+    let hasDrownedMarkers = false;
+    let hasFloodMarkers = false;
+    let hasGameTypeOverlays = false;
+    let hasGtLava = false;
+    let hasGtGas = false;
+    let hasGtTrap = false;
+    let hasGtRelic = false;
 
     let forbiddenCount = 0;
     let playableCount = 0;
@@ -805,6 +1083,197 @@ export function mountUnifiedPanel(
       }
     }
 
+    // Golem H8-01 Wipe target ring marker
+    if (golem && golem.wipeNodeId && nodePosMap.has(golem.wipeNodeId)) {
+      const pos = nodePosMap.get(golem.wipeNodeId);
+      const wipeStroke =
+        golem.wipeState === 'wiped' ? '#22c55e' : golem.wipeState === 'ready' ? '#f59e0b' : '#a855f7';
+      const wipeFill =
+        golem.wipeState === 'wiped'
+          ? 'rgba(34,197,94,0.18)'
+          : golem.wipeState === 'ready'
+            ? 'rgba(245,158,11,0.18)'
+            : 'rgba(168,85,247,0.12)';
+      hasGolemWipeMarker = true;
+      golemLayer.appendChild(
+        svgEl('circle', {
+          cx: fmtNum(pos.x),
+          cy: fmtNum(pos.y),
+          r: '12',
+          fill: wipeFill,
+          stroke: wipeStroke,
+          'stroke-width': '2',
+          'stroke-dasharray': golem.wipeState === 'locked' ? '4 2' : undefined,
+          'data-role': 'golem-wipe-marker',
+          'data-overlay': 'golem-wipe',
+          'data-wipe-node': golem.wipeNodeId,
+          'data-wipe-state': golem.wipeState,
+        }),
+      );
+    }
+
+    // Drowned H4-03 Flooded nodes & Salt / Pour / Place target rings
+    if (flood) {
+      for (const nodeId of flood.floodedNodes) {
+        const pos = nodePosMap.get(nodeId);
+        if (!pos) continue;
+        hasDrownedMarkers = true;
+        hasFloodMarkers = true;
+        drownedLayer.appendChild(
+          svgEl('circle', {
+            cx: fmtNum(pos.x),
+            cy: fmtNum(pos.y),
+            r: '15',
+            fill: 'rgba(56,189,248,0.22)',
+            stroke: '#38bdf8',
+            'stroke-width': '1.5',
+            'data-role': 'flood-node-marker',
+            'data-overlay': 'flood-node',
+            'data-node-id': nodeId,
+          }),
+        );
+      }
+      if (flood.saltNodeId && nodePosMap.has(flood.saltNodeId)) {
+        const pos = nodePosMap.get(flood.saltNodeId);
+        hasDrownedMarkers = true;
+        drownedLayer.appendChild(
+          svgEl('circle', {
+            cx: fmtNum(pos.x),
+            cy: fmtNum(pos.y),
+            r: '11.5',
+            fill: flood.salted ? 'rgba(34,197,94,0.16)' : 'rgba(226,232,240,0.12)',
+            stroke: flood.salted ? '#22c55e' : '#e2e8f0',
+            'stroke-width': '2',
+            'stroke-dasharray': flood.salted ? undefined : '4 2',
+            'data-role': 'drowned-salt-marker',
+            'data-overlay': 'drowned-salt',
+            'data-node-id': flood.saltNodeId,
+            'data-state': flood.salted ? 'salted' : 'open',
+          }),
+        );
+      }
+      if (flood.pourNodeId && nodePosMap.has(flood.pourNodeId)) {
+        const pos = nodePosMap.get(flood.pourNodeId);
+        hasDrownedMarkers = true;
+        drownedLayer.appendChild(
+          svgEl('circle', {
+            cx: fmtNum(pos.x),
+            cy: fmtNum(pos.y),
+            r: flood.pourNodeId === flood.saltNodeId ? '13.5' : '11.5',
+            fill: flood.poured ? 'rgba(34,197,94,0.16)' : 'rgba(6,182,212,0.14)',
+            stroke: flood.poured ? '#22c55e' : '#06b6d4',
+            'stroke-width': '2',
+            'stroke-dasharray': flood.poured ? undefined : '4 2',
+            'data-role': 'drowned-pour-marker',
+            'data-overlay': 'drowned-pour',
+            'data-node-id': flood.pourNodeId,
+            'data-state': flood.poured ? 'poured' : 'open',
+          }),
+        );
+      }
+      if (flood.placeNodeId && nodePosMap.has(flood.placeNodeId)) {
+        const pos = nodePosMap.get(flood.placeNodeId);
+        hasDrownedMarkers = true;
+        drownedLayer.appendChild(
+          svgEl('circle', {
+            cx: fmtNum(pos.x),
+            cy: fmtNum(pos.y),
+            r: flood.placeNodeId === flood.saltNodeId || flood.placeNodeId === flood.pourNodeId ? '14.5' : '11.5',
+            fill: flood.placed ? 'rgba(34,197,94,0.16)' : 'rgba(234,179,8,0.14)',
+            stroke: flood.placed ? '#22c55e' : '#eab308',
+            'stroke-width': '2',
+            'stroke-dasharray': flood.placed ? undefined : '4 2',
+            'data-role': 'drowned-place-marker',
+            'data-overlay': 'drowned-place',
+            'data-node-id': flood.placeNodeId,
+            'data-state': flood.placed ? 'placed' : 'open',
+          }),
+        );
+      }
+    }
+
+    // Universal Game-Type SVG Floor Overlays (lava, gas, trap, relic)
+    if (gt) {
+      for (const nodeId of gt.lavaNodes) {
+        const pos = nodePosMap.get(nodeId);
+        if (!pos) continue;
+        hasGameTypeOverlays = true;
+        hasGtLava = true;
+        gameTypeLayer.appendChild(
+          svgEl('circle', {
+            cx: fmtNum(pos.x),
+            cy: fmtNum(pos.y),
+            r: '13.5',
+            fill: 'rgba(239,68,68,0.22)',
+            stroke: '#f97316',
+            'stroke-width': '2',
+            'data-role': 'gt-overlay-marker',
+            'data-overlay': 'gt-lava',
+            'data-node-id': nodeId,
+          }),
+        );
+      }
+      for (const nodeId of gt.gasNodes) {
+        const pos = nodePosMap.get(nodeId);
+        if (!pos) continue;
+        hasGameTypeOverlays = true;
+        hasGtGas = true;
+        gameTypeLayer.appendChild(
+          svgEl('circle', {
+            cx: fmtNum(pos.x),
+            cy: fmtNum(pos.y),
+            r: '14',
+            fill: 'rgba(132,204,22,0.2)',
+            stroke: '#84cc16',
+            'stroke-width': '1.8',
+            'stroke-dasharray': '3 2',
+            'data-role': 'gt-overlay-marker',
+            'data-overlay': 'gt-gas',
+            'data-node-id': nodeId,
+          }),
+        );
+      }
+      for (const nodeId of gt.trapNodes) {
+        const pos = nodePosMap.get(nodeId);
+        if (!pos) continue;
+        hasGameTypeOverlays = true;
+        hasGtTrap = true;
+        gameTypeLayer.appendChild(
+          svgEl('circle', {
+            cx: fmtNum(pos.x),
+            cy: fmtNum(pos.y),
+            r: '12.5',
+            fill: 'rgba(245,158,11,0.18)',
+            stroke: '#f59e0b',
+            'stroke-width': '2',
+            'stroke-dasharray': '4 2',
+            'data-role': 'gt-overlay-marker',
+            'data-overlay': 'gt-trap',
+            'data-node-id': nodeId,
+          }),
+        );
+      }
+      for (const nodeId of gt.relicNodes) {
+        const pos = nodePosMap.get(nodeId);
+        if (!pos) continue;
+        hasGameTypeOverlays = true;
+        hasGtRelic = true;
+        gameTypeLayer.appendChild(
+          svgEl('circle', {
+            cx: fmtNum(pos.x),
+            cy: fmtNum(pos.y),
+            r: '10.5',
+            fill: 'rgba(250,204,21,0.2)',
+            stroke: '#facc15',
+            'stroke-width': '2',
+            'data-role': 'gt-overlay-marker',
+            'data-overlay': 'gt-relic',
+            'data-node-id': nodeId,
+          }),
+        );
+      }
+    }
+
     for (const { lm, xz } of validLandmarks) {
       const [px, py] = project(xz[0], xz[1]);
       const d = 5;
@@ -882,6 +1351,8 @@ export function mountUnifiedPanel(
         atk.kind !== 'dracula' &&
         atk.kind !== 'queen' &&
         atk.kind !== 'talos' &&
+        atk.kind !== 'golem' &&
+        atk.kind !== 'drowned' &&
         typeof atk.creatureId === 'string'
           ? creatureNodeMap.get(atk.creatureId)
           : null) ||
@@ -934,16 +1405,76 @@ export function mountUnifiedPanel(
       }
     }
 
-    // Live Boss marker (Minotaur "M", Dracula "D", Queen "Q", or Talos "T")
+    // Live Boss marker (Minotaur "M", Dracula "D", Queen "Q", Talos "T", Golem "G", or Drowned "D")
     if (minotaur) {
       const mPos = nodePosMap.get(minotaur.nodeId);
       const mState = typeof minotaur.state === 'string' ? minotaur.state : '';
-      const bossKind = isTalos ? 'talos' : isQueen ? 'queen' : isDracula ? 'dracula' : 'minotaur';
-      const bossGlyph = isTalos ? 'T' : isQueen ? 'Q' : isDracula ? 'D' : 'M';
-      const bossName = isTalos ? 'TALOS' : isQueen ? 'QUEEN' : isDracula ? 'DRACULA' : 'MINOTAUR';
-      const bossFill = isTalos ? '#0284c7' : isQueen ? '#7e22ce' : isDracula ? '#991b1b' : '#dc2626';
-      const bossStroke = isTalos ? '#bae6fd' : isQueen ? '#e9d5ff' : isDracula ? '#f5d0fe' : '#fecaca';
-      const bossLabelFill = isTalos ? '#7dd3fc' : isQueen ? '#e9d5ff' : isDracula ? '#f5d0fe' : '#fca5a5';
+      const bossKind = isGolem
+        ? 'golem'
+        : isDrowned
+          ? 'drowned'
+          : isTalos
+            ? 'talos'
+            : isQueen
+              ? 'queen'
+              : isDracula
+                ? 'dracula'
+                : 'minotaur';
+      const bossGlyph = isGolem
+        ? 'G'
+        : isDrowned
+          ? 'D'
+          : isTalos
+            ? 'T'
+            : isQueen
+              ? 'Q'
+              : isDracula
+                ? 'D'
+                : 'M';
+      const bossName = isGolem
+        ? 'GOLEM'
+        : isDrowned
+          ? 'DROWNED'
+          : isTalos
+            ? 'TALOS'
+            : isQueen
+              ? 'QUEEN'
+              : isDracula
+                ? 'DRACULA'
+                : 'MINOTAUR';
+      const bossFill = isGolem
+        ? '#b45309'
+        : isDrowned
+          ? '#0369a1'
+          : isTalos
+            ? '#0284c7'
+            : isQueen
+              ? '#7e22ce'
+              : isDracula
+                ? '#991b1b'
+                : '#dc2626';
+      const bossStroke = isGolem
+        ? '#fde68a'
+        : isDrowned
+          ? '#bae6fd'
+          : isTalos
+            ? '#bae6fd'
+            : isQueen
+              ? '#e9d5ff'
+              : isDracula
+                ? '#f5d0fe'
+                : '#fecaca';
+      const bossLabelFill = isGolem
+        ? '#fcd34d'
+        : isDrowned
+          ? '#38bdf8'
+          : isTalos
+            ? '#7dd3fc'
+            : isQueen
+              ? '#e9d5ff'
+              : isDracula
+                ? '#f5d0fe'
+                : '#fca5a5';
       minotaurLayer.appendChild(
         svgEl('circle', {
           cx: fmtNum(mPos.x),
@@ -953,6 +1484,7 @@ export function mountUnifiedPanel(
           stroke: bossStroke,
           'stroke-width': '2',
           'data-role': 'minotaur-marker',
+          'data-boss': bossKind,
           'data-boss-kind': bossKind,
           'data-node-id': minotaur.nodeId,
           'data-creature-state': mState,
@@ -969,6 +1501,7 @@ export function mountUnifiedPanel(
             'font-weight': 'bold',
             'text-anchor': 'middle',
             'data-role': 'boss-glyph',
+            'data-boss': bossKind,
             'data-boss-kind': bossKind,
           },
           bossGlyph,
@@ -985,6 +1518,7 @@ export function mountUnifiedPanel(
             'font-weight': 'bold',
             'text-anchor': 'middle',
             'data-role': 'minotaur-label',
+            'data-boss': bossKind,
             'data-boss-kind': bossKind,
           },
           mState ? bossName + ' (' + mState + ')' : bossName,
@@ -1121,6 +1655,9 @@ export function mountUnifiedPanel(
     if (hasMirrorMarkers) kids.push(mirrorLayer);
     if (hasSealMarkers) kids.push(sealLayer);
     if (hasDefuseMarker || hasAnkleMarker) kids.push(talosLayer);
+    if (hasGolemWipeMarker) kids.push(golemLayer);
+    if (hasDrownedMarkers) kids.push(drownedLayer);
+    if (hasGameTypeOverlays) kids.push(gameTypeLayer);
     kids.push(landmarkLayer, attackLayer, creatureLayer, minotaurLayer, playerLayer);
     mapSvg.replaceChildren(...kids);
 
@@ -1132,11 +1669,31 @@ export function mountUnifiedPanel(
       'Players: ' + placedPlayers + '/' + players.length,
     ];
     if (minotaur) {
-      const bossLabel = isTalos ? 'Talos (T): ' : isQueen ? 'Queen (Q): ' : isDracula ? 'Dracula: ' : 'Minotaur: ';
+      const bossLabel = isGolem
+        ? 'Golem (G): '
+        : isDrowned
+          ? 'Drowned (D): '
+          : isTalos
+            ? 'Talos (T): '
+            : isQueen
+              ? 'Queen (Q): '
+              : isDracula
+                ? 'Dracula: '
+                : 'Minotaur: ';
       statsParts.push(bossLabel + minotaur.nodeId + (minotaur.state ? ' [' + minotaur.state + ']' : ''));
     }
     if (allCreatures.length > 0) {
-      const creaturesLabel = isTalos ? 'Drones: ' : isQueen ? 'Brood: ' : isDracula ? 'Enemies: ' : 'Support creatures: ';
+      const creaturesLabel = isGolem
+        ? 'Constructs: '
+        : isDrowned
+          ? 'Drowned Spawn: '
+          : isTalos
+            ? 'Drones: '
+            : isQueen
+              ? 'Brood: '
+              : isDracula
+                ? 'Enemies: '
+                : 'Support creatures: ';
       statsParts.push(creaturesLabel + aliveCreatures.length + '/' + allCreatures.length + ' alive');
     }
     if (wards) {
@@ -1154,6 +1711,15 @@ export function mountUnifiedPanel(
       const defuseText = boss.defused ? 'DEFUSED' : boss.defuseAvailable ? 'READY' : 'LOCKED';
       statsParts.push('Defuse Core (@' + boss.defuseNodeId + '): ' + defuseText);
       statsParts.push('Ankle Node: @' + boss.ankleNodeId);
+    }
+    if (golem) {
+      const wipeText = golem.wiped ? 'WIPED' : golem.wipeAvailable ? 'READY' : 'LOCKED';
+      statsParts.push('Golem Wipe (@' + golem.wipeNodeId + '): ' + wipeText);
+      statsParts.push('Recoveries: ' + golem.recoveries + '/' + golem.maxRecoveries);
+    }
+    if (flood) {
+      statsParts.push('Water: ' + fmtNum(flood.waterLevel) + '/' + fmtNum(flood.maxWaterLevel));
+      statsParts.push('Flooded: ' + flood.floodedNodes.length);
     }
     if (activeChargeCount > 0) {
       statsParts.push('Charge lanes: ' + activeChargeCount);
@@ -1187,17 +1753,67 @@ export function mountUnifiedPanel(
     if (hasAnkleMarker) {
       keyRow.appendChild(legendKey('Ankle Node', '#f59e0b'));
     }
+    if (hasGolemWipeMarker && golem) {
+      keyRow.appendChild(
+        legendKey('Golem Wipe', golem.wiped ? '#22c55e' : golem.wipeAvailable ? '#f59e0b' : '#a855f7'),
+      );
+    }
+    if (hasFloodMarkers) {
+      keyRow.appendChild(legendKey('Flooded', '#38bdf8'));
+    }
+    if (hasDrownedMarkers && flood) {
+      keyRow.appendChild(legendKey('Salt', flood.salted ? '#22c55e' : '#e2e8f0'));
+      keyRow.appendChild(legendKey('Pour', flood.poured ? '#22c55e' : '#06b6d4'));
+      keyRow.appendChild(legendKey('Place', flood.placed ? '#22c55e' : '#eab308'));
+    }
+    if (hasGtLava) keyRow.appendChild(legendKey('Lava', '#f97316'));
+    if (hasGtGas) keyRow.appendChild(legendKey('Gas', '#84cc16'));
+    if (hasGtTrap) keyRow.appendChild(legendKey('Trap', '#f59e0b'));
+    if (hasGtRelic) keyRow.appendChild(legendKey('Relic', '#facc15'));
     if (minotaur) {
       keyRow.appendChild(
         legendKey(
-          isTalos ? 'Talos (T)' : isQueen ? 'Queen (Q)' : isDracula ? 'Dracula' : 'Minotaur',
-          isTalos ? '#0284c7' : isQueen ? '#7e22ce' : isDracula ? '#991b1b' : '#dc2626',
+          isGolem
+            ? 'Golem (G)'
+            : isDrowned
+              ? 'Drowned (D)'
+              : isTalos
+                ? 'Talos (T)'
+                : isQueen
+                  ? 'Queen (Q)'
+                  : isDracula
+                    ? 'Dracula'
+                    : 'Minotaur',
+          isGolem
+            ? '#b45309'
+            : isDrowned
+              ? '#0369a1'
+              : isTalos
+                ? '#0284c7'
+                : isQueen
+                  ? '#7e22ce'
+                  : isDracula
+                    ? '#991b1b'
+                    : '#dc2626',
         ),
       );
     }
     if (aliveCreatures.length > 0) {
       keyRow.appendChild(
-        legendKey(isTalos ? 'Drones' : isQueen ? 'Brood' : isDracula ? 'Enemies' : 'Support', '#f97316'),
+        legendKey(
+          isGolem
+            ? 'Constructs'
+            : isDrowned
+              ? 'Drowned Spawn'
+              : isTalos
+                ? 'Drones'
+                : isQueen
+                  ? 'Brood'
+                  : isDracula
+                    ? 'Enemies'
+                    : 'Support',
+          '#f97316',
+        ),
       );
     }
     mapLegend.replaceChildren(el('div', statsParts.join(' · ')), keyRow);
@@ -1266,11 +1882,16 @@ export function mountUnifiedPanel(
       scenarioId && scenarioId !== hauntType ? 'Haunt: ' + hauntType + ' (' + scenarioId + ')' : 'Haunt: ' + hauntType;
     const isDracula = isDraculaStatus(s);
     const isQueen = isQueenStatus(s);
+    const isGolem = isGolemStatus(s);
+    const isDrowned = isDrownedStatus(s);
     const isTalos = isTalosStatus(s);
     const wards = isDracula ? normalizeWards(s.wards) : null;
     const mirror = isDracula ? describeMirror(s.mirror) : null;
     const seals = isQueen ? describeSeals(s.seals) : null;
     const boss = isTalos ? describeBoss(s.boss) || describeBoss({}) : null;
+    const golem = isGolem ? describeGolem(s.golem) || describeGolem({}) : null;
+    const flood = isDrowned ? describeFlood(s.flood) || describeFlood({}) : null;
+    const gt = describeGameType(s);
     const thaws = Array.isArray(s.thaws) ? s.thaws.filter((t) => t && typeof t === 'object') : [];
     const tributesText =
       s.tributes && typeof s.tributes === 'object'
@@ -1281,7 +1902,45 @@ export function mountUnifiedPanel(
       el('div', 'Phase: ' + s.phase + (s.hostPaused ? ' (host paused)' : '')),
       el('div', 'Round: ' + roundText),
     ];
-    if (s.tributes != null || (!isDracula && !isQueen && !isTalos && s.tributes !== null)) {
+    if (gt) {
+      const gtEl = el('div');
+      gtEl.setAttribute('data-role', 'game-type-telemetry');
+      const nameBadge = badge('Game: ' + gt.name, 'meta');
+      nameBadge.setAttribute('data-role', 'game-type-badge');
+      gtEl.appendChild(nameBadge);
+      if (gt.lightState) {
+        const lightKind = gt.lightState === 'RED' ? 'bad' : gt.lightState === 'YELLOW' ? 'warn' : 'ok';
+        const lightLabel =
+          gt.lightState + (gt.lightRemainingMs != null ? ' (' + fmtSeconds(gt.lightRemainingMs) + 's)' : '');
+        const lb = badge(lightLabel, lightKind);
+        lb.setAttribute('data-role', 'game-light-badge');
+        lb.setAttribute('data-light-state', gt.lightState);
+        gtEl.appendChild(lb);
+      }
+      if (gt.hazardCount > 0) {
+        const hb = badge('Hazards: ' + gt.hazardCount, 'warn');
+        hb.setAttribute('data-role', 'game-hazard-badge');
+        gtEl.appendChild(hb);
+      }
+      if (gt.relicNodes.length > 0) {
+        const rb = badge('Relics: ' + gt.relicNodes.length, 'meta');
+        rb.setAttribute('data-role', 'game-relic-badge');
+        gtEl.appendChild(rb);
+      }
+      if (gt.meetingActive) {
+        gtEl.appendChild(badge('MEETING ACTIVE', 'warn'));
+      }
+      if (gt.sabotageCount > 0) {
+        gtEl.appendChild(badge('Sabotages: ' + gt.sabotageCount, 'bad'));
+      }
+      if (gt.walked) {
+        const wb = badge('Walk: ' + gt.walkLog, 'meta');
+        wb.setAttribute('data-role', 'game-walk-badge');
+        gtEl.appendChild(wb);
+      }
+      summaryNodes.push(gtEl);
+    }
+    if (s.tributes != null || (!isDracula && !isQueen && !isTalos && !isGolem && !isDrowned && s.tributes !== null)) {
       summaryNodes.push(el('div', 'Tributes: ' + tributesText));
     }
     if (isDracula) {
@@ -1346,6 +2005,80 @@ export function mountUnifiedPanel(
       talosEl.setAttribute('data-role', 'talos-telemetry');
       summaryNodes.push(talosEl);
     }
+    if (isGolem) {
+      const golemStateText = golem.suppressed
+        ? 'SUPPRESSED (' + fmtSeconds(golem.suppressedRemainingMs) + 's)'
+        : 'ACTIVE';
+      const wipeLabel = golem.wiped ? 'WIPED' : golem.wipeAvailable ? 'READY' : 'LOCKED';
+      const golemParts = [
+        'Golem HP: ' + fmtNum(golem.hp) + '/' + fmtNum(golem.maxHp),
+        'State: ' + golemStateText,
+        'Recoveries: ' + golem.recoveries + '/' + golem.maxRecoveries,
+        'Wipe (@' + golem.wipeNodeId + '): ' + wipeLabel,
+      ];
+      if (golem.outcome) {
+        golemParts.push('[' + golem.outcome + ']');
+      }
+      const golemEl = el('div', golemParts.join(' · ') + ' ');
+      golemEl.setAttribute('data-role', 'golem-telemetry');
+      const golemLight = golem.lightState || (gt && gt.lightState) || '';
+      const golemLightMs = golem.lightState ? golem.lightRemainingMs : gt ? gt.lightRemainingMs : null;
+      if (golemLight) {
+        const glKind = golemLight === 'RED' ? 'bad' : golemLight === 'YELLOW' ? 'warn' : 'ok';
+        const glText =
+          'LIGHT: ' + golemLight + (golemLightMs != null ? ' (' + fmtSeconds(golemLightMs) + 's)' : '');
+        const glBadge = badge(glText, glKind);
+        glBadge.setAttribute('data-role', 'golem-light-badge');
+        glBadge.setAttribute('data-light-state', golemLight);
+        golemEl.appendChild(glBadge);
+      }
+      summaryNodes.push(golemEl);
+    }
+    if (isDrowned) {
+      const drownedParts = [
+        'Water Level: ' + fmtNum(flood.waterLevel) + '/' + fmtNum(flood.maxWaterLevel),
+      ];
+      if (flood.timerRemainingMs != null) {
+        drownedParts.push('Finale Timer: ' + fmtSeconds(flood.timerRemainingMs) + 's');
+      }
+      if (flood.floodedNodes.length > 0) {
+        drownedParts.push('Flooded: ' + flood.floodedNodes.length);
+      }
+      if (flood.outcome) {
+        drownedParts.push('[' + flood.outcome + ']');
+      }
+      const drownedEl = el('div', drownedParts.join(' · ') + ' ');
+      drownedEl.setAttribute('data-role', 'drowned-telemetry');
+      const saltBadge = badge(
+        flood.salted ? 'SALTED' : 'SALT (@' + flood.saltNodeId + ')',
+        flood.salted ? 'ok' : 'meta',
+      );
+      saltBadge.setAttribute('data-role', 'drowned-salt-badge');
+      drownedEl.appendChild(saltBadge);
+      const pourBadge = badge(
+        flood.poured ? 'POURED' : 'POUR (@' + flood.pourNodeId + ')',
+        flood.poured ? 'ok' : 'meta',
+      );
+      pourBadge.setAttribute('data-role', 'drowned-pour-badge');
+      drownedEl.appendChild(pourBadge);
+      const relicText = flood.placed
+        ? 'RELIC: PLACED'
+        : flood.relicCarriedBy
+          ? 'RELIC: ' + flood.relicCarriedBy
+          : flood.relicNodeId
+            ? 'RELIC (@' + flood.relicNodeId + ')'
+            : 'RELIC';
+      const relicBadge = badge(relicText, flood.placed || flood.relicCarriedBy ? 'ok' : 'warn');
+      relicBadge.setAttribute('data-role', 'drowned-relic-badge');
+      drownedEl.appendChild(relicBadge);
+      const placeBadge = badge(
+        flood.placed ? 'PLACED' : 'PLACE (@' + flood.placeNodeId + ')',
+        flood.placed ? 'ok' : 'meta',
+      );
+      placeBadge.setAttribute('data-role', 'drowned-place-badge');
+      drownedEl.appendChild(placeBadge);
+      summaryNodes.push(drownedEl);
+    }
     summaryNodes.push(
       el('div', 'Players: ' + counts[0] + ' active / ' + counts[1] + ' disconnected (' + s.connectedClients + ' sockets)'),
       el('div', 'stopGeneration: ' + s.stopGeneration),
@@ -1378,16 +2111,50 @@ export function mountUnifiedPanel(
     }
     summary.replaceChildren(...summaryNodes);
     syncHauntOptions(s);
+    syncGameTypeOptions(s);
     playersBox.replaceChildren(
       ...s.players.map((p) => {
         const d = el('div');
+        const pid = typeof p.id === 'string' ? p.id : '';
         d.appendChild(el('strong', String(p.name || p.id) + ' '));
+        if (p.isHost === true) {
+          const hb = badge('[HOST]', 'meta');
+          hb.setAttribute('data-role', 'host-badge');
+          d.appendChild(hb);
+        }
         d.appendChild(badge(p.connected ? 'connected' : 'disconnected', p.connected ? 'ok' : 'bad'));
         if (p.downed) d.appendChild(badge('downed', 'bad'));
         if (p.webbed === true) {
           const wb = badge('[WEBBED]', 'warn');
           wb.setAttribute('data-role', 'webbed-badge');
           d.appendChild(wb);
+        }
+        if (gt && pid) {
+          if (gt.concealedIds.has(pid)) {
+            const cb = badge('[CONCEALED]', 'ok');
+            cb.setAttribute('data-role', 'concealed-badge');
+            d.appendChild(cb);
+          }
+          if (gt.frozenIds.has(pid)) {
+            const fb = badge('[FROZEN]', 'warn');
+            fb.setAttribute('data-role', 'frozen-badge');
+            d.appendChild(fb);
+          }
+          if (gt.itPlayerId && gt.itPlayerId === pid) {
+            const ib = badge('[IT]', 'bad');
+            ib.setAttribute('data-role', 'it-badge');
+            d.appendChild(ib);
+          }
+          if (gt.zombieIds.has(pid)) {
+            const zb = badge('[ZOMBIE]', 'bad');
+            zb.setAttribute('data-role', 'zombie-badge');
+            d.appendChild(zb);
+          }
+          if (gt.gooseTargetId && gt.gooseTargetId === pid) {
+            const gb = badge('[GOOSE]', 'warn');
+            gb.setAttribute('data-role', 'goose-badge');
+            d.appendChild(gb);
+          }
         }
         if (p.trackingState && p.trackingState !== 'tracking') {
           d.appendChild(badge('tracking ' + p.trackingState, p.trackingState === 'lost' ? 'bad' : 'warn'));
@@ -1543,13 +2310,19 @@ export function mountUnifiedPanel(
       return say('Enter host secret to switch haunt', 'err', 'action');
     }
     const hauntType = hauntSelect.value || 'minotaur';
+    const selectedGameType = gameTypeSelect.value || 'default';
+    const switchPayload =
+      selectedGameType && selectedGameType !== 'default'
+        ? { hauntType, gameType: selectedGameType }
+        : { hauntType };
     hauntSelect.disabled = true;
+    gameTypeSelect.disabled = true;
     switchHauntBtn.disabled = true;
     try {
       const { data: r } = await call(
         'POST',
         '/api/unified/switch-haunt',
-        { hauntType },
+        switchPayload,
         { 'X-Haunt-Host-Secret': hostSecret },
       );
       const nextHaunt = (r && typeof r.hauntType === 'string' && r.hauntType) || hauntType;
@@ -1557,7 +2330,12 @@ export function mountUnifiedPanel(
         r && typeof r.scenarioId === 'string' && r.scenarioId && r.scenarioId !== nextHaunt
           ? ' (' + r.scenarioId + ')'
           : '';
-      say('Switched haunt to ' + nextHaunt + scen, 'ok', 'action');
+      const nextGameType =
+        (r && typeof r.gameTypeName === 'string' && r.gameTypeName) ||
+        (r && typeof r.gameType === 'string' && r.gameType) ||
+        (selectedGameType !== 'default' ? selectedGameType : '');
+      const gtSuffix = nextGameType ? ' [' + nextGameType + ']' : '';
+      say('Switched haunt to ' + nextHaunt + scen + gtSuffix, 'ok', 'action');
     } catch (e) {
       if (e.status === 403) {
         say('Forbidden: switch haunt is host-only; the controller token cannot switch haunts', 'err', 'action');

@@ -1217,7 +1217,7 @@ test('3-haunt LOBBY switcher to Queen H3-01, Queen telemetry progression, 2D SVG
     frameId: 'room-rh-yup-meters',
     mapRevision: 2,
     hauntType: 'minotaur',
-    // Omit availableHaunts initially to verify fallback defaults to ['minotaur', 'dracula', 'queen', 'talos']
+    // Omit availableHaunts initially to verify fallback defaults to all 6 haunts
     scenarioId: 'minotaur',
     phase: 'LOBBY',
     round: null,
@@ -1302,8 +1302,8 @@ test('3-haunt LOBBY switcher to Queen H3-01, Queen telemetry progression, 2D SVG
 
   assert.ok(hauntSelect && switchBtn && svg && legend);
 
-  // Fallback availableHaunts includes all 4 haunts; Queen telemetry & seals hidden in Minotaur mode.
-  assert.deepEqual(hauntSelect.children.map((o) => o.value), ['minotaur', 'dracula', 'queen', 'talos']);
+  // Fallback availableHaunts includes all 6 haunts; Queen telemetry & seals hidden in Minotaur mode.
+  assert.deepEqual(hauntSelect.children.map((o) => o.value), ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned']);
   assert.equal(container.findByAttr('data-role', 'queen-telemetry'), null);
   assert.equal(svg.findAllByAttr('data-role', 'seal-marker').length, 0);
   assert.equal(playersBox.findAllByAttr('data-role', 'webbed-badge').length, 0);
@@ -1501,7 +1501,7 @@ test('4-haunt LOBBY switcher to Talos H10-01, Talos telemetry progression, 2D SV
     frameId: 'room-rh-yup-meters',
     mapRevision: 2,
     hauntType: 'minotaur',
-    // Omit availableHaunts initially to verify fallback defaults to ['minotaur', 'dracula', 'queen', 'talos']
+    // Omit availableHaunts initially to verify fallback defaults to all 6 haunts
     scenarioId: 'minotaur',
     phase: 'LOBBY',
     round: null,
@@ -1591,8 +1591,8 @@ test('4-haunt LOBBY switcher to Talos H10-01, Talos telemetry progression, 2D SV
 
   assert.ok(hauntSelect && switchBtn && svg && legend);
 
-  // Fallback availableHaunts includes all 4 haunts; Talos telemetry & markers hidden in Minotaur mode.
-  assert.deepEqual(hauntSelect.children.map((o) => o.value), ['minotaur', 'dracula', 'queen', 'talos']);
+  // Fallback availableHaunts includes all 6 haunts; Talos telemetry & markers hidden in Minotaur mode.
+  assert.deepEqual(hauntSelect.children.map((o) => o.value), ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned']);
   assert.equal(container.findByAttr('data-role', 'talos-telemetry'), null);
   assert.equal(svg.findAllByAttr('data-role', 'defuse-marker').length, 0);
   assert.equal(svg.findAllByAttr('data-role', 'ankle-marker').length, 0);
@@ -1789,6 +1789,575 @@ test('4-haunt LOBBY switcher to Talos H10-01, Talos telemetry progression, 2D SV
   assert.equal(descendants.filter((el) => el.tagName === 'SCRIPT').length, 0);
   assert.equal(descendants.filter((el) => el.tagName === 'IMG').length, 0);
   assert.equal(descendants.filter((el) => el.tagName === 'IFRAME').length, 0);
+
+  panel.dispose();
+});
+
+test('6-haunt switcher & 11-game-type selector (Default, Auto, B0-B10), LOBBY-only locking & switch-haunt payload', async () => {
+  const doc = createFakeDoc({ svgNs: true });
+  const container = new FakeElement('div');
+  const switchRequests = [];
+  let nextSwitchMode = 200;
+
+  const pkg = {
+    roomId: 'v7-switcher-room',
+    frameId: 'room-rh-yup-meters',
+    mapRevision: 2,
+    landmarks: [],
+    nodeBindings: [
+      { nodeId: 'hall', position: [0, 0, 0], enterRadiusMeters: 0.75, forbidden: false },
+      { nodeId: 'mouth', position: [-2.0, 0, -1.5], enterRadiusMeters: 0.75, forbidden: false },
+    ],
+  };
+
+  const currentStatus = {
+    roomId: 'v7-switcher-room',
+    frameId: 'room-rh-yup-meters',
+    mapRevision: 2,
+    hauntType: 'minotaur',
+    availableHaunts: ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned'],
+    gameType: 'scavenger_hunt',
+    gameTypeName: 'Scavenger Hunt',
+    gameTypeWalkLog: 'no walk needed',
+    phase: 'LOBBY',
+    round: null,
+    tributes: { delivered: 0, target: 10, remaining: 10 },
+    hostPaused: false,
+    stopped: false,
+    stopGeneration: 0,
+    landmarkCount: 0,
+    nodeBindingCount: 2,
+    connectedClients: 2,
+    players: [
+      { id: 'p1', name: 'Host', isHost: true, nodeId: 'hall', connected: true, downed: false, trackingState: 'tracking', trackingImmune: false },
+    ],
+    creature: { nodeId: 'mouth', state: 'Patrol' },
+    creatures: [],
+    attacks: [],
+  };
+
+  const fetchImpl = async (url, init = {}) => {
+    if (url === '/api/unified/status') return fakeRes(200, JSON.parse(JSON.stringify(currentStatus)));
+    if (url === '/api/rooms/v7-switcher-room/package') return fakeRes(200, pkg, { ETag: '"rev-2-v7switch"' });
+    if (url === '/api/unified/switch-haunt') {
+      const parsedBody = init.body ? JSON.parse(init.body) : null;
+      switchRequests.push({ method: init.method || 'GET', headers: init.headers || {}, body: parsedBody });
+      if (nextSwitchMode === 403) return fakeRes(403, { error: 'Forbidden: host secret required' });
+      if (nextSwitchMode === 409) return fakeRes(409, { error: 'LOBBY only' });
+      currentStatus.hauntType = parsedBody.hauntType;
+      if (parsedBody.gameType === 'auto') {
+        currentStatus.gameType = 'red_light_green_light';
+        currentStatus.gameTypeName = 'Red Light Green Light';
+        currentStatus.gameTypeWalkLog = 'walked +1 mod 11 (minPlayers 4 > 2)';
+      } else if (parsedBody.gameType) {
+        currentStatus.gameType = parsedBody.gameType;
+        currentStatus.gameTypeName = parsedBody.gameType;
+        currentStatus.gameTypeWalkLog = 'no walk needed';
+      }
+      return fakeRes(200, {
+        ok: true,
+        hauntType: currentStatus.hauntType,
+        gameType: currentStatus.gameType,
+        gameTypeName: currentStatus.gameTypeName,
+      });
+    }
+    return fakeRes(404, { error: 'not found' });
+  };
+
+  const panel = mountUnifiedPanel(container, { getToken: () => 'ctrl-tok-v7sw', fetchImpl, pollMs: 60000, doc });
+  await panel.refresh();
+
+  const hauntSelect = container.findByAttr('data-role', 'haunt-select');
+  const gameTypeSelect = container.findByAttr('data-role', 'game-type-select');
+  const switchBtn = container.findByAttr('data-role', 'btn-switch-haunt');
+  const secret = container.findByDataset('unifiedHostSecret');
+  const summary = container.findByDataset('unifiedSummary');
+
+  assert.ok(hauntSelect && gameTypeSelect && switchBtn);
+  assert.deepEqual(
+    hauntSelect.children.map((o) => o.value),
+    ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned'],
+  );
+  assert.deepEqual(
+    hauntSelect.children.map((o) => o.textContent),
+    ['Minotaur', 'Dracula', 'Queen', 'Talos', 'Golem', 'Drowned'],
+  );
+  // 2 meta options (default, auto) + 11 locked game types (B0-B10) = 13 options
+  assert.equal(gameTypeSelect.children.length, 13);
+  assert.equal(gameTypeSelect.children[0].value, 'default');
+  assert.equal(gameTypeSelect.children[1].value, 'auto');
+  assert.deepEqual(
+    gameTypeSelect.children.slice(2).map((o) => o.value),
+    [
+      'hide_and_seek',
+      'sardines',
+      'duck_duck_goose',
+      'freeze_tag',
+      'zombie_lava',
+      'scavenger_hunt',
+      'obstacle_trap',
+      'spreading_gas',
+      'tag',
+      'mafia',
+      'red_light_green_light',
+    ],
+  );
+  assert.equal(gameTypeSelect.value, 'default');
+  assert.equal(gameTypeSelect.disabled, false, 'game-type select enabled in LOBBY');
+
+  // Switch with explicit gameType='auto'
+  hauntSelect.value = 'golem';
+  gameTypeSelect.value = 'auto';
+  secret.value = 'v7-host-secret';
+  await switchBtn.onclick();
+  assert.equal(secret.value, '', 'secret cleared after switch');
+  assert.deepEqual(switchRequests.at(-1).body, { hauntType: 'golem', gameType: 'auto' });
+  assert.equal(switchRequests.at(-1).headers['X-Haunt-Host-Secret'], 'v7-host-secret');
+  // Walk note rendered when walked
+  assert.match(summary.allText(), /Walk: walked \+1 mod 11/);
+
+  // Switch with explicit B4 zombie_lava
+  hauntSelect.value = 'drowned';
+  gameTypeSelect.value = 'zombie_lava';
+  secret.value = 'v7-host-secret';
+  await switchBtn.onclick();
+  assert.deepEqual(switchRequests.at(-1).body, { hauntType: 'drowned', gameType: 'zombie_lava' });
+
+  // Switch with default omits gameType
+  hauntSelect.value = 'minotaur';
+  gameTypeSelect.value = 'default';
+  secret.value = 'v7-host-secret';
+  await switchBtn.onclick();
+  assert.deepEqual(switchRequests.at(-1).body, { hauntType: 'minotaur' });
+
+  // Outside LOBBY: both selects and switch button are disabled
+  currentStatus.phase = 'R1';
+  currentStatus.round = 1;
+  await panel.refresh();
+  assert.equal(hauntSelect.disabled, true);
+  assert.equal(gameTypeSelect.disabled, true);
+  assert.equal(switchBtn.disabled, true);
+
+  panel.dispose();
+});
+
+test('Golem H8-01 telemetry, "G" glyph, golem-wipe SVG ring, recovery count, Red-Light badge, hidden tributes & XSS safety', async () => {
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const doc = createFakeDoc({ svgNs: true });
+  const container = new FakeElement('div');
+
+  const pkg = {
+    roomId: 'golem-room-a',
+    frameId: 'room-rh-yup-meters',
+    mapRevision: 2,
+    landmarks: [{ id: 'lm-tablet', kind: 'surface', label: 'Clay Tablet', position: [-2.0, 0, -1.5] }],
+    nodeBindings: [
+      { nodeId: 'hall', position: [0, 0, 0], enterRadiusMeters: 0.75, forbidden: false },
+      { nodeId: 'mouth', position: [-2.0, 0, -1.5], enterRadiusMeters: 0.75, forbidden: false },
+      { nodeId: 'tribute-door', position: [2.4, 0, 1.4], enterRadiusMeters: 0.75, forbidden: false },
+    ],
+  };
+
+  const currentStatus = {
+    roomId: 'golem-room-a',
+    frameId: 'room-rh-yup-meters',
+    mapRevision: 2,
+    hauntType: 'golem',
+    availableHaunts: ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned'],
+    scenarioId: 'H8-01.golem',
+    gameType: 'red_light_green_light',
+    gameTypeName: 'Red Light Green Light',
+    gameTypeWalkLog: 'no walk needed',
+    gameTypeState: {
+      gameType: 'red_light_green_light',
+      gameIndex: 10,
+      gameName: 'Red Light Green Light',
+      active: true,
+      lightState: 'RED',
+      lightRemainingMs: 3200,
+      hazardNodes: [],
+      safeNodes: [],
+      trapNodes: [],
+      gasNodes: [],
+      lavaNodes: [],
+      relicNodes: [],
+      concealedPlayerIds: [],
+      frozenPlayerIds: [],
+      zombiePlayerIds: [],
+      walkLog: 'no walk needed',
+    },
+    phase: 'R1',
+    round: 1,
+    tributes: null,
+    // Populate boss alias too to prove Golem is NEVER misclassified as Talos!
+    boss: { hp: 140, maxHp: 200, suppressed: false, defuseNodeId: 'hall', ankleNodeId: 'tribute-door' },
+    golem: {
+      hp: 140,
+      maxHp: 200,
+      suppressed: false,
+      suppressedRemainingMs: 0,
+      suppressionWindowDamage: 25,
+      suppressionThreshold: 60,
+      recoveries: 1,
+      maxRecoveries: 3,
+      wipeAvailable: false,
+      wipeNodeId: 'mouth',
+      lightState: 'RED',
+      lightRemainingMs: 3200,
+      outcome: null,
+    },
+    hostPaused: false,
+    stopped: false,
+    stopGeneration: 0,
+    landmarkCount: 1,
+    nodeBindingCount: 3,
+    connectedClients: 2,
+    players: [
+      { id: 'p1', name: 'Host', nodeId: 'hall', connected: true, downed: false, trackingState: 'tracking', trackingImmune: false },
+    ],
+    creature: { nodeId: 'tribute-door', state: 'Advance' },
+    creatures: [{ id: 'clay-1', nodeId: 'hall', alive: true }],
+    attacks: [{ id: 'golem-atk-1', kind: 'golem', targetId: 'p1', hitInMs: 700 }],
+  };
+
+  const fetchImpl = async (url) => {
+    if (url === '/api/unified/status') return fakeRes(200, JSON.parse(JSON.stringify(currentStatus)));
+    if (url === '/api/rooms/golem-room-a/package') return fakeRes(200, pkg, { ETag: '"rev-2-golem"' });
+    return fakeRes(404, { error: 'not found' });
+  };
+
+  const panel = mountUnifiedPanel(container, { getToken: () => 'ctrl-tok-golem', fetchImpl, pollMs: 60000, doc });
+  await panel.refresh();
+
+  const summary = container.findByDataset('unifiedSummary');
+  const svg = container.findByAttr('data-role', 'unified-map-svg');
+  const legend = container.findByAttr('data-role', 'unified-map-legend');
+
+  // Tributes hidden, Talos telemetry NOT rendered, Golem telemetry rendered
+  assert.doesNotMatch(summary.allText(), /Tributes:/, 'tributes === null must be hidden for Golem');
+  assert.equal(container.findByAttr('data-role', 'talos-telemetry'), null, 'Golem must not be misclassified as Talos');
+  let golemTel = container.findByAttr('data-role', 'golem-telemetry');
+  assert.ok(golemTel);
+  assert.match(golemTel.allText(), /Golem HP: 140\/200/);
+  assert.match(golemTel.allText(), /ACTIVE/);
+  assert.match(golemTel.allText(), /Recoveries: 1\/3/);
+  assert.match(golemTel.allText(), /Wipe \(@mouth\): LOCKED/);
+  const redBadge = container.findByAttr('data-role', 'golem-light-badge');
+  assert.ok(redBadge);
+  assert.equal(redBadge.getAttribute('data-light-state'), 'RED');
+  assert.match(redBadge.textContent, /RED \(4s\)/);
+
+  // SVG: "G" glyph with data-boss="golem" + golem-wipe ring on mouth
+  const bossGlyph = svg.findByAttr('data-role', 'boss-glyph');
+  assert.equal(bossGlyph.textContent, 'G');
+  assert.equal(bossGlyph.getAttribute('data-boss'), 'golem');
+  assert.equal(svg.findByAttr('data-role', 'minotaur-label').textContent, 'GOLEM (Advance)');
+
+  let wipeRing = svg.findByAttr('data-overlay', 'golem-wipe');
+  assert.ok(wipeRing, 'golem-wipe SVG ring rendered');
+  assert.equal(wipeRing.getAttribute('data-wipe-node'), 'mouth');
+  assert.equal(wipeRing.getAttribute('data-wipe-state'), 'locked');
+  assert.ok(wipeRing.getAttribute('stroke-dasharray'), 'locked wipe ring is dashed');
+  assert.match(legend.allText(), /Golem \(G\)/);
+  assert.match(legend.allText(), /Recoveries: 1\/3/);
+
+  // Stage 2: Suppressed + Wipe READY + YELLOW light
+  currentStatus.golem = {
+    ...currentStatus.golem,
+    hp: 60,
+    suppressed: true,
+    suppressedRemainingMs: 4500,
+    recoveries: 2,
+    wipeAvailable: true,
+    lightState: 'YELLOW',
+    lightRemainingMs: 1400,
+  };
+  await panel.refresh();
+  golemTel = container.findByAttr('data-role', 'golem-telemetry');
+  assert.match(golemTel.allText(), /SUPPRESSED \(5s\)/);
+  assert.match(golemTel.allText(), /Recoveries: 2\/3/);
+  assert.match(golemTel.allText(), /Wipe \(@mouth\): READY/);
+  assert.equal(container.findByAttr('data-role', 'golem-light-badge').getAttribute('data-light-state'), 'YELLOW');
+  wipeRing = svg.findByAttr('data-overlay', 'golem-wipe');
+  assert.equal(wipeRing.getAttribute('data-wipe-state'), 'ready');
+  assert.equal(wipeRing.getAttribute('stroke-dasharray'), null);
+
+  // Stage 3: GOLEM_WIPED + GREEN light + XSS payload in outcome/wipeNodeId
+  const xssOutcome = '<img src=x onerror=alert("golem")>';
+  currentStatus.golem = {
+    ...currentStatus.golem,
+    hp: 0,
+    suppressed: false,
+    wipeAvailable: false,
+    lightState: 'GREEN',
+    lightRemainingMs: 6000,
+    outcome: 'GOLEM_WIPED',
+  };
+  await panel.refresh();
+  assert.match(container.findByAttr('data-role', 'golem-telemetry').allText(), /Wipe \(@mouth\): WIPED/);
+  assert.equal(svg.findByAttr('data-overlay', 'golem-wipe').getAttribute('data-wipe-state'), 'wiped');
+  assert.equal(container.findByAttr('data-role', 'golem-light-badge').getAttribute('data-light-state'), 'GREEN');
+
+  currentStatus.golem.outcome = xssOutcome;
+  await panel.refresh();
+  assert.ok(summary.allText().includes(xssOutcome));
+  assert.equal(container.allDescendants().filter((el) => el.tagName === 'IMG').length, 0);
+  for (const node of svg.allDescendants()) {
+    assert.equal(node.namespaceURI, SVG_NS);
+  }
+
+  panel.dispose();
+});
+
+test('Drowned H4-03 telemetry, "D" glyph, flood-node & salt/pour/place SVG rings, water level, hidden tributes & XSS safety', async () => {
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const doc = createFakeDoc({ svgNs: true });
+  const container = new FakeElement('div');
+
+  const pkg = {
+    roomId: 'drowned-room-a',
+    frameId: 'room-rh-yup-meters',
+    mapRevision: 2,
+    landmarks: [],
+    nodeBindings: [
+      { nodeId: 'hall', position: [0, 0, 0], enterRadiusMeters: 0.75, forbidden: false },
+      { nodeId: 'tribute-door', position: [2.2, 0, 1.5], enterRadiusMeters: 0.75, forbidden: false },
+      { nodeId: 'mouth', position: [-2.2, 0, -1.5], enterRadiusMeters: 0.75, forbidden: false },
+      { nodeId: 'corner-b', position: [-2.0, 0, 1.8], enterRadiusMeters: 0.75, forbidden: false },
+    ],
+  };
+
+  const currentStatus = {
+    roomId: 'drowned-room-a',
+    frameId: 'room-rh-yup-meters',
+    mapRevision: 2,
+    hauntType: 'drowned',
+    availableHaunts: ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned'],
+    scenarioId: 'H4-03.drowned',
+    gameType: 'spreading_gas',
+    gameTypeName: 'Spreading Gas',
+    phase: 'R2',
+    round: 2,
+    tributes: null,
+    flood: {
+      waterLevel: 3,
+      maxWaterLevel: 5,
+      floodedNodes: ['hall', 'mouth'],
+      timerRemainingMs: 42300,
+      salted: true,
+      saltedBy: 'p1',
+      poured: true,
+      pouredBy: 'p2',
+      relicCarriedBy: 'p1',
+      relicNodeId: 'hall',
+      placed: false,
+      saltNodeId: 'tribute-door',
+      pourNodeId: 'mouth',
+      placeNodeId: 'corner-b',
+      outcome: null,
+    },
+    hostPaused: false,
+    stopped: false,
+    stopGeneration: 0,
+    landmarkCount: 0,
+    nodeBindingCount: 4,
+    connectedClients: 2,
+    players: [
+      { id: 'p1', name: 'Diver', nodeId: 'hall', connected: true, downed: false, trackingState: 'tracking', trackingImmune: false },
+    ],
+    creature: { nodeId: 'corner-b', state: 'Surge' },
+    creatures: [],
+    attacks: [],
+  };
+
+  const fetchImpl = async (url) => {
+    if (url === '/api/unified/status') return fakeRes(200, JSON.parse(JSON.stringify(currentStatus)));
+    if (url === '/api/rooms/drowned-room-a/package') return fakeRes(200, pkg, { ETag: '"rev-2-drowned"' });
+    return fakeRes(404, { error: 'not found' });
+  };
+
+  const panel = mountUnifiedPanel(container, { getToken: () => 'ctrl-tok-drowned', fetchImpl, pollMs: 60000, doc });
+  await panel.refresh();
+
+  const summary = container.findByDataset('unifiedSummary');
+  const svg = container.findByAttr('data-role', 'unified-map-svg');
+  const legend = container.findByAttr('data-role', 'unified-map-legend');
+
+  // Tributes hidden; Drowned telemetry rendered
+  assert.doesNotMatch(summary.allText(), /Tributes:/, 'tributes === null must be hidden for Drowned');
+  const drownedTel = container.findByAttr('data-role', 'drowned-telemetry');
+  assert.ok(drownedTel);
+  assert.match(drownedTel.allText(), /Water Level: 3\/5/);
+  assert.match(drownedTel.allText(), /Finale Timer: 43s/);
+  assert.match(container.findByAttr('data-role', 'drowned-salt-badge').textContent, /SALTED/);
+  assert.match(container.findByAttr('data-role', 'drowned-pour-badge').textContent, /POURED/);
+  assert.match(container.findByAttr('data-role', 'drowned-relic-badge').textContent, /RELIC: p1/);
+
+  // SVG: "D" glyph with data-boss="drowned", 2 flood-node rings, salt/pour/place rings
+  const bossGlyph = svg.findByAttr('data-role', 'boss-glyph');
+  assert.equal(bossGlyph.textContent, 'D');
+  assert.equal(bossGlyph.getAttribute('data-boss'), 'drowned');
+  assert.equal(svg.findByAttr('data-role', 'minotaur-label').textContent, 'DROWNED (Surge)');
+
+  const floodRings = svg.findAllByAttr('data-overlay', 'flood-node');
+  assert.equal(floodRings.length, 2);
+  assert.deepEqual(
+    floodRings.map((el) => el.getAttribute('data-node-id')),
+    ['hall', 'mouth'],
+  );
+
+  const saltRing = svg.findByAttr('data-overlay', 'drowned-salt');
+  const pourRing = svg.findByAttr('data-overlay', 'drowned-pour');
+  const placeRing = svg.findByAttr('data-overlay', 'drowned-place');
+  assert.ok(saltRing && pourRing && placeRing);
+  assert.equal(saltRing.getAttribute('data-node-id'), 'tribute-door');
+  assert.equal(saltRing.getAttribute('data-state'), 'salted');
+  assert.equal(pourRing.getAttribute('data-node-id'), 'mouth');
+  assert.equal(pourRing.getAttribute('data-state'), 'poured');
+  assert.equal(placeRing.getAttribute('data-node-id'), 'corner-b');
+  assert.equal(placeRing.getAttribute('data-state'), 'open');
+  assert.match(legend.allText(), /Water: 3\/5/);
+  assert.match(legend.allText(), /Drowned \(D\)/);
+
+  // Place relic + XSS safety on outcome/relicCarriedBy
+  const xssOutcome = '<script>alert("flood")</script>';
+  currentStatus.flood.placed = true;
+  currentStatus.flood.outcome = xssOutcome;
+  await panel.refresh();
+  assert.match(container.findByAttr('data-role', 'drowned-place-badge').textContent, /PLACED/);
+  assert.equal(svg.findByAttr('data-overlay', 'drowned-place').getAttribute('data-state'), 'placed');
+  assert.ok(summary.allText().includes(xssOutcome));
+  assert.equal(container.allDescendants().filter((el) => el.tagName === 'SCRIPT').length, 0);
+  for (const node of svg.allDescendants()) {
+    assert.equal(node.namespaceURI, SVG_NS);
+  }
+
+  panel.dispose();
+});
+
+test('Universal Game-Type SVG rings (gt-lava, gt-gas, gt-trap, gt-relic), player state badges & XSS safety', async () => {
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const doc = createFakeDoc({ svgNs: true });
+  const container = new FakeElement('div');
+  const xssName = '<img src=x onerror=alert("gt")>';
+  const xssWalk = '<script>alert("walk")</script>';
+
+  const pkg = {
+    roomId: 'gt-overlay-room',
+    frameId: 'room-rh-yup-meters',
+    mapRevision: 2,
+    landmarks: [],
+    nodeBindings: [
+      { nodeId: 'hall', position: [0, 0, 0], enterRadiusMeters: 0.75, forbidden: false },
+      { nodeId: 'mouth', position: [-2.0, 0, -1.5], enterRadiusMeters: 0.75, forbidden: false },
+      { nodeId: 'tribute-door', position: [2.0, 0, 1.5], enterRadiusMeters: 0.75, forbidden: false },
+      { nodeId: 'corner-b', position: [-2.0, 0, 1.5], enterRadiusMeters: 0.75, forbidden: false },
+    ],
+  };
+
+  const currentStatus = {
+    roomId: 'gt-overlay-room',
+    frameId: 'room-rh-yup-meters',
+    mapRevision: 2,
+    hauntType: 'minotaur',
+    gameType: 'zombie_lava',
+    gameTypeName: xssName,
+    gameTypeWalkLog: xssWalk,
+    gameTypeState: {
+      gameType: 'zombie_lava',
+      gameIndex: 4,
+      gameName: xssName,
+      active: true,
+      lightState: 'YELLOW',
+      lightRemainingMs: 1800,
+      hazardNodes: ['hall', 'mouth', 'tribute-door'],
+      safeNodes: ['corner-b'],
+      lavaNodes: ['hall'],
+      gasNodes: ['mouth'],
+      trapNodes: ['tribute-door'],
+      relicNodes: ['corner-b'],
+      concealedPlayerIds: ['p1'],
+      frozenPlayerIds: ['p2'],
+      itPlayerId: 'p3',
+      zombiePlayerIds: ['p4'],
+      gooseTargetId: 'p1',
+      meetingActive: true,
+      sabotageCount: 2,
+      walkLog: xssWalk,
+    },
+    phase: 'R1',
+    round: 1,
+    tributes: { delivered: 1, target: 10 },
+    hostPaused: false,
+    stopped: false,
+    stopGeneration: 0,
+    landmarkCount: 0,
+    nodeBindingCount: 4,
+    connectedClients: 4,
+    players: [
+      { id: 'p1', name: xssName, isHost: true, nodeId: 'hall', connected: true, downed: false, trackingState: 'tracking', trackingImmune: false },
+      { id: 'p2', name: 'Frost', nodeId: 'mouth', connected: true, downed: false, webbed: true, trackingState: 'tracking', trackingImmune: false },
+      { id: 'p3', name: 'Runner', nodeId: 'tribute-door', connected: true, downed: false, trackingState: 'tracking', trackingImmune: false },
+      { id: 'p4', name: 'Infected', nodeId: 'corner-b', connected: true, downed: true, trackingState: 'tracking', trackingImmune: false },
+    ],
+    creature: { nodeId: 'hall', state: 'Chase' },
+    creatures: [],
+    attacks: [],
+  };
+
+  const fetchImpl = async (url) => {
+    if (url === '/api/unified/status') return fakeRes(200, JSON.parse(JSON.stringify(currentStatus)));
+    if (url === '/api/rooms/gt-overlay-room/package') return fakeRes(200, pkg, { ETag: '"rev-2-gt"' });
+    return fakeRes(404, { error: 'not found' });
+  };
+
+  const panel = mountUnifiedPanel(container, { getToken: () => 'ctrl-tok-gt', fetchImpl, pollMs: 60000, doc });
+  await panel.refresh();
+
+  const summary = container.findByDataset('unifiedSummary');
+  const playersBox = container.findByDataset('unifiedPlayers');
+  const svg = container.findByAttr('data-role', 'unified-map-svg');
+
+  // Game-type telemetry badges rendered via textContent
+  const gtTel = container.findByAttr('data-role', 'game-type-telemetry');
+  assert.ok(gtTel);
+  assert.ok(gtTel.allText().includes(xssName), 'gameTypeName rendered verbatim in textContent');
+  assert.ok(gtTel.allText().includes(xssWalk), 'walkLog rendered verbatim in textContent');
+  assert.match(container.findByAttr('data-role', 'game-light-badge').textContent, /YELLOW \(2s\)/);
+  assert.match(container.findByAttr('data-role', 'game-hazard-badge').textContent, /Hazards: 3/);
+  assert.match(container.findByAttr('data-role', 'game-relic-badge').textContent, /Relics: 1/);
+
+  // Player roster badges: [HOST], [CONCEALED], [GOOSE], [FROZEN], [WEBBED], [IT], [ZOMBIE], downed
+  const pText = playersBox.allText();
+  assert.match(pText, /\[HOST\]/);
+  assert.match(pText, /\[CONCEALED\]/);
+  assert.match(pText, /\[GOOSE\]/);
+  assert.match(pText, /\[FROZEN\]/);
+  assert.match(pText, /\[WEBBED\]/);
+  assert.match(pText, /\[IT\]/);
+  assert.match(pText, /\[ZOMBIE\]/);
+  assert.match(pText, /downed/);
+  assert.ok(pText.includes(xssName));
+
+  // Universal SVG rings: gt-lava, gt-gas, gt-trap, gt-relic
+  const lava = svg.findByAttr('data-overlay', 'gt-lava');
+  const gas = svg.findByAttr('data-overlay', 'gt-gas');
+  const trap = svg.findByAttr('data-overlay', 'gt-trap');
+  const relic = svg.findByAttr('data-overlay', 'gt-relic');
+  assert.ok(lava && gas && trap && relic, 'all 4 game-type SVG overlays rendered');
+  assert.equal(lava.getAttribute('data-node-id'), 'hall');
+  assert.equal(gas.getAttribute('data-node-id'), 'mouth');
+  assert.equal(trap.getAttribute('data-node-id'), 'tribute-door');
+  assert.equal(relic.getAttribute('data-node-id'), 'corner-b');
+
+  // XSS safety + SVG namespace check
+  const descendants = container.allDescendants();
+  assert.equal(descendants.filter((el) => el.tagName === 'IMG').length, 0);
+  assert.equal(descendants.filter((el) => el.tagName === 'SCRIPT').length, 0);
+  assert.doesNotMatch(summary.allText().toLowerCase(), /traitor/);
+  for (const node of svg.allDescendants()) {
+    assert.equal(node.namespaceURI, SVG_NS);
+  }
 
   panel.dispose();
 });
