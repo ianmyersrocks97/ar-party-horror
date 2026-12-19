@@ -148,6 +148,35 @@
       "verificationState": "CPU_STATIC_VERIFIED_CLAUDE_OPUS_RECHECK_PASS_UNITY_HUB_LICENSE_GATED"
     }
   },
+  "wave6Baseline20261219": {
+    "date": "2026-12-19",
+    "trackA": {
+      "workspace": "C:/AR-Party-Horror",
+      "branch": "track-a/unified-lan-v2",
+      "wave6Commits": [
+        {
+          "commit": "1ad7bfe",
+          "scope": "Multi-haunt host engine selector (minotaur|dracula), host-only LOBBY POST /api/unified/switch-haunt, Dracula strict Zod commands, engine-free helpers, and multi-haunt /api/unified/status (Claude Opus PASS)"
+        },
+        {
+          "commit": "36d037b",
+          "scope": "Desktop Operator Console v4 live LOBBY haunt switcher & Dracula Garlic Wards/Mirror 2D SVG map overlay (Claude Opus PASS)"
+        },
+        {
+          "commit": "9537a81",
+          "scope": "Third full multi-round authoritative haunt H3-01 The Queen: Vent Seal (queen-haunt.js + 15/15 tests, Claude Opus PASS)"
+        }
+      ],
+      "verificationState": "CPU_VERIFIED_WAVE6_CLAUDE_OPUS_PASS"
+    },
+    "trackB": {
+      "workspace": "C:/haunt-work/native-urp",
+      "branch": "native/urp-markerless-v2",
+      "headCommit": "a719635",
+      "scope": "Multi-haunt MinotaurClient Dracula commands + SafeStringToken, DraculaMirrorArPresenter (y:0.33..0.42 HUD, D02=10 / D01=20 sanity + cooldown, 2s hold + HoldAck + pointer-up suppression, transparent Ward rings & Mirror frame, enemy slot recycling), BreatherShopController non-shop y:0.44..0.86 anchor, HauntP3Bootstrap wiring, and DraculaMirrorArTests",
+      "verificationState": "CPU_STATIC_VERIFIED_CLAUDE_OPUS_RECHECK_PASS_UNITY_HUB_LICENSE_GATED"
+    }
+  },
   "objectiveStatus": "IN_PROGRESS",
   "scheduler": {
     "provider": "T3 application scheduler",
@@ -192,7 +221,7 @@
     "Other historical source blockers require per-ID fresh reconciliation; see historicalSourceBlockers20261122. No blanket all-remaining-blocked claim."
   ],
   "safety": "Preserve unrelated dirty host/phone/mapper/reconstruction files. No git add -A. Reconcile lease owner/task identity before recovery; do not cancel productive workers or unknown processes. Stop this scheduler when no independent eligible work remains and every remaining ID has a precise escalated blocker.",
-  "updatedAt": "2026-12-19T07:45:00Z",
+  "updatedAt": "2026-12-19T08:08:00Z",
   "queue": {
     "schema": "haunt-promotion/2",
     "migrationBackup": "ops/haunt-build/queue-before-v2-20261122T012753Z.sqlite3",
