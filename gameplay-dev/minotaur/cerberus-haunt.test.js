@@ -1,0 +1,975 @@
+'use strict';
+
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const C = require('./cerberus-haunt.js');
+
+const hash = (x) => crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
+
+function makeHarness(opts = {}) {
+  const startAt = opts.startAt ?? 1000;
+  const h = C.createCerberusHaunt(Object.assign({ roomId: 'minotaur-room-a', seed: 42, startAt }, opts));
+  const ids = opts.players || ['p1', 'p2'];
+  for (const id of ids) h.addPlayer({ id, name: id.toUpperCase() });
+  let now = startAt;
+  let seq = 0;
+
+  const cmd = (pid, type, fields = {}) => h.dispatch(pid, Object.assign({
+    type,
+    commandId: `cmd-${++seq}`,
+    stopGeneration: h.getStopGeneration(),
+  }, fields), now);
+
+  const advance = (ms) => {
+    now += ms;
+    h.advanceTo(now);
+  };
+
+  function shortestPath(fromId, toId) {
+    if (fromId === toId) return [];
+    const g = h.getGraph();
+    const prev = new Map([[fromId, null]]);
+    const q = [fromId];
+    while (q.length) {
+      const cur = q.shift();
+      for (const nxt of g.get(cur).connections) {
+        if (g.get(nxt).forbidden || prev.has(nxt)) continue;
+        prev.set(nxt, cur);
+        if (nxt === toId) {
+          const out = [];
+          let k = toId;
+          while (k !== fromId) {
+            out.unshift(k);
+            k = prev.get(k);
+          }
+          return out;
+        }
+        q.push(nxt);
+      }
+    }
+    throw new Error(`No path from ${fromId} to ${toId}`);
+  }
+
+  function walkTo(pid, targetNodeId) {
+    const snap = h.getSnapshot(pid);
+    const cur = snap.you.nodeId;
+    for (const step of shortestPath(cur, targetNodeId)) {
+      const res = cmd(pid, 'move', { toNodeId: step });
+      assert.equal(res.ok, true, `move ${pid} -> ${step} failed: ${JSON.stringify(res)}`);
+    }
+  }
+
+  function phaseOrder(log) {
+    const out = [];
+    for (const e of log) {
+      if (out[out.length - 1] !== e.phase) out.push(e.phase);
+    }
+    return out;
+  }
+
+  return {
+    h,
+    cmd,
+    advance,
+    walkTo,
+    shortestPath,
+    phaseOrder,
+    getNow: () => now,
+    setNow: (t) => { now = t; },
+  };
+}
+
+function parkCerberusAt(h, nodeId, { delayMarkDashMs = 60000 } = {}) {
+  const cp = h.checkpoint();
+  cp.brain.nodeId = nodeId;
+  cp.brain.state = 'Patrol';
+  cp.brain.chase = null;
+  cp.brain.attack = null;
+  cp.brain.lastKnown = null;
+  cp.brain.nextStepAt = cp.vt + 60000;
+  if (delayMarkDashMs !== null) {
+    cp.nextMarkDashAt = cp.vt + delayMarkDashMs;
+  }
+  h.restore(cp);
+}
+
+function setupPrepAndStartR1(opts = {}) {
+  const g = makeHarness(opts);
+  const players = opts.players || ['p1', 'p2'];
+  assert.equal(g.h.getPhase(), 'LOBBY');
+  if (players.includes('p2')) {
+    assert.equal(g.cmd('p2', 'begin').error.code, 'NOT_HOST');
+  }
+  const beginRes = g.cmd('p1', 'begin');
+  assert.equal(beginRes.ok, true);
+  assert.equal(beginRes.bossHpMax, players.length <= 1 ? C.BOSS_HP_SOLO : C.BOSS_HP_PARTY);
+  assert.equal(g.h.getPhase(), 'PREP');
+
+  // Cannot start before >= 2 items are picked up
+  assert.equal(g.cmd('p1', 'start').error.code, 'PREP_NOT_READY');
+
+  // p1 picks up obsidian-mirror at hall-fork, then obol-01 at corner-a
+  g.walkTo('p1', 'hall-fork');
+  assert.equal(g.cmd('p1', 'pickupItem', { itemId: 'obsidian-mirror' }).ok, true);
+  assert.equal(g.cmd('p1', 'start').error.code, 'PREP_NOT_READY');
+
+  g.walkTo('p1', 'corner-a');
+  assert.equal(g.cmd('p1', 'pickupItem', { itemId: 'obol-01' }).ok, true);
+
+  if (opts.pickupAllObols !== false) {
+    if (players.includes('p2')) {
+      g.walkTo('p2', 'corner-b');
+      assert.equal(g.cmd('p2', 'pickupItem', { itemId: 'obol-02' }).ok, true);
+      g.walkTo('p2', 'mouth');
+      assert.equal(g.cmd('p2', 'pickupItem', { itemId: 'obol-03' }).ok, true);
+      assert.equal(g.h.getSnapshot('p1').haunt.prep.found, 4);
+      assert.equal(g.cmd('p2', 'start').error.code, 'NOT_HOST');
+    } else {
+      g.walkTo('p1', 'corner-b');
+      assert.equal(g.cmd('p1', 'pickupItem', { itemId: 'obol-02' }).ok, true);
+      g.walkTo('p1', 'mouth');
+      assert.equal(g.cmd('p1', 'pickupItem', { itemId: 'obol-03' }).ok, true);
+      assert.equal(g.h.getSnapshot('p1').haunt.prep.found, 4);
+    }
+  } else {
+    assert.equal(g.h.getSnapshot('p1').haunt.prep.found, 2);
+  }
+
+  assert.equal(g.cmd('p1', 'start').ok, true);
+  assert.equal(g.h.getPhase(), 'R1');
+  return g;
+}
+
+function clearActiveEnemies(g, pid, targetPhase) {
+  for (let guard = 0; guard < 40 && g.h.getPhase() !== targetPhase; guard += 1) {
+    const snap = g.h.getSnapshot(pid);
+    const incoming = snap.haunt.attacks.find((a) => a.targetId === pid);
+    if (incoming) {
+      assert.equal(g.cmd(pid, 'sidestep').ok, true);
+    }
+    const freshSnap = g.h.getSnapshot(pid);
+    if (g.h.getPhase() === targetPhase) break;
+    const alive = freshSnap.haunt.enemies.find((e) => e.alive);
+    if (!alive) break;
+    g.walkTo(pid, alive.nodeId);
+    const res = g.cmd(pid, 'strike', { targetId: alive.id });
+    if (!res.ok && res.error.code === 'COOLDOWN') {
+      g.advance(C.ATTACK_CONFIG.STRIKE_COOLDOWN_MS);
+      continue;
+    }
+    assert.equal(res.ok, true, `strike ${alive.id} failed: ${JSON.stringify(res)}`);
+    if (g.h.getPhase() !== targetPhase) {
+      g.advance(C.ATTACK_CONFIG.STRIKE_COOLDOWN_MS);
+    }
+  }
+  assert.equal(g.h.getPhase(), targetPhase);
+}
+
+function fastForwardToR3(opts = {}) {
+  const g = setupPrepAndStartR1(opts);
+  parkCerberusAt(g.h, 'mouth');
+  clearActiveEnemies(g, 'p1', 'BREATHER_1');
+  assert.equal(g.cmd('p1', 'skipBreather').ok, true);
+  assert.equal(g.h.getPhase(), 'R2');
+  parkCerberusAt(g.h, 'mouth');
+  clearActiveEnemies(g, 'p1', 'BREATHER_2');
+  assert.equal(g.cmd('p1', 'skipBreather').ok, true);
+  assert.equal(g.h.getPhase(), 'R3');
+  return g;
+}
+
+function deliverTributeHold(g, pid, itemId, { withAck = true } = {}) {
+  const started = g.cmd(pid, 'beginCerberusTribute', itemId ? { itemId } : {});
+  assert.equal(started.ok, true, `beginCerberusTribute failed: ${JSON.stringify(started)}`);
+  if (withAck) {
+    g.advance(1000);
+    assert.equal(g.cmd(pid, 'holdAck', { channelId: started.channelId }).ok, true);
+    g.advance(1000);
+  } else {
+    g.advance(C.TRIBUTE_DURATION_MS);
+  }
+  const finished = g.cmd(pid, 'finishCerberusTribute', { channelId: started.channelId });
+  assert.equal(finished.ok, true, `finishCerberusTribute failed: ${JSON.stringify(finished)}`);
+  return finished;
+}
+
+function playMultiplayerGateWin(roomId = 'minotaur-room-a', seed = 42) {
+  const g = setupPrepAndStartR1({ roomId, seed, players: ['p1', 'p2'] });
+  parkCerberusAt(g.h, 'mouth');
+  clearActiveEnemies(g, 'p1', 'BREATHER_1');
+  assert.equal(g.cmd('p2', 'skipBreather').error.code, 'NOT_HOST');
+  assert.equal(g.cmd('p1', 'skipBreather').ok, true);
+  assert.equal(g.h.getPhase(), 'R2');
+
+  parkCerberusAt(g.h, 'mouth');
+  clearActiveEnemies(g, 'p1', 'BREATHER_2');
+  assert.equal(g.cmd('p1', 'skipBreather').ok, true);
+  assert.equal(g.h.getPhase(), 'R3');
+
+  parkCerberusAt(g.h, 'mouth');
+  g.walkTo('p1', C.TRIBUTE_NODE);
+  g.walkTo('p2', C.TRIBUTE_NODE);
+
+  deliverTributeHold(g, 'p1', 'obol-01');
+  deliverTributeHold(g, 'p2', 'obol-02');
+  deliverTributeHold(g, 'p2', 'obol-03');
+
+  const startGate = g.cmd('p1', 'beginGatePass');
+  assert.equal(startGate.ok, true);
+  g.advance(1000);
+  assert.equal(g.cmd('p1', 'holdAck', { channelId: startGate.channelId }).ok, true);
+  g.advance(1000);
+  const finGate = g.cmd('p1', 'finishGatePass', { channelId: startGate.channelId });
+  assert.equal(finGate.ok, true);
+  assert.equal(finGate.outcome, 'CERBERUS_GATE_PASSED');
+  assert.equal(g.h.getPhase(), 'COMPLETE');
+  return g;
+}
+
+// ---------------------------------------------------------------- 1. Source grounding, exports, API contract & purity
+test('exports, source-grounded constants, API contract, snapshot aliases, and zero Date.now/Math.random', () => {
+  assert.equal(C.SCENARIO_ID, 'H5-03.cerberus-gate');
+  assert.equal(C.TRIBUTE_NODE, 'tribute-door');
+  assert.equal(C.GATE_NODE, 'tribute-door');
+  assert.equal(C.MIRROR_NODE, 'spine');
+  assert.equal(C.TRIBUTE_DURATION_MS, 2000);
+  assert.equal(C.GATE_DURATION_MS, 2000);
+  assert.equal(C.BANISH_DURATION_MS, 2000);
+  assert.equal(C.TRIBUTES_REQUIRED, 3);
+  assert.equal(C.MAX_MARK_TAGS, 3);
+  assert.equal(C.BOSS_HP_PARTY, 200);
+  assert.equal(C.BOSS_HP_SOLO, 100);
+  assert.equal(C.SUPPRESS_DAMAGE, 50);
+  assert.equal(C.SUPPRESS_WINDOW_MS, 5000);
+  assert.equal(C.SUPPRESSED_DURATION_MS, 12000);
+  assert.equal(C.TRACKING_IMMUNITY_DELAY_MS, 2500);
+  assert.equal(C.createHaunt, C.createCerberusHaunt);
+  assert.ok(C.ATTACK_CONFIG && typeof C.ATTACK_CONFIG === 'object');
+  assert.deepEqual(
+    C.ITEMS.map((i) => ({ id: i.id, typeId: i.typeId, nodeId: i.nodeId, reusable: i.reusable })),
+    [
+      { id: 'obol-01', typeId: 'OBOL_TRIBUTE', nodeId: 'corner-a', reusable: false },
+      { id: 'obol-02', typeId: 'OBOL_TRIBUTE', nodeId: 'corner-b', reusable: false },
+      { id: 'obol-03', typeId: 'OBOL_TRIBUTE', nodeId: 'mouth', reusable: false },
+      { id: 'obsidian-mirror', typeId: 'OBSIDIAN_MIRROR', nodeId: 'hall-fork', reusable: true },
+    ],
+  );
+
+  // Pure clock & deterministic RNG check: zero Date.now or Math.random in source
+  const src = fs.readFileSync(path.join(__dirname, 'cerberus-haunt.js'), 'utf8');
+  assert.equal(/\bDate\.now\b/.test(src), false, 'cerberus-haunt.js must not call Date.now');
+  assert.equal(/\bMath\.random\b/.test(src), false, 'cerberus-haunt.js must not call Math.random');
+
+  // Verify API surface & snapshot aliases
+  const h = C.createCerberusHaunt({ roomId: 'minotaur-room-a', seed: 1 });
+  const requiredMethods = [
+    'addPlayer', 'setConnected', 'setTrackingState', 'setPositions', 'dispatch',
+    'advanceTo', 'getSnapshot', 'getPhase', 'getHost', 'getLog', 'getRecentLog',
+    'isHostPaused', 'forceAllStop', 'expireSeat', 'getGraph', 'getStopGeneration',
+    'getBrain', 'checkpoint', 'restore', 'reset',
+  ];
+  for (const m of requiredMethods) {
+    assert.equal(typeof h[m], 'function', `missing method ${m}`);
+  }
+  h.addPlayer({ id: 'p1', name: 'P1' });
+  const snap = h.getSnapshot('p1');
+  assert.equal(snap.scenarioId, 'H5-03.cerberus-gate');
+  assert.equal(snap.cerberus.species, 'cerberus');
+  assert.deepEqual(snap.creature, snap.cerberus);
+  assert.deepEqual(snap.haunt.boss, snap.haunt.cerberus);
+  assert.deepEqual(snap.haunt.cerberus, {
+    hp: 100,
+    maxHp: 100,
+    suppressed: false,
+    suppressedRemainingMs: 0,
+    suppressionWindowDamage: 0,
+    suppressionThreshold: 50,
+    tributesDelivered: 0,
+    tributesRequired: 3,
+    markTags: 0,
+    maxMarkTags: 3,
+    trueNameSpoken: false,
+    gateReady: false,
+    allLivingAtGate: false,
+    mirrorAvailable: false,
+    tributeNodeId: 'tribute-door',
+    mirrorNodeId: 'spine',
+    outcome: null,
+  });
+});
+
+// ---------------------------------------------------------------- 2. Full Multiplayer Win Path A (200 HP)
+test('full multiplayer Win Path A (200 HP): 3 witnessed tributes + all living Gate Pass -> COMPLETE CERBERUS_GATE_PASSED', () => {
+  const g = setupPrepAndStartR1({ seed: 19, players: ['p1', 'p2'] });
+  const r1Snap = g.h.getSnapshot('p1');
+  assert.equal(r1Snap.haunt.cerberus.hp, C.BOSS_HP_PARTY);
+  assert.equal(r1Snap.haunt.cerberus.maxHp, C.BOSS_HP_PARTY);
+  assert.equal(r1Snap.haunt.enemies.length, 3);
+  assert.deepEqual(r1Snap.haunt.enemies.map((e) => e.id), ['pup-01', 'pup-02', 'pup-03']);
+  assert.ok(r1Snap.haunt.enemies.every((e) => e.kind === 'cerberus-pup' && e.health === 40 && e.alive));
+
+  // Verify pups patrol deterministically
+  parkCerberusAt(g.h, 'mouth');
+  g.advance(C.ATTACK_CONFIG.ENEMY_PATROL_EVERY_MS);
+  assert.ok(g.h.getLog().some((e) => e.type === 'enemy-moved'), 'pups should patrol deterministically');
+
+  // Take damage in R1 to verify BREATHER_1 full heal
+  const cpDmg = g.h.checkpoint();
+  cpDmg.players[0].hp = 40;
+  cpDmg.players[0].sanity = 55;
+  g.h.restore(cpDmg);
+
+  clearActiveEnemies(g, 'p1', 'BREATHER_1');
+  assert.equal(g.h.getSnapshot('p1').you.hp, C.PLAYER_HP);
+  assert.equal(g.h.getSnapshot('p1').you.sanity, C.PLAYER_SANITY);
+  assert.equal(g.h.getSnapshot('p1').haunt.breather.remainingMs, C.BREATHER_MS);
+
+  // Let BREATHER_1 elapse naturally via 45s timer -> R2
+  const vtAtBreather = g.h.getNow();
+  g.advance(C.BREATHER_MS - 1);
+  assert.equal(g.h.getPhase(), 'BREATHER_1');
+  assert.equal(g.h.getNow(), vtAtBreather);
+  g.advance(1);
+  assert.equal(g.h.getPhase(), 'R2');
+  assert.equal(g.h.getSnapshot('p1').haunt.wave.index, 1);
+  assert.equal(g.h.getSnapshot('p1').haunt.wave.total, 2);
+  assert.ok(g.h.getSnapshot('p1').haunt.enemies.every((e) => e.kind === 'gate-hound' && e.health === 25));
+
+  parkCerberusAt(g.h, 'mouth');
+  clearActiveEnemies(g, 'p1', 'BREATHER_2');
+  assert.equal(g.cmd('p2', 'skipBreather').error.code, 'NOT_HOST');
+  assert.equal(g.cmd('p1', 'skipBreather').ok, true);
+  assert.equal(g.h.getPhase(), 'R3');
+
+  parkCerberusAt(g.h, 'mouth');
+  g.walkTo('p1', C.TRIBUTE_NODE);
+  g.walkTo('p2', C.TRIBUTE_NODE);
+
+  const t1 = deliverTributeHold(g, 'p1', 'obol-01');
+  assert.equal(t1.tributesDelivered, 1);
+  assert.equal(t1.witnessId, 'p2');
+  assert.equal(t1.directorWitness, false);
+  assert.equal(t1.gateReady, false);
+  assert.equal(g.h.getSnapshot('p1').items.find((i) => i.id === 'obol-01').state, 'CONSUMED');
+
+  const t2 = deliverTributeHold(g, 'p2', 'obol-02');
+  assert.equal(t2.tributesDelivered, 2);
+  assert.equal(t2.witnessId, 'p1');
+  assert.equal(t2.gateReady, false);
+
+  const t3 = deliverTributeHold(g, 'p2', 'obol-03');
+  assert.equal(t3.tributesDelivered, 3);
+  assert.equal(t3.gateReady, true);
+  assert.equal(g.h.getSnapshot('p1').haunt.cerberus.gateReady, true);
+  assert.equal(g.h.getSnapshot('p1').haunt.cerberus.allLivingAtGate, true);
+
+  const gateStart = g.cmd('p1', 'beginGatePass');
+  assert.equal(gateStart.ok, true);
+  // Too short before 2000ms
+  g.advance(1000);
+  assert.equal(g.cmd('p1', 'finishGatePass', { channelId: gateStart.channelId }).error.code, 'HOLD_TOO_SHORT');
+  assert.equal(g.cmd('p1', 'holdAck', { channelId: gateStart.channelId }).ok, true);
+  g.advance(1000);
+  const gateFin = g.cmd('p1', 'finishGatePass', { channelId: gateStart.channelId });
+  assert.equal(gateFin.ok, true);
+  assert.equal(gateFin.outcome, 'CERBERUS_GATE_PASSED');
+
+  assert.equal(g.h.getPhase(), 'COMPLETE');
+  const finalSnap = g.h.getSnapshot('p1');
+  assert.equal(finalSnap.round.complete, true);
+  assert.equal(finalSnap.haunt.cerberus.tributesDelivered, 3);
+  assert.equal(finalSnap.haunt.cerberus.outcome, 'CERBERUS_GATE_PASSED');
+  assert.equal(finalSnap.haunt.boss.outcome, 'CERBERUS_GATE_PASSED');
+  assert.deepEqual(
+    g.phaseOrder(g.h.getLog()),
+    ['PREP', 'R1', 'BREATHER_1', 'R2', 'BREATHER_2', 'R3', 'COMPLETE'],
+  );
+});
+
+// ---------------------------------------------------------------- 3. Witness enforcement in multiplayer & solo Director witness
+test('witness enforcement in multiplayer (WITNESS_REQUIRED + walk-away cancel) and Director witness in solo play', () => {
+  // Multiplayer: p1 alone at tribute-door cannot deliver tribute
+  const g = fastForwardToR3({ seed: 23, players: ['p1', 'p2'] });
+  parkCerberusAt(g.h, 'mouth');
+  g.walkTo('p1', C.TRIBUTE_NODE);
+  g.walkTo('p2', 'spine');
+
+  assert.equal(g.cmd('p1', 'beginCerberusTribute', { itemId: 'obol-01' }).error.code, 'WITNESS_REQUIRED');
+
+  // p2 joins at tribute-door -> tribute hold starts, then p2 leaves -> immediately cancelled!
+  g.walkTo('p2', C.TRIBUTE_NODE);
+  const started = g.cmd('p1', 'beginCerberusTribute', { itemId: 'obol-01' });
+  assert.equal(started.ok, true);
+  assert.equal(started.witnessId, 'p2');
+  assert.equal(started.directorWitness, false);
+
+  g.advance(800);
+  assert.equal(g.cmd('p2', 'move', { toNodeId: 'spine' }).ok, true);
+  assert.equal(g.h.getSnapshot('p1').you.hold, null, 'tribute hold must cancel when witness leaves tribute-door');
+  assert.ok(g.h.getLog().some((e) => e.type === 'hold-cancelled' && e.reason === 'witness-lost'));
+
+  // Solo play: Director acts as witness so solo player can complete Win Path A too
+  const solo = fastForwardToR3({ seed: 24, players: ['p1'] });
+  parkCerberusAt(solo.h, 'mouth');
+  solo.walkTo('p1', C.TRIBUTE_NODE);
+
+  const d1 = deliverTributeHold(solo, 'p1', 'obol-01');
+  assert.equal(d1.directorWitness, true);
+  assert.equal(d1.witnessId, 'director');
+  assert.equal(d1.tributesDelivered, 1);
+
+  deliverTributeHold(solo, 'p1', 'obol-02');
+  deliverTributeHold(solo, 'p1', 'obol-03');
+  const gate = solo.cmd('p1', 'beginGatePass');
+  assert.equal(gate.ok, true);
+  solo.advance(C.GATE_DURATION_MS);
+  const fin = solo.cmd('p1', 'finishGatePass', { channelId: gate.channelId });
+  assert.equal(fin.ok, true);
+  assert.equal(fin.outcome, 'CERBERUS_GATE_PASSED');
+  assert.equal(solo.h.getPhase(), 'COMPLETE');
+});
+
+// ---------------------------------------------------------------- 4. All-living-at-gate check & walk-away cancel
+test('Gate Pass requires 3 tributes, all living connected players at tribute-door (ALL_PLAYERS_AT_GATE_REQUIRED), and cancels on walk-away', () => {
+  const g = fastForwardToR3({ seed: 29, players: ['p1', 'p2'] });
+  parkCerberusAt(g.h, 'mouth');
+  g.walkTo('p1', C.TRIBUTE_NODE);
+  g.walkTo('p2', C.TRIBUTE_NODE);
+
+  // Cannot open gate before 3 tributes delivered
+  assert.equal(g.cmd('p1', 'beginGatePass').error.code, 'TRIBUTES_INCOMPLETE');
+
+  deliverTributeHold(g, 'p1', 'obol-01');
+  deliverTributeHold(g, 'p2', 'obol-02');
+  deliverTributeHold(g, 'p2', 'obol-03');
+
+  // p2 leaves tribute-door -> beginGatePass rejected with ALL_PLAYERS_AT_GATE_REQUIRED
+  assert.equal(g.cmd('p2', 'move', { toNodeId: 'spine' }).ok, true);
+  assert.equal(g.h.getSnapshot('p1').haunt.cerberus.allLivingAtGate, false);
+  assert.equal(g.cmd('p1', 'beginGatePass').error.code, 'ALL_PLAYERS_AT_GATE_REQUIRED');
+
+  // p2 returns -> beginGatePass starts, then p2 walks away mid-hold -> hold immediately cancelled
+  assert.equal(g.cmd('p2', 'move', { toNodeId: C.GATE_NODE }).ok, true);
+  assert.equal(g.h.getSnapshot('p1').haunt.cerberus.allLivingAtGate, true);
+  const gateStart = g.cmd('p1', 'beginGatePass');
+  assert.equal(gateStart.ok, true);
+  g.advance(1000);
+  assert.equal(g.cmd('p2', 'move', { toNodeId: 'hall-fork' }).ok, true);
+  assert.equal(g.h.getSnapshot('p1').you.hold, null);
+  assert.ok(g.h.getLog().some((e) => e.type === 'hold-cancelled' && e.reason === 'player-left-gate'));
+  assert.equal(g.cmd('p1', 'finishGatePass', { channelId: gateStart.channelId }).error.code, 'NO_ACTIVE_HOLD');
+});
+
+// ---------------------------------------------------------------- 5. Initial hold lease = completeAt + HOLD_LEASE_MS & holdAck refresh
+test('initial hold lease (completeAt + HOLD_LEASE_MS) survives full 2s hold without holdAck, extends on holdAck, and expires past lease', () => {
+  const g = fastForwardToR3({ seed: 31, players: ['p1'] });
+  parkCerberusAt(g.h, 'mouth');
+  g.walkTo('p1', C.TRIBUTE_NODE);
+
+  // Hold #1: no intermediate holdAck -> still valid at exact completeAt (2000ms)
+  const s1 = g.cmd('p1', 'beginCerberusTribute', { itemId: 'obol-01' });
+  assert.equal(s1.ok, true);
+  assert.equal(s1.leaseExpiresAt, s1.completeAt + C.HOLD_LEASE_MS);
+  g.advance(C.TRIBUTE_DURATION_MS);
+  assert.ok(g.h.getSnapshot('p1').you.hold !== null, 'hold must not prematurely expire at completeAt');
+  const f1 = g.cmd('p1', 'finishCerberusTribute', { channelId: s1.channelId });
+  assert.equal(f1.ok, true);
+  assert.equal(f1.tributesDelivered, 1);
+
+  // Hold #2: holdAck past completeAt refreshes lease; waiting past refreshed lease expires it
+  const s2 = g.cmd('p1', 'beginCerberusTribute', { itemId: 'obol-02' });
+  assert.equal(s2.ok, true);
+  g.advance(2500); // past completeAt (2000), before initial leaseExpiresAt (3500)
+  const ack = g.cmd('p1', 'holdAck', { channelId: s2.channelId });
+  assert.equal(ack.ok, true);
+  assert.equal(ack.leaseExpiresAt, g.h.getNow() + C.HOLD_LEASE_MS);
+  assert.ok(ack.leaseExpiresAt > s2.leaseExpiresAt, 'holdAck past completeAt extends lease');
+
+  // Now wait past the extended lease without finishing -> expires cleanly
+  g.advance(C.HOLD_LEASE_MS);
+  assert.equal(g.h.getSnapshot('p1').you.hold, null);
+  assert.ok(g.h.getLog().some((e) => e.type === 'hold-cancelled' && e.reason === 'lease-expired'));
+});
+
+// ---------------------------------------------------------------- 6. Full Solo (100 HP) Win Path B — True-Name Mirror Banish
+test('full solo (100 HP) Win Path B: speakTrueName at spine + 50-in-5s suppression + 2s Mirror Banish -> COMPLETE CERBERUS_BANISHED', () => {
+  const g = fastForwardToR3({ seed: 37, players: ['p1'], pickupAllObols: false });
+  assert.equal(g.h.getSnapshot('p1').haunt.cerberus.maxHp, C.BOSS_HP_SOLO);
+  assert.equal(g.h.getSnapshot('p1').haunt.cerberus.hp, C.BOSS_HP_SOLO);
+
+  // speakTrueName rejected off spine
+  g.walkTo('p1', 'hall-fork');
+  assert.equal(g.cmd('p1', 'speakTrueName').error.code, 'WRONG_NODE');
+
+  // Move to spine and speak true name
+  g.walkTo('p1', C.MIRROR_NODE);
+  const tn = g.cmd('p1', 'speakTrueName');
+  assert.equal(tn.ok, true);
+  assert.equal(tn.trueNameSpoken, true);
+  assert.equal(tn.alreadySpoken, false);
+  assert.equal(tn.mirrorAvailable, false);
+
+  // Mirror banish rejected before Cerberus is suppressed
+  assert.equal(g.cmd('p1', 'beginMirrorBanish').error.code, 'CERBERUS_NOT_SUPPRESSED');
+
+  // Park Cerberus at spine (or adjacent mouth), deal 50 dmg in 5s: strike with obsidian-mirror (20+15=35) + hitCerberus (15)
+  parkCerberusAt(g.h, 'mouth'); // 1 hop from spine
+  const s1 = g.cmd('p1', 'strike', { targetId: 'cerberus' });
+  assert.equal(s1.ok, true);
+  assert.equal(s1.damage, 35);
+  assert.equal(s1.mirrorBonus, 15);
+  assert.equal(s1.suppressed, false);
+  assert.equal(s1.suppressionWindowDamage, 35);
+
+  const s2 = g.cmd('p1', 'hitCerberus', { amount: 15 });
+  assert.equal(s2.ok, true);
+  assert.equal(s2.suppressed, true);
+  assert.equal(s2.suppressedNow, true);
+  assert.equal(s2.mirrorAvailable, true);
+  assert.equal(g.h.getSnapshot('p1').haunt.cerberus.suppressedRemainingMs, C.SUPPRESSED_DURATION_MS);
+
+  // Hold Obsidian Mirror at spine for 2s -> COMPLETE CERBERUS_BANISHED
+  const bm = g.cmd('p1', 'beginMirrorBanish');
+  assert.equal(bm.ok, true);
+  assert.equal(bm.itemId, 'obsidian-mirror');
+  assert.equal(bm.nodeId, 'spine');
+  g.advance(1000);
+  assert.equal(g.cmd('p1', 'holdAck', { channelId: bm.channelId }).ok, true);
+  g.advance(1000);
+  const fm = g.cmd('p1', 'finishMirrorBanish', { channelId: bm.channelId });
+  assert.equal(fm.ok, true);
+  assert.equal(fm.banished, true);
+  assert.equal(fm.outcome, 'CERBERUS_BANISHED');
+
+  assert.equal(g.h.getPhase(), 'COMPLETE');
+  const finalSnap = g.h.getSnapshot('p1');
+  assert.equal(finalSnap.round.complete, true);
+  assert.equal(finalSnap.haunt.cerberus.trueNameSpoken, true);
+  assert.equal(finalSnap.haunt.cerberus.outcome, 'CERBERUS_BANISHED');
+  assert.equal(finalSnap.haunt.boss.outcome, 'CERBERUS_BANISHED');
+});
+
+// ---------------------------------------------------------------- 7. Mirror Banish guards & suppression 5s window / 12s recovery
+test('Mirror Banish enforces TRUE_NAME_REQUIRED and ITEM_NOT_CARRIED; suppression window expires after 5s and recovers after 12s', () => {
+  const g = fastForwardToR3({ seed: 41, players: ['p1', 'p2'] });
+  parkCerberusAt(g.h, 'spine');
+  g.walkTo('p1', C.MIRROR_NODE);
+  g.walkTo('p2', C.MIRROR_NODE);
+
+  // 30 dmg, wait 5001ms -> window expires, next 30 dmg does NOT suppress
+  assert.equal(g.cmd('p1', 'hitCerberus', { amount: 30 }).suppressed, false);
+  g.advance(C.SUPPRESS_WINDOW_MS + 1);
+  assert.equal(g.h.getSnapshot('p1').haunt.cerberus.suppressionWindowDamage, 0);
+  assert.equal(g.cmd('p1', 'hitCerberus', { amount: 30 }).suppressed, false);
+
+  // Add 20 more within 5s -> suppressed!
+  assert.equal(g.cmd('p1', 'hitCerberus', { amount: 20 }).suppressed, true);
+
+  // Cannot mirror banish before speaking true name
+  assert.equal(g.cmd('p1', 'beginMirrorBanish').error.code, 'TRUE_NAME_REQUIRED');
+
+  // Speak true name, then verify p2 (not carrying obsidian-mirror) fails with ITEM_NOT_CARRIED
+  assert.equal(g.cmd('p2', 'speakTrueName').ok, true);
+  assert.equal(g.cmd('p2', 'beginMirrorBanish').error.code, 'ITEM_NOT_CARRIED');
+
+  // p1 starts mirror banish, then let 12s suppression expire -> hold cancelled & Cerberus recovers >= 50% HP
+  const bm = g.cmd('p1', 'beginMirrorBanish');
+  assert.equal(bm.ok, true);
+  g.advance(C.SUPPRESSED_DURATION_MS);
+  const snap = g.h.getSnapshot('p1');
+  assert.equal(snap.haunt.cerberus.suppressed, false);
+  assert.equal(snap.haunt.cerberus.trueNameSpoken, true, 'trueNameSpoken persists across suppression cycles');
+  assert.ok(snap.haunt.cerberus.hp >= C.BOSS_HP_PARTY * 0.5);
+  assert.equal(snap.you.hold, null);
+  assert.ok(g.h.getLog().some((e) => e.type === 'cerberus-recovered'));
+});
+
+// ---------------------------------------------------------------- 8. 'cerberus' in haunt.strikeTargets & Obsidian Mirror bonus
+test('haunt.strikeTargets includes cerberus in R2/R3 within 1 hop when not suppressed, and obsidian-mirror grants +15 melee bonus', () => {
+  const g = setupPrepAndStartR1({ seed: 43, players: ['p1', 'p2'] });
+
+  // R1: 'cerberus' is NOT in strikeTargets even on the same node
+  parkCerberusAt(g.h, g.h.getSnapshot('p1').you.nodeId);
+  assert.equal(g.h.getSnapshot('p1').haunt.strikeTargets.includes('cerberus'), false);
+
+  // Verify +15 melee bonus on pup (p1 carries obsidian-mirror -> 35 dmg; p2 bare -> 20 dmg)
+  const pup = g.h.getSnapshot('p1').haunt.enemies[0];
+  g.walkTo('p1', pup.nodeId);
+  const hit1 = g.cmd('p1', 'strike', { targetId: pup.id });
+  assert.equal(hit1.ok, true);
+  assert.equal(hit1.damage, 35);
+  assert.equal(hit1.mirrorBonus, 15);
+  assert.equal(hit1.remainingHealth, 5);
+
+  clearActiveEnemies(g, 'p1', 'BREATHER_1');
+  assert.equal(g.cmd('p1', 'skipBreather').ok, true);
+  assert.equal(g.h.getPhase(), 'R2');
+
+  // R2: >1 hop away -> absent; 1 hop away -> included
+  parkCerberusAt(g.h, 'mouth');
+  g.walkTo('p1', 'hall');
+  assert.equal(g.h.getSnapshot('p1').haunt.strikeTargets.includes('cerberus'), false);
+  g.walkTo('p1', 'spine'); // 1 hop from mouth
+  assert.equal(g.h.getSnapshot('p1').haunt.strikeTargets.includes('cerberus'), true);
+
+  clearActiveEnemies(g, 'p1', 'BREATHER_2');
+  assert.equal(g.cmd('p1', 'skipBreather').ok, true);
+  assert.equal(g.h.getPhase(), 'R3');
+
+  // R3: included before suppression, removed while suppressed
+  parkCerberusAt(g.h, 'mouth');
+  g.walkTo('p1', 'spine');
+  assert.equal(g.h.getSnapshot('p1').haunt.strikeTargets.includes('cerberus'), true);
+  assert.equal(g.cmd('p1', 'hitCerberus', { amount: 50 }).suppressed, true);
+  assert.equal(g.h.getSnapshot('p1').haunt.strikeTargets.includes('cerberus'), false);
+});
+
+// ---------------------------------------------------------------- 9. 3 Mark Tags failure -> FAILED CERBERUS_TRIBUTE_TAKEN
+test('3 un-dodged Cerberus Mark Dash hits deal 15 HP each and fail the haunt at markTags === 3 (CERBERUS_TRIBUTE_TAKEN)', () => {
+  const g = setupPrepAndStartR1({ seed: 47, players: ['p1', 'p2'] });
+  parkCerberusAt(g.h, 'mouth');
+  clearActiveEnemies(g, 'p1', 'BREATHER_1');
+  assert.equal(g.cmd('p1', 'skipBreather').ok, true);
+  assert.equal(g.h.getPhase(), 'R2');
+
+  // Park Cerberus at mouth with Mark Dash imminent; move p1 to spine (1 hop), p2 far away at corner-a
+  g.walkTo('p1', 'spine');
+  g.walkTo('p2', 'corner-a');
+
+  for (let tag = 1; tag <= C.MAX_MARK_TAGS; tag += 1) {
+    parkCerberusAt(g.h, 'mouth', { delayMarkDashMs: 100 });
+    g.advance(100);
+    const snapBefore = g.h.getSnapshot('p1');
+    const dash = snapBefore.haunt.attacks.find((a) => a.kind === 'cerberus-mark-dash');
+    assert.ok(dash, `expected cerberus-mark-dash #${tag} to start`);
+    assert.equal(dash.targetId, 'p1');
+
+    // Let Mark Dash land without sidestepping
+    g.advance(C.ATTACK_CONFIG.MARK_DASH_TELEGRAPH_MS);
+    const snapAfter = g.h.getSnapshot('p1');
+    assert.equal(snapAfter.haunt.cerberus.markTags, tag);
+    assert.equal(snapAfter.you.hp, C.PLAYER_HP - tag * C.MARK_DASH_DAMAGE);
+    if (tag < C.MAX_MARK_TAGS) {
+      assert.equal(g.h.getPhase(), 'R2');
+    } else {
+      assert.equal(g.h.getPhase(), 'FAILED');
+      assert.equal(snapAfter.haunt.cerberus.outcome, 'CERBERUS_TRIBUTE_TAKEN');
+      assert.equal(snapAfter.haunt.boss.outcome, 'CERBERUS_TRIBUTE_TAKEN');
+      assert.equal(snapAfter.round.complete, true);
+    }
+  }
+});
+
+// ---------------------------------------------------------------- 10. Physical sidestep cleanly dodges Mark Dash & Pup lunges
+test('physical sidestep dodges Cerberus Mark Dash cleanly (0 HP lost, 0 markTags) and stumbles Cerberus on LAST_MOMENT', () => {
+  const g = fastForwardToR3({ seed: 53, players: ['p1'] });
+  g.walkTo('p1', 'spine');
+
+  // Dodge #1: TOO_EARLY (< 500ms) -> 'turned', 0 dmg, 0 markTags
+  parkCerberusAt(g.h, 'mouth', { delayMarkDashMs: 100 });
+  g.advance(100);
+  assert.ok(g.h.getSnapshot('p1').haunt.attacks.some((a) => a.kind === 'cerberus-mark-dash'));
+  g.advance(200);
+  const early = g.cmd('p1', 'sidestep');
+  assert.equal(early.ok, true);
+  assert.equal(early.timing, 'TOO_EARLY');
+  assert.equal(early.outcome, 'turned');
+  assert.equal(early.dodgedMarkDash, true);
+  assert.equal(g.h.getSnapshot('p1').you.hp, C.PLAYER_HP);
+  assert.equal(g.h.getSnapshot('p1').haunt.cerberus.markTags, 0);
+
+  // Dodge #2: LAST_MOMENT (>= 500ms) -> 'stumble', stuns Cerberus, 0 dmg, 0 markTags
+  parkCerberusAt(g.h, 'mouth', { delayMarkDashMs: 100 });
+  g.advance(100);
+  g.advance(C.ATTACK_CONFIG.SIDESTEP_EARLY_MS + 100);
+  const late = g.cmd('p1', 'sidestep');
+  assert.equal(late.ok, true);
+  assert.equal(late.timing, 'LAST_MOMENT');
+  assert.equal(late.outcome, 'stumble');
+  assert.equal(late.dodgedMarkDash, true);
+  assert.equal(g.h.getSnapshot('p1').cerberus.state, 'Stunned');
+  assert.equal(g.h.getSnapshot('p1').you.hp, C.PLAYER_HP);
+  assert.equal(g.h.getSnapshot('p1').haunt.cerberus.markTags, 0);
+
+  // Sidestep with no incoming attack returns NO_CHARGE
+  assert.equal(g.cmd('p1', 'sidestep').error.code, 'NO_CHARGE');
+});
+
+// ---------------------------------------------------------------- 11. Safety A2: host-drop pause freezes suppression, hold leases & breathers
+test('Safety A2: host-drop pause freezes play clock, suppression timers, hold leases, and breathers until host reconnects', () => {
+  const g = fastForwardToR3({ seed: 59, players: ['p1', 'p2'] });
+  parkCerberusAt(g.h, 'spine');
+  g.walkTo('p1', C.MIRROR_NODE);
+  g.walkTo('p2', C.MIRROR_NODE);
+
+  assert.equal(g.cmd('p1', 'speakTrueName').ok, true);
+  assert.equal(g.cmd('p1', 'hitCerberus', { amount: 50 }).suppressed, true);
+  const hold = g.cmd('p1', 'beginMirrorBanish');
+  assert.equal(hold.ok, true);
+  g.advance(500);
+
+  const vtBefore = g.h.getNow();
+  const supBefore = g.h.getSnapshot('p1').haunt.cerberus.suppressedRemainingMs;
+  const holdBefore = g.h.getSnapshot('p1').you.hold.remainingMs;
+
+  // Host (p1) disconnects -> hostPaused = true
+  g.h.setConnected('p1', false, g.getNow());
+  assert.equal(g.h.isHostPaused(), true);
+  assert.equal(g.h.getSnapshot('p2').haunt.hostPaused, true);
+  assert.equal(g.h.getSnapshot('p2').haunt.pauseReason, 'host-disconnected');
+  assert.equal(g.cmd('p2', 'move', { toNodeId: 'mouth' }).error.code, 'HOST_PAUSED');
+
+  // Advance 30 seconds of real time while host is away -> all play clocks frozen!
+  g.advance(30000);
+  assert.equal(g.h.getNow(), vtBefore);
+  assert.equal(g.h.getSnapshot('p1').haunt.cerberus.suppressedRemainingMs, supBefore);
+  assert.equal(g.h.getSnapshot('p1').you.hold.remainingMs, holdBefore);
+
+  // Host reconnects -> play resumes and hold finishes cleanly
+  g.h.setConnected('p1', true, g.getNow());
+  assert.equal(g.h.isHostPaused(), false);
+  g.advance(1500);
+  const fin = g.cmd('p1', 'finishMirrorBanish', { channelId: hold.channelId });
+  assert.equal(fin.ok, true);
+  assert.equal(fin.outcome, 'CERBERUS_BANISHED');
+  assert.equal(g.h.getPhase(), 'COMPLETE');
+});
+
+// ---------------------------------------------------------------- 12. Safety A2: allStop + stale generation + host-only resume
+test('Safety A2: single allStop, stale stopGeneration rejection, and host-only resume', () => {
+  const g = fastForwardToR3({ seed: 61, players: ['p1', 'p2'] });
+  parkCerberusAt(g.h, 'mouth');
+  g.walkTo('p1', C.TRIBUTE_NODE);
+  g.walkTo('p2', C.TRIBUTE_NODE);
+
+  const h1 = g.cmd('p1', 'beginCerberusTribute', { itemId: 'obol-01' });
+  assert.equal(h1.ok, true);
+
+  // Guest triggers allStop
+  const gen0 = g.h.getStopGeneration();
+  const stopRes = g.cmd('p2', 'allStop');
+  assert.equal(stopRes.ok, true);
+  assert.equal(g.h.getPhase(), 'STOPPED');
+  assert.equal(g.h.getStopGeneration(), gen0 + 1);
+  assert.equal(g.h.getSnapshot('p1').you.hold, null, 'allStop cancels holds');
+
+  // Stale generation command rejected
+  const stale = g.h.dispatch('p1', { type: 'move', toNodeId: 'spine', commandId: 'stale-1', stopGeneration: gen0 }, g.getNow());
+  assert.equal(stale.error.code, 'STALE_GENERATION');
+
+  // Gameplay command while stopped rejected
+  assert.equal(g.cmd('p1', 'move', { toNodeId: 'spine' }).error.code, 'STOPPED');
+
+  // Guest cannot resume; host can resume
+  assert.equal(g.cmd('p2', 'resume').error.code, 'NOT_HOST');
+  assert.equal(g.cmd('p1', 'resume').ok, true);
+  assert.equal(g.h.getPhase(), 'R3');
+
+  // forceAllStop also works
+  assert.equal(g.h.forceAllStop('server', g.getNow()).ok, true);
+  assert.equal(g.h.getPhase(), 'STOPPED');
+});
+
+// ---------------------------------------------------------------- 13. Safety A2: 2500ms tracking-loss anti-cheat delay & allowlist
+test('Safety A2: 2500ms tracking-loss anti-cheat delay blocks actions, allows damage before 2500ms, grants immunity at 2500ms', () => {
+  const g = fastForwardToR3({ seed: 67, players: ['p1', 'p2'] });
+  g.walkTo('p1', 'spine');
+  g.walkTo('p2', 'corner-a');
+
+  // Start Mark Dash targeting p1 (1500ms telegraph)
+  parkCerberusAt(g.h, 'mouth', { delayMarkDashMs: 100 });
+  g.advance(100);
+  assert.ok(g.h.getSnapshot('p1').haunt.attacks.some((a) => a.kind === 'cerberus-mark-dash' && a.targetId === 'p1'));
+
+  // p1 loses AR tracking immediately -> actions blocked, but immunity NOT active yet (delay = 2500ms)
+  const lost = g.cmd('p1', 'trackingState', { state: 'lost' });
+  assert.equal(lost.ok, true);
+  assert.equal(lost.trackingImmune, false);
+  assert.equal(g.cmd('p1', 'move', { toNodeId: 'hall-fork' }).error.code, 'TRACKING_LOST');
+  assert.equal(g.cmd('p1', 'sidestep').error.code, 'TRACKING_LOST');
+  assert.equal(g.cmd('p1', 'cancel').ok, true);
+
+  // Mark Dash hits at +1500ms (< 2500ms anti-cheat delay) -> STILL deals 15 HP and +1 markTag!
+  g.advance(C.ATTACK_CONFIG.MARK_DASH_TELEGRAPH_MS);
+  assert.equal(g.h.getSnapshot('p1').you.hp, C.PLAYER_HP - C.MARK_DASH_DAMAGE);
+  assert.equal(g.h.getSnapshot('p1').haunt.cerberus.markTags, 1);
+  assert.equal(g.h.getSnapshot('p1').you.trackingImmune, false);
+
+  // Advance remaining 1000ms to reach exact 2500ms -> trackingImmune activates!
+  g.advance(C.TRACKING_IMMUNITY_DELAY_MS - C.ATTACK_CONFIG.MARK_DASH_TELEGRAPH_MS);
+  assert.equal(g.h.getSnapshot('p1').you.trackingImmune, true);
+
+  // Recover tracking -> immunity cleared, actions work again
+  const rec = g.h.setTrackingState('p1', 'tracking', g.getNow());
+  assert.equal(rec.ok, true);
+  assert.equal(rec.trackingImmune, false);
+  assert.equal(g.cmd('p1', 'speakTrueName').ok, true);
+});
+
+// ---------------------------------------------------------------- 14. Revive, cancelRevive & party wipe failure
+test('revive + cancelRevive restore downed player to 50 HP, and wiping all players fails with PARTY_WIPED', () => {
+  const g = fastForwardToR3({ seed: 71, players: ['p1', 'p2'] });
+  parkCerberusAt(g.h, 'mouth');
+  g.walkTo('p1', 'hall-fork');
+  g.walkTo('p2', 'hall-fork');
+
+  // Down p2 via checkpoint tweak to simulate lethal hit
+  const cp = g.h.checkpoint();
+  const p2cp = cp.players.find((p) => p.id === 'p2');
+  p2cp.hp = 0;
+  p2cp.downed = true;
+  p2cp.downedBy = 'cerberus-melee';
+  g.h.restore(cp);
+
+  assert.equal(g.cmd('p2', 'move', { toNodeId: 'hall' }).error.code, 'PLAYER_DOWNED');
+
+  // Start revive then cancelRevive
+  const r1 = g.cmd('p1', 'revive', { targetId: 'p2' });
+  assert.equal(r1.ok, true);
+  assert.equal(g.h.getSnapshot('p1').haunt.revives.length, 1);
+  const c1 = g.cmd('p1', 'cancelRevive');
+  assert.equal(c1.ok, true);
+  assert.equal(c1.targetId, 'p2');
+  assert.equal(g.h.getSnapshot('p1').haunt.revives.length, 0);
+  assert.equal(g.cmd('p1', 'cancelRevive').error.code, 'NO_ACTIVE_REVIVE');
+
+  // Complete revive after REVIVE_MS (3000ms) -> p2 up at 50 HP
+  assert.equal(g.cmd('p1', 'revive', { targetId: 'p2' }).ok, true);
+  g.advance(C.REVIVE_MS);
+  const snap = g.h.getSnapshot('p2');
+  assert.equal(snap.you.downed, false);
+  assert.equal(snap.you.hp, C.REVIVE_HP);
+
+  // Solo wipe -> FAILED PARTY_WIPED
+  const solo = fastForwardToR3({ seed: 72, players: ['p1'] });
+  solo.walkTo('p1', 'spine');
+  const scp = solo.h.checkpoint();
+  scp.players[0].hp = 10;
+  solo.h.restore(scp);
+  parkCerberusAt(solo.h, 'mouth', { delayMarkDashMs: 50 });
+  solo.advance(50 + C.ATTACK_CONFIG.MARK_DASH_TELEGRAPH_MS);
+  assert.equal(solo.h.getPhase(), 'FAILED');
+  assert.equal(solo.h.getSnapshot('p1').haunt.cerberus.outcome, 'PARTY_WIPED');
+});
+
+// ---------------------------------------------------------------- 15. expireSeat returns items to floor & promotes host
+test('expireSeat returns carried obols and obsidian-mirror to floor and promotes remaining player to host', () => {
+  const g = fastForwardToR3({ seed: 73, players: ['p1', 'p2'] });
+  parkCerberusAt(g.h, 'mouth');
+  g.walkTo('p1', 'spine');
+  g.walkTo('p2', 'spine');
+
+  // Disconnect host p1 (carrying obsidian-mirror & obol-01)
+  g.h.setConnected('p1', false, g.getNow());
+  assert.equal(g.h.isHostPaused(), true);
+
+  const exp = g.h.expireSeat('p1', g.getNow());
+  assert.equal(exp.ok, true);
+  assert.equal(exp.expired, true);
+  assert.equal(exp.promotedHost, 'p2');
+  assert.equal(exp.hostResumed, true);
+  assert.equal(g.h.getHost(), 'p2');
+  assert.equal(g.h.isHostPaused(), false);
+
+  // Carried items returned to floor at spine so p2 can pick them up without soft-lock
+  const snap = g.h.getSnapshot('p2');
+  const mirror = snap.items.find((i) => i.id === 'obsidian-mirror');
+  const obol1 = snap.items.find((i) => i.id === 'obol-01');
+  assert.equal(mirror.state, 'STAGED');
+  assert.equal(mirror.nodeId, 'spine');
+  assert.equal(obol1.state, 'STAGED');
+  assert.equal(obol1.nodeId, 'spine');
+
+  assert.equal(g.cmd('p2', 'pickupItem', { itemId: 'obsidian-mirror' }).ok, true);
+  assert.equal(g.cmd('p2', 'pickupItem', { itemId: 'obol-01' }).ok, true);
+});
+
+// ---------------------------------------------------------------- 16. Idempotency, dropItem, cancel, setPositions, reset
+test('commandId idempotency, dropItem hold cancellation, cancel, setPositions, and reset', () => {
+  const g = fastForwardToR3({ seed: 79, players: ['p1'] });
+  parkCerberusAt(g.h, 'mouth');
+  g.walkTo('p1', 'spine');
+
+  // Idempotent commandId replay does not double-hit Cerberus
+  const c1 = g.h.dispatch('p1', { type: 'hitCerberus', amount: 25, commandId: 'dup-hit', stopGeneration: g.h.getStopGeneration() }, g.getNow());
+  const c2 = g.h.dispatch('p1', { type: 'hitCerberus', amount: 25, commandId: 'dup-hit', stopGeneration: g.h.getStopGeneration() }, g.getNow());
+  assert.equal(c1.ok, true);
+  assert.equal(c2.ok, true);
+  assert.equal(c2.replayed, true);
+  assert.equal(g.h.getSnapshot('p1').haunt.cerberus.hp, C.BOSS_HP_SOLO - 25);
+
+  // dropItem cancels active hold using that item
+  g.walkTo('p1', C.TRIBUTE_NODE);
+  const startH = g.cmd('p1', 'beginCerberusTribute', { itemId: 'obol-01' });
+  assert.equal(startH.ok, true);
+  assert.equal(g.cmd('p1', 'dropItem', { itemId: 'obol-01' }).ok, true);
+  assert.equal(g.h.getSnapshot('p1').you.hold, null);
+  assert.equal(g.cmd('p1', 'pickupItem', { itemId: 'obol-01' }).ok, true);
+
+  // cancel cancels active hold
+  const startH2 = g.cmd('p1', 'beginCerberusTribute', { itemId: 'obol-01' });
+  assert.equal(startH2.ok, true);
+  const canc = g.cmd('p1', 'cancel', { channelId: startH2.channelId });
+  assert.equal(canc.ok, true);
+  assert.equal(canc.cancelled, true);
+  assert.equal(g.h.getSnapshot('p1').you.hold, null);
+
+  // setPositions & reset
+  g.h.setPositions({ hall: { x: 1, y: 2 } });
+  assert.equal(g.h.checkpoint().opts.positions.hall.x, 1);
+  g.h.reset();
+  assert.equal(g.h.getPhase(), 'LOBBY');
+  assert.equal(g.h.getHost(), null);
+});
+
+// ---------------------------------------------------------------- 17. Seeded determinism
+test('seeded determinism: identical runs produce bit-for-bit identical final snapshots and logs', () => {
+  const runA = playMultiplayerGateWin('minotaur-room-a', 12345);
+  const runB = playMultiplayerGateWin('minotaur-room-a', 12345);
+  assert.equal(hash(runA.h.getSnapshot('p1')), hash(runB.h.getSnapshot('p1')));
+  assert.equal(hash(runA.h.getLog()), hash(runB.h.getLog()));
+  assert.equal(runA.h.getRecentLog(5).length, 5);
+});
+
+// ---------------------------------------------------------------- 18. Mid-gate checkpoint / restore
+test('mid-gate checkpoint/restore preserves all state and completes Gate Pass seamlessly', () => {
+  const g = fastForwardToR3({ seed: 89, players: ['p1', 'p2'] });
+  parkCerberusAt(g.h, 'mouth');
+  g.walkTo('p1', C.TRIBUTE_NODE);
+  g.walkTo('p2', C.TRIBUTE_NODE);
+
+  deliverTributeHold(g, 'p1', 'obol-01');
+  deliverTributeHold(g, 'p2', 'obol-02');
+  deliverTributeHold(g, 'p2', 'obol-03');
+
+  const gate = g.cmd('p1', 'beginGatePass');
+  assert.equal(gate.ok, true);
+  g.advance(1000);
+
+  // Checkpoint mid-gate hold
+  const cp = g.h.checkpoint();
+  const snapBefore = g.h.getSnapshot('p1');
+
+  // Restore into a fresh haunt instance
+  const h2 = C.createCerberusHaunt({ roomId: 'minotaur-room-a', seed: 999, checkpoint: cp });
+  assert.deepEqual(h2.getSnapshot('p1'), snapBefore);
+  assert.equal(h2.getSnapshot('p1').you.hold.kind, 'cerberus-gate');
+  assert.equal(h2.getSnapshot('p1').you.hold.remainingMs, 1000);
+
+  // Advance remaining 1000ms and finish Gate Pass on restored instance
+  const tFin = g.getNow() + 1000;
+  h2.advanceTo(tFin);
+  const fin = h2.dispatch('p1', {
+    type: 'finishGatePass',
+    channelId: gate.channelId,
+    commandId: 'restored-finish-gate',
+    stopGeneration: h2.getStopGeneration(),
+  }, tFin);
+  assert.equal(fin.ok, true);
+  assert.equal(fin.outcome, 'CERBERUS_GATE_PASSED');
+  assert.equal(h2.getPhase(), 'COMPLETE');
+  assert.equal(h2.getSnapshot('p1').haunt.cerberus.outcome, 'CERBERUS_GATE_PASSED');
+});
