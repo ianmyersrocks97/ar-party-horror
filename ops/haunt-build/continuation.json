@@ -206,6 +206,35 @@
       "verificationState": "CPU_STATIC_VERIFIED_CLAUDE_OPUS_PASS_UNITY_HUB_LICENSE_GATED"
     }
   },
+  "wave8Baseline20261219": {
+    "date": "2026-12-19",
+    "trackA": {
+      "workspace": "C:/AR-Party-Horror",
+      "branch": "track-a/unified-lan-v2",
+      "wave8Commits": [
+        {
+          "commit": "dc657de",
+          "scope": "Talos strikeAnkle suppressed wrench guard & EMP host-pause freeze test (17/17 PASS, Claude Opus PASS)"
+        },
+        {
+          "commit": "3aa9f7a",
+          "scope": "4-haunt host engine selector (minotaur|dracula|queen|talos), null non-Minotaur tributes, pruned log keys & Talos boss telemetry (10/10 PASS, Claude Opus PASS)"
+        },
+        {
+          "commit": "6dc8950",
+          "scope": "Desktop Operator Console v6 4-haunt LOBBY switcher & Talos Defuse/Ankle/T-glyph 2D SVG map overlay (9/9 PASS, Claude Opus PASS)"
+        }
+      ],
+      "verificationState": "CPU_VERIFIED_WAVE8_CLAUDE_OPUS_PASS"
+    },
+    "trackB": {
+      "workspace": "C:/haunt-work/native-urp",
+      "branch": "native/urp-markerless-v2",
+      "headCommit": "aec84fd",
+      "scope": "4-haunt MinotaurClient Talos commands, BreatherShopController Talos y:0.44..0.86 anchor, TalosDefuseArPresenter (y:0.33..0.42 HUD, teammate-hold aware 5s defuse hold + HoldAck, EMP/Ankle/Wrench, transparent Defuse/Ankle rings, 16-slot Drone recycling), HauntP3Bootstrap wiring, and TalosDefuseArTests",
+      "verificationState": "CPU_STATIC_VERIFIED_CLAUDE_OPUS_PASS_UNITY_HUB_LICENSE_GATED"
+    }
+  },
   "objectiveStatus": "IN_PROGRESS",
   "scheduler": {
     "provider": "T3 application scheduler",
@@ -250,7 +279,7 @@
     "Other historical source blockers require per-ID fresh reconciliation; see historicalSourceBlockers20261122. No blanket all-remaining-blocked claim."
   ],
   "safety": "Preserve unrelated dirty host/phone/mapper/reconstruction files. No git add -A. Reconcile lease owner/task identity before recovery; do not cancel productive workers or unknown processes. Stop this scheduler when no independent eligible work remains and every remaining ID has a precise escalated blocker.",
-  "updatedAt": "2026-12-19T08:25:00Z",
+  "updatedAt": "2026-12-19T08:40:00Z",
   "queue": {
     "schema": "haunt-promotion/2",
     "migrationBackup": "ops/haunt-build/queue-before-v2-20261122T012753Z.sqlite3",

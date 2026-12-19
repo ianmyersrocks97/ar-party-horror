@@ -26,13 +26,13 @@ title: Roadmap
 - [x] 27 source-grounded finale scenarios playable as Content Lab slices
 - [x] Second full multi-round authoritative haunt (`dracula-haunt.js`, H6-01 Mirror Banish) wired end-to-end across Unified LAN host (`switch-haunt`), Desktop Console v4 2D SVG overlay, and Track B Unity `DraculaMirrorArPresenter`
 - [x] Third full multi-round authoritative haunt (`queen-haunt.js`, H3-01 The Queen: Vent Seal) wired end-to-end across Unified LAN host (`switch-haunt`), Desktop Console v5 2D SVG overlay, and Track B Unity `QueenVentSealArPresenter`
-- [x] Fourth full multi-round authoritative haunt (`talos-haunt.js`, H10-01 Talos Defuse) built and CPU-verified
-- [ ] Wire Talos (`talos`) into Unified LAN host, Desktop Console, and Track B Unity AR presenter
+- [x] Fourth full multi-round authoritative haunt (`talos-haunt.js`, H10-01 Talos Defuse) wired end-to-end across Unified LAN host (`switch-haunt`), Desktop Console v6 2D SVG overlay, and Track B Unity `TalosDefuseArPresenter`
+- [ ] Physical playtest tuning and additional source-locked multi-round haunts once owner locks remaining design clauses
 
 ## Engineering
 
 - [x] Inspection generator
-- [x] Re-record test evidence for Wave 7 (`minotaur-core` and `content-runtime`) locally
+- [x] Re-record test evidence for Wave 8 (`minotaur-core` and `content-runtime`) locally
 - [ ] Publish updated inspection content to mominc.online after owner approval
 - [ ] Private source access for authorized reviewers
 - [ ] Automatic regeneration on each integration commit
