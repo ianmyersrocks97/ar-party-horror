@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -9,40 +10,129 @@ from types import SimpleNamespace
 import numpy as np
 from PIL import Image
 from room_cameras import load_source
+from room_landmarks import EXCLUDED_LOCALIZATION_LABELS, FLORENCE2_LABEL_TO_KIND
+
+COMMERCIAL_SEMANTIC_BACKEND = 'florence2-mit'
+_FLORENCE2_PROMPTS = ('door', 'light fixture', 'window', 'mirror', 'table', 'vent', 'person')
+_FLORENCE2_ID2LABEL = {
+    0: 'background',
+    1: 'door',
+    2: 'light_fixture',
+    3: 'window',
+    4: 'mirror',
+    5: 'surface',
+    6: 'person',
+}
+_FLORENCE2_KIND2ID = {name: cid for cid, name in _FLORENCE2_ID2LABEL.items()}
 
 
-def segment_images(scene_dir):
+def _run_florence2_local(image, prompts, checkpoint):
     import torch
-    from transformers import AutoImageProcessor, SegformerForSemanticSegmentation
-    checkpoint = 'C:/Users/ianmy/.cache/haunt/segformer-b0-ade20k'
-    processor = AutoImageProcessor.from_pretrained(checkpoint, local_files_only=True, use_fast=False)
-    model = SegformerForSemanticSegmentation.from_pretrained(checkpoint, local_files_only=True).eval().to('cuda')
+    from transformers import AutoModelForCausalLM, AutoProcessor
+    processor = AutoProcessor.from_pretrained(checkpoint, local_files_only=True, trust_remote_code=False)
+    model = AutoModelForCausalLM.from_pretrained(checkpoint, local_files_only=True, trust_remote_code=False).eval()
+    task = '<OPEN_VOCABULARY_DETECTION>'
+    text = task + ' . '.join(prompts)
+    inputs = processor(text=text, images=image, return_tensors='pt')
+    with torch.inference_mode():
+        generated = model.generate(**inputs, max_new_tokens=256)
+    decoded = processor.batch_decode(generated, skip_special_tokens=False)[0]
+    parsed = processor.post_process_generation(decoded, task=task, image_size=(image.width, image.height))
+    ovd = parsed.get(task, {})
+    boxes = ovd.get('bboxes', [])
+    labels = ovd.get('bboxes_labels', [])
+    return [{'label': label, 'box': box, 'score': 0.8} for label, box in zip(labels, boxes)]
+
+
+def segment_images(scene_dir, backend=COMMERCIAL_SEMANTIC_BACKEND, allow_noncommercial=False, model_runner=None):
+    scene_dir = Path(scene_dir)
+    if backend == 'segformer-b0-ade20k':
+        if not allow_noncommercial:
+            raise PermissionError(
+                'segformer-b0-ade20k is restricted by NVIDIA/ADE20K non-commercial terms; use florence2-mit.'
+            )
+        import torch
+        from transformers import AutoImageProcessor, SegformerForSemanticSegmentation
+        checkpoint = 'C:/Users/ianmy/.cache/haunt/segformer-b0-ade20k'
+        processor = AutoImageProcessor.from_pretrained(checkpoint, local_files_only=True, use_fast=False)
+        model = SegformerForSemanticSegmentation.from_pretrained(checkpoint, local_files_only=True).eval().to('cuda')
+        target = scene_dir / 'semantics'
+        target.mkdir(exist_ok=True)
+        (target / 'labels.json').write_text(json.dumps(model.config.id2label, indent=2))
+        images = sorted((scene_dir / 'images').glob('*.jpg'))
+        totals = np.zeros(model.config.num_labels, dtype=np.int64)
+        for index, path in enumerate(images):
+            mask_path = target / (path.stem + '.png')
+            feature_path = target / (path.stem + '.npz')
+            if mask_path.exists() and feature_path.exists():
+                mask = np.asarray(Image.open(mask_path))
+            else:
+                image = Image.open(path).convert('RGB')
+                inputs = processor(images=image, return_tensors='pt').to('cuda')
+                with torch.inference_mode():
+                    result = model(**inputs, output_hidden_states=True)
+                    logits = torch.nn.functional.interpolate(result.logits, size=(image.height, image.width), mode='bilinear', align_corners=False)
+                    mask = logits.argmax(dim=1)[0].cpu().numpy().astype(np.uint8)
+                    features = result.hidden_states[-1][0].float().cpu().numpy().astype(np.float16)
+                Image.fromarray(mask).save(mask_path)
+                np.savez_compressed(feature_path, features=features)
+            totals += np.bincount(mask.ravel(), minlength=model.config.num_labels)
+            if index % 10 == 0:
+                print(json.dumps({'stage': 'semantic_segmentation', 'completed': index + 1, 'total': len(images)}), flush=True)
+        summary = {model.config.id2label[i]: int(n) for i, n in enumerate(totals) if n}
+        (target / 'summary.json').write_text(json.dumps({'backend': backend, 'frames': len(images), 'pixelsByLabel': summary}, indent=2))
+        print(json.dumps({'stage': 'semantic_masks_ready', 'frames': len(images), 'dominantLabels': sorted(summary, key=summary.get, reverse=True)[:10]}), flush=True)
+        return
+
+    if backend != COMMERCIAL_SEMANTIC_BACKEND:
+        raise ValueError(f'Unknown semantic backend: {backend!r}')
+
+    if model_runner is None:
+        checkpoint = os.environ.get('HAUNT_FLORENCE2_CHECKPOINT', '').strip()
+        if not checkpoint or not Path(checkpoint).exists():
+            raise RuntimeError(
+                'Florence-2 (MIT) checkpoint is not configured. Set HAUNT_FLORENCE2_CHECKPOINT '
+                'to a local model directory or pass model_runner= for CPU tests; weights are never auto-downloaded.'
+            )
+        model_runner = lambda img, prompts: _run_florence2_local(img, prompts, checkpoint)
+
     target = scene_dir / 'semantics'
     target.mkdir(exist_ok=True)
-    (target / 'labels.json').write_text(json.dumps(model.config.id2label, indent=2))
-    images = sorted((scene_dir / 'images').glob('*.jpg'))
-    totals = np.zeros(model.config.num_labels, dtype=np.int64)
+    (target / 'labels.json').write_text(json.dumps({str(k): v for k, v in _FLORENCE2_ID2LABEL.items()}, indent=2))
+    images = sorted((scene_dir / 'images').glob('*.jpg')) + sorted((scene_dir / 'images').glob('*.png'))
+    totals = np.zeros(len(_FLORENCE2_ID2LABEL), dtype=np.int64)
     for index, path in enumerate(images):
-        mask_path = target / (path.stem + '.png')
-        feature_path = target / (path.stem + '.npz')
-        if mask_path.exists() and feature_path.exists():
-            mask = np.asarray(Image.open(mask_path))
-        else:
-            image = Image.open(path).convert('RGB')
-            inputs = processor(images=image, return_tensors='pt').to('cuda')
-            with torch.inference_mode():
-                result = model(**inputs, output_hidden_states=True)
-                logits = torch.nn.functional.interpolate(result.logits, size=(image.height, image.width), mode='bilinear', align_corners=False)
-                mask = logits.argmax(dim=1)[0].cpu().numpy().astype(np.uint8)
-                features = result.hidden_states[-1][0].float().cpu().numpy().astype(np.float16)
-            Image.fromarray(mask).save(mask_path)
-            np.savez_compressed(feature_path, features=features)
-        totals += np.bincount(mask.ravel(), minlength=model.config.num_labels)
+        image = Image.open(path).convert('RGB')
+        detections = model_runner(image, list(_FLORENCE2_PROMPTS)) or []
+        mask = np.zeros((image.height, image.width), dtype=np.uint8)
+        exclusions = []
+        for det in detections:
+            raw_label = str(det.get('label', '')).strip().lower()
+            box = det.get('box')
+            if not box or len(box) != 4:
+                continue
+            x1 = max(0, min(image.width, int(round(box[0]))))
+            y1 = max(0, min(image.height, int(round(box[1]))))
+            x2 = max(0, min(image.width, int(round(box[2]))))
+            y2 = max(0, min(image.height, int(round(box[3]))))
+            if x2 <= x1 or y2 <= y1:
+                continue
+            if raw_label in EXCLUDED_LOCALIZATION_LABELS:
+                exclusions.append([x1, y1, x2, y2])
+            if raw_label in ('person', 'human', 'reflection'):
+                mask[y1:y2, x1:x2] = _FLORENCE2_KIND2ID['person']
+            else:
+                kind = FLORENCE2_LABEL_TO_KIND.get(raw_label)
+                if kind in _FLORENCE2_KIND2ID:
+                    mask[y1:y2, x1:x2] = _FLORENCE2_KIND2ID[kind]
+        Image.fromarray(mask).save(target / (path.stem + '.png'))
+        (target / (path.stem + '.exclusions.json')).write_text(json.dumps({'boxes': exclusions}, indent=2))
+        totals += np.bincount(mask.ravel(), minlength=len(_FLORENCE2_ID2LABEL))
         if index % 10 == 0:
-            print(json.dumps({'stage': 'semantic_segmentation', 'completed': index + 1, 'total': len(images)}), flush=True)
-    summary = {model.config.id2label[i]: int(n) for i, n in enumerate(totals) if n}
-    (target / 'summary.json').write_text(json.dumps({'frames': len(images), 'pixelsByLabel': summary}, indent=2))
-    print(json.dumps({'stage': 'semantic_masks_ready', 'frames': len(images), 'dominantLabels': sorted(summary, key=summary.get, reverse=True)[:10]}), flush=True)
+            print(json.dumps({'stage': 'semantic_segmentation', 'backend': backend, 'completed': index + 1, 'total': len(images)}), flush=True)
+    summary = {_FLORENCE2_ID2LABEL[i]: int(n) for i, n in enumerate(totals) if n}
+    (target / 'summary.json').write_text(json.dumps({'backend': backend, 'frames': len(images), 'pixelsByLabel': summary}, indent=2))
+    print(json.dumps({'stage': 'semantic_masks_ready', 'backend': backend, 'frames': len(images), 'dominantLabels': sorted(summary, key=summary.get, reverse=True)[:10]}), flush=True)
 
 
 def connected_objects(xyz, classes, minimum_points):
@@ -115,9 +205,9 @@ def lift_objects(scene_dir, ply_path, repos=Path('D:/Repos')):
     classes = votes.argmax(1).astype(np.int16)
     consensus = np.divide(supports, seen, out=np.zeros(len(xyz)), where=seen > 0)
     classes[(supports < 2) | (consensus < 0.60)] = -1
-    # People and reflected people must never become editable static furniture.
+    # People, mirrors, and reflections must never become editable static furniture or localization targets.
     for class_id, name in labels.items():
-        if name == 'person':
+        if str(name).strip().lower() in EXCLUDED_LOCALIZATION_LABELS:
             classes[classes == class_id] = -1
     membership, groups = connected_objects(xyz, classes, max(100, len(xyz) // 2000))
     if len(groups) > 100:

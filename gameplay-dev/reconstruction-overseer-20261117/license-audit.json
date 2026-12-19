@@ -111,6 +111,69 @@
       "decision": "enabled-installed-baseline",
       "reason": "Existing local code and explicit Apache weight variant verified. Do not silently replace with a similarly named checkpoint. Existing DINOv2 source is used locally without downloading additional pretrained weights.",
       "sources": ["https://github.com/facebookresearch/map-anything/blob/3d10cf7a3016fc0f9bb13a071ee66c47b10be0d9/LICENSE", "https://huggingface.co/facebook/map-anything-apache/tree/00f9c245bbcb60522d1ed7f9e9d88462c6e3f38a"]
+    },
+    {
+      "repository": "verlab/accelerated_features",
+      "component": "XFeat",
+      "codeLicense": "Apache-2.0",
+      "decision": "approved-candidate-adapter-ready",
+      "reason": "Commercial-safe learned keypoint/descriptor extractor; adapter wired in reconstruction/localize_room.py without auto-downloading weights."
+    },
+    {
+      "repository": "Shiaoming/ALIKED",
+      "component": "ALIKED",
+      "codeLicense": "BSD-3-Clause",
+      "decision": "approved-candidate-adapter-ready",
+      "reason": "Commercial-safe learned keypoint/descriptor extractor; adapter wired in reconstruction/localize_room.py without auto-downloading weights."
+    },
+    {
+      "repository": "cvg/LightGlue",
+      "component": "LightGlue",
+      "codeLicense": "Apache-2.0",
+      "decision": "approved-candidate-adapter-ready",
+      "reason": "Commercial-safe local feature matcher paired with XFeat/ALIKED."
+    },
+    {
+      "repository": "microsoft/Florence-2-base",
+      "component": "Florence-2",
+      "codeLicense": "MIT",
+      "decision": "enabled-default-semantic-adapter",
+      "reason": "Replaces non-commercial segformer-b0-ade20k for open-vocabulary room landmark grounding (door, light fixture, window, mirror, table, vent, person)."
+    },
+    {
+      "repository": "isl-org/Open3D",
+      "component": "Open3D",
+      "codeLicense": "MIT",
+      "decision": "approved-optional-geometry-backend",
+      "reason": "Optional RANSAC plane segmentation backend in reconstruction/room_landmarks.py (deterministic NumPy RANSAC default when not installed)."
+    },
+    {
+      "repository": "nvidia/segformer-b0-finetuned-ade-512-512",
+      "component": "SegFormer-B0 ADE20K",
+      "codeLicense": "NVIDIA Source / ADE20K non-commercial restriction",
+      "decision": "disabled-noncommercial",
+      "reason": "Disabled by default in reconstruction/room_objects.py; raises PermissionError unless explicitly overridden for historical non-commercial inspection."
+    },
+    {
+      "repository": "magicleap/SuperPointPretrainedNetwork",
+      "component": "SuperPoint",
+      "codeLicense": "Non-commercial research license",
+      "decision": "skip-restricted",
+      "reason": "Blocked by commercial license guard in reconstruction/localize_room.py."
+    },
+    {
+      "repository": "UZ-SLAMLab/ORB_SLAM3",
+      "component": "ORB-SLAM3",
+      "codeLicense": "GPL-3.0",
+      "decision": "skip-restricted",
+      "reason": "Copyleft GPL-3.0 incompatible with commercial distribution; blocked in reconstruction/localize_room.py."
+    },
+    {
+      "repository": "AILab-CVC/YOLO-World",
+      "component": "YOLO-World",
+      "codeLicense": "GPL-3.0",
+      "decision": "skip-restricted",
+      "reason": "Copyleft GPL-3.0 incompatible with commercial distribution; blocked in reconstruction/localize_room.py."
     }
   ]
 }

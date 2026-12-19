@@ -16,6 +16,125 @@ import numpy as np
 import trimesh
 from scipy.spatial import cKDTree
 
+COMMERCIAL_BACKENDS = frozenset({'opencv-sift', 'xfeat-lightglue', 'aliked-lightglue'})
+RESTRICTED_BACKENDS = frozenset({'superpoint', 'superglue', 'mast3r', 'slam3r', 'orb-slam3', 'yolo-world'})
+_VALID_ROTATIONS = (0, 90, 180, 270)
+
+
+def normalize_frame_rotation(image, intrinsic, rotation_degrees=0):
+    """Rotate image clockwise by 0/90/180/270 degrees into upright orientation and update K."""
+    if rotation_degrees not in _VALID_ROTATIONS:
+        raise ValueError(f'Unsupported rotation_degrees: {rotation_degrees!r}')
+    k = np.array(intrinsic, dtype=np.float64).reshape(3, 3)
+    h, w = image.shape[:2]
+    fx, fy, cx, cy = k[0, 0], k[1, 1], k[0, 2], k[1, 2]
+    if rotation_degrees == 0:
+        return image, k
+    if rotation_degrees == 90:
+        rotated = cv2.rotate(image, cv2.ROTATE_90_CLOCKWISE)
+        k_out = np.array([[fy, 0.0, (h - 1) - cy], [0.0, fx, cx], [0.0, 0.0, 1.0]], dtype=np.float64)
+        return rotated, k_out
+    if rotation_degrees == 180:
+        rotated = cv2.rotate(image, cv2.ROTATE_180)
+        k_out = np.array([[fx, 0.0, (w - 1) - cx], [0.0, fy, (h - 1) - cy], [0.0, 0.0, 1.0]], dtype=np.float64)
+        return rotated, k_out
+    rotated = cv2.rotate(image, cv2.ROTATE_90_COUNTERCLOCKWISE)
+    k_out = np.array([[fy, 0.0, cy], [0.0, fx, (w - 1) - cx], [0.0, 0.0, 1.0]], dtype=np.float64)
+    return rotated, k_out
+
+
+def _rotation_matrix_for_degrees(rotation_degrees):
+    if rotation_degrees == 0:
+        return np.eye(3, dtype=np.float64)
+    if rotation_degrees == 90:
+        return np.array([[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+    if rotation_degrees == 180:
+        return np.array([[-1.0, 0.0, 0.0], [0.0, -1.0, 0.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+    if rotation_degrees == 270:
+        return np.array([[0.0, 1.0, 0.0], [-1.0, 0.0, 0.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+    raise ValueError(f'Unsupported rotation_degrees: {rotation_degrees!r}')
+
+
+def unrotate_camera_to_world(camera_to_world, rotation_degrees=0):
+    """Map an upright cameraToWorld 4x4 back to original sensor orientation (det=+1)."""
+    mat = np.array(camera_to_world, dtype=np.float64).reshape(4, 4)
+    r_u = _rotation_matrix_for_degrees(rotation_degrees)
+    out = np.eye(4, dtype=np.float64)
+    out[:3, :3] = mat[:3, :3] @ r_u
+    out[:3, 3] = mat[:3, 3]
+    return out
+
+
+def _points_outside_boxes(points_xy, boxes):
+    if not boxes or len(points_xy) == 0:
+        return np.ones(len(points_xy), dtype=bool)
+    keep = np.ones(len(points_xy), dtype=bool)
+    for box in boxes:
+        if len(box) != 4:
+            continue
+        x1, y1, x2, y2 = box
+        inside = (points_xy[:, 0] >= x1) & (points_xy[:, 0] <= x2) & (points_xy[:, 1] >= y1) & (points_xy[:, 1] <= y2)
+        keep &= ~inside
+    return keep
+
+
+def _load_exclusion_boxes(scene, image_stem, factor, exclusion_masks):
+    boxes = []
+    if exclusion_masks and image_stem in exclusion_masks:
+        boxes = exclusion_masks[image_stem]
+    else:
+        excl_file = scene / 'semantics' / f'{image_stem}.exclusions.json'
+        if excl_file.is_file():
+            payload = json.loads(excl_file.read_text())
+            boxes = payload.get('boxes', []) if isinstance(payload, dict) else []
+    if factor == 1.0:
+        return boxes
+    return [[float(v) * factor for v in box] for box in boxes if len(box) == 4]
+
+
+def create_feature_backend(backend='opencv-sift', extractor=None, matcher=None):
+    """Create a commercial-safe feature extraction backend; blocks restricted models."""
+    key = str(backend).strip().lower()
+    if key in RESTRICTED_BACKENDS:
+        raise PermissionError(
+            f'Relocalization backend {backend!r} is blocked by commercial license policy; '
+            f'use one of {sorted(COMMERCIAL_BACKENDS)}.'
+        )
+    if key not in COMMERCIAL_BACKENDS:
+        raise ValueError(f'Unknown relocalization backend: {backend!r}')
+    if key == 'opencv-sift':
+        sift = cv2.SIFT_create(nfeatures=1600, contrastThreshold=.025)
+
+        def _sift_detect(image):
+            keys, desc = sift.detectAndCompute(image, None)
+            if desc is None or len(keys) == 0:
+                return np.zeros((0, 2), dtype=np.float32), None
+            return np.array([kp.pt for kp in keys], dtype=np.float32), desc.astype(np.float32)
+
+        return {'name': 'opencv-sift', 'method': 'opencv-sift-pnp', 'detect': _sift_detect, 'match': matcher}
+
+    if extractor is None:
+        if key == 'xfeat-lightglue':
+            try:
+                import torch  # noqa: F401
+                import accelerated_features  # noqa: F401
+            except ImportError as exc:
+                raise ImportError(
+                    'xfeat-lightglue requires local Apache-2.0 XFeat/LightGlue packages (never auto-downloaded); '
+                    'pass extractor= for CPU adapter tests.'
+                ) from exc
+        else:
+            try:
+                import lightglue  # noqa: F401
+            except ImportError as exc:
+                raise ImportError(
+                    'aliked-lightglue requires local BSD-3/Apache-2.0 ALIKED/LightGlue packages (never auto-downloaded); '
+                    'pass extractor= for CPU adapter tests.'
+                ) from exc
+    method = 'xfeat-lightglue-pnp' if key == 'xfeat-lightglue' else 'aliked-lightglue-pnp'
+    return {'name': key, 'method': method, 'detect': extractor, 'match': matcher}
+
+
 def frame_id(scene):
     manifest = json.loads((scene / 'room/scene-index.json').read_text())
     identity = manifest.get('frameId', manifest.get('sourcePlySha256', ''))
@@ -31,9 +150,10 @@ def inside_file(root, relative):
     return file
 
 
-def build_index(scene, destination, exclude=()):
+def build_index(scene, destination, exclude=(), backend='opencv-sift', feature_backend=None, exclusion_masks=None):
     scene = scene.resolve()
     identity = frame_id(scene)
+    fb = feature_backend if feature_backend is not None else create_feature_backend(backend)
     mesh = trimesh.load(scene / 'scene.glb', force='scene').to_geometry()
     # The native mesh retains the jointly recovered dense room geometry. Reuse
     # its documented worldToGlb transform rather than guessing per-view depths.
@@ -45,8 +165,8 @@ def build_index(scene, destination, exclude=()):
     if len(world) < 100 or not np.isfinite(world).all():
         raise ValueError('Room has insufficient finite localization geometry.')
     views = cameras['views']
-    sift = cv2.SIFT_create(nfeatures=1600, contrastThreshold=.025)
     descriptors, positions, references, names = [], [], [], []
+    excluded_keypoints = 0
     for view in views:
         name = view['name']
         if name in exclude:
@@ -78,10 +198,18 @@ def build_index(scene, destination, exclude=()):
         order = np.argsort(camera[ids, 2])
         _, nearest = np.unique(cell_ids[order], return_index=True)
         ids = ids[order[nearest]]
-        keys, desc = sift.detectAndCompute(image, None)
-        if desc is None or len(keys) < 20:
+        pts_xy, desc = fb['detect'](image)
+        if desc is None or len(pts_xy) < 20:
             continue
-        distance, index = cKDTree(pixels[ids]).query(np.array([k.pt for k in keys]))
+        pts_xy = np.asarray(pts_xy, dtype=np.float64)
+        boxes = _load_exclusion_boxes(scene, Path(name).stem, factor, exclusion_masks)
+        mask = _points_outside_boxes(pts_xy, boxes)
+        excluded_keypoints += int((~mask).sum())
+        pts_xy = pts_xy[mask]
+        desc = np.asarray(desc, dtype=np.float32)[mask]
+        if len(pts_xy) < 20:
+            continue
+        distance, index = cKDTree(pixels[ids]).query(pts_xy)
         valid = distance <= 1.5
         if valid.sum() < 20:
             continue
@@ -91,9 +219,10 @@ def build_index(scene, destination, exclude=()):
         names.append(name)
     if len(names) < 3:
         raise ValueError('Too few supported keyframes to build a visual localizer.')
-    metadata = {'version': 1, 'frameId': identity, 'method': 'opencv-sift-pnp',
+    metadata = {'version': 1, 'frameId': identity, 'method': fb['method'], 'backend': fb['name'],
                 'geometry': 'estimated', 'references': names,
                 'descriptorCount': sum(len(d) for d in descriptors),
+                'excludedKeypoints': excluded_keypoints,
                 'maxLiftingDistancePixels': 1.5, 'physicalPhoneQualified': False}
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary = destination.with_name(destination.name + '.tmp')
@@ -252,11 +381,21 @@ class RoomLocalizer:
         encoded = message['jpegBase64']
         if not isinstance(encoded, str) or len(encoded) > 1400000:
             raise ValueError('Camera frame exceeds the limit.')
+        rotation_degrees = message.get('rotationDegrees', 0)
+        if isinstance(rotation_degrees, bool) or rotation_degrees not in _VALID_ROTATIONS:
+            raise ValueError('Invalid rotationDegrees.')
         jpeg = base64.b64decode(encoded, validate=True)
         image = cv2.imdecode(np.frombuffer(jpeg, np.uint8), cv2.IMREAD_GRAYSCALE)
         if image is None or image.shape != (height, width):
             raise ValueError('JPEG and camera dimensions differ.')
-        return self.locate(image, message['intrinsics'])
+        upright, k_upright = normalize_frame_rotation(image, message['intrinsics'], rotation_degrees)
+        result = self.locate(upright, k_upright)
+        if result.get('localized') and rotation_degrees != 0 and 'worldFromCamera' in result:
+            result['worldFromCamera'] = unrotate_camera_to_world(
+                result['worldFromCamera'], rotation_degrees
+            ).reshape(-1).tolist()
+            result['rotationDegrees'] = rotation_degrees
+        return result
 
 
 def main():
