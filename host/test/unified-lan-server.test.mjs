@@ -1217,10 +1217,12 @@ test('Wave 6 W6-A: multi-haunt (minotaur + dracula) LOBBY switcher, Dracula Sock
   const initStatus = await getStatus();
   assert.equal(srv.unified.getHauntType(), 'minotaur');
   assert.equal(initStatus.hauntType, 'minotaur');
-  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen']);
+  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos']);
   assert.equal(initStatus.scenarioId, 'minotaur');
+  assert.deepEqual(initStatus.tributes, { delivered: 0, target: 10, remaining: 10 });
   assert.equal(initStatus.wards, null);
   assert.equal(initStatus.mirror, null);
+  assert.equal(initStatus.boss, null);
 
   // Join host and guest in LOBBY
   const host = new SocketIoTestClient(port, 'host');
@@ -1291,7 +1293,8 @@ test('Wave 6 W6-A: multi-haunt (minotaur + dracula) LOBBY switcher, Dracula Sock
   const lobbyStatus = await getStatus();
   assert.equal(lobbyStatus.hauntType, 'dracula');
   assert.equal(lobbyStatus.scenarioId, 'H6-01.dracula');
-  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen']);
+  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos']);
+  assert.equal(lobbyStatus.tributes, null);
   assert.deepEqual(lobbyStatus.wards, {
     requiredNodes: ['tribute-door', 'hall-fork'],
     placedNodes: [],
@@ -1474,7 +1477,8 @@ test('Wave 6 W6-A: multi-haunt (minotaur + dracula) LOBBY switcher, Dracula Sock
   const directStatus = await directStatusRes.json();
   assert.equal(directStatus.hauntType, 'dracula');
   assert.equal(directStatus.scenarioId, 'H6-01.dracula');
-  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen']);
+  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos']);
+  assert.equal(directStatus.tributes, null);
 
   const directClient = new SocketIoTestClient(directPort, 'directHost');
   await directClient.connect();
@@ -1522,12 +1526,13 @@ test('Wave 7 W7-A: multi-haunt Queen (H3-01.the-queen) LOBBY switcher, Queen Soc
       body: JSON.stringify(body),
     });
 
-  // 1. Default Minotaur status lists all 3 haunts and null/empty Queen fields
+  // 1. Default Minotaur status lists all 4 haunts and null/empty Queen/Talos fields
   const initStatus = await getStatus();
   assert.equal(srv.unified.getHauntType(), 'minotaur');
-  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen']);
+  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos']);
   assert.equal(initStatus.seals, null);
   assert.deepEqual(initStatus.thaws, []);
+  assert.equal(initStatus.boss, null);
 
   // Join host and guest in LOBBY
   const host = new SocketIoTestClient(port, 'host');
@@ -1576,7 +1581,8 @@ test('Wave 7 W7-A: multi-haunt Queen (H3-01.the-queen) LOBBY switcher, Queen Soc
   const lobbyStatus = await getStatus();
   assert.equal(lobbyStatus.hauntType, 'queen');
   assert.equal(lobbyStatus.scenarioId, 'H3-01.the-queen');
-  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen']);
+  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos']);
+  assert.equal(lobbyStatus.tributes, null);
   assert.equal(lobbyStatus.seals.vent.nodeId, 'mouth');
   assert.equal(lobbyStatus.seals.vent.sealed, false);
   assert.equal(lobbyStatus.seals.door.nodeId, 'tribute-door');
@@ -1846,7 +1852,8 @@ test('Wave 7 W7-A: multi-haunt Queen (H3-01.the-queen) LOBBY switcher, Queen Soc
   const directStatus = await directStatusRes.json();
   assert.equal(directStatus.hauntType, 'queen');
   assert.equal(directStatus.scenarioId, 'H3-01.the-queen');
-  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen']);
+  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos']);
+  assert.equal(directStatus.tributes, null);
   assert.equal(directStatus.seals, null);
   assert.deepEqual(directStatus.thaws, []);
 
@@ -1866,5 +1873,407 @@ test('Wave 7 W7-A: multi-haunt Queen (H3-01.the-queen) LOBBY switcher, Queen Soc
   const joinedStatus = await joinedStatusRes.json();
   assert.equal(joinedStatus.seals.vent.nodeId, 'mouth');
   assert.equal(joinedStatus.players[0].webbed, false);
+  await directClient.close();
+});
+
+test('Wave 8 W8-A: multi-haunt Talos (H10-01.talos) LOBBY switcher, Talos Socket.IO commands, status telemetry, and direct talos server', async (t) => {
+  let clock = 600000;
+  const stopEvents = [];
+  const resumeEvents = [];
+  const srv = createUnifiedLanServer({
+    port: 0,
+    tickMs: 50,
+    now: () => clock,
+    onAllStop: (e) => stopEvents.push(e),
+    onResume: (e) => resumeEvents.push(e),
+  });
+  t.after(() => srv.close());
+  const { port } = await srv.whenReady;
+
+  const getStatus = async () => {
+    const res = await fetch(`http://127.0.0.1:${port}/api/unified/status`, {
+      headers: { Authorization: `Bearer ${srv.unified.adminToken}` },
+    });
+    assert.equal(res.status, 200);
+    return res.json();
+  };
+
+  const postSwitch = (body, headers = {}) =>
+    fetch(`http://127.0.0.1:${port}/api/unified/switch-haunt`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify(body),
+    });
+
+  // 1. Default Minotaur status lists all 4 haunts, non-null tributes, null boss
+  const initStatus = await getStatus();
+  assert.equal(srv.unified.getHauntType(), 'minotaur');
+  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos']);
+  assert.deepEqual(initStatus.tributes, { delivered: 0, target: 10, remaining: 10 });
+  assert.equal(initStatus.boss, null);
+
+  // Join host and guest in LOBBY
+  const host = new SocketIoTestClient(port, 'host');
+  const guest = new SocketIoTestClient(port, 'guest');
+  await Promise.all([host.connect(), guest.connect()]);
+
+  host.sendFrame({ type: 'join', name: 'Host' });
+  const hJoin = await host.waitFrame((m) => m.type === 'joined', 'host join');
+  guest.sendFrame({ type: 'join', name: 'Guest' });
+  const gJoin = await guest.waitFrame((m) => m.type === 'joined', 'guest join');
+  assert.equal(hJoin.isHost, true);
+  assert.equal(gJoin.isHost, false);
+
+  // Set guest trackingState to 'limited' to verify preservation across switch-haunt
+  guest.sendFrame({ type: 'trackingState', commandId: 't-ts-pre', stopGeneration: 0, state: 'limited' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.you.trackingState === 'limited', 'guest limited before talos switch');
+
+  // 2. Host switches minotaur -> talos in LOBBY
+  const switchRes = await postSwitch({ hauntType: 'talos' }, { 'X-Haunt-Host-Secret': hJoin.secret });
+  assert.equal(switchRes.status, 200);
+  const switchJson = await switchRes.json();
+  assert.deepEqual(switchJson, {
+    ok: true,
+    hauntType: 'talos',
+    scenarioId: 'H10-01.talos',
+    phase: 'LOBBY',
+    stopGeneration: 0,
+  });
+  assert.equal(srv.unified.getHauntType(), 'talos');
+  assert.equal(srv.unified.haunt.engine, undefined, 'talos haunt must have no .engine');
+  assert.equal(srv.unified.haunt.getHost(), hJoin.playerId);
+
+  const [hTalosSnap, gTalosSnap] = await Promise.all([
+    host.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H10-01.talos' && m.haunt.phase === 'LOBBY', 'host talos lobby snap'),
+    guest.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H10-01.talos' && m.haunt.phase === 'LOBBY', 'guest talos lobby snap'),
+  ]);
+  assert.equal(hTalosSnap.haunt.host, hJoin.playerId);
+  assert.equal(hTalosSnap.players.length, 2);
+  assert.equal(gTalosSnap.you.trackingState, 'limited', 'trackingState preserved across switch to talos');
+
+  // Recover guest trackingState to tracking
+  guest.sendFrame({ type: 'trackingState', commandId: 't-ts-post', stopGeneration: 0, state: 'tracking' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H10-01.talos' && m.you.trackingState === 'tracking', 'guest tracking recovered');
+
+  // Verify GET /api/unified/status in Talos LOBBY
+  const lobbyStatus = await getStatus();
+  assert.equal(lobbyStatus.hauntType, 'talos');
+  assert.equal(lobbyStatus.scenarioId, 'H10-01.talos');
+  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos']);
+  assert.equal(lobbyStatus.tributes, null);
+  assert.deepEqual(lobbyStatus.boss, {
+    hp: 200,
+    maxHp: 200,
+    suppressed: false,
+    suppressedRemainingMs: 0,
+    empShutdown: false,
+    empRemainingMs: 0,
+    defuseAvailable: false,
+    defuseNodeId: 'spine',
+    ankleNodeId: 'tribute-door',
+    outcome: null,
+  });
+  assert.equal(lobbyStatus.players.length, 2);
+
+  // 3. Live Socket.IO Talos commands + strict Zod validation
+  let seq = 0;
+  const send = (c, type, extra = {}, gen = srv.unified.haunt.getStopGeneration()) =>
+    c.sendFrame({ type, commandId: `w8-${++seq}`, stopGeneration: gen, ...extra });
+
+  // Begin PREP via Socket.IO; switching out of PREP is rejected with 409
+  send(host, 'begin');
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H10-01.talos' && m.haunt.phase === 'PREP', 'talos PREP');
+
+  const lateSwitch = await postSwitch({ hauntType: 'minotaur' }, { 'X-Haunt-Host-Secret': hJoin.secret });
+  assert.equal(lateSwitch.status, 409);
+  assert.equal((await lateSwitch.json()).code, 'WRONG_PHASE');
+
+  // Strict Zod schema rejections on unknown / out-of-range Talos fields
+  send(host, 'hitTalos', { amount: 0 });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'hitTalos amount 0')).code, 'BAD_COMMAND');
+  send(host, 'hitTalos', { amount: 201 });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'hitTalos amount 201')).code, 'BAD_COMMAND');
+  send(host, 'hitTalos', { amount: 20, extra: true });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'hitTalos extra')).code, 'BAD_COMMAND');
+  send(host, 'strikeAnkle', { bogus: 1 });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'strikeAnkle bogus')).code, 'BAD_COMMAND');
+  send(host, 'useEmp', { extra: 'no' });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'useEmp extra')).code, 'BAD_COMMAND');
+  send(host, 'beginDefuse', { bogus: true });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'beginDefuse bogus')).code, 'BAD_COMMAND');
+  send(host, 'finishDefuse', { extra: 1 });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'finishDefuse extra')).code, 'BAD_COMMAND');
+
+  // Pickup defuse-kit (host at hall), emp-disruptor (guest at corner-a), and arc-wrench (guest at corner-b)
+  send(host, 'pickupItem', { itemId: 'defuse-kit' });
+  await host.waitFrame((m) => m.type === 'snapshot' && Array.isArray(m.you?.inventory) && m.you.inventory.includes('defuse-kit'), 'host picked defuse-kit');
+
+  send(guest, 'move', { toNodeId: 'corner-a' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H10-01.talos' && m.you?.nodeId === 'corner-a', 'guest moved to corner-a');
+  send(guest, 'pickupItem', { itemId: 'emp-disruptor' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && Array.isArray(m.you?.inventory) && m.you.inventory.includes('emp-disruptor'), 'guest picked emp-disruptor');
+
+  send(guest, 'move', { toNodeId: 'corner-b' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H10-01.talos' && m.you?.nodeId === 'corner-b', 'guest moved to corner-b');
+  send(guest, 'pickupItem', { itemId: 'arc-wrench' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && Array.isArray(m.you?.inventory) && m.you.inventory.includes('arc-wrench'), 'guest picked arc-wrench');
+
+  // poseUpdate moves host from hall -> hall-fork without haunt.engine
+  const pkg = srv.unified.getRoomPackage();
+  host.emit('poseUpdate', {
+    frameId: pkg.frameId,
+    position: [5, 0, 2],
+    trackingState: 'tracking',
+    timestampMs: clock,
+  });
+  await host.waitFrame((m) => m.type === 'snapshot' && m.you.nodeId === 'hall-fork', 'host pose moved to hall-fork');
+
+  // Start R1 via Socket.IO
+  send(host, 'start');
+  await host.waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'R1', 'talos R1');
+
+  const r1Status = await getStatus();
+  assert.equal(r1Status.phase, 'R1');
+  assert.equal(r1Status.round, 1);
+  assert.equal(r1Status.tributes, null);
+  assert.equal(r1Status.creatures.length, 3, 'R1 scout drones exposed via status.creatures');
+
+  // Position scout-drone-01 at hall-fork, park Talos away, and test Socket.IO strike
+  const cpR1 = srv.unified.haunt.checkpoint();
+  cpR1.brain.nodeId = 'mouth';
+  cpR1.brain.state = 'Patrol';
+  cpR1.brain.nextStepAt = cpR1.vt + 60000;
+  cpR1.scouts[0].nodeId = 'hall-fork';
+  cpR1.players.find((p) => p.id === hJoin.playerId).nodeId = 'hall-fork';
+  srv.unified.haunt.restore(cpR1);
+  srv.unified.haunt.getBrain().ignorePlayer(hJoin.playerId);
+  srv.unified.haunt.getBrain().ignorePlayer(gJoin.playerId);
+
+  send(host, 'strike', { targetId: 'scout-drone-01' });
+  const struckSnap = await host.waitFrame(
+    (m) => m.type === 'snapshot' && m.haunt?.enemies?.find((e) => e.id === 'scout-drone-01')?.health === 20,
+    'scout-drone-01 struck',
+  );
+  assert.equal(struckSnap.haunt.enemies.find((e) => e.id === 'scout-drone-01').health, 20);
+
+  // 4. Advance into R3 to verify strikeAnkle, hitTalos, useEmp, ALL-STOP/resume, and beginDefuse/holdAck/finishDefuse over Socket.IO
+  const cpClearR1 = srv.unified.haunt.checkpoint();
+  for (const e of cpClearR1.scouts) { e.health = 0; e.status = 'DEAD'; }
+  cpClearR1.scouts[0].health = 20;
+  cpClearR1.scouts[0].status = 'ALIVE';
+  cpClearR1.scouts[0].nodeId = 'hall-fork';
+  srv.unified.haunt.restore(cpClearR1);
+  clock += 1200;
+  srv.unified.haunt.advanceTo(clock);
+  assert.equal(srv.unified.haunt.dispatch(hJoin.playerId, { type: 'strike', commandId: 't-clear-r1', stopGeneration: 0, targetId: 'scout-drone-01' }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'BREATHER_1');
+  assert.equal(srv.unified.haunt.dispatch(hJoin.playerId, { type: 'skipBreather', commandId: 't-skip-1', stopGeneration: 0 }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'R2');
+
+  const cpClearR2 = srv.unified.haunt.checkpoint();
+  for (const w of cpClearR2.securityWaves.waves) {
+    for (const e of w.enemies) { e.health = 0; e.status = 'DEAD'; }
+  }
+  cpClearR2.securityWaves.waves[0].status = 'COMPLETED';
+  cpClearR2.securityWaves.currentWaveIndex = 1;
+  cpClearR2.securityWaves.waves[1].status = 'ACTIVE';
+  cpClearR2.securityWaves.waves[1].enemies[0].health = 20;
+  cpClearR2.securityWaves.waves[1].enemies[0].status = 'ALIVE';
+  cpClearR2.securityWaves.waves[1].enemies[0].nodeId = 'hall-fork';
+  srv.unified.haunt.restore(cpClearR2);
+  clock += 1200;
+  srv.unified.haunt.advanceTo(clock);
+  assert.equal(srv.unified.haunt.dispatch(hJoin.playerId, { type: 'strike', commandId: 't-clear-r2', stopGeneration: 0, targetId: cpClearR2.securityWaves.waves[1].enemies[0].id }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'BREATHER_2');
+  assert.equal(srv.unified.haunt.dispatch(hJoin.playerId, { type: 'skipBreather', commandId: 't-skip-2', stopGeneration: 0 }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'R3');
+
+  // Position host (defuse-kit) at spine, guest (emp-disruptor + arc-wrench) at tribute-door, Talos at spine
+  const cpR3 = srv.unified.haunt.checkpoint();
+  cpR3.players.find((p) => p.id === hJoin.playerId).nodeId = 'spine';
+  cpR3.players.find((p) => p.id === gJoin.playerId).nodeId = 'tribute-door';
+  cpR3.brain.nodeId = 'spine';
+  cpR3.brain.state = 'Patrol';
+  cpR3.brain.nextStepAt = cpR3.vt + 60000;
+  cpR3.nextTalosShockAt = cpR3.vt + 60000;
+  srv.unified.haunt.restore(cpR3);
+  srv.unified.haunt.getBrain().ignorePlayer(hJoin.playerId);
+  srv.unified.haunt.getBrain().ignorePlayer(gJoin.playerId);
+
+  // strikeAnkle with arc-wrench: 60 dmg (200 -> 140) and stuns Talos
+  send(guest, 'strikeAnkle', { itemId: 'arc-wrench' });
+  const ankleSnap = await guest.waitFrame(
+    (m) => m.type === 'snapshot' && m.haunt?.phase === 'R3' && m.haunt?.boss?.hp === 140,
+    'talos ankle struck',
+  );
+  assert.equal(ankleSnap.haunt.boss.hp, 140);
+  assert.equal(ankleSnap.talos.state, 'Stunned');
+
+  // hitTalos from host at spine: 20 dmg (140 -> 120)
+  send(host, 'hitTalos', { amount: 20 });
+  const hitSnap = await host.waitFrame(
+    (m) => m.type === 'snapshot' && m.haunt?.boss?.hp === 120,
+    'talos hit',
+  );
+  assert.equal(hitSnap.haunt.boss.hp, 120);
+
+  // useEmp from guest: opens 10s EMP shutdown window even at 120 HP
+  send(guest, 'useEmp', { itemId: 'emp-disruptor' });
+  const empSnap = await host.waitFrame(
+    (m) => m.type === 'snapshot' && m.haunt?.boss?.empShutdown === true,
+    'talos emp shutdown',
+  );
+  assert.equal(empSnap.haunt.boss.defuseAvailable, true);
+  assert.equal(empSnap.talos.state, 'Down');
+
+  const empStatus = await getStatus();
+  assert.equal(empStatus.boss.hp, 120);
+  assert.equal(empStatus.boss.empShutdown, true);
+  assert.equal(empStatus.boss.defuseAvailable, true);
+  assert.equal(empStatus.tributes, null);
+  assert.ok(
+    empStatus.recentEvents.some((e) => e.type === 'talos-ankle-struck' && e.wrenchUsed === true && e.damageDealt === 60),
+    'recentEvents includes safe Talos talos-ankle-struck summary',
+  );
+  assert.ok(
+    empStatus.recentEvents.some((e) => e.type === 'talos-emp-shutdown' && e.durationMs === 10000 && e.usesRemaining === 2),
+    'recentEvents includes safe Talos talos-emp-shutdown summary',
+  );
+
+  // 5. ALL-STOP + host-only resume over Socket.IO AND HTTP (EMP window preserved while STOPPED)
+  send(guest, 'allStop');
+  const stopEv1 = await host.waitEvent('unifiedAllStop', (e) => e.stopGeneration === 1);
+  assert.equal(stopEv1.triggeredBy, gJoin.playerId);
+  assert.equal(stopEvents.length, 1);
+  await host.waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'STOPPED', 'talos STOPPED via socket');
+
+  assert.equal(
+    (await fetch(`http://127.0.0.1:${port}/api/unified/resume`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}` },
+      body: JSON.stringify({ stopGeneration: 1 }),
+    })).status,
+    403,
+  );
+  const httpResume = await fetch(`http://127.0.0.1:${port}/api/unified/resume`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Haunt-Host-Secret': hJoin.secret },
+    body: JSON.stringify({ stopGeneration: 1 }),
+  });
+  assert.equal(httpResume.status, 200);
+  const httpResumeJson = await httpResume.json();
+  assert.equal(httpResumeJson.ok, true);
+  assert.equal(httpResumeJson.phase, 'R3');
+  assert.equal(httpResumeJson.stopGeneration, 1);
+  await guest.waitEvent('unifiedResumed', (e) => e.stopGeneration === 1);
+  assert.equal(resumeEvents.length, 1);
+
+  const httpStop = await fetch(`http://127.0.0.1:${port}/api/unified/all-stop`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}` },
+    body: JSON.stringify({ reason: 'talos-http-stop' }),
+  });
+  assert.equal(httpStop.status, 200);
+  const httpStopJson = await httpStop.json();
+  assert.equal(httpStopJson.stopGeneration, 2);
+  assert.equal(httpStopJson.phase, 'STOPPED');
+  await guest.waitEvent('unifiedAllStop', (e) => e.stopGeneration === 2);
+
+  send(guest, 'resume', {}, 2);
+  assert.equal((await guest.waitFrame((m) => m.type === 'error' && m.code === 'NOT_HOST', 'guest talos resume denied')).code, 'NOT_HOST');
+
+  send(host, 'resume', {}, 2);
+  await guest.waitEvent('unifiedResumed', (e) => e.stopGeneration === 2);
+  await guest.waitFrame(
+    (m) => m.type === 'snapshot' && m.stopGeneration === 2 && m.haunt?.phase === 'R3',
+    'talos R3 resumed via socket',
+  );
+  assert.equal(resumeEvents.length, 2);
+
+  // 6. Complete 5s defuse hold (beginDefuse -> holdAck -> finishDefuse) over Socket.IO -> COMPLETE
+  send(host, 'beginDefuse', { itemId: 'defuse-kit' });
+  const defuseHoldSnap = await host.waitFrame(
+    (m) => m.type === 'snapshot' && m.you?.hold?.kind === 'defuse' && m.you.hold.nodeId === 'spine',
+    'defuse hold started',
+  );
+  const defuseChannelId = defuseHoldSnap.you.hold.id;
+  assert.ok(defuseChannelId);
+
+  let prevLease = defuseHoldSnap.you.hold.leaseExpiresAt;
+  for (let step = 0; step < 5; step += 1) {
+    clock += 1000;
+    srv.unified.haunt.advanceTo(clock);
+    if (step < 4) {
+      send(host, 'holdAck', step === 0 ? {} : { channelId: defuseChannelId });
+      const ackSnap = await host.waitFrame(
+        (m) => m.type === 'snapshot' && m.you?.hold?.id === defuseChannelId && m.you.hold.leaseExpiresAt > prevLease,
+        `defuse holdAck ${step}`,
+      );
+      prevLease = ackSnap.you.hold.leaseExpiresAt;
+    }
+  }
+
+  send(host, 'finishDefuse', { channelId: defuseChannelId });
+  const completeSnap = await host.waitFrame(
+    (m) => m.type === 'snapshot' && m.haunt?.phase === 'COMPLETE',
+    'talos defused COMPLETE',
+  );
+  assert.equal(completeSnap.haunt.boss.outcome, 'TALOS_DEFUSED');
+
+  const finalStatus = await getStatus();
+  assert.equal(finalStatus.phase, 'COMPLETE');
+  assert.equal(finalStatus.boss.outcome, 'TALOS_DEFUSED');
+  assert.equal(finalStatus.tributes, null);
+  assert.ok(
+    finalStatus.recentEvents.some((e) => e.type === 'talos-defused' && e.outcome === 'TALOS_DEFUSED' && e.nodeId === 'spine'),
+    'recentEvents includes safe Talos talos-defused summary',
+  );
+
+  await Promise.all([host.close(), guest.close()]);
+
+  // 7. Direct startup with hauntType: 'talos'
+  const directSrv = createUnifiedLanServer({
+    port: 0,
+    tickMs: 50,
+    hauntType: 'talos',
+  });
+  t.after(() => directSrv.close());
+  const { port: directPort } = await directSrv.whenReady;
+
+  assert.equal(directSrv.unified.getHauntType(), 'talos');
+  assert.equal(directSrv.unified.haunt.engine, undefined);
+
+  const directStatusRes = await fetch(`http://127.0.0.1:${directPort}/api/unified/status`, {
+    headers: { Authorization: `Bearer ${directSrv.unified.adminToken}` },
+  });
+  assert.equal(directStatusRes.status, 200);
+  const directStatus = await directStatusRes.json();
+  assert.equal(directStatus.hauntType, 'talos');
+  assert.equal(directStatus.scenarioId, 'H10-01.talos');
+  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos']);
+  assert.equal(directStatus.tributes, null);
+  assert.equal(directStatus.boss, null);
+
+  const directClient = new SocketIoTestClient(directPort, 'directTalosHost');
+  await directClient.connect();
+  directClient.sendFrame({ type: 'join', name: 'DirectTalosHost' });
+  await directClient.waitFrame((m) => m.type === 'joined' && m.isHost === true, 'direct talos join');
+  const directSnap = await directClient.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H10-01.talos', 'direct talos snapshot');
+  assert.equal(directSnap.haunt.phase, 'LOBBY');
+  assert.equal(directSnap.haunt.boss.maxHp, 100);
+  assert.equal(directSnap.haunt.boss.defuseNodeId, 'spine');
+  assert.equal(directSnap.haunt.boss.ankleNodeId, 'tribute-door');
+
+  const joinedStatusRes = await fetch(`http://127.0.0.1:${directPort}/api/unified/status`, {
+    headers: { Authorization: `Bearer ${directSrv.unified.adminToken}` },
+  });
+  assert.equal(joinedStatusRes.status, 200);
+  const joinedStatus = await joinedStatusRes.json();
+  assert.equal(joinedStatus.hauntType, 'talos');
+  assert.equal(joinedStatus.scenarioId, 'H10-01.talos');
+  assert.equal(joinedStatus.tributes, null);
+  assert.equal(joinedStatus.boss.maxHp, 100);
+  assert.equal(joinedStatus.boss.defuseNodeId, 'spine');
+  assert.equal(joinedStatus.boss.ankleNodeId, 'tribute-door');
   await directClient.close();
 });
