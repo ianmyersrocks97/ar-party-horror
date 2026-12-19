@@ -103,6 +103,6 @@ test('D277 and D220 enforce 10s freeze on normal monsters and 1s break-free on b
   assert.doesNotThrow(() => Checkpoints.validate(saved));
   boss.advance(1000);
   assert.equal(LureCeasefire.canCross(boss.rt, 'dev-haunt', 'mouth', 'spine'), true);
-  assert.equal(C.itemTypes.length, 173);
-  assert.equal(C.instanceIds.length, 200);
+  assert.equal(C.itemTypes.length, 187);
+  assert.equal(C.instanceIds.length, 214);
 });
