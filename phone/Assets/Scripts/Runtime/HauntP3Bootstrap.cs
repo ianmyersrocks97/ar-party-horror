@@ -15,7 +15,8 @@ namespace ARPartyHorror
     /// PreHauntSweepCoach, SpatialArHandsFreeController, GameTypeArOverlayPresenter,
     /// MinotaurArWorldPresenter, SupportCreatureArPresenter, DraculaMirrorArPresenter,
     /// QueenVentSealArPresenter, TalosDefuseArPresenter, GolemWipeArPresenter, DrownedSealArPresenter,
-    /// OfferingInteractionController, and BreatherShopController.
+    /// ClownStrikeArPresenter, WerewolfRestraintArPresenter, OfferingInteractionController,
+    /// and BreatherShopController.
     /// </summary>
     public sealed class HauntP3Bootstrap : MonoBehaviour
     {
@@ -59,6 +60,8 @@ namespace ARPartyHorror
         [SerializeField] private TalosDefuseArPresenter talosPresenter;
         [SerializeField] private GolemWipeArPresenter golemPresenter;
         [SerializeField] private DrownedSealArPresenter drownedPresenter;
+        [SerializeField] private ClownStrikeArPresenter clownPresenter;
+        [SerializeField] private WerewolfRestraintArPresenter werewolfPresenter;
         [SerializeField] private RoomOcclusionMeshLoader occlusionMeshLoader;
         [SerializeField] private OfferingInteractionController interactionController;
         [SerializeField] private BreatherShopController breatherShop;
@@ -81,6 +84,8 @@ namespace ARPartyHorror
         public TalosDefuseArPresenter TalosPresenter { get; private set; }
         public GolemWipeArPresenter GolemPresenter { get; private set; }
         public DrownedSealArPresenter DrownedPresenter { get; private set; }
+        public ClownStrikeArPresenter ClownPresenter { get; private set; }
+        public WerewolfRestraintArPresenter WerewolfPresenter { get; private set; }
         public RoomOcclusionMeshLoader OcclusionMeshLoader => occlusionMeshLoader;
         public OfferingInteractionController InteractionController => interactionController;
         public BreatherShopController ShopController => breatherShop;
@@ -281,6 +286,10 @@ namespace ARPartyHorror
             GolemPresenter = golemPresenter;
             if (drownedPresenter == null) drownedPresenter = GetOrAddChildComponent<DrownedSealArPresenter>("DrownedSealArPresenter");
             DrownedPresenter = drownedPresenter;
+            if (clownPresenter == null) clownPresenter = GetOrAddChildComponent<ClownStrikeArPresenter>("ClownStrikeArPresenter");
+            ClownPresenter = clownPresenter;
+            if (werewolfPresenter == null) werewolfPresenter = GetOrAddChildComponent<WerewolfRestraintArPresenter>("WerewolfRestraintArPresenter");
+            WerewolfPresenter = werewolfPresenter;
             if (occlusionMeshLoader == null) occlusionMeshLoader = GetOrAddChildComponent<RoomOcclusionMeshLoader>("RoomOcclusionMeshLoader");
             if (interactionController == null) interactionController = GetOrAddChildComponent<OfferingInteractionController>("OfferingInteractionController");
             if (breatherShop == null) breatherShop = GetOrAddChildComponent<BreatherShopController>("BreatherShopController");
@@ -331,15 +340,15 @@ namespace ARPartyHorror
             }
             if (draculaPresenter != null && minotaurClient != null)
             {
-                draculaPresenter.Bind(minotaurClient, locationTracker, poseSource);
+                draculaPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
             }
             if (queenPresenter != null && minotaurClient != null)
             {
-                queenPresenter.Bind(minotaurClient, locationTracker, poseSource);
+                queenPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
             }
             if (talosPresenter != null && minotaurClient != null)
             {
-                talosPresenter.Bind(minotaurClient, locationTracker, poseSource);
+                talosPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
             }
             if (golemPresenter != null && minotaurClient != null)
             {
@@ -349,6 +358,14 @@ namespace ARPartyHorror
             {
                 drownedPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
             }
+            if (clownPresenter != null && minotaurClient != null)
+            {
+                clownPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
+            }
+            if (werewolfPresenter != null && minotaurClient != null)
+            {
+                werewolfPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
+            }
             if (occlusionMeshLoader != null && locationTracker != null)
             {
                 occlusionMeshLoader.Bind(locationTracker);
@@ -356,7 +373,7 @@ namespace ARPartyHorror
             if (interactionController != null && minotaurClient != null && locationTracker != null)
             {
                 interactionController.SetShowSafetyButtons(recHud == null);
-                interactionController.Bind(minotaurClient, locationTracker, supportCreaturePresenter);
+                interactionController.Bind(minotaurClient, locationTracker, supportCreaturePresenter, handsFreeController);
             }
             if (breatherShop != null && minotaurClient != null)
             {
@@ -498,8 +515,10 @@ namespace ARPartyHorror
             bool isTalos = hasView && view.IsTalosHaunt;
             bool isGolem = hasView && view.IsGolemHaunt;
             bool isDrowned = hasView && view.IsDrownedHaunt;
+            bool isClown = hasView && view.IsClownHaunt;
+            bool isWerewolf = hasView && view.IsWerewolfHaunt;
 
-            // Keep worldPresenter enabled across all haunts so shared downed-teammate revive beacons stay visible.
+            // Keep worldPresenter enabled across all 8 haunts so shared downed-teammate revive beacons stay visible.
             if (worldPresenter != null && !worldPresenter.enabled)
             {
                 worldPresenter.enabled = true;
@@ -509,8 +528,10 @@ namespace ARPartyHorror
             if (talosPresenter != null) talosPresenter.SetUiVisible(isTalos);
             if (golemPresenter != null) golemPresenter.SetUiVisible(isGolem);
             if (drownedPresenter != null) drownedPresenter.SetUiVisible(isDrowned);
+            if (clownPresenter != null) clownPresenter.SetUiVisible(isClown);
+            if (werewolfPresenter != null) werewolfPresenter.SetUiVisible(isWerewolf);
 
-            // Hands-free spatial input and 11-game-type overlay stay active across ALL 6 haunts.
+            // Hands-free spatial input and 11-game-type overlay stay active across ALL 8 haunts.
             if (handsFreeController != null && !handsFreeController.enabled)
             {
                 handsFreeController.enabled = true;

@@ -108,7 +108,7 @@ namespace ARPartyHorror.Haunt
 
         /// <summary>
         /// Resolves the bottom Y anchor of the breather panel so non-shop haunts
-        /// (Dracula, Queen, Talos, Golem, Drowned) or empty catalogs leave y 0.33..0.42 clear
+        /// (Dracula, Queen, Talos, Golem, Drowned, Clown, Werewolf) or empty catalogs leave y 0.33..0.42 clear
         /// for haunt-specific HUDs while keeping the breather panel in y 0.44..0.86.
         /// </summary>
         public static float ResolveBreatherPanelMinY(MinotaurView clientView, BreatherShopView shopView)
@@ -833,7 +833,7 @@ namespace ARPartyHorror.Haunt
             if (_spotterBadge != null && _spotterBadge.activeSelf) _spotterBadge.SetActive(false);
             if (_breatherPanel != null)
             {
-                // Leave y 0.33..0.42 clear for non-shop haunt HUDs (Dracula/Queen/Talos/Golem/Drowned)
+                // Leave y 0.33..0.42 clear for non-shop haunt HUDs (Dracula/Queen/Talos/Golem/Drowned/Clown/Werewolf)
                 // while keeping the host SKIP BREATHER button accessible above y = 0.44.
                 float panelMinY = BreatherShopLogic.ResolveBreatherPanelMinY(client != null ? client.View : null, _shopView);
                 B4Ui.Anchor((RectTransform)_breatherPanel.transform, 0.05f, panelMinY, 0.95f, BreatherShopLogic.BreatherPanelMaxY);

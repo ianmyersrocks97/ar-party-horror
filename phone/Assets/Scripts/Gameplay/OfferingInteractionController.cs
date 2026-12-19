@@ -6,6 +6,236 @@ using UnityEngine.UI;
 
 namespace ARPartyHorror.Haunt
 {
+    /// <summary>Deterministic action emitted by <see cref="MinotaurHandsFreeLogic.EvaluateMinotaurHandsFreeStep"/>.</summary>
+    public enum MinotaurHandsFreeAction
+    {
+        None,
+        PickupOffering,
+        BeginDeliver,
+        SendHoldAck,
+        FinishDelivery,
+        CancelDelivery,
+        BeginRevive,
+        CancelRevive
+    }
+
+    /// <summary>Pure-C# step evaluation result for Minotaur hands-free auto-pickup, auto-deliver, and auto-revive.</summary>
+    [Serializable]
+    public struct MinotaurHandsFreeDecision
+    {
+        public MinotaurHandsFreeAction action;
+        public string offeringId;
+        public string channelId;
+        public string reviveTargetId;
+        public bool sendServerCancel;
+        public float progress01;
+    }
+
+    /// <summary>
+    /// Pure-C# hands-free step evaluator for the Minotaur haunt (EditMode testable without Unity runtime or AR hardware).
+    /// </summary>
+    public static class MinotaurHandsFreeLogic
+    {
+        public const float DefaultSteadyStillnessSeconds = 0.6f;
+        public const float DefaultRetryBackoffSeconds = 1.0f;
+        public const float DefaultDeliverDurationSeconds = 3.0f;
+        public const float DefaultReviveDurationSeconds = 3.0f;
+
+        public static bool IsActivePhase(string phase)
+        {
+            if (string.IsNullOrEmpty(phase)) return false;
+            return !string.Equals(phase, "LOBBY", StringComparison.OrdinalIgnoreCase) &&
+                   !string.Equals(phase, "COMPLETE", StringComparison.OrdinalIgnoreCase) &&
+                   !string.Equals(phase, "FAILED", StringComparison.OrdinalIgnoreCase) &&
+                   !string.Equals(phase, "STOPPED", StringComparison.OrdinalIgnoreCase);
+        }
+
+        public static bool IsDeliverBeginErrorCode(string code)
+        {
+            if (string.IsNullOrEmpty(code)) return false;
+            return string.Equals(code, "WRONG_PHASE", StringComparison.Ordinal) ||
+                   string.Equals(code, "WRONG_NODE", StringComparison.Ordinal) ||
+                   string.Equals(code, "NEED_WITNESS", StringComparison.Ordinal) ||
+                   string.Equals(code, "NOT_CARRYING", StringComparison.Ordinal) ||
+                   string.Equals(code, "ALREADY_CHANNELLING", StringComparison.Ordinal) ||
+                   string.Equals(code, "PLAYER_DOWNED", StringComparison.Ordinal) ||
+                   string.Equals(code, "STALE_GENERATION", StringComparison.Ordinal) ||
+                   string.Equals(code, "TRACKING_LOST", StringComparison.Ordinal) ||
+                   string.Equals(code, "HOST_PAUSED", StringComparison.Ordinal) ||
+                   string.Equals(code, "STOPPED", StringComparison.Ordinal);
+        }
+
+        /// <summary>
+        /// Evaluates a single deterministic hands-free step for Minotaur:
+        /// - Standing steady (&gt;= 0.6s) on a downed teammate auto-starts <c>Revive</c> and cancels on walk-away/gating
+        /// - Standing steady at the tribute door while carrying an offering auto-starts <c>Deliver</c>, sustains <c>HoldAck</c>,
+        ///   calls <c>FinishDelivery</c> at 3s, and cancels on walk-away/tracking loss (never sending server cancel on ALL-STOP)
+        /// - Standing steady on a staged offering auto-calls <c>Pickup</c> with 1.0s retry backoff.
+        /// </summary>
+        public static MinotaurHandsFreeDecision EvaluateMinotaurHandsFreeStep(
+            bool isMinotaurActive,
+            bool actionsGated,
+            bool isStopped,
+            bool meDowned,
+            bool isStill,
+            float stillnessSeconds,
+            string nearOfferingId,
+            string carryingOfferingId,
+            bool atDoor,
+            bool requireWitness,
+            int witnesses,
+            string downedMateId,
+            bool holdingDeliver,
+            string channelId,
+            float channelProgress,
+            float deliverElapsedSec,
+            float nextAckAt,
+            bool finishSent,
+            float finishRetryAfter,
+            bool reviveInProgress,
+            string activeReviveTargetId,
+            float reviveElapsedSec,
+            float nowSec,
+            float nextPickupRetryAt = 0f,
+            float nextDeliverRetryAt = 0f,
+            float nextReviveRetryAt = 0f,
+            float requiredStillnessSec = DefaultSteadyStillnessSeconds,
+            float deliverDurationSec = DefaultDeliverDurationSeconds,
+            float reviveDurationSec = DefaultReviveDurationSeconds,
+            bool reviveActive = false)
+        {
+            var decision = new MinotaurHandsFreeDecision
+            {
+                action = MinotaurHandsFreeAction.None,
+                channelId = channelId,
+                reviveTargetId = activeReviveTargetId
+            };
+
+            bool canRunRevive = reviveActive || isMinotaurActive;
+
+            if (!isMinotaurActive && holdingDeliver)
+            {
+                decision.action = MinotaurHandsFreeAction.CancelDelivery;
+                decision.sendServerCancel = !finishSent && !isStopped && !meDowned && !string.IsNullOrEmpty(channelId);
+                return decision;
+            }
+
+            if (!canRunRevive)
+            {
+                if (reviveInProgress)
+                {
+                    decision.action = MinotaurHandsFreeAction.CancelRevive;
+                    decision.sendServerCancel = !isStopped && !meDowned;
+                }
+                return decision;
+            }
+
+            // 1. Active delivery hold lifecycle (Minotaur only)
+            if (isMinotaurActive && holdingDeliver)
+            {
+                bool stillEligible = !actionsGated &&
+                                     !meDowned &&
+                                     isStill &&
+                                     atDoor &&
+                                     !string.IsNullOrEmpty(carryingOfferingId);
+
+                if (!stillEligible)
+                {
+                    decision.action = MinotaurHandsFreeAction.CancelDelivery;
+                    decision.channelId = channelId;
+                    decision.sendServerCancel = !finishSent && !isStopped && !meDowned && !string.IsNullOrEmpty(channelId);
+                    decision.progress01 = 0f;
+                    return decision;
+                }
+
+                float duration = Mathf.Max(0.25f, deliverDurationSec);
+                float progress = !string.IsNullOrEmpty(channelId)
+                    ? Mathf.Clamp01(channelProgress)
+                    : Mathf.Clamp01(Mathf.Max(0f, deliverElapsedSec) / duration);
+                decision.progress01 = progress;
+
+                bool serverDone = !string.IsNullOrEmpty(channelId) && channelProgress >= 1f;
+                bool elapsedDone = !string.IsNullOrEmpty(channelId) && deliverElapsedSec >= duration;
+
+                if (!finishSent && nowSec >= finishRetryAfter && (serverDone || elapsedDone))
+                {
+                    decision.action = MinotaurHandsFreeAction.FinishDelivery;
+                    decision.channelId = channelId;
+                    return decision;
+                }
+
+                if (nowSec >= nextAckAt && !string.IsNullOrEmpty(channelId))
+                {
+                    decision.action = MinotaurHandsFreeAction.SendHoldAck;
+                    decision.channelId = channelId;
+                    return decision;
+                }
+
+                return decision;
+            }
+
+            // 2. Active revive hold lifecycle
+            if (reviveInProgress)
+            {
+                bool targetStillHere = !string.IsNullOrEmpty(downedMateId) &&
+                                       (string.IsNullOrEmpty(activeReviveTargetId) ||
+                                        string.Equals(downedMateId, activeReviveTargetId, StringComparison.Ordinal));
+                bool stillEligible = !actionsGated && !meDowned && isStill && targetStillHere;
+
+                if (!stillEligible)
+                {
+                    decision.action = MinotaurHandsFreeAction.CancelRevive;
+                    decision.reviveTargetId = activeReviveTargetId;
+                    decision.sendServerCancel = !isStopped && !meDowned;
+                    decision.progress01 = 0f;
+                    return decision;
+                }
+
+                float duration = Mathf.Max(0.25f, reviveDurationSec);
+                decision.progress01 = Mathf.Clamp01(Mathf.Max(0f, reviveElapsedSec) / duration);
+                return decision;
+            }
+
+            // 3. Idle: require ungated, alive, and steady stillness >= requiredStillnessSec
+            if (actionsGated || meDowned) return decision;
+            bool steady = isStill && stillnessSeconds >= Mathf.Max(0.05f, requiredStillnessSec);
+            if (!steady) return decision;
+
+            // Priority A: Auto-Revive downed teammate at current node (all 8 haunts)
+            if (canRunRevive && !string.IsNullOrEmpty(downedMateId) && nowSec >= nextReviveRetryAt)
+            {
+                decision.action = MinotaurHandsFreeAction.BeginRevive;
+                decision.reviveTargetId = downedMateId;
+                return decision;
+            }
+
+            if (!isMinotaurActive) return decision;
+
+            // Priority B: Auto-Deliver carried offering at tribute door (with witness satisfied if required)
+            if (!string.IsNullOrEmpty(carryingOfferingId) &&
+                atDoor &&
+                (!requireWitness || witnesses > 0) &&
+                nowSec >= nextDeliverRetryAt)
+            {
+                decision.action = MinotaurHandsFreeAction.BeginDeliver;
+                decision.offeringId = carryingOfferingId;
+                return decision;
+            }
+
+            // Priority C: Auto-Pickup staged offering at current node
+            if (string.IsNullOrEmpty(carryingOfferingId) &&
+                !string.IsNullOrEmpty(nearOfferingId) &&
+                nowSec >= nextPickupRetryAt)
+            {
+                decision.action = MinotaurHandsFreeAction.PickupOffering;
+                decision.offeringId = nearOfferingId;
+                return decision;
+            }
+
+            return decision;
+        }
+    }
+
     /// <summary>
     /// Lane B4 player controls for the Minotaur round: pick up, 3 s hold-to-deliver at the tribute door (witness indicator),
     /// 3 s hold-to-revive with live countdown and server cancelRevive on early release/gating, sidestep during a charge telegraph,
@@ -24,6 +254,13 @@ namespace ARPartyHorror.Haunt
         [SerializeField] MinotaurClient client;
         [SerializeField] RoomLocationTracker locationTracker;
         [SerializeField] SupportCreatureArPresenter creaturePresenter;
+        [SerializeField] SpatialArHandsFreeController handsFreeController;
+
+        [Header("Hands-Free Mode")]
+        [SerializeField] bool handsFreeMode = true;
+        [SerializeField] float handsFreeStillnessSeconds = MinotaurHandsFreeLogic.DefaultSteadyStillnessSeconds;
+        [SerializeField] float handsFreeRetryBackoffSeconds = MinotaurHandsFreeLogic.DefaultRetryBackoffSeconds;
+        [SerializeField] float deliverDurationSeconds = MinotaurHandsFreeLogic.DefaultDeliverDurationSeconds;
 
         [Header("Optional UI (built from code if null)")]
         [SerializeField] Button pickupButton;
@@ -53,32 +290,54 @@ namespace ARPartyHorror.Haunt
         float _chargeHitAt;
 
         // ---- hold / channel / revive state ----
-        bool _holdDeliver, _reviveInProgress, _reviveServerSeen, _finishSent, _channelSeen;
+        bool _holdDeliver, _holdDeliverViaTouch, _reviveInProgress, _reviveViaTouch, _reviveServerSeen, _finishSent, _channelSeen;
+        bool _touchDeliverDown, _pendingTouchCancel;
         float _holdStartedAt, _nextAckAt, _finishRetryAfter, _reviveStartedAt, _strikeReadyAt;
-        string _reviveTarget;
+        float _nextPickupRetryAt, _nextDeliverRetryAt, _nextReviveRetryAt;
+        float _fallbackStillSeconds;
+        string _reviveTarget, _lastCancelledChannelId, _lastStillNodeId;
 
         // ---- ui ----
         Canvas _canvas;
         Font _font;
         RectTransform _deliverBar, _reviveBar;
         Text _reviveLabel, _sidestepLabel;
-        bool _uiDirty = true, _lastGated = true, _lastStrikeCooldown, _lastHadStrikeTarget;
+        bool _uiDirty = true, _lastGated = true, _lastStrikeCooldown, _lastHadStrikeTarget, _lastHandsFreeMode = true;
         string _lastBanner = "";
-        int _lastTenths = -1, _lastReviveTenths = -1;
-        bool _wired;
+        int _lastTenths = -1, _lastReviveTenths = -1, _lastDeliverBannerTenths = -1;
+        bool _wired, _handsFreeWired;
 
         public bool ActionsGated => Gated();
         public string StatusText => _lastBanner;
+        public bool HandsFreeMode
+        {
+            get => handsFreeMode;
+            set
+            {
+                if (handsFreeMode != value)
+                {
+                    handsFreeMode = value;
+                    _uiDirty = true;
+                }
+            }
+        }
 
         public void Bind(MinotaurClient c, RoomLocationTracker t)
         {
-            Bind(c, t, creaturePresenter);
+            Bind(c, t, creaturePresenter, handsFreeController);
         }
 
         public void Bind(MinotaurClient c, RoomLocationTracker t, SupportCreatureArPresenter creatures)
         {
+            Bind(c, t, creatures, handsFreeController);
+        }
+
+        public void Bind(MinotaurClient c, RoomLocationTracker t, SupportCreatureArPresenter creatures, SpatialArHandsFreeController handsFree)
+        {
             Unwire();
             client = c; locationTracker = t; creaturePresenter = creatures;
+            if (handsFree != null) handsFreeController = handsFree;
+            if (handsFreeController == null) handsFreeController = FindObjectOfType<SpatialArHandsFreeController>();
             Wire();
             _uiDirty = true;
         }
@@ -112,53 +371,106 @@ namespace ARPartyHorror.Haunt
             if (client == null) client = FindObjectOfType<MinotaurClient>();
             if (locationTracker == null) locationTracker = FindObjectOfType<RoomLocationTracker>();
             if (creaturePresenter == null) creaturePresenter = FindObjectOfType<SupportCreatureArPresenter>();
+            if (handsFreeController == null) handsFreeController = FindObjectOfType<SpatialArHandsFreeController>();
             Wire();
             _uiDirty = true;
         }
 
-        void OnDisable() { CancelHolds(); Unwire(); }
+        void OnDisable() { CancelHolds(sendServerCancel: client != null && client.IsJoined && !client.Stopped); Unwire(); }
         void OnDestroy() { Unwire(); }
 
         void Wire()
         {
-            if (_wired || client == null) return;
-            client.SnapshotReceived += OnSnapshot;
-            client.ActionsPausedChanged += OnPausedChanged;
-            client.AllStopped += OnAllStop;
-            client.Resumed += OnResumed;
-            client.LinkStateChanged += OnLinkChanged;
-            client.HostChanged += OnHostChanged;
-            client.ServerError += OnServerError;
-            _wired = true;
+            if (!_wired && client != null)
+            {
+                client.SnapshotReceived += OnSnapshot;
+                client.ActionsPausedChanged += OnPausedChanged;
+                client.AllStopped += OnAllStop;
+                client.Resumed += OnResumed;
+                client.LinkStateChanged += OnLinkChanged;
+                client.HostChanged += OnHostChanged;
+                client.ServerError += OnServerError;
+                _wired = true;
+            }
+            if (!_handsFreeWired && handsFreeController != null)
+            {
+                handsFreeController.OnPhoneSlash += OnHandsFreeStrikeGesture;
+                handsFreeController.OnPhonePoke += OnHandsFreeStrikeGesture;
+                handsFreeController.OnVolumeUpBatterySwap += OnHandsFreeVolumeUp;
+                _handsFreeWired = true;
+            }
         }
 
         void Unwire()
         {
-            if (!_wired || client == null) { _wired = false; return; }
-            client.SnapshotReceived -= OnSnapshot;
-            client.ActionsPausedChanged -= OnPausedChanged;
-            client.AllStopped -= OnAllStop;
-            client.Resumed -= OnResumed;
-            client.LinkStateChanged -= OnLinkChanged;
-            client.HostChanged -= OnHostChanged;
-            client.ServerError -= OnServerError;
+            if (_wired && client != null)
+            {
+                client.SnapshotReceived -= OnSnapshot;
+                client.ActionsPausedChanged -= OnPausedChanged;
+                client.AllStopped -= OnAllStop;
+                client.Resumed -= OnResumed;
+                client.LinkStateChanged -= OnLinkChanged;
+                client.HostChanged -= OnHostChanged;
+                client.ServerError -= OnServerError;
+            }
             _wired = false;
+            if (_handsFreeWired && handsFreeController != null)
+            {
+                handsFreeController.OnPhoneSlash -= OnHandsFreeStrikeGesture;
+                handsFreeController.OnPhonePoke -= OnHandsFreeStrikeGesture;
+                handsFreeController.OnVolumeUpBatterySwap -= OnHandsFreeVolumeUp;
+            }
+            _handsFreeWired = false;
         }
 
-        void OnPausedChanged(bool paused, string reason) { if (paused) CancelHolds(); _uiDirty = true; }
-        void OnAllStop(MinotaurAllStopEvent e) { CancelHolds(); _uiDirty = true; }
+        void OnHandsFreeStrikeGesture(float magnitude)
+        {
+            if (!handsFreeMode || !IsMinotaurActive() || Gated()) return;
+            OnStrike();
+        }
+
+        void OnHandsFreeVolumeUp()
+        {
+            // Reserved hands-free hook; Minotaur has no volume-up quick-use item.
+        }
+
+        void OnPausedChanged(bool paused, string reason) { if (paused) CancelHolds(sendServerCancel: client != null && !client.Stopped); _uiDirty = true; }
+        void OnAllStop(MinotaurAllStopEvent e) { _touchDeliverDown = false; _pendingTouchCancel = false; CancelHolds(sendServerCancel: false); _uiDirty = true; }
         void OnResumed(MinotaurResumedEvent e) { _uiDirty = true; }
-        void OnLinkChanged(HauntLinkState s) { if (s != HauntLinkState.Joined) CancelHolds(); _uiDirty = true; }
+        void OnLinkChanged(HauntLinkState s) { if (s != HauntLinkState.Joined) { _touchDeliverDown = false; _pendingTouchCancel = false; CancelHolds(sendServerCancel: false); } _uiDirty = true; }
         void OnHostChanged(MinotaurHostChangedEvent e) { _uiDirty = true; }
 
         void OnServerError(string code, string message)
         {
+            float now = Time.realtimeSinceStartup;
             if (_holdDeliver && _finishSent && string.Equals(code, "HOLD_TOO_SHORT", StringComparison.Ordinal))
             {
                 _finishSent = false;
-                _finishRetryAfter = Time.realtimeSinceStartup + 0.15f;
+                _finishRetryAfter = now + 0.15f;
+                return;
             }
-            if (_reviveInProgress && Time.realtimeSinceStartup - _reviveStartedAt < 0.5f &&
+            if (string.Equals(code, "ALREADY_CHANNELLING", StringComparison.Ordinal))
+            {
+                _nextDeliverRetryAt = now + Mathf.Max(0.25f, handsFreeRetryBackoffSeconds);
+                if (!_holdDeliver && (handsFreeMode || _touchDeliverDown) && _view != null && !string.IsNullOrEmpty(_view.channelId) &&
+                    !string.Equals(_view.channelId, _lastCancelledChannelId, StringComparison.Ordinal) && !_meDowned && IsMinotaurActive())
+                {
+                    AdoptDeliveryChannel(!handsFreeMode, now);
+                }
+                else if (_holdDeliver && !_channelSeen)
+                {
+                    ClearDeliverState();
+                }
+                _uiDirty = true;
+                return;
+            }
+            if (_holdDeliver && !_channelSeen && now - _holdStartedAt < 0.75f && MinotaurHandsFreeLogic.IsDeliverBeginErrorCode(code))
+            {
+                ClearDeliverState();
+                _nextDeliverRetryAt = now + Mathf.Max(0.25f, handsFreeRetryBackoffSeconds);
+                _uiDirty = true;
+            }
+            if (_reviveInProgress && now - _reviveStartedAt < 0.5f &&
                 (string.Equals(code, "ALREADY_REVIVING", StringComparison.Ordinal) ||
                  string.Equals(code, "NOT_DOWNED", StringComparison.Ordinal) ||
                  string.Equals(code, "WRONG_PHASE", StringComparison.Ordinal) ||
@@ -170,6 +482,7 @@ namespace ARPartyHorror.Haunt
                  string.Equals(code, "STOPPED", StringComparison.Ordinal)))
             {
                 ClearReviveState();
+                _nextReviveRetryAt = now + Mathf.Max(0.25f, handsFreeRetryBackoffSeconds);
                 _uiDirty = true;
             }
         }
@@ -288,10 +601,56 @@ namespace ARPartyHorror.Haunt
                     ClearReviveState();
                 }
             }
+
+            if (string.IsNullOrEmpty(v.channelId) ||
+                (!string.IsNullOrEmpty(_lastCancelledChannelId) &&
+                 !string.Equals(v.channelId, _lastCancelledChannelId, StringComparison.Ordinal)))
+            {
+                _lastCancelledChannelId = null;
+            }
+
+            if (!_holdDeliver)
+            {
+                if (_pendingTouchCancel && !string.IsNullOrEmpty(v.channelId))
+                {
+                    string cancelledId = v.channelId;
+                    _lastCancelledChannelId = cancelledId;
+                    _pendingTouchCancel = false;
+                    if (client != null && client.IsJoined && !client.Stopped)
+                    {
+                        client.Cancel(cancelledId);
+                    }
+                }
+                else if ((handsFreeMode || _touchDeliverDown) &&
+                         !string.IsNullOrEmpty(v.channelId) &&
+                         !string.Equals(v.channelId, _lastCancelledChannelId, StringComparison.Ordinal) &&
+                         !_meDowned &&
+                         IsMinotaurActive())
+                {
+                    AdoptDeliveryChannel(!handsFreeMode, Time.realtimeSinceStartup);
+                }
+            }
+            else if (!string.IsNullOrEmpty(v.channelId) &&
+                     !string.Equals(v.channelId, _lastCancelledChannelId, StringComparison.Ordinal))
+            {
+                _channelSeen = true;
+            }
             _uiDirty = true;
         }
 
         // =================================================================== gating
+
+        bool IsMinotaurActive()
+        {
+            return client != null && client.IsJoined && _view != null && !_view.IsNonMinotaurHaunt &&
+                   MinotaurHandsFreeLogic.IsActivePhase(_view.phase);
+        }
+
+        bool IsReviveActive()
+        {
+            return client != null && client.IsJoined && _view != null &&
+                   MinotaurHandsFreeLogic.IsActivePhase(_view.phase);
+        }
 
         bool LocalizationLost()
         {
@@ -303,28 +662,52 @@ namespace ARPartyHorror.Haunt
         /// <summary>True when ordinary gameplay actions must not be sent (tracking lost, localization lost, ALL-STOP, host pause, down, unjoined).</summary>
         bool Gated()
         {
-            return client == null || !client.IsJoined || client.ActionsPaused || LocalizationLost() || _meDowned;
+            return client == null || !client.IsJoined || client.ActionsPaused || client.Stopped || client.HostPaused ||
+                   client.LocalTracking != HauntTracking.Tracking || LocalizationLost() || _meDowned;
         }
 
-        void CancelHolds()
+        void CancelHolds(bool sendServerCancel = true)
         {
             if (_holdDeliver)
             {
                 string ch = _view != null ? _view.channelId : null;
-                if (!string.IsNullOrEmpty(ch) && !_finishSent && client != null) client.Cancel(ch); // allowed under every pause set
+                if (sendServerCancel && !string.IsNullOrEmpty(ch) && !_finishSent && client != null && !client.Stopped)
+                {
+                    _lastCancelledChannelId = ch;
+                    client.Cancel(ch); // allowed under tracking loss & host pause; never sent under ALL-STOP
+                }
             }
-            if (_reviveInProgress && client != null && !client.Stopped)
+            if (_reviveInProgress && sendServerCancel && client != null && !client.Stopped)
             {
                 client.SendCancelRevive(); // allowed under tracking loss and host pause; ALL-STOP clears revives server-side
             }
-            _holdDeliver = false; _finishSent = false; _channelSeen = false; _finishRetryAfter = 0f;
+            ClearDeliverState();
             ClearReviveState();
+        }
+
+        void ClearDeliverState()
+        {
+            _holdDeliver = false; _holdDeliverViaTouch = false; _finishSent = false; _channelSeen = false;
+            _finishRetryAfter = 0f; _holdStartedAt = 0f; _nextAckAt = 0f; _lastDeliverBannerTenths = -1;
             SetBar(_deliverBar, 0f);
+        }
+
+        void AdoptDeliveryChannel(bool viaTouch, float now)
+        {
+            _holdDeliver = true;
+            _holdDeliverViaTouch = viaTouch;
+            _finishSent = false;
+            _channelSeen = true;
+            _finishRetryAfter = 0f;
+            float dur = Mathf.Max(0.25f, deliverDurationSeconds);
+            float progress = _view != null ? Mathf.Clamp01(_view.channelProgress) : 0f;
+            _holdStartedAt = now - progress * dur;
+            _nextAckAt = now;
         }
 
         void ClearReviveState()
         {
-            _reviveInProgress = false; _reviveServerSeen = false; _reviveStartedAt = 0f; _reviveTarget = null; _lastReviveTenths = -1;
+            _reviveInProgress = false; _reviveViaTouch = false; _reviveServerSeen = false; _reviveStartedAt = 0f; _reviveTarget = null; _lastReviveTenths = -1;
             SetBar(_reviveBar, 0f);
         }
 
@@ -352,29 +735,44 @@ namespace ARPartyHorror.Haunt
 
         void OnDeliverDown()
         {
-            if (Gated() || string.IsNullOrEmpty(_carryingId)) return;
+            _touchDeliverDown = true;
+            _pendingTouchCancel = false;
+            if (handsFreeMode || Gated() || string.IsNullOrEmpty(_carryingId)) return;
             if (!_atDoor) { client.InteractTributeDoor(); return; } // not at the door yet: walk there first
-            _holdDeliver = true; _finishSent = false; _channelSeen = false; _finishRetryAfter = 0f;
+            _holdDeliver = true; _holdDeliverViaTouch = true; _finishSent = false; _channelSeen = false; _finishRetryAfter = 0f;
             _holdStartedAt = Time.realtimeSinceStartup;
             _nextAckAt = 0f;
-            if (!client.DeliverOffering(_carryingId)) _holdDeliver = false;
+            if (!client.DeliverOffering(_carryingId)) ClearDeliverState();
         }
 
         void OnDeliverUp()
         {
-            if (!_holdDeliver) return;
+            _touchDeliverDown = false;
+            if (!_holdDeliver || !_holdDeliverViaTouch) return;
             string ch = _view != null ? _view.channelId : null;
-            if (!_finishSent && !string.IsNullOrEmpty(ch) && client != null) client.Cancel(ch);
-            _holdDeliver = false; _finishSent = false; _channelSeen = false; _finishRetryAfter = 0f;
-            SetBar(_deliverBar, 0f);
+            if (!_finishSent)
+            {
+                if (!_channelSeen && string.IsNullOrEmpty(ch))
+                {
+                    _pendingTouchCancel = true;
+                }
+                else if (!string.IsNullOrEmpty(ch) && client != null && !client.Stopped)
+                {
+                    _lastCancelledChannelId = ch;
+                    client.Cancel(ch);
+                }
+            }
+            ClearDeliverState();
         }
 
         void OnReviveDown()
         {
-            if (Gated() || _reviveInProgress || string.IsNullOrEmpty(_downedMateId)) return;
+            bool allowFallbackReviveTouch = _view != null && _view.IsNonMinotaurHaunt;
+            if ((handsFreeMode && !allowFallbackReviveTouch) || Gated() || _reviveInProgress || string.IsNullOrEmpty(_downedMateId)) return;
             if (client.Revive(_downedMateId))
             {
                 _reviveInProgress = true;
+                _reviveViaTouch = true;
                 _reviveServerSeen = false;
                 _reviveTarget = _downedMateId;
                 _reviveStartedAt = Time.realtimeSinceStartup;
@@ -386,7 +784,7 @@ namespace ARPartyHorror.Haunt
 
         void OnReviveUp()
         {
-            if (!_reviveInProgress) return;
+            if (!_reviveInProgress || !_reviveViaTouch) return;
             if (client != null && !client.Stopped)
             {
                 client.SendCancelRevive();
@@ -418,44 +816,56 @@ namespace ARPartyHorror.Haunt
         {
             if (client == null) return;
             float now = Time.realtimeSinceStartup;
+            float dt = Time.unscaledDeltaTime;
 
             bool gated = Gated();
-            if (gated != _lastGated) { _lastGated = gated; _uiDirty = true; }
-            if (gated && (_holdDeliver || _reviveInProgress)) CancelHolds(); // tracking/localization lost mid-action
-
-            if (_holdDeliver)
+            if (gated != _lastGated || handsFreeMode != _lastHandsFreeMode)
             {
-                string ch = _view != null ? _view.channelId : null;
-                if (!string.IsNullOrEmpty(ch))
-                {
-                    _channelSeen = true;
-                    if (now >= _nextAckAt) { client.HoldAck(ch); _nextAckAt = now + holdAckIntervalSeconds; }
-                    if (!_finishSent && now >= _finishRetryAfter && _view.channelProgress >= 1f) { _finishSent = client.FinishDelivery(ch); }
-                    SetBar(_deliverBar, _view.channelProgress);
-                }
-                else if (_channelSeen || now - _holdStartedAt > holdStartTimeoutSeconds)
-                {
-                    _holdDeliver = false; _finishSent = false; _channelSeen = false; _finishRetryAfter = 0f; // delivered, cancelled by server, or never started
-                    SetBar(_deliverBar, 0f);
-                }
+                _lastGated = gated;
+                _lastHandsFreeMode = handsFreeMode;
+                _uiDirty = true;
             }
+            if (gated && (_holdDeliver || _reviveInProgress)) CancelHolds(sendServerCancel: !client.Stopped); // tracking/localization lost mid-action
 
-            if (_reviveInProgress)
+            if (handsFreeMode)
             {
-                float duration = Mathf.Max(0.1f, reviveDurationSeconds);
-                float elapsed = now - _reviveStartedAt;
-                float remaining = Mathf.Max(0f, duration - elapsed);
-                SetBar(_reviveBar, elapsed / duration);
-                int tenths = Mathf.Max(0, Mathf.CeilToInt(remaining * 10f));
-                if (_reviveLabel != null && tenths != _lastReviveTenths)
+                TickHandsFree(now, dt, gated);
+            }
+            else
+            {
+                if (_holdDeliver)
                 {
-                    _lastReviveTenths = tenths;
-                    _reviveLabel.text = "REVIVING... " + (tenths / 10) + "." + (tenths % 10) + "s";
+                    string ch = _view != null ? _view.channelId : null;
+                    if (!string.IsNullOrEmpty(ch))
+                    {
+                        _channelSeen = true;
+                        if (now >= _nextAckAt) { client.HoldAck(ch); _nextAckAt = now + holdAckIntervalSeconds; }
+                        if (!_finishSent && now >= _finishRetryAfter && _view.channelProgress >= 1f) { _finishSent = client.FinishDelivery(ch); }
+                        SetBar(_deliverBar, _view.channelProgress);
+                    }
+                    else if (_channelSeen || now - _holdStartedAt > holdStartTimeoutSeconds)
+                    {
+                        ClearDeliverState(); // delivered, cancelled by server, or never started
+                    }
                 }
-                if (elapsed >= duration)
+
+                if (_reviveInProgress)
                 {
-                    ClearReviveState();
-                    _uiDirty = true;
+                    float duration = Mathf.Max(0.1f, reviveDurationSeconds);
+                    float elapsed = now - _reviveStartedAt;
+                    float remaining = Mathf.Max(0f, duration - elapsed);
+                    SetBar(_reviveBar, elapsed / duration);
+                    int tenths = Mathf.Max(0, Mathf.CeilToInt(remaining * 10f));
+                    if (_reviveLabel != null && tenths != _lastReviveTenths)
+                    {
+                        _lastReviveTenths = tenths;
+                        _reviveLabel.text = "REVIVING... " + (tenths / 10) + "." + (tenths % 10) + "s";
+                    }
+                    if (elapsed >= duration)
+                    {
+                        ClearReviveState();
+                        _uiDirty = true;
+                    }
                 }
             }
 
@@ -464,13 +874,186 @@ namespace ARPartyHorror.Haunt
             bool hasStrikeTarget = !string.IsNullOrEmpty(ResolveStrikeTargetId());
             if (hasStrikeTarget != _lastHadStrikeTarget) { _lastHadStrikeTarget = hasStrikeTarget; _uiDirty = true; }
 
-            if (_chargeAimed && _sidestepLabel != null && sidestepButton != null && sidestepButton.gameObject.activeSelf)
+            if (!handsFreeMode && _chargeAimed && _sidestepLabel != null && sidestepButton != null && sidestepButton.gameObject.activeSelf)
             {
                 int tenths = Mathf.Max(0, Mathf.CeilToInt((_chargeHitAt - now) * 10f));
                 if (tenths != _lastTenths) { _lastTenths = tenths; _sidestepLabel.text = "SIDESTEP! " + (tenths / 10) + "." + (tenths % 10) + "s"; }
             }
 
             if (_uiDirty) RefreshUi();
+        }
+
+        void TickHandsFree(float now, float dt, bool gated)
+        {
+            bool active = IsMinotaurActive();
+            bool reviveActive = IsReviveActive();
+            string curNode = _view != null ? _view.myNodeId : null;
+            if ((!active && !reviveActive) || gated || string.IsNullOrEmpty(curNode) || !string.Equals(curNode, _lastStillNodeId, StringComparison.Ordinal))
+            {
+                _lastStillNodeId = curNode;
+                _fallbackStillSeconds = 0f;
+            }
+            else
+            {
+                _fallbackStillSeconds += dt;
+            }
+
+            bool isStill;
+            float stillnessSeconds;
+            if (handsFreeController != null)
+            {
+                SpatialMotionSnapshot motion = handsFreeController.LastMotion;
+                isStill = motion.IsStill;
+                stillnessSeconds = motion.StillnessSeconds;
+            }
+            else
+            {
+                isStill = true;
+                stillnessSeconds = _fallbackStillSeconds;
+            }
+
+            string ch = _view != null ? _view.channelId : null;
+            float chProg = _view != null ? _view.channelProgress : 0f;
+            if (_holdDeliver && !string.IsNullOrEmpty(ch)) _channelSeen = true;
+            if (_holdDeliver && string.IsNullOrEmpty(ch) && (_channelSeen || now - _holdStartedAt > holdStartTimeoutSeconds))
+            {
+                ClearDeliverState();
+                _uiDirty = true;
+            }
+
+            float deliverElapsed = _holdDeliver ? Mathf.Max(0f, now - _holdStartedAt) : 0f;
+            float reviveElapsed = _reviveInProgress ? Mathf.Max(0f, now - _reviveStartedAt) : 0f;
+
+            MinotaurHandsFreeDecision step = MinotaurHandsFreeLogic.EvaluateMinotaurHandsFreeStep(
+                active,
+                gated,
+                client.Stopped,
+                _meDowned,
+                isStill || (_reviveInProgress && _reviveViaTouch),
+                stillnessSeconds,
+                _nearOfferingId,
+                _carryingId,
+                _atDoor,
+                _requireWitness,
+                _witnesses,
+                _downedMateId,
+                _holdDeliver,
+                ch,
+                chProg,
+                deliverElapsed,
+                _nextAckAt,
+                _finishSent,
+                _finishRetryAfter,
+                _reviveInProgress,
+                _reviveTarget,
+                reviveElapsed,
+                now,
+                _nextPickupRetryAt,
+                _nextDeliverRetryAt,
+                _nextReviveRetryAt,
+                handsFreeStillnessSeconds,
+                deliverDurationSeconds,
+                reviveDurationSeconds,
+                reviveActive: reviveActive);
+
+            float backoff = Mathf.Max(0.25f, handsFreeRetryBackoffSeconds);
+            switch (step.action)
+            {
+                case MinotaurHandsFreeAction.PickupOffering:
+                    _nextPickupRetryAt = now + backoff;
+                    if (client.PickupOffering(step.offeringId)) _uiDirty = true;
+                    break;
+
+                case MinotaurHandsFreeAction.BeginDeliver:
+                    _nextDeliverRetryAt = now + backoff;
+                    if (client.DeliverOffering(step.offeringId))
+                    {
+                        _holdDeliver = true;
+                        _holdDeliverViaTouch = false;
+                        _finishSent = false;
+                        _channelSeen = false;
+                        _finishRetryAfter = 0f;
+                        _holdStartedAt = now;
+                        _nextAckAt = 0f;
+                        _uiDirty = true;
+                    }
+                    break;
+
+                case MinotaurHandsFreeAction.SendHoldAck:
+                    if (client.HoldAck(step.channelId))
+                    {
+                        _nextAckAt = now + holdAckIntervalSeconds;
+                    }
+                    break;
+
+                case MinotaurHandsFreeAction.FinishDelivery:
+                    _finishSent = client.FinishDelivery(step.channelId);
+                    _uiDirty = true;
+                    break;
+
+                case MinotaurHandsFreeAction.CancelDelivery:
+                    if (step.sendServerCancel && !client.Stopped && !string.IsNullOrEmpty(step.channelId))
+                    {
+                        _lastCancelledChannelId = step.channelId;
+                        client.Cancel(step.channelId);
+                    }
+                    ClearDeliverState();
+                    _nextDeliverRetryAt = now + backoff;
+                    _uiDirty = true;
+                    break;
+
+                case MinotaurHandsFreeAction.BeginRevive:
+                    _nextReviveRetryAt = now + backoff;
+                    if (client.Revive(step.reviveTargetId))
+                    {
+                        _reviveInProgress = true;
+                        _reviveViaTouch = false;
+                        _reviveServerSeen = false;
+                        _reviveTarget = step.reviveTargetId;
+                        _reviveStartedAt = now;
+                        _lastReviveTenths = -1;
+                        _uiDirty = true;
+                    }
+                    break;
+
+                case MinotaurHandsFreeAction.CancelRevive:
+                    if (step.sendServerCancel && !client.Stopped)
+                    {
+                        client.SendCancelRevive();
+                    }
+                    ClearReviveState();
+                    _nextReviveRetryAt = now + backoff;
+                    _uiDirty = true;
+                    break;
+            }
+
+            if (_holdDeliver)
+            {
+                float dur = Mathf.Max(0.25f, deliverDurationSeconds);
+                int tenths = Mathf.Max(0, Mathf.CeilToInt(dur * (1f - step.progress01) * 10f));
+                if (tenths != _lastDeliverBannerTenths)
+                {
+                    _lastDeliverBannerTenths = tenths;
+                    _uiDirty = true;
+                }
+            }
+
+            if (_reviveInProgress)
+            {
+                float dur = Mathf.Max(0.1f, reviveDurationSeconds);
+                float elapsed = now - _reviveStartedAt;
+                int tenths = Mathf.Max(0, Mathf.CeilToInt(Mathf.Max(0f, dur - elapsed) * 10f));
+                if (tenths != _lastReviveTenths)
+                {
+                    _lastReviveTenths = tenths;
+                    _uiDirty = true;
+                }
+                if (elapsed >= dur)
+                {
+                    ClearReviveState();
+                    _uiDirty = true;
+                }
+            }
         }
 
         // =================================================================== ui state
@@ -481,14 +1064,30 @@ namespace ARPartyHorror.Haunt
             bool joined = client != null && client.IsJoined;
             bool gated = Gated();
 
-            SetActive(pickupButton, joined && !string.IsNullOrEmpty(_nearOfferingId), !gated, "PICK UP " + (_nearOfferingLabel ?? ""));
-            SetActive(deliverButton, joined && !string.IsNullOrEmpty(_carryingId), !gated, _atDoor ? "HOLD 3s: DELIVER" : "GO TO TRIBUTE DOOR");
-            SetActive(reviveButton, joined && !string.IsNullOrEmpty(_downedMateId), !gated, _reviveInProgress ? (_lastReviveTenths < 0 ? "REVIVING..." : null) : "HOLD 3s: REVIVE");
-            SetActive(sidestepButton, joined && _chargeAimed, !gated, null);
-            string strikeTarget = ResolveStrikeTargetId();
-            bool strikeReady = Time.realtimeSinceStartup >= _strikeReadyAt;
-            SetActive(strikeButton, joined && !string.IsNullOrEmpty(strikeTarget), !gated && strikeReady, "STRIKE");
-            SetActive(cancelButton, joined && _view != null && !string.IsNullOrEmpty(_view.channelId), joined, "CANCEL");
+            if (handsFreeMode)
+            {
+                // Minimal-touch hands-free HUD: hide clutter action buttons, leaving status readout
+                // plus compact revive fallback in non-Minotaur haunts whenever a downed teammate is at this node.
+                SetActive(pickupButton, false, false, null);
+                SetActive(deliverButton, false, false, null);
+                bool showNonMinotaurReviveFallback = joined && _view != null && _view.IsNonMinotaurHaunt &&
+                                                     (!string.IsNullOrEmpty(_downedMateId) || _reviveInProgress);
+                SetActive(reviveButton, showNonMinotaurReviveFallback, !gated, _reviveInProgress ? (_lastReviveTenths < 0 ? "REVIVING..." : null) : "HOLD 3s: REVIVE");
+                SetActive(sidestepButton, false, false, null);
+                SetActive(strikeButton, false, false, null);
+                SetActive(cancelButton, false, false, null);
+            }
+            else
+            {
+                SetActive(pickupButton, joined && !string.IsNullOrEmpty(_nearOfferingId), !gated, "PICK UP " + (_nearOfferingLabel ?? ""));
+                SetActive(deliverButton, joined && !string.IsNullOrEmpty(_carryingId), !gated, _atDoor ? "HOLD 3s: DELIVER" : "GO TO TRIBUTE DOOR");
+                SetActive(reviveButton, joined && !string.IsNullOrEmpty(_downedMateId), !gated, _reviveInProgress ? (_lastReviveTenths < 0 ? "REVIVING..." : null) : "HOLD 3s: REVIVE");
+                SetActive(sidestepButton, joined && _chargeAimed, !gated, null);
+                string strikeTarget = ResolveStrikeTargetId();
+                bool strikeReady = Time.realtimeSinceStartup >= _strikeReadyAt;
+                SetActive(strikeButton, joined && !string.IsNullOrEmpty(strikeTarget), !gated && strikeReady, "STRIKE");
+                SetActive(cancelButton, joined && _view != null && !string.IsNullOrEmpty(_view.channelId), joined, "CANCEL");
+            }
             bool stopped = client != null && client.Stopped;
             SetActive(allStopButton, showSafetyButtons && joined, true, "ALL-STOP");
             SetActive(resumeButton, showSafetyButtons && joined && stopped, client != null && client.IsHost, client != null && client.IsHost ? "HOST: RESUME" : "WAITING FOR HOST");
@@ -499,7 +1098,19 @@ namespace ARPartyHorror.Haunt
             else if (client.PauseReason.Length > 0) banner = client.PauseReason;
             else if (LocalizationLost()) banner = "LOCALIZING... ACTIONS PAUSED";
             else if (_meDowned) banner = "YOU ARE DOWN";
+            else if (handsFreeMode && _holdDeliver)
+            {
+                int tenths = _lastDeliverBannerTenths >= 0 ? _lastDeliverBannerTenths : Mathf.CeilToInt(Mathf.Max(0.25f, deliverDurationSeconds) * 10f);
+                banner = _finishSent ? "DELIVERING..." : "AUTO-DELIVERING... " + (tenths / 10) + "." + (tenths % 10) + "s";
+            }
+            else if (handsFreeMode && _reviveInProgress)
+            {
+                int tenths = _lastReviveTenths >= 0 ? _lastReviveTenths : Mathf.CeilToInt(Mathf.Max(0.1f, reviveDurationSeconds) * 10f);
+                banner = "AUTO-REVIVING... " + (tenths / 10) + "." + (tenths % 10) + "s";
+            }
             else if (!string.IsNullOrEmpty(_carryingId) && _atDoor && _requireWitness) banner = _witnesses > 0 ? "WITNESS AT DOOR: " + _witnesses : "NEED A WITNESS AT THE DOOR";
+            else if (handsFreeMode && _chargeAimed) banner = "CHARGE INCOMING — SIDESTEP!";
+            else if (handsFreeMode && !string.IsNullOrEmpty(_nearOfferingId)) banner = "HOLD STILL TO PICK UP " + (_nearOfferingLabel ?? "OFFERING").ToUpperInvariant();
             SetBanner(banner);
         }
 

@@ -58,7 +58,9 @@ namespace ARPartyHorror.Haunt
         public bool IsTalosHaunt => string.Equals(scenarioId, "H10-01.talos", StringComparison.OrdinalIgnoreCase);
         public bool IsGolemHaunt => string.Equals(scenarioId, "H8-01.golem-wipe", StringComparison.OrdinalIgnoreCase);
         public bool IsDrownedHaunt => string.Equals(scenarioId, "H4-03.drowned-seal", StringComparison.OrdinalIgnoreCase);
-        public bool IsNonMinotaurHaunt => IsDraculaHaunt || IsQueenHaunt || IsTalosHaunt || IsGolemHaunt || IsDrownedHaunt;
+        public bool IsClownHaunt => string.Equals(scenarioId, "H0-03.humming-clown", StringComparison.OrdinalIgnoreCase);
+        public bool IsWerewolfHaunt => string.Equals(scenarioId, "H6-03.werewolf-restraint", StringComparison.OrdinalIgnoreCase);
+        public bool IsNonMinotaurHaunt => IsDraculaHaunt || IsQueenHaunt || IsTalosHaunt || IsGolemHaunt || IsDrownedHaunt || IsClownHaunt || IsWerewolfHaunt;
         public string phase;
         public string hostId;
         public bool hostPaused;
@@ -870,6 +872,71 @@ namespace ARPartyHorror.Haunt
         public bool FinishPlace(string channelId = null)
         {
             return Send("finishPlace", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(channelId)) o["channelId"] = channelId.Trim();
+            });
+        }
+
+        // ---- Humming Clown H0-03 Strike commands (never added to Tracking/HostPaused/Stopped allow-lists) ----
+        public bool DodgeThrow() { return Send("dodgeThrow"); }
+
+        public bool HitClown(int amount) { return Send("hitClown", o => o["amount"] = Mathf.Clamp(amount, 1, 200)); }
+
+        public bool UseFlashBulb(string itemId = null)
+        {
+            return Send("useFlashBulb", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(itemId)) o["itemId"] = itemId.Trim();
+            });
+        }
+
+        public bool BeginClownStrike(string itemId = null)
+        {
+            return Send("beginClownStrike", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(itemId)) o["itemId"] = itemId.Trim();
+            });
+        }
+
+        public bool FinishClownStrike(string channelId = null)
+        {
+            return Send("finishClownStrike", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(channelId)) o["channelId"] = channelId.Trim();
+            });
+        }
+
+        // ---- Werewolf H6-03 Restraint commands (never added to Tracking/HostPaused/Stopped allow-lists) ----
+        public bool HitWerewolf(int amount, bool silver = false)
+        {
+            return Send("hitWerewolf", o =>
+            {
+                o["amount"] = Mathf.Clamp(amount, 1, 200);
+                o["silver"] = silver;
+            });
+        }
+
+        public bool SilverStrike(string itemId = null)
+        {
+            return Send("silverStrike", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(itemId)) o["itemId"] = itemId.Trim();
+            });
+        }
+
+        public bool CalmBowl(string itemId = null)
+        {
+            return Send("calmBowl", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(itemId)) o["itemId"] = itemId.Trim();
+            });
+        }
+
+        public bool BeginRestraint() { return Send("beginRestraint"); }
+
+        public bool FinishRestraint(string channelId = null)
+        {
+            return Send("finishRestraint", o =>
             {
                 if (!string.IsNullOrWhiteSpace(channelId)) o["channelId"] = channelId.Trim();
             });

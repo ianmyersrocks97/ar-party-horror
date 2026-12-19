@@ -184,8 +184,47 @@ namespace ARPartyHorror.Haunt
         }
     }
 
+    /// <summary>Resolved hands-free IMU Slash command for Talos H10-01 (Drone strike or Ankle strike).</summary>
+    public enum TalosSlashKind
+    {
+        None,
+        StrikeEnemy,
+        StrikeAnkle
+    }
+
+    [Serializable]
+    public struct TalosSlashCommand
+    {
+        public TalosSlashKind kind;
+        public string targetId;
+        public string itemId;
+    }
+
+    /// <summary>Deterministic step action for Talos hands-free proximity + stillness auto-pickup and 5s auto-defuse.</summary>
+    public enum TalosHandsFreeAction
+    {
+        None,
+        PickupItem,
+        BeginDefuse,
+        SendHoldAck,
+        FinishDefuse,
+        CancelDefuse
+    }
+
+    /// <summary>Pure-C# step evaluation result for Talos hands-free interactions.</summary>
+    [Serializable]
+    public struct TalosHandsFreeDecision
+    {
+        public TalosHandsFreeAction action;
+        public string itemId;
+        public string nodeId;
+        public string channelId;
+        public bool sendServerCancel;
+        public float progress01;
+    }
+
     /// <summary>
-    /// Pure-C# parsing, context-action resolution, and status banner formatting for Talos H10-01 Defuse
+    /// Pure-C# parsing, context-action resolution, hands-free step evaluation, and status banner formatting for Talos H10-01 Defuse
     /// (EditMode testable without AR hardware or Unity scene objects).
     /// </summary>
     public static class TalosDefuseLogic
@@ -198,6 +237,10 @@ namespace ARPartyHorror.Haunt
         public const int EmpCooldownMs = 20000;
         public const int EmpShutdownMs = 10000;
         public const int DefuseDurationMs = 5000;
+        public const float DefaultDefuseDurationSeconds = 5.0f;
+        public const float DefaultHoldAckIntervalSeconds = 0.5f;
+        public const float DefaultSteadyStillnessSeconds = 0.6f;
+        public const float DefaultRetryBackoffSeconds = 1.0f;
         public const int HoldLeaseMs = 1500;
 
         /// <summary>
@@ -569,6 +612,278 @@ namespace ARPartyHorror.Haunt
                    string.Equals(phase, "R3", StringComparison.OrdinalIgnoreCase);
         }
 
+        public static bool IsDefused(TalosDefuseView view)
+        {
+            if (view == null) return false;
+            string outcome = view.boss != null ? (view.boss.outcome ?? "") : "";
+            return string.Equals(outcome, DefuseOutcomeWon, StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(view.phase, "COMPLETE", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// Resolves hands-free IMU Slash command for Talos H10-01:
+        /// - Strikes nearest target in <c>strikeTargets</c> (Scout Drone / Shock Drone)
+        /// - Or triggers <c>StrikeAnkle</c> (with optional Arc Wrench) when in R3 at <c>ankleNodeId</c> and Talos is NOT suppressed.
+        /// </summary>
+        public static bool ResolveHandsFreeSlashAction(TalosDefuseView view, bool actionsGated, out TalosSlashCommand command)
+        {
+            command = default(TalosSlashCommand);
+            if (view == null || !view.IsTalos || view.downed || actionsGated) return false;
+            if (!IsRoundPhase(view.phase) || IsDefused(view)) return false;
+
+            string droneTargetId = SelectNearestStrikeTarget(view);
+            if (!string.IsNullOrEmpty(droneTargetId))
+            {
+                command = new TalosSlashCommand
+                {
+                    kind = TalosSlashKind.StrikeEnemy,
+                    targetId = droneTargetId
+                };
+                return true;
+            }
+
+            bool isR3 = string.Equals(view.phase, "R3", StringComparison.OrdinalIgnoreCase);
+            bool suppressed = view.boss != null && view.boss.suppressed;
+            string ankleNode = (view.boss != null && !string.IsNullOrEmpty(view.boss.ankleNodeId))
+                ? view.boss.ankleNodeId
+                : DefaultAnkleNodeId;
+
+            if (isR3 && !suppressed &&
+                !string.IsNullOrEmpty(view.myNodeId) &&
+                string.Equals(view.myNodeId, ankleNode, StringComparison.Ordinal))
+            {
+                TalosItemState wrench = FindCarriedUsableWrench(view);
+                command = new TalosSlashCommand
+                {
+                    kind = TalosSlashKind.StrikeAnkle,
+                    itemId = wrench != null ? wrench.id : null
+                };
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Checks whether D261 EMP Disruptor can be fired via Poke or Volume Up:
+        /// requires R3, carrying ready <c>D261</c>, Talos NOT already EMP-shutdown/suppressed, and sanity &gt;= 10.
+        /// </summary>
+        public static bool CanUseEmp(TalosDefuseView view, bool actionsGated, out string itemId)
+        {
+            itemId = null;
+            if (view == null || !view.IsTalos || view.downed || actionsGated) return false;
+            if (!string.Equals(view.phase, "R3", StringComparison.OrdinalIgnoreCase) || IsDefused(view)) return false;
+            if (view.boss != null && (view.boss.empShutdown || view.boss.suppressed || view.boss.defuseAvailable)) return false;
+            if (view.sanity < EmpSanityCost) return false;
+
+            TalosItemState emp = FindCarriedReadyEmp(view);
+            if (emp == null) return false;
+            itemId = emp.id;
+            return true;
+        }
+
+        /// <summary>
+        /// Checks whether an active server-owned defuse hold in <paramref name="view"/> should be adopted locally.
+        /// </summary>
+        public static bool CanAdoptServerHold(
+            TalosDefuseView view,
+            bool currentlyHolding,
+            string lastCancelledChannelId,
+            out TalosHoldState adoptedHold)
+        {
+            adoptedHold = null;
+            if (currentlyHolding || view == null || !view.IsTalos || view.downed) return false;
+            if (view.activeHold == null || string.IsNullOrEmpty(view.activeHold.id)) return false;
+            if (!string.Equals(view.activeHold.kind, "defuse", StringComparison.OrdinalIgnoreCase)) return false;
+            if (!string.IsNullOrEmpty(lastCancelledChannelId) &&
+                string.Equals(view.activeHold.id, lastCancelledChannelId, StringComparison.Ordinal))
+            {
+                return false;
+            }
+            adoptedHold = view.activeHold;
+            return true;
+        }
+
+        /// <summary>Returns true if <paramref name="code"/> is a server rejection for a begin-defuse hold attempt.</summary>
+        public static bool IsBeginHoldErrorCode(string code)
+        {
+            if (string.IsNullOrEmpty(code)) return false;
+            return string.Equals(code, "WRONG_PHASE", StringComparison.Ordinal) ||
+                   string.Equals(code, "WRONG_NODE", StringComparison.Ordinal) ||
+                   string.Equals(code, "ALREADY_DEFUSED", StringComparison.Ordinal) ||
+                   string.Equals(code, "TALOS_NOT_SUPPRESSED", StringComparison.Ordinal) ||
+                   string.Equals(code, "DEFUSE_IN_PROGRESS", StringComparison.Ordinal) ||
+                   string.Equals(code, "ITEM_NOT_CARRIED", StringComparison.Ordinal) ||
+                   string.Equals(code, "ITEM_SPENT", StringComparison.Ordinal) ||
+                   string.Equals(code, "ALREADY_CHANNELLING", StringComparison.Ordinal) ||
+                   string.Equals(code, "PLAYER_DOWNED", StringComparison.Ordinal) ||
+                   string.Equals(code, "STALE_GENERATION", StringComparison.Ordinal) ||
+                   string.Equals(code, "TRACKING_LOST", StringComparison.Ordinal) ||
+                   string.Equals(code, "HOST_PAUSED", StringComparison.Ordinal) ||
+                   string.Equals(code, "STOPPED", StringComparison.Ordinal);
+        }
+
+        /// <summary>
+        /// Pure-C# deterministic step evaluation for Talos hands-free proximity + stillness auto-pickup and 5s auto-defuse:
+        /// - Auto-picks up staged items on steady dwell (&gt;= 0.6s)
+        /// - At <c>defuseNodeId</c> (<c>spine</c>) in R3 when <c>defuseAvailable &amp;&amp; !defuseInProgressByOther</c>,
+        ///   auto-starts <c>BeginDefuse</c> -&gt; <c>HoldAck</c> -&gt; <c>FinishDefuse</c> (5s), auto-cancelling on walk-away / gating
+        ///   (never sending server cancel on ALL-STOP).
+        /// </summary>
+        public static TalosHandsFreeDecision EvaluateTalosHandsFreeStep(
+            TalosDefuseView view,
+            bool actionsGated,
+            bool isStopped,
+            bool isStill,
+            float stillnessSeconds,
+            bool currentlyHolding,
+            string activeChannelId,
+            float holdElapsedSec,
+            float nextAckAt,
+            float nowSec,
+            bool finishSent,
+            float finishRetryAfter = 0f,
+            float defuseDurationSec = DefaultDefuseDurationSeconds,
+            float nextBeginRetryAt = 0f,
+            float nextPickupRetryAt = 0f,
+            float requiredStillnessSec = DefaultSteadyStillnessSeconds)
+        {
+            var decision = new TalosHandsFreeDecision
+            {
+                action = TalosHandsFreeAction.None,
+                channelId = activeChannelId
+            };
+
+            if (view == null || !view.IsTalos)
+            {
+                if (currentlyHolding)
+                {
+                    decision.action = TalosHandsFreeAction.CancelDefuse;
+                    decision.sendServerCancel = !finishSent && !isStopped && !string.IsNullOrEmpty(activeChannelId);
+                }
+                return decision;
+            }
+
+            string defuseNode = (view.boss != null && !string.IsNullOrEmpty(view.boss.defuseNodeId))
+                ? view.boss.defuseNodeId
+                : DefaultDefuseNodeId;
+            bool isDefused = IsDefused(view);
+
+            if (currentlyHolding)
+            {
+                bool atDefuseNode = !string.IsNullOrEmpty(view.myNodeId) &&
+                                    string.Equals(view.myNodeId, defuseNode, StringComparison.Ordinal);
+                bool defuseStillOpen = view.boss != null && view.boss.defuseAvailable;
+                bool validPhase = string.Equals(view.phase, "R3", StringComparison.OrdinalIgnoreCase);
+                bool shouldCancel = actionsGated || view.downed || !isStill || !atDefuseNode || !validPhase || (!defuseStillOpen && !isDefused) || isDefused;
+
+                if (shouldCancel)
+                {
+                    string chan = !string.IsNullOrEmpty(activeChannelId)
+                        ? activeChannelId
+                        : (view.activeHold != null ? view.activeHold.id : null);
+                    decision.action = TalosHandsFreeAction.CancelDefuse;
+                    decision.channelId = chan;
+                    decision.sendServerCancel = !finishSent && !isStopped && !view.downed && !isDefused && !string.IsNullOrEmpty(chan);
+                    decision.progress01 = 0f;
+                    return decision;
+                }
+
+                float duration = Mathf.Max(0.25f, defuseDurationSec);
+                float progress = view.activeHold != null
+                    ? Mathf.Clamp01(1f - (view.activeHold.remainingMs / (duration * 1000f)))
+                    : Mathf.Clamp01(Mathf.Max(0f, holdElapsedSec) / duration);
+                decision.progress01 = progress;
+
+                bool serverRemainingDone = view.activeHold != null && view.activeHold.remainingMs <= 0;
+                bool elapsedDone = holdElapsedSec >= duration;
+
+                if (!finishSent && nowSec >= finishRetryAfter && (serverRemainingDone || elapsedDone))
+                {
+                    decision.action = TalosHandsFreeAction.FinishDefuse;
+                    decision.channelId = activeChannelId;
+                    return decision;
+                }
+
+                if (nowSec >= nextAckAt && !string.IsNullOrEmpty(activeChannelId))
+                {
+                    decision.action = TalosHandsFreeAction.SendHoldAck;
+                    decision.channelId = activeChannelId;
+                    return decision;
+                }
+
+                return decision;
+            }
+
+            if (actionsGated || view.downed || isDefused) return decision;
+            if (view.activeHold != null && !string.IsNullOrEmpty(view.activeHold.id)) return decision;
+
+            bool steady = isStill && stillnessSeconds >= Mathf.Max(0.05f, requiredStillnessSec);
+            if (!steady) return decision;
+
+            string phase = view.phase ?? "";
+
+            // 1. Staged item auto-pickup during moving phases
+            if (IsMovingPhase(phase) && !string.IsNullOrEmpty(view.myNodeId) && nowSec >= nextPickupRetryAt)
+            {
+                TalosItemState staged = FindBestStagedItemAtNode(view.items, view.myNodeId);
+                if (staged != null)
+                {
+                    decision.action = TalosHandsFreeAction.PickupItem;
+                    decision.itemId = staged.id;
+                    decision.nodeId = view.myNodeId;
+                    return decision;
+                }
+            }
+
+            // 2. R3: 5s Auto-Defuse at spine when defuseAvailable && !defuseInProgressByOther
+            if (nowSec >= nextBeginRetryAt &&
+                string.Equals(phase, "R3", StringComparison.OrdinalIgnoreCase) &&
+                view.boss != null &&
+                view.boss.defuseAvailable &&
+                !view.defuseInProgressByOther &&
+                !string.IsNullOrEmpty(view.myNodeId) &&
+                string.Equals(view.myNodeId, defuseNode, StringComparison.Ordinal))
+            {
+                TalosItemState defuseKit = FindCarriedDefuseKit(view);
+                if (defuseKit != null)
+                {
+                    decision.action = TalosHandsFreeAction.BeginDefuse;
+                    decision.itemId = defuseKit.id;
+                    decision.nodeId = defuseNode;
+                    return decision;
+                }
+            }
+
+            return decision;
+        }
+
+        private static string SelectNearestStrikeTarget(TalosDefuseView view)
+        {
+            if (view == null || view.strikeTargets == null || view.strikeTargets.Count == 0) return null;
+
+            if (!string.IsNullOrEmpty(view.myNodeId) && view.enemies != null)
+            {
+                for (int i = 0; i < view.strikeTargets.Count; i++)
+                {
+                    string id = view.strikeTargets[i];
+                    if (string.IsNullOrEmpty(id)) continue;
+                    for (int e = 0; e < view.enemies.Count; e++)
+                    {
+                        TalosEnemyState enemy = view.enemies[e];
+                        if (enemy != null && enemy.alive &&
+                            string.Equals(enemy.id, id, StringComparison.Ordinal) &&
+                            string.Equals(enemy.nodeId, view.myNodeId, StringComparison.Ordinal))
+                        {
+                            return id;
+                        }
+                    }
+                }
+            }
+
+            return FirstNonEmpty(view.strikeTargets);
+        }
+
         private static TalosItemState FindBestStagedItemAtNode(List<TalosItemState> items, string nodeId)
         {
             if (items == null || items.Count == 0 || string.IsNullOrEmpty(nodeId)) return null;
@@ -882,8 +1197,10 @@ namespace ARPartyHorror.Haunt
         [SerializeField] private MinotaurClient client;
         [SerializeField] private RoomLocationTracker tracker;
         [SerializeField] private RoomLocationPoseSource poseSource;
+        [SerializeField] private SpatialArHandsFreeController handsFreeController;
 
-        [Header("HUD")]
+        [Header("Hands-Free & HUD")]
+        [SerializeField] private bool handsFreeMode = true;
         [SerializeField] private int sortingOrder = 457;
         [SerializeField] private bool requireRoomLocalization = false;
 
@@ -892,6 +1209,8 @@ namespace ARPartyHorror.Haunt
         [SerializeField] private float holdAckIntervalSeconds = 0.5f;
         [SerializeField] private float holdStartTimeoutSeconds = 2.5f;
         [SerializeField] private float strikeCooldownSeconds = 1.0f;
+        [SerializeField] private float handsFreeStillnessSeconds = TalosDefuseLogic.DefaultSteadyStillnessSeconds;
+        [SerializeField] private float handsFreeRetryBackoffSeconds = TalosDefuseLogic.DefaultRetryBackoffSeconds;
 
         [Header("AR Look (all alpha < 1 transparent unlit)")]
         [SerializeField] private float groundYOffset = 0f;
@@ -912,6 +1231,8 @@ namespace ARPartyHorror.Haunt
         private static readonly Color AnkleBtnColor = new Color(0.84f, 0.48f, 0.14f, 0.96f);
         private static readonly Color StrikeBtnColor = new Color(0.72f, 0.20f, 0.34f, 0.94f);
         private static readonly Color HoldActiveBtnColor = new Color(0.14f, 0.76f, 0.54f, 0.96f);
+        private static readonly Color ProgressTrackColor = new Color(0.05f, 0.07f, 0.10f, 0.80f);
+        private static readonly Color ProgressFillColor = new Color(0.14f, 0.82f, 0.92f, 0.92f);
 
         private sealed class RingVisual
         {
@@ -959,12 +1280,17 @@ namespace ARPartyHorror.Haunt
         private TalosDefuseView _talosView = new TalosDefuseView();
         private TalosActionRecommendation _currentRec = TalosActionRecommendation.None();
         private bool _wired;
+        private bool _handsFreeWired;
         private bool _uiDirty = true;
         private bool _lastGated = true;
         private bool _lastStrikeCooldown;
+        private bool _lastHandsFreeMode = true;
 
-        // ---- 5s press-and-hold state ----
+        // ---- 5s press-and-hold & hands-free state ----
         private bool _holding;
+        private bool _holdViaTouch;
+        private bool _touchPointerDown;
+        private bool _pendingTouchCancel;
         private bool _pointerDownStartedHold;
         private string _holdChannelId;
         private string _lastCancelledChannelId;
@@ -974,7 +1300,14 @@ namespace ARPartyHorror.Haunt
         private float _holdStartedAt;
         private float _nextAckAt;
         private float _finishRetryAfter;
+        private float _nextBeginRetryAt;
+        private float _nextPickupRetryAt;
         private float _strikeReadyAt;
+        private float _fallbackStillSeconds;
+        private string _lastStillNodeId;
+        private int _lastProgressTenths = -1;
+        private bool _lastProgressFinishSent;
+        private float _lastHandsFreeFill = -1f;
 
         // ---- HUD ----
         private Canvas _canvas;
@@ -982,11 +1315,27 @@ namespace ARPartyHorror.Haunt
         private GameObject _hudRoot;
         private Image _bannerBg;
         private Text _bannerText;
+        private GameObject _handsFreeProgressRoot;
+        private RectTransform _handsFreeProgressFill;
+        private Text _handsFreeProgressText;
         private Button _actionButton;
         private Image _actionButtonBg;
         private Text _actionButtonLabel;
         private RectTransform _holdBar;
         private bool _uiAllowed = true;
+
+        public bool HandsFreeMode
+        {
+            get => handsFreeMode;
+            set
+            {
+                if (handsFreeMode != value)
+                {
+                    handsFreeMode = value;
+                    _uiDirty = true;
+                }
+            }
+        }
 
         public bool IsShowing => _shown;
         public bool IsHolding => _holding;
@@ -996,16 +1345,23 @@ namespace ARPartyHorror.Haunt
 
         public void Bind(MinotaurClient c, RoomLocationTracker t)
         {
-            Bind(c, t, poseSource);
+            Bind(c, t, poseSource, handsFreeController);
         }
 
         public void Bind(MinotaurClient c, RoomLocationTracker t, RoomLocationPoseSource p)
+        {
+            Bind(c, t, p, handsFreeController);
+        }
+
+        public void Bind(MinotaurClient c, RoomLocationTracker t, RoomLocationPoseSource p, SpatialArHandsFreeController handsFree)
         {
             Unwire();
             client = c;
             tracker = t;
             if (p != null) poseSource = p;
             if (poseSource == null) poseSource = FindObjectOfType<RoomLocationPoseSource>();
+            if (handsFree != null) handsFreeController = handsFree;
+            if (handsFreeController == null) handsFreeController = FindObjectOfType<SpatialArHandsFreeController>();
             Wire();
             if (client != null && client.View != null)
             {
@@ -1034,6 +1390,7 @@ namespace ARPartyHorror.Haunt
             if (client == null) client = FindObjectOfType<MinotaurClient>();
             if (tracker == null) tracker = FindObjectOfType<RoomLocationTracker>();
             if (poseSource == null) poseSource = FindObjectOfType<RoomLocationPoseSource>();
+            if (handsFreeController == null) handsFreeController = FindObjectOfType<SpatialArHandsFreeController>();
             Wire();
             if (client != null && client.View != null)
             {
@@ -1063,32 +1420,101 @@ namespace ARPartyHorror.Haunt
 
         private void Wire()
         {
-            if (_wired || client == null) return;
-            client.SnapshotReceived += OnSnapshot;
-            client.RoomPackageReady += OnRoomPackageReady;
-            client.ActionsPausedChanged += OnPausedChanged;
-            client.AllStopped += OnAllStop;
-            client.Resumed += OnResumed;
-            client.LinkStateChanged += OnLinkChanged;
-            client.ServerError += OnServerError;
-            _wired = true;
+            if (!_wired && client != null)
+            {
+                client.SnapshotReceived += OnSnapshot;
+                client.RoomPackageReady += OnRoomPackageReady;
+                client.ActionsPausedChanged += OnPausedChanged;
+                client.AllStopped += OnAllStop;
+                client.Resumed += OnResumed;
+                client.LinkStateChanged += OnLinkChanged;
+                client.ServerError += OnServerError;
+                _wired = true;
+            }
+
+            if (!_handsFreeWired && handsFreeController != null)
+            {
+                handsFreeController.OnPhoneSlash += OnHandsFreeSlash;
+                handsFreeController.OnPhonePoke += OnHandsFreePoke;
+                handsFreeController.OnVolumeUpBatterySwap += OnHandsFreeVolumeUp;
+                _handsFreeWired = true;
+            }
         }
 
         private void Unwire()
         {
-            if (!_wired || client == null)
+            if (_wired && client != null)
             {
-                _wired = false;
+                client.SnapshotReceived -= OnSnapshot;
+                client.RoomPackageReady -= OnRoomPackageReady;
+                client.ActionsPausedChanged -= OnPausedChanged;
+                client.AllStopped -= OnAllStop;
+                client.Resumed -= OnResumed;
+                client.LinkStateChanged -= OnLinkChanged;
+                client.ServerError -= OnServerError;
+            }
+            _wired = false;
+
+            if (_handsFreeWired && handsFreeController != null)
+            {
+                handsFreeController.OnPhoneSlash -= OnHandsFreeSlash;
+                handsFreeController.OnPhonePoke -= OnHandsFreePoke;
+                handsFreeController.OnVolumeUpBatterySwap -= OnHandsFreeVolumeUp;
+            }
+            _handsFreeWired = false;
+        }
+
+        // =================================================================== hands-free gesture events
+
+        private void OnHandsFreeSlash(float magnitude)
+        {
+            if (!handsFreeMode || !IsTalosActive() || IsActionsGated() || _talosView.downed) return;
+            float now = Time.realtimeSinceStartup;
+            if (now < _strikeReadyAt) return;
+
+            if (!TalosDefuseLogic.ResolveHandsFreeSlashAction(_talosView, actionsGated: false, out TalosSlashCommand cmd))
+            {
                 return;
             }
-            client.SnapshotReceived -= OnSnapshot;
-            client.RoomPackageReady -= OnRoomPackageReady;
-            client.ActionsPausedChanged -= OnPausedChanged;
-            client.AllStopped -= OnAllStop;
-            client.Resumed -= OnResumed;
-            client.LinkStateChanged -= OnLinkChanged;
-            client.ServerError -= OnServerError;
-            _wired = false;
+
+            bool sent = false;
+            if (cmd.kind == TalosSlashKind.StrikeEnemy && !string.IsNullOrEmpty(cmd.targetId))
+            {
+                sent = client != null && client.Strike(cmd.targetId);
+            }
+            else if (cmd.kind == TalosSlashKind.StrikeAnkle)
+            {
+                sent = client != null && client.StrikeAnkle(cmd.itemId);
+            }
+
+            if (sent)
+            {
+                _strikeReadyAt = now + Mathf.Max(0.2f, strikeCooldownSeconds);
+                _uiDirty = true;
+            }
+        }
+
+        private void OnHandsFreePoke(float magnitude)
+        {
+            if (!handsFreeMode || !IsTalosActive() || IsActionsGated() || _talosView.downed) return;
+            TryHandsFreeUseEmp();
+        }
+
+        private void OnHandsFreeVolumeUp()
+        {
+            if (!handsFreeMode || !IsTalosActive() || IsActionsGated() || _talosView.downed) return;
+            TryHandsFreeUseEmp();
+        }
+
+        private void TryHandsFreeUseEmp()
+        {
+            if (TalosDefuseLogic.CanUseEmp(_talosView, actionsGated: false, out string empId))
+            {
+                if (client != null && client.UseEmp(empId))
+                {
+                    _uiDirty = true;
+                }
+            }
         }
 
         // =================================================================== client events
@@ -1100,9 +1526,13 @@ namespace ARPartyHorror.Haunt
 
         private void OnPausedChanged(bool paused, string reason)
         {
-            if (paused && _holding)
+            if (paused)
             {
-                CancelActiveHold(sendServerCancel: client != null && !client.Stopped);
+                _fallbackStillSeconds = 0f;
+                if (_holding)
+                {
+                    CancelActiveHold(sendServerCancel: client != null && !client.Stopped);
+                }
             }
             _uiDirty = true;
         }
@@ -1110,6 +1540,9 @@ namespace ARPartyHorror.Haunt
         private void OnAllStop(MinotaurAllStopEvent evt)
         {
             // Never send Cancel when client.Stopped (ALL-STOP clears holds server-side).
+            _touchPointerDown = false;
+            _pendingTouchCancel = false;
+            _fallbackStillSeconds = 0f;
             CancelActiveHold(sendServerCancel: false);
             _uiDirty = true;
         }
@@ -1123,6 +1556,9 @@ namespace ARPartyHorror.Haunt
         {
             if (state != HauntLinkState.Joined)
             {
+                _touchPointerDown = false;
+                _pendingTouchCancel = false;
+                _fallbackStillSeconds = 0f;
                 CancelActiveHold(sendServerCancel: false);
             }
             _uiDirty = true;
@@ -1130,12 +1566,36 @@ namespace ARPartyHorror.Haunt
 
         private void OnServerError(string code, string message)
         {
+            float now = Time.realtimeSinceStartup;
+            float backoff = Mathf.Max(0.25f, handsFreeRetryBackoffSeconds);
+
+            if (string.Equals(code, "ALREADY_CHANNELLING", StringComparison.Ordinal))
+            {
+                _nextBeginRetryAt = now + backoff;
+                if ((handsFreeMode || _touchPointerDown) &&
+                    TalosDefuseLogic.CanAdoptServerHold(_talosView, currentlyHolding: false, _lastCancelledChannelId, out TalosHoldState adopted))
+                {
+                    AdoptServerHold(adopted, viaTouch: !handsFreeMode, now);
+                }
+                else if (_holding && !_holdServerSeen)
+                {
+                    ClearHoldState();
+                }
+                _uiDirty = true;
+                return;
+            }
+
+            if (TalosDefuseLogic.IsBeginHoldErrorCode(code))
+            {
+                _pendingTouchCancel = false;
+            }
+
             if (!_holding) return;
 
             if (_finishSent && string.Equals(code, "HOLD_TOO_SHORT", StringComparison.Ordinal))
             {
                 _finishSent = false;
-                _finishRetryAfter = Time.realtimeSinceStartup + 0.15f;
+                _finishRetryAfter = now + 0.15f;
                 return;
             }
 
@@ -1150,22 +1610,11 @@ namespace ARPartyHorror.Haunt
                 return;
             }
 
-            if (!_holdServerSeen && Time.realtimeSinceStartup - _holdStartedAt < 0.75f &&
-                (string.Equals(code, "WRONG_PHASE", StringComparison.Ordinal) ||
-                 string.Equals(code, "WRONG_NODE", StringComparison.Ordinal) ||
-                 string.Equals(code, "ALREADY_DEFUSED", StringComparison.Ordinal) ||
-                 string.Equals(code, "TALOS_NOT_SUPPRESSED", StringComparison.Ordinal) ||
-                 string.Equals(code, "DEFUSE_IN_PROGRESS", StringComparison.Ordinal) ||
-                 string.Equals(code, "ITEM_NOT_CARRIED", StringComparison.Ordinal) ||
-                 string.Equals(code, "ITEM_SPENT", StringComparison.Ordinal) ||
-                 string.Equals(code, "ALREADY_CHANNELLING", StringComparison.Ordinal) ||
-                 string.Equals(code, "PLAYER_DOWNED", StringComparison.Ordinal) ||
-                 string.Equals(code, "STALE_GENERATION", StringComparison.Ordinal) ||
-                 string.Equals(code, "TRACKING_LOST", StringComparison.Ordinal) ||
-                 string.Equals(code, "HOST_PAUSED", StringComparison.Ordinal) ||
-                 string.Equals(code, "STOPPED", StringComparison.Ordinal)))
+            if (!_holdServerSeen && now - _holdStartedAt < 0.75f &&
+                TalosDefuseLogic.IsBeginHoldErrorCode(code))
             {
                 ClearHoldState();
+                _nextBeginRetryAt = now + backoff;
                 _uiDirty = true;
             }
         }
@@ -1176,6 +1625,10 @@ namespace ARPartyHorror.Haunt
             {
                 _talosView = new TalosDefuseView();
                 _lastActivePlay = false;
+                _nextBeginRetryAt = 0f;
+                _touchPointerDown = false;
+                _pendingTouchCancel = false;
+                _fallbackStillSeconds = 0f;
                 ClearHoldState();
                 HideAllAr();
                 HideHud();
@@ -1187,6 +1640,8 @@ namespace ARPartyHorror.Haunt
             if (!_talosView.IsTalos)
             {
                 _lastActivePlay = false;
+                _nextBeginRetryAt = 0f;
+                _fallbackStillSeconds = 0f;
                 ClearHoldState();
                 HideAllAr();
                 HideHud();
@@ -1292,7 +1747,34 @@ namespace ARPartyHorror.Haunt
                 _lastCancelledChannelId = null;
             }
 
-            if (!_holding) return;
+            if (!_holding)
+            {
+                if (_pendingTouchCancel)
+                {
+                    if (_talosView.activeHold != null &&
+                        string.Equals(_talosView.activeHold.kind, "defuse", StringComparison.OrdinalIgnoreCase) &&
+                        !string.IsNullOrEmpty(_talosView.activeHold.id))
+                    {
+                        string cancelledId = _talosView.activeHold.id;
+                        _lastCancelledChannelId = cancelledId;
+                        _pendingTouchCancel = false;
+                        if (client != null && client.IsJoined && !client.Stopped)
+                        {
+                            client.Cancel(cancelledId);
+                        }
+                        _uiDirty = true;
+                    }
+                    return;
+                }
+
+                if ((handsFreeMode || _touchPointerDown) &&
+                    TalosDefuseLogic.CanAdoptServerHold(_talosView, currentlyHolding: false, _lastCancelledChannelId, out TalosHoldState adopted))
+                {
+                    AdoptServerHold(adopted, viaTouch: !handsFreeMode, Time.realtimeSinceStartup);
+                    _uiDirty = true;
+                }
+                return;
+            }
 
             if (_talosView.downed)
             {
@@ -1328,22 +1810,29 @@ namespace ARPartyHorror.Haunt
             if (!IsTalosActive())
             {
                 if (_holding) ClearHoldState();
+                _fallbackStillSeconds = 0f;
                 HideHud();
                 return;
             }
 
             float now = Time.realtimeSinceStartup;
+            float dt = Time.unscaledDeltaTime;
             bool gated = IsActionsGated();
             bool strikeOnCooldown = now < _strikeReadyAt;
 
-            if (gated != _lastGated || strikeOnCooldown != _lastStrikeCooldown)
+            if (gated != _lastGated || strikeOnCooldown != _lastStrikeCooldown || handsFreeMode != _lastHandsFreeMode)
             {
                 _lastGated = gated;
                 _lastStrikeCooldown = strikeOnCooldown;
+                _lastHandsFreeMode = handsFreeMode;
                 _uiDirty = true;
             }
 
-            if (_holding)
+            if (handsFreeMode)
+            {
+                TickHandsFree(now, dt, gated);
+            }
+            else if (_holding)
             {
                 TickActiveHold(now, gated);
             }
@@ -1352,6 +1841,103 @@ namespace ARPartyHorror.Haunt
             {
                 RefreshHud(now, gated);
             }
+        }
+
+        private void TickHandsFree(float now, float dt, bool gated)
+        {
+            string curNode = _talosView != null ? _talosView.myNodeId : null;
+            if (gated || _talosView.downed || string.IsNullOrEmpty(curNode) ||
+                !string.Equals(curNode, _lastStillNodeId, StringComparison.Ordinal))
+            {
+                _lastStillNodeId = curNode;
+                _fallbackStillSeconds = 0f;
+            }
+            else
+            {
+                _fallbackStillSeconds += dt;
+            }
+
+            bool isStill;
+            float stillnessSeconds;
+            if (handsFreeController != null)
+            {
+                SpatialMotionSnapshot motion = handsFreeController.LastMotion;
+                isStill = motion.IsStill;
+                stillnessSeconds = motion.StillnessSeconds;
+            }
+            else
+            {
+                isStill = true;
+                stillnessSeconds = _fallbackStillSeconds;
+            }
+
+            float elapsed = _holding ? Mathf.Max(0f, now - _holdStartedAt) : 0f;
+            bool isStopped = client != null && client.Stopped;
+            TalosHandsFreeDecision step = TalosDefuseLogic.EvaluateTalosHandsFreeStep(
+                _talosView,
+                gated,
+                isStopped,
+                isStill,
+                stillnessSeconds,
+                _holding,
+                _holdChannelId,
+                elapsed,
+                _nextAckAt,
+                now,
+                _finishSent,
+                _finishRetryAfter,
+                holdDurationSeconds,
+                _nextBeginRetryAt,
+                _nextPickupRetryAt,
+                handsFreeStillnessSeconds);
+
+            float backoff = Mathf.Max(0.25f, handsFreeRetryBackoffSeconds);
+            switch (step.action)
+            {
+                case TalosHandsFreeAction.PickupItem:
+                    _nextPickupRetryAt = now + backoff;
+                    if (client != null && client.PickupItem(step.itemId))
+                    {
+                        _uiDirty = true;
+                    }
+                    break;
+
+                case TalosHandsFreeAction.BeginDefuse:
+                    _nextBeginRetryAt = now + backoff;
+                    if (client != null && client.BeginDefuse(step.itemId))
+                    {
+                        BeginLocalHold(null, serverSeen: false, viaTouch: false, now);
+                        _uiDirty = true;
+                    }
+                    break;
+
+                case TalosHandsFreeAction.SendHoldAck:
+                    if (client != null && client.HoldAck(step.channelId))
+                    {
+                        _nextAckAt = now + Mathf.Max(0.15f, holdAckIntervalSeconds);
+                    }
+                    break;
+
+                case TalosHandsFreeAction.FinishDefuse:
+                    _finishSent = true;
+                    if (client != null) client.FinishDefuse(step.channelId);
+                    break;
+
+                case TalosHandsFreeAction.CancelDefuse:
+                    CancelActiveHold(sendServerCancel: step.sendServerCancel);
+                    _nextBeginRetryAt = now + backoff;
+                    _uiDirty = true;
+                    break;
+            }
+
+            if (_holding && !_holdServerSeen && elapsed > holdStartTimeoutSeconds)
+            {
+                ClearHoldState();
+                _nextBeginRetryAt = now + backoff;
+                _uiDirty = true;
+            }
+
+            UpdateHandsFreeProgressBar(step.progress01);
         }
 
         private void TickActiveHold(float now, bool gated)
@@ -1459,13 +2045,16 @@ namespace ARPartyHorror.Haunt
 
         private bool IsActionsGated()
         {
-            return client == null || !client.IsJoined || client.ActionsPaused || LocalizationLost();
+            return client == null || !client.IsJoined || client.ActionsPaused || client.Stopped || client.HostPaused ||
+                   client.LocalTracking != HauntTracking.Tracking || LocalizationLost();
         }
 
         private void OnActionPointerDown()
         {
+            _touchPointerDown = true;
+            _pendingTouchCancel = false;
             _pointerDownStartedHold = false;
-            if (!IsTalosActive() || IsActionsGated() || _holding) return;
+            if (handsFreeMode || !IsTalosActive() || IsActionsGated() || _holding) return;
 
             TalosActionRecommendation rec = TalosDefuseLogic.ResolvePrimaryAction(_talosView, actionsGated: false);
             if (!rec.requiresHold) return;
@@ -1473,9 +2062,10 @@ namespace ARPartyHorror.Haunt
             float now = Time.realtimeSinceStartup;
             if (rec.kind == TalosActionKind.BeginDefuse)
             {
+                if (now < _nextBeginRetryAt) return;
                 if (!client.BeginDefuse(rec.itemId)) return;
                 _pointerDownStartedHold = true;
-                BeginLocalHold(null, serverSeen: false, now);
+                BeginLocalHold(null, serverSeen: false, viaTouch: true, now);
             }
             else if (rec.kind == TalosActionKind.ContinueDefuseHold)
             {
@@ -1485,7 +2075,7 @@ namespace ARPartyHorror.Haunt
                     return;
                 }
                 _pointerDownStartedHold = true;
-                BeginLocalHold(rec.channelId, serverSeen: true, now);
+                BeginLocalHold(rec.channelId, serverSeen: true, viaTouch: true, now);
                 if (!string.IsNullOrEmpty(rec.channelId))
                 {
                     client.HoldAck(rec.channelId);
@@ -1496,17 +2086,22 @@ namespace ARPartyHorror.Haunt
 
         private void OnActionPointerUp()
         {
+            _touchPointerDown = false;
             if (_pointerDownStartedHold)
             {
                 // Always suppress the same-release onClick even if the server already finished or errored the hold.
                 _holdReleaseFrame = Time.frameCount;
                 _pointerDownStartedHold = false;
             }
-            if (!_holding) return;
+            if (!_holding || !_holdViaTouch) return;
 
             _holdReleaseFrame = Time.frameCount;
             if (!_finishSent)
             {
+                if (!_holdServerSeen && string.IsNullOrEmpty(_holdChannelId))
+                {
+                    _pendingTouchCancel = true;
+                }
                 CancelActiveHold(sendServerCancel: client != null && client.IsJoined && !client.Stopped);
             }
             else
@@ -1518,7 +2113,7 @@ namespace ARPartyHorror.Haunt
 
         private void OnActionClicked()
         {
-            if (_holding || Time.frameCount == _holdReleaseFrame) return;
+            if (handsFreeMode || _holding || Time.frameCount == _holdReleaseFrame) return;
             if (!IsTalosActive() || IsActionsGated()) return;
 
             TalosActionRecommendation rec = TalosDefuseLogic.ResolvePrimaryAction(_talosView, actionsGated: false);
@@ -1546,16 +2141,30 @@ namespace ARPartyHorror.Haunt
             }
         }
 
-        private void BeginLocalHold(string channelId, bool serverSeen, float now)
+        private void BeginLocalHold(string channelId, bool serverSeen, bool viaTouch, float now)
         {
             _holding = true;
+            _holdViaTouch = viaTouch;
             _holdChannelId = channelId;
             _holdServerSeen = serverSeen;
             _finishSent = false;
             _holdStartedAt = now;
             _nextAckAt = now + Mathf.Max(0.15f, holdAckIntervalSeconds);
             _finishRetryAfter = 0f;
+            _lastProgressTenths = -1;
+            _lastProgressFinishSent = false;
+            _lastHandsFreeFill = -1f;
             SetHoldBar(0f);
+        }
+
+        private void AdoptServerHold(TalosHoldState adopted, bool viaTouch, float now)
+        {
+            if (adopted == null) return;
+            float dur = Mathf.Max(0.25f, holdDurationSeconds);
+            float adoptedElapsed = Mathf.Clamp(dur - adopted.remainingMs * 0.001f, 0f, dur);
+            BeginLocalHold(adopted.id, serverSeen: true, viaTouch: viaTouch, now);
+            _holdStartedAt = now - adoptedElapsed;
+            _nextAckAt = now;
         }
 
         private void CancelActiveHold(bool sendServerCancel)
@@ -1578,12 +2187,16 @@ namespace ARPartyHorror.Haunt
         private void ClearHoldState()
         {
             _holding = false;
+            _holdViaTouch = false;
             _holdChannelId = null;
             _holdServerSeen = false;
             _finishSent = false;
             _holdStartedAt = 0f;
             _nextAckAt = 0f;
             _finishRetryAfter = 0f;
+            _lastProgressTenths = -1;
+            _lastProgressFinishSent = false;
+            _lastHandsFreeFill = -1f;
             SetHoldBar(0f);
         }
 
@@ -1616,7 +2229,31 @@ namespace ARPartyHorror.Haunt
             _bannerText.resizeTextMaxSize = 28;
             B4Ui.Anchor(_bannerText.rectTransform, 0.02f, 0f, 0.98f, 1f);
 
-            // Bottom strip: single context action / 5s defuse hold button
+            // Hands-free non-interactive auto-defuse progress strip (shown only during active auto-defuse in handsFreeMode)
+            var progGo = new GameObject("HandsFreeTalosProgress", typeof(RectTransform));
+            progGo.transform.SetParent(rootGo.transform, false);
+            var progBg = progGo.AddComponent<Image>();
+            progBg.color = ProgressTrackColor;
+            progBg.raycastTarget = false;
+            B4Ui.Anchor((RectTransform)progGo.transform, 0f, 0f, 1f, 0.50f);
+            _handsFreeProgressRoot = progGo;
+
+            var fillGo = new GameObject("Fill", typeof(RectTransform));
+            fillGo.transform.SetParent(progGo.transform, false);
+            var fillImg = fillGo.AddComponent<Image>();
+            fillImg.color = ProgressFillColor;
+            fillImg.raycastTarget = false;
+            _handsFreeProgressFill = (RectTransform)fillGo.transform;
+            B4Ui.Anchor(_handsFreeProgressFill, 0f, 0f, 0f, 1f);
+
+            _handsFreeProgressText = B4Ui.MakeText(progGo.transform, "Label", "", 24, _font, TextAnchor.MiddleCenter, Color.white);
+            _handsFreeProgressText.resizeTextForBestFit = true;
+            _handsFreeProgressText.resizeTextMinSize = 15;
+            _handsFreeProgressText.resizeTextMaxSize = 24;
+            B4Ui.Anchor(_handsFreeProgressText.rectTransform, 0.02f, 0f, 0.98f, 1f);
+            progGo.SetActive(false);
+
+            // Bottom strip: single context action / 5s defuse hold button (touch fallback when handsFreeMode == false)
             _actionButton = B4Ui.MakeButton(rootGo.transform, "TalosActionButton", "", _font, PickupBtnColor, 0f, 0f, 1f, 0.52f);
             _actionButtonBg = _actionButton.GetComponent<Image>();
             _actionButtonLabel = _actionButton.GetComponentInChildren<Text>(true);
@@ -1641,6 +2278,41 @@ namespace ARPartyHorror.Haunt
         {
             if (_hudRoot != null && _hudRoot.activeSelf) _hudRoot.SetActive(false);
             if (_canvas != null && _canvas.enabled) _canvas.enabled = false;
+        }
+
+        private void UpdateHandsFreeProgressBar(float progress01)
+        {
+            if (_handsFreeProgressRoot == null) return;
+            bool showBar = handsFreeMode && _holding;
+            if (_handsFreeProgressRoot.activeSelf != showBar)
+            {
+                _handsFreeProgressRoot.SetActive(showBar);
+            }
+            if (!showBar)
+            {
+                _lastProgressTenths = -1;
+                _lastProgressFinishSent = false;
+                _lastHandsFreeFill = -1f;
+                return;
+            }
+
+            float fill = Mathf.Clamp01(progress01);
+            if (_handsFreeProgressFill != null && Mathf.Abs(fill - _lastHandsFreeFill) > 0.005f)
+            {
+                _lastHandsFreeFill = fill;
+                _handsFreeProgressFill.anchorMax = new Vector2(fill, 1f);
+            }
+
+            float dur = Mathf.Max(0.25f, holdDurationSeconds);
+            int tenths = _finishSent ? -1 : Mathf.RoundToInt(Mathf.Max(0f, dur * (1f - fill)) * 10f);
+            if (_handsFreeProgressText != null && (tenths != _lastProgressTenths || _finishSent != _lastProgressFinishSent))
+            {
+                _lastProgressTenths = tenths;
+                _lastProgressFinishSent = _finishSent;
+                _handsFreeProgressText.text = _finishSent
+                    ? "AUTO-DEFUSE TALOS (FINISHING...)"
+                    : string.Format("AUTO-DEFUSE TALOS ({0:0.0}s) — HOLD STILL", tenths * 0.1f);
+            }
         }
 
         private void RefreshHud(float now, bool gated)
@@ -1672,7 +2344,7 @@ namespace ARPartyHorror.Haunt
             }
 
             _currentRec = TalosDefuseLogic.ResolvePrimaryAction(_talosView, gated);
-            bool showButton = _holding || _currentRec.kind != TalosActionKind.None;
+            bool showButton = !handsFreeMode && (_holding || _currentRec.kind != TalosActionKind.None);
 
             if (_actionButton != null)
             {
@@ -1697,6 +2369,11 @@ namespace ARPartyHorror.Haunt
                         SetHoldBar(0f);
                     }
                 }
+            }
+
+            if (!handsFreeMode && _handsFreeProgressRoot != null && _handsFreeProgressRoot.activeSelf)
+            {
+                _handsFreeProgressRoot.SetActive(false);
             }
         }
 

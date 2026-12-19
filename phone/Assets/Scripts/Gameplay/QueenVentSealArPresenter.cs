@@ -229,8 +229,51 @@ namespace ARPartyHorror.Haunt
         }
     }
 
+    /// <summary>Resolved hands-free IMU Slash/Poke command for The Queen H3-01.</summary>
+    public enum QueenGestureKind
+    {
+        None,
+        CutWeb,
+        StrikeEnemy
+    }
+
+    [Serializable]
+    public struct QueenGestureCommand
+    {
+        public QueenGestureKind kind;
+        public string itemId;
+        public string targetId;
+    }
+
+    /// <summary>Deterministic step action for The Queen hands-free proximity + stillness auto-seal, auto-thaw, and auto-pickup.</summary>
+    public enum QueenHandsFreeAction
+    {
+        None,
+        PickupItem,
+        BeginSeal,
+        SendHoldAck,
+        FinishSeal,
+        CancelSeal,
+        BeginThaw,
+        CancelThaw
+    }
+
+    /// <summary>Pure-C# step evaluation result for The Queen hands-free interactions.</summary>
+    [Serializable]
+    public struct QueenHandsFreeDecision
+    {
+        public QueenHandsFreeAction action;
+        public string itemId;
+        public string nodeId;
+        public string slot;
+        public string channelId;
+        public string targetId;
+        public bool sendServerCancel;
+        public float progress01;
+    }
+
     /// <summary>
-    /// Pure-C# parsing, context-action resolution, and status banner formatting for The Queen H3-01 Vent Seal
+    /// Pure-C# parsing, context-action resolution, hands-free step evaluation, and status banner formatting for The Queen H3-01 Vent Seal
     /// (EditMode testable without AR hardware or Unity scene objects).
     /// </summary>
     public static class QueenVentSealLogic
@@ -241,6 +284,10 @@ namespace ARPartyHorror.Haunt
         public const string DefaultDoorNodeId = "tribute-door";
         public const int WardSanityCost = 10;
         public const int SealDurationMs = 5000;
+        public const float DefaultSealDurationSeconds = 5.0f;
+        public const float DefaultHoldAckIntervalSeconds = 0.5f;
+        public const float DefaultSteadyStillnessSeconds = 0.6f;
+        public const float DefaultRetryBackoffSeconds = 1.0f;
         public const int HoldLeaseMs = 1500;
         public const int ThawTouchMs = 2000;
 
@@ -579,6 +626,333 @@ namespace ARPartyHorror.Haunt
                    string.Equals(phase, "R3", StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Resolves hands-free IMU Slash/Poke action for The Queen H3-01:
+        /// - When <c>webbed == true</c> and carrying usable cutter/knife, emits <c>CutWeb</c>
+        /// - Otherwise selects nearest strikable target in <c>strikeTargets</c> (Spiderling / Broodling / Queen).
+        /// </summary>
+        public static bool ResolveHandsFreeGestureAction(QueenVentSealView view, bool actionsGated, out QueenGestureCommand command)
+        {
+            command = default(QueenGestureCommand);
+            if (view == null || !view.IsQueen || view.downed || actionsGated) return false;
+            if (!IsRoundPhase(view.phase)) return false;
+
+            if (view.webbed)
+            {
+                QueenItemState cutter = FindCarriedCutter(view);
+                if (cutter == null) return false;
+                command = new QueenGestureCommand
+                {
+                    kind = QueenGestureKind.CutWeb,
+                    itemId = cutter.id
+                };
+                return true;
+            }
+
+            string targetId = SelectNearestStrikeTarget(view);
+            if (!string.IsNullOrEmpty(targetId))
+            {
+                command = new QueenGestureCommand
+                {
+                    kind = QueenGestureKind.StrikeEnemy,
+                    targetId = targetId
+                };
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Checks whether an active server-owned seal hold in <paramref name="view"/> should be adopted locally.
+        /// </summary>
+        public static bool CanAdoptServerHold(
+            QueenVentSealView view,
+            bool currentlyHolding,
+            string lastCancelledChannelId,
+            out QueenHoldState adoptedHold)
+        {
+            adoptedHold = null;
+            if (currentlyHolding || view == null || !view.IsQueen || view.downed || view.webbed) return false;
+            if (view.activeHold == null || string.IsNullOrEmpty(view.activeHold.id)) return false;
+            if (!string.Equals(view.activeHold.kind, "seal", StringComparison.OrdinalIgnoreCase)) return false;
+            if (!string.IsNullOrEmpty(lastCancelledChannelId) &&
+                string.Equals(view.activeHold.id, lastCancelledChannelId, StringComparison.Ordinal))
+            {
+                return false;
+            }
+            adoptedHold = view.activeHold;
+            return true;
+        }
+
+        /// <summary>Returns true if <paramref name="code"/> is a server rejection for a begin-seal hold attempt.</summary>
+        public static bool IsBeginHoldErrorCode(string code)
+        {
+            if (string.IsNullOrEmpty(code)) return false;
+            return string.Equals(code, "WRONG_PHASE", StringComparison.Ordinal) ||
+                   string.Equals(code, "WRONG_NODE", StringComparison.Ordinal) ||
+                   string.Equals(code, "ANCHOR_ALREADY_SEALED", StringComparison.Ordinal) ||
+                   string.Equals(code, "SEAL_IN_PROGRESS", StringComparison.Ordinal) ||
+                   string.Equals(code, "ITEM_NOT_CARRIED", StringComparison.Ordinal) ||
+                   string.Equals(code, "ITEM_SPENT", StringComparison.Ordinal) ||
+                   string.Equals(code, "ITEM_ON_COOLDOWN", StringComparison.Ordinal) ||
+                   string.Equals(code, "INSUFFICIENT_SANITY", StringComparison.Ordinal) ||
+                   string.Equals(code, "ALREADY_CHANNELLING", StringComparison.Ordinal) ||
+                   string.Equals(code, "ALREADY_THAWING", StringComparison.Ordinal) ||
+                   string.Equals(code, "PLAYER_DOWNED", StringComparison.Ordinal) ||
+                   string.Equals(code, "PLAYER_WEBBED", StringComparison.Ordinal) ||
+                   string.Equals(code, "STALE_GENERATION", StringComparison.Ordinal) ||
+                   string.Equals(code, "TRACKING_LOST", StringComparison.Ordinal) ||
+                   string.Equals(code, "HOST_PAUSED", StringComparison.Ordinal) ||
+                   string.Equals(code, "STOPPED", StringComparison.Ordinal);
+        }
+
+        /// <summary>
+        /// Pure-C# deterministic step evaluation for The Queen hands-free proximity + stillness auto-seal, auto-thaw, and auto-pickup:
+        /// - Auto-starts <c>ThawTouch</c> when standing steady (&gt;= 0.6s) on a webbed teammate's node while unwebbed,
+        ///   and sends <c>CancelThaw</c> if they walk away or lose tracking (never on ALL-STOP)
+        /// - Auto-picks up staged items on steady dwell (&gt;= 0.6s)
+        /// - At an unsealed vent/door anchor in R3 with a usable ward, auto-starts <c>BeginSeal</c> -&gt; <c>HoldAck</c> -&gt; <c>FinishSeal</c> (5s),
+        ///   auto-cancelling on walk-away / gating (never sending server cancel on ALL-STOP).
+        /// </summary>
+        public static QueenHandsFreeDecision EvaluateQueenHandsFreeStep(
+            QueenVentSealView view,
+            bool actionsGated,
+            bool isStopped,
+            bool isStill,
+            float stillnessSeconds,
+            bool currentlyHolding,
+            string activeChannelId,
+            string activeHoldSlot,
+            string activeHoldNodeId,
+            float holdElapsedSec,
+            float nextAckAt,
+            float nowSec,
+            bool finishSent,
+            bool autoThawActive,
+            string activeThawTargetId,
+            string activeThawNodeId,
+            float finishRetryAfter = 0f,
+            float sealDurationSec = DefaultSealDurationSeconds,
+            float nextBeginRetryAt = 0f,
+            float nextPickupRetryAt = 0f,
+            float nextThawRetryAt = 0f,
+            float requiredStillnessSec = DefaultSteadyStillnessSeconds)
+        {
+            var decision = new QueenHandsFreeDecision
+            {
+                action = QueenHandsFreeAction.None,
+                channelId = activeChannelId,
+                slot = activeHoldSlot
+            };
+
+            if (view == null || !view.IsQueen)
+            {
+                if (currentlyHolding)
+                {
+                    decision.action = QueenHandsFreeAction.CancelSeal;
+                    decision.sendServerCancel = !finishSent && !isStopped && !string.IsNullOrEmpty(activeChannelId);
+                }
+                else if (autoThawActive)
+                {
+                    decision.action = QueenHandsFreeAction.CancelThaw;
+                    decision.targetId = activeThawTargetId;
+                    decision.sendServerCancel = !isStopped;
+                }
+                return decision;
+            }
+
+            string ventNode = string.IsNullOrEmpty(view.ventNodeId) ? DefaultVentNodeId : view.ventNodeId;
+            string doorNode = string.IsNullOrEmpty(view.doorNodeId) ? DefaultDoorNodeId : view.doorNodeId;
+
+            // 1. Active 5s seal hold lifecycle
+            if (currentlyHolding)
+            {
+                bool isDoor = string.Equals(activeHoldSlot, "door", StringComparison.OrdinalIgnoreCase) ||
+                              (!string.Equals(activeHoldSlot, "vent", StringComparison.OrdinalIgnoreCase) &&
+                               string.Equals(activeHoldNodeId, doorNode, StringComparison.Ordinal));
+                string expectedNode = !string.IsNullOrEmpty(activeHoldNodeId)
+                    ? activeHoldNodeId
+                    : (isDoor ? doorNode : ventNode);
+                bool anchorAlreadySealed = isDoor ? view.doorSealed : view.ventSealed;
+                bool atExpectedNode = !string.IsNullOrEmpty(view.myNodeId) &&
+                                      string.Equals(view.myNodeId, expectedNode, StringComparison.Ordinal);
+                bool validPhase = string.Equals(view.phase, "R3", StringComparison.OrdinalIgnoreCase);
+
+                bool shouldCancel = actionsGated || view.downed || view.webbed || !isStill || !atExpectedNode || !validPhase || anchorAlreadySealed;
+                if (shouldCancel)
+                {
+                    string chan = !string.IsNullOrEmpty(activeChannelId)
+                        ? activeChannelId
+                        : (view.activeHold != null ? view.activeHold.id : null);
+                    decision.action = QueenHandsFreeAction.CancelSeal;
+                    decision.channelId = chan;
+                    decision.slot = isDoor ? "door" : "vent";
+                    decision.sendServerCancel = !finishSent && !isStopped && !view.downed && !view.webbed && !anchorAlreadySealed && !string.IsNullOrEmpty(chan);
+                    decision.progress01 = 0f;
+                    return decision;
+                }
+
+                float duration = Mathf.Max(0.25f, sealDurationSec);
+                float progress = view.activeHold != null
+                    ? Mathf.Clamp01(1f - (view.activeHold.remainingMs / (duration * 1000f)))
+                    : Mathf.Clamp01(Mathf.Max(0f, holdElapsedSec) / duration);
+                decision.progress01 = progress;
+                decision.slot = isDoor ? "door" : "vent";
+
+                bool serverRemainingDone = view.activeHold != null && view.activeHold.remainingMs <= 0;
+                bool elapsedDone = holdElapsedSec >= duration;
+
+                if (!finishSent && nowSec >= finishRetryAfter && (serverRemainingDone || elapsedDone))
+                {
+                    decision.action = QueenHandsFreeAction.FinishSeal;
+                    decision.channelId = activeChannelId;
+                    return decision;
+                }
+
+                if (nowSec >= nextAckAt && !string.IsNullOrEmpty(activeChannelId))
+                {
+                    decision.action = QueenHandsFreeAction.SendHoldAck;
+                    decision.channelId = activeChannelId;
+                    return decision;
+                }
+
+                return decision;
+            }
+
+            // 2. Active Thaw-Touch rescue lifecycle
+            if (autoThawActive || view.activeThaw != null)
+            {
+                string thawTarget = !string.IsNullOrEmpty(activeThawTargetId)
+                    ? activeThawTargetId
+                    : (view.activeThaw != null ? view.activeThaw.targetId : "");
+                string thawNode = !string.IsNullOrEmpty(activeThawNodeId)
+                    ? activeThawNodeId
+                    : (view.activeThaw != null ? view.activeThaw.nodeId : "");
+                bool targetStillWebbed = IsPlayerStillWebbed(view.players, thawTarget);
+                bool atThawNode = string.IsNullOrEmpty(thawNode) ||
+                                  (!string.IsNullOrEmpty(view.myNodeId) && string.Equals(view.myNodeId, thawNode, StringComparison.Ordinal));
+
+                bool shouldCancelThaw = actionsGated || view.downed || view.webbed || !isStill || !atThawNode || !IsRoundPhase(view.phase);
+                if (shouldCancelThaw)
+                {
+                    decision.action = QueenHandsFreeAction.CancelThaw;
+                    decision.targetId = thawTarget;
+                    decision.nodeId = thawNode;
+                    bool serverStillActive = view.activeThaw != null || targetStillWebbed;
+                    decision.sendServerCancel = serverStillActive && !isStopped && !view.downed && !view.webbed;
+                    decision.progress01 = 0f;
+                    return decision;
+                }
+
+                if (view.activeThaw != null)
+                {
+                    decision.progress01 = Mathf.Clamp01(1f - (view.activeThaw.remainingMs / (float)ThawTouchMs));
+                }
+                decision.targetId = thawTarget;
+                decision.nodeId = thawNode;
+                return decision;
+            }
+
+            // 3. Idle: require ungated, alive, unwebbed, no un-adopted hold, and steady stillness >= requiredStillnessSec
+            if (actionsGated || view.downed || view.webbed) return decision;
+            if (view.activeHold != null && !string.IsNullOrEmpty(view.activeHold.id)) return decision;
+
+            bool steady = isStill && stillnessSeconds >= Mathf.Max(0.05f, requiredStillnessSec);
+            if (!steady) return decision;
+
+            string phase = view.phase ?? "";
+
+            // Priority A: Auto-Thaw webbed teammate at current node
+            if (IsRoundPhase(phase) && !string.IsNullOrEmpty(view.myNodeId) && nowSec >= nextThawRetryAt)
+            {
+                QueenPlayerState webbedMate = FindThawableTeammateAtNode(view);
+                if (webbedMate != null)
+                {
+                    decision.action = QueenHandsFreeAction.BeginThaw;
+                    decision.targetId = webbedMate.id;
+                    decision.nodeId = view.myNodeId;
+                    return decision;
+                }
+            }
+
+            // Priority B: Auto-Pickup staged item at current node
+            if (IsMovingPhase(phase) && !string.IsNullOrEmpty(view.myNodeId) && nowSec >= nextPickupRetryAt)
+            {
+                QueenItemState staged = FindBestStagedItemAtNode(view.items, view.myNodeId);
+                if (staged != null)
+                {
+                    decision.action = QueenHandsFreeAction.PickupItem;
+                    decision.itemId = staged.id;
+                    decision.nodeId = view.myNodeId;
+                    return decision;
+                }
+            }
+
+            // Priority C: R3 5s Auto-Seal at unsealed vent or door anchor
+            if (string.Equals(phase, "R3", StringComparison.OrdinalIgnoreCase) &&
+                !string.IsNullOrEmpty(view.myNodeId) &&
+                nowSec >= nextBeginRetryAt)
+            {
+                bool onUnsealedVent = string.Equals(view.myNodeId, ventNode, StringComparison.Ordinal) && !view.ventSealed;
+                bool onUnsealedDoor = !onUnsealedVent && string.Equals(view.myNodeId, doorNode, StringComparison.Ordinal) && !view.doorSealed;
+                if (onUnsealedVent || onUnsealedDoor)
+                {
+                    QueenItemState sealWard = FindCarriedSealWard(view);
+                    if (sealWard != null)
+                    {
+                        decision.action = QueenHandsFreeAction.BeginSeal;
+                        decision.itemId = sealWard.id;
+                        decision.nodeId = onUnsealedVent ? ventNode : doorNode;
+                        decision.slot = onUnsealedVent ? "vent" : "door";
+                        return decision;
+                    }
+                }
+            }
+
+            return decision;
+        }
+
+        private static string SelectNearestStrikeTarget(QueenVentSealView view)
+        {
+            if (view == null || view.strikeTargets == null || view.strikeTargets.Count == 0) return null;
+
+            if (!string.IsNullOrEmpty(view.myNodeId) && view.enemies != null)
+            {
+                for (int i = 0; i < view.strikeTargets.Count; i++)
+                {
+                    string id = view.strikeTargets[i];
+                    if (string.IsNullOrEmpty(id)) continue;
+                    for (int e = 0; e < view.enemies.Count; e++)
+                    {
+                        QueenEnemyState enemy = view.enemies[e];
+                        if (enemy != null && enemy.alive &&
+                            string.Equals(enemy.id, id, StringComparison.Ordinal) &&
+                            string.Equals(enemy.nodeId, view.myNodeId, StringComparison.Ordinal))
+                        {
+                            return id;
+                        }
+                    }
+                }
+            }
+
+            return FirstNonEmpty(view.strikeTargets);
+        }
+
+        private static bool IsPlayerStillWebbed(List<QueenPlayerState> players, string targetId)
+        {
+            if (players == null || string.IsNullOrEmpty(targetId)) return false;
+            for (int i = 0; i < players.Count; i++)
+            {
+                QueenPlayerState p = players[i];
+                if (p != null && string.Equals(p.id, targetId, StringComparison.Ordinal))
+                {
+                    return p.connected && !p.downed && p.webbed;
+                }
+            }
+            return false;
+        }
+
         private static string FormatPhaseBannerBody(QueenVentSealView view, string phase)
         {
             if (string.Equals(phase, "PREP", StringComparison.OrdinalIgnoreCase))
@@ -731,7 +1105,10 @@ namespace ARPartyHorror.Haunt
             {
                 QueenItemState item = view.items[i];
                 if (item == null || string.IsNullOrEmpty(item.id)) continue;
-                if (!string.Equals(item.typeId, "CUTTER", StringComparison.OrdinalIgnoreCase)) continue;
+                bool isCutter = string.Equals(item.typeId, "CUTTER", StringComparison.OrdinalIgnoreCase) ||
+                                string.Equals(item.typeId, "KNIFE", StringComparison.OrdinalIgnoreCase) ||
+                                string.Equals(item.id, "knife", StringComparison.OrdinalIgnoreCase);
+                if (!isCutter) continue;
                 if (!IsCarriedByMe(view, item)) continue;
                 if (item.spent || item.uses <= 0) continue;
                 return item;
@@ -1001,8 +1378,10 @@ namespace ARPartyHorror.Haunt
         [SerializeField] private MinotaurClient client;
         [SerializeField] private RoomLocationTracker tracker;
         [SerializeField] private RoomLocationPoseSource poseSource;
+        [SerializeField] private SpatialArHandsFreeController handsFreeController;
 
-        [Header("HUD")]
+        [Header("Hands-Free & HUD")]
+        [SerializeField] private bool handsFreeMode = true;
         [SerializeField] private int sortingOrder = 456;
         [SerializeField] private bool requireRoomLocalization = false;
 
@@ -1011,6 +1390,8 @@ namespace ARPartyHorror.Haunt
         [SerializeField] private float holdAckIntervalSeconds = 0.5f;
         [SerializeField] private float holdStartTimeoutSeconds = 2.5f;
         [SerializeField] private float strikeCooldownSeconds = 1.0f;
+        [SerializeField] private float handsFreeStillnessSeconds = QueenVentSealLogic.DefaultSteadyStillnessSeconds;
+        [SerializeField] private float handsFreeRetryBackoffSeconds = QueenVentSealLogic.DefaultRetryBackoffSeconds;
 
         [Header("AR Look (all alpha < 1 transparent unlit)")]
         [SerializeField] private float groundYOffset = 0f;
@@ -1029,6 +1410,8 @@ namespace ARPartyHorror.Haunt
         private static readonly Color SealBtnColor = new Color(0.18f, 0.66f, 0.42f, 0.96f);
         private static readonly Color StrikeBtnColor = new Color(0.68f, 0.18f, 0.46f, 0.94f);
         private static readonly Color HoldActiveBtnColor = new Color(0.86f, 0.58f, 0.12f, 0.96f);
+        private static readonly Color ProgressTrackColor = new Color(0.05f, 0.07f, 0.10f, 0.80f);
+        private static readonly Color ProgressFillColor = new Color(0.18f, 0.78f, 0.52f, 0.92f);
 
         private sealed class SealRingVisual
         {
@@ -1076,14 +1459,20 @@ namespace ARPartyHorror.Haunt
         private QueenVentSealView _queenView = new QueenVentSealView();
         private QueenActionRecommendation _currentRec = QueenActionRecommendation.None();
         private bool _wired;
+        private bool _handsFreeWired;
         private bool _uiDirty = true;
         private bool _lastGated = true;
         private bool _lastStrikeCooldown;
+        private bool _lastHandsFreeMode = true;
 
-        // ---- 5s press-and-hold state ----
+        // ---- 5s press-and-hold & hands-free state ----
         private bool _holding;
+        private bool _holdViaTouch;
+        private bool _touchPointerDown;
+        private bool _pendingTouchCancel;
         private bool _pointerDownStartedHold;
         private string _holdSlot = "vent";
+        private string _holdNodeId;
         private string _holdChannelId;
         private string _lastCancelledChannelId;
         private bool _holdServerSeen;
@@ -1092,7 +1481,19 @@ namespace ARPartyHorror.Haunt
         private float _holdStartedAt;
         private float _nextAckAt;
         private float _finishRetryAfter;
+        private float _nextBeginRetryAt;
+        private float _nextPickupRetryAt;
+        private float _nextThawRetryAt;
         private float _strikeReadyAt;
+        private bool _autoThawActive;
+        private string _autoThawTargetId;
+        private string _autoThawNodeId;
+        private float _fallbackStillSeconds;
+        private string _lastStillNodeId;
+        private int _lastProgressTenths = -1;
+        private bool _lastProgressFinishSent;
+        private bool _lastProgressThaw;
+        private float _lastHandsFreeFill = -1f;
 
         // ---- HUD ----
         private Canvas _canvas;
@@ -1100,11 +1501,27 @@ namespace ARPartyHorror.Haunt
         private GameObject _hudRoot;
         private Image _bannerBg;
         private Text _bannerText;
+        private GameObject _handsFreeProgressRoot;
+        private RectTransform _handsFreeProgressFill;
+        private Text _handsFreeProgressText;
         private Button _actionButton;
         private Image _actionButtonBg;
         private Text _actionButtonLabel;
         private RectTransform _holdBar;
         private bool _uiAllowed = true;
+
+        public bool HandsFreeMode
+        {
+            get => handsFreeMode;
+            set
+            {
+                if (handsFreeMode != value)
+                {
+                    handsFreeMode = value;
+                    _uiDirty = true;
+                }
+            }
+        }
 
         public bool IsShowing => _shown;
         public bool IsHolding => _holding;
@@ -1114,16 +1531,23 @@ namespace ARPartyHorror.Haunt
 
         public void Bind(MinotaurClient c, RoomLocationTracker t)
         {
-            Bind(c, t, poseSource);
+            Bind(c, t, poseSource, handsFreeController);
         }
 
         public void Bind(MinotaurClient c, RoomLocationTracker t, RoomLocationPoseSource p)
+        {
+            Bind(c, t, p, handsFreeController);
+        }
+
+        public void Bind(MinotaurClient c, RoomLocationTracker t, RoomLocationPoseSource p, SpatialArHandsFreeController handsFree)
         {
             Unwire();
             client = c;
             tracker = t;
             if (p != null) poseSource = p;
             if (poseSource == null) poseSource = FindObjectOfType<RoomLocationPoseSource>();
+            if (handsFree != null) handsFreeController = handsFree;
+            if (handsFreeController == null) handsFreeController = FindObjectOfType<SpatialArHandsFreeController>();
             Wire();
             if (client != null && client.View != null)
             {
@@ -1152,6 +1576,7 @@ namespace ARPartyHorror.Haunt
             if (client == null) client = FindObjectOfType<MinotaurClient>();
             if (tracker == null) tracker = FindObjectOfType<RoomLocationTracker>();
             if (poseSource == null) poseSource = FindObjectOfType<RoomLocationPoseSource>();
+            if (handsFreeController == null) handsFreeController = FindObjectOfType<SpatialArHandsFreeController>();
             Wire();
             if (client != null && client.View != null)
             {
@@ -1163,6 +1588,7 @@ namespace ARPartyHorror.Haunt
         private void OnDisable()
         {
             CancelActiveHold(sendServerCancel: client != null && client.IsJoined && !client.Stopped);
+            ClearAutoThawState();
             Unwire();
             HideAllAr();
             HideHud();
@@ -1181,32 +1607,84 @@ namespace ARPartyHorror.Haunt
 
         private void Wire()
         {
-            if (_wired || client == null) return;
-            client.SnapshotReceived += OnSnapshot;
-            client.RoomPackageReady += OnRoomPackageReady;
-            client.ActionsPausedChanged += OnPausedChanged;
-            client.AllStopped += OnAllStop;
-            client.Resumed += OnResumed;
-            client.LinkStateChanged += OnLinkChanged;
-            client.ServerError += OnServerError;
-            _wired = true;
+            if (!_wired && client != null)
+            {
+                client.SnapshotReceived += OnSnapshot;
+                client.RoomPackageReady += OnRoomPackageReady;
+                client.ActionsPausedChanged += OnPausedChanged;
+                client.AllStopped += OnAllStop;
+                client.Resumed += OnResumed;
+                client.LinkStateChanged += OnLinkChanged;
+                client.ServerError += OnServerError;
+                _wired = true;
+            }
+
+            if (!_handsFreeWired && handsFreeController != null)
+            {
+                handsFreeController.OnPhoneSlash += OnHandsFreeCombatOrCutWeb;
+                handsFreeController.OnPhonePoke += OnHandsFreeCombatOrCutWeb;
+                handsFreeController.OnVolumeUpBatterySwap += OnHandsFreeVolumeUp;
+                _handsFreeWired = true;
+            }
         }
 
         private void Unwire()
         {
-            if (!_wired || client == null)
+            if (_wired && client != null)
             {
-                _wired = false;
+                client.SnapshotReceived -= OnSnapshot;
+                client.RoomPackageReady -= OnRoomPackageReady;
+                client.ActionsPausedChanged -= OnPausedChanged;
+                client.AllStopped -= OnAllStop;
+                client.Resumed -= OnResumed;
+                client.LinkStateChanged -= OnLinkChanged;
+                client.ServerError -= OnServerError;
+            }
+            _wired = false;
+
+            if (_handsFreeWired && handsFreeController != null)
+            {
+                handsFreeController.OnPhoneSlash -= OnHandsFreeCombatOrCutWeb;
+                handsFreeController.OnPhonePoke -= OnHandsFreeCombatOrCutWeb;
+                handsFreeController.OnVolumeUpBatterySwap -= OnHandsFreeVolumeUp;
+            }
+            _handsFreeWired = false;
+        }
+
+        // =================================================================== hands-free gesture events
+
+        private void OnHandsFreeCombatOrCutWeb(float magnitude)
+        {
+            if (!handsFreeMode || !IsQueenActive() || IsActionsGated() || _queenView.downed) return;
+            if (!QueenVentSealLogic.ResolveHandsFreeGestureAction(_queenView, actionsGated: false, out QueenGestureCommand cmd))
+            {
                 return;
             }
-            client.SnapshotReceived -= OnSnapshot;
-            client.RoomPackageReady -= OnRoomPackageReady;
-            client.ActionsPausedChanged -= OnPausedChanged;
-            client.AllStopped -= OnAllStop;
-            client.Resumed -= OnResumed;
-            client.LinkStateChanged -= OnLinkChanged;
-            client.ServerError -= OnServerError;
-            _wired = false;
+
+            if (cmd.kind == QueenGestureKind.CutWeb)
+            {
+                if (client != null && client.CutWeb(cmd.itemId))
+                {
+                    _uiDirty = true;
+                }
+                return;
+            }
+
+            if (cmd.kind == QueenGestureKind.StrikeEnemy && !string.IsNullOrEmpty(cmd.targetId))
+            {
+                float now = Time.realtimeSinceStartup;
+                if (now < _strikeReadyAt) return;
+                if (client != null && client.Strike(cmd.targetId))
+                {
+                    _strikeReadyAt = now + Mathf.Max(0.2f, strikeCooldownSeconds);
+                    _uiDirty = true;
+                }
+            }
+        }
+
+        private void OnHandsFreeVolumeUp()
+        {
+            // Reserved hands-free hook; The Queen uses IMU Slash/Poke for CutWeb & Strike and proximity stillness for Seal/Thaw.
         }
 
         // =================================================================== client events
@@ -1218,17 +1696,30 @@ namespace ARPartyHorror.Haunt
 
         private void OnPausedChanged(bool paused, string reason)
         {
-            if (paused && _holding)
+            if (paused)
             {
-                CancelActiveHold(sendServerCancel: client != null && !client.Stopped);
+                _fallbackStillSeconds = 0f;
+                if (_holding)
+                {
+                    CancelActiveHold(sendServerCancel: client != null && !client.Stopped);
+                }
+                if (_autoThawActive)
+                {
+                    if (client != null && client.IsJoined && !client.Stopped) client.CancelThaw();
+                    ClearAutoThawState();
+                }
             }
             _uiDirty = true;
         }
 
         private void OnAllStop(MinotaurAllStopEvent evt)
         {
-            // Never send Cancel when client.Stopped (ALL-STOP clears holds server-side).
+            // Never send Cancel when client.Stopped (ALL-STOP clears holds & thaws server-side).
+            _touchPointerDown = false;
+            _pendingTouchCancel = false;
+            _fallbackStillSeconds = 0f;
             CancelActiveHold(sendServerCancel: false);
+            ClearAutoThawState();
             _uiDirty = true;
         }
 
@@ -1241,41 +1732,66 @@ namespace ARPartyHorror.Haunt
         {
             if (state != HauntLinkState.Joined)
             {
+                _touchPointerDown = false;
+                _pendingTouchCancel = false;
+                _fallbackStillSeconds = 0f;
                 CancelActiveHold(sendServerCancel: false);
+                ClearAutoThawState();
             }
             _uiDirty = true;
         }
 
         private void OnServerError(string code, string message)
         {
+            float now = Time.realtimeSinceStartup;
+            float backoff = Mathf.Max(0.25f, handsFreeRetryBackoffSeconds);
+
+            if (string.Equals(code, "ALREADY_CHANNELLING", StringComparison.Ordinal))
+            {
+                _nextBeginRetryAt = now + backoff;
+                if ((handsFreeMode || _touchPointerDown) &&
+                    QueenVentSealLogic.CanAdoptServerHold(_queenView, currentlyHolding: false, _lastCancelledChannelId, out QueenHoldState adopted))
+                {
+                    AdoptServerHold(adopted, viaTouch: !handsFreeMode, now);
+                }
+                else if (_holding && !_holdServerSeen)
+                {
+                    ClearHoldState();
+                }
+                _uiDirty = true;
+                return;
+            }
+
+            if (_autoThawActive &&
+                (string.Equals(code, "ALREADY_THAWING", StringComparison.Ordinal) ||
+                 string.Equals(code, "NOT_WEBBED", StringComparison.Ordinal) ||
+                 string.Equals(code, "WRONG_NODE", StringComparison.Ordinal) ||
+                 string.Equals(code, "WRONG_PHASE", StringComparison.Ordinal)))
+            {
+                ClearAutoThawState();
+                _nextThawRetryAt = now + backoff;
+                _uiDirty = true;
+            }
+
+            if (QueenVentSealLogic.IsBeginHoldErrorCode(code))
+            {
+                _pendingTouchCancel = false;
+            }
+
             if (!_holding) return;
 
             if (_finishSent && string.Equals(code, "HOLD_TOO_SHORT", StringComparison.Ordinal))
             {
                 _finishSent = false;
-                _finishRetryAfter = Time.realtimeSinceStartup + 0.15f;
+                _finishRetryAfter = now + 0.15f;
                 return;
             }
 
-            if (!_holdServerSeen && Time.realtimeSinceStartup - _holdStartedAt < 0.75f &&
-                (string.Equals(code, "WRONG_PHASE", StringComparison.Ordinal) ||
-                 string.Equals(code, "WRONG_NODE", StringComparison.Ordinal) ||
-                 string.Equals(code, "ANCHOR_ALREADY_SEALED", StringComparison.Ordinal) ||
-                 string.Equals(code, "SEAL_IN_PROGRESS", StringComparison.Ordinal) ||
-                 string.Equals(code, "ITEM_NOT_CARRIED", StringComparison.Ordinal) ||
-                 string.Equals(code, "ITEM_SPENT", StringComparison.Ordinal) ||
-                 string.Equals(code, "ITEM_ON_COOLDOWN", StringComparison.Ordinal) ||
-                 string.Equals(code, "INSUFFICIENT_SANITY", StringComparison.Ordinal) ||
-                 string.Equals(code, "ALREADY_CHANNELLING", StringComparison.Ordinal) ||
-                 string.Equals(code, "ALREADY_THAWING", StringComparison.Ordinal) ||
-                 string.Equals(code, "PLAYER_DOWNED", StringComparison.Ordinal) ||
-                 string.Equals(code, "PLAYER_WEBBED", StringComparison.Ordinal) ||
-                 string.Equals(code, "STALE_GENERATION", StringComparison.Ordinal) ||
-                 string.Equals(code, "TRACKING_LOST", StringComparison.Ordinal) ||
-                 string.Equals(code, "HOST_PAUSED", StringComparison.Ordinal) ||
-                 string.Equals(code, "STOPPED", StringComparison.Ordinal)))
+            if (!_holdServerSeen && now - _holdStartedAt < 0.75f &&
+                QueenVentSealLogic.IsBeginHoldErrorCode(code))
             {
                 ClearHoldState();
+                _nextBeginRetryAt = now + backoff;
                 _uiDirty = true;
             }
         }
@@ -1286,7 +1802,12 @@ namespace ARPartyHorror.Haunt
             {
                 _queenView = new QueenVentSealView();
                 _lastActivePlay = false;
+                _nextBeginRetryAt = 0f;
+                _touchPointerDown = false;
+                _pendingTouchCancel = false;
+                _fallbackStillSeconds = 0f;
                 ClearHoldState();
+                ClearAutoThawState();
                 HideAllAr();
                 HideHud();
                 _uiDirty = true;
@@ -1297,7 +1818,10 @@ namespace ARPartyHorror.Haunt
             if (!_queenView.IsQueen)
             {
                 _lastActivePlay = false;
+                _nextBeginRetryAt = 0f;
+                _fallbackStillSeconds = 0f;
                 ClearHoldState();
+                ClearAutoThawState();
                 HideAllAr();
                 HideHud();
                 _uiDirty = true;
@@ -1401,7 +1925,43 @@ namespace ARPartyHorror.Haunt
                 _lastCancelledChannelId = null;
             }
 
-            if (!_holding) return;
+            if (_queenView.activeThaw != null)
+            {
+                _autoThawActive = true;
+                _autoThawTargetId = _queenView.activeThaw.targetId;
+                _autoThawNodeId = _queenView.activeThaw.nodeId;
+            }
+            else if (_autoThawActive && (_queenView.downed || _queenView.webbed))
+            {
+                ClearAutoThawState();
+            }
+
+            if (!_holding)
+            {
+                if (_pendingTouchCancel)
+                {
+                    if (_queenView.activeHold != null && !string.IsNullOrEmpty(_queenView.activeHold.id))
+                    {
+                        string cancelledId = _queenView.activeHold.id;
+                        _lastCancelledChannelId = cancelledId;
+                        _pendingTouchCancel = false;
+                        if (client != null && client.IsJoined && !client.Stopped)
+                        {
+                            client.Cancel(cancelledId);
+                        }
+                        _uiDirty = true;
+                    }
+                    return;
+                }
+
+                if ((handsFreeMode || _touchPointerDown) &&
+                    QueenVentSealLogic.CanAdoptServerHold(_queenView, currentlyHolding: false, _lastCancelledChannelId, out QueenHoldState adopted))
+                {
+                    AdoptServerHold(adopted, viaTouch: !handsFreeMode, Time.realtimeSinceStartup);
+                    _uiDirty = true;
+                }
+                return;
+            }
 
             if (_queenView.downed || _queenView.webbed)
             {
@@ -1422,6 +1982,10 @@ namespace ARPartyHorror.Haunt
                 if (!string.IsNullOrEmpty(_queenView.activeHold.id))
                 {
                     _holdChannelId = _queenView.activeHold.id;
+                }
+                if (!string.IsNullOrEmpty(_queenView.activeHold.nodeId))
+                {
+                    _holdNodeId = _queenView.activeHold.nodeId;
                 }
                 if (!string.IsNullOrEmpty(_queenView.activeHold.slot))
                 {
@@ -1449,22 +2013,30 @@ namespace ARPartyHorror.Haunt
             if (!IsQueenActive())
             {
                 if (_holding) ClearHoldState();
+                ClearAutoThawState();
+                _fallbackStillSeconds = 0f;
                 HideHud();
                 return;
             }
 
             float now = Time.realtimeSinceStartup;
+            float dt = Time.unscaledDeltaTime;
             bool gated = IsActionsGated();
             bool strikeOnCooldown = now < _strikeReadyAt;
 
-            if (gated != _lastGated || strikeOnCooldown != _lastStrikeCooldown)
+            if (gated != _lastGated || strikeOnCooldown != _lastStrikeCooldown || handsFreeMode != _lastHandsFreeMode)
             {
                 _lastGated = gated;
                 _lastStrikeCooldown = strikeOnCooldown;
+                _lastHandsFreeMode = handsFreeMode;
                 _uiDirty = true;
             }
 
-            if (_holding)
+            if (handsFreeMode)
+            {
+                TickHandsFree(now, dt, gated);
+            }
+            else if (_holding)
             {
                 TickActiveHold(now, gated);
             }
@@ -1473,6 +2045,136 @@ namespace ARPartyHorror.Haunt
             {
                 RefreshHud(now, gated);
             }
+        }
+
+        private void TickHandsFree(float now, float dt, bool gated)
+        {
+            string curNode = _queenView != null ? _queenView.myNodeId : null;
+            if (gated || _queenView.downed || _queenView.webbed || string.IsNullOrEmpty(curNode) ||
+                !string.Equals(curNode, _lastStillNodeId, StringComparison.Ordinal))
+            {
+                _lastStillNodeId = curNode;
+                _fallbackStillSeconds = 0f;
+            }
+            else
+            {
+                _fallbackStillSeconds += dt;
+            }
+
+            bool isStill;
+            float stillnessSeconds;
+            if (handsFreeController != null)
+            {
+                SpatialMotionSnapshot motion = handsFreeController.LastMotion;
+                isStill = motion.IsStill;
+                stillnessSeconds = motion.StillnessSeconds;
+            }
+            else
+            {
+                isStill = true;
+                stillnessSeconds = _fallbackStillSeconds;
+            }
+
+            float elapsed = _holding ? Mathf.Max(0f, now - _holdStartedAt) : 0f;
+            bool isStopped = client != null && client.Stopped;
+            QueenHandsFreeDecision step = QueenVentSealLogic.EvaluateQueenHandsFreeStep(
+                _queenView,
+                gated,
+                isStopped,
+                isStill,
+                stillnessSeconds,
+                _holding,
+                _holdChannelId,
+                _holdSlot,
+                _holdNodeId,
+                elapsed,
+                _nextAckAt,
+                now,
+                _finishSent,
+                _autoThawActive,
+                _autoThawTargetId,
+                _autoThawNodeId,
+                _finishRetryAfter,
+                holdDurationSeconds,
+                _nextBeginRetryAt,
+                _nextPickupRetryAt,
+                _nextThawRetryAt,
+                handsFreeStillnessSeconds);
+
+            float backoff = Mathf.Max(0.25f, handsFreeRetryBackoffSeconds);
+            switch (step.action)
+            {
+                case QueenHandsFreeAction.PickupItem:
+                    _nextPickupRetryAt = now + backoff;
+                    if (client != null && client.PickupItem(step.itemId))
+                    {
+                        _uiDirty = true;
+                    }
+                    break;
+
+                case QueenHandsFreeAction.BeginSeal:
+                    _nextBeginRetryAt = now + backoff;
+                    if (client != null && client.BeginSeal(step.nodeId, step.itemId))
+                    {
+                        BeginLocalHold(step.slot, null, serverSeen: false, viaTouch: false, now, step.nodeId);
+                        _uiDirty = true;
+                    }
+                    break;
+
+                case QueenHandsFreeAction.SendHoldAck:
+                    if (client != null && client.HoldAck(step.channelId))
+                    {
+                        _nextAckAt = now + Mathf.Max(0.15f, holdAckIntervalSeconds);
+                    }
+                    break;
+
+                case QueenHandsFreeAction.FinishSeal:
+                    _finishSent = true;
+                    if (client != null) client.FinishSeal(step.channelId);
+                    break;
+
+                case QueenHandsFreeAction.CancelSeal:
+                    CancelActiveHold(sendServerCancel: step.sendServerCancel);
+                    _nextBeginRetryAt = now + backoff;
+                    _uiDirty = true;
+                    break;
+
+                case QueenHandsFreeAction.BeginThaw:
+                    _nextThawRetryAt = now + backoff;
+                    if (client != null && client.ThawTouch(step.targetId))
+                    {
+                        _autoThawActive = true;
+                        _autoThawTargetId = step.targetId;
+                        _autoThawNodeId = step.nodeId;
+                        _uiDirty = true;
+                    }
+                    break;
+
+                case QueenHandsFreeAction.CancelThaw:
+                    if (step.sendServerCancel && client != null && client.IsJoined && !client.Stopped)
+                    {
+                        client.CancelThaw();
+                    }
+                    ClearAutoThawState();
+                    _nextThawRetryAt = now + backoff;
+                    _uiDirty = true;
+                    break;
+            }
+
+            if (_holding && !_holdServerSeen && elapsed > holdStartTimeoutSeconds)
+            {
+                ClearHoldState();
+                _nextBeginRetryAt = now + backoff;
+                _uiDirty = true;
+            }
+
+            if (_autoThawActive && _queenView.activeThaw == null && now >= _nextThawRetryAt)
+            {
+                ClearAutoThawState();
+                _uiDirty = true;
+            }
+
+            UpdateHandsFreeProgressBar(step.progress01);
         }
 
         private void TickActiveHold(float now, bool gated)
@@ -1574,13 +2276,16 @@ namespace ARPartyHorror.Haunt
 
         private bool IsActionsGated()
         {
-            return client == null || !client.IsJoined || client.ActionsPaused || LocalizationLost();
+            return client == null || !client.IsJoined || client.ActionsPaused || client.Stopped || client.HostPaused ||
+                   client.LocalTracking != HauntTracking.Tracking || LocalizationLost();
         }
 
         private void OnActionPointerDown()
         {
+            _touchPointerDown = true;
+            _pendingTouchCancel = false;
             _pointerDownStartedHold = false;
-            if (!IsQueenActive() || IsActionsGated() || _holding) return;
+            if (handsFreeMode || !IsQueenActive() || IsActionsGated() || _holding) return;
 
             QueenActionRecommendation rec = QueenVentSealLogic.ResolvePrimaryAction(_queenView, actionsGated: false);
             if (!rec.requiresHold) return;
@@ -1588,9 +2293,10 @@ namespace ARPartyHorror.Haunt
             float now = Time.realtimeSinceStartup;
             if (rec.kind == QueenActionKind.BeginSeal)
             {
+                if (now < _nextBeginRetryAt) return;
                 if (!client.BeginSeal(rec.nodeId, rec.itemId)) return;
                 _pointerDownStartedHold = true;
-                BeginLocalHold(rec.slot, null, serverSeen: false, now);
+                BeginLocalHold(rec.slot, null, serverSeen: false, viaTouch: true, now, rec.nodeId);
             }
             else if (rec.kind == QueenActionKind.ContinueSealHold)
             {
@@ -1600,7 +2306,7 @@ namespace ARPartyHorror.Haunt
                     return;
                 }
                 _pointerDownStartedHold = true;
-                BeginLocalHold(rec.slot, rec.channelId, serverSeen: true, now);
+                BeginLocalHold(rec.slot, rec.channelId, serverSeen: true, viaTouch: true, now, rec.nodeId);
                 if (!string.IsNullOrEmpty(rec.channelId))
                 {
                     client.HoldAck(rec.channelId);
@@ -1611,17 +2317,22 @@ namespace ARPartyHorror.Haunt
 
         private void OnActionPointerUp()
         {
+            _touchPointerDown = false;
             if (_pointerDownStartedHold)
             {
                 // Always suppress the same-release onClick even if the server already finished or errored the hold.
                 _holdReleaseFrame = Time.frameCount;
                 _pointerDownStartedHold = false;
             }
-            if (!_holding) return;
+            if (!_holding || !_holdViaTouch) return;
 
             _holdReleaseFrame = Time.frameCount;
             if (!_finishSent)
             {
+                if (!_holdServerSeen && string.IsNullOrEmpty(_holdChannelId))
+                {
+                    _pendingTouchCancel = true;
+                }
                 CancelActiveHold(sendServerCancel: client != null && client.IsJoined && !client.Stopped);
             }
             else
@@ -1633,7 +2344,7 @@ namespace ARPartyHorror.Haunt
 
         private void OnActionClicked()
         {
-            if (_holding || Time.frameCount == _holdReleaseFrame) return;
+            if (handsFreeMode || _holding || Time.frameCount == _holdReleaseFrame) return;
             if (!IsQueenActive() || IsActionsGated()) return;
 
             QueenActionRecommendation rec = QueenVentSealLogic.ResolvePrimaryAction(_queenView, actionsGated: false);
@@ -1664,17 +2375,35 @@ namespace ARPartyHorror.Haunt
             }
         }
 
-        private void BeginLocalHold(string slot, string channelId, bool serverSeen, float now)
+        private void BeginLocalHold(string slot, string channelId, bool serverSeen, bool viaTouch, float now, string holdNodeId = null)
         {
             _holding = true;
+            _holdViaTouch = viaTouch;
             _holdSlot = string.Equals(slot, "door", StringComparison.OrdinalIgnoreCase) ? "door" : "vent";
+            _holdNodeId = holdNodeId;
             _holdChannelId = channelId;
             _holdServerSeen = serverSeen;
             _finishSent = false;
             _holdStartedAt = now;
             _nextAckAt = now + Mathf.Max(0.15f, holdAckIntervalSeconds);
             _finishRetryAfter = 0f;
+            _lastProgressTenths = -1;
+            _lastProgressFinishSent = false;
+            _lastHandsFreeFill = -1f;
             SetHoldBar(0f);
+        }
+
+        private void AdoptServerHold(QueenHoldState adopted, bool viaTouch, float now)
+        {
+            if (adopted == null) return;
+            string slot = !string.IsNullOrEmpty(adopted.slot)
+                ? adopted.slot
+                : (string.Equals(adopted.nodeId, _queenView.doorNodeId, StringComparison.Ordinal) ? "door" : "vent");
+            float dur = Mathf.Max(0.25f, holdDurationSeconds);
+            float adoptedElapsed = Mathf.Clamp(dur - adopted.remainingMs * 0.001f, 0f, dur);
+            BeginLocalHold(slot, adopted.id, serverSeen: true, viaTouch: viaTouch, now, adopted.nodeId);
+            _holdStartedAt = now - adoptedElapsed;
+            _nextAckAt = now;
         }
 
         private void CancelActiveHold(bool sendServerCancel)
@@ -1697,14 +2426,27 @@ namespace ARPartyHorror.Haunt
         private void ClearHoldState()
         {
             _holding = false;
+            _holdViaTouch = false;
             _holdSlot = "vent";
+            _holdNodeId = null;
             _holdChannelId = null;
             _holdServerSeen = false;
             _finishSent = false;
             _holdStartedAt = 0f;
             _nextAckAt = 0f;
             _finishRetryAfter = 0f;
+            _lastProgressTenths = -1;
+            _lastProgressFinishSent = false;
+            _lastHandsFreeFill = -1f;
             SetHoldBar(0f);
+        }
+
+        private void ClearAutoThawState()
+        {
+            _autoThawActive = false;
+            _autoThawTargetId = null;
+            _autoThawNodeId = null;
+            _lastProgressThaw = false;
         }
 
         // =================================================================== HUD construction & refresh
@@ -1736,7 +2478,31 @@ namespace ARPartyHorror.Haunt
             _bannerText.resizeTextMaxSize = 28;
             B4Ui.Anchor(_bannerText.rectTransform, 0.02f, 0f, 0.98f, 1f);
 
-            // Bottom strip: single context action / 5s seal hold button
+            // Hands-free non-interactive auto-seal / auto-thaw progress strip (shown only when handsFreeMode == true)
+            var progGo = new GameObject("HandsFreeQueenProgress", typeof(RectTransform));
+            progGo.transform.SetParent(rootGo.transform, false);
+            var progBg = progGo.AddComponent<Image>();
+            progBg.color = ProgressTrackColor;
+            progBg.raycastTarget = false;
+            B4Ui.Anchor((RectTransform)progGo.transform, 0f, 0f, 1f, 0.50f);
+            _handsFreeProgressRoot = progGo;
+
+            var fillGo = new GameObject("Fill", typeof(RectTransform));
+            fillGo.transform.SetParent(progGo.transform, false);
+            var fillImg = fillGo.AddComponent<Image>();
+            fillImg.color = ProgressFillColor;
+            fillImg.raycastTarget = false;
+            _handsFreeProgressFill = (RectTransform)fillGo.transform;
+            B4Ui.Anchor(_handsFreeProgressFill, 0f, 0f, 0f, 1f);
+
+            _handsFreeProgressText = B4Ui.MakeText(progGo.transform, "Label", "", 24, _font, TextAnchor.MiddleCenter, Color.white);
+            _handsFreeProgressText.resizeTextForBestFit = true;
+            _handsFreeProgressText.resizeTextMinSize = 15;
+            _handsFreeProgressText.resizeTextMaxSize = 24;
+            B4Ui.Anchor(_handsFreeProgressText.rectTransform, 0.02f, 0f, 0.98f, 1f);
+            progGo.SetActive(false);
+
+            // Bottom strip: single context action / 5s seal hold button (touch fallback when handsFreeMode == false)
             _actionButton = B4Ui.MakeButton(rootGo.transform, "QueenActionButton", "", _font, PickupBtnColor, 0f, 0f, 1f, 0.52f);
             _actionButtonBg = _actionButton.GetComponent<Image>();
             _actionButtonLabel = _actionButton.GetComponentInChildren<Text>(true);
@@ -1761,6 +2527,55 @@ namespace ARPartyHorror.Haunt
         {
             if (_hudRoot != null && _hudRoot.activeSelf) _hudRoot.SetActive(false);
             if (_canvas != null && _canvas.enabled) _canvas.enabled = false;
+        }
+
+        private void UpdateHandsFreeProgressBar(float progress01)
+        {
+            if (_handsFreeProgressRoot == null) return;
+            bool thawing = !_holding && (_autoThawActive || _queenView.activeThaw != null);
+            bool showBar = handsFreeMode && (_holding || thawing);
+            if (_handsFreeProgressRoot.activeSelf != showBar)
+            {
+                _handsFreeProgressRoot.SetActive(showBar);
+            }
+            if (!showBar)
+            {
+                _lastProgressTenths = -1;
+                _lastProgressFinishSent = false;
+                _lastProgressThaw = false;
+                _lastHandsFreeFill = -1f;
+                return;
+            }
+
+            float fill = Mathf.Clamp01(progress01);
+            if (_handsFreeProgressFill != null && Mathf.Abs(fill - _lastHandsFreeFill) > 0.005f)
+            {
+                _lastHandsFreeFill = fill;
+                _handsFreeProgressFill.anchorMax = new Vector2(fill, 1f);
+            }
+
+            float dur = thawing ? (QueenVentSealLogic.ThawTouchMs * 0.001f) : Mathf.Max(0.25f, holdDurationSeconds);
+            int tenths = (!thawing && _finishSent) ? -1 : Mathf.RoundToInt(Mathf.Max(0f, dur * (1f - fill)) * 10f);
+            if (_handsFreeProgressText != null &&
+                (tenths != _lastProgressTenths || _finishSent != _lastProgressFinishSent || thawing != _lastProgressThaw))
+            {
+                _lastProgressTenths = tenths;
+                _lastProgressFinishSent = _finishSent;
+                _lastProgressThaw = thawing;
+                if (thawing)
+                {
+                    _handsFreeProgressText.text = string.Format("AUTO-THAWING TEAMMATE ({0:0.0}s) — HOLD STILL", tenths * 0.1f);
+                }
+                else
+                {
+                    string prefix = string.Equals(_holdSlot, "door", StringComparison.OrdinalIgnoreCase)
+                        ? "AUTO-SEAL DOOR"
+                        : "AUTO-SEAL VENT";
+                    _handsFreeProgressText.text = _finishSent
+                        ? prefix + " (FINISHING...)"
+                        : string.Format("{0} ({1:0.0}s) — HOLD STILL", prefix, tenths * 0.1f);
+                }
+            }
         }
 
         private void RefreshHud(float now, bool gated)
@@ -1791,7 +2606,7 @@ namespace ARPartyHorror.Haunt
             }
 
             _currentRec = QueenVentSealLogic.ResolvePrimaryAction(_queenView, gated);
-            bool showButton = _holding || _currentRec.kind != QueenActionKind.None;
+            bool showButton = !handsFreeMode && (_holding || _currentRec.kind != QueenActionKind.None);
 
             if (_actionButton != null)
             {
@@ -1824,6 +2639,11 @@ namespace ARPartyHorror.Haunt
                         }
                     }
                 }
+            }
+
+            if (!handsFreeMode && _handsFreeProgressRoot != null && _handsFreeProgressRoot.activeSelf)
+            {
+                _handsFreeProgressRoot.SetActive(false);
             }
         }
 
