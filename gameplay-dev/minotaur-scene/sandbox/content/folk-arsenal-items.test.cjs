@@ -149,3 +149,26 @@ test('H8-03 Flood rejects D282, D13, and D289 weapons', () => {
     assert.throws(() => f.cmd('p1', 'use', { itemId: id, target }), /Flood has no creature/, typeId);
   }
 });
+
+test('D210 repel skips non-anchor neighbors and does not consume one-entry D238 wards', () => {
+  for (const node of ['mouth', 'spine', 'corner-b']) {
+    const r = rig();
+    const m = r.rt.state.monsters['dev-haunt'];
+    m.nodeRole = node;
+    m.previousNode = node === 'mouth' ? 'cellar-mouth' : node === 'spine' ? 'sealed' : 'yard';
+    const whistle = r.give('p1', 'D210');
+    r.cmd('p1', 'use', { itemId: whistle, target: 'monster:dev-haunt' });
+    assert.ok(C.roles.includes(m.nodeRole), `${node}: repelled onto non-anchor ${m.nodeRole}`);
+  }
+
+  const w = rig();
+  const m = w.rt.state.monsters['dev-haunt'];
+  m.nodeRole = 'spine';
+  m.previousNode = 'tribute-door';
+  w.rt.state.worldEffects.wards.push({ sourceId: 'D238', anchorId: 'tribute-door', entriesRemaining: 1, expiresAt: w.now + 30000 });
+  const whistle = w.give('p1', 'D210');
+  w.cmd('p1', 'use', { itemId: whistle, target: 'monster:dev-haunt' });
+  assert.notEqual(m.nodeRole, 'tribute-door', 'repel must not enter warded tribute-door');
+  assert.equal(w.rt.state.worldEffects.wards.length, 1, 'D238 ward must remain unconsumed');
+  assert.equal(w.rt.state.events.some(e => e.type === 'monster-ward-blocked'), false);
+});

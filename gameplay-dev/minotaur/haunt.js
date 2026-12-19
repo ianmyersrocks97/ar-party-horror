@@ -234,7 +234,8 @@ function createHaunt(options = {}) {
     log('round-cleared', { round, delivered: trueDelivered() });
   }
   function endBreather() {
-    S.camp = CAMP.advanceBreather(S.camp, { actorId: S.host, now: S.real });
+    if (S.players.size === 0) return;
+    S.camp = CAMP.advanceBreather(S.camp, { actorId: S.camp.hostActorId, now: S.real });
     log('breather-ended', {});
     if (S.camp.phase === 'R2') {
       S.tr = TR.createRound(2, playersSorted().map((p) => ({ id: p.id, health: p.hp })), { seed: S.opts.seed, now: S.vt, layoutId: S.opts.roomId });
@@ -779,16 +780,28 @@ function createHaunt(options = {}) {
     let promotedHost = null;
     let hostResumed = false;
     if (S.host === pid) {
-      const nextHost = playersSorted().find((x) => x.connected) || null;
-      S.host = nextHost ? nextHost.id : null;
-      if (S.hostPaused) {
-        S.hostPaused = false;
-        hostResumed = true;
-      }
-      if (nextHost) {
-        promotedHost = nextHost.id;
-        log('host-promoted', { previousHost: pid, newHost: nextHost.id, reason: 'host-seat-expired' });
+      const nextConnected = playersSorted().find((x) => x.connected) || null;
+      const nextAny = nextConnected || playersSorted()[0] || null;
+      S.host = nextAny ? nextAny.id : null;
+      if (S.host) {
+        if (S.camp && S.camp.partyAtStart.includes(S.host)) S.camp.hostActorId = S.host;
+        if (S.preStopCamp && S.preStopCamp.partyAtStart.includes(S.host)) S.preStopCamp.hostActorId = S.host;
+        promotedHost = S.host;
+        if (nextConnected) {
+          if (S.hostPaused) {
+            S.hostPaused = false;
+            hostResumed = true;
+          }
+        } else if (S.pauseOnHostDisconnect && S.camp && !TERMINAL.includes(S.camp.phase) && !S.stopped) {
+          S.hostPaused = true;
+          hostResumed = false;
+        }
+        log('host-promoted', { previousHost: pid, newHost: S.host, reason: 'host-seat-expired' });
       } else {
+        if (S.hostPaused) {
+          S.hostPaused = false;
+          hostResumed = true;
+        }
         log('host-expired', { previousHost: pid });
       }
     }

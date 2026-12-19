@@ -1,6 +1,7 @@
 'use strict';
 
 const DATA = require('./arsenal-items.json');
+const C = require('./catalog.cjs');
 const STORE_KEY = 'arsenalItems';
 const ITEMS = new Map(DATA.items.map(row => [row.id, Object.freeze(row)]));
 const TALOS_SCENARIOS = new Set(['finale:H10-01', 'finale:H10-03', 'H7-03.guardian-wakes']);
@@ -77,13 +78,13 @@ function knockbackMonster(rt, monster, actorNode) {
   const World = require('./world-runtime.cjs');
   const from = monster.nodeRole;
   let to = null;
-  if (monster.previousNode && monster.previousNode !== from && isAdjacent(rt, from, monster.previousNode) && World.canMonsterStep(rt, monster.id, from, monster.previousNode)) {
+  if (monster.previousNode && monster.previousNode !== from && C.roles.includes(monster.previousNode) && isAdjacent(rt, from, monster.previousNode) && World.canMonsterStep(rt, monster.id, from, monster.previousNode)) {
     to = monster.previousNode;
   } else if (Array.isArray(rt.room?.graph?.edges)) {
     const neighbors = [];
     for (const [a, b] of rt.room.graph.edges) {
-      if (a === from && b !== from) neighbors.push(b);
-      else if (b === from && a !== from) neighbors.push(a);
+      if (a === from && b !== from && C.roles.includes(b)) neighbors.push(b);
+      else if (b === from && a !== from && C.roles.includes(a)) neighbors.push(a);
     }
     const allowed = neighbors.filter(n => World.canMonsterStep(rt, monster.id, from, n));
     to = allowed.find(n => n !== actorNode) || allowed[0] || null;
@@ -123,6 +124,7 @@ function use(rt, { actorId, itemId, target }) {
   const oldObjective = clone(rt.state.objective);
   const oldExtensions = rt.state.extensions ? clone(rt.state.extensions) : undefined;
   const hadExtensions = Object.hasOwn(rt.state, 'extensions');
+  const oldWorldEffects = rt.state.worldEffects ? clone(rt.state.worldEffects) : undefined;
   const oldEvents = Array.isArray(rt.state.events) ? rt.state.events.slice() : null;
 
   try {
@@ -240,6 +242,7 @@ function use(rt, { actorId, itemId, target }) {
     rt.state.effects = oldEffects;
     rt.state.objective = oldObjective;
     if (hadExtensions) rt.state.extensions = oldExtensions; else delete rt.state.extensions;
+    if (oldWorldEffects !== undefined) rt.state.worldEffects = oldWorldEffects;
     if (oldEvents && Array.isArray(rt.state.events)) rt.state.events.splice(0, rt.state.events.length, ...oldEvents);
     throw err;
   }

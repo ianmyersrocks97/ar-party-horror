@@ -295,6 +295,16 @@ function monsterTrackNode(rt, actorId) {
 function monsterCanTarget(rt, actorId) {
   return !activeStatus(rt, 'player', actorId, 'unnoticed');
 }
+function canMonsterCrossReadOnly(rt, anchorId, fromAnchorId) {
+  const wards = rt?.state?.worldEffects?.wards;
+  if (!Array.isArray(wards) || wards.length === 0) return true;
+  const now = rt.now();
+  for (const ward of wards) {
+    if ((ward.anchorId !== anchorId && !(['D208','D212'].includes(ward.sourceId) && ward.anchorId === fromAnchorId)) || (Number.isFinite(ward.expiresAt) && now >= ward.expiresAt)) continue;
+    return false;
+  }
+  return true;
+}
 function monsterCanCross(rt, anchorId, fromAnchorId) {
   const world = ensureWorldEffects(rt);
   for (const ward of world.wards) {
@@ -364,6 +374,6 @@ function resetWorldEffects(rt) {
 module.exports = {
   DATA, ITEMS: byId, STATUS_TYPES, OPERATIONS, validateWorldEffectDefinition, ensureWorldEffects,
   prepareWorldItemEffect, applyWorldItemEffect, applyStatus, canApplyStatus, endStatus, vision, hasLight, audioIsMuted, anchorIsClean, statusActive,
-  emitMovementNoise, recordPlayerMovement, monsterTrackNode, monsterCanTarget, monsterCanCross,
+  emitMovementNoise, recordPlayerMovement, monsterTrackNode, monsterCanTarget, canMonsterCrossReadOnly, monsterCanCross,
   onMonsterCross, modifyIncomingSanityDamage, tickWorldEffects, resetWorldEffects
 };

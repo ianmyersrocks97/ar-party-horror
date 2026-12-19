@@ -88,13 +88,13 @@ function repelMonster(rt, monster, actorNode) {
   const World = require('./world-runtime.cjs');
   const from = monster.nodeRole;
   let to = null;
-  if (monster.previousNode && monster.previousNode !== from && isAdjacent(rt, from, monster.previousNode) && World.canMonsterStep(rt, monster.id, from, monster.previousNode)) {
+  if (monster.previousNode && monster.previousNode !== from && C_ROLES.includes(monster.previousNode) && isAdjacent(rt, from, monster.previousNode) && World.canMonsterStep(rt, monster.id, from, monster.previousNode)) {
     to = monster.previousNode;
   } else if (Array.isArray(rt.room?.graph?.edges)) {
     const neighbors = [];
     for (const [a, b] of rt.room.graph.edges) {
-      if (a === from && b !== from) neighbors.push(b);
-      else if (b === from && a !== from) neighbors.push(a);
+      if (a === from && b !== from && C_ROLES.includes(b)) neighbors.push(b);
+      else if (b === from && a !== from && C_ROLES.includes(a)) neighbors.push(a);
     }
     const allowed = neighbors.filter(n => World.canMonsterStep(rt, monster.id, from, n));
     to = allowed.find(n => n !== actorNode) || allowed[0] || null;

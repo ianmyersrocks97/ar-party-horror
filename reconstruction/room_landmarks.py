@@ -427,7 +427,6 @@ def default_node_bindings_from_landmarks(landmarks, enter_radius_m=1.2, exit_hys
         fallback_nodes.insert(0, 'hall')
     used_node_ids = {b['nodeId'] for b in bindings}
     slot_idx = 0
-    overflow_idx = 0
     for lm in ordered:
         if lm['id'] in used_ids:
             continue
@@ -439,9 +438,8 @@ def default_node_bindings_from_landmarks(landmarks, enter_radius_m=1.2, exit_hys
                 node_id = candidate
                 break
         if node_id is None:
-            overflow_idx += 1
-            node_id = f'node-{overflow_idx:02d}'
+            break
         used_node_ids.add(node_id)
-        role = 'offering_spot' if lm['kind'] in ('corner', 'surface') and overflow_idx == 0 and slot_idx <= 2 else 'patrol'
+        role = 'offering_spot' if lm['kind'] in ('corner', 'surface') and slot_idx <= 2 else 'patrol'
         _bind(node_id, role, lm)
     return bindings

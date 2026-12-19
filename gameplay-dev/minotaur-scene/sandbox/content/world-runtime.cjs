@@ -228,7 +228,8 @@ function crossingCommit(rt, monsterId, operation) {
     if (rt.event === deferEvent) rt.event = event;
   }
 }
-function blockReasonForMonsterStep(rt, monsterId, fromNode, toNode) {
+function blockReasonForMonsterStep(rt, monsterId, fromNode, toNode, { readOnly = false } = {}) {
+  if (!C.roles.includes(toNode) || !Array.isArray(rt.state.anchorIds) || !rt.state.anchorIds.includes(toNode)) return 'non-anchor';
   if (Robots.machineDisabled(rt, monsterId)) return 'machine-disabled';
   if (rt.state.crossingWardItemsI010 && !Crossing.canCross(rt,{monsterId,fromAnchorId:fromNode,toAnchorId:toNode})) return 'crossing-ward';
   if (rt.state[MonsterControl.STORE_KEY] && !MonsterControl.canMoveNode(rt, { monsterId, fromNode, toNode, at: rt.now() })) return 'monster-bound';
@@ -239,11 +240,12 @@ function blockReasonForMonsterStep(rt, monsterId, fromNode, toNode) {
   if (rt.state[SacredWards.STORE_KEY] && !SacredWards.canCross(rt, monsterId, fromNode, toNode)) return 'sacred-ward';
   if (rt.state[RelicCounters.STORE_KEY] && !RelicCounters.canCross(rt, monsterId, fromNode, toNode)) return 'relic-counter';
   if (rt.state[FolkArsenal.STORE_KEY] && !FolkArsenal.canCross(rt, monsterId, fromNode, toNode)) return 'folk-arsenal';
-  if (!Wards.canCross(rt, monsterId, toNode) || !W.monsterCanCross(rt, toNode, fromNode)) return 'warded';
+  const worldOk = readOnly ? W.canMonsterCrossReadOnly(rt, toNode, fromNode) : W.monsterCanCross(rt, toNode, fromNode);
+  if (!Wards.canCross(rt, monsterId, toNode) || !worldOk) return 'warded';
   return null;
 }
 function canMonsterStep(rt, monsterId, fromNode, toNode) {
-  return blockReasonForMonsterStep(rt, monsterId, fromNode, toNode) === null;
+  return blockReasonForMonsterStep(rt, monsterId, fromNode, toNode, { readOnly: true }) === null;
 }
 function crossMonster(rt, monsterId, anchorId, nodeRole, nextNode) {
   running(rt);

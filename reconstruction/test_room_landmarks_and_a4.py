@@ -273,6 +273,16 @@ class RoomLandmarksAndA4Tests(unittest.TestCase):
         bindings = room_landmarks.default_node_bindings_from_landmarks(lms)
         self.assertEqual([b['nodeId'] for b in bindings], ['tribute-door', 'hall', 'corner-a', 'corner-b'])
 
+        # More than 7 landmarks cap cleanly at the 7 valid Minotaur graph nodes (no node-01 overflow)
+        many = [
+            {'id': f'lm-{i}', 'kind': 'door' if i < 2 else 'corner', 'position': [float(i), 0.0, 0.0], 'excludeFromLocalization': False}
+            for i in range(10)
+        ]
+        capped = room_landmarks.default_node_bindings_from_landmarks(many)
+        allowed_nodes = {'tribute-door', 'hall', 'corner-a', 'corner-b', 'hall-fork', 'spine', 'mouth'}
+        self.assertEqual(len(capped), 7)
+        self.assertEqual(set(b['nodeId'] for b in capped), allowed_nodes)
+
         # nodeBinding nodeId rejects __proto__
         with self.assertRaisesRegex(ValueError, 'Invalid nodeBinding nodeId'):
             room_package_v2.validate_room_package_v2({

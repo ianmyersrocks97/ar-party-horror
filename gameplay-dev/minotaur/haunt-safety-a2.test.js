@@ -105,3 +105,58 @@ test('tracking-loss state and hostPaused survive checkpoint/restore', () => {
   assert.equal(restored.getSnapshot('p2').you.trackingState, 'limited');
   assert.equal(restored.getSnapshot('p2').you.trackingImmune, false);
 });
+
+function advanceToBreather1() {
+  const { makeGame, runUntil } = require('./haunt-harness.js');
+  const g = makeGame('minotaur-room-a', 1);
+  runUntil(g, () => g.h.getPhase() === 'BREATHER_1', 180000);
+  assert.equal(g.h.getPhase(), 'BREATHER_1');
+  return g;
+}
+
+test('host seat expiry during BREATHER_1 promotes connected guest and advances breather without throwing', () => {
+  const g = advanceToBreather1();
+  g.h.setConnected('p1', false, g.now);
+  assert.equal(g.h.isHostPaused(), true);
+  const exp = g.h.expireSeat('p1', g.now);
+  assert.equal(exp.ok, true);
+  assert.equal(exp.promotedHost, 'p2');
+  assert.equal(exp.hostResumed, true);
+  assert.equal(g.h.getHost(), 'p2');
+  assert.equal(g.h.getCampaign().hostActorId, 'p2');
+  assert.equal(g.h.isHostPaused(), false);
+  // Advance past BREATHER_MS (45 s) — must NOT throw "Only the host can advance a breather"
+  g.now += H.BREATHER_MS;
+  g.h.advanceTo(g.now);
+  assert.equal(g.h.getPhase(), 'R2');
+});
+
+test('host seat expiry with only disconnected players keeps match paused until promoted host reconnects; expiring all does not throw', () => {
+  const g = advanceToBreather1();
+  g.h.setConnected('p2', false, g.now);
+  g.h.setConnected('p3', false, g.now);
+  g.h.setConnected('p1', false, g.now);
+  const exp = g.h.expireSeat('p1', g.now);
+  assert.equal(exp.promotedHost, 'p2');
+  assert.equal(exp.hostResumed, false);
+  assert.equal(g.h.getHost(), 'p2');
+  assert.equal(g.h.getCampaign().hostActorId, 'p2');
+  assert.equal(g.h.isHostPaused(), true);
+
+  // Reconnecting promoted host clears hostPaused and lets breather advance
+  g.h.setConnected('p2', true, g.now);
+  assert.equal(g.h.isHostPaused(), false);
+  g.now += H.BREATHER_MS;
+  g.h.advanceTo(g.now);
+  assert.equal(g.h.getPhase(), 'R2');
+
+  // Expiring all remaining players during BREATHER_1 never throws on advanceTo
+  const g2 = advanceToBreather1();
+  for (const id of ['p1', 'p2', 'p3']) g2.h.setConnected(id, false, g2.now);
+  for (const id of ['p1', 'p2', 'p3']) g2.h.expireSeat(id, g2.now);
+  assert.equal(g2.h.getHost(), null);
+  assert.doesNotThrow(() => {
+    g2.now += H.BREATHER_MS;
+    g2.h.advanceTo(g2.now);
+  });
+});

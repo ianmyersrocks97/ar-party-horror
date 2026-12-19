@@ -411,6 +411,27 @@ test('unified LAN server: HTTP RoomPackage v2 (>4KB), landmark-to-node pose move
     })).status,
     400,
   );
+  // Omitting a forbidden node or shrinking its enterRadiusMeters < 1.0 rejected (Bug C)
+  const missingForbidden = updatedPkg.nodeBindings.filter((nb) => nb.nodeId !== 'cellar-mouth');
+  assert.equal(
+    (await fetch(`http://127.0.0.1:${port}/api/rooms/minotaur-room-a/package`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}` },
+      body: JSON.stringify({ ...updatedPkg, nodeBindings: missingForbidden }),
+    })).status,
+    400,
+  );
+  const shrunkForbidden = updatedPkg.nodeBindings.map((nb) =>
+    nb.nodeId === 'stairwell' ? { ...nb, enterRadiusMeters: 0.25 } : nb,
+  );
+  assert.equal(
+    (await fetch(`http://127.0.0.1:${port}/api/rooms/minotaur-room-a/package`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}` },
+      body: JSON.stringify({ ...updatedPkg, nodeBindings: shrunkForbidden }),
+    })).status,
+    400,
+  );
 
   const putRes = await fetch(`http://127.0.0.1:${port}/api/rooms/minotaur-room-a/package`, {
     method: 'PUT',

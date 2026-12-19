@@ -285,11 +285,21 @@ export function registerUnifiedHaunt(
 
   function validateBindingsAgainstGraph(pkg: RoomPackageV2): string | null {
     const graph = haunt.engine.getGraph();
+    const byId = new Map(pkg.nodeBindings.map((nb) => [nb.nodeId, nb]));
     for (const nb of pkg.nodeBindings) {
       const gNode = graph.get(nb.nodeId);
       if (!gNode) return `Unknown graph nodeId: ${nb.nodeId}`;
       if (gNode.forbidden && !nb.forbidden) {
         return `Cannot mark forbidden graph node ${nb.nodeId} as non-forbidden`;
+      }
+    }
+    for (const [nodeId, gNode] of graph.entries()) {
+      if (!gNode.forbidden) continue;
+      const nb = byId.get(nodeId);
+      if (!nb) return `Missing required forbidden graph node binding: ${nodeId}`;
+      if (!nb.forbidden) return `Cannot mark forbidden graph node ${nodeId} as non-forbidden`;
+      if (nb.enterRadiusMeters < 1.0) {
+        return `Forbidden graph node ${nodeId} enterRadiusMeters must be >= 1.0m`;
       }
     }
     return null;
@@ -730,10 +740,14 @@ export function registerUnifiedHaunt(
   });
 
   const tickTimer = setInterval(() => {
-    const t = now();
-    pruneExpiredSessions(t);
-    haunt.advanceTo(t);
-    broadcastSnapshots(false);
+    try {
+      const t = now();
+      pruneExpiredSessions(t);
+      haunt.advanceTo(t);
+      broadcastSnapshots(false);
+    } catch (err) {
+      console.error('[UnifiedHaunt] tick error:', err);
+    }
   }, tickMs);
   tickTimer.unref();
 
