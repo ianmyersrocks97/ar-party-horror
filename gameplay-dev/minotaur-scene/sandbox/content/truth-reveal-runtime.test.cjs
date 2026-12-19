@@ -38,8 +38,8 @@ for(const room of layouts){
  });
  test(`exact95 layout migration preserves saved bytes and existing positions: ${room.roomId}`,t=>{
   const folder=fs.mkdtempSync(path.join(os.tmpdir(),'truth-layout-'));t.after(()=>fs.rmSync(folder,{recursive:true,force:true}));const layout=S.fixture(room);layout.revision=6;layout.instances=layout.instances.filter(x=>C.SIXTH_ROSTER_INSTANCE_IDS.some(old=>old.id===x.id));assert.equal(layout.instances.length,95);
-  fs.mkdirSync(path.join(folder,'content'));const file=path.join(folder,'content',room.roomId+'.json'),bytes=JSON.stringify(layout);fs.writeFileSync(file,bytes);const migrated=S.readLayout(folder,room.roomId,room);assert.equal(migrated.instances.length,269);assert.deepEqual(migrated.instances.slice(0,95),layout.instances);assert.equal(migrated.revision,6);assert.equal(fs.readFileSync(file,'utf8'),bytes);
-  assert.equal(S.saveLayout(folder,room.roomId,migrated,room).revision,7);assert.equal(S.readLayout(folder,room.roomId,room).instances.length,269);
+  fs.mkdirSync(path.join(folder,'content'));const file=path.join(folder,'content',room.roomId+'.json'),bytes=JSON.stringify(layout);fs.writeFileSync(file,bytes);const migrated=S.readLayout(folder,room.roomId,room);assert.equal(migrated.instances.length,293);assert.deepEqual(migrated.instances.slice(0,95),layout.instances);assert.equal(migrated.revision,6);assert.equal(fs.readFileSync(file,'utf8'),bytes);
+  assert.equal(S.saveLayout(folder,room.roomId,migrated,room).revision,7);assert.equal(S.readLayout(folder,room.roomId,room).instances.length,293);
  });
 }
 test('only two source-ready truth items register; invalid actor/target and advancing clock are handled',()=>{

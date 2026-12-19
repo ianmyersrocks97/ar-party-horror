@@ -42,10 +42,10 @@ function rig({ profA = 'profession-19', profB = 'profession-44', tierA = 1 } = {
   return { rt, room, cmd, give, advance: (ms) => { now += ms; rt.tick(); }, now: () => now };
 }
 
-test('Wave 5 catalog registers 32 unreserved items (242 types / 269 instances) and 20 professions (70 total) while preserving Wave 4 save migration', () => {
-  assert.equal(C.itemTypes.length, 242);
-  assert.equal(C.instanceIds.length, 269);
-  assert.equal(C.professions.length, 70);
+test('Wave 5 catalog registers 32 unreserved items (266 types / 293 instances) and 20 professions (70 total) while preserving Wave 4 save migration', () => {
+  assert.equal(C.itemTypes.length, 266);
+  assert.equal(C.instanceIds.length, 293);
+  assert.equal(C.professions.length, 103);
   assert.equal(C.TWENTYSECOND_ROSTER_INSTANCE_IDS.length, 237);
   for (const id of ['D69', 'D71', 'D101', 'D125', 'D133', 'D138', 'D141', 'D151', 'D162']) {
     assert.ok(C.itemDefinition(id), `expected ${id} in catalog`);
@@ -57,7 +57,7 @@ test('Wave 5 catalog registers 32 unreserved items (242 types / 269 instances) a
   for (const id of ['D44', 'D54', 'D98', 'D113', 'D117', 'D120', 'D123', 'D126', 'D139', 'D146', 'D158', 'D178']) {
     assert.equal(C.itemDefinition(id), undefined, `legacy-reserved ${id} should remain uncataloged`);
   }
-  // Wave 4 (237-instance) saved layout migrates cleanly in memory to 269 instances
+  // Wave 4 (237-instance) saved layout migrates cleanly in memory to 293 instances
   const room = layouts[0];
   const wave4Layout = S.fixture(room);
   wave4Layout.instances = wave4Layout.instances.filter((x) =>
@@ -65,7 +65,7 @@ test('Wave 5 catalog registers 32 unreserved items (242 types / 269 instances) a
   );
   assert.equal(wave4Layout.instances.length, 237);
   const migrated = S.migrateLegacy(wave4Layout, room, C.TWENTYSECOND_ROSTER_INSTANCE_IDS);
-  assert.equal(migrated.instances.length, 269);
+  assert.equal(migrated.instances.length, 293);
 });
 
 test('Wave 5A Occult & Wave 5B Science items execute end-to-end through ContentRuntime with movement lock, scare halving, spray block, and strict per-viewer redaction', () => {

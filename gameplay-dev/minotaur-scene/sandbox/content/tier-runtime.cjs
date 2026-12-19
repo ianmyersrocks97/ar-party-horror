@@ -8,18 +8,26 @@ const legacyIds = new Set([1,4,5,6,11,14,21,22,23,24,26,37,46,47,52,62,67,69,70,
 const actionTiers = new Map([2,3,7,8,9,10,13,25].map(n=>[`profession-${n}`,[1,2,3]]));
 const wave4Ids = new Set(require('./profession-wave4.json').professions.map(p => p.id));
 const wave5Ids = new Set(require('./profession-wave5.cjs').PROFESSION_IDS);
+const wave6aIds = new Set(require('./profession-wave6a.cjs').PROFESSION_IDS.filter(id => id !== 'profession-61'));
+const wave6bIds = new Set(require('./profession-wave6b.cjs').PROFESSION_IDS);
 const tier = p => p.professionTier || 1;
 function row(p) { return byId.get(p.classId)?.tiers.find(t => t.tier === tier(p)); }
 function available(id) {
   if(actionTiers.has(id))return [...actionTiers.get(id)];
-  if(wave4Ids.has(id)||wave5Ids.has(id))return [1,2,3];
+  if(wave4Ids.has(id)||wave5Ids.has(id)||wave6aIds.has(id)||wave6bIds.has(id))return [1,2,3];
   return (byId.get(id)?.tiers || []).filter(t => t.status === 'implemented' || t.tier === 1 && legacyIds.has(id)).map(t => t.tier);
 }
+const fixtureCache = new Map();
 function fixture(level = 1) {
   if (![1,5,10].includes(level)) throw Error('Lab profile level must be 1, 5 or 10');
-  let profile = P.createProfileProgression({playerLevel:level,ownedProfessionIds:[...byId.keys()]});
-  for (const id of profile.ownedProfessionIds) profile = P.markProfessionPlayed(profile,id);
-  return profile;
+  let cached = fixtureCache.get(level);
+  if (!cached) {
+    let profile = P.createProfileProgression({playerLevel:level,ownedProfessionIds:[...byId.keys()]});
+    for (const id of profile.ownedProfessionIds) profile = P.markProfessionPlayed(profile,id);
+    cached = JSON.stringify(profile);
+    fixtureCache.set(level, cached);
+  }
+  return JSON.parse(cached);
 }
 function configure(rt,id,level) {
   const p = rt.player(id);
@@ -97,6 +105,10 @@ function abilitySpec(p) {
   if (wave4) return wave4;
   const wave5 = require('./profession-wave5.cjs').abilitySpec(p);
   if (wave5) return wave5;
+  const wave6a = require('./profession-wave6a.cjs').abilitySpec(p);
+  if (wave6a) return wave6a;
+  const wave6b = require('./profession-wave6b.cjs').abilitySpec(p);
+  if (wave6b) return wave6b;
   const e=row(p)?.effects||{},base=Legacy.professions.find(x=>x.id===p.classId)?.ability;
   if (!base || !e.ability) return base || null;
   return {...base,uses:e.abilityUses,effect:row(p).effect || base.effect};

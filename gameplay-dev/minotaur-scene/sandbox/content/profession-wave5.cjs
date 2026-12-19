@@ -2183,6 +2183,7 @@ function assertCanRelocate(rt, actorId) {
   if (require('./tactical-ward-items.cjs').isMovementBlocked(rt, actorId)) fail('Cannot relocate while movement is blocked');
   if (require('./bond-utility-items.cjs').isMovementBlocked(rt, actorId)) fail('Cannot relocate while movement is blocked');
   if (require('./science-fringe-items.cjs').isMovementBlocked(rt, actorId)) fail('Cannot relocate while holding E-Meter Cans');
+  if (require('./community-everyday-items.cjs').isMovementBlocked(rt, actorId)) fail('Cannot relocate while sitting on Cloud Nine Meditation Mat');
 }
 
 function activateAbility(rt, actorId, opts = {}) {

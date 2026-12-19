@@ -168,7 +168,7 @@ for(const row of MysticCharmData.items){
   itemTypes.push({id:row.id,name:row.name,status:row.status||'DRAFT',uses:row.uses,cooldownMs:row.cooldownMs,cost:row.sanityCost,targets:[row.target],eligibleScenarios:'any',source:`${row.source.file}:${row.source.line}`,effect:row.effectText,effectKey:row.operation,durationMs:row.durationMs,mysticCharmEffect:true,blockedClauses:[]});
 }
 const TWENTYSECOND_ROSTER_TYPES=itemTypes.map(t=>t.id);
-const LEGACY_RESERVED_WAVE5_IDS=new Set(['D44','D54','D98','D113','D117','D120','D123','D126','D127','D131','D139','D146','D152','D158','D159','D167','D168','D178']);
+const LEGACY_RESERVED_WAVE5_IDS=new Set(['D44','D54','D98','D113','D117','D120','D123','D126','D127','D131','D139','D146','D152','D158','D159','D167','D168','D178','D185','D195']);
 const OccultAstralMod=require('./occult-astral-items.cjs');
 for(const def of OccultAstralMod.itemDefinitions()){
   if(LEGACY_RESERVED_WAVE5_IDS.has(def.id))continue;
@@ -181,6 +181,13 @@ for(const def of ScienceFringeMod.itemDefinitions()){
   if(itemTypes.some(t=>t.id===def.id))throw Error(`Duplicate science fringe item ${def.id}`);
   itemTypes.push({...def,scienceFringeEffect:true});
 }
+const TWENTYTHIRD_ROSTER_TYPES=itemTypes.map(t=>t.id);
+const CommunityEverydayMod=require('./community-everyday-items.cjs');
+for(const def of CommunityEverydayMod.itemDefinitions()){
+  if(LEGACY_RESERVED_WAVE5_IDS.has(def.id))continue;
+  if(itemTypes.some(t=>t.id===def.id))throw Error(`Duplicate community everyday item ${def.id}`);
+  itemTypes.push({...def,communityEverydayEffect:true});
+}
 const TierRuntime=require('./tier-runtime.cjs'),TierData=require('./profession-registry.cjs');
 for(const row of TierData.professions)if(TierRuntime.actionTiers.has(row.id))professions.push({id:row.id,sourceId:Number(row.id.split('-')[1]),name:row.name,status:'DEV action slice; source acceptance pending',effect:row.tiers[0].sourceText});
 const Wave4ProfData=require('./profession-wave4.json');
@@ -192,6 +199,17 @@ const Wave5ProfMod=require('./profession-wave5.cjs');
 for(const row of Wave5ProfMod.catalogEntries()){
   if(professions.some(p=>p.id===row.id))throw Error(`Duplicate wave5 profession ${row.id}`);
   professions.push({...row,wave5Profession:true});
+}
+const Wave6aProfMod=require('./profession-wave6a.cjs');
+for(const row of Wave6aProfMod.catalogEntries()){
+  if(row.id==='profession-61')continue;
+  if(professions.some(p=>p.id===row.id))throw Error(`Duplicate wave6a profession ${row.id}`);
+  professions.push({...row,wave6aProfession:true});
+}
+const Wave6bProfMod=require('./profession-wave6b.cjs');
+for(const row of Wave6bProfMod.catalogEntries()){
+  if(professions.some(p=>p.id===row.id))throw Error(`Duplicate wave6b profession ${row.id}`);
+  professions.push({...row,wave6bProfession:true});
 }
 for(const p of professions){p.availableTiers=TierRuntime.available(p.id);p.tiers=TierData.professions.find(x=>x.id===p.id)?.tiers||[];}
 const LEGACY_INSTANCE_IDS = itemTypes.slice(0,3).flatMap(t=>Array.from({length:10},(_,i)=>({id:`r2-${t.id.toLowerCase()}-${String(i+1).padStart(2,'0')}`,typeId:t.id})));
@@ -218,5 +236,7 @@ const NINETEENTH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>NINETEENTH_ROSTER_TYP
 const TWENTIETH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>TWENTIETH_ROSTER_TYPES.includes(i.typeId));
 const TWENTYFIRST_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>TWENTYFIRST_ROSTER_TYPES.includes(i.typeId));
 const TWENTYSECOND_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>TWENTYSECOND_ROSTER_TYPES.includes(i.typeId));
-const itemDefinition = id => itemTypes.find(t=>t.id===id);
-module.exports={VERSION:'horror-content/1',scenarios,professions,itemTypes,itemDefinition,LEGACY_INSTANCE_IDS,FIRST_ROSTER_INSTANCE_IDS,SECOND_ROSTER_INSTANCE_IDS,THIRD_ROSTER_INSTANCE_IDS,FOURTH_ROSTER_INSTANCE_IDS,FIFTH_ROSTER_INSTANCE_IDS,SIXTH_ROSTER_INSTANCE_IDS,SEVENTH_ROSTER_INSTANCE_IDS,EIGHTH_ROSTER_INSTANCE_IDS,NINTH_ROSTER_INSTANCE_IDS,TENTH_ROSTER_INSTANCE_IDS,ELEVENTH_ROSTER_INSTANCE_IDS,TWELFTH_ROSTER_INSTANCE_IDS,THIRTEENTH_ROSTER_INSTANCE_IDS,FOURTEENTH_ROSTER_INSTANCE_IDS,FIFTEENTH_ROSTER_INSTANCE_IDS,SIXTEENTH_ROSTER_INSTANCE_IDS,SEVENTEENTH_ROSTER_INSTANCE_IDS,EIGHTEENTH_ROSTER_INSTANCE_IDS,NINETEENTH_ROSTER_INSTANCE_IDS,TWENTIETH_ROSTER_INSTANCE_IDS,TWENTYFIRST_ROSTER_INSTANCE_IDS,TWENTYSECOND_ROSTER_INSTANCE_IDS,instanceIds,roles:['hall','hall-fork','tribute-door','spine','corner-a','corner-b','mouth']};
+const TWENTYTHIRD_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>TWENTYTHIRD_ROSTER_TYPES.includes(i.typeId));
+const itemDefMap = new Map(itemTypes.map(t => [t.id, t]));
+const itemDefinition = id => itemDefMap.get(id);
+module.exports={VERSION:'horror-content/1',scenarios,professions,itemTypes,itemDefinition,LEGACY_INSTANCE_IDS,FIRST_ROSTER_INSTANCE_IDS,SECOND_ROSTER_INSTANCE_IDS,THIRD_ROSTER_INSTANCE_IDS,FOURTH_ROSTER_INSTANCE_IDS,FIFTH_ROSTER_INSTANCE_IDS,SIXTH_ROSTER_INSTANCE_IDS,SEVENTH_ROSTER_INSTANCE_IDS,EIGHTH_ROSTER_INSTANCE_IDS,NINTH_ROSTER_INSTANCE_IDS,TENTH_ROSTER_INSTANCE_IDS,ELEVENTH_ROSTER_INSTANCE_IDS,TWELFTH_ROSTER_INSTANCE_IDS,THIRTEENTH_ROSTER_INSTANCE_IDS,FOURTEENTH_ROSTER_INSTANCE_IDS,FIFTEENTH_ROSTER_INSTANCE_IDS,SIXTEENTH_ROSTER_INSTANCE_IDS,SEVENTEENTH_ROSTER_INSTANCE_IDS,EIGHTEENTH_ROSTER_INSTANCE_IDS,NINETEENTH_ROSTER_INSTANCE_IDS,TWENTIETH_ROSTER_INSTANCE_IDS,TWENTYFIRST_ROSTER_INSTANCE_IDS,TWENTYSECOND_ROSTER_INSTANCE_IDS,TWENTYTHIRD_ROSTER_INSTANCE_IDS,instanceIds,roles:['hall','hall-fork','tribute-door','spine','corner-a','corner-b','mouth']};

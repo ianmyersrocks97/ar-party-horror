@@ -31,6 +31,6 @@ for(const room of layouts){
     const temp=fs.mkdtempSync(path.join(os.tmpdir(),'haunt-layout-migrate-'));try{const old=S.fixture(room);old.instances=old.instances.filter(i=>C.FIRST_ROSTER_INSTANCE_IDS.some(p=>p.id===i.id));old.instances[0].offsetMeters[0]=-.2;assert.equal(old.instances.length,43);const file=path.join(temp,'content',room.roomId+'.json');fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(old));const bytes=fs.readFileSync(file);const migrated=S.readLayout(temp,room.roomId,room);assert.equal(migrated.instances.length,C.instanceIds.length);assert.deepEqual(migrated.instances.slice(0,43),old.instances);assert.deepEqual(fs.readFileSync(file),bytes);const invalid={...old,instances:old.instances.slice(1)};fs.writeFileSync(file,JSON.stringify(invalid));assert.throws(()=>S.readLayout(temp,room.roomId,room),/Exactly/);}finally{fs.rmSync(temp,{recursive:true,force:true})}
   });
 }
-test('invalid lab level never mutates profile, partial expansion tiers never become selectable',()=>{
-  const r=rig(),before=JSON.stringify(r.rt.state.players['0'].progression);assert.throws(()=>T.configure(r.rt,'0',2),/level/);assert.equal(JSON.stringify(r.rt.state.players['0'].progression),before);assert.deepEqual(T.available('profession-101'),[]);
+test('invalid lab level never mutates profile, spec-blocked tiers never become selectable',()=>{
+  const r=rig(),before=JSON.stringify(r.rt.state.players['0'].progression);assert.throws(()=>T.configure(r.rt,'0',2),/level/);assert.equal(JSON.stringify(r.rt.state.players['0'].progression),before);assert.deepEqual(T.available('profession-61'),[]);
 });

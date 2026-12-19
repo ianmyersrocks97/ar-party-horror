@@ -131,8 +131,8 @@ test('D42 cushion breaks on move; D50/D76/D105 hide room; D235 blocks move and h
   assert.doesNotThrow(() => Checkpoints.validate(saved));
   b.advance(20000);
   assert.equal(BondUtility.isMovementBlocked(b.rt, 'p1'), false);
-  assert.equal(C.itemTypes.length, 242);
-  assert.equal(C.instanceIds.length, 269);
+  assert.equal(C.itemTypes.length, 266);
+  assert.equal(C.instanceIds.length, 293);
 });
 
 test('splitIncomingDamage routes peer shares through Spotter save and interrupts, and solo hit preserves party split', () => {

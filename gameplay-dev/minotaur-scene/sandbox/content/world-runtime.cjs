@@ -31,6 +31,9 @@ const ProfessionWave4 = require('./profession-wave4.cjs');
 const OccultAstral = require('./occult-astral-items.cjs');
 const ScienceFringe = require('./science-fringe-items.cjs');
 const ProfessionWave5 = require('./profession-wave5.cjs');
+const CommunityEveryday = require('./community-everyday-items.cjs');
+const ProfessionWave6a = require('./profession-wave6a.cjs');
+const ProfessionWave6b = require('./profession-wave6b.cjs');
 
 const DEV_MONSTER_ID = 'dev-haunt';
 const DEV_MONSTER_KIND = Object.freeze(['swarm-weakling','normal','boss']);
@@ -121,7 +124,7 @@ function setup(rt) {
 }
 function tick(rt) {
   if (!rt?.state || rt.state.lifecycle !== 'RUNNING') return 0;
-  const worldRemoved = (rt.state[ProfessionWave5.STORE_KEY] ? ProfessionWave5.tick(rt) : 0) + (rt.state[ScienceFringe.STORE_KEY] ? ScienceFringe.tick(rt) : 0) + (rt.state[OccultAstral.STORE_KEY] ? OccultAstral.tick(rt) : 0) + (rt.state[ProfessionWave4.STORE_KEY] ? ProfessionWave4.tick(rt) : 0) + (rt.state[MysticCharms.STORE_KEY] ? MysticCharms.tick(rt) : 0) + (rt.state[RitualBlessings.STORE_KEY] ? RitualBlessings.tick(rt) : 0) + (rt.state[FolkArsenal.STORE_KEY] ? FolkArsenal.tick(rt) : 0) + (rt.state[RelicCounters.STORE_KEY] ? RelicCounters.tick(rt) : 0) + (rt.state[SacredWards.STORE_KEY] ? SacredWards.tick(rt) : 0) + (rt.state[BondUtility.STORE_KEY] ? BondUtility.tick(rt) : 0) + (rt.state[LureCeasefire.STORE_KEY] ? LureCeasefire.tick(rt) : 0) + (rt.state[Arsenal.STORE_KEY] ? Arsenal.tick(rt) : 0) + (rt.state[TacticalWards.STORE_KEY] ? TacticalWards.tick(rt) : 0) + (rt.state[CombatMeals.STORE_KEY] ? CombatMeals.tick(rt) : 0) + (rt.state[MonsterControl.STORE_KEY] ? MonsterControl.tick(rt) : 0) + (rt.state.crossingWardItemsI010 ? Crossing.tick(rt) : 0) + W.tickWorldEffects(rt) + Wards.tick(rt) + Cleanse.tick(rt) + Truth.tick(rt) + Spatial.tick(rt) + (rt.state.playerSupportI008 ? PlayerSupport.tick(rt) : 0);
+  const worldRemoved = (rt.state[ProfessionWave6b.STORE_KEY] ? ProfessionWave6b.tick(rt) : 0) + (rt.state[ProfessionWave6a.STORE_KEY] ? ProfessionWave6a.tick(rt) : 0) + (rt.state[CommunityEveryday.STORE_KEY] ? CommunityEveryday.tick(rt) : 0) + (rt.state[ProfessionWave5.STORE_KEY] ? ProfessionWave5.tick(rt) : 0) + (rt.state[ScienceFringe.STORE_KEY] ? ScienceFringe.tick(rt) : 0) + (rt.state[OccultAstral.STORE_KEY] ? OccultAstral.tick(rt) : 0) + (rt.state[ProfessionWave4.STORE_KEY] ? ProfessionWave4.tick(rt) : 0) + (rt.state[MysticCharms.STORE_KEY] ? MysticCharms.tick(rt) : 0) + (rt.state[RitualBlessings.STORE_KEY] ? RitualBlessings.tick(rt) : 0) + (rt.state[FolkArsenal.STORE_KEY] ? FolkArsenal.tick(rt) : 0) + (rt.state[RelicCounters.STORE_KEY] ? RelicCounters.tick(rt) : 0) + (rt.state[SacredWards.STORE_KEY] ? SacredWards.tick(rt) : 0) + (rt.state[BondUtility.STORE_KEY] ? BondUtility.tick(rt) : 0) + (rt.state[LureCeasefire.STORE_KEY] ? LureCeasefire.tick(rt) : 0) + (rt.state[Arsenal.STORE_KEY] ? Arsenal.tick(rt) : 0) + (rt.state[TacticalWards.STORE_KEY] ? TacticalWards.tick(rt) : 0) + (rt.state[CombatMeals.STORE_KEY] ? CombatMeals.tick(rt) : 0) + (rt.state[MonsterControl.STORE_KEY] ? MonsterControl.tick(rt) : 0) + (rt.state.crossingWardItemsI010 ? Crossing.tick(rt) : 0) + W.tickWorldEffects(rt) + Wards.tick(rt) + Cleanse.tick(rt) + Truth.tick(rt) + Spatial.tick(rt) + (rt.state.playerSupportI008 ? PlayerSupport.tick(rt) : 0);
   Hooks.prune(rt);
   const state = config(rt), before = state.externalStatuses.length;
   state.externalStatuses = state.externalStatuses.filter(x => !Number.isFinite(x.expiresAt) || rt.now() < x.expiresAt);
@@ -153,6 +156,9 @@ function temporaryClear(rt) {
   if (rt.state[OccultAstral.STORE_KEY]) OccultAstral.reset(rt);
   if (rt.state[ScienceFringe.STORE_KEY]) ScienceFringe.reset(rt);
   if (rt.state[ProfessionWave5.STORE_KEY]) ProfessionWave5.reset(rt);
+  if (rt.state[CommunityEveryday.STORE_KEY]) CommunityEveryday.reset(rt);
+  if (rt.state[ProfessionWave6a.STORE_KEY]) ProfessionWave6a.reset(rt);
+  if (rt.state[ProfessionWave6b.STORE_KEY]) ProfessionWave6b.reset(rt);
   if (rt.state.professionTracking) Tracking.reset(rt);
   Hooks.reset(rt);
   for (const [id, state] of Object.entries(progress)) rt.state.items[id].worldEffectState = state;
@@ -180,13 +186,15 @@ function distraction(rt, monsterId) {
 function canTarget(rt, monsterId, actorId) {
   if (!rt.state.monsters?.[monsterId]) fail('Unknown monster');
   if (Robots.machineDisabled(rt, monsterId) || distraction(rt, monsterId)) return false;
-  return W.monsterCanTarget(rt, actorId) && !isVanished(rt, actorId) && (rt.state.lifecycle !== 'RUNNING' || (!ProfessionWave4.isActorIgnored(rt, actorId) && !ProfessionWave4.isMonsterStunned(rt, monsterId) && ProfessionWave5.canMonsterTarget(rt, actorId))) && (rt.state.lifecycle !== 'RUNNING' || Wards.canTarget(rt, actorId)) && (rt.state.lifecycle !== 'RUNNING' || !rt.state[MonsterControl.STORE_KEY] || MonsterControl.canTarget(rt, monsterId, actorId, { at: rt.now() })) && (rt.state.lifecycle !== 'RUNNING' || CombatMeals.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || TacticalWards.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || Arsenal.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || LureCeasefire.canTarget(rt, monsterId)) && (rt.state.lifecycle !== 'RUNNING' || BondUtility.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || SacredWards.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || RelicCounters.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || FolkArsenal.canTarget(rt, monsterId)) && (rt.state.lifecycle !== 'RUNNING' || RitualBlessings.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || MysticCharms.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || OccultAstral.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || ScienceFringe.canTarget(rt, monsterId, actorId));
+  const forcedTarget = rt.state.lifecycle === 'RUNNING' ? ProfessionWave6b.getForcedMonsterTarget(rt, monsterId) : null;
+  if (forcedTarget && forcedTarget !== actorId) return false;
+  return W.monsterCanTarget(rt, actorId) && !isVanished(rt, actorId) && (rt.state.lifecycle !== 'RUNNING' || (!ProfessionWave4.isActorIgnored(rt, actorId) && !ProfessionWave4.isMonsterStunned(rt, monsterId) && ProfessionWave5.canMonsterTarget(rt, actorId) && ProfessionWave6a.canSupportingMonsterTarget(rt, monsterId, actorId) && !ProfessionWave6a.isMonsterOnPatrol(rt, monsterId))) && (rt.state.lifecycle !== 'RUNNING' || Wards.canTarget(rt, actorId)) && (rt.state.lifecycle !== 'RUNNING' || !rt.state[MonsterControl.STORE_KEY] || MonsterControl.canTarget(rt, monsterId, actorId, { at: rt.now() })) && (rt.state.lifecycle !== 'RUNNING' || CombatMeals.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || TacticalWards.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || Arsenal.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || LureCeasefire.canTarget(rt, monsterId)) && (rt.state.lifecycle !== 'RUNNING' || BondUtility.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || SacredWards.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || RelicCounters.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || FolkArsenal.canTarget(rt, monsterId)) && (rt.state.lifecycle !== 'RUNNING' || RitualBlessings.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || MysticCharms.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || OccultAstral.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || ScienceFringe.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || CommunityEveryday.canTarget(rt, monsterId, actorId));
 }
 function trackNode(rt, monsterId, actorId) {
   if (!rt.state.monsters?.[monsterId]) fail('Unknown monster');
   const activeDistraction = distraction(rt, monsterId);
   if (activeDistraction) return activeDistraction.phoneNode;
-  const lureAnchor = rt.state.lifecycle === 'RUNNING' ? (LureCeasefire.activeLureAnchor(rt) || FolkArsenal.activeLureAnchor(rt) || RitualBlessings.activeLureAnchor(rt) || MysticCharms.activeLureAnchor(rt) || OccultAstral.activeLureAnchor(rt) || ScienceFringe.activeLureAnchor(rt) || ProfessionWave5.activeDecoyLureNode(rt)) : null;
+  const lureAnchor = rt.state.lifecycle === 'RUNNING' ? (LureCeasefire.activeLureAnchor(rt) || FolkArsenal.activeLureAnchor(rt) || RitualBlessings.activeLureAnchor(rt) || MysticCharms.activeLureAnchor(rt) || OccultAstral.activeLureAnchor(rt) || ScienceFringe.activeLureAnchor(rt) || ProfessionWave5.activeDecoyLureNode(rt) || ProfessionWave6a.activeDecoyLureNode(rt, monsterId)) : null;
   if (lureAnchor) return lureAnchor;
   if (rt.state.lifecycle === 'RUNNING' && (TacticalWards.isHidden(rt, actorId) || BondUtility.isHidden(rt, actorId) || SacredWards.isHidden(rt, actorId) || RelicCounters.isHidden(rt, actorId))) return null;
   if (rt.state.lifecycle === 'RUNNING' && rt.state[MonsterControl.STORE_KEY] && MonsterControl.losesNode(rt, monsterId, actorId, { at: rt.now() })) return null;
@@ -219,7 +227,7 @@ function crossingCommit(rt, monsterId, operation) {
   // These predicate inputs may legitimately change during commit (one-use
   // wards, for example), but never during the initial external clock callback.
   const predicateInputs = () => JSON.stringify([state.worldEffects, state.wardItemsI004,
-    state.professionActions, state.extensions, state.effects, state.robotHaunt, state[MonsterControl.STORE_KEY], state[CombatMeals.STORE_KEY], state[TacticalWards.STORE_KEY], state[Arsenal.STORE_KEY], state[LureCeasefire.STORE_KEY], state[SacredWards.STORE_KEY], state[RelicCounters.STORE_KEY], state[FolkArsenal.STORE_KEY], state[RitualBlessings.STORE_KEY], state[MysticCharms.STORE_KEY], state[ProfessionWave4.STORE_KEY], state[OccultAstral.STORE_KEY], state[ScienceFringe.STORE_KEY], state[ProfessionWave5.STORE_KEY]]);
+    state.professionActions, state.extensions, state.effects, state.robotHaunt, state[MonsterControl.STORE_KEY], state[CombatMeals.STORE_KEY], state[TacticalWards.STORE_KEY], state[Arsenal.STORE_KEY], state[LureCeasefire.STORE_KEY], state[SacredWards.STORE_KEY], state[RelicCounters.STORE_KEY], state[FolkArsenal.STORE_KEY], state[RitualBlessings.STORE_KEY], state[MysticCharms.STORE_KEY], state[ProfessionWave4.STORE_KEY], state[OccultAstral.STORE_KEY], state[ScienceFringe.STORE_KEY], state[ProfessionWave5.STORE_KEY], state[CommunityEveryday.STORE_KEY], state[ProfessionWave6a.STORE_KEY], state[ProfessionWave6b.STORE_KEY]]);
   const before = predicateInputs();
   check();
   const now = clock.call(rt);
@@ -256,7 +264,12 @@ function blockReasonForMonsterStep(rt, monsterId, fromNode, toNode, { readOnly =
   if (rt.state[MysticCharms.STORE_KEY] && !MysticCharms.canCross(rt, monsterId, fromNode, toNode)) return 'mystic-charm';
   if (rt.state[OccultAstral.STORE_KEY] && !OccultAstral.canCross(rt, monsterId, fromNode, toNode)) return 'occult-astral';
   if (rt.state[ScienceFringe.STORE_KEY] && !ScienceFringe.canCross(rt, monsterId, fromNode, toNode)) return 'science-fringe';
+  if (rt.state[CommunityEveryday.STORE_KEY] && !CommunityEveryday.canCross(rt, monsterId, fromNode, toNode)) return 'community-everyday';
   if (rt.state[ProfessionWave5.STORE_KEY] && ProfessionWave5.isMonsterMoveDelayed(rt, monsterId)) return 'profession-wave5';
+  if (rt.state[ProfessionWave6b.STORE_KEY]) {
+    if (!ProfessionWave6b.canMonsterLeaveNode(rt, monsterId, fromNode, toNode)) return 'profession-wave6b';
+    if (rt.state.monsters?.[monsterId]?.kind === 'swarm-weakling' && ProfessionWave6b.isSwarmClearedFromRoom(rt, toNode)) return 'profession-wave6b';
+  }
   if (rt.state[ProfessionWave4.STORE_KEY]) {
     if (ProfessionWave4.isMonsterStunned(rt, monsterId)) return 'profession-wave4';
     if (ProfessionWave4.isDoorSealed(rt, toNode) && !RitualBlessings.isDoorUnlocked(rt, toNode)) return 'profession-wave4';
@@ -306,6 +319,7 @@ function crossMonster(rt, monsterId, anchorId, nodeRole, nextNode) {
   Spatial.tick(rt);
   if (departure) Tracking.commitDeparture(rt, departure);
   if (rt.state[ScienceFringe.STORE_KEY]) ScienceFringe.onMonsterCross(rt, { monsterId, fromNode: previousNode, toNode: nodeRole });
+  if (rt.state[CommunityEveryday.STORE_KEY]) CommunityEveryday.onMonsterCross(rt, { monsterId, fromNode: previousNode, toNode: nodeRole });
   const alarms = W.onMonsterCross(rt, { monsterId, anchorId, nodeRole });
   return { crossed: true, monsterId, anchorId, previousNode, nodeRole, alarms };
   });
@@ -390,6 +404,10 @@ function use(rt, id, itemId, target, onCommitted) {
   }
   if (C.itemDefinition(item.typeId)?.scienceFringeEffect) {
     ScienceFringe.use(rt, { actorId: id, itemId, target });
+    return true;
+  }
+  if (C.itemDefinition(item.typeId)?.communityEverydayEffect) {
+    CommunityEveryday.use(rt, { actorId: id, itemId, target });
     return true;
   }
   if (C.itemDefinition(item.typeId)?.playerSupportEffect) {
@@ -509,7 +527,8 @@ function stimulusBound(rt, id, action, payload = {}, context = {}) {
       if (type === 'fake-view' && subjectType === 'player' && (Wards.blocksFakeView(rt, rt.state.players[subjectId].nodeRole) || SacredWards.blocksFakeView(rt, subjectId) || RitualBlessings.blocksFakeView(rt, subjectId, rt.state.players[subjectId].nodeRole) || ScienceFringe.blocksFakeView(rt, subjectId))) return { action, applied: false, reason: (SacredWards.blocksFakeView(rt, subjectId) || RitualBlessings.isIdentityProtected(rt, subjectId)) ? 'identity-guard' : 'truth-ward' };
       if (type === 'fake-noise' && (Wards.blocksFakeNoise(rt, { anchorId: subjectType === 'anchor' ? subjectId : rt.state.players[subjectId]?.nodeRole || actor.nodeRole }) || SacredWards.blocksFakeNoise(rt, subjectType === 'anchor' ? subjectId : rt.state.players[subjectId]?.nodeRole || actor.nodeRole) || RelicCounters.blocksFakeNoise(rt, subjectType === 'anchor' ? subjectId : rt.state.players[subjectId]?.nodeRole || actor.nodeRole) || RitualBlessings.blocksFakeNoise(rt, subjectType === 'anchor' ? subjectId : rt.state.players[subjectId]?.nodeRole || actor.nodeRole))) return { action, applied: false, reason: 'noise-ward' };
       if (type === 'garbled-director-message' && (Cleanse.interceptMessage(rt, { recipientId: subjectId, kind: type }).cleared || RitualBlessings.blocksGarbledMessage(rt, subjectId))) return { action, applied: false, reason: 'clear-message' };
-      if (!OccultAstral.canApplyStatus(rt, { subjectType, subjectId, type }) || !ScienceFringe.canApplyStatus(rt, { subjectType, subjectId, type })) return { action, applied: false, reason: 'protected' };
+      if (type === 'whisper' && subjectType === 'player' && ScienceFringe.interceptMindEvent(rt, { recipientId: subjectId, kind: 'whisper' })) return { action, applied: false, reason: 'mind-shield' };
+      if (!OccultAstral.canApplyStatus(rt, { subjectType, subjectId, type }) || !ScienceFringe.canApplyStatus(rt, { subjectType, subjectId, type }) || !CommunityEveryday.canApplyStatus(rt, { subjectType, subjectId, type })) return { action, applied: false, reason: 'protected' };
       if (subjectType !== 'room' && W.STATUS_TYPES.has(type) && !W.canApplyStatus(rt, { subjectType, subjectId, type })) return { action, applied: false, reason: 'protected' };
       dev.stimulusSequence++;
       const stimulusId = context.incomingId ?? `dev-${rt.state.generation}-${dev.stimulusSequence}`;
@@ -606,6 +625,9 @@ function publicSnapshot(rt, state, viewerId) {
   delete state[OccultAstral.STORE_KEY];
   delete state[ScienceFringe.STORE_KEY];
   delete state[ProfessionWave5.STORE_KEY];
+  delete state[CommunityEveryday.STORE_KEY];
+  delete state[ProfessionWave6a.STORE_KEY];
+  delete state[ProfessionWave6b.STORE_KEY];
   delete state.professionFaithLeader;
   delete state.professionTracking;
   delete state.professionFisherman;
@@ -646,6 +668,9 @@ function publicSnapshot(rt, state, viewerId) {
       delete actor.world.occultAstral;
       delete actor.world.scienceFringe;
       delete actor.world.professionWave5;
+      delete actor.world.communityEveryday;
+      delete actor.world.professionWave6a;
+      delete actor.world.professionWave6b;
     }
   }
   if (state.objective && Object.hasOwn(state.objective, 'watchmanId') && viewerId !== rt.state.objective?.watchmanId) {
@@ -657,7 +682,7 @@ function publicSnapshot(rt, state, viewerId) {
   if (state.events) state.events = state.events.filter(event => {
     if (event.type === 'flood-rise-planned') return viewerId === rt.state.objective?.watchmanId;
     if (event.type === 'wave4-podcaster-node-reveal') return event.actor === viewerId;
-    if (ProfessionWave5.isPrivateEvent(event)) return event.actor === viewerId;
+    if (ProfessionWave5.isPrivateEvent(event) || ProfessionWave6a.isPrivateEvent(event) || ProfessionWave6b.isPrivateEvent(event)) return event.actor === viewerId;
     if (event.role?.startsWith('pastoral-care:')) return event.actor === viewerId || event.role.slice('pastoral-care:'.length) === viewerId;
     if (event.action === 'apply-status' && event.subjectType === 'player') return event.subjectId === viewerId;
     if (event.type === 'queen-vent-ward-used') return event.actor === viewerId;
@@ -678,7 +703,10 @@ function publicSnapshot(rt, state, viewerId) {
     const r1 = RitualBlessings.redactEvent(event, viewerId);
     const r2 = OccultAstral.redactEvent(r1, viewerId);
     const r3 = ScienceFringe.redactEvent(r2, viewerId);
-    return ProfessionWave5.redactEvent(r3, viewerId);
+    const r4 = ProfessionWave5.redactEvent(r3, viewerId);
+    const r5 = CommunityEveryday.redactEvent(r4, viewerId);
+    const r6 = ProfessionWave6a.redactEvent(r5, viewerId);
+    return ProfessionWave6b.redactEvent(r6, viewerId);
   }).filter(Boolean);
   if (viewerId && state.players?.[viewerId]) {
     if (rt.state.professionFaithLeader || rt.state.players[viewerId].classId === 'profession-91') state.players[viewerId].faithLeader = require('./profession-faith-leader-runtime.cjs').snapshot(rt, viewerId);
@@ -730,6 +758,9 @@ function snapshot(rt, participant) {
     occultAstral: OccultAstral.publicSummary(rt, id),
     scienceFringe: ScienceFringe.publicSummary(rt, id),
     professionWave5: ProfessionWave5.snapshot(rt, id),
+    communityEveryday: CommunityEveryday.publicSummary(rt, id),
+    professionWave6a: ProfessionWave6a.snapshot(rt, id),
+    professionWave6b: ProfessionWave6b.snapshot(rt, id),
     crossingWards: rt.state.crossingWardItemsI010 ? Crossing.snapshot(rt).placements : [],
     checkedAnchors: C.roles.filter(anchor => Wards.anchorChecked(rt, anchor)),
     fakeView: W.statusActive(rt, 'player', id, 'fake-view') && !Wards.blocksFakeView(rt, subject.nodeRole) && !SacredWards.blocksFakeView(rt, id) && !RitualBlessings.blocksFakeView(rt, id, subject.nodeRole) && !ScienceFringe.blocksFakeView(rt, id),
