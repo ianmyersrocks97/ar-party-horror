@@ -5,6 +5,7 @@
 const HUNTER = 'H3-02.no-more-hiding';
 const FLOOD = 'H8-03.high-water';
 const DARKNESS = 'H1-01.burn-the-darkness';
+const FloodWarning = require('./flood-rise-warning-runtime.cjs');
 const scenarios = [
   {id:HUNTER, source:'S-BOSS H3-02', status:'DESIGN DRAFT', title:'No More Hiding', minPlayers:2,
     roles:{'hunter-mirror':'spine','hunter-tag':'mouth'},
@@ -46,9 +47,11 @@ function start(rt) {
   o.highRoom=highRoom(rt.room);o.roles={'flood-seal':o.highRoom};
   o.deadlineAt=rt.now()+(living(rt).length===1?240000:180000);
   o.remainingMs=o.deadlineAt-rt.now();o.sealHealth=0;o.rises=0;
-  rt.event('high-room-marked',null,{nodeRole:o.highRoom,deadlineAt:o.deadlineAt});
+  FloodWarning.bind(rt);
+  rt.event('high-room-marked',null,{nodeRole:o.highRoom,deadlineAt:o.deadlineAt,watchmanId:o.watchmanId||null});
 }
 function fail(rt,reason) {
+  FloodWarning.reset(rt);
   rt.state.lifecycle='FAILED';rt.state.objective.holds={};
   rt.state.objective.failure=reason;rt.clearTemporaryEffects();
   rt.event('failed',null,{reason});
@@ -62,6 +65,7 @@ function tick(rt,now) {
   if(rt.state.scenarioId===HUNTER) {
     o.visible=Object.values(o.holds).some(h=>h.role==='hunter-mirror');return;
   }
+  FloodWarning.tick(rt);
   o.remainingMs=Math.max(0,o.deadlineAt-now);
   if(now>=o.deadlineAt) {fail(rt,'Flood timer expired');return;}
   // Disconnection cannot remove a living participant from the escape requirement.
@@ -100,6 +104,9 @@ function action(rt,id,action) {
     if(!mirror) throw Error('A different living player must hold the mirror at spine');
     o.progress++;rt.event('hunter-tagged',id,{count:o.progress,mirrorHolder:mirror.actor});
     if(o.progress===3) rt.finish();
+  } else if(action==='flood-plan-rise'&&rt.state.scenarioId===FLOOD) {
+    const planned=FloodWarning.planRise(rt);
+    rt.event('flood-rise-planned',id,{...planned,simulated:true});
   } else if(action==='flood-rise'&&rt.state.scenarioId===FLOOD) {
     o.rises++;o.sealHealth=Math.max(0,o.sealHealth-10);
     rt.event('flood-rise',id,{rise:o.rises,sealHealth:o.sealHealth,simulated:true});

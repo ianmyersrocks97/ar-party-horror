@@ -497,6 +497,7 @@ function publicSnapshot(rt, state, viewerId) {
     delete actor.eventHooks;
     delete actor.queenVent;
     delete actor.draculaMirror;
+    delete actor.floodWarning;
     if (actor.id !== viewerId && actor.world) {
       delete actor.world.directorMessage;
       delete actor.world.devStatuses;
@@ -529,6 +530,7 @@ function publicSnapshot(rt, state, viewerId) {
     state.players[viewerId].spatialReveal = Spatial.snapshot(rt, viewerId);
     state.players[viewerId].playerSupport = playerSupportSnapshot(rt, viewerId);
     state.players[viewerId].garmentWard = require('./garment-ward-runtime.cjs').snapshot(rt, viewerId);
+    if(rt.state.scenarioId==='H8-03.high-water')state.players[viewerId].floodWarning = require('./flood-rise-warning-runtime.cjs').snapshot(rt, viewerId);
     if(rt.state.players[viewerId]?.classId==='profession-38')state.players[viewerId].fisherman = require('./profession-action-runtime.cjs').fishermanSnapshot(rt, viewerId);
   }
   return state;

@@ -8,7 +8,8 @@ const scenarios = [
   ...require('./robot-catalog.cjs').scenarios,
   ...require('./haunt-handlers.cjs').scenarios.map(s=>({...s,title:({'H3-03':'The Moult','H4-01':'Seance Banish','H4-02':'Cut the Noose'})[s.sourceHauntId],source:`S-BOSS ${s.sourceHauntId}`,sourceRef:s.source})),
   {id:'H3-01.the-queen',sourceHauntId:'H3-01',source:'S-BOSS H3; space-axis L60/L105',status:'DESIGN DRAFT',title:'The Queen: Vent Seal',minPlayers:2,durationMs:5000,roles:{'vent-seal':'mouth','queen-door':'tribute-door'},instructions:'One player applies Holy Water or Zamzam Water at mouth, choosing a teammate at tribute-door. Both hold their roles together for 5 seconds to seal the vent.',limits:'This simulated slice covers the vent seal. Later phases and the survival timer are unavailable.'},
-  {id:'H6-01.dracula',sourceHauntId:'H6-01',source:'gap-lane-02:336',status:'DESIGN DRAFT',title:'Dracula: Mirror Banish',minPlayers:1,durationMs:2000,roles:{'dracula-mirror-vertical':'spine'},instructions:'At the simulated mirror at spine, apply Holy Water and hold the Crucifix upright for 2 seconds. Either order works.',limits:'Mirror banish only. The DRAFT 20-minute dawn alternative and the full Dracula encounter are unavailable.'}
+  {id:'H6-01.dracula',sourceHauntId:'H6-01',source:'gap-lane-02:336',status:'DESIGN DRAFT',title:'Dracula: Mirror Banish',minPlayers:1,durationMs:2000,roles:{'dracula-mirror-vertical':'spine'},instructions:'At the simulated mirror at spine, apply Holy Water and hold the Crucifix upright for 2 seconds. Either order works.',limits:'Mirror banish only. The DRAFT 20-minute dawn alternative and the full Dracula encounter are unavailable.'},
+  ...require('./haunt-finales.cjs').scenarios
 ];
 const professions = [
   {id:'profession-1',sourceId:1,name:'Karen',status:'LOCKED',capacity:4,effect:'Capacity 4; cannot voluntarily drop acquired items.'},
