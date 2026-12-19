@@ -8,7 +8,7 @@ function resource(rt,id,itemId){const p=rt.state.players[id],it=rt.state.items[i
 const ids=['D218','D221','D228','D231','D233','D255','D258','D271','D283'].map(x=>`r2-${x.toLowerCase()}-01`);
 
 test('new source-backed items are DRAFT, use source base counts at L0, and append after the stable 30 IDs',()=>{
-  assert.equal(C.instanceIds.length,148);assert.deepEqual(C.instanceIds.slice(0,30),C.LEGACY_INSTANCE_IDS);assert.equal(new Set(C.instanceIds.map(x=>x.id)).size,148);
+  assert.equal(C.instanceIds.length,160);assert.deepEqual(C.instanceIds.slice(0,30),C.LEGACY_INSTANCE_IDS);assert.equal(new Set(C.instanceIds.map(x=>x.id)).size,160);
   const newItems=C.itemTypes.filter(x=>['D218','D221','D228','D231','D233','D255','D258','D271','D283','D172','D183','D198','D199'].includes(x.id));
   assert.deepEqual(newItems.map(x=>x.id),['D218','D221','D228','D231','D233','D255','D258','D271','D283','D172','D183','D198','D199']);
   for(const type of newItems)assert.equal(type.status,'DRAFT');
@@ -70,8 +70,8 @@ test('temporary effects clear at STOP, completion, and failed terminal lifecycle
 test('legacy layouts migrate in memory without writing, and saves persist all 102 exact instances',()=>{
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'content-39-migrate-'));
   try{const room=layouts[0],file=path.join(root,'content',room.roomId+'.json');fs.mkdirSync(path.dirname(file),{recursive:true});const legacy=S.fixture(room);legacy.instances=legacy.instances.slice(0,30);const original=JSON.stringify(legacy,null,2);fs.writeFileSync(file,original);
-    const migrated=S.readLayout(root,room.roomId,room);assert.equal(migrated.instances.length,148);assert.deepEqual(migrated.instances.slice(0,30),legacy.instances);assert.equal(fs.readFileSync(file,'utf8'),original);
-    const saved=S.saveLayout(root,room.roomId,migrated,room);assert.equal(saved.instances.length,148);assert.equal(S.readLayout(root,room.roomId,room).instances.length,148);
+    const migrated=S.readLayout(root,room.roomId,room);assert.equal(migrated.instances.length,160);assert.deepEqual(migrated.instances.slice(0,30),legacy.instances);assert.equal(fs.readFileSync(file,'utf8'),original);
+    const saved=S.saveLayout(root,room.roomId,migrated,room);assert.equal(saved.instances.length,160);assert.equal(S.readLayout(root,room.roomId,room).instances.length,160);
     const malformed=clone(legacy);malformed.instances[0].typeId='D270';fs.writeFileSync(file,JSON.stringify(malformed));assert.throws(()=>S.readLayout(root,room.roomId,room),/unknown|Missing|instances/i);
     const invalid=S.fixture(room);invalid.instances[38].id='r2-d283-99';assert.throws(()=>S.validate(invalid,room),/unknown|Missing/i);
   }finally{fs.rmSync(root,{recursive:true,force:true});}
