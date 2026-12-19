@@ -122,7 +122,7 @@ export const RoomLandmarkV2Schema = z
 
 export const RoomNodeBindingV2Schema = z
   .object({
-    nodeId: z.string().min(1).max(64),
+    nodeId: safeIdSchema,
     landmarkId: safeIdSchema.nullable(),
     position: vec3Schema,
     enterRadiusMeters: finiteNumber.min(0.25).max(10),

@@ -209,6 +209,7 @@ function createRooms(db: DatabaseAPI, options: CreateRoomsOptions = {}): RoomsAP
   }
 
   function joinParty(request: JoinRequest): JoinResponse {
+    pruneExpiredSeats(request.partyId);
     const room = rooms.get(request.partyId);
     if (!room) {
       return { ok: false, error: "Party not found" };
@@ -246,9 +247,11 @@ function createRooms(db: DatabaseAPI, options: CreateRoomsOptions = {}): RoomsAP
     const room = rooms.get(partyId);
     if (!room) return [];
     const expired: PlayerId[] = [];
+    let hostExpired = false;
     for (let i = room.players.length - 1; i >= 0; i -= 1) {
       const p = room.players[i]!;
       if (p.connected === false && typeof p.disconnectedAt === "number" && now - p.disconnectedAt > seatReservationTtlMs) {
+        if (p.isHost) hostExpired = true;
         room.players.splice(i, 1);
         db.removePlayer(p.id);
         revokeToken(p.id);
@@ -260,6 +263,14 @@ function createRooms(db: DatabaseAPI, options: CreateRoomsOptions = {}): RoomsAP
       if (room.players.length === 0 && room.hostKind !== "desktop") {
         rooms.delete(partyId);
       } else {
+        if (hostExpired && room.hostKind !== "desktop") {
+          const newHost = room.players.find((p: Player) => p.connected !== false) ?? room.players[0];
+          if (newHost) {
+            newHost.isHost = true;
+            room.hostId = newHost.id;
+            room.hostPaused = newHost.connected === false;
+          }
+        }
         rooms.set(partyId, room);
       }
     }
@@ -377,10 +388,11 @@ function createRooms(db: DatabaseAPI, options: CreateRoomsOptions = {}): RoomsAP
     }
 
     if (wasHost && room.players.length > 0 && !isDesktopRoom) {
-      const newHost = room.players[0];
+      const newHost = room.players.find((p: Player) => p.connected !== false) ?? room.players[0];
       if (newHost) {
         newHost.isHost = true;
         room.hostId = newHost.id;
+        room.hostPaused = newHost.connected === false;
       }
     }
 

@@ -237,6 +237,81 @@ class RoomLandmarksAndA4Tests(unittest.TestCase):
             self.assertEqual(meta['excludedKeypoints'], 3 * 24)  # 4 columns x 6 rows x 3 views
             self.assertTrue(out_index.is_file())
 
+    def test_track_a_review_guards_mast3r_non_sift_graph_nodes_and_safe_id(self):
+        import room_poses
+
+        # MASt3R is blocked by default (commercial license policy)
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(PermissionError):
+                room_poses.run_room_poses(Path(tmp), Path(tmp), Path(tmp), Path(tmp) / 'm.pth')
+
+        # RoomLocalizer rejects non-SIFT indexes
+        with tempfile.TemporaryDirectory() as tmp:
+            idx = Path(tmp) / 'xfeat.npz'
+            np.savez_compressed(
+                idx,
+                descriptors=np.ones((4, 64), dtype=np.float32),
+                xyz=np.zeros((4, 3), dtype=np.float32),
+                references=np.zeros(4, dtype=np.int32),
+                metadata=np.array(json.dumps({
+                    'version': 1,
+                    'frameId': 'c' * 64,
+                    'method': 'xfeat-lightglue-pnp',
+                    'references': ['v0.jpg'],
+                })),
+            )
+            with self.assertRaisesRegex(ValueError, 'SIFT'):
+                localize_room.RoomLocalizer(idx)
+
+        # Default node bindings map onto Minotaur graph node IDs
+        lms = [
+            {'id': 'd1', 'kind': 'door', 'position': [0, 0, 0], 'excludeFromLocalization': False},
+            {'id': 'd2', 'kind': 'door', 'position': [1, 0, 0], 'excludeFromLocalization': False},
+            {'id': 'c1', 'kind': 'corner', 'position': [2, 0, 0], 'excludeFromLocalization': False},
+            {'id': 'c2', 'kind': 'corner', 'position': [3, 0, 0], 'excludeFromLocalization': False},
+        ]
+        bindings = room_landmarks.default_node_bindings_from_landmarks(lms)
+        self.assertEqual([b['nodeId'] for b in bindings], ['tribute-door', 'hall', 'corner-a', 'corner-b'])
+
+        # nodeBinding nodeId rejects __proto__
+        with self.assertRaisesRegex(ValueError, 'Invalid nodeBinding nodeId'):
+            room_package_v2.validate_room_package_v2({
+                'schemaVersion': room_package_v2.SCHEMA_VERSION_V2,
+                'version': room_package_v2.VERSION_V2,
+                'roomId': 'r',
+                'frameId': 'a' * 64,
+                'mapRevision': 1,
+                'jobId': None,
+                'setId': None,
+                'reconstructionBackend': 'manual',
+                'units': 'meters',
+                'metersPerUnit': 1,
+                'scaleConfidence': None,
+                'coordinateSystem': room_package_v2.COORDINATE_SYSTEM_V2,
+                'up': [0, 1, 0],
+                'matrixConvention': room_package_v2.MATRIX_CONVENTION_V2,
+                'reconstructionToRoom': np.eye(4).tolist(),
+                'roomToReconstruction': np.eye(4).tolist(),
+                'roomToARWorld': None,
+                'bounds': {'min': [-1, -1, -1], 'max': [1, 1, 1]},
+                'actorClearanceMeters': 0.35,
+                'assets': {k: None for k in ('visual', 'collision', 'occlusion', 'cameras', 'frames', 'localizationIndex')},
+                'landmarks': [],
+                'nodeBindings': [{
+                    'nodeId': '__proto__',
+                    'landmarkId': None,
+                    'position': [0, 0, 0],
+                    'enterRadiusMeters': 1.0,
+                    'exitHysteresisMeters': 0.25,
+                    'forbidden': False,
+                    'role': 'patrol',
+                    'source': 'host_placed',
+                }],
+                'tracking': {'relocalizationMethod': None, 'readiness': 'unqualified', 'physicalPhoneQualified': False},
+                'physicsReadiness': 'unqualified',
+                'sourceClips': [],
+            })
+
 
 if __name__ == '__main__':
     unittest.main()

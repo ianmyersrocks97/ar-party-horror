@@ -137,6 +137,12 @@ export class RoomLocalizerProcess {
     }
   }
 
+  private resetChild(): void {
+    const child = this.child;
+    this.child = null;
+    if (child) child.kill();
+  }
+
   private pump(): void {
     if (this.inFlight || this.queue.length === 0 || this.closed) return;
     const next = this.queue.shift()!;
@@ -147,7 +153,8 @@ export class RoomLocalizerProcess {
       const timedOut = this.inFlight;
       this.inFlight = null;
       timedOut.reject(new Error('Room localization timed out.'));
-      this.close();
+      this.resetChild();
+      this.pump();
     }, this.timeoutMs);
     timer.unref();
 
@@ -179,7 +186,12 @@ export class RoomLocalizerProcess {
     child.stdin.write(JSON.stringify({ ...next.sample, requestId: id }) + '\n', (error) => {
       if (!error) return;
       if (this.inFlight?.id !== id) return;
-      this.close();
+      const failed = this.inFlight;
+      this.inFlight = null;
+      clearTimeout(failed.timer);
+      failed.reject(new Error('Room localization write failed.'));
+      this.resetChild();
+      this.pump();
     });
   }
 

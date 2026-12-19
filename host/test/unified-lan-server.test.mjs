@@ -179,6 +179,18 @@ test('native socket.ts: 10-min seat reservation on disconnect, host-drop pause, 
     hostBack.emit('leave', { playerId: created.hostPlayer.id, token: hostToken });
     await sleep(60);
     assert.equal(rooms.getPlayerByToken(hostToken), null);
+
+    // Expired host seat promotes connected guest and clears hostPaused (P1-2)
+    const p2 = rooms.createParty('Host2', false);
+    const p2g = rooms.joinParty({ partyId: p2.partyId, playerName: 'Guest2', frontCameraOptIn: false });
+    rooms.markPlayerDisconnected(p2.partyId, p2.hostPlayer.id, clock);
+    assert.equal(rooms.getParty(p2.partyId).hostPaused, true);
+    clock += 600001;
+    const expired = rooms.pruneExpiredSeats(p2.partyId, clock);
+    assert.deepEqual(expired, [p2.hostPlayer.id]);
+    assert.equal(rooms.getParty(p2.partyId).hostId, p2g.playerId);
+    assert.equal(rooms.getParty(p2.partyId).hostPaused, false);
+
     await expiredClient.connect();
   } finally {
     await Promise.all([host.close(), guest.close(), hostBack.close(), guestBack.close(), expiredClient.close()]);
@@ -340,21 +352,93 @@ test('unified LAN server: HTTP RoomPackage v2 (>4KB), landmark-to-node pose move
   assert.ok(Buffer.byteLength(JSON.stringify(updatedPkg), 'utf8') > 4096, 'must exceed 4KB frame cap');
 
   const badPkg = { ...updatedPkg, roomToARWorld: identity4x4() };
+  // Unauthenticated PUT rejected (P1-5)
   assert.equal(
     (await fetch(`http://127.0.0.1:${port}/api/rooms/minotaur-room-a/package`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(updatedPkg),
+    })).status,
+    401,
+  );
+  assert.equal(
+    (await fetch(`http://127.0.0.1:${port}/api/rooms/minotaur-room-a/package`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}` },
       body: JSON.stringify(badPkg),
+    })).status,
+    400,
+  );
+
+  // Wrong roomId rejected (P1-5)
+  assert.equal(
+    (await fetch(`http://127.0.0.1:${port}/api/rooms/minotaur-room-a/package`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}` },
+      body: JSON.stringify({ ...updatedPkg, roomId: 'other-room' }),
+    })).status,
+    400,
+  );
+
+  // Same mapRevision rejected (P2 stale ETag)
+  assert.equal(
+    (await fetch(`http://127.0.0.1:${port}/api/rooms/minotaur-room-a/package`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}` },
+      body: JSON.stringify({ ...updatedPkg, mapRevision: pkg.mapRevision }),
+    })).status,
+    409,
+  );
+
+  // __proto__ nodeId and disabling forbidden node rejected (P2)
+  assert.equal(
+    (await fetch(`http://127.0.0.1:${port}/api/rooms/minotaur-room-a/package`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}` },
+      body: JSON.stringify({
+        ...updatedPkg,
+        nodeBindings: [{ ...updatedPkg.nodeBindings[0], nodeId: '__proto__' }, ...updatedPkg.nodeBindings.slice(1)],
+      }),
+    })).status,
+    400,
+  );
+  const unforbidden = updatedPkg.nodeBindings.map((nb) => (nb.forbidden ? { ...nb, forbidden: false } : nb));
+  assert.equal(
+    (await fetch(`http://127.0.0.1:${port}/api/rooms/minotaur-room-a/package`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}` },
+      body: JSON.stringify({ ...updatedPkg, nodeBindings: unforbidden }),
     })).status,
     400,
   );
 
   const putRes = await fetch(`http://127.0.0.1:${port}/api/rooms/minotaur-room-a/package`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}` },
     body: JSON.stringify(updatedPkg),
   });
   assert.equal(putRes.status, 200);
+  const putEtag = putRes.headers.get('etag');
+  assert.notEqual(putEtag, etag);
+  assert.match(putEtag, /^"rev-1-[0-9a-f]{12}"$/);
+
+  // Landmark edits require auth and expectedRevision (P1-5 + P2)
+  assert.equal(
+    (await fetch(`http://127.0.0.1:${port}/api/rooms/minotaur-room-a/landmarks`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ expectedRevision: 1, landmarks: updatedPkg.landmarks }),
+    })).status,
+    401,
+  );
+  assert.equal(
+    (await fetch(`http://127.0.0.1:${port}/api/rooms/minotaur-room-a/landmarks`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}` },
+      body: JSON.stringify({ landmarks: updatedPkg.landmarks }),
+    })).status,
+    400,
+  );
 
   // 3. poseUpdate moves player hall -> hall-fork -> tribute-door with hysteresis and blocks forbidden node
   const c = new SocketIoTestClient(port, 'walker');
@@ -406,4 +490,94 @@ test('unified LAN server: HTTP RoomPackage v2 (>4KB), landmark-to-node pose move
   assert.equal(announce.roomId, 'minotaur-room-a');
   assert.equal(announce.mapRevision, 1);
   assert.equal(/secret|token/i.test(JSON.stringify(announce)), false);
+});
+
+test('Track A review P1-1/P1-2/P1-5/P2 regressions: downed ALL-STOP, forceAllStop, host expiry promotion, full-party rejoin, BAD_JOIN disconnect', async (t) => {
+  let clock = 500000;
+  const stops = [];
+  const srv = createUnifiedLanServer({
+    port: 0,
+    tickMs: 50,
+    rejoinTtlMs: 1000,
+    maxClients: 2,
+    now: () => clock,
+    onAllStop: (e) => stops.push(e),
+  });
+  t.after(() => srv.close());
+  const { port } = await srv.whenReady;
+
+  const host = new SocketIoTestClient(port, 'host');
+  const guest = new SocketIoTestClient(port, 'guest');
+  await Promise.all([host.connect(), guest.connect()]);
+  host.sendFrame({ type: 'join', name: 'Host' });
+  const hJoin = await host.waitFrame((m) => m.type === 'joined', 'host join');
+  guest.sendFrame({ type: 'join', name: 'Guest' });
+  const gJoin = await guest.waitFrame((m) => m.type === 'joined', 'guest join');
+
+  // Host secret authorizes /landmarks edits (P1-5)
+  const lmRes = await fetch(`http://127.0.0.1:${port}/api/rooms/minotaur-room-a/landmarks`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'X-Haunt-Host-Secret': hJoin.secret },
+    body: JSON.stringify({ expectedRevision: 0 }),
+  });
+  assert.equal(lmRes.status, 200);
+
+  // Guest secret cannot authorize /landmarks edits
+  const gLmRes = await fetch(`http://127.0.0.1:${port}/api/rooms/minotaur-room-a/landmarks`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'X-Haunt-Host-Secret': gJoin.secret },
+    body: JSON.stringify({ expectedRevision: 1 }),
+  });
+  assert.equal(gLmRes.status, 401);
+
+  // Full 2-player party still allows rejoin before old socket closes (P2)
+  const guestRejoin = new SocketIoTestClient(port, 'guestRejoin');
+  await guestRejoin.connect();
+  guestRejoin.sendFrame({ type: 'rejoin', playerId: gJoin.playerId, secret: gJoin.secret });
+  const gRj = await guestRejoin.waitFrame((m) => m.type === 'joined' && m.rejoined === true, 'full-party rejoin');
+  assert.equal(gRj.playerId, gJoin.playerId);
+
+  // BAD_JOIN disconnects the socket (P2)
+  const bad = new SocketIoTestClient(port, 'bad');
+  await bad.connect();
+  const badClosed = new Promise((resolve) => bad.ws.once('close', resolve));
+  bad.sendFrame({ type: 'move', commandId: 'x', stopGeneration: 0, toNodeId: 'hall' });
+  const badErr = await bad.waitFrame((m) => m.type === 'error' && m.code === 'BAD_JOIN', 'BAD_JOIN');
+  assert.equal(badErr.code, 'BAD_JOIN');
+  await badClosed;
+
+  // Begin PREP, down host, confirm downed host can trigger allStop (P1-1)
+  host.sendFrame({ type: 'begin', commandId: 'b1', stopGeneration: 0 });
+  await guestRejoin.waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'PREP', 'PREP');
+  srv.unified.haunt.engine._state.players.get(hJoin.playerId).connected = false;
+  srv.unified.haunt.getSnapshot(hJoin.playerId);
+  srv.unified.haunt.engine.setConnected(hJoin.playerId, false);
+  host.sendFrame({ type: 'allStop', commandId: 'as1', stopGeneration: 0 });
+  await guestRejoin.waitEvent('unifiedAllStop');
+  assert.equal(srv.unified.haunt.getPhase(), 'STOPPED');
+  assert.equal(stops.length, 1);
+
+  // Resume, then disconnect host -> hostPaused; triggerUnifiedAllStop must stop without clearing hostPaused (P1-1)
+  host.sendFrame({ type: 'resume', commandId: 'rs1', stopGeneration: 1 });
+  await guestRejoin.waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'PREP', 'PREP resumed');
+  await host.close();
+  await guestRejoin.waitFrame((m) => m.type === 'snapshot' && m.haunt.hostPaused === true, 'host paused');
+  const srvStop = srv.unified.triggerUnifiedAllStop('desktop', 'safety-stop');
+  assert.equal(srvStop.ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'STOPPED');
+  assert.equal(srv.unified.haunt.isHostPaused(), true, 'triggerUnifiedAllStop must not clear hostPaused');
+
+  // Advance past rejoinTtlMs -> expired host removed, guest promoted to host, hostPaused cleared (P1-2)
+  clock += 1500;
+  const promoted = await guestRejoin.waitEvent('unifiedHostChanged');
+  assert.equal(promoted.hostId, gJoin.playerId);
+  assert.equal(promoted.hostResumed, true);
+  assert.equal(srv.unified.haunt.isHostPaused(), false);
+  assert.equal(srv.unified.haunt.getHost(), gJoin.playerId);
+
+  // Promoted host can now resume the stopped match!
+  guestRejoin.sendFrame({ type: 'resume', commandId: 'rs2', stopGeneration: srvStop.stopGeneration });
+  await guestRejoin.waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'PREP', 'promoted host resumed');
+
+  await guestRejoin.close();
 });

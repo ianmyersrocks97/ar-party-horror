@@ -530,7 +530,7 @@ function createHaunt(options = {}) {
     if (!p.connected) return fail('NOT_CONNECTED', 'player is not connected');
     if (cmd.stopGeneration !== S.eng._state.stopGeneration) return fail('STALE_GENERATION', 'command belongs to an older stop generation');
     if (S.hostPaused && !HOST_PAUSED_ALLOWED_CMDS.has(cmd.type)) return fail('HOST_PAUSED', 'match is paused until the host reconnects');
-    if (S.stopped && cmd.type !== 'resume' && cmd.type !== 'trackingState') return fail('STOPPED', 'the session is latched STOPPED');
+    if (S.stopped && cmd.type !== 'resume' && cmd.type !== 'trackingState' && cmd.type !== 'allStop') return fail('STOPPED', 'the session is latched STOPPED');
     if (p.trackingState !== 'tracking' && !TRACKING_ALLOWED_CMDS.has(cmd.type)) return fail('TRACKING_LOST', 'AR tracking lost; outgoing actions paused');
     return null;
   }
@@ -700,6 +700,19 @@ function createHaunt(options = {}) {
     if (!cmd || typeof cmd !== 'object') return fail('INVALID_COMMAND', 'command object required');
     const ph = phase();
     let result;
+    if (cmd.type === 'allStop') {
+      const bad = envelope(pid, cmd);
+      if (bad) return bad;
+      const key = `${pid}:${cmd.commandId}`;
+      if (S.seen.has(key)) return Object.assign({}, S.seen.get(key), { replayed: true });
+      result = S.eng.forceAllStop(pid, S.vt);
+      if (result.ok && !result.alreadyStopped) onAllStop(pid);
+      S.seen.set(key, result);
+      if (S.seen.size > MAX_SEEN) S.seen.delete(S.seen.keys().next().value);
+      process();
+      validateChannels();
+      return result;
+    }
     if (HAUNT_CMDS.has(cmd.type)) {
       result = hauntCommand(pid, cmd);
     } else {
@@ -730,9 +743,69 @@ function createHaunt(options = {}) {
     return result;
   }
 
+  function forceAllStop(by, real) {
+    if (Number.isFinite(real)) advanceTo(real);
+    const actorId = String(by || S.host || 'server');
+    const res = S.eng.forceAllStop(actorId, S.vt);
+    if (res.ok && !res.alreadyStopped) onAllStop(actorId);
+    process();
+    validateChannels();
+    return res;
+  }
+
+  function expireSeat(pid, real) {
+    if (Number.isFinite(real)) advanceTo(real);
+    const p = player(pid);
+    if (!p || p.connected) return { ok: false, expired: false };
+    const engP = S.eng._state.players.get(pid);
+    if (engP && engP.carryingOfferingId) {
+      const off = S.eng._state.offerings.get(engP.carryingOfferingId);
+      if (off && off.carriedBy === pid) {
+        off.state = 'STAGED';
+        off.carriedBy = null;
+        off.nodeId = engP.nodeId;
+      }
+      engP.carryingOfferingId = null;
+    }
+    S.eng._state.channels.delete(pid);
+    if (S.thread.carriedBy === pid) {
+      S.thread.carriedBy = null;
+      S.thread.nodeId = engP ? engP.nodeId : THREAD_NODE;
+    }
+    if (S.thread.channel && S.thread.channel.playerId === pid) S.thread.channel = null;
+    S.revives = S.revives.filter((r) => r.reviverId !== pid && r.targetId !== pid);
+    S.players.delete(pid);
+    S.eng._state.players.delete(pid);
+    let promotedHost = null;
+    let hostResumed = false;
+    if (S.host === pid) {
+      const nextHost = playersSorted().find((x) => x.connected) || null;
+      S.host = nextHost ? nextHost.id : null;
+      if (S.hostPaused) {
+        S.hostPaused = false;
+        hostResumed = true;
+      }
+      if (nextHost) {
+        promotedHost = nextHost.id;
+        log('host-promoted', { previousHost: pid, newHost: nextHost.id, reason: 'host-seat-expired' });
+      } else {
+        log('host-expired', { previousHost: pid });
+      }
+    }
+    validateChannels();
+    if (!S.stopped && S.players.size > 0) checkLose();
+    return { ok: true, expired: true, promotedHost, hostResumed };
+  }
+
   function onAllStop(pid) {
     S.stopped = true;
-    if (S.camp && !TERMINAL.includes(S.camp.phase)) { S.preStopCamp = S.camp; S.camp = CAMP.allStop(S.camp, pid, S.real); }
+    if (S.camp && !TERMINAL.includes(S.camp.phase)) {
+      const campActor = S.camp.partyAtStart.includes(pid)
+        ? pid
+        : (S.host && S.camp.partyAtStart.includes(S.host) ? S.host : S.camp.partyAtStart[0]);
+      S.preStopCamp = S.camp;
+      S.camp = CAMP.allStop(S.camp, campActor, S.real);
+    }
     S.thread.channel = null; S.revives = [];
     cancelAttacks('all-stop');
     log('all-stop', { by: pid });
@@ -890,10 +963,11 @@ function createHaunt(options = {}) {
 
   S = build(options);
   const api = {
-    addPlayer, setConnected, setTrackingState, dispatch, advanceTo, getSnapshot, checkpoint,
+    addPlayer, setConnected, setTrackingState, dispatch, forceAllStop, expireSeat, advanceTo, getSnapshot, checkpoint,
     restore: (cp) => restore(cp),
     reset: (opts) => { S = build(Object.assign({}, S.opts, opts || {})); return api; },
     getPhase: phase, getLog: () => clone(S.log), getNow: () => S.vt,
+    getHost: () => S.host,
     getBrain: () => S.cur, getCampaign: () => clone(S.camp), getTribute: () => clone(S.tr),
     isHostPaused: () => S.hostPaused,
     setPositions: (pos) => { if (pos && typeof pos === 'object') Object.assign(S.positions, clone(pos)); },

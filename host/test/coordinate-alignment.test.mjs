@@ -184,3 +184,30 @@ test('RoomLocalizerProcess handles concurrent 4-phone queue in FIFO order and su
   await assert.rejects(() => pending2, /stopped/i);
   if (releaseHang) releaseHang({ localized: false });
 });
+
+test('RoomLocalizerProcess recovers after a single request timeout without killing queued or future requests', async () => {
+  let calls = 0;
+  const localizer = new RoomLocalizerProcess('unused', 'unused', 'unused', {
+    timeoutMs: 40,
+    executor: async (sample) => {
+      calls += 1;
+      if (sample.hang) {
+        return new Promise(() => {});
+      }
+      return { localized: true, frameId: 'b'.repeat(64), inliers: sample.seq };
+    },
+  });
+
+  const slow = localizer.locate({ playerId: 'p1', hang: true, seq: 1 }, 'p1');
+  const queued = localizer.locate({ playerId: 'p2', hang: false, seq: 2 }, 'p2');
+  await assert.rejects(() => slow, /timed out/i);
+  const qRes = await queued;
+  assert.equal(qRes.localized, true);
+  assert.equal(qRes.inliers, 2);
+
+  const later = await localizer.locate({ playerId: 'p3', hang: false, seq: 3 }, 'p3');
+  assert.equal(later.localized, true);
+  assert.equal(later.inliers, 3);
+  assert.equal(calls, 3);
+  localizer.close();
+});

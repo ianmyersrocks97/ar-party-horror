@@ -131,6 +131,10 @@ def create_feature_backend(backend='opencv-sift', extractor=None, matcher=None):
                     'aliked-lightglue requires local BSD-3/Apache-2.0 ALIKED/LightGlue packages (never auto-downloaded); '
                     'pass extractor= for CPU adapter tests.'
                 ) from exc
+        raise NotImplementedError(
+            f'{key} runtime extractor is not yet wired for CPU execution; '
+            'pass extractor= for tests or use opencv-sift.'
+        )
     method = 'xfeat-lightglue-pnp' if key == 'xfeat-lightglue' else 'aliked-lightglue-pnp'
     return {'name': key, 'method': method, 'detect': extractor, 'match': matcher}
 
@@ -246,6 +250,9 @@ class RoomLocalizer:
             self.metadata = json.loads(str(data['metadata']))
         if self.metadata['version'] != 1 or len(self.xyz) != len(self.descriptors) or len(self.references) != len(self.xyz):
             raise ValueError('Invalid localization index.')
+        method = self.metadata.get('method', 'opencv-sift-pnp')
+        if method not in ('opencv-sift-pnp', 'opencv-sift-pnp-colmap-sparse'):
+            raise ValueError(f'RoomLocalizer only supports SIFT indexes, got method={method!r}')
         self.sift = cv2.SIFT_create(nfeatures=1800, contrastThreshold=.025)
         self.search = cv2.FlannBasedMatcher(dict(algorithm=1, trees=4), dict(checks=48))
         self.search.add([self.descriptors])

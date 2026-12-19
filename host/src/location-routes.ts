@@ -106,7 +106,10 @@ export function registerRoomLocationRoutes(app:Express,options:{resolveMap:MapRe
       else if(options.python)entry.localizer=new RoomLocalizerProcess(options.python,join(options.appRoot,'reconstruction/localize_room.py'),join(entry.output,'localization-index.npz'));
       else {res.status(503).json({error:'PC visual localization is not configured.'});return;}
     }
-    const generation=session.generation,result=await entry.localizer.locate(sample,session.id);
+    const localizerSample = sample.sensorRotationDegreesCW !== undefined
+      ? { ...sample, rotationDegrees: sample.sensorRotationDegreesCW }
+      : sample;
+    const generation=session.generation,result=await entry.localizer.locate(localizerSample,session.id);
     // STOP, pause, a map replacement or a deleted phone revokes an in-flight result.
     const stillCurrent=entryFor(req,res,false);if(!stillCurrent)return;
     if(stillCurrent!==entry||session.generation!==generation||!entry.sessions.has(session.id)||now()-sample.sampledAtMs>10000){res.status(409).json({error:'Tracking changed while locating. Look around again.'});return;}
@@ -126,13 +129,13 @@ export function registerRoomLocationRoutes(app:Express,options:{resolveMap:MapRe
       });
     const savedAnchors=readRoomAnchors(join(entry.output,'room'),entry.frameId);
     const roomMarkers=[...savedAnchors.anchors,...objectMarkers.filter((object:any)=>!savedAnchors.anchors.some(anchor=>anchor.id===object.id))].slice(0,64);
-    res.json({localized:true,status:'tracking',frameId:entry.frameId,anchorsRevision:savedAnchors.revision,worldFromAr:alignment.worldFromAr,
-      arFromUnityRoom:alignment.arFromUnityRoom,roomFromAr:alignment.roomFromAr,quaternion:alignment.quaternion,
+    res.json({localized:true,status:'tracking',frameId:entry.frameId,anchorsRevision:savedAnchors.revision,worldFromAr:alignment.roomFromAr,
+      unityWorldFromAr:alignment.worldFromAr,arFromUnityRoom:alignment.arFromUnityRoom,roomFromAr:alignment.roomFromAr,quaternion:alignment.quaternion,
       metersPerUnit:alignment.metersPerUnit,inliers:result.inliers,
       roomMarkers,medianReprojectionPixels:result.medianReprojectionPixels,physicalPhoneQualified:false,serverTimeMs:now()});
   }));
   router.delete('/tracking/:trackerId',route((req,res)=>{const auth=tracker(req,res);if(!auth)return;auth.session.generation++;auth.entry.runtime.remove(auth.session.id);auth.entry.sessions.delete(auth.session.id);if(!auth.entry.sessions.size){auth.entry.localizer?.close();auth.entry.localizer=null;}res.json({stopped:true});}));
   app.use(options.routePrefixes??['/api/captures/:setId/map-jobs/:jobId'],router);
-  return {stopParty:(partyId:string)=>{for(const entry of entries.values())if(entry.partyId===partyId){entry.runtime.stop();entry.localizer?.close();for(const session of entry.sessions.values())session.generation++;}},
+  return {stopParty:(partyId:string)=>{for(const entry of entries.values())if(entry.partyId===partyId){entry.runtime.stop();entry.localizer?.close();entry.localizer=null;for(const session of entry.sessions.values())session.generation++;}},
     close:()=>{for(const entry of entries.values()){entry.runtime.stop();entry.localizer?.close();}entries.clear();}};
 }

@@ -6,7 +6,7 @@ import { Server } from "socket.io";
 import { registerSocketHandlers, addPartyStopListener, triggerPartyAllStop } from "./socket.js";
 import { safeParse, CreateRoomRequestSchema } from "./events.js";
 import { closeDatabase, backupDatabase, getDatabasePath } from "./database.js";
-import { getAllParties, getParty, createParty } from "./rooms.js";
+import { getAllParties, getParty, createParty, authenticateDesktopController } from "./rooms.js";
 import { CaptureStore } from "./capture-store.js";
 import { registerDesktopRoutes } from "./desktop-routes.js";
 import { mkdirSync, existsSync, statSync } from "fs";
@@ -140,6 +140,13 @@ const unifiedHaunt = registerUnifiedHaunt(app, io, {
   appRoot,
   roomId: process.env.HAUNT_ROOM || 'minotaur-room-a',
   seed: Number.parseInt(process.env.HAUNT_SEED || '1', 10) || 1,
+  authorizeEditor: (req) => {
+    const auth = req.headers.authorization;
+    if (!auth || !auth.startsWith('Bearer ')) return false;
+    const token = auth.slice(7).trim();
+    if (!token) return false;
+    return getAllParties().some((p) => p.hostKind === 'desktop' && authenticateDesktopController(p.id, token) !== null);
+  },
   onAllStop: ({ reason }) => {
     if (inUnifiedStop) return;
     inUnifiedStop = true;

@@ -301,8 +301,8 @@ def validate_room_package_v2(package):
     for nb in node_bindings:
         if not isinstance(nb, dict) or set(nb.keys()) != nb_keys:
             raise ValueError('Invalid nodeBinding object shape')
-        if not isinstance(nb['nodeId'], str) or not (1 <= len(nb['nodeId']) <= 64):
-            raise ValueError('nodeBinding nodeId must be length 1..64')
+        if not _is_safe_id(nb['nodeId']):
+            raise ValueError(f'Invalid nodeBinding nodeId: {nb["nodeId"]!r}')
         if nb['nodeId'] in node_ids:
             raise ValueError(f'Duplicate nodeBinding nodeId: {nb["nodeId"]}')
         node_ids.add(nb['nodeId'])

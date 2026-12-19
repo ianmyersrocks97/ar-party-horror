@@ -418,15 +418,30 @@ def default_node_bindings_from_landmarks(landmarks, enter_radius_m=1.2, exit_hys
     if doors:
         _bind('tribute-door', 'tribute_door', doors[0])
         if len(doors) >= 2:
-            _bind('exit-door', 'exit_door', doors[1])
+            _bind('hall', 'exit_door', doors[1])
     elif ordered:
         _bind('tribute-door', 'tribute_door', ordered[0])
 
-    spot_idx = 0
+    fallback_nodes = ['corner-a', 'corner-b', 'hall-fork', 'spine', 'mouth']
+    if 'hall' not in {b['nodeId'] for b in bindings}:
+        fallback_nodes.insert(0, 'hall')
+    used_node_ids = {b['nodeId'] for b in bindings}
+    slot_idx = 0
+    overflow_idx = 0
     for lm in ordered:
         if lm['id'] in used_ids:
             continue
-        spot_idx += 1
-        role = 'offering_spot' if lm['kind'] in ('corner', 'surface') and spot_idx <= 2 else 'patrol'
-        _bind(f'node-{spot_idx:02d}', role, lm)
+        node_id = None
+        while slot_idx < len(fallback_nodes):
+            candidate = fallback_nodes[slot_idx]
+            slot_idx += 1
+            if candidate not in used_node_ids:
+                node_id = candidate
+                break
+        if node_id is None:
+            overflow_idx += 1
+            node_id = f'node-{overflow_idx:02d}'
+        used_node_ids.add(node_id)
+        role = 'offering_spot' if lm['kind'] in ('corner', 'surface') and overflow_idx == 0 and slot_idx <= 2 else 'patrol'
+        _bind(node_id, role, lm)
     return bindings

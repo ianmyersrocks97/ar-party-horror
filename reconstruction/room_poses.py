@@ -24,7 +24,12 @@ def original_intrinsics(intrinsic, original_size, processed_size, resize_size=51
     return result
 
 
-def run_room_poses(images_dir, output, mast3r_dir, checkpoint, max_frames=64, device='cuda', image_size=512):
+def run_room_poses(images_dir, output, mast3r_dir, checkpoint, max_frames=64, device='cuda', image_size=512, allow_noncommercial=False):
+    if not allow_noncommercial:
+        raise PermissionError(
+            'MASt3R pose recovery is blocked by commercial license policy (CC-BY-NC-SA 4.0); '
+            'use mapanything-apache or COLMAP.'
+        )
     for source in (mast3r_dir, mast3r_dir / 'dust3r'):
         if str(source) not in sys.path:
             sys.path.insert(0, str(source))

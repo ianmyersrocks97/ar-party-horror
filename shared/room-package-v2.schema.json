@@ -164,7 +164,7 @@
         "source"
       ],
       "properties": {
-        "nodeId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "nodeId": { "$ref": "#/definitions/safeId" },
         "landmarkId": {
           "oneOf": [
             { "type": "null" },

@@ -852,10 +852,16 @@ function createEngine(options = {}) {
 
   if (brain) syncBrain();
 
+  function forceAllStop(byId, nowMs) {
+    if (Number.isFinite(nowMs)) tick(nowMs);
+    return doAllStop({ id: String(byId || 'server') });
+  }
+
   return {
     addPlayer,
     setConnected,
     dispatch,
+    forceAllStop,
     advanceTo: tick,
     getSnapshot: buildSnapshot,
     getEvents: (sinceSeq) => events.filter((e) => e.seq > (intOr(sinceSeq, -1) + 1)),

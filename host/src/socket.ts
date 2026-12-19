@@ -301,6 +301,10 @@ function createSocketHandlers(deps: SocketHandlersDeps) {
         }
 
         const room = rooms.getParty(currentPartyId);
+        if (room?.hostPaused) {
+          socket.emit("error", { code: "HOST_PAUSED", message: "Party is paused until the host reconnects" });
+          return;
+        }
         const isDesktopHost = room?.hostKind === 'desktop';
         
         const response = rooms.setPlayerReady(currentPartyId, playerId, token, ready);
@@ -350,6 +354,10 @@ function createSocketHandlers(deps: SocketHandlersDeps) {
         if (!rooms.isHost(currentPartyId, currentPlayerId)) return;
 
         const room = rooms.getParty(currentPartyId);
+        if (room?.hostPaused) {
+          socket.emit("error", { code: "HOST_PAUSED", message: "Party is paused until the host reconnects" });
+          return;
+        }
         if (!room || room.phase !== "scan") return;
 
         const { anchor } = result.data;
@@ -394,6 +402,10 @@ function createSocketHandlers(deps: SocketHandlersDeps) {
         if (!rooms.isHost(currentPartyId, currentPlayerId)) return;
 
         const room = rooms.getParty(currentPartyId);
+        if (room?.hostPaused) {
+          socket.emit("error", { code: "HOST_PAUSED", message: "Party is paused until the host reconnects" });
+          return;
+        }
         if (!room) return;
 
         if (result.data.targetPhase === "play" && room.phase === "scan") {

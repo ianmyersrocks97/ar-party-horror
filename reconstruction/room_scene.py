@@ -29,7 +29,7 @@ def main():
     parser.add_argument('--resume', action='store_true')
     parser.add_argument('--matcher', choices=['sequential', 'exhaustive'], default='sequential')
     parser.add_argument('--feature-type', choices=['sift', 'aliked'], default='aliked')
-    parser.add_argument('--pose-method', choices=['colmap', 'mast3r'], default='mast3r')
+    parser.add_argument('--pose-method', choices=['colmap', 'mast3r'], default='colmap')
     parser.add_argument('--image-size', type=int, choices=[256, 512], default=512)
     parser.add_argument('--max-frames', type=int, default=64)
     parser.add_argument('--poses-only', action='store_true')

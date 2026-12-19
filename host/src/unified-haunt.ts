@@ -96,7 +96,7 @@ function secretMatches(a: string, b: string): boolean {
 }
 
 function positionsFromPackage(pkg: RoomPackageV2): Record<string, [number, number, number]> {
-  const out: Record<string, [number, number, number]> = {};
+  const out: Record<string, [number, number, number]> = Object.create(null);
   for (const nb of pkg.nodeBindings) {
     out[nb.nodeId] = [nb.position[0], nb.position[1], nb.position[2]];
   }
@@ -114,6 +114,9 @@ export interface UnifiedHauntOptions {
   poseBroadcastIntervalMs?: number;
   dedupeSnapshots?: boolean;
   maxClients?: number;
+  handshakeTimeoutMs?: number;
+  adminToken?: string;
+  authorizeEditor?: (req: Request) => boolean;
   now?: () => number;
   onAllStop?: (event: { triggeredBy: string; reason: string; stopGeneration: number; timestamp: number }) => void;
   onResume?: (event: { resumedBy: string; stopGeneration: number; timestamp: number }) => void;
@@ -121,6 +124,7 @@ export interface UnifiedHauntOptions {
 
 export interface UnifiedHauntHandle {
   haunt: any;
+  adminToken: string;
   getRoomPackage: () => RoomPackageV2;
   triggerUnifiedAllStop: (by: string, reason?: string, options?: { propagate?: boolean }) => { ok: boolean; stopGeneration: number };
   close: () => void;
@@ -167,6 +171,11 @@ export function registerUnifiedHaunt(
       ? (options.poseBroadcastIntervalMs as number)
       : DEFAULT_POSE_BROADCAST_INTERVAL_MS;
   const dedupeSnapshots = options.dedupeSnapshots !== false;
+  const handshakeTimeoutMs =
+    Number.isFinite(options.handshakeTimeoutMs) && (options.handshakeTimeoutMs as number) > 0
+      ? (options.handshakeTimeoutMs as number)
+      : 10000;
+  const adminToken = options.adminToken ?? crypto.randomBytes(24).toString('hex');
 
   const defaultLayout = contract.layouts.find((l: any) => l.roomId === (options.roomId ?? 'minotaur-room-a')) ?? contract.layouts[0];
   let activePackage: RoomPackageV2 = options.roomPackage
@@ -250,25 +259,69 @@ export function registerUnifiedHaunt(
     });
   }
 
+  function packageEtag(pkg: RoomPackageV2): string {
+    const hash = crypto.createHash('sha256').update(JSON.stringify(pkg)).digest('hex').slice(0, 12);
+    return `"rev-${pkg.mapRevision}-${hash}"`;
+  }
+
+  function isAuthorizedEditor(req: Request): boolean {
+    if (options.authorizeEditor?.(req) === true) return true;
+    const authHeader = req.headers.authorization;
+    const bearer = typeof authHeader === 'string' && authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    const hostHeader = req.headers['x-haunt-host-secret'];
+    const hostSecret = typeof hostHeader === 'string' ? hostHeader.trim() : '';
+    const adminHeader = req.headers['x-haunt-admin-token'];
+    const adminHeaderToken = typeof adminHeader === 'string' ? adminHeader.trim() : '';
+    const candidate = bearer || hostSecret || adminHeaderToken;
+    if (!candidate) return false;
+    if (secretMatches(candidate, adminToken)) return true;
+    const hostId: string | null = haunt.getHost();
+    if (hostId) {
+      const hostSession = sessions.get(hostId);
+      if (hostSession && secretMatches(candidate, hostSession.secret)) return true;
+    }
+    return false;
+  }
+
+  function validateBindingsAgainstGraph(pkg: RoomPackageV2): string | null {
+    const graph = haunt.engine.getGraph();
+    for (const nb of pkg.nodeBindings) {
+      const gNode = graph.get(nb.nodeId);
+      if (!gNode) return `Unknown graph nodeId: ${nb.nodeId}`;
+      if (gNode.forbidden && !nb.forbidden) {
+        return `Cannot mark forbidden graph node ${nb.nodeId} as non-forbidden`;
+      }
+    }
+    return null;
+  }
+
+  function pruneExpiredSessions(t: number = now()): void {
+    let expiredAny = false;
+    for (const [playerId, session] of Array.from(sessions.entries())) {
+      if (!session.socket && t - session.goneAt > rejoinTtlMs) {
+        sessions.delete(playerId);
+        const res = haunt.expireSeat(playerId, t);
+        if (res.expired) expiredAny = true;
+        if (res.promotedHost) {
+          io.emit('unifiedHostChanged', {
+            previousHost: playerId,
+            hostId: res.promotedHost,
+            hostResumed: res.hostResumed,
+            timestamp: t,
+          });
+        }
+      }
+    }
+    if (expiredAny) broadcastSnapshots(true);
+  }
+
   function triggerUnifiedAllStop(
     by: string,
     reason = 'all-stop',
     opts: { propagate?: boolean } = {},
   ): { ok: boolean; stopGeneration: number } {
     const t = now();
-    const st = haunt.engine._state;
-    const actorId = sessions.has(by) ? by : Array.from(sessions.keys())[0];
-    if (actorId && !st.stopped) {
-      const p = haunt.engine._state.players.get(actorId);
-      const prevConnected = p ? p.connected : false;
-      if (p && !prevConnected) haunt.setConnected(actorId, true, t);
-      haunt.dispatch(
-        actorId,
-        { type: 'allStop', commandId: `unified-stop-${++internalCmdCounter}`, stopGeneration: st.stopGeneration },
-        t,
-      );
-      if (p && !prevConnected) haunt.setConnected(actorId, false, t);
-    }
+    const res = haunt.forceAllStop(by, t);
     const stopGeneration = haunt.engine._state.stopGeneration;
     io.emit('unifiedAllStop', {
       triggeredBy: by,
@@ -280,7 +333,7 @@ export function registerUnifiedHaunt(
     if (opts.propagate !== false && options.onAllStop) {
       options.onAllStop({ triggeredBy: by, reason, stopGeneration, timestamp: t });
     }
-    return { ok: true, stopGeneration };
+    return { ok: Boolean(res?.ok), stopGeneration };
   }
 
   // Separate 2 MB JSON parser for RoomPackage v2 routes (never crammed into 4 KB frame cap).
@@ -297,7 +350,7 @@ export function registerUnifiedHaunt(
 
   app.get('/api/rooms/:roomId/package', (req: Request, res: Response) => {
     if (!matchesRoomId(req, res)) return;
-    const etag = `"rev-${activePackage.mapRevision}"`;
+    const etag = packageEtag(activePackage);
     res.setHeader('ETag', etag);
     res.setHeader('Cache-Control', 'no-cache');
     if (req.headers['if-none-match'] === etag) {
@@ -308,6 +361,10 @@ export function registerUnifiedHaunt(
   });
 
   app.put('/api/rooms/:roomId/package', roomJsonParser, (req: Request, res: Response) => {
+    if (!isAuthorizedEditor(req)) {
+      res.status(401).json({ error: 'Unauthorized: host secret or controller token required' });
+      return;
+    }
     if (!matchesRoomId(req, res)) return;
     if (haunt.getPhase() !== 'LOBBY') {
       res.status(409).json({ error: 'Cannot replace room package while match is active' });
@@ -320,10 +377,19 @@ export function registerUnifiedHaunt(
       res.status(400).json({ error: 'Invalid RoomPackage v2', detail: error?.message ?? String(error) });
       return;
     }
-    if (candidate.mapRevision < activePackage.mapRevision) {
+    if (candidate.roomId !== activePackage.roomId) {
+      res.status(400).json({ error: `roomId mismatch: expected ${activePackage.roomId}, got ${candidate.roomId}` });
+      return;
+    }
+    if (candidate.mapRevision <= activePackage.mapRevision) {
       res.status(409).json({
-        error: `Stale mapRevision ${candidate.mapRevision}; current is ${activePackage.mapRevision}`,
+        error: `Stale mapRevision ${candidate.mapRevision}; must be greater than current ${activePackage.mapRevision}`,
       });
+      return;
+    }
+    const graphError = validateBindingsAgainstGraph(candidate);
+    if (graphError) {
+      res.status(400).json({ error: graphError });
       return;
     }
     activePackage = candidate;
@@ -336,11 +402,15 @@ export function registerUnifiedHaunt(
       nodeBindingCount: activePackage.nodeBindings.length,
     };
     io.emit('roomPackageUpdated', announcement);
-    res.setHeader('ETag', `"rev-${activePackage.mapRevision}"`);
+    res.setHeader('ETag', packageEtag(activePackage));
     res.json(activePackage);
   });
 
   app.put('/api/rooms/:roomId/landmarks', roomJsonParser, (req: Request, res: Response) => {
+    if (!isAuthorizedEditor(req)) {
+      res.status(401).json({ error: 'Unauthorized: host secret or controller token required' });
+      return;
+    }
     if (!matchesRoomId(req, res)) return;
     if (haunt.getPhase() !== 'LOBBY') {
       res.status(409).json({ error: 'Cannot edit landmarks while match is active' });
@@ -355,7 +425,11 @@ export function registerUnifiedHaunt(
       res.status(400).json({ error: 'Request body must be an object' });
       return;
     }
-    if (body.expectedRevision !== undefined && body.expectedRevision !== activePackage.mapRevision) {
+    if (typeof body.expectedRevision !== 'number' || !Number.isSafeInteger(body.expectedRevision)) {
+      res.status(400).json({ error: 'expectedRevision is required and must be a safe integer' });
+      return;
+    }
+    if (body.expectedRevision !== activePackage.mapRevision) {
       res.status(409).json({ error: 'Map revision conflict; reload room package before saving' });
       return;
     }
@@ -371,6 +445,11 @@ export function registerUnifiedHaunt(
       res.status(400).json({ error: 'Invalid landmark update', detail: error?.message ?? String(error) });
       return;
     }
+    const graphError = validateBindingsAgainstGraph(next);
+    if (graphError) {
+      res.status(400).json({ error: graphError });
+      return;
+    }
     activePackage = next;
     haunt.setPositions(positionsFromPackage(activePackage));
     const announcement = {
@@ -381,32 +460,28 @@ export function registerUnifiedHaunt(
       nodeBindingCount: activePackage.nodeBindings.length,
     };
     io.emit('roomPackageUpdated', announcement);
-    res.setHeader('ETag', `"rev-${activePackage.mapRevision}"`);
+    res.setHeader('ETag', packageEtag(activePackage));
     res.json(activePackage);
   });
 
+  function joinedClientsCount(): number {
+    let count = 0;
+    for (const c of clients.values()) if (c.joined) count += 1;
+    return count;
+  }
+
   io.on('connection', (socket: Socket) => {
     let entry: SocketState | null = null;
-
-    function ensureEntry(): SocketState | null {
-      if (entry) return entry;
-      if (clients.size >= maxClients) {
-        sendError(socket, 'SERVER_FULL', 'party is full');
+    const handshakeTimer: NodeJS.Timeout = setTimeout(() => {
+      if (!entry || !entry.joined) {
+        sendError(socket, 'JOIN_TIMEOUT', 'join or rejoin timed out');
         socket.disconnect(true);
-        return null;
       }
-      clientCounter += 1;
-      entry = {
-        socket,
-        playerId: `p${clientCounter}`,
-        name: '',
-        joined: false,
-        superseded: false,
-        lastSnap: null,
-        lastPose: null,
-      };
-      clients.set(socket, entry);
-      return entry;
+    }, handshakeTimeoutMs);
+    handshakeTimer.unref();
+
+    function clearHandshakeTimer(): void {
+      clearTimeout(handshakeTimer);
     }
 
     socket.on('frame', (raw: unknown) => {
@@ -430,27 +505,24 @@ export function registerUnifiedHaunt(
         return;
       }
 
-      const st = ensureEntry();
-      if (!st) return;
-
-      if (!st.joined && parsed && parsed.type === 'rejoin') {
+      if (!entry && parsed && parsed.type === 'rejoin') {
         const rj = RejoinSchema.safeParse(parsed);
         if (!rj.success) {
+          clearHandshakeTimer();
           sendError(socket, 'REJOIN_DENIED', 'unknown, expired or wrong rejoin secret');
           socket.disconnect(true);
           return;
         }
-        const existingSession = sessions.get(rj.data.playerId);
         const t = now();
-        if (existingSession && !existingSession.socket && t - existingSession.goneAt > rejoinTtlMs) {
-          sessions.delete(rj.data.playerId);
-        }
+        pruneExpiredSessions(t);
         const live = sessions.get(rj.data.playerId);
         if (!live || !secretMatches(live.secret, rj.data.secret)) {
+          clearHandshakeTimer();
           sendError(socket, 'REJOIN_DENIED', 'unknown, expired or wrong rejoin secret');
           socket.disconnect(true);
           return;
         }
+        clearHandshakeTimer();
         const oldSocket = live.socket;
         if (oldSocket && oldSocket !== socket) {
           const oldEntry = clients.get(oldSocket);
@@ -459,17 +531,23 @@ export function registerUnifiedHaunt(
           oldSocket.disconnect(true);
         }
         live.socket = socket;
-        st.playerId = rj.data.playerId;
-        st.name = live.name;
-        st.joined = true;
-        st.lastSnap = null;
-        haunt.setConnected(st.playerId, true, t);
+        entry = {
+          socket,
+          playerId: rj.data.playerId,
+          name: live.name,
+          joined: true,
+          superseded: false,
+          lastSnap: null,
+          lastPose: null,
+        };
+        clients.set(socket, entry);
+        haunt.setConnected(entry.playerId, true, t);
         emitFrame(socket, {
           type: 'joined',
-          playerId: st.playerId,
+          playerId: entry.playerId,
           name: live.name,
           secret: live.secret,
-          isHost: haunt.getSnapshot(st.playerId).haunt.host === st.playerId,
+          isHost: haunt.getSnapshot(entry.playerId).haunt.host === entry.playerId,
           roomId: activePackage.roomId,
           mapRevision: activePackage.mapRevision,
           rejoined: true,
@@ -478,30 +556,51 @@ export function registerUnifiedHaunt(
         return;
       }
 
-      if (!st.joined) {
+      if (!entry) {
         const join = JoinSchema.safeParse(parsed);
         if (!join.success) {
+          clearHandshakeTimer();
           sendError(socket, 'BAD_JOIN', 'first frame must be join or rejoin');
+          socket.disconnect(true);
           return;
         }
-        const name = sanitizeName(join.data.name) || st.playerId;
-        const added = haunt.addPlayer({ id: st.playerId, name });
+        const t = now();
+        pruneExpiredSessions(t);
+        if (sessions.size >= maxClients || joinedClientsCount() >= maxClients) {
+          clearHandshakeTimer();
+          sendError(socket, 'SERVER_FULL', 'party is full');
+          socket.disconnect(true);
+          return;
+        }
+        clientCounter += 1;
+        const playerId = `p${clientCounter}`;
+        const name = sanitizeName(join.data.name) || playerId;
+        const added = haunt.addPlayer({ id: playerId, name });
         if (!added.ok) {
+          clearHandshakeTimer();
           sendError(socket, added.error.code, added.error.message);
           socket.disconnect(true);
           return;
         }
+        clearHandshakeTimer();
         const secret = crypto.randomBytes(24).toString('hex');
-        st.name = name;
-        st.joined = true;
-        st.lastSnap = null;
-        sessions.set(st.playerId, { playerId: st.playerId, name, secret, socket, goneAt: 0 });
+        entry = {
+          socket,
+          playerId,
+          name,
+          joined: true,
+          superseded: false,
+          lastSnap: null,
+          lastPose: null,
+        };
+        clients.set(socket, entry);
+        sessions.set(playerId, { playerId, name, secret, socket, goneAt: 0 });
         emitFrame(socket, {
           type: 'joined',
-          playerId: st.playerId,
+          playerId,
           name,
           secret,
-          isHost: haunt.getSnapshot(st.playerId).haunt.host === st.playerId,
+          isHost: haunt.getSnapshot(playerId).haunt.host === playerId,
           roomId: activePackage.roomId,
           mapRevision: activePackage.mapRevision,
         });
@@ -509,6 +608,7 @@ export function registerUnifiedHaunt(
         return;
       }
 
+      const st = entry;
       const hauntParse = HauntSchema.safeParse(parsed);
       const parsedCmd = hauntParse.success ? hauntParse : CommandSchema.safeParse(parsed);
       if (!parsedCmd.success) {
@@ -614,6 +714,7 @@ export function registerUnifiedHaunt(
     });
 
     socket.on('disconnect', () => {
+      clearHandshakeTimer();
       if (!entry) return;
       clients.delete(socket);
       if (entry.joined && !entry.superseded) {
@@ -629,13 +730,16 @@ export function registerUnifiedHaunt(
   });
 
   const tickTimer = setInterval(() => {
-    haunt.advanceTo(now());
+    const t = now();
+    pruneExpiredSessions(t);
+    haunt.advanceTo(t);
     broadcastSnapshots(false);
   }, tickMs);
   tickTimer.unref();
 
   return {
     haunt,
+    adminToken,
     getRoomPackage: () => activePackage,
     triggerUnifiedAllStop,
     close: () => {
