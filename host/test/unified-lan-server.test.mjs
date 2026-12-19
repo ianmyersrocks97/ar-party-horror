@@ -812,3 +812,126 @@ test('startup options.roomPackage validates forbidden graph bindings and desktop
 
   await guest.close();
 });
+
+test('Wave 4 W4-A: cancelRevive over Socket.IO and /api/unified/status live creature/creatures/attacks/revives telemetry', async (t) => {
+  let clock = 200000;
+  const srv = createUnifiedLanServer({
+    port: 0,
+    tickMs: 50,
+    now: () => clock,
+  });
+  t.after(() => srv.close());
+  const { port } = await srv.whenReady;
+
+  const getStatus = async () => {
+    const res = await fetch(`http://127.0.0.1:${port}/api/unified/status`, {
+      headers: { Authorization: `Bearer ${srv.unified.adminToken}` },
+    });
+    assert.equal(res.status, 200);
+    return res.json();
+  };
+
+  // Safe defaults when no players/host have joined yet (refSnap === null)
+  const emptyStatus = await getStatus();
+  assert.equal(emptyStatus.creature, null);
+  assert.deepEqual(emptyStatus.creatures, []);
+  assert.deepEqual(emptyStatus.attacks, []);
+  assert.deepEqual(emptyStatus.revives, []);
+
+  // Join host, guest, witness and advance into R1
+  const host = new SocketIoTestClient(port, 'host');
+  const guest = new SocketIoTestClient(port, 'guest');
+  const witness = new SocketIoTestClient(port, 'witness');
+  await Promise.all([host.connect(), guest.connect(), witness.connect()]);
+
+  host.sendFrame({ type: 'join', name: 'Host' });
+  const hJoin = await host.waitFrame((m) => m.type === 'joined', 'host join');
+  guest.sendFrame({ type: 'join', name: 'Guest' });
+  const gJoin = await guest.waitFrame((m) => m.type === 'joined', 'guest join');
+  witness.sendFrame({ type: 'join', name: 'Witness' });
+  await witness.waitFrame((m) => m.type === 'joined', 'witness join');
+
+  let seq = 0;
+  const send = (c, type, extra = {}, commandId = `w4-${++seq}`) =>
+    c.sendFrame({
+      type,
+      commandId,
+      stopGeneration: srv.unified.haunt.engine._state.stopGeneration,
+      ...extra,
+    });
+
+  send(host, 'begin');
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'PREP', 'PREP');
+  send(host, 'pickup', { offeringId: 'off-01' });
+  send(guest, 'pickup', { offeringId: 'off-02' });
+  send(witness, 'move', { toNodeId: 'hall-fork' });
+  await witness.waitFrame((m) => m.type === 'snapshot' && m.you.nodeId === 'hall-fork', 'witness hall-fork');
+  send(witness, 'pickup', { offeringId: 'off-03' });
+  send(host, 'start');
+  await host.waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'R1', 'R1');
+
+  // Down guest at hall and park calves at hall so a calf charge fires cleanly alongside revive
+  const cp = srv.unified.haunt.checkpoint();
+  for (const ep of cp.engine.players) ep.nodeId = 'hall';
+  const gPlayer = cp.players.find((p) => p.id === gJoin.playerId);
+  gPlayer.downed = true;
+  gPlayer.hp = 0;
+  gPlayer.downedBy = 'test';
+  cp.engine.players.find((p) => p.id === gJoin.playerId).connected = false;
+  for (const id of Object.keys(cp.cnodes)) cp.cnodes[id] = 'hall';
+  cp.nextCreatureAt = cp.vt + 100;
+  srv.unified.haunt.restore(cp);
+  for (const pid of [hJoin.playerId, gJoin.playerId, 'p3']) srv.unified.haunt.getBrain().ignorePlayer(pid);
+
+  // Advance clock 200ms so an R1 calf starts a telegraphed charge
+  clock += 200;
+  srv.unified.haunt.advanceTo(clock);
+
+  // Start revive of downed guest from host over Socket.IO
+  send(host, 'revive', { targetId: gJoin.playerId });
+  const revivingSnap = await host.waitFrame(
+    (m) => m.type === 'snapshot' && Array.isArray(m.haunt.revives) && m.haunt.revives.length === 1,
+    'revive active snapshot',
+  );
+  assert.equal(revivingSnap.haunt.revives[0].reviverId, hJoin.playerId);
+  assert.equal(revivingSnap.haunt.revives[0].targetId, gJoin.playerId);
+  assert.ok(revivingSnap.haunt.revives[0].remainingMs > 0);
+
+  // GET /api/unified/status exposes live creature, creatures, attacks, revives
+  const liveStatus = await getStatus();
+  assert.ok(liveStatus.creature && typeof liveStatus.creature.nodeId === 'string');
+  assert.equal(typeof liveStatus.creature.state, 'string');
+  assert.equal(typeof liveStatus.creature.frozen, 'boolean');
+  assert.ok(Array.isArray(liveStatus.creatures) && liveStatus.creatures.length > 0);
+  assert.ok(Array.isArray(liveStatus.attacks) && liveStatus.attacks.length > 0);
+  assert.equal(liveStatus.revives.length, 1);
+  assert.equal(liveStatus.revives[0].reviverId, hJoin.playerId);
+  assert.equal(liveStatus.revives[0].targetId, gJoin.playerId);
+
+  // Cancel revive over Socket.IO before 3s
+  clock += 1000;
+  send(host, 'cancelRevive', {}, 'cancel-revive-idemp-1');
+  await host.waitFrame(
+    (m) => m.type === 'snapshot' && Array.isArray(m.haunt.revives) && m.haunt.revives.length === 0,
+    'revive cancelled snapshot',
+  );
+
+  // Idempotent replay of cancelRevive emits command-replayed
+  send(host, 'cancelRevive', {}, 'cancel-revive-idemp-1');
+  const replayed = await host.waitFrame((m) => m.type === 'command-replayed' && m.commandId === 'cancel-revive-idemp-1', 'cancelRevive replayed');
+  assert.equal(replayed.commandId, 'cancel-revive-idemp-1');
+
+  // Fresh cancelRevive with none active emits NO_ACTIVE_REVIVE
+  send(host, 'cancelRevive', {}, 'cancel-revive-none');
+  const noActiveErr = await host.waitFrame((m) => m.type === 'error' && m.code === 'NO_ACTIVE_REVIVE', 'NO_ACTIVE_REVIVE');
+  assert.equal(noActiveErr.code, 'NO_ACTIVE_REVIVE');
+
+  // Advance past 3s: guest remains downed and status.revives is empty
+  clock += 3500;
+  srv.unified.haunt.advanceTo(clock);
+  const afterStatus = await getStatus();
+  assert.deepEqual(afterStatus.revives, []);
+  assert.equal(afterStatus.players.find((p) => p.id === gJoin.playerId)?.downed, true);
+
+  await Promise.all([host.close(), guest.close(), witness.close()]);
+});

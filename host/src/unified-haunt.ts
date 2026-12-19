@@ -62,6 +62,7 @@ const HauntSchema = z.discriminatedUnion('type', [
   z.object({ type: lit('hitMinotaur'), commandId, stopGeneration: stopGenerationSchema, amount: z.number().int().min(1).max(200) }).strict(),
   z.object({ type: lit('strike'), commandId, stopGeneration: stopGenerationSchema, targetId: z.string().min(1).max(64) }).strict(),
   z.object({ type: lit('revive'), commandId, stopGeneration: stopGenerationSchema, targetId: z.string().min(1).max(64) }).strict(),
+  z.object({ type: lit('cancelRevive'), commandId, stopGeneration: stopGenerationSchema }).strict(),
   z.object({ type: lit('trackingState'), commandId, stopGeneration: stopGenerationSchema, state: z.enum(['tracking', 'limited', 'lost']) }).strict(),
 ]);
 
@@ -111,6 +112,7 @@ export interface UnifiedHauntOptions {
   tickMs?: number;
   rejoinTtlMs?: number;
   trackingImmunityDelayMs?: number;
+  r3SupportCreatures?: boolean;
   poseBroadcastIntervalMs?: number;
   dedupeSnapshots?: boolean;
   maxClients?: number;
@@ -192,6 +194,7 @@ export function registerUnifiedHaunt(
     startAt: now(),
     positions: positionsFromPackage(activePackage),
     ...(options.trackingImmunityDelayMs !== undefined ? { trackingImmunityDelayMs: options.trackingImmunityDelayMs } : {}),
+    ...(options.r3SupportCreatures !== undefined ? { r3SupportCreatures: options.r3SupportCreatures } : {}),
   });
 
   // Partial non-forbidden bindings are permitted (e.g., compact rooms with fewer detected landmarks);
@@ -542,6 +545,16 @@ export function registerUnifiedHaunt(
           remaining: Number(refSnap.haunt.tributesRemaining ?? 10),
         }
       : { delivered: 0, target: 10, remaining: 10 };
+    const creature = refSnap?.creature
+      ? {
+          nodeId: refSnap.creature.nodeId ?? null,
+          state: refSnap.creature.state ?? null,
+          frozen: Boolean(refSnap.creature.frozen),
+        }
+      : null;
+    const creatures = Array.isArray(refSnap?.haunt?.creatures) ? refSnap.haunt.creatures : [];
+    const attacks = Array.isArray(refSnap?.haunt?.attacks) ? refSnap.haunt.attacks : [];
+    const revives = Array.isArray(refSnap?.haunt?.revives) ? refSnap.haunt.revives : [];
     res.json({
       roomId: activePackage.roomId,
       frameId: activePackage.frameId,
@@ -549,6 +562,10 @@ export function registerUnifiedHaunt(
       phase,
       round,
       tributes,
+      creature,
+      creatures,
+      attacks,
+      revives,
       hostId,
       hostPaused: Boolean(haunt.isHostPaused()),
       stopped: phase === 'STOPPED',

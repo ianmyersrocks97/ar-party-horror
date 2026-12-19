@@ -50,9 +50,9 @@ const PLAY = ['R1', 'R2', 'R3'];
 const MOVING = ['PREP', 'R1', 'BREATHER_1', 'R2', 'BREATHER_2', 'R3'];
 const TERMINAL = ['COMPLETE', 'FAILED', 'STOPPED'];
 const VALID_TRACKING_STATES = new Set(['tracking', 'limited', 'lost']);
-const TRACKING_ALLOWED_CMDS = new Set(['allStop', 'cancel', 'trackingState', 'resume']);
-const HOST_PAUSED_ALLOWED_CMDS = new Set(['allStop', 'cancel', 'trackingState']);
-const HAUNT_CMDS = new Set(['begin', 'start', 'pickThread', 'layThread', 'strike', 'sidestep', 'hitMinotaur', 'revive', 'resume', 'trackingState']);
+const TRACKING_ALLOWED_CMDS = new Set(['allStop', 'cancel', 'cancelRevive', 'trackingState', 'resume']);
+const HOST_PAUSED_ALLOWED_CMDS = new Set(['allStop', 'cancel', 'cancelRevive', 'trackingState']);
+const HAUNT_CMDS = new Set(['begin', 'start', 'pickThread', 'layThread', 'strike', 'sidestep', 'hitMinotaur', 'revive', 'cancelRevive', 'resume', 'trackingState']);
 
 // Attack consumers + strike boundary. One object so Ian can tune it in one place.
 // Tags: LOCKED = user lock, DRAFT = source number not locked, OPEN = no source number.
@@ -69,6 +69,8 @@ const ATTACK_CONFIG = {
   STRIKE_RANGE_HOPS: 1,            // OPEN: strike and creature charge reach, in graph hops
   MINOTAUR_LANE_HOPS: 1,           // OPEN: longest straight lane (graph hops from his node) a Minotaur charge may target
   CHARGE_SERIES_COOLDOWN_MS: 12000, // OPEN: R3 pause between charge series
+  R3_SUPPORT_HEALTH: 20,           // LOCKED: smallCreatureHealth 20 (tunable with R3 support balance)
+  R3_SUPPORT_DAMAGE: 10,           // LOCKED: smallCreatureDamage 10 (tunable with R3 support balance)
 };
 const CFG = ATTACK_CONFIG;
 
@@ -94,8 +96,10 @@ function createHaunt(options = {}) {
       ? opts.trackingImmunityDelayMs
       : TRACKING_IMMUNITY_DELAY_MS;
     const pauseOnHostDisconnect = opts.pauseOnHostDisconnect !== false;
+    const r3SupportCreatures = opts.r3SupportCreatures === true;
     const savedOpts = { roomId: opts.roomId, seed, startAt };
     if (opts.positions && typeof opts.positions === 'object') savedOpts.positions = clone(opts.positions);
+    if (r3SupportCreatures) savedOpts.r3SupportCreatures = true;
     const positions = opts.positions && typeof opts.positions === 'object'
       ? Object.assign(brainLib.positionsFromLayout(layout), clone(opts.positions))
       : brainLib.positionsFromLayout(layout);
@@ -107,6 +111,7 @@ function createHaunt(options = {}) {
       thread: { nodeId: THREAD_NODE, carriedBy: null, laid: false, channel: null },
       fell: null, fells: 0, hitWindow: [], revives: [], breatherElapsed: 0, wavePassAt: null,
       stopped: false, hostPaused: false, pauseOnHostDisconnect, trackingImmunityDelayMs,
+      r3SupportCreatures, r3Creatures: [],
       log: [], engSeq: 0, cmdN: 0, cur: null, savedBrain: null, eng: null, rep: null,
       attacks: [], atkN: 0, cnodes: {}, nextCreatureAt: 0, chargeReadyAt: 0, strikeAt: {}, seen: new Map(),
     };
@@ -245,7 +250,27 @@ function createHaunt(options = {}) {
       ensureWaves(S.tr, R2_WAVES);
       placeCreatures(S.tr);
       S.wavePassAt = S.vt + WAVE_PASS_AFTER_MS;
+    } else if (S.camp.phase === 'R3' && S.r3SupportCreatures) {
+      spawnR3SupportCreatures();
     }
+  }
+  function nextRand() {
+    if (S.tr) return TR.nextRandom(S.tr);
+    if (S.camp) return CAMP.nextRandom(S.camp);
+    return 0;
+  }
+  function spawnR3SupportCreatures() {
+    const count = Math.max(2, S.players.size);
+    const pad = (v, w) => String(v).padStart(w, '0');
+    const ids = Array.from(S.eng.getGraph().values()).filter((n) => !n.forbidden).map((n) => n.id);
+    S.r3Creatures = [];
+    for (let i = 0; i < count; i += 1) {
+      const id = `R3-support-${pad(i + 1, 3)}`;
+      S.r3Creatures.push({ id, kind: 'labyrinth-support', health: CFG.R3_SUPPORT_HEALTH, damage: CFG.R3_SUPPORT_DAMAGE, status: 'READY' });
+      S.cnodes[id] = ids[Math.floor(nextRand() * ids.length)];
+    }
+    S.nextCreatureAt = S.vt + CFG.CALF_CHARGE_EVERY_MS;
+    log('r3-support-spawned', { count, creatureIds: S.r3Creatures.map((c) => c.id) });
   }
   // ponytail: TR sizes waves from player count (3 players -> 2 waves); pad to R2_WAVES so the default "3 waves" holds.
   function ensureWaves(tr, n) {
@@ -321,7 +346,7 @@ function createHaunt(options = {}) {
   // ------------------------------------------------------------ attack consumers (calves, creatures, Minotaur charge)
   // Every attack is a telegraphed charge the target must sidestep. Classification TOO_EARLY / LAST_MOMENT /
   // TOO_LATE feeds TR.resolveCalfSidestep for calves; creatures and the Minotaur reuse the same classification.
-  const creatureOf = (id) => S.tr && S.tr.creatures.find((c) => c.id === id);
+  const creatureOf = (id) => (S.r3Creatures && S.r3Creatures.find((c) => c.id === id)) || (S.tr && S.tr.creatures.find((c) => c.id === id)) || null;
   const upPlayers = () => playersSorted().filter((p) => p.connected && !p.downed);
   const curGen = () => S.eng._state.stopGeneration;
   function placeCreatures(tr) { // seeded node for every creature (TR has no positions)
@@ -329,7 +354,10 @@ function createHaunt(options = {}) {
     for (const c of tr.creatures) if (!S.cnodes[c.id]) S.cnodes[c.id] = ids[Math.floor(TR.nextRandom(tr) * ids.length)];
     S.nextCreatureAt = S.vt + CFG.CALF_CHARGE_EVERY_MS;
   }
-  function strikePool() { // R1: every calf; R2: the current wave only
+  function strikePool() { // R1: every calf; R2: the current wave only; R3: spawned support creatures when enabled
+    const ph = phase();
+    const activePhase = S.stopped && S.preStopCamp ? S.preStopCamp.phase : ph;
+    if (activePhase === 'R3') return S.r3SupportCreatures ? S.r3Creatures.map((c) => c.id) : [];
     if (!S.tr || S.tr.status !== 'ACTIVE') return [];
     if (S.tr.round === 1) return S.tr.creatures.map((c) => c.id);
     const w = S.tr.waves[S.tr.currentWaveIndex];
@@ -403,16 +431,20 @@ function createHaunt(options = {}) {
       else if (a.kind === 'minotaur' && minotaurBusy()) dropAttack(a, 'minotaur-interrupted');
       else if (S.vt >= a.hitAt) resolveAttack(a, 'TOO_LATE');
     }
-    if ((ph === 'R1' || ph === 'R2') && S.tr && S.tr.status === 'ACTIVE' && S.vt >= S.nextCreatureAt) {
+    const canCreatureCharge =
+      ((ph === 'R1' || ph === 'R2') && S.tr && S.tr.status === 'ACTIVE') ||
+      (ph === 'R3' && S.r3SupportCreatures && S.r3Creatures.length > 0);
+    if (canCreatureCharge && S.vt >= S.nextCreatureAt) {
       S.nextCreatureAt = S.vt + CFG.CALF_CHARGE_EVERY_MS;
       const busy = new Set(S.attacks.map((a) => a.creatureId));
       const reach = (c) => upPlayers().filter((p) => hops(nodeOf(p.id), S.cnodes[c.id]) <= CFG.STRIKE_RANGE_HOPS);
-      const pool = strikePool().map(creatureOf).filter((c) => c.status !== 'DEAD' && !busy.has(c.id) &&
-        (S.tr.round === 2 || (TR.calfCanAttack(S.tr, c.id, S.vt) && ['READY', 'TURNED'].includes(c.status))) && reach(c).length);
+      const isR1 = ph === 'R1';
+      const pool = strikePool().map(creatureOf).filter((c) => c && c.status !== 'DEAD' && !busy.has(c.id) &&
+        (!isR1 || (TR.calfCanAttack(S.tr, c.id, S.vt) && ['READY', 'TURNED'].includes(c.status))) && reach(c).length);
       if (pool.length) {
-        const c = pool[Math.floor(TR.nextRandom(S.tr) * pool.length)];
+        const c = pool[Math.floor(nextRand() * pool.length)];
         const targets = reach(c);
-        beginAttack({ kind: S.tr.round === 1 ? 'calf' : 'creature', creatureId: c.id, targetId: targets[Math.floor(TR.nextRandom(S.tr) * targets.length)].id });
+        beginAttack({ kind: isR1 ? 'calf' : 'creature', creatureId: c.id, targetId: targets[Math.floor(nextRand() * targets.length)].id });
       }
     }
     if (ph === 'R3' && S.tr && S.vt >= S.chargeReadyAt && brainState() === 'Chase' && !S.attacks.some((a) => a.kind === 'minotaur')) {
@@ -631,7 +663,9 @@ function createHaunt(options = {}) {
       }
       case 'strike': { // semantic boundary: the phone (or a debug adapter) names a target, the server decides
         const d = needUp(); if (d) return d;
-        if ((ph !== 'R1' && ph !== 'R2') || !S.tr || S.tr.status !== 'ACTIVE') return fail('WRONG_PHASE', 'nothing to strike right now');
+        const r3Allowed = ph === 'R3' && S.r3SupportCreatures;
+        const r12Allowed = (ph === 'R1' || ph === 'R2') && S.tr && S.tr.status === 'ACTIVE';
+        if (!r12Allowed && !r3Allowed) return fail('WRONG_PHASE', 'nothing to strike right now');
         if (typeof cmd.targetId !== 'string' || !cmd.targetId) return fail('INVALID_COMMAND', 'targetId required');
         if (!strikePool().includes(cmd.targetId)) return fail('NOT_IN_WAVE', 'that target is not in the current wave');
         const c = creatureOf(cmd.targetId);
@@ -639,7 +673,12 @@ function createHaunt(options = {}) {
         if (hops(nodeOf(pid), S.cnodes[c.id]) > CFG.STRIKE_RANGE_HOPS) return fail('OUT_OF_RANGE', 'too far from the target');
         if (S.vt - (S.strikeAt[pid] === undefined ? -Infinity : S.strikeAt[pid]) < CFG.STRIKE_COOLDOWN_MS) return fail('COOLDOWN', 'strike is cooling down');
         S.strikeAt[pid] = S.vt;
-        TR.damageCreature(S.tr, c.id, CFG.STRIKE_DAMAGE, S.vt);
+        if (ph === 'R3') {
+          c.health = Math.max(0, c.health - CFG.STRIKE_DAMAGE);
+          if (c.health === 0) c.status = 'DEAD';
+        } else {
+          TR.damageCreature(S.tr, c.id, CFG.STRIKE_DAMAGE, S.vt);
+        }
         log('creature-struck', { playerId: pid, targetId: c.id, damage: CFG.STRIKE_DAMAGE, remainingHealth: c.health });
         if (c.status === 'DEAD') for (const a of S.attacks.filter((x) => x.creatureId === c.id)) dropAttack(a, 'creature-dead');
         return ok();
@@ -686,6 +725,13 @@ function createHaunt(options = {}) {
         if (S.revives.some((r) => r.targetId === target.id)) return fail('ALREADY_REVIVING', 'already being revived');
         S.revives.push({ reviverId: pid, targetId: target.id, startedAt: S.vt, completeAt: S.vt + REVIVE_MS });
         return ok({ completeAt: S.vt + REVIVE_MS });
+      }
+      case 'cancelRevive': {
+        const idx = S.revives.findIndex((r) => r.reviverId === pid);
+        if (idx === -1) return fail('NO_ACTIVE_REVIVE', 'no active revive to cancel');
+        const [removed] = S.revives.splice(idx, 1);
+        log('revive-cancelled', { reviverId: pid, targetId: removed.targetId, reason: 'cancelled-by-player' });
+        return ok({ cancelled: true, targetId: removed.targetId });
       }
       default: return fail('UNKNOWN_COMMAND', `unknown command type ${String(cmd.type)}`);
     }
@@ -825,6 +871,7 @@ function createHaunt(options = {}) {
       S.preStopCamp = S.camp;
       S.camp = CAMP.allStop(S.camp, campActor, S.real);
     }
+    for (const r of S.revives) log('revive-cancelled', { reviverId: r.reviverId, targetId: r.targetId, reason: 'all-stop' });
     S.thread.channel = null; S.revives = [];
     cancelAttacks('all-stop');
     log('all-stop', { by: pid });
@@ -920,8 +967,9 @@ function createHaunt(options = {}) {
       wave: S.tr && S.tr.round === 2 ? { index: Math.min(S.tr.currentWaveIndex + 1, S.tr.waves.length), total: S.tr.waves.length } : null,
       prep: { found: S.found.length, need: PREP_FOUND_MIN },
       host: S.host,
-      attacks: S.attacks.map((a) => ({ id: a.id, kind: a.kind, targetId: a.targetId, hitInMs: Math.max(0, a.hitAt - S.vt) })),
+      attacks: S.attacks.map((a) => ({ id: a.id, kind: a.kind, creatureId: a.creatureId || null, targetId: a.targetId, hitInMs: Math.max(0, a.hitAt - S.vt) })),
       creatures: strikePool().map((id) => ({ id, nodeId: S.cnodes[id], health: creatureOf(id).health, alive: creatureOf(id).status !== 'DEAD' })),
+      revives: S.revives.map((r) => ({ reviverId: r.reviverId, targetId: r.targetId, remainingMs: Math.max(0, r.completeAt - S.vt) })),
     };
     snap.haunt.strikeTargets = me && !me.downed && PLAY.includes(ph) ? snap.haunt.creatures.filter((c) => c.alive && hops(nodeOf(pid), c.nodeId) <= CFG.STRIKE_RANGE_HOPS).map((c) => c.id) : [];
     return snap;
@@ -936,7 +984,9 @@ function createHaunt(options = {}) {
       falseIds: S.falseIds, found: S.found, delivered: S.delivered, falseLays: S.falseLays, thread: S.thread,
       fell: S.fell, fells: S.fells, hitWindow: S.hitWindow, revives: S.revives, breatherElapsed: S.breatherElapsed,
       wavePassAt: S.wavePassAt, stopped: S.stopped, hostPaused: S.hostPaused,
-      trackingImmunityDelayMs: S.trackingImmunityDelayMs, log: S.log, cmdN: S.cmdN,
+      trackingImmunityDelayMs: S.trackingImmunityDelayMs,
+      r3SupportCreatures: S.r3SupportCreatures, r3Creatures: S.r3Creatures,
+      log: S.log, cmdN: S.cmdN,
       attacks: S.attacks, atkN: S.atkN, cnodes: S.cnodes, nextCreatureAt: S.nextCreatureAt, chargeReadyAt: S.chargeReadyAt, strikeAt: S.strikeAt, seen: Array.from(S.seen),
       brain: S.cur.toJSON(), savedBrain: S.savedBrain,
       engine: {
@@ -965,6 +1015,8 @@ function createHaunt(options = {}) {
     if (Number.isFinite(c.trackingImmunityDelayMs) && c.trackingImmunityDelayMs >= 0) {
       S.trackingImmunityDelayMs = c.trackingImmunityDelayMs;
     }
+    S.r3SupportCreatures = Boolean(c.r3SupportCreatures || (c.opts && c.opts.r3SupportCreatures));
+    S.r3Creatures = Array.isArray(c.r3Creatures) ? c.r3Creatures : [];
     S.seen = new Map(c.seen || []);
     // brain continuity from toJSON; engine state overlaid (the engine has no serializer of its own)
     S.eng.advanceTo(S.vt);
