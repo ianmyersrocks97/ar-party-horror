@@ -177,6 +177,35 @@
       "verificationState": "CPU_STATIC_VERIFIED_CLAUDE_OPUS_RECHECK_PASS_UNITY_HUB_LICENSE_GATED"
     }
   },
+  "wave7Baseline20261219": {
+    "date": "2026-12-19",
+    "trackA": {
+      "workspace": "C:/AR-Party-Horror",
+      "branch": "track-a/unified-lan-v2",
+      "wave7Commits": [
+        {
+          "commit": "7f339d5",
+          "scope": "3-haunt host engine selector (minotaur|dracula|queen), Queen strict Zod commands, Queen status telemetry & P2-4 tracking-lost solo-struggle polish (Claude Opus PASS)"
+        },
+        {
+          "commit": "e1ce6a4",
+          "scope": "Desktop Operator Console v5 3-haunt LOBBY switcher, Queen Vent/Door Seal 2D SVG map overlay, Q boss glyph & WEBBED player badge (Claude Opus PASS)"
+        },
+        {
+          "commit": "ee7863a",
+          "scope": "Fourth full multi-round authoritative haunt H10-01 Talos Defuse (talos-haunt.js + 15/15 tests, Claude Opus PASS)"
+        }
+      ],
+      "verificationState": "CPU_VERIFIED_WAVE7_CLAUDE_OPUS_PASS"
+    },
+    "trackB": {
+      "workspace": "C:/haunt-work/native-urp",
+      "branch": "native/urp-markerless-v2",
+      "headCommit": "1d3f56c",
+      "scope": "3-haunt MinotaurClient Queen commands + cancelThaw allowlist, BreatherShopController Queen y:0.44..0.86 anchor, QueenVentSealArPresenter (y:0.33..0.42 HUD, 5s dual-anchor hold + HoldAck, Webbed/Thaw/CutWeb, transparent Vent/Door rings, 16-slot Brood recycling), HauntP3Bootstrap wiring, and QueenVentSealArTests",
+      "verificationState": "CPU_STATIC_VERIFIED_CLAUDE_OPUS_PASS_UNITY_HUB_LICENSE_GATED"
+    }
+  },
   "objectiveStatus": "IN_PROGRESS",
   "scheduler": {
     "provider": "T3 application scheduler",
@@ -221,7 +250,7 @@
     "Other historical source blockers require per-ID fresh reconciliation; see historicalSourceBlockers20261122. No blanket all-remaining-blocked claim."
   ],
   "safety": "Preserve unrelated dirty host/phone/mapper/reconstruction files. No git add -A. Reconcile lease owner/task identity before recovery; do not cancel productive workers or unknown processes. Stop this scheduler when no independent eligible work remains and every remaining ID has a precise escalated blocker.",
-  "updatedAt": "2026-12-19T08:08:00Z",
+  "updatedAt": "2026-12-19T08:25:00Z",
   "queue": {
     "schema": "haunt-promotion/2",
     "migrationBackup": "ops/haunt-build/queue-before-v2-20261122T012753Z.sqlite3",
