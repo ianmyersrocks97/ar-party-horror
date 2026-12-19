@@ -2,9 +2,76 @@
 // Secrets: controller token is read via getToken() per request and sent only in Authorization headers;
 // the host secret lives in a password input, is sent only in X-Haunt-Host-Secret on resume, and is always cleared.
 const SAFE_ROOM_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/;
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const MAP_WIDTH = 420;
+const MAP_HEIGHT = 260;
+const MAP_PAD = 24;
 
 function isSafeRoomId(id) {
   return typeof id === 'string' && SAFE_ROOM_ID_RE.test(id);
+}
+
+function finiteOr(value, fallback) {
+  return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+}
+
+function clampFinite(value, min, max, fallback) {
+  const n = finiteOr(value, fallback);
+  return Math.min(max, Math.max(min, n));
+}
+
+function fmtNum(value, fallback = 0) {
+  const n = finiteOr(value, fallback);
+  return String(Number(n.toFixed(2)));
+}
+
+function extractXZ(pos) {
+  if (!Array.isArray(pos) || pos.length < 3) return null;
+  const x = pos[0];
+  const z = pos[2];
+  if (typeof x !== 'number' || typeof z !== 'number' || !Number.isFinite(x) || !Number.isFinite(z)) {
+    return null;
+  }
+  return [x, z];
+}
+
+function buildProjector(points) {
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  for (const [x, z] of points) {
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (z < minZ) minZ = z;
+    if (z > maxZ) maxZ = z;
+  }
+  if (!Number.isFinite(minX) || !Number.isFinite(minZ)) {
+    return {
+      scale: 24,
+      project: () => [MAP_WIDTH / 2, MAP_HEIGHT / 2],
+    };
+  }
+  const rawSpanX = maxX - minX;
+  const rawSpanZ = maxZ - minZ;
+  const usableW = MAP_WIDTH - MAP_PAD * 2;
+  const usableH = MAP_HEIGHT - MAP_PAD * 2;
+  const spanX = rawSpanX > 1e-4 ? rawSpanX : Math.max(rawSpanZ, 2);
+  const spanZ = rawSpanZ > 1e-4 ? rawSpanZ : Math.max(rawSpanX, 2);
+  const scale = finiteOr(Math.min(usableW / spanX, usableH / spanZ), 24);
+  const midX = (minX + maxX) / 2;
+  const midZ = (minZ + maxZ) / 2;
+  return {
+    scale,
+    project(x, z) {
+      const px = MAP_WIDTH / 2 + (x - midX) * scale;
+      const py = MAP_HEIGHT / 2 + (z - midZ) * scale;
+      return [
+        clampFinite(px, MAP_PAD * 0.5, MAP_WIDTH - MAP_PAD * 0.5, MAP_WIDTH / 2),
+        clampFinite(py, MAP_PAD * 0.5, MAP_HEIGHT - MAP_PAD * 0.5, MAP_HEIGHT / 2),
+      ];
+    },
+  };
 }
 
 export function mountUnifiedPanel(
@@ -20,12 +87,28 @@ export function mountUnifiedPanel(
     return n;
   };
   const badge = (text, kind) => el('span', text, 'ub ub-' + kind);
+  const hasSvgNs = typeof documentRef.createElementNS === 'function';
+  const svgEl = (tag, attrs, text) => {
+    const n = hasSvgNs ? documentRef.createElementNS(SVG_NS, tag) : documentRef.createElement(tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v !== undefined && v !== null) n.setAttribute(k, String(v));
+      }
+    }
+    if (text !== undefined) n.textContent = String(text);
+    return n;
+  };
   const inputStyle = 'padding:8px 12px;background:#222;border:1px solid #444;border-radius:4px;color:#eee;';
 
   let latest = null;
   let lastGoodAt = null;
   let loadedPackage = null;
   let loadedEtag = null;
+  let cachedPkg = null;
+  let cachedPkgKey = null;
+  let inFlightPkgKey = null;
+  let inFlightPkgPromise = null;
+  let pkgFetchSeq = 0;
   let timer = null;
   let disposed = false;
   let refreshSeq = 0;
@@ -38,6 +121,26 @@ export function mountUnifiedPanel(
   summary.dataset.unifiedSummary = '';
   const playersBox = el('div');
   playersBox.dataset.unifiedPlayers = '';
+
+  // Live 2D SVG floorplan & telemetry overlay
+  const mapWrap = el('div', undefined, 'ub-map-wrap');
+  mapWrap.dataset.unifiedMap = '';
+  const mapSvg = svgEl('svg', {
+    'data-role': 'unified-map-svg',
+    viewBox: '0 0 ' + fmtNum(MAP_WIDTH) + ' ' + fmtNum(MAP_HEIGHT),
+    width: fmtNum(MAP_WIDTH),
+    height: fmtNum(MAP_HEIGHT),
+    role: 'img',
+    'aria-label': 'Live 2D room floorplan and telemetry overlay',
+  });
+  if (mapSvg.style) {
+    mapSvg.style.cssText = 'display:block;width:100%;max-width:460px;height:auto;border-radius:6px;background:#0f172a;';
+  }
+  const mapLegend = el('div', '', 'ub-map-legend');
+  mapLegend.setAttribute('data-role', 'unified-map-legend');
+  mapLegend.dataset.unifiedMapLegend = '';
+  mapWrap.appendChild(mapSvg);
+  mapWrap.appendChild(mapLegend);
   const msg = el('div', '', 'status info');
   msg.dataset.unifiedMessage = '';
   msg.hidden = true;
@@ -96,13 +199,15 @@ export function mountUnifiedPanel(
   };
   const style = el(
     'style',
-    '.ub{display:inline-block;padding:2px 8px;margin:0 6px 4px 0;border-radius:10px;font-size:12px;background:#333}.ub-bad{background:#7f1d1d}.ub-ok{background:#064e3b}.ub-warn{background:#78350f}',
+    '.ub{display:inline-block;padding:2px 8px;margin:0 6px 4px 0;border-radius:10px;font-size:12px;background:#333}.ub-bad{background:#7f1d1d}.ub-ok{background:#064e3b}.ub-warn{background:#78350f}.ub-map-wrap{margin:8px 0 10px 0}.ub-map-legend{margin-top:6px;font-size:11px;color:#cbd5e1;line-height:1.45}.ub-map-key{display:inline-flex;align-items:center;gap:4px;margin-right:10px}.ub-dot{display:inline-block;width:8px;height:8px;border-radius:50%}@keyframes ubPulse{0%,100%{opacity:1}50%{opacity:.3}}.ub-pulse{animation:ubPulse 1.2s ease-in-out infinite}',
   );
   container.replaceChildren(
     style,
     banner,
     summary,
     playersBox,
+    el('h3', 'Live Floorplan & Telemetry'),
+    mapWrap,
     msg,
     row(stopBtn),
     row(secret, resumeBtn),
@@ -162,6 +267,510 @@ export function mountUnifiedPanel(
     copyPkgBtn.disabled = !loadedPackage;
   }
 
+  function legendKey(label, color) {
+    const wrap = el('span', undefined, 'ub-map-key');
+    const dot = el('span', '', 'ub-dot');
+    if (dot.style) dot.style.cssText = 'background:' + color + ';';
+    wrap.appendChild(dot);
+    wrap.appendChild(el('span', label));
+    return wrap;
+  }
+
+  function renderMap() {
+    const kids = [
+      svgEl('rect', {
+        x: '0',
+        y: '0',
+        width: fmtNum(MAP_WIDTH),
+        height: fmtNum(MAP_HEIGHT),
+        rx: '6',
+        fill: '#0f172a',
+        stroke: '#334155',
+        'stroke-width': '1',
+      }),
+    ];
+
+    const gridLayer = svgEl('g', { stroke: '#1e293b', 'stroke-width': '1', 'data-role': 'map-grid' });
+    for (let gx = 60; gx < MAP_WIDTH; gx += 60) {
+      gridLayer.appendChild(
+        svgEl('line', { x1: fmtNum(gx), y1: '0', x2: fmtNum(gx), y2: fmtNum(MAP_HEIGHT) }),
+      );
+    }
+    for (let gy = 52; gy < MAP_HEIGHT; gy += 52) {
+      gridLayer.appendChild(
+        svgEl('line', { x1: '0', y1: fmtNum(gy), x2: fmtNum(MAP_WIDTH), y2: fmtNum(gy) }),
+      );
+    }
+    kids.push(gridLayer);
+
+    const rawBindings = cachedPkg && Array.isArray(cachedPkg.nodeBindings) ? cachedPkg.nodeBindings : [];
+    const rawLandmarks = cachedPkg && Array.isArray(cachedPkg.landmarks) ? cachedPkg.landmarks : [];
+    const validBindings = [];
+    const validLandmarks = [];
+    const allPoints = [];
+
+    for (const nb of rawBindings) {
+      if (!nb || typeof nb.nodeId !== 'string' || !nb.nodeId) continue;
+      const xz = extractXZ(nb.position);
+      if (!xz) continue;
+      validBindings.push({ nb, xz });
+      allPoints.push(xz);
+    }
+    for (const lm of rawLandmarks) {
+      if (!lm || typeof lm.id !== 'string' || !lm.id) continue;
+      const xz = extractXZ(lm.position);
+      if (!xz) continue;
+      validLandmarks.push({ lm, xz });
+      allPoints.push(xz);
+    }
+
+    if (allPoints.length === 0) {
+      const placeholder = !latest
+        ? 'Start a desktop room session to view live 2D floorplan'
+        : !cachedPkg
+          ? 'Loading room floorplan (mapRevision ' + String(latest.mapRevision ?? '—') + ')...'
+          : 'No positioned nodes or landmarks in room package';
+      kids.push(
+        svgEl(
+          'text',
+          {
+            x: fmtNum(MAP_WIDTH / 2),
+            y: fmtNum(MAP_HEIGHT / 2),
+            fill: '#94a3b8',
+            'font-size': '12',
+            'text-anchor': 'middle',
+            'data-role': 'map-placeholder',
+          },
+          placeholder,
+        ),
+      );
+      mapSvg.replaceChildren(...kids);
+      mapLegend.replaceChildren(el('div', placeholder));
+      return;
+    }
+
+    const { project, scale } = buildProjector(allPoints);
+    const nodePosMap = new Map();
+    const forbiddenLayer = svgEl('g', { 'data-layer': 'forbidden' });
+    const playableLayer = svgEl('g', { 'data-layer': 'playable' });
+    const landmarkLayer = svgEl('g', { 'data-layer': 'landmarks' });
+    const attackLayer = svgEl('g', { 'data-layer': 'attacks' });
+    const creatureLayer = svgEl('g', { 'data-layer': 'creatures' });
+    const minotaurLayer = svgEl('g', { 'data-layer': 'minotaur' });
+    const playerLayer = svgEl('g', { 'data-layer': 'players' });
+
+    let forbiddenCount = 0;
+    let playableCount = 0;
+
+    for (const { nb, xz } of validBindings) {
+      const [px, py] = project(xz[0], xz[1]);
+      nodePosMap.set(nb.nodeId, { x: px, y: py, nb });
+      if (nb.forbidden) {
+        forbiddenCount += 1;
+        const rMeters = finiteOr(nb.enterRadiusMeters, finiteOr(nb.radius, 1.0));
+        const rPx = clampFinite(rMeters * scale, 10, 56, 18);
+        forbiddenLayer.appendChild(
+          svgEl('circle', {
+            cx: fmtNum(px),
+            cy: fmtNum(py),
+            r: fmtNum(rPx),
+            fill: 'rgba(239,68,68,0.14)',
+            stroke: '#ef4444',
+            'stroke-width': '1.5',
+            'stroke-dasharray': '4 3',
+            'data-node-kind': 'forbidden',
+            'data-node-id': nb.nodeId,
+          }),
+        );
+        forbiddenLayer.appendChild(
+          svgEl(
+            'text',
+            {
+              x: fmtNum(px),
+              y: fmtNum(py + 3),
+              fill: '#fca5a5',
+              'font-size': '9',
+              'text-anchor': 'middle',
+              'data-node-label': nb.nodeId,
+            },
+            nb.nodeId,
+          ),
+        );
+      } else {
+        playableCount += 1;
+        playableLayer.appendChild(
+          svgEl('circle', {
+            cx: fmtNum(px),
+            cy: fmtNum(py),
+            r: '7',
+            fill: '#1e3a5f',
+            stroke: '#60a5fa',
+            'stroke-width': '1.5',
+            'data-node-kind': 'playable',
+            'data-node-id': nb.nodeId,
+          }),
+        );
+        playableLayer.appendChild(
+          svgEl(
+            'text',
+            {
+              x: fmtNum(px),
+              y: fmtNum(py + 16),
+              fill: '#cbd5e1',
+              'font-size': '9',
+              'text-anchor': 'middle',
+              'data-node-label': nb.nodeId,
+            },
+            nb.nodeId,
+          ),
+        );
+      }
+    }
+
+    for (const { lm, xz } of validLandmarks) {
+      const [px, py] = project(xz[0], xz[1]);
+      const d = 5;
+      const pts = [
+        fmtNum(px) + ',' + fmtNum(py - d),
+        fmtNum(px + d) + ',' + fmtNum(py),
+        fmtNum(px) + ',' + fmtNum(py + d),
+        fmtNum(px - d) + ',' + fmtNum(py),
+      ].join(' ');
+      landmarkLayer.appendChild(
+        svgEl('polygon', {
+          points: pts,
+          fill: '#f59e0b',
+          stroke: '#fef3c7',
+          'stroke-width': '1',
+          'data-landmark-id': lm.id,
+          'data-landmark-kind': typeof lm.kind === 'string' ? lm.kind : '',
+        }),
+      );
+      landmarkLayer.appendChild(
+        svgEl(
+          'text',
+          {
+            x: fmtNum(px),
+            y: fmtNum(py - 8),
+            fill: '#fcd34d',
+            'font-size': '8.5',
+            'text-anchor': 'middle',
+            'data-landmark-label': lm.id,
+          },
+          String(lm.label || lm.id),
+        ),
+      );
+    }
+
+    const players = latest && Array.isArray(latest.players) ? latest.players : [];
+    const playerNodeMap = new Map();
+    for (const p of players) {
+      if (p && typeof p.id === 'string' && typeof p.nodeId === 'string') {
+        playerNodeMap.set(p.id, p.nodeId);
+      }
+    }
+
+    const allCreatures = latest && Array.isArray(latest.creatures) ? latest.creatures : [];
+    const aliveCreatures = allCreatures.filter((c) => c && c.alive);
+    const creatureNodeMap = new Map();
+    const creaturesByNode = new Map();
+    for (const c of aliveCreatures) {
+      if (typeof c.nodeId !== 'string' || !nodePosMap.has(c.nodeId)) continue;
+      if (typeof c.id === 'string') creatureNodeMap.set(c.id, c.nodeId);
+      const list = creaturesByNode.get(c.nodeId) || [];
+      list.push(c);
+      creaturesByNode.set(c.nodeId, list);
+    }
+
+    const minotaur =
+      latest && latest.creature && typeof latest.creature.nodeId === 'string' && nodePosMap.has(latest.creature.nodeId)
+        ? latest.creature
+        : null;
+
+    // Active charge lanes (when status.attacks targets a player or node with a known binding)
+    const attacks = latest && Array.isArray(latest.attacks) ? latest.attacks : [];
+    let activeChargeCount = 0;
+    for (const atk of attacks) {
+      if (!atk || typeof atk !== 'object') continue;
+      const targetNodeId =
+        (typeof atk.targetNodeId === 'string' && atk.targetNodeId) ||
+        (typeof atk.toNodeId === 'string' && atk.toNodeId) ||
+        (typeof atk.targetId === 'string' ? playerNodeMap.get(atk.targetId) : null) ||
+        null;
+      const sourceNodeId =
+        (typeof atk.sourceNodeId === 'string' && atk.sourceNodeId) ||
+        (typeof atk.fromNodeId === 'string' && atk.fromNodeId) ||
+        (atk.kind !== 'minotaur' && typeof atk.creatureId === 'string' ? creatureNodeMap.get(atk.creatureId) : null) ||
+        (minotaur ? minotaur.nodeId : null) ||
+        null;
+      const src = sourceNodeId ? nodePosMap.get(sourceNodeId) : null;
+      const dst = targetNodeId ? nodePosMap.get(targetNodeId) : null;
+      if (!src || !dst) continue;
+      activeChargeCount += 1;
+      attackLayer.appendChild(
+        svgEl('line', {
+          x1: fmtNum(src.x),
+          y1: fmtNum(src.y),
+          x2: fmtNum(dst.x),
+          y2: fmtNum(dst.y),
+          stroke: '#dc2626',
+          'stroke-width': '2.5',
+          'stroke-dasharray': '6 3',
+          'data-role': 'charge-lane',
+          'data-attack-id': typeof atk.id === 'string' ? atk.id : '',
+          'data-target-id': typeof atk.targetId === 'string' ? atk.targetId : '',
+          'data-source-node': sourceNodeId,
+          'data-target-node': targetNodeId,
+        }),
+      );
+    }
+
+    // Live support creatures
+    for (const [nodeId, group] of creaturesByNode.entries()) {
+      const base = nodePosMap.get(nodeId);
+      for (let i = 0; i < group.length; i += 1) {
+        const c = group[i];
+        const angle = (2 * Math.PI * i) / group.length + Math.PI / 4;
+        const spread = group.length === 1 ? 11 : 14;
+        const cx = clampFinite(base.x + Math.cos(angle) * spread, 8, MAP_WIDTH - 8, base.x);
+        const cy = clampFinite(base.y + Math.sin(angle) * spread, 8, MAP_HEIGHT - 8, base.y);
+        creatureLayer.appendChild(
+          svgEl('circle', {
+            cx: fmtNum(cx),
+            cy: fmtNum(cy),
+            r: '4.5',
+            fill: '#f97316',
+            stroke: '#ffedd5',
+            'stroke-width': '1',
+            'data-role': 'support-creature',
+            'data-creature-id': typeof c.id === 'string' ? c.id : '',
+            'data-node-id': nodeId,
+          }),
+        );
+      }
+    }
+
+    // Live Minotaur marker
+    if (minotaur) {
+      const mPos = nodePosMap.get(minotaur.nodeId);
+      const mState = typeof minotaur.state === 'string' ? minotaur.state : '';
+      minotaurLayer.appendChild(
+        svgEl('circle', {
+          cx: fmtNum(mPos.x),
+          cy: fmtNum(mPos.y),
+          r: '8.5',
+          fill: '#dc2626',
+          stroke: '#fecaca',
+          'stroke-width': '2',
+          'data-role': 'minotaur-marker',
+          'data-node-id': minotaur.nodeId,
+          'data-creature-state': mState,
+        }),
+      );
+      minotaurLayer.appendChild(
+        svgEl(
+          'text',
+          {
+            x: fmtNum(mPos.x),
+            y: fmtNum(clampFinite(mPos.y - 12, 10, MAP_HEIGHT - 6, mPos.y)),
+            fill: '#fca5a5',
+            'font-size': '9',
+            'font-weight': 'bold',
+            'text-anchor': 'middle',
+            'data-role': 'minotaur-label',
+          },
+          mState ? 'MINOTAUR (' + mState + ')' : 'MINOTAUR',
+        ),
+      );
+    }
+
+    // Live Players (grouped per node with radial offset when multiple share a node)
+    const playersByNode = new Map();
+    for (const p of players) {
+      if (!p || typeof p.nodeId !== 'string' || !nodePosMap.has(p.nodeId)) continue;
+      const list = playersByNode.get(p.nodeId) || [];
+      list.push(p);
+      playersByNode.set(p.nodeId, list);
+    }
+    let placedPlayers = 0;
+    for (const [nodeId, group] of playersByNode.entries()) {
+      const base = nodePosMap.get(nodeId);
+      for (let i = 0; i < group.length; i += 1) {
+        const p = group[i];
+        placedPlayers += 1;
+        let dx = 0;
+        let dy = 0;
+        if (group.length > 1) {
+          const angle = (2 * Math.PI * i) / group.length - Math.PI / 2;
+          const spread = 13;
+          dx = Math.cos(angle) * spread;
+          dy = Math.sin(angle) * spread;
+        }
+        const px = clampFinite(base.x + dx, 10, MAP_WIDTH - 10, base.x);
+        const py = clampFinite(base.y + dy, 12, MAP_HEIGHT - 10, base.y);
+        const trackingState = typeof p.trackingState === 'string' ? p.trackingState : 'tracking';
+        let stateKey = 'tracking';
+        let fill = '#10b981';
+        let stroke = '#d1fae5';
+        if (p.downed) {
+          stateKey = 'downed';
+          fill = '#64748b';
+          stroke = '#cbd5e1';
+        } else if (trackingState === 'lost') {
+          stateKey = 'lost';
+          fill = '#ef4444';
+          stroke = '#fecaca';
+        } else if (trackingState === 'limited') {
+          stateKey = 'limited';
+          fill = '#f59e0b';
+          stroke = '#fef3c7';
+        }
+
+        if (p.trackingImmune) {
+          playerLayer.appendChild(
+            svgEl('circle', {
+              cx: fmtNum(px),
+              cy: fmtNum(py),
+              r: '10',
+              fill: 'none',
+              stroke: '#f87171',
+              'stroke-width': '1.5',
+              'stroke-dasharray': '3 2',
+              class: 'ub-pulse',
+              'data-role': 'player-immunity-ring',
+              'data-player-id': String(p.id || ''),
+            }),
+          );
+        }
+
+        playerLayer.appendChild(
+          svgEl('circle', {
+            cx: fmtNum(px),
+            cy: fmtNum(py),
+            r: '6',
+            fill,
+            stroke,
+            'stroke-width': '1.5',
+            'data-role': 'player-marker',
+            'data-player-id': String(p.id || ''),
+            'data-node-id': nodeId,
+            'data-player-state': stateKey,
+            'data-tracking-state': trackingState,
+            'data-tracking-immune': p.trackingImmune ? 'true' : 'false',
+            'data-downed': p.downed ? 'true' : 'false',
+          }),
+        );
+
+        if (p.downed) {
+          const xHalf = 3.2;
+          playerLayer.appendChild(
+            svgEl('line', {
+              x1: fmtNum(px - xHalf),
+              y1: fmtNum(py - xHalf),
+              x2: fmtNum(px + xHalf),
+              y2: fmtNum(py + xHalf),
+              stroke: '#f8fafc',
+              'stroke-width': '1.5',
+              'data-role': 'player-downed-x',
+              'data-player-id': String(p.id || ''),
+            }),
+          );
+          playerLayer.appendChild(
+            svgEl('line', {
+              x1: fmtNum(px + xHalf),
+              y1: fmtNum(py - xHalf),
+              x2: fmtNum(px - xHalf),
+              y2: fmtNum(py + xHalf),
+              stroke: '#f8fafc',
+              'stroke-width': '1.5',
+              'data-role': 'player-downed-x',
+              'data-player-id': String(p.id || ''),
+            }),
+          );
+        }
+
+        playerLayer.appendChild(
+          svgEl(
+            'text',
+            {
+              x: fmtNum(px),
+              y: fmtNum(clampFinite(py - 9, 10, MAP_HEIGHT - 6, py)),
+              fill: '#f8fafc',
+              'font-size': '9',
+              'text-anchor': 'middle',
+              'data-role': 'player-label',
+              'data-player-id': String(p.id || ''),
+            },
+            String(p.name || p.id || 'player'),
+          ),
+        );
+      }
+    }
+
+    kids.push(forbiddenLayer, playableLayer, landmarkLayer, attackLayer, creatureLayer, minotaurLayer, playerLayer);
+    mapSvg.replaceChildren(...kids);
+
+    // Concise legend & live telemetry counters
+    const statsParts = [
+      'Map rev ' + String(cachedPkg ? cachedPkg.mapRevision : '—'),
+      'Nodes: ' + playableCount + ' playable / ' + forbiddenCount + ' forbidden',
+      'Landmarks: ' + validLandmarks.length,
+      'Players: ' + placedPlayers + '/' + players.length,
+    ];
+    if (minotaur) {
+      statsParts.push('Minotaur: ' + minotaur.nodeId + (minotaur.state ? ' [' + minotaur.state + ']' : ''));
+    }
+    if (allCreatures.length > 0) {
+      statsParts.push('Support creatures: ' + aliveCreatures.length + '/' + allCreatures.length + ' alive');
+    }
+    if (activeChargeCount > 0) {
+      statsParts.push('Charge lanes: ' + activeChargeCount);
+    }
+    const keyRow = el('div');
+    keyRow.appendChild(legendKey('Playable', '#60a5fa'));
+    keyRow.appendChild(legendKey('Forbidden', '#ef4444'));
+    keyRow.appendChild(legendKey('Landmark', '#f59e0b'));
+    keyRow.appendChild(legendKey('Tracking', '#10b981'));
+    keyRow.appendChild(legendKey('Limited', '#f59e0b'));
+    keyRow.appendChild(legendKey('Lost', '#ef4444'));
+    keyRow.appendChild(legendKey('Downed', '#64748b'));
+    if (minotaur) keyRow.appendChild(legendKey('Minotaur', '#dc2626'));
+    if (aliveCreatures.length > 0) keyRow.appendChild(legendKey('Support', '#f97316'));
+    mapLegend.replaceChildren(el('div', statsParts.join(' · ')), keyRow);
+  }
+
+  async function syncMapPackage(s) {
+    if (disposed || !s) return;
+    const rid = roomId || s.roomId;
+    if (!rid || !isSafeRoomId(rid)) return;
+    const key = rid + ':' + String(s.mapRevision);
+    if (cachedPkg && cachedPkgKey === key) return;
+    if (inFlightPkgKey === key && inFlightPkgPromise) {
+      await inFlightPkgPromise;
+      return;
+    }
+    const reqSeq = ++pkgFetchSeq;
+    inFlightPkgKey = key;
+    const promise = (async () => {
+      try {
+        const { data: p } = await call('GET', '/api/rooms/' + encodeURIComponent(rid) + '/package');
+        if (disposed || reqSeq < pkgFetchSeq) return;
+        cachedPkg = p;
+        cachedPkgKey = rid + ':' + String(p.mapRevision ?? s.mapRevision);
+        renderMap();
+      } catch (_) {
+        // Silent fallback so map package errors never disturb status polling or action notices.
+      } finally {
+        if (inFlightPkgKey === key) {
+          inFlightPkgKey = null;
+          inFlightPkgPromise = null;
+        }
+      }
+    })();
+    inFlightPkgPromise = promise;
+    await promise;
+  }
+
   function render(s) {
     latest = s;
     lastGoodAt = nowFn();
@@ -211,6 +820,7 @@ export function mountUnifiedPanel(
       }),
     );
     syncButtonStates();
+    renderMap();
   }
 
   async function refresh() {
@@ -221,6 +831,7 @@ export function mountUnifiedPanel(
         summary.replaceChildren(el('div', 'Start a desktop room session to inspect live unified haunt status.'));
         playersBox.replaceChildren();
         syncButtonStates();
+        renderMap();
       }
       if (msg.dataset.kind === 'poll') say('', 'info', 'poll');
       return;
@@ -233,6 +844,7 @@ export function mountUnifiedPanel(
       if (!Array.isArray(s.players)) s.players = [];
       render(s);
       if (msg.dataset.kind === 'poll') say('', 'info', 'poll');
+      await syncMapPackage(s);
     } catch (e) {
       if (disposed || seq < lastRenderedSeq) return;
       lastRenderedSeq = seq;
@@ -297,10 +909,14 @@ export function mountUnifiedPanel(
     const rid = roomId || (latest && latest.roomId);
     if (!rid) return say('Room id unknown until status loads', 'err', 'action');
     if (!isSafeRoomId(rid)) return say('Invalid room id format: ' + rid, 'err', 'action');
+    const reqSeq = ++pkgFetchSeq;
     try {
       const { data: p, etag } = await call('GET', '/api/rooms/' + encodeURIComponent(rid) + '/package');
+      if (disposed || reqSeq < pkgFetchSeq) return;
       loadedPackage = p;
       loadedEtag = etag;
+      cachedPkg = p;
+      cachedPkgKey = rid + ':' + String(p.mapRevision);
       const fc = (p.nodeBindings || []).filter((n) => n.forbidden).length;
       pkgInfo.textContent = [
         'roomId: ' + p.roomId,
@@ -312,6 +928,7 @@ export function mountUnifiedPanel(
         'forbidden nodes: ' + fc,
       ].join('\n');
       syncButtonStates();
+      renderMap();
       if (!quiet) say('Package loaded', 'ok', 'action');
     } catch (e) {
       say('Package load failed: ' + e.message, 'err', 'action');
@@ -378,11 +995,15 @@ export function mountUnifiedPanel(
   return {
     refresh,
     loadPackage,
-    getState: () => ({ latest, loadedEtag, loadedPackage }),
+    getState: () => ({ latest, loadedEtag, loadedPackage, cachedPkg }),
     dispose() {
       disposed = true;
       clearTimeout(timer);
       timer = null;
+      cachedPkg = null;
+      cachedPkgKey = null;
+      inFlightPkgKey = null;
+      inFlightPkgPromise = null;
       container.replaceChildren();
     },
   };

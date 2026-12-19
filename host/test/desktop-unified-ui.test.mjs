@@ -15,8 +15,9 @@ const repoRoot = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const panelPath = join(repoRoot, 'host', 'src', 'unified-panel.mjs');
 
 class FakeElement {
-  constructor(tag) {
+  constructor(tag, namespaceURI = null) {
     this.tagName = tag.toUpperCase();
+    this.namespaceURI = namespaceURI;
     this.children = [];
     this.textContent = '';
     this.className = '';
@@ -31,6 +32,7 @@ class FakeElement {
     this.onclick = null;
   }
   setAttribute(k, v) { this.attributes[k] = String(v); }
+  getAttribute(k) { return Object.prototype.hasOwnProperty.call(this.attributes, k) ? this.attributes[k] : null; }
   appendChild(c) { this.children.push(c); return c; }
   replaceChildren(...kids) { this.children = [...kids]; }
   allDescendants() {
@@ -43,16 +45,26 @@ class FakeElement {
   findByDataset(key) {
     return this.allDescendants().find((el) => Object.prototype.hasOwnProperty.call(el.dataset, key)) || null;
   }
+  findByAttr(key, value) {
+    return this.allDescendants().find((el) => el.getAttribute(key) === value) || null;
+  }
+  findAllByAttr(key, value) {
+    return this.allDescendants().filter((el) => (value === undefined ? el.getAttribute(key) !== null : el.getAttribute(key) === value));
+  }
   allText() {
     return [this.textContent, ...this.children.map((c) => c.allText())].filter(Boolean).join(' ');
   }
 }
 
-function createFakeDoc() {
-  return {
+function createFakeDoc({ svgNs = true } = {}) {
+  const doc = {
     hidden: false,
     createElement(tag) { return new FakeElement(tag); },
   };
+  if (svgNs) {
+    doc.createElementNS = (ns, tag) => new FakeElement(tag, ns);
+  }
+  return doc;
 }
 
 function fakeRes(status, body, headers = {}) {
@@ -344,6 +356,257 @@ test('mountUnifiedPanel DOM behavior: badges, persistent ALL-STOP banner on poll
   assert.equal(container.children.length, 0);
   await panel.refresh();
   assert.equal(statusCall, countBeforeDispose, 'disposed panel must not issue fetches');
+});
+
+test('2D SVG floorplan & telemetry overlay: nodes, forbidden zones, landmarks, players, Minotaur, charge lane, support creatures, mapRevision auto-refresh, degenerate bounds & XSS safety', async () => {
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const doc = createFakeDoc({ svgNs: true });
+  const container = new FakeElement('div');
+  const xssPayload = '<img onerror=alert(1)>';
+  let pkgFetchCount = 0;
+  let activeRev = 2;
+
+  const pkgByRev = {
+    2: {
+      roomId: 'minotaur-room-a',
+      frameId: 'room-rh-yup-meters',
+      mapRevision: 2,
+      landmarks: [
+        { id: 'lm-door', kind: 'door', label: 'North Door', position: [2.5, 0, -1.7] },
+        { id: 'lm-xss', kind: 'custom', label: xssPayload, position: [-1.8, 0, 1.4] },
+      ],
+      nodeBindings: [
+        { nodeId: 'hall', position: [0, 0, 0], enterRadiusMeters: 0.75, forbidden: false },
+        { nodeId: 'corner-a', position: [-2.0, 0, 1.5], enterRadiusMeters: 0.75, forbidden: false },
+        { nodeId: 'door-n', position: [2.5, 0, -1.5], enterRadiusMeters: 0.75, forbidden: false },
+        { nodeId: 'stairwell', position: [3.0, 0, 2.0], enterRadiusMeters: 1.25, forbidden: true },
+      ],
+    },
+    3: {
+      roomId: 'minotaur-room-a',
+      frameId: 'room-rh-yup-meters',
+      mapRevision: 3,
+      landmarks: [
+        { id: 'lm-door', kind: 'door', label: 'North Door', position: [2.5, 0, -1.7] },
+        { id: 'lm-altar', kind: 'surface', label: 'Tribute Altar', position: [0, 0, -2.2] },
+      ],
+      nodeBindings: [
+        { nodeId: 'hall', position: [0, 0, 0], enterRadiusMeters: 0.75, forbidden: false },
+        { nodeId: 'corner-a', position: [-2.0, 0, 1.5], enterRadiusMeters: 0.75, forbidden: false },
+        { nodeId: 'door-n', position: [2.5, 0, -1.5], enterRadiusMeters: 0.75, forbidden: false },
+        { nodeId: 'alcove-b', position: [-2.5, 0, -2.0], enterRadiusMeters: 0.75, forbidden: false },
+        { nodeId: 'stairwell', position: [3.0, 0, 2.0], enterRadiusMeters: 1.25, forbidden: true },
+      ],
+    },
+  };
+
+  const buildStatus = () => ({
+    roomId: 'minotaur-room-a',
+    frameId: 'room-rh-yup-meters',
+    mapRevision: activeRev,
+    phase: 'R3',
+    round: 3,
+    tributes: { delivered: 7, target: 10, remaining: 3 },
+    hostPaused: false,
+    stopped: false,
+    stopGeneration: 0,
+    landmarkCount: pkgByRev[activeRev].landmarks.length,
+    nodeBindingCount: pkgByRev[activeRev].nodeBindings.length,
+    connectedClients: 4,
+    players: [
+      { id: 'p1', name: xssPayload, nodeId: 'hall', connected: true, downed: false, trackingState: 'tracking', trackingImmune: false },
+      { id: 'p2', name: 'Scout', nodeId: 'hall', connected: true, downed: false, trackingState: 'limited', trackingImmune: false },
+      { id: 'p3', name: 'LostOne', nodeId: 'corner-a', connected: true, downed: false, trackingState: 'lost', trackingImmune: true },
+      { id: 'p4', name: 'Fallen', nodeId: 'door-n', connected: true, downed: true, trackingState: 'tracking', trackingImmune: false },
+    ],
+    creature: { nodeId: 'door-n', state: 'Chase' },
+    attacks: [{ id: 'atk-1', kind: 'minotaur', targetId: 'p1', hitInMs: 900 }],
+    creatures: [
+      { id: 'calf-1', nodeId: 'corner-a', health: 20, alive: true },
+      { id: 'calf-2', nodeId: 'hall', health: 0, alive: false },
+    ],
+  });
+
+  const fetchImpl = async (url, init = {}) => {
+    if (url === '/api/unified/status') return fakeRes(200, buildStatus());
+    if (url === '/api/rooms/minotaur-room-a/package' && (init.method || 'GET') === 'GET') {
+      pkgFetchCount += 1;
+      return fakeRes(200, pkgByRev[activeRev], { ETag: `"rev-${activeRev}-abc123456789"` });
+    }
+    return fakeRes(404, { error: 'not found' });
+  };
+
+  const panel = mountUnifiedPanel(container, {
+    getToken: () => 'ctrl-tok-map',
+    fetchImpl,
+    pollMs: 60000,
+    doc,
+  });
+  await panel.refresh();
+
+  const svg = container.findByAttr('data-role', 'unified-map-svg');
+  assert.ok(svg, 'SVG floorplan container rendered');
+  assert.equal(svg.namespaceURI, SVG_NS);
+  assert.equal(pkgFetchCount, 1, 'package auto-loaded once for mapRevision 2');
+
+  // Verify every SVG child uses SVG namespace and finite numeric geometry attributes.
+  const numericAttrs = new Set(['x', 'y', 'cx', 'cy', 'r', 'x1', 'y1', 'x2', 'y2', 'width', 'height']);
+  for (const node of svg.allDescendants()) {
+    assert.equal(node.namespaceURI, SVG_NS, `element ${node.tagName} must use SVG namespace`);
+    for (const [k, v] of Object.entries(node.attributes)) {
+      if (numericAttrs.has(k)) {
+        assert.ok(Number.isFinite(Number(v)), `numeric SVG attr ${k}=${v} must be finite`);
+      }
+    }
+  }
+
+  // Playable nodes, forbidden zones, and landmarks.
+  const playable = svg.findAllByAttr('data-node-kind', 'playable');
+  const forbidden = svg.findAllByAttr('data-node-kind', 'forbidden');
+  assert.equal(playable.length, 3);
+  assert.equal(forbidden.length, 1);
+  assert.equal(forbidden[0].getAttribute('data-node-id'), 'stairwell');
+  assert.ok(forbidden[0].getAttribute('stroke-dasharray'), 'forbidden zone uses dashed stroke');
+  assert.ok(Number(forbidden[0].getAttribute('r')) >= 10, 'forbidden zone radius scaled');
+
+  assert.ok(svg.findByAttr('data-landmark-id', 'lm-door'));
+  assert.ok(svg.findByAttr('data-landmark-id', 'lm-xss'));
+
+  // XSS safety: payload appears strictly in textContent, never parsed as HTML elements.
+  const xssLandmarkLabel = svg.findByAttr('data-landmark-label', 'lm-xss');
+  assert.ok(xssLandmarkLabel);
+  assert.equal(xssLandmarkLabel.textContent, xssPayload);
+  const p1Label = svg.findAllByAttr('data-role', 'player-label').find((el) => el.getAttribute('data-player-id') === 'p1');
+  assert.ok(p1Label);
+  assert.equal(p1Label.textContent, xssPayload);
+  assert.equal(container.allDescendants().filter((el) => el.tagName === 'IMG').length, 0, 'XSS payload must never produce raw HTML elements');
+
+  // Live players: color-coded states, radial offset on shared node, immunity ring, downed X.
+  const playerMarkers = svg.findAllByAttr('data-role', 'player-marker');
+  assert.equal(playerMarkers.length, 4);
+  const byPid = new Map(playerMarkers.map((el) => [el.getAttribute('data-player-id'), el]));
+  assert.equal(byPid.get('p1').getAttribute('data-player-state'), 'tracking');
+  assert.equal(byPid.get('p1').getAttribute('fill'), '#10b981');
+  assert.equal(byPid.get('p2').getAttribute('data-player-state'), 'limited');
+  assert.equal(byPid.get('p2').getAttribute('fill'), '#f59e0b');
+  assert.equal(byPid.get('p3').getAttribute('data-player-state'), 'lost');
+  assert.equal(byPid.get('p3').getAttribute('fill'), '#ef4444');
+  assert.equal(byPid.get('p4').getAttribute('data-player-state'), 'downed');
+  assert.equal(byPid.get('p4').getAttribute('fill'), '#64748b');
+
+  // p1 and p2 share nodeId 'hall' and must be radially separated.
+  assert.notEqual(
+    `${byPid.get('p1').getAttribute('cx')},${byPid.get('p1').getAttribute('cy')}`,
+    `${byPid.get('p2').getAttribute('cx')},${byPid.get('p2').getAttribute('cy')}`,
+    'players sharing a node should receive radial offset',
+  );
+
+  // Lost + trackingImmune gets pulsing/dashed immunity ring.
+  const immunityRings = svg.findAllByAttr('data-role', 'player-immunity-ring');
+  assert.equal(immunityRings.length, 1);
+  assert.equal(immunityRings[0].getAttribute('data-player-id'), 'p3');
+  assert.ok(immunityRings[0].getAttribute('stroke-dasharray'));
+
+  // Downed player gets X cross lines.
+  const downedX = svg.findAllByAttr('data-role', 'player-downed-x');
+  assert.equal(downedX.length, 2);
+  assert.ok(downedX.every((el) => el.getAttribute('data-player-id') === 'p4'));
+
+  // Live Minotaur marker + label.
+  const minotaurMarker = svg.findByAttr('data-role', 'minotaur-marker');
+  assert.ok(minotaurMarker);
+  assert.equal(minotaurMarker.getAttribute('data-node-id'), 'door-n');
+  assert.equal(minotaurMarker.getAttribute('fill'), '#dc2626');
+  const minotaurLabel = svg.findByAttr('data-role', 'minotaur-label');
+  assert.ok(minotaurLabel);
+  assert.equal(minotaurLabel.textContent, 'MINOTAUR (Chase)');
+
+  // Active charge lane from Minotaur (door-n) to target p1 (hall).
+  const chargeLanes = svg.findAllByAttr('data-role', 'charge-lane');
+  assert.equal(chargeLanes.length, 1);
+  assert.equal(chargeLanes[0].getAttribute('data-source-node'), 'door-n');
+  assert.equal(chargeLanes[0].getAttribute('data-target-node'), 'hall');
+  assert.ok(
+    chargeLanes[0].getAttribute('x1') !== chargeLanes[0].getAttribute('x2') ||
+      chargeLanes[0].getAttribute('y1') !== chargeLanes[0].getAttribute('y2'),
+  );
+
+  // Alive support creatures only (calf-1 alive, calf-2 dead excluded).
+  const supportMarkers = svg.findAllByAttr('data-role', 'support-creature');
+  assert.equal(supportMarkers.length, 1);
+  assert.equal(supportMarkers[0].getAttribute('data-creature-id'), 'calf-1');
+  assert.equal(supportMarkers[0].getAttribute('data-node-id'), 'corner-a');
+
+  // Legend/counter reflects live map & entity telemetry.
+  const legend = container.findByAttr('data-role', 'unified-map-legend');
+  assert.ok(legend);
+  assert.match(legend.allText(), /Map rev 2/);
+  assert.match(legend.allText(), /3 playable \/ 1 forbidden/);
+  assert.match(legend.allText(), /Minotaur: door-n \[Chase\]/);
+  assert.match(legend.allText(), /Support creatures: 1\/2 alive/);
+  assert.match(legend.allText(), /Charge lanes: 1/);
+
+  // Identical mapRevision must NOT re-fetch package.
+  await panel.refresh();
+  await panel.refresh();
+  assert.equal(pkgFetchCount, 1, 'identical mapRevision must reuse cachedPkg without re-fetching');
+
+  // Incrementing mapRevision automatically reloads package and updates floorplan.
+  activeRev = 3;
+  await panel.refresh();
+  assert.equal(pkgFetchCount, 2, 'incremented mapRevision must trigger automatic package reload');
+  assert.ok(svg.findByAttr('data-node-id', 'alcove-b'), 'new rev 3 node rendered on floorplan');
+  assert.ok(svg.findByAttr('data-landmark-id', 'lm-altar'), 'new rev 3 landmark rendered on floorplan');
+  assert.match(legend.allText(), /Map rev 3/);
+
+  // Polling again on rev 3 reuses cachedPkg.
+  await panel.refresh();
+  assert.equal(pkgFetchCount, 2);
+  panel.dispose();
+
+  // Degenerate bounds (all points share identical X and Z) + minimal fake DOM without createElementNS fallback.
+  const minDoc = createFakeDoc({ svgNs: false });
+  const minContainer = new FakeElement('div');
+  const degPanel = mountUnifiedPanel(minContainer, {
+    getToken: () => 'ctrl-tok-deg',
+    pollMs: 60000,
+    doc: minDoc,
+    fetchImpl: async (url) => {
+      if (url === '/api/unified/status') {
+        return fakeRes(200, {
+          roomId: 'minotaur-room-a',
+          mapRevision: 1,
+          phase: 'LOBBY',
+          round: null,
+          tributes: { delivered: 0, target: 10 },
+          stopped: false,
+          stopGeneration: 0,
+          landmarkCount: 0,
+          nodeBindingCount: 1,
+          connectedClients: 1,
+          players: [{ id: 'p1', name: 'Solo', nodeId: 'center', connected: true, downed: false, trackingState: 'tracking', trackingImmune: false }],
+        });
+      }
+      if (url === '/api/rooms/minotaur-room-a/package') {
+        return fakeRes(200, {
+          roomId: 'minotaur-room-a',
+          frameId: 'room-rh-yup-meters',
+          mapRevision: 1,
+          landmarks: [],
+          nodeBindings: [{ nodeId: 'center', position: [5, 0, -3], enterRadiusMeters: 0.75, forbidden: false }],
+        });
+      }
+      return fakeRes(404, {});
+    },
+  });
+  await degPanel.refresh();
+  const degSvg = minContainer.findByAttr('data-role', 'unified-map-svg');
+  assert.ok(degSvg, 'minimal fake DOM fallback renders map container');
+  const centerNode = degSvg.findByAttr('data-node-id', 'center');
+  assert.ok(centerNode);
+  assert.ok(Number.isFinite(Number(centerNode.getAttribute('cx'))));
+  assert.ok(Number.isFinite(Number(centerNode.getAttribute('cy'))));
+  degPanel.dispose();
 });
 
 test('live authenticated status, RoomPackage v2 If-Match round-trip, ALL-STOP idempotency, and host-only resume', async () => {
