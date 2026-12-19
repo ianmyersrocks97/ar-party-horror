@@ -84,6 +84,45 @@ function isQueenStatus(s) {
   return resolveHauntType(s) === 'queen' || Boolean(s.seals);
 }
 
+function isTalosStatus(s) {
+  if (!s || typeof s !== 'object') return false;
+  return resolveHauntType(s) === 'talos' || Boolean(s.boss);
+}
+
+function describeBoss(boss) {
+  if (!boss || typeof boss !== 'object') return null;
+  const maxHp = Math.max(0, finiteOr(boss.maxHp, 200));
+  const hp = Math.max(0, finiteOr(boss.hp, maxHp));
+  const empShutdown = Boolean(boss.empShutdown);
+  const empRemainingMs = Math.max(0, finiteOr(boss.empRemainingMs, 0));
+  const suppressed = Boolean(boss.suppressed);
+  const suppressedRemainingMs = Math.max(0, finiteOr(boss.suppressedRemainingMs, 0));
+  const defuseAvailable = Boolean(boss.defuseAvailable);
+  const defuseNodeId =
+    typeof boss.defuseNodeId === 'string' && boss.defuseNodeId.trim().length > 0 ? boss.defuseNodeId.trim() : 'spine';
+  const ankleNodeId =
+    typeof boss.ankleNodeId === 'string' && boss.ankleNodeId.trim().length > 0
+      ? boss.ankleNodeId.trim()
+      : 'tribute-door';
+  const outcome = typeof boss.outcome === 'string' && boss.outcome.trim().length > 0 ? boss.outcome.trim() : '';
+  const defused = outcome === 'TALOS_DEFUSED';
+  const defuseState = defused ? 'defused' : defuseAvailable ? 'ready' : 'locked';
+  return {
+    hp,
+    maxHp,
+    empShutdown,
+    empRemainingMs,
+    suppressed,
+    suppressedRemainingMs,
+    defuseAvailable,
+    defuseNodeId,
+    ankleNodeId,
+    outcome,
+    defused,
+    defuseState,
+  };
+}
+
 function normalizeSealEntry(entry, defaultNodeId) {
   if (!entry || typeof entry !== 'object') {
     return { nodeId: defaultNodeId, sealed: false, sealedBy: null, sealedAt: null };
@@ -394,7 +433,7 @@ export function mountUnifiedPanel(
     const list = raw
       ? raw.filter((h) => typeof h === 'string' && h.trim().length > 0).map((h) => h.trim())
       : [];
-    const haunts = list.length > 0 ? [...list] : ['minotaur', 'dracula', 'queen'];
+    const haunts = list.length > 0 ? [...list] : ['minotaur', 'dracula', 'queen', 'talos'];
     const active = resolveHauntType(s);
     if (!haunts.includes(active)) haunts.push(active);
     const key = haunts.join('|');
@@ -524,14 +563,17 @@ export function mountUnifiedPanel(
     const nodePosMap = new Map();
     const isDracula = isDraculaStatus(latest);
     const isQueen = isQueenStatus(latest);
+    const isTalos = isTalosStatus(latest);
     const wards = isDracula ? normalizeWards(latest && latest.wards) : null;
     const mirror = isDracula ? describeMirror(latest && latest.mirror) : null;
     const seals = isQueen ? describeSeals(latest && latest.seals) : null;
+    const boss = isTalos ? describeBoss(latest && latest.boss) || describeBoss({}) : null;
     const forbiddenLayer = svgEl('g', { 'data-layer': 'forbidden' });
     const playableLayer = svgEl('g', { 'data-layer': 'playable' });
     const wardLayer = svgEl('g', { 'data-layer': 'wards' });
     const mirrorLayer = svgEl('g', { 'data-layer': 'mirror' });
     const sealLayer = svgEl('g', { 'data-layer': 'seals' });
+    const talosLayer = svgEl('g', { 'data-layer': 'talos' });
     const landmarkLayer = svgEl('g', { 'data-layer': 'landmarks' });
     const attackLayer = svgEl('g', { 'data-layer': 'attacks' });
     const creatureLayer = svgEl('g', { 'data-layer': 'creatures' });
@@ -540,6 +582,8 @@ export function mountUnifiedPanel(
     let hasWardMarkers = false;
     let hasMirrorMarkers = false;
     let hasSealMarkers = false;
+    let hasDefuseMarker = false;
+    let hasAnkleMarker = false;
 
     let forbiddenCount = 0;
     let playableCount = 0;
@@ -714,6 +758,53 @@ export function mountUnifiedPanel(
       }
     }
 
+    // Talos H10-01 Defuse Core & Ankle Strike target ring markers
+    if (boss) {
+      if (boss.defuseNodeId && nodePosMap.has(boss.defuseNodeId)) {
+        const pos = nodePosMap.get(boss.defuseNodeId);
+        const defuseStroke =
+          boss.defuseState === 'defused' ? '#22c55e' : boss.defuseState === 'ready' ? '#06b6d4' : '#475569';
+        const defuseFill =
+          boss.defuseState === 'defused'
+            ? 'rgba(34,197,94,0.16)'
+            : boss.defuseState === 'ready'
+              ? 'rgba(6,182,212,0.16)'
+              : 'none';
+        hasDefuseMarker = true;
+        talosLayer.appendChild(
+          svgEl('circle', {
+            cx: fmtNum(pos.x),
+            cy: fmtNum(pos.y),
+            r: '11.5',
+            fill: defuseFill,
+            stroke: defuseStroke,
+            'stroke-width': '2',
+            'stroke-dasharray': boss.defuseState === 'locked' ? '4 2' : undefined,
+            'data-role': 'defuse-marker',
+            'data-defuse-node': boss.defuseNodeId,
+            'data-defuse-state': boss.defuseState,
+          }),
+        );
+      }
+      if (boss.ankleNodeId && nodePosMap.has(boss.ankleNodeId)) {
+        const pos = nodePosMap.get(boss.ankleNodeId);
+        hasAnkleMarker = true;
+        talosLayer.appendChild(
+          svgEl('circle', {
+            cx: fmtNum(pos.x),
+            cy: fmtNum(pos.y),
+            r: boss.defuseNodeId === boss.ankleNodeId ? '14.5' : '11.5',
+            fill: 'rgba(245,158,11,0.12)',
+            stroke: '#f59e0b',
+            'stroke-width': '2',
+            'stroke-dasharray': '3 2',
+            'data-role': 'ankle-marker',
+            'data-ankle-node': boss.ankleNodeId,
+          }),
+        );
+      }
+    }
+
     for (const { lm, xz } of validLandmarks) {
       const [px, py] = project(xz[0], xz[1]);
       const d = 5;
@@ -787,7 +878,11 @@ export function mountUnifiedPanel(
       const sourceNodeId =
         (typeof atk.sourceNodeId === 'string' && atk.sourceNodeId) ||
         (typeof atk.fromNodeId === 'string' && atk.fromNodeId) ||
-        (atk.kind !== 'minotaur' && atk.kind !== 'dracula' && atk.kind !== 'queen' && typeof atk.creatureId === 'string'
+        (atk.kind !== 'minotaur' &&
+        atk.kind !== 'dracula' &&
+        atk.kind !== 'queen' &&
+        atk.kind !== 'talos' &&
+        typeof atk.creatureId === 'string'
           ? creatureNodeMap.get(atk.creatureId)
           : null) ||
         (minotaur ? minotaur.nodeId : null) ||
@@ -839,16 +934,16 @@ export function mountUnifiedPanel(
       }
     }
 
-    // Live Boss marker (Minotaur "M", Dracula "D", or Queen "Q")
+    // Live Boss marker (Minotaur "M", Dracula "D", Queen "Q", or Talos "T")
     if (minotaur) {
       const mPos = nodePosMap.get(minotaur.nodeId);
       const mState = typeof minotaur.state === 'string' ? minotaur.state : '';
-      const bossKind = isQueen ? 'queen' : isDracula ? 'dracula' : 'minotaur';
-      const bossGlyph = isQueen ? 'Q' : isDracula ? 'D' : 'M';
-      const bossName = isQueen ? 'QUEEN' : isDracula ? 'DRACULA' : 'MINOTAUR';
-      const bossFill = isQueen ? '#7e22ce' : isDracula ? '#991b1b' : '#dc2626';
-      const bossStroke = isQueen ? '#e9d5ff' : isDracula ? '#f5d0fe' : '#fecaca';
-      const bossLabelFill = isQueen ? '#e9d5ff' : isDracula ? '#f5d0fe' : '#fca5a5';
+      const bossKind = isTalos ? 'talos' : isQueen ? 'queen' : isDracula ? 'dracula' : 'minotaur';
+      const bossGlyph = isTalos ? 'T' : isQueen ? 'Q' : isDracula ? 'D' : 'M';
+      const bossName = isTalos ? 'TALOS' : isQueen ? 'QUEEN' : isDracula ? 'DRACULA' : 'MINOTAUR';
+      const bossFill = isTalos ? '#0284c7' : isQueen ? '#7e22ce' : isDracula ? '#991b1b' : '#dc2626';
+      const bossStroke = isTalos ? '#bae6fd' : isQueen ? '#e9d5ff' : isDracula ? '#f5d0fe' : '#fecaca';
+      const bossLabelFill = isTalos ? '#7dd3fc' : isQueen ? '#e9d5ff' : isDracula ? '#f5d0fe' : '#fca5a5';
       minotaurLayer.appendChild(
         svgEl('circle', {
           cx: fmtNum(mPos.x),
@@ -1025,6 +1120,7 @@ export function mountUnifiedPanel(
     if (hasWardMarkers) kids.push(wardLayer);
     if (hasMirrorMarkers) kids.push(mirrorLayer);
     if (hasSealMarkers) kids.push(sealLayer);
+    if (hasDefuseMarker || hasAnkleMarker) kids.push(talosLayer);
     kids.push(landmarkLayer, attackLayer, creatureLayer, minotaurLayer, playerLayer);
     mapSvg.replaceChildren(...kids);
 
@@ -1036,11 +1132,11 @@ export function mountUnifiedPanel(
       'Players: ' + placedPlayers + '/' + players.length,
     ];
     if (minotaur) {
-      const bossLabel = isQueen ? 'Queen (Q): ' : isDracula ? 'Dracula: ' : 'Minotaur: ';
+      const bossLabel = isTalos ? 'Talos (T): ' : isQueen ? 'Queen (Q): ' : isDracula ? 'Dracula: ' : 'Minotaur: ';
       statsParts.push(bossLabel + minotaur.nodeId + (minotaur.state ? ' [' + minotaur.state + ']' : ''));
     }
     if (allCreatures.length > 0) {
-      const creaturesLabel = isQueen ? 'Brood: ' : isDracula ? 'Enemies: ' : 'Support creatures: ';
+      const creaturesLabel = isTalos ? 'Drones: ' : isQueen ? 'Brood: ' : isDracula ? 'Enemies: ' : 'Support creatures: ';
       statsParts.push(creaturesLabel + aliveCreatures.length + '/' + allCreatures.length + ' alive');
     }
     if (wards) {
@@ -1053,6 +1149,11 @@ export function mountUnifiedPanel(
     if (seals) {
       const sealedCount = (seals.vent.sealed ? 1 : 0) + (seals.door.sealed ? 1 : 0);
       statsParts.push('Vent/Door Seals: ' + sealedCount + '/2');
+    }
+    if (boss) {
+      const defuseText = boss.defused ? 'DEFUSED' : boss.defuseAvailable ? 'READY' : 'LOCKED';
+      statsParts.push('Defuse Core (@' + boss.defuseNodeId + '): ' + defuseText);
+      statsParts.push('Ankle Node: @' + boss.ankleNodeId);
     }
     if (activeChargeCount > 0) {
       statsParts.push('Charge lanes: ' + activeChargeCount);
@@ -1078,16 +1179,26 @@ export function mountUnifiedPanel(
       keyRow.appendChild(legendKey('Vent/Door Seals (sealed)', '#22c55e'));
       keyRow.appendChild(legendKey('Vent/Door Seals (open)', '#f59e0b'));
     }
+    if (hasDefuseMarker && boss) {
+      keyRow.appendChild(
+        legendKey('Defuse Core', boss.defused ? '#22c55e' : boss.defuseAvailable ? '#06b6d4' : '#475569'),
+      );
+    }
+    if (hasAnkleMarker) {
+      keyRow.appendChild(legendKey('Ankle Node', '#f59e0b'));
+    }
     if (minotaur) {
       keyRow.appendChild(
         legendKey(
-          isQueen ? 'Queen (Q)' : isDracula ? 'Dracula' : 'Minotaur',
-          isQueen ? '#7e22ce' : isDracula ? '#991b1b' : '#dc2626',
+          isTalos ? 'Talos (T)' : isQueen ? 'Queen (Q)' : isDracula ? 'Dracula' : 'Minotaur',
+          isTalos ? '#0284c7' : isQueen ? '#7e22ce' : isDracula ? '#991b1b' : '#dc2626',
         ),
       );
     }
     if (aliveCreatures.length > 0) {
-      keyRow.appendChild(legendKey(isQueen ? 'Brood' : isDracula ? 'Enemies' : 'Support', '#f97316'));
+      keyRow.appendChild(
+        legendKey(isTalos ? 'Drones' : isQueen ? 'Brood' : isDracula ? 'Enemies' : 'Support', '#f97316'),
+      );
     }
     mapLegend.replaceChildren(el('div', statsParts.join(' · ')), keyRow);
   }
@@ -1155,9 +1266,11 @@ export function mountUnifiedPanel(
       scenarioId && scenarioId !== hauntType ? 'Haunt: ' + hauntType + ' (' + scenarioId + ')' : 'Haunt: ' + hauntType;
     const isDracula = isDraculaStatus(s);
     const isQueen = isQueenStatus(s);
+    const isTalos = isTalosStatus(s);
     const wards = isDracula ? normalizeWards(s.wards) : null;
     const mirror = isDracula ? describeMirror(s.mirror) : null;
     const seals = isQueen ? describeSeals(s.seals) : null;
+    const boss = isTalos ? describeBoss(s.boss) || describeBoss({}) : null;
     const thaws = Array.isArray(s.thaws) ? s.thaws.filter((t) => t && typeof t === 'object') : [];
     const tributesText =
       s.tributes && typeof s.tributes === 'object'
@@ -1168,7 +1281,7 @@ export function mountUnifiedPanel(
       el('div', 'Phase: ' + s.phase + (s.hostPaused ? ' (host paused)' : '')),
       el('div', 'Round: ' + roundText),
     ];
-    if ((!isDracula && !isQueen) || s.tributes != null) {
+    if (s.tributes != null || (!isDracula && !isQueen && !isTalos && s.tributes !== null)) {
       summaryNodes.push(el('div', 'Tributes: ' + tributesText));
     }
     if (isDracula) {
@@ -1210,6 +1323,28 @@ export function mountUnifiedPanel(
       const queenEl = el('div', queenParts.join(' · '));
       queenEl.setAttribute('data-role', 'queen-telemetry');
       summaryNodes.push(queenEl);
+    }
+    if (isTalos) {
+      const bossStateText = boss.empShutdown
+        ? 'EMP SHUTDOWN (' + fmtSeconds(boss.empRemainingMs) + 's)'
+        : boss.suppressed
+          ? 'SUPPRESSED (' + fmtSeconds(boss.suppressedRemainingMs) + 's)'
+          : 'ACTIVE';
+      const defuseLabel = boss.defused ? 'DEFUSED' : boss.defuseAvailable ? 'READY' : 'LOCKED';
+      const talosParts = [
+        'Talos HP: ' + fmtNum(boss.hp) + '/' + fmtNum(boss.maxHp),
+        'State: ' + bossStateText,
+        'Defuse (@' + boss.defuseNodeId + '): ' + defuseLabel,
+      ];
+      if (boss.ankleNodeId) {
+        talosParts.push('Ankle (@' + boss.ankleNodeId + ')');
+      }
+      if (boss.outcome) {
+        talosParts.push('[' + boss.outcome + ']');
+      }
+      const talosEl = el('div', talosParts.join(' · '));
+      talosEl.setAttribute('data-role', 'talos-telemetry');
+      summaryNodes.push(talosEl);
     }
     summaryNodes.push(
       el('div', 'Players: ' + counts[0] + ' active / ' + counts[1] + ' disconnected (' + s.connectedClients + ' sockets)'),

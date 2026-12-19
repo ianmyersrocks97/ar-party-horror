@@ -1217,7 +1217,7 @@ test('3-haunt LOBBY switcher to Queen H3-01, Queen telemetry progression, 2D SVG
     frameId: 'room-rh-yup-meters',
     mapRevision: 2,
     hauntType: 'minotaur',
-    // Omit availableHaunts initially to verify fallback defaults to ['minotaur', 'dracula', 'queen']
+    // Omit availableHaunts initially to verify fallback defaults to ['minotaur', 'dracula', 'queen', 'talos']
     scenarioId: 'minotaur',
     phase: 'LOBBY',
     round: null,
@@ -1302,8 +1302,8 @@ test('3-haunt LOBBY switcher to Queen H3-01, Queen telemetry progression, 2D SVG
 
   assert.ok(hauntSelect && switchBtn && svg && legend);
 
-  // Fallback availableHaunts includes all 3 haunts; Queen telemetry & seals hidden in Minotaur mode.
-  assert.deepEqual(hauntSelect.children.map((o) => o.value), ['minotaur', 'dracula', 'queen']);
+  // Fallback availableHaunts includes all 4 haunts; Queen telemetry & seals hidden in Minotaur mode.
+  assert.deepEqual(hauntSelect.children.map((o) => o.value), ['minotaur', 'dracula', 'queen', 'talos']);
   assert.equal(container.findByAttr('data-role', 'queen-telemetry'), null);
   assert.equal(svg.findAllByAttr('data-role', 'seal-marker').length, 0);
   assert.equal(playersBox.findAllByAttr('data-role', 'webbed-badge').length, 0);
@@ -1469,6 +1469,322 @@ test('3-haunt LOBBY switcher to Queen H3-01, Queen telemetry progression, 2D SVG
   assert.ok(allSummaryText.includes(xssScenario), 'scenarioId rendered verbatim in textContent');
   assert.ok(allSummaryText.includes(xssOutcome), 'seals.outcome rendered verbatim in textContent');
   assert.ok(allSummaryText.includes(xssVentNode), 'seals.vent.nodeId rendered verbatim in textContent');
+  const descendants = container.allDescendants();
+  assert.equal(descendants.filter((el) => el.tagName === 'SCRIPT').length, 0);
+  assert.equal(descendants.filter((el) => el.tagName === 'IMG').length, 0);
+  assert.equal(descendants.filter((el) => el.tagName === 'IFRAME').length, 0);
+
+  panel.dispose();
+});
+
+test('4-haunt LOBBY switcher to Talos H10-01, Talos telemetry progression, 2D SVG Defuse/Ankle overlay, null tributes hiding & XSS safety', async () => {
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const doc = createFakeDoc({ svgNs: true });
+  const container = new FakeElement('div');
+  const switchRequests = [];
+  let nextSwitchMode = 200;
+
+  const pkg = {
+    roomId: 'talos-room-a',
+    frameId: 'room-rh-yup-meters',
+    mapRevision: 2,
+    landmarks: [{ id: 'lm-core', kind: 'surface', label: 'Defuse Console', position: [0, 0, 0] }],
+    nodeBindings: [
+      { nodeId: 'spine', position: [0, 0, 0], enterRadiusMeters: 0.75, forbidden: false },
+      { nodeId: 'tribute-door', position: [2.4, 0, 1.4], enterRadiusMeters: 0.75, forbidden: false },
+      { nodeId: 'hall', position: [-2.2, 0, -1.5], enterRadiusMeters: 0.75, forbidden: false },
+    ],
+  };
+
+  const currentStatus = {
+    roomId: 'talos-room-a',
+    frameId: 'room-rh-yup-meters',
+    mapRevision: 2,
+    hauntType: 'minotaur',
+    // Omit availableHaunts initially to verify fallback defaults to ['minotaur', 'dracula', 'queen', 'talos']
+    scenarioId: 'minotaur',
+    phase: 'LOBBY',
+    round: null,
+    tributes: { delivered: 0, target: 10, remaining: 10 },
+    boss: null,
+    hostPaused: false,
+    stopped: false,
+    stopGeneration: 0,
+    landmarkCount: pkg.landmarks.length,
+    nodeBindingCount: pkg.nodeBindings.length,
+    connectedClients: 2,
+    players: [
+      { id: 'p1', name: 'Host', nodeId: 'spine', connected: true, downed: false, trackingState: 'tracking', trackingImmune: false },
+      { id: 'p2', name: 'Tech', nodeId: 'tribute-door', connected: true, downed: false, trackingState: 'tracking', trackingImmune: false },
+    ],
+    creature: { nodeId: 'hall', state: 'Patrol' },
+    creatures: [],
+    attacks: [],
+  };
+
+  const fetchImpl = async (url, init = {}) => {
+    if (url === '/api/unified/status') {
+      return fakeRes(200, JSON.parse(JSON.stringify(currentStatus)));
+    }
+    if (url === '/api/rooms/talos-room-a/package') {
+      return fakeRes(200, pkg, { ETag: '"rev-2-talos0001"' });
+    }
+    if (url === '/api/unified/switch-haunt') {
+      const parsedBody = init.body ? JSON.parse(init.body) : null;
+      switchRequests.push({
+        method: init.method || 'GET',
+        headers: init.headers || {},
+        body: parsedBody,
+      });
+      if (nextSwitchMode === 403) return fakeRes(403, { error: 'Forbidden: host secret required' });
+      if (nextSwitchMode === 409) return fakeRes(409, { error: 'Haunt can only be switched in LOBBY' });
+      currentStatus.hauntType = parsedBody.hauntType;
+      currentStatus.availableHaunts = ['minotaur', 'dracula', 'queen', 'talos'];
+      currentStatus.scenarioId = parsedBody.hauntType === 'talos' ? 'H10-01.talos' : 'minotaur';
+      if (parsedBody.hauntType === 'talos') {
+        currentStatus.tributes = null;
+        currentStatus.boss = {
+          hp: 200,
+          maxHp: 200,
+          suppressed: false,
+          suppressedRemainingMs: 0,
+          empShutdown: false,
+          empRemainingMs: 0,
+          defuseAvailable: false,
+          defuseNodeId: 'spine',
+          ankleNodeId: 'tribute-door',
+          outcome: null,
+        };
+        currentStatus.creature = { nodeId: 'hall', state: 'Patrol' };
+        currentStatus.creatures = [
+          { id: 'drone-1', nodeId: 'tribute-door', alive: true },
+          { id: 'drone-2', nodeId: 'spine', alive: false },
+        ];
+        currentStatus.attacks = [{ id: 'talos-atk-1', kind: 'talos', targetId: 'p1', hitInMs: 800 }];
+      }
+      return fakeRes(200, {
+        ok: true,
+        hauntType: currentStatus.hauntType,
+        scenarioId: currentStatus.scenarioId,
+        phase: currentStatus.phase,
+        stopGeneration: currentStatus.stopGeneration,
+      });
+    }
+    return fakeRes(404, { error: 'not found' });
+  };
+
+  const panel = mountUnifiedPanel(container, {
+    getToken: () => 'ctrl-tok-w8b',
+    fetchImpl,
+    pollMs: 60000,
+    doc,
+  });
+  await panel.refresh();
+
+  const summary = container.findByDataset('unifiedSummary');
+  const msg = container.findByDataset('unifiedMessage');
+  const secret = container.findByDataset('unifiedHostSecret');
+  const hauntSelect = container.findByAttr('data-role', 'haunt-select');
+  const switchBtn = container.findByAttr('data-role', 'btn-switch-haunt');
+  const svg = container.findByAttr('data-role', 'unified-map-svg');
+  const legend = container.findByAttr('data-role', 'unified-map-legend');
+
+  assert.ok(hauntSelect && switchBtn && svg && legend);
+
+  // Fallback availableHaunts includes all 4 haunts; Talos telemetry & markers hidden in Minotaur mode.
+  assert.deepEqual(hauntSelect.children.map((o) => o.value), ['minotaur', 'dracula', 'queen', 'talos']);
+  assert.equal(container.findByAttr('data-role', 'talos-telemetry'), null);
+  assert.equal(svg.findAllByAttr('data-role', 'defuse-marker').length, 0);
+  assert.equal(svg.findAllByAttr('data-role', 'ankle-marker').length, 0);
+  assert.equal(svg.findByAttr('data-role', 'boss-glyph').textContent, 'M');
+  assert.match(summary.allText(), /Tributes: 0\/10/);
+
+  // Empty secret rejected without POST.
+  hauntSelect.value = 'talos';
+  secret.value = '   ';
+  await switchBtn.onclick();
+  assert.equal(switchRequests.length, 0);
+  assert.equal(secret.value, '');
+  assert.match(msg.textContent, /Enter host secret/i);
+
+  // 403 Forbidden clears secret in finally.
+  hauntSelect.value = 'talos';
+  secret.value = 'wrong-talos-secret';
+  nextSwitchMode = 403;
+  await switchBtn.onclick();
+  assert.equal(secret.value, '', 'host secret cleared on 403');
+  assert.equal(switchRequests.length, 1);
+  assert.deepEqual(switchRequests[0].body, { hauntType: 'talos' });
+  assert.equal(switchRequests[0].headers['X-Haunt-Host-Secret'], 'wrong-talos-secret');
+  assert.match(msg.textContent, /host-only/i);
+
+  // 409 Conflict clears secret in finally.
+  hauntSelect.value = 'talos';
+  secret.value = 'talos-host-secret';
+  nextSwitchMode = 409;
+  await switchBtn.onclick();
+  assert.equal(secret.value, '', 'host secret cleared on 409');
+  assert.match(msg.textContent, /LOBBY only/i);
+
+  // 200 Switch to Talos: clears secret in finally, renders Talos H10-01 telemetry, hides tributes when null.
+  hauntSelect.value = 'talos';
+  secret.value = 'talos-host-secret';
+  nextSwitchMode = 200;
+  await switchBtn.onclick();
+  assert.equal(secret.value, '', 'host secret cleared on 200');
+  assert.equal(switchRequests.at(-1).method, 'POST');
+  assert.equal(switchRequests.at(-1).headers['Authorization'], 'Bearer ctrl-tok-w8b');
+  assert.equal(switchRequests.at(-1).headers['X-Haunt-Host-Secret'], 'talos-host-secret');
+  assert.deepEqual(switchRequests.at(-1).body, { hauntType: 'talos' });
+  assert.match(summary.allText(), /Haunt: talos \(H10-01\.talos\)/);
+  assert.doesNotMatch(summary.allText(), /Tributes:/, 'tributes === null must hide the Minotaur tributes line');
+  assert.equal(container.findByAttr('data-role', 'dracula-telemetry'), null);
+  assert.equal(container.findByAttr('data-role', 'queen-telemetry'), null);
+
+  // Stage 1: Active 200/200 Locked
+  let talosTelemetry = container.findByAttr('data-role', 'talos-telemetry');
+  assert.ok(talosTelemetry, 'Talos telemetry row rendered');
+  assert.match(talosTelemetry.textContent, /Talos HP: 200\/200/);
+  assert.match(talosTelemetry.textContent, /ACTIVE/);
+  assert.match(talosTelemetry.textContent, /Defuse \(@spine\): LOCKED/);
+  assert.doesNotMatch(talosTelemetry.textContent, /TALOS_DEFUSED/);
+
+  // SVG markers: boss glyph "T", TALOS label, locked slate dashed defuse ring, amber ankle ring, charge lane, Talos legend.
+  const bossGlyph = svg.findByAttr('data-role', 'boss-glyph');
+  assert.equal(bossGlyph.textContent, 'T');
+  assert.equal(bossGlyph.getAttribute('data-boss-kind'), 'talos');
+  assert.equal(svg.findByAttr('data-role', 'minotaur-label').textContent, 'TALOS (Patrol)');
+
+  let defuseMarker = svg.findByAttr('data-role', 'defuse-marker');
+  const ankleMarker = svg.findByAttr('data-role', 'ankle-marker');
+  assert.ok(defuseMarker && ankleMarker, 'defuse and ankle markers rendered');
+  assert.equal(defuseMarker.getAttribute('data-defuse-node'), 'spine');
+  assert.equal(defuseMarker.getAttribute('data-defuse-state'), 'locked');
+  assert.equal(defuseMarker.getAttribute('stroke'), '#475569');
+  assert.ok(defuseMarker.getAttribute('stroke-dasharray'), 'locked defuse core uses dashed ring');
+  assert.equal(ankleMarker.getAttribute('data-ankle-node'), 'tribute-door');
+  assert.equal(ankleMarker.getAttribute('stroke'), '#f59e0b');
+
+  const chargeLanes = svg.findAllByAttr('data-role', 'charge-lane');
+  assert.equal(chargeLanes.length, 1);
+  assert.equal(chargeLanes[0].getAttribute('data-source-node'), 'hall');
+  assert.equal(chargeLanes[0].getAttribute('data-target-node'), 'spine');
+
+  assert.match(legend.allText(), /Defuse Core/);
+  assert.match(legend.allText(), /Ankle Node/);
+  assert.match(legend.allText(), /Talos \(T\)/);
+  assert.match(legend.allText(), /Drones: 1\/2 alive/);
+
+  // Stage 2: R1, EMP Shutdown Ready (cyan ring)
+  currentStatus.phase = 'R1';
+  currentStatus.round = 1;
+  currentStatus.boss = {
+    hp: 150,
+    maxHp: 200,
+    suppressed: false,
+    suppressedRemainingMs: 0,
+    empShutdown: true,
+    empRemainingMs: 5200,
+    defuseAvailable: true,
+    defuseNodeId: 'spine',
+    ankleNodeId: 'tribute-door',
+    outcome: null,
+  };
+  await panel.refresh();
+
+  assert.equal(hauntSelect.disabled, true, 'haunt select disabled in R1');
+  assert.equal(switchBtn.disabled, true, 'switch button disabled in R1');
+  talosTelemetry = container.findByAttr('data-role', 'talos-telemetry');
+  assert.match(talosTelemetry.textContent, /Talos HP: 150\/200/);
+  assert.match(talosTelemetry.textContent, /EMP SHUTDOWN \(6s\)/);
+  assert.match(talosTelemetry.textContent, /Defuse \(@spine\): READY/);
+  defuseMarker = svg.findByAttr('data-role', 'defuse-marker');
+  assert.equal(defuseMarker.getAttribute('data-defuse-state'), 'ready');
+  assert.equal(defuseMarker.getAttribute('stroke'), '#06b6d4');
+  assert.equal(defuseMarker.getAttribute('stroke-dasharray'), null);
+
+  // Stage 3: Suppressed Ready (cyan ring)
+  currentStatus.boss = {
+    hp: 80,
+    maxHp: 200,
+    suppressed: true,
+    suppressedRemainingMs: 3400,
+    empShutdown: false,
+    empRemainingMs: 0,
+    defuseAvailable: true,
+    defuseNodeId: 'spine',
+    ankleNodeId: 'tribute-door',
+    outcome: null,
+  };
+  await panel.refresh();
+
+  talosTelemetry = container.findByAttr('data-role', 'talos-telemetry');
+  assert.match(talosTelemetry.textContent, /Talos HP: 80\/200/);
+  assert.match(talosTelemetry.textContent, /SUPPRESSED \(4s\)/);
+  assert.match(talosTelemetry.textContent, /Defuse \(@spine\): READY/);
+  defuseMarker = svg.findByAttr('data-role', 'defuse-marker');
+  assert.equal(defuseMarker.getAttribute('data-defuse-state'), 'ready');
+  assert.equal(defuseMarker.getAttribute('stroke'), '#06b6d4');
+
+  // Stage 4: TALOS_DEFUSED (emerald solid ring)
+  currentStatus.boss = {
+    hp: 0,
+    maxHp: 200,
+    suppressed: false,
+    suppressedRemainingMs: 0,
+    empShutdown: false,
+    empRemainingMs: 0,
+    defuseAvailable: false,
+    defuseNodeId: 'spine',
+    ankleNodeId: 'tribute-door',
+    outcome: 'TALOS_DEFUSED',
+  };
+  await panel.refresh();
+
+  talosTelemetry = container.findByAttr('data-role', 'talos-telemetry');
+  assert.match(talosTelemetry.textContent, /Talos HP: 0\/200/);
+  assert.match(talosTelemetry.textContent, /\[TALOS_DEFUSED\]/);
+  defuseMarker = svg.findByAttr('data-role', 'defuse-marker');
+  assert.equal(defuseMarker.getAttribute('data-defuse-state'), 'defused');
+  assert.equal(defuseMarker.getAttribute('stroke'), '#22c55e');
+  assert.equal(defuseMarker.getAttribute('stroke-dasharray'), null, 'defused core uses solid emerald ring');
+
+  // Verify every Talos SVG descendant uses SVG_NS and finite numeric coordinates.
+  const numericAttrs = new Set(['x', 'y', 'cx', 'cy', 'r', 'x1', 'y1', 'x2', 'y2', 'width', 'height']);
+  for (const node of svg.allDescendants()) {
+    assert.equal(node.namespaceURI, SVG_NS);
+    for (const [k, v] of Object.entries(node.attributes)) {
+      if (numericAttrs.has(k)) {
+        assert.ok(Number.isFinite(Number(v)), `numeric SVG attr ${k}=${v} must be finite`);
+      }
+    }
+  }
+
+  // XSS safety on untrusted boss.outcome, boss.defuseNodeId, boss.ankleNodeId, and scenarioId.
+  const xssScenario = '<script>alert("talos-scenario")</script>';
+  const xssOutcome = '<img src=x onerror=alert("talos-outcome")>';
+  const xssDefuseNode = '<iframe src="javascript:alert(1)"></iframe>';
+  const xssAnkleNode = '<svg onload=alert("ankle")></svg>';
+  currentStatus.scenarioId = xssScenario;
+  currentStatus.boss = {
+    hp: 50,
+    maxHp: 200,
+    suppressed: false,
+    suppressedRemainingMs: 0,
+    empShutdown: false,
+    empRemainingMs: 0,
+    defuseAvailable: true,
+    defuseNodeId: xssDefuseNode,
+    ankleNodeId: xssAnkleNode,
+    outcome: xssOutcome,
+  };
+  await panel.refresh();
+
+  const allSummaryText = summary.allText();
+  assert.ok(allSummaryText.includes(xssScenario), 'scenarioId rendered verbatim in textContent');
+  assert.ok(allSummaryText.includes(xssOutcome), 'boss.outcome rendered verbatim in textContent');
+  assert.ok(allSummaryText.includes(xssDefuseNode), 'boss.defuseNodeId rendered verbatim in textContent');
+  assert.ok(allSummaryText.includes(xssAnkleNode), 'boss.ankleNodeId rendered verbatim in textContent');
   const descendants = container.allDescendants();
   assert.equal(descendants.filter((el) => el.tagName === 'SCRIPT').length, 0);
   assert.equal(descendants.filter((el) => el.tagName === 'IMG').length, 0);
