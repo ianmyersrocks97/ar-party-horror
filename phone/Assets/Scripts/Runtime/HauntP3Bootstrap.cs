@@ -12,7 +12,8 @@ namespace ARPartyHorror
     ///
     /// Wires LanBeaconDiscovery, MinotaurClient, RoomLocationTracker, RoomLocationPoseSource,
     /// RoomOcclusionMeshLoader, RecHudOverlay, AmbientLaneMixer, LandmarkEditorController,
-    /// PreHauntSweepCoach, MinotaurArWorldPresenter, SupportCreatureArPresenter, and OfferingInteractionController.
+    /// PreHauntSweepCoach, MinotaurArWorldPresenter, SupportCreatureArPresenter, OfferingInteractionController,
+    /// and BreatherShopController.
     /// </summary>
     public sealed class HauntP3Bootstrap : MonoBehaviour
     {
@@ -51,6 +52,7 @@ namespace ARPartyHorror
         [SerializeField] private SupportCreatureArPresenter supportCreaturePresenter;
         [SerializeField] private RoomOcclusionMeshLoader occlusionMeshLoader;
         [SerializeField] private OfferingInteractionController interactionController;
+        [SerializeField] private BreatherShopController breatherShop;
         [SerializeField] private P3JoinFallbackController joinFallback;
 
         public LanBeaconDiscovery Discovery => discovery;
@@ -65,6 +67,7 @@ namespace ARPartyHorror
         public SupportCreatureArPresenter SupportCreaturePresenter => supportCreaturePresenter;
         public RoomOcclusionMeshLoader OcclusionMeshLoader => occlusionMeshLoader;
         public OfferingInteractionController InteractionController => interactionController;
+        public BreatherShopController ShopController => breatherShop;
         public P3JoinFallbackController JoinFallback => joinFallback;
 
         private string activeServerBaseUrl;
@@ -252,6 +255,7 @@ namespace ARPartyHorror
             if (supportCreaturePresenter == null) supportCreaturePresenter = GetOrAddChildComponent<SupportCreatureArPresenter>("SupportCreatureArPresenter");
             if (occlusionMeshLoader == null) occlusionMeshLoader = GetOrAddChildComponent<RoomOcclusionMeshLoader>("RoomOcclusionMeshLoader");
             if (interactionController == null) interactionController = GetOrAddChildComponent<OfferingInteractionController>("OfferingInteractionController");
+            if (breatherShop == null) breatherShop = GetOrAddChildComponent<BreatherShopController>("BreatherShopController");
             if (joinFallback == null) joinFallback = GetOrAddChildComponent<P3JoinFallbackController>("P3JoinFallbackController");
         }
 
@@ -297,6 +301,10 @@ namespace ARPartyHorror
             {
                 interactionController.SetShowSafetyButtons(recHud == null);
                 interactionController.Bind(minotaurClient, locationTracker, supportCreaturePresenter);
+            }
+            if (breatherShop != null && minotaurClient != null)
+            {
+                breatherShop.Bind(minotaurClient, locationTracker);
             }
             if (joinFallback != null && minotaurClient != null)
             {

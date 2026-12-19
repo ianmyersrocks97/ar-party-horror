@@ -572,6 +572,31 @@ namespace ARPartyHorror.Haunt
             return cmdId;
         }
 
+        // ---- breather shop & loadout ----
+        public bool SelectProfession(string professionId)
+        {
+            if (string.IsNullOrEmpty(professionId)) return false;
+            return Send("selectProfession", o => o["professionId"] = professionId);
+        }
+
+        public bool ShopBuy(string itemId)
+        {
+            if (string.IsNullOrEmpty(itemId)) return false;
+            return Send("shopBuy", o => o["itemId"] = itemId);
+        }
+
+        public bool UseItem(string itemId, string targetId = null)
+        {
+            if (string.IsNullOrEmpty(itemId)) return false;
+            return Send("useItem", o =>
+            {
+                o["itemId"] = itemId;
+                if (!string.IsNullOrEmpty(targetId)) o["targetId"] = targetId;
+            });
+        }
+
+        public bool SkipBreather() { return Send("skipBreather"); }
+
         // ---- unified ALL-STOP ----
         /// <summary>Always allowed (even tracking-lost / host-paused). Carries the current stopGeneration.</summary>
         public bool AllStop()
