@@ -7,16 +7,16 @@
       "counts": {
         "cancelled": 0,
         "fail": 0,
-        "pass": 182,
+        "pass": 237,
         "skipped": 0,
-        "tests": 182,
+        "tests": 237,
         "todo": 0
       },
-      "files_resolved": 13,
-      "finished_at": "2026-12-19T08:37:39Z",
+      "files_resolved": 16,
+      "finished_at": "2026-12-19T16:29:56Z",
       "outcome": "passed",
-      "revision": "8a7d149a94f3b7315ab2a4ef771ca4a6559723cd",
-      "started_at": "2026-12-19T08:37:21Z",
+      "revision": "4d4f97f9d488c3b2202b9ca30cab145fe93cfac6",
+      "started_at": "2026-12-19T16:29:37Z",
       "suite_id": "minotaur-core",
       "tree_dirty": false
     },
@@ -31,10 +31,10 @@
         "todo": 0
       },
       "files_resolved": 103,
-      "finished_at": "2026-12-19T08:39:36Z",
+      "finished_at": "2026-12-19T16:31:53Z",
       "outcome": "passed",
-      "revision": "8a7d149a94f3b7315ab2a4ef771ca4a6559723cd",
-      "started_at": "2026-12-19T08:37:39Z",
+      "revision": "4d4f97f9d488c3b2202b9ca30cab145fe93cfac6",
+      "started_at": "2026-12-19T16:29:56Z",
       "suite_id": "content-runtime",
       "tree_dirty": false
     }
