@@ -12,7 +12,7 @@ title: Roadmap
 - [x] Native Unity URP 14.0.12 client code (markerless spatial v2, HIVE spatial engine & EditMode tests, AR world presenter, offering interactions, QR fallback, occlusion shader, Socket.IO Minotaur client, bodycam darkness renderer, REC HUD, ambient audio mixer, `build-p3.cmd`, `BuildP3` target)
 - [ ] Unity 2022.3.62f3 URP asset import, EditMode tests, shader compile, and `BuildP3` Android APK build (gated on Unity Hub license activation & GPU/RAM headroom)
 - [ ] Physical two-phone Android/Pixel LAN verification (camera, ARCore tracking, markerless relocalization, portrait/landscape orientation parity, host-drop pause, ALL-STOP/resume)
-- [x] Authoritative opt-in Round-3 support creatures (`r3SupportCreatures`), server `cancelRevive` hold-cancel, Desktop 2D SVG live room map, and Track B runtime `RoomOcclusionMeshLoader` + `SupportCreatureArPresenter`
+- [x] Authoritative opt-in Round-3 support creatures (`r3SupportCreatures`), server `cancelRevive` hold-cancel, Minotaur breather shop/coins/professions, host-only Desktop match controls & 2D SVG live room map, and Track B `RoomOcclusionMeshLoader` + `SupportCreatureArPresenter` + `BreatherShopController`
 - [ ] Owner decisions on open design defaults (attack/down/breather/drift thresholds and enabling R3 support creatures by default)
 
 ## Milestone 2 — Roster depth
@@ -24,12 +24,13 @@ title: Roadmap
 ## Milestone 3 — More haunts
 
 - [x] 27 source-grounded finale scenarios playable as Content Lab slices
-- [ ] Bring a second haunt onto the full multi-round haunt loop after the Minotaur physical playtest
+- [x] Second full multi-round authoritative haunt (`dracula-haunt.js`, H6-01 Mirror Banish with Garlic Wards, Bat Swarms, and Mirror Banish) built and CPU-verified
+- [ ] Wire multi-haunt live selector into Unified LAN host and native Unity client, and build third full multi-round haunt
 
 ## Engineering
 
 - [x] Inspection generator
-- [x] Re-record test evidence for Wave 4 (`minotaur-core` and `content-runtime`) locally
+- [x] Re-record test evidence for Wave 5 (`minotaur-core` and `content-runtime`) locally
 - [ ] Publish updated inspection content to mominc.online after owner approval
 - [ ] Private source access for authorized reviewers
 - [ ] Automatic regeneration on each integration commit

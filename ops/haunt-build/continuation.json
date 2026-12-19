@@ -114,8 +114,38 @@
     "trackB": {
       "workspace": "C:/haunt-work/native-urp",
       "branch": "native/urp-markerless-v2",
+      "headCommit": "59fc0aa",
       "scope": "RoomOcclusionMeshLoader (opt-in knee-height forbidden boxes + missing-shader renderer disable), SupportCreatureArPresenter (slot recycling + strike targeting), real 3s hold-to-revive SendCancelRevive + server-authoritative haunt.revives sync, HauntP3Bootstrap wiring, and SupportCreatureAndOcclusionTests",
-      "verificationState": "CLAUDE_OPUS_RECHECK_IN_PROGRESS_UNITY_HUB_LICENSE_GATED"
+      "verificationState": "CPU_STATIC_VERIFIED_CLAUDE_OPUS_RECHECK_PASS_UNITY_HUB_LICENSE_GATED"
+    }
+  },
+  "wave5Baseline20261219": {
+    "date": "2026-12-19",
+    "trackA": {
+      "workspace": "C:/AR-Party-Horror",
+      "branch": "track-a/unified-lan-v2",
+      "wave5Commits": [
+        {
+          "commit": "d8d14a0",
+          "scope": "Minotaur breather shop (brick/medkit/snack/shield), coins, 5 starter professions, host-only POST /api/unified/action, and falseId-free recentEvents telemetry (Claude Opus re-check PASS)"
+        },
+        {
+          "commit": "9c03fd1",
+          "scope": "Dracula H6-01 Mirror Banish full multi-round haunt loop (dracula-haunt.js + 13/13 tests, Claude Opus re-check PASS)"
+        },
+        {
+          "commit": "ba854c2",
+          "scope": "Desktop Operator Console v3 host match controls, breather/revive/economy badges & XSS-safe event feed (Claude Opus re-check PASS)"
+        }
+      ],
+      "verificationState": "CPU_VERIFIED_WAVE5_CLAUDE_OPUS_RECHECK_PASS"
+    },
+    "trackB": {
+      "workspace": "C:/haunt-work/native-urp",
+      "branch": "native/urp-markerless-v2",
+      "headCommit": "4908c5f",
+      "scope": "MinotaurClient SelectProfession/ShopBuy/UseItem/SkipBreather, BreatherShopController (LOBBY professions, BREATHER shop/skip, R1-R3 quick-use targeting, non-overlapping y:0.33..0.86), HauntP3Bootstrap wiring, and BreatherShopAndLoadoutTests",
+      "verificationState": "CPU_STATIC_VERIFIED_CLAUDE_OPUS_RECHECK_PASS_UNITY_HUB_LICENSE_GATED"
     }
   },
   "objectiveStatus": "IN_PROGRESS",
@@ -162,7 +192,7 @@
     "Other historical source blockers require per-ID fresh reconciliation; see historicalSourceBlockers20261122. No blanket all-remaining-blocked claim."
   ],
   "safety": "Preserve unrelated dirty host/phone/mapper/reconstruction files. No git add -A. Reconcile lease owner/task identity before recovery; do not cancel productive workers or unknown processes. Stop this scheduler when no independent eligible work remains and every remaining ID has a precise escalated blocker.",
-  "updatedAt": "2026-12-19T06:55:00Z",
+  "updatedAt": "2026-12-19T07:45:00Z",
   "queue": {
     "schema": "haunt-promotion/2",
     "migrationBackup": "ops/haunt-build/queue-before-v2-20261122T012753Z.sqlite3",

@@ -5,11 +5,11 @@ system_id: haunt-runtime
 ---
 # Haunt runtime (Minotaur)
 
-**Purpose:** run one complete authoritative haunt — Minotaur engine, seeded monster brain, and multi-round haunt loop — exposed through the unified Socket.IO LAN server v2 (for native Unity phones) and the browser simulator.
+**Purpose:** run complete authoritative multi-round haunts — Minotaur (with breather shop, coins & starter professions) and Dracula H6-01 Mirror Banish (`dracula-haunt.js`) — exposed through the unified Socket.IO LAN server v2 (for native Unity phones) and the browser simulator.
 
 **Interfaces**
-- Commands from phones: join, rejoin (10-minute TTL with per-seat secret), begin, start, move, pickup, deliver (hold), holdAck, finishDelivery, cancel (with channel bookkeeping), sidestep, hitMinotaur, strike, revive, pickThread, layThread, trackingState (`tracking`/`limited`/`lost`), allStop, and resume (host-only). Commands carry identity and the current stop generation; strict schemas reject unknown fields.
-- Snapshots to phones: phase, round, nodes, offerings, creatures, host pause state, tracking immunity state, and the phone's own channel progress.
+- Commands from phones: join, rejoin (10-minute TTL with per-seat secret), begin, start, move, pickup, deliver (hold), holdAck, finishDelivery, cancel (with channel bookkeeping), sidestep, hitMinotaur, strike, revive, cancelRevive, pickThread, layThread, selectProfession, shopBuy, useItem, skipBreather, trackingState (`tracking`/`limited`/`lost`), allStop, and resume (host-only). Commands carry identity and the current stop generation; strict schemas reject unknown fields.
+- Snapshots to phones: phase, round, nodes, offerings, creatures, revives, breather timer, shop catalog, player coins/professions/loadout, host pause state, tracking immunity state, and the phone's own channel progress.
 - Safety & pause rules: single ALL-STOP latches the haunt and propagates across active host parties and map jobs; resume requires the active host and current stop generation. Host disconnect freezes the play clock (`hostPaused`) until host reconnect or seat-expiry handover (including during breathers). Tracking loss blocks outgoing actions immediately and delays damage immunity by 2.5 s (anti-cheat).
 - Spatial bindings: graph node positions update dynamically from RoomPackage v2 bindings (up to 11 Minotaur nodes: 7 playable and 4 forbidden with >= 1.0 m radius).
 - Brain: pure function of state and runtime clock (`advanceTo(ms)`), seeded RNG. No wall clock, no unseeded randomness.
