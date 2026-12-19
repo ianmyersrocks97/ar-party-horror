@@ -1581,7 +1581,9 @@ export function registerUnifiedHaunt(
       let dispatchPayload: any = parsedCmd.data;
       if (parsedCmd.data.type === 'reportMotion') {
         const motionData = parsedCmd.data;
-        if (!haunt.isHostPaused() && !wasStopped) {
+        const staleMotion =
+          typeof motionData.stopGeneration === 'number' && motionData.stopGeneration !== prevGen;
+        if (!staleMotion && !haunt.isHostPaused() && !wasStopped) {
           syncOverlayPlayers(t);
           gameTypeOverlay.onPlayerPoseMotion(
             st.playerId,
@@ -1595,6 +1597,17 @@ export function registerUnifiedHaunt(
             },
             t,
           );
+        }
+        // Only Golem implements an engine-level reportMotion handler; other haunts consume motion
+        // via gameTypeOverlay and poseUpdate without returning UNKNOWN_COMMAND error spam.
+        if (hauntType !== 'golem') {
+          if (!staleMotion) {
+            const overlayEvents = advanceOverlay(t);
+            if (overlayEvents.length > 0) {
+              broadcastSnapshots(true);
+            }
+          }
+          return;
         }
         const normalized: any = { ...motionData };
         if (normalized.sidestep === undefined && typeof normalized.lateralImpulse === 'number' && normalized.lateralImpulse >= 0.45) {
