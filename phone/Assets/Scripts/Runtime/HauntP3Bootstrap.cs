@@ -1,0 +1,442 @@
+using System;
+using ARPartyHorror.Haunt;
+using ARPartyHorror.Spatial;
+using UnityEngine;
+
+namespace ARPartyHorror
+{
+    /// <summary>
+    /// Unified runtime bootstrap for Haunt P3 (URP + Markerless Spatial v2 + Lane B3 Minotaur).
+    /// Auto-boots when scripting define HAUNT_P3 is set (without colliding with Phase1Bootstrap or RoomMapperBootstrap),
+    /// and can also be placed directly onto a scene GameObject as a regular runtime component.
+    ///
+    /// Wires LanBeaconDiscovery, MinotaurClient, RoomLocationTracker, RoomLocationPoseSource,
+    /// RecHudOverlay, AmbientLaneMixer, LandmarkEditorController, and PreHauntSweepCoach.
+    /// </summary>
+    public sealed class HauntP3Bootstrap : MonoBehaviour
+    {
+#if HAUNT_P3
+        public const bool Enabled = true;
+#else
+        public const bool Enabled = false;
+#endif
+
+        [Header("Behavior")]
+        [SerializeField] private bool autoConnectFirstDiscoveredServer = true;
+        [SerializeField] private bool autoStartLocationTracking = true;
+        [SerializeField] private int targetFrameRate = 30;
+
+        [Header("Room Location Tracking Pairing (Optional Pre-Configured / Runtime)")]
+        [SerializeField] private string trackingOrigin = "";
+        [SerializeField] private string trackingSetId = "";
+        [SerializeField] private string trackingJobId = "";
+        [SerializeField] private string trackingCapability = "";
+
+        private const string PrefTrackingOrigin = "HauntP3.TrackingOrigin";
+        private const string PrefTrackingSetId = "HauntP3.TrackingSetId";
+        private const string PrefTrackingJobId = "HauntP3.TrackingJobId";
+        private const string PrefTrackingCapability = "HauntP3.TrackingCapability";
+
+        [Header("Optional Pre-Assigned Components (auto-created if null)")]
+        [SerializeField] private LanBeaconDiscovery discovery;
+        [SerializeField] private MinotaurClient minotaurClient;
+        [SerializeField] private RoomLocationTracker locationTracker;
+        [SerializeField] private RoomLocationPoseSource poseSource;
+        [SerializeField] private RecHudOverlay recHud;
+        [SerializeField] private AmbientLaneMixer ambientMixer;
+        [SerializeField] private LandmarkEditorController landmarkEditor;
+        [SerializeField] private PreHauntSweepCoach sweepCoach;
+
+        public LanBeaconDiscovery Discovery => discovery;
+        public MinotaurClient Client => minotaurClient;
+        public RoomLocationTracker LocationTracker => locationTracker;
+        public RoomLocationPoseSource PoseSource => poseSource;
+        public RecHudOverlay RecHud => recHud;
+        public AmbientLaneMixer AmbientMixer => ambientMixer;
+        public LandmarkEditorController LandmarkEditor => landmarkEditor;
+        public PreHauntSweepCoach SweepCoach => sweepCoach;
+
+        private string activeServerBaseUrl;
+        private string configuredEditorOrigin;
+        private string configuredEditorRoomId;
+        private string configuredEditorSecret;
+        private bool wired;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void AutoBoot()
+        {
+            if (!Enabled || RoomMapperBootstrap.Enabled) return;
+            if (FindObjectOfType<HauntP3Bootstrap>() != null) return;
+
+            var root = new GameObject("HauntP3Root");
+            DontDestroyOnLoad(root);
+            root.AddComponent<HauntP3Bootstrap>();
+        }
+
+        private void Awake()
+        {
+            Application.targetFrameRate = Mathf.Clamp(targetFrameRate, 15, 60);
+            Screen.orientation = ScreenOrientation.Portrait;
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;
+
+            EnsureComponents();
+            WireStaticBindings();
+        }
+
+        private void OnEnable()
+        {
+            EnsureComponents();
+            WireStaticBindings();
+            SubscribeEvents(true);
+            SyncLandmarkEditorCredentials();
+            TryRestoreSavedTrackingPairing();
+            if (autoStartLocationTracking)
+            {
+                TryStartLocationTracking();
+            }
+        }
+
+        private void OnDisable()
+        {
+            SubscribeEvents(false);
+        }
+
+        private void OnDestroy()
+        {
+            SubscribeEvents(false);
+        }
+
+        public void ConnectToServer(HauntServerInfo server)
+        {
+            if (server == null || minotaurClient == null) return;
+            activeServerBaseUrl = server.BaseUrl;
+            minotaurClient.Connect(server);
+            SyncLandmarkEditorCredentials();
+            if (autoStartLocationTracking) TryStartLocationTracking();
+        }
+
+        public void ConnectToUrl(string baseUrl, string wsPath = "/socket.io")
+        {
+            if (string.IsNullOrWhiteSpace(baseUrl) || minotaurClient == null) return;
+            activeServerBaseUrl = baseUrl.Trim().TrimEnd('/');
+            minotaurClient.Connect(baseUrl, wsPath);
+            SyncLandmarkEditorCredentials();
+            if (autoStartLocationTracking) TryStartLocationTracking();
+        }
+
+        /// <summary>
+        /// Configures and optionally starts markerless room localization tracking for Haunt P3.
+        /// </summary>
+        public bool ConfigureLocationTracking(string origin, string setId, string jobId, string capability, bool startImmediately = true, bool persistPairing = false)
+        {
+            EnsureComponents();
+            WireStaticBindings();
+
+            string resolvedOrigin = !string.IsNullOrWhiteSpace(origin)
+                ? origin.Trim().TrimEnd('/')
+                : (!string.IsNullOrWhiteSpace(minotaurClient?.ServerBaseUrl)
+                    ? minotaurClient.ServerBaseUrl
+                    : activeServerBaseUrl);
+
+            if (string.IsNullOrWhiteSpace(resolvedOrigin) ||
+                string.IsNullOrWhiteSpace(setId) ||
+                string.IsNullOrWhiteSpace(jobId) ||
+                string.IsNullOrWhiteSpace(capability))
+            {
+                return false;
+            }
+
+            trackingOrigin = resolvedOrigin;
+            trackingSetId = setId.Trim();
+            trackingJobId = jobId.Trim();
+            trackingCapability = capability.Trim();
+
+            if (persistPairing)
+            {
+                PlayerPrefs.SetString(PrefTrackingOrigin, trackingOrigin);
+                PlayerPrefs.SetString(PrefTrackingSetId, trackingSetId);
+                PlayerPrefs.SetString(PrefTrackingJobId, trackingJobId);
+                PlayerPrefs.SetString(PrefTrackingCapability, trackingCapability);
+                PlayerPrefs.Save();
+            }
+
+            if (locationTracker == null) return false;
+            try
+            {
+                locationTracker.Configure(trackingOrigin, trackingSetId, trackingJobId, trackingCapability);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("[HauntP3Bootstrap] RoomLocationTracker.Configure failed: " + ex.Message);
+                return false;
+            }
+
+            if (startImmediately)
+            {
+                locationTracker.BeginTracking();
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Starts room tracking if pairing credentials are configured on the tracker or bootstrap.
+        /// </summary>
+        public bool TryStartLocationTracking()
+        {
+            if (locationTracker == null) return false;
+            if (locationTracker.IsActive) return true;
+
+            if (!locationTracker.IsConfigured)
+            {
+                string resolvedOrigin = !string.IsNullOrWhiteSpace(trackingOrigin)
+                    ? trackingOrigin
+                    : (!string.IsNullOrWhiteSpace(minotaurClient?.ServerBaseUrl)
+                        ? minotaurClient.ServerBaseUrl
+                        : activeServerBaseUrl);
+                if (!string.IsNullOrWhiteSpace(resolvedOrigin) &&
+                    !string.IsNullOrWhiteSpace(trackingSetId) &&
+                    !string.IsNullOrWhiteSpace(trackingJobId) &&
+                    !string.IsNullOrWhiteSpace(trackingCapability))
+                {
+                    try
+                    {
+                        locationTracker.Configure(resolvedOrigin, trackingSetId, trackingJobId, trackingCapability);
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.LogWarning("[HauntP3Bootstrap] RoomLocationTracker.Configure failed: " + ex.Message);
+                        return false;
+                    }
+                }
+            }
+
+            if (!locationTracker.IsConfigured) return false;
+            locationTracker.BeginTracking();
+            return locationTracker.IsActive;
+        }
+
+        private void TryRestoreSavedTrackingPairing()
+        {
+            if (string.IsNullOrWhiteSpace(trackingOrigin))
+                trackingOrigin = PlayerPrefs.GetString(PrefTrackingOrigin, "");
+            if (string.IsNullOrWhiteSpace(trackingSetId))
+                trackingSetId = PlayerPrefs.GetString(PrefTrackingSetId, "");
+            if (string.IsNullOrWhiteSpace(trackingJobId))
+                trackingJobId = PlayerPrefs.GetString(PrefTrackingJobId, "");
+            if (string.IsNullOrWhiteSpace(trackingCapability))
+                trackingCapability = PlayerPrefs.GetString(PrefTrackingCapability, "");
+        }
+
+        private void EnsureComponents()
+        {
+            if (discovery == null) discovery = GetOrAddChildComponent<LanBeaconDiscovery>("LanBeaconDiscovery");
+            if (minotaurClient == null) minotaurClient = GetOrAddChildComponent<MinotaurClient>("MinotaurClient");
+            if (locationTracker == null) locationTracker = GetOrAddChildComponent<RoomLocationTracker>("RoomLocationTracker");
+            if (poseSource == null) poseSource = GetOrAddChildComponent<RoomLocationPoseSource>("RoomLocationPoseSource");
+            if (recHud == null) recHud = GetOrAddChildComponent<RecHudOverlay>("RecHudOverlay");
+            if (ambientMixer == null) ambientMixer = GetOrAddChildComponent<AmbientLaneMixer>("AmbientLaneMixer");
+            if (landmarkEditor == null) landmarkEditor = GetOrAddChildComponent<LandmarkEditorController>("LandmarkEditorController");
+            if (sweepCoach == null) sweepCoach = GetOrAddChildComponent<PreHauntSweepCoach>("PreHauntSweepCoach");
+        }
+
+        private void WireStaticBindings()
+        {
+            if (poseSource != null && locationTracker != null)
+            {
+                poseSource.Configure(locationTracker, locationTracker.GameLocation);
+            }
+            if (minotaurClient != null && poseSource != null)
+            {
+                minotaurClient.SetPoseSource(poseSource);
+            }
+            if (recHud != null && minotaurClient != null)
+            {
+                recHud.Bind(minotaurClient);
+            }
+            if (ambientMixer != null && minotaurClient != null)
+            {
+                ambientMixer.BindClient(minotaurClient);
+            }
+            if (landmarkEditor != null && locationTracker != null)
+            {
+                landmarkEditor.LocationTracker = locationTracker;
+            }
+            if (sweepCoach != null && locationTracker != null)
+            {
+                sweepCoach.SetLocationTracker(locationTracker);
+            }
+            if (locationTracker != null && locationTracker.TrackedCamera != null)
+            {
+                BindTrackedCamera(locationTracker.TrackedCamera);
+            }
+        }
+
+        private void SubscribeEvents(bool subscribe)
+        {
+            if (subscribe && wired) return;
+            if (!subscribe && !wired) return;
+
+            if (discovery != null)
+            {
+                discovery.ServerFound -= OnServerFound;
+                discovery.ServerUpdated -= OnServerUpdated;
+                if (subscribe)
+                {
+                    discovery.ServerFound += OnServerFound;
+                    discovery.ServerUpdated += OnServerUpdated;
+                }
+            }
+
+            if (minotaurClient != null)
+            {
+                minotaurClient.Joined -= OnClientJoined;
+                minotaurClient.HostChanged -= OnHostChanged;
+                minotaurClient.SnapshotReceived -= OnSnapshotReceived;
+                minotaurClient.RoomPackageReady -= OnRoomPackageReady;
+                if (subscribe)
+                {
+                    minotaurClient.Joined += OnClientJoined;
+                    minotaurClient.HostChanged += OnHostChanged;
+                    minotaurClient.SnapshotReceived += OnSnapshotReceived;
+                    minotaurClient.RoomPackageReady += OnRoomPackageReady;
+                }
+            }
+
+            if (locationTracker != null)
+            {
+                locationTracker.RigBuilt -= OnTrackerRigBuilt;
+                if (subscribe)
+                {
+                    locationTracker.RigBuilt += OnTrackerRigBuilt;
+                }
+            }
+
+            wired = subscribe;
+        }
+
+        private void OnTrackerRigBuilt(Camera cam)
+        {
+            BindTrackedCamera(cam);
+        }
+
+        private void BindTrackedCamera(Camera cam)
+        {
+            if (cam == null) return;
+            if (ambientMixer != null)
+            {
+                ambientMixer.SetListener(cam.transform);
+            }
+            if (sweepCoach != null)
+            {
+                sweepCoach.SetCamera(cam);
+            }
+        }
+
+        private void OnServerFound(HauntServerInfo server)
+        {
+            if (server == null) return;
+            if (autoConnectFirstDiscoveredServer && minotaurClient != null && minotaurClient.Link == HauntLinkState.Disconnected)
+            {
+                ConnectToServer(server);
+            }
+        }
+
+        private void OnServerUpdated(HauntServerInfo server)
+        {
+            if (server == null) return;
+            if (string.IsNullOrEmpty(activeServerBaseUrl) || string.Equals(activeServerBaseUrl, server.BaseUrl, StringComparison.OrdinalIgnoreCase))
+            {
+                activeServerBaseUrl = server.BaseUrl;
+                SyncLandmarkEditorCredentials();
+            }
+        }
+
+        private void OnClientJoined(string playerId, bool rejoined)
+        {
+            SyncLandmarkEditorCredentials();
+        }
+
+        private void OnHostChanged(MinotaurHostChangedEvent evt)
+        {
+            SyncLandmarkEditorCredentials();
+        }
+
+        private void OnSnapshotReceived(MinotaurView view)
+        {
+            SyncLandmarkEditorCredentials();
+        }
+
+        private void OnRoomPackageReady(string json, MinotaurPackageHeader header, bool fromCache)
+        {
+            string error = null;
+            if (poseSource != null && poseSource.UpdateRoomPackageFromJson(json, out error))
+            {
+                if (landmarkEditor != null && poseSource.ActivePackage != null && !landmarkEditor.IsDirty)
+                {
+                    landmarkEditor.LoadPackage(poseSource.ActivePackage, out _);
+                }
+            }
+            else if (!string.IsNullOrEmpty(error))
+            {
+                Debug.LogWarning("[HauntP3Bootstrap] RoomPackage v2 rejected: " + error);
+            }
+
+            SyncLandmarkEditorCredentials();
+            if (autoStartLocationTracking)
+            {
+                TryStartLocationTracking();
+            }
+        }
+
+        private void SyncLandmarkEditorCredentials()
+        {
+            if (landmarkEditor == null || minotaurClient == null) return;
+
+            string baseUrl = !string.IsNullOrEmpty(minotaurClient.ServerBaseUrl)
+                ? minotaurClient.ServerBaseUrl
+                : activeServerBaseUrl;
+            string roomId = !string.IsNullOrEmpty(minotaurClient.RoomId)
+                ? minotaurClient.RoomId
+                : (minotaurClient.Package != null && !string.IsNullOrEmpty(minotaurClient.Package.roomId)
+                    ? minotaurClient.Package.roomId
+                    : poseSource?.ActivePackage?.roomId);
+            string hostSecret = minotaurClient.HostSecret;
+
+            if (!minotaurClient.IsHost ||
+                string.IsNullOrEmpty(baseUrl) ||
+                string.IsNullOrEmpty(roomId) ||
+                string.IsNullOrEmpty(hostSecret))
+            {
+                return;
+            }
+
+            if (string.Equals(configuredEditorOrigin, baseUrl, StringComparison.Ordinal) &&
+                string.Equals(configuredEditorRoomId, roomId, StringComparison.Ordinal) &&
+                string.Equals(configuredEditorSecret, hostSecret, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            try
+            {
+                landmarkEditor.Configure(baseUrl, roomId, hostSecret, LandmarkAuthHeaderMode.HostSecret);
+                configuredEditorOrigin = baseUrl;
+                configuredEditorRoomId = roomId;
+                configuredEditorSecret = hostSecret;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("[HauntP3Bootstrap] LandmarkEditorController.Configure failed: " + ex.Message);
+            }
+        }
+
+        private T GetOrAddChildComponent<T>(string childName) where T : Component
+        {
+            T existing = GetComponentInChildren<T>(true);
+            if (existing != null) return existing;
+            var child = new GameObject(childName);
+            child.transform.SetParent(transform, false);
+            return child.AddComponent<T>();
+        }
+    }
+}

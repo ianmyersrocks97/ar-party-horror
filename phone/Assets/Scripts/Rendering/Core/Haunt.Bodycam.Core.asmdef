@@ -1,0 +1,14 @@
+{
+    "name": "Haunt.Bodycam.Core",
+    "rootNamespace": "ARPartyHorror.Haunt.Bodycam",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

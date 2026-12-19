@@ -13,15 +13,20 @@ using UnityEngine.XR.Management;
 public static class HorrorApkBuild
 {
     const string PackageName = "com.horror.party.test";
-    const string ApkPath = "D:/AR-Party-Horror/builds/android/horror-phase01-pixel10-4e9c21f-dirty-20261115-v4.apk";
+
+    static string RepoRoot()
+    {
+        return Path.GetFullPath(Path.Combine(Application.dataPath, "../..")).Replace('\\', '/');
+    }
 
     public static void Build()
     {
         Configure();
-        Directory.CreateDirectory(Path.GetDirectoryName(ApkPath));
+        string apkPath = RepoRoot() + "/builds/android/horror-phase01-pixel10-4e9c21f-dirty-20261115-v4.apk";
+        Directory.CreateDirectory(Path.GetDirectoryName(apkPath));
         var report = BuildPipeline.BuildPlayer(
             EditorBuildSettings.scenes,
-            ApkPath,
+            apkPath,
             BuildTarget.Android,
             BuildOptions.Development);
         var summary = report.summary;
@@ -31,14 +36,14 @@ public static class HorrorApkBuild
             EditorApplication.Exit(1);
             return;
         }
-        Debug.Log("BUILD_OK " + ApkPath + " bytes=" + summary.totalSize);
+        Debug.Log("BUILD_OK " + apkPath + " bytes=" + summary.totalSize);
         EditorApplication.Exit(0);
     }
 
     public static void BuildMapper()
     {
         Configure(5, true);
-        const string output = "D:/AR-Party-Horror/builds/android/haunt-v5.apk";
+        string output = RepoRoot() + "/builds/android/haunt-v5.apk";
         Directory.CreateDirectory(Path.GetDirectoryName(output));
         var report = BuildPipeline.BuildPlayer(EditorBuildSettings.scenes, output, BuildTarget.Android, BuildOptions.Development);
         Debug.Log("MAPPER_BUILD_" + report.summary.result + " bytes=" + report.summary.totalSize + " errors=" + report.summary.totalErrors);
@@ -50,7 +55,7 @@ public static class HorrorApkBuild
         Debug.Log("LOCATION_TEST_BURST_DISABLED=" + Environment.GetCommandLineArgs().Contains("--burst-disable-compilation"));
         ARPartyHorror.Editor.RoomLocationTrackerCheck.Validate();
         Configure(6, true);
-        const string output = "D:/AR-Party-Horror/builds/android/haunt-v6-location-test.apk";
+        string output = RepoRoot() + "/builds/android/haunt-v6-location-test.apk";
         Directory.CreateDirectory(Path.GetDirectoryName(output));
         var report = BuildPipeline.BuildPlayer(EditorBuildSettings.scenes, output, BuildTarget.Android, BuildOptions.Development);
         Debug.Log("LOCATION_BUILD_" + report.summary.result + " bytes=" + report.summary.totalSize + " errors=" + report.summary.totalErrors);
@@ -61,7 +66,7 @@ public static class HorrorApkBuild
     {
         ARPartyHorror.Editor.RoomLocationTrackerCheck.Validate();
         Configure(7, true);
-        const string output = "D:/AR-Party-Horror/builds/android/haunt-v7-full-pass-test.apk";
+        string output = RepoRoot() + "/builds/android/haunt-v7-full-pass-test.apk";
         Directory.CreateDirectory(Path.GetDirectoryName(output));
         var report = BuildPipeline.BuildPlayer(EditorBuildSettings.scenes, output, BuildTarget.Android, BuildOptions.Development);
         Debug.Log("FULL_PASS_BUILD_" + report.summary.result + " apkBytes=" + (File.Exists(output) ? new FileInfo(output).Length : 0) + " errors=" + report.summary.totalErrors);
@@ -73,7 +78,7 @@ public static class HorrorApkBuild
     public static void BuildP2()
     {
         const int version = 8;
-        var root = Path.GetFullPath(Path.Combine(Application.dataPath, "../.."));
+        var root = RepoRoot();
         string sha = Git(root, "rev-parse --short HEAD");
         string dirty = Git(root, "status --porcelain -- phone/Assets phone/Packages phone/ProjectSettings").Length > 0 ? "-dirty" : "";
         Configure(version, false);
@@ -91,6 +96,83 @@ public static class HorrorApkBuild
         var report = BuildPipeline.BuildPlayer(EditorBuildSettings.scenes, output, BuildTarget.Android, BuildOptions.Development);
         Debug.Log("P2_BUILD_" + report.summary.result + " path=" + output + " errors=" + report.summary.totalErrors);
         EditorApplication.Exit(report.summary.result == BuildResult.Succeeded && report.summary.totalErrors == 0 ? 0 : 1);
+    }
+
+    // P3 URP + Markerless Spatial v2 build. Distinct app id so it installs beside P2 and Room Mapper.
+    // Run: Unity.exe -batchmode -quit -projectPath phone -buildTarget Android -executeMethod HorrorApkBuild.BuildP3 -logFile build.log
+    public static void BuildP3()
+    {
+        EnsureUrpReadinessForP3();
+        const int version = 9;
+        var root = RepoRoot();
+        string sha = Git(root, "rev-parse --short HEAD");
+        string dirty = Git(root, "status --porcelain -- phone/Assets phone/Packages phone/ProjectSettings").Length > 0 ? "-dirty" : "";
+        Configure(version, false);
+        ExcludeMapperShaders();
+        EnsureArCoreDepthOptional();
+        var p3Defines = PlayerSettings.GetScriptingDefineSymbolsForGroup(BuildTargetGroup.Android)
+            .Split(';')
+            .Where(d => !string.IsNullOrEmpty(d) && d != "HAUNT_MAPPER" && d != "HAUNT_P3")
+            .ToList();
+        p3Defines.Add("HAUNT_P3");
+        PlayerSettings.SetScriptingDefineSymbolsForGroup(BuildTargetGroup.Android, string.Join(";", p3Defines));
+        PlayerSettings.productName = "Haunt P3";
+        PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.horror.party.p3");
+        PlayerSettings.insecureHttpOption = InsecureHttpOption.AlwaysAllowed; // LAN http host, dev build only
+        PlayerSettings.Android.forceInternetPermission = true;
+        string output = root + "/builds/haunt-p3-v" + version + "-" + sha + dirty + ".apk";
+        Directory.CreateDirectory("Assets/Resources");
+        File.WriteAllText(
+            "Assets/Resources/HauntBuildInfo.txt",
+            "Haunt P3 v" + version + " " + sha + dirty + " urp-markerless dev " + DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm") + "Z\n");
+        AssetDatabase.ImportAsset("Assets/Resources/HauntBuildInfo.txt");
+        AssetDatabase.SaveAssets();
+        Directory.CreateDirectory(Path.GetDirectoryName(output));
+        var report = BuildPipeline.BuildPlayer(EditorBuildSettings.scenes, output, BuildTarget.Android, BuildOptions.Development);
+        Debug.Log("P3_BUILD_" + report.summary.result + " path=" + output + " errors=" + report.summary.totalErrors);
+        EditorApplication.Exit(report.summary.result == BuildResult.Succeeded && report.summary.totalErrors == 0 ? 0 : 1);
+    }
+
+    // Ensures non-depth ARCore Android phones can install and run (ARCoreSettings.Requirement.Optional == 1).
+    static void EnsureArCoreDepthOptional()
+    {
+        const string settingsPath = "Assets/XR/Settings/ARCoreSettings.asset";
+        var asset = AssetDatabase.LoadMainAssetAtPath(settingsPath);
+        if (asset == null)
+        {
+            Debug.LogWarning("ARCORE_DEPTH_CHECK missing " + settingsPath);
+            return;
+        }
+        var so = new SerializedObject(asset);
+        var depthProp = so.FindProperty("m_Depth");
+        if (depthProp != null && depthProp.intValue != 1)
+        {
+            depthProp.intValue = 1;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(asset);
+            AssetDatabase.SaveAssets();
+            Debug.Log("ARCORE_DEPTH_CHECK updated m_Depth to Optional (1)");
+        }
+        else
+        {
+            Debug.Log("ARCORE_DEPTH_CHECK m_Depth=" + (depthProp != null ? depthProp.intValue.ToString() : "missing") + " (Optional=1)");
+        }
+    }
+
+    static void EnsureUrpReadinessForP3()
+    {
+        var rp = GraphicsSettings.defaultRenderPipeline;
+        if (rp == null)
+        {
+            const string message = "URP_READINESS_FAILED GraphicsSettings.defaultRenderPipeline is null. Assign a UniversalRenderPipelineAsset with ARBackgroundRendererFeature and BodycamDarknessFeature before building Haunt P3.";
+            Debug.LogError(message);
+            if (Application.isBatchMode)
+            {
+                EditorApplication.Exit(1);
+            }
+            throw new InvalidOperationException(message);
+        }
+        Debug.Log("URP_READINESS activeRenderPipeline=" + rp.name + " (" + rp.GetType().FullName + ")");
     }
 
     static string Git(string dir, string args)
@@ -131,7 +213,7 @@ public static class HorrorApkBuild
         EditorUserBuildSettings.exportAsGoogleAndroidProject = false;
 
         EnableArCoreOnly();
-        var defines = PlayerSettings.GetScriptingDefineSymbolsForGroup(BuildTargetGroup.Android).Split(';').Where(d => d != "" && d != "HAUNT_MAPPER").ToList();
+        var defines = PlayerSettings.GetScriptingDefineSymbolsForGroup(BuildTargetGroup.Android).Split(';').Where(d => d != "" && d != "HAUNT_MAPPER" && d != "HAUNT_P3").ToList();
         if (mapper) defines.Add("HAUNT_MAPPER");
         PlayerSettings.SetScriptingDefineSymbolsForGroup(BuildTargetGroup.Android, string.Join(";", defines));
         if (mapper)

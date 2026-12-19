@@ -12,6 +12,12 @@ namespace ARPartyHorror
         private static GameObject root;
         private static Font uiFont;
 
+        /// <summary>
+        /// Configurable target frame rate. Defaults to 30 fps to stay within mobile
+        /// ARCore thermal budgets on Pixel devices while maintaining portrait lock.
+        /// </summary>
+        public static int TargetFrameRate = 30;
+
         private class ArRig
         {
             public GameObject Root;
@@ -26,10 +32,11 @@ namespace ARPartyHorror
         private static void Boot()
         {
             if (RoomMapperBootstrap.Enabled) return;
+            if (HauntP3Bootstrap.Enabled) return;
             if (root != null) return;
             if (Object.FindObjectOfType<Phase1Flow>() != null) return;
 
-            Application.targetFrameRate = 60;
+            Application.targetFrameRate = Mathf.Clamp(TargetFrameRate, 15, 60);
             Screen.orientation = ScreenOrientation.Portrait;
             uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 

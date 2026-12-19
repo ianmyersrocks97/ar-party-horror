@@ -1,0 +1,41 @@
+<linker>
+    <!-- Preserve Newtonsoft.Json reflection & converters under IL2CPP stripping -->
+    <assembly fullname="Newtonsoft.Json" preserve="all" />
+
+    <!-- Preserve SocketIOUnity / SocketIOClient transport & serializer types -->
+    <assembly fullname="SocketIOUnity" preserve="all" ignoreIfMissing="1" />
+    <assembly fullname="SocketIOClient" preserve="all" ignoreIfMissing="1" />
+    <assembly fullname="SocketIOClient.Newtonsoft.Json" preserve="all" ignoreIfMissing="1" />
+    <assembly fullname="SocketIO.Core" preserve="all" ignoreIfMissing="1" />
+    <assembly fullname="SocketIO.Serializer.Core" preserve="all" ignoreIfMissing="1" />
+    <assembly fullname="SocketIO.Serializer.NewtonsoftJson" preserve="all" ignoreIfMissing="1" />
+
+    <!-- Preserve ARPartyHorror serialization DTOs and spatial contracts -->
+    <assembly fullname="Assembly-CSharp" preserve="nothing">
+        <namespace fullname="ARPartyHorror" preserve="all" />
+        <namespace fullname="ARPartyHorror.Spatial" preserve="all" />
+        <namespace fullname="ARPartyHorror.Haunt" preserve="all" />
+        <namespace fullname="ARPartyHorror.Network" preserve="all" />
+
+        <!-- Legacy global-namespace SocketClient wire DTOs -->
+        <type fullname="CreateRoomRequest" preserve="all" />
+        <type fullname="CreateRoomResponse" preserve="all" />
+        <type fullname="JoinRequest" preserve="all" />
+        <type fullname="JoinResponse" preserve="all" />
+        <type fullname="ReconnectRequest" preserve="all" />
+        <type fullname="ReconnectResponse" preserve="all" />
+        <type fullname="RoomData" preserve="all" />
+        <type fullname="PlayerData" preserve="all" />
+        <type fullname="PlayerLeftData" preserve="all" />
+        <type fullname="PhaseChangeData" preserve="all" />
+        <type fullname="AnchorData" preserve="all" />
+        <type fullname="Vector3Data" preserve="all" />
+        <type fullname="QuaternionData" preserve="all" />
+        <type fullname="AnchorMapData" preserve="all" />
+        <type fullname="RoomDimensionsData" preserve="all" />
+        <type fullname="AllStopData" preserve="all" />
+        <type fullname="ErrorData" preserve="all" />
+        <type fullname="PrivateViewData" preserve="all" />
+        <type fullname="ReadyUpdateData" preserve="all" />
+    </assembly>
+</linker>

@@ -1,0 +1,905 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Text.RegularExpressions;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using SocketIOClient;
+using SocketIOClient.Newtonsoft.Json;
+using SocketIOClient.Transport;
+using Unity.Collections;
+using UnityEngine;
+using UnityEngine.Networking;
+using UnityEngine.XR.ARFoundation;
+using UnityEngine.XR.ARSubsystems;
+
+namespace ARPartyHorror.Haunt
+{
+    public enum HauntLinkState { Disconnected, Connecting, Handshaking, Joined }
+    public enum HauntTracking { Tracking, Limited, Lost }
+
+    /// <summary>Supplies the player's pose in the RoomPackage v2 frame (metres). Implemented by Lane B1+B2's spatial layer.</summary>
+    public interface IRoomPoseSource
+    {
+        bool TryGetRoomPose(out Vector3 position, out Quaternion rotation);
+    }
+
+    // ---- wire DTOs (names match JSON keys on purpose; prefixed to avoid clashing with SocketClient.cs globals) ----
+    [Serializable] public sealed class MinotaurAllStopEvent { public string triggeredBy; public string reason; public int stopGeneration; public long timestamp; }
+    [Serializable] public sealed class MinotaurResumedEvent { public string resumedBy; public int stopGeneration; public long timestamp; }
+    [Serializable] public sealed class MinotaurHostChangedEvent { public string previousHost; public string hostId; public bool hostResumed; public long timestamp; }
+    [Serializable] public sealed class MinotaurPackageAnnouncement { public string roomId; public string frameId; public int mapRevision; public int landmarkCount; public int nodeBindingCount; }
+    [Serializable] public sealed class MinotaurForbiddenZone { public string nodeId; public long timestamp; }
+    [Serializable] public sealed class MinotaurPoseError { public string code; public string message; }
+    [Serializable] public sealed class MinotaurPeerPose { public string playerId; public float[] position; public float[] rotation; public string trackingState; public double timestampMs; }
+    [Serializable] public sealed class MinotaurPartyPoses { public string roomId; public string frameId; public int mapRevision; public MinotaurPeerPose[] poses; public double serverTimeMs; }
+    [Serializable]
+    public sealed class MinotaurPoseUpdatePayload
+    {
+        [JsonProperty("frameId")] public string frameId;
+        [JsonProperty("position")] public float[] position;
+        [JsonProperty("rotation")] public float[] rotation;
+        [JsonProperty("trackingState")] public string trackingState;
+        [JsonProperty("timestampMs")] public double timestampMs;
+    }
+
+    /// <summary>Only what the pose channel needs from RoomPackage v2. The full package stays opaque JSON for Lane B1+B2.</summary>
+    public sealed class MinotaurPackageHeader { public string roomId; public string frameId; public int mapRevision; public string etag; }
+
+    public sealed class MinotaurOffering { public string id; public string label; public string nodeId; public string state; public string carriedBy; }
+
+    /// <summary>Slim, already-parsed view of a server snapshot frame (haunt.getSnapshot).</summary>
+    public sealed class MinotaurView
+    {
+        public string phase;
+        public string hostId;
+        public bool hostPaused;
+        public bool stopped;
+        public int stopGeneration;
+        public string stoppedBy;
+        public string myNodeId;
+        public string carryingOfferingId;
+        public string channelId;          // active delivery/pickup channel (for holdAck / finishDelivery / cancel)
+        public float channelProgress;
+        public string trackingState = "tracking";
+        public bool trackingImmune;
+        public int hp;
+        public bool downed;
+        public int tributesDelivered;
+        public int tributesTarget;
+        public List<MinotaurOffering> offerings = new List<MinotaurOffering>();
+        public JObject raw;               // full snapshot for anything not mapped here
+    }
+
+    /// <summary>
+    /// Native Minotaur client for the unified HAUNT LAN server (host/src/unified-haunt.ts).
+    ///  - Socket.IO: ONE game event "frame" carrying a JSON string (&lt;= 4096 bytes), plus "poseUpdate" (object) for the
+    ///    room-space pose channel. Server events: frame, unifiedAllStop, unifiedResumed, unifiedHostChanged,
+    ///    roomPackageUpdated, partyPoses, poseError, forbiddenZoneWarning.
+    ///  - The FIRST frame on every connection is {"type":"rejoin",playerId,secret} when a seat is saved (10 min TTL),
+    ///    else {"type":"join","name"}; nothing else is sent before the server answers {"type":"joined"}.
+    ///  - RoomPackage v2 never rides the 4 KB frame: it is fetched via HTTP GET /api/rooms/:id/package with ETag.
+    /// </summary>
+    public sealed class MinotaurClient : MonoBehaviour
+    {
+        // Server constants (unified-haunt.ts)
+        public const int MaxFrameBytes = 4096;
+        public const long RejoinTtlMs = 10 * 60 * 1000;
+        public const string DefaultTributeDoorNodeId = "tribute-door"; // gameplay-dev/minotaur/haunt.js round.doorNodeId
+
+        static readonly HashSet<string> TrackingAllowed = new HashSet<string> { "allStop", "cancel", "trackingState", "resume" };
+        static readonly HashSet<string> HostPausedAllowed = new HashSet<string> { "allStop", "cancel", "trackingState" };
+        static readonly HashSet<string> StoppedAllowed = new HashSet<string> { "allStop", "cancel", "trackingState", "resume" };
+
+        [Header("Connection")]
+        [SerializeField] string playerName = "Player";
+        [SerializeField] string tributeDoorNodeId = DefaultTributeDoorNodeId;
+        [SerializeField] float connectTimeoutSeconds = 12f;
+        [SerializeField, Tooltip("After a denied rejoin (expired/unknown seat) join as a fresh player.")] bool joinFreshWhenRejoinDenied = true;
+
+        [Header("Tracking")]
+        [SerializeField, Tooltip("Read ARSession.state / notTrackingReason and report trackingState on every change.")] bool reportArTracking = true;
+        [SerializeField] float trackingRecoverDebounceSeconds = 0.3f;
+
+        [Header("Pose channel")]
+        [SerializeField] float poseIntervalSeconds = 0.1f;
+        [SerializeField] float poseHeartbeatSeconds = 1f;
+        [SerializeField] float poseMinMoveMeters = 0.02f;
+        [SerializeField] float poseMinTurnDegrees = 1f;
+
+        // ---- events (main thread) ----
+        public event Action<HauntLinkState> LinkStateChanged;
+        public event Action<string, bool> Joined;                       // playerId, rejoined
+        public event Action<MinotaurView> SnapshotReceived;
+        public event Action<string, string> ServerError;                // code, message
+        public event Action RejoinDenied;
+        public event Action<MinotaurAllStopEvent> AllStopped;
+        public event Action<MinotaurResumedEvent> Resumed;
+        public event Action<MinotaurHostChangedEvent> HostChanged;
+        public event Action<MinotaurForbiddenZone> ForbiddenZoneWarning;
+        public event Action<MinotaurPartyPoses> PartyPosesReceived;
+        public event Action<string, MinotaurPackageHeader, bool> RoomPackageReady; // json, header, fromCache(304)
+        public event Action<string> RoomPackageFailed;
+        public event Action<bool, string> ActionsPausedChanged;         // paused, reason
+
+        // ---- state ----
+        SocketIOUnity _socket;
+        int _socketGeneration;
+        string _baseUrl;
+        string _wsPath = "/socket.io";
+        bool _wantConnection;
+        float _connectStartedAt;
+        float _nextRetryAt;
+        float _retryDelay = 1f;
+        float _pausedAt = -1f;
+
+        HauntLinkState _link = HauntLinkState.Disconnected;
+        SeatStore.Seat _seat;       // persisted (roomId, playerId, secret, hostSecret)
+        bool _seatDirty;
+        float _nextSeatSave;
+
+        string _playerId;
+        string _roomId;
+        bool _isHost;
+        int _stopGeneration;
+        long _cmdSeq;
+        readonly string _cmdPrefix = Guid.NewGuid().ToString("N").Substring(0, 8);
+        MinotaurView _view;
+        bool _localStopPending;
+        int _localStopPendingGeneration;
+        bool _serverStopBeforeSnapshot;
+
+        HauntTracking _localTracking = HauntTracking.Tracking;
+        HauntTracking _reportedTracking = HauntTracking.Tracking;
+        float _trackingLostAt = -1f;
+        float _trackingRecoverCandidateAt = -1f;
+        float _lastReconcileAt = -999f;
+        bool _arSeen;
+
+        IRoomPoseSource _poseSource;
+        MinotaurPackageHeader _package;
+        string _packageJson;
+        bool _fetching;
+        bool _refetchQueued;
+        float _nextPoseAt;
+        float _lastPoseSentAt = -999f;
+        Vector3 _lastPosePos;
+        Quaternion _lastPoseRot = Quaternion.identity;
+
+        string _lastPausedReason = "";
+
+        // ---- public surface ----
+        public HauntLinkState Link => _link;
+        public bool IsJoined => _link == HauntLinkState.Joined;
+        public string PlayerId => _playerId;
+        public string RoomId => _roomId;
+        public string ServerBaseUrl => _baseUrl;
+        public bool IsHost => _isHost;
+        /// <summary>Same value the server sends as x-haunt-host-secret for host-only HTTP edits (empty if not host).</summary>
+        public string HostSecret => _seat != null ? _seat.hostSecret : null;
+        public bool HasSavedSeat => _seat != null && !string.IsNullOrEmpty(_seat.secret);
+        public int StopGeneration => _stopGeneration;
+        public bool Stopped => (_view != null && _view.stopped) || _localStopPending || _serverStopBeforeSnapshot;
+        public bool HostPaused => _view != null && _view.hostPaused;
+        public MinotaurView View => _view;
+        public MinotaurPackageHeader Package => _package;
+        public string PackageJson => _packageJson;
+        public string TributeDoorNodeId => tributeDoorNodeId;
+
+        public HauntTracking LocalTracking => _localTracking;
+        /// <summary>Server anti-cheat: tracking is lost AND the immunity delay has elapsed (server-authoritative).</summary>
+        public bool TrackingImmune => _view != null && _view.trackingImmune;
+        /// <summary>Tracking lost locally but the server's immunity delay has not fired yet (you can still be hit).</summary>
+        public bool TrackingImmunityPending => _localTracking != HauntTracking.Tracking && !TrackingImmune;
+        public float SecondsSinceTrackingLost => _trackingLostAt < 0f ? 0f : Time.realtimeSinceStartup - _trackingLostAt;
+        public bool ActionsPausedForTracking => _localTracking != HauntTracking.Tracking;
+        public bool ActionsPaused => ActionsPausedForTracking || HostPaused || Stopped;
+        public string PauseReason => ActionsPausedForTracking ? "TRACKING PAUSED" : HostPaused ? "HOST PAUSED" : Stopped ? "ALL-STOP" : "";
+
+        public void SetPoseSource(IRoomPoseSource source) { _poseSource = source; }
+        public void SetPlayerName(string name) { if (!string.IsNullOrWhiteSpace(name)) playerName = name.Trim(); }
+
+        /// <summary>For AR layers that already own tracking truth: pass it in instead of polling ARSession.</summary>
+        public void ReportTracking(HauntTracking state) { ApplyLocalTracking(state, true); }
+
+        // =================================================================== connection
+
+        public void Connect(HauntServerInfo server)
+        {
+            if (server == null) return;
+            string path = string.IsNullOrEmpty(server.WsPath) ? "/socket.io" : server.WsPath.TrimEnd('/');
+            Connect(server.BaseUrl, path);
+        }
+
+        public void Connect(string baseUrl, string wsPath = "/socket.io")
+        {
+            if (!Uri.TryCreate(baseUrl, UriKind.Absolute, out var uri) || (uri.Scheme != "http" && uri.Scheme != "https") || string.IsNullOrEmpty(uri.Host))
+            {
+                Debug.LogWarning("[MinotaurClient] rejected server url: " + baseUrl);
+                return;
+            }
+            string normalized = uri.GetLeftPart(UriPartial.Authority);
+            bool changed = normalized != _baseUrl || wsPath != _wsPath;
+            _baseUrl = normalized;
+            _wsPath = wsPath;
+            _wantConnection = true;
+            if (_seat == null) _seat = SeatStore.Load();
+            if (_seat != null && SeatStore.Expired(_seat)) { SeatStore.Clear(); _seat = null; }
+            if (changed && _socket != null) DisposeSocket();
+            if (_link == HauntLinkState.Disconnected) OpenSocket();
+        }
+
+        /// <summary>Drop the socket. forgetSeat=true also wipes the saved rejoin credentials (leave for good).</summary>
+        public void Disconnect(bool forgetSeat = false)
+        {
+            _wantConnection = false;
+            PersistSeat();
+            DisposeSocket();
+            if (forgetSeat) { SeatStore.Clear(); _seat = null; _isHost = false; _playerId = null; _localStopPending = false; _localStopPendingGeneration = 0; _stopGeneration = 0; }
+        }
+
+        void OpenSocket()
+        {
+            if (_socket != null || string.IsNullOrEmpty(_baseUrl)) return;
+            int gen = ++_socketGeneration;
+            _socket = new SocketIOUnity(new Uri(_baseUrl), new SocketIOOptions
+            {
+                Transport = TransportProtocol.WebSocket,
+                Path = _wsPath,
+                Reconnection = false, // single reconnection authority = Update() below, so every connect re-handshakes with rejoin
+            });
+            _socket.JsonSerializer = new NewtonsoftJsonSerializer();
+
+            _socket.OnConnected += (s, e) => UnityThread.executeInUpdate(() => OnSocketConnected(gen));
+            _socket.OnDisconnected += (s, reason) => UnityThread.executeInUpdate(() => OnSocketDisconnected(gen, reason));
+            _socket.OnError += (s, err) => UnityThread.executeInUpdate(() => OnSocketError(gen, err));
+
+            _socket.OnUnityThread("frame", r => { if (gen == _socketGeneration) HandleFrame(SafeString(r)); });
+            _socket.OnUnityThread("unifiedAllStop", r => { if (gen == _socketGeneration) HandleAllStop(SafeGet<MinotaurAllStopEvent>(r)); });
+            _socket.OnUnityThread("unifiedResumed", r => { if (gen == _socketGeneration) HandleResumed(SafeGet<MinotaurResumedEvent>(r)); });
+            _socket.OnUnityThread("unifiedHostChanged", r => { if (gen == _socketGeneration) HandleHostChanged(SafeGet<MinotaurHostChangedEvent>(r)); });
+            _socket.OnUnityThread("roomPackageUpdated", r => { if (gen == _socketGeneration) HandlePackageAnnounced(SafeGet<MinotaurPackageAnnouncement>(r)); });
+            _socket.OnUnityThread("partyPoses", r => { if (gen == _socketGeneration) { var p = SafeGet<MinotaurPartyPoses>(r); if (p != null) PartyPosesReceived?.Invoke(p); } });
+            _socket.OnUnityThread("forbiddenZoneWarning", r => { if (gen == _socketGeneration) { var f = SafeGet<MinotaurForbiddenZone>(r); if (f != null) ForbiddenZoneWarning?.Invoke(f); } });
+            _socket.OnUnityThread("poseError", r =>
+            {
+                if (gen != _socketGeneration) return;
+                var e = SafeGet<MinotaurPoseError>(r);
+                if (e == null) return;
+                ServerError?.Invoke(e.code, e.message);
+                if (e.code == "FRAME_MISMATCH") QueuePackageFetch(); // our frameId is stale: pull the new package
+            });
+
+            SetLink(HauntLinkState.Connecting);
+            _connectStartedAt = Time.realtimeSinceStartup;
+            _socket.Connect();
+        }
+
+        void DisposeSocket()
+        {
+            _socketGeneration++;
+            var old = _socket;
+            _socket = null;
+            SetLink(HauntLinkState.Disconnected);
+            if (old == null) return;
+            try { old.Disconnect(); } catch (Exception e) { Debug.LogWarning("[MinotaurClient] disconnect: " + e.Message); }
+            try { old.Dispose(); } catch (Exception e) { Debug.LogWarning("[MinotaurClient] dispose: " + e.Message); }
+        }
+
+        void OnSocketConnected(int gen)
+        {
+            if (gen != _socketGeneration) return;
+            _retryDelay = 1f;
+            SetLink(HauntLinkState.Handshaking);
+
+            // FIRST frame: rejoin if we hold a live seat, else join. Never anything else before "joined".
+            if (HasSavedSeat && !SeatStore.Expired(_seat))
+            {
+                var f = new JObject { ["type"] = "rejoin", ["playerId"] = _seat.playerId, ["secret"] = _seat.secret };
+                EmitRaw(f.ToString(Formatting.None));
+            }
+            else
+            {
+                var f = new JObject { ["type"] = "join" };
+                string n = SanitizeName(playerName);
+                if (n.Length > 0) f["name"] = n;
+                EmitRaw(f.ToString(Formatting.None));
+            }
+        }
+
+        void OnSocketDisconnected(int gen, string reason)
+        {
+            if (gen != _socketGeneration) return;
+            PersistSeat(force: true); // server's 10 min seat TTL starts now
+            DisposeSocket();
+            ScheduleRetry();
+        }
+
+        void OnSocketError(int gen, string error)
+        {
+            if (gen != _socketGeneration) return;
+            Debug.LogWarning("[MinotaurClient] socket error: " + error);
+            if (_link == HauntLinkState.Connecting) { DisposeSocket(); ScheduleRetry(); }
+        }
+
+        void ScheduleRetry()
+        {
+            if (!_wantConnection) return;
+            _nextRetryAt = Time.realtimeSinceStartup + _retryDelay;
+            _retryDelay = Mathf.Min(8f, _retryDelay * 2f);
+        }
+
+        void SetLink(HauntLinkState s)
+        {
+            if (_link == s) return;
+            _link = s;
+            LinkStateChanged?.Invoke(s);
+            NotifyPausedIfChanged();
+        }
+
+        // =================================================================== receive
+
+        void HandleFrame(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            JObject o;
+            try { o = JObject.Parse(text); }
+            catch { return; }
+            string type = (string)o["type"];
+            switch (type)
+            {
+                case "snapshot": HandleSnapshot(o); break;
+                case "joined": HandleJoinedFrame(o); break;
+                case "error": HandleErrorFrame(o); break;
+                case "command-replayed": break; // idempotent duplicate; nothing to do
+            }
+        }
+
+        void HandleJoinedFrame(JObject o)
+        {
+            string pid = (string)o["playerId"];
+            string secret = (string)o["secret"];
+            bool isHost = o.Value<bool?>("isHost") ?? false;
+            bool rejoined = o.Value<bool?>("rejoined") ?? false;
+            _roomId = (string)o["roomId"];
+            _playerId = pid;
+            _isHost = isHost;
+            if (string.IsNullOrEmpty(pid) || string.IsNullOrEmpty(secret)) return;
+
+            _seat = new SeatStore.Seat
+            {
+                roomId = _roomId, playerId = pid, secret = secret,
+                hostSecret = isHost ? secret : "", // host HTTP edits authenticate with the host seat's secret
+                serverUrl = _baseUrl, lastAliveMs = SeatStore.NowMs(),
+            };
+            PersistSeat(force: true);
+
+            SetLink(HauntLinkState.Joined);
+            Joined?.Invoke(pid, rejoined);
+            QueuePackageFetch();
+        }
+
+        void HandleErrorFrame(JObject o)
+        {
+            string code = (string)o["code"] ?? "ERROR";
+            string message = (string)o["message"] ?? "";
+            if (code == "REJOIN_DENIED")
+            {
+                SeatStore.Clear();
+                _seat = null;
+                _isHost = false;
+                RejoinDenied?.Invoke();
+                // Server drops the socket after this; with no seat saved the next handshake is a fresh join.
+                if (!joinFreshWhenRejoinDenied) _wantConnection = false;
+                _retryDelay = 0.25f;
+            }
+            else if (code == "SERVER_FULL" || code == "BAD_JOIN")
+            {
+                _retryDelay = 5f;
+            }
+            ServerError?.Invoke(code, message);
+        }
+
+        void HandleSnapshot(JObject o)
+        {
+            var v = new MinotaurView { raw = o };
+            v.stopped = o.SelectToken("stop.stopped")?.Value<bool>() ?? false;
+            v.stopGeneration = o.SelectToken("stop.generation")?.Value<int>() ?? _stopGeneration;
+            v.stoppedBy = (string)o.SelectToken("stop.stoppedBy");
+            v.phase = (string)o.SelectToken("haunt.phase");
+            v.hostId = (string)o.SelectToken("haunt.host");
+            v.hostPaused = o.SelectToken("haunt.hostPaused")?.Value<bool>() ?? false;
+            v.tributesDelivered = o.SelectToken("haunt.tributesDelivered")?.Value<int>() ?? 0;
+            v.tributesTarget = o.SelectToken("haunt.tributesTarget")?.Value<int>() ?? 0;
+            var you = o["you"] as JObject;
+            if (you != null)
+            {
+                v.myNodeId = (string)you["nodeId"];
+                v.carryingOfferingId = (string)you["carryingOfferingId"];
+                v.trackingState = (string)you["trackingState"] ?? "tracking";
+                v.trackingImmune = you.Value<bool?>("trackingImmune") ?? false;
+                v.hp = you.Value<int?>("hp") ?? 0;
+                v.downed = you.Value<bool?>("downed") ?? false;
+                var ch = you["channel"] as JObject;
+                if (ch != null) { v.channelId = (string)ch["id"]; v.channelProgress = ch.Value<float?>("progress") ?? 0f; }
+            }
+            if (o["offerings"] is JArray offs)
+            {
+                foreach (var t in offs)
+                    v.offerings.Add(new MinotaurOffering
+                    {
+                        id = (string)t["id"], label = (string)t["label"], nodeId = (string)t["nodeId"],
+                        state = (string)t["state"], carriedBy = (string)t["carriedBy"],
+                    });
+            }
+
+            v.stopped |= v.phase == "STOPPED";
+            _view = v;
+            _serverStopBeforeSnapshot = false;
+            if (v.stopGeneration > _stopGeneration)
+            {
+                _stopGeneration = v.stopGeneration;
+            }
+            if (_localStopPending && (v.stopped || v.stopGeneration > _localStopPendingGeneration))
+            {
+                _localStopPending = false;
+            }
+            ReconcileTracking(v);
+            if (!string.IsNullOrEmpty(v.hostId)) _isHost = v.hostId == _playerId;
+            if (_isHost && _seat != null && !string.IsNullOrEmpty(_seat.secret) && _seat.hostSecret != _seat.secret) { _seat.hostSecret = _seat.secret; _seatDirty = true; }
+            SnapshotReceived?.Invoke(v);
+            NotifyPausedIfChanged();
+        }
+
+        void HandleAllStop(MinotaurAllStopEvent e)
+        {
+            if (e == null) return;
+            _stopGeneration = Mathf.Max(_stopGeneration, e.stopGeneration);
+            if (_view != null) _view.stopped = true;
+            else _serverStopBeforeSnapshot = true;
+            AllStopped?.Invoke(e);
+            NotifyPausedIfChanged();
+        }
+
+        void HandleResumed(MinotaurResumedEvent e)
+        {
+            if (e == null) return;
+            _stopGeneration = Mathf.Max(_stopGeneration, e.stopGeneration);
+            _localStopPending = false;
+            _serverStopBeforeSnapshot = false;
+            if (_view != null) _view.stopped = false;
+            Resumed?.Invoke(e);
+            NotifyPausedIfChanged();
+        }
+
+        void HandleHostChanged(MinotaurHostChangedEvent e)
+        {
+            if (e == null) return;
+            _isHost = e.hostId == _playerId;
+            if (_isHost && _seat != null) { _seat.hostSecret = _seat.secret; _seatDirty = true; }
+            HostChanged?.Invoke(e);
+        }
+
+        void HandlePackageAnnounced(MinotaurPackageAnnouncement a)
+        {
+            if (a == null) return;
+            if (_package == null || a.mapRevision != _package.mapRevision || a.frameId != _package.frameId) QueuePackageFetch();
+        }
+
+        static string SafeString(SocketIOResponse r)
+        {
+            try { return r.GetValue<string>(); } catch { return null; }
+        }
+
+        static T SafeGet<T>(SocketIOResponse r) where T : class
+        {
+            try { return r.GetValue<T>(); } catch (Exception e) { Debug.LogWarning("[MinotaurClient] bad payload: " + e.Message); return null; }
+        }
+
+        // =================================================================== send
+
+        void EmitRaw(string json)
+        {
+            if (_socket == null) return;
+            if (System.Text.Encoding.UTF8.GetByteCount(json) > MaxFrameBytes) { Debug.LogError("[MinotaurClient] frame over 4096 bytes dropped"); return; }
+            _socket.Emit("frame", json);
+        }
+
+        string NextCommandId() { return _cmdPrefix + "-" + (++_cmdSeq).ToString(); }
+
+        /// <summary>
+        /// Single outgoing gate for gameplay commands. Mirrors the server's TRACKING_ALLOWED / HOST_PAUSED_ALLOWED sets so a
+        /// tracking-lost phone does not even try to move, but ALL-STOP / cancel / trackingState always go through.
+        /// </summary>
+        public bool TrySend(string type, out string blockedReason, Action<JObject> extra = null)
+        {
+            blockedReason = null;
+            if (_link != HauntLinkState.Joined) { blockedReason = "NOT_JOINED"; return false; }
+            if (ActionsPausedForTracking && !TrackingAllowed.Contains(type)) { blockedReason = "TRACKING_PAUSED"; return false; }
+            if (HostPaused && !HostPausedAllowed.Contains(type)) { blockedReason = "HOST_PAUSED"; return false; }
+            if (Stopped && !StoppedAllowed.Contains(type)) { blockedReason = "ALL_STOP"; return false; }
+            var o = new JObject { ["type"] = type, ["commandId"] = NextCommandId(), ["stopGeneration"] = _stopGeneration };
+            extra?.Invoke(o);
+            EmitRaw(o.ToString(Formatting.None));
+            return true;
+        }
+
+        bool Send(string type, Action<JObject> extra = null)
+        {
+            if (TrySend(type, out var why, extra)) return true;
+            if (why != "NOT_JOINED") Debug.Log("[MinotaurClient] " + type + " blocked locally: " + why);
+            return false;
+        }
+
+        // ---- movement / interaction ----
+        public bool Move(string toNodeId) { return Send("move", o => o["toNodeId"] = toNodeId); }
+        /// <summary>Interact with a node = walk the graph there (server resolves reachability).</summary>
+        public bool InteractNode(string nodeId) { return Move(nodeId); }
+        public bool Cancel(string channelId) { return Send("cancel", o => o["channelId"] = channelId); }
+        public bool HoldAck(string channelId) { return Send("holdAck", o => o["channelId"] = channelId); }
+        public bool FinishDelivery(string channelId) { return Send("finishDelivery", o => o["channelId"] = channelId); }
+
+        // ---- offerings ----
+        public bool PickupOffering(string offeringId) { return Send("pickup", o => o["offeringId"] = offeringId); }
+        public bool DeliverOffering(string offeringId) { return Send("deliver", o => o["offeringId"] = offeringId); }
+
+        /// <summary>Tribute door: walk to the door node first, then deliver the carried offering (needs a witness server-side).</summary>
+        public bool InteractTributeDoor()
+        {
+            var v = _view;
+            if (v == null) return false;
+            if (v.myNodeId != tributeDoorNodeId) return Move(tributeDoorNodeId);
+            if (string.IsNullOrEmpty(v.carryingOfferingId)) return false;
+            return DeliverOffering(v.carryingOfferingId);
+        }
+
+        // ---- haunt flow ----
+        public bool Begin() { return Send("begin"); }
+        public bool StartRound() { return Send("start"); }
+        public bool PickThread() { return Send("pickThread"); }
+        public bool LayThread() { return Send("layThread"); }
+        public bool Sidestep() { return Send("sidestep"); }
+        public bool HitMinotaur(int amount) { return Send("hitMinotaur", o => o["amount"] = Mathf.Clamp(amount, 1, 200)); }
+        public bool Strike(string targetId) { return Send("strike", o => o["targetId"] = targetId); }
+        public bool Revive(string targetId) { return Send("revive", o => o["targetId"] = targetId); }
+
+        // ---- unified ALL-STOP ----
+        /// <summary>Always allowed (even tracking-lost / host-paused). Carries the current stopGeneration.</summary>
+        public bool AllStop()
+        {
+            bool sent = Send("allStop");
+            if (sent)
+            {
+                _localStopPending = true; // pause our own actions at once; the server echo confirms
+                _localStopPendingGeneration = _stopGeneration;
+            }
+            NotifyPausedIfChanged();
+            return sent;
+        }
+
+        /// <summary>Host only (server enforces too). Uses the post-stop generation.</summary>
+        public bool ResumeAfterStop()
+        {
+            if (!_isHost) { Debug.Log("[MinotaurClient] resume is host-only"); return false; }
+            return Send("resume");
+        }
+
+        // ---- tracking ----
+        void SendTrackingState(HauntTracking state)
+        {
+            string s = TrackingString(state);
+            if (Send("trackingState", o => o["state"] = s)) _reportedTracking = state;
+        }
+
+        static string TrackingString(HauntTracking s) { return s == HauntTracking.Tracking ? "tracking" : s == HauntTracking.Limited ? "limited" : "lost"; }
+
+        // After a rejoin the server may still hold the old tracking state: re-assert ours (at most once per second).
+        void ReconcileTracking(MinotaurView v)
+        {
+            if (_link != HauntLinkState.Joined || v.trackingState == TrackingString(_localTracking)) return;
+            if (Time.realtimeSinceStartup - _lastReconcileAt < 1f) return;
+            _lastReconcileAt = Time.realtimeSinceStartup;
+            SendTrackingState(_localTracking);
+        }
+
+        void ApplyLocalTracking(HauntTracking next, bool immediateRecovery)
+        {
+            if (next == _localTracking) { _trackingRecoverCandidateAt = -1f; return; }
+            if (next == HauntTracking.Tracking && !immediateRecovery)
+            {
+                // recovery is debounced so a flickering 'limited' does not spam the server
+                if (_trackingRecoverCandidateAt < 0f) _trackingRecoverCandidateAt = Time.realtimeSinceStartup;
+                if (Time.realtimeSinceStartup - _trackingRecoverCandidateAt < trackingRecoverDebounceSeconds) return;
+            }
+            _trackingRecoverCandidateAt = -1f;
+            if (_localTracking == HauntTracking.Tracking) _trackingLostAt = Time.realtimeSinceStartup; // loss starts the immunity clock
+            if (next == HauntTracking.Tracking) _trackingLostAt = -1f;
+            _localTracking = next;
+            NotifyPausedIfChanged(); // actions pause locally BEFORE the server hears about it
+            if (_link == HauntLinkState.Joined) SendTrackingState(next);
+        }
+
+        // null = no AR session in play (editor, lobby): leave the local state alone so actions are never paused by "no AR".
+        HauntTracking? ReadArSession()
+        {
+            var st = ARSession.state;
+            if (st == ARSessionState.SessionTracking)
+            {
+                _arSeen = true;
+                return ARSession.notTrackingReason == NotTrackingReason.None ? HauntTracking.Tracking : HauntTracking.Limited;
+            }
+            if (st == ARSessionState.SessionInitializing) { _arSeen = true; return HauntTracking.Limited; }
+            if (st == ARSessionState.Ready && _arSeen) return HauntTracking.Lost; // session was running and stopped/paused
+            return null;
+        }
+
+        void NotifyPausedIfChanged()
+        {
+            string reason = _link == HauntLinkState.Joined ? PauseReason : "";
+            if (reason == _lastPausedReason) return;
+            _lastPausedReason = reason;
+            ActionsPausedChanged?.Invoke(reason.Length > 0, reason);
+        }
+
+        // =================================================================== room package (HTTP + ETag)
+
+        void QueuePackageFetch()
+        {
+            if (_fetching) { _refetchQueued = true; return; }
+            if (string.IsNullOrEmpty(_baseUrl) || string.IsNullOrEmpty(_roomId)) return;
+            StartCoroutine(FetchPackage());
+        }
+
+        /// <summary>GET /api/rooms/:id/package with If-None-Match; 304 reuses the on-disk copy. Never goes over the frame cap.</summary>
+        IEnumerator FetchPackage()
+        {
+            _fetching = true;
+            string roomId = _roomId;
+            string url = _baseUrl + "/api/rooms/" + UnityWebRequest.EscapeURL(roomId) + "/package";
+            string cachedEtag = PackageCache.ReadEtag(roomId);
+            string cachedJson = cachedEtag != null ? PackageCache.ReadBody(roomId) : null;
+
+            using (var req = UnityWebRequest.Get(url))
+            {
+                req.timeout = 10;
+                if (!string.IsNullOrEmpty(cachedEtag) && !string.IsNullOrEmpty(cachedJson)) req.SetRequestHeader("If-None-Match", cachedEtag);
+                yield return req.SendWebRequest();
+
+                long code = req.responseCode;
+                if (code == 304 && cachedJson != null)
+                {
+                    ApplyPackage(cachedJson, cachedEtag, true);
+                }
+                else if (code == 200 && req.result == UnityWebRequest.Result.Success)
+                {
+                    string body = req.downloadHandler.text;
+                    string etag = req.GetResponseHeader("ETag");
+                    if (ApplyPackage(body, etag, false) && !string.IsNullOrEmpty(etag)) PackageCache.Write(roomId, etag, body);
+                }
+                else
+                {
+                    RoomPackageFailed?.Invoke("HTTP " + code + " " + req.error);
+                }
+            }
+            _fetching = false;
+            if (_refetchQueued) { _refetchQueued = false; QueuePackageFetch(); }
+        }
+
+        bool ApplyPackage(string json, string etag, bool fromCache)
+        {
+            try
+            {
+                var o = JObject.Parse(json);
+                var header = new MinotaurPackageHeader
+                {
+                    roomId = (string)o["roomId"], frameId = (string)o["frameId"],
+                    mapRevision = o.Value<int?>("mapRevision") ?? 0, etag = etag,
+                };
+                if (string.IsNullOrEmpty(header.frameId)) { RoomPackageFailed?.Invoke("package has no frameId"); return false; }
+                _package = header;
+                _packageJson = json;
+                RoomPackageReady?.Invoke(json, header, fromCache);
+                return true;
+            }
+            catch (Exception e)
+            {
+                RoomPackageFailed?.Invoke("bad package JSON: " + e.Message);
+                return false;
+            }
+        }
+
+        // =================================================================== pose channel (outside the 4 KB frame)
+
+        void PumpPose()
+        {
+            if (_link != HauntLinkState.Joined || _socket == null || _poseSource == null || _package == null) return;
+            if (_localTracking != HauntTracking.Tracking) return; // lost/limited is carried by the trackingState command
+            float now = Time.realtimeSinceStartup;
+            if (now < _nextPoseAt) return;
+            _nextPoseAt = now + poseIntervalSeconds;
+            if (!_poseSource.TryGetRoomPose(out var pos, out var rot)) return;
+            if (!IsFinite(pos) || !IsFinite(rot)) return;
+
+            bool moved = (pos - _lastPosePos).sqrMagnitude > poseMinMoveMeters * poseMinMoveMeters;
+            bool turned = Quaternion.Angle(rot, _lastPoseRot) > poseMinTurnDegrees;
+            if (!moved && !turned && now - _lastPoseSentAt < poseHeartbeatSeconds) return;
+
+            _lastPosePos = pos; _lastPoseRot = rot; _lastPoseSentAt = now;
+            // Exactly these keys: the server schema is .strict().
+            _socket.Emit("poseUpdate", new MinotaurPoseUpdatePayload
+            {
+                frameId = _package.frameId,
+                position = new[] { pos.x, pos.y, pos.z },
+                rotation = new[] { rot.x, rot.y, rot.z, rot.w },
+                trackingState = "tracking",
+                timestampMs = (double)SeatStore.NowMs(),
+            });
+        }
+
+        static bool IsFinite(Vector3 v) { return !(float.IsNaN(v.x) || float.IsInfinity(v.x) || float.IsNaN(v.y) || float.IsInfinity(v.y) || float.IsNaN(v.z) || float.IsInfinity(v.z)); }
+        static bool IsFinite(Quaternion q) { return !(float.IsNaN(q.x) || float.IsNaN(q.y) || float.IsNaN(q.z) || float.IsNaN(q.w) || float.IsInfinity(q.x) || float.IsInfinity(q.y) || float.IsInfinity(q.z) || float.IsInfinity(q.w)); }
+
+        // =================================================================== unity lifecycle
+
+        void Update()
+        {
+            float now = Time.realtimeSinceStartup;
+
+            if (_link == HauntLinkState.Connecting && now - _connectStartedAt > connectTimeoutSeconds)
+            {
+                Debug.LogWarning("[MinotaurClient] connect timed out");
+                DisposeSocket();
+                ScheduleRetry();
+            }
+            else if (_wantConnection && _socket == null && _link == HauntLinkState.Disconnected && now >= _nextRetryAt)
+            {
+                OpenSocket();
+            }
+
+            if (reportArTracking)
+            {
+                var ar = ReadArSession();
+                if (ar.HasValue) ApplyLocalTracking(ar.Value, false);
+            }
+            PumpPose();
+
+            if (_link == HauntLinkState.Joined && now >= _nextSeatSave) { _nextSeatSave = now + 30f; PersistSeat(force: true); }
+        }
+
+        void OnApplicationPause(bool paused)
+        {
+            if (paused)
+            {
+                _pausedAt = Time.realtimeSinceStartup;
+                PersistSeat(force: true);
+                return;
+            }
+            // Resumed. A phone that was away may hold a half-open socket: recycle it. The new connection's FIRST frame is
+            // a rejoin with the saved seat, so the server swaps sockets instead of adding a duplicate player.
+            float away = _pausedAt < 0f ? 0f : Time.realtimeSinceStartup - _pausedAt;
+            _pausedAt = -1f;
+            if (_wantConnection && (_socket == null || _link != HauntLinkState.Joined || away > 4f))
+            {
+                DisposeSocket();
+                _retryDelay = 0.25f;
+                _nextRetryAt = 0f;
+            }
+        }
+
+        void OnApplicationQuit() { PersistSeat(force: true); }
+
+        void OnDestroy()
+        {
+            PersistSeat(force: true);
+            _wantConnection = false;
+            DisposeSocket();
+        }
+
+        void PersistSeat(bool force = false)
+        {
+            if (_seat == null || string.IsNullOrEmpty(_seat.secret)) return;
+            if (!force && !_seatDirty) return;
+            _seat.lastAliveMs = SeatStore.NowMs();
+            SeatStore.Save(_seat);
+            _seatDirty = false;
+        }
+
+        static string SanitizeName(string v)
+        {
+            if (string.IsNullOrEmpty(v)) return "";
+            v = Regex.Replace(v, @"[\u0000-\u001f\u007f]", "").Trim();
+            return v.Length > 24 ? v.Substring(0, 24) : v;
+        }
+
+        // =================================================================== persistence
+
+        /// <summary>(roomId, playerId, secret, hostSecret) survives backgrounding, app kill and reconnects for the 10 min seat TTL.</summary>
+        static class SeatStore
+        {
+            const string Key = "haunt.seat.v1";
+
+            [Serializable]
+            public sealed class Seat
+            {
+                public string roomId; public string playerId; public string secret; public string hostSecret;
+                public string serverUrl; public long lastAliveMs;
+            }
+
+            public static long NowMs() { return DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(); }
+            public static bool Expired(Seat s) { return s == null || NowMs() - s.lastAliveMs > RejoinTtlMs; }
+
+            public static Seat Load()
+            {
+                try { return PlayerPrefs.HasKey(Key) ? JsonConvert.DeserializeObject<Seat>(PlayerPrefs.GetString(Key)) : null; }
+                catch { return null; }
+            }
+
+            public static void Save(Seat s)
+            {
+                PlayerPrefs.SetString(Key, JsonConvert.SerializeObject(s));
+                PlayerPrefs.Save();
+            }
+
+            public static void Clear()
+            {
+                PlayerPrefs.DeleteKey(Key);
+                PlayerPrefs.Save();
+            }
+        }
+
+        /// <summary>On-disk copy of the last RoomPackage + ETag per room so a 304 can be answered without the body.</summary>
+        static class PackageCache
+        {
+            static string PathFor(string roomId, string ext) { return Path.Combine(Application.persistentDataPath, "haunt-room-" + Regex.Replace(roomId ?? "x", "[^A-Za-z0-9_-]", "_") + ext); }
+            public static string ReadEtag(string roomId) { try { var p = PathFor(roomId, ".etag"); return File.Exists(p) ? File.ReadAllText(p) : null; } catch { return null; } }
+            public static string ReadBody(string roomId) { try { var p = PathFor(roomId, ".json"); return File.Exists(p) ? File.ReadAllText(p) : null; } catch { return null; } }
+            public static void Write(string roomId, string etag, string body)
+            {
+                try { File.WriteAllText(PathFor(roomId, ".json"), body); File.WriteAllText(PathFor(roomId, ".etag"), etag); }
+                catch (Exception e) { Debug.LogWarning("[MinotaurClient] package cache write failed: " + e.Message); }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Offering visuals sit on the real floor: snap a point's Y to the horizontal-up ARCore plane under it.
+    /// Pure plane maths (no ray cast), so it also works for points the camera is not looking at.
+    /// </summary>
+    public static class OfferingGroundSnap
+    {
+        public static bool TrySnapToHorizontalPlane(ARPlaneManager planes, Vector3 worldPoint, out Vector3 snapped, float maxVerticalDelta = 0.75f)
+        {
+            snapped = worldPoint;
+            if (planes == null) return false;
+            float best = float.MaxValue;
+            bool found = false;
+            foreach (var plane in planes.trackables)
+            {
+                if (plane.alignment != PlaneAlignment.HorizontalUp || plane.trackingState != TrackingState.Tracking) continue;
+                var local = plane.transform.InverseTransformPoint(worldPoint);
+                if (!PointInPolygon(new Vector2(local.x, local.z), plane.boundary)) continue;
+                float planeY = plane.transform.TransformPoint(new Vector3(local.x, 0f, local.z)).y;
+                float delta = Mathf.Abs(planeY - worldPoint.y);
+                if (delta > maxVerticalDelta || delta >= best) continue;
+                best = delta;
+                snapped = new Vector3(worldPoint.x, planeY, worldPoint.z);
+                found = true;
+            }
+            return found;
+        }
+
+        static bool PointInPolygon(Vector2 p, NativeArray<Vector2> poly)
+        {
+            int n = poly.Length;
+            if (n < 3) return false;
+            bool inside = false;
+            for (int i = 0, j = n - 1; i < n; j = i++)
+            {
+                var a = poly[i]; var b = poly[j];
+                if (((a.y > p.y) != (b.y > p.y)) && (p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x)) inside = !inside;
+            }
+            return inside;
+        }
+    }
+}

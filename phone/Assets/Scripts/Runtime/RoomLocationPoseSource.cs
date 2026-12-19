@@ -1,0 +1,185 @@
+using System;
+using ARPartyHorror.Haunt;
+using ARPartyHorror.Spatial;
+using UnityEngine;
+
+namespace ARPartyHorror
+{
+    /// <summary>
+    /// Bridges Lane B1/B2 spatial localization (RoomLocationTracker + RoomGameLocation + RoomPackageV2)
+    /// into Lane B3's MinotaurClient IRoomPoseSource contract.
+    /// Converts the tracked AR camera pose through RoomGameLocation and RoomPackageV2.reconstructionToRoom
+    /// into canonical metric room coordinates (RH, +X right, +Y up, -Z forward; matching host/src/spatial-node-resolver.ts)
+    /// and strictly enforces frameId equality before emitting any pose.
+    /// </summary>
+    public sealed class RoomLocationPoseSource : MonoBehaviour, IRoomPoseSource
+    {
+        [Header("Spatial Dependencies")]
+        public RoomLocationTracker LocationTracker;
+        public RoomGameLocation GameLocation;
+        public Camera TrackedCameraOverride;
+
+        public RoomPackageV2 ActivePackage { get; private set; }
+        public string LastPackageError { get; private set; }
+
+        public void Configure(
+            RoomLocationTracker tracker,
+            RoomGameLocation gameLocation = null,
+            Camera cameraOverride = null)
+        {
+            LocationTracker = tracker;
+            GameLocation = gameLocation != null ? gameLocation : (tracker != null ? tracker.GameLocation : null);
+            if (cameraOverride != null) TrackedCameraOverride = cameraOverride;
+        }
+
+        public bool SetRoomPackage(RoomPackageV2 package, out string error)
+        {
+            error = null;
+            if (package == null)
+            {
+                ActivePackage = null;
+                LastPackageError = "RoomPackage v2 is null.";
+                error = LastPackageError;
+                return false;
+            }
+            if (!package.Validate(out var errors))
+            {
+                ActivePackage = null;
+                LastPackageError = string.Join("; ", errors);
+                error = LastPackageError;
+                return false;
+            }
+
+            ActivePackage = package;
+            LastPackageError = null;
+            return true;
+        }
+
+        public bool UpdateRoomPackageFromJson(string json, out string error)
+        {
+            error = null;
+            RoomPackageV2 parsed = RoomPackageV2.DeserializeAndValidate(json, out var errors);
+            if (parsed == null)
+            {
+                ActivePackage = null;
+                LastPackageError = errors != null && errors.Count > 0
+                    ? string.Join("; ", errors)
+                    : "Invalid RoomPackage v2 JSON.";
+                error = LastPackageError;
+                return false;
+            }
+
+            ActivePackage = parsed;
+            LastPackageError = null;
+            return true;
+        }
+
+        public void ClearRoomPackage()
+        {
+            ActivePackage = null;
+            LastPackageError = null;
+        }
+
+        public bool TryGetRoomPose(out Vector3 position, out Quaternion rotation)
+        {
+            position = Vector3.zero;
+            rotation = Quaternion.identity;
+
+            if (ActivePackage == null || string.IsNullOrEmpty(ActivePackage.frameId))
+            {
+                return false;
+            }
+
+            RoomGameLocation location = ResolveGameLocation();
+            if (location == null || !location.IsRoomLocationValid)
+            {
+                return false;
+            }
+
+            // Enforce strict frameId equality between the active localization session and loaded RoomPackageV2.
+            string locationFrameId = location.RoomFrameId;
+            if (string.IsNullOrEmpty(locationFrameId) ||
+                !string.Equals(locationFrameId, ActivePackage.frameId, StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            if (LocationTracker != null && !string.IsNullOrEmpty(LocationTracker.ActiveFrameId) &&
+                !string.Equals(LocationTracker.ActiveFrameId, ActivePackage.frameId, StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            Camera cam = ResolveCamera();
+            Vector3 unityRoomPos;
+            if (cam != null)
+            {
+                if (!location.TryWorldToRoomPosition(cam.transform.position, out unityRoomPos) &&
+                    !location.TryGetRoomPosition(out unityRoomPos))
+                {
+                    return false;
+                }
+            }
+            else if (!location.TryGetRoomPosition(out unityRoomPos))
+            {
+                return false;
+            }
+
+            RoomFrameConvention convention = ResolveFrameConvention();
+            if (!ActivePackage.TryUnityRoomPointToCanonicalRoom(unityRoomPos, out position, convention))
+            {
+                return false;
+            }
+
+            if (cam != null)
+            {
+                if (!TryGetWorldToRoomMatrix(location, out Matrix4x4 worldToRoom) ||
+                    !CoordinateFrameMath.TryDecomposeSimilarity(worldToRoom, out _, out Quaternion alignRot, out _))
+                {
+                    return false;
+                }
+                Quaternion unityRoomRot = (alignRot * cam.transform.rotation).normalized;
+                if (!ActivePackage.TryUnityRoomRotationToCanonicalRoom(unityRoomRot, out rotation, convention))
+                {
+                    return false;
+                }
+            }
+
+            return CoordinateFrameMath.IsFinite(position) && CoordinateFrameMath.IsFinite(rotation);
+        }
+
+        private RoomGameLocation ResolveGameLocation()
+        {
+            if (GameLocation != null) return GameLocation;
+            if (LocationTracker != null && LocationTracker.GameLocation != null) return LocationTracker.GameLocation;
+            return null;
+        }
+
+        private Camera ResolveCamera()
+        {
+            if (TrackedCameraOverride != null) return TrackedCameraOverride;
+            if (LocationTracker != null && LocationTracker.TrackedCamera != null) return LocationTracker.TrackedCamera;
+            return Camera.main;
+        }
+
+        private RoomFrameConvention ResolveFrameConvention()
+        {
+            if (LocationTracker != null)
+            {
+                return LocationTracker.LastFrameConvention;
+            }
+            return RoomFrameConvention.OpenCvYDown;
+        }
+
+        private bool TryGetWorldToRoomMatrix(RoomGameLocation location, out Matrix4x4 worldToRoom)
+        {
+            if (LocationTracker != null && LocationTracker.HasAlignment &&
+                LocationTracker.PoseFilter != null && LocationTracker.PoseFilter.IsInitialized)
+            {
+                worldToRoom = LocationTracker.PoseFilter.CurrentMatrix;
+                return CoordinateFrameMath.IsFinite(worldToRoom);
+            }
+            return location.TryGetWorldToRoomMatrix(out worldToRoom);
+        }
+    }
+}

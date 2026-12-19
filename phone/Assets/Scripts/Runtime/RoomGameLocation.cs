@@ -160,6 +160,14 @@ namespace ARPartyHorror
             return IsFinite(roomPoint);
         }
 
+        public bool TryGetWorldToRoomMatrix(out Matrix4x4 matrix)
+        {
+            matrix = Matrix4x4.identity;
+            if (!IsRoomLocationValid) return false;
+            matrix = worldToRoom;
+            return true;
+        }
+
         public bool TryGetRoomPosition(out Vector3 position)
         {
             position = roomPosition;
