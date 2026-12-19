@@ -50,7 +50,9 @@ export type HauntType =
   | 'golem'
   | 'drowned'
   | 'clown'
-  | 'werewolf';
+  | 'werewolf'
+  | 'cerberus'
+  | 'fairy';
 
 const AVAILABLE_HAUNTS: readonly HauntType[] = [
   'minotaur',
@@ -61,6 +63,8 @@ const AVAILABLE_HAUNTS: readonly HauntType[] = [
   'drowned',
   'clown',
   'werewolf',
+  'cerberus',
+  'fairy',
 ] as const;
 
 function defaultScenarioId(type: HauntType): string {
@@ -71,6 +75,8 @@ function defaultScenarioId(type: HauntType): string {
   if (type === 'drowned') return 'H4-03.drowned-seal';
   if (type === 'clown') return 'H0-03.humming-clown';
   if (type === 'werewolf') return 'H6-03.werewolf-restraint';
+  if (type === 'cerberus') return 'H5-03.cerberus-gate';
+  if (type === 'fairy') return 'H9-02.fairy-vote';
   return 'minotaur';
 }
 
@@ -177,6 +183,22 @@ const HauntSchema = z.discriminatedUnion('type', [
   z.object({ type: lit('calmBowl'), commandId, stopGeneration: stopGenerationSchema, itemId: z.string().min(1).max(64).optional() }).strict(),
   z.object({ type: lit('beginRestraint'), commandId, stopGeneration: stopGenerationSchema }).strict(),
   z.object({ type: lit('finishRestraint'), commandId, stopGeneration: stopGenerationSchema, channelId: commandId.optional() }).strict(),
+  // Cerberus (H5-03.cerberus-gate)
+  z.object({ type: lit('hitCerberus'), commandId, stopGeneration: stopGenerationSchema, amount: z.number().int().min(1).max(200) }).strict(),
+  z.object({ type: lit('speakTrueName'), commandId, stopGeneration: stopGenerationSchema }).strict(),
+  z.object({ type: lit('beginCerberusTribute'), commandId, stopGeneration: stopGenerationSchema, itemId: z.string().min(1).max(64).optional() }).strict(),
+  z.object({ type: lit('finishCerberusTribute'), commandId, stopGeneration: stopGenerationSchema, channelId: commandId.optional() }).strict(),
+  z.object({ type: lit('beginGatePass'), commandId, stopGeneration: stopGenerationSchema }).strict(),
+  z.object({ type: lit('finishGatePass'), commandId, stopGeneration: stopGenerationSchema, channelId: commandId.optional() }).strict(),
+  z.object({ type: lit('beginMirrorBanish'), commandId, stopGeneration: stopGenerationSchema, itemId: z.string().min(1).max(64).optional() }).strict(),
+  z.object({ type: lit('finishMirrorBanish'), commandId, stopGeneration: stopGenerationSchema, channelId: commandId.optional() }).strict(),
+  // Sidhe Fairy Queen (H9-02.fairy-vote)
+  z.object({ type: lit('hitFairy'), commandId, stopGeneration: stopGenerationSchema, amount: z.number().int().min(1).max(200), itemId: z.string().min(1).max(64).optional() }).strict(),
+  z.object({ type: lit('useRowanCharm'), commandId, stopGeneration: stopGenerationSchema, itemId: z.string().min(1).max(64).optional() }).strict(),
+  z.object({ type: lit('voteChangeling'), commandId, stopGeneration: stopGenerationSchema, targetId: z.string().min(1).max(64) }).strict(),
+  z.object({ type: lit('beginFairyWard'), commandId, stopGeneration: stopGenerationSchema }).strict(),
+  z.object({ type: lit('beginFairyBanish'), commandId, stopGeneration: stopGenerationSchema }).strict(),
+  z.object({ type: lit('finishFairyBanish'), commandId, stopGeneration: stopGenerationSchema, channelId: commandId.optional() }).strict(),
   // Game-type Mafia emergency meeting vote
   z.object({ type: lit('castGameVote'), commandId, stopGeneration: stopGenerationSchema, targetId: z.string().min(1).max(64) }).strict(),
 ]);
@@ -258,6 +280,15 @@ const SAFE_LOG_SUMMARY_KEYS = [
   'silverHitsRequired',
   'dualHoldOverlapMs',
   'throwDodged',
+  'tributesDelivered',
+  'tributesRequired',
+  'markTags',
+  'maxMarkTags',
+  'trueNameSpoken',
+  'changelingExposed',
+  'votePenalty',
+  'eligibleVoterCount',
+  'dualWardBanishMs',
 ] as const;
 
 const JoinSchema = z.object({
@@ -377,6 +408,8 @@ export function registerUnifiedHaunt(
   const { createDrownedHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'drowned-haunt.js'));
   const { createClownHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'clown-haunt.js'));
   const { createWerewolfHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'werewolf-haunt.js'));
+  const { createCerberusHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'cerberus-haunt.js'));
+  const { createFairyHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'fairy-haunt.js'));
   const {
     GAME_TYPES,
     DEFAULT_HAUNT_GAME_TYPE,
@@ -443,6 +476,17 @@ export function registerUnifiedHaunt(
     }
     if (type === 'werewolf') {
       return createWerewolfHaunt(baseOpts);
+    }
+    if (type === 'cerberus') {
+      return createCerberusHaunt(baseOpts);
+    }
+    if (type === 'fairy') {
+      return createFairyHaunt({
+        ...baseOpts,
+        matchNonce: Number.isInteger(options.matchNonce)
+          ? (options.matchNonce as number)
+          : crypto.randomInt(1, 0x7fffffff),
+      });
     }
     return createHaunt({
       ...baseOpts,
@@ -972,6 +1016,8 @@ export function registerUnifiedHaunt(
     const flood = refSnap?.haunt?.flood ?? null;
     const clown = refSnap?.haunt?.clown ?? null;
     const werewolf = refSnap?.haunt?.werewolf ?? null;
+    const cerberus = refSnap?.haunt?.cerberus ?? null;
+    const fairy = refSnap?.haunt?.fairy ?? null;
     const boss = refSnap?.haunt?.boss ?? null;
     const creature = refSnap?.creature
       ? {
@@ -1049,6 +1095,8 @@ export function registerUnifiedHaunt(
       flood,
       clown,
       werewolf,
+      cerberus,
+      fairy,
       boss,
       creature,
       creatures,
@@ -1085,7 +1133,7 @@ export function registerUnifiedHaunt(
       return;
     }
     if (rawHauntType !== undefined && !AVAILABLE_HAUNTS.includes(rawHauntType)) {
-      res.status(400).json({ error: 'hauntType must be minotaur, dracula, queen, talos, golem, drowned, clown, or werewolf' });
+      res.status(400).json({ error: 'hauntType must be minotaur, dracula, queen, talos, golem, drowned, clown, werewolf, cerberus, or fairy' });
       return;
     }
     if (rawGameType !== undefined && (typeof rawGameType !== 'string' || !rawGameType.trim())) {
@@ -1826,8 +1874,35 @@ export function registerUnifiedHaunt(
         }
       }
 
+      let forwardedSpatialSidestep = false;
+      if (
+        (hauntType === 'cerberus' || hauntType === 'fairy') &&
+        isPlayPhase &&
+        !haunt.isHostPaused() &&
+        lateralImpulse >= 0.45
+      ) {
+        const pid = entry.playerId;
+        const curSnap = haunt.getSnapshot(pid);
+        const attacks = Array.isArray(curSnap?.haunt?.attacks) ? curSnap.haunt.attacks : [];
+        const targeted = attacks.some((a: any) => a && a.targetId === pid);
+        if (targeted) {
+          const dodgeRes = haunt.dispatch(
+            pid,
+            {
+              type: 'sidestep',
+              commandId: `pose-sidestep-${++internalCmdCounter}`,
+              stopGeneration: getHauntStopGeneration(),
+            },
+            t,
+          );
+          if (dodgeRes?.ok) {
+            forwardedSpatialSidestep = true;
+          }
+        }
+      }
+
       const overlayEvents = advanceOverlay(t);
-      if (nodeChanged || forwardedGolemMotion || forwardedClownDodge || overlayEvents.length > 0) {
+      if (nodeChanged || forwardedGolemMotion || forwardedClownDodge || forwardedSpatialSidestep || overlayEvents.length > 0) {
         broadcastSnapshots(true);
       }
       flushPartyPoses(false);

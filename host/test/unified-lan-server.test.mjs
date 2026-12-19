@@ -1217,7 +1217,7 @@ test('Wave 6 W6-A: multi-haunt (minotaur + dracula) LOBBY switcher, Dracula Sock
   const initStatus = await getStatus();
   assert.equal(srv.unified.getHauntType(), 'minotaur');
   assert.equal(initStatus.hauntType, 'minotaur');
-  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf']);
+  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy']);
   assert.equal(initStatus.scenarioId, 'minotaur');
   assert.deepEqual(initStatus.tributes, { delivered: 0, target: 10, remaining: 10 });
   assert.equal(initStatus.wards, null);
@@ -1296,7 +1296,7 @@ test('Wave 6 W6-A: multi-haunt (minotaur + dracula) LOBBY switcher, Dracula Sock
   const lobbyStatus = await getStatus();
   assert.equal(lobbyStatus.hauntType, 'dracula');
   assert.equal(lobbyStatus.scenarioId, 'H6-01.dracula');
-  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf']);
+  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy']);
   assert.equal(lobbyStatus.tributes, null);
   assert.deepEqual(lobbyStatus.wards, {
     requiredNodes: ['tribute-door', 'hall-fork'],
@@ -1480,7 +1480,7 @@ test('Wave 6 W6-A: multi-haunt (minotaur + dracula) LOBBY switcher, Dracula Sock
   const directStatus = await directStatusRes.json();
   assert.equal(directStatus.hauntType, 'dracula');
   assert.equal(directStatus.scenarioId, 'H6-01.dracula');
-  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf']);
+  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy']);
   assert.equal(directStatus.tributes, null);
 
   const directClient = new SocketIoTestClient(directPort, 'directHost');
@@ -1532,7 +1532,7 @@ test('Wave 7 W7-A: multi-haunt Queen (H3-01.the-queen) LOBBY switcher, Queen Soc
   // 1. Default Minotaur status lists all 4 haunts and null/empty Queen/Talos fields
   const initStatus = await getStatus();
   assert.equal(srv.unified.getHauntType(), 'minotaur');
-  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf']);
+  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy']);
   assert.equal(initStatus.seals, null);
   assert.deepEqual(initStatus.thaws, []);
   assert.equal(initStatus.boss, null);
@@ -1587,7 +1587,7 @@ test('Wave 7 W7-A: multi-haunt Queen (H3-01.the-queen) LOBBY switcher, Queen Soc
   const lobbyStatus = await getStatus();
   assert.equal(lobbyStatus.hauntType, 'queen');
   assert.equal(lobbyStatus.scenarioId, 'H3-01.the-queen');
-  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf']);
+  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy']);
   assert.equal(lobbyStatus.tributes, null);
   assert.equal(lobbyStatus.seals.vent.nodeId, 'mouth');
   assert.equal(lobbyStatus.seals.vent.sealed, false);
@@ -1858,7 +1858,7 @@ test('Wave 7 W7-A: multi-haunt Queen (H3-01.the-queen) LOBBY switcher, Queen Soc
   const directStatus = await directStatusRes.json();
   assert.equal(directStatus.hauntType, 'queen');
   assert.equal(directStatus.scenarioId, 'H3-01.the-queen');
-  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf']);
+  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy']);
   assert.equal(directStatus.tributes, null);
   assert.equal(directStatus.seals, null);
   assert.deepEqual(directStatus.thaws, []);
@@ -1914,7 +1914,7 @@ test('Wave 8 W8-A: multi-haunt Talos (H10-01.talos) LOBBY switcher, Talos Socket
   // 1. Default Minotaur status lists all 4 haunts, non-null tributes, null boss
   const initStatus = await getStatus();
   assert.equal(srv.unified.getHauntType(), 'minotaur');
-  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf']);
+  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy']);
   assert.deepEqual(initStatus.tributes, { delivered: 0, target: 10, remaining: 10 });
   assert.equal(initStatus.boss, null);
 
@@ -1968,7 +1968,7 @@ test('Wave 8 W8-A: multi-haunt Talos (H10-01.talos) LOBBY switcher, Talos Socket
   const lobbyStatus = await getStatus();
   assert.equal(lobbyStatus.hauntType, 'talos');
   assert.equal(lobbyStatus.scenarioId, 'H10-01.talos');
-  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf']);
+  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy']);
   assert.equal(lobbyStatus.tributes, null);
   assert.deepEqual(lobbyStatus.boss, {
     hp: 200,
@@ -2259,7 +2259,7 @@ test('Wave 8 W8-A: multi-haunt Talos (H10-01.talos) LOBBY switcher, Talos Socket
   const directStatus = await directStatusRes.json();
   assert.equal(directStatus.hauntType, 'talos');
   assert.equal(directStatus.scenarioId, 'H10-01.talos');
-  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf']);
+  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy']);
   assert.equal(directStatus.tributes, null);
   assert.equal(directStatus.boss, null);
 
@@ -2314,7 +2314,7 @@ test('Wave 9 W9-C1: Golem (H8-01.golem-wipe) LOBBY switcher, strict Zod validati
 
   // 1. Initial status exposes all 6 haunts and all 11 locked game types
   const initStatus = await getStatus();
-  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf']);
+  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy']);
   assert.equal(initStatus.availableGameTypes.length, 11);
   assert.equal(initStatus.availableGameTypes[0].id, 'hide_and_seek');
   assert.equal(initStatus.availableGameTypes[10].id, 'red_light_green_light');
@@ -3072,7 +3072,7 @@ test('Wave 10 W10-B1: Humming Clown (H0-03.humming-clown) LOBBY switcher, strict
       body: JSON.stringify(body),
     });
 
-  // 1. Initial status exposes all 8 haunts
+  // 1. Initial status exposes all 10 haunts
   const initStatus = await getStatus();
   assert.deepEqual(initStatus.availableHaunts, [
     'minotaur',
@@ -3083,6 +3083,8 @@ test('Wave 10 W10-B1: Humming Clown (H0-03.humming-clown) LOBBY switcher, strict
     'drowned',
     'clown',
     'werewolf',
+    'cerberus',
+    'fairy',
   ]);
   assert.equal(initStatus.clown, null);
   assert.equal(initStatus.werewolf, null);
@@ -3314,7 +3316,7 @@ test('Wave 10 W10-B1: Humming Clown (H0-03.humming-clown) LOBBY switcher, strict
   assert.equal(directStatus.scenarioId, 'H0-03.humming-clown');
   assert.equal(directStatus.gameType, 'tag');
   assert.equal(directStatus.tributes, null);
-  assert.equal(directStatus.availableHaunts.length, 8);
+  assert.equal(directStatus.availableHaunts.length, 10);
 });
 
 test('Wave 10 W10-B1: Werewolf (H6-03.werewolf-restraint) LOBBY switcher, strict Zod validation, silverStrike stun + calmBowl D72 + 2-player 4s dual-hold restraint, and direct werewolf server', async (t) => {
@@ -3547,5 +3549,680 @@ test('Wave 10 W10-B1: Werewolf (H6-03.werewolf-restraint) LOBBY switcher, strict
   assert.equal(directStatus.scenarioId, 'H6-03.werewolf-restraint');
   assert.equal(directStatus.gameType, 'sardines');
   assert.equal(directStatus.tributes, null);
-  assert.equal(directStatus.availableHaunts.length, 8);
+  assert.equal(directStatus.availableHaunts.length, 10);
+});
+
+test('Wave 11 W11-B1: Cerberus (H5-03.cerberus-gate) LOBBY switcher, strict Zod validation, 3 witnessed obols + full-party 2s Gate Pass, direct cerberus server, and True-Name Mirror Banish', async (t) => {
+  let clock = 1200000;
+  const srv = createUnifiedLanServer({
+    port: 0,
+    tickMs: 50,
+    now: () => clock,
+  });
+  t.after(() => srv.close());
+  const { port } = await srv.whenReady;
+
+  const getStatus = async () => {
+    const res = await fetch(`http://127.0.0.1:${port}/api/unified/status`, {
+      headers: { Authorization: `Bearer ${srv.unified.adminToken}` },
+    });
+    assert.equal(res.status, 200);
+    return res.json();
+  };
+
+  const postSwitch = (body, headers = {}) =>
+    fetch(`http://127.0.0.1:${port}/api/unified/switch-haunt`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify(body),
+    });
+
+  // 1. Initial status exposes all 10 haunts and null cerberus/fairy on Minotaur
+  const initStatus = await getStatus();
+  assert.deepEqual(initStatus.availableHaunts, [
+    'minotaur',
+    'dracula',
+    'queen',
+    'talos',
+    'golem',
+    'drowned',
+    'clown',
+    'werewolf',
+    'cerberus',
+    'fairy',
+  ]);
+  assert.equal(initStatus.cerberus, null);
+  assert.equal(initStatus.fairy, null);
+
+  const host = new SocketIoTestClient(port, 'cerbHost');
+  const guest = new SocketIoTestClient(port, 'cerbGuest');
+  await Promise.all([host.connect(), guest.connect()]);
+
+  host.sendFrame({ type: 'join', name: 'Host' });
+  const hJoin = await host.waitFrame((m) => m.type === 'joined', 'host join');
+  guest.sendFrame({ type: 'join', name: 'Guest' });
+  const gJoin = await guest.waitFrame((m) => m.type === 'joined', 'guest join');
+
+  // 2. Host switches to cerberus in LOBBY -> default gameType zombie_lava
+  const switchRes = await postSwitch({ hauntType: 'cerberus' }, { 'X-Haunt-Host-Secret': hJoin.secret });
+  assert.equal(switchRes.status, 200);
+  const switchJson = await switchRes.json();
+  assert.equal(switchJson.ok, true);
+  assert.equal(switchJson.hauntType, 'cerberus');
+  assert.equal(switchJson.scenarioId, 'H5-03.cerberus-gate');
+  assert.equal(switchJson.gameType, 'zombie_lava');
+  assert.equal(srv.unified.getHauntType(), 'cerberus');
+  assert.equal(srv.unified.getGameType(), 'zombie_lava');
+
+  await Promise.all([
+    host.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H5-03.cerberus-gate' && m.haunt.phase === 'LOBBY', 'host cerberus lobby'),
+    guest.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H5-03.cerberus-gate' && m.haunt.phase === 'LOBBY', 'guest cerberus lobby'),
+  ]);
+
+  const lobbyStatus = await getStatus();
+  assert.equal(lobbyStatus.hauntType, 'cerberus');
+  assert.equal(lobbyStatus.scenarioId, 'H5-03.cerberus-gate');
+  assert.equal(lobbyStatus.gameType, 'zombie_lava');
+  assert.equal(lobbyStatus.tributes, null);
+  assert.equal(lobbyStatus.fairy, null);
+  assert.equal(lobbyStatus.cerberus.maxHp, 200);
+  assert.equal(lobbyStatus.cerberus.tributesRequired, 3);
+  assert.equal(lobbyStatus.cerberus.tributeNodeId, 'tribute-door');
+  assert.equal(lobbyStatus.cerberus.mirrorNodeId, 'spine');
+  assert.equal(lobbyStatus.boss.maxHp, 200);
+
+  let seq = 0;
+  const send = (c, type, extra = {}, gen = srv.unified.haunt.getStopGeneration()) =>
+    c.sendFrame({ type, commandId: `c11-${++seq}`, stopGeneration: gen, ...extra });
+
+  // 3. Begin PREP and validate strict Zod schemas on all 8 Cerberus commands
+  send(host, 'begin');
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H5-03.cerberus-gate' && m.haunt.phase === 'PREP', 'cerberus PREP');
+
+  send(host, 'hitCerberus', { amount: 0 });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'hitCerberus 0')).code, 'BAD_COMMAND');
+  send(host, 'hitCerberus', { amount: 201 });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'hitCerberus 201')).code, 'BAD_COMMAND');
+  send(host, 'hitCerberus', { amount: 20, extra: true });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'hitCerberus extra')).code, 'BAD_COMMAND');
+  send(host, 'speakTrueName', { bogus: true });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'speakTrueName bogus')).code, 'BAD_COMMAND');
+  send(host, 'beginCerberusTribute', { bogus: true });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'beginCerberusTribute bogus')).code, 'BAD_COMMAND');
+  send(host, 'finishCerberusTribute', { extra: 'no' });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'finishCerberusTribute extra')).code, 'BAD_COMMAND');
+  send(host, 'beginGatePass', { bogus: 1 });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'beginGatePass bogus')).code, 'BAD_COMMAND');
+  send(host, 'finishGatePass', { extra: 'no' });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'finishGatePass extra')).code, 'BAD_COMMAND');
+  send(host, 'beginMirrorBanish', { bogus: true });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'beginMirrorBanish bogus')).code, 'BAD_COMMAND');
+  send(host, 'finishMirrorBanish', { extra: 'no' });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'finishMirrorBanish extra')).code, 'BAD_COMMAND');
+
+  // Pickup 2 items in PREP: obol-01 (host at corner-a) and obol-02 (guest at corner-b)
+  send(host, 'move', { toNodeId: 'corner-a' });
+  await host.waitFrame((m) => m.type === 'snapshot' && m.you?.nodeId === 'corner-a', 'host corner-a');
+  send(host, 'pickupItem', { itemId: 'obol-01' });
+  await host.waitFrame((m) => m.type === 'snapshot' && m.you?.inventory?.includes('obol-01'), 'host obol-01');
+
+  send(guest, 'move', { toNodeId: 'corner-a' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.you?.nodeId === 'corner-a', 'guest corner-a');
+  send(guest, 'move', { toNodeId: 'corner-b' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.you?.nodeId === 'corner-b', 'guest corner-b');
+  send(guest, 'pickupItem', { itemId: 'obol-02' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.you?.inventory?.includes('obol-02'), 'guest obol-02');
+
+  send(host, 'start');
+  await host.waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'R1', 'cerberus R1');
+
+  // Fast-forward R1 (pups) & R2 (houndWaves) to R3
+  const cpR1 = srv.unified.haunt.checkpoint();
+  for (const e of cpR1.pups) { e.health = 0; e.status = 'DEAD'; }
+  cpR1.pups[0].health = 20;
+  cpR1.pups[0].status = 'ALIVE';
+  cpR1.pups[0].nodeId = 'corner-a';
+  srv.unified.haunt.restore(cpR1);
+  clock += 1200;
+  srv.unified.haunt.advanceTo(clock);
+  assert.equal(srv.unified.haunt.dispatch(hJoin.playerId, { type: 'strike', commandId: 'c-clr-r1', stopGeneration: 0, targetId: 'pup-01' }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'BREATHER_1');
+  assert.equal(srv.unified.haunt.dispatch(hJoin.playerId, { type: 'skipBreather', commandId: 'c-sk-1', stopGeneration: 0 }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'R2');
+
+  const cpR2 = srv.unified.haunt.checkpoint();
+  for (const w of cpR2.houndWaves.waves) {
+    for (const e of w.enemies) { e.health = 0; e.status = 'DEAD'; }
+  }
+  cpR2.houndWaves.waves[0].status = 'COMPLETED';
+  cpR2.houndWaves.currentWaveIndex = 1;
+  cpR2.houndWaves.waves[1].status = 'ACTIVE';
+  cpR2.houndWaves.waves[1].enemies[0].health = 20;
+  cpR2.houndWaves.waves[1].enemies[0].status = 'ALIVE';
+  cpR2.houndWaves.waves[1].enemies[0].nodeId = 'corner-a';
+  srv.unified.haunt.restore(cpR2);
+  clock += 1200;
+  srv.unified.haunt.advanceTo(clock);
+  assert.equal(srv.unified.haunt.dispatch(hJoin.playerId, { type: 'strike', commandId: 'c-clr-r2', stopGeneration: 0, targetId: cpR2.houndWaves.waves[1].enemies[0].id }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'BREATHER_2');
+  assert.equal(srv.unified.haunt.dispatch(hJoin.playerId, { type: 'skipBreather', commandId: 'c-sk-2', stopGeneration: 0 }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'R3');
+
+  // Position both players at tribute-door carrying all 3 obols; park Cerberus safely away
+  const cpR3 = srv.unified.haunt.checkpoint();
+  cpR3.players.find((p) => p.id === hJoin.playerId).nodeId = 'tribute-door';
+  cpR3.players.find((p) => p.id === gJoin.playerId).nodeId = 'tribute-door';
+  const obol3 = cpR3.items.find((it) => it.id === 'obol-03');
+  obol3.state = 'CARRIED';
+  obol3.carriedBy = hJoin.playerId;
+  obol3.nodeId = null;
+  cpR3.brain.nodeId = 'mouth';
+  cpR3.brain.state = 'Patrol';
+  cpR3.brain.nextStepAt = cpR3.vt + 60000;
+  cpR3.nextMarkDashAt = cpR3.vt + 60000;
+  srv.unified.haunt.restore(cpR3);
+  srv.unified.haunt.getBrain().ignorePlayer(hJoin.playerId);
+  srv.unified.haunt.getBrain().ignorePlayer(gJoin.playerId);
+
+  // 4. Deliver 3 witnessed obol tributes at tribute-door (2s hold each)
+  const deliveries = [
+    { client: host, itemId: 'obol-01', expectedCount: 1 },
+    { client: guest, itemId: 'obol-02', expectedCount: 2 },
+    { client: host, itemId: 'obol-03', expectedCount: 3 },
+  ];
+  for (const { client, itemId, expectedCount } of deliveries) {
+    send(client, 'beginCerberusTribute', { itemId });
+    const holdSnap = await client.waitFrame(
+      (m) => m.type === 'snapshot' && m.you?.hold?.kind === 'cerberus-tribute' && m.you?.hold?.itemId === itemId,
+      `tribute hold ${itemId}`,
+    );
+    const channelId = holdSnap.you.hold.id;
+    clock += 1000;
+    srv.unified.haunt.advanceTo(clock);
+    send(client, 'holdAck', { channelId });
+    clock += 1000;
+    srv.unified.haunt.advanceTo(clock);
+    send(client, 'finishCerberusTribute', { channelId });
+    const doneSnap = await client.waitFrame(
+      (m) => m.type === 'snapshot' && m.haunt?.cerberus?.tributesDelivered === expectedCount,
+      `tribute delivered ${expectedCount}`,
+    );
+    if (expectedCount === 3) {
+      assert.equal(doneSnap.haunt.cerberus.gateReady, true);
+      assert.equal(doneSnap.haunt.cerberus.allLivingAtGate, true);
+    }
+  }
+
+  // 5. Full-party 2s beginGatePass / finishGatePass -> COMPLETE CERBERUS_GATE_PASSED
+  send(host, 'beginGatePass');
+  const gateHoldSnap = await host.waitFrame(
+    (m) => m.type === 'snapshot' && m.you?.hold?.kind === 'cerberus-gate',
+    'gate pass hold started',
+  );
+  const gateChannelId = gateHoldSnap.you.hold.id;
+  clock += 1000;
+  srv.unified.haunt.advanceTo(clock);
+  send(host, 'holdAck', { channelId: gateChannelId });
+  clock += 1000;
+  srv.unified.haunt.advanceTo(clock);
+  send(host, 'finishGatePass', { channelId: gateChannelId });
+  const gateDoneSnap = await host.waitFrame(
+    (m) => m.type === 'snapshot' && m.haunt?.phase === 'COMPLETE',
+    'cerberus gate passed COMPLETE',
+  );
+  assert.equal(gateDoneSnap.haunt.cerberus.outcome, 'CERBERUS_GATE_PASSED');
+
+  const finalStatus = await getStatus();
+  assert.equal(finalStatus.phase, 'COMPLETE');
+  assert.equal(finalStatus.cerberus.outcome, 'CERBERUS_GATE_PASSED');
+  assert.equal(finalStatus.cerberus.tributesDelivered, 3);
+  assert.equal(finalStatus.boss.outcome, 'CERBERUS_GATE_PASSED');
+  assert.equal(finalStatus.tributes, null);
+  assert.ok(finalStatus.recentEvents.some((e) => e.type === 'cerberus-gate-passed' && e.tributesDelivered === 3 && e.outcome === 'CERBERUS_GATE_PASSED'));
+
+  await Promise.all([host.close(), guest.close()]);
+
+  // 6. Direct startup with hauntType: 'cerberus' AND True-Name Mirror Banish path
+  let directClock = 1250000;
+  const directSrv = createUnifiedLanServer({
+    port: 0,
+    tickMs: 50,
+    hauntType: 'cerberus',
+    now: () => directClock,
+  });
+  t.after(() => directSrv.close());
+  const { port: directPort } = await directSrv.whenReady;
+  assert.equal(directSrv.unified.getHauntType(), 'cerberus');
+  assert.equal(directSrv.unified.getGameType(), 'zombie_lava');
+  const directStatus = await (await fetch(`http://127.0.0.1:${directPort}/api/unified/status`, {
+    headers: { Authorization: `Bearer ${directSrv.unified.adminToken}` },
+  })).json();
+  assert.equal(directStatus.hauntType, 'cerberus');
+  assert.equal(directStatus.scenarioId, 'H5-03.cerberus-gate');
+  assert.equal(directStatus.gameType, 'zombie_lava');
+  assert.equal(directStatus.tributes, null);
+  assert.equal(directStatus.availableHaunts.length, 10);
+
+  const solo = new SocketIoTestClient(directPort, 'cerbSolo');
+  await solo.connect();
+  solo.sendFrame({ type: 'join', name: 'Solo' });
+  const sJoin = await solo.waitFrame((m) => m.type === 'joined', 'solo join');
+
+  let dSeq = 0;
+  const sendSolo = (type, extra = {}) =>
+    solo.sendFrame({ type, commandId: `cm-${++dSeq}`, stopGeneration: directSrv.unified.haunt.getStopGeneration(), ...extra });
+
+  sendSolo('begin');
+  await solo.waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'PREP', 'solo cerberus PREP');
+  sendSolo('move', { toNodeId: 'hall-fork' });
+  await solo.waitFrame((m) => m.type === 'snapshot' && m.you?.nodeId === 'hall-fork', 'solo hall-fork');
+  sendSolo('pickupItem', { itemId: 'obsidian-mirror' });
+  await solo.waitFrame((m) => m.type === 'snapshot' && m.you?.inventory?.includes('obsidian-mirror'), 'solo mirror');
+  sendSolo('move', { toNodeId: 'hall' });
+  await solo.waitFrame((m) => m.type === 'snapshot' && m.you?.nodeId === 'hall', 'solo hall');
+  sendSolo('move', { toNodeId: 'corner-a' });
+  await solo.waitFrame((m) => m.type === 'snapshot' && m.you?.nodeId === 'corner-a', 'solo corner-a');
+  sendSolo('pickupItem', { itemId: 'obol-01' });
+  await solo.waitFrame((m) => m.type === 'snapshot' && m.you?.inventory?.includes('obol-01'), 'solo obol-01');
+  sendSolo('start');
+  await solo.waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'R1', 'solo cerberus R1');
+
+  // Fast-forward solo run to R3
+  const scp1 = directSrv.unified.haunt.checkpoint();
+  for (const e of scp1.pups) { e.health = 0; e.status = 'DEAD'; }
+  scp1.pups[0].health = 20;
+  scp1.pups[0].status = 'ALIVE';
+  scp1.pups[0].nodeId = 'corner-a';
+  directSrv.unified.haunt.restore(scp1);
+  directClock += 1200;
+  directSrv.unified.haunt.advanceTo(directClock);
+  assert.equal(directSrv.unified.haunt.dispatch(sJoin.playerId, { type: 'strike', commandId: 'cs-r1', stopGeneration: 0, targetId: 'pup-01' }, directClock).ok, true);
+  assert.equal(directSrv.unified.haunt.dispatch(sJoin.playerId, { type: 'skipBreather', commandId: 'cs-b1', stopGeneration: 0 }, directClock).ok, true);
+  const scp2 = directSrv.unified.haunt.checkpoint();
+  for (const w of scp2.houndWaves.waves) {
+    for (const e of w.enemies) { e.health = 0; e.status = 'DEAD'; }
+  }
+  scp2.houndWaves.waves[0].status = 'COMPLETED';
+  scp2.houndWaves.currentWaveIndex = 1;
+  scp2.houndWaves.waves[1].status = 'ACTIVE';
+  scp2.houndWaves.waves[1].enemies[0].health = 20;
+  scp2.houndWaves.waves[1].enemies[0].status = 'ALIVE';
+  scp2.houndWaves.waves[1].enemies[0].nodeId = 'corner-a';
+  directSrv.unified.haunt.restore(scp2);
+  directClock += 1200;
+  directSrv.unified.haunt.advanceTo(directClock);
+  assert.equal(directSrv.unified.haunt.dispatch(sJoin.playerId, { type: 'strike', commandId: 'cs-r2', stopGeneration: 0, targetId: scp2.houndWaves.waves[1].enemies[0].id }, directClock).ok, true);
+  assert.equal(directSrv.unified.haunt.dispatch(sJoin.playerId, { type: 'skipBreather', commandId: 'cs-b2', stopGeneration: 0 }, directClock).ok, true);
+  assert.equal(directSrv.unified.haunt.getPhase(), 'R3');
+
+  // Position solo player + Cerberus at spine, speakTrueName, suppress with hitCerberus(50), 2s mirror banish -> CERBERUS_BANISHED
+  const scp3 = directSrv.unified.haunt.checkpoint();
+  scp3.players.find((p) => p.id === sJoin.playerId).nodeId = 'spine';
+  scp3.brain.nodeId = 'spine';
+  scp3.brain.state = 'Patrol';
+  scp3.brain.nextStepAt = scp3.vt + 60000;
+  scp3.nextMarkDashAt = scp3.vt + 60000;
+  directSrv.unified.haunt.restore(scp3);
+  directSrv.unified.haunt.getBrain().ignorePlayer(sJoin.playerId);
+
+  sendSolo('speakTrueName');
+  await solo.waitFrame((m) => m.type === 'snapshot' && m.haunt?.cerberus?.trueNameSpoken === true, 'cerberus trueNameSpoken');
+
+  sendSolo('hitCerberus', { amount: 50 });
+  await solo.waitFrame(
+    (m) => m.type === 'snapshot' && m.haunt?.cerberus?.suppressed === true && m.haunt?.cerberus?.mirrorAvailable === true,
+    'cerberus suppressed & mirrorAvailable',
+  );
+
+  sendSolo('beginMirrorBanish', { itemId: 'obsidian-mirror' });
+  const mirrorHoldSnap = await solo.waitFrame(
+    (m) => m.type === 'snapshot' && m.you?.hold?.kind === 'cerberus-mirror',
+    'cerberus mirror banish hold started',
+  );
+  const mirrorChannelId = mirrorHoldSnap.you.hold.id;
+  directClock += 1000;
+  directSrv.unified.haunt.advanceTo(directClock);
+  sendSolo('holdAck', { channelId: mirrorChannelId });
+  directClock += 1000;
+  directSrv.unified.haunt.advanceTo(directClock);
+  sendSolo('finishMirrorBanish', { channelId: mirrorChannelId });
+  const banishedSnap = await solo.waitFrame(
+    (m) => m.type === 'snapshot' && m.haunt?.phase === 'COMPLETE',
+    'cerberus mirror banish COMPLETE',
+  );
+  assert.equal(banishedSnap.haunt.cerberus.outcome, 'CERBERUS_BANISHED');
+
+  const banishedStatus = await (await fetch(`http://127.0.0.1:${directPort}/api/unified/status`, {
+    headers: { Authorization: `Bearer ${directSrv.unified.adminToken}` },
+  })).json();
+  assert.equal(banishedStatus.phase, 'COMPLETE');
+  assert.equal(banishedStatus.cerberus.outcome, 'CERBERUS_BANISHED');
+  assert.equal(banishedStatus.cerberus.trueNameSpoken, true);
+  assert.equal(banishedStatus.tributes, null);
+
+  await solo.close();
+});
+
+test('Wave 11 W11-B1: Sidhe Fairy Queen (H9-02.fairy-vote) LOBBY switcher, strict Zod validation, strict changeling privacy, voteChangeling + speakTrueName + dual-node 2s ward/banish, and direct fairy server', async (t) => {
+  let clock = 1300000;
+  const srv = createUnifiedLanServer({
+    port: 0,
+    tickMs: 50,
+    seed: 1,
+    matchNonce: 7,
+    now: () => clock,
+  });
+  t.after(() => srv.close());
+  const { port } = await srv.whenReady;
+
+  const getStatus = async () => {
+    const res = await fetch(`http://127.0.0.1:${port}/api/unified/status`, {
+      headers: { Authorization: `Bearer ${srv.unified.adminToken}` },
+    });
+    assert.equal(res.status, 200);
+    return res.json();
+  };
+
+  const postSwitch = (body, headers = {}) =>
+    fetch(`http://127.0.0.1:${port}/api/unified/switch-haunt`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify(body),
+    });
+
+  const host = new SocketIoTestClient(port, 'fairyHost');
+  const guest1 = new SocketIoTestClient(port, 'fairyGuest1');
+  const guest2 = new SocketIoTestClient(port, 'fairyGuest2');
+  await Promise.all([host.connect(), guest1.connect(), guest2.connect()]);
+
+  host.sendFrame({ type: 'join', name: 'Host' });
+  const hJoin = await host.waitFrame((m) => m.type === 'joined', 'host join');
+  guest1.sendFrame({ type: 'join', name: 'Guest1' });
+  const g1Join = await guest1.waitFrame((m) => m.type === 'joined', 'guest1 join');
+  guest2.sendFrame({ type: 'join', name: 'Guest2' });
+  const g2Join = await guest2.waitFrame((m) => m.type === 'joined', 'guest2 join');
+
+  const clientById = new Map([
+    [hJoin.playerId, host],
+    [g1Join.playerId, guest1],
+    [g2Join.playerId, guest2],
+  ]);
+
+  // 1. Host switches to fairy in LOBBY -> default gameType mafia
+  const switchRes = await postSwitch({ hauntType: 'fairy' }, { 'X-Haunt-Host-Secret': hJoin.secret });
+  assert.equal(switchRes.status, 200);
+  const switchJson = await switchRes.json();
+  assert.equal(switchJson.ok, true);
+  assert.equal(switchJson.hauntType, 'fairy');
+  assert.equal(switchJson.scenarioId, 'H9-02.fairy-vote');
+  assert.equal(switchJson.gameType, 'mafia');
+  assert.equal(srv.unified.getHauntType(), 'fairy');
+  assert.equal(srv.unified.getGameType(), 'mafia');
+
+  await Promise.all([
+    host.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H9-02.fairy-vote' && m.haunt.phase === 'LOBBY', 'host fairy lobby'),
+    guest1.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H9-02.fairy-vote' && m.haunt.phase === 'LOBBY', 'guest1 fairy lobby'),
+    guest2.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H9-02.fairy-vote' && m.haunt.phase === 'LOBBY', 'guest2 fairy lobby'),
+  ]);
+
+  const lobbyStatus = await getStatus();
+  assert.equal(lobbyStatus.hauntType, 'fairy');
+  assert.equal(lobbyStatus.scenarioId, 'H9-02.fairy-vote');
+  assert.equal(lobbyStatus.gameType, 'mafia');
+  assert.equal(lobbyStatus.tributes, null);
+  assert.equal(lobbyStatus.cerberus, null);
+  assert.equal(lobbyStatus.fairy.maxHp, 200);
+  assert.equal(lobbyStatus.fairy.wardNodeId, 'spine');
+  assert.equal(lobbyStatus.fairy.banishNodeId, 'mouth');
+  assert.equal(lobbyStatus.fairy.exposedChangelingId, null);
+  assert.equal(lobbyStatus.boss.exposedChangelingId, null);
+
+  let seq = 0;
+  const send = (c, type, extra = {}, gen = srv.unified.haunt.getStopGeneration()) =>
+    c.sendFrame({ type, commandId: `f11-${++seq}`, stopGeneration: gen, ...extra });
+
+  // 2. Begin PREP -> strict changeling privacy check BEFORE exposure + strict Zod validation
+  send(host, 'begin');
+  const [hPrep, g1Prep, g2Prep] = await Promise.all([
+    host.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H9-02.fairy-vote' && m.haunt.phase === 'PREP', 'host fairy PREP'),
+    guest1.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H9-02.fairy-vote' && m.haunt.phase === 'PREP', 'guest1 fairy PREP'),
+    guest2.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H9-02.fairy-vote' && m.haunt.phase === 'PREP', 'guest2 fairy PREP'),
+  ]);
+
+  // Exactly 1 player sees you.isChangeling === true
+  const prepSnaps = [hPrep, g1Prep, g2Prep];
+  const changelingSnaps = prepSnaps.filter((s) => s.you?.isChangeling === true);
+  assert.equal(changelingSnaps.length, 1, 'exactly 1 player must see you.isChangeling === true');
+  const changelingId = changelingSnaps[0].you.id;
+  const nonChangelingSnaps = prepSnaps.filter((s) => s.you?.id !== changelingId);
+  assert.equal(nonChangelingSnaps.length, 2);
+
+  // Non-changeling snapshots must NEVER leak changeling identity before exposure
+  for (const snap of nonChangelingSnaps) {
+    assert.equal(snap.you.isChangeling, false);
+    assert.equal(snap.haunt.fairy.changelingExposed, false);
+    assert.equal(snap.haunt.fairy.exposedChangelingId, null);
+    assert.equal(snap.haunt.boss.exposedChangelingId, null);
+    assert.equal('changelingId' in snap.haunt.fairy, false);
+    assert.equal('changelingId' in snap.haunt.boss, false);
+    for (const p of snap.players) {
+      assert.equal('isChangeling' in p, false);
+      assert.equal('changelingId' in p, false);
+    }
+  }
+
+  // /api/unified/status must NEVER leak changeling identity or isChangeling before exposure
+  const prepStatus = await getStatus();
+  assert.equal(prepStatus.fairy.changelingExposed, false);
+  assert.equal(prepStatus.fairy.exposedChangelingId, null);
+  assert.equal(prepStatus.boss.exposedChangelingId, null);
+  assert.equal('changelingId' in prepStatus.fairy, false);
+  assert.equal('isChangeling' in prepStatus.fairy, false);
+  for (const p of prepStatus.players) {
+    assert.equal('isChangeling' in p, false);
+    assert.equal('changelingId' in p, false);
+  }
+  assert.equal(JSON.stringify(prepStatus.recentEvents).includes('changelingId'), false);
+  assert.equal(JSON.stringify(prepStatus.recentEvents).includes('isChangeling'), false);
+
+  // Strict Zod validation on all Fairy commands
+  send(host, 'hitFairy', { amount: 0 });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'hitFairy 0')).code, 'BAD_COMMAND');
+  send(host, 'hitFairy', { amount: 201 });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'hitFairy 201')).code, 'BAD_COMMAND');
+  send(host, 'hitFairy', { amount: 20, extra: 1 });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'hitFairy extra')).code, 'BAD_COMMAND');
+  send(host, 'useRowanCharm', { bogus: true });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'useRowanCharm bogus')).code, 'BAD_COMMAND');
+  send(host, 'voteChangeling', {});
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'voteChangeling missing targetId')).code, 'BAD_COMMAND');
+  send(host, 'voteChangeling', { targetId: '' });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'voteChangeling empty targetId')).code, 'BAD_COMMAND');
+  send(host, 'voteChangeling', { targetId: g1Join.playerId, extra: true });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'voteChangeling extra')).code, 'BAD_COMMAND');
+  send(host, 'speakTrueName', { bogus: true });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'speakTrueName bogus')).code, 'BAD_COMMAND');
+  send(host, 'beginFairyWard', { bogus: 1 });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'beginFairyWard bogus')).code, 'BAD_COMMAND');
+  send(host, 'beginFairyBanish', { bogus: 1 });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'beginFairyBanish bogus')).code, 'BAD_COMMAND');
+  send(host, 'finishFairyBanish', { extra: 'no' });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'finishFairyBanish extra')).code, 'BAD_COMMAND');
+
+  // Pickup 2 items in PREP: cold-iron-nail (host at corner-a) and rowan-charm (guest1 at corner-b)
+  send(host, 'move', { toNodeId: 'corner-a' });
+  await host.waitFrame((m) => m.type === 'snapshot' && m.you?.nodeId === 'corner-a', 'host corner-a');
+  send(host, 'pickupItem', { itemId: 'cold-iron-nail' });
+  await host.waitFrame((m) => m.type === 'snapshot' && m.you?.inventory?.includes('cold-iron-nail'), 'host cold-iron-nail');
+
+  send(guest1, 'move', { toNodeId: 'corner-a' });
+  await guest1.waitFrame((m) => m.type === 'snapshot' && m.you?.nodeId === 'corner-a', 'guest1 corner-a');
+  send(guest1, 'move', { toNodeId: 'corner-b' });
+  await guest1.waitFrame((m) => m.type === 'snapshot' && m.you?.nodeId === 'corner-b', 'guest1 corner-b');
+  send(guest1, 'pickupItem', { itemId: 'rowan-charm' });
+  await guest1.waitFrame((m) => m.type === 'snapshot' && m.you?.inventory?.includes('rowan-charm'), 'guest1 rowan-charm');
+
+  send(host, 'start');
+  await host.waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'R1', 'fairy R1');
+
+  // Fast-forward R1 (wisps) & R2 (spriteWaves) to R3
+  const cpR1 = srv.unified.haunt.checkpoint();
+  for (const e of cpR1.wisps) { e.health = 0; e.status = 'DEAD'; }
+  cpR1.wisps[0].health = 20;
+  cpR1.wisps[0].status = 'ALIVE';
+  cpR1.wisps[0].nodeId = 'corner-a';
+  srv.unified.haunt.restore(cpR1);
+  clock += 1200;
+  srv.unified.haunt.advanceTo(clock);
+  assert.equal(srv.unified.haunt.dispatch(hJoin.playerId, { type: 'strike', commandId: 'f-clr-r1', stopGeneration: 0, targetId: 'wisp-01' }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'BREATHER_1');
+  assert.equal(srv.unified.haunt.dispatch(hJoin.playerId, { type: 'skipBreather', commandId: 'f-sk-1', stopGeneration: 0 }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'R2');
+
+  const cpR2 = srv.unified.haunt.checkpoint();
+  for (const w of cpR2.spriteWaves.waves) {
+    for (const e of w.enemies) { e.health = 0; e.status = 'DEAD'; }
+  }
+  cpR2.spriteWaves.waves[0].status = 'COMPLETED';
+  cpR2.spriteWaves.currentWaveIndex = 1;
+  cpR2.spriteWaves.waves[1].status = 'ACTIVE';
+  cpR2.spriteWaves.waves[1].enemies[0].health = 20;
+  cpR2.spriteWaves.waves[1].enemies[0].status = 'ALIVE';
+  cpR2.spriteWaves.waves[1].enemies[0].nodeId = 'corner-a';
+  srv.unified.haunt.restore(cpR2);
+  clock += 1200;
+  srv.unified.haunt.advanceTo(clock);
+  assert.equal(srv.unified.haunt.dispatch(hJoin.playerId, { type: 'strike', commandId: 'f-clr-r2', stopGeneration: 0, targetId: cpR2.spriteWaves.waves[1].enemies[0].id }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'BREATHER_2');
+  assert.equal(srv.unified.haunt.dispatch(hJoin.playerId, { type: 'skipBreather', commandId: 'f-sk-2', stopGeneration: 0 }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'R3');
+
+  // Position ward voter at spine and banish voter at mouth; Fairy Queen at spine
+  const wardVoterId = hJoin.playerId;
+  const banishVoterId = g1Join.playerId;
+  const wardClient = clientById.get(wardVoterId);
+  const banishClient = clientById.get(banishVoterId);
+
+  const cpR3 = srv.unified.haunt.checkpoint();
+  cpR3.players.find((p) => p.id === wardVoterId).nodeId = 'spine';
+  cpR3.players.find((p) => p.id === banishVoterId).nodeId = 'mouth';
+  cpR3.players.find((p) => p.id === g2Join.playerId).nodeId = 'hall';
+  cpR3.brain.nodeId = 'spine';
+  cpR3.brain.state = 'Patrol';
+  cpR3.brain.nextStepAt = cpR3.vt + 60000;
+  cpR3.nextQueenLureAt = cpR3.vt + 60000;
+  srv.unified.haunt.restore(cpR3);
+  srv.unified.haunt.getBrain().ignorePlayer(hJoin.playerId);
+  srv.unified.haunt.getBrain().ignorePlayer(g1Join.playerId);
+  srv.unified.haunt.getBrain().ignorePlayer(g2Join.playerId);
+
+  // Verify hitFairy (including optional itemId) and useRowanCharm over WebSocket
+  send(wardClient, 'hitFairy', { amount: 25, itemId: 'cold-iron-nail' });
+  await wardClient.waitFrame((m) => m.type === 'snapshot' && m.haunt?.fairy?.hp === 175, 'fairy hitFairy 25');
+  send(banishClient, 'useRowanCharm', { itemId: 'rowan-charm' });
+  await banishClient.waitFrame((m) => m.type === 'snapshot' && m.you?.sanity === 90, 'fairy useRowanCharm');
+
+  // 3. voteChangeling exposes the changeling
+  send(wardClient, 'voteChangeling', { targetId: changelingId });
+  const exposedSnap = await wardClient.waitFrame(
+    (m) => m.type === 'snapshot' && m.haunt?.fairy?.changelingExposed === true,
+    'fairy changelingExposed',
+  );
+  assert.equal(exposedSnap.haunt.fairy.exposedChangelingId, changelingId);
+
+  // 4. speakTrueName at spine unlocks wardAvailable and banishAvailable
+  send(wardClient, 'speakTrueName');
+  await wardClient.waitFrame(
+    (m) => m.type === 'snapshot' && m.haunt?.fairy?.trueNameSpoken === true && m.haunt?.fairy?.wardAvailable === true && m.haunt?.fairy?.banishAvailable === true,
+    'fairy trueNameSpoken',
+  );
+
+  // 5. Distinct voters hold beginFairyWard (spine) + beginFairyBanish (mouth) for 2s overlap -> COMPLETE FAIRY_QUEEN_BANISHED
+  send(wardClient, 'beginFairyWard');
+  const wardHoldSnap = await wardClient.waitFrame(
+    (m) => m.type === 'snapshot' && m.you?.hold?.kind === 'fairy-ward',
+    'fairy-ward started',
+  );
+  const wardChannelId = wardHoldSnap.you.hold.id;
+  let prevWardLease = wardHoldSnap.you.hold.leaseExpiresAt;
+
+  send(banishClient, 'beginFairyBanish');
+  const banishHoldSnap = await banishClient.waitFrame(
+    (m) => m.type === 'snapshot' && m.you?.hold?.kind === 'fairy-banish',
+    'fairy-banish started',
+  );
+  const banishChannelId = banishHoldSnap.you.hold.id;
+  let prevBanishLease = banishHoldSnap.you.hold.leaseExpiresAt;
+
+  for (let step = 0; step < 2; step += 1) {
+    clock += 1000;
+    srv.unified.haunt.advanceTo(clock);
+    if (step < 1) {
+      send(wardClient, 'holdAck', { channelId: wardChannelId });
+      send(banishClient, 'holdAck', { channelId: banishChannelId });
+      const [ackW, ackB] = await Promise.all([
+        wardClient.waitFrame(
+          (m) => m.type === 'snapshot' && m.you?.hold?.id === wardChannelId && m.you.hold.leaseExpiresAt >= prevWardLease && m.haunt?.fairy?.dualWardBanishMs >= 1000,
+          `fairy ward holdAck ${step}`,
+        ),
+        banishClient.waitFrame(
+          (m) => m.type === 'snapshot' && m.you?.hold?.id === banishChannelId && m.you.hold.leaseExpiresAt >= prevBanishLease && m.haunt?.fairy?.dualWardBanishMs >= 1000,
+          `fairy banish holdAck ${step}`,
+        ),
+      ]);
+      prevWardLease = ackW.you.hold.leaseExpiresAt;
+      prevBanishLease = ackB.you.hold.leaseExpiresAt;
+    }
+  }
+
+  assert.equal(srv.unified.haunt.getSnapshot(wardVoterId).haunt.fairy.dualWardBanishMs, 2000);
+
+  send(banishClient, 'finishFairyBanish', { channelId: banishChannelId });
+  const banishedSnap = await banishClient.waitFrame(
+    (m) => m.type === 'snapshot' && m.haunt?.phase === 'COMPLETE',
+    'fairy COMPLETE',
+  );
+  assert.equal(banishedSnap.haunt.fairy.outcome, 'FAIRY_QUEEN_BANISHED');
+
+  const finalStatus = await getStatus();
+  assert.equal(finalStatus.phase, 'COMPLETE');
+  assert.equal(finalStatus.fairy.outcome, 'FAIRY_QUEEN_BANISHED');
+  assert.equal(finalStatus.fairy.changelingExposed, true);
+  assert.equal(finalStatus.fairy.exposedChangelingId, changelingId);
+  assert.equal(finalStatus.fairy.trueNameSpoken, true);
+  assert.equal(finalStatus.boss.outcome, 'FAIRY_QUEEN_BANISHED');
+  assert.equal(finalStatus.tributes, null);
+  assert.ok(finalStatus.recentEvents.some((e) => e.type === 'fairy-queen-banished' && e.dualWardBanishMs === 2000 && e.outcome === 'FAIRY_QUEEN_BANISHED'));
+
+  await Promise.all([host.close(), guest1.close(), guest2.close()]);
+
+  // 6. Direct startup with hauntType: 'fairy' & matchNonce non-predictability check
+  const directSrv = createUnifiedLanServer({ port: 0, tickMs: 50, hauntType: 'fairy' });
+  t.after(() => directSrv.close());
+  const { port: directPort } = await directSrv.whenReady;
+  assert.equal(directSrv.unified.getHauntType(), 'fairy');
+  assert.equal(directSrv.unified.getGameType(), 'mafia');
+  const directStatus = await (await fetch(`http://127.0.0.1:${directPort}/api/unified/status`, {
+    headers: { Authorization: `Bearer ${directSrv.unified.adminToken}` },
+  })).json();
+  assert.equal(directStatus.hauntType, 'fairy');
+  assert.equal(directStatus.scenarioId, 'H9-02.fairy-vote');
+  assert.equal(directStatus.gameType, 'mafia');
+  assert.equal(directStatus.tributes, null);
+  assert.equal(directStatus.fairy, null);
+  assert.equal(directStatus.availableHaunts.length, 10);
+
+  // Verify matchNonce is threaded into Fairy haunt so changeling is NOT predictably always p1
+  const observedChangelings = new Set();
+  for (let nonce = 1; nonce <= 12; nonce += 1) {
+    const s = createUnifiedLanServer({ port: 0, tickMs: 50, hauntType: 'fairy', seed: 1, matchNonce: nonce });
+    s.unified.haunt.addPlayer({ id: 'p1', name: 'P1' });
+    s.unified.haunt.addPlayer({ id: 'p2', name: 'P2' });
+    s.unified.haunt.addPlayer({ id: 'p3', name: 'P3' });
+    s.unified.haunt.dispatch('p1', { type: 'begin', commandId: 'b1', stopGeneration: 0 }, 100);
+    const chosen = ['p1', 'p2', 'p3'].find((id) => s.unified.haunt.getSnapshot(id).you.isChangeling === true);
+    observedChangelings.add(chosen);
+    await s.close();
+  }
+  assert.ok(observedChangelings.size >= 2, `expected varied changelings across matchNonces, got ${Array.from(observedChangelings)}`);
 });
