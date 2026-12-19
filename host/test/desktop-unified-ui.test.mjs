@@ -1192,3 +1192,287 @@ test('live authenticated status, RoomPackage v2 If-Match round-trip, ALL-STOP id
     host.ws?.close();
   }
 });
+
+test('3-haunt LOBBY switcher to Queen H3-01, Queen telemetry progression, 2D SVG seal overlay, [WEBBED] badge & XSS safety', async () => {
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const doc = createFakeDoc({ svgNs: true });
+  const container = new FakeElement('div');
+  const switchRequests = [];
+  let nextSwitchMode = 200;
+
+  const pkg = {
+    roomId: 'queen-room-a',
+    frameId: 'room-rh-yup-meters',
+    mapRevision: 2,
+    landmarks: [{ id: 'lm-vent', kind: 'surface', label: 'Vent Shaft', position: [-2.0, 0, -1.5] }],
+    nodeBindings: [
+      { nodeId: 'hall', position: [0, 0, 0], enterRadiusMeters: 0.75, forbidden: false },
+      { nodeId: 'mouth', position: [-2.0, 0, -1.5], enterRadiusMeters: 0.75, forbidden: false },
+      { nodeId: 'tribute-door', position: [2.2, 0, 1.4], enterRadiusMeters: 0.75, forbidden: false },
+    ],
+  };
+
+  const currentStatus = {
+    roomId: 'queen-room-a',
+    frameId: 'room-rh-yup-meters',
+    mapRevision: 2,
+    hauntType: 'minotaur',
+    // Omit availableHaunts initially to verify fallback defaults to ['minotaur', 'dracula', 'queen']
+    scenarioId: 'minotaur',
+    phase: 'LOBBY',
+    round: null,
+    tributes: { delivered: 0, target: 10, remaining: 10 },
+    seals: null,
+    thaws: [],
+    hostPaused: false,
+    stopped: false,
+    stopGeneration: 0,
+    landmarkCount: pkg.landmarks.length,
+    nodeBindingCount: pkg.nodeBindings.length,
+    connectedClients: 2,
+    players: [
+      { id: 'p1', name: 'Host', nodeId: 'hall', connected: true, downed: false, webbed: false, trackingState: 'tracking', trackingImmune: false },
+      { id: 'p2', name: 'Scout', nodeId: 'mouth', connected: true, downed: false, trackingState: 'tracking', trackingImmune: false },
+    ],
+    creature: { nodeId: 'mouth', state: 'Patrol' },
+    creatures: [],
+    attacks: [],
+  };
+
+  const fetchImpl = async (url, init = {}) => {
+    if (url === '/api/unified/status') {
+      return fakeRes(200, JSON.parse(JSON.stringify(currentStatus)));
+    }
+    if (url === '/api/rooms/queen-room-a/package') {
+      return fakeRes(200, pkg, { ETag: '"rev-2-queen0001"' });
+    }
+    if (url === '/api/unified/switch-haunt') {
+      const parsedBody = init.body ? JSON.parse(init.body) : null;
+      switchRequests.push({
+        method: init.method || 'GET',
+        headers: init.headers || {},
+        body: parsedBody,
+      });
+      if (nextSwitchMode === 403) return fakeRes(403, { error: 'Forbidden: host secret required' });
+      if (nextSwitchMode === 409) return fakeRes(409, { error: 'Haunt can only be switched in LOBBY' });
+      currentStatus.hauntType = parsedBody.hauntType;
+      currentStatus.availableHaunts = ['minotaur', 'dracula', 'queen'];
+      currentStatus.scenarioId = parsedBody.hauntType === 'queen' ? 'H3-01.the-queen' : 'minotaur';
+      if (parsedBody.hauntType === 'queen') {
+        currentStatus.tributes = null;
+        currentStatus.seals = {
+          vent: { nodeId: 'mouth', sealed: false, sealedBy: null, sealedAt: null },
+          door: { nodeId: 'tribute-door', sealed: false, sealedBy: null, sealedAt: null },
+          outcome: null,
+        };
+        currentStatus.thaws = [];
+        currentStatus.creature = { nodeId: 'mouth', state: 'Brood' };
+        currentStatus.creatures = [
+          { id: 'brood-1', nodeId: 'hall', alive: true },
+          { id: 'brood-2', nodeId: 'tribute-door', alive: false },
+        ];
+      }
+      return fakeRes(200, {
+        ok: true,
+        hauntType: currentStatus.hauntType,
+        scenarioId: currentStatus.scenarioId,
+        phase: currentStatus.phase,
+        stopGeneration: currentStatus.stopGeneration,
+      });
+    }
+    return fakeRes(404, { error: 'not found' });
+  };
+
+  const panel = mountUnifiedPanel(container, {
+    getToken: () => 'ctrl-tok-w7b',
+    fetchImpl,
+    pollMs: 60000,
+    doc,
+  });
+  await panel.refresh();
+
+  const summary = container.findByDataset('unifiedSummary');
+  const playersBox = container.findByDataset('unifiedPlayers');
+  const msg = container.findByDataset('unifiedMessage');
+  const secret = container.findByDataset('unifiedHostSecret');
+  const hauntSelect = container.findByAttr('data-role', 'haunt-select');
+  const switchBtn = container.findByAttr('data-role', 'btn-switch-haunt');
+  const svg = container.findByAttr('data-role', 'unified-map-svg');
+  const legend = container.findByAttr('data-role', 'unified-map-legend');
+
+  assert.ok(hauntSelect && switchBtn && svg && legend);
+
+  // Fallback availableHaunts includes all 3 haunts; Queen telemetry & seals hidden in Minotaur mode.
+  assert.deepEqual(hauntSelect.children.map((o) => o.value), ['minotaur', 'dracula', 'queen']);
+  assert.equal(container.findByAttr('data-role', 'queen-telemetry'), null);
+  assert.equal(svg.findAllByAttr('data-role', 'seal-marker').length, 0);
+  assert.equal(playersBox.findAllByAttr('data-role', 'webbed-badge').length, 0);
+  assert.equal(svg.findByAttr('data-role', 'boss-glyph').textContent, 'M');
+
+  // Empty secret rejected without POST.
+  hauntSelect.value = 'queen';
+  secret.value = '   ';
+  await switchBtn.onclick();
+  assert.equal(switchRequests.length, 0);
+  assert.equal(secret.value, '');
+  assert.match(msg.textContent, /Enter host secret/i);
+
+  // 403 Forbidden clears secret in finally.
+  hauntSelect.value = 'queen';
+  secret.value = 'wrong-queen-secret';
+  nextSwitchMode = 403;
+  await switchBtn.onclick();
+  assert.equal(secret.value, '', 'host secret cleared on 403');
+  assert.equal(switchRequests.length, 1);
+  assert.deepEqual(switchRequests[0].body, { hauntType: 'queen' });
+  assert.equal(switchRequests[0].headers['X-Haunt-Host-Secret'], 'wrong-queen-secret');
+  assert.match(msg.textContent, /host-only/i);
+
+  // 409 Conflict clears secret in finally.
+  hauntSelect.value = 'queen';
+  secret.value = 'queen-host-secret';
+  nextSwitchMode = 409;
+  await switchBtn.onclick();
+  assert.equal(secret.value, '', 'host secret cleared on 409');
+  assert.match(msg.textContent, /LOBBY only/i);
+
+  // 200 Switch to Queen: clears secret in finally, renders Queen H3-01 telemetry & Open/Open seals.
+  hauntSelect.value = 'queen';
+  secret.value = 'queen-host-secret';
+  nextSwitchMode = 200;
+  await switchBtn.onclick();
+  assert.equal(secret.value, '', 'host secret cleared on 200');
+  assert.equal(switchRequests.at(-1).method, 'POST');
+  assert.equal(switchRequests.at(-1).headers['Authorization'], 'Bearer ctrl-tok-w7b');
+  assert.equal(switchRequests.at(-1).headers['X-Haunt-Host-Secret'], 'queen-host-secret');
+  assert.deepEqual(switchRequests.at(-1).body, { hauntType: 'queen' });
+  assert.match(summary.allText(), /Haunt: queen \(H3-01\.the-queen\)/);
+  assert.equal(container.findByAttr('data-role', 'dracula-telemetry'), null);
+
+  // Stage 1: Open / Open
+  let queenTelemetry = container.findByAttr('data-role', 'queen-telemetry');
+  assert.ok(queenTelemetry, 'Queen telemetry row rendered');
+  assert.match(queenTelemetry.textContent, /Vent \(@mouth\): Open/);
+  assert.match(queenTelemetry.textContent, /Door \(@tribute-door\): Open/);
+  assert.doesNotMatch(queenTelemetry.textContent, /Thaws:/);
+  assert.doesNotMatch(queenTelemetry.textContent, /QUEEN_VENT_SEALED/);
+
+  // SVG markers: boss glyph "Q", QUEEN label, open amber dashed seal rings, Queen legend.
+  assert.equal(svg.findByAttr('data-role', 'boss-glyph').textContent, 'Q');
+  assert.equal(svg.findByAttr('data-role', 'boss-glyph').getAttribute('data-boss-kind'), 'queen');
+  assert.equal(svg.findByAttr('data-role', 'minotaur-label').textContent, 'QUEEN (Brood)');
+
+  let ventSeal = svg.findByAttr('data-seal-kind', 'vent');
+  let doorSeal = svg.findByAttr('data-seal-kind', 'door');
+  assert.ok(ventSeal && doorSeal, 'vent and door seal markers rendered');
+  assert.equal(ventSeal.getAttribute('data-role'), 'seal-marker');
+  assert.equal(ventSeal.getAttribute('data-seal-node'), 'mouth');
+  assert.equal(ventSeal.getAttribute('data-seal-state'), 'open');
+  assert.equal(ventSeal.getAttribute('stroke'), '#f59e0b');
+  assert.ok(ventSeal.getAttribute('stroke-dasharray'), 'open vent seal uses dashed ring');
+  assert.equal(doorSeal.getAttribute('data-role'), 'seal-marker');
+  assert.equal(doorSeal.getAttribute('data-seal-node'), 'tribute-door');
+  assert.equal(doorSeal.getAttribute('data-seal-state'), 'open');
+  assert.equal(doorSeal.getAttribute('stroke'), '#f59e0b');
+  assert.ok(doorSeal.getAttribute('stroke-dasharray'), 'open door seal uses dashed ring');
+
+  assert.match(legend.allText(), /Vent\/Door Seals: 0\/2/);
+  assert.match(legend.allText(), /Queen \(Q\): mouth \[Brood\]/);
+  assert.match(legend.allText(), /Brood: 1\/2 alive/);
+
+  // Stage 2: R1, Vent SEALED / Door Open + active thaw + [WEBBED] player badge
+  currentStatus.phase = 'R1';
+  currentStatus.round = 1;
+  currentStatus.seals = {
+    vent: { nodeId: 'mouth', sealed: true, sealedBy: 'p1', sealedAt: 1700000100000 },
+    door: { nodeId: 'tribute-door', sealed: false, sealedBy: null, sealedAt: null },
+    outcome: null,
+  };
+  currentStatus.thaws = [{ helperId: 'p1', targetId: 'p2', remainingMs: 2500 }];
+  currentStatus.players[1].webbed = true;
+  await panel.refresh();
+
+  assert.equal(hauntSelect.disabled, true, 'haunt select disabled in R1');
+  assert.equal(switchBtn.disabled, true, 'switch button disabled in R1');
+  queenTelemetry = container.findByAttr('data-role', 'queen-telemetry');
+  assert.match(queenTelemetry.textContent, /Vent \(@mouth\): SEALED/);
+  assert.match(queenTelemetry.textContent, /Door \(@tribute-door\): Open/);
+  assert.match(queenTelemetry.textContent, /Thaws: 1/);
+
+  ventSeal = svg.findByAttr('data-seal-kind', 'vent');
+  doorSeal = svg.findByAttr('data-seal-kind', 'door');
+  assert.equal(ventSeal.getAttribute('data-seal-state'), 'sealed');
+  assert.equal(ventSeal.getAttribute('stroke'), '#22c55e');
+  assert.equal(ventSeal.getAttribute('stroke-dasharray'), null, 'sealed vent uses solid emerald ring');
+  assert.equal(doorSeal.getAttribute('data-seal-state'), 'open');
+  assert.equal(doorSeal.getAttribute('stroke'), '#f59e0b');
+  assert.ok(doorSeal.getAttribute('stroke-dasharray'));
+  assert.match(legend.allText(), /Vent\/Door Seals: 1\/2/);
+
+  const webbedBadges = playersBox.findAllByAttr('data-role', 'webbed-badge');
+  assert.equal(webbedBadges.length, 1, 'only webbed player shows [WEBBED] badge');
+  assert.equal(webbedBadges[0].textContent, '[WEBBED]');
+  assert.equal(playersBox.children[0].findAllByAttr('data-role', 'webbed-badge').length, 0);
+  assert.equal(playersBox.children[1].findAllByAttr('data-role', 'webbed-badge').length, 1);
+
+  // Stage 3: Both SEALED [QUEEN_VENT_SEALED]
+  currentStatus.seals = {
+    vent: { nodeId: 'mouth', sealed: true, sealedBy: 'p1', sealedAt: 1700000100000 },
+    door: { nodeId: 'tribute-door', sealed: true, sealedBy: 'p2', sealedAt: 1700000150000 },
+    outcome: 'QUEEN_VENT_SEALED',
+  };
+  currentStatus.thaws = [];
+  currentStatus.players[1].webbed = false;
+  await panel.refresh();
+
+  queenTelemetry = container.findByAttr('data-role', 'queen-telemetry');
+  assert.match(queenTelemetry.textContent, /Vent \(@mouth\): SEALED/);
+  assert.match(queenTelemetry.textContent, /Door \(@tribute-door\): SEALED/);
+  assert.match(queenTelemetry.textContent, /\[QUEEN_VENT_SEALED\]/);
+  assert.doesNotMatch(queenTelemetry.textContent, /Thaws:/);
+
+  ventSeal = svg.findByAttr('data-seal-kind', 'vent');
+  doorSeal = svg.findByAttr('data-seal-kind', 'door');
+  assert.equal(ventSeal.getAttribute('data-seal-state'), 'sealed');
+  assert.equal(ventSeal.getAttribute('stroke'), '#22c55e');
+  assert.equal(ventSeal.getAttribute('stroke-dasharray'), null);
+  assert.equal(doorSeal.getAttribute('data-seal-state'), 'sealed');
+  assert.equal(doorSeal.getAttribute('stroke'), '#22c55e');
+  assert.equal(doorSeal.getAttribute('stroke-dasharray'), null);
+  assert.match(legend.allText(), /Vent\/Door Seals: 2\/2/);
+  assert.equal(playersBox.findAllByAttr('data-role', 'webbed-badge').length, 0);
+
+  // Verify every Queen SVG descendant uses SVG_NS and finite numeric coordinates.
+  const numericAttrs = new Set(['x', 'y', 'cx', 'cy', 'r', 'x1', 'y1', 'x2', 'y2', 'width', 'height']);
+  for (const node of svg.allDescendants()) {
+    assert.equal(node.namespaceURI, SVG_NS);
+    for (const [k, v] of Object.entries(node.attributes)) {
+      if (numericAttrs.has(k)) {
+        assert.ok(Number.isFinite(Number(v)), `numeric SVG attr ${k}=${v} must be finite`);
+      }
+    }
+  }
+
+  // XSS safety on untrusted seals.outcome, seals.vent.nodeId, and scenarioId.
+  const xssScenario = '<script>alert("queen-scenario")</script>';
+  const xssOutcome = '<img src=x onerror=alert("queen-outcome")>';
+  const xssVentNode = '<iframe src="javascript:alert(1)"></iframe>';
+  currentStatus.scenarioId = xssScenario;
+  currentStatus.seals = {
+    vent: { nodeId: xssVentNode, sealed: true, sealedBy: 'p1', sealedAt: 1700000100000 },
+    door: { nodeId: 'tribute-door', sealed: true, sealedBy: 'p2', sealedAt: 1700000150000 },
+    outcome: xssOutcome,
+  };
+  await panel.refresh();
+
+  const allSummaryText = summary.allText();
+  assert.ok(allSummaryText.includes(xssScenario), 'scenarioId rendered verbatim in textContent');
+  assert.ok(allSummaryText.includes(xssOutcome), 'seals.outcome rendered verbatim in textContent');
+  assert.ok(allSummaryText.includes(xssVentNode), 'seals.vent.nodeId rendered verbatim in textContent');
+  const descendants = container.allDescendants();
+  assert.equal(descendants.filter((el) => el.tagName === 'SCRIPT').length, 0);
+  assert.equal(descendants.filter((el) => el.tagName === 'IMG').length, 0);
+  assert.equal(descendants.filter((el) => el.tagName === 'IFRAME').length, 0);
+
+  panel.dispose();
+});

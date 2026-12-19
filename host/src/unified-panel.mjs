@@ -79,6 +79,30 @@ function isDraculaStatus(s) {
   return resolveHauntType(s) === 'dracula' || Boolean(s.wards || s.mirror);
 }
 
+function isQueenStatus(s) {
+  if (!s || typeof s !== 'object') return false;
+  return resolveHauntType(s) === 'queen' || Boolean(s.seals);
+}
+
+function normalizeSealEntry(entry, defaultNodeId) {
+  if (!entry || typeof entry !== 'object') {
+    return { nodeId: defaultNodeId, sealed: false, sealedBy: null, sealedAt: null };
+  }
+  const nodeId = typeof entry.nodeId === 'string' && entry.nodeId.trim().length > 0 ? entry.nodeId.trim() : defaultNodeId;
+  const sealed = Boolean(entry.sealed);
+  const sealedBy = typeof entry.sealedBy === 'string' && entry.sealedBy.trim().length > 0 ? entry.sealedBy.trim() : null;
+  const sealedAt = typeof entry.sealedAt === 'number' && Number.isFinite(entry.sealedAt) ? entry.sealedAt : null;
+  return { nodeId, sealed, sealedBy, sealedAt };
+}
+
+function describeSeals(seals) {
+  if (!seals || typeof seals !== 'object') return null;
+  const vent = normalizeSealEntry(seals.vent, 'mouth');
+  const door = normalizeSealEntry(seals.door, 'tribute-door');
+  const outcome = typeof seals.outcome === 'string' && seals.outcome.trim().length > 0 ? seals.outcome.trim() : '';
+  return { vent, door, outcome };
+}
+
 function normalizeWards(wards) {
   if (!wards || typeof wards !== 'object') return null;
   const toStrings = (arr) => (Array.isArray(arr) ? arr.filter((x) => typeof x === 'string' && x.length > 0) : []);
@@ -370,7 +394,7 @@ export function mountUnifiedPanel(
     const list = raw
       ? raw.filter((h) => typeof h === 'string' && h.trim().length > 0).map((h) => h.trim())
       : [];
-    const haunts = list.length > 0 ? [...list] : ['minotaur', 'dracula'];
+    const haunts = list.length > 0 ? [...list] : ['minotaur', 'dracula', 'queen'];
     const active = resolveHauntType(s);
     if (!haunts.includes(active)) haunts.push(active);
     const key = haunts.join('|');
@@ -499,12 +523,15 @@ export function mountUnifiedPanel(
     const { project, scale } = buildProjector(allPoints);
     const nodePosMap = new Map();
     const isDracula = isDraculaStatus(latest);
+    const isQueen = isQueenStatus(latest);
     const wards = isDracula ? normalizeWards(latest && latest.wards) : null;
     const mirror = isDracula ? describeMirror(latest && latest.mirror) : null;
+    const seals = isQueen ? describeSeals(latest && latest.seals) : null;
     const forbiddenLayer = svgEl('g', { 'data-layer': 'forbidden' });
     const playableLayer = svgEl('g', { 'data-layer': 'playable' });
     const wardLayer = svgEl('g', { 'data-layer': 'wards' });
     const mirrorLayer = svgEl('g', { 'data-layer': 'mirror' });
+    const sealLayer = svgEl('g', { 'data-layer': 'seals' });
     const landmarkLayer = svgEl('g', { 'data-layer': 'landmarks' });
     const attackLayer = svgEl('g', { 'data-layer': 'attacks' });
     const creatureLayer = svgEl('g', { 'data-layer': 'creatures' });
@@ -512,6 +539,7 @@ export function mountUnifiedPanel(
     const playerLayer = svgEl('g', { 'data-layer': 'players' });
     let hasWardMarkers = false;
     let hasMirrorMarkers = false;
+    let hasSealMarkers = false;
 
     let forbiddenCount = 0;
     let playableCount = 0;
@@ -657,6 +685,35 @@ export function mountUnifiedPanel(
       );
     }
 
+    // Queen H3-01 Vent & Door Seal ring markers (emerald solid ring when sealed, amber dashed ring when open)
+    if (seals) {
+      for (const [kind, seal] of [
+        ['vent', seals.vent],
+        ['door', seals.door],
+      ]) {
+        if (!seal || !seal.nodeId) continue;
+        const pos = nodePosMap.get(seal.nodeId);
+        if (!pos) continue;
+        const sealed = Boolean(seal.sealed);
+        hasSealMarkers = true;
+        sealLayer.appendChild(
+          svgEl('circle', {
+            cx: fmtNum(pos.x),
+            cy: fmtNum(pos.y),
+            r: '11.5',
+            fill: sealed ? 'rgba(34,197,94,0.14)' : 'none',
+            stroke: sealed ? '#22c55e' : '#f59e0b',
+            'stroke-width': '2',
+            'stroke-dasharray': sealed ? undefined : '4 2',
+            'data-role': 'seal-marker',
+            'data-seal-kind': kind,
+            'data-seal-node': seal.nodeId,
+            'data-seal-state': sealed ? 'sealed' : 'open',
+          }),
+        );
+      }
+    }
+
     for (const { lm, xz } of validLandmarks) {
       const [px, py] = project(xz[0], xz[1]);
       const d = 5;
@@ -730,7 +787,7 @@ export function mountUnifiedPanel(
       const sourceNodeId =
         (typeof atk.sourceNodeId === 'string' && atk.sourceNodeId) ||
         (typeof atk.fromNodeId === 'string' && atk.fromNodeId) ||
-        (atk.kind !== 'minotaur' && atk.kind !== 'dracula' && typeof atk.creatureId === 'string'
+        (atk.kind !== 'minotaur' && atk.kind !== 'dracula' && atk.kind !== 'queen' && typeof atk.creatureId === 'string'
           ? creatureNodeMap.get(atk.creatureId)
           : null) ||
         (minotaur ? minotaur.nodeId : null) ||
@@ -782,20 +839,23 @@ export function mountUnifiedPanel(
       }
     }
 
-    // Live Boss marker (Minotaur "M" or Dracula "D")
+    // Live Boss marker (Minotaur "M", Dracula "D", or Queen "Q")
     if (minotaur) {
       const mPos = nodePosMap.get(minotaur.nodeId);
       const mState = typeof minotaur.state === 'string' ? minotaur.state : '';
-      const bossKind = isDracula ? 'dracula' : 'minotaur';
-      const bossGlyph = isDracula ? 'D' : 'M';
-      const bossName = isDracula ? 'DRACULA' : 'MINOTAUR';
+      const bossKind = isQueen ? 'queen' : isDracula ? 'dracula' : 'minotaur';
+      const bossGlyph = isQueen ? 'Q' : isDracula ? 'D' : 'M';
+      const bossName = isQueen ? 'QUEEN' : isDracula ? 'DRACULA' : 'MINOTAUR';
+      const bossFill = isQueen ? '#7e22ce' : isDracula ? '#991b1b' : '#dc2626';
+      const bossStroke = isQueen ? '#e9d5ff' : isDracula ? '#f5d0fe' : '#fecaca';
+      const bossLabelFill = isQueen ? '#e9d5ff' : isDracula ? '#f5d0fe' : '#fca5a5';
       minotaurLayer.appendChild(
         svgEl('circle', {
           cx: fmtNum(mPos.x),
           cy: fmtNum(mPos.y),
           r: '8.5',
-          fill: isDracula ? '#991b1b' : '#dc2626',
-          stroke: isDracula ? '#f5d0fe' : '#fecaca',
+          fill: bossFill,
+          stroke: bossStroke,
           'stroke-width': '2',
           'data-role': 'minotaur-marker',
           'data-boss-kind': bossKind,
@@ -825,7 +885,7 @@ export function mountUnifiedPanel(
           {
             x: fmtNum(mPos.x),
             y: fmtNum(clampFinite(mPos.y - 12, 10, MAP_HEIGHT - 6, mPos.y)),
-            fill: isDracula ? '#f5d0fe' : '#fca5a5',
+            fill: bossLabelFill,
             'font-size': '9',
             'font-weight': 'bold',
             'text-anchor': 'middle',
@@ -911,6 +971,7 @@ export function mountUnifiedPanel(
             'data-tracking-state': trackingState,
             'data-tracking-immune': p.trackingImmune ? 'true' : 'false',
             'data-downed': p.downed ? 'true' : 'false',
+            'data-webbed': p.webbed === true ? 'true' : 'false',
           }),
         );
 
@@ -963,6 +1024,7 @@ export function mountUnifiedPanel(
     kids.push(forbiddenLayer, playableLayer);
     if (hasWardMarkers) kids.push(wardLayer);
     if (hasMirrorMarkers) kids.push(mirrorLayer);
+    if (hasSealMarkers) kids.push(sealLayer);
     kids.push(landmarkLayer, attackLayer, creatureLayer, minotaurLayer, playerLayer);
     mapSvg.replaceChildren(...kids);
 
@@ -974,14 +1036,12 @@ export function mountUnifiedPanel(
       'Players: ' + placedPlayers + '/' + players.length,
     ];
     if (minotaur) {
-      statsParts.push(
-        (isDracula ? 'Dracula: ' : 'Minotaur: ') + minotaur.nodeId + (minotaur.state ? ' [' + minotaur.state + ']' : ''),
-      );
+      const bossLabel = isQueen ? 'Queen (Q): ' : isDracula ? 'Dracula: ' : 'Minotaur: ';
+      statsParts.push(bossLabel + minotaur.nodeId + (minotaur.state ? ' [' + minotaur.state + ']' : ''));
     }
     if (allCreatures.length > 0) {
-      statsParts.push(
-        (isDracula ? 'Enemies: ' : 'Support creatures: ') + aliveCreatures.length + '/' + allCreatures.length + ' alive',
-      );
+      const creaturesLabel = isQueen ? 'Brood: ' : isDracula ? 'Enemies: ' : 'Support creatures: ';
+      statsParts.push(creaturesLabel + aliveCreatures.length + '/' + allCreatures.length + ' alive');
     }
     if (wards) {
       const wardTotal = Math.max(wards.requiredNodes.length, wards.placedNodes.length + wards.remainingNodes.length);
@@ -989,6 +1049,10 @@ export function mountUnifiedPanel(
     }
     if (mirror) {
       statsParts.push('Mirror: ' + mirror.baseLabel);
+    }
+    if (seals) {
+      const sealedCount = (seals.vent.sealed ? 1 : 0) + (seals.door.sealed ? 1 : 0);
+      statsParts.push('Vent/Door Seals: ' + sealedCount + '/2');
     }
     if (activeChargeCount > 0) {
       statsParts.push('Charge lanes: ' + activeChargeCount);
@@ -1010,8 +1074,21 @@ export function mountUnifiedPanel(
         legendKey('Mirror', mirror.banished ? '#eab308' : mirror.holyWater ? '#06b6d4' : '#475569'),
       );
     }
-    if (minotaur) keyRow.appendChild(legendKey(isDracula ? 'Dracula' : 'Minotaur', isDracula ? '#991b1b' : '#dc2626'));
-    if (aliveCreatures.length > 0) keyRow.appendChild(legendKey(isDracula ? 'Enemies' : 'Support', '#f97316'));
+    if (hasSealMarkers) {
+      keyRow.appendChild(legendKey('Vent/Door Seals (sealed)', '#22c55e'));
+      keyRow.appendChild(legendKey('Vent/Door Seals (open)', '#f59e0b'));
+    }
+    if (minotaur) {
+      keyRow.appendChild(
+        legendKey(
+          isQueen ? 'Queen (Q)' : isDracula ? 'Dracula' : 'Minotaur',
+          isQueen ? '#7e22ce' : isDracula ? '#991b1b' : '#dc2626',
+        ),
+      );
+    }
+    if (aliveCreatures.length > 0) {
+      keyRow.appendChild(legendKey(isQueen ? 'Brood' : isDracula ? 'Enemies' : 'Support', '#f97316'));
+    }
     mapLegend.replaceChildren(el('div', statsParts.join(' · ')), keyRow);
   }
 
@@ -1077,8 +1154,11 @@ export function mountUnifiedPanel(
     const hauntLine =
       scenarioId && scenarioId !== hauntType ? 'Haunt: ' + hauntType + ' (' + scenarioId + ')' : 'Haunt: ' + hauntType;
     const isDracula = isDraculaStatus(s);
+    const isQueen = isQueenStatus(s);
     const wards = isDracula ? normalizeWards(s.wards) : null;
     const mirror = isDracula ? describeMirror(s.mirror) : null;
+    const seals = isQueen ? describeSeals(s.seals) : null;
+    const thaws = Array.isArray(s.thaws) ? s.thaws.filter((t) => t && typeof t === 'object') : [];
     const tributesText =
       s.tributes && typeof s.tributes === 'object'
         ? (s.tributes.delivered ?? 0) + '/' + (s.tributes.target ?? 10)
@@ -1088,7 +1168,7 @@ export function mountUnifiedPanel(
       el('div', 'Phase: ' + s.phase + (s.hostPaused ? ' (host paused)' : '')),
       el('div', 'Round: ' + roundText),
     ];
-    if (!isDracula || s.tributes != null) {
+    if ((!isDracula && !isQueen) || s.tributes != null) {
       summaryNodes.push(el('div', 'Tributes: ' + tributesText));
     }
     if (isDracula) {
@@ -1113,6 +1193,23 @@ export function mountUnifiedPanel(
       const draculaEl = el('div', draculaParts.join(' · '));
       draculaEl.setAttribute('data-role', 'dracula-telemetry');
       summaryNodes.push(draculaEl);
+    }
+    if (isQueen) {
+      const vent = seals ? seals.vent : normalizeSealEntry(null, 'mouth');
+      const door = seals ? seals.door : normalizeSealEntry(null, 'tribute-door');
+      const queenParts = [
+        'Vent (@' + vent.nodeId + '): ' + (vent.sealed ? 'SEALED' : 'Open'),
+        'Door (@' + door.nodeId + '): ' + (door.sealed ? 'SEALED' : 'Open'),
+      ];
+      if (thaws.length > 0) {
+        queenParts.push('Thaws: ' + thaws.length);
+      }
+      if (seals && seals.outcome) {
+        queenParts.push('[' + seals.outcome + ']');
+      }
+      const queenEl = el('div', queenParts.join(' · '));
+      queenEl.setAttribute('data-role', 'queen-telemetry');
+      summaryNodes.push(queenEl);
     }
     summaryNodes.push(
       el('div', 'Players: ' + counts[0] + ' active / ' + counts[1] + ' disconnected (' + s.connectedClients + ' sockets)'),
@@ -1152,6 +1249,11 @@ export function mountUnifiedPanel(
         d.appendChild(el('strong', String(p.name || p.id) + ' '));
         d.appendChild(badge(p.connected ? 'connected' : 'disconnected', p.connected ? 'ok' : 'bad'));
         if (p.downed) d.appendChild(badge('downed', 'bad'));
+        if (p.webbed === true) {
+          const wb = badge('[WEBBED]', 'warn');
+          wb.setAttribute('data-role', 'webbed-badge');
+          d.appendChild(wb);
+        }
         if (p.trackingState && p.trackingState !== 'tracking') {
           d.appendChild(badge('tracking ' + p.trackingState, p.trackingState === 'lost' ? 'bad' : 'warn'));
         }
