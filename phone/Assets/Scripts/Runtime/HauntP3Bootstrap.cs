@@ -11,7 +11,8 @@ namespace ARPartyHorror
     /// and can also be placed directly onto a scene GameObject as a regular runtime component.
     ///
     /// Wires LanBeaconDiscovery, MinotaurClient, RoomLocationTracker, RoomLocationPoseSource,
-    /// RecHudOverlay, AmbientLaneMixer, LandmarkEditorController, and PreHauntSweepCoach.
+    /// RoomOcclusionMeshLoader, RecHudOverlay, AmbientLaneMixer, LandmarkEditorController,
+    /// PreHauntSweepCoach, MinotaurArWorldPresenter, SupportCreatureArPresenter, and OfferingInteractionController.
     /// </summary>
     public sealed class HauntP3Bootstrap : MonoBehaviour
     {
@@ -47,6 +48,8 @@ namespace ARPartyHorror
         [SerializeField] private LandmarkEditorController landmarkEditor;
         [SerializeField] private PreHauntSweepCoach sweepCoach;
         [SerializeField] private MinotaurArWorldPresenter worldPresenter;
+        [SerializeField] private SupportCreatureArPresenter supportCreaturePresenter;
+        [SerializeField] private RoomOcclusionMeshLoader occlusionMeshLoader;
         [SerializeField] private OfferingInteractionController interactionController;
         [SerializeField] private P3JoinFallbackController joinFallback;
 
@@ -59,6 +62,8 @@ namespace ARPartyHorror
         public LandmarkEditorController LandmarkEditor => landmarkEditor;
         public PreHauntSweepCoach SweepCoach => sweepCoach;
         public MinotaurArWorldPresenter WorldPresenter => worldPresenter;
+        public SupportCreatureArPresenter SupportCreaturePresenter => supportCreaturePresenter;
+        public RoomOcclusionMeshLoader OcclusionMeshLoader => occlusionMeshLoader;
         public OfferingInteractionController InteractionController => interactionController;
         public P3JoinFallbackController JoinFallback => joinFallback;
 
@@ -244,6 +249,8 @@ namespace ARPartyHorror
             if (landmarkEditor == null) landmarkEditor = GetOrAddChildComponent<LandmarkEditorController>("LandmarkEditorController");
             if (sweepCoach == null) sweepCoach = GetOrAddChildComponent<PreHauntSweepCoach>("PreHauntSweepCoach");
             if (worldPresenter == null) worldPresenter = GetOrAddChildComponent<MinotaurArWorldPresenter>("MinotaurArWorldPresenter");
+            if (supportCreaturePresenter == null) supportCreaturePresenter = GetOrAddChildComponent<SupportCreatureArPresenter>("SupportCreatureArPresenter");
+            if (occlusionMeshLoader == null) occlusionMeshLoader = GetOrAddChildComponent<RoomOcclusionMeshLoader>("RoomOcclusionMeshLoader");
             if (interactionController == null) interactionController = GetOrAddChildComponent<OfferingInteractionController>("OfferingInteractionController");
             if (joinFallback == null) joinFallback = GetOrAddChildComponent<P3JoinFallbackController>("P3JoinFallbackController");
         }
@@ -278,10 +285,18 @@ namespace ARPartyHorror
             {
                 worldPresenter.Bind(minotaurClient, locationTracker, poseSource);
             }
+            if (supportCreaturePresenter != null && minotaurClient != null && locationTracker != null && poseSource != null)
+            {
+                supportCreaturePresenter.Bind(minotaurClient, locationTracker, poseSource);
+            }
+            if (occlusionMeshLoader != null && locationTracker != null)
+            {
+                occlusionMeshLoader.Bind(locationTracker);
+            }
             if (interactionController != null && minotaurClient != null && locationTracker != null)
             {
                 interactionController.SetShowSafetyButtons(recHud == null);
-                interactionController.Bind(minotaurClient, locationTracker);
+                interactionController.Bind(minotaurClient, locationTracker, supportCreaturePresenter);
             }
             if (joinFallback != null && minotaurClient != null)
             {
@@ -414,14 +429,25 @@ namespace ARPartyHorror
             string error = null;
             if (poseSource != null && poseSource.UpdateRoomPackageFromJson(json, out error))
             {
+                if (occlusionMeshLoader != null && poseSource.ActivePackage != null)
+                {
+                    occlusionMeshLoader.ApplyRoomPackageOcclusion(poseSource.ActivePackage);
+                }
                 if (landmarkEditor != null && poseSource.ActivePackage != null && !landmarkEditor.IsDirty)
                 {
                     landmarkEditor.LoadPackage(poseSource.ActivePackage, out _);
                 }
             }
-            else if (!string.IsNullOrEmpty(error))
+            else
             {
-                Debug.LogWarning("[HauntP3Bootstrap] RoomPackage v2 rejected: " + error);
+                if (occlusionMeshLoader != null)
+                {
+                    occlusionMeshLoader.ApplyRoomPackageOcclusion(null);
+                }
+                if (!string.IsNullOrEmpty(error))
+                {
+                    Debug.LogWarning("[HauntP3Bootstrap] RoomPackage v2 rejected: " + error);
+                }
             }
 
             SyncLandmarkEditorCredentials();

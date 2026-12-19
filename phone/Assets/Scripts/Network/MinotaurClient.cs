@@ -88,8 +88,8 @@ namespace ARPartyHorror.Haunt
         public const long RejoinTtlMs = 10 * 60 * 1000;
         public const string DefaultTributeDoorNodeId = "tribute-door"; // gameplay-dev/minotaur/haunt.js round.doorNodeId
 
-        static readonly HashSet<string> TrackingAllowed = new HashSet<string> { "allStop", "cancel", "trackingState", "resume" };
-        static readonly HashSet<string> HostPausedAllowed = new HashSet<string> { "allStop", "cancel", "trackingState" };
+        static readonly HashSet<string> TrackingAllowed = new HashSet<string> { "allStop", "cancel", "cancelRevive", "trackingState", "resume" };
+        static readonly HashSet<string> HostPausedAllowed = new HashSet<string> { "allStop", "cancel", "cancelRevive", "trackingState" };
         static readonly HashSet<string> StoppedAllowed = new HashSet<string> { "allStop", "cancel", "trackingState", "resume" };
 
         [Header("Connection")]
@@ -563,6 +563,14 @@ namespace ARPartyHorror.Haunt
         public bool HitMinotaur(int amount) { return Send("hitMinotaur", o => o["amount"] = Mathf.Clamp(amount, 1, 200)); }
         public bool Strike(string targetId) { return Send("strike", o => o["targetId"] = targetId); }
         public bool Revive(string targetId) { return Send("revive", o => o["targetId"] = targetId); }
+
+        /// <summary>Emits a server <c>cancelRevive</c> command (allowed under tracking loss and host pause; ALL-STOP clears revives server-side) and returns its commandId (or null if blocked).</summary>
+        public string SendCancelRevive()
+        {
+            string cmdId = null;
+            if (!Send("cancelRevive", o => { cmdId = (string)o["commandId"]; })) return null;
+            return cmdId;
+        }
 
         // ---- unified ALL-STOP ----
         /// <summary>Always allowed (even tracking-lost / host-paused). Carries the current stopGeneration.</summary>

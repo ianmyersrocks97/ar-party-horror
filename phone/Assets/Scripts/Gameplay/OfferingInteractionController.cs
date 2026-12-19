@@ -8,12 +8,13 @@ namespace ARPartyHorror.Haunt
 {
     /// <summary>
     /// Lane B4 player controls for the Minotaur round: pick up, 3 s hold-to-deliver at the tribute door (witness indicator),
-    /// tap-to-revive with live 3 s countdown, sidestep during a charge telegraph, strike (cooldown), and optional standalone
-    /// ALL-STOP / host-only RESUME (disabled by default when RecHudOverlay owns the permanent ALL-STOP + RESUME bar).
+    /// 3 s hold-to-revive with live countdown and server cancelRevive on early release/gating, sidestep during a charge telegraph,
+    /// strike (cooldown, targeting nearest strikable support creature), and optional standalone ALL-STOP / host-only RESUME
+    /// (disabled by default when RecHudOverlay owns the permanent ALL-STOP + RESUME bar).
     ///
     /// Every outgoing action goes through MinotaurClient (which mirrors the server's TRACKING / HOST-PAUSED / STOPPED allow-lists);
     /// on top of that this controller gates locally the moment room localization or AR tracking is lost or ALL-STOP is active,
-    /// and cancels any running hold (Cancel is on every server allow-list, so the channel is released even while paused).
+    /// and cancels any running hold (Cancel and cancelRevive are on every server allow-list, so holds are released even while paused).
     /// Works standalone: if the Button references are empty a portrait Canvas is built from code (legacy font, no prefabs).
     /// Server proximity is authoritative: "near" = the node the server says we are on (MinotaurView.myNodeId).
     /// </summary>
@@ -22,12 +23,13 @@ namespace ARPartyHorror.Haunt
         [Header("Wiring (auto-found when empty)")]
         [SerializeField] MinotaurClient client;
         [SerializeField] RoomLocationTracker locationTracker;
+        [SerializeField] SupportCreatureArPresenter creaturePresenter;
 
         [Header("Optional UI (built from code if null)")]
         [SerializeField] Button pickupButton;
         [SerializeField] Button cancelButton;      // releases a running pickup/delivery channel (the server has no drop command)
         [SerializeField] Button deliverButton;     // hold
-        [SerializeField] Button reviveButton;      // tap-to-start 3 s server revive
+        [SerializeField] Button reviveButton;      // 3 s hold-to-revive (sends cancelRevive on early release / pause)
         [SerializeField] Button sidestepButton;
         [SerializeField] Button strikeButton;
         [SerializeField] Button allStopButton;
@@ -51,7 +53,7 @@ namespace ARPartyHorror.Haunt
         float _chargeHitAt;
 
         // ---- hold / channel / revive state ----
-        bool _holdDeliver, _reviveInProgress, _finishSent, _channelSeen;
+        bool _holdDeliver, _reviveInProgress, _reviveServerSeen, _finishSent, _channelSeen;
         float _holdStartedAt, _nextAckAt, _finishRetryAfter, _reviveStartedAt, _strikeReadyAt;
         string _reviveTarget;
 
@@ -60,7 +62,7 @@ namespace ARPartyHorror.Haunt
         Font _font;
         RectTransform _deliverBar, _reviveBar;
         Text _reviveLabel, _sidestepLabel;
-        bool _uiDirty = true, _lastGated = true;
+        bool _uiDirty = true, _lastGated = true, _lastStrikeCooldown, _lastHadStrikeTarget;
         string _lastBanner = "";
         int _lastTenths = -1, _lastReviveTenths = -1;
         bool _wired;
@@ -70,8 +72,13 @@ namespace ARPartyHorror.Haunt
 
         public void Bind(MinotaurClient c, RoomLocationTracker t)
         {
+            Bind(c, t, creaturePresenter);
+        }
+
+        public void Bind(MinotaurClient c, RoomLocationTracker t, SupportCreatureArPresenter creatures)
+        {
             Unwire();
-            client = c; locationTracker = t;
+            client = c; locationTracker = t; creaturePresenter = creatures;
             Wire();
             _uiDirty = true;
         }
@@ -104,6 +111,7 @@ namespace ARPartyHorror.Haunt
         {
             if (client == null) client = FindObjectOfType<MinotaurClient>();
             if (locationTracker == null) locationTracker = FindObjectOfType<RoomLocationTracker>();
+            if (creaturePresenter == null) creaturePresenter = FindObjectOfType<SupportCreatureArPresenter>();
             Wire();
             _uiDirty = true;
         }
@@ -149,6 +157,20 @@ namespace ARPartyHorror.Haunt
             {
                 _finishSent = false;
                 _finishRetryAfter = Time.realtimeSinceStartup + 0.15f;
+            }
+            if (_reviveInProgress && Time.realtimeSinceStartup - _reviveStartedAt < 0.5f &&
+                (string.Equals(code, "ALREADY_REVIVING", StringComparison.Ordinal) ||
+                 string.Equals(code, "NOT_DOWNED", StringComparison.Ordinal) ||
+                 string.Equals(code, "WRONG_PHASE", StringComparison.Ordinal) ||
+                 string.Equals(code, "WRONG_NODE", StringComparison.Ordinal) ||
+                 string.Equals(code, "PLAYER_DOWNED", StringComparison.Ordinal) ||
+                 string.Equals(code, "STALE_GENERATION", StringComparison.Ordinal) ||
+                 string.Equals(code, "TRACKING_LOST", StringComparison.Ordinal) ||
+                 string.Equals(code, "HOST_PAUSED", StringComparison.Ordinal) ||
+                 string.Equals(code, "STOPPED", StringComparison.Ordinal)))
+            {
+                ClearReviveState();
+                _uiDirty = true;
             }
         }
 
@@ -214,9 +236,58 @@ namespace ARPartyHorror.Haunt
                     _chargeAimed = true;
                 }
             }
-            _strikeTargetId = hauntObj?["strikeTargets"] is JArray st && st.Count > 0 ? Str(st[0]) : null;
+            _strikeTargetId = null;
+            var strikeTargets = SupportCreatureLogic.ParseStrikeTargets(hauntObj);
+            if (strikeTargets.Count > 0)
+            {
+                var creatures = SupportCreatureLogic.ParseCreatures(hauntObj);
+                if (creatures.Count > 0)
+                {
+                    for (int i = 0; i < creatures.Count; i++)
+                    {
+                        var c = creatures[i];
+                        if (c.alive && !string.IsNullOrEmpty(c.id) && strikeTargets.Contains(c.id))
+                        {
+                            if (_strikeTargetId == null || string.CompareOrdinal(c.id, _strikeTargetId) < 0)
+                                _strikeTargetId = c.id;
+                        }
+                    }
+                }
+                else if (hauntObj?["strikeTargets"] is JArray st && st.Count > 0)
+                {
+                    _strikeTargetId = Str(st[0]);
+                }
+            }
 
-            if (_reviveInProgress && !reviveTargetStillDowned) ClearReviveState();
+            if (_reviveInProgress)
+            {
+                bool activeOnServer = false;
+                float serverRemainingSec = 0f;
+                if (hauntObj?["revives"] is JArray revives)
+                {
+                    for (int i = 0; i < revives.Count; i++)
+                    {
+                        if (!(revives[i] is JObject rev)) continue;
+                        if (string.Equals(Str(rev["reviverId"]), _myId, StringComparison.Ordinal))
+                        {
+                            activeOnServer = true;
+                            serverRemainingSec = Mathf.Max(0f, ((float?)rev["remainingMs"] ?? 0f) * 0.001f);
+                            break;
+                        }
+                    }
+                }
+
+                if (activeOnServer)
+                {
+                    _reviveServerSeen = true;
+                    float duration = Mathf.Max(0.1f, reviveDurationSeconds);
+                    _reviveStartedAt = Time.realtimeSinceStartup - Mathf.Clamp(duration - serverRemainingSec, 0f, duration);
+                }
+                else if (!reviveTargetStillDowned || _reviveServerSeen || Time.realtimeSinceStartup - _reviveStartedAt > 0.5f)
+                {
+                    ClearReviveState();
+                }
+            }
             _uiDirty = true;
         }
 
@@ -242,6 +313,10 @@ namespace ARPartyHorror.Haunt
                 string ch = _view != null ? _view.channelId : null;
                 if (!string.IsNullOrEmpty(ch) && !_finishSent && client != null) client.Cancel(ch); // allowed under every pause set
             }
+            if (_reviveInProgress && client != null && !client.Stopped)
+            {
+                client.SendCancelRevive(); // allowed under tracking loss and host pause; ALL-STOP clears revives server-side
+            }
             _holdDeliver = false; _finishSent = false; _channelSeen = false; _finishRetryAfter = 0f;
             ClearReviveState();
             SetBar(_deliverBar, 0f);
@@ -249,8 +324,15 @@ namespace ARPartyHorror.Haunt
 
         void ClearReviveState()
         {
-            _reviveInProgress = false; _reviveStartedAt = 0f; _reviveTarget = null; _lastReviveTenths = -1;
+            _reviveInProgress = false; _reviveServerSeen = false; _reviveStartedAt = 0f; _reviveTarget = null; _lastReviveTenths = -1;
             SetBar(_reviveBar, 0f);
+        }
+
+        string ResolveStrikeTargetId()
+        {
+            if (creaturePresenter != null && creaturePresenter.TryGetNearestStrikableTarget(out string nearest))
+                return nearest;
+            return _strikeTargetId;
         }
 
         // =================================================================== button handlers
@@ -287,12 +369,13 @@ namespace ARPartyHorror.Haunt
             SetBar(_deliverBar, 0f);
         }
 
-        void OnReviveTapped()
+        void OnReviveDown()
         {
             if (Gated() || _reviveInProgress || string.IsNullOrEmpty(_downedMateId)) return;
             if (client.Revive(_downedMateId))
             {
                 _reviveInProgress = true;
+                _reviveServerSeen = false;
                 _reviveTarget = _downedMateId;
                 _reviveStartedAt = Time.realtimeSinceStartup;
                 _lastReviveTenths = -1;
@@ -301,12 +384,29 @@ namespace ARPartyHorror.Haunt
             }
         }
 
+        void OnReviveUp()
+        {
+            if (!_reviveInProgress) return;
+            if (client != null && !client.Stopped)
+            {
+                client.SendCancelRevive();
+            }
+            ClearReviveState();
+            _uiDirty = true;
+        }
+
         void OnSidestep() { if (!Gated() && _chargeAimed) client.Sidestep(); }
 
         void OnStrike()
         {
-            if (Gated() || string.IsNullOrEmpty(_strikeTargetId) || Time.realtimeSinceStartup < _strikeReadyAt) return;
-            if (client.Strike(_strikeTargetId)) _strikeReadyAt = Time.realtimeSinceStartup + strikeCooldownSeconds;
+            if (Gated() || Time.realtimeSinceStartup < _strikeReadyAt) return;
+            string targetId = ResolveStrikeTargetId();
+            if (string.IsNullOrEmpty(targetId)) return;
+            if (client.Strike(targetId))
+            {
+                _strikeReadyAt = Time.realtimeSinceStartup + strikeCooldownSeconds;
+                _uiDirty = true;
+            }
         }
 
         void OnAllStopPressed() { if (client != null) client.AllStop(); }
@@ -359,6 +459,11 @@ namespace ARPartyHorror.Haunt
                 }
             }
 
+            bool strikeCooldown = now < _strikeReadyAt;
+            if (strikeCooldown != _lastStrikeCooldown) { _lastStrikeCooldown = strikeCooldown; _uiDirty = true; }
+            bool hasStrikeTarget = !string.IsNullOrEmpty(ResolveStrikeTargetId());
+            if (hasStrikeTarget != _lastHadStrikeTarget) { _lastHadStrikeTarget = hasStrikeTarget; _uiDirty = true; }
+
             if (_chargeAimed && _sidestepLabel != null && sidestepButton != null && sidestepButton.gameObject.activeSelf)
             {
                 int tenths = Mathf.Max(0, Mathf.CeilToInt((_chargeHitAt - now) * 10f));
@@ -378,9 +483,11 @@ namespace ARPartyHorror.Haunt
 
             SetActive(pickupButton, joined && !string.IsNullOrEmpty(_nearOfferingId), !gated, "PICK UP " + (_nearOfferingLabel ?? ""));
             SetActive(deliverButton, joined && !string.IsNullOrEmpty(_carryingId), !gated, _atDoor ? "HOLD 3s: DELIVER" : "GO TO TRIBUTE DOOR");
-            SetActive(reviveButton, joined && !string.IsNullOrEmpty(_downedMateId), !gated && !_reviveInProgress, _reviveInProgress ? (_lastReviveTenths < 0 ? "REVIVING..." : null) : "TAP: REVIVE");
+            SetActive(reviveButton, joined && !string.IsNullOrEmpty(_downedMateId), !gated, _reviveInProgress ? (_lastReviveTenths < 0 ? "REVIVING..." : null) : "HOLD 3s: REVIVE");
             SetActive(sidestepButton, joined && _chargeAimed, !gated, null);
-            SetActive(strikeButton, joined && !string.IsNullOrEmpty(_strikeTargetId), !gated, "STRIKE");
+            string strikeTarget = ResolveStrikeTargetId();
+            bool strikeReady = Time.realtimeSinceStartup >= _strikeReadyAt;
+            SetActive(strikeButton, joined && !string.IsNullOrEmpty(strikeTarget), !gated && strikeReady, "STRIKE");
             SetActive(cancelButton, joined && _view != null && !string.IsNullOrEmpty(_view.channelId), joined, "CANCEL");
             bool stopped = client != null && client.Stopped;
             SetActive(allStopButton, showSafetyButtons && joined, true, "ALL-STOP");
@@ -444,7 +551,7 @@ namespace ARPartyHorror.Haunt
                 // row A (context, 1/3 width each) y 0.17..0.25, row B y 0.09..0.16, row C (optional safety) y 0.015..0.085
                 if (pickupButton == null) pickupButton = B4Ui.MakeButton(root, "Pickup", "PICK UP", _font, new Color(0.15f, 0.45f, 0.75f, 0.92f), 0.03f, 0.17f, 0.34f, 0.25f);
                 if (deliverButton == null) deliverButton = B4Ui.MakeButton(root, "Deliver", "HOLD 3s: DELIVER", _font, new Color(0.75f, 0.55f, 0.1f, 0.92f), 0.35f, 0.17f, 0.66f, 0.25f);
-                if (reviveButton == null) reviveButton = B4Ui.MakeButton(root, "Revive", "TAP: REVIVE", _font, new Color(0.15f, 0.6f, 0.3f, 0.92f), 0.67f, 0.17f, 0.97f, 0.25f);
+                if (reviveButton == null) reviveButton = B4Ui.MakeButton(root, "Revive", "HOLD 3s: REVIVE", _font, new Color(0.15f, 0.6f, 0.3f, 0.92f), 0.67f, 0.17f, 0.97f, 0.25f);
                 if (cancelButton == null) cancelButton = B4Ui.MakeButton(root, "CancelChannel", "CANCEL", _font, new Color(0.35f, 0.35f, 0.4f, 0.92f), 0.03f, 0.26f, 0.34f, 0.31f);
                 if (sidestepButton == null) sidestepButton = B4Ui.MakeButton(root, "Sidestep", "SIDESTEP!", _font, new Color(0.9f, 0.3f, 0.1f, 0.95f), 0.03f, 0.09f, 0.62f, 0.16f);
                 if (strikeButton == null) strikeButton = B4Ui.MakeButton(root, "Strike", "STRIKE", _font, new Color(0.6f, 0.2f, 0.6f, 0.92f), 0.64f, 0.09f, 0.97f, 0.16f);
@@ -455,8 +562,7 @@ namespace ARPartyHorror.Haunt
             {
                 _reviveBar = B4Ui.AddHoldBar(reviveButton);
                 _reviveLabel = reviveButton.GetComponentInChildren<Text>(true);
-                reviveButton.onClick.RemoveListener(OnReviveTapped);
-                reviveButton.onClick.AddListener(OnReviveTapped);
+                AttachHold(reviveButton, OnReviveDown, OnReviveUp);
             }
             if (sidestepButton != null) _sidestepLabel = sidestepButton.GetComponentInChildren<Text>(true);
 
