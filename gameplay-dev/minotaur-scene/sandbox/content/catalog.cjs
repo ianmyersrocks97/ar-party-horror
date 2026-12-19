@@ -118,6 +118,12 @@ for(const row of TacticalWardData.items){
   if(itemTypes.some(t=>t.id===row.id))throw Error(`Duplicate tactical ward item ${row.id}`);
   itemTypes.push({id:row.id,name:row.name,status:row.status,uses:row.uses,cooldownMs:row.cooldownMs,cost:row.sanityCost,targets:[row.target],eligibleScenarios:'any',source:`${row.source.file}:${row.source.line}`,effect:row.effectText,effectKey:row.operation,durationMs:row.durationMs,tacticalWardEffect:true,blockedClauses:[]});
 }
+const FIFTEENTH_ROSTER_TYPES=itemTypes.map(t=>t.id);
+const ArsenalData=require('./arsenal-items.json');
+for(const row of ArsenalData.items){
+  if(itemTypes.some(t=>t.id===row.id))throw Error(`Duplicate arsenal item ${row.id}`);
+  itemTypes.push({id:row.id,name:row.name,status:row.status,uses:row.uses,cooldownMs:row.cooldownMs,cost:row.sanityCost,targets:[row.target],eligibleScenarios:'any',source:`${row.source.file}:${row.source.line}`,effect:row.effectText,effectKey:row.operation,damage:row.damage,attackKind:row.attackKind,durationMs:row.durationMs,unlimitedAmmo:row.unlimitedAmmo,arsenalEffect:true,blockedClauses:[]});
+}
 const TierRuntime=require('./tier-runtime.cjs'),TierData=require('./profession-registry.cjs');
 for(const row of TierData.professions)if(TierRuntime.actionTiers.has(row.id))professions.push({id:row.id,sourceId:Number(row.id.split('-')[1]),name:row.name,status:'DEV action slice; source acceptance pending',effect:row.tiers[0].sourceText});
 for(const p of professions){p.availableTiers=TierRuntime.available(p.id);p.tiers=TierData.professions.find(x=>x.id===p.id)?.tiers||[];}
@@ -137,5 +143,6 @@ const ELEVENTH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>ELEVENTH_ROSTER_TYPES.i
 const TWELFTH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>TWELFTH_ROSTER_TYPES.includes(i.typeId));
 const THIRTEENTH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>THIRTEENTH_ROSTER_TYPES.includes(i.typeId));
 const FOURTEENTH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>FOURTEENTH_ROSTER_TYPES.includes(i.typeId));
+const FIFTEENTH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>FIFTEENTH_ROSTER_TYPES.includes(i.typeId));
 const itemDefinition = id => itemTypes.find(t=>t.id===id);
-module.exports={VERSION:'horror-content/1',scenarios,professions,itemTypes,itemDefinition,LEGACY_INSTANCE_IDS,FIRST_ROSTER_INSTANCE_IDS,SECOND_ROSTER_INSTANCE_IDS,THIRD_ROSTER_INSTANCE_IDS,FOURTH_ROSTER_INSTANCE_IDS,FIFTH_ROSTER_INSTANCE_IDS,SIXTH_ROSTER_INSTANCE_IDS,SEVENTH_ROSTER_INSTANCE_IDS,EIGHTH_ROSTER_INSTANCE_IDS,NINTH_ROSTER_INSTANCE_IDS,TENTH_ROSTER_INSTANCE_IDS,ELEVENTH_ROSTER_INSTANCE_IDS,TWELFTH_ROSTER_INSTANCE_IDS,THIRTEENTH_ROSTER_INSTANCE_IDS,FOURTEENTH_ROSTER_INSTANCE_IDS,instanceIds,roles:['hall','hall-fork','tribute-door','spine','corner-a','corner-b','mouth']};
+module.exports={VERSION:'horror-content/1',scenarios,professions,itemTypes,itemDefinition,LEGACY_INSTANCE_IDS,FIRST_ROSTER_INSTANCE_IDS,SECOND_ROSTER_INSTANCE_IDS,THIRD_ROSTER_INSTANCE_IDS,FOURTH_ROSTER_INSTANCE_IDS,FIFTH_ROSTER_INSTANCE_IDS,SIXTH_ROSTER_INSTANCE_IDS,SEVENTH_ROSTER_INSTANCE_IDS,EIGHTH_ROSTER_INSTANCE_IDS,NINTH_ROSTER_INSTANCE_IDS,TENTH_ROSTER_INSTANCE_IDS,ELEVENTH_ROSTER_INSTANCE_IDS,TWELFTH_ROSTER_INSTANCE_IDS,THIRTEENTH_ROSTER_INSTANCE_IDS,FOURTEENTH_ROSTER_INSTANCE_IDS,FIFTEENTH_ROSTER_INSTANCE_IDS,instanceIds,roles:['hall','hall-fork','tribute-door','spine','corner-a','corner-b','mouth']};
