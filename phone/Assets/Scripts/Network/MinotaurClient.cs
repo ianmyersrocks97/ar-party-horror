@@ -55,6 +55,7 @@ namespace ARPartyHorror.Haunt
         public string scenarioId = "minotaur";
         public bool IsDraculaHaunt => string.Equals(scenarioId, "H6-01.dracula", StringComparison.OrdinalIgnoreCase);
         public bool IsQueenHaunt => string.Equals(scenarioId, "H3-01.the-queen", StringComparison.OrdinalIgnoreCase);
+        public bool IsTalosHaunt => string.Equals(scenarioId, "H10-01.talos", StringComparison.OrdinalIgnoreCase);
         public string phase;
         public string hostId;
         public bool hostPaused;
@@ -703,6 +704,41 @@ namespace ARPartyHorror.Haunt
         }
 
         public bool HitQueen(int amount) { return Send("hitQueen", o => o["amount"] = Mathf.Clamp(amount, 1, 200)); }
+
+        // ---- Talos H10-01 Defuse commands (never added to Tracking/HostPaused/Stopped allow-lists) ----
+        public bool HitTalos(int amount) { return Send("hitTalos", o => o["amount"] = Mathf.Clamp(amount, 1, 200)); }
+
+        public bool StrikeAnkle(string itemId = null)
+        {
+            return Send("strikeAnkle", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(itemId)) o["itemId"] = itemId.Trim();
+            });
+        }
+
+        public bool UseEmp(string itemId = null)
+        {
+            return Send("useEmp", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(itemId)) o["itemId"] = itemId.Trim();
+            });
+        }
+
+        public bool BeginDefuse(string itemId = null)
+        {
+            return Send("beginDefuse", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(itemId)) o["itemId"] = itemId.Trim();
+            });
+        }
+
+        public bool FinishDefuse(string channelId = null)
+        {
+            return Send("finishDefuse", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(channelId)) o["channelId"] = channelId.Trim();
+            });
+        }
 
         // ---- unified ALL-STOP ----
         /// <summary>Always allowed (even tracking-lost / host-paused). Carries the current stopGeneration.</summary>
