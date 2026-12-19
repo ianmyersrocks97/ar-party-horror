@@ -1176,3 +1176,312 @@ test('Wave 5 W5-A: selectProfession/shopBuy/useItem/skipBreather over Socket.IO,
 
   await Promise.all([host.close(), guest.close(), witness.close()]);
 });
+
+test('Wave 6 W6-A: multi-haunt (minotaur + dracula) LOBBY switcher, Dracula Socket.IO commands, status telemetry, and direct dracula server', async (t) => {
+  let clock = 400000;
+  const stopEvents = [];
+  const resumeEvents = [];
+  const srv = createUnifiedLanServer({
+    port: 0,
+    tickMs: 50,
+    now: () => clock,
+    onAllStop: (e) => stopEvents.push(e),
+    onResume: (e) => resumeEvents.push(e),
+  });
+  t.after(() => srv.close());
+  const { port } = await srv.whenReady;
+
+  const getStatus = async () => {
+    const res = await fetch(`http://127.0.0.1:${port}/api/unified/status`, {
+      headers: { Authorization: `Bearer ${srv.unified.adminToken}` },
+    });
+    assert.equal(res.status, 200);
+    return res.json();
+  };
+
+  const postSwitch = (body, headers = {}) =>
+    fetch(`http://127.0.0.1:${port}/api/unified/switch-haunt`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify(body),
+    });
+
+  const postAction = (body, headers = {}) =>
+    fetch(`http://127.0.0.1:${port}/api/unified/action`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify(body),
+    });
+
+  // 1. Default Minotaur status metadata
+  const initStatus = await getStatus();
+  assert.equal(srv.unified.getHauntType(), 'minotaur');
+  assert.equal(initStatus.hauntType, 'minotaur');
+  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula']);
+  assert.equal(initStatus.scenarioId, 'minotaur');
+  assert.equal(initStatus.wards, null);
+  assert.equal(initStatus.mirror, null);
+
+  // Join host and guest in LOBBY
+  const host = new SocketIoTestClient(port, 'host');
+  const guest = new SocketIoTestClient(port, 'guest');
+  await Promise.all([host.connect(), guest.connect()]);
+
+  host.sendFrame({ type: 'join', name: 'Host' });
+  const hJoin = await host.waitFrame((m) => m.type === 'joined', 'host join');
+  guest.sendFrame({ type: 'join', name: 'Guest' });
+  const gJoin = await guest.waitFrame((m) => m.type === 'joined', 'guest join');
+  assert.equal(hJoin.isHost, true);
+  assert.equal(gJoin.isHost, false);
+
+  // Set guest trackingState to 'limited' before switching to verify trackingState preservation
+  guest.sendFrame({ type: 'trackingState', commandId: 'ts-pre', stopGeneration: 0, state: 'limited' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.you.trackingState === 'limited', 'guest limited before switch');
+
+  // 2. POST /api/unified/switch-haunt auth & validation checks
+  // 401 unauthenticated and guest secret
+  assert.equal((await postSwitch({ hauntType: 'dracula' })).status, 401);
+  assert.equal(
+    (await postSwitch({ hauntType: 'dracula' }, { 'X-Haunt-Host-Secret': gJoin.secret })).status,
+    401,
+  );
+  // 403 controller/admin token (strictly host-only)
+  assert.equal(
+    (await postSwitch({ hauntType: 'dracula' }, { Authorization: `Bearer ${srv.unified.adminToken}` })).status,
+    403,
+  );
+  // 400 invalid hauntType
+  assert.equal(
+    (await postSwitch({ hauntType: 'frankenstein' }, { 'X-Haunt-Host-Secret': hJoin.secret })).status,
+    400,
+  );
+  assert.equal(
+    (await postSwitch({}, { 'X-Haunt-Host-Secret': hJoin.secret })).status,
+    400,
+  );
+
+  // 200 host switches minotaur -> dracula in LOBBY, preserving host & guest and broadcasting Dracula snapshots
+  const switchRes = await postSwitch({ hauntType: 'dracula' }, { 'X-Haunt-Host-Secret': hJoin.secret });
+  assert.equal(switchRes.status, 200);
+  const switchJson = await switchRes.json();
+  assert.deepEqual(switchJson, {
+    ok: true,
+    hauntType: 'dracula',
+    scenarioId: 'H6-01.dracula',
+    phase: 'LOBBY',
+    stopGeneration: 0,
+  });
+  assert.equal(srv.unified.getHauntType(), 'dracula');
+  assert.equal(srv.unified.haunt.engine, undefined, 'dracula haunt must have no .engine');
+  assert.equal(srv.unified.haunt.getHost(), hJoin.playerId);
+
+  const [hDracSnap, gDracSnap] = await Promise.all([
+    host.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H6-01.dracula' && m.haunt.phase === 'LOBBY', 'host dracula lobby snap'),
+    guest.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H6-01.dracula' && m.haunt.phase === 'LOBBY', 'guest dracula lobby snap'),
+  ]);
+  assert.equal(hDracSnap.haunt.host, hJoin.playerId);
+  assert.equal(hDracSnap.players.length, 2);
+  assert.equal(gDracSnap.you.trackingState, 'limited', 'trackingState preserved across haunt switch');
+
+  // Recover guest trackingState to tracking
+  guest.sendFrame({ type: 'trackingState', commandId: 'ts-post', stopGeneration: 0, state: 'tracking' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H6-01.dracula' && m.you.trackingState === 'tracking', 'guest tracking recovered');
+
+  // 3. GET /api/unified/status in Dracula LOBBY
+  const lobbyStatus = await getStatus();
+  assert.equal(lobbyStatus.hauntType, 'dracula');
+  assert.equal(lobbyStatus.scenarioId, 'H6-01.dracula');
+  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula']);
+  assert.deepEqual(lobbyStatus.wards, {
+    requiredNodes: ['tribute-door', 'hall-fork'],
+    placedNodes: [],
+    remainingNodes: ['tribute-door', 'hall-fork'],
+  });
+  assert.equal(lobbyStatus.mirror.nodeId, 'spine');
+  assert.equal(lobbyStatus.mirror.holyWaterApplied, false);
+  assert.equal(lobbyStatus.mirror.crucifixConfirmed, false);
+  assert.deepEqual(lobbyStatus.creatures, []);
+  assert.equal(lobbyStatus.players.length, 2);
+
+  // 4. Host begins Dracula via /api/unified/action -> PREP; switching now returns 409 WRONG_PHASE
+  const beginRes = await postAction({ action: 'begin', stopGeneration: 0 }, { 'X-Haunt-Host-Secret': hJoin.secret });
+  assert.equal(beginRes.status, 200);
+  assert.deepEqual(await beginRes.json(), { ok: true, action: 'begin', phase: 'PREP', stopGeneration: 0 });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H6-01.dracula' && m.haunt.phase === 'PREP', 'dracula PREP');
+
+  const lateSwitch = await postSwitch({ hauntType: 'minotaur' }, { 'X-Haunt-Host-Secret': hJoin.secret });
+  assert.equal(lateSwitch.status, 409);
+  assert.equal((await lateSwitch.json()).code, 'WRONG_PHASE');
+
+  // 5. Live Socket.IO Dracula commands: pickupItem (garlic-1 + garlic-2), poseUpdate movement, start -> R1
+  let seq = 0;
+  const send = (c, type, extra = {}, gen = srv.unified.haunt.getStopGeneration()) =>
+    c.sendFrame({ type, commandId: `w6-${++seq}`, stopGeneration: gen, ...extra });
+
+  // Strict Zod validation check on Dracula schemas
+  send(host, 'placeGarlic', { wardNodeId: 'hall-fork', bogus: 123 });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'strict dracula schema')).code, 'BAD_COMMAND');
+  send(host, 'hitDracula', { amount: 0 });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'hitDracula range')).code, 'BAD_COMMAND');
+
+  send(host, 'pickupItem', { itemId: 'garlic-1' });
+  await host.waitFrame((m) => m.type === 'snapshot' && Array.isArray(m.you?.inventory) && m.you.inventory.includes('garlic-1'), 'host picked garlic-1');
+
+  send(guest, 'move', { toNodeId: 'corner-a' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H6-01.dracula' && m.you?.nodeId === 'corner-a', 'guest corner-a');
+  send(guest, 'pickupItem', { itemId: 'garlic-2' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && Array.isArray(m.you?.inventory) && m.you.inventory.includes('garlic-2'), 'guest picked garlic-2');
+
+  // Verify itemCount reflects Dracula carried inventory and poseUpdate works without haunt.engine
+  const prepStatus = await getStatus();
+  assert.equal(prepStatus.players.find((p) => p.id === hJoin.playerId).itemCount, 1);
+  assert.equal(prepStatus.players.find((p) => p.id === gJoin.playerId).itemCount, 1);
+  assert.ok(prepStatus.recentEvents.some((e) => e.type === 'item-picked-up' && e.typeId === 'GARLIC' && e.foundCount === 2));
+
+  const pkg = srv.unified.getRoomPackage();
+  host.emit('poseUpdate', {
+    frameId: pkg.frameId,
+    position: [5, 0, 2],
+    trackingState: 'tracking',
+    timestampMs: clock,
+  });
+  await host.waitFrame((m) => m.type === 'snapshot' && m.you.nodeId === 'hall-fork', 'host pose moved to hall-fork');
+
+  // Start R1 via /api/unified/action
+  const startRes = await postAction({ action: 'start', stopGeneration: 0 }, { 'X-Haunt-Host-Secret': hJoin.secret });
+  assert.equal(startRes.status, 200);
+  assert.equal((await startRes.json()).phase, 'R1');
+  await host.waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'R1', 'dracula R1');
+
+  // Prevent brain/thrall interference while verifying placeGarlic + holdAck + finishGarlic
+  srv.unified.haunt.getBrain().ignorePlayer(hJoin.playerId);
+  srv.unified.haunt.getBrain().ignorePlayer(gJoin.playerId);
+
+  const r1Status = await getStatus();
+  assert.equal(r1Status.phase, 'R1');
+  assert.equal(r1Status.round, 1);
+  assert.equal(r1Status.creatures.length, 3, 'R1 thralls exposed via status.creatures');
+
+  send(host, 'placeGarlic', { wardNodeId: 'hall-fork', itemId: 'garlic-1' });
+  const holdSnap = await host.waitFrame(
+    (m) => m.type === 'snapshot' && m.you.hold && m.you.hold.kind === 'garlic' && m.you.hold.nodeId === 'hall-fork',
+    'garlic hold started',
+  );
+  const channelId = holdSnap.you.hold.id;
+  assert.ok(channelId);
+
+  // Advance 2000ms with holdAck heartbeats (testing both omitted and explicit channelId)
+  let prevLease = holdSnap.you.hold.leaseExpiresAt;
+  for (let step = 0; step < 4; step += 1) {
+    clock += 500;
+    srv.unified.haunt.advanceTo(clock);
+    if (step < 3) {
+      send(host, 'holdAck', step === 0 ? {} : { channelId });
+      const ackSnap = await host.waitFrame(
+        (m) => m.type === 'snapshot' && m.you?.hold?.id === channelId && m.you.hold.leaseExpiresAt > prevLease,
+        `holdAck ${step}`,
+      );
+      prevLease = ackSnap.you.hold.leaseExpiresAt;
+    }
+  }
+
+  send(host, 'finishGarlic', { channelId });
+  const wardSnap = await host.waitFrame(
+    (m) => m.type === 'snapshot' && Array.isArray(m.haunt?.wards?.placedNodes) && m.haunt.wards.placedNodes.includes('hall-fork'),
+    'garlic ward placed',
+  );
+  assert.deepEqual(wardSnap.haunt.wards.placedNodes, ['hall-fork']);
+  assert.equal(wardSnap.you.inventory.length, 0);
+
+  const afterWardStatus = await getStatus();
+  assert.deepEqual(afterWardStatus.wards.placedNodes, ['hall-fork']);
+  assert.equal(afterWardStatus.players.find((p) => p.id === hJoin.playerId).itemCount, 0);
+  assert.ok(
+    afterWardStatus.recentEvents.some((e) => e.type === 'garlic-ward-placed' && e.nodeId === 'hall-fork' && e.wardsPlaced === 1),
+    'recentEvents includes safe Dracula garlic-ward-placed summary',
+  );
+
+  // 6. ALL-STOP + host-only resume over Socket.IO AND HTTP (zero haunt.engine crashes)
+  send(guest, 'allStop');
+  const stopEv1 = await host.waitEvent('unifiedAllStop', (e) => e.stopGeneration === 1);
+  assert.equal(stopEv1.triggeredBy, gJoin.playerId);
+  assert.equal(stopEvents.length, 1);
+  await host.waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'STOPPED', 'STOPPED via socket');
+
+  // Admin token cannot resume (403); host secret resumes over HTTP (200)
+  assert.equal(
+    (await fetch(`http://127.0.0.1:${port}/api/unified/resume`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}` },
+      body: JSON.stringify({ stopGeneration: 1 }),
+    })).status,
+    403,
+  );
+  const httpResume = await fetch(`http://127.0.0.1:${port}/api/unified/resume`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Haunt-Host-Secret': hJoin.secret },
+    body: JSON.stringify({ stopGeneration: 1 }),
+  });
+  assert.equal(httpResume.status, 200);
+  const httpResumeJson = await httpResume.json();
+  assert.equal(httpResumeJson.ok, true);
+  assert.equal(httpResumeJson.phase, 'R1');
+  assert.equal(httpResumeJson.stopGeneration, 1);
+  await guest.waitEvent('unifiedResumed', (e) => e.stopGeneration === 1);
+  assert.equal(resumeEvents.length, 1);
+
+  // HTTP ALL-STOP + Socket.IO host-only resume
+  const httpStop = await fetch(`http://127.0.0.1:${port}/api/unified/all-stop`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}` },
+    body: JSON.stringify({ reason: 'dracula-http-stop' }),
+  });
+  assert.equal(httpStop.status, 200);
+  const httpStopJson = await httpStop.json();
+  assert.equal(httpStopJson.stopGeneration, 2);
+  assert.equal(httpStopJson.phase, 'STOPPED');
+  await guest.waitEvent('unifiedAllStop', (e) => e.stopGeneration === 2);
+
+  send(guest, 'resume', {}, 2);
+  assert.equal((await guest.waitFrame((m) => m.type === 'error' && m.code === 'NOT_HOST', 'guest dracula resume denied')).code, 'NOT_HOST');
+
+  send(host, 'resume', {}, 2);
+  await guest.waitEvent('unifiedResumed', (e) => e.stopGeneration === 2);
+  await guest.waitFrame(
+    (m) => m.type === 'snapshot' && m.stopGeneration === 2 && m.haunt?.phase === 'R1',
+    'dracula R1 resumed via socket',
+  );
+  assert.equal(resumeEvents.length, 2);
+
+  await Promise.all([host.close(), guest.close()]);
+
+  // 7. Direct startup with hauntType: 'dracula'
+  const directSrv = createUnifiedLanServer({
+    port: 0,
+    tickMs: 50,
+    hauntType: 'dracula',
+  });
+  t.after(() => directSrv.close());
+  const { port: directPort } = await directSrv.whenReady;
+
+  assert.equal(directSrv.unified.getHauntType(), 'dracula');
+  assert.equal(directSrv.unified.haunt.engine, undefined);
+
+  const directStatusRes = await fetch(`http://127.0.0.1:${directPort}/api/unified/status`, {
+    headers: { Authorization: `Bearer ${directSrv.unified.adminToken}` },
+  });
+  assert.equal(directStatusRes.status, 200);
+  const directStatus = await directStatusRes.json();
+  assert.equal(directStatus.hauntType, 'dracula');
+  assert.equal(directStatus.scenarioId, 'H6-01.dracula');
+  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula']);
+
+  const directClient = new SocketIoTestClient(directPort, 'directHost');
+  await directClient.connect();
+  directClient.sendFrame({ type: 'join', name: 'DirectHost' });
+  await directClient.waitFrame((m) => m.type === 'joined' && m.isHost === true, 'direct dracula join');
+  const directSnap = await directClient.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H6-01.dracula', 'direct dracula snapshot');
+  assert.equal(directSnap.haunt.phase, 'LOBBY');
+  assert.equal(directSnap.haunt.mirror.nodeId, 'spine');
+  await directClient.close();
+});
