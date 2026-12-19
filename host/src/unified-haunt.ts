@@ -64,7 +64,48 @@ const HauntSchema = z.discriminatedUnion('type', [
   z.object({ type: lit('revive'), commandId, stopGeneration: stopGenerationSchema, targetId: z.string().min(1).max(64) }).strict(),
   z.object({ type: lit('cancelRevive'), commandId, stopGeneration: stopGenerationSchema }).strict(),
   z.object({ type: lit('trackingState'), commandId, stopGeneration: stopGenerationSchema, state: z.enum(['tracking', 'limited', 'lost']) }).strict(),
+  z.object({ type: lit('selectProfession'), commandId, stopGeneration: stopGenerationSchema, professionId: z.string().min(1).max(64) }).strict(),
+  z.object({ type: lit('shopBuy'), commandId, stopGeneration: stopGenerationSchema, itemId: z.string().min(1).max(64) }).strict(),
+  z.object({ type: lit('useItem'), commandId, stopGeneration: stopGenerationSchema, itemId: z.string().min(1).max(64), targetId: z.string().min(1).max(64).optional() }).strict(),
+  z.object({ type: lit('skipBreather'), commandId, stopGeneration: stopGenerationSchema }).strict(),
 ]);
+
+const ALLOWED_HOST_ACTIONS = new Set(['begin', 'start', 'skipBreather']);
+
+const SAFE_LOG_SUMMARY_KEYS = [
+  'playerId',
+  'targetId',
+  'reviverId',
+  'witnessId',
+  'by',
+  'previousHost',
+  'newHost',
+  'itemId',
+  'professionId',
+  'waveId',
+  'creatureId',
+  'round',
+  'count',
+  'delivered',
+  'amount',
+  'absorbed',
+  'hp',
+  'healed',
+  'damage',
+  'cost',
+  'coins',
+  'remainingUses',
+  'remainingHealth',
+  'fells',
+  'source',
+  'reason',
+  'kind',
+  'timing',
+  'outcome',
+  'state',
+  'spotterArmed',
+  'players',
+] as const;
 
 const JoinSchema = z.object({
   type: lit('join'),
@@ -533,6 +574,9 @@ export function registerUnifiedHaunt(
           nodeId: p.nodeId ?? null,
           trackingState: p.trackingState ?? 'tracking',
           trackingImmune: Boolean(p.trackingImmune),
+          coins: Number(p.coins ?? 0),
+          professionId: typeof p.professionId === 'string' ? p.professionId : null,
+          itemCount: Array.isArray(p.items) ? p.items.length : 0,
         }))
       : [];
     const phase = haunt.getPhase();
@@ -555,6 +599,29 @@ export function registerUnifiedHaunt(
     const creatures = Array.isArray(refSnap?.haunt?.creatures) ? refSnap.haunt.creatures : [];
     const attacks = Array.isArray(refSnap?.haunt?.attacks) ? refSnap.haunt.attacks : [];
     const revives = Array.isArray(refSnap?.haunt?.revives) ? refSnap.haunt.revives : [];
+    const breather = refSnap?.haunt?.breather ?? null;
+    const rawLog =
+      typeof haunt.getRecentLog === 'function'
+        ? haunt.getRecentLog(12)
+        : typeof haunt.getLog === 'function'
+          ? haunt.getLog().slice(-12)
+          : [];
+    const recentEvents = Array.isArray(rawLog)
+      ? rawLog.map((ev: any) => {
+          const entry: Record<string, unknown> = {
+            t: Number(ev?.t ?? 0),
+            phase: typeof ev?.phase === 'string' ? ev.phase : phase,
+            type: typeof ev?.type === 'string' ? ev.type : 'unknown',
+          };
+          for (const key of SAFE_LOG_SUMMARY_KEYS) {
+            const val = ev?.[key];
+            if (val !== undefined && val !== null && (typeof val === 'string' || typeof val === 'number' || typeof val === 'boolean')) {
+              entry[key] = val;
+            }
+          }
+          return entry;
+        })
+      : [];
     res.json({
       roomId: activePackage.roomId,
       frameId: activePackage.frameId,
@@ -566,6 +633,8 @@ export function registerUnifiedHaunt(
       creatures,
       attacks,
       revives,
+      breather,
+      recentEvents,
       hostId,
       hostPaused: Boolean(haunt.isHostPaused()),
       stopped: phase === 'STOPPED',
@@ -575,6 +644,55 @@ export function registerUnifiedHaunt(
       connectedClients: joinedClientsCount(),
       players,
       serverTimeMs: t,
+    });
+  });
+
+  app.post('/api/unified/action', (req: Request, res: Response) => {
+    if (!isAuthorizedEditor(req)) {
+      res.status(401).json({ error: 'Unauthorized: host secret or controller token required' });
+      return;
+    }
+    if (!isActiveHostSecret(req)) {
+      res.status(403).json({ error: 'Forbidden: host-only action requires active host secret' });
+      return;
+    }
+    const action = req.body?.action;
+    if (typeof action !== 'string' || !ALLOWED_HOST_ACTIONS.has(action)) {
+      res.status(400).json({ error: 'action must be one of begin, start, skipBreather' });
+      return;
+    }
+    if (!Number.isInteger(req.body?.stopGeneration) || req.body.stopGeneration < 0) {
+      res.status(400).json({ error: 'stopGeneration is required and must be a non-negative integer' });
+      return;
+    }
+    const hostId: string | null = haunt.getHost();
+    if (!hostId) {
+      res.status(409).json({ error: 'No active host for action' });
+      return;
+    }
+    const t = now();
+    const stopGeneration = req.body.stopGeneration as number;
+    let result: any;
+    try {
+      result = haunt.dispatch(
+        hostId,
+        { type: action, commandId: `http-action-${++internalCmdCounter}`, stopGeneration },
+        t,
+      );
+    } catch {
+      res.status(500).json({ error: 'Failed to execute host action' });
+      return;
+    }
+    if (!result?.ok) {
+      res.status(409).json({ error: result?.error?.message || 'Action rejected', code: result?.error?.code });
+      return;
+    }
+    broadcastSnapshots(true);
+    res.json({
+      ok: true,
+      action,
+      phase: haunt.getPhase(),
+      stopGeneration: haunt.engine._state.stopGeneration,
     });
   });
 

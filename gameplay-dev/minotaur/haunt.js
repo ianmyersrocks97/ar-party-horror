@@ -52,7 +52,28 @@ const TERMINAL = ['COMPLETE', 'FAILED', 'STOPPED'];
 const VALID_TRACKING_STATES = new Set(['tracking', 'limited', 'lost']);
 const TRACKING_ALLOWED_CMDS = new Set(['allStop', 'cancel', 'cancelRevive', 'trackingState', 'resume']);
 const HOST_PAUSED_ALLOWED_CMDS = new Set(['allStop', 'cancel', 'cancelRevive', 'trackingState']);
-const HAUNT_CMDS = new Set(['begin', 'start', 'pickThread', 'layThread', 'strike', 'sidestep', 'hitMinotaur', 'revive', 'cancelRevive', 'resume', 'trackingState']);
+const HAUNT_CMDS = new Set([
+  'begin', 'start', 'pickThread', 'layThread', 'strike', 'sidestep', 'hitMinotaur',
+  'revive', 'cancelRevive', 'resume', 'trackingState',
+  'selectProfession', 'shopBuy', 'useItem', 'skipBreather',
+]);
+
+const SHOP_CATALOG = [
+  { id: 'brick', sourceId: 'D209', name: 'The Brick', cost: 20, uses: 2, target: 'enemy', effect: 'Deal 20 damage to a creature or Minotaur within 1 hop' },
+  { id: 'medkit', sourceId: 'D198', name: 'Meal Prep Box', cost: 25, uses: 1, target: 'self', effect: 'Restore 30 HP' },
+  { id: 'snack', sourceId: 'D255', name: 'Snack Pack', cost: 25, uses: 1, target: 'self_or_teammate', effect: 'Restore 20 HP to self or a connected living teammate at your node' },
+  { id: 'shield', sourceId: 'D199', name: 'Spotter Handshake', cost: 30, uses: 1, target: 'self_or_teammate', effect: 'Prevent one lethal hit (leaves target at 10 HP)' },
+];
+const SHOP_BY_ID = new Map(SHOP_CATALOG.map((item) => [item.id, item]));
+
+const HAUNT_PROFESSIONS = [
+  { id: 'karen', sourceId: 'profession-1', name: 'Karen', capacity: 3, effect: 'Carry up to 3 shop items (base 2)' },
+  { id: 'locksmith', sourceId: 'profession-4', name: 'Locksmith', capacity: 2, effect: 'Revive holds complete 10% faster (2.7s)' },
+  { id: 'tattoo-artist', sourceId: 'profession-5', name: 'Tattoo Artist', capacity: 2, effect: 'Absorb first 10 HP damage per haunt' },
+  { id: 'entrepreneur', sourceId: 'profession-69', name: 'Entrepreneur', capacity: 2, effect: '+10 bonus coins on first discovery of each offering' },
+  { id: 'investor', sourceId: 'profession-70', name: 'Investor', capacity: 2, effect: '+10 starting coins when haunt begins' },
+];
+const PROFESSION_BY_ID = new Map(HAUNT_PROFESSIONS.map((prof) => [prof.id, prof]));
 
 // Attack consumers + strike boundary. One object so Ian can tune it in one place.
 // Tags: LOCKED = user lock, DRAFT = source number not locked, OPEN = no source number.
@@ -112,7 +133,7 @@ function createHaunt(options = {}) {
       fell: null, fells: 0, hitWindow: [], revives: [], breatherElapsed: 0, wavePassAt: null,
       stopped: false, hostPaused: false, pauseOnHostDisconnect, trackingImmunityDelayMs,
       r3SupportCreatures, r3Creatures: [],
-      log: [], engSeq: 0, cmdN: 0, cur: null, savedBrain: null, eng: null, rep: null,
+      log: [], engSeq: 0, cmdN: 0, itemN: 0, cur: null, savedBrain: null, eng: null, rep: null,
       attacks: [], atkN: 0, cnodes: {}, nextCreatureAt: 0, chargeReadyAt: 0, strikeAt: {}, seen: new Map(),
     };
     // lane = [creature node, target node]: both placed in the layout and joined by real graph adjacency within reach
@@ -174,8 +195,11 @@ function createHaunt(options = {}) {
       for (const ev of fresh) {
         S.engSeq = ev.seq;
         if (ev.type === 'creature-attack') damage(ev.targetId, ev.damage, 'minotaur-melee');
-        else if (ev.type === 'offering-picked-up' && !S.found.includes(ev.offeringId)) S.found.push(ev.offeringId);
-        else if (ev.type === 'delivery-completed') onDelivery(ev);
+        else if (ev.type === 'offering-picked-up' && !S.found.includes(ev.offeringId)) {
+          S.found.push(ev.offeringId);
+          const picker = player(ev.playerId);
+          if (picker) picker.coins += 10 + (picker.professionId === 'entrepreneur' ? 10 : 0);
+        } else if (ev.type === 'delivery-completed') onDelivery(ev);
       }
     }
   }
@@ -191,6 +215,12 @@ function createHaunt(options = {}) {
       return;
     }
     S.delivered.push(ev.offeringId);
+    const deliverer = player(ev.playerId);
+    if (deliverer) deliverer.coins += 15;
+    if (ev.witnessId && ev.witnessId !== ev.playerId) {
+      const witness = player(ev.witnessId);
+      if (witness) witness.coins += 10;
+    }
     log('tribute-delivered', { offeringId: ev.offeringId, playerId: ev.playerId, witnessId: ev.witnessId, count: S.delivered.length });
   }
 
@@ -202,8 +232,25 @@ function createHaunt(options = {}) {
       log('damage-blocked-tracking-loss', { playerId: pid, amount, source });
       return false;
     }
-    p.hp = Math.max(0, p.hp - amount);
-    log('damage', { playerId: pid, amount, hp: p.hp, source });
+    let remaining = amount;
+    let absorbed = 0;
+    if (p.tattooPool > 0) {
+      absorbed = Math.min(p.tattooPool, remaining);
+      p.tattooPool -= absorbed;
+      remaining -= absorbed;
+    }
+    if (remaining <= 0) {
+      log('damage', { playerId: pid, amount: 0, absorbed, hp: p.hp, source });
+      return true;
+    }
+    if (p.hp - remaining <= 0 && p.spotterArmed) {
+      p.spotterArmed = false;
+      p.hp = 10;
+      log('spotter-saved', { playerId: pid, amount: remaining, hp: p.hp, source });
+      return true;
+    }
+    p.hp = Math.max(0, p.hp - remaining);
+    log('damage', Object.assign({ playerId: pid, amount: remaining, hp: p.hp, source }, absorbed > 0 ? { absorbed } : {}));
     if (p.hp === 0) goDown(p, source);
     return true;
   }
@@ -239,6 +286,7 @@ function createHaunt(options = {}) {
     cancelChannels();
     S.cur.dropTarget();
     if (BREATHER_FULL_HEAL) for (const p of playersSorted()) { p.hp = PLAYER_HP; if (p.downed) { p.downed = false; p.downedBy = null; S.eng.setConnected(p.id, p.connected); } }
+    for (const p of playersSorted()) if (p.connected) p.coins += 20;
     log('round-cleared', { round, delivered: trueDelivered() });
   }
   function endBreather() {
@@ -596,6 +644,23 @@ function createHaunt(options = {}) {
     if (S.seen.size > MAX_SEEN) S.seen.delete(S.seen.keys().next().value);
     return res;
   }
+  function applyMinotaurHit(pid, amount) {
+    const ph = phase();
+    if (ph === 'R2') {
+      TR.recordR2MinotaurHit(S.tr, amount, S.vt);
+      if (S.tr.minotaurStunnedUntil === S.vt + R2_STUN_MS) S.cur.stun(R2_STUN_MS); // stuns only; R2 never fells, no banking
+    } else {
+      S.hitWindow.push({ at: S.vt, amount });
+      const sum = S.hitWindow.reduce((a, h) => a + h.amount, 0);
+      if (sum >= FELL_DAMAGE && brainState() !== 'Down' && S.cur.fell(FELL_DOWN_MS)) {
+        S.hitWindow = []; S.fells += 1;
+        S.fell = { startedAt: S.vt, until: S.vt + FELL_DOWN_MS, used: false, holder: null };
+        log('fell', { by: pid, fells: S.fells });
+      }
+    }
+    log('minotaur-hit', { playerId: pid, amount });
+  }
+
   function hauntRun(pid, cmd) {
     const p = player(pid);
     const ph = phase();
@@ -614,6 +679,10 @@ function createHaunt(options = {}) {
         while (S.falseIds.length < FALSE_OFFERINGS) S.falseIds.push(pool.splice(Math.floor(CAMP.nextRandom(S.camp) * pool.length), 1)[0]);
         S.falseIds.sort();
         if (S.players.size === 1) S.eng.getRound().requireWitness = false; // solo: the Director is the witness
+        for (const pl of playersSorted()) {
+          if (pl.professionId === 'investor') pl.coins += 10;
+          if (pl.professionId === 'tattoo-artist') pl.tattooPool = 10;
+        }
         log('begin', { players: S.players.size, falseCount: S.falseIds.length });
         return ok();
       }
@@ -698,19 +767,7 @@ function createHaunt(options = {}) {
         if (!Number.isInteger(cmd.amount) || cmd.amount < 1 || cmd.amount > 200) return fail('INVALID_COMMAND', 'amount 1..200 required');
         if (ph !== 'R2' && ph !== 'R3') return fail('WRONG_PHASE', 'the Minotaur can only be hit in R2/R3');
         if (hops(nodeOf(pid), S.cur.getNodeId()) > HIT_RANGE_HOPS) return fail('OUT_OF_RANGE', 'too far from the Minotaur');
-        if (ph === 'R2') {
-          TR.recordR2MinotaurHit(S.tr, cmd.amount, S.vt);
-          if (S.tr.minotaurStunnedUntil === S.vt + R2_STUN_MS) S.cur.stun(R2_STUN_MS); // stuns only; R2 never fells, no banking
-        } else {
-          S.hitWindow.push({ at: S.vt, amount: cmd.amount });
-          const sum = S.hitWindow.reduce((a, h) => a + h.amount, 0);
-          if (sum >= FELL_DAMAGE && brainState() !== 'Down' && S.cur.fell(FELL_DOWN_MS)) {
-            S.hitWindow = []; S.fells += 1;
-            S.fell = { startedAt: S.vt, until: S.vt + FELL_DOWN_MS, used: false, holder: null };
-            log('fell', { by: pid, fells: S.fells });
-          }
-        }
-        log('minotaur-hit', { playerId: pid, amount: cmd.amount });
+        applyMinotaurHit(pid, cmd.amount);
         return ok();
       }
       case 'trackingState': {
@@ -723,8 +780,9 @@ function createHaunt(options = {}) {
         if (!target || !target.downed) return fail('NOT_DOWNED', 'target is not down');
         if (nodeOf(pid) !== nodeOf(target.id)) return fail('WRONG_NODE', 'reach the downed player first');
         if (S.revives.some((r) => r.targetId === target.id)) return fail('ALREADY_REVIVING', 'already being revived');
-        S.revives.push({ reviverId: pid, targetId: target.id, startedAt: S.vt, completeAt: S.vt + REVIVE_MS });
-        return ok({ completeAt: S.vt + REVIVE_MS });
+        const reviveMs = p.professionId === 'locksmith' ? Math.round(REVIVE_MS * 0.9) : REVIVE_MS;
+        S.revives.push({ reviverId: pid, targetId: target.id, startedAt: S.vt, completeAt: S.vt + reviveMs });
+        return ok({ completeAt: S.vt + reviveMs });
       }
       case 'cancelRevive': {
         const idx = S.revives.findIndex((r) => r.reviverId === pid);
@@ -732,6 +790,104 @@ function createHaunt(options = {}) {
         const [removed] = S.revives.splice(idx, 1);
         log('revive-cancelled', { reviverId: pid, targetId: removed.targetId, reason: 'cancelled-by-player' });
         return ok({ cancelled: true, targetId: removed.targetId });
+      }
+      case 'selectProfession': {
+        if (ph !== 'LOBBY') return fail('WRONG_PHASE', `cannot select profession from ${ph}`);
+        if (typeof cmd.professionId !== 'string' || !PROFESSION_BY_ID.has(cmd.professionId)) {
+          return fail('INVALID_PROFESSION', `unknown profession ${String(cmd.professionId)}`);
+        }
+        p.professionId = cmd.professionId;
+        log('profession-selected', { playerId: pid, professionId: cmd.professionId });
+        return ok({ professionId: cmd.professionId });
+      }
+      case 'shopBuy': {
+        if (ph !== 'BREATHER_1' && ph !== 'BREATHER_2') return fail('WRONG_PHASE', 'shop is only open during breathers');
+        const d = needUp(); if (d) return d;
+        const item = typeof cmd.itemId === 'string' ? SHOP_BY_ID.get(cmd.itemId) : null;
+        if (!item) return fail('INVALID_ITEM', `unknown shop item ${String(cmd.itemId)}`);
+        const capacity = p.professionId === 'karen' ? 3 : 2;
+        if (p.items.length >= capacity) return fail('BAG_FULL', `bag capacity (${capacity}) reached`);
+        if (p.coins < item.cost) return fail('INSUFFICIENT_COINS', `need ${item.cost} coins, have ${p.coins}`);
+        p.coins -= item.cost;
+        const owned = { instanceId: `item-${++S.itemN}`, id: item.id, sourceId: item.sourceId, name: item.name, uses: item.uses };
+        p.items.push(owned);
+        log('shop-buy', { playerId: pid, itemId: item.id, instanceId: owned.instanceId, cost: item.cost, coins: p.coins });
+        return ok({ item: clone(owned), coins: p.coins });
+      }
+      case 'useItem': {
+        if (!PLAY.includes(ph)) return fail('WRONG_PHASE', 'items can only be used during an active round');
+        const d = needUp(); if (d) return d;
+        if (typeof cmd.itemId !== 'string' || !cmd.itemId) return fail('INVALID_COMMAND', 'itemId required');
+        const ownedIdx = p.items.findIndex((it) => it.uses > 0 && (it.instanceId === cmd.itemId || it.id === cmd.itemId));
+        if (ownedIdx === -1) return fail('ITEM_NOT_OWNED', `you do not have item ${cmd.itemId}`);
+        const owned = p.items[ownedIdx];
+        let effectInfo = {};
+        if (owned.id === 'brick') {
+          const hitMinoImplicit = !cmd.targetId && (ph === 'R2' || ph === 'R3') && hops(nodeOf(pid), S.cur.getNodeId()) <= HIT_RANGE_HOPS;
+          if (cmd.targetId === 'minotaur' || hitMinoImplicit) {
+            if (ph !== 'R2' && ph !== 'R3') return fail('WRONG_PHASE', 'the Minotaur can only be hit in R2/R3');
+            if (hops(nodeOf(pid), S.cur.getNodeId()) > HIT_RANGE_HOPS) return fail('OUT_OF_RANGE', 'too far from the Minotaur');
+            applyMinotaurHit(pid, 20);
+            effectInfo = { targetId: 'minotaur', damage: 20 };
+          } else if (typeof cmd.targetId === 'string' && cmd.targetId) {
+            if (!strikePool().includes(cmd.targetId)) return fail('NOT_IN_WAVE', 'that target is not in the current wave');
+            const c = creatureOf(cmd.targetId);
+            if (!c || c.status === 'DEAD') return fail('TARGET_DEAD', 'that target is already dead');
+            if (hops(nodeOf(pid), S.cnodes[c.id]) > CFG.STRIKE_RANGE_HOPS) return fail('OUT_OF_RANGE', 'too far from the target');
+            if (ph === 'R3') {
+              c.health = Math.max(0, c.health - 20);
+              if (c.health === 0) c.status = 'DEAD';
+            } else {
+              TR.damageCreature(S.tr, c.id, 20, S.vt);
+            }
+            log('creature-struck', { playerId: pid, targetId: c.id, damage: 20, remainingHealth: c.health, itemId: 'brick' });
+            if (c.status === 'DEAD') for (const a of S.attacks.filter((x) => x.creatureId === c.id)) dropAttack(a, 'creature-dead');
+            effectInfo = { targetId: c.id, damage: 20, remainingHealth: c.health };
+          } else {
+            return (ph === 'R2' || ph === 'R3')
+              ? fail('OUT_OF_RANGE', 'too far from the Minotaur')
+              : fail('INVALID_TARGET', 'targetId required');
+          }
+        } else if (owned.id === 'medkit') {
+          if (p.hp >= PLAYER_HP) return fail('FULL_HP', 'already at full HP');
+          const before = p.hp;
+          p.hp = Math.min(PLAYER_HP, p.hp + 30);
+          effectInfo = { targetId: pid, healed: p.hp - before, hp: p.hp };
+        } else if (owned.id === 'snack') {
+          const targetId = cmd.targetId || pid;
+          const target = player(targetId);
+          if (!target) return fail('UNKNOWN_PLAYER', `unknown player ${targetId}`);
+          if (!target.connected) return fail('NOT_CONNECTED', 'target player is not connected');
+          if (target.downed) return fail('PLAYER_DOWNED', 'target player is down');
+          if (target.id !== pid && nodeOf(pid) !== nodeOf(target.id)) return fail('WRONG_NODE', 'target player must be at your node');
+          if (target.hp >= PLAYER_HP) return fail('FULL_HP', 'target is already at full HP');
+          const before = target.hp;
+          target.hp = Math.min(PLAYER_HP, target.hp + 20);
+          effectInfo = { targetId: target.id, healed: target.hp - before, hp: target.hp };
+        } else if (owned.id === 'shield') {
+          const targetId = cmd.targetId || pid;
+          const target = player(targetId);
+          if (!target) return fail('UNKNOWN_PLAYER', `unknown player ${targetId}`);
+          if (!target.connected) return fail('NOT_CONNECTED', 'target player is not connected');
+          if (target.downed) return fail('PLAYER_DOWNED', 'target player is down');
+          if (target.id !== pid && nodeOf(pid) !== nodeOf(target.id)) return fail('WRONG_NODE', 'target player must be at your node');
+          if (target.spotterArmed) return fail('ALREADY_ARMED', 'target already has Spotter Handshake armed');
+          target.spotterArmed = true;
+          effectInfo = { targetId: target.id, spotterArmed: true };
+        } else {
+          return fail('INVALID_ITEM', `unsupported item ${owned.id}`);
+        }
+        owned.uses -= 1;
+        const remainingUses = owned.uses;
+        if (owned.uses <= 0) p.items.splice(ownedIdx, 1);
+        log('item-used', Object.assign({ playerId: pid, itemId: owned.id, instanceId: owned.instanceId, remainingUses }, effectInfo));
+        return ok(Object.assign({ itemId: owned.id, instanceId: owned.instanceId, remainingUses }, effectInfo));
+      }
+      case 'skipBreather': {
+        if (!isHost) return fail('NOT_HOST', 'only the host can skip the breather');
+        if (ph !== 'BREATHER_1' && ph !== 'BREATHER_2') return fail('WRONG_PHASE', `cannot skip breather from ${ph}`);
+        endBreather();
+        return ok({ phase: phase() });
       }
       default: return fail('UNKNOWN_COMMAND', `unknown command type ${String(cmd.type)}`);
     }
@@ -894,6 +1050,11 @@ function createHaunt(options = {}) {
       trackingState: 'tracking',
       trackingLostAtVt: null,
       trackingImmune: false,
+      coins: 0,
+      professionId: null,
+      items: [],
+      spotterArmed: false,
+      tattooPool: 0,
     });
     if (!S.host) S.host = id;
     return added;
@@ -946,6 +1107,10 @@ function createHaunt(options = {}) {
       sp.downed = hp.downed;
       sp.trackingState = hp.trackingState;
       sp.trackingImmune = hp.trackingImmune;
+      sp.coins = hp.coins;
+      sp.professionId = hp.professionId;
+      sp.items = clone(hp.items);
+      sp.spotterArmed = hp.spotterArmed;
     }
     if (snap.you && me) {
       snap.you.hp = me.hp;
@@ -953,6 +1118,10 @@ function createHaunt(options = {}) {
       snap.you.connected = me.connected;
       snap.you.trackingState = me.trackingState;
       snap.you.trackingImmune = me.trackingImmune;
+      snap.you.coins = me.coins;
+      snap.you.professionId = me.professionId;
+      snap.you.items = clone(me.items);
+      snap.you.spotterArmed = me.spotterArmed;
     }
     snap.haunt = {
       phase: ph,
@@ -967,6 +1136,8 @@ function createHaunt(options = {}) {
       wave: S.tr && S.tr.round === 2 ? { index: Math.min(S.tr.currentWaveIndex + 1, S.tr.waves.length), total: S.tr.waves.length } : null,
       prep: { found: S.found.length, need: PREP_FOUND_MIN },
       host: S.host,
+      shop: { open: ph === 'BREATHER_1' || ph === 'BREATHER_2', catalog: clone(SHOP_CATALOG) },
+      professions: clone(HAUNT_PROFESSIONS),
       attacks: S.attacks.map((a) => ({ id: a.id, kind: a.kind, creatureId: a.creatureId || null, targetId: a.targetId, hitInMs: Math.max(0, a.hitAt - S.vt) })),
       creatures: strikePool().map((id) => ({ id, nodeId: S.cnodes[id], health: creatureOf(id).health, alive: creatureOf(id).status !== 'DEAD' })),
       revives: S.revives.map((r) => ({ reviverId: r.reviverId, targetId: r.targetId, remainingMs: Math.max(0, r.completeAt - S.vt) })),
@@ -986,7 +1157,7 @@ function createHaunt(options = {}) {
       wavePassAt: S.wavePassAt, stopped: S.stopped, hostPaused: S.hostPaused,
       trackingImmunityDelayMs: S.trackingImmunityDelayMs,
       r3SupportCreatures: S.r3SupportCreatures, r3Creatures: S.r3Creatures,
-      log: S.log, cmdN: S.cmdN,
+      log: S.log, cmdN: S.cmdN, itemN: S.itemN,
       attacks: S.attacks, atkN: S.atkN, cnodes: S.cnodes, nextCreatureAt: S.nextCreatureAt, chargeReadyAt: S.chargeReadyAt, strikeAt: S.strikeAt, seen: Array.from(S.seen),
       brain: S.cur.toJSON(), savedBrain: S.savedBrain,
       engine: {
@@ -1006,11 +1177,17 @@ function createHaunt(options = {}) {
       trackingState: p.trackingState || 'tracking',
       trackingLostAtVt: p.trackingLostAtVt ?? null,
       trackingImmune: Boolean(p.trackingImmune),
+      coins: Number.isInteger(p.coins) ? p.coins : 0,
+      professionId: typeof p.professionId === 'string' && PROFESSION_BY_ID.has(p.professionId) ? p.professionId : null,
+      items: Array.isArray(p.items) ? clone(p.items) : [],
+      spotterArmed: Boolean(p.spotterArmed),
+      tattooPool: Number.isInteger(p.tattooPool) && p.tattooPool >= 0 ? p.tattooPool : 0,
     })]));
     S.camp = c.camp ? CAMP.restoreCampaign(c.camp) : null;
     S.preStopCamp = c.preStopCamp ? CAMP.restoreCampaign(c.preStopCamp) : null;
     S.tr = c.tr;
     for (const k of ['falseIds', 'found', 'delivered', 'falseLays', 'thread', 'fell', 'fells', 'hitWindow', 'revives', 'breatherElapsed', 'wavePassAt', 'stopped', 'log', 'cmdN', 'savedBrain', 'attacks', 'atkN', 'cnodes', 'nextCreatureAt', 'chargeReadyAt', 'strikeAt']) S[k] = c[k];
+    S.itemN = Number.isInteger(c.itemN) && c.itemN >= 0 ? c.itemN : 0;
     S.hostPaused = Boolean(c.hostPaused);
     if (Number.isFinite(c.trackingImmunityDelayMs) && c.trackingImmunityDelayMs >= 0) {
       S.trackingImmunityDelayMs = c.trackingImmunityDelayMs;
@@ -1037,7 +1214,10 @@ function createHaunt(options = {}) {
     addPlayer, setConnected, setTrackingState, dispatch, forceAllStop, expireSeat, advanceTo, getSnapshot, checkpoint,
     restore: (cp) => restore(cp),
     reset: (opts) => { S = build(Object.assign({}, S.opts, opts || {})); return api; },
-    getPhase: phase, getLog: () => clone(S.log), getNow: () => S.vt,
+    getPhase: phase,
+    getLog: () => clone(S.log),
+    getRecentLog: (n = 12) => clone(S.log.slice(-Math.max(0, Math.floor(Number(n) || 0)))),
+    getNow: () => S.vt,
     getHost: () => S.host,
     getBrain: () => S.cur, getCampaign: () => clone(S.camp), getTribute: () => clone(S.tr),
     isHostPaused: () => S.hostPaused,
@@ -1056,4 +1236,5 @@ module.exports = {
   FELL_DOWN_MS, FELL_DAMAGE, FELL_WINDOW_MS, R1_CLEAR_DELIVERIES, R2_WAVES, BREATHER_MS, FALSE_OFFERINGS, TRIBUTES_TO_WIN,
   PREP_FOUND_MIN, DISCONNECT_GRACE_MS, TRACKING_IMMUNITY_DELAY_MS, PLAYER_HP, REVIVE_MS, REVIVE_HP, THREAD_NODE, EXIT_NODE, THREAD_LAY_MS, WAVE_PASS_AFTER_MS,
   HIT_RANGE_HOPS, R2_STUN_MS, MAX_PLAYERS, BREATHER_FULL_HEAL, OFFERINGS, ATTACK_CONFIG,
+  SHOP_CATALOG, HAUNT_PROFESSIONS,
 };

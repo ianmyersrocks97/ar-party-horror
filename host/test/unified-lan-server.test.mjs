@@ -226,7 +226,7 @@ test('unified LAN server: single ALL-STOP, host-only resume, 10m rejoin, host-dr
   guest.sendFrame({ type: 'join', name: 'Guest' });
   const gJoin = await guest.waitFrame((m) => m.type === 'joined', 'guest join');
   witness.sendFrame({ type: 'join', name: 'Witness' });
-  await witness.waitFrame((m) => m.type === 'joined', 'witness join');
+  const wJoin = await witness.waitFrame((m) => m.type === 'joined', 'witness join');
   scout.sendFrame({ type: 'join', name: 'Scout' });
   await scout.waitFrame((m) => m.type === 'joined', 'scout join');
   assert.equal(hJoin.isHost, true);
@@ -849,7 +849,7 @@ test('Wave 4 W4-A: cancelRevive over Socket.IO and /api/unified/status live crea
   guest.sendFrame({ type: 'join', name: 'Guest' });
   const gJoin = await guest.waitFrame((m) => m.type === 'joined', 'guest join');
   witness.sendFrame({ type: 'join', name: 'Witness' });
-  await witness.waitFrame((m) => m.type === 'joined', 'witness join');
+  const wJoin = await witness.waitFrame((m) => m.type === 'joined', 'witness join');
 
   let seq = 0;
   const send = (c, type, extra = {}, commandId = `w4-${++seq}`) =>
@@ -932,6 +932,247 @@ test('Wave 4 W4-A: cancelRevive over Socket.IO and /api/unified/status live crea
   const afterStatus = await getStatus();
   assert.deepEqual(afterStatus.revives, []);
   assert.equal(afterStatus.players.find((p) => p.id === gJoin.playerId)?.downed, true);
+
+  await Promise.all([host.close(), guest.close(), witness.close()]);
+});
+
+test('Wave 5 W5-A: selectProfession/shopBuy/useItem/skipBreather over Socket.IO, host-only POST /api/unified/action, and status breather/recentEvents/coins', async (t) => {
+  let clock = 300000;
+  const srv = createUnifiedLanServer({
+    port: 0,
+    tickMs: 50,
+    now: () => clock,
+  });
+  t.after(() => srv.close());
+  const { port } = await srv.whenReady;
+
+  const getStatus = async () => {
+    const res = await fetch(`http://127.0.0.1:${port}/api/unified/status`, {
+      headers: { Authorization: `Bearer ${srv.unified.adminToken}` },
+    });
+    assert.equal(res.status, 200);
+    return res.json();
+  };
+
+  const postAction = (body, headers = {}) =>
+    fetch(`http://127.0.0.1:${port}/api/unified/action`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify(body),
+    });
+
+  // Safe empty status defaults
+  const emptyStatus = await getStatus();
+  assert.equal(emptyStatus.breather, null);
+  assert.deepEqual(emptyStatus.recentEvents, []);
+
+  // Join host, guest, witness
+  const host = new SocketIoTestClient(port, 'host');
+  const guest = new SocketIoTestClient(port, 'guest');
+  const witness = new SocketIoTestClient(port, 'witness');
+  await Promise.all([host.connect(), guest.connect(), witness.connect()]);
+
+  host.sendFrame({ type: 'join', name: 'Host' });
+  const hJoin = await host.waitFrame((m) => m.type === 'joined', 'host join');
+  guest.sendFrame({ type: 'join', name: 'Guest' });
+  const gJoin = await guest.waitFrame((m) => m.type === 'joined', 'guest join');
+  witness.sendFrame({ type: 'join', name: 'Witness' });
+  const wJoin = await witness.waitFrame((m) => m.type === 'joined', 'witness join');
+
+  let seq = 0;
+  const send = (c, type, extra = {}) =>
+    c.sendFrame({
+      type,
+      commandId: `w5-${++seq}`,
+      stopGeneration: srv.unified.haunt.engine._state.stopGeneration,
+      ...extra,
+    });
+
+  // 1. selectProfession over Socket.IO (plus strict Zod schema check)
+  send(host, 'selectProfession', { professionId: 'investor' });
+  await host.waitFrame((m) => m.type === 'snapshot' && m.you.professionId === 'investor', 'host investor');
+  send(guest, 'selectProfession', { professionId: 'karen' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.you.professionId === 'karen', 'guest karen');
+
+  // Extra unknown property rejected by strict Zod schema
+  send(host, 'selectProfession', { professionId: 'karen', bogus: true });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'strict schema')).code, 'BAD_COMMAND');
+
+  // 2. POST /api/unified/action auth & validation
+  // 401 unauthenticated and guest secret
+  assert.equal((await postAction({ action: 'begin', stopGeneration: 0 })).status, 401);
+  assert.equal(
+    (await postAction({ action: 'begin', stopGeneration: 0 }, { 'X-Haunt-Host-Secret': gJoin.secret })).status,
+    401,
+  );
+  // 403 controller/admin token (strictly host-only)
+  assert.equal(
+    (await postAction({ action: 'begin', stopGeneration: 0 }, { Authorization: `Bearer ${srv.unified.adminToken}` })).status,
+    403,
+  );
+  // 400 invalid action or stopGeneration
+  assert.equal(
+    (await postAction({ action: 'resume', stopGeneration: 0 }, { 'X-Haunt-Host-Secret': hJoin.secret })).status,
+    400,
+  );
+  assert.equal(
+    (await postAction({ action: 'begin', stopGeneration: -1 }, { 'X-Haunt-Host-Secret': hJoin.secret })).status,
+    400,
+  );
+  assert.equal(
+    (await postAction({ action: 'begin', stopGeneration: '0' }, { 'X-Haunt-Host-Secret': hJoin.secret })).status,
+    400,
+  );
+  // 409 wrong phase & stale stopGeneration
+  const wrongPhaseRes = await postAction({ action: 'start', stopGeneration: 0 }, { 'X-Haunt-Host-Secret': hJoin.secret });
+  assert.equal(wrongPhaseRes.status, 409);
+  assert.equal((await wrongPhaseRes.json()).code, 'WRONG_PHASE');
+  const staleGenRes = await postAction({ action: 'begin', stopGeneration: 99 }, { 'X-Haunt-Host-Secret': hJoin.secret });
+  assert.equal(staleGenRes.status, 409);
+  assert.equal((await staleGenRes.json()).code, 'STALE_GENERATION');
+
+  // 200 host secret triggers begin -> PREP, broadcasts snapshot, grants investor +10 coins
+  const beginRes = await postAction({ action: 'begin', stopGeneration: 0 }, { 'X-Haunt-Host-Secret': hJoin.secret });
+  assert.equal(beginRes.status, 200);
+  const beginJson = await beginRes.json();
+  assert.deepEqual(beginJson, { ok: true, action: 'begin', phase: 'PREP', stopGeneration: 0 });
+  const prepSnap = await guest.waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'PREP', 'PREP broadcast');
+  assert.equal(prepSnap.players.find((p) => p.id === hJoin.playerId).coins, 10);
+
+  // 409 PREP_NOT_READY before 3 offerings found
+  const notReadyRes = await postAction({ action: 'start', stopGeneration: 0 }, { 'X-Haunt-Host-Secret': hJoin.secret });
+  assert.equal(notReadyRes.status, 409);
+  assert.equal((await notReadyRes.json()).code, 'PREP_NOT_READY');
+
+  // Pick 3 offerings, then POST /api/unified/action { action: 'start' } -> R1
+  send(host, 'pickup', { offeringId: 'off-01' });
+  send(guest, 'pickup', { offeringId: 'off-02' });
+  send(witness, 'move', { toNodeId: 'hall-fork' });
+  await witness.waitFrame((m) => m.type === 'snapshot' && m.you.nodeId === 'hall-fork', 'witness hall-fork');
+  send(witness, 'pickup', { offeringId: 'off-03' });
+  await host.waitFrame((m) => m.type === 'snapshot' && m.haunt.prep.found === 3, 'prep found 3');
+
+  const startRes = await postAction({ action: 'start', stopGeneration: 0 }, { 'X-Haunt-Host-Secret': hJoin.secret });
+  assert.equal(startRes.status, 200);
+  assert.equal((await startRes.json()).phase, 'R1');
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'R1', 'R1 broadcast');
+
+  // Advance to BREATHER_1 via 2 witnessed deliveries on server haunt (using checkpoint to position at door cleanly)
+  // First deliver a known false offering to prove GET /api/unified/status NEVER leaks any falseId in recentEvents
+  const falseIds = srv.unified.haunt._secret().falseIds;
+  assert.ok(Array.isArray(falseIds) && falseIds.length > 0);
+  const falseId = falseIds.find((id) => id !== 'off-01' && id !== 'off-02') ?? falseIds[0];
+  const cp1 = srv.unified.haunt.checkpoint();
+  for (const ep of cp1.engine.players) ep.nodeId = 'tribute-door';
+  for (const id of Object.keys(cp1.cnodes)) cp1.cnodes[id] = 'mouth';
+  const wEp = cp1.engine.players.find((p) => p.id === wJoin.playerId);
+  assert.ok(wEp, 'witness player exists in checkpoint');
+  for (const o of cp1.engine.offerings) {
+    if (o.carriedBy === wJoin.playerId) {
+      o.state = 'STAGED';
+      o.carriedBy = null;
+    }
+  }
+  const falseOff = cp1.engine.offerings.find((o) => o.id === falseId);
+  assert.ok(falseOff, 'false offering exists in checkpoint');
+  falseOff.state = 'CARRIED';
+  falseOff.carriedBy = wJoin.playerId;
+  falseOff.nodeId = null;
+  falseOff.deliveredAt = null;
+  wEp.carryingOfferingId = falseId;
+  srv.unified.haunt.restore(cp1);
+  for (const pid of [hJoin.playerId, gJoin.playerId, wJoin.playerId]) srv.unified.haunt.getBrain().ignorePlayer(pid);
+
+  const fChId = `del-${falseId}`;
+  const fDel = srv.unified.haunt.dispatch(wJoin.playerId, { type: 'deliver', commandId: fChId, stopGeneration: 0, offeringId: falseId }, clock);
+  assert.equal(fDel.ok, true, `false offering deliver failed: ${JSON.stringify(fDel)}`);
+  for (let step = 0; step < 3000; step += 500) {
+    clock += 500;
+    srv.unified.haunt.advanceTo(clock);
+    if (step < 2500) {
+      srv.unified.haunt.dispatch(wJoin.playerId, { type: 'holdAck', commandId: `ack-${falseId}-${step}`, stopGeneration: 0, channelId: fChId }, clock);
+    }
+  }
+  const fFin = srv.unified.haunt.dispatch(wJoin.playerId, { type: 'finishDelivery', commandId: `fin-${falseId}`, stopGeneration: 0, channelId: fChId }, clock);
+  assert.equal(fFin.ok, true, `false offering finishDelivery failed: ${JSON.stringify(fFin)}`);
+
+  const afterFalseStatus = await getStatus();
+  const falseEv = afterFalseStatus.recentEvents.find((e) => e.type === 'false-offering');
+  assert.ok(falseEv, 'false-offering event appears in recentEvents');
+  assert.equal(falseEv.offeringId, undefined, 'offeringId is stripped from recentEvents');
+  const afterFalseText = JSON.stringify(afterFalseStatus);
+  for (const fid of falseIds) {
+    assert.equal(afterFalseText.includes(fid), false, `status JSON must never leak falseId ${fid}`);
+  }
+
+  for (const [pid, offId] of [[hJoin.playerId, 'off-01'], [gJoin.playerId, 'off-02']]) {
+    const chId = `del-${offId}`;
+    assert.equal(srv.unified.haunt.dispatch(pid, { type: 'deliver', commandId: chId, stopGeneration: 0, offeringId: offId }, clock).ok, true);
+    for (let step = 0; step < 3000; step += 500) {
+      clock += 500;
+      srv.unified.haunt.advanceTo(clock);
+      if (step < 2500) {
+        srv.unified.haunt.dispatch(pid, { type: 'holdAck', commandId: `ack-${offId}-${step}`, stopGeneration: 0, channelId: chId }, clock);
+      }
+    }
+    assert.equal(srv.unified.haunt.dispatch(pid, { type: 'finishDelivery', commandId: `fin-${offId}`, stopGeneration: 0, channelId: chId }, clock).ok, true);
+  }
+  assert.equal(srv.unified.haunt.getPhase(), 'BREATHER_1');
+
+  // 3. shopBuy over Socket.IO during BREATHER_1
+  send(host, 'shopBuy', { itemId: 'brick' });
+  await host.waitFrame((m) => m.type === 'snapshot' && m.you.items.length === 1 && m.you.items[0].id === 'brick', 'host bought brick');
+  send(guest, 'shopBuy', { itemId: 'shield' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.you.items.length === 1 && m.you.items[0].id === 'shield', 'guest bought shield');
+
+  // 4. GET /api/unified/status exposes breather, coins, professionId, itemCount, and sanitized recentEvents (max 12, no secrets/falseIds)
+  const breatherStatus = await getStatus();
+  assert.ok(breatherStatus.breather && typeof breatherStatus.breather.remainingMs === 'number');
+  const hPlayer = breatherStatus.players.find((p) => p.id === hJoin.playerId);
+  const gPlayer = breatherStatus.players.find((p) => p.id === gJoin.playerId);
+  assert.equal(hPlayer.professionId, 'investor');
+  assert.equal(hPlayer.itemCount, 1);
+  assert.ok(hPlayer.coins > 0);
+  assert.equal(gPlayer.professionId, 'karen');
+  assert.equal(gPlayer.itemCount, 1);
+  assert.ok(Array.isArray(breatherStatus.recentEvents));
+  assert.ok(breatherStatus.recentEvents.length > 0 && breatherStatus.recentEvents.length <= 12);
+  assert.ok(breatherStatus.recentEvents.some((e) => e.type === 'shop-buy'));
+  const statusText = JSON.stringify(breatherStatus);
+  assert.equal(statusText.includes('falseIds'), false);
+  assert.equal(statusText.includes(hJoin.secret), false);
+  assert.equal(statusText.includes(gJoin.secret), false);
+  assert.equal(statusText.includes(srv.unified.adminToken), false);
+
+  // 5. POST /api/unified/action { action: 'skipBreather' } -> R2 (and test Socket.IO skipBreather NOT_HOST check first)
+  send(guest, 'skipBreather');
+  assert.equal((await guest.waitFrame((m) => m.type === 'error' && m.code === 'NOT_HOST', 'guest skipBreather rejected')).code, 'NOT_HOST');
+
+  const skipRes = await postAction({ action: 'skipBreather', stopGeneration: 0 }, { 'X-Haunt-Host-Secret': hJoin.secret });
+  assert.equal(skipRes.status, 200);
+  assert.equal((await skipRes.json()).phase, 'R2');
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'R2', 'R2 broadcast');
+
+  // 6. useItem over Socket.IO in R2 (shield on self + brick on Minotaur)
+  const cp2 = srv.unified.haunt.checkpoint();
+  for (const ep of cp2.engine.players) ep.nodeId = 'hall';
+  cp2.brain.nodeId = 'hall-fork';
+  srv.unified.haunt.restore(cp2);
+  for (const pid of [hJoin.playerId, gJoin.playerId, 'p3']) srv.unified.haunt.getBrain().ignorePlayer(pid);
+
+  send(guest, 'useItem', { itemId: 'shield' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.you.spotterArmed === true && m.you.items.length === 0, 'shield armed');
+  send(host, 'useItem', { itemId: 'brick', targetId: 'minotaur' });
+  await host.waitFrame((m) => m.type === 'snapshot' && m.you.items.length === 1 && m.you.items[0].uses === 1, 'brick used once');
+
+  // Verify breather is null in R2 status and recentEvents includes item-used
+  const r2Status = await getStatus();
+  assert.equal(r2Status.breather, null);
+  assert.ok(r2Status.recentEvents.some((e) => e.type === 'item-used'));
+
+  // Socket.IO skipBreather in R2 returns WRONG_PHASE
+  send(host, 'skipBreather');
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'WRONG_PHASE', 'skipBreather in R2')).code, 'WRONG_PHASE');
 
   await Promise.all([host.close(), guest.close(), witness.close()]);
 });
