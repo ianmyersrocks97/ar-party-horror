@@ -12,8 +12,8 @@ namespace ARPartyHorror
     ///
     /// Wires LanBeaconDiscovery, MinotaurClient, RoomLocationTracker, RoomLocationPoseSource,
     /// RoomOcclusionMeshLoader, RecHudOverlay, AmbientLaneMixer, LandmarkEditorController,
-    /// PreHauntSweepCoach, MinotaurArWorldPresenter, SupportCreatureArPresenter, OfferingInteractionController,
-    /// and BreatherShopController.
+    /// PreHauntSweepCoach, MinotaurArWorldPresenter, SupportCreatureArPresenter, DraculaMirrorArPresenter,
+    /// OfferingInteractionController, and BreatherShopController.
     /// </summary>
     public sealed class HauntP3Bootstrap : MonoBehaviour
     {
@@ -50,6 +50,7 @@ namespace ARPartyHorror
         [SerializeField] private PreHauntSweepCoach sweepCoach;
         [SerializeField] private MinotaurArWorldPresenter worldPresenter;
         [SerializeField] private SupportCreatureArPresenter supportCreaturePresenter;
+        [SerializeField] private DraculaMirrorArPresenter draculaPresenter;
         [SerializeField] private RoomOcclusionMeshLoader occlusionMeshLoader;
         [SerializeField] private OfferingInteractionController interactionController;
         [SerializeField] private BreatherShopController breatherShop;
@@ -65,6 +66,7 @@ namespace ARPartyHorror
         public PreHauntSweepCoach SweepCoach => sweepCoach;
         public MinotaurArWorldPresenter WorldPresenter => worldPresenter;
         public SupportCreatureArPresenter SupportCreaturePresenter => supportCreaturePresenter;
+        public DraculaMirrorArPresenter DraculaPresenter { get; private set; }
         public RoomOcclusionMeshLoader OcclusionMeshLoader => occlusionMeshLoader;
         public OfferingInteractionController InteractionController => interactionController;
         public BreatherShopController ShopController => breatherShop;
@@ -253,6 +255,8 @@ namespace ARPartyHorror
             if (sweepCoach == null) sweepCoach = GetOrAddChildComponent<PreHauntSweepCoach>("PreHauntSweepCoach");
             if (worldPresenter == null) worldPresenter = GetOrAddChildComponent<MinotaurArWorldPresenter>("MinotaurArWorldPresenter");
             if (supportCreaturePresenter == null) supportCreaturePresenter = GetOrAddChildComponent<SupportCreatureArPresenter>("SupportCreatureArPresenter");
+            if (draculaPresenter == null) draculaPresenter = GetOrAddChildComponent<DraculaMirrorArPresenter>("DraculaMirrorArPresenter");
+            DraculaPresenter = draculaPresenter;
             if (occlusionMeshLoader == null) occlusionMeshLoader = GetOrAddChildComponent<RoomOcclusionMeshLoader>("RoomOcclusionMeshLoader");
             if (interactionController == null) interactionController = GetOrAddChildComponent<OfferingInteractionController>("OfferingInteractionController");
             if (breatherShop == null) breatherShop = GetOrAddChildComponent<BreatherShopController>("BreatherShopController");
@@ -292,6 +296,10 @@ namespace ARPartyHorror
             if (supportCreaturePresenter != null && minotaurClient != null && locationTracker != null && poseSource != null)
             {
                 supportCreaturePresenter.Bind(minotaurClient, locationTracker, poseSource);
+            }
+            if (draculaPresenter != null && minotaurClient != null)
+            {
+                draculaPresenter.Bind(minotaurClient, locationTracker, poseSource);
             }
             if (occlusionMeshLoader != null && locationTracker != null)
             {

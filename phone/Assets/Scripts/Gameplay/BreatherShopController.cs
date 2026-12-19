@@ -816,7 +816,15 @@ namespace ARPartyHorror.Haunt
             if (_lobbyPanel != null && _lobbyPanel.activeSelf) _lobbyPanel.SetActive(false);
             if (_quickUseBar != null && _quickUseBar.activeSelf) _quickUseBar.SetActive(false);
             if (_spotterBadge != null && _spotterBadge.activeSelf) _spotterBadge.SetActive(false);
-            if (_breatherPanel != null && !_breatherPanel.activeSelf) _breatherPanel.SetActive(true);
+            if (_breatherPanel != null)
+            {
+                // Leave y 0.33..0.42 clear for non-shop haunt HUDs (e.g. Dracula PICK UP & banner during breathers)
+                // while keeping the host SKIP BREATHER button accessible above y = 0.44.
+                bool leaveHudBandClear = (client != null && client.View != null && client.View.IsDraculaHaunt) ||
+                                         (_shopView.catalog == null || _shopView.catalog.Count == 0);
+                B4Ui.Anchor((RectTransform)_breatherPanel.transform, 0.05f, leaveHudBandClear ? 0.44f : 0.33f, 0.95f, 0.86f);
+                if (!_breatherPanel.activeSelf) _breatherPanel.SetActive(true);
+            }
 
             int cap = BreatherShopLogic.ResolveCapacity(_shopView.professionId, _shopView.professions);
             int ownedCount = _shopView.ownedItems != null ? _shopView.ownedItems.Count : 0;

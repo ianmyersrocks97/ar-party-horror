@@ -52,6 +52,8 @@ namespace ARPartyHorror.Haunt
     /// <summary>Slim, already-parsed view of a server snapshot frame (haunt.getSnapshot).</summary>
     public sealed class MinotaurView
     {
+        public string scenarioId = "minotaur";
+        public bool IsDraculaHaunt => string.Equals(scenarioId, "H6-01.dracula", StringComparison.OrdinalIgnoreCase);
         public string phase;
         public string hostId;
         public bool hostPaused;
@@ -401,9 +403,18 @@ namespace ARPartyHorror.Haunt
             ServerError?.Invoke(code, message);
         }
 
+        static string SafeStringToken(JToken tok)
+        {
+            return tok != null && tok.Type == JTokenType.String ? (string)tok : null;
+        }
+
         void HandleSnapshot(JObject o)
         {
             var v = new MinotaurView { raw = o };
+            string sid = SafeStringToken(o["scenarioId"]);
+            if (string.IsNullOrEmpty(sid)) sid = SafeStringToken(o.SelectToken("haunt.scenarioId"));
+            if (string.IsNullOrEmpty(sid)) sid = SafeStringToken(o.SelectToken("round.scenarioId"));
+            v.scenarioId = string.IsNullOrEmpty(sid) ? "minotaur" : sid;
             v.stopped = o.SelectToken("stop.stopped")?.Value<bool>() ?? false;
             v.stopGeneration = o.SelectToken("stop.generation")?.Value<int>() ?? _stopGeneration;
             v.stoppedBy = (string)o.SelectToken("stop.stoppedBy");
@@ -596,6 +607,64 @@ namespace ARPartyHorror.Haunt
         }
 
         public bool SkipBreather() { return Send("skipBreather"); }
+
+        // ---- Dracula H6-01 Mirror Banish commands (never added to Tracking/HostPaused/Stopped allow-lists) ----
+        public bool PickupItem(string itemId)
+        {
+            if (string.IsNullOrWhiteSpace(itemId)) return false;
+            string trimmed = itemId.Trim();
+            return Send("pickupItem", o => o["itemId"] = trimmed);
+        }
+
+        public bool DropItem(string itemId)
+        {
+            if (string.IsNullOrWhiteSpace(itemId)) return false;
+            string trimmed = itemId.Trim();
+            return Send("dropItem", o => o["itemId"] = trimmed);
+        }
+
+        public bool PlaceGarlic(string wardNodeId = null, string itemId = null)
+        {
+            return Send("placeGarlic", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(wardNodeId)) o["wardNodeId"] = wardNodeId.Trim();
+                if (!string.IsNullOrWhiteSpace(itemId)) o["itemId"] = itemId.Trim();
+            });
+        }
+
+        public bool FinishGarlic(string channelId = null)
+        {
+            return Send("finishGarlic", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(channelId)) o["channelId"] = channelId.Trim();
+            });
+        }
+
+        public bool ApplyHolyWater(string itemId = null)
+        {
+            return Send("applyHolyWater", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(itemId)) o["itemId"] = itemId.Trim();
+            });
+        }
+
+        public bool BeginCrucifixHold(string itemId = null)
+        {
+            return Send("beginCrucifixHold", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(itemId)) o["itemId"] = itemId.Trim();
+            });
+        }
+
+        public bool FinishCrucifixHold(string channelId = null)
+        {
+            return Send("finishCrucifixHold", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(channelId)) o["channelId"] = channelId.Trim();
+            });
+        }
+
+        public bool HitDracula(int amount) { return Send("hitDracula", o => o["amount"] = Mathf.Clamp(amount, 1, 200)); }
 
         // ---- unified ALL-STOP ----
         /// <summary>Always allowed (even tracking-lost / host-paused). Carries the current stopGeneration.</summary>
