@@ -268,6 +268,39 @@
       "verificationState": "CPU_STATIC_VERIFIED_CLAUDE_OPUS_PASS_UNITY_HUB_LICENSE_GATED"
     }
   },
+  "wave10Baseline20261219": {
+    "date": "2026-12-19",
+    "trackA": {
+      "workspace": "C:/AR-Party-Horror",
+      "branch": "track-a/unified-lan-v2",
+      "wave10Commits": [
+        {
+          "commit": "cf7f33e",
+          "scope": "7th & 8th full multi-round haunts: Humming Clown H0-03 Tell and Strike (clown-haunt.js + 19/19 tests) and Werewolf H6-03 Silver-Stun and Restraint (werewolf-haunt.js + 18/18 tests)"
+        },
+        {
+          "commit": "7241d08",
+          "scope": "Canonical game-type defaults for Clown (tag) & Werewolf (sardines) in game-types.js (19/19 tests)"
+        },
+        {
+          "commit": "f2e58c3",
+          "scope": "8-haunt unified LAN host (unified-haunt.ts + 15/15 tests) with Clown/Werewolf strict Zod commands, poseUpdate sidestep/crouch Humming Throw auto-dodge, and status telemetry (Claude Opus PASS)"
+        },
+        {
+          "commit": "9efd2ae",
+          "scope": "Desktop Operator Console v8 8-haunt switcher, Clown & Werewolf telemetry and 2D SVG map overlays (15/15 subtests PASS, Claude Opus PASS)"
+        }
+      ],
+      "verificationState": "CPU_VERIFIED_WAVE10_CLAUDE_OPUS_PASS"
+    },
+    "trackB": {
+      "workspace": "C:/haunt-work/native-urp",
+      "branch": "native/urp-markerless-v2",
+      "headCommit": "bd54293",
+      "scope": "Hands-free spatial AR retrofitted across Minotaur (with all-haunt auto-revive & non-Minotaur revive touch fallback), Dracula, Queen, and Talos + ClownStrikeArPresenter (H0-03), WerewolfRestraintArPresenter (H6-03), 8-haunt MinotaurClient/BreatherShopController/HauntP3Bootstrap wiring, and 45 new EditMode NUnit tests (20 retrofit + 25 Clown/Werewolf; Claude Opus reviewed 0 P0 / 0 P1 + revive button guard applied)",
+      "verificationState": "CPU_STATIC_VERIFIED_CLAUDE_OPUS_0P0_0P1_UNITY_HUB_LICENSE_GATED"
+    }
+  },
   "objectiveStatus": "IN_PROGRESS",
   "scheduler": {
     "provider": "T3 application scheduler",
@@ -312,7 +345,7 @@
     "Other historical source blockers require per-ID fresh reconciliation; see historicalSourceBlockers20261122. No blanket all-remaining-blocked claim."
   ],
   "safety": "Preserve unrelated dirty host/phone/mapper/reconstruction files. No git add -A. Reconcile lease owner/task identity before recovery; do not cancel productive workers or unknown processes. Stop this scheduler when no independent eligible work remains and every remaining ID has a precise escalated blocker.",
-  "updatedAt": "2026-12-19T16:30:00Z",
+  "updatedAt": "2026-12-19T17:20:00Z",
   "queue": {
     "schema": "haunt-promotion/2",
     "migrationBackup": "ops/haunt-build/queue-before-v2-20261122T012753Z.sqlite3",
