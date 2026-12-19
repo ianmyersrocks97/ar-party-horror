@@ -277,3 +277,19 @@ test('all world mutations reject terminal lifecycle and monster fixtures reject 
   assert.throws(() => A.beforeMove(rt, 'a', 'hall', 'mouth'), /Scenario is not running/);
   assert.throws(() => A.stimulus(rt, 'a', 'darkness-on'), /Scenario is not running/);
 });
+
+test('crossMonster short-circuits on wardItemsI004 without consuming a one-entry D238 world ward', () => {
+  const { rt } = rig();
+  rt.state.monsters[A.DEV_MONSTER_ID].nodeRole = 'mouth';
+  rt.state.wardItemsI004 = {
+    effects: [{ operation: 'anchor_monster_ward', anchorId: 'spine', roomId: rt.state.roomId, expiresAt: rt.now() + 30000 }],
+    hauntId: rt.state.scenarioId,
+    d05Used: [],
+  };
+  rt.state.worldEffects.wards.push({ sourceId: 'D238', anchorId: 'spine', entriesRemaining: 1, expiresAt: rt.now() + 30000 });
+  const result = A.crossMonster(rt, A.DEV_MONSTER_ID, 'spine', 'spine');
+  assert.equal(result.crossed, false);
+  assert.equal(result.reason, 'warded');
+  assert.equal(rt.state.worldEffects.wards.length, 1);
+  assert.equal(rt.state.events.some(e => e.type === 'monster-ward-blocked'), false);
+});

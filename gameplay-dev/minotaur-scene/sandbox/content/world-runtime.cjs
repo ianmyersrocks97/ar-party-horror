@@ -240,8 +240,8 @@ function blockReasonForMonsterStep(rt, monsterId, fromNode, toNode, { readOnly =
   if (rt.state[SacredWards.STORE_KEY] && !SacredWards.canCross(rt, monsterId, fromNode, toNode)) return 'sacred-ward';
   if (rt.state[RelicCounters.STORE_KEY] && !RelicCounters.canCross(rt, monsterId, fromNode, toNode)) return 'relic-counter';
   if (rt.state[FolkArsenal.STORE_KEY] && !FolkArsenal.canCross(rt, monsterId, fromNode, toNode)) return 'folk-arsenal';
-  const worldOk = readOnly ? W.canMonsterCrossReadOnly(rt, toNode, fromNode) : W.monsterCanCross(rt, toNode, fromNode);
-  if (!Wards.canCross(rt, monsterId, toNode) || !worldOk) return 'warded';
+  if (!Wards.canCross(rt, monsterId, toNode)) return 'warded';
+  if (!(readOnly ? W.canMonsterCrossReadOnly(rt, toNode, fromNode) : W.monsterCanCross(rt, toNode, fromNode))) return 'warded';
   return null;
 }
 function canMonsterStep(rt, monsterId, fromNode, toNode) {
