@@ -820,6 +820,283 @@ test('host-only live match controls, breather/revives/economy badges, and XSS-sa
   panel.dispose();
 });
 
+test('host-only live haunt switcher (LOBBY only), Dracula H6-01 telemetry & 2D SVG map overlay, and XSS safety', async () => {
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const doc = createFakeDoc({ svgNs: true });
+  const container = new FakeElement('div');
+  const switchRequests = [];
+  let nextSwitchMode = 200;
+
+  const pkg = {
+    roomId: 'dracula-room-a',
+    frameId: 'room-rh-yup-meters',
+    mapRevision: 2,
+    landmarks: [{ id: 'lm-mirror', kind: 'surface', label: 'Grand Mirror', position: [0, 0, 0] }],
+    nodeBindings: [
+      { nodeId: 'spine', position: [0, 0, 0], enterRadiusMeters: 0.75, forbidden: false },
+      { nodeId: 'door-n', position: [2.2, 0, -1.6], enterRadiusMeters: 0.75, forbidden: false },
+      { nodeId: 'window-e', position: [-2.2, 0, 1.6], enterRadiusMeters: 0.75, forbidden: false },
+    ],
+  };
+
+  const currentStatus = {
+    roomId: 'dracula-room-a',
+    frameId: 'room-rh-yup-meters',
+    mapRevision: 2,
+    hauntType: 'minotaur',
+    availableHaunts: ['minotaur', 'dracula'],
+    scenarioId: 'minotaur',
+    phase: 'LOBBY',
+    round: null,
+    tributes: { delivered: 0, target: 10, remaining: 10 },
+    wards: null,
+    mirror: null,
+    hostPaused: false,
+    stopped: false,
+    stopGeneration: 0,
+    landmarkCount: pkg.landmarks.length,
+    nodeBindingCount: pkg.nodeBindings.length,
+    connectedClients: 2,
+    players: [
+      { id: 'p1', name: 'Host', nodeId: 'spine', connected: true, downed: false, trackingState: 'tracking', trackingImmune: false },
+    ],
+    creature: { nodeId: 'door-n', state: 'Patrol' },
+    creatures: [],
+    attacks: [],
+  };
+
+  const fetchImpl = async (url, init = {}) => {
+    if (url === '/api/unified/status') {
+      return fakeRes(200, JSON.parse(JSON.stringify(currentStatus)));
+    }
+    if (url === '/api/rooms/dracula-room-a/package') {
+      return fakeRes(200, pkg, { ETag: '"rev-2-dracula0001"' });
+    }
+    if (url === '/api/unified/switch-haunt') {
+      const parsedBody = init.body ? JSON.parse(init.body) : null;
+      switchRequests.push({
+        method: init.method || 'GET',
+        headers: init.headers || {},
+        body: parsedBody,
+      });
+      if (nextSwitchMode === 403) return fakeRes(403, { error: 'Forbidden: host secret required' });
+      if (nextSwitchMode === 409) return fakeRes(409, { error: 'Haunt can only be switched in LOBBY' });
+      currentStatus.hauntType = parsedBody.hauntType;
+      currentStatus.scenarioId = parsedBody.hauntType === 'dracula' ? 'H6-01.dracula' : 'minotaur';
+      if (parsedBody.hauntType === 'dracula') {
+        currentStatus.tributes = null;
+        currentStatus.wards = {
+          requiredNodes: ['door-n', 'window-e'],
+          placedNodes: [],
+          remainingNodes: ['door-n', 'window-e'],
+        };
+        currentStatus.mirror = {
+          nodeId: 'spine',
+          holyWaterApplied: false,
+          crucifixConfirmed: false,
+          outcome: null,
+          banishedAt: null,
+        };
+        currentStatus.creature = { nodeId: 'spine', state: 'Stalk' };
+        currentStatus.creatures = [
+          { id: 'thrall-1', nodeId: 'door-n', alive: true },
+          { id: 'bats-1', nodeId: 'window-e', alive: true },
+        ];
+      }
+      return fakeRes(200, {
+        ok: true,
+        hauntType: currentStatus.hauntType,
+        scenarioId: currentStatus.scenarioId,
+        phase: currentStatus.phase,
+        stopGeneration: currentStatus.stopGeneration,
+      });
+    }
+    return fakeRes(404, { error: 'not found' });
+  };
+
+  const panel = mountUnifiedPanel(container, {
+    getToken: () => 'ctrl-tok-w6d',
+    fetchImpl,
+    pollMs: 60000,
+    doc,
+  });
+  await panel.refresh();
+
+  const summary = container.findByDataset('unifiedSummary');
+  const msg = container.findByDataset('unifiedMessage');
+  const secret = container.findByDataset('unifiedHostSecret');
+  const hauntSelect = container.findByAttr('data-role', 'haunt-select');
+  const switchBtn = container.findByAttr('data-role', 'btn-switch-haunt');
+  const svg = container.findByAttr('data-role', 'unified-map-svg');
+
+  assert.ok(hauntSelect && switchBtn && svg, 'haunt switcher controls and SVG map rendered');
+
+  // Initial Minotaur LOBBY state: selector enabled, boss glyph "M", no Dracula overlays.
+  assert.match(summary.allText(), /Haunt: minotaur/);
+  assert.equal(container.findByAttr('data-role', 'dracula-telemetry'), null);
+  assert.equal(hauntSelect.disabled, false, 'haunt select enabled in LOBBY');
+  assert.equal(switchBtn.disabled, false, 'switch haunt button enabled in LOBBY');
+  assert.equal(switchBtn.textContent, 'Switch Haunt');
+  assert.equal(hauntSelect.value, 'minotaur');
+  assert.equal(svg.findByAttr('data-role', 'boss-glyph').textContent, 'M');
+  assert.equal(svg.findByAttr('data-role', 'minotaur-label').textContent, 'MINOTAUR (Patrol)');
+  assert.equal(svg.findAllByAttr('data-ward-node').length, 0);
+  assert.equal(svg.findAllByAttr('data-mirror-node').length, 0);
+
+  // Empty host secret shows "Enter host secret" and does not issue POST.
+  hauntSelect.value = 'dracula';
+  secret.value = '   ';
+  await switchBtn.onclick();
+  assert.equal(switchRequests.length, 0);
+  assert.match(msg.textContent, /Enter host secret/i);
+  assert.equal(secret.value, '');
+
+  // 403 Forbidden: sends X-Haunt-Host-Secret + { hauntType: 'dracula' }, clears secret in finally, shows host-only.
+  secret.value = 'bad-secret';
+  nextSwitchMode = 403;
+  await switchBtn.onclick();
+  assert.equal(secret.value, '', 'host secret must be cleared on 403');
+  assert.equal(switchRequests.length, 1);
+  assert.equal(switchRequests[0].method, 'POST');
+  assert.equal(switchRequests[0].headers['Authorization'], 'Bearer ctrl-tok-w6d');
+  assert.equal(switchRequests[0].headers['X-Haunt-Host-Secret'], 'bad-secret');
+  assert.equal(switchRequests[0].headers['Content-Type'], 'application/json');
+  assert.deepEqual(switchRequests[0].body, { hauntType: 'dracula' });
+  assert.match(msg.textContent, /host-only/i);
+
+  // 409 Conflict: clears secret in finally, surfaces LOBBY only guidance.
+  hauntSelect.value = 'dracula';
+  secret.value = 'good-secret';
+  nextSwitchMode = 409;
+  await switchBtn.onclick();
+  assert.equal(secret.value, '', 'host secret must be cleared on 409');
+  assert.match(msg.textContent, /LOBBY only/i);
+
+  // 200 Switch to Dracula: clears secret in finally, refreshes status to Dracula H6-01.
+  hauntSelect.value = 'dracula';
+  secret.value = 'good-secret';
+  nextSwitchMode = 200;
+  await switchBtn.onclick();
+  assert.equal(secret.value, '', 'host secret must be cleared on 200');
+  assert.deepEqual(switchRequests.at(-1).body, { hauntType: 'dracula' });
+  assert.equal(switchRequests.at(-1).headers['X-Haunt-Host-Secret'], 'good-secret');
+  assert.match(summary.allText(), /Haunt: dracula \(H6-01\.dracula\)/);
+
+  // Move to R1: haunt selector & switch button MUST be disabled with clear LOBBY-only label.
+  currentStatus.phase = 'R1';
+  currentStatus.round = 1;
+  await panel.refresh();
+  assert.equal(hauntSelect.disabled, true, 'haunt select disabled in R1');
+  assert.equal(switchBtn.disabled, true, 'switch haunt button disabled in R1');
+  assert.match(switchBtn.textContent, /LOBBY only/i);
+  assert.match(switchBtn.getAttribute('title'), /LOBBY only/i);
+
+  // Unpurified Dracula state: 0/2 wards (amber dashed), slate mirror, boss glyph "D".
+  const draculaTelemetry = container.findByAttr('data-role', 'dracula-telemetry');
+  assert.ok(draculaTelemetry, 'Dracula telemetry row rendered');
+  assert.match(draculaTelemetry.textContent, /Garlic Wards: 0\/2 placed/);
+  assert.match(draculaTelemetry.textContent, /Mirror \(@spine\): Unpurified/);
+  assert.equal(svg.findByAttr('data-role', 'boss-glyph').textContent, 'D');
+  assert.equal(svg.findByAttr('data-role', 'minotaur-label').textContent, 'DRACULA (Stalk)');
+
+  const unplacedWards = svg.findAllByAttr('data-ward-node');
+  assert.equal(unplacedWards.length, 2);
+  for (const w of unplacedWards) {
+    assert.equal(w.getAttribute('data-ward-state'), 'remaining');
+    assert.equal(w.getAttribute('stroke'), '#f59e0b');
+    assert.ok(w.getAttribute('stroke-dasharray'), 'remaining ward uses dashed ring');
+  }
+  let mirrorMarker = svg.findByAttr('data-mirror-node', 'spine');
+  assert.ok(mirrorMarker);
+  assert.equal(mirrorMarker.getAttribute('data-mirror-state'), 'unpurified');
+  assert.equal(mirrorMarker.getAttribute('fill'), '#475569');
+
+  // Mid-ritual Dracula state: 1/2 wards placed + Mirror Holy Water Applied (cyan).
+  currentStatus.wards = {
+    requiredNodes: ['door-n', 'window-e'],
+    placedNodes: ['door-n'],
+    remainingNodes: ['window-e'],
+  };
+  currentStatus.mirror = {
+    nodeId: 'spine',
+    holyWaterApplied: true,
+    crucifixConfirmed: false,
+    outcome: null,
+    banishedAt: null,
+  };
+  await panel.refresh();
+  assert.match(container.findByAttr('data-role', 'dracula-telemetry').textContent, /Garlic Wards: 1\/2 placed/);
+  assert.match(container.findByAttr('data-role', 'dracula-telemetry').textContent, /Mirror \(@spine\): Holy Water Applied/);
+
+  const placedDoorWard = svg.findByAttr('data-ward-node', 'door-n');
+  const openWindowWard = svg.findByAttr('data-ward-node', 'window-e');
+  assert.equal(placedDoorWard.getAttribute('data-ward-state'), 'placed');
+  assert.equal(placedDoorWard.getAttribute('stroke'), '#22c55e');
+  assert.equal(placedDoorWard.getAttribute('stroke-dasharray'), null);
+  assert.equal(openWindowWard.getAttribute('data-ward-state'), 'remaining');
+  assert.equal(openWindowWard.getAttribute('stroke'), '#f59e0b');
+  assert.ok(openWindowWard.getAttribute('stroke-dasharray'));
+
+  mirrorMarker = svg.findByAttr('data-mirror-node', 'spine');
+  assert.equal(mirrorMarker.getAttribute('data-mirror-state'), 'holy-water');
+  assert.equal(mirrorMarker.getAttribute('fill'), '#06b6d4');
+
+  // Banished state: 2/2 wards placed + Mirror BANISHED (gold).
+  currentStatus.wards = {
+    requiredNodes: ['door-n', 'window-e'],
+    placedNodes: ['door-n', 'window-e'],
+    remainingNodes: [],
+  };
+  currentStatus.mirror = {
+    nodeId: 'spine',
+    holyWaterApplied: true,
+    crucifixConfirmed: true,
+    outcome: 'banished',
+    banishedAt: 1700000123000,
+  };
+  await panel.refresh();
+  assert.match(container.findByAttr('data-role', 'dracula-telemetry').textContent, /Garlic Wards: 2\/2 placed/);
+  assert.match(container.findByAttr('data-role', 'dracula-telemetry').textContent, /Mirror \(@spine\): BANISHED \[banished\]/);
+  mirrorMarker = svg.findByAttr('data-mirror-node', 'spine');
+  assert.equal(mirrorMarker.getAttribute('data-mirror-state'), 'banished');
+  assert.equal(mirrorMarker.getAttribute('fill'), '#eab308');
+
+  // Verify every Dracula SVG descendant uses SVG_NS and finite numeric coordinates.
+  const numericAttrs = new Set(['x', 'y', 'cx', 'cy', 'r', 'x1', 'y1', 'x2', 'y2', 'width', 'height']);
+  for (const node of svg.allDescendants()) {
+    assert.equal(node.namespaceURI, SVG_NS);
+    for (const [k, v] of Object.entries(node.attributes)) {
+      if (numericAttrs.has(k)) {
+        assert.ok(Number.isFinite(Number(v)), `numeric SVG attr ${k}=${v} must be finite`);
+      }
+    }
+  }
+
+  // XSS safety on untrusted scenarioId, mirror.outcome, and wards.requiredNodes.
+  const xssScenario = '<script>alert("scenario")</script>';
+  const xssOutcome = '<img src=x onerror=alert("outcome")>';
+  const xssWardNode = '<iframe src="javascript:alert(1)"></iframe>';
+  currentStatus.scenarioId = xssScenario;
+  currentStatus.mirror.outcome = xssOutcome;
+  currentStatus.wards = {
+    requiredNodes: ['door-n', xssWardNode],
+    placedNodes: ['door-n'],
+    remainingNodes: [xssWardNode],
+  };
+  await panel.refresh();
+
+  const allSummaryText = summary.allText();
+  assert.ok(allSummaryText.includes(xssScenario), 'scenarioId rendered verbatim in textContent');
+  assert.ok(allSummaryText.includes(xssOutcome), 'mirror.outcome rendered verbatim in textContent');
+  assert.ok(allSummaryText.includes(xssWardNode), 'wards.requiredNodes rendered verbatim in textContent');
+  const descendants = container.allDescendants();
+  assert.equal(descendants.filter((el) => el.tagName === 'SCRIPT').length, 0);
+  assert.equal(descendants.filter((el) => el.tagName === 'IMG').length, 0);
+  assert.equal(descendants.filter((el) => el.tagName === 'IFRAME').length, 0);
+
+  panel.dispose();
+});
+
 test('live authenticated status, RoomPackage v2 If-Match round-trip, ALL-STOP idempotency, and host-only resume', async () => {
   const { base, port, token, unified } = await boot();
   const bearer = { Authorization: `Bearer ${token}` };

@@ -67,6 +67,39 @@ function extractXZ(pos) {
   return [x, z];
 }
 
+function resolveHauntType(s) {
+  if (s && typeof s.hauntType === 'string' && s.hauntType.trim().length > 0) {
+    return s.hauntType.trim();
+  }
+  return 'minotaur';
+}
+
+function isDraculaStatus(s) {
+  if (!s || typeof s !== 'object') return false;
+  return resolveHauntType(s) === 'dracula' || Boolean(s.wards || s.mirror);
+}
+
+function normalizeWards(wards) {
+  if (!wards || typeof wards !== 'object') return null;
+  const toStrings = (arr) => (Array.isArray(arr) ? arr.filter((x) => typeof x === 'string' && x.length > 0) : []);
+  const requiredNodes = toStrings(wards.requiredNodes);
+  const placedNodes = toStrings(wards.placedNodes);
+  const remainingNodes = toStrings(wards.remainingNodes);
+  return { requiredNodes, placedNodes, remainingNodes };
+}
+
+function describeMirror(mirror) {
+  if (!mirror || typeof mirror !== 'object') return null;
+  const nodeId = typeof mirror.nodeId === 'string' && mirror.nodeId.trim().length > 0 ? mirror.nodeId.trim() : '';
+  const banished = Boolean(mirror.crucifixConfirmed || mirror.banishedAt != null);
+  const holyWater = !banished && Boolean(mirror.holyWaterApplied);
+  const state = banished ? 'banished' : holyWater ? 'holy-water' : 'unpurified';
+  const baseLabel = banished ? 'BANISHED' : holyWater ? 'Holy Water Applied' : 'Unpurified';
+  const outcome = typeof mirror.outcome === 'string' && mirror.outcome.trim().length > 0 ? mirror.outcome.trim() : '';
+  const label = outcome ? baseLabel + ' [' + outcome + ']' : baseLabel;
+  return { nodeId, state, baseLabel, label, outcome, banished, holyWater };
+}
+
 function buildProjector(points) {
   let minX = Infinity;
   let maxX = -Infinity;
@@ -145,6 +178,8 @@ export function mountUnifiedPanel(
   let disposed = false;
   let refreshSeq = 0;
   let lastRenderedSeq = 0;
+  let lastHauntsKey = null;
+  let prevActiveHaunt = null;
 
   const banner = el('div', '', 'status err');
   banner.dataset.unifiedBanner = '';
@@ -213,6 +248,23 @@ export function mountUnifiedPanel(
   skipBreatherBtn.disabled = true;
   skipBreatherBtn.setAttribute('data-role', 'btn-skip-breather');
 
+  // Host-only live haunt switcher (LOBBY only)
+  const hauntLabel = el('span', 'Haunt:', 'ub ub-meta');
+  hauntLabel.setAttribute('data-role', 'haunt-label');
+  const hauntSelect = el('select');
+  hauntSelect.disabled = true;
+  hauntSelect.setAttribute('aria-label', 'Select haunt');
+  hauntSelect.setAttribute('data-role', 'haunt-select');
+  hauntSelect.setAttribute('title', 'Switch Haunt (LOBBY only)');
+  hauntSelect.style.cssText = inputStyle;
+  hauntSelect.dataset.unifiedHauntSelect = '';
+  const switchHauntBtn = el('button', 'Switch Haunt (LOBBY only)');
+  switchHauntBtn.type = 'button';
+  switchHauntBtn.disabled = true;
+  switchHauntBtn.setAttribute('data-role', 'btn-switch-haunt');
+  switchHauntBtn.setAttribute('title', 'Switch Haunt (LOBBY only)');
+  switchHauntBtn.dataset.unifiedSwitchHaunt = '';
+
   // Recent Events timeline
   const eventsBox = el('div', undefined, 'ub-events');
   eventsBox.setAttribute('data-role', 'unified-events');
@@ -260,6 +312,7 @@ export function mountUnifiedPanel(
     msg,
     row(stopBtn),
     row(secret, resumeBtn, beginBtn, startBtn, skipBreatherBtn),
+    row(hauntLabel, hauntSelect, switchHauntBtn),
     el('h3', 'Recent Events'),
     eventsBox,
     el('h3', 'RoomPackage v2'),
@@ -312,16 +365,52 @@ export function mountUnifiedPanel(
     return { data, etag: getHeaderValue(res, 'etag'), status: res.status };
   }
 
+  function syncHauntOptions(s) {
+    const raw = s && Array.isArray(s.availableHaunts) ? s.availableHaunts : null;
+    const list = raw
+      ? raw.filter((h) => typeof h === 'string' && h.trim().length > 0).map((h) => h.trim())
+      : [];
+    const haunts = list.length > 0 ? [...list] : ['minotaur', 'dracula'];
+    const active = resolveHauntType(s);
+    if (!haunts.includes(active)) haunts.push(active);
+    const key = haunts.join('|');
+    const prevVal = hauntSelect.value;
+    if (key !== lastHauntsKey) {
+      lastHauntsKey = key;
+      hauntSelect.replaceChildren(
+        ...haunts.map((h) => {
+          const opt = el('option', h);
+          opt.value = h;
+          return opt;
+        }),
+      );
+    }
+    if (prevActiveHaunt !== active || !prevVal || !haunts.includes(prevVal)) {
+      hauntSelect.value = active;
+    }
+    prevActiveHaunt = active;
+  }
+
   function syncButtonStates() {
     const hasSecret = secret.value.trim().length > 0;
     const liveReady = Boolean(latest && !latest.stopped && hasSecret);
+    const inLobby = Boolean(latest && !latest.stopped && latest.phase === 'LOBBY');
     resumeBtn.disabled = !(latest && latest.stopped === true);
     beginBtn.disabled = !(liveReady && latest.phase === 'LOBBY');
     startBtn.disabled = !(liveReady && latest.phase === 'PREP');
     skipBreatherBtn.disabled = !(liveReady && (latest.phase === 'BREATHER_1' || latest.phase === 'BREATHER_2'));
+    hauntSelect.disabled = !inLobby;
+    switchHauntBtn.disabled = !inLobby;
+    switchHauntBtn.textContent = inLobby ? 'Switch Haunt' : 'Switch Haunt (LOBBY only)';
+    switchHauntBtn.setAttribute(
+      'title',
+      inLobby ? 'Switch active haunt (host-only, LOBBY only)' : 'Switch Haunt (LOBBY only)',
+    );
+    hauntSelect.setAttribute('title', inLobby ? 'Select haunt (LOBBY only)' : 'Switch Haunt (LOBBY only)');
     putBtn.disabled = !(latest && latest.phase === 'LOBBY');
     copyPkgBtn.disabled = !loadedPackage;
   }
+  syncHauntOptions(null);
   secret.oninput = syncButtonStates;
   secret.onchange = syncButtonStates;
 
@@ -409,13 +498,20 @@ export function mountUnifiedPanel(
 
     const { project, scale } = buildProjector(allPoints);
     const nodePosMap = new Map();
+    const isDracula = isDraculaStatus(latest);
+    const wards = isDracula ? normalizeWards(latest && latest.wards) : null;
+    const mirror = isDracula ? describeMirror(latest && latest.mirror) : null;
     const forbiddenLayer = svgEl('g', { 'data-layer': 'forbidden' });
     const playableLayer = svgEl('g', { 'data-layer': 'playable' });
+    const wardLayer = svgEl('g', { 'data-layer': 'wards' });
+    const mirrorLayer = svgEl('g', { 'data-layer': 'mirror' });
     const landmarkLayer = svgEl('g', { 'data-layer': 'landmarks' });
     const attackLayer = svgEl('g', { 'data-layer': 'attacks' });
     const creatureLayer = svgEl('g', { 'data-layer': 'creatures' });
     const minotaurLayer = svgEl('g', { 'data-layer': 'minotaur' });
     const playerLayer = svgEl('g', { 'data-layer': 'players' });
+    let hasWardMarkers = false;
+    let hasMirrorMarkers = false;
 
     let forbiddenCount = 0;
     let playableCount = 0;
@@ -483,6 +579,82 @@ export function mountUnifiedPanel(
           ),
         );
       }
+    }
+
+    // Dracula Garlic Ward ring markers (green ring when placed, amber dashed ring when remaining)
+    if (wards) {
+      const placedSet = new Set(wards.placedNodes);
+      const wardNodes = [];
+      const seenWard = new Set();
+      for (const nid of [...wards.requiredNodes, ...wards.placedNodes, ...wards.remainingNodes]) {
+        if (!seenWard.has(nid)) {
+          seenWard.add(nid);
+          wardNodes.push(nid);
+        }
+      }
+      for (const nodeId of wardNodes) {
+        const pos = nodePosMap.get(nodeId);
+        if (!pos) continue;
+        const placed = placedSet.has(nodeId);
+        hasWardMarkers = true;
+        wardLayer.appendChild(
+          svgEl('circle', {
+            cx: fmtNum(pos.x),
+            cy: fmtNum(pos.y),
+            r: '11.5',
+            fill: placed ? 'rgba(34,197,94,0.14)' : 'none',
+            stroke: placed ? '#22c55e' : '#f59e0b',
+            'stroke-width': '2',
+            'stroke-dasharray': placed ? undefined : '4 2',
+            'data-role': 'ward-marker',
+            'data-ward-node': nodeId,
+            'data-ward-state': placed ? 'placed' : 'remaining',
+          }),
+        );
+      }
+    }
+
+    // Dracula Mirror diamond/frame marker (slate unpurified, cyan holyWaterApplied, gold banished)
+    if (mirror && mirror.nodeId && nodePosMap.has(mirror.nodeId)) {
+      const pos = nodePosMap.get(mirror.nodeId);
+      const d = 11;
+      const pts = [
+        fmtNum(pos.x) + ',' + fmtNum(pos.y - d),
+        fmtNum(pos.x + d) + ',' + fmtNum(pos.y),
+        fmtNum(pos.x) + ',' + fmtNum(pos.y + d),
+        fmtNum(pos.x - d) + ',' + fmtNum(pos.y),
+      ].join(' ');
+      const mirrorFill = mirror.banished ? '#eab308' : mirror.holyWater ? '#06b6d4' : '#475569';
+      const mirrorStroke = mirror.banished ? '#fef9c3' : mirror.holyWater ? '#cffafe' : '#cbd5e1';
+      const mirrorTextFill = mirror.banished ? '#fef08a' : mirror.holyWater ? '#67e8f9' : '#cbd5e1';
+      hasMirrorMarkers = true;
+      mirrorLayer.appendChild(
+        svgEl('polygon', {
+          points: pts,
+          fill: mirrorFill,
+          stroke: mirrorStroke,
+          'stroke-width': '2',
+          'data-role': 'mirror-marker',
+          'data-mirror-node': mirror.nodeId,
+          'data-mirror-state': mirror.state,
+        }),
+      );
+      mirrorLayer.appendChild(
+        svgEl(
+          'text',
+          {
+            x: fmtNum(pos.x),
+            y: fmtNum(clampFinite(pos.y - 14, 10, MAP_HEIGHT - 6, pos.y)),
+            fill: mirrorTextFill,
+            'font-size': '8.5',
+            'font-weight': 'bold',
+            'text-anchor': 'middle',
+            'data-role': 'mirror-label',
+            'data-mirror-node': mirror.nodeId,
+          },
+          mirror.banished ? 'MIRROR: BANISHED' : mirror.holyWater ? 'MIRROR: HOLY WATER' : 'MIRROR',
+        ),
+      );
     }
 
     for (const { lm, xz } of validLandmarks) {
@@ -558,7 +730,9 @@ export function mountUnifiedPanel(
       const sourceNodeId =
         (typeof atk.sourceNodeId === 'string' && atk.sourceNodeId) ||
         (typeof atk.fromNodeId === 'string' && atk.fromNodeId) ||
-        (atk.kind !== 'minotaur' && typeof atk.creatureId === 'string' ? creatureNodeMap.get(atk.creatureId) : null) ||
+        (atk.kind !== 'minotaur' && atk.kind !== 'dracula' && typeof atk.creatureId === 'string'
+          ? creatureNodeMap.get(atk.creatureId)
+          : null) ||
         (minotaur ? minotaur.nodeId : null) ||
         null;
       const src = sourceNodeId ? nodePosMap.get(sourceNodeId) : null;
@@ -608,19 +782,23 @@ export function mountUnifiedPanel(
       }
     }
 
-    // Live Minotaur marker
+    // Live Boss marker (Minotaur "M" or Dracula "D")
     if (minotaur) {
       const mPos = nodePosMap.get(minotaur.nodeId);
       const mState = typeof minotaur.state === 'string' ? minotaur.state : '';
+      const bossKind = isDracula ? 'dracula' : 'minotaur';
+      const bossGlyph = isDracula ? 'D' : 'M';
+      const bossName = isDracula ? 'DRACULA' : 'MINOTAUR';
       minotaurLayer.appendChild(
         svgEl('circle', {
           cx: fmtNum(mPos.x),
           cy: fmtNum(mPos.y),
           r: '8.5',
-          fill: '#dc2626',
-          stroke: '#fecaca',
+          fill: isDracula ? '#991b1b' : '#dc2626',
+          stroke: isDracula ? '#f5d0fe' : '#fecaca',
           'stroke-width': '2',
           'data-role': 'minotaur-marker',
+          'data-boss-kind': bossKind,
           'data-node-id': minotaur.nodeId,
           'data-creature-state': mState,
         }),
@@ -630,14 +808,31 @@ export function mountUnifiedPanel(
           'text',
           {
             x: fmtNum(mPos.x),
+            y: fmtNum(mPos.y + 3),
+            fill: '#ffffff',
+            'font-size': '9',
+            'font-weight': 'bold',
+            'text-anchor': 'middle',
+            'data-role': 'boss-glyph',
+            'data-boss-kind': bossKind,
+          },
+          bossGlyph,
+        ),
+      );
+      minotaurLayer.appendChild(
+        svgEl(
+          'text',
+          {
+            x: fmtNum(mPos.x),
             y: fmtNum(clampFinite(mPos.y - 12, 10, MAP_HEIGHT - 6, mPos.y)),
-            fill: '#fca5a5',
+            fill: isDracula ? '#f5d0fe' : '#fca5a5',
             'font-size': '9',
             'font-weight': 'bold',
             'text-anchor': 'middle',
             'data-role': 'minotaur-label',
+            'data-boss-kind': bossKind,
           },
-          mState ? 'MINOTAUR (' + mState + ')' : 'MINOTAUR',
+          mState ? bossName + ' (' + mState + ')' : bossName,
         ),
       );
     }
@@ -765,7 +960,10 @@ export function mountUnifiedPanel(
       }
     }
 
-    kids.push(forbiddenLayer, playableLayer, landmarkLayer, attackLayer, creatureLayer, minotaurLayer, playerLayer);
+    kids.push(forbiddenLayer, playableLayer);
+    if (hasWardMarkers) kids.push(wardLayer);
+    if (hasMirrorMarkers) kids.push(mirrorLayer);
+    kids.push(landmarkLayer, attackLayer, creatureLayer, minotaurLayer, playerLayer);
     mapSvg.replaceChildren(...kids);
 
     // Concise legend & live telemetry counters
@@ -776,10 +974,21 @@ export function mountUnifiedPanel(
       'Players: ' + placedPlayers + '/' + players.length,
     ];
     if (minotaur) {
-      statsParts.push('Minotaur: ' + minotaur.nodeId + (minotaur.state ? ' [' + minotaur.state + ']' : ''));
+      statsParts.push(
+        (isDracula ? 'Dracula: ' : 'Minotaur: ') + minotaur.nodeId + (minotaur.state ? ' [' + minotaur.state + ']' : ''),
+      );
     }
     if (allCreatures.length > 0) {
-      statsParts.push('Support creatures: ' + aliveCreatures.length + '/' + allCreatures.length + ' alive');
+      statsParts.push(
+        (isDracula ? 'Enemies: ' : 'Support creatures: ') + aliveCreatures.length + '/' + allCreatures.length + ' alive',
+      );
+    }
+    if (wards) {
+      const wardTotal = Math.max(wards.requiredNodes.length, wards.placedNodes.length + wards.remainingNodes.length);
+      statsParts.push('Garlic Wards: ' + wards.placedNodes.length + '/' + wardTotal);
+    }
+    if (mirror) {
+      statsParts.push('Mirror: ' + mirror.baseLabel);
     }
     if (activeChargeCount > 0) {
       statsParts.push('Charge lanes: ' + activeChargeCount);
@@ -792,8 +1001,17 @@ export function mountUnifiedPanel(
     keyRow.appendChild(legendKey('Limited', '#f59e0b'));
     keyRow.appendChild(legendKey('Lost', '#ef4444'));
     keyRow.appendChild(legendKey('Downed', '#64748b'));
-    if (minotaur) keyRow.appendChild(legendKey('Minotaur', '#dc2626'));
-    if (aliveCreatures.length > 0) keyRow.appendChild(legendKey('Support', '#f97316'));
+    if (hasWardMarkers) {
+      keyRow.appendChild(legendKey('Ward placed', '#22c55e'));
+      keyRow.appendChild(legendKey('Ward open', '#f59e0b'));
+    }
+    if (hasMirrorMarkers && mirror) {
+      keyRow.appendChild(
+        legendKey('Mirror', mirror.banished ? '#eab308' : mirror.holyWater ? '#06b6d4' : '#475569'),
+      );
+    }
+    if (minotaur) keyRow.appendChild(legendKey(isDracula ? 'Dracula' : 'Minotaur', isDracula ? '#991b1b' : '#dc2626'));
+    if (aliveCreatures.length > 0) keyRow.appendChild(legendKey(isDracula ? 'Enemies' : 'Support', '#f97316'));
     mapLegend.replaceChildren(el('div', statsParts.join(' · ')), keyRow);
   }
 
@@ -854,27 +1072,65 @@ export function mountUnifiedPanel(
       [0, 0],
     );
     const roundText = s.round != null ? 'R' + s.round : '—';
+    const hauntType = resolveHauntType(s);
+    const scenarioId = typeof s.scenarioId === 'string' && s.scenarioId.trim().length > 0 ? s.scenarioId.trim() : '';
+    const hauntLine =
+      scenarioId && scenarioId !== hauntType ? 'Haunt: ' + hauntType + ' (' + scenarioId + ')' : 'Haunt: ' + hauntType;
+    const isDracula = isDraculaStatus(s);
+    const wards = isDracula ? normalizeWards(s.wards) : null;
+    const mirror = isDracula ? describeMirror(s.mirror) : null;
     const tributesText =
       s.tributes && typeof s.tributes === 'object'
         ? (s.tributes.delivered ?? 0) + '/' + (s.tributes.target ?? 10)
         : (s.tributes ?? '—');
-    const lines = [
-      'Phase: ' + s.phase + (s.hostPaused ? ' (host paused)' : ''),
-      'Round: ' + roundText,
-      'Tributes: ' + tributesText,
-      'Players: ' + counts[0] + ' active / ' + counts[1] + ' disconnected (' + s.connectedClients + ' sockets)',
-      'stopGeneration: ' + s.stopGeneration,
-      'Room: ' +
-        s.roomId +
-        ' · mapRevision ' +
-        s.mapRevision +
-        ' · landmarks ' +
-        s.landmarkCount +
-        ' · nodeBindings ' +
-        s.nodeBindingCount,
+    const summaryNodes = [
+      el('div', hauntLine),
+      el('div', 'Phase: ' + s.phase + (s.hostPaused ? ' (host paused)' : '')),
+      el('div', 'Round: ' + roundText),
     ];
+    if (!isDracula || s.tributes != null) {
+      summaryNodes.push(el('div', 'Tributes: ' + tributesText));
+    }
+    if (isDracula) {
+      const draculaParts = [];
+      if (wards) {
+        const wardTotal = Math.max(wards.requiredNodes.length, wards.placedNodes.length + wards.remainingNodes.length);
+        let wardText = 'Garlic Wards: ' + wards.placedNodes.length + '/' + wardTotal + ' placed';
+        if (wards.remainingNodes.length > 0) {
+          wardText += ' (open: ' + wards.remainingNodes.join(', ') + ')';
+        } else if (wards.requiredNodes.length > 0) {
+          wardText += ' (sealed: ' + wards.requiredNodes.join(', ') + ')';
+        }
+        draculaParts.push(wardText);
+      } else {
+        draculaParts.push('Garlic Wards: 0/0 placed');
+      }
+      if (mirror) {
+        draculaParts.push('Mirror' + (mirror.nodeId ? ' (@' + mirror.nodeId + ')' : '') + ': ' + mirror.label);
+      } else {
+        draculaParts.push('Mirror: Unpurified');
+      }
+      const draculaEl = el('div', draculaParts.join(' · '));
+      draculaEl.setAttribute('data-role', 'dracula-telemetry');
+      summaryNodes.push(draculaEl);
+    }
+    summaryNodes.push(
+      el('div', 'Players: ' + counts[0] + ' active / ' + counts[1] + ' disconnected (' + s.connectedClients + ' sockets)'),
+      el('div', 'stopGeneration: ' + s.stopGeneration),
+      el(
+        'div',
+        'Room: ' +
+          s.roomId +
+          ' · mapRevision ' +
+          s.mapRevision +
+          ' · landmarks ' +
+          s.landmarkCount +
+          ' · nodeBindings ' +
+          s.nodeBindingCount,
+      ),
+    );
     if (s.breather && typeof s.breather === 'object' && typeof s.breather.remainingMs === 'number' && Number.isFinite(s.breather.remainingMs)) {
-      lines.push('Breather: ' + fmtSeconds(s.breather.remainingMs) + 's remaining');
+      summaryNodes.push(el('div', 'Breather: ' + fmtSeconds(s.breather.remainingMs) + 's remaining'));
     }
     if (Array.isArray(s.revives) && s.revives.length > 0) {
       for (const rv of s.revives) {
@@ -885,10 +1141,11 @@ export function mountUnifiedPanel(
           typeof rv.remainingMs === 'number' && Number.isFinite(rv.remainingMs)
             ? ' (' + fmtSeconds(rv.remainingMs) + 's)'
             : '';
-        lines.push('Reviving: ' + reviver + ' -> ' + target + remText);
+        summaryNodes.push(el('div', 'Reviving: ' + reviver + ' -> ' + target + remText));
       }
     }
-    summary.replaceChildren(...lines.map((l) => el('div', l)));
+    summary.replaceChildren(...summaryNodes);
+    syncHauntOptions(s);
     playersBox.replaceChildren(
       ...s.players.map((p) => {
         const d = el('div');
@@ -1040,6 +1297,46 @@ export function mountUnifiedPanel(
   beginBtn.onclick = () => runHostAction('begin', 'Begin Haunt');
   startBtn.onclick = () => runHostAction('start', 'Start Round 1');
   skipBreatherBtn.onclick = () => runHostAction('skipBreather', 'Skip Breather');
+
+  switchHauntBtn.onclick = async () => {
+    const hostSecret = secret.value.trim();
+    if (!hostSecret) {
+      secret.value = '';
+      syncButtonStates();
+      return say('Enter host secret to switch haunt', 'err', 'action');
+    }
+    const hauntType = hauntSelect.value || 'minotaur';
+    hauntSelect.disabled = true;
+    switchHauntBtn.disabled = true;
+    try {
+      const { data: r } = await call(
+        'POST',
+        '/api/unified/switch-haunt',
+        { hauntType },
+        { 'X-Haunt-Host-Secret': hostSecret },
+      );
+      const nextHaunt = (r && typeof r.hauntType === 'string' && r.hauntType) || hauntType;
+      const scen =
+        r && typeof r.scenarioId === 'string' && r.scenarioId && r.scenarioId !== nextHaunt
+          ? ' (' + r.scenarioId + ')'
+          : '';
+      say('Switched haunt to ' + nextHaunt + scen, 'ok', 'action');
+    } catch (e) {
+      if (e.status === 403) {
+        say('Forbidden: switch haunt is host-only; the controller token cannot switch haunts', 'err', 'action');
+      } else if (e.status === 409) {
+        say('Switch haunt rejected (409): LOBBY only (' + e.message + ')', 'err', 'action');
+      } else if (e.status === 400) {
+        say('Invalid haunt type: ' + e.message, 'err', 'action');
+      } else {
+        say('Switch haunt failed: ' + e.message, 'err', 'action');
+      }
+    } finally {
+      secret.value = '';
+      syncButtonStates();
+    }
+    await refresh();
+  };
 
   async function loadPackage({ quiet = false } = {}) {
     const rid = roomId || (latest && latest.roomId);
