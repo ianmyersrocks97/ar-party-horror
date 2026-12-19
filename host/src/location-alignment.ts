@@ -136,17 +136,19 @@ export function unityRoomCameraToRoomCv(tUnityRoom: readonly number[]): number[]
 function sensorRotationOrigFromRot3(deg: SensorRotationCW, convention: 'opencv' | 'unity'): number[] {
   if (deg === 0) return [1, 0, 0, 0, 1, 0, 0, 0, 1];
   if (deg === 180) return [-1, 0, 0, 0, -1, 0, 0, 0, 1];
+  // Matches reconstruction/localize_room.py _rotation_matrix_for_degrees (unrotate upright -> raw sensor).
   if (convention === 'opencv') {
     return deg === 90
-      ? [0, 1, 0, -1, 0, 0, 0, 0, 1]
-      : [0, -1, 0, 1, 0, 0, 0, 0, 1];
+      ? [0, -1, 0, 1, 0, 0, 0, 0, 1]
+      : [0, 1, 0, -1, 0, 0, 0, 0, 1];
   }
+  // C_y * R_opencv * C_y
   return deg === 90
-    ? [0, -1, 0, 1, 0, 0, 0, 0, 1]
-    : [0, 1, 0, -1, 0, 0, 0, 0, 1];
+    ? [0, 1, 0, -1, 0, 0, 0, 0, 1]
+    : [0, -1, 0, 1, 0, 0, 0, 0, 1];
 }
 
-/** Adjust a camera-to-world pose for clockwise in-plane sensor image rotation (det=+1). */
+/** Un-rotate an upright camera-to-world pose back to raw sensor orientation (matches localize_room.py unrotate_camera_to_world; det=+1). */
 export function rotateCameraPose(
   pose: readonly number[],
   rotationDegreesCW: SensorRotationCW,

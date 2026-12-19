@@ -2,15 +2,18 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtempSync,writeFileSync,readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {dirname,join,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {Readable} from 'node:stream';
 import {setTimeout as pause} from 'node:timers/promises';
 import {CaptureStore} from '../.room-mapper/dist/capture-store.js';
 import {MapRunnerImpl} from '../.room-mapper/dist/map-runner.js';
 
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+
 test('full-pass runner accepts all registered views and rejects a different frame or impossible source counts',async()=>{
  const root=mkdtempSync(join(tmpdir(),'haunt-full-pass-runner-'));
- const source=process.env.HAUNT_FULL_PASS_FIXTURE || 'D:/AR-Party-Horror/gameplay-dev/room-usability-20261117/candidate';
+ const source=process.env.HAUNT_FULL_PASS_FIXTURE || join(REPO_ROOT,'gameplay-dev','room-usability-20261117','candidate');
  const expected=JSON.parse(readFileSync(join(source,'result.json')));
  const expectedSceneBytes=readFileSync(join(source,'scene.glb')).length;
  const fixture=join(root,'full-pass-fixture.mjs');

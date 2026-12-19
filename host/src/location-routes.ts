@@ -129,7 +129,7 @@ export function registerRoomLocationRoutes(app:Express,options:{resolveMap:MapRe
       });
     const savedAnchors=readRoomAnchors(join(entry.output,'room'),entry.frameId);
     const roomMarkers=[...savedAnchors.anchors,...objectMarkers.filter((object:any)=>!savedAnchors.anchors.some(anchor=>anchor.id===object.id))].slice(0,64);
-    res.json({localized:true,status:'tracking',frameId:entry.frameId,anchorsRevision:savedAnchors.revision,worldFromAr:alignment.roomFromAr,
+    res.json({localized:true,status:'tracking',frameId:entry.frameId,frameConvention:'opencv-rh-y-down',anchorsRevision:savedAnchors.revision,worldFromAr:alignment.roomFromAr,
       unityWorldFromAr:alignment.worldFromAr,arFromUnityRoom:alignment.arFromUnityRoom,roomFromAr:alignment.roomFromAr,quaternion:alignment.quaternion,
       metersPerUnit:alignment.metersPerUnit,inliers:result.inliers,
       roomMarkers,medianReprojectionPixels:result.medianReprojectionPixels,physicalPhoneQualified:false,serverTimeMs:now()});

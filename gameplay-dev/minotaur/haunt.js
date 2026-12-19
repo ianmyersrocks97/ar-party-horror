@@ -153,6 +153,9 @@ function createHaunt(options = {}) {
   function cancelChannels(reason) {
     for (const [pid, ch] of Array.from(S.eng._state.channels.entries())) {
       S.eng.dispatch(pid, { type: 'cancel', commandId: `hc-${++S.cmdN}`, stopGeneration: S.eng._state.stopGeneration, channelId: ch.id }, S.vt);
+      if (S.eng._state.channels.has(pid)) {
+        S.eng.forceCancelChannel(pid, reason || 'channels-cancelled');
+      }
     }
     S.thread.channel = null; S.revives = [];
     cancelAttacks(reason || 'channels-cancelled');
@@ -793,8 +796,10 @@ function createHaunt(options = {}) {
             hostResumed = true;
           }
         } else if (S.pauseOnHostDisconnect && S.camp && !TERMINAL.includes(S.camp.phase) && !S.stopped) {
+          const wasPaused = S.hostPaused;
           S.hostPaused = true;
           hostResumed = false;
+          if (!wasPaused) cancelChannels('host-disconnected');
         }
         log('host-promoted', { previousHost: pid, newHost: S.host, reason: 'host-seat-expired' });
       } else {
@@ -802,6 +807,7 @@ function createHaunt(options = {}) {
           S.hostPaused = false;
           hostResumed = true;
         }
+        cancelChannels('host-expired');
         log('host-expired', { previousHost: pid });
       }
     }

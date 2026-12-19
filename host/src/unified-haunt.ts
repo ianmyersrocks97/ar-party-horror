@@ -194,6 +194,37 @@ export function registerUnifiedHaunt(
     ...(options.trackingImmunityDelayMs !== undefined ? { trackingImmunityDelayMs: options.trackingImmunityDelayMs } : {}),
   });
 
+  // Partial non-forbidden bindings are permitted (e.g., compact rooms with fewer detected landmarks);
+  // unknown graph nodeIds and all forbidden graph nodes (forbidden=true, enterRadiusMeters>=1.0m) are strictly enforced.
+  function validateBindingsAgainstGraph(pkg: RoomPackageV2): string | null {
+    const graph = haunt.engine.getGraph();
+    const byId = new Map(pkg.nodeBindings.map((nb) => [nb.nodeId, nb]));
+    for (const nb of pkg.nodeBindings) {
+      const gNode = graph.get(nb.nodeId);
+      if (!gNode) return `Unknown graph nodeId: ${nb.nodeId}`;
+      if (gNode.forbidden && !nb.forbidden) {
+        return `Cannot mark forbidden graph node ${nb.nodeId} as non-forbidden`;
+      }
+    }
+    for (const [nodeId, gNode] of graph.entries()) {
+      if (!gNode.forbidden) continue;
+      const nb = byId.get(nodeId);
+      if (!nb) return `Missing required forbidden graph node binding: ${nodeId}`;
+      if (!nb.forbidden) return `Cannot mark forbidden graph node ${nodeId} as non-forbidden`;
+      if (nb.enterRadiusMeters < 1.0) {
+        return `Forbidden graph node ${nodeId} enterRadiusMeters must be >= 1.0m`;
+      }
+    }
+    return null;
+  }
+
+  if (options.roomPackage) {
+    const startupGraphError = validateBindingsAgainstGraph(activePackage);
+    if (startupGraphError) {
+      throw new Error(`Invalid startup options.roomPackage: ${startupGraphError}`);
+    }
+  }
+
   let clientCounter = 0;
   let internalCmdCounter = 0;
   let lastPoseBroadcastAt = 0;
@@ -264,45 +295,40 @@ export function registerUnifiedHaunt(
     return `"rev-${pkg.mapRevision}-${hash}"`;
   }
 
-  function isAuthorizedEditor(req: Request): boolean {
-    if (options.authorizeEditor?.(req) === true) return true;
+  function extractAuthTokens(req: Request): string[] {
+    const tokens: string[] = [];
     const authHeader = req.headers.authorization;
-    const bearer = typeof authHeader === 'string' && authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
-    const hostHeader = req.headers['x-haunt-host-secret'];
-    const hostSecret = typeof hostHeader === 'string' ? hostHeader.trim() : '';
-    const adminHeader = req.headers['x-haunt-admin-token'];
-    const adminHeaderToken = typeof adminHeader === 'string' ? adminHeader.trim() : '';
-    const candidate = bearer || hostSecret || adminHeaderToken;
-    if (!candidate) return false;
-    if (secretMatches(candidate, adminToken)) return true;
-    const hostId: string | null = haunt.getHost();
-    if (hostId) {
-      const hostSession = sessions.get(hostId);
-      if (hostSession && secretMatches(candidate, hostSession.secret)) return true;
+    if (typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+      const bearer = authHeader.slice(7).trim();
+      if (bearer) tokens.push(bearer);
     }
-    return false;
+    const hostHeader = req.headers['x-haunt-host-secret'];
+    if (typeof hostHeader === 'string' && hostHeader.trim()) {
+      tokens.push(hostHeader.trim());
+    }
+    const adminHeader = req.headers['x-haunt-admin-token'];
+    if (typeof adminHeader === 'string' && adminHeader.trim()) {
+      tokens.push(adminHeader.trim());
+    }
+    return tokens;
   }
 
-  function validateBindingsAgainstGraph(pkg: RoomPackageV2): string | null {
-    const graph = haunt.engine.getGraph();
-    const byId = new Map(pkg.nodeBindings.map((nb) => [nb.nodeId, nb]));
-    for (const nb of pkg.nodeBindings) {
-      const gNode = graph.get(nb.nodeId);
-      if (!gNode) return `Unknown graph nodeId: ${nb.nodeId}`;
-      if (gNode.forbidden && !nb.forbidden) {
-        return `Cannot mark forbidden graph node ${nb.nodeId} as non-forbidden`;
-      }
-    }
-    for (const [nodeId, gNode] of graph.entries()) {
-      if (!gNode.forbidden) continue;
-      const nb = byId.get(nodeId);
-      if (!nb) return `Missing required forbidden graph node binding: ${nodeId}`;
-      if (!nb.forbidden) return `Cannot mark forbidden graph node ${nodeId} as non-forbidden`;
-      if (nb.enterRadiusMeters < 1.0) {
-        return `Forbidden graph node ${nodeId} enterRadiusMeters must be >= 1.0m`;
-      }
-    }
-    return null;
+  function isActiveHostSecret(req: Request): boolean {
+    const tokens = extractAuthTokens(req);
+    if (!tokens.length) return false;
+    const hostId: string | null = haunt.getHost();
+    if (!hostId) return false;
+    const hostSession = sessions.get(hostId);
+    if (!hostSession) return false;
+    return tokens.some((candidate) => secretMatches(candidate, hostSession.secret));
+  }
+
+  function isAuthorizedEditor(req: Request): boolean {
+    if (options.authorizeEditor?.(req) === true) return true;
+    const tokens = extractAuthTokens(req);
+    if (!tokens.length) return false;
+    if (tokens.some((candidate) => secretMatches(candidate, adminToken))) return true;
+    return isActiveHostSecret(req);
   }
 
   function pruneExpiredSessions(t: number = now()): void {
@@ -333,15 +359,17 @@ export function registerUnifiedHaunt(
     const t = now();
     const res = haunt.forceAllStop(by, t);
     const stopGeneration = haunt.engine._state.stopGeneration;
-    io.emit('unifiedAllStop', {
-      triggeredBy: by,
-      reason,
-      stopGeneration,
-      timestamp: t,
-    });
-    broadcastSnapshots(true);
-    if (opts.propagate !== false && options.onAllStop) {
-      options.onAllStop({ triggeredBy: by, reason, stopGeneration, timestamp: t });
+    if (!res?.alreadyStopped) {
+      io.emit('unifiedAllStop', {
+        triggeredBy: by,
+        reason,
+        stopGeneration,
+        timestamp: t,
+      });
+      broadcastSnapshots(true);
+      if (opts.propagate !== false && options.onAllStop) {
+        options.onAllStop({ triggeredBy: by, reason, stopGeneration, timestamp: t });
+      }
     }
     return { ok: Boolean(res?.ok), stopGeneration };
   }
@@ -472,6 +500,117 @@ export function registerUnifiedHaunt(
     io.emit('roomPackageUpdated', announcement);
     res.setHeader('ETag', packageEtag(activePackage));
     res.json(activePackage);
+  });
+
+  app.get('/api/unified/status', (req: Request, res: Response) => {
+    if (!isAuthorizedEditor(req)) {
+      res.status(401).json({ error: 'Unauthorized: host secret or controller token required' });
+      return;
+    }
+    const t = now();
+    const hostId: string | null = haunt.getHost();
+    const refSnap = hostId ? haunt.getSnapshot(hostId) : null;
+    const players = Array.isArray(refSnap?.players)
+      ? refSnap.players.map((p: any) => ({
+          id: p.id,
+          name: p.name,
+          connected: Boolean(p.connected),
+          downed: Boolean(p.downed),
+          nodeId: p.nodeId ?? null,
+          trackingState: p.trackingState ?? 'tracking',
+          trackingImmune: Boolean(p.trackingImmune),
+        }))
+      : [];
+    res.json({
+      roomId: activePackage.roomId,
+      frameId: activePackage.frameId,
+      mapRevision: activePackage.mapRevision,
+      phase: haunt.getPhase(),
+      hostId,
+      hostPaused: Boolean(haunt.isHostPaused()),
+      stopped: haunt.getPhase() === 'STOPPED',
+      stopGeneration: haunt.engine._state.stopGeneration,
+      landmarkCount: activePackage.landmarks.length,
+      nodeBindingCount: activePackage.nodeBindings.length,
+      connectedClients: joinedClientsCount(),
+      players,
+      serverTimeMs: t,
+    });
+  });
+
+  app.post('/api/unified/all-stop', (req: Request, res: Response) => {
+    if (!isAuthorizedEditor(req)) {
+      res.status(401).json({ error: 'Unauthorized: host secret or controller token required' });
+      return;
+    }
+    const rawReason = typeof req.body?.reason === 'string' ? req.body.reason.trim().slice(0, 120) : '';
+    const reason = rawReason || 'desktop-all-stop';
+    const by = isActiveHostSecret(req) ? (haunt.getHost() || 'host') : 'desktop';
+    const result = triggerUnifiedAllStop(by, reason);
+    res.json({
+      ok: result.ok,
+      stopGeneration: result.stopGeneration,
+      phase: haunt.getPhase(),
+      hostPaused: Boolean(haunt.isHostPaused()),
+    });
+  });
+
+  app.post('/api/unified/resume', (req: Request, res: Response) => {
+    if (!isAuthorizedEditor(req)) {
+      res.status(401).json({ error: 'Unauthorized: host secret or controller token required' });
+      return;
+    }
+    // Owner decision #1: ALL-STOP resume is strictly host-only.
+    if (!isActiveHostSecret(req)) {
+      res.status(403).json({ error: 'Forbidden: host-only resume requires active host secret' });
+      return;
+    }
+    const hostId: string | null = haunt.getHost();
+    if (!hostId) {
+      res.status(409).json({ error: 'No active host to resume match' });
+      return;
+    }
+    if (!Number.isInteger(req.body?.stopGeneration) || req.body.stopGeneration < 0) {
+      res.status(400).json({ error: 'stopGeneration is required and must be a non-negative integer' });
+      return;
+    }
+    const t = now();
+    const expectedGen = haunt.engine._state.stopGeneration;
+    if (req.body.stopGeneration !== expectedGen) {
+      res.status(409).json({ error: `Stale stopGeneration; current is ${expectedGen}` });
+      return;
+    }
+    let result: any;
+    try {
+      result = haunt.dispatch(
+        hostId,
+        { type: 'resume', commandId: `http-resume-${++internalCmdCounter}`, stopGeneration: expectedGen },
+        t,
+      );
+    } catch (error: any) {
+      res.status(500).json({ error: 'Internal resume error', detail: error?.message ?? String(error) });
+      return;
+    }
+    if (!result?.ok) {
+      res.status(409).json({ error: result?.error?.message || 'Resume rejected', code: result?.error?.code });
+      return;
+    }
+    broadcastSnapshots(true);
+    const resumeEvent = {
+      resumedBy: hostId,
+      stopGeneration: haunt.engine._state.stopGeneration,
+      timestamp: t,
+    };
+    io.emit('unifiedResumed', resumeEvent);
+    if (options.onResume) {
+      options.onResume(resumeEvent);
+    }
+    res.json({
+      ok: true,
+      phase: haunt.getPhase(),
+      stopGeneration: haunt.engine._state.stopGeneration,
+      hostPaused: Boolean(haunt.isHostPaused()),
+    });
   });
 
   function joinedClientsCount(): number {

@@ -50,6 +50,7 @@ test('authenticated HTTP location journey calibrates, triggers once, persists co
    assert.equal(lastRotationDegrees,90,'sensorRotationDegreesCW must be forwarded as rotationDegrees');
    assert.equal(located.data.localized,i===2,'Needs real AR baseline observations before room alignment');
    if(i===2){
+    assert.equal(located.data.frameConvention,'opencv-rh-y-down','localize response must declare frameConvention explicitly');
     assert.deepEqual(located.data.worldFromAr,located.data.roomFromAr,'worldFromAr stays in OpenCV frame for roomMarkers');
     assert.equal(located.data.worldFromAr[7],8,'worldFromAr Y translation is not flipped');
     assert.equal(located.data.unityWorldFromAr[7],-8,'unityWorldFromAr carries Unity LH Y-flipped transform');

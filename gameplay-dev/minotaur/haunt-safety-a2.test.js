@@ -160,3 +160,63 @@ test('host seat expiry with only disconnected players keeps match paused until p
     g2.h.advanceTo(g2.now);
   });
 });
+
+test('host seat expiry into disconnected-host pause cancels active channels with engine bookkeeping and avoids duplicate pause logs', () => {
+  const g = startR1({ pauseOnHostDisconnect: true });
+  assert.equal(g.h.getSnapshot('p2').haunt.phase, 'R1');
+  // Disconnect guests first, then host (host disconnect sets hostPaused + cancels channels once)
+  g.h.setConnected('p2', false, g.getNow());
+  g.h.setConnected('p3', false, g.getNow());
+  g.h.setConnected('p1', false, g.getNow());
+  const logsBeforeExpire = g.h.getLog().filter((e) => e.type === 'channels-cancelled').length;
+  assert.equal(logsBeforeExpire, 1);
+
+  // If hostPaused was already true, expiring host into disconnected fallback must not emit a duplicate channels-cancelled log
+  const exp = g.h.expireSeat('p1', g.getNow());
+  assert.equal(exp.ok, true);
+  assert.equal(exp.promotedHost, 'p2');
+  assert.equal(g.h.isHostPaused(), true);
+  assert.equal(g.h.getLog().filter((e) => e.type === 'channels-cancelled').length, 1);
+
+  // Verify forceCancelChannel emits channel-cancelled engine event when expiring last player with an orphaned channel
+  const g2 = startR1({ pauseOnHostDisconnect: true });
+  g2.h.setConnected('p2', false, g2.getNow());
+  g2.h.setConnected('p3', false, g2.getNow());
+  g2.h.setConnected('p1', false, g2.getNow());
+  g2.h.expireSeat('p2', g2.getNow());
+  g2.h.expireSeat('p3', g2.getNow());
+  g2.h.engine._state.channels.set('p1', {
+    id: 'ch-orphan-1',
+    type: 'deliver',
+    playerId: 'p1',
+    offeringId: 'off-01',
+    nodeId: 'tribute-door',
+    stopGeneration: g2.h.engine._state.stopGeneration,
+    validWitnessIds: [],
+    startedAt: g2.h.getNow(),
+    endsAt: g2.h.getNow() + 3000,
+    leaseExpiresAt: g2.h.getNow() + 1500,
+  });
+  g2.h.engine._state.channels.set('ghost', {
+    id: 'ch-orphan-2',
+    type: 'deliver',
+    playerId: 'ghost',
+    offeringId: 'off-02',
+    nodeId: 'tribute-door',
+    stopGeneration: g2.h.engine._state.stopGeneration,
+    validWitnessIds: [],
+    startedAt: g2.h.getNow(),
+    endsAt: g2.h.getNow() + 3000,
+    leaseExpiresAt: g2.h.getNow() + 1500,
+  });
+  g2.h.expireSeat('p1', g2.getNow());
+  assert.equal(g2.h.engine._state.channels.size, 0);
+  assert.ok(
+    g2.h.engine.getEvents().some((e) => e.type === 'channel-cancelled' && e.playerId === 'ghost' && e.reason === 'host-expired'),
+    'forceCancelChannel must emit engine channel-cancelled event for orphaned channels',
+  );
+  assert.ok(
+    g2.h.getLog().some((e) => e.type === 'channels-cancelled' && e.reason === 'host-expired'),
+    'expireSeat must log channels-cancelled with host-expired reason',
+  );
+});

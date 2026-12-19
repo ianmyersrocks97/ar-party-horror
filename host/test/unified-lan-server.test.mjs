@@ -602,3 +602,196 @@ test('Track A review P1-1/P1-2/P1-5/P2 regressions: downed ALL-STOP, forceAllSto
 
   await guestRejoin.close();
 });
+
+test('startup options.roomPackage validates forbidden graph bindings and desktop /api/unified status/all-stop/resume enforce auth', async (t) => {
+  // 1. Startup options.roomPackage must reject missing, shrunk, or unknown bindings
+  const baselineSrv = createUnifiedLanServer({ port: 0, tickMs: 50 });
+  await baselineSrv.whenReady;
+  const basePkg = baselineSrv.unified.getRoomPackage();
+  await baselineSrv.close();
+
+  const missingForbidden = {
+    ...basePkg,
+    nodeBindings: basePkg.nodeBindings.filter((nb) => nb.nodeId !== 'cellar-mouth'),
+  };
+  assert.throws(
+    () => createUnifiedLanServer({ port: 0, roomPackage: missingForbidden }),
+    /Invalid startup options\.roomPackage: Missing required forbidden graph node binding: cellar-mouth/,
+  );
+
+  const shrunkForbidden = {
+    ...basePkg,
+    nodeBindings: basePkg.nodeBindings.map((nb) =>
+      nb.nodeId === 'stairwell' ? { ...nb, enterRadiusMeters: 0.5 } : nb,
+    ),
+  };
+  assert.throws(
+    () => createUnifiedLanServer({ port: 0, roomPackage: shrunkForbidden }),
+    /Invalid startup options\.roomPackage: Forbidden graph node stairwell enterRadiusMeters must be >= 1\.0m/,
+  );
+
+  const unknownNode = {
+    ...basePkg,
+    nodeBindings: [
+      ...basePkg.nodeBindings,
+      { ...basePkg.nodeBindings[0], nodeId: 'nonexistent-room-node', forbidden: false },
+    ],
+  };
+  assert.throws(
+    () => createUnifiedLanServer({ port: 0, roomPackage: unknownNode }),
+    /Invalid startup options\.roomPackage: Unknown graph nodeId: nonexistent-room-node/,
+  );
+
+  // 2. Desktop /api/unified/status, /all-stop, /resume auth, idempotence & host-only resume
+  const stopped = [];
+  const resumed = [];
+  const srv = createUnifiedLanServer({
+    port: 0,
+    tickMs: 50,
+    onAllStop: (e) => stopped.push(e),
+    onResume: (e) => resumed.push(e),
+  });
+  t.after(() => srv.close());
+  const { port } = await srv.whenReady;
+
+  const host = new SocketIoTestClient(port, 'host');
+  const guest = new SocketIoTestClient(port, 'guest');
+  await Promise.all([host.connect(), guest.connect()]);
+  host.sendFrame({ type: 'join', name: 'Host' });
+  const hJoin = await host.waitFrame((m) => m.type === 'joined', 'host join');
+  guest.sendFrame({ type: 'join', name: 'Guest' });
+  const gJoin = await guest.waitFrame((m) => m.type === 'joined', 'guest join');
+  host.sendFrame({ type: 'begin', commandId: 'b1', stopGeneration: 0 });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'PREP', 'PREP');
+
+  // Unauthenticated and guest-secret status rejected
+  assert.equal((await fetch(`http://127.0.0.1:${port}/api/unified/status`)).status, 401);
+  assert.equal(
+    (await fetch(`http://127.0.0.1:${port}/api/unified/status`, {
+      headers: { 'X-Haunt-Host-Secret': gJoin.secret },
+    })).status,
+    401,
+  );
+
+  // Admin token retrieves safe status with zero secret leaks
+  const statusRes = await fetch(`http://127.0.0.1:${port}/api/unified/status`, {
+    headers: { Authorization: `Bearer ${srv.unified.adminToken}` },
+  });
+  assert.equal(statusRes.status, 200);
+  const statusJson = await statusRes.json();
+  assert.equal(statusJson.roomId, 'minotaur-room-a');
+  assert.equal(statusJson.phase, 'PREP');
+  assert.equal(statusJson.hostId, hJoin.playerId);
+  assert.equal(statusJson.connectedClients, 2);
+  assert.equal(statusJson.players.length, 2);
+  assert.equal(JSON.stringify(statusJson).includes(hJoin.secret), false);
+  assert.equal(JSON.stringify(statusJson).includes(srv.unified.adminToken), false);
+
+  // Resume when not stopped returns 409 NOT_STOPPED
+  const notStoppedResume = await fetch(`http://127.0.0.1:${port}/api/unified/resume`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Haunt-Host-Secret': hJoin.secret },
+    body: JSON.stringify({ stopGeneration: 0 }),
+  });
+  assert.equal(notStoppedResume.status, 409);
+
+  // Desktop admin can trigger ALL-STOP; repeated calls do not re-propagate onAllStop (P2-5)
+  const stopRes = await fetch(`http://127.0.0.1:${port}/api/unified/all-stop`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}` },
+    body: JSON.stringify({ reason: 'desktop-operator-stop' }),
+  });
+  assert.equal(stopRes.status, 200);
+  const stopJson = await stopRes.json();
+  assert.equal(stopJson.ok, true);
+  assert.equal(stopJson.phase, 'STOPPED');
+  await guest.waitEvent('unifiedAllStop');
+  assert.equal(stopped.length, 1);
+
+  const dupStopRes = await fetch(`http://127.0.0.1:${port}/api/unified/all-stop`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}` },
+    body: JSON.stringify({ reason: 'retry' }),
+  });
+  assert.equal(dupStopRes.status, 200);
+  assert.equal(stopped.length, 1, 'repeated all-stop must not re-propagate');
+
+  // Guest secret rejected with 401; Admin token (non-host) rejected with 403 (host-only resume policy)
+  assert.equal(
+    (await fetch(`http://127.0.0.1:${port}/api/unified/resume`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Haunt-Host-Secret': gJoin.secret },
+      body: JSON.stringify({ stopGeneration: stopJson.stopGeneration }),
+    })).status,
+    401,
+  );
+  const adminResume = await fetch(`http://127.0.0.1:${port}/api/unified/resume`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}` },
+    body: JSON.stringify({ stopGeneration: stopJson.stopGeneration }),
+  });
+  assert.equal(adminResume.status, 403);
+
+  // Missing or non-integer stopGeneration rejected with 400 (P2-2)
+  assert.equal(
+    (await fetch(`http://127.0.0.1:${port}/api/unified/resume`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Haunt-Host-Secret': hJoin.secret },
+      body: JSON.stringify({}),
+    })).status,
+    400,
+  );
+  assert.equal(
+    (await fetch(`http://127.0.0.1:${port}/api/unified/resume`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Haunt-Host-Secret': hJoin.secret },
+      body: JSON.stringify({ stopGeneration: '1' }),
+    })).status,
+    400,
+  );
+
+  // Stale stopGeneration rejected with 409 even for active host
+  const staleResume = await fetch(`http://127.0.0.1:${port}/api/unified/resume`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Haunt-Host-Secret': hJoin.secret },
+    body: JSON.stringify({ stopGeneration: 0 }),
+  });
+  assert.equal(staleResume.status, 409);
+
+  // Active host secret resumes cleanly (even when combined with Bearer admin header) and emits unifiedResumed (P2-1)
+  const resumedEventPromise = guest.waitEvent('unifiedResumed');
+  const hostResume = await fetch(`http://127.0.0.1:${port}/api/unified/resume`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${srv.unified.adminToken}`,
+      'X-Haunt-Host-Secret': hJoin.secret,
+    },
+    body: JSON.stringify({ stopGeneration: stopJson.stopGeneration }),
+  });
+  assert.equal(hostResume.status, 200);
+  const resumeJson = await hostResume.json();
+  assert.equal(resumeJson.ok, true);
+  assert.equal(resumeJson.phase, 'PREP');
+  assert.equal(resumed.length, 1);
+  const resumedEv = await resumedEventPromise;
+  assert.equal(resumedEv.resumedBy, hJoin.playerId);
+
+  // Disconnected host cannot resume over HTTP (409 NOT_CONNECTED)
+  await fetch(`http://127.0.0.1:${port}/api/unified/all-stop`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}` },
+    body: JSON.stringify({ reason: 'stop-before-host-drop' }),
+  });
+  const stopGen2 = srv.unified.haunt.engine._state.stopGeneration;
+  await host.close();
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.players.find((p) => p.id === hJoin.playerId)?.connected === false, 'host disconnected');
+  const disconnectedResume = await fetch(`http://127.0.0.1:${port}/api/unified/resume`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Haunt-Host-Secret': hJoin.secret },
+    body: JSON.stringify({ stopGeneration: stopGen2 }),
+  });
+  assert.equal(disconnectedResume.status, 409);
+
+  await guest.close();
+});

@@ -86,6 +86,14 @@ test('OpenCV<->Unity and Room RH<->Unity LH conversions maintain det=+1 and <1mm
         assert.ok(Math.abs(uFromCv[i] - uThenRot[i]) < 1e-12);
       }
 
+      // 90 deg CW matches reconstruction/localize_room.py _rotation_matrix_for_degrees exactly
+      if (rotDeg === 90) {
+        const id90Cv = rotateCameraPose([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1], 90, 'opencv');
+        assert.deepEqual(id90Cv, [0,-1,0,0, 1,0,0,0, 0,0,1,0, 0,0,0,1]);
+        const id90Unity = rotateCameraPose([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1], 90, 'unity');
+        assert.deepEqual(id90Unity, [0,1,0,0, -1,0,0,0, 0,0,1,0, 0,0,0,1]);
+      }
+
       // Canonical Room RH (+Y up, -Z fwd) <-> Unity Room LH (+Y up, +Z fwd)
       const unityRoom = roomCvCameraToUnityRoom(cvRot);
       assertSO3(unityRoom, `roomCvCameraToUnityRoom-${rotDeg}`);

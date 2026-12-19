@@ -857,11 +857,16 @@ function createEngine(options = {}) {
     return doAllStop({ id: String(byId || 'server') });
   }
 
+  function forceCancelChannel(playerId, reason) {
+    return cancelChannelFor(playerId, reason || 'force-cancelled');
+  }
+
   return {
     addPlayer,
     setConnected,
     dispatch,
     forceAllStop,
+    forceCancelChannel,
     advanceTo: tick,
     getSnapshot: buildSnapshot,
     getEvents: (sinceSeq) => events.filter((e) => e.seq > (intOr(sinceSeq, -1) + 1)),
