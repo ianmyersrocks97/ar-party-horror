@@ -1217,7 +1217,7 @@ test('3-haunt LOBBY switcher to Queen H3-01, Queen telemetry progression, 2D SVG
     frameId: 'room-rh-yup-meters',
     mapRevision: 2,
     hauntType: 'minotaur',
-    // Omit availableHaunts initially to verify fallback defaults to all 8 haunts
+    // Omit availableHaunts initially to verify fallback defaults to all 10 haunts
     scenarioId: 'minotaur',
     phase: 'LOBBY',
     round: null,
@@ -1302,8 +1302,8 @@ test('3-haunt LOBBY switcher to Queen H3-01, Queen telemetry progression, 2D SVG
 
   assert.ok(hauntSelect && switchBtn && svg && legend);
 
-  // Fallback availableHaunts includes all 8 haunts; Queen telemetry & seals hidden in Minotaur mode.
-  assert.deepEqual(hauntSelect.children.map((o) => o.value), ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf']);
+  // Fallback availableHaunts includes all 10 haunts; Queen telemetry & seals hidden in Minotaur mode.
+  assert.deepEqual(hauntSelect.children.map((o) => o.value), ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy']);
   assert.equal(container.findByAttr('data-role', 'queen-telemetry'), null);
   assert.equal(svg.findAllByAttr('data-role', 'seal-marker').length, 0);
   assert.equal(playersBox.findAllByAttr('data-role', 'webbed-badge').length, 0);
@@ -1501,7 +1501,7 @@ test('4-haunt LOBBY switcher to Talos H10-01, Talos telemetry progression, 2D SV
     frameId: 'room-rh-yup-meters',
     mapRevision: 2,
     hauntType: 'minotaur',
-    // Omit availableHaunts initially to verify fallback defaults to all 8 haunts
+    // Omit availableHaunts initially to verify fallback defaults to all 10 haunts
     scenarioId: 'minotaur',
     phase: 'LOBBY',
     round: null,
@@ -1591,8 +1591,8 @@ test('4-haunt LOBBY switcher to Talos H10-01, Talos telemetry progression, 2D SV
 
   assert.ok(hauntSelect && switchBtn && svg && legend);
 
-  // Fallback availableHaunts includes all 8 haunts; Talos telemetry & markers hidden in Minotaur mode.
-  assert.deepEqual(hauntSelect.children.map((o) => o.value), ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf']);
+  // Fallback availableHaunts includes all 10 haunts; Talos telemetry & markers hidden in Minotaur mode.
+  assert.deepEqual(hauntSelect.children.map((o) => o.value), ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy']);
   assert.equal(container.findByAttr('data-role', 'talos-telemetry'), null);
   assert.equal(svg.findAllByAttr('data-role', 'defuse-marker').length, 0);
   assert.equal(svg.findAllByAttr('data-role', 'ankle-marker').length, 0);
@@ -2385,7 +2385,7 @@ test('8-haunt LOBBY switcher to Humming Clown H0-03, Clown telemetry, "C" glyph,
     frameId: 'room-rh-yup-meters',
     mapRevision: 2,
     hauntType: 'minotaur',
-    // Omit availableHaunts initially to verify default fallback includes all 8 haunts
+    // Omit availableHaunts initially to verify default fallback includes all 10 haunts
     scenarioId: 'minotaur',
     phase: 'LOBBY',
     round: null,
@@ -2468,14 +2468,14 @@ test('8-haunt LOBBY switcher to Humming Clown H0-03, Clown telemetry, "C" glyph,
   const svg = container.findByAttr('data-role', 'unified-map-svg');
   const legend = container.findByAttr('data-role', 'unified-map-legend');
 
-  // Verify default 8-haunt fallback options and labels
+  // Verify default 10-haunt fallback options and labels
   assert.deepEqual(
     hauntSelect.children.map((o) => o.value),
-    ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf'],
+    ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy'],
   );
   assert.deepEqual(
     hauntSelect.children.map((o) => o.textContent),
-    ['Minotaur', 'Dracula', 'Queen', 'Talos', 'Golem', 'Drowned', 'Clown', 'Werewolf'],
+    ['Minotaur', 'Dracula', 'Queen', 'Talos', 'Golem', 'Drowned', 'Clown', 'Werewolf', 'Cerberus', 'Fairy Queen'],
   );
   assert.equal(container.findByAttr('data-role', 'clown-telemetry'), null);
 
@@ -2879,6 +2879,588 @@ test('Werewolf H6-03 telemetry, "W" glyph, werewolf-restraint SVG ring, Stun/Cal
   const allSummaryText = summary.allText();
   assert.ok(allSummaryText.includes(xssHoldA));
   assert.ok(allSummaryText.includes(xssHoldB));
+  assert.ok(allSummaryText.includes(xssOutcome));
+  const descendants = container.allDescendants();
+  assert.equal(descendants.filter((el) => el.tagName === 'IMG').length, 0);
+  assert.equal(descendants.filter((el) => el.tagName === 'SCRIPT').length, 0);
+  assert.equal(descendants.filter((el) => el.tagName === 'IFRAME').length, 0);
+
+  panel.dispose();
+});
+
+test('10-haunt LOBBY switcher to Cerberus H5-03, Cerberus telemetry, "H" glyph, cerberus-gate & cerberus-mirror SVG rings, Mark Tags, Gate/Banish states, non-Talos classification, hidden tributes & XSS safety', async () => {
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const doc = createFakeDoc({ svgNs: true });
+  const container = new FakeElement('div');
+  const switchRequests = [];
+
+  const pkg = {
+    roomId: 'cerberus-room-a',
+    frameId: 'room-rh-yup-meters',
+    mapRevision: 2,
+    landmarks: [{ id: 'lm-gate', kind: 'door', label: 'Underworld Gate', position: [2.4, 0, 1.4] }],
+    nodeBindings: [
+      { nodeId: 'hall', position: [0, 0, 0], enterRadiusMeters: 0.75, forbidden: false },
+      { nodeId: 'spine', position: [-2.0, 0, -1.5], enterRadiusMeters: 0.75, forbidden: false },
+      { nodeId: 'tribute-door', position: [2.4, 0, 1.4], enterRadiusMeters: 0.75, forbidden: false },
+    ],
+  };
+
+  const currentStatus = {
+    roomId: 'cerberus-room-a',
+    frameId: 'room-rh-yup-meters',
+    mapRevision: 2,
+    hauntType: 'minotaur',
+    // Omit availableHaunts initially to verify default 10-haunt fallback
+    scenarioId: 'minotaur',
+    phase: 'LOBBY',
+    round: null,
+    tributes: { delivered: 0, target: 10, remaining: 10 },
+    cerberus: null,
+    boss: null,
+    hostPaused: false,
+    stopped: false,
+    stopGeneration: 0,
+    landmarkCount: 1,
+    nodeBindingCount: 3,
+    connectedClients: 2,
+    players: [
+      { id: 'p1', name: 'Bearer', nodeId: 'tribute-door', connected: true, downed: false, trackingState: 'tracking', trackingImmune: false },
+      { id: 'p2', name: 'Witness', nodeId: 'spine', connected: true, downed: false, trackingState: 'tracking', trackingImmune: false },
+    ],
+    creature: { nodeId: 'hall', state: 'Guard' },
+    creatures: [],
+    attacks: [],
+  };
+
+  const fetchImpl = async (url, init = {}) => {
+    if (url === '/api/unified/status') return fakeRes(200, JSON.parse(JSON.stringify(currentStatus)));
+    if (url === '/api/rooms/cerberus-room-a/package') return fakeRes(200, pkg, { ETag: '"rev-2-cerb"' });
+    if (url === '/api/unified/switch-haunt') {
+      const parsedBody = init.body ? JSON.parse(init.body) : null;
+      switchRequests.push({ method: init.method || 'GET', headers: init.headers || {}, body: parsedBody });
+      currentStatus.hauntType = parsedBody.hauntType;
+      currentStatus.availableHaunts = ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy'];
+      if (parsedBody.hauntType === 'cerberus') {
+        currentStatus.scenarioId = 'H5-03.cerberus-gate';
+        currentStatus.tributes = null;
+        // Include boss compatibility alias too to prove Cerberus is NEVER misclassified as Talos!
+        currentStatus.boss = {
+          hp: 180,
+          maxHp: 200,
+          suppressed: false,
+          suppressedRemainingMs: 0,
+          tributeNodeId: 'tribute-door',
+          mirrorNodeId: 'spine',
+          outcome: null,
+        };
+        currentStatus.cerberus = {
+          hp: 180,
+          maxHp: 200,
+          suppressed: false,
+          suppressedRemainingMs: 0,
+          suppressionWindowDamage: 20,
+          suppressionThreshold: 50,
+          tributesDelivered: 1,
+          tributesRequired: 3,
+          markTags: 1,
+          maxMarkTags: 3,
+          trueNameSpoken: false,
+          gateReady: false,
+          allLivingAtGate: false,
+          mirrorAvailable: false,
+          tributeNodeId: 'tribute-door',
+          mirrorNodeId: 'spine',
+          outcome: null,
+        };
+        currentStatus.creature = { nodeId: 'hall', state: 'Prowl' };
+        currentStatus.creatures = [{ id: 'pup-1', nodeId: 'spine', alive: true }];
+        currentStatus.attacks = [{ id: 'cerb-atk-1', kind: 'cerberus', targetId: 'p1', hitInMs: 900 }];
+      }
+      return fakeRes(200, {
+        ok: true,
+        hauntType: currentStatus.hauntType,
+        scenarioId: currentStatus.scenarioId,
+        phase: currentStatus.phase,
+        stopGeneration: currentStatus.stopGeneration,
+      });
+    }
+    return fakeRes(404, { error: 'not found' });
+  };
+
+  const panel = mountUnifiedPanel(container, { getToken: () => 'ctrl-tok-cerb', fetchImpl, pollMs: 60000, doc });
+  await panel.refresh();
+
+  const summary = container.findByDataset('unifiedSummary');
+  const secret = container.findByDataset('unifiedHostSecret');
+  const hauntSelect = container.findByAttr('data-role', 'haunt-select');
+  const switchBtn = container.findByAttr('data-role', 'btn-switch-haunt');
+  const svg = container.findByAttr('data-role', 'unified-map-svg');
+  const legend = container.findByAttr('data-role', 'unified-map-legend');
+
+  // Verify default 10-haunt fallback options and labels
+  assert.deepEqual(
+    hauntSelect.children.map((o) => o.value),
+    ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy'],
+  );
+  assert.deepEqual(
+    hauntSelect.children.map((o) => o.textContent),
+    ['Minotaur', 'Dracula', 'Queen', 'Talos', 'Golem', 'Drowned', 'Clown', 'Werewolf', 'Cerberus', 'Fairy Queen'],
+  );
+  assert.equal(container.findByAttr('data-role', 'cerberus-telemetry'), null);
+
+  // Switch to Cerberus in LOBBY
+  hauntSelect.value = 'cerberus';
+  secret.value = 'cerb-host-secret';
+  await switchBtn.onclick();
+  assert.equal(secret.value, '', 'host secret cleared after switch');
+  assert.deepEqual(switchRequests.at(-1).body, { hauntType: 'cerberus' });
+  assert.equal(switchRequests.at(-1).headers['X-Haunt-Host-Secret'], 'cerb-host-secret');
+  assert.match(summary.allText(), /Haunt: cerberus \(H5-03\.cerberus-gate\)/);
+
+  // Tributes hidden (Minotaur tributes line), Talos telemetry/markers NEVER rendered for Cerberus
+  assert.equal(
+    summary.children.some((el) => el.textContent.startsWith('Tributes:')),
+    false,
+    'tributes === null must hide the Minotaur tributes line',
+  );
+  assert.equal(container.findByAttr('data-role', 'talos-telemetry'), null, 'Cerberus must not be misclassified as Talos');
+  assert.equal(svg.findAllByAttr('data-role', 'defuse-marker').length, 0);
+  assert.equal(svg.findAllByAttr('data-role', 'ankle-marker').length, 0);
+
+  // Stage 1: Active, Locked Gate & Mirror, 1/3 Obol Tributes, 1/3 Mark Tags
+  let cerbTel = container.findByAttr('data-role', 'cerberus-telemetry');
+  assert.ok(cerbTel, 'cerberus-telemetry row rendered');
+  assert.match(cerbTel.allText(), /Cerberus HP: 180\/200/);
+  assert.match(cerbTel.allText(), /ACTIVE/);
+  assert.match(cerbTel.allText(), /Obol Tributes: 1\/3/);
+  assert.match(cerbTel.allText(), /Gate \(@tribute-door\): LOCKED/);
+  assert.equal(container.findByAttr('data-role', 'cerberus-marks-badge').textContent, 'Mark Tags: 1/3');
+  assert.equal(container.findByAttr('data-role', 'cerberus-truename-badge').textContent, 'AWAITING TRUE NAME');
+  assert.equal(container.findByAttr('data-role', 'cerberus-mirror-badge').textContent, 'Mirror (@spine): MIRROR LOCKED');
+
+  // SVG: "H" glyph with data-boss="cerberus", CERBERUS label, cerberus-gate & cerberus-mirror rings, charge lane
+  const bossGlyph = svg.findByAttr('data-role', 'boss-glyph');
+  assert.equal(bossGlyph.textContent, 'H');
+  assert.equal(bossGlyph.getAttribute('data-boss'), 'cerberus');
+  assert.equal(svg.findByAttr('data-role', 'minotaur-label').textContent, 'CERBERUS (Prowl)');
+
+  let gateRing = svg.findByAttr('data-overlay', 'cerberus-gate');
+  let mirrorRing = svg.findByAttr('data-overlay', 'cerberus-mirror');
+  assert.ok(gateRing && mirrorRing, 'cerberus-gate and cerberus-mirror SVG rings rendered');
+  assert.equal(gateRing.getAttribute('data-node-id'), 'tribute-door');
+  assert.equal(gateRing.getAttribute('data-gate-state'), 'locked');
+  assert.ok(gateRing.getAttribute('stroke-dasharray'), 'locked gate ring is dashed');
+  assert.equal(mirrorRing.getAttribute('data-node-id'), 'spine');
+  assert.equal(mirrorRing.getAttribute('data-mirror-state'), 'locked');
+  assert.ok(mirrorRing.getAttribute('stroke-dasharray'), 'locked mirror ring is dashed');
+
+  const chargeLanes = svg.findAllByAttr('data-role', 'charge-lane');
+  assert.equal(chargeLanes.length, 1);
+  assert.equal(chargeLanes[0].getAttribute('data-source-node'), 'hall');
+  assert.equal(chargeLanes[0].getAttribute('data-target-node'), 'tribute-door');
+  assert.match(legend.allText(), /Cerberus \(H\)/);
+  assert.match(legend.allText(), /Obol Tributes: 1\/3/);
+  assert.match(legend.allText(), /Mark Tags: 1\/3/);
+
+  // Stage 2: R3 Suppressed + True Name Spoken + Mirror READY + 3/3 Tributes (GATHER AT GATE)
+  currentStatus.phase = 'R3';
+  currentStatus.round = 3;
+  currentStatus.cerberus = {
+    ...currentStatus.cerberus,
+    hp: 95,
+    suppressed: true,
+    suppressedRemainingMs: 5400,
+    tributesDelivered: 3,
+    markTags: 2,
+    trueNameSpoken: true,
+    gateReady: true,
+    allLivingAtGate: false,
+    mirrorAvailable: true,
+  };
+  await panel.refresh();
+  assert.equal(hauntSelect.disabled, true, 'haunt select disabled outside LOBBY');
+  assert.equal(switchBtn.disabled, true, 'switch button disabled outside LOBBY');
+
+  cerbTel = container.findByAttr('data-role', 'cerberus-telemetry');
+  assert.match(cerbTel.allText(), /Cerberus HP: 95\/200/);
+  assert.match(cerbTel.allText(), /SUPPRESSED \(6s\)/);
+  assert.match(cerbTel.allText(), /Obol Tributes: 3\/3/);
+  assert.match(cerbTel.allText(), /GATHER AT GATE/);
+  assert.equal(container.findByAttr('data-role', 'cerberus-marks-badge').textContent, 'Mark Tags: 2/3');
+  assert.equal(container.findByAttr('data-role', 'cerberus-truename-badge').textContent, 'TRUE NAME SPOKEN');
+  assert.equal(container.findByAttr('data-role', 'cerberus-mirror-badge').textContent, 'Mirror (@spine): MIRROR READY');
+
+  gateRing = svg.findByAttr('data-overlay', 'cerberus-gate');
+  mirrorRing = svg.findByAttr('data-overlay', 'cerberus-mirror');
+  assert.equal(gateRing.getAttribute('data-gate-state'), 'gather');
+  assert.equal(gateRing.getAttribute('stroke'), '#06b6d4');
+  assert.equal(mirrorRing.getAttribute('data-mirror-state'), 'ready');
+  assert.equal(mirrorRing.getAttribute('stroke'), '#10b981');
+  assert.equal(mirrorRing.getAttribute('class'), 'ub-pulse');
+
+  // Stage 3: All living at gate -> GATE READY (emerald pulsing)
+  currentStatus.cerberus = {
+    ...currentStatus.cerberus,
+    allLivingAtGate: true,
+  };
+  await panel.refresh();
+  assert.match(container.findByAttr('data-role', 'cerberus-telemetry').allText(), /GATE READY/);
+  gateRing = svg.findByAttr('data-overlay', 'cerberus-gate');
+  assert.equal(gateRing.getAttribute('data-gate-state'), 'ready');
+  assert.equal(gateRing.getAttribute('stroke'), '#10b981');
+  assert.equal(gateRing.getAttribute('class'), 'ub-pulse');
+
+  // Stage 4A: CERBERUS_GATE_PASSED win (gold solid gate ring)
+  currentStatus.cerberus = {
+    ...currentStatus.cerberus,
+    suppressed: false,
+    gateReady: false,
+    mirrorAvailable: false,
+    outcome: 'CERBERUS_GATE_PASSED',
+  };
+  await panel.refresh();
+  assert.match(container.findByAttr('data-role', 'cerberus-telemetry').allText(), /PASSED/);
+  assert.match(container.findByAttr('data-role', 'cerberus-telemetry').allText(), /\[CERBERUS_GATE_PASSED\]/);
+  gateRing = svg.findByAttr('data-overlay', 'cerberus-gate');
+  assert.equal(gateRing.getAttribute('data-gate-state'), 'passed');
+  assert.equal(gateRing.getAttribute('stroke'), '#eab308');
+
+  // Stage 4B: CERBERUS_BANISHED alternate win (gold solid mirror ring)
+  currentStatus.cerberus = {
+    ...currentStatus.cerberus,
+    hp: 0,
+    outcome: 'CERBERUS_BANISHED',
+  };
+  await panel.refresh();
+  assert.match(container.findByAttr('data-role', 'cerberus-telemetry').allText(), /BANISHED/);
+  assert.match(container.findByAttr('data-role', 'cerberus-telemetry').allText(), /\[CERBERUS_BANISHED\]/);
+  mirrorRing = svg.findByAttr('data-overlay', 'cerberus-mirror');
+  assert.equal(mirrorRing.getAttribute('data-mirror-state'), 'banished');
+  assert.equal(mirrorRing.getAttribute('stroke'), '#eab308');
+
+  // Stage 4C: CERBERUS_TRIBUTE_TAKEN failure (3/3 Mark Tags, red gate ring)
+  currentStatus.cerberus = {
+    ...currentStatus.cerberus,
+    markTags: 3,
+    outcome: 'CERBERUS_TRIBUTE_TAKEN',
+  };
+  await panel.refresh();
+  assert.equal(container.findByAttr('data-role', 'cerberus-marks-badge').textContent, 'Mark Tags: 3/3');
+  assert.equal(svg.findByAttr('data-overlay', 'cerberus-gate').getAttribute('data-gate-state'), 'failed');
+
+  // Verify SVG_NS and finite numeric attrs
+  const numericAttrs = new Set(['x', 'y', 'cx', 'cy', 'r', 'x1', 'y1', 'x2', 'y2', 'width', 'height']);
+  for (const node of svg.allDescendants()) {
+    assert.equal(node.namespaceURI, SVG_NS);
+    for (const [k, v] of Object.entries(node.attributes)) {
+      if (numericAttrs.has(k)) {
+        assert.ok(Number.isFinite(Number(v)), `numeric SVG attr ${k}=${v} must be finite`);
+      }
+    }
+  }
+
+  // XSS safety on untrusted outcome, tributeNodeId, mirrorNodeId, scenarioId
+  const xssOutcome = '<script>alert("cerb-outcome")</script>';
+  const xssGateNode = '<img src=x onerror=alert("gate")>';
+  const xssMirrorNode = '<iframe src="javascript:alert(1)"></iframe>';
+  currentStatus.scenarioId = '<svg onload=alert("cerb-scen")></svg>';
+  currentStatus.cerberus = {
+    ...currentStatus.cerberus,
+    tributeNodeId: xssGateNode,
+    mirrorNodeId: xssMirrorNode,
+    outcome: xssOutcome,
+  };
+  await panel.refresh();
+  const allSummaryText = summary.allText();
+  assert.ok(allSummaryText.includes(xssOutcome));
+  assert.ok(allSummaryText.includes(xssGateNode));
+  assert.ok(allSummaryText.includes(xssMirrorNode));
+  const descendants = container.allDescendants();
+  assert.equal(descendants.filter((el) => el.tagName === 'IMG').length, 0);
+  assert.equal(descendants.filter((el) => el.tagName === 'SCRIPT').length, 0);
+  assert.equal(descendants.filter((el) => el.tagName === 'IFRAME').length, 0);
+
+  panel.dispose();
+});
+
+test('Sidhe Fairy Queen H9-02 telemetry, "F" glyph, fairy-ward & fairy-banish SVG rings, hidden vs exposed Changeling privacy, Dual-Node Ward/Banish overlap, Circle Broken failure, non-Talos classification, hidden tributes & XSS safety', async () => {
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const doc = createFakeDoc({ svgNs: true });
+  const container = new FakeElement('div');
+  const switchRequests = [];
+
+  // Static privacy check: unified-panel.mjs must NEVER reference hidden changelingId / isChangeling / traitorId
+  const panelSrc = readFileSync(panelPath, 'utf8');
+  assert.ok(!/\b(changelingId|isChangeling|traitorId)\b/.test(panelSrc), 'unified-panel.mjs must never reference hidden changelingId/isChangeling/traitorId');
+
+  const pkg = {
+    roomId: 'fairy-room-a',
+    frameId: 'room-rh-yup-meters',
+    mapRevision: 2,
+    landmarks: [{ id: 'lm-circle', kind: 'surface', label: 'Fairy Ring', position: [-2.0, 0, -1.5] }],
+    nodeBindings: [
+      { nodeId: 'hall', position: [0, 0, 0], enterRadiusMeters: 0.75, forbidden: false },
+      { nodeId: 'spine', position: [-2.0, 0, -1.5], enterRadiusMeters: 0.75, forbidden: false },
+      { nodeId: 'mouth', position: [2.4, 0, 1.4], enterRadiusMeters: 0.75, forbidden: false },
+    ],
+  };
+
+  const currentStatus = {
+    roomId: 'fairy-room-a',
+    frameId: 'room-rh-yup-meters',
+    mapRevision: 2,
+    hauntType: 'minotaur',
+    availableHaunts: ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy'],
+    scenarioId: 'minotaur',
+    phase: 'LOBBY',
+    round: null,
+    tributes: { delivered: 0, target: 10, remaining: 10 },
+    fairy: null,
+    boss: null,
+    hostPaused: false,
+    stopped: false,
+    stopGeneration: 0,
+    landmarkCount: 1,
+    nodeBindingCount: 3,
+    connectedClients: 3,
+    players: [
+      { id: 'p1', name: 'VoterA', nodeId: 'spine', connected: true, downed: false, trackingState: 'tracking', trackingImmune: false },
+      { id: 'p2', name: 'VoterB', nodeId: 'hall', connected: true, downed: false, trackingState: 'tracking', trackingImmune: false },
+      { id: 'p3', name: 'VoterC', nodeId: 'mouth', connected: true, downed: false, trackingState: 'tracking', trackingImmune: false },
+    ],
+    creature: { nodeId: 'hall', state: 'Glamour' },
+    creatures: [],
+    attacks: [],
+  };
+
+  const fetchImpl = async (url, init = {}) => {
+    if (url === '/api/unified/status') return fakeRes(200, JSON.parse(JSON.stringify(currentStatus)));
+    if (url === '/api/rooms/fairy-room-a/package') return fakeRes(200, pkg, { ETag: '"rev-2-fairy"' });
+    if (url === '/api/unified/switch-haunt') {
+      const parsedBody = init.body ? JSON.parse(init.body) : null;
+      switchRequests.push({ method: init.method || 'GET', headers: init.headers || {}, body: parsedBody });
+      currentStatus.hauntType = parsedBody.hauntType;
+      if (parsedBody.hauntType === 'fairy') {
+        currentStatus.scenarioId = 'H9-02.fairy-vote';
+        currentStatus.tributes = null;
+        // Include boss compatibility alias too to prove Fairy Queen is NEVER misclassified as Talos!
+        currentStatus.boss = {
+          hp: 200,
+          maxHp: 200,
+          wardNodeId: 'spine',
+          banishNodeId: 'mouth',
+          outcome: null,
+        };
+        currentStatus.fairy = {
+          hp: 200,
+          maxHp: 200,
+          changelingExposed: false,
+          // Even if a stale/misbehaving payload ever sent a non-null id while changelingExposed === false, UI MUST hide it!
+          exposedChangelingId: 'secret-p2-must-stay-hidden',
+          removedVoterIds: [],
+          eligibleVoterCount: 3,
+          trueNameSpoken: false,
+          wardAvailable: false,
+          banishAvailable: false,
+          wardHolderId: null,
+          banishHolderId: null,
+          dualWardBanishMs: 0,
+          banishDurationMs: 2000,
+          wardNodeId: 'spine',
+          banishNodeId: 'mouth',
+          soloMode: false,
+          decoyNodeId: null,
+          outcome: null,
+        };
+        currentStatus.creature = { nodeId: 'hall', state: 'Stalk' };
+        currentStatus.creatures = [{ id: 'wisp-1', nodeId: 'spine', alive: true }];
+        currentStatus.attacks = [{ id: 'fairy-atk-1', kind: 'fairy', targetId: 'p1', hitInMs: 850 }];
+      }
+      return fakeRes(200, {
+        ok: true,
+        hauntType: currentStatus.hauntType,
+        scenarioId: currentStatus.scenarioId,
+        phase: currentStatus.phase,
+        stopGeneration: currentStatus.stopGeneration,
+      });
+    }
+    return fakeRes(404, { error: 'not found' });
+  };
+
+  const panel = mountUnifiedPanel(container, { getToken: () => 'ctrl-tok-fairy', fetchImpl, pollMs: 60000, doc });
+  await panel.refresh();
+
+  const summary = container.findByDataset('unifiedSummary');
+  const secret = container.findByDataset('unifiedHostSecret');
+  const hauntSelect = container.findByAttr('data-role', 'haunt-select');
+  const switchBtn = container.findByAttr('data-role', 'btn-switch-haunt');
+  const svg = container.findByAttr('data-role', 'unified-map-svg');
+  const legend = container.findByAttr('data-role', 'unified-map-legend');
+
+  // Switch to Fairy Queen in LOBBY
+  hauntSelect.value = 'fairy';
+  secret.value = 'fairy-host-secret';
+  await switchBtn.onclick();
+  assert.equal(secret.value, '', 'host secret cleared after switch');
+  assert.deepEqual(switchRequests.at(-1).body, { hauntType: 'fairy' });
+  assert.equal(switchRequests.at(-1).headers['X-Haunt-Host-Secret'], 'fairy-host-secret');
+  assert.match(summary.allText(), /Haunt: fairy \(H9-02\.fairy-vote\)/);
+
+  // Tributes hidden, Talos telemetry/markers NEVER rendered for Fairy Queen
+  assert.doesNotMatch(summary.allText(), /Tributes:/, 'tributes === null must be hidden for Fairy Queen');
+  assert.equal(container.findByAttr('data-role', 'talos-telemetry'), null, 'Fairy Queen must not be misclassified as Talos');
+  assert.equal(svg.findAllByAttr('data-role', 'defuse-marker').length, 0);
+  assert.equal(svg.findAllByAttr('data-role', 'ankle-marker').length, 0);
+
+  // Stage 1: Changeling HIDDEN (strict privacy), Awaiting Name, Locked Ward & Banish
+  let fairyTel = container.findByAttr('data-role', 'fairy-telemetry');
+  assert.ok(fairyTel, 'fairy-telemetry row rendered');
+  assert.match(fairyTel.allText(), /Fairy Queen HP: 200\/200/);
+  assert.match(fairyTel.allText(), /Eligible Voters: 3/);
+  const circleBadge = container.findByAttr('data-role', 'fairy-circle-badge');
+  assert.equal(circleBadge.textContent, 'CHANGELING HIDDEN');
+  assert.equal(circleBadge.getAttribute('data-changeling-exposed'), 'false');
+  assert.ok(!summary.allText().includes('secret-p2-must-stay-hidden'), 'changeling id MUST NOT leak while changelingExposed === false');
+  assert.equal(container.findByAttr('data-role', 'fairy-truename-badge').textContent, 'AWAITING NAME');
+  assert.equal(container.findByAttr('data-role', 'fairy-holds-badge').textContent, 'Ward: — + Banish: — (0s/2s) LOCKED');
+
+  // SVG: "F" glyph with data-boss="fairy", FAIRY QUEEN label, fairy-ward & fairy-banish rings, charge lane
+  const bossGlyph = svg.findByAttr('data-role', 'boss-glyph');
+  assert.equal(bossGlyph.textContent, 'F');
+  assert.equal(bossGlyph.getAttribute('data-boss'), 'fairy');
+  assert.equal(svg.findByAttr('data-role', 'minotaur-label').textContent, 'FAIRY QUEEN (Stalk)');
+
+  let wardRing = svg.findByAttr('data-overlay', 'fairy-ward');
+  let banishRing = svg.findByAttr('data-overlay', 'fairy-banish');
+  assert.ok(wardRing && banishRing, 'fairy-ward and fairy-banish SVG rings rendered');
+  assert.equal(wardRing.getAttribute('data-node-id'), 'spine');
+  assert.equal(wardRing.getAttribute('data-ward-state'), 'locked');
+  assert.ok(wardRing.getAttribute('stroke-dasharray'), 'locked fairy ward ring is dashed');
+  assert.equal(banishRing.getAttribute('data-node-id'), 'mouth');
+  assert.equal(banishRing.getAttribute('data-banish-state'), 'locked');
+  assert.ok(banishRing.getAttribute('stroke-dasharray'), 'locked fairy banish ring is dashed');
+
+  const chargeLanes = svg.findAllByAttr('data-role', 'charge-lane');
+  assert.equal(chargeLanes.length, 1);
+  assert.equal(chargeLanes[0].getAttribute('data-source-node'), 'hall');
+  assert.equal(chargeLanes[0].getAttribute('data-target-node'), 'spine');
+  assert.match(legend.allText(), /Fairy Queen \(F\)/);
+  assert.match(legend.allText(), /Eligible Voters: 3/);
+
+  // Stage 2: R3 Changeling Exposed + True Name Spoken + Dual Ward/Banish Overlap (p1 + p3, 1.2s/2s)
+  currentStatus.phase = 'R3';
+  currentStatus.round = 3;
+  currentStatus.fairy = {
+    ...currentStatus.fairy,
+    hp: 140,
+    changelingExposed: true,
+    exposedChangelingId: 'p2',
+    trueNameSpoken: true,
+    wardAvailable: true,
+    banishAvailable: true,
+    wardHolderId: 'p1',
+    banishHolderId: 'p3',
+    dualWardBanishMs: 1200,
+    banishDurationMs: 2000,
+  };
+  await panel.refresh();
+  assert.equal(hauntSelect.disabled, true, 'haunt select disabled outside LOBBY');
+  assert.equal(switchBtn.disabled, true, 'switch button disabled outside LOBBY');
+
+  fairyTel = container.findByAttr('data-role', 'fairy-telemetry');
+  assert.match(fairyTel.allText(), /Fairy Queen HP: 140\/200/);
+  assert.equal(container.findByAttr('data-role', 'fairy-circle-badge').textContent, 'CHANGELING EXPOSED: p2');
+  assert.equal(container.findByAttr('data-role', 'fairy-circle-badge').getAttribute('data-changeling-exposed'), 'true');
+  assert.equal(container.findByAttr('data-role', 'fairy-truename-badge').textContent, 'TRUE NAME SPOKEN');
+  assert.equal(
+    container.findByAttr('data-role', 'fairy-holds-badge').textContent,
+    'Ward: p1 + Banish: p3 (1.2s/2s) READY',
+  );
+
+  wardRing = svg.findByAttr('data-overlay', 'fairy-ward');
+  banishRing = svg.findByAttr('data-overlay', 'fairy-banish');
+  assert.equal(wardRing.getAttribute('data-ward-state'), 'held');
+  assert.equal(wardRing.getAttribute('stroke'), '#10b981');
+  assert.equal(wardRing.getAttribute('class'), 'ub-pulse');
+  assert.equal(banishRing.getAttribute('data-banish-state'), 'held');
+  assert.equal(banishRing.getAttribute('stroke'), '#10b981');
+  assert.equal(banishRing.getAttribute('class'), 'ub-pulse');
+
+  // Stage 3A: FAIRY_QUEEN_BANISHED win (gold solid rings)
+  currentStatus.fairy = {
+    ...currentStatus.fairy,
+    hp: 0,
+    wardAvailable: false,
+    banishAvailable: false,
+    dualWardBanishMs: 2000,
+    outcome: 'FAIRY_QUEEN_BANISHED',
+  };
+  await panel.refresh();
+  assert.match(container.findByAttr('data-role', 'fairy-telemetry').allText(), /\[FAIRY_QUEEN_BANISHED\]/);
+  assert.equal(
+    container.findByAttr('data-role', 'fairy-holds-badge').textContent,
+    'Ward: p1 + Banish: p3 (2s/2s) BANISHED',
+  );
+  assert.equal(svg.findByAttr('data-overlay', 'fairy-ward').getAttribute('data-ward-state'), 'banished');
+  assert.equal(svg.findByAttr('data-overlay', 'fairy-ward').getAttribute('stroke'), '#eab308');
+  assert.equal(svg.findByAttr('data-overlay', 'fairy-banish').getAttribute('data-banish-state'), 'banished');
+  assert.equal(svg.findByAttr('data-overlay', 'fairy-banish').getAttribute('stroke'), '#eab308');
+
+  // Stage 3B: FAIRY_CIRCLE_BROKEN failure (red rings)
+  currentStatus.fairy = {
+    ...currentStatus.fairy,
+    changelingExposed: false,
+    exposedChangelingId: null,
+    removedVoterIds: ['p1', 'p3'],
+    eligibleVoterCount: 1,
+    wardHolderId: null,
+    banishHolderId: null,
+    dualWardBanishMs: 0,
+    outcome: 'FAIRY_CIRCLE_BROKEN',
+  };
+  await panel.refresh();
+  fairyTel = container.findByAttr('data-role', 'fairy-telemetry');
+  assert.match(fairyTel.allText(), /Eligible Voters: 1/);
+  assert.match(fairyTel.allText(), /Removed: 2/);
+  assert.match(fairyTel.allText(), /\[FAIRY_CIRCLE_BROKEN\]/);
+  assert.equal(container.findByAttr('data-role', 'fairy-circle-badge').textContent, 'CHANGELING HIDDEN');
+  assert.match(container.findByAttr('data-role', 'fairy-holds-badge').textContent, /CIRCLE BROKEN/);
+  assert.equal(svg.findByAttr('data-overlay', 'fairy-ward').getAttribute('data-ward-state'), 'broken');
+  assert.equal(svg.findByAttr('data-overlay', 'fairy-ward').getAttribute('stroke'), '#ef4444');
+  assert.equal(svg.findByAttr('data-overlay', 'fairy-banish').getAttribute('data-banish-state'), 'broken');
+  assert.equal(svg.findByAttr('data-overlay', 'fairy-banish').getAttribute('stroke'), '#ef4444');
+
+  // Verify SVG_NS and finite numeric attrs
+  const numericAttrs = new Set(['x', 'y', 'cx', 'cy', 'r', 'x1', 'y1', 'x2', 'y2', 'width', 'height']);
+  for (const node of svg.allDescendants()) {
+    assert.equal(node.namespaceURI, SVG_NS);
+    for (const [k, v] of Object.entries(node.attributes)) {
+      if (numericAttrs.has(k)) {
+        assert.ok(Number.isFinite(Number(v)), `numeric SVG attr ${k}=${v} must be finite`);
+      }
+    }
+  }
+
+  // XSS safety on untrusted exposedChangelingId, wardHolderId, banishHolderId, outcome, scenarioId
+  const xssExposed = '<img src=x onerror=alert("exposed")>';
+  const xssWard = '<script>alert("ward")</script>';
+  const xssBanish = '<iframe src="javascript:alert(1)"></iframe>';
+  const xssOutcome = '<svg onload=alert("fairy-outcome")></svg>';
+  currentStatus.scenarioId = '<script>alert("fairy-scen")</script>';
+  currentStatus.fairy = {
+    ...currentStatus.fairy,
+    changelingExposed: true,
+    exposedChangelingId: xssExposed,
+    wardHolderId: xssWard,
+    banishHolderId: xssBanish,
+    outcome: xssOutcome,
+  };
+  await panel.refresh();
+  const allSummaryText = summary.allText();
+  assert.ok(allSummaryText.includes(xssExposed));
+  assert.ok(allSummaryText.includes(xssWard));
+  assert.ok(allSummaryText.includes(xssBanish));
   assert.ok(allSummaryText.includes(xssOutcome));
   const descendants = container.allDescendants();
   assert.equal(descendants.filter((el) => el.tagName === 'IMG').length, 0);

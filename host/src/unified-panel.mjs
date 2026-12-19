@@ -6,7 +6,18 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const MAP_WIDTH = 420;
 const MAP_HEIGHT = 260;
 const MAP_PAD = 24;
-const DEFAULT_AVAILABLE_HAUNTS = ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf'];
+const DEFAULT_AVAILABLE_HAUNTS = [
+  'minotaur',
+  'dracula',
+  'queen',
+  'talos',
+  'golem',
+  'drowned',
+  'clown',
+  'werewolf',
+  'cerberus',
+  'fairy',
+];
 const HAUNT_LABELS = {
   minotaur: 'Minotaur',
   dracula: 'Dracula',
@@ -16,6 +27,8 @@ const HAUNT_LABELS = {
   drowned: 'Drowned',
   clown: 'Clown',
   werewolf: 'Werewolf',
+  cerberus: 'Cerberus',
+  fairy: 'Fairy Queen',
 };
 const DEFAULT_GAME_TYPES = [
   { index: 0, id: 'hide_and_seek', name: 'Hide and Seek / Prop Hunt', minPlayers: 1 },
@@ -134,9 +147,28 @@ function isWerewolfStatus(s) {
   return resolveHauntType(s) === 'werewolf' || Boolean(s.werewolf);
 }
 
+function isCerberusStatus(s) {
+  if (!s || typeof s !== 'object') return false;
+  return resolveHauntType(s) === 'cerberus' || Boolean(s.cerberus);
+}
+
+function isFairyStatus(s) {
+  if (!s || typeof s !== 'object') return false;
+  return resolveHauntType(s) === 'fairy' || Boolean(s.fairy);
+}
+
 function isTalosStatus(s) {
   if (!s || typeof s !== 'object') return false;
-  if (isGolemStatus(s) || isDrownedStatus(s) || isClownStatus(s) || isWerewolfStatus(s)) return false;
+  if (
+    isGolemStatus(s) ||
+    isDrownedStatus(s) ||
+    isClownStatus(s) ||
+    isWerewolfStatus(s) ||
+    isCerberusStatus(s) ||
+    isFairyStatus(s)
+  ) {
+    return false;
+  }
   return resolveHauntType(s) === 'talos' || Boolean(s.boss);
 }
 
@@ -344,6 +376,155 @@ function describeWerewolf(werewolf) {
     silverFelled,
     won,
     restraintState,
+  };
+}
+
+function describeCerberus(cerberus) {
+  if (!cerberus || typeof cerberus !== 'object') return null;
+  const maxHp = Math.max(0, finiteOr(cerberus.maxHp, 200));
+  const hp = Math.max(0, finiteOr(cerberus.hp, maxHp));
+  const suppressed = Boolean(cerberus.suppressed);
+  const suppressedRemainingMs = Math.max(0, finiteOr(cerberus.suppressedRemainingMs, 0));
+  const suppressionWindowDamage = Math.max(0, finiteOr(cerberus.suppressionWindowDamage, 0));
+  const suppressionThreshold = Math.max(0, finiteOr(cerberus.suppressionThreshold, 50));
+  const tributesDelivered = Math.max(0, Math.floor(finiteOr(cerberus.tributesDelivered, 0)));
+  const tributesRequired = Math.max(1, Math.floor(finiteOr(cerberus.tributesRequired, 3)));
+  const markTags = Math.max(0, Math.floor(finiteOr(cerberus.markTags, 0)));
+  const maxMarkTags = Math.max(1, Math.floor(finiteOr(cerberus.maxMarkTags, 3)));
+  const trueNameSpoken = Boolean(cerberus.trueNameSpoken);
+  const gateReady = Boolean(cerberus.gateReady);
+  const allLivingAtGate = Boolean(cerberus.allLivingAtGate);
+  const mirrorAvailable = Boolean(cerberus.mirrorAvailable);
+  const tributeNodeId =
+    typeof cerberus.tributeNodeId === 'string' && cerberus.tributeNodeId.trim().length > 0
+      ? cerberus.tributeNodeId.trim()
+      : 'tribute-door';
+  const mirrorNodeId =
+    typeof cerberus.mirrorNodeId === 'string' && cerberus.mirrorNodeId.trim().length > 0
+      ? cerberus.mirrorNodeId.trim()
+      : 'spine';
+  const outcome =
+    typeof cerberus.outcome === 'string' && cerberus.outcome.trim().length > 0 ? cerberus.outcome.trim() : '';
+  const passed = outcome === 'CERBERUS_GATE_PASSED' || outcome === 'passed';
+  const banished = outcome === 'CERBERUS_BANISHED' || outcome === 'banished';
+  const failed = outcome === 'CERBERUS_TRIBUTE_TAKEN' || outcome === 'failed';
+  const gateState = passed
+    ? 'passed'
+    : banished
+      ? 'banished'
+      : failed
+        ? 'failed'
+        : gateReady && allLivingAtGate
+          ? 'ready'
+          : gateReady
+            ? 'gather'
+            : 'locked';
+  const mirrorState = banished
+    ? 'banished'
+    : mirrorAvailable
+      ? 'ready'
+      : trueNameSpoken
+        ? 'named'
+        : 'locked';
+  return {
+    hp,
+    maxHp,
+    suppressed,
+    suppressedRemainingMs,
+    suppressionWindowDamage,
+    suppressionThreshold,
+    tributesDelivered,
+    tributesRequired,
+    markTags,
+    maxMarkTags,
+    trueNameSpoken,
+    gateReady,
+    allLivingAtGate,
+    mirrorAvailable,
+    tributeNodeId,
+    mirrorNodeId,
+    outcome,
+    passed,
+    banished,
+    failed,
+    gateState,
+    mirrorState,
+  };
+}
+
+function describeFairy(fairy) {
+  if (!fairy || typeof fairy !== 'object') return null;
+  const maxHp = Math.max(0, finiteOr(fairy.maxHp, 200));
+  const hp = Math.max(0, finiteOr(fairy.hp, maxHp));
+  const changelingExposed = Boolean(fairy.changelingExposed);
+  const exposedChangelingId =
+    changelingExposed && typeof fairy.exposedChangelingId === 'string' && fairy.exposedChangelingId.trim().length > 0
+      ? fairy.exposedChangelingId.trim()
+      : null;
+  const removedVoterIds = toStringArray(fairy.removedVoterIds);
+  const eligibleVoterCount = Math.max(0, Math.floor(finiteOr(fairy.eligibleVoterCount, 0)));
+  const trueNameSpoken = Boolean(fairy.trueNameSpoken);
+  const wardAvailable = Boolean(fairy.wardAvailable);
+  const banishAvailable = Boolean(fairy.banishAvailable);
+  const wardHolderId =
+    typeof fairy.wardHolderId === 'string' && fairy.wardHolderId.trim().length > 0 ? fairy.wardHolderId.trim() : null;
+  const banishHolderId =
+    typeof fairy.banishHolderId === 'string' && fairy.banishHolderId.trim().length > 0
+      ? fairy.banishHolderId.trim()
+      : null;
+  const dualWardBanishMs = Math.max(0, finiteOr(fairy.dualWardBanishMs, 0));
+  const banishDurationMs = Math.max(1000, finiteOr(fairy.banishDurationMs, 2000));
+  const wardNodeId =
+    typeof fairy.wardNodeId === 'string' && fairy.wardNodeId.trim().length > 0 ? fairy.wardNodeId.trim() : 'spine';
+  const banishNodeId =
+    typeof fairy.banishNodeId === 'string' && fairy.banishNodeId.trim().length > 0 ? fairy.banishNodeId.trim() : 'mouth';
+  const soloMode = Boolean(fairy.soloMode);
+  const decoyNodeId =
+    typeof fairy.decoyNodeId === 'string' && fairy.decoyNodeId.trim().length > 0 ? fairy.decoyNodeId.trim() : null;
+  const outcome = typeof fairy.outcome === 'string' && fairy.outcome.trim().length > 0 ? fairy.outcome.trim() : '';
+  const banished = outcome === 'FAIRY_QUEEN_BANISHED' || outcome === 'banished';
+  const circleBroken = outcome === 'FAIRY_CIRCLE_BROKEN' || outcome === 'circle_broken';
+  const wardState = banished
+    ? 'banished'
+    : circleBroken
+      ? 'broken'
+      : wardHolderId
+        ? 'held'
+        : wardAvailable
+          ? 'ready'
+          : 'locked';
+  const banishState = banished
+    ? 'banished'
+    : circleBroken
+      ? 'broken'
+      : banishHolderId
+        ? 'held'
+        : banishAvailable
+          ? 'ready'
+          : 'locked';
+  return {
+    hp,
+    maxHp,
+    changelingExposed,
+    exposedChangelingId,
+    removedVoterIds,
+    eligibleVoterCount,
+    trueNameSpoken,
+    wardAvailable,
+    banishAvailable,
+    wardHolderId,
+    banishHolderId,
+    dualWardBanishMs,
+    banishDurationMs,
+    wardNodeId,
+    banishNodeId,
+    soloMode,
+    decoyNodeId,
+    outcome,
+    banished,
+    circleBroken,
+    wardState,
+    banishState,
   };
 }
 
@@ -954,6 +1135,8 @@ export function mountUnifiedPanel(
     const isDrowned = isDrownedStatus(latest);
     const isClown = isClownStatus(latest);
     const isWerewolf = isWerewolfStatus(latest);
+    const isCerberus = isCerberusStatus(latest);
+    const isFairy = isFairyStatus(latest);
     const isTalos = isTalosStatus(latest);
     const wards = isDracula ? normalizeWards(latest && latest.wards) : null;
     const mirror = isDracula ? describeMirror(latest && latest.mirror) : null;
@@ -963,6 +1146,8 @@ export function mountUnifiedPanel(
     const flood = isDrowned ? describeFlood(latest && latest.flood) || describeFlood({}) : null;
     const clown = isClown ? describeClown(latest && latest.clown) || describeClown({}) : null;
     const werewolf = isWerewolf ? describeWerewolf(latest && latest.werewolf) || describeWerewolf({}) : null;
+    const cerberus = isCerberus ? describeCerberus(latest && latest.cerberus) || describeCerberus({}) : null;
+    const fairy = isFairy ? describeFairy(latest && latest.fairy) || describeFairy({}) : null;
     const gt = describeGameType(latest);
     const forbiddenLayer = svgEl('g', { 'data-layer': 'forbidden' });
     const playableLayer = svgEl('g', { 'data-layer': 'playable' });
@@ -974,6 +1159,8 @@ export function mountUnifiedPanel(
     const drownedLayer = svgEl('g', { 'data-layer': 'drowned' });
     const clownLayer = svgEl('g', { 'data-layer': 'clown' });
     const werewolfLayer = svgEl('g', { 'data-layer': 'werewolf' });
+    const cerberusLayer = svgEl('g', { 'data-layer': 'cerberus' });
+    const fairyLayer = svgEl('g', { 'data-layer': 'fairy' });
     const gameTypeLayer = svgEl('g', { 'data-layer': 'game-type' });
     const landmarkLayer = svgEl('g', { 'data-layer': 'landmarks' });
     const attackLayer = svgEl('g', { 'data-layer': 'attacks' });
@@ -990,6 +1177,10 @@ export function mountUnifiedPanel(
     let hasFloodMarkers = false;
     let hasClownStrikeMarker = false;
     let hasWerewolfRestraintMarker = false;
+    let hasCerberusGateMarker = false;
+    let hasCerberusMirrorMarker = false;
+    let hasFairyWardMarker = false;
+    let hasFairyBanishMarker = false;
     let hasGameTypeOverlays = false;
     let hasGtLava = false;
     let hasGtGas = false;
@@ -1395,6 +1586,170 @@ export function mountUnifiedPanel(
       );
     }
 
+    // Cerberus H5-03 Gate/Tribute & Obsidian Mirror ring markers
+    if (cerberus) {
+      if (cerberus.tributeNodeId && nodePosMap.has(cerberus.tributeNodeId)) {
+        const pos = nodePosMap.get(cerberus.tributeNodeId);
+        const gateStroke =
+          cerberus.gateState === 'passed' || cerberus.gateState === 'banished'
+            ? '#eab308'
+            : cerberus.gateState === 'failed'
+              ? '#ef4444'
+              : cerberus.gateState === 'ready'
+                ? '#10b981'
+                : cerberus.gateState === 'gather'
+                  ? '#06b6d4'
+                  : '#f59e0b';
+        const gateFill =
+          cerberus.gateState === 'passed' || cerberus.gateState === 'banished'
+            ? 'rgba(234,179,8,0.18)'
+            : cerberus.gateState === 'failed'
+              ? 'rgba(239,68,68,0.18)'
+              : cerberus.gateState === 'ready'
+                ? 'rgba(16,185,129,0.18)'
+                : cerberus.gateState === 'gather'
+                  ? 'rgba(6,182,212,0.16)'
+                  : 'rgba(245,158,11,0.12)';
+        hasCerberusGateMarker = true;
+        cerberusLayer.appendChild(
+          svgEl('circle', {
+            cx: fmtNum(pos.x),
+            cy: fmtNum(pos.y),
+            r: '12.5',
+            fill: gateFill,
+            stroke: gateStroke,
+            'stroke-width': '2',
+            'stroke-dasharray': cerberus.gateState === 'locked' ? '4 2' : undefined,
+            class: cerberus.gateState === 'ready' ? 'ub-pulse' : undefined,
+            'data-role': 'cerberus-gate-marker',
+            'data-overlay': 'cerberus-gate',
+            'data-gate-node': cerberus.tributeNodeId,
+            'data-node-id': cerberus.tributeNodeId,
+            'data-gate-state': cerberus.gateState,
+          }),
+        );
+      }
+      if (cerberus.mirrorNodeId && nodePosMap.has(cerberus.mirrorNodeId)) {
+        const pos = nodePosMap.get(cerberus.mirrorNodeId);
+        const mirrorStroke =
+          cerberus.mirrorState === 'banished'
+            ? '#eab308'
+            : cerberus.mirrorState === 'ready'
+              ? '#10b981'
+              : cerberus.mirrorState === 'named'
+                ? '#06b6d4'
+                : '#8b5cf6';
+        const mirrorFill =
+          cerberus.mirrorState === 'banished'
+            ? 'rgba(234,179,8,0.18)'
+            : cerberus.mirrorState === 'ready'
+              ? 'rgba(16,185,129,0.18)'
+              : cerberus.mirrorState === 'named'
+                ? 'rgba(6,182,212,0.16)'
+                : 'rgba(139,92,246,0.12)';
+        hasCerberusMirrorMarker = true;
+        cerberusLayer.appendChild(
+          svgEl('circle', {
+            cx: fmtNum(pos.x),
+            cy: fmtNum(pos.y),
+            r: cerberus.mirrorNodeId === cerberus.tributeNodeId ? '15.5' : '12',
+            fill: mirrorFill,
+            stroke: mirrorStroke,
+            'stroke-width': '2',
+            'stroke-dasharray': cerberus.mirrorState === 'locked' ? '4 2' : undefined,
+            class: cerberus.mirrorState === 'ready' ? 'ub-pulse' : undefined,
+            'data-role': 'cerberus-mirror-marker',
+            'data-overlay': 'cerberus-mirror',
+            'data-mirror-node': cerberus.mirrorNodeId,
+            'data-node-id': cerberus.mirrorNodeId,
+            'data-mirror-state': cerberus.mirrorState,
+          }),
+        );
+      }
+    }
+
+    // Sidhe Fairy Queen H9-02 Ward & Banish ring markers
+    if (fairy) {
+      if (fairy.wardNodeId && nodePosMap.has(fairy.wardNodeId)) {
+        const pos = nodePosMap.get(fairy.wardNodeId);
+        const wardStroke =
+          fairy.wardState === 'banished'
+            ? '#eab308'
+            : fairy.wardState === 'broken'
+              ? '#ef4444'
+              : fairy.wardState === 'held'
+                ? '#10b981'
+                : fairy.wardState === 'ready'
+                  ? '#06b6d4'
+                  : '#d946ef';
+        const wardFill =
+          fairy.wardState === 'banished'
+            ? 'rgba(234,179,8,0.18)'
+            : fairy.wardState === 'broken'
+              ? 'rgba(239,68,68,0.18)'
+              : fairy.wardState === 'held'
+                ? 'rgba(16,185,129,0.2)'
+                : fairy.wardState === 'ready'
+                  ? 'rgba(6,182,212,0.16)'
+                  : 'rgba(217,70,239,0.12)';
+        hasFairyWardMarker = true;
+        fairyLayer.appendChild(
+          svgEl('circle', {
+            cx: fmtNum(pos.x),
+            cy: fmtNum(pos.y),
+            r: '12',
+            fill: wardFill,
+            stroke: wardStroke,
+            'stroke-width': '2',
+            'stroke-dasharray': fairy.wardState === 'locked' ? '4 2' : undefined,
+            class: fairy.wardState === 'held' ? 'ub-pulse' : undefined,
+            'data-role': 'fairy-ward-marker',
+            'data-overlay': 'fairy-ward',
+            'data-ward-node': fairy.wardNodeId,
+            'data-node-id': fairy.wardNodeId,
+            'data-ward-state': fairy.wardState,
+          }),
+        );
+      }
+      if (fairy.banishNodeId && nodePosMap.has(fairy.banishNodeId)) {
+        const pos = nodePosMap.get(fairy.banishNodeId);
+        const banishStroke =
+          fairy.banishState === 'banished'
+            ? '#eab308'
+            : fairy.banishState === 'broken'
+              ? '#ef4444'
+              : fairy.banishState === 'held' || fairy.banishState === 'ready'
+                ? '#10b981'
+                : '#f59e0b';
+        const banishFill =
+          fairy.banishState === 'banished'
+            ? 'rgba(234,179,8,0.18)'
+            : fairy.banishState === 'broken'
+              ? 'rgba(239,68,68,0.18)'
+              : fairy.banishState === 'held' || fairy.banishState === 'ready'
+                ? 'rgba(16,185,129,0.18)'
+                : 'rgba(245,158,11,0.12)';
+        hasFairyBanishMarker = true;
+        fairyLayer.appendChild(
+          svgEl('circle', {
+            cx: fmtNum(pos.x),
+            cy: fmtNum(pos.y),
+            r: fairy.banishNodeId === fairy.wardNodeId ? '15.5' : '12.5',
+            fill: banishFill,
+            stroke: banishStroke,
+            'stroke-width': '2',
+            'stroke-dasharray': fairy.banishState === 'locked' ? '4 2' : undefined,
+            class: fairy.banishState === 'ready' || fairy.banishState === 'held' ? 'ub-pulse' : undefined,
+            'data-role': 'fairy-banish-marker',
+            'data-overlay': 'fairy-banish',
+            'data-banish-node': fairy.banishNodeId,
+            'data-node-id': fairy.banishNodeId,
+            'data-banish-state': fairy.banishState,
+          }),
+        );
+      }
+    }
+
     // Universal Game-Type SVG Floor Overlays (lava, gas, trap, relic)
     if (gt) {
       for (const nodeId of gt.lavaNodes) {
@@ -1558,6 +1913,8 @@ export function mountUnifiedPanel(
         atk.kind !== 'drowned' &&
         atk.kind !== 'clown' &&
         atk.kind !== 'werewolf' &&
+        atk.kind !== 'cerberus' &&
+        atk.kind !== 'fairy' &&
         typeof atk.creatureId === 'string'
           ? creatureNodeMap.get(atk.creatureId)
           : null) ||
@@ -1610,100 +1967,124 @@ export function mountUnifiedPanel(
       }
     }
 
-    // Live Boss marker (Minotaur "M", Dracula "D", Queen "Q", Talos "T", Golem "G", Drowned "D", Clown "C", or Werewolf "W")
+    // Live Boss marker (Minotaur "M", Dracula "D", Queen "Q", Talos "T", Golem "G", Drowned "D", Clown "C", Werewolf "W", Cerberus "H", or Fairy Queen "F")
     if (minotaur) {
       const mPos = nodePosMap.get(minotaur.nodeId);
       const mState = typeof minotaur.state === 'string' ? minotaur.state : '';
-      const bossKind = isClown
-        ? 'clown'
-        : isWerewolf
-          ? 'werewolf'
-          : isGolem
-            ? 'golem'
-            : isDrowned
-              ? 'drowned'
-              : isTalos
-                ? 'talos'
-                : isQueen
-                  ? 'queen'
-                  : isDracula
-                    ? 'dracula'
-                    : 'minotaur';
-      const bossGlyph = isClown
-        ? 'C'
-        : isWerewolf
-          ? 'W'
-          : isGolem
-            ? 'G'
-            : isDrowned
-              ? 'D'
-              : isTalos
-                ? 'T'
-                : isQueen
-                  ? 'Q'
-                  : isDracula
-                    ? 'D'
-                    : 'M';
-      const bossName = isClown
-        ? 'CLOWN'
-        : isWerewolf
-          ? 'WEREWOLF'
-          : isGolem
-            ? 'GOLEM'
-            : isDrowned
-              ? 'DROWNED'
-              : isTalos
-                ? 'TALOS'
-                : isQueen
-                  ? 'QUEEN'
-                  : isDracula
-                    ? 'DRACULA'
-                    : 'MINOTAUR';
-      const bossFill = isClown
-        ? '#db2777'
-        : isWerewolf
-          ? '#4f46e5'
-          : isGolem
-            ? '#b45309'
-            : isDrowned
-              ? '#0369a1'
-              : isTalos
-                ? '#0284c7'
-                : isQueen
-                  ? '#7e22ce'
-                  : isDracula
-                    ? '#991b1b'
-                    : '#dc2626';
-      const bossStroke = isClown
-        ? '#fbcfe8'
-        : isWerewolf
-          ? '#c7d2fe'
-          : isGolem
-            ? '#fde68a'
-            : isDrowned
-              ? '#bae6fd'
-              : isTalos
-                ? '#bae6fd'
-                : isQueen
-                  ? '#e9d5ff'
-                  : isDracula
-                    ? '#f5d0fe'
-                    : '#fecaca';
-      const bossLabelFill = isClown
-        ? '#f9a8d4'
-        : isWerewolf
-          ? '#a5b4fc'
-          : isGolem
-            ? '#fcd34d'
-            : isDrowned
-              ? '#38bdf8'
-              : isTalos
-                ? '#7dd3fc'
-                : isQueen
-                  ? '#e9d5ff'
-                  : isDracula
-                    ? '#f5d0fe'
-                    : '#fca5a5';
+      const bossKind = isCerberus
+        ? 'cerberus'
+        : isFairy
+          ? 'fairy'
+          : isClown
+            ? 'clown'
+            : isWerewolf
+              ? 'werewolf'
+              : isGolem
+                ? 'golem'
+                : isDrowned
+                  ? 'drowned'
+                  : isTalos
+                    ? 'talos'
+                    : isQueen
+                      ? 'queen'
+                      : isDracula
+                        ? 'dracula'
+                        : 'minotaur';
+      const bossGlyph = isCerberus
+        ? 'H'
+        : isFairy
+          ? 'F'
+          : isClown
+            ? 'C'
+            : isWerewolf
+              ? 'W'
+              : isGolem
+                ? 'G'
+                : isDrowned
+                  ? 'D'
+                  : isTalos
+                    ? 'T'
+                    : isQueen
+                      ? 'Q'
+                      : isDracula
+                        ? 'D'
+                        : 'M';
+      const bossName = isCerberus
+        ? 'CERBERUS'
+        : isFairy
+          ? 'FAIRY QUEEN'
+          : isClown
+            ? 'CLOWN'
+            : isWerewolf
+              ? 'WEREWOLF'
+              : isGolem
+                ? 'GOLEM'
+                : isDrowned
+                  ? 'DROWNED'
+                  : isTalos
+                    ? 'TALOS'
+                    : isQueen
+                      ? 'QUEEN'
+                      : isDracula
+                        ? 'DRACULA'
+                        : 'MINOTAUR';
+      const bossFill = isCerberus
+        ? '#ea580c'
+        : isFairy
+          ? '#a21caf'
+          : isClown
+            ? '#db2777'
+            : isWerewolf
+              ? '#4f46e5'
+              : isGolem
+                ? '#b45309'
+                : isDrowned
+                  ? '#0369a1'
+                  : isTalos
+                    ? '#0284c7'
+                    : isQueen
+                      ? '#7e22ce'
+                      : isDracula
+                        ? '#991b1b'
+                        : '#dc2626';
+      const bossStroke = isCerberus
+        ? '#fed7aa'
+        : isFairy
+          ? '#f5d0fe'
+          : isClown
+            ? '#fbcfe8'
+            : isWerewolf
+              ? '#c7d2fe'
+              : isGolem
+                ? '#fde68a'
+                : isDrowned
+                  ? '#bae6fd'
+                  : isTalos
+                    ? '#bae6fd'
+                    : isQueen
+                      ? '#e9d5ff'
+                      : isDracula
+                        ? '#f5d0fe'
+                        : '#fecaca';
+      const bossLabelFill = isCerberus
+        ? '#fdba74'
+        : isFairy
+          ? '#f0abfc'
+          : isClown
+            ? '#f9a8d4'
+            : isWerewolf
+              ? '#a5b4fc'
+              : isGolem
+                ? '#fcd34d'
+                : isDrowned
+                  ? '#38bdf8'
+                  : isTalos
+                    ? '#7dd3fc'
+                    : isQueen
+                      ? '#e9d5ff'
+                      : isDracula
+                        ? '#f5d0fe'
+                        : '#fca5a5';
       minotaurLayer.appendChild(
         svgEl('circle', {
           cx: fmtNum(mPos.x),
@@ -1888,6 +2269,8 @@ export function mountUnifiedPanel(
     if (hasDrownedMarkers) kids.push(drownedLayer);
     if (hasClownStrikeMarker) kids.push(clownLayer);
     if (hasWerewolfRestraintMarker) kids.push(werewolfLayer);
+    if (hasCerberusGateMarker || hasCerberusMirrorMarker) kids.push(cerberusLayer);
+    if (hasFairyWardMarker || hasFairyBanishMarker) kids.push(fairyLayer);
     if (hasGameTypeOverlays) kids.push(gameTypeLayer);
     kids.push(landmarkLayer, attackLayer, creatureLayer, minotaurLayer, playerLayer);
     mapSvg.replaceChildren(...kids);
@@ -1900,39 +2283,47 @@ export function mountUnifiedPanel(
       'Players: ' + placedPlayers + '/' + players.length,
     ];
     if (minotaur) {
-      const bossLabel = isClown
-        ? 'Clown (C): '
-        : isWerewolf
-          ? 'Werewolf (W): '
-          : isGolem
-            ? 'Golem (G): '
-            : isDrowned
-              ? 'Drowned (D): '
-              : isTalos
-                ? 'Talos (T): '
-                : isQueen
-                  ? 'Queen (Q): '
-                  : isDracula
-                    ? 'Dracula: '
-                    : 'Minotaur: ';
+      const bossLabel = isCerberus
+        ? 'Cerberus (H): '
+        : isFairy
+          ? 'Fairy Queen (F): '
+          : isClown
+            ? 'Clown (C): '
+            : isWerewolf
+              ? 'Werewolf (W): '
+              : isGolem
+                ? 'Golem (G): '
+                : isDrowned
+                  ? 'Drowned (D): '
+                  : isTalos
+                    ? 'Talos (T): '
+                    : isQueen
+                      ? 'Queen (Q): '
+                      : isDracula
+                        ? 'Dracula: '
+                        : 'Minotaur: ';
       statsParts.push(bossLabel + minotaur.nodeId + (minotaur.state ? ' [' + minotaur.state + ']' : ''));
     }
     if (allCreatures.length > 0) {
-      const creaturesLabel = isClown
-        ? 'Carnival: '
-        : isWerewolf
-          ? 'Pack: '
-          : isGolem
-            ? 'Constructs: '
-            : isDrowned
-              ? 'Drowned Spawn: '
-              : isTalos
-                ? 'Drones: '
-                : isQueen
-                  ? 'Brood: '
-                  : isDracula
-                    ? 'Enemies: '
-                    : 'Support creatures: ';
+      const creaturesLabel = isCerberus
+        ? 'Hellhounds: '
+        : isFairy
+          ? 'Fae: '
+          : isClown
+            ? 'Carnival: '
+            : isWerewolf
+              ? 'Pack: '
+              : isGolem
+                ? 'Constructs: '
+                : isDrowned
+                  ? 'Drowned Spawn: '
+                  : isTalos
+                    ? 'Drones: '
+                    : isQueen
+                      ? 'Brood: '
+                      : isDracula
+                        ? 'Enemies: '
+                        : 'Support creatures: ';
       statsParts.push(creaturesLabel + aliveCreatures.length + '/' + allCreatures.length + ' alive');
     }
     if (wards) {
@@ -1977,6 +2368,35 @@ export function mountUnifiedPanel(
               : 'LOCKED';
       statsParts.push('Werewolf Restraint (@' + werewolf.restraintNodeId + '): ' + restraintText);
       statsParts.push('Silver Stakes: ' + werewolf.silverHitsLanded + '/' + werewolf.silverHitsRequired);
+    }
+    if (cerberus) {
+      const gateText = cerberus.passed
+        ? 'PASSED'
+        : cerberus.banished
+          ? 'BANISHED'
+          : cerberus.failed
+            ? 'TRIBUTE TAKEN'
+            : cerberus.gateReady && cerberus.allLivingAtGate
+              ? 'GATE READY'
+              : cerberus.gateReady
+                ? 'GATHER AT GATE'
+                : 'LOCKED';
+      statsParts.push('Cerberus Gate (@' + cerberus.tributeNodeId + '): ' + gateText);
+      statsParts.push('Obol Tributes: ' + cerberus.tributesDelivered + '/' + cerberus.tributesRequired);
+      statsParts.push('Mark Tags: ' + cerberus.markTags + '/' + cerberus.maxMarkTags);
+    }
+    if (fairy) {
+      const banishText = fairy.banished
+        ? 'BANISHED'
+        : fairy.circleBroken
+          ? 'CIRCLE BROKEN'
+          : fairy.banishAvailable
+            ? 'READY'
+            : 'LOCKED';
+      statsParts.push(
+        'Fairy Ward (@' + fairy.wardNodeId + ') / Banish (@' + fairy.banishNodeId + '): ' + banishText,
+      );
+      statsParts.push('Eligible Voters: ' + fairy.eligibleVoterCount);
     }
     if (activeChargeCount > 0) {
       statsParts.push('Charge lanes: ' + activeChargeCount);
@@ -2045,6 +2465,66 @@ export function mountUnifiedPanel(
         ),
       );
     }
+    if (hasCerberusGateMarker && cerberus) {
+      keyRow.appendChild(
+        legendKey(
+          'Cerberus Gate',
+          cerberus.passed || cerberus.banished
+            ? '#eab308'
+            : cerberus.failed
+              ? '#ef4444'
+              : cerberus.gateState === 'ready'
+                ? '#10b981'
+                : cerberus.gateState === 'gather'
+                  ? '#06b6d4'
+                  : '#f59e0b',
+        ),
+      );
+    }
+    if (hasCerberusMirrorMarker && cerberus) {
+      keyRow.appendChild(
+        legendKey(
+          'Obsidian Mirror',
+          cerberus.banished
+            ? '#eab308'
+            : cerberus.mirrorState === 'ready'
+              ? '#10b981'
+              : cerberus.mirrorState === 'named'
+                ? '#06b6d4'
+                : '#8b5cf6',
+        ),
+      );
+    }
+    if (hasFairyWardMarker && fairy) {
+      keyRow.appendChild(
+        legendKey(
+          'Fairy Ward',
+          fairy.banished
+            ? '#eab308'
+            : fairy.circleBroken
+              ? '#ef4444'
+              : fairy.wardState === 'held'
+                ? '#10b981'
+                : fairy.wardState === 'ready'
+                  ? '#06b6d4'
+                  : '#d946ef',
+        ),
+      );
+    }
+    if (hasFairyBanishMarker && fairy) {
+      keyRow.appendChild(
+        legendKey(
+          'Fairy Banish',
+          fairy.banished
+            ? '#eab308'
+            : fairy.circleBroken
+              ? '#ef4444'
+              : fairy.banishState === 'held' || fairy.banishState === 'ready'
+                ? '#10b981'
+                : '#f59e0b',
+        ),
+      );
+    }
     if (hasGtLava) keyRow.appendChild(legendKey('Lava', '#f97316'));
     if (hasGtGas) keyRow.appendChild(legendKey('Gas', '#84cc16'));
     if (hasGtTrap) keyRow.appendChild(legendKey('Trap', '#f59e0b'));
@@ -2052,57 +2532,69 @@ export function mountUnifiedPanel(
     if (minotaur) {
       keyRow.appendChild(
         legendKey(
-          isClown
-            ? 'Clown (C)'
-            : isWerewolf
-              ? 'Werewolf (W)'
-              : isGolem
-                ? 'Golem (G)'
-                : isDrowned
-                  ? 'Drowned (D)'
-                  : isTalos
-                    ? 'Talos (T)'
-                    : isQueen
-                      ? 'Queen (Q)'
-                      : isDracula
-                        ? 'Dracula'
-                        : 'Minotaur',
-          isClown
-            ? '#db2777'
-            : isWerewolf
-              ? '#4f46e5'
-              : isGolem
-                ? '#b45309'
-                : isDrowned
-                  ? '#0369a1'
-                  : isTalos
-                    ? '#0284c7'
-                    : isQueen
-                      ? '#7e22ce'
-                      : isDracula
-                        ? '#991b1b'
-                        : '#dc2626',
+          isCerberus
+            ? 'Cerberus (H)'
+            : isFairy
+              ? 'Fairy Queen (F)'
+              : isClown
+                ? 'Clown (C)'
+                : isWerewolf
+                  ? 'Werewolf (W)'
+                  : isGolem
+                    ? 'Golem (G)'
+                    : isDrowned
+                      ? 'Drowned (D)'
+                      : isTalos
+                        ? 'Talos (T)'
+                        : isQueen
+                          ? 'Queen (Q)'
+                          : isDracula
+                            ? 'Dracula'
+                            : 'Minotaur',
+          isCerberus
+            ? '#ea580c'
+            : isFairy
+              ? '#a21caf'
+              : isClown
+                ? '#db2777'
+                : isWerewolf
+                  ? '#4f46e5'
+                  : isGolem
+                    ? '#b45309'
+                    : isDrowned
+                      ? '#0369a1'
+                      : isTalos
+                        ? '#0284c7'
+                        : isQueen
+                          ? '#7e22ce'
+                          : isDracula
+                            ? '#991b1b'
+                            : '#dc2626',
         ),
       );
     }
     if (aliveCreatures.length > 0) {
       keyRow.appendChild(
         legendKey(
-          isClown
-            ? 'Carnival'
-            : isWerewolf
-              ? 'Pack'
-              : isGolem
-                ? 'Constructs'
-                : isDrowned
-                  ? 'Drowned Spawn'
-                  : isTalos
-                    ? 'Drones'
-                    : isQueen
-                      ? 'Brood'
-                      : isDracula
-                        ? 'Enemies'
-                        : 'Support',
+          isCerberus
+            ? 'Hellhounds'
+            : isFairy
+              ? 'Fae'
+              : isClown
+                ? 'Carnival'
+                : isWerewolf
+                  ? 'Pack'
+                  : isGolem
+                    ? 'Constructs'
+                    : isDrowned
+                      ? 'Drowned Spawn'
+                      : isTalos
+                        ? 'Drones'
+                        : isQueen
+                          ? 'Brood'
+                          : isDracula
+                            ? 'Enemies'
+                            : 'Support',
           '#f97316',
         ),
       );
@@ -2177,6 +2669,8 @@ export function mountUnifiedPanel(
     const isDrowned = isDrownedStatus(s);
     const isClown = isClownStatus(s);
     const isWerewolf = isWerewolfStatus(s);
+    const isCerberus = isCerberusStatus(s);
+    const isFairy = isFairyStatus(s);
     const isTalos = isTalosStatus(s);
     const wards = isDracula ? normalizeWards(s.wards) : null;
     const mirror = isDracula ? describeMirror(s.mirror) : null;
@@ -2186,6 +2680,8 @@ export function mountUnifiedPanel(
     const flood = isDrowned ? describeFlood(s.flood) || describeFlood({}) : null;
     const clown = isClown ? describeClown(s.clown) || describeClown({}) : null;
     const werewolf = isWerewolf ? describeWerewolf(s.werewolf) || describeWerewolf({}) : null;
+    const cerberus = isCerberus ? describeCerberus(s.cerberus) || describeCerberus({}) : null;
+    const fairy = isFairy ? describeFairy(s.fairy) || describeFairy({}) : null;
     const gt = describeGameType(s);
     const thaws = Array.isArray(s.thaws) ? s.thaws.filter((t) => t && typeof t === 'object') : [];
     const tributesText =
@@ -2237,7 +2733,16 @@ export function mountUnifiedPanel(
     }
     if (
       s.tributes != null ||
-      (!isDracula && !isQueen && !isTalos && !isGolem && !isDrowned && !isClown && !isWerewolf && s.tributes !== null)
+      (!isDracula &&
+        !isQueen &&
+        !isTalos &&
+        !isGolem &&
+        !isDrowned &&
+        !isClown &&
+        !isWerewolf &&
+        !isCerberus &&
+        !isFairy &&
+        s.tributes !== null)
     ) {
       summaryNodes.push(el('div', 'Tributes: ' + tributesText));
     }
@@ -2453,6 +2958,132 @@ export function mountUnifiedPanel(
       holdBadge.setAttribute('data-restraint-state', werewolf.restraintState);
       wolfEl.appendChild(holdBadge);
       summaryNodes.push(wolfEl);
+    }
+    if (isCerberus) {
+      const cerbStateText = cerberus.suppressed
+        ? 'SUPPRESSED (' + fmtSeconds(cerberus.suppressedRemainingMs) + 's)'
+        : 'ACTIVE';
+      const gateLabel = cerberus.passed
+        ? 'PASSED'
+        : cerberus.banished
+          ? 'BANISHED'
+          : cerberus.failed
+            ? 'TRIBUTE TAKEN'
+            : cerberus.gateReady && cerberus.allLivingAtGate
+              ? 'GATE READY'
+              : cerberus.gateReady
+                ? 'GATHER AT GATE'
+                : 'LOCKED';
+      const cerbParts = [
+        'Cerberus HP: ' + fmtNum(cerberus.hp) + '/' + fmtNum(cerberus.maxHp),
+        'State: ' + cerbStateText,
+        'Obol Tributes: ' + cerberus.tributesDelivered + '/' + cerberus.tributesRequired,
+        'Gate (@' + cerberus.tributeNodeId + '): ' + gateLabel,
+      ];
+      if (cerberus.outcome) {
+        cerbParts.push('[' + cerberus.outcome + ']');
+      }
+      const cerbEl = el('div', cerbParts.join(' · ') + ' ');
+      cerbEl.setAttribute('data-role', 'cerberus-telemetry');
+      const marksKind =
+        cerberus.markTags >= cerberus.maxMarkTags ? 'bad' : cerberus.markTags > 0 ? 'warn' : 'meta';
+      const marksBadge = badge('Mark Tags: ' + cerberus.markTags + '/' + cerberus.maxMarkTags, marksKind);
+      marksBadge.setAttribute('data-role', 'cerberus-marks-badge');
+      cerbEl.appendChild(marksBadge);
+      const gateBadgeKind =
+        cerberus.passed || cerberus.banished || (cerberus.gateReady && cerberus.allLivingAtGate)
+          ? 'ok'
+          : cerberus.failed
+            ? 'bad'
+            : cerberus.gateReady
+              ? 'warn'
+              : 'meta';
+      const gateBadge = badge('Gate: ' + gateLabel, gateBadgeKind);
+      gateBadge.setAttribute('data-role', 'cerberus-gate-badge');
+      gateBadge.setAttribute('data-gate-state', cerberus.gateState);
+      cerbEl.appendChild(gateBadge);
+      const nameBadge = badge(
+        cerberus.trueNameSpoken ? 'TRUE NAME SPOKEN' : 'AWAITING TRUE NAME',
+        cerberus.trueNameSpoken ? 'ok' : 'meta',
+      );
+      nameBadge.setAttribute('data-role', 'cerberus-truename-badge');
+      cerbEl.appendChild(nameBadge);
+      const mirrorLabel = cerberus.banished
+        ? 'BANISHED'
+        : cerberus.mirrorAvailable
+          ? 'MIRROR READY'
+          : 'MIRROR LOCKED';
+      const mirrorBadge = badge(
+        'Mirror (@' + cerberus.mirrorNodeId + '): ' + mirrorLabel,
+        cerberus.banished || cerberus.mirrorAvailable ? 'ok' : 'meta',
+      );
+      mirrorBadge.setAttribute('data-role', 'cerberus-mirror-badge');
+      mirrorBadge.setAttribute('data-mirror-state', cerberus.mirrorState);
+      cerbEl.appendChild(mirrorBadge);
+      summaryNodes.push(cerbEl);
+    }
+    if (isFairy) {
+      const fairyStatusLabel = fairy.banished
+        ? 'BANISHED'
+        : fairy.circleBroken
+          ? 'CIRCLE BROKEN'
+          : fairy.banishAvailable
+            ? 'READY'
+            : 'LOCKED';
+      const fairyParts = [
+        'Fairy Queen HP: ' + fmtNum(fairy.hp) + '/' + fmtNum(fairy.maxHp),
+        'Eligible Voters: ' + fairy.eligibleVoterCount,
+      ];
+      if (fairy.removedVoterIds.length > 0) {
+        fairyParts.push('Removed: ' + fairy.removedVoterIds.length);
+      }
+      if (fairy.soloMode) {
+        fairyParts.push(fairy.decoyNodeId ? 'Solo Decoy (@' + fairy.decoyNodeId + ')' : 'Solo Mode');
+      }
+      if (fairy.outcome) {
+        fairyParts.push('[' + fairy.outcome + ']');
+      }
+      const fairyEl = el('div', fairyParts.join(' · ') + ' ');
+      fairyEl.setAttribute('data-role', 'fairy-telemetry');
+      const circleText = fairy.changelingExposed
+        ? 'CHANGELING EXPOSED: ' + (fairy.exposedChangelingId || 'revealed')
+        : 'CHANGELING HIDDEN';
+      const circleBadge = badge(circleText, fairy.changelingExposed ? 'ok' : 'warn');
+      circleBadge.setAttribute('data-role', 'fairy-circle-badge');
+      circleBadge.setAttribute('data-changeling-exposed', fairy.changelingExposed ? 'true' : 'false');
+      fairyEl.appendChild(circleBadge);
+      const nameBadge = badge(
+        fairy.trueNameSpoken ? 'TRUE NAME SPOKEN' : 'AWAITING NAME',
+        fairy.trueNameSpoken ? 'ok' : 'meta',
+      );
+      nameBadge.setAttribute('data-role', 'fairy-truename-badge');
+      fairyEl.appendChild(nameBadge);
+      const wardHolderText = fairy.wardHolderId || '—';
+      const banishHolderText = fairy.banishHolderId || '—';
+      const overlapText =
+        fmtNum(fairy.dualWardBanishMs / 1000) + 's/' + fmtNum(fairy.banishDurationMs / 1000) + 's';
+      const holdsKind = fairy.banished
+        ? 'ok'
+        : fairy.circleBroken
+          ? 'bad'
+          : fairy.banishAvailable || fairy.wardAvailable
+            ? 'ok'
+            : 'meta';
+      const holdsBadge = badge(
+        'Ward: ' +
+          wardHolderText +
+          ' + Banish: ' +
+          banishHolderText +
+          ' (' +
+          overlapText +
+          ') ' +
+          fairyStatusLabel,
+        holdsKind,
+      );
+      holdsBadge.setAttribute('data-role', 'fairy-holds-badge');
+      holdsBadge.setAttribute('data-banish-state', fairy.banishState);
+      fairyEl.appendChild(holdsBadge);
+      summaryNodes.push(fairyEl);
     }
     summaryNodes.push(
       el('div', 'Players: ' + counts[0] + ' active / ' + counts[1] + ' disconnected (' + s.connectedClients + ' sockets)'),
