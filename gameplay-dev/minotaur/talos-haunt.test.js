@@ -982,3 +982,128 @@ test('mid-defuse checkpoint/restore produces byte-for-byte identical continuatio
   assert.equal(hash(pair[0].getLog()), hash(pair[1].getLog()));
   assert.equal(hash(pair[0].checkpoint()), hash(pair[1].checkpoint()));
 });
+
+// ---------------------------------------------------------------- 16. Wave 8 regression: strikeAnkle while suppressed does not burn WRENCH
+test('strikeAnkle while Talos is suppressed fails with TALOS_ALREADY_SUPPRESSED and does not consume a WRENCH use', () => {
+  const g = fastForwardToR3({ roomId: 'minotaur-room-a', seed: 101, players: ['p1', 'p2'] });
+  parkTalosAt(g.h, 'spine');
+  g.walkTo('p1', T.DEFUSE_NODE);
+  g.walkTo('p2', T.ANKLE_NODE);
+
+  // p1 suppresses Talos to 0 HP
+  const sup = g.cmd('p1', 'hitTalos', { amount: T.BOSS_HP_PARTY });
+  assert.equal(sup.ok, true);
+  assert.equal(sup.suppressed, true);
+  assert.equal(sup.hp, 0);
+
+  const wrenchBefore = g.h.getSnapshot('p2').items.find((i) => i.id === 'arc-wrench');
+  assert.equal(wrenchBefore.uses, 3);
+  assert.equal(wrenchBefore.spent, false);
+
+  // p2 attempting strikeAnkle (auto-detect and explicit itemId) must fail without consuming WRENCH charges
+  const r1 = g.cmd('p2', 'strikeAnkle');
+  assert.equal(r1.ok, false);
+  assert.equal(r1.error.code, 'TALOS_ALREADY_SUPPRESSED');
+
+  const r2 = g.cmd('p2', 'strikeAnkle', { itemId: 'arc-wrench' });
+  assert.equal(r2.ok, false);
+  assert.equal(r2.error.code, 'TALOS_ALREADY_SUPPRESSED');
+
+  const wrenchAfter = g.h.getSnapshot('p2').items.find((i) => i.id === 'arc-wrench');
+  assert.equal(wrenchAfter.uses, 3, 'WRENCH uses must remain intact when Talos is already suppressed');
+  assert.equal(wrenchAfter.spent, false);
+
+  // Once suppression expires and Talos reboots to 40% HP (80), strikeAnkle succeeds and spends 1 WRENCH use
+  g.advance(T.SUPPRESSED_DURATION_MS);
+  assert.equal(g.h.getSnapshot('p2').haunt.boss.suppressed, false);
+  assert.equal(g.h.getSnapshot('p2').haunt.boss.hp, 80);
+
+  const r3 = g.cmd('p2', 'strikeAnkle');
+  assert.equal(r3.ok, true);
+  assert.equal(r3.amount, 60);
+  assert.equal(r3.wrenchUsed, true);
+  assert.equal(r3.wrenchUsesRemaining, 2);
+  assert.equal(r3.hp, 20);
+});
+
+// ---------------------------------------------------------------- 17. Wave 8 regression: EMP shutdown window freezes during hostPaused
+test('EMP shutdown 10s window freezes while hostPaused is active and resumes with full remaining time after host reconnects', () => {
+  const g = fastForwardToR3({ roomId: 'minotaur-room-a', seed: 103, players: ['p1', 'p2'] });
+  parkTalosAt(g.h, 'spine');
+  g.walkTo('p1', T.DEFUSE_NODE);
+
+  // p1 triggers 10s D261 EMP shutdown, then advances 3s -> 7s remaining
+  const emp = g.cmd('p1', 'useEmp');
+  assert.equal(emp.ok, true);
+  assert.equal(emp.empShutdown, true);
+  assert.equal(emp.empRemainingMs, T.EMP_SHUTDOWN_MS);
+
+  g.advance(3000);
+  const beforePause = g.h.getSnapshot('p1');
+  assert.equal(beforePause.haunt.boss.empShutdown, true);
+  assert.equal(beforePause.haunt.boss.empRemainingMs, 7000);
+  assert.equal(beforePause.haunt.boss.defuseAvailable, true);
+  const vtBeforePause = g.h.getNow();
+
+  // Host disconnects -> match pauses; advancing 25s real time must freeze EMP window completely
+  g.h.setConnected('p1', false, g.getNow());
+  assert.equal(g.h.isHostPaused(), true);
+  g.advance(25000);
+  assert.equal(g.h.getNow(), vtBeforePause, 'virtual clock frozen during host pause');
+  const duringPause = g.h.getSnapshot('p2');
+  assert.equal(duringPause.haunt.hostPaused, true);
+  assert.equal(duringPause.haunt.boss.empShutdown, true);
+  assert.equal(duringPause.haunt.boss.empRemainingMs, 7000, 'EMP remaining time must not drain while hostPaused');
+  assert.equal(duringPause.haunt.boss.defuseAvailable, true);
+
+  // Host reconnects -> full 7000ms remaining resumes cleanly
+  g.h.setConnected('p1', true, g.getNow());
+  assert.equal(g.h.isHostPaused(), false);
+  const afterReconnect = g.h.getSnapshot('p1');
+  assert.equal(afterReconnect.haunt.boss.empShutdown, true);
+  assert.equal(afterReconnect.haunt.boss.empRemainingMs, 7000);
+
+  // Fork checkpoint to verify p1 can still complete full 5s defuse within the preserved 7s window
+  const resumedDefuse = T.createTalosHaunt({
+    roomId: 'minotaur-room-a',
+    seed: 103,
+    checkpoint: g.h.checkpoint(),
+  });
+  let tNow = g.getNow();
+  const started = resumedDefuse.dispatch('p1', {
+    type: 'beginDefuse',
+    commandId: 'emp-resume-begin',
+    stopGeneration: resumedDefuse.getStopGeneration(),
+  }, tNow);
+  assert.equal(started.ok, true);
+  for (let i = 0; i < 4; i += 1) {
+    tNow += 1000;
+    resumedDefuse.advanceTo(tNow);
+    assert.equal(resumedDefuse.dispatch('p1', {
+      type: 'holdAck',
+      commandId: `emp-resume-ack-${i}`,
+      stopGeneration: resumedDefuse.getStopGeneration(),
+      channelId: started.channelId,
+    }, tNow).ok, true);
+  }
+  tNow += 1000;
+  resumedDefuse.advanceTo(tNow);
+  const fin = resumedDefuse.dispatch('p1', {
+    type: 'finishDefuse',
+    commandId: 'emp-resume-fin',
+    stopGeneration: resumedDefuse.getStopGeneration(),
+    channelId: started.channelId,
+  }, tNow);
+  assert.equal(fin.ok, true);
+  assert.equal(resumedDefuse.getPhase(), 'COMPLETE');
+
+  // On original instance, verify exact boundary: still active at +6999ms, expires at +7000ms
+  g.advance(6999);
+  assert.equal(g.h.getSnapshot('p1').haunt.boss.empShutdown, true);
+  assert.equal(g.h.getSnapshot('p1').haunt.boss.empRemainingMs, 1);
+  g.advance(1);
+  assert.equal(g.h.getSnapshot('p1').haunt.boss.empShutdown, false);
+  assert.equal(g.h.getSnapshot('p1').haunt.boss.empRemainingMs, 0);
+  assert.equal(g.h.getSnapshot('p1').haunt.boss.defuseAvailable, false);
+  assert.ok(g.h.getLog().some((e) => e.type === 'emp-shutdown-ended'));
+});

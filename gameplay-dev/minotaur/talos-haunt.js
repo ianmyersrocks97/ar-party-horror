@@ -1325,6 +1325,9 @@ function createTalosHaunt(options = {}) {
         const d = needUp(); if (d) return d;
         if (ph !== 'R3') return fail('WRONG_PHASE', 'ankle strikes are performed in R3');
         if (p.nodeId !== ANKLE_NODE) return fail('WRONG_NODE', `move to ${ANKLE_NODE} to strike Talos's ankle`);
+        if (isSuppressed()) {
+          return fail('TALOS_ALREADY_SUPPRESSED', 'Talos is already suppressed; defuse at spine');
+        }
 
         const wrench = findCarriedItem(pid, 'WRENCH', cmd.itemId);
         if (cmd.itemId !== undefined && !wrench) {
