@@ -108,6 +108,8 @@ function applyStatus(rt, { subjectType, subjectId, type, sourceId, durationMs, p
     if (kara) return kara;
     const sacred = require('./sacred-ward-items.cjs').consumeCurseBlock(rt, subjectId);
     if (sacred) return sacred;
+    const relic = require('./relic-counter-items.cjs').consumeCurseBlock(rt, subjectId);
+    if (relic) return relic;
   }
   const effect = { subjectType, subjectId, type, sourceId, metadata: clone(metadata) };
   if (durationMs !== undefined) effect.expiresAt = rt.now() + durationMs;

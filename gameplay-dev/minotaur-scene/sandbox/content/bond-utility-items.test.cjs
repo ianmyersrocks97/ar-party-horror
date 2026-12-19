@@ -131,6 +131,6 @@ test('D42 cushion breaks on move; D50/D76/D105 hide room; D235 blocks move and h
   assert.doesNotThrow(() => Checkpoints.validate(saved));
   b.advance(20000);
   assert.equal(BondUtility.isMovementBlocked(b.rt, 'p1'), false);
-  assert.equal(C.itemTypes.length, 159);
-  assert.equal(C.instanceIds.length, 186);
+  assert.equal(C.itemTypes.length, 173);
+  assert.equal(C.instanceIds.length, 200);
 });

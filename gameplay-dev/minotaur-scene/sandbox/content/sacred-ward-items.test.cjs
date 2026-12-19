@@ -141,6 +141,6 @@ test('D29 hides, D34 blocks fake-view, D35 silences, D36 protects, D73/D75 bless
 
   const saved = Checkpoints.pack({ runtime: l.rt, tokens: new Map([['a'.repeat(48), { actor: 'p1', epoch: 1 }], ['b'.repeat(48), { actor: 'p2', epoch: 1 }]]), opened: l.now });
   assert.doesNotThrow(() => Checkpoints.validate(saved));
-  assert.equal(C.itemTypes.length, 159);
-  assert.equal(C.instanceIds.length, 186);
+  assert.equal(C.itemTypes.length, 173);
+  assert.equal(C.instanceIds.length, 200);
 });
