@@ -107,6 +107,6 @@ test('D264 blinds, D267 freezes room, D268 hides for phase, D269 extends objecti
 
   const saved = Checkpoints.pack({ runtime: r.rt, tokens: new Map([['a'.repeat(48), { actor: 'p1', epoch: 1 }], ['b'.repeat(48), { actor: 'p2', epoch: 1 }]]), opened: r.now });
   assert.doesNotThrow(() => Checkpoints.validate(saved));
-  assert.equal(C.itemTypes.length, 210);
-  assert.equal(C.instanceIds.length, 237);
+  assert.equal(C.itemTypes.length, 242);
+  assert.equal(C.instanceIds.length, 269);
 });

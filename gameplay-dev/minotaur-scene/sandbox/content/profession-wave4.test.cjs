@@ -46,7 +46,7 @@ test('Wave 4C catalog metadata: 12 new source-grounded professions with zero ove
   const forbidden = new Set(['profession-76', 'profession-79', 'profession-86', 'profession-91', 'profession-36', 'profession-61']);
   const entries = Wave4.catalogEntries();
   assert.equal(entries.length, 12);
-  assert.equal(C.professions.length, 50);
+  assert.equal(C.professions.length, 70);
 
   for (const entry of entries) {
     assert.equal(catalogById.get(entry.id)?.wave4Profession, true, `${entry.id} must be wired into catalog.cjs as wave4Profession`);
