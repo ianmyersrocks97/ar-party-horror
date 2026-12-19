@@ -5,7 +5,7 @@ system_id: content-runtime
 ---
 # Content runtime
 
-**Purpose:** the shared deterministic game runtime for rooms and sessions: room layouts, join/resume/disconnect, checkpoints, per-viewer snapshot redaction, campaign lifecycle, and tribute rounds. Hosts the Content Lab roster of 266 playable item types (293 instances), 103 selectable professions (+ Faith Leader in its dedicated authenticated runtime + CEO kept SPEC_BLOCKED), live spray/acid `damage-cause` and `mind-event` producers, and 27 source-grounded finale scenarios.
+**Purpose:** the shared deterministic game runtime for rooms and sessions: room layouts, join/resume/disconnect, checkpoints, per-viewer snapshot redaction, campaign lifecycle, and tribute rounds. Hosts the Content Lab roster of 266 playable item types (293 instances), 103 selectable professions (+ Faith Leader in its dedicated authenticated runtime + CEO kept SPEC_BLOCKED), live Wave 7 sandbox producers (`damage-cause` spray/acid, `mind-event`, `director-record`, `grapple`, `curse-grab`, `shop-tx`), and 27 source-grounded finale scenarios.
 
 **Interfaces**
 - HTTP routes for roster discovery, run creation, join, resume, disconnect, commands, and checkpoints on an ephemeral or local port.

@@ -90,6 +90,34 @@
       "verificationState": "CODE_COMMITTED_UNITY_HUB_LICENSE_AND_BUILD_GATED"
     }
   },
+  "wave4Baseline20261218": {
+    "date": "2026-12-18",
+    "trackA": {
+      "workspace": "C:/AR-Party-Horror",
+      "branch": "track-a/unified-lan-v2",
+      "wave4Commits": [
+        {
+          "commit": "d43f935",
+          "scope": "Minotaur cancelRevive, opt-in R3 support creatures, live creature/attack/revive telemetry in GET /api/unified/status (Claude Opus PASS)"
+        },
+        {
+          "commit": "cbd5521",
+          "scope": "Desktop Unified Operator Console v2 pure-DOM 2D SVG floorplan & live telemetry overlay (Claude Opus PASS)"
+        },
+        {
+          "commit": "2e04e7d",
+          "scope": "Content Lab Wave 7 live sandbox producers (director-record, grapple, curse-grab, shop-tx) with redaction & recursive in-place rollback (Claude Opus PASS)"
+        }
+      ],
+      "verificationState": "CPU_VERIFIED_WAVE4_CLAUDE_OPUS_PASS"
+    },
+    "trackB": {
+      "workspace": "C:/haunt-work/native-urp",
+      "branch": "native/urp-markerless-v2",
+      "scope": "RoomOcclusionMeshLoader (opt-in knee-height forbidden boxes + missing-shader renderer disable), SupportCreatureArPresenter (slot recycling + strike targeting), real 3s hold-to-revive SendCancelRevive + server-authoritative haunt.revives sync, HauntP3Bootstrap wiring, and SupportCreatureAndOcclusionTests",
+      "verificationState": "CLAUDE_OPUS_RECHECK_IN_PROGRESS_UNITY_HUB_LICENSE_GATED"
+    }
+  },
   "objectiveStatus": "IN_PROGRESS",
   "scheduler": {
     "provider": "T3 application scheduler",

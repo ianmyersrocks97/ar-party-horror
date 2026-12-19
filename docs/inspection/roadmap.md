@@ -12,12 +12,13 @@ title: Roadmap
 - [x] Native Unity URP 14.0.12 client code (markerless spatial v2, HIVE spatial engine & EditMode tests, AR world presenter, offering interactions, QR fallback, occlusion shader, Socket.IO Minotaur client, bodycam darkness renderer, REC HUD, ambient audio mixer, `build-p3.cmd`, `BuildP3` target)
 - [ ] Unity 2022.3.62f3 URP asset import, EditMode tests, shader compile, and `BuildP3` Android APK build (gated on Unity Hub license activation & GPU/RAM headroom)
 - [ ] Physical two-phone Android/Pixel LAN verification (camera, ARCore tracking, markerless relocalization, portrait/landscape orientation parity, host-drop pause, ALL-STOP/resume)
-- [ ] Remaining round-three support creatures and owner decisions on open design defaults
+- [x] Authoritative opt-in Round-3 support creatures (`r3SupportCreatures`), server `cancelRevive` hold-cancel, Desktop 2D SVG live room map, and Track B runtime `RoomOcclusionMeshLoader` + `SupportCreatureArPresenter`
+- [ ] Owner decisions on open design defaults (attack/down/breather/drift thresholds and enabling R3 support creatures by default)
 
 ## Milestone 2 — Roster depth
 
-- [x] Content Lab expansion to 266 playable item types (293 instances; 100% of all 286 non-dropped detailed-rule items) and 103 selectable professions (+ Faith Leader separate + CEO SPEC_BLOCKED = 100% of all 105 professions) with live spray/acid & mind-event producers, per-viewer redaction, and checkpoints
-- [ ] Owner lock on CEO tier scaling and connect remaining physical-room producers (doors/vents, grapple/curse-grab, Director ledger feeds, noise ping persistence)
+- [x] Content Lab expansion to 266 playable item types (293 instances; 100% of all 286 non-dropped detailed-rule items) and 103 selectable professions (+ Faith Leader separate + CEO SPEC_BLOCKED = 100% of all 105 professions) with Wave 7 live producers (`damage-cause` spray/acid, `mind-event`, `director-record`, `grapple`, `curse-grab`, `shop-tx`), per-viewer redaction, and checkpoints
+- [ ] Owner lock on CEO tier scaling and connect remaining physical-room producers (doors/vents, noise ping persistence, device sensors)
 - [ ] Effect text for about 280 unclassified source item IDs
 
 ## Milestone 3 — More haunts
@@ -28,7 +29,7 @@ title: Roadmap
 ## Engineering
 
 - [x] Inspection generator
-- [x] Re-record test evidence for Wave 3 (`minotaur-core` and `content-runtime`) locally
+- [x] Re-record test evidence for Wave 4 (`minotaur-core` and `content-runtime`) locally
 - [ ] Publish updated inspection content to mominc.online after owner approval
 - [ ] Private source access for authorized reviewers
 - [ ] Automatic regeneration on each integration commit

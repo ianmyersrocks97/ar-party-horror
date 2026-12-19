@@ -4,18 +4,18 @@ title: Status
 ---
 # Status
 
-The [Tests](../tests/) page records each automated result with its tested revision. This page distinguishes what is built and CPU-verified on the 2026-12-18 Wave 3 baseline from what remains environment-, license-, or hardware-gated.
+The [Tests](../tests/) page records each automated result with its tested revision. This page distinguishes what is built and CPU-verified on the 2026-12-18 Wave 4 baseline from what remains environment-, license-, or hardware-gated.
 
 ## Current focus
 
 End-to-end markerless LAN Minotaur haunt running on the unified Socket.IO server v2 and the native Unity URP 14.0.12 client, alongside the expanded Content Lab roster. The browser build remains the simulator and test harness.
 
-## Built and CPU-verified (2026-12-18 Wave 3 baseline)
+## Built and CPU-verified (2026-12-18 Wave 4 baseline)
 
-- **Unified Socket.IO LAN server v2 & Desktop Operator Console:** single ALL-STOP propagating across active host parties and map jobs with strictly host-only resume, 10-minute reconnect TTL, host-drop pause with seat-expiry handover, 2.5 s anti-cheat tracking-loss immunity delay, pose relay, LAN discovery beacon, channel-cancel bookkeeping, `If-Match` ETag optimistic concurrency on RoomPackage v2 PUTs, live round/tribute status, and the desktop Unified Haunt Operator Console UI.
+- **Unified Socket.IO LAN server v2 & Desktop Operator Console v2:** single ALL-STOP propagating across active host parties and map jobs with strictly host-only resume, server-side `cancelRevive` hold-cancel, opt-in authoritative Round-3 support creatures, 10-minute reconnect TTL, host-drop pause with seat-expiry handover, 2.5 s anti-cheat tracking-loss immunity delay, pose relay, LAN discovery beacon, channel-cancel bookkeeping, `If-Match` ETag optimistic concurrency on RoomPackage v2 PUTs, live round/tribute/creature/attack/revive telemetry, and the desktop Unified Haunt Operator Console UI with pure-DOM live 2D SVG floorplan.
 - **Markerless RoomPackage v2 and A4 pipeline:** canonical schema with TypeScript and Python validators, proper `det(R)=+1` OpenCV-to-Unity alignment with portrait orientation parity, per-player localizer queue, optional-depth tracked scans, CPU structural landmarks, Florence-2/XFeat A4 adapters with commercial license audit, real-room v1-to-v2 migration CLI, and CPU-only relocalization benchmark.
-- **Content Lab roster:** 266 playable item types (293 instances, covering 100% of all 286 non-dropped detailed-rule items through Wave 6), 103 selectable professions (+ Faith Leader in its dedicated runtime + CEO kept SPEC_BLOCKED = 100% of all 105 professions), live `damage-cause` spray/acid and `mind-event` producers, per-viewer private-intel redaction, checkpoint persistence, and 27 source-grounded finale scenarios.
-- **Native Unity Track B client code (separate branch):** URP 14.0.12 package config, automated `UrpP3AssetSetup` Editor tool, markerless spatial v2, reusable HIVE spatial engine interfaces & pure-C# confidence gate, Socket.IO Minotaur client and LAN discovery, AR world presenter, offering/tribute interaction controller, QR/manual URL join fallback, depth-only occlusion shader/generator, bodycam darkness render feature/shader and REC HUD, ambient lane audio mixer, EditMode NUnit test suites, P3 bootstrap, `build-p3.cmd` pipeline script, and Android `BuildP3` build entry point.
+- **Content Lab roster & Wave 7 live producers:** 266 playable item types (293 instances, covering 100% of all 286 non-dropped detailed-rule items), 103 selectable professions (+ Faith Leader in its dedicated runtime + CEO kept SPEC_BLOCKED = 100% of all 105 professions), live `damage-cause` spray/acid, `mind-event`, `director-record`, `grapple`, `curse-grab`, and `shop-tx` producers, per-viewer private-intel redaction, checkpoint persistence, and 27 source-grounded finale scenarios.
+- **Native Unity Track B client code (separate branch):** URP 14.0.12 package config, automated `UrpP3AssetSetup` Editor tool, markerless spatial v2, reusable HIVE spatial engine interfaces & pure-C# confidence gate, Socket.IO Minotaur client with `SendCancelRevive` and LAN discovery, AR world presenter, R1–R3 support creature AR presenter with strike targeting, real 3 s hold-to-revive with server cancel, runtime `RoomOcclusionMeshLoader`, QR/manual URL join fallback, depth-only occlusion shader/generator, bodycam darkness render feature/shader and REC HUD, ambient lane audio mixer, EditMode NUnit test suites, P3 bootstrap, `build-p3.cmd` pipeline script, and Android `BuildP3` build entry point.
 
 ## Environment-, license-, and hardware-gated (not yet verified)
 
