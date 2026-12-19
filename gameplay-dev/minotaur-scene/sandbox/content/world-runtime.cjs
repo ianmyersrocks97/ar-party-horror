@@ -21,6 +21,7 @@ const CombatMeals = require('./combat-and-meal-items.cjs');
 const TacticalWards = require('./tactical-ward-items.cjs');
 const Arsenal = require('./arsenal-items.cjs');
 const LureCeasefire = require('./lure-ceasefire-items.cjs');
+const BondUtility = require('./bond-utility-items.cjs');
 
 const DEV_MONSTER_ID = 'dev-haunt';
 const DEV_MONSTER_KIND = Object.freeze(['swarm-weakling','normal','boss']);
@@ -111,7 +112,7 @@ function setup(rt) {
 }
 function tick(rt) {
   if (!rt?.state || rt.state.lifecycle !== 'RUNNING') return 0;
-  const worldRemoved = (rt.state[LureCeasefire.STORE_KEY] ? LureCeasefire.tick(rt) : 0) + (rt.state[Arsenal.STORE_KEY] ? Arsenal.tick(rt) : 0) + (rt.state[TacticalWards.STORE_KEY] ? TacticalWards.tick(rt) : 0) + (rt.state[CombatMeals.STORE_KEY] ? CombatMeals.tick(rt) : 0) + (rt.state[MonsterControl.STORE_KEY] ? MonsterControl.tick(rt) : 0) + (rt.state.crossingWardItemsI010 ? Crossing.tick(rt) : 0) + W.tickWorldEffects(rt) + Wards.tick(rt) + Cleanse.tick(rt) + Truth.tick(rt) + Spatial.tick(rt) + (rt.state.playerSupportI008 ? PlayerSupport.tick(rt) : 0);
+  const worldRemoved = (rt.state[BondUtility.STORE_KEY] ? BondUtility.tick(rt) : 0) + (rt.state[LureCeasefire.STORE_KEY] ? LureCeasefire.tick(rt) : 0) + (rt.state[Arsenal.STORE_KEY] ? Arsenal.tick(rt) : 0) + (rt.state[TacticalWards.STORE_KEY] ? TacticalWards.tick(rt) : 0) + (rt.state[CombatMeals.STORE_KEY] ? CombatMeals.tick(rt) : 0) + (rt.state[MonsterControl.STORE_KEY] ? MonsterControl.tick(rt) : 0) + (rt.state.crossingWardItemsI010 ? Crossing.tick(rt) : 0) + W.tickWorldEffects(rt) + Wards.tick(rt) + Cleanse.tick(rt) + Truth.tick(rt) + Spatial.tick(rt) + (rt.state.playerSupportI008 ? PlayerSupport.tick(rt) : 0);
   Hooks.prune(rt);
   const state = config(rt), before = state.externalStatuses.length;
   state.externalStatuses = state.externalStatuses.filter(x => !Number.isFinite(x.expiresAt) || rt.now() < x.expiresAt);
@@ -133,6 +134,7 @@ function temporaryClear(rt) {
   if (rt.state[TacticalWards.STORE_KEY]) TacticalWards.reset(rt);
   if (rt.state[Arsenal.STORE_KEY]) Arsenal.reset(rt);
   if (rt.state[LureCeasefire.STORE_KEY]) LureCeasefire.reset(rt);
+  if (rt.state[BondUtility.STORE_KEY]) BondUtility.reset(rt);
   if (rt.state.professionTracking) Tracking.reset(rt);
   Hooks.reset(rt);
   for (const [id, state] of Object.entries(progress)) rt.state.items[id].worldEffectState = state;
@@ -160,7 +162,7 @@ function distraction(rt, monsterId) {
 function canTarget(rt, monsterId, actorId) {
   if (!rt.state.monsters?.[monsterId]) fail('Unknown monster');
   if (Robots.machineDisabled(rt, monsterId) || distraction(rt, monsterId)) return false;
-  return W.monsterCanTarget(rt, actorId) && !isVanished(rt, actorId) && (rt.state.lifecycle !== 'RUNNING' || Wards.canTarget(rt, actorId)) && (rt.state.lifecycle !== 'RUNNING' || !rt.state[MonsterControl.STORE_KEY] || MonsterControl.canTarget(rt, monsterId, actorId, { at: rt.now() })) && (rt.state.lifecycle !== 'RUNNING' || CombatMeals.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || TacticalWards.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || Arsenal.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || LureCeasefire.canTarget(rt, monsterId));
+  return W.monsterCanTarget(rt, actorId) && !isVanished(rt, actorId) && (rt.state.lifecycle !== 'RUNNING' || Wards.canTarget(rt, actorId)) && (rt.state.lifecycle !== 'RUNNING' || !rt.state[MonsterControl.STORE_KEY] || MonsterControl.canTarget(rt, monsterId, actorId, { at: rt.now() })) && (rt.state.lifecycle !== 'RUNNING' || CombatMeals.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || TacticalWards.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || Arsenal.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || LureCeasefire.canTarget(rt, monsterId)) && (rt.state.lifecycle !== 'RUNNING' || BondUtility.canTarget(rt, monsterId, actorId));
 }
 function trackNode(rt, monsterId, actorId) {
   if (!rt.state.monsters?.[monsterId]) fail('Unknown monster');
@@ -168,7 +170,7 @@ function trackNode(rt, monsterId, actorId) {
   if (activeDistraction) return activeDistraction.phoneNode;
   const lureAnchor = rt.state.lifecycle === 'RUNNING' ? LureCeasefire.activeLureAnchor(rt) : null;
   if (lureAnchor) return lureAnchor;
-  if (rt.state.lifecycle === 'RUNNING' && TacticalWards.isHidden(rt, actorId)) return null;
+  if (rt.state.lifecycle === 'RUNNING' && (TacticalWards.isHidden(rt, actorId) || BondUtility.isHidden(rt, actorId))) return null;
   if (rt.state.lifecycle === 'RUNNING' && rt.state[MonsterControl.STORE_KEY] && MonsterControl.losesNode(rt, monsterId, actorId, { at: rt.now() })) return null;
   if (glowing(rt, actorId)) return rt.state.players[actorId].nodeRole;
   if (isVanished(rt, actorId)) return null;
@@ -265,7 +267,7 @@ function afterMove(rt, id, fromNodeRole, toNodeRole) {
   if (fromNodeRole === toNodeRole) return { moved: false, noise: false, knownNode: trackNode(rt, DEV_MONSTER_ID, id) };
   const vanished = isVanished(rt, id);
   const multiplier = P.vanishedNoiseRadiusMultiplier({ state: rt.state }, { actorId: id, nowMs: rt.now() });
-  const silenced = P.roomNoiseSilenced({ state: rt.state }, rt.state.players[id].roomId || rt.state.roomId, rt.now());
+  const silenced = P.roomNoiseSilenced({ state: rt.state }, rt.state.players[id].roomId || rt.state.roomId, rt.now()) || BondUtility.isNoiseMasked(rt);
   const noise = silenced ? { emitted: false, reason: 'room-silenced' } : W.emitMovementNoise(rt, { actorId: id, nodeRole: toNodeRole });
   if (noise.emitted && Array.isArray(rt.state.events)) {
     const emitted = rt.state.events.slice().reverse().find(event => event.type === 'movement-noise' && event.actor === id);
@@ -303,6 +305,10 @@ function use(rt, id, itemId, target, onCommitted) {
   }
   if (C.itemDefinition(item.typeId)?.lureCeasefireEffect) {
     LureCeasefire.use(rt, { actorId: id, itemId, target });
+    return true;
+  }
+  if (C.itemDefinition(item.typeId)?.bondUtilityEffect) {
+    BondUtility.use(rt, { actorId: id, itemId, target });
     return true;
   }
   if (C.itemDefinition(item.typeId)?.playerSupportEffect) {
@@ -508,6 +514,7 @@ function publicSnapshot(rt, state, viewerId) {
   delete state[TacticalWards.STORE_KEY];
   delete state[Arsenal.STORE_KEY];
   delete state[LureCeasefire.STORE_KEY];
+  delete state[BondUtility.STORE_KEY];
   delete state.professionFaithLeader;
   delete state.professionTracking;
   delete state.professionFisherman;
@@ -598,6 +605,7 @@ function snapshot(rt, participant) {
     tacticalWard: TacticalWards.snapshot(rt, id),
     arsenal: Arsenal.snapshot(rt, id),
     lureCeasefire: LureCeasefire.snapshot(rt),
+    bondUtility: BondUtility.snapshot(rt, id),
     crossingWards: rt.state.crossingWardItemsI010 ? Crossing.snapshot(rt).placements : [],
     checkedAnchors: C.roles.filter(anchor => Wards.anchorChecked(rt, anchor)),
     fakeView: W.statusActive(rt, 'player', id, 'fake-view') && !Wards.blocksFakeView(rt, subject.nodeRole),
