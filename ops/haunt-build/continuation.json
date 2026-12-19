@@ -301,6 +301,43 @@
       "verificationState": "CPU_STATIC_VERIFIED_CLAUDE_OPUS_0P0_0P1_UNITY_HUB_LICENSE_GATED"
     }
   },
+  "wave11Baseline20261219": {
+    "date": "2026-12-19",
+    "trackA": {
+      "workspace": "C:/AR-Party-Horror",
+      "branch": "track-a/unified-lan-v2",
+      "wave11Commits": [
+        {
+          "commit": "e5d4334",
+          "scope": "9th & 10th full multi-round haunts: Cerberus H5-03 Gate Passage & Mirror Banish (cerberus-haunt.js + 18/18 tests) and Sidhe Fairy Queen H9-02 Circle Vote & Dual-Node Ward/Banish (fairy-haunt.js + 18/18 tests, strict neutral seat-expiry privacy & roster-shrink solo/circle-broken handling)"
+        },
+        {
+          "commit": "542000f",
+          "scope": "Canonical game-type defaults for Cerberus (zombie_lava) & Sidhe Fairy Queen (mafia) in game-types.js (19/19 tests)"
+        },
+        {
+          "commit": "6526703",
+          "scope": "10-haunt unified LAN host (unified-haunt.ts + 17/17 tests) with Cerberus/Fairy strict Zod commands, CSPRNG Fairy matchNonce, poseUpdate physical sidestep forwarding, and status telemetry (Claude Opus Re-Check PASS)"
+        },
+        {
+          "commit": "40fa759",
+          "scope": "Desktop Operator Console v9 10-haunt switcher, Cerberus & Fairy Queen telemetry, 2D SVG map overlays, and strict changeling privacy (17/17 subtests PASS, Claude Opus PASS)"
+        },
+        {
+          "commit": "b7ee059",
+          "scope": "Handle reportMotion in gameTypeOverlay without UNKNOWN_COMMAND spam on non-Golem haunts (Track B review P2-3 polish)"
+        }
+      ],
+      "verificationState": "CPU_VERIFIED_WAVE11_CLAUDE_OPUS_PASS"
+    },
+    "trackB": {
+      "workspace": "C:/haunt-work/native-urp",
+      "branch": "native/urp-markerless-v2",
+      "headCommit": "5119baf",
+      "scope": "CerberusGateArPresenter (H5-03), FairyVoteArPresenter (H9-02, strict low-profile changeling cue, no self-vote, locked tap vote target), MinotaurArWorldPresenter non-Minotaur bull/lane/offering hiding while preserving shared revive beacons across all 10 haunts, 10-haunt MinotaurClient & HauntP3Bootstrap wiring, and 26 new EditMode NUnit tests (Claude Opus PASS 0 P0 / 0 P1 + P2 polish applied)",
+      "verificationState": "CPU_STATIC_VERIFIED_CLAUDE_OPUS_PASS_UNITY_HUB_LICENSE_GATED"
+    }
+  },
   "objectiveStatus": "IN_PROGRESS",
   "scheduler": {
     "provider": "T3 application scheduler",
@@ -345,7 +382,7 @@
     "Other historical source blockers require per-ID fresh reconciliation; see historicalSourceBlockers20261122. No blanket all-remaining-blocked claim."
   ],
   "safety": "Preserve unrelated dirty host/phone/mapper/reconstruction files. No git add -A. Reconcile lease owner/task identity before recovery; do not cancel productive workers or unknown processes. Stop this scheduler when no independent eligible work remains and every remaining ID has a precise escalated blocker.",
-  "updatedAt": "2026-12-19T17:20:00Z",
+  "updatedAt": "2026-12-19T19:31:00Z",
   "queue": {
     "schema": "haunt-promotion/2",
     "migrationBackup": "ops/haunt-build/queue-before-v2-20261122T012753Z.sqlite3",

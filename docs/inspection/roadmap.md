@@ -29,12 +29,13 @@ title: Roadmap
 - [x] Fourth full multi-round authoritative haunt (`talos-haunt.js`, H10-01 Talos Defuse) wired end-to-end across Unified LAN host (`switch-haunt`), Desktop Console v6 2D SVG overlay, and Track B Unity `TalosDefuseArPresenter`
 - [x] Fifth & sixth full multi-round authoritative haunts (`golem-haunt.js` H8-01 Fall and Wipe; `drowned-haunt.js` H4-03 Salt, Pour, and Carry) plus all 11 locked game types (`B0`–`B10`) & Haunt Math V2 (`game-types.js`) wired end-to-end across Unified LAN host, Desktop Console v7, and Track B Unity hands-free spatial AR (`SpatialArHandsFreeController`, `GameTypeArOverlayPresenter`, `GolemWipeArPresenter`, `DrownedSealArPresenter`)
 - [x] Seventh & eighth full multi-round authoritative haunts (`clown-haunt.js` H0-03 Tell and Strike; `werewolf-haunt.js` H6-03 Silver-Stun and Restraint) wired end-to-end across 8-haunt Unified LAN host, Desktop Console v8, and Track B Unity (`ClownStrikeArPresenter`, `WerewolfRestraintArPresenter`), plus hands-free spatial AR retrofitted across Minotaur, Dracula, The Queen, and Talos
+- [x] Ninth & tenth full multi-round authoritative haunts (`cerberus-haunt.js` H5-03 Gate Passage & True-Name Mirror Banish; `fairy-haunt.js` H9-02 Sidhe Fairy Queen Circle Vote & Dual-Node Ward/Banish) wired end-to-end across 10-haunt Unified LAN host, Desktop Console v9, and Track B Unity (`CerberusGateArPresenter`, `FairyVoteArPresenter`, plus `MinotaurArWorldPresenter` non-Minotaur visual polish keeping shared revive beacons across all 10 haunts)
 - [ ] Physical playtest tuning and additional source-locked multi-round haunts once owner locks remaining design clauses
 
 ## Engineering
 
 - [x] Inspection generator
-- [x] Re-record test evidence for Wave 10 (`minotaur-core` and `content-runtime`) locally
+- [x] Re-record test evidence for Wave 11 (`minotaur-core` and `content-runtime`) locally
 - [ ] Publish updated inspection content to mominc.online after owner approval
 - [ ] Private source access for authorized reviewers
 - [ ] Automatic regeneration on each integration commit
