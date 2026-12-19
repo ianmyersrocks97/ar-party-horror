@@ -103,6 +103,10 @@ function applyStatus(rt, { subjectType, subjectId, type, sourceId, durationMs, p
   if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) fail('Invalid status metadata');
   const garment = require('./garment-ward-runtime.cjs').block(rt, {subjectType,subjectId,type,sourceId,durationMs,phaseId,roomId,metadata,origin,incomingId}, options);
   if (garment) return garment;
+  if (subjectType === 'player' && type === 'curse') {
+    const kara = require('./tactical-ward-items.cjs').consumeCurseBlock(rt, subjectId);
+    if (kara) return kara;
+  }
   const effect = { subjectType, subjectId, type, sourceId, metadata: clone(metadata) };
   if (durationMs !== undefined) effect.expiresAt = rt.now() + durationMs;
   if (phaseId !== undefined) effect.phaseId = phaseId;

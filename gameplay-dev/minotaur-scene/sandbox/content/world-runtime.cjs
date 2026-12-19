@@ -18,6 +18,7 @@ const Garment = require('./garment-ward-items.cjs');
 const MonsterControl = require('./monster-control-items.cjs');
 const MonsterControlRuntime = require('./monster-control-runtime.cjs');
 const CombatMeals = require('./combat-and-meal-items.cjs');
+const TacticalWards = require('./tactical-ward-items.cjs');
 
 const DEV_MONSTER_ID = 'dev-haunt';
 const DEV_MONSTER_KIND = Object.freeze(['swarm-weakling','normal','boss']);
@@ -108,7 +109,7 @@ function setup(rt) {
 }
 function tick(rt) {
   if (!rt?.state || rt.state.lifecycle !== 'RUNNING') return 0;
-  const worldRemoved = (rt.state[CombatMeals.STORE_KEY] ? CombatMeals.tick(rt) : 0) + (rt.state[MonsterControl.STORE_KEY] ? MonsterControl.tick(rt) : 0) + (rt.state.crossingWardItemsI010 ? Crossing.tick(rt) : 0) + W.tickWorldEffects(rt) + Wards.tick(rt) + Cleanse.tick(rt) + Truth.tick(rt) + Spatial.tick(rt) + (rt.state.playerSupportI008 ? PlayerSupport.tick(rt) : 0);
+  const worldRemoved = (rt.state[TacticalWards.STORE_KEY] ? TacticalWards.tick(rt) : 0) + (rt.state[CombatMeals.STORE_KEY] ? CombatMeals.tick(rt) : 0) + (rt.state[MonsterControl.STORE_KEY] ? MonsterControl.tick(rt) : 0) + (rt.state.crossingWardItemsI010 ? Crossing.tick(rt) : 0) + W.tickWorldEffects(rt) + Wards.tick(rt) + Cleanse.tick(rt) + Truth.tick(rt) + Spatial.tick(rt) + (rt.state.playerSupportI008 ? PlayerSupport.tick(rt) : 0);
   Hooks.prune(rt);
   const state = config(rt), before = state.externalStatuses.length;
   state.externalStatuses = state.externalStatuses.filter(x => !Number.isFinite(x.expiresAt) || rt.now() < x.expiresAt);
@@ -127,6 +128,7 @@ function temporaryClear(rt) {
   if (rt.state.crossingWardItemsI010) Crossing.reset(rt);
   if (rt.state[MonsterControl.STORE_KEY]) MonsterControl.reset(rt);
   if (rt.state[CombatMeals.STORE_KEY]) CombatMeals.reset(rt);
+  if (rt.state[TacticalWards.STORE_KEY]) TacticalWards.reset(rt);
   if (rt.state.professionTracking) Tracking.reset(rt);
   Hooks.reset(rt);
   for (const [id, state] of Object.entries(progress)) rt.state.items[id].worldEffectState = state;
@@ -154,12 +156,13 @@ function distraction(rt, monsterId) {
 function canTarget(rt, monsterId, actorId) {
   if (!rt.state.monsters?.[monsterId]) fail('Unknown monster');
   if (Robots.machineDisabled(rt, monsterId) || distraction(rt, monsterId)) return false;
-  return W.monsterCanTarget(rt, actorId) && !isVanished(rt, actorId) && (rt.state.lifecycle !== 'RUNNING' || Wards.canTarget(rt, actorId)) && (rt.state.lifecycle !== 'RUNNING' || !rt.state[MonsterControl.STORE_KEY] || MonsterControl.canTarget(rt, monsterId, actorId, { at: rt.now() })) && (rt.state.lifecycle !== 'RUNNING' || CombatMeals.canTarget(rt, monsterId, actorId));
+  return W.monsterCanTarget(rt, actorId) && !isVanished(rt, actorId) && (rt.state.lifecycle !== 'RUNNING' || Wards.canTarget(rt, actorId)) && (rt.state.lifecycle !== 'RUNNING' || !rt.state[MonsterControl.STORE_KEY] || MonsterControl.canTarget(rt, monsterId, actorId, { at: rt.now() })) && (rt.state.lifecycle !== 'RUNNING' || CombatMeals.canTarget(rt, monsterId, actorId)) && (rt.state.lifecycle !== 'RUNNING' || TacticalWards.canTarget(rt, monsterId, actorId));
 }
 function trackNode(rt, monsterId, actorId) {
   if (!rt.state.monsters?.[monsterId]) fail('Unknown monster');
   const activeDistraction = distraction(rt, monsterId);
   if (activeDistraction) return activeDistraction.phoneNode;
+  if (rt.state.lifecycle === 'RUNNING' && TacticalWards.isHidden(rt, actorId)) return null;
   if (rt.state.lifecycle === 'RUNNING' && rt.state[MonsterControl.STORE_KEY] && MonsterControl.losesNode(rt, monsterId, actorId, { at: rt.now() })) return null;
   if (glowing(rt, actorId)) return rt.state.players[actorId].nodeRole;
   if (isVanished(rt, actorId)) return null;
@@ -190,7 +193,7 @@ function crossingCommit(rt, monsterId, operation) {
   // These predicate inputs may legitimately change during commit (one-use
   // wards, for example), but never during the initial external clock callback.
   const predicateInputs = () => JSON.stringify([state.worldEffects, state.wardItemsI004,
-    state.professionActions, state.extensions, state.effects, state.robotHaunt, state[MonsterControl.STORE_KEY], state[CombatMeals.STORE_KEY]]);
+    state.professionActions, state.extensions, state.effects, state.robotHaunt, state[MonsterControl.STORE_KEY], state[CombatMeals.STORE_KEY], state[TacticalWards.STORE_KEY]]);
   const before = predicateInputs();
   check();
   const now = clock.call(rt);
@@ -231,6 +234,7 @@ function crossMonster(rt, monsterId, anchorId, nodeRole, nextNode) {
   if (rt.state.crossingWardItemsI010 && !Crossing.canCross(rt,{monsterId,fromAnchorId:monster.nodeRole,toAnchorId:nodeRole})) return {crossed:false,reason:'crossing-ward',monsterId,anchorId};
   if (rt.state[MonsterControl.STORE_KEY] && !MonsterControl.canMoveNode(rt, { monsterId, fromNode: monster.nodeRole, toNode: nodeRole, at: rt.now() })) return { crossed: false, reason: 'monster-bound', monsterId, anchorId };
   if (rt.state[CombatMeals.STORE_KEY] && !CombatMeals.canCross(rt, monsterId, monster.nodeRole)) return { crossed: false, reason: 'combat-meal-ward', monsterId, anchorId };
+  if (rt.state[TacticalWards.STORE_KEY] && !TacticalWards.canCross(rt, monsterId, monster.nodeRole, nodeRole)) return { crossed: false, reason: 'tactical-ward', monsterId, anchorId };
   if (!Wards.canCross(rt, monsterId, anchorId) || !W.monsterCanCross(rt, anchorId, monster.nodeRole)) return { crossed: false, reason: 'warded', monsterId, anchorId };
   // Record only this accepted crossing; blocked moves and fixture placement leave no new trail.
   const departure = Tracking.prepareDeparture(rt, monsterId, nodeRole);
@@ -279,6 +283,10 @@ function use(rt, id, itemId, target, onCommitted) {
   }
   if (C.itemDefinition(item.typeId)?.combatMealEffect) {
     CombatMeals.use(rt, { actorId: id, itemId, target });
+    return true;
+  }
+  if (C.itemDefinition(item.typeId)?.tacticalWardEffect) {
+    TacticalWards.use(rt, { actorId: id, itemId, target });
     return true;
   }
   if (C.itemDefinition(item.typeId)?.playerSupportEffect) {
@@ -481,6 +489,7 @@ function publicSnapshot(rt, state, viewerId) {
   delete state.garmentWardItems;
   delete state.crossingWardItemsI010;
   delete state[CombatMeals.STORE_KEY];
+  delete state[TacticalWards.STORE_KEY];
   delete state.professionFaithLeader;
   delete state.professionTracking;
   delete state.professionFisherman;
@@ -565,8 +574,9 @@ function snapshot(rt, participant) {
     light: W.hasLight(rt, id),
     glowing: glowing(rt, id),
     directorMessage: Cleanse.snapshot(rt, id)?.statuses.some(x => x.type === 'garbled-director-message') ? '[garbled Director message]' : (C.scenarios.find(x => x.id === rt.state.scenarioId)?.instructions || C.scenarios.find(x => x.id === rt.state.scenarioId)?.title || ''),
-    litAnchors: C.roles.filter(anchor => Wards.lightAt(rt, anchor) || rt.state.crossingWardItemsI010 && Crossing.lightAt(rt,anchor) || CombatMeals.lightAt(rt, anchor)),
+    litAnchors: C.roles.filter(anchor => Wards.lightAt(rt, anchor) || rt.state.crossingWardItemsI010 && Crossing.lightAt(rt,anchor) || CombatMeals.lightAt(rt, anchor) || TacticalWards.lightAt(rt, anchor)),
     bunkerActive: CombatMeals.bunkerActive(rt),
+    tacticalWard: TacticalWards.snapshot(rt, id),
     crossingWards: rt.state.crossingWardItemsI010 ? Crossing.snapshot(rt).placements : [],
     checkedAnchors: C.roles.filter(anchor => Wards.anchorChecked(rt, anchor)),
     fakeView: W.statusActive(rt, 'player', id, 'fake-view') && !Wards.blocksFakeView(rt, subject.nodeRole),
