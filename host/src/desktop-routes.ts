@@ -190,6 +190,7 @@ function addNoStoreHeaders(res: Response): void {
   res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
   res.setHeader("Pragma", "no-cache");
   res.setHeader("Referrer-Policy", "no-referrer");
+  res.setHeader("X-Content-Type-Options", "nosniff");
 }
 
 export function registerDesktopRoutes(
@@ -662,6 +663,10 @@ export function registerDesktopRoutes(
   app.get('/assets/room-spatial-panel.mjs', (_req, res) => {
     addNoStoreHeaders(res);
     res.type('application/javascript').sendFile(join(resolvedAppRoot, 'host', 'src', 'room-spatial-panel.mjs'));
+  });
+  app.get('/assets/unified-panel.mjs', (_req, res) => {
+    addNoStoreHeaders(res);
+    res.type('application/javascript').sendFile(join(resolvedAppRoot, 'host', 'src', 'unified-panel.mjs'));
   });
   app.get('/assets/room-location-panel.mjs', (_req, res) => {
     addNoStoreHeaders(res);

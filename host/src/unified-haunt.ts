@@ -408,6 +408,17 @@ export function registerUnifiedHaunt(
       res.status(409).json({ error: 'Cannot replace room package while match is active' });
       return;
     }
+    const currentEtag = packageEtag(activePackage);
+    const ifMatchHeader = typeof req.headers['if-match'] === 'string' ? req.headers['if-match'].trim() : '';
+    if (!ifMatchHeader || ifMatchHeader !== currentEtag) {
+      res.setHeader('ETag', currentEtag);
+      res.status(412).json({
+        error: 'Precondition Failed: If-Match header must match current package ETag',
+        currentEtag,
+        currentRevision: activePackage.mapRevision,
+      });
+      return;
+    }
     let candidate: RoomPackageV2;
     try {
       candidate = validateRoomPackageV2(req.body);
@@ -521,14 +532,26 @@ export function registerUnifiedHaunt(
           trackingImmune: Boolean(p.trackingImmune),
         }))
       : [];
+    const phase = haunt.getPhase();
+    const roundMatch = /^R(\d+)$/.exec(phase);
+    const round = roundMatch ? Number(roundMatch[1]) : null;
+    const tributes = refSnap?.haunt
+      ? {
+          delivered: Number(refSnap.haunt.tributesDelivered ?? 0),
+          target: Number(refSnap.haunt.tributesTarget ?? 10),
+          remaining: Number(refSnap.haunt.tributesRemaining ?? 10),
+        }
+      : { delivered: 0, target: 10, remaining: 10 };
     res.json({
       roomId: activePackage.roomId,
       frameId: activePackage.frameId,
       mapRevision: activePackage.mapRevision,
-      phase: haunt.getPhase(),
+      phase,
+      round,
+      tributes,
       hostId,
       hostPaused: Boolean(haunt.isHostPaused()),
-      stopped: haunt.getPhase() === 'STOPPED',
+      stopped: phase === 'STOPPED',
       stopGeneration: haunt.engine._state.stopGeneration,
       landmarkCount: activePackage.landmarks.length,
       nodeBindingCount: activePackage.nodeBindings.length,

@@ -38,7 +38,7 @@ export const DESKTOP_HTML = `<!DOCTYPE html>
     .hidden { display: none !important; }
     .code { font-family: monospace; background: #222; padding: 2px 6px; border-radius: 3px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    body.mapper #joinQRRow, body.mapper #openPlayerBtn { display: none !important; }
+    body.mapper #joinQRRow, body.mapper #openPlayerBtn, body.mapper #unifiedSection { display: none !important; }
     @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
     .upload-area { border: 2px dashed #444; border-radius: 8px; padding: 24px; text-align: center; margin: 12px 0; }
     .upload-area.drag { border-color: #3b82f6; background: #1e3a5f; }
@@ -162,6 +162,11 @@ export const DESKTOP_HTML = `<!DOCTYPE html>
         <button id="stopBtn" class="danger">ALL STOP</button>
       </div>
       <div id="stopStatus" class="hidden"></div>
+    </div>
+
+    <div class="section" id="unifiedSection">
+      <h2>5. Unified Haunt Operator Console</h2>
+      <div id="unifiedMount"></div>
     </div>
   </div>
 
@@ -644,6 +649,13 @@ export const DESKTOP_HTML = `<!DOCTYPE html>
       restoreUI();
       if (state.setId) startCapturePolling();
     });
+  </script>
+  <script type="module">
+    import { mountUnifiedPanel } from '/assets/unified-panel.mjs';
+    if (location.pathname !== '/map') {
+      const panel = mountUnifiedPanel(document.getElementById('unifiedMount'), { getToken: () => state.controllerToken });
+      window.addEventListener('beforeunload', () => panel.dispose(), { once: true });
+    }
   </script>
 </body>
 </html>`;

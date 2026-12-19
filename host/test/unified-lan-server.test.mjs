@@ -356,15 +356,32 @@ test('unified LAN server: HTTP RoomPackage v2 (>4KB), landmark-to-node pose move
   assert.equal(
     (await fetch(`http://127.0.0.1:${port}/api/rooms/minotaur-room-a/package`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'If-Match': etag },
       body: JSON.stringify(updatedPkg),
     })).status,
     401,
   );
+  // Missing or mismatched If-Match rejected with 412 (optimistic concurrency)
   assert.equal(
     (await fetch(`http://127.0.0.1:${port}/api/rooms/minotaur-room-a/package`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}` },
+      body: JSON.stringify(updatedPkg),
+    })).status,
+    412,
+  );
+  assert.equal(
+    (await fetch(`http://127.0.0.1:${port}/api/rooms/minotaur-room-a/package`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}`, 'If-Match': '"rev-0-deadbeefcafe"' },
+      body: JSON.stringify(updatedPkg),
+    })).status,
+    412,
+  );
+  assert.equal(
+    (await fetch(`http://127.0.0.1:${port}/api/rooms/minotaur-room-a/package`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}`, 'If-Match': etag },
       body: JSON.stringify(badPkg),
     })).status,
     400,
@@ -374,7 +391,7 @@ test('unified LAN server: HTTP RoomPackage v2 (>4KB), landmark-to-node pose move
   assert.equal(
     (await fetch(`http://127.0.0.1:${port}/api/rooms/minotaur-room-a/package`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}` },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}`, 'If-Match': etag },
       body: JSON.stringify({ ...updatedPkg, roomId: 'other-room' }),
     })).status,
     400,
@@ -384,7 +401,7 @@ test('unified LAN server: HTTP RoomPackage v2 (>4KB), landmark-to-node pose move
   assert.equal(
     (await fetch(`http://127.0.0.1:${port}/api/rooms/minotaur-room-a/package`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}` },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}`, 'If-Match': etag },
       body: JSON.stringify({ ...updatedPkg, mapRevision: pkg.mapRevision }),
     })).status,
     409,
@@ -394,7 +411,7 @@ test('unified LAN server: HTTP RoomPackage v2 (>4KB), landmark-to-node pose move
   assert.equal(
     (await fetch(`http://127.0.0.1:${port}/api/rooms/minotaur-room-a/package`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}` },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}`, 'If-Match': etag },
       body: JSON.stringify({
         ...updatedPkg,
         nodeBindings: [{ ...updatedPkg.nodeBindings[0], nodeId: '__proto__' }, ...updatedPkg.nodeBindings.slice(1)],
@@ -406,7 +423,7 @@ test('unified LAN server: HTTP RoomPackage v2 (>4KB), landmark-to-node pose move
   assert.equal(
     (await fetch(`http://127.0.0.1:${port}/api/rooms/minotaur-room-a/package`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}` },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}`, 'If-Match': etag },
       body: JSON.stringify({ ...updatedPkg, nodeBindings: unforbidden }),
     })).status,
     400,
@@ -416,7 +433,7 @@ test('unified LAN server: HTTP RoomPackage v2 (>4KB), landmark-to-node pose move
   assert.equal(
     (await fetch(`http://127.0.0.1:${port}/api/rooms/minotaur-room-a/package`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}` },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}`, 'If-Match': etag },
       body: JSON.stringify({ ...updatedPkg, nodeBindings: missingForbidden }),
     })).status,
     400,
@@ -427,7 +444,7 @@ test('unified LAN server: HTTP RoomPackage v2 (>4KB), landmark-to-node pose move
   assert.equal(
     (await fetch(`http://127.0.0.1:${port}/api/rooms/minotaur-room-a/package`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}` },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}`, 'If-Match': etag },
       body: JSON.stringify({ ...updatedPkg, nodeBindings: shrunkForbidden }),
     })).status,
     400,
@@ -435,7 +452,7 @@ test('unified LAN server: HTTP RoomPackage v2 (>4KB), landmark-to-node pose move
 
   const putRes = await fetch(`http://127.0.0.1:${port}/api/rooms/minotaur-room-a/package`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}` },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${srv.unified.adminToken}`, 'If-Match': etag },
     body: JSON.stringify(updatedPkg),
   });
   assert.equal(putRes.status, 200);
