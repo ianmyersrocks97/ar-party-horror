@@ -141,6 +141,8 @@ const DEFAULT_HAUNT_GAME_TYPE = Object.freeze({
   drowned: 'spreading_gas',
   clown: 'tag',
   werewolf: 'sardines',
+  cerberus: 'zombie_lava',
+  fairy: 'mafia',
 });
 
 // Modes with AI/solo fallback support when allowSoloFallback is explicitly enabled

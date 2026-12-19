@@ -56,9 +56,13 @@ test('exports all 11 locked GAME_TYPES and DEFAULT_HAUNT_GAME_TYPE', () => {
     drowned: 'spreading_gas',
     clown: 'tag',
     werewolf: 'sardines',
+    cerberus: 'zombie_lava',
+    fairy: 'mafia',
   });
   assert.equal(DEFAULT_HAUNT_GAME_TYPE.clown, 'tag');
   assert.equal(DEFAULT_HAUNT_GAME_TYPE.werewolf, 'sardines');
+  assert.equal(DEFAULT_HAUNT_GAME_TYPE.cerberus, 'zombie_lava');
+  assert.equal(DEFAULT_HAUNT_GAME_TYPE.fairy, 'mafia');
 });
 
 test('game-types.js is pure: zero Date.now and zero Math.random', () => {
@@ -153,6 +157,14 @@ test('Haunt Math V2 player-count gate walking covers all 11 games and solo Slash
   const soloWerewolf = resolveGameType({ hauntType: 'werewolf', playerCount: 1, allowSoloFallback: true });
   assert.equal(soloWerewolf.gameTypeId, 'sardines');
   assert.equal(soloWerewolf.walked, false);
+
+  const soloCerberus = resolveGameType({ hauntType: 'cerberus', playerCount: 1, allowSoloFallback: true });
+  assert.equal(soloCerberus.gameTypeId, 'zombie_lava');
+  assert.equal(soloCerberus.walked, false);
+
+  const soloFairy = resolveGameType({ hauntType: 'fairy', playerCount: 1, allowSoloFallback: true });
+  assert.equal(soloFairy.gameTypeId, 'mafia');
+  assert.equal(soloFairy.walked, false);
 
   // Verify isGameLegal directly
   assert.equal(isGameLegal(7, 0, 1), true);
