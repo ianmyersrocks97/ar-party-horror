@@ -143,6 +143,6 @@ test('D262 deals 40 vs Talos scenarios (20 normal), D263 pins 10s, D278 reveals 
 
   const saved = Checkpoints.pack({ runtime: fairy.rt, tokens: new Map([['a'.repeat(48), { actor: 'p1', epoch: 1 }], ['b'.repeat(48), { actor: 'p2', epoch: 1 }]]), opened: fairy.now });
   assert.doesNotThrow(() => Checkpoints.validate(saved));
-  assert.equal(C.itemTypes.length, 145);
-  assert.equal(C.instanceIds.length, 172);
+  assert.equal(C.itemTypes.length, 159);
+  assert.equal(C.instanceIds.length, 186);
 });

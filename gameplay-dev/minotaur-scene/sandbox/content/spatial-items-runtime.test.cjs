@@ -12,7 +12,7 @@ function resources(rt,item){return JSON.stringify({sanity:rt.state.players.a.san
 function checkpoint(rt){return Checkpoint.pack({runtime:rt,tokens:new Map([['a'.repeat(48),{actor:'a',epoch:1,lastSeen:1000}],['b'.repeat(48),{actor:'b',epoch:1,lastSeen:1000}]]),opened:1000});}
 
 test('five sourced spatial items append after the exact prior roster; blocked rows stay absent',()=>{
- assert.equal(C.itemTypes.length,145);assert.equal(C.instanceIds.length,172);assert.equal(C.SEVENTH_ROSTER_INSTANCE_IDS.length,97);
+ assert.equal(C.itemTypes.length,159);assert.equal(C.instanceIds.length,186);assert.equal(C.SEVENTH_ROSTER_INSTANCE_IDS.length,97);
  assert.deepEqual(C.instanceIds.slice(0,97),C.SEVENTH_ROSTER_INSTANCE_IDS);assert.deepEqual(C.instanceIds.slice(97,102).map(x=>x.typeId),['D136','D153','D170','D208','D212']);
  for(const id of ['D113','D123','D126','D127','D131','D152','D159','D168'])assert.equal(C.itemDefinition(id),undefined,id);
  assert.equal(C.itemDefinition('D170').status,'GENUINE_GUESS');
@@ -72,8 +72,8 @@ for(const room of layouts){
  test(`exact97 saved layout migrates in memory and preserves revision and placements: ${room.roomId}`,t=>{
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'spatial-layout-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));const layout=S.fixture(room);layout.instances=layout.instances.slice(0,97);layout.revision=11;layout.instances[0].offsetMeters=[.02,.15,.25];
   fs.mkdirSync(path.join(root,'content'));const file=path.join(root,'content',room.roomId+'.json'),bytes=JSON.stringify(layout);fs.writeFileSync(file,bytes);
-  const migrated=S.readLayout(root,room.roomId,room);assert.equal(migrated.instances.length,172);assert.deepEqual(migrated.instances.slice(0,97),layout.instances);assert.equal(migrated.revision,11);assert.equal(fs.readFileSync(file,'utf8'),bytes);
-  assert.equal(S.saveLayout(root,room.roomId,migrated,room).revision,12);assert.equal(S.readLayout(root,room.roomId,room).instances.length,172);
+  const migrated=S.readLayout(root,room.roomId,room);assert.equal(migrated.instances.length,186);assert.deepEqual(migrated.instances.slice(0,97),layout.instances);assert.equal(migrated.revision,11);assert.equal(fs.readFileSync(file,'utf8'),bytes);
+  assert.equal(S.saveLayout(root,room.roomId,migrated,room).revision,12);assert.equal(S.readLayout(root,room.roomId,room).instances.length,186);
   const malformed=structuredClone(layout);malformed.instances[0].id=malformed.instances[1].id;fs.writeFileSync(file,JSON.stringify(malformed));assert.throws(()=>S.readLayout(root,room.roomId,room),/Duplicate|unknown/);
  });
 }

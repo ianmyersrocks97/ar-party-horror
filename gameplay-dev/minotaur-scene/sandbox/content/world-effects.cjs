@@ -106,6 +106,8 @@ function applyStatus(rt, { subjectType, subjectId, type, sourceId, durationMs, p
   if (subjectType === 'player' && type === 'curse') {
     const kara = require('./tactical-ward-items.cjs').consumeCurseBlock(rt, subjectId);
     if (kara) return kara;
+    const sacred = require('./sacred-ward-items.cjs').consumeCurseBlock(rt, subjectId);
+    if (sacred) return sacred;
   }
   const effect = { subjectType, subjectId, type, sourceId, metadata: clone(metadata) };
   if (durationMs !== undefined) effect.expiresAt = rt.now() + durationMs;

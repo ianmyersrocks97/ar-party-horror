@@ -185,14 +185,14 @@ test('124-instance fourteenth roster layout migrates cleanly on read without mut
     const old = S.fixture(room);
     old.instances = old.instances.slice(0, 124);
     assert.equal(C.FOURTEENTH_ROSTER_INSTANCE_IDS.length, 124);
-    assert.equal(C.itemTypes.length, 145);
-    assert.equal(C.instanceIds.length, 172);
+    assert.equal(C.itemTypes.length, 159);
+    assert.equal(C.instanceIds.length, 186);
     fs.mkdirSync(path.join(dir, 'content'));
     const file = path.join(dir, 'content', `${room.roomId}.json`);
     const bytes = JSON.stringify(old);
     fs.writeFileSync(file, bytes);
     const migrated = S.readLayout(dir, room.roomId, room);
-    assert.equal(migrated.instances.length, 172);
+    assert.equal(migrated.instances.length, 186);
     assert.deepEqual(migrated.instances.slice(0, 124), old.instances);
     assert.equal(fs.readFileSync(file, 'utf8'), bytes);
   } finally {
