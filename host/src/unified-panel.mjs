@@ -6,7 +6,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const MAP_WIDTH = 420;
 const MAP_HEIGHT = 260;
 const MAP_PAD = 24;
-const DEFAULT_AVAILABLE_HAUNTS = ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned'];
+const DEFAULT_AVAILABLE_HAUNTS = ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf'];
 const HAUNT_LABELS = {
   minotaur: 'Minotaur',
   dracula: 'Dracula',
@@ -14,6 +14,8 @@ const HAUNT_LABELS = {
   talos: 'Talos',
   golem: 'Golem',
   drowned: 'Drowned',
+  clown: 'Clown',
+  werewolf: 'Werewolf',
 };
 const DEFAULT_GAME_TYPES = [
   { index: 0, id: 'hide_and_seek', name: 'Hide and Seek / Prop Hunt', minPlayers: 1 },
@@ -122,9 +124,19 @@ function isDrownedStatus(s) {
   return resolveHauntType(s) === 'drowned' || Boolean(s.flood);
 }
 
+function isClownStatus(s) {
+  if (!s || typeof s !== 'object') return false;
+  return resolveHauntType(s) === 'clown' || Boolean(s.clown);
+}
+
+function isWerewolfStatus(s) {
+  if (!s || typeof s !== 'object') return false;
+  return resolveHauntType(s) === 'werewolf' || Boolean(s.werewolf);
+}
+
 function isTalosStatus(s) {
   if (!s || typeof s !== 'object') return false;
-  if (isGolemStatus(s) || isDrownedStatus(s)) return false;
+  if (isGolemStatus(s) || isDrownedStatus(s) || isClownStatus(s) || isWerewolfStatus(s)) return false;
   return resolveHauntType(s) === 'talos' || Boolean(s.boss);
 }
 
@@ -219,6 +231,119 @@ function describeFlood(flood) {
     pourNodeId,
     placeNodeId,
     outcome,
+  };
+}
+
+function describeClown(clown) {
+  if (!clown || typeof clown !== 'object') return null;
+  const maxHp = Math.max(0, finiteOr(clown.maxHp, 200));
+  const hp = Math.max(0, finiteOr(clown.hp, maxHp));
+  const suppressed = Boolean(clown.suppressed);
+  const suppressedRemainingMs = Math.max(0, finiteOr(clown.suppressedRemainingMs, 0));
+  const suppressionWindowDamage = Math.max(0, finiteOr(clown.suppressionWindowDamage, 0));
+  const suppressionThreshold = Math.max(0, finiteOr(clown.suppressionThreshold, 50));
+  const hitsLanded = Math.max(0, Math.floor(finiteOr(clown.hitsLanded, 0)));
+  const hitsRequired = Math.max(1, Math.floor(finiteOr(clown.hitsRequired, 3)));
+  const strikeAvailable = Boolean(clown.strikeAvailable);
+  const strikeNodeId =
+    typeof clown.strikeNodeId === 'string' && clown.strikeNodeId.trim().length > 0
+      ? clown.strikeNodeId.trim()
+      : 'mouth';
+  const rawThrow = clown.activeThrow && typeof clown.activeThrow === 'object' ? clown.activeThrow : null;
+  const activeThrow = rawThrow
+    ? {
+        id: typeof rawThrow.id === 'string' ? rawThrow.id : '',
+        targetId:
+          typeof rawThrow.targetId === 'string' && rawThrow.targetId.trim().length > 0
+            ? rawThrow.targetId.trim()
+            : '?',
+        remainingMs: Math.max(0, finiteOr(rawThrow.remainingMs, finiteOr(rawThrow.hitInMs, 0))),
+      }
+    : null;
+  const outcome = typeof clown.outcome === 'string' && clown.outcome.trim().length > 0 ? clown.outcome.trim() : '';
+  const banished = outcome === 'CLOWN_BANISHED' || outcome === 'banished';
+  const strikeState = banished ? 'banished' : strikeAvailable ? 'ready' : 'locked';
+  return {
+    hp,
+    maxHp,
+    suppressed,
+    suppressedRemainingMs,
+    suppressionWindowDamage,
+    suppressionThreshold,
+    hitsLanded,
+    hitsRequired,
+    strikeAvailable,
+    strikeNodeId,
+    activeThrow,
+    outcome,
+    banished,
+    strikeState,
+  };
+}
+
+function describeWerewolf(werewolf) {
+  if (!werewolf || typeof werewolf !== 'object') return null;
+  const maxHp = Math.max(0, finiteOr(werewolf.maxHp, 200));
+  const hp = Math.max(0, finiteOr(werewolf.hp, maxHp));
+  const silverStunned = Boolean(werewolf.silverStunned);
+  const silverStunRemainingMs = Math.max(0, finiteOr(werewolf.silverStunRemainingMs, 0));
+  const stunWindowDamage = Math.max(0, finiteOr(werewolf.stunWindowDamage, 0));
+  const stunThreshold = Math.max(0, finiteOr(werewolf.stunThreshold, 50));
+  const calmed = Boolean(werewolf.calmed);
+  const calmRemainingMs = Math.max(0, finiteOr(werewolf.calmRemainingMs, 0));
+  const silverHitsLanded = Math.max(0, Math.floor(finiteOr(werewolf.silverHitsLanded, 0)));
+  const silverHitsRequired = Math.max(1, Math.floor(finiteOr(werewolf.silverHitsRequired, 3)));
+  const restraintAvailable = Boolean(werewolf.restraintAvailable);
+  const restraintNodeId =
+    typeof werewolf.restraintNodeId === 'string' && werewolf.restraintNodeId.trim().length > 0
+      ? werewolf.restraintNodeId.trim()
+      : 'mouth';
+  const holdAPlayerId =
+    typeof werewolf.holdAPlayerId === 'string' && werewolf.holdAPlayerId.trim().length > 0
+      ? werewolf.holdAPlayerId.trim()
+      : null;
+  const holdBPlayerId =
+    typeof werewolf.holdBPlayerId === 'string' && werewolf.holdBPlayerId.trim().length > 0
+      ? werewolf.holdBPlayerId.trim()
+      : null;
+  const dualHoldOverlapMs = Math.max(0, finiteOr(werewolf.dualHoldOverlapMs, 0));
+  const totalRestraintMs = Math.max(1000, finiteOr(werewolf.totalRestraintMs, 4000));
+  const outcome =
+    typeof werewolf.outcome === 'string' && werewolf.outcome.trim().length > 0 ? werewolf.outcome.trim() : '';
+  const restrained = outcome === 'WEREWOLF_RESTRAINED' || outcome === 'restrained';
+  const silverFelled = outcome === 'WEREWOLF_SILVER_FELLED' || outcome === 'silver_felled';
+  const won = restrained || silverFelled;
+  const restraintState = won
+    ? 'won'
+    : calmed && restraintAvailable
+      ? 'ready'
+      : silverStunned
+        ? 'stunned'
+        : restraintAvailable
+          ? 'ready'
+          : 'locked';
+  return {
+    hp,
+    maxHp,
+    silverStunned,
+    silverStunRemainingMs,
+    stunWindowDamage,
+    stunThreshold,
+    calmed,
+    calmRemainingMs,
+    silverHitsLanded,
+    silverHitsRequired,
+    restraintAvailable,
+    restraintNodeId,
+    holdAPlayerId,
+    holdBPlayerId,
+    dualHoldOverlapMs,
+    totalRestraintMs,
+    outcome,
+    restrained,
+    silverFelled,
+    won,
+    restraintState,
   };
 }
 
@@ -827,6 +952,8 @@ export function mountUnifiedPanel(
     const isQueen = isQueenStatus(latest);
     const isGolem = isGolemStatus(latest);
     const isDrowned = isDrownedStatus(latest);
+    const isClown = isClownStatus(latest);
+    const isWerewolf = isWerewolfStatus(latest);
     const isTalos = isTalosStatus(latest);
     const wards = isDracula ? normalizeWards(latest && latest.wards) : null;
     const mirror = isDracula ? describeMirror(latest && latest.mirror) : null;
@@ -834,6 +961,8 @@ export function mountUnifiedPanel(
     const boss = isTalos ? describeBoss(latest && latest.boss) || describeBoss({}) : null;
     const golem = isGolem ? describeGolem(latest && latest.golem) || describeGolem({}) : null;
     const flood = isDrowned ? describeFlood(latest && latest.flood) || describeFlood({}) : null;
+    const clown = isClown ? describeClown(latest && latest.clown) || describeClown({}) : null;
+    const werewolf = isWerewolf ? describeWerewolf(latest && latest.werewolf) || describeWerewolf({}) : null;
     const gt = describeGameType(latest);
     const forbiddenLayer = svgEl('g', { 'data-layer': 'forbidden' });
     const playableLayer = svgEl('g', { 'data-layer': 'playable' });
@@ -843,6 +972,8 @@ export function mountUnifiedPanel(
     const talosLayer = svgEl('g', { 'data-layer': 'talos' });
     const golemLayer = svgEl('g', { 'data-layer': 'golem' });
     const drownedLayer = svgEl('g', { 'data-layer': 'drowned' });
+    const clownLayer = svgEl('g', { 'data-layer': 'clown' });
+    const werewolfLayer = svgEl('g', { 'data-layer': 'werewolf' });
     const gameTypeLayer = svgEl('g', { 'data-layer': 'game-type' });
     const landmarkLayer = svgEl('g', { 'data-layer': 'landmarks' });
     const attackLayer = svgEl('g', { 'data-layer': 'attacks' });
@@ -857,6 +988,8 @@ export function mountUnifiedPanel(
     let hasGolemWipeMarker = false;
     let hasDrownedMarkers = false;
     let hasFloodMarkers = false;
+    let hasClownStrikeMarker = false;
+    let hasWerewolfRestraintMarker = false;
     let hasGameTypeOverlays = false;
     let hasGtLava = false;
     let hasGtGas = false;
@@ -1192,6 +1325,76 @@ export function mountUnifiedPanel(
       }
     }
 
+    // Humming Clown H0-03 Strike target ring marker (amber locked, emerald pulsing ready, gold banished)
+    if (clown && clown.strikeNodeId && nodePosMap.has(clown.strikeNodeId)) {
+      const pos = nodePosMap.get(clown.strikeNodeId);
+      const strikeStroke =
+        clown.strikeState === 'banished' ? '#eab308' : clown.strikeState === 'ready' ? '#10b981' : '#f59e0b';
+      const strikeFill =
+        clown.strikeState === 'banished'
+          ? 'rgba(234,179,8,0.18)'
+          : clown.strikeState === 'ready'
+            ? 'rgba(16,185,129,0.18)'
+            : 'rgba(245,158,11,0.12)';
+      hasClownStrikeMarker = true;
+      clownLayer.appendChild(
+        svgEl('circle', {
+          cx: fmtNum(pos.x),
+          cy: fmtNum(pos.y),
+          r: '12',
+          fill: strikeFill,
+          stroke: strikeStroke,
+          'stroke-width': '2',
+          'stroke-dasharray': clown.strikeState === 'locked' ? '4 2' : undefined,
+          class: clown.strikeState === 'ready' ? 'ub-pulse' : undefined,
+          'data-role': 'clown-strike-marker',
+          'data-overlay': 'clown-strike',
+          'data-strike-node': clown.strikeNodeId,
+          'data-node-id': clown.strikeNodeId,
+          'data-strike-state': clown.strikeState,
+        }),
+      );
+    }
+
+    // Werewolf H6-03 Dual Restraint target ring marker (amber locked, cyan stunned, emerald pulsing ready, gold won)
+    if (werewolf && werewolf.restraintNodeId && nodePosMap.has(werewolf.restraintNodeId)) {
+      const pos = nodePosMap.get(werewolf.restraintNodeId);
+      const restraintStroke =
+        werewolf.restraintState === 'won'
+          ? '#eab308'
+          : werewolf.restraintState === 'ready'
+            ? '#10b981'
+            : werewolf.restraintState === 'stunned'
+              ? '#06b6d4'
+              : '#f59e0b';
+      const restraintFill =
+        werewolf.restraintState === 'won'
+          ? 'rgba(234,179,8,0.18)'
+          : werewolf.restraintState === 'ready'
+            ? 'rgba(16,185,129,0.18)'
+            : werewolf.restraintState === 'stunned'
+              ? 'rgba(6,182,212,0.16)'
+              : 'rgba(245,158,11,0.12)';
+      hasWerewolfRestraintMarker = true;
+      werewolfLayer.appendChild(
+        svgEl('circle', {
+          cx: fmtNum(pos.x),
+          cy: fmtNum(pos.y),
+          r: '12.5',
+          fill: restraintFill,
+          stroke: restraintStroke,
+          'stroke-width': '2',
+          'stroke-dasharray': werewolf.restraintState === 'locked' ? '4 2' : undefined,
+          class: werewolf.restraintState === 'ready' ? 'ub-pulse' : undefined,
+          'data-role': 'werewolf-restraint-marker',
+          'data-overlay': 'werewolf-restraint',
+          'data-restraint-node': werewolf.restraintNodeId,
+          'data-node-id': werewolf.restraintNodeId,
+          'data-restraint-state': werewolf.restraintState,
+        }),
+      );
+    }
+
     // Universal Game-Type SVG Floor Overlays (lava, gas, trap, relic)
     if (gt) {
       for (const nodeId of gt.lavaNodes) {
@@ -1353,6 +1556,8 @@ export function mountUnifiedPanel(
         atk.kind !== 'talos' &&
         atk.kind !== 'golem' &&
         atk.kind !== 'drowned' &&
+        atk.kind !== 'clown' &&
+        atk.kind !== 'werewolf' &&
         typeof atk.creatureId === 'string'
           ? creatureNodeMap.get(atk.creatureId)
           : null) ||
@@ -1405,76 +1610,100 @@ export function mountUnifiedPanel(
       }
     }
 
-    // Live Boss marker (Minotaur "M", Dracula "D", Queen "Q", Talos "T", Golem "G", or Drowned "D")
+    // Live Boss marker (Minotaur "M", Dracula "D", Queen "Q", Talos "T", Golem "G", Drowned "D", Clown "C", or Werewolf "W")
     if (minotaur) {
       const mPos = nodePosMap.get(minotaur.nodeId);
       const mState = typeof minotaur.state === 'string' ? minotaur.state : '';
-      const bossKind = isGolem
-        ? 'golem'
-        : isDrowned
-          ? 'drowned'
-          : isTalos
-            ? 'talos'
-            : isQueen
-              ? 'queen'
-              : isDracula
-                ? 'dracula'
-                : 'minotaur';
-      const bossGlyph = isGolem
-        ? 'G'
-        : isDrowned
-          ? 'D'
-          : isTalos
-            ? 'T'
-            : isQueen
-              ? 'Q'
-              : isDracula
-                ? 'D'
-                : 'M';
-      const bossName = isGolem
-        ? 'GOLEM'
-        : isDrowned
-          ? 'DROWNED'
-          : isTalos
-            ? 'TALOS'
-            : isQueen
-              ? 'QUEEN'
-              : isDracula
-                ? 'DRACULA'
-                : 'MINOTAUR';
-      const bossFill = isGolem
-        ? '#b45309'
-        : isDrowned
-          ? '#0369a1'
-          : isTalos
-            ? '#0284c7'
-            : isQueen
-              ? '#7e22ce'
-              : isDracula
-                ? '#991b1b'
-                : '#dc2626';
-      const bossStroke = isGolem
-        ? '#fde68a'
-        : isDrowned
-          ? '#bae6fd'
-          : isTalos
-            ? '#bae6fd'
-            : isQueen
-              ? '#e9d5ff'
-              : isDracula
-                ? '#f5d0fe'
-                : '#fecaca';
-      const bossLabelFill = isGolem
-        ? '#fcd34d'
-        : isDrowned
-          ? '#38bdf8'
-          : isTalos
-            ? '#7dd3fc'
-            : isQueen
-              ? '#e9d5ff'
-              : isDracula
-                ? '#f5d0fe'
-                : '#fca5a5';
+      const bossKind = isClown
+        ? 'clown'
+        : isWerewolf
+          ? 'werewolf'
+          : isGolem
+            ? 'golem'
+            : isDrowned
+              ? 'drowned'
+              : isTalos
+                ? 'talos'
+                : isQueen
+                  ? 'queen'
+                  : isDracula
+                    ? 'dracula'
+                    : 'minotaur';
+      const bossGlyph = isClown
+        ? 'C'
+        : isWerewolf
+          ? 'W'
+          : isGolem
+            ? 'G'
+            : isDrowned
+              ? 'D'
+              : isTalos
+                ? 'T'
+                : isQueen
+                  ? 'Q'
+                  : isDracula
+                    ? 'D'
+                    : 'M';
+      const bossName = isClown
+        ? 'CLOWN'
+        : isWerewolf
+          ? 'WEREWOLF'
+          : isGolem
+            ? 'GOLEM'
+            : isDrowned
+              ? 'DROWNED'
+              : isTalos
+                ? 'TALOS'
+                : isQueen
+                  ? 'QUEEN'
+                  : isDracula
+                    ? 'DRACULA'
+                    : 'MINOTAUR';
+      const bossFill = isClown
+        ? '#db2777'
+        : isWerewolf
+          ? '#4f46e5'
+          : isGolem
+            ? '#b45309'
+            : isDrowned
+              ? '#0369a1'
+              : isTalos
+                ? '#0284c7'
+                : isQueen
+                  ? '#7e22ce'
+                  : isDracula
+                    ? '#991b1b'
+                    : '#dc2626';
+      const bossStroke = isClown
+        ? '#fbcfe8'
+        : isWerewolf
+          ? '#c7d2fe'
+          : isGolem
+            ? '#fde68a'
+            : isDrowned
+              ? '#bae6fd'
+              : isTalos
+                ? '#bae6fd'
+                : isQueen
+                  ? '#e9d5ff'
+                  : isDracula
+                    ? '#f5d0fe'
+                    : '#fecaca';
+      const bossLabelFill = isClown
+        ? '#f9a8d4'
+        : isWerewolf
+          ? '#a5b4fc'
+          : isGolem
+            ? '#fcd34d'
+            : isDrowned
+              ? '#38bdf8'
+              : isTalos
+                ? '#7dd3fc'
+                : isQueen
+                  ? '#e9d5ff'
+                  : isDracula
+                    ? '#f5d0fe'
+                    : '#fca5a5';
       minotaurLayer.appendChild(
         svgEl('circle', {
           cx: fmtNum(mPos.x),
@@ -1657,6 +1886,8 @@ export function mountUnifiedPanel(
     if (hasDefuseMarker || hasAnkleMarker) kids.push(talosLayer);
     if (hasGolemWipeMarker) kids.push(golemLayer);
     if (hasDrownedMarkers) kids.push(drownedLayer);
+    if (hasClownStrikeMarker) kids.push(clownLayer);
+    if (hasWerewolfRestraintMarker) kids.push(werewolfLayer);
     if (hasGameTypeOverlays) kids.push(gameTypeLayer);
     kids.push(landmarkLayer, attackLayer, creatureLayer, minotaurLayer, playerLayer);
     mapSvg.replaceChildren(...kids);
@@ -1669,31 +1900,39 @@ export function mountUnifiedPanel(
       'Players: ' + placedPlayers + '/' + players.length,
     ];
     if (minotaur) {
-      const bossLabel = isGolem
-        ? 'Golem (G): '
-        : isDrowned
-          ? 'Drowned (D): '
-          : isTalos
-            ? 'Talos (T): '
-            : isQueen
-              ? 'Queen (Q): '
-              : isDracula
-                ? 'Dracula: '
-                : 'Minotaur: ';
+      const bossLabel = isClown
+        ? 'Clown (C): '
+        : isWerewolf
+          ? 'Werewolf (W): '
+          : isGolem
+            ? 'Golem (G): '
+            : isDrowned
+              ? 'Drowned (D): '
+              : isTalos
+                ? 'Talos (T): '
+                : isQueen
+                  ? 'Queen (Q): '
+                  : isDracula
+                    ? 'Dracula: '
+                    : 'Minotaur: ';
       statsParts.push(bossLabel + minotaur.nodeId + (minotaur.state ? ' [' + minotaur.state + ']' : ''));
     }
     if (allCreatures.length > 0) {
-      const creaturesLabel = isGolem
-        ? 'Constructs: '
-        : isDrowned
-          ? 'Drowned Spawn: '
-          : isTalos
-            ? 'Drones: '
-            : isQueen
-              ? 'Brood: '
-              : isDracula
-                ? 'Enemies: '
-                : 'Support creatures: ';
+      const creaturesLabel = isClown
+        ? 'Carnival: '
+        : isWerewolf
+          ? 'Pack: '
+          : isGolem
+            ? 'Constructs: '
+            : isDrowned
+              ? 'Drowned Spawn: '
+              : isTalos
+                ? 'Drones: '
+                : isQueen
+                  ? 'Brood: '
+                  : isDracula
+                    ? 'Enemies: '
+                    : 'Support creatures: ';
       statsParts.push(creaturesLabel + aliveCreatures.length + '/' + allCreatures.length + ' alive');
     }
     if (wards) {
@@ -1720,6 +1959,24 @@ export function mountUnifiedPanel(
     if (flood) {
       statsParts.push('Water: ' + fmtNum(flood.waterLevel) + '/' + fmtNum(flood.maxWaterLevel));
       statsParts.push('Flooded: ' + flood.floodedNodes.length);
+    }
+    if (clown) {
+      const strikeText = clown.banished ? 'BANISHED' : clown.strikeAvailable ? 'READY' : 'LOCKED';
+      statsParts.push('Clown Strike (@' + clown.strikeNodeId + '): ' + strikeText);
+      statsParts.push('Strikes: ' + clown.hitsLanded + '/' + clown.hitsRequired);
+    }
+    if (werewolf) {
+      const restraintText = werewolf.restrained
+        ? 'RESTRAINED'
+        : werewolf.silverFelled
+          ? 'SILVER FELLED'
+          : werewolf.restraintAvailable
+            ? 'READY'
+            : werewolf.silverStunned
+              ? 'STUNNED'
+              : 'LOCKED';
+      statsParts.push('Werewolf Restraint (@' + werewolf.restraintNodeId + '): ' + restraintText);
+      statsParts.push('Silver Stakes: ' + werewolf.silverHitsLanded + '/' + werewolf.silverHitsRequired);
     }
     if (activeChargeCount > 0) {
       statsParts.push('Charge lanes: ' + activeChargeCount);
@@ -1766,6 +2023,28 @@ export function mountUnifiedPanel(
       keyRow.appendChild(legendKey('Pour', flood.poured ? '#22c55e' : '#06b6d4'));
       keyRow.appendChild(legendKey('Place', flood.placed ? '#22c55e' : '#eab308'));
     }
+    if (hasClownStrikeMarker && clown) {
+      keyRow.appendChild(
+        legendKey(
+          'Clown Strike',
+          clown.banished ? '#eab308' : clown.strikeAvailable ? '#10b981' : '#f59e0b',
+        ),
+      );
+    }
+    if (hasWerewolfRestraintMarker && werewolf) {
+      keyRow.appendChild(
+        legendKey(
+          'Werewolf Restraint',
+          werewolf.won
+            ? '#eab308'
+            : werewolf.restraintState === 'ready'
+              ? '#10b981'
+              : werewolf.restraintState === 'stunned'
+                ? '#06b6d4'
+                : '#f59e0b',
+        ),
+      );
+    }
     if (hasGtLava) keyRow.appendChild(legendKey('Lava', '#f97316'));
     if (hasGtGas) keyRow.appendChild(legendKey('Gas', '#84cc16'));
     if (hasGtTrap) keyRow.appendChild(legendKey('Trap', '#f59e0b'));
@@ -1773,45 +2052,57 @@ export function mountUnifiedPanel(
     if (minotaur) {
       keyRow.appendChild(
         legendKey(
-          isGolem
-            ? 'Golem (G)'
-            : isDrowned
-              ? 'Drowned (D)'
-              : isTalos
-                ? 'Talos (T)'
-                : isQueen
-                  ? 'Queen (Q)'
-                  : isDracula
-                    ? 'Dracula'
-                    : 'Minotaur',
-          isGolem
-            ? '#b45309'
-            : isDrowned
-              ? '#0369a1'
-              : isTalos
-                ? '#0284c7'
-                : isQueen
-                  ? '#7e22ce'
-                  : isDracula
-                    ? '#991b1b'
-                    : '#dc2626',
+          isClown
+            ? 'Clown (C)'
+            : isWerewolf
+              ? 'Werewolf (W)'
+              : isGolem
+                ? 'Golem (G)'
+                : isDrowned
+                  ? 'Drowned (D)'
+                  : isTalos
+                    ? 'Talos (T)'
+                    : isQueen
+                      ? 'Queen (Q)'
+                      : isDracula
+                        ? 'Dracula'
+                        : 'Minotaur',
+          isClown
+            ? '#db2777'
+            : isWerewolf
+              ? '#4f46e5'
+              : isGolem
+                ? '#b45309'
+                : isDrowned
+                  ? '#0369a1'
+                  : isTalos
+                    ? '#0284c7'
+                    : isQueen
+                      ? '#7e22ce'
+                      : isDracula
+                        ? '#991b1b'
+                        : '#dc2626',
         ),
       );
     }
     if (aliveCreatures.length > 0) {
       keyRow.appendChild(
         legendKey(
-          isGolem
-            ? 'Constructs'
-            : isDrowned
-              ? 'Drowned Spawn'
-              : isTalos
-                ? 'Drones'
-                : isQueen
-                  ? 'Brood'
-                  : isDracula
-                    ? 'Enemies'
-                    : 'Support',
+          isClown
+            ? 'Carnival'
+            : isWerewolf
+              ? 'Pack'
+              : isGolem
+                ? 'Constructs'
+                : isDrowned
+                  ? 'Drowned Spawn'
+                  : isTalos
+                    ? 'Drones'
+                    : isQueen
+                      ? 'Brood'
+                      : isDracula
+                        ? 'Enemies'
+                        : 'Support',
           '#f97316',
         ),
       );
@@ -1884,6 +2175,8 @@ export function mountUnifiedPanel(
     const isQueen = isQueenStatus(s);
     const isGolem = isGolemStatus(s);
     const isDrowned = isDrownedStatus(s);
+    const isClown = isClownStatus(s);
+    const isWerewolf = isWerewolfStatus(s);
     const isTalos = isTalosStatus(s);
     const wards = isDracula ? normalizeWards(s.wards) : null;
     const mirror = isDracula ? describeMirror(s.mirror) : null;
@@ -1891,6 +2184,8 @@ export function mountUnifiedPanel(
     const boss = isTalos ? describeBoss(s.boss) || describeBoss({}) : null;
     const golem = isGolem ? describeGolem(s.golem) || describeGolem({}) : null;
     const flood = isDrowned ? describeFlood(s.flood) || describeFlood({}) : null;
+    const clown = isClown ? describeClown(s.clown) || describeClown({}) : null;
+    const werewolf = isWerewolf ? describeWerewolf(s.werewolf) || describeWerewolf({}) : null;
     const gt = describeGameType(s);
     const thaws = Array.isArray(s.thaws) ? s.thaws.filter((t) => t && typeof t === 'object') : [];
     const tributesText =
@@ -1940,7 +2235,10 @@ export function mountUnifiedPanel(
       }
       summaryNodes.push(gtEl);
     }
-    if (s.tributes != null || (!isDracula && !isQueen && !isTalos && !isGolem && !isDrowned && s.tributes !== null)) {
+    if (
+      s.tributes != null ||
+      (!isDracula && !isQueen && !isTalos && !isGolem && !isDrowned && !isClown && !isWerewolf && s.tributes !== null)
+    ) {
       summaryNodes.push(el('div', 'Tributes: ' + tributesText));
     }
     if (isDracula) {
@@ -2078,6 +2376,83 @@ export function mountUnifiedPanel(
       placeBadge.setAttribute('data-role', 'drowned-place-badge');
       drownedEl.appendChild(placeBadge);
       summaryNodes.push(drownedEl);
+    }
+    if (isClown) {
+      const clownStateText = clown.suppressed
+        ? 'SUPPRESSED (' + fmtSeconds(clown.suppressedRemainingMs) + 's)'
+        : 'ACTIVE';
+      const strikeLabel = clown.banished ? 'BANISHED' : clown.strikeAvailable ? 'READY' : 'LOCKED';
+      const clownParts = [
+        'Clown HP: ' + fmtNum(clown.hp) + '/' + fmtNum(clown.maxHp),
+        'State: ' + clownStateText,
+        'Strikes: ' + clown.hitsLanded + '/' + clown.hitsRequired,
+        'Strike (@' + clown.strikeNodeId + '): ' + strikeLabel,
+      ];
+      if (clown.outcome) {
+        clownParts.push('[' + clown.outcome + ']');
+      }
+      const clownEl = el('div', clownParts.join(' · ') + ' ');
+      clownEl.setAttribute('data-role', 'clown-telemetry');
+      const throwText = clown.activeThrow
+        ? 'HUMMING THROW -> ' + clown.activeThrow.targetId + ' (' + fmtSeconds(clown.activeThrow.remainingMs) + 's)'
+        : 'NO THROW';
+      const throwBadge = badge(throwText, clown.activeThrow ? 'bad' : 'meta');
+      throwBadge.setAttribute('data-role', 'clown-throw-badge');
+      throwBadge.setAttribute('data-throw-active', clown.activeThrow ? 'true' : 'false');
+      clownEl.appendChild(throwBadge);
+      summaryNodes.push(clownEl);
+    }
+    if (isWerewolf) {
+      const restraintLabel = werewolf.restrained
+        ? 'RESTRAINED'
+        : werewolf.silverFelled
+          ? 'SILVER FELLED'
+          : werewolf.restraintAvailable
+            ? 'READY'
+            : 'LOCKED';
+      const wolfParts = [
+        'Werewolf HP: ' + fmtNum(werewolf.hp) + '/' + fmtNum(werewolf.maxHp),
+        'Restraint (@' + werewolf.restraintNodeId + '): ' + restraintLabel,
+      ];
+      if (werewolf.outcome) {
+        wolfParts.push('[' + werewolf.outcome + ']');
+      }
+      const wolfEl = el('div', wolfParts.join(' · ') + ' ');
+      wolfEl.setAttribute('data-role', 'werewolf-telemetry');
+      if (werewolf.silverStunned) {
+        const stunBadge = badge('SILVER STUNNED ' + fmtSeconds(werewolf.silverStunRemainingMs) + 's', 'warn');
+        stunBadge.setAttribute('data-role', 'werewolf-stun-badge');
+        wolfEl.appendChild(stunBadge);
+      }
+      if (werewolf.calmed) {
+        const calmBadge = badge('CALMED ' + fmtSeconds(werewolf.calmRemainingMs) + 's', 'ok');
+        calmBadge.setAttribute('data-role', 'werewolf-calm-badge');
+        wolfEl.appendChild(calmBadge);
+      }
+      if (!werewolf.silverStunned && !werewolf.calmed) {
+        const prowlBadge = badge('PROWLING', 'bad');
+        prowlBadge.setAttribute('data-role', 'werewolf-state-badge');
+        wolfEl.appendChild(prowlBadge);
+      }
+      const silverBadge = badge(
+        'Silver Stakes: ' + werewolf.silverHitsLanded + '/' + werewolf.silverHitsRequired,
+        werewolf.silverHitsLanded >= werewolf.silverHitsRequired ? 'ok' : 'meta',
+      );
+      silverBadge.setAttribute('data-role', 'werewolf-silver-badge');
+      wolfEl.appendChild(silverBadge);
+      const holdAText = werewolf.holdAPlayerId || '—';
+      const holdBText = werewolf.holdBPlayerId || '—';
+      const overlapText =
+        fmtNum(werewolf.dualHoldOverlapMs / 1000) + 's/' + fmtNum(werewolf.totalRestraintMs / 1000) + 's';
+      const holdBadgeKind = werewolf.won || werewolf.restraintAvailable ? 'ok' : 'meta';
+      const holdBadge = badge(
+        'Holds: ' + holdAText + ' + ' + holdBText + ' (' + overlapText + ') ' + restraintLabel,
+        holdBadgeKind,
+      );
+      holdBadge.setAttribute('data-role', 'werewolf-restraint-badge');
+      holdBadge.setAttribute('data-restraint-state', werewolf.restraintState);
+      wolfEl.appendChild(holdBadge);
+      summaryNodes.push(wolfEl);
     }
     summaryNodes.push(
       el('div', 'Players: ' + counts[0] + ' active / ' + counts[1] + ' disconnected (' + s.connectedClients + ' sockets)'),
