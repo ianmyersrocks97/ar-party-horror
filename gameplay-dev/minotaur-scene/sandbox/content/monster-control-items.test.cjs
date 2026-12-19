@@ -73,7 +73,7 @@ test('D213 and D227 preserve exact DRAFT source rows, hashes and source paramete
   const sourceFile = fs.readFileSync(sourcePath);
   assert.equal(crypto.createHash('sha256').update(sourceFile).digest('hex'), Control.DATA.source.sha256);
   assert.equal(Control.DATA.source.sha256, '57b6e81f25e720a9e7d17fe9c9fca53da9d2324a989ae861e4236188fec7184b');
-  assert.equal(Control.DATA.available, false);
+  assert.equal(Control.DATA.available, true);
   for (const row of Control.DATA.source.items) {
     const source = rows[row.source.line - 1];
     assert.equal(source, row.source.text);
@@ -267,13 +267,13 @@ test('detached saved validation rejects forged provenance, future time, and move
   assert.equal(r.state[Control.STORE_KEY].effects.length, 1, 'validation leaves live state unchanged');
 });
 
-test('public item metadata and projections remain explicitly gated', () => {
-  assert.equal(Control.DATA.available, false);
-  assert.equal(Control.DATA.integrationStatus, 'PENDING_ROOT_CONSUMER_WIRING');
+test('public item metadata and projections reflect live catalog wiring', () => {
+  assert.equal(Control.DATA.available, true);
+  assert.equal(Control.DATA.integrationStatus, 'WIRED_RUNTIME_CATALOG');
   assert.equal(Object.isFrozen(Control.DATA), true);
   assert.equal(Object.isFrozen(Control.DATA.source.items[0].source), true);
   const r = rig();
-  assert.deepEqual(Control.snapshot(r.rt, 'p1', { at: r.now }), { available: false, activeEffects: [] });
+  assert.deepEqual(Control.snapshot(r.rt, 'p1', { at: r.now }), { available: true, activeEffects: [] });
 });
 
 test('reset clears only active temporary effects and keeps spent stock/cooldown/receipts', () => {

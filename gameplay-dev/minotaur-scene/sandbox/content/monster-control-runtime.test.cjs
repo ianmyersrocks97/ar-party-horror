@@ -46,8 +46,8 @@ test('native adapter pays each source once in both actual room runtimes without 
     assert.equal(hook, 1);
     assert.equal(JSON.stringify(r.rt.state.events), beforeEvents, 'no raw receipt event is published');
   }
-  assert.equal(C.itemTypes.some(row => Native.own(row.id)), false);
-  assert.equal(Control.DATA.available, false);
+  assert.equal(C.itemTypes.some(row => Native.own(row.id)), true);
+  assert.equal(Control.DATA.available, true);
 });
 
 test('native envelope length and real UUID run identity fit bounded module receipts', () => {

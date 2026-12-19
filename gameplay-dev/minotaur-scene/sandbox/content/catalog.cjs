@@ -100,6 +100,12 @@ for(const row of require('./crossing-ward-items.json').items){
 }
 const ELEVENTH_ROSTER_TYPES=itemTypes.map(t=>t.id);
 itemTypes.push({id:'D01',name:'Crucifix',status:'DRAFT',uses:2,cooldownMs:30000,cost:20,targets:['dracula-mirror:mirror'],eligibleScenarios:['H6-01.dracula'],source:'gameplay-dev/full-roster-20261121/Item Buff Table and Profession Passives.md:58',effect:'At the simulated Dracula mirror, select and hold upright for 2 seconds.',draculaMirrorEffect:true});
+const TWELFTH_ROSTER_TYPES=itemTypes.map(t=>t.id);
+const MonsterControlData=require('./monster-control-items.json');
+for(const row of MonsterControlData.source.items){
+  if(itemTypes.some(t=>t.id===row.id))throw Error(`Duplicate monster-control item ${row.id}`);
+  itemTypes.push({id:row.id,name:row.name,status:row.status,uses:row.uses,cooldownMs:row.cooldownMs,cost:row.sanityCost,targets:['monster:<id>'],eligibleScenarios:'any',source:`${MonsterControlData.source.file}:${row.source.line}`,effect:row.id==='D213'?"Break the selected monster's lock-on and make it lose your node for 10 seconds.":'Bind the selected monster to its current node for 10 seconds.',effectKey:row.operation,monsterControlEffect:true,blockedClauses:['Accepts authoritative state.monsters entities only; Web, robot, and Dracula providers remain separate.']});
+}
 const TierRuntime=require('./tier-runtime.cjs'),TierData=require('./profession-registry.cjs');
 for(const row of TierData.professions)if(TierRuntime.actionTiers.has(row.id))professions.push({id:row.id,sourceId:Number(row.id.split('-')[1]),name:row.name,status:'DEV action slice; source acceptance pending',effect:row.tiers[0].sourceText});
 for(const p of professions){p.availableTiers=TierRuntime.available(p.id);p.tiers=TierData.professions.find(x=>x.id===p.id)?.tiers||[];}
@@ -116,5 +122,6 @@ const EIGHTH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>EIGHTH_ROSTER_TYPES.inclu
 const NINTH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>NINTH_ROSTER_TYPES.includes(i.typeId));
 const TENTH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>TENTH_ROSTER_TYPES.includes(i.typeId));
 const ELEVENTH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>ELEVENTH_ROSTER_TYPES.includes(i.typeId));
+const TWELFTH_ROSTER_INSTANCE_IDS=instanceIds.filter(i=>TWELFTH_ROSTER_TYPES.includes(i.typeId));
 const itemDefinition = id => itemTypes.find(t=>t.id===id);
-module.exports={VERSION:'horror-content/1',scenarios,professions,itemTypes,itemDefinition,LEGACY_INSTANCE_IDS,FIRST_ROSTER_INSTANCE_IDS,SECOND_ROSTER_INSTANCE_IDS,THIRD_ROSTER_INSTANCE_IDS,FOURTH_ROSTER_INSTANCE_IDS,FIFTH_ROSTER_INSTANCE_IDS,SIXTH_ROSTER_INSTANCE_IDS,SEVENTH_ROSTER_INSTANCE_IDS,EIGHTH_ROSTER_INSTANCE_IDS,NINTH_ROSTER_INSTANCE_IDS,TENTH_ROSTER_INSTANCE_IDS,ELEVENTH_ROSTER_INSTANCE_IDS,instanceIds,roles:['hall','hall-fork','tribute-door','spine','corner-a','corner-b','mouth']};
+module.exports={VERSION:'horror-content/1',scenarios,professions,itemTypes,itemDefinition,LEGACY_INSTANCE_IDS,FIRST_ROSTER_INSTANCE_IDS,SECOND_ROSTER_INSTANCE_IDS,THIRD_ROSTER_INSTANCE_IDS,FOURTH_ROSTER_INSTANCE_IDS,FIFTH_ROSTER_INSTANCE_IDS,SIXTH_ROSTER_INSTANCE_IDS,SEVENTH_ROSTER_INSTANCE_IDS,EIGHTH_ROSTER_INSTANCE_IDS,NINTH_ROSTER_INSTANCE_IDS,TENTH_ROSTER_INSTANCE_IDS,ELEVENTH_ROSTER_INSTANCE_IDS,TWELFTH_ROSTER_INSTANCE_IDS,instanceIds,roles:['hall','hall-fork','tribute-door','spine','corner-a','corner-b','mouth']};

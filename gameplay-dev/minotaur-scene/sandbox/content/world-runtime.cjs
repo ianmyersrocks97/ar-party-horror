@@ -15,6 +15,8 @@ const TattooWarning = require('./profession-warning.cjs');
 const Tracking = require('./profession-tracking.cjs');
 const Cleanse = require('./status-cleanse-items.cjs');
 const Garment = require('./garment-ward-items.cjs');
+const MonsterControl = require('./monster-control-items.cjs');
+const MonsterControlRuntime = require('./monster-control-runtime.cjs');
 
 const DEV_MONSTER_ID = 'dev-haunt';
 const DEV_MONSTER_KIND = Object.freeze(['swarm-weakling','normal','boss']);
@@ -105,7 +107,7 @@ function setup(rt) {
 }
 function tick(rt) {
   if (!rt?.state || rt.state.lifecycle !== 'RUNNING') return 0;
-  const worldRemoved = (rt.state.crossingWardItemsI010 ? Crossing.tick(rt) : 0) + W.tickWorldEffects(rt) + Wards.tick(rt) + Cleanse.tick(rt) + Truth.tick(rt) + Spatial.tick(rt) + (rt.state.playerSupportI008 ? PlayerSupport.tick(rt) : 0);
+  const worldRemoved = (rt.state[MonsterControl.STORE_KEY] ? MonsterControl.tick(rt) : 0) + (rt.state.crossingWardItemsI010 ? Crossing.tick(rt) : 0) + W.tickWorldEffects(rt) + Wards.tick(rt) + Cleanse.tick(rt) + Truth.tick(rt) + Spatial.tick(rt) + (rt.state.playerSupportI008 ? PlayerSupport.tick(rt) : 0);
   Hooks.prune(rt);
   const state = config(rt), before = state.externalStatuses.length;
   state.externalStatuses = state.externalStatuses.filter(x => !Number.isFinite(x.expiresAt) || rt.now() < x.expiresAt);
@@ -122,6 +124,7 @@ function temporaryClear(rt) {
   if (rt.state.spatialItemsI007) Spatial.reset(rt);
   if (rt.state.playerSupportI008) PlayerSupport.reset(rt);
   if (rt.state.crossingWardItemsI010) Crossing.reset(rt);
+  if (rt.state[MonsterControl.STORE_KEY]) MonsterControl.reset(rt);
   if (rt.state.professionTracking) Tracking.reset(rt);
   Hooks.reset(rt);
   for (const [id, state] of Object.entries(progress)) rt.state.items[id].worldEffectState = state;
@@ -149,12 +152,13 @@ function distraction(rt, monsterId) {
 function canTarget(rt, monsterId, actorId) {
   if (!rt.state.monsters?.[monsterId]) fail('Unknown monster');
   if (Robots.machineDisabled(rt, monsterId) || distraction(rt, monsterId)) return false;
-  return W.monsterCanTarget(rt, actorId) && !isVanished(rt, actorId) && (rt.state.lifecycle !== 'RUNNING' || Wards.canTarget(rt, actorId));
+  return W.monsterCanTarget(rt, actorId) && !isVanished(rt, actorId) && (rt.state.lifecycle !== 'RUNNING' || Wards.canTarget(rt, actorId)) && (rt.state.lifecycle !== 'RUNNING' || !rt.state[MonsterControl.STORE_KEY] || MonsterControl.canTarget(rt, monsterId, actorId, { at: rt.now() }));
 }
 function trackNode(rt, monsterId, actorId) {
   if (!rt.state.monsters?.[monsterId]) fail('Unknown monster');
   const activeDistraction = distraction(rt, monsterId);
   if (activeDistraction) return activeDistraction.phoneNode;
+  if (rt.state.lifecycle === 'RUNNING' && rt.state[MonsterControl.STORE_KEY] && MonsterControl.losesNode(rt, monsterId, actorId, { at: rt.now() })) return null;
   if (glowing(rt, actorId)) return rt.state.players[actorId].nodeRole;
   if (isVanished(rt, actorId)) return null;
   return W.monsterTrackNode(rt, actorId);
@@ -184,7 +188,7 @@ function crossingCommit(rt, monsterId, operation) {
   // These predicate inputs may legitimately change during commit (one-use
   // wards, for example), but never during the initial external clock callback.
   const predicateInputs = () => JSON.stringify([state.worldEffects, state.wardItemsI004,
-    state.professionActions, state.extensions, state.effects, state.robotHaunt]);
+    state.professionActions, state.extensions, state.effects, state.robotHaunt, state[MonsterControl.STORE_KEY]]);
   const before = predicateInputs();
   check();
   const now = clock.call(rt);
@@ -223,6 +227,7 @@ function crossMonster(rt, monsterId, anchorId, nodeRole, nextNode) {
     return { crossed: false, reason: 'distracted', monsterId, anchorId, nextNode: active.phoneNode };
   }
   if (rt.state.crossingWardItemsI010 && !Crossing.canCross(rt,{monsterId,fromAnchorId:monster.nodeRole,toAnchorId:nodeRole})) return {crossed:false,reason:'crossing-ward',monsterId,anchorId};
+  if (rt.state[MonsterControl.STORE_KEY] && !MonsterControl.canMoveNode(rt, { monsterId, fromNode: monster.nodeRole, toNode: nodeRole, at: rt.now() })) return { crossed: false, reason: 'monster-bound', monsterId, anchorId };
   if (!Wards.canCross(rt, monsterId, anchorId) || !W.monsterCanCross(rt, anchorId, monster.nodeRole)) return { crossed: false, reason: 'warded', monsterId, anchorId };
   // Record only this accepted crossing; blocked moves and fixture placement leave no new trail.
   const departure = Tracking.prepareDeparture(rt, monsterId, nodeRole);
@@ -533,6 +538,7 @@ function publicSnapshot(rt, state, viewerId) {
     if(rt.state.scenarioId==='H8-03.high-water')state.players[viewerId].floodWarning = require('./flood-rise-warning-runtime.cjs').snapshot(rt, viewerId);
     if(rt.state.players[viewerId]?.classId==='profession-38')state.players[viewerId].fisherman = require('./profession-action-runtime.cjs').fishermanSnapshot(rt, viewerId);
   }
+  MonsterControlRuntime.project(rt, state, viewerId, { at: rt.now() });
   return state;
 }
 function snapshot(rt, participant) {

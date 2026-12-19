@@ -1,8 +1,8 @@
 {
   "schema": "haunt-items/monster-control/1",
   "sourceStatus": "DRAFT",
-  "available": false,
-  "integrationStatus": "PENDING_ROOT_CONSUMER_WIRING",
+  "available": true,
+  "integrationStatus": "WIRED_RUNTIME_CATALOG",
   "entityProvider": "state.monsters only",
   "source": {
     "file": "sim/part2/hidden_files/gap-lane-14-buff-table-additions-20261110.md",
@@ -43,8 +43,8 @@
     ]
   },
   "limitations": [
-    "Initial isolated API accepts authoritative state.monsters entities only; alternate Web, robot, and Dracula providers remain pending without an identity bridge.",
-    "No production World/runtime/catalog/UI/checkpoint consumer is wired by this module; D213 knowledge and D227 movement helpers are not yet live consumers.",
-    "These L14 rows are DRAFT proposals and this bounded L0 slice does not prove affinity scaling or full-haunt item availability."
+    "Authoritative runtime accepts state.monsters entities only; alternate Web, robot, and Dracula providers remain pending without an identity bridge.",
+    "D213 knowledge/targeting and D227 movement helpers are wired into shared World, ContentRuntime, catalog, and checkpoint consumers.",
+    "These L14 rows are DRAFT proposals and this bounded slice does not prove affinity scaling or full-haunt item availability."
   ]
 }

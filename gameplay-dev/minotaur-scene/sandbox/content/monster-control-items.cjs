@@ -46,7 +46,7 @@ function validateDefinition(row) {
     || row.cooldownMs !== expected[3] || row.source.line !== expected[4] || row.source.rowSha256 !== expected[5]) fail('Monster-control definition differs from its source row');
   return true;
 }
-if (DATA.schema !== 'haunt-items/monster-control/1' || DATA.sourceStatus !== 'DRAFT' || DATA.available !== false
+if (DATA.schema !== 'haunt-items/monster-control/1' || DATA.sourceStatus !== 'DRAFT' || DATA.available !== true
   || DATA.source.sha256 !== SOURCE_SHA256
   || DATA.source.items.length !== 2) fail('Invalid I011 data source manifest');
 for (const item of DATA.source.items) validateDefinition(item);
@@ -620,7 +620,7 @@ function snapshot(rt, viewerId, { at } = {}) {
   if (!actor || actor.id !== viewerId) return { available: false, activeEffects: [] };
   const ctx = context(rt, false), effects = liveEffects(rt, at);
   if (!ctx || effects === null) return { available: false, activeEffects: [] };
-  return { available: false, activeEffects: effects.filter(x => x.actorId === viewerId).map(x => ({
+  return { available: true, activeEffects: effects.filter(x => x.actorId === viewerId).map(x => ({
     sourceId: x.sourceId, monsterId: x.monsterId, expiresAt: x.expiresAt
   })) };
 }
