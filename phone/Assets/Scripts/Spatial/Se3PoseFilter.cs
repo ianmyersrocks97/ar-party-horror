@@ -101,7 +101,7 @@ namespace ARPartyHorror.Spatial
         /// <summary>
         /// Computes a normalized [0, 1] localization confidence score from PnP inlier count
         /// and median reprojection error in pixels (aligned with localize_room.py thresholds:
-        /// min 20 inliers, max 2.5 px median reprojection error).
+        /// min 20 inliers, max 2.5 px median reprojection error -> 0.40 >= MinLockConfidence 0.35).
         /// </summary>
         public static float ComputeLocalizationConfidence(int inliers, float medianReprojectionPixels)
         {
@@ -109,9 +109,9 @@ namespace ARPartyHorror.Spatial
             {
                 return 0f;
             }
-            float inlierScore = Mathf.Clamp01((inliers - 15f) / 65f);
-            float reprojScore = Mathf.Clamp01(1f - (medianReprojectionPixels / 3.5f));
-            return Mathf.Clamp01(0.6f * inlierScore + 0.4f * reprojScore);
+            float inlierScore = Mathf.Clamp01((inliers - 8f) / 40f);
+            float reprojScore = Mathf.Clamp01(1f - (medianReprojectionPixels / 5.0f));
+            return Mathf.Clamp01(0.5f * inlierScore + 0.5f * reprojScore);
         }
 
         /// <summary>

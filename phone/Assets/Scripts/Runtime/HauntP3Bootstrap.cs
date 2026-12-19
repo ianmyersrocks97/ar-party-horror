@@ -46,6 +46,9 @@ namespace ARPartyHorror
         [SerializeField] private AmbientLaneMixer ambientMixer;
         [SerializeField] private LandmarkEditorController landmarkEditor;
         [SerializeField] private PreHauntSweepCoach sweepCoach;
+        [SerializeField] private MinotaurArWorldPresenter worldPresenter;
+        [SerializeField] private OfferingInteractionController interactionController;
+        [SerializeField] private P3JoinFallbackController joinFallback;
 
         public LanBeaconDiscovery Discovery => discovery;
         public MinotaurClient Client => minotaurClient;
@@ -55,6 +58,9 @@ namespace ARPartyHorror
         public AmbientLaneMixer AmbientMixer => ambientMixer;
         public LandmarkEditorController LandmarkEditor => landmarkEditor;
         public PreHauntSweepCoach SweepCoach => sweepCoach;
+        public MinotaurArWorldPresenter WorldPresenter => worldPresenter;
+        public OfferingInteractionController InteractionController => interactionController;
+        public P3JoinFallbackController JoinFallback => joinFallback;
 
         private string activeServerBaseUrl;
         private string configuredEditorOrigin;
@@ -237,6 +243,9 @@ namespace ARPartyHorror
             if (ambientMixer == null) ambientMixer = GetOrAddChildComponent<AmbientLaneMixer>("AmbientLaneMixer");
             if (landmarkEditor == null) landmarkEditor = GetOrAddChildComponent<LandmarkEditorController>("LandmarkEditorController");
             if (sweepCoach == null) sweepCoach = GetOrAddChildComponent<PreHauntSweepCoach>("PreHauntSweepCoach");
+            if (worldPresenter == null) worldPresenter = GetOrAddChildComponent<MinotaurArWorldPresenter>("MinotaurArWorldPresenter");
+            if (interactionController == null) interactionController = GetOrAddChildComponent<OfferingInteractionController>("OfferingInteractionController");
+            if (joinFallback == null) joinFallback = GetOrAddChildComponent<P3JoinFallbackController>("P3JoinFallbackController");
         }
 
         private void WireStaticBindings()
@@ -264,6 +273,19 @@ namespace ARPartyHorror
             if (sweepCoach != null && locationTracker != null)
             {
                 sweepCoach.SetLocationTracker(locationTracker);
+            }
+            if (worldPresenter != null && minotaurClient != null && locationTracker != null && poseSource != null)
+            {
+                worldPresenter.Bind(minotaurClient, locationTracker, poseSource);
+            }
+            if (interactionController != null && minotaurClient != null && locationTracker != null)
+            {
+                interactionController.SetShowSafetyButtons(recHud == null);
+                interactionController.Bind(minotaurClient, locationTracker);
+            }
+            if (joinFallback != null && minotaurClient != null)
+            {
+                joinFallback.Bind(minotaurClient, discovery);
             }
             if (locationTracker != null && locationTracker.TrackedCamera != null)
             {
@@ -311,7 +333,28 @@ namespace ARPartyHorror
                 }
             }
 
+            if (joinFallback != null)
+            {
+                joinFallback.ConnectRequested -= OnFallbackConnectRequested;
+                joinFallback.PairingRequested -= OnFallbackPairingRequested;
+                if (subscribe)
+                {
+                    joinFallback.ConnectRequested += OnFallbackConnectRequested;
+                    joinFallback.PairingRequested += OnFallbackPairingRequested;
+                }
+            }
+
             wired = subscribe;
+        }
+
+        private void OnFallbackConnectRequested(string baseUrl)
+        {
+            ConnectToUrl(baseUrl);
+        }
+
+        private void OnFallbackPairingRequested(string origin, string setId, string jobId, string capability)
+        {
+            ConfigureLocationTracking(origin, setId, jobId, capability, startImmediately: true, persistPairing: true);
         }
 
         private void OnTrackerRigBuilt(Camera cam)
