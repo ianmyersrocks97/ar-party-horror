@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "status": "DESIGN DRAFT",
+  "scenarioId": "H9-03.troll-toll",
+  "source": "gap-lane-02:369-376 (R3 H9: 3-part Knowledge riddle, one part per player, in order). Question text is DESIGN DRAFT placeholder content.",
+  "note": "Engine shuffles each part's options per match (seed + CSPRNG matchNonce). `answer` must equal exactly one entry of `options`. Every option string is unique across the whole file so leak tests can search by text.",
+  "sets": [
+    {
+      "id": "sunlight",
+      "parts": [
+        {
+          "prompt": "Sunlight touches a troll of the old tales. What becomes of it?",
+          "options": ["It turns to stone", "It grows twice as tall", "It sinks into the ground", "It dissolves into smoke"],
+          "answer": "It turns to stone"
+        },
+        {
+          "prompt": "A troll takes 3 coins from each of 4 travellers. How many coins in all?",
+          "options": ["12", "7", "9", "16"],
+          "answer": "12"
+        },
+        {
+          "prompt": "Three goats cross a bridge one by one. Which goat crosses first in the tale?",
+          "options": ["The smallest goat", "The middle goat", "The biggest goat", "The troll's goat"],
+          "answer": "The smallest goat"
+        }
+      ]
+    },
+    {
+      "id": "bells-and-paces",
+      "parts": [
+        {
+          "prompt": "Folk tales say the sound of what drives trolls back into the hills?",
+          "options": ["Church bells", "Fiddle music", "Marching drums", "Birdsong"],
+          "answer": "Church bells"
+        },
+        {
+          "prompt": "A bridge is 12 paces long and the troll walks 3 paces per step. How many steps to cross?",
+          "options": ["4", "2", "6", "8"],
+          "answer": "4"
+        },
+        {
+          "prompt": "Which of these is the odd one out: bridge, toll, riddle, lighthouse?",
+          "options": ["Lighthouse", "Bridge", "Toll", "Riddle"],
+          "answer": "Lighthouse"
+        }
+      ]
+    },
+    {
+      "id": "mountain-home",
+      "parts": [
+        {
+          "prompt": "In Norse folklore, where do trolls most often make their homes?",
+          "options": ["In mountains and under bridges", "Inside windmills", "High in treetops", "On open seas"],
+          "answer": "In mountains and under bridges"
+        },
+        {
+          "prompt": "A crossing costs 5 coins per traveller. Two travellers cross twice each. What is the total?",
+          "options": ["20", "10", "15", "25"],
+          "answer": "20"
+        },
+        {
+          "prompt": "The three riddle parts must be answered in order: first, second, and then which?",
+          "options": ["Third", "Zeroth", "Twelfth", "Hundredth"],
+          "answer": "Third"
+        }
+      ]
+    },
+    {
+      "id": "proverb-and-sequence",
+      "parts": [
+        {
+          "prompt": "Finish the saying: 'We will cross that bridge when we ...'",
+          "options": ["come to it", "build it", "pay for it", "meet a troll"],
+          "answer": "come to it"
+        },
+        {
+          "prompt": "What comes next in the sequence 2, 4, 8, 16?",
+          "options": ["32", "24", "18", "30"],
+          "answer": "32"
+        },
+        {
+          "prompt": "A toll is best described as which of these?",
+          "options": ["A fee for passage", "A kind of lantern", "A stone bridge", "A mountain path"],
+          "answer": "A fee for passage"
+        }
+      ]
+    }
+  ]
+}
