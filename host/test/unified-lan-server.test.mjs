@@ -1217,7 +1217,7 @@ test('Wave 6 W6-A: multi-haunt (minotaur + dracula) LOBBY switcher, Dracula Sock
   const initStatus = await getStatus();
   assert.equal(srv.unified.getHauntType(), 'minotaur');
   assert.equal(initStatus.hauntType, 'minotaur');
-  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos']);
+  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned']);
   assert.equal(initStatus.scenarioId, 'minotaur');
   assert.deepEqual(initStatus.tributes, { delivered: 0, target: 10, remaining: 10 });
   assert.equal(initStatus.wards, null);
@@ -1270,6 +1270,9 @@ test('Wave 6 W6-A: multi-haunt (minotaur + dracula) LOBBY switcher, Dracula Sock
     ok: true,
     hauntType: 'dracula',
     scenarioId: 'H6-01.dracula',
+    gameType: 'hide_and_seek',
+    gameTypeName: 'Hide and Seek / Prop Hunt',
+    gameTypeWalkLog: 'no walk needed',
     phase: 'LOBBY',
     stopGeneration: 0,
   });
@@ -1293,7 +1296,7 @@ test('Wave 6 W6-A: multi-haunt (minotaur + dracula) LOBBY switcher, Dracula Sock
   const lobbyStatus = await getStatus();
   assert.equal(lobbyStatus.hauntType, 'dracula');
   assert.equal(lobbyStatus.scenarioId, 'H6-01.dracula');
-  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos']);
+  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned']);
   assert.equal(lobbyStatus.tributes, null);
   assert.deepEqual(lobbyStatus.wards, {
     requiredNodes: ['tribute-door', 'hall-fork'],
@@ -1477,7 +1480,7 @@ test('Wave 6 W6-A: multi-haunt (minotaur + dracula) LOBBY switcher, Dracula Sock
   const directStatus = await directStatusRes.json();
   assert.equal(directStatus.hauntType, 'dracula');
   assert.equal(directStatus.scenarioId, 'H6-01.dracula');
-  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos']);
+  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned']);
   assert.equal(directStatus.tributes, null);
 
   const directClient = new SocketIoTestClient(directPort, 'directHost');
@@ -1529,7 +1532,7 @@ test('Wave 7 W7-A: multi-haunt Queen (H3-01.the-queen) LOBBY switcher, Queen Soc
   // 1. Default Minotaur status lists all 4 haunts and null/empty Queen/Talos fields
   const initStatus = await getStatus();
   assert.equal(srv.unified.getHauntType(), 'minotaur');
-  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos']);
+  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned']);
   assert.equal(initStatus.seals, null);
   assert.deepEqual(initStatus.thaws, []);
   assert.equal(initStatus.boss, null);
@@ -1558,6 +1561,9 @@ test('Wave 7 W7-A: multi-haunt Queen (H3-01.the-queen) LOBBY switcher, Queen Soc
     ok: true,
     hauntType: 'queen',
     scenarioId: 'H3-01.the-queen',
+    gameType: 'freeze_tag',
+    gameTypeName: 'Freeze Tag',
+    gameTypeWalkLog: 'solo AI fallback allowed for freeze_tag',
     phase: 'LOBBY',
     stopGeneration: 0,
   });
@@ -1581,7 +1587,7 @@ test('Wave 7 W7-A: multi-haunt Queen (H3-01.the-queen) LOBBY switcher, Queen Soc
   const lobbyStatus = await getStatus();
   assert.equal(lobbyStatus.hauntType, 'queen');
   assert.equal(lobbyStatus.scenarioId, 'H3-01.the-queen');
-  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos']);
+  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned']);
   assert.equal(lobbyStatus.tributes, null);
   assert.equal(lobbyStatus.seals.vent.nodeId, 'mouth');
   assert.equal(lobbyStatus.seals.vent.sealed, false);
@@ -1852,7 +1858,7 @@ test('Wave 7 W7-A: multi-haunt Queen (H3-01.the-queen) LOBBY switcher, Queen Soc
   const directStatus = await directStatusRes.json();
   assert.equal(directStatus.hauntType, 'queen');
   assert.equal(directStatus.scenarioId, 'H3-01.the-queen');
-  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos']);
+  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned']);
   assert.equal(directStatus.tributes, null);
   assert.equal(directStatus.seals, null);
   assert.deepEqual(directStatus.thaws, []);
@@ -1908,7 +1914,7 @@ test('Wave 8 W8-A: multi-haunt Talos (H10-01.talos) LOBBY switcher, Talos Socket
   // 1. Default Minotaur status lists all 4 haunts, non-null tributes, null boss
   const initStatus = await getStatus();
   assert.equal(srv.unified.getHauntType(), 'minotaur');
-  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos']);
+  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned']);
   assert.deepEqual(initStatus.tributes, { delivered: 0, target: 10, remaining: 10 });
   assert.equal(initStatus.boss, null);
 
@@ -1936,6 +1942,9 @@ test('Wave 8 W8-A: multi-haunt Talos (H10-01.talos) LOBBY switcher, Talos Socket
     ok: true,
     hauntType: 'talos',
     scenarioId: 'H10-01.talos',
+    gameType: 'obstacle_trap',
+    gameTypeName: 'Obstacle Trap',
+    gameTypeWalkLog: 'no walk needed',
     phase: 'LOBBY',
     stopGeneration: 0,
   });
@@ -1959,7 +1968,7 @@ test('Wave 8 W8-A: multi-haunt Talos (H10-01.talos) LOBBY switcher, Talos Socket
   const lobbyStatus = await getStatus();
   assert.equal(lobbyStatus.hauntType, 'talos');
   assert.equal(lobbyStatus.scenarioId, 'H10-01.talos');
-  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos']);
+  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned']);
   assert.equal(lobbyStatus.tributes, null);
   assert.deepEqual(lobbyStatus.boss, {
     hp: 200,
@@ -2250,7 +2259,7 @@ test('Wave 8 W8-A: multi-haunt Talos (H10-01.talos) LOBBY switcher, Talos Socket
   const directStatus = await directStatusRes.json();
   assert.equal(directStatus.hauntType, 'talos');
   assert.equal(directStatus.scenarioId, 'H10-01.talos');
-  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos']);
+  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned']);
   assert.equal(directStatus.tributes, null);
   assert.equal(directStatus.boss, null);
 
@@ -2276,4 +2285,764 @@ test('Wave 8 W8-A: multi-haunt Talos (H10-01.talos) LOBBY switcher, Talos Socket
   assert.equal(joinedStatus.boss.defuseNodeId, 'spine');
   assert.equal(joinedStatus.boss.ankleNodeId, 'tribute-door');
   await directClient.close();
+});
+
+test('Wave 9 W9-C1: Golem (H8-01.golem-wipe) LOBBY switcher, strict Zod validation, poseUpdate RED-light motion, useMezuzah/hitGolem/wipe, and direct golem server', async (t) => {
+  let clock = 700000;
+  const srv = createUnifiedLanServer({
+    port: 0,
+    tickMs: 50,
+    now: () => clock,
+  });
+  t.after(() => srv.close());
+  const { port } = await srv.whenReady;
+
+  const getStatus = async () => {
+    const res = await fetch(`http://127.0.0.1:${port}/api/unified/status`, {
+      headers: { Authorization: `Bearer ${srv.unified.adminToken}` },
+    });
+    assert.equal(res.status, 200);
+    return res.json();
+  };
+
+  const postSwitch = (body, headers = {}) =>
+    fetch(`http://127.0.0.1:${port}/api/unified/switch-haunt`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify(body),
+    });
+
+  // 1. Initial status exposes all 6 haunts and all 11 locked game types
+  const initStatus = await getStatus();
+  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned']);
+  assert.equal(initStatus.availableGameTypes.length, 11);
+  assert.equal(initStatus.availableGameTypes[0].id, 'hide_and_seek');
+  assert.equal(initStatus.availableGameTypes[10].id, 'red_light_green_light');
+  assert.equal(initStatus.gameType, 'scavenger_hunt');
+  assert.equal(initStatus.golem, null);
+  assert.equal(initStatus.flood, null);
+
+  // Join host and guest
+  const host = new SocketIoTestClient(port, 'golemHost');
+  const guest = new SocketIoTestClient(port, 'golemGuest');
+  await Promise.all([host.connect(), guest.connect()]);
+
+  host.sendFrame({ type: 'join', name: 'Host' });
+  const hJoin = await host.waitFrame((m) => m.type === 'joined', 'host join');
+  guest.sendFrame({ type: 'join', name: 'Guest' });
+  const gJoin = await guest.waitFrame((m) => m.type === 'joined', 'guest join');
+
+  // 2. Host switches to golem in LOBBY -> resets gameType to red_light_green_light
+  const switchRes = await postSwitch({ hauntType: 'golem' }, { 'X-Haunt-Host-Secret': hJoin.secret });
+  assert.equal(switchRes.status, 200);
+  const switchJson = await switchRes.json();
+  assert.equal(switchJson.ok, true);
+  assert.equal(switchJson.hauntType, 'golem');
+  assert.equal(switchJson.scenarioId, 'H8-01.golem-wipe');
+  assert.equal(switchJson.gameType, 'red_light_green_light');
+  assert.equal(srv.unified.getHauntType(), 'golem');
+  assert.equal(srv.unified.getGameType(), 'red_light_green_light');
+
+  await Promise.all([
+    host.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H8-01.golem-wipe' && m.haunt.phase === 'LOBBY', 'host golem lobby'),
+    guest.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H8-01.golem-wipe' && m.haunt.phase === 'LOBBY', 'guest golem lobby'),
+  ]);
+
+  const lobbyStatus = await getStatus();
+  assert.equal(lobbyStatus.hauntType, 'golem');
+  assert.equal(lobbyStatus.scenarioId, 'H8-01.golem-wipe');
+  assert.equal(lobbyStatus.gameType, 'red_light_green_light');
+  assert.equal(lobbyStatus.tributes, null);
+  assert.equal(lobbyStatus.flood, null);
+  assert.equal(lobbyStatus.golem.maxHp, 200);
+  assert.equal(lobbyStatus.golem.wipeNodeId, 'mouth');
+  assert.equal(lobbyStatus.boss.maxHp, 200);
+
+  let seq = 0;
+  const send = (c, type, extra = {}, gen = srv.unified.haunt.getStopGeneration()) =>
+    c.sendFrame({ type, commandId: `g9-${++seq}`, stopGeneration: gen, ...extra });
+
+  // 3. Begin PREP, validate strict Zod schemas on Golem commands
+  send(host, 'begin');
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H8-01.golem-wipe' && m.haunt.phase === 'PREP', 'golem PREP');
+
+  send(host, 'hitGolem', { amount: 0 });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'hitGolem 0')).code, 'BAD_COMMAND');
+  send(host, 'hitGolem', { amount: 201 });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'hitGolem 201')).code, 'BAD_COMMAND');
+  send(host, 'useMezuzah', { bogus: true });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'useMezuzah bogus')).code, 'BAD_COMMAND');
+  send(host, 'beginWipe', { bogus: 1 });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'beginWipe bogus')).code, 'BAD_COMMAND');
+  send(host, 'finishWipe', { extra: 'no' });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'finishWipe extra')).code, 'BAD_COMMAND');
+  send(host, 'reportMotion', { unknownField: 123 });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'reportMotion bogus')).code, 'BAD_COMMAND');
+
+  // Pickup iron-chisel (host at hall) and mezuzah-ward (guest at corner-a)
+  send(host, 'pickupItem', { itemId: 'iron-chisel' });
+  await host.waitFrame((m) => m.type === 'snapshot' && m.you?.inventory?.includes('iron-chisel'), 'host iron-chisel');
+  send(guest, 'move', { toNodeId: 'corner-a' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.you?.nodeId === 'corner-a', 'guest corner-a');
+  send(guest, 'pickupItem', { itemId: 'mezuzah-ward' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.you?.inventory?.includes('mezuzah-ward'), 'guest mezuzah-ward');
+
+  send(host, 'start');
+  await host.waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'R1', 'golem R1');
+
+  // Fast-forward R1 & R2 to R3
+  const cpR1 = srv.unified.haunt.checkpoint();
+  for (const e of cpR1.sentinels) { e.health = 0; e.status = 'DEAD'; }
+  cpR1.sentinels[0].health = 20;
+  cpR1.sentinels[0].status = 'ALIVE';
+  cpR1.sentinels[0].nodeId = 'hall';
+  cpR1.players.find((p) => p.id === hJoin.playerId).nodeId = 'hall';
+  srv.unified.haunt.restore(cpR1);
+  clock += 1200;
+  srv.unified.haunt.advanceTo(clock);
+  assert.equal(srv.unified.haunt.dispatch(hJoin.playerId, { type: 'strike', commandId: 'g-clr-r1', stopGeneration: 0, targetId: 'clay-sentinel-01' }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'BREATHER_1');
+  assert.equal(srv.unified.haunt.dispatch(hJoin.playerId, { type: 'skipBreather', commandId: 'g-sk-1', stopGeneration: 0 }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'R2');
+
+  const cpR2 = srv.unified.haunt.checkpoint();
+  for (const w of cpR2.wardenWaves.waves) {
+    for (const e of w.enemies) { e.health = 0; e.status = 'DEAD'; }
+  }
+  cpR2.wardenWaves.waves[0].status = 'COMPLETED';
+  cpR2.wardenWaves.currentWaveIndex = 1;
+  cpR2.wardenWaves.waves[1].status = 'ACTIVE';
+  cpR2.wardenWaves.waves[1].enemies[0].health = 20;
+  cpR2.wardenWaves.waves[1].enemies[0].status = 'ALIVE';
+  cpR2.wardenWaves.waves[1].enemies[0].nodeId = 'hall';
+  srv.unified.haunt.restore(cpR2);
+  clock += 1200;
+  srv.unified.haunt.advanceTo(clock);
+  assert.equal(srv.unified.haunt.dispatch(hJoin.playerId, { type: 'strike', commandId: 'g-clr-r2', stopGeneration: 0, targetId: cpR2.wardenWaves.waves[1].enemies[0].id }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'BREATHER_2');
+  assert.equal(srv.unified.haunt.dispatch(hJoin.playerId, { type: 'skipBreather', commandId: 'g-sk-2', stopGeneration: 0 }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'R3');
+
+  // Position host (iron-chisel) & guest (mezuzah-ward) at mouth with Golem in RED light
+  const cpR3 = srv.unified.haunt.checkpoint();
+  cpR3.players.find((p) => p.id === hJoin.playerId).nodeId = 'mouth';
+  cpR3.players.find((p) => p.id === gJoin.playerId).nodeId = 'mouth';
+  cpR3.brain.nodeId = 'mouth';
+  cpR3.brain.state = 'Patrol';
+  cpR3.brain.nextStepAt = cpR3.vt + 60000;
+  cpR3.nextGolemChargeAt = cpR3.vt + 60000;
+  cpR3.light = { active: true, state: 'RED', changedAt: cpR3.vt, nextAt: cpR3.vt + 4000 };
+  srv.unified.haunt.restore(cpR3);
+  srv.unified.haunt.getBrain().ignorePlayer(hJoin.playerId);
+  srv.unified.haunt.getBrain().ignorePlayer(gJoin.playerId);
+
+  // 4. Physical poseUpdate movement during RED light forwards reportMotion to Golem -> 20 HP gaze hit!
+  const pkg = srv.unified.getRoomPackage();
+  const mouthBinding = pkg.nodeBindings.find((nb) => nb.nodeId === 'mouth');
+  assert.ok(mouthBinding);
+  guest.emit('poseUpdate', {
+    frameId: pkg.frameId,
+    position: [mouthBinding.position[0], 1.6, mouthBinding.position[2]],
+    trackingState: 'tracking',
+    timestampMs: clock,
+  });
+  await guest.waitEvent('partyPoses');
+
+  clock += 400;
+  guest.emit('poseUpdate', {
+    frameId: pkg.frameId,
+    position: [mouthBinding.position[0] + 0.35, 1.6, mouthBinding.position[2]],
+    trackingState: 'tracking',
+    timestampMs: clock,
+  });
+  const gazeHitSnap = await guest.waitFrame(
+    (m) => m.type === 'snapshot' && m.haunt?.phase === 'R3' && m.you?.hp === 80,
+    'golem RED-light pose gaze hit',
+  );
+  assert.equal(gazeHitSnap.you.hp, 80);
+
+  // 5. useMezuzah (35 dmg) + hitGolem (20 dmg) -> 55 dmg in 5s suppresses Golem, then 3s wipe -> COMPLETE
+  send(guest, 'useMezuzah', { itemId: 'mezuzah-ward' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.haunt?.golem?.hp === 165, 'golem mezuzah hit');
+
+  send(host, 'hitGolem', { amount: 20 });
+  const suppressedSnap = await host.waitFrame(
+    (m) => m.type === 'snapshot' && m.haunt?.golem?.suppressed === true && m.haunt?.golem?.wipeAvailable === true,
+    'golem suppressed',
+  );
+  assert.equal(suppressedSnap.haunt.golem.hp, 145);
+
+  send(host, 'beginWipe', { itemId: 'iron-chisel' });
+  const wipeHoldSnap = await host.waitFrame(
+    (m) => m.type === 'snapshot' && m.you?.hold?.kind === 'wipe',
+    'golem wipe started',
+  );
+  const wipeChannelId = wipeHoldSnap.you.hold.id;
+  let prevLease = wipeHoldSnap.you.hold.leaseExpiresAt;
+  for (let step = 0; step < 3; step += 1) {
+    clock += 1000;
+    srv.unified.haunt.advanceTo(clock);
+    if (step < 2) {
+      send(host, 'holdAck', { channelId: wipeChannelId });
+      const ackSnap = await host.waitFrame(
+        (m) => m.type === 'snapshot' && m.you?.hold?.id === wipeChannelId && m.you.hold.leaseExpiresAt > prevLease,
+        `wipe holdAck ${step}`,
+      );
+      prevLease = ackSnap.you.hold.leaseExpiresAt;
+    }
+  }
+
+  send(host, 'finishWipe', { channelId: wipeChannelId });
+  const completeSnap = await host.waitFrame(
+    (m) => m.type === 'snapshot' && m.haunt?.phase === 'COMPLETE',
+    'golem COMPLETE',
+  );
+  assert.equal(completeSnap.haunt.golem.outcome, 'GOLEM_WIPED');
+
+  const finalStatus = await getStatus();
+  assert.equal(finalStatus.phase, 'COMPLETE');
+  assert.equal(finalStatus.golem.outcome, 'GOLEM_WIPED');
+  assert.equal(finalStatus.boss.outcome, 'GOLEM_WIPED');
+  assert.equal(finalStatus.tributes, null);
+
+  await Promise.all([host.close(), guest.close()]);
+
+  // 6. Direct startup with hauntType: 'golem'
+  const directSrv = createUnifiedLanServer({ port: 0, tickMs: 50, hauntType: 'golem' });
+  t.after(() => directSrv.close());
+  const { port: directPort } = await directSrv.whenReady;
+  assert.equal(directSrv.unified.getHauntType(), 'golem');
+  assert.equal(directSrv.unified.getGameType(), 'red_light_green_light');
+  const directStatus = await (await fetch(`http://127.0.0.1:${directPort}/api/unified/status`, {
+    headers: { Authorization: `Bearer ${directSrv.unified.adminToken}` },
+  })).json();
+  assert.equal(directStatus.hauntType, 'golem');
+  assert.equal(directStatus.scenarioId, 'H8-01.golem-wipe');
+  assert.equal(directStatus.gameType, 'red_light_green_light');
+  assert.equal(directStatus.tributes, null);
+});
+
+test('Wave 9 W9-C1: Drowned Ghost (H4-03.drowned-seal) LOBBY switcher, strict Zod validation, flood telemetry, Salt-Pour-Place ritual, and direct drowned server', async (t) => {
+  let clock = 800000;
+  const srv = createUnifiedLanServer({
+    port: 0,
+    tickMs: 50,
+    now: () => clock,
+  });
+  t.after(() => srv.close());
+  const { port } = await srv.whenReady;
+
+  const getStatus = async () => {
+    const res = await fetch(`http://127.0.0.1:${port}/api/unified/status`, {
+      headers: { Authorization: `Bearer ${srv.unified.adminToken}` },
+    });
+    assert.equal(res.status, 200);
+    return res.json();
+  };
+
+  const postSwitch = (body, headers = {}) =>
+    fetch(`http://127.0.0.1:${port}/api/unified/switch-haunt`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify(body),
+    });
+
+  const host = new SocketIoTestClient(port, 'drownedHost');
+  const guest = new SocketIoTestClient(port, 'drownedGuest');
+  await Promise.all([host.connect(), guest.connect()]);
+
+  host.sendFrame({ type: 'join', name: 'Host' });
+  const hJoin = await host.waitFrame((m) => m.type === 'joined', 'host join');
+  guest.sendFrame({ type: 'join', name: 'Guest' });
+  const gJoin = await guest.waitFrame((m) => m.type === 'joined', 'guest join');
+
+  // Switch to drowned in LOBBY -> default gameType spreading_gas
+  const switchRes = await postSwitch({ hauntType: 'drowned' }, { 'X-Haunt-Host-Secret': hJoin.secret });
+  assert.equal(switchRes.status, 200);
+  const switchJson = await switchRes.json();
+  assert.equal(switchJson.hauntType, 'drowned');
+  assert.equal(switchJson.scenarioId, 'H4-03.drowned-seal');
+  assert.equal(switchJson.gameType, 'spreading_gas');
+  assert.equal(srv.unified.getHauntType(), 'drowned');
+  assert.equal(srv.unified.getGameType(), 'spreading_gas');
+
+  await Promise.all([
+    host.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H4-03.drowned-seal' && m.haunt.phase === 'LOBBY', 'host drowned lobby'),
+    guest.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H4-03.drowned-seal' && m.haunt.phase === 'LOBBY', 'guest drowned lobby'),
+  ]);
+
+  const lobbyStatus = await getStatus();
+  assert.equal(lobbyStatus.hauntType, 'drowned');
+  assert.equal(lobbyStatus.scenarioId, 'H4-03.drowned-seal');
+  assert.equal(lobbyStatus.gameType, 'spreading_gas');
+  assert.equal(lobbyStatus.tributes, null);
+  assert.equal(lobbyStatus.golem, null);
+  assert.equal(lobbyStatus.boss, null);
+  assert.equal(lobbyStatus.flood.waterLevel, 0);
+  assert.equal(lobbyStatus.flood.saltNodeId, 'tribute-door');
+  assert.equal(lobbyStatus.flood.pourNodeId, 'mouth');
+  assert.equal(lobbyStatus.flood.placeNodeId, 'corner-b');
+
+  let seq = 0;
+  const send = (c, type, extra = {}, gen = srv.unified.haunt.getStopGeneration()) =>
+    c.sendFrame({ type, commandId: `d9-${++seq}`, stopGeneration: gen, ...extra });
+
+  send(host, 'begin');
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.scenarioId === 'H4-03.drowned-seal' && m.haunt.phase === 'PREP', 'drowned PREP');
+
+  // Strict Zod validation on Drowned commands
+  send(host, 'hitDrowned', { amount: 0 });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'hitDrowned 0')).code, 'BAD_COMMAND');
+  send(host, 'beginSalt', { bogus: true });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'beginSalt bogus')).code, 'BAD_COMMAND');
+  send(host, 'finishSalt', { extra: 1 });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'finishSalt extra')).code, 'BAD_COMMAND');
+  send(host, 'beginPour', { bogus: true });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'beginPour bogus')).code, 'BAD_COMMAND');
+  send(host, 'finishPour', { extra: 1 });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'finishPour extra')).code, 'BAD_COMMAND');
+  send(host, 'beginPlace', { bogus: true });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'beginPlace bogus')).code, 'BAD_COMMAND');
+  send(host, 'finishPlace', { extra: 1 });
+  assert.equal((await host.waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'finishPlace extra')).code, 'BAD_COMMAND');
+
+  // Pickup sea-salt (host at corner-a) and blessing-flask (guest at corner-b)
+  send(host, 'move', { toNodeId: 'corner-a' });
+  await host.waitFrame((m) => m.type === 'snapshot' && m.you?.nodeId === 'corner-a', 'host corner-a');
+  send(host, 'pickupItem', { itemId: 'sea-salt' });
+  await host.waitFrame((m) => m.type === 'snapshot' && m.you?.inventory?.includes('sea-salt'), 'host sea-salt');
+
+  send(guest, 'move', { toNodeId: 'corner-a' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.you?.nodeId === 'corner-a', 'guest corner-a');
+  send(guest, 'move', { toNodeId: 'corner-b' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.you?.nodeId === 'corner-b', 'guest corner-b');
+  send(guest, 'pickupItem', { itemId: 'blessing-flask' });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.you?.inventory?.includes('blessing-flask'), 'guest blessing-flask');
+
+  send(host, 'start');
+  await host.waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'R1', 'drowned R1');
+
+  // Fast-forward R1 & R2 to R3
+  const cpR1 = srv.unified.haunt.checkpoint();
+  for (const e of cpR1.wraiths) { e.health = 0; e.status = 'DEAD'; }
+  cpR1.wraiths[0].health = 20;
+  cpR1.wraiths[0].status = 'ALIVE';
+  cpR1.wraiths[0].nodeId = 'corner-a';
+  srv.unified.haunt.restore(cpR1);
+  clock += 1200;
+  srv.unified.haunt.advanceTo(clock);
+  assert.equal(srv.unified.haunt.dispatch(hJoin.playerId, { type: 'strike', commandId: 'd-clr-r1', stopGeneration: 0, targetId: 'tide-wraith-01' }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'BREATHER_1');
+  assert.equal(srv.unified.haunt.dispatch(hJoin.playerId, { type: 'skipBreather', commandId: 'd-sk-1', stopGeneration: 0 }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'R2');
+
+  const cpR2 = srv.unified.haunt.checkpoint();
+  for (const w of cpR2.shadeWaves.waves) {
+    for (const e of w.enemies) { e.health = 0; e.status = 'DEAD'; }
+  }
+  cpR2.shadeWaves.waves[0].status = 'COMPLETED';
+  cpR2.shadeWaves.currentWaveIndex = 1;
+  cpR2.shadeWaves.waves[1].status = 'ACTIVE';
+  cpR2.shadeWaves.waves[1].enemies[0].health = 20;
+  cpR2.shadeWaves.waves[1].enemies[0].status = 'ALIVE';
+  cpR2.shadeWaves.waves[1].enemies[0].nodeId = 'corner-a';
+  srv.unified.haunt.restore(cpR2);
+  clock += 1200;
+  srv.unified.haunt.advanceTo(clock);
+  assert.equal(srv.unified.haunt.dispatch(hJoin.playerId, { type: 'strike', commandId: 'd-clr-r2', stopGeneration: 0, targetId: cpR2.shadeWaves.waves[1].enemies[0].id }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'BREATHER_2');
+  assert.equal(srv.unified.haunt.dispatch(hJoin.playerId, { type: 'skipBreather', commandId: 'd-sk-2', stopGeneration: 0 }, clock).ok, true);
+  assert.equal(srv.unified.haunt.getPhase(), 'R3');
+
+  // Position host (sea-salt) at tribute-door, guest (blessing-flask) at mouth, Drowned Ghost at tribute-door
+  const cpR3 = srv.unified.haunt.checkpoint();
+  cpR3.players.find((p) => p.id === hJoin.playerId).nodeId = 'tribute-door';
+  cpR3.players.find((p) => p.id === gJoin.playerId).nodeId = 'mouth';
+  cpR3.brain.nodeId = 'tribute-door';
+  cpR3.brain.state = 'Patrol';
+  cpR3.brain.nextStepAt = cpR3.vt + 60000;
+  cpR3.nextGhostSurgeAt = cpR3.vt + 60000;
+  srv.unified.haunt.restore(cpR3);
+  srv.unified.haunt.getBrain().ignorePlayer(hJoin.playerId);
+  srv.unified.haunt.getBrain().ignorePlayer(gJoin.playerId);
+
+  // Stun Drowned Ghost with hitDrowned (50)
+  send(host, 'hitDrowned', { amount: 50 });
+  const stunSnap = await host.waitFrame(
+    (m) => m.type === 'snapshot' && m.haunt?.phase === 'R3' && m.drowned?.state === 'Stunned',
+    'drowned stunned',
+  );
+  assert.equal(stunSnap.drowned.state, 'Stunned');
+
+  // Step 1: Host Salts tribute-door (5s)
+  send(host, 'beginSalt', { itemId: 'sea-salt' });
+  const saltHoldSnap = await host.waitFrame((m) => m.type === 'snapshot' && m.you?.hold?.kind === 'salt', 'salt started');
+  const saltId = saltHoldSnap.you.hold.id;
+  let prevLease = saltHoldSnap.you.hold.leaseExpiresAt;
+  for (let step = 0; step < 5; step += 1) {
+    clock += 1000;
+    srv.unified.haunt.advanceTo(clock);
+    if (step < 4) {
+      send(host, 'holdAck', { channelId: saltId });
+      const ackSnap = await host.waitFrame(
+        (m) => m.type === 'snapshot' && m.you?.hold?.id === saltId && m.you.hold.leaseExpiresAt > prevLease,
+        `salt ack ${step}`,
+      );
+      prevLease = ackSnap.you.hold.leaseExpiresAt;
+    }
+  }
+  send(host, 'finishSalt', { channelId: saltId });
+  await host.waitFrame((m) => m.type === 'snapshot' && m.haunt?.flood?.salted === true, 'salted');
+
+  // Step 2: Guest Pours at mouth (3s, distinct player)
+  send(guest, 'beginPour', { itemId: 'blessing-flask' });
+  const pourHoldSnap = await guest.waitFrame((m) => m.type === 'snapshot' && m.you?.hold?.kind === 'pour', 'pour started');
+  const pourId = pourHoldSnap.you.hold.id;
+  prevLease = pourHoldSnap.you.hold.leaseExpiresAt;
+  for (let step = 0; step < 3; step += 1) {
+    clock += 1000;
+    srv.unified.haunt.advanceTo(clock);
+    if (step < 2) {
+      send(guest, 'holdAck', { channelId: pourId });
+      const ackSnap = await guest.waitFrame(
+        (m) => m.type === 'snapshot' && m.you?.hold?.id === pourId && m.you.hold.leaseExpiresAt > prevLease,
+        `pour ack ${step}`,
+      );
+      prevLease = ackSnap.you.hold.leaseExpiresAt;
+    }
+  }
+  send(guest, 'finishPour', { channelId: pourId });
+  await guest.waitFrame((m) => m.type === 'snapshot' && m.haunt?.flood?.poured === true, 'poured');
+
+  // Step 3: Host carries drowned-relic from hall to corner-b and Places (3s) -> COMPLETE
+  const cpRelic = srv.unified.haunt.checkpoint();
+  cpRelic.players.find((p) => p.id === hJoin.playerId).nodeId = 'hall';
+  srv.unified.haunt.restore(cpRelic);
+  srv.unified.haunt.getBrain().ignorePlayer(hJoin.playerId);
+  srv.unified.haunt.getBrain().ignorePlayer(gJoin.playerId);
+
+  send(host, 'pickupItem', { itemId: 'drowned-relic' });
+  await host.waitFrame((m) => m.type === 'snapshot' && m.haunt?.flood?.relicCarriedBy === hJoin.playerId, 'relic picked');
+  send(host, 'move', { toNodeId: 'corner-a' });
+  await host.waitFrame((m) => m.type === 'snapshot' && m.you?.nodeId === 'corner-a', 'host corner-a');
+  send(host, 'move', { toNodeId: 'corner-b' });
+  await host.waitFrame((m) => m.type === 'snapshot' && m.you?.nodeId === 'corner-b', 'host corner-b');
+
+  send(host, 'beginPlace', { itemId: 'drowned-relic' });
+  const placeHoldSnap = await host.waitFrame((m) => m.type === 'snapshot' && m.you?.hold?.kind === 'place', 'place started');
+  const placeId = placeHoldSnap.you.hold.id;
+  prevLease = placeHoldSnap.you.hold.leaseExpiresAt;
+  for (let step = 0; step < 3; step += 1) {
+    clock += 1000;
+    srv.unified.haunt.advanceTo(clock);
+    if (step < 2) {
+      send(host, 'holdAck', { channelId: placeId });
+      const ackSnap = await host.waitFrame(
+        (m) => m.type === 'snapshot' && m.you?.hold?.id === placeId && m.you.hold.leaseExpiresAt > prevLease,
+        `place ack ${step}`,
+      );
+      prevLease = ackSnap.you.hold.leaseExpiresAt;
+    }
+  }
+  send(host, 'finishPlace', { channelId: placeId });
+  const sealedSnap = await host.waitFrame((m) => m.type === 'snapshot' && m.haunt?.phase === 'COMPLETE', 'drowned COMPLETE');
+  assert.equal(sealedSnap.haunt.flood.outcome, 'DROWNED_SEALED');
+
+  const finalStatus = await getStatus();
+  assert.equal(finalStatus.phase, 'COMPLETE');
+  assert.equal(finalStatus.flood.salted, true);
+  assert.equal(finalStatus.flood.poured, true);
+  assert.equal(finalStatus.flood.placed, true);
+  assert.equal(finalStatus.flood.outcome, 'DROWNED_SEALED');
+  assert.equal(finalStatus.tributes, null);
+  assert.ok(finalStatus.recentEvents.some((e) => e.type === 'drowned-sealed' && e.outcome === 'DROWNED_SEALED'));
+
+  await Promise.all([host.close(), guest.close()]);
+
+  // Direct startup with hauntType: 'drowned'
+  const directSrv = createUnifiedLanServer({ port: 0, tickMs: 50, hauntType: 'drowned' });
+  t.after(() => directSrv.close());
+  const { port: directPort } = await directSrv.whenReady;
+  assert.equal(directSrv.unified.getHauntType(), 'drowned');
+  assert.equal(directSrv.unified.getGameType(), 'spreading_gas');
+  const directStatus = await (await fetch(`http://127.0.0.1:${directPort}/api/unified/status`, {
+    headers: { Authorization: `Bearer ${directSrv.unified.adminToken}` },
+  })).json();
+  assert.equal(directStatus.hauntType, 'drowned');
+  assert.equal(directStatus.scenarioId, 'H4-03.drowned-seal');
+  assert.equal(directStatus.gameType, 'spreading_gas');
+  assert.equal(directStatus.tributes, null);
+});
+
+test('Wave 9 W9-C1: 11 locked game types, Haunt Math V2 auto walk, poseUpdate RLGL motion telemetry, Mafia strict traitor privacy, and castGameVote', async (t) => {
+  // Part A: Game-type switching (red_light_green_light + auto Haunt Math V2 walk) & poseUpdate RED-light movement
+  let clockA = 900000;
+  const srvA = createUnifiedLanServer({
+    port: 0,
+    tickMs: 50,
+    seed: 7,
+    now: () => clockA,
+  });
+  t.after(() => srvA.close());
+  const { port: portA } = await srvA.whenReady;
+
+  const getStatusA = async () => {
+    const res = await fetch(`http://127.0.0.1:${portA}/api/unified/status`, {
+      headers: { Authorization: `Bearer ${srvA.unified.adminToken}` },
+    });
+    assert.equal(res.status, 200);
+    return res.json();
+  };
+  const postSwitchA = (body, headers = {}) =>
+    fetch(`http://127.0.0.1:${portA}/api/unified/switch-haunt`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify(body),
+    });
+
+  const p1 = new SocketIoTestClient(portA, 'p1');
+  const p2 = new SocketIoTestClient(portA, 'p2');
+  await Promise.all([p1.connect(), p2.connect()]);
+  p1.sendFrame({ type: 'join', name: 'P1' });
+  const j1 = await p1.waitFrame((m) => m.type === 'joined', 'p1 join');
+  p2.sendFrame({ type: 'join', name: 'P2' });
+  await p2.waitFrame((m) => m.type === 'joined', 'p2 join');
+
+  // Invalid gameType rejected with 400
+  assert.equal(
+    (await postSwitchA({ gameType: 'not_a_real_game_type' }, { 'X-Haunt-Host-Secret': j1.secret })).status,
+    400,
+  );
+
+  // Switch gameType ONLY with Haunt Math V2 'auto' + sumS = 132*9 (Mafia index 9); with 2 players, walks +1 mod 11 -> red_light_green_light (10)
+  const autoRes = await postSwitchA({ gameType: 'auto', sumS: 132 * 9 }, { 'X-Haunt-Host-Secret': j1.secret });
+  assert.equal(autoRes.status, 200);
+  const autoJson = await autoRes.json();
+  assert.equal(autoJson.hauntType, 'minotaur', 'omitted hauntType preserves current hauntType');
+  assert.equal(autoJson.gameType, 'red_light_green_light');
+  assert.match(autoJson.gameTypeWalkLog, /walked \+1 mod 11 from 9 to 10/);
+  assert.equal(srvA.unified.getGameType(), 'red_light_green_light');
+
+  // Switch explicitly to red_light_green_light, then join p3 so 3 offerings can be carried in Minotaur PREP
+  const rlglRes = await postSwitchA({ gameType: 'red_light_green_light' }, { 'X-Haunt-Host-Secret': j1.secret });
+  assert.equal(rlglRes.status, 200);
+  assert.equal((await rlglRes.json()).gameType, 'red_light_green_light');
+
+  const p3 = new SocketIoTestClient(portA, 'p3');
+  await p3.connect();
+  p3.sendFrame({ type: 'join', name: 'P3' });
+  await p3.waitFrame((m) => m.type === 'joined', 'p3 join');
+
+  // Enter R1 on Minotaur
+  let seqA = 0;
+  const sendA = (c, type, extra = {}) =>
+    c.sendFrame({ type, commandId: `gt-${++seqA}`, stopGeneration: srvA.unified.haunt.engine._state.stopGeneration, ...extra });
+  sendA(p1, 'begin');
+  await p1.waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'PREP', 'PREP');
+  sendA(p1, 'pickup', { offeringId: 'off-01' });
+  sendA(p2, 'pickup', { offeringId: 'off-02' });
+  sendA(p3, 'move', { toNodeId: 'hall-fork' });
+  await p3.waitFrame((m) => m.type === 'snapshot' && m.you.nodeId === 'hall-fork', 'p3 hall-fork');
+  sendA(p3, 'pickup', { offeringId: 'off-03' });
+  await p1.waitFrame((m) => m.type === 'snapshot' && m.haunt.prep.found === 3, 'prep found 3');
+  sendA(p1, 'start');
+  await p1.waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'R1', 'R1');
+
+  // Advance RLGL overlay clock: GREEN (7s) -> YELLOW (2s) -> RED (4s)
+  const pkgA = srvA.unified.getRoomPackage();
+  p1.emit('poseUpdate', { frameId: pkgA.frameId, position: [2.0, 1.6, 2.0], trackingState: 'tracking', timestampMs: clockA });
+  await p1.waitEvent('partyPoses');
+
+  clockA += 7100; // GREEN -> YELLOW
+  await p1.waitFrame((m) => m.type === 'snapshot' && m.haunt?.gameType?.lightState === 'YELLOW', 'RLGL YELLOW');
+  clockA += 2100; // YELLOW -> RED
+  await p1.waitFrame((m) => m.type === 'snapshot' && m.haunt?.gameType?.lightState === 'RED', 'RLGL RED');
+
+  // Hold still on RED first -> no caught event
+  clockA += 300;
+  p1.emit('poseUpdate', { frameId: pkgA.frameId, position: [2.01, 1.6, 2.0], trackingState: 'tracking', timestampMs: clockA });
+  await sleep(60);
+  const stillStatus = await getStatusA();
+  assert.equal(stillStatus.gameTypeState.lightState, 'RED');
+  assert.equal(stillStatus.recentEvents.some((e) => e.type === 'red-light-caught'), false);
+
+  // During RED: 0.30 m/s AR jitter (0.12m in 0.4s) is tolerated (<= 0.35 m/s) -> no caught event
+  clockA += 400;
+  p1.emit('poseUpdate', { frameId: pkgA.frameId, position: [2.13, 1.6, 2.0], trackingState: 'tracking', timestampMs: clockA });
+  await sleep(60);
+  const jitterStatus = await getStatusA();
+  assert.equal(jitterStatus.recentEvents.some((e) => e.type === 'red-light-caught'), false, '0.30 m/s jitter must not trigger red-light-caught');
+
+  // Move briskly during RED (0.4m in 0.4s = 1.0 m/s > 0.35 m/s) -> red-light-caught!
+  const caughtEventPromise = p1.waitEvent('gameTypeEvent', (e) => e.type === 'red-light-caught' && e.playerId === j1.playerId);
+  clockA += 400;
+  p1.emit('poseUpdate', { frameId: pkgA.frameId, position: [2.53, 1.6, 2.0], trackingState: 'tracking', timestampMs: clockA });
+  const caughtEv = await caughtEventPromise;
+  assert.equal(caughtEv.playerId, j1.playerId);
+  assert.equal(caughtEv.damage, 20);
+  assert.equal(caughtEv.gameType, 'red_light_green_light');
+
+  const caughtStatus = await getStatusA();
+  assert.ok(caughtStatus.recentEvents.some((e) => e.type === 'red-light-caught' && e.playerId === j1.playerId));
+  await Promise.all([p1.close(), p2.close(), p3.close()]);
+
+  // Part B: Mafia with 4 players -> strict traitor privacy + emergency meeting + castGameVote
+  let clockB = 950000;
+  const srvB = createUnifiedLanServer({
+    port: 0,
+    tickMs: 50,
+    seed: 11,
+    now: () => clockB,
+  });
+  t.after(() => srvB.close());
+  const { port: portB } = await srvB.whenReady;
+
+  const players = [
+    new SocketIoTestClient(portB, 'm1'),
+    new SocketIoTestClient(portB, 'm2'),
+    new SocketIoTestClient(portB, 'm3'),
+    new SocketIoTestClient(portB, 'm4'),
+  ];
+  await Promise.all(players.map((c) => c.connect()));
+  const joins = [];
+  for (let i = 0; i < players.length; i += 1) {
+    players[i].sendFrame({ type: 'join', name: `Player${i + 1}` });
+    joins.push(await players[i].waitFrame((m) => m.type === 'joined', `m${i + 1} join`));
+  }
+
+  const mafiaSwitchRes = await fetch(`http://127.0.0.1:${portB}/api/unified/switch-haunt`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Haunt-Host-Secret': joins[0].secret },
+    body: JSON.stringify({ gameType: 'mafia' }),
+  });
+  assert.equal(mafiaSwitchRes.status, 200);
+  const mafiaSwitchJson = await mafiaSwitchRes.json();
+  assert.equal(mafiaSwitchJson.gameType, 'mafia');
+  assert.equal(mafiaSwitchJson.gameTypeWalkLog, 'no walk needed');
+
+  // Verify GET /api/unified/status NEVER contains traitorId or isTraitor!
+  const mafiaStatus = await (await fetch(`http://127.0.0.1:${portB}/api/unified/status`, {
+    headers: { Authorization: `Bearer ${srvB.unified.adminToken}` },
+  })).json();
+  assert.equal(mafiaStatus.gameType, 'mafia');
+  assert.equal(mafiaStatus.gameTypeState.gameType, 'mafia');
+  const mafiaStatusText = JSON.stringify(mafiaStatus);
+  assert.equal(mafiaStatusText.includes('traitorId'), false, 'status must NEVER leak traitorId');
+  assert.equal(mafiaStatusText.includes('isTraitor'), false, 'status must NEVER leak isTraitor');
+
+  // Verify snapshots: exactly 1 traitor sees you.gameType.isTraitor === true; 3 survivors see false and NEVER see traitorId
+  const mafiaSnaps = await Promise.all(
+    players.map((c, idx) =>
+      c.waitFrame((m) => m.type === 'snapshot' && m.haunt?.gameType?.gameType === 'mafia', `m${idx + 1} mafia snap`),
+    ),
+  );
+  const traitorIndices = [];
+  for (let i = 0; i < mafiaSnaps.length; i += 1) {
+    const snap = mafiaSnaps[i];
+    assert.equal(JSON.stringify(snap.haunt.gameType).includes('traitorId'), false, 'public haunt.gameType never leaks traitorId');
+    assert.equal(JSON.stringify(snap.haunt.gameType).includes('isTraitor'), false, 'public haunt.gameType never leaks isTraitor');
+    assert.equal(typeof snap.you.gameType.isTraitor, 'boolean');
+    if (snap.you.gameType.isTraitor) {
+      traitorIndices.push(i);
+      assert.equal(snap.you.gameType.role, 'traitor');
+    } else {
+      assert.equal(snap.you.gameType.role, 'survivor');
+    }
+  }
+  assert.equal(traitorIndices.length, 1, 'exactly 1 player must be assigned Mafia traitor');
+
+  // Start match (PREP -> R1) with all 4 players at hall so 2.5s hall dwell opens an emergency meeting!
+  let seqB = 0;
+  const sendB = (c, type, extra = {}) =>
+    c.sendFrame({ type, commandId: `mf-${++seqB}`, stopGeneration: srvB.unified.haunt.engine._state.stopGeneration, ...extra });
+
+  // Strict Zod validation on castGameVote
+  sendB(players[0], 'castGameVote', { targetId: joins[1].playerId, bogus: 1 });
+  assert.equal((await players[0].waitFrame((m) => m.type === 'error' && m.code === 'BAD_COMMAND', 'strict castGameVote')).code, 'BAD_COMMAND');
+
+  // Voting outside a meeting returns INVALID_VOTE
+  sendB(players[0], 'castGameVote', { targetId: joins[1].playerId });
+  assert.equal((await players[0].waitFrame((m) => m.type === 'error' && m.code === 'INVALID_VOTE', 'vote outside meeting')).code, 'INVALID_VOTE');
+
+  sendB(players[0], 'begin');
+  const prepSnaps = await Promise.all(
+    players.map((c, idx) =>
+      c.waitFrame((m) => m.type === 'snapshot' && m.haunt?.phase === 'PREP' && m.haunt?.gameType?.gameType === 'mafia', `m${idx + 1} mafia PREP`),
+    ),
+  );
+  const postBeginTraitorIdx = prepSnaps.findIndex((s) => s.you?.gameType?.isTraitor === true);
+  assert.ok(postBeginTraitorIdx >= 0, 'exactly one player must be traitor after begin');
+  const traitorId = joins[postBeginTraitorIdx].playerId;
+
+  sendB(players[0], 'pickup', { offeringId: 'off-01' });
+  sendB(players[1], 'pickup', { offeringId: 'off-02' });
+  sendB(players[2], 'move', { toNodeId: 'hall-fork' });
+  await players[2].waitFrame((m) => m.type === 'snapshot' && m.you.nodeId === 'hall-fork', 'm3 hall-fork');
+  sendB(players[2], 'pickup', { offeringId: 'off-03' });
+  sendB(players[2], 'move', { toNodeId: 'hall' });
+  await players[2].waitFrame((m) => m.type === 'snapshot' && m.you.nodeId === 'hall', 'm3 back at hall');
+  sendB(players[0], 'start');
+  await players[0].waitFrame((m) => m.type === 'snapshot' && m.haunt.phase === 'R1', 'mafia R1');
+
+  // Verify mafia-sabotage event NEVER leaks nodeId in gameTypeEvent or /api/unified/status recentEvents!
+  // Spread survivors off hall first so a 2.5s hall meeting does not preempt the 3.0s sabotage dwell
+  const survivorIndices = [0, 1, 2, 3].filter((idx) => idx !== postBeginTraitorIdx);
+  for (const sIdx of survivorIndices.slice(1)) {
+    sendB(players[sIdx], 'move', { toNodeId: 'corner-a' });
+    await players[sIdx].waitFrame((m) => m.type === 'snapshot' && m.you.nodeId === 'corner-a', `s${sIdx} to corner-a`);
+  }
+  sendB(players[postBeginTraitorIdx], 'move', { toNodeId: 'hall-fork' });
+  await players[postBeginTraitorIdx].waitFrame(
+    (m) => m.type === 'snapshot' && m.haunt?.phase === 'R1' && m.you?.nodeId === 'hall-fork',
+    'traitor alone at hall-fork',
+  );
+  const sabotageEventPromise = players[survivorIndices[0]].waitEvent('gameTypeEvent', (e) => e.type === 'mafia-sabotage');
+  clockB += 3100;
+  const sabEv = await sabotageEventPromise;
+  assert.equal('nodeId' in sabEv, false, 'public gameTypeEvent mafia-sabotage must NEVER include nodeId');
+  assert.equal(JSON.stringify(sabEv).includes(traitorId), false, 'public gameTypeEvent mafia-sabotage must NEVER include traitorId');
+  const sabStatus = await (await fetch(`http://127.0.0.1:${portB}/api/unified/status`, {
+    headers: { Authorization: `Bearer ${srvB.unified.adminToken}` },
+  })).json();
+  const sabLog = sabStatus.recentEvents.find((e) => e.type === 'mafia-sabotage');
+  assert.ok(sabLog, 'mafia-sabotage logged in recentEvents');
+  assert.equal('nodeId' in sabLog, false, 'recentEvents mafia-sabotage must NEVER include nodeId');
+
+  // Gather players back at hall (matching post-sabotage snapshots!) and advance 2600ms -> emergency meeting opens!
+  for (const sIdx of survivorIndices.slice(1)) {
+    sendB(players[sIdx], 'move', { toNodeId: 'hall' });
+    await players[sIdx].waitFrame(
+      (m) => m.type === 'snapshot' && m.haunt?.gameType?.sabotageCount === 1 && m.you?.nodeId === 'hall',
+      `s${sIdx} back hall`,
+    );
+  }
+  sendB(players[postBeginTraitorIdx], 'move', { toNodeId: 'hall' });
+  await players[postBeginTraitorIdx].waitFrame(
+    (m) => m.type === 'snapshot' && m.haunt?.gameType?.sabotageCount === 1 && m.you?.nodeId === 'hall',
+    'traitor back hall',
+  );
+  clockB += 2600;
+  await players[0].waitFrame((m) => m.type === 'snapshot' && m.haunt?.gameType?.meetingActive === true, 'mafia meeting opened');
+
+  // Player with trackingState === 'lost' cannot vote (TRACKING_LOST)
+  const pkgB = srvB.unified.getRoomPackage();
+  players[3].emit('poseUpdate', { frameId: pkgB.frameId, position: [2, 1.6, 2], trackingState: 'lost', timestampMs: clockB });
+  await players[3].waitFrame((m) => m.type === 'snapshot' && m.you.trackingState === 'lost', 'm4 tracking lost');
+  sendB(players[3], 'castGameVote', { targetId: traitorId });
+  assert.equal((await players[3].waitFrame((m) => m.type === 'error' && m.code === 'TRACKING_LOST', 'vote while tracking lost')).code, 'TRACKING_LOST');
+
+  // Recover m4 tracking and have all 4 players vote out the traitor via castGameVote!
+  players[3].emit('poseUpdate', { frameId: pkgB.frameId, position: [2, 1.6, 2], trackingState: 'tracking', timestampMs: clockB + 100 });
+  await players[3].waitFrame((m) => m.type === 'snapshot' && m.you.trackingState === 'tracking', 'm4 tracking restored');
+
+  for (let i = 0; i < players.length; i += 1) {
+    sendB(players[i], 'castGameVote', { targetId: traitorId });
+  }
+  const resolvedSnap = await players[0].waitFrame(
+    (m) => m.type === 'snapshot' && m.haunt?.gameType?.meetingActive === false && m.haunt?.gameType?.ejectedPlayerIds?.includes(traitorId),
+    'mafia meeting resolved with traitor ejected',
+  );
+  assert.deepEqual(resolvedSnap.haunt.gameType.ejectedPlayerIds, [traitorId]);
+
+  await Promise.all(players.map((c) => c.close()));
 });

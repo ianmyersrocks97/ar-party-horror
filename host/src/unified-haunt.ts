@@ -42,14 +42,16 @@ const commandId = z.string().min(1).max(128);
 const stopGenerationSchema = z.number().int().min(0);
 const lit = <T extends string>(name: T) => z.literal(name);
 
-export type HauntType = 'minotaur' | 'dracula' | 'queen' | 'talos';
+export type HauntType = 'minotaur' | 'dracula' | 'queen' | 'talos' | 'golem' | 'drowned';
 
-const AVAILABLE_HAUNTS: readonly HauntType[] = ['minotaur', 'dracula', 'queen', 'talos'] as const;
+const AVAILABLE_HAUNTS: readonly HauntType[] = ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned'] as const;
 
 function defaultScenarioId(type: HauntType): string {
   if (type === 'dracula') return 'H6-01.dracula';
   if (type === 'queen') return 'H3-01.the-queen';
   if (type === 'talos') return 'H10-01.talos';
+  if (type === 'golem') return 'H8-01.golem-wipe';
+  if (type === 'drowned') return 'H4-03.drowned-seal';
   return 'minotaur';
 }
 
@@ -110,6 +112,42 @@ const HauntSchema = z.discriminatedUnion('type', [
   z.object({ type: lit('useEmp'), commandId, stopGeneration: stopGenerationSchema, itemId: z.string().min(1).max(64).optional() }).strict(),
   z.object({ type: lit('beginDefuse'), commandId, stopGeneration: stopGenerationSchema, itemId: z.string().min(1).max(64).optional() }).strict(),
   z.object({ type: lit('finishDefuse'), commandId, stopGeneration: stopGenerationSchema, channelId: commandId.optional() }).strict(),
+  // Golem (H8-01.golem-wipe)
+  z.object({ type: lit('hitGolem'), commandId, stopGeneration: stopGenerationSchema, amount: z.number().int().min(1).max(200) }).strict(),
+  z.object({ type: lit('useMezuzah'), commandId, stopGeneration: stopGenerationSchema, itemId: z.string().min(1).max(64).optional() }).strict(),
+  z.object({ type: lit('beginWipe'), commandId, stopGeneration: stopGenerationSchema, itemId: z.string().min(1).max(64).optional() }).strict(),
+  z.object({ type: lit('finishWipe'), commandId, stopGeneration: stopGenerationSchema, channelId: commandId.optional() }).strict(),
+  z.object({
+    type: lit('reportMotion'),
+    commandId,
+    stopGeneration: stopGenerationSchema,
+    speedMps: z.number().finite().min(0).max(50).optional(),
+    lateralImpulse: z.number().finite().min(0).max(50).optional(),
+    verticalDipM: z.number().finite().min(0).max(5).optional(),
+    isStill: z.boolean().optional(),
+    steadyMs: z.number().finite().min(0).max(600000).optional(),
+    gazeNodeId: z.string().min(1).max(64).optional(),
+    gazeTargetId: z.string().min(1).max(64).optional(),
+    gazeLocked: z.boolean().optional(),
+    gazeDwellMs: z.number().finite().min(0).max(600000).optional(),
+    moving: z.boolean().optional(),
+    sidestep: z.boolean().optional(),
+    gazingAtMouth: z.boolean().optional(),
+    wiping: z.boolean().optional(),
+    wipeDwell: z.boolean().optional(),
+    target: z.string().min(1).max(64).optional(),
+    itemId: z.string().min(1).max(64).optional(),
+  }).strict(),
+  // Drowned Ghost (H4-03.drowned-seal)
+  z.object({ type: lit('hitDrowned'), commandId, stopGeneration: stopGenerationSchema, amount: z.number().int().min(1).max(200) }).strict(),
+  z.object({ type: lit('beginSalt'), commandId, stopGeneration: stopGenerationSchema, itemId: z.string().min(1).max(64).optional() }).strict(),
+  z.object({ type: lit('finishSalt'), commandId, stopGeneration: stopGenerationSchema, channelId: commandId.optional() }).strict(),
+  z.object({ type: lit('beginPour'), commandId, stopGeneration: stopGenerationSchema, itemId: z.string().min(1).max(64).optional() }).strict(),
+  z.object({ type: lit('finishPour'), commandId, stopGeneration: stopGenerationSchema, channelId: commandId.optional() }).strict(),
+  z.object({ type: lit('beginPlace'), commandId, stopGeneration: stopGenerationSchema, itemId: z.string().min(1).max(64).optional() }).strict(),
+  z.object({ type: lit('finishPlace'), commandId, stopGeneration: stopGenerationSchema, channelId: commandId.optional() }).strict(),
+  // Game-type Mafia emergency meeting vote
+  z.object({ type: lit('castGameVote'), commandId, stopGeneration: stopGenerationSchema, targetId: z.string().min(1).max(64) }).strict(),
 ]);
 
 const ALLOWED_HOST_ACTIONS = new Set(['begin', 'start', 'skipBreather']);
@@ -173,6 +211,14 @@ const SAFE_LOG_SUMMARY_KEYS = [
   'state',
   'spotterArmed',
   'players',
+  'recoveries',
+  'waterLevel',
+  'floodedCount',
+  'lightState',
+  'gameType',
+  'salted',
+  'poured',
+  'placed',
 ] as const;
 
 const JoinSchema = z.object({
@@ -216,8 +262,11 @@ function positionsFromPackage(pkg: RoomPackageV2): Record<string, [number, numbe
 export interface UnifiedHauntOptions {
   appRoot?: string;
   hauntType?: HauntType;
+  gameType?: string;
+  sumS?: number;
   roomId?: string;
   seed?: number;
+  matchNonce?: number;
   roomPackage?: RoomPackageV2;
   tickMs?: number;
   rejoinTtlMs?: number;
@@ -237,6 +286,8 @@ export interface UnifiedHauntOptions {
 export interface UnifiedHauntHandle {
   readonly haunt: any;
   getHauntType: () => HauntType;
+  getGameType: () => string;
+  readonly gameTypeOverlay: any;
   adminToken: string;
   getRoomPackage: () => RoomPackageV2;
   triggerUnifiedAllStop: (by: string, reason?: string, options?: { propagate?: boolean }) => { ok: boolean; stopGeneration: number };
@@ -258,6 +309,13 @@ interface SocketState {
   joined: boolean;
   superseded: boolean;
   lastSnap: string | null;
+  stillSinceMs: number | null;
+  baselineY: number | null;
+  poseHistory: Array<{
+    position: [number, number, number];
+    rotation?: [number, number, number, number];
+    timestampMs: number;
+  }>;
   lastPose: {
     position: [number, number, number];
     rotation?: [number, number, number, number];
@@ -276,6 +334,15 @@ export function registerUnifiedHaunt(
   const { createDraculaHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'dracula-haunt.js'));
   const { createQueenHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'queen-haunt.js'));
   const { createTalosHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'talos-haunt.js'));
+  const { createGolemHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'golem-haunt.js'));
+  const { createDrownedHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'drowned-haunt.js'));
+  const {
+    GAME_TYPES,
+    DEFAULT_HAUNT_GAME_TYPE,
+    RED_LIGHT_MOVE_SPEED_MPS,
+    resolveGameType,
+    createGameTypeOverlay,
+  } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'game-types.js'));
   const contract = require(join(repoRoot, 'gameplay-dev', 'minotaur-scene', 'sandbox', 'contract.cjs'));
 
   const initialHauntType: HauntType = options.hauntType ?? 'minotaur';
@@ -324,6 +391,12 @@ export function registerUnifiedHaunt(
     if (type === 'talos') {
       return createTalosHaunt(baseOpts);
     }
+    if (type === 'golem') {
+      return createGolemHaunt(baseOpts);
+    }
+    if (type === 'drowned') {
+      return createDrownedHaunt(baseOpts);
+    }
     return createHaunt({
       ...baseOpts,
       ...(options.r3SupportCreatures !== undefined ? { r3SupportCreatures: options.r3SupportCreatures } : {}),
@@ -333,9 +406,55 @@ export function registerUnifiedHaunt(
   let hauntType: HauntType = initialHauntType;
   let haunt = createHauntInstance(hauntType);
 
+  let requestedGameType: string =
+    typeof options.gameType === 'string' && options.gameType.trim()
+      ? options.gameType.trim().toLowerCase()
+      : 'default';
+  let requestedSumS: number = Number.isFinite(options.sumS) ? Math.trunc(options.sumS as number) : 0;
+
+  function resolveActiveGameType(
+    reqType: string,
+    targetHauntType: HauntType,
+    playerCount: number,
+    sumS: number,
+  ) {
+    return resolveGameType({
+      requestedGameType: reqType === 'default' ? undefined : reqType,
+      hauntType: targetHauntType,
+      playerCount: Math.max(1, playerCount),
+      sumS,
+      allowSoloFallback: true,
+    });
+  }
+
+  let gameTypeResolution = resolveActiveGameType(requestedGameType, hauntType, 1, requestedSumS);
+  const overlayLog: Array<Record<string, unknown>> = [];
+
+  function buildGameTypeOverlay(resolution: any, targetHauntType: HauntType, playerCount: number, sumS: number, atMs: number, playerIds: string[] = []) {
+    const matchNonce = Number.isInteger(options.matchNonce)
+      ? (options.matchNonce as number)
+      : crypto.randomInt(1, 0x7fffffff);
+    return createGameTypeOverlay({
+      graph: getHauntGraph(),
+      gameType: resolution.gameTypeId,
+      hauntType: targetHauntType,
+      playerCount: Math.max(1, playerCount),
+      sumS,
+      walkLog: resolution.walkLog,
+      enforcePlayerGate: false,
+      allowSoloFallback: true,
+      seed: Number.isInteger(options.seed) ? options.seed : 1,
+      matchNonce,
+      nowMs: atMs,
+      playerIds,
+    });
+  }
+
   function getHauntGraph() {
     return typeof haunt.getGraph === 'function' ? haunt.getGraph() : haunt.engine.getGraph();
   }
+
+  let gameTypeOverlay = buildGameTypeOverlay(gameTypeResolution, hauntType, 1, requestedSumS, now());
 
   function getHauntStopGeneration(): number {
     return typeof haunt.getStopGeneration === 'function'
@@ -400,10 +519,97 @@ export function registerUnifiedHaunt(
     emitFrame(socket, { type: 'error', code, message });
   }
 
+  function syncOverlayPlayers(t: number = now()): void {
+    const refPlayerId: string | null = haunt.getHost() ?? (sessions.keys().next().value ?? null);
+    if (!refPlayerId) {
+      gameTypeOverlay.syncPlayers([], t);
+      return;
+    }
+    const snap = haunt.getSnapshot(refPlayerId);
+    if (Array.isArray(snap?.players)) {
+      gameTypeOverlay.syncPlayers(
+        snap.players.map((p: any) => ({
+          id: p.id,
+          nodeId: p.nodeId ?? 'hall',
+          connected: Boolean(p.connected),
+          downed: Boolean(p.downed),
+          trackingState: p.trackingState ?? 'tracking',
+        })),
+        t,
+      );
+    }
+  }
+
+  function rebuildGameTypeOverlay(t: number = now()): void {
+    const count = Math.max(1, sessions.size);
+    gameTypeResolution = resolveActiveGameType(requestedGameType, hauntType, count, requestedSumS);
+    const playerIds = Array.from(sessions.keys()).sort();
+    gameTypeOverlay = buildGameTypeOverlay(gameTypeResolution, hauntType, count, requestedSumS, t, playerIds);
+    overlayLog.length = 0;
+    syncOverlayPlayers(t);
+  }
+
+  function sanitizeOverlayEvent(ev: any, vt: number, phase: string): Record<string, unknown> {
+    const safe: Record<string, unknown> = {
+      t: vt,
+      phase,
+      type: typeof ev?.type === 'string' ? ev.type : 'unknown',
+      gameType: gameTypeResolution.gameTypeId,
+    };
+    for (const key of SAFE_LOG_SUMMARY_KEYS) {
+      if (key === 'gameType') continue;
+      const val = ev?.[key];
+      if (val !== undefined && val !== null && (typeof val === 'string' || typeof val === 'number' || typeof val === 'boolean')) {
+        safe[key] = val;
+      }
+    }
+    return safe;
+  }
+
+  function advanceOverlay(t: number = now()): any[] {
+    syncOverlayPlayers(t);
+    const phase = haunt.getPhase();
+    const active = phase === 'R1' || phase === 'R2' || phase === 'R3';
+    const paused = Boolean(haunt.isHostPaused()) || phase === 'STOPPED';
+    const events = gameTypeOverlay.advanceTo(t, { active, paused });
+    if (Array.isArray(events) && events.length > 0) {
+      const vt = typeof haunt.getNow === 'function' ? haunt.getNow() : 0;
+      for (const ev of events) {
+        const safeEv = sanitizeOverlayEvent(ev, vt, phase);
+        overlayLog.push(safeEv);
+        if (overlayLog.length > 24) overlayLog.shift();
+        io.emit('gameTypeEvent', safeEv);
+      }
+    }
+    return Array.isArray(events) ? events : [];
+  }
+
+  function buildSnapshotForPlayer(playerId: string): any {
+    const rawSnap = haunt.getSnapshot(playerId);
+    if (!rawSnap || typeof rawSnap !== 'object') return rawSnap;
+    const pubGameType = gameTypeOverlay.getPublicState();
+    const viewerGameType = gameTypeOverlay.getViewerState(playerId)?.you ?? null;
+    return {
+      ...rawSnap,
+      haunt: rawSnap.haunt
+        ? {
+            ...rawSnap.haunt,
+            gameType: pubGameType,
+          }
+        : rawSnap.haunt,
+      you: rawSnap.you
+        ? {
+            ...rawSnap.you,
+            gameType: viewerGameType,
+          }
+        : rawSnap.you,
+    };
+  }
+
   function broadcastSnapshots(force = false): void {
     for (const entry of clients.values()) {
       if (!entry.joined || !entry.socket.connected) continue;
-      const snap = haunt.getSnapshot(entry.playerId);
+      const snap = buildSnapshotForPlayer(entry.playerId);
       const serialized = JSON.stringify(snap);
       if (!force && dedupeSnapshots && entry.lastSnap === serialized) continue;
       entry.lastSnap = serialized;
@@ -505,7 +711,10 @@ export function registerUnifiedHaunt(
         }
       }
     }
-    if (expiredAny) broadcastSnapshots(true);
+    if (expiredAny) {
+      syncOverlayPlayers(t);
+      broadcastSnapshots(true);
+    }
   }
 
   function triggerUnifiedAllStop(
@@ -517,6 +726,7 @@ export function registerUnifiedHaunt(
     const res = haunt.forceAllStop(by, t);
     const stopGeneration = getHauntStopGeneration();
     if (!res?.alreadyStopped) {
+      advanceOverlay(t);
       io.emit('unifiedAllStop', {
         triggeredBy: by,
         reason,
@@ -711,6 +921,8 @@ export function registerUnifiedHaunt(
     const mirror = refSnap?.haunt?.mirror ?? null;
     const seals = refSnap?.haunt?.seals ?? null;
     const thaws = Array.isArray(refSnap?.haunt?.thaws) ? refSnap.haunt.thaws : [];
+    const golem = refSnap?.haunt?.golem ?? null;
+    const flood = refSnap?.haunt?.flood ?? null;
     const boss = refSnap?.haunt?.boss ?? null;
     const creature = refSnap?.creature
       ? {
@@ -733,7 +945,7 @@ export function registerUnifiedHaunt(
         : typeof haunt.getLog === 'function'
           ? haunt.getLog().slice(-12)
           : [];
-    const recentEvents = Array.isArray(rawLog)
+    const hauntEvents = Array.isArray(rawLog)
       ? rawLog.map((ev: any) => {
           const entry: Record<string, unknown> = {
             t: Number(ev?.t ?? 0),
@@ -746,15 +958,36 @@ export function registerUnifiedHaunt(
               entry[key] = val;
             }
           }
+          if (Array.isArray(ev?.floodedNodes) && entry.floodedCount === undefined) {
+            entry.floodedCount = ev.floodedNodes.length;
+          }
           return entry;
         })
       : [];
+    const recentEvents =
+      overlayLog.length > 0
+        ? [...hauntEvents, ...overlayLog.slice(-6)]
+            .sort((a, b) => Number(a.t ?? 0) - Number(b.t ?? 0))
+            .slice(-12)
+        : hauntEvents;
+    const availableGameTypes = GAME_TYPES.map((g: any) => ({
+      index: g.index,
+      id: g.id,
+      name: g.name,
+      minPlayers: g.minPlayers,
+      arInputSummary: g.arInputSummary,
+    }));
     res.json({
       roomId: activePackage.roomId,
       frameId: activePackage.frameId,
       mapRevision: activePackage.mapRevision,
       hauntType,
       availableHaunts: [...AVAILABLE_HAUNTS],
+      gameType: gameTypeResolution.gameTypeId,
+      gameTypeName: gameTypeResolution.gameName,
+      gameTypeWalkLog: gameTypeResolution.walkLog,
+      availableGameTypes,
+      gameTypeState: gameTypeOverlay.getPublicState(),
       scenarioId,
       phase,
       round,
@@ -763,6 +996,8 @@ export function registerUnifiedHaunt(
       mirror,
       seals,
       thaws,
+      golem,
+      flood,
       boss,
       creature,
       creatures,
@@ -791,66 +1026,119 @@ export function registerUnifiedHaunt(
       res.status(403).json({ error: 'Forbidden: host-only action requires active host secret' });
       return;
     }
-    const nextType = req.body?.hauntType;
-    if (!AVAILABLE_HAUNTS.includes(nextType)) {
-      res.status(400).json({ error: 'hauntType must be minotaur, dracula, queen, or talos' });
+    const rawHauntType = req.body?.hauntType;
+    const rawGameType = req.body?.gameType;
+    const rawSumS = req.body?.sumS;
+    if (rawHauntType === undefined && rawGameType === undefined) {
+      res.status(400).json({ error: 'At least one of hauntType or gameType must be provided' });
       return;
     }
+    if (rawHauntType !== undefined && !AVAILABLE_HAUNTS.includes(rawHauntType)) {
+      res.status(400).json({ error: 'hauntType must be minotaur, dracula, queen, talos, golem, or drowned' });
+      return;
+    }
+    if (rawGameType !== undefined && (typeof rawGameType !== 'string' || !rawGameType.trim())) {
+      res.status(400).json({ error: 'gameType must be a non-empty string' });
+      return;
+    }
+    if (rawSumS !== undefined && (typeof rawSumS !== 'number' || !Number.isFinite(rawSumS))) {
+      res.status(400).json({ error: 'sumS must be a finite number' });
+      return;
+    }
+
+    const nextType: HauntType = rawHauntType !== undefined ? rawHauntType : hauntType;
+    const nextRequestedGameType: string =
+      rawGameType !== undefined
+        ? rawGameType.trim().toLowerCase()
+        : DEFAULT_HAUNT_GAME_TYPE[nextType] ?? 'default';
+    const nextSumS: number = rawSumS !== undefined ? Math.trunc(rawSumS) : requestedSumS;
+
+    let nextResolution: any;
+    try {
+      nextResolution = resolveActiveGameType(
+        nextRequestedGameType,
+        nextType,
+        Math.max(1, sessions.size),
+        nextSumS,
+      );
+    } catch (err: any) {
+      res.status(400).json({ error: err?.message ?? 'Invalid gameType' });
+      return;
+    }
+
     if (haunt.getPhase() !== 'LOBBY') {
       res.status(409).json({ error: 'Haunt can only be switched in LOBBY', code: 'WRONG_PHASE' });
       return;
     }
 
     const t = now();
-    const prevHostId: string | null = haunt.getHost();
-    const prevSnap = prevHostId ? haunt.getSnapshot(prevHostId) : null;
-    const prevTrackingByPlayer = new Map<string, 'tracking' | 'limited' | 'lost'>();
-    if (Array.isArray(prevSnap?.players)) {
-      for (const p of prevSnap.players) {
-        if (
-          p &&
-          typeof p.id === 'string' &&
-          (p.trackingState === 'tracking' || p.trackingState === 'limited' || p.trackingState === 'lost')
-        ) {
-          prevTrackingByPlayer.set(p.id, p.trackingState);
+    if (rawHauntType !== undefined) {
+      const prevHostId: string | null = haunt.getHost();
+      const prevSnap = prevHostId ? haunt.getSnapshot(prevHostId) : null;
+      const prevTrackingByPlayer = new Map<string, 'tracking' | 'limited' | 'lost'>();
+      if (Array.isArray(prevSnap?.players)) {
+        for (const p of prevSnap.players) {
+          if (
+            p &&
+            typeof p.id === 'string' &&
+            (p.trackingState === 'tracking' || p.trackingState === 'limited' || p.trackingState === 'lost')
+          ) {
+            prevTrackingByPlayer.set(p.id, p.trackingState);
+          }
         }
       }
+
+      const nextHaunt = createHauntInstance(nextType);
+      const orderedSessions: SessionEntry[] = [];
+      if (prevHostId && sessions.has(prevHostId)) {
+        orderedSessions.push(sessions.get(prevHostId)!);
+      }
+      for (const session of sessions.values()) {
+        if (session.playerId !== prevHostId) {
+          orderedSessions.push(session);
+        }
+      }
+
+      for (const session of orderedSessions) {
+        const added = nextHaunt.addPlayer({ id: session.playerId, name: session.name });
+        if (!added?.ok) {
+          res.status(500).json({ error: `Failed to transfer player ${session.playerId} to ${nextType}` });
+          return;
+        }
+        const isConnected = Boolean(session.socket && session.socket.connected);
+        if (!isConnected) {
+          nextHaunt.setConnected(session.playerId, false, t);
+        }
+        const sockEntry = session.socket ? clients.get(session.socket) : undefined;
+        const trackingState = prevTrackingByPlayer.get(session.playerId) ?? sockEntry?.lastPose?.trackingState ?? 'tracking';
+        if (trackingState !== 'tracking') {
+          nextHaunt.setTrackingState(session.playerId, trackingState, t);
+        }
+      }
+
+      hauntType = nextType;
+      haunt = nextHaunt;
     }
 
-    const nextHaunt = createHauntInstance(nextType);
-    const orderedSessions: SessionEntry[] = [];
-    if (prevHostId && sessions.has(prevHostId)) {
-      orderedSessions.push(sessions.get(prevHostId)!);
-    }
-    for (const session of sessions.values()) {
-      if (session.playerId !== prevHostId) {
-        orderedSessions.push(session);
-      }
-    }
-
-    for (const session of orderedSessions) {
-      const added = nextHaunt.addPlayer({ id: session.playerId, name: session.name });
-      if (!added?.ok) {
-        res.status(500).json({ error: `Failed to transfer player ${session.playerId} to ${nextType}` });
-        return;
-      }
-      const isConnected = Boolean(session.socket && session.socket.connected);
-      if (!isConnected) {
-        nextHaunt.setConnected(session.playerId, false, t);
-      }
-      const sockEntry = session.socket ? clients.get(session.socket) : undefined;
-      const trackingState = prevTrackingByPlayer.get(session.playerId) ?? sockEntry?.lastPose?.trackingState ?? 'tracking';
-      if (trackingState !== 'tracking') {
-        nextHaunt.setTrackingState(session.playerId, trackingState, t);
-      }
-    }
+    requestedGameType = rawGameType !== undefined ? rawGameType.trim().toLowerCase() : 'default';
+    requestedSumS = nextSumS;
+    gameTypeResolution = nextResolution;
+    const playerIds = Array.from(sessions.keys()).sort();
+    gameTypeOverlay = buildGameTypeOverlay(
+      gameTypeResolution,
+      hauntType,
+      Math.max(1, sessions.size),
+      requestedSumS,
+      t,
+      playerIds,
+    );
+    overlayLog.length = 0;
+    syncOverlayPlayers(t);
 
     for (const clientEntry of clients.values()) {
       clientEntry.lastSnap = null;
     }
 
-    hauntType = nextType;
-    haunt = nextHaunt;
     broadcastSnapshots(true);
 
     const activeHostId: string | null = haunt.getHost();
@@ -859,6 +1147,9 @@ export function registerUnifiedHaunt(
       ok: true,
       hauntType,
       scenarioId: nextSnap?.scenarioId ?? defaultScenarioId(hauntType),
+      gameType: gameTypeResolution.gameTypeId,
+      gameTypeName: gameTypeResolution.gameName,
+      gameTypeWalkLog: gameTypeResolution.walkLog,
       phase: haunt.getPhase(),
       stopGeneration: getHauntStopGeneration(),
     });
@@ -903,6 +1194,11 @@ export function registerUnifiedHaunt(
     if (!result?.ok) {
       res.status(409).json({ error: result?.error?.message || 'Action rejected', code: result?.error?.code });
       return;
+    }
+    if (action === 'begin' && !result.replayed) {
+      rebuildGameTypeOverlay(t);
+    } else {
+      advanceOverlay(t);
     }
     broadcastSnapshots(true);
     res.json({
@@ -970,6 +1266,7 @@ export function registerUnifiedHaunt(
       res.status(409).json({ error: result?.error?.message || 'Resume rejected', code: result?.error?.code });
       return;
     }
+    advanceOverlay(t);
     broadcastSnapshots(true);
     const resumeEvent = {
       resumedBy: hostId,
@@ -1062,10 +1359,14 @@ export function registerUnifiedHaunt(
           joined: true,
           superseded: false,
           lastSnap: null,
+          stillSinceMs: null,
+          baselineY: null,
+          poseHistory: [],
           lastPose: null,
         };
         clients.set(socket, entry);
         haunt.setConnected(entry.playerId, true, t);
+        syncOverlayPlayers(t);
         emitFrame(socket, {
           type: 'joined',
           playerId: entry.playerId,
@@ -1115,10 +1416,14 @@ export function registerUnifiedHaunt(
           joined: true,
           superseded: false,
           lastSnap: null,
+          stillSinceMs: null,
+          baselineY: null,
+          poseHistory: [],
           lastPose: null,
         };
         clients.set(socket, entry);
         sessions.set(playerId, { playerId, name, secret, socket, goneAt: 0 });
+        syncOverlayPlayers(t);
         emitFrame(socket, {
           type: 'joined',
           playerId,
@@ -1143,9 +1448,72 @@ export function registerUnifiedHaunt(
       const t = now();
       const prevGen = getHauntStopGeneration();
       const wasStopped = haunt.getPhase() === 'STOPPED';
+
+      if (parsedCmd.data.type === 'castGameVote') {
+        if (parsedCmd.data.stopGeneration !== prevGen) {
+          sendError(socket, 'STALE_GENERATION', `stale stopGeneration; current is ${prevGen}`);
+          return;
+        }
+        if (haunt.isHostPaused()) {
+          sendError(socket, 'HOST_PAUSED', 'match is paused while host is disconnected');
+          return;
+        }
+        if (wasStopped) {
+          sendError(socket, 'STOPPED', 'match is stopped');
+          return;
+        }
+        const playerSnap = haunt.getSnapshot(st.playerId);
+        const trackingState = playerSnap?.you?.trackingState ?? st.lastPose?.trackingState ?? 'tracking';
+        if (trackingState === 'lost') {
+          sendError(socket, 'TRACKING_LOST', 'cannot vote while tracking is lost');
+          return;
+        }
+        syncOverlayPlayers(t);
+        const voteRes = gameTypeOverlay.castVote(st.playerId, parsedCmd.data.targetId, t);
+        if (!voteRes?.ok) {
+          sendError(socket, 'INVALID_VOTE', voteRes?.error ?? 'vote rejected');
+          return;
+        }
+        advanceOverlay(t);
+        broadcastSnapshots(true);
+        return;
+      }
+
+      let dispatchPayload: any = parsedCmd.data;
+      if (parsedCmd.data.type === 'reportMotion') {
+        const motionData = parsedCmd.data;
+        if (!haunt.isHostPaused() && !wasStopped) {
+          syncOverlayPlayers(t);
+          gameTypeOverlay.onPlayerPoseMotion(
+            st.playerId,
+            {
+              speedMps: motionData.speedMps ?? 0,
+              lateralImpulse: motionData.lateralImpulse ?? 0,
+              verticalDipM: motionData.verticalDipM ?? 0,
+              isStill: motionData.isStill,
+              steadyMs: motionData.steadyMs ?? 0,
+              nodeChanged: false,
+            },
+            t,
+          );
+        }
+        const normalized: any = { ...motionData };
+        if (normalized.sidestep === undefined && typeof normalized.lateralImpulse === 'number' && normalized.lateralImpulse >= 0.45) {
+          normalized.sidestep = true;
+        }
+        if (normalized.gazingAtMouth === undefined) {
+          if (normalized.gazeNodeId === 'mouth' && normalized.gazeLocked !== false) {
+            normalized.gazingAtMouth = true;
+          } else if (normalized.gazeLocked === false) {
+            normalized.gazingAtMouth = false;
+          }
+        }
+        dispatchPayload = normalized;
+      }
+
       let result: any;
       try {
-        result = haunt.dispatch(st.playerId, parsedCmd.data, t);
+        result = haunt.dispatch(st.playerId, dispatchPayload, t);
       } catch (error: any) {
         sendError(socket, 'INTERNAL', error?.message ?? 'server dispatch error');
         return;
@@ -1156,7 +1524,10 @@ export function registerUnifiedHaunt(
         emitFrame(socket, { type: 'command-replayed', commandId: parsedCmd.data.commandId });
       } else {
         const curGen = getHauntStopGeneration();
-        if (parsedCmd.data.type === 'allStop' && curGen !== prevGen) {
+        if (parsedCmd.data.type === 'begin') {
+          rebuildGameTypeOverlay(t);
+        } else if (parsedCmd.data.type === 'allStop' && curGen !== prevGen) {
+          advanceOverlay(t);
           const event = {
             triggeredBy: st.playerId,
             reason: 'all-stop',
@@ -1166,6 +1537,7 @@ export function registerUnifiedHaunt(
           io.emit('unifiedAllStop', event);
           options.onAllStop?.(event);
         } else if (parsedCmd.data.type === 'resume' && wasStopped && haunt.getPhase() !== 'STOPPED') {
+          advanceOverlay(t);
           const event = {
             resumedBy: st.playerId,
             stopGeneration: curGen,
@@ -1173,6 +1545,8 @@ export function registerUnifiedHaunt(
           };
           io.emit('unifiedResumed', event);
           options.onResume?.(event);
+        } else {
+          advanceOverlay(t);
         }
       }
       broadcastSnapshots(true);
@@ -1196,6 +1570,85 @@ export function registerUnifiedHaunt(
       }
 
       const t = now();
+
+      // Tracking loss/limited: reset pose window so relocalization jumps never spike speed or trigger red-light/trap events
+      if (sample.trackingState !== 'tracking') {
+        entry.lastPose = null;
+        entry.poseHistory.length = 0;
+        entry.stillSinceMs = null;
+        entry.baselineY = null;
+        poseDirty = true;
+        haunt.setTrackingState(entry.playerId, sample.trackingState, t);
+        syncOverlayPlayers(t);
+        const overlayEvents = advanceOverlay(t);
+        if (overlayEvents.length > 0) {
+          broadcastSnapshots(true);
+        }
+        flushPartyPoses(false);
+        return;
+      }
+
+      const prevPose = entry.lastPose;
+
+      // Compute physical motion telemetry before overwriting entry.lastPose
+      let speedMps = 0;
+      let lateralImpulse = 0;
+      let verticalDipM = 0;
+      if (prevPose) {
+        const rawDtSec = (sample.timestampMs - prevPose.timestampMs) / 1000;
+        const dtSec = Math.min(5.0, Math.max(0.01, Number.isFinite(rawDtSec) ? rawDtSec : 0.1));
+        const dx = sample.position[0] - prevPose.position[0];
+        const dz = sample.position[2] - prevPose.position[2];
+        const horizDist = Math.hypot(dx, dz);
+        speedMps = horizDist / dtSec;
+      }
+
+      // Windowed physical sidestep detection over the last 600ms (supports 10-30 Hz pose streams)
+      entry.poseHistory.push({
+        position: sample.position,
+        ...(sample.rotation ? { rotation: sample.rotation } : {}),
+        timestampMs: sample.timestampMs,
+      });
+      const windowCutoffMs = sample.timestampMs - 600;
+      while (entry.poseHistory.length > 1 && (entry.poseHistory[0]!.timestampMs < windowCutoffMs || entry.poseHistory.length > 32)) {
+        entry.poseHistory.shift();
+      }
+      if (entry.poseHistory.length >= 2) {
+        const oldest = entry.poseHistory[0]!;
+        const winDtSec = (sample.timestampMs - oldest.timestampMs) / 1000;
+        if (winDtSec > 0 && winDtSec <= 0.65) {
+          const dxWin = sample.position[0] - oldest.position[0];
+          const dzWin = sample.position[2] - oldest.position[2];
+          if (sample.rotation) {
+            // Project onto camera horizontal right axis (perpendicular to forward in XZ plane)
+            const [qx, qy, qz, qw] = sample.rotation;
+            const fwdX = 2 * (qx * qz + qw * qy);
+            const fwdZ = 1 - 2 * (qx * qx + qy * qy);
+            const fwdLen = Math.hypot(fwdX, fwdZ);
+            if (fwdLen > 1e-4) {
+              const rightX = fwdZ / fwdLen;
+              const rightZ = -fwdX / fwdLen;
+              lateralImpulse = Math.abs(dxWin * rightX + dzWin * rightZ);
+            } else {
+              lateralImpulse = Math.hypot(dxWin, dzWin);
+            }
+          } else {
+            lateralImpulse = Math.hypot(dxWin, dzWin);
+          }
+        }
+      }
+
+      if (entry.baselineY === null) {
+        entry.baselineY = sample.position[1];
+      } else {
+        verticalDipM = Math.max(0, entry.baselineY - sample.position[1]);
+        if (sample.position[1] > entry.baselineY) {
+          entry.baselineY = entry.baselineY * 0.5 + sample.position[1] * 0.5;
+        } else if (sample.position[1] >= entry.baselineY - 0.12) {
+          entry.baselineY = entry.baselineY * 0.85 + sample.position[1] * 0.15;
+        }
+      }
+
       entry.lastPose = {
         position: sample.position,
         ...(sample.rotation ? { rotation: sample.rotation } : {}),
@@ -1207,8 +1660,13 @@ export function registerUnifiedHaunt(
       haunt.setTrackingState(entry.playerId, sample.trackingState, t);
 
       const phase = haunt.getPhase();
+      const isPlayPhase = phase === 'R1' || phase === 'R2' || phase === 'R3';
       const moving = ['PREP', 'R1', 'BREATHER_1', 'R2', 'BREATHER_2', 'R3'].includes(phase);
-      if (sample.trackingState === 'tracking' && moving && !haunt.isHostPaused()) {
+      let nodeChanged = false;
+      let prevNodeId: string | null = null;
+      let nextNodeId: string | null = null;
+
+      if (moving && !haunt.isHostPaused()) {
         const currentNodeId = getHauntPlayerNodeId(entry.playerId);
         if (currentNodeId) {
           const resolved = resolveSpatialNode({
@@ -1221,6 +1679,9 @@ export function registerUnifiedHaunt(
             socket.emit('forbiddenZoneWarning', { nodeId: resolved.forbiddenWarning, timestamp: t });
           }
           if (resolved.changed) {
+            nodeChanged = true;
+            prevNodeId = currentNodeId;
+            nextNodeId = resolved.nodeId;
             haunt.dispatch(
               entry.playerId,
               {
@@ -1231,9 +1692,67 @@ export function registerUnifiedHaunt(
               },
               t,
             );
-            broadcastSnapshots(true);
           }
         }
+      }
+
+      const isStill = speedMps <= 0.15 && !nodeChanged;
+      let steadyMs = 0;
+      if (!isStill || nodeChanged) {
+        entry.stillSinceMs = null;
+      } else {
+        if (entry.stillSinceMs === null) {
+          entry.stillSinceMs = t;
+        }
+        steadyMs = Math.max(0, t - entry.stillSinceMs);
+      }
+
+      syncOverlayPlayers(t);
+      if (nodeChanged && prevNodeId && nextNodeId) {
+        gameTypeOverlay.onPlayerMoved(entry.playerId, prevNodeId, nextNodeId, t);
+      }
+      gameTypeOverlay.onPlayerPoseMotion(
+        entry.playerId,
+        {
+          speedMps,
+          lateralImpulse,
+          verticalDipM,
+          isStill,
+          steadyMs,
+          nodeChanged,
+        },
+        t,
+      );
+
+      let forwardedGolemMotion = false;
+      if (hauntType === 'golem' && isPlayPhase && !haunt.isHostPaused()) {
+        const curSnap = haunt.getSnapshot(entry.playerId);
+        const golemLight = curSnap?.haunt?.golem?.lightState ?? 'GREEN';
+        const isRedMotion = golemLight === 'RED' && (nodeChanged || speedMps > RED_LIGHT_MOVE_SPEED_MPS);
+        const isPhysicalSidestep = lateralImpulse >= 0.45;
+        if (nodeChanged || isRedMotion || isPhysicalSidestep) {
+          forwardedGolemMotion = true;
+          haunt.dispatch(
+            entry.playerId,
+            {
+              type: 'reportMotion',
+              commandId: `motion-${++internalCmdCounter}`,
+              stopGeneration: getHauntStopGeneration(),
+              speedMps,
+              lateralImpulse,
+              verticalDipM,
+              isStill,
+              steadyMs,
+              sidestep: isPhysicalSidestep,
+            },
+            t,
+          );
+        }
+      }
+
+      const overlayEvents = advanceOverlay(t);
+      if (nodeChanged || forwardedGolemMotion || overlayEvents.length > 0) {
+        broadcastSnapshots(true);
       }
       flushPartyPoses(false);
     });
@@ -1243,12 +1762,14 @@ export function registerUnifiedHaunt(
       if (!entry) return;
       clients.delete(socket);
       if (entry.joined && !entry.superseded) {
+        const t = now();
         const session = sessions.get(entry.playerId);
         if (session && session.socket === socket) {
           session.socket = null;
-          session.goneAt = now();
+          session.goneAt = t;
         }
-        haunt.setConnected(entry.playerId, false, now());
+        haunt.setConnected(entry.playerId, false, t);
+        syncOverlayPlayers(t);
         broadcastSnapshots(true);
       }
     });
@@ -1259,6 +1780,7 @@ export function registerUnifiedHaunt(
       const t = now();
       pruneExpiredSessions(t);
       haunt.advanceTo(t);
+      advanceOverlay(t);
       broadcastSnapshots(false);
     } catch (err) {
       console.error('[UnifiedHaunt] tick error:', err);
@@ -1271,6 +1793,10 @@ export function registerUnifiedHaunt(
       return haunt;
     },
     getHauntType: () => hauntType,
+    getGameType: () => gameTypeResolution.gameTypeId,
+    get gameTypeOverlay() {
+      return gameTypeOverlay;
+    },
     adminToken,
     getRoomPackage: () => activePackage,
     triggerUnifiedAllStop,
