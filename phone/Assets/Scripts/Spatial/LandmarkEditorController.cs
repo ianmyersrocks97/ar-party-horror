@@ -96,9 +96,14 @@ namespace ARPartyHorror.Spatial
         public bool LoadPackage(RoomPackageV2 package, out string error)
         {
             error = null;
-            if (package == null || !package.Validate(out var errors))
+            if (package == null)
             {
-                error = package == null ? "RoomPackage v2 is null." : string.Join("; ", errors);
+                error = "RoomPackage v2 is null.";
+                return false;
+            }
+            if (!package.Validate(out var errors))
+            {
+                error = string.Join("; ", errors);
                 return false;
             }
 

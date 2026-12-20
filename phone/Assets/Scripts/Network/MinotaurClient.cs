@@ -62,7 +62,9 @@ namespace ARPartyHorror.Haunt
         public bool IsWerewolfHaunt => string.Equals(scenarioId, "H6-03.werewolf-restraint", StringComparison.OrdinalIgnoreCase);
         public bool IsCerberusHaunt => string.Equals(scenarioId, "H5-03.cerberus-gate", StringComparison.OrdinalIgnoreCase);
         public bool IsFairyHaunt => string.Equals(scenarioId, "H9-02.fairy-vote", StringComparison.OrdinalIgnoreCase);
-        public bool IsNonMinotaurHaunt => IsDraculaHaunt || IsQueenHaunt || IsTalosHaunt || IsGolemHaunt || IsDrownedHaunt || IsClownHaunt || IsWerewolfHaunt || IsCerberusHaunt || IsFairyHaunt;
+        public bool IsDemonHaunt => string.Equals(scenarioId, "H5-01.demon-banish", StringComparison.OrdinalIgnoreCase);
+        public bool IsTrollHaunt => string.Equals(scenarioId, "H9-03.troll-toll", StringComparison.OrdinalIgnoreCase);
+        public bool IsNonMinotaurHaunt => IsDraculaHaunt || IsQueenHaunt || IsTalosHaunt || IsGolemHaunt || IsDrownedHaunt || IsClownHaunt || IsWerewolfHaunt || IsCerberusHaunt || IsFairyHaunt || IsDemonHaunt || IsTrollHaunt;
         public string phase;
         public string hostId;
         public bool hostPaused;
@@ -77,10 +79,16 @@ namespace ARPartyHorror.Haunt
         public bool trackingImmune;
         public int hp;
         public bool downed;
+        /// <summary>Private <c>you.stone</c> (Troll petrification): the server keeps <c>downed=false</c> for stone players, but every action returns PLAYER_STONE.</summary>
+        public bool stone;
+        /// <summary>Ids of every player whose public <c>players[].stone</c> is true.</summary>
+        public List<string> stonePlayerIds = new List<string>();
         public int tributesDelivered;
         public int tributesTarget;
         public List<MinotaurOffering> offerings = new List<MinotaurOffering>();
         public JObject raw;               // full snapshot for anything not mapped here
+        /// <summary>The client's <see cref="MinotaurClient.JoinGeneration"/> when this snapshot arrived. Private per-viewer data (e.g. the Demon whisper) is only valid while this still equals the client's current generation.</summary>
+        public int joinGeneration;
     }
 
     /// <summary>
@@ -127,6 +135,8 @@ namespace ARPartyHorror.Haunt
         public event Action<string, bool> Joined;                       // playerId, rejoined
         public event Action<MinotaurView> SnapshotReceived;
         public event Action<string, string> ServerError;                // code, message
+        /// <summary>Same errors with the echoed <c>commandId</c> of the command that failed (null for pre-validation errors: BAD_COMMAND, BAD_MESSAGE, join errors). Lets a caller match an error to ITS outstanding command.</summary>
+        public event Action<string, string, string> ServerErrorWithCommand; // code, message, commandId
         public event Action RejoinDenied;
         public event Action<MinotaurAllStopEvent> AllStopped;
         public event Action<MinotaurResumedEvent> Resumed;
@@ -160,6 +170,7 @@ namespace ARPartyHorror.Haunt
         long _cmdSeq;
         readonly string _cmdPrefix = Guid.NewGuid().ToString("N").Substring(0, 8);
         MinotaurView _view;
+        int _joinGeneration;
         bool _localStopPending;
         int _localStopPendingGeneration;
         bool _serverStopBeforeSnapshot;
@@ -198,6 +209,10 @@ namespace ARPartyHorror.Haunt
         public bool Stopped => (_view != null && _view.stopped) || _localStopPending || _serverStopBeforeSnapshot;
         public bool HostPaused => _view != null && _view.hostPaused;
         public MinotaurView View => _view;
+        /// <summary>Bumped on every socket connect, every joined/rejoined frame and every socket disposal. A snapshot is only trustworthy for private per-seat data when its <see cref="MinotaurView.joinGeneration"/> equals this AND the link is Joined (a restarted host reuses ids such as p1).</summary>
+        public int JoinGeneration => _joinGeneration;
+        /// <summary>True when <paramref name="v"/> came from the current joined session.</summary>
+        public bool IsCurrentSession(MinotaurView v) { return v != null && _link == HauntLinkState.Joined && v.joinGeneration == _joinGeneration; }
         public MinotaurPackageHeader Package => _package;
         public string PackageJson => _packageJson;
         public string TributeDoorNodeId => tributeDoorNodeId;
@@ -294,6 +309,8 @@ namespace ARPartyHorror.Haunt
         void DisposeSocket()
         {
             _socketGeneration++;
+            _joinGeneration++;
+            _view = null; // a cached snapshot must never outlive its socket (restarted hosts reuse seat ids)
             var old = _socket;
             _socket = null;
             SetLink(HauntLinkState.Disconnected);
@@ -306,6 +323,8 @@ namespace ARPartyHorror.Haunt
         {
             if (gen != _socketGeneration) return;
             _retryDelay = 1f;
+            _joinGeneration++;
+            _view = null;
             SetLink(HauntLinkState.Handshaking);
 
             // FIRST frame: rejoin if we hold a live seat, else join. Never anything else before "joined".
@@ -390,6 +409,8 @@ namespace ARPartyHorror.Haunt
             };
             PersistSeat(force: true);
 
+            _joinGeneration++;
+            _view = null;
             SetLink(HauntLinkState.Joined);
             Joined?.Invoke(pid, rejoined);
             QueuePackageFetch();
@@ -414,6 +435,8 @@ namespace ARPartyHorror.Haunt
                 _retryDelay = 5f;
             }
             ServerError?.Invoke(code, message);
+            string errCommandId = o["commandId"] != null && o["commandId"].Type == JTokenType.String ? (string)o["commandId"] : null;
+            ServerErrorWithCommand?.Invoke(code, message, string.IsNullOrEmpty(errCommandId) ? null : errCommandId);
         }
 
         static string SafeStringToken(JToken tok)
@@ -421,9 +444,14 @@ namespace ARPartyHorror.Haunt
             return tok != null && tok.Type == JTokenType.String ? (string)tok : null;
         }
 
+        static bool IsBoolTrue(JToken t)
+        {
+            return t is JValue jv && jv.Type == JTokenType.Boolean && (bool)jv.Value;
+        }
+
         void HandleSnapshot(JObject o)
         {
-            var v = new MinotaurView { raw = o };
+            var v = new MinotaurView { raw = o, joinGeneration = _joinGeneration };
             string sid = SafeStringToken(o["scenarioId"]);
             if (string.IsNullOrEmpty(sid)) sid = SafeStringToken(o.SelectToken("haunt.scenarioId"));
             if (string.IsNullOrEmpty(sid)) sid = SafeStringToken(o.SelectToken("round.scenarioId"));
@@ -445,8 +473,17 @@ namespace ARPartyHorror.Haunt
                 v.trackingImmune = you.Value<bool?>("trackingImmune") ?? false;
                 v.hp = you.Value<int?>("hp") ?? 0;
                 v.downed = you.Value<bool?>("downed") ?? false;
+                v.stone = IsBoolTrue(you["stone"]);
                 var ch = you["channel"] as JObject;
                 if (ch != null) { v.channelId = (string)ch["id"]; v.channelProgress = ch.Value<float?>("progress") ?? 0f; }
+            }
+            if (o["players"] is JArray stonePlayers)
+            {
+                foreach (var sp in stonePlayers)
+                {
+                    string spId = SafeStringToken(sp["id"]);
+                    if (!string.IsNullOrEmpty(spId) && IsBoolTrue(sp["stone"]) && !v.stonePlayerIds.Contains(spId)) v.stonePlayerIds.Add(spId);
+                }
             }
             if (o["offerings"] is JArray offs)
             {
@@ -1016,6 +1053,123 @@ namespace ARPartyHorror.Haunt
         public bool FinishFairyBanish(string channelId = null)
         {
             return Send("finishFairyBanish", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(channelId)) o["channelId"] = channelId.Trim();
+            });
+        }
+
+        // ---- Demon Lord H5-01 Loophole & Banish commands (never added to Tracking/HostPaused/Stopped allow-lists) ----
+        // speakTrueName reuses SpeakTrueName() above (identical wire command).
+        public bool HitDemon(int amount) { return Send("hitDemon", o => o["amount"] = Mathf.Clamp(amount, 1, 200)); }
+
+        /// <summary>Private two-books bargain answers; the server only accepts them from the whispered recipient.</summary>
+        /// <summary>The engine requires the <c>offerId</c> from <c>you.bargain.offer.offerId</c> of the offer being answered (stale / missing = OFFER_STALE).</summary>
+        public bool SignBargain(string offerId) { return SignBargain(offerId, out _); }
+
+        public bool RefuseBargain(string offerId) { return RefuseBargain(offerId, out _); }
+
+        /// <summary>Overload that also returns the generated <c>commandId</c>, so an OFFER_STALE error can be matched to exactly this answer.</summary>
+        public bool SignBargain(string offerId, out string commandId) { return SendBargainAnswer("signBargain", offerId, out commandId); }
+
+        public bool RefuseBargain(string offerId, out string commandId) { return SendBargainAnswer("refuseBargain", offerId, out commandId); }
+
+        bool SendBargainAnswer(string type, string offerId, out string commandId)
+        {
+            commandId = null;
+            if (string.IsNullOrWhiteSpace(offerId)) return false;
+            string id = offerId.Trim();
+            string cmd = null;
+            if (!Send(type, o => { o["offerId"] = id; cmd = (string)o["commandId"]; })) return false;
+            commandId = cmd;
+            return true;
+        }
+
+        public bool RaiseShield() { return Send("raiseShield"); }
+
+        public bool BeginLoophole(string itemId = null)
+        {
+            return Send("beginLoophole", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(itemId)) o["itemId"] = itemId.Trim();
+            });
+        }
+
+        public bool FinishLoophole(string channelId = null)
+        {
+            return Send("finishLoophole", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(channelId)) o["channelId"] = channelId.Trim();
+            });
+        }
+
+        public bool BeginDemonCircle() { return Send("beginCircle"); }
+
+        public bool BeginDemonBanish() { return Send("beginBanish"); }
+
+        public bool FinishDemonBanish(string channelId = null)
+        {
+            return Send("finishBanish", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(channelId)) o["channelId"] = channelId.Trim();
+            });
+        }
+
+        // ---- Jotunn Troll H9-03 Pay the Toll commands (never added to Tracking/HostPaused/Stopped allow-lists) ----
+        public bool HitTroll(int amount = 0)
+        {
+            return Send("hitTroll", o =>
+            {
+                if (amount > 0) o["amount"] = Mathf.Clamp(amount, 1, 200);
+            });
+        }
+
+        public bool AnswerRiddle(int part, int choice)
+        {
+            if (choice < 0) return false;
+            int clampedPart = Mathf.Clamp(part, 1, 3);
+            return Send("answerRiddle", o =>
+            {
+                o["part"] = clampedPart;
+                o["choice"] = choice;
+            });
+        }
+
+        public bool BlessStone(string targetId, string itemId = null)
+        {
+            if (string.IsNullOrWhiteSpace(targetId)) return false;
+            string trimmed = targetId.Trim();
+            return Send("blessStone", o =>
+            {
+                o["targetId"] = trimmed;
+                if (!string.IsNullOrWhiteSpace(itemId)) o["itemId"] = itemId.Trim();
+            });
+        }
+
+        public bool FinishBlessStone(string channelId = null)
+        {
+            return Send("finishBlessStone", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(channelId)) o["channelId"] = channelId.Trim();
+            });
+        }
+
+        public bool BeginTrollCircuit() { return Send("beginTrollCircuit"); }
+
+        public bool FinishTrollCircuit(string channelId = null)
+        {
+            return Send("finishTrollCircuit", o =>
+            {
+                if (!string.IsNullOrWhiteSpace(channelId)) o["channelId"] = channelId.Trim();
+            });
+        }
+
+        public bool BeginTrollCrossing() { return Send("beginTrollCrossing"); }
+
+        public bool BeginTrollWard() { return Send("beginTrollWard"); }
+
+        public bool FinishTrollCrossing(string channelId = null)
+        {
+            return Send("finishTrollCrossing", o =>
             {
                 if (!string.IsNullOrWhiteSpace(channelId)) o["channelId"] = channelId.Trim();
             });

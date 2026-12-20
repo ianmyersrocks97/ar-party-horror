@@ -1,0 +1,31 @@
+{
+    "name": "Haunt.Game",
+    "rootNamespace": "ARPartyHorror",
+    "references": [
+        "Haunt.Bodycam.Core",
+        "Haunt.Bodycam.Urp",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.XR.ARFoundation",
+        "Unity.XR.ARSubsystems",
+        "Unity.XR.CoreUtils",
+        "Unity.XR.Management",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "SocketIOUnityAssembly",
+        "glTFast",
+        "UnityEngine.SpatialTracking",
+        "NativeShare.Runtime",
+        "NativeCamera.Runtime",
+        "NativeGallery.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

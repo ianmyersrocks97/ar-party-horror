@@ -1,0 +1,128 @@
+using UnityEngine;
+
+namespace ARPartyHorror.Haunt
+{
+    /// <summary>One screen-space band in normalized (0..1, bottom-up) canvas coordinates.</summary>
+    public struct HudBand
+    {
+        public float xMin, yMin, xMax, yMax;
+        public bool visible;
+
+        public HudBand(float xMin, float yMin, float xMax, float yMax, bool visible = true)
+        {
+            this.xMin = xMin; this.yMin = yMin; this.xMax = xMax; this.yMax = yMax; this.visible = visible;
+        }
+
+        public bool Intersects(HudBand o)
+        {
+            return xMin < o.xMax && o.xMin < xMax && yMin < o.yMax && o.yMin < yMax;
+        }
+    }
+
+    /// <summary>
+    /// Pure band map shared by the Demon and Troll HUDs (all values are fractions of the 1080x1920 reference canvas).
+    /// <code>
+    /// OCCUPIED BY OTHER HUDS                                  y range              x range     owner / sortingOrder
+    ///   REC row (REC, NIGHT, BAT), inside Screen.safeArea     safeTop-0.046..safeTop  full     RecHudOverlay 500
+    ///   Game-type strip                                       0.87 .. 0.93         0.03..0.97  GameTypeArOverlayPresenter 458
+    ///   Shared status line                                    0.80 .. 0.85         0.05..0.95  OfferingInteractionController 450
+    ///   REC safety banner (ALL-STOP / TRACKING / HOST PAUSED) safeBottom + 0.78*(safeTop-safeBottom) +-0.0495, x 0.08..0.92
+    ///                                                         (it lives under the safe-area root, so it moves with a notch)  RecHudOverlay 500
+    ///   Lobby profession panel (LOBBY only)                   0.16 .. 0.84         0.05..0.95  BreatherShopController 460
+    ///   Breather panel (BREATHER_1 / BREATHER_2 only)         0.44 .. 0.86         0.05..0.95  BreatherShopController 460
+    ///   Spotter badge ("SPOTTER ARMED")                       0.402 .. 0.436       0.64..0.97  BreatherShopController 460
+    ///   Shop quick-use bar                                    0.325 .. 0.395       0.03..0.97  BreatherShopController 460
+    ///   Offering controls + ALL-STOP + timecode               0.015 .. 0.31        full        Offering 450 / RecHudOverlay 500
+    ///
+    /// DEMON / TROLL HUD (463 / 461)
+    ///   Action + hold bar          0.398 .. 0.438   x 0.03..0.49   hidden in the lobby (clear of quick-use, spotter x&gt;=0.64, breather y&gt;=0.44)
+    ///   Status banner (top)        0.932 .. safeTop-0.046  full    when that gap is &gt;= 0.02 (flat screens); one line, best-fit text
+    ///   Status banner (mid)        0.665 .. 0.725   x 0.05..0.95   notched screens (top gap closed); HIDDEN during a breather, the lobby
+    ///                                                              (profession panel) and while a REC safety banner is showing
+    ///   Private whisper strip      0.50  .. 0.60    x 0.05..0.95   hidden during a breather and the lobby
+    ///   Troll riddle fallback      0.445 .. 0.655   x 0.05..0.95   R3 only (no breather / lobby panel then)
+    /// </code>
+    /// </summary>
+    public static class HauntArHudBands
+    {
+        public const float RecRowHeight = 0.046f;
+        public const float TopBannerMinY = 0.932f;
+        public const float MinTopBannerHeight = 0.02f;
+        public const float RecSafetyBannerCenter = 0.78f;
+        public const float RecSafetyBannerHalfHeight = 0.0495f;
+
+        public static readonly HudBand ActionBand = new HudBand(0.03f, 0.398f, 0.49f, 0.438f);
+        public static readonly HudBand MidBannerBand = new HudBand(0.05f, 0.665f, 0.95f, 0.725f);
+        public static readonly HudBand PrivateStripBand = new HudBand(0.05f, 0.50f, 0.95f, 0.60f);
+        public static readonly HudBand RiddleFallbackBand = new HudBand(0.05f, 0.445f, 0.95f, 0.655f);
+
+        /// <summary>Safe-area top as a fraction of the screen height (1 when there is no cutout).</summary>
+        public static float NormalizedSafeTop(Rect safeArea, float screenHeight)
+        {
+            if (screenHeight <= 0f) return 1f;
+            return Mathf.Clamp01(safeArea.yMax / screenHeight);
+        }
+
+        /// <summary>Safe-area bottom as a fraction of the screen height (0 when there is no home bar inset).</summary>
+        public static float NormalizedSafeBottom(Rect safeArea, float screenHeight)
+        {
+            if (screenHeight <= 0f) return 0f;
+            return Mathf.Clamp01(safeArea.yMin / screenHeight);
+        }
+
+        /// <summary>Mirrors RecHudOverlay.RefreshBanner: ALL-STOP, TRACKING PAUSED and HOST PAUSED each show the safety banner.</summary>
+        public static bool IsSafetyOverlayShowing(bool stopped, bool trackingPaused, bool hostPaused)
+        {
+            return stopped || trackingPaused || hostPaused;
+        }
+
+        /// <summary>Where the REC safety banner really sits: it is anchored at 0.78 of the safe-area rect, so a notch / home bar moves it.</summary>
+        public static HudBand RecSafetyBanner(float safeBottom, float safeTop)
+        {
+            float c = safeBottom + RecSafetyBannerCenter * (safeTop - safeBottom);
+            return new HudBand(0.08f, c - RecSafetyBannerHalfHeight, 0.92f, c + RecSafetyBannerHalfHeight);
+        }
+
+        public static HudBand ResolveAction(bool lobby)
+        {
+            HudBand b = ActionBand;
+            b.visible = !lobby;
+            return b;
+        }
+
+        /// <summary>Banner band: top strip when the gap between the game-type strip and the REC row is big enough, otherwise the mid band (hidden in a breather, the lobby, or under a safety banner).</summary>
+        public static HudBand ResolveBanner(float safeTop, bool breather, bool lobby = false, bool safetyOverlay = false)
+        {
+            float topMax = Mathf.Min(0.995f, safeTop - RecRowHeight);
+            if (topMax - TopBannerMinY >= MinTopBannerHeight) return new HudBand(0.03f, TopBannerMinY, 0.97f, topMax);
+            if (!breather && !lobby && !safetyOverlay) return MidBannerBand;
+            return new HudBand(0f, 0f, 0f, 0f, visible: false);
+        }
+
+        /// <summary>The Demon private whisper strip never shows while the breather / lobby panel owns the middle of the screen.</summary>
+        public static HudBand ResolvePrivateStrip(bool breather, bool lobby = false)
+        {
+            HudBand b = PrivateStripBand;
+            b.visible = !breather && !lobby;
+            return b;
+        }
+
+        /// <summary>Every band other HUDs occupy for the given state (used by the tests to prove the map is disjoint).</summary>
+        public static HudBand[] OccupiedByOthers(float safeBottom, float safeTop, bool breather, bool lobby = false, bool safetyOverlay = false)
+        {
+            var list = new System.Collections.Generic.List<HudBand>
+            {
+                new HudBand(0f, safeTop - RecRowHeight, 1f, safeTop),
+                new HudBand(0.03f, 0.87f, 0.97f, 0.93f),
+                new HudBand(0.05f, 0.80f, 0.95f, 0.85f),
+                new HudBand(0.64f, 0.402f, 0.97f, 0.436f),
+                new HudBand(0.03f, 0.325f, 0.97f, 0.395f),
+                new HudBand(0f, 0.015f, 1f, 0.31f),
+            };
+            if (safetyOverlay) list.Add(RecSafetyBanner(safeBottom, safeTop));
+            if (breather) list.Add(new HudBand(0.05f, 0.44f, 0.95f, 0.86f));
+            if (lobby) list.Add(new HudBand(0.05f, 0.16f, 0.95f, 0.84f));
+            return list.ToArray();
+        }
+    }
+}

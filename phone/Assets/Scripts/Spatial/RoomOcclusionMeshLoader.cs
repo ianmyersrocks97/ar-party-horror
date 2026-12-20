@@ -473,17 +473,16 @@ namespace ARPartyHorror.Spatial
             }
 
             RoomGameLocation loc = locationTracker.GameLocation;
-            bool valid = locationTracker.IsActive &&
-                         locationTracker.HasAlignment &&
-                         loc != null &&
-                         loc.IsRoomLocationValid &&
-                         !string.IsNullOrEmpty(_activeFrameId) &&
-                         string.Equals(loc.RoomFrameId, _activeFrameId, StringComparison.Ordinal) &&
-                         loc.TryGetWorldToRoomMatrix(out Matrix4x4 worldToRoom) &&
-                         CoordinateFrameMath.TryInvertSimilarity(worldToRoom, out Matrix4x4 roomToWorld) &&
-                         CoordinateFrameMath.TryDecomposeSimilarity(roomToWorld, out Vector3 worldPos, out Quaternion worldRot, out float worldScale);
-
-            if (!valid)
+            // Condition inlined into the if so C# definite assignment can see the out vars (CS0165 as a stored bool).
+            if (!(locationTracker.IsActive &&
+                  locationTracker.HasAlignment &&
+                  loc != null &&
+                  loc.IsRoomLocationValid &&
+                  !string.IsNullOrEmpty(_activeFrameId) &&
+                  string.Equals(loc.RoomFrameId, _activeFrameId, StringComparison.Ordinal) &&
+                  loc.TryGetWorldToRoomMatrix(out Matrix4x4 worldToRoom) &&
+                  CoordinateFrameMath.TryInvertSimilarity(worldToRoom, out Matrix4x4 roomToWorld) &&
+                  CoordinateFrameMath.TryDecomposeSimilarity(roomToWorld, out Vector3 worldPos, out Quaternion worldRot, out float worldScale)))
             {
                 if (_proceduralOcclusionRoot.activeSelf) _proceduralOcclusionRoot.SetActive(false);
                 return;

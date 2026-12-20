@@ -66,6 +66,29 @@ namespace ARPartyHorror.Haunt
         }
 
         /// <summary>
+        /// True when the snapshot says this player already runs a server channel the engine counts as busy: a non-empty <c>you.hold.id</c>
+        /// (Demon/Troll holds) or a <c>haunt.revives[]</c> entry whose reviverId is me. Used to gate the shared auto-revive.
+        /// </summary>
+        public static bool IsBusyWithServerChannel(JObject raw, string myId)
+        {
+            if (raw == null) return false;
+            if (raw["you"] is JObject you && you["hold"] is JObject hold)
+            {
+                JToken hid = hold["id"];
+                if (hid != null && hid.Type == JTokenType.String && !string.IsNullOrEmpty((string)hid)) return true;
+            }
+            if (!string.IsNullOrEmpty(myId) && raw["haunt"] is JObject haunt && haunt["revives"] is JArray revives)
+            {
+                for (int i = 0; i < revives.Count; i++)
+                {
+                    if (revives[i] is JObject rev && rev["reviverId"] != null && rev["reviverId"].Type == JTokenType.String &&
+                        string.Equals((string)rev["reviverId"], myId, StringComparison.Ordinal)) return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
         /// Evaluates a single deterministic hands-free step for Minotaur:
         /// - Standing steady (&gt;= 0.6s) on a downed teammate auto-starts <c>Revive</c> and cancels on walk-away/gating
         /// - Standing steady at the tribute door while carrying an offering auto-starts <c>Deliver</c>, sustains <c>HoldAck</c>,
@@ -102,7 +125,8 @@ namespace ARPartyHorror.Haunt
             float requiredStillnessSec = DefaultSteadyStillnessSeconds,
             float deliverDurationSec = DefaultDeliverDurationSeconds,
             float reviveDurationSec = DefaultReviveDurationSeconds,
-            bool reviveActive = false)
+            bool reviveActive = false,
+            bool meBusyWithServerChannel = false)
         {
             var decision = new MinotaurHandsFreeDecision
             {
@@ -201,8 +225,10 @@ namespace ARPartyHorror.Haunt
             bool steady = isStill && stillnessSeconds >= Mathf.Max(0.05f, requiredStillnessSec);
             if (!steady) return decision;
 
-            // Priority A: Auto-Revive downed teammate at current node (all 8 haunts)
-            if (canRunRevive && !string.IsNullOrEmpty(downedMateId) && nowSec >= nextReviveRetryAt)
+            // Priority A: Auto-Revive downed teammate at current node (all haunts).
+            // Never while I already run a server hold (Demon/Troll you.hold) or revive: the engine rejects it with ALREADY_CHANNELLING,
+            // and the retry re-adopts the hold and used to restart the ritual timers (loophole/bless/circuit never finished).
+            if (canRunRevive && !meBusyWithServerChannel && !string.IsNullOrEmpty(downedMateId) && nowSec >= nextReviveRetryAt)
             {
                 decision.action = MinotaurHandsFreeAction.BeginRevive;
                 decision.reviveTargetId = downedMateId;
@@ -285,7 +311,7 @@ namespace ARPartyHorror.Haunt
         // ---- snapshot-derived state (rebuilt on SnapshotReceived, never per frame) ----
         MinotaurView _view;
         string _myId, _nearOfferingId, _nearOfferingLabel, _carryingId, _downedMateId, _strikeTargetId;
-        bool _atDoor, _meDowned, _requireWitness = true, _chargeAimed;
+        bool _atDoor, _meDowned, _meStone, _requireWitness = true, _chargeAimed;
         int _witnesses;
         float _chargeHitAt;
 
@@ -499,7 +525,10 @@ namespace ARPartyHorror.Haunt
             if (string.IsNullOrEmpty(_myId) && client != null) _myId = client.PlayerId;
             string myNode = v.myNodeId;
             string doorNode = client != null ? client.TributeDoorNodeId : MinotaurClient.DefaultTributeDoorNodeId;
-            _meDowned = v.downed;
+            // A petrified (Troll) player is not 'downed' on the server, but every action (pickup/deliver/revive) is rejected with
+            // PLAYER_STONE and their channels are already cancelled, so the shared controls treat them as down.
+            _meStone = v.stone;
+            _meDowned = v.downed || v.stone;
             _carryingId = v.carryingOfferingId;
             _atDoor = !string.IsNullOrEmpty(myNode) && myNode == doorNode;
 
@@ -526,7 +555,9 @@ namespace ARPartyHorror.Haunt
                     bool downed = (bool?)p["downed"] ?? false;
                     bool connected = (bool?)p["connected"] ?? true;
                     if (!downed && connected && node == doorNode) _witnesses++;
-                    if (downed && !string.IsNullOrEmpty(myNode) && node == myNode)
+                    // A petrified teammate is freed by a bless, not a revive (Troll H9-03).
+                    bool stonePlayer = v.stonePlayerIds != null && v.stonePlayerIds.Contains(id);
+                    if (downed && !stonePlayer && !string.IsNullOrEmpty(myNode) && node == myNode)
                     {
                         if (_downedMateId == null) _downedMateId = id;
                         if (id == _reviveTarget) reviveTargetStillDowned = true;
@@ -769,6 +800,7 @@ namespace ARPartyHorror.Haunt
         {
             bool allowFallbackReviveTouch = _view != null && _view.IsNonMinotaurHaunt;
             if ((handsFreeMode && !allowFallbackReviveTouch) || Gated() || _reviveInProgress || string.IsNullOrEmpty(_downedMateId)) return;
+            if (MinotaurHandsFreeLogic.IsBusyWithServerChannel(_view != null ? _view.raw : null, _myId)) return; // engine: ALREADY_CHANNELLING
             if (client.Revive(_downedMateId))
             {
                 _reviveInProgress = true;
@@ -954,7 +986,8 @@ namespace ARPartyHorror.Haunt
                 handsFreeStillnessSeconds,
                 deliverDurationSeconds,
                 reviveDurationSeconds,
-                reviveActive: reviveActive);
+                reviveActive: reviveActive,
+                meBusyWithServerChannel: MinotaurHandsFreeLogic.IsBusyWithServerChannel(_view != null ? _view.raw : null, _myId));
 
             float backoff = Mathf.Max(0.25f, handsFreeRetryBackoffSeconds);
             switch (step.action)
@@ -1097,6 +1130,7 @@ namespace ARPartyHorror.Haunt
             if (!joined) banner = "";
             else if (client.PauseReason.Length > 0) banner = client.PauseReason;
             else if (LocalizationLost()) banner = "LOCALIZING... ACTIONS PAUSED";
+            else if (_meStone) banner = "PETRIFIED \u2014 WAIT FOR A BLESS";
             else if (_meDowned) banner = "YOU ARE DOWN";
             else if (handsFreeMode && _holdDeliver)
             {
@@ -1225,13 +1259,25 @@ namespace ARPartyHorror.Haunt
     }
 
     /// <summary>Pointer hold detector. Releases on pointer-up, finger sliding off the button, or the button being hidden.</summary>
-    internal sealed class B4HoldButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+    internal sealed class B4HoldButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler, IPointerClickHandler, ISubmitHandler
     {
         public event Action Pressed;
         public event Action Released;
+        /// <summary>Pointer-identity variants: the id of the finger / mouse that pressed, and of the one whose release completed a click on this button.</summary>
+        public event Action<int> PointerPressed;
+        public event Action<int> PointerClicked;
+        /// <summary>Keyboard / controller Submit on the selected button (no pointer involved).</summary>
+        public event Action Submitted;
         bool _down;
 
-        public void OnPointerDown(PointerEventData e) { if (_down) return; _down = true; Pressed?.Invoke(); }
+        // The pointer-identity events are PRIMARY-button only (left mouse / touch); right and middle clicks never reach them.
+        public void OnPointerClick(PointerEventData e) { if (e.button == PointerEventData.InputButton.Left) PointerClicked?.Invoke(e.pointerId); }
+        public void OnSubmit(BaseEventData e) { Submitted?.Invoke(); }
+        public void OnPointerDown(PointerEventData e)
+        {
+            if (_down) return; _down = true; Pressed?.Invoke();
+            if (e.button == PointerEventData.InputButton.Left) PointerPressed?.Invoke(e.pointerId);
+        }
         public void OnPointerUp(PointerEventData e) { Release(); }
         public void OnPointerExit(PointerEventData e) { Release(); }
         void OnDisable() { Release(); }

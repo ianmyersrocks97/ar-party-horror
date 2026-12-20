@@ -11,7 +11,7 @@
     <assembly fullname="SocketIO.Serializer.NewtonsoftJson" preserve="all" ignoreIfMissing="1" />
 
     <!-- Preserve ARPartyHorror serialization DTOs and spatial contracts -->
-    <assembly fullname="Assembly-CSharp" preserve="nothing">
+    <assembly fullname="Haunt.Game" preserve="nothing">
         <namespace fullname="ARPartyHorror" preserve="all" />
         <namespace fullname="ARPartyHorror.Spatial" preserve="all" />
         <namespace fullname="ARPartyHorror.Haunt" preserve="all" />

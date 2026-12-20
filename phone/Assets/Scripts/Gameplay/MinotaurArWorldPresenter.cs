@@ -28,8 +28,13 @@ namespace ARPartyHorror.Haunt
         const int MaxOfferingMarkers = 32;
         const int MaxReviveBeacons = 8; // haunt.js MAX_PLAYERS
         const int MaxPlaneSearchAttempts = 5;
-        static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
-        static readonly int ColorId = Shader.PropertyToID("_Color");
+        // Lazy: Shader.PropertyToID is a Unity native call; a static initialiser would make the pure static helpers of this class
+        // (ShouldHideMinotaurOnlyVisuals) throw outside the editor / player, e.g. under a standalone NUnit run.
+        static int _baseColorId, _colorId;
+        static bool _colorIdsReady;
+        static void EnsureColorIds() { if (_colorIdsReady) return; _baseColorId = Shader.PropertyToID("_BaseColor"); _colorId = Shader.PropertyToID("_Color"); _colorIdsReady = true; }
+        static int BaseColorId { get { EnsureColorIds(); return _baseColorId; } }
+        static int ColorId { get { EnsureColorIds(); return _colorId; } }
 
         [Header("Wiring (auto-found when empty)")]
         [SerializeField] MinotaurClient client;
@@ -97,9 +102,9 @@ namespace ARPartyHorror.Haunt
         public bool IsShowing => _shown;
 
         /// <summary>
-        /// Pure-C# check for Wave 10 P2-5 polish: returns true on all 9 non-Minotaur haunts so Minotaur-only
+        /// Pure-C# check for Wave 10 P2-5 polish: returns true on all 11 non-Minotaur haunts so Minotaur-only
         /// visuals (bull proxy, charge lane, offering markers, tribute-door beacon) stay hidden while shared
-        /// downed-teammate revive beacons remain active across all 10 haunts.
+        /// downed-teammate revive beacons remain active across all 12 haunts.
         /// </summary>
         public static bool ShouldHideMinotaurOnlyVisuals(MinotaurView view)
         {
@@ -220,7 +225,7 @@ namespace ARPartyHorror.Haunt
                 for (int i = 0; i < _offerList.Count; i++) _offerList[i].active = false;
                 HideMinotaurOnlyVisuals();
 
-                // Shared downed-teammate revive beacons stay active across all 10 haunts.
+                // Shared downed-teammate revive beacons stay active across all 12 haunts.
                 int reviveIdx = 0;
                 for (int i = 0; i < _revive.Count; i++) _revive[i].active = false;
                 if (raw?["players"] is JArray nonMinoPlayers)

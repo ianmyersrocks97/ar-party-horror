@@ -1,0 +1,26 @@
+{
+    "name": "Haunt.Editor",
+    "rootNamespace": "ARPartyHorror.Editor",
+    "references": [
+        "Haunt.Game",
+        "Haunt.Bodycam.Core",
+        "Haunt.Bodycam.Urp",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.XR.ARFoundation",
+        "Unity.XR.Management",
+        "Unity.XR.Management.Editor",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
