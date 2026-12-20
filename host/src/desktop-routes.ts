@@ -12,6 +12,7 @@ import {
 import { createRoomStateSnapshot } from "./views.js";
 import { triggerPartyAllStop, addPartyStopListener } from "./socket.js";
 import { registerRoomLocationRoutes } from './location-routes.js';
+import { registerGameplayPairing, type ActiveRoom } from './gameplay-pairing.js';
 import { DESKTOP_HTML, CAPTURE_HTML, PLAYER_HTML } from "./desktop-pages.js";
 import { MAP_VIEWER_JS } from "./map-viewer.js";
 import { createRoomSceneRouter } from "./room-scene-routes.js";
@@ -200,7 +201,8 @@ export function registerDesktopRoutes(
   originCallback: (req: Request) => string,
   runner?: MapRunner,
   appRoot?: string,
-  reconstructionConfig?: { backend: 'mapanything-apache'; maxFrames: number; pipeline?: 'full-pass-sfm-tsdf' }
+  reconstructionConfig?: { backend: 'mapanything-apache'; maxFrames: number; pipeline?: 'full-pass-sfm-tsdf' },
+  activeRoom?: ActiveRoom
 ): void {
   const mediaDir = store["mediaDirectory"] as string;
   const resolvedAppRoot = appRoot ?? fileURLToPath(new URL("../../", import.meta.url));
@@ -232,6 +234,9 @@ export function registerDesktopRoutes(
     if (!scene) { res.status(404).json({ error: 'Room files are unavailable.' }); return null; }
     return {output:dirname(scene),partyId:set.partyId};
   };
+  const phonePairing = registerGameplayPairing(app, {
+    store, activeRoom, origin: originCallback, noStore: addNoStoreHeaders, resolveDesktopMap,
+  });
   const locationRoutes=registerRoomLocationRoutes(app,{resolveMap:(req,res,authorize)=>{
     const map=req.params.setId?resolveCaptureMap(req,res,authorize):resolveDesktopMap(req,res,authorize);
     if(!map)return null;
@@ -242,10 +247,11 @@ export function registerDesktopRoutes(
     }
     return map;
   },
+    phoneRegistrationFrame:phonePairing.registrationFrame,
     routePrefixes:['/api/captures/:setId/map-jobs/:jobId','/api/map-jobs/:jobId'],appRoot:resolvedAppRoot,python:process.env.HAUNT_RECON_PYTHON,
     stopParty:partyId=>{const party=getParty(partyId as any);if(party)triggerPartyAllStop(io,party.id,party.hostId,'ALL STOP from a connected location phone.');}});
   const removeLocationStop=addPartyStopListener(locationRoutes.stopParty);
-  io.httpServer?.once('close',()=>{removeLocationStop();locationRoutes.close();});
+  io.httpServer?.once('close',()=>{removeLocationStop();locationRoutes.close();phonePairing.close();});
   app.use('/api/captures/:setId/map-jobs/:jobId/room', createRoomSceneRouter((req, res) => {
     return resolveCaptureMap(req,res)?.output??null;
   }));

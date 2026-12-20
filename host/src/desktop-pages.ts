@@ -43,6 +43,13 @@ export const DESKTOP_HTML = `<!DOCTYPE html>
     .upload-area { border: 2px dashed #444; border-radius: 8px; padding: 24px; text-align: center; margin: 12px 0; }
     .upload-area.drag { border-color: #3b82f6; background: #1e3a5f; }
     .token-display { font-family: monospace; font-size: 0.8rem; background: #222; padding: 8px; border-radius: 4px; word-break: break-all; }
+    #phonePairing { margin-top: 12px; padding: 10px 12px; border: 1px solid #444; border-radius: 6px; }
+    #phonePairing summary { cursor: pointer; font-weight: 600; }
+    #phonePairing p { margin: 8px 0; font-size: 0.9rem; color: #ccc; }
+    #phonePairing .row { margin: 10px 0 0; }
+    #pairingFile { max-width: 100%; }
+    #pairingQr { display: block; max-width: 100%; height: auto; margin: 12px auto; }
+    @media print { #phonePairing { display: none; } }
   </style>
 </head>
 <body>
@@ -152,6 +159,29 @@ export const DESKTOP_HTML = `<!DOCTYPE html>
           <span id="previewStatus" class="status info" style="flex:1;"></span>
         </div>
         <p style="font-size:0.85rem;color:#888;margin:8px 0;">Preview only. Room scale and phone alignment still need validation. Drag to rotate, scroll to zoom.</p>
+        <details id="phonePairing">
+          <summary>Pair gameplay phone</summary>
+          <p>Use Pair Room in the phone lobby. Share only with a trusted player. Keep the code and link off shared screens and recordings.</p>
+          <div id="pairingStatus" class="status info" role="status"></div>
+          <div id="pairingPackage" hidden>
+            <label for="pairingFile">Calibrated RoomPackage v2 JSON</label>
+            <p>Use the calibration for this map. Check scale, boundaries and walking space before play. Installing replaces the active gameplay map for everyone.</p>
+            <div class="row">
+              <input type="file" id="pairingFile" accept=".json,application/json" disabled>
+              <button type="button" id="pairingInstall" disabled>Install package</button>
+            </div>
+          </div>
+          <div id="pairingCode" hidden>
+            <img id="pairingQr" alt="Private gameplay phone pairing code">
+            <p>Scan in the app. If AR is using the camera, copy the link and use Paste &amp; Pair on the phone.</p>
+          </div>
+          <div class="row">
+            <button type="button" class="primary" id="pairingCreate" disabled>Show pairing code</button>
+            <button type="button" id="pairingCopy" hidden disabled>Copy link</button>
+            <button type="button" id="pairingHide">Hide</button>
+            <button type="button" id="pairingRevoke">Revoke phone links</button>
+          </div>
+        </details>
       </div>
     </div>
 
@@ -266,14 +296,16 @@ export const DESKTOP_HTML = `<!DOCTYPE html>
       if (state.uploadToken && opts.uploadAuth) {
         headers.Authorization = 'Bearer ' + state.uploadToken;
       }
-      const res = await fetch(API + path, { ...opts, headers });
+      const { withEtag, ...request } = opts;
+      const res = await fetch(API + path, { ...request, headers });
+      if ((res.status === 401 || res.status === 403) && !opts.signal?.aborted) closePhonePairing();
       const data = await res.json().catch(()=>({}));
       if (!res.ok) {
         const error = new Error(data.error || res.statusText);
         error.status = res.status;
         throw error;
       }
-      return data;
+      return withEtag ? { data, etag:res.headers.get('ETag') } : data;
     }
 
     $('startBtn').onclick = async () => {
@@ -347,6 +379,7 @@ export const DESKTOP_HTML = `<!DOCTYPE html>
         state.clips = data.clips || [];
         state.captureRevision = data.revision;
         if (data.latestJob) {
+          if (previewJobId && (previewJobId !== data.latestJob.jobId || data.latestJob.status !== 'reconstruction_preview')) disposePreview();
           state.jobId = data.latestJob.jobId;
           state.jobStatus = data.latestJob.status;
           state.jobRevision = data.latestJob.revision;
@@ -523,6 +556,206 @@ export const DESKTOP_HTML = `<!DOCTYPE html>
     let previewGeneration = 0;
     let previewLoading = false;
 
+    // Pairing credentials live only in this open preview. Never attach them to saved desktop state.
+    const closePhonePairing = (() => {
+      const panel = $('phonePairing'), status = $('pairingStatus'), image = $('pairingQr');
+      const create = $('pairingCreate'), copy = $('pairingCopy'), file = $('pairingFile'), install = $('pairingInstall');
+      let session = null;
+
+      function clearCode(s) {
+        s.url = null;
+        image.removeAttribute('src');
+        $('pairingCode').hidden = copy.hidden = copy.disabled = true;
+      }
+
+      function clearPackage(s) {
+        s.etag = s.candidate = null;
+        file.value = '';
+        file.disabled = install.disabled = $('pairingPackage').hidden = true;
+      }
+
+      function close() {
+        const s = session;
+        session = null;
+        if (s) {
+          clearTimeout(s.timer);
+          s.request?.abort();
+          clearCode(s);
+          clearPackage(s);
+        }
+        panel.open = false;
+        create.disabled = true;
+        clearStatus(status);
+      }
+
+      function valid(s) {
+        return s && session === s && panel.open && !document.hidden && state.phase !== 'ended' &&
+          state.jobStatus === 'reconstruction_preview' && previewJobId === s.jobId && state.jobId === s.jobId &&
+          state.setId === s.setId && state.partyId === s.partyId && state.controllerToken === s.controller;
+      }
+
+      function render(s) {
+        create.hidden = !!s.url || !s.ready;
+        create.disabled = s.busy || !s.ready;
+        copy.disabled = s.busy || !s.url;
+        $('pairingPackage').hidden = !s.etag;
+        file.disabled = s.busy || !s.etag;
+        install.disabled = s.busy || !s.candidate;
+      }
+
+      async function choose(s, selected) {
+        s.candidate = null;
+        if (!selected) return;
+        if (s.pickerTag && s.pickerTag !== s.etag) return 'The map changed during selection. Choose the package again.';
+        if (selected.size > 2 * 1024 * 1024) return 'Choose a package no larger than 2 MB.';
+        const text = await selected.text();
+        if (!valid(s) || selected !== file.files[0]) return;
+        let pkg;
+        try { pkg = JSON.parse(text); } catch { return 'Choose a valid JSON file.'; }
+        const p = s.status;
+        if (pkg?.schemaVersion !== 'haunt-room-package/2.0' || pkg.version !== '2.0')
+          return 'Choose a calibrated RoomPackage v2 JSON file.';
+        if (pkg.reconstructionBackend === 'sandbox-synthetic' || pkg.tracking?.relocalizationMethod === 'simulated' ||
+            pkg.tracking?.readiness === 'simulated')
+          return 'This package uses simulated tracking. Choose a calibration from the physical room.';
+        if (!['pc_verified','physical_qualified'].includes(pkg.tracking?.readiness) || pkg.tracking?.relocalizationMethod == null)
+          return 'This package is not calibrated. Verify tracking on the PC or in the physical room first.';
+        if (pkg.roomId !== p.roomId || pkg.frameId !== p.frameId ||
+            (pkg.setId != null && pkg.setId !== p.setId) || (pkg.jobId != null && pkg.jobId !== p.jobId))
+          return 'This package belongs to another room or reconstruction. Choose the calibration for this preview.';
+        if (!Number.isSafeInteger(pkg.mapRevision) || pkg.mapRevision <= p.mapRevision)
+          return 'Choose a package with a revision newer than ' + p.mapRevision + '.';
+        s.candidate = text;
+        setStatus(status, 'Ready to replace revision ' + p.mapRevision + ' with revision ' + pkg.mapRevision + ' for ' + p.roomId + '.', 'info');
+      }
+
+      async function run(action) {
+        const s = session;
+        if (!valid(s) || s.busy) return;
+        clearTimeout(s.timer);
+        // A user action supersedes a background check. A stale response can never reopen a code.
+        s.request?.abort();
+        s.request = new AbortController();
+        const signal = s.request.signal;
+        const current = () => valid(s) && !signal.aborted;
+        const request = (path, options) => api(path, { signal, cache:'no-store', ...options });
+        const path = '/map-jobs/' + encodeURIComponent(s.jobId) + '/phone-pairing';
+        s.busy = !!action;
+        render(s);
+
+        async function check() {
+          const p = await request(path);
+          if (!current()) return false;
+          if (p.jobId !== s.jobId || p.setId !== s.setId || !p.roomId || !Number.isSafeInteger(p.mapRevision))
+            throw new Error();
+          const changed = !s.status || ['roomId','frameId','activeFrameId','mapRevision','phase','ready','canInstall','localizationAvailable']
+            .some(key => p[key] !== s.status[key]);
+          s.status = p;
+          s.ready = p.ready && p.phase === 'LOBBY' && p.localizationAvailable && p.frameId === p.activeFrameId;
+          if (changed) {
+            clearCode(s);
+            clearPackage(s);
+            setStatus(status, p.reason || (s.ready ? 'Ready to pair.' : 'Waiting for the active room.'), 'info');
+          }
+          if (!s.etag && p.canInstall && !p.ready) {
+            s.packagePath = '/rooms/' + encodeURIComponent(p.roomId) + '/package';
+            const { data, etag } = await request(s.packagePath, { withEtag:true });
+            if (!current()) return false;
+            if (!etag || data.roomId !== p.roomId || data.frameId !== p.activeFrameId || data.mapRevision !== p.mapRevision)
+              throw new Error();
+            // Pin this before enabling the file picker. Never substitute a later ETag at installation.
+            s.etag = etag;
+          }
+          return !changed;
+        }
+
+        try {
+          if (action === 'revoke') {
+            await request(path, { method:'DELETE' });
+            if (current()) {
+              clearCode(s);
+              setStatus(status, 'Phone links revoked. Paired phones need a new code.', 'ok');
+            }
+            return;
+          }
+          if (!await check() || !current()) return;
+          const p = s.status;
+          if (action === 'create' && s.ready && !s.url) {
+            const result = await request(path, { method:'POST', body:JSON.stringify({ frameId:p.frameId, mapRevision:p.mapRevision }) });
+            if (!current() || !await check() || !current()) return;
+            if (['jobId','setId','frameId','roomId','mapRevision'].some(key => result[key] !== p[key]) ||
+                typeof result.pairingUrl !== 'string' || !result.pairingUrl ||
+                typeof result.qrDataUrl !== 'string' || !result.qrDataUrl.startsWith('data:image/png;base64,'))
+              throw new Error();
+            s.url = result.pairingUrl;
+            image.src = result.qrDataUrl;
+            $('pairingCode').hidden = copy.hidden = false;
+            setStatus(status, 'Private pairing code ready. Hiding keeps links valid; revoke phone links when finished.', 'ok');
+          } else if (action === 'copy' && s.ready && s.url) {
+            try {
+              await navigator.clipboard.writeText(s.url);
+              if (current()) setStatus(status, 'Link copied. Share privately and clear the clipboard after pairing.', 'ok');
+            } catch {
+              if (current()) setStatus(status, 'Clipboard access failed. Allow clipboard access on this PC or scan the code in the app.', 'err');
+            }
+          } else if (action === 'choose' && s.etag) {
+            const problem = await choose(s, file.files[0]);
+            if (current() && problem) {
+              file.value = '';
+              setStatus(status, problem, 'err');
+            }
+          } else if (action === 'install' && s.etag && s.candidate) {
+            const { etag } = await request(s.packagePath, { withEtag:true });
+            if (!current()) return;
+            if (etag !== s.etag) throw Object.assign(new Error(), { status:412 });
+            if (!await check() || !current()) return;
+            await request(s.packagePath, { method:'PUT', headers:{'If-Match':s.etag}, body:s.candidate });
+            if (!current()) return;
+            clearPackage(s);
+            await check();
+          }
+        } catch (error) {
+          if (!current()) return;
+          clearCode(s);
+          clearPackage(s);
+          s.status = null;
+          s.ready = false;
+          const message = error.status === 412 || error.status === 409 ? 'The room changed. Check the current map and choose the package again.'
+            : action === 'install' ? 'Could not install the package. Check calibration, room bindings and revision.'
+            : 'Pairing unavailable. Check the PC connection and current room.';
+          setStatus(status, message, 'err');
+        } finally {
+          if (current()) {
+            s.busy = false;
+            render(s);
+            s.timer = setTimeout(() => run(), 2000);
+          }
+        }
+      }
+
+      panel.ontoggle = () => {
+        if (!panel.open) return close();
+        if (session) return;
+        session = { jobId:previewJobId, setId:state.setId, partyId:state.partyId, controller:state.controllerToken };
+        if (!valid(session) || !session.controller || !session.jobId) return close();
+        setStatus(status, 'Checking room tracking…', 'info');
+        return run();
+      };
+      create.onclick = () => run('create');
+      copy.onclick = () => run('copy');
+      file.onclick = () => { if (valid(session)) session.pickerTag = session.etag; };
+      file.onchange = () => run('choose');
+      install.onclick = () => run('install');
+      $('pairingHide').onclick = close;
+      $('pairingRevoke').onclick = () => run('revoke');
+      window.addEventListener('pagehide', close);
+      document.addEventListener('visibilitychange', () => { if (document.hidden) close(); });
+      $('unifiedMount').addEventListener('click', event => {
+        if (event.target.closest('[data-unified-put-package],[data-unified-all-stop],[data-unified-switch-haunt],[data-role="btn-begin"]')) close();
+      }, true);
+      return close;
+    })();
+
     $('downloadPcMap').onclick = async () => {
       $('downloadPcMap').disabled = true;
       try {
@@ -541,6 +774,7 @@ export const DESKTOP_HTML = `<!DOCTYPE html>
     }
 
     function disposePreview() {
+      closePhonePairing();
       previewGeneration++;
       if (previewController) {
         previewController.dispose();
@@ -621,6 +855,7 @@ export const DESKTOP_HTML = `<!DOCTYPE html>
     $('stopBtn').onclick = async () => {
       const reason = $('stopReason').value.trim() || 'Manual stop';
       if (!state.partyId) return;
+      closePhonePairing();
       try {
         const data = await api('/desktop/parties/' + state.partyId + '/stop', { method:'POST', body:JSON.stringify({reason}) });
         setStatus($('stopStatus'), 'Party ended: ' + reason, 'ok');
@@ -1076,6 +1311,8 @@ export const PLAYER_HTML = `<!DOCTYPE html>
 
   <script src="/socket.io/socket.io.js"></script>
   <script>
+    // A camera-app scan of a pairing QR lands here; keep the capability out of browser history.
+    if (location.hash.startsWith('#haunt-pair')) history.replaceState(null, '', location.pathname);
     function $(id) {return document.getElementById(id);}
     function show(el) {el.classList.remove('hidden');}
     function hide(el) {el.classList.add('hidden');}

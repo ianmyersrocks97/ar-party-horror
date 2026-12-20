@@ -12,7 +12,7 @@ import {readRoomAnchors} from './room-anchors.js';
 type ResolvedMap={output:string;partyId:string};
 type MapResolver=(req:Request,res:Response,authorize:boolean)=>ResolvedMap|null;
 type Localizer={locate:(sample:Record<string,unknown>,playerId?:string)=>Promise<LocalizationResult>;close:()=>void};
-interface Session {id:string;name:string;hash:Buffer;lastSeen:number;lastLocalization:number;localSequence:number;observations:AlignmentObservation[];generation:number;metersPerUnit?:number}
+interface Session {id:string;name:string;hash:Buffer;lastSeen:number;lastLocalization:number;localSequence:number;observations:AlignmentObservation[];generation:number;metersPerUnit?:number;live?:()=>boolean}
 interface Triggers {version:1;frameId:string;revision:number;triggers:LocationTrigger[]}
 interface Entry {output:string;partyId:string;frameId:string;runtime:RoomLocationRuntime;sessions:Map<string,Session>;localizer:Localizer|null;events:unknown[]}
 const tokenHash=(value:string)=>createHash('sha256').update(value).digest();
@@ -27,6 +27,13 @@ function jsonFile(output:string,name:string,maxBytes=512*1024) {
   if(!rel||rel.startsWith('..')||isAbsolute(rel)||statSync(file).size>maxBytes)throw new Error('Map metadata is unavailable.');
   return JSON.parse(readFileSync(file,'utf8'));
 }
+// Pairing and tracker registration must agree on the reconstruction identity.
+export function readTrackingFrame(output:string):string|null {
+  const manifest=jsonFile(output,'room/scene-index.json');
+  const frameId=roomFrameId(manifest);
+  if(frameId)roomReconstructionToGlb(manifest);
+  return frameId;
+}
 function readTriggers(entry:Entry):Triggers {
   if(!existsSync(join(entry.output,'room/location-triggers.json')))return {version:1,frameId:entry.frameId,revision:0,triggers:[]};
   const document=triggerDocument.parse(jsonFile(entry.output,'room/location-triggers.json'));
@@ -34,13 +41,13 @@ function readTriggers(entry:Entry):Triggers {
   return document;
 }
 export function registerRoomLocationRoutes(app:Express,options:{resolveMap:MapResolver;appRoot:string;python?:string;stopParty:(partyId:string)=>void;routePrefixes?:string[];
+  phoneRegistrationFrame?:(req:Request)=>{frameId:string;live:()=>boolean}|undefined;
   localizerFactory?:(output:string)=>Localizer;now?:()=>number}) {
   const entries=new Map<string,Entry>(),now=options.now??Date.now;
   function entryFor(req:Request,res:Response,authorize:boolean):Entry|null {
     const map=options.resolveMap(req,res,authorize);if(!map)return null;
-    const manifest=jsonFile(map.output,'room/scene-index.json'),frameId=roomFrameId(manifest);
-    if(typeof frameId!=='string'||!/^[0-9a-f]{64}$/.test(frameId)){res.status(409).json({error:'Rebuild this room to retain a shared map identity.'});return null;}
-    roomReconstructionToGlb(manifest);
+    const frameId=readTrackingFrame(map.output);
+    if(!frameId){res.status(409).json({error:'Rebuild this room to retain a shared map identity.'});return null;}
     let entry=entries.get(map.output);
     if(entry&&entry.frameId!==frameId){entry.runtime.stop();entry.localizer?.close();entries.delete(map.output);entry=undefined;}
     if(!entry){
@@ -60,6 +67,7 @@ export function registerRoomLocationRoutes(app:Express,options:{resolveMap:MapRe
     const entry=entryFor(req,res,false);if(!entry)return null;
     const session=entry.sessions.get(req.params.trackerId??''),auth=req.headers.authorization;
     if(!session||!auth?.startsWith('Bearer ')||!timingSafeEqual(session.hash,tokenHash(auth.slice(7)))){res.status(401).json({error:'Reconnect this phone to start a location session.'});return null;}
+    if(session.live&&!session.live()){entry.runtime.remove(session.id);entry.sessions.delete(session.id);res.status(401).json({error:'Reconnect this phone to start a location session.'});return null;}
     session.lastSeen=now();return {entry,session};
   }
   router.get('/tracking',route((req,res)=>{
@@ -77,11 +85,17 @@ export function registerRoomLocationRoutes(app:Express,options:{resolveMap:MapRe
     entry.runtime.setTriggers(document.triggers);res.json(document);
   }));
   router.post('/tracking/sessions',route((req,res)=>{
-    const entry=entryFor(req,res,true);if(!entry)return;
+    // A gameplay pairing grants only session creation on the matching capture.
+    // Every other controller, upload and tracker endpoint retains its own auth.
+    const grant=options.phoneRegistrationFrame?.(req),frame=grant?.frameId;
+    const entry=entryFor(req,res,!frame);if(!entry)return;
+    if(frame&&(entry.frameId!==frame||!existsSync(join(entry.output,'localization-index.npz')))){
+      res.status(409).json({error:'Reconnect to the active room map.'});return;
+    }
     const {name}=nameSchema.parse(req.body);
     if(entry.sessions.size>=16){res.status(429).json({error:'This room already has 16 location sessions.'});return;}
     const id=randomUUID(),token=randomBytes(32).toString('base64url');
-    entry.sessions.set(id,{id,name,hash:tokenHash(token),lastSeen:now(),lastLocalization:0,localSequence:-1,observations:[],generation:0});
+    entry.sessions.set(id,{id,name,hash:tokenHash(token),lastSeen:now(),lastLocalization:0,localSequence:-1,observations:[],generation:0,live:grant?.live});
     entry.runtime.register(id);res.status(201).json({trackerId:id,token,frameId:entry.frameId,serverTimeMs:now(),localizationAvailable:existsSync(join(entry.output,'localization-index.npz'))});
   }));
   router.post('/tracking/all-stop',route((req,res)=>{const entry=entryFor(req,res,true);if(!entry)return;options.stopParty(entry.partyId);res.json({stopped:true,serverTimeMs:now()});}));
