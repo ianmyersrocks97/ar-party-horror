@@ -2796,3 +2796,193 @@ test('R7-2 fix: refusing a repeat whisper reports the truth (signed stays true) 
   const r = h.cmd(w, 'refuseBargain', { offerId: h.h.getSnapshot(w).you.bargain.offer.offerId });
   assert.deepEqual({ ok: r.ok, signed: r.signed, refused: r.refused }, { ok: true, signed: false, refused: true });
 });
+
+// ---------------------------------------------------------------- PREP expiry: start over without reusing a private schedule
+function populatedPrep(stopped) {
+  // The elected host is intentionally not the first seat in sorted order.
+  const g = makeHarness({ players: ['p2', 'p1', 'p3'], matchNonce: 880027, loopholeMirrorWaiver: true });
+  assert.equal(g.cmd('p1', 'selectProfession', { professionId: 'investor' }).ok, true);
+  assert.equal(g.cmd('p2', 'selectProfession', { professionId: 'karen' }).ok, true);
+  assert.equal(g.cmd('p3', 'selectProfession', { professionId: 'tattoo-artist' }).ok, true);
+  assert.equal(g.cmd('p2', 'begin', { commandId: 'begin-again' }).phase, 'PREP');
+  g.walkTo('p1', 'hall-fork');
+  assert.equal(g.cmd('p1', 'pickupItem', { itemId: 'bagua-mirror' }).ok, true);
+  g.walkTo('p2', 'corner-a');
+  assert.equal(g.cmd('p2', 'pickupItem', { itemId: 'banish-sigil' }).ok, true);
+  assert.equal(g.h.getSnapshot('p1').you.coins, 20);
+  assert.equal(g.h.getSnapshot('p2').haunt.prep.found, 2);
+  if (stopped) {
+    assert.equal(g.cmd('p1', 'allStop').ok, true);
+    assert.ok(g.h.checkpoint().savedBrain);
+  }
+  return g;
+}
+
+function assertFreshLobby(g, before, expectedIds, host) {
+  const h = g.h;
+  const cp = h.checkpoint();
+  assert.equal(h.getPhase(), 'LOBBY');
+  assert.equal(h.getHost(), host);
+  assert.equal(h.isHostPaused(), false);
+  assert.equal(h.getCampaign(), null);
+  assert.equal(cp.preStopCamp, null);
+  assert.equal(cp.savedBrain, null);
+  assert.equal(cp.stopped, false);
+  assert.equal(cp.stopGeneration, before.stopGeneration + 1);
+  assert.equal(cp.lobbyResets, before.lobbyResets + 1);
+  assert.notEqual(cp.opts.matchNonce, before.opts.matchNonce);
+  assert.equal(cp.opts.loopholeMirrorWaiver, before.opts.loopholeMirrorWaiver);
+  assert.deepEqual(cp.opts.positions, before.opts.positions);
+  assert.equal(cp.real, g.getNow());
+  assert.equal(cp.lastReal, g.getNow());
+  assert.equal(cp.vt, 0);
+  assert.deepEqual(cp.players.map((p) => p.id), expectedIds);
+  assert.deepEqual(cp.found, []);
+  assert.ok(cp.items.every((item) => item.state === 'STAGED' && item.carriedBy === null));
+  assert.deepEqual(cp.seen, []);
+  assert.deepEqual(cp.privateLog, []);
+  assert.deepEqual(cp.bargain.offers, []);
+  assert.deepEqual(cp.bargain.contracts, []);
+  assert.deepEqual(cp.log.map((e) => e.type), ['lobby-reset']);
+  assert.equal(cp.log[0].reason, 'prep-seat-expired');
+  for (const id of expectedIds) {
+    const old = before.players.find((p) => p.id === id);
+    const me = h.getSnapshot(id).you;
+    assert.deepEqual([me.name, me.professionId, me.nodeId], [old.name, old.professionId, old.nodeId]);
+    assert.deepEqual([me.connected, me.coins, me.inventory, me.bargain], [true, 0, [], { offer: null, signed: false }]);
+  }
+  h.restore(JSON.stringify(cp));
+  assert.deepEqual(h.checkpoint(), cp);
+}
+
+function startAfterReset(g, host) {
+  const begin = g.cmd(host, 'begin', { commandId: 'begin-again' });
+  assert.equal(begin.phase, 'PREP');
+  assert.equal(begin.replayed, undefined);
+  assert.equal(g.cmd(host, 'start').error.code, 'PREP_NOT_READY');
+  for (const [node, itemId] of [['hall-fork', 'bagua-mirror'], ['corner-a', 'banish-sigil']]) {
+    g.walkTo(host, node);
+    assert.equal(g.cmd(host, 'pickupItem', { itemId }).ok, true);
+  }
+  assert.equal(g.cmd(host, 'start').phase, 'R1');
+  assert.equal(g.h.getPhase(), 'R1');
+  assert.equal(g.h.getSnapshot(host).haunt.enemies.length, D.R1_IMP_COUNT);
+  assert.equal(g.h.getDirectorSnapshot().director.bargain.offers.length, 1);
+}
+
+for (const stopped of [false, true]) {
+  const label = stopped ? 'stopped PREP' : 'PREP';
+  test(`Demon lobby: partial ${label} expiry keeps the elected host, survivor professions and physical nodes only`, () => {
+    const g = populatedPrep(stopped);
+    g.h.setPositions({ hall: [0.125, 0.5, 2] });
+    g.h.setConnected('p3', false, g.getNow());
+    const before = g.h.checkpoint();
+    g.advance(D.DISCONNECT_GRACE_MS);
+    assert.equal(g.h.expireSeat('p3', g.getNow()).lobbyReset, true);
+    assertFreshLobby(g, before, ['p1', 'p2'], 'p2');
+    assert.equal(g.cmd('p2', 'begin', { commandId: 'begin-again', stopGeneration: before.stopGeneration }).error.code, 'STALE_GENERATION');
+    assert.equal(g.cmd('p1', 'begin').error.code, 'NOT_HOST');
+    startAfterReset(g, 'p2');
+    assert.equal(g.h.getSnapshot('p1').you.coins, 10, 'investor bonus reapplied only once');
+    assert.equal(g.h.getSnapshot('p2').you.coins, 20, 'only the new discoveries counted');
+  });
+
+  test(`Demon lobby: expiring the ${label} host promotes once and forgets disconnected reservations`, () => {
+    const g = populatedPrep(stopped);
+    g.h.setConnected('p3', false);
+    g.h.setConnected('p2', false);
+    const before = g.h.checkpoint();
+    if (!stopped) assert.equal(before.hostPaused, true);
+    g.h.restore(before);
+    const reset = g.h.expireSeats(['p2', 'p2', 'p1', 'unknown'], g.getNow());
+    assert.equal(reset.lobbyReset, true);
+    assert.deepEqual([reset.promotedHost, reset.previousHost], ['p1', 'p2']);
+    assertFreshLobby(g, before, ['p1'], 'p1');
+    const solo = g.h.getSnapshot('p1').haunt;
+    assert.deepEqual([solo.soloHard, solo.demon.maxHp], [true, D.BOSS_HP_SOLO]);
+    assert.equal(g.h.addPlayer({ id: 'p3', name: 'Return' }).ok, true);
+    assert.equal(g.h.getSnapshot('p3').you.professionId, null);
+    assert.equal(g.h.getSnapshot('p1').haunt.demon.maxHp, D.BOSS_HP_PARTY);
+    assert.equal(g.cmd('p3', 'selectProfession', { professionId: 'tattoo-artist' }).ok, true);
+    startAfterReset(g, 'p1');
+    assert.equal(g.h.checkpoint().players.find((p) => p.id === 'p3').tattooPool, 10);
+  });
+
+  test(`Demon lobby: full ${label} expiry after restore allows a new party to join and restart`, () => {
+    const g = populatedPrep(stopped);
+    for (const id of ['p1', 'p2', 'p3']) g.h.setConnected(id, false);
+    const before = g.h.checkpoint();
+    g.h.restore(JSON.stringify(before));
+    g.advance(D.DISCONNECT_GRACE_MS);
+    const reset = g.h.expireSeats(['p3', 'p2', 'p1'], g.getNow());
+    assert.equal(reset.lobbyReset, true);
+    assertFreshLobby(g, before, [], null);
+    assert.equal(g.h.addPlayer({ id: 'p2', name: 'Next host' }).ok, true);
+    assert.equal(g.h.addPlayer({ id: 'p1', name: 'Next guest' }).ok, true);
+    assert.equal(g.h.getSnapshot('p2').you.professionId, null);
+    assert.equal(g.h.getSnapshot('p1').you.professionId, null);
+    startAfterReset(g, 'p2');
+  });
+}
+
+test('Demon lobby: rebuilt runs rotate whisper secrets without changing public projections or leaking the recipient', () => {
+  const run = (matchNonce) => {
+    const g = makeHarness({ players: ['p1', 'p2', 'p3'], seed: 107, matchNonce });
+    const views = [];
+    const seen = new Set([matchNonce]);
+    for (let reset = 1; reset <= 2; reset += 1) {
+      assert.equal(g.cmd('p1', 'begin').ok, true);
+      g.h.setConnected('p3', false);
+      const before = g.h.checkpoint();
+      assert.equal(g.h.expireSeat('p3').lobbyReset, true);
+      assertFreshLobby(g, before, ['p1', 'p2'], 'p1');
+      const cp = g.h.checkpoint();
+      assert.equal(cp.lobbyResets, reset);
+      assert.equal(seen.has(cp.opts.matchNonce), false);
+      seen.add(cp.opts.matchNonce);
+      collectViews(g, ['p1', 'p2'], views);
+      if (reset === 1) assert.equal(g.h.addPlayer({ id: 'p3', name: 'P3' }).ok, true);
+    }
+    startAfterReset(g, 'p1');
+    collectViews(g, ['p1', 'p2'], views);
+    const who = recipientOf(g, 1);
+    assert.ok(g.h.getSnapshot(who).you.bargain.offer);
+    assert.equal(g.h.getSnapshot(who === 'p1' ? 'p2' : 'p1').you.bargain.offer, null);
+    const visible = JSON.stringify(views);
+    assert.equal(/"matchNonce"|"recipientId"|"textId"|"privateLog"/.test(visible), false);
+    return { who, visible };
+  };
+  const first = run(1);
+  let second;
+  for (let nonce = 2; nonce <= 24; nonce += 1) {
+    second = run(nonce);
+    if (second.who !== first.who) break;
+  }
+  assert.notEqual(first.who, second.who);
+  assert.equal(first.visible, second.visible);
+});
+
+test('Demon lobby: reconnect before expiry and active or stopped round expiry never reset a campaign', () => {
+  const g = populatedPrep(false);
+  g.h.setConnected('p3', false);
+  g.h.setConnected('p3', true);
+  const before = g.h.checkpoint();
+  assert.equal(g.h.expireSeat('p3').expired, false);
+  assert.deepEqual(g.h.checkpoint(), before);
+  assert.equal(g.cmd('p2', 'start').phase, 'R1');
+  const active = g.h.checkpoint();
+  for (const id of ['p3', 'p1']) {
+    if (id === 'p1') assert.equal(g.cmd('p2', 'allStop').ok, true);
+    g.h.setConnected(id, false);
+    const res = g.h.expireSeat(id);
+    assert.equal(res.expired, true);
+    assert.equal(res.lobbyReset, undefined);
+    assert.equal(g.h.getPhase(), id === 'p1' ? 'STOPPED' : 'R1');
+    assert.equal(g.h.checkpoint().opts.matchNonce, active.opts.matchNonce);
+    assert.deepEqual(g.h.checkpoint().found, active.found);
+    assert.equal(g.h.getSnapshot('p2').you.professionId, 'karen');
+  }
+  assert.equal(g.cmd('p2', 'resume').ok, true);
+  assert.equal(g.h.getPhase(), 'R1');
+  assert.equal(g.h.getLog().some((e) => e.type === 'lobby-reset'), false);
+});

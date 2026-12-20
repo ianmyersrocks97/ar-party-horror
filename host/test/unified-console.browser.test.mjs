@@ -1,0 +1,177 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { DESKTOP_HTML } from '../dist/desktop-pages.js';
+import { createUnifiedLanServer } from '../dist/unified-haunt.js';
+
+const require = createRequire(import.meta.url);
+const choices = [
+  'minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf',
+  'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage',
+];
+const scenarios = {
+  guardian: ['H7-03.guardian-wakes', /web-cutting item/],
+  flood: ['H8-03.high-water', /Locate the high room/],
+  brute: ['H1-02.lay-them-to-rest', /ready the throwables/],
+  sage: ['H9-01.name-and-wards', /Ward requirements/],
+};
+const panelPath = fileURLToPath(new URL('../src/unified-panel.mjs', import.meta.url));
+const awaitOptions = { timeout: 5000 };
+
+async function waitText(locator, pattern) {
+  await locator.filter({ hasText: pattern }).waitFor({ state: 'visible' });
+}
+
+async function openSeat(page, name) {
+  return page.evaluate(async (playerName) => {
+    return new Promise((resolve, reject) => {
+      const socket = new WebSocket('ws://' + location.host + '/socket.io/?EIO=4&transport=websocket');
+      const timer = setTimeout(() => {
+        socket.close();
+        reject(new Error('Timed out joining the haunt'));
+      }, 5000);
+      const finish = (error) => {
+        clearTimeout(timer);
+        if (error) reject(error);
+        else resolve();
+      };
+      socket.addEventListener('error', () => finish(new Error('Haunt socket failed')));
+      socket.addEventListener('close', () => finish(new Error('Haunt socket closed')));
+      socket.addEventListener('message', ({ data }) => {
+        if (data.startsWith('0')) socket.send('40');
+        else if (data === '2') socket.send('3');
+        else if (data.startsWith('40')) {
+          socket.send('42' + JSON.stringify(['frame', JSON.stringify({ type: 'join', name: playerName })]));
+        } else if (data.startsWith('42')) {
+          const [event, payload] = JSON.parse(data.slice(2));
+          if (event !== 'frame') return;
+          const frame = JSON.parse(payload);
+          if (frame.type === 'joined') {
+            window.seatSecret = frame.secret;
+            finish();
+          }
+          if (frame.type === 'snapshot') window.seatSnapshot = frame;
+        }
+      });
+    });
+  }, name);
+}
+
+async function hostClick(page, selector) {
+  // Keep the generated secret out of locator arguments and failure output.
+  const value = await page.evaluate(() => window.seatSecret);
+  assert.equal(typeof value, 'string', 'joined host has a secret');
+  await page.locator('[data-unified-host-secret]').evaluate((input, secret) => {
+    input.value = secret;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }, value);
+  await page.locator(selector).click();
+}
+
+test('real Unified Haunt console on desktop and 390px Chromium', { timeout: 150000 }, async (t) => {
+  // Playwright is optional for the Node-only host. An explicitly configured browser must work.
+  const moduleName = process.env.HAUNT_PLAYWRIGHT_MODULE || 'playwright';
+  try {
+    require.resolve(moduleName);
+  } catch (e) {
+    if (process.env.HAUNT_PLAYWRIGHT_MODULE || e.code !== 'MODULE_NOT_FOUND') throw e;
+    return t.skip('Install Playwright and Chromium or set HAUNT_PLAYWRIGHT_MODULE for the browser suite');
+  }
+  const { chromium } = require(moduleName);
+  const executablePath = process.env.HAUNT_CHROMIUM_EXECUTABLE;
+  const browser = await chromium.launch({ executablePath, headless: true, timeout: 10000 });
+  t.after(() => browser.close());
+
+  for (const viewport of [{ width: 1366, height: 900 }, { width: 390, height: 844 }]) {
+    for (const [haunt, [scenarioId, prepText]] of Object.entries(scenarios)) {
+      await t.test(viewport.width + 'px ' + haunt, { timeout: 18000 }, async (subtest) => {
+        const server = createUnifiedLanServer({ port: 0 });
+        subtest.after(() => server.close());
+        const { port } = await server.whenReady;
+        const base = 'http://127.0.0.1:' + port;
+        const style = DESKTOP_HTML.match(/<style>([\s\S]*?)<\/style>/)[1];
+        const section = DESKTOP_HTML.match(/<div class="section" id="unifiedSection">[\s\S]*?<\/div>\s*<\/div>/)[0];
+        server.app.get('/assets/unified-panel.mjs', (_req, res) => res.type('js').sendFile(panelPath));
+        server.app.get('/console-fixture', (_req, res) => res.type('html').send(
+          '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">' +
+          '<style>' + style + '</style><div class="container">' + section + '</div>' +
+          '<script type="module">import { mountUnifiedPanel } from "/assets/unified-panel.mjs";' +
+          'const panel = mountUnifiedPanel(document.querySelector("#unifiedMount"), { getToken: () => window.controllerToken });' +
+          'window.addEventListener("pagehide", () => panel.dispose(), { once: true });</script>',
+        ));
+        server.app.get('/seat-fixture', (_req, res) => res.type('html').send('<!doctype html><title>Test seat</title>'));
+
+        const mobile = viewport.width === 390;
+        const context = await browser.newContext({ viewport, isMobile: mobile, hasTouch: mobile });
+        try {
+          const page = await context.newPage();
+          const guest = await context.newPage();
+          page.setDefaultTimeout(5000);
+          const errors = [];
+          page.on('pageerror', (error) => errors.push(error.name));
+          await page.addInitScript((token) => { window.controllerToken = token; }, server.unified.adminToken);
+          await page.goto(base + '/console-fixture', awaitOptions);
+          await guest.goto(base + '/seat-fixture', awaitOptions);
+          const summary = page.locator('[data-unified-summary]');
+          const menu = page.getByRole('combobox', { name: 'Select haunt' });
+          const message = page.locator('[data-unified-message]');
+          const telemetry = page.locator('[data-role="' + haunt + '-telemetry"]');
+          await waitText(summary, 'Phase: LOBBY');
+          assert.deepEqual(await menu.locator('option').evaluateAll((options) => options.map((option) => option.value)), choices);
+
+          await openSeat(page, 'Regression Host');
+          await openSeat(guest, 'Regression Guest');
+          await waitText(page.locator('[data-unified-players]'), 'Regression Guest');
+          await menu.selectOption(haunt);
+          await hostClick(page, '[data-unified-switch-haunt]');
+          await waitText(summary, 'Haunt: ' + haunt + ' (' + scenarioId + ')');
+
+          async function checkPhase(phase, stopped) {
+            await summary.getByText('Phase: ' + phase, { exact: true }).waitFor();
+            await guest.waitForFunction(({ phase, scenarioId }) => {
+              const view = window.seatSnapshot?.haunt;
+              return view?.phase === phase && window.seatSnapshot?.scenarioId === scenarioId;
+            }, { phase, scenarioId }, awaitOptions);
+            const response = await context.request.get(base + '/api/unified/status', {
+              headers: { Authorization: 'Bearer ' + server.unified.adminToken },
+              ...awaitOptions,
+            });
+            assert.equal(response.status(), 200);
+            const status = await response.json();
+            assert.equal(status.scenarioId, scenarioId);
+            assert.equal(status.phase, phase);
+            assert.equal(status.stopped, stopped);
+            assert.equal(status.players.length, 2);
+            assert.ok(status[haunt] && typeof status[haunt] === 'object', 'scenario public status exists');
+            assert.ok(!JSON.stringify(status).includes(server.unified.adminToken), 'status omits controller credential');
+            return status.stopGeneration;
+          }
+
+          await checkPhase('LOBBY', false);
+          await hostClick(page, '[data-role="btn-begin"]');
+          await checkPhase('PREP', false);
+          await waitText(telemetry, prepText);
+          await hostClick(page, '[data-role="btn-start"]');
+          const generation = await checkPhase('R1', false);
+          await waitText(telemetry, /Round time left:/);
+          await page.locator('[data-unified-all-stop]').click();
+          const stoppedGeneration = await checkPhase('STOPPED', true);
+          assert.ok(stoppedGeneration > generation);
+          await page.locator('[data-unified-banner]').filter({ hasText: /ALL.STOP/ }).waitFor();
+          await waitText(telemetry, /Play stopped/);
+          await hostClick(page, '[data-unified-resume]');
+          await waitText(message, /Resumed/);
+          await checkPhase('R1', false);
+          assert.equal(await page.locator('[data-unified-host-secret]').inputValue(), '');
+          assert.deepEqual(errors, []);
+
+          const contentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+          assert.ok(contentWidth <= viewport.width + 1, 'console width is ' + contentWidth + 'px');
+        } finally {
+          await context.close();
+        }
+      });
+    }
+  }
+});

@@ -149,6 +149,11 @@ const DEFAULT_HAUNT_GAME_TYPE = Object.freeze({
   // games on purpose: B0-B10 is a locked set and no unused key fits better.
   demon: 'red_light_green_light',
   troll: 'scavenger_hunt',
+  // Wave 13 reuses the solo-legal modes for webs, rising water, silence and fragment collection.
+  guardian: 'obstacle_trap',
+  flood: 'zombie_lava',
+  brute: 'hide_and_seek',
+  sage: 'scavenger_hunt',
 });
 
 // Modes with AI/solo fallback support when allowSoloFallback is explicitly enabled

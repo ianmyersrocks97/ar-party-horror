@@ -437,28 +437,28 @@ test('5. Distinct-voter dual-node enforcement: wrong order/nodes blocked, same p
   assert.equal(bSolo.ok, true);
   g.advance(1000);
   assert.equal(g.h.getSnapshot('p2').haunt.fairy.dualWardBanishMs, 0);
-  assert.equal(g.cmd('p2', 'finishFairyBanish').error.code, 'NEED_WARD_AND_BANISH');
+  assert.equal(g.cmd('p2', 'finishFairyBanish', { channelId: bSolo.channelId }).error.code, 'NEED_WARD_AND_BANISH');
 
   // Same player cannot hold both
   assert.equal(g.cmd('p2', 'beginFairyWard').error.code, 'ALREADY_CHANNELLING');
 
   // Start p1 ward -> overlap advances to 1000ms
-  assert.equal(g.cmd('p2', 'holdAck').ok, true);
+  assert.equal(g.cmd('p2', 'holdAck', { channelId: bSolo.channelId }).ok, true);
   const w1 = g.cmd('p1', 'beginFairyWard');
   assert.equal(w1.ok, true);
   g.advance(1000);
   assert.equal(g.h.getSnapshot('p1').haunt.fairy.dualWardBanishMs, 1000);
 
   // Finishing too early fails with HOLD_TOO_SHORT
-  assert.equal(g.cmd('p2', 'finishFairyBanish').error.code, 'HOLD_TOO_SHORT');
+  assert.equal(g.cmd('p2', 'finishFairyBanish', { channelId: bSolo.channelId }).error.code, 'HOLD_TOO_SHORT');
 
   // Dropping ward via cancel resets dualWardBanishMs to 0
-  assert.equal(g.cmd('p1', 'cancel').ok, true);
+  assert.equal(g.cmd('p1', 'cancel', { channelId: w1.channelId }).ok, true);
   assert.equal(g.h.getSnapshot('p1').haunt.fairy.dualWardBanishMs, 0);
   assert.equal(g.h.getSnapshot('p1').haunt.fairy.wardHolderId, null);
 
   // Re-establish ward, build 1000ms, then walk ward holder away -> resets dualWardBanishMs to 0
-  assert.equal(g.cmd('p2', 'holdAck').ok, true);
+  assert.equal(g.cmd('p2', 'holdAck', { channelId: bSolo.channelId }).ok, true);
   assert.equal(g.cmd('p1', 'beginFairyWard').ok, true);
   g.advance(1000);
   assert.equal(g.h.getSnapshot('p1').haunt.fairy.dualWardBanishMs, 1000);
@@ -467,7 +467,7 @@ test('5. Distinct-voter dual-node enforcement: wrong order/nodes blocked, same p
 
   // Walk back to spine, re-start both, hold 2000ms -> win!
   g.walkTo('p1', 'spine');
-  assert.equal(g.cmd('p2', 'holdAck').ok, true);
+  assert.equal(g.cmd('p2', 'holdAck', { channelId: bSolo.channelId }).ok, true);
   const w2 = g.cmd('p1', 'beginFairyWard');
   assert.equal(w2.ok, true);
   g.advance(1000);
@@ -528,6 +528,202 @@ test('6. Solo fallback win via voteChangeling(glamour-decoy) at corner-a -> spea
   assert.equal(fin.outcome, 'FAIRY_QUEEN_BANISHED');
   assert.equal(fin.soloMode, true);
   assert.equal(g.h.getPhase(), 'COMPLETE');
+});
+
+// A hold has its own 1.5 s heartbeat deadline. The separate 2 s clock measures uninterrupted overlap.
+function openRitual(solo = false) {
+  const players = solo ? ['p1'] : ['p1', 'p2'];
+  const g = fastForwardToR3({ players });
+  parkQueenAt(g.h, 'corner-a');
+  if (solo) g.walkTo('p1', 'corner-a');
+  const targetId = solo ? F.DECOY_TARGET_ID : findSecretChangeling(g.h, players);
+  assert.equal(g.cmd('p1', 'voteChangeling', { targetId }).ok, true);
+  g.walkTo('p1', 'spine');
+  assert.equal(g.cmd('p1', 'speakTrueName').ok, true);
+  g.walkTo(solo ? 'p1' : 'p2', 'mouth');
+  return g;
+}
+
+const overlap = (g) => g.h.getSnapshot('p1').haunt.fairy.dualWardBanishMs;
+const currentHold = (g, id) => g.h.getSnapshot(id).you.hold;
+function startHolds(g, solo = false) {
+  const channels = {};
+  if (!solo) channels.p1 = g.cmd('p1', 'beginFairyWard').channelId;
+  channels[solo ? 'p1' : 'p2'] = g.cmd(solo ? 'p1' : 'p2', 'beginFairyBanish').channelId;
+  for (const [id, channelId] of Object.entries(channels)) {
+    assert.ok(channelId);
+    assert.equal(currentHold(g, id).id, channelId);
+  }
+  return channels;
+}
+
+function heartbeat(g, channels) {
+  for (const [id, channelId] of Object.entries(channels)) {
+    const res = g.cmd(id, 'holdAck', { channelId });
+    assert.equal(res.ok, true, JSON.stringify(res));
+    assert.equal(res.leaseExpiresAt, g.h.getNow() + 1500);
+  }
+}
+
+for (const [id, begin] of [['p1', 'beginFairyWard'], ['p2', 'beginFairyBanish']]) {
+  test(`Fairy lease: standalone ${begin} needs a matching heartbeat, even at the last millisecond`, () => {
+    const g = openRitual();
+    const start = g.cmd(id, begin);
+    assert.equal(start.leaseExpiresAt, g.h.getNow() + 1500);
+    g.advance(1499);
+    assert.equal(g.cmd(id, begin).error.code, 'ALREADY_CHANNELLING');
+    const ack = { channelId: start.channelId, commandId: 'first-ack' };
+    assert.equal(g.cmd(id, 'holdAck', ack).leaseExpiresAt, g.h.getNow() + 1500);
+    g.advance(1499);
+    const before = currentHold(g, id);
+    assert.equal(g.cmd(id, 'holdAck', ack).replayed, true);
+    assert.deepEqual(currentHold(g, id), before);
+    assert.equal(overlap(g), 0);
+    g.advance(1);
+    assert.equal(g.cmd(id, 'holdAck', { channelId: start.channelId }).error.code, 'NO_ACTIVE_HOLD');
+    assert.equal(currentHold(g, id), null);
+  });
+}
+
+for (const solo of [false, true]) {
+  const owner = solo ? 'p1' : 'p2';
+  const mode = solo ? 'solo' : 'paired';
+
+  test(`Fairy lease: ${mode} no-ack run expires at 1500 ms and cannot finish at 2000 ms`, () => {
+    const g = openRitual(solo);
+    const channels = startHolds(g, solo);
+    g.advance(1499);
+    assert.equal(overlap(g), 1499);
+    // A dispatch crossing the deadline must sweep both seats, even without an intervening tick.
+    g.setNow(g.getNow() + 1);
+    assert.equal(g.cmd(owner, 'holdAck', { channelId: channels[owner] }).error.code, 'NO_ACTIVE_HOLD');
+    for (const id of Object.keys(channels)) assert.equal(currentHold(g, id), null);
+    assert.equal(overlap(g), 0);
+    g.advance(500);
+    assert.equal(g.cmd(owner, 'finishFairyBanish', { channelId: channels[owner] }).error.code, 'NO_ACTIVE_HOLD');
+    assert.equal(g.h.getPhase(), 'R3');
+  });
+
+  test(`Fairy lease: ${mode} phone cadence wins at exactly 2000 ms with the observed channel only`, () => {
+    const g = openRitual(solo);
+    const channels = startHolds(g, solo);
+    const channelId = channels[owner];
+    for (let step = 1; step <= 4; step++) {
+      g.advance(400);
+      heartbeat(g, channels);
+      assert.equal(overlap(g), step * 400);
+    }
+    g.advance(399);
+    assert.equal(g.cmd(owner, 'finishFairyBanish', { channelId }).error.code, 'HOLD_TOO_SHORT');
+    g.advance(1);
+    const before = currentHold(g, owner);
+    for (const wrong of [{}, { id: channelId }, { holdId: channelId }, { channelId: '' },
+      { channelId: null }, { channelId: solo ? 'obsolete' : channels.p1 }]) {
+      for (const type of ['holdAck', 'finishFairyBanish', 'cancel']) {
+        assert.equal(g.cmd(owner, type, wrong).error.code, 'STALE_CHANNEL');
+      }
+    }
+    assert.equal(g.cmd(owner, 'finishBanish', { channelId }).error.code, 'UNKNOWN_COMMAND');
+    assert.deepEqual(currentHold(g, owner), before);
+    assert.equal(overlap(g), 2000);
+    const won = g.cmd(owner, 'finishFairyBanish', { channelId });
+    assert.equal(won.outcome, F.BANISHED_OUTCOME);
+    assert.equal(won.dualWardBanishMs, 2000);
+    assert.equal(g.h.getPhase(), 'COMPLETE');
+  });
+}
+
+for (const stale of ['p1', 'p2']) {
+  test(`Fairy lease: ${stale} expires exactly at the finish boundary, despite the other seat's fresh heartbeat`, () => {
+    const g = openRitual();
+    const ids = startHolds(g);
+    const other = stale === 'p1' ? 'p2' : 'p1';
+    g.advance(500);
+    heartbeat(g, { [stale]: ids[stale] });
+    g.advance(500);
+    heartbeat(g, { [other]: ids[other] });
+    g.advance(999);
+    assert.equal(overlap(g), 1999);
+    g.setNow(g.getNow() + 1);
+    const res = g.cmd('p2', 'finishFairyBanish', { channelId: ids.p2 });
+    assert.equal(res.error.code, stale === 'p1' ? 'NEED_WARD_AND_BANISH' : 'NO_ACTIVE_HOLD');
+    assert.equal(overlap(g), 0);
+    assert.equal(currentHold(g, stale), null);
+    assert.equal(currentHold(g, other).id, ids[other]);
+    assert.equal(g.h.getPhase(), 'R3');
+  });
+}
+
+test('Fairy lease: expired Ward cannot lend overlap to its replacement or renew via a delayed heartbeat', () => {
+  const g = openRitual();
+  const ids = startHolds(g);
+  g.advance(1000);
+  heartbeat(g, { p2: ids.p2 });
+  g.advance(501);
+  assert.equal(overlap(g), 0);
+  const next = g.cmd('p1', 'beginFairyWard');
+  assert.notEqual(next.channelId, ids.p1);
+  g.advance(499);
+  assert.equal(g.cmd('p1', 'holdAck', { channelId: ids.p1 }).error.code, 'STALE_CHANNEL');
+  assert.equal(currentHold(g, 'p1').leaseExpiresAt, next.leaseExpiresAt);
+  assert.equal(g.cmd('p2', 'finishFairyBanish', { channelId: ids.p2 }).error.code, 'HOLD_TOO_SHORT');
+  assert.equal(overlap(g), 499);
+  heartbeat(g, { p1: next.channelId, p2: ids.p2 });
+  g.advance(1000);
+  heartbeat(g, { p1: next.channelId, p2: ids.p2 });
+  g.advance(501);
+  assert.equal(g.cmd('p2', 'finishFairyBanish', { channelId: ids.p2 }).outcome, F.BANISHED_OUTCOME);
+});
+
+test('Fairy lease: ALL-STOP clears both channels and stale commands cannot spend a fresh overlap', () => {
+  const g = openRitual();
+  const old = startHolds(g);
+  g.advance(1000);
+  heartbeat(g, old);
+  const stopGeneration = g.h.getStopGeneration();
+  assert.equal(g.cmd('p2', 'allStop').ok, true);
+  g.advance(10000);
+  assert.equal(g.cmd('p1', 'resume').ok, true);
+  assert.equal(overlap(g), 0);
+  const ids = startHolds(g);
+  g.advance(1000);
+  heartbeat(g, ids);
+  g.advance(1000);
+  for (const type of ['holdAck', 'finishFairyBanish']) {
+    assert.equal(g.cmd('p2', type, { channelId: old.p2, stopGeneration }).error.code, 'STALE_GENERATION');
+    assert.equal(g.cmd('p2', type, { channelId: old.p2 }).error.code, 'STALE_CHANNEL');
+  }
+  assert.equal(overlap(g), 2000);
+  assert.equal(g.cmd('p2', 'finishFairyBanish', { channelId: ids.p2 }).outcome, F.BANISHED_OUTCOME);
+});
+
+test('Fairy lease: restored stale or malformed holds cannot renew or spend overlap on the same tick', () => {
+  const g = openRitual();
+  const ids = startHolds(g);
+  g.advance(1000);
+  heartbeat(g, ids);
+  g.advance(1000);
+  const ready = g.h.checkpoint();
+  for (const id of ['p1', 'p2']) {
+    for (const patch of [
+      { leaseExpiresAt: ready.vt },
+      { leaseExpiresAt: ready.vt - 1 },
+      { stopGeneration: ready.stopGeneration - 1 },
+      { holdAcknowledgedAt: ready.vt + 1 },
+      { kind: 'ritual-alias' },
+      // The old starting lease was 3500 ms even without an acknowledged heartbeat.
+      { holdAcknowledgedAt: ready.vt - 2000, leaseExpiresAt: ready.vt + 1500 },
+    ]) {
+      const saved = JSON.parse(JSON.stringify(ready));
+      Object.assign(saved.holds.find((h) => h.playerId === id), patch);
+      g.h.restore(JSON.stringify(saved));
+      assert.equal(currentHold(g, id), null);
+      assert.equal(overlap(g), 0);
+      assert.equal(g.cmd(id, 'holdAck', { channelId: ids[id] }).error.code, 'NO_ACTIVE_HOLD');
+      assert.equal(g.cmd('p2', 'finishFairyBanish', { channelId: ids.p2 }).ok, false);
+      assert.equal(g.h.getPhase(), 'R3');
+    }
+  }
 });
 
 // --------------------------------------------------------------------------- 7
@@ -694,12 +890,17 @@ test('11. Safety A2: host disconnect pause freezes play clock, dualWardBanishMs,
   assert.equal(g.h.isHostPaused(), true);
   assert.equal(g.h.getSnapshot('p2').haunt.hostPaused, true);
   assert.equal(g.cmd('p2', 'move', { toNodeId: 'spine' }).error.code, 'HOST_PAUSED');
+  assert.equal(g.cmd('p2', 'holdAck', { channelId: b.channelId }).error.code, 'HOST_PAUSED');
+  assert.equal(g.cmd('p2', 'finishFairyBanish', { channelId: b.channelId }).error.code, 'HOST_PAUSED');
+  g.h.restore(JSON.stringify(g.h.checkpoint()));
 
   // Advance 10 full seconds while paused -> vt, dualWardBanishMs, and leases do NOT move/expire!
   g.advance(10000);
   assert.equal(g.h.getNow(), vtBeforePause);
   assert.equal(g.h.getSnapshot('p2').haunt.fairy.dualWardBanishMs, 1000);
   assert.equal(g.h.getSnapshot('p2').haunt.holds.length, 2);
+  assert.equal(currentHold(g, 'p1').leaseExpiresAt, vtBeforePause + 500);
+  assert.equal(currentHold(g, 'p2').leaseExpiresAt, vtBeforePause + 500);
 
   // Host reconnects -> resumes cleanly, ack holds, advance 1000ms -> win!
   assert.equal(g.h.setConnected('p1', true, g.getNow()).ok, true);
@@ -931,8 +1132,9 @@ test('15. expireSeat: returns carried items, promotes host, and reassigns unexpo
   const b = g.cmd(newChangeling, 'beginFairyBanish');
   assert.equal(w.ok, true);
   assert.equal(b.ok, true);
-  // Initial hold lease (BANISH_DURATION_MS + HOLD_LEASE_MS) survives full 2s without holdAck!
-  g.advance(2000);
+  g.advance(1000);
+  heartbeat(g, { [voter]: w.channelId, [newChangeling]: b.channelId });
+  g.advance(1000);
   const fin = g.cmd(newChangeling, 'finishFairyBanish', { channelId: b.channelId });
   assert.equal(fin.ok, true);
   assert.equal(g.h.getPhase(), 'COMPLETE');
@@ -957,7 +1159,9 @@ test('15. expireSeat: returns carried items, promotes host, and reassigns unexpo
   g2.walkTo(survivor2, 'mouth');
   const b2 = g2.cmd(survivor2, 'beginFairyBanish');
   assert.equal(b2.ok, true);
-  g2.advance(2000);
+  g2.advance(1000);
+  heartbeat(g2, { [survivor2]: b2.channelId });
+  g2.advance(1000);
   assert.equal(g2.cmd(survivor2, 'finishFairyBanish', { channelId: b2.channelId }).ok, true);
   assert.equal(g2.h.getPhase(), 'COMPLETE');
 

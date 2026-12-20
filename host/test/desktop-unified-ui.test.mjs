@@ -1322,7 +1322,7 @@ test('3-haunt LOBBY switcher to Queen H3-01, Queen telemetry progression, 2D SVG
   assert.ok(hauntSelect && switchBtn && svg && legend);
 
   // Fallback availableHaunts includes all 10 haunts; Queen telemetry & seals hidden in Minotaur mode.
-  assert.deepEqual(hauntSelect.children.map((o) => o.value), ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll']);
+  assert.deepEqual(hauntSelect.children.map((o) => o.value), ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage']);
   assert.equal(container.findByAttr('data-role', 'queen-telemetry'), null);
   assert.equal(svg.findAllByAttr('data-role', 'seal-marker').length, 0);
   assert.equal(playersBox.findAllByAttr('data-role', 'webbed-badge').length, 0);
@@ -1611,7 +1611,7 @@ test('4-haunt LOBBY switcher to Talos H10-01, Talos telemetry progression, 2D SV
   assert.ok(hauntSelect && switchBtn && svg && legend);
 
   // Fallback availableHaunts includes all 10 haunts; Talos telemetry & markers hidden in Minotaur mode.
-  assert.deepEqual(hauntSelect.children.map((o) => o.value), ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll']);
+  assert.deepEqual(hauntSelect.children.map((o) => o.value), ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage']);
   assert.equal(container.findByAttr('data-role', 'talos-telemetry'), null);
   assert.equal(svg.findAllByAttr('data-role', 'defuse-marker').length, 0);
   assert.equal(svg.findAllByAttr('data-role', 'ankle-marker').length, 0);
@@ -2490,11 +2490,11 @@ test('8-haunt LOBBY switcher to Humming Clown H0-03, Clown telemetry, "C" glyph,
   // Verify default 10-haunt fallback options and labels
   assert.deepEqual(
     hauntSelect.children.map((o) => o.value),
-    ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll'],
+    ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage'],
   );
   assert.deepEqual(
     hauntSelect.children.map((o) => o.textContent),
-    ['Minotaur', 'Dracula', 'Queen', 'Talos', 'Golem', 'Drowned', 'Clown', 'Werewolf', 'Cerberus', 'Fairy Queen', 'Demon Lord', 'Jotunn Troll'],
+    ['Minotaur', 'Dracula', 'Queen', 'Talos', 'Golem', 'Drowned', 'Clown', 'Werewolf', 'Cerberus', 'Fairy Queen', 'Demon Lord', 'Jotunn Troll', 'Guardian Wakes', 'The Flood', 'Hulking Brute', 'Speak the Name'],
   );
   assert.equal(container.findByAttr('data-role', 'clown-telemetry'), null);
 
@@ -3020,11 +3020,11 @@ test('10-haunt LOBBY switcher to Cerberus H5-03, Cerberus telemetry, "H" glyph, 
   // Verify default 10-haunt fallback options and labels
   assert.deepEqual(
     hauntSelect.children.map((o) => o.value),
-    ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll'],
+    ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage'],
   );
   assert.deepEqual(
     hauntSelect.children.map((o) => o.textContent),
-    ['Minotaur', 'Dracula', 'Queen', 'Talos', 'Golem', 'Drowned', 'Clown', 'Werewolf', 'Cerberus', 'Fairy Queen', 'Demon Lord', 'Jotunn Troll'],
+    ['Minotaur', 'Dracula', 'Queen', 'Talos', 'Golem', 'Drowned', 'Clown', 'Werewolf', 'Cerberus', 'Fairy Queen', 'Demon Lord', 'Jotunn Troll', 'Guardian Wakes', 'The Flood', 'Hulking Brute', 'Speak the Name'],
   );
   assert.equal(container.findByAttr('data-role', 'cerberus-telemetry'), null);
 
@@ -3502,7 +3502,7 @@ const W12_PKG = {
     { nodeId: 'tribute-door', position: [3.2, 0, -1.8], enterRadiusMeters: 0.75, forbidden: false },
   ],
 };
-const W12_ALL_HAUNTS = ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll'];
+const CONSOLE_HAUNTS = ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage'];
 const W12_NUMERIC_ATTRS = new Set(['x', 'y', 'cx', 'cy', 'r', 'x1', 'y1', 'x2', 'y2', 'width', 'height']);
 
 function w12Players() {
@@ -3522,7 +3522,7 @@ function w12Harness(extraByHaunt) {
     frameId: 'room-rh-yup-meters',
     mapRevision: 2,
     hauntType: 'minotaur',
-    // Intentionally omit availableHaunts: the Console v10 fallback must list all 12 haunts.
+    // Intentionally omit availableHaunts: the Console fallback must list all 16 haunts.
     scenarioId: 'minotaur',
     phase: 'LOBBY',
     round: null,
@@ -3542,8 +3542,16 @@ function w12Harness(extraByHaunt) {
     creatures: [],
     attacks: [],
   };
+  let delayedStatus;
   const fetchImpl = async (url, init = {}) => {
-    if (url === '/api/unified/status') return fakeRes(200, JSON.parse(JSON.stringify(currentStatus)));
+    if (url === '/api/unified/status') {
+      const response = fakeRes(200, JSON.parse(JSON.stringify(currentStatus)));
+      if (!delayedStatus) return response;
+      const wait = delayedStatus;
+      delayedStatus = null;
+      await wait;
+      return response;
+    }
     if (url === '/api/rooms/w12-room-a/package') return fakeRes(200, W12_PKG, { ETag: '"rev-2-w12"' });
     if (url === '/api/unified/switch-haunt') {
       const parsedBody = init.body ? JSON.parse(init.body) : null;
@@ -3555,7 +3563,12 @@ function w12Harness(extraByHaunt) {
     return fakeRes(404, { error: 'not found' });
   };
   const panel = mountUnifiedPanel(container, { getToken: () => 'ctrl-tok-w12', fetchImpl, pollMs: 60000, doc });
-  return { panel, container, currentStatus, switchRequests };
+  function delayNextStatus() {
+    let release;
+    delayedStatus = new Promise((resolve) => { release = resolve; });
+    return release;
+  }
+  return { panel, container, currentStatus, switchRequests, delayNextStatus };
 }
 
 function w12AssertSvgFinite(svg) {
@@ -3567,7 +3580,7 @@ function w12AssertSvgFinite(svg) {
   }
 }
 
-test('Console v10: 12-haunt LOBBY switcher to Demon Lord H5-01, "L" glyph, demon circle/banish/loophole SVG rings, caller progress, Reaper mark, noise-ping counter, "solo: hard" notice, strict bargain privacy, non-Talos classification, hidden tributes & XSS safety', async () => {
+test('Console: LOBBY switcher to Demon Lord H5-01, "L" glyph, demon circle/banish/loophole SVG rings, caller progress, Reaper mark, noise-ping counter, "solo: hard" notice, strict bargain privacy, non-Talos classification, hidden tributes & XSS safety', async () => {
   // Static privacy: the public console must never reference the Demon private offer, the director view, or the engine nonce.
   const panelSrc = readFileSync(panelPath, 'utf8');
   assert.ok(
@@ -3618,9 +3631,9 @@ test('Console v10: 12-haunt LOBBY switcher to Demon Lord H5-01, "L" glyph, demon
   const svg = container.findByAttr('data-role', 'unified-map-svg');
   const legend = container.findByAttr('data-role', 'unified-map-legend');
 
-  // 12-haunt fallback switcher
-  assert.deepEqual(hauntSelect.children.map((o) => o.value), W12_ALL_HAUNTS);
-  assert.deepEqual(hauntSelect.children.map((o) => o.textContent).slice(-2), ['Demon Lord', 'Jotunn Troll']);
+  // Full fallback switcher
+  assert.deepEqual(hauntSelect.children.map((o) => o.value), CONSOLE_HAUNTS);
+  assert.deepEqual(hauntSelect.children.map((o) => o.textContent).slice(10, 12), ['Demon Lord', 'Jotunn Troll']);
   assert.equal(container.findByAttr('data-role', 'demon-telemetry'), null);
 
   hauntSelect.value = 'demon';
@@ -3835,7 +3848,7 @@ test('Console v10: Jotunn Troll H9-03 telemetry, "J" glyph, 5-circuit pips, solv
   const svg = container.findByAttr('data-role', 'unified-map-svg');
   const legend = container.findByAttr('data-role', 'unified-map-legend');
 
-  assert.deepEqual(hauntSelect.children.map((o) => o.value), W12_ALL_HAUNTS);
+  assert.deepEqual(hauntSelect.children.map((o) => o.value), CONSOLE_HAUNTS);
   hauntSelect.value = 'troll';
   secret.value = 'troll-host-secret';
   await switchBtn.onclick();
@@ -3964,4 +3977,184 @@ test('Console v10: Jotunn Troll H9-03 telemetry, "J" glyph, 5-circuit pips, solv
   w12AssertSvgFinite(svg);
 
   panel.dispose();
+});
+
+test('Console v11 switches among four Wave 13 haunts and shows the shared objectives by phase', async (t) => {
+  const guardian = {
+    scenarioId: 'H7-03.guardian-wakes',
+    webs: [{ nodeId: 'hall-fork', state: 'cut' }, { nodeId: 'corner-b', state: 'intact' }],
+    boss: { present: true, nodeId: 'tribute-door', invulnerable: true },
+  };
+  const flood = {
+    scenarioId: 'H8-03.high-water',
+    flood: { highRoom: 'loft', watchman: 'p1' },
+  };
+  const brute = {
+    scenarioId: 'H1-02.lay-them-to-rest',
+    barricade: { hp: 20, maxHp: 50, repair: { progressMs: 4000, durationMs: 10000 } },
+    brute: { present: true, nodeId: 'tribute-door', windup: { kind: 'brute-board', hitInMs: 500 } },
+  };
+  const sage = {
+    scenarioId: 'H9-01.name-and-wards',
+    placements: { required: ['tribute-door'], placed: [] },
+    name: { progress: 1 },
+    wards: { door: { state: 'placed' }, mirror: { state: 'held' } },
+  };
+  const { panel, container, currentStatus, switchRequests, delayNextStatus } = w12Harness({
+    guardian: { scenarioId: guardian.scenarioId, guardian },
+    flood: { scenarioId: flood.scenarioId, flood },
+    brute: { scenarioId: brute.scenarioId, brute },
+    sage: { scenarioId: sage.scenarioId, sage },
+    minotaur: { scenarioId: 'minotaur', recentEvents: [] },
+  });
+  t.after(() => panel.dispose());
+  await panel.refresh();
+  const select = container.findByAttr('data-role', 'haunt-select');
+  const switchBtn = container.findByAttr('data-role', 'btn-switch-haunt');
+  const secret = container.findByDataset('unifiedHostSecret');
+  const summary = container.findByDataset('unifiedSummary');
+  const telemetry = (type) => container.findByAttr('data-role', type + '-telemetry');
+  assert.deepEqual(select.children.map((option) => option.value), CONSOLE_HAUNTS);
+  assert.deepEqual(select.children.slice(-4).map((option) => option.textContent), [
+    'Guardian Wakes', 'The Flood', 'Hulking Brute', 'Speak the Name',
+  ]);
+
+  async function phase(phaseName) {
+    currentStatus.phase = phaseName;
+    await panel.refresh();
+  }
+
+  async function switchTo(type, scenarioId) {
+    await phase('LOBBY');
+    select.value = type;
+    secret.value = 'private-host-switch-key';
+    await switchBtn.onclick();
+    const request = switchRequests.at(-1);
+    assert.equal(request.method, 'POST');
+    assert.deepEqual(request.body, { hauntType: type });
+    assert.equal(request.headers['X-Haunt-Host-Secret'], 'private-host-switch-key');
+    assert.equal(secret.value, '');
+    assert.equal(select.value, type);
+    assert.ok(summary.allText().includes('Haunt: ' + type + (scenarioId ? ' (' + scenarioId + ')' : '')));
+    for (const inactive of ['guardian', 'flood', 'brute', 'sage'].filter((id) => id !== type)) {
+      assert.equal(telemetry(inactive), null);
+    }
+  }
+
+  await switchTo('guardian', guardian.scenarioId);
+  assert.match(telemetry('guardian').allText(), /assemble the party/i);
+  await phase('R1');
+  assert.match(telemetry('guardian').allText(), /Web cut at hall-fork.*Cut the web at corner-b/s);
+  await phase('R2');
+  assert.match(telemetry('guardian').allText(), /tribute-door \(invulnerable\)/);
+  assert.equal(switchBtn.disabled, true);
+  currentStatus.guardian.nameSpoken = true;
+  currentStatus.guardian.boss = { present: true, fallen: true, suppressionRemainingMs: 8200, strikerId: 'p1', recoveries: 1 };
+  currentStatus.guardian.wipe = { active: true, nodeId: 'mouth', progressMs: 1000, durationMs: 3000 };
+  await phase('R3');
+  assert.match(telemetry('guardian').allText(), /Recoveries: 1 \/ 3.*NAME SPOKEN.*Guardian fallen.*Striker: p1.*Wipe at mouth: 1s \/ 3s/s);
+  assert.equal(telemetry('talos'), null);
+  currentStatus.guardian.boss.outcome = 'GUARDIAN_UNMADE';
+  await phase('COMPLETE');
+  assert.match(telemetry('guardian').allText(), /Guardian unmade/);
+
+  await switchTo('flood', flood.scenarioId);
+  await phase('PREP');
+  assert.match(telemetry('flood').allText(), /high room at loft/);
+  await phase('R2');
+  assert.match(telemetry('flood').allText(), /Watchman: p1.*rehearsal rise/s);
+  await phase('R3');
+  assert.match(telemetry('flood').allText(), /Sealing opens after the first rise/);
+  Object.assign(currentStatus.flood.flood, {
+    sealOpen: true, risesResolved: 2, risesTotal: 9, deadlineRemainingMs: 90000,
+    floodedNodes: [{ nodeId: 'hall' }], sealHp: 40, sealMaxHp: 50,
+    arrivals: { inside: 1, living: 2, required: 2 }, repair: { remainingMs: 1000 },
+  });
+  await panel.refresh();
+  assert.match(telemetry('flood').allText(), /Flooded: hall.*Flood time left: 90s.*Rises resolved: 2 \/ 9.*1 \/ 2 living.*Seal: 40 \/ 50 HP.*Seal repair: 1s/s);
+  assert.equal(telemetry('drowned'), null);
+
+  await switchTo('brute', brute.scenarioId);
+  await phase('R2');
+  assert.match(telemetry('brute').allText(), /Barricade: 20 \/ 50.*Repair at spine: 4s \/ 10s.*Swing at the barricade.*manual repair/s);
+  Object.assign(currentStatus.brute.brute, {
+    failedFalls: 2, windup: null, fall: { strikerId: 'p2', remainingMs: 7000, wipe: { progressMs: 2000, durationMs: 3000 } },
+  });
+  currentStatus.brute.tags = [{ victimId: 'p1' }];
+  await phase('R3');
+  assert.match(telemetry('brute').allText(), /Active Chain Tags: 1.*Failed falls: 2 \/ 3.*Window: 7s.*Wipe at mouth: 2s \/ 3s/s);
+  currentStatus.brute.barricade.broken = true;
+  await panel.refresh();
+  assert.match(telemetry('brute').allText(), /Restore the barricade to open the wipe/);
+
+  await switchTo('sage', sage.scenarioId);
+  await phase('R2');
+  assert.match(telemetry('sage').allText(), /Place a ward at tribute-door.*Practice name: 1 \/ 3/s);
+  Object.assign(currentStatus.sage, {
+    name: { complete: true },
+    banish: { holderId: 'p1', creditMs: 1000, durationMs: 2000, paused: true },
+    tier: 2, dreadRadius: 2, impCount: 5, stoned: ['p3'],
+  });
+  await phase('R3');
+  assert.match(telemetry('sage').allText(), /Name ritual: complete.*Turned to stone: 1.*Tier 2.*Ward placed at tribute-door.*Ward held at spine.*Banish paused.*1s \/ 2s/s);
+  currentStatus.sage.banish.paused = false;
+  await panel.refresh();
+  assert.match(telemetry('sage').allText(), /Banish at mouth: 1s \/ 2s/);
+  assert.equal(telemetry('dracula'), null);
+
+  await phase('LOBBY');
+  const release = delayNextStatus();
+  const oldRefresh = panel.refresh();
+  await switchTo('minotaur');
+  release();
+  await oldRefresh;
+  assert.match(summary.allText(), /Haunt: minotaur/);
+  assert.equal(telemetry('sage'), null, 'a late Sage poll cannot restore stale telemetry after the switch');
+  assert.equal(telemetry('drowned'), null, 'stale Flood data cannot activate Drowned telemetry');
+});
+
+test('Console v11 only renders shared status and allowlisted log labels', async (t) => {
+  const { panel, container, currentStatus } = w12Harness({});
+  t.after(() => panel.dispose());
+  const markup = '<img src=x onerror=alert(1)>';
+  const secrets = ['HIDDEN-WARN', 'HIDDEN-ANSWER', 'HIDDEN-NONCE', 'HIDDEN-METER', 'HIDDEN-HINT', 'HIDDEN-LOG', 'HIDDEN-SPOKEN'];
+  Object.assign(currentStatus, {
+    hauntType: 'sage', phase: 'R3',
+    boss: { hp: 50 },
+    wards: { door: { state: 'placed' } },
+    director: { name: { answer: secrets[1] }, matchNonce: secrets[2] },
+    you: { warning: { target: secrets[0] }, fragment: { text: secrets[1] }, hint: secrets[4] },
+    haunt: {
+      scenarioId: 'H9-01.name-and-wards',
+      name: { progress: 2, revealed: [secrets[6]] },
+      wards: { door: { nodeId: markup, state: 'placed' } },
+      recentEvents: [
+        { type: 'name-complete', phase: secrets[4], nested: { fragments: secrets }, nonce: secrets[2] },
+        { type: 'RISE_WARNING', target: secrets[0] },
+        secrets[5],
+      ],
+    },
+  });
+  currentStatus.players[0].hp = secrets[3];
+  await panel.refresh();
+  const events = container.findByDataset('unifiedEvents');
+  assert.equal(events.allText(), 'Name ritual completed');
+  assert.match(container.allText(), /Name ritual: 2 \/ 3/);
+  assert.ok(container.allText().includes(markup), 'public node labels are rendered as literal text');
+  assert.ok(!container.allDescendants().some((element) => element.tagName === 'IMG'));
+  for (const value of secrets) assert.ok(!container.allText().includes(value), value);
+
+  Object.assign(currentStatus, {
+    hauntType: 'flood',
+    haunt: {
+      scenarioId: 'H8-03.high-water',
+      flood: { highRoom: 'mouth', risesResolved: 1, risesTotal: 9, warning: { target: secrets[0] } },
+      recentEvents: [{ type: 'rise', surge: 'hall', nextWarning: { target: secrets[0] } }],
+    },
+  });
+  await panel.refresh();
+  assert.match(container.allText(), /Rises resolved: 1 \/ 9/);
+  assert.equal(events.allText(), 'Water rose');
+  assert.equal(container.findByAttr('data-role', 'sage-telemetry'), null);
+  for (const value of secrets) assert.ok(!container.allText().includes(value), value);
 });

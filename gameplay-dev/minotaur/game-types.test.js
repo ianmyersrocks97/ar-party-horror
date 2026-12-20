@@ -60,6 +60,10 @@ test('exports all 11 locked GAME_TYPES and DEFAULT_HAUNT_GAME_TYPE', () => {
     fairy: 'mafia',
     demon: 'red_light_green_light',
     troll: 'scavenger_hunt',
+    guardian: 'obstacle_trap',
+    flood: 'zombie_lava',
+    brute: 'hide_and_seek',
+    sage: 'scavenger_hunt',
   });
   assert.equal(DEFAULT_HAUNT_GAME_TYPE.clown, 'tag');
   assert.equal(DEFAULT_HAUNT_GAME_TYPE.werewolf, 'sardines');
@@ -67,6 +71,16 @@ test('exports all 11 locked GAME_TYPES and DEFAULT_HAUNT_GAME_TYPE', () => {
   assert.equal(DEFAULT_HAUNT_GAME_TYPE.fairy, 'mafia');
   assert.equal(DEFAULT_HAUNT_GAME_TYPE.demon, 'red_light_green_light');
   assert.equal(DEFAULT_HAUNT_GAME_TYPE.troll, 'scavenger_hunt');
+});
+
+test('Wave 13 defaults work for solo and full parties without fallback or auto-walk', () => {
+  for (const hauntType of ['guardian', 'flood', 'brute', 'sage']) {
+    for (const playerCount of [1, 2, 8]) {
+      const resolved = resolveGameType({ hauntType, playerCount, allowSoloFallback: false });
+      assert.equal(resolved.gameTypeId, DEFAULT_HAUNT_GAME_TYPE[hauntType]);
+      assert.equal(resolved.walked, false);
+    }
+  }
 });
 
 test('game-types.js is pure: zero Date.now and zero Math.random', () => {

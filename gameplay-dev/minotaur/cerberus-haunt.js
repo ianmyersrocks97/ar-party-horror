@@ -585,6 +585,8 @@ function createCerberusHaunt(options = {}) {
   }
 
   // ------------------------------------------------------------ holds / revives / attacks
+  const isChannelling = (pid) => S.holds.has(pid) || S.revives.some((r) => r.reviverId === pid);
+
   function cancelHold(pid, reason) {
     const ch = S.holds.get(pid);
     if (!ch) return false;
@@ -631,14 +633,31 @@ function createCerberusHaunt(options = {}) {
     if (reason) log('channels-cancelled', { reason });
   }
 
-  function expireHolds() {
-    for (const [pid, ch] of Array.from(S.holds.entries())) {
-      if (ch.stopGeneration !== S.stopGeneration) {
-        cancelHold(pid, 'stop-generation');
-      } else if (S.vt >= ch.leaseExpiresAt) {
-        cancelHold(pid, 'lease-expired');
-      }
+  // Check at confirmation as well as on clock steps. An acknowledgement can
+  // arrive at the saved instant of a restored hold, with no intervening tick.
+  function checkLease(pid, ch) {
+    if (ch.stopGeneration !== S.stopGeneration) {
+      cancelHold(pid, 'stop-generation');
+      return fail('STALE_GENERATION', 'hold belongs to an older stop generation');
     }
+    if (S.vt >= ch.leaseExpiresAt) {
+      cancelHold(pid, 'lease-expired');
+      return fail('NO_ACTIVE_HOLD', 'the ritual hold expired');
+    }
+    return null;
+  }
+
+  function expireHolds() {
+    for (const [pid, ch] of S.holds) checkLease(pid, ch);
+  }
+
+  function checkChannel(pid, ch, cmd) {
+    if (!ch) return fail('NO_ACTIVE_HOLD', 'no active hold to acknowledge');
+    const expired = checkLease(pid, ch);
+    if (expired) return expired;
+    if (typeof cmd.channelId !== 'string' || !cmd.channelId.trim()) return fail('INVALID_COMMAND', 'channelId required');
+    if (cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'confirmation belongs to another hold');
+    return null;
   }
 
   function validateChannels() {
@@ -1232,7 +1251,7 @@ function createCerberusHaunt(options = {}) {
     if (S.boss.tributesDelivered >= TRIBUTES_REQUIRED) {
       return fail('TRIBUTES_COMPLETE', 'all 3 tributes are already delivered; gather at tribute-door for Gate Pass');
     }
-    if (S.holds.has(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold');
+    if (isChannelling(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold or revive');
     for (const h of S.holds.values()) {
       if (h.kind === 'cerberus-tribute') return fail('TRIBUTE_IN_PROGRESS', 'another player is already delivering a tribute');
     }
@@ -1261,7 +1280,7 @@ function createCerberusHaunt(options = {}) {
       directorWitness: witness.directorWitness,
       startedAt: S.vt,
       completeAt,
-      leaseExpiresAt: completeAt + HOLD_LEASE_MS,
+      leaseExpiresAt: S.vt + HOLD_LEASE_MS,
       holdAcknowledgedAt: S.vt,
       stopGeneration: S.stopGeneration,
     };
@@ -1356,7 +1375,7 @@ function createCerberusHaunt(options = {}) {
     if (S.boss.tributesDelivered < TRIBUTES_REQUIRED) {
       return fail('TRIBUTES_INCOMPLETE', `deliver ${TRIBUTES_REQUIRED} witnessed tributes at ${TRIBUTE_NODE} first`);
     }
-    if (S.holds.has(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold');
+    if (isChannelling(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold or revive');
     for (const h of S.holds.values()) {
       if (h.kind === 'cerberus-gate') return fail('GATE_PASS_IN_PROGRESS', 'another player is already opening the gate');
     }
@@ -1378,7 +1397,7 @@ function createCerberusHaunt(options = {}) {
       nodeId: GATE_NODE,
       startedAt: S.vt,
       completeAt,
-      leaseExpiresAt: completeAt + HOLD_LEASE_MS,
+      leaseExpiresAt: S.vt + HOLD_LEASE_MS,
       holdAcknowledgedAt: S.vt,
       stopGeneration: S.stopGeneration,
     };
@@ -1442,7 +1461,7 @@ function createCerberusHaunt(options = {}) {
     const p = player(pid);
     if (phase() !== 'R3') return fail('WRONG_PHASE', 'Mirror Banish is performed in R3');
     if (isBossDone()) return fail('ALREADY_COMPLETED', 'Cerberus finale is already complete');
-    if (S.holds.has(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold');
+    if (isChannelling(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold or revive');
     for (const h of S.holds.values()) {
       if (h.kind === 'cerberus-mirror') return fail('BANISH_IN_PROGRESS', 'another player is already banishing Cerberus');
     }
@@ -1470,7 +1489,7 @@ function createCerberusHaunt(options = {}) {
       nodeId: MIRROR_NODE,
       startedAt: S.vt,
       completeAt,
-      leaseExpiresAt: completeAt + HOLD_LEASE_MS,
+      leaseExpiresAt: S.vt + HOLD_LEASE_MS,
       holdAcknowledgedAt: S.vt,
       stopGeneration: S.stopGeneration,
     };
@@ -1694,7 +1713,7 @@ function createCerberusHaunt(options = {}) {
         if (ph !== 'R3') return fail('WRONG_PHASE', 'tributes are delivered in R3');
         const ch = S.holds.get(pid);
         if (!ch || ch.kind !== 'cerberus-tribute') return fail('NO_ACTIVE_HOLD', 'no active tribute hold');
-        if (cmd.channelId !== undefined && cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'confirmation belongs to another hold');
+        const invalid = checkChannel(pid, ch, cmd); if (invalid) return invalid;
         if (S.vt < ch.completeAt) return fail('HOLD_TOO_SHORT', '2 seconds of continuous tribute hold required');
         return completeTributeHold(pid, ch, cmd.commandId);
       }
@@ -1707,7 +1726,7 @@ function createCerberusHaunt(options = {}) {
         if (ph !== 'R3') return fail('WRONG_PHASE', 'Gate Pass is performed in R3');
         const ch = S.holds.get(pid);
         if (!ch || ch.kind !== 'cerberus-gate') return fail('NO_ACTIVE_HOLD', 'no active gate pass hold');
-        if (cmd.channelId !== undefined && cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'confirmation belongs to another hold');
+        const invalid = checkChannel(pid, ch, cmd); if (invalid) return invalid;
         if (S.vt < ch.completeAt) return fail('HOLD_TOO_SHORT', '2 seconds of continuous gate pass hold required');
         return completeGatePassHold(pid, ch, cmd.commandId);
       }
@@ -1720,21 +1739,16 @@ function createCerberusHaunt(options = {}) {
         if (ph !== 'R3') return fail('WRONG_PHASE', 'Mirror Banish is performed in R3');
         const ch = S.holds.get(pid);
         if (!ch || ch.kind !== 'cerberus-mirror') return fail('NO_ACTIVE_HOLD', 'no active mirror banish hold');
-        if (cmd.channelId !== undefined && cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'confirmation belongs to another hold');
+        const invalid = checkChannel(pid, ch, cmd); if (invalid) return invalid;
         if (S.vt < ch.completeAt) return fail('HOLD_TOO_SHORT', '2 seconds of continuous mirror banish hold required');
         return completeMirrorBanishHold(pid, ch, cmd.commandId);
       }
       case 'holdAck': {
         const d = needUp(); if (d) return d;
         const ch = S.holds.get(pid);
-        if (!ch) return fail('NO_ACTIVE_HOLD', 'no active hold to acknowledge');
-        if (cmd.channelId !== undefined && cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'heartbeat belongs to another hold');
-        if (ch.stopGeneration !== S.stopGeneration) {
-          cancelHold(pid, 'stop-generation');
-          return fail('STALE_GENERATION', 'hold belongs to an older stop generation');
-        }
+        const invalid = checkChannel(pid, ch, cmd); if (invalid) return invalid;
         ch.holdAcknowledgedAt = S.vt;
-        ch.leaseExpiresAt = Math.max(ch.leaseExpiresAt, S.vt + HOLD_LEASE_MS);
+        ch.leaseExpiresAt = S.vt + HOLD_LEASE_MS;
         return ok({ acked: true, channelId: ch.id, kind: ch.kind, leaseExpiresAt: ch.leaseExpiresAt });
       }
       case 'cancel': {
@@ -1866,6 +1880,7 @@ function createCerberusHaunt(options = {}) {
         if (!target || !target.downed) return fail('NOT_DOWNED', 'target is not down');
         if (p.nodeId !== target.nodeId) return fail('WRONG_NODE', 'reach the downed player first');
         if (S.revives.some((r) => r.targetId === target.id)) return fail('ALREADY_REVIVING', 'already being revived');
+        if (isChannelling(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold or revive');
         S.revives.push({ reviverId: pid, targetId: target.id, startedAt: S.vt, completeAt: S.vt + REVIVE_MS });
         log('revive-started', { reviverId: pid, targetId: target.id, completeAt: S.vt + REVIVE_MS });
         return ok({ completeAt: S.vt + REVIVE_MS });
@@ -1888,6 +1903,11 @@ function createCerberusHaunt(options = {}) {
     if (bad) return bad;
     const key = `${pid}:${cmd.commandId}`;
     if (S.seen.has(key)) {
+      // A retransmission must neither renew the lease nor report an expired heartbeat as live.
+      if (cmd.type === 'holdAck') {
+        const invalid = checkChannel(pid, S.holds.get(pid), cmd);
+        if (invalid) return invalid;
+      }
       return Object.assign({}, clone(S.seen.get(key)), { replayed: true });
     }
     const result = runCommand(pid, cmd);
@@ -2278,6 +2298,13 @@ function createCerberusHaunt(options = {}) {
       completedAt: null,
     }, c.boss || {});
     S.holds = new Map((c.holds || []).map((h) => [h.playerId, h]));
+    // Older checkpoints granted time through completeAt + 1500 even with no
+    // heartbeat. Keep any earlier deadline and cap it at the last actual pulse.
+    for (const ch of S.holds.values()) {
+      const ack = ch.holdAcknowledgedAt;
+      ch.leaseExpiresAt = Number.isFinite(ack) && ack >= ch.startedAt && ack <= S.vt && Number.isFinite(ch.leaseExpiresAt)
+        ? Math.min(ch.leaseExpiresAt, ack + HOLD_LEASE_MS) : S.vt;
+    }
     S.holdN = c.holdN || 0;
     S.revives = c.revives || [];
     S.breatherElapsed = c.breatherElapsed || 0;

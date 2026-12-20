@@ -353,14 +353,16 @@ function createFairyHaunt(options = {}) {
     return isRitualOpen();
   }
 
-  function isValidRitualHolder(ch, expectedNode) {
+  function isValidRitualHolder(ch) {
     if (!ch) return false;
+    const expectedNode = ch.kind === 'fairy-ward' ? WARD_NODE : ch.kind === 'fairy-banish' ? BANISH_NODE : null;
+    if (!expectedNode) return false;
     const p = player(ch.playerId);
     return Boolean(
       p && p.connected && !p.downed && p.trackingState === 'tracking' &&
       !S.boss.removedVoters.has(p.id) &&
       p.nodeId === expectedNode && ch.nodeId === expectedNode &&
-      ch.stopGeneration === S.stopGeneration,
+      ch.stopGeneration === S.stopGeneration && S.vt < ch.leaseExpiresAt,
     );
   }
 
@@ -374,13 +376,12 @@ function createFairyHaunt(options = {}) {
     let active = false;
     if (isRitualOpen()) {
       if (S.boss.soloMode) {
-        active = Boolean(banishHold && isValidRitualHolder(banishHold, BANISH_NODE));
+        active = isValidRitualHolder(banishHold);
       } else {
         active = Boolean(
           wardHold && banishHold &&
           wardHold.playerId !== banishHold.playerId &&
-          isValidRitualHolder(wardHold, WARD_NODE) &&
-          isValidRitualHolder(banishHold, BANISH_NODE),
+          isValidRitualHolder(wardHold) && isValidRitualHolder(banishHold),
         );
       }
     }
@@ -579,6 +580,11 @@ function createFairyHaunt(options = {}) {
     if (reason) log('channels-cancelled', { reason });
   }
 
+  // A late packet from a prior attempt must never act on the replacement channel.
+  function matchesChannel(ch, cmd) {
+    return typeof cmd.channelId === 'string' && cmd.channelId.length > 0 && cmd.channelId === ch.id;
+  }
+
   function expireHolds() {
     for (const [pid, ch] of Array.from(S.holds.entries())) {
       if (ch.stopGeneration !== S.stopGeneration) {
@@ -589,21 +595,15 @@ function createFairyHaunt(options = {}) {
     }
   }
 
-  function validateChannels() {
-    for (const [pid, ch] of Array.from(S.holds.entries())) {
-      const p = player(pid);
-      const isRitual = ch.kind === 'fairy-ward' || ch.kind === 'fairy-banish';
-      const validPhase = isRitual && phase() === 'R3';
-      const validWindow = isRitual ? isRitualOpen() : true;
-      const expectedNode = ch.kind === 'fairy-ward' ? WARD_NODE : BANISH_NODE;
-      const valid = !!(
-        p && p.connected && !p.downed && p.trackingState === 'tracking' &&
-        !S.boss.removedVoters.has(pid) &&
-        validPhase && validWindow && !isBossDone() &&
-        p.nodeId === expectedNode && ch.nodeId === expectedNode
-      );
-      if (!valid) cancelHold(pid, !validWindow ? 'window-expired' : 'invalidated');
+  function validateRitualHolds() {
+    for (const [pid, ch] of S.holds) {
+      if (!isRitualOpen()) cancelHold(pid, 'window-expired');
+      else if (phase() !== 'R3' || !isValidRitualHolder(ch)) cancelHold(pid, 'invalidated');
     }
+  }
+
+  function validateChannels() {
+    validateRitualHolds();
     S.revives = S.revives.filter((r) => {
       const a = player(r.reviverId);
       const b = player(r.targetId);
@@ -1499,7 +1499,7 @@ function createFairyHaunt(options = {}) {
           nodeId: WARD_NODE,
           startedAt: S.vt,
           completeAt: S.vt + BANISH_DURATION_MS,
-          leaseExpiresAt: S.vt + BANISH_DURATION_MS + HOLD_LEASE_MS,
+          leaseExpiresAt: S.vt + HOLD_LEASE_MS,
           holdAcknowledgedAt: S.vt,
           stopGeneration: S.stopGeneration,
         };
@@ -1550,7 +1550,7 @@ function createFairyHaunt(options = {}) {
           nodeId: BANISH_NODE,
           startedAt: S.vt,
           completeAt: S.vt + BANISH_DURATION_MS,
-          leaseExpiresAt: S.vt + BANISH_DURATION_MS + HOLD_LEASE_MS,
+          leaseExpiresAt: S.vt + HOLD_LEASE_MS,
           holdAcknowledgedAt: S.vt,
           stopGeneration: S.stopGeneration,
         };
@@ -1587,7 +1587,7 @@ function createFairyHaunt(options = {}) {
         if (S.boss.removedVoters.has(pid)) return fail('VOTER_REMOVED', 'you were removed from the voting circle');
         const ch = S.holds.get(pid);
         if (!ch || ch.kind !== 'fairy-banish') return fail('NO_ACTIVE_HOLD', 'no active fairy-banish hold');
-        if (cmd.channelId !== undefined && cmd.channelId !== ch.id) {
+        if (!matchesChannel(ch, cmd)) {
           return fail('STALE_CHANNEL', 'confirmation belongs to another hold');
         }
         if (!S.boss.changelingExposed) return fail('CHANGELING_NOT_EXPOSED', 'expose the changeling first');
@@ -1643,15 +1643,19 @@ function createFairyHaunt(options = {}) {
         const d = needUp(); if (d) return d;
         const ch = S.holds.get(pid);
         if (!ch) return fail('NO_ACTIVE_HOLD', 'no active hold to acknowledge');
-        if (cmd.channelId !== undefined && cmd.channelId !== ch.id) {
+        if (!matchesChannel(ch, cmd)) {
           return fail('STALE_CHANNEL', 'heartbeat belongs to another hold');
         }
         if (ch.stopGeneration !== S.stopGeneration) {
           cancelHold(pid, 'stop-generation');
           return fail('STALE_GENERATION', 'hold belongs to an older stop generation');
         }
+        if (!isRitualOpen() || !isValidRitualHolder(ch)) {
+          cancelHold(pid, 'invalidated');
+          return fail('NO_ACTIVE_HOLD', 'the ritual hold is no longer active');
+        }
         ch.holdAcknowledgedAt = S.vt;
-        ch.leaseExpiresAt = Math.max(ch.leaseExpiresAt, S.vt + HOLD_LEASE_MS);
+        ch.leaseExpiresAt = S.vt + HOLD_LEASE_MS;
         return ok({
           acked: true,
           channelId: ch.id,
@@ -1663,7 +1667,7 @@ function createFairyHaunt(options = {}) {
       case 'cancel': {
         const ch = S.holds.get(pid);
         if (!ch) return ok({ cancelled: false, alreadyStopped: S.stopped });
-        if (cmd.channelId !== undefined && cmd.channelId !== ch.id) {
+        if (!matchesChannel(ch, cmd)) {
           return fail('STALE_CHANNEL', 'cancel belongs to another hold');
         }
         cancelHold(pid, 'cancel');
@@ -2298,6 +2302,18 @@ function createFairyHaunt(options = {}) {
     S.log = c.log || [];
     S.savedBrain = c.savedBrain || null;
     S.cur = brainLib.restoreBrain(c.brain, { graph: S.graph, positions: S.positions });
+    // Older saves gave both roles the entire ritual duration on top of the initial lease.
+    // Clamp to the last real signal and sweep now, before a same-tick finish or ack can spend stale overlap.
+    for (const ch of S.holds.values()) {
+      const signal = ch.holdAcknowledgedAt ?? ch.startedAt;
+      const valid = Number.isFinite(ch.startedAt) && Number.isFinite(signal) && signal >= ch.startedAt && signal <= S.vt;
+      ch.leaseExpiresAt = valid && Number.isFinite(ch.leaseExpiresAt) ? Math.min(ch.leaseExpiresAt, signal + HOLD_LEASE_MS) : S.vt;
+    }
+    expireHolds();
+    if (!S.hostPaused) {
+      validateRitualHolds();
+      if (isRitualOpen() && !getWardBanishHolds().active) S.boss.dualWardBanishMs = 0;
+    }
     return api;
   }
 

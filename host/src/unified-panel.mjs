@@ -19,6 +19,10 @@ const DEFAULT_AVAILABLE_HAUNTS = [
   'fairy',
   'demon',
   'troll',
+  'guardian',
+  'flood',
+  'brute',
+  'sage',
 ];
 const HAUNT_LABELS = {
   minotaur: 'Minotaur',
@@ -33,6 +37,10 @@ const HAUNT_LABELS = {
   fairy: 'Fairy Queen',
   demon: 'Demon Lord',
   troll: 'Jotunn Troll',
+  guardian: 'Guardian Wakes',
+  flood: 'The Flood',
+  brute: 'Hulking Brute',
+  sage: 'Speak the Name',
 };
 const DEFAULT_GAME_TYPES = [
   { index: 0, id: 'hide_and_seek', name: 'Hide and Seek / Prop Hunt', minPlayers: 1 },
@@ -115,13 +123,246 @@ function resolveHauntType(s) {
   return 'minotaur';
 }
 
+const WAVE13_SCENARIOS = new Map([
+  ['guardian', 'H7-03.guardian-wakes'],
+  ['flood', 'H8-03.high-water'],
+  ['brute', 'H1-02.lay-them-to-rest'],
+  ['sage', 'H9-01.name-and-wards'],
+]);
+
+const WAVE13_OUTCOMES = new Map([
+  ['GUARDIAN_UNMADE', 'Guardian unmade'],
+  ['GUARDIAN_RECOVERED_X3', 'Guardian recovered three times'],
+  ['FLOOD_HIGH_ROOM_SEALED', 'High room sealed and party gathered'],
+  ['FLOOD_TIME_UP', 'Flood deadline expired'],
+  ['BRUTE_LAID_TO_REST', 'Brute laid to rest'],
+  ['BRUTE_RECOVERED_X3', 'Brute recovered three times'],
+  ['SAGE_BANISHED', 'Sage banished'],
+  ['SAGE_ALL_TRANSFORMED', 'All survivors turned to stone'],
+  ['ROUND_TIME_UP', 'Round deadline expired'],
+  ['PARTY_WIPED', 'Party wiped out'],
+  ['INSUFFICIENT_ROSTER', 'Too few players remain'],
+]);
+
+const WAVE13_EVENTS = new Map([
+  ['round-started', 'Round started'],
+  ['round-cleared', 'Round cleared'],
+  ['wave-started', 'New wave started'],
+  ['complete', 'Haunt complete'],
+  ['failed', 'Haunt failed'],
+  ['web-cut', 'Web cut'],
+  ['name-spoken', 'Guardian name spoken'],
+  ['guardian-fell', 'Guardian fallen'],
+  ['guardian-unmade', 'Guardian unmade'],
+  ['watchman-announced', 'Watchman assigned'],
+  ['rise', 'Water rose'],
+  ['seal-restored', 'Seal restored'],
+  ['barricade-broken', 'Barricade broken'],
+  ['barricade-repaired', 'Barricade repaired'],
+  ['wipe-started', 'Wipe started'],
+  ['brute-laid-to-rest', 'Brute laid to rest'],
+  ['name-complete', 'Name ritual completed'],
+  ['FRAGMENT_OUT_OF_ORDER', 'Naming order reset'],
+  ['WARD_PREPLACED', 'Ward placed'],
+  ['SAGE_CAST', 'Transformation announced'],
+  ['SAGE_BANISHED', 'Sage banished'],
+]);
+
+function isWave13Status(s) {
+  return WAVE13_SCENARIOS.has(resolveHauntType(s));
+}
+
+function wave13View(s) {
+  const type = resolveHauntType(s);
+  const grouped = s[type];
+  const scenario = WAVE13_SCENARIOS.get(type);
+  if (s.haunt?.scenarioId === scenario) return { ...s, ...s.haunt };
+  return grouped && typeof grouped === 'object' && (!grouped.scenarioId || grouped.scenarioId === scenario)
+    ? { ...s, ...grouped }
+    : s;
+}
+
+function describeWave13(s) {
+  const type = resolveHauntType(s);
+  const view = wave13View(s);
+  const lines = [];
+  const count = (n) => Math.max(0, finiteOr(n, 0));
+  const time = (ms) => fmtSeconds(count(ms)) + 's';
+  const progress = (label, ms, duration) => label + ': ' + time(ms) + ' / ' + time(duration);
+  const node = (id, fallback) => typeof id === 'string' && id ? id : fallback;
+  const publicPlayer = (id) => typeof id === 'string' && s.players.some((p) => p?.id === id) ? id : '';
+  const deadline = view.roundRemainingMs ?? view.roundDeadlineInMs ?? view.round?.remainingMs;
+
+  if (view.soloHard === true) lines.push('Solo: hard');
+  if (s.stopped || s.phase === 'STOPPED') return [...lines, 'Play stopped. Wait for the host to resume.'];
+  if (s.hostPaused) return [...lines, 'Play paused. Wait for the host to reconnect.'];
+  if (s.phase === 'LOBBY') return [...lines, 'Assemble the party, then begin the haunt.'];
+  if (s.phase === 'PREP') {
+    const prep = {
+      guardian: 'Gather at hall. A web-cutting item is available there.',
+      flood: 'Locate the high room at ' + node((view.flood ?? view).highRoom, 'the marked refuge') + '.',
+      brute: 'Gather at hall and ready the throwables.',
+      sage: 'Gather at hall. Ward requirements depend on party size.',
+    };
+    return [...lines, prep[type], 'Start the round when everyone is ready.'];
+  }
+  if (s.phase === 'BREATHER_1' || s.phase === 'BREATHER_2') {
+    return [...lines, 'Regroup at hall for the next round.'];
+  }
+  if (s.phase === 'COMPLETE' || s.phase === 'FAILED') {
+    const outcome = view.outcome ?? view.boss?.outcome ?? view.brute?.outcome ?? view.sage?.outcome;
+    return [...lines, WAVE13_OUTCOMES.get(outcome) ?? (s.phase === 'COMPLETE' ? 'Haunt complete' : 'Haunt failed')];
+  }
+  if (!['R1', 'R2', 'R3'].includes(s.phase)) return lines;
+
+  const finale = s.phase === 'R3';
+  if (Number.isFinite(deadline)) lines.push('Round time left: ' + time(deadline));
+  if (Number.isFinite(view.wave?.index) && Number.isFinite(view.wave?.total)) {
+    lines.push('Wave ' + count(view.wave.index) + ' / ' + count(view.wave.total));
+  }
+  if (Array.isArray(view.enemies)) {
+    lines.push('Enemies standing: ' + view.enemies.filter((enemy) => enemy?.alive === true).length);
+  }
+  if (type === 'guardian') {
+    const boss = view.boss;
+    const wipe = view.wipe;
+    if (Array.isArray(view.webs)) {
+      for (const web of view.webs) {
+        if (web?.state === 'cut') lines.push('Web cut at ' + node(web.nodeId, 'the marked passage'));
+        if (web?.state === 'intact') {
+          lines.push((web.reserved === true ? 'Web cut in progress at ' : 'Cut the web at ') + node(web.nodeId, 'the marked passage'));
+        }
+      }
+    }
+    if (boss?.present === true) {
+      lines.push('Guardian at ' + node(boss.nodeId, 'the marked position') + (boss.invulnerable === true ? ' (invulnerable)' : ''));
+      if (boss.tell?.code === 'STONE_GRIND') lines.push('Stone Grind in ' + time(boss.tell.hitInMs));
+      if (boss.tell?.code === 'GUARDIAN_STEP') lines.push('Guardian steps in ' + time(boss.tell.hitInMs));
+    }
+    if (finale) {
+      lines.push('Recoveries: ' + count(boss?.recoveries) + ' / ' + count(boss?.maxRecoveries ?? 3));
+      if (view.nameSpoken === true) lines.push('NAME SPOKEN');
+      if (boss?.fallen === true) {
+        lines.push('Guardian fallen. Window: ' + time(boss.suppressionRemainingMs));
+        if (publicPlayer(boss.strikerId)) lines.push('Striker: ' + boss.strikerId);
+        lines.push(wipe?.active === true
+          ? progress('Wipe at ' + node(wipe.nodeId, 'mouth'), wipe.progressMs, wipe.durationMs)
+          : 'Hold the wipe at ' + node(wipe?.nodeId, 'mouth') + '.');
+      } else if (view.nameSpoken === true) {
+        lines.push('Strike the Guardian to bring it down.');
+      } else {
+        lines.push('After cutting all webs, speak the name at spine.');
+      }
+    } else {
+      lines.push('Clear the enemies and cut the active web to advance.');
+    }
+  } else if (type === 'flood') {
+    const water = view.flood ?? view;
+    const flooded = Array.isArray(water.floodedNodes)
+      ? water.floodedNodes.map((entry) => typeof entry === 'string' ? entry : entry?.nodeId).filter((id) => typeof id === 'string' && id)
+      : [];
+    if (flooded.length) lines.push('Flooded: ' + flooded.join(', '));
+    if (s.phase !== 'R1' && publicPlayer(water.watchman)) lines.push('Watchman: ' + water.watchman);
+    if (s.phase === 'R1') lines.push('Clear the swarm.');
+    if (s.phase === 'R2') lines.push('Clear both waves and get through the rehearsal rise.');
+    if (finale) {
+      lines.push('Gather all living players at ' + node(water.highRoom, 'the high room') + '.');
+      if (Number.isFinite(water.deadlineRemainingMs)) lines.push('Flood time left: ' + time(water.deadlineRemainingMs));
+      lines.push('Rises resolved: ' + count(water.risesResolved) + ' / ' + count(water.risesTotal));
+      if (water.arrivals) {
+        lines.push('High room: ' + count(water.arrivals.inside) + ' / ' + count(water.arrivals.living) +
+          ' living players inside (minimum ' + count(water.arrivals.required) + ')');
+      }
+      lines.push('Seal: ' + count(water.sealHp) + ' / ' + count(water.sealMaxHp ?? 50) + ' HP');
+      if (water.repair) {
+        lines.push('Seal repair: ' + time(water.repair.remainingMs) + ' left on the hold');
+      } else if (water.sealOpen !== true) {
+        lines.push('Sealing opens after the first rise.');
+      } else if (water.sealHp < (water.sealMaxHp ?? 50)) {
+        lines.push(water.sealHp > 0 ? 'Repair the seal as needed.' : 'Hold to restore the seal.');
+      }
+    }
+  } else if (type === 'brute') {
+    const brute = view.brute ?? view;
+    const board = view.barricade;
+    if (s.phase === 'R1') lines.push('Clear the shamblers.');
+    if (board && s.phase !== 'R1') {
+      lines.push('Barricade: ' + count(board.hp) + ' / ' + count(board.maxHp) + ' HP' + (board.broken === true ? ' (broken)' : ''));
+      if (board.repair) lines.push(progress('Repair at spine', board.repair.progressMs, board.repair.durationMs));
+      else if (board.hp < board.maxHp) lines.push('Repair the boards from spine.');
+    }
+    if (Array.isArray(view.tags) && view.tags.length > 0) lines.push('Active Chain Tags: ' + view.tags.length);
+    if (brute.present === true) {
+      lines.push('Brute at ' + node(brute.nodeId, 'the marked position') + (brute.invulnerable === true ? ' (invulnerable)' : ''));
+      if (brute.windup?.kind === 'brute-board') lines.push('Swing at the barricade in ' + time(brute.windup.hitInMs));
+      if (brute.windup?.kind === 'brute-hero') {
+        const target = publicPlayer(brute.windup.targetId);
+        lines.push((target ? 'Swing at ' + target : 'Swing at a hero') + ' in ' + time(brute.windup.hitInMs));
+      }
+    }
+    if (s.phase === 'R2') {
+      lines.push(board?.repairedThisRound === true ? 'Manual repair complete. Clear both waves.' : 'Clear both waves and complete one manual repair.');
+    }
+    if (finale) {
+      lines.push('Failed falls: ' + count(brute.failedFalls) + ' / ' + count(brute.maxFalls ?? 3));
+      if (brute.fall) {
+        lines.push('Brute fallen. Window: ' + time(brute.fall.remainingMs));
+        if (publicPlayer(brute.fall.strikerId)) lines.push('Striker: ' + brute.fall.strikerId);
+        const wipe = brute.fall.wipe;
+        if (board?.broken === true) lines.push('Restore the barricade to open the wipe.');
+        else lines.push(wipe ? progress('Wipe at mouth', wipe.progressMs, wipe.durationMs) : 'Hold the wipe at mouth while the boards stand.');
+      } else {
+        lines.push('Bring down the Brute and keep the barricade standing for the wipe.');
+      }
+    }
+  } else if (type === 'sage') {
+    if (s.phase === 'R1') lines.push('Clear the imps and wait for the tutorial cast to resolve.');
+    if (s.phase === 'R2') {
+      lines.push('Clear both waves and rescue anyone turned to stone.');
+      const required = view.placements?.required;
+      const placed = view.placements?.placed;
+      if (Array.isArray(required) && Array.isArray(placed)) {
+        for (const id of required) {
+          if (typeof id === 'string') lines.push((placed.includes(id) ? 'Ward placed at ' : 'Place a ward at ') + id);
+        }
+      }
+    }
+    if (s.phase !== 'R1') {
+      const label = s.phase === 'R2' ? 'Practice name' : 'Name ritual';
+      lines.push(label + ': ' + (view.name?.complete === true ? 'complete' : Math.min(3, count(view.name?.progress)) + ' / 3'));
+      if (view.name?.cooldownRemainingMs > 0) lines.push('Naming retry in ' + time(view.name.cooldownRemainingMs));
+    }
+    if (view.cast) lines.push('Transformation resolves in ' + time(view.cast.resolveInMs));
+    if (Array.isArray(view.stoned) && view.stoned.length > 0) lines.push('Turned to stone: ' + view.stoned.length + '. Rescue at the same node.');
+    if (finale) {
+      lines.push('Tier ' + count(view.tier) + ' ? Dread radius ' + count(view.dreadRadius) + ' hops ? Imps ' + count(view.impCount));
+      const wards = [view.wards?.door, view.wards?.mirror];
+      for (const [index, ward] of wards.entries()) {
+        const where = node(ward?.nodeId, index === 0 ? 'tribute-door' : 'spine');
+        const state = ward?.state;
+        lines.push(state === 'placed' ? 'Ward placed at ' + where : state === 'held' ? 'Ward held at ' + where : 'Hold the ward at ' + where + '.');
+      }
+      const banish = view.banish;
+      if (banish?.holderId) {
+        const label = banish.paused === true ? 'Banish paused. Restore both wards' : 'Banish at mouth';
+        lines.push(progress(label, banish.creditMs, banish.durationMs));
+      } else if (view.name?.complete === true) {
+        lines.push('With both wards active, hold Banish at mouth.');
+      } else {
+        lines.push('Complete the name ritual, then hold both wards and Banish.');
+      }
+    }
+  }
+  return lines;
+}
+
 function isDraculaStatus(s) {
-  if (!s || typeof s !== 'object') return false;
-  return resolveHauntType(s) === 'dracula' || Boolean(s.wards || s.mirror);
+  if (!s || typeof s !== 'object' || isWave13Status(s)) return false;
+  return resolveHauntType(s) === 'dracula' || Boolean(s.mirror || (s.wards && !s.wards.door && !s.wards.mirror));
 }
 
 function isQueenStatus(s) {
-  if (!s || typeof s !== 'object') return false;
+  if (!s || typeof s !== 'object' || isWave13Status(s)) return false;
   return resolveHauntType(s) === 'queen' || Boolean(s.seals);
 }
 
@@ -132,47 +373,49 @@ function toStringArray(arr) {
 }
 
 function isGolemStatus(s) {
-  if (!s || typeof s !== 'object') return false;
+  if (!s || typeof s !== 'object' || isWave13Status(s)) return false;
   return resolveHauntType(s) === 'golem' || Boolean(s.golem);
 }
 
 function isDrownedStatus(s) {
-  if (!s || typeof s !== 'object') return false;
-  return resolveHauntType(s) === 'drowned' || Boolean(s.flood);
+  if (!s || typeof s !== 'object' || isWave13Status(s)) return false;
+  return resolveHauntType(s) === 'drowned' || Boolean(
+    s.flood && s.flood.scenarioId !== WAVE13_SCENARIOS.get('flood') && !Object.hasOwn(s.flood, 'highRoom')
+  );
 }
 
 function isClownStatus(s) {
-  if (!s || typeof s !== 'object') return false;
+  if (!s || typeof s !== 'object' || isWave13Status(s)) return false;
   return resolveHauntType(s) === 'clown' || Boolean(s.clown);
 }
 
 function isWerewolfStatus(s) {
-  if (!s || typeof s !== 'object') return false;
+  if (!s || typeof s !== 'object' || isWave13Status(s)) return false;
   return resolveHauntType(s) === 'werewolf' || Boolean(s.werewolf);
 }
 
 function isCerberusStatus(s) {
-  if (!s || typeof s !== 'object') return false;
+  if (!s || typeof s !== 'object' || isWave13Status(s)) return false;
   return resolveHauntType(s) === 'cerberus' || Boolean(s.cerberus);
 }
 
 function isFairyStatus(s) {
-  if (!s || typeof s !== 'object') return false;
+  if (!s || typeof s !== 'object' || isWave13Status(s)) return false;
   return resolveHauntType(s) === 'fairy' || Boolean(s.fairy);
 }
 
 function isDemonStatus(s) {
-  if (!s || typeof s !== 'object') return false;
+  if (!s || typeof s !== 'object' || isWave13Status(s)) return false;
   return resolveHauntType(s) === 'demon' || Boolean(s.demon);
 }
 
 function isTrollStatus(s) {
-  if (!s || typeof s !== 'object') return false;
+  if (!s || typeof s !== 'object' || isWave13Status(s)) return false;
   return resolveHauntType(s) === 'troll' || Boolean(s.troll);
 }
 
 function isTalosStatus(s) {
-  if (!s || typeof s !== 'object') return false;
+  if (!s || typeof s !== 'object' || isWave13Status(s)) return false;
   if (
     isGolemStatus(s) ||
     isDrownedStatus(s) ||
@@ -185,7 +428,7 @@ function isTalosStatus(s) {
   ) {
     return false;
   }
-  return resolveHauntType(s) === 'talos' || Boolean(s.boss);
+  return resolveHauntType(s) === 'talos' || Boolean(s.boss && s.boss.species !== 'stone-guardian');
 }
 
 function describeGolem(golem) {
@@ -1018,6 +1261,7 @@ export function mountUnifiedPanel(
   let timer = null;
   let disposed = false;
   let refreshSeq = 0;
+  let switchRefreshFloor = 0;
   let lastRenderedSeq = 0;
   let lastHauntsKey = null;
   let prevActiveHaunt = null;
@@ -3174,13 +3418,16 @@ export function mountUnifiedPanel(
   }
 
   function renderEvents(s) {
-    const raw = s && Array.isArray(s.recentEvents) ? s.recentEvents : [];
-    if (raw.length === 0) {
+    const wave13 = isWave13Status(s);
+    const source = wave13 ? wave13View(s).recentEvents ?? s.recentEvents : s?.recentEvents;
+    const raw = Array.isArray(source) ? source : [];
+    const events = wave13 ? raw.map((event) => WAVE13_EVENTS.get(event?.type)).filter(Boolean) : raw;
+    if (events.length === 0) {
       eventsBox.replaceChildren(el('div', 'No recent events.', 'ub-event-empty'));
       return;
     }
-    const entries = raw.slice(-12).reverse();
-    eventsBox.replaceChildren(...entries.map((ev) => el('div', formatEventLine(ev), 'ub-event')));
+    const entries = events.slice(-12).reverse();
+    eventsBox.replaceChildren(...entries.map((ev) => el('div', wave13 ? ev : formatEventLine(ev), 'ub-event')));
   }
 
   function render(s) {
@@ -3199,7 +3446,9 @@ export function mountUnifiedPanel(
     );
     const roundText = s.round != null ? 'R' + s.round : '—';
     const hauntType = resolveHauntType(s);
-    const scenarioId = typeof s.scenarioId === 'string' && s.scenarioId.trim().length > 0 ? s.scenarioId.trim() : '';
+    const wave13 = isWave13Status(s);
+    const scenarioId = WAVE13_SCENARIOS.get(hauntType) ??
+      (typeof s.scenarioId === 'string' ? s.scenarioId.trim() : '');
     const hauntLine =
       scenarioId && scenarioId !== hauntType ? 'Haunt: ' + hauntType + ' (' + scenarioId + ')' : 'Haunt: ' + hauntType;
     const isDracula = isDraculaStatus(s);
@@ -3274,8 +3523,15 @@ export function mountUnifiedPanel(
       }
       summaryNodes.push(gtEl);
     }
+    if (wave13) {
+      const telemetry = el('div');
+      telemetry.setAttribute('data-role', hauntType + '-telemetry');
+      telemetry.style.cssText = 'overflow-wrap:anywhere;';
+      telemetry.replaceChildren(...describeWave13(s).map((line) => el('div', line)));
+      summaryNodes.push(telemetry);
+    }
     if (
-      s.tributes != null ||
+      !wave13 && (s.tributes != null ||
       (!isDracula &&
         !isQueen &&
         !isTalos &&
@@ -3287,7 +3543,7 @@ export function mountUnifiedPanel(
         !isFairy &&
         !isDemon &&
         !isTroll &&
-        s.tributes !== null)
+        s.tributes !== null))
     ) {
       summaryNodes.push(el('div', 'Tributes: ' + tributesText));
     }
@@ -3875,14 +4131,14 @@ export function mountUnifiedPanel(
     const seq = ++refreshSeq;
     try {
       const { data: s } = await call('GET', '/api/unified/status');
-      if (disposed || seq < lastRenderedSeq) return;
+      if (disposed || seq <= switchRefreshFloor || seq < lastRenderedSeq) return;
       lastRenderedSeq = seq;
       if (!Array.isArray(s.players)) s.players = [];
       render(s);
       if (msg.dataset.kind === 'poll') say('', 'info', 'poll');
       await syncMapPackage(s);
     } catch (e) {
-      if (disposed || seq < lastRenderedSeq) return;
+      if (disposed || seq <= switchRefreshFloor || seq < lastRenderedSeq) return;
       lastRenderedSeq = seq;
       // Never hide a latched ALL-STOP safety banner on poll failure.
       const staleSuffix = lastGoodAt != null ? ' (stale since ' + new Date(lastGoodAt).toISOString() + ')' : '';
@@ -4006,6 +4262,7 @@ export function mountUnifiedPanel(
         switchPayload,
         { 'X-Haunt-Host-Secret': hostSecret },
       );
+      switchRefreshFloor = refreshSeq;
       const nextHaunt = (r && typeof r.hauntType === 'string' && r.hauntType) || hauntType;
       const scen =
         r && typeof r.scenarioId === 'string' && r.scenarioId && r.scenarioId !== nextHaunt
@@ -4016,6 +4273,10 @@ export function mountUnifiedPanel(
         (r && typeof r.gameType === 'string' && r.gameType) ||
         (selectedGameType !== 'default' ? selectedGameType : '');
       const gtSuffix = nextGameType ? ' [' + nextGameType + ']' : '';
+      if (resolveHauntType(latest) !== nextHaunt) {
+        summary.replaceChildren(el('div', 'Loading ' + (HAUNT_LABELS[nextHaunt] || nextHaunt) + ' status?'));
+        renderEvents(null);
+      }
       say('Switched haunt to ' + nextHaunt + scen + gtSuffix, 'ok', 'action');
     } catch (e) {
       if (e.status === 403) {

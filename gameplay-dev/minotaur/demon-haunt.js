@@ -46,7 +46,7 @@ const { SHOP_CATALOG, HAUNT_PROFESSIONS } = require('./haunt.js');
 
 // Shared infrastructure (haunt-kit.js): RNG, clock, phases, seats, holds, command plumbing, judgement gate, checkpoints.
 const {
-  createHauntKit, createMulberry32, normalizeNonce, floorMs, clone, fail, ok,
+  createHauntKit, createMulberry32, normalizeNonce, freshNonce, floorMs, clone, fail, ok,
   PLAY, MOVING, TERMINAL,
   HOLD_LEASE_MS, BREATHER_MS, DISCONNECT_GRACE_MS, MAX_PLAYERS, MAX_CATCHUP_MS,
 } = require('./haunt-kit.js');
@@ -196,6 +196,9 @@ function createDemonHaunt(options = {}) {
       onRosterReconciled: () => { syncBrainPlayers(); reconcileGrace(); reconcileRitual(); }, // the ONE roster hook
       onSeatStateChanged: (p, info) => onSeatStateChanged(p, info),
       releaseSeat: (p) => releaseSeat(p),
+      rebuildLobby: ({ resetN, startAt }) => {
+        S = build({ ...S.opts, matchNonce: freshNonce(S.opts.matchNonce, resetN), startAt });
+      },
       newPlayer: (id, name) => newSeat(id, name),
       afterJoin: (id) => afterJoin(id),
     },
@@ -203,7 +206,7 @@ function createDemonHaunt(options = {}) {
   const {
     phase, activeLogicalPhase, isPlay, log, plog, player, playersSorted, upPlayers, livingSeats,
     holdOf, holdByKind, isBusy, newHold, holdResult, cancelHold, requireHold, expireHolds,
-    advanceTo, doAllStop, forceAllStop, dispatch, addPlayer, setConnected, setTrackingState, expireSeats,
+    advanceTo, doAllStop, forceAllStop, dispatch, addPlayer, setConnected, setTrackingState,
   } = kit;
   let inStep = false; // true while advancePlayStep runs: the step does its own end-of-step progress check
   const checkLose = kit.judge;
@@ -1980,6 +1983,20 @@ function createDemonHaunt(options = {}) {
       }
     }
     if (S.reaper.markedId === pid) S.reaper.markedId = null;
+  }
+
+  function expireSeats(ids, real) {
+    const previous = S.players;
+    const result = kit.expireSeats(ids, real);
+    if (result.lobbyReset) {
+      // The kit preserves physical locations. Keep the survivor's profession choice, not earned bonuses.
+      for (const p of S.players.values()) {
+        const old = previous.get(p.id);
+        p.professionId = old.professionId;
+      }
+      syncBrainPlayers();
+    }
+    return result;
   }
 
   const expireSeat = (pid, real) => expireSeats([pid], real);

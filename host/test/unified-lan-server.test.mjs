@@ -10,6 +10,11 @@ import { Server as IoServer } from 'socket.io';
 import { createUnifiedLanServer } from '../dist/unified-haunt.js';
 import { invertRigid4x4, identity4x4 } from '../dist/room-package-v2.js';
 
+const AVAILABLE_HAUNTS = [
+  'minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf',
+  'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage',
+];
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 class SocketIoTestClient {
@@ -101,6 +106,13 @@ class SocketIoTestClient {
       if (this.frames[i].type === 'snapshot') return this.frames[i];
     }
     return null;
+  }
+
+  waitForHoldRenewal(hold) {
+    return this.waitFrame(
+      (m) => m.type === 'snapshot' && m.you?.hold?.id === hold.id && m.you.hold.leaseExpiresAt > hold.leaseExpiresAt,
+      `server renewed ${hold.kind}`,
+    );
   }
 
   close() {
@@ -1217,7 +1229,7 @@ test('Wave 6 W6-A: multi-haunt (minotaur + dracula) LOBBY switcher, Dracula Sock
   const initStatus = await getStatus();
   assert.equal(srv.unified.getHauntType(), 'minotaur');
   assert.equal(initStatus.hauntType, 'minotaur');
-  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll']);
+  assert.deepEqual(initStatus.availableHaunts, AVAILABLE_HAUNTS);
   assert.equal(initStatus.scenarioId, 'minotaur');
   assert.deepEqual(initStatus.tributes, { delivered: 0, target: 10, remaining: 10 });
   assert.equal(initStatus.wards, null);
@@ -1296,7 +1308,7 @@ test('Wave 6 W6-A: multi-haunt (minotaur + dracula) LOBBY switcher, Dracula Sock
   const lobbyStatus = await getStatus();
   assert.equal(lobbyStatus.hauntType, 'dracula');
   assert.equal(lobbyStatus.scenarioId, 'H6-01.dracula');
-  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll']);
+  assert.deepEqual(lobbyStatus.availableHaunts, AVAILABLE_HAUNTS);
   assert.equal(lobbyStatus.tributes, null);
   assert.deepEqual(lobbyStatus.wards, {
     requiredNodes: ['tribute-door', 'hall-fork'],
@@ -1480,7 +1492,7 @@ test('Wave 6 W6-A: multi-haunt (minotaur + dracula) LOBBY switcher, Dracula Sock
   const directStatus = await directStatusRes.json();
   assert.equal(directStatus.hauntType, 'dracula');
   assert.equal(directStatus.scenarioId, 'H6-01.dracula');
-  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll']);
+  assert.deepEqual(directStatus.availableHaunts, AVAILABLE_HAUNTS);
   assert.equal(directStatus.tributes, null);
 
   const directClient = new SocketIoTestClient(directPort, 'directHost');
@@ -1532,7 +1544,7 @@ test('Wave 7 W7-A: multi-haunt Queen (H3-01.the-queen) LOBBY switcher, Queen Soc
   // 1. Default Minotaur status lists all 4 haunts and null/empty Queen/Talos fields
   const initStatus = await getStatus();
   assert.equal(srv.unified.getHauntType(), 'minotaur');
-  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll']);
+  assert.deepEqual(initStatus.availableHaunts, AVAILABLE_HAUNTS);
   assert.equal(initStatus.seals, null);
   assert.deepEqual(initStatus.thaws, []);
   assert.equal(initStatus.boss, null);
@@ -1587,7 +1599,7 @@ test('Wave 7 W7-A: multi-haunt Queen (H3-01.the-queen) LOBBY switcher, Queen Soc
   const lobbyStatus = await getStatus();
   assert.equal(lobbyStatus.hauntType, 'queen');
   assert.equal(lobbyStatus.scenarioId, 'H3-01.the-queen');
-  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll']);
+  assert.deepEqual(lobbyStatus.availableHaunts, AVAILABLE_HAUNTS);
   assert.equal(lobbyStatus.tributes, null);
   assert.equal(lobbyStatus.seals.vent.nodeId, 'mouth');
   assert.equal(lobbyStatus.seals.vent.sealed, false);
@@ -1858,7 +1870,7 @@ test('Wave 7 W7-A: multi-haunt Queen (H3-01.the-queen) LOBBY switcher, Queen Soc
   const directStatus = await directStatusRes.json();
   assert.equal(directStatus.hauntType, 'queen');
   assert.equal(directStatus.scenarioId, 'H3-01.the-queen');
-  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll']);
+  assert.deepEqual(directStatus.availableHaunts, AVAILABLE_HAUNTS);
   assert.equal(directStatus.tributes, null);
   assert.equal(directStatus.seals, null);
   assert.deepEqual(directStatus.thaws, []);
@@ -1914,7 +1926,7 @@ test('Wave 8 W8-A: multi-haunt Talos (H10-01.talos) LOBBY switcher, Talos Socket
   // 1. Default Minotaur status lists all 4 haunts, non-null tributes, null boss
   const initStatus = await getStatus();
   assert.equal(srv.unified.getHauntType(), 'minotaur');
-  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll']);
+  assert.deepEqual(initStatus.availableHaunts, AVAILABLE_HAUNTS);
   assert.deepEqual(initStatus.tributes, { delivered: 0, target: 10, remaining: 10 });
   assert.equal(initStatus.boss, null);
 
@@ -1968,7 +1980,7 @@ test('Wave 8 W8-A: multi-haunt Talos (H10-01.talos) LOBBY switcher, Talos Socket
   const lobbyStatus = await getStatus();
   assert.equal(lobbyStatus.hauntType, 'talos');
   assert.equal(lobbyStatus.scenarioId, 'H10-01.talos');
-  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll']);
+  assert.deepEqual(lobbyStatus.availableHaunts, AVAILABLE_HAUNTS);
   assert.equal(lobbyStatus.tributes, null);
   assert.deepEqual(lobbyStatus.boss, {
     hp: 200,
@@ -2259,7 +2271,7 @@ test('Wave 8 W8-A: multi-haunt Talos (H10-01.talos) LOBBY switcher, Talos Socket
   const directStatus = await directStatusRes.json();
   assert.equal(directStatus.hauntType, 'talos');
   assert.equal(directStatus.scenarioId, 'H10-01.talos');
-  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll']);
+  assert.deepEqual(directStatus.availableHaunts, AVAILABLE_HAUNTS);
   assert.equal(directStatus.tributes, null);
   assert.equal(directStatus.boss, null);
 
@@ -2312,9 +2324,9 @@ test('Wave 9 W9-C1: Golem (H8-01.golem-wipe) LOBBY switcher, strict Zod validati
       body: JSON.stringify(body),
     });
 
-  // 1. Initial status exposes all 6 haunts and all 11 locked game types
+  // 1. Initial status exposes all 16 haunts and all 11 locked game types
   const initStatus = await getStatus();
-  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll']);
+  assert.deepEqual(initStatus.availableHaunts, AVAILABLE_HAUNTS);
   assert.equal(initStatus.availableGameTypes.length, 11);
   assert.equal(initStatus.availableGameTypes[0].id, 'hide_and_seek');
   assert.equal(initStatus.availableGameTypes[10].id, 'red_light_green_light');
@@ -3072,22 +3084,9 @@ test('Wave 10 W10-B1: Humming Clown (H0-03.humming-clown) LOBBY switcher, strict
       body: JSON.stringify(body),
     });
 
-  // 1. Initial status exposes all 12 haunts
+  // 1. Initial status exposes all 16 haunts
   const initStatus = await getStatus();
-  assert.deepEqual(initStatus.availableHaunts, [
-    'minotaur',
-    'dracula',
-    'queen',
-    'talos',
-    'golem',
-    'drowned',
-    'clown',
-    'werewolf',
-    'cerberus',
-    'fairy',
-    'demon',
-    'troll',
-  ]);
+  assert.deepEqual(initStatus.availableHaunts, AVAILABLE_HAUNTS);
   assert.equal(initStatus.clown, null);
   assert.equal(initStatus.werewolf, null);
 
@@ -3318,7 +3317,7 @@ test('Wave 10 W10-B1: Humming Clown (H0-03.humming-clown) LOBBY switcher, strict
   assert.equal(directStatus.scenarioId, 'H0-03.humming-clown');
   assert.equal(directStatus.gameType, 'tag');
   assert.equal(directStatus.tributes, null);
-  assert.equal(directStatus.availableHaunts.length, 12);
+  assert.equal(directStatus.availableHaunts.length, AVAILABLE_HAUNTS.length);
 });
 
 test('Wave 10 W10-B1: Werewolf (H6-03.werewolf-restraint) LOBBY switcher, strict Zod validation, silverStrike stun + calmBowl D72 + 2-player 4s dual-hold restraint, and direct werewolf server', async (t) => {
@@ -3551,7 +3550,7 @@ test('Wave 10 W10-B1: Werewolf (H6-03.werewolf-restraint) LOBBY switcher, strict
   assert.equal(directStatus.scenarioId, 'H6-03.werewolf-restraint');
   assert.equal(directStatus.gameType, 'sardines');
   assert.equal(directStatus.tributes, null);
-  assert.equal(directStatus.availableHaunts.length, 12);
+  assert.equal(directStatus.availableHaunts.length, AVAILABLE_HAUNTS.length);
 });
 
 test('Wave 11 W11-B1: Cerberus (H5-03.cerberus-gate) LOBBY switcher, strict Zod validation, 3 witnessed obols + full-party 2s Gate Pass, direct cerberus server, and True-Name Mirror Banish', async (t) => {
@@ -3579,22 +3578,9 @@ test('Wave 11 W11-B1: Cerberus (H5-03.cerberus-gate) LOBBY switcher, strict Zod 
       body: JSON.stringify(body),
     });
 
-  // 1. Initial status exposes all 12 haunts and null cerberus/fairy on Minotaur
+  // 1. Initial status exposes all 16 haunts and null cerberus/fairy on Minotaur
   const initStatus = await getStatus();
-  assert.deepEqual(initStatus.availableHaunts, [
-    'minotaur',
-    'dracula',
-    'queen',
-    'talos',
-    'golem',
-    'drowned',
-    'clown',
-    'werewolf',
-    'cerberus',
-    'fairy',
-    'demon',
-    'troll',
-  ]);
+  assert.deepEqual(initStatus.availableHaunts, AVAILABLE_HAUNTS);
   assert.equal(initStatus.cerberus, null);
   assert.equal(initStatus.fairy, null);
 
@@ -3744,6 +3730,7 @@ test('Wave 11 W11-B1: Cerberus (H5-03.cerberus-gate) LOBBY switcher, strict Zod 
     clock += 1000;
     srv.unified.haunt.advanceTo(clock);
     send(client, 'holdAck', { channelId });
+    await client.waitForHoldRenewal(holdSnap.you.hold);
     clock += 1000;
     srv.unified.haunt.advanceTo(clock);
     send(client, 'finishCerberusTribute', { channelId });
@@ -3767,6 +3754,7 @@ test('Wave 11 W11-B1: Cerberus (H5-03.cerberus-gate) LOBBY switcher, strict Zod 
   clock += 1000;
   srv.unified.haunt.advanceTo(clock);
   send(host, 'holdAck', { channelId: gateChannelId });
+  await host.waitForHoldRenewal(gateHoldSnap.you.hold);
   clock += 1000;
   srv.unified.haunt.advanceTo(clock);
   send(host, 'finishGatePass', { channelId: gateChannelId });
@@ -3805,7 +3793,7 @@ test('Wave 11 W11-B1: Cerberus (H5-03.cerberus-gate) LOBBY switcher, strict Zod 
   assert.equal(directStatus.scenarioId, 'H5-03.cerberus-gate');
   assert.equal(directStatus.gameType, 'zombie_lava');
   assert.equal(directStatus.tributes, null);
-  assert.equal(directStatus.availableHaunts.length, 12);
+  assert.equal(directStatus.availableHaunts.length, AVAILABLE_HAUNTS.length);
 
   const solo = new SocketIoTestClient(directPort, 'cerbSolo');
   await solo.connect();
@@ -3887,6 +3875,7 @@ test('Wave 11 W11-B1: Cerberus (H5-03.cerberus-gate) LOBBY switcher, strict Zod 
   directClock += 1000;
   directSrv.unified.haunt.advanceTo(directClock);
   sendSolo('holdAck', { channelId: mirrorChannelId });
+  await solo.waitForHoldRenewal(mirrorHoldSnap.you.hold);
   directClock += 1000;
   directSrv.unified.haunt.advanceTo(directClock);
   sendSolo('finishMirrorBanish', { channelId: mirrorChannelId });
@@ -4166,11 +4155,11 @@ test('Wave 11 W11-B1: Sidhe Fairy Queen (H9-02.fairy-vote) LOBBY switcher, stric
       send(banishClient, 'holdAck', { channelId: banishChannelId });
       const [ackW, ackB] = await Promise.all([
         wardClient.waitFrame(
-          (m) => m.type === 'snapshot' && m.you?.hold?.id === wardChannelId && m.you.hold.leaseExpiresAt >= prevWardLease && m.haunt?.fairy?.dualWardBanishMs >= 1000,
+          (m) => m.type === 'snapshot' && m.you?.hold?.id === wardChannelId && m.you.hold.leaseExpiresAt > prevWardLease && m.haunt?.fairy?.dualWardBanishMs >= 1000,
           `fairy ward holdAck ${step}`,
         ),
         banishClient.waitFrame(
-          (m) => m.type === 'snapshot' && m.you?.hold?.id === banishChannelId && m.you.hold.leaseExpiresAt >= prevBanishLease && m.haunt?.fairy?.dualWardBanishMs >= 1000,
+          (m) => m.type === 'snapshot' && m.you?.hold?.id === banishChannelId && m.you.hold.leaseExpiresAt > prevBanishLease && m.haunt?.fairy?.dualWardBanishMs >= 1000,
           `fairy banish holdAck ${step}`,
         ),
       ]);
@@ -4214,7 +4203,7 @@ test('Wave 11 W11-B1: Sidhe Fairy Queen (H9-02.fairy-vote) LOBBY switcher, stric
   assert.equal(directStatus.gameType, 'mafia');
   assert.equal(directStatus.tributes, null);
   assert.equal(directStatus.fairy, null);
-  assert.equal(directStatus.availableHaunts.length, 12);
+  assert.equal(directStatus.availableHaunts.length, AVAILABLE_HAUNTS.length);
 
   // Verify matchNonce is threaded into Fairy haunt so changeling is NOT predictably always p1
   const observedChangelings = new Set();
@@ -4234,7 +4223,6 @@ test('Wave 11 W11-B1: Sidhe Fairy Queen (H9-02.fairy-vote) LOBBY switcher, stric
 // ---------------------------------------------------------------------------------------------------------------------
 // Wave 12 (12 haunts): Demon Lord (H5-01.demon-banish) + Jotunn Troll (H9-03.troll-toll)
 // ---------------------------------------------------------------------------------------------------------------------
-const W12_HAUNTS = ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll'];
 
 // Engine checkpoints are server-private: tests may use them on the engine directly, the host must never expose them.
 const w12Checkpoint = (h) => (typeof h.getCheckpoint === 'function' ? h.getCheckpoint() : h.checkpoint());
@@ -4245,9 +4233,9 @@ const w12Json = (x) => JSON.stringify(x);
 const w12Mark = (c) => c.frames.length;
 const w12Fresh = (c, mark, pred) => (m) => c.frames.indexOf(m) >= mark && pred(m);
 
-async function w12Rig(t, hauntType, { matchNonce = 7, names = ['Host', 'Guest1', 'Guest2'] } = {}) {
+async function w12Rig(t, hauntType, { matchNonce = 7, names = ['Host', 'Guest1', 'Guest2'], rejoinTtlMs } = {}) {
   const rig = { clock: 1500000, seq: 0 };
-  const srv = createUnifiedLanServer({ port: 0, tickMs: 50, seed: 1, matchNonce, now: () => rig.clock });
+  const srv = createUnifiedLanServer({ port: 0, tickMs: 50, seed: 1, matchNonce, rejoinTtlMs, now: () => rig.clock });
   t.after(() => srv.close());
   const { port } = await srv.whenReady;
   rig.srv = srv;
@@ -4274,7 +4262,7 @@ async function w12Rig(t, hauntType, { matchNonce = 7, names = ['Host', 'Guest1',
     headers: { 'Content-Type': 'application/json', 'X-Haunt-Host-Secret': rig.joins[0].secret },
     body: JSON.stringify({ hauntType }),
   });
-  assert.equal(sw.status, 200);
+  assert.equal(sw.status, 200, await sw.clone().text());
   rig.switchJson = await sw.json();
   rig.h = srv.unified.haunt; // the engine instance is replaced on switch
   rig.send = (c, type, extra = {}, gen = rig.h.getStopGeneration()) =>
@@ -4356,14 +4344,14 @@ test('Wave 12 W12-B1: Demon Lord (H5-01.demon-banish) LOBBY switcher, strict Zod
   const [host, g1, g2] = rig.clients;
   const [hostId, g1Id, g2Id] = rig.ids;
 
-  // 1. LOBBY switcher: 12 haunts, default gameType red_light_green_light, scenario H5-01.demon-banish
+  // 1. LOBBY switcher: 16 haunts, default gameType red_light_green_light, scenario H5-01.demon-banish
   assert.equal(rig.switchJson.ok, true);
   assert.equal(rig.switchJson.hauntType, 'demon');
   assert.equal(rig.switchJson.scenarioId, 'H5-01.demon-banish');
   assert.equal(rig.switchJson.gameType, 'red_light_green_light');
   assert.equal(srv.unified.getHauntType(), 'demon');
   const lobbyStatus = await rig.getStatus();
-  assert.deepEqual(lobbyStatus.availableHaunts, W12_HAUNTS);
+  assert.deepEqual(lobbyStatus.availableHaunts, AVAILABLE_HAUNTS);
   assert.equal(lobbyStatus.hauntType, 'demon');
   assert.equal(lobbyStatus.scenarioId, 'H5-01.demon-banish');
   assert.equal(lobbyStatus.tributes, null);
@@ -4379,7 +4367,7 @@ test('Wave 12 W12-B1: Demon Lord (H5-01.demon-banish) LOBBY switcher, strict Zod
     body: JSON.stringify({ hauntType: 'nope' }),
   });
   assert.equal(bad.status, 400);
-  assert.match((await bad.json()).error, /cerberus, fairy, demon, or troll/);
+  assert.match((await bad.json()).error, /guardian.*flood.*brute.*sage/);
 
   // 2. begin -> PREP; strict Zod on every new Demon command
   rig.send(host, 'begin');
@@ -4563,7 +4551,7 @@ test('Wave 12 W12-B1: Demon Lord (H5-01.demon-banish) LOBBY switcher, strict Zod
   })).json();
   assert.equal(directStatus.hauntType, 'demon');
   assert.equal(directStatus.scenarioId, 'H5-01.demon-banish');
-  assert.equal(directStatus.availableHaunts.length, 12);
+  assert.equal(directStatus.availableHaunts.length, AVAILABLE_HAUNTS.length);
   const recipients = new Set();
   for (let nonce = 1; nonce <= 12; nonce += 1) {
     const clk = 100;
@@ -4596,7 +4584,7 @@ test('Wave 12 W12-B2: Jotunn Troll (H9-03.troll-toll) LOBBY switcher, strict Zod
   assert.equal(rig.switchJson.scenarioId, 'H9-03.troll-toll');
   assert.equal(rig.switchJson.gameType, 'scavenger_hunt');
   const lobbyStatus = await rig.getStatus();
-  assert.deepEqual(lobbyStatus.availableHaunts, W12_HAUNTS);
+  assert.deepEqual(lobbyStatus.availableHaunts, AVAILABLE_HAUNTS);
   assert.equal(lobbyStatus.scenarioId, 'H9-03.troll-toll');
   assert.equal(lobbyStatus.tributes, null);
   assert.equal(lobbyStatus.demon, null);
@@ -4743,7 +4731,7 @@ test('Wave 12 W12-B2: Jotunn Troll (H9-03.troll-toll) LOBBY switcher, strict Zod
     headers: { Authorization: `Bearer ${directSrv.unified.adminToken}` },
   })).json();
   assert.equal(directStatus.scenarioId, 'H9-03.troll-toll');
-  assert.equal(directStatus.availableHaunts.length, 12);
+  assert.equal(directStatus.availableHaunts.length, AVAILABLE_HAUNTS.length);
   const sets = new Set();
   for (let nonce = 1; nonce <= 12; nonce += 1) {
     const s = createUnifiedLanServer({ port: 0, tickMs: 50, hauntType: 'troll', seed: 1, matchNonce: nonce });
@@ -4960,4 +4948,387 @@ test('Wave 12 W12-B6: a delayed bargain answer carrying an OLD round\'s offerId 
     assert.equal(c.frames.some((f) => f.type === 'error' && f.code === 'OFFER_STALE'), false);
   }
   await rig.close();
+});
+
+const W13_SCENARIOS = {
+  guardian: 'H7-03.guardian-wakes',
+  flood: 'H8-03.high-water',
+  brute: 'H1-02.lay-them-to-rest',
+  sage: 'H9-01.name-and-wards',
+};
+
+function w13Wait(c, mark, predicate, label) {
+  return c.waitFrame(w12Fresh(c, mark, (m) => m.type === 'snapshot' && predicate(m)), label);
+}
+
+async function w13Command(rig, client, type, data, predicate) {
+  const mark = w12Mark(client);
+  rig.send(client, type, data);
+  return w13Wait(client, mark, predicate, type);
+}
+
+async function w13Error(rig, client, type, data, code, generation = rig.h.getStopGeneration()) {
+  const commandId = `w13-error-${++rig.seq}`;
+  client.sendFrame({ type, commandId, stopGeneration: generation, ...data });
+  const reply = await client.waitFrame((m) => m.type === 'error' && m.commandId === commandId, `${type}: ${code}`);
+  assert.equal(reply.code, code);
+  return client.frames.indexOf(reply) + 1;
+}
+
+async function w13Phase(rig, client, type, phase) {
+  return w13Command(rig, client, type, {}, (m) => m.haunt.phase === phase);
+}
+
+async function w13Rig(t, hauntType, options) {
+  const rig = await w12Rig(t, hauntType, options);
+  t.after(rig.close);
+  const scenarioId = W13_SCENARIOS[hauntType];
+  assert.equal(rig.switchJson.scenarioId, scenarioId);
+  const status = await rig.getStatus();
+  assert.equal(status.scenarioId, scenarioId);
+  assert.equal(status.hauntType, hauntType);
+  assert.deepEqual(status.availableHaunts, AVAILABLE_HAUNTS);
+  await Promise.all(rig.clients.map((c, i) => c.waitFrame(
+    (m) => m.type === 'snapshot' && m.scenarioId === scenarioId && m.haunt.phase === 'LOBBY' && m.you?.id === rig.ids[i],
+    `${hauntType} joined seat survives switch`,
+  )));
+  return rig;
+}
+
+function w13AssertPrivate(value, subject) {
+  const serialized = JSON.stringify(value);
+  assert.ok(!serialized.includes(JSON.stringify(subject)), `private value leaked: ${subject}`);
+}
+
+async function w13SocketStrike(rig, actor, pid, target) {
+  // Position the actor without traversing each room. The strike, damage and phase transitions still go through the host.
+  rig.place(pid, target.nodeId);
+  const hp = target.health;
+  await w13Command(rig, actor, 'strike', { targetId: target.id }, (m) => {
+    const current = m.haunt.enemies.find((enemy) => enemy.id === target.id);
+    return !current || !current.alive || (Number.isFinite(hp) && current.health < hp);
+  });
+  rig.clock += 1000;
+  rig.h.advanceTo(rig.clock);
+}
+
+async function w13ClearEnemies(rig, phase) {
+  for (let i = 0; i < 60 && rig.h.getPhase() === phase; i += 1) {
+    const pid = rig.ids.find((id) => {
+      const self = rig.h.getSnapshot(id).you;
+      return self.connected && !self.stone && !self.downed;
+    });
+    assert.ok(pid, 'an able actor is available');
+    const enemy = rig.h.getSnapshot(pid).haunt.enemies.find((e) => e.alive);
+    if (!enemy) break;
+    await w13SocketStrike(rig, rig.clientById.get(pid), pid, enemy);
+  }
+}
+
+test('Wave 13 a lobby switch replaces the stop generation, including a second switch to the same scenario', async (t) => {
+  const rig = await w13Rig(t, 'brute');
+  const [host, guest] = rig.clients;
+  let revision = host.lastSnapshot().hauntRevision;
+  assert.ok(Number.isSafeInteger(revision) && revision > 0);
+  for (const type of ['sage', 'sage']) {
+    const stopped = await w13Phase(rig, guest, 'allStop', 'STOPPED');
+    assert.equal(stopped.hauntRevision, revision);
+    assert.equal(stopped.stop.generation, 1);
+    await w13Phase(rig, host, 'resume', 'LOBBY');
+    const marks = rig.clients.map(w12Mark);
+    const result = await fetch(`http://127.0.0.1:${rig.port}/api/unified/switch-haunt`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Haunt-Host-Secret': rig.joins[0].secret },
+      body: JSON.stringify({ hauntType: type }),
+    });
+    assert.equal(result.status, 200);
+    rig.h = rig.srv.unified.haunt;
+    for (const [i, c] of rig.clients.entries()) {
+      const fresh = await w13Wait(c, marks[i], (m) => m.hauntRevision === revision + 1, 'new lobby');
+      assert.equal(fresh.scenarioId, W13_SCENARIOS[type]);
+      assert.equal(fresh.stop.generation, 0);
+      assert.equal(fresh.you.id, rig.ids[i]);
+    }
+    revision++;
+    await w13Error(rig, guest, 'allStop', {}, 'STALE_GENERATION', stopped.stop.generation);
+  }
+  await w13Phase(rig, host, 'begin', 'PREP');
+  await w13Phase(rig, guest, 'allStop', 'STOPPED');
+  await w13Phase(rig, host, 'resume', 'PREP');
+});
+
+test('Wave 13 guardian socket web holds expire, reject a replaced channel, and complete with a live heartbeat', { timeout: 25000 }, async (t) => {
+  const rig = await w13Rig(t, 'guardian');
+  const [host, guest] = rig.clients;
+  const [, guestId] = rig.ids;
+  await w13Error(rig, guest, 'begin', {}, 'NOT_HOST');
+  await w13Phase(rig, host, 'begin', 'PREP');
+  const round = await w13Phase(rig, host, 'start', 'R1');
+  const web = round.haunt.webs.find((w) => w.id === 'web-1');
+  assert.equal(web.state, 'intact');
+  rig.place(guestId, web.nodeId);
+
+  await w13Error(rig, guest, 'beginCutWeb', { webId: web.id, durationMs: 0 }, 'BAD_COMMAND');
+  const observerMark = w12Mark(host);
+  const initial = await w13Command(rig, guest, 'beginCutWeb', { webId: web.id }, (m) => m.you.hold?.kind === 'guardian-web');
+  const channelId = initial.you.hold.id;
+  assert.ok(channelId);
+  const observing = await w13Wait(host, observerMark, (m) => m.haunt.webs.some((w) => w.id === web.id && w.reserved), 'reserved web');
+  assert.equal(observing.you.hold, null);
+  w13AssertPrivate(observing, channelId);
+  w13AssertPrivate(await rig.getStatus(), channelId);
+  await w13Error(rig, guest, 'finishCutWeb', { channelId }, 'HOLD_TOO_SHORT');
+
+  const expires = w12Mark(guest);
+  rig.clock += 1500;
+  const expired = await w13Wait(guest, expires, (m) => m.you.hold === null, 'web lease expiry');
+  assert.equal(expired.haunt.webs.find((w) => w.id === web.id).state, 'intact');
+  const replacement = await w13Command(rig, guest, 'beginCutWeb', { webId: web.id }, (m) => m.you.hold?.kind === 'guardian-web');
+  const replacementId = replacement.you.hold.id;
+  assert.notEqual(replacementId, channelId);
+  await w13Error(rig, guest, 'finishCutWeb', { channelId }, 'STALE_CHANNEL');
+
+  for (let elapsed = 1000; elapsed <= 2000; elapsed += 1000) {
+    rig.clock += 1000;
+    await w13Command(rig, guest, 'holdAck', { channelId: replacementId }, (m) =>
+      m.you.hold?.id === replacementId &&
+      m.you.hold.leaseExpiresAt === replacement.you.hold.leaseExpiresAt + elapsed);
+  }
+  await w13Command(rig, guest, 'finishCutWeb', { channelId: replacementId }, (m) =>
+    m.you.hold === null && m.haunt.webs.some((w) => w.id === web.id && w.state === 'cut'));
+});
+
+test('Wave 13 flood socket warning reaches the Watchman privately and stays frozen across host reconnect', { timeout: 30000 }, async (t) => {
+  const rig = await w13Rig(t, 'flood');
+  const [host] = rig.clients;
+  const [hostId] = rig.ids;
+  await w13Phase(rig, host, 'begin', 'PREP');
+  await w13Phase(rig, host, 'start', 'R1');
+  await w13Error(rig, host, 'beginSeal', { targetId: 'roof' }, 'BAD_COMMAND');
+  await w13Error(rig, host, 'beginSeal', {}, 'WRONG_PHASE');
+  await w13ClearEnemies(rig, 'R1');
+  assert.equal(rig.h.getPhase(), 'BREATHER_1');
+  await w13Phase(rig, host, 'skipBreather', 'R2');
+
+  // Finish wave one to schedule the rehearsal. Stop advancing at the first warning edge.
+  for (let i = 0; i < 10 && rig.h.getSnapshot(hostId).haunt.wave.index === 1; i += 1) {
+    const target = rig.h.getSnapshot(hostId).haunt.enemies.find((e) => e.alive);
+    assert.ok(target);
+    await w13SocketStrike(rig, host, hostId, target);
+  }
+  assert.equal(rig.h.getSnapshot(hostId).haunt.wave.index, 2);
+  const publicRoster = rig.h.getSnapshot(hostId).players;
+  const watchmanId = publicRoster.find((p) => p.role === 'watchman').id;
+  const watchman = rig.clientById.get(watchmanId);
+  const observer = rig.clients.find((c) => c !== host && c !== watchman);
+  const watchMark = w12Mark(watchman);
+  const observerMark = w12Mark(observer);
+  for (let i = 0; i < 15 && !rig.h.getSnapshot(watchmanId).you.warning.rise; i += 1) {
+    rig.clock += 500;
+    rig.h.advanceTo(rig.clock);
+  }
+  const privateFrame = await w13Wait(watchman, watchMark, (m) => Boolean(m.you.warning?.rise), 'Watchman warning');
+  const warning = privateFrame.you.warning.rise;
+  assert.equal(warning.shared, false);
+  assert.ok(warning.remainingMs > 0);
+  assert.ok(warning.text.length > 0);
+  const publicFrame = await w13Wait(observer, observerMark, (m) => m.at === privateFrame.at, 'same warning tick');
+  assert.equal(publicFrame.you.warning.rise, null);
+  w13AssertPrivate(publicFrame, warning.text);
+  w13AssertPrivate(await rig.getStatus(), warning.text);
+
+  const pauseMark = w12Mark(observer);
+  await host.close();
+  const paused = await w13Wait(observer, pauseMark, (m) => m.haunt.hostPaused, 'host disconnect pause');
+  rig.clock += 7000;
+  assert.equal((await rig.getStatus()).hostPaused, true);
+  const back = new SocketIoTestClient(rig.port, 'w13-flood-host-return');
+  t.after(() => back.close());
+  await back.connect();
+  const resumeMark = w12Mark(observer);
+  const resumedWatchman = watchman === host ? back : watchman;
+  const resumedWatchMark = w12Mark(resumedWatchman);
+  back.sendFrame({ type: 'rejoin', playerId: hostId, secret: rig.joins[0].secret });
+  const joined = await back.waitFrame((m) => m.type === 'joined' && m.rejoined, 'original host rejoin');
+  assert.equal(joined.playerId, hostId);
+  const resumed = await w13Wait(observer, resumeMark, (m) => !m.haunt.hostPaused && m.haunt.phase === 'R2', 'host resumed');
+  assert.equal(resumed.at, paused.at, 'host loss preserves the virtual clock');
+  const resumedWarning = await w13Wait(resumedWatchman, resumedWatchMark,
+    (m) => !m.haunt.hostPaused && Boolean(m.you.warning?.rise), 'warning after thaw');
+  assert.deepEqual(resumedWarning.you.warning.rise, warning);
+
+  rig.clientById.set(hostId, back);
+  await w13ClearEnemies(rig, 'R2');
+  if (rig.h.getPhase() === 'R2') {
+    const mark = w12Mark(back);
+    rig.clock += warning.remainingMs;
+    await w13Wait(back, mark, (m) => m.haunt.phase === 'BREATHER_2', 'rehearsal resolves');
+  }
+  const finale = await w13Phase(rig, back, 'skipBreather', 'R3');
+  for (const pid of rig.ids) rig.place(pid, finale.haunt.flood.highRoom);
+  await w13Error(rig, back, 'beginSeal', {}, 'SEAL_NOT_OPEN');
+  const riseMark = w12Mark(back);
+  rig.clock += 19000;
+  await w13Wait(back, riseMark, (m) => m.haunt.flood.sealOpen, 'first rise opens the seal');
+  const sealing = await w13Command(rig, back, 'beginSeal', {}, (m) => m.you.hold?.kind === 'flood-seal');
+  const channelId = sealing.you.hold.id;
+  await w13Error(rig, back, 'finishSeal', { channelId }, 'HOLD_TOO_SHORT');
+  for (const elapsed of [1000, 2000]) {
+    rig.clock += 1000;
+    await w13Command(rig, back, 'holdAck', { channelId }, (m) => m.you.hold?.id === channelId &&
+      m.you.hold.leaseExpiresAt === sealing.you.hold.leaseExpiresAt + elapsed);
+  }
+  const complete = await w13Command(rig, back, 'finishSeal', { channelId }, (m) => m.haunt.phase === 'COMPLETE');
+  assert.equal(complete.haunt.outcome, 'FLOOD_HIGH_ROOM_SEALED');
+});
+
+test('Wave 13 brute socket boards and stale repair messages across stop and resume', { timeout: 25000 }, async (t) => {
+  const rig = await w13Rig(t, 'brute');
+  const [host, guest] = rig.clients;
+  const [hostId, guestId] = rig.ids;
+  await w13Phase(rig, host, 'begin', 'PREP');
+  const round = await w13Phase(rig, host, 'start', 'R1');
+  const target = round.haunt.enemies.find((e) => e.alive);
+  assert.ok(target);
+  await w13Error(rig, host, 'strike', { targetId: target.id, damage: 200 }, 'BAD_COMMAND');
+  await w13SocketStrike(rig, host, hostId, target);
+  await w13ClearEnemies(rig, 'R1');
+  assert.equal(rig.h.getPhase(), 'BREATHER_1');
+  await w13Phase(rig, host, 'skipBreather', 'R2');
+  for (let i = 0; i < 10 && !rig.h.getSnapshot(hostId).haunt.brute.present; i += 1) {
+    const enemy = rig.h.getSnapshot(hostId).haunt.enemies.find((e) => e.alive);
+    assert.ok(enemy);
+    await w13SocketStrike(rig, host, hostId, enemy);
+  }
+  assert.equal(rig.h.getSnapshot(hostId).haunt.brute.present, true);
+  const boardDamage = w12Mark(guest);
+  rig.clock += 6000;
+  await w13Wait(guest, boardDamage, (m) => m.haunt.barricade.hp < m.haunt.barricade.maxHp, 'brute damages the barricade');
+  rig.place(guestId, 'spine');
+  const repairMark = w12Mark(host);
+  const repair = await w13Command(rig, guest, 'beginBoard', {}, (m) => m.you.hold?.kind === 'board');
+  const oldChannel = repair.you.hold.id;
+  const watching = await w13Wait(host, repairMark, (m) => m.haunt.barricade.repair?.boarderId === guestId, 'public boarder role');
+  w13AssertPrivate(watching, oldChannel);
+  w13AssertPrivate(await rig.getStatus(), oldChannel);
+
+  const generation = rig.h.getStopGeneration();
+  const stopped = await w13Phase(rig, guest, 'allStop', 'STOPPED');
+  assert.equal(stopped.stopGeneration, generation + 1);
+  await w13Error(rig, guest, 'resume', {}, 'NOT_HOST');
+  assert.equal(stopped.you.hold, null);
+  const resumed = await w13Phase(rig, host, 'resume', 'R2');
+  assert.equal(resumed.stopGeneration, stopped.stopGeneration);
+  const nextRepair = await w13Command(rig, guest, 'beginBoard', {}, (m) => m.you.hold?.kind === 'board');
+  assert.notEqual(nextRepair.you.hold.id, oldChannel);
+  await w13Error(rig, guest, 'finishBoard', { channelId: oldChannel }, 'STALE_GENERATION', generation);
+  await w13Error(rig, guest, 'finishBoard', { channelId: oldChannel }, 'STALE_CHANNEL');
+  const shortMark = await w13Error(rig, guest, 'finishBoard', { channelId: nextRepair.you.hold.id }, 'HOLD_TOO_SHORT');
+  const stillRepairing = await w13Wait(guest, shortMark, (m) => m.haunt.phase === 'R2', 'current board hold survives');
+  assert.equal(stillRepairing.you.hold.id, nextRepair.you.hold.id);
+  assert.equal(Object.hasOwn(resumed.players.find((p) => p.id === hostId), 'hp'), false);
+});
+
+test('Wave 13 sage socket fragments bind to a practice attempt', { timeout: 30000 }, async (t) => {
+  const rig = await w13Rig(t, 'sage');
+  const [host, guest] = rig.clients;
+  const [hostId, guestId] = rig.ids;
+  await w13Phase(rig, host, 'begin', 'PREP');
+  await w13Phase(rig, host, 'start', 'R1');
+  await w13ClearEnemies(rig, 'R1');
+  assert.equal(rig.h.getPhase(), 'BREATHER_1');
+  const round = await w13Phase(rig, host, 'skipBreather', 'R2');
+  const { attemptId, nodes } = round.haunt.name;
+  assert.ok(attemptId);
+  rig.place(guestId, nodes[0]);
+  rig.place(hostId, 'mouth');
+
+  const observerMark = w12Mark(host);
+  const guestMark = w12Mark(guest);
+  const fragmentFrame = await w13Wait(guest, guestMark, (m) => m.you.fragment?.index === 1, 'local fragment before speaking');
+  const text = fragmentFrame.you.fragment.text;
+  assert.ok(text);
+  const observer = await w13Wait(host, observerMark, (m) => m.haunt.name?.attemptId === attemptId, 'other phone before speaking');
+  assert.equal(observer.you.fragment, null);
+  w13AssertPrivate(observer, text);
+  w13AssertPrivate(await rig.getStatus(), text);
+
+  await w13Error(rig, guest, 'speakFragment', { fragmentIndex: 1 }, 'BAD_COMMAND');
+  await w13Error(rig, guest, 'speakFragment', { fragmentIndex: 4, attemptId }, 'BAD_COMMAND');
+  const revealMark = w12Mark(host);
+  await w13Command(rig, guest, 'speakFragment', { fragmentIndex: 1, attemptId }, (m) => m.haunt.name?.progress === 1);
+  const revealed = await w13Wait(host, revealMark, (m) => m.haunt.name?.progress === 1, 'spoken fragment is now public');
+  assert.equal(revealed.haunt.name.revealed[0], text);
+
+  const abandonMark = w12Mark(guest);
+  rig.clock += 15000;
+  const reset = await w13Wait(guest, abandonMark, (m) => m.haunt.name?.attemptId !== attemptId && m.haunt.name?.progress === 0, 'expired name attempt');
+  const staleMark = await w13Error(rig, guest, 'speakFragment', { fragmentIndex: 1, attemptId }, 'STALE_ATTEMPT');
+  const after = await w13Wait(guest, staleMark, (m) => m.haunt.phase === 'R2', 'state after stale fragment');
+  assert.equal(after.haunt.name.attemptId, reset.haunt.name.attemptId);
+  assert.equal(after.haunt.name.progress, 0);
+  assert.equal(after.haunt.name.namerId, null);
+  await w13Command(rig, guest, 'speakFragment', { fragmentIndex: 1, attemptId: reset.haunt.name.attemptId },
+    (m) => m.haunt.name?.progress === 1 && m.haunt.name.namerId === guestId);
+});
+
+test('Wave 13 sage rejects client-supplied motion and observes stillness from trusted poses', { timeout: 15000 }, async (t) => {
+  const rig = await w13Rig(t, 'sage');
+  const [host, guest] = rig.clients;
+  const [, guestId] = rig.ids;
+  await w13Phase(rig, host, 'begin', 'PREP');
+  const guestMark = w12Mark(guest);
+  await w13Phase(rig, host, 'start', 'R1');
+  const round = await w13Wait(guest, guestMark, (m) => m.haunt.phase === 'R1', 'guest R1');
+  await w13Error(rig, guest, 'reportMotion', { isStill: true, steadyMs: 5000 }, 'BAD_COMMAND');
+
+  const pkg = rig.srv.unified.getRoomPackage();
+  const anchor = pkg.nodeBindings.find((n) => n.nodeId === round.you.nodeId);
+  assert.ok(anchor);
+  const pose = (dx = 0) => guest.emit('poseUpdate', {
+    frameId: pkg.frameId,
+    position: [anchor.position[0] + dx, 1.6, anchor.position[2]],
+    trackingState: 'tracking',
+    timestampMs: rig.clock,
+  });
+
+  const beforeMotion = w12Checkpoint(rig.h).players.find((p) => p.id === guestId);
+  for (let i = 0; i < 3; i += 1) {
+    rig.clock += 400;
+    const poseAt = rig.clock;
+    pose();
+    await guest.waitEvent('partyPoses', (event) => event.poses.some((p) => p.playerId === guestId && p.timestampMs === poseAt));
+  }
+  const afterMotion = w12Checkpoint(rig.h).players.find((p) => p.id === guestId);
+  assert.ok(Number.isFinite(afterMotion.stillSince));
+  assert.ok(afterMotion.lastPoseAt > (beforeMotion.lastPoseAt ?? -1));
+  rig.clock += 400;
+  const movementAt = rig.clock;
+  pose(0.3);
+  await guest.waitEvent('partyPoses', (event) => event.poses.some((p) => p.playerId === guestId && p.timestampMs === movementAt));
+  const moved = w12Checkpoint(rig.h).players.find((p) => p.id === guestId);
+  assert.equal(moved.stillSince, null, 'observed motion resets stillness');
+  assert.ok(moved.lastPoseAt > afterMotion.lastPoseAt);
+});
+
+test('Wave 13 flood socket PREP seat expiry rebuilds the lobby and lets the host begin again', { timeout: 15000 }, async (t) => {
+  const rig = await w13Rig(t, 'flood', { names: ['Host', 'Guest'], rejoinTtlMs: 1000 });
+  const [host, guest] = rig.clients;
+  const [, guestId] = rig.ids;
+  const commandId = 'w13-reuse-begin-after-prep-reset';
+  const begin = () => {
+    const mark = w12Mark(host);
+    host.sendFrame({ type: 'begin', commandId, stopGeneration: rig.h.getStopGeneration() });
+    return w13Wait(host, mark, (m) => m.haunt.phase === 'PREP', 'begin after replay reset');
+  };
+  await begin();
+  const disconnect = w12Mark(host);
+  await guest.close();
+  await w13Wait(host, disconnect, (m) => m.players.some((p) => p.id === guestId && !p.connected), 'reserved seat disconnected');
+  const expiry = w12Mark(host);
+  rig.clock += 1001;
+  await w13Wait(host, expiry, (m) => m.haunt.phase === 'LOBBY' && !m.players.some((p) => p.id === guestId), 'PREP restart after seat expiry');
+  await begin();
+  const restarted = await w13Phase(rig, host, 'start', 'R1');
+  assert.equal(restarted.haunt.soloHard, true);
 });
