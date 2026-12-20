@@ -181,16 +181,23 @@ function fastForwardToR3(opts = {}) {
   return g;
 }
 
-function deliverTributeHold(g, pid, itemId, { withAck = true } = {}) {
+// Match CerberusGateArPresenter's 400 ms heartbeat. The client must actually
+// confirm the active channel before any 2 s ritual can finish.
+function sustain(g, pid, channelId, ms) {
+  while (ms > 400) {
+    g.advance(400);
+    const ack = g.cmd(pid, 'holdAck', { channelId });
+    assert.equal(ack.ok, true, JSON.stringify(ack));
+    assert.equal(ack.leaseExpiresAt, g.h.getNow() + C.HOLD_LEASE_MS);
+    ms -= 400;
+  }
+  g.advance(ms);
+}
+
+function deliverTributeHold(g, pid, itemId) {
   const started = g.cmd(pid, 'beginCerberusTribute', itemId ? { itemId } : {});
   assert.equal(started.ok, true, `beginCerberusTribute failed: ${JSON.stringify(started)}`);
-  if (withAck) {
-    g.advance(1000);
-    assert.equal(g.cmd(pid, 'holdAck', { channelId: started.channelId }).ok, true);
-    g.advance(1000);
-  } else {
-    g.advance(C.TRIBUTE_DURATION_MS);
-  }
+  sustain(g, pid, started.channelId, C.TRIBUTE_DURATION_MS);
   const finished = g.cmd(pid, 'finishCerberusTribute', { channelId: started.channelId });
   assert.equal(finished.ok, true, `finishCerberusTribute failed: ${JSON.stringify(finished)}`);
   return finished;
@@ -407,9 +414,14 @@ test('witness enforcement in multiplayer (WITNESS_REQUIRED + walk-away cancel) a
   assert.equal(started.directorWitness, false);
 
   g.advance(800);
+  const ack = { channelId: started.channelId, commandId: 'before-witness-left' };
+  assert.equal(g.cmd('p1', 'holdAck', ack).ok, true);
   assert.equal(g.cmd('p2', 'move', { toNodeId: 'spine' }).ok, true);
   assert.equal(g.h.getSnapshot('p1').you.hold, null, 'tribute hold must cancel when witness leaves tribute-door');
   assert.ok(g.h.getLog().some((e) => e.type === 'hold-cancelled' && e.reason === 'witness-lost'));
+  g.walkTo('p2', C.TRIBUTE_NODE);
+  assert.equal(g.cmd('p1', 'holdAck', ack).error.code, 'NO_ACTIVE_HOLD');
+  assert.equal(g.cmd('p1', 'finishCerberusTribute', { channelId: started.channelId }).error.code, 'NO_ACTIVE_HOLD');
 
   // Solo play: Director acts as witness so solo player can complete Win Path A too
   const solo = fastForwardToR3({ seed: 24, players: ['p1'] });
@@ -425,7 +437,7 @@ test('witness enforcement in multiplayer (WITNESS_REQUIRED + walk-away cancel) a
   deliverTributeHold(solo, 'p1', 'obol-03');
   const gate = solo.cmd('p1', 'beginGatePass');
   assert.equal(gate.ok, true);
-  solo.advance(C.GATE_DURATION_MS);
+  sustain(solo, 'p1', gate.channelId, C.GATE_DURATION_MS);
   const fin = solo.cmd('p1', 'finishGatePass', { channelId: gate.channelId });
   assert.equal(fin.ok, true);
   assert.equal(fin.outcome, 'CERBERUS_GATE_PASSED');
@@ -457,41 +469,142 @@ test('Gate Pass requires 3 tributes, all living connected players at tribute-doo
   const gateStart = g.cmd('p1', 'beginGatePass');
   assert.equal(gateStart.ok, true);
   g.advance(1000);
+  assert.equal(g.cmd('p1', 'holdAck', { channelId: gateStart.channelId }).ok, true);
   assert.equal(g.cmd('p2', 'move', { toNodeId: 'hall-fork' }).ok, true);
   assert.equal(g.h.getSnapshot('p1').you.hold, null);
   assert.ok(g.h.getLog().some((e) => e.type === 'hold-cancelled' && e.reason === 'player-left-gate'));
   assert.equal(g.cmd('p1', 'finishGatePass', { channelId: gateStart.channelId }).error.code, 'NO_ACTIVE_HOLD');
 });
 
-// ---------------------------------------------------------------- 5. Initial hold lease = completeAt + HOLD_LEASE_MS & holdAck refresh
-test('initial hold lease (completeAt + HOLD_LEASE_MS) survives full 2s hold without holdAck, extends on holdAck, and expires past lease', () => {
-  const g = fastForwardToR3({ seed: 31, players: ['p1'] });
-  parkCerberusAt(g.h, 'mouth');
-  g.walkTo('p1', C.TRIBUTE_NODE);
+// ---------------------------------------------------------------- 5. Renewable ritual leases
+// Play both waves with the live brain, then earn a suppression window through
+// combat. No saved-state edits or monster overrides are needed to win either way.
+function liveRitual(kind, players = ['p1', 'p2']) {
+  const g = setupPrepAndStartR1({ seed: 31, players });
+  for (const phase of ['BREATHER_1', 'BREATHER_2']) {
+    clearActiveEnemies(g, 'p1', phase);
+    assert.equal(g.cmd('p1', 'skipBreather').ok, true);
+  }
+  assert.equal(g.h.getPhase(), 'R3');
+  g.walkTo('p1', g.h.getSnapshot('p1').cerberus.nodeId);
+  assert.equal(g.cmd('p1', 'hitCerberus', { amount: C.SUPPRESS_DAMAGE }).suppressedNow, true);
+  for (const pid of players) g.walkTo(pid, kind === 'mirror' ? C.MIRROR_NODE : C.TRIBUTE_NODE);
+  if (kind === 'mirror') assert.equal(g.cmd('p1', 'speakTrueName').ok, true);
+  if (kind === 'gate') {
+    deliverTributeHold(g, 'p1', 'obol-01');
+    deliverTributeHold(g, 'p2', 'obol-02');
+    deliverTributeHold(g, 'p2', 'obol-03');
+  }
+  return g;
+}
 
-  // Hold #1: no intermediate holdAck -> still valid at exact completeAt (2000ms)
-  const s1 = g.cmd('p1', 'beginCerberusTribute', { itemId: 'obol-01' });
-  assert.equal(s1.ok, true);
-  assert.equal(s1.leaseExpiresAt, s1.completeAt + C.HOLD_LEASE_MS);
-  g.advance(C.TRIBUTE_DURATION_MS);
-  assert.ok(g.h.getSnapshot('p1').you.hold !== null, 'hold must not prematurely expire at completeAt');
-  const f1 = g.cmd('p1', 'finishCerberusTribute', { channelId: s1.channelId });
-  assert.equal(f1.ok, true);
-  assert.equal(f1.tributesDelivered, 1);
+for (const [kind, begin, finish] of [
+  ['tribute', 'beginCerberusTribute', 'finishCerberusTribute'],
+  ['gate', 'beginGatePass', 'finishGatePass'],
+  ['mirror', 'beginMirrorBanish', 'finishMirrorBanish'],
+]) {
+  test(kind + ' expires at 1500 ms without a heartbeat, then a fresh channel can complete at 2000 ms', () => {
+    const g = liveRitual(kind);
+    const start = g.h.getNow();
+    const first = g.cmd('p1', begin);
+    assert.equal(first.ok, true);
+    assert.equal(first.completeAt, start + 2000);
+    assert.equal(first.leaseExpiresAt, start + 1500);
+    const old = { channelId: first.channelId };
+    g.advance(1499);
+    assert.equal(g.cmd('p1', 'holdAck').error.code, 'INVALID_COMMAND');
+    assert.equal(g.cmd('p2', 'holdAck', old).error.code, 'NO_ACTIVE_HOLD');
+    assert.equal(g.h.getSnapshot('p1').you.hold.leaseExpiresAt, start + 1500);
+    g.advance(1);
+    assert.equal(g.h.getSnapshot('p1').you.hold, null);
+    assert.equal(g.cmd('p1', 'holdAck', old).error.code, 'NO_ACTIVE_HOLD');
+    g.advance(500);
+    assert.equal(g.cmd('p1', finish, old).error.code, 'NO_ACTIVE_HOLD');
+    assert.equal(g.h.getPhase(), 'R3');
+    assert.ok(g.h.getLog().some((e) => e.type === 'hold-cancelled' && e.reason === 'lease-expired' && e.t === start + 1500));
 
-  // Hold #2: holdAck past completeAt refreshes lease; waiting past refreshed lease expires it
-  const s2 = g.cmd('p1', 'beginCerberusTribute', { itemId: 'obol-02' });
-  assert.equal(s2.ok, true);
-  g.advance(2500); // past completeAt (2000), before initial leaseExpiresAt (3500)
-  const ack = g.cmd('p1', 'holdAck', { channelId: s2.channelId });
-  assert.equal(ack.ok, true);
-  assert.equal(ack.leaseExpiresAt, g.h.getNow() + C.HOLD_LEASE_MS);
-  assert.ok(ack.leaseExpiresAt > s2.leaseExpiresAt, 'holdAck past completeAt extends lease');
+    const next = g.cmd('p1', begin);
+    assert.equal(next.ok, true);
+    const current = { channelId: next.channelId };
+    g.advance(1499);
+    assert.equal(g.cmd('p1', 'holdAck', old).error.code, 'STALE_CHANNEL');
+    const ack = g.cmd('p1', 'holdAck', current);
+    assert.equal(ack.leaseExpiresAt, g.h.getNow() + 1500);
+    g.advance(500);
+    assert.equal(g.cmd('p1', finish, current).error.code, 'HOLD_TOO_SHORT');
+    g.advance(1);
+    assert.equal(g.cmd('p1', finish).error.code, 'INVALID_COMMAND');
+    assert.equal(g.cmd('p1', finish, old).error.code, 'STALE_CHANNEL');
+    const result = g.cmd('p1', finish, current);
+    assert.equal(result.ok, true);
+    if (kind === 'tribute') {
+      assert.equal(result.tributesDelivered, 1);
+      assert.equal(result.witnessId, 'p2');
+    } else {
+      assert.equal(result.outcome, kind === 'gate' ? C.GATE_PASSED_OUTCOME : C.BANISHED_OUTCOME);
+      assert.equal(g.h.getPhase(), 'COMPLETE');
+    }
+  });
 
-  // Now wait past the extended lease without finishing -> expires cleanly
-  g.advance(C.HOLD_LEASE_MS);
-  assert.equal(g.h.getSnapshot('p1').you.hold, null);
-  assert.ok(g.h.getLog().some((e) => e.type === 'hold-cancelled' && e.reason === 'lease-expired'));
+  test(kind + ' cannot overlap a revive by the same player, but another player can help', () => {
+    const g = liveRitual(kind, ['p1', 'p2', 'p3', 'p4']);
+    // Isolate channel ownership with two downed targets at the ritual node.
+    const cp = g.h.checkpoint();
+    for (const p of cp.players.slice(2)) Object.assign(p, { hp: 0, downed: true, downedBy: 'cerberus-melee' });
+    g.h.restore(cp);
+    assert.equal(g.cmd('p1', 'revive', { targetId: 'p3' }).ok, true);
+    assert.equal(g.cmd('p1', begin).error.code, 'ALREADY_CHANNELLING');
+    assert.equal(g.cmd('p1', 'revive', { targetId: 'p4' }).error.code, 'ALREADY_CHANNELLING');
+    assert.equal(g.cmd('p1', 'cancelRevive').ok, true);
+    const ritual = g.cmd('p1', begin);
+    assert.equal(ritual.ok, true);
+    assert.equal(g.cmd('p1', 'revive', { targetId: 'p3' }).error.code, 'ALREADY_CHANNELLING');
+    assert.equal(g.cmd('p2', 'revive', { targetId: 'p3' }).ok, true);
+    sustain(g, 'p1', ritual.channelId, 2000);
+    const snap = g.h.getSnapshot('p1');
+    assert.equal(snap.haunt.revives[0].reviverId, 'p2');
+    assert.equal(snap.you.hold.id, ritual.channelId);
+    assert.equal(g.cmd('p1', finish, { channelId: ritual.channelId }).ok, true);
+  });
+}
+
+test('exact renewed expiry beats finish and heartbeat, including a delayed duplicate', () => {
+  const g = liveRitual('tribute');
+  const { channelId } = g.cmd('p1', 'beginCerberusTribute');
+  g.advance(500);
+  const ack = { channelId, commandId: 'heartbeat' };
+  assert.equal(g.cmd('p1', 'holdAck', ack).ok, true);
+  g.advance(1499);
+  assert.equal(g.cmd('p1', 'holdAck', ack).replayed, true);
+  assert.equal(g.h.getSnapshot('p1').you.hold.leaseExpiresAt, g.h.getNow() + 1);
+  g.advance(1);
+  assert.equal(g.cmd('p1', 'holdAck', ack).error.code, 'NO_ACTIVE_HOLD');
+  assert.equal(g.cmd('p1', 'holdAck', { channelId }).error.code, 'NO_ACTIVE_HOLD');
+  assert.equal(g.cmd('p1', 'finishCerberusTribute', { channelId }).error.code, 'NO_ACTIVE_HOLD');
+  assert.equal(g.h.getSnapshot('p1').haunt.cerberus.tributesDelivered, 0);
+});
+
+test('restore cannot revive an old generation or grant an unacknowledged legacy hold extra time', () => {
+  const g = liveRitual('tribute');
+  const { channelId } = g.cmd('p1', 'beginCerberusTribute');
+  sustain(g, 'p1', channelId, 2000);
+  for (const type of ['holdAck', 'finishCerberusTribute']) {
+    for (const fault of ['generation', 'expired', 'legacy']) {
+      const cp = g.h.checkpoint();
+      const [ch] = cp.holds;
+      if (fault === 'generation') cp.stopGeneration++;
+      if (fault === 'expired') ch.leaseExpiresAt = cp.vt;
+      if (fault === 'legacy') {
+        ch.holdAcknowledgedAt = ch.startedAt;
+        ch.leaseExpiresAt = ch.completeAt + C.HOLD_LEASE_MS;
+      }
+      const restored = C.createHaunt({ roomId: cp.opts.roomId, checkpoint: cp });
+      const result = restored.dispatch('p1', { type, commandId: 'late', channelId, stopGeneration: cp.stopGeneration }, cp.real);
+      assert.equal(result.error.code, fault === 'generation' ? 'STALE_GENERATION' : 'NO_ACTIVE_HOLD');
+      assert.equal(restored.getSnapshot('p1').you.hold, null);
+      assert.equal(restored.getSnapshot('p1').haunt.cerberus.tributesDelivered, 0);
+    }
+  }
 });
 
 // ---------------------------------------------------------------- 6. Full Solo (100 HP) Win Path B — True-Name Mirror Banish
@@ -578,12 +691,13 @@ test('Mirror Banish enforces TRUE_NAME_REQUIRED and ITEM_NOT_CARRIED; suppressio
   // p1 starts mirror banish, then let 12s suppression expire -> hold cancelled & Cerberus recovers >= 50% HP
   const bm = g.cmd('p1', 'beginMirrorBanish');
   assert.equal(bm.ok, true);
-  g.advance(C.SUPPRESSED_DURATION_MS);
+  sustain(g, 'p1', bm.channelId, C.SUPPRESSED_DURATION_MS);
   const snap = g.h.getSnapshot('p1');
   assert.equal(snap.haunt.cerberus.suppressed, false);
   assert.equal(snap.haunt.cerberus.trueNameSpoken, true, 'trueNameSpoken persists across suppression cycles');
   assert.ok(snap.haunt.cerberus.hp >= C.BOSS_HP_PARTY * 0.5);
   assert.equal(snap.you.hold, null);
+  assert.ok(g.h.getLog().some((e) => e.type === 'hold-cancelled' && e.reason === 'cerberus-recovered'));
   assert.ok(g.h.getLog().some((e) => e.type === 'cerberus-recovered'));
 });
 
@@ -731,7 +845,7 @@ test('Safety A2: host-drop pause freezes play clock, suppression timers, hold le
   // Host reconnects -> play resumes and hold finishes cleanly
   g.h.setConnected('p1', true, g.getNow());
   assert.equal(g.h.isHostPaused(), false);
-  g.advance(1500);
+  sustain(g, 'p1', hold.channelId, 1500);
   const fin = g.cmd('p1', 'finishMirrorBanish', { channelId: hold.channelId });
   assert.equal(fin.ok, true);
   assert.equal(fin.outcome, 'CERBERUS_BANISHED');
@@ -747,6 +861,9 @@ test('Safety A2: single allStop, stale stopGeneration rejection, and host-only r
 
   const h1 = g.cmd('p1', 'beginCerberusTribute', { itemId: 'obol-01' });
   assert.equal(h1.ok, true);
+  const oldAck = { channelId: h1.channelId, commandId: 'before-stop', stopGeneration: g.h.getStopGeneration() };
+  g.advance(400);
+  assert.equal(g.cmd('p1', 'holdAck', oldAck).ok, true);
 
   // Guest triggers allStop
   const gen0 = g.h.getStopGeneration();
@@ -767,6 +884,15 @@ test('Safety A2: single allStop, stale stopGeneration rejection, and host-only r
   assert.equal(g.cmd('p2', 'resume').error.code, 'NOT_HOST');
   assert.equal(g.cmd('p1', 'resume').ok, true);
   assert.equal(g.h.getPhase(), 'R3');
+
+  // Old packets cannot affect a replacement channel, even with a cached command ID.
+  const replacement = g.cmd('p1', 'beginCerberusTribute', { itemId: 'obol-01' });
+  assert.equal(replacement.ok, true);
+  g.advance(400);
+  assert.equal(g.cmd('p1', 'holdAck', oldAck).error.code, 'STALE_GENERATION');
+  assert.equal(g.cmd('p1', 'holdAck', { ...oldAck, stopGeneration: gen0 + 1 }).error.code, 'STALE_CHANNEL');
+  assert.equal(g.cmd('p1', 'finishCerberusTribute', { channelId: h1.channelId, stopGeneration: gen0 }).error.code, 'STALE_GENERATION');
+  assert.equal(g.h.getSnapshot('p1').you.hold.leaseExpiresAt, replacement.leaseExpiresAt);
 
   // forceAllStop also works
   assert.equal(g.h.forceAllStop('server', g.getNow()).ok, true);
@@ -959,7 +1085,15 @@ test('mid-gate checkpoint/restore preserves all state and completes Gate Pass se
   assert.equal(h2.getSnapshot('p1').you.hold.kind, 'cerberus-gate');
   assert.equal(h2.getSnapshot('p1').you.hold.remainingMs, 1000);
 
-  // Advance remaining 1000ms and finish Gate Pass on restored instance
+  // Renew on the restored instance before advancing the remaining 1000 ms.
+  const ack = h2.dispatch('p1', {
+    type: 'holdAck',
+    channelId: gate.channelId,
+    commandId: 'restored-ack',
+    stopGeneration: h2.getStopGeneration(),
+  }, g.getNow());
+  assert.equal(ack.ok, true);
+  assert.equal(ack.leaseExpiresAt, h2.getNow() + C.HOLD_LEASE_MS);
   const tFin = g.getNow() + 1000;
   h2.advanceTo(tFin);
   const fin = h2.dispatch('p1', {
