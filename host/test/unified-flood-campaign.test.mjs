@@ -55,6 +55,13 @@ test('Wave 13 LAN / Flood duo reads private rises, rescues a teammate, seals and
       assert.ok(!JSON.stringify(peer).includes(rise.text));
       return rise;
     }
+    async function consoleBeforeImpact(rise) {
+      const status = await room.status();
+      const serialized = JSON.stringify(status);
+      assert.ok(!serialized.includes(rise.text));
+      assert.doesNotMatch(serialized, /"(warning|impactAt|schedule|expansion|surge|rehearsal)":/);
+      assert.ok(!status.recentEvents.some((e) => e.phase === rise.phase && e.type === 'rise'));
+    }
 
     await strike();
     const wave2 = await strike();
@@ -66,6 +73,7 @@ test('Wave 13 LAN / Flood duo reads private rises, rescues a teammate, seals and
     const practice = privateWarning(await at(rehearsal - 5_000), 'R2', 1);
     assert.equal(practice.remainingMs, 5_000);
     assert.equal(privateWarning(await at(rehearsal - 1), 'R2', 1).remainingMs, 1);
+    await consoleBeforeImpact(practice);
     for (const f of await at(rehearsal)) {
       assert.equal(f.you.warning.rise, null);
       assert.deepEqual(f.haunt.flood.floodedNodes, [{ nodeId: practice.target, floodedAt: rehearsal }]);
@@ -90,12 +98,18 @@ test('Wave 13 LAN / Flood duo reads private rises, rescues a teammate, seals and
     assert.ok(surge.remainingMs > 4_000 && surge.remainingMs <= 5_000);
     const impact = warning[0].at + surge.remainingMs;
     assert.equal(privateWarning(await at(impact - 1), 'R3', 2).remainingMs, 1);
+    await consoleBeforeImpact(surge);
     for (const f of await at(impact)) {
       assert.equal(f.you.warning.rise, null);
       assert.equal(f.haunt.flood.risesResolved, 1);
       assert.equal(f.haunt.flood.sealOpen, true);
       assert.deepEqual(f.haunt.flood.floodedNodes, [{ nodeId: 'hall', floodedAt: impact }]);
     }
+
+    const announced = (await room.status()).recentEvents.find((e) => e.type === 'rise' && e.phase === 'R3');
+    assert.equal(announced?.t, impact);
+    assert.equal(announced.surge, surge.target);
+    assert.equal(announced.flooded, 'hall');
 
     // The sixth rise floods the last low room by 119 s. Thirteen water hits down the
     // teammate by 158 s. Mouth stays dry and can rescue Spine while the seal is open.
