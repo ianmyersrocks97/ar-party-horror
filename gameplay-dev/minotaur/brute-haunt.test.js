@@ -1932,6 +1932,112 @@ test('a third wipe cancelled at the grace boundary fails even when expireSeats i
   assert.equal(logTypes(m).includes('brute-laid-to-rest'), false);
 });
 
+test('R1 expiry at the first shambler tell suppresses new attacks, but never earlier movement or due hits', () => {
+  function run(expireAt, timeoutAt) {
+    const m = mk();
+    m.start();
+    if (timeoutAt) m.tweak((cp) => { cp.round.endsAt = cp.vt + timeoutAt; });
+    m.h.setConnected('p2', false, m.now());
+    m.h.expireSeats(['p2'], m.now() + expireAt);
+    assert.equal(m.pub().outcome, timeoutAt ? 'ROUND_TIME_UP' : 'INSUFFICIENT_ROSTER');
+    const log = m.h.getLog();
+    assert.ok(log.some((e) => e.type === 'enemy-moved' && e.t === 4000));
+    return log;
+  }
+  assert.equal(run(6000).some((e) => e.type === 'attack-started'), false);
+  assert.equal(run(6000, 6000).some((e) => e.type === 'attack-started'), false);
+  assert.ok(run(6001).some((e) => e.type === 'attack-started' && e.t === 6000));
+  assert.ok(run(7000).some((e) => e.type === 'attack-resolved' && e.t === 7000 && e.outcome === 'hit'));
+});
+
+test('R1 at the full 60s grace boundary defers tells until the roster survives reconciliation', () => {
+  for (const survivors of [['p1'], ['p1', 'p2']]) {
+    const m = mk({ players: [...survivors, 'gone'] });
+    m.start();
+    m.h.setConnected('gone', false);
+    // The phones regain tracking in time for the 60s attack, without taking earlier hits.
+    for (const id of survivors) m.h.setTrackingState(id, 'lost');
+    m.adv(59000);
+    for (const id of survivors) m.h.setTrackingState(id, 'tracking');
+    m.adv(1000);
+    assert.deepEqual(m.pub().attacks, []);
+    assert.equal(m.h.expireSeat('gone', m.now()).expired, true);
+    if (survivors.length === 1) {
+      assert.equal(m.pub().outcome, 'INSUFFICIENT_ROSTER');
+      assert.ok(!logTypes(m).includes('attack-started'));
+      continue;
+    }
+    const tells = m.pub().attacks;
+    assert.ok(tells.length > 0);
+    assert.ok(tells.every((a) => survivors.includes(a.targetId) && a.hitInMs === B.SHAMBLER_TELL_MS));
+    m.cmd('p1', 'cancel');
+    assert.equal(logTypes(m).filter((t) => t === 'attack-started').length, tells.length);
+    m.adv(B.SHAMBLER_TELL_MS);
+    assert.equal(logTypes(m).filter((t) => t === 'attack-resolved').length, tells.length);
+  }
+});
+
+test('R3 delayed reconciliation defers refill and swing without consuming the windup', () => {
+  for (const players of [['p1', 'p2'], ['p1', 'p2', 'p3']]) {
+    const m = mk({ players });
+    m.r3Calm();
+    const gone = players.at(-1);
+    m.h.setConnected(gone, false);
+    m.adv(59000);
+    m.tweak((cp) => {
+      cp.round.nextRefillAt = cp.vt + 1000;
+      cp.brute.cycleAt = cp.vt + 1000 + B.BRUTE_WINDUP_MS;
+    });
+    const before = m.h.getLog().length;
+    m.adv(3000); // The original impact instant passes while waiting for seat removal.
+    assert.equal(m.pub().brute.windup, null);
+    assert.equal(m.pub().enemies.length, 0);
+    m.h.expireSeat(gone, m.now());
+    if (players.length === 2) {
+      assert.equal(m.pub().outcome, 'INSUFFICIENT_ROSTER');
+      assert.ok(!m.h.getLog().slice(before).some((e) => ['enemy-spawned', 'attack-started'].includes(e.type)));
+    } else {
+      assert.equal(m.pub().enemies.length, players.length);
+      assert.equal(m.pub().brute.windup.hitInMs, B.BRUTE_WINDUP_MS);
+      m.adv(B.BRUTE_WINDUP_MS - 1);
+      assert.equal(m.pub().barricade.hp, 50);
+      m.adv(1);
+      assert.equal(m.pub().barricade.hp, 30);
+    }
+  }
+});
+
+test('Chain Tag stays private during expiry and never shortens a warning to fit a late decision', () => {
+  for (const delay of [0, 1]) {
+    const m = chainWorld();
+    m.adv(1000);
+    m.h.setConnected('p3', false);
+    m.tweak((cp) => { cp.players.find((p) => p.id === 'p3').goneMs = 56000; });
+    m.adv(4000 + delay);
+    assert.equal(m.pub().tags[0].targetId, undefined);
+    assert.deepEqual(m.pub().attacks, []);
+    m.h.expireSeat('p3', m.now());
+    if (!delay) assert.equal(m.pub().attacks[0].hitInMs, B.CHAIN_TELL_MS);
+    else assert.equal(m.pub().tags[0].targetId, undefined);
+    m.adv(1000 - delay);
+    assert.deepEqual(m.pub().tags, []);
+    assert.equal(m.hpOf('p2'), delay ? 100 : 100 - B.CHAIN_DAMAGE);
+  }
+});
+
+test('sabotage already announced resolves before roster loss, but no new tell starts at the expiry instant', () => {
+  const m = mk();
+  m.r3Calm();
+  m.tweak((cp) => m.mkShambler(cp, 1, 'spine', { nextMoveAt: cp.vt + 1e9, nextAttackAt: cp.vt + 1e9 }));
+  m.knockDown('p1');
+  assert.equal(m.pub().attacks[0].kind, 'sabotage');
+  m.h.setConnected('p2', false);
+  m.h.expireSeat('p2', m.now() + B.SABOTAGE_CHECK_MS);
+  assert.equal(m.pub().outcome, 'INSUFFICIENT_ROSTER');
+  assert.equal(m.pub().barricade.hp, 50 - B.SABOTAGE_DAMAGE);
+  assert.equal(m.h.getLog().filter((e) => e.type === 'attack-started' && e.kind === 'sabotage').length, 1);
+});
+
 test('an empty roster freezes every R3 deadline, including the next Brute swing', () => {
   const m = mk();
   m.toR3();
@@ -1993,6 +2099,28 @@ test('PREP seat expiry rebuilds a fresh lobby: fresh nonce, empty replay cache, 
   m.h.expireSeats(['p0'], m.now());
   assert.equal(m.h.getPhase(), 'LOBBY');
   assert.equal(m.h.checkpoint().players.length, 0);
+});
+
+test('dispatch and command echo IDs only to the sender on success, error and replay', () => {
+  const m = mk();
+  m.start();
+  for (const [type, fields, expected] of [
+    ['pickupItem', { itemId: 'throwable-1' }, null],
+    ['sidestep', {}, 'NO_CHARGE'],
+  ]) {
+    const commandId = 'private-request-' + type;
+    const cmd = { type, ...fields, commandId, stopGeneration: 0 };
+    const first = m.h.dispatch('p1', cmd, m.now());
+    assert.equal(first.ok, expected === null);
+    assert.equal(code(first), expected);
+    assert.equal(first.commandId, commandId);
+    assert.deepEqual(m.h.command('p1', cmd, m.now()), { ...first, replayed: true });
+    assert.ok(!JSON.stringify([m.snap('p1'), m.snap('p2'), m.h.getSnapshot(), m.h.getLog()]).includes(commandId));
+  }
+  const stale = m.cmd('p1', 'cancel', { commandId: 'old-generation', stopGeneration: 9 });
+  assert.equal(code(stale), 'STALE_GENERATION');
+  assert.equal(stale.commandId, 'old-generation');
+  assert.equal(Object.hasOwn(m.h.dispatch('p1', null, m.now()), 'commandId'), false);
 });
 
 test('replay: the same (player, commandId) returns the cached result and never re-executes', () => {
@@ -2329,7 +2457,9 @@ test('a remote pickup probe is identical for staged, carried and unknown throwab
     assert.equal(log.playerId, undefined);
     const reply = m.cmd('p1', 'pickupItem', { itemId: 'throwable-1' });
     assert.equal(code(reply), 'ITEM_UNAVAILABLE');
-    assert.deepEqual(m.cmd('p1', 'pickupItem', { itemId: 'throwable-99' }), reply);
+    const unknown = m.cmd('p1', 'pickupItem', { itemId: 'throwable-99' });
+    assert.notEqual(unknown.commandId, reply.commandId);
+    assert.deepEqual(unknown, { ...reply, commandId: unknown.commandId });
     return reply;
   });
   assert.deepEqual(replies[0], replies[1]);
@@ -2459,7 +2589,7 @@ test('class 14: while stopped, every gameplay command is refused and nothing mov
   assert.ok(m.snap('p1').stop.stopped);
 });
 
-test('class 17: every refusal has the shape { ok:false, error:{ code, message } } and never carries success fields', () => {
+test('class 17: refusals contain only the error, sender command ID and optional replay marker', () => {
   const m = mk({ players: ['p0', 'p1'] });
   m.start();
   const refusals = [
@@ -2471,6 +2601,6 @@ test('class 17: every refusal has the shape { ok:false, error:{ code, message } 
     assert.equal(r.ok, false, JSON.stringify(r));
     assert.equal(typeof r.error.code, 'string');
     assert.equal(typeof r.error.message, 'string');
-    assert.deepEqual(Object.keys(r).sort().filter((k) => !['ok', 'error', 'replayed'].includes(k)), [], JSON.stringify(r));
+    assert.deepEqual(Object.keys(r).sort().filter((k) => !['ok', 'error', 'commandId', 'replayed'].includes(k)), [], JSON.stringify(r));
   }
 });

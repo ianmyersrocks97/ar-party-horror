@@ -1,6 +1,6 @@
 ﻿'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const {chromium}=require('D:/coach-live/node_modules/playwright');
+const {chromium}=require('../../../../test-playwright.cjs');
 const {createSceneServer}=require('../../../server.cjs'),rooms=require('../../storage.cjs'),D=require('./storage.cjs');
 const evidence=path.resolve(__dirname,'../../../../room-assets-round3-20261119/evidence/terra-cycle3');
 async function setup(t,viewport={width:1280,height:900}){const root=fs.mkdtempSync(path.join(os.tmpdir(),'terra-cycle3-')),server=createSceneServer({port:0,sandboxDataRoot:root}),browser=await chromium.launch({headless:true});t.after(async()=>{await browser.close();await server.close();fs.rmSync(root,{recursive:true,force:true});});const address=await server.whenReady,page=await browser.newPage({viewport}),base=`http://127.0.0.1:${address.port}`;return {root,server,browser,page,base};}

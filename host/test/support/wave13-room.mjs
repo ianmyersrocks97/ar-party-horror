@@ -84,7 +84,8 @@ class Phone extends EventEmitter {
 
   send(type, fields = {}) {
     const commandId = fields.commandId ?? `phone-${this.id}-${++this.seq}`;
-    this.frame({ type, commandId, stopGeneration: this.last.stopGeneration, ...fields });
+    // Match the native client. Minotaur only exposes the nested stop value.
+    this.frame({ type, commandId, stopGeneration: this.last.stop?.generation ?? this.last.stopGeneration, ...fields });
     return commandId;
   }
 

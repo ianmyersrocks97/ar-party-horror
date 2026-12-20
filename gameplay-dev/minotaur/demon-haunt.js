@@ -99,6 +99,7 @@ const TAUNT_EVERY_MS = 15000; // SOURCE DRAFT: Static Mind, 1 per 15s (R3)
 const TAUNT_SANITY_DAMAGE = 20; // SOURCE DRAFT: -20 Sanity, no Health damage
 
 const REAPER_MAX_TAGS = 3; // DESIGN DRAFT: marked player tagged a 3rd time in R3 loses (mirrors Cerberus)
+const WHISPER_REJOIN_MS = 3000; // DESIGN DRAFT: active play since disconnect
 const BARGAIN_OFFER_ROUNDS = [1, 2, 3]; // DESIGN DRAFT: exactly one whisper offer per round
 const R3_GRACE_MS = 20000; // DESIGN DRAFT (Ian-approved shape): a majority INHERITED into R3 gets this long to hold the loophole
 
@@ -288,7 +289,7 @@ function createDemonHaunt(options = {}) {
       // PRIVATE (Two Books). Never copied into a public structure; see getSnapshot / getDirectorSnapshot.
       // contracts: outstanding signatures, keyed by signer id, independent of roster membership.
       // graceUntil: R3 inherited-majority grace deadline (virtual clock). rearmRound: unused since offers are HELD (not re-rolled) across ALL-STOP; kept so old checkpoints restore.
-      bargain: { offers: [], offerN: 0, offerDue: null, history: [], contracts: [], graceUntil: null, rearmRound: null },
+      bargain: { offers: [], offerN: 0, offerDue: null, pendingRecipientId: null, history: [], contracts: [], graceUntil: null, rearmRound: null },
       privateLog: [],
       hitDepth: 0, // >0 while a Demon hit resolves: loss evaluation and circle-break marks wait until the hit is fully resolved
       pendingMark: null,
@@ -604,24 +605,36 @@ function createDemonHaunt(options = {}) {
       }
     }
     S.bargain.offerDue = null;
+    S.bargain.pendingRecipientId = null;
   }
 
   // The whisper schedule is PUBLIC-DERIVED: the round's recipient and text depend only on (seed, matchNonce, round) and the public
   // seat roster / who is up. They never look at who signed or refused (nor at any counter those answers advance), so no player's
   // view of their own whisper can reveal another player's private choice. A recipient who already signed is still whispered to
   // (answering is a no-op), so being skipped is not observable either.
-  function tryOffer() {
+  function tryOffer(atRoundEntry = false) {
     if (S.bargain.offerDue === null || !isPlay() || S.hostPaused) return;
-    const up = new Set(upPlayers().map((p) => p.id));
-    if (!up.size) return; // first eligible moment: retried every step
     const round = S.bargain.offerDue;
     const seats = playersSorted();
+    if (!seats.length) return;
     const base = createMulberry32(S.opts.seed, S.opts.matchNonce | 0).int(seats.length);
-    let recipient = null;
-    for (let k = 0; k < seats.length && !recipient; k += 1) {
-      const seat = seats[(base + round - 1 + k) % seats.length];
-      if (up.has(seat.id)) recipient = seat;
+    const canWait = (p) => p && !p.downed && !p.connected && (p.goneMs || 0) < WHISPER_REJOIN_MS;
+    let recipient = player(S.bargain.pendingRecipientId);
+    if (canWait(recipient)) return;
+    S.bargain.pendingRecipientId = null;
+    if (!recipient?.connected || recipient.downed) {
+      recipient = null;
+      for (let k = 0; k < seats.length && !recipient; k += 1) {
+        const seat = seats[(base + round - 1 + k) % seats.length];
+        if (seat.connected && !seat.downed) recipient = seat;
+        // Reserve only at round entry. A later disconnect cannot extend the window or start a new one.
+        if (atRoundEntry && canWait(seat)) {
+          S.bargain.pendingRecipientId = seat.id;
+          return;
+        }
+      }
     }
+    if (!recipient) return; // first eligible moment: retried every step
     S.bargain.offerDue = null;
     S.bargain.offerN += 1; // private issuance count (Director/checkpoint only; never feeds an id, a pick or a view)
     const rng = createMulberry32(S.opts.seed, (S.opts.matchNonce + Math.imul(round, 7919)) | 0);
@@ -1238,7 +1251,7 @@ function createDemonHaunt(options = {}) {
         maxMarkTags: REAPER_MAX_TAGS,
       });
     }
-    tryOffer(); // the kit reconciles and judges the roster right after (also the R3 entry)
+    tryOffer(true); // the kit reconciles and judges the roster right after (also the R3 entry)
   }
 
   function waveLogic() {
@@ -2266,7 +2279,7 @@ function createDemonHaunt(options = {}) {
     S.imps = c.imps || [];
     S.houndWaves = c.houndWaves || null;
     S.boss = Object.assign({}, S.boss, c.boss || {});
-    S.bargain = Object.assign({ offers: [], offerN: 0, offerDue: null, history: [], contracts: [], graceUntil: null, rearmRound: null }, c.bargain || {});
+    S.bargain = Object.assign({ offers: [], offerN: 0, offerDue: null, pendingRecipientId: null, history: [], contracts: [], graceUntil: null, rearmRound: null }, c.bargain || {});
     S.reaper = Object.assign({ markedId: null, tags: 0, marks: 0 }, c.reaper || {});
     S.ritual = c.ritual || null;
     S.revives = c.revives || [];

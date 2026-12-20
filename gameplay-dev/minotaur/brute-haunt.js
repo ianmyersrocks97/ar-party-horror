@@ -123,6 +123,7 @@ function createBruteHaunt(options = {}) {
   const kit = createHauntKit({
     getState: () => S,
     rosterGate: true,
+    privateTracking: true,
     hooks: {
       timers,
       playStep: advancePlayStep,
@@ -149,7 +150,7 @@ function createBruteHaunt(options = {}) {
   const {
     phase, isPlay, log, player, playersSorted, inventoryOf,
     holdOf, isBusy, newHold, holdResult, cancelHold, requireHold, expireHolds, holdEntriesByPriority,
-    advanceTo, doAllStop, forceAllStop, dispatch, addPlayer, setConnected, setTrackingState, expireSeats,
+    advanceTo, doAllStop, forceAllStop, addPlayer, setConnected, setTrackingState, expireSeats,
   } = kit;
 
   // ------------------------------------------------------------ build / state
@@ -492,15 +493,21 @@ function createBruteHaunt(options = {}) {
     }
   }
 
-  function markTick() {
+  function expireMarks() {
     for (const m of S.marks.slice().sort((a, b) => ord(a.id, b.id))) {
       const e = shamblerById(m.attackerId);
-      if (!e || e.status !== 'ALIVE' || isStunned(e)) { removeMark(m, 'attacker-gone'); continue; }
-      if (S.vt >= m.endsAt) { removeMark(m, 'expired'); continue; }
+      if (!e || e.status !== 'ALIVE' || isStunned(e)) removeMark(m, 'attacker-gone');
+      else if (S.vt >= m.endsAt) removeMark(m, 'expired');
+    }
+  }
+
+  function startChainTells() {
+    for (const m of S.marks.slice().sort((a, b) => ord(a.id, b.id))) {
       if (!m.published && m.targetId !== null && S.vt >= m.telegraphAt) {
+        const e = shamblerById(m.attackerId);
         const target = player(m.targetId);
-        if (!able(target) || target.nodeId !== m.nodeId || hops(e.nodeId, m.nodeId) !== 1) {
-          // Never reveal an invalid target, retry it on a later tick, or reroll the pursuit.
+        if (m.endsAt - S.vt < CHAIN_TELL_MS || !e || !able(target) || target.nodeId !== m.nodeId || hops(e.nodeId, m.nodeId) !== 1) {
+          // A late roster decision must not reveal a target with less than a full tell left in the tag.
           m.targetId = null;
           m.nodeId = null;
           continue;
@@ -596,6 +603,7 @@ function createBruteHaunt(options = {}) {
   function bruteWindup() {
     const b = S.brute;
     if (!bruteUpright() || b.windupStarted || S.vt < b.cycleAt - BRUTE_WINDUP_MS) return;
+    b.cycleAt = S.vt + BRUTE_WINDUP_MS; // A deferred swing still gets the full warning.
     b.windupStarted = true;
     if (S.barricade.hp > 0) {
       beginAttack({ kind: 'brute-board', sourceId: 'brute', nodeId: BARRICADE_NODE, damage: BRUTE_HIT_DAMAGE, tellMs: b.cycleAt - S.vt });
@@ -632,13 +640,12 @@ function createBruteHaunt(options = {}) {
       endsAt: suppressedUntil, // exclusive end
       strikerId,
       wipe: null,
-      nextSabotageCheckAt: S.vt + SABOTAGE_CHECK_MS,
+      nextSabotageCheckAt: S.vt, // immediately after the fall, once the roster is settled
       saboteurId: null,
     };
     S.brute.state = 'fallen'; // position frozen where it stood
     for (const a of S.attacks.filter((x) => x.sourceId === 'brute')) dropAttack(a, 'brute-fallen');
     log('brute-fallen', { strikerId, endsAt: S.fall.endsAt, failedFalls: S.brute.failedFalls });
-    sabotageCheck(); // immediately on fall
   }
 
   // The ONE recovery: exactly once per fall, however many things end it at the same instant.
@@ -896,8 +903,15 @@ function createBruteHaunt(options = {}) {
   }
 
   function checkProgress() {
-    if (!isPlay() || !S.players.size || S.hostPaused) return;
     kit.judge(); // Commands such as cancelling a third wipe can end the run without changing a seat.
+    if (!kit.canScheduleActions()) return;
+    // The kit runs this after judging a step or reconciling an expiry batch. Only
+    // a surviving party can receive new tells. Never consume a deferred cadence.
+    startChainTells();
+    refillTick();
+    sabotageTick();
+    stepShamblers();
+    bruteWindup();
     const ph = phase();
     if (ph === 'R1') {
       if (S.shamblers.length > 0 && S.shamblers.every((e) => e.status === 'DEAD')) reportClear(1);
@@ -935,8 +949,11 @@ function createBruteHaunt(options = {}) {
 
   // ------------------------------------------------------------ clock
   // Every deadline is folded into ONE scan together with the kit's seat/hold timers. `next` can never pass `limit`.
-  function timers({ edge }) {
+  function timers({ edge, future }) {
     const ph = phase();
+    // Keep scanning future edges, but do not spin draining overdue actions while
+    // the host is still reconciling seats. Existing timers keep their deadlines.
+    const action = kit.canScheduleActions() ? edge : future;
     for (const p of S.players.values()) {
       if (p.trackingState !== 'tracking' && !p.trackingImmune && p.trackingLostAtVt !== null) {
         const at = p.trackingLostAtVt + S.trackingImmunityDelayMs;
@@ -944,21 +961,24 @@ function createBruteHaunt(options = {}) {
       }
     }
     if (S.round) edge(S.round.endsAt);
-    if (S.fall) { edge(S.fall.endsAt); edge(S.fall.nextSabotageCheckAt); }
+    if (S.fall) { edge(S.fall.endsAt); action(S.fall.nextSabotageCheckAt); }
     for (const a of S.attacks) edge(a.hitAt);
     for (const r of S.revives) edge(r.completeAt);
-    for (const m of S.marks) { edge(m.endsAt); if (!m.published && m.targetId !== null) edge(m.telegraphAt); }
+    for (const m of S.marks) { edge(m.endsAt); if (!m.published && m.targetId !== null) action(m.telegraphAt); }
     for (const e of S.shamblers) {
       if (e.status !== 'ALIVE') continue;
-      edge(e.nextMoveAt);
-      edge(e.nextAttackAt);
+      action(e.nextMoveAt);
+      action(e.nextAttackAt);
     }
-    if (bruteUpright()) edge(S.brute.windupStarted ? S.brute.cycleAt : S.brute.cycleAt - BRUTE_WINDUP_MS);
-    if (ph === 'R3' && S.round) edge(S.round.nextRefillAt);
+    if (bruteUpright()) {
+      if (S.brute.windupStarted) edge(S.brute.cycleAt);
+      else action(S.brute.cycleAt - BRUTE_WINDUP_MS);
+    }
+    if (ph === 'R3' && S.round) action(S.round.nextRefillAt);
   }
 
   // The order inside one instant: phase timeout, lease/window expiry, due tells + status changes, invalidations, revives,
-  // new spawns/movement/tells, then roster/loss and objective clear (checkProgress).
+  // roster/loss, then new spawns/movement/tells and objective clear (checkProgress).
   function advancePlayStep(dt) {
     kit.stepClock(dt);
     if (!inRoundPhase()) return;
@@ -969,14 +989,10 @@ function createBruteHaunt(options = {}) {
       fallExpiry();
       activateDueTrackingImmunities();
       resolveDueAttacks();
-      markTick();
+      expireMarks();
       bruteCycleTick();
       validateChannels();
       completeRevives();
-      refillTick();
-      sabotageTick();
-      stepShamblers();
-      bruteWindup();
     });
   }
 
@@ -1287,6 +1303,12 @@ function createBruteHaunt(options = {}) {
       default:
         return fail('UNKNOWN_COMMAND', `unknown command type ${String(cmd.type)}`);
     }
+  }
+
+  // The request ID belongs only in the sender's reply, including errors and replays.
+  function dispatch(pid, cmd, real) {
+    const result = kit.dispatch(pid, cmd, real);
+    return typeof cmd?.commandId === 'string' ? { ...result, commandId: cmd.commandId } : result;
   }
 
   // ------------------------------------------------------------ roster / connection / seat expiry

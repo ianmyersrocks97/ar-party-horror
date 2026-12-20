@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const {chromium}=require('D:/coach-live/node_modules/playwright'),{createSceneServer}=require('../../server.cjs');
+const {chromium}=require('../../../test-playwright.cjs'),{createSceneServer}=require('../../server.cjs');
 for(const roomId of ['minotaur-room-a','minotaur-room-b'])test(`I008 player support phone path ${roomId}`,async t=>{
  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'support-phone-')),server=createSceneServer({port:0,sandboxDataRoot:temp}),browser=await chromium.launch({headless:true});
  const dest=path.resolve(__dirname,'../../../../ops/haunt-build/test_runs/browser-player-support'),ctx=await browser.newContext({viewport:{width:390,height:844}}),peerCtx=await browser.newContext({viewport:{width:390,height:844}});await ctx.tracing.start({screenshots:true,snapshots:true});await peerCtx.tracing.start({screenshots:true,snapshots:true});

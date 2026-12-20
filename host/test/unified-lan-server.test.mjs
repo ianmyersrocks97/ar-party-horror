@@ -124,6 +124,22 @@ class SocketIoTestClient {
   }
 }
 
+// Three ordinary 20-damage hits, a second apart, cross the 50-in-5s threshold.
+// A fresh frame matters here, especially after the Clown's instant recovery.
+async function landThreeHits(client, hit, advanceSecond, isDown) {
+  for (let i = 1; i <= 3; i++) {
+    if (i > 1) advanceSecond();
+    const mark = client.frames.length;
+    hit();
+    const snap = await client.waitFrame(
+      (m) => m.type === 'snapshot' && m.haunt?.phase === 'R3' && client.frames.indexOf(m) >= mark &&
+        (i < 3 || isDown(m)),
+      `hit ${i} of 3`,
+    );
+    assert.equal(isDown(snap), i === 3, 'the third base hit crosses the stun threshold');
+  }
+}
+
 test('native socket.ts: 10-min seat reservation on disconnect, host-drop pause, resume on reconnect, explicit leave revokes token', async () => {
   const tempCwd = mkdtempSync(join(tmpdir(), 'haunt-a2-native-'));
   const prevCwd = process.cwd();
@@ -1754,12 +1770,10 @@ test('Wave 7 W7-A: multi-haunt Queen (H3-01.the-queen) LOBBY switcher, Queen Soc
   srv.unified.haunt.getBrain().ignorePlayer(hJoin.playerId);
   srv.unified.haunt.getBrain().ignorePlayer(gJoin.playerId);
 
-  send(guest, 'hitQueen', { amount: 50 });
-  const stunnedSnap = await guest.waitFrame(
-    (m) => m.type === 'snapshot' && m.haunt?.phase === 'R3' && m.queen?.state === 'Stunned',
-    'queen stunned via hitQueen',
+  await landThreeHits(
+    guest, () => send(guest, 'hitQueen', { amount: 20 }), () => { clock += 1000; },
+    (m) => m.queen?.state === 'Stunned',
   );
-  assert.equal(stunnedSnap.queen.state, 'Stunned');
 
   send(guest, 'beginSeal', { anchorNodeId: 'mouth', itemId: 'holy-water' });
   const sealHoldSnap = await guest.waitFrame(
@@ -2678,13 +2692,11 @@ test('Wave 9 W9-C1: Drowned Ghost (H4-03.drowned-seal) LOBBY switcher, strict Zo
   srv.unified.haunt.getBrain().ignorePlayer(hJoin.playerId);
   srv.unified.haunt.getBrain().ignorePlayer(gJoin.playerId);
 
-  // Stun Drowned Ghost with hitDrowned (50)
-  send(host, 'hitDrowned', { amount: 50 });
-  const stunSnap = await host.waitFrame(
-    (m) => m.type === 'snapshot' && m.haunt?.phase === 'R3' && m.drowned?.state === 'Stunned',
-    'drowned stunned',
+  // The salt carrier has no silver bell and needs three ordinary hits.
+  await landThreeHits(
+    host, () => send(host, 'hitDrowned', { amount: 20 }), () => { clock += 1000; },
+    (m) => m.drowned?.state === 'Stunned',
   );
-  assert.equal(stunSnap.drowned.state, 'Stunned');
 
   // Step 1: Host Salts tribute-door (5s)
   send(host, 'beginSalt', { itemId: 'sea-salt' });
@@ -3252,10 +3264,9 @@ test('Wave 10 W10-B1: Humming Clown (H0-03.humming-clown) LOBBY switcher, strict
 
   for (let strikeNum = 1; strikeNum <= 3; strikeNum += 1) {
     if (strikeNum > 1) {
-      send(host, 'hitClown', { amount: 50 });
-      await host.waitFrame(
-        (m) => m.type === 'snapshot' && m.haunt?.clown?.suppressed === true && m.haunt?.clown?.hitsLanded === strikeNum - 1,
-        `clown suppressed ${strikeNum}`,
+      await landThreeHits(
+        host, () => send(host, 'hitClown', { amount: 20 }), () => { clock += 1000; },
+        (m) => m.haunt.clown.suppressed && m.haunt.clown.hitsLanded === strikeNum - 1,
       );
     }
     send(host, 'beginClownStrike', { itemId: 'sledge-prop' });
@@ -3464,13 +3475,13 @@ test('Wave 10 W10-B1: Werewolf (H6-03.werewolf-restraint) LOBBY switcher, strict
   srv.unified.haunt.getBrain().ignorePlayer(hJoin.playerId);
   srv.unified.haunt.getBrain().ignorePlayer(gJoin.playerId);
 
-  // 3. silverStrike (40 silver dmg) + hitWerewolf (15 silver dmg) -> silverStunned!
+  // 3. silverStrike gets the blade bonus (40). A silver hit still does base damage (20).
   send(host, 'silverStrike', { itemId: 'silver-blade' });
   await host.waitFrame((m) => m.type === 'snapshot' && m.haunt?.werewolf?.hp === 160, 'werewolf silverStrike hit');
 
-  send(host, 'hitWerewolf', { amount: 15, silver: true });
+  send(host, 'hitWerewolf', { amount: 1, silver: true });
   await host.waitFrame(
-    (m) => m.type === 'snapshot' && m.haunt?.werewolf?.silverStunned === true,
+    (m) => m.type === 'snapshot' && m.haunt?.werewolf?.silverStunned === true && m.haunt.werewolf.hp === 140,
     'werewolf silverStunned',
   );
 
@@ -3847,7 +3858,7 @@ test('Wave 11 W11-B1: Cerberus (H5-03.cerberus-gate) LOBBY switcher, strict Zod 
   assert.equal(directSrv.unified.haunt.dispatch(sJoin.playerId, { type: 'skipBreather', commandId: 'cs-b2', stopGeneration: 0 }, directClock).ok, true);
   assert.equal(directSrv.unified.haunt.getPhase(), 'R3');
 
-  // Position solo player + Cerberus at spine, speakTrueName, suppress with hitCerberus(50), 2s mirror banish -> CERBERUS_BANISHED
+  // Position solo player + Cerberus at spine, speakTrueName, suppress with hits, then banish with the mirror.
   const scp3 = directSrv.unified.haunt.checkpoint();
   scp3.players.find((p) => p.id === sJoin.playerId).nodeId = 'spine';
   scp3.brain.nodeId = 'spine';
@@ -3860,10 +3871,9 @@ test('Wave 11 W11-B1: Cerberus (H5-03.cerberus-gate) LOBBY switcher, strict Zod 
   sendSolo('speakTrueName');
   await solo.waitFrame((m) => m.type === 'snapshot' && m.haunt?.cerberus?.trueNameSpoken === true, 'cerberus trueNameSpoken');
 
-  sendSolo('hitCerberus', { amount: 50 });
-  await solo.waitFrame(
-    (m) => m.type === 'snapshot' && m.haunt?.cerberus?.suppressed === true && m.haunt?.cerberus?.mirrorAvailable === true,
-    'cerberus suppressed & mirrorAvailable',
+  await landThreeHits(
+    solo, () => sendSolo('hitCerberus', { amount: 20 }), () => { directClock += 1000; },
+    (m) => m.haunt.cerberus.suppressed && m.haunt.cerberus.mirrorAvailable,
   );
 
   sendSolo('beginMirrorBanish', { itemId: 'obsidian-mirror' });
@@ -4109,9 +4119,9 @@ test('Wave 11 W11-B1: Sidhe Fairy Queen (H9-02.fairy-vote) LOBBY switcher, stric
   srv.unified.haunt.getBrain().ignorePlayer(g1Join.playerId);
   srv.unified.haunt.getBrain().ignorePlayer(g2Join.playerId);
 
-  // Verify hitFairy (including optional itemId) and useRowanCharm over WebSocket
-  send(wardClient, 'hitFairy', { amount: 25, itemId: 'cold-iron-nail' });
-  await wardClient.waitFrame((m) => m.type === 'snapshot' && m.haunt?.fairy?.hp === 175, 'fairy hitFairy 25');
+  // Cold iron adds 20 to the base 20 even when the phone claims maximum damage.
+  send(wardClient, 'hitFairy', { amount: 200, itemId: 'cold-iron-nail' });
+  await wardClient.waitFrame((m) => m.type === 'snapshot' && m.haunt?.fairy?.hp === 160, 'fairy cold iron hit');
   send(banishClient, 'useRowanCharm', { itemId: 'rowan-charm' });
   await banishClient.waitFrame((m) => m.type === 'snapshot' && m.you?.sanity === 90, 'fairy useRowanCharm');
 

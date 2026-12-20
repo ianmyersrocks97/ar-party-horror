@@ -525,7 +525,7 @@ export function registerUnifiedHaunt(
   options: UnifiedHauntOptions = {},
 ): UnifiedHauntHandle {
   const repoRoot = findRepoRoot(options.appRoot);
-  const { createHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'haunt.js'));
+  const { createHaunt, ATTACK_CONFIG: minotaurAttack } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'haunt.js'));
   const { createDraculaHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'dracula-haunt.js'));
   const { createQueenHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'queen-haunt.js'));
   const { createTalosHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'talos-haunt.js'));
@@ -1004,7 +1004,15 @@ export function registerUnifiedHaunt(
       if (results.some((res) => res.lobbyReset)) break; // the new lobby drops every disconnected reservation
     }
     if (wave13 && !switching) haunt.advanceTo(t);
-    const reset = results.some((res) => res.lobbyReset);
+    let reset = results.some((res) => res.lobbyReset);
+    if (!switching && !reset && sessions.size === 0 && results.some((res) => res.expired)) {
+      // A room can outlive its last party, even during play or ALL-STOP.
+      // Retain the room and selections. Rebuild all run-scoped state only
+      // once every seat, including any outstanding reservation, has gone.
+      haunt = createHauntInstance(hauntType);
+      hauntRevision++;
+      reset = true;
+    }
     if (reset) {
       // A PREP reset retains connected heroes only, including when the final roster is empty.
       // The old host, replay entries and even some reservations not yet due may be gone.
@@ -1842,18 +1850,31 @@ export function registerUnifiedHaunt(
           sendError(socket, 'TRACKING_LOST', 'cannot vote while tracking is lost', parsedCmd.data.commandId);
           return;
         }
-        syncOverlayPlayers(t);
-        const voteRes = gameTypeOverlay.castVote(st.playerId, parsedCmd.data.targetId, overlayTime(t));
+        // The host timer can be late. Close the previous meeting before applying input at the boundary.
+        haunt.advanceTo(t);
+        advanceOverlay(t);
+        const voteRes = gameTypeOverlay.castVote(st.playerId, parsedCmd.data.targetId, overlayTime(t), parsedCmd.data.commandId);
         if (!voteRes?.ok) {
           sendError(socket, 'INVALID_VOTE', voteRes?.error ?? 'vote rejected', parsedCmd.data.commandId);
           return;
         }
-        advanceOverlay(t);
-        broadcastSnapshots(true);
+        if (voteRes.replayed) emitFrame(socket, { type: 'command-replayed', commandId: parsedCmd.data.commandId });
+        if (voteRes.resolved) {
+          advanceOverlay(t);
+          broadcastSnapshots(true);
+        } else sendSnapshot(st, true);
         return;
       }
 
       let dispatchPayload: any = parsedCmd.data;
+      // Older clients send a damage amount on boss hits. Validate the original frame for
+      // compatibility, then leave damage, item modifiers, range and phase rules to the engine.
+      // Minotaur alone requires an explicit amount even on its internal dispatch API.
+      if (!isWave13(hauntType) && parsedCmd.data.type.startsWith('hit')) {
+        dispatchPayload = { ...parsedCmd.data };
+        if (dispatchPayload.type === 'hitMinotaur') dispatchPayload.amount = minotaurAttack.STRIKE_DAMAGE;
+        else delete dispatchPayload.amount;
+      }
       if (parsedCmd.data.type === 'reportMotion') {
         const motionData = parsedCmd.data;
         const staleMotion =
@@ -1942,6 +1963,9 @@ export function registerUnifiedHaunt(
           options.onResume?.(event);
         } else {
           advanceOverlay(t);
+          // A lease renewal is private. The next normal tick publishes any
+          // elapsed game time without revealing the actor's heartbeat cadence.
+          if (isWave13(hauntType) && parsedCmd.data.type === 'holdAck') return sendSnapshot(st, true);
         }
       }
       broadcastSnapshots(!isWave13(hauntType));

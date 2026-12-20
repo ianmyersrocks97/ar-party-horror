@@ -1,5 +1,5 @@
 'use strict';
-const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const os=require('node:os');const path=require('node:path');const {chromium}=require('D:/coach-live/node_modules/playwright');const {createSceneServer}=require('../server.cjs');
+const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const os=require('node:os');const path=require('node:path');const {chromium}=require('../../test-playwright.cjs');const {createSceneServer}=require('../server.cjs');
 test('Chromium edits/reloads two layouts, renders actual state, completes R1, terminal STOP and isolated replay',async t=>{
  const evidence=path.join(__dirname,'evidence');fs.mkdirSync(evidence,{recursive:true});const root=fs.mkdtempSync(path.join(os.tmpdir(),'metric-browser-')),dev=createSceneServer({port:0,sandboxDataRoot:root}),browser=await chromium.launch({headless:true}),errors=[];const address=await dev.whenReady,origin=`http://127.0.0.1:${address.port}`,url=origin+'/sandbox';
  t.after(async()=>{await browser.close();await dev.close();fs.rmSync(root,{recursive:true,force:true});assert.deepEqual(errors,[]);});

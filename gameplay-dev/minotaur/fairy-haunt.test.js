@@ -1209,6 +1209,236 @@ test('15. expireSeat: returns carried items, promotes host, and reassigns unexpo
   assert.equal(evA.includes('changeling-reassigned'), false);
 });
 
+// Run each ordering from the same checkpoint, including private assignments and replay state.
+function expireBothOrders(g, ids, delay = 0) {
+  const before = g.h.checkpoint();
+  g.setNow(g.getNow() + delay);
+  const result = g.h.expireSeats(ids, g.getNow());
+  const after = g.h.checkpoint();
+  g.h.restore(before);
+  assert.deepEqual(g.h.expireSeats(ids.slice().reverse(), g.getNow()), result);
+  assert.deepEqual(g.h.checkpoint(), after);
+  return result;
+}
+
+test('batch expiry gives the final eligible survivor the solo path before judging the circle', () => {
+  const g = fastForwardToR3({ players: ['p1', 'p2', 'p3'] });
+  parkQueenAt(g.h, 'hall');
+  assert.equal(g.cmd('p1', 'voteChangeling', { targetId: 'p2' }).removedFromCircle, true);
+  const owners = ['p1', 'p2'].map((id) => g.h.getSnapshot(id).you);
+  for (const owner of owners) g.h.setConnected(owner.id, false, g.getNow());
+  const frozen = g.h.getNow();
+  assert.deepEqual(expireBothOrders(g, ['p2', 'p3', 'p1', 'missing', 'p1'], F.DISCONNECT_GRACE_MS),
+    { ok: true, expired: true, promotedHost: 'p3', hostResumed: true });
+  assert.equal(g.h.getNow(), frozen);
+  assert.equal(g.h.isHostPaused(), false);
+  assert.equal(g.h.getCampaign().hostActorId, 'p3');
+  const s = g.h.getSnapshot('p3');
+  assert.equal(s.round.state, 'R3');
+  assert.equal(s.haunt.fairy.soloMode, true);
+  assert.equal(s.you.isChangeling, false);
+  assert.deepEqual(s.haunt.fairy.removedVoterIds, []);
+  assert.deepEqual(g.h.getLog().filter((e) => e.type === 'seat-expired').map((e) => e.remainingPlayers), [1, 1]);
+  assert.deepEqual(g.h.getLog().filter((e) => e.type === 'host-promoted').map((e) => e.newHost), ['p3']);
+  for (const owner of owners) {
+    assert.ok(owner.inventory.length);
+    for (const id of owner.inventory) {
+      const item = s.items.find((it) => it.id === id);
+      assert.deepEqual([item.state, item.nodeId, item.carriedBy], ['STAGED', owner.nodeId, null]);
+    }
+  }
+  g.walkTo('p3', F.DECOY_NODE);
+  assert.equal(g.cmd('p3', 'voteChangeling', { targetId: F.DECOY_TARGET_ID }).correct, true);
+  g.walkTo('p3', F.TRUE_NAME_NODE);
+  assert.equal(g.cmd('p3', 'speakTrueName').ok, true);
+  g.walkTo('p3', F.BANISH_NODE);
+  const { channelId } = g.cmd('p3', 'beginFairyBanish');
+  g.advance(1000);
+  heartbeat(g, { p3: channelId });
+  g.advance(1000);
+  assert.equal(g.cmd('p3', 'finishFairyBanish', { channelId }).completed, true);
+  assert.equal(g.h.getPhase(), 'COMPLETE');
+});
+
+test('batch expiry privately reassigns only a departing Changeling, once, among retained voters', () => {
+  const views = [];
+  for (const matchNonce of [1, 2]) {
+    const players = ['p1', 'p2', 'p3', 'p4', 'p5'];
+    const g = fastForwardToR3({ players, matchNonce });
+    const original = findSecretChangeling(g.h, players);
+    assert.equal(original, matchNonce === 1 ? 'p1' : 'p4');
+    assert.equal(g.cmd('p3', 'voteChangeling', { targetId: 'p5' }).removedFromCircle, true);
+    for (const id of ['p1', 'p2']) g.h.setConnected(id, false, g.getNow());
+    const result = expireBothOrders(g, ['p1', 'p2']);
+    const role = findSecretChangeling(g.h, ['p3', 'p4', 'p5']);
+    assert.notEqual(role, 'p3');
+    if (original === 'p4') assert.equal(role, original);
+    assert.equal(g.h.checkpoint().boss.changelingReassignCount, original === 'p1' ? 1 : 0);
+    const spectator = g.h.getSnapshot(null);
+    assert.equal(spectator.haunt.fairy.exposedChangelingId, null);
+    assert.deepEqual(spectator.haunt.fairy.removedVoterIds, ['p3']);
+    views.push({ result, spectator, nonVoter: g.h.getSnapshot('p3'), log: g.h.getLog(), recent: g.h.getRecentLog() });
+    assert.equal(g.cmd('p3', 'voteChangeling', { targetId: role }).error.code, 'VOTER_REMOVED');
+    assert.equal(g.cmd(role === 'p4' ? 'p5' : 'p4', 'voteChangeling', { targetId: role }).correct, true);
+  }
+  assert.deepEqual(views[0], views[1]);
+});
+
+test('batch expiry freezes surviving ritual leases and resets overlap only when a holder departs', () => {
+  for (const ward of ['p1', 'p3']) {
+    const players = ['p1', 'p2', 'p3', 'p4'];
+    const g = fastForwardToR3({ players, matchNonce: 1 });
+    parkQueenAt(g.h, 'corner-a');
+    assert.equal(g.cmd('p3', 'voteChangeling', { targetId: 'p1' }).correct, true);
+    g.walkTo(ward, F.WARD_NODE);
+    g.walkTo('p4', F.BANISH_NODE);
+    assert.equal(g.cmd(ward, 'speakTrueName').ok, true);
+    const w = g.cmd(ward, 'beginFairyWard');
+    const b = g.cmd('p4', 'beginFairyBanish');
+    g.advance(1000);
+    heartbeat(g, { [ward]: w.channelId, p4: b.channelId });
+    assert.equal(overlap(g), 1000);
+    const lease = currentHold(g, 'p4').leaseExpiresAt;
+    for (const id of ['p1', 'p2']) g.h.setConnected(id, false, g.getNow());
+    expireBothOrders(g, ['p1', 'p2'], 600001);
+    const status = g.h.getSnapshot('p4').haunt.fairy;
+    assert.equal(status.exposedChangelingId, 'p1');
+    assert.equal(status.dualWardBanishMs, ward === 'p1' ? 0 : 1000);
+    assert.equal(currentHold(g, 'p4').leaseExpiresAt, lease);
+    if (ward === 'p1') {
+      assert.equal(status.wardHolderId, null);
+      assert.equal(g.cmd('p4', 'finishFairyBanish', { channelId: b.channelId }).error.code, 'NEED_WARD_AND_BANISH');
+      g.walkTo('p3', F.WARD_NODE);
+      const replacement = g.cmd('p3', 'beginFairyWard');
+      assert.equal(g.cmd('p3', 'holdAck', { channelId: w.channelId }).error.code, 'STALE_CHANNEL');
+      g.advance(1000);
+      heartbeat(g, { p3: replacement.channelId, p4: b.channelId });
+    } else {
+      assert.equal(currentHold(g, 'p3').id, w.channelId);
+    }
+    g.advance(1000);
+    assert.equal(g.cmd('p4', 'finishFairyBanish', { channelId: b.channelId }).completed, true);
+  }
+});
+
+test('batch expiry on an active clock keeps the exact 1500 ms lease boundary', () => {
+  const players = ['p1', 'p2', 'p3', 'p4'];
+  const g = fastForwardToR3({ players });
+  parkQueenAt(g.h, 'corner-a');
+  assert.equal(g.cmd('p1', 'voteChangeling', { targetId: findSecretChangeling(g.h, players) }).correct, true);
+  g.walkTo('p1', F.WARD_NODE);
+  assert.equal(g.cmd('p1', 'speakTrueName').ok, true);
+  g.walkTo('p2', F.BANISH_NODE);
+  const channels = startHolds(g);
+  for (const id of ['p3', 'p4']) g.h.setConnected(id, false, g.getNow());
+  const start = g.h.getNow();
+  g.advance(F.HOLD_LEASE_MS - 1);
+  assert.equal(overlap(g), 1499);
+  expireBothOrders(g, ['p3', 'p4'], 1);
+  assert.equal(g.h.getNow(), start + 1500);
+  assert.equal(overlap(g), 0);
+  assert.deepEqual(g.h.getSnapshot('p1').haunt.holds, []);
+  assert.equal(g.cmd('p2', 'holdAck', { channelId: channels.p2 }).error.code, 'NO_ACTIVE_HOLD');
+});
+
+test('batch expiry drops both ends of frozen revives and attacks without disturbing retained pairs', () => {
+  const g = fastForwardToR3({ players: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'] });
+  parkQueenAt(g.h, 'mouth');
+  const cp = g.h.checkpoint();
+  for (const p of cp.players) {
+    p.nodeId = 'hall';
+    if (['p2', 'p3', 'p5'].includes(p.id)) Object.assign(p, { hp: 0, downed: true });
+  }
+  cp.attacks = ['p1', 'p4'].map((targetId) => ({
+    id: 'lure-' + targetId, kind: 'queen-glamour-lure', creatureId: 'fairy-queen',
+    targetId, hitAt: cp.vt + 6000, gen: cp.stopGeneration,
+  }));
+  g.h.restore(cp);
+  for (const [id, targetId] of [['p1', 'p3'], ['p4', 'p2'], ['p6', 'p5']]) {
+    assert.equal(g.cmd(id, 'revive', { targetId }).ok, true);
+  }
+  for (const id of ['p1', 'p2']) g.h.setConnected(id, false, g.getNow());
+  expireBothOrders(g, ['p1', 'p2'], F.REVIVE_MS);
+  const view = g.h.getSnapshot('p4').haunt;
+  assert.deepEqual(view.revives.map((r) => [r.reviverId, r.targetId]), [['p6', 'p5']]);
+  assert.deepEqual(view.attacks.map((a) => a.targetId), ['p4']);
+  g.advance(F.REVIVE_MS);
+  assert.equal(g.h.getSnapshot('p5').you.hp, F.REVIVE_HP);
+  assert.equal(g.h.getSnapshot('p3').you.downed, true);
+});
+
+test('batch expiry updates the stopped campaign and decides the final circle only on resume', () => {
+  for (const exposed of [false, true]) {
+    const g = fastForwardToR3({ players: ['p1', 'p2', 'p3'], matchNonce: 1 });
+    if (exposed) assert.equal(g.cmd('p2', 'voteChangeling', { targetId: 'p1' }).correct, true);
+    assert.equal(g.cmd('p2', 'allStop').ok, true);
+    for (const id of ['p1', 'p2']) g.h.setConnected(id, false, g.getNow());
+    expireBothOrders(g, ['p1', 'p2']);
+    assert.equal(g.h.getPhase(), 'STOPPED');
+    assert.equal(g.h.checkpoint().preStopCamp.hostActorId, 'p3');
+    g.h.restore(g.h.checkpoint());
+    assert.equal(g.cmd('p3', 'resume').ok, true);
+    assert.equal(g.h.getCampaign().hostActorId, 'p3');
+    const status = g.h.getSnapshot('p3').haunt.fairy;
+    assert.equal(status.soloMode, !exposed);
+    assert.equal(status.outcome, exposed ? F.CIRCLE_BROKEN_OUTCOME : null);
+    assert.equal(g.h.getPhase(), exposed ? 'FAILED' : 'R3');
+    assert.equal(g.h.getLog().filter((e) => e.type === 'failed').length, Number(exposed));
+    if (!exposed) {
+      g.walkTo('p3', F.DECOY_NODE);
+      assert.equal(g.cmd('p3', 'voteChangeling', { targetId: F.DECOY_TARGET_ID }).correct, true);
+    }
+  }
+});
+
+test('batch expiry keeps a disconnected successor frozen and never promotes a departing seat', () => {
+  const g = setupPrepAndStartR1({ players: ['p1', 'p2', 'p3'] });
+  for (const id of ['p1', 'p2', 'p3']) g.h.setConnected(id, false, g.getNow());
+  const frozen = g.h.getNow();
+  assert.deepEqual(expireBothOrders(g, ['p2', 'p1'], F.DISCONNECT_GRACE_MS),
+    { ok: true, expired: true, promotedHost: 'p3', hostResumed: false });
+  assert.equal(g.h.isHostPaused(), true);
+  g.advance(1000);
+  assert.equal(g.h.getNow(), frozen);
+  assert.equal(g.h.setConnected('p3', true, g.getNow()).ok, true);
+  g.advance(10);
+  assert.equal(g.h.getNow(), frozen + 10);
+  assert.deepEqual(g.h.expireSeats(['p3', 'p2', 'missing'], g.getNow()), { ok: false, expired: false });
+  assert.equal(g.h.getPhase(), 'R1');
+});
+
+test('batch expiry judges the final empty roster on a grace tie and preserves earlier losses', () => {
+  for (const late of [0, 1]) {
+    const g = setupPrepAndStartR1({ pauseOnHostDisconnect: false });
+    for (const id of ['p1', 'p2']) g.h.setConnected(id, false, g.getNow());
+    assert.deepEqual(expireBothOrders(g, ['p1', 'p2'], F.DISCONNECT_GRACE_MS + late),
+      { ok: true, expired: true, promotedHost: null, hostResumed: false });
+    assert.equal(g.h.getHost(), null);
+    assert.deepEqual(g.h.getSnapshot(null).players, []);
+    assert.equal(g.h.getPhase(), late ? 'FAILED' : 'R1');
+    assert.equal(g.h.getLog().filter((e) => e.type === 'failed').length, late);
+    assert.equal(g.h.getLog().some((e) => e.type === 'host-promoted'), false);
+  }
+});
+
+test('single-seat expiry preserves its return value, prep and the host clock', () => {
+  const g = makeHarness();
+  assert.equal(g.cmd('p1', 'begin').ok, true);
+  g.h.setConnected('p1', false, g.getNow());
+  const before = g.h.checkpoint();
+  const due = g.getNow() + 500;
+  const single = g.h.expireSeat('p1', due);
+  const after = g.h.checkpoint();
+  assert.deepEqual(single, { ok: true, expired: true, promotedHost: 'p2', hostResumed: true });
+  assert.equal(after.lastReal, due);
+  assert.equal(after.camp.phase, 'PREP');
+  assert.equal(after.opts.matchNonce, before.opts.matchNonce);
+  g.h.restore(before);
+  assert.deepEqual(g.h.expireSeats(['p1'], due), single);
+  assert.deepEqual(g.h.checkpoint(), after);
+  assert.deepEqual(g.h.expireSeat('p1', due), { ok: false, expired: false });
+});
+
 // --------------------------------------------------------------------------- 16
 test('16. commandId idempotency returns replayed:true with identical payload and no double side effects', () => {
   const g = fastForwardToR3({ players: ['p1', 'p2'] });

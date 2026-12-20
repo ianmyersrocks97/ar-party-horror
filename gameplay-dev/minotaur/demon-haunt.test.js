@@ -2986,3 +2986,61 @@ test('Demon lobby: reconnect before expiry and active or stopped round expiry ne
   assert.equal(g.h.getPhase(), 'R1');
   assert.equal(g.h.getLog().some((e) => e.type === 'lobby-reset'), false);
 });
+
+
+function enterR2WithDroppedGuest(reserveGuest, natural = false) {
+  // With two seats, R2's first pick is the other seat from R1.
+  for (let matchNonce = 0; matchNonce < 40; matchNonce += 1) {
+    const g = setupPrepAndStartR1({ matchNonce });
+    if ((recipientOf(g, 1) === 'p1') !== reserveGuest) continue;
+    clearActiveEnemies(g, 'p1', 'BREATHER_1');
+    if (natural) g.advance(D.BREATHER_MS - 1);
+    assert.equal(g.h.setConnected('p2', false, g.getNow()).ok, true);
+    if (natural) {
+      assert.equal(g.h.getPhase(), 'BREATHER_1');
+      g.advance(1);
+    } else {
+      assert.equal(g.cmd('p1', 'skipBreather').ok, true);
+    }
+    assert.equal(g.h.getPhase(), 'R2');
+    return g;
+  }
+  assert.fail('expected a nonce with the requested pick');
+}
+
+test('Demon rejoin: round timing and public output are identical with and without a pending whisper', () => {
+  for (const natural of [false, true]) {
+    const pending = enterR2WithDroppedGuest(true, natural);
+    const immediate = enterR2WithDroppedGuest(false, natural);
+    assert.equal(recipientOf(pending, 2), null);
+    assert.equal(recipientOf(immediate, 2), 'p1');
+    for (const g of [pending, immediate]) {
+      g.advance(2999);
+      assert.equal(g.h.setConnected('p2', true, g.getNow()).ok, true);
+    }
+    assert.equal(recipientOf(pending, 2), 'p2');
+    assert.equal(recipientOf(immediate, 2), 'p1');
+    assert.deepEqual(pending.h.getSnapshot(null), immediate.h.getSnapshot(null));
+    assert.deepEqual(pending.h.getLog(), immediate.h.getLog());
+  }
+});
+
+test('Demon rejoin: a saved reservation expires at 3 seconds of active play across host pause and ALL-STOP', () => {
+  const g = enterR2WithDroppedGuest(true);
+  g.advance(1200);
+  assert.equal(g.h.setConnected('p1', false, g.getNow()).ok, true);
+  g.advance(8000);
+  assert.equal(g.h.setConnected('p1', true, g.getNow()).ok, true);
+  assert.equal(g.cmd('p1', 'allStop').ok, true);
+  const saved = JSON.parse(JSON.stringify(g.h.checkpoint()));
+  g.advance(8000);
+  g.h.restore(saved, g.getNow());
+  assert.equal(g.cmd('p1', 'resume').ok, true);
+  g.advance(1799);
+  assert.equal(recipientOf(g, 2), null);
+  g.advance(1);
+  assert.equal(recipientOf(g, 2), 'p1');
+  assert.equal(g.h.setConnected('p2', true, g.getNow()).ok, true);
+  assert.equal(g.h.getSnapshot('p2').you.bargain.offer, null);
+  assert.equal(offersOf(g).filter((o) => o.round === 2).length, 1);
+});

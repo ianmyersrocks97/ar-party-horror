@@ -1,6 +1,6 @@
 ﻿'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const {chromium}=require('D:/coach-live/node_modules/playwright'),{createSceneServer}=require('../../server.cjs');
+const {chromium}=require('../../../test-playwright.cjs'),{createSceneServer}=require('../../server.cjs');
 for(const [roomId,source] of [['minotaur-room-a','D02'],['minotaur-room-b','D23']])test(`Queen vent paid native hold ${source}: ${roomId}`,async t=>{
  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'queen-phone-')),server=createSceneServer({port:0,sandboxDataRoot:temp}),browser=await chromium.launch({headless:true});const dest=path.resolve(__dirname,'../../../../ops/haunt-build/test_runs/browser-queen-vent');fs.mkdirSync(dest,{recursive:true});
  const contexts=await Promise.all([0,1,2].map(()=>browser.newContext({viewport:{width:390,height:844}})));for(const c of contexts)await c.tracing.start({screenshots:true,snapshots:true});t.after(async()=>{for(let i=0;i<contexts.length;i++)await contexts[i].tracing.stop({path:path.join(dest,`${roomId}-${i}-trace.zip`)});await browser.close();await server.close();fs.rmSync(temp,{recursive:true,force:true});});

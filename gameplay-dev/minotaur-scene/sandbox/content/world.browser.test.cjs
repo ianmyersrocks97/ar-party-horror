@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
-const {chromium}=require('D:/coach-live/node_modules/playwright'),{createSceneServer}=require('../../server.cjs');
+const {chromium}=require('../../../test-playwright.cjs'),{createSceneServer}=require('../../server.cjs');
 test('two mobile participants use world effects and hear a real alarm once without replay on reload',async t=>{
   const temp=fs.mkdtempSync(path.join(os.tmpdir(),'haunt-world-browser-')),server=createSceneServer({port:0,sandboxDataRoot:temp}),browser=await chromium.launch({headless:true});
   t.after(async()=>{await browser.close();await server.close();fs.rmSync(temp,{recursive:true,force:true});});

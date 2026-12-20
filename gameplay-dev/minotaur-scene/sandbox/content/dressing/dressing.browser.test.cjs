@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const {chromium}=require('D:/coach-live/node_modules/playwright');
+const {chromium}=require('../../../../test-playwright.cjs');
 const {createSceneServer}=require('../../../server.cjs');
 const manifest=require('./manifest.json');
 

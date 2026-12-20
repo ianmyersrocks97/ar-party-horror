@@ -6,6 +6,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const WebSocket = require('../../host/node_modules/ws');
 const { createDevServer } = require('./server.js');
+const { ATTACK_CONFIG, BREATHER_MS } = require('./haunt.js');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const hauntServer = () => createDevServer({ port: 0, tickMs: 50, haunt: { roomId: 'minotaur-room-a', seed: 1 } });
@@ -78,6 +79,79 @@ test('bridge: server validates native commands; duplicates replay instead of app
   const err = await nat.until((m) => m.type === 'error' && m.code !== 'BAD_COMMAND', 'pickup refused');
   assert.ok(err.code, 'invalid pickup refused by server');
   nat.close();
+});
+
+test('bridge: legacy Minotaur hits use server damage on both transports and retain range and phase gates', async (t) => {
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  // Disable periodic snapshots so each valid command produces exactly one refresh per seat.
+  const dev = createDevServer({ port: 0, tickMs: 3_600_000, haunt: { roomId: 'minotaur-room-a', seed: 11 } });
+  t.after(() => dev.close());
+  const { port } = await dev.whenReady;
+  const host = await joined(await nativeClient(port, { type: 'join', name: 'Phone' }));
+  const web = await joined(await browserClient(port, { type: 'join', name: 'Browser' }));
+  const scout = await joined(await browserClient(port, { type: 'join', name: 'Scout' }));
+  const party = [host, web, scout];
+  await Promise.all(party.map((p) => p.snap((s) => s.players.length === 3, 'party joined')));
+  let seq = 0;
+  async function command(actor, type, fields = {}, expected = 'snapshot') {
+    const starts = party.map((p) => p.msgs.length);
+    const index = party.indexOf(actor);
+    actor.cmd(type, fields, 'test-' + (++seq));
+    const reply = await actor.until((_, i) => i >= starts[index], type);
+    assert.equal(reply.code ?? reply.type, expected, type + ' ' + JSON.stringify(reply.code ?? reply.type));
+    if (expected === 'BAD_COMMAND') return;
+    await Promise.all(party.map((p, i) => p.until((m, j) => j >= starts[i] && m.type === 'snapshot', type)));
+    return actor.last('snapshot');
+  }
+  const move = (actor, toNodeId) => command(actor, 'move', { toNodeId });
+  const hit = (actor, amount, expected) => command(actor, 'hitMinotaur', { amount }, expected);
+  await command(host, 'begin');
+  await command(host, 'pickup', { offeringId: 'off-01' });
+  await command(web, 'pickup', { offeringId: 'off-02' });
+  await move(scout, 'hall-fork');
+  await command(scout, 'pickup', { offeringId: 'off-03' });
+  await command(host, 'start');
+  await hit(host, 200, 'WRONG_PHASE');
+
+  // Deliver the two true offerings with each carrier witnessing the other.
+  for (const actor of [host, web]) {
+    await move(actor, 'hall-fork');
+    await move(actor, 'tribute-door');
+  }
+  for (const actor of [host, web]) {
+    await command(actor, 'deliver', { offeringId: actor.last('snapshot').you.carryingOfferingId });
+  }
+  for (let elapsed = 500; elapsed <= 3_000; elapsed += 500) {
+    now += 500;
+    for (const actor of [host, web]) {
+      const channelId = actor.last('snapshot').you.channel.id;
+      await command(actor, elapsed === 3_000 ? 'finishDelivery' : 'holdAck', { channelId });
+    }
+  }
+  assert.equal(host.last('snapshot').haunt.phase, 'BREATHER_1');
+  await move(scout, 'hall');
+  now += BREATHER_MS;
+  const active = await move(scout, 'corner-a');
+  assert.equal(active.haunt.phase, 'R2');
+  await hit(scout, 200, 'OUT_OF_RANGE');
+  for (const invalid of [undefined, null, '20', 0, 201, 1.5]) await hit(host, invalid, 'BAD_COMMAND');
+  await command(web, 'hitMinotaur', { amount: 20, targetId: 'other' }, 'BAD_COMMAND');
+  await command(host, 'hitMinotaur', { amount: 200, stopGeneration: 1 }, 'STALE_GENERATION');
+  await command(host, 'trackingState', { state: 'lost' });
+  await hit(host, 200, 'TRACKING_LOST');
+  await command(host, 'trackingState', { state: 'tracking' });
+  const damage = () => dev.haunt.getLog().filter((e) => e.type === 'minotaur-hit').map((e) => e.amount);
+  assert.deepEqual(damage(), []);
+  await command(host, 'hitMinotaur', { amount: 200, commandId: 'native-hit' });
+  await command(host, 'hitMinotaur', { amount: 1, commandId: 'native-hit' }, 'command-replayed');
+  assert.deepEqual(damage(), [20]);
+  await hit(web, 1);
+  assert.deepEqual(damage(), [20, 20]);
+  assert.ok(!(dev.haunt.getTribute().minotaurStunnedUntil > active.at));
+  await hit(host, 20);
+  assert.deepEqual(damage(), Array(3).fill(ATTACK_CONFIG.STRIKE_DAMAGE));
+  assert.ok(dev.haunt.getTribute().minotaurStunnedUntil > active.at);
 });
 
 test('bridge: native drop + Socket.IO rejoin keeps identity and position', async (t) => {

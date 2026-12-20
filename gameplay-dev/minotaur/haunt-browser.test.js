@@ -6,7 +6,7 @@
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { chromium } = require('D:/coach-live/node_modules/playwright');
+const { chromium } = require('../test-playwright.cjs');
 const { createDevServer } = require('./server');
 const { H, makeGame, tick, walk, runUntil } = require('./haunt-harness.js');
 

@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
-const {chromium}=require('D:/coach-live/node_modules/playwright'),{createSceneServer}=require('../../server.cjs');
+const {chromium}=require('../../../test-playwright.cjs'),{createSceneServer}=require('../../server.cjs');
 for(const roomId of ['minotaur-room-a','minotaur-room-b'])test(`phone ward controls render light and checked anchors, block fake audio, and resume: ${roomId}`,async t=>{
  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'haunt-ward-phone-')),server=createSceneServer({port:0,sandboxDataRoot:temp}),browser=await chromium.launch({headless:true});
  t.after(async()=>{await browser.close();await server.close();fs.rmSync(temp,{recursive:true,force:true});});

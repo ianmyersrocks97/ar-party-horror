@@ -250,7 +250,7 @@ test('exports, source-grounded constants, DESIGN DRAFT tagging, riddle bank vali
 
   const h = T.createTrollHaunt({ roomId: 'minotaur-room-a', seed: 1 });
   for (const m of ['addPlayer', 'setConnected', 'setTrackingState', 'setPositions', 'dispatch', 'advanceTo', 'getSnapshot',
-    'getPhase', 'getHost', 'getLog', 'getRecentLog', 'isHostPaused', 'forceAllStop', 'expireSeat', 'getGraph',
+    'getPhase', 'getHost', 'getLog', 'getRecentLog', 'isHostPaused', 'forceAllStop', 'expireSeat', 'expireSeats', 'getGraph',
     'getStopGeneration', 'getBrain', 'checkpoint', 'restore', 'reset']) {
     assert.equal(typeof h[m], 'function', `missing method ${m}`);
   }
@@ -823,6 +823,169 @@ test('roster shrink mid-riddle: expiring a voice converts to solo (sequential ri
   assert.equal(g3.h.getPhase(), 'R3');
   assert.equal(g3.h.getSnapshot('p2').haunt.troll.stoneCount, 0);
   assert.equal(g3.answer('p2', 1).accepted, true);
+});
+
+test('batch expiry releases both voices, items, a frozen circuit and its attack before promoting one survivor', () => {
+  const g = toR3({ players: ['p1', 'p2', 'p3'] });
+  for (const id of ['p1', 'p2', 'p3']) g.walkTo(id, T.RIDDLE_NODE);
+  assert.equal(g.answer('p1', 1).accepted, true);
+  assert.equal(g.answer('p2', 2).accepted, true);
+  g.walkTo('p1', T.CIRCUIT_NODE);
+  assert.equal(g.cmd('p1', 'beginTrollCircuit').ok, true);
+  g.advance(T.GNOME_DRAW_DELAY_MS);
+  assert.ok(g.h.getSnapshot('p1').haunt.attacks.some((a) => a.targetId === 'p1'));
+  for (const id of ['p1', 'p2']) g.h.setConnected(id, false, g.getNow());
+  const before = g.h.checkpoint();
+  assert.equal(before.hostPaused, true);
+  assert.equal(before.holds.length, 1);
+  const due = g.getNow() + T.DISCONNECT_GRACE_MS;
+  const result = { ok: true, expired: true, promotedHost: 'p3', hostResumed: true };
+  assert.deepEqual(g.h.expireSeats(['p2', 'p3', 'p1', 'missing', 'p1'], due), result);
+  const after = g.h.checkpoint();
+  g.h.restore(before);
+  assert.deepEqual(g.h.expireSeats(['p1', 'p2'], due), result);
+  assert.deepEqual(g.h.checkpoint(), after);
+  assert.equal(after.lastReal, due);
+  assert.equal(after.vt, before.vt, 'the frozen interval is never charged to the new host');
+  assert.equal(after.camp.hostActorId, 'p3');
+  assert.deepEqual(after.riddle.answeredIds, []);
+  assert.deepEqual(after.holds, []);
+  assert.deepEqual(after.attacks, []);
+  assert.deepEqual(after.log.filter((e) => e.type === 'host-promoted').map((e) => e.newHost), ['p3']);
+  assert.deepEqual(after.log.filter((e) => e.type === 'seat-expired').map((e) => e.remainingPlayers), [1, 1]);
+  assert.equal(after.log.filter((e) => e.type === 'solo-promoted').length, 1);
+  for (const [id, nodeId] of [['bless-stone-01', T.CIRCUIT_NODE], ['bless-stone-02', T.RIDDLE_NODE]]) {
+    const item = after.items.find((it) => it.id === id);
+    assert.deepEqual([item.state, item.carriedBy, item.nodeId], ['STAGED', null, nodeId]);
+  }
+  g.advanceRaw(T.DISCONNECT_GRACE_MS);
+  assert.equal(g.answer('p3', 3).accepted, true, 'solved parts survive the loss of their speakers');
+  assert.equal(g.cmd('p3', 'pickupItem', { itemId: 'bless-stone-02' }).ok, true);
+  assert.deepEqual(g.h.expireSeats(['p1', 'p3', 'missing'], due), { ok: false, expired: false });
+});
+
+test('batch expiry preserves crossing credit when the host Ward disappears and solo play takes over', () => {
+  const g = toR3({ players: ['p1', 'p2', 'p3'] });
+  solveRiddle(g, ['p1', 'p2', 'p3']);
+  powerCircuit(g, 'p1');
+  g.walkTo('p1', T.WARD_NODE);
+  g.walkTo('p3', T.BRIDGE_NODE);
+  const cross = g.cmd('p3', 'beginTrollCrossing');
+  assert.equal(cross.ok, true);
+  assert.equal(g.cmd('p1', 'beginTrollWard').ok, true);
+  g.advance(500);
+  for (const id of ['p1', 'p2']) g.h.setConnected(id, false, g.getNow());
+  g.h.expireSeats(['p2', 'p1'], g.getNow());
+  const snap = g.h.getSnapshot('p3');
+  assert.equal(snap.you.hold.id, cross.channelId);
+  assert.equal(snap.haunt.troll.toll.wardHolderId, null);
+  assert.equal(snap.haunt.troll.toll.wardRequired, false);
+  assert.equal(snap.haunt.troll.toll.crossingMs, 500);
+  g.advance(T.BRIDGE_DURATION_MS - 500);
+  assert.equal(g.cmd('p3', 'finishTrollCrossing', { channelId: cross.channelId }).ok, true);
+  assert.equal(g.h.getPhase(), 'COMPLETE');
+});
+
+test('batch expiry promotes only the retained disconnected host and waits for its reconnect', () => {
+  const g = setupPrepAndStartR1({ players: ['p1', 'p2', 'p3'] });
+  const frozen = g.h.getNow();
+  for (const id of ['p1', 'p2']) g.h.setConnected(id, false, g.getNow());
+  g.advanceRaw(500);
+  g.h.setConnected('p3', false, g.getNow());
+  assert.deepEqual(g.h.expireSeats(['p1', 'p2'], g.getNow() + T.DISCONNECT_GRACE_MS - 500),
+    { ok: true, expired: true, promotedHost: 'p3', hostResumed: false });
+  assert.equal(g.h.getHost(), 'p3');
+  assert.equal(g.h.isHostPaused(), true);
+  assert.deepEqual(g.h.getLog().filter((e) => e.type === 'host-promoted').map((e) => e.newHost), ['p3']);
+  g.advanceRaw(T.DISCONNECT_GRACE_MS - 1);
+  assert.equal(g.h.getNow(), frozen);
+  assert.equal(g.h.setConnected('p3', true, g.getNow()).ok, true);
+  assert.equal(g.h.isHostPaused(), false);
+  g.advanceRaw(123);
+  assert.equal(g.h.getNow(), frozen + 123);
+});
+
+test('expiring the whole party never promotes or judges a temporary lone statue, even during a host freeze', () => {
+  const g = toR3();
+  g.walkTo('p2', T.RIDDLE_NODE);
+  assert.equal(g.answer('p2', 1, false).petrified, true);
+  for (const id of ['p1', 'p2']) g.h.setConnected(id, false, g.getNow());
+  assert.deepEqual(g.h.expireSeats(['p1', 'p2'], g.getNow() + T.DISCONNECT_GRACE_MS),
+    { ok: true, expired: true, promotedHost: null, hostResumed: true });
+  assert.equal(g.h.getHost(), null);
+  assert.equal(g.h.getPhase(), 'R3');
+  assert.equal(g.h.getSnapshot(null).players.length, 0);
+  assert.equal(g.h.getLog().some((e) => ['host-promoted', 'solo-promoted', 'failed'].includes(e.type)), false);
+  assert.equal(g.h.getLog().filter((e) => e.type === 'host-expired').length, 1);
+});
+
+test('batch expiry clears a retained Bless hold whose stone target expires during a host pause', () => {
+  const g = toR3({ players: ['p1', 'p2', 'p3'] });
+  for (const id of ['p2', 'p3']) g.walkTo(id, T.RIDDLE_NODE);
+  assert.equal(g.answer('p3', 1, false).petrified, true);
+  assert.equal(g.cmd('p2', 'blessStone', { targetId: 'p3' }).ok, true);
+  g.h.setConnected('p3', false, g.getNow());
+  g.advanceRaw(1);
+  g.h.setConnected('p1', false, g.getNow());
+  assert.ok(g.h.getSnapshot('p2').you.hold);
+  g.h.expireSeats(['p3'], g.getNow() + T.DISCONNECT_GRACE_MS - 1);
+  assert.equal(g.h.isHostPaused(), true);
+  assert.equal(g.h.getSnapshot('p2').you.hold, null);
+});
+
+test('batch expiry at the disconnect grace boundary judges the final roster without delaying earlier losses', () => {
+  const g = toR3({ players: ['p1', 'p2', 'p3'] });
+  g.walkTo('p1', T.RIDDLE_NODE);
+  assert.equal(g.answer('p1', 1, false).petrified, true);
+  for (const id of ['p2', 'p3']) g.h.setConnected(id, false, g.getNow());
+  g.advanceRaw(T.DISCONNECT_GRACE_MS - 1);
+  assert.equal(g.h.getPhase(), 'R3');
+  const before = g.h.checkpoint();
+  for (const late of [0, 1]) {
+    g.h.restore(before);
+    g.h.expireSeats(['p2', 'p3'], g.getNow() + 1 + late);
+    const log = g.h.getLog();
+    assert.equal(g.h.getSnapshot('p1').haunt.troll.outcome, 'TROLL_ALL_STONE');
+    assert.equal(log.filter((e) => e.type === 'failed').length, 1);
+    const lost = log.findIndex((e) => e.type === 'failed');
+    const retired = log.findLastIndex((e) => e.type === 'seat-expired');
+    assert.equal(lost > retired, late === 0, 'only a tie waits for the final roster');
+  }
+});
+
+test('batch expiry during ALL-STOP gives the retained connected seat authority in both campaigns', () => {
+  const g = setupPrepAndStartR1({ players: ['p1', 'p2', 'p3', 'p4'] });
+  assert.equal(g.cmd('p1', 'allStop').ok, true);
+  for (const id of ['p1', 'p2', 'p3']) g.h.setConnected(id, false, g.getNow());
+  assert.equal(g.h.expireSeats(['p2', 'p1'], g.getNow()).promotedHost, 'p4');
+  const cp = g.h.checkpoint();
+  assert.equal(cp.camp.hostActorId, 'p4');
+  assert.equal(cp.preStopCamp.hostActorId, 'p4');
+  assert.equal(g.h.getPhase(), 'STOPPED');
+  assert.equal(g.cmd('p4', 'resume').ok, true);
+  assert.equal(g.h.getPhase(), 'R1');
+  assert.equal(g.h.getSnapshot('p4').haunt.troll.soloMode, false);
+  assert.equal(g.h.setConnected('p3', true, g.getNow()).ok, true);
+  assert.equal(g.h.getHost(), 'p4');
+});
+
+test('single-seat expiry retains its return contract and clock behavior, with no PREP reset', () => {
+  const g = makeHarness();
+  assert.equal(g.cmd('p1', 'begin').ok, true);
+  g.h.setConnected('p1', false, g.getNow());
+  const cp = g.h.checkpoint();
+  const due = g.getNow() + 123;
+  const single = g.h.expireSeat('p1', due);
+  assert.deepEqual(single, { ok: true, expired: true, promotedHost: 'p2', hostResumed: true });
+  const after = g.h.checkpoint();
+  assert.equal(g.h.getPhase(), 'PREP');
+  assert.equal(after.opts.matchNonce, cp.opts.matchNonce);
+  assert.equal(after.stopGeneration, cp.stopGeneration);
+  g.h.restore(cp);
+  assert.deepEqual(g.h.expireSeats(['p1'], due), single);
+  assert.deepEqual(g.h.checkpoint(), after);
+  assert.deepEqual(g.h.expireSeat('p2', due), { ok: false, expired: false });
+  assert.deepEqual(g.h.expireSeat('p1', due), { ok: false, expired: false });
 });
 
 test('tracking loss cancels a bless hold and pauses commands; a REAL disconnect + reconnect also cancels it', () => {

@@ -65,6 +65,58 @@ for (const kind of ['guardian', 'brute', 'sage', 'flood', 'demon']) {
     return h;
   }
 
+  if (kind !== 'demon') {
+    test(kind + ' | an expiry at the first attack check judges the roster before sending fresh tells', () => {
+      function expire(size) {
+        const h = createHaunt(options);
+        for (const id of seats.slice(0, size)) accepted(h.addPlayer({ id, name: 'Seat ' + id }));
+        send(h, 'p1', T, 'begin');
+        send(h, 'p1', T, 'start');
+        accepted(h.setConnected('p2', false, T));
+        accepted(h.expireSeats(['p2'], T + 6000));
+        const tells = () => h.getLog().filter((e) => e.type === 'attack-started');
+        if (size === 2) {
+          assert.equal(h.getPhase(), 'FAILED');
+          assert.equal(h.getLog().find((e) => e.type === 'failed').outcome, 'INSUFFICIENT_ROSTER');
+          assert.deepEqual(tells(), []);
+        } else {
+          assert.equal(h.getPhase(), 'R1');
+          // Guardian skips a contested attack check and retains its six-second
+          // cadence. The other encounters retry the check after settlement.
+          const first = kind === 'guardian' ? 12000 : 6000;
+          if (kind === 'guardian') {
+            assert.deepEqual(tells(), []);
+            h.advanceTo(T + first);
+          }
+          assert.equal(tells().length, 3);
+          assert.ok(tells().every((e) => e.t === first && e.targetId !== 'p2'));
+          h.advanceTo(T + first + 1);
+          assert.equal(tells().length, 3);
+        }
+      }
+      expire(2);
+      expire(5);
+    });
+
+    test(kind + ' | tracking details belong to the affected player and Director even after restore', () => {
+      function observe(state) {
+        const h = active();
+        send(h, 'p2', T, 'trackingState', { state });
+        h.advanceTo(T + 2501);
+        const cp = h.checkpoint();
+        cp.log.push({ phase: 'R1', t: cp.vt, type: 'tracking-lost', state, playerId: 'p2' });
+        cp.log.push({ phase: 'R1', t: cp.vt, type: 'hold-cancelled', reason: 'tracking-lost', playerId: 'p2' });
+        h.restore(JSON.parse(JSON.stringify(cp)));
+        assert.equal(h.getSnapshot('p2').you.trackingState, state);
+        const peer = h.getSnapshot('p1');
+        const result = [h.getSnapshot(null), peer.haunt, peer.players, h.getRecentLog(), h.getLog()];
+        assert.doesNotMatch(JSON.stringify(result), /tracking|"limited"|"lost"/i);
+        return result;
+      }
+      assert.deepEqual(observe('limited'), observe('lost'));
+    });
+  }
+
   test(kind + ' | full bystander frames and public events conceal private choices', () => {
     function observe(alternate) {
       let h, viewers, secret, carrier;

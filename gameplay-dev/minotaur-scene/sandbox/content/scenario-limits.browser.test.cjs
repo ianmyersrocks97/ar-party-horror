@@ -1,6 +1,6 @@
 ﻿'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const {chromium}=require('D:/coach-live/node_modules/playwright'),{createSceneServer}=require('../../server.cjs');
+const {chromium}=require('../../../test-playwright.cjs'),{createSceneServer}=require('../../server.cjs');
 const catalog=require('./catalog.cjs');
 const ids=['H3-03.the-moult','H4-01.seance-banish','H4-02.noose-cut'];
 for(const roomId of ['minotaur-room-a','minotaur-room-b'])test(`Scenario limits and ordinary Moult start: ${roomId}`,async t=>{

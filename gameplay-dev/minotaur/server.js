@@ -17,7 +17,7 @@ const { z } = require('../../host/node_modules/zod');
 const { EventEmitter } = require('node:events');
 const { Server: IoServer } = require('../../host/node_modules/socket.io');
 const { createEngine } = require('./engine.js');
-const { createHaunt } = require('./haunt.js');
+const { createHaunt, ATTACK_CONFIG } = require('./haunt.js');
 const fixture = require('./fixture.js');
 
 const HOST = process.env.HOST || '127.0.0.1'; // loopback unless you pass your Wi-Fi IP (never 0.0.0.0)
@@ -86,7 +86,11 @@ const CommandSchema = z.discriminatedUnion('type', [
 // Full-haunt commands (only accepted when the server runs with options.haunt).
 const HauntSchema = z.discriminatedUnion('type', [
   ...['begin', 'start', 'resume', 'pickThread', 'layThread', 'sidestep'].map((n) => z.object({ type: type(n), commandId, stopGeneration }).strict()),
-  z.object({ type: type('hitMinotaur'), commandId, stopGeneration, amount: z.number().int().min(1).max(200) }).strict(),
+  // Legacy clients still send a required 1..200 amount. Only the haunt decides damage.
+  z.object({
+    type: type('hitMinotaur'), commandId, stopGeneration,
+    amount: z.number().int().min(1).max(200).transform(() => ATTACK_CONFIG.STRIKE_DAMAGE),
+  }).strict(),
   z.object({ type: type('strike'), commandId, stopGeneration, targetId: z.string().min(1).max(64) }).strict(),
   z.object({ type: type('revive'), commandId, stopGeneration, targetId: z.string().min(1).max(64) }).strict(),
   z.object({ type: type('trackingState'), commandId, stopGeneration, state: z.enum(['tracking', 'limited', 'lost']) }).strict(),

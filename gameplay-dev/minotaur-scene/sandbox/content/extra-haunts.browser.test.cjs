@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { chromium } = require('D:/coach-live/node_modules/playwright');
+const { chromium } = require('../../../test-playwright.cjs');
 const { createSceneServer } = require('../../server.cjs');
 
 const rooms = ['minotaur-room-a', 'minotaur-room-b'];

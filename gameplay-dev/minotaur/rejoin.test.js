@@ -4,7 +4,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const WebSocket = require('../../host/node_modules/ws');
-const { chromium } = require('D:/coach-live/node_modules/playwright');
+const { chromium } = require('../test-playwright.cjs');
 const { createDevServer } = require('./server.js');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

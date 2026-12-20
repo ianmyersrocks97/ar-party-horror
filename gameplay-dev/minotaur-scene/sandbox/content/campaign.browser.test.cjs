@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
-const {chromium}=require('D:/coach-live/node_modules/playwright'),{createSceneServer}=require('../../server.cjs');
+const {chromium}=require('../../../test-playwright.cjs'),{createSceneServer}=require('../../server.cjs');
 test('phone controls unlock T3, consume a real item and save a run checkpoint',async t=>{
   const temp=fs.mkdtempSync(path.join(os.tmpdir(),'haunt-campaign-browser-'));
   const server=createSceneServer({port:0,sandboxDataRoot:temp}),browser=await chromium.launch({headless:true});

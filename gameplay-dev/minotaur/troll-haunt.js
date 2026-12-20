@@ -301,6 +301,7 @@ function freshBoss() {
 
 function createTrollHaunt(options = {}) {
   let S;
+  let expiryBatch = null; // synchronous clock advance only, never checkpointed
 
   // ------------------------------------------------------------ build / state
   function build(opts) {
@@ -895,6 +896,7 @@ function createTrollHaunt(options = {}) {
   }
 
   function checkLose() {
+    if (expiryBatch && S.vt === expiryBatch.at) return; // judge ties after all due seats have left
     const ph = phase();
     if (!PLAY.includes(ph) || S.players.size === 0) return;
     const gone = (p) => !p.connected && (p.goneMs || 0) >= DISCONNECT_GRACE_MS;
@@ -1313,6 +1315,9 @@ function createTrollHaunt(options = {}) {
         continue;
       }
       if (!PLAY.includes(ph)) return true;
+      // Breathers consume real time without changing vt. Resolve the batch's exact play
+      // boundary here, leaving every earlier loss (including disconnect grace) untouched.
+      if (expiryBatch) expiryBatch.at = S.vt + remaining;
       // Process everything already due at the CURRENT instant before choosing the next boundary
       // (brain wakes, cadence ticks and timers that came due at a phase change or an earlier step).
       advancePlayStep(0);
@@ -2117,38 +2122,54 @@ function createTrollHaunt(options = {}) {
   }
 
   function expireSeat(pid, real) {
-    if (Number.isFinite(real)) advanceTo(real);
-    const p = player(pid);
-    if (!p || p.connected) return { ok: false, expired: false };
+    return expireSeats([pid], real);
+  }
 
-    // Return carried items to the floor at the player's last node so the party cannot soft-lock.
+  // The host decides which reservations are due. Settle the whole group at one clock
+  // instant so a departing player can never become an interim host or solo survivor.
+  function expireSeats(ids, real) {
+    const due = new Set(Array.isArray(ids) ? ids : []);
+    const expired = new Set(playersSorted().filter((p) => !p.connected && due.has(p.id)).map((p) => p.id));
+    if (Number.isFinite(real)) {
+      if (expired.size) expiryBatch = { at: null };
+      try { advanceTo(real); } finally { expiryBatch = null; }
+    }
+    if (!expired.size) return { ok: false, expired: false };
+
+    // Return each carried item to its owner's last node before removing any seats.
     for (const item of S.items.values()) {
-      if (item.state === 'CARRIED' && item.carriedBy === pid) {
+      if (item.state === 'CARRIED' && expired.has(item.carriedBy)) {
+        item.nodeId = player(item.carriedBy).nodeId;
         item.state = 'STAGED';
         item.carriedBy = null;
-        item.nodeId = p.nodeId;
       }
     }
-    cancelHold(pid, 'seat-expired');
-    S.revives = S.revives.filter((r) => r.reviverId !== pid && r.targetId !== pid);
-    for (const a of S.attacks.slice()) {
-      if (a.targetId === pid) dropAttack(a, 'seat-expired');
+    for (const pid of expired) {
+      cancelHold(pid, 'seat-expired');
+      S.players.delete(pid);
     }
-    S.players.delete(pid);
-    // The riddle needs no particular voice: dropped from the answered set so a lone
-    // survivor / replacement is never blocked by a ghost "already answered".
-    S.riddle.answeredIds = S.riddle.answeredIds.filter((id) => id !== pid);
+    // A retained Bless actor may be frozen, so ordinary channel validation can be paused.
+    for (const [pid, ch] of S.holds) {
+      if (expired.has(ch.targetId)) cancelHold(pid, 'target-invalid');
+    }
+    S.revives = S.revives.filter((r) => !expired.has(r.reviverId) && !expired.has(r.targetId));
+    for (const a of S.attacks.slice()) {
+      if (expired.has(a.targetId)) dropAttack(a, 'seat-expired');
+    }
+    // Keep solved parts, but only retained voices count toward the next answer.
+    S.riddle.answeredIds = S.riddle.answeredIds.filter((id) => !expired.has(id));
     syncBrainPlayers();
 
     // Roster shrink to ONE player converts to solo (sequential riddle, Ward waived) so the
     // lone survivor is never soft-locked waiting for a second voice.
     const remaining = playersSorted();
     recomputeSolo('roster-shrink');
-    log('seat-expired', { remainingPlayers: remaining.length });
+    for (let i = 0; i < expired.size; i += 1) log('seat-expired', { remainingPlayers: remaining.length });
 
     let promotedHost = null;
     let hostResumed = false;
-    if (S.host === pid) {
+    if (expired.has(S.host)) {
+      const previousHost = S.host;
       const nextConnected = remaining.find((x) => x.connected) || null;
       const nextAny = nextConnected || remaining[0] || null;
       S.host = nextAny ? nextAny.id : null;
@@ -2167,14 +2188,14 @@ function createTrollHaunt(options = {}) {
           hostResumed = false;
           if (!wasPaused) cancelChannels('host-disconnected');
         }
-        log('host-promoted', { previousHost: pid, newHost: S.host, reason: 'host-seat-expired' });
+        log('host-promoted', { previousHost, newHost: S.host, reason: 'host-seat-expired' });
       } else {
         if (S.hostPaused) {
           S.hostPaused = false;
           hostResumed = true;
         }
         cancelChannels('host-expired');
-        log('host-expired', { previousHost: pid });
+        log('host-expired', { previousHost });
       }
     }
     if (!S.hostPaused) validateChannels();
@@ -2539,6 +2560,7 @@ function createTrollHaunt(options = {}) {
     dispatch,
     forceAllStop,
     expireSeat,
+    expireSeats,
     advanceTo,
     getSnapshot,
     checkpoint,

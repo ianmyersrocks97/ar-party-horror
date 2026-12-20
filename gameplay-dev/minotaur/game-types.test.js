@@ -670,6 +670,32 @@ test('B8 tag: transfers IT on same-node contact with 4000ms tag-back immunity + 
 
 // ---- 13. B9: Mafia / Among Us (including strict traitor privacy redaction) ----
 
+test('Mafia corrections survive repeated deliveries and vote IDs are scoped to each player', () => {
+  const ov = createGameTypeOverlay({ gameType: 'mafia', graph: makeGraph(), seed: 33, nowMs: 0,
+    playerIds: ['a', 'b', 'c', 'd'] });
+  ov.advanceTo(2500, { active: true });
+  assert.equal(ov.castVote('a', 'b', 2501, 'first').ok, true);
+  assert.equal(ov.castVote('a', 'c', 2502, 'correction').ok, true);
+  assert.equal(ov.castVote('a', 'b', 2503, 'first').replayed, true);
+  assert.equal(ov.castVote('b', 'c', 2504, 'first').votesCast, 2);
+  ov.castVote('c', 'b', 2505, 'first');
+  assert.equal(ov.castVote('d', 'b', 2506, 'first').ejectedId, null);
+  assert.equal(ov.castVote('d', 'b', 2507, 'first').replayed, true);
+  assert.equal(ov.advanceTo(2507, { active: true }).filter((e) => e.type === 'mafia-meeting-resolved').length, 1);
+  assert.equal(JSON.stringify(ov.getPublicState()).includes('correction'), false);
+});
+
+test('Mafia rejects a vote on the exact closing millisecond before the next clock step', () => {
+  const ov = createGameTypeOverlay({ gameType: 'mafia', graph: makeGraph(), seed: 33, nowMs: 0,
+    playerIds: ['a', 'b', 'c', 'd'] });
+  const opened = ov.advanceTo(2500, { active: true }).find(e => e.type === 'mafia-meeting-started');
+  const end = opened.atMs + opened.durationMs;
+  assert.equal(ov.castVote('a', 'b', end - 1, 'a1').ok, true);
+  assert.equal(ov.castVote('b', 'skip', end, 'b1').ok, false);
+  const result = ov.advanceTo(end, { active: true }).find(e => e.type === 'mafia-meeting-resolved');
+  assert.equal(result.ejectedId, 'b');
+});
+
 test('B9 mafia: strict traitor redaction, solo sabotage dwell, hall meeting dwell, and vote ejection', () => {
   const ov = createGameTypeOverlay({
     gameType: 'mafia',
