@@ -135,9 +135,14 @@ namespace ARPartyHorror.Haunt
             }
 
             var nearby = new List<string>();
+            var forbidden = new HashSet<string>(StringComparer.Ordinal);
             foreach (JObject node in Objects(snapshot?["nodes"]))
-                if (view.HasSeat && Str(node["id"]) == view.MyNode && !Flag(node["forbidden"]))
+            {
+                string id = Str(node["id"]);
+                if (Flag(node["forbidden"])) forbidden.Add(id);
+                if (view.HasSeat && id == view.MyNode)
                     ReadIds(node["connections"], nearby);
+            }
 
             foreach (JObject player in Objects(snapshot?["players"]))
             {
@@ -150,7 +155,8 @@ namespace ARPartyHorror.Haunt
                     view.StrikerAvailable = connected && !downed && !Flag(player["stone"]) && !strikerReviving && id != view.BoarderId;
                 string node = Str(player["nodeId"]);
                 if (view.HasSeat && id != view.MyId && connected && downed && !claimed.Contains(id) &&
-                    !string.IsNullOrEmpty(node) && (node == view.MyNode || nearby.Contains(node))) view.ReviveTargets.Add(id);
+                    !string.IsNullOrEmpty(node) && (node == view.MyNode || (nearby.Contains(node) && !forbidden.Contains(node))))
+                    view.ReviveTargets.Add(id);
             }
 
             foreach (JObject tag in Objects(haunt?["tags"]))
@@ -206,10 +212,11 @@ namespace ARPartyHorror.Haunt
             actions.Clear();
             if (!CanAct(view)) return;
             if (view.ReviveTarget != null && view.Playing)
-                actions.Add(new BruteAction(BruteActionKind.CancelRevive, "Cancel revive"));
+                actions.Add(new BruteAction(BruteActionKind.CancelRevive, "Cancel revive", targetId: view.ReviveTarget));
             if (view.Busy) return;
 
-            if (CanDodge(view, elapsedMs)) actions.Add(new BruteAction(BruteActionKind.Sidestep, "Sidestep now"));
+            if (CanDodge(view, elapsedMs))
+                actions.Add(new BruteAction(BruteActionKind.Sidestep, "Sidestep now", targetId: view.IncomingId));
             if (view.Playing)
             {
                 if (!view.StrikerCommitted && view.Phase != "R1" && view.Present && view.MyNode == BoardNode &&
@@ -515,7 +522,6 @@ namespace ARPartyHorror.Haunt
             {
                 handsFreeController.OnPhoneSlash += OnCombatGesture;
                 handsFreeController.OnPhonePoke += OnCombatGesture;
-                handsFreeController.OnPhysicalSidestep += OnDodgeGesture;
             }
             OnSnapshot(client.View);
         }
@@ -535,7 +541,6 @@ namespace ARPartyHorror.Haunt
             {
                 handsFreeController.OnPhoneSlash -= OnCombatGesture;
                 handsFreeController.OnPhonePoke -= OnCombatGesture;
-                handsFreeController.OnPhysicalSidestep -= OnDodgeGesture;
             }
         }
 
@@ -715,12 +720,6 @@ namespace ARPartyHorror.Haunt
         private void OnCombatGesture(float magnitude)
         {
             if (handsFreeMode && !Gated && !press.Active) Execute(BruteLogic.Combat(view));
-        }
-
-        private void OnDodgeGesture(float magnitude)
-        {
-            if (handsFreeMode && !Gated && !press.Active && BruteLogic.CanDodge(view, ElapsedMs))
-                Execute(new BruteAction(BruteActionKind.Sidestep));
         }
 
         private void Execute(BruteAction action)

@@ -15,8 +15,8 @@ namespace ARPartyHorror.Tests
             'you':{'id':'me','nodeId':'" + node + @"','connected':true,'trackingState':'tracking',
                 'inventory':['throw-1'],'nearbyItems':['throw-2'],'strikeTargets':['sh-1','brute'],'strikeReadyInMs':0},
             'players':[{'id':'me','name':'Maya','connected':true},
-                {'id':'striker','name':'Sam','connected':true},{'id':'down','name':'Dev','downed':true,'connected':true,'nodeId':'hall'}],
-            'nodes':[{'id':'spine','connections':['hall','tribute-door']},{'id':'mouth','connections':['hall']}],
+                {'id':'striker','name':'Sam','connected':true},{'id':'down','name':'Dev','downed':true,'connected':true,'nodeId':'hall-fork'}],
+            'nodes':[{'id':'spine','connections':['hall-fork','mouth','tribute-door']},{'id':'mouth','connections':['spine']}],
             'haunt':{'phase':'" + phase + @"','barricade':{'hp':10,'maxHp':50},
                 'brute':{'present':true,'state':'blocking','nodeId':'tribute-door','failedFalls':1,'maxFalls':3},
                 'enemies':[{'id':'sh-1','nodeId':'hall','alive':true,'stunnedMs':0},
@@ -185,6 +185,41 @@ namespace ARPartyHorror.Tests
             Assert.That(Actions(snapshot).Any(a => a.Kind == BruteActionKind.UseItem), Is.False);
         }
 
+        [TestCase("H7-03.guardian-wakes", false)]
+        [TestCase("H8-03.high-water", false)]
+        [TestCase("H1-02.lay-them-to-rest", false)]
+        [TestCase("H9-01.name-and-wards", false)]
+        [TestCase("H0-03.humming-clown", true)]
+        [TestCase("H5-03.cerberus-gate", true)]
+        [TestCase("minotaur", true)]
+        public void SharedPhysicalSidestepDispatchPreservesLegacyHaunts(string scenarioId, bool dispatch)
+        {
+            var view = new MinotaurView { scenarioId = scenarioId };
+            var motion = new SpatialMotionSnapshot { SidestepDetected = true, LateralImpulseMeters = 0.5f };
+            Assert.That(SpatialHandsFreeLogic.ShouldDispatchPhysicalSidestep(view, motion), Is.EqualTo(dispatch));
+            motion.SidestepDetected = false;
+            Assert.That(SpatialHandsFreeLogic.ShouldDispatchPhysicalSidestep(view, motion), Is.False);
+        }
+
+        [Test]
+        public void BruteKeepsManualDodgeAndGestureStrikeWithHostOwnedPhysicalDodge()
+        {
+            JObject snapshot = Snapshot();
+            Haunt(snapshot)["attacks"] = JArray.Parse(@"[
+                {'id':'swing-1','kind':'brute-hero','sourceId':'brute','targetId':'me','hitInMs':501,'cue':'BRUTE_WINDUP'}
+            ]");
+            Assert.That(Actions(snapshot).Any(a => a.Kind == BruteActionKind.Sidestep), Is.False);
+            BruteAction displayed = Actions(snapshot, 1).Single(a => a.Kind == BruteActionKind.Sidestep);
+            Assert.That(BruteLogic.TryWire(displayed, out string verb, out var payload), Is.True);
+            Assert.That(verb, Is.EqualTo("sidestep"));
+            Assert.That(payload, Is.Null);
+            Assert.That(Actions(snapshot, 501).Any(a => a.Kind == BruteActionKind.Sidestep), Is.False);
+            Assert.That(BruteLogic.Combat(View(snapshot)).TargetId, Is.EqualTo("brute"));
+
+            Haunt(snapshot)["attacks"][0]["id"] = "swing-2";
+            Assert.That(Actions(snapshot, 1).Contains(displayed), Is.False);
+        }
+
         [Test]
         public void ReviveUsesGraphAndContentionAndOffersOnlyCancelWhileBusy()
         {
@@ -196,8 +231,30 @@ namespace ARPartyHorror.Tests
             snapshot["you"]["revive"] = JObject.Parse("{'targetId':'down'}");
             Assert.That(View(snapshot).ReviveMs, Is.EqualTo(800));
             Assert.That(Actions(snapshot).Select(a => a.Kind), Is.EqualTo(new[] { BruteActionKind.CancelRevive }));
+            BruteAction cancel = Actions(snapshot).Single();
+            Assert.That(cancel.TargetId, Is.EqualTo("down"));
+            Assert.That(BruteLogic.TryWire(cancel, out string verb, out var payload), Is.True);
+            Assert.That(verb, Is.EqualTo("cancelRevive"));
+            Assert.That(payload, Is.Null);
+            snapshot["you"]["revive"]["targetId"] = "striker";
+            Assert.That(Actions(snapshot).Contains(cancel), Is.False);
             snapshot["you"]["trackingState"] = "lost";
             Assert.That(Actions(snapshot), Is.Empty);
+        }
+
+        [Test]
+        public void ReviveAndWipeUsePublicSeatsWithoutPeerTracking()
+        {
+            JObject snapshot = Snapshot(node: "mouth");
+            Fall(snapshot, 9000);
+            snapshot["players"][2]["nodeId"] = "spine";
+            Assert.That(Actions(snapshot).Any(a => a.Kind == BruteActionKind.BeginWipe), Is.True);
+            Assert.That(Actions(snapshot).Single(a => a.Kind == BruteActionKind.Revive).TargetId, Is.EqualTo("down"));
+
+            snapshot["nodes"][0]["forbidden"] = true;
+            Assert.That(Actions(snapshot).Any(a => a.Kind == BruteActionKind.Revive), Is.False);
+            snapshot["players"][1]["connected"] = false;
+            Assert.That(Actions(snapshot).Any(a => a.Kind == BruteActionKind.BeginWipe), Is.False);
         }
 
         [TestCase(BruteActionKind.BeginBoard, "board", BruteActionKind.FinishBoard)]
