@@ -15,6 +15,8 @@ const scenarios = [
 ];
 const startAt = 1000;
 const expiresAt = 31000;
+const graceMs = 60_000;
+const party = ['p1', 'p2', 'p3'];
 const options = { roomId: 'minotaur-room-a', seed: 42, startAt, pauseOnHostDisconnect: true };
 const refused = { ok: false, expired: false };
 
@@ -22,9 +24,9 @@ function items(checkpoint) {
   return checkpoint.items || checkpoint.engine.offerings;
 }
 
-function start(create, itemIds) {
-  const haunt = create(options);
-  for (const id of ['p1', 'p2', 'p3']) haunt.addPlayer({ id, name: id });
+function start(create, itemIds, settings = options) {
+  const haunt = create(settings);
+  for (const id of party) haunt.addPlayer({ id, name: id });
   let sequence = 0;
   function command(id, type, fields) {
     const result = haunt.dispatch(id, {
@@ -73,6 +75,36 @@ function restore(create, checkpoint) {
   return create({ ...options, checkpoint: JSON.stringify(checkpoint) });
 }
 
+function unpausedRound(create, itemIds) {
+  const haunt = start(create, itemIds, { ...options, pauseOnHostDisconnect: false });
+  if (haunt.getPhase() === 'PREP') {
+    const result = haunt.dispatch('p1', { type: 'start', commandId: 'open-r1', stopGeneration: 0 }, startAt);
+    assert.equal(result.ok, true, JSON.stringify(result));
+  }
+  assert.equal(haunt.getPhase(), 'R1');
+  return haunt;
+}
+
+function disconnectedRound(create, itemIds, leaving = party) {
+  const haunt = unpausedRound(create, itemIds);
+  for (const id of leaving) assert.equal(haunt.setConnected(id, false, startAt).ok, true);
+  assert.equal(haunt.checkpoint().hostPaused, false);
+  return haunt;
+}
+
+function assertFrozenRound(haunt) {
+  const before = haunt.checkpoint();
+  assert.equal(haunt.getPhase(), 'R1');
+  assert.equal(before.host, null);
+  assert.deepEqual(before.players, []);
+  if (before.engine) assert.deepEqual(before.engine.players, []);
+  const later = before.lastReal + 12_000;
+  haunt.advanceTo(later);
+  assert.equal(haunt.getNow(), before.vt);
+  // Include the brain, all scenario-specific enemies, combat timers and log.
+  assert.deepEqual(haunt.checkpoint(), { ...before, real: later, lastReal: later });
+}
+
 function assertReleased(before, after, releasedIds, itemIds) {
   assert.deepEqual(after.players.map((p) => p.id), before.players.map((p) => p.id)
     .filter((id) => !releasedIds.includes(id)));
@@ -109,6 +141,55 @@ function assertPromotion(haunt, before, successor, resumed) {
 }
 
 for (const [name, create, itemIds] of scenarios) {
+  for (const elapsed of [graceMs - 1, graceMs]) {
+    test(`${name}: final seats expiring at ${elapsed} ms leave a frozen R1 live and after reload`, () => {
+      const haunt = disconnectedRound(create, itemIds);
+      assert.equal(haunt.expireSeats(party, startAt + elapsed).expired, true);
+      const saved = haunt.checkpoint();
+      assertFrozenRound(haunt);
+      const restored = restore(create, saved);
+      assert.equal(restored.getNow(), saved.vt);
+      assertFrozenRound(restored);
+    });
+  }
+
+  test(`${name}: loading before the host disconnects preserves the unpaused clock`, () => {
+    const saved = unpausedRound(create, itemIds).checkpoint();
+    const haunt = restore(create, saved);
+    assert.equal(haunt.setConnected('p1', false, startAt).ok, true);
+    assert.equal(haunt.checkpoint().hostPaused, false);
+    haunt.advanceTo(startAt + 1);
+    assert.equal(haunt.getNow(), saved.vt + 1);
+  });
+
+  for (const invalidBatch of [false, true]) {
+    test(`${name}: disconnected players lose at grace with ${invalidBatch ? 'no valid removals' : 'no expiry'}`, () => {
+      const haunt = disconnectedRound(create, itemIds);
+      haunt.advanceTo(startAt + graceMs - 1);
+      assert.equal(haunt.getPhase(), 'R1');
+      if (invalidBatch) {
+        assert.deepEqual(haunt.expireSeats(['unknown', 'unknown', 'missing'], startAt + graceMs), refused);
+      } else {
+        haunt.advanceTo(startAt + graceMs);
+      }
+      assert.equal(haunt.getPhase(), 'FAILED');
+      assert.deepEqual(haunt.checkpoint().players.map((p) => p.id), party);
+    });
+  }
+
+  test(`${name}: final roster with one connected downed player loses before grace`, () => {
+    const saved = disconnectedRound(create, itemIds, ['p1', 'p2']).checkpoint();
+    // Isolate roster judgment from eight different combat paths. Minotaur
+    // also removes a downed player's presence from its underlying engine.
+    Object.assign(saved.players.find((p) => p.id === 'p3'), { hp: 0, downed: true });
+    if (saved.engine) saved.engine.players.find((p) => p.id === 'p3').connected = false;
+    const haunt = restore(create, saved);
+    assert.equal(haunt.getPhase(), 'R1');
+    assert.equal(haunt.expireSeats(party, startAt + 1).expired, true);
+    assert.deepEqual(haunt.checkpoint().players.map((p) => p.id), ['p3']);
+    assert.equal(haunt.getPhase(), 'FAILED');
+  });
+
   test(`${name}: restored host and guest expire together in either order`, () => {
     const haunt = start(create, itemIds);
     const connected = haunt.checkpoint();
