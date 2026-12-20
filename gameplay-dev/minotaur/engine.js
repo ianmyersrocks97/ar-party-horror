@@ -16,6 +16,7 @@
  * boss HP/damage, calf counts, combat, death/win text, full-haunt win.
  */
 
+const { renewLease } = require('./lease-renewal.js');
 const FORBIDDEN_TAGS = new Set(['no-go', 'stairs', 'outside', 'locked']);
 const MAX_EVENTS = 200;
 const MAX_SEEN = 500;
@@ -607,7 +608,7 @@ function createEngine(options = {}) {
     return ok({ cancelled: true });
   }
 
-  function doHoldAck(playerId, channelId, finish) {
+  function doHoldAck(playerId, channelId, finish, commandId) {
     const channel = state.channels.get(playerId);
     if (!channel) return ok({ acked: false, reason: 'no-channel' });
     if (channel.id !== channelId) return fail('STALE_CHANNEL', 'confirmation belongs to another hold');
@@ -624,9 +625,7 @@ function createEngine(options = {}) {
       completeDelivery(channel);
       return ok({ completed: true });
     }
-    channel.holdAcknowledgedAt = now;
-    channel.leaseExpiresAt = Math.min(now + HOLD_LEASE_MS, channel.completeAt + HOLD_LEASE_MS);
-    return ok({ acked: true, leaseExpiresAt: channel.leaseExpiresAt });
+    return renewLease(channel, commandId, now, Math.min(now + HOLD_LEASE_MS, channel.completeAt + HOLD_LEASE_MS));
   }
 
   function completeDelivery(channel) {
@@ -738,7 +737,7 @@ function createEngine(options = {}) {
     } else if (type === 'allStop') {
       result = doAllStop(state.players.get(playerId));
     } else if (type === 'holdAck') {
-      result = doHoldAck(playerId, command.channelId, false);
+      result = doHoldAck(playerId, command.channelId, false, command.commandId);
     } else if (type === 'finishDelivery') {
       result = doHoldAck(playerId, command.channelId, true);
     } else {
