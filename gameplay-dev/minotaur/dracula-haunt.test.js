@@ -881,3 +881,54 @@ test('checkpoint/restore equivalence preserves full deterministic state across R
   assert.equal(hash(pair[0].getLog()), hash(pair[1].getLog()));
   assert.equal(hash(pair[0].getLog()), hash(pair[2].getLog()));
 });
+
+test('objective holds and revives reserve only the acting seat', () => {
+  const g = setupPrepAndStartR1({ players: ['p1', 'p2', 'p3', 'p4'] });
+  parkDraculaAt(g.h, 'corner-a');
+  const node = 'tribute-door';
+  g.walkTo('p1', node);
+  const cp = g.h.checkpoint();
+  for (const player of cp.players) {
+    player.nodeId = node;
+    if (player.id === 'p2' || player.id === 'p3') {
+      player.downed = true;
+      player.hp = 0;
+    }
+  }
+  g.h.restore(cp);
+
+  const beginHold = () => g.cmd('p1', 'placeGarlic');
+  const revive = (actor, targetId) => g.cmd(actor, 'revive', { targetId });
+  const firstHold = beginHold();
+  assert.equal(firstHold.ok, true);
+  assert.equal(revive('p1', 'p2').error.code, 'ALREADY_CHANNELLING');
+  assert.equal(revive('p4', 'p3').ok, true);
+  assert.equal(g.cmd('p1', 'cancel', { channelId: firstHold.channelId }).ok, true);
+  assert.equal(revive('p1', 'p2').ok, true);
+  assert.equal(beginHold().error.code, 'CHANNEL_BUSY');
+  assert.equal(g.cmd('p4', 'cancelRevive').ok, true);
+  assert.equal(revive('p1', 'p3').error.code, 'CHANNEL_BUSY');
+  assert.equal(g.cmd('p1', 'cancelRevive').ok, true);
+
+  const expiringHold = beginHold();
+  assert.equal(expiringHold.ok, true);
+  g.advance(D.HOLD_LEASE_MS - 1);
+  assert.equal(revive('p1', 'p2').error.code, 'ALREADY_CHANNELLING');
+  g.advance(1);
+  assert.equal(revive('p1', 'p2').ok, true);
+  g.advance(D.REVIVE_MS - 1);
+  assert.equal(beginHold().error.code, 'CHANNEL_BUSY');
+  g.advance(1);
+  assert.equal(g.h.getSnapshot('p2').you.downed, false);
+  assert.equal(beginHold().ok, true);
+
+  const legacy = g.h.checkpoint();
+  legacy.revives.push({
+    reviverId: 'p1', targetId: 'p3', startedAt: legacy.vt, completeAt: legacy.vt + D.REVIVE_MS,
+  });
+  g.h.restore(legacy);
+  const { holds, revives } = g.h.getSnapshot('p1').haunt;
+  assert.equal(holds.length, 0);
+  assert.equal(revives.length, 0);
+  assert.equal(g.h.getSnapshot('p3').you.downed, true);
+});

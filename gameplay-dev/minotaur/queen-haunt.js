@@ -1159,6 +1159,7 @@ function createQueenHaunt(options = {}) {
         if (ph !== 'R3') return fail('WRONG_PHASE', 'vent and door seals are performed in R3');
         if (S.holds.has(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold');
         if (S.thaws.some((th) => th.helperId === pid)) return fail('ALREADY_THAWING', 'finish or cancel thaw rescue first');
+        if (S.revives.some((r) => r.reviverId === pid)) return fail('CHANNEL_BUSY', 'finish or cancel your revive first');
         const anchorNodeId = cmd.anchorNodeId !== undefined ? String(cmd.anchorNodeId).trim() : p.nodeId;
         if (!SEAL_NODES.includes(anchorNodeId)) {
           return fail('WRONG_NODE', `seals must be performed at ${VENT_NODE} or ${DOOR_NODE}`);
@@ -1219,7 +1220,7 @@ function createQueenHaunt(options = {}) {
         if (ph !== 'R3') return fail('WRONG_PHASE', 'vent and door seals are performed in R3');
         const ch = S.holds.get(pid);
         if (!ch || ch.kind !== 'seal') return fail('NO_ACTIVE_HOLD', 'no active seal hold');
-        if (cmd.channelId !== undefined && cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'confirmation belongs to another hold');
+        if (cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'confirmation belongs to another hold');
         if (S.vt < ch.completeAt) return fail('HOLD_TOO_SHORT', 'five seconds of continuous seal hold required');
         const item = S.items.get(ch.itemId);
         if (!item || item.state !== 'CARRIED' || item.carriedBy !== pid || p.nodeId !== ch.nodeId) {
@@ -1269,7 +1270,7 @@ function createQueenHaunt(options = {}) {
         const w = needUnwebbed(); if (w) return w;
         const ch = S.holds.get(pid);
         if (!ch) return fail('NO_ACTIVE_HOLD', 'no active hold to acknowledge');
-        if (cmd.channelId !== undefined && cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'heartbeat belongs to another hold');
+        if (cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'heartbeat belongs to another hold');
         if (ch.stopGeneration !== S.stopGeneration) {
           cancelHold(pid, 'stop-generation');
           return fail('STALE_GENERATION', 'hold belongs to an older stop generation');
@@ -1293,6 +1294,7 @@ function createQueenHaunt(options = {}) {
         if (!PLAY.includes(ph)) return fail('WRONG_PHASE', 'thaw rescue is only performed during a round');
         if (S.holds.has(pid)) return fail('ALREADY_CHANNELLING', 'cancel your active seal hold first');
         if (S.thaws.some((th) => th.helperId === pid)) return fail('ALREADY_THAWING', 'you are already rescuing a teammate');
+        if (S.revives.some((r) => r.reviverId === pid)) return fail('CHANNEL_BUSY', 'finish or cancel your revive first');
         const target = player(cmd.targetId);
         if (!target) return fail('UNKNOWN_PLAYER', `unknown player ${cmd.targetId}`);
         if (target.id === pid) return fail('CANNOT_THAW_SELF', 'use cutWeb or wait for a teammate');
@@ -1403,6 +1405,9 @@ function createQueenHaunt(options = {}) {
         if (!target || !target.downed) return fail('NOT_DOWNED', 'target is not down');
         if (p.nodeId !== target.nodeId) return fail('WRONG_NODE', 'reach the downed player first');
         if (S.revives.some((r) => r.targetId === target.id)) return fail('ALREADY_REVIVING', 'already being revived');
+        if (S.holds.has(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold');
+        if (S.thaws.some((th) => th.helperId === pid)) return fail('ALREADY_THAWING', 'finish or cancel thaw rescue first');
+        if (S.revives.some((r) => r.reviverId === pid)) return fail('CHANNEL_BUSY', 'finish or cancel your revive first');
         S.revives.push({ reviverId: pid, targetId: target.id, startedAt: S.vt, completeAt: S.vt + REVIVE_MS });
         log('revive-started', { reviverId: pid, targetId: target.id, completeAt: S.vt + REVIVE_MS });
         return ok({ completeAt: S.vt + REVIVE_MS });
@@ -1781,6 +1786,15 @@ function createQueenHaunt(options = {}) {
     }
     S.seen = new Map(c.seen || []);
     S.log = c.log || [];
+
+    // Legacy checkpoints could give one actor conflicting channels. Require a fresh start.
+    const channelActors = new Set(S.holds.keys());
+    const overlappingActors = new Set();
+    for (const actorId of S.revives.map((r) => r.reviverId).concat(S.thaws.map((th) => th.helperId))) {
+      if (channelActors.has(actorId)) overlappingActors.add(actorId);
+      channelActors.add(actorId);
+    }
+    for (const actorId of overlappingActors) cancelPlayerChannels(actorId, 'channel-overlap');
     S.savedBrain = c.savedBrain || null;
     S.cur = brainLib.restoreBrain(c.brain, { graph: S.graph, positions: S.positions });
     return api;
