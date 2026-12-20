@@ -697,6 +697,45 @@ test('Fairy lease: ALL-STOP clears both channels and stale commands cannot spend
   assert.equal(g.cmd('p2', 'finishFairyBanish', { channelId: ids.p2 }).outcome, F.BANISHED_OUTCOME);
 });
 
+test('Fairy lease: an accepted heartbeat cannot renew again after cache eviction or restore', () => {
+  const g = openRitual();
+  const ids = startHolds(g);
+  g.advance(100);
+  const ack = { commandId: 'private-ward-heartbeat', channelId: ids.p1 };
+  const accepted = g.cmd('p1', 'holdAck', ack);
+  assert.equal(accepted.ok, true);
+  const olderSave = g.h.checkpoint();
+  for (const hold of olderSave.holds) delete hold.renewals;
+  const evict = () => {
+    for (let i = 0; i < 501; i += 1) g.cmd('p2', 'cancelRevive');
+  };
+  evict();
+  const saved = g.h.checkpoint();
+  const retryAt = g.getNow() + 900;
+
+  for (const mode of ['live', 'restore', 'older-save']) {
+    g.setNow(olderSave.lastReal);
+    if (mode === 'restore') g.h.restore(JSON.stringify(saved));
+    if (mode === 'older-save') {
+      g.h.restore(JSON.stringify(olderSave));
+      evict();
+    }
+    assert.equal(g.h.checkpoint().seen.some(([key]) => key.endsWith(ack.commandId)), false);
+    g.setNow(retryAt);
+    heartbeat(g, { p2: ids.p2 });
+    assert.deepEqual(g.cmd('p1', 'holdAck', ack), { ...accepted, replayed: true });
+    assert.equal(currentHold(g, 'p1').leaseExpiresAt, accepted.leaseExpiresAt);
+    for (const viewer of ['p1', 'p2', null]) {
+      assert.equal(JSON.stringify(g.h.getSnapshot(viewer)).includes(ack.commandId), false);
+    }
+    assert.equal(JSON.stringify(g.h.getLog()).includes(ack.commandId), false);
+    g.advance(1000);
+    assert.equal(currentHold(g, 'p1'), null);
+    assert.equal(g.cmd('p2', 'finishFairyBanish', { channelId: ids.p2 }).ok, false);
+    assert.equal(g.h.getPhase(), 'R3');
+  }
+});
+
 test('Fairy lease: restored stale or malformed holds cannot renew or spend overlap on the same tick', () => {
   const g = openRitual();
   const ids = startHolds(g);
@@ -1407,6 +1446,42 @@ test('batch expiry keeps a disconnected successor frozen and never promotes a de
   assert.equal(g.h.getPhase(), 'R1');
 });
 
+test('host pause defers the circle decision for split and batch guest expiry across stop and restore', () => {
+  for (const mode of ['batch', 'split', 'restore', 'stop', 'thaw-early']) {
+    const players = ['p1', 'p2', 'p3'];
+    const g = fastForwardToR3({ players });
+    const secret = findSecretChangeling(g.h, players);
+    const wrongTarget = players.find((id) => id !== secret && id !== 'p2');
+    assert.equal(g.cmd('p2', 'voteChangeling', { targetId: wrongTarget }).removedFromCircle, true);
+    for (const id of players) g.h.setConnected(id, false, g.getNow());
+    g.advance(F.DISCONNECT_GRACE_MS);
+    if (mode === 'batch') {
+      assert.equal(g.h.expireSeats(['p3', 'p2'], g.getNow()).ok, true);
+    } else {
+      assert.equal(g.h.expireSeat('p3', g.getNow()).ok, true);
+      assert.equal(g.h.getPhase(), 'R3');
+      if (mode === 'stop') assert.equal(g.h.forceAllStop('p1', g.getNow()).ok, true);
+      if (mode !== 'split') g.h.restore(JSON.stringify(g.h.checkpoint()));
+      if (mode === 'thaw-early') {
+        assert.equal(g.h.setConnected('p1', true, g.getNow()).ok, true);
+        assert.equal(g.h.getPhase(), 'FAILED');
+        assert.equal(g.h.getSnapshot('p1').haunt.fairy.outcome, F.CIRCLE_BROKEN_OUTCOME);
+        continue;
+      }
+      if (mode === 'stop') {
+        assert.equal(g.h.setConnected('p1', true, g.getNow()).ok, true);
+        assert.equal(g.h.getPhase(), 'STOPPED');
+      }
+      assert.equal(g.h.expireSeat('p2', g.getNow()).ok, true);
+    }
+    if (mode === 'stop') assert.equal(g.cmd('p1', 'resume').ok, true);
+    else assert.equal(g.h.setConnected('p1', true, g.getNow()).ok, true);
+    assert.equal(g.h.getPhase(), 'R3', mode);
+    assert.equal(g.h.getSnapshot('p1').haunt.fairy.soloMode, true, mode);
+    assert.equal(g.h.getLog().some((e) => e.type === 'failed'), false, mode);
+  }
+});
+
 test('batch expiry judges the final empty roster on a grace tie and preserves earlier losses', () => {
   for (const late of [0, 1]) {
     const g = setupPrepAndStartR1({ pauseOnHostDisconnect: false });
@@ -1418,6 +1493,24 @@ test('batch expiry judges the final empty roster on a grace tie and preserves ea
     assert.equal(g.h.getPhase(), late ? 'FAILED' : 'R1');
     assert.equal(g.h.getLog().filter((e) => e.type === 'failed').length, late);
     assert.equal(g.h.getLog().some((e) => e.type === 'host-promoted'), false);
+  }
+});
+
+test('the empty party consumes wall time while virtual time stays frozen before and after restore', () => {
+  for (const pauseOnHostDisconnect of [false, true]) {
+    const g = setupPrepAndStartR1({ players: ['p1'], pauseOnHostDisconnect });
+    g.h.setConnected('p1', false, g.getNow());
+    g.setNow(g.getNow() + F.DISCONNECT_GRACE_MS);
+    assert.equal(g.h.expireSeat('p1', g.getNow()).ok, true);
+    const frozen = g.h.getNow();
+    const saved = g.h.checkpoint();
+    for (const restore of [false, true]) {
+      if (restore) g.h.restore(JSON.stringify(saved));
+      g.advance(60_000);
+      assert.equal(g.h.getNow(), frozen);
+      assert.equal(g.h.getPhase(), 'R1');
+      assert.equal(g.h.checkpoint().lastReal, g.getNow());
+    }
   }
 });
 
