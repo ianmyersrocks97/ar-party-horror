@@ -70,7 +70,15 @@ async function hostClick(page, selector) {
 }
 
 test('real Unified Haunt console on desktop and 390px Chromium', { timeout: 150000 }, async (t) => {
-  const { chromium } = require(process.env.HAUNT_PLAYWRIGHT_MODULE || 'playwright');
+  // Playwright is optional for the Node-only host. An explicitly configured browser must work.
+  const moduleName = process.env.HAUNT_PLAYWRIGHT_MODULE || 'playwright';
+  try {
+    require.resolve(moduleName);
+  } catch (e) {
+    if (process.env.HAUNT_PLAYWRIGHT_MODULE || e.code !== 'MODULE_NOT_FOUND') throw e;
+    return t.skip('Install Playwright and Chromium or set HAUNT_PLAYWRIGHT_MODULE for the browser suite');
+  }
+  const { chromium } = require(moduleName);
   const executablePath = process.env.HAUNT_CHROMIUM_EXECUTABLE;
   const browser = await chromium.launch({ executablePath, headless: true, timeout: 10000 });
   t.after(() => browser.close());
@@ -78,7 +86,7 @@ test('real Unified Haunt console on desktop and 390px Chromium', { timeout: 1500
   for (const viewport of [{ width: 1366, height: 900 }, { width: 390, height: 844 }]) {
     for (const [haunt, [scenarioId, prepText]] of Object.entries(scenarios)) {
       await t.test(viewport.width + 'px ' + haunt, { timeout: 18000 }, async (subtest) => {
-        const server = createUnifiedLanServer();
+        const server = createUnifiedLanServer({ port: 0 });
         subtest.after(() => server.close());
         const { port } = await server.whenReady;
         const base = 'http://127.0.0.1:' + port;
