@@ -197,6 +197,104 @@ namespace ARPartyHorror.Tests
             AssertWire(press.Step(active, false, 0.3f), "{'type':'finishWard','channelId':'w1'}");
         }
 
+        [TestCase(false, false)]
+        [TestCase(false, true)]
+        [TestCase(true, false)]
+        [TestCase(true, true)]
+        public void FreezeKeepsOriginalWardOrBanishUntilThaw(bool banish, bool liftFinger)
+        {
+            string node = banish ? "mouth" : "spine";
+            JObject snap = Snapshot("R3", node);
+            if (banish)
+            {
+                snap["haunt"]["name"]["complete"] = true;
+                snap["haunt"]["wards"]["door"]["state"] = "placed";
+                snap["haunt"]["wards"]["mirror"]["state"] = "held";
+            }
+            var press = new SageHoldPress();
+            var before = SageArLogic.Parse(snap);
+            press.Begin(SageArLogic.Objective(before, false), before, 0);
+            SelfHold(snap, "original", banish ? "sage-banish" : "sage-ward", node, 0);
+            if (banish)
+                snap["haunt"]["banish"] = JObject.Parse("{'holderId':'p1','creditMs':1200,'durationMs':2000,'paused':false}");
+            var active = SageArLogic.Parse(snap);
+            AssertWire(press.Step(active, false, 0.1f), "{'type':'holdAck','channelId':'original'}");
+
+            // Client-level pause may precede the matching Sage snapshot.
+            Assert.AreEqual(SageAction.None, press.Step(active, true, 0.2f, hostPaused: true).action);
+            snap["haunt"]["hostPaused"] = true;
+            var frozen = SageArLogic.Parse(snap);
+            if (liftFinger) press.Release();
+            Assert.AreEqual(SageAction.None, press.Step(frozen, true, 15f, visible: false).action);
+            Assert.AreEqual(SageAction.None, press.Step(frozen, false, 90f).action);
+            Assert.IsTrue(press.Active);
+
+            snap["haunt"]["hostPaused"] = false;
+            var resumed = SageArLogic.Parse(snap);
+            if (liftFinger)
+            {
+                AssertWire(press.Step(resumed, false, 90.1f), "{'type':'cancel','channelId':'original'}");
+                Assert.IsFalse(press.Active);
+                Assert.AreEqual(SageAction.None, press.Step(resumed, false, 91f).action);
+                return;
+            }
+            AssertWire(press.Step(resumed, false, 90.1f), "{'type':'holdAck','channelId':'original'}");
+            Assert.AreEqual(SageAction.None, press.Step(resumed, false, 90.2f).action);
+            if (banish)
+            {
+                Assert.AreEqual(1200, resumed.banishCreditMs);
+                snap["haunt"]["banish"]["creditMs"] = 2000;
+                AssertWire(press.Step(SageArLogic.Parse(snap), false, 90.3f), "{'type':'finishBanish','channelId':'original'}");
+            }
+            else
+            {
+                press.Release();
+                AssertWire(press.Step(resumed, false, 90.3f), "{'type':'finishWard','channelId':'original'}");
+            }
+        }
+
+        [Test]
+        public void FreezeBeforeBeginReplyPausesTimeoutAndNeverAdoptsReplacement()
+        {
+            JObject snap = Snapshot("R3", "spine");
+            var before = SageArLogic.Parse(snap);
+            var press = new SageHoldPress();
+            press.Begin(SageArLogic.Objective(before, false), before, 0);
+            Assert.AreEqual(SageAction.None, press.Step(before, true, 30f, hostPaused: true).action);
+            Assert.AreEqual(SageAction.None, press.Step(before, false, 31f).action);
+            Assert.IsTrue(press.Active);
+            SelfHold(snap, "first", "sage-ward", "spine", 0);
+            AssertWire(press.Step(SageArLogic.Parse(snap), false, 31.1f), "{'type':'holdAck','channelId':'first'}");
+            Assert.AreEqual(SageAction.None, press.Step(SageArLogic.Parse(snap), false, 32f, visible: false).action);
+            Assert.IsTrue(press.Active);
+            snap["haunt"]["hostPaused"] = true;
+            Assert.AreEqual(SageAction.None, press.Step(SageArLogic.Parse(snap), true, 33f).action);
+            press.Release();
+            snap["haunt"]["hostPaused"] = false;
+            snap["you"]["hold"]["id"] = "replacement";
+            Assert.AreEqual(SageAction.None, press.Step(SageArLogic.Parse(snap), false, 40f).action);
+            Assert.IsFalse(press.Active);
+        }
+
+        [Test]
+        public void ActiveRoomWithoutValidLocationBlocksTapsAndInterruptsAnExistingHold()
+        {
+            Assert.IsFalse(SageArLogic.LocalizationLost(true, false, false));
+            Assert.IsFalse(SageArLogic.LocalizationLost(false, true, false));
+            Assert.IsFalse(SageArLogic.LocalizationLost(true, true, true));
+            bool lost = SageArLogic.LocalizationLost(true, true, false);
+            Assert.IsTrue(lost);
+            var snap = Snapshot("R3", "spine");
+            snap["you"]["inventory"] = new JArray("off-01");
+            var view = SageArLogic.Parse(snap);
+            Assert.AreEqual(SageAction.None, SageArLogic.Objective(view, lost).action);
+            Assert.AreEqual(SageAction.None, SageArLogic.Item(view, lost, false).action);
+            var press = new SageHoldPress();
+            press.Begin(SageArLogic.Objective(view, false), view, 0);
+            SelfHold(snap, "w1", "sage-ward", "spine", 0);
+            AssertWire(press.Step(SageArLogic.Parse(snap), lost, 0.1f), "{'type':'cancel','channelId':'w1'}");
+        }
+
         [TestCase("stone")]
         [TestCase("tracking")]
         [TestCase("move")]
@@ -317,6 +415,50 @@ namespace ARPartyHorror.Tests
             snap["players"][0]["stone"] = true;
             snap["players"][0]["connected"] = true;
             AssertWire(SageArLogic.Objective(SageArLogic.Parse(snap), false), "{'type':'blessStone','targetId':'p2'}");
+        }
+
+        [TestCase("LOBBY"), TestCase("PREP"), TestCase("BREATHER_1"), TestCase("BREATHER_2")]
+        [TestCase("R1"), TestCase("R2"), TestCase("R3"), TestCase("STOPPED")]
+        public void StatusBandClearsShopSafetyAndTouchRowsOnFlatAndNotchedPhones(string phase)
+        {
+            var view = SageArLogic.Parse(Snapshot(phase, "hall"));
+            foreach (float top in new[] { 1f, 0.98f, 0.94f, 0.90f })
+            foreach (bool paused in new[] { false, true })
+            {
+                bool safety = paused || phase == "STOPPED";
+                bool breather = phase.StartsWith("BREATHER");
+                var band = SageArLogic.StatusBand(view, top, paused);
+                if (!band.visible)
+                {
+                    Assert.IsTrue(top < 1f && (safety || breather || phase == "LOBBY"));
+                    continue;
+                }
+                Assert.Greater(band.yMax, band.yMin);
+                foreach (var other in HauntArHudBands.OccupiedByOthers(0.04f, top, breather, phase == "LOBBY", safety))
+                    Assert.IsFalse(band.Intersects(other));
+                Assert.IsFalse(band.Intersects(new HudBand(0.03f, 0.398f, 0.97f, 0.63f)));
+                if (view.Play && !safety) Assert.GreaterOrEqual(band.yMax - band.yMin, 0.14f);
+            }
+        }
+
+        [Test]
+        public void LongLabelsCannotPushWarningsOffTheStatusBand()
+        {
+            var snap = Snapshot("R3", "hall");
+            string label = "line\r\nbreak" + new string('x', 400);
+            snap["haunt"]["name"]["revealed"] = new JArray(label, label, label);
+            snap["haunt"]["name"]["nodes"] = new JArray(label, label, label);
+            snap["haunt"]["cast"] = new JObject { ["targetId"] = label };
+            snap["haunt"]["attacks"] = JArray.Parse("[{'id':'a1','creatureId':'imp-1','targetId':'p1','hitInMs':500}]");
+            var view = SageArLogic.Parse(snap);
+            string status = SageArLogic.Status(view);
+            Assert.AreEqual(6, status.Split('\n').Length);
+            Assert.IsFalse(status.Contains("\r"));
+            StringAssert.Contains("IMP ATTACK · Sidestep now", status);
+            StringAssert.Contains("…", status);
+            Assert.AreEqual(label, view.revealed[0]);
+            snap["haunt"]["hostPaused"] = true;
+            Assert.IsFalse(SageArLogic.StatusBand(SageArLogic.Parse(snap), 0.94f, false).visible);
         }
 
         [TestCase("PREP"), TestCase("R1"), TestCase("BREATHER_1"), TestCase("R2"), TestCase("BREATHER_2"), TestCase("R3")]

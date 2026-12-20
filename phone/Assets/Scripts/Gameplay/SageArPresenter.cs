@@ -264,6 +264,10 @@ namespace ARPartyHorror.Haunt
             return view;
         }
 
+        // An inactive tracker is the supported non-AR fallback. Alignment alone can outlive a valid fix.
+        public static bool LocalizationLost(bool required, bool active, bool roomValid) =>
+            required && active && !roomValid;
+
         public static bool CanAct(SageArView view, bool gated) =>
             view.IsSage && view.Play && view.able && !view.hostPaused && !gated;
 
@@ -354,7 +358,7 @@ namespace ARPartyHorror.Haunt
 
         public static SageCommand Finish(SageArView view)
         {
-            if (string.IsNullOrEmpty(view.holdId)) return default;
+            if (!CanAct(view, false) || string.IsNullOrEmpty(view.holdId)) return default;
             if (view.holdKind == "sage-banish")
                 return view.BothWards && !view.banishPaused && view.banisher == view.playerId &&
                     view.banishCreditMs >= view.banishDurationMs ? new SageCommand(SageAction.FinishBanish, view.holdId) : default;
@@ -362,6 +366,29 @@ namespace ARPartyHorror.Haunt
             if (view.holdKind == "sage-place") return new SageCommand(SageAction.FinishPlaceWard, view.holdId);
             if (view.holdKind == "sage-bless") return new SageCommand(SageAction.FinishBlessStone, view.holdId);
             return default;
+        }
+
+        public static HudBand StatusBand(SageArView view, float safeTop, bool safety)
+        {
+            bool breather = view.phase == "BREATHER_1" || view.phase == "BREATHER_2";
+            safety |= view.hostPaused || view.phase == "STOPPED";
+            var band = HauntArHudBands.ResolveBanner(safeTop, breather, view.phase == "LOBBY", safety);
+            if (view.Play && !safety)
+            {
+                // Expand the shared middle strip only in play, between the touch row and shared status.
+                band = HauntArHudBands.MidBannerBand;
+                band.yMin = 0.64f;
+                band.yMax = Math.Min(0.79f, safeTop - HauntArHudBands.RecRowHeight);
+                band.visible = band.yMax >= HauntArHudBands.MidBannerBand.yMax;
+            }
+            return band;
+        }
+
+        private static string ShortLabel(string value)
+        {
+            if (string.IsNullOrEmpty(value)) return "—";
+            if (value.Length > 18) value = value.Substring(0, 17) + "…";
+            return value.Replace('\r', ' ').Replace('\n', ' ');
         }
 
         public static string Status(SageArView view)
@@ -389,13 +416,13 @@ namespace ARPartyHorror.Haunt
             {
                 string name = view.phase == "R2" ? "Practice" : "Name";
                 status += view.nameComplete ? $"\n{name} complete" :
-                    $"\n{name} {view.nameProgress}/3 · Next: {NodeLabel(view.nameNodes[Math.Min(2, view.nameProgress)])}";
+                    $"\n{name} {view.nameProgress}/3 · Next: {ShortLabel(NodeLabel(view.nameNodes[Math.Min(2, view.nameProgress)]))}";
                 if (view.nameCooldownMs > 0) status += $" · Out of order. Retry in {Seconds(view.nameCooldownMs)}s";
                 if (Array.Exists(view.revealed, word => !string.IsNullOrEmpty(word)))
-                    status += "\nSpoken: " + string.Join(" · ", Array.ConvertAll(view.revealed, word => word ?? "—"));
+                    status += "\nSpoken: " + string.Join(" · ", Array.ConvertAll(view.revealed, ShortLabel));
                 if (view.phase == "R3")
                 {
-                    status += $"\nDoor: {view.doorWard ?? "—"} · Spine: {view.spineWard ?? "—"}";
+                    status += $"\nDoor: {ShortLabel(view.doorWard)} · Spine: {ShortLabel(view.spineWard)}";
                     if (view.banisher != null)
                         status += $" · Banish {(view.banishPaused ? "paused " : "")}{view.banishCreditMs}/{view.banishDurationMs} ms";
                     if (view.suppressed) status += " · Sage suppressed";
@@ -404,7 +431,7 @@ namespace ARPartyHorror.Haunt
             if (view.castTarget != null)
                 status += view.castTarget == view.playerId
                     ? $"\nTRANSFORMATION ON YOU · {Seconds(view.castRemainingMs)}s"
-                    : $"\nTRANSFORMATION · Target: {view.castTarget}";
+                    : $"\nTRANSFORMATION · Target: {ShortLabel(view.castTarget)}";
             if (view.incomingMs >= 0) status += view.canSidestep ? "\nIMP ATTACK · Sidestep now" : "\nIMP ATTACK · Incoming";
             if (view.reviving) status += $"\nReviving · {Seconds(view.reviveRemainingMs)}s";
             return status;
@@ -444,6 +471,8 @@ namespace ARPartyHorror.Haunt
         private int generation;
         private string channel;
         private bool released;
+        private bool frozen;
+        private bool interrupted;
         private float deadline;
         private float nextAck;
         private float nextFinish;
@@ -457,7 +486,7 @@ namespace ARPartyHorror.Haunt
             phase = view.phase;
             generation = view.generation;
             channel = null;
-            released = false;
+            released = frozen = interrupted = false;
             deadline = now + 2.5f;
             nextAck = now;
             nextFinish = now;
@@ -471,7 +500,7 @@ namespace ARPartyHorror.Haunt
 
         public void Release() { released = true; }
 
-        public SageCommand Step(SageArView view, bool gated, float now)
+        public SageCommand Step(SageArView view, bool gated, float now, bool hostPaused = false, bool visible = true)
         {
             if (!Active) return default;
             if (!view.IsSage || generation != view.generation || phase != view.phase)
@@ -480,13 +509,23 @@ namespace ARPartyHorror.Haunt
                 return default;
             }
 
-            if (gated || !view.able || view.nodeId != node) released = true;
+            // A host freeze stops the lease clock, even when it arrives before the begin response.
+            // Track the original channel throughout, and defer a genuine release until thaw.
+            bool paused = view.hostPaused || hostPaused;
+            if (released && (paused || frozen)) interrupted = true;
+            if (frozen && !paused)
+            {
+                deadline = now + 2.5f;
+                nextAck = now;
+            }
+            frozen = paused;
+            if ((!frozen && gated) || !view.able || view.nodeId != node) interrupted = true;
             bool matching = !string.IsNullOrEmpty(view.holdId) && view.holdKind == kind && view.holdNode == node;
             if (channel == null)
             {
                 if (!matching)
                 {
-                    if (now >= deadline || !string.IsNullOrEmpty(view.holdId)) Reset();
+                    if ((!frozen && now >= deadline) || !string.IsNullOrEmpty(view.holdId)) Reset();
                     return default;
                 }
                 channel = view.holdId;
@@ -498,14 +537,16 @@ namespace ARPartyHorror.Haunt
                 return default;
             }
 
-            if (released)
+            if (frozen) return default;
+            if (released || interrupted)
             {
-                bool canReleaseWard = !gated && view.able && view.nodeId == node && kind == "sage-ward";
+                bool canReleaseWard = !interrupted && kind == "sage-ward";
                 var cancel = new SageCommand(canReleaseWard ? SageAction.FinishWard : SageAction.Cancel, channel);
                 Reset();
                 return cancel;
             }
 
+            if (!visible) return default;
             if (now >= nextAck)
             {
                 nextAck = now + SageArLogic.AckSeconds;
@@ -526,7 +567,7 @@ namespace ARPartyHorror.Haunt
         [SerializeField] private RoomLocationPoseSource poseSource;
         [SerializeField] private SpatialArHandsFreeController handsFreeController;
         [SerializeField] private bool handsFreeMode = true;
-        [SerializeField] private bool requireRoomLocalization;
+        [SerializeField] private bool requireRoomLocalization = true;
         [SerializeField] private int sortingOrder = 464;
 
         private readonly SageHoldPress hold = new SageHoldPress();
@@ -581,8 +622,8 @@ namespace ARPartyHorror.Haunt
             uiAllowed = visible;
             if (visible) return;
             Disarm();
-            ReleaseHold();
-            if (canvas != null) canvas.enabled = false;
+            // Keep the pressed surface alive while frozen so pointer-up still reaches the original hold.
+            if (canvas != null && !FrozenPress) canvas.enabled = false;
             HideMarkers();
         }
 
@@ -599,8 +640,10 @@ namespace ARPartyHorror.Haunt
             B4Ui.Anchor(veil.rectTransform, 0, 0, 1, 1);
             banner = B4Ui.MakeText(canvas.transform, "Sage Status", "", 24, font, TextAnchor.MiddleCenter, Color.white);
             banner.raycastTarget = false;
+            banner.supportRichText = false;
+            banner.verticalOverflow = VerticalWrapMode.Truncate;
             banner.resizeTextForBestFit = true;
-            banner.resizeTextMinSize = 13;
+            banner.resizeTextMinSize = 16;
             banner.resizeTextMaxSize = 24;
             var backdrop = banner.gameObject.AddComponent<Outline>();
             backdrop.effectDistance = new Vector2(2, -2);
@@ -640,13 +683,15 @@ namespace ARPartyHorror.Haunt
             Button button = B4Ui.MakeButton(canvas.transform, label, label, font,
                 new Color(0.19f, 0.16f, 0.32f, 0.96f), left, bottom, right, top);
             var text = button.GetComponentInChildren<Text>(true);
+            text.supportRichText = false;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
             text.resizeTextForBestFit = true;
             text.resizeTextMinSize = 14;
             text.resizeTextMaxSize = 24;
             return button;
         }
 
-        private bool ItemsGated => InputGated || hold.Active || !Application.isFocused || CurrentView.generation != client.StopGeneration;
+        private bool ItemsGated => InputGated || hold.Active || !Application.isFocused;
 
         private Button ItemButton(Font font, bool pickup)
         {
@@ -695,12 +740,8 @@ namespace ARPartyHorror.Haunt
                 client.ServerErrorWithCommand += OnError;
                 if (client.IsCurrentSession(client.View)) OnSnapshot(client.View);
             }
-            if (handsFreeController != null)
-            {
-                handsFreeController.OnPhoneSlash += OnSlash;
-                handsFreeController.OnPhysicalSidestep += OnPhysicalSidestep;
-                handsFreeController.OnPoseMotionTelemetry += OnMotion;
-            }
+            // The host derives motion and physical dodges from pose samples. Keep the touch sidestep.
+            if (handsFreeController != null) handsFreeController.OnPhoneSlash += OnSlash;
         }
 
         private void Unwire()
@@ -714,18 +755,17 @@ namespace ARPartyHorror.Haunt
                 client.ActionsPausedChanged -= OnPause;
                 client.ServerErrorWithCommand -= OnError;
             }
-            if (handsFreeController != null)
-            {
-                handsFreeController.OnPhoneSlash -= OnSlash;
-                handsFreeController.OnPhysicalSidestep -= OnPhysicalSidestep;
-                handsFreeController.OnPoseMotionTelemetry -= OnMotion;
-            }
+            if (handsFreeController != null) handsFreeController.OnPhoneSlash -= OnSlash;
         }
 
         private bool CurrentSeat => client != null && client.IsCurrentSession(client.View) &&
-            joinGeneration == client.JoinGeneration && CurrentView.playerId == client.PlayerId;
-        private bool InputGated => !uiAllowed || !CurrentSeat || client.ActionsPaused ||
-            (requireRoomLocalization && (tracker == null || !tracker.HasAlignment));
+            joinGeneration == client.JoinGeneration && CurrentView.playerId == client.PlayerId &&
+            CurrentView.generation == client.StopGeneration;
+        private bool LocalizationLost => SageArLogic.LocalizationLost(requireRoomLocalization,
+            tracker != null && tracker.IsActive, tracker != null && tracker.GameLocation != null &&
+            tracker.GameLocation.IsRoomLocationValid);
+        private bool FrozenPress => hold.Active && CurrentSeat && !client.Stopped && (client.HostPaused || CurrentView.hostPaused);
+        private bool InputGated => !uiAllowed || !CurrentSeat || client.ActionsPaused || LocalizationLost;
 
         private void OnSnapshot(MinotaurView latest)
         {
@@ -755,7 +795,8 @@ namespace ARPartyHorror.Haunt
         {
             if (!paused) return;
             Disarm();
-            ReleaseHold();
+            if (client.ActionsPausedForTracking) hold.Release();
+            StepHold();
         }
 
         private void OnError(string code, string message, string commandId)
@@ -820,8 +861,10 @@ namespace ARPartyHorror.Haunt
 
         private void StepHold()
         {
-            var command = hold.Step(CurrentView, InputGated, Time.unscaledTime);
-            Send(command);
+            if (!hold.Active) return;
+            if (!CurrentSeat || client.Stopped) { hold.Reset(); return; }
+            Send(hold.Step(CurrentView, client.ActionsPausedForTracking || LocalizationLost,
+                Time.unscaledTime, client.HostPaused, uiAllowed));
         }
 
         private bool Send(SageCommand command, Action<string> captureCommandId = null)
@@ -848,42 +891,33 @@ namespace ARPartyHorror.Haunt
                 strikeAt = Time.unscaledTime + 1f;
         }
 
-        private void OnPhysicalSidestep(float magnitude)
-        {
-            if (handsFreeMode && !handsFreeController.IsChargeAimedAtMe) Dodge();
-        }
-
         private void Dodge()
         {
             if (Time.unscaledTime >= dodgeAt && Send(SageArLogic.Combat(CurrentView, InputGated || hold.Active, true)))
                 dodgeAt = Time.unscaledTime + 0.5f;
         }
 
-        private void OnMotion(SpatialMotionSnapshot motion)
-        {
-            if (SageArLogic.CanAct(CurrentView, InputGated))
-                client.ReportMotion(motion.SpeedMps, motion.LateralImpulseMeters, motion.VerticalDipMeters,
-                    motion.IsStill, 0, CurrentView.nodeId, false, 0);
-        }
-
         private void Update()
         {
             StepHold();
-            bool show = CurrentView.IsSage && uiAllowed && CurrentSeat;
+            bool show = CurrentView.IsSage && (uiAllowed || FrozenPress) && CurrentSeat;
             canvas.enabled = show;
             if (!show) return;
             var view = CurrentView;
             bool gated = InputGated;
             bool busy = hold.Active;
-            veil.enabled = view.stone;
-            string status = SageArLogic.Status(view);
-            if (feedback != null && Time.unscaledTime < feedbackUntil) status += "\n" + feedback;
-            if (banner.text != status) banner.text = status;
-            var safe = Screen.safeArea;
-            float height = Math.Max(1, Screen.height);
-            bool safety = client.ActionsPaused || view.phase == "STOPPED";
-            B4Ui.Anchor(banner.rectTransform, 0.03f, safety || !view.Play ? 0.63f : 0.64f,
-                0.97f, Mathf.Min(0.79f, safe.yMax / height));
+            veil.enabled = uiAllowed && view.stone;
+            bool safety = HauntArHudBands.IsSafetyOverlayShowing(client.Stopped, client.ActionsPausedForTracking,
+                client.HostPaused || view.hostPaused);
+            var band = SageArLogic.StatusBand(view, HauntArHudBands.NormalizedSafeTop(Screen.safeArea, Screen.height), safety);
+            banner.enabled = uiAllowed && band.visible;
+            if (banner.enabled)
+            {
+                B4Ui.Anchor(banner.rectTransform, band.xMin, band.yMin, band.xMax, band.yMax);
+                string status = client.ActionsPaused ? client.PauseReason : SageArLogic.Status(view);
+                if (view.Play && !safety && feedback != null && Time.unscaledTime < feedbackUntil) status += "\n" + feedback;
+                if (banner.text != status) banner.text = status;
+            }
 
             SageCommand fragment = SageArLogic.Fragment(view, gated || busy);
             bool localText = !gated && view.fragmentIndex > 0 && !string.IsNullOrEmpty(view.fragmentText);

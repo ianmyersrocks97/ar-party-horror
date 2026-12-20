@@ -19,7 +19,7 @@ namespace ARPartyHorror.Haunt
         public string repairHolder;
         public int repairRemainingMs, repairDurationMs;
         public string holdId, holdKind, holdNode;
-        public int? holdRemainingMs;
+        public int? holdRemainingMs, leaseExpiresAt, at;
         public FloodRiseWarning warning;
         public string strikeTarget, reviveTarget;
         public int? incomingMs;
@@ -44,6 +44,7 @@ namespace ARPartyHorror.Haunt
         public const string SealKind = "flood-seal";
         public const float AckIntervalSeconds = 0.45f;
         public const int SidestepWindowMs = 500;
+        public static readonly HudBand ReviveBand = new HudBand(0.03f, 0.442f, 0.49f, 0.482f);
 
         public static FloodArView Parse(JObject snapshot, string playerId, bool currentSession)
         {
@@ -94,6 +95,8 @@ namespace ARPartyHorror.Haunt
             view.holdKind = Text(hold, "kind");
             view.holdNode = Text(hold, "nodeId");
             view.holdRemainingMs = Number(hold, "remainingMs");
+            view.leaseExpiresAt = Number(hold, "leaseExpiresAt");
+            view.at = Number(snapshot, "at");
             view.warning = ParseWarning(you, view.phase);
             // Only the authenticated self projection owns item IDs. Sandbags do not gate the seal.
             if (you["inventory"] is JArray inventory)
@@ -168,6 +171,9 @@ namespace ARPartyHorror.Haunt
                 shared = Flag(rise, "shared"), haptic = Flag(rise, "haptic") };
         }
 
+        public static bool LocalizationLost(bool required, bool trackerActive, bool locationValid) =>
+            required && trackerActive && !locationValid;
+
         public static bool CanAct(FloodArView view, bool gated)
         {
             return view != null && view.isFlood && !gated && !view.stopped && !view.hostPaused &&
@@ -176,6 +182,27 @@ namespace ARPartyHorror.Haunt
 
         public static bool IsPlay(FloodArView view) => view.phase == "R1" || view.phase == "R2" || view.phase == "R3";
         public static bool IsBusy(FloodArView view) => view.reviving || !string.IsNullOrEmpty(view.holdId);
+
+        public static string ReviveVerb(FloodArView view, bool gated, bool holdingSeal)
+        {
+            if (!CanAct(view, gated) || !IsPlay(view) || holdingSeal || !string.IsNullOrEmpty(view.holdId)) return null;
+            if (view.reviving) return "cancelRevive";
+            return string.IsNullOrWhiteSpace(view.reviveTarget) ? null : "revive";
+        }
+
+        public static bool TryReviveWire(FloodArView view, bool gated, bool holdingSeal,
+            out string type, out Action<JObject> payload)
+        {
+            type = ReviveVerb(view, gated, holdingSeal);
+            payload = null;
+            if (type == null) return false;
+            if (type == "revive")
+            {
+                string target = view.reviveTarget;
+                payload = frame => frame["targetId"] = target;
+            }
+            return true;
+        }
 
         internal static string ItemId(FloodArView view, bool gated, bool pickup)
         {
@@ -223,20 +250,37 @@ namespace ARPartyHorror.Haunt
             view.phase == "R3" && view.sealOpen && AtSeal(view) && view.sealHp < view.sealMaxHp &&
             string.IsNullOrEmpty(view.repairHolder);
 
+        public static bool MatchesSeal(FloodArView view, string channelId)
+        {
+            return !string.IsNullOrEmpty(channelId) && Equal(view.holdId, channelId) &&
+                Equal(view.holdKind, SealKind) && Equal(view.holdNode, view.sealNode) &&
+                (!view.leaseExpiresAt.HasValue || view.at < view.leaseExpiresAt);
+        }
+
         public static bool CanContinueSeal(FloodArView view, bool gated, string channelId)
         {
             return CanAct(view, gated) && view.phase == "R3" && view.sealOpen && AtSeal(view) &&
-                !string.IsNullOrEmpty(channelId) && Equal(view.holdId, channelId) &&
-                Equal(view.holdKind, SealKind) && Equal(view.holdNode, view.sealNode);
+                MatchesSeal(view, channelId);
         }
 
         public static FloodHoldAction ResolveHoldAction(FloodArView view, bool gated, string channelId,
             bool finishSent, float now, float nextAckAt)
         {
-            if (string.IsNullOrEmpty(channelId) || finishSent) return FloodHoldAction.None;
+            if (string.IsNullOrEmpty(channelId) || finishSent || view.hostPaused) return FloodHoldAction.None;
             if (!CanContinueSeal(view, gated, channelId)) return FloodHoldAction.Cancel;
             if (view.holdRemainingMs == 0) return FloodHoldAction.Finish;
             return now >= nextAckAt ? FloodHoldAction.Acknowledge : FloodHoldAction.None;
+        }
+
+        // RoomLocationPoseSource returns a canonical camera pose. The world marker
+        // is a rendering of this same canonical target, including its height.
+        public static Vector3 SealTarget(Vector3 canonicalNode) => canonicalNode + Vector3.up * 0.65f;
+
+        public static GazeLockState EvaluateSealGaze(SpatialMotionDetector detector, ref GazeDwellTracker tracker,
+            Vector3 cameraPosition, Quaternion cameraRotation, Vector3 target, float deltaTime, bool still, bool holding)
+        {
+            return detector.EvaluateGazeDwell(ref tracker, cameraPosition, cameraRotation * Vector3.back, target,
+                deltaTime, still, requiredDwellSeconds: 0.65f, requireStillness: !holding);
         }
 
         public static bool SealInterrupted(FloodArView previous, FloodArView current)
@@ -410,10 +454,112 @@ namespace ARPartyHorror.Haunt
         }
     }
 
+    // Only a local touch or gaze can start a press. While the host clock is
+    // frozen, keep the channel and defer a real release until the first live frame.
+    public sealed class FloodSealPress
+    {
+        public bool Active { get; private set; }
+        public bool Pending => Active && ChannelId == null;
+        public bool GazeHeld => Active && fromGaze && !Released;
+        public bool TouchHeld => Active && !fromGaze && !Released;
+        public bool Released { get; private set; }
+        public bool Finishing { get; private set; }
+        public string ChannelId { get; private set; }
+        private bool fromGaze;
+        private int? pointer;
+        private int generation;
+        private string player;
+        private float beginAt, nextAckAt;
+        private float? frozenAt;
+
+        public void Begin(FloodArView view, bool gaze, int? pointerId, float now)
+        {
+            Clear();
+            Active = true;
+            player = view.playerId;
+            generation = view.generation;
+            fromGaze = gaze;
+            pointer = pointerId;
+            beginAt = now;
+        }
+
+        public void Clear()
+        {
+            Active = Released = Finishing = false;
+            pointer = null;
+            frozenAt = null;
+            ChannelId = null;
+        }
+
+        public void Release()
+        {
+            if (Active) Released = true;
+        }
+
+        public bool ReleasePointer(int pointerId, bool exit, bool surfaceHiddenOrFrozen)
+        {
+            if (!TouchHeld || pointer != pointerId || (exit && surfaceHiddenOrFrozen)) return false;
+            Release();
+            return true;
+        }
+
+        public void Observe(FloodArView view, float now)
+        {
+            if (!Active) return;
+            if (!view.isFlood || view.playerId != player || view.generation != generation || view.stopped ||
+                view.phase != "R3" || (ChannelId != null && !FloodArLogic.MatchesSeal(view, ChannelId)))
+            {
+                Clear();
+                return;
+            }
+            if (Pending && FloodArLogic.MatchesSeal(view, view.holdId))
+            {
+                ChannelId = view.holdId;
+                nextAckAt = now;
+            }
+            if (view.hostPaused && !frozenAt.HasValue) frozenAt = now;
+        }
+
+        public FloodHoldAction Next(FloodArView view, float now, bool gated, bool frozen)
+        {
+            if (!Active) return FloodHoldAction.None;
+            if (frozen || view.hostPaused)
+            {
+                if (!frozenAt.HasValue) frozenAt = now;
+                return FloodHoldAction.None;
+            }
+            if (frozenAt.HasValue)
+            {
+                beginAt += now - frozenAt.Value;
+                nextAckAt = now;
+                frozenAt = null;
+            }
+            if (gated || !FloodArLogic.CanAct(view, false) || !FloodArLogic.AtSeal(view)) Release();
+            if (Pending)
+            {
+                if (now - beginAt >= 3f) Clear();
+                return FloodHoldAction.None;
+            }
+            if (Finishing) return FloodHoldAction.None;
+            if (Released) return FloodHoldAction.Cancel;
+            return FloodArLogic.ResolveHoldAction(view, gated, ChannelId, false, now, nextAckAt);
+        }
+
+        public void Sent(FloodHoldAction action, float now)
+        {
+            if (action == FloodHoldAction.Acknowledge) nextAckAt = now + FloodArLogic.AckIntervalSeconds;
+            else if (action == FloodHoldAction.Finish) Finishing = true;
+            else if (action == FloodHoldAction.Cancel) Clear();
+        }
+
+        public void RetryFinish() => Finishing = false;
+    }
+
     public sealed class FloodArPresenter : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler,
         ISubmitHandler, ICancelHandler
     {
         [SerializeField] private bool handsFreeMode = true;
+        [SerializeField] private bool requireRoomLocalization = true;
         [SerializeField] private int sortingOrder = 34;
         [SerializeField] private MinotaurClient client;
         [SerializeField] private RoomLocationTracker tracker;
@@ -422,33 +568,35 @@ namespace ARPartyHorror.Haunt
 
         private FloodArView view = new FloodArView();
         private Canvas canvas;
-        private Text status, warningText, actionText;
-        private Image statusBackground, warningBackground, actionBackground;
+        private Text status, warningText, actionText, reviveText;
+        private Image statusBackground, warningBackground, actionBackground, reviveBackground;
         private Image pickupButton, dropButton;
         private RectTransform progress;
         private TextMesh sealMarker;
         private GazeDwellTracker gazeTracker;
         private bool wired, uiAllowed = true;
-        private bool beginPending, gazeHold, touchHeld, finishSent;
-        private int? pointerId;
+        private readonly FloodSealPress press = new FloodSealPress();
         private int joinGeneration = -1, lastWarningSequence;
-        private string warningSeat, channelId, cancelledId;
-        private float beginAt, nextAckAt, gazeLost, feedbackUntil, snapshotAt, nextGestureAt;
+        private string warningSeat;
+        private float gazeLost, feedbackUntil, snapshotAt, nextGestureAt;
         private string feedback;
-        private const float GazeDwellSeconds = 0.65f;
         private const float GazeGraceSeconds = 0.25f;
 
         public bool HandsFreeMode { get => handsFreeMode; set => handsFreeMode = value; }
         public bool IsShowing => canvas != null && canvas.enabled;
-        public bool IsHolding => beginPending || !string.IsNullOrEmpty(channelId);
+        public bool IsHolding => press.Active;
         public int ActiveEnemyCount => Active ? view.enemiesAlive : 0;
         public FloodArView CurrentView => Active ? view : null;
         public bool IsPrivateStripVisible => IsShowing && warningBackground.gameObject.activeSelf;
 
         private bool Active => client != null && client.IsCurrentSession(client.View) && view.isFlood &&
             joinGeneration == client.JoinGeneration && FloodArLogic.Equal(view.playerId, client.PlayerId);
-        private bool Gated => !Active || client.ActionsPaused || !uiAllowed || !Application.isFocused;
-        private bool ItemsGated => Gated || IsHolding || view.generation != client.StopGeneration;
+        private bool LocalizationLost => FloodArLogic.LocalizationLost(requireRoomLocalization,
+            tracker != null && tracker.IsActive, tracker != null && tracker.GameLocation != null && tracker.GameLocation.IsRoomLocationValid);
+        private bool HostFrozen => view.hostPaused || (client != null && client.HostPaused);
+        private bool Gated => !Active || client.ActionsPaused || !uiAllowed || !Application.isFocused ||
+            view.generation != client.StopGeneration || LocalizationLost;
+        private bool ItemsGated => Gated || IsHolding;
         private int SnapshotAgeMs => Mathf.FloorToInt((Time.unscaledTime - snapshotAt) * 1000f);
 
         public void Bind(MinotaurClient c, RoomLocationTracker t, SpatialArHandsFreeController handsFree)
@@ -459,7 +607,7 @@ namespace ARPartyHorror.Haunt
         public void Bind(MinotaurClient c, RoomLocationTracker t, RoomLocationPoseSource p = null,
             SpatialArHandsFreeController handsFree = null)
         {
-            EndInput(true);
+            ReleaseInput();
             Unwire();
             ClearView();
             if (client != c)
@@ -477,11 +625,7 @@ namespace ARPartyHorror.Haunt
         public void SetUiVisible(bool visible)
         {
             uiAllowed = visible;
-            if (!visible)
-            {
-                EndInput(true);
-                HideHud();
-            }
+            if (!visible) HideHud();
         }
 
         private void Awake() => BuildHud();
@@ -497,14 +641,14 @@ namespace ARPartyHorror.Haunt
 
         private void OnDisable()
         {
-            EndInput(true);
+            ReleaseInput();
             Unwire();
             ClearView();
         }
 
         private void OnApplicationFocus(bool focused)
         {
-            if (!focused) EndInput(true);
+            if (!focused) ReleaseInput();
         }
 
         private void Connect()
@@ -518,7 +662,6 @@ namespace ARPartyHorror.Haunt
             {
                 handsFreeController.OnPhoneSlash += OnSlash;
                 handsFreeController.OnPhonePoke += OnPoke;
-                handsFreeController.OnPhysicalSidestep += OnPhysicalSidestep;
                 handsFreeController.OnVolumeUpBatterySwap += OnVolumeUp;
             }
             wired = true;
@@ -539,7 +682,6 @@ namespace ARPartyHorror.Haunt
             {
                 handsFreeController.OnPhoneSlash -= OnSlash;
                 handsFreeController.OnPhonePoke -= OnPoke;
-                handsFreeController.OnPhysicalSidestep -= OnPhysicalSidestep;
                 handsFreeController.OnVolumeUpBatterySwap -= OnVolumeUp;
             }
             wired = false;
@@ -549,9 +691,7 @@ namespace ARPartyHorror.Haunt
         {
             view = new FloodArView();
             joinGeneration = -1;
-            beginPending = false;
-            cancelledId = null;
-            EndInput(false);
+            ClearInput();
             feedback = null;
             HideHud();
         }
@@ -571,7 +711,9 @@ namespace ARPartyHorror.Haunt
 
         private void OnPausedChanged(bool paused, string reason)
         {
-            if (paused) EndInput(true);
+            if (!paused) return;
+            if (client.Stopped) ClearInput();
+            else if (client.ActionsPausedForTracking) ReleaseInput();
         }
 
         private void OnSnapshot(MinotaurView incoming)
@@ -590,13 +732,11 @@ namespace ARPartyHorror.Haunt
             }
             if (joinGeneration != incoming.joinGeneration || view.generation != next.generation)
             {
-                EndInput(false);
-                beginPending = false;
-                cancelledId = null;
+                ClearInput();
                 feedback = null;
             }
             if (joinGeneration == incoming.joinGeneration && FloodArLogic.SealInterrupted(view, next) &&
-                channelId != null && channelId != cancelledId)
+                press.ChannelId != null && !press.Released)
             {
                 ShowFeedback(next.hp < view.hp ? "Water damage broke your hold · Start again" :
                     "Seal hold interrupted · Start again");
@@ -604,15 +744,9 @@ namespace ARPartyHorror.Haunt
             view = next;
             joinGeneration = incoming.joinGeneration;
             snapshotAt = Time.unscaledTime;
-            if (channelId != null && !FloodArLogic.Equal(view.holdId, channelId)) EndInput(false);
-            if (beginPending && view.holdKind == FloodArLogic.SealKind && !string.IsNullOrEmpty(view.holdId) &&
-                view.holdId != cancelledId)
-            {
-                beginPending = false;
-                channelId = view.holdId;
-                nextAckAt = snapshotAt;
-                if (!touchHeld && !gazeHold) EndInput(true);
-            }
+            bool wasHolding = IsHolding;
+            press.Observe(view, snapshotAt);
+            if (wasHolding && !IsHolding) ResetGaze();
             if (warningText != null && view.warning == null)
             {
                 warningText.text = "";
@@ -622,94 +756,99 @@ namespace ARPartyHorror.Haunt
 
         private void Update()
         {
-            if (!Active || !uiAllowed)
+            if (!Active)
             {
                 HideHud();
                 return;
             }
-            float now = Time.unscaledTime;
-            if (beginPending && now - beginAt >= 3f)
-            {
-                beginPending = false;
-                EndInput(false);
-            }
 
-            bool canGaze = handsFreeMode && (gazeHold || (!IsHolding && FloodArLogic.CanBeginSeal(view, Gated)));
-            bool hasMarker = TryGetSealPosition(out Vector3 roomPoint, out Vector3 worldPoint);
+            float now = Time.unscaledTime;
+            if (uiAllowed) TickGaze();
+            TickHold(now);
+            if (uiAllowed) RefreshHud(now);
+            else HideHud();
+        }
+
+        private void TickGaze()
+        {
+            bool canGaze = handsFreeMode && handsFreeController != null && handsFreeController.HandsFreeEnabled &&
+                (press.GazeHeld || (!IsHolding && FloodArLogic.CanBeginSeal(view, Gated)));
+            bool hasMarker = TryGetSealPosition(out Vector3 target, out Vector3 worldPoint);
             UpdateSealMarker(hasMarker, worldPoint);
-            if (canGaze && hasMarker)
+            if (canGaze && hasMarker && poseSource.TryGetRoomPose(out Vector3 position, out Quaternion rotation))
             {
-                SpatialMotionSnapshot motion = handsFreeController.LastMotion;
-                GazeLockState gaze = handsFreeController.Detector.EvaluateGazeDwell(ref gazeTracker,
-                    motion.RoomPosition, motion.RoomRotation * Vector3.forward, roomPoint, Time.unscaledDeltaTime,
-                    motion.IsStill, SpatialMotionDetector.DefaultGazeMaxDistanceMeters,
-                    SpatialMotionDetector.DefaultGazeMaxAngleDeg, GazeDwellSeconds, requireStillness: !gazeHold);
-                if (!gazeHold && gaze.locked) BeginHold(true);
-                if (gazeHold)
+                GazeLockState gaze = FloodArLogic.EvaluateSealGaze(handsFreeController.Detector, ref gazeTracker,
+                    position, rotation, target, Time.unscaledDeltaTime, handsFreeController.LastMotion.IsStill, press.GazeHeld);
+                if (!IsHolding && gaze.locked) BeginHold(true);
+                if (press.GazeHeld)
                 {
                     gazeLost = gaze.inRange && gaze.inCone ? 0f : gazeLost + Time.unscaledDeltaTime;
-                    if (gazeLost >= GazeGraceSeconds) EndInput(true);
+                    if (gazeLost >= GazeGraceSeconds) ReleaseInput();
                 }
             }
-            else
+            else if (!HostFrozen)
             {
-                if (gazeHold) EndInput(true);
-                gazeTracker.Reset();
+                if (press.GazeHeld) ReleaseInput();
+                ResetGaze();
             }
-
-            switch (FloodArLogic.ResolveHoldAction(view, Gated, channelId, finishSent, now, nextAckAt))
-            {
-                case FloodHoldAction.Cancel:
-                    EndInput(true);
-                    break;
-                case FloodHoldAction.Finish:
-                    finishSent = client.FinishSeal(channelId);
-                    break;
-                case FloodHoldAction.Acknowledge:
-                    if (client.HoldAck(channelId)) nextAckAt = now + FloodArLogic.AckIntervalSeconds;
-                    break;
-            }
-            RefreshHud(now);
         }
 
-        private void BeginHold(bool fromGaze)
+        private void TickHold(float now)
+        {
+            if (!IsHolding || !Active) return;
+            if (client.Stopped || view.stopped || client.StopGeneration != view.generation)
+            {
+                ClearInput();
+                return;
+            }
+            // Hiding the widget is not a release. A captured pointer-up can still
+            // queue cancellation while hidden or frozen.
+            if (!uiAllowed && !press.Released && !HostFrozen) return;
+            FloodHoldAction action = press.Next(view, now, Gated, HostFrozen);
+            bool sent;
+            switch (action)
+            {
+                case FloodHoldAction.Cancel: sent = client.Cancel(press.ChannelId); break;
+                case FloodHoldAction.Finish: sent = client.FinishSeal(press.ChannelId); break;
+                case FloodHoldAction.Acknowledge: sent = client.HoldAck(press.ChannelId); break;
+                default: return;
+            }
+            if (sent) press.Sent(action, now);
+        }
+
+        private void BeginHold(bool fromGaze, int? pointerId = null)
         {
             if (IsHolding || !FloodArLogic.CanBeginSeal(view, Gated) || !client.BeginSeal()) return;
-            beginPending = true;
-            beginAt = Time.unscaledTime;
-            gazeHold = fromGaze;
-            finishSent = false;
+            press.Begin(view, fromGaze, pointerId, Time.unscaledTime);
         }
 
-        private void EndInput(bool sendCancel)
+        private void ResetGaze()
         {
-            touchHeld = false;
-            pointerId = null;
-            gazeHold = false;
-            gazeLost = 0;
+            gazeLost = 0f;
             gazeTracker.Reset();
-            if (sendCancel && !finishSent && channelId != null && Active && !client.Stopped && !client.HostPaused &&
-                FloodArLogic.Equal(channelId, view.holdId))
-            {
-                cancelledId = channelId;
-                client.Cancel(channelId);
-            }
-            channelId = null;
-            finishSent = false;
+        }
+
+        private void ClearInput()
+        {
+            press.Clear();
+            ResetGaze();
+        }
+
+        private void ReleaseInput()
+        {
+            press.Release();
+            ResetGaze();
+            TickHold(Time.unscaledTime);
         }
 
         private void OnServerError(string code, string message)
         {
             if (!Active) return;
-            if (beginPending && (code == "SEAL_NOT_OPEN" || code == "NOT_AT_SEAL" || code == "SEAL_FULL" ||
-                code == "SEAL_BUSY" || code == "ALREADY_CHANNELLING" || code == "WRONG_PHASE"))
-            {
-                beginPending = false;
-                EndInput(false);
-            }
-            if (channelId != null && code == "HOLD_TOO_SHORT") finishSent = false;
-            if (channelId != null && (code == "NO_ACTIVE_HOLD" || code == "HOLD_INTERRUPTED" || code == "STALE_CHANNEL"))
-                EndInput(false);
+            if (press.Pending && (code == "SEAL_NOT_OPEN" || code == "NOT_AT_SEAL" || code == "SEAL_FULL" ||
+                code == "SEAL_BUSY" || code == "ALREADY_CHANNELLING" || code == "WRONG_PHASE")) ClearInput();
+            if (press.ChannelId != null && code == "HOLD_TOO_SHORT") press.RetryFinish();
+            if (press.ChannelId != null && (code == "NO_ACTIVE_HOLD" || code == "HOLD_INTERRUPTED" || code == "STALE_CHANNEL"))
+                ClearInput();
             ShowFeedback(FloodArLogic.FormatError(code));
         }
 
@@ -723,11 +862,6 @@ namespace ARPartyHorror.Haunt
         private void OnSlash(float magnitude) { if (handsFreeMode) TryStrike(); }
         private void OnPoke(float magnitude) { if (handsFreeMode) TrySidestep(); }
         private void OnVolumeUp() { if (handsFreeMode) TrySidestep(); }
-        private void OnPhysicalSidestep(float magnitude)
-        {
-            if (handsFreeMode && !handsFreeController.IsChargeAimedAtMe) TrySidestep();
-        }
-
         private void TryStrike()
         {
             if (Time.unscaledTime < nextGestureAt || !FloodArLogic.CanStrike(view, Gated)) return;
@@ -743,61 +877,50 @@ namespace ARPartyHorror.Haunt
         // Forwarded by the action hit target. A release during begin is remembered until the matching hold arrives.
         public void OnPointerDown(PointerEventData eventData)
         {
-            if (eventData.button != PointerEventData.InputButton.Left || pointerId.HasValue || Gated) return;
-            pointerId = eventData.pointerId;
-            if (FloodArLogic.CanBeginSeal(view, Gated))
-            {
-                touchHeld = true;
-                BeginHold(false);
-            }
+            if (eventData.button != PointerEventData.InputButton.Left || IsHolding || Gated) return;
+            if (FloodArLogic.CanBeginSeal(view, Gated)) BeginHold(false, eventData.pointerId);
             else if (FloodArLogic.CanSidestep(view, Gated, SnapshotAgeMs)) TrySidestep();
             else if (FloodArLogic.CanStrike(view, Gated)) TryStrike();
-            else if (CanRevive()) client.Revive(view.reviveTarget);
         }
 
         public void OnPointerUp(PointerEventData eventData)
         {
-            if (pointerId != eventData.pointerId) return;
-            pointerId = null;
-            if (touchHeld) EndInput(true);
+            if (press.ReleasePointer(eventData.pointerId, false, HostFrozen || !uiAllowed)) ReleaseInput();
         }
 
-        public void OnPointerExit(PointerEventData eventData) => OnPointerUp(eventData);
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            if (press.ReleasePointer(eventData.pointerId, true, HostFrozen || !uiAllowed)) ReleaseInput();
+        }
 
         public void OnSubmit(BaseEventData eventData)
         {
-            if (Gated) return;
-            if (touchHeld) EndInput(true);
-            else if (FloodArLogic.CanBeginSeal(view, Gated))
-            {
-                touchHeld = true;
-                BeginHold(false);
-            }
+            if (press.TouchHeld) { ReleaseInput(); return; }
+            if (IsHolding || Gated) return;
+            if (FloodArLogic.CanBeginSeal(view, Gated)) BeginHold(false);
             else if (FloodArLogic.CanSidestep(view, Gated, SnapshotAgeMs)) TrySidestep();
             else if (FloodArLogic.CanStrike(view, Gated)) TryStrike();
-            else if (CanRevive()) client.Revive(view.reviveTarget);
         }
 
-        public void OnCancel(BaseEventData eventData) => EndInput(true);
+        public void OnCancel(BaseEventData eventData) => ReleaseInput();
 
-        private bool CanRevive() => FloodArLogic.CanAct(view, Gated) && FloodArLogic.IsPlay(view) &&
-            !FloodArLogic.IsBusy(view) && !IsHolding && view.reviveTarget != null;
-
-        private bool TryGetSealPosition(out Vector3 roomPoint, out Vector3 worldPoint)
+        private bool TryGetSealPosition(out Vector3 canonicalPoint, out Vector3 worldPoint)
         {
-            roomPoint = worldPoint = default(Vector3);
-            if (Gated || handsFreeController == null || tracker == null || !tracker.IsActive || !tracker.HasAlignment ||
-                view.phase != "R3" || !view.sealOpen || !FloodArLogic.AtSeal(view) ||
-                (!IsHolding && view.sealHp >= view.sealMaxHp)) return false;
+            canonicalPoint = worldPoint = default(Vector3);
+            if ((Gated && !(HostFrozen && press.GazeHeld)) || handsFreeController == null || tracker == null ||
+                !tracker.IsActive || !tracker.HasAlignment || view.phase != "R3" || !view.sealOpen ||
+                !FloodArLogic.AtSeal(view) || (!IsHolding && view.sealHp >= view.sealMaxHp)) return false;
             var location = tracker.GameLocation;
             var package = poseSource != null ? poseSource.ActivePackage : null;
             if (location == null || !location.IsRoomLocationValid || package?.nodeBindings == null ||
                 !FloodArLogic.Equal(package.frameId, location.RoomFrameId)) return false;
             foreach (var binding in package.nodeBindings)
             {
-                if (binding == null || !FloodArLogic.Equal(binding.nodeId, view.sealNode)) continue;
-                roomPoint = binding.GetUnityRoomPosition(package, tracker.LastFrameConvention) + Vector3.up * 0.65f;
-                return location.TryRoomToWorldPosition(roomPoint, out worldPoint);
+                if (binding == null || binding.forbidden || binding.position == null || binding.position.Length != 3 ||
+                    !FloodArLogic.Equal(binding.nodeId, view.sealNode)) continue;
+                canonicalPoint = FloodArLogic.SealTarget(binding.CanonicalPosition);
+                return package.TryCanonicalRoomPointToUnityRoom(canonicalPoint, out Vector3 unityPoint, tracker.LastFrameConvention)
+                    && location.TryRoomToWorldPosition(unityPoint, out worldPoint);
             }
             return false;
         }
@@ -822,6 +945,11 @@ namespace ARPartyHorror.Haunt
             status = MakePanel("FloodStatus", font, false, out statusBackground);
             warningText = MakePanel("FloodPrivateWarning", font, false, out warningBackground);
             actionText = MakePanel("FloodAction", font, true, out actionBackground);
+            reviveText = MakePanel("FloodRevive", font, true, out reviveBackground);
+            reviveBackground.gameObject.AddComponent<Selectable>().targetGraphic = reviveBackground;
+            var reviveButton = reviveBackground.gameObject.AddComponent<B4HoldButton>();
+            reviveButton.PointerPressed += _ => TapRevive();
+            reviveButton.Submitted += TapRevive;
             pickupButton = ItemButton(font, true);
             dropButton = ItemButton(font, false);
             var trigger = actionBackground.gameObject.AddComponent<EventTrigger>();
@@ -847,6 +975,12 @@ namespace ARPartyHorror.Haunt
             sealMarker.characterSize = 0.035f;
             sealMarker.color = Color.white;
             HideHud();
+        }
+
+        private void TapRevive()
+        {
+            if (FloodArLogic.TryReviveWire(view, Gated, IsHolding, out string type, out var payload) &&
+                client.TrySend(type, out _, payload)) ResetGaze();
         }
 
         private Image ItemButton(Font font, bool pickup)
@@ -921,15 +1055,19 @@ namespace ARPartyHorror.Haunt
             }
 
             string action = "";
-            if (!Gated)
+            if (HostFrozen && IsHolding && !client.Stopped)
+                action = press.Released ? "Release pending" : "Seal paused";
+            else if (!Gated)
             {
-                if (IsHolding) action = finishSent ? "Finishing seal…" : gazeHold ? "Keep looking at seal" : "Keep holding";
+                if (IsHolding) action = press.Finishing ? "Finishing seal…" : press.GazeHeld ? "Keep looking at seal" : "Keep holding";
                 else if (FloodArLogic.CanSidestep(view, Gated, SnapshotAgeMs)) action = "Sidestep now";
                 else if (FloodArLogic.CanStrike(view, Gated)) action = "Strike swarm";
                 else if (FloodArLogic.CanBeginSeal(view, Gated)) action = view.sealHp > 0 ? "Hold to repair" : "Hold to seal";
-                else if (CanRevive()) action = "Revive teammate";
             }
             SetPanel(actionBackground, actionText, HauntArHudBands.ResolveAction(lobby), action);
+            string revive = FloodArLogic.ReviveVerb(view, Gated, IsHolding);
+            SetPanel(reviveBackground, reviveText, FloodArLogic.ReviveBand,
+                revive == "cancelRevive" ? "Cancel revive" : revive == "revive" ? "Revive teammate" : "");
             RefreshItem(pickupButton, true);
             RefreshItem(dropButton, false);
             float filled = IsHolding && view.repairDurationMs > 0 ?
