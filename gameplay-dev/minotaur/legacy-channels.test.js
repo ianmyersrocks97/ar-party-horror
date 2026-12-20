@@ -240,6 +240,10 @@ for (const entry of replayScenarios) {
     const lastAckAt = g.h.getNow();
     g.advance(100);
     const beforeEviction = g.h.checkpoint();
+    for (const viewer of [null, 'p1', 'p3']) {
+      const snapshot = JSON.stringify(g.h.getSnapshot(viewer));
+      assert.doesNotMatch(snapshot, /"renewals"|"pulse-[ab]"/, 'renewal records stay in the save only');
+    }
     for (let i = 0; i < MAX_SEEN + 1; i++) {
       assert.equal(accepted(g.cmd('p3', 'cancel', { channelId: 'unused' })).cancelled, false);
     }
@@ -261,6 +265,28 @@ for (const entry of replayScenarios) {
     assert.ok(channels(g).some((ch) => ch.id === channelId));
     g.advance(1);
     assert.deepEqual(channels(g), []);
+  });
+}
+
+// Older saves stored accepted acknowledgements in the bounded command
+// cache only. Minotaur persisted no engine-level replies before this change.
+for (const entry of replayScenarios.filter(({ engine }) => engine !== minotaur)) {
+  test(entry.begin + ' imports only its own accepted heartbeat from an older checkpoint', () => {
+    const g = fixture(entry);
+    const { channelId } = accepted(g.objective());
+    g.advance(100);
+    const pulse = { channelId, commandId: 'old-pulse' };
+    const first = accepted(g.cmd('p1', 'holdAck', pulse));
+    const old = g.h.checkpoint();
+    for (const hold of old.holds) delete hold.renewals;
+    old.seen.push(['p3:other-actor', first], ['p1:other-hold', { ...first, channelId: 'expired' }]);
+    g.h.restore(JSON.stringify(old));
+    const restored = channels(g).find((hold) => hold.id === channelId);
+    assert.deepEqual(restored.renewals, [['old-pulse', first]]);
+    for (let i = 0; i <= MAX_SEEN; i++) accepted(g.cmd('p3', 'cancel', { channelId: 'unused' }));
+    g.advance(200);
+    assert.deepEqual(g.cmd('p1', 'holdAck', pulse), { ...first, replayed: true });
+    assert.deepEqual(channels(g).find((hold) => hold.id === channelId), restored);
   });
 }
 
