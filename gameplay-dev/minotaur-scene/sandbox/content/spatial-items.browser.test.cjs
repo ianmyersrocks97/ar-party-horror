@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const {chromium}=require('D:/coach-live/node_modules/playwright'),{createSceneServer}=require('../../server.cjs');
+const {chromium}=require('../../../test-playwright.cjs'),{createSceneServer}=require('../../server.cjs');
 for(const roomId of ['minotaur-room-a','minotaur-room-b'])test(`Spatial items phone paths and privacy: ${roomId}`,async t=>{
  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'spatial-phone-')),server=createSceneServer({port:0,sandboxDataRoot:temp}),browser=await chromium.launch({headless:true});
  const dest=path.resolve(__dirname,'../../../../ops/haunt-build/test_runs/browser-spatial-items');fs.mkdirSync(dest,{recursive:true});

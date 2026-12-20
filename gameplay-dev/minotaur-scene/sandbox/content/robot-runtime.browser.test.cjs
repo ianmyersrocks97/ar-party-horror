@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const {chromium}=require('D:/coach-live/node_modules/playwright'),{createSceneServer}=require('../../server.cjs');
+const {chromium}=require('../../../test-playwright.cjs'),{createSceneServer}=require('../../server.cjs');
 for(const roomId of ['minotaur-room-a','minotaur-room-b'])test(`phone uses real scroll resources and cooperative mech defuse: ${roomId}`,async t=>{
  const folder=fs.mkdtempSync(path.join(os.tmpdir(),'haunt-robot-phone-')),server=createSceneServer({port:0,sandboxDataRoot:folder}),browser=await chromium.launch({headless:true});let timer;
  t.after(async()=>{clearInterval(timer);await browser.close();await server.close();fs.rmSync(folder,{recursive:true,force:true});});

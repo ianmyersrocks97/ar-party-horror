@@ -3,7 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('D:/coach-live/node_modules/playwright');
+const { chromium } = require('../test-playwright.cjs');
 const { createSceneServer } = require('./server.cjs');
 const evidence = path.join(__dirname, 'review-evidence');
 fs.mkdirSync(evidence, { recursive: true });

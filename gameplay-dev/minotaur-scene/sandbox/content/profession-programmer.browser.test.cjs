@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const {chromium}=require('D:/coach-live/node_modules/playwright'),{createSceneServer}=require('../../server.cjs');
+const {chromium}=require('../../../test-playwright.cjs'),{createSceneServer}=require('../../server.cjs');
 for(const roomId of ['minotaur-room-a','minotaur-room-b'])test(`Programmer T1/T2 phone and Night Owl compatibility: ${roomId}`,async t=>{
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'programmer-phone-')),server=createSceneServer({port:0,sandboxDataRoot:root}),browser=await chromium.launch({headless:true});
  const dest=path.resolve(__dirname,'../../../../ops/haunt-build/test_runs/browser-profession-programmer');fs.mkdirSync(dest,{recursive:true});

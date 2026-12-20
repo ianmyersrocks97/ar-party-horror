@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const os=require('node:os');
 const path=require('node:path');
-const {chromium}=require('D:/coach-live/node_modules/playwright');
+const {chromium}=require('../../../test-playwright.cjs');
 const {createSceneServer}=require('../../server.cjs');
 const evidenceRoot=path.resolve(__dirname,'../../../full-roster-20261121/evidence');
 async function screenshot(page,name){fs.mkdirSync(evidenceRoot,{recursive:true});await page.screenshot({path:path.join(evidenceRoot,name),fullPage:true});}

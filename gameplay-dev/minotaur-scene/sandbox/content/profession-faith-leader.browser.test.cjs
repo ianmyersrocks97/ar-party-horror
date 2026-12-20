@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
-const { chromium } = require(require.resolve('playwright', { paths: ['C:/coach-live', 'D:/coach-live'] }));
+const { chromium } = require('../../../test-playwright.cjs');
 const { createSceneServer } = require('../../server.cjs');
 const C = require('./catalog.cjs'), P = require('./progression.cjs');
 

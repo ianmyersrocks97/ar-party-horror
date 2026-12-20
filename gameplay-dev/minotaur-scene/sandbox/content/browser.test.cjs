@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const {chromium}=require('D:/coach-live/node_modules/playwright');
+const {chromium}=require('../../../test-playwright.cjs');
 const {createSceneServer}=require('../../server.cjs');
 const rooms=['minotaur-room-a','minotaur-room-b'];
 const cases=[['H6-02.light-ritual','light-ritual'],['H7-01.three-seals','three-seals'],['H9-01.name-and-wards','name-and-wards']];
