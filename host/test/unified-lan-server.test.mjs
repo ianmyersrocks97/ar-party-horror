@@ -539,7 +539,8 @@ test('unified LAN server: HTTP RoomPackage v2 (>4KB), landmark-to-node pose move
   assert.equal(mismatch.code, 'FRAME_MISMATCH');
   assert.equal(mismatch.sampleFrameId, 'f'.repeat(64));
   assert.equal(mismatch.expectedFrameId, pkg.frameId);
-  const frameError = await c.waitFrame((m) => m.type === 'error' && m.code === 'FRAME_MISMATCH', 'pose error');
+  // waitFrame adds a local consumption marker that isn't on the wire.
+  const { __seen, ...frameError } = await c.waitFrame((m) => m.type === 'error' && m.code === 'FRAME_MISMATCH', 'pose error');
   assert.deepEqual(frameError, { type: 'error', ...mismatch });
 
   await c.close();
