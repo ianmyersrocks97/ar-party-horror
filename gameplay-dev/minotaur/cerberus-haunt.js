@@ -586,7 +586,15 @@ function createCerberusHaunt(options = {}) {
   }
 
   // ------------------------------------------------------------ holds / revives / attacks
-  const isChannelling = (pid) => S.holds.has(pid) || S.revives.some((r) => r.reviverId === pid);
+  function checkChannelStart(pid) {
+    // A restored hold may already be expired before the next clock step. Release
+    // both its owner and its unique ritual role before anyone claims a channel.
+    expireHolds();
+    if (S.holds.has(pid) || S.revives.some((r) => r.reviverId === pid)) {
+      return fail('ALREADY_CHANNELLING', 'already performing a hold or revive');
+    }
+    return null;
+  }
 
   function cancelHold(pid, reason) {
     const ch = S.holds.get(pid);
@@ -1269,7 +1277,7 @@ function createCerberusHaunt(options = {}) {
     if (S.boss.tributesDelivered >= TRIBUTES_REQUIRED) {
       return fail('TRIBUTES_COMPLETE', 'all 3 tributes are already delivered; gather at tribute-door for Gate Pass');
     }
-    if (isChannelling(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold or revive');
+    const conflict = checkChannelStart(pid); if (conflict) return conflict;
     for (const h of S.holds.values()) {
       if (h.kind === 'cerberus-tribute') return fail('TRIBUTE_IN_PROGRESS', 'another player is already delivering a tribute');
     }
@@ -1393,7 +1401,7 @@ function createCerberusHaunt(options = {}) {
     if (S.boss.tributesDelivered < TRIBUTES_REQUIRED) {
       return fail('TRIBUTES_INCOMPLETE', `deliver ${TRIBUTES_REQUIRED} witnessed tributes at ${TRIBUTE_NODE} first`);
     }
-    if (isChannelling(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold or revive');
+    const conflict = checkChannelStart(pid); if (conflict) return conflict;
     for (const h of S.holds.values()) {
       if (h.kind === 'cerberus-gate') return fail('GATE_PASS_IN_PROGRESS', 'another player is already opening the gate');
     }
@@ -1479,7 +1487,7 @@ function createCerberusHaunt(options = {}) {
     const p = player(pid);
     if (phase() !== 'R3') return fail('WRONG_PHASE', 'Mirror Banish is performed in R3');
     if (isBossDone()) return fail('ALREADY_COMPLETED', 'Cerberus finale is already complete');
-    if (isChannelling(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold or revive');
+    const conflict = checkChannelStart(pid); if (conflict) return conflict;
     for (const h of S.holds.values()) {
       if (h.kind === 'cerberus-mirror') return fail('BANISH_IN_PROGRESS', 'another player is already banishing Cerberus');
     }
@@ -1899,7 +1907,7 @@ function createCerberusHaunt(options = {}) {
         if (!target || !target.downed) return fail('NOT_DOWNED', 'target is not down');
         if (p.nodeId !== target.nodeId) return fail('WRONG_NODE', 'reach the downed player first');
         if (S.revives.some((r) => r.targetId === target.id)) return fail('ALREADY_REVIVING', 'already being revived');
-        if (isChannelling(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold or revive');
+        const conflict = checkChannelStart(pid); if (conflict) return conflict;
         S.revives.push({ reviverId: pid, targetId: target.id, startedAt: S.vt, completeAt: S.vt + REVIVE_MS });
         log('revive-started', { reviverId: pid, targetId: target.id, completeAt: S.vt + REVIVE_MS });
         return ok({ completeAt: S.vt + REVIVE_MS });
@@ -2266,6 +2274,24 @@ function createCerberusHaunt(options = {}) {
   }
 
   // ------------------------------------------------------------ checkpoint / restore
+  function reconcileRestoredChannels() {
+    // Older builds appended revives in start order without enforcing one action
+    // per owner. Preserve the first live claim, preferring a leased ritual on ties.
+    const reviving = new Set();
+    S.revives = S.revives.filter(({ reviverId, targetId, startedAt }) => {
+      const hold = S.holds.get(reviverId);
+      if (hold && !checkLease(reviverId, hold) && startedAt < hold.startedAt) {
+        cancelHold(reviverId, 'channel-conflict');
+      }
+      if (S.holds.has(reviverId) || reviving.has(reviverId)) {
+        log('revive-cancelled', { reviverId, targetId, reason: 'channel-conflict' });
+        return false;
+      }
+      reviving.add(reviverId);
+      return true;
+    });
+  }
+
   function checkpoint() {
     return clone({
       v: 1,
@@ -2375,6 +2401,7 @@ function createCerberusHaunt(options = {}) {
     S.log = c.log || [];
     S.savedBrain = c.savedBrain || null;
     S.cur = brainLib.restoreBrain(c.brain, { graph: S.graph, positions: S.positions });
+    reconcileRestoredChannels();
     return api;
   }
 

@@ -498,6 +498,15 @@ function liveRitual(kind, players = ['p1', 'p2']) {
   return g;
 }
 
+function ritualWithReviveTargets(kind) {
+  const g = liveRitual(kind, ['p1', 'p2', 'p3', 'p4']);
+  // Give each living player a distinct revive target at the ritual node.
+  const cp = g.h.checkpoint();
+  for (const p of cp.players.slice(2)) Object.assign(p, { hp: 0, downed: true, downedBy: 'cerberus-melee' });
+  g.h.restore(cp);
+  return g;
+}
+
 // Compare the full checkpoint including promotions, logs, leases and the creature brain.
 function expireInEitherOrder(g, ids, due = g.getNow()) {
   const before = g.h.checkpoint();
@@ -559,11 +568,7 @@ for (const [kind, begin, finish] of [
   });
 
   test(kind + ' cannot overlap a revive by the same player, but another player can help', () => {
-    const g = liveRitual(kind, ['p1', 'p2', 'p3', 'p4']);
-    // Isolate channel ownership with two downed targets at the ritual node.
-    const cp = g.h.checkpoint();
-    for (const p of cp.players.slice(2)) Object.assign(p, { hp: 0, downed: true, downedBy: 'cerberus-melee' });
-    g.h.restore(cp);
+    const g = ritualWithReviveTargets(kind);
     assert.equal(g.cmd('p1', 'revive', { targetId: 'p3' }).ok, true);
     assert.equal(g.cmd('p1', begin).error.code, 'ALREADY_CHANNELLING');
     assert.equal(g.cmd('p1', 'revive', { targetId: 'p4' }).error.code, 'ALREADY_CHANNELLING');
@@ -576,7 +581,38 @@ for (const [kind, begin, finish] of [
     const snap = g.h.getSnapshot('p1');
     assert.equal(snap.haunt.revives[0].reviverId, 'p2');
     assert.equal(snap.you.hold.id, ritual.channelId);
-    assert.equal(g.cmd('p1', finish, { channelId: ritual.channelId }).ok, true);
+    const completed = g.cmd('p1', finish, { channelId: ritual.channelId });
+    assert.equal(completed.ok, true);
+    assert.equal(g.h.getSnapshot('p1').you.hold, null);
+    if (kind === 'tribute') {
+      assert.equal(completed.witnessId, 'p2', 'an independent reviver can witness the tribute');
+      assert.equal(g.cmd('p1', 'revive', { targetId: 'p4' }).ok, true);
+      assert.equal(g.h.getSnapshot('p1').haunt.revives.length, 2);
+    } else {
+      assert.equal(g.h.getPhase(), 'COMPLETE');
+      assert.equal(g.h.getSnapshot('p1').haunt.revives.length, 0);
+    }
+  });
+
+  test(kind + ' releases its owner on cancellation or lease expiry, including after a completed revive', () => {
+    const g = ritualWithReviveTargets(kind);
+    assert.equal(g.cmd('p1', 'revive', { targetId: 'p3' }).ok, true);
+    g.advance(C.REVIVE_MS);
+    assert.equal(g.h.getSnapshot('p3').you.hp, C.REVIVE_HP);
+    const first = g.cmd('p1', begin);
+    assert.equal(first.ok, true);
+    assert.equal(g.cmd('p1', 'cancel', { channelId: first.channelId }).cancelled, true);
+    assert.equal(g.cmd('p1', 'revive', { targetId: 'p4' }).ok, true);
+    assert.equal(g.cmd('p1', 'cancelRevive').cancelled, true);
+    const replacement = g.cmd('p1', begin);
+    assert.equal(replacement.ok, true);
+    assert.equal(g.cmd('p1', 'cancel', { channelId: first.channelId }).error.code, 'STALE_CHANNEL');
+    g.advance(C.HOLD_LEASE_MS - 1);
+    assert.equal(g.cmd('p1', 'revive', { targetId: 'p4' }).error.code, 'ALREADY_CHANNELLING');
+    g.advance(1);
+    assert.equal(g.cmd('p1', 'revive', { targetId: 'p4' }).ok, true);
+    assert.equal(g.cmd('p1', finish, { channelId: replacement.channelId }).error.code, 'NO_ACTIVE_HOLD');
+    assert.equal(g.h.getSnapshot('p1').haunt.revives[0].targetId, 'p4');
   });
 
   test(kind + ' releases a frozen host channel and the survivor can finish with a fresh lease', () => {
@@ -608,6 +644,116 @@ for (const [kind, begin, finish] of [
     assert.equal(completed.ok, true);
     if (kind === 'tribute') assert.equal(completed.directorWitness, true);
     else assert.equal(completed.outcome, kind === 'gate' ? C.GATE_PASSED_OUTCOME : C.BANISHED_OUTCOME);
+  });
+}
+
+test('a restored legacy hold cannot reserve its owner or the tribute role beyond the last heartbeat', () => {
+  const g = ritualWithReviveTargets('tribute');
+  const ritual = g.cmd('p1', 'beginCerberusTribute');
+  assert.equal(ritual.ok, true);
+  sustain(g, 'p1', ritual.channelId, C.TRIBUTE_DURATION_MS);
+  const cp = g.h.checkpoint();
+  // A legacy checkpoint grants time beyond completion despite missing actual heartbeats.
+  cp.holds[0].holdAcknowledgedAt = cp.holds[0].startedAt;
+  cp.holds[0].leaseExpiresAt = cp.holds[0].completeAt + C.HOLD_LEASE_MS;
+  for (const first of ['owner', 'teammate']) {
+    g.h.restore(cp);
+    const revive = () => g.cmd('p1', 'revive', { targetId: 'p3' });
+    const offer = () => g.cmd('p2', 'beginCerberusTribute');
+    const [a, b] = first === 'owner' ? [revive, offer] : [offer, revive];
+    assert.equal(a().ok, true, first + ' should be free immediately on restore');
+    assert.equal(b().ok, true);
+    const snap = g.h.getSnapshot('p1');
+    assert.equal(snap.you.hold, null);
+    assert.equal(snap.haunt.revives[0].reviverId, 'p1');
+    assert.equal(snap.haunt.holds[0].playerId, 'p2');
+    assert.equal(snap.haunt.cerberus.tributesDelivered, 0);
+  }
+});
+
+test('a legacy save with overlapping channels keeps the earliest live action for each owner', () => {
+  const g = ritualWithReviveTargets('tribute');
+  g.advance(100);
+  const ritual = g.cmd('p1', 'beginCerberusTribute');
+  assert.equal(ritual.ok, true);
+  g.advance(100);
+  assert.equal(g.cmd('p2', 'revive', { targetId: 'p4' }).ok, true);
+  const before = g.h.checkpoint();
+  for (const [offset, expired, keepHold] of [[-100, false, false], [0, false, true], [100, false, true], [100, true, false]]) {
+    const hold = { ...before.holds[0] };
+    if (expired) hold.leaseExpiresAt = before.vt;
+    const startedAt = hold.startedAt + offset;
+    const revive = { reviverId: 'p1', targetId: 'p3', startedAt, completeAt: startedAt + C.REVIVE_MS };
+    g.setNow(before.real);
+    g.h.restore({ ...before, holds: [hold], revives: [revive, ...before.revives] });
+    const repaired = g.h.checkpoint();
+    assert.equal(repaired.holds.length, keepHold ? 1 : 0);
+    assert.deepEqual(repaired.revives, keepHold ? before.revives : [revive, ...before.revives]);
+    g.h.restore(repaired);
+    assert.deepEqual(g.h.checkpoint(), repaired, 'restoring a repaired save is idempotent');
+    if (keepHold) {
+      sustain(g, 'p1', ritual.channelId, ritual.completeAt - before.vt);
+      assert.equal(g.cmd('p1', 'finishCerberusTribute', { channelId: ritual.channelId }).witnessId, 'p2');
+    }
+    g.advance(C.REVIVE_MS);
+    assert.equal(g.h.getSnapshot('p3').you.downed, keepHold);
+    assert.equal(g.h.getSnapshot('p4').you.hp, C.REVIVE_HP);
+  }
+});
+
+test('an old double revive keeps only the first target and frees the other for a teammate', () => {
+  const g = ritualWithReviveTargets('tribute');
+  assert.equal(g.cmd('p1', 'revive', { targetId: 'p3' }).ok, true);
+  const cp = g.h.checkpoint();
+  cp.revives.push({ ...cp.revives[0], targetId: 'p4' });
+  g.h.restore(cp);
+  assert.deepEqual(g.h.checkpoint().revives, [cp.revives[0]]);
+  assert.equal(g.cmd('p2', 'revive', { targetId: 'p4' }).ok, true);
+});
+
+test('a guest can switch roles after rejoining, while a host pause preserves an ongoing revive', () => {
+  const g = ritualWithReviveTargets('tribute');
+  const first = g.cmd('p2', 'beginCerberusTribute');
+  assert.equal(first.witnessId, 'p1');
+  for (const connected of [false, true]) g.h.setConnected('p2', connected, g.getNow());
+  assert.equal(g.cmd('p2', 'revive', { targetId: 'p3' }).ok, true);
+  assert.equal(g.cmd('p2', 'holdAck', { channelId: first.channelId }).error.code, 'NO_ACTIVE_HOLD');
+  g.h.setConnected('p1', false, g.getNow());
+  g.advance(C.REVIVE_MS);
+  g.h.setConnected('p1', true, g.getNow());
+  assert.equal(g.cmd('p2', 'beginCerberusTribute').error.code, 'ALREADY_CHANNELLING');
+  for (const connected of [false, true]) g.h.setConnected('p2', connected, g.getNow());
+  assert.equal(g.h.getSnapshot('p2').haunt.revives.length, 0);
+  assert.equal(deliverTributeHold(g, 'p2').witnessId, 'p1');
+  assert.equal(g.h.getSnapshot('p3').you.downed, true);
+});
+
+for (const initial of ['tribute', 'revive']) {
+  test('a lethal Mark Dash releases a ' + initial + ' so the rescued player can take the other role', () => {
+    const g = fastForwardToR3({ players: ['p1', 'p2', 'p3'] });
+    for (const id of ['p1', 'p3']) g.walkTo(id, C.TRIBUTE_NODE);
+    g.walkTo('p2', 'corner-a');
+    const cp = g.h.checkpoint();
+    cp.players[0].hp = 1;
+    Object.assign(cp.players[2], { hp: 0, downed: true });
+    g.h.restore(cp);
+    parkCerberusAt(g.h, C.TRIBUTE_NODE, { delayMarkDashMs: 50 });
+    g.advance(50);
+    assert.equal(g.h.getSnapshot('p1').haunt.attacks[0].targetId, 'p1');
+    g.walkTo('p2', C.TRIBUTE_NODE);
+    const offer = () => g.cmd('p1', 'beginCerberusTribute');
+    const revive = () => g.cmd('p1', 'revive', { targetId: 'p3' });
+    const started = initial === 'tribute' ? offer() : revive();
+    assert.equal(started.ok, true);
+    if (initial === 'tribute') sustain(g, 'p1', started.channelId, C.ATTACK_CONFIG.MARK_DASH_TELEGRAPH_MS);
+    else g.advance(C.ATTACK_CONFIG.MARK_DASH_TELEGRAPH_MS);
+    const snap = g.h.getSnapshot('p1');
+    assert.equal(snap.you.downed, true);
+    assert.equal(snap.you.hold, null);
+    assert.equal(snap.haunt.revives.length, 0);
+    assert.equal(g.cmd('p2', 'revive', { targetId: 'p1' }).ok, true);
+    g.advance(C.REVIVE_MS);
+    assert.equal((initial === 'tribute' ? revive() : offer()).ok, true);
   });
 }
 
