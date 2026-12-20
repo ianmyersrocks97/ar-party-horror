@@ -53,6 +53,7 @@ namespace ARPartyHorror.Haunt
     public sealed class MinotaurView
     {
         public string scenarioId = "minotaur";
+        public int hauntRevision;
         public bool IsDraculaHaunt => string.Equals(scenarioId, "H6-01.dracula", StringComparison.OrdinalIgnoreCase);
         public bool IsQueenHaunt => string.Equals(scenarioId, "H3-01.the-queen", StringComparison.OrdinalIgnoreCase);
         public bool IsTalosHaunt => string.Equals(scenarioId, "H10-01.talos", StringComparison.OrdinalIgnoreCase);
@@ -64,7 +65,14 @@ namespace ARPartyHorror.Haunt
         public bool IsFairyHaunt => string.Equals(scenarioId, "H9-02.fairy-vote", StringComparison.OrdinalIgnoreCase);
         public bool IsDemonHaunt => string.Equals(scenarioId, "H5-01.demon-banish", StringComparison.OrdinalIgnoreCase);
         public bool IsTrollHaunt => string.Equals(scenarioId, "H9-03.troll-toll", StringComparison.OrdinalIgnoreCase);
-        public bool IsNonMinotaurHaunt => IsDraculaHaunt || IsQueenHaunt || IsTalosHaunt || IsGolemHaunt || IsDrownedHaunt || IsClownHaunt || IsWerewolfHaunt || IsCerberusHaunt || IsFairyHaunt || IsDemonHaunt || IsTrollHaunt;
+        public bool IsGuardianHaunt => string.Equals(scenarioId, "H7-03.guardian-wakes", StringComparison.OrdinalIgnoreCase);
+        public bool IsFloodHaunt => string.Equals(scenarioId, "H8-03.high-water", StringComparison.OrdinalIgnoreCase);
+        public bool IsBruteHaunt => string.Equals(scenarioId, "H1-02.lay-them-to-rest", StringComparison.OrdinalIgnoreCase);
+        public bool IsSageHaunt => string.Equals(scenarioId, "H9-01.name-and-wards", StringComparison.OrdinalIgnoreCase);
+        public bool IsWave13Haunt => IsGuardianHaunt || IsFloodHaunt || IsBruteHaunt || IsSageHaunt;
+        public bool IsNonMinotaurHaunt => IsDraculaHaunt || IsQueenHaunt || IsTalosHaunt || IsGolemHaunt || IsDrownedHaunt ||
+            IsClownHaunt || IsWerewolfHaunt || IsCerberusHaunt || IsFairyHaunt || IsDemonHaunt || IsTrollHaunt ||
+            IsWave13Haunt;
         public string phase;
         public string hostId;
         public bool hostPaused;
@@ -79,7 +87,7 @@ namespace ARPartyHorror.Haunt
         public bool trackingImmune;
         public int hp;
         public bool downed;
-        /// <summary>Private <c>you.stone</c> (Troll petrification): the server keeps <c>downed=false</c> for stone players, but every action returns PLAYER_STONE.</summary>
+        /// <summary>Private <c>you.stone</c> in Troll and Sage. A petrified player is distinct from a downed player.</summary>
         public bool stone;
         /// <summary>Ids of every player whose public <c>players[].stone</c> is true.</summary>
         public List<string> stonePlayerIds = new List<string>();
@@ -91,12 +99,64 @@ namespace ARPartyHorror.Haunt
         public int joinGeneration;
     }
 
+    /// <summary>Generation and local safety latch for one joined connection. The host can replace the whole run in the lobby.</summary>
+    public sealed class HauntStopState
+    {
+        public int Generation { get; private set; }
+        public bool Confirmed { get; private set; }
+        public bool Stopped => Confirmed || pendingId != null;
+        string pendingId;
+
+        public void Reset()
+        {
+            Generation = 0;
+            Confirmed = false;
+            pendingId = null;
+        }
+
+        public void Request(string commandId) { pendingId = commandId; }
+
+        public bool Reject(string commandId)
+        {
+            if (pendingId == null || pendingId != commandId) return false;
+            pendingId = null;
+            return true;
+        }
+
+        public bool ApplyEvent(int generation, bool stopped)
+        {
+            if (generation < Generation) return false;
+            Generation = generation;
+            Confirmed = stopped;
+            pendingId = null;
+            return true;
+        }
+
+        public bool ApplySnapshot(MinotaurView prior, MinotaurView next, out bool replaced)
+        {
+            replaced = false;
+            if (next == null || next.stopGeneration < 0) return false;
+            if (prior != null)
+            {
+                if (next.hauntRevision < prior.hauntRevision) return false;
+                // Older hosts have no revision. A different scenario still identifies a new engine.
+                replaced = next.hauntRevision > prior.hauntRevision ||
+                    (next.hauntRevision == 0 && !string.Equals(prior.scenarioId, next.scenarioId, StringComparison.OrdinalIgnoreCase));
+            }
+            if (!replaced && next.stopGeneration < Generation) return false;
+            if (replaced || next.stopped || next.stopGeneration > Generation) pendingId = null;
+            Generation = next.stopGeneration;
+            Confirmed = next.stopped;
+            return true;
+        }
+    }
+
     /// <summary>
     /// Native Minotaur client for the unified HAUNT LAN server (host/src/unified-haunt.ts).
     ///  - Socket.IO: ONE game event "frame" carrying a JSON string (&lt;= 4096 bytes), plus "poseUpdate" (object) for the
     ///    room-space pose channel. Server events: frame, unifiedAllStop, unifiedResumed, unifiedHostChanged,
     ///    roomPackageUpdated, partyPoses, poseError, forbiddenZoneWarning.
-    ///  - The FIRST frame on every connection is {"type":"rejoin",playerId,secret} when a seat is saved (10 min TTL),
+    ///  - The FIRST frame on every connection is {"type":"rejoin",playerId,secret} when a seat is saved (server enforces expiry),
     ///    else {"type":"join","name"}; nothing else is sent before the server answers {"type":"joined"}.
     ///  - RoomPackage v2 never rides the 4 KB frame: it is fetched via HTTP GET /api/rooms/:id/package with ETag.
     /// </summary>
@@ -166,14 +226,11 @@ namespace ARPartyHorror.Haunt
         string _playerId;
         string _roomId;
         bool _isHost;
-        int _stopGeneration;
+        readonly HauntStopState _stop = new HauntStopState();
         long _cmdSeq;
         readonly string _cmdPrefix = Guid.NewGuid().ToString("N").Substring(0, 8);
         MinotaurView _view;
         int _joinGeneration;
-        bool _localStopPending;
-        int _localStopPendingGeneration;
-        bool _serverStopBeforeSnapshot;
 
         HauntTracking _localTracking = HauntTracking.Tracking;
         HauntTracking _reportedTracking = HauntTracking.Tracking;
@@ -205,11 +262,11 @@ namespace ARPartyHorror.Haunt
         /// <summary>Same value the server sends as x-haunt-host-secret for host-only HTTP edits (empty if not host).</summary>
         public string HostSecret => _seat != null ? _seat.hostSecret : null;
         public bool HasSavedSeat => _seat != null && !string.IsNullOrEmpty(_seat.secret);
-        public int StopGeneration => _stopGeneration;
-        public bool Stopped => (_view != null && _view.stopped) || _localStopPending || _serverStopBeforeSnapshot;
+        public int StopGeneration => _stop.Generation;
+        public bool Stopped => _stop.Stopped;
         public bool HostPaused => _view != null && _view.hostPaused;
         public MinotaurView View => _view;
-        /// <summary>Bumped on every socket connect, every joined/rejoined frame and every socket disposal. A snapshot is only trustworthy for private per-seat data when its <see cref="MinotaurView.joinGeneration"/> equals this AND the link is Joined (a restarted host reuses ids such as p1).</summary>
+        /// <summary>Bumped on connect, join, haunt replacement and disposal. A private view is trusted only in its joined session.</summary>
         public int JoinGeneration => _joinGeneration;
         /// <summary>True when <paramref name="v"/> came from the current joined session.</summary>
         public bool IsCurrentSession(MinotaurView v) { return v != null && _link == HauntLinkState.Joined && v.joinGeneration == _joinGeneration; }
@@ -266,7 +323,7 @@ namespace ARPartyHorror.Haunt
             _wantConnection = false;
             PersistSeat();
             DisposeSocket();
-            if (forgetSeat) { SeatStore.Clear(); _seat = null; _isHost = false; _playerId = null; _localStopPending = false; _localStopPendingGeneration = 0; _stopGeneration = 0; }
+            if (forgetSeat) { SeatStore.Clear(); _seat = null; _isHost = false; _playerId = null; _stop.Reset(); }
         }
 
         void OpenSocket()
@@ -411,6 +468,8 @@ namespace ARPartyHorror.Haunt
 
             _joinGeneration++;
             _view = null;
+            _stop.Reset();
+            _lastPoseSentAt = -999f;
             SetLink(HauntLinkState.Joined);
             Joined?.Invoke(pid, rejoined);
             QueuePackageFetch();
@@ -434,8 +493,9 @@ namespace ARPartyHorror.Haunt
             {
                 _retryDelay = 5f;
             }
-            ServerError?.Invoke(code, message);
             string errCommandId = o["commandId"] != null && o["commandId"].Type == JTokenType.String ? (string)o["commandId"] : null;
+            if (_stop.Reject(errCommandId)) NotifyPausedIfChanged();
+            ServerError?.Invoke(code, message);
             ServerErrorWithCommand?.Invoke(code, message, string.IsNullOrEmpty(errCommandId) ? null : errCommandId);
         }
 
@@ -449,15 +509,16 @@ namespace ARPartyHorror.Haunt
             return t is JValue jv && jv.Type == JTokenType.Boolean && (bool)jv.Value;
         }
 
-        void HandleSnapshot(JObject o)
+        public static MinotaurView ParseSnapshot(JObject o, int joinGeneration, int currentStopGeneration)
         {
-            var v = new MinotaurView { raw = o, joinGeneration = _joinGeneration };
+            if (o == null) return null;
+            var v = new MinotaurView { raw = o, joinGeneration = joinGeneration, hauntRevision = o.Value<int?>("hauntRevision") ?? 0 };
             string sid = SafeStringToken(o["scenarioId"]);
             if (string.IsNullOrEmpty(sid)) sid = SafeStringToken(o.SelectToken("haunt.scenarioId"));
             if (string.IsNullOrEmpty(sid)) sid = SafeStringToken(o.SelectToken("round.scenarioId"));
             v.scenarioId = string.IsNullOrEmpty(sid) ? "minotaur" : sid;
             v.stopped = o.SelectToken("stop.stopped")?.Value<bool>() ?? false;
-            v.stopGeneration = o.SelectToken("stop.generation")?.Value<int>() ?? _stopGeneration;
+            v.stopGeneration = o.SelectToken("stop.generation")?.Value<int>() ?? o.Value<int?>("stopGeneration") ?? currentStopGeneration;
             v.stoppedBy = (string)o.SelectToken("stop.stoppedBy");
             v.phase = (string)o.SelectToken("haunt.phase");
             v.hostId = (string)o.SelectToken("haunt.host");
@@ -496,16 +557,22 @@ namespace ARPartyHorror.Haunt
             }
 
             v.stopped |= v.phase == "STOPPED";
+            return v;
+        }
+
+        void HandleSnapshot(JObject o)
+        {
+            if (!IsJoined) return;
+            string viewer = SafeStringToken(o.SelectToken("you.id"));
+            if (!string.IsNullOrEmpty(viewer) && viewer != _playerId) return;
+            var v = ParseSnapshot(o, _joinGeneration, StopGeneration);
+            if (!_stop.ApplySnapshot(_view, v, out bool replaced)) return;
+            if (replaced)
+            {
+                v.joinGeneration = ++_joinGeneration;
+                _lastPoseSentAt = -999f;
+            }
             _view = v;
-            _serverStopBeforeSnapshot = false;
-            if (v.stopGeneration > _stopGeneration)
-            {
-                _stopGeneration = v.stopGeneration;
-            }
-            if (_localStopPending && (v.stopped || v.stopGeneration > _localStopPendingGeneration))
-            {
-                _localStopPending = false;
-            }
             ReconcileTracking(v);
             if (!string.IsNullOrEmpty(v.hostId)) _isHost = v.hostId == _playerId;
             if (_isHost && _seat != null && !string.IsNullOrEmpty(_seat.secret) && _seat.hostSecret != _seat.secret) { _seat.hostSecret = _seat.secret; _seatDirty = true; }
@@ -515,20 +582,15 @@ namespace ARPartyHorror.Haunt
 
         void HandleAllStop(MinotaurAllStopEvent e)
         {
-            if (e == null) return;
-            _stopGeneration = Mathf.Max(_stopGeneration, e.stopGeneration);
+            if (e == null || !_stop.ApplyEvent(e.stopGeneration, true)) return;
             if (_view != null) _view.stopped = true;
-            else _serverStopBeforeSnapshot = true;
             AllStopped?.Invoke(e);
             NotifyPausedIfChanged();
         }
 
         void HandleResumed(MinotaurResumedEvent e)
         {
-            if (e == null) return;
-            _stopGeneration = Mathf.Max(_stopGeneration, e.stopGeneration);
-            _localStopPending = false;
-            _serverStopBeforeSnapshot = false;
+            if (e == null || !_stop.ApplyEvent(e.stopGeneration, false)) return;
             if (_view != null) _view.stopped = false;
             Resumed?.Invoke(e);
             NotifyPausedIfChanged();
@@ -580,7 +642,7 @@ namespace ARPartyHorror.Haunt
             if (ActionsPausedForTracking && !TrackingAllowed.Contains(type)) { blockedReason = "TRACKING_PAUSED"; return false; }
             if (HostPaused && !HostPausedAllowed.Contains(type)) { blockedReason = "HOST_PAUSED"; return false; }
             if (Stopped && !StoppedAllowed.Contains(type)) { blockedReason = "ALL_STOP"; return false; }
-            var o = new JObject { ["type"] = type, ["commandId"] = NextCommandId(), ["stopGeneration"] = _stopGeneration };
+            var o = new JObject { ["type"] = type, ["commandId"] = NextCommandId(), ["stopGeneration"] = StopGeneration };
             extra?.Invoke(o);
             EmitRaw(o.ToString(Formatting.None));
             return true;
@@ -1193,12 +1255,7 @@ namespace ARPartyHorror.Haunt
         /// <summary>Always allowed (even tracking-lost / host-paused). Carries the current stopGeneration.</summary>
         public bool AllStop()
         {
-            bool sent = Send("allStop");
-            if (sent)
-            {
-                _localStopPending = true; // pause our own actions at once; the server echo confirms
-                _localStopPendingGeneration = _stopGeneration;
-            }
+            bool sent = Send("allStop", o => _stop.Request((string)o["commandId"]));
             NotifyPausedIfChanged();
             return sent;
         }
@@ -1336,19 +1393,30 @@ namespace ARPartyHorror.Haunt
 
         // =================================================================== pose channel (outside the 4 KB frame)
 
+        // Stillness needs continuous, host-timed samples. Leave the other engines' idle cadence unchanged.
+        public static float PoseHeartbeat(MinotaurView view, float configured)
+        {
+            return view != null && (view.IsBruteHaunt || view.IsSageHaunt) ? Math.Min(0.25f, configured) : configured;
+        }
+
         void PumpPose()
         {
             if (_link != HauntLinkState.Joined || _socket == null || _poseSource == null || _package == null) return;
             if (_localTracking != HauntTracking.Tracking) return; // lost/limited is carried by the trackingState command
             float now = Time.realtimeSinceStartup;
             if (now < _nextPoseAt) return;
-            _nextPoseAt = now + poseIntervalSeconds;
+            float heartbeat = PoseHeartbeat(_view, poseHeartbeatSeconds);
+            _nextPoseAt = now + Math.Min(poseIntervalSeconds, heartbeat);
             if (!_poseSource.TryGetRoomPose(out var pos, out var rot)) return;
             if (!IsFinite(pos) || !IsFinite(rot)) return;
 
             bool moved = (pos - _lastPosePos).sqrMagnitude > poseMinMoveMeters * poseMinMoveMeters;
             bool turned = Quaternion.Angle(rot, _lastPoseRot) > poseMinTurnDegrees;
-            if (!moved && !turned && now - _lastPoseSentAt < poseHeartbeatSeconds) return;
+            if (!moved && !turned && now - _lastPoseSentAt < heartbeat)
+            {
+                _nextPoseAt = Math.Min(_nextPoseAt, _lastPoseSentAt + heartbeat);
+                return;
+            }
 
             _lastPosePos = pos; _lastPoseRot = rot; _lastPoseSentAt = now;
             // Exactly these keys: the server schema is .strict().

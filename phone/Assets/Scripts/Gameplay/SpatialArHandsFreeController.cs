@@ -81,6 +81,9 @@ namespace ARPartyHorror.Haunt
     /// </summary>
     public static class SpatialHandsFreeLogic
     {
+        public static bool ShouldDispatchPhysicalSidestep(MinotaurView view, SpatialMotionSnapshot motion) =>
+            motion.SidestepDetected && view?.IsWave13Haunt != true;
+
         public static bool HasActiveChargeTarget(JObject snap, string myPlayerId, out float hitInSeconds)
         {
             hitInSeconds = 0f;
@@ -1077,7 +1080,8 @@ namespace ARPartyHorror.Haunt
 
                 if (!gated)
                 {
-                    if (motion.SidestepDetected)
+                    // Wave 13 physical dodges are resolved from pose updates on the host.
+                    if (SpatialHandsFreeLogic.ShouldDispatchPhysicalSidestep(client?.View, motion))
                     {
                         OnPhysicalSidestep?.Invoke(motion.LateralImpulseMeters);
                         if (autoForwardSidestepOnCharge && _chargeAimedAtMe && client != null)

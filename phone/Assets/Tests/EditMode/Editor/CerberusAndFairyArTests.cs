@@ -962,6 +962,48 @@ namespace ARPartyHorror.Tests
         }
 
         [Test]
+        public void FairyBanish_SoloProgressAndFinishAgreeAtTheMillisecondBoundary()
+        {
+            FairyVoteView view = CreateBaseFairyView("R3", "mouth");
+            view.fairy.soloMode = true;
+            view.fairy.banishHolderId = view.myId;
+
+            Assert.IsFalse(FairyVoteLogic.IsBanishReadyToFinish(view, 1.999f));
+            Assert.Less(FairyVoteLogic.ComputeDualOverlapProgress01(view, 1.999f), 1f);
+            Assert.IsTrue(FairyVoteLogic.IsBanishReadyToFinish(view, 2f));
+            Assert.AreEqual(1f, FairyVoteLogic.ComputeDualOverlapProgress01(view, 2f));
+            Assert.IsTrue(FairyVoteLogic.IsBanishReadyToFinish(view, 2.001f));
+            Assert.AreEqual(1f, FairyVoteLogic.ComputeDualOverlapProgress01(view, 2.001f));
+
+            // Adopting an existing hold may reset the local timer after the server has already earned full credit.
+            view.fairy.dualWardBanishMs = 2000;
+            Assert.IsTrue(FairyVoteLogic.IsBanishReadyToFinish(view, 0f));
+            Assert.AreEqual(1f, FairyVoteLogic.ComputeDualOverlapProgress01(view, 0f));
+        }
+
+        [Test]
+        public void FairyBanish_MultiplayerRequiresServerOverlapAndDistinctHoldersRegardlessOfLocalTime()
+        {
+            FairyVoteView view = CreateBaseFairyView("R3", "mouth");
+            view.fairy.soloMode = false;
+            view.fairy.banishHolderId = view.myId;
+            view.fairy.wardHolderId = "p2";
+
+            view.fairy.dualWardBanishMs = 1999;
+            Assert.IsFalse(FairyVoteLogic.IsBanishReadyToFinish(view, 10f));
+            Assert.Less(FairyVoteLogic.ComputeDualOverlapProgress01(view, 10f), 1f);
+            view.fairy.dualWardBanishMs = 2000;
+            Assert.IsTrue(FairyVoteLogic.IsBanishReadyToFinish(view, 0f));
+            Assert.AreEqual(1f, FairyVoteLogic.ComputeDualOverlapProgress01(view, 0f));
+            view.fairy.dualWardBanishMs = 2001;
+            Assert.IsTrue(FairyVoteLogic.IsBanishReadyToFinish(view, 0f));
+            Assert.AreEqual(1f, FairyVoteLogic.ComputeDualOverlapProgress01(view, 0f));
+            view.fairy.wardHolderId = view.myId;
+            Assert.IsFalse(FairyVoteLogic.IsBanishReadyToFinish(view, 10f));
+            Assert.AreEqual(0f, FairyVoteLogic.ComputeDualOverlapProgress01(view, 10f));
+        }
+
+        [Test]
         public void FairyCombat_AuthoritativeStrikeTargetsPrefersSameNodeFaeAndNeverBlindHitsQueen()
         {
             FairyVoteView view = CreateBaseFairyView("R2", "corner-b");

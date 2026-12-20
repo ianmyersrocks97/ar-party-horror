@@ -658,8 +658,9 @@ namespace ARPartyHorror.Haunt
             int targetMs = view.fairy.banishDurationMs > 0 ? view.fairy.banishDurationMs : DefaultBanishDurationMs;
             if (view.fairy.soloMode)
             {
+                // Compare in milliseconds. Mono can retain 2000 * 0.001f as slightly more than 2 seconds.
                 return view.fairy.dualWardBanishMs >= targetMs ||
-                       localHoldElapsedSec >= targetMs * 0.001f;
+                       localHoldElapsedSec * 1000f >= targetMs;
             }
 
             bool hasDistinctPair = !string.IsNullOrEmpty(view.fairy.wardHolderId) &&
@@ -1242,7 +1243,7 @@ namespace ARPartyHorror.Haunt
             float serverProgress = Mathf.Clamp01((float)Math.Max(0, view.fairy.dualWardBanishMs) / targetMs);
             if (view.fairy.soloMode)
             {
-                float soloElapsed = Mathf.Clamp01(Mathf.Max(0f, localElapsedSec) / (targetMs * 0.001f));
+                float soloElapsed = Mathf.Clamp01(Mathf.Max(0f, localElapsedSec) * 1000f / targetMs);
                 return Mathf.Max(serverProgress, soloElapsed);
             }
             bool hasPair = !string.IsNullOrEmpty(view.fairy.wardHolderId) &&

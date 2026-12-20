@@ -1,0 +1,149 @@
+#if UNITY_EDITOR && UNITY_INCLUDE_TESTS
+using ARPartyHorror.Haunt;
+using Newtonsoft.Json.Linq;
+using NUnit.Framework;
+
+namespace ARPartyHorror.Tests
+{
+    public sealed class Wave13RoutingTests
+    {
+        const string Guardian = "H7-03.guardian-wakes";
+        const string Flood = "H8-03.high-water";
+        const string Brute = "H1-02.lay-them-to-rest";
+        const string Sage = "H9-01.name-and-wards";
+
+        static JObject Snapshot(string scenario, int revision = 1, int generation = 0)
+        {
+            return new JObject
+            {
+                ["type"] = "snapshot", ["scenarioId"] = scenario, ["hauntRevision"] = revision,
+                ["stopGeneration"] = generation, ["stop"] = new JObject { ["generation"] = generation, ["stopped"] = false },
+                ["haunt"] = new JObject { ["phase"] = "PREP", ["host"] = "p1", ["hostPaused"] = false },
+                ["you"] = new JObject
+                {
+                    ["id"] = "p1", ["nodeId"] = "mouth", ["connected"] = true, ["trackingState"] = "tracking",
+                    ["hp"] = 85, ["sanity"] = 72
+                },
+                ["players"] = JArray.Parse("[{'id':'p1','nodeId':'mouth','connected':true},{'id':'p2','connected':true}]")
+            };
+        }
+
+        [TestCase(Guardian)]
+        [TestCase(Flood)]
+        [TestCase(Brute)]
+        [TestCase(Sage)]
+        public void HostFrameRoutesExactlyOnePresenterAndSuppressesMinotaurVisuals(string scenario)
+        {
+            var frame = Snapshot(scenario, 9, 2);
+            var view = MinotaurClient.ParseSnapshot(frame, 7, 0);
+            Assert.AreEqual(9, view.hauntRevision);
+            Assert.AreEqual(7, view.joinGeneration);
+            Assert.AreEqual(2, view.stopGeneration);
+            Assert.AreEqual("p1", view.hostId);
+            Assert.AreEqual("mouth", view.myNodeId);
+            Assert.AreEqual("PREP", view.phase);
+            Assert.AreEqual(85, view.hp);
+            Assert.IsTrue(view.IsWave13Haunt);
+            Assert.IsTrue(MinotaurArWorldPresenter.ShouldHideMinotaurOnlyVisuals(view));
+            Assert.AreEqual(scenario == Guardian, view.IsGuardianHaunt);
+            Assert.AreEqual(scenario == Flood, view.IsFloodHaunt);
+            Assert.AreEqual(scenario == Brute, view.IsBruteHaunt);
+            Assert.AreEqual(scenario == Sage, view.IsSageHaunt);
+            Assert.AreEqual(view.IsGuardianHaunt, GuardianWakesLogic.Parse(frame).active);
+            Assert.AreEqual(view.IsFloodHaunt, FloodArLogic.Parse(frame, "p1", true).isFlood);
+            Assert.AreEqual(view.IsBruteHaunt, BruteLogic.Parse(frame, "p1", true).IsBrute);
+            Assert.AreEqual(view.IsSageHaunt, SageArLogic.Parse(frame, "p1", true).IsSage);
+        }
+
+        [TestCase("minotaur", false)]
+        [TestCase("H6-01.dracula", true)]
+        [TestCase("H3-01.the-queen", true)]
+        [TestCase("H10-01.talos", true)]
+        [TestCase("H8-01.golem-wipe", true)]
+        [TestCase("H4-03.drowned-seal", true)]
+        [TestCase("H0-03.humming-clown", true)]
+        [TestCase("H6-03.werewolf-restraint", true)]
+        [TestCase("H5-03.cerberus-gate", true)]
+        [TestCase("H9-02.fairy-vote", true)]
+        [TestCase("H5-01.demon-banish", true)]
+        [TestCase("H9-03.troll-toll", true)]
+        public void EarlierScenariosKeepTheirRoutingAndIdleCadence(string scenario, bool hideBull)
+        {
+            var view = MinotaurClient.ParseSnapshot(Snapshot(scenario), 1, 0);
+            Assert.IsFalse(view.IsWave13Haunt);
+            Assert.AreEqual(hideBull, MinotaurArWorldPresenter.ShouldHideMinotaurOnlyVisuals(view));
+            Assert.AreEqual(1f, MinotaurClient.PoseHeartbeat(view, 1f));
+        }
+
+        [TestCase(Brute)]
+        [TestCase(Sage)]
+        public void StationarySamplesStayWithinTheHalfSecondContinuityWindow(string scenario)
+        {
+            var view = new MinotaurView { scenarioId = scenario };
+            Assert.AreEqual(0.25f, MinotaurClient.PoseHeartbeat(view, 1f));
+            Assert.AreEqual(0.15f, MinotaurClient.PoseHeartbeat(view, 0.15f));
+        }
+
+        [TestCase(Brute, Sage)]
+        [TestCase(Sage, Sage)]
+        public void EngineReplacementRebasesStoppedLobbyEvenWhenScenarioIsReused(string first, string second)
+        {
+            var state = new HauntStopState();
+            var prior = MinotaurClient.ParseSnapshot(Snapshot(first, 2, 1), 4, 0);
+            Assert.IsTrue(state.ApplySnapshot(null, prior, out _));
+            state.Request("old-stop");
+            var current = MinotaurClient.ParseSnapshot(Snapshot(second, 3, 0), 4, state.Generation);
+            Assert.IsTrue(state.ApplySnapshot(prior, current, out var changed));
+            Assert.IsTrue(changed);
+            Assert.AreEqual(0, state.Generation);
+            Assert.IsFalse(state.Stopped);
+            Assert.IsFalse(state.ApplySnapshot(current, prior, out _), "a retired run cannot replace the active one");
+            Assert.IsTrue(state.ApplyEvent(1, true));
+            Assert.IsTrue(state.Stopped);
+            Assert.IsFalse(state.ApplySnapshot(current, current, out _), "a delayed pre-stop frame must not unpause play");
+            Assert.IsFalse(state.ApplyEvent(0, false));
+            Assert.IsTrue(state.Stopped);
+            Assert.IsTrue(state.ApplyEvent(1, false));
+            Assert.IsFalse(state.Stopped);
+        }
+
+        [Test]
+        public void OnlyTheMatchingRejectionCanClearAPendingLocalStop()
+        {
+            var state = new HauntStopState();
+            var lobby = MinotaurClient.ParseSnapshot(Snapshot(Brute), 2, 0);
+            state.Request("stop-a");
+            Assert.IsTrue(state.ApplySnapshot(null, lobby, out _));
+            Assert.IsTrue(state.Stopped, "a snapshot in flight cannot cancel a pending safety request");
+            Assert.IsFalse(state.Reject(null));
+            Assert.IsFalse(state.Reject("walk"));
+            state.Request("stop-b");
+            Assert.IsFalse(state.Reject("stop-a"));
+            Assert.IsTrue(state.Stopped);
+            Assert.IsTrue(state.Reject("stop-b"));
+            Assert.IsFalse(state.Stopped);
+            state.ApplyEvent(1, true);
+            state.Request("already-stopped");
+            state.Reject("already-stopped");
+            Assert.IsTrue(state.Stopped, "a failed request cannot clear an authoritative stop");
+        }
+
+        [Test]
+        public void RejoinAndLegacyScenarioReplacementAcceptTheNewHostsGeneration()
+        {
+            var state = new HauntStopState();
+            var prior = MinotaurClient.ParseSnapshot(Snapshot(Brute, 0, 5), 3, 0);
+            var next = MinotaurClient.ParseSnapshot(Snapshot(Flood, 0, 0), 3, 5);
+            state.ApplySnapshot(null, prior, out _);
+            Assert.IsTrue(state.ApplySnapshot(prior, next, out var changed));
+            Assert.IsTrue(changed);
+            Assert.AreEqual(0, state.Generation);
+            state.ApplyEvent(7, true);
+            state.Reset();
+            Assert.IsTrue(state.ApplySnapshot(null, next, out _));
+            Assert.IsFalse(state.Stopped);
+            Assert.AreEqual(0, state.Generation);
+        }
+    }
+}
+#endif
