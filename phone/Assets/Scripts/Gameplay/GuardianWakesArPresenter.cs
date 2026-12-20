@@ -260,6 +260,20 @@ namespace ARPartyHorror.Haunt
             .Where(a => a.target == v.playerId && a.hitInMs > elapsedMs)
             .OrderBy(a => a.hitInMs).FirstOrDefault();
 
+        public static bool RejectDodge(TouchDodgeAttempt attempt, string code, string commandId,
+            ref string offeredDodge, ref float nextTapAt)
+        {
+            bool retry = code == "HOST_PAUSED" || code == "SIDESTEP_TOO_EARLY";
+            if (!attempt.Rejected(commandId, retry)) return false;
+            if (retry)
+            {
+                // A fresh press still has to pass Actions' current attack and timing checks.
+                offeredDodge = null;
+                nextTapAt = 0f;
+            }
+            return true;
+        }
+
         public static bool CanWipe(GuardianWakesView v, int elapsedMs)
         {
             if (!CanAct(v) || v.hold != null || !string.IsNullOrEmpty(v.reviveTarget) ||
@@ -824,15 +838,10 @@ namespace ARPartyHorror.Haunt
         {
             if (!IsCurrent() || string.IsNullOrEmpty(commandId)) return;
             bool begin = commandId == beginCommandId;
-            bool retryDodge = code == "HOST_PAUSED";
-            if (dodgeAttempt.Rejected(commandId, retryDodge))
+            if (GuardianWakesLogic.RejectDodge(dodgeAttempt, code, commandId, ref offeredDodge, ref nextTapAt))
             {
-                if (retryDodge)
-                {
-                    offeredDodge = null;
-                    nextTapAt = nextPaintAt = 0f;
-                    return;
-                }
+                nextPaintAt = 0f;
+                if (code == "HOST_PAUSED") return;
             }
             else if (begin || commandId == holdCommandId || commandId == ackCommandId)
                 holdInput.Rejected(code, begin);

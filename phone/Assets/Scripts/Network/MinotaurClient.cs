@@ -31,7 +31,7 @@ namespace ARPartyHorror.Haunt
     [Serializable] public sealed class MinotaurHostChangedEvent { public string previousHost; public string hostId; public bool hostResumed; public long timestamp; }
     [Serializable] public sealed class MinotaurPackageAnnouncement { public string roomId; public string frameId; public int mapRevision; public int landmarkCount; public int nodeBindingCount; }
     [Serializable] public sealed class MinotaurForbiddenZone { public string nodeId; public long timestamp; }
-    [Serializable] public sealed class MinotaurPoseError { public string code; public string message; }
+    [Serializable] public sealed class MinotaurPoseError { public string code; public string message; public string sampleFrameId; public string expectedFrameId; }
     [Serializable] public sealed class MinotaurPeerPose { public string playerId; public float[] position; public float[] rotation; public string trackingState; public double timestampMs; }
     [Serializable] public sealed class MinotaurPartyPoses { public string roomId; public string frameId; public int mapRevision; public MinotaurPeerPose[] poses; public double serverTimeMs; }
     [Serializable]
@@ -46,6 +46,57 @@ namespace ARPartyHorror.Haunt
 
     /// <summary>Only what the pose channel needs from RoomPackage v2. The full package stays opaque JSON for Lane B1+B2.</summary>
     public sealed class MinotaurPackageHeader { public string roomId; public string frameId; public int mapRevision; public string etag; }
+
+    /// <summary>Only the current join, announcement and frame can authorize a package response.</summary>
+    public sealed class RoomPackageScope
+    {
+        public int Generation { get; private set; }
+        public string RoomId { get; private set; }
+        string expectedFrame, rejectedFrame;
+        int? expectedRevision;
+
+        public void Reset(string roomId)
+        {
+            RoomId = roomId;
+            expectedFrame = rejectedFrame = null;
+            expectedRevision = null;
+            Generation++;
+        }
+
+        public bool Announce(MinotaurPackageAnnouncement next, MinotaurPackageHeader current)
+        {
+            if (next == null || string.IsNullOrEmpty(next.roomId) || string.IsNullOrEmpty(next.frameId)) return false;
+            if (RoomId == next.roomId && expectedFrame == next.frameId && expectedRevision == next.mapRevision)
+                return false;
+            RoomId = next.roomId;
+            expectedFrame = next.frameId;
+            expectedRevision = next.mapRevision;
+            rejectedFrame = null;
+            if (Accepts(Generation, current)) return false;
+            Generation++;
+            return true;
+        }
+
+        public bool RejectPose(MinotaurPackageHeader current, string sampleFrameId, string expectedFrameId)
+        {
+            // The event and frame can both arrive after a newer package has loaded.
+            if (current == null || (!string.IsNullOrEmpty(sampleFrameId) && current.frameId != sampleFrameId) ||
+                current.frameId == expectedFrameId) return false;
+            rejectedFrame = current.frameId;
+            expectedFrame = expectedFrameId;
+            expectedRevision = null;
+            Generation++;
+            return true;
+        }
+
+        public bool Accepts(int generation, MinotaurPackageHeader header)
+        {
+            return generation == Generation && header != null && !string.IsNullOrEmpty(RoomId) &&
+                header.roomId == RoomId && !string.IsNullOrEmpty(header.frameId) && header.frameId != rejectedFrame &&
+                (string.IsNullOrEmpty(expectedFrame) || header.frameId == expectedFrame) &&
+                (!expectedRevision.HasValue || header.mapRevision == expectedRevision.Value);
+        }
+    }
 
     public sealed class MinotaurOffering { public string id; public string label; public string nodeId; public string state; public string carriedBy; }
 
@@ -245,10 +296,9 @@ namespace ARPartyHorror.Haunt
         MinotaurPackageHeader _package;
         string _packageJson;
         bool _fetching;
-        int _roomPackageGeneration;
-        string _packageRoomId;
-        MinotaurPackageAnnouncement _expectedPackage;
-        string _rejectedPackageFrame;
+        readonly RoomPackageScope _packageScope = new RoomPackageScope();
+        UnityWebRequest _packageRequest;
+        bool _requestFreshPackage;
         float _packageRetryAt = float.PositiveInfinity;
         const float PackageRetrySeconds = 5f;
         float _nextPoseAt;
@@ -279,16 +329,18 @@ namespace ARPartyHorror.Haunt
         public bool IsCurrentSession(MinotaurView v) { return v != null && _link == HauntLinkState.Joined && v.joinGeneration == _joinGeneration; }
         public MinotaurPackageHeader Package => _package;
         public string PackageJson => _packageJson;
-        public int RoomPackageGeneration => _roomPackageGeneration;
+        public int RoomPackageGeneration => _packageScope.Generation;
         public string TributeDoorNodeId => tributeDoorNodeId;
 
-        public HauntTracking LocalTracking => _localTracking;
+        bool RoomAligned => !(_poseSource is RoomLocationPoseSource source) ||
+            (source != null && source.AllowsGameplay(_package));
+        public HauntTracking LocalTracking => RoomAligned ? _localTracking : HauntTracking.Lost;
         /// <summary>Server anti-cheat: tracking is lost AND the immunity delay has elapsed (server-authoritative).</summary>
         public bool TrackingImmune => _view != null && _view.trackingImmune;
         /// <summary>Tracking lost locally but the server's immunity delay has not fired yet (you can still be hit).</summary>
-        public bool TrackingImmunityPending => _localTracking != HauntTracking.Tracking && !TrackingImmune;
+        public bool TrackingImmunityPending => ActionsPausedForTracking && !TrackingImmune;
         public float SecondsSinceTrackingLost => _trackingLostAt < 0f ? 0f : Time.realtimeSinceStartup - _trackingLostAt;
-        public bool ActionsPausedForTracking => _localTracking != HauntTracking.Tracking;
+        public bool ActionsPausedForTracking => LocalTracking != HauntTracking.Tracking;
         public bool ActionsPaused => ActionsPausedForTracking || HostPaused || Stopped;
         public string PauseReason => ActionsPausedForTracking ? "TRACKING PAUSED" : HostPaused ? "HOST PAUSED" : Stopped ? "ALL-STOP" : "";
 
@@ -362,7 +414,7 @@ namespace ARPartyHorror.Haunt
                 if (gen != _socketGeneration) return;
                 var e = SafeGet<MinotaurPoseError>(r);
                 if (e == null) return;
-                if (e.code == "FRAME_MISMATCH") HandlePackageFrameMismatch();
+                if (e.code == "FRAME_MISMATCH") HandlePackageFrameMismatch(e.sampleFrameId, e.expectedFrameId);
                 ServerError?.Invoke(e.code, e.message);
             });
 
@@ -504,7 +556,7 @@ namespace ARPartyHorror.Haunt
             }
             else if (code == "FRAME_MISMATCH")
             {
-                HandlePackageFrameMismatch();
+                HandlePackageFrameMismatch(SafeStringToken(o["sampleFrameId"]), SafeStringToken(o["expectedFrameId"]));
             }
             string errCommandId = o["commandId"] != null && o["commandId"].Type == JTokenType.String ? (string)o["commandId"] : null;
             if (_stop.Reject(errCommandId)) NotifyPausedIfChanged();
@@ -620,17 +672,11 @@ namespace ARPartyHorror.Haunt
         void HandlePackageAnnounced(MinotaurPackageAnnouncement a)
         {
             if (!IsJoined || a == null || string.IsNullOrEmpty(a.roomId) || string.IsNullOrEmpty(a.frameId)) return;
-            if (_expectedPackage != null && a.roomId == _expectedPackage.roomId &&
-                a.frameId == _expectedPackage.frameId && a.mapRevision == _expectedPackage.mapRevision)
+            if (!_packageScope.Announce(a, _package))
             {
                 if (_package == null && !_fetching) QueuePackageFetch();
                 return;
             }
-
-            _packageRoomId = a.roomId;
-            _expectedPackage = a;
-            _rejectedPackageFrame = null;
-            if (_package != null && PackageMatchesScope(_package)) return;
 
             InvalidatePackage();
             QueuePackageFetch();
@@ -661,15 +707,19 @@ namespace ARPartyHorror.Haunt
         /// Single outgoing gate for gameplay commands. Mirrors the server's TRACKING_ALLOWED / HOST_PAUSED_ALLOWED sets so a
         /// tracking-lost phone does not even try to move, but ALL-STOP / cancel / trackingState always go through.
         /// </summary>
+        public static bool TrackingAllows(string type, HauntTracking tracking) =>
+            tracking == HauntTracking.Tracking || TrackingAllowed.Contains(type);
+
         public bool TrySend(string type, out string blockedReason, Action<JObject> extra = null)
         {
             blockedReason = null;
             if (_link != HauntLinkState.Joined) { blockedReason = "NOT_JOINED"; return false; }
-            if (ActionsPausedForTracking && !TrackingAllowed.Contains(type)) { blockedReason = "TRACKING_PAUSED"; return false; }
+            if (!TrackingAllows(type, LocalTracking)) { blockedReason = "TRACKING_PAUSED"; return false; }
             if (HostPaused && !HostPausedAllowed.Contains(type)) { blockedReason = "HOST_PAUSED"; return false; }
             if (Stopped && !StoppedAllowed.Contains(type)) { blockedReason = "ALL_STOP"; return false; }
             var o = new JObject { ["type"] = type, ["commandId"] = NextCommandId(), ["stopGeneration"] = StopGeneration };
             extra?.Invoke(o);
+            if (type == "trackingState" && !RoomAligned) o["state"] = "lost";
             EmitRaw(o.ToString(Formatting.None));
             return true;
         }
@@ -1296,6 +1346,7 @@ namespace ARPartyHorror.Haunt
         // ---- tracking ----
         void SendTrackingState(HauntTracking state)
         {
+            if (!RoomAligned) state = HauntTracking.Lost;
             string s = TrackingString(state);
             if (Send("trackingState", o => o["state"] = s)) _reportedTracking = state;
         }
@@ -1305,14 +1356,15 @@ namespace ARPartyHorror.Haunt
         // After a rejoin the server may still hold the old tracking state: re-assert ours (at most once per second).
         void ReconcileTracking(MinotaurView v)
         {
-            if (_link != HauntLinkState.Joined || v.trackingState == TrackingString(_localTracking)) return;
+            if (_link != HauntLinkState.Joined || v.trackingState == TrackingString(LocalTracking)) return;
             if (Time.realtimeSinceStartup - _lastReconcileAt < 1f) return;
             _lastReconcileAt = Time.realtimeSinceStartup;
-            SendTrackingState(_localTracking);
+            SendTrackingState(LocalTracking);
         }
 
         void ApplyLocalTracking(HauntTracking next, bool immediateRecovery)
         {
+            if (!RoomAligned) next = HauntTracking.Lost;
             if (next == _localTracking) { _trackingRecoverCandidateAt = -1f; return; }
             if (next == HauntTracking.Tracking && !immediateRecovery)
             {
@@ -1354,40 +1406,27 @@ namespace ARPartyHorror.Haunt
 
         void ResetPackageScope(string roomId)
         {
-            _packageRoomId = roomId;
-            _expectedPackage = null;
-            _rejectedPackageFrame = null;
+            _packageScope.Reset(roomId);
             _packageRetryAt = float.PositiveInfinity;
             InvalidatePackage();
         }
 
         void InvalidatePackage()
         {
-            _roomPackageGeneration++;
             _package = null;
             _packageJson = null;
+            _requestFreshPackage = false;
+            if (_packageRequest != null && !_packageRequest.isDone) _packageRequest.Abort();
             _lastPoseSentAt = -999f;
             RoomPackageInvalidated?.Invoke();
         }
 
-        void HandlePackageFrameMismatch()
+        void HandlePackageFrameMismatch(string sampleFrameId, string expectedFrameId)
         {
-            // A delayed error for the previous pose must not discard an announcement
-            // already being resolved. With a published package, reject its frame until
-            // HTTP discovers a replacement or a fresh announcement establishes authority.
-            if (!IsJoined || _package == null) return;
-            _rejectedPackageFrame = _package.frameId;
-            _expectedPackage = null;
+            if (!IsJoined || !_packageScope.RejectPose(_package, sampleFrameId, expectedFrameId)) return;
             InvalidatePackage();
+            _requestFreshPackage = true;
             QueuePackageFetch();
-        }
-
-        bool PackageMatchesScope(MinotaurPackageHeader header)
-        {
-            return header.roomId == _packageRoomId && !string.IsNullOrEmpty(header.frameId) &&
-                header.frameId != _rejectedPackageFrame &&
-                (_expectedPackage == null || (header.frameId == _expectedPackage.frameId &&
-                    header.mapRevision == _expectedPackage.mapRevision));
         }
 
         void QueuePackageFetch()
@@ -1399,8 +1438,8 @@ namespace ARPartyHorror.Haunt
         void PumpPackageFetch()
         {
             if (_fetching || !IsJoined || string.IsNullOrEmpty(_baseUrl) ||
-                string.IsNullOrEmpty(_packageRoomId) || Time.realtimeSinceStartup < _packageRetryAt) return;
-            StartCoroutine(FetchPackage(_roomPackageGeneration, _packageRoomId));
+                string.IsNullOrEmpty(_packageScope.RoomId) || Time.realtimeSinceStartup < _packageRetryAt) return;
+            StartCoroutine(FetchPackage(RoomPackageGeneration, _packageScope.RoomId));
         }
 
         /// <summary>GET /api/rooms/:id/package with If-None-Match; 304 reuses the on-disk copy.</summary>
@@ -1409,19 +1448,20 @@ namespace ARPartyHorror.Haunt
             _fetching = true;
             _packageRetryAt = float.PositiveInfinity;
             string url = _baseUrl + "/api/rooms/" + UnityWebRequest.EscapeURL(roomId) + "/package";
-            string cachedEtag = PackageCache.ReadEtag(roomId);
+            string cachedEtag = _requestFreshPackage ? null : PackageCache.ReadEtag(roomId);
             string cachedJson = cachedEtag != null ? PackageCache.ReadBody(roomId) : null;
 
             try
             {
                 using (var req = UnityWebRequest.Get(url))
                 {
+                    _packageRequest = req;
                     req.timeout = 10;
                     if (!string.IsNullOrEmpty(cachedEtag) && !string.IsNullOrEmpty(cachedJson))
                         req.SetRequestHeader("If-None-Match", cachedEtag);
                     yield return req.SendWebRequest();
 
-                    if (generation != _roomPackageGeneration) yield break;
+                    if (generation != RoomPackageGeneration) yield break;
 
                     long code = req.responseCode;
                     bool accepted = false;
@@ -1434,7 +1474,7 @@ namespace ARPartyHorror.Haunt
                         string body = req.downloadHandler.text;
                         string etag = req.GetResponseHeader("ETag");
                         accepted = ApplyPackage(generation, body, etag, false);
-                        if (accepted && generation == _roomPackageGeneration && !string.IsNullOrEmpty(etag))
+                        if (accepted && generation == RoomPackageGeneration && !string.IsNullOrEmpty(etag))
                             PackageCache.Write(roomId, etag, body);
                     }
                     else
@@ -1442,24 +1482,30 @@ namespace ARPartyHorror.Haunt
                         RoomPackageFailed?.Invoke("HTTP " + code + " " + req.error);
                     }
 
-                    if (!accepted) SchedulePackageRetry(generation, Time.realtimeSinceStartup);
+                    if (!accepted && generation == RoomPackageGeneration)
+                    {
+                        // An invalid cached body must not trigger the same 304 forever.
+                        _requestFreshPackage = true;
+                        SchedulePackageRetry(generation, Time.realtimeSinceStartup);
+                    }
                 }
             }
             finally
             {
+                _packageRequest = null;
                 _fetching = false;
             }
         }
 
         void SchedulePackageRetry(int generation, float now)
         {
-            if (generation == _roomPackageGeneration)
+            if (generation == RoomPackageGeneration)
                 _packageRetryAt = now + PackageRetrySeconds;
         }
 
         bool ApplyPackage(int generation, string json, string etag, bool fromCache)
         {
-            if (!IsJoined || generation != _roomPackageGeneration) return false;
+            if (!IsJoined || generation != RoomPackageGeneration) return false;
             MinotaurPackageHeader header;
             try
             {
@@ -1476,7 +1522,7 @@ namespace ARPartyHorror.Haunt
                 return false;
             }
 
-            if (!PackageMatchesScope(header))
+            if (!_packageScope.Accepts(generation, header))
             {
                 RoomPackageFailed?.Invoke("package does not match the current room and frame");
                 return false;
@@ -1484,6 +1530,7 @@ namespace ARPartyHorror.Haunt
 
             _package = header;
             _packageJson = json;
+            _requestFreshPackage = false;
             RoomPackageReady?.Invoke(json, header, fromCache);
             return true;
         }
@@ -1499,7 +1546,7 @@ namespace ARPartyHorror.Haunt
         void PumpPose()
         {
             if (_link != HauntLinkState.Joined || _socket == null || _poseSource == null || _package == null) return;
-            if (_localTracking != HauntTracking.Tracking) return; // lost/limited is carried by the trackingState command
+            if (ActionsPausedForTracking) return; // lost/limited is carried by the trackingState command
             float now = Time.realtimeSinceStartup;
             if (now < _nextPoseAt) return;
             float heartbeat = PoseHeartbeat(_view, poseHeartbeatSeconds);
@@ -1547,7 +1594,11 @@ namespace ARPartyHorror.Haunt
                 OpenSocket();
             }
 
-            if (reportArTracking)
+            if (!RoomAligned)
+            {
+                ApplyLocalTracking(HauntTracking.Lost, false);
+            }
+            else if (reportArTracking)
             {
                 var ar = ReadArSession();
                 if (ar.HasValue) ApplyLocalTracking(ar.Value, false);

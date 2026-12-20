@@ -114,6 +114,7 @@ namespace ARPartyHorror
         private string configuredEditorRoomId;
         private string configuredEditorSecret;
         private bool wired;
+        private int pairingAttempt;
         private bool applicationPaused;
         private bool blockAutomaticTracking;
         private string resumeOrigin, resumeRoom, resumePlayer, resumeFrame;
@@ -155,6 +156,7 @@ namespace ARPartyHorror
 
         private void OnDisable()
         {
+            pairingAttempt++;
             SubscribeEvents(false);
             if (locationTracker != null)
             {
@@ -217,6 +219,8 @@ namespace ARPartyHorror
         private void OnDestroy()
         {
             SubscribeEvents(false);
+            if (locationTracker != null && joinFallback != null)
+                locationTracker.BeforeTrackingStarts -= joinFallback.StopQrScan;
         }
 
         public void ConnectToServer(HauntServerInfo server)
@@ -270,19 +274,8 @@ namespace ARPartyHorror
                 return false;
             }
 
-            trackingOrigin = resolvedOrigin;
-            trackingSetId = setId.Trim();
-            trackingJobId = jobId.Trim();
-            trackingCapability = capability.Trim();
-
-            if (persistPairing)
-            {
-                PlayerPrefs.SetString(PrefTrackingOrigin, trackingOrigin);
-                PlayerPrefs.SetString(PrefTrackingSetId, trackingSetId);
-                PlayerPrefs.SetString(PrefTrackingJobId, trackingJobId);
-                PlayerPrefs.SetString(PrefTrackingCapability, trackingCapability);
-                PlayerPrefs.Save();
-            }
+            pairingAttempt++;
+            StoreTrackingPairing(resolvedOrigin, setId.Trim(), jobId.Trim(), capability.Trim(), persistPairing);
 
             locationTracker.CancelForegroundResume();
             blockAutomaticTracking = !startImmediately;
@@ -292,6 +285,23 @@ namespace ARPartyHorror
                 locationTracker.BeginTracking();
             }
             return true;
+        }
+
+        private void StoreTrackingPairing(string origin, string setId, string jobId, string capability, bool persistPairing)
+        {
+            trackingOrigin = origin;
+            trackingSetId = setId;
+            trackingJobId = jobId;
+            trackingCapability = capability;
+
+            if (persistPairing)
+            {
+                PlayerPrefs.SetString(PrefTrackingOrigin, trackingOrigin);
+                PlayerPrefs.SetString(PrefTrackingSetId, trackingSetId);
+                PlayerPrefs.SetString(PrefTrackingJobId, trackingJobId);
+                PlayerPrefs.SetString(PrefTrackingCapability, trackingCapability);
+                PlayerPrefs.Save();
+            }
         }
 
         /// <summary>
@@ -503,6 +513,9 @@ namespace ARPartyHorror
             if (joinFallback != null && minotaurClient != null)
             {
                 joinFallback.Bind(minotaurClient, discovery);
+                joinFallback.BindTracker(locationTracker);
+                locationTracker.BeforeTrackingStarts -= joinFallback.StopQrScan;
+                locationTracker.BeforeTrackingStarts += joinFallback.StopQrScan;
             }
             if (locationTracker != null && locationTracker.TrackedCamera != null)
             {
@@ -576,7 +589,60 @@ namespace ARPartyHorror
 
         private void OnFallbackPairingRequested(string origin, string setId, string jobId, string capability)
         {
-            ConfigureLocationTracking(origin, setId, jobId, capability, startImmediately: true, persistPairing: true);
+            if (!minotaurClient.IsJoined)
+            {
+                ConfigureLocationTracking(origin, setId, jobId, capability, startImmediately: true, persistPairing: true);
+                return;
+            }
+
+            var client = minotaurClient;
+            string server = client.ServerBaseUrl, room = client.RoomId, player = client.PlayerId;
+            var header = client.Package;
+            var package = poseSource?.ActivePackage;
+            if (header == null || package == null || header.roomId != room || package.roomId != room ||
+                !PairingMatchesPackage(setId, jobId, package.setId, package.jobId) ||
+                !PairingFrameIsCurrent(header.frameId, package.frameId, header.frameId)) return;
+
+            int attempt = ++pairingAttempt;
+            int joinGeneration = client.JoinGeneration, packageGeneration = client.RoomPackageGeneration;
+            bool AcceptsFrame(string frame)
+            {
+                return isActiveAndEnabled && !applicationPaused && attempt == pairingAttempt &&
+                    PairingScopeIsCurrent(client.IsJoined, joinGeneration, client.JoinGeneration,
+                        packageGeneration, client.RoomPackageGeneration) &&
+                    SameResumeSeat(server, room, player, client.ServerBaseUrl, client.RoomId, client.PlayerId) &&
+                    ReferenceEquals(header, client.Package) && ReferenceEquals(package, poseSource.ActivePackage) &&
+                    PairingFrameIsCurrent(header.frameId, package.frameId, frame);
+            }
+
+            StartCoroutine(locationTracker.RegisterPairing(origin, setId, jobId, capability, AcceptsFrame, registration =>
+            {
+                locationTracker.Configure(origin, setId, jobId, capability, restart: true);
+                blockAutomaticTracking = false;
+                minotaurClient.ReportTracking(HauntTracking.Lost);
+                locationTracker.BeginTracking(registration, AcceptsFrame,
+                    () => StoreTrackingPairing(origin, setId, jobId, capability, persistPairing: true));
+            }));
+        }
+
+        public static bool PairingScopeIsCurrent(bool joined, int joinGeneration, int currentJoinGeneration,
+            int packageGeneration, int currentPackageGeneration)
+        {
+            return joined && joinGeneration == currentJoinGeneration &&
+                packageGeneration == currentPackageGeneration;
+        }
+
+        public static bool PairingMatchesPackage(string setId, string jobId, string packageSetId, string packageJobId)
+        {
+            return !string.IsNullOrWhiteSpace(setId) && !string.IsNullOrWhiteSpace(jobId) &&
+                (string.IsNullOrEmpty(packageSetId) || packageSetId == setId) &&
+                (string.IsNullOrEmpty(packageJobId) || packageJobId == jobId);
+        }
+
+        public static bool PairingFrameIsCurrent(string headerFrame, string packageFrame, string registeredFrame)
+        {
+            return !string.IsNullOrWhiteSpace(registeredFrame) && registeredFrame.Length <= 100 &&
+                registeredFrame == headerFrame && registeredFrame == packageFrame;
         }
 
         private void OnTrackerRigBuilt(Camera cam)
