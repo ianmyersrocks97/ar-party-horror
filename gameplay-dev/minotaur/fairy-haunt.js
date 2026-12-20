@@ -187,6 +187,7 @@ function createMulberry32(seed, nonce = 0) {
 
 function createFairyHaunt(options = {}) {
   let S;
+  let expiryAtVt = null; // Set only during a synchronous batch clock advance.
 
   // ------------------------------------------------------------ build / state
   function build(opts) {
@@ -282,6 +283,7 @@ function createFairyHaunt(options = {}) {
       stopGeneration: 0,
       stoppedAt: null,
       stoppedBy: null,
+      checkRosterOnResume: false,
       hostPaused: false,
       pauseOnHostDisconnect,
       trackingImmunityDelayMs,
@@ -678,7 +680,10 @@ function createFairyHaunt(options = {}) {
   function checkLose() {
     const ph = phase();
     if (!PLAY.includes(ph) || S.players.size === 0) return;
-    if (playersSorted().every((p) => p.downed || (!p.connected && (p.goneMs || 0) >= DISCONNECT_GRACE_MS))) {
+    // An earlier disconnect wipe stands. At the same instant as a seat batch,
+    // judge the tied grace deadline after all due seats have left.
+    const pastGrace = (ms) => S.vt === expiryAtVt ? ms > DISCONNECT_GRACE_MS : ms >= DISCONNECT_GRACE_MS;
+    if (playersSorted().every((p) => p.downed || (!p.connected && pastGrace(p.goneMs || 0)))) {
       S.camp = CAMP.failCampaign(S.camp, S.rep.fail[ph], { allDowned: true }, S.real);
       cancelChannels('failed');
       S.cur.stop();
@@ -1147,6 +1152,10 @@ function createFairyHaunt(options = {}) {
         }
         syncBrainPlayers();
         log('resume', { by: pid, stopGeneration: S.stopGeneration });
+        if (S.checkRosterOnResume) {
+          S.checkRosterOnResume = false;
+          checkRosterAfterExpiry();
+        }
         return ok({ stopGeneration: S.stopGeneration });
       }
       case 'trackingState': {
@@ -1897,37 +1906,58 @@ function createFairyHaunt(options = {}) {
     return ok({ playerId: pid, connected: p.connected });
   }
 
-  function expireSeat(pid, real) {
-    if (Number.isFinite(real)) advanceTo(real);
-    const p = player(pid);
-    if (!p || p.connected) return { ok: false, expired: false };
+  function checkRosterAfterExpiry() {
+    if (!S.players.size || !PLAY.includes(phase())) return;
+    if (!S.boss.soloMode && !isBossDone()) {
+      const count = eligibleVoters().length;
+      if (count < 2) return failCircleBroken(count);
+    }
+    checkLose();
+  }
 
-    // Return any carried items to the floor at the player's last node so the party cannot soft-lock
+  function expireSeat(pid, real) {
+    return expireSeats([pid], real);
+  }
+
+  // The host owns the reconnect deadline. Settle all its due reservations together
+  // so neither the secret role nor host authority can pass through a departing seat.
+  function expireSeats(ids, real) {
+    const due = new Set(Array.isArray(ids) ? ids : []);
+    const expired = new Set(playersSorted().filter((p) => !p.connected && due.has(p.id)).map((p) => p.id));
+    if (Number.isFinite(real)) {
+      if (expired.size) expiryAtVt = S.vt + (real - S.lastReal);
+      try { advanceTo(real); } finally { expiryAtVt = null; }
+    }
+    if (!expired.size) return { ok: false, expired: false };
+
+    // Put each item back at its owner's last physical node before removing anyone.
     for (const item of S.items.values()) {
-      if (item.state === 'CARRIED' && item.carriedBy === pid) {
+      if (item.state === 'CARRIED' && expired.has(item.carriedBy)) {
+        item.nodeId = player(item.carriedBy).nodeId;
         item.state = 'STAGED';
         item.carriedBy = null;
-        item.nodeId = p.nodeId;
       }
     }
-    cancelHold(pid, 'seat-expired');
-    S.revives = S.revives.filter((r) => r.reviverId !== pid && r.targetId !== pid);
-    for (const a of S.attacks.slice()) {
-      if (a.targetId === pid) dropAttack(a, 'seat-expired');
+    for (const pid of expired) {
+      cancelHold(pid, 'seat-expired');
+      S.players.delete(pid);
+      S.boss.removedVoters.delete(pid);
     }
-    S.players.delete(pid);
-    S.boss.removedVoters.delete(pid);
+    S.revives = S.revives.filter((r) => !expired.has(r.reviverId) && !expired.has(r.targetId));
+    for (const a of S.attacks.slice()) {
+      if (expired.has(a.targetId)) dropAttack(a, 'seat-expired');
+    }
     syncBrainPlayers();
 
     // Handle roster shrink & changeling reassignment without ANY observable difference
     // between expiring the changeling vs expiring a non-changeling (strict privacy).
     const remaining = playersSorted();
-    if (!S.boss.soloMode && S.camp && !TERMINAL.includes(S.camp.phase)) {
+    if (!S.boss.soloMode && S.camp && !TERMINAL.includes(activeLogicalPhase())) {
       if (remaining.length === 1 && !S.boss.changelingExposed && !S.boss.removedVoters.has(remaining[0].id)) {
         // Convert to solo decoy path so the lone remaining eligible player is not soft-locked.
         S.boss.soloMode = true;
         S.boss.changelingId = DECOY_TARGET_ID;
-      } else if (remaining.length >= 2 && !S.boss.changelingExposed && S.boss.changelingId === pid) {
+      } else if (!S.boss.changelingExposed && expired.has(S.boss.changelingId)) {
         const eligiblePool = remaining.filter((x) => !S.boss.removedVoters.has(x.id));
         if (eligiblePool.length > 0) {
           S.boss.changelingReassignCount += 1;
@@ -1942,11 +1972,12 @@ function createFairyHaunt(options = {}) {
     }
 
     // Neutral event emitted identically on EVERY seat expiry (never leaks changeling status).
-    log('seat-expired', { remainingPlayers: remaining.length });
+    for (let i = 0; i < expired.size; i += 1) log('seat-expired', { remainingPlayers: remaining.length });
 
     let promotedHost = null;
     let hostResumed = false;
-    if (S.host === pid) {
+    if (expired.has(S.host)) {
+      const previousHost = S.host;
       const nextConnected = remaining.find((x) => x.connected) || null;
       const nextAny = nextConnected || remaining[0] || null;
       S.host = nextAny ? nextAny.id : null;
@@ -1963,24 +1994,19 @@ function createFairyHaunt(options = {}) {
           S.hostPaused = true;
           hostResumed = false;
         }
-        log('host-promoted', { previousHost: pid, newHost: S.host, reason: 'host-seat-expired' });
+        log('host-promoted', { previousHost, newHost: S.host, reason: 'host-seat-expired' });
       } else {
         if (S.hostPaused) {
           S.hostPaused = false;
           hostResumed = true;
         }
         cancelChannels('host-expired');
-        log('host-expired', { previousHost: pid });
+        log('host-expired', { previousHost });
       }
     }
     if (!S.hostPaused) validateChannels();
-    if (!S.stopped && S.players.size > 0) {
-      if (!S.boss.soloMode && PLAY.includes(phase()) && !isBossDone() && eligibleVoters().length < 2) {
-        failCircleBroken(eligibleVoters().length);
-      } else {
-        checkLose();
-      }
-    }
+    if (S.stopped) S.checkRosterOnResume = PLAY.includes(activeLogicalPhase()) && remaining.length > 0;
+    else checkRosterAfterExpiry();
     return { ok: true, expired: true, promotedHost, hostResumed };
   }
 
@@ -2230,6 +2256,7 @@ function createFairyHaunt(options = {}) {
       stopGeneration: S.stopGeneration,
       stoppedAt: S.stoppedAt,
       stoppedBy: S.stoppedBy,
+      checkRosterOnResume: S.checkRosterOnResume || undefined,
       hostPaused: S.hostPaused,
       pauseOnHostDisconnect: S.pauseOnHostDisconnect,
       trackingImmunityDelayMs: S.trackingImmunityDelayMs,
@@ -2293,6 +2320,7 @@ function createFairyHaunt(options = {}) {
     S.stopGeneration = c.stopGeneration || 0;
     S.stoppedAt = c.stoppedAt ?? null;
     S.stoppedBy = c.stoppedBy ?? null;
+    S.checkRosterOnResume = Boolean(c.checkRosterOnResume);
     S.hostPaused = Boolean(c.hostPaused);
     S.pauseOnHostDisconnect = c.pauseOnHostDisconnect !== false;
     if (Number.isFinite(c.trackingImmunityDelayMs) && c.trackingImmunityDelayMs >= 0) {
@@ -2325,6 +2353,7 @@ function createFairyHaunt(options = {}) {
     dispatch,
     forceAllStop,
     expireSeat,
+    expireSeats,
     advanceTo,
     getSnapshot,
     checkpoint,
