@@ -17,7 +17,8 @@ namespace ARPartyHorror
     /// QueenVentSealArPresenter, TalosDefuseArPresenter, GolemWipeArPresenter, DrownedSealArPresenter,
     /// ClownStrikeArPresenter, WerewolfRestraintArPresenter, CerberusGateArPresenter,
     /// FairyVoteArPresenter, DemonBanishArPresenter, TrollTollArPresenter, GuardianWakesArPresenter,
-    /// FloodArPresenter, BruteArPresenter, SageArPresenter, OfferingInteractionController and BreatherShopController.
+    /// FloodArPresenter, BruteArPresenter, SageArPresenter, LloronaArPresenter, OfferingInteractionController and
+    /// BreatherShopController.
     /// </summary>
     public sealed class HauntP3Bootstrap : MonoBehaviour
     {
@@ -71,6 +72,7 @@ namespace ARPartyHorror
         [SerializeField] private FloodArPresenter floodPresenter;
         [SerializeField] private BruteArPresenter brutePresenter;
         [SerializeField] private SageArPresenter sagePresenter;
+        [SerializeField] private LloronaArPresenter lloronaPresenter;
         [SerializeField] private RoomOcclusionMeshLoader occlusionMeshLoader;
         [SerializeField] private OfferingInteractionController interactionController;
         [SerializeField] private BreatherShopController breatherShop;
@@ -104,6 +106,7 @@ namespace ARPartyHorror
         public FloodArPresenter FloodPresenter => floodPresenter;
         public BruteArPresenter BrutePresenter => brutePresenter;
         public SageArPresenter SagePresenter => sagePresenter;
+        public LloronaArPresenter LloronaPresenter => lloronaPresenter;
         public RoomOcclusionMeshLoader OcclusionMeshLoader => occlusionMeshLoader;
         public OfferingInteractionController InteractionController => interactionController;
         public BreatherShopController ShopController => breatherShop;
@@ -393,6 +396,7 @@ namespace ARPartyHorror
             if (floodPresenter == null) floodPresenter = GetOrAddChildComponent<FloodArPresenter>(nameof(FloodArPresenter));
             if (brutePresenter == null) brutePresenter = GetOrAddChildComponent<BruteArPresenter>(nameof(BruteArPresenter));
             if (sagePresenter == null) sagePresenter = GetOrAddChildComponent<SageArPresenter>(nameof(SageArPresenter));
+            if (lloronaPresenter == null) lloronaPresenter = GetOrAddChildComponent<LloronaArPresenter>(nameof(LloronaArPresenter));
             if (occlusionMeshLoader == null) occlusionMeshLoader = GetOrAddChildComponent<RoomOcclusionMeshLoader>("RoomOcclusionMeshLoader");
             if (interactionController == null) interactionController = GetOrAddChildComponent<OfferingInteractionController>("OfferingInteractionController");
             if (breatherShop == null) breatherShop = GetOrAddChildComponent<BreatherShopController>("BreatherShopController");
@@ -492,6 +496,7 @@ namespace ARPartyHorror
                 if (floodPresenter != null) floodPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
                 if (brutePresenter != null) brutePresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
                 if (sagePresenter != null) sagePresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
+                if (lloronaPresenter != null) lloronaPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
             }
             if (occlusionMeshLoader != null && locationTracker != null)
             {
@@ -734,6 +739,7 @@ namespace ARPartyHorror
             if (floodPresenter != null) floodPresenter.SetUiVisible(hasView && view.IsFloodHaunt);
             if (brutePresenter != null) brutePresenter.SetUiVisible(hasView && view.IsBruteHaunt);
             if (sagePresenter != null) sagePresenter.SetUiVisible(hasView && view.IsSageHaunt);
+            if (lloronaPresenter != null) lloronaPresenter.SetUiVisible(hasView && view.IsLloronaHaunt);
             if (hostRoundControls != null) hostRoundControls.SetUiVisible(hasView);
 
             // Hands-free spatial input and the game-type overlay stay active across all haunts.

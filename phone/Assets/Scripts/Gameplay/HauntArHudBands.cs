@@ -41,6 +41,14 @@ namespace ARPartyHorror.Haunt
     ///                                                              (profession panel) and while a REC safety banner is showing
     ///   Private whisper strip      0.50  .. 0.60    x 0.05..0.95   hidden during a breather and the lobby
     ///   Troll riddle fallback      0.445 .. 0.655   x 0.05..0.95   R3 only (no breather / lobby panel then)
+    ///
+    /// LLORONA HUD (465), the same touch grid as the Sage HUD. Status banner and the pooled whisper lines share the mid strip
+    ///   Ritual tap (present / true name)   0.555 .. 0.63   x 0.03..0.49
+    ///   Circle / light hold                0.485 .. 0.55    x 0.03..0.49
+    ///   Revive                             0.40  .. 0.48    x 0.03..0.49
+    ///   Strike                             0.485 .. 0.55    x 0.51..0.97
+    ///   Sidestep                           0.555 .. 0.63    x 0.51..0.97
+    ///   Take / drop keepsake               0.442 .. 0.482   x 0.51..0.97 (halved)
     /// </code>
     /// </summary>
     public static class HauntArHudBands
@@ -55,6 +63,13 @@ namespace ARPartyHorror.Haunt
         public static readonly HudBand MidBannerBand = new HudBand(0.05f, 0.665f, 0.95f, 0.725f);
         public static readonly HudBand PrivateStripBand = new HudBand(0.05f, 0.50f, 0.95f, 0.60f);
         public static readonly HudBand RiddleFallbackBand = new HudBand(0.05f, 0.445f, 0.95f, 0.655f);
+
+        // La Llorona touch row (Wave 14). Disjoint from every band in OccupiedByOthers and from each other.
+        public static readonly HudBand LloronaRitualBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
+        public static readonly HudBand LloronaHoldBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
+        public static readonly HudBand LloronaRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.48f);
+        public static readonly HudBand LloronaStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
+        public static readonly HudBand LloronaDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
 
         /// <summary>Safe-area top as a fraction of the screen height (1 when there is no cutout).</summary>
         public static float NormalizedSafeTop(Rect safeArea, float screenHeight)

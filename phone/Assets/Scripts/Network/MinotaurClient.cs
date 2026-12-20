@@ -120,7 +120,9 @@ namespace ARPartyHorror.Haunt
         public bool IsFloodHaunt => string.Equals(scenarioId, "H8-03.high-water", StringComparison.OrdinalIgnoreCase);
         public bool IsBruteHaunt => string.Equals(scenarioId, "H1-02.lay-them-to-rest", StringComparison.OrdinalIgnoreCase);
         public bool IsSageHaunt => string.Equals(scenarioId, "H9-01.name-and-wards", StringComparison.OrdinalIgnoreCase);
-        public bool IsWave13Haunt => IsGuardianHaunt || IsFloodHaunt || IsBruteHaunt || IsSageHaunt;
+        public bool IsLloronaHaunt => string.Equals(scenarioId, "H4-01.seance-banish", StringComparison.OrdinalIgnoreCase);
+        /// <summary>The per-scenario wire family: Wave 13 plus La Llorona (Wave 14). The host owns revive, sidestep and stillness.</summary>
+        public bool IsWave13Haunt => IsGuardianHaunt || IsFloodHaunt || IsBruteHaunt || IsSageHaunt || IsLloronaHaunt;
         public bool IsNonMinotaurHaunt => IsDraculaHaunt || IsQueenHaunt || IsTalosHaunt || IsGolemHaunt || IsDrownedHaunt ||
             IsClownHaunt || IsWerewolfHaunt || IsCerberusHaunt || IsFairyHaunt || IsDemonHaunt || IsTrollHaunt ||
             IsWave13Haunt;
@@ -1540,7 +1542,7 @@ namespace ARPartyHorror.Haunt
         // Stillness needs continuous, host-timed samples. Leave the other engines' idle cadence unchanged.
         public static float PoseHeartbeat(MinotaurView view, float configured)
         {
-            return view != null && (view.IsBruteHaunt || view.IsSageHaunt) ? Math.Min(0.25f, configured) : configured;
+            return view != null && (view.IsBruteHaunt || view.IsSageHaunt || view.IsLloronaHaunt) ? Math.Min(0.25f, configured) : configured;
         }
 
         void PumpPose()
