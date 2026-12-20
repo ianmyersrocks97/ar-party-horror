@@ -36,13 +36,20 @@
  * the Demon gains a Reaper Hunt mark on the weakest living player.
  */
 
-const { buildGraph, MAX_SEEN } = require('./engine.js');
+const { buildGraph } = require('./engine.js');
 const brainLib = require('./brain.js');
 const fixture = require('./fixture.js');
 const contract = require('../minotaur-scene/sandbox/contract.cjs');
 const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
 const HAUNT_FINALES = require('../minotaur-scene/sandbox/content/haunt-finales.json');
 const { SHOP_CATALOG, HAUNT_PROFESSIONS } = require('./haunt.js');
+
+// Shared infrastructure (haunt-kit.js): RNG, clock, phases, seats, holds, command plumbing, judgement gate, checkpoints.
+const {
+  createHauntKit, createMulberry32, normalizeNonce, floorMs, clone, fail, ok,
+  PLAY, MOVING, TERMINAL,
+  HOLD_LEASE_MS, BREATHER_MS, DISCONNECT_GRACE_MS, MAX_PLAYERS, MAX_CATCHUP_MS,
+} = require('./haunt-kit.js');
 
 const DEMON_SCENARIO = HAUNT_FINALES.scenarios.find((s) => s.id === 'H5-01.demon-banish');
 const role = (name, fallback) => (DEMON_SCENARIO && DEMON_SCENARIO.roles && DEMON_SCENARIO.roles[name]) || fallback;
@@ -66,8 +73,6 @@ const CIRCLE_DURATION_MS = BANISH_DURATION_MS; // DESIGN DRAFT: circle holders h
 const MIN_PLAYERS = scnInt('minPlayers', 2);
 
 const PREP_FOUND_MIN = 2; // DESIGN DRAFT (mirrors Cerberus)
-const HOLD_LEASE_MS = 1500; // DESIGN DRAFT (mirrors siblings)
-const BREATHER_MS = 45000; // DESIGN DRAFT (mirrors siblings)
 const R1_IMP_COUNT = 3; // DESIGN DRAFT
 const R2_WAVES = 2; // DESIGN DRAFT
 const HOUNDS_PER_WAVE = 2; // DESIGN DRAFT
@@ -101,21 +106,13 @@ const PLAYER_HP = 100;
 const PLAYER_SANITY = 100;
 const REVIVE_MS = 3000;
 const REVIVE_HP = 50;
-const MAX_PLAYERS = 8;
 const HIT_RANGE_HOPS = 1;
-const DISCONNECT_GRACE_MS = 60000;
 const TRACKING_IMMUNITY_DELAY_MS = 2500;
 const OFFER_ID_MAX = 32; // ids are `offer-<n>` (a handful of chars); the host schema may cap at 32
-const MAX_CATCHUP_MS = 900000; // clock-jump clamp (same value as troll-haunt)
 const BREATHER_FULL_HEAL = true;
 const ROUND_CLEAR_COINS = 20; // mirrors haunt.js
 
-const PLAY = ['R1', 'R2', 'R3'];
-const MOVING = ['PREP', 'R1', 'BREATHER_1', 'R2', 'BREATHER_2', 'R3'];
-const TERMINAL = ['COMPLETE', 'FAILED', 'STOPPED'];
 const VALID_TRACKING_STATES = new Set(['tracking', 'limited', 'lost']);
-const TRACKING_ALLOWED_CMDS = new Set(['allStop', 'cancel', 'cancelRevive', 'trackingState', 'resume']);
-const HOST_PAUSED_ALLOWED_CMDS = new Set(['allStop', 'cancel', 'cancelRevive', 'trackingState']);
 // Hold cancellations that are not a "circle break" (no pause mark): the round/session ended or froze.
 const NO_BREAK_REASONS = new Set(['all-stop', 'failed', 'complete', 'ritual-complete', 'stop-generation', 'channels-cancelled', 'host-disconnected', 'host-expired']);
 
@@ -164,49 +161,53 @@ const MIRROR_ITEM_IN_PREP = ITEMS.some((i) => MIRROR_TYPES.includes(i.typeId));
 const SHOP_BY_ID = new Map(SHOP_CATALOG.map((item) => [item.id, item]));
 const PROFESSION_BY_ID = new Map(HAUNT_PROFESSIONS.map((prof) => [prof.id, prof]));
 
-const clone = (x) => JSON.parse(JSON.stringify(x));
-const fail = (code, message) => ({ ok: false, error: { code, message } });
-const ok = (extra) => Object.assign({ ok: true }, extra || {});
-
-function normalizeNonce(nonce) {
-  if (Number.isInteger(nonce)) return nonce | 0;
-  if (typeof nonce === 'string' && nonce.length > 0) {
-    let h = 2166136261 >>> 0;
-    for (let i = 0; i < nonce.length; i += 1) {
-      h ^= nonce.charCodeAt(i);
-      h = Math.imul(h, 16777619) >>> 0;
-    }
-    return h | 0;
-  }
-  return 0;
-}
-
-function mixSeed32(seed, nonce = 0) {
-  let x = ((Number.isInteger(seed) ? seed : 1) ^ Math.imul(normalizeNonce(nonce), 0x9e3779b1)) >>> 0;
-  x = (x + 0x9e3779b9) >>> 0;
-  x = Math.imul(x ^ (x >>> 16), 0x85ebca6b) >>> 0;
-  x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35) >>> 0;
-  return (x ^ (x >>> 16)) >>> 0;
-}
-
-function createMulberry32(seed, nonce = 0) {
-  let state = mixSeed32(seed, nonce);
-  return {
-    next() {
-      state = (state + 0x6d2b79f5) >>> 0;
-      let t = Math.imul(state ^ (state >>> 15), 1 | state);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 0x100000000;
-    },
-    int(max) {
-      if (max <= 1) return 0;
-      return Math.floor(this.next() * max);
-    },
-  };
-}
-
 function createDemonHaunt(options = {}) {
   let S;
+
+  // The kit reads S through this getter (reset()/restore() replace it). Hooks are the only places a haunt varies; they are
+  // plain closures over the helpers below and run only after the factory has finished, so declaration order does not matter.
+  const kit = createHauntKit({
+    getState: () => S,
+    // Positions carry over between phases (overseer 19 Dec: no logical teleport; nodes follow the phone). Opt in with regroupAtRoundEntry:true.
+    homeNode: options.regroupAtRoundEntry === true ? 'hall' : null,
+    hooks: {
+      timers: (scan) => timers(scan),
+      playStep: (dt) => advancePlayStep(dt),
+      runCommand: (pid, cmd) => runCommand(pid, cmd),
+      judge: (ph) => judgeRun(ph),
+      checkProgress: () => checkProgress(),
+      validateChannels: () => validateChannels(),
+      cancelChannels: (reason) => cancelChannelExtras(reason), // the kit already cancelled every hold; this is revives/attacks/ritual
+      cancelPlayerChannels: (pid, reason) => cancelRevivesOf(pid, reason),
+      deferJudge: () => S.hitDepth > 0, // a Demon hit resolves atomically: loss waits until it is fully settled
+      holdPriority: (ch) => (ch.kind === 'demon-banish' ? 1 : 0), // the Caller is processed first
+      isChannelling: (pid) => S.revives.some((r) => r.reviverId === pid),
+      onHoldCancelled: (ch, pid, reason) => onHoldEnded(ch, pid, reason),
+      onAllStop: () => freezeDemon(),
+      onResume: () => thawDemon(),
+      afterResume: () => afterResume(),
+      onPhaseEnter: (ph) => enterPhase(ph),
+      onConnectionChanged: (ctx) => {
+        reconcileGrace();
+        if (!ctx.connected) onSeatDisconnect(ctx.player, ctx.hostDrop);
+        else S.cur.unignorePlayer(ctx.playerId);
+      },
+      onConnectionSettled: (ctx) => { if (ctx.connected) tryOffer(); }, // a returning seat may owe a whisper; after the judgement
+      onRosterReconciled: () => { syncBrainPlayers(); reconcileGrace(); reconcileRitual(); }, // the ONE roster hook
+      onSeatStateChanged: (p, info) => onSeatStateChanged(p, info),
+      releaseSeat: (p) => releaseSeat(p),
+      newPlayer: (id, name) => newSeat(id, name),
+      afterJoin: (id) => afterJoin(id),
+    },
+  });
+  const {
+    phase, activeLogicalPhase, isPlay, log, plog, player, playersSorted, upPlayers, livingSeats,
+    holdOf, holdByKind, isBusy, newHold, holdResult, cancelHold, requireHold, expireHolds,
+    advanceTo, doAllStop, forceAllStop, dispatch, addPlayer, setConnected, setTrackingState, expireSeats,
+  } = kit;
+  let inStep = false; // true while advancePlayStep runs: the step does its own end-of-step progress check
+  const checkLose = kit.judge;
+  const holdEntriesCallerFirst = kit.holdEntriesByPriority;
 
   // ------------------------------------------------------------ build / state
   function build(opts) {
@@ -217,9 +218,7 @@ function createDemonHaunt(options = {}) {
     const matchNonce = opts.matchNonce !== undefined ? normalizeNonce(opts.matchNonce) : 0;
     const startAt = Number.isFinite(opts.startAt) ? Math.floor(opts.startAt) : 0;
     // Every ms config value is a whole number: a fractional delay would put a timer boundary between two integer ticks.
-    const trackingImmunityDelayMs = Number.isFinite(opts.trackingImmunityDelayMs) && opts.trackingImmunityDelayMs >= 0
-      ? Math.floor(opts.trackingImmunityDelayMs)
-      : TRACKING_IMMUNITY_DELAY_MS;
+    const trackingImmunityDelayMs = floorMs(opts.trackingImmunityDelayMs, TRACKING_IMMUNITY_DELAY_MS);
     const pauseOnHostDisconnect = opts.pauseOnHostDisconnect !== false;
     const loopholeMirrorWaiver = opts.loopholeMirrorWaiver === true;
     const savedOpts = { roomId: opts.roomId, seed, matchNonce, startAt, pauseOnHostDisconnect, trackingImmunityDelayMs, loopholeMirrorWaiver };
@@ -344,18 +343,8 @@ function createDemonHaunt(options = {}) {
   }
 
   // ------------------------------------------------------------ helpers
-  function isPlay(st) { return !st.stopped && !!st.camp && PLAY.includes(st.camp.phase); }
-  const phase = () => (S.stopped ? 'STOPPED' : S.camp ? S.camp.phase : 'LOBBY');
-  const activeLogicalPhase = () => (S.stopped && S.preStopCamp ? S.preStopCamp.phase : phase());
-  // Public log: never carries bargain data (host maps getRecentLog -> recentEvents).
-  const log = (type, data) => S.log.push(Object.assign({ t: S.vt, phase: phase(), type }, data || {}));
-  // Director-only log: bargain offers / signatures / breaks.
-  const plog = (type, data) => S.privateLog.push(Object.assign({ t: S.vt, phase: phase(), type }, data || {}));
-  const player = (id) => S.players.get(id) || null;
-  const playersSorted = () => Array.from(S.players.values()).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const itemsSorted = () => Array.from(S.items.values()).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const inventoryOf = (pid) => itemsSorted().filter((it) => it.state === 'CARRIED' && it.carriedBy === pid).map((it) => it.id);
-  const upPlayers = () => playersSorted().filter((p) => p.connected && !p.downed);
   const eligibleTargetPlayers = () => upPlayers().filter((p) => !p.trackingImmune);
   const allowedNodeIds = () => Array.from(S.graph.values()).filter((n) => !n.forbidden).map((n) => n.id);
   const nextRand = () => (S.camp ? CAMP.nextRandom(S.camp) : 0);
@@ -372,16 +361,9 @@ function createDemonHaunt(options = {}) {
     const cs = S.cur.getCreatureState();
     return demonActivePhase() && cs !== 'Stunned' && cs !== 'Down' && cs !== 'Stopped' && !isSuppressed() && !isBossDone();
   };
-  const holdOf = (pid) => S.holds.get(pid) || null;
-  const holdByKind = (kind) => Array.from(S.holds.values()).find((h) => h.kind === kind) || null;
   // Contracts live in S.bargain.contracts, NOT on the roster: a signer who leaves still binds the house until the loophole.
   const isSigned = (pid) => S.bargain.contracts.some((c) => c.playerId === pid);
   const signedIds = () => Array.from(new Set(S.bargain.contracts.map((c) => c.playerId))).sort();
-  // A seat is "living" while it is not downed and is connected or still inside the reconnect grace window.
-  const seatLive = (p) => !p.downed && (p.connected || (p.goneMs || 0) < DISCONNECT_GRACE_MS);
-  const livingSeats = () => playersSorted().filter(seatLive);
-  // ONE active channel per actor: a hold (loophole / circle / banish) and a revive are the same kind of busy.
-  const isBusy = (pid) => S.holds.has(pid) || S.revives.some((r) => r.reviverId === pid);
 
   function hops(a, b) {
     if (a === b) return 0;
@@ -500,7 +482,7 @@ function createDemonHaunt(options = {}) {
 
   // Noise pings: every real noise the Demon actually hears in R2/R3 is "absorbed"; the 3rd arms Noise Dash.
   function noteNoise(nodeId, source) {
-    if (!isPlay(S)) return { heard: false, reason: 'inactive' };
+    if (!isPlay()) return { heard: false, reason: 'inactive' };
     if (!demonActivePhase()) return { heard: false, reason: 'dormant' };
     const radius = source && source.radius !== undefined ? source.radius : undefined;
     const res = S.cur.noise(nodeId, radius, source || {});
@@ -626,7 +608,7 @@ function createDemonHaunt(options = {}) {
   // view of their own whisper can reveal another player's private choice. A recipient who already signed is still whispered to
   // (answering is a no-op), so being skipped is not observable either.
   function tryOffer() {
-    if (S.bargain.offerDue === null || !isPlay(S) || S.hostPaused) return;
+    if (S.bargain.offerDue === null || !isPlay() || S.hostPaused) return;
     const up = new Set(upPlayers().map((p) => p.id));
     if (!up.size) return; // first eligible moment: retried every step
     const round = S.bargain.offerDue;
@@ -745,11 +727,8 @@ function createDemonHaunt(options = {}) {
     : S.demonHitWindow.filter((h) => S.vt - h.at <= SUPPRESS_WINDOW_MS).reduce((acc, h) => acc + h.amount, 0));
 
   // ------------------------------------------------------------ holds / revives / attacks
-  function cancelHold(pid, reason) {
-    const ch = S.holds.get(pid);
-    if (!ch) return false;
-    S.holds.delete(pid);
-    log('hold-cancelled', { channelId: ch.id, kind: ch.kind, playerId: pid, itemId: ch.itemId, nodeId: ch.nodeId, reason: reason || 'cancelled' });
+  // Demon part of a hold ending (the kit already deleted and logged it): a circle break, or the Caller abandoning.
+  function onHoldEnded(ch, pid, reason) {
     if (ch.kind === 'demon-circle') onCircleHoldEnded(pid, reason);
     // The Caller abandoning (cancel, left the node, disconnected, downed, lease lapsed) wipes the ritual: progress and
     // circleFormed die with them, so a different Caller cannot inherit it and no false circle-break mark follows.
@@ -758,7 +737,6 @@ function createDemonHaunt(options = {}) {
       log('ritual-abandoned', { playerId: pid, reason: reason || 'cancelled', progressMs: S.ritual.progressMs });
       S.ritual = null;
     }
-    return true;
   }
 
   // Progress retained across an ALL-STOP belongs to a Caller who is still there. If that Caller walks off, drops, is downed or
@@ -790,15 +768,20 @@ function createDemonHaunt(options = {}) {
     S.attacks = [];
   }
 
-  function cancelPlayerChannels(pid, reason) {
-    cancelHold(pid, reason);
+  // Demon part of a seat's channels (the kit cancels the seat's HOLD itself): its revives.
+  function cancelRevivesOf(pid, reason) {
     const before = S.revives.length;
     S.revives = S.revives.filter((r) => r.reviverId !== pid);
     if (S.revives.length !== before) log('revive-cancelled', { reviverId: pid, reason });
   }
 
+  // Local terminal paths (failure, round clear, victory): every hold first (kit), then the Demon's own channels.
   function cancelChannels(reason) {
-    for (const pid of Array.from(S.holds.keys())) cancelHold(pid, reason || 'channels-cancelled');
+    kit.cancelAllHolds(reason || 'channels-cancelled');
+    cancelChannelExtras(reason);
+  }
+
+  function cancelChannelExtras(reason) {
     for (const r of S.revives) {
       log('revive-cancelled', { reviverId: r.reviverId, targetId: r.targetId, reason: reason || 'channels-cancelled' });
     }
@@ -811,18 +794,6 @@ function createDemonHaunt(options = {}) {
       S.ritual.paused = true;
     }
     if (reason) log('channels-cancelled', { reason });
-  }
-
-  // Holds are processed Caller-first: abandonment by the Caller wipes the ritual BEFORE any circle break is evaluated, so the
-  // outcome of simultaneous expiries never depends on insertion order.
-  const holdEntriesCallerFirst = () => Array.from(S.holds.entries())
-    .sort((a, b) => (b[1].kind === 'demon-banish') - (a[1].kind === 'demon-banish'));
-
-  function expireHolds() {
-    for (const [pid, ch] of holdEntriesCallerFirst()) {
-      if (ch.stopGeneration !== S.stopGeneration) cancelHold(pid, 'stop-generation');
-      else if (S.vt >= ch.leaseExpiresAt) cancelHold(pid, 'lease-expired');
-    }
   }
 
   const mirrorOk = (pid, itemId) => {
@@ -867,10 +838,9 @@ function createDemonHaunt(options = {}) {
     const due = S.revives.filter((r) => S.vt >= r.completeAt);
     if (!due.length) return;
     S.revives = S.revives.filter((r) => !due.includes(r));
-    for (const r of due) revive(player(r.targetId), `revive:${r.reviverId}`);
-    reconcileRitual();
+    // One batch: the kit reconciles the roster and judges ONCE after the whole group (returning seats change the majority).
+    kit.batch(() => { for (const r of due) revive(player(r.targetId), `revive:${r.reviverId}`); });
     tryOffer(); // a whisper that was waiting for a living player is issued now, not on whichever tick comes next
-    checkLose(); // returning seats change the living-seat count (majority)
   }
 
   // ------------------------------------------------------------ banish ritual: circle, pause, Reaper Hunt mark
@@ -943,7 +913,7 @@ function createDemonHaunt(options = {}) {
   function onCircleHoldEnded(pid, reason) {
     // Holds may end during a freeze, but a circle break is a penalty and nothing is judged then: reconcileRitual() settles the
     // circle when play resumes (without a mark).
-    if (!S.ritual || !S.ritual.circleFormed || !isPlay(S) || phase() !== 'R3' || S.stopped || S.hostPaused || isBossDone()) return;
+    if (!S.ritual || !S.ritual.circleFormed || !isPlay() || phase() !== 'R3' || S.stopped || S.hostPaused || isBossDone()) return;
     if (NO_BREAK_REASONS.has(reason)) return;
     S.ritual.circleFormed = false;
     S.ritual.paused = true;
@@ -957,7 +927,7 @@ function createDemonHaunt(options = {}) {
   // ------------------------------------------------------------ damage / down / revive / lose
   function damage(pid, amount, source) {
     const p = player(pid);
-    if (!p || p.downed || !isPlay(S) || !Number.isInteger(amount) || amount <= 0) return false;
+    if (!p || p.downed || !isPlay() || !Number.isInteger(amount) || amount <= 0) return false;
     if (p.trackingImmune) {
       log('damage-blocked-tracking-loss', { playerId: pid, amount, source });
       return false;
@@ -1016,27 +986,28 @@ function createDemonHaunt(options = {}) {
     return landed;
   }
 
-  function goDown(p, source) {
-    p.downed = true;
-    p.downedBy = source;
-    cancelPlayerChannels(p.id, 'player-downed');
-    abandonRetainedRitual(p.id, 'player-downed');
-    for (const a of S.attacks.slice()) {
-      if (a.targetId === p.id) dropAttack(a, 'target-down');
-    }
-    syncBrainPlayers();
-    reconcileRitual();
-    log('downed', { playerId: p.id, source });
-    checkLose();
-  }
+  // The kit flips `downed`, cancels the seat's channels, calls onSeatStateChanged, then reconciles + judges at once.
+  const goDown = (p, source) => kit.down(p.id, { source });
+  const revive = (p, source) => { if (p) kit.revive(p.id, { source }); };
 
-  function revive(p, source) {
-    if (!p) return;
-    p.downed = false;
-    p.downedBy = null;
-    p.hp = REVIVE_HP;
-    syncBrainPlayers();
-    log('revived', { playerId: p.id, source });
+  // The Demon's part of a seat-state change (the kit has already applied and recorded it).
+  function onSeatStateChanged(p, info) {
+    if (info.change === 'down') {
+      p.downedBy = info.source;
+      abandonRetainedRitual(p.id, 'player-downed');
+      for (const a of S.attacks.slice()) {
+        if (a.targetId === p.id) dropAttack(a, 'target-down');
+      }
+      syncBrainPlayers();
+      log('downed', { playerId: p.id, source: info.source });
+    } else if (info.change === 'revive') {
+      p.downedBy = null;
+      p.hp = REVIVE_HP;
+      syncBrainPlayers();
+      log('revived', { playerId: p.id, source: info.source });
+    } else if (info.change === 'tracking') {
+      applyTrackingRules(p, info);
+    }
   }
 
   function failRun(reason, evidence) {
@@ -1054,10 +1025,8 @@ function createDemonHaunt(options = {}) {
     log('failed', { outcome, reason, markTags: S.reaper.tags, maxMarkTags: REAPER_MAX_TAGS });
   }
 
-  function checkLose() {
-    const ph = phase();
-    // Nothing is judged while the session is frozen (host pause / ALL-STOP); the roster is judged when the freeze lifts.
-    if (!PLAY.includes(ph) || S.players.size === 0 || S.hitDepth > 0 || S.hostPaused || S.stopped) return;
+  // The loss verdict. Reached only through checkLose (= kit.judge), which refuses to judge a frozen / empty / mid-hit session.
+  function judgeRun(ph) {
     if (S.reaper.tags >= REAPER_MAX_TAGS) {
       failRun('reaper-taken', { reaperTaken: true, markTags: S.reaper.tags });
       return;
@@ -1241,16 +1210,17 @@ function createDemonHaunt(options = {}) {
     log('round-cleared', { round });
   }
 
-  function endBreather(reason) {
-    if (S.players.size === 0) return;
-    S.camp = CAMP.advanceBreather(S.camp, { actorId: S.camp.hostActorId, now: S.real });
-    S.breatherElapsed = 0;
-    log('breather-ended', { reason: reason || 'timer', nextPhase: S.camp.phase });
-    if (S.camp.phase === 'R2') {
+  // What the Demon adds to a breather ending (the kit already advanced the campaign and logged `breather-ended`).
+  function enterPhase(nextPhase) {
+    if (nextPhase === 'R1') {
+      spawnR1Imps();
+      syncBrainPlayers();
+      S.bargain.offerDue = 1;
+    } else if (nextPhase === 'R2') {
       wakeDemon();
       spawnR2HoundWaves();
       S.bargain.offerDue = 2;
-    } else if (S.camp.phase === 'R3') {
+    } else if (nextPhase === 'R3') {
       S.nextTauntAt = S.vt + TAUNT_EVERY_MS;
       // A majority carried in from R1/R2 gets R3_GRACE_MS to break the contract; judged BEFORE this round's own whisper.
       S.bargain.graceUntil = majorityRule() ? S.vt + R3_GRACE_MS : null;
@@ -1265,8 +1235,7 @@ function createDemonHaunt(options = {}) {
         maxMarkTags: REAPER_MAX_TAGS,
       });
     }
-    tryOffer();
-    if (S.camp.phase === 'R3') checkLose();
+    tryOffer(); // the kit reconciles and judges the roster right after (also the R3 entry)
   }
 
   function waveLogic() {
@@ -1286,7 +1255,13 @@ function createDemonHaunt(options = {}) {
     }
   }
 
+  // The kit's post-change progress check: never inside a Demon hit (resolves atomically) nor inside a step (which ends with its own).
   function checkProgress() {
+    if (S.hitDepth > 0 || inStep) return;
+    runProgress();
+  }
+
+  function runProgress() {
     const ph = phase();
     if (ph === 'R1') {
       if (S.imps.length > 0 && S.imps.every((e) => e.status === 'DEAD')) reportClear(1);
@@ -1322,40 +1297,23 @@ function createDemonHaunt(options = {}) {
     }
   }
 
-  function applyTrackingState(p, state) {
-    if (!VALID_TRACKING_STATES.has(state)) return fail('INVALID_TRACKING_STATE', `invalid tracking state ${String(state)}`);
-    if (state === 'tracking') {
-      const wasLost = p.trackingState !== 'tracking';
-      p.trackingState = 'tracking';
-      p.trackingLostAtVt = null;
-      p.trackingImmune = false;
+  // The Demon's rules for a tracking change (the kit already set the state / lost-at / immune fields and cancelled the seat's channels).
+  function applyTrackingRules(p, info) {
+    if (info.state === 'tracking') {
       S.cur.unignorePlayer(p.id);
-      if (wasLost) log('tracking-recovered', { playerId: p.id });
-      return ok({ state: 'tracking', trackingImmune: false });
+      if (info.recovered) log('tracking-recovered', { playerId: p.id });
+      return;
     }
-    const wasTracking = p.trackingState === 'tracking';
-    p.trackingState = state;
-    if (wasTracking) {
-      p.trackingLostAtVt = S.vt;
-      cancelPlayerChannels(p.id, 'tracking-lost');
-      log('tracking-lost', { playerId: p.id, state, immunityDelayMs: S.trackingImmunityDelayMs });
-      if (S.trackingImmunityDelayMs === 0) {
-        p.trackingImmune = true;
-        S.cur.ignorePlayer(p.id);
-        for (const a of S.attacks.slice()) {
-          if (a.targetId === p.id) dropAttack(a, 'target-tracking-immune');
-        }
-        log('tracking-immunity-active', { playerId: p.id, state, delayMs: 0 });
+    if (!info.lost) return;
+    log('tracking-lost', { playerId: p.id, state: info.state, immunityDelayMs: S.trackingImmunityDelayMs });
+    if (S.trackingImmunityDelayMs === 0) {
+      p.trackingImmune = true;
+      S.cur.ignorePlayer(p.id);
+      for (const a of S.attacks.slice()) {
+        if (a.targetId === p.id) dropAttack(a, 'target-tracking-immune');
       }
+      log('tracking-immunity-active', { playerId: p.id, state: info.state, delayMs: 0 });
     }
-    return ok({ state: p.trackingState, trackingImmune: p.trackingImmune });
-  }
-
-  function setTrackingState(pid, state, real) {
-    if (Number.isFinite(real)) advanceTo(real);
-    const p = player(pid);
-    if (!p) return fail('UNKNOWN_PLAYER', `unknown player ${pid}`);
-    return applyTrackingState(p, state);
   }
 
   // ------------------------------------------------------------ clock
@@ -1367,10 +1325,16 @@ function createDemonHaunt(options = {}) {
   }
 
   function advancePlayStep(dt) {
-    S.vt += dt;
-    for (const p of S.players.values()) {
-      if (!p.connected && !p.downed) p.goneMs = (p.goneMs || 0) + dt;
+    inStep = true;
+    try {
+      playStepBody(dt);
+    } finally {
+      inStep = false;
     }
+  }
+
+  function playStepBody(dt) {
+    kit.stepClock(dt);
     ritualTick(dt); // progress for the interval just elapsed, judged on the state that held across it
     updateBossWindows();
     if (!PLAY.includes(phase())) return;
@@ -1387,7 +1351,7 @@ function createDemonHaunt(options = {}) {
     patrolEnemies();
     startAttacks();
     tauntLogic();
-    checkProgress();
+    runProgress();
     checkLose();
   }
 
@@ -1411,18 +1375,15 @@ function createDemonHaunt(options = {}) {
     }
   }
 
-  // THE deadline scan. One pass over every timer the play step reads:
+  // The Demon's timers, folded into ONE deadline scan with the kit's seat/hold timers (see createDeadlineScan):
   //   due  = an edge-triggered timer is already at/before NOW and the next play step will consume it;
   //   next = the earliest FUTURE instant anything time-driven happens (capped at `limit`).
   // advanceTo drains everything due at the current VT first, then jumps to `next`, so the result never depends on slicing.
   // Level-triggered conditions (reconnect-grace expiry, R3 grace) are future-only boundaries: the step at that instant judges them.
-  function timers(limit) {
+  function timers(scan) {
     const vt = S.vt;
     const ph = phase();
-    let due = false;
-    let next = limit;
-    const future = (t) => { if (Number.isFinite(t) && t > vt && t < next) next = t; };
-    const edge = (t) => { if (Number.isFinite(t)) { if (t <= vt) due = true; else future(t); } };
+    const { future, edge } = scan;
 
     for (const p of S.players.values()) {
       if (p.trackingState !== 'tracking' && !p.trackingImmune && p.trackingLostAtVt !== null) {
@@ -1430,10 +1391,8 @@ function createDemonHaunt(options = {}) {
         future(at - 1); // damage strictly before the anti-cheat delay resolves BEFORE immunity at `at`
         edge(at);
       }
-      if (!p.connected && !p.downed) future(vt + (DISCONNECT_GRACE_MS - (p.goneMs || 0))); // reconnect grace expiry
     }
     if (S.boss.suppressedUntil !== null) edge(S.boss.suppressedUntil);
-    for (const h of S.holds.values()) edge(h.leaseExpiresAt);
     for (const a of S.attacks) edge(a.hitAt); // lunge / dash telegraphs, stunned or not
     for (const r of S.revives) edge(r.completeAt);
     if (S.ritual && !isBossDone() && ritualRunning() && S.ritual.progressMs < BANISH_DURATION_MS) {
@@ -1459,69 +1418,11 @@ function createDemonHaunt(options = {}) {
       if (!isBossDone()) edge(S.nextTauntAt); // even while suppressed: a due taunt is skipped, never banked
       if (S.bargain.graceUntil !== null) future(S.bargain.graceUntil);
     }
-    return { due, next };
-  }
-
-  const MAX_DRAIN = 16; // zero-length steps allowed at one instant (a runaway guard, not an expected path)
-
-  function advanceTo(realIn) {
-    // Whole milliseconds only: a fractional clock input can never leave a sub-ms residue that the step loop cannot consume.
-    const real = Number.isFinite(realIn) ? Math.floor(realIn) : realIn;
-    if (!Number.isFinite(real) || real < S.lastReal) return false;
-    const baseReal = S.lastReal;
-    let totalDt = real - baseReal;
-    S.lastReal = real;
-    S.real = real;
-    if (S.stopped || S.hostPaused || !S.camp || totalDt === 0) return true;
-    // A phone asleep for days must not stall the host: at most MAX_CATCHUP_MS of real time is simulated per call; the excess
-    // is dropped and logged (same rule as troll-haunt). Chunked advances below the cap equal one big advance exactly.
-    if (totalDt > MAX_CATCHUP_MS) {
-      log('clock-jump-clamped', { requestedMs: totalDt, simulatedMs: MAX_CATCHUP_MS });
-      totalDt = MAX_CATCHUP_MS;
-    }
-
-    // Time that is left after a phase change (round cleared mid-advance, breather over) keeps flowing into the next phase,
-    // so the result never depends on how the caller sliced real time.
-    let remaining = totalDt;
-    let drained = 0;
-    while (remaining > 0 && !S.stopped && !S.hostPaused && S.camp) {
-      const ph = S.camp.phase;
-      if (ph === 'BREATHER_1' || ph === 'BREATHER_2') {
-        const use = Math.min(remaining, BREATHER_MS - S.breatherElapsed);
-        S.breatherElapsed += use;
-        remaining -= use;
-        S.real = baseReal + (totalDt - remaining); // campaign timestamps follow the step, not the end of the caller's slice
-        if (S.breatherElapsed >= BREATHER_MS) endBreather('timer');
-        if (S.camp.phase === ph) break; // could not leave the breather (no seats): exit, never spin
-        continue;
-      }
-      if (!PLAY.includes(ph)) break;
-      const t = timers(S.vt + remaining);
-      if (t.due && drained < MAX_DRAIN) {
-        // Something is already due at this instant (a command made it so, or the previous step did): consume it first.
-        drained += 1;
-        S.real = baseReal + (totalDt - remaining);
-        advancePlayStep(0);
-        continue;
-      }
-      drained = 0;
-      const stepDt = t.next - S.vt;
-      if (!(stepDt > 0)) break; // a non-positive step can never make progress: exit, never spin
-      S.real = baseReal + (totalDt - remaining) + stepDt;
-      advancePlayStep(stepDt);
-      remaining -= stepDt;
-    }
-    S.real = real;
-    return true;
   }
 
   // ------------------------------------------------------------ ALL-STOP
-  function doAllStop(byId) {
-    if (S.stopped) return ok({ alreadyStopped: true, stopGeneration: S.stopGeneration });
-    S.stopped = true;
-    S.stopGeneration += 1;
-    S.stoppedAt = S.vt;
-    S.stoppedBy = byId;
+  // What the Demon freezes on ALL-STOP (the kit latches STOPPED, bumps the generation and cancels channels).
+  function freezeDemon() {
     S.savedBrain = S.cur.toJSON();
     S.cur.stop();
     // STOPPED hides an open whisper (HELD: not answerable, not visible) but never re-rolls it: resume re-shows the SAME offer
@@ -1532,42 +1433,32 @@ function createDemonHaunt(options = {}) {
         plog('bargain-held', { offerId: o.id, recipientId: o.recipientId, round: o.round });
       }
     }
-    if (S.camp && !TERMINAL.includes(S.camp.phase)) {
-      const campActor = S.camp.partyAtStart.includes(byId)
-        ? byId
-        : (S.host && S.camp.partyAtStart.includes(S.host) ? S.host : S.camp.partyAtStart[0]);
-      S.preStopCamp = S.camp;
-      S.camp = CAMP.allStop(S.camp, campActor, S.real);
-    }
-    cancelChannels('all-stop');
-    log('all-stop', { by: byId, stopGeneration: S.stopGeneration });
-    return ok({ stopGeneration: S.stopGeneration });
   }
 
-  function forceAllStop(by, real) {
-    if (Number.isFinite(real)) advanceTo(real);
-    return doAllStop(String(by || S.host || 'server'));
+  function thawDemon() {
+    S.cur = brainLib.restoreBrain(S.savedBrain, { graph: S.graph, positions: S.positions });
+    S.cur.dropTarget();
+    S.savedBrain = null;
+    for (const pl of S.players.values()) {
+      if (pl.trackingImmune) S.cur.ignorePlayer(pl.id);
+      else S.cur.unignorePlayer(pl.id);
+    }
+    syncBrainPlayers();
+  }
+
+  function afterResume() {
+    // The kit already reconciled and judged the roster changes made while frozen; only the whispers come back here.
+    if (isPlay()) {
+      for (const o of S.bargain.offers) {
+        if (o.status !== 'HELD') continue;
+        o.status = 'OFFERED';
+        plog('bargain-restored', { offerId: o.id, recipientId: o.recipientId, round: o.round });
+      }
+      tryOffer();
+    }
   }
 
   // ------------------------------------------------------------ commands
-  function envelope(pid, cmd) {
-    if (!cmd || typeof cmd !== 'object') return fail('INVALID_COMMAND', 'command object required');
-    if (typeof cmd.commandId !== 'string' || !cmd.commandId.trim()) return fail('INVALID_COMMAND', 'commandId required');
-    if (!Number.isInteger(cmd.stopGeneration)) return fail('INVALID_COMMAND', 'stopGeneration required');
-    const p = player(pid);
-    if (!p) return fail('UNKNOWN_PLAYER', `unknown player ${pid}`);
-    if (!p.connected) return fail('NOT_CONNECTED', 'player is not connected');
-    if (cmd.stopGeneration !== S.stopGeneration) return fail('STALE_GENERATION', 'command belongs to an older stop generation');
-    if (S.hostPaused && !HOST_PAUSED_ALLOWED_CMDS.has(cmd.type)) return fail('HOST_PAUSED', 'match is paused until the host reconnects');
-    if (S.stopped && cmd.type !== 'resume' && cmd.type !== 'trackingState' && cmd.type !== 'allStop') {
-      return fail('STOPPED', 'the session is latched STOPPED');
-    }
-    if (p.trackingState !== 'tracking' && !TRACKING_ALLOWED_CMDS.has(cmd.type)) {
-      return fail('TRACKING_LOST', 'AR tracking lost; outgoing actions paused');
-    }
-    return null;
-  }
-
   function findCarriedItem(pid, typeIds, explicitItemId) {
     const allowed = new Set(Array.isArray(typeIds) ? typeIds : [typeIds]);
     if (explicitItemId !== undefined) {
@@ -1597,35 +1488,6 @@ function createDemonHaunt(options = {}) {
     });
   }
 
-  function newHold(pid, kind, nodeId, durationMs, itemId, typeId) {
-    const channelId = `hold-${++S.holdN}`;
-    const completeAt = S.vt + durationMs;
-    const ch = {
-      id: channelId,
-      kind,
-      playerId: pid,
-      itemId: itemId || null,
-      typeId: typeId || null,
-      nodeId,
-      startedAt: S.vt,
-      completeAt,
-      // Heartbeat continuity: the lease runs from NOW and only holdAck / re-affirm renews it, for every hold kind.
-      leaseExpiresAt: S.vt + HOLD_LEASE_MS,
-      holdAcknowledgedAt: S.vt,
-      stopGeneration: S.stopGeneration,
-    };
-    S.holds.set(pid, ch);
-    return ch;
-  }
-
-  const holdResult = (ch, extra) => Object.assign({
-    channelId: ch.id,
-    kind: ch.kind,
-    nodeId: ch.nodeId,
-    completeAt: ch.completeAt,
-    leaseExpiresAt: ch.leaseExpiresAt,
-  }, extra || {});
-
   function startLoopholeHold(pid, explicitItemId) {
     const p = player(pid);
     if (!PLAY.includes(phase())) return fail('WRONG_PHASE', 'the loophole is held during a round');
@@ -1638,7 +1500,9 @@ function createDemonHaunt(options = {}) {
       mirror = findCarriedItem(pid, MIRROR_TYPES, explicitItemId);
       if (!mirror) return fail('MIRROR_REQUIRED', 'the loophole is only found with a mirror item (Bagua/Yata/Obsidian)');
     }
-    const ch = newHold(pid, 'demon-loophole', LOOPHOLE_NODE, LOOPHOLE_DURATION_MS, mirror && mirror.id, mirror && mirror.typeId);
+    const made = newHold(pid, 'demon-loophole', LOOPHOLE_NODE, LOOPHOLE_DURATION_MS, mirror && mirror.id, mirror && mirror.typeId);
+    if (made.err) return made.err;
+    const ch = made.ch;
     noteNoise(LOOPHOLE_NODE, { realOrFake: 'real', sourcePlayerId: pid });
     log('demon-loophole-hold-started', { channelId: ch.id, playerId: pid, nodeId: LOOPHOLE_NODE, itemId: ch.itemId, completeAt: ch.completeAt });
     return ok(holdResult(ch, { itemId: ch.itemId }));
@@ -1675,7 +1539,9 @@ function createDemonHaunt(options = {}) {
     if (held && held.kind === 'demon-circle') return reform(held); // re-form after a break
     if (isBusy(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold or revive');
     if (p.nodeId !== CIRCLE_NODE) return fail('WRONG_NODE', `move to ${CIRCLE_NODE} to hold the circle`);
-    const ch = newHold(pid, 'demon-circle', CIRCLE_NODE, CIRCLE_DURATION_MS);
+    const made = newHold(pid, 'demon-circle', CIRCLE_NODE, CIRCLE_DURATION_MS);
+    if (made.err) return made.err;
+    const ch = made.ch;
     log('demon-circle-hold-started', { channelId: ch.id, playerId: pid, nodeId: CIRCLE_NODE, completeAt: ch.completeAt });
     refreshRitual();
     return ok(holdResult(ch));
@@ -1696,7 +1562,9 @@ function createDemonHaunt(options = {}) {
     const progress = S.ritual ? S.ritual.progressMs : 0;
     if (!S.ritual) S.ritual = { callerId: pid, progressMs: 0, circleFormed: false, paused: true, needsReform: false, breaks: 0 };
     S.ritual.callerId = pid;
-    const ch = newHold(pid, 'demon-banish', BANISH_NODE, Math.max(0, BANISH_DURATION_MS - progress));
+    const made = newHold(pid, 'demon-banish', BANISH_NODE, Math.max(0, BANISH_DURATION_MS - progress));
+    if (made.err) return made.err;
+    const ch = made.ch;
     noteNoise(BANISH_NODE, { realOrFake: 'real', sourcePlayerId: pid });
     log('demon-banish-hold-started', { channelId: ch.id, playerId: pid, nodeId: BANISH_NODE, completeAt: ch.completeAt, progressMs: progress });
     refreshRitual();
@@ -1737,14 +1605,6 @@ function createDemonHaunt(options = {}) {
     noteNoise(BANISH_NODE, { realOrFake: 'real', loud: true, radius: null, noPing: true, sourcePlayerId: pid });
     log('demon-banished', { channelId: ch.id, playerId: pid, commandId, nodeId: BANISH_NODE, outcome: BANISHED_OUTCOME });
     return ok({ completed: true, banished: true, outcome: BANISHED_OUTCOME, nodeId: BANISH_NODE });
-  }
-
-  function requireHold(pid, kind, cmd, tooShort) {
-    const ch = S.holds.get(pid);
-    if (!ch || ch.kind !== kind) return { err: fail('NO_ACTIVE_HOLD', `no active ${kind} hold`) };
-    if (cmd.channelId !== undefined && cmd.channelId !== ch.id) return { err: fail('STALE_CHANNEL', 'confirmation belongs to another hold') };
-    if (tooShort && S.vt < ch.completeAt) return { err: fail('HOLD_TOO_SHORT', tooShort) };
-    return { ch };
   }
 
   function strikeEnemyOrDemon(pid, p, tid, dmg, source) {
@@ -1833,43 +1693,13 @@ function createDemonHaunt(options = {}) {
 
     switch (cmd.type) {
       case 'allStop': return doAllStop(pid);
-      case 'resume': {
-        if (!isHost) return fail('NOT_HOST', 'only the host can resume');
-        if (!S.stopped) return fail('NOT_STOPPED', 'not stopped');
-        S.stopped = false;
-        S.stoppedAt = null;
-        S.stoppedBy = null;
-        if (S.preStopCamp) {
-          S.camp = S.preStopCamp;
-          S.preStopCamp = null;
-        }
-        S.cur = brainLib.restoreBrain(S.savedBrain, { graph: S.graph, positions: S.positions });
-        S.cur.dropTarget();
-        S.savedBrain = null;
-        for (const pl of S.players.values()) {
-          if (pl.trackingImmune) S.cur.ignorePlayer(pl.id);
-          else S.cur.unignorePlayer(pl.id);
-        }
-        syncBrainPlayers();
-        log('resume', { by: pid, stopGeneration: S.stopGeneration });
-        // Roster changes made while frozen (seat expiry) are judged NOW, before anything is re-shown: the verdict is the
-        // same whether time was advanced in one call or many.
-        reconcileGrace();
-        checkLose();
-        if (isPlay(S)) {
-          for (const o of S.bargain.offers) {
-            if (o.status !== 'HELD') continue;
-            o.status = 'OFFERED';
-            plog('bargain-restored', { offerId: o.id, recipientId: o.recipientId, round: o.round });
-          }
-          tryOffer();
-        }
-        return ok({ stopGeneration: S.stopGeneration });
-      }
-      case 'trackingState': return applyTrackingState(p, cmd.state);
+      case 'resume': return kit.resume(pid);
+      case 'trackingState': return setTrackingState(pid, cmd.state);
       case 'begin': {
         if (!isHost) return fail('NOT_HOST', 'only the host can begin');
         if (ph !== 'LOBBY') return fail('WRONG_PHASE', `cannot begin from ${ph}`);
+        const layoutOk = kit.validateLayout(S.graph);
+        if (!layoutOk.ok) return layoutOk;
         const bossHpMax = soloHard() ? BOSS_HP_SOLO : BOSS_HP_PARTY;
         S.boss.maxHp = bossHpMax;
         S.boss.hp = bossHpMax;
@@ -1893,19 +1723,11 @@ function createDemonHaunt(options = {}) {
         if (ph !== 'PREP') return fail('WRONG_PHASE', `cannot start from ${ph}`);
         if (S.found.length < PREP_FOUND_MIN) return fail('PREP_NOT_READY', `find at least ${PREP_FOUND_MIN} items first`);
         S.camp = CAMP.reportPhaseOutcome(S.camp, S.rep.PREP, { ready: true }, S.real);
-        spawnR1Imps();
-        syncBrainPlayers();
-        S.bargain.offerDue = 1;
-        tryOffer();
+        kit.syncPhase(); // R1 entry (regroup, imps, first whisper, roster judgement) runs once, here
         log('start', {});
         return ok({ phase: phase() });
       }
-      case 'skipBreather': {
-        if (!isHost) return fail('NOT_HOST', 'only the host can skip the breather');
-        if (ph !== 'BREATHER_1' && ph !== 'BREATHER_2') return fail('WRONG_PHASE', `no breather active in ${ph}`);
-        endBreather('host-skip');
-        return ok({ phase: phase() });
-      }
+      case 'skipBreather': return kit.skipBreather(pid);
       case 'selectProfession': {
         if (ph !== 'LOBBY') return fail('WRONG_PHASE', `cannot select profession from ${ph}`);
         if (typeof cmd.professionId !== 'string' || !PROFESSION_BY_ID.has(cmd.professionId)) {
@@ -1954,17 +1776,9 @@ function createDemonHaunt(options = {}) {
       }
       case 'pickupItem': {
         const d = needUp(); if (d) return d;
-        if (ph === 'LOBBY') return fail('NOT_STARTED', 'the host has not begun the haunt');
-        if (TERMINAL.includes(ph)) return fail('HAUNT_OVER', `the haunt is ${ph}`);
-        if (!MOVING.includes(ph)) return fail('WRONG_PHASE', `cannot pick up items during ${ph}`);
-        if (typeof cmd.itemId !== 'string' || !cmd.itemId.trim()) return fail('INVALID_COMMAND', 'itemId required');
-        const item = S.items.get(cmd.itemId.trim());
-        if (!item) return fail('UNKNOWN_ITEM', `unknown item ${cmd.itemId}`);
-        if (item.state !== 'STAGED') return fail('ITEM_NOT_STAGED', `item ${item.id} is ${item.state}`);
-        if (item.nodeId !== p.nodeId) return fail('WRONG_NODE', `${item.id} is at ${item.nodeId}, you are at ${p.nodeId}`);
-        item.state = 'CARRIED';
-        item.carriedBy = pid;
-        item.nodeId = null;
+        const r = kit.pickupItem(pid, cmd);
+        if (r.err) return r.err;
+        const item = r.item;
         if (!S.found.includes(item.id)) {
           S.found.push(item.id);
           p.coins += 10 + (p.professionId === 'entrepreneur' ? 10 : 0); // first discovery, mirrors haunt.js
@@ -1974,17 +1788,10 @@ function createDemonHaunt(options = {}) {
       }
       case 'dropItem': {
         const d = needUp(); if (d) return d;
-        if (ph === 'LOBBY' || TERMINAL.includes(ph)) return fail('WRONG_PHASE', `cannot drop items in ${ph}`);
-        if (typeof cmd.itemId !== 'string' || !cmd.itemId.trim()) return fail('INVALID_COMMAND', 'itemId required');
-        const item = S.items.get(cmd.itemId.trim());
-        if (!item || item.state !== 'CARRIED' || item.carriedBy !== pid) return fail('ITEM_NOT_CARRIED', 'you are not carrying that item');
-        const activeHold = S.holds.get(pid);
-        if (activeHold && activeHold.itemId === item.id) cancelHold(pid, 'item-dropped');
-        item.state = 'STAGED';
-        item.carriedBy = null;
-        item.nodeId = p.nodeId;
-        log('item-dropped', { playerId: pid, itemId: item.id, nodeId: p.nodeId });
-        return ok({ itemId: item.id, nodeId: p.nodeId });
+        const r = kit.dropItem(pid, cmd);
+        if (r.err) return r.err;
+        log('item-dropped', { playerId: pid, itemId: r.item.id, nodeId: p.nodeId });
+        return ok({ itemId: r.item.id, nodeId: p.nodeId });
       }
       case 'signBargain':
       case 'refuseBargain': {
@@ -2045,24 +1852,9 @@ function createDemonHaunt(options = {}) {
       }
       case 'holdAck': {
         const d = needUp(); if (d) return d;
-        const ch = S.holds.get(pid);
-        if (!ch) return fail('NO_ACTIVE_HOLD', 'no active hold to acknowledge');
-        if (cmd.channelId !== undefined && cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'heartbeat belongs to another hold');
-        if (ch.stopGeneration !== S.stopGeneration) {
-          cancelHold(pid, 'stop-generation');
-          return fail('STALE_GENERATION', 'hold belongs to an older stop generation');
-        }
-        ch.holdAcknowledgedAt = S.vt;
-        ch.leaseExpiresAt = Math.max(ch.leaseExpiresAt, S.vt + HOLD_LEASE_MS);
-        return ok({ acked: true, channelId: ch.id, kind: ch.kind, leaseExpiresAt: ch.leaseExpiresAt });
+        return kit.holdAck(pid, cmd);
       }
-      case 'cancel': {
-        const ch = S.holds.get(pid);
-        if (!ch) return ok({ cancelled: false, alreadyStopped: S.stopped });
-        if (cmd.channelId !== undefined && cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'cancel belongs to another hold');
-        cancelHold(pid, 'cancel');
-        return ok({ cancelled: true, channelId: ch.id, kind: ch.kind });
-      }
+      case 'cancel': return kit.cancelCommand(pid, cmd);
       case 'sidestep': {
         const d = needUp(); if (d) return d;
         return runSidestep(pid);
@@ -2132,41 +1924,14 @@ function createDemonHaunt(options = {}) {
     }
   }
 
-  function dispatch(pid, cmd, real) {
-    if (Number.isFinite(real)) advanceTo(real);
-    const bad = envelope(pid, cmd);
-    if (bad) return bad;
-    const key = JSON.stringify([pid, cmd.commandId]); // tuple key: ('p2:x','A') can never collide with ('p2','x:A')
-    if (S.seen.has(key)) return Object.assign({}, clone(S.seen.get(key)), { replayed: true });
-    const result = runCommand(pid, cmd);
-    S.seen.set(key, clone(result));
-    if (S.seen.size > MAX_SEEN) S.seen.delete(S.seen.keys().next().value);
-    if (!S.hostPaused) validateChannels();
-    if (!S.stopped && !S.hostPaused) checkProgress();
-    return result;
-  }
-
   // ------------------------------------------------------------ roster / connection / seat expiry
-  function addPlayer(input) {
-    if (S.camp) return fail('HAUNT_STARTED', 'the haunt has begun');
-    if (S.players.size >= MAX_PLAYERS) return fail('FULL', 'party is full');
-    const id = String((input && input.id) || '').trim();
-    if (!id) return fail('INVALID_PLAYER', 'player id required');
-    if (S.players.has(id)) return fail('DUPLICATE_PLAYER', `player ${id} already joined`);
-    const name = typeof (input && input.name) === 'string' && input.name.trim() ? input.name.trim() : id;
-    S.players.set(id, {
-      id,
-      name,
+  // The Demon's seat shape and join side effects (the kit validates the join and assigns the host).
+  function newSeat() {
+    return {
       nodeId: 'hall',
       hp: PLAYER_HP,
       sanity: PLAYER_SANITY,
-      downed: false,
       downedBy: null,
-      connected: true,
-      goneMs: 0,
-      trackingState: 'tracking',
-      trackingLostAtVt: null,
-      trackingImmune: false,
       coins: 0,
       professionId: null,
       items: [],
@@ -2174,71 +1939,33 @@ function createDemonHaunt(options = {}) {
       tattooPool: 0,
       shieldUntil: 0,
       shieldReadyAt: 0,
-    });
-    if (!S.host) S.host = id;
+    };
+  }
+
+  function afterJoin(id) {
     const lobbyMax = soloHard() ? BOSS_HP_SOLO : BOSS_HP_PARTY;
     S.boss.maxHp = lobbyMax;
     S.boss.hp = lobbyMax;
     syncBrainPlayers();
-    return ok({ playerId: id, nodeId: 'hall', soloHard: soloHard() });
+    return { playerId: id, nodeId: 'hall', soloHard: soloHard() };
   }
 
-  function setConnected(pid, connected, real) {
-    if (Number.isFinite(real)) advanceTo(real);
-    const p = player(pid);
-    if (!p) return fail('UNKNOWN_PLAYER', `unknown player ${pid}`);
-    p.connected = !!connected;
-    reconcileGrace();
-    // A host drop FREEZES play: a telegraphed attack aimed at the host survives the pause and resolves on resume, exactly as in
-    // an uninterrupted run. Any other disconnect still cancels attacks aimed at the leaving player.
-    const hostDrop = !p.connected && pid === S.host && S.pauseOnHostDisconnect && Boolean(S.camp) &&
-      !TERMINAL.includes(S.camp.phase) && !S.stopped && !S.hostPaused;
-    if (!p.connected) {
-      abandonRetainedRitual(pid, 'disconnected');
-      // A revive whose target drops is void immediately, host pause or not (a frozen clock must not keep a ghost revive alive).
-      for (const r of S.revives.filter((x) => x.targetId === pid)) log('revive-cancelled', { reviverId: r.reviverId, targetId: pid, reason: 'target-disconnected' });
-      S.revives = S.revives.filter((r) => r.targetId !== pid);
-      // Same for a telegraphed attack aimed at them: dropped AT the disconnect, not at whichever step next notices.
-      if (!hostDrop) for (const a of S.attacks.slice()) if (a.targetId === pid) dropAttack(a, 'target-down');
-    }
-    if (p.connected) {
-      p.goneMs = 0;
-      p.trackingState = 'tracking';
-      p.trackingLostAtVt = null;
-      p.trackingImmune = false;
-      S.cur.unignorePlayer(pid);
-      if (pid === S.host && S.hostPaused) {
-        S.hostPaused = false;
-        log('host-resumed', { playerId: pid });
-      }
-    } else if (pid === S.host && S.pauseOnHostDisconnect && S.camp && !TERMINAL.includes(S.camp.phase) && !S.stopped && !S.hostPaused) {
-      S.hostPaused = true; // host-drop pause freezes play clock, timers, hold leases and breathers
-      log('host-paused', { playerId: pid });
-    } else {
-      cancelPlayerChannels(pid, 'disconnected');
-      if (!S.hostPaused) validateChannels();
-    }
-    syncBrainPlayers();
-    reconcileRitual();
-    log(p.connected ? 'reconnected' : 'disconnected', { playerId: pid });
-    // Both directions re-evaluate: a returning seat changes the living-seat count (majority) just like a leaving one.
-    if (p.connected) tryOffer();
-    if (!S.hostPaused && !S.stopped && S.players.size > 0) checkLose();
-    return ok({ playerId: pid, connected: p.connected });
+  // A seat dropped its connection (the kit already flipped `connected`): void what depended on it.
+  function onSeatDisconnect(p, hostDrop) {
+    const pid = p.id;
+    abandonRetainedRitual(pid, 'disconnected');
+    // A revive whose target drops is void immediately, host pause or not (a frozen clock must not keep a ghost revive alive).
+    for (const r of S.revives.filter((x) => x.targetId === pid)) log('revive-cancelled', { reviverId: r.reviverId, targetId: pid, reason: 'target-disconnected' });
+    S.revives = S.revives.filter((r) => r.targetId !== pid);
+    // Same for a telegraphed attack aimed at them: dropped AT the disconnect, not at whichever step next notices.
+    // A host drop FREEZES play instead: an attack aimed at the host survives the pause and resolves on resume.
+    if (!hostDrop) for (const a of S.attacks.slice()) if (a.targetId === pid) dropAttack(a, 'target-down');
   }
 
-  // Remove ONE disconnected seat (no host promotion, no judgement): the shared per-seat part of expiry.
-  function removeSeat(pid) {
-    const p = player(pid);
-    if (!p || p.connected) return false;
-    // Carried items return to the floor so the party cannot soft-lock.
-    for (const item of S.items.values()) {
-      if (item.state === 'CARRIED' && item.carriedBy === pid) {
-        item.state = 'STAGED';
-        item.carriedBy = null;
-        item.nodeId = p.nodeId;
-      }
-    }
+  // Demon cleanup for ONE expiring (disconnected) seat; the kit deletes the seat, promotes the host once and judges once.
+  function releaseSeat(p) {
+    const pid = p.id;
+    // (carried items already went back to the floor: the kit's inventory helper does that on expiry)
     cancelHold(pid, 'seat-expired');
     abandonRetainedRitual(pid, 'seat-expired');
     S.revives = S.revives.filter((r) => r.reviverId !== pid && r.targetId !== pid);
@@ -2253,61 +1980,6 @@ function createDemonHaunt(options = {}) {
       }
     }
     if (S.reaper.markedId === pid) S.reaper.markedId = null;
-    S.players.delete(pid);
-    return true;
-  }
-
-  // Expire every due seat TOGETHER: remove them all, promote the host once, judge once against the FINAL roster. The result
-  // never depends on the order the ids are given (a host and a signer dropping at the same instant is one roster change).
-  function expireSeats(playerIds, real) {
-    if (Number.isFinite(real)) advanceTo(real);
-    const ids = Array.from(new Set(Array.isArray(playerIds) ? playerIds.map(String) : []));
-    const hostBefore = S.host;
-    const removed = ids.filter((pid) => removeSeat(pid));
-    if (!removed.length) return { ok: false, expired: false };
-    syncBrainPlayers();
-    reconcileGrace();
-    reconcileRitual();
-
-    let promotedHost = null;
-    let previousHost = null;
-    let hostResumed = false;
-    if (hostBefore !== null && removed.includes(hostBefore) && S.host === hostBefore) {
-      const pid = hostBefore;
-      previousHost = pid;
-      const nextConnected = playersSorted().find((x) => x.connected) || null;
-      const nextAny = nextConnected || playersSorted()[0] || null;
-      S.host = nextAny ? nextAny.id : null;
-      if (S.host) {
-        if (S.camp && S.camp.partyAtStart.includes(S.host)) S.camp.hostActorId = S.host;
-        if (S.preStopCamp && S.preStopCamp.partyAtStart.includes(S.host)) S.preStopCamp.hostActorId = S.host;
-        promotedHost = S.host;
-        if (nextConnected) {
-          if (S.hostPaused) {
-            S.hostPaused = false;
-            hostResumed = true;
-          }
-        } else if (S.pauseOnHostDisconnect && S.camp && !TERMINAL.includes(S.camp.phase) && !S.stopped) {
-          const wasPaused = S.hostPaused;
-          S.hostPaused = true;
-          if (!wasPaused) cancelChannels('host-disconnected');
-        }
-        log('host-promoted', { previousHost: pid, newHost: S.host, reason: 'host-seat-expired' });
-      } else {
-        if (S.hostPaused) {
-          S.hostPaused = false;
-          hostResumed = true;
-        }
-        cancelChannels('host-expired');
-        log('host-expired', { previousHost: pid });
-      }
-    }
-    if (!S.hostPaused) validateChannels();
-    reconcileRitual(); // a promoted host may have just lifted the pause
-    if (!S.stopped && S.players.size > 0) checkLose();
-    const out = { ok: true, expired: true, promotedHost, hostResumed };
-    if (previousHost !== null && promotedHost !== null) out.previousHost = previousHost;
-    return out;
   }
 
   const expireSeat = (pid, real) => expireSeats([pid], real);
@@ -2392,7 +2064,7 @@ function createDemonHaunt(options = {}) {
       species: 'demon-lord',
       nodeId: bState.nodeId,
       state: bState.state,
-      frozen: S.stopped || S.hostPaused || !isPlay(S) || suppressed || !demonActivePhase(),
+      frozen: S.stopped || S.hostPaused || !isPlay() || suppressed || !demonActivePhase(),
       lastKnown: bState.lastKnown ? { nodeId: bState.lastKnown.nodeId, realOrFake: bState.lastKnown.realOrFake } : null,
     };
 
@@ -2457,7 +2129,7 @@ function createDemonHaunt(options = {}) {
         state: ph,
         complete: TERMINAL.includes(ph) && ph !== 'STOPPED',
       },
-      stop: { stopped: S.stopped, generation: S.stopGeneration, stoppedAt: S.stoppedAt, stoppedBy: S.stoppedBy },
+      stop: kit.stopView(),
       you: me ? {
         id: me.id,
         name: me.name,
@@ -2483,16 +2155,7 @@ function createDemonHaunt(options = {}) {
           offer: offer ? { offerId: offer.id, round: offer.round, textId: offer.textId, text: offer.text } : null,
           signed: isSigned(me.id),
         },
-        hold: myHold ? {
-          id: myHold.id,
-          kind: myHold.kind,
-          itemId: myHold.itemId,
-          nodeId: myHold.nodeId,
-          startedAt: myHold.startedAt,
-          completeAt: myHold.completeAt,
-          leaseExpiresAt: myHold.leaseExpiresAt,
-          remainingMs: Math.max(0, myHold.completeAt - S.vt),
-        } : null,
+        hold: myHold ? kit.holdView(myHold) : null,
       } : null,
       players,
       items,
@@ -2515,17 +2178,7 @@ function createDemonHaunt(options = {}) {
         breather: ph.startsWith('BREATHER') ? { remainingMs: Math.max(0, BREATHER_MS - S.breatherElapsed) } : null,
         shop: { open: ph === 'BREATHER_1' || ph === 'BREATHER_2', catalog: clone(SHOP_CATALOG) },
         professions: clone(HAUNT_PROFESSIONS),
-        holds: Array.from(S.holds.values()).map((h) => ({
-          id: h.id,
-          kind: h.kind,
-          playerId: h.playerId,
-          itemId: h.itemId,
-          nodeId: h.nodeId,
-          startedAt: h.startedAt,
-          completeAt: h.completeAt,
-          leaseExpiresAt: h.leaseExpiresAt,
-          remainingMs: Math.max(0, h.completeAt - S.vt),
-        })),
+        holds: Array.from(S.holds.values()).map((c) => kit.holdView(c, true)),
         attacks: S.attacks.map((a) => ({
           id: a.id,
           kind: a.kind,
@@ -2554,30 +2207,16 @@ function createDemonHaunt(options = {}) {
   // fairy's carries its secret). The host persists them but never serves them to a client; only getSnapshot / getRecentLog
   // are public, and those are covered by the privacy tests.
   function checkpoint() {
-    return clone({
-      v: 1,
-      scenarioId: SCENARIO_ID,
-      opts: S.opts,
-      real: S.real,
-      lastReal: S.lastReal,
-      vt: S.vt,
-      host: S.host,
-      players: playersSorted(),
+    return clone(Object.assign({ v: 1, scenarioId: SCENARIO_ID, opts: S.opts }, kit.checkpointCore(), {
       items: itemsSorted(),
       found: S.found,
-      camp: S.camp,
-      preStopCamp: S.preStopCamp,
       imps: S.imps,
       houndWaves: S.houndWaves,
       boss: S.boss,
       bargain: S.bargain,
-      privateLog: S.privateLog,
       reaper: S.reaper,
       ritual: S.ritual,
-      holds: Array.from(S.holds.values()),
-      holdN: S.holdN,
       revives: S.revives,
-      breatherElapsed: S.breatherElapsed,
       demonHitWindow: S.demonHitWindow,
       attacks: S.attacks,
       atkN: S.atkN,
@@ -2586,29 +2225,17 @@ function createDemonHaunt(options = {}) {
       nextTauntAt: S.nextTauntAt,
       strikeAt: S.strikeAt,
       itemN: S.itemN,
-      stopped: S.stopped,
-      stopGeneration: S.stopGeneration,
-      stoppedAt: S.stoppedAt,
-      stoppedBy: S.stoppedBy,
-      hostPaused: S.hostPaused,
-      pauseOnHostDisconnect: S.pauseOnHostDisconnect,
-      trackingImmunityDelayMs: S.trackingImmunityDelayMs,
-      seen: Array.from(S.seen.entries()),
-      log: S.log,
       brain: S.cur.toJSON(),
       savedBrain: S.savedBrain,
-    });
+    }));
   }
 
-  function restore(cp) {
+  // `realNow` (optional) REBASES the real clock: the downtime is not simulated and every virtual deadline is kept.
+  function restore(cp, realNow) {
     const c = clone(typeof cp === 'string' ? JSON.parse(cp) : cp);
     const fresh = build(c.opts);
     S = fresh;
-    S.real = c.real;
-    S.lastReal = c.lastReal;
-    S.vt = c.vt;
-    S.host = c.host;
-    S.players = new Map(c.players.map((p) => [p.id, Object.assign({
+    kit.restoreCore(c, () => ({
       coins: 0,
       professionId: null,
       items: [],
@@ -2616,26 +2243,16 @@ function createDemonHaunt(options = {}) {
       tattooPool: 0,
       shieldUntil: 0,
       shieldReadyAt: 0,
-    }, p, {
-      trackingState: p.trackingState || 'tracking',
-      trackingLostAtVt: p.trackingLostAtVt ?? null,
-      trackingImmune: Boolean(p.trackingImmune),
-    })]));
+    }), realNow);
     S.items = new Map(c.items.map((it) => [it.id, Object.assign({ reusable: false }, it)]));
     S.found = c.found || [];
-    S.camp = c.camp ? CAMP.restoreCampaign(c.camp) : null;
-    S.preStopCamp = c.preStopCamp ? CAMP.restoreCampaign(c.preStopCamp) : null;
     S.imps = c.imps || [];
     S.houndWaves = c.houndWaves || null;
     S.boss = Object.assign({}, S.boss, c.boss || {});
     S.bargain = Object.assign({ offers: [], offerN: 0, offerDue: null, history: [], contracts: [], graceUntil: null, rearmRound: null }, c.bargain || {});
-    S.privateLog = c.privateLog || [];
     S.reaper = Object.assign({ markedId: null, tags: 0, marks: 0 }, c.reaper || {});
     S.ritual = c.ritual || null;
-    S.holds = new Map((c.holds || []).map((h) => [h.playerId, h]));
-    S.holdN = c.holdN || 0;
     S.revives = c.revives || [];
-    S.breatherElapsed = c.breatherElapsed || 0;
     S.demonHitWindow = c.demonHitWindow || [];
     S.attacks = c.attacks || [];
     S.atkN = c.atkN || 0;
@@ -2644,17 +2261,6 @@ function createDemonHaunt(options = {}) {
     S.nextTauntAt = c.nextTauntAt || 0;
     S.strikeAt = c.strikeAt || {};
     S.itemN = c.itemN || 0;
-    S.stopped = Boolean(c.stopped);
-    S.stopGeneration = c.stopGeneration || 0;
-    S.stoppedAt = c.stoppedAt ?? null;
-    S.stoppedBy = c.stoppedBy ?? null;
-    S.hostPaused = Boolean(c.hostPaused);
-    S.pauseOnHostDisconnect = c.pauseOnHostDisconnect !== false;
-    if (Number.isFinite(c.trackingImmunityDelayMs) && c.trackingImmunityDelayMs >= 0) {
-      S.trackingImmunityDelayMs = Math.floor(c.trackingImmunityDelayMs);
-    }
-    S.seen = new Map(c.seen || []);
-    S.log = c.log || [];
     S.savedBrain = c.savedBrain || null;
     S.cur = brainLib.restoreBrain(c.brain, { graph: S.graph, positions: S.positions });
     return api;
@@ -2672,16 +2278,13 @@ function createDemonHaunt(options = {}) {
     advanceTo,
     getSnapshot,
     getDirectorSnapshot: () => getSnapshot(null, { director: true }),
-    getPrivateLog: () => clone(S.privateLog),
+    getPrivateLog: kit.getPrivateLog,
     checkpoint,
-    restore: (cp) => restore(cp),
+    restore: (cp, realNow) => restore(cp, realNow),
     reset: (opts) => { S = build(Object.assign({}, S.opts, opts || {})); return api; },
     getPhase: phase,
-    getLog: () => clone(S.log),
-    getRecentLog: (n = 12) => {
-      const count = Math.max(0, Math.floor(Number(n) || 0));
-      return count === 0 ? [] : clone(S.log.slice(-count));
-    },
+    getLog: kit.getLog,
+    getRecentLog: kit.getRecentLog,
     getNow: () => S.vt,
     getHost: () => S.host,
     getStopGeneration: () => S.stopGeneration,
