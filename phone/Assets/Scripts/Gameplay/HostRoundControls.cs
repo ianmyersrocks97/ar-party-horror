@@ -7,6 +7,29 @@ namespace ARPartyHorror.Haunt
 {
     public enum HostRoundAction { None, Begin, StartRound }
 
+    /// <summary>A touch belongs to the lobby or preparation round shown at pointer-down.</summary>
+    public sealed class HostRoundPress
+    {
+        private int owner;
+        private MinotaurView scope;
+
+        public void Begin(int pointer, MinotaurView view, bool enabled)
+        {
+            owner = pointer;
+            scope = enabled ? view : null;
+        }
+
+        public void Cancel() => scope = null;
+
+        public bool Release(int pointer, MinotaurView current)
+        {
+            if (pointer != owner) return false;
+            bool matches = HostRoundControlLogic.SamePhaseScope(scope, current);
+            Cancel();
+            return matches;
+        }
+    }
+
     /// <summary>Authorization and command response policy shared by the HUD and EditMode tests.</summary>
     public static class HostRoundControlLogic
     {
@@ -106,6 +129,7 @@ namespace ARPartyHorror.Haunt
         private Button beginButton;
         private Button startButton;
         private Text feedbackText;
+        private readonly HostRoundPress press = new HostRoundPress();
 
         private MinotaurView commandScope;
         private string commandId;
@@ -115,6 +139,7 @@ namespace ARPartyHorror.Haunt
 
         public void Bind(MinotaurClient client, RoomLocationTracker tracker)
         {
+            press.Cancel();
             this.tracker = tracker;
             if (this.client != client)
             {
@@ -193,7 +218,8 @@ namespace ARPartyHorror.Haunt
         private bool LocalizationLost()
         {
             return tracker != null && tracker.IsActive &&
-                (tracker.GameLocation == null || !tracker.GameLocation.IsRoomLocationValid);
+                (tracker.GameLocation == null || !tracker.GameLocation.IsRoomLocationValid ||
+                 !RoomLocationPoseSource.MatchesFrame(tracker, client));
         }
 
         private void ClearCommand()
@@ -236,6 +262,7 @@ namespace ARPartyHorror.Haunt
 
             bool localizing = LocalizationLost();
             active.interactable = HostRoundControlLogic.CanSubmit(action, action, localizing, commandId != null, now, retryAt);
+            if (!active.interactable) press.Cancel();
             string status = localizing ? "Waiting for room alignment…" :
                 commandId != null ? "Waiting for the host server…" : feedback;
             bool showStatus = !string.IsNullOrEmpty(status);
@@ -276,6 +303,7 @@ namespace ARPartyHorror.Haunt
 
         private void SetHudActive(bool active)
         {
+            if (!active) press.Cancel();
             if (canvas == null) return;
             canvas.enabled = active;
             if (row.gameObject.activeSelf != active) row.gameObject.SetActive(active);
@@ -310,7 +338,17 @@ namespace ARPartyHorror.Haunt
             Text text = button.GetComponentInChildren<Text>();
             text.fontStyle = FontStyle.Bold;
             FitText(text, 44);
-            button.onClick.AddListener(() => OnTap(action));
+            var touch = button.gameObject.AddComponent<B4HoldButton>();
+            touch.PointerPressed += pointer =>
+            {
+                MinotaurView view = client != null ? client.View : null;
+                press.Begin(pointer, view, button.interactable && action == CurrentAction(view) && !LocalizationLost());
+            };
+            touch.PointerClicked += pointer =>
+            {
+                if (press.Release(pointer, client != null ? client.View : null)) OnTap(action);
+            };
+            touch.Submitted += () => { if (button.interactable) OnTap(action); };
             return button;
         }
 

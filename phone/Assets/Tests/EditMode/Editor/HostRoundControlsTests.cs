@@ -5,6 +5,34 @@ using UnityEngine;
 
 public sealed class HostRoundControlsTests
 {
+    [TestCase("LOBBY")]
+    [TestCase("PREP")]
+    public void APressCannotStartTheReplacementHauntOrFireTwice(string phase)
+    {
+        var touch = new HostRoundPress();
+        var original = Snapshot();
+        original.phase = phase;
+        original.scenarioId = "H7-03.guardian-wakes";
+        var replacement = Snapshot();
+        replacement.phase = phase;
+        replacement.scenarioId = "H8-03.high-water";
+        touch.Begin(4, original, true);
+        Assert.That(touch.Release(4, replacement), Is.False);
+        replacement.scenarioId = original.scenarioId;
+        replacement.hauntRevision++;
+        touch.Begin(4, original, true);
+        Assert.That(touch.Release(4, replacement), Is.False);
+        touch.Begin(4, original, true);
+        Assert.That(touch.Release(9, original), Is.False);
+        Assert.That(touch.Release(4, original), Is.True);
+        Assert.That(touch.Release(4, original), Is.False);
+        touch.Begin(4, original, false);
+        Assert.That(touch.Release(4, original), Is.False);
+        touch.Begin(4, original, true);
+        touch.Cancel();
+        Assert.That(touch.Release(4, original), Is.False);
+    }
+
     [TestCase("minotaur")]
     [TestCase("H6-01.dracula")]
     [TestCase("H3-01.the-queen")]
