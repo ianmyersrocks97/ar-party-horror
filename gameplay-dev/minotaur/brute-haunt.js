@@ -1372,7 +1372,7 @@ function createBruteHaunt(options = {}) {
         trackingState: me.trackingState,
         trackingImmune: me.trackingImmune,
         inventory: inventoryOf(me.id),
-        itemsHere: itemsSorted().filter((it) => it.state === 'STAGED' && it.nodeId === me.nodeId).map((it) => it.id),
+        nearbyItems: itemsSorted().filter((it) => it.state === 'STAGED' && it.nodeId === me.nodeId).map((it) => it.id),
         strikeTargets,
         strikeReadyInMs: Math.max(0, (S.strikeAt.has(me.id) ? S.strikeAt.get(me.id) : -Infinity) + STRIKE_COOLDOWN_MS - S.vt),
         hold: myHold ? kit.holdView(myHold) : null,

@@ -177,7 +177,7 @@ test('begin places N uniquely identified spent throwables at hall (N = party siz
   m.begin();
   const floor = m.pub().floorItems;
   assert.deepEqual(floor, [{ nodeId: 'hall', typeId: 'SPENT_THROWABLE', count: 3 }]);
-  assert.deepEqual(m.me('p1').itemsHere, ['throwable-1', 'throwable-2', 'throwable-3']);
+  assert.deepEqual(m.me('p1').nearbyItems, ['throwable-1', 'throwable-2', 'throwable-3']);
 });
 
 test('start: host only, PREP only, every reserved seat connected; PREP has no find quota', () => {
