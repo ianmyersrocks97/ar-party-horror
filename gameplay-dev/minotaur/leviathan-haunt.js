@@ -398,5 +398,3 @@ function createLeviathanHaunt(options = {}) {
 
 module.exports = { createLeviathanHaunt, createHaunt: createLeviathanHaunt, SCENARIO_ID,
   DEFINITION_ID, MIN_PLAYERS, MAX_PLAYERS, ANCHORS, SEAL_MS, CLEAR_MS };
-
-
