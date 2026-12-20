@@ -347,6 +347,10 @@ namespace ARPartyHorror.Haunt
             return actions;
         }
 
+        public static HudBand StatusBand(GuardianWakesView v, float safeTop, bool safetyOverlay) =>
+            HauntArHudBands.ResolveWave13Banner(safeTop, v.phase == "BREATHER_1" || v.phase == "BREATHER_2",
+                safetyOverlay || v.stopped || v.hostPaused);
+
         public static string Status(GuardianWakesView v, int elapsedMs)
         {
             if (v.stopped) return "All-stop active";
@@ -435,6 +439,7 @@ namespace ARPartyHorror.Haunt
         public GuardianAction Action { get; private set; }
         public string ChannelId { get; private set; }
         public bool Released { get; private set; }
+        public bool AwaitingPauseSnapshot { get; private set; }
         private string anchor;
         private string phase;
         private int generation;
@@ -462,14 +467,34 @@ namespace ARPartyHorror.Haunt
             Action = null;
             ChannelId = null;
             Released = false;
+            AwaitingPauseSnapshot = false;
             pausedAt = null;
             nextAckAt = 0f;
             nextFinishAt = 0f;
         }
 
+        public void Rejected(string code, bool begin)
+        {
+            if (begin)
+            {
+                if (ChannelId == null) Clear();
+                return;
+            }
+            if (code == "HOST_PAUSED" && ChannelId != null)
+            {
+                // The error frame can arrive before the paused snapshot. Do not spend a release or
+                // extrapolate the old clock. On a short thaw, retry without the rejected send's cooldown.
+                AwaitingPauseSnapshot = true;
+                nextAckAt = nextFinishAt = 0f;
+            }
+            else if (code == "NO_ACTIVE_HOLD" || code == "STALE_CHANNEL" || code == "LEASE_EXPIRED")
+                Clear();
+        }
+
         public bool Observe(GuardianWakesView view)
         {
             if (Action == null) return false;
+            AwaitingPauseSnapshot = false;
             if (view == null || !view.active || view.stopped || view.generation != generation ||
                 view.phase != phase || view.nodeId != anchor || view.downed || !view.connected ||
                 view.tracking != "tracking")
@@ -492,7 +517,7 @@ namespace ARPartyHorror.Haunt
         public GuardianAction Step(GuardianWakesView view, int elapsedMs, float now, bool hostPaused = false)
         {
             if (Action == null || view.stopped) return null;
-            if (hostPaused || view.hostPaused)
+            if (AwaitingPauseSnapshot || hostPaused || view.hostPaused)
             {
                 if (!pausedAt.HasValue) pausedAt = now;
                 return null;
@@ -620,6 +645,8 @@ namespace ARPartyHorror.Haunt
             banner.raycastTarget = false;
             status = B4Ui.MakeText(panel.transform, "Status", "", 25, font, TextAnchor.MiddleCenter, Color.white);
             status.raycastTarget = false;
+            status.supportRichText = false;
+            status.verticalOverflow = VerticalWrapMode.Truncate;
             status.resizeTextForBestFit = true;
             status.resizeTextMinSize = 14;
             status.resizeTextMaxSize = 25;
@@ -789,10 +816,9 @@ namespace ARPartyHorror.Haunt
         {
             if (current == null || string.IsNullOrEmpty(commandId)) return;
             bool begin = commandId == beginCommandId;
-            if (!begin && commandId != holdCommandId && commandId != ackCommandId && commandId != actionCommandId) return;
-            if (begin && holdInput.ChannelId == null) holdInput.Clear();
-            if (!begin && (code == "NO_ACTIVE_HOLD" || code == "STALE_CHANNEL" || code == "LEASE_EXPIRED"))
-                holdInput.Clear();
+            if (begin || commandId == holdCommandId || commandId == ackCommandId)
+                holdInput.Rejected(code, begin);
+            else if (commandId != actionCommandId) return;
             if (code == "HOLD_TOO_SHORT") return;
             string feedback = GuardianWakesLogic.Feedback(code);
             if (feedback != null) Cue(feedback);
@@ -808,12 +834,13 @@ namespace ARPartyHorror.Haunt
         private bool IsCurrent() => current != null && client != null && client.IsCurrentSession(sourceSnapshot) &&
             current.generation == client.StopGeneration;
 
-        private bool HostPaused => client.HostPaused || current.hostPaused;
+        private bool HostPaused => client.HostPaused || current.hostPaused || holdInput.AwaitingPauseSnapshot;
 
-        private bool HasRequiredLocalization() => !requireRoomLocalization || tracker == null || !tracker.IsActive ||
-            (tracker.GameLocation != null && tracker.GameLocation.IsRoomLocationValid);
+        private bool HasRequiredLocalization() => RoomLocationPoseSource.MatchesFrame(tracker, client) &&
+            (!requireRoomLocalization || tracker == null || !tracker.IsActive ||
+             (tracker.GameLocation != null && tracker.GameLocation.IsRoomLocationValid));
 
-        private bool CanInput() => visible && IsCurrent() && !client.ActionsPaused &&
+        private bool CanInput() => visible && IsCurrent() && !client.ActionsPaused && !holdInput.AwaitingPauseSnapshot &&
             GuardianWakesLogic.CanAct(current) && HasRequiredLocalization();
 
         private int Elapsed(float now) => current == null || HostPaused || current.stopped
@@ -1016,6 +1043,7 @@ namespace ARPartyHorror.Haunt
                 gazeHold = false;
                 holdInput.Begin(action, current, now);
                 beginCommandId = id;
+                ackCommandId = holdCommandId = null;
             }
             else
             {
@@ -1071,11 +1099,9 @@ namespace ARPartyHorror.Haunt
         private void Draw(float now, bool canInput)
         {
             canvas.enabled = visible;
-            bool safety = HauntArHudBands.IsSafetyOverlayShowing(client.Stopped, client.ActionsPausedForTracking, client.HostPaused);
-            HudBand band = HauntArHudBands.ResolveBanner(HauntArHudBands.NormalizedSafeTop(Screen.safeArea, Screen.height),
-                current.phase == "BREATHER_1" || current.phase == "BREATHER_2", current.phase == "LOBBY", safety);
-            if (current.phase == "LOBBY" && current.solo && !band.visible && !safety)
-                band = new HudBand(0.05f, 0.85f, 0.95f, 0.869f);
+            bool safety = HauntArHudBands.IsSafetyOverlayShowing(client.Stopped, client.ActionsPausedForTracking, HostPaused);
+            HudBand band = GuardianWakesLogic.StatusBand(current,
+                HauntArHudBands.NormalizedSafeTop(Screen.safeArea, Screen.height), safety);
             banner.gameObject.SetActive(band.visible);
             if (band.visible)
             {

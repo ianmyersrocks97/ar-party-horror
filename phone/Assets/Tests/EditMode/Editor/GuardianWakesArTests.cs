@@ -11,6 +11,21 @@ namespace ARPartyHorror.Tests
 {
     public sealed class GuardianWakesArTests
     {
+        [TestCase("LOBBY", true), TestCase("PREP", true)]
+        [TestCase("BREATHER_1", false), TestCase("BREATHER_2", false)]
+        public void NotchedGuardianBannerKeepsSetupGuidanceClearOfShopAndSafety(string phase, bool show)
+        {
+            var view = GuardianWakesLogic.Parse(Snapshot(phase, "hall"));
+            HudBand band = GuardianWakesLogic.StatusBand(view, 0.94f, false);
+            Assert.That(band.visible, Is.EqualTo(show));
+            if (show)
+            {
+                Assert.That(band.yMin, Is.EqualTo(HauntArHudBands.MidBannerBand.yMin));
+                Assert.That(GuardianWakesLogic.Status(view, 0), Is.Not.Empty);
+            }
+            Assert.That(GuardianWakesLogic.StatusBand(view, 0.94f, true).visible, Is.False);
+        }
+
         [Test]
         public void R1CutsFromHallAndSelectsTheExactWebWithNoItem()
         {
@@ -267,6 +282,85 @@ namespace ARPartyHorror.Tests
             view = GuardianWakesLogic.Parse(snap);
             Assert.That(input.Observe(view), Is.True);
             Assert.That(input.Step(view, 0, 70.1f), Is.Null);
+        }
+
+        [TestCase("holdAck", false), TestCase("holdAck", true)]
+        [TestCase("finishCutWeb", false), TestCase("finishCutWeb", true)]
+        [TestCase("finishWipe", false), TestCase("finishWipe", true)]
+        public void HostPauseRejectingAnInFlightCommandWaitsForThawAndRetriesOnlyTheObservedHold(
+            string rejectedVerb, bool lifted)
+        {
+            bool wipe = rejectedVerb == "finishWipe";
+            int duration = wipe ? 3000 : 2000;
+            JObject snap = wipe ? Fall() : Snapshot("R1", "hall");
+            var view = GuardianWakesLogic.Parse(snap);
+            var input = new GuardianHoldInput();
+            input.Begin(Action(view, wipe ? "beginWipe" : "beginCutWeb"), view, 0f);
+            snap["you"]["hold"] = Hold(wipe ? GuardianWakesLogic.WipeHold : GuardianWakesLogic.WebHold, view.nodeId, duration);
+            if (rejectedVerb != "holdAck")
+            {
+                snap["at"] = 1000 + duration;
+                snap["you"]["hold"]["leaseExpiresAt"] = 1000 + duration + 500;
+            }
+            view = GuardianWakesLogic.Parse(snap);
+            input.Observe(view);
+            var sent = input.Step(view, 0, 3f);
+            if (rejectedVerb != "holdAck")
+            {
+                input.Sent(sent.verb, 3f);
+                sent = input.Step(view, 0, 3.01f);
+            }
+            Assert.That(sent.verb, Is.EqualTo(rejectedVerb));
+            input.Sent(sent.verb, 3.01f);
+            input.Rejected("HOST_PAUSED", begin: false);
+            if (lifted) input.Release();
+
+            // Error arrives first. A pointer-up here cannot send a cancel against the stale view.
+            Assert.That(input.Step(view, 0, 3.02f), Is.Null);
+            snap["haunt"]["hostPaused"] = true;
+            view = GuardianWakesLogic.Parse(snap);
+            input.Observe(view);
+            Assert.That(input.Step(view, 0, 3.03f), Is.Null);
+            Assert.That(input.ChannelId, Is.EqualTo("own-channel"));
+
+            snap["haunt"]["hostPaused"] = false;
+            view = GuardianWakesLogic.Parse(snap);
+            input.Observe(view);
+            var retry = input.Step(view, 0, 3.1f);
+            Assert.That(retry.verb, Is.EqualTo(lifted ? "cancel" : "holdAck"));
+            Assert.That(Payload(retry)["channelId"].Value<string>(), Is.EqualTo("own-channel"));
+            input.Sent(retry.verb, 3.1f);
+            if (lifted || rejectedVerb == "holdAck")
+            {
+                Assert.That(input.Step(view, 10, 3.11f), Is.Null);
+                return;
+            }
+            var finish = input.Step(view, 10, 3.11f);
+            Assert.That(finish.verb, Is.EqualTo(rejectedVerb));
+            Assert.That(Payload(finish)["channelId"].Value<string>(), Is.EqualTo("own-channel"));
+        }
+
+        [Test]
+        public void RejectedBeginAndChangedChannelCannotResumeAnOldPress()
+        {
+            JObject snap = Fall();
+            var view = GuardianWakesLogic.Parse(snap);
+            var input = new GuardianHoldInput();
+            input.Begin(Action(view, "beginWipe"), view, 0f);
+            input.Rejected("HOST_PAUSED", begin: true);
+            Assert.That(input.Action, Is.Null);
+
+            input.Begin(Action(view, "beginWipe"), view, 1f);
+            snap["you"]["hold"] = Hold(GuardianWakesLogic.WipeHold, "mouth", 3000);
+            input.Observe(GuardianWakesLogic.Parse(snap));
+            input.Sent("holdAck", 1.1f);
+            input.Rejected("HOST_PAUSED", begin: false);
+            input.Release();
+            snap["you"]["hold"]["id"] = "replacement";
+            view = GuardianWakesLogic.Parse(snap);
+            Assert.That(input.Observe(view), Is.True);
+            Assert.That(input.Step(view, 0, 1.2f), Is.Null);
+            Assert.That(input.Action, Is.Null);
         }
 
         [TestCase(false)]
