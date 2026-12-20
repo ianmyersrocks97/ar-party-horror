@@ -501,6 +501,27 @@ test('broken boards: the brute inside at hall-fork swings at the nearest able he
   assert.equal(m.hpOf('p2'), 100);
 });
 
+test('a repair started during a committed hero swing protects the boarder at impact', () => {
+  const m = mk({ players: ['p1'] });
+  m.toWave2();
+  m.tweak((cp) => {
+    cp.barricade.hp = 0;
+    cp.brute.state = 'inside';
+    cp.brute.nodeId = 'hall-fork';
+    cp.brute.cycleAt = cp.vt + 6000;
+  });
+  m.place('p1', 'spine');
+  m.adv(4500);
+  assert.equal(m.pub().brute.windup.targetId, 'p1');
+  m.adv(500);
+  const board = m.cmd('p1', 'beginBoard');
+  assert.equal(board.ok, true);
+  m.adv(1000);
+  assert.equal(m.hpOf('p1'), 100);
+  assert.equal(m.me('p1').hold.id, board.channelId);
+  assert.equal(m.h.getLog().find((e) => e.type === 'attack-resolved' && e.kind === 'brute-hero').outcome, 'missed');
+});
+
 test('broken boards with nobody within one hop: the swing is skipped (no phantom hit)', () => {
   const m = mk({ players: ['p1'] });
   m.toWave2();
@@ -1197,7 +1218,7 @@ test('stop the saboteur with a throw, then win on the retry', () => {
   m.r3Calm();
   m.tweak((cp) => { m.mkShambler(cp, 1, 'hall-fork', { nextAttackAt: cp.vt + 1e9, nextMoveAt: cp.vt + 1e9 }); });
   m.place('p3', 'hall-fork');
-  assert.equal(code(m.cmd('p3', 'pickupItem', { itemId: 'throwable-1' })), 'WRONG_NODE'); // throwables wait at hall
+  assert.equal(code(m.cmd('p3', 'pickupItem', { itemId: 'throwable-1' })), 'ITEM_UNAVAILABLE'); // throwables wait at hall
   m.place('p3', 'hall');
   assert.equal(m.cmd('p3', 'pickupItem', { itemId: 'throwable-1' }).ok, true);
   m.place('p3', 'hall-fork');
@@ -1603,6 +1624,22 @@ function wipeWorld(players = ['p0', 'p1', 'p2']) { // p0 hosts, p1 is the Strike
   return m;
 }
 
+test('replaying the +1000 heartbeat at +2000 cannot keep the wipe alive through +3000', () => {
+  const m = wipeWorld();
+  const { channelId } = m.cmd('p2', 'beginWipe');
+  const ack = { channelId, commandId: 'wipe-ack' };
+  m.adv(1000);
+  const first = m.cmd('p2', 'holdAck', ack);
+  assert.equal(first.ok, true);
+  m.h.restore(m.h.checkpoint());
+  m.adv(1000);
+  assert.deepEqual(m.cmd('p2', 'holdAck', ack), { ...first, replayed: true });
+  m.adv(1000);
+  assert.equal(code(m.cmd('p2', 'finishWipe', { channelId })), 'NO_ACTIVE_HOLD');
+  assert.equal(failedFalls(m), 1);
+  assert.equal(m.h.getPhase(), 'R3');
+});
+
 test('lease: only holdAck renews it; other accepted commands do not; 1499 ms survives, 1500 ms lapses', () => {
   const m = wipeWorld();
   const w = m.cmd('p2', 'beginWipe');
@@ -1741,6 +1778,29 @@ test('while stopped nothing advances; on resume tells come back at their FULL le
   assert.equal(m.cmd('p2', 'beginWipe').ok, before > 3000);
 });
 
+test('three host-targeted tells survive either ordering of ALL-STOP and host drop', () => {
+  for (const stopFirst of [true, false]) {
+    const m = mk();
+    m.start();
+    m.adv(6500);
+    const before = m.pub().attacks;
+    assert.equal(before.length, 3);
+    assert.ok(before.every((a) => a.targetId === 'p1' && a.hitInMs === 500));
+    if (stopFirst) assert.equal(m.cmd('p2', 'allStop').ok, true);
+    m.h.setConnected('p1', false);
+    if (!stopFirst) assert.equal(m.cmd('p2', 'allStop').ok, true);
+    m.h.setConnected('p1', true);
+    assert.equal(m.cmd('p1', 'resume').ok, true);
+    const after = m.pub().attacks;
+    assert.deepEqual(after.map((a) => a.id), before.map((a) => a.id));
+    assert.ok(after.every((a) => a.targetId === 'p1' && a.hitInMs === 1000));
+    m.adv(999);
+    assert.equal(m.hpOf('p1'), 100);
+    m.adv(1);
+    assert.equal(m.hpOf('p1'), 70);
+  }
+});
+
 test('host drop freezes the whole match: no spawns, moves, falls or verdicts; commands are HOST_PAUSED; a wipe hold survives and the host return thaws it', () => {
   const m = mk({ players: ['p0', 'p1', 'p2'] });
   m.r3Calm();
@@ -1814,6 +1874,62 @@ test('a broken Striker or wiper during the host pause settles once on reconnect 
     m.adv(12000);
     assert.equal(failedFalls(m), 1);
   }
+});
+
+test('ALL-STOP during host freeze preserves a prior wipe interruption through restore', () => {
+  for (const interrupted of [false, true]) {
+    const m = wipeWorld();
+    for (let i = 0; i < 2; i += 1) {
+      m.adv(12000);
+      m.knockDown('p1');
+    }
+    assert.equal(failedFalls(m), 2);
+    assert.equal(m.cmd('p2', 'beginWipe').ok, true);
+    m.h.setConnected('p0', false);
+    if (interrupted) {
+      m.h.setConnected('p1', false);
+      m.h.setConnected('p1', true);
+    }
+    assert.equal(m.cmd('p2', 'allStop').ok, true);
+    m.h.restore(m.h.checkpoint());
+    m.h.setConnected('p0', true);
+    assert.equal(failedFalls(m), 2);
+    assert.equal(m.cmd('p0', 'resume').ok, true);
+    assert.equal(failedFalls(m), interrupted ? 3 : 2);
+    assert.equal(m.h.getPhase(), interrupted ? 'FAILED' : 'R3');
+    assert.equal(m.pub().brute.outcome, interrupted ? 'BRUTE_RECOVERED_X3' : null);
+    assert.equal(m.me('p2').hold, null);
+    if (interrupted) {
+      m.adv(12000);
+      assert.equal(logTypes(m).filter((type) => type === 'brute-recovered').length, 3);
+    }
+  }
+});
+
+test('a third wipe cancelled at the grace boundary fails even when expireSeats is delayed', () => {
+  const m = mk({ players: ['p0', 'p1', 'p2', 'p3'] });
+  m.r3Calm();
+  m.h.setConnected('p3', false, m.now());
+  for (let i = 0; i < 2; i += 1) {
+    m.knockDown('p1');
+    m.adv(12000);
+    m.calm();
+  }
+  assert.equal(failedFalls(m), 2);
+  m.adv(29999);
+  m.knockDown('p1');
+  m.place('p2', 'mouth');
+  const { channelId } = m.cmd('p2', 'beginWipe');
+  assert.ok(channelId);
+  m.adv(1);
+  assert.equal(m.h.checkpoint().players.find((p) => p.id === 'p3').goneMs, 60000);
+  assert.equal(m.cmd('p2', 'cancel', { channelId }).cancelled, true);
+  assert.equal(m.h.getPhase(), 'FAILED');
+  assert.equal(m.pub().brute.outcome, 'BRUTE_RECOVERED_X3');
+  assert.equal(m.cmd('p1', 'strike', { targetId: 'brute' }).ok, false);
+  assert.equal(m.cmd('p2', 'finishWipe', { channelId }).ok, false);
+  assert.equal(logTypes(m).filter((type) => type === 'brute-fallen').length, 3);
+  assert.equal(logTypes(m).includes('brute-laid-to-rest'), false);
 });
 
 test('an empty roster freezes every R3 deadline, including the next Brute swing', () => {
@@ -2202,6 +2318,23 @@ test('privacy: identical unauthorized payloads and errors for different carried 
 });
 
 // ============================================================ 11. clock: determinism, floors, clamp, chunk equivalence
+test('a remote pickup probe is identical for staged, carried and unknown throwable ids', () => {
+  const replies = ['throwable-1', 'throwable-2'].map((picked) => {
+    const m = mk();
+    m.begin();
+    m.place('p1', 'corner-a');
+    assert.equal(m.cmd('p2', 'pickupItem', { itemId: picked }).ok, true);
+    const log = m.h.getLog().find((e) => e.type === 'item-picked-up');
+    assert.equal(log.itemId, undefined);
+    assert.equal(log.playerId, undefined);
+    const reply = m.cmd('p1', 'pickupItem', { itemId: 'throwable-1' });
+    assert.equal(code(reply), 'ITEM_UNAVAILABLE');
+    assert.deepEqual(m.cmd('p1', 'pickupItem', { itemId: 'throwable-99' }), reply);
+    return reply;
+  });
+  assert.deepEqual(replies[0], replies[1]);
+});
+
 test('determinism: two engines, same seed and nonce, same command script, identical snapshots and checkpoints', () => {
   const play = () => {
     const m = mk({ players: ['p0', 'p1', 'p2'], seed: 5, matchNonce: 77 });

@@ -128,6 +128,7 @@ function createBruteHaunt(options = {}) {
       playStep: advancePlayStep,
       runCommand,
       judge: judgeRun,
+      judgeUnsettled,
       checkProgress,
       validateChannels,
       cancelChannels: cancelChannelExtras,
@@ -376,6 +377,7 @@ function createBruteHaunt(options = {}) {
       p.sanity = REVIVE_SANITY;
       log('revived', { playerId: p.id, source: info.source });
     } else if (info.lost) {
+      recordFrozenWipeInterruption(p.id);
       p.pose = newPose(); // tracking gaps reset stillness
       log('tracking-lost', { playerId: p.id, state: info.state, immunityDelayMs: S.trackingImmunityDelayMs });
       if (S.trackingImmunityDelayMs === 0) activateDueTrackingImmunities();
@@ -403,6 +405,16 @@ function createBruteHaunt(options = {}) {
   function judgeRun(ph, roster) {
     if (roster.living === 0) { failRun(PARTY_WIPED_OUTCOME); return; }
     if (!soloHard() && roster.size < MULTI_MIN_HUMANS) { failRun(INSUFFICIENT_ROSTER_OUTCOME); return; }
+    judgeRecoveries(ph);
+  }
+
+  function judgeUnsettled(ph, roster) {
+    // Leave a higher-priority roster loss to the expiry batch.
+    if (roster.living === 0 || (!soloHard() && roster.size - roster.unsettled.length < MULTI_MIN_HUMANS)) return;
+    judgeRecoveries(ph);
+  }
+
+  function judgeRecoveries(ph) {
     if (ph === 'R3' && S.brute.failedFalls >= MAX_FAILED_FALLS) failRun(RECOVERED_X3_OUTCOME);
   }
 
@@ -533,7 +545,8 @@ function createBruteHaunt(options = {}) {
       } else outcome = 'missed';
     } else if (a.kind === 'brute-hero') {
       const target = player(a.targetId);
-      if (bruteUpright() && target && target.connected && !target.downed && target.nodeId === a.nodeId && hops(S.brute.nodeId, target.nodeId) <= 1) {
+      if (bruteUpright() && target && target.connected && !target.downed && holdOf(target.id)?.kind !== 'board' &&
+          target.nodeId === a.nodeId && hops(S.brute.nodeId, target.nodeId) <= 1) {
         damagePlayer(a.targetId, BRUTE_HIT_DAMAGE, 'brute-swing');
       } else outcome = 'missed';
     }
@@ -589,7 +602,7 @@ function createBruteHaunt(options = {}) {
       return;
     }
     // DESIGN DRAFT: a ten-second repair must fit even when the Brute swings every six seconds.
-    // Active boarders are excluded only from new Brute swings. A shambler can still interrupt the repair.
+    // Active boarders are protected from Brute swings. A shambler can still interrupt the repair.
     const target = ablePlayers().filter((p) => holdOf(p.id)?.kind !== 'board' && hops(b.nodeId, p.nodeId) <= 1)
       .sort((x, y) => hops(b.nodeId, x.nodeId) - hops(b.nodeId, y.nodeId) || ord(x.id, y.id))[0];
     if (target) beginAttack({ kind: 'brute-hero', sourceId: 'brute', targetId: target.id, nodeId: target.nodeId, damage: BRUTE_HIT_DAMAGE, tellMs: b.cycleAt - S.vt });
@@ -778,12 +791,16 @@ function createBruteHaunt(options = {}) {
 
   function onHoldEnded(ch, pid, reason) {
     if (ch.kind === 'wipe' && S.fall && S.fall.wipe && S.fall.wipe.holderId === pid) {
-      // A pause freezes the fall. If the kit removed this hold during the pause, validateChannels settles
-      // the missing claim once on thaw, even if the actor already reconnected or regained tracking.
-      if (S.hostPaused && !NO_COUNT_REASONS.has(reason)) return;
       S.fall.wipe = null;
-      if (!NO_COUNT_REASONS.has(reason)) recoverBrute('wipe-interrupted');
+      if (NO_COUNT_REASONS.has(reason)) return;
+      if (S.hostPaused) S.fall.wipeInterrupted = true;
+      else recoverBrute('wipe-interrupted');
     }
+  }
+
+  function recordFrozenWipeInterruption(pid) {
+    const f = S.fall;
+    if (S.hostPaused && f?.wipe && (pid === f.strikerId || pid === f.wipe.holderId)) f.wipeInterrupted = true;
   }
 
   function cancelChannels(reason) {
@@ -799,9 +816,9 @@ function createBruteHaunt(options = {}) {
   }
 
   function validateChannels({ interrupted = [] } = {}) {
-    if (S.hostPaused || !S.players.size) return;
+    if (S.hostPaused || S.stopped || !S.players.size) return;
     const claim = S.fall && S.fall.wipe;
-    if (claim && holdOf(claim.holderId)?.id !== claim.channelId) recoverBrute('wipe-interrupted');
+    if (S.fall?.wipeInterrupted || (claim && holdOf(claim.holderId)?.id !== claim.channelId)) recoverBrute('wipe-interrupted');
     for (const [pid, ch] of holdEntriesByPriority()) {
       const p = player(pid);
       const base = Boolean(p && p.connected && !p.downed && p.trackingState === 'tracking' && PLAY.includes(phase()) &&
@@ -1036,6 +1053,7 @@ function createBruteHaunt(options = {}) {
   }
 
   function completeWipe(pid, ch) {
+    if (!kit.rosterStatus().settled) return fail('ROSTER_UNSETTLED', 'wait for disconnected seats to be reconciled');
     if (wipeProblem(pid)) {
       cancelHold(pid, 'interrupted');
       return fail('HOLD_INTERRUPTED', 'wipe hold was interrupted');
@@ -1072,6 +1090,7 @@ function createBruteHaunt(options = {}) {
     if (tid === 'brute') {
       if (!S.brute.present) return fail('BRUTE_ABSENT', 'the brute is not here');
       if (phase() !== 'R3') return fail('BRUTE_INVULNERABLE', 'the brute cannot be hurt until the finale');
+      if (S.brute.failedFalls >= MAX_FAILED_FALLS) return fail('ROSTER_UNSETTLED', 'wait for disconnected seats to be reconciled');
       if (bruteFallen()) return fail('BRUTE_FALLEN', 'the brute is already down');
       if (hops(p.nodeId, S.brute.nodeId) > STRIKE_RANGE_HOPS) return fail('OUT_OF_RANGE', 'too far from the brute');
       S.strikeAt.set(pid, S.vt);
@@ -1153,8 +1172,7 @@ function createBruteHaunt(options = {}) {
       guard: () => isBusy(pid) ? fail('ALREADY_CHANNELLING', 'already performing a hold or revive') : null,
     });
     if (err) {
-      if (err.error.code === 'ITEM_NOT_STAGED') return fail('ITEM_UNAVAILABLE', 'that item is unavailable');
-      if (err.error.code === 'WRONG_NODE') return fail('WRONG_NODE', 'that item is not at your node');
+      if (['UNKNOWN_ITEM', 'ITEM_NOT_STAGED', 'WRONG_NODE'].includes(err.error.code)) return fail('ITEM_UNAVAILABLE', 'that item is unavailable');
       return err;
     }
     registerNoise(pid);
@@ -1292,6 +1310,7 @@ function createBruteHaunt(options = {}) {
   function onSeatDisconnect(p, hostDrop) {
     p.pose = newPose();
     if (hostDrop) return;
+    recordFrozenWipeInterruption(p.id);
     for (const r of S.revives.filter((x) => x.targetId === p.id)) log('revive-cancelled', { reviverId: r.reviverId, targetId: p.id, reason: 'target-disconnected' });
     S.revives = S.revives.filter((r) => r.targetId !== p.id);
     for (const a of S.attacks.slice()) if (a.targetId === p.id) dropAttack(a, 'target-down');
@@ -1300,6 +1319,7 @@ function createBruteHaunt(options = {}) {
   // Cleanup for ONE expiring seat. Never judges: the kit judges ONCE after the whole batch.
   function releaseSeat(p) {
     const pid = p.id;
+    recordFrozenWipeInterruption(pid);
     cancelHold(pid, 'seat-expired');
     S.revives = S.revives.filter((r) => r.reviverId !== pid && r.targetId !== pid);
     for (const a of S.attacks.slice()) if (a.targetId === pid) dropAttack(a, 'seat-expired');
