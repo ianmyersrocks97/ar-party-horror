@@ -336,15 +336,18 @@ namespace ARPartyHorror.Haunt
         public bool Finishing { get; private set; }
         public bool Released { get; private set; }
         private long generation;
+        private string holdCommand, lastAckCommand;
+        private bool awaitingThaw;
         private float nextAckAt;
         private float beginAt;
 
-        public void Begin(BruteActionKind action, long stopGeneration, float now)
+        public void Begin(BruteActionKind action, long stopGeneration, float now, string commandId = null)
         {
             Clear();
             Kind = action == BruteActionKind.BeginBoard ? "board" : "wipe";
             generation = stopGeneration;
             beginAt = now;
+            holdCommand = commandId;
         }
 
         public void Clear()
@@ -353,9 +356,40 @@ namespace ARPartyHorror.Haunt
             ChannelId = null;
             Finishing = false;
             Released = false;
+            holdCommand = lastAckCommand = null;
+            awaitingThaw = false;
         }
 
         public void Release() => Released = true;
+
+        public bool Rejected(string code, string commandId)
+        {
+            if (!Active || string.IsNullOrEmpty(commandId)) return false;
+            bool ack = commandId == lastAckCommand;
+            if (!ack && commandId != holdCommand) return false;
+            if (code == "HOST_PAUSED" && ChannelId != null && (ack || Finishing))
+            {
+                // The error may arrive before the freeze snapshot. Recheck the
+                // same live channel on thaw and preserve a real pointer release.
+                awaitingThaw = true;
+                if (ack) lastAckCommand = null;
+                else
+                {
+                    holdCommand = null;
+                    Finishing = false;
+                }
+                nextAckAt = 0f;
+                return true;
+            }
+
+            if (ChannelId == null || Finishing) Clear();
+            else
+            {
+                holdCommand = lastAckCommand = null;
+                Release();
+            }
+            return true;
+        }
 
         public void Observe(BruteView view, float now)
         {
@@ -368,11 +402,17 @@ namespace ARPartyHorror.Haunt
 
             if (ChannelId != null)
             {
-                if (ChannelId != view.HoldId || Kind != view.HoldKind) Clear();
+                if (ChannelId != view.HoldId || Kind != view.HoldKind || view.At >= view.LeaseExpiresAt)
+                {
+                    Clear();
+                    return;
+                }
+                if (!view.HostPaused) awaitingThaw = false;
             }
             else if (Kind == view.HoldKind && !string.IsNullOrEmpty(view.HoldId) && view.LeaseExpiresAt > view.At)
             {
                 ChannelId = view.HoldId;
+                holdCommand = null;
                 nextAckAt = now;
             }
 
@@ -381,7 +421,7 @@ namespace ARPartyHorror.Haunt
 
         public BruteAction Next(BruteView view, float now, bool paused)
         {
-            if (!Active || paused) return default;
+            if (!Active || paused || view.HostPaused || awaitingThaw) return default;
             if (ChannelId == null)
             {
                 if (now - beginAt >= 2f) Clear();
@@ -395,11 +435,19 @@ namespace ARPartyHorror.Haunt
             return default;
         }
 
-        public void Sent(BruteActionKind action, float now)
+        public void Sent(BruteActionKind action, float now, string commandId = null)
         {
             if (action == BruteActionKind.Cancel) Clear();
-            else if (action == BruteActionKind.HoldAck) nextAckAt = now + BruteLogic.AckSeconds;
-            else if (action == BruteActionKind.FinishBoard || action == BruteActionKind.FinishWipe) Finishing = true;
+            else if (action == BruteActionKind.HoldAck)
+            {
+                lastAckCommand = commandId;
+                nextAckAt = now + BruteLogic.AckSeconds;
+            }
+            else if (action == BruteActionKind.FinishBoard || action == BruteActionKind.FinishWipe)
+            {
+                holdCommand = commandId;
+                Finishing = true;
+            }
         }
     }
 
@@ -420,7 +468,7 @@ namespace ARPartyHorror.Haunt
         private int joinGeneration = -1, releaseFrame = -1;
         private int actionPointerId;
         private float snapshotAt, strikeAt, cueUntil, pendingUntil;
-        private string pendingCommand, holdCommand, lastAckCommand, dodgeId, offeredDodgeId, cue;
+        private string pendingCommand, dodgeId, offeredDodgeId, cue;
         private bool wired, pointerArmed, uiVisible = true;
         private Canvas canvas;
         private Text banner, label, worldLabel;
@@ -455,8 +503,9 @@ namespace ARPartyHorror.Haunt
         private bool CurrentSeat => client != null && client.IsJoined && joinGeneration == client.JoinGeneration &&
             view.IsBrute && view.HasSeat && view.MyId == client.PlayerId;
 
-        private bool LocalizationLost => requireRoomLocalization && tracker != null && tracker.IsActive &&
-            (tracker.GameLocation == null || !tracker.GameLocation.IsRoomLocationValid);
+        private bool LocalizationLost => !RoomLocationPoseSource.MatchesFrame(tracker, client) ||
+            (requireRoomLocalization && tracker != null && tracker.IsActive &&
+             (tracker.GameLocation == null || !tracker.GameLocation.IsRoomLocationValid));
 
         private bool Gated => !CurrentSeat || !uiVisible || client.ActionsPaused || LocalizationLost || !BruteLogic.CanAct(view);
         private int ElapsedMs => (int)(Mathf.Max(0f, Time.realtimeSinceStartup - snapshotAt) * 1000f);
@@ -552,7 +601,7 @@ namespace ARPartyHorror.Haunt
             selected = pointerAction = default;
             pointerArmed = false;
             actions.Clear();
-            pendingCommand = holdCommand = lastAckCommand = dodgeId = offeredDodgeId = cue = null;
+            pendingCommand = dodgeId = offeredDodgeId = cue = null;
             strikeAt = cueUntil = pendingUntil = 0f;
             if (banner != null) banner.text = "";
             if (label != null) label.text = "";
@@ -567,7 +616,7 @@ namespace ARPartyHorror.Haunt
         private void OnAllStop(MinotaurAllStopEvent evt)
         {
             press.Clear();
-            pendingCommand = holdCommand = lastAckCommand = null;
+            pendingCommand = null;
         }
 
         private void OnSnapshot(MinotaurView snapshot)
@@ -590,7 +639,6 @@ namespace ARPartyHorror.Haunt
             {
                 bool completed = finishing && (oldKind == "board" ? view.BoardHp == view.BoardMax : view.Outcome == "BRUTE_LAID_TO_REST");
                 ShowCue(completed ? (oldKind == "board" ? "Barricade repaired" : "Brute laid to rest") : "Hold interrupted");
-                holdCommand = lastAckCommand = null;
             }
         }
 
@@ -603,11 +651,9 @@ namespace ARPartyHorror.Haunt
         private void OnError(string code, string message, string commandId)
         {
             if (!CurrentSeat || string.IsNullOrEmpty(commandId)) return;
-            if (commandId == holdCommand || commandId == lastAckCommand)
+            if (press.Rejected(code, commandId))
             {
-                if (press.Active) press.Release();
-                if (press.ChannelId == null || press.Finishing) press.Clear();
-                holdCommand = lastAckCommand = null;
+                if (code == "HOST_PAUSED" && press.Active) return;
             }
             else if (commandId == pendingCommand) pendingCommand = null;
             else return;
@@ -679,8 +725,8 @@ namespace ARPartyHorror.Haunt
         {
             if (Gated || press.Active || Time.realtimeSinceStartup < pendingUntil) return;
             BruteLogic.GetActions(view, ElapsedMs, actions);
-            if (!actions.Contains(action) || !Send(action, out holdCommand)) return;
-            press.Begin(action.Kind, view.StopGeneration, Time.realtimeSinceStartup);
+            if (!actions.Contains(action) || !Send(action, out string commandId)) return;
+            press.Begin(action.Kind, view.StopGeneration, Time.realtimeSinceStartup, commandId);
         }
 
         private void ReleaseHold()
@@ -704,9 +750,7 @@ namespace ARPartyHorror.Haunt
             if (!uiVisible || LocalizationLost || client.ActionsPausedForTracking || !view.Able) press.Release();
             BruteAction step = press.Next(view, now, client.HostPaused || view.HostPaused);
             if (step.Kind == BruteActionKind.None || !Send(step, out string commandId)) return;
-            press.Sent(step.Kind, now);
-            if (step.Kind == BruteActionKind.HoldAck) lastAckCommand = commandId;
-            else holdCommand = commandId;
+            press.Sent(step.Kind, now, commandId);
         }
 
         private void TapAction(BruteAction displayed)
@@ -741,9 +785,8 @@ namespace ARPartyHorror.Haunt
             canvas.enabled = uiVisible && CurrentSeat;
             if (!canvas.enabled) return;
 
-            bool lobby = view.Phase == "LOBBY";
-            var band = HauntArHudBands.ResolveBanner(HauntArHudBands.NormalizedSafeTop(Screen.safeArea, Screen.height),
-                view.Breather, lobby, client.ActionsPaused);
+            var band = HauntArHudBands.ResolveWave13Banner(HauntArHudBands.NormalizedSafeTop(Screen.safeArea, Screen.height),
+                view.Breather, client.ActionsPaused);
             banner.gameObject.SetActive(band.visible);
             if (band.visible)
             {
@@ -777,7 +820,7 @@ namespace ARPartyHorror.Haunt
             if (!canvas.enabled || !view.Playing || tracker == null || !tracker.IsActive || !tracker.HasAlignment || LocalizationLost) return;
             RoomGameLocation location = tracker.GameLocation;
             RoomPackageV2 package = poseSource != null ? poseSource.ActivePackage : null;
-            Camera camera = Camera.main;
+            Camera camera = tracker.TrackedCamera;
             if (location == null || package?.nodeBindings == null || package.frameId != location.RoomFrameId || camera == null) return;
 
             string node = view.FallMs > 0 && view.BoardHp > 0 ? BruteLogic.WipeNode :
