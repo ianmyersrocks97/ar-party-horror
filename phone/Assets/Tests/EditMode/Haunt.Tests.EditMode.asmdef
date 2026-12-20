@@ -4,6 +4,7 @@
     "references": [
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
+        "Unity.XR.ARFoundation",
         "Haunt.Game",
         "Haunt.Bodycam.Core"
     ],
