@@ -1613,6 +1613,91 @@ describe('§3 solo rules', () => {
 
 // ------------------------------------------------------------------ kit invariants through this engine
 describe('kit invariants through the Flood engine', () => {
+  test('R1 expiry suppresses new movement and tells but cannot erase an earlier tell or its due damage', () => {
+    for (const cutoff of [4000, 6000, 7000]) {
+      const g = makeHarness();
+      begin(g);
+      g.h.setConnected('p2', false, g.now());
+      assert.equal(g.h.expireSeat('p2', g.now() + cutoff).expired, true);
+      assert.equal(g.h.snapshot(null).haunt.outcome, F.INSUFFICIENT_ROSTER_OUTCOME);
+      const log = g.h.getLog();
+      assert.equal(log.filter((e) => e.type === 'enemy-moved').length, cutoff > 4000 ? 3 : 0);
+      assert.equal(log.filter((e) => e.type === 'attack-started').length, cutoff > 6000 ? 3 : 0);
+      assert.equal(log.filter((e) => e.type === 'attack-resolved').length, cutoff === 7000 ? 3 : 0);
+      assert.equal(you(g, 'p1').hp, cutoff === 7000 ? 70 : 100);
+    }
+  });
+
+  test('R1 expiry defers tells until the retained roster is known and then grants the full tell once', () => {
+    const g = makeHarness({ players: ['p1', 'p2', 'p3'] });
+    begin(g);
+    g.h.setConnected('p2', false, g.now());
+    const cutoff = F.DISCONNECT_GRACE_MS;
+    for (let time = F.ENEMY_ATTACK_EVERY_MS; time < cutoff; time += F.ENEMY_ATTACK_EVERY_MS) {
+      g.advanceToVt(time + 500);
+      assert.equal(g.cmd('p1', 'sidestep').evaded, 3);
+    }
+    g.advanceToVt(cutoff + 250);
+    assert.deepEqual(g.h.snapshot(null).haunt.attacks, []);
+    assert.equal(g.h.expireSeat('p2', g.now()).expired, true);
+    const tells = g.h.snapshot('p3').haunt.attacks;
+    assert.equal(tells.length, 3);
+    assert.ok(tells.every((t) => t.targetId === 'p1' && t.hitInMs === F.TELEGRAPH_MS));
+    g.advance(F.TELEGRAPH_MS - 1);
+    assert.equal(you(g, 'p1').hp, 100);
+    g.advance(1);
+    assert.equal(you(g, 'p1').hp, 70);
+    assert.equal(g.h.getLog().filter((e) => e.type === 'attack-started' && e.t >= cutoff).length, 3);
+  });
+
+  test('empty R3 expiry keeps an open solo warning frozen without promoting it', () => {
+    const g = makeHarness({ players: ['p1'] });
+    toR3(g);
+    g.advanceToVt(sched(g)[0].impactAt - 3000);
+    const before = dir(g);
+    assert.equal(before.warning.shared, false);
+    g.h.setConnected('p1', false, g.now());
+    g.advance(F.DISCONNECT_GRACE_MS);
+    assert.equal(g.h.expireSeat('p1', g.now()).expired, true);
+    g.advance(F.R3_TIMER_SOLO_MS);
+    assert.equal(g.h.snapshot(null).players.length, 0);
+    assert.deepEqual(dir(g).warning, before.warning);
+    assert.deepEqual(dir(g).warnSeq, []);
+    assert.deepEqual(g.h.getPrivateLog(), before.privateLog);
+    assert.equal(flood(g).risesResolved, 0);
+  });
+
+  test('R3 expiry on warning open never delivers a warning for a losing roster', () => {
+    const g = makeHarness();
+    toR3(g);
+    g.h.setConnected('p2', false, g.now());
+    const lead = sched(g)[0].impactAt - F.WARNING_LEAD_MS - g.h.getNow();
+    assert.equal(g.h.expireSeat('p2', g.now() + lead).expired, true);
+    assert.equal(g.h.snapshot(null).haunt.outcome, F.INSUFFICIENT_ROSTER_OUTCOME);
+    assert.ok(!g.h.getPrivateLog().some((e) => e.phase === 'R3' && e.type === 'warning-opened'));
+  });
+
+  test('R3 expiry defers an incoming warning, then sends only the remaining time to the final audience', () => {
+    const g = makeHarness({ players: ['p1', 'p2', 'p3'], pauseOnHostDisconnect: false });
+    toR3(g);
+    for (const p of g.players) g.walkTo(p, 'mouth');
+    const W = watchman(g);
+    const open = sched(g)[3].impactAt - F.WARNING_LEAD_MS;
+    g.advanceToVt(open - F.DISCONNECT_GRACE_MS);
+    g.h.setConnected(W, false, g.now());
+    g.advanceToVt(open + 250);
+    assert.equal(dir(g).warning, null);
+    const before = others(g, W).map((p) => warn(g, p).seq);
+    assert.equal(g.h.expireSeat(W, g.now()).expired, true);
+    others(g, W).forEach((p, i) => {
+      const w = warn(g, p);
+      assert.equal(w.seq, before[i] + 1);
+      assert.deepEqual([w.rise.ordinal, w.rise.shared, w.rise.remainingMs], [4, true, F.WARNING_LEAD_MS - 250]);
+    });
+    const events = g.h.getPrivateLog().filter((e) => e.phase === 'R3' && e.ordinal === 4);
+    assert.deepEqual(events.map((e) => e.type), ['warning-opened']);
+  });
+
   test('losing quorum in BREATHER_2 fails at R3 entry, independently of private deadlines and tick slicing', () => {
     const run = (matchNonce, split) => {
       const g = makeHarness({ seed: 42, matchNonce });

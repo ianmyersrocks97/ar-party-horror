@@ -134,6 +134,7 @@ function createFloodHaunt(options = {}) {
   const kit = createHauntKit({
     getState: () => S,
     rosterGate: true,
+    privateTracking: true,
     hooks: {
       timers,
       playStep: advancePlayStep,
@@ -398,7 +399,6 @@ function createFloodHaunt(options = {}) {
   function onSeatStateChanged(p, info) {
     if (info.change === 'down') {
       for (const a of S.attacks.slice()) if (a.targetId === p.id) dropAttack(a, 'target-down');
-      if (p.id === S.watchman.id) promoteWarning();
       log('downed', { playerId: p.id, source: info.source });
     } else if (info.change === 'revive') {
       p.hp = REVIVE_HP;
@@ -624,9 +624,9 @@ function createFloodHaunt(options = {}) {
 
   function checkProgress() {
     const ph = phase();
-    if (!S.players.size) return;
+    if (!kit.canScheduleActions()) return;
     if (ph === 'R1') {
-      if (S.enemies.length && S.enemies.every((e) => !e.alive)) reportClear(1);
+      if (S.enemies.length && S.enemies.every((e) => !e.alive)) return reportClear(1);
     } else if (ph === 'R2' && S.waves) {
       if (S.waves.spawned < S.waves.total && S.enemies.every((e) => !e.alive)) {
         S.waves.spawned += 1;
@@ -634,9 +634,14 @@ function createFloodHaunt(options = {}) {
         startRehearsal(); // wave two start: the secret neighbour and delay are drawn here
         log('wave-started', { wave: S.waves.spawned, total: S.waves.total });
       } else if (S.waves.spawned === S.waves.total && S.enemies.every((e) => !e.alive) && S.rehearsal && S.rehearsal.done) {
-        reportClear(2);
+        return reportClear(2);
       }
     }
+    // The kit runs this hook after the roster verdict, including a delayed expiry or reconnect.
+    // Route outstanding warnings and choose new targets only for the surviving party.
+    if (S.warn.current && !watchmanAvailable()) promoteWarning();
+    stepWarnings();
+    enemiesAct();
   }
 
   // ------------------------------------------------------------ verdicts
@@ -699,6 +704,9 @@ function createFloodHaunt(options = {}) {
   function timers(scan) {
     const ph = phase();
     const { edge } = scan;
+    // Pending roster changes can defer incoming actions. Keep their deadlines intact
+    // without repeatedly draining a zero-time step while we wait for the host.
+    const incoming = kit.canScheduleActions() ? edge : scan.future;
     for (const p of S.players.values()) {
       if (p.trackingState !== 'tracking' && !p.trackingImmune && p.trackingLostAtVt !== null) edge(p.trackingLostAtVt + S.trackingImmunityDelayMs);
     }
@@ -707,17 +715,17 @@ function createFloodHaunt(options = {}) {
     for (const n of S.flood.nodes) edge(n.nextTickAt);
     if (ph === 'R1' || ph === 'R2') {
       edge(S.roundStartVt + ROUND_TIME_LIMIT_MS);
-      for (const e of S.enemies) if (e.alive) { edge(e.nextMoveAt); edge(e.nextAttackAt); }
+      for (const e of S.enemies) if (e.alive) { incoming(e.nextMoveAt); incoming(e.nextAttackAt); }
     }
     if (ph === 'R2' && S.rehearsal && !S.rehearsal.done) {
-      if (!S.rehearsal.opened) edge(S.rehearsal.openAt);
+      if (!S.rehearsal.opened) incoming(S.rehearsal.openAt);
       edge(S.rehearsal.impactAt);
     }
     if (ph === 'R3' && S.r3) {
       edge(S.r3.deadline);
       const r = nextRise();
       if (r) {
-        if (!r.opened) edge(r.openAt);
+        if (!r.opened) incoming(r.openAt);
         edge(r.impactAt);
       }
     }
@@ -730,7 +738,6 @@ function createFloodHaunt(options = {}) {
     if (t) { failRun(t); return; } // the phase timeout comes first at a tie
     expireHolds();
     activateDueTrackingImmunities();
-    stepWarnings();
     // All hits at one instant land before revives. Judge only after the whole timestamp settles.
     kit.batch(() => {
       resolveDueAttacks();
@@ -740,7 +747,6 @@ function createFloodHaunt(options = {}) {
       applyWaterHits(hits);
       validateChannels();
       completeRevives();
-      enemiesAct();
     });
   }
 
@@ -954,12 +960,10 @@ function createFloodHaunt(options = {}) {
     S.strikeAt.delete(p.id);
   }
 
-  // After the WHOLE batch is removed (the kit judges once afterwards): clean per-viewer state, promote an open warning if the
-  // Watchman's seat is gone. Never judges here.
+  // Only cleanup runs before the kit judges the final roster.
   function onRosterReconciled(ctx) {
     if (ctx.reason !== 'seats-removed') return;
     for (const id of ctx.removed) S.warnSeq.delete(id);
-    if (S.watchman.id && !player(S.watchman.id)) promoteWarning();
   }
 
   function rebuildLobby(plan) {
