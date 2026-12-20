@@ -670,6 +670,8 @@ function createGameTypeOverlay(options = {}) {
   let meetingRemainingMs = 0;
   let meetingCooldownMs = 0;
   let meetingVotes = new Map();
+  // A corrected vote must survive a delayed copy of an earlier choice, even after a rejoin.
+  const voteReceipts = new Map();
   let sabotageCount = 0;
   const ejectedSet = new Set();
 
@@ -794,6 +796,7 @@ function createGameTypeOverlay(options = {}) {
     for (const id of Array.from(players.keys())) {
       if (!seen.has(id)) {
         players.delete(id);
+        voteReceipts.delete(id);
       }
     }
 
@@ -949,11 +952,13 @@ function createGameTypeOverlay(options = {}) {
     return { resolved: true, ejectedId, wasTraitor, outcome, tally: plainTally };
   }
 
-  function castVote(voterId, targetId, atMs) {
+  function castVote(voterId, targetId, atMs, commandId) {
     if (gameType !== 'mafia') {
       return { ok: false, error: 'not-mafia-mode' };
     }
-    if (!meetingActive) {
+    const t = Number.isFinite(atMs) ? atMs : wallClock;
+    if (commandId && voteReceipts.get(voterId)?.has(commandId)) return { ok: true, replayed: true };
+    if (!meetingActive || isPaused || !isActive || t >= wallClock + meetingRemainingMs) {
       return { ok: false, error: 'no-active-meeting' };
     }
     const voter = players.get(voterId);
@@ -973,7 +978,11 @@ function createGameTypeOverlay(options = {}) {
     }
 
     meetingVotes.set(voterId, normalizedTarget);
-    const t = Number.isFinite(atMs) ? atMs : wallClock;
+    if (commandId) {
+      const receipts = voteReceipts.get(voterId) ?? new Set();
+      receipts.add(commandId);
+      voteReceipts.set(voterId, receipts);
+    }
 
     const eligible = livingConnectedPlayers();
     if (eligible.length > 0 && eligible.every((p) => meetingVotes.has(p.id))) {

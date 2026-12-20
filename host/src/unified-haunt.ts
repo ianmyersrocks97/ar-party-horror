@@ -1842,14 +1842,19 @@ export function registerUnifiedHaunt(
           sendError(socket, 'TRACKING_LOST', 'cannot vote while tracking is lost', parsedCmd.data.commandId);
           return;
         }
-        syncOverlayPlayers(t);
-        const voteRes = gameTypeOverlay.castVote(st.playerId, parsedCmd.data.targetId, overlayTime(t));
+        // The host timer can be late. Close the previous meeting before applying input at the boundary.
+        haunt.advanceTo(t);
+        advanceOverlay(t);
+        const voteRes = gameTypeOverlay.castVote(st.playerId, parsedCmd.data.targetId, overlayTime(t), parsedCmd.data.commandId);
         if (!voteRes?.ok) {
           sendError(socket, 'INVALID_VOTE', voteRes?.error ?? 'vote rejected', parsedCmd.data.commandId);
           return;
         }
-        advanceOverlay(t);
-        broadcastSnapshots(true);
+        if (voteRes.replayed) emitFrame(socket, { type: 'command-replayed', commandId: parsedCmd.data.commandId });
+        if (voteRes.resolved) {
+          advanceOverlay(t);
+          broadcastSnapshots(true);
+        } else sendSnapshot(st, true);
         return;
       }
 
