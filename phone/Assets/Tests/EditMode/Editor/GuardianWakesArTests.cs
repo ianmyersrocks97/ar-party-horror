@@ -85,8 +85,11 @@ namespace ARPartyHorror.Tests
             Assert.That(Action(GuardianWakesLogic.Parse(snap), "dropItem").value, Is.EqualTo("self-shuttle"));
 
             snap["haunt"]["phase"] = "R1";
+            // The live engine opens the first web on round entry. PREP has no webs.
+            snap["haunt"]["webs"][0]["state"] = "intact";
             Assert.That(Action(GuardianWakesLogic.Parse(snap), "useItem", 200), Is.Null);
             snap["you"]["nodeId"] = "hall-fork";
+            snap["players"][0]["nodeId"] = "hall-fork";
             Assert.That(Action(GuardianWakesLogic.Parse(snap), "useItem", 199), Is.Null);
             GuardianAction use = Action(GuardianWakesLogic.Parse(snap), "useItem", 200);
             Assert.That(Payload(use).Properties().Select(p => p.Name), Is.EqualTo(new[] { "itemId" }));
