@@ -68,6 +68,58 @@ namespace ARPartyHorror.Tests
             Assert.AreEqual(SageAction.None, SageArLogic.Fragment(SageArLogic.Parse(snap), false).action);
         }
 
+        [TestCase("R2", "placeWard")]
+        [TestCase("R3", "beginWard")]
+        public void OnlyTheCurrentNamerIsExcludedFromWardRoles(string phase, string verb)
+        {
+            var snap = Snapshot(phase, "tribute-door");
+            snap["haunt"]["placements"]["required"] = new JArray("tribute-door");
+            var name = snap["haunt"]["name"];
+            name["progress"] = 1;
+            name["namerId"] = "p1";
+            Assert.IsNull(SageArLogic.Objective(SageArLogic.Parse(snap), false).ToWire());
+            name["namerId"] = "p2";
+            AssertWire(SageArLogic.Objective(SageArLogic.Parse(snap), false), "{'type':'" + verb + "'}");
+            name["namerId"] = null;
+            name["complete"] = true;
+            name["progress"] = 3;
+            AssertWire(SageArLogic.Objective(SageArLogic.Parse(snap), false), "{'type':'" + verb + "'}");
+        }
+
+        [Test]
+        public void NamerCanContinueDefendAndCarryButCannotStartRescuesUntilRelease()
+        {
+            var snap = Snapshot("R3", "corner-a");
+            var name = snap["haunt"]["name"];
+            name["namerId"] = "p1";
+            name["progress"] = 1;
+            snap["you"]["fragment"] = JObject.Parse("{'index':2,'text':'MIV'}");
+            snap["you"]["inventory"] = new JArray("off-04");
+            snap["you"]["nearbyItems"] = new JArray("off-05");
+            snap["haunt"]["strikeTargets"] = new JArray("imp-1");
+            snap["haunt"]["attacks"] = JArray.Parse("[{'targetId':'p1','hitInMs':400}]");
+            snap["players"] = JArray.Parse(@"[
+                {'id':'p2','nodeId':'corner-a','connected':true,'stone':true},
+                {'id':'p3','nodeId':'corner-a','connected':true,'downed':true}]");
+            var view = SageArLogic.Parse(snap, "p1", true);
+            var tap = SageArLogic.Fragment(view, false);
+            AssertWire(tap, "{'type':'speakFragment','fragmentIndex':2,'attemptId':'name-r3-a1'}");
+            AssertWire(SageArLogic.Combat(view, false, false), "{'type':'strike','targetId':'imp-1'}");
+            AssertWire(SageArLogic.Combat(view, false, true), "{'type':'sidestep'}");
+            AssertWire(SageArLogic.Item(view, false, true), "{'type':'pickupItem','itemId':'off-05'}");
+            AssertWire(SageArLogic.Item(view, false, false), "{'type':'dropItem','itemId':'off-04'}");
+            Assert.IsNull(SageArLogic.Objective(view, false).ToWire());
+            Assert.IsNull(SageArLogic.Rescue(view, false).ToWire());
+
+            name["attemptId"] = "name-r3-a2";
+            name["namerId"] = null;
+            name["progress"] = 0;
+            view = SageArLogic.Parse(snap, "p1", true);
+            Assert.IsFalse(SageArLogic.MatchesFragment(tap, view, false));
+            AssertWire(SageArLogic.Objective(view, false), "{'type':'blessStone','targetId':'p2'}");
+            AssertWire(SageArLogic.Rescue(view, false), "{'type':'revive','targetId':'p3'}");
+        }
+
         [Test]
         public void PlacementRemainsAvailableAfterLastImpAndPlacedWardPersists()
         {

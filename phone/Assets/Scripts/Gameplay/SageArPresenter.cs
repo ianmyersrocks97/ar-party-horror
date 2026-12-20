@@ -307,9 +307,13 @@ namespace ARPartyHorror.Haunt
                 action.id == armed.id && action.fragmentIndex == armed.fragmentIndex;
         }
 
+        // Both fragment verbs claim the same server-side Namer. Movement, combat and further taps stay available.
+        private static bool CanStartRole(SageArView view, bool gated) =>
+            Idle(view, gated) && view.namerId != view.playerId;
+
         public static SageCommand Objective(SageArView view, bool gated)
         {
-            if (!Idle(view, gated)) return default;
+            if (!CanStartRole(view, gated)) return default;
             if (view.blessTarget != null) return new SageCommand(SageAction.BlessStone, view.blessTarget);
             if (view.phase == "R2" && view.placementsRequired.Contains(view.nodeId) && !view.placed.Contains(view.nodeId))
                 return new SageCommand(SageAction.PlaceWard);
@@ -325,7 +329,7 @@ namespace ARPartyHorror.Haunt
         public static SageCommand Rescue(SageArView view, bool gated)
         {
             if (CanAct(view, gated) && view.reviving) return new SageCommand(SageAction.CancelRevive);
-            return Idle(view, gated) && view.reviveTarget != null
+            return CanStartRole(view, gated) && view.reviveTarget != null
                 ? new SageCommand(SageAction.Revive, view.reviveTarget) : default;
         }
 
