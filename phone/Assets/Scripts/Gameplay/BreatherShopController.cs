@@ -550,11 +550,7 @@ namespace ARPartyHorror.Haunt
             client = c;
             locationTracker = tracker;
             Wire();
-            if (client != null && client.View != null)
-            {
-                OnSnapshot(client.View);
-            }
-            _uiDirty = true;
+            OnSnapshot(client?.View);
         }
 
         public void SetUiVisible(bool visible)
@@ -573,17 +569,13 @@ namespace ARPartyHorror.Haunt
             if (client == null) client = FindObjectOfType<MinotaurClient>();
             if (locationTracker == null) locationTracker = FindObjectOfType<RoomLocationTracker>();
             Wire();
-            if (client != null && client.View != null)
-            {
-                OnSnapshot(client.View);
-            }
-            _uiDirty = true;
+            OnSnapshot(client?.View);
         }
 
         private void OnDisable()
         {
             Unwire();
-            HideAllPanels();
+            ClearView();
         }
 
         private void OnDestroy()
@@ -599,6 +591,7 @@ namespace ARPartyHorror.Haunt
             client.AllStopped += OnAllStop;
             client.Resumed += OnResumed;
             client.LinkStateChanged += OnLinkChanged;
+            client.Joined += OnJoined;
             client.HostChanged += OnHostChanged;
             _wired = true;
         }
@@ -615,14 +608,34 @@ namespace ARPartyHorror.Haunt
             client.AllStopped -= OnAllStop;
             client.Resumed -= OnResumed;
             client.LinkStateChanged -= OnLinkChanged;
+            client.Joined -= OnJoined;
             client.HostChanged -= OnHostChanged;
             _wired = false;
         }
 
+        private void ClearView()
+        {
+            _lastView = null;
+            _shopView = new BreatherShopView();
+            _breatherSnapshotMs = 0;
+            _breatherSnapshotAt = 0f;
+            _lastCountdownSeconds = -1;
+            HideAllPanels();
+            _uiDirty = true;
+        }
+
         private void OnSnapshot(MinotaurView view)
         {
+            if (!SharedSessionControls.IsCurrent(client, view))
+            {
+                ClearView();
+                return;
+            }
+
+            if (_lastView != null && !SharedSessionControls.IsCurrent(client, _lastView)) ClearView();
+
             _lastView = view;
-            _shopView = BreatherShopLogic.ParseShopState(view != null ? view.raw : null);
+            _shopView = BreatherShopLogic.ParseShopState(view.raw);
             _breatherSnapshotMs = _shopView.breatherRemainingMs;
             _breatherSnapshotAt = Time.realtimeSinceStartup;
             _lastCountdownSeconds = -1;
@@ -632,7 +645,12 @@ namespace ARPartyHorror.Haunt
         private void OnPausedChanged(bool paused, string reason) { _uiDirty = true; }
         private void OnAllStop(MinotaurAllStopEvent evt) { _uiDirty = true; }
         private void OnResumed(MinotaurResumedEvent evt) { _uiDirty = true; }
-        private void OnLinkChanged(HauntLinkState state) { _uiDirty = true; }
+        private void OnLinkChanged(HauntLinkState state)
+        {
+            if (!SharedSessionControls.IsCurrent(client, _lastView)) ClearView();
+        }
+
+        private void OnJoined(string playerId, bool rejoined) => OnLinkChanged(HauntLinkState.Joined);
         private void OnHostChanged(MinotaurHostChangedEvent evt) { _uiDirty = true; }
 
         private void Update()
@@ -673,7 +691,7 @@ namespace ARPartyHorror.Haunt
 
         private bool IsMenuGated()
         {
-            return client == null || !client.IsJoined || client.ActionsPaused || LocalizationLost();
+            return !SharedSessionControls.IsCurrent(client, _lastView) || client.ActionsPaused || LocalizationLost();
         }
 
         private bool IsCombatGated()
@@ -742,7 +760,7 @@ namespace ARPartyHorror.Haunt
         private void RefreshUi()
         {
             _uiDirty = false;
-            bool joined = client != null && client.IsJoined;
+            bool joined = SharedSessionControls.IsCurrent(client, _lastView);
             bool stopped = client != null && client.Stopped;
             string phase = _shopView != null ? _shopView.phase : "";
 
@@ -835,7 +853,7 @@ namespace ARPartyHorror.Haunt
             {
                 // Leave y 0.33..0.42 clear for non-shop haunt HUDs (Dracula/Queen/Talos/Golem/Drowned/Clown/Werewolf)
                 // while keeping the host SKIP BREATHER button accessible above y = 0.44.
-                float panelMinY = BreatherShopLogic.ResolveBreatherPanelMinY(client != null ? client.View : null, _shopView);
+                float panelMinY = BreatherShopLogic.ResolveBreatherPanelMinY(_lastView, _shopView);
                 B4Ui.Anchor((RectTransform)_breatherPanel.transform, 0.05f, panelMinY, 0.95f, BreatherShopLogic.BreatherPanelMaxY);
                 if (!_breatherPanel.activeSelf) _breatherPanel.SetActive(true);
             }

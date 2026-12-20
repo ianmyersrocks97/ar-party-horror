@@ -816,6 +816,7 @@ namespace ARPartyHorror.Haunt
         private float _animT;
 
         // ---- snapshot state ----
+        private MinotaurView _sessionView;
         private GameTypeOverlayView _view = new GameTypeOverlayView();
         private bool _wired;
         private bool _uiDirty = true;
@@ -854,11 +855,7 @@ namespace ARPartyHorror.Haunt
             if (handsFree != null) handsFreeController = handsFree;
             if (handsFreeController == null) handsFreeController = FindObjectOfType<SpatialArHandsFreeController>();
             Wire();
-            if (client != null && client.View != null)
-            {
-                OnSnapshot(client.View);
-            }
-            _uiDirty = true;
+            OnSnapshot(client?.View);
         }
 
         public void SetUiVisible(bool visible)
@@ -883,18 +880,13 @@ namespace ARPartyHorror.Haunt
             if (poseSource == null) poseSource = FindObjectOfType<RoomLocationPoseSource>();
             if (handsFreeController == null) handsFreeController = FindObjectOfType<SpatialArHandsFreeController>();
             Wire();
-            if (client != null && client.View != null)
-            {
-                OnSnapshot(client.View);
-            }
-            _uiDirty = true;
+            OnSnapshot(client?.View);
         }
 
         private void OnDisable()
         {
             Unwire();
-            HideAllAr();
-            HideHud();
+            ClearView();
         }
 
         private void OnDestroy()
@@ -914,6 +906,7 @@ namespace ARPartyHorror.Haunt
             client.SnapshotReceived += OnSnapshot;
             client.RoomPackageReady += OnRoomPackageReady;
             client.LinkStateChanged += OnLinkChanged;
+            client.Joined += OnJoined;
             client.AllStopped += OnAllStop;
             client.Resumed += OnResumed;
             _wired = true;
@@ -929,6 +922,7 @@ namespace ARPartyHorror.Haunt
             client.SnapshotReceived -= OnSnapshot;
             client.RoomPackageReady -= OnRoomPackageReady;
             client.LinkStateChanged -= OnLinkChanged;
+            client.Joined -= OnJoined;
             client.AllStopped -= OnAllStop;
             client.Resumed -= OnResumed;
             _wired = false;
@@ -943,8 +937,10 @@ namespace ARPartyHorror.Haunt
 
         private void OnLinkChanged(HauntLinkState state)
         {
-            _uiDirty = true;
+            if (!SharedSessionControls.IsCurrent(client, _sessionView)) ClearView();
         }
+
+        private void OnJoined(string playerId, bool rejoined) => OnLinkChanged(HauntLinkState.Joined);
 
         private void OnAllStop(MinotaurAllStopEvent evt)
         {
@@ -956,18 +952,28 @@ namespace ARPartyHorror.Haunt
             _uiDirty = true;
         }
 
+        private void ClearView()
+        {
+            _sessionView = null;
+            _view = new GameTypeOverlayView();
+            _ringAssignments.Clear();
+            HideAllAr();
+            HideHud();
+            _lastMeterFill = -1f;
+            _uiDirty = true;
+        }
+
         private void OnSnapshot(MinotaurView snapView)
         {
-            if (snapView == null || snapView.raw == null)
+            if (!SharedSessionControls.IsCurrent(client, snapView))
             {
-                _view = new GameTypeOverlayView();
-                _ringAssignments.Clear();
-                HideAllAr();
-                HideHud();
-                _uiDirty = true;
+                ClearView();
                 return;
             }
 
+            if (_sessionView != null && !SharedSessionControls.IsCurrent(client, _sessionView)) ClearView();
+
+            _sessionView = snapView;
             _view = GameTypeOverlayLogic.Parse(snapView.raw);
             GameTypeOverlayLogic.ClassifyFloorRings(_view, _ringAssignments, MaxRingSlots);
             _uiDirty = true;
@@ -1057,8 +1063,7 @@ namespace ARPartyHorror.Haunt
 
         private bool IsOverlayActive()
         {
-            return client != null &&
-                   client.IsJoined &&
+            return SharedSessionControls.IsCurrent(client, _sessionView) &&
                    _view != null &&
                    _view.hasGameType &&
                    _view.active &&

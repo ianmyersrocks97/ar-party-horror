@@ -360,12 +360,13 @@ namespace ARPartyHorror.Haunt
 
         public void Bind(MinotaurClient c, RoomLocationTracker t, SupportCreatureArPresenter creatures, SpatialArHandsFreeController handsFree)
         {
+            ClearView(sendServerCancel: true);
             Unwire();
             client = c; locationTracker = t; creaturePresenter = creatures;
             if (handsFree != null) handsFreeController = handsFree;
             if (handsFreeController == null) handsFreeController = FindObjectOfType<SpatialArHandsFreeController>();
             Wire();
-            _uiDirty = true;
+            OnSnapshot(client?.View);
         }
 
         public void SetShowSafetyButtons(bool show)
@@ -399,10 +400,10 @@ namespace ARPartyHorror.Haunt
             if (creaturePresenter == null) creaturePresenter = FindObjectOfType<SupportCreatureArPresenter>();
             if (handsFreeController == null) handsFreeController = FindObjectOfType<SpatialArHandsFreeController>();
             Wire();
-            _uiDirty = true;
+            OnSnapshot(client?.View);
         }
 
-        void OnDisable() { CancelHolds(sendServerCancel: client != null && client.IsJoined && !client.Stopped); Unwire(); }
+        void OnDisable() { ClearView(sendServerCancel: true); Unwire(); }
         void OnDestroy() { Unwire(); }
 
         void Wire()
@@ -414,6 +415,7 @@ namespace ARPartyHorror.Haunt
                 client.AllStopped += OnAllStop;
                 client.Resumed += OnResumed;
                 client.LinkStateChanged += OnLinkChanged;
+                client.Joined += OnJoined;
                 client.HostChanged += OnHostChanged;
                 client.ServerError += OnServerError;
                 _wired = true;
@@ -436,6 +438,7 @@ namespace ARPartyHorror.Haunt
                 client.AllStopped -= OnAllStop;
                 client.Resumed -= OnResumed;
                 client.LinkStateChanged -= OnLinkChanged;
+                client.Joined -= OnJoined;
                 client.HostChanged -= OnHostChanged;
                 client.ServerError -= OnServerError;
             }
@@ -463,7 +466,13 @@ namespace ARPartyHorror.Haunt
         void OnPausedChanged(bool paused, string reason) { if (paused) CancelHolds(sendServerCancel: client != null && !client.Stopped); _uiDirty = true; }
         void OnAllStop(MinotaurAllStopEvent e) { _touchDeliverDown = false; _pendingTouchCancel = false; CancelHolds(sendServerCancel: false); _uiDirty = true; }
         void OnResumed(MinotaurResumedEvent e) { _uiDirty = true; }
-        void OnLinkChanged(HauntLinkState s) { if (s != HauntLinkState.Joined) { _touchDeliverDown = false; _pendingTouchCancel = false; CancelHolds(sendServerCancel: false); } _uiDirty = true; }
+        void OnLinkChanged(HauntLinkState state)
+        {
+            if (!HasCurrentView()) ClearView();
+            _uiDirty = true;
+        }
+
+        void OnJoined(string playerId, bool rejoined) => OnLinkChanged(HauntLinkState.Joined);
         void OnHostChanged(MinotaurHostChangedEvent e) { _uiDirty = true; }
 
         void OnServerError(string code, string message)
@@ -517,12 +526,36 @@ namespace ARPartyHorror.Haunt
 
         static string Str(JToken t) { return t is JValue ? (string)t : null; }
 
+        void ClearView(bool sendServerCancel = false)
+        {
+            CancelHolds(sendServerCancel);
+            _view = null;
+            _myId = _nearOfferingId = _nearOfferingLabel = _carryingId = _downedMateId = _strikeTargetId = null;
+            _atDoor = _meDowned = _meStone = _chargeAimed = false;
+            _requireWitness = true;
+            _witnesses = 0;
+            _chargeHitAt = _strikeReadyAt = _nextPickupRetryAt = _nextDeliverRetryAt = _nextReviveRetryAt = 0f;
+            _touchDeliverDown = _pendingTouchCancel = false;
+            _lastCancelledChannelId = _lastStillNodeId = null;
+            _fallbackStillSeconds = 0f;
+            RefreshUi();
+            _uiDirty = true;
+        }
+
         void OnSnapshot(MinotaurView v)
         {
+            if (!SharedSessionControls.IsCurrent(client, v))
+            {
+                ClearView();
+                return;
+            }
+
+            if (_view != null && !HasCurrentView()) ClearView();
+
             _view = v;
+            if (!SharedSessionControls.OwnsRevive(v) && _reviveInProgress) ClearReviveState();
             var raw = v.raw;
-            _myId = Str((raw?["you"] as JObject)?["id"]);
-            if (string.IsNullOrEmpty(_myId) && client != null) _myId = client.PlayerId;
+            _myId = client.PlayerId;
             string myNode = v.myNodeId;
             string doorNode = client != null ? client.TributeDoorNodeId : MinotaurClient.DefaultTributeDoorNodeId;
             // A petrified (Troll) player is not 'downed' on the server, but every action (pickup/deliver/revive) is rejected with
@@ -671,15 +704,17 @@ namespace ARPartyHorror.Haunt
 
         // =================================================================== gating
 
+        bool HasCurrentView() => SharedSessionControls.IsCurrent(client, _view);
+
         bool IsMinotaurActive()
         {
-            return client != null && client.IsJoined && _view != null && !_view.IsNonMinotaurHaunt &&
+            return HasCurrentView() && !_view.IsNonMinotaurHaunt &&
                    MinotaurHandsFreeLogic.IsActivePhase(_view.phase);
         }
 
         bool IsReviveActive()
         {
-            return client != null && client.IsJoined && _view != null &&
+            return HasCurrentView() && SharedSessionControls.OwnsRevive(_view) &&
                    MinotaurHandsFreeLogic.IsActivePhase(_view.phase);
         }
 
@@ -693,12 +728,13 @@ namespace ARPartyHorror.Haunt
         /// <summary>True when ordinary gameplay actions must not be sent (tracking lost, localization lost, ALL-STOP, host pause, down, unjoined).</summary>
         bool Gated()
         {
-            return client == null || !client.IsJoined || client.ActionsPaused || client.Stopped || client.HostPaused ||
+            return !HasCurrentView() || client.ActionsPaused || client.Stopped || client.HostPaused ||
                    client.LocalTracking != HauntTracking.Tracking || LocalizationLost() || _meDowned;
         }
 
         void CancelHolds(bool sendServerCancel = true)
         {
+            sendServerCancel = sendServerCancel && HasCurrentView();
             if (_holdDeliver)
             {
                 string ch = _view != null ? _view.channelId : null;
@@ -708,7 +744,7 @@ namespace ARPartyHorror.Haunt
                     client.Cancel(ch); // allowed under tracking loss & host pause; never sent under ALL-STOP
                 }
             }
-            if (_reviveInProgress && sendServerCancel && client != null && !client.Stopped)
+            if (_reviveInProgress && sendServerCancel && SharedSessionControls.OwnsRevive(_view) && !client.Stopped)
             {
                 client.SendCancelRevive(); // allowed under tracking loss and host pause; ALL-STOP clears revives server-side
             }
@@ -744,6 +780,7 @@ namespace ARPartyHorror.Haunt
 
         string ResolveStrikeTargetId()
         {
+            if (!HasCurrentView()) return null;
             if (creaturePresenter != null && creaturePresenter.TryGetNearestStrikableTarget(out string nearest))
                 return nearest;
             return _strikeTargetId;
@@ -759,13 +796,14 @@ namespace ARPartyHorror.Haunt
 
         void OnCancelChannel()
         {
-            if (client == null || _view == null || string.IsNullOrEmpty(_view.channelId)) return;
+            if (!HasCurrentView() || string.IsNullOrEmpty(_view.channelId)) return;
             client.Cancel(_view.channelId); // allowed even while paused
             _holdDeliver = false; _finishSent = false; _channelSeen = false; _finishRetryAfter = 0f;
         }
 
         void OnDeliverDown()
         {
+            if (!HasCurrentView()) return;
             _touchDeliverDown = true;
             _pendingTouchCancel = false;
             if (handsFreeMode || Gated() || string.IsNullOrEmpty(_carryingId)) return;
@@ -787,7 +825,7 @@ namespace ARPartyHorror.Haunt
                 {
                     _pendingTouchCancel = true;
                 }
-                else if (!string.IsNullOrEmpty(ch) && client != null && !client.Stopped)
+                else if (!string.IsNullOrEmpty(ch) && HasCurrentView() && !client.Stopped)
                 {
                     _lastCancelledChannelId = ch;
                     client.Cancel(ch);
@@ -799,7 +837,7 @@ namespace ARPartyHorror.Haunt
         void OnReviveDown()
         {
             bool allowFallbackReviveTouch = _view != null && _view.IsNonMinotaurHaunt;
-            if ((handsFreeMode && !allowFallbackReviveTouch) || Gated() || _reviveInProgress || string.IsNullOrEmpty(_downedMateId)) return;
+            if (!SharedSessionControls.OwnsRevive(_view) || (handsFreeMode && !allowFallbackReviveTouch) || Gated() || _reviveInProgress || string.IsNullOrEmpty(_downedMateId)) return;
             if (MinotaurHandsFreeLogic.IsBusyWithServerChannel(_view != null ? _view.raw : null, _myId)) return; // engine: ALREADY_CHANNELLING
             if (client.Revive(_downedMateId))
             {
@@ -817,7 +855,7 @@ namespace ARPartyHorror.Haunt
         void OnReviveUp()
         {
             if (!_reviveInProgress || !_reviveViaTouch) return;
-            if (client != null && !client.Stopped)
+            if (HasCurrentView() && SharedSessionControls.OwnsRevive(_view) && !client.Stopped)
             {
                 client.SendCancelRevive();
             }
@@ -847,6 +885,7 @@ namespace ARPartyHorror.Haunt
         void Update()
         {
             if (client == null) return;
+            if (_view != null && !HasCurrentView()) ClearView();
             float now = Time.realtimeSinceStartup;
             float dt = Time.unscaledDeltaTime;
 
@@ -968,7 +1007,7 @@ namespace ARPartyHorror.Haunt
                 _atDoor,
                 _requireWitness,
                 _witnesses,
-                _downedMateId,
+                reviveActive ? _downedMateId : null,
                 _holdDeliver,
                 ch,
                 chProg,
@@ -1095,6 +1134,8 @@ namespace ARPartyHorror.Haunt
         {
             _uiDirty = false;
             bool joined = client != null && client.IsJoined;
+            bool hasView = HasCurrentView();
+            bool showRevive = hasView && SharedSessionControls.OwnsRevive(_view);
             bool gated = Gated();
 
             if (handsFreeMode)
@@ -1103,7 +1144,7 @@ namespace ARPartyHorror.Haunt
                 // plus compact revive fallback in non-Minotaur haunts whenever a downed teammate is at this node.
                 SetActive(pickupButton, false, false, null);
                 SetActive(deliverButton, false, false, null);
-                bool showNonMinotaurReviveFallback = joined && _view != null && _view.IsNonMinotaurHaunt &&
+                bool showNonMinotaurReviveFallback = showRevive && _view.IsNonMinotaurHaunt &&
                                                      (!string.IsNullOrEmpty(_downedMateId) || _reviveInProgress);
                 SetActive(reviveButton, showNonMinotaurReviveFallback, !gated, _reviveInProgress ? (_lastReviveTenths < 0 ? "REVIVING..." : null) : "HOLD 3s: REVIVE");
                 SetActive(sidestepButton, false, false, null);
@@ -1112,14 +1153,14 @@ namespace ARPartyHorror.Haunt
             }
             else
             {
-                SetActive(pickupButton, joined && !string.IsNullOrEmpty(_nearOfferingId), !gated, "PICK UP " + (_nearOfferingLabel ?? ""));
-                SetActive(deliverButton, joined && !string.IsNullOrEmpty(_carryingId), !gated, _atDoor ? "HOLD 3s: DELIVER" : "GO TO TRIBUTE DOOR");
-                SetActive(reviveButton, joined && !string.IsNullOrEmpty(_downedMateId), !gated, _reviveInProgress ? (_lastReviveTenths < 0 ? "REVIVING..." : null) : "HOLD 3s: REVIVE");
-                SetActive(sidestepButton, joined && _chargeAimed, !gated, null);
+                SetActive(pickupButton, hasView && !string.IsNullOrEmpty(_nearOfferingId), !gated, "PICK UP " + (_nearOfferingLabel ?? ""));
+                SetActive(deliverButton, hasView && !string.IsNullOrEmpty(_carryingId), !gated, _atDoor ? "HOLD 3s: DELIVER" : "GO TO TRIBUTE DOOR");
+                SetActive(reviveButton, showRevive && !string.IsNullOrEmpty(_downedMateId), !gated, _reviveInProgress ? (_lastReviveTenths < 0 ? "REVIVING..." : null) : "HOLD 3s: REVIVE");
+                SetActive(sidestepButton, hasView && _chargeAimed, !gated, null);
                 string strikeTarget = ResolveStrikeTargetId();
                 bool strikeReady = Time.realtimeSinceStartup >= _strikeReadyAt;
-                SetActive(strikeButton, joined && !string.IsNullOrEmpty(strikeTarget), !gated && strikeReady, "STRIKE");
-                SetActive(cancelButton, joined && _view != null && !string.IsNullOrEmpty(_view.channelId), joined, "CANCEL");
+                SetActive(strikeButton, hasView && !string.IsNullOrEmpty(strikeTarget), !gated && strikeReady, "STRIKE");
+                SetActive(cancelButton, hasView && !string.IsNullOrEmpty(_view.channelId), hasView, "CANCEL");
             }
             bool stopped = client != null && client.Stopped;
             SetActive(allStopButton, showSafetyButtons && joined, true, "ALL-STOP");
@@ -1129,6 +1170,7 @@ namespace ARPartyHorror.Haunt
             string banner = "";
             if (!joined) banner = "";
             else if (client.PauseReason.Length > 0) banner = client.PauseReason;
+            else if (!hasView) banner = "";
             else if (LocalizationLost()) banner = "LOCALIZING... ACTIONS PAUSED";
             else if (_meStone) banner = "PETRIFIED \u2014 WAIT FOR A BLESS";
             else if (_meDowned) banner = "YOU ARE DOWN";
@@ -1258,30 +1300,91 @@ namespace ARPartyHorror.Haunt
         }
     }
 
-    /// <summary>Pointer hold detector. Releases on pointer-up, finger sliding off the button, or the button being hidden.</summary>
-    internal sealed class B4HoldButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler, IPointerClickHandler, ISubmitHandler
+    internal static class SharedSessionControls
+    {
+        internal static bool IsCurrent(MinotaurClient client, MinotaurView view)
+        {
+            if (client == null || !client.IsCurrentSession(view) || string.IsNullOrEmpty(client.PlayerId))
+                return false;
+
+            JToken id = (view.raw?["you"] as JObject)?["id"];
+            return id?.Type == JTokenType.String &&
+                   string.Equals((string)id, client.PlayerId, StringComparison.Ordinal);
+        }
+
+        // Wave 13 presenters own revive input, including cancellation.
+        internal static bool OwnsRevive(MinotaurView view) => view != null && !view.IsWave13Haunt;
+    }
+
+    /// <summary>Tracks one primary pointer through hold, release and click.</summary>
+    internal sealed class B4HoldButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler,
+        IPointerClickHandler, ISubmitHandler, ICancelHandler
     {
         public event Action Pressed;
         public event Action Released;
-        /// <summary>Pointer-identity variants: the id of the finger / mouse that pressed, and of the one whose release completed a click on this button.</summary>
+        /// <summary>Pointer-identity variants for the owning finger or mouse.</summary>
         public event Action<int> PointerPressed;
         public event Action<int> PointerClicked;
         /// <summary>Keyboard / controller Submit on the selected button (no pointer involved).</summary>
         public event Action Submitted;
-        bool _down;
+        PointerEventData _owner;
+        PointerEventData _releasedPointer;
 
-        // The pointer-identity events are PRIMARY-button only (left mouse / touch); right and middle clicks never reach them.
-        public void OnPointerClick(PointerEventData e) { if (e.button == PointerEventData.InputButton.Left) PointerClicked?.Invoke(e.pointerId); }
-        public void OnSubmit(BaseEventData e) { Submitted?.Invoke(); }
         public void OnPointerDown(PointerEventData e)
         {
-            if (_down) return; _down = true; Pressed?.Invoke();
-            if (e.button == PointerEventData.InputButton.Left) PointerPressed?.Invoke(e.pointerId);
+            if (e.button != PointerEventData.InputButton.Left) return;
+            if (_owner != null)
+            {
+                if (_owner.pointerId != e.pointerId) e.eligibleForClick = false;
+                return;
+            }
+
+            _releasedPointer = null;
+            _owner = e;
+            Pressed?.Invoke();
+            if (_owner == e) PointerPressed?.Invoke(e.pointerId);
         }
-        public void OnPointerUp(PointerEventData e) { Release(); }
-        public void OnPointerExit(PointerEventData e) { Release(); }
-        void OnDisable() { Release(); }
-        void Release() { if (!_down) return; _down = false; Released?.Invoke(); }
+
+        public void OnPointerUp(PointerEventData e)
+        {
+            if (_owner?.pointerId != e.pointerId || e.button != PointerEventData.InputButton.Left) return;
+
+            if (e.eligibleForClick) _releasedPointer = e;
+            Release();
+        }
+
+        public void OnPointerExit(PointerEventData e)
+        {
+            if (_owner?.pointerId == e.pointerId || _releasedPointer?.pointerId == e.pointerId) CancelHold();
+        }
+
+        public void OnPointerClick(PointerEventData e)
+        {
+            if (_releasedPointer?.pointerId != e.pointerId || e.button != PointerEventData.InputButton.Left) return;
+
+            _releasedPointer = null;
+            PointerClicked?.Invoke(e.pointerId);
+        }
+
+        public void OnSubmit(BaseEventData e) { Submitted?.Invoke(); }
+        public void OnCancel(BaseEventData e) { CancelHold(); }
+        void OnDisable() { CancelHold(); }
+
+        void CancelHold()
+        {
+            if (_releasedPointer != null) _releasedPointer.eligibleForClick = false;
+            _releasedPointer = null;
+            if (_owner != null) _owner.eligibleForClick = false;
+            Release();
+        }
+
+        void Release()
+        {
+            if (_owner == null) return;
+
+            _owner = null;
+            Released?.Invoke();
+        }
     }
 
     /// <summary>Tiny code-built uGUI helpers shared by the Lane B4 controllers (same assembly; no prefabs, legacy font).</summary>
