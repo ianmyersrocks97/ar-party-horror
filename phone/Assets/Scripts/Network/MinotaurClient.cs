@@ -332,13 +332,15 @@ namespace ARPartyHorror.Haunt
         public int RoomPackageGeneration => _packageScope.Generation;
         public string TributeDoorNodeId => tributeDoorNodeId;
 
-        public HauntTracking LocalTracking => _localTracking;
+        bool RoomAligned => !(_poseSource is RoomLocationPoseSource source) ||
+            (source != null && source.AllowsGameplay(_package));
+        public HauntTracking LocalTracking => RoomAligned ? _localTracking : HauntTracking.Lost;
         /// <summary>Server anti-cheat: tracking is lost AND the immunity delay has elapsed (server-authoritative).</summary>
         public bool TrackingImmune => _view != null && _view.trackingImmune;
         /// <summary>Tracking lost locally but the server's immunity delay has not fired yet (you can still be hit).</summary>
-        public bool TrackingImmunityPending => _localTracking != HauntTracking.Tracking && !TrackingImmune;
+        public bool TrackingImmunityPending => ActionsPausedForTracking && !TrackingImmune;
         public float SecondsSinceTrackingLost => _trackingLostAt < 0f ? 0f : Time.realtimeSinceStartup - _trackingLostAt;
-        public bool ActionsPausedForTracking => _localTracking != HauntTracking.Tracking;
+        public bool ActionsPausedForTracking => LocalTracking != HauntTracking.Tracking;
         public bool ActionsPaused => ActionsPausedForTracking || HostPaused || Stopped;
         public string PauseReason => ActionsPausedForTracking ? "TRACKING PAUSED" : HostPaused ? "HOST PAUSED" : Stopped ? "ALL-STOP" : "";
 
@@ -705,15 +707,19 @@ namespace ARPartyHorror.Haunt
         /// Single outgoing gate for gameplay commands. Mirrors the server's TRACKING_ALLOWED / HOST_PAUSED_ALLOWED sets so a
         /// tracking-lost phone does not even try to move, but ALL-STOP / cancel / trackingState always go through.
         /// </summary>
+        public static bool TrackingAllows(string type, HauntTracking tracking) =>
+            tracking == HauntTracking.Tracking || TrackingAllowed.Contains(type);
+
         public bool TrySend(string type, out string blockedReason, Action<JObject> extra = null)
         {
             blockedReason = null;
             if (_link != HauntLinkState.Joined) { blockedReason = "NOT_JOINED"; return false; }
-            if (ActionsPausedForTracking && !TrackingAllowed.Contains(type)) { blockedReason = "TRACKING_PAUSED"; return false; }
+            if (!TrackingAllows(type, LocalTracking)) { blockedReason = "TRACKING_PAUSED"; return false; }
             if (HostPaused && !HostPausedAllowed.Contains(type)) { blockedReason = "HOST_PAUSED"; return false; }
             if (Stopped && !StoppedAllowed.Contains(type)) { blockedReason = "ALL_STOP"; return false; }
             var o = new JObject { ["type"] = type, ["commandId"] = NextCommandId(), ["stopGeneration"] = StopGeneration };
             extra?.Invoke(o);
+            if (type == "trackingState" && !RoomAligned) o["state"] = "lost";
             EmitRaw(o.ToString(Formatting.None));
             return true;
         }
@@ -1340,6 +1346,7 @@ namespace ARPartyHorror.Haunt
         // ---- tracking ----
         void SendTrackingState(HauntTracking state)
         {
+            if (!RoomAligned) state = HauntTracking.Lost;
             string s = TrackingString(state);
             if (Send("trackingState", o => o["state"] = s)) _reportedTracking = state;
         }
@@ -1349,14 +1356,15 @@ namespace ARPartyHorror.Haunt
         // After a rejoin the server may still hold the old tracking state: re-assert ours (at most once per second).
         void ReconcileTracking(MinotaurView v)
         {
-            if (_link != HauntLinkState.Joined || v.trackingState == TrackingString(_localTracking)) return;
+            if (_link != HauntLinkState.Joined || v.trackingState == TrackingString(LocalTracking)) return;
             if (Time.realtimeSinceStartup - _lastReconcileAt < 1f) return;
             _lastReconcileAt = Time.realtimeSinceStartup;
-            SendTrackingState(_localTracking);
+            SendTrackingState(LocalTracking);
         }
 
         void ApplyLocalTracking(HauntTracking next, bool immediateRecovery)
         {
+            if (!RoomAligned) next = HauntTracking.Lost;
             if (next == _localTracking) { _trackingRecoverCandidateAt = -1f; return; }
             if (next == HauntTracking.Tracking && !immediateRecovery)
             {
@@ -1538,7 +1546,7 @@ namespace ARPartyHorror.Haunt
         void PumpPose()
         {
             if (_link != HauntLinkState.Joined || _socket == null || _poseSource == null || _package == null) return;
-            if (_localTracking != HauntTracking.Tracking) return; // lost/limited is carried by the trackingState command
+            if (ActionsPausedForTracking) return; // lost/limited is carried by the trackingState command
             float now = Time.realtimeSinceStartup;
             if (now < _nextPoseAt) return;
             float heartbeat = PoseHeartbeat(_view, poseHeartbeatSeconds);
@@ -1586,7 +1594,11 @@ namespace ARPartyHorror.Haunt
                 OpenSocket();
             }
 
-            if (reportArTracking)
+            if (!RoomAligned)
+            {
+                ApplyLocalTracking(HauntTracking.Lost, false);
+            }
+            else if (reportArTracking)
             {
                 var ar = ReadArSession();
                 if (ar.HasValue) ApplyLocalTracking(ar.Value, false);

@@ -514,6 +514,8 @@ namespace ARPartyHorror.Tests
         {
             Assert.IsFalse(FloodArLogic.LocalizationLost(false, true, false));
             Assert.IsFalse(FloodArLogic.LocalizationLost(true, false, false));
+            Assert.IsTrue(FloodArLogic.LocalizationLost(true, false, false, false),
+                "A paired but suspended tracker is waiting for a fresh localization");
             Assert.IsFalse(FloodArLogic.LocalizationLost(true, true, true));
             Assert.IsTrue(FloodArLogic.LocalizationLost(false, true, true, false), "An active tracker cannot act in a different room");
             bool lost = FloodArLogic.LocalizationLost(true, true, validLocation, frameMatches);

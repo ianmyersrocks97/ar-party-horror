@@ -172,7 +172,7 @@ namespace ARPartyHorror.Haunt
         }
 
         public static bool LocalizationLost(bool required, bool trackerActive, bool locationValid, bool frameMatches = true) =>
-            trackerActive && (!frameMatches || (required && !locationValid));
+            !frameMatches || (trackerActive && required && !locationValid);
 
         public static bool CanAct(FloodArView view, bool gated)
         {

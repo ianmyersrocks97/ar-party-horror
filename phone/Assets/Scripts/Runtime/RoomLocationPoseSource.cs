@@ -97,6 +97,29 @@ namespace ARPartyHorror
                 (string.IsNullOrEmpty(trackerFrame) || string.Equals(packageFrame, trackerFrame, StringComparison.Ordinal));
         }
 
+        // ARCore knowing where the camera is does not mean that it is localized
+        // in the room the host currently uses. Check the parsed map as well as
+        // the wire header, including after a failed room deserialization.
+        public bool AllowsGameplay(MinotaurPackageHeader header)
+        {
+            var tracker = LocationTracker;
+            if (tracker == null) return true;
+            var location = tracker.GameLocation;
+            return AlignmentReady(tracker.IsConfigured, tracker.IsActive,
+                location != null && location.IsRoomLocationValid,
+                header, ActivePackage, location?.RoomFrameId, tracker.ActiveFrameId);
+        }
+
+        public static bool AlignmentReady(bool paired, bool active, bool localized,
+            MinotaurPackageHeader header, RoomPackageV2 parsed, string locationFrame, string trackerFrame)
+        {
+            if (!paired && !active) return true;
+            return active && localized && header != null && parsed != null &&
+                header.roomId == parsed.roomId && header.mapRevision == parsed.mapRevision &&
+                header.frameId == parsed.frameId && !string.IsNullOrEmpty(trackerFrame) &&
+                FrameIdsMatch(parsed.frameId, locationFrame, trackerFrame);
+        }
+
         public bool TryGetRoomPose(out Vector3 position, out Quaternion rotation)
         {
             position = Vector3.zero;
