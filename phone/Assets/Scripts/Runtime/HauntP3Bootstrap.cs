@@ -16,8 +16,8 @@ namespace ARPartyHorror
     /// MinotaurArWorldPresenter, SupportCreatureArPresenter, DraculaMirrorArPresenter,
     /// QueenVentSealArPresenter, TalosDefuseArPresenter, GolemWipeArPresenter, DrownedSealArPresenter,
     /// ClownStrikeArPresenter, WerewolfRestraintArPresenter, CerberusGateArPresenter,
-    /// FairyVoteArPresenter, DemonBanishArPresenter, TrollTollArPresenter, OfferingInteractionController,
-    /// and BreatherShopController.
+    /// FairyVoteArPresenter, DemonBanishArPresenter, TrollTollArPresenter, GuardianWakesArPresenter,
+    /// FloodArPresenter, BruteArPresenter, SageArPresenter, OfferingInteractionController and BreatherShopController.
     /// </summary>
     public sealed class HauntP3Bootstrap : MonoBehaviour
     {
@@ -67,6 +67,10 @@ namespace ARPartyHorror
         [SerializeField] private FairyVoteArPresenter fairyPresenter;
         [SerializeField] private DemonBanishArPresenter demonPresenter;
         [SerializeField] private TrollTollArPresenter trollPresenter;
+        [SerializeField] private GuardianWakesArPresenter guardianPresenter;
+        [SerializeField] private FloodArPresenter floodPresenter;
+        [SerializeField] private BruteArPresenter brutePresenter;
+        [SerializeField] private SageArPresenter sagePresenter;
         [SerializeField] private RoomOcclusionMeshLoader occlusionMeshLoader;
         [SerializeField] private OfferingInteractionController interactionController;
         [SerializeField] private BreatherShopController breatherShop;
@@ -95,6 +99,10 @@ namespace ARPartyHorror
         public FairyVoteArPresenter FairyPresenter { get; private set; }
         public DemonBanishArPresenter DemonPresenter { get; private set; }
         public TrollTollArPresenter TrollPresenter { get; private set; }
+        public GuardianWakesArPresenter GuardianPresenter => guardianPresenter;
+        public FloodArPresenter FloodPresenter => floodPresenter;
+        public BruteArPresenter BrutePresenter => brutePresenter;
+        public SageArPresenter SagePresenter => sagePresenter;
         public RoomOcclusionMeshLoader OcclusionMeshLoader => occlusionMeshLoader;
         public OfferingInteractionController InteractionController => interactionController;
         public BreatherShopController ShopController => breatherShop;
@@ -307,6 +315,10 @@ namespace ARPartyHorror
             DemonPresenter = demonPresenter;
             if (trollPresenter == null) trollPresenter = GetOrAddChildComponent<TrollTollArPresenter>("TrollTollArPresenter");
             TrollPresenter = trollPresenter;
+            if (guardianPresenter == null) guardianPresenter = GetOrAddChildComponent<GuardianWakesArPresenter>(nameof(GuardianWakesArPresenter));
+            if (floodPresenter == null) floodPresenter = GetOrAddChildComponent<FloodArPresenter>(nameof(FloodArPresenter));
+            if (brutePresenter == null) brutePresenter = GetOrAddChildComponent<BruteArPresenter>(nameof(BruteArPresenter));
+            if (sagePresenter == null) sagePresenter = GetOrAddChildComponent<SageArPresenter>(nameof(SageArPresenter));
             if (occlusionMeshLoader == null) occlusionMeshLoader = GetOrAddChildComponent<RoomOcclusionMeshLoader>("RoomOcclusionMeshLoader");
             if (interactionController == null) interactionController = GetOrAddChildComponent<OfferingInteractionController>("OfferingInteractionController");
             if (breatherShop == null) breatherShop = GetOrAddChildComponent<BreatherShopController>("BreatherShopController");
@@ -398,6 +410,13 @@ namespace ARPartyHorror
             if (trollPresenter != null && minotaurClient != null)
             {
                 trollPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
+            }
+            if (minotaurClient != null)
+            {
+                if (guardianPresenter != null) guardianPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
+                if (floodPresenter != null) floodPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
+                if (brutePresenter != null) brutePresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
+                if (sagePresenter != null) sagePresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
             }
             if (occlusionMeshLoader != null && locationTracker != null)
             {
@@ -555,7 +574,7 @@ namespace ARPartyHorror
             bool isDemon = hasView && view.IsDemonHaunt;
             bool isTroll = hasView && view.IsTrollHaunt;
 
-            // Keep worldPresenter enabled across all 12 haunts so shared downed-teammate revive beacons stay visible.
+            // Keep shared downed-teammate revive beacons visible in every haunt.
             if (worldPresenter != null && !worldPresenter.enabled)
             {
                 worldPresenter.enabled = true;
@@ -571,8 +590,12 @@ namespace ARPartyHorror
             if (fairyPresenter != null) fairyPresenter.SetUiVisible(isFairy);
             if (demonPresenter != null) demonPresenter.SetUiVisible(isDemon);
             if (trollPresenter != null) trollPresenter.SetUiVisible(isTroll);
+            if (guardianPresenter != null) guardianPresenter.SetUiVisible(hasView && view.IsGuardianHaunt);
+            if (floodPresenter != null) floodPresenter.SetUiVisible(hasView && view.IsFloodHaunt);
+            if (brutePresenter != null) brutePresenter.SetUiVisible(hasView && view.IsBruteHaunt);
+            if (sagePresenter != null) sagePresenter.SetUiVisible(hasView && view.IsSageHaunt);
 
-            // Hands-free spatial input and 11-game-type overlay stay active across ALL 12 haunts.
+            // Hands-free spatial input and the game-type overlay stay active across all haunts.
             if (handsFreeController != null && !handsFreeController.enabled)
             {
                 handsFreeController.enabled = true;

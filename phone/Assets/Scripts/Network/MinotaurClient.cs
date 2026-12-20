@@ -64,7 +64,13 @@ namespace ARPartyHorror.Haunt
         public bool IsFairyHaunt => string.Equals(scenarioId, "H9-02.fairy-vote", StringComparison.OrdinalIgnoreCase);
         public bool IsDemonHaunt => string.Equals(scenarioId, "H5-01.demon-banish", StringComparison.OrdinalIgnoreCase);
         public bool IsTrollHaunt => string.Equals(scenarioId, "H9-03.troll-toll", StringComparison.OrdinalIgnoreCase);
-        public bool IsNonMinotaurHaunt => IsDraculaHaunt || IsQueenHaunt || IsTalosHaunt || IsGolemHaunt || IsDrownedHaunt || IsClownHaunt || IsWerewolfHaunt || IsCerberusHaunt || IsFairyHaunt || IsDemonHaunt || IsTrollHaunt;
+        public bool IsGuardianHaunt => string.Equals(scenarioId, "H7-03.guardian-wakes", StringComparison.OrdinalIgnoreCase);
+        public bool IsFloodHaunt => string.Equals(scenarioId, "H8-03.high-water", StringComparison.OrdinalIgnoreCase);
+        public bool IsBruteHaunt => string.Equals(scenarioId, "H1-02.lay-them-to-rest", StringComparison.OrdinalIgnoreCase);
+        public bool IsSageHaunt => string.Equals(scenarioId, "H9-01.name-and-wards", StringComparison.OrdinalIgnoreCase);
+        public bool IsNonMinotaurHaunt => IsDraculaHaunt || IsQueenHaunt || IsTalosHaunt || IsGolemHaunt || IsDrownedHaunt ||
+            IsClownHaunt || IsWerewolfHaunt || IsCerberusHaunt || IsFairyHaunt || IsDemonHaunt || IsTrollHaunt ||
+            IsGuardianHaunt || IsFloodHaunt || IsBruteHaunt || IsSageHaunt;
         public string phase;
         public string hostId;
         public bool hostPaused;
@@ -79,7 +85,7 @@ namespace ARPartyHorror.Haunt
         public bool trackingImmune;
         public int hp;
         public bool downed;
-        /// <summary>Private <c>you.stone</c> (Troll petrification): the server keeps <c>downed=false</c> for stone players, but every action returns PLAYER_STONE.</summary>
+        /// <summary>Private <c>you.stone</c> in Troll and Sage. A petrified player is distinct from a downed player.</summary>
         public bool stone;
         /// <summary>Ids of every player whose public <c>players[].stone</c> is true.</summary>
         public List<string> stonePlayerIds = new List<string>();
