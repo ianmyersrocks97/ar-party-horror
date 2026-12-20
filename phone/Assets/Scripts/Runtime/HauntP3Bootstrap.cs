@@ -74,6 +74,7 @@ namespace ARPartyHorror
         [SerializeField] private RoomOcclusionMeshLoader occlusionMeshLoader;
         [SerializeField] private OfferingInteractionController interactionController;
         [SerializeField] private BreatherShopController breatherShop;
+        [SerializeField] private HostRoundControls hostRoundControls;
         [SerializeField] private P3JoinFallbackController joinFallback;
 
         public LanBeaconDiscovery Discovery => discovery;
@@ -322,6 +323,7 @@ namespace ARPartyHorror
             if (occlusionMeshLoader == null) occlusionMeshLoader = GetOrAddChildComponent<RoomOcclusionMeshLoader>("RoomOcclusionMeshLoader");
             if (interactionController == null) interactionController = GetOrAddChildComponent<OfferingInteractionController>("OfferingInteractionController");
             if (breatherShop == null) breatherShop = GetOrAddChildComponent<BreatherShopController>("BreatherShopController");
+            if (hostRoundControls == null) hostRoundControls = GetOrAddChildComponent<HostRoundControls>("HostRoundControls");
             if (joinFallback == null) joinFallback = GetOrAddChildComponent<P3JoinFallbackController>("P3JoinFallbackController");
         }
 
@@ -430,6 +432,10 @@ namespace ARPartyHorror
             if (breatherShop != null && minotaurClient != null)
             {
                 breatherShop.Bind(minotaurClient, locationTracker);
+            }
+            if (hostRoundControls != null && minotaurClient != null)
+            {
+                hostRoundControls.Bind(minotaurClient, locationTracker);
             }
             if (joinFallback != null && minotaurClient != null)
             {
@@ -545,6 +551,7 @@ namespace ARPartyHorror
 
         private void OnClientJoined(string playerId, bool rejoined)
         {
+            UpdateActiveHauntVisibility(null);
             SyncLandmarkEditorCredentials();
         }
 
@@ -594,6 +601,7 @@ namespace ARPartyHorror
             if (floodPresenter != null) floodPresenter.SetUiVisible(hasView && view.IsFloodHaunt);
             if (brutePresenter != null) brutePresenter.SetUiVisible(hasView && view.IsBruteHaunt);
             if (sagePresenter != null) sagePresenter.SetUiVisible(hasView && view.IsSageHaunt);
+            if (hostRoundControls != null) hostRoundControls.SetUiVisible(hasView);
 
             // Hands-free spatial input and the game-type overlay stay active across all haunts.
             if (handsFreeController != null && !handsFreeController.enabled)
