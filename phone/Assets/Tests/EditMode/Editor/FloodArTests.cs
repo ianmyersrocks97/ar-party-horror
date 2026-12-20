@@ -316,6 +316,85 @@ namespace ARPartyHorror.Tests
             Assert.IsFalse(press.Active);
         }
 
+        [TestCase(FloodHoldAction.Begin, false), TestCase(FloodHoldAction.Begin, true)]
+        [TestCase(FloodHoldAction.Acknowledge, false), TestCase(FloodHoldAction.Acknowledge, true)]
+        [TestCase(FloodHoldAction.Finish, false), TestCase(FloodHoldAction.Finish, true)]
+        public void RejectedInFlightSealWaitsForThawAndRespectsRelease(FloodHoldAction action, bool release)
+        {
+            var snap = OpenSeal();
+            var press = new FloodSealPress();
+            var view = Read(snap);
+            bool gaze = action == FloodHoldAction.Acknowledge;
+            press.Begin(view, gaze, gaze ? (int?)null : 7, 0f, "begin");
+            if (action != FloodHoldAction.Begin)
+            {
+                ConfirmSeal(snap);
+                if (action == FloodHoldAction.Finish) snap["you"]["hold"]["remainingMs"] = 0;
+                view = Read(snap);
+                press.Observe(view, 0.1f);
+                Assert.AreEqual(action, press.Next(view, 0.1f, false, false));
+                press.Sent(action, 0.1f, "seal-command");
+            }
+            string id = action == FloodHoldAction.Begin ? "begin" : "seal-command";
+            press.Reject("HOST_PAUSED", "unrelated", 0.15f);
+            Assert.IsFalse(press.AwaitingSnapshot);
+            Assert.AreEqual(action == FloodHoldAction.Finish, press.Finishing);
+            press.Reject("HOST_PAUSED", id, 0.2f);
+            Assert.IsTrue(press.AwaitingSnapshot);
+            Assert.IsFalse(press.Finishing);
+            Assert.AreEqual(FloodHoldAction.None, press.Next(view, 0.21f, false, false),
+                "The pre-error snapshot still looks live");
+            snap["haunt"]["hostPaused"] = true;
+            var frozen = Read(snap);
+            press.Observe(frozen, 0.3f);
+            if (release)
+            {
+                if (gaze) press.Release();
+                else Assert.IsTrue(press.ReleasePointer(7, false, true));
+            }
+            Assert.AreEqual(FloodHoldAction.None, press.Next(frozen, 30f, true, true));
+            snap["haunt"]["hostPaused"] = false;
+            var resumed = Read(snap);
+            press.Observe(resumed, 31f);
+            var retry = press.Next(resumed, 31f, false, false);
+            if (release && action == FloodHoldAction.Begin)
+            {
+                Assert.AreEqual(FloodHoldAction.None, retry);
+                Assert.IsFalse(press.Active, "A rejected begin never created a channel to cancel");
+                return;
+            }
+            Assert.AreEqual(release ? FloodHoldAction.Cancel : action, retry);
+            Assert.AreEqual(action == FloodHoldAction.Begin ? null : "seal2", press.ChannelId);
+            press.Sent(retry, 31f, "retry");
+            press.Reject("HOST_PAUSED", id, 31.01f);
+            Assert.IsFalse(press.AwaitingSnapshot, "A stale error cannot freeze a newer command");
+            Assert.AreEqual(FloodHoldAction.None, press.Next(resumed, 31.02f, false, false));
+            if (release) Assert.IsFalse(press.Active);
+        }
+
+        [TestCase("HOST_PAUSED"), TestCase("HOLD_TOO_SHORT")]
+        public void RejectedFinishRenewsUntilTheServerSaysReadyAgain(string code)
+        {
+            var snap = OpenSeal();
+            var press = new FloodSealPress();
+            press.Begin(Read(snap), true, null, 0f, "start");
+            ConfirmSeal(snap);
+            snap["you"]["hold"]["remainingMs"] = 0;
+            var ready = Read(snap);
+            press.Observe(ready, 0.1f);
+            press.Sent(FloodHoldAction.Finish, 0.1f, "finish");
+            press.Reject(code, "finish", 0.15f);
+            Assert.AreEqual(FloodHoldAction.None, press.Next(ready, 0.2f, false, false));
+            snap["you"]["hold"]["remainingMs"] = 120;
+            var corrected = Read(snap);
+            press.Observe(corrected, 0.3f);
+            Assert.AreEqual(FloodHoldAction.Acknowledge, press.Next(corrected, 0.3f, false, false));
+            press.Sent(FloodHoldAction.Acknowledge, 0.3f, "renew");
+            press.Observe(ready, 0.42f);
+            Assert.AreEqual(FloodHoldAction.Finish, press.Next(ready, 0.42f, false, false));
+            Assert.AreEqual("seal2", press.ChannelId);
+        }
+
         [TestCase(0f, 1f, 0f, -1f)]
         [TestCase(0.70710678f, 0.70710678f, -1f, 0f)]
         [TestCase(-0.70710678f, 0.70710678f, 1f, 0f)]
@@ -416,13 +495,28 @@ namespace ARPartyHorror.Tests
             }
         }
 
-        [Test]
-        public void InvalidActiveLocalizationBlocksGameplayAndEndsAnExistingHold()
+        [TestCase("LOBBY"), TestCase("PREP")]
+        public void MultiplayerGuidanceFitsBelowTheNotchBeforePlay(string phase)
+        {
+            var snap = Snapshot(phase);
+            snap["haunt"]["soloHard"] = false;
+            var band = HauntArHudBands.ResolveWave13Banner(0.94f, false, false);
+            Assert.IsTrue(band.visible);
+            StringAssert.Contains("The Flood", FloodArLogic.FormatStatusBanner(Read(snap)));
+            foreach (var other in HauntArHudBands.OccupiedByOthers(0.025f, 0.94f, false))
+                Assert.IsFalse(band.Intersects(other));
+            Assert.IsFalse(band.Intersects(FloodArLogic.ItemBand(false, true)));
+            Assert.IsFalse(band.Intersects(FloodArLogic.ItemBand(false, false)));
+        }
+
+        [TestCase(true, false), TestCase(false, true)]
+        public void InvalidActiveLocalizationBlocksGameplayAndEndsAnExistingHold(bool validLocation, bool frameMatches)
         {
             Assert.IsFalse(FloodArLogic.LocalizationLost(false, true, false));
             Assert.IsFalse(FloodArLogic.LocalizationLost(true, false, false));
             Assert.IsFalse(FloodArLogic.LocalizationLost(true, true, true));
-            bool lost = FloodArLogic.LocalizationLost(true, true, false);
+            Assert.IsTrue(FloodArLogic.LocalizationLost(false, true, true, false), "An active tracker cannot act in a different room");
+            bool lost = FloodArLogic.LocalizationLost(true, true, validLocation, frameMatches);
             Assert.IsTrue(lost);
             var snap = OpenSeal();
             snap["players"] = JArray.Parse("[{'id':'p2','nodeId':'lower','connected':true,'downed':true}]");

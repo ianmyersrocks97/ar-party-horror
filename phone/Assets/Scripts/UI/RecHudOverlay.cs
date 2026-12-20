@@ -56,12 +56,14 @@ namespace ARPartyHorror.Haunt
             if (client == null) return;
             client.ActionsPausedChanged -= OnPausedChanged;
             client.LinkStateChanged -= OnLinkChanged;
+            client.SnapshotReceived -= OnSnapshot;
             client.AllStopped -= OnAllStop;
             client.Resumed -= OnResumed;
             client.HostChanged -= OnHostChanged;
             if (!on) return;
             client.ActionsPausedChanged += OnPausedChanged;
             client.LinkStateChanged += OnLinkChanged;
+            client.SnapshotReceived += OnSnapshot;
             client.AllStopped += OnAllStop;
             client.Resumed += OnResumed;
             client.HostChanged += OnHostChanged;
@@ -69,6 +71,7 @@ namespace ARPartyHorror.Haunt
 
         void OnPausedChanged(bool p, string r) { RefreshBanner(); }
         void OnLinkChanged(HauntLinkState s) { RefreshBanner(); }
+        void OnSnapshot(MinotaurView view) { RefreshBanner(); }
         void OnAllStop(MinotaurAllStopEvent e) { RefreshBanner(); }
         void OnResumed(MinotaurResumedEvent e) { RefreshBanner(); }
         void OnHostChanged(MinotaurHostChangedEvent e) { RefreshBanner(); }

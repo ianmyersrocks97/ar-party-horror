@@ -20,6 +20,9 @@ namespace ARPartyHorror.Haunt
         public readonly string id;
         public readonly int fragmentIndex;
 
+        public bool Matches(SageCommand other) => action != SageAction.None &&
+            action == other.action && id == other.id && fragmentIndex == other.fragmentIndex;
+
         public SageCommand(SageAction action, string id = null, int fragmentIndex = 0)
         {
             this.action = action;
@@ -103,6 +106,7 @@ namespace ARPartyHorror.Haunt
         public int incomingMs = -1;
         public bool canSidestep;
         public bool reviving;
+        public string activeReviveTarget;
         public int reviveRemainingMs;
         public string blessTarget;
         public string reviveTarget;
@@ -223,9 +227,11 @@ namespace ARPartyHorror.Haunt
             if (haunt?["revives"] is JArray revives)
                 foreach (JObject revive in revives.Children<JObject>())
                 {
-                    rescuing.Add(Str(revive, "targetId"));
+                    string target = Str(revive, "targetId");
+                    rescuing.Add(target);
                     if (view.playerId == null || Str(revive, "reviverId") != view.playerId) continue;
                     view.reviving = true;
+                    view.activeReviveTarget = target;
                     view.reviveRemainingMs = Int(revive, "remainingMs");
                 }
 
@@ -332,7 +338,8 @@ namespace ARPartyHorror.Haunt
 
         public static SageCommand Rescue(SageArView view, bool gated)
         {
-            if (CanAct(view, gated) && view.reviving) return new SageCommand(SageAction.CancelRevive);
+            if (CanAct(view, gated) && view.reviving && !string.IsNullOrEmpty(view.activeReviveTarget))
+                return new SageCommand(SageAction.CancelRevive, view.activeReviveTarget);
             return CanStartRole(view, gated) && view.reviveTarget != null
                 ? new SageCommand(SageAction.Revive, view.reviveTarget) : default;
         }
@@ -372,7 +379,9 @@ namespace ARPartyHorror.Haunt
         {
             bool breather = view.phase == "BREATHER_1" || view.phase == "BREATHER_2";
             safety |= view.hostPaused || view.phase == "STOPPED";
-            var band = HauntArHudBands.ResolveBanner(safeTop, breather, view.phase == "LOBBY", safety);
+            if (view.phase == "LOBBY" || view.phase == "PREP")
+                return HauntArHudBands.ResolveWave13Banner(safeTop, breather, safety);
+            var band = HauntArHudBands.ResolveBanner(safeTop, breather, safetyOverlay: safety);
             if (view.Play && !safety)
             {
                 // Expand the shared middle strip only in play, between the touch row and shared status.
@@ -463,6 +472,46 @@ namespace ARPartyHorror.Haunt
 
 
     /// <summary>Owns a single pressed objective and matches its authoritative self hold.</summary>
+    public sealed class SageTapPress
+    {
+        private SageCommand command;
+        private SageArView pressedView;
+        private int pressedPointer;
+        private int pressedJoin;
+
+        public void Begin(int pointer, int join, SageArView view, SageCommand shown, SageCommand current)
+        {
+            Reset();
+            if (!shown.Matches(current)) return;
+            command = shown;
+            pressedView = view;
+            pressedPointer = pointer;
+            pressedJoin = join;
+        }
+
+        public void Revalidate(int join, SageArView view, SageCommand current)
+        {
+            if (pressedView != null && (pressedJoin != join || pressedView.playerId != view.playerId ||
+                pressedView.generation != view.generation || pressedView.phase != view.phase ||
+                pressedView.nodeId != view.nodeId || !command.Matches(current))) Reset();
+        }
+
+        public SageCommand Release(int pointer, int join, SageArView view, SageCommand current)
+        {
+            if (pressedView == null || pressedPointer != pointer) return default;
+            Revalidate(join, view, current);
+            SageCommand result = command;
+            Reset();
+            return result;
+        }
+
+        public void Reset()
+        {
+            command = default;
+            pressedView = null;
+        }
+    }
+
     public sealed class SageHoldPress
     {
         private string kind;
@@ -473,6 +522,8 @@ namespace ARPartyHorror.Haunt
         private bool released;
         private bool frozen;
         private bool interrupted;
+        private SageCommand retryBegin;
+        private SageCommand begin;
         private float deadline;
         private float nextAck;
         private float nextFinish;
@@ -482,6 +533,8 @@ namespace ARPartyHorror.Haunt
         public void Begin(SageCommand command, SageArView view, float now)
         {
             kind = SageArLogic.HoldKind(command.action);
+            begin = command;
+            retryBegin = default;
             node = view.nodeId;
             phase = view.phase;
             generation = view.generation;
@@ -496,9 +549,20 @@ namespace ARPartyHorror.Haunt
         {
             kind = null;
             channel = null;
+            retryBegin = default;
         }
 
         public void Release() { released = true; }
+
+        public void RejectBegin(string code)
+        {
+            if (code == "HOST_PAUSED" && Active)
+            {
+                frozen = true;
+                retryBegin = begin;
+            }
+            else Reset();
+        }
 
         public SageCommand Step(SageArView view, bool gated, float now, bool hostPaused = false, bool visible = true)
         {
@@ -525,10 +589,23 @@ namespace ARPartyHorror.Haunt
             {
                 if (!matching)
                 {
-                    if ((!frozen && now >= deadline) || !string.IsNullOrEmpty(view.holdId)) Reset();
+                    if ((!frozen && now >= deadline) || !string.IsNullOrEmpty(view.holdId))
+                    {
+                        Reset();
+                        return default;
+                    }
+                    if (!frozen && visible && retryBegin.action != SageAction.None)
+                    {
+                        var retry = retryBegin;
+                        retryBegin = default;
+                        if (!released && !interrupted && retry.Matches(SageArLogic.Objective(view, gated)))
+                            return retry;
+                        Reset();
+                    }
                     return default;
                 }
                 channel = view.holdId;
+                retryBegin = default;
             }
 
             if (!matching || view.holdId != channel)
@@ -583,12 +660,16 @@ namespace ARPartyHorror.Haunt
         private int joinGeneration = -1;
         private bool uiAllowed = true;
         private bool wired;
-        private SageCommand armedFragment;
-        private int armedPointer;
+        private readonly SageTapPress fragmentPress = new SageTapPress();
+        private readonly SageTapPress rescuePress = new SageTapPress();
+        private readonly SageTapPress strikePress = new SageTapPress();
+        private readonly SageTapPress dodgePress = new SageTapPress();
+        private SageCommand shownFragment, shownRescue, shownStrike, shownDodge;
         private float strikeAt;
         private float dodgeAt;
         private float fragmentAt;
         private string beginCommandId;
+        private bool awaitingBeginSnapshot;
         private string feedback;
         private float feedbackUntil;
         private int displayedGeneration;
@@ -649,19 +730,7 @@ namespace ARPartyHorror.Haunt
             backdrop.effectDistance = new Vector2(2, -2);
 
             fragmentButton = Button("Speak Fragment", font, 0.03f, 0.49f, 0.555f, 0.63f);
-            var fragmentTouch = fragmentButton.gameObject.AddComponent<B4HoldButton>();
-            fragmentTouch.PointerPressed += pointer =>
-            {
-                armedPointer = pointer;
-                armedFragment = SageArLogic.Fragment(CurrentView, InputGated);
-            };
-            fragmentTouch.PointerClicked += pointer =>
-            {
-                if (pointer == armedPointer && SageArLogic.MatchesFragment(armedFragment, CurrentView, InputGated))
-                    Speak(armedFragment);
-                Disarm();
-            };
-            fragmentTouch.Submitted += () => Speak(SageArLogic.Fragment(CurrentView, InputGated));
+            BindTap(fragmentButton, fragmentPress, () => shownFragment, FragmentTap, Speak);
 
             objectiveButton = Button("Hold Objective", font, 0.03f, 0.49f, 0.485f, 0.55f);
             var objectiveTouch = objectiveButton.gameObject.AddComponent<B4HoldButton>();
@@ -669,13 +738,27 @@ namespace ARPartyHorror.Haunt
             objectiveTouch.Released += ReleaseHold;
 
             rescueButton = Button("Revive", font, 0.03f, 0.49f, 0.40f, 0.48f);
-            rescueButton.onClick.AddListener(() => Send(SageArLogic.Rescue(CurrentView, InputGated || hold.Active)));
+            BindTap(rescueButton, rescuePress, () => shownRescue,
+                () => SageArLogic.Rescue(CurrentView, TapGated), command => Send(command));
             strikeButton = Button("Strike", font, 0.51f, 0.97f, 0.485f, 0.55f);
-            strikeButton.onClick.AddListener(Strike);
+            BindTap(strikeButton, strikePress, () => shownStrike, StrikeTap, Strike);
             dodgeButton = Button("Sidestep", font, 0.51f, 0.97f, 0.555f, 0.63f);
-            dodgeButton.onClick.AddListener(Dodge);
+            BindTap(dodgeButton, dodgePress, () => shownDodge, DodgeTap, Dodge);
             pickupButton = ItemButton(font, true);
             dropButton = ItemButton(font, false);
+        }
+
+        private void BindTap(Button button, SageTapPress press, Func<SageCommand> shown,
+            Func<SageCommand> current, Action<SageCommand> send)
+        {
+            var touch = button.gameObject.AddComponent<B4HoldButton>();
+            touch.PointerPressed += pointer => press.Begin(pointer, joinGeneration, CurrentView, shown(), current());
+            touch.PointerClicked += pointer => send(press.Release(pointer, joinGeneration, CurrentView, current()));
+            touch.Submitted += () =>
+            {
+                SageCommand command = current();
+                if (shown().Matches(command)) send(command);
+            };
         }
 
         private Button Button(string label, Font font, float left, float right, float bottom, float top)
@@ -761,11 +844,13 @@ namespace ARPartyHorror.Haunt
         private bool CurrentSeat => client != null && client.IsCurrentSession(client.View) &&
             joinGeneration == client.JoinGeneration && CurrentView.playerId == client.PlayerId &&
             CurrentView.generation == client.StopGeneration;
-        private bool LocalizationLost => SageArLogic.LocalizationLost(requireRoomLocalization,
-            tracker != null && tracker.IsActive, tracker != null && tracker.GameLocation != null &&
-            tracker.GameLocation.IsRoomLocationValid);
+        private bool LocalizationLost => !RoomLocationPoseSource.MatchesFrame(tracker, client) ||
+            SageArLogic.LocalizationLost(requireRoomLocalization,
+                tracker != null && tracker.IsActive, tracker != null && tracker.GameLocation != null &&
+                tracker.GameLocation.IsRoomLocationValid);
         private bool FrozenPress => hold.Active && CurrentSeat && !client.Stopped && (client.HostPaused || CurrentView.hostPaused);
         private bool InputGated => !uiAllowed || !CurrentSeat || client.ActionsPaused || LocalizationLost;
+        private bool TapGated => InputGated || hold.Active;
 
         private void OnSnapshot(MinotaurView latest)
         {
@@ -783,6 +868,11 @@ namespace ARPartyHorror.Haunt
             }
             displayedGeneration = next.generation;
             CurrentView = next;
+            awaitingBeginSnapshot = false;
+            fragmentPress.Revalidate(joinGeneration, next, FragmentTap());
+            rescuePress.Revalidate(joinGeneration, next, SageArLogic.Rescue(next, TapGated));
+            strikePress.Revalidate(joinGeneration, next, StrikeTap());
+            dodgePress.Revalidate(joinGeneration, next, DodgeTap());
             StepHold();
         }
 
@@ -805,7 +895,8 @@ namespace ARPartyHorror.Haunt
             if (beginCommandId != null && commandId == beginCommandId &&
                 string.IsNullOrEmpty(CurrentView.holdId))
             {
-                hold.Reset();
+                hold.RejectBegin(code);
+                awaitingBeginSnapshot = code == "HOST_PAUSED";
                 beginCommandId = null;
             }
             switch (code)
@@ -823,7 +914,13 @@ namespace ARPartyHorror.Haunt
             feedbackUntil = Time.unscaledTime + 2f;
         }
 
-        private void Disarm() { armedFragment = default; }
+        private void Disarm()
+        {
+            fragmentPress.Reset();
+            rescuePress.Reset();
+            strikePress.Reset();
+            dodgePress.Reset();
+        }
 
         private void ResetPresenter()
         {
@@ -831,6 +928,7 @@ namespace ARPartyHorror.Haunt
             ReleaseHold();
             hold.Reset();
             beginCommandId = null;
+            awaitingBeginSnapshot = false;
             joinGeneration = -1;
             CurrentView = new SageArView();
             feedback = null;
@@ -841,9 +939,17 @@ namespace ARPartyHorror.Haunt
 
         private void Speak(SageCommand command)
         {
-            if (Time.unscaledTime < fragmentAt || hold.Active || !SageArLogic.MatchesFragment(command, CurrentView, InputGated)) return;
             if (Send(command)) fragmentAt = Time.unscaledTime + 0.4f;
         }
+
+        private SageCommand FragmentTap() => Time.unscaledTime < fragmentAt
+            ? default : SageArLogic.Fragment(CurrentView, TapGated);
+
+        private SageCommand StrikeTap() => Time.unscaledTime < strikeAt
+            ? default : SageArLogic.Combat(CurrentView, TapGated, false);
+
+        private SageCommand DodgeTap() => Time.unscaledTime < dodgeAt
+            ? default : SageArLogic.Combat(CurrentView, TapGated, true);
 
         private void PressHold()
         {
@@ -861,10 +967,13 @@ namespace ARPartyHorror.Haunt
 
         private void StepHold()
         {
-            if (!hold.Active) return;
+            if (!hold.Active || awaitingBeginSnapshot) return;
             if (!CurrentSeat || client.Stopped) { hold.Reset(); return; }
-            Send(hold.Step(CurrentView, client.ActionsPausedForTracking || LocalizationLost,
-                Time.unscaledTime, client.HostPaused, uiAllowed));
+            SageCommand command = hold.Step(CurrentView, client.ActionsPausedForTracking || LocalizationLost,
+                Time.unscaledTime, client.HostPaused, uiAllowed);
+            if (SageArLogic.HoldKind(command.action) != null)
+                Send(command, id => beginCommandId = id);
+            else Send(command);
         }
 
         private bool Send(SageCommand command, Action<string> captureCommandId = null)
@@ -882,19 +991,17 @@ namespace ARPartyHorror.Haunt
 
         private void OnSlash(float magnitude)
         {
-            if (handsFreeMode) Strike();
+            if (handsFreeMode) Strike(StrikeTap());
         }
 
-        private void Strike()
+        private void Strike(SageCommand command)
         {
-            if (Time.unscaledTime >= strikeAt && Send(SageArLogic.Combat(CurrentView, InputGated || hold.Active, false)))
-                strikeAt = Time.unscaledTime + 1f;
+            if (Send(command)) strikeAt = Time.unscaledTime + 1f;
         }
 
-        private void Dodge()
+        private void Dodge(SageCommand command)
         {
-            if (Time.unscaledTime >= dodgeAt && Send(SageArLogic.Combat(CurrentView, InputGated || hold.Active, true)))
-                dodgeAt = Time.unscaledTime + 0.5f;
+            if (Send(command)) dodgeAt = Time.unscaledTime + 0.5f;
         }
 
         private void Update()
@@ -919,10 +1026,10 @@ namespace ARPartyHorror.Haunt
                 if (banner.text != status) banner.text = status;
             }
 
-            SageCommand fragment = SageArLogic.Fragment(view, gated || busy);
+            shownFragment = FragmentTap();
             bool localText = !gated && view.fragmentIndex > 0 && !string.IsNullOrEmpty(view.fragmentText);
             SetButton(fragmentButton, localText ? $"Fragment {view.fragmentIndex} · {view.fragmentText}" : null,
-                fragment.action != SageAction.None && Time.unscaledTime >= fragmentAt);
+                shownFragment.action != SageAction.None);
             SageCommand objective = SageArLogic.Objective(view, gated || busy);
             string holdLabel = ObjectiveLabel(objective.action);
             if (busy)
@@ -938,10 +1045,13 @@ namespace ARPartyHorror.Haunt
             }
             SetButton(objectiveButton, holdLabel, true);
             SageCommand rescue = SageArLogic.Rescue(view, gated || busy);
+            shownRescue = rescue;
             SetButton(rescueButton, rescue.action == SageAction.CancelRevive ? "Cancel revive" :
                 rescue.action == SageAction.Revive ? "Revive " + rescue.id : null, true);
             SageCommand strike = SageArLogic.Combat(view, gated || busy, false);
+            shownStrike = StrikeTap();
             SetButton(strikeButton, strike.action == SageAction.Strike ? "Strike" : null, Time.unscaledTime >= strikeAt);
+            shownDodge = DodgeTap();
             SetButton(dodgeButton, view.incomingMs >= 0 && SageArLogic.Idle(view, gated || busy)
                 ? (view.canSidestep ? "Sidestep now" : "Wait to sidestep") : null,
                 view.canSidestep && Time.unscaledTime >= dodgeAt);

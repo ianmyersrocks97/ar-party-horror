@@ -320,6 +320,87 @@ namespace ARPartyHorror.Tests
             }
         }
 
+        [TestCase("board", BruteActionKind.HoldAck)]
+        [TestCase("board", BruteActionKind.FinishBoard)]
+        [TestCase("wipe", BruteActionKind.HoldAck)]
+        [TestCase("wipe", BruteActionKind.FinishWipe)]
+        public void HostPausePreservesInFlightPressAndRespectsReleaseOnThaw(string kind, BruteActionKind inFlight)
+        {
+            foreach (bool release in new[] { false, true })
+            {
+                bool board = kind == "board";
+                JObject snapshot = Snapshot(node: board ? "spine" : "mouth");
+                Hold(snapshot, kind, remaining: inFlight == BruteActionKind.HoldAck ? 500 : 0);
+                var press = new BruteHoldPress();
+                press.Begin(board ? BruteActionKind.BeginBoard : BruteActionKind.BeginWipe, 2, 0f, "begin");
+                press.Observe(View(snapshot), 0.1f);
+                Assert.That(press.Next(View(snapshot), 0.1f, false).Kind, Is.EqualTo(inFlight));
+                press.Sent(inFlight, 0.1f, "in-flight");
+                Assert.That(press.Rejected("HOST_PAUSED", "unrelated"), Is.False);
+                Assert.That(press.Rejected("HOST_PAUSED", "in-flight"), Is.True);
+                Assert.That(press.Active, Is.True);
+                Assert.That(press.Released, Is.False);
+                Assert.That(press.Finishing, Is.False);
+
+                // The error can race ahead of the first frozen snapshot.
+                Assert.That(press.Next(View(snapshot), 1f, false).Kind, Is.EqualTo(BruteActionKind.None));
+                Haunt(snapshot)["hostPaused"] = true;
+                press.Observe(View(snapshot), 1f);
+                if (release) press.Release();
+                Assert.That(press.Next(View(snapshot), 30f, true).Kind, Is.EqualTo(BruteActionKind.None));
+                Haunt(snapshot)["hostPaused"] = false;
+                press.Observe(View(snapshot), 31f);
+                BruteAction retry = press.Next(View(snapshot), 31f, false);
+                Assert.That(retry.Kind, Is.EqualTo(release ? BruteActionKind.Cancel : inFlight));
+                Assert.That(retry.ChannelId, Is.EqualTo("channel-A"));
+                press.Sent(retry.Kind, 31f, "retry");
+                Assert.That(press.Rejected("HOST_PAUSED", "in-flight"), Is.False);
+                Assert.That(press.Next(View(snapshot), 31.1f, false).Kind, Is.EqualTo(BruteActionKind.None));
+            }
+        }
+
+        [Test]
+        public void RejectedAckCannotRetryAnUnresolvedFinishOrForgetAnEarlierRelease()
+        {
+            JObject snapshot = Snapshot();
+            Hold(snapshot);
+            var press = new BruteHoldPress();
+            press.Begin(BruteActionKind.BeginBoard, 2, 0f, "begin");
+            press.Observe(View(snapshot), 0.1f);
+            press.Sent(BruteActionKind.HoldAck, 0.1f, "ack");
+            snapshot["you"]["hold"]["remainingMs"] = 0;
+            press.Observe(View(snapshot), 0.2f);
+            press.Sent(BruteActionKind.FinishBoard, 0.2f, "finish");
+            Assert.That(press.Rejected("HOST_PAUSED", "ack"), Is.True);
+            press.Observe(View(snapshot), 0.3f);
+            Assert.That(press.Finishing, Is.True);
+            Assert.That(press.Next(View(snapshot), 0.3f, false).Kind, Is.EqualTo(BruteActionKind.None));
+            press.Release();
+            Assert.That(press.Rejected("HOST_PAUSED", "finish"), Is.True);
+            press.Observe(View(snapshot), 10f);
+            Assert.That(press.Next(View(snapshot), 10f, false).Kind, Is.EqualTo(BruteActionKind.Cancel));
+        }
+
+        [Test]
+        public void HostPauseCannotStartOrAdoptAnotherChannel()
+        {
+            var press = new BruteHoldPress();
+            press.Begin(BruteActionKind.BeginBoard, 2, 0f, "begin");
+            Assert.That(press.Rejected("HOST_PAUSED", "begin"), Is.True);
+            Assert.That(press.Active, Is.False);
+
+            JObject snapshot = Snapshot();
+            Hold(snapshot);
+            press.Begin(BruteActionKind.BeginBoard, 2, 1f, "next-begin");
+            press.Observe(View(snapshot), 1.1f);
+            press.Sent(BruteActionKind.HoldAck, 1.1f, "ack");
+            Assert.That(press.Rejected("HOST_PAUSED", "ack"), Is.True);
+            Hold(snapshot, id: "channel-B");
+            press.Observe(View(snapshot), 10f);
+            Assert.That(press.Active, Is.False);
+            Assert.That(press.Next(View(snapshot), 10f, false).Kind, Is.EqualTo(BruteActionKind.None));
+        }
+
         [TestCase(BruteActionKind.BeginBoard, "beginBoard", "")]
         [TestCase(BruteActionKind.FinishBoard, "finishBoard", "channelId")]
         [TestCase(BruteActionKind.BeginWipe, "beginWipe", "")]

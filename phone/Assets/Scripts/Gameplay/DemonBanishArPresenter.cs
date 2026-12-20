@@ -1004,15 +1004,56 @@ namespace ARPartyHorror.Haunt
             public bool valid;
             public bool sign;
             public string offerId;
+            public string phase;
             public int joinGeneration;
             public int pointerId;
+        }
+
+        public struct BargainChoicePress
+        {
+            private BargainPress _press;
+            private bool _released;
+            public bool IsHeld => _press.valid && !_released;
+
+            public void Begin(BargainPress candidate)
+            {
+                if (IsHeld || !candidate.valid) return;
+                _press = candidate;
+                _released = false;
+            }
+
+            // B4HoldButton raises Released before PointerClicked. Keep the capture for
+            // that click, while allowing the next genuine down after a release or exit.
+            public void Release(bool sign)
+            {
+                if (_press.valid && _press.sign == sign) _released = true;
+            }
+
+            public void Invalidate(string rejectedOfferId)
+            {
+                _press = InvalidatePressForRejected(_press, rejectedOfferId);
+            }
+
+            public void Revalidate(DemonBanishView view, int joinGeneration)
+            {
+                _press = RevalidateBargainPress(_press, view, joinGeneration);
+            }
+
+            public bool TryClick(DemonBanishView view, int joinGeneration, bool sign,
+                string rejectedOfferId, bool actionsGated, int pointerId, out string offerId)
+            {
+                offerId = null;
+                if (!_released || !_press.valid || _press.sign != sign) return false;
+                return TryConsumeBargainClick(ref _press, view, joinGeneration, sign,
+                    rejectedOfferId, actionsGated, pointerId, out offerId);
+            }
         }
 
         /// <summary>Pointer-down: bind the press to the offer on screen. Returns an invalid press when there is nothing answerable.</summary>
         public static BargainPress BeginBargainPress(DemonBanishView view, string shownOfferId, string rejectedOfferId, bool actionsGated, bool sign, int joinGeneration, int pointerId = 0)
         {
             if (!TryGetBargainAnswerId(view, shownOfferId, rejectedOfferId, actionsGated, out string id)) return default(BargainPress);
-            return new BargainPress { valid = true, sign = sign, offerId = id, joinGeneration = joinGeneration, pointerId = pointerId };
+            return new BargainPress { valid = true, sign = sign, offerId = id, phase = view.phase, joinGeneration = joinGeneration, pointerId = pointerId };
         }
 
         /// <summary>Bargain pointer callbacks are primary-button only: left mouse and touch (touch reports Left); right / middle never answer.</summary>
@@ -1046,7 +1087,8 @@ namespace ARPartyHorror.Haunt
         public static BargainPress RevalidateBargainPress(BargainPress press, DemonBanishView view, int joinGeneration)
         {
             if (!press.valid) return press;
-            if (press.joinGeneration != joinGeneration || view == null || view.bargainOffer == null ||
+            if (press.joinGeneration != joinGeneration || !CanAnswerBargain(view, actionsGated: false) ||
+                !string.Equals(view.phase, press.phase, StringComparison.OrdinalIgnoreCase) ||
                 !string.Equals(view.bargainOffer.offerId, press.offerId, StringComparison.Ordinal)) return default(BargainPress);
             return press;
         }
@@ -1055,7 +1097,7 @@ namespace ARPartyHorror.Haunt
         public static bool TryResolveBargainRelease(BargainPress press, DemonBanishView view, int joinGeneration, bool sign, string rejectedOfferId, bool actionsGated, out string offerId, int pointerId = 0)
         {
             offerId = null;
-            if (!press.valid || press.sign != sign || press.joinGeneration != joinGeneration) return false;
+            if (!RevalidateBargainPress(press, view, joinGeneration).valid || press.sign != sign) return false;
             if (press.pointerId != pointerId) return false; // another finger released on the (re-used) button
             return TryGetBargainAnswerId(view, press.offerId, rejectedOfferId, actionsGated, out offerId) &&
                    string.Equals(offerId, press.offerId, StringComparison.Ordinal);
@@ -2088,7 +2130,9 @@ namespace ARPartyHorror.Haunt
         private string _shownOfferId;      // offer id drawn on the whisper strip (answers must still match the live snapshot)
         private string _pendingAnswerCommandId;  // commandId of my OUTSTANDING bargain answer (OFFER_STALE must echo exactly this)
         private string _pendingAnswerOfferId;    // the offerId that answer carried
-        private DemonBanishLogic.BargainPress _press; // SIGN / REFUSE press captured on pointer-down
+        private DemonBanishLogic.BargainChoicePress _choicePress;
+        private bool _choiceHasFocus = true;
+        private bool _choiceAppPaused;
         private string _rejectedOfferId;   // offer the server called stale: treated as gone, never retried
         private int _snapshotSerial;
         private readonly DemonBanishLogic.DemonReformGate _reformGate = new DemonBanishLogic.DemonReformGate();
@@ -2166,6 +2210,7 @@ namespace ARPartyHorror.Haunt
         public void SetUiVisible(bool visible)
         {
             _uiAllowed = visible;
+            if (!visible) _choicePress = default;
             if (_canvas != null) _canvas.enabled = _uiAllowed && IsDemonActive();
         }
 
@@ -2210,7 +2255,7 @@ namespace ARPartyHorror.Haunt
             _shownOfferId = null;
             _pendingAnswerCommandId = null;
             _pendingAnswerOfferId = null;
-            _press = default(DemonBanishLogic.BargainPress);
+            _choicePress = default;
             _rejectedOfferId = null;
             _loopholeCompletionPending = false;
             _preferLoopholeUntil = 0f;
@@ -2386,10 +2431,23 @@ namespace ARPartyHorror.Haunt
             _builtFrom = null;
         }
 
+        private void OnApplicationFocus(bool focused)
+        {
+            _choiceHasFocus = focused;
+            if (!focused) _choicePress = default;
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            _choiceAppPaused = paused;
+            if (paused) _choicePress = default;
+        }
+
         private void OnPausedChanged(bool paused, string reason)
         {
             if (paused)
             {
+                _choicePress = default;
                 _ritualGazeTracker.Reset();
                 _pickupDwellSeconds = 0f;
                 if (_holding) CancelActiveHold(sendServerCancel: client != null && !client.Stopped);
@@ -2399,6 +2457,7 @@ namespace ARPartyHorror.Haunt
 
         private void OnAllStop(MinotaurAllStopEvent evt)
         {
+            _choicePress = default;
             _ritualGazeTracker.Reset();
             _pickupDwellSeconds = 0f;
             _touchPointerDown = false;
@@ -2438,7 +2497,7 @@ namespace ARPartyHorror.Haunt
             _rejectedOfferId = rejected;
             _pendingAnswerCommandId = null;
             _pendingAnswerOfferId = null;
-            _press = DemonBanishLogic.InvalidatePressForRejected(_press, rejected); // a press on a NEWER offer survives
+            _choicePress.Invalidate(rejected);
             if (_demonView != null && _demonView.bargainOffer != null &&
                 string.Equals(_demonView.bargainOffer.offerId, rejected, StringComparison.Ordinal))
             {
@@ -2576,7 +2635,7 @@ namespace ARPartyHorror.Haunt
                 _pendingAnswerCommandId = null; // the answered offer is gone or replaced: a late error for it must find nothing to act on
                 _pendingAnswerOfferId = null;
             }
-            _press = DemonBanishLogic.RevalidateBargainPress(_press, _demonView, client != null ? client.JoinGeneration : -1);
+            _choicePress.Revalidate(_demonView, client != null ? client.JoinGeneration : -1);
             string phase = _demonView.phase;
             bool isWin = DemonBanishLogic.IsCompleted(_demonView);
             _lastActivePlay = DemonBanishLogic.IsMovingPhase(phase) || isWin ||
@@ -2779,6 +2838,7 @@ namespace ARPartyHorror.Haunt
             float now = Time.realtimeSinceStartup;
             float dt = Time.unscaledDeltaTime;
             bool gated = IsActionsGated();
+            if (gated) _choicePress = default;
             bool strikeOnCooldown = now < _strikeReadyAt;
             bool hasNativeVolumeBridge = handsFreeController != null && handsFreeController.HasNativeVolumeBridge;
             int attackBucket = ComputeAttackBucket();
@@ -3237,23 +3297,28 @@ namespace ARPartyHorror.Haunt
 
         // SIGN / REFUSE are press-bound: pointer-down captures the offerId + join generation, the click (release over the button) may
         // only send that exact offer. The reused button can therefore never sign a NEWER offer than the one that was pressed.
-        private void OnBargainPressed(bool sign, int pointerId)
+        private bool CanUseBargainButtons()
         {
-            _press = default(DemonBanishLogic.BargainPress);
-            if (!IsDemonActive() || client == null || !IsOwnSeatView()) return;
-            _press = DemonBanishLogic.BeginBargainPress(_demonView, _shownOfferId, _rejectedOfferId, IsActionsGated(), sign, client.JoinGeneration, pointerId);
+            return _choiceHasFocus && !_choiceAppPaused && _uiAllowed &&
+                   _privateStrip != null && _privateStrip.activeInHierarchy &&
+                   !string.IsNullOrEmpty(_shownOfferId) && IsDemonActive() && IsOwnSeatView() &&
+                   !IsActionsGated();
         }
 
-        private void OnSignClicked(int pointerId) { ReleaseBargain(sign: true, pointerId: pointerId); }
-
-        private void OnRefuseClicked(int pointerId) { ReleaseBargain(sign: false, pointerId: pointerId); }
+        private void OnBargainPressed(bool sign, int pointerId)
+        {
+            if (!CanUseBargainButtons()) return;
+            _choicePress.Begin(DemonBanishLogic.BeginBargainPress(_demonView, _shownOfferId,
+                _rejectedOfferId, actionsGated: false, sign, client.JoinGeneration, pointerId));
+        }
 
         private void ReleaseBargain(bool sign, int pointerId)
         {
-            if (!IsDemonActive() || client == null || !IsOwnSeatView()) { _press = default(DemonBanishLogic.BargainPress); return; }
-            if (!DemonBanishLogic.TryConsumeBargainClick(ref _press, _demonView, client.JoinGeneration, sign, _rejectedOfferId, IsActionsGated(), pointerId, out string offerId))
+            if (!CanUseBargainButtons()) return;
+            if (!_choicePress.TryClick(_demonView, client.JoinGeneration, sign, _rejectedOfferId,
+                actionsGated: false, pointerId, out string offerId))
             {
-                _uiDirty = true; // offer changed under the finger (or never pressed): send nothing, redraw the live offer
+                _uiDirty = true;
                 return;
             }
             SendBargainAnswer(sign, offerId);
@@ -3262,6 +3327,7 @@ namespace ARPartyHorror.Haunt
         /// <summary>Volume-refuse path (no strip, no press): answers the live offer of the current snapshot.</summary>
         private void AnswerLiveBargain(bool sign)
         {
+            if (_choicePress.IsHeld || !_choiceHasFocus || _choiceAppPaused) return;
             if (!IsDemonActive() || client == null || !IsOwnSeatView()) return;
             if (!DemonBanishLogic.TryGetBargainAnswerId(_demonView, null, _rejectedOfferId, IsActionsGated(), out string offerId)) { _uiDirty = true; return; }
             SendBargainAnswer(sign, offerId);
@@ -3270,7 +3336,7 @@ namespace ARPartyHorror.Haunt
         /// <summary>Submit (keyboard / controller) on a selected SIGN / REFUSE: the displayed offer of the current session only.</summary>
         private void SubmitBargain(bool sign)
         {
-            if (!IsDemonActive() || client == null || !IsOwnSeatView()) return;
+            if (_choicePress.IsHeld || !CanUseBargainButtons()) return;
             if (!DemonBanishLogic.TryGetSubmitAnswerId(_demonView, _shownOfferId, _rejectedOfferId, IsActionsGated(), out string offerId)) { _uiDirty = true; return; }
             SendBargainAnswer(sign, offerId);
         }
@@ -3462,17 +3528,20 @@ namespace ARPartyHorror.Haunt
             // Press-bound answers with pointer identity: the click must come from the SAME finger that pressed (no Button.onClick here).
             B4HoldButton signPointer = _signButton.gameObject.AddComponent<B4HoldButton>();
             signPointer.PointerPressed += id => OnBargainPressed(true, id);
-            signPointer.PointerClicked += id => OnSignClicked(id);
+            signPointer.Released += () => _choicePress.Release(true);
+            signPointer.PointerClicked += id => ReleaseBargain(true, id);
             signPointer.Submitted += () => SubmitBargain(true);
             B4HoldButton refusePointer = _refuseButton.gameObject.AddComponent<B4HoldButton>();
             refusePointer.PointerPressed += id => OnBargainPressed(false, id);
-            refusePointer.PointerClicked += id => OnRefuseClicked(id);
+            refusePointer.Released += () => _choicePress.Release(false);
+            refusePointer.PointerClicked += id => ReleaseBargain(false, id);
             refusePointer.Submitted += () => SubmitBargain(false);
             stripGo.SetActive(false);
         }
 
         private void HideHud()
         {
+            _choicePress = default;
             if (_hudRoot != null && _hudRoot.activeSelf) _hudRoot.SetActive(false);
             if (_privateStrip != null && _privateStrip.activeSelf) _privateStrip.SetActive(false);
             if (_canvas != null && _canvas.enabled) _canvas.enabled = false;
@@ -3561,7 +3630,11 @@ namespace ARPartyHorror.Haunt
             {
                 HudBand strip = HauntArHudBands.ResolvePrivateStrip(breather, lobby);
                 B4Ui.Anchor((RectTransform)_privateStrip.transform, strip.xMin, strip.yMin, strip.xMax, strip.yMax);
-                if (!strip.visible && _privateStrip.activeSelf) _privateStrip.SetActive(false);
+                if (!strip.visible && _privateStrip.activeSelf)
+                {
+                    _choicePress = default;
+                    _privateStrip.SetActive(false);
+                }
             }
         }
 
@@ -3658,6 +3731,7 @@ namespace ARPartyHorror.Haunt
             bool offer = own && DemonBanishLogic.HasPrivateBargainOffer(_demonView);
             string signedCue = own ? DemonBanishLogic.FormatPrivateSignedCue(_demonView) : "";
             bool show = _uiAllowed && !_bandBreather && !_bandLobby && (offer || !string.IsNullOrEmpty(signedCue));
+            if (!offer || !show || gated) _choicePress = default;
             if (_privateStrip.activeSelf != show) _privateStrip.SetActive(show);
             if (!show)
             {
