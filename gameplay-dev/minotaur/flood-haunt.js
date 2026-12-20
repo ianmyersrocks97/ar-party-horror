@@ -307,7 +307,8 @@ function createFloodHaunt(options = {}) {
 
   function startRehearsal() {
     const rng = stream(TAG_REHEARSAL);
-    const ring = L().nbr.get(HOME_NODE);
+    // On a star all six rooms tie at depth one, including the dry high room.
+    const ring = L().nbr.get(HOME_NODE).filter((id) => id !== L().highRoom);
     const node = ring[rng.int(ring.length)];
     const delay = REHEARSAL_MIN_MS + rng.int(REHEARSAL_MAX_MS - REHEARSAL_MIN_MS + 1);
     S.rehearsal = { node, openAt: S.vt + delay - WARNING_LEAD_MS, impactAt: S.vt + delay, opened: false, done: false };
@@ -852,6 +853,10 @@ function createFloodHaunt(options = {}) {
     const ph = phase();
     const needUp = () => (p.downed ? fail('PLAYER_DOWNED', 'you are down') : null);
 
+    // A restored old-generation hold must not occupy the seal or the actor's
+    // hands. Confirmations use the kit's own gate to return STALE_GENERATION.
+    if (S.holds.size && cmd.type !== 'finishSeal' && cmd.type !== 'holdAck') expireHolds();
+
     switch (cmd.type) {
       case 'allStop': return doAllStop(pid);
       case 'resume': return kit.resume(pid);
@@ -984,10 +989,9 @@ function createFloodHaunt(options = {}) {
     };
   }
 
-  function floodView(ph) {
+  function floodView(ph, seal) {
     const living = livingSeats();
     const live = Boolean(S.camp) && PLAY.includes(ph);
-    const seal = kit.holdByKind(SEAL_KIND);
     return {
       highRoom: S.camp ? L().highRoom : null,
       sealNode: S.camp ? L().highRoom : null,
@@ -1011,7 +1015,9 @@ function createFloodHaunt(options = {}) {
   function getSnapshot(pid, opts) {
     const ph = phase();
     const me = pid === null || pid === undefined ? null : player(pid);
-    const myHold = me ? S.holds.get(me.id) || null : null;
+    const pending = kit.holdByKind(SEAL_KIND);
+    const seal = pending && pending.stopGeneration === S.stopGeneration ? pending : null;
+    const myHold = me && seal && seal.playerId === me.id ? seal : null;
     const enemies = S.enemies.map((e) => ({ id: e.id, kind: e.kind, wave: e.wave, nodeId: e.nodeId, health: e.health, alive: e.alive }));
     const strikeTargets = [];
     if (me && !me.downed && (ph === 'R1' || ph === 'R2')) {
@@ -1059,7 +1065,7 @@ function createFloodHaunt(options = {}) {
         roundDeadlineMs: roundOpen ? ROUND_TIME_LIMIT_MS : null,
         roundRemainingMs: roundOpen ? Math.max(0, S.roundStartVt + ROUND_TIME_LIMIT_MS - S.vt) : null,
         outcome: S.outcome,
-        flood: floodView(ph),
+        flood: floodView(ph, seal),
         wave: ph === 'R2' && S.waves ? { index: S.waves.spawned, total: S.waves.total, remainingAlive: enemies.filter((e) => e.alive).length } : null,
         breather: ph.startsWith('BREATHER') ? { remainingMs: Math.max(0, BREATHER_MS - S.breatherElapsed) } : null,
         attacks: S.attacks.map((a) => ({ id: a.id, enemyId: a.enemyId, targetId: a.targetId, nodeId: a.nodeId, hitInMs: Math.max(0, a.hitAt - S.vt) })),
@@ -1132,6 +1138,11 @@ function createFloodHaunt(options = {}) {
     S.flood = c.flood || { nodes: [] };
     S.rehearsal = c.rehearsal || null;
     S.r3 = c.r3 || null;
+    // Zero elapsed time does not run a play step. Drop lapsed leases before the
+    // first snapshot, while retaining valid holds on the saved virtual clock.
+    for (const [pid, ch] of kit.holdEntriesByPriority()) {
+      if (!(ch.leaseExpiresAt > S.vt)) cancelHold(pid, 'lease-expired');
+    }
     return api;
   }
 

@@ -74,6 +74,12 @@ function toR2(g) {
   assert.equal(g.h.getPhase(), 'R2');
 }
 
+function strikeNext(g) {
+  const target = g.h.snapshot('p1').haunt.enemies.find((e) => e.alive);
+  g.walkTo('p1', target.nodeId);
+  assert.equal(g.cmd('p1', 'strike', { targetId: target.id }).dead, true);
+}
+
 function toR3(g) {
   toR2(g);
   killAll(g, 'BREATHER_2');
@@ -475,6 +481,33 @@ describe('§5 R2 the first rooms go (Watchman, two waves, rehearsal rise)', () =
     assert.equal(r.openAt, r.impactAt - F.WARNING_LEAD_MS);
   });
 
+  test('a star layout keeps the high room dry even when every playable room borders hall', () => {
+    const leaves = ['corner-a', 'corner-b', 'hall-fork', 'mouth', 'spine', 'tribute-door'];
+    const graph = ['hall', ...leaves].map((id) => ({
+      id, label: id, tags: ['standard'], connections: id === 'hall' ? leaves : ['hall'],
+    }));
+    const g = makeHarness({ graph, seed: 42, matchNonce: 5 });
+    toR2(g);
+    assert.equal(g.h.getHighRoom(), 'corner-a');
+    strikeNext(g);
+    g.advance(1000);
+    strikeNext(g);
+    g.walkTo('p2', 'corner-a');
+    const r = dir(g).rehearsal;
+    assert.equal(r.impactAt, 14165);
+    g.advanceToVt(r.openAt);
+    assert.equal(warn(g, watchman(g)).rise.target, r.node);
+    g.advanceToVt(r.impactAt);
+    assert.ok(leaves.includes(r.node));
+    assert.notEqual(r.node, 'corner-a');
+    assert.deepEqual(flood(g).floodedNodes, [{ nodeId: r.node, floodedAt: 14165 }]);
+    g.walkTo('p1', r.node);
+    g.advanceToVt(17165);
+    assert.equal(you(g, 'p1').sanity, F.PLAYER_SANITY - F.WATER_SANITY);
+    assert.equal(you(g, 'p2').sanity, F.PLAYER_SANITY);
+    assert.ok(!g.h.getLog().some((e) => e.type === 'damage' && e.playerId === 'p2' && e.source === 'water'));
+  });
+
   test('the Watchman gets a private 5 s warning, the rise floods the neighbour, nodes tick 8 HP + 6 Sanity every 3 s', () => {
     const g = makeHarness();
     toR2(g);
@@ -541,6 +574,35 @@ describe('§5 R2 the first rooms go (Watchman, two waves, rehearsal rise)', () =
     const f = flood(g);
     assert.deepEqual([f.floodedNodes.length, f.sealHp, f.risesResolved], [0, 0, 0], 'no rehearsal or seal carry into R3');
   });
+
+  for (const split of [false, true]) {
+    test('R2 impact on duo expiry fails before round clear (' + (split ? 'separate clock tick' : 'one host call') + ')', () => {
+      const g = makeHarness({ seed: 42, matchNonce: 11 });
+      toR2(g);
+      assert.equal(g.h.getNow(), 2000);
+      assert.equal(g.h.setConnected('p2', false, g.now()).ok, true);
+      strikeNext(g);
+      // This seed draws an 11,518 ms rehearsal. Time the final wave to the 60 s cutoff.
+      g.advanceToVt(50482);
+      strikeNext(g);
+      assert.equal(dir(g).rehearsal.impactAt, 62000);
+      for (let i = 0; i < 2; i += 1) { g.advance(1000); strikeNext(g); }
+      g.advanceToVt(61999);
+      assert.equal(g.h.getPhase(), 'R2');
+      assert.equal(g.h.snapshot('p1').haunt.wave.remainingAlive, 0);
+      if (split) {
+        g.advance(1);
+        assert.equal(g.h.getPhase(), 'R2');
+        g.walkTo('p1', 'hall');
+        assert.equal(g.h.getPhase(), 'R2', 'a command between the impact and host expiry cannot clear the round');
+      }
+      assert.equal(g.h.expireSeats(['p2'], g.now() + (split ? 0 : 1)).expired, true);
+      assert.equal(g.h.getNow(), 62000);
+      assert.equal(g.h.getPhase(), 'FAILED');
+      assert.equal(g.h.snapshot('p1').haunt.outcome, F.INSUFFICIENT_ROSTER_OUTCOME);
+      assert.ok(!g.h.getLog().some((e) => e.type === 'round-cleared' && e.round === 2));
+    });
+  }
 
   test('solo: the only player is the Watchman and gets the tutorial warning', () => {
     const g = makeHarness({ players: ['p1'] });
@@ -1678,6 +1740,31 @@ describe('kit invariants through the Flood engine', () => {
     assert.equal(g.h.snapshot('p1').you.hold, null);
   });
 
+  for (const restored of [false, true]) {
+    test('replaying the +500 ms heartbeat at +1400 cannot extend the +2000 deadline' + (restored ? ' after restore' : ''), () => {
+      const g = makeHarness();
+      gatheredAfterRise1(g);
+      const b = g.cmd('p1', 'beginSeal');
+      const pulse = { channelId: b.channelId, commandId: 'first-heartbeat' };
+      g.advance(500);
+      assert.equal(g.cmd('p1', 'holdAck', pulse).leaseExpiresAt, b.completeAt);
+      if (restored) {
+        g.setNow(g.now() + 3600000);
+        g.h.restore(JSON.stringify(g.h.checkpoint()), g.now());
+      }
+      g.advance(900);
+      const duplicate = g.cmd('p1', 'holdAck', pulse);
+      assert.equal(duplicate.replayed, true);
+      assert.equal(duplicate.leaseExpiresAt, b.completeAt);
+      assert.equal(you(g, 'p1').hold.leaseExpiresAt, b.completeAt);
+      assert.ok(!JSON.stringify([g.h.snapshot('p1'), g.h.snapshot(null), g.h.getLog()]).includes(pulse.commandId));
+      g.advance(600);
+      assert.equal(errCode(g.cmd('p1', 'finishSeal', { channelId: b.channelId })), 'NO_ACTIVE_HOLD');
+      assert.equal(flood(g).sealHp, 0);
+      assert.equal(g.h.getPhase(), 'R3');
+    });
+  }
+
   test('abandoning a hold banks nothing: cancel, moving off and a lapsed lease all restart at 2000 ms', () => {
     const g = makeHarness();
     gatheredAfterRise1(g, ['p1']);
@@ -1894,6 +1981,30 @@ describe('kit invariants through the Flood engine', () => {
         assert.equal(errCode(heartbeat), 'NO_ACTIVE_HOLD');
         assert.equal(copy.snapshot('p1').you.hold, null);
       }
+    }
+  });
+
+  test('restored expired or stale seals are invisible and allow immediate replacement without a clock step', () => {
+    const g = makeHarness();
+    gatheredAfterRise1(g);
+    const b = g.cmd('p1', 'beginSeal');
+    assert.equal(b.ok, true);
+    for (const fault of ['expired', 'old generation']) {
+      const cp = g.h.checkpoint();
+      if (fault === 'expired') cp.holds[0].leaseExpiresAt = cp.vt;
+      else cp.stopGeneration++;
+      const startAt = g.now() + 3600000;
+      const copy = F.createFloodHaunt({ checkpoint: cp, startAt });
+      assert.equal(copy.getSnapshot(null).haunt.flood.repair, null);
+      assert.equal(copy.getSnapshot('p1').you.hold, null);
+      const replacement = copy.dispatch('p2', {
+        type: 'beginSeal', commandId: 'replacement', stopGeneration: cp.stopGeneration,
+      }, startAt);
+      assert.equal(replacement.ok, true, JSON.stringify(replacement));
+      assert.notEqual(replacement.channelId, b.channelId);
+      assert.equal(replacement.completeAt, cp.vt + F.SEAL_HOLD_MS);
+      assert.equal(copy.getSnapshot(null).haunt.flood.repair.holderId, 'p2');
+      assert.equal(copy.getNow(), cp.vt);
     }
   });
 
