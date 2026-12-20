@@ -11,17 +11,11 @@ namespace ARPartyHorror.Tests.EditMode
         private GameObject root;
         private RoomLocationTracker tracker;
 
-        [SetUp]
-        public void SetUp()
-        {
-            root = new GameObject("Tracking resume test");
-            tracker = root.AddComponent<RoomLocationTracker>();
-        }
-
         [TearDown]
         public void TearDown()
         {
-            UnityEngine.Object.DestroyImmediate(root);
+            if (!ReferenceEquals(root, null)) UnityEngine.Object.DestroyImmediate(root);
+            root = null;
         }
 
         [Test]
@@ -84,6 +78,8 @@ namespace ARPartyHorror.Tests.EditMode
 
         private void Configure()
         {
+            root = new GameObject("Tracking resume test");
+            tracker = root.AddComponent<RoomLocationTracker>();
             tracker.Configure("https://host.example", "set", "job", "token");
         }
 
