@@ -976,20 +976,31 @@ export function registerUnifiedHaunt(
   }
 
   function pruneExpiredSessions(t: number = now(), switching = false): boolean {
-    // Expire every due reservation in a single call before promoting or judging the final roster.
+    // The timer and HTTP handlers may run late. Process each Wave 13 deadline at its own
+    // instant, batching simultaneous removals before promoting or judging the remaining party.
+    const wave13 = isWave13(hauntType);
     const ttl = rejoinTtlMs();
-    const due: string[] = [];
+    const batches = new Map<number, string[]>();
     for (const [playerId, session] of sessions) {
       if (session.socket) continue;
       const elapsed = t - session.goneAt;
-      if (isWave13(hauntType) ? elapsed >= ttl : elapsed > ttl) due.push(playerId);
+      if (wave13 ? elapsed < ttl : elapsed <= ttl) continue;
+      // Switched engines have only just been created, and legacy engines use the original poll clock.
+      const deadline = wave13 && !switching ? session.goneAt + ttl : t;
+      const batch = batches.get(deadline) ?? [];
+      batch.push(playerId);
+      batches.set(deadline, batch);
     }
-    if (!due.length) return false;
+    if (!batches.size) return false;
     const previousHost = haunt.getHost();
-    const results: any[] = typeof haunt.expireSeats === 'function'
-      ? [haunt.expireSeats(due, t)]
-      : due.map((playerId) => ({ previousHost: playerId, ...haunt.expireSeat(playerId, t) }));
-    for (const id of due) sessions.delete(id);
+    const results: any[] = [];
+    for (const [deadline, due] of [...batches].sort(([a], [b]) => a - b)) {
+      if (typeof haunt.expireSeats === 'function') results.push(haunt.expireSeats(due, deadline));
+      else for (const id of due) results.push({ previousHost: id, ...haunt.expireSeat(id, deadline) });
+      for (const id of due) sessions.delete(id);
+      if (results.some((res) => res.lobbyReset)) break; // the new lobby drops every disconnected reservation
+    }
+    if (wave13 && !switching) haunt.advanceTo(t);
     const reset = results.some((res) => res.lobbyReset);
     if (reset) {
       // A PREP reset retains connected heroes only, including when the final roster is empty.
