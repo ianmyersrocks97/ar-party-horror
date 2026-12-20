@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.XR.ARFoundation;
@@ -75,6 +76,7 @@ namespace ARPartyHorror.Haunt
 
         /// <summary>
         /// Accepts "http(s)://host[:port][/...][?origin=&amp;setId=&amp;jobId=&amp;capability=]" or a bare "host[:port]" (http assumed).
+        /// Also accepts private pairing credentials in a #haunt-pair? fragment.
         /// Rejects any other scheme, credentials, control characters, over-long values and partial pairing.
         /// </summary>
         public static bool TryParse(string text, out P3JoinTarget target, out string error)
@@ -105,6 +107,27 @@ namespace ARPartyHorror.Haunt
             if (!TryAuthority(text, out string baseUrl, out Uri uri, out error)) return false;
 
             var t = new P3JoinTarget { BaseUrl = baseUrl };
+            const string pairMarker = "#haunt-pair";
+            int fragmentStart = text.IndexOf('#');
+            if (fragmentStart >= 0)
+            {
+                string fragment = text.Substring(fragmentStart);
+                if (fragment == pairMarker || fragment.StartsWith(pairMarker + "?", StringComparison.Ordinal))
+                {
+                    int queryStart = text.IndexOf('?');
+                    string queryParameters = queryStart >= 0 && queryStart < fragmentStart
+                        ? text.Substring(queryStart + 1, fragmentStart - queryStart - 1)
+                        : "";
+                    if (!TryParsePrivatePairing(fragment, pairMarker.Length, queryParameters, t))
+                    {
+                        error = "The private room pairing link is invalid.";
+                        return false;
+                    }
+                    target = t;
+                    return true;
+                }
+            }
+
             string query = uri.Query;
             if (!string.IsNullOrEmpty(query))
             {
@@ -144,6 +167,54 @@ namespace ARPartyHorror.Haunt
             }
             target = t;
             return true;
+        }
+
+        static bool TryParsePrivatePairing(string fragment, int markerLength, string query, P3JoinTarget target)
+        {
+            foreach (string parameter in query.Split('&'))
+            {
+                int equals = parameter.IndexOf('=');
+                string key = Decode(parameter, 0, equals < 0 ? parameter.Length : equals);
+                if (string.Equals(key, "origin", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(key, "setId", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(key, "jobId", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(key, "capability", StringComparison.OrdinalIgnoreCase))
+                    return false;
+            }
+
+            if (fragment.Length <= markerLength + 1) return false;
+            var fields = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (string parameter in fragment.Substring(markerLength + 1).Split('&'))
+            {
+                int equals = parameter.IndexOf('=');
+                if (equals <= 0) return false;
+                string key = Decode(parameter, 0, equals);
+                string value = Decode(parameter, equals + 1, parameter.Length);
+                if ((key != "setId" && key != "jobId" && key != "capability") ||
+                    value == null || fields.ContainsKey(key))
+                    return false;
+                fields.Add(key, value);
+            }
+
+            if (!fields.TryGetValue("setId", out string setId) || !SafeId(setId) ||
+                !fields.TryGetValue("jobId", out string jobId) || !SafeId(jobId) ||
+                !fields.TryGetValue("capability", out string capability) || !IsPrivatePairingTicket(capability))
+                return false;
+
+            target.SetId = setId;
+            target.JobId = jobId;
+            target.Capability = capability;
+            return true;
+        }
+
+        static bool IsPrivatePairingTicket(string value)
+        {
+            // 32 bytes encode to 43 unpadded base64url characters.
+            if (value.Length != 43) return false;
+            const string alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+            foreach (char c in value)
+                if (alphabet.IndexOf(c) < 0) return false;
+            return alphabet.IndexOf(value[value.Length - 1]) % 4 == 0;
         }
 
         static bool LooksLikeHostPort(string s)
