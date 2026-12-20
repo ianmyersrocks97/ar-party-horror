@@ -742,6 +742,12 @@ export function registerUnifiedHaunt(
 
   let clientCounter = 0;
   let internalCmdCounter = 0;
+  const internalNamespace = crypto.randomBytes(12).toString('hex');
+  function internalCommandId(source: string): string {
+    // A phone using "pose-1" must never consume the host's move by replaying a cached result.
+    const id = `${source}-${++internalCmdCounter}`;
+    return isWave13(hauntType) ? `${internalNamespace}-${id}` : id;
+  }
   let lastPoseBroadcastAt = 0;
   let poseDirty = false;
   let poseBroadcastTimer: NodeJS.Timeout | null = null;
@@ -1069,6 +1075,24 @@ export function registerUnifiedHaunt(
     res.json(activePackage);
   });
 
+  function installRoomPackage(pkg: RoomPackageV2, res: Response): void {
+    activePackage = pkg;
+    // Kit engines use logical hops. The host resolves their coordinates from activePackage.
+    haunt.setPositions?.(positionsFromPackage(pkg));
+    if (isWave13(hauntType)) {
+      for (const entry of clients.values()) resetPoseWindow(entry);
+    }
+    io.emit('roomPackageUpdated', {
+      roomId: pkg.roomId,
+      frameId: pkg.frameId,
+      mapRevision: pkg.mapRevision,
+      landmarkCount: pkg.landmarks.length,
+      nodeBindingCount: pkg.nodeBindings.length,
+    });
+    res.setHeader('ETag', packageEtag(pkg));
+    res.json(pkg);
+  }
+
   app.put('/api/rooms/:roomId/package', roomJsonParser, (req: Request, res: Response) => {
     if (!isAuthorizedEditor(req)) {
       res.status(401).json({ error: 'Unauthorized: host secret or controller token required' });
@@ -1112,19 +1136,7 @@ export function registerUnifiedHaunt(
       res.status(400).json({ error: graphError });
       return;
     }
-    activePackage = candidate;
-    // Kit engines use logical hops. The host resolves their coordinates from activePackage.
-    haunt.setPositions?.(positionsFromPackage(activePackage));
-    const announcement = {
-      roomId: activePackage.roomId,
-      frameId: activePackage.frameId,
-      mapRevision: activePackage.mapRevision,
-      landmarkCount: activePackage.landmarks.length,
-      nodeBindingCount: activePackage.nodeBindings.length,
-    };
-    io.emit('roomPackageUpdated', announcement);
-    res.setHeader('ETag', packageEtag(activePackage));
-    res.json(activePackage);
+    installRoomPackage(candidate, res);
   });
 
   app.put('/api/rooms/:roomId/landmarks', roomJsonParser, (req: Request, res: Response) => {
@@ -1171,18 +1183,7 @@ export function registerUnifiedHaunt(
       res.status(400).json({ error: graphError });
       return;
     }
-    activePackage = next;
-    haunt.setPositions?.(positionsFromPackage(activePackage));
-    const announcement = {
-      roomId: activePackage.roomId,
-      frameId: activePackage.frameId,
-      mapRevision: activePackage.mapRevision,
-      landmarkCount: activePackage.landmarks.length,
-      nodeBindingCount: activePackage.nodeBindings.length,
-    };
-    io.emit('roomPackageUpdated', announcement);
-    res.setHeader('ETag', packageEtag(activePackage));
-    res.json(activePackage);
+    installRoomPackage(next, res);
   });
 
   app.get('/api/unified/status', (req: Request, res: Response) => {
@@ -1535,7 +1536,7 @@ export function registerUnifiedHaunt(
     try {
       result = haunt.dispatch(
         hostId,
-        { type: action, commandId: `http-action-${++internalCmdCounter}`, stopGeneration },
+        { type: action, commandId: internalCommandId('http-action'), stopGeneration },
         t,
       );
     } catch {
@@ -1606,7 +1607,7 @@ export function registerUnifiedHaunt(
     try {
       result = haunt.dispatch(
         hostId,
-        { type: 'resume', commandId: `http-resume-${++internalCmdCounter}`, stopGeneration: expectedGen },
+        { type: 'resume', commandId: internalCommandId('http-resume'), stopGeneration: expectedGen },
         t,
       );
     } catch (error: any) {
@@ -1657,6 +1658,7 @@ export function registerUnifiedHaunt(
     }
 
     socket.on('frame', (raw: unknown) => {
+      if (entry && (entry.superseded || sessions.get(entry.playerId)?.socket !== socket)) return;
       let text: string;
       try {
         text = typeof raw === 'string' ? raw : JSON.stringify(raw);
@@ -2052,9 +2054,13 @@ export function registerUnifiedHaunt(
       if (moving && !haunt.isHostPaused()) {
         const currentNodeId = getHauntPlayerNodeId(entry.playerId);
         if (currentNodeId) {
+          // A hand-held phone can be higher than a floor anchor's entire entry radius. On
+          // single-plane boards resolve the player's footprint, retaining 3D for multi-level maps.
+          const plane = activePackage.nodeBindings[0]?.position[1];
+          const planar = wave13 && plane !== undefined && activePackage.nodeBindings.every((b) => b.position[1] === plane);
           const resolved = resolveSpatialNode({
             currentNodeId,
-            position: sample.position,
+            position: planar ? [sample.position[0], plane, sample.position[2]] : sample.position,
             nodeBindings: activePackage.nodeBindings,
             graph: getHauntGraph(),
           });
@@ -2066,7 +2072,7 @@ export function registerUnifiedHaunt(
               entry.playerId,
               {
                 type: 'move',
-                commandId: `pose-${++internalCmdCounter}`,
+                commandId: internalCommandId('pose'),
                 stopGeneration: getHauntStopGeneration(),
                 toNodeId: resolved.nodeId,
               },
@@ -2098,7 +2104,7 @@ export function registerUnifiedHaunt(
           haunt.reportPose(entry.playerId, { still: isStill }, t);
         } else if (hauntType === 'sage') {
           haunt.dispatch(entry.playerId, {
-            type: 'reportMotion', commandId: `motion-${++internalCmdCounter}`,
+            type: 'reportMotion', commandId: internalCommandId('motion'),
             stopGeneration: getHauntStopGeneration(), isStill,
           }, t);
         }
@@ -2133,7 +2139,7 @@ export function registerUnifiedHaunt(
             entry.playerId,
             {
               type: 'reportMotion',
-              commandId: `motion-${++internalCmdCounter}`,
+              commandId: internalCommandId('motion'),
               stopGeneration: getHauntStopGeneration(),
               speedMps,
               lateralImpulse,
@@ -2161,7 +2167,7 @@ export function registerUnifiedHaunt(
             entry.playerId,
             {
               type: 'dodgeThrow',
-              commandId: `pose-dodge-${++internalCmdCounter}`,
+              commandId: internalCommandId('pose-dodge'),
               stopGeneration: getHauntStopGeneration(),
             },
             t,
@@ -2188,7 +2194,7 @@ export function registerUnifiedHaunt(
             pid,
             {
               type: 'sidestep',
-              commandId: `pose-sidestep-${++internalCmdCounter}`,
+              commandId: internalCommandId('pose-sidestep'),
               stopGeneration: getHauntStopGeneration(),
             },
             t,
