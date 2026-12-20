@@ -277,6 +277,28 @@ namespace ARPartyHorror.Tests
         }
 
         [Test]
+        public void HostPausedBeginRetriesTheOriginalObjectiveOnlyWhileStillHeld()
+        {
+            var snap = Snapshot("R3", "spine");
+            var live = SageArLogic.Parse(snap);
+            var begin = SageArLogic.Objective(live, false);
+            var press = new SageHoldPress();
+            press.Begin(begin, live, 0);
+            press.RejectBegin("HOST_PAUSED");
+            Assert.IsTrue(press.Active);
+            Assert.AreEqual(SageAction.None, press.Step(live, false, 20f, hostPaused: true).action);
+            Assert.IsTrue(begin.Matches(press.Step(live, false, 40f)));
+            SelfHold(snap, "ward", "sage-ward", "spine", 0);
+            AssertWire(press.Step(SageArLogic.Parse(snap), false, 40.1f), "{'type':'holdAck','channelId':'ward'}");
+
+            press.Begin(begin, live, 0);
+            press.RejectBegin("HOST_PAUSED");
+            press.Release();
+            Assert.AreEqual(SageAction.None, press.Step(live, false, 20f).action);
+            Assert.IsFalse(press.Active);
+        }
+
+        [Test]
         public void ActiveRoomWithoutValidLocationBlocksTapsAndInterruptsAnExistingHold()
         {
             Assert.IsFalse(SageArLogic.LocalizationLost(true, false, false));
@@ -345,6 +367,72 @@ namespace ARPartyHorror.Tests
             view = SageArLogic.Parse(snap);
             AssertWire(SageArLogic.Rescue(view, false), "{'type':'cancelRevive'}");
             Assert.AreEqual(SageAction.None, SageArLogic.Combat(view, false, false).action);
+        }
+
+        [Test]
+        public void HeldCancelReviveCannotStartTheNextTeammatesRevive()
+        {
+            var snap = Snapshot("R1", "hall");
+            snap["players"] = JArray.Parse(@"[
+                {'id':'p2','nodeId':'hall','connected':true,'downed':true},
+                {'id':'p3','nodeId':'hall','connected':true,'downed':true}]");
+            snap["haunt"]["revives"] = JArray.Parse("[{'reviverId':'p1','targetId':'p2','remainingMs':1}]");
+            var start = SageArLogic.Parse(snap);
+            var cancel = SageArLogic.Rescue(start, false);
+            var press = new SageTapPress();
+            press.Begin(7, 2, start, cancel, cancel);
+            Assert.AreEqual("p2", cancel.id);
+
+            snap["players"][0]["downed"] = false;
+            snap["haunt"]["revives"] = new JArray();
+            var complete = SageArLogic.Parse(snap);
+            var next = SageArLogic.Rescue(complete, false);
+            AssertWire(next, "{'type':'revive','targetId':'p3'}");
+            Assert.IsNull(press.Release(7, 2, complete, next).ToWire());
+
+            // A rendered label that is already stale at pointer-down cannot arm a new command.
+            press.Begin(7, 2, complete, cancel, next);
+            Assert.IsNull(press.Release(7, 2, complete, next).ToWire());
+        }
+
+        [Test]
+        public void RescueTapRequiresOriginalPointerTargetAndSession()
+        {
+            var snap = Snapshot("R1", "hall");
+            snap["haunt"]["revives"] = JArray.Parse("[{'reviverId':'p1','targetId':'p2','remainingMs':1000}]");
+            var start = SageArLogic.Parse(snap);
+            var cancel = SageArLogic.Rescue(start, false);
+            var press = new SageTapPress();
+            press.Begin(7, 2, start, cancel, cancel);
+            snap["haunt"]["revives"][0]["remainingMs"] = 800;
+            var ticking = SageArLogic.Parse(snap);
+            var tickingCancel = SageArLogic.Rescue(ticking, false);
+            Assert.IsNull(press.Release(8, 2, ticking, tickingCancel).ToWire());
+            AssertWire(press.Release(7, 2, ticking, tickingCancel), "{'type':'cancelRevive'}");
+
+            press.Begin(7, 2, start, cancel, cancel);
+            Assert.IsNull(press.Release(7, 3, ticking, tickingCancel).ToWire());
+
+            press.Begin(7, 2, start, cancel, cancel);
+            snap["haunt"]["revives"][0]["targetId"] = "p3";
+            var replacement = SageArLogic.Parse(snap);
+            press.Revalidate(2, replacement, SageArLogic.Rescue(replacement, false));
+            Assert.IsNull(press.Release(7, 2, ticking, tickingCancel).ToWire());
+        }
+
+        [TestCase(SageAction.Revive)]
+        [TestCase(SageAction.Strike)]
+        [TestCase(SageAction.SpeakFragment)]
+        public void AChangedTapTargetDoesNotReceiveTheRelease(SageAction action)
+        {
+            var view = SageArLogic.Parse(Snapshot("R2", "hall"));
+            var first = new SageCommand(action, "first", 1);
+            var second = new SageCommand(action, "second", 1);
+            var press = new SageTapPress();
+            press.Begin(7, 2, view, first, first);
+            Assert.AreEqual(SageAction.None, press.Release(7, 2, view, second).action);
+            press.Begin(7, 2, view, first, first);
+            Assert.IsTrue(first.Matches(press.Release(7, 2, view, first)));
         }
 
         [Test]
@@ -430,15 +518,25 @@ namespace ARPartyHorror.Tests
                 var band = SageArLogic.StatusBand(view, top, paused);
                 if (!band.visible)
                 {
-                    Assert.IsTrue(top < 1f && (safety || breather || phase == "LOBBY"));
+                    Assert.IsTrue(top < 1f && (safety || breather));
                     continue;
                 }
                 Assert.Greater(band.yMax, band.yMin);
-                foreach (var other in HauntArHudBands.OccupiedByOthers(0.04f, top, breather, phase == "LOBBY", safety))
+                foreach (var other in HauntArHudBands.OccupiedByOthers(0.04f, top, breather, safetyOverlay: safety))
                     Assert.IsFalse(band.Intersects(other));
                 Assert.IsFalse(band.Intersects(new HudBand(0.03f, 0.398f, 0.97f, 0.63f)));
                 if (view.Play && !safety) Assert.GreaterOrEqual(band.yMax - band.yMin, 0.14f);
             }
+        }
+
+        [TestCase("LOBBY")]
+        [TestCase("PREP")]
+        public void LobbyAndPrepKeepStatusVisibleBelowTheNotch(string phase)
+        {
+            var view = SageArLogic.Parse(Snapshot(phase, "hall"));
+            var band = SageArLogic.StatusBand(view, 0.94f, false);
+            Assert.IsTrue(band.visible);
+            Assert.LessOrEqual(band.yMax, 0.94f - HauntArHudBands.RecRowHeight);
         }
 
         [Test]
