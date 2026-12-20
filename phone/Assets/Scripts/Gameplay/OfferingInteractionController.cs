@@ -41,6 +41,8 @@ namespace ARPartyHorror.Haunt
         public const float DefaultDeliverDurationSeconds = 3.0f;
         public const float DefaultReviveDurationSeconds = 3.0f;
 
+        public static bool OwnsSidestep(MinotaurView view) => view != null && !view.IsWave13Haunt;
+
         public static bool IsActivePhase(string phase)
         {
             if (string.IsNullOrEmpty(phase)) return false;
@@ -601,7 +603,7 @@ namespace ARPartyHorror.Haunt
 
             _chargeAimed = false;
             var hauntObj = raw?["haunt"] as JObject;
-            if (hauntObj?["attacks"] is JArray attacks)
+            if (MinotaurHandsFreeLogic.OwnsSidestep(v) && hauntObj?["attacks"] is JArray attacks)
             {
                 for (int i = 0; i < attacks.Count; i++)
                 {

@@ -88,6 +88,8 @@ namespace ARPartyHorror.Haunt
         public string professionId;
         public bool spotterArmed;
         public bool shopOpen;
+        public bool isEncounterInventory;
+        public List<string> encounterItems = new List<string>();
         public int breatherRemainingMs;
         public List<ShopCatalogEntry> catalog = new List<ShopCatalogEntry>();
         public List<ProfessionEntry> professions = new List<ProfessionEntry>();
@@ -130,6 +132,12 @@ namespace ARPartyHorror.Haunt
             var hauntObj = rawSnapshot["haunt"] as JObject;
             var youObj = rawSnapshot["you"] as JObject;
 
+            string scenarioId = SafeString(rawSnapshot["scenarioId"]);
+            if (string.IsNullOrEmpty(scenarioId)) scenarioId = SafeString(hauntObj?["scenarioId"]);
+            if (string.IsNullOrEmpty(scenarioId)) scenarioId = SafeString((rawSnapshot["round"] as JObject)?["scenarioId"]);
+            var scenario = new MinotaurView { scenarioId = scenarioId };
+            view.isEncounterInventory = scenario.IsWave13Haunt;
+
             string hostId = null;
             if (hauntObj != null)
             {
@@ -137,7 +145,7 @@ namespace ARPartyHorror.Haunt
                 hostId = SafeString(hauntObj["host"]);
 
                 var shopObj = hauntObj["shop"] as JObject;
-                if (shopObj != null)
+                if (shopObj != null && !view.isEncounterInventory)
                 {
                     view.shopOpen = SafeBool(shopObj["open"], false);
                     ParseCatalog(shopObj["catalog"] as JArray, view.catalog);
@@ -171,7 +179,14 @@ namespace ARPartyHorror.Haunt
                 view.professionId = string.IsNullOrWhiteSpace(prof) ? null : prof.Trim();
                 view.spotterArmed = SafeBool(youObj["spotterArmed"], false);
 
-                ParseOwnedItems(youObj["items"] as JArray, view.ownedItems);
+                if (view.isEncounterInventory)
+                {
+                    ParseEncounterInventory(youObj, scenario, view.encounterItems);
+                }
+                else
+                {
+                    ParseOwnedItems(youObj["items"] as JArray, view.ownedItems);
+                }
             }
 
             return view;
@@ -406,6 +421,22 @@ namespace ARPartyHorror.Haunt
             }
         }
 
+        private static void ParseEncounterInventory(JObject you, MinotaurView scenario, List<string> items)
+        {
+            if (!(you["inventory"] is JArray inventory)) return;
+
+            // Encounter inventories contain seat-private IDs. Each of these encounters has one carried item type.
+            string label = scenario.IsGuardianHaunt ? "Athena's Shuttle" :
+                           scenario.IsFloodHaunt ? "Sandbag" :
+                           scenario.IsBruteHaunt ? "Spent Throwable" : "Offering";
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var token in inventory)
+            {
+                string id = SafeString(token);
+                if (!string.IsNullOrWhiteSpace(id) && seen.Add(id)) items.Add(label);
+            }
+        }
+
         private static void ParseOwnedItems(JArray arr, List<OwnedShopItem> dest)
         {
             if (arr == null || arr.Count == 0) return;
@@ -532,6 +563,7 @@ namespace ARPartyHorror.Haunt
         private Text _breatherTimerText;
         private Text _breatherStatsText;
         private Text _breatherEmptyText;
+        private Text _breatherTitleText;
         private RectTransform _breatherListRoot;
         private Button _skipBreatherButton;
         private readonly List<ActionSlot> _catalogSlots = new List<ActionSlot>();
@@ -860,11 +892,15 @@ namespace ARPartyHorror.Haunt
 
             int cap = BreatherShopLogic.ResolveCapacity(_shopView.professionId, _shopView.professions);
             int ownedCount = _shopView.ownedItems != null ? _shopView.ownedItems.Count : 0;
+            if (_breatherTitleText != null)
+                _breatherTitleText.text = _shopView.isEncounterInventory ? "BREATHER" : "BREATHER SHOP";
             if (_breatherStatsText != null)
             {
                 string stats = "COINS: " + _shopView.coins + "   |   BAG: " + ownedCount + "/" + cap;
                 if (_shopView.spotterArmed) stats += "   |   SPOTTER";
-                _breatherStatsText.text = stats;
+                _breatherStatsText.text = _shopView.isEncounterInventory
+                    ? "CARRIED ITEMS: " + _shopView.encounterItems.Count
+                    : stats;
             }
 
             if (_breatherTimerText != null)
@@ -881,6 +917,9 @@ namespace ARPartyHorror.Haunt
             int count = catalog != null ? catalog.Count : 0;
             if (_breatherEmptyText != null)
             {
+                _breatherEmptyText.text = _shopView.isEncounterInventory
+                    ? (_shopView.encounterItems.Count == 0 ? "NO ITEMS CARRIED" : string.Join("\n", _shopView.encounterItems))
+                    : "NO ITEMS AVAILABLE";
                 _breatherEmptyText.gameObject.SetActive(count == 0);
             }
 
@@ -1008,8 +1047,8 @@ namespace ARPartyHorror.Haunt
             B4Ui.Anchor((RectTransform)panelGo.transform, 0.05f, 0.33f, 0.95f, 0.86f);
             _breatherPanel = panelGo;
 
-            var title = B4Ui.MakeText(panelGo.transform, "Title", "BREATHER SHOP", 42, _font, TextAnchor.MiddleLeft, Color.white);
-            B4Ui.Anchor(title.rectTransform, 0.04f, 0.91f, 0.62f, 0.98f);
+            _breatherTitleText = B4Ui.MakeText(panelGo.transform, "Title", "BREATHER SHOP", 42, _font, TextAnchor.MiddleLeft, Color.white);
+            B4Ui.Anchor(_breatherTitleText.rectTransform, 0.04f, 0.91f, 0.62f, 0.98f);
 
             _breatherTimerText = B4Ui.MakeText(panelGo.transform, "Timer", "TIME 0:00", 38, _font, TextAnchor.MiddleRight, new Color(1f, 0.86f, 0.35f, 1f));
             B4Ui.Anchor(_breatherTimerText.rectTransform, 0.62f, 0.91f, 0.96f, 0.98f);
