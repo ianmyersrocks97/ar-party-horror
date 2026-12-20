@@ -80,6 +80,22 @@ namespace ARPartyHorror
             LastPackageError = null;
         }
 
+        // A package can change while a previous localization still reports a
+        // valid pose. Gate both input and pose publication on the same frame.
+        public static bool MatchesFrame(RoomLocationTracker tracker, MinotaurClient client)
+        {
+            if (tracker == null || !tracker.IsActive) return true;
+            return client != null && tracker.GameLocation != null &&
+                FrameIdsMatch(client.Package?.frameId, tracker.GameLocation.RoomFrameId, tracker.ActiveFrameId);
+        }
+
+        public static bool FrameIdsMatch(string packageFrame, string locationFrame, string trackerFrame)
+        {
+            return !string.IsNullOrEmpty(packageFrame) &&
+                string.Equals(packageFrame, locationFrame, StringComparison.Ordinal) &&
+                (string.IsNullOrEmpty(trackerFrame) || string.Equals(packageFrame, trackerFrame, StringComparison.Ordinal));
+        }
+
         public bool TryGetRoomPose(out Vector3 position, out Quaternion rotation)
         {
             position = Vector3.zero;
@@ -97,15 +113,8 @@ namespace ARPartyHorror
             }
 
             // Enforce strict frameId equality between the active localization session and loaded RoomPackageV2.
-            string locationFrameId = location.RoomFrameId;
-            if (string.IsNullOrEmpty(locationFrameId) ||
-                !string.Equals(locationFrameId, ActivePackage.frameId, StringComparison.Ordinal))
-            {
-                return false;
-            }
-
-            if (LocationTracker != null && !string.IsNullOrEmpty(LocationTracker.ActiveFrameId) &&
-                !string.Equals(LocationTracker.ActiveFrameId, ActivePackage.frameId, StringComparison.Ordinal))
+            if (!FrameIdsMatch(ActivePackage.frameId, location.RoomFrameId,
+                LocationTracker != null ? LocationTracker.ActiveFrameId : null))
             {
                 return false;
             }
