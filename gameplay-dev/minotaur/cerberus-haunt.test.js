@@ -773,6 +773,45 @@ test('exact renewed expiry beats finish and heartbeat, including a delayed dupli
   assert.equal(g.h.getSnapshot('p1').haunt.cerberus.tributesDelivered, 0);
 });
 
+for (const [kind, begin, finish, outcome] of [
+  ['gate', 'beginGatePass', 'finishGatePass', C.GATE_PASSED_OUTCOME],
+  ['mirror', 'beginMirrorBanish', 'finishMirrorBanish', C.BANISHED_OUTCOME],
+]) {
+  test(`${kind} remembers a heartbeat across cache eviction and restore`, () => {
+    const g = liveRitual(kind);
+    const { channelId } = g.cmd('p1', begin);
+    const heartbeat = { channelId, commandId: 'accepted-heartbeat' };
+    g.advance(500);
+    const accepted = g.cmd('p1', 'holdAck', heartbeat);
+    assert.equal(accepted.ok, true);
+    g.h.restore(g.h.checkpoint());
+    for (let i = 0; i < 501; i++) assert.equal(g.cmd('p2', 'cancel').ok, true);
+    assert.equal(g.h.checkpoint().seen.some(([key]) => key === 'p1:accepted-heartbeat'), false);
+
+    g.advance(C.HOLD_LEASE_MS - 1);
+    const saved = g.h.checkpoint();
+    g.h.restore(saved);
+    for (const pid of ['p1', 'p2']) {
+      assert.equal(JSON.stringify(g.h.getSnapshot(pid)).includes(heartbeat.commandId), false);
+    }
+    assert.equal(g.cmd('p1', 'holdAck', { ...heartbeat, channelId: 'wrong' }).error.code, 'STALE_CHANNEL');
+    assert.deepEqual(g.cmd('p1', 'holdAck', heartbeat), { ...accepted, replayed: true });
+    assert.deepEqual(g.h.checkpoint(), saved);
+
+    g.advance(1);
+    assert.equal(g.cmd('p1', 'holdAck', heartbeat).error.code, 'NO_ACTIVE_HOLD');
+    assert.equal(g.cmd('p1', finish, { channelId }).error.code, 'NO_ACTIVE_HOLD');
+    assert.equal(g.h.getPhase(), 'R3');
+
+    g.h.restore(saved);
+    g.setNow(saved.real);
+    assert.equal(g.cmd('p1', 'holdAck', { channelId }).leaseExpiresAt, saved.vt + C.HOLD_LEASE_MS);
+    g.advance(1);
+    assert.equal(g.cmd('p1', finish, { channelId }).outcome, outcome);
+    assert.equal(g.h.getPhase(), 'COMPLETE');
+  });
+}
+
 test('restore cannot revive an old generation or grant an unacknowledged legacy hold extra time', () => {
   const g = liveRitual('tribute');
   const { channelId } = g.cmd('p1', 'beginCerberusTribute');
@@ -1326,6 +1365,26 @@ test('expiring the entire party never promotes or judges an intermediate downed 
   assert.equal(g.h.checkpoint().players.length, 0);
   assert.equal(g.h.getLog().some((e) => ['host-promoted', 'failed'].includes(e.type)), false);
 });
+
+for (const pauseOnHostDisconnect of [true, false]) {
+  test(`final-seat expiry at 60 seconds freezes play across restore (host pause ${pauseOnHostDisconnect})`, () => {
+    const g = setupPrepAndStartR1({ pauseOnHostDisconnect });
+    const before = g.h.checkpoint();
+    for (const id of ['p1', 'p2']) g.h.setConnected(id, false, before.real);
+    const due = before.real + C.DISCONNECT_GRACE_MS;
+    assert.equal(expireInEitherOrder(g, ['p1', 'p2'], due).expired, true);
+    const empty = g.h.checkpoint();
+    assert.equal(empty.players.length, 0);
+    assert.equal(empty.vt, before.vt + (pauseOnHostDisconnect ? 0 : C.DISCONNECT_GRACE_MS));
+    assert.equal(g.h.getPhase(), 'R1');
+
+    g.advance(12000);
+    assert.deepEqual(g.h.checkpoint(), { ...empty, real: due + 12000, lastReal: due + 12000 });
+    const restored = C.createCerberusHaunt({ ...empty.opts, checkpoint: g.h.checkpoint() });
+    restored.advanceTo(due + 24000);
+    assert.deepEqual(restored.checkpoint(), { ...empty, real: due + 24000, lastReal: due + 24000 });
+  });
+}
 
 test('the exact disconnect-grace tie waits for the final roster but a later poll preserves the original wipe', () => {
   const g = setupPrepAndStartR1({ players: ['p1', 'p2', 'p3'] });
