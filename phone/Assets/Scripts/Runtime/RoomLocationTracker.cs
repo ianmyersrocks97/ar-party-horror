@@ -112,25 +112,80 @@ namespace ARPartyHorror
 
         public void Configure(string origin, string setId, string jobId, string capability)
         {
-            Uri uri;
-            if (!Uri.TryCreate(origin, UriKind.Absolute, out uri) ||
-                (uri.Scheme != "http" && uri.Scheme != "https") || !string.IsNullOrEmpty(uri.UserInfo) ||
-                string.IsNullOrEmpty(setId) || string.IsNullOrEmpty(jobId) || string.IsNullOrEmpty(capability))
-                throw new ArgumentException("A private paired room link is required.");
-            string nextMapBase = uri.GetLeftPart(UriPartial.Authority) + "/api/captures/" +
-                Uri.EscapeDataString(setId) + "/map-jobs/" + Uri.EscapeDataString(jobId);
-            if (mapBase == nextMapBase && uploadToken == capability) return;
+            Configure(origin, setId, jobId, capability, restart: false);
+        }
+
+        internal void Configure(string origin, string setId, string jobId, string capability, bool restart)
+        {
+            string nextMapBase = PairingMapBase(origin, setId, jobId, capability);
+            if (nextMapBase == null) throw new ArgumentException("A private paired room link is required.");
+            if (!restart && mapBase == nextMapBase && uploadToken == capability) return;
 
             EndTracking();
             mapBase = nextMapBase;
             uploadToken = capability;
         }
 
-        public void BeginTracking()
+        private static string PairingMapBase(string origin, string setId, string jobId, string capability)
+        {
+            Uri uri;
+            if (!Uri.TryCreate(origin, UriKind.Absolute, out uri) ||
+                (uri.Scheme != "http" && uri.Scheme != "https") || !string.IsNullOrEmpty(uri.UserInfo) ||
+                string.IsNullOrEmpty(setId) || string.IsNullOrEmpty(jobId) || string.IsNullOrEmpty(capability))
+                return null;
+            return uri.GetLeftPart(UriPartial.Authority) + "/api/captures/" +
+                Uri.EscapeDataString(setId) + "/map-jobs/" + Uri.EscapeDataString(jobId);
+        }
+
+        internal IEnumerator RegisterPairing(string origin, string setId, string jobId, string capability,
+            Func<string, bool> acceptsFrame, Action<JObject> accept)
+        {
+            string candidate = PairingMapBase(origin, setId, jobId, capability);
+            if (candidate == null) yield break;
+
+            JObject registration = null;
+            yield return RequestRegistration(candidate, capability, data => registration = data);
+            if (!ValidRegistration(registration)) yield break;
+
+            if (acceptsFrame((string)registration["frameId"]))
+            {
+                accept(registration);
+                yield break;
+            }
+
+            string registeredId = Uri.EscapeDataString((string)registration["trackerId"]);
+            yield return Send(candidate + "/tracking/" + registeredId, "DELETE", (string)registration["token"], null, null);
+        }
+
+        private IEnumerator RequestRegistration(string endpoint, string capability, Action<JObject> completed)
+        {
+            return Send(endpoint + "/tracking/sessions", "POST", capability,
+                new TrackingSessionRequest { name = "Phone " + Guid.NewGuid().ToString("N").Substring(0, 4) },
+                (data, status) => completed(status == 201 ? data : null));
+        }
+
+        private static bool ValidRegistration(JObject registration)
+        {
+            if (registration?["trackerId"]?.Type != JTokenType.String ||
+                registration["token"]?.Type != JTokenType.String ||
+                registration["frameId"]?.Type != JTokenType.String) return false;
+
+            string frame = (string)registration["frameId"];
+            return !string.IsNullOrWhiteSpace((string)registration["trackerId"]) &&
+                !string.IsNullOrWhiteSpace((string)registration["token"]) &&
+                !string.IsNullOrWhiteSpace(frame) && frame.Length <= 100;
+        }
+
+        internal event Action BeforeTrackingStarts;
+
+        public void BeginTracking() => BeginTracking(null, null, null);
+
+        internal void BeginTracking(JObject registration, Func<string, bool> acceptsFrame, Action pairingAccepted)
         {
             if (IsActive || !isActiveAndEnabled) return;
             ResumePending = false;
             if (string.IsNullOrEmpty(mapBase)) { Status("Connect to a completed PC room map first."); return; }
+            BeforeTrackingStarts?.Invoke();
             IsActive = true;
             generation++;
             poseSequence = frameSequence = 0;
@@ -150,10 +205,10 @@ namespace ARPartyHorror
             interruptionSerial++;
             gameLocation?.SetRoomActive(true);
             ActiveChanged?.Invoke(true);
-            StartCoroutine(Begin(generation));
+            StartCoroutine(Begin(generation, registration, acceptsFrame, pairingAccepted));
         }
 
-        private IEnumerator Begin(int run)
+        private IEnumerator Begin(int run, JObject registration, Func<string, bool> acceptsFrame, Action pairingAccepted)
         {
             Status("Requesting camera access…");
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -183,20 +238,17 @@ namespace ARPartyHorror
             if (ARSession.state == ARSessionState.Unsupported || ARSession.state == ARSessionState.NeedsInstall)
             { Fail("Install or update Google Play Services for AR, then try again."); yield break; }
 
-            JObject registration = null;
-            long code = 0;
-            yield return Send(mapBase + "/tracking/sessions", "POST", uploadToken,
-                new TrackingSessionRequest { name = "Phone " + Guid.NewGuid().ToString("N").Substring(0, 4) },
-                (data, status) => { registration = data; code = status; });
+            if (registration == null)
+                yield return RequestRegistration(mapBase, uploadToken, data => registration = data);
             if (!Current(run)) yield break;
-            if (registration == null || code != 201) { Fail("Could not join room tracking. Check the PC connection and room link."); yield break; }
+            if (!ValidRegistration(registration))
+            { Fail("Could not join room tracking. Check the PC connection and room link."); yield break; }
 
             trackerId = (string)registration["trackerId"];
             trackerToken = (string)registration["token"];
             frameId = (string)registration["frameId"];
-            if (string.IsNullOrEmpty(trackerId) || string.IsNullOrEmpty(trackerToken) || string.IsNullOrEmpty(frameId))
-            { Fail("The PC returned an invalid location session."); yield break; }
-            if (gameLocation == null || !gameLocation.SetSessionFrame(frameId))
+            if ((acceptsFrame != null && !acceptsFrame(frameId)) ||
+                gameLocation == null || !gameLocation.SetSessionFrame(frameId))
             { Fail("The PC returned an invalid room frame."); yield break; }
 
             clockOffset = ((long?)registration["serverTimeMs"] ?? Now()) - Now();
@@ -204,6 +256,7 @@ namespace ARPartyHorror
             nextFrame = nextPose = Time.unscaledTime;
             lastPoseSuccess = Time.unscaledTime;
             cameraManager.frameReceived += OnCameraFrame;
+            pairingAccepted?.Invoke();
             Status(hasIndex
                 ? "Look slowly around the saved room, then move the phone sideways to locate it."
                 : "This room needs visual localization data rebuilt on the PC.");
