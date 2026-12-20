@@ -107,14 +107,14 @@
  *   [D1] KIT: the envelope is validated before anything runs (object, commandId, integer stopGeneration, known connected
  *        seat, STALE_GENERATION, HOST_PAUSED / STOPPED / TRACKING_LOST allow-lists). Default seats can command (S.kit seats).
  *   [D2] KIT: replay is keyed by the tuple JSON.stringify([pid, commandId]); a replay returns a clone plus replayed:true and
- *        runs nothing. Telemetry (holdAck, reportMotion, reportPose + cfg.telemetryCommands) BYPASSES the replay table and the
- *        cap is PER PLAYER (MAX_SEEN each), so telemetry can never flush a real command (K-N).
+ *        runs nothing. Heartbeat IDs belong to their live hold. Motion, pose and custom telemetry have a separate
+ *        per-player replay window, so they can never flush a real command (K-N).
  *   [D3] KIT: after a command the kit syncs the phase, re-validates channels unless hostPaused and re-checks progress unless
  *        stopped/hostPaused.
  *  JUDGEMENT
  *   [J1] KIT: nothing is judged while hostPaused, stopped, outside a play phase, with an empty roster, inside a batch, while
- *        the haunt defers judgement, or (cfg.rosterGate) while a seat is past grace but not yet expired. HAUNT: judge only
- *        in hooks.judge; call kit.judge() from nowhere else.
+ *        the haunt defers judgement. With cfg.rosterGate, only hooks.judgeUnsettled(ph, roster) may resolve an independent
+ *        deadline or scenario loss while a seat is past grace. Roster verdicts and progress wait for the expiry batch.
  *   [J2] KIT: judgement runs after resume, after an expiry batch, after every seat-state change and on every play-phase entry.
  *   [J3] KIT: kit.rosterStatus() -> {size, living, able, unsettled[], settled} is the shared quorum helper.
  *  CHECKPOINTS / SNAPSHOTS / LOGS
@@ -235,6 +235,7 @@ function createDeadlineScan(vt, limit) {
 const NOOP = () => {};
 const DEFAULT_HOOKS = {
   checkProgress: NOOP,
+  judgeUnsettled: NOOP,
   validateChannels: NOOP,
   cancelChannels: NOOP,
   cancelPlayerChannels: NOOP,
@@ -319,10 +320,15 @@ function createHauntKit(cfg) {
   };
   const getPrivateLog = () => clone(st().privateLog);
 
-  // The roster quorum helper: a seat past grace that has not been expired yet is "unsettled" (its verdict belongs to the batch).
+  // The real-time reservation deadline can fall before 60s of play (e.g. a breather froze the play clock).
+  // Defer only the step tied with that removal. Earlier steps must still be able to end the run.
+  let expiryBatch = null;
+  const expiryDue = () => expiryBatch && st().real === expiryBatch.at;
   function rosterStatus() {
     const all = playersSorted();
-    const unsettled = all.filter((p) => !p.connected && !p.downed && (p.goneMs || 0) >= DISCONNECT_GRACE_MS).map((p) => p.id);
+    const due = expiryDue() ? expiryBatch.ids : null;
+    const unsettled = all.filter((p) => !p.connected &&
+      ((p.goneMs || 0) >= DISCONNECT_GRACE_MS || (due && due.has(p.id)))).map((p) => p.id);
     return {
       size: all.length,
       living: all.filter(seatLive).length,
@@ -341,8 +347,22 @@ function createHauntKit(cfg) {
     const ph = phase();
     if (batchDepth > 0 || !PLAY.includes(ph) || S.players.size === 0 || h.deferJudge() || S.hostPaused || S.stopped) return;
     const roster = rosterStatus();
-    if (rosterGate && !roster.settled) return;
+    if (rosterGate && !roster.settled) {
+      if (!expiryDue()) h.judgeUnsettled(ph, roster);
+      return;
+    }
     h.judge(ph, roster);
+  }
+
+  function checkProgress(afterCommand = false) {
+    const S = st();
+    if (S.stopped || S.hostPaused || S.players.size === 0 || batchDepth > 0) return;
+    if (rosterGate && !rosterStatus().settled) {
+      // A command (e.g. cancelling a third wipe) can cause a loss without changing any seat.
+      if (afterCommand) judge();
+      return;
+    }
+    h.checkProgress();
   }
 
   // The post-change pipeline every roster / seat-state change runs, in this fixed order:
@@ -367,7 +387,7 @@ function createHauntKit(cfg) {
     h.onRosterReconciled(ctx);
     if (between) between();
     judge();
-    if (!(o && o.progress === false) && !S.stopped && !S.hostPaused) h.checkProgress();
+    if (!(o && o.progress === false)) checkProgress();
   }
   // Run `fn` with the pipeline suppressed, then run it ONCE for the whole group (one final gated judgement).
   function batch(fn, ctx) {
@@ -491,6 +511,15 @@ function createHauntKit(cfg) {
     if (cmd.channelId !== undefined && cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'heartbeat belongs to another hold');
     const gate = holdGate(pid, ch);
     if (gate) return gate;
+    // Check liveness before returning a replay. A delayed packet for an expired channel can never succeed.
+    // The private hold checkpoint carries this window through a restore, separately from pose traffic.
+    if (cmd.commandId) {
+      const acks = ch.acks || (ch.acks = []);
+      const prior = acks.find(([id]) => id === cmd.commandId);
+      if (prior) return ok({ acked: true, channelId: ch.id, kind: ch.kind, leaseExpiresAt: prior[1], replayed: true });
+      acks.push([cmd.commandId, Math.max(ch.leaseExpiresAt, S.vt + HOLD_LEASE_MS)]);
+      if (acks.length > MAX_SEEN) acks.shift();
+    }
     ch.holdAcknowledgedAt = S.vt;
     ch.leaseExpiresAt = Math.max(ch.leaseExpiresAt, S.vt + HOLD_LEASE_MS);
     return ok({ acked: true, channelId: ch.id, kind: ch.kind, leaseExpiresAt: ch.leaseExpiresAt });
@@ -517,7 +546,7 @@ function createHauntKit(cfg) {
   function scanSeatAndHoldTimers(scan) {
     const S = st();
     for (const p of S.players.values()) {
-      if (!p.connected && !p.downed) scan.future(S.vt + (DISCONNECT_GRACE_MS - (p.goneMs || 0)));
+      if (!p.connected) scan.future(S.vt + (DISCONNECT_GRACE_MS - (p.goneMs || 0)));
     }
     for (const c of S.holds.values()) scan.edge(c.leaseExpiresAt);
   }
@@ -527,7 +556,7 @@ function createHauntKit(cfg) {
     const S = st();
     S.vt += dt;
     for (const p of S.players.values()) {
-      if (!p.connected && !p.downed) p.goneMs = (p.goneMs || 0) + dt;
+      if (!p.connected) p.goneMs = (p.goneMs || 0) + dt;
     }
   }
 
@@ -706,18 +735,18 @@ function createHauntKit(cfg) {
   // Per-player replay accounting (K-N): counts live in a WeakMap keyed by the seen Map, rebuilt lazily from its keys.
   const seenCounts = new WeakMap();
   const seenOwner = (key) => { try { return JSON.parse(key)[0]; } catch (e) { return undefined; } };
-  function remember(S, pid, key, result) {
-    let counts = seenCounts.get(S.seen);
+  function remember(table, pid, key, result) {
+    let counts = seenCounts.get(table);
     if (!counts) {
       counts = new Map();
-      for (const k of S.seen.keys()) { const o = seenOwner(k); counts.set(o, (counts.get(o) || 0) + 1); }
-      seenCounts.set(S.seen, counts);
+      for (const k of table.keys()) { const o = seenOwner(k); counts.set(o, (counts.get(o) || 0) + 1); }
+      seenCounts.set(table, counts);
     }
-    if (!S.seen.has(key)) counts.set(pid, (counts.get(pid) || 0) + 1);
-    S.seen.set(key, clone(result));
+    if (!table.has(key)) counts.set(pid, (counts.get(pid) || 0) + 1);
+    table.set(key, clone(result));
     if (counts.get(pid) > MAX_SEEN) { // evict THIS player's oldest entry only: another player's retransmit window is never touched
-      for (const k of S.seen.keys()) {
-        if (seenOwner(k) === pid) { S.seen.delete(k); counts.set(pid, counts.get(pid) - 1); break; }
+      for (const k of table.keys()) {
+        if (seenOwner(k) === pid) { table.delete(k); counts.set(pid, counts.get(pid) - 1); break; }
       }
     }
   }
@@ -727,14 +756,19 @@ function createHauntKit(cfg) {
     if (Number.isFinite(real)) advanceTo(real);
     const bad = envelope(pid, cmd);
     if (bad) return bad;
-    const idempotent = telemetry.has(cmd.type);
+    let table = S.seen;
+    if (cmd.type === 'holdAck') table = null; // holdAck checks the channel and its private replay window
+    else if (telemetry.has(cmd.type)) {
+      const k = ks();
+      table = k.samples || (k.samples = new Map());
+    }
     const key = JSON.stringify([pid, cmd.commandId]); // tuple key: ('p2:x','A') can never collide with ('p2','x:A')
-    if (!idempotent && S.seen.has(key)) return Object.assign({}, clone(S.seen.get(key)), { replayed: true });
+    if (table && table.has(key)) return Object.assign({}, clone(table.get(key)), { replayed: true });
     const result = h.runCommand(pid, cmd);
-    if (!idempotent) remember(S, pid, key, result);
+    if (table) remember(table, pid, key, result);
     syncPhase(); // a command that moved the campaign into a play phase gets the same entry sequence as a breather end
     if (!S.hostPaused) h.validateChannels({ interrupted: [] });
-    if (!S.stopped && !S.hostPaused) h.checkProgress();
+    checkProgress(true);
     return result;
   }
 
@@ -765,7 +799,7 @@ function createHauntKit(cfg) {
 
   // Is the host leaving a running, un-latched campaign? Then play FREEZES instead of continuing without them.
   const hostDropFreezes = (S) => Boolean(S.camp) && S.pauseOnHostDisconnect &&
-    !TERMINAL.includes(S.camp.phase) && !S.stopped && !S.hostPaused;
+    !TERMINAL.includes(logicalPhaseOf(S)) && !S.hostPaused;
 
   // While the host froze play, a non-host seat that breaks is RECORDED; the haunt settles it exactly once on thaw.
   const recordInterruption = (pid) => { const S = st(); if (S.hostPaused && pid !== S.host) ks().interrupted.push(pid); };
@@ -901,8 +935,11 @@ function createHauntKit(cfg) {
   // once against the FINAL roster, then run the progress check (K-M) - all in this one call.
   function expireSeats(playerIds, real) {
     const S0 = st();
-    if (Number.isFinite(real)) advanceTo(real);
     const ids = Array.from(new Set(Array.isArray(playerIds) ? playerIds.map(String) : [])).sort();
+    if (Number.isFinite(real)) {
+      if (rosterGate && ids.length) expiryBatch = { at: Math.floor(real), ids: new Set(ids) };
+      try { advanceTo(real); } finally { expiryBatch = null; }
+    }
     const hostBefore = S0.host;
     const wasPrep = typeof hooksIn.rebuildLobby === 'function' && activeLogicalPhase() === 'PREP';
     const removed = [];
@@ -1091,6 +1128,7 @@ function createHauntKit(cfg) {
       pauseOnHostDisconnect: S.pauseOnHostDisconnect,
       trackingImmunityDelayMs: S.trackingImmunityDelayMs,
       seen: Array.from(S.seen.entries()),
+      samples: Array.from(ks().samples || []),
       log: S.log,
       interrupted: ks().interrupted.slice(),
       lobbyResets: ks().resets,
@@ -1136,7 +1174,8 @@ function createHauntKit(cfg) {
     }
     S.seen = new Map(c.seen || []);
     S.log = c.log || [];
-    S.kit = { phase: logicalPhaseOf(S), interrupted: Array.isArray(c.interrupted) ? c.interrupted.slice() : [], resets: c.lobbyResets || 0 };
+    S.kit = { phase: logicalPhaseOf(S), interrupted: Array.isArray(c.interrupted) ? c.interrupted.slice() : [],
+      resets: c.lobbyResets || 0, samples: new Map(c.samples || []) };
   }
 
   return {

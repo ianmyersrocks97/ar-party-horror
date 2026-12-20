@@ -184,6 +184,7 @@ function makeFake(o = {}) {
     rebuildLobby: (plan) => { S = build({ matchNonce: K.freshNonce(S.opts.matchNonce, plan.resetN), startAt: plan.startAt }); },
   };
   if (o.bareSeats) delete hooks.newPlayer;
+  if (o.judgeUnsettled) hooks.judgeUnsettled = o.judgeUnsettled;
   if (o.noAfterResume) delete hooks.afterResume;
   if (!o.rebuild) delete hooks.rebuildLobby;
   if (LEGACY) {
@@ -698,11 +699,11 @@ test('K-N telemetry (holdAck, reportMotion, reportPose) bypasses the replay tabl
   assert.equal(f.S.counter, counter, 'it did not run twice');
   assert.equal(other.n > 0, true);
   assert.equal(Array.from(f.S.seen.keys()).some((k) => k.includes('reportMotion') || k.includes('"m0"')), false, 'telemetry never enters the table');
-  // a custom telemetry command can be declared, a repeated holdAck simply re-runs (idempotent) instead of replaying
+  // Heartbeats have their own replay protection, independent of ordinary commands and motion samples.
   const ack1 = f.kit.dispatch('p1', { type: 'holdAck', commandId: 'same', stopGeneration: 0 });
   const ack2 = f.kit.dispatch('p1', { type: 'holdAck', commandId: 'same', stopGeneration: 0 });
   assert.equal(ack1.replayed, undefined);
-  assert.equal(ack2.replayed, undefined);
+  assert.equal(ack2.replayed, true);
   // and one chatty player can no longer evict ANOTHER player's entries
   const g = makeFake();
   g.toR1(2);
@@ -711,6 +712,34 @@ test('K-N telemetry (holdAck, reportMotion, reportPose) bypasses the replay tabl
   assert.equal(g.kit.dispatch('p2', { type: 'bump', commandId: 'mine', stopGeneration: 0 }).replayed, true);
   assert.equal(p2first.n > 0, true);
   assert.deepEqual(K.TELEMETRY_CMDS && [...K.TELEMETRY_CMDS].sort(), ['holdAck', 'reportMotion', 'reportPose']);
+});
+
+test('K-N duplicate telemetry cannot renew a lease or create new motion, including across a checkpoint', () => {
+  const f = makeFake();
+  f.toR1(2);
+  const { channelId } = f.cmd('p1', 'hold');
+  const ack = { type: 'holdAck', channelId, commandId: 'heartbeat', stopGeneration: 0 };
+  const first = f.kit.dispatch('p1', ack, 500);
+  assert.equal(first.leaseExpiresAt, 2000);
+  for (let i = 0; i <= MAX_SEEN; i++) {
+    f.cmd('p1', 'reportMotion', { commandId: 'motion-' + i });
+  }
+  const sample = { type: 'reportMotion', commandId: 'still', stopGeneration: 0 };
+  const before = f.kit.dispatch('p1', sample, 600);
+  const restored = makeFake();
+  restored.kit.restoreCore(f.kit.checkpointCore());
+  for (const g of [f, restored]) {
+    const count = g.S.counter;
+    assert.deepEqual(g.kit.dispatch('p1', sample, 1000), { ...before, replayed: true });
+    assert.equal(g.S.counter, count);
+    assert.equal(g.kit.dispatch('p2', sample).replayed, undefined);
+    assert.deepEqual(g.kit.dispatch('p1', ack, 1400), { ...first, replayed: true });
+    assert.equal(g.kit.holdOf('p1').holdAcknowledgedAt, 500);
+    assert.equal(g.kit.holdOf('p1').leaseExpiresAt, 2000);
+    assert.equal(JSON.stringify(g.kit.holdView(g.kit.holdOf('p1'))).includes('heartbeat'), false);
+    assert.equal(g.kit.dispatch('p1', ack, 2000).error.code, 'NO_ACTIVE_HOLD');
+    assert.equal(g.kit.holdOf('p1'), null);
+  }
 });
 
 test('D2 failures are cached too: a rejected command replays as the same rejection', () => {
@@ -1771,6 +1800,40 @@ test('K-M roster changes settle the round at once: after an expiry batch the kit
   assert.equal(h.kit.phase(), 'R1', 'hostPaused: nothing settles until the host returns');
   h.kit.setConnected('p1', true);
   assert.equal(h.kit.phase(), 'BREATHER_1', 'and it settles the moment the freeze lifts');
+});
+
+test('roster gate defers progress for a downed seat due for removal, without deferring scenario deadlines', () => {
+  const pending = [];
+  const f = makeFake({ rosterGate: true, judgeUnsettled: (ph, roster) => pending.push([ph, roster.unsettled]) });
+  f.toR1(3);
+  f.kit.down('p3');
+  f.kit.setConnected('p3', false);
+  f.kit.advanceTo(59999);
+  assert.equal(f.kit.rosterStatus().settled, true);
+  f.kit.advanceTo(60000);
+  assert.deepEqual(f.kit.rosterStatus().unsettled, ['p3']);
+  f.calls.progress = 0;
+  f.calls.judged.length = 0;
+  f.kit.judge();
+  f.cmd('p1', 'noop');
+  assert.deepEqual(pending.at(-1), ['R1', ['p3']]);
+  assert.equal(f.calls.progress, 0);
+  assert.deepEqual(f.calls.judged, []);
+  f.kit.expireSeats(['p3'], 60000);
+  assert.deepEqual(f.calls.judged, ['R1']);
+  assert.equal(f.calls.progress, 1);
+});
+
+test('dropping a host during ALL STOP preserves the same targeted tells as dropping before stop', () => {
+  const f = makeFake();
+  f.toR1(2);
+  f.cmd('p2', 'allStop');
+  f.kit.setConnected('p1', false);
+  assert.equal(f.calls.conn.at(-1).hostDrop, true);
+  assert.equal(f.calls.cancelPlayer.length, 0);
+  f.kit.setConnected('p1', true);
+  assert.equal(f.cmd('p1', 'resume').ok, true);
+  assert.equal(f.kit.phase(), 'R1');
 });
 
 test('overseer 4: roster quorum helper - living / able / unsettled (past grace, not yet expired); cfg.rosterGate blocks verdicts while unsettled', () => {
