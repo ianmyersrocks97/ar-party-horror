@@ -639,6 +639,8 @@ export function registerUnifiedHaunt(
 
   let hauntType: HauntType = initialHauntType;
   let haunt = createHauntInstance(hauntType);
+  // Stop generations belong to one engine. A lobby switch may recreate even the same scenario at generation zero.
+  let hauntRevision = 1;
 
   let requestedGameType: string =
     typeof options.gameType === 'string' && options.gameType.trim()
@@ -849,6 +851,7 @@ export function registerUnifiedHaunt(
     const viewerGameType = gameTypeOverlay.getViewerState(playerId)?.you ?? null;
     return {
       ...rawSnap,
+      hauntRevision,
       ...(isWave13(hauntType) ? { players: rawSnap.players.map(publicSeat) } : {}),
       haunt: rawSnap.haunt
         ? {
@@ -1476,6 +1479,7 @@ export function registerUnifiedHaunt(
 
       hauntType = nextType;
       haunt = nextHaunt;
+      hauntRevision++;
       // A switch may shorten the reconnect deadline for an already-disconnected seat.
       if (isWave13(hauntType) && pruneExpiredSessions(t, true)) {
         nextResolution = resolveActiveGameType(nextRequestedGameType, nextType, sessions.size, nextSumS);
