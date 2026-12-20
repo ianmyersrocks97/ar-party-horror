@@ -1,0 +1,300 @@
+#if UNITY_EDITOR && UNITY_INCLUDE_TESTS
+using System.Collections.Generic;
+using System.Linq;
+using ARPartyHorror.Haunt;
+using Newtonsoft.Json.Linq;
+using NUnit.Framework;
+
+namespace ARPartyHorror.Tests
+{
+    public sealed class BruteArTests
+    {
+        // Shape mirrors the engine snapshot: commands use the authorized `you` projection.
+        private static JObject Snapshot(string phase = "R3", string node = "spine") => JObject.Parse(@"{
+            'scenarioId':'H1-02.lay-them-to-rest','at':1000,'stopGeneration':2,
+            'you':{'id':'me','nodeId':'" + node + @"','connected':true,'trackingState':'tracking',
+                'inventory':['throw-1'],'nearbyItems':['throw-2'],'strikeTargets':['sh-1','brute'],'strikeReadyInMs':0},
+            'players':[{'id':'me','name':'Maya','connected':true},
+                {'id':'striker','name':'Sam','connected':true},{'id':'down','name':'Dev','downed':true,'connected':true,'nodeId':'hall'}],
+            'nodes':[{'id':'spine','connections':['hall','tribute-door']},{'id':'mouth','connections':['hall']}],
+            'haunt':{'phase':'" + phase + @"','barricade':{'hp':10,'maxHp':50},
+                'brute':{'present':true,'state':'blocking','nodeId':'tribute-door','failedFalls':1,'maxFalls':3},
+                'enemies':[{'id':'sh-1','nodeId':'hall','alive':true,'stunnedMs':0},
+                    {'id':'sh-2','nodeId':'elsewhere','alive':true,'stunnedMs':0}],
+                'attacks':[],'revives':[],'tags':[]}
+        }");
+
+        private static JObject Haunt(JObject snapshot) => (JObject)snapshot["haunt"];
+        private static JObject Boss(JObject snapshot) => (JObject)Haunt(snapshot)["brute"];
+        private static BruteView View(JObject snapshot) => BruteLogic.Parse(snapshot, "me", true);
+
+        private static List<BruteAction> Actions(JObject snapshot, int elapsedMs = 0)
+        {
+            var actions = new List<BruteAction>();
+            BruteLogic.GetActions(View(snapshot), elapsedMs, actions);
+            return actions;
+        }
+
+        private static JObject Fall(JObject snapshot, int ms, string striker = "striker")
+        {
+            Boss(snapshot)["state"] = "fallen";
+            var fall = new JObject { ["remainingMs"] = ms, ["strikerId"] = striker };
+            Boss(snapshot)["fall"] = fall;
+            return fall;
+        }
+
+        private static void Hold(JObject snapshot, string kind = "board", string id = "channel-A", int remaining = 1000)
+        {
+            snapshot["you"]["hold"] = new JObject
+            {
+                ["id"] = id, ["kind"] = kind, ["remainingMs"] = remaining,
+                ["leaseExpiresAt"] = (long)snapshot["at"] + 1500
+            };
+        }
+
+        [Test]
+        public void ScopeAndPrivateFieldsRequireOwnCurrentSeat()
+        {
+            JObject snapshot = Snapshot();
+            Hold(snapshot);
+            snapshot["director"] = JObject.Parse("{'ping':{'target':'secret'}}");
+            Haunt(snapshot)["holds"] = JArray.Parse("[{'id':'foreign-hold','kind':'wipe'}]");
+            foreach (BruteView view in new[] { BruteLogic.Parse(snapshot, "other", true), BruteLogic.Parse(snapshot, "me", false) })
+            {
+                Assert.That(view.IsBrute, Is.True);
+                Assert.That(view.HasSeat, Is.False);
+                Assert.That(view.HoldId, Is.Null);
+                Assert.That(view.Inventory, Is.Empty);
+                Assert.That(view.ItemsHere, Is.Empty);
+                Assert.That(view.StrikeTargets, Is.Empty);
+                Assert.That(BruteLogic.FormatStatusBanner(view, 0), Does.Not.Contain("secret"));
+            }
+            Assert.That(View(snapshot).HoldId, Is.EqualTo("channel-A"));
+            Assert.That(View(null).IsBrute, Is.False);
+            Assert.That(View(JObject.Parse("{'round':42,'you':false}")).IsBrute, Is.False);
+        }
+
+        [TestCase("LOBBY", false)]
+        [TestCase("PREP", true)]
+        [TestCase("BREATHER_1", true)]
+        [TestCase("BREATHER_2", true)]
+        [TestCase("STOPPED", false)]
+        [TestCase("COMPLETE", false)]
+        [TestCase("FAILED", false)]
+        public void NonPlayPhasesOfferOnlyPermittedInventoryActions(string phase, bool inventoryAllowed)
+        {
+            var kinds = Actions(Snapshot(phase)).Select(action => action.Kind);
+            if (inventoryAllowed) Assert.That(kinds, Is.EqualTo(new[] { BruteActionKind.PickupItem, BruteActionKind.DropItem }));
+            else Assert.That(kinds, Is.Empty);
+        }
+
+        [Test]
+        public void RoundOneAndPreSpawnRoundTwoAllowShamblersButNeverBruteOrBoard()
+        {
+            JObject first = Snapshot("R1");
+            JObject second = Snapshot("R2");
+            Boss(second)["present"] = false;
+            foreach (JObject snapshot in new[] { first, second })
+            {
+                var actions = Actions(snapshot);
+                Assert.That(actions.Any(a => a.Kind == BruteActionKind.Strike && a.TargetId == "sh-1"), Is.True);
+                Assert.That(actions.Any(a => a.TargetId == "brute" || a.Kind == BruteActionKind.BeginBoard), Is.False);
+            }
+        }
+
+        [Test]
+        public void RoundTwoRepairIsAvailableAtSpineEvenAfterBreakButNotAtDoor()
+        {
+            JObject snapshot = Snapshot("R2");
+            ((JObject)Haunt(snapshot)["barricade"])["hp"] = 0;
+            Assert.That(Actions(snapshot)[0].Kind, Is.EqualTo(BruteActionKind.BeginBoard));
+            Assert.That(Actions(snapshot).Any(a => a.TargetId == "brute"), Is.False);
+            snapshot["you"]["nodeId"] = "tribute-door";
+            Assert.That(Actions(snapshot).Any(a => a.Kind == BruteActionKind.BeginBoard), Is.False);
+            snapshot["you"]["nodeId"] = "spine";
+            Haunt(snapshot)["barricade"]["repair"] = new JObject { ["boarderId"] = "striker", ["progressMs"] = 1000 };
+            Assert.That(Actions(snapshot).Any(a => a.Kind == BruteActionKind.BeginBoard), Is.False);
+        }
+
+        [Test]
+        public void WipeRequiresMouthLiveWindowStandingBoardsAndDistinctMultiplayerStriker()
+        {
+            JObject snapshot = Snapshot(node: "mouth");
+            Assert.That(BruteLogic.Combat(View(snapshot)).TargetId, Is.EqualTo("brute"));
+            JObject fall = Fall(snapshot, 3001);
+            bool CanWipe(int elapsed = 0) => Actions(snapshot, elapsed).Any(a => a.Kind == BruteActionKind.BeginWipe);
+            Assert.That(CanWipe(), Is.True);
+            Assert.That(CanWipe(1), Is.False);
+            Assert.That(Actions(snapshot).Any(a => a.TargetId == "brute"), Is.False);
+            fall["strikerId"] = "me";
+            Assert.That(CanWipe(), Is.False);
+            Haunt(snapshot)["soloHard"] = true;
+            Assert.That(CanWipe(), Is.True);
+            Haunt(snapshot)["barricade"]["hp"] = 0;
+            Assert.That(CanWipe(), Is.False);
+            Haunt(snapshot)["barricade"]["hp"] = 50;
+            snapshot["you"]["nodeId"] = "spine";
+            Assert.That(CanWipe(), Is.False);
+        }
+
+        [Test]
+        public void CommittedStrikerCanDefendButCannotStartRepairOrRevive()
+        {
+            JObject snapshot = Snapshot();
+            Fall(snapshot, 9000, "me")["wipe"] = new JObject { ["wiperId"] = "striker", ["progressMs"] = 1200 };
+            var actions = Actions(snapshot);
+            Assert.That(actions.Any(a => a.Kind == BruteActionKind.BeginBoard || a.Kind == BruteActionKind.Revive), Is.False);
+            Assert.That(actions.Any(a => a.Kind == BruteActionKind.Strike && a.TargetId == "sh-1"), Is.True);
+        }
+
+        [Test]
+        public void PublicFeedbackUsesCommittedTagsAndWindupAndShowsTerminalOutcome()
+        {
+            JObject snapshot = Snapshot();
+            Boss(snapshot)["windup"] = JObject.Parse("{'kind':'brute-board','hitInMs':1500}");
+            Haunt(snapshot)["tags"] = JArray.Parse("[{'victimId':'me','remainingMs':4000}]");
+            string initial = BruteLogic.FormatStatusBanner(View(snapshot), 0);
+            Assert.That(initial, Does.Contain("winding up at boards"));
+            Assert.That(initial, Does.Contain("Chain Tag on Maya"));
+            Assert.That(initial, Does.Not.Contain("Sam"));
+            Haunt(snapshot)["tags"][0]["targetId"] = "striker";
+            Haunt(snapshot)["tags"][0]["nodeId"] = "mouth";
+            Assert.That(BruteLogic.FormatStatusBanner(View(snapshot), 0), Does.Contain("Sam at mouth"));
+            Haunt(snapshot)["outcome"] = "BRUTE_RECOVERED_X3";
+            Assert.That(BruteLogic.FormatStatusBanner(View(snapshot), 0), Is.EqualTo("The Brute recovered three times"));
+            Haunt(snapshot)["outcome"] = "BRUTE_LAID_TO_REST";
+            Assert.That(BruteLogic.FormatStatusBanner(View(snapshot), 0), Is.EqualTo("Brute laid to rest"));
+        }
+
+        [Test]
+        public void TargetedTellOnlyOffersDodgeInFinalHalfSecondAndStunOnlyForEligibleShambler()
+        {
+            JObject snapshot = Snapshot("R3");
+            Haunt(snapshot)["attacks"] = JArray.Parse(@"[
+                {'id':'boards','kind':'brute-board','hitInMs':10},
+                {'id':'other','kind':'chain','targetId':'striker','hitInMs':50},
+                {'id':'mine','kind':'brute-hero','targetId':'me','hitInMs':700}
+            ]");
+            Assert.That(BruteLogic.CanDodge(View(snapshot), 199), Is.False);
+            Assert.That(BruteLogic.CanDodge(View(snapshot), 200), Is.True);
+            Assert.That(BruteLogic.CanDodge(View(snapshot), 700), Is.False);
+            BruteAction use = Actions(snapshot).Single(a => a.Kind == BruteActionKind.UseItem);
+            Assert.That(use.ItemId, Is.EqualTo("throw-1"));
+            Assert.That(use.TargetId, Is.EqualTo("sh-1"));
+            Haunt(snapshot)["enemies"][0]["stunnedMs"] = 1;
+            Assert.That(Actions(snapshot).Any(a => a.Kind == BruteActionKind.UseItem), Is.False);
+        }
+
+        [Test]
+        public void ReviveUsesGraphAndContentionAndOffersOnlyCancelWhileBusy()
+        {
+            JObject snapshot = Snapshot();
+            Assert.That(Actions(snapshot).Single(a => a.Kind == BruteActionKind.Revive).TargetId, Is.EqualTo("down"));
+            Haunt(snapshot)["revives"] = JArray.Parse("[{'reviverId':'striker','targetId':'down','remainingMs':800}]");
+            Assert.That(Actions(snapshot).Any(a => a.Kind == BruteActionKind.Revive), Is.False);
+            Haunt(snapshot)["revives"][0]["reviverId"] = "me";
+            snapshot["you"]["revive"] = JObject.Parse("{'targetId':'down'}");
+            Assert.That(View(snapshot).ReviveMs, Is.EqualTo(800));
+            Assert.That(Actions(snapshot).Select(a => a.Kind), Is.EqualTo(new[] { BruteActionKind.CancelRevive }));
+            snapshot["you"]["trackingState"] = "lost";
+            Assert.That(Actions(snapshot), Is.Empty);
+        }
+
+        [TestCase(BruteActionKind.BeginBoard, "board", BruteActionKind.FinishBoard)]
+        [TestCase(BruteActionKind.BeginWipe, "wipe", BruteActionKind.FinishWipe)]
+        public void PressWaitsForChannelAndCreditAndRenewsAtHalfSecond(BruteActionKind begin, string kind, BruteActionKind finish)
+        {
+            JObject snapshot = Snapshot(node: kind == "board" ? "spine" : "mouth");
+            var press = new BruteHoldPress();
+            press.Begin(begin, 2, 0f);
+            Assert.That(press.Next(View(snapshot), 0.2f, false).Kind, Is.EqualTo(BruteActionKind.None));
+            Hold(snapshot, kind);
+            press.Observe(View(snapshot), 0.25f);
+            Assert.That(press.Next(View(snapshot), 0.25f, false).Kind, Is.EqualTo(BruteActionKind.HoldAck));
+            press.Sent(BruteActionKind.HoldAck, 0.25f);
+            press.Observe(View(snapshot), 0.5f);
+            Assert.That(press.Next(View(snapshot), 0.749f, false).Kind, Is.EqualTo(BruteActionKind.None));
+            Assert.That(press.Next(View(snapshot), 0.75f, false).ChannelId, Is.EqualTo("channel-A"));
+            snapshot["you"]["hold"]["remainingMs"] = 0;
+            Assert.That(press.Next(View(snapshot), 0.8f, true).Kind, Is.EqualTo(BruteActionKind.None));
+            BruteAction action = press.Next(View(snapshot), 0.8f, false);
+            Assert.That(action.Kind, Is.EqualTo(finish));
+            Assert.That(action.ChannelId, Is.EqualTo("channel-A"));
+            press.Sent(action.Kind, 0.8f);
+            press.Release();
+            Assert.That(press.Next(View(snapshot), 1f, false).Kind, Is.EqualTo(BruteActionKind.None));
+        }
+
+        [Test]
+        public void ReleaseBeforeSnapshotCancelsOnceAndStaleOrExpiredChannelsDoNothing()
+        {
+            JObject snapshot = Snapshot();
+            var press = new BruteHoldPress();
+            press.Begin(BruteActionKind.BeginBoard, 2, 0f);
+            press.Release();
+            Hold(snapshot);
+            press.Observe(View(snapshot), 0.2f);
+            BruteAction cancel = press.Next(View(snapshot), 0.2f, false);
+            Assert.That(cancel.Kind, Is.EqualTo(BruteActionKind.Cancel));
+            Assert.That(cancel.ChannelId, Is.EqualTo("channel-A"));
+            press.Sent(cancel.Kind, 0.2f);
+            press.Observe(View(snapshot), 0.3f);
+            Assert.That(press.Active, Is.False);
+
+            foreach (string interrupt in new[] { "move", "tracking", "loss", "stale", "generation", "expiry" })
+            {
+                snapshot = Snapshot();
+                press.Begin(BruteActionKind.BeginBoard, 2, 0f);
+                Hold(snapshot);
+                press.Observe(View(snapshot), 0.2f);
+                switch (interrupt)
+                {
+                    case "move": snapshot["you"]["nodeId"] = "hall"; break;
+                    case "tracking": snapshot["you"]["trackingState"] = "lost"; break;
+                    case "loss": snapshot["you"]["hold"] = JValue.CreateNull(); break;
+                    case "stale": Hold(snapshot, id: "channel-B"); break;
+                    case "generation": snapshot["stopGeneration"] = 3; break;
+                    case "expiry": snapshot["at"] = 2500; break;
+                }
+                press.Observe(View(snapshot), 0.4f);
+                BruteAction decision = press.Next(View(snapshot), 0.4f, false);
+                Assert.That(decision.Kind, Is.EqualTo(interrupt == "move" || interrupt == "tracking"
+                    ? BruteActionKind.Cancel : BruteActionKind.None), interrupt);
+            }
+        }
+
+        [TestCase(BruteActionKind.BeginBoard, "beginBoard", "")]
+        [TestCase(BruteActionKind.FinishBoard, "finishBoard", "channelId")]
+        [TestCase(BruteActionKind.BeginWipe, "beginWipe", "")]
+        [TestCase(BruteActionKind.FinishWipe, "finishWipe", "channelId")]
+        [TestCase(BruteActionKind.HoldAck, "holdAck", "channelId")]
+        [TestCase(BruteActionKind.Cancel, "cancel", "channelId")]
+        [TestCase(BruteActionKind.Sidestep, "sidestep", "")]
+        [TestCase(BruteActionKind.Strike, "strike", "targetId")]
+        [TestCase(BruteActionKind.UseItem, "useItem", "itemId,targetId")]
+        [TestCase(BruteActionKind.PickupItem, "pickupItem", "itemId")]
+        [TestCase(BruteActionKind.DropItem, "dropItem", "itemId")]
+        [TestCase(BruteActionKind.Revive, "revive", "targetId")]
+        [TestCase(BruteActionKind.CancelRevive, "cancelRevive", "")]
+        public void WireUsesExactEngineVerbAndPayload(BruteActionKind kind, string expectedVerb, string fields)
+        {
+            var action = new BruteAction(kind, itemId: "item", targetId: "target", channelId: "channel");
+            Assert.That(BruteLogic.TryWire(action, out string verb, out var payload), Is.True);
+            Assert.That(verb, Is.EqualTo(expectedVerb));
+            var frame = new JObject();
+            payload?.Invoke(frame);
+            Assert.That(string.Join(",", frame.Properties().Select(p => p.Name)), Is.EqualTo(fields));
+            foreach (string field in fields.Split(',').Where(f => f.Length > 0))
+                Assert.That((string)frame[field], Is.EqualTo(field.Substring(0, field.Length - 2)));
+        }
+
+        [Test]
+        public void MissingChannelAndThrowableAgainstBruteNeverReachWire()
+        {
+            foreach (BruteActionKind kind in new[] { BruteActionKind.Cancel, BruteActionKind.HoldAck, BruteActionKind.FinishBoard, BruteActionKind.FinishWipe })
+                Assert.That(BruteLogic.TryWire(new BruteAction(kind), out _, out _), Is.False);
+            Assert.That(BruteLogic.TryWire(new BruteAction(BruteActionKind.UseItem, itemId: "item", targetId: "brute"), out _, out _), Is.False);
+        }
+    }
+}
+#endif
