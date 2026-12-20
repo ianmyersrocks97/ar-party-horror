@@ -114,6 +114,9 @@ namespace ARPartyHorror
         private string configuredEditorRoomId;
         private string configuredEditorSecret;
         private bool wired;
+        private bool applicationPaused;
+        private bool blockAutomaticTracking;
+        private string resumeOrigin, resumeRoom, resumePlayer, resumeFrame;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void AutoBoot()
@@ -140,10 +143,11 @@ namespace ARPartyHorror
         {
             EnsureComponents();
             WireStaticBindings();
+            locationTracker.BootstrapOwnsPause = true;
             SubscribeEvents(true);
             SyncLandmarkEditorCredentials();
             TryRestoreSavedTrackingPairing();
-            if (autoStartLocationTracking)
+            if (autoStartLocationTracking && !blockAutomaticTracking && !applicationPaused)
             {
                 TryStartLocationTracking();
             }
@@ -152,6 +156,62 @@ namespace ARPartyHorror
         private void OnDisable()
         {
             SubscribeEvents(false);
+            if (locationTracker != null)
+            {
+                locationTracker.BootstrapOwnsPause = false;
+                locationTracker.CancelForegroundResume();
+            }
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            applicationPaused = paused;
+            if (!paused || locationTracker == null || !locationTracker.IsActive) return;
+
+            blockAutomaticTracking = true;
+            minotaurClient?.ReportTracking(HauntTracking.Lost);
+            if (!autoStartLocationTracking || minotaurClient == null || !minotaurClient.IsJoined)
+            {
+                locationTracker.EndTracking();
+                return;
+            }
+
+            resumeOrigin = minotaurClient.ServerBaseUrl;
+            resumeRoom = minotaurClient.RoomId;
+            resumePlayer = minotaurClient.PlayerId;
+            resumeFrame = locationTracker.ActiveFrameId ?? minotaurClient.Package?.frameId;
+            locationTracker.SuspendForForegroundResume();
+        }
+
+        private void LateUpdate()
+        {
+            if (applicationPaused || locationTracker == null || !locationTracker.ResumePending) return;
+            if (!autoStartLocationTracking || minotaurClient == null ||
+                !SameResumeSeat(resumeOrigin, resumeRoom, resumePlayer,
+                    minotaurClient.ServerBaseUrl, minotaurClient.RoomId, minotaurClient.PlayerId))
+            {
+                locationTracker.CancelForegroundResume();
+                return;
+            }
+
+            if (!minotaurClient.IsJoined) return;
+            if (!string.IsNullOrEmpty(resumeFrame) && minotaurClient.Package == null) return;
+            if (!string.IsNullOrEmpty(resumeFrame) && resumeFrame != minotaurClient.Package.frameId)
+            {
+                locationTracker.CancelForegroundResume();
+                return;
+            }
+
+            locationTracker.BeginTracking();
+        }
+
+        private static bool SameResumeSeat(string origin, string room, string player,
+            string currentOrigin, string currentRoom, string currentPlayer)
+        {
+            return !string.IsNullOrEmpty(origin) && !string.IsNullOrEmpty(room) &&
+                !string.IsNullOrEmpty(player) &&
+                string.Equals(origin, currentOrigin, StringComparison.OrdinalIgnoreCase) &&
+                room == currentRoom && player == currentPlayer;
         }
 
         private void OnDestroy()
@@ -165,7 +225,7 @@ namespace ARPartyHorror
             activeServerBaseUrl = server.BaseUrl;
             minotaurClient.Connect(server);
             SyncLandmarkEditorCredentials();
-            if (autoStartLocationTracking) TryStartLocationTracking();
+            if (autoStartLocationTracking && !blockAutomaticTracking && !applicationPaused) TryStartLocationTracking();
         }
 
         public void ConnectToUrl(string baseUrl, string wsPath = "/socket.io")
@@ -174,7 +234,7 @@ namespace ARPartyHorror
             activeServerBaseUrl = baseUrl.Trim().TrimEnd('/');
             minotaurClient.Connect(baseUrl, wsPath);
             SyncLandmarkEditorCredentials();
-            if (autoStartLocationTracking) TryStartLocationTracking();
+            if (autoStartLocationTracking && !blockAutomaticTracking && !applicationPaused) TryStartLocationTracking();
         }
 
         /// <summary>
@@ -199,6 +259,17 @@ namespace ARPartyHorror
                 return false;
             }
 
+            if (locationTracker == null) return false;
+            try
+            {
+                locationTracker.Configure(resolvedOrigin, setId.Trim(), jobId.Trim(), capability.Trim());
+            }
+            catch (ArgumentException ex)
+            {
+                Debug.LogWarning("[HauntP3Bootstrap] RoomLocationTracker.Configure failed: " + ex.Message);
+                return false;
+            }
+
             trackingOrigin = resolvedOrigin;
             trackingSetId = setId.Trim();
             trackingJobId = jobId.Trim();
@@ -213,19 +284,11 @@ namespace ARPartyHorror
                 PlayerPrefs.Save();
             }
 
-            if (locationTracker == null) return false;
-            try
+            locationTracker.CancelForegroundResume();
+            blockAutomaticTracking = !startImmediately;
+            if (startImmediately && !applicationPaused)
             {
-                locationTracker.Configure(trackingOrigin, trackingSetId, trackingJobId, trackingCapability);
-            }
-            catch (Exception ex)
-            {
-                Debug.LogWarning("[HauntP3Bootstrap] RoomLocationTracker.Configure failed: " + ex.Message);
-                return false;
-            }
-
-            if (startImmediately)
-            {
+                if (!locationTracker.IsActive) minotaurClient?.ReportTracking(HauntTracking.Lost);
                 locationTracker.BeginTracking();
             }
             return true;
@@ -236,7 +299,7 @@ namespace ARPartyHorror
         /// </summary>
         public bool TryStartLocationTracking()
         {
-            if (locationTracker == null) return false;
+            if (applicationPaused || locationTracker == null) return false;
             if (locationTracker.IsActive) return true;
 
             if (!locationTracker.IsConfigured)
@@ -469,12 +532,16 @@ namespace ARPartyHorror
                 minotaurClient.Joined -= OnClientJoined;
                 minotaurClient.HostChanged -= OnHostChanged;
                 minotaurClient.SnapshotReceived -= OnSnapshotReceived;
+                minotaurClient.RejoinDenied -= OnRejoinDenied;
+                minotaurClient.RoomPackageInvalidated -= OnRoomPackageInvalidated;
                 minotaurClient.RoomPackageReady -= OnRoomPackageReady;
                 if (subscribe)
                 {
                     minotaurClient.Joined += OnClientJoined;
                     minotaurClient.HostChanged += OnHostChanged;
                     minotaurClient.SnapshotReceived += OnSnapshotReceived;
+                    minotaurClient.RejoinDenied += OnRejoinDenied;
+                    minotaurClient.RoomPackageInvalidated += OnRoomPackageInvalidated;
                     minotaurClient.RoomPackageReady += OnRoomPackageReady;
                 }
             }
@@ -615,6 +682,21 @@ namespace ARPartyHorror
             }
         }
 
+        private void OnRejoinDenied()
+        {
+            locationTracker?.CancelForegroundResume();
+        }
+
+        private void OnRoomPackageInvalidated()
+        {
+            poseSource?.ClearRoomPackage();
+            occlusionMeshLoader?.ApplyRoomPackageOcclusion(null);
+            landmarkEditor?.ClearExplicitAlignment();
+            locationTracker?.InvalidateAlignment();
+            if (locationTracker != null && locationTracker.IsConfigured)
+                minotaurClient.ReportTracking(HauntTracking.Lost);
+        }
+
         private void OnRoomPackageReady(string json, MinotaurPackageHeader header, bool fromCache)
         {
             string error = null;
@@ -642,10 +724,6 @@ namespace ARPartyHorror
             }
 
             SyncLandmarkEditorCredentials();
-            if (autoStartLocationTracking)
-            {
-                TryStartLocationTracking();
-            }
         }
 
         private void SyncLandmarkEditorCredentials()
