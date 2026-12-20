@@ -154,6 +154,8 @@ const DEFAULT_HAUNT_GAME_TYPE = Object.freeze({
   flood: 'zombie_lava',
   brute: 'hide_and_seek',
   sage: 'scavenger_hunt',
+  // Wave 14: carrying the keepsake to the mirror reuses the solo-legal walk-and-hold mode.
+  llorona: 'scavenger_hunt',
 });
 
 // Modes with AI/solo fallback support when allowSoloFallback is explicitly enabled

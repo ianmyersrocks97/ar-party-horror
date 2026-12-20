@@ -60,6 +60,7 @@ const HAUNT_SCENARIOS = {
   flood: 'H8-03.high-water',
   brute: 'H1-02.lay-them-to-rest',
   sage: 'H9-01.name-and-wards',
+  llorona: 'H4-01.seance-banish',
 } as const;
 export type HauntType = keyof typeof HAUNT_SCENARIOS;
 const AVAILABLE_HAUNTS = Object.keys(HAUNT_SCENARIOS) as HauntType[];
@@ -219,16 +220,17 @@ const entityId = z.string().min(1).max(64).regex(/\S/);
 const kitEnvelope = { commandId: opaqueId, stopGeneration: stopGenerationSchema };
 const action = <T extends string>(type: T) => z.object({ type: lit(type), ...kitEnvelope }).strict();
 const channel = <T extends string>(type: T) => action(type).extend({ channelId: opaqueId });
-const commonKitCommands = [
+const kitCommandsExceptStrike = [
   action('begin'), action('start'), action('skipBreather'), action('allStop'), action('resume'),
   action('move').extend({ toNodeId: entityId }),
   action('trackingState').extend({ state: z.enum(['tracking', 'limited', 'lost']) }),
   action('pickupItem').extend({ itemId: entityId }), action('dropItem').extend({ itemId: entityId }),
-  action('strike').extend({ targetId: entityId }), action('sidestep'),
+  action('sidestep'),
   action('revive').extend({ targetId: entityId }), action('cancelRevive'),
   channel('holdAck'), channel('cancel'),
   action('castGameVote').extend({ targetId: entityId }),
 ] as const;
+const commonKitCommands = [...kitCommandsExceptStrike, action('strike').extend({ targetId: entityId })] as const;
 const fragment = { fragmentIndex: z.number().int().min(1).max(3), attemptId: opaqueId };
 const WAVE13_COMMANDS = {
   guardian: z.discriminatedUnion('type', [
@@ -251,6 +253,17 @@ const WAVE13_COMMANDS = {
     action('placeWard'), channel('finishPlaceWard'), action('beginWard'), channel('finishWard'),
     action('beginBanish'), channel('finishBanish'),
     action('blessStone').extend({ targetId: entityId, itemId: entityId.optional() }), channel('finishBlessStone'),
+  ]),
+  // Wave 14 (H4-01 La Llorona). Same private-viewer pipeline as Wave 13. reportMotion is deliberately absent: the
+  // host derives stillness from the phone's pose stream and forwards it. A client may never submit it (no totals).
+  llorona: z.discriminatedUnion('type', [
+    ...kitCommandsExceptStrike,
+    action('strike').extend({ targetId: entityId, weapon: z.enum(['sword', 'punch']).optional() }),
+    action('beginCircle'), channel('finishCircle'),
+    action('presentKeepsake').extend({ attemptId: opaqueId }),
+    action('speakTrueName').extend({ attemptId: opaqueId }),
+    action('beginLight').extend({ attemptId: opaqueId }),
+    channel('finishLight').extend({ attemptId: opaqueId }),
   ]),
 };
 type Wave13Type = keyof typeof WAVE13_COMMANDS;
@@ -306,6 +319,16 @@ function wave13Status(type: Wave13Type, snap: any) {
         impCount: h.impCount, quotas: h.quotas, wards: h.wards, placements: h.placements,
         banish: h.banish, cast: h.cast, stoned: h.stoned,
       };
+    case 'llorona': {
+      // Public view only: the ritual, circle and ghost. No lies, no Sanity, no hold ids (snap has no viewer).
+      const rite = h.ritual ?? {};
+      return {
+        ...common, stage: rite.stage, step: rite.step, attemptId: rite.attemptId, callerId: rite.callerId,
+        creditMs: rite.creditMs, durationMs: rite.durationMs, intensity: rite.intensity, circle: rite.circle,
+        keepsake: rite.keepsake, mirrorNodeId: rite.mirrorNodeId, shadowCount: h.shadowCount,
+        llorona: snap.llorona, outcome: snap.llorona?.outcome,
+      };
+    }
   }
 }
 
@@ -542,6 +565,7 @@ export function registerUnifiedHaunt(
     flood: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'flood-haunt.js')).createFloodHaunt,
     brute: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'brute-haunt.js')).createBruteHaunt,
     sage: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'sage-haunt.js')).createSageHaunt,
+    llorona: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'llorona-haunt.js')).createLloronaHaunt,
   } satisfies Record<Wave13Type, (opts: any) => any>;
   const {
     GAME_TYPES,
@@ -1217,6 +1241,13 @@ export function registerUnifiedHaunt(
     const hostId: string | null = haunt.getHost();
     const refSnap = isWave13(hauntType) ? haunt.getSnapshot(null) : hostId ? haunt.getSnapshot(hostId) : null;
     const waveView = isWave13(hauntType) ? wave13Status(hauntType, refSnap) : null;
+    // La Llorona: the public log's GHOST_WHISPERS lines carry only a count. Who, what and where never leave the engine.
+    if (hauntType === 'llorona' && waveView) {
+      const lines = (haunt.getLog() as any[]).filter((ev) => ev?.type === 'GHOST_WHISPERS');
+      Object.assign(waveView, {
+        whispers: { beats: lines.length, count: lines.reduce((n, ev) => n + (Number.isInteger(ev.lies) ? ev.lies : 0), 0) },
+      });
+    }
     const players = Array.isArray(refSnap?.players)
       ? refSnap.players.map((p: any) => isWave13(hauntType) ? publicSeat(p) : ({
           id: p.id,
@@ -1365,6 +1396,7 @@ export function registerUnifiedHaunt(
       guardian: hauntType === 'guardian' ? waveView : null,
       brute: hauntType === 'brute' ? waveView : null,
       sage: hauntType === 'sage' ? waveView : null,
+      llorona: hauntType === 'llorona' ? waveView : null,
       holds,
       boss: hauntType === 'troll' && boss ? redactTrollStatus(boss) : boss,
       creature,
@@ -2147,7 +2179,7 @@ export function registerUnifiedHaunt(
       if (isPlayPhase && !haunt.isHostPaused()) {
         if (hauntType === 'brute') {
           haunt.reportPose(entry.playerId, { still: isStill }, t);
-        } else if (hauntType === 'sage') {
+        } else if (hauntType === 'sage' || hauntType === 'llorona') {
           haunt.dispatch(entry.playerId, {
             type: 'reportMotion', commandId: internalCommandId('motion'),
             stopGeneration: getHauntStopGeneration(), isStill,

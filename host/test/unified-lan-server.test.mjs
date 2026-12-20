@@ -12,7 +12,7 @@ import { invertRigid4x4, identity4x4 } from '../dist/room-package-v2.js';
 
 const AVAILABLE_HAUNTS = [
   'minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf',
-  'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage',
+  'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona',
 ];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

@@ -23,6 +23,7 @@ const DEFAULT_AVAILABLE_HAUNTS = [
   'flood',
   'brute',
   'sage',
+  'llorona',
 ];
 const HAUNT_LABELS = {
   minotaur: 'Minotaur',
@@ -41,6 +42,7 @@ const HAUNT_LABELS = {
   flood: 'The Flood',
   brute: 'Hulking Brute',
   sage: 'Speak the Name',
+  llorona: 'La Llorona',
 };
 const DEFAULT_GAME_TYPES = [
   { index: 0, id: 'hide_and_seek', name: 'Hide and Seek / Prop Hunt', minPlayers: 1 },
@@ -128,6 +130,7 @@ const WAVE13_SCENARIOS = new Map([
   ['flood', 'H8-03.high-water'],
   ['brute', 'H1-02.lay-them-to-rest'],
   ['sage', 'H9-01.name-and-wards'],
+  ['llorona', 'H4-01.seance-banish'],
 ]);
 
 const WAVE13_OUTCOMES = new Map([
@@ -139,6 +142,8 @@ const WAVE13_OUTCOMES = new Map([
   ['BRUTE_RECOVERED_X3', 'Brute recovered three times'],
   ['SAGE_BANISHED', 'Sage banished'],
   ['SAGE_ALL_TRANSFORMED', 'All survivors turned to stone'],
+  ['LLORONA_BANISHED', 'La Llorona laid to rest'],
+  ['LLORONA_RECOVERED_X3', 'La Llorona recovered three times'],
   ['ROUND_TIME_UP', 'Round deadline expired'],
   ['PARTY_WIPED', 'Party wiped out'],
   ['INSUFFICIENT_ROSTER', 'Too few players remain'],
@@ -166,6 +171,15 @@ const WAVE13_EVENTS = new Map([
   ['WARD_PREPLACED', 'Ward placed'],
   ['SAGE_CAST', 'Transformation announced'],
   ['SAGE_BANISHED', 'Sage banished'],
+  ['KEEPSAKE_PRESENTED', 'Keepsake presented'],
+  ['TRUE_NAME_SPOKEN', 'True name spoken'],
+  ['light-started', 'Light hold started'],
+  ['STAGE_RESET', 'Seance stage reset'],
+  ['RITE_ABANDONED', 'Rite abandoned'],
+  ['GHOST_WHISPERS', 'Ghost whispers'],
+  ['llorona-suppressed', 'La Llorona suppressed'],
+  ['llorona-recovered', 'La Llorona recovered'],
+  ['LLORONA_BANISHED', 'La Llorona laid to rest'],
 ]);
 
 function isWave13Status(s) {
@@ -203,6 +217,7 @@ function describeWave13(s) {
       flood: 'Locate the high room at ' + node((view.flood ?? view).highRoom, 'the marked refuge') + '.',
       brute: 'Gather at hall and ready the throwables.',
       sage: 'Gather at hall. Ward requirements depend on party size.',
+      llorona: 'Gather at hall. One player carries the keepsake to the mirror while the others hold the circle.',
     };
     return [...lines, prep[type], 'Start the round when everyone is ready.'];
   }
@@ -210,7 +225,7 @@ function describeWave13(s) {
     return [...lines, 'Regroup at hall for the next round.'];
   }
   if (s.phase === 'COMPLETE' || s.phase === 'FAILED') {
-    const outcome = view.outcome ?? view.boss?.outcome ?? view.brute?.outcome ?? view.sage?.outcome;
+    const outcome = view.outcome ?? view.boss?.outcome ?? view.brute?.outcome ?? view.sage?.outcome ?? view.llorona?.outcome;
     return [...lines, WAVE13_OUTCOMES.get(outcome) ?? (s.phase === 'COMPLETE' ? 'Haunt complete' : 'Haunt failed')];
   }
   if (!['R1', 'R2', 'R3'].includes(s.phase)) return lines;
@@ -351,6 +366,37 @@ function describeWave13(s) {
       } else {
         lines.push('Complete the name ritual, then hold both wards and Banish.');
       }
+    }
+  } else if (type === 'llorona') {
+    const circle = view.circle ?? {};
+    const holders = Array.isArray(circle.holderIds) ? circle.holderIds.length : 0;
+    const required = count(circle.required);
+    const ghost = view.llorona ?? {};
+    if (s.phase === 'R1') lines.push('Clear the shadows. The first one down teaches what a lie looks like.');
+    if (s.phase === 'R2') lines.push('Clear both waves. Holding the circle at hall is free practice.');
+    if (s.phase !== 'R1') {
+      lines.push(required === 0 && view.soloHard === true
+        ? 'Circle: the mirror hold stands as the circle'
+        : 'Circle at ' + node(circle.nodeId, 'hall') + ': ' + holders + ' / ' + required + (circle.complete === true ? ' (complete)' : ''));
+    }
+    if (finale) {
+      lines.push('Intensity: ' + count(view.intensity) + ' / 2');
+      const keepsake = view.keepsake;
+      if (keepsake?.carried === true) lines.push('Keepsake carried' + (publicPlayer(view.callerId) ? ' by ' + view.callerId : ''));
+      else lines.push('Keepsake at ' + node(keepsake?.nodeId, 'the marked position'));
+      const rite = {
+        idle: 'Bring the keepsake to ' + node(view.mirrorNodeId, 'spine') + ' and present it.',
+        present: 'Keepsake presented. The caller speaks the true name.',
+        named: 'True name spoken. Hold the circle, then the light.',
+      };
+      if (view.step === 'light') lines.push(progress('Light at ' + node(view.mirrorNodeId, 'spine'), view.creditMs, view.durationMs));
+      else lines.push(rite[view.step] ?? rite.idle);
+      lines.push('Recoveries: ' + count(ghost.recoveries) + ' / 3');
+      if (ghost.suppressed === true) lines.push('La Llorona suppressed: ' + time(ghost.suppressedRemainingMs));
+      lines.push('Sanity drain: 20 per minute for each circle holder');
+    }
+    if (view.whispers && count(view.whispers.beats) > 0) {
+      lines.push('Whispers: ' + count(view.whispers.count) + ' over ' + count(view.whispers.beats) + ' beats');
     }
   }
   return lines;
