@@ -1051,7 +1051,7 @@ function createGolemHaunt(options = {}) {
     const totalDt = real - S.lastReal;
     S.lastReal = real;
     S.real = real;
-    if (S.stopped || S.hostPaused || !S.camp || totalDt === 0) return true;
+    if (S.stopped || S.hostPaused || !S.camp || S.players.size === 0 || totalDt === 0) return true;
     const ph = S.camp.phase;
     if (ph === 'BREATHER_1' || ph === 'BREATHER_2') {
       S.breatherElapsed += totalDt;
@@ -1186,6 +1186,7 @@ function createGolemHaunt(options = {}) {
       completeAt: S.vt + WIPE_DURATION_MS,
       leaseExpiresAt: S.vt + HOLD_LEASE_MS,
       holdAcknowledgedAt: S.vt,
+      renewalReplies: [],
       stopGeneration: S.stopGeneration,
       via: via || 'command',
     };
@@ -1681,6 +1682,11 @@ function createGolemHaunt(options = {}) {
     }
   }
 
+  function acceptedRenewal(result, ch) {
+    return result.ok && ((result.acked && result.channelId === ch.id) ||
+      (result.wipe?.channelId === ch.id && ['started', 'holding'].includes(result.wipe.status)));
+  }
+
   function dispatch(pid, cmd, real) {
     if (Number.isFinite(real)) advanceTo(real);
     const bad = envelope(pid, cmd);
@@ -1689,8 +1695,14 @@ function createGolemHaunt(options = {}) {
     if (S.seen.has(key)) {
       return Object.assign({}, clone(S.seen.get(key)), { replayed: true });
     }
+    // Other players can evict recent commands while this wipe is still active.
+    const renewal = S.holds.get(pid)?.renewalReplies.find(([id]) => id === cmd.commandId);
+    if (renewal) return Object.assign({}, clone(renewal[1]), { replayed: true });
     const result = runCommand(pid, cmd);
-    S.seen.set(key, clone(result));
+    const reply = clone(result);
+    const ch = S.holds.get(pid);
+    if (ch && acceptedRenewal(result, ch)) ch.renewalReplies.push([cmd.commandId, reply]);
+    S.seen.set(key, reply);
     if (S.seen.size > MAX_SEEN) S.seen.delete(S.seen.keys().next().value);
     validateChannels();
     if (!S.stopped) checkProgress();
@@ -2066,6 +2078,12 @@ function createGolemHaunt(options = {}) {
         continue;
       }
       ch.leaseExpiresAt = Math.min(ch.leaseExpiresAt, last + HOLD_LEASE_MS, ch.completeAt + HOLD_LEASE_MS);
+      if (!Array.isArray(ch.renewalReplies)) {
+        const prefix = `${pid}:`;
+        ch.renewalReplies = Array.from(S.seen)
+          .filter(([key, reply]) => key.startsWith(prefix) && acceptedRenewal(reply, ch))
+          .map(([key, reply]) => [key.slice(prefix.length), reply]);
+      }
     }
     expireHolds();
     validateChannels();

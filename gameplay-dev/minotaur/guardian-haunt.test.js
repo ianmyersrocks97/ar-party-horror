@@ -2358,11 +2358,21 @@ test('Guardian expiry: a pending step clears on failure even when there are no a
   assert.equal(g.snap().haunt.boss.tell.code, 'GUARDIAN_STEP');
   assert.equal(g.snap().haunt.boss.tell.hitInMs, 500);
   assert.deepEqual(g.snap().haunt.tells, []);
+  const pending = g.h.checkpoint().boss.pending;
   g.h.setConnected('p1', false, g.getNow());
   g.h.expireSeats(['p1'], g.getNow() + G.DISCONNECT_GRACE_MS);
   const { boss } = g.snap('p2').haunt;
   assert.equal(boss.outcome, G.INSUFFICIENT_ROSTER_OUTCOME);
   assert.equal(boss.tell, null);
+
+  // Older saves could retain a pending, damage-free step past the loss.
+  const failed = g.h.checkpoint();
+  failed.boss.pending = pending;
+  const loaded = G.createGuardianHaunt({ checkpoint: JSON.stringify(failed) });
+  assert.equal(loaded.getPhase(), 'FAILED');
+  assert.equal(loaded.getSnapshot('p2').haunt.boss.tell, null);
+  assert.equal(loaded.checkpoint().boss.pending, null);
+  assert.deepEqual(loaded.getLog(), g.h.getLog());
 });
 
 test('Guardian expiry: no new bite on the first attack deadline or a split grace deadline', () => {

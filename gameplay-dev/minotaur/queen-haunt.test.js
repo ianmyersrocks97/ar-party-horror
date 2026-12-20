@@ -1166,3 +1166,80 @@ test('P2-4 regression: teammate with lost or limited tracking does not block sol
   assert.ok(g.h.getLog().some((e) => e.type === 'web-struggled-free' && e.playerId === 'p1'));
 });
 
+
+test('objective holds and revives reserve only the acting seat', () => {
+  const g = fastForwardToR3({ players: ['p1', 'p2', 'p3', 'p4'] });
+  parkQueenAt(g.h, 'corner-a');
+  const node = Q.VENT_NODE;
+  g.walkTo('p1', node);
+  const cp = g.h.checkpoint();
+  for (const player of cp.players) {
+    player.nodeId = node;
+    if (player.id === 'p2' || player.id === 'p3') {
+      player.downed = true;
+      player.hp = 0;
+    }
+  }
+  g.h.restore(cp);
+
+  const beginHold = () => g.cmd('p1', 'beginSeal');
+  const revive = (actor, targetId) => g.cmd(actor, 'revive', { targetId });
+  const firstHold = beginHold();
+  assert.equal(firstHold.ok, true);
+  assert.equal(revive('p1', 'p2').error.code, 'ALREADY_CHANNELLING');
+  assert.equal(revive('p4', 'p3').ok, true);
+  assert.equal(g.cmd('p1', 'cancel', { channelId: firstHold.channelId }).ok, true);
+  assert.equal(revive('p1', 'p2').ok, true);
+  assert.equal(beginHold().error.code, 'CHANNEL_BUSY');
+  assert.equal(g.cmd('p4', 'cancelRevive').ok, true);
+  assert.equal(revive('p1', 'p3').error.code, 'CHANNEL_BUSY');
+  assert.equal(g.cmd('p1', 'cancelRevive').ok, true);
+
+  const expiringHold = beginHold();
+  assert.equal(expiringHold.ok, true);
+  g.advance(Q.HOLD_LEASE_MS - 1);
+  assert.equal(revive('p1', 'p2').error.code, 'ALREADY_CHANNELLING');
+  g.advance(1);
+  assert.equal(revive('p1', 'p2').ok, true);
+  g.advance(Q.REVIVE_MS - 1);
+  assert.equal(beginHold().error.code, 'CHANNEL_BUSY');
+  g.advance(1);
+  assert.equal(g.h.getSnapshot('p2').you.downed, false);
+  assert.equal(beginHold().ok, true);
+
+  const legacy = g.h.checkpoint();
+  legacy.revives.push({
+    reviverId: 'p1', targetId: 'p3', startedAt: legacy.vt, completeAt: legacy.vt + Q.REVIVE_MS,
+  });
+  g.h.restore(legacy);
+  const { holds, revives } = g.h.getSnapshot('p1').haunt;
+  assert.equal(holds.length, 0);
+  assert.equal(revives.length, 0);
+  assert.equal(g.h.getSnapshot('p3').you.downed, true);
+});
+
+test('thaw and revive exclude the same helper and allow separate helpers', () => {
+  const g = setupPrepAndStartR1({ players: ['p1', 'p2', 'p3', 'p4'] });
+  parkQueenAt(g.h, 'corner-a');
+  const cp = g.h.checkpoint();
+  const downed = cp.players.find((p) => p.id === 'p2');
+  downed.downed = true;
+  downed.hp = 0;
+  const webbed = cp.players.find((p) => p.id === 'p3');
+  webbed.webbed = true;
+  webbed.webbedAt = cp.vt;
+  for (const player of cp.players) player.nodeId = 'hall';
+  g.h.restore(cp);
+
+  const thaw = (actor) => g.cmd(actor, 'thawTouch', { targetId: 'p3' });
+  const revive = () => g.cmd('p1', 'revive', { targetId: 'p2' });
+  assert.equal(thaw('p1').ok, true);
+  assert.equal(revive().error.code, 'ALREADY_THAWING');
+  assert.equal(g.cmd('p1', 'cancelThaw').ok, true);
+  assert.equal(revive().ok, true);
+  assert.equal(thaw('p1').error.code, 'CHANNEL_BUSY');
+  assert.equal(thaw('p4').ok, true);
+  g.advance(Q.REVIVE_MS);
+  assert.equal(g.h.getSnapshot('p2').you.downed, false);
+  assert.equal(g.h.getSnapshot('p3').you.webbed, false);
+});

@@ -141,6 +141,22 @@ function createDevServer(options) {
     return x.length === y.length && crypto.timingSafeEqual(x, y);
   };
 
+  // Retire a poll's entire group before deciding who may join or act. The exact
+  // deadline still belongs to the returning player. Plain R1 has no reservations.
+  function expireReservations(now) {
+    if (!haunt) return false;
+    const due = [];
+    for (const [id, session] of sessions) {
+      if (!session.socket && now - session.goneAt > rejoinTtlMs) due.push(id);
+    }
+    if (!due.length) return false;
+    haunt.expireSeats(due, now);
+    for (const id of due) sessions.delete(id);
+    // A started campaign refuses new players, even after its last seat is gone.
+    if (!sessions.size) haunt.reset({ ...opts.haunt, startAt: now });
+    return true;
+  }
+
   const server = http.createServer((req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       res.writeHead(405, { 'content-type': 'text/plain; charset=utf-8', allow: 'GET, HEAD' });
@@ -224,13 +240,13 @@ function createDevServer(options) {
 
       if (!entry.joined && parsed && parsed.type === 'rejoin') {
         const rj = RejoinSchema.safeParse(parsed);
-        const session = rj.success ? sessions.get(rj.data.playerId) : null;
         const now = Date.now();
-        if (session && !session.socket && now - session.goneAt > rejoinTtlMs) sessions.delete(rj.data.playerId);
+        const expired = expireReservations(now);
         const live = rj.success ? sessions.get(rj.data.playerId) : null;
         if (!live || !secretMatches(live.secret, rj.data.secret)) {
           sendError(socket, 'REJOIN_DENIED', 'unknown, expired or wrong rejoin secret');
           socket.close(1008, 'rejoin denied');
+          if (expired) broadcastSnapshots();
           return;
         }
         const old = live.socket;
@@ -258,10 +274,12 @@ function createDevServer(options) {
           return;
         }
         const name = sanitizeName(join.data.name) || playerId;
+        const expired = expireReservations(Date.now());
         const added = haunt ? haunt.addPlayer({ id: playerId, name }) : engine.addPlayer({ id: playerId, name, nodeId: 'hall' });
         if (!added.ok) {
           sendError(socket, added.error.code, added.error.message);
           socket.close(1011, 'join failed');
+          if (expired) broadcastSnapshots();
           return;
         }
         entry.joined = true;
@@ -284,7 +302,9 @@ function createDevServer(options) {
       }
       let result;
       try {
-        result = haunt ? haunt.dispatch(entry.playerId, parsedCommand.data, Date.now()) : engine.dispatch(entry.playerId, parsedCommand.data, Date.now());
+        const now = Date.now();
+        expireReservations(now);
+        result = haunt ? haunt.dispatch(entry.playerId, parsedCommand.data, now) : engine.dispatch(entry.playerId, parsedCommand.data, now);
       } catch (error) { // a bad command must never take the LAN server down
         process.stderr.write(`dispatch failed for ${entry.playerId} ${parsedCommand.data.type}: ${error && error.stack || error}
 `);
@@ -303,9 +323,11 @@ function createDevServer(options) {
       clearTimeout(joinTimer);
       clients.delete(socket);
       if (entry.joined && !entry.superseded) {
+        const now = Date.now();
+        expireReservations(now);
         const session = sessions.get(entry.playerId);
-        if (session && session.socket === socket) { session.socket = null; session.goneAt = Date.now(); }
-        if (haunt) haunt.setConnected(entry.playerId, false, Date.now()); else engine.setConnected(entry.playerId, false);
+        if (session && session.socket === socket) { session.socket = null; session.goneAt = now; }
+        if (haunt) haunt.setConnected(entry.playerId, false, now); else engine.setConnected(entry.playerId, false);
         broadcastSnapshots();
       }
     });
@@ -335,7 +357,9 @@ function createDevServer(options) {
   });
 
   const timer = setInterval(() => {
-    if (haunt) haunt.advanceTo(Date.now()); else engine.advanceTo(Date.now());
+    const now = Date.now();
+    // expireSeats already advances the haunt to this instant.
+    if (!expireReservations(now)) (haunt || engine).advanceTo(now);
     broadcastSnapshots();
   }, tickMs);
   timer.unref();

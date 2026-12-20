@@ -1402,6 +1402,9 @@ function createDemonHaunt(options = {}) {
     const { future, edge } = scan;
 
     for (const p of S.players.values()) {
+      // Scan every disconnected living seat, so clock boundaries never reveal
+      // which player a private whisper is waiting for. Only play ages goneMs.
+      if (!p.connected && !p.downed) future(vt + WHISPER_REJOIN_MS - (p.goneMs || 0));
       if (p.trackingState !== 'tracking' && !p.trackingImmune && p.trackingLostAtVt !== null) {
         const at = p.trackingLostAtVt + S.trackingImmunityDelayMs;
         future(at - 1); // damage strictly before the anti-cheat delay resolves BEFORE immunity at `at`
@@ -1988,6 +1991,7 @@ function createDemonHaunt(options = {}) {
     for (const a of S.attacks.slice()) {
       if (a.targetId === pid) dropAttack(a, 'seat-expired');
     }
+    if (S.bargain.pendingRecipientId === pid) S.bargain.pendingRecipientId = null;
     for (const o of S.bargain.offers) {
       if (o.recipientId === pid && (o.status === 'OFFERED' || o.status === 'HELD')) {
         o.status = 'EXPIRED';
@@ -2008,6 +2012,10 @@ function createDemonHaunt(options = {}) {
         p.professionId = old.professionId;
       }
       syncBrainPlayers();
+    } else if (result.expired) {
+      // The entire batch has left and the kit has promoted and judged the survivors.
+      // A frozen round keeps the offer due until its normal thaw or resume hook.
+      tryOffer();
     }
     return result;
   }

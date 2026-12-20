@@ -271,6 +271,42 @@ for (const room of ROOMS) {
   });
 }
 
+test('one rescuer cannot revive two players, including across a legacy save', () => {
+  const g = makeGame(ROOMS[0], 11);
+  runUntil(g, () => g.h.getPhase() === 'R1', 60000);
+  const cp = g.h.checkpoint();
+  for (const p of cp.engine.players) p.nodeId = 'hall';
+  for (const p of cp.players) if (p.id !== 'p1') Object.assign(p, { hp: 0, downed: true });
+  g.h.restore(cp);
+  assert.equal(send(g, 'p1', 'revive', { targetId: 'p2' }).ok, true);
+  assert.equal(send(g, 'p1', 'revive', { targetId: 'p3' }).error.code, 'ALREADY_CHANNELLING');
+  const legacy = g.h.checkpoint();
+  legacy.revives.push({ ...legacy.revives[0], targetId: 'p3' });
+  g.h.restore(legacy);
+  assert.deepEqual(g.h.getSnapshot('p1').haunt.revives.map((r) => r.targetId), ['p2']);
+  assert.equal(send(g, 'p1', 'cancelRevive').ok, true);
+  assert.equal(send(g, 'p1', 'revive', { targetId: 'p3' }).ok, true);
+});
+
+test('a restored delivery owns its seat only while its lease is valid', () => {
+  const g = makeGame(ROOMS[0], 11);
+  runUntil(g, () => g.h.getPhase() === 'R1', 60000);
+  const cp = g.h.checkpoint();
+  for (const p of cp.engine.players) p.nodeId = 'tribute-door';
+  Object.assign(cp.players.find((p) => p.id === 'p2'), { hp: 0, downed: true });
+  g.h.restore(cp);
+  assert.equal(send(g, 'p1', 'deliver', { offeringId: 'off-01' }).ok, true);
+  const legacy = g.h.checkpoint();
+  legacy.revives = [{ reviverId: 'p1', targetId: 'p2', startedAt: cp.vt, completeAt: cp.vt + 3000 }];
+  g.h.restore(legacy);
+  assert.equal(g.h.checkpoint().engine.channels.length, 1);
+  assert.deepEqual(g.h.checkpoint().revives, []);
+  legacy.engine.channels[0].leaseExpiresAt = cp.vt;
+  g.h.restore(legacy);
+  assert.equal(g.h.checkpoint().engine.channels.length, 0);
+  assert.deepEqual(g.h.checkpoint().revives, legacy.revives);
+});
+
 test('solo: the Director is the witness', () => {
   const g = makeGame('minotaur-room-a', 2, 1);
   const h = g.h;

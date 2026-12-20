@@ -1140,6 +1140,7 @@ function createClownHaunt(options = {}) {
     if (phase() !== 'R3') return fail('WRONG_PHASE', 'Clown strike is performed in R3');
     if (isBanished()) return fail('ALREADY_BANISHED', 'the Humming Clown is already banished');
     if (S.holds.has(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold');
+    if (S.revives.some((r) => r.reviverId === pid)) return fail('CHANNEL_BUSY', 'already performing a revive');
     if (p.nodeId !== STRIKE_NODE) return fail('WRONG_NODE', `move to ${STRIKE_NODE} to strike the suppressed Clown`);
     if (!isStrikeAvailable()) {
       return fail('CLOWN_NOT_SUPPRESSED', 'suppress the Clown with 50 damage in 5s before striking at mouth');
@@ -1515,7 +1516,7 @@ function createClownHaunt(options = {}) {
         if (ph !== 'R3') return fail('WRONG_PHASE', 'Clown strike is performed in R3');
         const ch = S.holds.get(pid);
         if (!ch || ch.kind !== 'clown-strike') return fail('NO_ACTIVE_HOLD', 'no active clown strike hold');
-        if (cmd.channelId !== undefined && cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'confirmation belongs to another hold');
+        if (cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'confirmation belongs to another hold');
         if (S.vt < ch.completeAt) return fail('HOLD_TOO_SHORT', '1.5 seconds of continuous strike hold required');
         return completeClownStrikeHold(pid, ch, cmd.commandId);
       }
@@ -1523,7 +1524,7 @@ function createClownHaunt(options = {}) {
         const d = needUp(); if (d) return d;
         const ch = S.holds.get(pid);
         if (!ch) return fail('NO_ACTIVE_HOLD', 'no active hold to acknowledge');
-        if (cmd.channelId !== undefined && cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'heartbeat belongs to another hold');
+        if (cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'heartbeat belongs to another hold');
         if (ch.stopGeneration !== S.stopGeneration) {
           cancelHold(pid, 'stop-generation');
           return fail('STALE_GENERATION', 'hold belongs to an older stop generation');
@@ -1665,6 +1666,9 @@ function createClownHaunt(options = {}) {
         if (!PLAY.includes(ph)) return fail('WRONG_PHASE', 'no revives outside a round');
         if (!target || !target.downed) return fail('NOT_DOWNED', 'target is not down');
         if (p.nodeId !== target.nodeId) return fail('WRONG_NODE', 'reach the downed player first');
+        if (S.holds.has(pid) || S.revives.some((r) => r.reviverId === pid)) {
+          return fail('CHANNEL_BUSY', 'already performing a hold or revive');
+        }
         if (S.revives.some((r) => r.targetId === target.id)) return fail('ALREADY_REVIVING', 'already being revived');
         S.revives.push({ reviverId: pid, targetId: target.id, startedAt: S.vt, completeAt: S.vt + REVIVE_MS });
         log('revive-started', { reviverId: pid, targetId: target.id, completeAt: S.vt + REVIVE_MS });
@@ -2030,7 +2034,11 @@ function createClownHaunt(options = {}) {
     S.nextThrowAt = c.nextThrowAt || 0;
     S.holds = new Map((c.holds || []).map((h) => [h.playerId, h]));
     S.holdN = c.holdN || 0;
-    S.revives = c.revives || [];
+    // Older saves could contain a hold and revives for the same seat, or multiple revives.
+    // Keep the hold and discard ambiguous revive progress so it cannot complete after restore.
+    const savedRevives = c.revives || [];
+    S.revives = savedRevives.filter((r) => !S.holds.has(r.reviverId)
+      && !savedRevives.some((other) => other !== r && other.reviverId === r.reviverId));
     S.breatherElapsed = c.breatherElapsed || 0;
     S.clownHitWindow = c.clownHitWindow || [];
     S.attacks = c.attacks || [];

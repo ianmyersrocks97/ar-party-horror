@@ -362,6 +362,9 @@ function createHaunt(options = {}) {
 
   // ------------------------------------------------------------ channels owned by the haunt
   const nodeOf = (pid) => S.eng._state.players.get(pid).nodeId;
+  const occupiedByHaunt = (pid) => S.thread.channel?.playerId === pid || S.revives.some((r) => r.reviverId === pid);
+  const isChannelling = (pid) => occupiedByHaunt(pid) || S.eng._state.channels.has(pid);
+  const busy = () => fail('ALREADY_CHANNELLING', 'finish or cancel your current action first');
   function validateChannels() {
     const t = S.thread.channel;
     if (t) {
@@ -724,7 +727,7 @@ function createHaunt(options = {}) {
         if (ph !== 'R3') return fail('WRONG_PHASE', 'the thread is laid in R3');
         if (S.thread.carriedBy !== pid) return fail('THREAD_NOT_CARRIED', 'you are not carrying the thread');
         if (nodeOf(pid) !== EXIT_NODE) return fail('WRONG_NODE', `lay the thread at ${EXIT_NODE}`);
-        if (S.thread.channel) return fail('ALREADY_CHANNELLING', 'already laying');
+        if (S.thread.channel || isChannelling(pid)) return busy();
         const w = useFellWindow(pid); if (w) return w;
         S.thread.channel = { playerId: pid, startedAt: S.vt, completeAt: S.vt + THREAD_LAY_MS };
         S.eng.noteNoise(EXIT_NODE, { realOrFake: 'real', sourcePlayerId: pid });
@@ -781,6 +784,7 @@ function createHaunt(options = {}) {
         if (!target || !target.downed) return fail('NOT_DOWNED', 'target is not down');
         if (nodeOf(pid) !== nodeOf(target.id)) return fail('WRONG_NODE', 'reach the downed player first');
         if (S.revives.some((r) => r.targetId === target.id)) return fail('ALREADY_REVIVING', 'already being revived');
+        if (isChannelling(pid)) return busy();
         const reviveMs = p.professionId === 'locksmith' ? Math.round(REVIVE_MS * 0.9) : REVIVE_MS;
         S.revives.push({ reviverId: pid, targetId: target.id, startedAt: S.vt, completeAt: S.vt + reviveMs });
         return ok({ completeAt: S.vt + reviveMs });
@@ -937,6 +941,7 @@ function createHaunt(options = {}) {
         if (TERMINAL.includes(ph)) return fail('HAUNT_OVER', `the haunt is ${ph}`);
         if (t === 'deliver') {
           if (!PLAY.includes(ph)) return fail('ROUND_INACTIVE', 'tributes are delivered during a round');
+          if (occupiedByHaunt(pid)) return busy();
           if (S.fell && (S.fell.used || S.fell.holder)) return fail('FELL_WINDOW_USED', 'this fell window already has its delivery or thread-lay');
         }
       }
@@ -1176,10 +1181,24 @@ function createHaunt(options = {}) {
     const st = S.eng._state; const e = c.engine;
     st.players = new Map(e.players.map((p) => [p.id, p]));
     st.offerings = new Map(e.offerings.map((o) => [o.id, o]));
-    st.channels = new Map(e.channels.map((ch) => [ch.playerId, ch]));
+    st.channels = new Map(e.channels.filter((ch) =>
+      ch.leaseExpiresAt > S.vt && ch.stopGeneration === e.stopGeneration).map((ch) => [ch.playerId, ch]));
     for (const k of ['deliveries', 'stopGeneration', 'stopped', 'stoppedAt', 'stoppedBy', 'roundState', 'roundCompleted']) st[k] = e[k];
     st.creature = e.creature;
     S.eng.getRound().requireWitness = e.requireWitness;
+    // Old saves could contain a revive in addition to a delivery or thread
+    // placement. Preserve the objective and the first remaining valid revive
+    // for each player. A stale delivery also releases its fell-window claim.
+    validateChannels();
+    const busySeats = new Set(st.channels.keys());
+    if (S.thread.channel) busySeats.add(S.thread.channel.playerId);
+    const targets = new Set();
+    S.revives = S.revives.filter((r) => {
+      if (busySeats.has(r.reviverId) || targets.has(r.targetId)) return false;
+      busySeats.add(r.reviverId);
+      targets.add(r.targetId);
+      return true;
+    });
     S.engSeq = S.eng.getEvents().reduce((m, ev) => Math.max(m, ev.seq), 0);
     return api;
   }

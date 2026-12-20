@@ -1127,7 +1127,7 @@ function createCerberusHaunt(options = {}) {
     const totalDt = real - S.lastReal;
     S.lastReal = real;
     S.real = real;
-    if (S.stopped || S.hostPaused || !S.camp || totalDt === 0) return true;
+    if (S.stopped || S.hostPaused || !S.camp || S.players.size === 0 || totalDt === 0) return true;
     const ph = S.camp.phase;
     if (ph === 'BREATHER_1' || ph === 'BREATHER_2') {
       S.breatherElapsed += totalDt;
@@ -1776,6 +1776,7 @@ function createCerberusHaunt(options = {}) {
         const invalid = checkChannel(pid, ch, cmd); if (invalid) return invalid;
         ch.holdAcknowledgedAt = S.vt;
         ch.leaseExpiresAt = S.vt + HOLD_LEASE_MS;
+        (ch.renewals ||= []).push([cmd.commandId, ch.leaseExpiresAt]);
         return ok({ acked: true, channelId: ch.id, kind: ch.kind, leaseExpiresAt: ch.leaseExpiresAt });
       }
       case 'cancel': {
@@ -1929,14 +1930,20 @@ function createCerberusHaunt(options = {}) {
     const bad = envelope(pid, cmd);
     if (bad) return bad;
     const key = `${pid}:${cmd.commandId}`;
-    if (S.seen.has(key)) {
+    const cached = S.seen.get(key);
+    if (cmd.type === 'holdAck') {
+      const ch = S.holds.get(pid);
+      const renewal = ch?.renewals?.find(([id]) => id === cmd.commandId);
       // A retransmission must neither renew the lease nor report an expired heartbeat as live.
-      if (cmd.type === 'holdAck') {
-        const invalid = checkChannel(pid, S.holds.get(pid), cmd);
+      if (renewal || cached) {
+        const invalid = checkChannel(pid, ch, cmd);
         if (invalid) return invalid;
       }
-      return Object.assign({}, clone(S.seen.get(key)), { replayed: true });
+      if (renewal) {
+        return ok({ acked: true, channelId: ch.id, kind: ch.kind, leaseExpiresAt: renewal[1], replayed: true });
+      }
     }
+    if (cached) return Object.assign({}, clone(cached), { replayed: true });
     const result = runCommand(pid, cmd);
     S.seen.set(key, clone(result));
     if (S.seen.size > MAX_SEEN) S.seen.delete(S.seen.keys().next().value);
@@ -2398,6 +2405,18 @@ function createCerberusHaunt(options = {}) {
       S.trackingImmunityDelayMs = c.trackingImmunityDelayMs;
     }
     S.seen = new Map(c.seen || []);
+    for (const ch of S.holds.values()) {
+      // Recover the accepted renewals still available in older checkpoints.
+      if (ch.renewals) continue;
+      const prefix = `${ch.playerId}:`;
+      ch.renewals = [];
+      for (const [key, result] of S.seen) {
+        if (key.startsWith(prefix) && result.acked === true && result.channelId === ch.id) {
+          ch.renewals.push([key.slice(prefix.length), result.leaseExpiresAt]);
+        }
+      }
+      if (!ch.renewals.length) delete ch.renewals;
+    }
     S.log = c.log || [];
     S.savedBrain = c.savedBrain || null;
     S.cur = brainLib.restoreBrain(c.brain, { graph: S.graph, positions: S.positions });

@@ -1,9 +1,28 @@
 import assert from 'node:assert/strict';
 import { EventEmitter, once } from 'node:events';
+import { appendFileSync } from 'node:fs';
 import WebSocket from 'ws';
 import { createUnifiedLanServer } from '../../dist/unified-haunt.js';
 
 const START_MS = 1_500_000;
+
+// Only the offline phone contract runner opts in. This fixture creates its own
+// loopback server and synthetic seats. Never persist a joined or command frame.
+const snapshotFile = process.env.HAUNT_TEST_SNAPSHOT_FILE;
+const scenarios = new Set([
+  'H7-03.guardian-wakes', 'H8-03.high-water', 'H9-01.name-and-wards', 'H1-02.lay-them-to-rest',
+]);
+
+function readFrame(body) {
+  const frame = JSON.parse(body);
+  if (snapshotFile && frame.type === 'snapshot' && scenarios.has(frame.scenarioId)) {
+    const line = JSON.stringify(frame);
+    assert.ok(!/"(?:secret|credentials|hostSecret|director|token|privateLog|adminToken|nonce)"\s*:/i.test(line),
+      'unexpected credential or director field in synthetic snapshot');
+    appendFileSync(snapshotFile, line + '\n', { mode: 0o600 });
+  }
+  return frame;
+}
 
 // Minimal Engine.IO v4 client for the default namespace. Frame markers keep a test
 // from satisfying a post-command expectation with an older, otherwise identical state.
@@ -34,7 +53,7 @@ class Phone extends EventEmitter {
             : { type: 'join', name });
         } else if (packet.startsWith('42')) {
           const [event, body] = JSON.parse(packet.slice(2));
-          if (event === 'frame') this.frames.push(JSON.parse(body));
+          if (event === 'frame') this.frames.push(readFrame(body));
           else this.events.push({ event, body });
         }
       } catch (err) {

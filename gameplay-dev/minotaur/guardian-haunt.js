@@ -1349,7 +1349,12 @@ function createGuardianHaunt(options = {}) {
     S.atkN = c.atkN || 0;
     S.boss = Object.assign({}, S.boss, c.boss || {});
     const pending = S.boss.pending;
-    if (pending?.kind === 'grind' && !S.attacks.some((a) => a.id === pending.atkId)) S.boss.pending = null;
+    if (phase() === 'FAILED' || phase() === 'COMPLETE') {
+      // Old saves could retain a step with no matching attack. STOPPED must
+      // keep its frozen tells for resume. Loading must not emit new events.
+      S.attacks = [];
+      S.boss.pending = null;
+    } else if (pending?.kind === 'grind' && !S.attacks.some((a) => a.id === pending.atkId)) S.boss.pending = null;
     S.round = Object.assign({}, S.round, c.round || {});
     S.revives = c.revives || [];
     S.strikeAt = c.strikeAt || {};

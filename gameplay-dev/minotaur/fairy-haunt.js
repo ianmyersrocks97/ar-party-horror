@@ -996,7 +996,7 @@ function createFairyHaunt(options = {}) {
     const totalDt = real - S.lastReal;
     S.lastReal = real;
     S.real = real;
-    if (S.stopped || S.hostPaused || !S.camp || totalDt === 0) return true;
+    if (S.stopped || S.hostPaused || !S.camp || !S.players.size || totalDt === 0) return true;
     const ph = S.camp.phase;
     if (ph === 'BREATHER_1' || ph === 'BREATHER_2') {
       S.breatherElapsed += totalDt;
@@ -1152,10 +1152,7 @@ function createFairyHaunt(options = {}) {
         }
         syncBrainPlayers();
         log('resume', { by: pid, stopGeneration: S.stopGeneration });
-        if (S.checkRosterOnResume) {
-          S.checkRosterOnResume = false;
-          checkRosterAfterExpiry();
-        }
+        checkPendingRoster();
         return ok({ stopGeneration: S.stopGeneration });
       }
       case 'trackingState': {
@@ -1493,6 +1490,7 @@ function createFairyHaunt(options = {}) {
         if (!S.boss.trueNameSpoken) return fail('TRUE_NAME_NOT_SPOKEN', 'speak the True Name at spine first');
         if (S.boss.soloMode) return fail('SOLO_NO_WARD_NEEDED', 'solo mode banishes directly at mouth without a ward holder');
         if (S.holds.has(pid)) return fail('ALREADY_CHANNELLING', 'already performing a ritual hold');
+        if (S.revives.some((r) => r.reviverId === pid)) return fail('CHANNEL_BUSY', 'already performing a revive');
         if (p.nodeId !== WARD_NODE) return fail('WRONG_NODE', `move to ${WARD_NODE} to hold the fairy ward`);
 
         const { wardHold } = getWardBanishHolds();
@@ -1544,6 +1542,7 @@ function createFairyHaunt(options = {}) {
         if (!S.boss.changelingExposed) return fail('CHANGELING_NOT_EXPOSED', 'expose the changeling first');
         if (!S.boss.trueNameSpoken) return fail('TRUE_NAME_NOT_SPOKEN', 'speak the True Name at spine first');
         if (S.holds.has(pid)) return fail('ALREADY_CHANNELLING', 'already performing a ritual hold');
+        if (S.revives.some((r) => r.reviverId === pid)) return fail('CHANNEL_BUSY', 'already performing a revive');
         if (p.nodeId !== BANISH_NODE) return fail('WRONG_NODE', `move to ${BANISH_NODE} to banish the Fairy Queen`);
 
         const { banishHold } = getWardBanishHolds();
@@ -1813,6 +1812,9 @@ function createFairyHaunt(options = {}) {
         if (!PLAY.includes(ph)) return fail('WRONG_PHASE', 'no revives outside a round');
         if (!target || !target.downed) return fail('NOT_DOWNED', 'target is not down');
         if (p.nodeId !== target.nodeId) return fail('WRONG_NODE', 'reach the downed player first');
+        if (S.holds.has(pid) || S.revives.some((r) => r.reviverId === pid)) {
+          return fail('CHANNEL_BUSY', 'already performing a hold or revive');
+        }
         if (S.revives.some((r) => r.targetId === target.id)) return fail('ALREADY_REVIVING', 'already being revived');
         S.revives.push({ reviverId: pid, targetId: target.id, startedAt: S.vt, completeAt: S.vt + REVIVE_MS });
         log('revive-started', { reviverId: pid, targetId: target.id, completeAt: S.vt + REVIVE_MS });
@@ -1834,11 +1836,18 @@ function createFairyHaunt(options = {}) {
     if (Number.isFinite(real)) advanceTo(real);
     const bad = envelope(pid, cmd);
     if (bad) return bad;
+    const hold = S.holds.get(pid);
+    const renewal = hold?.renewals?.find(([id]) => id === cmd.commandId);
+    if (renewal) return Object.assign({}, clone(renewal[1]), { replayed: true });
     const key = `${pid}:${cmd.commandId}`;
     if (S.seen.has(key)) {
       return Object.assign({}, clone(S.seen.get(key)), { replayed: true });
     }
     const result = runCommand(pid, cmd);
+    if (cmd.type === 'holdAck' && result.ok) {
+      // Keep accepted heartbeats with their channel after the shared replay cache evicts them.
+      (hold.renewals ??= []).push([cmd.commandId, clone(result)]);
+    }
     S.seen.set(key, clone(result));
     if (S.seen.size > MAX_SEEN) S.seen.delete(S.seen.keys().next().value);
     if (!S.hostPaused) validateChannels();
@@ -1903,7 +1912,14 @@ function createFairyHaunt(options = {}) {
     }
     syncBrainPlayers();
     log(p.connected ? 'reconnected' : 'disconnected', { playerId: pid });
+    if (p.connected && pid === S.host) checkPendingRoster();
     return ok({ playerId: pid, connected: p.connected });
+  }
+
+  function checkPendingRoster() {
+    if (!S.checkRosterOnResume || S.hostPaused || S.stopped) return;
+    S.checkRosterOnResume = false;
+    checkRosterAfterExpiry();
   }
 
   function checkRosterAfterExpiry() {
@@ -2005,8 +2021,8 @@ function createFairyHaunt(options = {}) {
       }
     }
     if (!S.hostPaused) validateChannels();
-    if (S.stopped) S.checkRosterOnResume = PLAY.includes(activeLogicalPhase()) && remaining.length > 0;
-    else checkRosterAfterExpiry();
+    S.checkRosterOnResume = PLAY.includes(activeLogicalPhase()) && remaining.length > 0;
+    checkPendingRoster();
     return { ok: true, expired: true, promotedHost, hostResumed };
   }
 
@@ -2309,7 +2325,11 @@ function createFairyHaunt(options = {}) {
     };
     S.holds = new Map((c.holds || []).map((h) => [h.playerId, h]));
     S.holdN = c.holdN || 0;
-    S.revives = c.revives || [];
+    // Older saves could contain a hold and revives for the same seat, or multiple revives.
+    // Keep the hold and discard ambiguous revive progress so it cannot complete after restore.
+    const savedRevives = c.revives || [];
+    S.revives = savedRevives.filter((r) => !S.holds.has(r.reviverId)
+      && !savedRevives.some((other) => other !== r && other.reviverId === r.reviverId));
     S.breatherElapsed = c.breatherElapsed || 0;
     S.attacks = c.attacks || [];
     S.atkN = c.atkN || 0;
@@ -2333,6 +2353,14 @@ function createFairyHaunt(options = {}) {
     // Older saves gave both roles the entire ritual duration on top of the initial lease.
     // Clamp to the last real signal and sweep now, before a same-tick finish or ack can spend stale overlap.
     for (const ch of S.holds.values()) {
+      if (!ch.renewals) {
+        // Older checkpoints kept acknowledgements only in the shared replay cache.
+        const prefix = `${ch.playerId}:`;
+        const renewals = Array.from(S.seen)
+          .filter(([key, result]) => key.startsWith(prefix) && result?.acked && result.channelId === ch.id)
+          .map(([key, result]) => [key.slice(prefix.length), result]);
+        if (renewals.length) ch.renewals = renewals;
+      }
       const signal = ch.holdAcknowledgedAt ?? ch.startedAt;
       const valid = Number.isFinite(ch.startedAt) && Number.isFinite(signal) && signal >= ch.startedAt && signal <= S.vt;
       ch.leaseExpiresAt = valid && Number.isFinite(ch.leaseExpiresAt) ? Math.min(ch.leaseExpiresAt, signal + HOLD_LEASE_MS) : S.vt;

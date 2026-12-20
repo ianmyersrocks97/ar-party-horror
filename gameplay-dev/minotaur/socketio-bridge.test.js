@@ -4,6 +4,7 @@
 // play the SAME authoritative haunt. Raw Engine.IO v4 framing so no extra dependency is needed.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { once } = require('node:events');
 const WebSocket = require('../../host/node_modules/ws');
 const { createDevServer } = require('./server.js');
 const { ATTACK_CONFIG, BREATHER_MS } = require('./haunt.js');
@@ -171,4 +172,138 @@ test('bridge: native drop + Socket.IO rejoin keeps identity and position', async
   const bad = await nativeClient(port, { type: 'rejoin', playerId: nat.joined.playerId, secret: 'f'.repeat(48) });
   assert.equal((await bad.until((m) => m.type === 'error', 'denied')).code, 'REJOIN_DENIED');
   web.close(); back.close();
+});
+
+// Advance only the reservation clock. Keep real loopback sockets and their transport timers.
+// A long tick interval lets join, rejoin and command tests exercise those paths independently.
+async function expiryRoom(t, options = {}) {
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  const dev = createDevServer({
+    port: 0, tickMs: 3_600_000, haunt: { roomId: 'minotaur-room-a', seed: 1 }, ...options,
+  });
+  t.after(() => dev.close());
+  const { port } = await dev.whenReady;
+  return {
+    dev,
+    advance(ms) { now += ms; },
+    join: async (name, connect = browserClient) => joined(await connect(port, { type: 'join', name })),
+    rejoin: ({ joined: { playerId, secret } }) => nativeClient(port, { type: 'rejoin', playerId, secret }),
+    tryJoin: (name) => browserClient(port, { type: 'join', name }),
+  };
+}
+
+test('bridge: a tick retires the dropped host and guest together and the new host plays on', async (t) => {
+  const room = await expiryRoom(t, { tickMs: 20 });
+  const host = await room.join('Web');
+  const guest = await room.join('Guest', nativeClient);
+  const survivor = await room.join('Phone', nativeClient);
+  host.cmd('begin');
+  await survivor.snap((s) => s.haunt.phase === 'PREP', 'PREP');
+  host.cmd('pickup', { offeringId: 'off-01' });
+  guest.cmd('pickup', { offeringId: 'off-02' });
+  survivor.cmd('move', { toNodeId: 'hall-fork' });
+  survivor.cmd('pickup', { offeringId: 'off-03' });
+  await host.snap((s) => s.haunt.prep.found === 3, 'ready to start');
+  host.cmd('start');
+  await survivor.snap((s) => s.haunt.phase === 'R1', 'R1');
+  host.close();
+  guest.close();
+  const paused = await survivor.snap((s) => s.haunt.hostPaused && s.players.filter((p) => p.connected).length === 1, 'frozen');
+  room.advance(600_001);
+  const resumed = await survivor.snap((s) => s.players.length === 1 && !s.haunt.hostPaused, 'tick promotes survivor');
+  assert.equal(resumed.haunt.host, survivor.joined.playerId);
+  assert.equal(resumed.haunt.phase, 'R1');
+  assert.equal(resumed.at, paused.at, 'the pause consumes no play time');
+  assert.deepEqual(room.dev.haunt.getLog().filter((e) => e.type === 'host-promoted').map((e) => e.newHost), [survivor.joined.playerId]);
+  room.advance(250);
+  survivor.cmd('move', { toNodeId: 'tribute-door' });
+  const played = await survivor.snap((s) => s.you.nodeId === 'tribute-door', 'continued play');
+  assert.equal(played.at, resumed.at + 250);
+  assert.equal(played.you.carryingOfferingId, 'off-03');
+});
+
+test('bridge: rejoin at the exact deadline keeps the host and evicts an older reservation', async (t) => {
+  const room = await expiryRoom(t);
+  const host = await room.join('Host');
+  const guest = await room.join('Guest');
+  const other = await room.join('Other');
+  host.cmd('begin');
+  await other.snap((s) => s.haunt.phase === 'PREP', 'PREP');
+  guest.close();
+  await other.snap((s) => s.players.some((p) => p.id === guest.joined.playerId && !p.connected), 'guest dropped');
+  room.advance(1);
+  host.close();
+  await other.snap((s) => s.haunt.hostPaused, 'host dropped');
+  room.advance(600_000);
+  const back = await joined(await room.rejoin(host));
+  assert.equal(back.joined.rejoined, true);
+  const snap = await back.snap();
+  assert.equal(snap.haunt.host, host.joined.playerId);
+  assert.equal(snap.haunt.hostPaused, false);
+  assert.deepEqual(snap.players.map((p) => p.id), [host.joined.playerId, other.joined.playerId]);
+  const late = await room.rejoin(guest);
+  assert.equal((await late.until((m) => m.type === 'error', 'expired')).code, 'REJOIN_DENIED');
+});
+
+test('bridge: denying a late host rejoin immediately refreshes the surviving phone', async (t) => {
+  const room = await expiryRoom(t, { rejoinTtlMs: 125 });
+  const host = await room.join('Web');
+  const next = await room.join('Phone', nativeClient);
+  host.cmd('begin');
+  await next.snap((s) => s.haunt.phase === 'PREP', 'PREP');
+  host.close();
+  await next.snap((s) => s.haunt.hostPaused, 'paused');
+  room.advance(126);
+  const denied = await room.rejoin(host);
+  assert.equal((await denied.until((m) => m.type === 'error', 'too late')).code, 'REJOIN_DENIED');
+  const live = await next.snap((s) => s.haunt.host === next.joined.playerId, 'host change before the next tick');
+  assert.equal(live.haunt.hostPaused, false);
+  assert.equal(live.players.length, 1);
+  assert.equal(denied.msgs.some((m) => m.type === 'snapshot' || m.type === 'joined'), false);
+  assert.equal(JSON.stringify(live).includes(host.joined.secret), false);
+});
+
+test('bridge: the next command can exercise newly acquired host authority before a timer tick', async (t) => {
+  const room = await expiryRoom(t, { rejoinTtlMs: 10 });
+  const host = await room.join('Host');
+  const next = await room.join('Next');
+  host.close();
+  await next.snap((s) => s.players.some((p) => !p.connected), 'lobby host dropped');
+  room.advance(11);
+  next.cmd('begin');
+  const reply = await next.until((m) => m.type === 'error' || m.haunt?.phase === 'PREP', 'host command');
+  assert.equal(reply.type, 'snapshot', reply.code);
+  assert.equal(reply.haunt.host, next.joined.playerId);
+  assert.equal(reply.players.length, 1);
+});
+
+test('bridge: a new party can join a clean lobby only after the last stopped seat expires', async (t) => {
+  const room = await expiryRoom(t, { rejoinTtlMs: 100 });
+  const host = await room.join('First');
+  host.cmd('begin');
+  await host.snap((s) => s.haunt.phase === 'PREP', 'PREP');
+  host.cmd('pickup', { offeringId: 'off-01' });
+  host.cmd('allStop');
+  await host.snap((s) => s.stop.stopped && s.haunt.prep.found === 1, 'stopped with progress');
+  // No observer remains, so wait for the server's close event before moving the clock.
+  const closed = once([...room.dev.wss.clients][0], 'close');
+  host.close();
+  await closed;
+  room.advance(100);
+  const early = await room.tryJoin('TooSoon');
+  assert.equal((await early.until((m) => m.type === 'error', 'reserved')).code, 'HAUNT_STARTED');
+  room.advance(1);
+  const fresh = await room.join('Second', nativeClient);
+  const lobby = await fresh.snap();
+  assert.notEqual(fresh.joined.playerId, host.joined.playerId);
+  assert.equal(lobby.haunt.phase, 'LOBBY');
+  assert.equal(lobby.haunt.host, fresh.joined.playerId);
+  assert.equal(lobby.haunt.prep.found, 0);
+  assert.equal(lobby.stop.generation, 0);
+  assert.equal(lobby.players.length, 1);
+  const stale = await room.rejoin(host);
+  assert.equal((await stale.until((m) => m.type === 'error', 'old host denied')).code, 'REJOIN_DENIED');
+  fresh.cmd('begin');
+  await fresh.snap((s) => s.haunt.phase === 'PREP', 'next party can begin');
 });

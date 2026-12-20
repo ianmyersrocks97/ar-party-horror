@@ -938,6 +938,72 @@ test('wipe lease stays capped after the 3 s duration and fresh gaze starts from 
   assert.equal(next.completeAt, g.h.getNow() + G.WIPE_DURATION_MS);
 });
 
+test('wipe creation and renewal replies survive another player evicting the command cache and a restore', () => {
+  for (const restore of [false, true]) {
+    const g = openWipe();
+    const startFields = { ...mouthGaze, commandId: 'start-gaze' };
+    const start = g.cmd('p1', 'reportMotion', startFields);
+    const { channelId } = start.wipe;
+    const ackFields = { channelId, commandId: 'ack' };
+    const gazeFields = { ...mouthGaze, commandId: 'renew-gaze' };
+
+    g.advance(900);
+    const ack = g.cmd('p1', 'holdAck', ackFields);
+    assert.equal(ack.leaseExpiresAt, g.h.getNow() + G.HOLD_LEASE_MS);
+    g.advance(100);
+    const gaze = g.cmd('p1', 'reportMotion', gazeFields);
+    assert.equal(gaze.wipe.status, 'holding');
+    assert.equal(gaze.wipe.leaseExpiresAt, g.h.getNow() + G.HOLD_LEASE_MS);
+    assert.equal(g.cmd('p1', 'holdAck', { commandId: 'invalid-ack' }).error.code, 'STALE_CHANNEL');
+    for (let i = 0; i < 501; i += 1) g.cmd('p2', 'reportMotion');
+    const cp = g.h.checkpoint();
+    assert.ok(cp.seen.every(([key]) => key.startsWith('p2:')));
+    if (restore) g.h.restore(JSON.stringify(cp));
+
+    g.advance(1000);
+    assert.deepEqual(g.cmd('p1', 'reportMotion', startFields), { ...start, replayed: true });
+    assert.deepEqual(g.cmd('p1', 'holdAck', ackFields), { ...ack, replayed: true });
+    assert.deepEqual(g.cmd('p1', 'reportMotion', gazeFields), { ...gaze, replayed: true });
+    assert.equal(g.h.getSnapshot('p1').you.hold.leaseExpiresAt, gaze.wipe.leaseExpiresAt);
+    assert.equal(JSON.stringify(g.h.getSnapshot('p2')).includes('renew-gaze'), false);
+    g.advance(499);
+    assert.equal(g.h.getSnapshot('p1').you.hold.id, channelId);
+    g.advance(1);
+    assert.equal(g.h.getSnapshot('p1').you.hold, null);
+    g.advance(500);
+    assert.equal(g.cmd('p1', 'finishWipe', { channelId }).error.code, 'NO_ACTIVE_HOLD');
+    assert.equal(g.h.getPhase(), 'R3');
+
+    const replacement = g.cmd('p1', 'reportMotion', startFields);
+    assert.equal(replacement.wipe.status, 'started');
+    assert.notEqual(replacement.wipe.channelId, channelId);
+    g.advance(100);
+    const fresh = g.cmd('p1', 'holdAck', {
+      channelId: replacement.wipe.channelId, commandId: 'invalid-ack',
+    });
+    assert.equal(fresh.leaseExpiresAt, g.h.getNow() + G.HOLD_LEASE_MS);
+  }
+});
+
+test('empty roster freezes the haunt clock after the last seat expires, including after restore', () => {
+  const g = openWipe();
+  const { real } = g.h.checkpoint();
+  g.h.setConnected('p1', false, real);
+  g.h.setConnected('p2', false, real);
+  assert.equal(g.h.expireSeats(['p1', 'p2'], real + 1000).expired, true);
+  const empty = g.h.checkpoint();
+  assert.equal(empty.players.length, 0);
+  assert.equal(empty.lastReal, real + 1000);
+
+  g.h.advanceTo(real + 60_000);
+  assert.deepEqual(g.h.checkpoint(), { ...empty, real: real + 60_000, lastReal: real + 60_000 });
+  const restored = G.createGolemHaunt({
+    roomId: empty.opts.roomId, checkpoint: JSON.stringify(g.h.checkpoint()),
+  });
+  restored.advanceTo(real + 120_000);
+  assert.deepEqual(restored.checkpoint(), { ...empty, real: real + 120_000, lastReal: real + 120_000 });
+});
+
 test('wipe lease cannot carry through host disconnect, handoff or tracking loss', () => {
   const g = openWipe();
   const first = g.cmd('p2', 'reportMotion', mouthGaze).wipe;

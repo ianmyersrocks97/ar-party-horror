@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
-const { chromium } = require('D:/coach-live/node_modules/playwright');
+const { chromium } = require('../gameplay-dev/test-playwright.cjs');
 const { run } = require('./haunt-room-plan.cjs');
 const { createSceneServer } = require('../gameplay-dev/minotaur-scene/server.cjs');
 const roomStore = require('../gameplay-dev/minotaur-scene/sandbox/storage.cjs');

@@ -1145,6 +1145,7 @@ function createTalosHaunt(options = {}) {
         if (ph !== 'R3') return fail('WRONG_PHASE', 'Talos defuse is performed in R3');
         if (S.boss.defused) return fail('ALREADY_DEFUSED', 'Talos is already defused');
         if (S.holds.has(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold');
+        if (S.revives.some((r) => r.reviverId === pid)) return fail('CHANNEL_BUSY', 'finish or cancel your revive first');
         if (p.nodeId !== DEFUSE_NODE) return fail('WRONG_NODE', `move to ${DEFUSE_NODE} to defuse Talos`);
         if (!isDefuseAvailable()) {
           return fail('TALOS_NOT_SUPPRESSED', 'Talos must be suppressed or under EMP shutdown before defusing');
@@ -1193,7 +1194,7 @@ function createTalosHaunt(options = {}) {
         if (ph !== 'R3') return fail('WRONG_PHASE', 'Talos defuse is performed in R3');
         const ch = S.holds.get(pid);
         if (!ch || ch.kind !== 'defuse') return fail('NO_ACTIVE_HOLD', 'no active defuse hold');
-        if (cmd.channelId !== undefined && cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'confirmation belongs to another hold');
+        if (cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'confirmation belongs to another hold');
         if (S.vt < ch.completeAt) return fail('HOLD_TOO_SHORT', 'five seconds of continuous defuse hold required');
         if (!isDefuseAvailable()) {
           cancelHold(pid, 'window-expired');
@@ -1233,7 +1234,7 @@ function createTalosHaunt(options = {}) {
         const d = needUp(); if (d) return d;
         const ch = S.holds.get(pid);
         if (!ch) return fail('NO_ACTIVE_HOLD', 'no active hold to acknowledge');
-        if (cmd.channelId !== undefined && cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'heartbeat belongs to another hold');
+        if (cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'heartbeat belongs to another hold');
         if (ch.stopGeneration !== S.stopGeneration) {
           cancelHold(pid, 'stop-generation');
           return fail('STALE_GENERATION', 'hold belongs to an older stop generation');
@@ -1381,6 +1382,8 @@ function createTalosHaunt(options = {}) {
         if (!target || !target.downed) return fail('NOT_DOWNED', 'target is not down');
         if (p.nodeId !== target.nodeId) return fail('WRONG_NODE', 'reach the downed player first');
         if (S.revives.some((r) => r.targetId === target.id)) return fail('ALREADY_REVIVING', 'already being revived');
+        if (S.holds.has(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold');
+        if (S.revives.some((r) => r.reviverId === pid)) return fail('CHANNEL_BUSY', 'finish or cancel your revive first');
         S.revives.push({ reviverId: pid, targetId: target.id, startedAt: S.vt, completeAt: S.vt + REVIVE_MS });
         log('revive-started', { reviverId: pid, targetId: target.id, completeAt: S.vt + REVIVE_MS });
         return ok({ completeAt: S.vt + REVIVE_MS });
@@ -1747,6 +1750,15 @@ function createTalosHaunt(options = {}) {
     }
     S.seen = new Map(c.seen || []);
     S.log = c.log || [];
+
+    // Legacy checkpoints could give one actor conflicting channels. Require a fresh start.
+    const channelActors = new Set(S.holds.keys());
+    const overlappingActors = new Set();
+    for (const actorId of S.revives.map((r) => r.reviverId)) {
+      if (channelActors.has(actorId)) overlappingActors.add(actorId);
+      channelActors.add(actorId);
+    }
+    for (const actorId of overlappingActors) cancelPlayerChannels(actorId, 'channel-overlap');
     S.savedBrain = c.savedBrain || null;
     S.cur = brainLib.restoreBrain(c.brain, { graph: S.graph, positions: S.positions });
     return api;
