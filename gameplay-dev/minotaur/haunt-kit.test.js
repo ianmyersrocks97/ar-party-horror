@@ -1599,6 +1599,31 @@ test('K-G seat expiry in PREP REBUILDS the lobby (fresh nonce, cleared replay, g
   assert.equal(plain.kit.phase(), 'PREP');
 });
 
+test('K-G a PREP rebuild keeps physical positions and reports the actual host, including a stopped lobby', () => {
+  for (const stopped of [false, true]) {
+    const f = makeFake({ rebuild: true });
+    f.join('a', 'b', 'c');
+    f.cmd('a', 'begin');
+    f.cmd('b', 'move', { nodeId: 'corner-a' });
+    if (stopped) f.cmd('a', 'allStop');
+    f.kit.setConnected('a', false);
+    f.kit.setConnected('c', false);
+    const reset = f.kit.expireSeats(['c']);
+    assert.equal(reset.lobbyReset, true);
+    assert.equal(reset.previousHost, 'a');
+    assert.equal(reset.promotedHost, 'b');
+    assert.equal(f.S.host, 'b');
+    assert.equal(f.S.players.get('b').nodeId, 'corner-a');
+    assert.deepEqual([...f.S.players.keys()], ['b']);
+    assert.equal(f.kit.addPlayer({ id: 'late' }).ok, true);
+    f.cmd('b', 'begin');
+    f.kit.setConnected('late', false);
+    f.kit.setConnected('b', false);
+    assert.equal(f.kit.expireSeats(['b']).promotedHost, null);
+    assert.equal(f.S.host, null);
+  }
+});
+
 test('K-H layout validation: the playable graph is EXACTLY the seven roles, free of forbidden tags, and connected', () => {
   const raw = () => clone(fixture.config().graph);
   const check = (mutate) => { const g = raw(); mutate(g); return K.validateLayout(buildGraph(g)); };

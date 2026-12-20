@@ -884,7 +884,13 @@ function createHauntKit(cfg) {
     S.seen = new Map();
     S.holds = new Map();
     S.players = new Map();
-    for (const k of keep) S.players.set(k.id, Object.assign(baseSeat(k.id, k.name), h.newPlayer(k.id, k.name)));
+    for (const k of keep) {
+      const seat = Object.assign(baseSeat(k.id, k.name), h.newPlayer(k.id, k.name));
+      // A fresh lobby clears encounter state, but the phone is still in the same room.
+      const nodeId = old.players.get(k.id).nodeId;
+      if (nodeId !== undefined) seat.nodeId = nodeId;
+      S.players.set(k.id, seat);
+    }
     S.host = host;
     for (const k of keep) h.afterJoin(k.id);
     log('lobby-reset', { reason: resetReason, players: keep.length });
@@ -958,7 +964,11 @@ function createHauntKit(cfg) {
     const out = { ok: true, expired: true, promotedHost, hostResumed };
     if (previousHost !== null && promotedHost !== null) out.previousHost = previousHost;
     if (wasPrep) {
-      rebuildLobby(S0, 'prep-seat-expired');
+      const { host } = rebuildLobby(S0, 'prep-seat-expired');
+      // A disconnected successor may itself have been released during the rebuild.
+      out.promotedHost = host !== hostBefore ? host : null;
+      if (out.promotedHost) out.previousHost = hostBefore;
+      else delete out.previousHost;
       out.lobbyReset = true;
       return out;
     }
