@@ -371,6 +371,114 @@ test('Wave 13 LAN / a custom multi-level map still requires a 3D anchor match', 
   assert.equal(host.last.you.nodeId, 'corner-a');
 });
 
+// The Wiper cuts all three webs by hand, then wipes Talos. Each hold is kept
+// alive by that phone alone and must disappear before the next action.
+async function guardianHold(room, wiper, webId) {
+  const action = webId ? 'CutWeb' : 'Wipe';
+  const kind = webId ? 'guardian-web' : 'guardian-wipe';
+  const held = await wiper.command(`begin${action}`, webId ? { webId } : {}, (f) => f.you.hold?.kind === kind);
+  const { id: channelId, leaseExpiresAt } = held.you.hold;
+  const durationMs = webId ? held.haunt.webCutDurationMs : held.haunt.wipe.durationMs;
+  assert.equal(durationMs, webId ? 2_000 : 3_000);
+  if (!webId) {
+    assert.equal(held.haunt.wipe.active, true);
+    assert.equal(held.haunt.wipe.wiperId, wiper.id);
+  }
+  for (let elapsed = 500; elapsed <= durationMs; elapsed += 500) {
+    room.now += 500;
+    await wiper.command('holdAck', { channelId }, (f) =>
+      f.you.hold?.id === channelId && f.you.hold.leaseExpiresAt === leaseExpiresAt + elapsed);
+  }
+  return wiper.command(`finish${action}`, { channelId }, (f) => f.you.hold === null);
+}
+
+test('Wave 13 LAN / two-player Guardian campaign wins with Striker tracking private on the Wiper phone',
+  { timeout: 30_000 }, async (t) => {
+    const room = await openRoom(t, 'guardian');
+    const striker = await room.join('Striker');
+    const wiper = await room.join('Wiper');
+    const strike = (targetId) => {
+      // A dodge also spends the cooldown. Wait for this strike's public result,
+      // including dodges, before advancing time or choosing another live target.
+      const previousTime = striker.last.at;
+      room.now += 1_000;
+      return striker.command('strike', { targetId }, (f) => f.haunt.recentEvents.some((e) => {
+        if (e.t <= previousTime || e.playerId !== striker.id) return false;
+        if (e.type === 'guardian-struck') return targetId === 'talos';
+        return e.targetId === targetId && ['enemy-struck', 'strike-dodged'].includes(e.type);
+      }));
+    };
+    const clearSpiderlings = async (count) => {
+      for (let i = 0; i < count; i++) {
+        const enemy = striker.last.haunt.enemies.find((e) => e.kind === 'spiderling');
+        assert.ok(enemy, 'expected a live spiderling within reach of corner-b');
+        await strike(enemy.id);
+      }
+    };
+
+    await start(striker);
+    // The three spawn nodes are all within striking distance of corner-b.
+    await striker.move('corner-a');
+    await striker.move('corner-b');
+    await clearSpiderlings(3);
+    assert.equal((await guardianHold(room, wiper, 'web-1')).haunt.phase, 'BREATHER_1');
+
+    await striker.phase('skipBreather', 'R2');
+    await clearSpiderlings(2);
+    assert.equal(striker.last.haunt.wave.index, 2);
+    await clearSpiderlings(2);
+    await guardianHold(room, wiper, 'web-2');
+    const spider = striker.last.haunt.enemies.find((e) => e.kind === 'spider');
+    assert.ok(spider);
+    for (let i = 0; i < 20 && striker.last.haunt.phase === 'R2'; i++) await strike(spider.id);
+    assert.equal(striker.last.haunt.phase, 'BREATHER_2');
+
+    await striker.phase('skipBreather', 'R3');
+    await striker.move('spine');
+    await wiper.move('corner-a');
+    await guardianHold(room, wiper, 'web-3');
+    await striker.command('speakTrueName', {}, (f) => f.haunt.nameSpoken);
+    await wiper.move('corner-b');
+    await wiper.move('spine');
+    await wiper.move('mouth');
+    for (let i = 0; i < 10 && !striker.last.haunt.boss.fallen; i++) await strike('talos');
+    assert.ok(striker.last.haunt.boss.fallen);
+
+    // Critical GuardianWakesLogic.CanWipe input: the Wiper sees its own tracking
+    // and the fallen boss's Striker ID, but only public availability for that seat.
+    const canWipeSnapshot = await wiper.snapshot((f) => f.haunt.boss.fallen, 'Talos fall on the Wiper phone');
+    const { haunt, players, you } = canWipeSnapshot;
+    assert.equal(haunt.phase, 'R3');
+    assert.equal(haunt.partyN, 2);
+    assert.ok(haunt.webs.every((web) => web.state === 'cut'));
+    assert.equal(haunt.nameSpoken, true);
+    assert.equal(haunt.boss.strikerId, striker.id);
+    assert.ok(haunt.boss.suppressionRemainingMs > haunt.wipe.durationMs);
+    assert.equal(haunt.wipe.active, false);
+    assert.equal(you.id, wiper.id);
+    assert.notEqual(you.id, haunt.boss.strikerId);
+    assert.equal(you.nodeId, haunt.wipe.nodeId);
+    assert.equal(you.trackingState, 'tracking');
+    assert.equal(you.hold, null);
+    const peer = players.find((p) => p.id === haunt.boss.strikerId);
+    assert.equal(peer.connected, true);
+    assert.equal(peer.downed, false);
+    assert.equal(peer.stone, false);
+    assert.equal(Object.hasOwn(peer, 'trackingState'), false);
+
+    const won = await guardianHold(room, wiper);
+    assert.equal(won.haunt.phase, 'COMPLETE');
+    assert.equal(won.haunt.boss.outcome, 'GUARDIAN_UNMADE');
+    const confirmed = await striker.snapshot((f) => f.haunt.phase === 'COMPLETE', 'Striker win');
+    assert.equal(confirmed.haunt.boss.outcome, 'GUARDIAN_UNMADE');
+    for (const frame of wiper.frames) {
+      if (frame.type !== 'snapshot') continue;
+      const strikerSeat = frame.players.find((p) => p.id === striker.id);
+      assert.ok(strikerSeat, 'Striker must remain in the public roster');
+      assert.ok(!Object.hasOwn(strikerSeat, 'trackingState') && !Object.hasOwn(strikerSeat, 'trackingImmune'));
+    }
+  });
+
 // The two Brute runs deliberately avoid checkpoint placement or helper kills. Every
 // room hop, item interaction, strike, heartbeat and finish is issued by a phone.
 async function finishBruteHold(room, actor, observer, kind, durationMs) {
