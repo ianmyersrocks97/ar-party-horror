@@ -2,7 +2,20 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {layouts,clone,resolvePlacement,segmentIntersectsAabb}=require('../../contract.cjs');
 const manifest=require('./manifest.json'),registry=require('./catalog.private.json'),schema='haunt-room-dressing/1',rooms=new Map(layouts.map(r=>[r.roomId,r]));
-const assets=new Map(registry.entries.map(a=>[a.id,a])),roles=['hall','hall-fork','tribute-door','spine','corner-a','corner-b','mouth'];
+// The private inventory was captured on one workstation. Only the eight
+// manifest-pinned models travel with the game. External sources stay fixed.
+function checkoutEntry(entry) {
+  if (entry.scope !== 'approved-polyfork') return entry;
+  const pin = manifest.assets.find((asset) => asset.id === entry.id);
+  if (!pin || pin.sourceSha256 !== entry.sha256 || pin.bytes !== entry.bytes ||
+      pin.file !== entry.file || pin.file !== entry.id + '.glb' ||
+      path.win32.basename(pin.file) !== pin.file ||
+      !/[\\/]gameplay-dev[\\/]asset-lab[\\/]assets$/i.test(entry.approvedRoot) ||
+      path.win32.relative(entry.approvedRoot, entry.sourcePath) !== pin.file) return entry;
+  const approvedRoot = path.resolve(__dirname, '../../../../asset-lab/assets');
+  return { ...entry, approvedRoot, sourcePath: path.join(approvedRoot, pin.file) };
+}
+const assets=new Map(registry.entries.map(a=>[a.id,checkoutEntry(a)])),roles=['hall','hall-fork','tribute-door','spine','corner-a','corner-b','mouth'];
 function fail(message,code='INVALID',diagnostic){const e=Error(message);e.code=code;if(diagnostic)e.diagnostic=diagnostic;throw e;}
 function exact(o,keys){return o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).sort().join(',')===keys.slice().sort().join(',');}
 function target(root,id){if(!rooms.has(id))fail('Unknown room','NOT_FOUND');const base=path.resolve(root,'dressing'),f=path.resolve(base,id+'.json');if(!f.startsWith(base+path.sep))fail('Invalid path');return f;}
