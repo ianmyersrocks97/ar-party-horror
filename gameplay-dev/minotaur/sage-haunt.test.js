@@ -2049,13 +2049,202 @@ test('Privacy: future cast targets diverge only at the public tell for otherwise
   assert.deepEqual([...choices].sort(), ['p1', 'p2']);
 });
 
+// Review regressions: only the sender sees command identifiers and private item results.
+test('Sage review: a pickup probe cannot distinguish another bag from a remote node or unknown item', () => {
+  function probe(itemId, carried) {
+    const g = toPrep(makeHarness());
+    g.walk('p2', 'corner-b');
+    if (carried) assert.equal(g.cmd('p1', 'pickupItem', { itemId: 'off-01' }).ok, true);
+    const before = g.snap('p2');
+    const result = g.cmd('p2', 'pickupItem', { commandId: 'same-probe', itemId });
+    assert.deepEqual(g.snap('p2'), before);
+    assert.equal(errCode(result), 'ITEM_UNAVAILABLE');
+    return result;
+  }
+  const remote = probe('off-01', false);
+  assert.deepEqual(probe('off-01', true), remote);
+  assert.deepEqual(probe('unknown', false), remote);
+  assert.doesNotMatch(JSON.stringify(remote), /off-01|CARRIED|STAGED|hall|p1/);
+});
+
+test('Sage review: a sender gets its commandId on success, rejection, envelope failure and replay only', () => {
+  const g = toPrep(makeHarness());
+  const command = { commandId: 'sender-only-pickup', itemId: 'off-01', type: 'pickupItem', stopGeneration: 0 };
+  const picked = g.h.command('p1', command, g.getNow());
+  assert.equal(picked.ok, true);
+  assert.equal(picked.commandId, command.commandId);
+  assert.deepEqual(g.h.dispatch('p1', command), { ...picked, replayed: true });
+  const denied = g.h.command('p2', command);
+  assert.equal(denied.ok, false);
+  assert.equal(denied.commandId, command.commandId);
+  assert.deepEqual(g.h.dispatch('p2', command), { ...denied, replayed: true });
+  const stale = g.cmd('p1', 'move', { commandId: 'sender-only-stale', stopGeneration: -1 });
+  assert.equal(errCode(stale), 'STALE_GENERATION');
+  assert.equal(stale.commandId, 'sender-only-stale');
+  assert.doesNotMatch(JSON.stringify([g.snap('p1'), g.snap('p2'), g.h.snapshot(null), g.h.getLog()]), /sender-only-|commandId/);
+});
+
+for (const verb of ['speakFragment', 'submitFragment']) {
+  test(`Sage review: ${verb} owns one role until completion, without blocking another hero's Ward`, () => {
+    const g = r3();
+    g.walk('p1', 'hall');
+    assert.equal(g.cmd('p1', verb, { fragmentIndex: 1 }).accepted, true);
+    const name = nameView(g);
+    for (const pid of g.ids) g.walk(pid, 'tribute-door');
+    assert.equal(errCode(g.cmd('p1', 'beginWard')), 'ALREADY_CHANNELLING');
+    assert.equal(g.hz().wards.door.state, 'open');
+    assert.deepEqual(g.snap('p2').players.find((p) => p.id === 'p1').roles, ['namer']);
+    assert.equal(g.cmd('p2', 'beginWard').ok, true);
+    assert.equal(errCode(g.cmd('p2', verb, { fragmentIndex: 2 })), 'ALREADY_CHANNELLING');
+    assert.deepEqual(nameView(g), name);
+    for (const fragmentIndex of [2, 3]) {
+      g.walk('p1', S.FRAGMENT_NODES[fragmentIndex - 1]);
+      assert.equal(g.cmd('p1', verb, { fragmentIndex }).accepted, true);
+    }
+    g.walk('p1', 'spine');
+    assert.equal(g.cmd('p1', 'beginWard').ok, true);
+    assert.deepEqual(g.snap('p2').players.find((p) => p.id === 'p1').roles, ['ward-mirror']);
+  });
+}
+
+test('Sage review: restoring a legacy Namer with a Ward drops the conflicting hold and preserves the attempt', () => {
+  const g = r3();
+  g.walk('p1', 'hall');
+  assert.equal(g.cmd('p1', 'speakFragment', { fragmentIndex: 1 }).accepted, true);
+  const name = g.h.checkpoint().name;
+  g.walk('p1', 'tribute-door');
+  g.advance(S.NAMER_IDLE_MS);
+  const ward = g.cmd('p1', 'beginWard');
+  assert.ok(ward.channelId);
+  g.mutate((cp) => { cp.name = { ...name, namerLastAt: cp.vt }; });
+  assert.equal(nameView(g).namerId, 'p1');
+  assert.equal(g.hz().wards.door.state, 'open');
+  assert.equal(errCode(g.cmd('p1', 'holdAck', { channelId: ward.channelId })), 'NO_ACTIVE_HOLD');
+  g.walk('p1', 'corner-a');
+  assert.equal(g.cmd('p1', 'submitFragment', { fragmentIndex: 2 }).progress, 2);
+});
+
+test('Sage review: practice placement and rescues cannot overlap a live Namer, inactivity releases the role', () => {
+  const g = duoR2();
+  g.walk('p1', 'hall');
+  assert.equal(g.cmd('p1', 'submitFragment', { fragmentIndex: 1 }).progress, 1);
+  g.walk('p1', 'tribute-door');
+  assert.equal(errCode(g.cmd('p1', 'placeWard')), 'ALREADY_CHANNELLING');
+  g.advance(S.NAMER_IDLE_MS);
+  assert.equal(g.cmd('p1', 'placeWard').ok, true);
+
+  const r = r3();
+  for (const pid of r.ids) r.walk(pid, 'hall');
+  assert.equal(r.cmd('p1', 'speakFragment', { fragmentIndex: 1 }).accepted, true);
+  stoneAt(r, 'p2');
+  r.mutate((cp) => Object.assign(cp.players.find((p) => p.id === 'p3'), { downed: true, hp: 0 }));
+  assert.equal(errCode(r.cmd('p1', 'blessStone', { targetId: 'p2' })), 'ALREADY_CHANNELLING');
+  assert.equal(errCode(r.cmd('p1', 'revive', { targetId: 'p3' })), 'ALREADY_CHANNELLING');
+  assert.equal(r.snap('p1').you.hold, null);
+  assert.deepEqual(r.hz().revives, []);
+  assert.equal(nameView(r).namerId, 'p1');
+});
+
+test('Sage review: Ward acknowledgements and releases need the exact current channel', () => {
+  const g = r3();
+  const [a, b] = holdWards(g);
+  const before = g.snap(a.pid).you.hold;
+  g.advance(500);
+  for (const verb of ['holdAck', 'cancel', 'finishWard']) {
+    assert.equal(errCode(g.cmd(a.pid, verb, { holdId: a.id })), 'INVALID_COMMAND');
+    assert.equal(errCode(g.cmd(a.pid, verb, { channelId: b.id })), 'STALE_CHANNEL');
+    assert.equal(g.snap(a.pid).you.hold.leaseExpiresAt, before.leaseExpiresAt);
+  }
+  assert.equal(g.cmd(a.pid, 'finishWard', { channelId: a.id }).released, true);
+  const next = g.cmd(a.pid, 'beginWard');
+  assert.notEqual(next.channelId, a.id);
+  for (const verb of ['holdAck', 'cancel', 'finishWard']) {
+    assert.equal(errCode(g.cmd(a.pid, verb, { channelId: a.id })), 'STALE_CHANNEL');
+  }
+  assert.equal(g.snap(a.pid).you.hold.id, next.channelId);
+  assert.equal(g.snap(b.pid).you.hold.id, b.id);
+});
+
+test('Sage review: a replayed Ward heartbeat never renews its lease after a checkpoint', () => {
+  const g = r3();
+  g.walk('p2', 'tribute-door');
+  const { channelId } = g.cmd('p2', 'beginWard');
+  const packet = { commandId: 'one-heartbeat', channelId };
+  g.advance(500);
+  const first = g.cmd('p2', 'holdAck', packet);
+  assert.equal(first.leaseExpiresAt, g.h.getNow() + 1500);
+  g.h.restore(JSON.stringify(g.h.checkpoint()));
+  g.advance(1000);
+  g.cmd('p2', 'holdAck', packet);
+  g.advance(500);
+  assert.equal(g.hz().wards.door.state, 'open');
+  assert.equal(g.snap('p2').you.hold, null);
+});
+
+test('Sage review: replaying a single motion sample every 500 ms cannot silence the 27000 ms strike', () => {
+  const g = r3();
+  g.walk('p1', 'mouth');
+  g.untilR3(27000);
+  assert.equal(hitSage(g, 'p1').ok, true);
+  for (let i = 0; i < 6; i += 1) {
+    g.cmd('p1', 'reportMotion', { commandId: 'one-pose', isStill: true });
+    g.advance(500);
+  }
+  assert.equal(g.h.getNow() - g.t0, 30000);
+  assert.equal(g.hz().cast?.targetId, 'p1');
+  assert.equal(g.h.getLog().some((e) => e.phase === 'R3' && e.type === 'sage-cast-skipped'), false);
+});
+
+function expiryAroundPetrification(disconnectAt) {
+  const g = r3();
+  g.walk('p1', 'mouth');
+  g.walk('p2', 'mouth');
+  g.walk('p3', 'hall');
+  // Leave the imps at hall with their normal attack cadence. P3 takes the hits and goes down.
+  g.mutate((cp) => { for (const imp of cp.imps) imp.nextAtkAt = cp.vt + S.IMP_ATTACK_EVERY_MS; });
+  g.untilR3(27000);
+  assert.equal(g.snap('p3').you.downed, true);
+  assert.equal(hitSage(g, 'p1').ok, true);
+  g.untilR3(disconnectAt);
+  assert.deepEqual(g.hz().stoned, ['p1']);
+  assert.equal(g.h.leave('p3', g.getNow()).ok, true);
+  const expires = g.getNow() + S.DISCONNECT_GRACE_MS;
+  g.untilR3(87000);
+  assert.equal(hitSage(g, 'p2').ok, true);
+  g.untilR3(90000);
+  assert.equal(g.hz().cast.targetId, 'p2');
+  return { g, expires };
+}
+
+for (const tickFirst of [false, true]) {
+  test(`Sage review: P3 expiry at +91500 beats all-stone loss (${tickFirst ? 'tick then batch' : 'batch advances clock'})`, () => {
+    const { g, expires } = expiryAroundPetrification(31500);
+    assert.equal(expires - g.getNow(), S.CAST_TELL_MS);
+    if (tickFirst) g.untilR3(91500);
+    assert.equal(g.h.expireSeats(['p3'], expires).expired, true);
+    assert.equal(g.h.getNow() - g.t0, 91500);
+    assert.deepEqual(g.hz().stoned, ['p1', 'p2']);
+    assert.equal(g.h.getPhase(), 'FAILED');
+    assert.equal(g.snap().sage.outcome, 'INSUFFICIENT_ROSTER');
+    assert.deepEqual(g.h.getLog().filter((e) => e.type === 'failed').map((e) => e.outcome), ['INSUFFICIENT_ROSTER']);
+  });
+}
+
+test('Sage review: an all-stone loss one millisecond before seat expiry still stands', () => {
+  const { g, expires } = expiryAroundPetrification(31501);
+  assert.equal(expires - g.getNow(), S.CAST_TELL_MS + 1);
+  assert.equal(g.h.expireSeats(['p3'], expires).expired, true);
+  assert.equal(g.snap().sage.outcome, 'SAGE_ALL_TRANSFORMED');
+  assert.equal(g.h.getNow() - g.t0, 91500);
+});
+
 test('Inventory: local pickups, capacity, drops, use while busy, private logs and return on seat expiry', () => {
   const g = makeHarness({ players: ['p1', 'p2', 'p3', 'p4'] });
   assert.equal(errCode(g.cmd('p4', 'pickupItem', { itemId: 'off-01' })), 'NOT_STARTED');
   toPrep(g);
   const here = g.snap('p4').you.nearbyItems;
   assert.equal(here.length, S.ITEM_CAPACITY);
-  assert.equal(errCode(g.cmd('p4', 'pickupItem', { itemId: 'off-03' })), 'WRONG_NODE');
+  assert.equal(errCode(g.cmd('p4', 'pickupItem', { itemId: 'off-03' })), 'ITEM_UNAVAILABLE');
   for (const itemId of here) assert.equal(g.cmd('p4', 'pickupItem', { itemId }).ok, true);
   assert.deepEqual(g.snap('p4').you.inventory, here);
   assert.deepEqual(g.snap('p1').you.inventory, []);

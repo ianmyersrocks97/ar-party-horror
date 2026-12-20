@@ -140,7 +140,7 @@ function createSageHaunt(options = {}) {
   const {
     phase, activeLogicalPhase, isPlay, log, plog, player, playersSorted, livingSeats,
     holdByKind, isBusy, newHold, holdResult, cancelHold,
-    advanceTo, doAllStop, forceAllStop, dispatch, addPlayer, setConnected, setTrackingState, expireSeats, getLog, getRecentLog,
+    advanceTo, doAllStop, forceAllStop, addPlayer, setConnected, setTrackingState, expireSeats, getLog, getRecentLog,
   } = kit;
 
   // ------------------------------------------------------------ build / state
@@ -243,6 +243,9 @@ function createSageHaunt(options = {}) {
   const blessItemId = (pid) => `bless-stone-${pid}`;
   const soloHard = () => (S.camp ? S.solo : S.players.size <= 1);
   const lobbyQuotas = () => S.quotas || quotasFor(Math.max(1, S.players.size));
+  // The Namer may keep moving, defending and tapping. A second live role must wait for release.
+  const isNamer = (pid) => S.name?.namer === pid;
+  const roleBusy = (pid) => isBusy(pid) || isNamer(pid);
   const holdsOrdered = () => kit.holdEntriesByPriority().map(([, ch]) => ch);
   const liveAt = (ch, at) => ch.stopGeneration === S.stopGeneration && ch.leaseExpiresAt > at;
   const wardHolderAt = (node, at = S.vt) => holdsOrdered().find((c) =>
@@ -566,11 +569,11 @@ function createSageHaunt(options = {}) {
     const ph = phase();
     for (const ch of holdsOrdered()) {
       const p = player(ch.playerId);
-      const baseOk = Boolean(p && isAble(p) && PLAY.includes(ph) && !isBossDone() && p.nodeId === ch.nodeId && liveAt(ch, S.vt));
+      const baseOk = Boolean(p && isAble(p) && !isNamer(p.id) && PLAY.includes(ph) && !isBossDone() && p.nodeId === ch.nodeId && liveAt(ch, S.vt));
       let good = baseOk;
       if (good && ch.kind === 'sage-place') good = ph === 'R2' && S.quotas.placements.includes(ch.nodeId) && !S.placed[ch.nodeId];
-      else if (good && ch.kind === 'sage-ward') good = ph === 'R3' && !S.placed[ch.nodeId];
-      else if (good && ch.kind === 'sage-banish') good = ph === 'R3' && Boolean(S.name && S.name.complete);
+      else if (good && ch.kind === 'sage-ward') good = ph === 'R3' && WARD_NODES.includes(ch.nodeId) && !S.placed[ch.nodeId];
+      else if (good && ch.kind === 'sage-banish') good = ph === 'R3' && ch.nodeId === SAGE_NODE && Boolean(S.name && S.name.complete);
       else if (good && ch.kind === 'sage-bless') {
         const t = player(ch.targetId);
         good = Boolean(t && t.stone && t.connected && t.nodeId === p.nodeId && !interrupted.includes(t.id));
@@ -579,7 +582,7 @@ function createSageHaunt(options = {}) {
     }
     if (S.name && S.name.namer !== null && !isAble(player(S.name.namer))) resetNaming('namer-incapacitated');
     S.revives = S.revives.filter((r) => {
-      const good = reviveValid(r) && !interrupted.includes(r.targetId);
+      const good = !isNamer(r.reviverId) && reviveValid(r) && !interrupted.includes(r.targetId);
       if (!good) log('revive-cancelled', { reviverId: r.reviverId, targetId: r.targetId, reason: 'invalidated' });
       return good;
     });
@@ -906,6 +909,12 @@ function createSageHaunt(options = {}) {
     return ok({ accepted: false, outOfOrder: true });
   }
 
+  // Only the caller receives the correlation id. Keep it out of the event stream and viewer snapshots.
+  function dispatch(pid, cmd, real) {
+    const result = kit.dispatch(pid, cmd, real);
+    return typeof cmd?.commandId === 'string' ? { ...result, commandId: cmd.commandId } : result;
+  }
+
   function runCommand(pid, cmd) {
     const p = player(pid);
     const ph = phase();
@@ -976,6 +985,10 @@ function createSageHaunt(options = {}) {
         const guard = () => needAct() || (isBusy(pid) ? fail('ALREADY_CHANNELLING', 'already performing a hold or revive') : null);
         const pickup = cmd.type === 'pickupItem';
         const r = pickup ? kit.pickupItem(pid, cmd, { guard, capacity: ITEM_CAPACITY }) : kit.dropItem(pid, cmd, { guard });
+        // An item probe must not reveal another hero's inventory or a remote staging node.
+        if (pickup && r.err && ['UNKNOWN_ITEM', 'ITEM_NOT_STAGED', 'WRONG_NODE'].includes(r.err.error.code)) {
+          return fail('ITEM_UNAVAILABLE', 'that item is not available here');
+        }
         if (r.err) return r.err;
         if (pickup) noteNoise(p);
         plog(pickup ? 'item-picked-up' : 'item-dropped', { playerId: pid, itemId: r.item.id, nodeId: p.nodeId });
@@ -1003,7 +1016,7 @@ function createSageHaunt(options = {}) {
       case 'placeWard': {
         const d = needAct(); if (d) return d;
         if (ph !== 'R2') return fail('WRONG_PHASE', 'Wards are placed in R2');
-        if (isBusy(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold or revive');
+        if (roleBusy(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold, revive or naming sequence');
         if (!S.quotas.placements.includes(p.nodeId)) return fail('NOT_REQUIRED', 'no placement is required here');
         if (S.placed[p.nodeId]) return fail('WARD_PLACED', 'a Ward already stands here');
         if (holdsOrdered().some((c) => c.kind === 'sage-place' && c.nodeId === p.nodeId)) return fail('WARD_OCCUPIED', 'another player is placing here');
@@ -1028,7 +1041,7 @@ function createSageHaunt(options = {}) {
         const d = needAct(); if (d) return d;
         if (ph !== 'R3') return fail('WRONG_PHASE', 'Wards are held in R3');
         if (isBossDone()) return fail('ALREADY_COMPLETED', 'the sage is already banished');
-        if (isBusy(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold or revive');
+        if (roleBusy(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold, revive or naming sequence');
         if (!WARD_NODES.includes(p.nodeId)) return fail('WRONG_NODE', 'stand at a Ward node');
         if (S.placed[p.nodeId]) return fail('WARD_PLACED', 'this Ward is already placed');
         if (wardHolderAt(p.nodeId)) return fail('WARD_OCCUPIED', 'another player holds this Ward');
@@ -1049,7 +1062,7 @@ function createSageHaunt(options = {}) {
         const d = needAct(); if (d) return d;
         if (ph !== 'R3') return fail('WRONG_PHASE', 'the Banish is cast in R3');
         if (isBossDone()) return fail('ALREADY_COMPLETED', 'the sage is already banished');
-        if (isBusy(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold or revive');
+        if (roleBusy(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold, revive or naming sequence');
         if (p.nodeId !== SAGE_NODE) return fail('WRONG_NODE', `move to ${SAGE_NODE} to cast the Banish`);
         if (holdByKind('sage-banish')) return fail('BANISH_IN_PROGRESS', 'another player is already the Banisher');
         if (!S.name || !S.name.complete || !bothWardsActive()) { plog('banish-blocked', { playerId: pid, nameComplete: Boolean(S.name && S.name.complete) }); return blocked(); }
@@ -1085,7 +1098,7 @@ function createSageHaunt(options = {}) {
       case 'blessStone': {
         const d = needAct(); if (d) return d;
         if (!PLAY.includes(ph)) return fail('WRONG_PHASE', 'Bless is performed during a round');
-        if (isBusy(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold or revive');
+        if (roleBusy(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold, revive or naming sequence');
         if (typeof cmd.targetId !== 'string' || !cmd.targetId.trim()) return fail('INVALID_COMMAND', 'targetId required');
         if (cmd.itemId !== undefined && cmd.itemId !== blessItemId(pid)) return fail('ITEM_NOT_OWNED', 'you can only use your own Bless stone');
         const t = player(cmd.targetId.trim());
@@ -1149,7 +1162,7 @@ function createSageHaunt(options = {}) {
       case 'revive': {
         const d = needAct(); if (d) return d;
         if (!PLAY.includes(ph)) return fail('WRONG_PHASE', 'no revives outside a round');
-        if (isBusy(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold or revive');
+        if (roleBusy(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold, revive or naming sequence');
         const t = player(cmd.targetId);
         if (!t || t.id === pid || !t.downed) return fail('NOT_DOWNED', 'target is not down');
         if (!t.connected) return fail('NOT_CONNECTED', 'target player is not connected');
@@ -1175,7 +1188,7 @@ function createSageHaunt(options = {}) {
   // ------------------------------------------------------------ snapshot (strict per-viewer privacy)
   function publicRoles(pid) {
     const roles = [];
-    if (S.name && S.name.namer === pid) roles.push('namer');
+    if (isNamer(pid)) roles.push('namer');
     const h = S.holds.get(pid);
     if (h) {
       if (h.kind === 'sage-ward') roles.push(h.nodeId === WARD_DOOR_NODE ? 'ward-door' : 'ward-mirror');
