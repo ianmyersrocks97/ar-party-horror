@@ -1983,7 +1983,12 @@ export function registerUnifiedHaunt(
       }
       const sample = parsed.data;
       if (sample.frameId !== activePackage.frameId) {
-        socket.emit('poseError', { code: 'FRAME_MISMATCH', message: 'Pose frameId does not match active RoomPackage v2' });
+        // A delayed response to a pose from the previous room must not evict
+        // a newer package that the phone has already accepted.
+        socket.emit('poseError', {
+          code: 'FRAME_MISMATCH', message: 'Pose frameId does not match active RoomPackage v2',
+          sampleFrameId: sample.frameId, expectedFrameId: activePackage.frameId,
+        });
         sendError(socket, 'FRAME_MISMATCH', 'Pose frameId does not match active RoomPackage v2');
         return;
       }
