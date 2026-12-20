@@ -703,7 +703,6 @@ namespace ARPartyHorror.Haunt
             beginCommandId = ackCommandId = holdCommandId = actionCommandId = null;
             strikeReadyAt = nextTapAt = nextPaintAt = 0f;
             pointerHold = buttonHeld = false;
-            still = false;
             ResetGaze();
             if (canvas != null) canvas.enabled = false;
         }
@@ -879,7 +878,6 @@ namespace ARPartyHorror.Haunt
 
         private void OnMotion(SpatialMotionSnapshot motion)
         {
-            still = motion.IsStill;
             if (motion.SidestepDetected && HandsFreeMode) Execute(choices.Find(a => a.verb == "sidestep"));
         }
 
