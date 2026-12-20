@@ -58,11 +58,15 @@ test('exports all 11 locked GAME_TYPES and DEFAULT_HAUNT_GAME_TYPE', () => {
     werewolf: 'sardines',
     cerberus: 'zombie_lava',
     fairy: 'mafia',
+    demon: 'red_light_green_light',
+    troll: 'scavenger_hunt',
   });
   assert.equal(DEFAULT_HAUNT_GAME_TYPE.clown, 'tag');
   assert.equal(DEFAULT_HAUNT_GAME_TYPE.werewolf, 'sardines');
   assert.equal(DEFAULT_HAUNT_GAME_TYPE.cerberus, 'zombie_lava');
   assert.equal(DEFAULT_HAUNT_GAME_TYPE.fairy, 'mafia');
+  assert.equal(DEFAULT_HAUNT_GAME_TYPE.demon, 'red_light_green_light');
+  assert.equal(DEFAULT_HAUNT_GAME_TYPE.troll, 'scavenger_hunt');
 });
 
 test('game-types.js is pure: zero Date.now and zero Math.random', () => {
@@ -165,6 +169,14 @@ test('Haunt Math V2 player-count gate walking covers all 11 games and solo Slash
   const soloFairy = resolveGameType({ hauntType: 'fairy', playerCount: 1, allowSoloFallback: true });
   assert.equal(soloFairy.gameTypeId, 'mafia');
   assert.equal(soloFairy.walked, false);
+
+  const soloDemon = resolveGameType({ hauntType: 'demon', playerCount: 1, allowSoloFallback: true });
+  assert.equal(soloDemon.gameTypeId, 'red_light_green_light');
+  assert.equal(soloDemon.walked, false);
+
+  const soloTroll = resolveGameType({ hauntType: 'troll', playerCount: 1, allowSoloFallback: true });
+  assert.equal(soloTroll.gameTypeId, 'scavenger_hunt');
+  assert.equal(soloTroll.walked, false);
 
   // Verify isGameLegal directly
   assert.equal(isGameLegal(7, 0, 1), true);

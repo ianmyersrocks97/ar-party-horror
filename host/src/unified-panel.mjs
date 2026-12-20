@@ -17,6 +17,8 @@ const DEFAULT_AVAILABLE_HAUNTS = [
   'werewolf',
   'cerberus',
   'fairy',
+  'demon',
+  'troll',
 ];
 const HAUNT_LABELS = {
   minotaur: 'Minotaur',
@@ -29,6 +31,8 @@ const HAUNT_LABELS = {
   werewolf: 'Werewolf',
   cerberus: 'Cerberus',
   fairy: 'Fairy Queen',
+  demon: 'Demon Lord',
+  troll: 'Jotunn Troll',
 };
 const DEFAULT_GAME_TYPES = [
   { index: 0, id: 'hide_and_seek', name: 'Hide and Seek / Prop Hunt', minPlayers: 1 },
@@ -157,6 +161,16 @@ function isFairyStatus(s) {
   return resolveHauntType(s) === 'fairy' || Boolean(s.fairy);
 }
 
+function isDemonStatus(s) {
+  if (!s || typeof s !== 'object') return false;
+  return resolveHauntType(s) === 'demon' || Boolean(s.demon);
+}
+
+function isTrollStatus(s) {
+  if (!s || typeof s !== 'object') return false;
+  return resolveHauntType(s) === 'troll' || Boolean(s.troll);
+}
+
 function isTalosStatus(s) {
   if (!s || typeof s !== 'object') return false;
   if (
@@ -165,7 +179,9 @@ function isTalosStatus(s) {
     isClownStatus(s) ||
     isWerewolfStatus(s) ||
     isCerberusStatus(s) ||
-    isFairyStatus(s)
+    isFairyStatus(s) ||
+    isDemonStatus(s) ||
+    isTrollStatus(s)
   ) {
     return false;
   }
@@ -451,6 +467,246 @@ function describeCerberus(cerberus) {
     mirrorState,
   };
 }
+
+function nodeIdOr(value, fallback) {
+  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : fallback;
+}
+
+// Public holds (kind/playerId/nodeId/remainingMs only; never a channel id) as published by /api/unified/status for demon + troll.
+function normalizeHolds(holds) {
+  if (!Array.isArray(holds)) return [];
+  return holds
+    .filter((h) => h && typeof h === 'object' && typeof h.kind === 'string')
+    .map((h) => ({
+      kind: h.kind,
+      playerId: nodeIdOr(h.playerId, null),
+      nodeId: nodeIdOr(h.nodeId, null),
+      remainingMs: Math.max(0, finiteOr(h.remainingMs, 0)),
+    }));
+}
+
+// Demon Lord (H5-01). PRIVACY: this describes ONLY the public status. The Demon's private per-player offer (who got it,
+// what it says, who accepted) is never in /api/unified/status, so it can never reach this public console; do not add it here.
+function describeDemon(demon, holds) {
+  if (!demon || typeof demon !== 'object') return null;
+  const hs = normalizeHolds(holds);
+  const maxHp = Math.max(0, finiteOr(demon.maxHp, 200));
+  const hp = Math.max(0, finiteOr(demon.hp, maxHp));
+  const suppressed = Boolean(demon.suppressed);
+  const suppressedRemainingMs = Math.max(0, finiteOr(demon.suppressedRemainingMs, 0));
+  const noisePings = Math.max(0, Math.floor(finiteOr(demon.noisePings, 0)));
+  const noisePingsToDash = Math.max(1, Math.floor(finiteOr(demon.noisePingsToDash, 3)));
+  const dashArmed = Boolean(demon.dashArmed);
+  const trueNameSpoken = Boolean(demon.trueNameSpoken);
+  const soloHard = Boolean(demon.soloHard);
+  const loopholeNodeId = nodeIdOr(demon.loopholeNodeId, 'spine');
+  const circleNodeId = nodeIdOr(demon.circleNodeId, 'hall');
+  const banishNodeId = nodeIdOr(demon.banishNodeId, 'spine');
+  const ritual = demon.ritual && typeof demon.ritual === 'object' ? demon.ritual : null;
+  const banishDurationMs = Math.max(1, finiteOr(ritual && ritual.durationMs, 2000));
+  const banishProgressMs = Math.min(banishDurationMs, Math.max(0, finiteOr(ritual && ritual.progressMs, 0)));
+  const callerId = nodeIdOr(ritual && ritual.callerId, null);
+  const circleFormed = Boolean(ritual && ritual.circleFormed);
+  const ritualPaused = Boolean(ritual && ritual.paused);
+  const ritualBreaks = Math.max(0, Math.floor(finiteOr(ritual && ritual.breaks, 0)));
+  const reaper = demon.reaper && typeof demon.reaper === 'object' ? demon.reaper : {};
+  const reaperMarkedId = nodeIdOr(reaper.markedId, null);
+  const reaperTags = Math.max(0, Math.floor(finiteOr(reaper.tags, 0)));
+  const reaperMaxTags = Math.max(1, Math.floor(finiteOr(reaper.maxTags, 3)));
+  const outcome = typeof demon.outcome === 'string' && demon.outcome.trim().length > 0 ? demon.outcome.trim() : '';
+  const banished = outcome === 'DEMON_BANISHED';
+  const reaperTaken = outcome === 'DEMON_REAPER_TAKEN';
+  const failed = Boolean(outcome) && !banished;
+  const loopholeHold = hs.find((h) => h.kind === 'demon-loophole') || null;
+  // HELD means a banish hold is live right now. After ALL-STOP the engine keeps callerId + progress but cancels the hold.
+  const banishHold = hs.find((h) => h.kind === 'demon-banish') || null;
+  const circleHolderIds = hs.filter((h) => h.kind === 'demon-circle' && h.playerId).map((h) => h.playerId);
+  const circleState = banished
+    ? 'banished'
+    : failed
+      ? 'failed'
+      : circleFormed && !ritualPaused
+        ? 'formed'
+        : circleHolderIds.length > 0
+          ? 'forming'
+          : trueNameSpoken
+            ? 'ready'
+            : 'locked';
+  const banishState = banished
+    ? 'banished'
+    : failed
+      ? 'failed'
+      : banishHold
+        ? 'held'
+        : callerId && banishProgressMs > 0
+          ? 'paused'
+          : trueNameSpoken
+          ? 'ready'
+          : 'locked';
+  const loopholeState = banished ? 'banished' : failed ? 'failed' : loopholeHold ? 'held' : 'idle';
+  return {
+    hp,
+    maxHp,
+    suppressed,
+    suppressedRemainingMs,
+    noisePings,
+    noisePingsToDash,
+    dashArmed,
+    trueNameSpoken,
+    soloHard,
+    loopholeNodeId,
+    circleNodeId,
+    banishNodeId,
+    callerId,
+    banishDurationMs,
+    banishProgressMs,
+    circleFormed,
+    ritualPaused,
+    ritualBreaks,
+    reaperMarkedId,
+    reaperTags,
+    reaperMaxTags,
+    outcome,
+    banished,
+    reaperTaken,
+    failed,
+    loopholeHolderId: loopholeHold ? loopholeHold.playerId : null,
+    loopholeRemainingMs: loopholeHold ? loopholeHold.remainingMs : 0,
+    circleHolderIds,
+    circleState,
+    banishState,
+    loopholeState,
+  };
+}
+
+// Jotunn Troll (H9-03). PRIVACY: only SOLVED riddle parts are surfaced (status already redacts the rest); the answer key and
+// unanswered options never reach the console, so this deliberately ignores `prompt`/`options` on any non-SOLVED part.
+function describeTroll(troll, phase) {
+  if (!troll || typeof troll !== 'object') return null;
+  const maxHp = Math.max(0, finiteOr(troll.maxHp, 200));
+  const hp = Math.max(0, finiteOr(troll.hp, maxHp));
+  const suppressed = Boolean(troll.suppressed);
+  const suppressedRemainingMs = Math.max(0, finiteOr(troll.suppressedRemainingMs, 0));
+  const soloMode = Boolean(troll.soloMode);
+  const riddle = troll.riddle && typeof troll.riddle === 'object' ? troll.riddle : {};
+  const totalParts = Math.max(1, Math.floor(finiteOr(riddle.totalParts, 3)));
+  const solvedParts = (Array.isArray(riddle.parts) ? riddle.parts : [])
+    .filter((p) => p && typeof p === 'object' && p.status === 'SOLVED')
+    .sort((a, b) => finiteOr(a.part, 0) - finiteOr(b.part, 0))
+    .map((p) => ({
+      part: Math.max(1, Math.floor(finiteOr(p.part, 1))),
+      solvedBy: nodeIdOr(p.solvedBy, null),
+      prompt: typeof p.prompt === 'string' ? p.prompt.slice(0, 80) : '',
+    }));
+  const riddleComplete = Boolean(riddle.complete);
+  const circuit = troll.circuit && typeof troll.circuit === 'object' ? troll.circuit : {};
+  const circuitsRequired = Math.max(1, Math.floor(finiteOr(circuit.circuitsRequired, 5)));
+  const circuitsPowered = Math.min(circuitsRequired, Math.max(0, Math.floor(finiteOr(circuit.circuitsPowered, 4))));
+  const circuitHolderId = nodeIdOr(circuit.holderId, null);
+  const toll = troll.toll && typeof troll.toll === 'object' ? troll.toll : {};
+  const wardRequired = toll.wardRequired !== false;
+  const wardHolderId = nodeIdOr(toll.wardHolderId, null);
+  const crossingHolderId = nodeIdOr(toll.crossingHolderId, null);
+  const crossingMs = Math.max(0, finiteOr(toll.crossingMs, 0));
+  const bridgeDurationMs = Math.max(1, finiteOr(toll.bridgeDurationMs, 2000));
+  const tollPaid = Boolean(toll.paid);
+  const tollPaused = Boolean(toll.paused);
+  const stoneIds = toStringArray(troll.stoneIds);
+  const outcome = typeof troll.outcome === 'string' && troll.outcome.trim().length > 0 ? troll.outcome.trim() : '';
+  const paidOut = tollPaid || outcome === 'TROLL_TOLL_PAID';
+  const failed = Boolean(outcome) && !paidOut;
+  const circuitNodeId = nodeIdOr(troll.circuitNodeId, 'corner-a');
+  const riddleNodeId = nodeIdOr(troll.riddleNodeId, 'hall');
+  const wardNodeId = nodeIdOr(troll.wardNodeId, 'spine');
+  const bridgeNodeId = nodeIdOr(troll.bridgeNodeId, 'tribute-door');
+  const circuitState = paidOut
+    ? 'paid'
+    : circuitsPowered >= circuitsRequired
+      ? 'powered'
+      : circuitHolderId
+        ? 'held'
+        : phase === 'R3'
+          ? 'ready' // the 5th circuit runs in parallel with the riddle for all of R3; only the crossing needs both
+          : 'locked';
+  const wardState = paidOut
+    ? 'paid'
+    : failed
+      ? 'failed'
+      : wardHolderId
+        ? 'held'
+        : crossingHolderId && wardRequired
+          ? 'needed'
+          : 'idle';
+  const crossingState = paidOut
+    ? 'paid'
+    : failed
+      ? 'failed'
+      : tollPaused
+        ? 'paused'
+        : crossingHolderId
+          ? 'held'
+          : riddleComplete && circuitsPowered >= circuitsRequired
+            ? 'ready'
+            : 'locked';
+  return {
+    hp,
+    maxHp,
+    suppressed,
+    suppressedRemainingMs,
+    soloMode,
+    totalParts,
+    solvedParts,
+    riddleComplete,
+    circuitsRequired,
+    circuitsPowered,
+    circuitHolderId,
+    wardRequired,
+    wardHolderId,
+    crossingHolderId,
+    crossingMs,
+    bridgeDurationMs,
+    tollPaid: paidOut,
+    tollPaused,
+    stoneIds,
+    outcome,
+    failed,
+    circuitNodeId,
+    riddleNodeId,
+    wardNodeId,
+    bridgeNodeId,
+    circuitState,
+    wardState,
+    crossingState,
+  };
+}
+
+// Shared by the map rings and the legend so locked/idle colours match.
+const demonStroke = (state) =>
+  state === 'banished'
+    ? '#eab308'
+    : state === 'failed'
+      ? '#ef4444'
+      : state === 'formed' || state === 'held'
+        ? '#10b981'
+        : state === 'forming' || state === 'ready'
+          ? '#06b6d4'
+          : state === 'paused'
+            ? '#f59e0b'
+            : '#be123c';
+
+// Shared by the map rings and the legend so locked/idle colours match.
+const trollStroke = (state) =>
+  state === 'paid' || state === 'powered'
+    ? '#eab308'
+    : state === 'failed'
+      ? '#ef4444'
+      : state === 'held'
+        ? '#10b981'
+        : state === 'ready' || state === 'needed'
+          ? '#06b6d4'
+          : state === 'paused'
+            ? '#f59e0b'
+            : '#15803d';
 
 function describeFairy(fairy) {
   if (!fairy || typeof fairy !== 'object') return null;
@@ -1137,6 +1393,8 @@ export function mountUnifiedPanel(
     const isWerewolf = isWerewolfStatus(latest);
     const isCerberus = isCerberusStatus(latest);
     const isFairy = isFairyStatus(latest);
+    const isDemon = isDemonStatus(latest);
+    const isTroll = isTrollStatus(latest);
     const isTalos = isTalosStatus(latest);
     const wards = isDracula ? normalizeWards(latest && latest.wards) : null;
     const mirror = isDracula ? describeMirror(latest && latest.mirror) : null;
@@ -1148,6 +1406,8 @@ export function mountUnifiedPanel(
     const werewolf = isWerewolf ? describeWerewolf(latest && latest.werewolf) || describeWerewolf({}) : null;
     const cerberus = isCerberus ? describeCerberus(latest && latest.cerberus) || describeCerberus({}) : null;
     const fairy = isFairy ? describeFairy(latest && latest.fairy) || describeFairy({}) : null;
+    const demon = isDemon ? describeDemon(latest && latest.demon, latest && latest.holds) || describeDemon({}) : null;
+    const troll = isTroll ? describeTroll(latest && latest.troll, latest && latest.phase) || describeTroll({}, latest && latest.phase) : null;
     const gt = describeGameType(latest);
     const forbiddenLayer = svgEl('g', { 'data-layer': 'forbidden' });
     const playableLayer = svgEl('g', { 'data-layer': 'playable' });
@@ -1161,6 +1421,8 @@ export function mountUnifiedPanel(
     const werewolfLayer = svgEl('g', { 'data-layer': 'werewolf' });
     const cerberusLayer = svgEl('g', { 'data-layer': 'cerberus' });
     const fairyLayer = svgEl('g', { 'data-layer': 'fairy' });
+    const demonLayer = svgEl('g', { 'data-layer': 'demon' });
+    const trollLayer = svgEl('g', { 'data-layer': 'troll' });
     const gameTypeLayer = svgEl('g', { 'data-layer': 'game-type' });
     const landmarkLayer = svgEl('g', { 'data-layer': 'landmarks' });
     const attackLayer = svgEl('g', { 'data-layer': 'attacks' });
@@ -1181,6 +1443,12 @@ export function mountUnifiedPanel(
     let hasCerberusMirrorMarker = false;
     let hasFairyWardMarker = false;
     let hasFairyBanishMarker = false;
+    let hasDemonCircleMarker = false;
+    let hasDemonBanishMarker = false;
+    let hasDemonLoopholeMarker = false;
+    let hasTrollCircuitMarker = false;
+    let hasTrollWardMarker = false;
+    let hasTrollCrossingMarker = false;
     let hasGameTypeOverlays = false;
     let hasGtLava = false;
     let hasGtGas = false;
@@ -1750,6 +2018,178 @@ export function mountUnifiedPanel(
       }
     }
 
+    // Demon Lord H5-01: circle state at hall, caller/banish progress at spine, loophole hold. Public status only; nothing private.
+    if (demon) {
+      if (demon.circleNodeId && nodePosMap.has(demon.circleNodeId)) {
+        const pos = nodePosMap.get(demon.circleNodeId);
+        hasDemonCircleMarker = true;
+        demonLayer.appendChild(
+          svgEl('circle', {
+            cx: fmtNum(pos.x),
+            cy: fmtNum(pos.y),
+            r: '15.5',
+            fill: 'rgba(190,18,60,0.10)',
+            stroke: demonStroke(demon.circleState),
+            'stroke-width': '2',
+            'stroke-dasharray': demon.circleState === 'locked' ? '4 2' : undefined,
+            class: demon.circleState === 'forming' ? 'ub-pulse' : undefined,
+            'data-role': 'demon-circle-marker',
+            'data-overlay': 'demon-circle',
+            'data-node-id': demon.circleNodeId,
+            'data-circle-state': demon.circleState,
+            'data-circle-holders': String(demon.circleHolderIds.length),
+          }),
+        );
+      }
+      if (demon.banishNodeId && nodePosMap.has(demon.banishNodeId)) {
+        const pos = nodePosMap.get(demon.banishNodeId);
+        const r = 12;
+        const circ = 2 * Math.PI * (r + 3); // the progress arc sits at r + 3
+        const frac = demon.banishDurationMs > 0 ? Math.min(1, demon.banishProgressMs / demon.banishDurationMs) : 0;
+        hasDemonBanishMarker = true;
+        demonLayer.appendChild(
+          svgEl('circle', {
+            cx: fmtNum(pos.x),
+            cy: fmtNum(pos.y),
+            r: String(r),
+            fill: 'rgba(190,18,60,0.10)',
+            stroke: demonStroke(demon.banishState),
+            'stroke-width': '2',
+            'stroke-dasharray': demon.banishState === 'locked' ? '4 2' : undefined,
+            class: demon.banishState === 'held' ? 'ub-pulse' : undefined,
+            'data-role': 'demon-banish-marker',
+            'data-overlay': 'demon-banish',
+            'data-node-id': demon.banishNodeId,
+            'data-banish-state': demon.banishState,
+            'data-caller-id': demon.callerId || '',
+          }),
+        );
+        // Caller progress arc: dasharray length = progress share of the circumference.
+        demonLayer.appendChild(
+          svgEl('circle', {
+            cx: fmtNum(pos.x),
+            cy: fmtNum(pos.y),
+            r: String(r + 3),
+            fill: 'none',
+            stroke: '#f43f5e',
+            'stroke-width': '3',
+            'stroke-dasharray': fmtNum(circ * frac) + ' ' + fmtNum(circ + 10),
+            transform: 'rotate(-90 ' + fmtNum(pos.x) + ' ' + fmtNum(pos.y) + ')',
+            'data-role': 'demon-banish-progress',
+            'data-progress-ms': fmtNum(demon.banishProgressMs),
+            'data-duration-ms': fmtNum(demon.banishDurationMs),
+            'data-node-id': demon.banishNodeId,
+          }),
+        );
+      }
+      if (demon.loopholeNodeId && nodePosMap.has(demon.loopholeNodeId)) {
+        const pos = nodePosMap.get(demon.loopholeNodeId);
+        hasDemonLoopholeMarker = true;
+        demonLayer.appendChild(
+          svgEl('circle', {
+            cx: fmtNum(pos.x),
+            cy: fmtNum(pos.y),
+            r: demon.loopholeNodeId === demon.banishNodeId ? '20' : '12',
+            fill: 'none',
+            stroke: demon.loopholeState === 'held' ? '#a855f7' : '#6b7280',
+            'stroke-width': '1.5',
+            'stroke-dasharray': '2 3',
+            class: demon.loopholeState === 'held' ? 'ub-pulse' : undefined,
+            'data-role': 'demon-loophole-marker',
+            'data-overlay': 'demon-loophole',
+            'data-node-id': demon.loopholeNodeId,
+            'data-loophole-state': demon.loopholeState,
+            'data-holder-id': demon.loopholeHolderId || '',
+          }),
+        );
+      }
+    }
+
+    // Jotunn Troll H9-03: 5 circuits (powered count) at corner-a, ward at spine, bridge crossing at tribute-door.
+    if (troll) {
+      if (troll.circuitNodeId && nodePosMap.has(troll.circuitNodeId)) {
+        const pos = nodePosMap.get(troll.circuitNodeId);
+        hasTrollCircuitMarker = true;
+        trollLayer.appendChild(
+          svgEl('circle', {
+            cx: fmtNum(pos.x),
+            cy: fmtNum(pos.y),
+            r: '12.5',
+            fill: 'rgba(21,128,61,0.12)',
+            stroke: trollStroke(troll.circuitState),
+            'stroke-width': '2',
+            'stroke-dasharray': troll.circuitState === 'locked' ? '4 2' : undefined,
+            class: troll.circuitState === 'held' ? 'ub-pulse' : undefined,
+            'data-role': 'troll-circuit-marker',
+            'data-overlay': 'troll-circuit',
+            'data-node-id': troll.circuitNodeId,
+            'data-circuit-state': troll.circuitState,
+            'data-circuits-powered': String(troll.circuitsPowered),
+            'data-circuits-required': String(troll.circuitsRequired),
+          }),
+        );
+        for (let i = 0; i < troll.circuitsRequired; i += 1) {
+          const angle = (2 * Math.PI * i) / troll.circuitsRequired - Math.PI / 2;
+          const powered = i < troll.circuitsPowered;
+          trollLayer.appendChild(
+            svgEl('circle', {
+              cx: fmtNum(clampFinite(pos.x + Math.cos(angle) * 19, 4, MAP_WIDTH - 4, pos.x)),
+              cy: fmtNum(clampFinite(pos.y + Math.sin(angle) * 19, 4, MAP_HEIGHT - 4, pos.y)),
+              r: '2.8',
+              fill: powered ? '#facc15' : '#1f2937',
+              stroke: powered ? '#fef9c3' : '#6b7280',
+              'stroke-width': '1',
+              'data-role': 'troll-circuit-pip',
+              'data-circuit-index': String(i + 1),
+              'data-powered': powered ? 'true' : 'false',
+            }),
+          );
+        }
+      }
+      if (troll.wardNodeId && nodePosMap.has(troll.wardNodeId)) {
+        const pos = nodePosMap.get(troll.wardNodeId);
+        hasTrollWardMarker = true;
+        trollLayer.appendChild(
+          svgEl('circle', {
+            cx: fmtNum(pos.x),
+            cy: fmtNum(pos.y),
+            r: '12',
+            fill: 'rgba(21,128,61,0.10)',
+            stroke: trollStroke(troll.wardState),
+            'stroke-width': '2',
+            'stroke-dasharray': troll.wardState === 'idle' ? '4 2' : undefined,
+            class: troll.wardState === 'held' || troll.wardState === 'needed' ? 'ub-pulse' : undefined,
+            'data-role': 'troll-ward-marker',
+            'data-overlay': 'troll-ward',
+            'data-node-id': troll.wardNodeId,
+            'data-ward-state': troll.wardState,
+            'data-holder-id': troll.wardHolderId || '',
+          }),
+        );
+      }
+      if (troll.bridgeNodeId && nodePosMap.has(troll.bridgeNodeId)) {
+        const pos = nodePosMap.get(troll.bridgeNodeId);
+        hasTrollCrossingMarker = true;
+        trollLayer.appendChild(
+          svgEl('circle', {
+            cx: fmtNum(pos.x),
+            cy: fmtNum(pos.y),
+            r: troll.bridgeNodeId === troll.wardNodeId ? '16' : '12.5',
+            fill: 'rgba(21,128,61,0.10)',
+            stroke: trollStroke(troll.crossingState),
+            'stroke-width': '2',
+            'stroke-dasharray': troll.crossingState === 'locked' ? '4 2' : undefined,
+            class: troll.crossingState === 'held' || troll.crossingState === 'ready' ? 'ub-pulse' : undefined,
+            'data-role': 'troll-crossing-marker',
+            'data-overlay': 'troll-crossing',
+            'data-node-id': troll.bridgeNodeId,
+            'data-crossing-state': troll.crossingState,
+            'data-holder-id': troll.crossingHolderId || '',
+          }),
+        );
+      }
+    }
+
     // Universal Game-Type SVG Floor Overlays (lava, gas, trap, relic)
     if (gt) {
       for (const nodeId of gt.lavaNodes) {
@@ -1971,7 +2411,11 @@ export function mountUnifiedPanel(
     if (minotaur) {
       const mPos = nodePosMap.get(minotaur.nodeId);
       const mState = typeof minotaur.state === 'string' ? minotaur.state : '';
-      const bossKind = isCerberus
+      const bossKind = isDemon
+        ? 'demon'
+        : isTroll
+        ? 'troll'
+        : isCerberus
         ? 'cerberus'
         : isFairy
           ? 'fairy'
@@ -1990,7 +2434,11 @@ export function mountUnifiedPanel(
                       : isDracula
                         ? 'dracula'
                         : 'minotaur';
-      const bossGlyph = isCerberus
+      const bossGlyph = isDemon
+        ? 'L'
+        : isTroll
+        ? 'J'
+        : isCerberus
         ? 'H'
         : isFairy
           ? 'F'
@@ -2009,7 +2457,11 @@ export function mountUnifiedPanel(
                       : isDracula
                         ? 'D'
                         : 'M';
-      const bossName = isCerberus
+      const bossName = isDemon
+        ? 'DEMON LORD'
+        : isTroll
+        ? 'TROLL'
+        : isCerberus
         ? 'CERBERUS'
         : isFairy
           ? 'FAIRY QUEEN'
@@ -2028,7 +2480,11 @@ export function mountUnifiedPanel(
                       : isDracula
                         ? 'DRACULA'
                         : 'MINOTAUR';
-      const bossFill = isCerberus
+      const bossFill = isDemon
+        ? '#be123c'
+        : isTroll
+        ? '#15803d'
+        : isCerberus
         ? '#ea580c'
         : isFairy
           ? '#a21caf'
@@ -2047,7 +2503,11 @@ export function mountUnifiedPanel(
                       : isDracula
                         ? '#991b1b'
                         : '#dc2626';
-      const bossStroke = isCerberus
+      const bossStroke = isDemon
+        ? '#fecdd3'
+        : isTroll
+        ? '#bbf7d0'
+        : isCerberus
         ? '#fed7aa'
         : isFairy
           ? '#f5d0fe'
@@ -2066,7 +2526,11 @@ export function mountUnifiedPanel(
                       : isDracula
                         ? '#f5d0fe'
                         : '#fecaca';
-      const bossLabelFill = isCerberus
+      const bossLabelFill = isDemon
+        ? '#fda4af'
+        : isTroll
+        ? '#86efac'
+        : isCerberus
         ? '#fdba74'
         : isFairy
           ? '#f0abfc'
@@ -2195,6 +2659,37 @@ export function mountUnifiedPanel(
           );
         }
 
+        if (demon && demon.reaperMarkedId && p.id === demon.reaperMarkedId) {
+          playerLayer.appendChild(
+            svgEl('circle', {
+              cx: fmtNum(px),
+              cy: fmtNum(py),
+              r: '11',
+              fill: 'none',
+              stroke: '#a855f7',
+              'stroke-width': '2',
+              class: 'ub-pulse',
+              'data-role': 'player-reaper-mark',
+              'data-player-id': String(p.id || ''),
+              'data-mark-tags': String(demon.reaperTags),
+            }),
+          );
+        }
+        if (troll && p.id && troll.stoneIds.includes(p.id)) {
+          playerLayer.appendChild(
+            svgEl('circle', {
+              cx: fmtNum(px),
+              cy: fmtNum(py),
+              r: '9.5',
+              fill: 'rgba(163,163,163,0.45)',
+              stroke: '#a3a3a3',
+              'stroke-width': '2',
+              'data-role': 'player-stone-ring',
+              'data-player-id': String(p.id || ''),
+            }),
+          );
+        }
+
         playerLayer.appendChild(
           svgEl('circle', {
             cx: fmtNum(px),
@@ -2271,6 +2766,8 @@ export function mountUnifiedPanel(
     if (hasWerewolfRestraintMarker) kids.push(werewolfLayer);
     if (hasCerberusGateMarker || hasCerberusMirrorMarker) kids.push(cerberusLayer);
     if (hasFairyWardMarker || hasFairyBanishMarker) kids.push(fairyLayer);
+    if (hasDemonCircleMarker || hasDemonBanishMarker || hasDemonLoopholeMarker) kids.push(demonLayer);
+    if (hasTrollCircuitMarker || hasTrollWardMarker || hasTrollCrossingMarker) kids.push(trollLayer);
     if (hasGameTypeOverlays) kids.push(gameTypeLayer);
     kids.push(landmarkLayer, attackLayer, creatureLayer, minotaurLayer, playerLayer);
     mapSvg.replaceChildren(...kids);
@@ -2283,7 +2780,11 @@ export function mountUnifiedPanel(
       'Players: ' + placedPlayers + '/' + players.length,
     ];
     if (minotaur) {
-      const bossLabel = isCerberus
+      const bossLabel = isDemon
+        ? 'Demon Lord (L): '
+        : isTroll
+        ? 'Troll (J): '
+        : isCerberus
         ? 'Cerberus (H): '
         : isFairy
           ? 'Fairy Queen (F): '
@@ -2305,7 +2806,11 @@ export function mountUnifiedPanel(
       statsParts.push(bossLabel + minotaur.nodeId + (minotaur.state ? ' [' + minotaur.state + ']' : ''));
     }
     if (allCreatures.length > 0) {
-      const creaturesLabel = isCerberus
+      const creaturesLabel = isDemon
+        ? 'Imps & Hounds: '
+        : isTroll
+        ? 'Gnomes: '
+        : isCerberus
         ? 'Hellhounds: '
         : isFairy
           ? 'Fae: '
@@ -2397,6 +2902,20 @@ export function mountUnifiedPanel(
         'Fairy Ward (@' + fairy.wardNodeId + ') / Banish (@' + fairy.banishNodeId + '): ' + banishText,
       );
       statsParts.push('Eligible Voters: ' + fairy.eligibleVoterCount);
+    }
+    if (demon) {
+      statsParts.push(
+        'Demon Circle (@' + demon.circleNodeId + '): ' + demon.circleState.toUpperCase() +
+          ' · Banish (@' + demon.banishNodeId + '): ' + demon.banishState.toUpperCase() +
+          ' ' + fmtNum(demon.banishProgressMs / 1000) + 's/' + fmtNum(demon.banishDurationMs / 1000) + 's',
+      );
+      statsParts.push('Noise Pings: ' + demon.noisePings + '/' + demon.noisePingsToDash);
+      if (demon.soloHard) statsParts.push('solo: hard');
+    }
+    if (troll) {
+      statsParts.push('Troll Circuits: ' + troll.circuitsPowered + '/' + troll.circuitsRequired + ' powered');
+      statsParts.push('Riddle: ' + troll.solvedParts.length + '/' + troll.totalParts + ' solved');
+      statsParts.push('Stone: ' + troll.stoneIds.length);
     }
     if (activeChargeCount > 0) {
       statsParts.push('Charge lanes: ' + activeChargeCount);
@@ -2525,6 +3044,14 @@ export function mountUnifiedPanel(
         ),
       );
     }
+    if (hasDemonCircleMarker && demon) keyRow.appendChild(legendKey('Demon Circle', demonStroke(demon.circleState)));
+    if (hasDemonBanishMarker && demon) keyRow.appendChild(legendKey('Demon Banish', demonStroke(demon.banishState)));
+    if (hasDemonLoopholeMarker && demon) {
+      keyRow.appendChild(legendKey('Loophole', demon.loopholeState === 'held' ? '#a855f7' : '#6b7280'));
+    }
+    if (hasTrollCircuitMarker && troll) keyRow.appendChild(legendKey('Troll Circuits', trollStroke(troll.circuitState)));
+    if (hasTrollWardMarker && troll) keyRow.appendChild(legendKey('Troll Ward', trollStroke(troll.wardState)));
+    if (hasTrollCrossingMarker && troll) keyRow.appendChild(legendKey('Bridge Toll', trollStroke(troll.crossingState)));
     if (hasGtLava) keyRow.appendChild(legendKey('Lava', '#f97316'));
     if (hasGtGas) keyRow.appendChild(legendKey('Gas', '#84cc16'));
     if (hasGtTrap) keyRow.appendChild(legendKey('Trap', '#f59e0b'));
@@ -2532,7 +3059,11 @@ export function mountUnifiedPanel(
     if (minotaur) {
       keyRow.appendChild(
         legendKey(
-          isCerberus
+          isDemon
+            ? 'Demon Lord (L)'
+            : isTroll
+            ? 'Troll (J)'
+            : isCerberus
             ? 'Cerberus (H)'
             : isFairy
               ? 'Fairy Queen (F)'
@@ -2551,7 +3082,11 @@ export function mountUnifiedPanel(
                           : isDracula
                             ? 'Dracula'
                             : 'Minotaur',
-          isCerberus
+          isDemon
+            ? '#be123c'
+            : isTroll
+            ? '#15803d'
+            : isCerberus
             ? '#ea580c'
             : isFairy
               ? '#a21caf'
@@ -2576,7 +3111,11 @@ export function mountUnifiedPanel(
     if (aliveCreatures.length > 0) {
       keyRow.appendChild(
         legendKey(
-          isCerberus
+          isDemon
+            ? 'Imps & Hounds'
+            : isTroll
+            ? 'Gnomes'
+            : isCerberus
             ? 'Hellhounds'
             : isFairy
               ? 'Fae'
@@ -2671,6 +3210,8 @@ export function mountUnifiedPanel(
     const isWerewolf = isWerewolfStatus(s);
     const isCerberus = isCerberusStatus(s);
     const isFairy = isFairyStatus(s);
+    const isDemon = isDemonStatus(s);
+    const isTroll = isTrollStatus(s);
     const isTalos = isTalosStatus(s);
     const wards = isDracula ? normalizeWards(s.wards) : null;
     const mirror = isDracula ? describeMirror(s.mirror) : null;
@@ -2682,6 +3223,8 @@ export function mountUnifiedPanel(
     const werewolf = isWerewolf ? describeWerewolf(s.werewolf) || describeWerewolf({}) : null;
     const cerberus = isCerberus ? describeCerberus(s.cerberus) || describeCerberus({}) : null;
     const fairy = isFairy ? describeFairy(s.fairy) || describeFairy({}) : null;
+    const demon = isDemon ? describeDemon(s.demon, s.holds) || describeDemon({}) : null;
+    const troll = isTroll ? describeTroll(s.troll) || describeTroll({}) : null;
     const gt = describeGameType(s);
     const thaws = Array.isArray(s.thaws) ? s.thaws.filter((t) => t && typeof t === 'object') : [];
     const tributesText =
@@ -2742,6 +3285,8 @@ export function mountUnifiedPanel(
         !isWerewolf &&
         !isCerberus &&
         !isFairy &&
+        !isDemon &&
+        !isTroll &&
         s.tributes !== null)
     ) {
       summaryNodes.push(el('div', 'Tributes: ' + tributesText));
@@ -3085,6 +3630,126 @@ export function mountUnifiedPanel(
       fairyEl.appendChild(holdsBadge);
       summaryNodes.push(fairyEl);
     }
+    if (isDemon) {
+      const demonStateText = demon.suppressed ? 'SUPPRESSED (' + fmtSeconds(demon.suppressedRemainingMs) + 's)' : 'ACTIVE';
+      const demonParts = [
+        'Demon Lord HP: ' + fmtNum(demon.hp) + '/' + fmtNum(demon.maxHp),
+        'State: ' + demonStateText,
+        'Caller: ' + (demon.callerId || '—'),
+      ];
+      if (demon.outcome) demonParts.push('[' + demon.outcome + ']');
+      const demonEl = el('div', demonParts.join(' · ') + ' ');
+      demonEl.setAttribute('data-role', 'demon-telemetry');
+      // Solo hard notice: only the notice itself.
+      if (demon.soloHard) {
+        const soloBadge = badge('solo: hard', 'warn');
+        soloBadge.setAttribute('data-role', 'demon-solo-badge');
+        demonEl.appendChild(soloBadge);
+      }
+      const pingBadge = badge(
+        'Noise Pings: ' + demon.noisePings + '/' + demon.noisePingsToDash + (demon.dashArmed ? ' DASH ARMED' : ''),
+        demon.dashArmed ? 'bad' : demon.noisePings > 0 ? 'warn' : 'meta',
+      );
+      pingBadge.setAttribute('data-role', 'demon-noise-badge');
+      pingBadge.setAttribute('data-noise-pings', String(demon.noisePings));
+      demonEl.appendChild(pingBadge);
+      const demonNameBadge = badge(
+        demon.trueNameSpoken ? 'TRUE NAME SPOKEN' : 'AWAITING TRUE NAME',
+        demon.trueNameSpoken ? 'ok' : 'meta',
+      );
+      demonNameBadge.setAttribute('data-role', 'demon-truename-badge');
+      demonEl.appendChild(demonNameBadge);
+      const circleBadge = badge(
+        'Circle (@' + demon.circleNodeId + '): ' + demon.circleState.toUpperCase(),
+        demon.circleState === 'formed' || demon.circleState === 'banished' ? 'ok' : demon.circleState === 'failed' ? 'bad' : 'meta',
+      );
+      circleBadge.setAttribute('data-role', 'demon-circle-badge');
+      circleBadge.setAttribute('data-circle-state', demon.circleState);
+      demonEl.appendChild(circleBadge);
+      const banishBadge = badge(
+        'Banish (@' + demon.banishNodeId + '): ' + demon.banishState.toUpperCase() + ' ' +
+          fmtNum(demon.banishProgressMs / 1000) + 's/' + fmtNum(demon.banishDurationMs / 1000) + 's',
+        demon.banishState === 'banished' ? 'ok' : demon.banishState === 'failed' ? 'bad' : demon.banishState === 'held' ? 'warn' : 'meta',
+      );
+      banishBadge.setAttribute('data-role', 'demon-banish-badge');
+      banishBadge.setAttribute('data-banish-state', demon.banishState);
+      demonEl.appendChild(banishBadge);
+      const loopholeBadge = badge(
+        demon.loopholeState === 'held'
+          ? 'Loophole: HELD by ' + (demon.loopholeHolderId || '?') + ' (' + fmtSeconds(demon.loopholeRemainingMs) + 's)'
+          : 'Loophole (@' + demon.loopholeNodeId + '): ' + demon.loopholeState.toUpperCase(),
+        demon.loopholeState === 'held' ? 'warn' : 'meta',
+      );
+      loopholeBadge.setAttribute('data-role', 'demon-loophole-badge');
+      loopholeBadge.setAttribute('data-loophole-state', demon.loopholeState);
+      demonEl.appendChild(loopholeBadge);
+      if (demon.reaperMarkedId) {
+        const reaperBadge = badge(
+          'REAPER MARK: ' + demon.reaperMarkedId + ' (' + demon.reaperTags + '/' + demon.reaperMaxTags + ')',
+          demon.reaperTags >= demon.reaperMaxTags ? 'bad' : 'warn',
+        );
+        reaperBadge.setAttribute('data-role', 'demon-reaper-badge');
+        reaperBadge.setAttribute('data-marked-id', demon.reaperMarkedId);
+        demonEl.appendChild(reaperBadge);
+      }
+      summaryNodes.push(demonEl);
+    }
+    if (isTroll) {
+      const trollStateText = troll.suppressed ? 'SUPPRESSED (' + fmtSeconds(troll.suppressedRemainingMs) + 's)' : 'ACTIVE';
+      const trollParts = ['Troll HP: ' + fmtNum(troll.hp) + '/' + fmtNum(troll.maxHp), 'State: ' + trollStateText];
+      if (troll.soloMode) trollParts.push('Solo Mode');
+      if (troll.outcome) trollParts.push('[' + troll.outcome + ']');
+      const trollEl = el('div', trollParts.join(' · ') + ' ');
+      trollEl.setAttribute('data-role', 'troll-telemetry');
+      const circuitBadge = badge(
+        'Circuits: ' + troll.circuitsPowered + '/' + troll.circuitsRequired + ' powered',
+        troll.circuitsPowered >= troll.circuitsRequired ? 'ok' : troll.circuitState === 'held' ? 'warn' : 'meta',
+      );
+      circuitBadge.setAttribute('data-role', 'troll-circuits-badge');
+      circuitBadge.setAttribute('data-circuits-powered', String(troll.circuitsPowered));
+      trollEl.appendChild(circuitBadge);
+      const riddleBadge = badge(
+        'Riddle: ' + troll.solvedParts.length + '/' + troll.totalParts + ' solved',
+        troll.riddleComplete ? 'ok' : troll.solvedParts.length > 0 ? 'warn' : 'meta',
+      );
+      riddleBadge.setAttribute('data-role', 'troll-riddle-badge');
+      riddleBadge.setAttribute('data-solved-parts', String(troll.solvedParts.length));
+      trollEl.appendChild(riddleBadge);
+      // Solved parts only, in order; unanswered parts are never shown.
+      for (const sp of troll.solvedParts) {
+        const partBadge = badge(
+          'Part ' + sp.part + ' solved' + (sp.solvedBy ? ' by ' + sp.solvedBy : '') + (sp.prompt ? ': ' + sp.prompt : ''),
+          'ok',
+        );
+        partBadge.setAttribute('data-role', 'troll-riddle-part');
+        partBadge.setAttribute('data-part', String(sp.part));
+        trollEl.appendChild(partBadge);
+      }
+      const stoneBadge = badge(
+        'Stone: ' + troll.stoneIds.length + (troll.stoneIds.length > 0 ? ' (' + troll.stoneIds.join(', ') + ')' : ''),
+        troll.stoneIds.length > 0 ? 'bad' : 'meta',
+      );
+      stoneBadge.setAttribute('data-role', 'troll-stone-badge');
+      stoneBadge.setAttribute('data-stone-count', String(troll.stoneIds.length));
+      trollEl.appendChild(stoneBadge);
+      const wardBadge = badge(
+        'Ward (@' + troll.wardNodeId + '): ' + troll.wardState.toUpperCase() + (troll.wardHolderId ? ' ' + troll.wardHolderId : '') +
+          (troll.wardRequired ? '' : ' (waived)'),
+        troll.wardState === 'held' || troll.wardState === 'paid' ? 'ok' : troll.wardState === 'needed' ? 'warn' : 'meta',
+      );
+      wardBadge.setAttribute('data-role', 'troll-ward-badge');
+      wardBadge.setAttribute('data-ward-state', troll.wardState);
+      trollEl.appendChild(wardBadge);
+      const crossBadge = badge(
+        'Crossing (@' + troll.bridgeNodeId + '): ' + troll.crossingState.toUpperCase() + ' ' +
+          fmtNum(troll.crossingMs / 1000) + 's/' + fmtNum(troll.bridgeDurationMs / 1000) + 's',
+        troll.crossingState === 'paid' ? 'ok' : troll.crossingState === 'failed' ? 'bad' : troll.crossingState === 'held' ? 'warn' : 'meta',
+      );
+      crossBadge.setAttribute('data-role', 'troll-crossing-badge');
+      crossBadge.setAttribute('data-crossing-state', troll.crossingState);
+      trollEl.appendChild(crossBadge);
+      summaryNodes.push(trollEl);
+    }
     summaryNodes.push(
       el('div', 'Players: ' + counts[0] + ' active / ' + counts[1] + ' disconnected (' + s.connectedClients + ' sockets)'),
       el('div', 'stopGeneration: ' + s.stopGeneration),
@@ -3134,6 +3799,16 @@ export function mountUnifiedPanel(
           const wb = badge('[WEBBED]', 'warn');
           wb.setAttribute('data-role', 'webbed-badge');
           d.appendChild(wb);
+        }
+        if (demon && pid && demon.reaperMarkedId === pid) {
+          const rb = badge('[REAPER MARK]', 'bad');
+          rb.setAttribute('data-role', 'reaper-mark-badge');
+          d.appendChild(rb);
+        }
+        if (troll && pid && troll.stoneIds.includes(pid)) {
+          const sb = badge('[STONE]', 'bad');
+          sb.setAttribute('data-role', 'stone-badge');
+          d.appendChild(sb);
         }
         if (gt && pid) {
           if (gt.concealedIds.has(pid)) {

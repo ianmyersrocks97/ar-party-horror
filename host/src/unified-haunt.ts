@@ -52,7 +52,9 @@ export type HauntType =
   | 'clown'
   | 'werewolf'
   | 'cerberus'
-  | 'fairy';
+  | 'fairy'
+  | 'demon'
+  | 'troll';
 
 const AVAILABLE_HAUNTS: readonly HauntType[] = [
   'minotaur',
@@ -65,6 +67,8 @@ const AVAILABLE_HAUNTS: readonly HauntType[] = [
   'werewolf',
   'cerberus',
   'fairy',
+  'demon',
+  'troll',
 ] as const;
 
 function defaultScenarioId(type: HauntType): string {
@@ -77,6 +81,8 @@ function defaultScenarioId(type: HauntType): string {
   if (type === 'werewolf') return 'H6-03.werewolf-restraint';
   if (type === 'cerberus') return 'H5-03.cerberus-gate';
   if (type === 'fairy') return 'H9-02.fairy-vote';
+  if (type === 'demon') return 'H5-01.demon-banish';
+  if (type === 'troll') return 'H9-03.troll-toll';
   return 'minotaur';
 }
 
@@ -199,6 +205,28 @@ const HauntSchema = z.discriminatedUnion('type', [
   z.object({ type: lit('beginFairyWard'), commandId, stopGeneration: stopGenerationSchema }).strict(),
   z.object({ type: lit('beginFairyBanish'), commandId, stopGeneration: stopGenerationSchema }).strict(),
   z.object({ type: lit('finishFairyBanish'), commandId, stopGeneration: stopGenerationSchema, channelId: commandId.optional() }).strict(),
+  // Demon Lord (H5-01.demon-banish). speakTrueName is shared with Cerberus/Fairy above.
+  // signBargain/refuseBargain answer the PRIVATE whisper: only the whispered player's own `you.bargain` carries it.
+  z.object({ type: lit('signBargain'), commandId, stopGeneration: stopGenerationSchema, offerId: z.string().min(1).max(32) }).strict(),
+  z.object({ type: lit('refuseBargain'), commandId, stopGeneration: stopGenerationSchema, offerId: z.string().min(1).max(32) }).strict(),
+  z.object({ type: lit('beginCircle'), commandId, stopGeneration: stopGenerationSchema }).strict(),
+  z.object({ type: lit('beginBanish'), commandId, stopGeneration: stopGenerationSchema }).strict(),
+  z.object({ type: lit('finishBanish'), commandId, stopGeneration: stopGenerationSchema, channelId: commandId.optional() }).strict(),
+  z.object({ type: lit('beginLoophole'), commandId, stopGeneration: stopGenerationSchema, itemId: z.string().min(1).max(64).optional() }).strict(),
+  z.object({ type: lit('finishLoophole'), commandId, stopGeneration: stopGenerationSchema, channelId: commandId.optional() }).strict(),
+  // No palm pose signal exists in PoseUpdateSchema (position/rotation only), so RIGHT PALM UP is a normal command from the phone.
+  z.object({ type: lit('raiseShield'), commandId, stopGeneration: stopGenerationSchema }).strict(),
+  z.object({ type: lit('hitDemon'), commandId, stopGeneration: stopGenerationSchema, amount: z.number().int().min(1).max(200).optional() }).strict(),
+  // Jotunn Troll (H9-03.troll-toll)
+  z.object({ type: lit('answerRiddle'), commandId, stopGeneration: stopGenerationSchema, part: z.number().int().min(1).max(3), choice: z.number().int().min(0) }).strict(),
+  z.object({ type: lit('blessStone'), commandId, stopGeneration: stopGenerationSchema, targetId: z.string().min(1).max(64), itemId: z.string().min(1).max(64).optional() }).strict(),
+  z.object({ type: lit('finishBlessStone'), commandId, stopGeneration: stopGenerationSchema, channelId: commandId.optional() }).strict(),
+  z.object({ type: lit('beginTrollCircuit'), commandId, stopGeneration: stopGenerationSchema }).strict(),
+  z.object({ type: lit('finishTrollCircuit'), commandId, stopGeneration: stopGenerationSchema, channelId: commandId.optional() }).strict(),
+  z.object({ type: lit('beginTrollCrossing'), commandId, stopGeneration: stopGenerationSchema }).strict(),
+  z.object({ type: lit('finishTrollCrossing'), commandId, stopGeneration: stopGenerationSchema, channelId: commandId.optional() }).strict(),
+  z.object({ type: lit('beginTrollWard'), commandId, stopGeneration: stopGenerationSchema }).strict(),
+  z.object({ type: lit('hitTroll'), commandId, stopGeneration: stopGenerationSchema, amount: z.number().int().min(1).max(200).optional() }).strict(),
   // Game-type Mafia emergency meeting vote
   z.object({ type: lit('castGameVote'), commandId, stopGeneration: stopGenerationSchema, targetId: z.string().min(1).max(64) }).strict(),
 ]);
@@ -290,6 +318,22 @@ const SAFE_LOG_SUMMARY_KEYS = [
   'eligibleVoterCount',
   'dualWardBanishMs',
 ] as const;
+
+// Public-status redaction for the Jotunn Troll riddle: only SOLVED parts keep their prompt/answer; OPEN/LOCKED parts are
+// {part,status} so /api/unified/status never lists an unanswered prompt or option set. Players still get the full OPEN part in
+// their own snapshot frames.
+function redactTrollStatus(status: any): any {
+  if (!status || typeof status !== 'object') return status;
+  const riddle = status.riddle;
+  if (!riddle || !Array.isArray(riddle.parts)) return status;
+  return {
+    ...status,
+    riddle: {
+      ...riddle,
+      parts: riddle.parts.map((p: any) => (p?.status === 'SOLVED' ? p : { part: p?.part, status: p?.status })),
+    },
+  };
+}
 
 const JoinSchema = z.object({
   type: lit('join'),
@@ -410,6 +454,8 @@ export function registerUnifiedHaunt(
   const { createWerewolfHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'werewolf-haunt.js'));
   const { createCerberusHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'cerberus-haunt.js'));
   const { createFairyHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'fairy-haunt.js'));
+  const { createDemonHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'demon-haunt.js'));
+  const { createTrollHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'troll-haunt.js'));
   const {
     GAME_TYPES,
     DEFAULT_HAUNT_GAME_TYPE,
@@ -480,13 +526,14 @@ export function registerUnifiedHaunt(
     if (type === 'cerberus') {
       return createCerberusHaunt(baseOpts);
     }
-    if (type === 'fairy') {
-      return createFairyHaunt({
-        ...baseOpts,
-        matchNonce: Number.isInteger(options.matchNonce)
-          ? (options.matchNonce as number)
-          : crypto.randomInt(1, 0x7fffffff),
-      });
+    if (type === 'fairy' || type === 'demon' || type === 'troll') {
+      // CSPRNG matchNonce: seeds the changeling pick (fairy), the whisper recipient (demon) and the riddle set + option order (troll).
+      const matchNonce = Number.isInteger(options.matchNonce)
+        ? (options.matchNonce as number)
+        : crypto.randomInt(1, 0x7fffffff);
+      if (type === 'fairy') return createFairyHaunt({ ...baseOpts, matchNonce });
+      if (type === 'demon') return createDemonHaunt({ ...baseOpts, matchNonce });
+      return createTrollHaunt({ ...baseOpts, matchNonce });
     }
     return createHaunt({
       ...baseOpts,
@@ -606,8 +653,9 @@ export function registerUnifiedHaunt(
     socket.emit('frame', JSON.stringify(payload));
   }
 
-  function sendError(socket: Socket, code: string, message: string): void {
-    emitFrame(socket, { type: 'error', code, message });
+  function sendError(socket: Socket, code: string, message: string, commandId?: string): void {
+    // Echo commandId on command errors so a client can tell which of its in-flight commands failed.
+    emitFrame(socket, commandId ? { type: 'error', code, message, commandId } : { type: 'error', code, message });
   }
 
   function syncOverlayPlayers(t: number = now()): void {
@@ -786,20 +834,29 @@ export function registerUnifiedHaunt(
   }
 
   function pruneExpiredSessions(t: number = now()): void {
-    let expiredAny = false;
+    // Collect every seat due now and expire them together: an engine with expireSeats() promotes and
+    // judges once against the final roster, so the outcome never depends on which seat expired first.
+    const due: string[] = [];
     for (const [playerId, session] of Array.from(sessions.entries())) {
       if (!session.socket && t - session.goneAt > rejoinTtlMs) {
         sessions.delete(playerId);
-        const res = haunt.expireSeat(playerId, t);
-        if (res.expired) expiredAny = true;
-        if (res.promotedHost) {
-          io.emit('unifiedHostChanged', {
-            previousHost: playerId,
-            hostId: res.promotedHost,
-            hostResumed: res.hostResumed,
-            timestamp: t,
-          });
-        }
+        due.push(playerId);
+      }
+    }
+    if (!due.length) return;
+    const results: any[] = typeof (haunt as any).expireSeats === 'function'
+      ? [(haunt as any).expireSeats(due, t)]
+      : due.map((playerId) => ({ previousHost: playerId, ...haunt.expireSeat(playerId, t) }));
+    let expiredAny = false;
+    for (const res of results) {
+      if (res.expired) expiredAny = true;
+      if (res.promotedHost) {
+        io.emit('unifiedHostChanged', {
+          previousHost: res.previousHost,
+          hostId: res.promotedHost,
+          hostResumed: res.hostResumed,
+          timestamp: t,
+        });
       }
     }
     if (expiredAny) {
@@ -1018,6 +1075,20 @@ export function registerUnifiedHaunt(
     const werewolf = refSnap?.haunt?.werewolf ?? null;
     const cerberus = refSnap?.haunt?.cerberus ?? null;
     const fairy = refSnap?.haunt?.fairy ?? null;
+    // Demon status is the public view only (refSnap.haunt.demon); the whisper/bargain lives solely in each player's own `you.bargain`.
+    const demon = refSnap?.haunt?.demon ?? null;
+    // Troll status: unsolved riddle parts are reduced to {part,status} so the public telemetry never carries an unanswered prompt/option list.
+    const troll = refSnap?.haunt?.troll ? redactTrollStatus(refSnap.haunt.troll) : null;
+    // Public hold list for the console (kind/player/node/remaining only: never a channelId). Demon + Troll only.
+    const holds =
+      (hauntType === 'demon' || hauntType === 'troll') && Array.isArray(refSnap?.haunt?.holds)
+        ? refSnap.haunt.holds.map((h: any) => ({
+            kind: typeof h?.kind === 'string' ? h.kind : 'unknown',
+            playerId: typeof h?.playerId === 'string' ? h.playerId : null,
+            nodeId: typeof h?.nodeId === 'string' ? h.nodeId : null,
+            remainingMs: Number.isFinite(h?.remainingMs) ? Number(h.remainingMs) : 0,
+          }))
+        : null;
     const boss = refSnap?.haunt?.boss ?? null;
     const creature = refSnap?.creature
       ? {
@@ -1097,7 +1168,10 @@ export function registerUnifiedHaunt(
       werewolf,
       cerberus,
       fairy,
-      boss,
+      demon,
+      troll,
+      holds,
+      boss: hauntType === 'troll' && boss ? redactTrollStatus(boss) : boss,
       creature,
       creatures,
       attacks,
@@ -1133,7 +1207,7 @@ export function registerUnifiedHaunt(
       return;
     }
     if (rawHauntType !== undefined && !AVAILABLE_HAUNTS.includes(rawHauntType)) {
-      res.status(400).json({ error: 'hauntType must be minotaur, dracula, queen, talos, golem, drowned, clown, werewolf, cerberus, or fairy' });
+      res.status(400).json({ error: 'hauntType must be minotaur, dracula, queen, talos, golem, drowned, clown, werewolf, cerberus, fairy, demon, or troll' });
       return;
     }
     if (rawGameType !== undefined && (typeof rawGameType !== 'string' || !rawGameType.trim())) {
@@ -1540,7 +1614,11 @@ export function registerUnifiedHaunt(
       const hauntParse = HauntSchema.safeParse(parsed);
       const parsedCmd = hauntParse.success ? hauntParse : CommandSchema.safeParse(parsed);
       if (!parsedCmd.success) {
-        sendError(socket, 'BAD_COMMAND', 'command failed schema validation');
+        // Echo a well-formed envelope commandId even when the payload fails, so concurrent commands stay correlatable.
+        const envelopeId = typeof (parsed as any)?.commandId === 'string' && (parsed as any).commandId.length >= 1 && (parsed as any).commandId.length <= 128
+          ? (parsed as any).commandId
+          : undefined;
+        sendError(socket, 'BAD_COMMAND', 'command failed schema validation', envelopeId);
         return;
       }
 
@@ -1550,27 +1628,27 @@ export function registerUnifiedHaunt(
 
       if (parsedCmd.data.type === 'castGameVote') {
         if (parsedCmd.data.stopGeneration !== prevGen) {
-          sendError(socket, 'STALE_GENERATION', `stale stopGeneration; current is ${prevGen}`);
+          sendError(socket, 'STALE_GENERATION', `stale stopGeneration; current is ${prevGen}`, parsedCmd.data.commandId);
           return;
         }
         if (haunt.isHostPaused()) {
-          sendError(socket, 'HOST_PAUSED', 'match is paused while host is disconnected');
+          sendError(socket, 'HOST_PAUSED', 'match is paused while host is disconnected', parsedCmd.data.commandId);
           return;
         }
         if (wasStopped) {
-          sendError(socket, 'STOPPED', 'match is stopped');
+          sendError(socket, 'STOPPED', 'match is stopped', parsedCmd.data.commandId);
           return;
         }
         const playerSnap = haunt.getSnapshot(st.playerId);
         const trackingState = playerSnap?.you?.trackingState ?? st.lastPose?.trackingState ?? 'tracking';
         if (trackingState === 'lost') {
-          sendError(socket, 'TRACKING_LOST', 'cannot vote while tracking is lost');
+          sendError(socket, 'TRACKING_LOST', 'cannot vote while tracking is lost', parsedCmd.data.commandId);
           return;
         }
         syncOverlayPlayers(t);
         const voteRes = gameTypeOverlay.castVote(st.playerId, parsedCmd.data.targetId, t);
         if (!voteRes?.ok) {
-          sendError(socket, 'INVALID_VOTE', voteRes?.error ?? 'vote rejected');
+          sendError(socket, 'INVALID_VOTE', voteRes?.error ?? 'vote rejected', parsedCmd.data.commandId);
           return;
         }
         advanceOverlay(t);
@@ -1627,11 +1705,11 @@ export function registerUnifiedHaunt(
       try {
         result = haunt.dispatch(st.playerId, dispatchPayload, t);
       } catch (error: any) {
-        sendError(socket, 'INTERNAL', error?.message ?? 'server dispatch error');
+        sendError(socket, 'INTERNAL', error?.message ?? 'server dispatch error', parsedCmd.data.commandId);
         return;
       }
       if (!result.ok) {
-        sendError(socket, result.error.code, result.error.message);
+        sendError(socket, result.error.code, result.error.message, parsedCmd.data.commandId);
       } else if (result.replayed) {
         emitFrame(socket, { type: 'command-replayed', commandId: parsedCmd.data.commandId });
       } else {
@@ -1889,7 +1967,7 @@ export function registerUnifiedHaunt(
 
       let forwardedSpatialSidestep = false;
       if (
-        (hauntType === 'cerberus' || hauntType === 'fairy') &&
+        (hauntType === 'cerberus' || hauntType === 'fairy' || hauntType === 'demon' || hauntType === 'troll') &&
         isPlayPhase &&
         !haunt.isHostPaused() &&
         lateralImpulse >= 0.45

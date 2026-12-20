@@ -1217,7 +1217,7 @@ test('Wave 6 W6-A: multi-haunt (minotaur + dracula) LOBBY switcher, Dracula Sock
   const initStatus = await getStatus();
   assert.equal(srv.unified.getHauntType(), 'minotaur');
   assert.equal(initStatus.hauntType, 'minotaur');
-  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy']);
+  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll']);
   assert.equal(initStatus.scenarioId, 'minotaur');
   assert.deepEqual(initStatus.tributes, { delivered: 0, target: 10, remaining: 10 });
   assert.equal(initStatus.wards, null);
@@ -1296,7 +1296,7 @@ test('Wave 6 W6-A: multi-haunt (minotaur + dracula) LOBBY switcher, Dracula Sock
   const lobbyStatus = await getStatus();
   assert.equal(lobbyStatus.hauntType, 'dracula');
   assert.equal(lobbyStatus.scenarioId, 'H6-01.dracula');
-  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy']);
+  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll']);
   assert.equal(lobbyStatus.tributes, null);
   assert.deepEqual(lobbyStatus.wards, {
     requiredNodes: ['tribute-door', 'hall-fork'],
@@ -1480,7 +1480,7 @@ test('Wave 6 W6-A: multi-haunt (minotaur + dracula) LOBBY switcher, Dracula Sock
   const directStatus = await directStatusRes.json();
   assert.equal(directStatus.hauntType, 'dracula');
   assert.equal(directStatus.scenarioId, 'H6-01.dracula');
-  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy']);
+  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll']);
   assert.equal(directStatus.tributes, null);
 
   const directClient = new SocketIoTestClient(directPort, 'directHost');
@@ -1532,7 +1532,7 @@ test('Wave 7 W7-A: multi-haunt Queen (H3-01.the-queen) LOBBY switcher, Queen Soc
   // 1. Default Minotaur status lists all 4 haunts and null/empty Queen/Talos fields
   const initStatus = await getStatus();
   assert.equal(srv.unified.getHauntType(), 'minotaur');
-  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy']);
+  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll']);
   assert.equal(initStatus.seals, null);
   assert.deepEqual(initStatus.thaws, []);
   assert.equal(initStatus.boss, null);
@@ -1587,7 +1587,7 @@ test('Wave 7 W7-A: multi-haunt Queen (H3-01.the-queen) LOBBY switcher, Queen Soc
   const lobbyStatus = await getStatus();
   assert.equal(lobbyStatus.hauntType, 'queen');
   assert.equal(lobbyStatus.scenarioId, 'H3-01.the-queen');
-  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy']);
+  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll']);
   assert.equal(lobbyStatus.tributes, null);
   assert.equal(lobbyStatus.seals.vent.nodeId, 'mouth');
   assert.equal(lobbyStatus.seals.vent.sealed, false);
@@ -1858,7 +1858,7 @@ test('Wave 7 W7-A: multi-haunt Queen (H3-01.the-queen) LOBBY switcher, Queen Soc
   const directStatus = await directStatusRes.json();
   assert.equal(directStatus.hauntType, 'queen');
   assert.equal(directStatus.scenarioId, 'H3-01.the-queen');
-  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy']);
+  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll']);
   assert.equal(directStatus.tributes, null);
   assert.equal(directStatus.seals, null);
   assert.deepEqual(directStatus.thaws, []);
@@ -1914,7 +1914,7 @@ test('Wave 8 W8-A: multi-haunt Talos (H10-01.talos) LOBBY switcher, Talos Socket
   // 1. Default Minotaur status lists all 4 haunts, non-null tributes, null boss
   const initStatus = await getStatus();
   assert.equal(srv.unified.getHauntType(), 'minotaur');
-  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy']);
+  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll']);
   assert.deepEqual(initStatus.tributes, { delivered: 0, target: 10, remaining: 10 });
   assert.equal(initStatus.boss, null);
 
@@ -1968,7 +1968,7 @@ test('Wave 8 W8-A: multi-haunt Talos (H10-01.talos) LOBBY switcher, Talos Socket
   const lobbyStatus = await getStatus();
   assert.equal(lobbyStatus.hauntType, 'talos');
   assert.equal(lobbyStatus.scenarioId, 'H10-01.talos');
-  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy']);
+  assert.deepEqual(lobbyStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll']);
   assert.equal(lobbyStatus.tributes, null);
   assert.deepEqual(lobbyStatus.boss, {
     hp: 200,
@@ -2259,7 +2259,7 @@ test('Wave 8 W8-A: multi-haunt Talos (H10-01.talos) LOBBY switcher, Talos Socket
   const directStatus = await directStatusRes.json();
   assert.equal(directStatus.hauntType, 'talos');
   assert.equal(directStatus.scenarioId, 'H10-01.talos');
-  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy']);
+  assert.deepEqual(directStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll']);
   assert.equal(directStatus.tributes, null);
   assert.equal(directStatus.boss, null);
 
@@ -2314,7 +2314,7 @@ test('Wave 9 W9-C1: Golem (H8-01.golem-wipe) LOBBY switcher, strict Zod validati
 
   // 1. Initial status exposes all 6 haunts and all 11 locked game types
   const initStatus = await getStatus();
-  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy']);
+  assert.deepEqual(initStatus.availableHaunts, ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll']);
   assert.equal(initStatus.availableGameTypes.length, 11);
   assert.equal(initStatus.availableGameTypes[0].id, 'hide_and_seek');
   assert.equal(initStatus.availableGameTypes[10].id, 'red_light_green_light');
@@ -3072,7 +3072,7 @@ test('Wave 10 W10-B1: Humming Clown (H0-03.humming-clown) LOBBY switcher, strict
       body: JSON.stringify(body),
     });
 
-  // 1. Initial status exposes all 10 haunts
+  // 1. Initial status exposes all 12 haunts
   const initStatus = await getStatus();
   assert.deepEqual(initStatus.availableHaunts, [
     'minotaur',
@@ -3085,6 +3085,8 @@ test('Wave 10 W10-B1: Humming Clown (H0-03.humming-clown) LOBBY switcher, strict
     'werewolf',
     'cerberus',
     'fairy',
+    'demon',
+    'troll',
   ]);
   assert.equal(initStatus.clown, null);
   assert.equal(initStatus.werewolf, null);
@@ -3316,7 +3318,7 @@ test('Wave 10 W10-B1: Humming Clown (H0-03.humming-clown) LOBBY switcher, strict
   assert.equal(directStatus.scenarioId, 'H0-03.humming-clown');
   assert.equal(directStatus.gameType, 'tag');
   assert.equal(directStatus.tributes, null);
-  assert.equal(directStatus.availableHaunts.length, 10);
+  assert.equal(directStatus.availableHaunts.length, 12);
 });
 
 test('Wave 10 W10-B1: Werewolf (H6-03.werewolf-restraint) LOBBY switcher, strict Zod validation, silverStrike stun + calmBowl D72 + 2-player 4s dual-hold restraint, and direct werewolf server', async (t) => {
@@ -3549,7 +3551,7 @@ test('Wave 10 W10-B1: Werewolf (H6-03.werewolf-restraint) LOBBY switcher, strict
   assert.equal(directStatus.scenarioId, 'H6-03.werewolf-restraint');
   assert.equal(directStatus.gameType, 'sardines');
   assert.equal(directStatus.tributes, null);
-  assert.equal(directStatus.availableHaunts.length, 10);
+  assert.equal(directStatus.availableHaunts.length, 12);
 });
 
 test('Wave 11 W11-B1: Cerberus (H5-03.cerberus-gate) LOBBY switcher, strict Zod validation, 3 witnessed obols + full-party 2s Gate Pass, direct cerberus server, and True-Name Mirror Banish', async (t) => {
@@ -3577,7 +3579,7 @@ test('Wave 11 W11-B1: Cerberus (H5-03.cerberus-gate) LOBBY switcher, strict Zod 
       body: JSON.stringify(body),
     });
 
-  // 1. Initial status exposes all 10 haunts and null cerberus/fairy on Minotaur
+  // 1. Initial status exposes all 12 haunts and null cerberus/fairy on Minotaur
   const initStatus = await getStatus();
   assert.deepEqual(initStatus.availableHaunts, [
     'minotaur',
@@ -3590,6 +3592,8 @@ test('Wave 11 W11-B1: Cerberus (H5-03.cerberus-gate) LOBBY switcher, strict Zod 
     'werewolf',
     'cerberus',
     'fairy',
+    'demon',
+    'troll',
   ]);
   assert.equal(initStatus.cerberus, null);
   assert.equal(initStatus.fairy, null);
@@ -3801,7 +3805,7 @@ test('Wave 11 W11-B1: Cerberus (H5-03.cerberus-gate) LOBBY switcher, strict Zod 
   assert.equal(directStatus.scenarioId, 'H5-03.cerberus-gate');
   assert.equal(directStatus.gameType, 'zombie_lava');
   assert.equal(directStatus.tributes, null);
-  assert.equal(directStatus.availableHaunts.length, 10);
+  assert.equal(directStatus.availableHaunts.length, 12);
 
   const solo = new SocketIoTestClient(directPort, 'cerbSolo');
   await solo.connect();
@@ -4210,7 +4214,7 @@ test('Wave 11 W11-B1: Sidhe Fairy Queen (H9-02.fairy-vote) LOBBY switcher, stric
   assert.equal(directStatus.gameType, 'mafia');
   assert.equal(directStatus.tributes, null);
   assert.equal(directStatus.fairy, null);
-  assert.equal(directStatus.availableHaunts.length, 10);
+  assert.equal(directStatus.availableHaunts.length, 12);
 
   // Verify matchNonce is threaded into Fairy haunt so changeling is NOT predictably always p1
   const observedChangelings = new Set();
@@ -4225,4 +4229,735 @@ test('Wave 11 W11-B1: Sidhe Fairy Queen (H9-02.fairy-vote) LOBBY switcher, stric
     await s.close();
   }
   assert.ok(observedChangelings.size >= 2, `expected varied changelings across matchNonces, got ${Array.from(observedChangelings)}`);
+});
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Wave 12 (12 haunts): Demon Lord (H5-01.demon-banish) + Jotunn Troll (H9-03.troll-toll)
+// ---------------------------------------------------------------------------------------------------------------------
+const W12_HAUNTS = ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll'];
+
+// Engine checkpoints are server-private: tests may use them on the engine directly, the host must never expose them.
+const w12Checkpoint = (h) => (typeof h.getCheckpoint === 'function' ? h.getCheckpoint() : h.checkpoint());
+const w12Json = (x) => JSON.stringify(x);
+// waitFrame searches EVERY frame a client ever received, so a predicate that is also true of an old frame (hold === null,
+// stone === false, "attack gone") can pass without the command having done anything. Gate such waits on frames that
+// arrived after `mark`.
+const w12Mark = (c) => c.frames.length;
+const w12Fresh = (c, mark, pred) => (m) => c.frames.indexOf(m) >= mark && pred(m);
+
+async function w12Rig(t, hauntType, { matchNonce = 7, names = ['Host', 'Guest1', 'Guest2'] } = {}) {
+  const rig = { clock: 1500000, seq: 0 };
+  const srv = createUnifiedLanServer({ port: 0, tickMs: 50, seed: 1, matchNonce, now: () => rig.clock });
+  t.after(() => srv.close());
+  const { port } = await srv.whenReady;
+  rig.srv = srv;
+  rig.port = port;
+  rig.h = srv.unified.haunt;
+  rig.getStatus = async () => {
+    const res = await fetch(`http://127.0.0.1:${port}/api/unified/status`, {
+      headers: { Authorization: `Bearer ${srv.unified.adminToken}` },
+    });
+    assert.equal(res.status, 200);
+    return res.json();
+  };
+  rig.clients = names.map((n) => new SocketIoTestClient(port, `w12-${hauntType}-${n}`));
+  await Promise.all(rig.clients.map((c) => c.connect()));
+  rig.joins = [];
+  for (let i = 0; i < names.length; i += 1) {
+    rig.clients[i].sendFrame({ type: 'join', name: names[i] });
+    rig.joins.push(await rig.clients[i].waitFrame((m) => m.type === 'joined', `${names[i]} join`));
+  }
+  rig.ids = rig.joins.map((j) => j.playerId);
+  rig.clientById = new Map(rig.ids.map((id, i) => [id, rig.clients[i]]));
+  const sw = await fetch(`http://127.0.0.1:${port}/api/unified/switch-haunt`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Haunt-Host-Secret': rig.joins[0].secret },
+    body: JSON.stringify({ hauntType }),
+  });
+  assert.equal(sw.status, 200);
+  rig.switchJson = await sw.json();
+  rig.h = srv.unified.haunt; // the engine instance is replaced on switch
+  rig.send = (c, type, extra = {}, gen = rig.h.getStopGeneration()) =>
+    c.sendFrame({ type, commandId: `w12-${++rig.seq}`, stopGeneration: gen, ...extra });
+  rig.dispatch = (pid, cmd) => rig.h.dispatch(pid, { commandId: `w12d-${++rig.seq}`, stopGeneration: rig.h.getStopGeneration(), ...cmd }, rig.clock);
+  // Holds carry a 1500 ms lease that only holdAck renews, so virtual time moves in <=400 ms steps and every
+  // active holder is acknowledged after each step (this is what a live client's heartbeat does).
+  rig.advance = (ms) => {
+    for (let left = ms; left > 0; left -= 400) {
+      rig.clock += Math.min(400, left);
+      rig.h.advanceTo(rig.clock);
+      for (const pid of rig.ids) {
+        const hold = rig.h.getSnapshot(pid).you?.hold;
+        if (hold) rig.dispatch(pid, { type: 'holdAck', channelId: hold.id });
+      }
+    }
+  };
+  rig.place = (pid, nodeId) => {
+    const cp = w12Checkpoint(rig.h);
+    cp.players.find((p) => p.id === pid).nodeId = nodeId;
+    rig.h.restore(cp);
+  };
+  rig.park = (nodeId) => {
+    const cp = w12Checkpoint(rig.h);
+    cp.brain.nodeId = nodeId;
+    cp.brain.state = 'Patrol';
+    cp.brain.chase = null;
+    cp.brain.attack = null;
+    cp.brain.lastKnown = null;
+    cp.brain.nextStepAt = cp.vt + 600000;
+    if ('nextTrollClubAt' in cp) cp.nextTrollClubAt = cp.vt + 600000;
+    rig.h.restore(cp);
+  };
+  // Send a command and return the error frames the server produced for it. A castGameVote with a stale
+  // stopGeneration answers STALE_GENERATION immediately, in order, so it marks the end of this command's replies.
+  rig.probe = async (c, type, extra = {}) => {
+    const from = c.frames.length;
+    rig.send(c, type, extra);
+    c.sendFrame({ type: 'castGameVote', commandId: `w12-marker-${++rig.seq}`, stopGeneration: 999999, targetId: 'marker' });
+    await c.waitFrame((m) => m.type === 'error' && m.code === 'STALE_GENERATION' && c.frames.indexOf(m) >= from, `${type} marker`);
+    return c.frames.slice(from).filter((f) => f.type === 'error' && f.code !== 'STALE_GENERATION');
+  };
+  rig.pickups = (assignments) => {
+    for (const [pid, nodeId, itemId] of assignments) {
+      rig.place(pid, nodeId);
+      assert.equal(rig.dispatch(pid, { type: 'pickupItem', itemId }).ok, true, `pickup ${itemId}`);
+    }
+  };
+  // Clear a round by striking each enemy (placing the striker on its node).
+  rig.clearTo = (pid, targetPhase) => {
+    for (let guard = 0; guard < 80 && rig.h.getPhase() !== targetPhase; guard += 1) {
+      const snap = rig.h.getSnapshot(pid);
+      if (snap.haunt.attacks.some((a) => a.targetId === pid)) rig.dispatch(pid, { type: 'sidestep' });
+      const alive = rig.h.getSnapshot(pid).haunt.enemies.find((e) => e.alive);
+      if (!alive) break;
+      rig.place(pid, alive.nodeId);
+      rig.dispatch(pid, { type: 'strike', targetId: alive.id });
+      rig.advance(1100);
+    }
+    assert.equal(rig.h.getPhase(), targetPhase);
+  };
+  rig.toR3 = (pid) => {
+    rig.park('mouth');
+    rig.clearTo(pid, 'BREATHER_1');
+    assert.equal(rig.dispatch(pid, { type: 'skipBreather' }).ok, true);
+    rig.park('mouth');
+    rig.clearTo(pid, 'BREATHER_2');
+    assert.equal(rig.dispatch(pid, { type: 'skipBreather' }).ok, true);
+    assert.equal(rig.h.getPhase(), 'R3');
+    rig.park('mouth');
+  };
+  rig.close = () => Promise.all(rig.clients.map((c) => c.close()));
+  return rig;
+}
+
+test('Wave 12 W12-B1: Demon Lord (H5-01.demon-banish) LOBBY switcher, strict Zod, PRIVATE whisper bargain, shield/loophole/true-name/circle/banish wiring, and direct demon server', async (t) => {
+  const rig = await w12Rig(t, 'demon');
+  const { srv, h } = rig;
+  const [host, g1, g2] = rig.clients;
+  const [hostId, g1Id, g2Id] = rig.ids;
+
+  // 1. LOBBY switcher: 12 haunts, default gameType red_light_green_light, scenario H5-01.demon-banish
+  assert.equal(rig.switchJson.ok, true);
+  assert.equal(rig.switchJson.hauntType, 'demon');
+  assert.equal(rig.switchJson.scenarioId, 'H5-01.demon-banish');
+  assert.equal(rig.switchJson.gameType, 'red_light_green_light');
+  assert.equal(srv.unified.getHauntType(), 'demon');
+  const lobbyStatus = await rig.getStatus();
+  assert.deepEqual(lobbyStatus.availableHaunts, W12_HAUNTS);
+  assert.equal(lobbyStatus.hauntType, 'demon');
+  assert.equal(lobbyStatus.scenarioId, 'H5-01.demon-banish');
+  assert.equal(lobbyStatus.tributes, null);
+  assert.equal(lobbyStatus.troll, null);
+  assert.ok(lobbyStatus.demon, 'status carries haunt.demon telemetry');
+  assert.equal(lobbyStatus.demon.banishNodeId, 'spine');
+  assert.equal(lobbyStatus.demon.circleNodeId, 'hall');
+  assert.equal(lobbyStatus.demon.loopholeNodeId, 'spine');
+  // Invalid hauntType message lists all 12
+  const bad = await fetch(`http://127.0.0.1:${rig.port}/api/unified/switch-haunt`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Haunt-Host-Secret': rig.joins[0].secret },
+    body: JSON.stringify({ hauntType: 'nope' }),
+  });
+  assert.equal(bad.status, 400);
+  assert.match((await bad.json()).error, /cerberus, fairy, demon, or troll/);
+
+  // 2. begin -> PREP; strict Zod on every new Demon command
+  rig.send(host, 'begin');
+  await Promise.all(rig.clients.map((c) => c.waitFrame((m) => m.type === 'snapshot' && m.haunt?.phase === 'PREP', 'demon PREP')));
+  const badCmds = [
+    ['signBargain', { offerId: 'o1', extra: 1 }],
+    ['refuseBargain', { offerId: 'o1', extra: 1 }],
+    // offerId is REQUIRED (a delayed answer must never sign the next round's offer): missing / empty / non-string / over-long
+    ['signBargain', {}],
+    ['refuseBargain', {}],
+    ['signBargain', { offerId: '' }],
+    ['refuseBargain', { offerId: '' }],
+    ['signBargain', { offerId: 7 }],
+    ['refuseBargain', { offerId: null }],
+    ['signBargain', { offerId: { id: 'o1' } }],
+    ['signBargain', { offerId: 'x'.repeat(33) }],
+    ['refuseBargain', { offerId: 'x'.repeat(33) }],
+    ['speakTrueName', { extra: 1 }],
+    ['beginCircle', { extra: 1 }],
+    ['beginBanish', { extra: 1 }],
+    ['raiseShield', { extra: 1 }],
+    ['beginLoophole', { itemId: '' }],
+    ['beginLoophole', { itemId: 'x'.repeat(65) }],
+    ['beginLoophole', { itemId: 'ok', extra: 1 }],
+    ['finishLoophole', { channelId: '' }],
+    ['finishLoophole', { extra: 1 }],
+    ['finishBanish', { channelId: '' }],
+    ['finishBanish', { extra: 1 }],
+    ['hitDemon', { amount: 0 }],
+    ['hitDemon', { amount: 201 }],
+    ['hitDemon', { amount: 1.5 }],
+    ['hitDemon', { amount: 20, extra: 1 }],
+  ];
+  for (const [type, extra] of badCmds) {
+    const errs = await rig.probe(host, type, extra);
+    assert.equal(errs.length, 1, `${type} ${w12Json(extra)} must be rejected`);
+    assert.equal(errs[0].code, 'BAD_COMMAND', `${type} ${w12Json(extra)}`);
+  }
+
+  // Wiring: every valid Demon command reaches the engine (no UNKNOWN_COMMAND / BAD_COMMAND), even if the phase rejects it.
+  for (const [type, extra] of [
+    ['signBargain', { offerId: 'w12-wiring' }], ['refuseBargain', { offerId: 'w12-wiring' }], ['speakTrueName', {}], ['beginCircle', {}], ['beginBanish', {}],
+    ['raiseShield', {}], ['beginLoophole', { itemId: 'bagua-mirror' }], ['finishLoophole', {}], ['finishBanish', {}], ['hitDemon', {}], ['hitDemon', { amount: 20 }],
+  ]) {
+    const errs = await rig.probe(host, type, extra);
+    for (const e of errs) {
+      assert.notEqual(e.code, 'UNKNOWN_COMMAND', `${type} must be wired`);
+      assert.notEqual(e.code, 'BAD_COMMAND', `${type} must pass the schema`);
+    }
+  }
+  // A player with no whisper gets the generic NO_BARGAIN_OFFER error (identical whether or not anyone else was whispered)
+  // (the answer must carry an offerId; a player holding no offer cannot tell "no whisper" from "stale id" beyond these two codes)
+  const noOffer = await rig.probe(host, 'signBargain', { offerId: 'w12-no-such-offer' });
+  assert.equal(noOffer.length, 1);
+  assert.equal(noOffer[0].code, 'OFFER_STALE', 'no-offer answer is the same neutral OFFER_STALE as a wrong id');
+
+  // 3. PREP pickups -> start -> R1; the round-1 whisper goes to exactly ONE living player
+  rig.pickups([[hostId, 'hall-fork', 'bagua-mirror'], [hostId, 'corner-a', 'banish-sigil']]);
+  rig.send(host, 'start');
+  await host.waitFrame((m) => m.type === 'snapshot' && m.haunt?.phase === 'R1', 'demon R1');
+  rig.advance(300);
+  const offer1 = h.getDirectorSnapshot().director.bargain.offers.find((o) => o.round === 1);
+  assert.ok(offer1, 'round-1 whisper exists (engine Director view, test-only)');
+  const recipientId = offer1.recipientId;
+  const whisperTexts = ['Sign, and the thing in the walls', 'Your friends cannot hear me', 'One small signature and the hunt stops'];
+  const recipientClient = rig.clientById.get(recipientId);
+  const others = rig.clients.filter((c) => c !== recipientClient);
+  const recSnap = await recipientClient.waitFrame((m) => m.type === 'snapshot' && m.you?.bargain?.offer?.text, 'recipient sees own whisper');
+  assert.equal(recSnap.you.bargain.offer.offerId, offer1.id);
+  assert.equal(recSnap.you.bargain.signed, false);
+
+  // Other players: same shape, no offer, never the recipient or text anywhere in any frame they ever received
+  await sleep(150);
+  for (const c of others) {
+    const snap = c.lastSnapshot();
+    assert.equal(snap.you.bargain.offer, null);
+    assert.equal(snap.you.bargain.signed, false);
+  }
+  const frameLeak = (frames, needles) => frames.some((f) => needles.some((n) => w12Json(f).includes(n)));
+  for (const c of others) {
+    assert.equal(frameLeak(c.frames, whisperTexts), false, 'whisper text never reaches other players');
+    assert.equal(frameLeak(c.frames, [offer1.id]), false, 'offer id never reaches other players');
+    assert.equal(frameLeak(c.frames, ['"signedIds"', '"director"', '"privateLog"', 'matchNonce']), false);
+    for (const f of c.frames.filter((x) => x.type === 'snapshot')) {
+      for (const p of f.players) assert.equal('signed' in p, false);
+      assert.equal('director' in f, false);
+    }
+  }
+  // Public status: no whisper, recipient, offer, bargain or nonce anywhere (status carries no `you`)
+  const r1Status = await rig.getStatus();
+  const r1Text = w12Json(r1Status);
+  for (const n of [...whisperTexts, offer1.id, 'signedIds', 'privateLog', 'director', 'matchNonce', 'whisper', 'bargain']) {
+    assert.equal(r1Text.includes(n), false, `status must not contain ${n}`);
+  }
+  assert.equal(r1Status.demon.soloHard, false);
+  // No route exposes the Demon director/private view or the engine checkpoint
+  for (const path of ['/api/unified/director', '/api/unified/private-log', '/api/unified/checkpoint', '/api/unified/demon']) {
+    const res = await fetch(`http://127.0.0.1:${rig.port}${path}`, { headers: { Authorization: `Bearer ${srv.unified.adminToken}` } });
+    assert.equal(res.status, 404, `${path} must not exist`);
+  }
+
+  // 4. Recipient signs: only their own view changes; status / recentEvents / other players stay identical
+  const demonBefore = w12Json(r1Status.demon);
+  const eventsBefore = w12Json(r1Status.recentEvents);
+  rig.send(recipientClient, 'signBargain', { offerId: recSnap.you.bargain.offer.offerId });
+  const signedSnap = await recipientClient.waitFrame((m) => m.type === 'snapshot' && m.you?.bargain?.signed === true, 'recipient signed');
+  assert.equal(signedSnap.you.bargain.offer, null);
+  await sleep(150);
+  for (const c of others) {
+    assert.equal(c.lastSnapshot().you.bargain.signed, false);
+    assert.equal(frameLeak(c.frames, whisperTexts), false);
+    for (const f of c.frames.filter((x) => x.type === 'snapshot')) {
+      assert.equal(f.players.some((p) => p.signed === true), false);
+    }
+  }
+  const signedStatus = await rig.getStatus();
+  assert.equal(w12Json(signedStatus.demon), demonBefore, 'signing must not change public demon status');
+  assert.equal(w12Json(signedStatus.recentEvents), eventsBefore, 'signing must not add a public event');
+  assert.equal(w12Json(signedStatus).includes('"signed"'), false);
+  for (const p of signedStatus.players) assert.equal('signed' in p, false);
+
+  // 5. raiseShield (RIGHT PALM UP is a normal command: PoseUpdateSchema carries no hand/palm signal)
+  rig.send(host, 'raiseShield');
+  await host.waitFrame((m) => m.type === 'snapshot' && m.you?.shield?.up === true, 'shield up');
+
+  // 6. R3: true name -> loophole (breaks the signed contract) -> circle + banish -> COMPLETE; wiring via real sockets
+  rig.toR3(hostId);
+  rig.park('yard'); // >5m from spine/hall: ritual noise is never heard
+  const nodes = (await rig.getStatus()).demon;
+  rig.place(hostId, nodes.banishNodeId);
+  rig.place(g1Id, nodes.circleNodeId);
+  rig.place(g2Id, nodes.circleNodeId);
+  rig.send(host, 'speakTrueName');
+  await host.waitFrame((m) => m.type === 'snapshot' && m.haunt?.demon?.trueNameSpoken === true, 'true name');
+  rig.send(host, 'beginLoophole', { itemId: 'bagua-mirror' });
+  const loopSnap = await host.waitFrame((m) => m.type === 'snapshot' && m.you?.hold?.kind === 'demon-loophole', 'loophole hold');
+  rig.advance(10500);
+  const loopMark = w12Mark(host);
+  rig.send(host, 'finishLoophole', { channelId: loopSnap.you.hold.id });
+  await host.waitFrame(w12Fresh(host, loopMark, (m) => m.type === 'snapshot' && m.you?.hold === null), 'loophole finished');
+  await sleep(100);
+  // The public view never says whether anything was signed or broken
+  const afterLoop = await rig.getStatus();
+  assert.equal(w12Json(afterLoop).includes('broken'), false);
+  assert.equal(w12Json(afterLoop).includes('CONTRACT_BINDING'), false);
+  assert.equal(recipientClient.lastSnapshot().you.bargain.signed, false, 'the loophole broke the contract');
+
+  rig.send(g1, 'beginCircle');
+  rig.send(g2, 'beginCircle');
+  await Promise.all([
+    g1.waitFrame((m) => m.type === 'snapshot' && m.you?.hold?.kind === 'demon-circle', 'g1 circle'),
+    g2.waitFrame((m) => m.type === 'snapshot' && m.you?.hold?.kind === 'demon-circle', 'g2 circle'),
+  ]);
+  rig.send(host, 'beginBanish');
+  const banishSnap = await host.waitFrame((m) => m.type === 'snapshot' && m.you?.hold?.kind === 'demon-banish', 'banish hold');
+  for (let i = 0; i < 4; i += 1) {
+    rig.advance(700);
+    for (const c of [g1, g2, host]) {
+      const hold = c.lastSnapshot()?.you?.hold;
+      if (hold) rig.send(c, 'holdAck', { channelId: hold.id });
+    }
+    await sleep(60);
+  }
+  rig.send(host, 'finishBanish', { channelId: banishSnap.you.hold.id });
+  const doneSnap = await host.waitFrame((m) => m.type === 'snapshot' && m.haunt?.phase === 'COMPLETE', 'demon COMPLETE');
+  assert.equal(doneSnap.haunt.demon.outcome, 'DEMON_BANISHED');
+  const finalStatus = await rig.getStatus();
+  assert.equal(finalStatus.phase, 'COMPLETE');
+  assert.equal(finalStatus.demon.outcome, 'DEMON_BANISHED');
+  assert.equal(w12Json(finalStatus).includes('matchNonce'), false);
+  await rig.close();
+
+  // 7. Direct startup + matchNonce is CSPRNG-seeded by default and threaded when given
+  const directSrv = createUnifiedLanServer({ port: 0, tickMs: 50, hauntType: 'demon' });
+  t.after(() => directSrv.close());
+  const { port: directPort } = await directSrv.whenReady;
+  assert.equal(directSrv.unified.getHauntType(), 'demon');
+  assert.equal(directSrv.unified.getGameType(), 'red_light_green_light');
+  const directStatus = await (await fetch(`http://127.0.0.1:${directPort}/api/unified/status`, {
+    headers: { Authorization: `Bearer ${directSrv.unified.adminToken}` },
+  })).json();
+  assert.equal(directStatus.hauntType, 'demon');
+  assert.equal(directStatus.scenarioId, 'H5-01.demon-banish');
+  assert.equal(directStatus.availableHaunts.length, 12);
+  const recipients = new Set();
+  for (let nonce = 1; nonce <= 12; nonce += 1) {
+    const clk = 100;
+    const s = createUnifiedLanServer({ port: 0, tickMs: 50, hauntType: 'demon', seed: 1, matchNonce: nonce, now: () => clk });
+    const e = s.unified.haunt;
+    for (const id of ['p1', 'p2', 'p3']) e.addPlayer({ id, name: id });
+    e.dispatch('p1', { type: 'begin', commandId: 'b1', stopGeneration: 0 }, clk);
+    for (const [id, item] of [['p1', 'bagua-mirror'], ['p1', 'banish-sigil']]) {
+      const cp = w12Checkpoint(e);
+      cp.players.find((p) => p.id === id).nodeId = item === 'bagua-mirror' ? 'hall-fork' : 'corner-a';
+      e.restore(cp);
+      e.dispatch(id, { type: 'pickupItem', commandId: `pk-${item}`, stopGeneration: 0, itemId: item }, clk);
+    }
+    e.dispatch('p1', { type: 'start', commandId: 's1', stopGeneration: 0 }, clk);
+    e.advanceTo(clk + 300);
+    recipients.add(e.getDirectorSnapshot().director.bargain.offers[0]?.recipientId ?? 'none');
+    await s.close();
+  }
+  assert.ok(recipients.size >= 2, `expected the whispered player to vary across matchNonces, got ${Array.from(recipients)}`);
+});
+
+test('Wave 12 W12-B2: Jotunn Troll (H9-03.troll-toll) LOBBY switcher, strict Zod, riddle privacy, stone/bless, circuit, bridge toll + ward, and direct troll server', async (t) => {
+  const rig = await w12Rig(t, 'troll');
+  const { h } = rig;
+  const [host, g1, g2] = rig.clients;
+  const [hostId, g1Id, g2Id] = rig.ids;
+
+  // 1. LOBBY switcher
+  assert.equal(rig.switchJson.hauntType, 'troll');
+  assert.equal(rig.switchJson.scenarioId, 'H9-03.troll-toll');
+  assert.equal(rig.switchJson.gameType, 'scavenger_hunt');
+  const lobbyStatus = await rig.getStatus();
+  assert.deepEqual(lobbyStatus.availableHaunts, W12_HAUNTS);
+  assert.equal(lobbyStatus.scenarioId, 'H9-03.troll-toll');
+  assert.equal(lobbyStatus.tributes, null);
+  assert.equal(lobbyStatus.demon, null);
+  assert.equal(lobbyStatus.troll.circuitNodeId, 'corner-a');
+  assert.equal(lobbyStatus.troll.wardNodeId, 'spine');
+  assert.equal(lobbyStatus.troll.bridgeNodeId, 'tribute-door');
+  assert.equal(lobbyStatus.troll.circuit.circuitsRequired, 5);
+
+  // 2. begin -> PREP; strict Zod on every new Troll command
+  rig.send(host, 'begin');
+  await Promise.all(rig.clients.map((c) => c.waitFrame((m) => m.type === 'snapshot' && m.haunt?.phase === 'PREP', 'troll PREP')));
+  const badCmds = [
+    ['answerRiddle', {}],
+    ['answerRiddle', { part: 0, choice: 0 }],
+    ['answerRiddle', { part: 4, choice: 0 }],
+    ['answerRiddle', { part: 1, choice: -1 }],
+    ['answerRiddle', { part: 1.5, choice: 0 }],
+    ['answerRiddle', { part: 1, choice: 0, extra: 1 }],
+    ['blessStone', {}],
+    ['blessStone', { targetId: '' }],
+    ['blessStone', { targetId: 'p', itemId: '' }],
+    ['blessStone', { targetId: 'p', extra: 1 }],
+    ['finishBlessStone', { channelId: '' }],
+    ['finishBlessStone', { extra: 1 }],
+    ['finishTrollCircuit', { channelId: '' }],
+    ['finishTrollCrossing', { extra: 1 }],
+    ['beginTrollCircuit', { extra: 1 }],
+    ['beginTrollCrossing', { extra: 1 }],
+    ['beginTrollWard', { extra: 1 }],
+    ['hitTroll', { amount: 0 }],
+    ['hitTroll', { amount: 201 }],
+    ['hitTroll', { amount: 20, extra: 1 }],
+  ];
+  for (const [type, extra] of badCmds) {
+    const errs = await rig.probe(host, type, extra);
+    assert.equal(errs.length, 1, `${type} ${w12Json(extra)} must be rejected`);
+    assert.equal(errs[0].code, 'BAD_COMMAND', `${type} ${w12Json(extra)}`);
+  }
+  for (const [type, extra] of [
+    ['answerRiddle', { part: 1, choice: 0 }], ['blessStone', { targetId: g1Id }], ['finishBlessStone', {}], ['beginTrollCircuit', {}],
+    ['finishTrollCircuit', {}], ['beginTrollCrossing', {}], ['finishTrollCrossing', {}], ['beginTrollWard', {}], ['hitTroll', {}], ['hitTroll', { amount: 20 }],
+  ]) {
+    const errs = await rig.probe(host, type, extra);
+    for (const e of errs) {
+      assert.notEqual(e.code, 'UNKNOWN_COMMAND', `${type} must be wired`);
+      assert.notEqual(e.code, 'BAD_COMMAND', `${type} must pass the schema`);
+    }
+  }
+
+  // 3. PREP pickups -> start -> R1 -> R3
+  rig.pickups([[hostId, 'corner-b', 'bless-stone-01'], [g1Id, 'mouth', 'bless-stone-02']]);
+  rig.send(host, 'start');
+  await host.waitFrame((m) => m.type === 'snapshot' && m.haunt?.phase === 'R1', 'troll R1');
+  rig.toR3(hostId);
+
+  // 4. Riddle privacy: the public status never lists a prompt/option for an unanswered part
+  const secret = h._riddleSecretForTests(); // engine test accessor; the host must never expose any of it
+  const answerKeyNeedles = secret.parts.map((p) => p.prompt).concat(secret.parts.flatMap((p) => p.options));
+  const r3Status = await rig.getStatus();
+  assert.equal(r3Status.troll.riddle.parts.length, 3);
+  for (const part of r3Status.troll.riddle.parts) {
+    assert.deepEqual(Object.keys(part).sort(), ['part', 'status'], 'unanswered parts carry only part + status in public status');
+  }
+  assert.deepEqual(r3Status.boss.riddle.parts.map((p) => Object.keys(p).sort()), [['part', 'status'], ['part', 'status'], ['part', 'status']]);
+  const statusText = w12Json(r3Status);
+  for (const n of answerKeyNeedles) assert.equal(statusText.includes(w12Json(n)), false, `status must not list unanswered riddle text: ${n}`);
+  for (const n of ['answerIndex', '_riddleSecret', 'matchNonce', 'riddleSecret']) assert.equal(statusText.includes(n), false, n);
+  // Players DO see the OPEN part in their own frames (they have to answer it) but never the answer key
+  const open1 = await g1.waitFrame((m) => m.type === 'snapshot' && m.haunt?.phase === 'R3' && m.haunt?.troll?.riddle?.parts?.[0]?.status === 'OPEN', 'g1 sees open part 1');
+  assert.ok(open1.haunt.troll.riddle.parts[0].options.length >= 2);
+  for (const c of rig.clients) {
+    const text = c.frames.map(w12Json).join('');
+    for (const n of ['answerIndex', '_riddleSecret', 'matchNonce', 'riddleSecret']) assert.equal(text.includes(n), false, `frame leak ${n}`);
+    for (const p of c.lastSnapshot().haunt.troll.riddle.parts.filter((x) => x.status === 'LOCKED')) {
+      assert.deepEqual(Object.keys(p).sort(), ['part', 'status']);
+    }
+  }
+
+  // 5. Wrong answer petrifies (stone) -> bless-stone hold frees them -> right answers in order from different voices
+  for (const id of rig.ids) rig.place(id, r3Status.troll.riddleNodeId);
+  const rightChoice = (part) => secret.parts[part - 1].answerIndex;
+  const wrongChoice = (part) => (rightChoice(part) + 1) % secret.parts[part - 1].options.length;
+  rig.send(g2, 'answerRiddle', { part: 1, choice: wrongChoice(1) });
+  await g2.waitFrame((m) => m.type === 'snapshot' && m.you?.stone === true, 'g2 petrified');
+  const stoneStatus = await rig.getStatus();
+  assert.deepEqual(stoneStatus.troll.stoneIds, [g2Id]);
+  assert.equal(stoneStatus.troll.stoneCount, 1);
+
+  rig.send(host, 'blessStone', { targetId: g2Id, itemId: 'bless-stone-01' });
+  const blessSnap = await host.waitFrame((m) => m.type === 'snapshot' && m.you?.hold?.kind === 'troll-bless', 'bless hold');
+  rig.advance(2100);
+  const freeMark = w12Mark(g2);
+  rig.send(host, 'finishBlessStone', { channelId: blessSnap.you.hold.id });
+  await g2.waitFrame(w12Fresh(g2, freeMark, (m) => m.type === 'snapshot' && m.you?.stone === false), 'g2 freed');
+  assert.equal((await rig.getStatus()).troll.stoneCount, 0);
+
+  rig.send(host, 'answerRiddle', { part: 1, choice: rightChoice(1) });
+  await host.waitFrame((m) => m.type === 'snapshot' && m.haunt?.troll?.riddle?.solvedParts === 1, 'part 1 solved');
+  const part1Status = await rig.getStatus();
+  assert.equal(part1Status.troll.riddle.parts[0].status, 'SOLVED');
+  assert.equal(part1Status.troll.riddle.parts[0].prompt, secret.parts[0].prompt);
+  assert.deepEqual(Object.keys(part1Status.troll.riddle.parts[1]).sort(), ['part', 'status'], 'part 2 still redacted');
+  assert.equal(w12Json(part1Status).includes(secret.parts[1].prompt), false);
+  rig.send(g1, 'answerRiddle', { part: 2, choice: rightChoice(2) });
+  await g1.waitFrame((m) => m.type === 'snapshot' && m.haunt?.troll?.riddle?.solvedParts === 2, 'part 2 solved');
+  rig.send(g2, 'answerRiddle', { part: 3, choice: rightChoice(3) });
+  await g2.waitFrame((m) => m.type === 'snapshot' && m.haunt?.troll?.riddle?.complete === true, 'riddle complete');
+  const solvedStatus = await rig.getStatus();
+  assert.deepEqual(solvedStatus.troll.riddle.parts.map((p) => p.status), ['SOLVED', 'SOLVED', 'SOLVED']);
+
+  // 6. 5th circuit at corner-a (a drawn gnome is dodged by sidestep), then the bridge toll with a DIFFERENT living warder at spine
+  rig.place(hostId, 'corner-a');
+  rig.send(host, 'beginTrollCircuit');
+  const circuitSnap = await host.waitFrame((m) => m.type === 'snapshot' && m.you?.hold?.kind === 'troll-circuit', 'circuit hold');
+  rig.advance(1500);
+  rig.dispatch(hostId, { type: 'sidestep' });
+  rig.advance(1600);
+  rig.send(host, 'finishTrollCircuit', { channelId: circuitSnap.you.hold.id });
+  await host.waitFrame((m) => m.type === 'snapshot' && m.haunt?.troll?.circuit?.powered === true, 'circuit powered');
+  assert.equal((await rig.getStatus()).troll.circuit.circuitsPowered, 5);
+
+  rig.place(g1Id, 'tribute-door');
+  rig.place(g2Id, 'spine');
+  rig.send(g1, 'beginTrollCrossing');
+  const crossSnap = await g1.waitFrame((m) => m.type === 'snapshot' && m.you?.hold?.kind === 'troll-crossing', 'crossing hold');
+  rig.send(g2, 'beginTrollWard');
+  await g2.waitFrame((m) => m.type === 'snapshot' && m.you?.hold?.kind === 'troll-ward', 'ward hold');
+  rig.advance(2100);
+  rig.send(g1, 'finishTrollCrossing', { channelId: crossSnap.you.hold.id });
+  const doneSnap = await g1.waitFrame((m) => m.type === 'snapshot' && m.haunt?.phase === 'COMPLETE', 'troll COMPLETE');
+  assert.equal(doneSnap.haunt.troll.outcome, 'TROLL_TOLL_PAID');
+  const finalStatus = await rig.getStatus();
+  assert.equal(finalStatus.troll.outcome, 'TROLL_TOLL_PAID');
+  assert.equal(w12Json(finalStatus).includes('matchNonce'), false);
+  await rig.close();
+
+  // 7. Direct startup + matchNonce threaded: the riddle set varies with the nonce
+  const directSrv = createUnifiedLanServer({ port: 0, tickMs: 50, hauntType: 'troll' });
+  t.after(() => directSrv.close());
+  const { port: directPort } = await directSrv.whenReady;
+  assert.equal(directSrv.unified.getHauntType(), 'troll');
+  assert.equal(directSrv.unified.getGameType(), 'scavenger_hunt');
+  const directStatus = await (await fetch(`http://127.0.0.1:${directPort}/api/unified/status`, {
+    headers: { Authorization: `Bearer ${directSrv.unified.adminToken}` },
+  })).json();
+  assert.equal(directStatus.scenarioId, 'H9-03.troll-toll');
+  assert.equal(directStatus.availableHaunts.length, 12);
+  const sets = new Set();
+  for (let nonce = 1; nonce <= 12; nonce += 1) {
+    const s = createUnifiedLanServer({ port: 0, tickMs: 50, hauntType: 'troll', seed: 1, matchNonce: nonce });
+    sets.add(w12Json(s.unified.haunt._riddleSecretForTests().parts.map((p) => p.prompt)));
+    await s.close();
+  }
+  assert.ok(sets.size >= 2, 'matchNonce must vary the riddle set');
+});
+
+test('Wave 12 W12-B3: Demon + Troll physical poseUpdate sidestep dodges a telegraphed attack hands-free', async (t) => {
+  for (const [hauntType, attack] of [
+    ['demon', { id: 'atk-pose', kind: 'demon-dash', creatureId: 'demon' }],
+    ['troll', { id: 'atk-pose', kind: 'troll-club', creatureId: 'troll' }],
+  ]) {
+    const rig = await w12Rig(t, hauntType, { names: ['Host', 'Guest'] });
+    const { srv, h } = rig;
+    const [host, guest] = rig.clients;
+    const [hostId, guestId] = rig.ids;
+    rig.send(host, 'begin');
+    await host.waitFrame((m) => m.type === 'snapshot' && m.haunt?.phase === 'PREP', `${hauntType} PREP`);
+    if (hauntType === 'demon') rig.pickups([[hostId, 'hall-fork', 'bagua-mirror'], [hostId, 'corner-a', 'banish-sigil']]);
+    else rig.pickups([[hostId, 'corner-b', 'bless-stone-01']]);
+    rig.send(host, 'start');
+    await host.waitFrame((m) => m.type === 'snapshot' && m.haunt?.phase === 'R1', `${hauntType} R1`);
+    rig.park('mouth');
+    const cp = w12Checkpoint(h);
+    cp.attacks.push({ ...attack, targetId: guestId, startedAt: cp.vt, hitAt: cp.vt + 6000, gen: cp.stopGeneration });
+    h.restore(cp);
+    h.getBrain().ignorePlayer(hostId);
+    h.getBrain().ignorePlayer(guestId);
+    await guest.waitFrame((m) => m.type === 'snapshot' && m.haunt?.attacks?.some((a) => a.targetId === guestId && a.kind === attack.kind), `${hauntType} attack telegraphed`);
+
+    const pkg = srv.unified.getRoomPackage();
+    const hall = pkg.nodeBindings.find((nb) => nb.nodeId === 'hall');
+    assert.ok(hall);
+    guest.emit('poseUpdate', { frameId: pkg.frameId, position: [hall.position[0], 1.6, hall.position[2]], trackingState: 'tracking', timestampMs: rig.clock });
+    await guest.waitEvent('partyPoses');
+    // The attack is live right before the second pose, so its disappearance can only come from the forwarded sidestep.
+    assert.ok(h.getSnapshot(guestId).haunt.attacks.some((a) => a.targetId === guestId && a.kind === attack.kind), `${hauntType}: attack is live before the pose`);
+    rig.clock += 200;
+    const poseMark = w12Mark(guest);
+    guest.emit('poseUpdate', { frameId: pkg.frameId, position: [hall.position[0] + 0.55, 1.6, hall.position[2]], trackingState: 'tracking', timestampMs: rig.clock });
+    const dodged = await guest.waitFrame(
+      w12Fresh(guest, poseMark, (m) => m.type === 'snapshot' && m.haunt?.phase === 'R1' && !m.haunt?.attacks?.some((a) => a.targetId === guestId && a.kind === attack.kind)),
+      `${hauntType} pose sidestep dodge`,
+    );
+    assert.equal(dodged.you.hp, 100, `${hauntType}: physical sidestep dodges the telegraphed attack`);
+    // ...and the engine itself resolved it as a dodge (not a hit, not a drop).
+    const resolved = h.getLog().filter((e) => e.type === 'attack-resolved' && e.id === attack.id);
+    assert.equal(resolved.length, 1, `${hauntType}: engine logged exactly one attack-resolved`);
+    assert.ok(['turned', 'stumble'].includes(resolved[0].outcome), `${hauntType}: dodge outcome, got ${resolved[0].outcome}`);
+    assert.equal(h.getSnapshot(guestId).you.hp, 100);
+    await rig.close();
+  }
+});
+
+test('Wave 12 W12-B4: a second hold by the same player is forwarded as ALREADY_CHANNELLING; no frame/status ever carries matchNonce or a checkpoint', async (t) => {
+  for (const hauntType of ['demon', 'troll']) {
+    const rig = await w12Rig(t, hauntType, { matchNonce: 11, names: ['Host', 'Guest'] });
+    const [host, guest] = rig.clients;
+    const [hostId] = rig.ids;
+    rig.send(host, 'begin');
+    await host.waitFrame((m) => m.type === 'snapshot' && m.haunt?.phase === 'PREP', `${hauntType} PREP`);
+    if (hauntType === 'demon') rig.pickups([[hostId, 'hall-fork', 'bagua-mirror'], [hostId, 'corner-a', 'banish-sigil']]);
+    else rig.pickups([[hostId, 'corner-b', 'bless-stone-01']]);
+    rig.send(host, 'start');
+    await host.waitFrame((m) => m.type === 'snapshot' && m.haunt?.phase === 'R1', `${hauntType} R1`);
+    rig.toR3(hostId);
+    await sleep(100);
+
+    // First channel: Demon circle at the hall / Troll 5th circuit at its node. Then try a different channel as the same player.
+    if (hauntType === 'demon') {
+      rig.place(hostId, 'hall');
+      rig.send(host, 'beginCircle');
+      await host.waitFrame((m) => m.type === 'snapshot' && m.you?.hold?.kind === 'demon-circle', 'circle hold');
+      const errs = await rig.probe(host, 'beginLoophole');
+      assert.deepEqual(errs.map((e) => e.code), ['ALREADY_CHANNELLING'], 'demon second channel forwarded unchanged');
+    } else {
+      const circuitNode = rig.h.getSnapshot(hostId).haunt.troll.circuit?.nodeId ?? 'spine';
+      rig.place(hostId, circuitNode);
+      rig.send(host, 'beginTrollCircuit');
+      await host.waitFrame((m) => m.type === 'snapshot' && m.you?.hold?.kind === 'troll-circuit', 'circuit hold');
+      const errs = await rig.probe(host, 'beginTrollCircuit');
+      assert.deepEqual(errs.map((e) => e.code), ['ALREADY_CHANNELLING'], 'troll second channel forwarded unchanged');
+    }
+
+    // Server-private engine state never leaves the host: no frame to any client, and no status, carries the nonce or a checkpoint.
+    for (const c of [host, guest]) {
+      const text = w12Json(c.frames);
+      for (const n of ['matchNonce', 'checkpoint', '"brain"', 'nextTrollClubAt']) assert.equal(text.includes(n), false, `${hauntType} frame leak ${n}`);
+    }
+    assert.equal(w12Json(await rig.getStatus()).includes('matchNonce'), false);
+    for (const route of ['checkpoint', 'state', 'engine']) {
+      const res = await fetch(`http://127.0.0.1:${rig.port}/api/unified/${route}`, { headers: { Authorization: `Bearer ${rig.srv.unified.adminToken}` } });
+      assert.equal(res.status, 404, `/api/unified/${route}`);
+    }
+    await rig.close();
+  }
+});
+
+test('Wave 12 W12-B5: a full circle+banish hold while a bargain is signed ends in exactly RITUAL_BLOCKED; CONTRACT_BINDING appears nowhere', async (t) => {
+  const rig = await w12Rig(t, 'demon', { matchNonce: 7 });
+  const { h } = rig;
+  const [host, g1, g2] = rig.clients;
+  const [hostId, g1Id, g2Id] = rig.ids;
+  rig.send(host, 'begin');
+  await host.waitFrame((m) => m.type === 'snapshot' && m.haunt?.phase === 'PREP', 'demon PREP');
+  rig.pickups([[hostId, 'hall-fork', 'bagua-mirror'], [hostId, 'corner-a', 'banish-sigil']]);
+  rig.send(host, 'start');
+  await host.waitFrame((m) => m.type === 'snapshot' && m.haunt?.phase === 'R1', 'demon R1');
+  rig.advance(300);
+  const offer = h.getDirectorSnapshot().director.bargain.offers.find((o) => o.round === 1);
+  assert.ok(offer, 'round-1 whisper exists (engine Director view, test-only)');
+  const recipient = rig.clientById.get(offer.recipientId);
+  const ownOffer = await recipient.waitFrame((m) => m.type === 'snapshot' && m.you?.bargain?.offer?.offerId, 'recipient sees own offer');
+  rig.send(recipient, 'signBargain', { offerId: ownOffer.you.bargain.offer.offerId });
+  await recipient.waitFrame((m) => m.type === 'snapshot' && m.you?.bargain?.signed === true, 'recipient signed');
+
+  rig.toR3(hostId);
+  rig.park('yard');
+  const nodes = (await rig.getStatus()).demon;
+  rig.place(hostId, nodes.banishNodeId);
+  rig.place(g1Id, nodes.circleNodeId);
+  rig.place(g2Id, nodes.circleNodeId);
+  rig.send(host, 'speakTrueName');
+  await host.waitFrame((m) => m.type === 'snapshot' && m.haunt?.demon?.trueNameSpoken === true, 'true name');
+  assert.equal(recipient.lastSnapshot().you.bargain.signed, true, 'the contract is still signed (no loophole was held)');
+
+  rig.send(g1, 'beginCircle');
+  rig.send(g2, 'beginCircle');
+  await Promise.all([
+    g1.waitFrame((m) => m.type === 'snapshot' && m.you?.hold?.kind === 'demon-circle', 'g1 circle'),
+    g2.waitFrame((m) => m.type === 'snapshot' && m.you?.hold?.kind === 'demon-circle', 'g2 circle'),
+  ]);
+  rig.send(host, 'beginBanish');
+  const banishSnap = await host.waitFrame((m) => m.type === 'snapshot' && m.you?.hold?.kind === 'demon-banish', 'banish hold');
+  rig.advance(2800); // past the 2 s banish, acked every 400 ms by the rig
+  await sleep(100);
+  // The ritual really is complete (hold alive, circle formed, progress full) - so the failure below is the contract, not a lapse
+  const ritual = h.getSnapshot(hostId).haunt.demon.ritual;
+  assert.ok(ritual && ritual.circleFormed && ritual.progressMs >= ritual.durationMs, `ritual complete: ${w12Json(ritual)}`);
+  assert.equal(h.getSnapshot(hostId).you.hold?.kind, 'demon-banish', 'the banish hold is still live');
+  const errs = await rig.probe(host, 'finishBanish', { channelId: banishSnap.you.hold.id });
+  assert.deepEqual(errs.map((e) => e.code), ['RITUAL_BLOCKED'], 'finishBanish with a signed bargain is exactly RITUAL_BLOCKED');
+  assert.notEqual(h.getPhase(), 'COMPLETE', 'the blocked ritual does not banish the Demon');
+
+  // Nothing public (or any player's frame) ever names the binding distinction, before or after the failure
+  const status = await rig.getStatus();
+  assert.equal(w12Json(status).includes('CONTRACT_BINDING'), false, 'status never says CONTRACT_BINDING');
+  for (const c of rig.clients) {
+    assert.equal(w12Json(c.frames).includes('CONTRACT_BINDING'), false, 'no frame says CONTRACT_BINDING');
+  }
+  // Only the neutral code was ever sent, and only to the issuer
+  const errorCodes = (c) => c.frames.filter((f) => f.type === 'error').map((f) => f.code);
+  assert.ok(errorCodes(host).includes('RITUAL_BLOCKED'));
+  for (const c of [g1, g2]) assert.equal(errorCodes(c).includes('RITUAL_BLOCKED'), false);
+  // Nothing about signatures is public before a terminal outcome
+  if (!status.demon.outcome) {
+    for (const n of ['bargain', 'signedIds', 'whisper', offer.id]) assert.equal(w12Json(status).includes(n), false, `status must not contain ${n}`);
+  }
+  await rig.close();
+});
+
+test('Wave 12 W12-B6: a delayed bargain answer carrying an OLD round\'s offerId is OFFER_STALE; no contract, nothing new in status/recentEvents', async (t) => {
+  const rig = await w12Rig(t, 'demon', { matchNonce: 7 });
+  const { h } = rig;
+  const [host] = rig.clients;
+  const [hostId] = rig.ids;
+  rig.send(host, 'begin');
+  await host.waitFrame((m) => m.type === 'snapshot' && m.haunt?.phase === 'PREP', 'demon PREP');
+  rig.pickups([[hostId, 'hall-fork', 'bagua-mirror'], [hostId, 'corner-a', 'banish-sigil']]);
+  rig.send(host, 'start');
+  await host.waitFrame((m) => m.type === 'snapshot' && m.haunt?.phase === 'R1', 'demon R1');
+  rig.advance(300);
+  const offer1 = h.getDirectorSnapshot().director.bargain.offers.find((o) => o.round === 1);
+  assert.ok(offer1, 'round-1 whisper exists (engine Director view, test-only)');
+  const recipient = rig.clientById.get(offer1.recipientId);
+  const own1 = await recipient.waitFrame((m) => m.type === 'snapshot' && m.you?.bargain?.offer?.offerId, 'recipient sees round-1 offer');
+  const oldOfferId = own1.you.bargain.offer.offerId;
+  assert.equal(oldOfferId, offer1.id, 'the id in the recipient\'s own view is the engine offer id');
+
+  // The round moves on without an answer (round-1 offer is replaced by the round-2 one)
+  rig.park('mouth');
+  rig.clearTo(hostId, 'BREATHER_1');
+  assert.equal(rig.dispatch(hostId, { type: 'skipBreather' }).ok, true);
+  assert.equal(h.getPhase(), 'R2');
+  rig.advance(300);
+  const before = {
+    demon: w12Json((await rig.getStatus()).demon),
+    logLen: h.getLog().length,
+    bargain: w12Json(h.getDirectorSnapshot().director.bargain),
+  };
+
+  // Answering late with the old id (sign or refuse) is rejected and changes nothing
+  for (const type of ['signBargain', 'refuseBargain']) {
+    const errs = await rig.probe(recipient, type, { offerId: oldOfferId });
+    assert.deepEqual(errs.map((e) => e.code), ['OFFER_STALE'], `${type} with a stale offerId`);
+    // The error echoes the answer's own commandId so the phone can tell which in-flight answer failed.
+    assert.ok(typeof errs[0].commandId === 'string' && !errs[0].commandId.startsWith('w12-marker-'), `${type} error echoes its commandId`);
+  }
+  const errsFake = await rig.probe(recipient, 'signBargain', { offerId: 'never-issued' });
+  assert.deepEqual(errsFake.map((e) => e.code), ['OFFER_STALE'], 'an id that was never issued is stale too');
+  await sleep(100);
+  assert.equal(w12Json(h.getDirectorSnapshot().director.bargain), before.bargain, 'engine bargain state unchanged (no contract)');
+  // The public log gained nothing from the stale answers, and the public Demon status is untouched
+  // (the rest of status moves with the real-time game-type overlay, so it is not compared whole).
+  assert.equal(h.getLog().length, before.logLen, 'no public log entry for a rejected stale answer');
+  const afterStatus = await rig.getStatus();
+  assert.equal(w12Json(afterStatus.demon), before.demon, 'public demon status unchanged');
+  for (const n of ['stale', 'bargain', 'contract', 'OFFER_STALE']) assert.equal(w12Json(afterStatus.recentEvents).includes(n), false, `recentEvents must not contain ${n}`);
+  for (const c of rig.clients) assert.equal(c.lastSnapshot().you.bargain.signed, false, 'nobody is signed');
+  // Only the issuer ever sees the error code
+  for (const c of rig.clients.filter((x) => x !== recipient)) {
+    assert.equal(c.frames.some((f) => f.type === 'error' && f.code === 'OFFER_STALE'), false);
+  }
+  await rig.close();
 });

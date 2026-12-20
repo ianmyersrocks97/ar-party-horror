@@ -9,7 +9,21 @@ import { execFileSync } from 'node:child_process';
 import express from 'express';
 import WebSocket from 'ws';
 import { Server as IoServer } from 'socket.io';
-import { mountUnifiedPanel } from '../src/unified-panel.mjs';
+import { mountUnifiedPanel as mountUnifiedPanelRaw } from '../src/unified-panel.mjs';
+
+// Track every mounted panel so a FAILING test (which never reaches its own panel.dispose()) cannot leave a
+// 60 s poll timer alive and keep the test process from exiting.
+const mountedPanels = [];
+function mountUnifiedPanel(...args) {
+  const panel = mountUnifiedPanelRaw(...args);
+  mountedPanels.push(panel);
+  return panel;
+}
+after(() => {
+  for (const p of mountedPanels) {
+    try { p.dispose(); } catch { /* already disposed */ }
+  }
+});
 
 const repoRoot = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const panelPath = join(repoRoot, 'host', 'src', 'unified-panel.mjs');
@@ -149,9 +163,14 @@ async function start() {
   });
   await new Promise((r) => http.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${http.address().port}`;
-  cleanup = () => {
-    unified.close(); io.close(); store.close?.();
-    closeDatabase(); process.chdir(prev); rmSync(cwd, { recursive: true, force: true });
+  // Await every close so nothing (http server, sockets, tick timer, sqlite handles) outlives the file.
+  cleanup = async () => {
+    unified.close();
+    await new Promise((r) => io.close(r)); // also closes the attached http server
+    store.close?.();
+    closeDatabase();
+    process.chdir(prev);
+    rmSync(cwd, { recursive: true, force: true });
   };
   return { base, port: http.address().port, token: party.controllerToken, unified };
 }
@@ -1303,7 +1322,7 @@ test('3-haunt LOBBY switcher to Queen H3-01, Queen telemetry progression, 2D SVG
   assert.ok(hauntSelect && switchBtn && svg && legend);
 
   // Fallback availableHaunts includes all 10 haunts; Queen telemetry & seals hidden in Minotaur mode.
-  assert.deepEqual(hauntSelect.children.map((o) => o.value), ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy']);
+  assert.deepEqual(hauntSelect.children.map((o) => o.value), ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll']);
   assert.equal(container.findByAttr('data-role', 'queen-telemetry'), null);
   assert.equal(svg.findAllByAttr('data-role', 'seal-marker').length, 0);
   assert.equal(playersBox.findAllByAttr('data-role', 'webbed-badge').length, 0);
@@ -1592,7 +1611,7 @@ test('4-haunt LOBBY switcher to Talos H10-01, Talos telemetry progression, 2D SV
   assert.ok(hauntSelect && switchBtn && svg && legend);
 
   // Fallback availableHaunts includes all 10 haunts; Talos telemetry & markers hidden in Minotaur mode.
-  assert.deepEqual(hauntSelect.children.map((o) => o.value), ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy']);
+  assert.deepEqual(hauntSelect.children.map((o) => o.value), ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll']);
   assert.equal(container.findByAttr('data-role', 'talos-telemetry'), null);
   assert.equal(svg.findAllByAttr('data-role', 'defuse-marker').length, 0);
   assert.equal(svg.findAllByAttr('data-role', 'ankle-marker').length, 0);
@@ -2471,11 +2490,11 @@ test('8-haunt LOBBY switcher to Humming Clown H0-03, Clown telemetry, "C" glyph,
   // Verify default 10-haunt fallback options and labels
   assert.deepEqual(
     hauntSelect.children.map((o) => o.value),
-    ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy'],
+    ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll'],
   );
   assert.deepEqual(
     hauntSelect.children.map((o) => o.textContent),
-    ['Minotaur', 'Dracula', 'Queen', 'Talos', 'Golem', 'Drowned', 'Clown', 'Werewolf', 'Cerberus', 'Fairy Queen'],
+    ['Minotaur', 'Dracula', 'Queen', 'Talos', 'Golem', 'Drowned', 'Clown', 'Werewolf', 'Cerberus', 'Fairy Queen', 'Demon Lord', 'Jotunn Troll'],
   );
   assert.equal(container.findByAttr('data-role', 'clown-telemetry'), null);
 
@@ -3001,11 +3020,11 @@ test('10-haunt LOBBY switcher to Cerberus H5-03, Cerberus telemetry, "H" glyph, 
   // Verify default 10-haunt fallback options and labels
   assert.deepEqual(
     hauntSelect.children.map((o) => o.value),
-    ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy'],
+    ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll'],
   );
   assert.deepEqual(
     hauntSelect.children.map((o) => o.textContent),
-    ['Minotaur', 'Dracula', 'Queen', 'Talos', 'Golem', 'Drowned', 'Clown', 'Werewolf', 'Cerberus', 'Fairy Queen'],
+    ['Minotaur', 'Dracula', 'Queen', 'Talos', 'Golem', 'Drowned', 'Clown', 'Werewolf', 'Cerberus', 'Fairy Queen', 'Demon Lord', 'Jotunn Troll'],
   );
   assert.equal(container.findByAttr('data-role', 'cerberus-telemetry'), null);
 
@@ -3466,6 +3485,483 @@ test('Sidhe Fairy Queen H9-02 telemetry, "F" glyph, fairy-ward & fairy-banish SV
   assert.equal(descendants.filter((el) => el.tagName === 'IMG').length, 0);
   assert.equal(descendants.filter((el) => el.tagName === 'SCRIPT').length, 0);
   assert.equal(descendants.filter((el) => el.tagName === 'IFRAME').length, 0);
+
+  panel.dispose();
+});
+
+const W12_PKG = {
+  roomId: 'w12-room-a',
+  frameId: 'room-rh-yup-meters',
+  mapRevision: 2,
+  landmarks: [{ id: 'lm-1', kind: 'surface', label: 'Anchor', position: [-2.0, 0, -1.5] }],
+  nodeBindings: [
+    { nodeId: 'hall', position: [0, 0, 0], enterRadiusMeters: 0.75, forbidden: false },
+    { nodeId: 'spine', position: [-2.0, 0, -1.5], enterRadiusMeters: 0.75, forbidden: false },
+    { nodeId: 'mouth', position: [2.4, 0, 1.4], enterRadiusMeters: 0.75, forbidden: false },
+    { nodeId: 'corner-a', position: [-3.0, 0, 1.5], enterRadiusMeters: 0.75, forbidden: false },
+    { nodeId: 'tribute-door', position: [3.2, 0, -1.8], enterRadiusMeters: 0.75, forbidden: false },
+  ],
+};
+const W12_ALL_HAUNTS = ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll'];
+const W12_NUMERIC_ATTRS = new Set(['x', 'y', 'cx', 'cy', 'r', 'x1', 'y1', 'x2', 'y2', 'width', 'height']);
+
+function w12Players() {
+  return [
+    { id: 'p1', name: 'Alpha', nodeId: 'spine', connected: true, downed: false, trackingState: 'tracking', trackingImmune: false },
+    { id: 'p2', name: 'Bravo', nodeId: 'hall', connected: true, downed: false, trackingState: 'tracking', trackingImmune: false },
+    { id: 'p3', name: 'Charlie', nodeId: 'mouth', connected: true, downed: false, trackingState: 'tracking', trackingImmune: false },
+  ];
+}
+
+function w12Harness(extraByHaunt) {
+  const doc = createFakeDoc({ svgNs: true });
+  const container = new FakeElement('div');
+  const switchRequests = [];
+  const currentStatus = {
+    roomId: 'w12-room-a',
+    frameId: 'room-rh-yup-meters',
+    mapRevision: 2,
+    hauntType: 'minotaur',
+    // Intentionally omit availableHaunts: the Console v10 fallback must list all 12 haunts.
+    scenarioId: 'minotaur',
+    phase: 'LOBBY',
+    round: null,
+    tributes: { delivered: 0, target: 10, remaining: 10 },
+    demon: null,
+    troll: null,
+    holds: null,
+    boss: null,
+    hostPaused: false,
+    stopped: false,
+    stopGeneration: 0,
+    landmarkCount: 1,
+    nodeBindingCount: 5,
+    connectedClients: 3,
+    players: w12Players(),
+    creature: { nodeId: 'hall', state: 'Patrol' },
+    creatures: [],
+    attacks: [],
+  };
+  const fetchImpl = async (url, init = {}) => {
+    if (url === '/api/unified/status') return fakeRes(200, JSON.parse(JSON.stringify(currentStatus)));
+    if (url === '/api/rooms/w12-room-a/package') return fakeRes(200, W12_PKG, { ETag: '"rev-2-w12"' });
+    if (url === '/api/unified/switch-haunt') {
+      const parsedBody = init.body ? JSON.parse(init.body) : null;
+      switchRequests.push({ method: init.method || 'GET', headers: init.headers || {}, body: parsedBody });
+      currentStatus.hauntType = parsedBody.hauntType;
+      Object.assign(currentStatus, extraByHaunt[parsedBody.hauntType] || {});
+      return fakeRes(200, { ok: true, hauntType: currentStatus.hauntType, scenarioId: currentStatus.scenarioId, phase: currentStatus.phase, stopGeneration: 0 });
+    }
+    return fakeRes(404, { error: 'not found' });
+  };
+  const panel = mountUnifiedPanel(container, { getToken: () => 'ctrl-tok-w12', fetchImpl, pollMs: 60000, doc });
+  return { panel, container, currentStatus, switchRequests };
+}
+
+function w12AssertSvgFinite(svg) {
+  for (const node of svg.allDescendants()) {
+    assert.equal(node.namespaceURI, 'http://www.w3.org/2000/svg');
+    for (const [k, v] of Object.entries(node.attributes)) {
+      if (W12_NUMERIC_ATTRS.has(k)) assert.ok(Number.isFinite(Number(v)), `numeric SVG attr ${k}=${v} must be finite`);
+    }
+  }
+}
+
+test('Console v10: 12-haunt LOBBY switcher to Demon Lord H5-01, "L" glyph, demon circle/banish/loophole SVG rings, caller progress, Reaper mark, noise-ping counter, "solo: hard" notice, strict bargain privacy, non-Talos classification, hidden tributes & XSS safety', async () => {
+  // Static privacy: the public console must never reference the Demon private offer, the director view, or the engine nonce.
+  const panelSrc = readFileSync(panelPath, 'utf8');
+  assert.ok(
+    !/\b(bargain|whisper|signBargain|refuseBargain|offerId|signedIds|privateLog|director|matchNonce|answerIndex|riddleSecret)\b/i.test(panelSrc),
+    'unified-panel.mjs must never reference private bargain / director / nonce / riddle-key fields',
+  );
+
+  const demonBase = {
+    hp: 200,
+    maxHp: 200,
+    suppressed: false,
+    suppressedRemainingMs: 0,
+    noisePings: 0,
+    noisePingsToDash: 3,
+    dashArmed: false,
+    trueNameSpoken: false,
+    ritual: null,
+    reaper: { markedId: null, tags: 0, maxTags: 3 },
+    loopholeNodeId: 'spine',
+    circleNodeId: 'hall',
+    banishNodeId: 'spine',
+    soloHard: false,
+    outcome: null,
+    // Traps: a misbehaving server must never get these onto the public console.
+    bargain: { recipientId: 'p2', text: 'SECRET-WHISPER-TEXT', signedIds: ['p2'] },
+    signedIds: ['p2'],
+    recipientId: 'p2',
+    signed: true,
+  };
+  const { panel, container, currentStatus, switchRequests } = w12Harness({
+    demon: {
+      scenarioId: 'H5-01.demon-banish',
+      tributes: null,
+      boss: { hp: 200, maxHp: 200, outcome: null }, // compat alias must NOT make the Demon look like Talos
+      demon: demonBase,
+      holds: [],
+      creature: { nodeId: 'hall', state: 'Stalk' },
+      creatures: [{ id: 'imp-1', nodeId: 'spine', alive: true }],
+      attacks: [{ id: 'atk-1', kind: 'demon-dash', creatureId: 'demon', targetId: 'p1', hitInMs: 900 }],
+    },
+  });
+  await panel.refresh();
+
+  const summary = container.findByDataset('unifiedSummary');
+  const secret = container.findByDataset('unifiedHostSecret');
+  const hauntSelect = container.findByAttr('data-role', 'haunt-select');
+  const switchBtn = container.findByAttr('data-role', 'btn-switch-haunt');
+  const svg = container.findByAttr('data-role', 'unified-map-svg');
+  const legend = container.findByAttr('data-role', 'unified-map-legend');
+
+  // 12-haunt fallback switcher
+  assert.deepEqual(hauntSelect.children.map((o) => o.value), W12_ALL_HAUNTS);
+  assert.deepEqual(hauntSelect.children.map((o) => o.textContent).slice(-2), ['Demon Lord', 'Jotunn Troll']);
+  assert.equal(container.findByAttr('data-role', 'demon-telemetry'), null);
+
+  hauntSelect.value = 'demon';
+  secret.value = 'demon-host-secret';
+  await switchBtn.onclick();
+  assert.equal(secret.value, '', 'host secret cleared after switch');
+  assert.deepEqual(switchRequests.at(-1).body, { hauntType: 'demon' });
+  assert.equal(switchRequests.at(-1).headers['X-Haunt-Host-Secret'], 'demon-host-secret');
+  assert.match(summary.allText(), /Haunt: demon \(H5-01\.demon-banish\)/);
+  assert.doesNotMatch(summary.allText(), /Tributes:/, 'tributes === null must be hidden for the Demon');
+  assert.equal(container.findByAttr('data-role', 'talos-telemetry'), null, 'Demon must not be misclassified as Talos');
+  assert.equal(svg.findAllByAttr('data-role', 'defuse-marker').length, 0);
+
+  // Stage 1: everything locked
+  let tel = container.findByAttr('data-role', 'demon-telemetry');
+  assert.ok(tel);
+  assert.match(tel.allText(), /Demon Lord HP: 200\/200/);
+  assert.match(tel.allText(), /State: ACTIVE/);
+  assert.equal(container.findByAttr('data-role', 'demon-solo-badge'), null, 'no solo notice with a full party');
+  assert.equal(container.findByAttr('data-role', 'demon-noise-badge').textContent, 'Noise Pings: 0/3');
+  assert.equal(container.findByAttr('data-role', 'demon-truename-badge').textContent, 'AWAITING TRUE NAME');
+  assert.equal(container.findByAttr('data-role', 'demon-circle-badge').getAttribute('data-circle-state'), 'locked');
+  assert.equal(container.findByAttr('data-role', 'demon-banish-badge').getAttribute('data-banish-state'), 'locked');
+  assert.equal(container.findByAttr('data-role', 'demon-loophole-badge').getAttribute('data-loophole-state'), 'idle');
+  assert.equal(container.findByAttr('data-role', 'demon-reaper-badge'), null);
+
+  const glyph = svg.findByAttr('data-role', 'boss-glyph');
+  assert.equal(glyph.textContent, 'L');
+  assert.equal(glyph.getAttribute('data-boss'), 'demon');
+  assert.equal(svg.findByAttr('data-role', 'minotaur-label').textContent, 'DEMON LORD (Stalk)');
+  const circle = svg.findByAttr('data-overlay', 'demon-circle');
+  const banish = svg.findByAttr('data-overlay', 'demon-banish');
+  const loophole = svg.findByAttr('data-overlay', 'demon-loophole');
+  assert.ok(circle && banish && loophole);
+  assert.equal(circle.getAttribute('data-node-id'), 'hall');
+  assert.equal(circle.getAttribute('data-circle-state'), 'locked');
+  assert.ok(circle.getAttribute('stroke-dasharray'));
+  assert.equal(banish.getAttribute('data-node-id'), 'spine');
+  assert.equal(banish.getAttribute('data-banish-state'), 'locked');
+  assert.equal(loophole.getAttribute('data-node-id'), 'spine');
+  assert.equal(loophole.getAttribute('data-loophole-state'), 'idle');
+  assert.equal(svg.findByAttr('data-role', 'demon-banish-progress').getAttribute('data-progress-ms'), '0');
+  assert.equal(svg.findAllByAttr('data-role', 'player-reaper-mark').length, 0);
+  assert.equal(svg.findAllByAttr('data-role', 'charge-lane').length, 1);
+  assert.match(legend.allText(), /Demon Lord \(L\)/);
+  assert.match(legend.allText(), /Noise Pings: 0\/3/);
+
+  // Private offer data in a misbehaving payload is never rendered anywhere on the console
+  for (const text of [summary.allText(), legend.allText(), svg.allText(), container.allText()]) {
+    assert.ok(!/SECRET-WHISPER-TEXT|signedIds|recipientId/.test(text), 'private demon data must never render');
+  }
+  for (const p of container.findAllByAttr('data-role', 'player-marker')) assert.equal(p.getAttribute('data-signed'), null);
+
+  // Stage 2: R3, true name spoken, Caller p1 holding banish 1.2s/2s, circle formed by p2, p3 holds the loophole, p2 Reaper-marked, 2 noise pings
+  currentStatus.phase = 'R3';
+  currentStatus.round = 3;
+  currentStatus.demon = {
+    ...demonBase,
+    hp: 150,
+    noisePings: 2,
+    trueNameSpoken: true,
+    ritual: { callerId: 'p1', progressMs: 1200, durationMs: 2000, paused: false, needsReform: false, circleFormed: true, breaks: 0 },
+    reaper: { markedId: 'p2', tags: 1, maxTags: 3 },
+  };
+  currentStatus.holds = [
+    { kind: 'demon-banish', playerId: 'p1', nodeId: 'spine', remainingMs: 800 },
+    { kind: 'demon-circle', playerId: 'p2', nodeId: 'hall', remainingMs: 500 },
+    { kind: 'demon-loophole', playerId: 'p3', nodeId: 'spine', remainingMs: 6000 },
+  ];
+  await panel.refresh();
+  assert.equal(hauntSelect.disabled, true, 'haunt select disabled outside LOBBY');
+  tel = container.findByAttr('data-role', 'demon-telemetry');
+  assert.match(tel.allText(), /Demon Lord HP: 150\/200/);
+  assert.match(tel.allText(), /Caller: p1/);
+  assert.equal(container.findByAttr('data-role', 'demon-noise-badge').textContent, 'Noise Pings: 2/3');
+  assert.equal(container.findByAttr('data-role', 'demon-truename-badge').textContent, 'TRUE NAME SPOKEN');
+  assert.equal(container.findByAttr('data-role', 'demon-circle-badge').getAttribute('data-circle-state'), 'formed');
+  assert.equal(container.findByAttr('data-role', 'demon-banish-badge').textContent, 'Banish (@spine): HELD 1.2s/2s');
+  assert.equal(container.findByAttr('data-role', 'demon-loophole-badge').textContent, 'Loophole: HELD by p3 (6s)');
+  assert.equal(container.findByAttr('data-role', 'demon-reaper-badge').textContent, 'REAPER MARK: p2 (1/3)');
+  assert.equal(svg.findByAttr('data-overlay', 'demon-circle').getAttribute('data-circle-state'), 'formed');
+  assert.equal(svg.findByAttr('data-overlay', 'demon-circle').getAttribute('stroke'), '#10b981');
+  assert.equal(svg.findByAttr('data-overlay', 'demon-banish').getAttribute('data-banish-state'), 'held');
+  assert.equal(svg.findByAttr('data-overlay', 'demon-banish').getAttribute('data-caller-id'), 'p1');
+  const progress = svg.findByAttr('data-role', 'demon-banish-progress');
+  assert.equal(progress.getAttribute('data-progress-ms'), '1200');
+  assert.equal(progress.getAttribute('data-duration-ms'), '2000');
+  const [dash] = progress.getAttribute('stroke-dasharray').split(' ').map(Number);
+  assert.ok(Math.abs(dash - 2 * Math.PI * 15 * 0.6) < 0.1, 'progress arc is 60% of the ring');
+  assert.equal(svg.findByAttr('data-overlay', 'demon-loophole').getAttribute('data-loophole-state'), 'held');
+  assert.equal(svg.findByAttr('data-overlay', 'demon-loophole').getAttribute('data-holder-id'), 'p3');
+  assert.equal(svg.findByAttr('data-overlay', 'demon-loophole').getAttribute('stroke'), '#a855f7');
+  const reaperRing = svg.findAllByAttr('data-role', 'player-reaper-mark');
+  assert.equal(reaperRing.length, 1);
+  assert.equal(reaperRing[0].getAttribute('data-player-id'), 'p2');
+  assert.ok(container.findAllByAttr('data-role', 'reaper-mark-badge').length === 1, 'marked player row carries [REAPER MARK]');
+  assert.ok(container.findByAttr('data-role', 'reaper-mark-badge').allText().includes('REAPER MARK'));
+
+  // Stage 3: Noise Dash armed + solo hard notice
+  currentStatus.demon = { ...currentStatus.demon, noisePings: 3, dashArmed: true, soloHard: true };
+  await panel.refresh();
+  assert.equal(container.findByAttr('data-role', 'demon-noise-badge').textContent, 'Noise Pings: 3/3 DASH ARMED');
+  assert.equal(container.findByAttr('data-role', 'demon-solo-badge').textContent, 'solo: hard');
+  assert.match(legend.allText(), /solo: hard/);
+
+  // Stage 3b: ALL-STOP cancels the holds but the engine keeps callerId + progress -> PAUSED, never HELD
+  const heldHolds = currentStatus.holds;
+  currentStatus.holds = [];
+  await panel.refresh();
+  assert.equal(container.findByAttr('data-role', 'demon-banish-badge').getAttribute('data-banish-state'), 'paused');
+  assert.equal(container.findByAttr('data-role', 'demon-banish-badge').textContent, 'Banish (@spine): PAUSED 1.2s/2s');
+  assert.equal(svg.findByAttr('data-overlay', 'demon-banish').getAttribute('data-banish-state'), 'paused');
+  assert.equal(svg.findByAttr('data-role', 'demon-banish-progress').getAttribute('data-progress-ms'), '1200', 'paused progress still shown');
+  currentStatus.holds = heldHolds;
+  await panel.refresh();
+  assert.equal(container.findByAttr('data-role', 'demon-banish-badge').getAttribute('data-banish-state'), 'held');
+
+  // Stage 4A: DEMON_BANISHED (gold rings)
+  currentStatus.demon = {
+    ...currentStatus.demon,
+    soloHard: false,
+    ritual: { callerId: 'p1', progressMs: 2000, durationMs: 2000, paused: false, needsReform: false, circleFormed: true, breaks: 0 },
+    outcome: 'DEMON_BANISHED',
+  };
+  await panel.refresh();
+  assert.match(container.findByAttr('data-role', 'demon-telemetry').allText(), /\[DEMON_BANISHED\]/);
+  assert.equal(svg.findByAttr('data-overlay', 'demon-circle').getAttribute('stroke'), '#eab308');
+  assert.equal(svg.findByAttr('data-overlay', 'demon-banish').getAttribute('data-banish-state'), 'banished');
+
+  // Stage 4B: DEMON_REAPER_TAKEN (red rings)
+  currentStatus.demon = { ...currentStatus.demon, ritual: null, outcome: 'DEMON_REAPER_TAKEN' };
+  await panel.refresh();
+  assert.equal(svg.findByAttr('data-overlay', 'demon-circle').getAttribute('data-circle-state'), 'failed');
+  assert.equal(svg.findByAttr('data-overlay', 'demon-circle').getAttribute('stroke'), '#ef4444');
+  assert.equal(svg.findByAttr('data-overlay', 'demon-banish').getAttribute('data-banish-state'), 'failed');
+  w12AssertSvgFinite(svg);
+
+  // XSS safety on caller, loophole holder, reaper id, outcome, scenarioId
+  const xss = ['<img src=x onerror=alert("caller")>', '<script>alert("hole")</script>', '<iframe src="javascript:alert(1)"></iframe>', '<svg onload=alert("outcome")></svg>'];
+  currentStatus.scenarioId = '<script>alert("demon-scen")</script>';
+  currentStatus.demon = {
+    ...currentStatus.demon,
+    ritual: { callerId: xss[0], progressMs: 100, durationMs: 2000, paused: true, needsReform: false, circleFormed: false, breaks: 1 },
+    reaper: { markedId: xss[2], tags: 2, maxTags: 3 },
+    outcome: null,
+  };
+  currentStatus.holds = [{ kind: 'demon-loophole', playerId: xss[1], nodeId: 'spine', remainingMs: 1000 }];
+  await panel.refresh();
+  let text = summary.allText();
+  for (const x of xss.slice(0, 3)) assert.ok(text.includes(x), `untrusted value must appear as text: ${x}`);
+  currentStatus.demon = { ...currentStatus.demon, outcome: xss[3] };
+  await panel.refresh();
+  text = summary.allText();
+  assert.ok(text.includes(xss[3]), 'untrusted outcome must appear as text');
+  const descendants = container.allDescendants();
+  for (const tag of ['IMG', 'SCRIPT', 'IFRAME']) assert.equal(descendants.filter((el) => el.tagName === tag).length, 0);
+  w12AssertSvgFinite(svg);
+
+  panel.dispose();
+});
+
+test('Console v10: Jotunn Troll H9-03 telemetry, "J" glyph, 5-circuit pips, solved-only riddle parts, stone players, ward/crossing rings, answer-key privacy, non-Talos classification, hidden tributes & XSS safety', async () => {
+  const panelSrc = readFileSync(panelPath, 'utf8');
+  assert.ok(!/\b(answerIndex|riddleSecret|_riddleSecretForTests|matchNonce)\b/.test(panelSrc), 'console must never reference the riddle key or nonce');
+
+  const trollBase = {
+    hp: 200,
+    maxHp: 200,
+    suppressed: false,
+    suppressedRemainingMs: 0,
+    soloMode: false,
+    riddle: {
+      nodeId: 'hall',
+      totalParts: 3,
+      solvedParts: 1,
+      currentPart: 2,
+      complete: false,
+      parts: [
+        { part: 1, status: 'SOLVED', prompt: 'What has keys but opens no locks?', solvedBy: 'p1' },
+        // Traps: a misbehaving payload leaking an OPEN part's prompt/options/answer must never render.
+        { part: 2, status: 'OPEN', prompt: 'SECRET-OPEN-PROMPT', options: ['SECRET-OPTION-A', 'SECRET-OPTION-B'], answerIndex: 1 },
+        { part: 3, status: 'LOCKED', prompt: 'SECRET-LOCKED-PROMPT' },
+      ],
+    },
+    stoneIds: ['p3'],
+    stoneCount: 1,
+    circuit: { nodeId: 'corner-a', powered: false, poweredBy: null, holderId: null, circuitsPowered: 4, circuitsRequired: 5 },
+    toll: { ready: false, wardRequired: true, wardHolderId: null, crossingHolderId: null, crossingMs: 0, bridgeDurationMs: 2000, wardActive: false, crossingActive: false, paused: false, paid: false },
+    riddleNodeId: 'hall',
+    circuitNodeId: 'corner-a',
+    wardNodeId: 'spine',
+    bridgeNodeId: 'tribute-door',
+    outcome: null,
+  };
+  const { panel, container, currentStatus, switchRequests } = w12Harness({
+    troll: {
+      scenarioId: 'H9-03.troll-toll',
+      tributes: null,
+      boss: { hp: 200, maxHp: 200, outcome: null }, // compat alias must NOT make the Troll look like Talos
+      troll: trollBase,
+      creature: { nodeId: 'hall', state: 'Patrol' },
+      creatures: [{ id: 'gnome-1', nodeId: 'corner-a', alive: true }],
+      attacks: [{ id: 'atk-1', kind: 'troll-club', creatureId: 'troll', targetId: 'p2', hitInMs: 700 }],
+    },
+  });
+  await panel.refresh();
+
+  const summary = container.findByDataset('unifiedSummary');
+  const secret = container.findByDataset('unifiedHostSecret');
+  const hauntSelect = container.findByAttr('data-role', 'haunt-select');
+  const switchBtn = container.findByAttr('data-role', 'btn-switch-haunt');
+  const svg = container.findByAttr('data-role', 'unified-map-svg');
+  const legend = container.findByAttr('data-role', 'unified-map-legend');
+
+  assert.deepEqual(hauntSelect.children.map((o) => o.value), W12_ALL_HAUNTS);
+  hauntSelect.value = 'troll';
+  secret.value = 'troll-host-secret';
+  await switchBtn.onclick();
+  assert.deepEqual(switchRequests.at(-1).body, { hauntType: 'troll' });
+  assert.equal(secret.value, '');
+  assert.match(summary.allText(), /Haunt: troll \(H9-03\.troll-toll\)/);
+  assert.doesNotMatch(summary.allText(), /Tributes:/);
+  assert.equal(container.findByAttr('data-role', 'talos-telemetry'), null, 'Troll must not be misclassified as Talos');
+
+  // Stage 1: 1/3 riddle parts solved (ONLY the solved part is shown), 4/5 circuits, 1 stone player
+  const tel = container.findByAttr('data-role', 'troll-telemetry');
+  assert.ok(tel);
+  assert.match(tel.allText(), /Troll HP: 200\/200/);
+  assert.equal(container.findByAttr('data-role', 'troll-riddle-badge').textContent, 'Riddle: 1/3 solved');
+  const parts = container.findAllByAttr('data-role', 'troll-riddle-part');
+  assert.equal(parts.length, 1, 'only solved riddle parts are shown');
+  assert.equal(parts[0].getAttribute('data-part'), '1');
+  assert.match(parts[0].textContent, /^Part 1 solved by p1: What has keys but opens no locks\?$/);
+  for (const text of [container.allText(), svg.allText(), legend.allText()]) {
+    assert.ok(!/SECRET-/.test(text), 'unanswered riddle prompt/options/answer must never render');
+  }
+  assert.equal(container.findByAttr('data-role', 'troll-circuits-badge').textContent, 'Circuits: 4/5 powered');
+  assert.equal(container.findByAttr('data-role', 'troll-stone-badge').textContent, 'Stone: 1 (p3)');
+  assert.equal(container.findByAttr('data-role', 'troll-ward-badge').getAttribute('data-ward-state'), 'idle');
+  assert.equal(container.findByAttr('data-role', 'troll-crossing-badge').getAttribute('data-crossing-state'), 'locked');
+  assert.equal(container.findAllByAttr('data-role', 'stone-badge').length, 1, 'stone player row badge');
+
+  const glyph = svg.findByAttr('data-role', 'boss-glyph');
+  assert.equal(glyph.textContent, 'J');
+  assert.equal(glyph.getAttribute('data-boss'), 'troll');
+  assert.equal(svg.findByAttr('data-role', 'minotaur-label').textContent, 'TROLL (Patrol)');
+  const circuit = svg.findByAttr('data-overlay', 'troll-circuit');
+  assert.equal(circuit.getAttribute('data-node-id'), 'corner-a');
+  assert.equal(circuit.getAttribute('data-circuit-state'), 'locked');
+  assert.equal(circuit.getAttribute('data-circuits-powered'), '4');
+  const pips = svg.findAllByAttr('data-role', 'troll-circuit-pip');
+  assert.equal(pips.length, 5);
+  assert.equal(pips.filter((p) => p.getAttribute('data-powered') === 'true').length, 4);
+  assert.equal(svg.findByAttr('data-overlay', 'troll-ward').getAttribute('data-node-id'), 'spine');
+  assert.equal(svg.findByAttr('data-overlay', 'troll-crossing').getAttribute('data-node-id'), 'tribute-door');
+  const stoneRings = svg.findAllByAttr('data-role', 'player-stone-ring');
+  assert.equal(stoneRings.length, 1);
+  assert.equal(stoneRings[0].getAttribute('data-player-id'), 'p3');
+  assert.match(legend.allText(), /Troll \(J\)/);
+  assert.match(legend.allText(), /Troll Circuits: 4\/5 powered/);
+  assert.match(legend.allText(), /Riddle: 1\/3 solved/);
+
+  // Stage 1b: R3 with the riddle unsolved -> the 5th circuit is already available (it runs in parallel with the riddle)
+  currentStatus.phase = 'R3';
+  currentStatus.round = 3;
+  currentStatus.troll = { ...trollBase, circuit: { ...trollBase.circuit, circuitsPowered: 4 } };
+  await panel.refresh();
+  assert.equal(svg.findByAttr('data-overlay', 'troll-circuit').getAttribute('data-circuit-state'), 'ready', 'circuit is not gated on the riddle');
+  assert.equal(svg.findByAttr('data-overlay', 'troll-crossing').getAttribute('data-crossing-state'), 'locked', 'crossing still needs riddle + circuit');
+
+  // Stage 2: all 3 parts solved in order, circuit 5/5 powered, crossing needs a ward
+  currentStatus.phase = 'R3';
+  currentStatus.round = 3;
+  currentStatus.troll = {
+    ...trollBase,
+    riddle: {
+      ...trollBase.riddle,
+      solvedParts: 3,
+      complete: true,
+      parts: [
+        { part: 3, status: 'SOLVED', prompt: 'Third prompt', solvedBy: 'p3' },
+        { part: 1, status: 'SOLVED', prompt: 'First prompt', solvedBy: 'p1' },
+        { part: 2, status: 'SOLVED', prompt: 'Second prompt', solvedBy: 'p2' },
+      ],
+    },
+    stoneIds: [],
+    stoneCount: 0,
+    circuit: { ...trollBase.circuit, powered: true, poweredBy: 'p2', circuitsPowered: 5 },
+    toll: { ...trollBase.toll, ready: true, crossingHolderId: 'p1', crossingMs: 1200, crossingActive: false },
+  };
+  await panel.refresh();
+  const partBadges = container.findAllByAttr('data-role', 'troll-riddle-part');
+  assert.deepEqual(partBadges.map((p) => p.getAttribute('data-part')), ['1', '2', '3'], 'solved parts are shown in order');
+  assert.equal(container.findByAttr('data-role', 'troll-riddle-badge').textContent, 'Riddle: 3/3 solved');
+  assert.equal(container.findByAttr('data-role', 'troll-circuits-badge').textContent, 'Circuits: 5/5 powered');
+  assert.equal(container.findByAttr('data-role', 'troll-stone-badge').textContent, 'Stone: 0');
+  assert.equal(container.findAllByAttr('data-role', 'stone-badge').length, 0);
+  assert.equal(svg.findAllByAttr('data-role', 'player-stone-ring').length, 0);
+  assert.equal(svg.findByAttr('data-overlay', 'troll-circuit').getAttribute('data-circuit-state'), 'powered');
+  assert.equal(svg.findAllByAttr('data-role', 'troll-circuit-pip').filter((p) => p.getAttribute('data-powered') === 'true').length, 5);
+  assert.equal(svg.findByAttr('data-overlay', 'troll-ward').getAttribute('data-ward-state'), 'needed');
+  assert.equal(svg.findByAttr('data-overlay', 'troll-crossing').getAttribute('data-crossing-state'), 'held');
+  assert.match(container.findByAttr('data-role', 'troll-crossing-badge').textContent, /Crossing \(@tribute-door\): HELD 1\.2s\/2s/);
+
+  // Stage 3: ward held by p3 while p1 crosses; then a dropped ward pauses the crossing
+  currentStatus.troll = { ...currentStatus.troll, toll: { ...currentStatus.troll.toll, wardHolderId: 'p3', wardActive: true, crossingActive: true } };
+  await panel.refresh();
+  assert.equal(svg.findByAttr('data-overlay', 'troll-ward').getAttribute('data-ward-state'), 'held');
+  assert.equal(svg.findByAttr('data-overlay', 'troll-ward').getAttribute('data-holder-id'), 'p3');
+  assert.match(container.findByAttr('data-role', 'troll-ward-badge').textContent, /Ward \(@spine\): HELD p3/);
+  currentStatus.troll = { ...currentStatus.troll, toll: { ...currentStatus.troll.toll, wardHolderId: null, wardActive: false, crossingActive: false, paused: true } };
+  await panel.refresh();
+  assert.equal(svg.findByAttr('data-overlay', 'troll-crossing').getAttribute('data-crossing-state'), 'paused');
+
+  // Stage 4: solo waives the ward; toll paid = gold
+  currentStatus.troll = { ...currentStatus.troll, soloMode: true, toll: { ...currentStatus.troll.toll, wardRequired: false, paused: false } };
+  await panel.refresh();
+  assert.match(container.findByAttr('data-role', 'troll-ward-badge').textContent, /\(waived\)/);
+  assert.match(container.findByAttr('data-role', 'troll-telemetry').allText(), /Solo Mode/);
+  currentStatus.troll = { ...currentStatus.troll, toll: { ...currentStatus.troll.toll, paid: true }, outcome: 'TROLL_TOLL_PAID' };
+  await panel.refresh();
+  assert.match(container.findByAttr('data-role', 'troll-telemetry').allText(), /\[TROLL_TOLL_PAID\]/);
+  assert.equal(svg.findByAttr('data-overlay', 'troll-crossing').getAttribute('data-crossing-state'), 'paid');
+  assert.equal(svg.findByAttr('data-overlay', 'troll-crossing').getAttribute('stroke'), '#eab308');
+  assert.equal(svg.findByAttr('data-overlay', 'troll-circuit').getAttribute('stroke'), '#eab308');
+  w12AssertSvgFinite(svg);
+
+  // XSS safety on solved-part text, solvedBy, stone ids, holders, outcome
+  const xss = ['<img src=x onerror=alert("riddle")>', '<script>alert("by")</script>', '<iframe src="javascript:alert(1)"></iframe>', '<svg onload=alert("out")></svg>'];
+  currentStatus.scenarioId = '<script>alert("troll-scen")</script>';
+  currentStatus.troll = {
+    ...currentStatus.troll,
+    riddle: { ...currentStatus.troll.riddle, parts: [{ part: 1, status: 'SOLVED', prompt: xss[0], solvedBy: xss[1] }] },
+    stoneIds: [xss[2]],
+    outcome: xss[3],
+  };
+  await panel.refresh();
+  const text = summary.allText();
+  assert.ok(text.includes(xss[0]) && text.includes(xss[1]) && text.includes(xss[2]) && text.includes(xss[3]));
+  for (const tag of ['IMG', 'SCRIPT', 'IFRAME']) assert.equal(container.allDescendants().filter((el) => el.tagName === tag).length, 0);
+  w12AssertSvgFinite(svg);
 
   panel.dispose();
 });

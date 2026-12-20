@@ -143,6 +143,12 @@ const DEFAULT_HAUNT_GAME_TYPE = Object.freeze({
   werewolf: 'sardines',
   cerberus: 'zombie_lava',
   fairy: 'mafia',
+  // Wave 12. demon: RLGL fits the Noise Dash (silence is the dodge, freeze physically on RED) and is
+  // 1-player legal for the solo-hard Demon. troll: Scavenger Hunt mirrors the riddle node + circuit +
+  // bridge walk-and-hold objectives and is 1-player legal for the soloMode Troll. Both reuse existing
+  // games on purpose: B0-B10 is a locked set and no unused key fits better.
+  demon: 'red_light_green_light',
+  troll: 'scavenger_hunt',
 });
 
 // Modes with AI/solo fallback support when allowSoloFallback is explicitly enabled
