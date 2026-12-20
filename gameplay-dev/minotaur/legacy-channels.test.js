@@ -2,6 +2,7 @@
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { MAX_SEEN } = require('./engine.js');
 const campaign = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
 const minotaur = require('./haunt.js');
 const queen = require('./queen-haunt.js');
@@ -11,6 +12,7 @@ const drowned = require('./drowned-haunt.js');
 const wolf = require('./werewolf-haunt.js');
 const clown = require('./clown-haunt.js');
 const fairy = require('./fairy-haunt.js');
+const troll = require('./troll-haunt.js');
 
 const scenarios = [
   { engine: minotaur, begin: 'deliver', finish: 'finishDelivery', node: 'tribute-door', fields: { offeringId: 'off-01' } },
@@ -54,10 +56,10 @@ function fixture({ engine, begin, node, item, fields }, { anotherDown = false } 
     }
   }
   // Prevent unrelated creature damage or webbing during the timing checks.
-  cp.brain.nodeId = 'corner-a';
+  cp.brain.nodeId = engine === troll ? 'mouth' : 'corner-a';
   cp.brain.nextStepAt = cp.vt + 60000;
   for (const key of ['nextQueenWebAt', 'nextGhostSurgeAt', 'nextTalosShockAt', 'nextThrowAt',
-    'nextWerewolfLungeAt', 'nextQueenLureAt', 'chargeReadyAt']) {
+    'nextWerewolfLungeAt', 'nextQueenLureAt', 'chargeReadyAt', 'nextTrollClubAt']) {
     if (key in cp) cp[key] = cp.vt + 60000;
   }
   for (const p of (cp.engine || cp).players) p.nodeId = node;
@@ -77,10 +79,15 @@ function fixture({ engine, begin, node, item, fields }, { anotherDown = false } 
   if (engine === fairy) Object.assign(cp.boss, { changelingExposed: true, trueNameSpoken: true });
   if (begin === 'beginPour' || begin === 'beginPlace') Object.assign(cp.flood, { salted: true, saltedBy: 'p3' });
   if (begin === 'beginPlace') Object.assign(cp.flood, { poured: true, pouredBy: 'p4' });
+  if (begin === 'blessStone') Object.assign(player('p4'), { stone: true, stoneAt: cp.vt });
+  if (begin === 'beginTrollCrossing' || begin === 'beginTrollWard') {
+    for (const part of cp.riddle.parts) part.status = 'SOLVED';
+    cp.boss.circuitPowered = true;
+  }
   h.restore(cp);
   return {
     h, cmd,
-    objective: () => cmd('p1', begin, item ? { itemId: item } : fields),
+    objective: () => cmd('p1', begin, item ? { itemId: item, ...fields } : fields),
     revive: (id = 'p1', targetId = 'p2') => cmd(id, 'revive', { targetId }),
     advance: (ms) => { now += ms; h.advanceTo(now); },
   };
@@ -206,6 +213,80 @@ for (const entry of scenarios) {
     assert.deepEqual(channels(g), before);
     accepted(g.cmd('p1', finish, { channelId }));
     assert.deepEqual(channels(g), []);
+  });
+}
+
+const replayScenarios = [
+  ...scenarios.filter(({ engine, timer }) => !timer && engine !== fairy),
+  { engine: troll, begin: 'blessStone', node: troll.RIDDLE_NODE, item: 'bless-stone-01', fields: { targetId: 'p4' } },
+  { engine: troll, begin: 'beginTrollCircuit', node: troll.CIRCUIT_NODE },
+  { engine: troll, begin: 'beginTrollCrossing', node: troll.BRIDGE_NODE },
+  { engine: troll, begin: 'beginTrollWard', node: troll.WARD_NODE },
+];
+
+for (const entry of replayScenarios) {
+  test(entry.begin + ' replays the original heartbeat after cache eviction and checkpoint restore', () => {
+    const g = fixture(entry);
+    const { channelId } = accepted(g.objective());
+    // Make the Werewolf's returned overlap time change between acknowledgements.
+    const partner = entry.engine === wolf ? accepted(g.cmd('p4', 'beginRestraint')) : null;
+    const pulse = (commandId) => g.cmd('p1', 'holdAck', { commandId, channelId });
+    g.advance(100);
+    const first = accepted(pulse('pulse-a'));
+    g.advance(100);
+    const second = accepted(pulse('pulse-b'));
+    if (partner) accepted(g.cmd('p4', 'holdAck', { channelId: partner.channelId }));
+    assert.ok(first.leaseExpiresAt < second.leaseExpiresAt);
+    const lastAckAt = g.h.getNow();
+    g.advance(100);
+    const beforeEviction = g.h.checkpoint();
+    for (const viewer of [null, 'p1', 'p3']) {
+      const snapshot = JSON.stringify(g.h.getSnapshot(viewer));
+      assert.doesNotMatch(snapshot, /"renewals"|"pulse-[ab]"/, 'renewal records stay in the save only');
+    }
+    for (let i = 0; i < MAX_SEEN + 1; i++) {
+      assert.equal(accepted(g.cmd('p3', 'cancel', { channelId: 'unused' })).cancelled, false);
+    }
+    const afterEviction = g.h.checkpoint();
+
+    // Save both checkpoints before replaying anything, so a retry cannot repopulate
+    // the command cache and hide a missing record in the restored channel.
+    for (const saved of [null, beforeEviction, afterEviction]) {
+      if (saved) g.h.restore(saved);
+      const before = channels(g);
+      const hold = before.find((ch) => ch.id === channelId);
+      assert.equal(hold.holdAcknowledgedAt, lastAckAt);
+      assert.equal(hold.leaseExpiresAt, second.leaseExpiresAt);
+      assert.deepEqual(pulse('pulse-a'), { ...first, replayed: true });
+      assert.deepEqual(pulse('pulse-b'), { ...second, replayed: true });
+      assert.deepEqual(channels(g), before, 'neither replay changes the live hold');
+    }
+    g.advance(second.leaseExpiresAt - g.h.getNow() - 1);
+    assert.ok(channels(g).some((ch) => ch.id === channelId));
+    g.advance(1);
+    assert.deepEqual(channels(g), []);
+  });
+}
+
+// Older saves stored accepted acknowledgements in the bounded command
+// cache only. Minotaur persisted no engine-level replies before this change.
+for (const entry of replayScenarios.filter(({ engine }) => engine !== minotaur)) {
+  test(entry.begin + ' imports only its own accepted heartbeat from an older checkpoint', () => {
+    const g = fixture(entry);
+    const { channelId } = accepted(g.objective());
+    g.advance(100);
+    const pulse = { channelId, commandId: 'old-pulse' };
+    const first = accepted(g.cmd('p1', 'holdAck', pulse));
+    const old = g.h.checkpoint();
+    for (const hold of old.holds) delete hold.renewals;
+    old.seen.push(['p3:other-actor', first], ['p1:other-hold', { ...first, channelId: 'expired' }]);
+    g.h.restore(JSON.stringify(old));
+    const restored = channels(g).find((hold) => hold.id === channelId);
+    assert.deepEqual(restored.renewals, [['old-pulse', first]]);
+    for (let i = 0; i <= MAX_SEEN; i++) accepted(g.cmd('p3', 'cancel', { channelId: 'unused' }));
+    g.advance(200);
+    assert.deepEqual(g.cmd('p1', 'holdAck', pulse), { ...first, replayed: true });
+    assert.deepEqual(channels(g).find((hold) => hold.id === channelId), restored);
   });
 }
 

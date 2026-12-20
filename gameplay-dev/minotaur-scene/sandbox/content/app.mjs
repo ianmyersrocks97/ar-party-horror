@@ -199,7 +199,7 @@ async function newRun(fresh=false) {
   });
 
   try{
-    status.textContent='Loading run?';
+    status.textContent='Loading run...';
     stateEl.textContent='';
     refreshItemControls();
     refreshAbilityControls();

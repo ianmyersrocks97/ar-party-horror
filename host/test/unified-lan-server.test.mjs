@@ -535,7 +535,13 @@ test('unified LAN server: HTTP RoomPackage v2 (>4KB), landmark-to-node pose move
 
   // Frame mismatch rejected
   c.emit('poseUpdate', { frameId: 'f'.repeat(64), position: [2, 0, 2], trackingState: 'tracking', timestampMs: Date.now() });
-  assert.equal((await c.waitEvent('poseError')).code, 'FRAME_MISMATCH');
+  const mismatch = await c.waitEvent('poseError');
+  assert.equal(mismatch.code, 'FRAME_MISMATCH');
+  assert.equal(mismatch.sampleFrameId, 'f'.repeat(64));
+  assert.equal(mismatch.expectedFrameId, pkg.frameId);
+  // waitFrame adds a local consumption marker that isn't on the wire.
+  const { __seen, ...frameError } = await c.waitFrame((m) => m.type === 'error' && m.code === 'FRAME_MISMATCH', 'pose error');
+  assert.deepEqual(frameError, { type: 'error', ...mismatch });
 
   await c.close();
 
@@ -4683,9 +4689,18 @@ test('Wave 12 W12-B2: Jotunn Troll (H9-03.troll-toll) LOBBY switcher, strict Zod
   assert.deepEqual(stoneStatus.troll.stoneIds, [g2Id]);
   assert.equal(stoneStatus.troll.stoneCount, 1);
 
+  // The legacy schema accepts omitted IDs. An active Troll hold must still
+  // reject both omission and another channel, even when it is ready to finish.
+  const rejectOtherChannel = async (client, type, otherId) => {
+    for (const fields of [{}, { channelId: otherId }]) {
+      const errors = await rig.probe(client, type, fields);
+      assert.deepEqual(errors.map((e) => e.code), ['STALE_CHANNEL'], `${type} ${w12Json(fields)}`);
+    }
+  };
   rig.send(host, 'blessStone', { targetId: g2Id, itemId: 'bless-stone-01' });
   const blessSnap = await host.waitFrame((m) => m.type === 'snapshot' && m.you?.hold?.kind === 'troll-bless', 'bless hold');
   rig.advance(2100);
+  await rejectOtherChannel(host, 'finishBlessStone', 'retired-bless');
   const freeMark = w12Mark(g2);
   rig.send(host, 'finishBlessStone', { channelId: blessSnap.you.hold.id });
   await g2.waitFrame(w12Fresh(g2, freeMark, (m) => m.type === 'snapshot' && m.you?.stone === false), 'g2 freed');
@@ -4712,6 +4727,7 @@ test('Wave 12 W12-B2: Jotunn Troll (H9-03.troll-toll) LOBBY switcher, strict Zod
   rig.advance(1500);
   rig.dispatch(hostId, { type: 'sidestep' });
   rig.advance(1600);
+  await rejectOtherChannel(host, 'finishTrollCircuit', blessSnap.you.hold.id);
   rig.send(host, 'finishTrollCircuit', { channelId: circuitSnap.you.hold.id });
   await host.waitFrame((m) => m.type === 'snapshot' && m.haunt?.troll?.circuit?.powered === true, 'circuit powered');
   assert.equal((await rig.getStatus()).troll.circuit.circuitsPowered, 5);
@@ -4721,8 +4737,18 @@ test('Wave 12 W12-B2: Jotunn Troll (H9-03.troll-toll) LOBBY switcher, strict Zod
   rig.send(g1, 'beginTrollCrossing');
   const crossSnap = await g1.waitFrame((m) => m.type === 'snapshot' && m.you?.hold?.kind === 'troll-crossing', 'crossing hold');
   rig.send(g2, 'beginTrollWard');
-  await g2.waitFrame((m) => m.type === 'snapshot' && m.you?.hold?.kind === 'troll-ward', 'ward hold');
-  rig.advance(2100);
+  const wardSnap = await g2.waitFrame((m) => m.type === 'snapshot' && m.you?.hold?.kind === 'troll-ward', 'ward hold');
+  // Bypass rig.advance's automatic renewals. Each phone must extend its own
+  // 1500 ms lease over the wire for the 2100 ms crossing to succeed.
+  rig.clock += 700;
+  for (const [client, own, other] of [[g1, crossSnap.you.hold, wardSnap.you.hold], [g2, wardSnap.you.hold, crossSnap.you.hold]]) {
+    await rejectOtherChannel(client, 'holdAck', other.id);
+    assert.equal(client.lastSnapshot().you.hold.leaseExpiresAt, own.leaseExpiresAt);
+    assert.deepEqual(await rig.probe(client, 'holdAck', { channelId: own.id }), []);
+    assert.equal(client.lastSnapshot().you.hold.leaseExpiresAt, own.leaseExpiresAt + 700);
+  }
+  rig.clock += 1400;
+  await rejectOtherChannel(g1, 'finishTrollCrossing', wardSnap.you.hold.id);
   rig.send(g1, 'finishTrollCrossing', { channelId: crossSnap.you.hold.id });
   const doneSnap = await g1.waitFrame((m) => m.type === 'snapshot' && m.haunt?.phase === 'COMPLETE', 'troll COMPLETE');
   assert.equal(doneSnap.haunt.troll.outcome, 'TROLL_TOLL_PAID');

@@ -39,17 +39,61 @@ test('full roster search labels nonselectable entries and expands rules only whe
   const {browser,base}=await harness(t),participant=await openPage(browser,base,null,'RosterTester'),page=participant.page;
   await page.locator('#fullRoster > details').evaluate(details=>details.open=true);
   await page.waitForFunction(()=>!document.querySelector('#rosterSummary').textContent.startsWith('Loading'));
-  const {unsupported,playableProfessionCount}=await page.evaluate(async()=>{const response=await fetch('/sandbox/content/api/roster');const roster=await response.json();return {unsupported:(roster.items||[]).find(item=>item.playable===false&&item.rules)|| (roster.items||[]).find(item=>item.playable===false&&item.scope!=='dropped'&&item.scope!=='superseded'),playableProfessionCount:(roster.professions||[]).filter(profession=>profession.playable===true).length};});
+  const {unsupported,dropped,professions}=await page.evaluate(async()=>{
+    const roster=await (await fetch('/sandbox/content/api/roster')).json();
+    const candidates=roster.items.filter(item=>item.playable===false&&!['dropped','superseded'].includes(item.scope));
+    return {
+      unsupported:candidates.find(item=>item.rules)||candidates[0],
+      dropped:roster.items.find(item=>item.scope==='dropped'&&item.playable===false),
+      professions:roster.professions.filter(entry=>entry.playable===true)
+        .map(entry=>({id:entry.id,tiers:entry.runtimeCoverage.availableTiers})),
+    };
+  });
   assert.ok(unsupported,'source roster includes an item that is not implemented');
-  await page.locator('#rosterKind').selectOption('items');await page.locator('#rosterSearch').fill(String(unsupported.id));
-  await page.waitForFunction(id=>[...document.querySelectorAll('#rosterResults li')].some(row=>row.textContent.includes(id)),String(unsupported.id));
-  const row=page.locator('#rosterResults li').filter({hasText:String(unsupported.id)}).first();
-  assert.match(await row.textContent(),unsupported.rules?/Not implemented/:/Needs rules/);
-  assert.equal(await row.locator('button,select,input,a').count(),0,'roster rows are informational and cannot be selected');
-  if(unsupported.rules){const disclosure=row.locator('details');assert.equal(await disclosure.count(),1);await disclosure.locator('summary').click();assert.ok((await disclosure.locator('pre').textContent()).length>0);await screenshot(page,'roster-item-rules-desktop.png');}
+  assert.ok(dropped,'source roster also preserves dropped items');
+  await page.locator('#rosterKind').selectOption('items');
+  for(const [item,label] of [[dropped,'Dropped'],[unsupported,unsupported.rules?'Not implemented':'Needs rules']]){
+    await page.locator('#rosterSearch').fill(item.id);
+    const row=page.locator('#rosterResults li').filter({has:page.getByText(`${item.name} | ${item.id}`,{exact:true})});
+    assert.equal(await row.locator('span').textContent(),label);
+    assert.equal(await row.locator('button,select,input,a').count(),0,'roster rows are informational and cannot be selected');
+    if(item.rules){
+      const disclosure=row.locator('details');
+      assert.equal(await disclosure.count(),1);
+      assert.equal(await disclosure.evaluate(details=>details.open),false);
+      if(item===unsupported){
+        await disclosure.locator('summary').click();
+        assert.equal(await disclosure.locator('pre').isVisible(),true);
+        assert.ok((await disclosure.locator('pre').textContent()).trim().length>0);
+        await screenshot(page,'roster-item-rules-desktop.png');
+      }
+    }
+  }
   await page.locator('#rosterKind').selectOption('professions');await page.locator('#rosterSearch').fill('');await page.locator('#rosterStatus').selectOption('playable');
-  await page.waitForFunction(count=>document.querySelectorAll('#rosterResults li').length===count,playableProfessionCount);
-  assert.ok(playableProfessionCount>0);assert.equal(await page.locator('#rosterResults li span.roster-playable').count(),playableProfessionCount,'Playable filter includes Tier 1 playable class badges');
+  const expected=new Map(professions.map(({id,tiers})=>[id,`Lab class | T${tiers.join('/T')}`]));
+  assert.ok(professions.length>0);
+  assert.equal(expected.size,professions.length,'playable profession IDs in the source are unique');
+  const seen=new Set(),pageSize=50,pages=Math.ceil(expected.size/pageSize);
+  const next=page.locator('#rosterNext'),previous=page.locator('#rosterPrevious');
+  for(let index=0;index<pages;index++){
+    const start=index*pageSize,end=Math.min(start+pageSize,expected.size);
+    assert.equal(await page.locator('#rosterPage').textContent(),`${start+1} to ${end} of ${expected.size} | page ${index+1}/${pages}`);
+    assert.equal(await previous.isDisabled(),index===0);
+    assert.equal(await next.isDisabled(),index===pages-1);
+    const rows=await page.locator('#rosterResults li').evaluateAll(cards=>cards.map(card=>({
+      id:card.querySelector('strong').textContent.split(' | ').at(-1),
+      badges:[...card.querySelectorAll('span.roster-playable')].map(badge=>badge.textContent),
+    })));
+    assert.equal(rows.length,end-start);
+    for(const {id,badges} of rows){
+      assert.ok(expected.has(id),`unexpected playable profession ${id}`);
+      assert.ok(!seen.has(id),`duplicate profession ${id} on page ${index+1}`);
+      assert.deepEqual(badges,[expected.get(id)],`playable tier badge for ${id}`);
+      seen.add(id);
+    }
+    if(index+1<pages)await next.click();
+  }
+  assert.deepEqual(seen,new Set(expected.keys()),'all playable professions render across the pages');
   assert.deepEqual(participant.errors,[]);await participant.context.close();
 });
 
@@ -75,7 +119,7 @@ test('item controls preserve dynamic placements while Chef food healing and Bake
   await page.waitForFunction(()=>[...document.querySelector('#abilityTarget').options].some(option=>option.value.startsWith('player:')));
   const abilityTarget=await page.locator('#abilityTarget option[value^="player:"]').first().getAttribute('value');await page.locator('#abilityTarget').selectOption(abilityTarget);assert.equal(await page.locator('#useAbility').isDisabled(),false);await page.locator('#useAbility').click();
   await chef.waitForFunction(hp=>JSON.parse(document.querySelector('#state').textContent).players.find(player=>player.name==='Chef').hp===hp+10,abilityBefore);
-  await page.waitForFunction(()=>document.querySelector('#abilityInfo').textContent.includes('Uses this session: 1/1'));
+  await page.waitForFunction(()=>document.querySelector('#abilityInfo').textContent.includes('Uses this haunt: 1/1'));
   await page.waitForFunction(()=>document.querySelector('#abilityInfo').textContent.includes('Latest result:'));
   await screenshot(page,'baker-ability-desktop.png');
   await moveTo(page,'Baker',share.nodeRole);await moveTo(chef,'Chef',share.nodeRole);await hurt(chef,'Chef','health',1);await hurt(chef,'Chef','sanity',1);

@@ -58,6 +58,7 @@
  */
 
 const crypto = require('node:crypto');
+const { renewLease, restoreRenewals } = require('./lease-renewal.js');
 const { buildGraph, MAX_SEEN } = require('./engine.js');
 const brainLib = require('./brain.js');
 const fixture = require('./fixture.js');
@@ -1863,7 +1864,7 @@ function createTrollHaunt(options = {}) {
         if (ph !== 'R3') return fail('WRONG_PHASE', 'Bless is performed in R3');
         const ch = S.holds.get(pid);
         if (!ch || ch.kind !== 'troll-bless') return fail('NO_ACTIVE_HOLD', 'no active bless hold');
-        if (cmd.channelId !== undefined && cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'confirmation belongs to another hold');
+        if (cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'confirmation belongs to another hold');
         if (S.vt < ch.completeAt) return fail('HOLD_TOO_SHORT', '2 seconds of continuous bless hold required');
         return completeBlessHold(pid, ch, cmd.commandId);
       }
@@ -1876,7 +1877,7 @@ function createTrollHaunt(options = {}) {
         if (ph !== 'R3') return fail('WRONG_PHASE', 'the 5th circuit is powered in R3');
         const ch = S.holds.get(pid);
         if (!ch || ch.kind !== 'troll-circuit') return fail('NO_ACTIVE_HOLD', 'no active circuit hold');
-        if (cmd.channelId !== undefined && cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'confirmation belongs to another hold');
+        if (cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'confirmation belongs to another hold');
         if (S.vt < ch.completeAt) return fail('HOLD_TOO_SHORT', '3 seconds of continuous circuit hold required');
         return completeCircuitHold(pid, ch, cmd.commandId);
       }
@@ -1894,21 +1895,20 @@ function createTrollHaunt(options = {}) {
         if (isBossDone()) return fail('ALREADY_COMPLETED', 'the toll is already paid');
         const ch = S.holds.get(pid);
         if (!ch || ch.kind !== 'troll-crossing') return fail('NO_ACTIVE_HOLD', 'no active crossing hold');
-        if (cmd.channelId !== undefined && cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'confirmation belongs to another hold');
+        if (cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'confirmation belongs to another hold');
         return completeCrossing(pid, ch, cmd.commandId);
       }
       case 'holdAck': {
         const d = needAct(); if (d) return d;
         const ch = S.holds.get(pid);
         if (!ch) return fail('NO_ACTIVE_HOLD', 'no active hold to acknowledge');
-        if (cmd.channelId !== undefined && cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'heartbeat belongs to another hold');
+        if (cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'heartbeat belongs to another hold');
         if (ch.stopGeneration !== S.stopGeneration) {
           cancelHold(pid, 'stop-generation');
           return fail('STALE_GENERATION', 'hold belongs to an older stop generation');
         }
-        ch.holdAcknowledgedAt = S.vt;
-        ch.leaseExpiresAt = Math.max(ch.leaseExpiresAt, S.vt + HOLD_LEASE_MS);
-        return ok({ acked: true, channelId: ch.id, kind: ch.kind, leaseExpiresAt: ch.leaseExpiresAt });
+        const expiresAt = Math.max(ch.leaseExpiresAt, S.vt + HOLD_LEASE_MS);
+        return renewLease(ch, cmd.commandId, S.vt, expiresAt, { channelId: ch.id, kind: ch.kind });
       }
       case 'cancel': {
         const ch = S.holds.get(pid);
@@ -2546,6 +2546,7 @@ function createTrollHaunt(options = {}) {
       S.trackingImmunityDelayMs = c.trackingImmunityDelayMs;
     }
     S.seen = new Map(c.seen || []);
+    restoreRenewals(S.holds, S.seen);
     S.log = c.log || [];
     S.savedBrain = c.savedBrain || null;
     S.cur = brainLib.restoreBrain(c.brain, { graph: S.graph, positions: S.positions });

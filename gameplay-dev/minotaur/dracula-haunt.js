@@ -16,7 +16,8 @@
  *   -> COMPLETE | FAILED | STOPPED.
  */
 
-const { expireLegacySeats, releaseCombatSeat } = require('./legacy-seat-expiry.js');
+const { expireLegacySeats, legacyPartyWiped, releaseCombatSeat } = require('./legacy-seat-expiry.js');
+const { renewLease, restoreRenewals } = require('./lease-renewal.js');
 const { buildGraph, MAX_SEEN } = require('./engine.js');
 const brainLib = require('./brain.js');
 const fixture = require('./fixture.js');
@@ -476,7 +477,7 @@ function createDraculaHaunt(options = {}) {
   function checkLose() {
     const ph = phase();
     if (!PLAY.includes(ph) || S.players.size === 0) return;
-    if (playersSorted().every((p) => p.downed || (!p.connected && (p.goneMs || 0) >= DISCONNECT_GRACE_MS))) {
+    if (legacyPartyWiped(S, DISCONNECT_GRACE_MS)) {
       S.camp = CAMP.failCampaign(S.camp, S.rep.fail[ph], { allDowned: true }, S.real);
       cancelChannels('failed');
       S.cur.stop();
@@ -719,7 +720,7 @@ function createDraculaHaunt(options = {}) {
     const totalDt = real - S.lastReal;
     S.lastReal = real;
     S.real = real;
-    if (S.stopped || S.hostPaused || !S.camp || totalDt === 0) return true;
+    if (S.stopped || S.hostPaused || !S.camp || S.players.size === 0 || totalDt === 0) return true;
     const ph = S.camp.phase;
     if (ph === 'BREATHER_1' || ph === 'BREATHER_2') {
       S.breatherElapsed += totalDt;
@@ -1104,9 +1105,8 @@ function createDraculaHaunt(options = {}) {
           cancelHold(pid, 'stop-generation');
           return fail('STALE_GENERATION', 'hold belongs to an older stop generation');
         }
-        ch.holdAcknowledgedAt = S.vt;
-        ch.leaseExpiresAt = Math.min(S.vt + HOLD_LEASE_MS, ch.completeAt + HOLD_LEASE_MS);
-        return ok({ acked: true, channelId: ch.id, leaseExpiresAt: ch.leaseExpiresAt });
+        const expiresAt = Math.min(S.vt + HOLD_LEASE_MS, ch.completeAt + HOLD_LEASE_MS);
+        return renewLease(ch, cmd.commandId, S.vt, expiresAt, { channelId: ch.id });
       }
       case 'cancel': {
         const ch = S.holds.get(pid);
@@ -1533,6 +1533,7 @@ function createDraculaHaunt(options = {}) {
       S.trackingImmunityDelayMs = c.trackingImmunityDelayMs;
     }
     S.seen = new Map(c.seen || []);
+    restoreRenewals(S.holds, S.seen);
     S.log = c.log || [];
 
     // Legacy checkpoints could give one actor conflicting channels. Require a fresh start.
