@@ -5,19 +5,23 @@ system_id: haunts-finales
 ---
 # Haunts and finales
 
-**Purpose:** the catalog of haunts and their source-grounded finale objectives.
+## LAN campaigns
 
-**Current coverage (2026-12-18 Wave 1):** 27 source-grounded finale scenarios are playable as Content Lab slices (including Wave 1 finale waves and flood-rise warning wiring), while the Minotaur haunt remains the sole full multi-round loop running end to end on the unified LAN host.
+The lobby offers 16 haunts with preparation, three rounds and breathers. The host can change the selection in the lobby. These are the names shown by the operator console, in display order.
 
-**Interfaces**
-- Haunt and finale catalog with source-grounded scenario definitions, role bindings, and solo/multiplayer adjustments.
-- Haunt handlers and extra haunt families built on the content runtime with checkpoint persistence.
-- Finale objectives evaluated deterministically by the runtime for win, lose, and failure conditions.
+- Minotaur, Dracula, Queen and Talos
+- Golem, Drowned, Clown and Werewolf
+- Cerberus, Fairy Queen, Demon Lord and Jotunn Troll
+- Guardian Wakes, The Flood, Hulking Brute and Speak the Name
 
-**Dependencies:** content runtime; items; professions.
+The last four are Wave 13. Each has its own encounter rules, phone controls and console display. They share timing, reconnect, interruption and privacy rules. Their default game types reuse the existing rules catalog. Changing a game type does not add another haunt.
 
-**Evidence:** covered by the `content-runtime` suite (including finale wave suites). Only the Minotaur haunt is playable as a full multi-round loop.
+## Scene lab finales
 
-**Limitations:** the 27 Content Lab scenarios test finale objective slices rather than full multi-round AR encounters; physical AR integration follows the native Minotaur gate.
+The browser lab offers 27 finale scenarios. These isolate objectives so testers can exercise item effects, profession abilities, player counts and win or loss conditions in a simulated room. The lab can save and restore its own runs. A matching theme in the LAN lobby does not imply identical controls, timing or progression.
 
-**Next:** after the native Minotaur physical playtest, bring a second haunt onto the full multi-round loop.
+## What the checks establish
+
+The content checks cover finale definitions, runtime decisions and saved state. Separate LAN tests drive Wave 13 through complete campaigns with simulated phones, including solo and multiplayer coverage for Hulking Brute. The phone compatibility check replays captured test frames through the staged native parsers. Physical movement, camera alignment and two-phone play still require a device run.
+
+See [haunt runtime](haunt-runtime.md), [content runtime](content-runtime.md) and [phone and host](phone-host.md).

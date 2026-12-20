@@ -147,16 +147,23 @@ test('browser STOP mid-hold cancels the real held delivery and stays latched, al
 test('browser debug strike button sends the validated strike command and the server applies 20', async (t) => {
   const { page, dev } = await setup(t, () => {
     const g = makeGame(ROOM, 11);
-    runUntil(g, () => g.h.getPhase() === 'R2', 900000);
+    // The script drives the same tick that enters R2. Leave the first strike to the phone.
+    runUntil(g, () => g.h.getPhase() === 'R2', 900000, { noStrike: true });
     const cp = g.h.checkpoint();
     const here = cp.engine.players.find((p) => p.id === 'p1').nodeId;
     for (const id of Object.keys(cp.cnodes)) cp.cnodes[id] = here; // everything in reach
     return quiet(cp);
   });
-  await waitSnap(page, (s) => s.haunt.phase === 'R2' && s.haunt.strikeTargets.length > 0);
+  const initial = await waitSnap(page, (s) => s.haunt.phase === 'R2' && s.haunt.strikeTargets.length > 0);
+  assert.ok(initial.haunt.creatures.every((c) => c.alive), 'no scripted kills before the click');
+  const hits = () => dev.haunt.getTribute().events.filter((e) => e.type === 'tribute-creature-damaged');
+  assert.equal(hits().length, 0);
   assert.match(await page.locator('#h-strike').textContent(), /browser debug adapter/);
   await page.locator('#h-strike').click();
   const s = await waitSnap(page, (x) => x.haunt.creatures.some((c) => !c.alive));
-  assert.equal(s.haunt.creatures.filter((c) => !c.alive).length, 1);
-  assert.ok(dev.haunt.getTribute().events.some((e) => e.type === 'tribute-creature-damaged' && e.amount === H.ATTACK_CONFIG.STRIKE_DAMAGE));
+  const killed = s.haunt.creatures.filter((c) => !c.alive);
+  assert.equal(killed.length, 1);
+  assert.equal(hits().length, 1);
+  assert.equal(hits()[0].creatureId, killed[0].id);
+  assert.equal(hits()[0].amount, H.ATTACK_CONFIG.STRIKE_DAMAGE);
 });

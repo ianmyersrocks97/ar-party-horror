@@ -5,19 +5,22 @@ system_id: content-runtime
 ---
 # Content runtime
 
-**Purpose:** the shared deterministic game runtime for rooms and sessions: room layouts, join/resume/disconnect, checkpoints, per-viewer snapshot redaction, campaign lifecycle, and tribute rounds. Hosts the Content Lab roster of 266 playable item types (293 instances), 103 selectable professions (+ Faith Leader in its dedicated authenticated runtime + CEO kept SPEC_BLOCKED), live Wave 7 sandbox producers (`damage-cause` spray/acid, `mind-event`, `director-record`, `grapple`, `curse-grab`, `shop-tx`), and 27 source-grounded finale scenarios.
+The scene lab is a browser environment for testing layouts, items, professions and finale objectives. Its HTTP sessions and saves are separate from the [16 LAN campaigns](haunts-finales.md).
 
-**Interfaces**
-- HTTP routes for roster discovery, run creation, join, resume, disconnect, commands, and checkpoints on an ephemeral or local port.
-- Per-viewer `publicSnapshot` redaction: private item and profession intel (including ritual, mystic, relic, and targeted reveal events) is stripped from other players' views.
-- Campaign lifecycle: phase list, breather advance (host only), terminal phases, and all-stop.
-- Session checkpoints: deterministic plain JSON save/restore preserving Wave 4, Wave 5, and Wave 6 item, profession, and finale state, with actor/monster cross-checks, excluded-item rejection, in-place rollback guards, and stale-save rejection.
-- Pure read-only world-effect queries (such as ward repel checks) prevent unintended state mutation during probe evaluations.
+## Catalog and interactions
 
-**Dependencies:** Node.js; scene server; item, profession, and haunt-finale modules.
+- The lab has 27 finale scenarios, 266 playable item types, 293 placed instances per room and 103 selectable professions. The dedicated Faith Leader flow runs separately. CEO remains unavailable pending a rules decision.
+- The searchable roster distinguishes playable entries, unimplemented rules, missing rules and dropped or superseded entries. Results show up to 50 entries per page. Playable class badges identify the implemented tiers. Expanding a rules card does not select it.
+- The simulator supplies damage causes, mental effects, recorded observations, grabs and shop transactions for testing. Read-only checks of world effects leave the run unchanged. A simulated event does not establish that a device sensor can produce it.
 
-**Evidence:** non-browser content suites (including Wave 4, Wave 5, and Wave 6 integration, redaction, checkpoints, and roster HTTP checks) map to suite `content-runtime` in `TEST_RESULTS.json`. Browser and emulated-phone suites run separately.
+## Run startup and recovery
 
-**Limitations:** the persistent local preview can be stale and is not automatically restarted; non-Minotaur scenarios run as simulated Content Lab finale slices rather than full multi-round AR loops.
+The interface publishes readiness only after loading the model, committing the active run and resuming a saved participant when needed. Replay can replace a pending join. Late joins and polls from an earlier run cannot replace current state. A failed replacement restores the previous run, and Join can retry an initial load failure.
 
-**Next:** keep the runtime stable alongside native Unity `BuildP3` compilation and physical Minotaur playtesting.
+The server issues a new connection generation on resume and rejects requests from older connections. An idle disconnect cancels the player’s active hold. Each viewer receives a filtered snapshot that excludes other players’ private item and profession information.
+
+## Persistence and checks
+
+Room edits use revision checks. Reading an older supported layout can append defaults in memory without overwriting the saved room. Session checkpoints preserve item, profession, encounter and campaign state. Restore validates participants, enemies and item references before accepting a save.
+
+Content checks cover roster consistency, startup races, reconnects, effects, redaction and saved state. Browser checks separately exercise controls and narrow layouts. The persistent preview can still serve older content until explicitly restarted. Neither kind of check establishes physical phone acceptance.
