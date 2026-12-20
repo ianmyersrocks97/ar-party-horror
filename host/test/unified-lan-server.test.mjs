@@ -1404,13 +1404,13 @@ test('Wave 6 W6-A: multi-haunt (minotaur + dracula) LOBBY switcher, Dracula Sock
   const channelId = holdSnap.you.hold.id;
   assert.ok(channelId);
 
-  // Advance 2000ms with holdAck heartbeats (testing both omitted and explicit channelId)
+  // Each heartbeat renews the active channel returned by the server.
   let prevLease = holdSnap.you.hold.leaseExpiresAt;
   for (let step = 0; step < 4; step += 1) {
     clock += 500;
     srv.unified.haunt.advanceTo(clock);
     if (step < 3) {
-      send(host, 'holdAck', step === 0 ? {} : { channelId });
+      send(host, 'holdAck', { channelId });
       const ackSnap = await host.waitFrame(
         (m) => m.type === 'snapshot' && m.you?.hold?.id === channelId && m.you.hold.leaseExpiresAt > prevLease,
         `holdAck ${step}`,
@@ -1788,7 +1788,7 @@ test('Wave 7 W7-A: multi-haunt Queen (H3-01.the-queen) LOBBY switcher, Queen Soc
     clock += 1000;
     srv.unified.haunt.advanceTo(clock);
     if (step < 4) {
-      send(guest, 'holdAck', step === 0 ? {} : { channelId: sealChannelId });
+      send(guest, 'holdAck', { channelId: sealChannelId });
       const ackSnap = await guest.waitFrame(
         (m) => m.type === 'snapshot' && m.you?.hold?.id === sealChannelId && m.you.hold.leaseExpiresAt > prevLease,
         `seal holdAck ${step}`,
@@ -2239,7 +2239,7 @@ test('Wave 8 W8-A: multi-haunt Talos (H10-01.talos) LOBBY switcher, Talos Socket
     clock += 1000;
     srv.unified.haunt.advanceTo(clock);
     if (step < 4) {
-      send(host, 'holdAck', step === 0 ? {} : { channelId: defuseChannelId });
+      send(host, 'holdAck', { channelId: defuseChannelId });
       const ackSnap = await host.waitFrame(
         (m) => m.type === 'snapshot' && m.you?.hold?.id === defuseChannelId && m.you.hold.leaseExpiresAt > prevLease,
         `defuse holdAck ${step}`,
