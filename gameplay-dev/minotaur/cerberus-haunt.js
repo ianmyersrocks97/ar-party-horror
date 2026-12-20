@@ -186,6 +186,7 @@ const ok = (extra) => Object.assign({ ok: true }, extra || {});
 
 function createCerberusHaunt(options = {}) {
   let S;
+  let expiryBatch = null; // scoped to one synchronous clock advance, never checkpointed
 
   // ------------------------------------------------------------ build / state
   function build(opts) {
@@ -674,10 +675,16 @@ function createCerberusHaunt(options = {}) {
       }
 
       if (ch.kind === 'cerberus-tribute') {
+        const witness = getTributeWitness(pid);
         if (S.boss.tributesDelivered >= TRIBUTES_REQUIRED) {
           cancelHold(pid, 'tributes-complete');
-        } else if (!getTributeWitness(pid).ok) {
+        } else if (!witness.ok) {
           cancelHold(pid, 'witness-lost');
+        } else {
+          // A different witness (including the solo director) can take over without
+          // granting the bearer a new heartbeat or restarting the tribute.
+          ch.witnessId = witness.witnessId;
+          ch.directorWitness = witness.directorWitness;
         }
       } else if (ch.kind === 'cerberus-gate') {
         if (!isGateReady()) {
@@ -772,11 +779,13 @@ function createCerberusHaunt(options = {}) {
 
   function checkLose() {
     const ph = phase();
-    if (!PLAY.includes(ph) || S.players.size === 0) return;
+    if (!PLAY.includes(ph) || S.hostPaused || S.players.size === 0) return;
     if (S.boss.markTags >= MAX_MARK_TAGS) {
       failRun('mark-tags-exceeded', { markTagsExceeded: true, markTags: S.boss.markTags });
       return;
     }
+    // Only a party wipe depends on the final roster. A third mark still ends combat immediately.
+    if (expiryBatch && S.vt === expiryBatch.at) return;
     if (playersSorted().every((p) => p.downed || (!p.connected && (p.goneMs || 0) >= DISCONNECT_GRACE_MS))) {
       failRun('party-wiped', { allDowned: true });
     }
@@ -1122,8 +1131,16 @@ function createCerberusHaunt(options = {}) {
     let remaining = totalDt;
     while (remaining > 0 && !S.stopped && !S.hostPaused && PLAY.includes(phase())) {
       const targetVt = S.vt + remaining;
+      if (expiryBatch) expiryBatch.at = targetVt;
       let nextBoundary = targetVt;
+      let wipeAt = S.vt;
       for (const p of S.players.values()) {
+        if (!p.downed) {
+          // Only the last absent survivor's grace deadline can cause a wipe. Avoid
+          // introducing extra combat ticks while a living player is still connected.
+          const grace = p.connected ? Infinity : DISCONNECT_GRACE_MS - (p.goneMs || 0);
+          wipeAt = Math.max(wipeAt, S.vt + grace);
+        }
         if (p.trackingState !== 'tracking' && !p.trackingImmune && p.trackingLostAtVt !== null) {
           const due = p.trackingLostAtVt + S.trackingImmunityDelayMs;
           // Step to due - 1 first so any damage landing strictly before the anti-cheat delay
@@ -1135,6 +1152,7 @@ function createCerberusHaunt(options = {}) {
           }
         }
       }
+      if (wipeAt > S.vt && wipeAt < nextBoundary) nextBoundary = wipeAt;
       if (S.boss.suppressedUntil !== null && S.boss.suppressedUntil > S.vt && S.boss.suppressedUntil < nextBoundary) {
         nextBoundary = S.boss.suppressedUntil;
       }
@@ -1584,6 +1602,7 @@ function createCerberusHaunt(options = {}) {
         }
         syncBrainPlayers();
         log('resume', { by: pid, stopGeneration: S.stopGeneration });
+        checkLose();
         return ok({ stopGeneration: S.stopGeneration });
       }
       case 'trackingState': {
@@ -1962,6 +1981,8 @@ function createCerberusHaunt(options = {}) {
       if (pid === S.host && S.hostPaused) {
         S.hostPaused = false;
         log('host-resumed', { playerId: pid });
+        validateChannels();
+        checkLose();
       }
     } else {
       if (pid === S.host && S.pauseOnHostDisconnect && S.camp && !TERMINAL.includes(S.camp.phase) && !S.stopped && !S.hostPaused) {
@@ -1980,31 +2001,51 @@ function createCerberusHaunt(options = {}) {
   }
 
   function expireSeat(pid, real) {
-    if (Number.isFinite(real)) advanceTo(real);
-    const p = player(pid);
-    if (!p || p.connected) return { ok: false, expired: false };
+    return expireSeats([pid], real);
+  }
 
-    // Return any carried items to the floor at the player's last node so the party cannot soft-lock
+  // The LAN host owns reconnect deadlines. Settle all due reservations at one instant,
+  // with one promotion and one validation of the retained party's ritual roles.
+  function expireSeats(ids, real) {
+    const due = new Set(Array.isArray(ids) ? ids : []);
+    const expired = new Set(playersSorted().filter((p) => !p.connected && due.has(p.id)).map((p) => p.id));
+    if (Number.isFinite(real)) {
+      if (expired.size) expiryBatch = { at: null };
+      try { advanceTo(real); } finally { expiryBatch = null; }
+    }
+    if (!expired.size) return { ok: false, expired: false };
+
+    // Return each unspent item to its bearer's last node while all seats still exist.
     for (const item of S.items.values()) {
-      if (item.state === 'CARRIED' && item.carriedBy === pid) {
+      if (item.state === 'CARRIED' && expired.has(item.carriedBy)) {
+        item.nodeId = player(item.carriedBy).nodeId;
         item.state = 'STAGED';
         item.carriedBy = null;
-        item.nodeId = p.nodeId;
       }
     }
-    cancelHold(pid, 'seat-expired');
-    S.revives = S.revives.filter((r) => r.reviverId !== pid && r.targetId !== pid);
-    for (const a of S.attacks.slice()) {
-      if (a.targetId === pid) dropAttack(a, 'seat-expired');
+    for (const pid of expired) {
+      cancelHold(pid, 'seat-expired');
+      delete S.strikeAt[pid];
+      S.players.delete(pid);
     }
-    S.players.delete(pid);
+    S.revives = S.revives.filter((r) => {
+      if (!expired.has(r.reviverId) && !expired.has(r.targetId)) return true;
+      log('revive-cancelled', { reviverId: r.reviverId, targetId: r.targetId, reason: 'seat-expired' });
+      return false;
+    });
+    for (const a of S.attacks.slice()) {
+      if (expired.has(a.targetId)) dropAttack(a, 'seat-expired');
+    }
     syncBrainPlayers();
 
+    const remaining = playersSorted();
+    for (let i = 0; i < expired.size; i += 1) log('seat-expired', { remainingPlayers: remaining.length });
     let promotedHost = null;
     let hostResumed = false;
-    if (S.host === pid) {
-      const nextConnected = playersSorted().find((x) => x.connected) || null;
-      const nextAny = nextConnected || playersSorted()[0] || null;
+    if (expired.has(S.host)) {
+      const previousHost = S.host;
+      const nextConnected = remaining.find((x) => x.connected) || null;
+      const nextAny = nextConnected || remaining[0] || null;
       S.host = nextAny ? nextAny.id : null;
       if (S.host) {
         if (S.camp && S.camp.partyAtStart.includes(S.host)) S.camp.hostActorId = S.host;
@@ -2021,18 +2062,25 @@ function createCerberusHaunt(options = {}) {
           hostResumed = false;
           if (!wasPaused) cancelChannels('host-disconnected');
         }
-        log('host-promoted', { previousHost: pid, newHost: S.host, reason: 'host-seat-expired' });
+        log('host-promoted', { previousHost, newHost: S.host, reason: 'host-seat-expired' });
       } else {
         if (S.hostPaused) {
           S.hostPaused = false;
           hostResumed = true;
         }
         cancelChannels('host-expired');
-        log('host-expired', { previousHost: pid });
+        log('host-expired', { previousHost });
       }
     }
-    if (!S.hostPaused) validateChannels();
-    if (!S.stopped && S.players.size > 0) checkLose();
+    if (S.hostPaused) {
+      // Do not cancel a frozen tribute on a temporary lack of witnesses. Rebind on thaw.
+      for (const ch of S.holds.values()) {
+        if (ch.kind === 'cerberus-tribute' && expired.has(ch.witnessId)) ch.witnessId = null;
+      }
+    } else {
+      validateChannels();
+      checkLose();
+    }
     return { ok: true, expired: true, promotedHost, hostResumed };
   }
 
@@ -2338,6 +2386,7 @@ function createCerberusHaunt(options = {}) {
     dispatch,
     forceAllStop,
     expireSeat,
+    expireSeats,
     advanceTo,
     getSnapshot,
     checkpoint,
