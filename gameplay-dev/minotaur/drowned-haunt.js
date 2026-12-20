@@ -1366,6 +1366,7 @@ function createDrownedHaunt(options = {}) {
         if (ph !== 'R3') return fail('WRONG_PHASE', 'salting the seal door is performed in R3');
         if (S.flood.salted) return fail('ALREADY_SALTED', 'tribute-door is already salted');
         if (S.holds.has(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold');
+        if (S.revives.some((r) => r.reviverId === pid)) return fail('CHANNEL_BUSY', 'already performing a revive');
         if (p.nodeId !== SALT_NODE) return fail('WRONG_NODE', `move to ${SALT_NODE} to salt the seal door`);
         for (const h of S.holds.values()) {
           if (h.kind === 'salt') return fail('SALT_IN_PROGRESS', 'another player is already salting tribute-door');
@@ -1412,7 +1413,7 @@ function createDrownedHaunt(options = {}) {
         if (ph !== 'R3') return fail('WRONG_PHASE', 'salting the seal door is performed in R3');
         const ch = S.holds.get(pid);
         if (!ch || ch.kind !== 'salt') return fail('NO_ACTIVE_HOLD', 'no active salt hold');
-        if (cmd.channelId !== undefined && cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'confirmation belongs to another hold');
+        if (cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'confirmation belongs to another hold');
         if (S.vt < ch.completeAt) return fail('HOLD_TOO_SHORT', 'five seconds of continuous salt hold required');
         const item = S.items.get(ch.itemId);
         if (!item || item.state !== 'CARRIED' || item.carriedBy !== pid || p.nodeId !== SALT_NODE) {
@@ -1453,6 +1454,7 @@ function createDrownedHaunt(options = {}) {
         const roleCheck = canPerformPourRole(pid);
         if (!roleCheck.allowed) return fail('ROLE_CONFLICT', roleCheck.message);
         if (S.holds.has(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold');
+        if (S.revives.some((r) => r.reviverId === pid)) return fail('CHANNEL_BUSY', 'already performing a revive');
         if (p.nodeId !== POUR_NODE) return fail('WRONG_NODE', `move to ${POUR_NODE} to pour the blessing`);
         for (const h of S.holds.values()) {
           if (h.kind === 'pour') return fail('POUR_IN_PROGRESS', 'another player is already pouring at mouth');
@@ -1499,7 +1501,7 @@ function createDrownedHaunt(options = {}) {
         if (ph !== 'R3') return fail('WRONG_PHASE', 'pouring the blessing is performed in R3');
         const ch = S.holds.get(pid);
         if (!ch || ch.kind !== 'pour') return fail('NO_ACTIVE_HOLD', 'no active pour hold');
-        if (cmd.channelId !== undefined && cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'confirmation belongs to another hold');
+        if (cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'confirmation belongs to another hold');
         if (S.vt < ch.completeAt) return fail('HOLD_TOO_SHORT', 'three seconds of continuous pour hold required');
         const roleCheck = canPerformPourRole(pid);
         if (!roleCheck.allowed) {
@@ -1548,6 +1550,7 @@ function createDrownedHaunt(options = {}) {
         const roleCheck = canPerformPlaceRole(pid);
         if (!roleCheck.allowed) return fail('ROLE_CONFLICT', roleCheck.message);
         if (S.holds.has(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold');
+        if (S.revives.some((r) => r.reviverId === pid)) return fail('CHANNEL_BUSY', 'already performing a revive');
         if (p.nodeId !== PLACE_NODE) return fail('WRONG_NODE', `carry the relic to ${PLACE_NODE} to place it`);
         for (const h of S.holds.values()) {
           if (h.kind === 'place') return fail('PLACE_IN_PROGRESS', 'another player is already placing the relic');
@@ -1594,7 +1597,7 @@ function createDrownedHaunt(options = {}) {
         if (ph !== 'R3') return fail('WRONG_PHASE', 'placing the drowned relic is performed in R3');
         const ch = S.holds.get(pid);
         if (!ch || ch.kind !== 'place') return fail('NO_ACTIVE_HOLD', 'no active place hold');
-        if (cmd.channelId !== undefined && cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'confirmation belongs to another hold');
+        if (cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'confirmation belongs to another hold');
         if (S.vt < ch.completeAt) return fail('HOLD_TOO_SHORT', 'three seconds of continuous place hold required while carrying');
         const roleCheck = canPerformPlaceRole(pid);
         if (!roleCheck.allowed) {
@@ -1642,7 +1645,7 @@ function createDrownedHaunt(options = {}) {
         const d = needUp(); if (d) return d;
         const ch = S.holds.get(pid);
         if (!ch) return fail('NO_ACTIVE_HOLD', 'no active hold to acknowledge');
-        if (cmd.channelId !== undefined && cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'heartbeat belongs to another hold');
+        if (cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'heartbeat belongs to another hold');
         if (ch.stopGeneration !== S.stopGeneration) {
           cancelHold(pid, 'stop-generation');
           return fail('STALE_GENERATION', 'hold belongs to an older stop generation');
@@ -1775,6 +1778,9 @@ function createDrownedHaunt(options = {}) {
         if (!PLAY.includes(ph)) return fail('WRONG_PHASE', 'no revives outside a round');
         if (!target || !target.downed) return fail('NOT_DOWNED', 'target is not down');
         if (p.nodeId !== target.nodeId) return fail('WRONG_NODE', 'reach the downed player first');
+        if (S.holds.has(pid) || S.revives.some((r) => r.reviverId === pid)) {
+          return fail('CHANNEL_BUSY', 'already performing a hold or revive');
+        }
         if (S.revives.some((r) => r.targetId === target.id)) return fail('ALREADY_REVIVING', 'already being revived');
         S.revives.push({ reviverId: pid, targetId: target.id, startedAt: S.vt, completeAt: S.vt + REVIVE_MS });
         log('revive-started', { reviverId: pid, targetId: target.id, completeAt: S.vt + REVIVE_MS });
@@ -2155,7 +2161,11 @@ function createDrownedHaunt(options = {}) {
     }, c.flood || {});
     S.holds = new Map((c.holds || []).map((h) => [h.playerId, h]));
     S.holdN = c.holdN || 0;
-    S.revives = c.revives || [];
+    // Older saves could contain a hold and revives for the same seat, or multiple revives.
+    // Keep the hold and discard ambiguous revive progress so it cannot complete after restore.
+    const savedRevives = c.revives || [];
+    S.revives = savedRevives.filter((r) => !S.holds.has(r.reviverId)
+      && !savedRevives.some((other) => other !== r && other.reviverId === r.reviverId));
     S.breatherElapsed = c.breatherElapsed || 0;
     S.drownedHitWindow = c.drownedHitWindow || [];
     S.attacks = c.attacks || [];

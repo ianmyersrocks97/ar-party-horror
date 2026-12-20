@@ -1493,6 +1493,7 @@ function createFairyHaunt(options = {}) {
         if (!S.boss.trueNameSpoken) return fail('TRUE_NAME_NOT_SPOKEN', 'speak the True Name at spine first');
         if (S.boss.soloMode) return fail('SOLO_NO_WARD_NEEDED', 'solo mode banishes directly at mouth without a ward holder');
         if (S.holds.has(pid)) return fail('ALREADY_CHANNELLING', 'already performing a ritual hold');
+        if (S.revives.some((r) => r.reviverId === pid)) return fail('CHANNEL_BUSY', 'already performing a revive');
         if (p.nodeId !== WARD_NODE) return fail('WRONG_NODE', `move to ${WARD_NODE} to hold the fairy ward`);
 
         const { wardHold } = getWardBanishHolds();
@@ -1544,6 +1545,7 @@ function createFairyHaunt(options = {}) {
         if (!S.boss.changelingExposed) return fail('CHANGELING_NOT_EXPOSED', 'expose the changeling first');
         if (!S.boss.trueNameSpoken) return fail('TRUE_NAME_NOT_SPOKEN', 'speak the True Name at spine first');
         if (S.holds.has(pid)) return fail('ALREADY_CHANNELLING', 'already performing a ritual hold');
+        if (S.revives.some((r) => r.reviverId === pid)) return fail('CHANNEL_BUSY', 'already performing a revive');
         if (p.nodeId !== BANISH_NODE) return fail('WRONG_NODE', `move to ${BANISH_NODE} to banish the Fairy Queen`);
 
         const { banishHold } = getWardBanishHolds();
@@ -1813,6 +1815,9 @@ function createFairyHaunt(options = {}) {
         if (!PLAY.includes(ph)) return fail('WRONG_PHASE', 'no revives outside a round');
         if (!target || !target.downed) return fail('NOT_DOWNED', 'target is not down');
         if (p.nodeId !== target.nodeId) return fail('WRONG_NODE', 'reach the downed player first');
+        if (S.holds.has(pid) || S.revives.some((r) => r.reviverId === pid)) {
+          return fail('CHANNEL_BUSY', 'already performing a hold or revive');
+        }
         if (S.revives.some((r) => r.targetId === target.id)) return fail('ALREADY_REVIVING', 'already being revived');
         S.revives.push({ reviverId: pid, targetId: target.id, startedAt: S.vt, completeAt: S.vt + REVIVE_MS });
         log('revive-started', { reviverId: pid, targetId: target.id, completeAt: S.vt + REVIVE_MS });
@@ -2309,7 +2314,11 @@ function createFairyHaunt(options = {}) {
     };
     S.holds = new Map((c.holds || []).map((h) => [h.playerId, h]));
     S.holdN = c.holdN || 0;
-    S.revives = c.revives || [];
+    // Older saves could contain a hold and revives for the same seat, or multiple revives.
+    // Keep the hold and discard ambiguous revive progress so it cannot complete after restore.
+    const savedRevives = c.revives || [];
+    S.revives = savedRevives.filter((r) => !S.holds.has(r.reviverId)
+      && !savedRevives.some((other) => other !== r && other.reviverId === r.reviverId));
     S.breatherElapsed = c.breatherElapsed || 0;
     S.attacks = c.attacks || [];
     S.atkN = c.atkN || 0;

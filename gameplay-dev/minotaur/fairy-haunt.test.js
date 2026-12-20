@@ -1553,3 +1553,47 @@ test('18. Mid-banish checkpoint & restore preserves secret changeling, dualWardB
   assert.equal(fin.outcome, 'FAIRY_QUEEN_BANISHED');
   assert.equal(restored.getPhase(), 'COMPLETE');
 });
+
+test('one seat can lead only one revive or objective hold at a time', () => {
+  const players = ['p1', 'p2', 'p3', 'p4'];
+  const g = fastForwardToR3({ players });
+  const node = 'spine';
+  parkQueenAt(g.h, 'corner-a');
+  for (const id of players) g.walkTo(id, node);
+  const targetId = findSecretChangeling(g.h, players);
+  assert.equal(g.cmd('p1', 'voteChangeling', { targetId }).ok, true);
+  assert.equal(g.cmd('p1', 'speakTrueName').ok, true);
+  const cp = g.h.checkpoint();
+  for (const p of cp.players.filter((p) => p.id === 'p3' || p.id === 'p4')) {
+    Object.assign(p, { hp: 0, downed: true });
+  }
+  g.h.restore(cp);
+
+  const revive = (actor, targetId) => g.cmd(actor, 'revive', { targetId });
+  const beginHold = () => g.cmd('p1', 'beginFairyWard');
+  assert.equal(revive('p1', 'p3').ok, true);
+  assert.equal(revive('p1', 'p4').error.code, 'CHANNEL_BUSY');
+  assert.equal(revive('p2', 'p3').error.code, 'ALREADY_REVIVING');
+  assert.equal(beginHold().error.code, 'CHANNEL_BUSY');
+  assert.equal(g.cmd('p1', 'cancelRevive').ok, true);
+
+  const hold = beginHold();
+  assert.equal(hold.ok, true, JSON.stringify(hold));
+  assert.equal(revive('p1', 'p3').error.code, 'CHANNEL_BUSY');
+  assert.equal(revive('p2', 'p3').ok, true);
+  const conflicting = g.h.checkpoint();
+  conflicting.revives.push({ ...conflicting.revives[0], reviverId: 'p1', targetId: 'p4' });
+  g.h.restore(conflicting);
+  assert.equal(g.h.getSnapshot('p1').haunt.revives.length, 1);
+  assert.equal(g.h.getSnapshot('p1').you.hold.id, hold.channelId);
+
+  g.advance(F.HOLD_LEASE_MS);
+  assert.equal(g.h.getSnapshot('p1').you.hold, null);
+  assert.equal(revive('p1', 'p4').ok, true);
+  const duplicate = g.h.checkpoint();
+  duplicate.revives.push({ ...duplicate.revives[1], targetId: 'p3' });
+  g.h.restore(duplicate);
+  assert.equal(g.h.getSnapshot('p1').haunt.revives.length, 1);
+  assert.equal(g.cmd('p1', 'cancelRevive').error.code, 'NO_ACTIVE_REVIVE');
+  assert.equal(revive('p1', 'p4').ok, true);
+});
