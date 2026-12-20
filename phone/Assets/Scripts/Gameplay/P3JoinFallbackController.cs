@@ -25,7 +25,7 @@ namespace ARPartyHorror.Haunt
     /// (origin, setId, jobId, capability). Raises events; HauntP3Bootstrap wires them:
     ///   ConnectRequested -> bootstrap.ConnectToUrl(baseUrl)
     ///   PairingRequested -> bootstrap.ConfigureLocationTracking(origin, setId, jobId, capability, true, true)
-    /// Nothing here talks to the network or touches the tracker itself.
+    /// The tracker binding only checks camera availability.
     /// </summary>
     public sealed class P3JoinFallbackController : MonoBehaviour
     {
@@ -61,7 +61,8 @@ namespace ARPartyHorror.Haunt
         GameObject _panel;
         Button _launcher, _pasteButton;
         int _interactionVersion, _scanVersion;
-        int _panelJoinGeneration;
+        int _panelJoinGeneration, _panelPackageGeneration;
+        RoomLocationTracker _tracker;
         string _panelRoomId, _panelServerBaseUrl;
         WebCamTexture _cam;
         IBarcodeReader _reader;
@@ -199,6 +200,7 @@ namespace ARPartyHorror.Haunt
         {
             if (!CanUsePanel()) return false;
             bool pairingOnly = _panelRoomId != null;
+            int packageGeneration = client != null ? client.RoomPackageGeneration : 0;
             CancelPendingDispatch();
             int version = ++_interactionVersion;
             if (!TryParse(text, out var target, out var error))
@@ -217,9 +219,9 @@ namespace ARPartyHorror.Haunt
             SetStatus(pairingOnly ? "Applying room pairing..." : "Connecting to " + target.BaseUrl + "...");
             if (version != _interactionVersion) return true;
             if (wasScanning && isActiveAndEnabled)
-                _pendingDispatch = StartCoroutine(DispatchAfterCameraRelease(target, version));
+                _pendingDispatch = StartCoroutine(DispatchAfterCameraRelease(target, version, packageGeneration));
             else
-                DispatchTarget(target, version);
+                DispatchTarget(target, version, packageGeneration);
             return true;
         }
 
@@ -230,17 +232,17 @@ namespace ARPartyHorror.Haunt
             return false;
         }
 
-        System.Collections.IEnumerator DispatchAfterCameraRelease(P3JoinTarget target, int version)
+        System.Collections.IEnumerator DispatchAfterCameraRelease(P3JoinTarget target, int version, int packageGeneration)
         {
             // Give Android a frame to release the QR camera before starting AR.
             yield return null;
             _pendingDispatch = null;
-            DispatchTarget(target, version);
+            DispatchTarget(target, version, packageGeneration);
         }
 
-        void DispatchTarget(P3JoinTarget target, int version)
+        void DispatchTarget(P3JoinTarget target, int version, int packageGeneration)
         {
-            if (version != _interactionVersion || !CanUsePanel()) return;
+            if (version != _interactionVersion || !CanUsePanel() || !IsCurrentPackage(packageGeneration)) return;
 
             if (_panelRoomId != null)
             {
@@ -252,7 +254,8 @@ namespace ARPartyHorror.Haunt
             }
 
             ConnectRequested?.Invoke(target.BaseUrl);
-            if (target.HasPairing) PairingRequested?.Invoke(target.PairingOrigin, target.SetId, target.JobId, target.Capability);
+            if (target.HasPairing && IsCurrentPackage(packageGeneration))
+                PairingRequested?.Invoke(target.PairingOrigin, target.SetId, target.JobId, target.Capability);
         }
 
         void CancelPendingDispatch()
@@ -271,6 +274,8 @@ namespace ARPartyHorror.Haunt
             return client.IsCurrentSession(view) && view.phase == "LOBBY" && !client.Stopped && !view.stopped;
         }
 
+        bool IsCurrentPackage(int generation) => generation == (client != null ? client.RoomPackageGeneration : 0);
+
         bool CanUsePanel()
         {
             if (!isActiveAndEnabled) return false;
@@ -278,7 +283,7 @@ namespace ARPartyHorror.Haunt
                 return client == null || client.Link == HauntLinkState.Disconnected;
             return IsVisible && CanPairInLobby() &&
                 _panelJoinGeneration == client.JoinGeneration && _panelRoomId == client.RoomId &&
-                _panelServerBaseUrl == client.ServerBaseUrl;
+                _panelServerBaseUrl == client.ServerBaseUrl && IsCurrentPackage(_panelPackageGeneration);
         }
 
         public void Show()
@@ -290,6 +295,7 @@ namespace ARPartyHorror.Haunt
             EnsureUi();
             _panelRoomId = pairingOnly ? client.RoomId : null;
             _panelJoinGeneration = pairingOnly ? client.JoinGeneration : 0;
+            _panelPackageGeneration = client != null ? client.RoomPackageGeneration : 0;
             _panelServerBaseUrl = pairingOnly ? client.ServerBaseUrl : null;
             _title.text = pairingOnly ? "PAIR ROOM TRACKING" : "JOIN THE HAUNT";
             _placeholder.text = pairingOnly ? "Paste room pairing link" : "http://192.168.1.20:3000";
@@ -333,11 +339,17 @@ namespace ARPartyHorror.Haunt
 
         // =================================================================== QR (own ZXing scan; the AR camera must not be running)
 
+        public void BindTracker(RoomLocationTracker tracker)
+        {
+            if (_tracker != tracker) StopQrScan();
+            _tracker = tracker;
+        }
+
         public bool StartQrScan()
         {
             if (!IsVisible || !CanUsePanel()) return false;
-            if (_cam != null) return true;
             if (CameraInUse()) return false;
+            if (_cam != null) return true;
             if (!Application.HasUserAuthorization(UserAuthorization.WebCam))
             {
                 StartCoroutine(AskCameraThenScan(++_scanVersion));
@@ -351,19 +363,24 @@ namespace ARPartyHorror.Haunt
             yield return Application.RequestUserAuthorization(UserAuthorization.WebCam);
             if (version != _scanVersion || !IsVisible || !CanUsePanel()) yield break;
             if (!Application.HasUserAuthorization(UserAuthorization.WebCam)) { SetStatus("Camera permission denied. Paste the link instead."); yield break; }
-            if (!CameraInUse()) OpenCamera();
+            OpenCamera();
         }
 
         bool CameraInUse()
         {
-            var state = ARSession.state;
-            if (state != ARSessionState.SessionInitializing && state != ARSessionState.SessionTracking) return false;
+            if (!TrackingOwnsCamera(_tracker != null && _tracker.IsActive,
+                _tracker != null && _tracker.ResumePending, ARSession.state)) return false;
+            StopQrScan();
             SetStatus("The camera is in use by AR tracking. Paste the link instead.");
             return true;
         }
 
+        public static bool TrackingOwnsCamera(bool active, bool resumePending, ARSessionState state) =>
+            active || resumePending || state == ARSessionState.SessionInitializing || state == ARSessionState.SessionTracking;
+
         bool OpenCamera()
         {
+            if (CameraInUse()) return false;
             var devices = WebCamTexture.devices;
             if (devices.Length == 0) { SetStatus("No camera found. Paste the link instead."); return false; }
             if (_reader == null)
@@ -395,7 +412,7 @@ namespace ARPartyHorror.Haunt
 
         void PumpQr()
         {
-            if (_cam == null) return;
+            if (_cam == null || CameraInUse()) return;
             float now = Time.realtimeSinceStartup;
             if (now - _scanStartedAt > qrScanTimeoutSeconds) { StopQrScan(); SetStatus("QR scan timed out. Paste the link instead."); return; }
             if (now < _nextScanAt || !_cam.didUpdateThisFrame || _cam.width < 16) return;
@@ -437,6 +454,8 @@ namespace ARPartyHorror.Haunt
                 client.SnapshotReceived += OnSnapshot;
                 client.ActionsPausedChanged -= OnActionsPaused;
                 client.ActionsPausedChanged += OnActionsPaused;
+                client.RoomPackageInvalidated -= Hide;
+                client.RoomPackageInvalidated += Hide;
             }
             if (discovery != null) { discovery.ServerFound -= OnServerFound; discovery.ServerFound += OnServerFound; }
         }
@@ -448,6 +467,7 @@ namespace ARPartyHorror.Haunt
                 client.LinkStateChanged -= OnLink;
                 client.SnapshotReceived -= OnSnapshot;
                 client.ActionsPausedChanged -= OnActionsPaused;
+                client.RoomPackageInvalidated -= Hide;
             }
             if (discovery != null) discovery.ServerFound -= OnServerFound;
         }
