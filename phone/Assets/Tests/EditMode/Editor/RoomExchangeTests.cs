@@ -6,6 +6,82 @@ using UnityEngine;
 
 namespace ARPartyHorror.Tests
 {
+    // Exercise the authority transitions even when running pure NUnit without a camera or a scene.
+    public sealed class RoomPackageScopeTests
+    {
+        private static MinotaurPackageHeader Header(string frame, int revision = 1) =>
+            new MinotaurPackageHeader { roomId = "room", frameId = frame, mapRevision = revision };
+
+        private static MinotaurPackageAnnouncement Announcement(string frame, int revision = 1) =>
+            new MinotaurPackageAnnouncement { roomId = "room", frameId = frame, mapRevision = revision };
+
+        [Test]
+        public void ReplacingThePackageInvalidatesAHostPressEvenIfTheOriginalFrameReturns()
+        {
+            var scope = new RoomPackageScope();
+            scope.Reset("room");
+            int original = scope.Generation;
+            var lobby = new MinotaurView { phase = "LOBBY" };
+            var press = new HostRoundPress();
+            press.Begin(0, lobby, true, original);
+            Assert.IsTrue(scope.Accepts(original, Header("a")));
+            Assert.IsTrue(scope.Announce(Announcement("b", 2), Header("a")));
+            int second = scope.Generation;
+            Assert.IsFalse(scope.Accepts(original, Header("a")));
+            Assert.IsFalse(scope.Accepts(second, Header("b")));
+            Assert.IsTrue(scope.Accepts(second, Header("b", 2)));
+            Assert.IsTrue(scope.Announce(Announcement("a", 3), Header("b", 2)));
+            Assert.IsFalse(scope.Accepts(original, Header("a", 3)));
+            Assert.IsFalse(scope.Accepts(second, Header("b", 2)));
+            Assert.IsFalse(press.Release(0, lobby, scope.Generation));
+            Assert.IsTrue(scope.Accepts(scope.Generation, Header("a", 3)));
+        }
+
+        [Test]
+        public void DelayedPoseErrorAndItsDuplicateCannotBlacklistAnAlreadyLoadedReplacement()
+        {
+            var scope = new RoomPackageScope();
+            scope.Reset("room");
+            Assert.IsTrue(scope.Announce(Announcement("b", 2), Header("a")));
+            int current = scope.Generation;
+            Assert.IsFalse(scope.RejectPose(null, "a", "b"));
+            Assert.IsFalse(scope.RejectPose(Header("b", 2), "a", "b"));
+            Assert.IsFalse(scope.RejectPose(Header("b", 2), "a", "b"));
+            Assert.AreEqual(current, scope.Generation);
+            Assert.IsTrue(scope.Accepts(current, Header("b", 2)));
+        }
+
+        [Test]
+        public void CurrentMismatchRequiresTheExpectedFrameAndDisallowsOldHttpAndCacheResponses()
+        {
+            var scope = new RoomPackageScope();
+            scope.Reset("room");
+            int old = scope.Generation;
+            Assert.IsTrue(scope.RejectPose(Header("a"), "a", "b"));
+            Assert.IsFalse(scope.Accepts(old, Header("b")));
+            Assert.IsFalse(scope.Accepts(scope.Generation, Header("a")));
+            Assert.IsFalse(scope.Accepts(scope.Generation, Header("c")));
+            Assert.IsTrue(scope.Accepts(scope.Generation, Header("b")));
+            Assert.IsFalse(scope.Announce(Announcement("b"), Header("b")));
+            int accepted = scope.Generation;
+            scope.Reset("room");
+            Assert.IsFalse(scope.Accepts(accepted, Header("b")));
+            Assert.IsTrue(scope.Accepts(scope.Generation, Header("c")));
+        }
+
+        [Test]
+        public void LegacyMismatchAllowsRediscoveryButNeverReusesTheRejectedCachedFrame()
+        {
+            var scope = new RoomPackageScope();
+            scope.Reset("room");
+            Assert.IsTrue(scope.RejectPose(Header("a"), null, null));
+            Assert.IsFalse(scope.Accepts(scope.Generation, Header("a")));
+            Assert.IsTrue(scope.Accepts(scope.Generation, Header("b")));
+            scope.Reset(null);
+            Assert.IsFalse(scope.Accepts(scope.Generation, new MinotaurPackageHeader { frameId = "b" }));
+        }
+    }
+
     public sealed class RoomExchangeTests
     {
         private const BindingFlags PrivateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -107,7 +183,7 @@ namespace ARPartyHorror.Tests
             Assert.That(Apply(client.RoomPackageGeneration, "room-a", "frame-a", 1), Is.True);
             int old = client.RoomPackageGeneration;
 
-            Call("HandlePackageFrameMismatch");
+            Call("HandlePackageFrameMismatch", "frame-a", "frame-b");
             int recovery = client.RoomPackageGeneration;
             Assert.That(recovery, Is.Not.EqualTo(old));
             Assert.That(client.Package, Is.Null);
@@ -116,7 +192,7 @@ namespace ARPartyHorror.Tests
 
             Announce("room-b", "frame-c", 3);
             int announced = client.RoomPackageGeneration;
-            Call("HandlePackageFrameMismatch");
+            Call("HandlePackageFrameMismatch", "frame-a", "frame-b");
             Assert.That(client.RoomPackageGeneration, Is.EqualTo(announced));
             Assert.That(Apply(announced, "room-b", "frame-c", 3), Is.True);
         }
