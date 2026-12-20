@@ -3044,3 +3044,60 @@ test('Demon rejoin: a saved reservation expires at 3 seconds of active play acro
   assert.equal(g.h.getSnapshot('p2').you.bargain.offer, null);
   assert.equal(offersOf(g).filter((o) => o.round === 2).length, 1);
 });
+
+test('Demon rejoin: one advance and sliced advances issue the fallback at exactly 3000 ms of play', () => {
+  for (const natural of [false, true]) {
+    const g = enterR2WithDroppedGuest(true, natural);
+    const before = g.h.checkpoint();
+    g.advance(3200);
+    const direct = g.h.checkpoint();
+    const offer = offersOf(g).find((o) => o.round === 2);
+    assert.equal(offer.recipientId, 'p1');
+    assert.equal(offer.offeredAt - before.vt, 3000);
+    g.h.restore(before);
+    g.setNow(before.lastReal);
+    g.advance(2999);
+    assert.equal(recipientOf(g, 2), null);
+    g.advance(1);
+    assert.equal(recipientOf(g, 2), 'p1');
+    g.advance(200);
+    assert.deepEqual(g.h.checkpoint(), direct);
+  }
+});
+
+test('Demon rejoin: removing the reserved recipient reroutes the whisper immediately, exactly once', () => {
+  const g = enterR2WithDroppedGuest(true);
+  const start = g.h.getNow();
+  g.setNow(g.getNow() + 800);
+  assert.equal(g.h.expireSeat('p2', g.getNow()).expired, true);
+  assert.equal(recipientOf(g, 2), 'p1');
+  assert.equal(g.h.getSnapshot('p1').you.bargain.offer.offerId, 'offer-r2');
+  assert.equal(g.cmd('p1', 'refuseBargain').ok, true);
+  g.advance(3000);
+  const offers = offersOf(g).filter((o) => o.round === 2);
+  assert.equal(offers.length, 1);
+  assert.equal(offers[0].offeredAt, start + 800);
+});
+
+test('Demon rejoin: removing a reservation while frozen waits for the settled, resumed roster', () => {
+  for (const freeze of ['host', 'stop']) {
+    const g = enterR2WithDroppedGuest(true);
+    g.advance(1100);
+    const frozen = g.h.getNow();
+    if (freeze === 'host') g.h.setConnected('p1', false, g.getNow());
+    else assert.equal(g.cmd('p1', 'allStop').ok, true);
+    g.advance(8000);
+    assert.equal(g.h.expireSeats(['p2', 'p2'], g.getNow()).expired, true);
+    const saved = g.h.checkpoint();
+    assert.equal(saved.bargain.pendingRecipientId, null);
+    assert.equal(saved.bargain.offerDue, 2);
+    assert.equal(recipientOf(g, 2), null);
+    g.setNow(g.getNow() + 12000);
+    g.h.restore(JSON.stringify(saved), g.getNow());
+    if (freeze === 'host') g.h.setConnected('p1', true, g.getNow());
+    else assert.equal(g.cmd('p1', 'resume').ok, true);
+    assert.equal(g.h.getNow(), frozen);
+    assert.equal(recipientOf(g, 2), 'p1');
+    assert.equal(offersOf(g).find((o) => o.round === 2).offeredAt, frozen);
+  }
+});
