@@ -835,6 +835,207 @@ test('R3 3s wipe hold invariants: GOLEM_NOT_SUPPRESSED, lease expiry, walk-away 
   assert.equal(chisel.spent, false);
 });
 
+function openWipe(downed = []) {
+  const players = ['p1', 'p2', ...downed];
+  const g = fastForwardToR3({ players });
+  parkGolemAt(g.h, G.WIPE_NODE);
+  for (const id of players) g.walkTo(id, G.WIPE_NODE, { respectRedLight: true });
+  assert.equal(g.cmd('p1', 'hitGolem', { amount: 50 }).suppressed, true);
+  if (downed.length) {
+    const cp = g.h.checkpoint();
+    for (const p of cp.players) {
+      if (downed.includes(p.id)) Object.assign(p, { hp: 0, downed: true });
+    }
+    g.h.restore(cp);
+  }
+  return g;
+}
+
+// GolemWipeArPresenter sends gazeNodeId + gazeLocked. The unified host sets gazingAtMouth.
+const mouthGaze = {
+  speedMps: 0.01, isStill: true, steadyMs: 800, lateralImpulse: 0, verticalDipM: 0,
+  gazeNodeId: G.WIPE_NODE, gazeLocked: true, gazeDwellMs: 750, gazingAtMouth: true,
+};
+
+test('wipe lease accepts only its owner and channel or live mouth gaze, never generic pose telemetry', () => {
+  const g = openWipe();
+  const first = g.cmd('p1', 'beginWipe');
+  g.advance(1000);
+  const body = { speedMps: 0.01, isStill: true, steadyMs: 60000, lateralImpulse: 0, verticalDipM: 0 };
+  assert.equal(g.cmd('p1', 'reportMotion', body).wipe, null);
+  assert.equal(g.cmd('p2', 'reportMotion', mouthGaze).wipe.error.code, 'WIPE_IN_PROGRESS');
+  assert.equal(g.cmd('p2', 'holdAck', { channelId: first.channelId }).error.code, 'NO_ACTIVE_HOLD');
+  for (const channelId of [undefined, '', 'wrong']) {
+    assert.equal(g.cmd('p1', 'holdAck', { channelId }).error.code, 'STALE_CHANNEL');
+    assert.equal(g.cmd('p1', 'cancel', { channelId }).error.code, 'STALE_CHANNEL');
+  }
+  assert.equal(g.h.getSnapshot('p1').you.hold.leaseExpiresAt, first.leaseExpiresAt);
+  g.advance(500);
+  assert.equal(g.cmd('p1', 'holdAck', { channelId: first.channelId }).error.code, 'NO_ACTIVE_HOLD');
+  const next = g.cmd('p1', 'reportMotion', mouthGaze).wipe;
+  assert.equal(next.status, 'started');
+  assert.notEqual(next.channelId, first.channelId);
+  assert.equal(next.completeAt, g.h.getNow() + G.WIPE_DURATION_MS);
+  assert.equal(g.cmd('p1', 'holdAck', { channelId: first.channelId }).error.code, 'STALE_CHANNEL');
+  assert.equal(g.cmd('p1', 'cancel', { channelId: first.channelId }).error.code, 'STALE_CHANNEL');
+});
+
+test('wipe lease allows native gaze and 400 ms ACKs to cooperate, with a single finish', () => {
+  for (const viaMotion of [true, false]) {
+    const g = openWipe();
+    const start = viaMotion ? g.cmd('p1', 'reportMotion', mouthGaze).wipe : g.cmd('p1', 'beginWipe');
+    const { channelId } = start;
+    assert.ok(channelId);
+    for (let i = 1; i <= 7; i += 1) {
+      g.advance(400);
+      const renewal = i % 2 === 0
+        ? g.cmd('p1', 'reportMotion', mouthGaze).wipe
+        : g.cmd('p1', 'holdAck', { channelId });
+      assert.equal(renewal.channelId, channelId);
+      assert.equal(renewal.leaseExpiresAt, g.h.getNow() + G.HOLD_LEASE_MS);
+    }
+    assert.equal(g.cmd('p1', 'finishWipe', { channelId }).error.code, 'HOLD_TOO_SHORT');
+    g.advance(200);
+    assert.equal(g.cmd('p1', 'finishWipe').error.code, 'STALE_CHANNEL');
+    assert.equal(g.cmd('p1', 'finishWipe', { channelId: 'old' }).error.code, 'STALE_CHANNEL');
+    if (viaMotion) assert.equal(g.cmd('p1', 'finishWipe', { channelId }).completed, true);
+    else assert.equal(g.cmd('p1', 'reportMotion', mouthGaze).wipe.status, 'completed');
+    assert.equal(g.h.getPhase(), 'COMPLETE');
+    assert.equal(g.h.getLog().filter((e) => e.type === 'golem-wiped').length, 1);
+  }
+});
+
+test('wipe lease cannot be extended by replayed motion or replayed holdAck', () => {
+  for (const viaMotion of [true, false]) {
+    const g = openWipe();
+    const { channelId } = g.cmd('p1', 'beginWipe');
+    const renewal = () => g.cmd('p1', viaMotion ? 'reportMotion' : 'holdAck',
+      { commandId: 'repeat', ...(viaMotion ? mouthGaze : { channelId }) });
+    g.advance(1000);
+    assert.equal(renewal().ok, true);
+    g.advance(1000);
+    assert.equal(renewal().replayed, true);
+    g.advance(1000);
+    assert.equal(g.cmd('p1', 'finishWipe', { channelId }).error.code, 'NO_ACTIVE_HOLD');
+    assert.equal(g.h.getPhase(), 'R3');
+  }
+});
+
+test('wipe lease stays capped after the 3 s duration and fresh gaze starts from zero at expiry', () => {
+  const g = openWipe();
+  const start = g.cmd('p1', 'beginWipe');
+  for (const dt of [1499, 1499, 1001]) {
+    g.advance(dt);
+    const ack = g.cmd('p1', 'holdAck', { channelId: start.channelId });
+    assert.equal(ack.leaseExpiresAt, Math.min(g.h.getNow(), start.completeAt) + G.HOLD_LEASE_MS);
+  }
+  g.advance(501);
+  assert.equal(g.h.getNow(), start.completeAt + G.HOLD_LEASE_MS);
+  assert.equal(g.cmd('p1', 'finishWipe', { channelId: start.channelId }).error.code, 'NO_ACTIVE_HOLD');
+  const next = g.cmd('p1', 'reportMotion', { ...mouthGaze, gazeDwellMs: 600000 }).wipe;
+  assert.equal(next.status, 'started');
+  assert.notEqual(next.channelId, start.channelId);
+  assert.equal(next.completeAt, g.h.getNow() + G.WIPE_DURATION_MS);
+});
+
+test('wipe lease cannot carry through host disconnect, handoff or tracking loss', () => {
+  const g = openWipe();
+  const first = g.cmd('p2', 'reportMotion', mouthGaze).wipe;
+  g.advance(1000);
+  g.h.setConnected('p1', false, g.getNow());
+  const frozen = g.h.getNow();
+  g.advance(600001);
+  assert.equal(g.cmd('p2', 'holdAck', { channelId: first.channelId }).error.code, 'HOST_PAUSED');
+  assert.equal(g.h.expireSeats(['p1'], g.getNow()).promotedHost, 'p2');
+  assert.equal(g.h.getNow(), frozen);
+  const second = g.cmd('p2', 'beginWipe');
+  assert.equal(second.completeAt, frozen + G.WIPE_DURATION_MS);
+  for (const type of ['holdAck', 'finishWipe', 'cancel']) {
+    assert.equal(g.cmd('p2', type, { channelId: first.channelId }).error.code, 'STALE_CHANNEL');
+  }
+  assert.equal(g.h.getSnapshot('p2').you.hold.id, second.channelId);
+  g.cmd('p2', 'trackingState', { state: 'lost' });
+  assert.equal(g.cmd('p2', 'reportMotion', mouthGaze).error.code, 'TRACKING_LOST');
+  g.cmd('p2', 'trackingState', { state: 'tracking' });
+  assert.equal(g.cmd('p2', 'holdAck', { channelId: second.channelId }).error.code, 'NO_ACTIVE_HOLD');
+});
+
+test('wipe lease rejects stale saved credit before a same-tick finish, renewal or gaze', () => {
+  const g = openWipe();
+  const { channelId } = g.cmd('p1', 'beginWipe');
+  const cp = g.h.checkpoint();
+  const hold = cp.holds[0];
+  g.h.restore({ ...cp, holds: [{ ...hold, completeAt: hold.startedAt }] });
+  assert.equal(g.cmd('p1', 'finishWipe', { channelId }).error.code, 'NO_ACTIVE_HOLD');
+  cp.vt = hold.completeAt;
+  cp.real += G.WIPE_DURATION_MS;
+  cp.lastReal = cp.real;
+  g.setNow(cp.real);
+  for (const change of [
+    { leaseExpiresAt: cp.vt, holdAcknowledgedAt: cp.vt - G.HOLD_LEASE_MS },
+    { leaseExpiresAt: cp.vt + G.HOLD_LEASE_MS, holdAcknowledgedAt: hold.startedAt },
+    { leaseExpiresAt: cp.vt + G.HOLD_LEASE_MS, holdAcknowledgedAt: cp.vt + 1 },
+    { leaseExpiresAt: null, holdAcknowledgedAt: cp.vt - 1 },
+  ]) {
+    g.h.restore({ ...cp, holds: [{ ...hold, ...change }] });
+    assert.equal(g.cmd('p1', 'finishWipe', { channelId }).error.code, 'NO_ACTIVE_HOLD');
+    assert.equal(g.cmd('p1', 'holdAck', { channelId }).error.code, 'NO_ACTIVE_HOLD');
+    const restarted = g.cmd('p1', 'reportMotion', mouthGaze).wipe;
+    assert.equal(restarted.status, 'started');
+    assert.notEqual(restarted.channelId, channelId);
+    assert.equal(restarted.completeAt, cp.vt + G.WIPE_DURATION_MS);
+  }
+});
+
+test('timed actions allow one per actor and one reviver per target, including a gaze-initiated wipe', () => {
+  const g = openWipe(['p3', 'p4']);
+  const revive = (id, targetId) => g.cmd(id, 'revive', { targetId });
+  assert.equal(revive('p1', 'p3').ok, true);
+  assert.equal(revive('p1', 'p4').error.code, 'ALREADY_CHANNELLING');
+  assert.equal(revive('p2', 'p3').error.code, 'ALREADY_REVIVING');
+  assert.equal(g.cmd('p1', 'beginWipe').error.code, 'ALREADY_CHANNELLING');
+  assert.equal(g.cmd('p1', 'reportMotion', mouthGaze).wipe.error.code, 'ALREADY_CHANNELLING');
+  assert.equal(g.cmd('p1', 'cancelRevive').targetId, 'p3');
+  const gaze = g.cmd('p1', 'reportMotion', mouthGaze).wipe;
+  assert.equal(gaze.status, 'started');
+  assert.equal(revive('p1', 'p4').error.code, 'ALREADY_CHANNELLING');
+  assert.equal(g.cmd('p1', 'reportMotion', { gazeLocked: false, gazingAtMouth: false }).wipe.status, 'cancelled');
+  assert.equal(revive('p1', 'p3').ok, true);
+  assert.equal(revive('p2', 'p4').ok, true);
+  g.advance(G.REVIVE_MS);
+  assert.equal(g.h.getSnapshot('p3').you.hp, G.REVIVE_HP);
+  assert.equal(g.h.getSnapshot('p4').you.hp, G.REVIVE_HP);
+  assert.equal(g.cmd('p1', 'beginWipe').ok, true);
+});
+
+test('timed actions allow a different player to revive while the wipe continues', () => {
+  const g = openWipe(['p3']);
+  const { channelId } = g.cmd('p1', 'beginWipe');
+  assert.equal(g.cmd('p1', 'revive', { targetId: 'p3' }).error.code, 'ALREADY_CHANNELLING');
+  assert.equal(g.cmd('p2', 'revive', { targetId: 'p3' }).ok, true);
+  for (let i = 0; i < 2; i += 1) {
+    g.advance(1000);
+    assert.equal(g.cmd('p1', 'holdAck', { channelId }).ok, true);
+  }
+  g.advance(1000);
+  assert.equal(g.h.getSnapshot('p3').you.hp, G.REVIVE_HP);
+  assert.equal(g.cmd('p1', 'finishWipe', { channelId }).completed, true);
+});
+
+test('timed actions remove conflicting revives from legacy saves before the next completion', () => {
+  const g = openWipe(['p3', 'p4', 'p5']);
+  assert.equal(g.cmd('p1', 'beginWipe').ok, true);
+  assert.equal(g.cmd('p2', 'revive', { targetId: 'p3' }).ok, true);
+  const cp = g.h.checkpoint();
+  cp.revives.push({ ...cp.revives[0], reviverId: 'p1', targetId: 'p4' }, { ...cp.revives[0], targetId: 'p5' });
+  g.h.restore(cp);
+  assert.equal(g.h.getSnapshot('p1').haunt.revives.length, 1);
+  g.advance(G.REVIVE_MS);
+  assert.equal(g.h.getSnapshot('p3').you.hp, G.REVIVE_HP);
+  assert.equal(g.h.getSnapshot('p4').you.downed, true);
+  assert.equal(g.h.getSnapshot('p5').you.downed, true);
+});
+
 // ---------------------------------------------------------------- 11. Party wipe -> FAILED
 test('party wipe transitions cleanly to FAILED and halts Golem', () => {
   const g = setupPrepAndStartR1({ seed: 31, players: ['p1', 'p2'] });

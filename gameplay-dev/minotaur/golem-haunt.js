@@ -591,6 +591,15 @@ function createGolemHaunt(options = {}) {
   }
 
   // ------------------------------------------------------------ holds / revives / attacks
+  const actorBusy = (pid) => S.holds.has(pid) || S.revives.some((r) => r.reviverId === pid);
+  const matchesChannel = (ch, cmd) => typeof cmd.channelId === 'string' && cmd.channelId.length > 0 && cmd.channelId === ch.id;
+
+  // Hands-free gaze and the explicit channel heartbeat renew the same wipe.
+  function renewWipe(ch) {
+    ch.holdAcknowledgedAt = S.vt;
+    ch.leaseExpiresAt = Math.min(S.vt + HOLD_LEASE_MS, ch.completeAt + HOLD_LEASE_MS);
+  }
+
   function cancelHold(pid, reason) {
     const ch = S.holds.get(pid);
     if (!ch) return false;
@@ -658,12 +667,22 @@ function createGolemHaunt(options = {}) {
         validPhase && validWindow && !S.boss.wiped && p.nodeId === ch.nodeId && itemOk);
       if (!valid) cancelHold(pid, !validWindow ? 'window-expired' : 'invalidated');
     }
+    if (!S.revives.length) return;
+    // Older saves may contain conflicting channels. Keep a valid wipe and the
+    // first valid revive for each remaining actor and target.
+    const claimed = new Set(S.holds.keys());
     S.revives = S.revives.filter((r) => {
       const a = player(r.reviverId);
       const b = player(r.targetId);
       const good = !!(a && b && a.connected && !a.downed && a.trackingState === 'tracking' &&
-        b.downed && a.nodeId === b.nodeId && PLAY.includes(phase()));
-      if (!good) log('revive-cancelled', { reviverId: r.reviverId, targetId: r.targetId, reason: 'invalidated' });
+        b.downed && a.nodeId === b.nodeId && PLAY.includes(phase()) &&
+        !claimed.has(r.reviverId) && !claimed.has(r.targetId));
+      if (good) {
+        claimed.add(r.reviverId);
+        claimed.add(r.targetId);
+      } else {
+        log('revive-cancelled', { reviverId: r.reviverId, targetId: r.targetId, reason: 'invalidated' });
+      }
       return good;
     });
   }
@@ -1138,7 +1157,7 @@ function createGolemHaunt(options = {}) {
     const p = player(pid);
     if (phase() !== 'R3') return fail('WRONG_PHASE', 'Golem forehead wipe is performed in R3');
     if (S.boss.wiped) return fail('ALREADY_WIPED', 'the Golem inscription is already wiped');
-    if (S.holds.has(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold');
+    if (actorBusy(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold or revive');
     if (p.nodeId !== WIPE_NODE) return fail('WRONG_NODE', `move to ${WIPE_NODE} to wipe the Golem`);
     if (!isWipeAvailable()) {
       return fail('GOLEM_NOT_SUPPRESSED', 'knock the Golem down with 50 damage in 5s before wiping');
@@ -1430,7 +1449,7 @@ function createGolemHaunt(options = {}) {
         if (ph !== 'R3') return fail('WRONG_PHASE', 'Golem forehead wipe is performed in R3');
         const ch = S.holds.get(pid);
         if (!ch || ch.kind !== 'wipe') return fail('NO_ACTIVE_HOLD', 'no active wipe hold');
-        if (cmd.channelId !== undefined && cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'confirmation belongs to another hold');
+        if (!matchesChannel(ch, cmd)) return fail('STALE_CHANNEL', 'confirmation belongs to another hold');
         if (S.vt < ch.completeAt) return fail('HOLD_TOO_SHORT', 'three seconds of continuous wipe hold required');
         return completeWipeHold(pid, ch, cmd.commandId);
       }
@@ -1438,21 +1457,18 @@ function createGolemHaunt(options = {}) {
         const d = needUp(); if (d) return d;
         const ch = S.holds.get(pid);
         if (!ch) return fail('NO_ACTIVE_HOLD', 'no active hold to acknowledge');
-        if (cmd.channelId !== undefined && cmd.channelId !== ch.id) return fail('STALE_CHANNEL', 'heartbeat belongs to another hold');
+        if (!matchesChannel(ch, cmd)) return fail('STALE_CHANNEL', 'heartbeat belongs to another hold');
         if (ch.stopGeneration !== S.stopGeneration) {
           cancelHold(pid, 'stop-generation');
           return fail('STALE_GENERATION', 'hold belongs to an older stop generation');
         }
-        ch.holdAcknowledgedAt = S.vt;
-        ch.leaseExpiresAt = Math.min(S.vt + HOLD_LEASE_MS, ch.completeAt + HOLD_LEASE_MS);
+        renewWipe(ch);
         return ok({ acked: true, channelId: ch.id, leaseExpiresAt: ch.leaseExpiresAt });
       }
       case 'cancel': {
         const ch = S.holds.get(pid);
         if (!ch) return ok({ cancelled: false, alreadyStopped: S.stopped });
-        if (cmd.channelId !== undefined && cmd.channelId !== ch.id) {
-          return fail('STALE_CHANNEL', 'cancel belongs to another hold');
-        }
+        if (!matchesChannel(ch, cmd)) return fail('STALE_CHANNEL', 'cancel belongs to another hold');
         cancelHold(pid, 'cancel');
         return ok({ cancelled: true, channelId: ch.id });
       }
@@ -1612,8 +1628,7 @@ function createGolemHaunt(options = {}) {
                 wipeState = { status: 'blocked', error: started.error };
               }
             } else if (existing.kind === 'wipe') {
-              existing.holdAcknowledgedAt = S.vt;
-              existing.leaseExpiresAt = Math.min(S.vt + HOLD_LEASE_MS, existing.completeAt + HOLD_LEASE_MS);
+              renewWipe(existing);
               if (S.vt >= existing.completeAt) {
                 const done = completeWipeHold(pid, existing, cmd.commandId);
                 wipeState = done.ok
@@ -1648,6 +1663,7 @@ function createGolemHaunt(options = {}) {
         if (!PLAY.includes(ph)) return fail('WRONG_PHASE', 'no revives outside a round');
         if (!target || !target.downed) return fail('NOT_DOWNED', 'target is not down');
         if (p.nodeId !== target.nodeId) return fail('WRONG_NODE', 'reach the downed player first');
+        if (actorBusy(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold or revive');
         if (S.revives.some((r) => r.targetId === target.id)) return fail('ALREADY_REVIVING', 'already being revived');
         S.revives.push({ reviverId: pid, targetId: target.id, startedAt: S.vt, completeAt: S.vt + REVIVE_MS });
         log('revive-started', { reviverId: pid, targetId: target.id, completeAt: S.vt + REVIVE_MS });
@@ -2039,6 +2055,20 @@ function createGolemHaunt(options = {}) {
     S.log = c.log || [];
     S.savedBrain = c.savedBrain || null;
     S.cur = brainLib.restoreBrain(c.brain, { graph: S.graph, positions: S.positions });
+    // A same-tick dispatch will not advance the clock. Sweep before it can credit
+    // an expired wipe or extend the saved lease beyond the last actual signal.
+    for (const [pid, ch] of S.holds) {
+      const last = ch.holdAcknowledgedAt ?? ch.startedAt;
+      if (typeof ch.id !== 'string' || !ch.id || ch.nodeId !== WIPE_NODE ||
+          !Number.isFinite(ch.startedAt) || ch.completeAt !== ch.startedAt + WIPE_DURATION_MS ||
+          !Number.isFinite(last) || last < ch.startedAt || last > S.vt || !Number.isFinite(ch.leaseExpiresAt)) {
+        cancelHold(pid, 'invalidated');
+        continue;
+      }
+      ch.leaseExpiresAt = Math.min(ch.leaseExpiresAt, last + HOLD_LEASE_MS, ch.completeAt + HOLD_LEASE_MS);
+    }
+    expireHolds();
+    validateChannels();
     return api;
   }
 
