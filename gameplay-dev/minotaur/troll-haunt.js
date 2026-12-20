@@ -58,6 +58,7 @@
  */
 
 const crypto = require('node:crypto');
+const { renewLease, restoreRenewals } = require('./lease-renewal.js');
 const { buildGraph, MAX_SEEN } = require('./engine.js');
 const brainLib = require('./brain.js');
 const fixture = require('./fixture.js');
@@ -1906,9 +1907,8 @@ function createTrollHaunt(options = {}) {
           cancelHold(pid, 'stop-generation');
           return fail('STALE_GENERATION', 'hold belongs to an older stop generation');
         }
-        ch.holdAcknowledgedAt = S.vt;
-        ch.leaseExpiresAt = Math.max(ch.leaseExpiresAt, S.vt + HOLD_LEASE_MS);
-        return ok({ acked: true, channelId: ch.id, kind: ch.kind, leaseExpiresAt: ch.leaseExpiresAt });
+        const expiresAt = Math.max(ch.leaseExpiresAt, S.vt + HOLD_LEASE_MS);
+        return renewLease(ch, cmd.commandId, S.vt, expiresAt, { channelId: ch.id, kind: ch.kind });
       }
       case 'cancel': {
         const ch = S.holds.get(pid);
@@ -2546,6 +2546,7 @@ function createTrollHaunt(options = {}) {
       S.trackingImmunityDelayMs = c.trackingImmunityDelayMs;
     }
     S.seen = new Map(c.seen || []);
+    restoreRenewals(S.holds, S.seen);
     S.log = c.log || [];
     S.savedBrain = c.savedBrain || null;
     S.cur = brainLib.restoreBrain(c.brain, { graph: S.graph, positions: S.positions });
