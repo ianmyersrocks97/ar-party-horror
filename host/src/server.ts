@@ -132,7 +132,8 @@ function originCallback(req: Request) {
   return `http://${localIP}:${port}`;
 }
 registerDesktopRoutes(app, io, captureStore, originCallback, mapRunner ?? undefined, appRoot,
-  reconEnv.valid ? { backend: 'mapanything-apache', maxFrames: reconEnv.maxFrames!, pipeline: reconEnv.pipeline } : undefined);
+  reconEnv.valid ? { backend: 'mapanything-apache', maxFrames: reconEnv.maxFrames!, pipeline: reconEnv.pipeline } : undefined,
+  () => ({ phase: unifiedHaunt.haunt.getPhase(), roomPackage: unifiedHaunt.getRoomPackage() }));
 
 // Register party stop listener to cancel map jobs & latch unified haunt ALL-STOP
 let inUnifiedStop = false;
