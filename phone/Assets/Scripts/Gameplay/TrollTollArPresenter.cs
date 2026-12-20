@@ -1043,6 +1043,12 @@ namespace ARPartyHorror.Haunt
 
         // =================================================================== auto-ritual step machine
 
+        public static bool CanSendFinish(string channelId, bool sent, float now, float retryAt)
+        {
+            // A local touch or gaze can outlast the first server snapshot.
+            return !string.IsNullOrWhiteSpace(channelId) && !sent && now >= retryAt;
+        }
+
         public static TrollAutoRitualDecision EvaluateAutoRitualStep(
             TrollTollView view,
             bool actionsGated,
@@ -1123,7 +1129,7 @@ namespace ARPartyHorror.Haunt
             decision.holdKind = resolvedKind;
             decision.progress01 = ComputeHoldProgress01(view, resolvedKind, holdElapsedSec);
 
-            if (!finishSent && nowSec >= finishRetryAfter)
+            if (CanSendFinish(activeChannelId, finishSent, nowSec, finishRetryAfter))
             {
                 bool finish = false;
                 if (string.Equals(resolvedKind, HoldKindBless, StringComparison.OrdinalIgnoreCase))
@@ -1149,7 +1155,7 @@ namespace ARPartyHorror.Haunt
                 }
             }
 
-            if (nowSec >= nextAckAt && !string.IsNullOrEmpty(activeChannelId))
+            if (nowSec >= nextAckAt && !string.IsNullOrWhiteSpace(activeChannelId))
             {
                 decision.action = TrollAutoRitualAction.SendHoldAck;
                 decision.channelId = activeChannelId;
@@ -2940,18 +2946,15 @@ namespace ARPartyHorror.Haunt
                     break;
 
                 case TrollAutoRitualAction.FinishBless:
-                    _finishSent = true;
-                    if (client != null) client.FinishBlessStone(step.channelId);
+                    _finishSent = client != null && client.FinishBlessStone(step.channelId);
                     break;
 
                 case TrollAutoRitualAction.FinishCircuit:
-                    _finishSent = true;
-                    if (client != null) client.FinishTrollCircuit(step.channelId);
+                    _finishSent = client != null && client.FinishTrollCircuit(step.channelId);
                     break;
 
                 case TrollAutoRitualAction.FinishCrossing:
-                    _finishSent = true;
-                    if (client != null) client.FinishTrollCrossing(step.channelId);
+                    _finishSent = client != null && client.FinishTrollCrossing(step.channelId);
                     break;
 
                 case TrollAutoRitualAction.CancelHold:
@@ -2988,25 +2991,22 @@ namespace ARPartyHorror.Haunt
 
             float progress = TrollTollLogic.ComputeHoldProgress01(_trollView, _holdKind, elapsed);
 
-            if (!_finishSent && now >= _finishRetryAfter && client != null)
+            if (client != null && TrollTollLogic.CanSendFinish(_holdChannelId, _finishSent, now, _finishRetryAfter))
             {
                 if (string.Equals(_holdKind, TrollTollLogic.HoldKindBless, StringComparison.OrdinalIgnoreCase) &&
                     elapsed >= TrollTollLogic.BlessDurationSeconds)
                 {
-                    _finishSent = true;
-                    client.FinishBlessStone(_holdChannelId);
+                    _finishSent = client.FinishBlessStone(_holdChannelId);
                 }
                 else if (string.Equals(_holdKind, TrollTollLogic.HoldKindCircuit, StringComparison.OrdinalIgnoreCase) &&
                          elapsed >= _trollView.troll.circuit.durationMs * 0.001f)
                 {
-                    _finishSent = true;
-                    client.FinishTrollCircuit(_holdChannelId);
+                    _finishSent = client.FinishTrollCircuit(_holdChannelId);
                 }
                 else if (string.Equals(_holdKind, TrollTollLogic.HoldKindCrossing, StringComparison.OrdinalIgnoreCase) &&
                          TrollTollLogic.CrossingProgressFull(_trollView))
                 {
-                    _finishSent = true;
-                    client.FinishTrollCrossing(_holdChannelId);
+                    _finishSent = client.FinishTrollCrossing(_holdChannelId);
                 }
             }
 
