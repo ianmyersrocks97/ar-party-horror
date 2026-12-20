@@ -321,7 +321,7 @@ test('PREP: a seat that expires rebuilds a fresh lobby (fresh nonce, no replay c
   assert.notEqual(after.opts.matchNonce, before.opts.matchNonce);
   assert.equal(after.seen.length, 0);
   assert.equal(after.players.length, 2);
-  assert.equal(after.players.every((p) => p.nodeId === 'hall'), true);
+  assert.deepEqual(after.players.map((p) => [p.id, p.nodeId]), [['p1', 'hall'], ['p2', 'hall-fork']]);
   assert.equal(g.h.getStopGeneration(), gen + 1);
   assert.equal(g.h.dispatch('p2', fixed, g.getNow()).error.code, 'STALE_GENERATION');
   assert.equal(g.h.getHost(), 'p1');
