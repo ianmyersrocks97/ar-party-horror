@@ -99,6 +99,12 @@ namespace ARPartyHorror.Haunt
             return new HudBand(0f, 0f, 0f, 0f, visible: false);
         }
 
+        /// <summary>These four encounters have no lobby profession panel. Retain guidance in the mid band on a notched screen.</summary>
+        public static HudBand ResolveWave13Banner(float safeTop, bool breather, bool safetyOverlay)
+        {
+            return ResolveBanner(safeTop, breather, false, safetyOverlay);
+        }
+
         /// <summary>The Demon private whisper strip never shows while the breather / lobby panel owns the middle of the screen.</summary>
         public static HudBand ResolvePrivateStrip(bool breather, bool lobby = false)
         {
