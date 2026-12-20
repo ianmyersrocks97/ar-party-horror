@@ -525,7 +525,7 @@ export function registerUnifiedHaunt(
   options: UnifiedHauntOptions = {},
 ): UnifiedHauntHandle {
   const repoRoot = findRepoRoot(options.appRoot);
-  const { createHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'haunt.js'));
+  const { createHaunt, ATTACK_CONFIG: minotaurAttack } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'haunt.js'));
   const { createDraculaHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'dracula-haunt.js'));
   const { createQueenHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'queen-haunt.js'));
   const { createTalosHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'talos-haunt.js'));
@@ -1854,6 +1854,14 @@ export function registerUnifiedHaunt(
       }
 
       let dispatchPayload: any = parsedCmd.data;
+      // Older clients send a damage amount on boss hits. Validate the original frame for
+      // compatibility, then leave damage, item modifiers, range and phase rules to the engine.
+      // Minotaur alone requires an explicit amount even on its internal dispatch API.
+      if (!isWave13(hauntType) && parsedCmd.data.type.startsWith('hit')) {
+        dispatchPayload = { ...parsedCmd.data };
+        if (dispatchPayload.type === 'hitMinotaur') dispatchPayload.amount = minotaurAttack.STRIKE_DAMAGE;
+        else delete dispatchPayload.amount;
+      }
       if (parsedCmd.data.type === 'reportMotion') {
         const motionData = parsedCmd.data;
         const staleMotion =
