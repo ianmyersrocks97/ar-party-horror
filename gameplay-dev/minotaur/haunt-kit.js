@@ -305,7 +305,23 @@ function createHauntKit(cfg) {
   const activeLogicalPhase = () => logicalPhaseOf(st());
   const isPlay = () => { const S = st(); return !S.stopped && !!S.camp && PLAY.includes(S.camp.phase); };
   // Public log: safe to hand to the host (recentEvents). Director-only log: private data (plog).
-  const log = (type, data) => { const S = st(); S.log.push(Object.assign({ t: S.vt, phase: phase(), type }, data || {})); };
+  // Handle legacy checkpoint events through the same path as new ones. Keep the
+  // gameplay result visible, e.g. a cancelled repair, without exposing device state.
+  function appendEvent(S, event) {
+    if (cfg.privateTracking) {
+      if (/^tracking-|^damage-blocked-tracking-loss$/.test(event.type)) {
+        S.privateLog.push(event);
+        return;
+      }
+      for (const field of ['cause', 'reason']) {
+        if (typeof event[field] === 'string' && event[field].includes('tracking')) {
+          event = { ...event, [field]: 'interrupted' };
+        }
+      }
+    }
+    S.log.push(event);
+  }
+  const log = (type, data) => { const S = st(); appendEvent(S, Object.assign({ t: S.vt, phase: phase(), type }, data || {})); };
   const plog = (type, data) => { const S = st(); S.privateLog.push(Object.assign({ t: S.vt, phase: phase(), type }, data || {})); };
   const player = (id) => st().players.get(id) || null;
   const playersSorted = () => Array.from(st().players.values()).sort((a, b) => byId(a.id, b.id));
@@ -337,6 +353,10 @@ function createHauntKit(cfg) {
       settled: unsettled.length === 0,
     };
   }
+
+  // Resolve existing effects on the deadline, but wait for the new roster before creating work or choosing targets.
+  const canScheduleActions = () => isPlay() && !st().hostPaused && st().players.size > 0 &&
+    (!rosterGate || rosterStatus().settled);
 
   // ---------------------------------------------------------- judgement gate
   let batchDepth = 0; // >0 while a batch (expiry, revive group ...) is applying: nothing is judged, one pipeline runs at the end
@@ -383,7 +403,7 @@ function createHauntKit(cfg) {
       if (between) between();
       return;
     }
-    if (!S.hostPaused) h.validateChannels({ interrupted: ctx.interrupted.slice() });
+    if (!S.hostPaused && S.players.size > 0) h.validateChannels({ interrupted: ctx.interrupted.slice() });
     h.onRosterReconciled(ctx);
     if (between) between();
     judge();
@@ -503,7 +523,8 @@ function createHauntKit(cfg) {
     return { ch };
   }
 
-  // The heartbeat: the ONLY thing that extends a lease.
+  // Holds own every accepted heartbeat until they end. Rebuild the lookup lazily after a checkpoint.
+  const ackLookups = new WeakMap();
   function holdAck(pid, cmd) {
     const S = st();
     const ch = S.holds.get(pid);
@@ -513,15 +534,18 @@ function createHauntKit(cfg) {
     if (gate) return gate;
     // Check liveness before returning a replay. A delayed packet for an expired channel can never succeed.
     // The private hold checkpoint carries this window through a restore, separately from pose traffic.
+    const renewed = Math.max(ch.leaseExpiresAt, S.vt + HOLD_LEASE_MS);
     if (cmd.commandId) {
       const acks = ch.acks || (ch.acks = []);
-      const prior = acks.find(([id]) => id === cmd.commandId);
-      if (prior) return ok({ acked: true, channelId: ch.id, kind: ch.kind, leaseExpiresAt: prior[1], replayed: true });
-      acks.push([cmd.commandId, Math.max(ch.leaseExpiresAt, S.vt + HOLD_LEASE_MS)]);
-      if (acks.length > MAX_SEEN) acks.shift();
+      let lookup = ackLookups.get(ch);
+      if (!lookup) { lookup = new Map(acks); ackLookups.set(ch, lookup); }
+      if (lookup.has(cmd.commandId)) return ok({ acked: true, channelId: ch.id, kind: ch.kind,
+        leaseExpiresAt: lookup.get(cmd.commandId), replayed: true });
+      acks.push([cmd.commandId, renewed]);
+      lookup.set(cmd.commandId, renewed);
     }
     ch.holdAcknowledgedAt = S.vt;
-    ch.leaseExpiresAt = Math.max(ch.leaseExpiresAt, S.vt + HOLD_LEASE_MS);
+    ch.leaseExpiresAt = renewed;
     return ok({ acked: true, channelId: ch.id, kind: ch.kind, leaseExpiresAt: ch.leaseExpiresAt });
   }
 
@@ -735,7 +759,7 @@ function createHauntKit(cfg) {
   // Per-player replay accounting (K-N): counts live in a WeakMap keyed by the seen Map, rebuilt lazily from its keys.
   const seenCounts = new WeakMap();
   const seenOwner = (key) => { try { return JSON.parse(key)[0]; } catch (e) { return undefined; } };
-  function remember(table, pid, key, result) {
+  function remember(table, pid, key, result, retired) {
     let counts = seenCounts.get(table);
     if (!counts) {
       counts = new Map();
@@ -746,7 +770,14 @@ function createHauntKit(cfg) {
     table.set(key, clone(result));
     if (counts.get(pid) > MAX_SEEN) { // evict THIS player's oldest entry only: another player's retransmit window is never touched
       for (const k of table.keys()) {
-        if (seenOwner(k) === pid) { table.delete(k); counts.set(pid, counts.get(pid) - 1); break; }
+        if (seenOwner(k) === pid) {
+          // Keep the ID of an applied sample for the rest of this run. Its
+          // full reply can age out without ever applying the sample again.
+          if (retired && table.get(k)?.ok) retired.add(k);
+          table.delete(k);
+          counts.set(pid, counts.get(pid) - 1);
+          break;
+        }
       }
     }
   }
@@ -756,16 +787,18 @@ function createHauntKit(cfg) {
     if (Number.isFinite(real)) advanceTo(real);
     const bad = envelope(pid, cmd);
     if (bad) return bad;
-    let table = S.seen;
+    let table = S.seen, retired = null;
     if (cmd.type === 'holdAck') table = null; // holdAck checks the channel and its private replay window
     else if (telemetry.has(cmd.type)) {
       const k = ks();
       table = k.samples || (k.samples = new Map());
+      retired = k.retiredSamples || (k.retiredSamples = new Set());
     }
     const key = JSON.stringify([pid, cmd.commandId]); // tuple key: ('p2:x','A') can never collide with ('p2','x:A')
     if (table && table.has(key)) return Object.assign({}, clone(table.get(key)), { replayed: true });
+    if (retired?.has(key)) return ok({ replayed: true });
     const result = h.runCommand(pid, cmd);
-    if (table) remember(table, pid, key, result);
+    if (table) remember(table, pid, key, result, retired);
     syncPhase(); // a command that moved the campaign into a play phase gets the same entry sequence as a breather end
     if (!S.hostPaused) h.validateChannels({ interrupted: [] });
     checkProgress(true);
@@ -937,7 +970,9 @@ function createHauntKit(cfg) {
     const S0 = st();
     const ids = Array.from(new Set(Array.isArray(playerIds) ? playerIds.map(String) : [])).sort();
     if (Number.isFinite(real)) {
-      if (rosterGate && ids.length) expiryBatch = { at: Math.floor(real), ids: new Set(ids) };
+      if (rosterGate && ids.some((id) => player(id)?.connected === false)) {
+        expiryBatch = { at: Math.floor(real), ids: new Set(ids) };
+      }
       try { advanceTo(real); } finally { expiryBatch = null; }
     }
     const hostBefore = S0.host;
@@ -1129,6 +1164,7 @@ function createHauntKit(cfg) {
       trackingImmunityDelayMs: S.trackingImmunityDelayMs,
       seen: Array.from(S.seen.entries()),
       samples: Array.from(ks().samples || []),
+      retiredSamples: Array.from(ks().retiredSamples || []),
       log: S.log,
       interrupted: ks().interrupted.slice(),
       lobbyResets: ks().resets,
@@ -1173,9 +1209,10 @@ function createHauntKit(cfg) {
       S.trackingImmunityDelayMs = Math.floor(c.trackingImmunityDelayMs);
     }
     S.seen = new Map(c.seen || []);
-    S.log = c.log || [];
+    S.log = [];
+    for (const event of c.log || []) appendEvent(S, event);
     S.kit = { phase: logicalPhaseOf(S), interrupted: Array.isArray(c.interrupted) ? c.interrupted.slice() : [],
-      resets: c.lobbyResets || 0, samples: new Map(c.samples || []) };
+      resets: c.lobbyResets || 0, samples: new Map(c.samples || []), retiredSamples: new Set(c.retiredSamples || []) };
   }
 
   return {
@@ -1184,7 +1221,7 @@ function createHauntKit(cfg) {
     judge, batch,
     holdOf, holdByKind, isBusy, newHold, holdResult, cancelHold, cancelAllHolds, holdEntriesByPriority, expireHolds, requireHold,
     holdAck, cancelCommand,
-    stepClock, advanceTo,
+    stepClock, advanceTo, canScheduleActions,
     syncPhase, endBreather, skipBreather, doAllStop, forceAllStop, resume,
     envelope, dispatch,
     addPlayer, setConnected, setTrackingState, down, revive, expireSeats,

@@ -742,6 +742,48 @@ test('K-N duplicate telemetry cannot renew a lease or create new motion, includi
   }
 });
 
+test('K-N early heartbeat IDs survive a long live hold and a save beyond the reply cache limit', () => {
+  const f = makeFake();
+  f.toR1(2);
+  const expiry = (MAX_SEEN + 1) * 500 + 1500;
+  const { channelId } = f.cmd('p1', 'hold', { ms: expiry });
+  const heartbeat = (n) => ({ type: 'holdAck', channelId, commandId: 'ack-' + n, stopGeneration: 0 });
+  let first;
+  for (let i = 1; i <= MAX_SEEN + 1; i++) {
+    const result = f.kit.dispatch('p1', heartbeat(i), i * 500);
+    assert.equal(result.leaseExpiresAt, i * 500 + 1500);
+    if (i === 1) first = result;
+  }
+  const restored = makeFake();
+  restored.kit.restoreCore(JSON.parse(JSON.stringify(f.kit.checkpointCore())));
+  for (const g of [f, restored]) {
+    assert.deepEqual(g.kit.dispatch('p1', heartbeat(1), expiry - 500), { ...first, replayed: true });
+    assert.equal(g.kit.holdOf('p1').leaseExpiresAt, expiry);
+    assert.equal(g.kit.dispatch('p1', { type: 'finish', channelId, commandId: 'finish', stopGeneration: 0 }, expiry).error.code,
+      'NO_ACTIVE_HOLD');
+  }
+});
+
+test('K-N retired telemetry IDs cannot be re-applied after restore or displace current samples', () => {
+  const f = makeFake();
+  f.toR1(2);
+  const sample = (i) => ({ type: 'reportMotion', commandId: 'pose-' + i, stopGeneration: 0 });
+  for (let i = 0; i < MAX_SEEN + 5; i++) assert.equal(f.kit.dispatch('p1', sample(i)).ok, true);
+  const cp = f.kit.checkpointCore();
+  assert.equal(cp.samples.length, MAX_SEEN);
+  assert.equal(cp.retiredSamples.length, 5);
+  const restored = makeFake();
+  restored.kit.restoreCore(JSON.parse(JSON.stringify(cp)));
+  for (const g of [f, restored]) {
+    const count = g.S.counter;
+    for (let i = 0; i <= 5; i++) assert.equal(g.kit.dispatch('p1', sample(i), 500 * i).replayed, true);
+    assert.equal(g.S.counter, count);
+    assert.deepEqual(g.kit.checkpointCore().samples, cp.samples);
+    assert.equal(g.kit.dispatch('p2', sample(1)).replayed, undefined);
+    assert.equal(g.S.counter, count + 1);
+  }
+});
+
 test('D2 failures are cached too: a rejected command replays as the same rejection', () => {
   const f = makeFake();
   f.toR1();
