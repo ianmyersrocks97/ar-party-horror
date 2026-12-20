@@ -1004,7 +1004,15 @@ export function registerUnifiedHaunt(
       if (results.some((res) => res.lobbyReset)) break; // the new lobby drops every disconnected reservation
     }
     if (wave13 && !switching) haunt.advanceTo(t);
-    const reset = results.some((res) => res.lobbyReset);
+    let reset = results.some((res) => res.lobbyReset);
+    if (!switching && !reset && sessions.size === 0 && results.some((res) => res.expired)) {
+      // A room can outlive its last party, even during play or ALL-STOP.
+      // Retain the room and selections. Rebuild all run-scoped state only
+      // once every seat, including any outstanding reservation, has gone.
+      haunt = createHauntInstance(hauntType);
+      hauntRevision++;
+      reset = true;
+    }
     if (reset) {
       // A PREP reset retains connected heroes only, including when the final roster is empty.
       // The old host, replay entries and even some reservations not yet due may be gone.
