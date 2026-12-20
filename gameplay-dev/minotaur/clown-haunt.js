@@ -28,7 +28,7 @@
  *   -> COMPLETE | FAILED | STOPPED.
  */
 
-const { expireLegacySeats, releaseCombatSeat } = require('./legacy-seat-expiry.js');
+const { expireLegacySeats, legacyPartyWiped, releaseCombatSeat } = require('./legacy-seat-expiry.js');
 const { buildGraph, MAX_SEEN } = require('./engine.js');
 const brainLib = require('./brain.js');
 const fixture = require('./fixture.js');
@@ -737,7 +737,7 @@ function createClownHaunt(options = {}) {
   function checkLose() {
     const ph = phase();
     if (!PLAY.includes(ph) || S.players.size === 0) return;
-    if (playersSorted().every((p) => p.downed || (!p.connected && (p.goneMs || 0) >= DISCONNECT_GRACE_MS))) {
+    if (legacyPartyWiped(S, DISCONNECT_GRACE_MS)) {
       S.camp = CAMP.failCampaign(S.camp, S.rep.fail[ph], { allDowned: true }, S.real);
       cancelChannels('failed');
       cancelActiveThrow('failed');
@@ -1020,7 +1020,7 @@ function createClownHaunt(options = {}) {
     const totalDt = real - S.lastReal;
     S.lastReal = real;
     S.real = real;
-    if (S.stopped || S.hostPaused || !S.camp || totalDt === 0) return true;
+    if (S.stopped || S.hostPaused || !S.camp || S.players.size === 0 || totalDt === 0) return true;
     const ph = S.camp.phase;
     if (ph === 'BREATHER_1' || ph === 'BREATHER_2') {
       S.breatherElapsed += totalDt;

@@ -3,9 +3,14 @@
 // The host owns the reservation clock. A group of departures observed on
 // one poll has one final roster and can promote at most one successor.
 function expireLegacySeats(S, ids, real, hooks) {
-  if (Number.isFinite(real)) hooks.advanceTo(real);
   const due = new Set(Array.isArray(ids) ? ids : []);
   const leaving = hooks.playersSorted().filter((p) => due.has(p.id) && !p.connected);
+  if (Number.isFinite(real)) {
+    // If the disconnect grace period ends on this exact tick, judge the
+    // remaining party after removal. Earlier losses still stand.
+    if (leaving.length) S.expiryAtVt = S.vt + (real - S.lastReal);
+    try { hooks.advanceTo(real); } finally { delete S.expiryAtVt; }
+  }
   if (!leaving.length) return { ok: false, expired: false };
 
   const previousHost = S.host;
@@ -49,6 +54,17 @@ function expireLegacySeats(S, ids, real, hooks) {
   return { ok: true, expired: true, promotedHost, hostResumed };
 }
 
+function legacyPartyWiped(S, graceMs) {
+  if (!S.players.size) return false;
+  for (const p of S.players.values()) {
+    if (p.downed) continue;
+    const gone = p.goneMs || 0;
+    if (p.connected || gone < graceMs) return false;
+    if (gone === graceMs && S.vt === S.expiryAtVt) return false;
+  }
+  return true;
+}
+
 // Most legacy encounters use the same inventory, holds, revives and attacks.
 // The individual engines own relic penalties, thaws and special projectiles.
 function releaseCombatSeat(S, p, cancelHold, dropAttack) {
@@ -65,4 +81,4 @@ function releaseCombatSeat(S, p, cancelHold, dropAttack) {
   }
 }
 
-module.exports = { expireLegacySeats, releaseCombatSeat };
+module.exports = { expireLegacySeats, legacyPartyWiped, releaseCombatSeat };

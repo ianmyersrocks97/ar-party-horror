@@ -13,7 +13,7 @@
  *       -> (10 true tributes + thread at exit door) COMPLETE | (all downed) FAILED.
  */
 
-const { expireLegacySeats } = require('./legacy-seat-expiry.js');
+const { expireLegacySeats, legacyPartyWiped } = require('./legacy-seat-expiry.js');
 const { createEngine, MAX_SEEN } = require('./engine.js');
 const brainLib = require('./brain.js');
 const fixture = require('./fixture.js');
@@ -120,6 +120,7 @@ function createHaunt(options = {}) {
     const pauseOnHostDisconnect = opts.pauseOnHostDisconnect !== false;
     const r3SupportCreatures = opts.r3SupportCreatures === true;
     const savedOpts = { roomId: opts.roomId, seed, startAt };
+    if (!pauseOnHostDisconnect) savedOpts.pauseOnHostDisconnect = false;
     if (opts.positions && typeof opts.positions === 'object') savedOpts.positions = clone(opts.positions);
     if (r3SupportCreatures) savedOpts.r3SupportCreatures = true;
     const positions = opts.positions && typeof opts.positions === 'object'
@@ -273,7 +274,7 @@ function createHaunt(options = {}) {
     const ph = phase();
     if (!PLAY.includes(ph) || S.players.size === 0) return;
     // lost when nobody can still play: every player is downed, or gone past the grace (a reconnect resets goneMs)
-    if (playersSorted().every((p) => p.downed || (!p.connected && (p.goneMs || 0) >= DISCONNECT_GRACE_MS))) {
+    if (legacyPartyWiped(S, DISCONNECT_GRACE_MS)) {
       S.camp = CAMP.failCampaign(S.camp, S.rep.fail[ph], { allDowned: true }, S.real);
       cancelChannels('failed');
       log('failed', { delivered: trueDelivered() });
@@ -584,7 +585,7 @@ function createHaunt(options = {}) {
     if (!Number.isFinite(real) || real < S.lastReal) return false;
     const totalDt = real - S.lastReal;
     S.lastReal = real; S.real = real;
-    if (S.stopped || S.hostPaused || !S.camp || totalDt === 0) return true;
+    if (S.stopped || S.hostPaused || !S.camp || S.players.size === 0 || totalDt === 0) return true;
     const ph = S.camp.phase;
     if (ph === 'BREATHER_1' || ph === 'BREATHER_2') {
       S.breatherElapsed += totalDt;
