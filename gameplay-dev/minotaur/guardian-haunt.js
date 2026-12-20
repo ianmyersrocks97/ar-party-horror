@@ -121,7 +121,11 @@ function createGuardianHaunt(options = {}) {
       playStep: (dt) => advancePlayStep(dt),
       runCommand: (pid, cmd) => runCommand(pid, cmd),
       judge: judgeRun,
-      checkProgress: () => checkProgress(),
+      judgeUnsettled: judgeRun,
+      checkProgress: () => {
+        kit.judge();
+        progress();
+      },
       validateChannels,
       cancelChannels: cancelChannelExtras,
       cancelPlayerChannels: cancelRevivesOf,
@@ -345,6 +349,7 @@ function createGuardianHaunt(options = {}) {
     // An occupant already present when the web spawns may retreat to any open neighbour (no entry edge).
     for (const p of playersSorted()) if (p.nodeId === web.nodeId) p.webEntry = null;
     log('web-spun', { webId, nodeId: web.nodeId });
+    validateRevives();
   }
 
   function cutWeb(webId, source) {
@@ -485,6 +490,7 @@ function createGuardianHaunt(options = {}) {
     } else if (info.recovered) {
       log('tracking-recovered', { playerId: p.id });
     } else if (info.lost) {
+      markFrozenWipeInterruption(p.id);
       log('tracking-lost', { playerId: p.id, state: info.state, immunityDelayMs: S.trackingImmunityDelayMs });
       if (S.trackingImmunityDelayMs === 0) enableTrackingImmunity(p);
     }
@@ -548,8 +554,18 @@ function createGuardianHaunt(options = {}) {
       f.wipePid = null;
       return;
     }
-    if (S.hostPaused) return; // A cancelled frozen wipe is reconciled on thaw.
+    if (S.hostPaused) {
+      f.interrupted = true;
+      return;
+    }
     recoverGuardian(`wipe-${reason || 'interrupted'}`);
+  }
+
+  function markFrozenWipeInterruption(pid) {
+    const f = S.boss.fall;
+    if (S.hostPaused && fallActive() && f.wipePid !== null && (pid === f.wipePid || pid === f.strikerId)) {
+      f.interrupted = true;
+    }
   }
 
   function applyBossDamage(pid, amount) {
@@ -589,8 +605,9 @@ function createGuardianHaunt(options = {}) {
   }
 
   function validateChannels({ interrupted = [] } = {}) {
+    if (S.stopped) return;
     const f = S.boss.fall;
-    if (fallActive() && f.wipePid !== null && !wipeHold()) recoverGuardian('wipe-interrupted');
+    if (fallActive() && (f.interrupted || (f.wipePid !== null && !wipeHold()))) recoverGuardian('wipe-interrupted');
     for (const [pid, ch] of kit.holdEntriesByPriority()) {
       const p = player(pid);
       const baseOk = Boolean(p && able(p) && PLAY.includes(phase()) && !S.boss.defeated);
@@ -694,12 +711,11 @@ function createGuardianHaunt(options = {}) {
     log('failed', { outcome, recoveries: S.boss.recoveries });
   }
 
-  // The loss verdict. Reached only through kit.judge (refuses a frozen / empty / stopped session). Order: timeout, PARTY_WIPED,
-  // INSUFFICIENT_ROSTER, scenario loss. The win is settled afterwards in checkProgress.
-  function judgeRun(ph, roster) {
+  // Timeout and failed falls apply even while expiry reconciliation is pending.
+  function judgeRun(_ph, roster) {
     if (S.round.deadlineAt !== null && S.vt >= S.round.deadlineAt) { failRun(ROUND_TIME_UP_OUTCOME); return; }
-    if (roster.living === 0) { failRun(PARTY_WIPED_OUTCOME); return; }
-    if (!S.solo && roster.size < 2) { failRun(INSUFFICIENT_ROSTER_OUTCOME); return; }
+    if (roster.settled && roster.living === 0) { failRun(PARTY_WIPED_OUTCOME); return; }
+    if (roster.settled && !S.solo && roster.size < 2) { failRun(INSUFFICIENT_ROSTER_OUTCOME); return; }
     if (S.boss.recoveries >= MAX_RECOVERIES) failRun(RECOVERED_X3_OUTCOME);
   }
 
@@ -714,11 +730,6 @@ function createGuardianHaunt(options = {}) {
     } else if (ph === 'R3') {
       if (S.boss.defeated) finalizeWin();
     }
-  }
-
-  function checkProgress() {
-    kit.judge(); // losses beat objective clears at the same instant
-    progress();
   }
 
   // ------------------------------------------------------------ tracking loss & anti-cheat delay
@@ -990,6 +1001,7 @@ function createGuardianHaunt(options = {}) {
       cancelHold(pid, 'invalidated');
       return fail('HOLD_INTERRUPTED', 'the wipe was interrupted');
     }
+    if (!kit.rosterStatus().settled) return fail('ROSTER_UNSETTLED', 'wait for disconnected seats to be reconciled');
     f.resolved = true;
     f.wipePid = null;
     S.boss.defeated = true;
@@ -1149,6 +1161,7 @@ function createGuardianHaunt(options = {}) {
 
   // A seat dropped its connection (the kit already flipped `connected`). A host drop FREEZES play and erases nothing.
   function onSeatDisconnect(p) {
+    markFrozenWipeInterruption(p.id);
     for (const r of S.revives.filter((x) => x.targetId === p.id)) log('revive-cancelled', { reviverId: r.reviverId, targetId: p.id, reason: 'target-disconnected' });
     S.revives = S.revives.filter((r) => r.targetId !== p.id);
     dropAttacksAimedAt(p.id, 'target-down');

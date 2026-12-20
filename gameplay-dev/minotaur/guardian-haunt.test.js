@@ -1188,7 +1188,8 @@ test('win: GUARDIAN_UNMADE after a continuous 3000 ms wipe by a different player
   assert.equal(g.cmd('p1', 'finishWipe', { channelId: b.channelId }).error.code, 'HOLD_TOO_SHORT');
   assert.equal(g.h.getPhase(), 'R3');
   g.advance(1);
-  const f = g.cmd('p1', 'finishWipe', { channelId: b.channelId });
+  const finish = { type: 'finishWipe', channelId: b.channelId, commandId: g.nextId(), stopGeneration: g.h.getStopGeneration() };
+  const f = g.h.dispatch('p1', finish, g.getNow());
   assert.equal(f.ok, true);
   assert.equal(f.outcome, 'GUARDIAN_UNMADE');
   assert.equal(g.h.getPhase(), 'COMPLETE');
@@ -1204,6 +1205,9 @@ test('win: GUARDIAN_UNMADE after a continuous 3000 ms wipe by a different player
   assert.equal(g.cmd('p1', 'move', { toNodeId: 'spine' }).error.code, 'HAUNT_OVER');
   g.advance(500000);
   assert.equal(g.h.getPhase(), 'COMPLETE');
+  assert.equal(g.h.dispatch('p1', finish, g.getNow()).replayed, true);
+  assert.equal(g.h.getLog().filter((e) => e.type === 'guardian-unmade').length, 1);
+  assert.equal(g.h.getLog().filter((e) => e.type === 'complete').length, 1);
 });
 
 test('the wipe never auto-completes: heartbeats alone run out the window into a recovery', () => {
@@ -2177,4 +2181,165 @@ test('begin rejects a layout that exposes a forbidden room', () => {
   node.forbidden = false;
   assert.equal(g.cmd('p1', 'begin').error.code, 'INVALID_LAYOUT');
   assert.equal(g.h.getPhase(), 'LOBBY');
+});
+
+function toThirdWipe(g) {
+  startR1(g, { host: hostOf(g) });
+  toFall(g);
+  for (let recovery = 1; recovery <= 2; recovery += 1) {
+    g.advance(G.SUPPRESSED_DURATION_MS);
+    assert.equal(g.snap().haunt.boss.recoveries, recovery);
+    quiet(g);
+    assert.equal(sure(g, 'p2').fell, false);
+    g.advance(1000);
+    assert.equal(sure(g, 'p2').fell, false);
+    g.advance(1000);
+    assert.equal(sure(g, 'p2').fell, true);
+  }
+  const wipe = g.cmd('p1', 'beginWipe');
+  assert.equal(wipe.ok, true);
+  return wipe.channelId;
+}
+
+test('a frozen Striker interruption survives ALL-STOP and restore and counts as the third recovery on resume', () => {
+  const g = makeHarness({ players: ['p0', 'p1', 'p2', 'p3'] });
+  toThirdWipe(g);
+  g.h.setConnected('p0', false, g.getNow());
+  g.h.setConnected('p2', false, g.getNow());
+  g.h.setConnected('p2', true, g.getNow());
+  assert.equal(g.cmd('p3', 'allStop').ok, true);
+  g.h.restore(JSON.stringify(g.h.checkpoint()), g.getNow());
+  g.h.setConnected('p0', true, g.getNow());
+  assert.equal(g.h.getPhase(), 'STOPPED');
+  assert.equal(g.snap().haunt.boss.recoveries, 2);
+  assert.equal(g.cmd('p0', 'resume').ok, true);
+  g.advance(12000);
+  assert.equal(g.snap().haunt.boss.outcome, G.RECOVERED_X3_OUTCOME);
+  assert.equal(g.h.getLog().filter((e) => e.type === 'guardian-recovered').length, 3);
+});
+
+test('a third wipe cancelled at the disconnect grace boundary loses before seat expiry', () => {
+  const g = makeHarness({ players: ['p1', 'p2', 'p3'] });
+  startR1(g);
+  toNameSpoken(g);
+  g.walkTo('p2', 'spine');
+  g.walkTo('p1', 'mouth');
+  g.h.setConnected('p3', false, g.getNow());
+  g.advance(30000);
+  quiet(g);
+  for (const target of [30000, 44000, 55000]) {
+    const elapsed = g.h.checkpoint().players.find((p) => p.id === 'p3').goneMs;
+    g.advance(target - elapsed);
+    assert.equal(sure(g, 'p2').fell, false);
+    g.advance(1000);
+    assert.equal(sure(g, 'p2').fell, false);
+    g.advance(1000);
+    assert.equal(sure(g, 'p2').fell, true);
+    if (target !== 55000) {
+      const wipe = g.cmd('p1', 'beginWipe');
+      assert.equal(g.cmd('p1', 'cancel', { channelId: wipe.channelId }).ok, true);
+    }
+  }
+  const wipe = g.cmd('p1', 'beginWipe');
+  assert.equal(wipe.ok, true);
+  for (let i = 0; i < 2; i += 1) {
+    g.advance(1000);
+    assert.equal(g.cmd('p1', 'holdAck', { channelId: wipe.channelId }).ok, true);
+  }
+  g.advance(1000);
+  assert.equal(g.h.checkpoint().players.find((p) => p.id === 'p3').goneMs, 60000);
+  assert.equal(g.cmd('p1', 'finishWipe', { channelId: wipe.channelId }).error.code, 'ROSTER_UNSETTLED');
+  assert.equal(g.cmd('p1', 'cancel', { channelId: wipe.channelId }).ok, true);
+  assert.equal(g.snap().haunt.boss.outcome, G.RECOVERED_X3_OUTCOME);
+  assert.equal(g.cmd('p2', 'strike', { targetId: 'talos' }).error.code, 'WRONG_PHASE');
+  assert.equal(g.cmd('p1', 'finishWipe', { channelId: wipe.channelId }).error.code, 'WRONG_PHASE');
+  g.h.expireSeats(['p3'], g.getNow() + 1);
+  assert.equal(g.h.checkpoint().boss.fallN, 3);
+  assert.equal(g.h.getLog().filter((e) => e.type === 'guardian-unmade').length, 0);
+});
+
+test('round timeout lands at 300000 while a disconnected seat awaits expiry', () => {
+  const g = startR1(makeHarness());
+  g.advance(240000);
+  g.h.setConnected('p2', false, g.getNow());
+  g.advance(59999);
+  assert.equal(g.h.getPhase(), 'R1');
+  g.advance(1);
+  assert.equal(g.snap().haunt.boss.outcome, G.ROUND_TIME_UP_OUTCOME);
+  g.h.expireSeats(['p2'], g.getNow() + 1);
+  assert.deepEqual(g.h.getLog().filter((e) => e.type === 'failed').map((e) => e.t), [300000]);
+});
+
+test('web 2 cancels a revive at spawn regardless of clock slicing or an immediate shuttle cut', () => {
+  for (const slices of [[1500], [1499, 1]]) {
+    const g = startR1(makeHarness({ players: ['p1', 'p2', 'p3'] }));
+    toR2(g);
+    g.walkTo('p1', 'hall');
+    assert.equal(g.cmd('p1', 'pickupItem', { itemId: G.ITEM_ID }).ok, true);
+    g.walkTo('p1', 'corner-a');
+    const [last, other] = aliveEnemies(g);
+    g.walkTo('p3', last.nodeId);
+    g.advance(34500 - g.h.getNow());
+    tweak(g, (cp) => {
+      Object.assign(cp.players.find((p) => p.id === 'p2'), { nodeId: 'corner-a', downed: true, hp: 0 });
+      Object.assign(cp.enemies.find((e) => e.id === other.id), { dead: true, hp: 0 });
+    });
+    assert.equal(g.cmd('p1', 'revive', { targetId: 'p2' }).ok, true);
+    for (const ms of slices) g.advance(ms);
+    assert.equal(g.cmd('p3', 'strike', { targetId: last.id }).dead, true);
+    const spun = g.h.getLog().find((e) => e.type === 'web-spun' && e.webId === 'web-2');
+    assert.equal(spun.t, 36000);
+    assert.equal(g.snap('p1').you.revive, null);
+    assert.equal(g.cmd('p1', 'useItem', { itemId: G.ITEM_ID }).ok, true);
+    g.advance(1500);
+    assert.equal(g.snap('p2').you.downed, true);
+    assert.deepEqual(g.h.getLog().filter((e) => e.type === 'revive-cancelled').map((e) => e.t), [spun.t]);
+  }
+});
+
+test('host drop after ALL-STOP preserves all three attacks for their full retell', () => {
+  for (const dropFirst of [false, true]) {
+    const g = startR1(makeHarness(), { quiet: false });
+    g.advance(6500);
+    const original = g.snap().haunt.tells;
+    assert.equal(original.length, 3);
+    assert.ok(original.every((a) => a.targetId === 'p1' && a.hitInMs === 500));
+    if (dropFirst) g.h.setConnected('p1', false, g.getNow());
+    assert.equal(g.cmd('p2', 'allStop').ok, true);
+    if (!dropFirst) g.h.setConnected('p1', false, g.getNow());
+    g.h.setConnected('p1', true, g.getNow());
+    assert.equal(g.cmd('p1', 'resume').ok, true);
+    assert.deepEqual(g.snap().haunt.tells, original.map((a) => ({ ...a, hitInMs: 1000 })));
+    g.advance(999);
+    assert.equal(g.snap('p1').you.hp, 100);
+    g.advance(1);
+    assert.equal(g.snap('p1').you.hp, 70);
+  }
+});
+
+test('expiry of the last seat cannot spawn wave two even when wave one is clear', () => {
+  const g = startR1(makeHarness({ players: ['p1'], engine: { pauseOnHostDisconnect: false } }));
+  toR2(g);
+  g.h.setConnected('p1', false, g.getNow());
+  killAll(g);
+  const serial = g.snap().haunt.spawnSerial;
+  g.h.expireSeats(['p1'], g.getNow());
+  assert.equal(g.snap().haunt.spawnSerial, serial);
+  assert.equal(g.snap().haunt.webs[1].state, 'absent');
+});
+
+test('replaying a wipe heartbeat does not extend its lease', () => {
+  const g = startR1(makeHarness());
+  toFall(g);
+  const { channelId } = g.cmd('p1', 'beginWipe');
+  const heartbeat = { type: 'holdAck', channelId, commandId: g.nextId(), stopGeneration: g.h.getStopGeneration() };
+  g.advance(1000);
+  assert.equal(g.h.dispatch('p1', heartbeat, g.getNow()).ok, true);
+  g.advance(1000);
+  assert.equal(g.h.dispatch('p1', heartbeat, g.getNow()).replayed, true);
+  g.advance(499);
+  assert.equal(g.snap().haunt.wipe.active, true);
+  g.advance(1);
+  assert.equal(g.snap().haunt.wipe.active, false);
+  assert.equal(g.snap().haunt.boss.recoveries, 1);
 });
