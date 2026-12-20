@@ -1989,12 +1989,10 @@ function createDemonHaunt(options = {}) {
     const previous = S.players;
     const result = kit.expireSeats(ids, real);
     if (result.lobbyReset) {
-      // Only connected survivors retain their lobby choices and physical location. PREP discoveries,
-      // profession bonuses, private offers, replay entries and the stop latch all belong to the old run.
+      // The kit preserves physical locations. Keep the survivor's profession choice, not earned bonuses.
       for (const p of S.players.values()) {
         const old = previous.get(p.id);
         p.professionId = old.professionId;
-        p.nodeId = old.nodeId;
       }
       syncBrainPlayers();
     }
