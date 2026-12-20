@@ -2195,6 +2195,38 @@ test('Sage review: replaying a single motion sample every 500 ms cannot silence 
   assert.equal(g.h.getLog().some((e) => e.phase === 'R3' && e.type === 'sage-cast-skipped'), false);
 });
 
+test('Sage review: old motion after a full reply cache and a restore cannot manufacture silence', () => {
+  const g = r3();
+  g.walk('p1', 'mouth');
+  for (let i = 0; i < 505; i++) {
+    assert.equal(g.cmd('p1', 'reportMotion', { commandId: 'retired-' + i, isStill: true }).ok, true);
+  }
+  g.untilR3(27000);
+  assert.equal(hitSage(g, 'p1').ok, true);
+  g.h.restore(JSON.parse(JSON.stringify(g.h.checkpoint())));
+  for (let i = 0; i < 5; i++) {
+    assert.equal(g.cmd('p1', 'reportMotion', { commandId: 'retired-' + i, isStill: true }).replayed, true);
+    g.advance(500);
+  }
+  g.untilR3(30000);
+  assert.equal(g.hz().cast?.targetId, 'p1');
+});
+
+test('Sage review: losing the third seat at the beat cannot create a new imp or cast', () => {
+  const g = r3();
+  g.walk('p1', 'mouth');
+  g.untilR3(27000);
+  assert.equal(hitSage(g, 'p1').ok, true);
+  assert.equal(g.h.leave('p3', g.getNow()).ok, true);
+  g.mutate((cp) => { cp.imps.pop(); });
+  const before = g.h.getLog().length;
+  assert.equal(g.h.expireSeats(['p3'], g.getNow() + 3000).ok, true);
+  const events = g.h.getLog().slice(before);
+  assert.equal(g.h.getPhase(), 'FAILED');
+  assert.equal(events.find((e) => e.type === 'failed').outcome, 'INSUFFICIENT_ROSTER');
+  assert.ok(!events.some((e) => /imp-spawn|SAGE_CAST|attack-started/.test(e.type)), JSON.stringify(events));
+});
+
 function expiryAroundPetrification(disconnectAt) {
   const g = r3();
   g.walk('p1', 'mouth');

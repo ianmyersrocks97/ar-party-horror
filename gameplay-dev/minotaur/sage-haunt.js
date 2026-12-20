@@ -113,6 +113,7 @@ function createSageHaunt(options = {}) {
   const kit = createHauntKit({
     getState: () => S,
     rosterGate: true,
+    privateTracking: true,
     hooks: {
       timers,
       playStep: advancePlayStep,
@@ -691,7 +692,7 @@ function createSageHaunt(options = {}) {
 
   function checkProgress() {
     const ph = phase();
-    if (!isPlay() || S.players.size === 0 || !kit.rosterStatus().settled) return;
+    if (!kit.canScheduleActions()) return;
     if (ph === 'R1') {
       if (S.imps.length === 0 && S.cast === null && S.rd.tutorialStarted) reportClear(1);
     } else if (ph === 'R2') {
@@ -712,6 +713,11 @@ function createSageHaunt(options = {}) {
         log('complete', { outcome: BANISHED_OUTCOME });
       }
     }
+    // The kit calls progress after the last seat change and its loss verdict.
+    // Give a surviving party one full warning, even for a deferred beat.
+    if (!kit.canScheduleActions()) return;
+    beat();
+    scheduleImps();
   }
 
   // ------------------------------------------------------------ tracking loss & anti-cheat delay
@@ -762,12 +768,10 @@ function createSageHaunt(options = {}) {
       dreadTick();
       completeRevives();
     });
-    if (!PLAY.includes(phase())) return;
-    beat(); // incoming actions
-    scheduleImps();
   }
 
-  function timers({ edge }) {
+  function timers({ edge, future }) {
+    const action = kit.canScheduleActions() ? edge : future;
     for (const p of S.players.values()) {
       if (p.trackingState !== 'tracking' && !p.trackingImmune && p.trackingLostAtVt !== null) {
         const at = p.trackingLostAtVt + S.trackingImmunityDelayMs;
@@ -781,9 +785,9 @@ function createSageHaunt(options = {}) {
     if (S.name && S.name.namer !== null) edge(S.name.namerLastAt + NAMER_IDLE_MS);
     for (const r of S.revives) edge(r.completeAt);
     for (const a of S.attacks) edge(a.hitAt);
-    for (const e of S.imps) { edge(e.nextMoveAt); edge(e.nextAtkAt); }
+    for (const e of S.imps) { action(e.nextMoveAt); action(e.nextAtkAt); }
     if (phase() === 'R3' && !isBossDone()) {
-      if (S.nextBeatAt !== null) edge(S.nextBeatAt);
+      if (S.nextBeatAt !== null) action(S.nextBeatAt);
       if (S.nextDreadAt !== null) edge(S.nextDreadAt);
     }
   }
