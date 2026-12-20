@@ -1,8 +1,11 @@
 ﻿#if UNITY_EDITOR && UNITY_INCLUDE_TESTS
 using System.Linq;
+using System.Reflection;
 using ARPartyHorror.Haunt;
+using ARPartyHorror.Spatial;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace ARPartyHorror.Tests
 {
@@ -146,6 +149,31 @@ namespace ARPartyHorror.Tests
         }
 
         [Test]
+        public void MultiplayerWipeUsesPublicSeatAndRequiresPrivateSelfTracking()
+        {
+            JObject snap = Fall();
+            Assert.That(snap["players"][1]["trackingState"], Is.Null);
+            Assert.That(Action(GuardianWakesLogic.Parse(snap), "beginWipe"), Is.Not.Null);
+
+            ((JObject)snap["you"]).Remove("trackingState");
+            Assert.That(Action(GuardianWakesLogic.Parse(snap), "beginWipe"), Is.Null);
+            snap["you"]["trackingState"] = "lost";
+            Assert.That(Action(GuardianWakesLogic.Parse(snap), "beginWipe"), Is.Null);
+        }
+
+        [TestCase("downed")]
+        [TestCase("stone")]
+        [TestCase("missing")]
+        public void MultiplayerWipeRejectsKnownUnavailableStriker(string unavailable)
+        {
+            JObject snap = Fall();
+            if (unavailable == "missing") ((JArray)snap["players"]).RemoveAt(1);
+            else snap["players"][1][unavailable] = true;
+
+            Assert.That(Action(GuardianWakesLogic.Parse(snap), "beginWipe"), Is.Null);
+        }
+
+        [Test]
         public void GrindAndBitesUseFinalHalfSecondAndStepNeverEnablesSidestep()
         {
             JObject snap = Snapshot("R2", "hall");
@@ -239,6 +267,168 @@ namespace ARPartyHorror.Tests
             view = GuardianWakesLogic.Parse(snap);
             Assert.That(input.Observe(view), Is.True);
             Assert.That(input.Step(view, 0, 70.1f), Is.Null);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void HostFreezeKeepsPressedSurfaceAndQueuesOnlyRealTouchRelease(bool releaseDuringPause)
+        {
+            var eventSystemType = System.Type.GetType("UnityEngine.EventSystems.EventSystem, UnityEngine.UI", true);
+            var pointerType = System.Type.GetType("UnityEngine.EventSystems.PointerEventData, UnityEngine.UI", true);
+            Object existingEventSystem = Object.FindObjectOfType(eventSystemType);
+            var go = new GameObject("Guardian test");
+            try
+            {
+                var client = go.AddComponent<MinotaurClient>();
+                var presenter = go.AddComponent<GuardianWakesArPresenter>();
+                const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+                var presenterType = typeof(GuardianWakesArPresenter);
+                var buttonField = presenterType.GetField("actionButton", fields);
+                if (buttonField.GetValue(presenter) == null)
+                    presenterType.GetMethod("Awake", fields).Invoke(presenter, null);
+
+                var button = (Component)buttonField.GetValue(presenter);
+                Component holdButton = button.GetComponent("B4HoldButton");
+                Assert.That(holdButton, Is.Not.Null);
+                var input = (GuardianHoldInput)presenterType.GetField("holdInput", fields).GetValue(presenter);
+                JObject snap = Fall();
+                GuardianWakesView view = GuardianWakesLogic.Parse(snap);
+                input.Begin(Action(view, "beginWipe"), view, 0f);
+                snap["you"]["hold"] = Hold(GuardianWakesLogic.WipeHold, "mouth", 3000);
+                snap["haunt"]["hostPaused"] = true;
+                view = GuardianWakesLogic.Parse(snap);
+                input.Observe(view);
+
+                presenterType.GetField("client", fields).SetValue(presenter, client);
+                presenterType.GetField("current", fields).SetValue(presenter, view);
+                presenterType.GetField("pointerHold", fields).SetValue(presenter, true);
+                object pointer = System.Activator.CreateInstance(pointerType, Object.FindObjectOfType(eventSystemType));
+                pointerType.GetProperty("pointerId").SetValue(pointer, 1);
+                var buttonProperty = pointerType.GetProperty("button");
+                buttonProperty.SetValue(pointer, System.Enum.Parse(buttonProperty.PropertyType, "Left"));
+                holdButton.GetType().GetMethod("OnPointerDown").Invoke(holdButton, new[] { pointer });
+
+                presenterType.GetMethod("Draw", fields).Invoke(presenter, new object[] { 1f, false });
+                Assert.That(button.gameObject.activeSelf, Is.True);
+                Assert.That(input.Released, Is.False);
+                Assert.That(input.Step(view, 0, 1f), Is.Null);
+
+                if (releaseDuringPause)
+                {
+                    holdButton.GetType().GetMethod("OnPointerUp").Invoke(holdButton, new[] { pointer });
+                    Assert.That(input.Released, Is.True);
+                    Assert.That(input.Step(view, 0, 2f), Is.Null);
+                }
+
+                snap["haunt"]["hostPaused"] = false;
+                view = GuardianWakesLogic.Parse(snap);
+                input.Observe(view);
+                GuardianAction resumed = input.Step(view, 0, 3f);
+                Assert.That(resumed.verb, Is.EqualTo(releaseDuringPause ? "cancel" : "holdAck"));
+                Assert.That(Payload(resumed)["channelId"].Value<string>(), Is.EqualTo("own-channel"));
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+                if (existingEventSystem == null)
+                {
+                    var createdEventSystem = (Component)Object.FindObjectOfType(eventSystemType);
+                    if (createdEventSystem != null) Object.DestroyImmediate(createdEventSystem.gameObject);
+                }
+            }
+        }
+
+        [Test]
+        public void HostFreezeDoesNotSpendPendingBeginTimeout()
+        {
+            JObject snap = Fall();
+            GuardianWakesView view = GuardianWakesLogic.Parse(snap);
+            var input = new GuardianHoldInput();
+            input.Begin(Action(view, "beginWipe"), view, 0f);
+
+            Assert.That(input.Step(view, 0, 0.5f, hostPaused: true), Is.Null);
+            Assert.That(input.Step(view, 0, 30f, hostPaused: true), Is.Null);
+            Assert.That(input.Step(view, 0, 30.1f), Is.Null);
+            Assert.That(input.Action, Is.Not.Null);
+            Assert.That(input.Step(view, 0, 31.2f), Is.Null);
+            Assert.That(input.Action, Is.Null);
+        }
+
+        [Test]
+        public void RotatedCameraKeepsPausedGazeHoldUntilPlayerLooksAway()
+        {
+            var go = new GameObject("Guardian gaze test");
+            go.SetActive(false);
+            try
+            {
+                var presenter = go.AddComponent<GuardianWakesArPresenter>();
+                var handsFree = go.AddComponent<SpatialArHandsFreeController>();
+                var source = go.AddComponent<RoomLocationPoseSource>();
+                var location = go.AddComponent<RoomGameLocation>();
+                var camera = go.AddComponent<Camera>();
+                Vector3 position = new Vector3(1.25f, 1.4f, -0.75f);
+                Quaternion rotation = Quaternion.Euler(18f, 73f, -11f);
+                camera.transform.SetPositionAndRotation(position, rotation);
+                source.Configure(null, location, camera);
+
+                location.SetRoomActive(true);
+                Assert.That(location.SetRoomAlignment("guardian-frame", Matrix4x4.identity,
+                    System.Array.Empty<RoomLocationMarker>()), Is.True);
+                location.SetTrackingState(true, position, Time.unscaledTime);
+                double[][] basis = CoordinateFrameMath.ToNestedRowMajor(Matrix4x4.Rotate(Quaternion.Euler(180f, 0f, 0f)));
+                var package = new RoomPackageV2
+                {
+                    frameId = "guardian-frame", reconstructionToRoom = basis, roomToReconstruction = basis
+                };
+                Vector3 mouthInUnityRoom = position + rotation * Vector3.forward - Vector3.up;
+                Assert.That(package.TryUnityRoomPointToCanonicalRoom(mouthInUnityRoom, out Vector3 mouth,
+                    RoomFrameConvention.OpenCvYDown), Is.True);
+                package.nodeBindings.Add(new RoomNodeBindingV2 { nodeId = "mouth", position = new double[] { mouth.x, mouth.y, mouth.z } });
+                typeof(RoomLocationPoseSource).GetProperty("ActivePackage").SetValue(source, package);
+
+                const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+                var presenterType = typeof(GuardianWakesArPresenter);
+                presenterType.GetField("handsFreeController", fields).SetValue(presenter, handsFree);
+                presenterType.GetField("poseSource", fields).SetValue(presenter, source);
+                presenter.HandsFreeMode = true;
+                var input = (GuardianHoldInput)presenterType.GetField("holdInput", fields).GetValue(presenter);
+                JObject snap = Fall();
+                GuardianWakesView view = GuardianWakesLogic.Parse(snap);
+                input.Begin(Action(view, "beginWipe"), view, 0f);
+                snap["you"]["hold"] = Hold(GuardianWakesLogic.WipeHold, "mouth", 3000);
+                snap["haunt"]["hostPaused"] = true;
+                view = GuardianWakesLogic.Parse(snap);
+                input.Observe(view);
+                presenterType.GetField("current", fields).SetValue(presenter, view);
+                presenterType.GetField("gazeHold", fields).SetValue(presenter, true);
+
+                var evaluate = presenterType.GetMethod("EvaluateGaze", fields);
+                var tick = presenterType.GetMethod("TickGaze", fields);
+                var front = (GazeLockState)evaluate.Invoke(presenter, new object[] { input.Action, 0.7f, 0.65f });
+                Assert.That(front.inRange && front.inCone && front.locked, Is.True);
+                tick.Invoke(presenter, new object[] { 1f });
+                tick.Invoke(presenter, new object[] { 2f });
+                Assert.That(input.Released, Is.False);
+
+                camera.transform.rotation = rotation * Quaternion.Euler(0f, 180f, 0f);
+                var rear = (GazeLockState)evaluate.Invoke(presenter, new object[] { input.Action, 0f, 0.65f });
+                Assert.That(rear.inRange, Is.True);
+                Assert.That(rear.inCone || rear.locked, Is.False);
+                tick.Invoke(presenter, new object[] { 3f });
+                Assert.That(input.Released, Is.False);
+                tick.Invoke(presenter, new object[] { 3.5f });
+                Assert.That(input.Released, Is.True);
+                Assert.That(input.Step(view, 0, 3.5f), Is.Null);
+
+                snap["haunt"]["hostPaused"] = false;
+                view = GuardianWakesLogic.Parse(snap);
+                input.Observe(view);
+                Assert.That(input.Step(view, 0, 4f).verb, Is.EqualTo("cancel"));
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
         }
 
         [TestCase("STOPPED", "mouth", "tracking", false, true, 1)]
@@ -361,6 +551,13 @@ namespace ARPartyHorror.Tests
             ["id"] = id, ["label"] = id, ["forbidden"] = id == "stairs", ["connections"] = new JArray(edges)
         };
 
+        // Wire shape from the host's publicSeat projection. Tracking lives only in you.
+        private static JObject PublicSeat(string id, string name, string node) => new JObject
+        {
+            ["id"] = id, ["name"] = name, ["nodeId"] = node, ["connected"] = true,
+            ["downed"] = false, ["stone"] = false
+        };
+
         private static JObject Snapshot(string phase, string node)
         {
             return new JObject
@@ -374,8 +571,8 @@ namespace ARPartyHorror.Tests
                     ["sanity"] = 100, ["inventory"] = new JArray(), ["nearbyItems"] = new JArray()
                 },
                 ["players"] = new JArray(
-                    new JObject { ["id"] = "p1", ["name"] = "One", ["nodeId"] = node, ["connected"] = true, ["trackingState"] = "tracking" },
-                    new JObject { ["id"] = "p2", ["name"] = "Two", ["nodeId"] = "spine", ["connected"] = true, ["trackingState"] = "tracking" }),
+                    PublicSeat("p1", "One", node),
+                    PublicSeat("p2", "Two", "spine")),
                 ["nodes"] = new JArray(
                     Node("hall", "hall-fork", "corner-a", "stairs"), Node("hall-fork", "hall", "spine"),
                     Node("spine", "hall-fork", "mouth", "corner-b"), Node("corner-a", "hall", "tribute-door"),

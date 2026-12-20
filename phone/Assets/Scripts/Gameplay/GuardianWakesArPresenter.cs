@@ -43,9 +43,9 @@ namespace ARPartyHorror.Haunt
 
     public sealed class GuardianActor
     {
-        public string id, node, name, tracking;
+        public string id, node, name;
         public bool downed, connected, stone;
-        public bool Able => connected && !downed && !stone && tracking == "tracking";
+        public bool Available => connected && !downed && !stone;
     }
 
     public sealed class GuardianTell
@@ -178,7 +178,7 @@ namespace ARPartyHorror.Haunt
                 v.players.Add(new GuardianActor
                 {
                     id = Str(p["id"]), node = Str(p["nodeId"]), name = Str(p["name"]),
-                    tracking = Str(p["trackingState"]), connected = Flag(p["connected"]),
+                    connected = Flag(p["connected"]),
                     downed = Flag(p["downed"]), stone = Flag(p["stone"])
                 });
             }
@@ -265,8 +265,9 @@ namespace ARPartyHorror.Haunt
             if (!CanAct(v) || v.hold != null || !string.IsNullOrEmpty(v.reviveTarget) ||
                 v.phase != "R3" || v.nodeId != "mouth" || !AllCut(v) || !v.nameSpoken ||
                 !v.fallen || v.wiping || v.windowMs - elapsedMs <= v.wipeMs) return false;
+            // Peer tracking is private. The host checks it again when beginWipe arrives.
             return v.solo || (!string.IsNullOrEmpty(v.strikerId) && v.playerId != v.strikerId &&
-                v.players.Any(p => p.id == v.strikerId && p.Able) && !v.revivers.Contains(v.strikerId));
+                v.players.Any(p => p.id == v.strikerId && p.Available) && !v.revivers.Contains(v.strikerId));
         }
 
         public static List<GuardianAction> Actions(GuardianWakesView v, int elapsedMs, bool strikeReady = true)
@@ -386,7 +387,7 @@ namespace ARPartyHorror.Haunt
                     $"Forehead wipe {v.wipeProgressMs / 1000f:0.0}/{v.wipeMs / 1000f:0.0}s · {timing}";
             if (v.windowMs - elapsedMs <= v.wipeMs) return "Too late to start a wipe · " + timing;
             if (!v.solo && v.strikerId == v.playerId) return "You are the Striker. An ally must wipe at Mouth · " + timing;
-            if (!v.solo && !v.players.Any(p => p.id == v.strikerId && p.Able))
+            if (!v.solo && !v.players.Any(p => p.id == v.strikerId && p.Available))
                 return "Striker unavailable. Prepare for recovery · " + timing;
             return (v.solo ? "Guardian down" : striker + " holds the guardian down") + " · Wipe at Mouth · " + timing;
         }
@@ -439,6 +440,7 @@ namespace ARPartyHorror.Haunt
         private int generation;
         private long startedAt;
         private float beganAt;
+        private float? pausedAt;
         private float nextAckAt;
         private float nextFinishAt;
 
@@ -460,6 +462,7 @@ namespace ARPartyHorror.Haunt
             Action = null;
             ChannelId = null;
             Released = false;
+            pausedAt = null;
             nextAckAt = 0f;
             nextFinishAt = 0f;
         }
@@ -486,9 +489,19 @@ namespace ARPartyHorror.Haunt
             return false;
         }
 
-        public GuardianAction Step(GuardianWakesView view, int elapsedMs, float now)
+        public GuardianAction Step(GuardianWakesView view, int elapsedMs, float now, bool hostPaused = false)
         {
-            if (Action == null || view.hostPaused || view.stopped) return null;
+            if (Action == null || view.stopped) return null;
+            if (hostPaused || view.hostPaused)
+            {
+                if (!pausedAt.HasValue) pausedAt = now;
+                return null;
+            }
+            if (pausedAt.HasValue)
+            {
+                beganAt += now - pausedAt.Value;
+                pausedAt = null;
+            }
             if (ChannelId == null)
             {
                 if (now - beganAt >= 1.5f) Clear();
@@ -592,7 +605,7 @@ namespace ARPartyHorror.Haunt
         {
             visible = value;
             if (canvas != null) canvas.enabled = value && current != null;
-            if (!value && !gazeHold) ReleaseHold();
+            if (!value) ReleaseHold();
         }
 
         private void Awake()
@@ -669,7 +682,6 @@ namespace ARPartyHorror.Haunt
             {
                 handsFreeController.OnPhoneSlash += OnSlash;
                 handsFreeController.OnPhonePoke += OnPoke;
-                handsFreeController.OnPoseMotionTelemetry += OnMotion;
             }
         }
 
@@ -689,7 +701,6 @@ namespace ARPartyHorror.Haunt
             {
                 handsFreeController.OnPhoneSlash -= OnSlash;
                 handsFreeController.OnPhonePoke -= OnPoke;
-                handsFreeController.OnPoseMotionTelemetry -= OnMotion;
             }
         }
 
@@ -797,14 +808,15 @@ namespace ARPartyHorror.Haunt
         private bool IsCurrent() => current != null && client != null && client.IsCurrentSession(sourceSnapshot) &&
             current.generation == client.StopGeneration;
 
-        private bool CanInput()
-        {
-            if (!IsCurrent() || client.ActionsPaused || !GuardianWakesLogic.CanAct(current)) return false;
-            return !requireRoomLocalization || tracker == null || !tracker.IsActive ||
-                (tracker.GameLocation != null && tracker.GameLocation.IsRoomLocationValid);
-        }
+        private bool HostPaused => client.HostPaused || current.hostPaused;
 
-        private int Elapsed(float now) => current == null || current.hostPaused || current.stopped
+        private bool HasRequiredLocalization() => !requireRoomLocalization || tracker == null || !tracker.IsActive ||
+            (tracker.GameLocation != null && tracker.GameLocation.IsRoomLocationValid);
+
+        private bool CanInput() => visible && IsCurrent() && !client.ActionsPaused &&
+            GuardianWakesLogic.CanAct(current) && HasRequiredLocalization();
+
+        private int Elapsed(float now) => current == null || HostPaused || current.stopped
             ? 0 : Mathf.Max(0, Mathf.FloorToInt((now - receivedAt) * 1000f));
 
         private void RefreshChoices(float now)
@@ -876,11 +888,6 @@ namespace ARPartyHorror.Haunt
             else Execute(SelectedAction());
         }
 
-        private void OnMotion(SpatialMotionSnapshot motion)
-        {
-            if (motion.SidestepDetected && HandsFreeMode) Execute(choices.Find(a => a.verb == "sidestep"));
-        }
-
         private void OnSlash(float magnitude)
         {
             if (!HandsFreeMode || IsHolding || !CanInput()) return;
@@ -918,19 +925,27 @@ namespace ARPartyHorror.Haunt
             var convention = tracker != null ? tracker.LastFrameConvention : RoomFrameConvention.OpenCvYDown;
             if (!poseSource.ActivePackage.TryUnityRoomPointToCanonicalRoom(room, out Vector3 target, convention)) return default;
 
+            // TryGetRoomPose returns a canonical right-handed camera orientation with local -Z forward.
+            Vector3 forward = rotation * Vector3.back;
             if (dt > 0f)
-                return handsFreeController.Detector.EvaluateGazeDwell(ref gaze, position, rotation * Vector3.forward,
+                return handsFreeController.Detector.EvaluateGazeDwell(ref gaze, position, forward,
                     target, dt, handsFreeController.LastMotion.IsStill, requiredDwellSeconds: dwell, requireStillness: !IsHolding);
             var probe = new GazeDwellTracker();
-            return handsFreeController.Detector.EvaluateGazeDwell(ref probe, position, rotation * Vector3.forward,
+            return handsFreeController.Detector.EvaluateGazeDwell(ref probe, position, forward,
                 target, 0f, true, requiredDwellSeconds: dwell, requireStillness: false);
         }
 
         private void TickGaze(float now)
         {
-            if (!HandsFreeMode || handsFreeController == null || !handsFreeController.HandsFreeEnabled || !CanInput()) return;
+            bool maintainingHold = gazeHold && IsHolding && !holdInput.Released;
+            if (!HandsFreeMode || handsFreeController == null || !handsFreeController.HandsFreeEnabled)
+            {
+                if (maintainingHold) ReleaseHold();
+                return;
+            }
+            if (!maintainingHold && !CanInput()) return;
 
-            GuardianAction target = gazeHold && IsHolding ? holdInput.Action :
+            GuardianAction target = maintainingHold ? holdInput.Action :
                 choices.FirstOrDefault(a => a.IsHold && IsAimedAt(a));
             if (target?.Key != gazeKey)
             {
@@ -998,6 +1013,7 @@ namespace ARPartyHorror.Haunt
             nextTapAt = now + 0.25f;
             if (action.IsHold)
             {
+                gazeHold = false;
                 holdInput.Begin(action, current, now);
                 beginCommandId = id;
             }
@@ -1016,12 +1032,12 @@ namespace ARPartyHorror.Haunt
             if (!IsHolding) return;
             holdInput.Release();
             gazeHold = false;
-            if (IsCurrent() && !client.Stopped && !client.HostPaused) TickHold(Time.realtimeSinceStartup);
+            if (IsCurrent() && !client.Stopped) TickHold(Time.realtimeSinceStartup);
         }
 
         private void TickHold(float now)
         {
-            GuardianAction action = holdInput.Step(current, Elapsed(now), now);
+            GuardianAction action = holdInput.Step(current, Elapsed(now), now, HostPaused);
             if (action == null || !Send(action, out string id)) return;
             if (action.verb == "holdAck") ackCommandId = id;
             else holdCommandId = id;
@@ -1038,13 +1054,11 @@ namespace ARPartyHorror.Haunt
 
             float now = Time.realtimeSinceStartup;
             bool canInput = CanInput();
-            if (!canInput && !client.HostPaused && !current.hostPaused)
-            {
-                if (IsHolding && !holdInput.Released) ReleaseHold();
-                gaze.Reset();
-            }
-            if (!client.HostPaused && !current.hostPaused && !client.Stopped && IsHolding &&
-                (canInput || holdInput.Released)) TickHold(now);
+            bool invalidated = !visible || client.ActionsPausedForTracking || !HasRequiredLocalization();
+            if (IsHolding && !holdInput.Released && (invalidated || (!canInput && !HostPaused)))
+                ReleaseHold();
+            if (!canInput && !HostPaused) gaze.Reset();
+            if (IsHolding && !client.Stopped) TickHold(now);
 
             // Recompute choices on the same cadence as the text, including the dodge and wipe timing gates.
             if (now < nextPaintAt) { TickGaze(now); return; }
@@ -1071,7 +1085,9 @@ namespace ARPartyHorror.Haunt
 
             GuardianAction choice = SelectedAction();
             bool holding = IsHolding;
-            actionButton.gameObject.SetActive(canInput && (holding || choice != null));
+            // B4HoldButton releases on disable. Keep the pressed surface through a host freeze.
+            bool frozenHold = holding && HostPaused && !client.Stopped;
+            actionButton.gameObject.SetActive(frozenHold || (canInput && (holding || choice != null)));
             nextButton.gameObject.SetActive(canInput && !holding && choices.Count > 1);
             if (actionButton.gameObject.activeSelf)
                 actionText.text = holding ? holdInput.Action.label + (holdInput.Released ? " · RELEASING" : "…") : choice.IsHold ? "HOLD TO " + choice.label : choice.label;
