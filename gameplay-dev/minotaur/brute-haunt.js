@@ -1158,14 +1158,16 @@ function createBruteHaunt(options = {}) {
       return err;
     }
     registerNoise(pid);
-    log('item-picked-up', { playerId: pid, typeId: it.typeId });
+    log('item-picked-up', { typeId: it.typeId });
+    kit.plog('item-picked-up', { playerId: pid, itemId: it.id });
     return ok({ itemId: it.id, typeId: it.typeId });
   }
 
   function runDrop(pid, p, cmd) {
     const { item: it, err } = kit.dropItem(pid, cmd);
     if (err) return err;
-    log('item-dropped', { playerId: pid, nodeId: p.nodeId });
+    log('item-dropped', { nodeId: p.nodeId });
+    kit.plog('item-dropped', { playerId: pid, itemId: it.id });
     return ok({ itemId: it.id, nodeId: p.nodeId });
   }
 
