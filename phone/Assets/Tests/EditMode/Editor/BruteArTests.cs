@@ -221,6 +221,37 @@ namespace ARPartyHorror.Tests
         }
 
         [Test]
+        public void PausedBruteDodgeCanBeRetriedOnlyByMatchingTheSentCommand()
+        {
+            JObject snapshot = Snapshot();
+            Haunt(snapshot)["attacks"] = JArray.Parse(@"[
+                {'id':'swing-1','kind':'brute-hero','targetId':'me','hitInMs':501}
+            ]");
+            BruteAction displayed = Actions(snapshot, 1).Single(a => a.Kind == BruteActionKind.Sidestep);
+            var dodge = new TouchDodgeAttempt();
+            dodge.Sent(displayed.TargetId, "first");
+            dodge.Observe(View(snapshot).IncomingId);
+
+            Assert.That(dodge.Rejected("unrelated", retry: true), Is.False);
+            Assert.That(dodge.Blocks(displayed.TargetId), Is.True);
+            Haunt(snapshot)["hostPaused"] = true;
+            Assert.That(dodge.Rejected("first", retry: true), Is.True);
+            Assert.That(dodge.Blocks(displayed.TargetId), Is.False);
+            Assert.That(Actions(snapshot, 1).Contains(displayed), Is.False);
+            Haunt(snapshot)["hostPaused"] = false;
+            Assert.That(Actions(snapshot).Contains(displayed), Is.False);
+            Assert.That(Actions(snapshot, 1).Contains(displayed), Is.True);
+            Assert.That(Actions(snapshot, 501).Contains(displayed), Is.False);
+
+            dodge.Sent(displayed.TargetId, "retry");
+            Assert.That(dodge.Rejected("first", retry: true), Is.False);
+            Assert.That(dodge.Blocks(displayed.TargetId), Is.True);
+            dodge.Observe("swing-2");
+            Assert.That(dodge.Rejected("retry", retry: true), Is.False);
+            Assert.That(dodge.Blocks(displayed.TargetId), Is.False);
+        }
+
+        [Test]
         public void ReviveUsesGraphAndContentionAndOffersOnlyCancelWhileBusy()
         {
             JObject snapshot = Snapshot();

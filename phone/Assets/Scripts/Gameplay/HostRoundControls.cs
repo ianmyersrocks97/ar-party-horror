@@ -12,19 +12,26 @@ namespace ARPartyHorror.Haunt
     {
         private int owner;
         private MinotaurView scope;
+        private int packageGeneration;
 
-        public void Begin(int pointer, MinotaurView view, bool enabled)
+        public void Begin(int pointer, MinotaurView view, bool enabled) => Begin(pointer, view, enabled, 0);
+
+        public void Begin(int pointer, MinotaurView view, bool enabled, int roomPackageGeneration)
         {
             owner = pointer;
             scope = enabled ? view : null;
+            packageGeneration = roomPackageGeneration;
         }
 
         public void Cancel() => scope = null;
 
-        public bool Release(int pointer, MinotaurView current)
+        public bool Release(int pointer, MinotaurView current) => Release(pointer, current, 0);
+
+        public bool Release(int pointer, MinotaurView current, int roomPackageGeneration)
         {
             if (pointer != owner) return false;
-            bool matches = HostRoundControlLogic.SamePhaseScope(scope, current);
+            bool matches = packageGeneration == roomPackageGeneration &&
+                HostRoundControlLogic.SamePhaseScope(scope, current);
             Cancel();
             return matches;
         }
@@ -217,9 +224,7 @@ namespace ARPartyHorror.Haunt
 
         private bool LocalizationLost()
         {
-            return tracker != null && tracker.IsActive &&
-                (tracker.GameLocation == null || !tracker.GameLocation.IsRoomLocationValid ||
-                 !RoomLocationPoseSource.MatchesFrame(tracker, client));
+            return !RoomLocationPoseSource.MatchesFrame(tracker, client);
         }
 
         private void ClearCommand()
@@ -342,11 +347,13 @@ namespace ARPartyHorror.Haunt
             touch.PointerPressed += pointer =>
             {
                 MinotaurView view = client != null ? client.View : null;
-                press.Begin(pointer, view, button.interactable && action == CurrentAction(view) && !LocalizationLost());
+                press.Begin(pointer, view, button.interactable && action == CurrentAction(view) && !LocalizationLost(),
+                    client != null ? client.RoomPackageGeneration : 0);
             };
             touch.PointerClicked += pointer =>
             {
-                if (press.Release(pointer, client != null ? client.View : null)) OnTap(action);
+                if (press.Release(pointer, client != null ? client.View : null,
+                    client != null ? client.RoomPackageGeneration : 0)) OnTap(action);
             };
             touch.Submitted += () => { if (button.interactable) OnTap(action); };
             return button;

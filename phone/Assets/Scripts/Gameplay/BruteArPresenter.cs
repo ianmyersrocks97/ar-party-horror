@@ -451,6 +451,34 @@ namespace ARPartyHorror.Haunt
         }
     }
 
+    public sealed class TouchDodgeAttempt
+    {
+        private string attackId, commandId;
+
+        public bool Blocks(string incomingId) => attackId != null && attackId == incomingId;
+
+        public void Sent(string incomingId, string sentId)
+        {
+            attackId = incomingId;
+            commandId = sentId;
+        }
+
+        public bool Rejected(string rejectedId, bool retry)
+        {
+            if (commandId == null || commandId != rejectedId) return false;
+            commandId = null;
+            if (retry) attackId = null;
+            return true;
+        }
+
+        public void Observe(string incomingId)
+        {
+            if (attackId != incomingId) Clear();
+        }
+
+        public void Clear() => attackId = commandId = null;
+    }
+
     public sealed class BruteArPresenter : MonoBehaviour
     {
         [SerializeField] private MinotaurClient client;
@@ -468,7 +496,8 @@ namespace ARPartyHorror.Haunt
         private int joinGeneration = -1, releaseFrame = -1;
         private int actionPointerId;
         private float snapshotAt, strikeAt, cueUntil, pendingUntil;
-        private string pendingCommand, dodgeId, offeredDodgeId, cue;
+        private string pendingCommand, offeredDodgeId, cue;
+        private readonly TouchDodgeAttempt dodge = new TouchDodgeAttempt();
         private bool wired, pointerArmed, uiVisible = true;
         private Canvas canvas;
         private Text banner, label, worldLabel;
@@ -601,7 +630,8 @@ namespace ARPartyHorror.Haunt
             selected = pointerAction = default;
             pointerArmed = false;
             actions.Clear();
-            pendingCommand = dodgeId = offeredDodgeId = cue = null;
+            pendingCommand = offeredDodgeId = cue = null;
+            dodge.Clear();
             strikeAt = cueUntil = pendingUntil = 0f;
             if (banner != null) banner.text = "";
             if (label != null) label.text = "";
@@ -617,6 +647,8 @@ namespace ARPartyHorror.Haunt
         {
             press.Clear();
             pendingCommand = null;
+            dodge.Clear();
+            offeredDodgeId = null;
         }
 
         private void OnSnapshot(MinotaurView snapshot)
@@ -630,6 +662,12 @@ namespace ARPartyHorror.Haunt
             bool finishing = press.Finishing;
             string oldKind = press.Kind;
             bool sameGeneration = parsed.StopGeneration == view.StopGeneration;
+            if (!sameGeneration || view.Phase != parsed.Phase)
+            {
+                dodge.Clear();
+                offeredDodgeId = null;
+            }
+            dodge.Observe(parsed.IncomingId);
             if (sameGeneration && view.Able && parsed.Hp < view.Hp) ShowCue("You were hit");
             if (view.Phase != parsed.Phase) strikeAt = 0f;
             view = parsed;
@@ -651,7 +689,17 @@ namespace ARPartyHorror.Haunt
         private void OnError(string code, string message, string commandId)
         {
             if (!CurrentSeat || string.IsNullOrEmpty(commandId)) return;
-            if (press.Rejected(code, commandId))
+            bool retryDodge = code == "HOST_PAUSED" || code == "SIDESTEP_TOO_EARLY";
+            if (dodge.Rejected(commandId, retryDodge))
+            {
+                if (retryDodge)
+                {
+                    offeredDodgeId = null;
+                    pendingUntil = 0f;
+                }
+                if (code == "HOST_PAUSED") return;
+            }
+            else if (press.Rejected(code, commandId))
             {
                 if (code == "HOST_PAUSED" && press.Active) return;
             }
@@ -665,7 +713,7 @@ namespace ARPartyHorror.Haunt
                 case "SAME_STRIKER": ShowCue("Another player must wipe"); break;
                 case "STRIKER_LOST":
                 case "STRIKER_BUSY": ShowCue("The Striker must be ready"); break;
-                case "SIDESTEP_TOO_EARLY": dodgeId = null; ShowCue("Wait for Sidestep now"); break;
+                case "SIDESTEP_TOO_EARLY": ShowCue("Wait for Sidestep now"); break;
                 default: ShowCue("Action interrupted or unavailable"); break;
             }
         }
@@ -771,11 +819,12 @@ namespace ARPartyHorror.Haunt
             float now = Time.realtimeSinceStartup;
             if (action.Kind == BruteActionKind.None || now < pendingUntil) return;
             if (action.Kind == BruteActionKind.Strike && now < strikeAt) return;
-            if (action.Kind == BruteActionKind.Sidestep && dodgeId != null && dodgeId == view.IncomingId) return;
-            if (!Send(action, out pendingCommand)) return;
+            if (action.Kind == BruteActionKind.Sidestep && dodge.Blocks(action.TargetId)) return;
+            if (!Send(action, out string commandId)) return;
+            if (action.Kind == BruteActionKind.Sidestep) dodge.Sent(action.TargetId, commandId);
+            else pendingCommand = commandId;
             pendingUntil = now + 0.25f;
             if (action.Kind == BruteActionKind.Strike) strikeAt = now + 1f;
-            if (action.Kind == BruteActionKind.Sidestep) dodgeId = view.IncomingId;
         }
 
         private void Update()

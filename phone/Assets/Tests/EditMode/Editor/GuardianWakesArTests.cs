@@ -210,6 +210,45 @@ namespace ARPartyHorror.Tests
             Assert.That(Action(GuardianWakesLogic.Parse(snap), "sidestep", 500), Is.Null);
         }
 
+        [Test]
+        public void PausedGuardianDodgeRetryPreservesTellIdentityAndDuplicateSuppression()
+        {
+            JObject snap = Snapshot("R2", "hall");
+            snap["haunt"]["tells"] = new JArray(
+                new JObject { ["id"] = "grind", ["kind"] = "stone-grind", ["targetId"] = "p1", ["hitInMs"] = 800 });
+            GuardianWakesView view = GuardianWakesLogic.Parse(snap);
+            GuardianAction displayed = Action(view, "sidestep", 300);
+            var dodge = new TouchDodgeAttempt();
+            dodge.Sent(displayed.value, "first");
+            dodge.Observe(GuardianWakesLogic.Incoming(view, 0).id);
+            Assert.That(dodge.Rejected(null, retry: true), Is.False);
+            Assert.That(dodge.Blocks("grind"), Is.True);
+            snap["haunt"]["hostPaused"] = true;
+            Assert.That(dodge.Rejected("first", retry: true), Is.True);
+            Assert.That(dodge.Blocks("grind"), Is.False);
+            Assert.That(Action(GuardianWakesLogic.Parse(snap), "sidestep", 300), Is.Null);
+            snap["haunt"]["hostPaused"] = false;
+            view = GuardianWakesLogic.Parse(snap);
+            Assert.That(Action(view, "sidestep", 299), Is.Null);
+            Assert.That(Action(view, "sidestep", 300).Key, Is.EqualTo(displayed.Key));
+            Assert.That(Action(view, "sidestep", 800), Is.Null);
+
+            dodge.Sent(displayed.value, "retry");
+            Assert.That(dodge.Rejected("first", retry: true), Is.False);
+            Assert.That(dodge.Blocks("grind"), Is.True);
+            var frame = new JObject();
+            displayed.WritePayload(frame);
+            Assert.That(frame.Count, Is.Zero);
+
+            snap["haunt"]["tells"][0]["id"] = "bite";
+            GuardianAction next = Action(GuardianWakesLogic.Parse(snap), "sidestep", 300);
+            Assert.That(next.Key, Is.Not.EqualTo(displayed.Key));
+            dodge.Clear();
+            dodge.Sent(next.value, "next");
+            Assert.That(dodge.Rejected("retry", retry: true), Is.False);
+            Assert.That(dodge.Blocks("bite"), Is.True);
+        }
+
         [TestCase("R1", "beginCutWeb", GuardianWakesLogic.WebHold, "finishCutWeb", 2000)]
         [TestCase("R3", "beginWipe", GuardianWakesLogic.WipeHold, "finishWipe", 3000)]
         public void LocalHoldWaitsForPrivateChannelThenHeartbeatsAndFinishes(string phase, string beginVerb, string kind,

@@ -205,6 +205,8 @@ namespace ARPartyHorror.Haunt
         public event Action<MinotaurPartyPoses> PartyPosesReceived;
         public event Action<string, MinotaurPackageHeader, bool> RoomPackageReady; // json, header, fromCache(304)
         public event Action<string> RoomPackageFailed;
+        /// <summary>The accepted package was cleared or its authoritative scope changed.</summary>
+        public event Action RoomPackageInvalidated;
         public event Action<bool, string> ActionsPausedChanged;         // paused, reason
 
         // ---- state ----
@@ -243,7 +245,12 @@ namespace ARPartyHorror.Haunt
         MinotaurPackageHeader _package;
         string _packageJson;
         bool _fetching;
-        bool _refetchQueued;
+        int _roomPackageGeneration;
+        string _packageRoomId;
+        MinotaurPackageAnnouncement _expectedPackage;
+        string _rejectedPackageFrame;
+        float _packageRetryAt = float.PositiveInfinity;
+        const float PackageRetrySeconds = 5f;
         float _nextPoseAt;
         float _lastPoseSentAt = -999f;
         float _nextMotionReportAt;
@@ -272,6 +279,7 @@ namespace ARPartyHorror.Haunt
         public bool IsCurrentSession(MinotaurView v) { return v != null && _link == HauntLinkState.Joined && v.joinGeneration == _joinGeneration; }
         public MinotaurPackageHeader Package => _package;
         public string PackageJson => _packageJson;
+        public int RoomPackageGeneration => _roomPackageGeneration;
         public string TributeDoorNodeId => tributeDoorNodeId;
 
         public HauntTracking LocalTracking => _localTracking;
@@ -354,8 +362,8 @@ namespace ARPartyHorror.Haunt
                 if (gen != _socketGeneration) return;
                 var e = SafeGet<MinotaurPoseError>(r);
                 if (e == null) return;
+                if (e.code == "FRAME_MISMATCH") HandlePackageFrameMismatch();
                 ServerError?.Invoke(e.code, e.message);
-                if (e.code == "FRAME_MISMATCH") QueuePackageFetch(); // our frameId is stale: pull the new package
             });
 
             SetLink(HauntLinkState.Connecting);
@@ -370,6 +378,7 @@ namespace ARPartyHorror.Haunt
             _view = null; // a cached snapshot must never outlive its socket (restarted hosts reuse seat ids)
             var old = _socket;
             _socket = null;
+            ResetPackageScope(null);
             SetLink(HauntLinkState.Disconnected);
             if (old == null) return;
             try { old.Disconnect(); } catch (Exception e) { Debug.LogWarning("[MinotaurClient] disconnect: " + e.Message); }
@@ -453,10 +462,10 @@ namespace ARPartyHorror.Haunt
             string secret = (string)o["secret"];
             bool isHost = o.Value<bool?>("isHost") ?? false;
             bool rejoined = o.Value<bool?>("rejoined") ?? false;
+            if (string.IsNullOrEmpty(pid) || string.IsNullOrEmpty(secret)) return;
             _roomId = (string)o["roomId"];
             _playerId = pid;
             _isHost = isHost;
-            if (string.IsNullOrEmpty(pid) || string.IsNullOrEmpty(secret)) return;
 
             _seat = new SeatStore.Seat
             {
@@ -469,7 +478,7 @@ namespace ARPartyHorror.Haunt
             _joinGeneration++;
             _view = null;
             _stop.Reset();
-            _lastPoseSentAt = -999f;
+            ResetPackageScope(_roomId);
             SetLink(HauntLinkState.Joined);
             Joined?.Invoke(pid, rejoined);
             QueuePackageFetch();
@@ -492,6 +501,10 @@ namespace ARPartyHorror.Haunt
             else if (code == "SERVER_FULL" || code == "BAD_JOIN")
             {
                 _retryDelay = 5f;
+            }
+            else if (code == "FRAME_MISMATCH")
+            {
+                HandlePackageFrameMismatch();
             }
             string errCommandId = o["commandId"] != null && o["commandId"].Type == JTokenType.String ? (string)o["commandId"] : null;
             if (_stop.Reject(errCommandId)) NotifyPausedIfChanged();
@@ -606,8 +619,21 @@ namespace ARPartyHorror.Haunt
 
         void HandlePackageAnnounced(MinotaurPackageAnnouncement a)
         {
-            if (a == null) return;
-            if (_package == null || a.mapRevision != _package.mapRevision || a.frameId != _package.frameId) QueuePackageFetch();
+            if (!IsJoined || a == null || string.IsNullOrEmpty(a.roomId) || string.IsNullOrEmpty(a.frameId)) return;
+            if (_expectedPackage != null && a.roomId == _expectedPackage.roomId &&
+                a.frameId == _expectedPackage.frameId && a.mapRevision == _expectedPackage.mapRevision)
+            {
+                if (_package == null && !_fetching) QueuePackageFetch();
+                return;
+            }
+
+            _packageRoomId = a.roomId;
+            _expectedPackage = a;
+            _rejectedPackageFrame = null;
+            if (_package != null && PackageMatchesScope(_package)) return;
+
+            InvalidatePackage();
+            QueuePackageFetch();
         }
 
         static string SafeString(SocketIOResponse r)
@@ -1326,69 +1352,140 @@ namespace ARPartyHorror.Haunt
 
         // =================================================================== room package (HTTP + ETag)
 
-        void QueuePackageFetch()
+        void ResetPackageScope(string roomId)
         {
-            if (_fetching) { _refetchQueued = true; return; }
-            if (string.IsNullOrEmpty(_baseUrl) || string.IsNullOrEmpty(_roomId)) return;
-            StartCoroutine(FetchPackage());
+            _packageRoomId = roomId;
+            _expectedPackage = null;
+            _rejectedPackageFrame = null;
+            _packageRetryAt = float.PositiveInfinity;
+            InvalidatePackage();
         }
 
-        /// <summary>GET /api/rooms/:id/package with If-None-Match; 304 reuses the on-disk copy. Never goes over the frame cap.</summary>
-        IEnumerator FetchPackage()
+        void InvalidatePackage()
+        {
+            _roomPackageGeneration++;
+            _package = null;
+            _packageJson = null;
+            _lastPoseSentAt = -999f;
+            RoomPackageInvalidated?.Invoke();
+        }
+
+        void HandlePackageFrameMismatch()
+        {
+            // A delayed error for the previous pose must not discard an announcement
+            // already being resolved. With a published package, reject its frame until
+            // HTTP discovers a replacement or a fresh announcement establishes authority.
+            if (!IsJoined || _package == null) return;
+            _rejectedPackageFrame = _package.frameId;
+            _expectedPackage = null;
+            InvalidatePackage();
+            QueuePackageFetch();
+        }
+
+        bool PackageMatchesScope(MinotaurPackageHeader header)
+        {
+            return header.roomId == _packageRoomId && !string.IsNullOrEmpty(header.frameId) &&
+                header.frameId != _rejectedPackageFrame &&
+                (_expectedPackage == null || (header.frameId == _expectedPackage.frameId &&
+                    header.mapRevision == _expectedPackage.mapRevision));
+        }
+
+        void QueuePackageFetch()
+        {
+            _packageRetryAt = Time.realtimeSinceStartup;
+            PumpPackageFetch();
+        }
+
+        void PumpPackageFetch()
+        {
+            if (_fetching || !IsJoined || string.IsNullOrEmpty(_baseUrl) ||
+                string.IsNullOrEmpty(_packageRoomId) || Time.realtimeSinceStartup < _packageRetryAt) return;
+            StartCoroutine(FetchPackage(_roomPackageGeneration, _packageRoomId));
+        }
+
+        /// <summary>GET /api/rooms/:id/package with If-None-Match; 304 reuses the on-disk copy.</summary>
+        IEnumerator FetchPackage(int generation, string roomId)
         {
             _fetching = true;
-            string roomId = _roomId;
+            _packageRetryAt = float.PositiveInfinity;
             string url = _baseUrl + "/api/rooms/" + UnityWebRequest.EscapeURL(roomId) + "/package";
             string cachedEtag = PackageCache.ReadEtag(roomId);
             string cachedJson = cachedEtag != null ? PackageCache.ReadBody(roomId) : null;
 
-            using (var req = UnityWebRequest.Get(url))
+            try
             {
-                req.timeout = 10;
-                if (!string.IsNullOrEmpty(cachedEtag) && !string.IsNullOrEmpty(cachedJson)) req.SetRequestHeader("If-None-Match", cachedEtag);
-                yield return req.SendWebRequest();
+                using (var req = UnityWebRequest.Get(url))
+                {
+                    req.timeout = 10;
+                    if (!string.IsNullOrEmpty(cachedEtag) && !string.IsNullOrEmpty(cachedJson))
+                        req.SetRequestHeader("If-None-Match", cachedEtag);
+                    yield return req.SendWebRequest();
 
-                long code = req.responseCode;
-                if (code == 304 && cachedJson != null)
-                {
-                    ApplyPackage(cachedJson, cachedEtag, true);
-                }
-                else if (code == 200 && req.result == UnityWebRequest.Result.Success)
-                {
-                    string body = req.downloadHandler.text;
-                    string etag = req.GetResponseHeader("ETag");
-                    if (ApplyPackage(body, etag, false) && !string.IsNullOrEmpty(etag)) PackageCache.Write(roomId, etag, body);
-                }
-                else
-                {
-                    RoomPackageFailed?.Invoke("HTTP " + code + " " + req.error);
+                    if (generation != _roomPackageGeneration) yield break;
+
+                    long code = req.responseCode;
+                    bool accepted = false;
+                    if (code == 304 && cachedJson != null)
+                    {
+                        accepted = ApplyPackage(generation, cachedJson, cachedEtag, true);
+                    }
+                    else if (code == 200 && req.result == UnityWebRequest.Result.Success)
+                    {
+                        string body = req.downloadHandler.text;
+                        string etag = req.GetResponseHeader("ETag");
+                        accepted = ApplyPackage(generation, body, etag, false);
+                        if (accepted && generation == _roomPackageGeneration && !string.IsNullOrEmpty(etag))
+                            PackageCache.Write(roomId, etag, body);
+                    }
+                    else
+                    {
+                        RoomPackageFailed?.Invoke("HTTP " + code + " " + req.error);
+                    }
+
+                    if (!accepted) SchedulePackageRetry(generation, Time.realtimeSinceStartup);
                 }
             }
-            _fetching = false;
-            if (_refetchQueued) { _refetchQueued = false; QueuePackageFetch(); }
+            finally
+            {
+                _fetching = false;
+            }
         }
 
-        bool ApplyPackage(string json, string etag, bool fromCache)
+        void SchedulePackageRetry(int generation, float now)
         {
+            if (generation == _roomPackageGeneration)
+                _packageRetryAt = now + PackageRetrySeconds;
+        }
+
+        bool ApplyPackage(int generation, string json, string etag, bool fromCache)
+        {
+            if (!IsJoined || generation != _roomPackageGeneration) return false;
+            MinotaurPackageHeader header;
             try
             {
                 var o = JObject.Parse(json);
-                var header = new MinotaurPackageHeader
+                header = new MinotaurPackageHeader
                 {
                     roomId = (string)o["roomId"], frameId = (string)o["frameId"],
                     mapRevision = o.Value<int?>("mapRevision") ?? 0, etag = etag,
                 };
-                if (string.IsNullOrEmpty(header.frameId)) { RoomPackageFailed?.Invoke("package has no frameId"); return false; }
-                _package = header;
-                _packageJson = json;
-                RoomPackageReady?.Invoke(json, header, fromCache);
-                return true;
             }
             catch (Exception e)
             {
                 RoomPackageFailed?.Invoke("bad package JSON: " + e.Message);
                 return false;
             }
+
+            if (!PackageMatchesScope(header))
+            {
+                RoomPackageFailed?.Invoke("package does not match the current room and frame");
+                return false;
+            }
+
+            _package = header;
+            _packageJson = json;
+            RoomPackageReady?.Invoke(json, header, fromCache);
+            return true;
         }
 
         // =================================================================== pose channel (outside the 4 KB frame)
@@ -1455,6 +1552,7 @@ namespace ARPartyHorror.Haunt
                 var ar = ReadArSession();
                 if (ar.HasValue) ApplyLocalTracking(ar.Value, false);
             }
+            PumpPackageFetch();
             PumpPose();
 
             if (_link == HauntLinkState.Joined && now >= _nextSeatSave) { _nextSeatSave = now + 30f; PersistSeat(force: true); }

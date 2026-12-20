@@ -567,6 +567,22 @@ namespace ARPartyHorror.Tests
             Assert.IsFalse(TrollTollLogic.TryFindBlessTarget(v, false, out _, out _));
         }
 
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase("   ")]
+        public void TrollFinish_AwaitsTheServerChannelForTouchAndGaze(string channelId)
+        {
+            Assert.IsFalse(TrollTollLogic.CanSendFinish(channelId, false, 3f, 0f));
+            var view = CreateBaseTrollView("R3", "corner-a");
+            var gaze = new GazeLockState { inRange = true, inCone = true, locked = true };
+            var decision = TrollTollLogic.EvaluateAutoRitualStep(
+                view, false, false, gaze, 0f, true, TrollTollLogic.HoldKindCircuit, channelId, 3.1f, 1f, 4f, false);
+            Assert.AreEqual(TrollAutoRitualAction.None, decision.action);
+            Assert.IsTrue(TrollTollLogic.CanSendFinish("confirmed", false, 4f, 4f));
+            Assert.IsFalse(TrollTollLogic.CanSendFinish("confirmed", true, 4f, 4f));
+            Assert.IsFalse(TrollTollLogic.CanSendFinish("confirmed", false, 3.99f, 4f));
+        }
+
         [Test]
         public void TrollCircuit_ThreeSecondAutoDwellAtCornerAndGnomeInterruptFeedback()
         {

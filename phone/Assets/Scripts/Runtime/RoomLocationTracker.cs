@@ -41,6 +41,7 @@ namespace ARPartyHorror
 
         public bool IsActive { get; private set; }
         public bool IsConfigured => !string.IsNullOrEmpty(mapBase);
+        public bool ResumePending { get; private set; }
         public bool ShareSiteLocation = false;
 
         /// <summary>Maximum allowed timestamp delta (ms) between XRCpuImage and matched AR camera pose.</summary>
@@ -111,26 +112,24 @@ namespace ARPartyHorror
 
         public void Configure(string origin, string setId, string jobId, string capability)
         {
-            if (IsActive) EndTracking();
-            gameLocation?.ClearRoom();
-            poseFilter.Reset();
-            latestUnityMarkers.Clear();
-            hasAlignment = roomPositionFresh = false;
-            hasAppliedFilterAlignment = false;
-            lastConvention = RoomFrameConvention.OpenCvYDown;
-            hasExplicitFrameConvention = false;
             Uri uri;
             if (!Uri.TryCreate(origin, UriKind.Absolute, out uri) ||
                 (uri.Scheme != "http" && uri.Scheme != "https") || !string.IsNullOrEmpty(uri.UserInfo) ||
                 string.IsNullOrEmpty(setId) || string.IsNullOrEmpty(jobId) || string.IsNullOrEmpty(capability))
                 throw new ArgumentException("A private paired room link is required.");
-            mapBase = uri.GetLeftPart(UriPartial.Authority) + "/api/captures/" + Uri.EscapeDataString(setId) + "/map-jobs/" + Uri.EscapeDataString(jobId);
+            string nextMapBase = uri.GetLeftPart(UriPartial.Authority) + "/api/captures/" +
+                Uri.EscapeDataString(setId) + "/map-jobs/" + Uri.EscapeDataString(jobId);
+            if (mapBase == nextMapBase && uploadToken == capability) return;
+
+            EndTracking();
+            mapBase = nextMapBase;
             uploadToken = capability;
         }
 
         public void BeginTracking()
         {
-            if (IsActive) return;
+            if (IsActive || !isActiveAndEnabled) return;
+            ResumePending = false;
             if (string.IsNullOrEmpty(mapBase)) { Status("Connect to a completed PC room map first."); return; }
             IsActive = true;
             generation++;
@@ -250,6 +249,12 @@ namespace ARPartyHorror
                 poseFilter.SetTrackingPaused(false);
                 return;
             }
+            InvalidateAlignment();
+            poseFilter.SetTrackingPaused(true);
+        }
+
+        public void InvalidateAlignment()
+        {
             interruptionSerial++;
             reportTrackingLoss = true;
             hasAlignment = roomPositionFresh = false;
@@ -257,7 +262,7 @@ namespace ARPartyHorror
             nextPose = 0;
             nextFrame = Time.unscaledTime;
             ClearPoseHistory();
-            poseFilter.SetTrackingPaused(true, resetIfPaused: true);
+            poseFilter.Reset();
             gameLocation?.InvalidateTracking(true);
         }
 
@@ -1028,7 +1033,22 @@ namespace ARPartyHorror
             }
         }
 
+        public void SuspendForForegroundResume()
+        {
+            if (!IsActive || !IsConfigured) return;
+            ResumePending = true;
+            StopTracking();
+        }
+
+        public void CancelForegroundResume() { ResumePending = false; }
+
         public void EndTracking()
+        {
+            CancelForegroundResume();
+            StopTracking();
+        }
+
+        private void StopTracking()
         {
             bool wasActive = IsActive;
             string oldUrl = string.IsNullOrEmpty(trackerId) ? null : TrackerUrl("");
@@ -1086,7 +1106,15 @@ namespace ARPartyHorror
 
         private void Status(string message) { StatusChanged?.Invoke(message); }
         private void Fail(string message) { EndTracking(); Status(message); }
-        private void OnApplicationPause(bool paused) { if (paused && IsActive && trackerId != null) Fail("Tracking paused. Tap Track this phone to resume."); }
+        internal bool BootstrapOwnsPause { get; set; }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (!BootstrapOwnsPause && paused && IsActive && trackerId != null)
+                Fail("Tracking paused. Tap Track this phone to resume.");
+        }
+
+        private void OnDisable() { EndTracking(); }
         private void OnDestroy() { destroying = true; EndTracking(); }
 
         [Serializable]

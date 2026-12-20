@@ -284,7 +284,7 @@ namespace ARPartyHorror.Haunt
             {
                 GuardianTell incoming = Incoming(v, elapsedMs);
                 if (here == null && incoming != null && incoming.hitInMs - elapsedMs <= 500)
-                    actions.Add(new GuardianAction("sidestep", "SIDESTEP NOW"));
+                    actions.Add(new GuardianAction("sidestep", "SIDESTEP NOW", value: incoming.id));
 
                 if (CanWipe(v, elapsedMs))
                     actions.Add(new GuardianAction("beginWipe", "WIPE FOREHEAD", gazeNode: "mouth", holdKind: WipeHold));
@@ -582,7 +582,8 @@ namespace ARPartyHorror.Haunt
         private GuardianWakesView current;
         private MinotaurView sourceSnapshot;
         private float receivedAt, strikeReadyAt, nextTapAt, cueUntil, nextPaintAt, gazeLostAt;
-        private string selectedKey, pressedKey, gazeKey, gazeLatch, avoidedTell, offeredDodge, cue;
+        private string selectedKey, pressedKey, gazeKey, gazeLatch, offeredDodge, cue;
+        private readonly TouchDodgeAttempt dodgeAttempt = new TouchDodgeAttempt();
         private string beginCommandId, ackCommandId, holdCommandId, actionCommandId;
         private bool wired, visible = true, gazeHold, pointerHold, buttonHeld;
         private Canvas canvas;
@@ -737,7 +738,8 @@ namespace ARPartyHorror.Haunt
             current = null;
             sourceSnapshot = null;
             choices.Clear();
-            selectedKey = pressedKey = avoidedTell = offeredDodge = cue = null;
+            selectedKey = pressedKey = offeredDodge = cue = null;
+            dodgeAttempt.Clear();
             beginCommandId = ackCommandId = holdCommandId = actionCommandId = null;
             strikeReadyAt = nextTapAt = nextPaintAt = 0f;
             pointerHold = buttonHeld = false;
@@ -786,12 +788,17 @@ namespace ARPartyHorror.Haunt
                 return;
             }
 
+            if (current != null && sourceSnapshot.joinGeneration != snapshot.joinGeneration)
+                ClearSession();
+
             if (current != null && (current.generation != next.generation || current.phase != next.phase))
             {
                 holdInput.Clear();
                 pointerHold = buttonHeld = false;
                 pressedKey = selectedKey = cue = null;
                 beginCommandId = ackCommandId = holdCommandId = actionCommandId = null;
+                dodgeAttempt.Clear();
+                offeredDodge = null;
                 strikeReadyAt = 0f;
                 ResetGaze();
             }
@@ -805,6 +812,7 @@ namespace ARPartyHorror.Haunt
                     : next.outcome == GuardianWakesLogic.Win;
                 if (!completed) Cue("Hold interrupted. Check the objective before trying again");
             }
+            dodgeAttempt.Observe(GuardianWakesLogic.Incoming(next, 0)?.id);
             current = next;
             sourceSnapshot = snapshot;
             receivedAt = Time.realtimeSinceStartup;
@@ -814,9 +822,19 @@ namespace ARPartyHorror.Haunt
 
         private void OnServerError(string code, string message, string commandId)
         {
-            if (current == null || string.IsNullOrEmpty(commandId)) return;
+            if (!IsCurrent() || string.IsNullOrEmpty(commandId)) return;
             bool begin = commandId == beginCommandId;
-            if (begin || commandId == holdCommandId || commandId == ackCommandId)
+            bool retryDodge = code == "HOST_PAUSED";
+            if (dodgeAttempt.Rejected(commandId, retryDodge))
+            {
+                if (retryDodge)
+                {
+                    offeredDodge = null;
+                    nextTapAt = nextPaintAt = 0f;
+                    return;
+                }
+            }
+            else if (begin || commandId == holdCommandId || commandId == ackCommandId)
                 holdInput.Rejected(code, begin);
             else if (commandId != actionCommandId) return;
             if (code == "HOLD_TOO_SHORT") return;
@@ -849,13 +867,11 @@ namespace ARPartyHorror.Haunt
         private void RefreshChoices(float now)
         {
             choices = CanInput() ? GuardianWakesLogic.Actions(current, Elapsed(now), now >= strikeReadyAt) : new List<GuardianAction>();
-            GuardianTell incoming = current != null ? GuardianWakesLogic.Incoming(current, Elapsed(now)) : null;
-            if (incoming != null && incoming.id == avoidedTell)
-                choices.RemoveAll(a => a.verb == "sidestep");
+            choices.RemoveAll(a => a.verb == "sidestep" && dodgeAttempt.Blocks(a.value));
             GuardianAction dodge = choices.Find(a => a.verb == "sidestep");
-            if (dodge != null && !buttonHeld && incoming != null && offeredDodge != incoming.id)
+            if (dodge != null && !buttonHeld && offeredDodge != dodge.value)
             {
-                offeredDodge = incoming.id;
+                offeredDodge = dodge.value;
                 selectedKey = dodge.Key;
             }
         }
@@ -1047,9 +1063,9 @@ namespace ARPartyHorror.Haunt
             }
             else
             {
-                actionCommandId = id;
+                if (action.verb == "sidestep") dodgeAttempt.Sent(action.value, id);
+                else actionCommandId = id;
                 if (action.verb == "strike") strikeReadyAt = now + 1f;
-                if (action.verb == "sidestep") avoidedTell = GuardianWakesLogic.Incoming(current, Elapsed(now))?.id;
             }
             nextPaintAt = 0f;
             return true;

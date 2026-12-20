@@ -49,15 +49,20 @@ namespace ARPartyHorror.Haunt
         public event Action<string> StatusChanged;
         public event Action<bool> VisibilityChanged;
 
-        public bool IsVisible => _canvas != null && _canvas.enabled;
+        public bool IsVisible => _panel != null && _panel.activeSelf;
         public bool IsScanning => _cam != null;
+        // The last submitted address, without pairing credentials.
         public P3JoinTarget LastTarget { get; private set; }
 
         Canvas _canvas;
         Font _font;
         InputField _input;
-        Text _status;
-        Button _scanBtn;
+        Text _status, _title, _placeholder, _submitLabel, _launcherLabel;
+        GameObject _panel;
+        Button _launcher, _pasteButton;
+        int _interactionVersion, _scanVersion;
+        int _panelJoinGeneration;
+        string _panelRoomId, _panelServerBaseUrl;
         WebCamTexture _cam;
         IBarcodeReader _reader;
         Color32[] _pixels;
@@ -192,41 +197,60 @@ namespace ARPartyHorror.Haunt
         /// <summary>Parse text from the input box, a QR, or any other source and raise the events. Returns true when accepted.</summary>
         public bool Submit(string text)
         {
-            if (!TryParse(text, out var target, out var error))
-            {
-                SetStatus(error);
-                ParseFailed?.Invoke(error);
-                return false;
-            }
-            bool wasScanning = _cam != null;
-            StopQrScan();
+            if (!CanUsePanel()) return false;
+            bool pairingOnly = _panelRoomId != null;
             CancelPendingDispatch();
-            LastTarget = target;
+            int version = ++_interactionVersion;
+            if (!TryParse(text, out var target, out var error))
+                return Reject(pairingOnly && string.IsNullOrWhiteSpace(text) ? "Enter the room pairing link." : error);
+
+            if (pairingOnly && !target.HasPairing)
+                return Reject("Use the full room pairing link from the PC.");
+            if (pairingOnly && !string.Equals(target.BaseUrl, client.ServerBaseUrl, StringComparison.OrdinalIgnoreCase))
+                return Reject("This pairing link is for a different PC.");
+
+            bool wasScanning = IsScanning;
+            StopQrScan();
+            if (_input != null) _input.text = "";
+            LastTarget = new P3JoinTarget { BaseUrl = target.BaseUrl };
             TargetParsed?.Invoke(target);
-            SetStatus("Connecting to " + target.BaseUrl + (target.HasPairing ? " (room tracking paired)" : "") + "...");
+            SetStatus(pairingOnly ? "Applying room pairing..." : "Connecting to " + target.BaseUrl + "...");
+            if (version != _interactionVersion) return true;
             if (wasScanning && isActiveAndEnabled)
-            {
-                _pendingDispatch = StartCoroutine(DispatchAfterCameraRelease(target));
-            }
+                _pendingDispatch = StartCoroutine(DispatchAfterCameraRelease(target, version));
             else
-            {
-                DispatchTarget(target);
-            }
+                DispatchTarget(target, version);
             return true;
         }
 
-        System.Collections.IEnumerator DispatchAfterCameraRelease(P3JoinTarget target)
+        bool Reject(string reason)
         {
-            // Yield one frame after WebCamTexture.Stop()/Destroy() so Android releases the camera handle
-            // before HauntP3Bootstrap calls BeginTracking() / starts ARSession.
-            yield return null;
-            _pendingDispatch = null;
-            DispatchTarget(target);
+            SetStatus(reason);
+            ParseFailed?.Invoke(reason);
+            return false;
         }
 
-        void DispatchTarget(P3JoinTarget target)
+        System.Collections.IEnumerator DispatchAfterCameraRelease(P3JoinTarget target, int version)
         {
-            if (target == null) return;
+            // Give Android a frame to release the QR camera before starting AR.
+            yield return null;
+            _pendingDispatch = null;
+            DispatchTarget(target, version);
+        }
+
+        void DispatchTarget(P3JoinTarget target, int version)
+        {
+            if (version != _interactionVersion || !CanUsePanel()) return;
+
+            if (_panelRoomId != null)
+            {
+                if (!target.HasPairing || !string.Equals(target.BaseUrl, client.ServerBaseUrl, StringComparison.OrdinalIgnoreCase))
+                    return;
+                PairingRequested?.Invoke(target.PairingOrigin, target.SetId, target.JobId, target.Capability);
+                if (version == _interactionVersion) Hide();
+                return;
+            }
+
             ConnectRequested?.Invoke(target.BaseUrl);
             if (target.HasPairing) PairingRequested?.Invoke(target.PairingOrigin, target.SetId, target.JobId, target.Capability);
         }
@@ -240,39 +264,108 @@ namespace ARPartyHorror.Haunt
             }
         }
 
-        public void Show() { EnsureUi(); if (_canvas.enabled) return; _canvas.enabled = true; VisibilityChanged?.Invoke(true); }
-        public void Hide() { StopQrScan(); if (_canvas == null || !_canvas.enabled) return; _canvas.enabled = false; VisibilityChanged?.Invoke(false); }
+        bool CanPairInLobby()
+        {
+            if (client == null || string.IsNullOrEmpty(client.RoomId)) return false;
+            var view = client.View;
+            return client.IsCurrentSession(view) && view.phase == "LOBBY" && !client.Stopped && !view.stopped;
+        }
+
+        bool CanUsePanel()
+        {
+            if (!isActiveAndEnabled) return false;
+            if (_panelRoomId == null)
+                return client == null || client.Link == HauntLinkState.Disconnected;
+            return IsVisible && CanPairInLobby() &&
+                _panelJoinGeneration == client.JoinGeneration && _panelRoomId == client.RoomId &&
+                _panelServerBaseUrl == client.ServerBaseUrl;
+        }
+
+        public void Show()
+        {
+            if (!isActiveAndEnabled || IsVisible) return;
+            bool pairingOnly = CanPairInLobby();
+            if (!pairingOnly && client != null && client.Link != HauntLinkState.Disconnected) return;
+
+            EnsureUi();
+            _panelRoomId = pairingOnly ? client.RoomId : null;
+            _panelJoinGeneration = pairingOnly ? client.JoinGeneration : 0;
+            _panelServerBaseUrl = pairingOnly ? client.ServerBaseUrl : null;
+            _title.text = pairingOnly ? "PAIR ROOM TRACKING" : "JOIN THE HAUNT";
+            _placeholder.text = pairingOnly ? "Paste room pairing link" : "http://192.168.1.20:3000";
+            _submitLabel.text = pairingOnly ? "PAIR" : "CONNECT";
+            _pasteButton.gameObject.SetActive(pairingOnly);
+            _input.contentType = pairingOnly ? InputField.ContentType.Password : InputField.ContentType.Standard;
+            _input.lineType = InputField.LineType.SingleLine;
+            _input.keyboardType = TouchScreenKeyboardType.URL;
+            _status.text = "";
+            _panel.SetActive(true);
+            RefreshLauncher();
+            VisibilityChanged?.Invoke(true);
+        }
+
+        public void Hide()
+        {
+            ++_interactionVersion;
+            CancelPendingDispatch();
+            StopQrScan();
+            _panelRoomId = null;
+            _panelServerBaseUrl = null;
+            if (!IsVisible) return;
+            _input.DeactivateInputField();
+            _input.text = "";
+            _panel.SetActive(false);
+            RefreshLauncher();
+            VisibilityChanged?.Invoke(false);
+        }
 
         public void Bind(MinotaurClient c, LanBeaconDiscovery d)
         {
+            if (client != c || discovery != d) Hide();
             Unwire();
             client = c; discovery = d;
-            Wire();
+            if (isActiveAndEnabled)
+            {
+                Wire();
+                RefreshLauncher();
+            }
         }
 
         // =================================================================== QR (own ZXing scan; the AR camera must not be running)
 
         public bool StartQrScan()
         {
+            if (!IsVisible || !CanUsePanel()) return false;
             if (_cam != null) return true;
-            var st = ARSession.state;
-            if (st == ARSessionState.SessionInitializing || st == ARSessionState.SessionTracking)
-            { SetStatus("The camera is in use by AR tracking. Type the PC address instead."); return false; }
-            if (!Application.HasUserAuthorization(UserAuthorization.WebCam)) { StartCoroutine(AskCameraThenScan()); return true; }
+            if (CameraInUse()) return false;
+            if (!Application.HasUserAuthorization(UserAuthorization.WebCam))
+            {
+                StartCoroutine(AskCameraThenScan(++_scanVersion));
+                return true;
+            }
             return OpenCamera();
         }
 
-        System.Collections.IEnumerator AskCameraThenScan()
+        System.Collections.IEnumerator AskCameraThenScan(int version)
         {
             yield return Application.RequestUserAuthorization(UserAuthorization.WebCam);
-            if (!Application.HasUserAuthorization(UserAuthorization.WebCam)) { SetStatus("Camera permission denied. Type the PC address instead."); yield break; }
-            OpenCamera();
+            if (version != _scanVersion || !IsVisible || !CanUsePanel()) yield break;
+            if (!Application.HasUserAuthorization(UserAuthorization.WebCam)) { SetStatus("Camera permission denied. Paste the link instead."); yield break; }
+            if (!CameraInUse()) OpenCamera();
+        }
+
+        bool CameraInUse()
+        {
+            var state = ARSession.state;
+            if (state != ARSessionState.SessionInitializing && state != ARSessionState.SessionTracking) return false;
+            SetStatus("The camera is in use by AR tracking. Paste the link instead.");
+            return true;
         }
 
         bool OpenCamera()
         {
             var devices = WebCamTexture.devices;
-            if (devices.Length == 0) { SetStatus("No camera found. Type the PC address instead."); return false; }
+            if (devices.Length == 0) { SetStatus("No camera found. Paste the link instead."); return false; }
             if (_reader == null)
                 _reader = new BarcodeReader { AutoRotate = true, Options = new DecodingOptions { TryHarder = true, TryInverted = true, PossibleFormats = new System.Collections.Generic.List<BarcodeFormat> { BarcodeFormat.QR_CODE } } };
             string deviceName = devices[0].name;
@@ -293,6 +386,7 @@ namespace ARPartyHorror.Haunt
 
         public void StopQrScan()
         {
+            ++_scanVersion;
             if (_cam == null) return;
             _cam.Stop();
             Destroy(_cam);
@@ -303,7 +397,7 @@ namespace ARPartyHorror.Haunt
         {
             if (_cam == null) return;
             float now = Time.realtimeSinceStartup;
-            if (now - _scanStartedAt > qrScanTimeoutSeconds) { StopQrScan(); SetStatus("QR scan timed out. Type the PC address instead."); return; }
+            if (now - _scanStartedAt > qrScanTimeoutSeconds) { StopQrScan(); SetStatus("QR scan timed out. Paste the link instead."); return; }
             if (now < _nextScanAt || !_cam.didUpdateThisFrame || _cam.width < 16) return;
             _nextScanAt = now + 1f / Mathf.Max(1f, qrScanFps);
             if (_pixels == null || _pixels.Length != _cam.width * _cam.height) _pixels = new Color32[_cam.width * _cam.height];
@@ -312,7 +406,6 @@ namespace ARPartyHorror.Haunt
             try { r = _reader.Decode(_pixels, _cam.width, _cam.height); } catch { }
             if (r != null && !string.IsNullOrEmpty(r.Text))
             {
-                if (_input != null) _input.text = r.Text.Length > MaxInputLength ? "" : r.Text;
                 Submit(r.Text); // a bad QR sets the status and keeps scanning
             }
         }
@@ -327,33 +420,86 @@ namespace ARPartyHorror.Haunt
             Wire();
         }
 
-        void OnDisable() { Unwire(); CancelPendingDispatch(); StopQrScan(); }
-        void OnDestroy() { Unwire(); CancelPendingDispatch(); StopQrScan(); }
+        void OnDisable()
+        {
+            Unwire();
+            Hide();
+            if (_canvas != null) _canvas.enabled = false;
+        }
 
         void Wire()
         {
-            if (client != null) { client.LinkStateChanged -= OnLink; client.LinkStateChanged += OnLink; }
+            if (client != null)
+            {
+                client.LinkStateChanged -= OnLink;
+                client.LinkStateChanged += OnLink;
+                client.SnapshotReceived -= OnSnapshot;
+                client.SnapshotReceived += OnSnapshot;
+                client.ActionsPausedChanged -= OnActionsPaused;
+                client.ActionsPausedChanged += OnActionsPaused;
+            }
             if (discovery != null) { discovery.ServerFound -= OnServerFound; discovery.ServerFound += OnServerFound; }
         }
 
         void Unwire()
         {
-            if (client != null) client.LinkStateChanged -= OnLink;
+            if (client != null)
+            {
+                client.LinkStateChanged -= OnLink;
+                client.SnapshotReceived -= OnSnapshot;
+                client.ActionsPausedChanged -= OnActionsPaused;
+            }
             if (discovery != null) discovery.ServerFound -= OnServerFound;
         }
 
         void OnServerFound(HauntServerInfo s) { _serverSeen = true; }
-        void OnLink(HauntLinkState s) { if (s == HauntLinkState.Joined) Hide(); }
+        void OnLink(HauntLinkState state)
+        {
+            // Leave the manual panel open to show the connection in progress. A join or
+            // loss of the joined seat invalidates any pending pairing input.
+            if (state == HauntLinkState.Joined || _panelRoomId != null)
+                Hide();
+            else
+            {
+                ++_interactionVersion;
+                CancelPendingDispatch();
+                StopQrScan();
+            }
+            RefreshLauncher();
+        }
+
+        void OnSnapshot(MinotaurView _) => RefreshLauncher();
+        void OnActionsPaused(bool _, string __) => RefreshLauncher();
+
+        void RefreshLauncher()
+        {
+            if (!isActiveAndEnabled) return;
+            if (IsVisible && _panelRoomId != null && !CanUsePanel())
+            {
+                Hide();
+                return;
+            }
+
+            bool pairingOnly = CanPairInLobby();
+            bool showLauncher = !IsVisible && (pairingOnly || client == null || client.Link == HauntLinkState.Disconnected);
+            if (!showLauncher && _canvas == null) return;
+            EnsureUi();
+            _canvas.enabled = IsVisible || showLauncher;
+            _launcher.gameObject.SetActive(showLauncher);
+            string label = pairingOnly ? "PAIR ROOM" : "MANUAL CONNECT";
+            if (_launcherLabel.text != label) _launcherLabel.text = label;
+        }
 
         void Update()
         {
+            RefreshLauncher();
             PumpQr();
-            if (_autoShown || autoShowAfterSeconds <= 0f || _serverSeen) return;
+            if (_autoShown || autoShowAfterSeconds <= 0f || _serverSeen || IsVisible) return;
             if (client != null && client.Link != HauntLinkState.Disconnected) return;
             if (Time.realtimeSinceStartup - _enabledAt < autoShowAfterSeconds) return;
             _autoShown = true;
-            SetStatus("No PC found on this Wi-Fi (the router may block discovery). Enter its address or scan the QR.");
             Show();
+            SetStatus("No PC found on this Wi-Fi (the router may block discovery). Enter its address or scan the QR.");
         }
 
         void SetStatus(string s)
@@ -372,13 +518,22 @@ namespace ARPartyHorror.Haunt
             _canvas = B4Ui.MakeCanvas("HauntJoinFallbackCanvas", sortingOrder, transform);
             var root = _canvas.transform;
 
+            _launcher = B4Ui.MakeButton(root, "OpenJoinFallback", "PAIR ROOM", _font, new Color(0.15f, 0.4f, 0.75f),
+                0.66f, 0.836f, 0.95f, 0.881f);
+            _launcherLabel = _launcher.GetComponentInChildren<Text>();
+            _launcherLabel.resizeTextForBestFit = true;
+            _launcherLabel.resizeTextMinSize = 18;
+            _launcherLabel.resizeTextMaxSize = 32;
+            _launcher.onClick.AddListener(Show);
+
             var bg = new GameObject("Panel").AddComponent<Image>();
+            _panel = bg.gameObject;
             bg.transform.SetParent(root, false);
             bg.color = new Color(0f, 0f, 0f, 0.88f);
             B4Ui.Anchor(bg.rectTransform, 0.04f, 0.30f, 0.96f, 0.72f);
 
-            var title = B4Ui.MakeText(bg.transform, "Title", "JOIN THE HAUNT", 46, _font, TextAnchor.MiddleCenter, Color.white);
-            B4Ui.Anchor(title.rectTransform, 0.04f, 0.82f, 0.96f, 0.97f);
+            _title = B4Ui.MakeText(bg.transform, "Title", "JOIN THE HAUNT", 46, _font, TextAnchor.MiddleCenter, Color.white);
+            B4Ui.Anchor(_title.rectTransform, 0.04f, 0.82f, 0.96f, 0.97f);
 
             var inputBg = new GameObject("InputBg").AddComponent<Image>();
             inputBg.transform.SetParent(bg.transform, false);
@@ -386,25 +541,31 @@ namespace ARPartyHorror.Haunt
             B4Ui.Anchor(inputBg.rectTransform, 0.04f, 0.58f, 0.96f, 0.78f);
             var inputText = B4Ui.MakeText(inputBg.transform, "Text", "", 36, _font, TextAnchor.MiddleLeft, Color.black);
             B4Ui.Anchor(inputText.rectTransform, 0.02f, 0f, 0.98f, 1f);
-            var ph = B4Ui.MakeText(inputBg.transform, "Placeholder", "http://192.168.1.20:3000", 32, _font, TextAnchor.MiddleLeft, new Color(0.4f, 0.4f, 0.4f));
-            B4Ui.Anchor(ph.rectTransform, 0.02f, 0f, 0.98f, 1f);
+            _placeholder = B4Ui.MakeText(inputBg.transform, "Placeholder", "http://192.168.1.20:3000", 32, _font, TextAnchor.MiddleLeft, new Color(0.4f, 0.4f, 0.4f));
+            B4Ui.Anchor(_placeholder.rectTransform, 0.02f, 0f, 0.98f, 1f);
             _input = inputBg.gameObject.AddComponent<InputField>();
-            _input.textComponent = inputText; _input.placeholder = ph;
-            _input.contentType = InputField.ContentType.Standard;
-            _input.lineType = InputField.LineType.SingleLine;
+            _input.textComponent = inputText; _input.placeholder = _placeholder;
             _input.characterLimit = MaxInputLength;
-            _input.keyboardType = TouchScreenKeyboardType.URL;
 
             var go = B4Ui.MakeButton(bg.transform, "Connect", "CONNECT", _font, new Color(0.15f, 0.55f, 0.25f, 1f), 0.04f, 0.36f, 0.48f, 0.54f);
+            _submitLabel = go.GetComponentInChildren<Text>();
             go.onClick.AddListener(() => Submit(_input.text));
-            _scanBtn = B4Ui.MakeButton(bg.transform, "Scan", "SCAN QR", _font, new Color(0.15f, 0.4f, 0.75f, 1f), 0.52f, 0.36f, 0.96f, 0.54f);
-            _scanBtn.onClick.AddListener(() => StartQrScan());
+            var scan = B4Ui.MakeButton(bg.transform, "Scan", "SCAN QR", _font, new Color(0.15f, 0.4f, 0.75f, 1f), 0.52f, 0.36f, 0.96f, 0.54f);
+            scan.onClick.AddListener(() => StartQrScan());
 
             _status = B4Ui.MakeText(bg.transform, "Status", "", 32, _font, TextAnchor.UpperLeft, new Color(1f, 0.9f, 0.5f));
             B4Ui.Anchor(_status.rectTransform, 0.04f, 0.12f, 0.96f, 0.34f);
 
-            var close = B4Ui.MakeButton(bg.transform, "Close", "CLOSE", _font, new Color(0.4f, 0.4f, 0.4f, 1f), 0.30f, 0.01f, 0.70f, 0.11f);
+            _pasteButton = B4Ui.MakeButton(bg.transform, "PastePairingLink", "PASTE & PAIR", _font,
+                new Color(0.15f, 0.55f, 0.25f), 0.04f, 0.01f, 0.50f, 0.11f);
+            _pasteButton.onClick.AddListener(() =>
+            {
+                if (_panelRoomId != null && CanUsePanel()) Submit(GUIUtility.systemCopyBuffer);
+            });
+
+            var close = B4Ui.MakeButton(bg.transform, "Close", "CLOSE", _font, new Color(0.4f, 0.4f, 0.4f, 1f), 0.54f, 0.01f, 0.96f, 0.11f);
             close.onClick.AddListener(Hide);
+            _panel.SetActive(false);
             _canvas.enabled = false;
         }
     }

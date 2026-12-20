@@ -84,8 +84,9 @@ namespace ARPartyHorror
         // valid pose. Gate both input and pose publication on the same frame.
         public static bool MatchesFrame(RoomLocationTracker tracker, MinotaurClient client)
         {
-            if (tracker == null || !tracker.IsActive) return true;
-            return client != null && tracker.GameLocation != null &&
+            if (tracker == null || (!tracker.IsConfigured && !tracker.IsActive)) return true;
+            return tracker.IsActive && client != null && tracker.GameLocation != null &&
+                tracker.GameLocation.IsRoomLocationValid &&
                 FrameIdsMatch(client.Package?.frameId, tracker.GameLocation.RoomFrameId, tracker.ActiveFrameId);
         }
 
