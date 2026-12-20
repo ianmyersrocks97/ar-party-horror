@@ -338,6 +338,54 @@
       "verificationState": "CPU_STATIC_VERIFIED_CLAUDE_OPUS_PASS_UNITY_HUB_LICENSE_GATED"
     }
   },
+  "wave12Baseline20261219": {
+    "date": "2026-12-19",
+    "trackA": {
+      "workspace": "C:/AR-Party-Horror",
+      "branch": "track-a/unified-lan-v2",
+      "baseCommit": "b6a1ff9",
+      "wave12Commits": [
+        {
+          "commit": "c16e167",
+          "scope": "Jotunn Troll H9-03 Pay the Toll full multi-round haunt engine (troll-haunt.js): ordered 3-part riddle, STONE/bless-stone, 5th Sigil Circuit, Ward-held crossing, heartbeat-renewed holds, TROLL_TOLL_PAID / TROLL_ALL_STONE / PARTY_WIPED. Follow-up a90dd0c moves the riddle node from hall-fork to hall"
+        },
+        {
+          "commit": "670bab0",
+          "scope": "Demon Lord H5-01 Loophole & Banish full multi-round haunt engine (demon-haunt.js): private per-round whisper bargain, round-derived offer ids, neutral RITUAL_BLOCKED, engine expireSeats, DEMON_BANISHED / DEMON_BARGAIN_MAJORITY / DEMON_REAPER_TAKEN / PARTY_WIPED. GPT-6.3 review round 7 PASS-WITH-FIXES, fixes applied; 77/77 tests"
+        },
+        {
+          "commit": "bdbe297",
+          "scope": "Host lane: game-types defaults (demon=red_light_green_light, troll=scavenger_hunt), strict Zod schemas for both haunts, 12-haunt unified-haunt.ts wiring, Desktop Console v10 12-haunt switcher with Demon/Troll overlays; host contract changes: signBargain/refuseBargain require offerId (max 32) with neutral OFFER_STALE, command error frames echo commandId (including BAD_COMMAND when the envelope id is well formed), seat expiry batched per instant via engine expireSeats when present"
+        }
+      ],
+      "privacy": "Whisper bargain only in recipient's own you; offer ids round-derived (offer-r<n>); banish failures neutral RITUAL_BLOCKED; Troll riddle answers never public; checkpoints server-private; nothing judged while host paused or game stopped",
+      "verificationState": "CPU_VERIFIED_WAVE12_PHYSICAL_DEVICE_PENDING"
+    },
+    "trackB": {
+      "workspace": "C:/haunt-work/native-urp",
+      "branch": "native/urp-markerless-v2",
+      "headCommit": "a1bbac9",
+      "scope": "DemonBanishArPresenter (private whisper strip, offerId-bound sign/refuse, commandId-correlated OFFER_STALE), TrollTollArPresenter (riddle node from snapshot, world cards or fallback list), HauntArHudBands safe-area band map, MinotaurClient join-generation view invalidation and offerId bargain answers, shared auto-revive guard while holding a server channel; fixed both CS0165 compile errors (project never compiled before this wave); new Haunt.Game / Haunt.Editor / Haunt.Tests.EditMode asmdefs make EditMode tests discoverable; build-p3.cmd fails on stale or zero-test results",
+      "evidence": "License-free Roslyn compile check (C:/haunt-work/unity-compile-check/compile-check.py) clean for default + p3, editor + Android player; standalone Mono/NUnit DemonAndTrollArTests 83/83, assembly 254/264 (9 Unity-native-call failures plus the pre-existing Fairy overlap failure at exactly 2.0 s); GPT-6.3 review PASS-WITH-FIXES, fixes applied",
+      "verificationState": "CPU_STATIC_VERIFIED_STANDALONE_NUNIT_UNITY_HUB_LICENSE_GATED_DEVICE_TEST_PENDING"
+    },
+    "knownIssuesAdded": [
+      "Client-supplied damage amounts (hitTroll/hitDemon and siblings) are a cross-haunt issue",
+      "Sibling engines (cerberus and older) may still use completeAt + HOLD_LEASE_MS leases (zero-heartbeat holds) and concurrent channels; Troll and Demon fixed this",
+      "Checkpoints carry secrets server-side",
+      "Sibling engines still expire seats one at a time; only Demon implements expireSeats",
+      "Two-finger SIGN-then-REFUSE press: latest press wins (Track B)",
+      "Pre-existing Fairy overlap EditMode failure at exactly 2.0 s",
+      "Demon whisper strip hidden during breathers by design; unanswered offers expire safely",
+      "Demon: a brief disconnect right before skipBreather can redirect that round's whisper to the next connected seat; a short reconnect window before the fallback would fix it (no private answer affects selection)",
+      "Host: if every reservation expires (e.g. during PREP) the engine keeps a zero-player, host-less match and a fresh join gets HAUNT_STARTED; fix = fresh lobby reset with a new matchNonce once the last reservation expires"
+    ],
+    "standingGates": [
+      "Unity Hub license activation required for build-p3.cmd",
+      "Physical two-phone Android test pending",
+      "No mominc.online publish, public APK update, or preview/mapper restart without owner approval"
+    ]
+  },
   "objectiveStatus": "IN_PROGRESS",
   "scheduler": {
     "provider": "T3 application scheduler",
@@ -924,5 +972,21 @@
       "status": "COMPLETED",
       "observedCompletion": true
     }
-  ]
+  ],
+  "overseer20261219": {
+    "at": "2026-12-19T22:20Z",
+    "owner": "Claude Opus 5.5 (T3 thread 'Oversee Haunt Development' 530f9b45)",
+    "takenOverFrom": "Antigravity gemini-4-neon thread 1d7015f1 (Wave 11 complete; Ian's Neon usage limit)",
+    "reviewer": "GPT via Codex (gpt-6.3-astra) per Ian 2026-12-19",
+    "wave12": {
+      "haunts": [
+        "H5-01.demon-banish",
+        "H9-03.troll-toll"
+      ],
+      "trackABase": "b6a1ff9",
+      "trackBBase": "5119baf",
+      "lanes": "A engines (Sonnet, 2 parallel, no commits) -> GPT review -> A host/console + B Unity presenters -> GPT review -> overseer commits + evidence"
+    },
+    "note": "Stopped hung old-lane test PID 44684 (desktop-unified-ui.test.mjs, running since 19:09Z). native-p2 worktree (fix/mainstream-audit-20261219) belongs to another lane; untouched."
+  }
 }

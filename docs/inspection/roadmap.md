@@ -30,12 +30,13 @@ title: Roadmap
 - [x] Fifth & sixth full multi-round authoritative haunts (`golem-haunt.js` H8-01 Fall and Wipe; `drowned-haunt.js` H4-03 Salt, Pour, and Carry) plus all 11 locked game types (`B0`–`B10`) & Haunt Math V2 (`game-types.js`) wired end-to-end across Unified LAN host, Desktop Console v7, and Track B Unity hands-free spatial AR (`SpatialArHandsFreeController`, `GameTypeArOverlayPresenter`, `GolemWipeArPresenter`, `DrownedSealArPresenter`)
 - [x] Seventh & eighth full multi-round authoritative haunts (`clown-haunt.js` H0-03 Tell and Strike; `werewolf-haunt.js` H6-03 Silver-Stun and Restraint) wired end-to-end across 8-haunt Unified LAN host, Desktop Console v8, and Track B Unity (`ClownStrikeArPresenter`, `WerewolfRestraintArPresenter`), plus hands-free spatial AR retrofitted across Minotaur, Dracula, The Queen, and Talos
 - [x] Ninth & tenth full multi-round authoritative haunts (`cerberus-haunt.js` H5-03 Gate Passage & True-Name Mirror Banish; `fairy-haunt.js` H9-02 Sidhe Fairy Queen Circle Vote & Dual-Node Ward/Banish) wired end-to-end across 10-haunt Unified LAN host, Desktop Console v9, and Track B Unity (`CerberusGateArPresenter`, `FairyVoteArPresenter`, plus `MinotaurArWorldPresenter` non-Minotaur visual polish keeping shared revive beacons across all 10 haunts)
+- [x] Eleventh & twelfth full multi-round authoritative haunts (`demon-haunt.js` H5-01 Demon Lord Loophole & Banish with private per-round whisper bargain; `troll-haunt.js` H9-03 Jotunn Troll Pay the Toll with ordered 3-part riddle, stone/bless-stone, Sigil Circuit and Ward-held crossing) wired across 12-haunt Unified LAN host, Desktop Console v10, and Track B Unity (`DemonBanishArPresenter`, `TrollTollArPresenter`); Troll engine committed c16e167, riddle move a90dd0c, Demon engine 670bab0, host lane bdbe297, Track B committed a1bbac9
 - [ ] Physical playtest tuning and additional source-locked multi-round haunts once owner locks remaining design clauses
 
 ## Engineering
 
 - [x] Inspection generator
-- [x] Re-record test evidence for Wave 11 (`minotaur-core` and `content-runtime`) locally
+- [ ] Re-record test evidence for Wave 12 (`minotaur-core` and `content-runtime`) locally
 - [ ] Publish updated inspection content to mominc.online after owner approval
 - [ ] Private source access for authorized reviewers
 - [ ] Automatic regeneration on each integration commit
