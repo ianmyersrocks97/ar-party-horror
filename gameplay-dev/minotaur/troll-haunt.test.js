@@ -32,9 +32,9 @@ function makeHarness(opts = {}) {
     let left = ms;
     while (left > 0) {
       for (const id of ids) {
-        const snap = h.getSnapshot(id);
-        if (snap && snap.haunt && Array.isArray(snap.haunt.holds) && snap.haunt.holds.some((x) => x.playerId === id)) {
-          h.dispatch(id, { type: 'holdAck', commandId: `ack-${++seq}`, stopGeneration: h.getStopGeneration() }, now);
+        const channelId = h.getSnapshot(id)?.you?.hold?.id;
+        if (channelId) {
+          h.dispatch(id, { type: 'holdAck', channelId, commandId: `ack-${++seq}`, stopGeneration: h.getStopGeneration() }, now);
         }
       }
       const step = Math.min(500, left);
@@ -187,6 +187,18 @@ function payToll(g, crosser, warder) {
   if (warder) assert.equal(g.cmd(warder, 'beginTrollWard').ok, true);
   g.advance(T.BRIDGE_DURATION_MS);
   return g.cmd(crosser, 'finishTrollCrossing', { channelId: cross.channelId });
+}
+
+// A late command cannot act on a different hold, even if that hold is ready to finish.
+function assertChannelRequired(g, pid, type, staleId) {
+  const before = g.h.getSnapshot(pid).you.hold;
+  assert.ok(before?.id);
+  assert.ok(staleId && staleId !== before.id);
+  for (const fields of [{}, { channelId: staleId }]) {
+    const reply = g.cmd(pid, type, fields);
+    assert.equal(reply.error?.code, 'STALE_CHANNEL', type + ' ' + JSON.stringify(fields));
+    assert.deepEqual(g.h.getSnapshot(pid).you.hold, before, 'rejection leaves the live hold and lease intact');
+  }
 }
 
 // Step the clock until a telegraphed attack is aimed at pid (cadence ticks are now exact, not end-of-step).
@@ -409,12 +421,13 @@ test('blessStone: 2s hold by a teammate carrying a bless stone at the same node 
   assert.deepEqual(g.h.getSnapshot('p2').players.find((p) => p.id === 'p1').inventory, []);
 
   assert.equal(g.cmd('p2', 'blessStone', { targetId: 'p2' }).error.code, 'CANNOT_BLESS_SELF');
-  assert.equal(g.cmd('p2', 'blessStone', { targetId: 'p1' }).ok, true); // p2 carries bless-stone-02
-  assert.equal(g.cmd('p2', 'finishBlessStone').error.code, 'HOLD_TOO_SHORT');
+  const bless = g.cmd('p2', 'blessStone', { targetId: 'p1' });
+  assert.equal(bless.ok, true); // p2 carries bless-stone-02
+  assert.equal(g.cmd('p2', 'finishBlessStone', { channelId: bless.channelId }).error.code, 'HOLD_TOO_SHORT');
   g.advance(1000);
-  assert.equal(g.cmd('p2', 'finishBlessStone').error.code, 'HOLD_TOO_SHORT');
+  assert.equal(g.cmd('p2', 'finishBlessStone', { channelId: bless.channelId }).error.code, 'HOLD_TOO_SHORT');
   g.advance(T.BLESS_DURATION_MS - 1000);
-  const freed = g.cmd('p2', 'finishBlessStone');
+  const freed = g.cmd('p2', 'finishBlessStone', { channelId: bless.channelId });
   assert.equal(freed.ok, true, JSON.stringify(freed));
   assert.equal(freed.targetId, 'p1');
   const p1 = g.h.getSnapshot('p2').players.find((p) => p.id === 'p1');
@@ -445,7 +458,7 @@ test('blessStone rules: needs the stone item, the same node, and is interrupted 
   assert.equal(g.h.getSnapshot('p1').haunt.holds.length, 0);
   g.walkTo('p1', T.RIDDLE_NODE);
   g.advance(T.BLESS_DURATION_MS);
-  assert.equal(g.cmd('p1', 'finishBlessStone').error.code, 'NO_ACTIVE_HOLD');
+  assert.equal(g.cmd('p1', 'finishBlessStone', { channelId: started.channelId }).error.code, 'NO_ACTIVE_HOLD');
   assert.equal(g.h.getSnapshot('p1').players.find((p) => p.id === 'p2').stone, true);
 });
 
@@ -517,7 +530,7 @@ test('5th circuit: 3s hold at corner-a powers it (circuits 1-4 already powered),
   const started = g.cmd('p1', 'beginTrollCircuit');
   assert.equal(started.ok, true);
   assert.equal(started.completeAt - g.h.getNow(), T.CIRCUIT_DURATION_MS);
-  assert.equal(g.cmd('p1', 'finishTrollCircuit').error.code, 'HOLD_TOO_SHORT');
+  assert.equal(g.cmd('p1', 'finishTrollCircuit', { channelId: started.channelId }).error.code, 'HOLD_TOO_SHORT');
   g.advance(T.GNOME_DRAW_DELAY_MS);
   const drawn = g.h.getSnapshot('p1').haunt.enemies;
   assert.equal(drawn.length, 1);
@@ -527,7 +540,8 @@ test('5th circuit: 3s hold at corner-a powers it (circuits 1-4 already powered),
   g.advance(1000);
   assert.equal(g.cmd('p1', 'sidestep').ok, true);
   g.advance(T.CIRCUIT_DURATION_MS - T.GNOME_DRAW_DELAY_MS - 1000);
-  const fin = g.cmd('p1', 'finishTrollCircuit');
+  assertChannelRequired(g, 'p1', 'finishTrollCircuit', 'retired-circuit');
+  const fin = g.cmd('p1', 'finishTrollCircuit', { channelId: started.channelId });
   assert.equal(fin.ok, true, JSON.stringify(fin));
   const after = g.h.getSnapshot('p1').haunt.troll.circuit;
   assert.equal(after.powered, true);
@@ -546,7 +560,7 @@ test('a gnome hit interrupts the circuit hold; a physical sidestep does not', ()
   assert.equal(snap.you.hp, 100 - T.ATTACK_CONFIG.GNOME_DAMAGE);
   assert.ok(g.h.getLog().some((e) => e.type === 'hold-cancelled' && e.kind === 'troll-circuit' && e.reason === 'bearer-damaged'));
   g.advance(1000);
-  assert.equal(g.cmd('p1', 'finishTrollCircuit').error.code, 'NO_ACTIVE_HOLD');
+  assert.equal(g.cmd('p1', 'finishTrollCircuit', { channelId: started.channelId }).error.code, 'NO_ACTIVE_HOLD');
   assert.equal(g.h.getSnapshot('p1').haunt.troll.circuit.powered, false);
 
   // kill the harassing gnome, then power the circuit in peace (cap keeps at most 2 alive)
@@ -593,7 +607,7 @@ test('multiplayer crossing needs a DIFFERENT living player on the Ward; a droppe
   // no Ward yet -> time does not accrue
   g.advance(2000);
   assert.equal(g.h.getSnapshot('p1').haunt.troll.toll.crossingMs, 0);
-  assert.equal(g.cmd('p1', 'finishTrollCrossing').error.code, 'WARD_REQUIRED');
+  assert.equal(g.cmd('p1', 'finishTrollCrossing', { channelId: cross.channelId }).error.code, 'WARD_REQUIRED');
   assert.equal(g.cmd('p1', 'holdAck', { channelId: cross.channelId }).ok, true);
 
   const ward = g.cmd('p2', 'beginTrollWard');
@@ -615,12 +629,12 @@ test('multiplayer crossing needs a DIFFERENT living player on the Ward; a droppe
   assert.equal(toll.crossingMs, 1000, 'progress is kept while paused');
   assert.equal(toll.paused, true);
   assert.equal(toll.crossingActive, false);
-  assert.equal(g.cmd('p1', 'finishTrollCrossing').error.code, 'WARD_REQUIRED');
+  assert.equal(g.cmd('p1', 'finishTrollCrossing', { channelId: cross.channelId }).error.code, 'WARD_REQUIRED');
   assert.equal(g.h.getPhase(), 'R3');
   // Ward comes back, the remaining second completes it
   assert.equal(g.cmd('p2', 'beginTrollWard').ok, true);
   g.advance(500);
-  assert.equal(g.cmd('p1', 'finishTrollCrossing').error.code, 'HOLD_TOO_SHORT');
+  assert.equal(g.cmd('p1', 'finishTrollCrossing', { channelId: cross.channelId }).error.code, 'HOLD_TOO_SHORT');
   g.advance(500);
   toll = g.h.getSnapshot('p1').haunt.troll.toll;
   assert.equal(toll.crossingMs, 2000);
@@ -1001,7 +1015,8 @@ test('tracking loss cancels a bless hold and pauses commands; a REAL disconnect 
   assert.equal(g.cmd('p2', 'trackingState', { state: 'tracking' }).ok, true);
 
   // real disconnect (p2 is not the host, so the match does not pause)
-  assert.equal(g.cmd('p2', 'blessStone', { targetId: 'p1' }).ok, true);
+  const interrupted = g.cmd('p2', 'blessStone', { targetId: 'p1' });
+  assert.equal(interrupted.ok, true);
   g.advance(500);
   const down = g.h.setConnected('p2', false, g.getNow());
   assert.equal(down.ok, true);
@@ -1017,10 +1032,12 @@ test('tracking loss cancels a bless hold and pauses commands; a REAL disconnect 
   const up = g.h.setConnected('p2', true, g.getNow());
   assert.equal(up.connected, true);
   assert.equal(g.h.getSnapshot('p2').haunt.holds.length, 0);
-  assert.equal(g.cmd('p2', 'finishBlessStone').error.code, 'NO_ACTIVE_HOLD');
-  assert.equal(g.cmd('p2', 'blessStone', { targetId: 'p1' }).ok, true);
+  assert.equal(g.cmd('p2', 'finishBlessStone', { channelId: interrupted.channelId }).error.code, 'NO_ACTIVE_HOLD');
+  const replacement = g.cmd('p2', 'blessStone', { targetId: 'p1' });
+  assert.equal(replacement.ok, true);
   g.advance(T.BLESS_DURATION_MS);
-  assert.equal(g.cmd('p2', 'finishBlessStone').ok, true);
+  assertChannelRequired(g, 'p2', 'finishBlessStone', interrupted.channelId);
+  assert.equal(g.cmd('p2', 'finishBlessStone', { channelId: replacement.channelId }).ok, true);
   assert.equal(g.h.getSnapshot('p2').players.find((p) => p.id === 'p1').stone, false);
 });
 
@@ -1099,9 +1116,10 @@ test('PRIVACY: no snapshot / you / players[] / recentEvents / status / result le
   // another voice answers; then bless p1; then continue
   track(g.answer('p2', 1, true));
   audit('part1-solved');
-  assert.equal(track(g.cmd('p2', 'blessStone', { targetId: 'p1' })).ok, true);
+  const bless = track(g.cmd('p2', 'blessStone', { targetId: 'p1' }));
+  assert.equal(bless.ok, true);
   g.advance(T.BLESS_DURATION_MS);
-  assert.equal(track(g.cmd('p2', 'finishBlessStone')).ok, true);
+  assert.equal(track(g.cmd('p2', 'finishBlessStone', { channelId: bless.channelId })).ok, true);
   audit('p1-blessed');
   track(g.answer('p1', 2, true));
   audit('part2-solved');
@@ -1183,6 +1201,35 @@ test('REGRESSION voice eligibility: tracking-lost / disconnected / downed / ston
   cp.players.find((p) => p.id === 'p2').hp = 0;
   g2.h.restore(cp);
   assert.equal(g2.answer('p1', 2).accepted, true);
+});
+
+test('crossing and Ward heartbeats require separate channel IDs, including after Ward replacement', () => {
+  const g = toR3({ players: ['p1', 'p2'] });
+  solveRiddle(g, ['p1', 'p2']);
+  powerCircuit(g, 'p1');
+  g.walkTo('p1', T.BRIDGE_NODE);
+  g.walkTo('p2', T.WARD_NODE);
+  const cross = g.cmd('p1', 'beginTrollCrossing');
+  const ward = g.cmd('p2', 'beginTrollWard');
+  assert.equal(cross.ok && ward.ok, true);
+  g.advanceRaw(500);
+  assertChannelRequired(g, 'p1', 'holdAck', ward.channelId);
+  assertChannelRequired(g, 'p2', 'holdAck', cross.channelId);
+
+  // Only the crosser renews. A rejected Ward heartbeat must not extend the original deadline.
+  const ack = g.cmd('p1', 'holdAck', { channelId: cross.channelId });
+  assert.equal(ack.leaseExpiresAt, g.h.getNow() + T.HOLD_LEASE_MS);
+  g.advanceRaw(ward.leaseExpiresAt - g.h.getNow());
+  assert.equal(g.h.getSnapshot('p2').you.hold, null);
+  assert.equal(g.h.getSnapshot('p1').you.hold.id, cross.channelId);
+  const replacement = g.cmd('p2', 'beginTrollWard');
+  assert.equal(replacement.ok, true);
+  assertChannelRequired(g, 'p2', 'holdAck', ward.channelId);
+  assert.equal(g.cmd('p2', 'holdAck', { channelId: replacement.channelId }).ok, true);
+  g.advance(T.BRIDGE_DURATION_MS - T.HOLD_LEASE_MS);
+  assertChannelRequired(g, 'p1', 'finishTrollCrossing', replacement.channelId);
+  assert.equal(g.cmd('p1', 'finishTrollCrossing', { channelId: cross.channelId }).ok, true);
+  assert.equal(g.h.getPhase(), 'COMPLETE');
 });
 
 // ---- 3. Ward lease expiry vs earned crossing progress
@@ -1434,13 +1481,14 @@ test('a really petrified player can not hold the Ward; blessing them lets them h
   assert.equal(cross.ok, true);
   for (let i = 0; i < 4; i += 1) { g.advance(500); g.cmd('p1', 'holdAck', { channelId: cross.channelId }); }
   assert.equal(g.h.getSnapshot('p1').haunt.troll.toll.crossingMs, 0, 'no Ward -> no progress');
-  assert.equal(g.cmd('p1', 'finishTrollCrossing').error.code, 'WARD_REQUIRED');
+  assert.equal(g.cmd('p1', 'finishTrollCrossing', { channelId: cross.channelId }).error.code, 'WARD_REQUIRED');
   assert.equal(g.h.getPhase(), 'R3');
   // p1 walks to p2 and blesses (moving cancels the crossing hold)
   g.walkTo('p1', T.RIDDLE_NODE);
-  assert.equal(g.cmd('p1', 'blessStone', { targetId: 'p2' }).ok, true);
+  const bless = g.cmd('p1', 'blessStone', { targetId: 'p2' });
+  assert.equal(bless.ok, true);
   g.advance(T.BLESS_DURATION_MS);
-  assert.equal(g.cmd('p1', 'finishBlessStone').ok, true);
+  assert.equal(g.cmd('p1', 'finishBlessStone', { channelId: bless.channelId }).ok, true);
   const toll = payToll(g, 'p1', 'p2');
   assert.equal(toll.ok, true, JSON.stringify(toll));
   assert.equal(toll.wardHolderId, 'p2');
@@ -1455,9 +1503,12 @@ test('PRIVACY: the host-facing status object, recentEvents and every snapshot ne
   g.walkTo('p2', T.RIDDLE_NODE);
   const results = [];
   results.push(g.answer('p1', 1, false), g.answer('p2', 1, true));
-  results.push(g.cmd('p2', 'blessStone', { targetId: 'p1' }));
+  const bless = g.cmd('p2', 'blessStone', { targetId: 'p1' });
+  results.push(bless);
   g.advance(T.BLESS_DURATION_MS);
-  results.push(g.cmd('p2', 'finishBlessStone'));
+  const freed = g.cmd('p2', 'finishBlessStone', { channelId: bless.channelId });
+  assert.equal(freed.ok, true);
+  results.push(freed);
   const key = g.secret();
   const correct = key.parts.map((p) => p.options[p.answerIndex]);
   const host = (pid) => {
@@ -1522,7 +1573,7 @@ test('REGRESSION a hold with no holdAck expires inside its lease and can never c
   assert.equal(b.ok, true);
   g2.advanceRaw(T.BLESS_DURATION_MS);
   assert.ok(g2.h.getLog().some((e) => e.type === 'hold-cancelled' && e.kind === 'troll-bless' && e.reason === 'lease-expired'));
-  assert.equal(g2.cmd('p1', 'finishBlessStone').error.code, 'NO_ACTIVE_HOLD');
+  assert.equal(g2.cmd('p1', 'finishBlessStone', { channelId: b.channelId }).error.code, 'NO_ACTIVE_HOLD');
   assert.equal(g2.h.getSnapshot('p1').players.find((p) => p.id === 'p2').stone, true);
 });
 
@@ -1538,11 +1589,12 @@ test('REGRESSION one channel per actor: a busy actor cannot bless + revive + rev
   const p1 = () => g.h.getSnapshot('p1');
 
   // bless p4 -> p1 busy
-  assert.equal(g.cmd('p1', 'blessStone', { targetId: 'p4' }).ok, true);
+  const bless = g.cmd('p1', 'blessStone', { targetId: 'p4' });
+  assert.equal(bless.ok, true);
   assert.equal(g.cmd('p1', 'revive', { targetId: 'p2' }).error.code, 'ALREADY_CHANNELLING');
   assert.equal(g.cmd('p1', 'revive', { targetId: 'p3' }).error.code, 'ALREADY_CHANNELLING');
   g.advance(T.BLESS_DURATION_MS);
-  assert.equal(g.cmd('p1', 'finishBlessStone').ok, true);
+  assert.equal(g.cmd('p1', 'finishBlessStone', { channelId: bless.channelId }).ok, true);
   assert.equal(g.h.getSnapshot('p1').players.find((p) => p.id === 'p4').stone, false);
   assert.equal(g.h.getSnapshot('p1').players.find((p) => p.id === 'p2').downed, true);
 
@@ -1647,14 +1699,14 @@ function applyOp(h, ids, op, real, seqRef, out) {
       out.push([h.getHostId ? 'host' : 'p1', type, h.dispatch('p1', { type, commandId: `f-${++seqRef.n}`, stopGeneration: h.getStopGeneration() }, real)]);
     } break;
     case 'sidestep': send('sidestep'); break;
-    case 'ack': send('holdAck'); break;
+    case 'ack': send('holdAck', { channelId: snap.you.hold?.id }); break;
     case 'circuit': send('beginTrollCircuit'); break;
-    case 'finishCircuit': send('finishTrollCircuit'); break;
+    case 'finishCircuit': send('finishTrollCircuit', { channelId: snap.you.hold?.id }); break;
     case 'cross': send('beginTrollCrossing'); break;
     case 'ward': send('beginTrollWard'); break;
-    case 'finishCross': send('finishTrollCrossing'); break;
+    case 'finishCross': send('finishTrollCrossing', { channelId: snap.you.hold?.id }); break;
     case 'bless': send('blessStone', { targetId: pick(ids, op.r1) }); break;
-    case 'finishBless': send('finishBlessStone'); break;
+    case 'finishBless': send('finishBlessStone', { channelId: snap.you.hold?.id }); break;
     case 'revive': send('revive', { targetId: pick(ids, op.r1) }); break;
     case 'cancelRevive': send('cancelRevive'); break;
     case 'cancel': send('cancel'); break;
