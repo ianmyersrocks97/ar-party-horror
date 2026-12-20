@@ -5025,6 +5025,38 @@ async function w13ClearEnemies(rig, phase) {
   }
 }
 
+test('Wave 13 a lobby switch replaces the stop generation, including a second switch to the same scenario', async (t) => {
+  const rig = await w13Rig(t, 'brute');
+  const [host, guest] = rig.clients;
+  let revision = host.lastSnapshot().hauntRevision;
+  assert.ok(Number.isSafeInteger(revision) && revision > 0);
+  for (const type of ['sage', 'sage']) {
+    const stopped = await w13Phase(rig, guest, 'allStop', 'STOPPED');
+    assert.equal(stopped.hauntRevision, revision);
+    assert.equal(stopped.stop.generation, 1);
+    await w13Phase(rig, host, 'resume', 'LOBBY');
+    const marks = rig.clients.map(w12Mark);
+    const result = await fetch(`http://127.0.0.1:${rig.port}/api/unified/switch-haunt`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Haunt-Host-Secret': rig.joins[0].secret },
+      body: JSON.stringify({ hauntType: type }),
+    });
+    assert.equal(result.status, 200);
+    rig.h = rig.srv.unified.haunt;
+    for (const [i, c] of rig.clients.entries()) {
+      const fresh = await w13Wait(c, marks[i], (m) => m.hauntRevision === revision + 1, 'new lobby');
+      assert.equal(fresh.scenarioId, W13_SCENARIOS[type]);
+      assert.equal(fresh.stop.generation, 0);
+      assert.equal(fresh.you.id, rig.ids[i]);
+    }
+    revision++;
+    await w13Error(rig, guest, 'allStop', {}, 'STALE_GENERATION', stopped.stop.generation);
+  }
+  await w13Phase(rig, host, 'begin', 'PREP');
+  await w13Phase(rig, guest, 'allStop', 'STOPPED');
+  await w13Phase(rig, host, 'resume', 'PREP');
+});
+
 test('Wave 13 guardian socket web holds expire, reject a replaced channel, and complete with a live heartbeat', { timeout: 25000 }, async (t) => {
   const rig = await w13Rig(t, 'guardian');
   const [host, guest] = rig.clients;
