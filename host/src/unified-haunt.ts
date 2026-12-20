@@ -1955,6 +1955,9 @@ export function registerUnifiedHaunt(
           options.onResume?.(event);
         } else {
           advanceOverlay(t);
+          // A lease renewal is private. The next normal tick publishes any
+          // elapsed game time without revealing the actor's heartbeat cadence.
+          if (isWave13(hauntType) && parsedCmd.data.type === 'holdAck') return sendSnapshot(st, true);
         }
       }
       broadcastSnapshots(!isWave13(hauntType));

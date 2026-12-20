@@ -371,6 +371,27 @@ test('Wave 13 LAN / a custom multi-level map still requires a 3D anchor match', 
   assert.equal(host.last.you.nodeId, 'corner-a');
 });
 
+test('Wave 13 LAN / a private hold renewal refreshes only the actor between public ticks', async (t) => {
+  const room = await openRoom(t, 'guardian', { tickMs: 3_600_000 });
+  const host = await room.join('Host');
+  const cutter = await room.join('Cutter');
+  await start(host);
+  await cutter.snapshot((f) => f.haunt.phase === 'R1', 'peer R1');
+  const first = await cutter.command('beginCutWeb', { webId: 'web-1' }, (f) => f.you.hold?.kind === 'guardian-web');
+  const { id: channelId, leaseExpiresAt } = first.you.hold;
+  // Fence the public start-of-hold update on the other socket.
+  await host.expectReply('reportPose', {}, 'BAD_COMMAND');
+  const before = host.frames.length;
+  room.now += 500;
+  const renewed = await cutter.command('holdAck', { channelId }, (f) =>
+    f.you.hold?.id === channelId && f.you.hold.leaseExpiresAt === leaseExpiresAt + 500);
+  assert.equal(renewed.at, 500);
+  const shared = await host.expectReply('reportPose', {}, 'BAD_COMMAND');
+  assert.deepEqual(host.frames.slice(before).map((f) => f.type), ['error', 'snapshot']);
+  assert.equal(JSON.stringify(shared).includes(channelId), false);
+  assert.equal(shared.at, 500);
+});
+
 // The Wiper cuts all three webs by hand, then wipes Talos. Each hold is kept
 // alive by that phone alone and must disappear before the next action.
 async function guardianHold(room, wiper, webId) {
@@ -493,6 +514,13 @@ async function finishBruteHold(room, actor, observer, kind, durationMs) {
     room.now += 500;
     await actor.command('holdAck', { channelId }, (f) =>
       f.you.hold?.id === channelId && f.you.hold.leaseExpiresAt === leaseExpiresAt + elapsed);
+    if (kind === 'Board' && observer !== actor && elapsed === 4500) {
+      // Wait for a public tick while the tell is live. An ACK only refreshes
+      // its sender, so jumping past the impact here could hide the entire tell.
+      const windup = await observer.snapshot((f) => f.haunt.attacks.some((a) =>
+        a.kind === 'brute-hero' && a.cue === 'BRUTE_WINDUP' && a.targetId === observer.id), 'hero windup');
+      assert.equal(windup.at, held.at + elapsed);
+    }
   }
   const privateValue = JSON.stringify(channelId);
   if (observer !== actor) {
@@ -550,11 +578,6 @@ for (const partySize of [1, 2]) {
       assert.equal(broken.haunt.brute.nodeId, 'hall-fork');
       const repaired = await finishBruteHold(room, host, wiper, 'Board', 10_000);
       assert.equal(repaired.haunt.phase, 'BREATHER_2');
-      if (partySize === 2) {
-        await wiper.snapshot((f) => f.haunt.attacks.some((a) =>
-          a.kind === 'brute-hero' && a.cue === 'BRUTE_WINDUP' && a.targetId === wiper.id), 'hero windup');
-      }
-
       await host.phase('skipBreather', 'R3');
       await host.move('corner-b');
       await kill(1);
