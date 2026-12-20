@@ -224,7 +224,11 @@ namespace ARPartyHorror.Tests
             Assert.That(dodge.Rejected(null, retry: true), Is.False);
             Assert.That(dodge.Blocks("grind"), Is.True);
             snap["haunt"]["hostPaused"] = true;
-            Assert.That(dodge.Rejected("first", retry: true), Is.True);
+            string offered = displayed.value;
+            float nextTapAt = 0.55f;
+            Assert.That(GuardianWakesLogic.RejectDodge(dodge, "HOST_PAUSED", "first", ref offered, ref nextTapAt), Is.True);
+            Assert.That(offered, Is.Null);
+            Assert.That(nextTapAt, Is.Zero);
             Assert.That(dodge.Blocks("grind"), Is.False);
             Assert.That(Action(GuardianWakesLogic.Parse(snap), "sidestep", 300), Is.Null);
             snap["haunt"]["hostPaused"] = false;
@@ -247,6 +251,70 @@ namespace ARPartyHorror.Tests
             dodge.Sent(next.value, "next");
             Assert.That(dodge.Rejected("retry", retry: true), Is.False);
             Assert.That(dodge.Blocks("bite"), Is.True);
+        }
+
+        [Test]
+        public void EarlyDodgeReopensOnlyTheMatchingAttemptForAFreshPressInTheFinalHalfSecond()
+        {
+            JObject snap = Snapshot("R2", "hall");
+            snap["haunt"]["tells"] = new JArray(
+                new JObject { ["id"] = "bite", ["kind"] = "spider-bite", ["targetId"] = "p1", ["hitInMs"] = 501 });
+            GuardianWakesView view = GuardianWakesLogic.Parse(snap);
+            GuardianAction pressed = Action(view, "sidestep", 1);
+            Assert.That(pressed, Is.Not.Null);
+            var dodge = new TouchDodgeAttempt();
+            dodge.Sent(pressed.value, "early");
+            string offered = pressed.value;
+            float nextTapAt = 0.251f;
+
+            const string tooEarly = "SIDESTEP_TOO_EARLY";
+            Assert.That(GuardianWakesLogic.RejectDodge(dodge, tooEarly, "old", ref offered, ref nextTapAt), Is.False);
+            Assert.That(dodge.Blocks("bite"), Is.True);
+            Assert.That(offered, Is.EqualTo("bite"));
+            Assert.That(nextTapAt, Is.EqualTo(0.251f));
+
+            Assert.That(GuardianWakesLogic.RejectDodge(dodge, tooEarly, "early", ref offered, ref nextTapAt), Is.True);
+            Assert.That(offered, Is.Null);
+            Assert.That(nextTapAt, Is.Zero);
+            Assert.That(dodge.Blocks("bite"), Is.False);
+            // The host's corrective snapshot restarts local interpolation with 501 ms remaining.
+            view = GuardianWakesLogic.Parse(snap);
+            dodge.Observe(GuardianWakesLogic.Incoming(view, 0).id);
+            Assert.That(Action(view, "sidestep", 0), Is.Null);
+            GuardianAction retry = Action(view, "sidestep", 1);
+            Assert.That(retry, Is.Not.Null);
+            Assert.That(retry.Key, Is.EqualTo(pressed.Key));
+            Assert.That(retry.gazeNode, Is.Null);
+            Assert.That(Payload(retry).Count, Is.Zero);
+            Assert.That(Action(view, "sidestep", 501), Is.Null);
+
+            // A duplicate rejection cannot unlock the retried attack or clear its cooldown.
+            dodge.Sent(retry.value, "fresh");
+            offered = retry.value;
+            nextTapAt = 0.300f;
+            dodge.Observe(GuardianWakesLogic.Incoming(view, 0).id);
+            Assert.That(GuardianWakesLogic.RejectDodge(dodge, tooEarly, "early", ref offered, ref nextTapAt), Is.False);
+            Assert.That(dodge.Blocks("bite"), Is.True);
+            Assert.That(offered, Is.EqualTo("bite"));
+            Assert.That(nextTapAt, Is.EqualTo(0.300f));
+            dodge.Observe(null);
+            Assert.That(dodge.Blocks("bite"), Is.False);
+        }
+
+        [Test]
+        public void NonRetryableDodgeErrorKeepsTheTellLatchedUntilItChanges()
+        {
+            var dodge = new TouchDodgeAttempt();
+            dodge.Sent("grind", "sent");
+            string offered = "grind";
+            float nextTapAt = 3.25f;
+            Assert.That(GuardianWakesLogic.RejectDodge(dodge, "NO_CHARGE", "sent", ref offered, ref nextTapAt), Is.True);
+            Assert.That(GuardianWakesLogic.RejectDodge(dodge, "SIDESTEP_TOO_EARLY", "sent", ref offered, ref nextTapAt), Is.False);
+            Assert.That(dodge.Blocks("grind"), Is.True);
+            Assert.That(offered, Is.EqualTo("grind"));
+            Assert.That(nextTapAt, Is.EqualTo(3.25f));
+            dodge.Observe("bite");
+            Assert.That(dodge.Blocks("grind"), Is.False);
         }
 
         [TestCase("R1", "beginCutWeb", GuardianWakesLogic.WebHold, "finishCutWeb", 2000)]
