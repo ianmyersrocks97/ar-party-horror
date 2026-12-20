@@ -1529,11 +1529,52 @@ test('privacy: exact hp / sanity / inventory / hold ids live only in the owner `
   assert.equal(g.snap(null).you, null);
   assert.equal(g.snap('p2').you.hp, 100);
   for (const p of g.snap('p2').players) {
-    assert.deepEqual(Object.keys(p).sort(), ['connected', 'downed', 'id', 'name', 'nodeId', 'stone', 'trackingState']);
+    assert.deepEqual(Object.keys(p).sort(), ['connected', 'downed', 'id', 'name', 'nodeId', 'stone']);
   }
   assert.equal('hp' in g.snap('p2').players[0], false);
   assert.equal(g.snap(null).director, undefined);
   assert.equal(g.h.getDirectorSnapshot().director.dodgeDraws, 0);
+});
+
+test('Guardian privacy: limited and lost tracking stay with the owner and Director, including cancelled holds', () => {
+  for (const state of ['limited', 'lost']) {
+    const g = startR1(makeHarness());
+    injectHit(g, 'p2', { inMs: G.TRACKING_IMMUNITY_DELAY_MS + 1 });
+    assert.equal(g.snap().haunt.tells.length, 1);
+    assert.equal(g.cmd('p2', 'beginCutWeb', { webId: 'web-1' }).ok, true);
+    assert.equal(g.cmd('p2', 'trackingState', { state }).ok, true);
+    g.advance(G.TRACKING_IMMUNITY_DELAY_MS);
+    const mine = g.snap('p2');
+    assert.equal(mine.you.trackingState, state);
+    assert.equal(mine.you.trackingImmune, true);
+    assert.equal(mine.you.hold, null);
+    assert.deepEqual(mine.haunt.tells, [], 'tracking immunity cancelled the pending attack');
+    const director = g.h.getDirectorSnapshot();
+    assert.equal(director.players.find((p) => p.id === 'p2').trackingState, state);
+    assert.ok(director.director.privateLog.some((e) => e.type === 'tracking-lost' && e.state === state));
+    assert.ok(director.director.privateLog.some((e) => e.type === 'tracking-immunity-active' && e.state === state));
+    const publicTracking = () => /tracking|"limited"|"lost"/i.test(JSON.stringify([
+      g.snap('p1').players, g.snap('p1').haunt, g.snap(null), g.h.getLog(), g.h.getRecentLog(),
+    ]));
+    assert.equal(publicTracking(), false, 'teammate tracking is private after an interrupted cut');
+    assert.equal(g.cmd('p2', 'trackingState', { state: 'tracking' }).ok, true);
+    assert.ok(g.h.getPrivateLog().some((e) => e.type === 'tracking-recovered' && e.playerId === 'p2'));
+    // Older checkpoints recorded tracking in the public log.
+    tweak(g, (cp) => cp.log.push({ t: cp.vt, phase: 'R1', type: 'tracking-lost', playerId: 'p2', state }));
+    assert.equal(publicTracking(), false, 'legacy tracking events must stay private on restore');
+  }
+});
+
+test('Guardian privacy: a real wipe interruption is public while its tracking cause stays private', () => {
+  const g = startR1(makeHarness());
+  toFall(g);
+  assert.equal(g.cmd('p1', 'beginWipe').ok, true);
+  assert.equal(g.cmd('p1', 'trackingState', { state: 'limited' }).ok, true);
+  assert.equal(g.snap('p2').haunt.boss.recoveries, 1);
+  const events = g.snap('p2').haunt.recentEvents;
+  assert.ok(events.some((e) => e.type === 'guardian-recovered'));
+  assert.ok(g.h.getPrivateLog().some((e) => e.type === 'tracking-lost' && e.playerId === 'p1'));
+  assert.doesNotMatch(JSON.stringify(events), /tracking|"limited"/i);
 });
 
 test('privacy: the kit logs hold identifiers only in its Director log', () => {
@@ -2256,6 +2297,144 @@ test('a third wipe cancelled at the disconnect grace boundary loses before seat 
   g.h.expireSeats(['p3'], g.getNow() + 1);
   assert.equal(g.h.checkpoint().boss.fallN, 3);
   assert.equal(g.h.getLog().filter((e) => e.type === 'guardian-unmade').length, 0);
+});
+
+test('Guardian expiry: an unused third fall tied with disconnect grace waits only for higher priority roster losses', () => {
+  for (const players of [['p1', 'p2'], ['p1', 'p2', 'p3']]) {
+    const g = startR1(makeHarness({ players }));
+    toNameSpoken(g);
+    g.h.setConnected('p2', false, g.getNow());
+    const due = g.getNow() + G.DISCONNECT_GRACE_MS;
+    // Three complete 14 s cycles (three strikes, then 12 s fallen) end exactly at 60 s.
+    g.advance(18000);
+    for (let n = 1; n <= 3; n++) {
+      quiet(g);
+      assert.equal(sure(g, 'p1').fell, false);
+      g.advance(1000);
+      assert.equal(sure(g, 'p1').fell, false);
+      g.advance(1000);
+      assert.equal(sure(g, 'p1').fell, true);
+      if (n < 3) g.advance(G.SUPPRESSED_DURATION_MS);
+    }
+    assert.equal(g.getNow() + G.SUPPRESSED_DURATION_MS, due);
+    const cp = g.h.checkpoint();
+    const outcome = players.length === 2 ? G.INSUFFICIENT_ROSTER_OUTCOME : G.RECOVERED_X3_OUTCOME;
+    for (const split of [false, true]) {
+      const h = G.createGuardianHaunt({ checkpoint: cp });
+      if (split) {
+        h.advanceTo(due);
+        assert.equal(h.getPhase(), players.length === 2 ? 'R3' : 'FAILED');
+      }
+      assert.equal(h.expireSeats(['p2'], due).expired, true);
+      assert.equal(h.getSnapshot().haunt.boss.recoveries, 3);
+      assert.deepEqual(h.getLog().filter((e) => e.type === 'failed').map((e) => e.outcome), [outcome]);
+    }
+  }
+});
+
+test('Guardian expiry: the solo host leaving mid-wipe neither heals nor recovers Talos', () => {
+  const g = startR1(makeHarness({ players: ['p1'] }));
+  toNameSpoken(g);
+  strikeUntilFall(g, 'p1');
+  g.walkTo('p1', 'mouth');
+  assert.equal(g.cmd('p1', 'beginWipe').ok, true);
+  assert.equal(g.snap().haunt.boss.hp, 40);
+  g.h.setConnected('p1', false, g.getNow());
+  g.h.expireSeats(['p1'], g.getNow() + G.DISCONNECT_GRACE_MS);
+  const cp = g.h.checkpoint();
+  assert.equal(cp.players.length, 0);
+  assert.equal(cp.boss.hp, 40);
+  assert.equal(cp.boss.recoveries, 0);
+  assert.equal(cp.boss.fall.wipePid, null);
+  assert.equal(g.snap().haunt.wipe.active, false);
+  assert.equal(g.h.getLog().some((e) => e.type === 'guardian-recovered'), false);
+});
+
+test('Guardian expiry: a pending step clears on failure even when there are no attacks to cancel', () => {
+  const g = startR1(makeHarness());
+  toR3(g, 'p1', { quietOpts: { boss: false } });
+  g.walkTo('p1', 'hall');
+  g.advance(7500);
+  assert.equal(g.snap().haunt.boss.tell.code, 'GUARDIAN_STEP');
+  assert.equal(g.snap().haunt.boss.tell.hitInMs, 500);
+  assert.deepEqual(g.snap().haunt.tells, []);
+  g.h.setConnected('p1', false, g.getNow());
+  g.h.expireSeats(['p1'], g.getNow() + G.DISCONNECT_GRACE_MS);
+  const { boss } = g.snap('p2').haunt;
+  assert.equal(boss.outcome, G.INSUFFICIENT_ROSTER_OUTCOME);
+  assert.equal(boss.tell, null);
+});
+
+test('Guardian expiry: no new bite on the first attack deadline or a split grace deadline', () => {
+  for (const split of [false, true]) {
+    const g = startR1(makeHarness(), { quiet: false });
+    g.h.setConnected('p2', false, g.getNow());
+    if (split) {
+      // Make 60 s the first check with an eligible target. This tick precedes the host prune.
+      g.cmd('p1', 'trackingState', { state: 'limited' });
+      g.advance(G.DISCONNECT_GRACE_MS - 1);
+      g.cmd('p1', 'trackingState', { state: 'tracking' });
+      g.advance(1);
+    }
+    g.h.expireSeats(['p2'], g.getNow() + (split ? 0 : G.ENEMY_ATTACK_FIRST_MS));
+    assert.equal(g.snap().haunt.boss.outcome, G.INSUFFICIENT_ROSTER_OUTCOME);
+    assert.equal(g.h.getLog().some((e) => e.type === 'attack-started'), false);
+  }
+});
+
+test('Guardian expiry: a viable party skips only the tied announcements and keeps the next ordinary cadence', () => {
+  const g = startR1(makeHarness({ players: ['p1', 'p2', 'p3', 'p4'] }), { quiet: false });
+  g.h.setConnected('p4', false, g.getNow());
+  g.setNow(g.getNow() + G.ENEMY_ATTACK_FIRST_MS);
+  g.h.expireSeats(['p4'], g.getNow());
+  assert.deepEqual(g.snap().haunt.tells, []);
+  g.advance(G.ENEMY_ATTACK_EVERY_MS - 1);
+  assert.deepEqual(g.snap().haunt.tells, []);
+  g.advance(1);
+  assert.ok(g.snap().haunt.tells.length);
+  quiet(g);
+  toR3(g, 'p1', { quietOpts: { boss: false } });
+  g.h.setConnected('p3', false, g.getNow());
+  g.setNow(g.getNow() + G.TALOS_ANNOUNCE_AT_MS);
+  g.h.expireSeats(['p3'], g.getNow());
+  assert.equal(g.snap().haunt.boss.tell, null);
+  g.advance(G.TALOS_CYCLE_MS - 1);
+  assert.equal(g.snap().haunt.boss.tell, null);
+  g.advance(1);
+  assert.ok(g.snap().haunt.boss.tell);
+});
+
+test('Guardian expiry: a tied reinforcement check is skipped once and never banked', () => {
+  const g = startR1(makeHarness({ players: ['p1', 'p2', 'p3'] }));
+  toR3(g, 'p1', { quietOpts: { refill: false } });
+  g.walkTo('p1', 'corner-a');
+  g.cutWeb('p1', 'web-3');
+  const target = aliveEnemies(g).find((e) => e.kind === 'spiderling');
+  g.walkTo('p1', target.nodeId);
+  assert.equal(g.cmd('p1', 'strike', { targetId: target.id }).dead, true);
+  const serial = g.snap().haunt.spawnSerial;
+  g.h.setConnected('p3', false, g.getNow());
+  g.setNow(g.getNow() + g.h.checkpoint().round.refillAt - g.h.getNow());
+  g.h.expireSeats(['p3'], g.getNow());
+  assert.equal(g.snap().haunt.spawnSerial, serial);
+  g.advance(G.R3_REFILL_MS - 1);
+  assert.equal(g.snap().haunt.spawnSerial, serial);
+  g.advance(1);
+  assert.equal(g.snap().haunt.spawnSerial, serial + 1);
+});
+
+test('Guardian expiry: already announced damage and a completed revive settle on the departure tick', () => {
+  const g = startR1(makeHarness({ players: ['p1', 'p2', 'p3', 'p4'] }));
+  injectHit(g, 'p2', { inMs: 1, damage: 100 });
+  g.advance(1);
+  assert.equal(g.cmd('p1', 'revive', { targetId: 'p2' }).ok, true);
+  injectHit(g, 'p3', { inMs: G.REVIVE_MS, damage: 7 });
+  g.h.setConnected('p4', false, g.getNow());
+  g.h.expireSeats(['p4'], g.getNow() + G.REVIVE_MS);
+  assert.equal(g.snap('p2').you.hp, G.REVIVE_HP);
+  assert.equal(g.snap('p2').you.downed, false);
+  assert.equal(g.snap('p3').you.hp, G.PLAYER_HP - 7);
+  assert.deepEqual(g.snap().haunt.revives, []);
 });
 
 test('round timeout lands at 300000 while a disconnected seat awaits expiry', () => {

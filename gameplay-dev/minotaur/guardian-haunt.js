@@ -116,6 +116,7 @@ function createGuardianHaunt(options = {}) {
     getState: () => S,
     homeNode: null, // Player nodes follow AR positions across phases.
     rosterGate: true,
+    privateTracking: true,
     hooks: {
       timers,
       playStep: (dt) => advancePlayStep(dt),
@@ -380,8 +381,8 @@ function createGuardianHaunt(options = {}) {
   }
 
   function cancelAttacks(reason) {
-    if (!S.attacks.length) return;
-    log('attacks-cancelled', { reason, count: S.attacks.length });
+    // GUARDIAN_STEP has a pending tell but no damage entry in S.attacks.
+    if (S.attacks.length) log('attacks-cancelled', { reason, count: S.attacks.length });
     S.attacks = [];
     S.boss.pending = null;
   }
@@ -416,6 +417,7 @@ function createGuardianHaunt(options = {}) {
   // ------------------------------------------------------------ Talos cadence
   function announceTalos() {
     S.boss.announced = true;
+    if (!kit.canScheduleActions()) return; // skip this tell, keep the cycle boundary
     const hero = nearestHero(S.boss.nodeId, ablePlayers());
     if (!hero) return; // skip if no able target
     const resolveAt = S.boss.cycleAt + TALOS_CYCLE_MS;
@@ -459,6 +461,11 @@ function createGuardianHaunt(options = {}) {
   }
 
   function cancelChannelExtras(reason) {
+    if (reason === 'host-expired' && S.boss.fall) {
+      // The last reservation closed during a freeze. Release the claim without resolving the fall.
+      S.boss.fall.wipePid = null;
+      delete S.boss.fall.interrupted;
+    }
     for (const r of S.revives) log('revive-cancelled', { reviverId: r.reviverId, targetId: r.targetId, reason: reason || 'channels-cancelled' });
     S.revives = [];
     if (!KEEP_ATTACKS_REASONS.has(reason)) cancelAttacks(reason || 'channels-cancelled');
@@ -468,7 +475,7 @@ function createGuardianHaunt(options = {}) {
   function damage(pid, amount, source) {
     const p = player(pid);
     if (!p || p.downed || !isPlay() || !Number.isInteger(amount) || amount <= 0) return false;
-    if (p.trackingImmune) { log('damage-blocked-tracking-loss', { playerId: pid, amount, source }); return false; }
+    if (p.trackingImmune) { kit.plog('damage-blocked-tracking-loss', { playerId: pid, amount, source }); return false; }
     p.hp = Math.max(0, p.hp - amount);
     log('damage', { playerId: pid, amount, source });
     if (p.hp === 0) kit.down(pid, { source });
@@ -488,10 +495,10 @@ function createGuardianHaunt(options = {}) {
       p.sanity = info.by ? REVIVE_SANITY : PLAYER_SANITY;
       if (info.by) log('revived', { playerId: p.id, by: info.by });
     } else if (info.recovered) {
-      log('tracking-recovered', { playerId: p.id });
+      kit.plog('tracking-recovered', { playerId: p.id });
     } else if (info.lost) {
       markFrozenWipeInterruption(p.id);
-      log('tracking-lost', { playerId: p.id, state: info.state, immunityDelayMs: S.trackingImmunityDelayMs });
+      kit.plog('tracking-lost', { playerId: p.id, state: info.state, immunityDelayMs: S.trackingImmunityDelayMs });
       if (S.trackingImmunityDelayMs === 0) enableTrackingImmunity(p);
     }
   }
@@ -711,11 +718,18 @@ function createGuardianHaunt(options = {}) {
     log('failed', { outcome, recoveries: S.boss.recoveries });
   }
 
-  // Timeout and failed falls apply even while expiry reconciliation is pending.
+  // Timeout always wins. Leave a higher-priority roster loss to the expiry batch, but
+  // resolve a third recovery immediately when the remaining party is still viable.
   function judgeRun(_ph, roster) {
     if (S.round.deadlineAt !== null && S.vt >= S.round.deadlineAt) { failRun(ROUND_TIME_UP_OUTCOME); return; }
-    if (roster.settled && roster.living === 0) { failRun(PARTY_WIPED_OUTCOME); return; }
-    if (roster.settled && !S.solo && roster.size < 2) { failRun(INSUFFICIENT_ROSTER_OUTCOME); return; }
+    if (roster.living === 0) {
+      if (roster.settled) failRun(PARTY_WIPED_OUTCOME);
+      return;
+    }
+    if (!S.solo && roster.size - roster.unsettled.length < 2) {
+      if (roster.settled) failRun(INSUFFICIENT_ROSTER_OUTCOME);
+      return;
+    }
     if (S.boss.recoveries >= MAX_RECOVERIES) failRun(RECOVERED_X3_OUTCOME);
   }
 
@@ -749,7 +763,7 @@ function createGuardianHaunt(options = {}) {
   function enableTrackingImmunity(p) {
     p.trackingImmune = true;
     dropAttacksAimedAt(p.id, 'target-tracking-immune');
-    log('tracking-immunity-active', { playerId: p.id, state: p.trackingState, delayMs: S.trackingImmunityDelayMs });
+    kit.plog('tracking-immunity-active', { playerId: p.id, state: p.trackingState, delayMs: S.trackingImmunityDelayMs });
   }
 
   // ------------------------------------------------------------ clock
@@ -759,7 +773,7 @@ function createGuardianHaunt(options = {}) {
     for (const e of enemies) {
       if (S.vt < e.nextAttackAt) continue;
       e.nextAttackAt = S.vt + ENEMY_ATTACK_EVERY_MS;
-      if (S.attacks.some((a) => a.sourceId === e.id)) continue;
+      if (!kit.canScheduleActions() || S.attacks.some((a) => a.sourceId === e.id)) continue;
       const hero = nearestHero(e.nodeId, ablePlayers());
       if (hero && hero.dist <= HIT_RANGE_HOPS) {
         beginAttack({ kind: e.kind === 'spider' ? 'spider-bite' : 'spiderling-bite', sourceId: e.id, targetId: hero.p.id, targetNode: hero.p.nodeId, damage: e.damage, tellMs: ENEMY_TELL_MS });
@@ -780,7 +794,7 @@ function createGuardianHaunt(options = {}) {
   function refillTick() {
     if (phase() !== 'R3' || S.round.refillAt === null || S.vt < S.round.refillAt) return;
     S.round.refillAt = S.vt + R3_REFILL_MS; // never accumulates missed waves
-    if (!bossUp()) return; // refill only while Talos is up: a suppressed tick is skipped, not banked
+    if (!bossUp() || !kit.canScheduleActions()) return; // skip this refill without banking it
     const live = liveEnemies().filter((e) => e.kind === 'spiderling').length;
     spawnSpiderlings(Math.max(0, partyN() - live), 3);
   }
@@ -1229,7 +1243,8 @@ function createGuardianHaunt(options = {}) {
     const myHold = me ? S.holds.get(me.id) || null : null;
     const myRevive = me ? S.revives.find((r) => r.reviverId === me.id) || null : null;
     const players = playersSorted().map((p) => ({
-      id: p.id, name: p.name, nodeId: p.nodeId, connected: p.connected, downed: p.downed, stone: p.stone, trackingState: p.trackingState,
+      id: p.id, name: p.name, nodeId: p.nodeId, connected: p.connected, downed: p.downed, stone: p.stone,
+      ...(opts?.director === true ? { trackingState: p.trackingState } : {}),
     }));
     const nodes = Array.from(S.graph.values()).map((n) => ({
       id: n.id, label: n.label, tags: n.tags.slice(), forbidden: n.forbidden, connections: n.connections.slice(), webbed: Boolean(webAt(n.id)),
