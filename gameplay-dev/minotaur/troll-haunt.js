@@ -80,7 +80,7 @@ const PARTY_WIPED_OUTCOME = 'PARTY_WIPED';
 const CIRCUIT_NODE = roleNode('troll-circuit', 'corner-a'); // LOCKED (content JSON)
 const WARD_NODE = roleNode('troll-ward', 'spine'); // LOCKED (content JSON)
 const BRIDGE_NODE = roleNode('troll-bridge', 'tribute-door'); // LOCKED (content JSON)
-const RIDDLE_NODE = 'hall-fork'; // DESIGN DRAFT: source names no riddle node
+const RIDDLE_NODE = 'hall'; // DESIGN DRAFT: source names no riddle node. NOT hall-fork: that is a pass-through junction (hall -> hall-fork -> tribute-door is one pose step on device), so riddle cards would flash by. 'hall' is a room where players stand.
 
 const CIRCUIT_DURATION_MS = TROLL_SCENARIO && Number.isInteger(TROLL_SCENARIO.circuitDurationMs)
   ? TROLL_SCENARIO.circuitDurationMs

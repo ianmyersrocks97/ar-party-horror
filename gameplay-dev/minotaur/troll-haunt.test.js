@@ -435,13 +435,13 @@ test('blessStone rules: needs the stone item, the same node, and is interrupted 
   assert.equal(g.cmd('p1', 'blessStone', { targetId: 'p2' }).error.code, 'ITEM_NOT_CARRIED');
   assert.equal(g.cmd('p1', 'pickupItem', { itemId: 'bless-stone-01' }).ok, true);
   // wrong node
-  g.walkTo('p1', 'hall');
+  g.walkTo('p1', 'hall-fork');
   assert.equal(g.cmd('p1', 'blessStone', { targetId: 'p2' }).error.code, 'WRONG_NODE');
   g.walkTo('p1', T.RIDDLE_NODE);
   const started = g.cmd('p1', 'blessStone', { targetId: 'p2' });
   assert.equal(started.ok, true);
   g.advance(1000);
-  assert.equal(g.cmd('p1', 'move', { toNodeId: 'hall' }).ok, true); // moving drops the bless hold
+  assert.equal(g.cmd('p1', 'move', { toNodeId: 'hall-fork' }).ok, true); // moving drops the bless hold
   assert.equal(g.h.getSnapshot('p1').haunt.holds.length, 0);
   g.walkTo('p1', T.RIDDLE_NODE);
   g.advance(T.BLESS_DURATION_MS);
@@ -1855,4 +1855,23 @@ test('REGRESSION fractional timestamps are floored before any mutation (breather
   assert.doesNotThrow(() => g2.h.dispatch('p1', { type: 'holdAck', commandId: 'x-1', stopGeneration: g2.h.getStopGeneration() }, g2.getNow() + 45000.7));
   assert.equal(g2.h.getPhase(), 'R2');
   assert.equal(g2.h.advanceTo(NaN), false);
+});
+
+// ---- riddle node is a room, not a pass-through junction
+test('riddle node is `hall` (a room), single-sourced in haunt.troll.riddle.nodeId, and no other troll station shares it', () => {
+  assert.equal(T.RIDDLE_NODE, 'hall');
+  const g = toR3({ players: ['p1', 'p2'] });
+  const t = g.h.getSnapshot('p1').haunt.troll;
+  assert.equal(t.riddle.nodeId, T.RIDDLE_NODE);
+  assert.equal(t.riddleNodeId, T.RIDDLE_NODE);
+  const stations = [T.CIRCUIT_NODE, T.WARD_NODE, T.BRIDGE_NODE];
+  for (const n of stations) assert.notEqual(n, T.RIDDLE_NODE);
+  // 'hall-fork' (hall -> hall-fork -> tribute-door) is a junction the resolver walks through: never a station
+  for (const n of [T.RIDDLE_NODE, ...stations]) assert.notEqual(n, 'hall-fork');
+  // the riddle really is answerable at `hall`
+  g.walkTo('p1', 'hall');
+  assert.equal(g.answer('p1', 1).accepted, true);
+  // ...and not at the junction
+  g.walkTo('p1', 'hall-fork');
+  assert.equal(g.answer('p2', 2).error.code, 'WRONG_NODE');
 });
