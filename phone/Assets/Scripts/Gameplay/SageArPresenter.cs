@@ -10,7 +10,8 @@ namespace ARPartyHorror.Haunt
     public enum SageAction
     {
         None, SpeakFragment, PlaceWard, BeginWard, BeginBanish, BlessStone, Revive, CancelRevive,
-        Strike, Sidestep, HoldAck, Cancel, FinishPlaceWard, FinishWard, FinishBlessStone, FinishBanish
+        Strike, Sidestep, HoldAck, Cancel, FinishPlaceWard, FinishWard, FinishBlessStone, FinishBanish,
+        PickupItem, DropItem
     }
 
     public readonly struct SageCommand
@@ -37,6 +38,11 @@ namespace ARPartyHorror.Haunt
                     if (fragmentIndex < 1 || fragmentIndex > 3 || string.IsNullOrWhiteSpace(id)) return null;
                     wire["fragmentIndex"] = fragmentIndex;
                     wire["attemptId"] = id;
+                    break;
+                case SageAction.PickupItem:
+                case SageAction.DropItem:
+                    if (string.IsNullOrWhiteSpace(id)) return null;
+                    wire["itemId"] = id;
                     break;
                 case SageAction.BlessStone:
                 case SageAction.Revive:
@@ -101,6 +107,8 @@ namespace ARPartyHorror.Haunt
         public string blessTarget;
         public string reviveTarget;
         public string strikeTarget;
+        internal readonly SortedSet<string> inventory = new SortedSet<string>(StringComparer.Ordinal);
+        internal readonly SortedSet<string> nearbyItems = new SortedSet<string>(StringComparer.Ordinal);
         public readonly string[] nameNodes = { "hall", "corner-a", "corner-b" };
         public readonly string[] revealed = new string[3];
         public readonly HashSet<string> placementsRequired = new HashSet<string>(StringComparer.Ordinal);
@@ -117,6 +125,13 @@ namespace ARPartyHorror.Haunt
     {
         public const string ScenarioId = "H9-01.name-and-wards";
         public const float AckSeconds = 0.5f;
+
+        public static SageArView Parse(JObject snapshot, string playerId, bool currentSession)
+        {
+            if (!currentSession || string.IsNullOrEmpty(playerId) || Str(snapshot?["you"] as JObject, "id") != playerId)
+                return new SageArView();
+            return Parse(snapshot);
+        }
 
         public static SageArView Parse(JObject snapshot)
         {
@@ -142,7 +157,14 @@ namespace ARPartyHorror.Haunt
             view.downed = Bool(self, "downed");
             view.hostPaused = Bool(haunt, "hostPaused");
             view.able = !string.IsNullOrEmpty(view.playerId) && !view.stone && !view.downed &&
-                Bool(self, "connected") && Str(self, "trackingState") == "tracking";
+                Bool(self, "connected") && Str(self, "trackingState") == "tracking" && !Bool(snapshot["stop"] as JObject, "stopped");
+            // The reusable Bless stone is separate. Neither public offerings nor teammates describe this bag.
+            if (self?["inventory"] is JArray inventory)
+            {
+                AddStrings(view.inventory, inventory);
+                AddStrings(view.nearbyItems, self["nearbyItems"]);
+                view.nearbyItems.ExceptWith(view.inventory);
+            }
             view.soloHard = Bool(haunt, "soloHard");
             view.attemptId = Str(name, "attemptId");
             view.namerId = Str(name, "namerId");
@@ -247,6 +269,27 @@ namespace ARPartyHorror.Haunt
 
         public static bool Idle(SageArView view, bool gated) =>
             CanAct(view, gated) && string.IsNullOrEmpty(view.holdId) && !view.reviving;
+
+        public static SageCommand Item(SageArView view, bool gated, bool pickup)
+        {
+            if (gated || !view.IsSage || !view.able || view.hostPaused || view.reviving ||
+                !string.IsNullOrEmpty(view.holdId) || string.IsNullOrWhiteSpace(view.nodeId) ||
+                !(view.Play || view.phase == "PREP" || view.phase == "BREATHER_1" || view.phase == "BREATHER_2"))
+                return default;
+            if (pickup && view.inventory.Count >= 2) return default;
+            string id = (pickup ? view.nearbyItems : view.inventory).Min;
+            return id == null ? default : new SageCommand(pickup ? SageAction.PickupItem : SageAction.DropItem, id);
+        }
+
+        public static HudBand ItemBand(bool playing, bool pickup)
+        {
+            // Beside rescue and below Strike in play. The usual action row stays clear of the breather shop.
+            var band = playing ? new HudBand(0.51f, 0.442f, 0.97f, 0.482f) : HauntArHudBands.ActionBand;
+            float mid = (band.xMin + band.xMax) * 0.5f;
+            if (pickup) band.xMax = mid - 0.005f;
+            else band.xMin = mid + 0.005f;
+            return band;
+        }
 
         public static SageCommand Fragment(SageArView view, bool gated)
         {
@@ -366,13 +409,13 @@ namespace ARPartyHorror.Haunt
         internal static int Seconds(int ms) => Mathf.CeilToInt(ms / 1000f);
         internal static string NodeLabel(string id) => (id ?? "").Replace('-', ' ');
 
-        private static void AddStrings(HashSet<string> set, JToken token)
+        private static void AddStrings(ISet<string> set, JToken token)
         {
             if (!(token is JArray array)) return;
             foreach (JToken entry in array)
             {
                 string value = Str(entry);
-                if (!string.IsNullOrEmpty(value)) set.Add(value);
+                if (!string.IsNullOrWhiteSpace(value) && value == value.Trim()) set.Add(value);
             }
         }
 
@@ -491,6 +534,8 @@ namespace ARPartyHorror.Haunt
         private Button rescueButton;
         private Button strikeButton;
         private Button dodgeButton;
+        private Button pickupButton, dropButton;
+        private int joinGeneration = -1;
         private bool uiAllowed = true;
         private bool wired;
         private SageCommand armedFragment;
@@ -582,6 +627,8 @@ namespace ARPartyHorror.Haunt
             strikeButton.onClick.AddListener(Strike);
             dodgeButton = Button("Sidestep", font, 0.51f, 0.97f, 0.555f, 0.63f);
             dodgeButton.onClick.AddListener(Dodge);
+            pickupButton = ItemButton(font, true);
+            dropButton = ItemButton(font, false);
         }
 
         private Button Button(string label, Font font, float left, float right, float bottom, float top)
@@ -593,6 +640,28 @@ namespace ARPartyHorror.Haunt
             text.resizeTextMinSize = 14;
             text.resizeTextMaxSize = 24;
             return button;
+        }
+
+        private bool ItemsGated => InputGated || hold.Active || !Application.isFocused || CurrentView.generation != client.StopGeneration;
+
+        private Button ItemButton(Font font, bool pickup)
+        {
+            var button = Button(pickup ? "Take offering" : "Drop offering", font, 0, 0, 0, 0);
+            // Act on press so releasing over a changed bag or a new session can never pick a different item.
+            var touch = button.gameObject.AddComponent<B4HoldButton>();
+            void Tap() => Send(SageArLogic.Item(CurrentView, ItemsGated, pickup));
+            touch.PointerPressed += _ => Tap();
+            touch.Submitted += Tap;
+            return button;
+        }
+
+        private void RefreshItem(Button button, bool pickup)
+        {
+            var command = SageArLogic.Item(CurrentView, ItemsGated, pickup);
+            button.gameObject.SetActive(command.action != SageAction.None);
+            if (command.action == SageAction.None) return;
+            var band = SageArLogic.ItemBand(CurrentView.Play, pickup);
+            B4Ui.Anchor((RectTransform)button.transform, band.xMin, band.yMin, band.xMax, band.yMax);
         }
 
         private void OnEnable()
@@ -649,13 +718,16 @@ namespace ARPartyHorror.Haunt
             }
         }
 
-        private bool InputGated => !uiAllowed || client == null || !client.IsJoined || client.ActionsPaused ||
+        private bool CurrentSeat => client != null && client.IsCurrentSession(client.View) &&
+            joinGeneration == client.JoinGeneration && CurrentView.playerId == client.PlayerId;
+        private bool InputGated => !uiAllowed || !CurrentSeat || client.ActionsPaused ||
             (requireRoomLocalization && (tracker == null || !tracker.HasAlignment));
 
         private void OnSnapshot(MinotaurView latest)
         {
-            if (client == null || !client.IsCurrentSession(latest)) return;
-            var next = SageArLogic.Parse(latest.raw);
+            if (client == null) return;
+            var next = SageArLogic.Parse(latest?.raw, client.PlayerId, client.IsCurrentSession(latest));
+            joinGeneration = latest?.joinGeneration ?? -1;
             if (!next.IsSage || next.phase != CurrentView.phase || next.generation != displayedGeneration ||
                 next.attemptId != CurrentView.attemptId || next.nodeId != CurrentView.nodeId || !next.able)
                 Disarm();
@@ -672,7 +744,7 @@ namespace ARPartyHorror.Haunt
 
         private void OnLink(HauntLinkState state)
         {
-            if (state != HauntLinkState.Joined) ResetPresenter();
+            if (state != HauntLinkState.Joined || joinGeneration != client.JoinGeneration) ResetPresenter();
         }
 
         private void OnPause(bool paused, string reason)
@@ -714,6 +786,7 @@ namespace ARPartyHorror.Haunt
             ReleaseHold();
             hold.Reset();
             beginCommandId = null;
+            joinGeneration = -1;
             CurrentView = new SageArView();
             feedback = null;
             strikeAt = dodgeAt = fragmentAt = 0;
@@ -750,7 +823,7 @@ namespace ARPartyHorror.Haunt
         private bool Send(SageCommand command, Action<string> captureCommandId = null)
         {
             JObject wire = command.ToWire();
-            if (wire == null || client == null || !client.IsCurrentSession(client.View)) return false;
+            if (wire == null || !CurrentSeat) return false;
             string type = (string)wire["type"];
             wire.Remove("type");
             return client.TrySend(type, out _, frame =>
@@ -792,7 +865,7 @@ namespace ARPartyHorror.Haunt
         private void Update()
         {
             StepHold();
-            bool show = CurrentView.IsSage && uiAllowed && client != null && client.IsCurrentSession(client.View);
+            bool show = CurrentView.IsSage && uiAllowed && CurrentSeat;
             canvas.enabled = show;
             if (!show) return;
             var view = CurrentView;
@@ -834,6 +907,8 @@ namespace ARPartyHorror.Haunt
             SetButton(dodgeButton, view.incomingMs >= 0 && SageArLogic.Idle(view, gated || busy)
                 ? (view.canSidestep ? "Sidestep now" : "Wait to sidestep") : null,
                 view.canSidestep && Time.unscaledTime >= dodgeAt);
+            RefreshItem(pickupButton, true);
+            RefreshItem(dropButton, false);
         }
 
         private static string ObjectiveLabel(SageAction action)

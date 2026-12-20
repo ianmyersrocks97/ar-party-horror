@@ -235,6 +235,106 @@ namespace ARPartyHorror.Tests
             Assert.IsFalse(SageArLogic.CanAct(view, false));
         }
 
+        [Test]
+        public void ItemsReadOnlyCurrentSeatAndNeverConsumeBlessOrReplaceAnObjective()
+        {
+            var snap = Snapshot("R3", "spine");
+            snap["players"] = JArray.Parse("[{'id':'p2','inventory':['other'],'nearbyItems':['foreign']}]");
+            snap["haunt"]["nearbyItems"] = new JArray("public");
+            snap["director"] = JObject.Parse("{'inventory':['secret']}");
+            snap["you"]["bless"]["itemId"] = "bless-p1";
+            var missing = SageArLogic.Parse(snap, "p1", true);
+            Assert.IsNull(SageArLogic.Item(missing, false, true).ToWire());
+            Assert.IsNull(SageArLogic.Item(missing, false, false).ToWire());
+
+            snap["you"]["inventory"] = JArray.Parse("[null,{},'','off-08','off-08']");
+            snap["you"]["nearbyItems"] = JArray.Parse("[false,{},'  ','off-08','off-09']");
+            Assert.IsFalse(SageArLogic.Parse(snap, "p2", true).IsSage);
+            Assert.IsFalse(SageArLogic.Parse(snap, "p1", false).IsSage);
+            var view = SageArLogic.Parse(snap, "p1", true);
+            AssertWire(SageArLogic.Item(view, false, true), "{'type':'pickupItem','itemId':'off-09'}");
+            AssertWire(SageArLogic.Item(view, false, false), "{'type':'dropItem','itemId':'off-08'}");
+            StringAssert.DoesNotContain("off-", SageArLogic.Status(view));
+
+            snap["you"]["inventory"] = new JArray("off-01", "off-08");
+            view = SageArLogic.Parse(snap, "p1", true);
+            Assert.IsNull(SageArLogic.Item(view, false, true).ToWire());
+            AssertWire(SageArLogic.Item(view, false, false), "{'type':'dropItem','itemId':'off-01'}");
+            AssertWire(SageArLogic.Objective(view, false), "{'type':'beginWard'}");
+            snap["players"][0]["nodeId"] = "spine";
+            snap["players"][0]["stone"] = true;
+            snap["players"][0]["connected"] = true;
+            AssertWire(SageArLogic.Objective(SageArLogic.Parse(snap), false), "{'type':'blessStone','targetId':'p2'}");
+        }
+
+        [TestCase("PREP"), TestCase("R1"), TestCase("BREATHER_1"), TestCase("R2"), TestCase("BREATHER_2"), TestCase("R3")]
+        public void OfferingTapsFitBesideRequiredControlsAndClearTheShop(string phase)
+        {
+            var snap = Snapshot(phase, "hall");
+            snap["you"]["inventory"] = new JArray("off-01");
+            snap["you"]["nearbyItems"] = new JArray("off-02");
+            var view = SageArLogic.Parse(snap);
+            AssertWire(SageArLogic.Item(view, false, true), "{'type':'pickupItem','itemId':'off-02'}");
+            AssertWire(SageArLogic.Item(view, false, false), "{'type':'dropItem','itemId':'off-01'}");
+            var take = SageArLogic.ItemBand(view.Play, true);
+            var drop = SageArLogic.ItemBand(view.Play, false);
+            Assert.IsFalse(take.Intersects(drop));
+            foreach (var slot in new[] { take, drop })
+            {
+                Assert.GreaterOrEqual(slot.xMax - slot.xMin, 0.22f);
+                Assert.GreaterOrEqual(slot.yMax - slot.yMin, 0.039f);
+                foreach (var other in HauntArHudBands.OccupiedByOthers(0f, 0.94f, phase.StartsWith("BREATHER")))
+                    Assert.IsFalse(slot.Intersects(other));
+                if (!view.Play) continue;
+                Assert.IsFalse(slot.Intersects(new HudBand(0.03f, 0.40f, 0.49f, 0.63f)));
+                Assert.IsFalse(slot.Intersects(new HudBand(0.51f, 0.485f, 0.97f, 0.63f)));
+            }
+        }
+
+        [Test]
+        public void ItemsStopOnInterruptedOrBusySeatAndNeverSurviveAClosedPhase()
+        {
+            var snap = Snapshot("R3", "spine");
+            snap["you"]["inventory"] = new JArray("off-08");
+            snap["you"]["nearbyItems"] = new JArray("off-09");
+            void Blocked(bool gated = false)
+            {
+                var view = SageArLogic.Parse(snap);
+                Assert.IsNull(SageArLogic.Item(view, gated, true).ToWire());
+                Assert.IsNull(SageArLogic.Item(view, gated, false).ToWire());
+            }
+            Blocked(true);
+            SelfHold(snap, "w1", "sage-ward", "spine", 0);
+            Blocked();
+            snap["you"]["hold"] = null;
+            snap["haunt"]["revives"] = JArray.Parse("[{'reviverId':'p1','targetId':'p2'}]");
+            Blocked();
+            snap["haunt"]["revives"] = new JArray();
+            foreach (string key in new[] { "stone", "downed" })
+            {
+                snap["you"][key] = true;
+                Blocked();
+                snap["you"][key] = false;
+            }
+            snap["you"]["trackingState"] = "lost";
+            Blocked();
+            snap["you"]["trackingState"] = "tracking";
+            snap["you"]["connected"] = false;
+            Blocked();
+            snap["you"]["connected"] = true;
+            snap["haunt"]["hostPaused"] = true;
+            Blocked();
+            snap["haunt"]["hostPaused"] = false;
+            snap["stop"] = new JObject { ["stopped"] = true };
+            Blocked();
+            snap["stop"] = null;
+            foreach (string phase in new[] { "LOBBY", "STOPPED", "FAILED", "COMPLETE", "unknown" })
+            {
+                snap["haunt"]["phase"] = phase;
+                Blocked();
+            }
+        }
+
         private static JObject Snapshot(string phase, string node)
         {
             var snap = JObject.Parse(@"{

@@ -1,0 +1,947 @@
+﻿using System;
+using System.Collections.Generic;
+using ARPartyHorror.Rendering;
+using ARPartyHorror.Spatial;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace ARPartyHorror.Haunt
+{
+    public sealed class FloodArView
+    {
+        public string phase, playerId, nodeId, highRoom, sealNode, watchman, outcome;
+        public bool isFlood, stopped, hostPaused, connected, tracking, downed, soloHard, sealOpen, reviving;
+        public int hp, sealHp, sealMaxHp, risesResolved, risesTotal, inside, living, required;
+        public int wave, waves, enemiesAlive, generation;
+        public int? remainingMs;
+        public string repairHolder;
+        public int repairRemainingMs, repairDurationMs;
+        public string holdId, holdKind, holdNode;
+        public int? holdRemainingMs;
+        public FloodRiseWarning warning;
+        public string strikeTarget, reviveTarget;
+        public int? incomingMs;
+        internal readonly SortedSet<string> inventory = new SortedSet<string>(StringComparer.Ordinal);
+        internal readonly SortedSet<string> nearbyItems = new SortedSet<string>(StringComparer.Ordinal);
+        internal readonly Dictionary<string, JObject> nodes = new Dictionary<string, JObject>(StringComparer.Ordinal);
+        internal readonly HashSet<string> flooded = new HashSet<string>(StringComparer.Ordinal);
+    }
+
+    public sealed class FloodRiseWarning
+    {
+        public int sequence, remainingMs;
+        public string target, phase;
+        public bool shared, haptic;
+    }
+
+    public enum FloodHoldAction { None, Cancel, Acknowledge, Finish }
+
+    public static class FloodArLogic
+    {
+        public const string ScenarioId = "H8-03.high-water";
+        public const string SealKind = "flood-seal";
+        public const float AckIntervalSeconds = 0.45f;
+        public const int SidestepWindowMs = 500;
+
+        public static FloodArView Parse(JObject snapshot, string playerId, bool currentSession)
+        {
+            var view = new FloodArView();
+            if (!currentSession || string.IsNullOrEmpty(playerId) || snapshot == null) return view;
+            var haunt = snapshot["haunt"] as JObject;
+            var you = snapshot["you"] as JObject;
+            if (!Equal(Text(haunt, "scenarioId") ?? Text(snapshot, "scenarioId"), ScenarioId) ||
+                !Equal(Text(you, "id"), playerId)) return view;
+
+            view.isFlood = true;
+            view.playerId = playerId;
+            view.nodeId = Text(you, "nodeId");
+            view.connected = Flag(you, "connected");
+            view.tracking = Equal(Text(you, "trackingState"), "tracking");
+            view.downed = Flag(you, "downed");
+            view.hp = Number(you, "hp") ?? 0;
+            view.phase = Text(haunt, "phase");
+            view.stopped = Flag(snapshot["stop"] as JObject, "stopped") || view.phase == "STOPPED";
+            view.generation = Number(snapshot, "stopGeneration") ?? 0;
+            view.hostPaused = Flag(haunt, "hostPaused");
+            view.soloHard = Flag(haunt, "soloHard");
+            view.outcome = Text(haunt, "outcome");
+            var flood = haunt?["flood"] as JObject;
+            view.highRoom = Text(flood, "highRoom");
+            view.sealNode = Text(flood, "sealNode");
+            view.watchman = Text(flood, "watchman");
+            view.sealOpen = Flag(flood, "sealOpen");
+            view.sealHp = Number(flood, "sealHp") ?? 0;
+            view.sealMaxHp = Number(flood, "sealMaxHp") ?? 0;
+            view.risesResolved = Number(flood, "risesResolved") ?? 0;
+            view.risesTotal = Number(flood, "risesTotal") ?? 0;
+            var arrivals = flood?["arrivals"] as JObject;
+            view.inside = Number(arrivals, "inside") ?? 0;
+            view.living = Number(arrivals, "living") ?? 0;
+            view.required = Number(arrivals, "required") ?? 0;
+            var repair = flood?["repair"] as JObject;
+            view.repairHolder = Text(repair, "holderId");
+            view.repairRemainingMs = Number(repair, "remainingMs") ?? 0;
+            view.repairDurationMs = Number(repair, "durationMs") ?? 0;
+            var wave = haunt?["wave"] as JObject;
+            view.wave = Number(wave, "index") ?? 0;
+            view.waves = Number(wave, "total") ?? 0;
+            view.remainingMs = Number(flood, "deadlineRemainingMs") ?? Number(haunt, "roundRemainingMs") ??
+                Number(haunt?["breather"] as JObject, "remainingMs");
+            var hold = you["hold"] as JObject;
+            view.holdId = Text(hold, "id");
+            view.holdKind = Text(hold, "kind");
+            view.holdNode = Text(hold, "nodeId");
+            view.holdRemainingMs = Number(hold, "remainingMs");
+            view.warning = ParseWarning(you, view.phase);
+            // Only the authenticated self projection owns item IDs. Sandbags do not gate the seal.
+            if (you["inventory"] is JArray inventory)
+            {
+                foreach (var id in Strings(inventory))
+                    if (!string.IsNullOrWhiteSpace(id) && id == id.Trim()) view.inventory.Add(id);
+                foreach (var id in Strings(you["nearbyItems"]))
+                    if (!string.IsNullOrWhiteSpace(id) && id == id.Trim() && !view.inventory.Contains(id)) view.nearbyItems.Add(id);
+            }
+
+            foreach (JObject node in Objects(snapshot["nodes"]))
+            {
+                string id = Text(node, "id");
+                if (!string.IsNullOrEmpty(id) && !Flag(node, "forbidden")) view.nodes[id] = node;
+            }
+            foreach (JObject node in Objects(flood?["floodedNodes"]))
+            {
+                string id = Text(node, "nodeId");
+                if (!string.IsNullOrEmpty(id)) view.flooded.Add(id);
+            }
+            var legalTargets = new HashSet<string>(Strings(haunt?["strikeTargets"]), StringComparer.Ordinal);
+            bool strikeHere = false;
+            foreach (JObject enemy in Objects(haunt?["enemies"]))
+            {
+                if (!Flag(enemy, "alive")) continue;
+                view.enemiesAlive++;
+                string id = Text(enemy, "id");
+                if (!legalTargets.Contains(id)) continue;
+                bool here = Equal(Text(enemy, "nodeId"), view.nodeId);
+                if (view.strikeTarget == null || (here && !strikeHere) ||
+                    (here == strikeHere && string.CompareOrdinal(id, view.strikeTarget) < 0))
+                {
+                    view.strikeTarget = id;
+                    strikeHere = here;
+                }
+            }
+            foreach (JObject attack in Objects(haunt?["attacks"]))
+            {
+                int? hit = Number(attack, "hitInMs");
+                if (!Equal(Text(attack, "targetId"), playerId) || !Equal(Text(attack, "nodeId"), view.nodeId) ||
+                    !hit.HasValue || hit.Value <= 0) continue;
+                if (!view.incomingMs.HasValue || hit.Value < view.incomingMs.Value) view.incomingMs = hit;
+            }
+            var reviveTargets = new HashSet<string>(StringComparer.Ordinal);
+            foreach (JObject revive in Objects(haunt?["revives"]))
+            {
+                view.reviving |= Equal(Text(revive, "reviverId"), playerId);
+                reviveTargets.Add(Text(revive, "targetId"));
+            }
+            foreach (JObject player in Objects(snapshot["players"]))
+            {
+                string id = Text(player, "id");
+                string node = Text(player, "nodeId");
+                if (string.IsNullOrEmpty(id) || Equal(id, playerId) || !Flag(player, "connected") ||
+                    !Flag(player, "downed") || reviveTargets.Contains(id) || !IsSameOrAdjacent(view, node)) continue;
+                if (view.reviveTarget == null || string.CompareOrdinal(id, view.reviveTarget) < 0) view.reviveTarget = id;
+            }
+            return view;
+        }
+
+        private static FloodRiseWarning ParseWarning(JObject you, string phase)
+        {
+            var warning = you["warning"] as JObject;
+            var rise = warning?["rise"] as JObject;
+            string target = Text(rise, "target");
+            string risePhase = Text(rise, "phase");
+            int seq = Number(warning, "seq") ?? 0;
+            int remaining = Number(rise, "remainingMs") ?? 0;
+            if (seq <= 0 || remaining <= 0 || remaining > 5000 || string.IsNullOrEmpty(target) ||
+                (risePhase != "R2" && risePhase != "R3") || (phase != "STOPPED" && phase != risePhase)) return null;
+            return new FloodRiseWarning { sequence = seq, remainingMs = remaining, target = target, phase = risePhase,
+                shared = Flag(rise, "shared"), haptic = Flag(rise, "haptic") };
+        }
+
+        public static bool CanAct(FloodArView view, bool gated)
+        {
+            return view != null && view.isFlood && !gated && !view.stopped && !view.hostPaused &&
+                view.connected && view.tracking && !view.downed;
+        }
+
+        public static bool IsPlay(FloodArView view) => view.phase == "R1" || view.phase == "R2" || view.phase == "R3";
+        public static bool IsBusy(FloodArView view) => view.reviving || !string.IsNullOrEmpty(view.holdId);
+
+        internal static string ItemId(FloodArView view, bool gated, bool pickup)
+        {
+            if (!CanAct(view, gated) || IsBusy(view) || string.IsNullOrWhiteSpace(view.nodeId) ||
+                !(IsPlay(view) || view.phase == "PREP" || view.phase == "BREATHER_1" || view.phase == "BREATHER_2"))
+                return null;
+            if (pickup && view.inventory.Count >= 2) return null;
+            return (pickup ? view.nearbyItems : view.inventory).Min;
+        }
+
+        public static bool TryItemWire(FloodArView view, bool gated, bool pickup, out string type, out Action<JObject> payload)
+        {
+            type = null;
+            payload = null;
+            string id = ItemId(view, gated, pickup);
+            if (id == null) return false;
+            type = pickup ? "pickupItem" : "dropItem";
+            payload = frame => frame["itemId"] = id;
+            return true;
+        }
+
+        public static HudBand ItemBand(bool playing, bool pickup)
+        {
+            // Keep the action and warning strips intact. During prep and breathers the action row is free.
+            var band = playing ? new HudBand(0.51f, 0.442f, 0.97f, 0.482f) : HauntArHudBands.ActionBand;
+            float mid = (band.xMin + band.xMax) * 0.5f;
+            if (pickup) band.xMax = mid - 0.005f;
+            else band.xMin = mid + 0.005f;
+            return band;
+        }
+
+        public static bool CanStrike(FloodArView view, bool gated) => CanAct(view, gated) && !IsBusy(view) &&
+            (view.phase == "R1" || view.phase == "R2") && !string.IsNullOrEmpty(view.strikeTarget);
+        public static bool CanSidestep(FloodArView view, bool gated, int elapsedMs = 0)
+        {
+            if (!CanAct(view, gated) || IsBusy(view) || !IsPlay(view)) return false;
+            int remaining = IncomingRemainingMs(view, elapsedMs);
+            return remaining > 0 && remaining <= SidestepWindowMs;
+        }
+
+        private static int IncomingRemainingMs(FloodArView view, int elapsedMs) =>
+            (view.incomingMs ?? 0) - Mathf.Max(0, elapsedMs);
+        public static bool AtSeal(FloodArView view) => !string.IsNullOrEmpty(view.sealNode) && Equal(view.nodeId, view.sealNode);
+        public static bool CanBeginSeal(FloodArView view, bool gated) => CanAct(view, gated) && !IsBusy(view) &&
+            view.phase == "R3" && view.sealOpen && AtSeal(view) && view.sealHp < view.sealMaxHp &&
+            string.IsNullOrEmpty(view.repairHolder);
+
+        public static bool CanContinueSeal(FloodArView view, bool gated, string channelId)
+        {
+            return CanAct(view, gated) && view.phase == "R3" && view.sealOpen && AtSeal(view) &&
+                !string.IsNullOrEmpty(channelId) && Equal(view.holdId, channelId) &&
+                Equal(view.holdKind, SealKind) && Equal(view.holdNode, view.sealNode);
+        }
+
+        public static FloodHoldAction ResolveHoldAction(FloodArView view, bool gated, string channelId,
+            bool finishSent, float now, float nextAckAt)
+        {
+            if (string.IsNullOrEmpty(channelId) || finishSent) return FloodHoldAction.None;
+            if (!CanContinueSeal(view, gated, channelId)) return FloodHoldAction.Cancel;
+            if (view.holdRemainingMs == 0) return FloodHoldAction.Finish;
+            return now >= nextAckAt ? FloodHoldAction.Acknowledge : FloodHoldAction.None;
+        }
+
+        public static bool SealInterrupted(FloodArView previous, FloodArView current)
+        {
+            return previous != null && current != null && previous.isFlood && current.isFlood &&
+                Equal(previous.playerId, current.playerId) && previous.generation == current.generation &&
+                current.phase == "R3" && Equal(previous.holdKind, SealKind) &&
+                !string.IsNullOrEmpty(previous.holdId) && !Equal(previous.holdId, current.holdId) &&
+                current.sealHp < current.sealMaxHp;
+        }
+
+        public static bool ShouldVibrate(FloodRiseWarning warning, int lastSequence)
+        {
+            return warning != null && warning.remainingMs > 0 && warning.sequence > lastSequence && warning.haptic;
+        }
+
+        public static string FormatWarning(FloodArView view, int elapsedMs = 0)
+        {
+            FloodRiseWarning warning = view?.warning;
+            if (warning == null) return "";
+            bool paused = view.stopped || view.hostPaused;
+            int remaining = warning.remainingMs - (paused ? 0 : Mathf.Max(0, elapsedMs));
+            if (remaining <= 0) return "";
+            string audience = warning.shared ? "Rise warning" : "Watchman warning";
+            string timing = paused ? " (paused)" : "";
+            string water = warning.phase == "R2" ? "Water rises in " : "Surge in ";
+            return audience + " · " + water + Label(view, warning.target) + " in " +
+                Seconds(remaining) + timing + "\nLeave that room. Call it out if you can.";
+        }
+
+        public static string FormatStatusBanner(FloodArView view, int elapsedMs = 0)
+        {
+            if (view == null || !view.isFlood) return "";
+            switch (view.phase)
+            {
+                case "COMPLETE": return "Escaped · Everyone reached the sealed high room";
+                case "FAILED":
+                    switch (view.outcome)
+                    {
+                        case "FLOOD_TIME_UP": return "Time ran out before the party reached the sealed high room";
+                        case "PARTY_WIPED": return "The party went down";
+                        case "INSUFFICIENT_ROSTER": return "Too few players remained to escape";
+                        default: return "The flood ended before the party escaped";
+                    }
+                case "STOPPED": return "All-stop · Waiting for the host to resume";
+            }
+            if (view.hostPaused) return "Host paused · Waiting to resume";
+            if (view.downed) return "Downed · A teammate can revive you";
+            if (view.reviving) return "Reviving · Stay within one room of your teammate";
+            if (IncomingRemainingMs(view, elapsedMs) > 0)
+                return IncomingRemainingMs(view, elapsedMs) <= SidestepWindowMs ? "Swarm attacking here · Sidestep now" :
+                    "Swarm attacking here · Wait for the sidestep cue or move away";
+            string clock = view.remainingMs.HasValue ? " · " + Seconds(view.remainingMs.Value) + " left" : "";
+            string water = view.flooded.Contains(view.nodeId ?? "") ? "Flooded room · Move to dry ground. " : "";
+            switch (view.phase)
+            {
+                case "LOBBY":
+                case "PREP":
+                    return (view.soloHard ? "Solo: hard · " : "") + "The Flood · Survive the swarm, then reach high ground";
+                case "R1":
+                    return "Round 1 · " + view.enemiesAlive + " swarm left" + clock;
+                case "R2":
+                    string role = Equal(view.watchman, view.playerId) ? "Watchman · " : "";
+                    string objective = view.wave == view.waves && view.enemiesAlive == 0 ?
+                        "Stay on dry ground until the rehearsal rise passes" :
+                        "Wave " + view.wave + "/" + view.waves + " · " + view.enemiesAlive + " swarm left";
+                    return water + role + objective + clock;
+                case "BREATHER_1": return "Breather · Next round: two waves and a rehearsal rise" + clock;
+                case "BREATHER_2": return "Breather · Next round: reach and seal " + Label(view, view.highRoom) + clock;
+                case "R3":
+                    string details = " · " + view.inside + "/" + view.living + " inside · " +
+                        view.risesResolved + "/" + view.risesTotal + " rises" + clock;
+                    if (!AtSeal(view))
+                    {
+                        string next = NextRoom(view);
+                        return water + "Escape to " + Label(view, view.highRoom) +
+                            (next == null ? "" : " via " + Label(view, next)) + details;
+                    }
+                    if (!view.sealOpen) return "High room · Seal opens after the first rise" + details;
+                    if (!string.IsNullOrEmpty(view.repairHolder))
+                        return "Sealing · " + Seconds(view.repairRemainingMs) + " to finish" + details;
+                    if (view.sealHp == 0)
+                        return "Seal open · Hold to restore it" + details;
+                    string seal = "Seal " + view.sealHp + "/" + view.sealMaxHp;
+                    if (view.living < view.required) return seal + " · Revive to reach " + view.required + " living" + details;
+                    return seal + (view.inside < view.living ? " · Wait for everyone inside" :
+                        " · Everyone must be connected and tracking") + details;
+                default: return "";
+            }
+        }
+
+        public static string NextRoom(FloodArView view)
+        {
+            if (view.nodeId == null || view.highRoom == null || Equal(view.nodeId, view.highRoom)) return null;
+            return FindNextRoom(view, true) ?? FindNextRoom(view, false);
+        }
+
+        private static string FindNextRoom(FloodArView view, bool stayDry)
+        {
+            var firstHops = new Dictionary<string, string>(StringComparer.Ordinal) { [view.nodeId] = null };
+            var queue = new Queue<string>();
+            queue.Enqueue(view.nodeId);
+            while (queue.Count > 0)
+            {
+                string node = queue.Dequeue();
+                if (!view.nodes.TryGetValue(node, out JObject entry)) continue;
+                foreach (string next in Strings(entry["connections"]))
+                {
+                    if (!view.nodes.ContainsKey(next) || firstHops.ContainsKey(next) ||
+                        (stayDry && view.flooded.Contains(next))) continue;
+                    string first = firstHops[node] ?? next;
+                    if (Equal(next, view.highRoom)) return first;
+                    firstHops.Add(next, first);
+                    queue.Enqueue(next);
+                }
+            }
+            return null;
+        }
+
+        private static bool IsSameOrAdjacent(FloodArView view, string node)
+        {
+            if (string.IsNullOrEmpty(view.nodeId) || string.IsNullOrEmpty(node)) return false;
+            if (Equal(view.nodeId, node)) return true;
+            if (!view.nodes.TryGetValue(view.nodeId, out JObject entry)) return false;
+            foreach (string next in Strings(entry["connections"]))
+                if (Equal(next, node)) return true;
+            return false;
+        }
+
+        public static string FormatError(string code)
+        {
+            switch (code)
+            {
+                case "SEAL_NOT_OPEN": return "Wait for the first rise before sealing";
+                case "NOT_AT_SEAL": return "Enter the high room to work on the seal";
+                case "SEAL_FULL": return "The seal is already whole";
+                case "SEAL_BUSY": return "A teammate is working on the seal";
+                case "HOLD_TOO_SHORT": return "Keep holding until the seal completes";
+                case "NO_ACTIVE_HOLD":
+                case "STALE_CHANNEL":
+                case "HOLD_INTERRUPTED": return "Seal interrupted · Release and try again";
+                case "TOO_EARLY": return "Sidestep when the attack cue says now";
+                case "OUT_OF_RANGE": return "Move within one room to strike";
+                case "COOLDOWN": return "Wait briefly before striking again";
+                case "ALREADY_CHANNELLING": return "Finish or cancel your current action";
+                default: return "";
+            }
+        }
+
+        private static string Seconds(int ms) => ((int)Math.Ceiling(ms / 1000.0)) + "s";
+        private static string Label(FloodArView view, string id) =>
+            id != null && view.nodes.TryGetValue(id, out JObject node) ? Text(node, "label") ?? id : id ?? "the high room";
+        internal static bool Equal(string left, string right) => string.Equals(left, right, StringComparison.Ordinal);
+        private static string Text(JObject obj, string key) => obj?[key]?.Type == JTokenType.String ? (string)obj[key] : null;
+        private static bool Flag(JObject obj, string key) => obj?[key]?.Type == JTokenType.Boolean && (bool)obj[key];
+        private static int? Number(JObject obj, string key)
+        {
+            return obj?[key]?.Type == JTokenType.Integer && int.TryParse(obj[key].ToString(), out int number) ? number : (int?)null;
+        }
+        private static IEnumerable<JObject> Objects(JToken token)
+        {
+            if (token is JArray array)
+                foreach (JToken child in array)
+                    if (child is JObject entry) yield return entry;
+        }
+        private static IEnumerable<string> Strings(JToken token)
+        {
+            if (token is JArray array)
+                foreach (JToken child in array)
+                    if (child.Type == JTokenType.String) yield return (string)child;
+        }
+    }
+
+    public sealed class FloodArPresenter : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler,
+        ISubmitHandler, ICancelHandler
+    {
+        [SerializeField] private bool handsFreeMode = true;
+        [SerializeField] private int sortingOrder = 34;
+        [SerializeField] private MinotaurClient client;
+        [SerializeField] private RoomLocationTracker tracker;
+        [SerializeField] private RoomLocationPoseSource poseSource;
+        [SerializeField] private SpatialArHandsFreeController handsFreeController;
+
+        private FloodArView view = new FloodArView();
+        private Canvas canvas;
+        private Text status, warningText, actionText;
+        private Image statusBackground, warningBackground, actionBackground;
+        private Image pickupButton, dropButton;
+        private RectTransform progress;
+        private TextMesh sealMarker;
+        private GazeDwellTracker gazeTracker;
+        private bool wired, uiAllowed = true;
+        private bool beginPending, gazeHold, touchHeld, finishSent;
+        private int? pointerId;
+        private int joinGeneration = -1, lastWarningSequence;
+        private string warningSeat, channelId, cancelledId;
+        private float beginAt, nextAckAt, gazeLost, feedbackUntil, snapshotAt, nextGestureAt;
+        private string feedback;
+        private const float GazeDwellSeconds = 0.65f;
+        private const float GazeGraceSeconds = 0.25f;
+
+        public bool HandsFreeMode { get => handsFreeMode; set => handsFreeMode = value; }
+        public bool IsShowing => canvas != null && canvas.enabled;
+        public bool IsHolding => beginPending || !string.IsNullOrEmpty(channelId);
+        public int ActiveEnemyCount => Active ? view.enemiesAlive : 0;
+        public FloodArView CurrentView => Active ? view : null;
+        public bool IsPrivateStripVisible => IsShowing && warningBackground.gameObject.activeSelf;
+
+        private bool Active => client != null && client.IsCurrentSession(client.View) && view.isFlood &&
+            joinGeneration == client.JoinGeneration && FloodArLogic.Equal(view.playerId, client.PlayerId);
+        private bool Gated => !Active || client.ActionsPaused || !uiAllowed || !Application.isFocused;
+        private bool ItemsGated => Gated || IsHolding || view.generation != client.StopGeneration;
+        private int SnapshotAgeMs => Mathf.FloorToInt((Time.unscaledTime - snapshotAt) * 1000f);
+
+        public void Bind(MinotaurClient c, RoomLocationTracker t, SpatialArHandsFreeController handsFree)
+        {
+            Bind(c, t, poseSource, handsFree);
+        }
+
+        public void Bind(MinotaurClient c, RoomLocationTracker t, RoomLocationPoseSource p = null,
+            SpatialArHandsFreeController handsFree = null)
+        {
+            EndInput(true);
+            Unwire();
+            ClearView();
+            if (client != c)
+            {
+                warningSeat = null;
+                lastWarningSequence = 0;
+            }
+            client = c;
+            tracker = t;
+            poseSource = p != null ? p : FindObjectOfType<RoomLocationPoseSource>();
+            handsFreeController = handsFree != null ? handsFree : FindObjectOfType<SpatialArHandsFreeController>();
+            if (isActiveAndEnabled) Connect();
+        }
+
+        public void SetUiVisible(bool visible)
+        {
+            uiAllowed = visible;
+            if (!visible)
+            {
+                EndInput(true);
+                HideHud();
+            }
+        }
+
+        private void Awake() => BuildHud();
+
+        private void OnEnable()
+        {
+            if (client == null) client = FindObjectOfType<MinotaurClient>();
+            if (tracker == null) tracker = FindObjectOfType<RoomLocationTracker>();
+            if (poseSource == null) poseSource = FindObjectOfType<RoomLocationPoseSource>();
+            if (handsFreeController == null) handsFreeController = FindObjectOfType<SpatialArHandsFreeController>();
+            Connect();
+        }
+
+        private void OnDisable()
+        {
+            EndInput(true);
+            Unwire();
+            ClearView();
+        }
+
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused) EndInput(true);
+        }
+
+        private void Connect()
+        {
+            if (wired || client == null) return;
+            client.SnapshotReceived += OnSnapshot;
+            client.LinkStateChanged += OnLinkChanged;
+            client.ActionsPausedChanged += OnPausedChanged;
+            client.ServerError += OnServerError;
+            if (handsFreeController != null)
+            {
+                handsFreeController.OnPhoneSlash += OnSlash;
+                handsFreeController.OnPhonePoke += OnPoke;
+                handsFreeController.OnPhysicalSidestep += OnPhysicalSidestep;
+                handsFreeController.OnVolumeUpBatterySwap += OnVolumeUp;
+            }
+            wired = true;
+            if (client.IsCurrentSession(client.View)) OnSnapshot(client.View);
+        }
+
+        private void Unwire()
+        {
+            if (!wired) return;
+            if (client != null)
+            {
+                client.SnapshotReceived -= OnSnapshot;
+                client.LinkStateChanged -= OnLinkChanged;
+                client.ActionsPausedChanged -= OnPausedChanged;
+                client.ServerError -= OnServerError;
+            }
+            if (handsFreeController != null)
+            {
+                handsFreeController.OnPhoneSlash -= OnSlash;
+                handsFreeController.OnPhonePoke -= OnPoke;
+                handsFreeController.OnPhysicalSidestep -= OnPhysicalSidestep;
+                handsFreeController.OnVolumeUpBatterySwap -= OnVolumeUp;
+            }
+            wired = false;
+        }
+
+        private void ClearView()
+        {
+            view = new FloodArView();
+            joinGeneration = -1;
+            beginPending = false;
+            cancelledId = null;
+            EndInput(false);
+            feedback = null;
+            HideHud();
+        }
+
+        private void HideHud()
+        {
+            if (canvas != null) canvas.enabled = false;
+            if (warningText != null) warningText.text = "";
+            if (warningBackground != null) warningBackground.gameObject.SetActive(false);
+            if (sealMarker != null) sealMarker.gameObject.SetActive(false);
+        }
+
+        private void OnLinkChanged(HauntLinkState state)
+        {
+            if (state != HauntLinkState.Joined || joinGeneration != client.JoinGeneration) ClearView();
+        }
+
+        private void OnPausedChanged(bool paused, string reason)
+        {
+            if (paused) EndInput(true);
+        }
+
+        private void OnSnapshot(MinotaurView incoming)
+        {
+            bool current = client.IsCurrentSession(incoming);
+            var next = FloodArLogic.Parse(incoming?.raw, client.PlayerId, current);
+            if (!next.isFlood)
+            {
+                ClearView();
+                return;
+            }
+            if (!FloodArLogic.Equal(warningSeat, next.playerId) || next.phase == "LOBBY")
+            {
+                warningSeat = next.playerId;
+                lastWarningSequence = 0;
+            }
+            if (joinGeneration != incoming.joinGeneration || view.generation != next.generation)
+            {
+                EndInput(false);
+                beginPending = false;
+                cancelledId = null;
+                feedback = null;
+            }
+            if (joinGeneration == incoming.joinGeneration && FloodArLogic.SealInterrupted(view, next) &&
+                channelId != null && channelId != cancelledId)
+            {
+                ShowFeedback(next.hp < view.hp ? "Water damage broke your hold · Start again" :
+                    "Seal hold interrupted · Start again");
+            }
+            view = next;
+            joinGeneration = incoming.joinGeneration;
+            snapshotAt = Time.unscaledTime;
+            if (channelId != null && !FloodArLogic.Equal(view.holdId, channelId)) EndInput(false);
+            if (beginPending && view.holdKind == FloodArLogic.SealKind && !string.IsNullOrEmpty(view.holdId) &&
+                view.holdId != cancelledId)
+            {
+                beginPending = false;
+                channelId = view.holdId;
+                nextAckAt = snapshotAt;
+                if (!touchHeld && !gazeHold) EndInput(true);
+            }
+            if (warningText != null && view.warning == null)
+            {
+                warningText.text = "";
+                warningBackground.gameObject.SetActive(false);
+            }
+        }
+
+        private void Update()
+        {
+            if (!Active || !uiAllowed)
+            {
+                HideHud();
+                return;
+            }
+            float now = Time.unscaledTime;
+            if (beginPending && now - beginAt >= 3f)
+            {
+                beginPending = false;
+                EndInput(false);
+            }
+
+            bool canGaze = handsFreeMode && (gazeHold || (!IsHolding && FloodArLogic.CanBeginSeal(view, Gated)));
+            bool hasMarker = TryGetSealPosition(out Vector3 roomPoint, out Vector3 worldPoint);
+            UpdateSealMarker(hasMarker, worldPoint);
+            if (canGaze && hasMarker)
+            {
+                SpatialMotionSnapshot motion = handsFreeController.LastMotion;
+                GazeLockState gaze = handsFreeController.Detector.EvaluateGazeDwell(ref gazeTracker,
+                    motion.RoomPosition, motion.RoomRotation * Vector3.forward, roomPoint, Time.unscaledDeltaTime,
+                    motion.IsStill, SpatialMotionDetector.DefaultGazeMaxDistanceMeters,
+                    SpatialMotionDetector.DefaultGazeMaxAngleDeg, GazeDwellSeconds, requireStillness: !gazeHold);
+                if (!gazeHold && gaze.locked) BeginHold(true);
+                if (gazeHold)
+                {
+                    gazeLost = gaze.inRange && gaze.inCone ? 0f : gazeLost + Time.unscaledDeltaTime;
+                    if (gazeLost >= GazeGraceSeconds) EndInput(true);
+                }
+            }
+            else
+            {
+                if (gazeHold) EndInput(true);
+                gazeTracker.Reset();
+            }
+
+            switch (FloodArLogic.ResolveHoldAction(view, Gated, channelId, finishSent, now, nextAckAt))
+            {
+                case FloodHoldAction.Cancel:
+                    EndInput(true);
+                    break;
+                case FloodHoldAction.Finish:
+                    finishSent = client.FinishSeal(channelId);
+                    break;
+                case FloodHoldAction.Acknowledge:
+                    if (client.HoldAck(channelId)) nextAckAt = now + FloodArLogic.AckIntervalSeconds;
+                    break;
+            }
+            RefreshHud(now);
+        }
+
+        private void BeginHold(bool fromGaze)
+        {
+            if (IsHolding || !FloodArLogic.CanBeginSeal(view, Gated) || !client.BeginSeal()) return;
+            beginPending = true;
+            beginAt = Time.unscaledTime;
+            gazeHold = fromGaze;
+            finishSent = false;
+        }
+
+        private void EndInput(bool sendCancel)
+        {
+            touchHeld = false;
+            pointerId = null;
+            gazeHold = false;
+            gazeLost = 0;
+            gazeTracker.Reset();
+            if (sendCancel && !finishSent && channelId != null && Active && !client.Stopped && !client.HostPaused &&
+                FloodArLogic.Equal(channelId, view.holdId))
+            {
+                cancelledId = channelId;
+                client.Cancel(channelId);
+            }
+            channelId = null;
+            finishSent = false;
+        }
+
+        private void OnServerError(string code, string message)
+        {
+            if (!Active) return;
+            if (beginPending && (code == "SEAL_NOT_OPEN" || code == "NOT_AT_SEAL" || code == "SEAL_FULL" ||
+                code == "SEAL_BUSY" || code == "ALREADY_CHANNELLING" || code == "WRONG_PHASE"))
+            {
+                beginPending = false;
+                EndInput(false);
+            }
+            if (channelId != null && code == "HOLD_TOO_SHORT") finishSent = false;
+            if (channelId != null && (code == "NO_ACTIVE_HOLD" || code == "HOLD_INTERRUPTED" || code == "STALE_CHANNEL"))
+                EndInput(false);
+            ShowFeedback(FloodArLogic.FormatError(code));
+        }
+
+        private void ShowFeedback(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            feedback = text;
+            feedbackUntil = Time.unscaledTime + 2.5f;
+        }
+
+        private void OnSlash(float magnitude) { if (handsFreeMode) TryStrike(); }
+        private void OnPoke(float magnitude) { if (handsFreeMode) TrySidestep(); }
+        private void OnVolumeUp() { if (handsFreeMode) TrySidestep(); }
+        private void OnPhysicalSidestep(float magnitude)
+        {
+            if (handsFreeMode && !handsFreeController.IsChargeAimedAtMe) TrySidestep();
+        }
+
+        private void TryStrike()
+        {
+            if (Time.unscaledTime < nextGestureAt || !FloodArLogic.CanStrike(view, Gated)) return;
+            if (client.Strike(view.strikeTarget)) nextGestureAt = Time.unscaledTime + 0.25f;
+        }
+
+        private void TrySidestep()
+        {
+            if (Time.unscaledTime < nextGestureAt || !FloodArLogic.CanSidestep(view, Gated, SnapshotAgeMs)) return;
+            if (client.Sidestep()) nextGestureAt = Time.unscaledTime + 0.25f;
+        }
+
+        // Forwarded by the action hit target. A release during begin is remembered until the matching hold arrives.
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            if (eventData.button != PointerEventData.InputButton.Left || pointerId.HasValue || Gated) return;
+            pointerId = eventData.pointerId;
+            if (FloodArLogic.CanBeginSeal(view, Gated))
+            {
+                touchHeld = true;
+                BeginHold(false);
+            }
+            else if (FloodArLogic.CanSidestep(view, Gated, SnapshotAgeMs)) TrySidestep();
+            else if (FloodArLogic.CanStrike(view, Gated)) TryStrike();
+            else if (CanRevive()) client.Revive(view.reviveTarget);
+        }
+
+        public void OnPointerUp(PointerEventData eventData)
+        {
+            if (pointerId != eventData.pointerId) return;
+            pointerId = null;
+            if (touchHeld) EndInput(true);
+        }
+
+        public void OnPointerExit(PointerEventData eventData) => OnPointerUp(eventData);
+
+        public void OnSubmit(BaseEventData eventData)
+        {
+            if (Gated) return;
+            if (touchHeld) EndInput(true);
+            else if (FloodArLogic.CanBeginSeal(view, Gated))
+            {
+                touchHeld = true;
+                BeginHold(false);
+            }
+            else if (FloodArLogic.CanSidestep(view, Gated, SnapshotAgeMs)) TrySidestep();
+            else if (FloodArLogic.CanStrike(view, Gated)) TryStrike();
+            else if (CanRevive()) client.Revive(view.reviveTarget);
+        }
+
+        public void OnCancel(BaseEventData eventData) => EndInput(true);
+
+        private bool CanRevive() => FloodArLogic.CanAct(view, Gated) && FloodArLogic.IsPlay(view) &&
+            !FloodArLogic.IsBusy(view) && !IsHolding && view.reviveTarget != null;
+
+        private bool TryGetSealPosition(out Vector3 roomPoint, out Vector3 worldPoint)
+        {
+            roomPoint = worldPoint = default(Vector3);
+            if (Gated || handsFreeController == null || tracker == null || !tracker.IsActive || !tracker.HasAlignment ||
+                view.phase != "R3" || !view.sealOpen || !FloodArLogic.AtSeal(view) ||
+                (!IsHolding && view.sealHp >= view.sealMaxHp)) return false;
+            var location = tracker.GameLocation;
+            var package = poseSource != null ? poseSource.ActivePackage : null;
+            if (location == null || !location.IsRoomLocationValid || package?.nodeBindings == null ||
+                !FloodArLogic.Equal(package.frameId, location.RoomFrameId)) return false;
+            foreach (var binding in package.nodeBindings)
+            {
+                if (binding == null || !FloodArLogic.Equal(binding.nodeId, view.sealNode)) continue;
+                roomPoint = binding.GetUnityRoomPosition(package, tracker.LastFrameConvention) + Vector3.up * 0.65f;
+                return location.TryRoomToWorldPosition(roomPoint, out worldPoint);
+            }
+            return false;
+        }
+
+        private void UpdateSealMarker(bool hasPosition, Vector3 position)
+        {
+            Camera camera = tracker != null ? tracker.TrackedCamera : null;
+            bool show = hasPosition && camera != null && handsFreeMode &&
+                (IsHolding || FloodArLogic.CanBeginSeal(view, Gated));
+            sealMarker.gameObject.SetActive(show);
+            if (!show) return;
+            sealMarker.transform.position = position;
+            sealMarker.transform.rotation = camera.transform.rotation;
+            sealMarker.text = view.sealHp > 0 ? "REPAIR SEAL" : "SEAL HIGH ROOM";
+        }
+
+        private void BuildHud()
+        {
+            B4Ui.EnsureEventSystem();
+            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            canvas = B4Ui.MakeCanvas("FloodHudCanvas", sortingOrder, transform);
+            status = MakePanel("FloodStatus", font, false, out statusBackground);
+            warningText = MakePanel("FloodPrivateWarning", font, false, out warningBackground);
+            actionText = MakePanel("FloodAction", font, true, out actionBackground);
+            pickupButton = ItemButton(font, true);
+            dropButton = ItemButton(font, false);
+            var trigger = actionBackground.gameObject.AddComponent<EventTrigger>();
+            AddTrigger(trigger, EventTriggerType.PointerDown, e => OnPointerDown((PointerEventData)e));
+            AddTrigger(trigger, EventTriggerType.PointerUp, e => OnPointerUp((PointerEventData)e));
+            AddTrigger(trigger, EventTriggerType.PointerExit, e => OnPointerExit((PointerEventData)e));
+            AddTrigger(trigger, EventTriggerType.Submit, OnSubmit);
+            AddTrigger(trigger, EventTriggerType.Cancel, OnCancel);
+            var selectable = actionBackground.gameObject.AddComponent<Selectable>();
+            selectable.targetGraphic = actionBackground;
+            var bar = new GameObject("SealProgress", typeof(Image)).GetComponent<Image>();
+            bar.transform.SetParent(actionBackground.transform, false);
+            bar.transform.SetAsFirstSibling();
+            bar.color = new Color(0.25f, 0.62f, 0.8f, 0.65f);
+            bar.raycastTarget = false;
+            progress = bar.rectTransform;
+
+            sealMarker = new GameObject("FloodSealMarker").AddComponent<TextMesh>();
+            sealMarker.transform.SetParent(transform, false);
+            sealMarker.anchor = TextAnchor.MiddleCenter;
+            sealMarker.alignment = TextAlignment.Center;
+            sealMarker.fontSize = 64;
+            sealMarker.characterSize = 0.035f;
+            sealMarker.color = Color.white;
+            HideHud();
+        }
+
+        private Image ItemButton(Font font, bool pickup)
+        {
+            var label = MakePanel(pickup ? "TakeSandbag" : "DropSandbag", font, true, out Image panel);
+            label.text = pickup ? "Take sandbag" : "Drop sandbag";
+            panel.gameObject.AddComponent<Selectable>().targetGraphic = panel;
+            var touch = panel.gameObject.AddComponent<B4HoldButton>();
+            void Tap()
+            {
+                if (FloodArLogic.TryItemWire(view, ItemsGated, pickup, out string type, out var payload))
+                    client.TrySend(type, out _, payload);
+            }
+            // No pending click can cross a reconnect or act on a replacement item after a hold.
+            touch.PointerPressed += _ => Tap();
+            touch.Submitted += Tap;
+            return panel;
+        }
+
+        private void RefreshItem(Image button, bool pickup)
+        {
+            bool show = FloodArLogic.ItemId(view, ItemsGated, pickup) != null;
+            button.gameObject.SetActive(show);
+            if (!show) return;
+            var band = FloodArLogic.ItemBand(FloodArLogic.IsPlay(view), pickup);
+            B4Ui.Anchor(button.rectTransform, band.xMin, band.yMin, band.xMax, band.yMax);
+        }
+
+        private Text MakePanel(string name, Font font, bool interactive, out Image background)
+        {
+            background = new GameObject(name, typeof(Image)).GetComponent<Image>();
+            background.transform.SetParent(canvas.transform, false);
+            background.color = new Color(0.045f, 0.10f, 0.16f, 0.96f);
+            background.raycastTarget = interactive;
+            Text label = B4Ui.MakeText(background.transform, "Label", "", 32, font, TextAnchor.MiddleCenter, Color.white);
+            label.supportRichText = false;
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = 17;
+            label.resizeTextMaxSize = 32;
+            label.verticalOverflow = VerticalWrapMode.Truncate;
+            B4Ui.Anchor(label.rectTransform, 0.02f, 0f, 0.98f, 1f);
+            return label;
+        }
+
+        private static void AddTrigger(EventTrigger trigger, EventTriggerType type, UnityEngine.Events.UnityAction<BaseEventData> action)
+        {
+            var entry = new EventTrigger.Entry { eventID = type };
+            entry.callback.AddListener(action);
+            trigger.triggers.Add(entry);
+        }
+
+        private void RefreshHud(float now)
+        {
+            canvas.enabled = true;
+            bool breather = view.phase != null && view.phase.StartsWith("BREATHER", StringComparison.Ordinal);
+            bool lobby = view.phase == "LOBBY" || view.phase == "PREP";
+            bool safety = HauntArHudBands.IsSafetyOverlayShowing(client.Stopped, client.ActionsPausedForTracking, client.HostPaused);
+            float safeTop = HauntArHudBands.NormalizedSafeTop(Screen.safeArea, Screen.height);
+            string statusLabel = FloodArLogic.FormatStatusBanner(view, SnapshotAgeMs);
+            if (!Gated && FloodArLogic.IsPlay(view) && now < feedbackUntil && !view.incomingMs.HasValue) statusLabel = feedback;
+            SetPanel(statusBackground, status, HauntArHudBands.ResolveBanner(safeTop, breather, lobby, safety), statusLabel);
+
+            var warning = view.warning;
+            string warningLabel = FloodArLogic.FormatWarning(view, SnapshotAgeMs);
+            SetPanel(warningBackground, warningText, HauntArHudBands.ResolvePrivateStrip(breather, lobby), warningLabel);
+            if (IsPrivateStripVisible && FloodArLogic.ShouldVibrate(warning, lastWarningSequence))
+            {
+                lastWarningSequence = warning.sequence;
+#if UNITY_ANDROID || UNITY_IOS
+                Handheld.Vibrate();
+#endif
+            }
+
+            string action = "";
+            if (!Gated)
+            {
+                if (IsHolding) action = finishSent ? "Finishing seal…" : gazeHold ? "Keep looking at seal" : "Keep holding";
+                else if (FloodArLogic.CanSidestep(view, Gated, SnapshotAgeMs)) action = "Sidestep now";
+                else if (FloodArLogic.CanStrike(view, Gated)) action = "Strike swarm";
+                else if (FloodArLogic.CanBeginSeal(view, Gated)) action = view.sealHp > 0 ? "Hold to repair" : "Hold to seal";
+                else if (CanRevive()) action = "Revive teammate";
+            }
+            SetPanel(actionBackground, actionText, HauntArHudBands.ResolveAction(lobby), action);
+            RefreshItem(pickupButton, true);
+            RefreshItem(dropButton, false);
+            float filled = IsHolding && view.repairDurationMs > 0 ?
+                1f - (float)view.repairRemainingMs / view.repairDurationMs : 0f;
+            B4Ui.Anchor(progress, 0f, 0f, Mathf.Clamp01(filled), 0.13f);
+        }
+
+        private static void SetPanel(Image background, Text label, HudBand band, string text)
+        {
+            background.gameObject.SetActive(band.visible && !string.IsNullOrEmpty(text));
+            label.text = text;
+            B4Ui.Anchor(background.rectTransform, band.xMin, band.yMin, band.xMax, band.yMax);
+        }
+    }
+}
