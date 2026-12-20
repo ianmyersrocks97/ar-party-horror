@@ -13,6 +13,7 @@
  *       -> (10 true tributes + thread at exit door) COMPLETE | (all downed) FAILED.
  */
 
+const { expireLegacySeats } = require('./legacy-seat-expiry.js');
 const { createEngine, MAX_SEEN } = require('./engine.js');
 const brainLib = require('./brain.js');
 const fixture = require('./fixture.js');
@@ -959,10 +960,8 @@ function createHaunt(options = {}) {
     return res;
   }
 
-  function expireSeat(pid, real) {
-    if (Number.isFinite(real)) advanceTo(real);
-    const p = player(pid);
-    if (!p || p.connected) return { ok: false, expired: false };
+  function releaseExpiredSeat(p) {
+    const pid = p.id;
     const engP = S.eng._state.players.get(pid);
     if (engP && engP.carryingOfferingId) {
       const off = S.eng._state.offerings.get(engP.carryingOfferingId);
@@ -980,42 +979,18 @@ function createHaunt(options = {}) {
     }
     if (S.thread.channel && S.thread.channel.playerId === pid) S.thread.channel = null;
     S.revives = S.revives.filter((r) => r.reviverId !== pid && r.targetId !== pid);
-    S.players.delete(pid);
     S.eng._state.players.delete(pid);
-    let promotedHost = null;
-    let hostResumed = false;
-    if (S.host === pid) {
-      const nextConnected = playersSorted().find((x) => x.connected) || null;
-      const nextAny = nextConnected || playersSorted()[0] || null;
-      S.host = nextAny ? nextAny.id : null;
-      if (S.host) {
-        if (S.camp && S.camp.partyAtStart.includes(S.host)) S.camp.hostActorId = S.host;
-        if (S.preStopCamp && S.preStopCamp.partyAtStart.includes(S.host)) S.preStopCamp.hostActorId = S.host;
-        promotedHost = S.host;
-        if (nextConnected) {
-          if (S.hostPaused) {
-            S.hostPaused = false;
-            hostResumed = true;
-          }
-        } else if (S.pauseOnHostDisconnect && S.camp && !TERMINAL.includes(S.camp.phase) && !S.stopped) {
-          const wasPaused = S.hostPaused;
-          S.hostPaused = true;
-          hostResumed = false;
-          if (!wasPaused) cancelChannels('host-disconnected');
-        }
-        log('host-promoted', { previousHost: pid, newHost: S.host, reason: 'host-seat-expired' });
-      } else {
-        if (S.hostPaused) {
-          S.hostPaused = false;
-          hostResumed = true;
-        }
-        cancelChannels('host-expired');
-        log('host-expired', { previousHost: pid });
-      }
-    }
-    validateChannels();
-    if (!S.stopped && S.players.size > 0) checkLose();
-    return { ok: true, expired: true, promotedHost, hostResumed };
+  }
+
+  function expireSeats(ids, real) {
+    return expireLegacySeats(S, ids, real, {
+      advanceTo, playersSorted, releaseSeat: releaseExpiredSeat, terminal: TERMINAL, log,
+      cancelChannels, validateChannels, checkLose,
+    });
+  }
+
+  function expireSeat(pid, real) {
+    return expireSeats([pid], real);
   }
 
   function onAllStop(pid) {
@@ -1211,7 +1186,7 @@ function createHaunt(options = {}) {
 
   S = build(options);
   const api = {
-    addPlayer, setConnected, setTrackingState, dispatch, forceAllStop, expireSeat, advanceTo, getSnapshot, checkpoint,
+    addPlayer, setConnected, setTrackingState, dispatch, forceAllStop, expireSeat, expireSeats, advanceTo, getSnapshot, checkpoint,
     restore: (cp) => restore(cp),
     reset: (opts) => { S = build(Object.assign({}, S.opts, opts || {})); return api; },
     getPhase: phase,
