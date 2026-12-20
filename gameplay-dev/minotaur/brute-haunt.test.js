@@ -1524,23 +1524,44 @@ test('only accepted strike / sidestep / pickup / revive / hold-start make noise;
   assert.equal(noise(), 1); // still one record per actor
 });
 
-test('simultaneous noises are broken by a PURE seeded pick over sorted ids: stable per nonce, both outcomes occur across nonces', () => {
+test('simultaneous noises are broken by ORDINAL player id, never a seeded draw: p1 on every nonce, however time is sliced', () => {
   const pick = (nonce, slices) => {
-    const m = mk({ players: ['p1', 'p2'], matchNonce: nonce });
+    const m = mk({ players: ['p1', 'p2'], matchNonce: nonce, seed: nonce * 7 });
     m.start();
     m.tweak((cp) => { cp.shamblers = []; });
-    assert.equal(m.cmd('p1', 'pickupItem', { itemId: 'throwable-1' }).ok, true);
     assert.equal(m.cmd('p2', 'pickupItem', { itemId: 'throwable-2' }).ok, true);
+    assert.equal(m.cmd('p1', 'pickupItem', { itemId: 'throwable-1' }).ok, true);
     for (let i = 0; i < slices; i += 1) m.adv(Math.floor(5000 / slices));
     return m.h.getDirectorSnapshot().director.ping.pid;
   };
-  const seen = new Set();
   for (let n = 1; n <= 24; n += 1) {
-    const a = pick(n, 1);
-    assert.equal(pick(n, 5), a, `slicing changed the pick for nonce ${n}`);
-    seen.add(a);
+    assert.equal(pick(n, 1), 'p1', `nonce ${n}`);
+    assert.equal(pick(n, 5), 'p1', `nonce ${n} sliced`);
   }
-  assert.deepEqual(Array.from(seen).sort(), ['p1', 'p2']);
+});
+
+// hunter r1 P1-1 class: shamblers follow the (private) ping, so a seeded tie-break leaked the seed/nonce into public tells/moves.
+test('privacy (differential): 16 seeds/nonces, two simultaneous noises, identical public history -> byte-identical public logs, views and errors', () => {
+  const hashes = new Set();
+  for (let n = 1; n <= 16; n += 1) {
+    const m = mk({ players: ['p1', 'p2'], seed: n * 13, matchNonce: n });
+    m.start();
+    const it = m.me('p1').nearbyItems;
+    assert.equal(m.cmd('p1', 'pickupItem', { itemId: it[0] }).ok, true);
+    assert.equal(m.cmd('p2', 'pickupItem', { itemId: it[1] }).ok, true); // both noises at the SAME virtual ms
+    const trace = [];
+    for (let i = 0; i < 28; i += 1) {
+      m.adv(500);
+      trace.push(JSON.stringify({
+        views: [null, 'spectator', 'p1', 'p2'].map((pid) => m.h.getSnapshot(pid)),
+        log: m.h.getLog(),
+        errors: [m.cmd('p1', 'strike', { targetId: 'shambler-404' }), m.cmd('p2', 'tagHunter', {})].map((r) => ({ ...r, commandId: 0 })),
+      }));
+    }
+    assert.ok(m.h.getLog().some((e) => e.type === 'attack-started' && String(e.sourceId).startsWith('shambler')), 'shambler tells exist (non-vacuous)');
+    hashes.add(hash(trace));
+  }
+  assert.equal(hashes.size, 1, `${hashes.size} distinct public histories over 16 seeds`);
 });
 
 test('a downed or disconnected emitter is discarded: the previous valid noise takes over', () => {

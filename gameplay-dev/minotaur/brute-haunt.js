@@ -3,8 +3,8 @@
 /*
  * Hulking Brute full-haunt authoritative loop director (H1-02.lay-them-to-rest: "Lay them to rest").
  *
- * Pure, clock-injected (`advanceTo(realMs)`), no wall-clock reads, no Math.random: the only seeded draw is the pure
- * tie-break between two simultaneous noises. Built on haunt-kit.js (clock, phases, ALL-STOP, seats, holds, command
+ * Pure, clock-injected (`advanceTo(realMs)`), no wall-clock reads, no Math.random, no seeded draws: simultaneous noises
+ * break by ORDINAL player id (Wave 14 overseer amendment, hunter r1 P1-1: a seeded tie-break leaked the seed). Built on haunt-kit.js (clock, phases, ALL-STOP, seats, holds, command
  * envelope, judgement gate, checkpoint core). Spec: C:/haunt-work/wave13/reviewed/H1-02-hulking-brute.md (binding) +
  * specs/H1-02-hulking-brute.md (fiction/slug/ids only). Tags: LOCKED = owner lock; SOURCE = number printed in the source
  * or the finale slice; DESIGN DRAFT = chosen by the reviewed spec, Ian may override.
@@ -27,7 +27,7 @@ const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs')
 const HAUNT_FINALES = require('../minotaur-scene/sandbox/content/haunt-finales.json');
 
 const {
-  createHauntKit, createMulberry32, damageWindow, freshNonce, normalizeNonce, floorMs, clone, fail, ok,
+  createHauntKit, damageWindow, freshNonce, normalizeNonce, floorMs, clone, fail, ok,
   PLAY, MOVING, TERMINAL,
   HOLD_LEASE_MS, BREATHER_MS, DISCONNECT_GRACE_MS, MAX_PLAYERS, MAX_CATCHUP_MS,
 } = require('./haunt-kit.js');
@@ -301,8 +301,8 @@ function createBruteHaunt(options = {}) {
     po.stillSince = po.lastStill && po.lastSampleAt !== null && S.vt - po.lastSampleAt <= POSE_MAX_GAP_MS ? S.vt : null;
   }
 
-  // The latest valid ping, or null. Simultaneous actors are resolved by a PURE seeded pick over sorted ids (never a
-  // stateful draw), so the answer is identical however real time was sliced.
+  // The latest valid ping, or null (private). Simultaneous actors are resolved by ordinal player id, NEVER a seeded draw:
+  // shamblers follow the ping (spec), so a seeded pick would leak the seed/nonce into public enemy tells and moves.
   function currentPing() {
     const cutoff = S.vt - NOISE_WINDOW_MS;
     let bestAt = -Infinity;
@@ -313,9 +313,7 @@ function createBruteHaunt(options = {}) {
       if (r.at > bestAt) { bestAt = r.at; tied = [pid]; } else if (r.at === bestAt) tied.push(pid);
     }
     if (!tied.length) return null;
-    const idx = tied.length === 1 ? 0
-      : createMulberry32(S.opts.seed, (S.opts.matchNonce ^ Math.imul(bestAt | 0, 0x9e3779b1)) | 0).int(tied.length);
-    return { pid: tied[idx], nodeId: S.noise.get(tied[idx]).nodeId, at: bestAt };
+    return { pid: tied[0], nodeId: S.noise.get(tied[0]).nodeId, at: bestAt }; // tied is id-sorted: ordinal-first
   }
 
   // Host-observed pose sample (never a client steadyMs total). Silence clears the actor's ping once 2000 ms of continuous
